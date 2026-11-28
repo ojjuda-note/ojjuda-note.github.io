@@ -104,6 +104,10 @@ jobs:
           echo 'Public site size and file count:'
           du -sh "$site"
           find "$site" -type f | wc -l
+      - name: Build the read-only Pajang administrator character gallery
+        run: |
+          npm --prefix features/pajang ci --ignore-scripts --no-audit --no-fund
+          npm --prefix features/pajang run build:admin-characters -- --outfile="$RUNNER_TEMP/ojjuda-public/admin/pajang-characters.mjs"
       - name: Restore aggregate Janggi opening counts
         id: openings
         uses: actions/cache@v4

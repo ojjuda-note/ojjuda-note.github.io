@@ -55,7 +55,7 @@ test('every current tab is either shared by all services or dedicated to exactly
   const expected={
     agit:['messages','groups','photo-stages','drinking-prompts','fortune-purchases','trash-messages'],
     park:['cards','risk','map','note-users','spam','trash-cards'],
-    pajang:['pajang-answers','pajang-questions','pajang-chats']
+    pajang:['pajang-answers','pajang-questions','pajang-chats','pajang-characters']
   };
   const registered=new Set(Object.values(f.context.adminTabsByArea).flatMap(tabs=>tabs.map(([tab])=>tab)));
   const classified=new Set([...scope.common,...Object.values(scope.dedicated).flat()]);
@@ -100,7 +100,7 @@ for(const service of services){
 }
 
 test('direct links infer the owning service while an explicit different service resets the tab',()=>{
-  for(const [tab,service] of [['messages','agit'],['risk','park'],['pajang-chats','pajang'],['pajang-questions','pajang']]){
+  for(const [tab,service] of [['messages','agit'],['risk','park'],['pajang-chats','pajang'],['pajang-questions','pajang'],['pajang-characters','pajang']]){
     const f=fixture();assert.equal(f.context.restoreWorldAdminView(tab),true);
     assert.equal(f.context.worldAdminService,service);assert.equal(f.L.tab,tab);
   }
@@ -157,7 +157,7 @@ test('common loaders reuse their existing API calls and results independently of
 
 for(const service of services){
   test(`${service} reload restores navigation for the same verified administrator only`,()=>{
-    const f=fixture({query:'?from='+service}),tab=service==='agit'?'messages':service==='park'?'risk':'pajang-chats';
+    const f=fixture({query:'?from='+service}),tab=service==='agit'?'messages':service==='park'?'risk':'pajang-characters';
     assert.equal(f.context.restoreWorldAdminView(tab),true);
     f.L.cache.sensitiveFixture='must not be saved';f.context.saveWorldAdminView();
     const saved=JSON.parse(f.storage.get(viewKey));

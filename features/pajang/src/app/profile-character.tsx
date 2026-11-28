@@ -33,10 +33,10 @@ const collections:Record<AvatarCollection,{id:number;name:string;sheet?:string}[
     ...pairedOutfits.map(({male:id,name,sheet})=>({id,name,sheet}))
   ]
 };
-const roster=(["female","male"] as const).flatMap(collection=>
+export const roster=(["female","male"] as const).flatMap(collection=>
   collections[collection].map((entry,slot)=>({...entry,slot,collection,
     group:groups[slot<40||slot>=100?1:slot<80?2:3]})));
-const searchById=new Map(roster.map(c=>[c.id,characterSearchIndex(c)]));
+export const searchById=new Map(roster.map(c=>[c.id,characterSearchIndex(c)]));
 const byId=new Map(roster.map(entry=>[entry.id,entry]));
 
 export function sameAvatar(a:ProfileAvatar,b:ProfileAvatar){
@@ -69,7 +69,7 @@ function isCharacterId(id:unknown):id is number{
   return typeof id==="number"&&byId.has(id);
 }
 function isDisplayId(id:unknown):id is number{return id===hiddenCharacterId||isCharacterId(id);}
-function characterName(id:number){return id===hiddenCharacterId?"나무 분장":byId.get(id)!.name;}
+export function characterName(id:number){return id===hiddenCharacterId?"나무 분장":byId.get(id)!.name;}
 function characterSprite(id:number,form:ProfileAvatar["form"],high=false){
   const root=high?assetRoot+"hd/":assetRoot;
   if(id===hiddenCharacterId)return {image:'url("'+root+'avatar-tree-20261125.webp")',
@@ -87,7 +87,7 @@ function characterSprite(id:number,form:ProfileAvatar["form"],high=false){
 }
 // The widths are centered bounds of the painted artwork in each 312px atlas cell.
 // Cropping transparent sides lets narrow screens use their full height without distorting a pose.
-function Figure({id,form,trim=false,high=true}:{id:number;form:ProfileAvatar["form"];trim?:boolean;high?:boolean}){
+export function Figure({id,form,trim=false,high=true}:{id:number;form:ProfileAvatar["form"];trim?:boolean;high?:boolean}){
   const sprite=characterSprite(id,form,high);
   const cellWidth=figureWidths[id-1][form==="mini"?0:1],width=sprite.columns*312;
   const x=sprite.column*312+(312-cellWidth)/2;
