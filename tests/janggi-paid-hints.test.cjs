@@ -27,7 +27,20 @@ test('each side gets distinct legal hints for its position; a forced reply has o
  assert.deepEqual(recommendMoves(done),[]);
 });
 
-test('the top pro hint finds a forced mate and avoids a tempting capture that permits one',async()=>{
+test('player hints request ranked grandmaster analysis and drop a cancelled turn',async()=>{
+ const {readHints}=await import('../games/janggi/move-hints.mjs');
+ const board={},picks=[{f:81,t:72}];
+ const result=await readHints(board,async(state,level,rankHints)=>{
+  assert.equal(state,board);
+  assert.equal(level,'grandmaster');
+  assert.equal(rankHints,true);
+  return picks;
+ },()=>true);
+ assert.equal(result,picks);
+ await assert.rejects(readHints(board,async()=>{throw Error('cancelled')},()=>false),/cancelled/);
+});
+
+test('the top grandmaster hint finds a forced mate and avoids a tempting capture that permits one',async()=>{
  const {recommendMoves}=await import('../games/janggi/move-hints.mjs');
  const {searchRules:r}=await import('../games/janggi/search-rules.mjs');
  function position(turn,pieces){

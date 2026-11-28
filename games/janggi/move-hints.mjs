@@ -1,30 +1,40 @@
 import { analyzeJanggiMasterMove, JANGGI_LEVELS } from './master-ai.mjs?v=20261129-pro-hint-light1';
 import { searchRules as rules } from './search-rules.mjs?v=20261128-janggi-one-side1';
 
+const hintLevel='grandmaster';
+
 export function recommendMoves(state) {
- const result=analyzeJanggiMasterMove(state,rules,{level:'pro',rankHints:true});
+ const result=analyzeJanggiMasterMove(state,rules,{level:hintLevel,rankHints:true});
  if(result.recommendations.length || !result.move)return result.recommendations;
  if(result.move.pass)return [result.move];
- throw new Error('프로 추천수를 계산하지 못했어요.');
+ throw new Error('그랜드마스터 추천수를 계산하지 못했어요.');
 }
 
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
  self.onmessage = ({data}) => self.postMessage(recommendMoves(data));
 }
 
-export function readHints(state) {
+export async function readHints(state,think,isCurrent) {
+ // Share the warm grandmaster engine with the opponent across alternating turns.
+ if(think){
+  try {return await think(state,hintLevel,true);}
+  catch(error){if(isCurrent && !isCurrent())throw error;}
+ }
+ // If that worker fails, retry with the same level on the independent search.
+
  return new Promise((resolve,reject) => {
   let worker, timer;
   const stop = () => {clearTimeout(timer);worker?.terminate();};
   const local = () => {
    stop();
+   if(isCurrent && !isCurrent()){reject(new Error('차례가 바뀌었어요.'));return;}
    try {resolve(recommendMoves(state));} catch(error) {reject(error);}
   };
   try {
    worker = new Worker(import.meta.url, {type:'module'});
    worker.onmessage = ({data}) => {stop();resolve(data);};
    worker.onerror = local;
-   timer = setTimeout(local, JANGGI_LEVELS.pro.budgetMs+2500);
+   timer = setTimeout(local, JANGGI_LEVELS[hintLevel].budgetMs+2500);
    worker.postMessage(state);
   } catch {local();}
  });
@@ -37,7 +47,7 @@ export function hintPanel(hints,state) {
  const moves=hints.position===state ? hints.moves : null;
  if(hints.failed&&hints.position===state)return '<button type="button" class="btn sm" data-act="bd-hint-retry">추천수 다시 보기</button>';
  if(!moves)return '<div class="jg-hints" role="status">추천수를 살펴보는 중…</div>';
- return '<div class="jg-hints" role="group" aria-label="이번 차례 프로 추천수"><strong>프로 추천수</strong>'+moves.map((m,i)=>{
+ return '<div class="jg-hints" role="group" aria-label="이번 차례 그랜드마스터 추천수"><strong>추천수</strong>'+moves.map((m,i)=>{
   const piece=state.b[m.f];
   const name=m.pass?'한 수 쉬기':(names[piece]||names[piece.toUpperCase()]);
   const title=(i+1)+'순위 · '+name+(m.hintRisk?' · 위험':'');

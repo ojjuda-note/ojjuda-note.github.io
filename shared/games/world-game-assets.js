@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261129-steady-board1'
+ const revision='20261129-grandmaster-hints1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -48,7 +48,7 @@
   breakout:'1.12.1',
   spot:'1.18.1',
   screw:'2.29.1',
-  janggi:'1.20.3',
+  janggi:'1.21.0',
   chess:'1.9.1',
   billiards:'1.9.1',
   matgo:'1.11.1'
