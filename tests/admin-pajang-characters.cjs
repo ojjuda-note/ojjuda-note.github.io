@@ -50,6 +50,7 @@ function expectedSprite(id, full) {
   const column = Number(full);
   if (id === 201) return ['avatar-tree-20261125.webp', column, 0];
   if (id === 153 && full) return ['avatar-153-full-20261126.webp', 0, 0];
+  if (id === 204 && full) return ['avatar-204-full-20261129.webp', 0, 0];
   const paired = ['avatars-city-walk-20261127.webp', 'avatars-pinstripe-20261128.webp', 'avatars-mocha-20261128.webp'];
   if (id >= 206) return [paired[Math.floor((id - 206) / 2)], 2 * (id % 2) + column, 0];
   const male = id > 100 && (id <= 200 || id % 2 === 1);

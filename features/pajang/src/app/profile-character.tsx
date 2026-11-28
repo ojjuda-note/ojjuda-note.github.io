@@ -74,8 +74,10 @@ function characterSprite(id:number,form:ProfileAvatar["form"],high=false){
   const root=high?assetRoot+"hd/":assetRoot;
   if(id===hiddenCharacterId)return {image:'url("'+root+'avatar-tree-20261125.webp")',
     column:form==="mini"?0:1,row:0,columns:2,rows:1};
-  if(id===153&&form==="full")return {image:'url("'+root+'avatar-153-full-20261126.webp")',
-    column:0,row:0,columns:1,rows:1};
+  if(form==="full"&&(id===153||id===204)){
+    const file=id===204?"avatar-204-full-20261129.webp":"avatar-153-full-20261126.webp";
+    return {image:'url("'+root+file+'")',column:0,row:0,columns:1,rows:1};
+  }
   const {slot:index,collection,sheet}=byId.get(id)!;
   if(sheet)return {image:'url("'+root+sheet+'")',
     column:(collection==="female"?0:2)+(form==="mini"?0:1),row:0,columns:4,rows:1};

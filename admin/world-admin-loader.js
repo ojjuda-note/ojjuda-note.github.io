@@ -52,7 +52,7 @@
   return workspace;
  },async mountCharacterGallery(container,isCurrent){
   if(!isCurrent())return null;
-  const {mountCharacterGallery}=await import('/admin/pajang-characters.mjs?v=20261129-pajang-characters1');
+  const {mountCharacterGallery}=await import('/admin/pajang-characters.mjs?v=20261129-gallery-art2');
   return isCurrent()?{destroy:mountCharacterGallery(container)}:null;
  },async loadGallery(){
   await Promise.all([
