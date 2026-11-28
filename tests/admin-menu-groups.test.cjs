@@ -19,7 +19,7 @@ const actual=nav.GROUPS.flatMap(group=>group.items.map(([area,tab])=>`${area}:${
 assert.equal(new Set(actual).size,actual.length,'no duplicate functional locations');
 for(const [area,tabs] of Object.entries({
   account:['overview','visitors','users','suspended','referrals'],
-  content:['cards','messages','pajang-answers','pajang-chats','groups','photo-stages','drinking-prompts','risk','map'],
+  content:['cards','messages','pajang-answers','pajang-chats','pajang-characters','groups','photo-stages','drinking-prompts','risk','map'],
   trash:['trash-all','trash-accounts','trash-cards','trash-messages','trash-other'],
   support:['reports','feedback','note-users'],
   payment:['settings','users'],
@@ -74,7 +74,7 @@ assert.ok(!host.querySelector('details'),'navigation does not depend on collapse
 
 // Global favorites may remember another service, but only the current service's
 // dedicated entries and the same shared entries may be rendered or searched.
-for(const tab of ['messages','cards','pajang-answers'])assert.equal(nav.togglePin('content',tab),true);
+for(const tab of ['messages','cards','pajang-answers','pajang-characters'])assert.equal(nav.togglePin('content',tab),true);
 const scope=window.OjjudaAdminScope;
 const commonKeys=Array.from(actual.filter(key=>scope.common.includes(key.split(':')[1]))).sort();
 for(const service of ['agit','park','pajang']){
@@ -88,7 +88,7 @@ for(const service of ['agit','park','pajang']){
   for(const item of items)assert.equal(scope.allows(service,item.dataset.v),true,`${service} never renders ${item.dataset.v}`);
   assert.deepEqual(items.filter(item=>scope.common.includes(item.dataset.v)).map(item=>`${item.dataset.area}:${item.dataset.v}`).sort(),commonKeys,'shared entries retain identical registry destinations in every service');
   assert.equal(host.querySelectorAll('.adm-menu-favorites [data-v="visitors"]').length,2,'a common favorite remains available');
-  for(const [owner,tab,label] of [['agit','messages','쪽지 관리'],['park','cards','카드'],['pajang','pajang-answers','파장 답변 관리']]){
+  for(const [owner,tab,label] of [['agit','messages','쪽지 관리'],['park','cards','카드'],['pajang','pajang-answers','파장 답변 관리'],['pajang','pajang-characters','캐릭터 도감']]){
     const links=host.querySelectorAll(`.adm-menu-favorites .adm-menu-link[data-v="${tab}"]`);
     assert.equal(links.length,owner===service?1:0,'foreign service favorites stay absent');
     const input=host.querySelector('[data-admin-search]');input.value=label;nav.filter(input);

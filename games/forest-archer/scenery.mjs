@@ -1,6 +1,8 @@
+import {drawRangeLandscape,prepareRangeLandscape} from './range-projection.mjs?v=20261128-range-camera1';
+import {drawWildlife} from './wildlife.mjs?v=20261128-wildlife1';
 // Range paintings, world objects, and first-person equipment use CSS pixels.
 // Distant art and tree sprites are cached; world scenery follows the camera.
-import {drawAnimalModel,getAnimalFallPose,getAnimalAimPoint} from './animal-zones.mjs?v=20261104-archery-eagle-dive1';
+import {drawAnimalModel,getAnimalFallPose,getAnimalAimPoint} from './animal-zones.mjs?v=20261128-wildlife1';
 import {rangePalette, paintPanorama, paintFir, paintRedPine} from './range-art.mjs?v=20261128-motion1';
 const layers = new Map();
 const TAU = Math.PI * 2;
@@ -242,7 +244,7 @@ function paintTerrain(ctx,w,h,palette,camera,project,backdrop,baseFocal,distance
   // Distant scenery has small parallax, while nearby objects use full world
   // projection. Overscan covers normal aiming pans and the eased chase view.
   const dx=camera.cx-w*.5*zoom-camera.x*camera.focal/350;
-  const dy=camera.horizon-backdrop.horizon*zoom-(camera.y-1.65)*camera.focal/350;
+  const dy=camera.horizon-backdrop.horizon*zoom+(camera.y-1.65)*camera.focal/350;
   ctx.drawImage(backdrop.canvas,dx-backdrop.ox*zoom,dy-backdrop.oy*zoom,w*2*zoom,h*1.6*zoom);
   drawGround(ctx,w,h,camera,project,palette);drawWorldTrees(ctx,w,h,camera,project,palette);
   drawDistancePosts(ctx,w,h,camera,project,distance);
@@ -275,33 +277,6 @@ function paintedAsset(name){
 function rangePhotograph(distance){
   return paintedAsset(distance>=90?'seorak-moon':distance>=40?'seorak-sunset':'seorak-dawn');
 }
-function paintRangePhoto(ctx,w,h,camera,baseFocal,image){
-  const horizon=.51,iw=image.naturalWidth,ih=image.naturalHeight;
-  const cover=Math.max(w/iw,h*.405/(ih*horizon),h*.595/(ih*(1-horizon)));
-  const zoom=Math.max(1,Math.min(4,camera.focal/baseFocal));
-  const scale=cover*1.045*zoom*(1+Math.min(.11,Math.max(0,camera.z)/750));
-  const width=iw*scale,height=ih*scale;
-  const cx=w*.5+(camera.cx-w*.5)*.65-camera.x*camera.focal/290;
-  const cy=h*.405+(camera.horizon-h*.405)*.72+(camera.y-1.65)*camera.focal/290;
-  const x=Math.min(0,Math.max(w-width,cx-width*.5));
-  const y=Math.min(0,Math.max(h-height,cy-height*horizon));
-  ctx.drawImage(image,x,y,width,height);
-  // Reproject the near meadow towards the viewer while the distant ridge holds its position.
-  const travel=1-Math.exp(-Math.max(0,camera.z)/24);
-  if(travel<.003)return;
-  const seam=y+height*horizon,visible=Math.max(1,h-seam);
-  const first=Math.max(0,Math.floor(seam)),step=Math.max(6,Math.ceil(h/44));
-  function sourceY(screenY){
-    const down=screenY-seam,weight=Math.max(0,down/visible);
-    return ((seam+down/(1+.43*travel*weight))-y)*ih/height;
-  }
-  for(let top=first;top<h;top+=step){
-    const bottom=Math.min(h,top+step+1),sy=sourceY(top),sb=sourceY(bottom);
-    const weight=Math.max(0,((top+bottom)*.5-seam)/visible),stretch=1+.24*travel*weight;
-    ctx.drawImage(image,0,sy,iw,Math.max(.1,sb-sy),cx+(x-cx)*stretch,top,width*stretch,bottom-top);
-  }
-}
-
 const meadowDetails=Array.from({length:54},(_,i)=>{
   const random=rng(72419+i*7151),side=i%2?1:-1;
   return {y:0,z:3+i*2.85+random()*1.5,x:side*(1.3+random()*2.8),width:.36+random()*.46,variant:i%3};
@@ -326,7 +301,8 @@ export function drawScenery(ctx,w,h,options={}) {
   ctx.save();
   const photo=rangePhotograph(distance);
   if(photo){
-    paintRangePhoto(ctx,w,h,camera,baseFocal,photo);
+    prepareRangeLandscape(photo);
+    drawRangeLandscape(ctx,w,h,camera,photo,distance>=90?.535:distance>=40?.485:.545);
     drawMeadowDetails(ctx,w,h,camera,project,distance);
     drawDistancePosts(ctx,w,h,camera,project,distance);
   }else{
@@ -349,8 +325,19 @@ export function drawScenery(ctx,w,h,options={}) {
   }
   const time=Number(options.time)||0,wind=Number(options.stage?.wind)||0;
   for(let i=0;i<windLeafCount(wind);i++){
-    const leaf=windLeafAt(i,time,w,h,wind),r=leaf.radius;
-    ctx.save();ctx.translate(leaf.x,leaf.y);ctx.rotate(leaf.rotation);ctx.globalAlpha=.40+leaf.depth*.22;
+    const leaf=windLeafAt(i,time,w,h,wind);
+    // Pass each airborne leaf at its own depth. Fade it outside the visible
+    // band before the next leaf enters, including on the way back to the bow.
+    const band=32,home=5+leaf.depth*17,phase=wrap(i*.618034+.17,1);
+    const depth=2+wrap(phase*band-camera.z,band);
+    const p=project({x:(leaf.x-w*.5)*home/baseFocal,
+      y:1.65+(h*.405-leaf.y)*home/baseFocal,z:camera.z+depth});
+    const edge=Math.min(leaf.x+12,w+12-leaf.x,leaf.y+12,h*.78+12-leaf.y);
+    const alpha=Math.min(1,(depth-2)/3,(34-depth)/4,Math.max(0,edge)/21);
+    if(!p.visible||alpha<.02)continue;
+    const r=Math.min(leaf.radius*2.1,leaf.radius*home*p.scale/baseFocal);
+    if(p.x< -r*2||p.x>w+r*2||p.y< -r*2||p.y>h+r*2)continue;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(leaf.rotation);ctx.globalAlpha=alpha*(.32+leaf.depth*.2);
     ctx.beginPath();ctx.moveTo(-r,0);ctx.quadraticCurveTo(-r*.12,-r*.88,r,0);ctx.quadraticCurveTo(-r*.12,r*.72,-r,0);
     ctx.fillStyle=i%3?palette.bloom:palette.leaf;ctx.fill();line(ctx,-r*1.45,0,r*.68,0,'#7a8b59',.7);ctx.restore();
   }
@@ -620,47 +607,34 @@ export function drawUfo(ctx,x,y,radius,time=0,direction=1) {
   ctx.restore();
 }
 
-// Each 4 × 4 sheet was registered against one full cycle of the game's moving silhouette.
-const wildlifeSheets={
-  rabbit:[-0.85119,-0.73214,302,208,7.2],
-  wildcat:[-1.04762,-0.625,350,205,6.1],
-  deer:[-0.97024,-0.7619,352,249,5.4],
-  cheetah:[-1.34524,-0.48214,402,179,10],
-  bird:[-1.17262,-0.75,368,216,8.5],
-  pigeon:[-1.04762,-0.70833,337,200,10.2],
-  eagle:[-1.47024,-0.88095,494,244,2.2],
-};
-export function drawAnimal(ctx,x,y,radius,kind,time=0,direction=1,pose=null) {
-  if(!Number.isFinite(x)||!Number.isFinite(y))return;
-  const r=Math.max(.1,Number.isFinite(radius)?radius:1),side=direction<0?-1:1;
-  const clock=Number.isFinite(pose?.poseTime)?pose.poseTime:time;
-  const sheet=wildlifeSheets[kind],art=sheet&&paintedAsset('wildlife-'+kind);
-  ctx.save();ctx.translate(x,y);ctx.scale(side*r,r);
-  if(!art)drawAnimalModel(ctx,kind,clock,pose);
-  else{
-    const [left,top,width,height,speed]=sheet;
-    const frame=(Math.round(clock*speed*16/TAU)%16+16)%16;
-    const fall=getAnimalFallPose(pose);
-    ctx.save();ctx.rotate(fall.rotation);ctx.scale(1,fall.scaleY);
-    ctx.drawImage(art,frame%4*width,Math.floor(frame/4)*height,width,height,left,top,width/168,height/168);
-    ctx.restore();
-    const mark=pose&&getAnimalAimPoint(pose);
-    if(mark){
-      const mx=(mark.x-pose.x)*side/pose.radius,my=(pose.y-mark.y)/pose.radius;
-      ctx.beginPath();ctx.arc(mx,my,.100,0,TAU);ctx.lineWidth=.019;
-      ctx.strokeStyle='#463722bd';ctx.stroke();ctx.lineWidth=.011;ctx.strokeStyle='#ffdf96';ctx.stroke();
-      ellipse(ctx,mx,my,.019,.019,'#fff1c5');
-    }
+export function drawAnimal(ctx,x,y,radius,kind,time=0,direction=1,pose=null,camera){
+  if(!Number.isFinite(x)||!Number.isFinite(y)||!(radius>0))return;
+  const subject=pose||{x:0,y:1.65,z:20,radius:1,kind,poseTime:time,direction};
+  if(!drawWildlife(ctx,x,y,radius,subject,camera,getAnimalFallPose(subject))){
+    ctx.save();ctx.translate(x,y);ctx.scale(direction<0?-radius:radius,radius);
+    drawAnimalModel(ctx,kind,subject.poseTime??time,subject);ctx.restore();return;
   }
-  ctx.restore();
+  const mark=getAnimalAimPoint(subject);
+  if(mark){
+    const mx=x+(mark.x-subject.x)*radius/subject.radius,my=y-(mark.y-subject.y)*radius/subject.radius;
+    ctx.save();ctx.beginPath();ctx.arc(mx,my,radius*.10,0,TAU);ctx.lineWidth=Math.max(.55,radius*.019);ctx.strokeStyle='#463722bd';ctx.stroke();
+    ctx.lineWidth=Math.max(.38,radius*.012);ctx.strokeStyle='#ffdf96';ctx.stroke();
+    ellipse(ctx,mx,my,Math.max(.45,radius*.019),Math.max(.45,radius*.019),'#fff1c5');ctx.restore();
+  }
 }
 
-export function drawRangeTarget(ctx,x,y,r,groundX,groundY,rock=null,back=null){
+export function drawRangeTarget(ctx,x,y,r,groundX,groundY,rock=null,back=null,mountY=y,travel=0){
   const board=paintedAsset('range-straw-boss'),stand=paintedAsset('range-oak-easel');
   if(!board||!stand)return false;
-  const top=y-r*.65,feet=Math.max(top+r*.95,groundY);
+  const top=mountY-r*.65,feet=Math.max(top+r*.95,groundY);
   const standWidth=r*1.94;
   ctx.drawImage(stand,groundX-standWidth*.5,top,standWidth,feet-top);
+  if(travel>0||Math.abs(mountY-y)>.01){
+    const rail=travel+r*.18;
+    line(ctx,groundX-rail,mountY,groundX+rail,mountY,'#424a44',Math.max(.8,r*.11));
+    line(ctx,groundX-rail,mountY-r*.022,groundX+rail,mountY-r*.022,'#b8ac86',Math.max(.45,r*.035));
+    line(ctx,x,mountY,x,y,'#685b46',Math.max(1,r*.13));
+  }
   // The printed face is calibrated to the five scoring bands.
   const width=r/.388,height=width*board.naturalHeight/board.naturalWidth;
   ctx.save();
@@ -1206,6 +1180,34 @@ function drawGalleryGear(ctx,w,h,options){
   ctx.restore();return true;
 }
 const clampMotion=value=>Math.max(-.5,Math.min(.5,value));
+// The stock and limbs keep their photographed finish. Remove the two baked
+// string spans once, keeping the tip fittings and the centre rail intact.
+const crossbowFrames=new WeakMap();
+function crossbowFrame(art){
+  if(crossbowFrames.has(art))return crossbowFrames.get(art);
+  const iw=art.width||art.naturalWidth,ih=art.height||art.naturalHeight;
+  const layer=makeLayer(iw,ih),c=layer.ctx;
+  c.drawImage(art,0,0,iw,ih);c.scale(iw/900,ih/521);
+  c.globalCompositeOperation='destination-out';
+  for(const side of [1,-1]){
+    c.save();if(side<0){c.translate(900,0);c.scale(-1,1);}
+    c.beginPath();c.moveTo(43,177);c.lineTo(359,210);c.lineTo(359,228);c.lineTo(43,193);
+    c.closePath();c.fill();c.restore();
+  }
+  crossbowFrames.set(art,layer.canvas);return layer.canvas;
+}
+function crossbowString(ctx,nock){
+  ctx.lineCap='round';
+  for(const side of [-1,1]){
+    const x=side*.716,y=-.573;
+    line(ctx,x,y,0,-nock,'#443222',.014);
+    line(ctx,x,y-.002,0,-nock-.002,'#c09b58',.008);
+    for(let i=1;i<29;i++){
+      const u=i/29,px=x*(1-u),py=y*(1-u)-nock*u;
+      line(ctx,px-.002,py-.0035,px+.002,py+.0035,'#f1d59a',.0025);
+    }
+  }
+}
 function drawHeldStock(ctx,w,h,options){
   const {weaponType,color,scopeMounted,aim,charge=0,drawing,burstCount=1,fletching,arrowColor,releaseAge,reducedMotion}=options;
   const isGun=weaponType==='gun',art=finishedGear(gearName(weaponType,'held'),color);
@@ -1219,6 +1221,10 @@ function drawHeldStock(ctx,w,h,options){
   ctx.save();ctx.translate(rearX,rearY);ctx.rotate(angle);ctx.scale(size,size);
   const glove=paintedAsset('range-glove-grip');
   if(glove)ctx.drawImage(glove,-.40,-.34,.46,.46);
+  const pull=Math.max(0,Math.min(1,charge));
+  const recoil=releaseAge===null?1:Math.exp(-Math.max(0,releaseAge)*38)*
+    (reducedMotion?1:Math.cos(releaseAge*52));
+  const nock=.506-((drawing||releaseAge!==null)?pull*.23*recoil:0);
   const iw=art.width||art.naturalWidth,ih=art.height||art.naturalHeight;
   // Map both ends of the painted prop onto the same on-screen line as the reticle.
   const fromX=(isGun?.717:.50)*iw,fromY=ih*.975;
@@ -1226,9 +1232,10 @@ function drawHeldStock(ctx,w,h,options){
   const len=ux*ux+uy*uy,front=isGun?.98:.88;
   const a=-front*uy/len,b=-front*ux/len;
   ctx.save();ctx.transform(a,b,-b,a,-a*fromX+b*fromY,-b*fromX-a*fromY);
-  ctx.drawImage(art,0,0,iw,ih);ctx.restore();
+  ctx.drawImage(isGun?art:crossbowFrame(art),0,0,iw,ih);ctx.restore();
+  if(!isGun)crossbowString(ctx,nock);
   if(!isGun&&releaseAge===null){
-    const rear=-.37+(drawing?charge*.065:0);
+    const rear=-nock;
     line(ctx,0,rear,0,-.83,'#573f2b',.013);
     line(ctx,-.002,rear,-.002,-.83,'#e7c993',.006);
     ctx.save();ctx.translate(0,rear);ctx.rotate(-Math.PI/2);drawFletching(ctx,0,0,fletching,arrowColor,0,.37);ctx.restore();
@@ -1241,7 +1248,7 @@ function drawHeldStock(ctx,w,h,options){
   }
   ctx.restore();
   const onRail=along=>({x:rearX+Math.sin(angle)*size*along,y:rearY-Math.cos(angle)*size*along});
-  return isGun?true:{tip:onRail(.83),tail:onRail(.37-(drawing?charge*.065:0))};
+  return isGun?true:{tip:onRail(.83),tail:onRail(nock)};
 }
 
 /** Draws a transparent shop item illustration, without clearing the canvas. */

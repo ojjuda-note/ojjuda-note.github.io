@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261128-festival-copy1'
+ const revision='20261129-festival-copy1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -29,9 +29,9 @@
   chacha_rush:'1.5.1',
   byeolcheonji:'1.0.5',
   festival:'1.6.3',
-  restaurants:'1.13.9',
+  restaurants:'1.13.10',
   recommendations:'1.7.2',
-  archery:'3.7.0',
+  archery:'3.8.4',
   bang:'1.16.1',
   tank:'1.11.1',
   solitaire:'1.9.1',
@@ -48,7 +48,7 @@
   breakout:'1.12.1',
   spot:'1.18.1',
   screw:'2.29.1',
-  janggi:'1.18.1',
+  janggi:'1.21.0',
   chess:'1.9.1',
   billiards:'1.9.1',
   matgo:'1.11.1'
@@ -68,7 +68,7 @@
   festival:['/games/festival-schedule/world-festival-schedule.css?v=20261128-festival-copy1','/games/festival-schedule/world-festival-schedule.js?v=20261128-festival-copy1'],
   restaurants:[...restaurantRatings,...restaurantComments,...restaurantLocation,'/games/certified-restaurants/world-restaurant-guide.css?v=20261106-source-folders1','/games/certified-restaurants/world-restaurant-guide.js?v=20261111-restaurants-broadcast1','/games/certified-restaurants/recommended-restaurants.css?v=20261106-source-folders1',recommendedRestaurantScript],
   recommendations:[...restaurantRatings,...restaurantComments,...restaurantLocation,'/games/certified-restaurants/recommended-restaurants.css?v=20261106-source-folders1',recommendedRestaurantScript],
-  archery:['/shared/games/world-tour-game.css?v=20261106-source-folders1','/games/forest-archer/world-archery-game.css?v=20261128-motion1','/games/forest-archer/world-archery-game.js?v=20261128-motion1'],
+  archery:['/shared/games/world-tour-game.css?v=20261106-source-folders1','/games/forest-archer/world-archery-game.css?v=20261128-wildlife1','/games/forest-archer/world-archery-game.js?v=20261128-first-touch1'],
   bang:[session,'/shared/games/world-tour-game.css?v=20261106-source-folders1','/games/bang/world-bang-game.js?v=20261127-tutorial-once1'],
   sacheonseong:['/games/sacheonseong/world-sacheonseong-game.css?v=20261106-source-folders1','/games/sacheonseong/world-sacheonseong-game.js?v=20261127-tearoom1'],
   tank:[session,'/shared/games/world-tour-game.css?v=20261106-source-folders1','/games/tank/world-tank-game.css?v=20261106-source-folders1','/games/tank/world-tank-game.js?v=20261127-tutorial-once1'],

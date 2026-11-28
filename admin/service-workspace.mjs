@@ -94,7 +94,10 @@ export function mountWorkspace({client, service, tab, owner, getAdminId}) {
           ban:(id, days) => rpc('admin_ban', {target_user:id, days})},
         openNoteCard:(_id, report) => window.OjjudaNoteAdmin.openReportedCard({client, report, onChanged:refresh})});
     }
-    if (tab.startsWith('pajang-')) return window.OjjudaAdminPajang.mount({...options, view:tab === 'pajang-chats' ? 'chats' : 'answers'});
+    if (tab === 'pajang-characters' && service === 'pajang') {
+      return window.OjjudaAdminAssets.mountCharacterGallery(container, current);
+    }
+    if (tab === 'pajang-answers' || tab === 'pajang-chats') return window.OjjudaAdminPajang.mount({...options, view:tab === 'pajang-chats' ? 'chats' : 'answers'});
     if (tab.startsWith('trash-')) return window.OjjudaAdminTrash.mount({...options, category:tab.slice(6)});
     if (['users','suspended','referrals'].includes(tab)) return window.OjjudaAdminAccounts.mount({...options, service,
       view:tab === 'users' ? 'members' : tab, renderActions:record => tab === 'suspended' ? '' : memberActions(common, record)});

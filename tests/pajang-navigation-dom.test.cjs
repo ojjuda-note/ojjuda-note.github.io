@@ -154,24 +154,30 @@ test('own portrait and matched chat reuse selected outfits with a fresh scene on
   assert.deepEqual(f.errors,[]);
 });
 
-test('City Walk displays the correct atlas cell for each member in portraits and chat',async t=>{
-  const f=fixture(t,undefined,{outfits:[207,206]}), doc=f.w.document;
-  await f.until(()=>f.byText('nav a','내 파장'));
-  await f.menu('내 파장');
-  const own=doc.querySelector('.account-heading [role="img"]');
-  await f.menu('마음함');
-  const peer=doc.querySelector('.listperson .pj-character-portrait');
-  await f.click('button','대화 열기');
-  await f.until(()=>doc.querySelector('.pj-chat-scenery'));
-  const scene=doc.querySelector('.pj-chat-scenery');
-  const peerFull=scene.querySelector('.pj-chat-peer .full'), ownFull=scene.querySelector('.pj-chat-self .full');
-  for(const figure of [own,peer,peerFull,ownFull]){
-    assert.match(figure.style.backgroundImage,/avatars-city-walk-20261127\.webp/);
-  }
-  const column=figure=>parseFloat(figure.style.backgroundPosition);
-  assert.ok(column(own)>column(peer));
-  assert.ok(column(ownFull)>column(peerFull));
-});
+for(const [name,outfits,sheet] of [
+  ['City Walk',[207,206],'avatars-city-walk-20261127.webp'],
+  ['Pinstripe',[209,208],'avatars-pinstripe-20261128.webp'],
+  ['Mocha',[211,210],'avatars-mocha-20261128.webp']
+]){
+  test(name+' displays the correct atlas cell for each member in portraits and chat',async t=>{
+    const f=fixture(t,undefined,{outfits}), doc=f.w.document;
+    await f.until(()=>f.byText('nav a','내 파장'));
+    await f.menu('내 파장');
+    const own=doc.querySelector('.account-heading [role="img"]');
+    await f.menu('마음함');
+    const peer=doc.querySelector('.listperson .pj-character-portrait');
+    await f.click('button','대화 열기');
+    await f.until(()=>doc.querySelector('.pj-chat-scenery'));
+    const scene=doc.querySelector('.pj-chat-scenery');
+    const peerFull=scene.querySelector('.pj-chat-peer .full'), ownFull=scene.querySelector('.pj-chat-self .full');
+    for(const figure of [own,peer,peerFull,ownFull]){
+      assert.ok(figure.style.backgroundImage.includes(sheet));
+    }
+    const column=figure=>parseFloat(figure.style.backgroundPosition);
+    assert.ok(column(own)>column(peer));
+    assert.ok(column(ownFull)>column(peerFull));
+  });
+}
 
 test('outgoing signal and its result show the same member portrait',async t=>{
   const f=fixture(t),{w}=f;

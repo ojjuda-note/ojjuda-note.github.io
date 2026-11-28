@@ -1,3 +1,4 @@
+import {visiblePart} from './archery-wildlife-fixtures.mjs';
 /** Integration checks for the actual app handlers/state. No browser or browser driver. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,6 +18,7 @@ const PREVIOUS_STAGE_COUNT = 120;
 const STAGE_COUNT = 220;
 const SERVER_EPOCH = Date.parse('2026-11-02T12:00:00.000Z');
 const engineSource = await readFile(new URL('../games/forest-archer/engine.mjs', import.meta.url), 'utf8');
+const wildlifeSource=await readFile(new URL('../games/forest-archer/wildlife.mjs',import.meta.url),'utf8');
 const animalSource = await readFile(new URL('../games/forest-archer/animal-zones.mjs', import.meta.url), 'utf8');
 const viewSource = await readFile(new URL('../games/forest-archer/view.mjs', import.meta.url), 'utf8');
 const cinematicSource = await readFile(new URL('../games/forest-archer/cinematic.mjs', import.meta.url), 'utf8');
@@ -158,6 +160,7 @@ async function appHarness(saved = null, ammoOptions = {}) {
     ResizeObserver: class { constructor(fn) { this.fn = fn; } observe() {} }
   });
   const engine = new vm.SourceTextModule(engineSource, { context, identifier: 'engine.mjs' });
+  const wildlife=new vm.SourceTextModule(wildlifeSource,{context,identifier:'wildlife.mjs'});
   const animals = new vm.SourceTextModule(animalSource, { context, identifier: 'animal-zones.mjs' });
   const view = new vm.SourceTextModule(viewSource, { context, identifier: 'view.mjs' });
   const cinematic = new vm.SourceTextModule(cinematicSource, { context, identifier: 'cinematic.mjs' });
@@ -176,7 +179,7 @@ async function appHarness(saved = null, ammoOptions = {}) {
     for (const [name, frames] of Object.entries(bulletEffectFrames)) this.setExport(name, (...args) => frames.push(args.slice(1)));
   }, { context });
   const game = new vm.SourceTextModule(gameSource + '\nexport const testApi = { state, get progress(){return progress;}, planBalloon, balloonPosition, checkBalloon, get ammo(){return ammo;}, startStage, resetRound, finishRound, showShop, equipItem, installScope, equippedScope, hasScope, maximumZoom, setAimZoom, installLaser, activeLaser, laserEnabled, setLaserSettings, adjustLaser, resetLaser, toggleLaser, setLaserStep, laserFrame, openLaserAdjustments, closeLaserAdjustments, save, closeModal, activeBow, activeArrow, activeBullet, aimAngles, shotParams, effectiveSway, isSteady, get camera(){return camera;}, sceneItems, resize, project, onImpact, retryAmmo, showStabilizers, buyStabilizer, useStabilizer, aimBounds, cinematicFrame, renderTime, adminTrialRequested:false, adminTrialActive:false, get pointer(){return pointer;} };', { context, identifier: 'game.mjs' });
-  await game.link(specifier => specifier.startsWith('./engine.mjs') ? engine : specifier.startsWith('./animal-zones.mjs') ? animals : specifier.startsWith('./view.mjs') ? view : specifier.startsWith('./cinematic.mjs') ? cinematic : specifier.startsWith('./bullet-cinematic.mjs') ? bulletCinematic : specifier.startsWith('./bullet-effects.mjs') ? bulletEffects : specifier.startsWith('./coach.mjs') ? coach : specifier.startsWith('./laser.mjs') ? laser : specifier.startsWith('./ammo-client.mjs') ? ammoModule : specifier.startsWith('./coin-exchange.mjs') ? coinExchangeModule : scenery);
+  await game.link(specifier => specifier.startsWith('./wildlife.mjs') ? wildlife : specifier.startsWith('./engine.mjs') ? engine : specifier.startsWith('./animal-zones.mjs') ? animals : specifier.startsWith('./view.mjs') ? view : specifier.startsWith('./cinematic.mjs') ? cinematic : specifier.startsWith('./bullet-cinematic.mjs') ? bulletCinematic : specifier.startsWith('./bullet-effects.mjs') ? bulletEffects : specifier.startsWith('./coach.mjs') ? coach : specifier.startsWith('./laser.mjs') ? laser : specifier.startsWith('./ammo-client.mjs') ? ammoModule : specifier.startsWith('./coin-exchange.mjs') ? coinExchangeModule : scenery);
   await game.evaluate();
   await flush();
   api = game.namespace.testApi;
@@ -201,7 +204,11 @@ async function appHarness(saved = null, ammoOptions = {}) {
         }
       }
       now = target;
-      if (frame) { const callback = nextFrame; nextFrame = null; assert.ok(callback, 'app should schedule its next frame'); callback(now); }
+      if (frame) {
+        const callback = nextFrame; nextFrame = null;
+        if (!api.state.modal && !document.hidden) assert.ok(callback, 'the visible game should schedule its next frame');
+        callback?.(now);
+      }
     },
     frames(count = 1) { for (let i = 0; i < count; i++) this.advanceTo(now + 1000 / 60); },
     until(predicate, maxFrames = 1000) { for (let i = 0; i < maxFrames && !predicate(); i++) this.frames(); assert.ok(predicate(), 'app must reach its expected state'); },
@@ -4950,27 +4957,8 @@ function resolveTestHit(app, offset, velocity = { x: 2, y: -3, z: 38 }, score = 
 function resolveAnimalContact(app, score) {
   const { state } = app.api, target = app.engine.targetAt(state.stage, state.time);
   const parts = { 10: ['heart'], 8: ['head'], 5: ['body'], 3: ['leg', 'ear'] }[score];
-  const geometry = app.animals.getAnimalGeometry(target.kind, target.poseTime);
-  let point, contact;
-  outer: for (const primitive of geometry.primitives) {
-    if (!parts.includes(primitive.part)) continue;
-    for (const path of primitive.paths) {
-      const points = path.points;
-      const candidates = path.ellipse ? [{ x: path.ellipse.x, y: path.ellipse.y }] : [
-        { x: points.reduce((sum, value) => sum + value.x, 0) / points.length,
-          y: points.reduce((sum, value) => sum + value.y, 0) / points.length },
-        ...points.slice(1).map((value, index) => ({ x: (points[index].x + value.x) / 2, y: (points[index].y + value.y) / 2 }))
-      ];
-      for (const candidate of candidates) {
-        const m = primitive.matrix, local = { x: m[0] * candidate.x + m[2] * candidate.y + m[4],
-          y: m[1] * candidate.x + m[3] * candidate.y + m[5] };
-        const world = { x: target.x + local.x * target.radius * (target.direction < 0 ? -1 : 1),
-          y: target.y - local.y * target.radius, z: target.z };
-        const result = app.animals.scoreAnimalPoint(world, target);
-        if (result?.score === score && result.animalAttachment) { point = world;contact = result;break outer; }
-      }
-    }
-  }
+  const point=visiblePart(target,parts[0]),contact=app.animals.scoreAnimalPoint(point,target);
+  assert.equal(contact?.score,score);
   assert.ok(contact, `${target.kind} has a painted ${score}-point contact in its current pose`);
   state.shot = { ...app.engine.launchArrow({ bow: app.api.activeBow(), arrow: app.api.activeArrow() }),
     position: { ...point }, velocity: { x: 2, y: -3, z: 38 }, elapsed: .2, active: false, handled: false,
@@ -5051,15 +5039,14 @@ test('real rabbit head, body, ear and leg hits show their own points and follow 
     await enterScene(app, 'rabbit');
     prepareAnimalCrossing(app);
     const { state } = app.api, initial = app.engine.targetAt(state.stage, 0);
-    const point = { x: initial.x + sample.x * initial.radius * (initial.direction < 0 ? -1 : 1),
-      y: initial.y - sample.y * initial.radius, z: initial.z };
+    const point=visiblePart(initial,sample.part);
     const contact = app.animals.scoreAnimalPoint(point, initial, 0);
     assert.equal(contact?.part, sample.part);assert.equal(contact.score, sample.score);assert.ok(contact.animalAttachment);
-    const aimAt = target => app.engine.getAnimalAttachmentPoint(target, contact.animalAttachment);
+    const aimAt = target => visiblePart(target,sample.part);
     const draw = preciseMainDraw(app, { x: 0, y: 0 }, { aimAt });
     draw.pad.emit('pointerup', draw.coords);await app.flush();app.until(() => state.mode === 'settling');
     const result = state.shot.result, reward = app.engine.getScoreCoinReward(sample.score, state.stage.id);
-    assert.equal(result.type, 'hit');assert.equal(result.part, sample.part);assert.equal(result.score, sample.score);
+    assert.equal(result.type, 'hit',sample.part+' '+JSON.stringify(result.point));assert.equal(result.part, sample.part);assert.equal(result.score, sample.score);
     assert.equal(state.score, sample.score);assert.equal(state.hits, 1);assert.equal(app.api.progress.coins, 100 + reward);
     assert.match(app.getElement('feedbackTitle').textContent, new RegExp(`${sample.zone} 명중.*\\+${sample.score}점`));
     assert.equal(state.cinematic, null);assert.ok(result.animalAttachment);
@@ -5208,7 +5195,7 @@ test('a real arrow through empty space inside the former animal ellipse keeps fl
   // All three spaces were inside the former ellipse; the actual painted parts
   // remain clear there while the ears and legs animate.
   const gaps = [{ name: 'above the tail', x: -.9, y: -.25 },
-    { name: 'between the ears', x: .47, y: -.58 }, { name: 'between the legs', x: .06, y: .4032 }];
+    { name: 'behind the raised ears', x: .01, y: -.54 }, { name: 'between the legs', x: .06, y: .4032 }];
   for (const gapSample of gaps) {
     const app = await appHarness({ version: 1, stageCatalog: STAGE_CATALOG,
       ownedBows: [0, 11], ownedArrows: [0, 11], bow: 11, arrow: 11, coins: 100, sound: false });
@@ -5332,7 +5319,7 @@ test('multiple arrows on a moving target preserve separate impact offsets and en
   assert.equal(app.api.state.targetMarks.length, 0, 'a new stage clears only the previous target’s attachments');
 });
 
-test('obstacle stages automatically reveal the real target above every wall, ignore shots, then restore aim', async () => {
+test('undisturbed obstacle previews reveal the real target above every wall, then restore aim', async () => {
   const app = await appHarness(progressForStage({ version: 1, stageCatalog: STAGE_CATALOG, unlocked: STAGE_COUNT, lastStage: 1, sound: false }));
   for (const template of app.engine.DISTANCE_STAGES.filter(stage => stage.obstacles.length)) {
     clearFixtureBefore(app, template.id);app.api.startStage(template.id);await app.flush();
@@ -5342,7 +5329,7 @@ test('obstacle stages automatically reveal the real target above every wall, ign
     assert.equal(state.mode, 'preview', `stage ${stageId} starts with its overview`);
     assert.equal(preview.classList.contains('hidden'), false);
     assert.equal(preview.textContent, '조준하기');
-    pad.emit('pointerdown');pad.emit('pointermove', { clientX: 500, clientY: 200 });pad.emit('pointerup');await app.flush();
+    pad.emit('pointerdown', { clientY: app.viewport.height * .25 });pad.emit('pointerup');await app.flush();
     app.document.emit('keydown', { code: 'Space', repeat: false });app.frames(12);
     app.document.emit('keyup', { code: 'Space' });
     assert.equal(state.mode, 'preview');assert.equal(state.used, 0);assert.equal(state.shot, null);
@@ -5372,6 +5359,39 @@ test('obstacle stages automatically reveal the real target above every wall, ign
     assert.equal(preview.textContent, '과녁 보기');assert.equal(preview.disabled, false);
     assert.equal(app.getElement('flightBadge').classList.contains('hidden'), true);
   }
+});
+
+test('the first aim gesture takes over the obstacle preview and retains its release', async () => {
+  const app=await appHarness(progressForStage({version:1,stageCatalog:STAGE_CATALOG,lastStage:20,sound:false}));
+  const {state}=app.api,pad=app.getElement('aimTouchpad');
+  app.frames(18);assert.equal(state.mode,'preview');
+  pad.emit('pointerdown');assert.equal(state.mode,'drawing');assert.equal(pad.hasPointerCapture(1),true);
+  const yaw=state.aim.yaw;pad.emit('pointermove',{clientX:app.viewport.width*.6});
+  assert.notEqual(state.aim.yaw,yaw);
+  pad.emit('pointerup');pad.emit('pointerup');assert.equal(state.mode,'flight');assert.equal(state.used,1);
+});
+
+test('a held first gesture survives registration, while lifting or cancelling during the wait never shoots', async () => {
+  for(const end of ['pointerup','pointercancel',null]){
+    const app=await appHarness({version:1,stageCatalog:STAGE_CATALOG,sound:false},{hold:['round-start']});
+    const {state}=app.api,pad=app.getElement('aimTouchpad'),yaw=state.aim.yaw;
+    pad.emit('pointerdown');pad.emit('pointermove',{clientX:app.viewport.width*.6});app.frames(3);
+    assert.ok(app.api.pointer.waiting);assert.equal(state.mode,'ready');
+    if(end)pad.emit(end);
+    app.ammo.reply(app.ammo.requests.find(request=>request.action==='round-start'));await app.flush();
+    assert.equal(state.used,0);assert.equal(state.mode,end?'ready':'drawing');
+    if(!end){assert.notEqual(state.aim.yaw,yaw);pad.emit('pointerup');assert.equal(state.used,1);}
+    assert.equal(app.api.pointer,null);
+  }
+});
+
+test('the same held finger can aim when the first magazine finishes loading', async () => {
+  const app=await appHarness({version:1,stageCatalog:STAGE_CATALOG,ownedBows:[0,20],bow:20,sound:false});
+  const {state}=app.api,pad=app.getElement('aimTouchpad');
+  pad.emit('pointerdown');app.frames(30);assert.ok(app.api.pointer.waiting);
+  assert.equal(state.magazine,0);assert.equal(state.used,0);
+  app.until(()=>state.mode==='drawing');assert.equal(state.magazine,10);
+  pad.emit('pointerup');assert.equal(state.used,1);assert.equal(state.magazine,9);
 });
 
 test('stages without obstacles stay immediately playable and do not expose an overview button', async () => {
@@ -5730,4 +5750,20 @@ test('reduced motion retains the normal arrow path and skips release and impact 
   app.until(()=>state.mode==='settling');
   assert.ok(!app.api.sceneItems(app.engine.targetAt(state.stage,state.time)).some(i=>i.kind==='contact-fragment'));
   assert.equal(state.used,1);
+});
+
+test('a menu freezes the last scene and resumes a single game clock', async () => {
+  const app=await appHarness();
+  app.frames(2);
+  const clock=app.api.state.time;
+  app.getElement('menuBtn').emit('click');app.frames(1);
+  const before=app.sceneryFrame;
+  app.frames(90);
+  assert.equal(app.animationScheduled,false);
+  assert.equal(app.sceneryFrame,before);
+  assert.equal(app.api.state.time,clock);
+  app.api.closeModal();
+  assert.equal(app.animationScheduled,true);
+  app.frames(1);
+  assert.ok(Math.abs(app.api.state.time-clock-1/60)<1e-8);
 });

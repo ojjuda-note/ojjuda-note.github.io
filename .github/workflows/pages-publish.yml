@@ -19,6 +19,9 @@ on:
       - 'scripts/build-park-ink-washes.py'
       - 'scripts/arcade-score/**'
       - 'scripts/build-short-links.mjs'
+      - 'scripts/build-pajang-character-detail.py'
+      - 'scripts/pajang-art/**'
+      - 'ops/pajang-art/masters/**'
       - 'ops/build-seasonal-app-icons.mjs'
   pull_request:
     paths:
@@ -28,6 +31,9 @@ on:
       - 'tests/fanpage-hub-transfer.cjs'
       - 'scripts/arcade-score/**'
       - 'scripts/build-short-links.mjs'
+      - 'scripts/build-pajang-character-detail.py'
+      - 'scripts/pajang-art/**'
+      - 'ops/pajang-art/masters/**'
       - 'shared/navigation/short-link.js'
       - 'shared/navigation/short-links.json'
       - 'tests/short-links.test.mjs'
@@ -104,6 +110,10 @@ jobs:
           echo 'Public site size and file count:'
           du -sh "$site"
           find "$site" -type f | wc -l
+      - name: Build the read-only Pajang administrator character gallery
+        run: |
+          npm --prefix features/pajang ci --ignore-scripts --no-audit --no-fund
+          npm --prefix features/pajang run build:admin-characters -- --outfile="$RUNNER_TEMP/ojjuda-public/admin/pajang-characters.mjs"
       - name: Restore aggregate Janggi opening counts
         id: openings
         uses: actions/cache@v4
@@ -196,6 +206,21 @@ jobs:
         run: |
           npm --prefix tests ci --ignore-scripts
           node tests/fanpage-hub-transfer.cjs "$RUNNER_TEMP/ojjuda-public"
+      - name: Restore Pajang character previews
+        id: character-details
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/pajang-character-art
+          key: pajang-detail-v1-${{ hashFiles('features/pajang/assets/hd/*.webp', 'features/pajang/assets/avatar*.webp', 'features/pajang/src/app/profile-character*.tsx', 'features/pajang/src/app/profile-character*names.json', 'features/pajang/package-lock.json', 'scripts/build-pajang-character-detail.py', 'scripts/pajang-art/**', 'ops/pajang-art/masters/**') }}
+      - name: Build Pajang character previews from original artwork
+        if: steps.character-details.outputs.cache-hit != 'true'
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          python -m pip install --quiet --disable-pip-version-check 'numpy==2.2.6'
+          python scripts/build-pajang-character-detail.py --output "$RUNNER_TEMP/pajang-character-art/detail-20261129" --atlases "$RUNNER_TEMP/pajang-character-art"
+      - name: Stage previews and density-matched Pajang sprite sheets
+        run: rsync -a "$RUNNER_TEMP/pajang-character-art/" "$RUNNER_TEMP/ojjuda-public/features/pajang/assets/"
       - name: Build responsive Park card backgrounds
         run: python scripts/build-park-backgrounds.py "$RUNNER_TEMP/ojjuda-public"
       - name: Package Pages with Android domain association

@@ -1,13 +1,13 @@
 import {createCoinExchangeClient,COIN_PACKS,COINS_PER_ZU} from './coin-exchange.mjs?v=20261104-archery-reset5';
-import {PLAYER, BOWS, ARROWS, BULLETS, getBullet, SCOPES, getScopePrice, getScoreCoinReward, DISTANCE_STAGES as STAGES, DISTANCE_GROUPS, prepareStage, passersAt, retirePasser, clamp, targetAt, applyAnimalHit, getAnimalAttachmentPoint, getSpeed, getArrowMass, getArrowConsistency, getArrowVariance, getArrowDragRate, getWindResponse, sortEquipment, launchArrow, launchVolley, stepArrow, predictTrajectory, createSway, stepSway} from './engine.mjs?v=20261106-archery-distance1';
-import {drawScenery, drawRangeTarget, drawAnimal, drawClay, drawUfo, drawObstacle, drawPasser, drawEquipmentIcon, drawFirstPersonBow, drawBullseyeImpact, drawBullseyeVignette} from './scenery.mjs?v=20261128-motion1';
-import {FLIGHT_TIME_SCALE, IMPACT_HOLD, RETURN_DURATION, PREVIEW_RISE, PREVIEW_HOLD, PREVIEW_RETURN, NEAR_PLANE, projectPoint, depthFragments, desiredFollowCamera, desiredPreviewCamera, clearShotCamera, lerpCamera} from './view.mjs?v=20261104-archery-eagle-dive1';
-import {createBullseyeCinematic, sampleBullseyeCinematic, desiredBullseyeCamera} from './cinematic.mjs?v=20261104-archery-eagle-dive1';
-import {createBulletCinematic, sampleBulletCinematic, desiredBulletCamera} from './bullet-cinematic.mjs?v=20261104-archery-bullet-penetration1';
+import {PLAYER, BOWS, ARROWS, BULLETS, getBullet, SCOPES, getScopePrice, getScoreCoinReward, DISTANCE_STAGES as STAGES, DISTANCE_GROUPS, prepareStage, passersAt, retirePasser, clamp, targetAt, applyAnimalHit, getAnimalAttachmentPoint, getSpeed, getArrowMass, getArrowConsistency, getArrowVariance, getArrowDragRate, getWindResponse, sortEquipment, launchArrow, launchVolley, stepArrow, predictTrajectory, createSway, stepSway} from './engine.mjs?v=20261128-pillars20';
+import {drawScenery, drawRangeTarget, drawAnimal, drawClay, drawUfo, drawObstacle, drawPasser, drawEquipmentIcon, drawFirstPersonBow, drawBullseyeImpact, drawBullseyeVignette} from './scenery.mjs?v=20261128-aim-motion1';
+import {FLIGHT_TIME_SCALE, IMPACT_HOLD, RETURN_DURATION, PREVIEW_RISE, PREVIEW_HOLD, PREVIEW_RETURN, NEAR_PLANE, projectPoint, depthFragments, desiredFollowCamera, desiredPreviewCamera, clearShotCamera, lerpCamera, returnView} from './view.mjs?v=20261128-range-camera1';
+import {createBullseyeCinematic, sampleBullseyeCinematic, desiredBullseyeCamera} from './cinematic.mjs?v=20261128-range-camera1';
+import {createBulletCinematic, sampleBulletCinematic, desiredBulletCamera} from './bullet-cinematic.mjs?v=20261128-range-camera1';
 import {drawCinematicBullet, drawBulletMark, drawBulletImpact, drawBulletVignette} from './bullet-effects.mjs?v=20261104-archery-bullet-cinematic1';
-import {evaluateCoachShot} from './coach.mjs?v=20261106-archery-distance1';
+import {evaluateCoachShot} from './coach.mjs?v=20261128-pillars20';
 import {createAmmoClient, createRequestId, LAUNCH_EPOCH} from './ammo-client.mjs?v=20261111-game-score-save1';
-import {LASER_PRICE, LASER_CLICK_DEGREES, LASER_MAX_CLICKS, canEquipLaser, normalizeLaserSettings, traceLaserPoint} from './laser.mjs?v=20261106-archery-distance1';
+import {LASER_PRICE, LASER_CLICK_DEGREES, LASER_MAX_CLICKS, canEquipLaser, normalizeLaserSettings, traceLaserPoint} from './laser.mjs?v=20261128-pillars20';
 
 const $ = id => document.getElementById(id);
 const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -208,6 +208,7 @@ state.laserStep=1;
 state.laserAdjustOpen=false;
 state.coachSaid=false;state.coachReady=false;state.coachLastCueAt=-Infinity;state.coachCueUntil=0;state.coachLastCheck=-Infinity;
 let w=1,h=1,dpr=1,camera={},pointer=null,lastFrame=performance.now(),audio=null,toastTimer=0,drawTimer=0,keys=new Set();
+let framePending=false,canvasNeedsPaint=true;
 let laserDial=null;
 const laserGearAngles={horizontalClicks:0,verticalClicks:0};
 let coinExchange=null;
@@ -284,7 +285,7 @@ function registerMainRound(){
       state.registering=false;
       if(result?.ok)state.serverRunId=result.run_id;
       else{state.deferRegistration=['busy','pending'].includes(result?.reason);state.practiceOnly=result?.reason==='storage_unavailable';if(state.practiceOnly)toast('저장 없이 연습할 수 있어요. 기록은 저장이 가능한 브라우저에서 보관할 수 있어요.');}
-      updateAmmoPanel();updatePower();
+      startHeldDraw(performance.now());updateAmmoPanel();updatePower();
       Promise.resolve().then(resumeRoundRegistration);
     }
     return result;
@@ -461,7 +462,7 @@ function setAimZoom(value){
   // raised well above a manually zeroed laser. It never changes the launch.
   state.panX-=Math.tan(sight.yaw)*delta;
   state.panY+=Math.tan(sight.pitch)/Math.cos(sight.yaw)*delta;
-  state.zoom=next;state.guide=null;updateCamera(0,true);
+  state.zoom=next;state.guide=null;updateCamera(0,true);queueGameFrame(true);
   if(state.mode==='ready'||state.mode==='drawing')clampAim(!centeredZoom);
   return true;
 }
@@ -570,6 +571,10 @@ function beginTargetPreview(){
   $('shotFeedback').classList.add('hidden');$('flightBadge').classList.remove('hidden');
   $('flightBadge').textContent='장애물 너머 과녁을 미리 확인하세요';updatePower();
 }
+function finishTargetPreview(){
+  state.mode='ready';state.previewReturnCamera=null;keys.clear();
+  $('flightBadge').classList.add('hidden');updateCamera(0,true);
+}
 function returnFromPreview(){
   if(state.mode!=='preview')return;
   state.previewReturnCamera={...camera};state.previewElapsed=PREVIEW_RISE+PREVIEW_HOLD;
@@ -634,7 +639,7 @@ function updateCamera(dt=0,immediate=false){
       // Return from the wall-clearing view actually shown at impact, so the
       // first return frame cannot jump back behind an occluding wall.
       if(immediate||!state.returnCamera)state.returnCamera=immediate?clearShotCamera(close,state.stage,replayShot,{w,h}):{...camera};
-      camera=lerpCamera(state.returnCamera,base,ease(replay.progress));
+      camera=returnView(state.returnCamera,base,state.shot.result?.point||state.shot.position,ease(replay.progress));
     }
     else{
       const enter=clamp(state.settle/state.cinematic.entryDuration,0,1);
@@ -649,28 +654,33 @@ function updateCamera(dt=0,immediate=false){
     return;
   }
   const follow=desiredFollowCamera(state.shot.position,base,{w,h});
-  if(state.mode==='flight'&&state.shot.projectileType!=='bullet'&&!motionPreference?.matches){
+  if(state.shot.projectileType!=='bullet'&&!motionPreference?.matches){
     const z=state.shot.position.z;
     // Let the arrow gain distance from the viewer, even while the camera follows.
-    const lag=Math.max(0,z-5)*.24;
+    // A blocked shot eases up to the obstruction so the contact stays readable.
+    const blocked=state.mode==='settling'&&['obstacle','person'].includes(state.shot.result?.type);
+    const blend=blocked?(immediate?1:clamp(state.settle/.35,0,1)):0;
+    const lag=Math.max(0,z-5)*.24*(1-blend*blend*(3-2*blend));
     follow.z=Math.max(0,follow.z-lag);
     follow.x-=Math.min(1.8,lag*.11);
   }
   if(state.mode==='settling'&&state.settle>impactHold()){
     if(immediate||!state.returnCamera)state.returnCamera=immediate?(state.shot.result?.type==='hit'?clearShotCamera(follow,state.stage,state.shot,{w,h}):follow):{...camera};
     const t=clamp((state.settle-impactHold())/impactReturn(),0,1);
-    camera=lerpCamera(state.returnCamera,base,t*t*(3-2*t));
+    camera=returnView(state.returnCamera,base,state.shot.result?.point||state.shot.position,t*t*(3-2*t));
   }else{
     camera=immediate?follow:lerpCamera(camera,follow,1-Math.exp(-9*dt));
     if(!state.shot.result||state.shot.result.type==='hit')camera=clearShotCamera(camera,state.stage,state.shot,{w,h});
   }
 }
-function resize(){
+function resize(fromObserver=false){
   const r=canvas.getBoundingClientRect(),width=Math.max(1,r.width),height=Math.max(1,r.height);
+  if(fromObserver&&width===w&&height===h&&dpr===Math.min(2,devicePixelRatio||1)&&canvas.width===Math.round(width*dpr)&&canvas.height===Math.round(height*dpr))return;
   // Browser toolbars can resize the height while a finger remains on the range.
   if(pointer&&(Math.abs(width-w)>=1||(height!==h&&pointer.type!=='touch')))cancelDraw();
   w=width;h=height;dpr=Math.min(2,devicePixelRatio||1);
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  queueGameFrame(true);
   updateCamera(0,true);
   if(state.mode==='ready'||state.mode==='drawing')clampAim();
   if(state.laserAdjustOpen)positionLaserAdjustments();
@@ -948,24 +958,46 @@ function pointerTime(e){
   const now=performance.now();
   return Number.isFinite(e.timeStamp)&&e.timeStamp>=0&&e.timeStamp<=now?e.timeStamp:now;
 }
+// A held press can span initial registration or the first magazine reload.
+function awaitingDrawStart(){
+  return preparingMainRound()?state.registering:usingGun()&&state.reloadRemaining>0;
+}
+function startHeldDraw(now){
+  if(!pointer?.waiting||awaitingDrawStart())return;
+  if(!beginDraw(now)){clearPointer();updatePower();return;}
+  const last=pointer.waiting;pointer.waiting=null;moveTouchAim(last);
+}
 function onPointerDown(e){
   if(e.button!==0||e.isPrimary===false||pointer||!Number.isFinite(e.clientX)||!Number.isFinite(e.clientY))return;
   const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
   if(x<0||x>=rect.width||y<(laserEnabled()?0:rect.height*2/3)||y>=rect.height)return;
-  if(!beginDraw(pointerTime(e)))return;e.preventDefault();e.currentTarget.focus({preventScroll:true});
-  pointer={id:e.pointerId,type:e.pointerType,el:e.currentTarget,x:e.clientX,y:e.clientY};
+  if(document.hidden||state.modal||state.roundSaving||state.used>=shotLimit())return;
+  if(state.mode==='preview')finishTargetPreview();
+  if(state.mode!=='ready')return;
+  const waiting=awaitingDrawStart()?{clientX:e.clientX,clientY:e.clientY}:null;
+  if(!waiting&&!beginDraw(pointerTime(e)))return;
+  e.preventDefault();e.currentTarget.focus({preventScroll:true});
+  pointer={id:e.pointerId,type:e.pointerType,el:e.currentTarget,x:e.clientX,y:e.clientY,waiting};
   touchpad.dataset.active='true';
   e.currentTarget.setPointerCapture(e.pointerId);
+  if(waiting)updatePower();
 }
 function onPointerMove(e){
-  if(!pointer||pointer.id!==e.pointerId||state.mode!=='drawing')return;
+  if(!pointer||pointer.id!==e.pointerId)return;
   e.preventDefault();const now=pointerTime(e);
+  if(pointer.waiting){
+    if(Number.isFinite(e.clientX)&&Number.isFinite(e.clientY))pointer.waiting={clientX:e.clientX,clientY:e.clientY};
+    startHeldDraw(now);return;
+  }
+  if(state.mode!=='drawing')return;
   if(!laserEnabled()&&drawElapsed(now)>=DRAW_LIMIT){releaseShot(true,now);return;}
   moveTouchAim(e);
 }
 function onPointerUp(e){
   if(!pointer||pointer.id!==e.pointerId||e.button!==0)return;
-  e.preventDefault();const now=pointerTime(e),automatic=!laserEnabled()&&drawElapsed(now)>=DRAW_LIMIT;
+  e.preventDefault();const now=pointerTime(e);
+  if(pointer.waiting){clearPointer();updatePower();return;}
+  const automatic=!laserEnabled()&&drawElapsed(now)>=DRAW_LIMIT;
   if(!automatic)moveTouchAim(e);
   releaseShot(automatic,now);
 }
@@ -1193,7 +1225,7 @@ function finishRound(){
 
 function openModal(type,html,narrow=false){
 
-  cancelDraw();if(!state.modal)state.lastFocus=document.activeElement;state.modal=type;
+  cancelDraw();if(!state.modal)state.lastFocus=document.activeElement;state.modal=type;queueGameFrame(true);
   $('modalContent').innerHTML=html;$('modal').classList.toggle('narrow',narrow);$('modal').dataset.view=type;
   $('modal').setAttribute('aria-labelledby','modalTitle');
   $('modalClose').classList.toggle('hidden',type==='result');$('menuBtn').setAttribute('aria-expanded',type==='menu'?'true':'false');
@@ -1204,7 +1236,7 @@ function openModal(type,html,narrow=false){
   }else $('modalClose').focus();
 }
 function dismissModal(){
-  if(!state.modal)return;state.modal=null;$('modalBackdrop').classList.add('hidden');document.body.style.overflow='';
+  if(!state.modal)return;state.modal=null;lastFrame=performance.now();queueGameFrame();$('modalBackdrop').classList.add('hidden');document.body.style.overflow='';
   $('menuBtn').setAttribute('aria-expanded','false');
   state.lastFocus?.focus?.();state.lastFocus=null;
 }
@@ -1600,11 +1632,11 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(e.code.startsWith('Arrow')){e.preventDefault();keys.add(e.code);}
-  if(e.code==='Space'&&!e.repeat&&!(document.activeElement?.tagName==='BUTTON')){e.preventDefault();beginDraw();}
+  if(e.code==='Space'&&!e.repeat&&!pointer&&!(document.activeElement?.tagName==='BUTTON')){e.preventDefault();beginDraw();}
 });
 document.addEventListener('keyup',e=>{;keys.delete(e.code);if(e.code==='Space'&&!state.modal&&!pointer){e.preventDefault();releaseShot();}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDraw();else void refreshAmmoStatus();lastFrame=performance.now();});
-window.addEventListener('blur',()=>cancelDraw());new ResizeObserver(resize).observe(canvas);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDraw();else{void refreshAmmoStatus();lastFrame=performance.now();queueGameFrame();}});
+window.addEventListener('blur',()=>cancelDraw());new ResizeObserver(()=>resize(true)).observe(canvas);
 
 function poly(points,fill,stroke=null,width=1){
   ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}
@@ -1669,22 +1701,36 @@ function drawTarget(target){
   const p=project(target);if(!p.visible)return;
   const r=target.radius*p.scale;
   ctx.save();
-  const ground=project({x:target.x,y:0,z:target.z});
-  ellipse(ground.x+3,ground.y+2,r*1.08,Math.max(2,r*.11),'#2f442a24');
+  const disk=target.kind==='target',stage=state.stage;
+  const moving=disk&&(stage.motion?.amplitudeX||stage.motion?.amplitudeY);
+  const mount=moving?project({x:stage.targetX||0,y:stage.height,z:target.z}):p;
+  const ground=project({x:moving?(stage.targetX||0):target.x,y:0,z:target.z});
+  if(['target','clay','ufo'].includes(target.kind))ellipse(ground.x+3,ground.y+2,r*1.08,Math.max(2,r*.11),'#2f442a24');
   if(target.kind==='clay')drawClay(ctx,p.x,p.y,r,renderTime(),target.direction);
   else if(target.kind==='ufo')drawUfo(ctx,p.x,p.y,r,renderTime(),target.direction);
   else if(target.kind!=='target'){
-    if(['bird','pigeon','eagle'].includes(target.kind))ellipse(ground.x,ground.y,r*.7,Math.max(1,r*.05),'#334b2413');
-    drawAnimal(ctx,p.x,p.y,r,target.kind,target.poseTime??renderTime(),target.direction,target);
-  }else if(!drawRangeTarget(ctx,p.x,p.y,r,ground.x,ground.y,targetRock(target),project({...target,z:target.z+.30*target.radius}))){
-    const footL=project({x:target.x-target.radius*.72,y:0,z:target.z-.1});
-    const footR=project({x:target.x+target.radius*.72,y:0,z:target.z-.1});
-    line(p.x-r*.36,p.y+r*.25,footL.x,footL.y,'#796744',Math.max(3,r*.10));
-    line(p.x+r*.36,p.y+r*.25,footR.x,footR.y,'#8c784e',Math.max(3,r*.10));
-    line(p.x,p.y+r*.4,ground.x+r*.4,ground.y,'#72613e',Math.max(2,r*.075));
+    const shadow=project({x:target.x+target.y*.31,y:.015,z:target.z+target.y*.18});
+    if(shadow.visible){
+      const air=Math.max(0,target.y/target.radius-.5),size=shadow.scale*target.radius;
+      ctx.save();ctx.globalAlpha=1/(1+air*.44);
+      ellipse(shadow.x,shadow.y,size*(.80+air*.07),Math.max(.8,size*.12),'#282c2445');
+      ellipse(shadow.x,shadow.y,size*.53,Math.max(.4,size*.067),'#282c242e');ctx.restore();
+    }
+    drawAnimal(ctx,p.x,p.y,r,target.kind,target.poseTime??renderTime(),target.direction,target,camera);
+  }else{
+    const track=moving?Math.abs(stage.motion.amplitudeX||0)*p.scale:0;
+    const painted=drawRangeTarget(ctx,p.x,p.y,r,ground.x,ground.y,targetRock(target),
+      project({...target,z:target.z+.30*target.radius}),mount.y,track);
+    if(painted){ctx.restore();return;}
+    const footL={x:ground.x-r*.72,y:ground.y},footR={x:ground.x+r*.72,y:ground.y};
     for(const [joint,foot] of [[-.36,footL],[.36,footR]]){
-      line(p.x+r*joint-r*.018,p.y+r*.25,foot.x-r*.018,foot.y,'#e4c593',Math.max(.7,r*.024));
-      line(p.x+r*joint+r*.034,p.y+r*.25,foot.x+r*.034,foot.y,'#4e3b2d',Math.max(.7,r*.020));
+      line(mount.x+r*joint,mount.y+r*.25,foot.x,foot.y,'#796744',Math.max(3,r*.10));
+      line(mount.x+r*joint-r*.018,mount.y+r*.25,foot.x-r*.018,foot.y,'#e4c593',Math.max(.7,r*.024));
+    }
+    line(mount.x,mount.y+r*.4,ground.x+r*.4,ground.y,'#72613e',Math.max(2,r*.075));
+    if(moving){
+      line(mount.x-track,mount.y,mount.x+track,mount.y,'#6d6a53',Math.max(2,r*.08));
+      line(p.x,mount.y,p.x,p.y,'#817656',Math.max(2,r*.10));
     }
     const rim=ctx.createLinearGradient(p.x-r,p.y-r,p.x+r,p.y+r);
     rim.addColorStop(0,'#ffdc98');rim.addColorStop(.30,'#a2764f');rim.addColorStop(.62,'#59443c');rim.addColorStop(1,'#342e30');
@@ -1711,10 +1757,26 @@ function drawTarget(target){
 }
 function drawWall(ob){drawObstacle(ctx,ob,{project,camera,nearPlane:NEAR_PLANE});}
 
+// Keep high-angle shots possible and point back to the actual sight from a
+// clear strip just inside the field controls. The marker never changes aim.
+function drawSightEdge(point,laser=false){
+  if(!Number.isFinite(point.x)||!Number.isFinite(point.y))return false;
+  if(point.x>=0&&point.x<=w&&point.y>=0&&point.y<=h)return false;
+  const dx=point.x-w/2,dy=point.y-h/2;
+  const extentX=w/2-Math.min(16,w*.08),extentY=h/2-Math.min(62,h*.26);
+  const t=1/Math.max(Math.abs(dx)/extentX,Math.abs(dy)/extentY);
+  ctx.save();ctx.translate(w/2+dx*t,h/2+dy*t);ctx.rotate(Math.atan2(dy,dx));
+  const color=laser?'#ff6b6e':'#fff2bd';
+  circle(0,0,10,'rgba(26,43,41,.86)',color,1.2);
+  ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(-3,-4.5);ctx.lineTo(-3,4.5);
+  ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.restore();return true;
+}
+
 function drawReticle(){
   if(state.mode==='flight'||state.mode==='settling'||state.mode==='finished'||state.mode==='preview')return;
   if(state.mode==='drawing'&&laserEnabled())return;
   const p=screenAim(),held=state.mode==='drawing',steady=isSteady();
+  if(drawSightEdge(p))return;
   const scoped=hasScope()&&state.zoom===equippedScope();
   const radius=scoped?4:held?10:8;ctx.save();ctx.lineCap='round';
   if(scoped){
@@ -1744,7 +1806,7 @@ function drawLaser(){
   for(const axis of ['x','y','z'])canvas.dataset[`laser${axis.toUpperCase()}`]=String(frame.point[axis]);
   canvas.dataset.laserBlocked=String(frame.blocked);
   const point=project(frame.point);canvas.dataset.laserScreenX=String(point.x);canvas.dataset.laserScreenY=String(point.y);
-  if(!point.visible||point.x<-10||point.x>w+10||point.y<-10||point.y>h+10)return;
+  if(!point.visible||drawSightEdge(point,true))return;
   ctx.save();ctx.shadowColor='#ff263f';ctx.shadowBlur=12;circle(point.x,point.y,4,'#ff3048');ctx.shadowBlur=0;
   circle(point.x,point.y,1.4,'#fff1ec');circle(point.x,point.y,7,null,'#ff345b70',1);ctx.restore();
 }
@@ -2053,12 +2115,12 @@ function updatePower(){
   }
   $('previewBtn').textContent=state.mode==='preview'?'조준하기':'과녁 보기';
   $('previewBtn').disabled=state.mode==='flight'||state.mode==='settling'||state.mode==='finished';
-  touchpad.setAttribute('aria-disabled',reloading||preparing||state.roundSaving||!['ready','drawing'].includes(state.mode)?'true':'false');
+  touchpad.setAttribute('aria-disabled',state.roundSaving||(preparing&&!state.registering)||!['preview','ready','drawing'].includes(state.mode)?'true':'false');
   const fatigue=drawing&&state.held>2.6;
   $('powerFill').style.background=reloading?'#829b9d':steady?'#5f9a70':fatigue?'#c58f66':'#a4b374';
   const coachCue=drawing&&progress.coachEnabled&&performance.now()<state.coachCueUntil;
   setCoachCue(coachCue);
-  const mode=state.mode+activeBow().id+(laser?'laser':'')+(replay?.phase??'')+(coachCue?'coach':'')+(state.roundSaving?'saving':preparing?'preparing':reloading?'reload':steady?'steady':fatigue?'tired':'');
+  const mode=state.mode+(pointer?.waiting?'held':'')+activeBow().id+(laser?'laser':'')+(replay?.phase??'')+(coachCue?'coach':'')+(state.roundSaving?'saving':preparing?'preparing':reloading?'reload':steady?'steady':fatigue?'tired':'');
   canvas.dataset.mode=state.mode;
   if(mode===hudMode)return;hudMode=mode;
   touchpad.setAttribute('aria-label',`${laser?'사격장 전체 조준 영역. ':'화면 아래 3분의 1 조준 영역. '}손가락을 움직인 방향과 거리만큼 위쪽 ${laser?'빨간 레이저 점':'조준점'}이 움직이며 손을 떼면 발사. ${motionFree?'손떨림 없이 조준합니다.':`흔들림이 서서히 줄어들어 1초에서 10초 사이에 한 번 ${steadySeconds}초간 멈추고, 안정 시간이 끝나면 바로 다시 흔들립니다.`} ${laser?'조준 영역을 누르면 레이저가 사격장 가운데에서 시작합니다. 레이저를 사용하는 동안에는 자동으로 발사하지 않습니다. 영점은 조준 전에만 조절할 수 있습니다.':'10초가 되면 자동발사합니다.'} 키보드는 화살표로 조준, 스페이스를 누른 후 떼어 발사.`);
@@ -2067,13 +2129,13 @@ function updatePower(){
 
     $('powerLabel').textContent='완료 기록 저장 중';$('controlTitle').textContent='이번 판을 계정에 기록해요';$('controlHint').textContent='완료 기록을 확인한 뒤 다음 판으로 이어가요';
   }else if(preparing){
-    $('powerLabel').textContent='사격장 준비 중';$('controlTitle').textContent=usingGun()?'곧 첫 탄환을 쏠 수 있어요':'곧 첫 화살을 쏠 수 있어요';$('controlHint').textContent='연결이 늦어지면 아래 다시 확인을 눌러 주세요';
+    $('powerLabel').textContent=pointer?.waiting?'누른 채로 준비 중':'사격장 준비 중';$('controlTitle').textContent=usingGun()?'곧 첫 탄환을 쏠 수 있어요':'곧 첫 화살을 쏠 수 있어요';$('controlHint').textContent='연결이 늦어지면 아래 다시 확인을 눌러 주세요';
   }else if(reloading){
-    $('powerLabel').textContent='자동 장전 중';$('controlTitle').textContent=`이번 판 ${activeBow().magazineSize}발을 준비해요`;$('controlHint').textContent='장전이 끝나면 바로 쏠 수 있어요';
+    $('powerLabel').textContent=pointer?.waiting?'누른 채로 장전 중':'자동 장전 중';$('controlTitle').textContent=`이번 판 ${activeBow().magazineSize}발을 준비해요`;$('controlHint').textContent='장전이 끝나면 바로 쏠 수 있어요';
   }else if(drawing){
     $('powerLabel').textContent=steady?'조준 안정 · 흔들림 없음':fatigue?'팔이 떨리고 있어요':usingGun()?'발사 준비 완료':'시위를 당기는 중';$('controlTitle').textContent=steady?'지금은 흔들리지 않아요':'손을 떼는 순간, 발사';$('controlHint').textContent=laser?'빨간 점으로 조준 · 원하는 순간에 손을 놓으세요':steady?'방향을 조절하고 원하는 순간에 쏘세요':fatigue?'10초가 되면 자동으로 발사돼요':'움직인 만큼 조준 · 손을 떼면 발사';
   }else if(state.mode==='preview'){
-    $('powerLabel').textContent='과녁 위치를 확인해요';$('controlTitle').textContent='장애물 너머 과녁을 기억하세요';$('controlHint').textContent='곧 사격 위치로 돌아가요 · 과녁 보기로 다시 확인할 수 있어요';
+    $('powerLabel').textContent=laser?'눌러서 바로 조준':'아래 ⅓을 눌러 바로 조준';$('controlTitle').textContent='장애물 너머 과녁을 기억하세요';$('controlHint').textContent='곧 사격 위치로 돌아가요 · 과녁 보기로 다시 확인할 수 있어요';
   }else if(state.mode==='flight'){
     $('powerLabel').textContent=usingGun()?'탄환이 날아가고 있어요':'화살이 날아가고 있어요';$('controlTitle').textContent=usingGun()?'탄환을 따라가고 있어요':'화살을 따라가고 있어요';$('controlHint').textContent='궤적과 떨어지는 위치를 보고 다음 한 발을 준비해요';
   }else if(replay&&replay.phase!=='return'){
@@ -2084,11 +2146,22 @@ function updatePower(){
     $('powerLabel').textContent=laser?'사격장을 눌러 조준':'아래 ⅓을 끌어 조준';$('controlTitle').textContent=laser?'사격장을 누르고 끌어 조준':'화면 아래 1/3을 끌어 조준';$('controlHint').textContent=usingGun()?'한 판에 10발 · 모두 쏘면 결과 확인':laser?'누르면 빨간 점이 가운데에서 시작 · 끌어 조준하고 손을 놓으면 발사':state.practiceOnly?'저장 없이 연습 중':activeBow().burstCount>1?`레어 석궁 · 3연발 · ${steadySeconds}초 안정`:`${steadySeconds}초 안정 기회 · 10초 후 자동발사`;
   }
 }
+function queueGameFrame(repaint=false){
+  if(repaint)canvasNeedsPaint=true;
+  if(framePending||document.hidden||(state.modal&&!canvasNeedsPaint))return;
+  framePending=true;requestAnimationFrame(tick);
+}
 function tick(now){
+  framePending=false;
+  if(document.hidden)return;
+  if(state.modal){
+    if(canvasNeedsPaint){render();canvasNeedsPaint=false;}
+    return;
+  }
 
   const dt=Math.min(.25,Math.max(0,(now-lastFrame)/1000));lastFrame=now;
   if(!document.hidden&&!state.modal&&!state.roundSaving){
-    stepGunReload(dt);
+    stepGunReload(dt);startHeldDraw(now);
     if(state.mode==='ready'||state.mode==='drawing'){
       advanceBalloon(dt);
       const move=dt*.20/state.zoom;
@@ -2102,7 +2175,7 @@ function tick(now){
     }
     if(state.mode==='preview'){
       state.time+=dt;state.previewElapsed+=dt;
-      if(state.previewElapsed>=PREVIEW_RISE+PREVIEW_HOLD+PREVIEW_RETURN){state.mode='ready';state.previewReturnCamera=null;keys.clear();$('flightBadge').classList.add('hidden');}
+      if(state.previewElapsed>=PREVIEW_RISE+PREVIEW_HOLD+PREVIEW_RETURN)finishTargetPreview();
     }else if(state.mode==='flight'){
       // Targets, wind leaves and the arrow share one real-time simulation clock.
       // Work out this delta AFTER a possible real-time ten-second auto release.
@@ -2153,11 +2226,11 @@ function tick(now){
     if(state.feedbackUntil&&state.time>state.feedbackUntil){$('shotFeedback').classList.add('hidden');state.feedbackUntil=0;}
     state.effects=state.effects.filter(e=>state.time-e.born<1.6);
   }
-  render();updatePower();requestAnimationFrame(tick);
+  render();canvasNeedsPaint=false;updatePower();queueGameFrame();
 }
 if(!adminPreview){
   coinExchange=createCoinExchangeClient({onCredit:creditExchangedCoins,onChange:()=>{if(state.modal==='shop'&&shopTab==='coin')showCoinShop();}});
   ammo=createAmmoClient({onChange:onAmmoChange,recordsOnly:true});
 }
-save();resetRound(state.stage);requestAnimationFrame(tick);
+save();resetRound(state.stage);queueGameFrame();
 if(/(?:^|[?&])shop=coin(?:&|$)/.test(window.location.search||''))showShop('coin');

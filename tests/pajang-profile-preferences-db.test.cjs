@@ -367,7 +367,7 @@ test('public Pajang preferences save atomically and relationship discovery prese
     assert.equal((await state(11)).me.avatarId,101,'late registration sets the correct default');
   });
 
-  await t.test('City Walk requires one 10-coin purchase and legacy editors retain the equipped outfit',async()=>{
+  const checkOutfitPurchase=async(latest,female,male)=>{
     await installGenderVisibility();
     await db.exec(read('20261125134428_pajang_gender_bound_character_catalog.sql'));
     await db.exec(read('20261125134429_pajang_station_gallery_avatars.sql'));
@@ -380,38 +380,89 @@ test('public Pajang preferences save atomically and relationship discovery prese
         user_id uuid references auth.users(id),kind text,coins integer,result jsonb);
       alter table public.user_private add column coins integer;
     `);
-    for(const [n,coins] of [[1,20],[2,19],[3,20],[4,9],[7,20]]){
+    const mocha=female===210;
+    const upgradeCoins=mocha?10:0;
+    for(const [n,coins] of [[1,20+upgradeCoins],[2,19+upgradeCoins],[3,20],[4,9],[5,20],[7,20]]){
       await db.query('insert into public.user_private(user_id,coins) values($1,$2)',[account(n),coins]);
     }
     await db.query('update pajang_private.people set avatar=$1 where id=$2',[{id:205,form:'mini',bg:7},person(4)]);
     await db.exec(read('20261125150231_pajang_character_purchases.sql'));
     await db.exec(read('20261126161452_pajang_city_walk_avatars.sql'));
+    if(latest===5){
+      // Upgrade real v4 selections in place, including their earlier ownership records.
+      for(const [n,city] of [[1,206],[2,207]]){
+        await db.query('insert into pajang_private.character_ownership values($1,$2)',[account(n),city]);
+        await db.query('update pajang_private.people set avatar=$1 where id=$2',[{id:city,form:'full',bg:2},person(n)]);
+      }
+      const pinstripe=fs.readdirSync(directory).find(name=>name.endsWith('_pajang_pinstripe_avatars.sql'));
+      await db.exec(read(pinstripe));
+    }
 
     let request=1000;
     const buy=(n,id,key=account(++request),target=person(n))=>as(account(n),()=>rpc('pajang_character_purchase',[target,id,key]));
     const wire=version=>version===1?{}:{avatarCatalog:version};
-    const mine=(n,version=4)=>as(account(n),()=>rpc('pajang_profile_details',['mine',wire(version)]));
-    const saveOutfit=async(n,previousAvatar,avatar,version=4)=>{
+    const mine=(n,version=latest)=>as(account(n),()=>rpc('pajang_profile_details',['mine',wire(version)]));
+    const saveOutfit=async(n,previousAvatar,avatar,version=latest)=>{
       const current=await mine(n,version);
       return as(account(n),()=>rpc('pajang_profile_details',['save',{...wire(version),profilePerson:person(n),
         fields:current.fields,preferences:{},preferencesVersion:current.preferencesVersion,previousAvatar,avatar}]));
     };
 
+    const pinstripeReceipts=new Map();
+    if(mocha){
+      // Real owners cross the upgrade with Pinstripe equipped and its original charge on record.
+      for(const [n,id] of [[1,208],[2,209]]){
+        const before=(await mine(n)).avatar;
+        const key=account(++request);
+        assert.equal((await buy(n,id,key)).charged,10);
+        assert.equal((await saveOutfit(n,before,{...before,id})).avatar.id,id);
+        pinstripeReceipts.set(n,key);
+      }
+      const migration=fs.readdirSync(directory).find(name=>name.endsWith('_pajang_mocha_avatars.sql'));
+      await db.exec(read(migration));
+    }
+
     assert.deepEqual((await mine(4,3)).avatar,{id:205,form:'mini',bg:7});
     assert.deepEqual((await mine(4,4)).ownedCharacters,[205]);
-    for(const [n,id] of [[1,207],[2,206],[1,201],[2,208]]){
+    if(latest===5){
+      assert.equal((await buy(5,206)).charged,10);
+      const olderShop=await mine(5,4);
+      assert.deepEqual(olderShop.ownedCharacters,[206]);
+      assert.equal(olderShop.characterCoins,10);
+      if(mocha){
+        assert.equal((await buy(5,female)).charged,10,'Mocha does not require Pinstripe');
+        assert.deepEqual((await mine(5)).ownedCharacters,[206,female]);
+      }
+    }
+    const peerPortraits=async()=>[
+      (await profile(person(2),account(1))).avatarId,
+      (await feed()).items.find(row=>row.peer===person(2)).avatarId
+    ];
+    for(const [n,id] of [[1,male],[2,female],[1,201],[2,male+1]]){
       assert.equal((await buy(n,id)).reason,'invalid');
     }
-    assert.equal((await buy(1,206,account(++request),person(3))).reason,'invalid');
-    assert.equal((await buy(4,207)).reason,'coins');
+    assert.equal((await buy(1,female,account(++request),person(3))).reason,'invalid');
+    assert.equal((await buy(4,male)).reason,'coins');
     assert.equal((await mine(4)).characterCoins,9);
     await db.query('update ojjuda_account_internal.member_identity set gender=null where user_id=$1',[account(3)]);
-    assert.equal((await buy(3,206)).reason,'invalid');
-    await assert.rejects(()=>buy(7,206),{code:'42501'});
+    assert.equal((await buy(3,female)).reason,'invalid');
+    await assert.rejects(()=>buy(7,female),{code:'42501'});
 
-    for(const [n,id,fallback,start] of [[1,206,1,20],[2,207,101,19]]){
+    for(const [n,id,fallback,start] of [[1,female,1,20],[2,male,101,19]]){
       await as(account(n),()=>rpc('pajang_discovery_visibility',[true]));
       const initial=(await mine(n)).avatar;
+      const city=n===1?206:207;
+      const pin=n===1?208:209;
+      const earlier=mocha?[city,pin]:latest===5?[city]:[];
+      if(latest===5){
+        assert.deepEqual(initial,{id:mocha?pin:city,form:'full',bg:2});
+        assert.deepEqual((await mine(n,4)).avatar,mocha?{...initial,id:fallback,catalogId:pin}:initial);
+        assert.deepEqual((await mine(n,4)).ownedCharacters,earlier);
+      }
+      if(mocha){
+        assert.equal((await buy(n,pin,pinstripeReceipts.get(n))).charged,0);
+        assert.equal((await mine(n)).characterCoins,start);
+      }
       const picked={id,form:'mini',bg:4};
       await assert.rejects(()=>saveOutfit(n,initial,picked),{code:'23514'});
       const key=account(++request);
@@ -420,28 +471,53 @@ test('public Pajang preferences save atomically and relationship discovery prese
       assert.equal((await buy(n,id)).charged,0);
       assert.equal((await buy(n,n===1?204:205,key)).reason,'request_conflict');
       assert.equal((await mine(n)).characterCoins,start-10);
-      assert.deepEqual((await mine(n)).ownedCharacters,[id]);
+      assert.deepEqual((await mine(n)).ownedCharacters,[...earlier,id]);
       assert.deepEqual((await saveOutfit(n,initial,picked)).avatar,picked);
       assert.equal((await profile(person(n),account(n))).avatarId,id);
-      for(const version of [1,2,3]){
+      if(mocha){
+        const pinned=(await saveOutfit(n,picked,{...picked,id:pin})).avatar;
+        assert.equal(pinned.id,pin);
+        assert.deepEqual((await saveOutfit(n,pinned,picked)).avatar,picked);
+        assert.equal((await buy(n,pin)).charged,0);
+        assert.equal((await mine(n)).characterCoins,start-10);
+      }
+      for(let version=1;version<latest;version++){
         const view=await mine(n,version);
         const projected=version===1?1:fallback;
         assert.deepEqual(view.avatar,{id:projected,catalogId:id,form:'mini',bg:version===1?4:version-1});
-        if(version===3)assert.deepEqual(view.ownedCharacters,[id]);
+        if(version>=3)assert.deepEqual(view.ownedCharacters,[...earlier,id]);
         await assert.rejects(()=>saveOutfit(n,view.avatar,picked,version),{code:'23514'});
-        await saveOutfit(n,view.avatar,{...view.avatar,bg:version},version);
+        const scene=(await saveOutfit(n,view.avatar,{...view.avatar,bg:version},version)).avatar;
+        const posed=(await saveOutfit(n,scene,{...scene,form:'full'},version)).avatar;
+        assert.deepEqual((await mine(n)).avatar,{id,form:'full',bg:version});
+        await saveOutfit(n,posed,{...posed,form:'mini'},version);
         assert.deepEqual((await mine(n)).avatar,{...picked,bg:version});
       }
       await as(account(n),()=>rpc('pajang_discovery_visibility',[false]));
       assert.equal((await profile(person(n),account(n))).avatarId,201);
+      if(n===2)assert.deepEqual(await peerPortraits(),[201,201]);
       assert.equal((await mine(n)).avatar.id,id);
       await as(account(n),()=>rpc('pajang_discovery_visibility',[true]));
       assert.equal((await profile(person(n),account(n))).avatarId,id);
-      const stale=(await mine(n,3)).avatar;
-      await saveOutfit(n,(await mine(n)).avatar,initial);
-      await assert.rejects(()=>saveOutfit(n,stale,{...stale,bg:7},3),{code:'40001'});
+      if(n===2)assert.deepEqual(await peerPortraits(),[id,id]);
+      const stale=(await mine(n,latest-1)).avatar;
+      if(latest===5){
+        // A v4 client can still deliberately switch to a known City Walk outfit.
+        const changed=await saveOutfit(n,stale,{...stale,id:earlier[0]},4);
+        assert.equal(changed.avatar.id,earlier[0]);
+        assert.ok(!Object.hasOwn(changed.avatar,'catalogId'));
+      }else{
+        await saveOutfit(n,(await mine(n)).avatar,initial);
+      }
+      await assert.rejects(()=>saveOutfit(n,stale,{...stale,bg:7},latest-1),{code:'40001'});
     }
-  });
+  };
+  await t.test('City Walk requires one 10-coin purchase and legacy editors retain the equipped outfit',
+    ()=>checkOutfitPurchase(4,206,207));
+  await t.test('Pinstripe extends v5 purchases while v1 through v4 can still save their profiles',
+    ()=>checkOutfitPurchase(5,208,209));
+  await t.test('Mocha Date and Pinstripe share v5, retain both purchases and remain editable in older profiles',
+    ()=>checkOutfitPurchase(5,210,211));
 
   await t.test('account gender is selected at entry and an explicit hide survives profile reads',async()=>{
     const discovery=read('20261117210000_pajang_discovery_gender.sql');

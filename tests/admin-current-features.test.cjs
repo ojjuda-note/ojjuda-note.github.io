@@ -56,7 +56,7 @@ async function entry(query, allowed = true, signedIn = true, userError = null) {
   };
 }
 (async()=>{
- for(const [requested,expected]of Object.entries({overview:'overview',referrals:'referrals',content:'cards',world:'cards',posts:'cards','house-content':'cards',review:'cards',chats:'messages',quiz:'overview',messages:'messages','photo-stages':'photo-stages',cards:'cards',events:'cards','note-events':'cards',risk:'risk',map:'map',archive:'trash-cards',withdrawn:'trash-accounts','note-archive':'trash-cards',trash:'trash-all','trash-messages':'trash-messages',payment:'settings',support:'reports',operations:'notice'})){
+ for(const [requested,expected]of Object.entries({overview:'overview',referrals:'referrals',content:'cards',world:'cards',posts:'cards','house-content':'cards',review:'cards',chats:'messages',quiz:'overview','pajang-characters':'pajang-characters',messages:'messages','photo-stages':'photo-stages',cards:'cards',events:'cards','note-events':'cards',risk:'risk',map:'map',archive:'trash-cards',withdrawn:'trash-accounts','note-archive':'trash-cards',trash:'trash-all','trash-messages':'trash-messages',payment:'settings',support:'reports',operations:'notice'})){
   for(const route of ['?admin='+requested,'#'+requested]){
    const{redirects}=await entry(route);assert.equal(redirects.length,1);assert.equal(new URL(redirects[0]).searchParams.get('admin'),expected,route);
   }
@@ -79,7 +79,7 @@ async function entry(query, allowed = true, signedIn = true, userError = null) {
  }
  for(const [route,service] of [
   ['?admin=messages','agit'],['?admin=cards','park'],['?admin=pajang-answers','pajang'],
-  ['?admin=pajang-chats','pajang'],['?admin=reports&from=park','park'],
+  ['?admin=pajang-chats','pajang'],['?from=pajang&admin=pajang-characters','pajang'],['?admin=reports&from=park','park'],
   ['?admin=users&from=pajang','pajang'],['?admin=messages&from=constructor','agit'],
   ['?admin=cards&from=__proto__','park'],['?admin=note','park'],
   ['?admin=note-cards','park'],['?admin=note-risk','park'],['?admin=note-map','park'],
@@ -121,6 +121,13 @@ async function entry(query, allowed = true, signedIn = true, userError = null) {
  }
  for(const [allowed,signedIn,panel]of [[false,true,'no-permission'],[true,false,'auth-required']]){
   const result=await entry('?admin=messages',allowed,signedIn);assert.deepEqual(result.redirects,[]);assert.equal(result.panels[panel].hidden,false);
+ }
+ for(const query of ['?from=pajang&admin=pajang-characters','?admin=pajang-characters']){
+   for(const [allowed,signedIn,panel] of [[false,true,'no-permission'],[true,false,'auth-required']]){
+     const result=await entry(query,allowed,signedIn);
+     assert.deepEqual(result.mounted,[]);assert.deepEqual(result.redirects,[]);
+     assert.equal(result.panels[panel].hidden,false);
+   }
  }
  const burst = await entry('?admin=overview');
  for (const event of ['SIGNED_IN','TOKEN_REFRESHED','SIGNED_IN']) burst.onAuth(event);

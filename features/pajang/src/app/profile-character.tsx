@@ -16,14 +16,27 @@ const backgroundUrl=(id:number)=>assetRoot+"avatar-bg-20261125-"+id+".webp";
 const formName=(form:ProfileAvatar["form"])=>form==="mini"?"대두형":"전신형";
 export type AvatarCollection="female"|"male";
 // IDs 1–200 belong to the original atlases. ID 201 is reserved for the public disguise.
-const collections={
-  female:[...femaleNames.map((name,index)=>({id:index+1,name})),{id:202,name:"정류장의 오후"},{id:204,name:"갤러리 산책"},{id:206,name:"도시의 산책"}],
-  male:[...maleNames.map((name,index)=>({id:index+101,name})),{id:203,name:"정류장의 오후"},{id:205,name:"갤러리 산책"},{id:207,name:"도시의 산책"}]
+const pairedOutfits=[
+  {female:206,male:207,name:"도시의 산책",sheet:"avatars-city-walk-20261127.webp"},
+  {female:208,male:209,name:"그레이 핀스트라이프",sheet:"avatars-pinstripe-20261128.webp"},
+  {female:210,male:211,name:"모카 데이트",sheet:"avatars-mocha-20261128.webp"}
+];
+const collections:Record<AvatarCollection,{id:number;name:string;sheet?:string}[]>={
+  female:[
+    ...femaleNames.map((name,index)=>({id:index+1,name})),
+    {id:202,name:"정류장의 오후"},{id:204,name:"갤러리 산책"},
+    ...pairedOutfits.map(({female:id,name,sheet})=>({id,name,sheet}))
+  ],
+  male:[
+    ...maleNames.map((name,index)=>({id:index+101,name})),
+    {id:203,name:"정류장의 오후"},{id:205,name:"갤러리 산책"},
+    ...pairedOutfits.map(({male:id,name,sheet})=>({id,name,sheet}))
+  ]
 };
-const roster=(["female","male"] as const).flatMap(collection=>
+export const roster=(["female","male"] as const).flatMap(collection=>
   collections[collection].map((entry,slot)=>({...entry,slot,collection,
     group:groups[slot<40||slot>=100?1:slot<80?2:3]})));
-const searchById=new Map(roster.map(c=>[c.id,characterSearchIndex(c)]));
+export const searchById=new Map(roster.map(c=>[c.id,characterSearchIndex(c)]));
 const byId=new Map(roster.map(entry=>[entry.id,entry]));
 
 export function sameAvatar(a:ProfileAvatar,b:ProfileAvatar){
@@ -56,49 +69,66 @@ function isCharacterId(id:unknown):id is number{
   return typeof id==="number"&&byId.has(id);
 }
 function isDisplayId(id:unknown):id is number{return id===hiddenCharacterId||isCharacterId(id);}
-function characterName(id:number){return id===hiddenCharacterId?"나무 분장":byId.get(id)!.name;}
-function characterSprite(id:number,form:ProfileAvatar["form"],high=false){
-  const root=high?assetRoot+"hd/":assetRoot;
-  if(id===hiddenCharacterId)return {image:'url("'+root+'avatar-tree-20261125.webp")',
+export function characterName(id:number){return id===hiddenCharacterId?"나무 분장":byId.get(id)!.name;}
+// The station, administrator gallery and detail-image build share this cell mapping.
+export function characterSprite(id:number,form:ProfileAvatar["form"]){
+  if(id===hiddenCharacterId)return {file:"avatar-tree-20261125.webp",
     column:form==="mini"?0:1,row:0,columns:2,rows:1};
-  if(id===153&&form==="full")return {image:'url("'+root+'avatar-153-full-20261126.webp")',
-    column:0,row:0,columns:1,rows:1};
-  if(id===206||id===207)return {image:'url("'+root+'avatars-city-walk-20261127.webp")',
-    column:(id===206?0:2)+(form==="mini"?0:1),row:0,columns:4,rows:1};
-  const {slot:index,collection}=byId.get(id)!;
+  if(form==="full"&&(id===153||id===204)){
+    const file=id===204?"avatar-204-full-20261129.webp":"avatar-153-full-20261126.webp";
+    return {file,column:0,row:0,columns:1,rows:1};
+  }
+  const {slot:index,collection,sheet}=byId.get(id)!;
+  if(sheet)return {file:sheet,
+    column:(collection==="female"?0:2)+(form==="mini"?0:1),row:0,columns:4,rows:1};
   const prefix=collection==="male"?"avatars-male-":"avatars-";
   const revision=id>=202&&id<=205&&(collection==="male"||form==="mini")?"20261126":"20261125";
   const atlas=String(Math.floor(index/4)+1).padStart(2,"0");
-  return {image:'url("'+root+prefix+revision+'-'+atlas+'.webp")',
+  return {file:prefix+revision+"-"+atlas+".webp",
     column:(index%2)*2+(form==="mini"?0:1),row:Math.floor((index%4)/2),columns:4,rows:2};
 }
-// The widths are centered bounds of the painted artwork in each 312px atlas cell.
-// Cropping transparent sides lets narrow screens use their full height without distorting a pose.
-function Figure({id,form,trim=false,high=true}:{id:number;form:ProfileAvatar["form"];trim?:boolean;high?:boolean}){
-  const sprite=characterSprite(id,form,high);
+const atlasImage=(file:string,high:boolean)=>'url("'+assetRoot+(high?"hd/":"")+file+'?v=20261129-sharp1")';
+export const highDensityScreen=()=>window.devicePixelRatio>=2;
+
+// The centered width and top trim are expressed in logical 312 × 492 cell pixels
+// for both the atlas and the single-cell detail image.
+export function Figure({id,form,trim=false,high=true,detail=false}:{
+  id:number;form:ProfileAvatar["form"];trim?:boolean;high?:boolean;detail?:boolean
+}){
+  const sprite=characterSprite(id,form);
   const cellWidth=figureWidths[id-1][form==="mini"?0:1],width=sprite.columns*312;
-  const x=sprite.column*312+(312-cellWidth)/2;
+  const side=(312-cellWidth)/2,x=sprite.column*312+side;
   const cut=trim&&form==="mini"?Math.max(0,(femaleMiniTop[id-1]??113)-6):0;
   const cellHeight=492-cut,height=sprite.rows*492;
   const y=height===cellHeight?0:(sprite.row*492+cut)/(height-cellHeight)*100;
-  return <span className={"pj-character-figure "+form} aria-hidden="true" style={{
-    "--pj-ratio":cellWidth/cellHeight,aspectRatio:cellWidth+" / "+cellHeight,
-    backgroundImage:sprite.image,backgroundSize:(width/cellWidth*100)+"% "+(height/cellHeight*100)+"%",
-    backgroundPosition:(x/(width-cellWidth)*100)+"% "+y+"%"
-  } as React.CSSProperties}/>;
+  const detailUrl=detail?assetRoot+"detail-20261129/"+id+"-"+form+".webp":"";
+  const [failed,setFailed]=useState("");
+  const showDetail=detail&&detailUrl!==failed;
+  const frame={"--pj-ratio":cellWidth/cellHeight,aspectRatio:cellWidth+" / "+cellHeight};
+  const style=showDetail?{...frame,position:"relative",overflow:"hidden"}:{
+    ...frame,backgroundImage:atlasImage(sprite.file,high||detail),
+    backgroundSize:(width/cellWidth*100)+"% "+(height/cellHeight*100)+"%",
+    backgroundPosition:(width===cellWidth?0:x/(width-cellWidth)*100)+"% "+y+"%"
+  };
+  return <span className={"pj-character-figure "+form} aria-hidden="true" style={style as React.CSSProperties}>
+    {showDetail&&<img key={detailUrl} src={detailUrl} alt="" draggable={false} decoding="async"
+      onError={()=>setFailed(detailUrl)} style={{position:"absolute",pointerEvents:"none",maxWidth:"none",maxHeight:"none",
+        left:(-side/cellWidth*100)+"%",top:(-cut/cellHeight*100)+"%",
+        width:(312/cellWidth*100)+"%",height:(492/cellHeight*100)+"%"}}/>}
+  </span>;
 }
 
 function ZoomableFigure({id,form,label,className,children}:{id:number;form:ProfileAvatar["form"];label:string;className:string;children:React.ReactNode}){
   const [view,setView]=useState<ProfileAvatar["form"]|null>(null);
   return <><button type="button" className={className} aria-haspopup="dialog" aria-label={label+" 확대"} onClick={()=>setView(form)}>{children}</button>
     {view&&<CharacterViewer name={characterName(id)} form={view} onForm={setView} onClose={()=>setView(null)}>
-      <Figure id={id} form={view} trim/>
+      <Figure id={id} form={view} trim detail/>
     </CharacterViewer>}</>;
 }
 
 export function CharacterPortrait({id,gender,large=false,fullBodyPreview=false}:{id?:number;gender?:string|null;large?:boolean;fullBodyPreview?:boolean}){
   const selected=isDisplayId(id)?id:defaultAvatar.id;
-  const sprite=characterSprite(selected,"mini",fullBodyPreview||large);
+  const sprite=characterSprite(selected,"mini");
   const top=femaleMiniTop[selected-1]??113;
   const visibleGender=selected===hiddenCharacterId?undefined:profileGender(gender);
   const name=characterName(selected)+(fullBodyPreview?" 대두형 전신":" 대두형 상반신");
@@ -110,7 +140,7 @@ export function CharacterPortrait({id,gender,large=false,fullBodyPreview=false}:
     const cropHeight=492-cropTop;
     return <ZoomableFigure id={selected} form="mini" label={name} className="pj-portrait-open"><span className="pj-character-preview" role="img" aria-label={label} data-gender-tone={visibleGender?.tone}>
       <span className="pj-character-preview-art" aria-hidden="true" style={{
-        aspectRatio:"312 / "+cropHeight,backgroundImage:sprite.image,
+        aspectRatio:"312 / "+cropHeight,backgroundImage:atlasImage(sprite.file,fullBodyPreview||large||highDensityScreen()),
         backgroundSize:(sprite.columns*100)+"% "+(height/cropHeight*100)+"%",
         backgroundPosition:(sprite.column/(sprite.columns-1)*100)+"% "+((sprite.row*492+cropTop)/(height-cropHeight)*100)+"%"
       }}/>
@@ -121,7 +151,7 @@ export function CharacterPortrait({id,gender,large=false,fullBodyPreview=false}:
   const y=sprite.row*492+top-9;
   return <span className={"avatar pj-character-portrait"+(large?" large":"")} role="img" data-gender-tone={visibleGender?.tone}
     aria-label={label} style={{
-      backgroundImage:sprite.image,backgroundSize:(width/size*100)+"% "+(height/size*100)+"%",
+      backgroundImage:atlasImage(sprite.file,fullBodyPreview||large||highDensityScreen()),backgroundSize:(width/size*100)+"% "+(height/size*100)+"%",
       backgroundPosition:(x/(width-size)*100)+"% "+(y/(height-size)*100)+"%"
     }}/>;
 }
@@ -200,7 +230,7 @@ export function ProfileCharacter({avatar,collection,showGender,onChange,disabled
       <input aria-label="캐릭터 검색" type="search" placeholder="이름·색상·의상·분위기" onKeyDown={e=>{if(e.key==="Enter")e.preventDefault();}} value={query} disabled={disabled} onChange={e=>{setQuery(e.target.value);setPage(0);}}/></div>
       {pageCount>1&&<div className="pj-avatar-pages"><button type="button" disabled={disabled} onClick={()=>setPage(p=>wrapIndex(p-1,pageCount))}>이전</button><span>{page+1} / {pageCount}</span><button type="button" disabled={disabled} onClick={()=>setPage(p=>wrapIndex(p+1,pageCount))}>다음</button></div>}
       <div className="pj-avatar-grid" data-collection={collection==="male"?"남자":"여자"}>{filtered.slice(page*pageSize,(page+1)*pageSize).map(c=><div className="pj-avatar-card" key={c.id}>
-        <div className="pj-avatar-pair" data-equal-frames={c.collection==="male"||c.slot>=100?true:undefined}>{(["mini","full"] as const).map(form=><button type="button" key={form} disabled={disabled} aria-pressed={avatar.id===c.id&&avatar.form===form} aria-label={c.name+" "+formName(form)} aria-haspopup="dialog" onClick={()=>setView({...avatar,id:c.id,form})}><Figure id={c.id} form={form} high={window.devicePixelRatio>2}/><span>{formName(form)}</span></button>)}</div>
+        <div className="pj-avatar-pair" data-equal-frames={c.collection==="male"||c.slot>=100?true:undefined}>{(["mini","full"] as const).map(form=><button type="button" key={form} disabled={disabled} aria-pressed={avatar.id===c.id&&avatar.form===form} aria-label={c.name+" "+formName(form)} aria-haspopup="dialog" onClick={()=>setView({...avatar,id:c.id,form})}><Figure id={c.id} form={form} high={highDensityScreen()}/><span>{formName(form)}</span></button>)}</div>
         <button type="button" className="pj-outfit-name" aria-label={c.name+" 미리보기"} aria-haspopup="dialog" disabled={disabled}
           onClick={()=>setView({...avatar,id:c.id})}><strong>{c.name}</strong><small>{isFree(c.id)?"기본":owned.includes(c.id)?"보유":"10쭈"}</small></button></div>)}</div>
       {!filtered.length&&<p>검색 결과가 없어요.</p>}
@@ -210,7 +240,7 @@ export function ProfileCharacter({avatar,collection,showGender,onChange,disabled
       onForm={form=>setView({...view,form})} onClose={()=>setView(null)}
       previous={filtered.length>1?()=>browse(viewIndex-1):undefined} next={filtered.length>1?()=>browse(viewIndex+1):undefined}
       actionLabel={isFree(view.id)||owned.includes(view.id)?"이 모습 선택":"구매하기"} onSelect={()=>pick(view)}>
-      <Figure id={view.id} form={view.form} trim/>
+      <Figure id={view.id} form={view.form} trim detail/>
     </CharacterViewer>}
   </section>;
 }

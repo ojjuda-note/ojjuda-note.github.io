@@ -49,7 +49,7 @@ test('a repeated defensive escape from check stays legal and never creates a fal
  const {boards}=await import('../supabase/functions/game-action/engines.mjs');
  const {janggiRules}=await import('../games/janggi/worker-rules.mjs');
  const board=Array(90).fill('');
- board[75]='K';board[13]='k';board[3]='r';board[49]='p';
+ board[75]='K';board[13]='k';board[3]='r';board[49]='p';board[54]='P';
  const state={b:board,t:'c',n:9,passes:0,shuttle:{c:{f:76,t:75,run:4}}};
  const escape={f:75,t:76};
  for(const engine of [browserEngine,boards.janggi]){

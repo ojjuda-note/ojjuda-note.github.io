@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {chromium} = require('playwright');
+const {detailFixture, detailRoot, detailUrl, measureDetail, checkDetail} = require('./fixtures/pajang-character-detail.cjs');
 
 const root = path.resolve(__dirname, '..');
 const feature = path.join(root, 'features/pajang');
@@ -220,6 +221,14 @@ async function openGroup(dialog,label) {
 }
 
 async function paintedHeight(figure) {
+  await figure.page().waitForFunction(node=>{
+    const img=node.querySelector('img');
+    return img ? img.complete&&img.naturalWidth>0 : getComputedStyle(node).backgroundImage!=='none';
+  },await figure.elementHandle());
+  if(await figure.locator('img').count()){
+    const shape=await measureDetail(figure);
+    return {height:shape.frameHeight*shape.heightRatio,fraction:shape.heightRatio};
+  }
   return figure.evaluate(async node=>{
     const css=getComputedStyle(node);
     const atlas=new Image();
@@ -246,7 +255,7 @@ async function paintedHeight(figure) {
   });
 }
 
-async function checkCharacterViewer(page,editor) {
+async function checkCharacterViewer(page,editor,detailRequests) {
   const search=editor.getByRole('searchbox',{name:'캐릭터 검색'});
   const category=editor.getByRole('combobox',{name:'의상 분류'});
   const stage=editor.locator('.pj-avatar-stage');
@@ -255,10 +264,17 @@ async function checkCharacterViewer(page,editor) {
   const button=name=>viewer.getByRole('button',{name,exact:true});
   await editor.getByRole('button',{name:'흰 티와 청바지 대두형',exact:true}).click();
   await button('이전 캐릭터').click();
-  await viewer.getByText('도시의 산책',{exact:true}).waitFor();
-  assert.ok((await paintedHeight(viewer.locator('.pj-character-figure.mini'))).fraction>0.9);
+  await viewer.getByText('모카 데이트',{exact:true}).waitFor();
+  await checkDetail(viewer.locator('.pj-character-figure.mini'),211,'mini');
   await button('전신형').click();
-  assert.ok((await paintedHeight(viewer.locator('.pj-character-figure.full'))).fraction>0.9);
+  await checkDetail(viewer.locator('.pj-character-figure.full'),211,'full');
+  await button('이전 캐릭터').click();
+  await viewer.getByText('그레이 핀스트라이프',{exact:true}).waitFor();
+  const fallback=viewer.locator('.pj-character-figure.full');
+  assert.ok((await paintedHeight(fallback)).fraction>0.9);
+  assert.match(await fallback.evaluate(el=>el.style.backgroundImage),/hd\/avatars-pinstripe-20261128/);
+  assert.ok(detailRequests.includes(detailUrl(209,'full')),'a missing detail sheet falls back to its original outfit');
+  await button('다음 캐릭터').click();
   await page.keyboard.press('ArrowRight');
   await viewer.getByText('흰 티와 청바지',{exact:true}).waitFor();
   await button('목록으로').click();
@@ -267,7 +283,8 @@ async function checkCharacterViewer(page,editor) {
   assert.ok((await paintedHeight(therapist.locator('.full'))).fraction>0.9);
   await therapist.click();
   const corrected=viewer.locator('.pj-character-figure.full');
-  assert.match(await corrected.evaluate(node=>node.style.backgroundImage),/hd\/avatar-153-full-20261126/);
+  assert.match(await therapist.locator('.full').evaluate(node=>node.style.backgroundImage),/hd\/avatar-153-full-20261126/);
+  await checkDetail(corrected,153,'full');
   assert.ok((await paintedHeight(corrected)).fraction>0.9);
   await button('목록으로').click();
   await category.selectOption('일상복');
@@ -349,11 +366,18 @@ async function checkCharacterViewer(page,editor) {
   const errors=[];
   try{
     await fs.mkdir(artifacts,{recursive:true});
-    const context=await browser.newContext({viewport:{width:390,height:844},locale:'ko-KR',hasTouch:true});
+    const detailFiles=await detailFixture([101,120,153,211]);
+    const detailRequests=[];
+    const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,locale:'ko-KR',hasTouch:true});
     await context.route('**/*',async route=>{
       const url=new URL(route.request().url());
       // Every request is fixture-local; this test never reads or mutates production.
       if(url.origin!==origin)return route.abort();
+      if(url.pathname.startsWith(detailRoot)){
+        detailRequests.push(url.pathname);
+        const body=detailFiles.get(url.pathname);
+        return route.fulfill(body?{contentType:'image/webp',body}:{status:404,body:''});
+      }
       if(url.pathname==='/features/pajang/station.html')return route.fulfill({contentType:'text/html',body:template});
       if(url.pathname==='/fixture.js')return route.fulfill({contentType:'text/javascript',body:fixture()});
       if(url.pathname==='/program.js')return route.fulfill({contentType:'text/javascript',body:bundle});
@@ -379,7 +403,7 @@ async function checkCharacterViewer(page,editor) {
     assert.deepEqual(await filters.getByRole('button').allTextContents(),['전체',...intentOptions.map(([,label])=>label)]);
     assert.equal(await answers.locator('.answercard').count(),5,'All includes my answer and members without an inferred intention');
     const ownPortrait=answers.locator('.answercard').filter({hasText:'함께 나눌 이야기가 좋아요.'}).locator('.pj-character-portrait');
-    assert.match(await ownPortrait.evaluate(el=>el.style.backgroundImage),/avatars-male-20261125-01\.webp/);
+    assert.match(await ownPortrait.evaluate(el=>el.style.backgroundImage),/hd\/avatars-male-20261125-01\.webp/);
     assert.match(await ownPortrait.getAttribute('aria-label'),/흰 티와 청바지/);
     const unclassified=answers.locator('.answercard').filter({hasText:'오늘은 음악 이야기가 하고 싶어요.'});
     assert.equal(await unclassified.locator('.answer-intents .tag').count(),0,'an existing hobby is not converted into a relationship intention');
@@ -443,9 +467,14 @@ async function checkCharacterViewer(page,editor) {
       assert.ok(art.width>0&&art.height>art.width&&art.y>=circle.y&&art.y+art.height<=circle.y+circle.height,
         'the complete illustrated figure fits vertically inside the circle');
     }
+    assert.deepEqual(detailRequests,[],'the feed and public portrait do not preload zoom images');
     await preview.click();
     const publicViewer=page.getByRole('dialog',{name:'캐릭터 미리보기',exact:true});
+    await checkDetail(publicViewer.locator('.pj-character-figure.mini'),120,'mini');
+    const beforeZoom=detailRequests.length;
     await publicViewer.getByRole('button',{name:'3배 확대',exact:true}).click();
+    await checkDetail(publicViewer.locator('.pj-character-figure.mini'),120,'mini');
+    assert.equal(detailRequests.length,beforeZoom,'public profile zoom reuses the same detail image');
     await publicViewer.getByRole('button',{name:'전신 보기',exact:true}).waitFor();
     assert.equal(await publicViewer.getByRole('button',{name:/구매|이 모습 선택/}).count(),0);
     await publicViewer.getByRole('button',{name:'닫기',exact:true}).click();
@@ -457,6 +486,10 @@ async function checkCharacterViewer(page,editor) {
 
     // All editable fields share one entry and one atomic RPC.
     let form=await openProfile(page);
+    await form.dialog.getByRole('button',{name:'흰 티와 청바지 확대',exact:true}).click();
+    const ownViewer=page.getByRole('dialog',{name:'캐릭터 미리보기',exact:true});
+    await checkDetail(ownViewer.locator('.pj-character-figure.full'),101,'full');
+    await ownViewer.getByRole('button',{name:'닫기',exact:true}).click();
     const settings=page.locator('.station-account');
     const onlyButton=()=>settings.getByRole('button',{name:'내 프로필 수정',exact:true});
     assert.equal(await settings.getByRole('button',{name:'공개 프로필 수정'}).count(),0);
@@ -505,7 +538,7 @@ async function checkCharacterViewer(page,editor) {
     await art.getByRole('button',{name:'카페',exact:true}).click();
     await form.dialog.getByRole('button',{name:'캐릭터 선택',exact:true}).click();
     assert.equal(await form.dialog.getByRole('button',{name:'여자',exact:true}).count(),0);
-    await checkCharacterViewer(page,form.dialog);
+    await checkCharacterViewer(page,form.dialog,detailRequests);
     const search=form.dialog.getByRole('searchbox',{name:'캐릭터 검색'});
     await search.fill('차분한 분위기 초록 바지');
     const bookOutfit=form.dialog.getByRole('button',{name:'책방 가는 날 대두형',exact:true});

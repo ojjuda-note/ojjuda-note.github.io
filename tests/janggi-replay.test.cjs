@@ -80,7 +80,7 @@ test('the defender may repeat an escape from check without being declared checkm
  const{janggiRules}=await import('../games/janggi/worker-rules.mjs');
  const{context}=fixture();
  const board=Array(90).fill('');
- board[75]='K';board[13]='k';board[3]='r';board[49]='p';
+ board[75]='K';board[13]='k';board[3]='r';board[49]='p';board[54]='P';
  const state={b:board,t:'c',n:9,passes:0,shuttle:{c:{f:76,t:75,run:4}}};
  for(const engine of [
   {find:context.Dp,status:context.Mp},boards.janggi,
