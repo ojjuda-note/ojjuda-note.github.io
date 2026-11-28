@@ -36,11 +36,19 @@ function ca(t,e){
  return {b,t:turn,n:t.n+1,passes:e.pass?(t.passes||0)+1:0,shuttle:jgShuttleAfter(t,e),bikjangKeys};
 }function Dr(t,history=false){let e=[];for(let o=0;o<t.b.length;o++)if(!(!t.b[o]||ue(t.b[o])!==t.t))for(let r of Ep(t.b,o)){let a={f:o,t:r};if(!history&&jgRepeats(t,a))continue;t.b[r]&&(a.x=1);let i=ca(t,a).b;Cp(i,Ap(i,t.t),Ya(t.t))||e.push(a)}return e}var Za=t=>!hl(t),a2={R:13,C:7,H:5,E:3,A:3,P:2,K:0};function Fn(t,e){let o=e==="h"?1.5:0;for(let r of t)r&&ue(r)===e&&(o+=a2[Do(r)]);return o}
 const JG_PLY_LIMIT = 200;
-function jgAttackPiece(piece){
- return !!piece && !['K','k','A','a'].includes(piece);
+function jgBothHaveAttackers(board, minimum=1){
+ let cho=0,han=0;
+ // Search from each home rank so full boards usually need only a few squares.
+ for(let i=0;i<board.length;i++){
+  const nearCho=board[board.length-1-i],nearHan=board[i];
+  if(nearCho && 'RCHEP'.includes(nearCho))cho++;
+  if(nearHan && 'rchep'.includes(nearHan))han++;
+  if(cho>=minimum && han>=minimum)return true;
+ }
+ return false;
 }
 function jgPointsDue(state){
- return state.n >= JG_PLY_LIMIT || !state.b.some(jgAttackPiece) ||
+ return state.n >= JG_PLY_LIMIT || !jgBothHaveAttackers(state.b) ||
   (state.passes >= 2 && !jgBikjangKey(state.b,state.t));
 }
 function Mp(state){
@@ -56,7 +64,7 @@ function Mp(state){
 var Dp=(t,e,history=false)=>e.pass?Za(t)?{pass:1}:null:Dr(t,history).find(o=>o.f===e.f&&o.t===e.t)||null,ul={R:1300,C:700,H:500,E:300,A:300,P:200,K:0};function pl(t){let e=0;for(let o=0;o<t.b.length;o++){let r=t.b[o];if(!r)continue;let a=ue(r),i=Do(r),[l,s]=kn(o),c=ul[i];i==="P"&&(c+=(a==="c"?6-s:s-3)*12+(4-Math.abs(l-4))*4),(i==="H"||i==="C"||i==="R")&&(c+=(4-Math.abs(l-4))*5),e+=a==="c"?c:-c}return t.t==="c"?e:-e}
 
 export const janggiRules = Object.freeze({ moves: Dr, apply: ca, evaluate: pl, isCheck: hl, isDraw: jgBikjangDraw, status: Mp, pointsDue: jgPointsDue });
-export { vp as createJanggiStart, JG_PLY_LIMIT, jgAttackPiece };
+export { vp as createJanggiStart, JG_PLY_LIMIT, jgBothHaveAttackers };
 
 // Shared primitives for the search-only move generator.
 export { Ep as pieceTargets, jgRepeats as repeatsShuttle };

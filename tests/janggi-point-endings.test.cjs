@@ -8,22 +8,32 @@ const live=vm.createContext({});
 vm.runInContext(html.slice(html.indexOf('var vt='),html.indexOf('var Xe=')),live);
 const plain=value=>JSON.parse(JSON.stringify(value));
 
-test('score the last attacking capture immediately, but keep playing with an attacker on either side',async()=>{
+test('score as soon as either side loses its last attacker, for either turn',async()=>{
  const {janggiRules}=await import('../games/janggi/worker-rules.mjs');
  const {boards}=await import('../supabase/functions/game-action/engines.mjs');
  const {searchRules}=await import('../games/janggi/search-rules.mjs');
  const {chooseJanggiMasterMove}=await import('../games/janggi/master-ai.mjs');
- const b=Array(90).fill(''); b[76]='K'; b[13]='k'; b[84]='A'; b[86]='A'; b[3]='a'; b[75]='p';
+ const b=Array(90).fill(''); b[76]='K'; b[13]='k'; b[84]='A'; b[86]='A'; b[3]='a'; b[75]='p'; b[54]='P';
  const state={b,t:'c',n:37,passes:0};
  for(const rules of [janggiRules,boards.janggi,{apply:live.ca,status:live.Mp}]){
-  for(const piece of 'rRhHcCeEpP'){
-   const board=b.slice(); board[75]=''; board[40]=piece;
+  for(const piece of 'RCHEP'){
+   const board=b.slice();board[54]='';board[75]='';
+   board[55]=piece;board[34]=piece.toLowerCase();
    assert.equal(rules.status({...state,b:board}).over,false,piece);
+   for(const square of [55,34]){
+    const onlyOneSide=board.slice();onlyOneSide[square]='';
+    for(const t of ['c','h']){
+     assert.equal(rules.status({...state,t,b:onlyOneSide}).reason,'points');
+    }
+   }
   }
   const taken=rules.apply(state,{f:76,t:75});
-  assert.deepEqual(plain(rules.status(taken)),{over:true,result:'c',reason:'points',points:{c:6,h:4.5}});
-  const equal=taken.b.slice(); equal[86]='';
-  assert.deepEqual(plain(rules.status({...taken,b:equal})),{over:true,result:'h',reason:'points',points:{c:3,h:4.5}});
+  assert.deepEqual(plain(rules.status(taken)),{over:true,result:'c',reason:'points',points:{c:8,h:4.5}});
+  // A side can win on guards even though the opponent still has a pawn.
+  const guardsLead=b.slice();guardsLead[54]='';guardsLead[3]='';
+  assert.deepEqual(plain(rules.status({...state,b:guardsLead})),{over:true,result:'c',reason:'points',points:{c:6,h:3.5}});
+  const hanLeads=taken.b.slice();hanLeads[84]='';hanLeads[86]='';
+  assert.deepEqual(plain(rules.status({...taken,b:hanLeads})),{over:true,result:'h',reason:'points',points:{c:2,h:4.5}});
   const kings=b.map(p=>p.toLowerCase()==='k'?p:'');
   assert.deepEqual(plain(rules.status({...state,b:kings})),{over:true,result:'h',reason:'points',points:{c:0,h:1.5}});
  }

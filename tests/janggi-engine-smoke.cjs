@@ -41,7 +41,7 @@ const path = require('node:path');
  const player=createNeuralPlayer(()=>bridge);
  assert.equal(await player.start(),true);
  const board=Array(90).fill('');
- for(const [sq,piece] of [[0,'R'],[12,'a'],[13,'k'],[39,'P'],[41,'H'],[75,'K'],[86,'C'],[89,'p']])board[sq]=piece;
+ for(const [sq,piece] of [[0,'R'],[12,'a'],[13,'k'],[39,'P'],[41,'H'],[75,'K'],[86,'C'],[88,'p'],[89,'p']])board[sq]=piece;
  for(const level of ['pro','master','grandmaster']){
   const start=createJanggiStart();
   const opening=await player.choose(start,level,janggiRules,1200);

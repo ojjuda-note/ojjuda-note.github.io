@@ -2,7 +2,7 @@
 // longer searches cannot freeze the board or its close/undo controls.
 import { openingCounts, pickOpeningMove } from './opening-book.mjs?v=20261115-janggi-book1';
 
-import { JG_PLY_LIMIT } from './worker-rules.mjs?v=20261128-janggi-points1';
+import { JG_PLY_LIMIT } from './worker-rules.mjs?v=20261128-janggi-one-side1';
 
 const VALUES = Object.freeze({ R: 1300, C: 700, H: 500, E: 300, A: 300, P: 200, K: 0 });
 
