@@ -13,6 +13,11 @@ on:
       - 'supabase/migrations/*pajang_question_suggestions_admin*'
       - 'tests/admin-fortune-purchases*'
       - 'tests/admin-pajang*'
+      - 'features/pajang/src/app/admin-characters.tsx'
+      - 'features/pajang/src/app/profile-character*'
+      - 'features/pajang/src/app/character-viewer.tsx'
+      - 'features/pajang/assets/avatars-*.webp'
+      - 'features/pajang/assets/hd/avatars-*.webp'
       - 'tests/fixtures/admin-pajang-question-suggestions.cjs'
       - 'tests/admin-service-scope.test.cjs'
       - 'tests/admin-navigation-ui.test.cjs'
@@ -29,6 +34,11 @@ on:
       - 'supabase/migrations/*pajang_question_suggestions_admin*'
       - 'tests/admin-fortune-purchases*'
       - 'tests/admin-pajang*'
+      - 'features/pajang/src/app/admin-characters.tsx'
+      - 'features/pajang/src/app/profile-character*'
+      - 'features/pajang/src/app/character-viewer.tsx'
+      - 'features/pajang/assets/avatars-*.webp'
+      - 'features/pajang/assets/hd/avatars-*.webp'
       - 'tests/fixtures/admin-pajang-question-suggestions.cjs'
       - 'tests/admin-service-scope.test.cjs'
       - 'tests/admin-navigation-ui.test.cjs'
@@ -75,6 +85,10 @@ jobs:
           sudo apt-get install -y fonts-noto-cjk
       - name: Check administrator menu navigation
         run: node tests/admin-navigation-ui.test.cjs
+      - name: Check Pajang character gallery on mobile and desktop
+        run: |
+          npm --prefix features/pajang ci --ignore-scripts --no-audit --no-fund
+          node --test tests/admin-pajang-characters.cjs
       - name: Check Pajang moderation on mobile and desktop
         run: node tests/admin-pajang-ui.test.cjs
       - name: Check Pajang question suggestions and administrator entry

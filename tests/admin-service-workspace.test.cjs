@@ -7,7 +7,7 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 test('independent administrators mount the authorized service controller and clear its content on sign-out', async () => {
   const {mountWorkspace} = await import('../admin/service-workspace.mjs');
-  for (const [service, tab, rpcName] of [['park','cards','admin_cards'],['park','users','admin_list_member_accounts'],['pajang','users','admin_list_member_accounts'],['pajang','pajang-answers','admin_pajang_answers'],['pajang','pajang-chats','admin_pajang_chats'],['pajang','pajang-questions','admin_pajang_question_suggestions']]) {
+  for (const [service, tab, rpcName] of [['park','cards','admin_cards'],['park','users','admin_list_member_accounts'],['pajang','users','admin_list_member_accounts'],['pajang','pajang-answers','admin_pajang_answers'],['pajang','pajang-chats','admin_pajang_chats'],['pajang','pajang-questions','admin_pajang_question_suggestions'],['pajang','pajang-characters',null]]) {
     const dom = new JSDOM(read('admin/index.html'),{url:'https://ojjuda.test/admin/?from='+service+'&admin='+tab,runScripts:'outside-only'});
     const {window} = dom, {document} = window;
     window.requestAnimationFrame = fn => setTimeout(fn, 0);
@@ -20,10 +20,20 @@ test('independent administrators mount the authorized service controller and cle
       const rpc = async name => {calls.push(name);return {data:name==='is_note_moderator'?true:name==='admin_pajang_answers'||name==='admin_pajang_chats'?{items:[],total_count:0}:[]};};
       const client = {rpc, schema:()=>({rpc}),auth:{getSession:async()=>({data:{session:{user:{id:owner}}}}),
         onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}};
+      let galleryCleanup=0;
+      window.OjjudaAdminAssets={async mountCharacterGallery(container,current){
+        assert.ok(current());
+        container.textContent='캐릭터 도감';
+        return {destroy(){galleryCleanup++;}};
+      }};
       const controller = mountWorkspace({client, service, tab, owner, getAdminId:()=>owner});
       await new Promise(setImmediate);
       const content = document.getElementById('admin-panel');
-      assert.ok(calls.includes(rpcName),tab+': '+calls.join(','));
+      if(rpcName) assert.ok(calls.includes(rpcName),tab+': '+calls.join(','));
+      else {
+        assert.deepEqual(calls,[],'the gallery needs no reads or writes to member records');
+        assert.equal(content.textContent,'캐릭터 도감');
+      }
       assert.equal(document.querySelectorAll('#workspace a[href^="/world.html"]').length,0);
       assert.equal(document.querySelector('[data-act="adm-open"][data-v="'+(service==='park'?'pajang-answers':'cards')+'"]'),null);
       if (tab === 'users') {
@@ -37,6 +47,7 @@ test('independent administrators mount the authorized service controller and cle
       }
       assert.ok(content.textContent.trim(),tab);
       controller.destroy();
+      assert.equal(galleryCleanup,tab==='pajang-characters'?1:0);
       assert.equal(content.textContent,'');
       assert.equal(document.getElementById('service-menu').textContent,'');
     } finally {

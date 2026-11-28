@@ -59,7 +59,7 @@ export function CharacterViewer({name,form,onForm,onClose,children,previous,next
         onPointerUp={finish} onPointerCancel={()=>{drag.current=null;}}>
         <div className="pj-viewer-canvas">{children}</div>
       </div>
-      {onSelect&&<><button type="button" className="pj-viewer-icon pj-viewer-prev" aria-label="이전 캐릭터" disabled={!previous} onClick={previous}><I n="back"/></button>
+      {(onSelect||previous||next)&&<><button type="button" className="pj-viewer-icon pj-viewer-prev" aria-label="이전 캐릭터" disabled={!previous} onClick={previous}><I n="back"/></button>
         <button type="button" className="pj-viewer-icon pj-viewer-next" aria-label="다음 캐릭터" disabled={!next} onClick={next}><I n="right"/></button></>}
       <button type="button" className="pj-viewer-icon pj-viewer-zoom" aria-label={zoom?"전신 보기":"3배 확대"} aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
