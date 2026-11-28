@@ -110,7 +110,7 @@ const anatomyRevision=read('games/forest-archer/engine.mjs').match(/from '\.\/an
 assert.ok(anatomyRevision);
 assert.equal(read('games/forest-archer/scenery.mjs').match(/from '\.\/animal-zones\.mjs\?v=([^']+)'/)?.[1],anatomyRevision,'painted anatomy and collision shapes load the same release');
 const sceneRevision=game.match(/from '\.\/scenery\.mjs\?v=([^']+)'/)?.[1];
-assert.equal(sceneRevision,archeryRevision,'the new target mount and string art are loaded');
+assert.equal(sceneRevision,'20261128-aim-motion1','the new target mount and string art are loaded');
 assert.ok(read('games/forest-archer/scenery.mjs').includes('./range-projection.mjs?v=20261128-range-camera1'),'landscape art loads with the scene revision');
 assert.equal(game.match(/from '\.\/ammo-client\.mjs\?v=([^']+)'/)?.[1],'20261111-game-score-save1','the record-only client loads storage fallback and retains record recovery');
 assert.equal(read('games/forest-archer/index.html').match(/href="style\.css\?v=([^"]+)"/)?.[1],'20261128-range-camera1','the current range HUD is loaded');

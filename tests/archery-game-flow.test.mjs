@@ -5319,7 +5319,7 @@ test('multiple arrows on a moving target preserve separate impact offsets and en
   assert.equal(app.api.state.targetMarks.length, 0, 'a new stage clears only the previous target’s attachments');
 });
 
-test('obstacle stages automatically reveal the real target above every wall, ignore shots, then restore aim', async () => {
+test('undisturbed obstacle previews reveal the real target above every wall, then restore aim', async () => {
   const app = await appHarness(progressForStage({ version: 1, stageCatalog: STAGE_CATALOG, unlocked: STAGE_COUNT, lastStage: 1, sound: false }));
   for (const template of app.engine.DISTANCE_STAGES.filter(stage => stage.obstacles.length)) {
     clearFixtureBefore(app, template.id);app.api.startStage(template.id);await app.flush();
@@ -5329,7 +5329,7 @@ test('obstacle stages automatically reveal the real target above every wall, ign
     assert.equal(state.mode, 'preview', `stage ${stageId} starts with its overview`);
     assert.equal(preview.classList.contains('hidden'), false);
     assert.equal(preview.textContent, '조준하기');
-    pad.emit('pointerdown');pad.emit('pointermove', { clientX: 500, clientY: 200 });pad.emit('pointerup');await app.flush();
+    pad.emit('pointerdown', { clientY: app.viewport.height * .25 });pad.emit('pointerup');await app.flush();
     app.document.emit('keydown', { code: 'Space', repeat: false });app.frames(12);
     app.document.emit('keyup', { code: 'Space' });
     assert.equal(state.mode, 'preview');assert.equal(state.used, 0);assert.equal(state.shot, null);
@@ -5359,6 +5359,39 @@ test('obstacle stages automatically reveal the real target above every wall, ign
     assert.equal(preview.textContent, '과녁 보기');assert.equal(preview.disabled, false);
     assert.equal(app.getElement('flightBadge').classList.contains('hidden'), true);
   }
+});
+
+test('the first aim gesture takes over the obstacle preview and retains its release', async () => {
+  const app=await appHarness(progressForStage({version:1,stageCatalog:STAGE_CATALOG,lastStage:20,sound:false}));
+  const {state}=app.api,pad=app.getElement('aimTouchpad');
+  app.frames(18);assert.equal(state.mode,'preview');
+  pad.emit('pointerdown');assert.equal(state.mode,'drawing');assert.equal(pad.hasPointerCapture(1),true);
+  const yaw=state.aim.yaw;pad.emit('pointermove',{clientX:app.viewport.width*.6});
+  assert.notEqual(state.aim.yaw,yaw);
+  pad.emit('pointerup');pad.emit('pointerup');assert.equal(state.mode,'flight');assert.equal(state.used,1);
+});
+
+test('a held first gesture survives registration, while lifting or cancelling during the wait never shoots', async () => {
+  for(const end of ['pointerup','pointercancel',null]){
+    const app=await appHarness({version:1,stageCatalog:STAGE_CATALOG,sound:false},{hold:['round-start']});
+    const {state}=app.api,pad=app.getElement('aimTouchpad'),yaw=state.aim.yaw;
+    pad.emit('pointerdown');pad.emit('pointermove',{clientX:app.viewport.width*.6});app.frames(3);
+    assert.ok(app.api.pointer.waiting);assert.equal(state.mode,'ready');
+    if(end)pad.emit(end);
+    app.ammo.reply(app.ammo.requests.find(request=>request.action==='round-start'));await app.flush();
+    assert.equal(state.used,0);assert.equal(state.mode,end?'ready':'drawing');
+    if(!end){assert.notEqual(state.aim.yaw,yaw);pad.emit('pointerup');assert.equal(state.used,1);}
+    assert.equal(app.api.pointer,null);
+  }
+});
+
+test('the same held finger can aim when the first magazine finishes loading', async () => {
+  const app=await appHarness({version:1,stageCatalog:STAGE_CATALOG,ownedBows:[0,20],bow:20,sound:false});
+  const {state}=app.api,pad=app.getElement('aimTouchpad');
+  pad.emit('pointerdown');app.frames(30);assert.ok(app.api.pointer.waiting);
+  assert.equal(state.magazine,0);assert.equal(state.used,0);
+  app.until(()=>state.mode==='drawing');assert.equal(state.magazine,10);
+  pad.emit('pointerup');assert.equal(state.used,1);assert.equal(state.magazine,9);
 });
 
 test('stages without obstacles stay immediately playable and do not expose an overview button', async () => {

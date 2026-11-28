@@ -285,7 +285,7 @@ function registerMainRound(){
       state.registering=false;
       if(result?.ok)state.serverRunId=result.run_id;
       else{state.deferRegistration=['busy','pending'].includes(result?.reason);state.practiceOnly=result?.reason==='storage_unavailable';if(state.practiceOnly)toast('저장 없이 연습할 수 있어요. 기록은 저장이 가능한 브라우저에서 보관할 수 있어요.');}
-      updateAmmoPanel();updatePower();
+      startHeldDraw(performance.now());updateAmmoPanel();updatePower();
       Promise.resolve().then(resumeRoundRegistration);
     }
     return result;
@@ -570,6 +570,10 @@ function beginTargetPreview(){
   cancelDraw();state.mode='preview';state.previewElapsed=0;state.previewReturnCamera=null;
   $('shotFeedback').classList.add('hidden');$('flightBadge').classList.remove('hidden');
   $('flightBadge').textContent='장애물 너머 과녁을 미리 확인하세요';updatePower();
+}
+function finishTargetPreview(){
+  state.mode='ready';state.previewReturnCamera=null;keys.clear();
+  $('flightBadge').classList.add('hidden');updateCamera(0,true);
 }
 function returnFromPreview(){
   if(state.mode!=='preview')return;
@@ -954,24 +958,46 @@ function pointerTime(e){
   const now=performance.now();
   return Number.isFinite(e.timeStamp)&&e.timeStamp>=0&&e.timeStamp<=now?e.timeStamp:now;
 }
+// A held press can span initial registration or the first magazine reload.
+function awaitingDrawStart(){
+  return preparingMainRound()?state.registering:usingGun()&&state.reloadRemaining>0;
+}
+function startHeldDraw(now){
+  if(!pointer?.waiting||awaitingDrawStart())return;
+  if(!beginDraw(now)){clearPointer();updatePower();return;}
+  const last=pointer.waiting;pointer.waiting=null;moveTouchAim(last);
+}
 function onPointerDown(e){
   if(e.button!==0||e.isPrimary===false||pointer||!Number.isFinite(e.clientX)||!Number.isFinite(e.clientY))return;
   const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
   if(x<0||x>=rect.width||y<(laserEnabled()?0:rect.height*2/3)||y>=rect.height)return;
-  if(!beginDraw(pointerTime(e)))return;e.preventDefault();e.currentTarget.focus({preventScroll:true});
-  pointer={id:e.pointerId,type:e.pointerType,el:e.currentTarget,x:e.clientX,y:e.clientY};
+  if(document.hidden||state.modal||state.roundSaving||state.used>=shotLimit())return;
+  if(state.mode==='preview')finishTargetPreview();
+  if(state.mode!=='ready')return;
+  const waiting=awaitingDrawStart()?{clientX:e.clientX,clientY:e.clientY}:null;
+  if(!waiting&&!beginDraw(pointerTime(e)))return;
+  e.preventDefault();e.currentTarget.focus({preventScroll:true});
+  pointer={id:e.pointerId,type:e.pointerType,el:e.currentTarget,x:e.clientX,y:e.clientY,waiting};
   touchpad.dataset.active='true';
   e.currentTarget.setPointerCapture(e.pointerId);
+  if(waiting)updatePower();
 }
 function onPointerMove(e){
-  if(!pointer||pointer.id!==e.pointerId||state.mode!=='drawing')return;
+  if(!pointer||pointer.id!==e.pointerId)return;
   e.preventDefault();const now=pointerTime(e);
+  if(pointer.waiting){
+    if(Number.isFinite(e.clientX)&&Number.isFinite(e.clientY))pointer.waiting={clientX:e.clientX,clientY:e.clientY};
+    startHeldDraw(now);return;
+  }
+  if(state.mode!=='drawing')return;
   if(!laserEnabled()&&drawElapsed(now)>=DRAW_LIMIT){releaseShot(true,now);return;}
   moveTouchAim(e);
 }
 function onPointerUp(e){
   if(!pointer||pointer.id!==e.pointerId||e.button!==0)return;
-  e.preventDefault();const now=pointerTime(e),automatic=!laserEnabled()&&drawElapsed(now)>=DRAW_LIMIT;
+  e.preventDefault();const now=pointerTime(e);
+  if(pointer.waiting){clearPointer();updatePower();return;}
+  const automatic=!laserEnabled()&&drawElapsed(now)>=DRAW_LIMIT;
   if(!automatic)moveTouchAim(e);
   releaseShot(automatic,now);
 }
@@ -1606,7 +1632,7 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(e.code.startsWith('Arrow')){e.preventDefault();keys.add(e.code);}
-  if(e.code==='Space'&&!e.repeat&&!(document.activeElement?.tagName==='BUTTON')){e.preventDefault();beginDraw();}
+  if(e.code==='Space'&&!e.repeat&&!pointer&&!(document.activeElement?.tagName==='BUTTON')){e.preventDefault();beginDraw();}
 });
 document.addEventListener('keyup',e=>{;keys.delete(e.code);if(e.code==='Space'&&!state.modal&&!pointer){e.preventDefault();releaseShot();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDraw();else{void refreshAmmoStatus();lastFrame=performance.now();queueGameFrame();}});
@@ -2089,12 +2115,12 @@ function updatePower(){
   }
   $('previewBtn').textContent=state.mode==='preview'?'조준하기':'과녁 보기';
   $('previewBtn').disabled=state.mode==='flight'||state.mode==='settling'||state.mode==='finished';
-  touchpad.setAttribute('aria-disabled',reloading||preparing||state.roundSaving||!['ready','drawing'].includes(state.mode)?'true':'false');
+  touchpad.setAttribute('aria-disabled',state.roundSaving||(preparing&&!state.registering)||!['preview','ready','drawing'].includes(state.mode)?'true':'false');
   const fatigue=drawing&&state.held>2.6;
   $('powerFill').style.background=reloading?'#829b9d':steady?'#5f9a70':fatigue?'#c58f66':'#a4b374';
   const coachCue=drawing&&progress.coachEnabled&&performance.now()<state.coachCueUntil;
   setCoachCue(coachCue);
-  const mode=state.mode+activeBow().id+(laser?'laser':'')+(replay?.phase??'')+(coachCue?'coach':'')+(state.roundSaving?'saving':preparing?'preparing':reloading?'reload':steady?'steady':fatigue?'tired':'');
+  const mode=state.mode+(pointer?.waiting?'held':'')+activeBow().id+(laser?'laser':'')+(replay?.phase??'')+(coachCue?'coach':'')+(state.roundSaving?'saving':preparing?'preparing':reloading?'reload':steady?'steady':fatigue?'tired':'');
   canvas.dataset.mode=state.mode;
   if(mode===hudMode)return;hudMode=mode;
   touchpad.setAttribute('aria-label',`${laser?'사격장 전체 조준 영역. ':'화면 아래 3분의 1 조준 영역. '}손가락을 움직인 방향과 거리만큼 위쪽 ${laser?'빨간 레이저 점':'조준점'}이 움직이며 손을 떼면 발사. ${motionFree?'손떨림 없이 조준합니다.':`흔들림이 서서히 줄어들어 1초에서 10초 사이에 한 번 ${steadySeconds}초간 멈추고, 안정 시간이 끝나면 바로 다시 흔들립니다.`} ${laser?'조준 영역을 누르면 레이저가 사격장 가운데에서 시작합니다. 레이저를 사용하는 동안에는 자동으로 발사하지 않습니다. 영점은 조준 전에만 조절할 수 있습니다.':'10초가 되면 자동발사합니다.'} 키보드는 화살표로 조준, 스페이스를 누른 후 떼어 발사.`);
@@ -2103,13 +2129,13 @@ function updatePower(){
 
     $('powerLabel').textContent='완료 기록 저장 중';$('controlTitle').textContent='이번 판을 계정에 기록해요';$('controlHint').textContent='완료 기록을 확인한 뒤 다음 판으로 이어가요';
   }else if(preparing){
-    $('powerLabel').textContent='사격장 준비 중';$('controlTitle').textContent=usingGun()?'곧 첫 탄환을 쏠 수 있어요':'곧 첫 화살을 쏠 수 있어요';$('controlHint').textContent='연결이 늦어지면 아래 다시 확인을 눌러 주세요';
+    $('powerLabel').textContent=pointer?.waiting?'누른 채로 준비 중':'사격장 준비 중';$('controlTitle').textContent=usingGun()?'곧 첫 탄환을 쏠 수 있어요':'곧 첫 화살을 쏠 수 있어요';$('controlHint').textContent='연결이 늦어지면 아래 다시 확인을 눌러 주세요';
   }else if(reloading){
-    $('powerLabel').textContent='자동 장전 중';$('controlTitle').textContent=`이번 판 ${activeBow().magazineSize}발을 준비해요`;$('controlHint').textContent='장전이 끝나면 바로 쏠 수 있어요';
+    $('powerLabel').textContent=pointer?.waiting?'누른 채로 장전 중':'자동 장전 중';$('controlTitle').textContent=`이번 판 ${activeBow().magazineSize}발을 준비해요`;$('controlHint').textContent='장전이 끝나면 바로 쏠 수 있어요';
   }else if(drawing){
     $('powerLabel').textContent=steady?'조준 안정 · 흔들림 없음':fatigue?'팔이 떨리고 있어요':usingGun()?'발사 준비 완료':'시위를 당기는 중';$('controlTitle').textContent=steady?'지금은 흔들리지 않아요':'손을 떼는 순간, 발사';$('controlHint').textContent=laser?'빨간 점으로 조준 · 원하는 순간에 손을 놓으세요':steady?'방향을 조절하고 원하는 순간에 쏘세요':fatigue?'10초가 되면 자동으로 발사돼요':'움직인 만큼 조준 · 손을 떼면 발사';
   }else if(state.mode==='preview'){
-    $('powerLabel').textContent='과녁 위치를 확인해요';$('controlTitle').textContent='장애물 너머 과녁을 기억하세요';$('controlHint').textContent='곧 사격 위치로 돌아가요 · 과녁 보기로 다시 확인할 수 있어요';
+    $('powerLabel').textContent=laser?'눌러서 바로 조준':'아래 ⅓을 눌러 바로 조준';$('controlTitle').textContent='장애물 너머 과녁을 기억하세요';$('controlHint').textContent='곧 사격 위치로 돌아가요 · 과녁 보기로 다시 확인할 수 있어요';
   }else if(state.mode==='flight'){
     $('powerLabel').textContent=usingGun()?'탄환이 날아가고 있어요':'화살이 날아가고 있어요';$('controlTitle').textContent=usingGun()?'탄환을 따라가고 있어요':'화살을 따라가고 있어요';$('controlHint').textContent='궤적과 떨어지는 위치를 보고 다음 한 발을 준비해요';
   }else if(replay&&replay.phase!=='return'){
@@ -2135,7 +2161,7 @@ function tick(now){
 
   const dt=Math.min(.25,Math.max(0,(now-lastFrame)/1000));lastFrame=now;
   if(!document.hidden&&!state.modal&&!state.roundSaving){
-    stepGunReload(dt);
+    stepGunReload(dt);startHeldDraw(now);
     if(state.mode==='ready'||state.mode==='drawing'){
       advanceBalloon(dt);
       const move=dt*.20/state.zoom;
@@ -2149,7 +2175,7 @@ function tick(now){
     }
     if(state.mode==='preview'){
       state.time+=dt;state.previewElapsed+=dt;
-      if(state.previewElapsed>=PREVIEW_RISE+PREVIEW_HOLD+PREVIEW_RETURN){state.mode='ready';state.previewReturnCamera=null;keys.clear();$('flightBadge').classList.add('hidden');}
+      if(state.previewElapsed>=PREVIEW_RISE+PREVIEW_HOLD+PREVIEW_RETURN)finishTargetPreview();
     }else if(state.mode==='flight'){
       // Targets, wind leaves and the arrow share one real-time simulation clock.
       // Work out this delta AFTER a possible real-time ten-second auto release.
