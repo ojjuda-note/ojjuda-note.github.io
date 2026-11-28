@@ -1,35 +1,11 @@
-// Compare the opponent's best reply to each legal move using the live Janggi rules.
+import { analyzeJanggiMasterMove, JANGGI_LEVELS } from './master-ai.mjs?v=20261129-pro-hint-light1';
 import { searchRules as rules } from './search-rules.mjs?v=20261128-janggi-one-side1';
 
-function terminalScore(state, ply) {
- if (!rules.pointsDue(state) && !rules.isDraw(state) && !rules.isCheck(state)) return null;
- const result = rules.status(state);
- if (!result.over) return null;
- if (result.result === 'draw') return 0;
- return (result.result === state.t ? 1 : -1) * (100000 - ply);
-}
-
-function candidates(state, moves) {
- if (rules.isCheck(state)) return moves;
- if (!moves.length || rules.pointsDue(rules.apply(state, {pass:1}))) return [...moves, {pass:1}];
- return moves;
-}
-
 export function recommendMoves(state) {
- if (terminalScore(state, 0) !== null) return [];
- const scored = candidates(state, rules.moves(state)).map(move => {
-  const next = rules.apply(state, move);
-  const terminal = terminalScore(next, 1);
-  const position = -rules.evaluate(next);
-  if (terminal !== null) return {move, score:-terminal, position};
-  let score = Infinity;
-  for (const reply of candidates(next, rules.moves(next))) {
-   const after = rules.apply(next, reply);
-   score = Math.min(score, terminalScore(after, 2) ?? rules.evaluate(after));
-  }
-  return {move, score, position};
- });
- return scored.sort((a,b) => b.score-a.score || b.position-a.position).slice(0,3).map(item=>item.move);
+ const result=analyzeJanggiMasterMove(state,rules,{level:'pro',rankHints:true});
+ if(result.recommendations.length || !result.move)return result.recommendations;
+ if(result.move.pass)return [result.move];
+ throw new Error('프로 추천수를 계산하지 못했어요.');
 }
 
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
@@ -48,7 +24,7 @@ export function readHints(state) {
    worker = new Worker(import.meta.url, {type:'module'});
    worker.onmessage = ({data}) => {stop();resolve(data);};
    worker.onerror = local;
-   timer = setTimeout(local, 3500);
+   timer = setTimeout(local, JANGGI_LEVELS.pro.budgetMs+2500);
    worker.postMessage(state);
   } catch {local();}
  });
@@ -61,21 +37,29 @@ export function hintPanel(hints,state) {
  const moves=hints.position===state ? hints.moves : null;
  if(hints.failed&&hints.position===state)return '<button type="button" class="btn sm" data-act="bd-hint-retry">추천수 다시 보기</button>';
  if(!moves)return '<div class="jg-hints" role="status">추천수를 살펴보는 중…</div>';
- return '<div class="jg-hints" role="group" aria-label="이번 차례 추천수"><strong>추천수</strong>'+moves.map((m,i)=>{
+ return '<div class="jg-hints" role="group" aria-label="이번 차례 프로 추천수"><strong>프로 추천수</strong>'+moves.map((m,i)=>{
   const piece=state.b[m.f];
-  const label=m.pass?'한 수 쉬기':(names[piece]||names[piece.toUpperCase()])+' '+square(m.f)+' → '+square(m.t);
-  return '<button type="button" class="btn sm" data-act="bd-hint-pick" data-i="'+i+'" aria-pressed="'+(i===hints.index)+'">'+(i+1)+'. '+label+'</button>';
+  const name=m.pass?'한 수 쉬기':(names[piece]||names[piece.toUpperCase()]);
+  const title=(i+1)+'순위 · '+name+(m.hintRisk?' · 위험':'');
+  const detail=m.pass?title:title+' '+square(m.f)+'에서 '+square(m.t);
+  return '<button type="button" class="btn sm" data-act="bd-hint-pick" data-i="'+i+'" aria-label="'+detail+'" aria-pressed="'+(i===hints.index)+'">'+title+'</button>';
  }).join('')+'</div>';
 }
 
-export function hintArrow(hints,state,coordinates) {
- const m=hints.position===state && hints.moves?.[hints.index];
- if(!m||m.pass)return '';
- const [x,y]=coordinates(m.f),[tx,ty]=coordinates(m.t);
- const angle=Math.atan2(ty-y,tx-x)*180/Math.PI;
- const length=Math.hypot(tx-x,ty-y)-9;
- return `<g pointer-events="none" aria-hidden="true" transform="translate(${x} ${y}) rotate(${angle})" fill="none" stroke-linejoin="round">
-  <circle r="16" stroke="#125138" stroke-width="2.5"/>
-  <path d="M13 0 H${length} m-6 -4 6 4 -6 4" stroke="#fff" stroke-width="5.5"/>
-  <path d="M13 0 H${length} m-6 -4 6 4 -6 4" stroke="#125138" stroke-width="2.7"/></g>`;
+export function hintLights(hints,state,coordinates) {
+ const move=hints.position===state && hints.moves?.[hints.index];
+ if(!move||move.pass)return '';
+ const [x,y]=coordinates(move.f),[tx,ty]=coordinates(move.t);
+ const center=state.b[move.t]?'':'<circle r="4" fill="#fff9d4"/>';
+ return `<g pointer-events="none" aria-hidden="true">
+  <defs>
+   <radialGradient id="jg-hint-source"><stop offset=".55" stop-color="#58e7ff" stop-opacity="0"/><stop offset=".76" stop-color="#6aefff" stop-opacity=".95"/><stop offset="1" stop-color="#159bc4" stop-opacity="0"/></radialGradient>
+   <radialGradient id="jg-hint-target"><stop offset=".43" stop-color="#fff8bc" stop-opacity="0"/><stop offset=".66" stop-color="#fffbdc"/><stop offset=".83" stop-color="#ffd14a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb000" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g class="jg-hint-source" transform="translate(${x} ${y})">
+   <circle r="22" fill="url(#jg-hint-source)"/><circle r="16.5" fill="none" stroke="#14768b" stroke-width="1.7"/><circle r="18.5" fill="none" stroke="#c9faff" stroke-width="1.5"/>
+  </g>
+  <g class="jg-hint-target" transform="translate(${tx} ${ty})">
+   <circle class="jg-hint-halo" r="24" fill="url(#jg-hint-target)"/><circle r="16" fill="none" stroke="#835110" stroke-width="1.8"/><circle r="18" fill="none" stroke="#fff9cf" stroke-width="2.5"/>${center}
+  </g></g>`;
 }

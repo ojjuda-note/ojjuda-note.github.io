@@ -4,7 +4,7 @@ const {randomUUID}=require('node:crypto');
 const {createFixture,definition,read}=require('./monthly-game-rankings-fixture.cjs');
 
 test('each side gets distinct legal hints for its position; a forced reply has one choice',async()=>{
- const {recommendMoves,hintArrow,hintPanel}=await import('../games/janggi/move-hints.mjs');
+ const {recommendMoves,hintLights,hintPanel}=await import('../games/janggi/move-hints.mjs');
  const {createJanggiStart,janggiRules:r}=await import('../games/janggi/worker-rules.mjs');
  let s=createJanggiStart();
  for(let i=0;i<4;i++){
@@ -15,15 +15,63 @@ test('each side gets distinct legal hints for its position; a forced reply has o
   assert.ok(moves.every(m=>legal.some(candidate=>candidate.f===m.f&&candidate.t===m.t)));
   const hints={moves,position:s,index:0};
   assert.match(hintPanel(hints,s),/aria-pressed="true"/);
-  assert.match(hintArrow(hints,s,square=>[square%9,Math.floor(square/9)]),/pointer-events="none"/);
+  assert.match(hintLights(hints,s,square=>[square%9,Math.floor(square/9)]),/pointer-events="none"/);
   s=r.apply(s,moves[0]);
-  assert.equal(hintArrow(hints,s,()=>[0,0]),'');
+  assert.equal(hintLights(hints,s,()=>[0,0]),'');
  }
  const b=Array(90).fill('');
  for(const [sq,piece] of [[76,'K'],[13,'k'],[54,'P'],[66,'r'],[67,'r']])b[sq]=piece;
- assert.deepEqual(recommendMoves({...s,b,t:'c',n:42}),[{f:76,t:77}]);
+ const forced=recommendMoves({...s,b,t:'c',n:42});
+ assert.deepEqual(forced.map(({f,t})=>({f,t})),[{f:76,t:77}]);
  const done={...s,n:200};
  assert.deepEqual(recommendMoves(done),[]);
+});
+
+test('the top pro hint finds a forced mate and avoids a tempting capture that permits one',async()=>{
+ const {recommendMoves}=await import('../games/janggi/move-hints.mjs');
+ const {searchRules:r}=await import('../games/janggi/search-rules.mjs');
+ function position(turn,pieces){
+  const b=Array(90).fill('');
+  for(const [square,piece] of pieces)b[square]=piece;
+  return {b,t:turn,n:50,passes:0};
+ }
+ function mate(s){return r.isCheck(s)&&r.moves(s).length===0;}
+ function forcesMate(s,move){
+  const checked=r.apply(s,move);
+  if(r.pointsDue(checked)||!r.isCheck(checked))return false;
+  return r.moves(checked).every(reply=>{
+   const next=r.apply(checked,reply);
+   return !r.pointsDue(next)&&r.moves(next).some(m=>mate(r.apply(next,m)));
+  });
+ }
+ const attack=position('c',[[13,'k'],[17,'H'],[36,'R'],[38,'R'],[42,'r'],[53,'p'],[85,'K']]);
+ assert.ok(forcesMate(attack,recommendMoves(attack)[0]));
+ const defense=position('h',[[0,'R'],[14,'a'],[21,'H'],[22,'k'],[27,'R'],[64,'p'],[69,'r'],[76,'K']]);
+ const allowsMate=move=>{
+  const next=r.apply(defense,move);
+  return r.moves(next).some(attack=>forcesMate(next,attack));
+ };
+ assert.equal(allowsMate({f:22,t:21}),true);
+ assert.equal(allowsMate(recommendMoves(defense)[0]),false);
+});
+
+test('hint lights track the selected move and keep a captured piece visible',async()=>{
+ const {hintLights,hintPanel}=await import('../games/janggi/move-hints.mjs');
+ const b=Array(90).fill('');b[3]='R';b[12]='p';
+ const position={b}, hints={position,moves:[{f:3,t:4},{f:3,t:12,hintRisk:true},{pass:1}],index:0};
+ const xy=i=>[i%9,Math.floor(i/9)];
+ const empty=hintLights(hints,position,xy);
+ assert.match(empty,/class="jg-hint-source" transform="translate\(3 0\)"/);
+ assert.match(empty,/class="jg-hint-target" transform="translate\(4 0\)"/);
+ assert.match(empty,/<circle r="4"/);
+ assert.doesNotMatch(empty,/<path|<line|<marker/);
+ hints.index=1;
+ assert.match(hintPanel(hints,position),/2순위 · 차 · 위험/);
+ const capture=hintLights(hints,position,xy);
+ assert.match(capture,/class="jg-hint-target" transform="translate\(3 1\)"/);
+ assert.doesNotMatch(capture,/<circle r="4"/);
+ hints.index=2;
+ assert.equal(hintLights(hints,position,xy),'');
 });
 
 test('a paid round costs 100 once and is excluded from records even when submitted directly',async()=>{

@@ -44,7 +44,12 @@ export function analyzeJanggiMasterMove(state, rules, options = {}) {
  const table = new Map(), history = new Int32Array(90 * 90 + 1);
  const killers = Array.from({ length: 24 }, () => []);
  let nodes = 0, depthReached = 0;
- const report = move => ({ move, depth: depthReached, nodes, elapsedMs: Date.now() - started });
+ const rankHints = options.rankHints === true;
+ let recommendations = [];
+ const report = move => ({
+  move, depth: depthReached, nodes, elapsedMs: Date.now() - started,
+  ...(rankHints ? {recommendations} : {})
+ });
 
  if (terminal(state,0)!==null) return report(null);
  const legal = moves(state);
@@ -66,7 +71,7 @@ export function analyzeJanggiMasterMove(state, rules, options = {}) {
  // Passing is a real choice even when other moves are available. Consider
  // voluntary passes only when they settle the game immediately.
  function passScore(node, ply) {
-  if (node.passes!==1 || isCheck(node)) return null;
+  if ((node.passes!==1 && node.n!==JG_PLY_LIMIT-1) || isCheck(node)) return null;
   const score=terminal(apply(node,{pass:1}),ply+1);
   return score===null?null:-score;
  }
@@ -175,23 +180,37 @@ export function analyzeJanggiMasterMove(state, rules, options = {}) {
   return bestScore;
  }
 
+ function hintMoves(leaders) {
+  return leaders.map(({move,score})=>
+   score<=-MATE+400 || leaders[0].score-score>=VALUES.P ? {...move,hintRisk:true} : move);
+ }
+
  const settlement=passScore(state,0);
- if(settlement>0)return report({pass:1});
- const rootMoves=settlement===0?[...legal,{pass:1}]:legal;
+ if(settlement>0 && !rankHints)return report({pass:1});
+ const rootMoves=(rankHints?settlement!==null:settlement===0)?[...legal,{pass:1}]:legal;
  let root=ordered(state,rootMoves,null,0), chosen=root[0], alternatives=[chosen];
- const counts=config.openingMargin ? openingCounts(state) : null;
+ const counts=!rankHints && config.openingMargin ? openingCounts(state) : null;
  const opening=(state.n<10||!!counts)&&!state.passes&&!isCheck(state);
  const margin=opening && config.openingMargin ? config.openingMargin : config.moveMargin;
  for (let depth=1;depth<=maxDepth;depth++) {
+  const ranked=[], leaders=[];
   try {
-   const ranked=[];
    let best=-Infinity;
    for(const move of root){
     checkTime();
     // A score inside the level’s candidate band must be exact. Fail-low
     // bounds from ordinary alpha-beta cannot be used to pick alternatives.
-    const score=-search(apply(state,move),depth-1,-Infinity,-best+margin+1,1);
-    ranked.push({move,score});
+    // A hint must beat the third exact score to enter the top three.
+    // A bounded score from an inferior move cannot displace a real candidate.
+    const threshold=rankHints ? (leaders.length<3 ? -Infinity : leaders[2].score) : best-margin-1;
+    const score=-search(apply(state,move),depth-1,-Infinity,-threshold,1);
+    const entry={move,score};
+    ranked.push(entry);
+    if(rankHints && score>threshold){
+     leaders.push(entry);
+     leaders.sort((a,b)=>b.score-a.score);
+     if(leaders.length>3)leaders.pop();
+    }
     if(score>best){
      best=score;
      if(!depthReached)chosen=move;
@@ -203,14 +222,17 @@ export function analyzeJanggiMasterMove(state, rules, options = {}) {
    alternatives=margin && (!config.openingMargin || depth>=2) && Math.abs(best)<MATE-400
     ? ranked.filter(entry=>entry.score>=best-margin).map(entry=>entry.move)
     : [chosen];
+   if(rankHints)recommendations=hintMoves(leaders);
    depthReached=depth;
    if(best>=MATE-20)break;
   } catch(error) {
    if(error!==TIMEOUT)throw error;
+   // Keep only fully scored candidates if the first iteration ran out of time.
+   if(rankHints && !depthReached && leaders.length===Math.min(3,root.length))recommendations=hintMoves(leaders);
    break;
   }
  }
- if(depthReached && alternatives.length>1){
+ if(!rankHints && depthReached && alternatives.length>1){
   const random=options.random??Math.random;
   chosen=pickOpeningMove(alternatives,counts,random);
  }
