@@ -1,25 +1,8 @@
 name: Festival schedule checks
 on:
-  pull_request:
-    paths:
-      - 'games/festival-schedule/**'
-      - 'world-festival-schedule.*'
-      - 'shared/games/world-game-assets.js'
-      - 'game-release.json'
-      - 'world.html'
-      - 'tests/festival-*'
-      - '.github/workflows/festival-schedule.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'games/festival-schedule/**'
-      - 'world-festival-schedule.*'
-      - 'shared/games/world-game-assets.js'
-      - 'game-release.json'
-      - 'world.html'
-      - 'tests/festival-*'
-      - '.github/workflows/festival-schedule.yml'
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
   workflow_dispatch:
+
 permissions:
   contents: read
 concurrency:

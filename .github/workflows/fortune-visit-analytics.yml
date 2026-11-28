@@ -1,51 +1,8 @@
 name: Fortune visit analytics
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'shared/analytics/site-usage.js'
-      - 'shared/analytics/growth-attribution.js'
-      - 'app/portal/portal.js'
-      - 'park/route.js'
-      - 'games/moonlit-tarot/app.js'
-      - 'games/moonlit-tarot/index.html'
-      - 'games/starlit-saju/app.js'
-      - 'games/starlit-saju/index.html'
-      - 'admin/visitors*'
-      - 'admin/world-admin-loader.js'
-      - 'world.html'
-      - 'index.html'
-      - 'supabase/migrations/*fortune_visit_analytics*'
-      - 'supabase/migrations/*campaign_signup_attribution*'
-      - 'tests/fortune-visit-*'
-      - 'tests/pajang-visit-*'
-      - 'tests/site-usage*'
-      - 'tests/campaign-attribution*'
-      - 'tests/package*.json'
-      - '.github/workflows/fortune-visit-analytics.yml'
-  pull_request:
-    paths:
-      - 'shared/analytics/site-usage.js'
-      - 'shared/analytics/growth-attribution.js'
-      - 'app/portal/portal.js'
-      - 'park/route.js'
-      - 'games/moonlit-tarot/app.js'
-      - 'games/moonlit-tarot/index.html'
-      - 'games/starlit-saju/app.js'
-      - 'games/starlit-saju/index.html'
-      - 'admin/visitors*'
-      - 'admin/world-admin-loader.js'
-      - 'world.html'
-      - 'index.html'
-      - 'supabase/migrations/*fortune_visit_analytics*'
-      - 'supabase/migrations/*campaign_signup_attribution*'
-      - 'tests/fortune-visit-*'
-      - 'tests/pajang-visit-*'
-      - 'tests/site-usage*'
-      - 'tests/campaign-attribution*'
-      - 'tests/package*.json'
-      - '.github/workflows/fortune-visit-analytics.yml'
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
+  workflow_dispatch:
 
 permissions:
   contents: read

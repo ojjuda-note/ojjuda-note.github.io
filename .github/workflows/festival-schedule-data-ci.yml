@@ -1,17 +1,7 @@
 name: Festival schedule data validation
 
 on:
-  pull_request:
-    paths:
-      - 'games/festival-schedule/**'
-      - 'tests/festival-*.mjs'
-      - 'tests/festival-*.cjs'
-      - 'tests/game-release-refresh.test.cjs'
-      - 'shared/games/world-game-assets.js'
-      - 'world.html'
-  push:
-    branches:
-      - festival-schedule-slot52-20261111-gwangju-jeonnam
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
   workflow_dispatch:
 
 permissions:

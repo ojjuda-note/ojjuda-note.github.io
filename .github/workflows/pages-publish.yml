@@ -23,27 +23,6 @@ on:
       - 'scripts/pajang-art/**'
       - 'ops/pajang-art/masters/**'
       - 'ops/build-seasonal-app-icons.mjs'
-  pull_request:
-    paths:
-      - '.github/workflows/pages-publish.yml'
-      - 'note/vendor/**'
-      - 'scripts/build-fanpage-hub.mjs'
-      - 'tests/fanpage-hub-transfer.cjs'
-      - 'scripts/arcade-score/**'
-      - 'scripts/build-short-links.mjs'
-      - 'scripts/build-pajang-character-detail.py'
-      - 'scripts/pajang-art/**'
-      - 'ops/pajang-art/masters/**'
-      - 'shared/navigation/short-link.js'
-      - 'shared/navigation/short-links.json'
-      - 'tests/short-links.test.mjs'
-      - 'sitemap.html'
-      - 'ops/build-seasonal-app-icons.mjs'
-      - 'brand/app-icons/seasonal/**'
-      - 'shared/app-icons/**'
-      - 'shared/pwa/**'
-      - 'tests/app-icon-calendar.test.mjs'
-      - 'tests/seasonal-app-icons-build.test.mjs'
   schedule:
     # 00:00 Asia/Seoul. GitHub may start scheduled jobs after the requested minute.
     - cron: '0 15 * * *'

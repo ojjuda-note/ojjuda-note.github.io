@@ -1,57 +1,8 @@
 name: Admin fortune purchase history
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'admin/**'
-      - 'world.html'
-      - 'note/operations.js'
-      - 'note/operations.css'
-      - 'supabase/migrations/*admin_fortune*'
-      - 'supabase/migrations/*pajang_admin*'
-      - 'supabase/migrations/*pajang_question_suggestions_admin*'
-      - 'tests/admin-fortune-purchases*'
-      - 'tests/admin-pajang*'
-      - 'scripts/build-pajang-character-detail.py'
-      - 'scripts/pajang-art/**'
-      - 'ops/pajang-art/masters/**'
-      - 'tests/fixtures/pajang-character-detail.cjs'
-      - 'features/pajang/src/app/admin-characters.tsx'
-      - 'features/pajang/src/app/profile-character*'
-      - 'features/pajang/src/app/character-viewer.tsx'
-      - 'features/pajang/assets/avatars-*.webp'
-      - 'features/pajang/assets/hd/avatars-*.webp'
-      - 'tests/fixtures/admin-pajang-question-suggestions.cjs'
-      - 'tests/admin-service-scope.test.cjs'
-      - 'tests/admin-navigation-ui.test.cjs'
-      - 'tests/package*.json'
-      - '.github/workflows/admin-fortune-purchases.yml'
-  pull_request:
-    paths:
-      - 'admin/**'
-      - 'world.html'
-      - 'note/operations.js'
-      - 'note/operations.css'
-      - 'supabase/migrations/*admin_fortune*'
-      - 'supabase/migrations/*pajang_admin*'
-      - 'supabase/migrations/*pajang_question_suggestions_admin*'
-      - 'tests/admin-fortune-purchases*'
-      - 'tests/admin-pajang*'
-      - 'scripts/build-pajang-character-detail.py'
-      - 'scripts/pajang-art/**'
-      - 'ops/pajang-art/masters/**'
-      - 'tests/fixtures/pajang-character-detail.cjs'
-      - 'features/pajang/src/app/admin-characters.tsx'
-      - 'features/pajang/src/app/profile-character*'
-      - 'features/pajang/src/app/character-viewer.tsx'
-      - 'features/pajang/assets/avatars-*.webp'
-      - 'features/pajang/assets/hd/avatars-*.webp'
-      - 'tests/fixtures/admin-pajang-question-suggestions.cjs'
-      - 'tests/admin-service-scope.test.cjs'
-      - 'tests/admin-navigation-ui.test.cjs'
-      - 'tests/package*.json'
-      - '.github/workflows/admin-fortune-purchases.yml'
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
+  workflow_dispatch:
 
 permissions:
   contents: read

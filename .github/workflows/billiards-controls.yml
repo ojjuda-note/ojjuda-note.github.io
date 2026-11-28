@@ -1,22 +1,8 @@
 name: Billiards controls
 
 on:
-  push:
-    paths:
-      - 'world.html'
-      - 'shared/viewport/mobile-viewport.js'
-      - 'shared/viewport/mobile-viewport.css'
-      - 'tests/billiards-controls-ui.test.cjs'
-      - 'tests/billiards-ai.test.cjs'
-      - '.github/workflows/billiards-controls.yml'
-  pull_request:
-    paths:
-      - 'world.html'
-      - 'shared/viewport/mobile-viewport.js'
-      - 'shared/viewport/mobile-viewport.css'
-      - 'tests/billiards-controls-ui.test.cjs'
-      - 'tests/billiards-ai.test.cjs'
-      - '.github/workflows/billiards-controls.yml'
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
+  workflow_dispatch:
 
 permissions:
   contents: read
