@@ -410,8 +410,14 @@ test('the female catalog has 105 outfits with the short variant on the left and 
     for (const pair of avatar().querySelectorAll('.pj-avatar-pair')) {
       const buttons = [...pair.querySelectorAll('button')];
       assert.deepEqual(buttons.map(b => b.textContent), ['대두형','전신형']);
-      for(const button of buttons)assert.match(button.querySelector('.pj-character-figure').style.backgroundImage,/\/avatars-(?:20261125-\d{2}|20261126-26|city-walk-20261127|pinstripe-20261128|mocha-20261128)\.webp/);
-      names.add(pair.parentElement.querySelector('strong').textContent);
+      const name = pair.parentElement.querySelector('strong').textContent;
+      for (const button of buttons) {
+        const image = button.querySelector('.pj-character-figure').style.backgroundImage;
+        const expected = name === '갤러리 산책' && button.textContent === '전신형'
+          ? /\/avatar-204-full-20261129\.webp/ : /\/avatars-(?:20261125-\d{2}|20261126-26|city-walk-20261127|pinstripe-20261128|mocha-20261128)\.webp/;
+        assert.match(image, expected);
+      }
+      names.add(name);
     }
     if (page < 14) { f.button('다음').click(); await turn(); }
   }
