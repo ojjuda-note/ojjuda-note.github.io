@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {createRoot} from "react-dom/client";
-import {characterName, Figure, hiddenCharacterId, roster, searchById, type ProfileAvatar} from "./profile-character";
+import {characterName, Figure, highDensityScreen, hiddenCharacterId, roster, searchById, type ProfileAvatar} from "./profile-character";
 import {characterSearchTerms, matchesCharacter} from "./profile-character-search.mjs";
 import {CharacterViewer} from "./character-viewer";
 
@@ -56,7 +56,7 @@ function Gallery(){
           <button type="button" key={form} aria-haspopup="dialog"
             aria-label={collectionLabels[entry.collection]+" "+entry.name+" "+forms[form]}
             onClick={()=>setPreview({index:page*pageSize+offset,form})}>
-            <span className="pj-admin-frame"><Figure id={entry.id} form={form} high={window.devicePixelRatio>2}/></span>
+            <span className="pj-admin-frame"><Figure id={entry.id} form={form} high={highDensityScreen()}/></span>
             <span>{forms[form]}</span>
           </button>)}</div>
       </article>)}</div>
@@ -64,7 +64,7 @@ function Gallery(){
     {preview&&current&&<CharacterViewer name={collectionLabels[current.collection]+" · "+current.name}
       form={preview.form} onForm={form=>setPreview({...preview,form})} onClose={()=>setPreview(null)}
       previous={results.length>1?()=>browse(-1):undefined} next={results.length>1?()=>browse(1):undefined}>
-      <Figure id={current.id} form={preview.form} trim/>
+      <Figure id={current.id} form={preview.form} trim detail/>
     </CharacterViewer>}
   </section>;
 }

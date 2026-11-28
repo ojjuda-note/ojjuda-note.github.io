@@ -5,6 +5,7 @@ const test = require('node:test');
 const os = require('node:os');
 const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright');
+const { detailFixture, detailRoot, detailUrl, checkDetail } = require('./fixtures/pajang-character-detail.cjs');
 
 const root = path.resolve(__dirname, '..');
 const origin = 'https://gallery.test';
@@ -17,10 +18,10 @@ import { mountCharacterGallery } from '/admin/pajang-characters.mjs';
 window.closeGallery = await mountCharacterGallery(document.getElementById('host'));
 </script></body></html>`;
 
-async function fixture(browser, width, bundle) {
-  const context = await browser.newContext({ viewport: { width, height: 812 } });
+async function fixture(browser, width, bundle, files) {
+  const context = await browser.newContext({ viewport: { width, height: 812 }, deviceScaleFactor: width === 320 ? 2 : 1 });
   const page = await context.newPage();
-  const errors = [];
+  const errors = [], detailRequests = [];
   page.on('pageerror', error => errors.push(error.message));
   await context.route('**/*', async route => {
     const request = route.request();
@@ -30,6 +31,11 @@ async function fixture(browser, width, bundle) {
       return route.abort();
     }
     if (url.pathname === '/') return route.fulfill({ contentType: 'text/html', body: html });
+    if (url.pathname.startsWith(detailRoot)) {
+      detailRequests.push(url.pathname);
+      const body = files.get(url.pathname);
+      return route.fulfill(body ? { contentType: 'image/webp', body } : { status: 404, body: '' });
+    }
     const built = url.pathname === '/admin/pajang-characters.mjs';
     const file = built ? path.join(bundle, path.basename(url.pathname)) : path.resolve(root, '.' + decodeURIComponent(url.pathname));
     assert.ok(built || file.startsWith(root + path.sep));
@@ -43,7 +49,7 @@ async function fixture(browser, width, bundle) {
   });
   await page.goto(origin);
   await page.waitForFunction(() => typeof window.closeGallery === 'function');
-  return { page, context, errors };
+  return { page, context, errors, detailRequests };
 }
 
 function expectedSprite(id, full) {
@@ -147,9 +153,9 @@ async function catalogue(page) {
   assert.deepEqual(ids.sort((a, b) => a - b), Array.from({ length: 211 }, (_, i) => i + 1));
 }
 
-async function details(page, proof) {
+async function details(page, proof, detailRequests) {
   const dialog = page.getByRole('dialog', { name: '캐릭터 미리보기' });
-  const current = () => readSprites(dialog.locator('.pj-character-figure'));
+  const figure = dialog.locator('.pj-character-figure');
   for (const [value, count] of [['female', 105], ['male', 105], ['hidden', 1]]) {
     await filter(page).selectOption(value);
     assert.match(await page.locator('.pj-admin-count').innerText(), new RegExp('(?:^|\\D)' + count + '\\s*종'));
@@ -159,35 +165,40 @@ async function details(page, proof) {
   }
   const tree = page.locator(cards + '[data-character-id="201"]');
   await tree.getByRole('button', { name: /나무 분장 대두형/ }).click();
-  checkSprite((await current())[0], 201, false, true);
+  await checkDetail(figure, 201, 'mini');
   await button(dialog, '전신형').click();
-  checkSprite((await current())[0], 201, true, true);
+  await checkDetail(figure, 201, 'full');
   await button(dialog, '닫기').click();
   await filter(page).selectOption('male');
   await search(page).fill('물리치료사');
   await page.locator(cards + '[data-character-id="153"]').getByRole('button', { name: /전신형$/ }).click();
-  checkSprite((await current())[0], 153, true, true);
+  await figure.locator('img').waitFor({ state: 'detached' });
+  checkSprite((await readSprites(figure))[0], 153, true, true);
+  assert.ok(detailRequests.includes(detailUrl(153, 'full')), '404 for the corrected therapist uses its HD fallback');
   await button(dialog, '닫기').click();
   await filter(page).selectOption('all');
   await search(page).fill('모카 데이트');
   const ids = await page.locator(cards).evaluateAll(nodes => nodes.map(node => Number(node.dataset.characterId)));
   assert.deepEqual([...ids].sort(), [210, 211]);
   await page.locator(cards).first().getByRole('button', { name: /전신형$/ }).click();
-  checkSprite((await current())[0], ids[0], true, true);
+  await checkDetail(figure, ids[0], 'full');
   const rect = await dialog.boundingBox();
   assert.ok(rect.x >= -1 && rect.x + rect.width <= page.viewportSize().width + 1);
   if (proof) await page.screenshot({ path: path.join(proof, 'viewer-' + page.viewportSize().width + '.png') });
   for (const id of [ids[1], ids[0]]) {
     await button(dialog, '다음 캐릭터').click();
-    checkSprite((await current())[0], id, true, true);
+    await checkDetail(figure, id, 'full');
   }
   await dialog.press('ArrowLeft');
-  checkSprite((await current())[0], ids[1], true, true);
+  await checkDetail(figure, ids[1], 'full');
   await button(dialog, '대두형').click();
-  checkSprite((await current())[0], ids[1], false, true);
+  await checkDetail(figure, ids[1], 'mini');
+  const beforeZoom = detailRequests.length;
   const canvas = dialog.locator('.pj-viewer-canvas');
   const fit = await canvas.boundingBox();
   await button(dialog, '3배 확대').click();
+  await checkDetail(figure, ids[1], 'mini');
+  assert.equal(detailRequests.length, beforeZoom, '3× zoom reuses the decoded per-form detail');
   const zoom = await canvas.boundingBox();
   assert.ok(zoom.width >= fit.width * 2.95 && zoom.height >= fit.height * 2.95, 'preview really enlarges 3×');
   await button(dialog, '전신 보기').click();
@@ -209,14 +220,18 @@ test('read-only administrator gallery presents every live Pajang character and b
       { cwd: path.join(root, 'features/pajang'), stdio: 'pipe' });
     browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || process.env.CHROMIUM_PATH || undefined,
       args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+    const files = await detailFixture([201, 210, 211]);
     const proof = process.env.PAJANG_CHARACTER_GALLERY_PROOF;
     if (proof) await fs.mkdir(proof, { recursive: true });
     for (const width of [320, 1280]) {
-      const { page, context, errors } = await fixture(browser, width, bundle);
+      const { page, context, errors, detailRequests } = await fixture(browser, width, bundle, files);
       await page.locator(cards).first().waitFor();
       if (proof) await page.screenshot({ path: path.join(proof, 'gallery-' + width + '.png') });
+      const [thumbnail] = await readSprites(page.locator(cards).first().locator('.pj-character-figure.mini'));
+      assert.equal(thumbnail.pathname.startsWith(assets + 'hd/'), width === 320, 'DPR2 thumbnails use HD; DPR1 uses SD');
       if (width === 1280) await catalogue(page);
-      await details(page, proof);
+      assert.deepEqual(detailRequests, [], 'browsing the catalogue does not request detail images');
+      await details(page, proof, detailRequests);
       await page.evaluate(() => window.closeGallery());
       assert.equal(await page.locator('.pj-admin-gallery').count(), 0);
       assert.deepEqual(errors, []);

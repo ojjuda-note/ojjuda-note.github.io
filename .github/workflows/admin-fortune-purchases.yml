@@ -13,6 +13,10 @@ on:
       - 'supabase/migrations/*pajang_question_suggestions_admin*'
       - 'tests/admin-fortune-purchases*'
       - 'tests/admin-pajang*'
+      - 'scripts/build-pajang-character-detail.py'
+      - 'scripts/pajang-art/**'
+      - 'ops/pajang-art/masters/**'
+      - 'tests/fixtures/pajang-character-detail.cjs'
       - 'features/pajang/src/app/admin-characters.tsx'
       - 'features/pajang/src/app/profile-character*'
       - 'features/pajang/src/app/character-viewer.tsx'
@@ -34,6 +38,10 @@ on:
       - 'supabase/migrations/*pajang_question_suggestions_admin*'
       - 'tests/admin-fortune-purchases*'
       - 'tests/admin-pajang*'
+      - 'scripts/build-pajang-character-detail.py'
+      - 'scripts/pajang-art/**'
+      - 'ops/pajang-art/masters/**'
+      - 'tests/fixtures/pajang-character-detail.cjs'
       - 'features/pajang/src/app/admin-characters.tsx'
       - 'features/pajang/src/app/profile-character*'
       - 'features/pajang/src/app/character-viewer.tsx'
@@ -85,6 +93,11 @@ jobs:
           sudo apt-get install -y fonts-noto-cjk
       - name: Check administrator menu navigation
         run: node tests/admin-navigation-ui.test.cjs
+      - name: Prepare character image fixtures
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet --disable-pip-version-check 'Pillow==11.3.0' 'numpy==2.2.6'
       - name: Check Pajang character gallery on mobile and desktop
         run: |
           npm --prefix features/pajang ci --ignore-scripts --no-audit --no-fund
