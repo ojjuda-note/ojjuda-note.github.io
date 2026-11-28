@@ -111,7 +111,7 @@
 <script src="/admin/world-admin-loader.js?v=20261129-character-detail1" defer></script>
 <link rel="stylesheet" href="/features/friends/friend-messages.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
 <script src="/features/friends/friend-messages.js?v=20261106-source-folders1" defer></script>
-<link rel="stylesheet" href="/games/janggi/janggi-levels.css?v=20261129-pro-hint-light1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/games/janggi/janggi-levels.css?v=20261129-steady-board1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/games/janggi/replay.css?v=20261110-janggi-replay1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/shared/games/arcade-practice.css?v=20261127-coach1">
 <script defer src="/shared/games/lesson-panel.js?v=20261127-coach1"></script>
@@ -119,7 +119,7 @@
 <script defer src="/shared/games/arcade-practice.js?v=20261127-tutorial-once1"></script>
 <script defer src="/shared/games/arcade-music.js?v=20261127-tearoom1"></script>
 <script defer src="/features/arcade/game-practice-menu.js?v=20261127-coach1"></script>
-<script src="/shared/games/world-game-assets.js?v=20261129-pro-hint-three1" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20261129-steady-board1" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261107-game-lifecycle1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
 <script src="/shared/games/game-challenges.js?v=20261110-admin-record-free1" defer></script>
@@ -1596,7 +1596,7 @@ function worldBoardResultMarkup(){
 var cPromoGlyph={q:{w:"♕",b:"♛"},r:{w:"♖",b:"♜"},b:{w:"♗",b:"♝"},n:{w:"♘",b:"♞"}};function qp(){if(E.over)return worldBoardResultMarkup();let t=ze(),e=Op(),o=xl(),r=da(o),a=E.st||{},i=E.mode==="ai"?"컴퓨터와":E.mode==="local"?"같은 폰에서 둘이":"온라인",l=d=>`<div class="bd-who${!E.over&&E.s.t===d?" on":""}"><span class="bd-dot" style="background:${E.kind==="chess"?d==="w"?"#FFFFFF":"#2E2E3A":Ip[d]}"></span><b>${w(e[d])}</b><span class="note">${t.side[d]}</span>${E.mode!=="ai"||d===E.me?`<span class="note">무르기 ${bU(d)}회 남음</span>`:""}${m2(d)}</div>`,s=[];E.over?s.push(`<button class="btn sm pri" data-act="bd-again">${E.mode==="online"?"목록으로":"새 판"}</button>`):(s.push(`<button class="btn sm" data-act="bd-undo"${vU()?"":" disabled"}>무르기</button>`),E.kind==="janggi"&&s.push(`<button class="btn sm" data-act="bd-pass"${$l()&&Za(E.s)?"":" disabled"}>한 수 쉬기</button>`),s.push(`<button class="btn sm ghost danger" data-act="bd-resign"${E.thinking?" disabled":""}>기권</button>`));let u=E.mode==="online"&&E.online?.undoRequestedBy?{by:E.online.undoRequestedBy===E.online.p1?t.first:t.second,mine:E.online.undoRequestedBy===D.user?.id}:E.mode==="local"?E.undoPending:null,n=u?`<div class="bd-undo-request" role="status"><span>${E.mode==="online"&&u.mine?"무르기를 요청했어요. 상대의 답을 기다려요.":`${t.side[u.by]}의 무르기 요청이에요. 상대가 결정해 주세요.`}</span>${E.mode==="online"&&u.mine?`<button class="btn sm ghost" data-act="bd-undo-answer" data-accept="0"${E.undoBusy?" disabled":""}>요청 취소</button>`:`<span class="row"><button class="btn sm pri" data-act="bd-undo-answer" data-accept="1"${E.undoBusy?" disabled":""}>승인</button><button class="btn sm ghost" data-act="bd-undo-answer" data-accept="0"${E.undoBusy?" disabled":""}>거부</button></span>`}</div>`:"";let c=E.promo?`<div class="bd-promo" role="dialog" aria-label="승진할 말 고르기"><p>폰이 끝까지 왔어요! 무엇으로 바꿀까요?</p><div class="row">${[["q","퀸"],["r","룩"],["b","비숍"],["n","나이트"]].map(([d,p])=>`<button class="btn" data-act="bd-promo" data-p="${d}"><span class="bd-glyph" aria-hidden="true">${cPromoGlyph[d]?.[E.s.t]||d.toUpperCase()}</span> ${p}</button>`).join("")}</div></div>`:"";return`<div id="bd-root" class="bd-root" data-world-board="${E.kind}" data-music-game="${E.kind}"><div class="mhead"><h3>${t.emoji} ${t.name} · ${i}${worldArcadeCaption(E.online?.id)}</h3><span class="bd-headbtns"><button type="button" data-arcade-music-toggle data-compact class="btn sm ghost" aria-label="배경음악 켜기·끄기">♫</button>${Wi()?`<button class="btn sm ghost" data-act="bd-sound" aria-label="효과음 켜기·끄기">${Wr()}</button>`:""}<button class="btn sm ghost" data-act="close">닫기</button></span></div>
     <div class="bd-match"><div class="bd-table">${l(r)}<div class="bd-play"><div class="bd-wrap">${E.kind==="chess"?c2():p2()}${c}</div></div>${l(o)}</div><div class="bd-tools">
     <p class="bd-status${E.over?" over":a.check?" check":""}" aria-live="polite">${Pp()}</p>
-    ${E.hints&&jgHintTurn(E)?E.hints.hintPanel(E.hints,E.s):''}
+    ${E.hints?`<div class="jg-hint-slot">${jgHintTurn(E)?E.hints.hintPanel(E.hints,E.s):''}</div>`:''}
     ${n}<div class="bd-acts">${s.join("")}</div></div></div></div>`}function Je(){
  if(!E||E.closing)return;
  if(E.kind==='janggi' && E.anim && (qt || E.over || Number.isInteger(E.reviewStep) || E.anim.endsAt<=performance.now()))E.anim=null;

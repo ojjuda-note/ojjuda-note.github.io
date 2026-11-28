@@ -141,9 +141,40 @@ body .world-board-screen #bd-menu > .ge-board-entry[data-entry-key="janggi"] {
 
 .jg-hint-entry {display:grid;gap:4px;justify-items:center;margin:8px 0}
 #bd-menu .jg-hint-entry [data-act="bd-start"] {margin:0;min-height:42px;width:100%}
-.jg-hints {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;margin:4px 0}
-.jg-hints strong {font-size:.85rem}
-.jg-hints .btn {font-size:.78rem;padding:5px 7px;min-height:32px}
+/* Keep the board geometry independent of whose turn it is and which hints fit. */
+.world-board-screen [data-world-board="janggi"] .bd-status {
+ line-height:1.35;
+ block-size:2.7em;
+ overflow:auto;
+ align-content:center;
+}
+.world-board-screen [data-world-board="janggi"] .bd-caps {
+ flex-wrap:nowrap;
+ justify-content:flex-start;
+ min-width:0;
+ overflow-x:auto;
+ scrollbar-width:none;
+}
+.world-board-screen [data-world-board="janggi"] .bd-capi {flex:none}
+.world-board-screen [data-world-board="janggi"] .bd-capi:first-child {margin-left:0}
+
+.jg-hint-slot {
+ container-type:inline-size;
+ display:grid;
+ align-items:center;
+ justify-items:stretch;
+ block-size:max(44px,2.9rem);
+ margin:4px 0;
+ overflow:auto;
+}
+.jg-hints {display:grid;align-items:center;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:4px}
+.jg-hints[role="status"],.jg-hint-slot > button {display:block;justify-self:center}
+.jg-hints strong {max-width:3.1em;text-align:center;font-size:.85rem;line-height:1.18}
+.jg-hints .btn {min-width:0;min-height:32px;padding:3px;font-size:.78rem;line-height:1.18;white-space:normal}
+@container (max-width:280px) {
+ .jg-hints[role="group"] {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .jg-hints strong {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
 .jg-hints .btn[aria-pressed="true"] {background:#164c38;color:white;border-color:#164c38}
 
 @media (prefers-reduced-motion:no-preference) {
