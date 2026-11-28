@@ -119,7 +119,7 @@
 <script defer src="/shared/games/arcade-practice.js?v=20261127-tutorial-once1"></script>
 <script defer src="/shared/games/arcade-music.js?v=20261127-tearoom1"></script>
 <script defer src="/features/arcade/game-practice-menu.js?v=20261127-coach1"></script>
-<script src="/shared/games/world-game-assets.js?v=20261129-pro-hint-light1" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20261129-pro-hint-three1" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261107-game-lifecycle1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
 <script src="/shared/games/game-challenges.js?v=20261110-admin-record-free1" defer></script>
@@ -1563,7 +1563,7 @@ async function jgStartWithHints(options,button){
  const controls=[...menu.querySelectorAll('button:not(:disabled)')].filter(el=>el.dataset.act!=='close');
  controls.forEach(el=>{el.disabled=true;});
  try{
-  const engine=await import('/games/janggi/move-hints.mjs?v=20261129-pro-hint-light1');
+  const engine=await import('/games/janggi/move-hints.mjs?v=20261129-pro-hint-three1');
   if(!current())return;
   const {data,error}=await client.rpc('buy_janggi_round_hints',{p_owner:owner,p_round:round});
   if(error)throw error;

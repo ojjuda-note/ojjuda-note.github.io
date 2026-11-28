@@ -55,23 +55,28 @@ test('the top pro hint finds a forced mate and avoids a tempting capture that pe
  assert.equal(allowsMate(recommendMoves(defense)[0]),false);
 });
 
-test('hint lights track the selected move and keep a captured piece visible',async()=>{
+test('all ranked moves light their endpoints; shared squares carry both ranks',async()=>{
  const {hintLights,hintPanel}=await import('../games/janggi/move-hints.mjs');
- const b=Array(90).fill('');b[3]='R';b[12]='p';
- const position={b}, hints={position,moves:[{f:3,t:4},{f:3,t:12,hintRisk:true},{pass:1}],index:0};
+ const b=Array(90).fill('');b[3]='R';b[11]='K';b[12]='p';
+ const position={b}, hints={position,moves:[{f:3,t:4},{f:3,t:12,hintRisk:true},{f:11,t:12}],index:0};
  const xy=i=>[i%9,Math.floor(i/9)];
- const empty=hintLights(hints,position,xy);
- assert.match(empty,/class="jg-hint-source" transform="translate\(3 0\)"/);
- assert.match(empty,/class="jg-hint-target" transform="translate\(4 0\)"/);
- assert.match(empty,/<circle r="4"/);
- assert.doesNotMatch(empty,/<path|<line|<marker/);
+ const light=()=>hintLights(hints,position,xy);
+ const svg=light();
+ assert.equal((svg.match(/class="jg-hint-source"/g)||[]).length,2);
+ assert.equal((svg.match(/class="jg-hint-target"/g)||[]).length,2);
+ for(const [square,rank] of [[3,1],[4,1],[3,2],[12,2],[11,3],[12,3]])
+  assert.ok(svg.includes(`data-square="${square}" data-rank="${rank}"`));
+ assert.match(svg,/class="jg-hint-target" transform="translate\(4 0\)" data-square="4" data-active="true"/);
+ assert.equal((svg.match(/<circle r="4"/g)||[]).length,1);
+ assert.doesNotMatch(svg,/<path|<line|<marker/);
  hints.index=1;
  assert.match(hintPanel(hints,position),/2순위 · 차 · 위험/);
- const capture=hintLights(hints,position,xy);
- assert.match(capture,/class="jg-hint-target" transform="translate\(3 1\)"/);
- assert.doesNotMatch(capture,/<circle r="4"/);
- hints.index=2;
- assert.equal(hintLights(hints,position,xy),'');
+ assert.match(light(),/class="jg-hint-target" transform="translate\(3 1\)" data-square="12" data-active="true"/);
+ hints.moves=[hints.moves[0],{pass:1}];
+ assert.equal((light().match(/data-rank="/g)||[]).length,2);
+ assert.match(hintPanel(hints,position),/2순위 · 한 수 쉬기/);
+ hints.moves=[{pass:1}];
+ assert.equal(light(),'');
 });
 
 test('a paid round costs 100 once and is excluded from records even when submitted directly',async()=>{

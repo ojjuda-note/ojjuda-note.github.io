@@ -47,19 +47,45 @@ export function hintPanel(hints,state) {
 }
 
 export function hintLights(hints,state,coordinates) {
- const move=hints.position===state && hints.moves?.[hints.index];
- if(!move||move.pass)return '';
- const [x,y]=coordinates(move.f),[tx,ty]=coordinates(move.t);
- const center=state.b[move.t]?'':'<circle r="4" fill="#fff9d4"/>';
+ const moves=hints.position===state && hints.moves;
+ if(!moves?.length)return '';
+ const cells=new Map(), selected=hints.index+1;
+ function mark(square,role,rank) {
+  if(!cells.has(square))cells.set(square,{square,role,ranks:[]});
+  cells.get(square).ranks.push(rank);
+ }
+ moves.forEach((move,index)=>{
+  if(move.pass)return;
+  mark(move.f,'source',index+1);
+  mark(move.t,'target',index+1);
+ });
+ if(!cells.size)return '';
+
+ const glows=[],labels=[];
+ for(const {square,role,ranks} of cells.values()){
+  const [x,y]=coordinates(square),active=ranks.includes(selected),source=role==='source';
+  const transform=`translate(${x} ${y})`;
+  const color=source?'#155e75':'#754600';
+  const light=source?'#c9faff':'#fff9cf';
+  const center=source||state.b[square]?'':'<circle r="4" fill="#fff9d4"/>';
+  glows.push(`<g class="jg-hint-${role}" transform="${transform}" data-square="${square}" data-active="${active}">
+   <circle class="${active&&!source?'jg-hint-halo':''}" r="${active?24:21}" fill="url(#jg-hint-${role})" opacity="${active?1:.72}"/>
+   <circle r="16.5" fill="none" stroke="${color}" stroke-width="1.7"/><circle r="18.5" fill="none" stroke="${light}" stroke-width="${active?2.6:1.4}"/>${center}</g>`);
+  // Number badges sit inside the board edges and leave the piece glyph free.
+  // A shared origin or destination carries every applicable rank on one ring.
+  const labelY=source?-13:13;
+  const middle=(source?-1:1)*Math.min(11,16-(ranks.length-1)*6);
+  ranks.forEach((rank,index)=>{
+   const cx=middle+(index-(ranks.length-1)/2)*12;
+   labels.push(`<g class="jg-hint-rank" data-square="${square}" data-rank="${rank}" transform="translate(${x+cx} ${y+labelY})">
+    <circle r="${rank===selected?7.1:6.4}" fill="${color}" stroke="${light}" stroke-width="${rank===selected?1.8:1}"/>
+    <text y=".34em" text-anchor="middle" fill="white" stroke="none" font-family="system-ui,sans-serif" font-size="10" font-weight="750">${rank}</text></g>`);
+  });
+ }
  return `<g pointer-events="none" aria-hidden="true">
   <defs>
    <radialGradient id="jg-hint-source"><stop offset=".55" stop-color="#58e7ff" stop-opacity="0"/><stop offset=".76" stop-color="#6aefff" stop-opacity=".95"/><stop offset="1" stop-color="#159bc4" stop-opacity="0"/></radialGradient>
    <radialGradient id="jg-hint-target"><stop offset=".43" stop-color="#fff8bc" stop-opacity="0"/><stop offset=".66" stop-color="#fffbdc"/><stop offset=".83" stop-color="#ffd14a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb000" stop-opacity="0"/></radialGradient>
   </defs>
-  <g class="jg-hint-source" transform="translate(${x} ${y})">
-   <circle r="22" fill="url(#jg-hint-source)"/><circle r="16.5" fill="none" stroke="#14768b" stroke-width="1.7"/><circle r="18.5" fill="none" stroke="#c9faff" stroke-width="1.5"/>
-  </g>
-  <g class="jg-hint-target" transform="translate(${tx} ${ty})">
-   <circle class="jg-hint-halo" r="24" fill="url(#jg-hint-target)"/><circle r="16" fill="none" stroke="#835110" stroke-width="1.8"/><circle r="18" fill="none" stroke="#fff9cf" stroke-width="2.5"/>${center}
-  </g></g>`;
+  ${glows.join('')}${labels.join('')}</g>`;
 }
