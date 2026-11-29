@@ -1,4 +1,4 @@
-import { renderCommon, memberActions } from './service-workspace-common.mjs?v=20261124-service1';
+import { renderCommon, memberActions } from './service-workspace-common.mjs?v=20261129-answer-conversion1';
 
 const noteTabs = { cards:'cards', risk:'risk', map:'map', notice:'settings', spam:'spam', 'note-users':'users' };
 

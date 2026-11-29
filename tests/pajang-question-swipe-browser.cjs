@@ -44,7 +44,7 @@ function installFixture(data) {
     me:{id:data.owner,name:'내 계정',region:'대전광역시',interest:'book',body:'오늘의 내 답변'}
   };
   const control = window.questionSwipeFixture = {
-    station:state,calls:[],actions:[],unexpected:[],holdMore:false,releaseMore:null,failMore:false
+    station:state,exposures:[],calls:[],actions:[],unexpected:[],holdMore:false,releaseMore:null,failMore:false
   };
   const ok = items => ({data:{items:structuredClone(items),total:items.length,nextCursor:null,remaining:3},error:null});
   window.pajangArt = {};
@@ -55,6 +55,9 @@ function installFixture(data) {
       abortSignal(value){signal=value;return query;},
       then(resolve,reject){
         promise ||= Promise.resolve().then(async()=>{
+          if(name==='pajang_record_answer_view'){
+            control.exposures.push({...args});return {data:null,error:null};
+          }
           if(name!=='pajang_discovery_feed'){
             control.unexpected.push({name,args});throw Error('Unexpected RPC '+name);
           }
@@ -220,6 +223,9 @@ async function swipe(page,direction,{short=false,vertical=false,target='heading'
       {action:'edit',value:aOwn},{action:'chat',value:a1.peer}
     ],'edit and matched chat preserve the selected row and person');
 
+    await active().locator('.quote').first().scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>questionSwipeFixture.exposures.length===1);
+    assert.deepEqual(await page.evaluate(()=>questionSwipeFixture.exposures),[{p_expected_person:owner}]);
     checkpoint='first reverse swipe reaches the actual last question, not the last loaded batch';
     await swipe(page,'right',{target:'body'});await shown([c1],3,3);
     assert.deepEqual(await page.evaluate(()=>questionSwipeFixture.calls.filter(call=>call.p_cursor).map(call=>call.p_cursor)),
