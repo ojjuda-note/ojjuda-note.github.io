@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-11-30",
   "events": [
     {
       "id": "gongju-gunbam-2026",
@@ -1477,35 +1477,35 @@
       }
     },
     {
-      "start": null,
-      "end": null,
-      "dateStatus": "undecided",
+      "start": "2026-11-27",
+      "end": "2027-02-12",
+      "dateStatus": "confirmed",
       "status": "scheduled",
-      "address": "",
+      "address": "서울 양천구 중앙로 291(해누리분수광장) 등",
       "lat": null,
       "lng": null,
       "geoApprox": false,
-      "scheduleNote": "세부 운영시간 추후 안내",
-      "priceNote": "추후 안내",
-      "sourceCheckedAt": "2026-11-03",
+      "scheduleNote": "해누리분수광장 11/27 17:00, 오목공원 12/3 17:30, 가로공원 12/10 17:30 순차 점등. 세부 운영시간 공식 안내 확인.",
+      "priceNote": "공식 안내 확인",
+      "sourceCheckedAt": "2026-11-30",
       "id": "yangcheon-light-festival-2026",
       "title": "양천 비체나라 페스티벌",
       "category": "local",
       "section": "festival",
       "region": "서울",
       "city": "양천구",
-      "venue": "장소 미정",
-      "locationStatus": "undecided",
-      "dateNote": "2026년 11월 말~2027년 2월 예정",
-      "dateEvidence": "서울시 FUN SEOUL의 2026 축제 안내에 11월 말~2027년 2월 예정으로 소개되며 장소는 미정으로 표시됨.",
-      "summary": "양천구에서 연말연시를 맞아 준비하는 겨울 조명 전시 축제입니다. 개최 시기만 예고되었으며 정확한 날짜와 장소는 추후 안내됩니다.",
-      "accessNote": "관람시간·입장 조건·세부 프로그램은 공식 발표 후 확인해 주세요.",
-      "sourceName": "서울특별시 FUN SEOUL",
-      "sourceUrl": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=586",
+      "venue": "해누리분수광장·오목공원·가로공원",
+      "locationStatus": "unmapped",
+      "summary": "양천구 세 곳에서 겨울 빛 조형물과 포토존을 만나는 축제입니다.",
+      "accessNote": "세 장소별 점등일이 다릅니다. 세부 운영 및 입장 조건은 공식 안내 확인.",
+      "sourceName": "서울시 청년몽땅정보통·양천구청",
+      "sourceUrl": "https://youth.seoul.go.kr/infoData/sprtInfo/view.do?key=2309130006&sprtInfoId=76066",
       "tags": [
         "겨울",
-        "빛축제",
-        "개최 예정"
+        "빛축제"
+      ],
+      "verificationSources": [
+        "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=586"
       ]
     },
     {
@@ -25101,6 +25101,129 @@
       "tags": [
         "바둑",
         "전국대회"
+      ]
+    },
+    {
+      "id": "seoul-botanic-hesse-winter-2026",
+      "title": "2026 서울식물원 겨울축제 〈헤세의 정원: 봄을 그리며〉",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-03",
+      "end": "2026-12-13",
+      "region": "서울",
+      "city": "강서구",
+      "venue": "서울식물원 식물문화센터",
+      "address": "서울 강서구 마곡동로 161",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "sourceCheckedAt": "2026-11-30",
+      "status": "scheduled",
+      "summary": "헤르만 헤세의 문학과 정원 생활을 주제로 전시, 강연, 공연, 체험을 마련합니다.",
+      "scheduleNote": "10:00~17:00. 시설 휴관일 및 개별 프로그램 일정 확인.",
+      "priceNote": "주제원 성인 5,000원, 어린이 2,000원. 일부 체험 유료.",
+      "accessNote": "누구나. 프로그램별 대상·예약 조건 확인.",
+      "sourceUrl": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=441",
+      "sourceName": "서울시 FUN SEOUL",
+      "verificationSources": [
+        "https://mediahub.seoul.go.kr/archives/2020141",
+        "https://korean.visitseoul.net/nature/%EC%84%9C%EC%9A%B8%EC%8B%9D%EB%AC%BC%EC%9B%90/KOP027397"
+      ],
+      "tags": [
+        "겨울축제",
+        "식물원",
+        "문학"
+      ]
+    },
+    {
+      "id": "gimcheon-swim-grade-certification-20261206",
+      "title": "제3차 수영 등급제 인증대회",
+      "category": "sport",
+      "section": "sports",
+      "sportType": "수영",
+      "start": "2026-12-06",
+      "end": "2026-12-06",
+      "region": "경북",
+      "city": "김천시",
+      "venue": "김천실내수영장",
+      "address": "경북 김천시 운동장길 1",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "sourceCheckedAt": "2026-11-30",
+      "status": "scheduled",
+      "summary": "대한수영연맹 주최 경영 등급 인증평가 및 일반경기입니다.",
+      "scheduleNote": "12/6. 신청 마감 11/24 17:00.",
+      "priceNote": "참가비 개인당 50,000원. 관람료 공식 안내 확인.",
+      "accessNote": "참가 신청 마감. 일반 관람 가능 여부 공식 안내 확인.",
+      "sourceUrl": "https://www.korswim.co.kr/11/357",
+      "sourceName": "대한수영연맹",
+      "tags": [
+        "수영",
+        "경영"
+      ]
+    },
+    {
+      "id": "gimcheon-mbc-national-swimming-2026",
+      "title": "2026 MBC배 전국수영대회",
+      "category": "sport",
+      "section": "sports",
+      "sportType": "수영",
+      "start": "2026-12-10",
+      "end": "2026-12-14",
+      "region": "경북",
+      "city": "김천시",
+      "venue": "김천실내수영장",
+      "address": "경북 김천시 운동장길 1",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "sourceCheckedAt": "2026-11-30",
+      "status": "scheduled",
+      "summary": "대한수영연맹과 MBC가 주최하는 전국 수영 소속대항전입니다.",
+      "scheduleNote": "경영·수구 12/10~14, 다이빙 12/10~12, 아티스틱스위밍 12/13~14. 종목별 일정 변경 가능.",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "참가 신청 마감 11/25 17:00. 일반 관람 조건은 주최 측 확인.",
+      "sourceUrl": "https://www.korswim.co.kr/11/356",
+      "sourceName": "대한수영연맹",
+      "verificationSources": [
+        "https://g1.sports.or.kr/schedule/month.do?searchMonth=12&searchYear=2026",
+        "https://www.korswim.co.kr/11/357"
+      ],
+      "tags": [
+        "수영",
+        "전국대회"
+      ]
+    },
+    {
+      "id": "geoje-musical-laundry-20261205",
+      "title": "뮤지컬 〈빨래〉 거제",
+      "category": "local",
+      "section": "performance",
+      "start": "2026-12-05",
+      "end": "2026-12-05",
+      "region": "경남",
+      "city": "거제시",
+      "venue": "거제문화예술회관",
+      "address": "",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "sourceCheckedAt": "2026-11-30",
+      "status": "scheduled",
+      "summary": "거제시문화예술재단 주최 뮤지컬 공연입니다.",
+      "scheduleNote": "12/5. 회차별 시간은 공식 예매 안내 확인.",
+      "priceNote": "유료. 좌석별 요금은 공식 예매 안내 확인.",
+      "accessNote": "중학생 이상 관람가.",
+      "sourceUrl": "https://ticket.geojeart.or.kr/event.do",
+      "sourceName": "거제문화예술회관 공식 티켓박스",
+      "tags": [
+        "뮤지컬",
+        "공연"
       ]
     }
   ]
