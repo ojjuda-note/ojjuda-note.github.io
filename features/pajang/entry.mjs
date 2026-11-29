@@ -1,5 +1,5 @@
 import {call, client, sameMember, requireMember, showGate, answeredRound} from './member.mjs?v=20261127-service-fixes1';
-import {enhanceGuestGate} from './entry-design.mjs?v=20261127-focus-download';
+import {enhanceGuestGate} from './entry-design.mjs?v=20261129-public-paint1';
 import {themeFor, interests} from './questions.mjs?v=20261120-question-copy1';
 import {maskedTextLength,textInputMaxLength} from '../../shared/content/text-length.mjs';
 
@@ -274,8 +274,23 @@ async function start(firstEntry) {
   };
 }
 
+async function confirmPublicVisit() {
+  const loading = $('pajang-initial-loading');
+  if (!loading) return false;
+  try {
+    const db = await client();
+    const {data, error} = await db.auth.getSession();
+    if (!error && data && (data.session === null || data.session?.user?.is_anonymous === true)) {
+      loading.remove();
+      return true;
+    }
+  } catch { /* The normal identity check also handles recovery and its error screen. */ }
+  $('gate').replaceChildren(loading.content);
+  return false;
+}
+
 let entryAction;
-let entry = await requireMember(user => entryAction=answeredRound()===user?'state':'entry', db=>{
+let entry = await confirmPublicVisit() ? null : await requireMember(user => entryAction=answeredRound()===user?'state':'entry', db=>{
   // Warm the private program once the server authorizes this account.
   const ready=new Promise(resolve=>{openProgram=resolve;});
   for(const template of document.querySelectorAll('template[data-pajang-member-asset]')) {
