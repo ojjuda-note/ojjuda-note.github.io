@@ -12,8 +12,7 @@ window.moleTest={
  open:Al, close:El,
  get current(){return R},
  freeze(){cancelAnimationFrame(R.raf)},
- seed(kind){const random=Math.random;let n=0;Math.random=()=>[0,kind,0][n++%3];try{R.game.update(.61)}finally{Math.random=random}R.game.draw(R.ctx)},
- picture(){const random=Math.random;let values=[0,.5,0,0,.05,0,0,.17,0],n=0;Math.random=()=>values[n++]||0;try{R.game.update(.59);R.game.update(.02);R.game.update(.36);R.game.update(.36)}finally{Math.random=random}R.game.draw(R.ctx)},
+ seed(kind){const random=Math.random;let n=0;Math.random=()=>[0,kind,0][n++%3];try{R.game.update(.61);R.game.update(.17)}finally{Math.random=random}R.game.draw(R.ctx)},
  draw(dt=0){if(dt)R.game.update(dt);R.game.draw(R.ctx)},
  audio:[]
 };
@@ -44,14 +43,14 @@ g.tab='friends';H();
    const box=await page.locator('#gov .gbox').boundingBox(),canvas=await page.locator('#gcv').boundingBox();
    assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width+.5&&box.y+box.height<=height+.5,'garden and controls fit the viewport');
    assert.ok(Math.abs(canvas.width/canvas.height-2/3)<.002,'the targets keep their original proportions');
-   await page.evaluate(()=>{moleTest.freeze();moleTest.seed(.5)});
+   await page.evaluate(()=>{moleTest.freeze();moleTest.seed(.05)});
    await tap(60,180);assert.equal(await page.locator('#gsc').textContent(),'1점','a touch hits the visible mole at every size');
    await tap(60,180);assert.equal(await page.locator('#gsc').textContent(),'1점','the hit animation cannot award another point');
    await page.evaluate(()=>moleTest.close());
   }
   await page.setViewportSize({width:390,height:844});
   // Four selectable boards keep the correct count, scale and touch targets.
-  assert.deepEqual(await page.evaluate(()=>Array.from(OjjudaMoleGame.kinds)),['m','pink','blue','mint','purple','gold','bomb'],'the game has exactly seven visually different mole kinds');
+  assert.deepEqual(await page.evaluate(()=>Array.from(OjjudaMoleGame.kinds)),['m','mint','pink','blue','ranger','miner','pilot','purple','crystal','gold','bomb','skull','snake','cactus','mimic','storm'],'each mole and trap has a distinct sprite');
   const positions={3:[60,190],4:[51,184],5:[42,183],6:[40,182]};
   for(const size of [3,4,5,6]){
    await open();
@@ -62,7 +61,7 @@ g.tab='friends';H();
    assert.equal(await page.evaluate(()=>moleTest.current.moleGrid),size,'board choice is retained');
    await page.locator('#gov [data-g="start"]').click();await page.evaluate(()=>moleTest.freeze());
    assert.deepEqual(await page.evaluate(()=>[moleTest.current.game.gridSize,moleTest.current.game.holeCount]),[size,size*size]);
-   await page.evaluate(()=>moleTest.seed(.5));
+   await page.evaluate(()=>moleTest.seed(.05));
    assert.equal(await page.evaluate(()=>moleTest.current.game.activeCount),size-2,
     `${size}×${size} launches ${size-2} simultaneous moles`);
    await tap(positions[size][0],positions[size][1]-10);
@@ -75,17 +74,11 @@ g.tab='friends';H();
   });
   assert.deepEqual(ranked,[4500,500004001,500004070,1000004001,1500004001,{grid:6,points:42}],
    'larger boards outrank high scores on smaller boards and display actual points');
-  // The presentation keeps the established score values and sound hooks.
-  for(const [kind,score,audio] of [[.5,'1점','hit'],[.05,'3점','bonus'],[.17,'0점','bad']]){
-   await open(true);await page.evaluate(k=>moleTest.seed(k),kind);await tap(60,180);
-   assert.equal(await page.locator('#gsc').textContent(),score);assert.equal(await page.evaluate(()=>moleTest.audio.at(-1)),audio);
-   await page.evaluate(()=>moleTest.close());
-  }
-  // Newly introduced colours award the normal +1 point and keep the hit sound.
-  for(const kind of [.25,.35,.45,.65,.85]){
-   await open(true);await page.evaluate(k=>moleTest.seed(k),kind);await tap(60,180);
-   assert.equal(await page.locator('#gsc').textContent(),'1점');
-   assert.equal(await page.evaluate(()=>moleTest.audio.at(-1)),'hit');
+  // Exercise every target through the real touch handler.
+  for(const [i,roll] of [.05,.20,.31,.42,.51,.6,.68,.73,.78,.81,.85,.87,.90,.94,.96,.99].entries()){
+   await open(true);await page.evaluate(k=>moleTest.seed(k),roll);await tap(60,180);
+   assert.equal(await page.locator('#gsc').textContent(),(i<10?i+1:0)+'점');
+   assert.equal(await page.evaluate(()=>moleTest.audio.at(-1)),i<6?'hit':i<10?'bonus':'bad');
    await page.evaluate(()=>moleTest.close());
   }
   const timing=await page.evaluate(()=>{
@@ -93,10 +86,25 @@ g.tab='friends';H();
    game.update(29.99);const before=ended.length;game.update(.02);game.update(1);game.onDown(60,180);return{before,ended,scores};
   });
   assert.deepEqual(timing,{before:0,ended:[0],scores:[]},'the round lasts 30 seconds and finishes once');
-  // Capture the real new renderer with all three targets and its hammer effect.
-  await open(true);await page.evaluate(()=>moleTest.picture());await tap(180,180);await page.evaluate(()=>moleTest.draw(.08));
-  if(process.env.MOLE_PROOF)await page.screenshot({path:process.env.MOLE_PROOF,type:'png'});
+  await open();await page.locator('#gov [data-g="mole-grid"][data-size="3"]').click();
+  await page.locator('#gov [data-g="start"]').click();await page.evaluate(()=>moleTest.freeze());
+  await page.evaluate(()=>moleTest.seed(.85));await tap(60,180);
+  assert.equal(await page.evaluate(()=>moleTest.current.running),true);
+  await page.evaluate(()=>moleTest.seed(.9));await tap(60,180);
+  assert.equal(await page.evaluate(()=>moleTest.current.running),false);
+  assert.match(await page.locator('#gscreen').innerText(),/함정 두 번! 게임오버/);
   await page.evaluate(()=>moleTest.close());
+  if(process.env.MOLE_PROOF){
+   await open(true);
+   await page.evaluate(()=>{
+    const random=Math.random, rolls=[.02,.81,0,.56,.85,0,.1,.2,0]; let n=0;
+    Math.random=()=>rolls[n++%rolls.length];
+    try{for(const dt of [.61,.35,.35,.15])moleTest.current.game.update(dt);}
+    finally{Math.random=random;}moleTest.draw();
+   });
+   await page.locator('#gcv').screenshot({path:process.env.MOLE_PROOF});
+   await page.evaluate(()=>moleTest.close());
+  }
   await context.close();
   // A failed art request still leaves the established game playable.
   const fallback=await browser.newContext({viewport:{width:390,height:844}});
@@ -104,6 +112,6 @@ g.tab='friends';H();
   const f=await fallback.newPage();f.on('pageerror',e=>errors.push(e.message));await f.goto('https://fixture.test/world.html');await f.waitForFunction(()=>window.moleTest);await f.evaluate(()=>moleTest.open('mole'));
   await f.locator('#gov [data-g="start"]').click();assert.equal(await f.evaluate(()=>moleTest.current.running),true);await fallback.close();
   assert.deepEqual(errors,[]);
-  console.log('PASS: seven mole kinds, increasing waves for 3–6 grids, grid-first scores, responsive touches, sound, 30-second finish and offline fallback');
+  console.log('PASS: ten scoring moles and six traps, increasing waves for 3–6 grids, grid-first scores, responsive touches, sound, 30-second finish and offline fallback');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

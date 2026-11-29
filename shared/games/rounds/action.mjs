@@ -32,9 +32,9 @@ const mole=round('구멍을 살피고 두 번 잡기',{hit:0},(u,s)=>{
   u.cue(s.hit===0?'올라온 두더지를 눌러요. 검은 폭탄은 피하세요.':'이번에는 금색 두더지예요. 다른 구멍을 살펴보세요.');
   const target=s.hit===0?(s.firstAt??4):(s.goldAt??2);const bomb=s.hit===0?0:3;
   u.grid(3,Array.from({length:6},(_,i)=>tile(!s.done&&i===target?'🐹':i===bomb?'●':'◒',!s.done&&i===target?(s.hit?'금색 두더지':'두더지'):i===bomb?'폭탄':'빈 구멍',i===target&&s.hit===1?'hole gold':'hole')),i=>{
-    if(i!==target)return u.say(i===bomb?'검은 폭탄이에요. 올라온 두더지만 누르세요.':'빈 구멍이에요. 두더지가 올라온 위치를 보세요.');
+    if(i!==target)return u.say(i===bomb?'폭탄도 함정이에요. 실전에서는 함정을 두 번 누르면 게임이 끝나요.':'빈 구멍이에요. 두더지가 올라온 위치를 보세요.');
     if(!s.hit)return u.change({hit:1},'한 마리 잡았어요. 1점!');
-    u.finish('보통 두더지 1점과 금색 두더지 3점, 합쳐서 4점이에요.',{hit:2});
+    u.finish('들판 두더지 1점과 왕관 두더지 10점, 합쳐서 11점이에요.',{hit:2});
   },'holes');
 });
 const stacker=round('겹친 부분으로 세 층 쌓기',{layers:[{x:29,w:42}],start:0},(u,s)=>{
