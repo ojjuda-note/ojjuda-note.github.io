@@ -3,8 +3,9 @@
   'use strict';
   if(window.OjjudaParkFeedStarted)return;
   const opening={client:null};
-  let active=true,claimed=false,startedRead=false,owner,subscription,timer;
+  let active=true,claimed=false,startedRead=false,timedOut=false,owner,subscription,timer;
   const controller=new AbortController();
+  const cancelled=new Promise(resolve=>controller.signal.addEventListener('abort',()=>resolve(undefined),{once:true}));
   const cleanup=()=>{
     active=false;controller.abort();clearTimeout(timer);subscription?.unsubscribe();
     window.removeEventListener('pagehide',cleanup);
@@ -22,27 +23,27 @@
       }
     }catch{/* Standalone documents use their own authenticated client. */}
     if(!client){
-      if(!window.supabase?.createClient && document.readyState!=='complete'){
-        // The deferred SDK follows config.js. Start as soon as it executes,
-        // even when unrelated deferred scripts are still downloading.
-        const sdk=document.getElementById('park-auth-sdk');
+      if((!window.supabase?.createClient || !window.OJJUDA_CONFIG) && document.readyState!=='complete'){
+        // Both deferred files precede the feed. The last dependency may load
+        // while the rest of the interface is still downloading.
+        const dependency=document.getElementById(window.OJJUDA_CONFIG?'park-auth-sdk':'park-config');
         await new Promise(resolve=>{
           function ready(){
-            sdk?.removeEventListener('load',ready);
-            sdk?.removeEventListener('error',ready);
+            dependency?.removeEventListener('load',ready);
+            dependency?.removeEventListener('error',ready);
             document.removeEventListener('DOMContentLoaded',ready);
             controller.signal.removeEventListener('abort',ready);
             resolve();
           }
-          sdk?.addEventListener('load',ready);
-          sdk?.addEventListener('error',ready);
+          dependency?.addEventListener('load',ready);
+          dependency?.addEventListener('error',ready);
           document.addEventListener('DOMContentLoaded',ready,{once:true});
           controller.signal.addEventListener('abort',ready,{once:true});
         });
       }
       const config=window.OJJUDA_CONFIG;
       if(!active||!config?.supabaseUrl||!config?.supabaseKey||!window.supabase?.createClient)return;
-      client=opening.client||window.supabase.createClient(config.supabaseUrl,config.supabaseKey);
+      client=opening.client||(window.ojjudaSupabase ||= window.supabase.createClient(config.supabaseUrl,config.supabaseKey));
       opening.client=client;
     }
     // The host client is used only for this short read. The iframe's other tools
@@ -59,6 +60,9 @@
     // If the full feed has already started, do not issue a redundant warm-up query.
     if(window.OjjudaParkFeedStarted)return;
     startedRead=true;
+    clearTimeout(timer);
+    // The first TLS connection and CORS preflight share this request's budget.
+    timer=setTimeout(()=>{timedOut=true;cleanup();},18000);
     const page={p_sort:'recent',p_limit:20,p_cursor:{offset:0}};
     const result=await client.schema('ojjuda_note').rpc(owner?'list_cards':'guest_card_feed',
       owner?{...page,p_lat:null,p_lon:null,p_radius_m:30000}:page).abortSignal(controller.signal);
@@ -80,14 +84,15 @@
     if(claimed||!active)return;
     claimed=true;
     // Do not hold the visible feed behind a warm-up that never reached the server.
-    if(!startedRead){cleanup();return Promise.resolve(undefined);}
-    let deadline;
-    // The first real feed request has its own deadline. Never wait for two
-    // full request timeouts in series when the warm-up is stalled.
-    return Promise.race([
-      request.then(result=>active&&owner===(userId||null)?result:undefined),
-      new Promise(resolve=>{deadline=setTimeout(()=>resolve(undefined),900);})
-    ]).finally(()=>{clearTimeout(deadline);cleanup();});
+    if(!startedRead || owner!==(userId||null)){cleanup();return Promise.resolve(undefined);}
+    return Promise.race([request,cancelled]).then(result=>{
+      if(timedOut){
+        const error=new Error('Park feed timed out');
+        error.name='TimeoutError';
+        throw error;
+      }
+      return active?result:undefined;
+    }).finally(cleanup);
   };
   window.OjjudaParkOpening=opening;
 })();

@@ -7,7 +7,7 @@ const config = window.OJJUDA_CONFIG;
 const localStage = config?.localStage === true && ['localhost', '127.0.0.1'].includes(location.hostname)
   && config.supabaseUrl === 'https://jucuqqbynilwlhqxyzrd.supabase.co';
 const client = window.OjjudaParkOpening?.client || (config?.supabaseUrl && config?.supabaseKey && window.supabase?.createClient
-  ? window.supabase.createClient(config.supabaseUrl, config.supabaseKey) : null);
+  ? (window.ojjudaSupabase ||= window.supabase.createClient(config.supabaseUrl, config.supabaseKey)) : null);
 if (window.OjjudaParkOpening) window.OjjudaParkOpening.client = client;
 const columns = 'id,kind,parent_id,body,display_name,tags,background_key,created_at,like_count,reply_count,is_mine,is_liked,is_bookmarked,identity_mode,style,photo_key,style_until,photo_until,archive_due_at,permanent';
 const feed = $('#feed'), detail = $('#detail'), list = $('#feed-list');
@@ -99,6 +99,34 @@ let requestedDraftContent = null, composerRun = 0, identityEpoch = 0;
 let localComposerBaseline = null, localComposerDirty = false, localComposerStored = false;
 let notificationController = null;
 const validCardId = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value || '');
+// Load tools on the action that needs them. Preserve stylesheet order and share
+// an in-flight request between rapid taps. A failed asset can be requested again.
+const parkToolAssets = new Map();
+function parkToolAsset(url, styleSlot = null) {
+  if (parkToolAssets.has(url)) return parkToolAssets.get(url);
+  const element = document.createElement(styleSlot ? 'link' : 'script');
+  const ready = new Promise((resolve, reject) => {
+    element.onload = resolve;
+    element.onerror = () => {
+      parkToolAssets.delete(url);
+      element.remove();
+      reject(new Error('공원 도구를 불러오지 못했어요.'));
+    };
+  });
+  parkToolAssets.set(url, ready);
+  if (styleSlot) {
+    element.rel = 'stylesheet'; element.href = url;
+    styleSlot.before(element);
+  } else {
+    element.src = url;
+    document.head.append(element);
+  }
+  return ready;
+}
+function parkToolStyle(id) {
+  const slot = document.getElementById(id);
+  return slot && parkToolAsset(slot.dataset.stylesheet, slot);
+}
 function parkMember() {
   return !!session?.user?.id && session.user.is_anonymous !== true;
 }
@@ -1450,7 +1478,7 @@ function filteredFeed() {
   return request.order('created_at', { ascending: false }).order('id', { ascending: false }).limit(20);
 }
 const FEED_REQUEST_TIMEOUT_MS = 8500;
-async function feedWithinDeadline(pending, controller = null) {
+async function feedWithinDeadline(pending, controller = null, timeoutMs = FEED_REQUEST_TIMEOUT_MS) {
   let timer;
   try {
     return await Promise.race([
@@ -1461,22 +1489,23 @@ async function feedWithinDeadline(pending, controller = null) {
           error.name = 'TimeoutError';
           reject(error);
           controller?.abort();
-        }, FEED_REQUEST_TIMEOUT_MS);
+        }, timeoutMs);
       })
     ]);
   } finally {
     clearTimeout(timer);
   }
 }
-async function getFeedCards(parameters) {
+async function getFeedCards(parameters, firstPage) {
+  const timeoutMs = firstPage ? 18000 : FEED_REQUEST_TIMEOUT_MS;
   const controller = new AbortController();
   // Reuse the same authenticated RPC boundary as other Park actions. This
   // keeps fixture overrides and production read/abort behavior consistent.
   if (!parkMember() && ['recent','popular'].includes(parameters.p_sort) && parameters.p_lat == null) {
     const {p_sort,p_limit,p_cursor} = parameters;
-    return feedWithinDeadline(noteRpc('guest_card_feed', {p_sort,p_limit,p_cursor}, controller.signal), controller);
+    return feedWithinDeadline(noteRpc('guest_card_feed', {p_sort,p_limit,p_cursor}, controller.signal), controller, timeoutMs);
   }
-  return feedWithinDeadline(noteRpc('list_cards', parameters, controller.signal), controller);
+  return feedWithinDeadline(noteRpc('list_cards', parameters, controller.signal), controller, timeoutMs);
 }
 async function loadFeed(more = false, quiet = false) {
   if (!client || (more && feedLoading)) return false;
@@ -1520,12 +1549,12 @@ async function loadFeed(more = false, quiet = false) {
     try {
       const pendingOpening = !more && !quiet && feedSort === 'latest' && !nearbyPosition
         ? window.OjjudaParkOpening?.take?.(session?.user?.id) : undefined;
-      const opening = pendingOpening ? await feedWithinDeadline(pendingOpening) : undefined;
+      const opening = pendingOpening ? await pendingOpening : undefined;
       if (version !== feedRun) return false;
       data = opening ? opening.data : await getFeedCards({ p_sort: feedSort === 'latest' ? 'recent' : feedSort,
         p_lat: nearbyPosition?.latitude ?? null, p_lon: nearbyPosition?.longitude ?? null,
         p_radius_m: 30000, p_limit: 20,
-        p_cursor: nearbySnapshot ? { offset: nearbyOffset, snapshot: nearbySnapshot } : { offset: nearbyOffset } });
+        p_cursor: nearbySnapshot ? { offset: nearbyOffset, snapshot: nearbySnapshot } : { offset: nearbyOffset } }, !ready && !more);
     } catch (cause) { error = cause; }
   } else {
     try { ({ data, error } = await feedWithinDeadline(filteredFeed())); } catch (cause) { error = cause; }
@@ -2102,7 +2131,9 @@ function shareCard(cardId) {
         const rect = element.getBoundingClientRect();
         return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== 'hidden';
       });
-      if (!photo || !window.OjjudaCardShareImage) throw new Error('card_image_unavailable');
+      if (!photo) throw new Error('card_image_unavailable');
+      if (!window.OjjudaCardShareImage) await parkToolAsset('/note/share-image.js?v=20261117-park-wash-rhythm1');
+      if (!active()) return;
       revealFeedBackground(photo);
       const prepared = await window.OjjudaCardShareImage.prepare(photo, {
         filename: `ojjuda-card-${cardId}.png`, isCurrent: active, beforeCapture: refreshExpandedBodies
@@ -2298,7 +2329,8 @@ function installFeatures() {
     recordDraft();
   });
   $('#event-select-center').addEventListener('click', () => {
-    const center = eventMap?.getCenter();
+    if (!eventMap) { void prepareEventMap(); return; }
+    const center = eventMap.getCenter();
     if (center) selectEventPosition(center);
     else $('#event-location-status').textContent = '지도를 불러오지 못했어요. 다시 열어 주세요.';
   });
@@ -2651,9 +2683,26 @@ function selectEventPosition(point) {
   recordDraft();
   updateComposer();
 }
-function prepareEventMap() {
+async function prepareEventMap() {
   if (eventMap) { eventMap.invalidate(); return; }
-  eventMap = window.OjjudaMap?.create($('#event-map'), { center: eventPosition
+  const run = composerRun, choose = $('#event-select-center');
+  choose.disabled = true;
+  try {
+    await Promise.all([parkToolStyle('park-map-style'),
+      window.OjjudaMap || parkToolAsset('/note/map.js?v=20260929-pinch')]);
+  } catch {
+    if (run === composerRun && !backdrop.hidden) {
+      $('#event-location-status').textContent = '지도를 불러오지 못했어요.';
+      choose.textContent = '지도 다시 불러오기'; choose.disabled = false;
+    }
+    return;
+  }
+  if (run !== composerRun || backdrop.hidden || eventMap) return;
+  if (choose.textContent === '지도 다시 불러오기') {
+    $('#event-location-status').textContent = '지도를 누르거나 방향키로 이동한 뒤 지도 중심을 선택해 주세요.';
+  }
+  choose.textContent = '현재 지도 중심을 위치로 선택'; choose.disabled = false;
+  eventMap = window.OjjudaMap.create($('#event-map'), { center: eventPosition
     ? { lat: eventPosition.latitude, lng: eventPosition.longitude }
     : nearbyPosition ? { lat: nearbyPosition.latitude, lng: nearbyPosition.longitude } : undefined,
     onMove: scheduleComposerMap,
@@ -2661,6 +2710,7 @@ function prepareEventMap() {
   if (eventMap) {
     const radius = Number($('#event-radius').value);
     eventMap.setSelectionRadius(Number.isInteger(radius) && radius >= 1 && radius <= 30 ? radius * 1000 : 0);
+    if (eventPosition) eventMap.setSelection({ lat: eventPosition.latitude, lng: eventPosition.longitude });
     refreshComposerMap(eventMap.getCenter());
   }
 }
@@ -3057,15 +3107,12 @@ async function openComposer(mode, card = null, replyTo = null, pending = null) {
   // member's chosen field and caret, including native calligraphy input.
   text.focus({ preventScroll: true });
   text.setSelectionRange(text.value.length, text.value.length);
+  if (!composerTools) void loadComposerSheet(run);
   if (guest) void loadGuestBackground(publishRequestId, run, epoch);
   if (editingId && (kind === 'memo' || kind === 'comment')) void prepareCardPhotoEdit(editingId, run);
   if (kind === 'event' && editingId && eventHadPhoto) void showExistingEventPhoto(card, run);
   if (kind === 'event' && !editingId) {
-    eventMap?.destroy(); eventMap = null; prepareEventMap();
-    if (eventPosition) {
-      const point = { lat: eventPosition.latitude, lng: eventPosition.longitude };
-      eventMap?.setCenter(point); eventMap?.setSelection(point); scheduleComposerMap(point);
-    }
+    eventMap?.destroy(); eventMap = null; void prepareEventMap();
   }
   if (kind === 'comment' && !editingId) void refreshReplyArchiveNotice(parentId, run);
   if (!editingId && kind !== 'event' && draftController && composerUserId) {
@@ -4311,9 +4358,26 @@ function receiveAuth(current) {
   }, 0);
 }
 
-installManagement(); installStyleChoices(); installFeatures(); installStageAuth(); installComposerSheet();
+installManagement(); installStyleChoices(); installFeatures(); installStageAuth();
+let basicComposerSheet = null;
+installComposerSheet();
+async function loadComposerSheet(run) {
+  try {
+    await Promise.all([parkToolStyle('park-composer-tools-style'),
+      window.OjjudaComposerTools || parkToolAsset('/note/composer-tools.js?v=20261120-video1')]);
+    // The basic form is usable while loading. Leave an open panel or focused
+    // setting in place if the user has already started interacting with it.
+    if (run !== composerRun || backdrop.hidden || composerTools || $('#compose-more').open) return;
+    const focus = document.activeElement;
+    if (focus !== text && $('.composer').contains(focus)) return;
+    installComposerSheet();
+  } catch {
+    // The native controls remain usable. Reopening the writer retries the tool.
+  }
+}
 function installComposerSheet() {
   if (window.OjjudaComposerTools) {
+    basicComposerSheet?.abort();
     composerTools = window.OjjudaComposerTools.install({
       onOpen: panel => { if (panel === 'location') requestAnimationFrame(() => eventMap?.invalidate?.()); }
     });
@@ -4322,15 +4386,17 @@ function installComposerSheet() {
   }
   const more = $('#compose-more'), body = $('.composer-body'), summary = more?.querySelector('summary');
   if (!more || !body || !summary) return;
+  basicComposerSheet = new AbortController();
+  const options = { signal: basicComposerSheet.signal };
   const settle = () => {
     const photo = $('.compose-photo');
     const stickyTop = photo ? parseFloat(getComputedStyle(photo).top) || 0 : 0;
     const visiblePhotoHeight = Math.max(0, (photo?.offsetHeight || 0) + stickyTop);
     body.scrollTo({ top: Math.max(0, more.offsetTop - visiblePhotoHeight - 10), behavior: 'smooth' });
   };
-  more.addEventListener('toggle', () => { if (more.open) requestAnimationFrame(settle); });
+  more.addEventListener('toggle', () => { if (more.open) requestAnimationFrame(settle); }, options);
   let drag = null, skipClick = false;
-  summary.addEventListener('pointerdown', event => { drag = { y: event.clientY, top: body.scrollTop, moved: false, id: event.pointerId }; });
+  summary.addEventListener('pointerdown', event => { drag = { y: event.clientY, top: body.scrollTop, moved: false, id: event.pointerId }; }, options);
   summary.addEventListener('pointermove', event => {
     if (!drag || event.pointerId !== drag.id) return;
     const dy = event.clientY - drag.y;
@@ -4339,10 +4405,10 @@ function installComposerSheet() {
     event.preventDefault();
     if (!more.open && dy < -12) more.open = true;   // 끌어올리면 열려요
     body.scrollTop = drag.top - dy;
-  });
+  }, options);
   const end = event => { if (drag?.moved) skipClick = true; drag = null; try { summary.releasePointerCapture(event.pointerId); } catch {} };
-  summary.addEventListener('pointerup', end); summary.addEventListener('pointercancel', end);
-  summary.addEventListener('click', event => { if (skipClick) { event.preventDefault(); skipClick = false; } });
+  summary.addEventListener('pointerup', end, options); summary.addEventListener('pointercancel', end, options);
+  summary.addEventListener('click', event => { if (skipClick) { event.preventDefault(); skipClick = false; } }, options);
 }
 window.OjjudaCharge?.install({ client, getUserId: () => session?.user?.id || null, source: 'note',
   onBalance: (coins, userId) => { if (session?.user?.id === userId) { balanceRun++; worldCoins = coins; updateAuth(); } } });
