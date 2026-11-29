@@ -15,6 +15,7 @@ on:
       - '!.gitignore'
       - '!_config.yml'
       - 'scripts/build-fanpage-hub.mjs'
+      - 'scripts/build-agit-shell.mjs'
       - 'scripts/build-park-backgrounds.py'
       - 'scripts/build-park-ink-washes.py'
       - 'scripts/arcade-score/**'
@@ -180,6 +181,8 @@ jobs:
           fi
           node --test tests/app-icon-calendar.test.mjs tests/seasonal-app-icons-build.test.mjs
           node ops/build-seasonal-app-icons.mjs "$RUNNER_TEMP/ojjuda-public"
+      - name: Package Agit startup assets
+        run: node scripts/build-agit-shell.mjs "$RUNNER_TEMP/ojjuda-public"
       - name: Compare cold mobile hub and detail navigation
         if: github.event_name == 'pull_request'
         run: |

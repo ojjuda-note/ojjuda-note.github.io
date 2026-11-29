@@ -22,7 +22,7 @@ function roundFixture({id='runner',leaders=[[{score:100}],[{score:100}]],receipt
   worldArcadeRound:async(key,score,round,onSettled,ready)=>{await ready;if(round.owner!==owner)return {ok:false,reason:'owner_changed'};return context.tf(key,score);},
   tf:async(key,score)=>{saved.push({key,score});return save?save():receipt;}
  });
- vm.runInContext(stages+'\n'+rounds,context);
+ vm.runInContext(world.match(/function isAgitMember\(\)\{[^\n]+/)[0]+'\n'+stages+'\n'+rounds,context);
  return {context,cards,saved,events,game,owner:value=>{owner=value;context.D.user={id:value};},day:value=>{day=value;}};
 }
 for(const [name,before,score,after,outcome,gap] of [
@@ -61,11 +61,12 @@ test('stacker keeps floors as its comparison unit and challenge completion runs 
  assert.match(f.cards.at(-1).metric,/8층 · 이번 달 1등과 4층 차이/);
  assert.deepEqual(f.events,[['start','stacker'],['complete','stacker',8]]);
 });
-test('guest score results do not read or claim a monthly rank',async()=>{
- const f=roundFixture({id:'mole',guest:true}),queries=[],rows=[[{score:8,me:false}],[{score:9,me:true}]];
+for(const id of ['mole','runner','stacker'])test(id+': successful guest result shows a login hint without a ranking error',async()=>{
+ const f=roundFixture({id,guest:true}),queries=[],rows=[[{score:8,me:false}],[{score:9,me:true}]];
  f.context.D.online=false;f.context.D.user=null;f.context.window.OjjudaGuestScores={ranking:async(game,period)=>{queries.push({game,period});return rows.shift();}};
  await f.context._2();await f.context.S2(9);
  assert.equal(f.cards.at(-1).outcome,'score');assert.deepEqual(queries,[]);
+ assert.doesNotMatch(f.cards.at(-1).extra,/순위|못했/);assert.match(f.cards.at(-1).encouragement,/로그인/);
 });
 test('ranking month follows the same 01:00 Korea reset as the main leaderboard',()=>{
  const f=roundFixture();assert.equal(f.context.arcadeRankingMonth(Date.parse('2026-11-30T15:59:59Z')),'2026-11');assert.equal(f.context.arcadeRankingMonth(Date.parse('2026-11-30T16:00:00Z')),'2026-12');

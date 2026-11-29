@@ -20,26 +20,6 @@
     // one-time card/composer options together with the original Park request.
     const entryUrl=new URL(location.href);
     const requested=entryUrl.searchParams.get('place')==='park';
-    // Warm only static assets after the Agit has had idle time. Never preload
-    // member cards or start GPS before the member actually opens Park.
-    if (!requested && typeof window.requestIdleCallback === 'function') {
-      window.requestIdleCallback(() => {
-        const network = window.navigator?.connection;
-        if (document.hidden || active() || network?.saveData
-            || ['slow-2g','2g'].includes(network?.effectiveType) || !document.head) return;
-        // Match the actual standalone destination so the browser can reuse its cache.
-        const url = new URL('/park/', location.origin);
-        for (const [href,as] of [
-          [url.pathname + url.search,'document'],
-          ['/note/preview.js?v=20261129-park-first-feed1','script'],
-          ['/park/design.css?v=20261125-reply-tags2','style']
-        ]) {
-          const link = document.createElement('link');
-          link.rel = 'prefetch'; link.as = as; link.href = href;
-          document.head.append(link);
-        }
-      }, {timeout:4000});
-    }
     const api=()=>{try{return frame?.contentWindow.OjjudaParkFull;}catch{return null;}};
     function canOpenAdmin(){
       return !!(active()&&frameVisible&&frame?.isConnected&&!panel?.hidden&&owner&&owner===app.userId()&&app.isAdmin?.()===true);

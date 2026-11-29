@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261129-guest-trial1'
+ const revision='20261129-agit-speed1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -42,9 +42,9 @@
   tour:'1.10.2',
   ttang:'1.11.2',
   photo_ttang:'1.10.1',
-  mole:'1.12.1',
-  runner:'3.8.1',
-  stacker:'1.10.1',
+  mole:'1.12.2',
+  runner:'3.8.2',
+  stacker:'1.10.2',
   breakout:'1.12.2',
   spot:'1.18.2',
   screw:'2.29.2',
