@@ -3,7 +3,10 @@
 export async function renderLoop(game, signal) {
   if (!/^[a-z_]+$/.test(game)) throw new Error('Unknown soundtrack');
   const revision = game === 'sacheonseong' ? '20261127-tearoom1' : '20261127-ensemble1';
-  const response = await fetch('/shared/games/soundtracks/' + game + '.mp3?v=' + revision, {signal});
+  const url = game === 'yut'
+    ? '/games/yut/audio/yut-gugak-v1.wav?v=20261130-yut-gugak1'
+    : '/shared/games/soundtracks/' + game + '.mp3?v=' + revision;
+  const response = await fetch(url, {signal});
   if (!response.ok) throw new Error('Soundtrack unavailable');
   const encoded = await response.arrayBuffer();
   const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
