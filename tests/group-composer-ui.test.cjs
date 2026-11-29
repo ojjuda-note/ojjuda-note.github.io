@@ -95,9 +95,16 @@ async function fixture(browser,viewport){
     });
     Object.defineProperty(window,'visualViewport',{value:viewport});
   });
-  await page.route('**/*',route=>{
+  await page.route('**/*',async route=>{
     if(route.request().isNavigationRequest())return route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><header class="top">오쭈다 아지트</header><main id="app"></main><div id="toast" role="status"></div></body></html>'});
     const url=new URL(route.request().url());
+    if(url.origin==='https://group.test'&&url.pathname.startsWith('/storage/v1/object/group-media/')){
+      const request=route.request(),headers=await request.allHeaders();
+      assert.equal(request.method(),'POST');assert.equal(headers.authorization,'Bearer test');
+      const size=request.postDataBuffer()?.length??Number(headers['content-length']),type=headers['content-type'];
+      await page.evaluate(({key,size,type})=>groupUploads.set(key,new Blob([new Uint8Array(size)],{type})),{key:url.pathname.split('/group-media/')[1],size,type});
+      return route.fulfill({json:{}});
+    }
     if(url.origin==='https://group.test'&&url.pathname==='/shared/brand/brand-copy.css')
       return route.fulfill({contentType:'text/css',path:path.join(root,'shared/brand/brand-copy.css')});
     if(url.origin==='https://group.test'&&/^\/assets\/(?:cozy-scenes|screw-flat)\/[a-z0-9-]+\.webp$/.test(url.pathname))
@@ -108,13 +115,12 @@ async function fixture(browser,viewport){
   for(const file of ['shared/viewport/mobile-viewport.css','groups/style.css','groups/composer.css','features/groups/appearance.css'])await page.addStyleTag({path:path.join(root,file)});
   await page.evaluate(({owner,room,second})=>{
     const rooms=[{id:room,name:'주말 여행단',owner_id:owner,member_count:2},{id:second,name:'함께 걷기',owner_id:owner,member_count:3}];
-    const uploads=new Map();let posts=[];
+    const uploads=window.groupUploads=new Map();let posts=[];
     window.groupCalls=[];window.groupHoldSave=false;
-    window.OJJUDA_CONFIG={supabaseUrl:'https://example.supabase.co',supabaseKey:'public'};
+    window.OJJUDA_CONFIG={supabaseUrl:'https://group.test',supabaseKey:'public'};
     window.supabase={createClient:()=>({
-      auth:{getUser:async()=>({data:{user:{id:owner}}}),onAuthStateChange:()=>{}},
+      auth:{getSession:async()=>({data:{session:{access_token:'test',user:{id:owner}}}}),getUser:async()=>({data:{user:{id:owner}}}),onAuthStateChange:()=>{}},
       storage:{from:()=>({
-        upload:async(path,file)=>{uploads.set(path,file);return {data:{path}};},
         remove:async paths=>{paths.forEach(path=>uploads.delete(path));return {data:[]};},
         download:async path=>({data:uploads.get(path)})
       })},
@@ -226,7 +232,17 @@ test('group writing tools, keyboard layout, photos and full drafts stay usable a
           });
         }
         await viewportArea(page,viewport.height);
-        await tool('photo').tap();await writer.locator('#files').setInputFiles(path.join(root,'apple-touch-icon.png'));
+        await tool('photo').tap();
+        if(viewport.width===390){
+          const files=Array.from({length:11},(_,i)=>({name:'사진'+i+'.jpg',mimeType:'image/jpeg',buffer:Buffer.from('photo')}));
+          await writer.locator('#files').setInputFiles(files);
+          const limit=page.getByRole('dialog',{name:'첨부는 최대 10개예요'});
+          await limit.getByRole('button',{name:'확인',exact:true}).tap();
+          assert.equal(await writer.locator('.attachment').count(),10);
+          assert.equal(await writer.locator('.attachment-info > span').last().textContent(),'사진9.jpg');
+          while(await writer.locator('[data-remove-file]').count())await writer.locator('[data-remove-file]').last().tap();
+        }
+        await writer.locator('#files').setInputFiles(path.join(root,'apple-touch-icon.png'));
         assert.equal(await writer.locator('#attachments .attachment').count(),1);
         assert.equal(await tool('photo').getAttribute('data-selected'),'true','the toolbar indicates an attachment');
         await writer.locator('[data-remove-file]').tap();assert.equal(await writer.locator('#attachments .attachment').count(),0);
@@ -264,6 +280,8 @@ test('group writing tools, keyboard layout, photos and full drafts stay usable a
         await page.evaluate(()=>window.groupHoldSave=true);await submit.tap();
         await page.waitForFunction(()=>typeof groupFinishSave==='function');
         assert.equal(await submit.isDisabled(),true);
+        assert.ok(await writer.locator('.file-progress progress').isVisible());
+        assert.equal(await writer.locator('.file-progress progress').getAttribute('value'),'100');
         const sent=await page.evaluate(()=>groupCalls.filter(call=>call.action==='save').at(-1).payload);
         assert.equal(sent.body,writing);assert.equal(sent.body.length,10000);assert.equal(sent.kind,'event');assert.equal(sent.room_id,room);
         assert.equal(sent.starts_at,'2026-11-20T00:00:00+09:00');assert.equal(sent.ends_at,'2026-11-21T23:59:59+09:00');assert.equal(sent.location,'서울역');
