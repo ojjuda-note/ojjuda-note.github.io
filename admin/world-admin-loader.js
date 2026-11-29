@@ -48,7 +48,7 @@
   const css=styles.filter(required);
   if(stems.includes('/note/admin'))css.push('/park/fonts.css?v=20261120-nanum-myeongjo1');
   for(const url of css)void resource(url,true).catch(()=>{});
-  const [workspace]=await Promise.all([import('/admin/service-workspace.mjs?v=20261129-pajang-characters1'),...scripts.filter(required).map(url=>resource(url,false))]);
+  const [workspace]=await Promise.all([import('/admin/service-workspace.mjs?v=20261129-answer-conversion1'),...scripts.filter(required).map(url=>resource(url,false))]);
   return workspace;
  },async mountCharacterGallery(container,isCurrent){
   if(!isCurrent())return null;

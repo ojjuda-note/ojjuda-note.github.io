@@ -37,6 +37,7 @@ function installFixture(){
     onAuthStateChange(listener){listeners.add(listener);return {data:{subscription:{unsubscribe(){listeners.delete(listener);}}}};}},
     rpc(name,args){return query((_signal,headers)=>{
       if(name==='is_admin')return ok(false);
+        if(name==='pajang_record_answer_view')return ok(null);
       if(name==='pajang_profile_preferences')return ok({person:args.p_peer||owner,version:0,preferences:{relationship_intents:[],meeting_styles:[],relationship_values:[],affection_styles:[],life_priorities:[],custom:{meeting_styles:[],relationship_values:[],affection_styles:[],life_priorities:[]}}});
       if(name==='pajang_discovery_feed'){control.feedReads++;return ok({items:feed.map(liked),total:feed.length,nextCursor:null,remaining:3});}
       if(name==='pajang_my_answers'){control.historyReads++;return ok(my.map(answer=>liked({...answer,peer:owner})));}

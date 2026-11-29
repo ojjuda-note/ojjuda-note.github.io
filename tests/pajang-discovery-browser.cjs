@@ -432,6 +432,7 @@ function clientFixture(hash) {
       }})},
       rpc:(name,p)=>{
         if(name==='pajang_signal_wallet')return boundRead(signalWallet());
+        if(name==='pajang_record_answer_view')return Promise.resolve({data:null,error:null});
         if(name==='pajang_signal_purchase'){window.signalPurchaseCalls.push(p);throw Error('unexpected signal purchase in layout fixture');}
         if(name==='app_notification_summary'){window.toolbarCalls.push(name);return Promise.resolve({data:{notifications:2,retention:0}});}
         if(name==='list_app_notifications')return Promise.resolve({data:{items:[],unread_count:2,as_of:'2026-11-19T00:00:00Z',has_more:false,next_cursor:null}});
