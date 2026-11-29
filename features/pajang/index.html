@@ -39,7 +39,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   </template>
   <link rel="modulepreload" href="./member.mjs?v=20261127-service-fixes1">
-  <link rel="modulepreload" href="./entry-design.mjs?v=20261127-focus-download">
+  <link rel="modulepreload" href="./entry-design.mjs?v=20261129-public-paint1">
   <link rel="modulepreload" href="./questions.mjs?v=20261120-question-copy1">
   <link rel="modulepreload" href="/shared/content/text-length.mjs">
   <!-- Station CSS starts with member handoff, not on the public gate. -->
@@ -68,7 +68,7 @@
   <script src="/app/world/world-themes.js?v=20261119-auto-theme1"></script>
   <script src="/app/world/world-weather.js?v=20261119-kma-current1" defer></script>
   <script type="module" src="./shell.mjs?v=20261127-app-inbox1"></script>
-  <script type="module" src="./entry.mjs?v=20261129-entry-assets1"></script>
+  <script type="module" src="./entry.mjs?v=20261129-public-paint1"></script>
   <script src="/shared/analytics/growth-attribution.js?v=20261121-campaign1" defer></script>
 </head>
 <body>
@@ -93,6 +93,103 @@
     </div>
     <p class="flight-caption pajang-screen-reader" role="status">파장을 열고 있어요.</p>
   </main>
+  <template id="pajang-public-invitation">
+    <section class="pajang-invitation" aria-labelledby="pajang-entry-title">
+      <div class="pajang-invitation-opening">
+        <div class="pajang-invitation-copy">
+          <span class="pajang-entry-eyebrow">취향으로 만나는 소개팅</span>
+          <h1 class="pajang-entry-title" id="pajang-entry-title">마음이 닿는<br><span>오늘의 한마디.</span></h1>
+          <p class="pajang-entry-lead">답변으로 시작하는 새로운 인연.</p>
+        </div>
+        <div class="pajang-invitation-art" aria-hidden="true">
+          <div class="pajang-invitation-season"></div>
+          <div class="pajang-invitation-water">
+            <div class="pajang-water-ripples">
+              <i class="pajang-water-ring"></i>
+              <i class="pajang-water-ring"></i>
+              <i class="pajang-water-ring"></i>
+              <i class="pajang-water-ring"></i>
+            </div>
+          </div>
+          <div class="pajang-letter-reflection">
+            <div class="pajang-invitation-paper">
+              <span class="pajang-paper-mark">파장</span>
+              <i class="pajang-paper-line"></i>
+              <i class="pajang-paper-line"></i>
+              <i class="pajang-paper-line"></i>
+            </div>
+            <div class="pajang-envelope-fold"></div>
+            <span class="pajang-letter-seal">♥</span>
+          </div>
+          <div class="pajang-envelope">
+            <div class="pajang-invitation-paper">
+              <span class="pajang-paper-mark">파장</span>
+              <i class="pajang-paper-line"></i>
+              <i class="pajang-paper-line"></i>
+              <i class="pajang-paper-line"></i>
+            </div>
+            <div class="pajang-envelope-fold"></div>
+            <span class="pajang-letter-seal">♥</span>
+          </div>
+        </div>
+      </div>
+      <div class="pajang-invitation-footer">
+        <div class="ojjuda-guest-account" data-guest-account="pajang" role="group" aria-label="회원가입 및 로그인">
+          <div class="ojjuda-guest-account-actions">
+            <a class="ojjuda-guest-account-signup" href="/?auth=signup&amp;next=pajang" target="_top">회원가입</a>
+            <a class="ojjuda-guest-account-login" href="/?auth=login&amp;next=pajang" target="_top">로그인</a>
+          </div>
+        </div>
+        <p class="pajang-entry-access">만 19세 이상 회원만 이용할 수 있어요. 로그인해 주세요.</p>
+        <section class="ojjuda-settings pajang-public-settings" aria-label="파장 설정">
+          <div class="ojjuda-settings-list">
+            <details class="ojjuda-settings-details">
+              <summary class="ojjuda-settings-row"><span class="ojjuda-settings-label">설정</span><span class="ojjuda-settings-arrow" aria-hidden="true">›</span></summary>
+              <div class="ojjuda-settings-body">
+                <details class="ojjuda-settings-details">
+                  <summary class="ojjuda-settings-row"><span class="ojjuda-settings-label">도움말</span><span class="ojjuda-settings-arrow" aria-hidden="true">›</span></summary>
+                  <div class="ojjuda-settings-body">
+                    <a class="ojjuda-settings-row" href="/features/organization/?from=pajang" target="_top"><span class="ojjuda-settings-label">조직도</span><span class="ojjuda-settings-arrow" aria-hidden="true">›</span></a>
+                  </div>
+                </details>
+                <ojjuda-service-banners current="pajang"></ojjuda-service-banners>
+                <details class="ojjuda-settings-details">
+                  <summary class="ojjuda-settings-row"><span class="ojjuda-settings-label">앱 다운로드</span><span class="ojjuda-settings-arrow" aria-hidden="true">›</span></summary>
+                  <div class="ojjuda-settings-body">
+                    <a class="ojjuda-settings-row" data-store-app="agit" href="https://play.google.com/store/apps/details?id=kr.ojjuda.agit&amp;hl=ko" target="_blank" rel="noopener noreferrer"><span class="ojjuda-settings-label">오쭈다 아지트 설치</span><span class="ojjuda-settings-arrow" aria-hidden="true">›</span></a>
+                    <a class="ojjuda-settings-row" data-store-app="pajang" href="https://play.google.com/store/apps/details?id=kr.ojjuda.pajang&amp;hl=ko" target="_blank" rel="noopener noreferrer"><span class="ojjuda-settings-label">오쭈다 파장 설치</span><span class="ojjuda-settings-arrow" aria-hidden="true">›</span></a>
+                    <a class="ojjuda-settings-row" data-store-app="park" href="https://play.google.com/store/apps/details?id=kr.ojjuda.park&amp;hl=ko" target="_blank" rel="noopener noreferrer"><span class="ojjuda-settings-label">오쭈다 공원 설치</span><span class="ojjuda-settings-arrow" aria-hidden="true">›</span></a>
+                    <a class="ojjuda-settings-row" data-store-app="focus" href="https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&amp;hl=ko" target="_blank" rel="noopener noreferrer"><span class="ojjuda-settings-label">오쭈다포커스 설치</span><span class="ojjuda-settings-arrow" aria-hidden="true">›</span></a>
+                    <p class="app-store-note">처음 설치할 때는 등록된 Google 계정으로 먼저 참여하세요. <a href="https://play.google.com/apps/testing/kr.ojjuda.agit?hl=ko" target="_blank" rel="noopener noreferrer">아지트 참여</a> · <a href="https://play.google.com/apps/testing/kr.ojjuda.pajang?hl=ko" target="_blank" rel="noopener noreferrer">파장 참여</a> · <a href="https://play.google.com/apps/testing/kr.ojjuda.park?hl=ko" target="_blank" rel="noopener noreferrer">공원 참여</a> · <a href="https://play.google.com/apps/testing/kr.framenote.camera.studio?hl=ko" target="_blank" rel="noopener noreferrer">포커스 참여</a></p>
+                  </div>
+                </details>
+              </div>
+            </details>
+          </div>
+        </section>
+      </div>
+    </section>
+  </template>
+  <script>
+    (() => {
+      // A fresh standalone visit can show public links while the auth SDK loads.
+      // Stored accounts, invitations, auth returns and embeds use the normal entry.
+      if (window.top !== window || location.search || location.hash || window.OjjudaGetClient || window.ojjudaSupabase) return;
+      try {
+        if (sessionStorage.getItem('ojjuda:signup-referral')) return;
+        for (const storage of [localStorage, sessionStorage]) {
+          for (let i = 0; i < storage.length; i++) {
+            if (storage.key(i)?.startsWith('sb-')) return;
+          }
+        }
+      } catch { return; }
+      const gate = document.getElementById('gate');
+      const loading = document.createElement('template');
+      loading.id = 'pajang-initial-loading';
+      loading.content.append(...gate.childNodes);
+      gate.append(loading, document.getElementById('pajang-public-invitation').content.cloneNode(true));
+    })();
+  </script>
   <main id="welcome" hidden>
     <div class="entry-intro"><div class="entry-scene" aria-hidden="true"><div class="moon-study"></div></div><span class="entry-slot" id="slot-label">이번 질문</span>
       <h1 id="entry-question">오늘의 질문</h1></div>
