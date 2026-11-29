@@ -46,6 +46,8 @@ world=world.slice(0,boot)+`window.guestFixture={submit:tf,ranking:ef,open:Al,log
   await result.waitFor();
   assert.equal(await result.locator('.game-result-metric').innerText(),'3×3 · 20점','the mole result identifies its grid size');
   assert.equal(await result.locator('#gres').innerText(),'','a successful guest save leaves no pending or failure message');
+  assert.equal(await result.locator('.game-result-monthly-link').count(),0);
+  assert.equal(await result.getByRole('link',{name:'로그인',exact:true}).getAttribute('href'),'/?auth=login&next=world');
   const monthly=await page.evaluate(()=>calls.filter(c=>c.name==='guest_game_ranking'&&c.args.p_game==='mole'&&c.args.p_period==='month'));
   assert.equal(monthly.length,0,'guests never read member rankings');
   const call=await page.evaluate(()=>calls.find(c=>c.name==='submit_arcade_round'));

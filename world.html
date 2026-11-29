@@ -133,12 +133,12 @@
 <script defer src="/shared/games/arcade-practice.js?v=20261127-tutorial-once1"></script>
 <script defer src="/shared/games/arcade-music.js?v=20261127-tearoom1"></script>
 <script defer src="/features/arcade/game-practice-menu.js?v=20261127-coach1"></script>
-<script src="/shared/games/world-game-assets.js?v=20261129-agit-speed1" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20261129-guest-result2" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261107-game-lifecycle1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
 <script src="/shared/games/game-challenges.js?v=20261110-admin-record-free1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-results.css?v=20261125-retire-poker-roulette" media="print" onload="this.media='all'">
-<script src="/shared/games/game-results.js?v=20261125-retire-poker-roulette" defer></script>
+<script src="/shared/games/game-results.js?v=20261129-guest-result2" defer></script>
 <style>
 #world-group-tab {display:block; flex:1 1 0; width:100%; min-height:0; overflow:auto; border:0; background:transparent}
 #world-group-tab[hidden] {display:none}
@@ -2156,7 +2156,8 @@ function canChooseBreakoutStage(stage){
  const current=R?.game?.stage,levels=window.OjjudaBreakoutGame?.levels||100;
  return R?.id==='breakout'&&!R.running&&!R.loading&&Number.isInteger(current)&&R.breakoutBaseStage===current&&Number.isInteger(stage)&&stage>=1&&stage<=levels&&(window.OjjudaAdminPreview?.isEnabled?.()===true||(Math.abs(stage-current)<=1&&(stage<=current||R.game.stageCleared===true)));
 }
-function arcadeResultNavigation(game){
+function arcadeResultNavigation(game,guestLogin=false){
+ if(guestLogin)return '<div class="game-result-navigation"><button class="btn" data-g="close" data-game-result-action="exit">나가기</button><a class="btn pri" href="/?auth=login&amp;next=world" data-game-result-action="primary">로그인</a></div>';
  let action='start', description='새 판 시작', stageAttr='';
  if(R.id==='screw'&&game.canResume){
   action='screw-resume';description='현재 판 이어하기';
@@ -2538,8 +2539,9 @@ async function S2(score,detail={}){
  };
  try{if(!(typeof adminGamePreviewActive==='function'&&adminGamePreviewActive())&&['mole','stacker'].includes(id))window.OjjudaGameChallenges?.complete?.(id,score);}catch{}
  const stageActions=id==='breakout'?breakoutStagePicker(game.stage):id==='screw'&&Number.isInteger(game.stage)?screwStagePicker():'';
- const actions=stageActions+arcadeResultNavigation(game);
- const base={game:recordKey,outcome:scoreOnly?'score':detail.outcome||(id==='breakout'&&(game.stageCleared||game.resultTitle)?'success':'failure'),metric:id==='mole'?`${moleGrid}×${moleGrid} · ${score}점`:game.stage?`${game.stage}단계 · ${score}${unit}`:`${score}${unit}`,score,actions};
+ const guestScore=scoreOnly&&!isAgitMember();
+ const actions=stageActions+arcadeResultNavigation(game,guestScore);
+ const base={game:recordKey,showRankings:!guestScore,outcome:scoreOnly?'score':detail.outcome||(id==='breakout'&&(game.stageCleared||game.resultTitle)?'success':'failure'),metric:id==='mole'?`${moleGrid}×${moleGrid} · ${score}점`:game.stage?`${game.stage}단계 · ${score}${unit}`:`${score}${unit}`,score,actions};
  const render=(result,status='')=>{
   if(!current())return;
   const options={...base,...result,key:worldGameResultKey(game,'end:'+((result||{}).outcome||base.outcome))};
@@ -2550,7 +2552,7 @@ async function S2(score,detail={}){
  const adminPreview=typeof adminGamePreviewActive==='function'&&adminGamePreviewActive();
  render(null,adminPreview?'관리자 체험 · 기록은 저장하지 않아요.':'기록 확인 중…');if(id==='breakout')focusBreakoutChoice();else(R.ov.querySelector('[data-g="start"]')||R.ov.querySelector('.game-result-share'))?.focus?.({preventScroll:true});
  if(adminPreview)return;
- const compareRanking=scoreOnly&&isAgitMember();
+ const compareRanking=scoreOnly&&!guestScore;
  const beforeRead=compareRanking?arcadeScoreLeader(recordKey):Promise.resolve(null);
  const showReceipt=async receipt=>{
   if(!current())return;
