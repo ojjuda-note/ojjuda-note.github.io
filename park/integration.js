@@ -141,13 +141,19 @@
       ['focus', '오쭈다포커스', '포커스', 'kr.framenote.camera.studio']
     ];
     for (const [app, name, shortName, packageId] of downloads) {
-      const storeLink = link(apps, `app-${app}`, `${name} 설치`, `https://play.google.com/store/apps/details?id=${packageId}&hl=ko`, true);
-      storeLink.dataset.storeApp = app;
-      storeLink.rel = 'noopener noreferrer';
-      storeLink.setAttribute('aria-label', `${name} Google Play에서 설치 (새 창)`);
-      const testLink = link(appStoreNote, `test-${app}`, `${shortName} 참여`, `https://play.google.com/apps/testing/${packageId}?hl=ko`, true);
-      testLink.rel = 'noopener noreferrer';
-      testLink.setAttribute('aria-label', `${name} 비공개 테스트 참여 (새 창)`);
+      const storeUrl = `https://play.google.com/store/apps/details?id=${packageId}&hl=ko`;
+      const testUrl = `https://play.google.com/apps/testing/${packageId}?hl=ko`;
+      const joinFirst = app === 'focus';
+      const primaryLabel = joinFirst ? `${name} 테스트 참여 후 설치` : `${name} 설치`;
+      const primary = link(apps, `app-${app}`, primaryLabel, joinFirst ? testUrl : storeUrl, true);
+      primary.dataset.storeApp = app;
+      primary.rel = 'noopener noreferrer';
+      primary.setAttribute('aria-label', `${primaryLabel} (새 창)`);
+      const extra = joinFirst
+        ? link(appStoreNote, 'store-focus', '포커스 기존 테스터 바로 설치', storeUrl, true)
+        : link(appStoreNote, `test-${app}`, `${shortName} 참여`, testUrl, true);
+      extra.rel = 'noopener noreferrer';
+      extra.setAttribute('aria-label', joinFirst ? '오쭈다포커스 기존 테스터 Google Play에서 설치 (새 창)' : `${name} 비공개 테스트 참여 (새 창)`);
     }
     apps.parentElement.append(appStoreNote);
     const preferences = group('이용 설정');
