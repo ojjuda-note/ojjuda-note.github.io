@@ -99,6 +99,23 @@ let requestedDraftContent = null, composerRun = 0, identityEpoch = 0;
 let localComposerBaseline = null, localComposerDirty = false, localComposerStored = false;
 let notificationController = null;
 const validCardId = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value || '');
+function parkMember() {
+  return !!session?.user?.id && session.user.is_anonymous !== true;
+}
+function openParkLogin(cardId) {
+  const href = noteLoginHref(cardId);
+  let target = window;
+  try { if (parkEmbedded && parent.location.origin === location.origin) target = parent; } catch {}
+  target.location.assign(href);
+}
+const parkMemberTags = new Set(['19금','19세이상','만19세이상','19세미만관람불가','성인','성인용','성인전용','성인물',
+  '성인콘텐츠','성인컨텐츠','성인인증','청소년관람불가','청소년이용불가','미성년자관람불가','후방주의','19+','18+','r19','r18','adult','adultonly','adultsonly','nsfw']);
+function isParkMemberTag(label) {
+  return parkMemberTags.has(String(label).normalize('NFKC').toLowerCase().replace(/[#\s_-]/gu,''));
+}
+function hasParkMemberHashtag(body) {
+  return Array.from(String(body || '').normalize('NFKC').matchAll(/#([\p{L}\p{N}_+-]+)/gu), match => match[1]).some(isParkMemberTag);
+}
 function noteLoginHref(cardId = parentId || (!detail.hidden ? stack.at(-1) : null)) {
   return '/?auth=login&next=note' + (validCardId(cardId) ? `&card=${encodeURIComponent(cardId)}` : '');
 }
@@ -1409,6 +1426,7 @@ function filterSearchOnlyTags(request, searchTag = '') {
   return tagList(searchTag).includes('19금') ? request : request.not('tags', 'cs', '{19금}');
 }
 function canDisplayTaggedCard(card) {
+  if ((!parkMember() || parkJunior()) && ((card?.tags || []).some(isParkMemberTag) || hasParkMemberHashtag(card?.body))) return false;
   return tagList(feedTerm).includes('19금') || !card?.tags?.includes('19금');
 }
 function cursorFilter(cursor) {
@@ -1454,6 +1472,10 @@ async function getFeedCards(parameters) {
   const controller = new AbortController();
   // Reuse the same authenticated RPC boundary as other Park actions. This
   // keeps fixture overrides and production read/abort behavior consistent.
+  if (!parkMember() && ['recent','popular'].includes(parameters.p_sort) && parameters.p_lat == null) {
+    const {p_sort,p_limit,p_cursor} = parameters;
+    return feedWithinDeadline(noteRpc('guest_card_feed', {p_sort,p_limit,p_cursor}, controller.signal), controller);
+  }
   return feedWithinDeadline(noteRpc('list_cards', parameters, controller.signal), controller);
 }
 async function loadFeed(more = false, quiet = false) {
@@ -1688,12 +1710,16 @@ async function loadReplies(id, version, more = false) {
   }
   let data, error;
   try {
-    let request = filterSearchOnlyTags(query().from('public_cards').select(columns)
-      .eq('kind', 'comment').eq('parent_id', id), feedTerm);
-    const after = cursorFilter(replyCursor);
-    if (after) request = request.or(after);
-    ({ data, error } = await request.order('created_at', { ascending: false })
-      .order('id', { ascending: false }).limit(30));
+    if (parkMember()) {
+      let request = filterSearchOnlyTags(query().from('public_cards').select(columns)
+        .eq('kind', 'comment').eq('parent_id', id), feedTerm);
+      const after = cursorFilter(replyCursor);
+      if (after) request = request.or(after);
+      ({ data, error } = await request.order('created_at', { ascending: false })
+        .order('id', { ascending: false }).limit(30));
+    } else {
+      data = await noteRpc('guest_card_replies', {p_parent:id, p_before:replyCursor?.created_at || null, p_before_id:replyCursor?.id || null});
+    }
   } catch (cause) { error = cause; }
   if (version !== detailRun || stack.at(-1) !== id) return;
   replyLoading = false;
@@ -1761,6 +1787,9 @@ async function renderDetail(opener = document.activeElement) {
   }
   if (!canDisplayTaggedCard(card)) {
     cache.delete(id); $('#reply-count').textContent = '0';
+    if (!parkMember() || parkJunior()) {
+      state(slot, '이 계정으로 볼 수 없는 카드예요.'); state(replies, ''); return;
+    }
     state(slot, '이 카드는 ‘19금’ 태그를 검색했을 때만 볼 수 있어요.'); state(replies, '');
     const search = node('button', 'button', '19금 태그 검색'); search.type = 'button';
     search.addEventListener('click', () => searchTagFn?.('19금')); slot.append(search);
@@ -2177,6 +2206,7 @@ function installFeatures() {
   tagPanel.append(tagForm, tagChips); sorts.after(tagPanel);
   let popularTagsAt = 0, pendingTagEpoch = null;
   const loadPopularTags = async () => {
+    if (!parkMember()) return;
     const epoch = identityEpoch;
     if (!authKnown || pendingTagEpoch === epoch) return;
     if (Date.now() - popularTagsAt < 300000 && tagChips.childElementCount) return;
@@ -2212,6 +2242,8 @@ function installFeatures() {
   const openTagTab = () => { tagTabOn = true; tagPanel.hidden = false; syncSortButtons(); void loadPopularTags(); };
   const closeTagTab = () => { tagTabOn = false; tagPanel.hidden = true; tagInput.value = ''; };
   const searchTag = tag => {
+    if (!parkMember()) { openParkLogin(); return; }
+    if (parkJunior() && tagList(tag).some(isParkMemberTag)) { message('이 계정으로 검색할 수 없는 태그예요.'); return; }
     const t = tagList(tag).join(' '); if (!t) return;
     tagInput.value = t;
     feedTerm = t; if (feedSort === 'nearby') feedSort = 'latest';
@@ -2224,6 +2256,7 @@ function installFeatures() {
   tagInput.addEventListener('search', () => { if (!tagInput.value && feedTerm) { feedTerm = ''; loadFeed(); } });
   const selectSort = (sort, { focusTag = false } = {}) => {
     if (sort === 'tag') {
+      if (!parkMember()) { openParkLogin(); return; }
       if (!tagTabOn) openTagTab();
       if (focusTag) tagInput.focus({ preventScroll: true });
       return;
@@ -2801,7 +2834,7 @@ function validEventInteger(value, minimum, maximum) {
   return /^\d{1,2}$/.test(raw) && Number(raw) >= minimum && Number(raw) <= maximum;
 }
 function isGuestComposer() {
-  return authKnown && !session?.user && !composerUserId && !editingId && (kind === 'memo' || kind === 'comment');
+  return authKnown && !parkMember() && !composerUserId && !editingId && kind === 'memo';
 }
 function updateComposer() {
   text.maxLength = textInputMaxLength(text.value, 200);
@@ -2840,7 +2873,8 @@ function updateComposer() {
   if (isGuestComposer()) {
     submit.disabled = busy || !client || !ready || replyDueChecking || !validEventBody(text.value);
     composeMessage.textContent = busy ? '등록 중' : !client || !ready ? '공원 연결 확인 중'
-      : backgroundKey === null ? '배경은 등록할 때 자동으로 정해져요.' : '기본 글꼴로 익명 등록돼요.';
+      : hasParkMemberHashtag(text.value) ? '성인 태그를 사용하려면 로그인해 주세요.'
+        : backgroundKey === null ? '배경은 등록할 때 자동으로 정해져요.' : '기본 글꼴로 익명 등록돼요.';
     return;
   }
   if (!client || !ready) composeMessage.textContent = '노트 연결 확인 후 등록 가능';
@@ -2914,12 +2948,9 @@ async function openComposer(mode, card = null, replyTo = null, pending = null) {
     return;
   }
   fontBeforeConversion = 'default';
-  const guest = !session?.user;
-  if (guest && (card || !['new', 'memo', 'reply'].includes(mode))) {
-    const href = noteLoginHref(replyTo || undefined);
-    let target = window;
-    try { if (parkEmbedded && parent.location.origin === location.origin) target = parent; } catch {}
-    target.location.assign(href); return;
+  const guest = !parkMember();
+  if (guest && (card || !['new', 'memo'].includes(mode))) {
+    openParkLogin(replyTo || undefined); return;
   }
   const replyTarget = mode === 'reply' ? (validCardId(replyTo) ? replyTo : stack.at(-1)) : null;
   if (mode === 'reply' && !validCardId(replyTarget)) { message('답글을 달 카드를 다시 열어 주세요.'); return; }
@@ -3183,28 +3214,29 @@ async function showPublishedFeed(publishKind, values, cardPhotoFailed = false) {
 }
 
 async function publishGuestCard(body) {
-  const run = composerRun, reply = kind === 'comment';
+  if (kind !== 'memo' || parentId || !isGuestComposer()) return;
+  if (hasParkMemberHashtag(body)) { loginForComposer(false); return; }
+  const run = composerRun;
   busy = true; setComposerInputs(); updateComposer();
   let result, error;
   try {
     result = await noteRpc('publish_guest_card', {
-      p_request_id: publishRequestId, p_body: body, p_parent_id: parentId
+      p_request_id: publishRequestId, p_body: body, p_parent_id: null
     });
   } catch (cause) { error = cause; }
   if (run !== composerRun || !isGuestComposer()) return;
   busy = false; setComposerInputs(); updateComposer();
   if (!result?.card_id) {
+    if (error?.message?.includes('park_member_tag_required')) { loginForComposer(false); return; }
     composeMessage.textContent = noteSpamMessage(error) || '등록하지 못했어요. 내용을 확인한 뒤 다시 시도해 주세요.';
     return;
   }
   text.value = ''; tags.value = ''; closeComposer(false);
-  if (reply) {
-    await refreshCards(true);
-    flashMessage('답글을 올렸어요.', 3500);
-  } else await showPublishedFeed('memo', result.tags || []);
+  await showPublishedFeed('memo', result.tags || []);
 }
 async function publishCard() {
   if (busy || submit.disabled || !client || !ready) return;
+  if (!parkMember() && (kind !== 'memo' || parentId)) { openParkLogin(parentId); return; }
   if (autoTagMode) {
     const run = composerRun;
     if (pendingTagSubmit === run) return;
@@ -4229,6 +4261,7 @@ $('#quick-gender')?.addEventListener('change', event => pickQuickChoice('gender'
 
 
 function receiveAuth(current) {
+  if (current?.user?.is_anonymous) current = null;
   const previousUserId=session?.user?.id;
   const firstSession = !authKnown;
   const changed = session?.user?.id !== current?.user?.id;
@@ -4238,6 +4271,7 @@ function receiveAuth(current) {
     stopLocationPreference();writingLocationController?.abort();window.OjjudaLocation?.forget(previousUserId);
     accountNickname = null; accountProfileRun++;
     identityEpoch++;
+    feedTerm = ''; tagTabReset?.();
     myIdentity = null; myIdentityReady = false; myIdentityPromise = null; myGender = 'private'; setGenderInputs(true);
     // Remove prior-account content immediately, before asynchronous requests finish.
     cardPhotoCache.clear(); cardPhotoWanted.clear();

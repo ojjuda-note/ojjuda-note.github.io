@@ -122,6 +122,9 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8');
     autoTagMode:true, composerRun:1, backdrop:{hidden:false}, updateComposer(){}, recordDraft(){}, wordTagger:()=>['산책','일상','사진','휴식','운동']});
   // The isolated VM must load the real card-length helper used by parsedTags.
   // Do not replace it with a test-only approximation: the ❤️❤️ mask counts as one.
+  context.session={user:{id:viewer}};
+  vm.runInContext(source.slice(source.indexOf('function parkMember()'),source.indexOf('function noteLoginHref(')),context);
+  vm.runInContext(source.slice(source.indexOf('function parkJunior()'),source.indexOf('function locationIsEnabled()')),context);
   const lengthHelper = source.match(/^const maskedTextLength = [^\n]+;/m)?.[0];
   assert.ok(lengthHelper, 'maskedTextLength definition must remain present in the public composer');
   vm.runInContext(lengthHelper, context);
