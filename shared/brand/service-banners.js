@@ -4,9 +4,9 @@
   if (customElements.get('ojjuda-service-banners')) return;
   const services = {
     agit: {
-      name: '아지트', caption: '모임·게임', href: '/world.html?tab=hub',
+      name: '아지트', caption: '모임의 파티룸', href: '/world.html?tab=hub',
       image: '/features/home/theme-illustrations/classic.webp', width: 960, height: 640,
-      label: '아지트, 모임과 게임 즐기기'
+      label: '아지트, 우리 모임의 파티룸'
     },
     park: {
       name: '공원', caption: '일상·소통', href: '/park/',

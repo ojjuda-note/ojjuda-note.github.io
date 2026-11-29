@@ -2,7 +2,7 @@
   "id": "/world.html",
   "name": "오쭈다 아지트",
   "short_name": "오쭈다 아지트",
-  "description": "그룹에서 모임 소식을 나누고, 오락실에서 함께 한 판 즐겨요.",
+  "description": "우리 모임의 파티룸, 오쭈다 아지트. 동아리 사진을 나누고 다음 약속은 투표로 정해요.",
   "lang": "ko",
   "start_url": "./world.html",
   "display": "standalone",

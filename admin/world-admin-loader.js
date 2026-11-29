@@ -56,8 +56,8 @@
   return isCurrent()?{destroy:mountCharacterGallery(container)}:null;
  },async loadGallery(){
   await Promise.all([
-    resource('/app/world/world-themes.js?v=20261119-auto-theme1',false),
-    resource('/features/home/agit-welcome.js?v=20261122-member-app-start1',false),
+    resource('/app/world/world-themes.js?v=20261130-partyroom1',false),
+    resource('/features/home/agit-welcome.js?v=20261130-partyroom1',false),
     resource('/features/home/agit-welcome.css?v=20261119-auto-theme1',true)
   ]);
  },load(){

@@ -31,7 +31,7 @@
         import('/groups/activities.js?v=20261126-theme1'),
         import('/groups/composer.js?v=20261126-theme1'),
         import('/shared/art/cozy-scenes.js?v=20261118-cozy100-1'),
-        import('/groups/app.js?v=20261129-group-photos1')
+        import('/groups/app.js?v=20261130-partyroom1')
       ]);
       if (host === element) board = window.OjjudaGroups.mount(root);
     } catch {
