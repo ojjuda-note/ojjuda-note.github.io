@@ -120,9 +120,9 @@
 <script src="/shared/vendor/supabase-js/2.117.2/supabase.js" defer></script>
 <script src="config.js?v=20261121-pajang-visits1" defer></script>
 <link rel="stylesheet" href="/admin/navigation.css?v=20261119-service-admin1" media="print" onload="this.media='all'">
-<script src="/admin/service-scope.js?v=20261129-pajang-characters1" defer></script>
-<script src="/admin/navigation.js?v=20261129-pajang-characters1" defer></script>
-<script src="/admin/world-admin-loader.js?v=20261129-winter-looks1" defer></script>
+<script src="/admin/service-scope.js?v=20261130-question-catalog1" defer></script>
+<script src="/admin/navigation.js?v=20261130-question-catalog1" defer></script>
+<script src="/admin/world-admin-loader.js?v=20261130-question-catalog1" defer></script>
 <link rel="stylesheet" href="/features/friends/friend-messages.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
 <script src="/features/friends/friend-messages.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/games/janggi/janggi-levels.css?v=20261129-steady-board1" media="print" onload="this.media='all'">
@@ -693,7 +693,7 @@ function Ia(result,request){if(request.owner&&worldRewardCurrent(request)&&reque
  if(!current())return false;
  D.walletReady=true;D.walletLegacy=false;return true;
 }
-var l0=async(request=worldRewardRequest())=>request.owner&&worldRewardCurrent(request)?Ia(await ja("daily_checkin"),request):{ok:false,reason:"wallet_unavailable"};var Yr=(t,e,o)=>Kt(t,e,o).slice(t.length),adminAreas=[["account","계정"],["content","콘텐츠"],["trash","휴지통"],["support","신고·문의"],["payment","ZU"],["operations","운영"],["library","자료실"]],adminTabsByArea={account:[["overview","요약"],["visitors","방문 통계"],["users","가입자"],["suspended","정지 계정"],["referrals","추천인"]],content:[["cards","카드"],["messages","쪽지 관리"],["pajang-answers","파장 답변 관리"],["pajang-questions","질문 제안"],["pajang-chats","파장 채팅 관리"],["pajang-characters","캐릭터 도감"],["groups","그룹 관리"],["photo-stages","포토땅따먹기"],["drinking-prompts","술게임 질문·단어 관리"],["risk","위험 신호"],["map","위치 지도"]],trash:[["trash-all","전체"],["trash-accounts","탈퇴 계정"],["trash-cards","삭제한 카드"],["trash-messages","삭제한 쪽지"],["trash-other","기타 보관"]],support:[["reports","신고"],["feedback","문의·의견"],["note-users","카드 이용 제한"]],payment:[["settings","첫 방문·무료 충전"],["users","사용자별 ZU"],["fortune-purchases","운세·리듬 구매내역"]],operations:[["notice","공지"],["spam","도배 방지"],["words","금칙어"],["connections","운영 연결"],["errors","오류"],["activity","작업 기록"]],library:[["assets","자료 모아보기"]]},adminAreaForTab=t=>t==="assets"?"library":t.startsWith("trash-")?"trash":["overview","visitors","users","suspended","referrals"].includes(t)?"account":["reports","note-reports","feedback","note-inquiries","note-users"].includes(t)?"support":["notice","spam","connections","errors","words","activity","note-actions"].includes(t)?"operations":["settings","fortune-purchases"].includes(t)?"payment":"content",Ku={guestbook:"방명록",chat:"동네 대화",user:"사람",media_comment:"사진 댓글",diary:"다이어리",intro:"소개글"},Xu={abuse:"욕설·비방",sexual:"음란·불쾌",spam:"스팸·광고",impersonation:"사칭",other:"기타"},Ju={bug:"고장",idea:"아이디어",other:"기타"},L={thumbs:{},tab:"cards",area:"content",noteTab:"cards",reportSource:"world",rst:"open",fst:"open",q:"",cache:{},loading:null},bt=()=>{};function h0(t){bt=t}
+var l0=async(request=worldRewardRequest())=>request.owner&&worldRewardCurrent(request)?Ia(await ja("daily_checkin"),request):{ok:false,reason:"wallet_unavailable"};var Yr=(t,e,o)=>Kt(t,e,o).slice(t.length),adminAreas=[["account","계정"],["content","콘텐츠"],["trash","휴지통"],["support","신고·문의"],["payment","ZU"],["operations","운영"],["library","자료실"]],adminTabsByArea={account:[["overview","요약"],["visitors","방문 통계"],["users","가입자"],["suspended","정지 계정"],["referrals","추천인"]],content:[["cards","카드"],["messages","쪽지 관리"],["pajang-answers","파장 답변 관리"],["pajang-catalog","질문 목록"],["pajang-questions","질문 제안"],["pajang-chats","파장 채팅 관리"],["pajang-characters","캐릭터 도감"],["groups","그룹 관리"],["photo-stages","포토땅따먹기"],["drinking-prompts","술게임 질문·단어 관리"],["risk","위험 신호"],["map","위치 지도"]],trash:[["trash-all","전체"],["trash-accounts","탈퇴 계정"],["trash-cards","삭제한 카드"],["trash-messages","삭제한 쪽지"],["trash-other","기타 보관"]],support:[["reports","신고"],["feedback","문의·의견"],["note-users","카드 이용 제한"]],payment:[["settings","첫 방문·무료 충전"],["users","사용자별 ZU"],["fortune-purchases","운세·리듬 구매내역"]],operations:[["notice","공지"],["spam","도배 방지"],["words","금칙어"],["connections","운영 연결"],["errors","오류"],["activity","작업 기록"]],library:[["assets","자료 모아보기"]]},adminAreaForTab=t=>t==="assets"?"library":t.startsWith("trash-")?"trash":["overview","visitors","users","suspended","referrals"].includes(t)?"account":["reports","note-reports","feedback","note-inquiries","note-users"].includes(t)?"support":["notice","spam","connections","errors","words","activity","note-actions"].includes(t)?"operations":["settings","fortune-purchases"].includes(t)?"payment":"content",Ku={guestbook:"방명록",chat:"동네 대화",user:"사람",media_comment:"사진 댓글",diary:"다이어리",intro:"소개글"},Xu={abuse:"욕설·비방",sexual:"음란·불쾌",spam:"스팸·광고",impersonation:"사칭",other:"기타"},Ju={bug:"고장",idea:"아이디어",other:"기타"},L={thumbs:{},tab:"cards",area:"content",noteTab:"cards",reportSource:"world",rst:"open",fst:"open",q:"",cache:{},loading:null},bt=()=>{};function h0(t){bt=t}
 // Remember only navigation, never authorization or administrator data.
 var adminRetiredTabs={archive:"trash-cards",withdrawn:"trash-accounts","note-archive":"trash-cards",trash:"trash-all",events:"cards","note-events":"cards",chats:"messages",posts:"cards","house-content":"cards",review:"cards",quiz:"overview"};
 adminTabsByArea.content.push(["rewards","상품권 등록"]);
@@ -843,6 +843,7 @@ function y0(){
  if(L.area==="payment"&&L.tab==="fortune-purchases")return t+'<div id="world-admin-fortune-purchases"></div>';
 
  if(L.area==="trash")return t+'<div id="world-admin-trash"></div>';
+ if(L.area==="content"&&L.tab==="pajang-catalog")return t+'<div id="world-admin-pajang-catalog"></div>';
  if(L.area==="content"&&L.tab==="pajang-characters")return t+'<div id="world-admin-pajang-characters"></div>';
  if(L.area==="content"&&["pajang-answers","pajang-chats"].includes(L.tab))return t+'<div id="world-admin-pajang"></div>';
  if(L.area==="content"&&L.tab==="messages")return t+'<div id="world-admin-messages"></div>';
@@ -3004,7 +3005,7 @@ function Zg(){let t=sectionUpdateMarkup();if(t+=worldNoticeMarkup(),t+='<div dat
 function ensureWorldAdminAssets(){
  const loader=window.OjjudaAdminAssets;
  if(!loader||loader.ready||worldAdminLoading)return;
- worldAdminLoading=loader.load().then(()=>{if(g.tab==="admin"&&D.isAdmin&&L.tab!=="pajang-characters")H();}).catch(()=>{
+ worldAdminLoading=loader.load().then(()=>{if(g.tab==="admin"&&D.isAdmin&&!["pajang-characters","pajang-catalog"].includes(L.tab))H();}).catch(()=>{
   if(g.tab!=="admin"||!D.isAdmin)return;
   const host=document.querySelector('#world-admin-review,#world-note-admin,#world-admin-visitors,#world-admin-accounts,#world-admin-activity,#world-admin-fortune-purchases,#world-admin-messages,#world-admin-house-content,#world-admin-photo-stages,#world-admin-drinking-prompts,#world-admin-groups,#world-admin-asset-library,#world-connections,#world-operations');
   if(host){host.textContent="관리 화면을 불러오지 못했어요. ";const retry=document.createElement('button');retry.type='button';retry.className='btn sm';retry.textContent='다시 시도';retry.onclick=()=>ensureWorldAdminAssets();host.append(retry);}
@@ -3060,7 +3061,7 @@ function adminCoinAction(record){
 }
 function mountAdminModule(){
  const eligible=g.tab==="admin"&&D.online&&D.isAdmin&&D.user?.id;
- const name=eligible&&(L.area==="account"&&L.tab==="visitors"?"visitors":((L.area==="account"&&["users","suspended","withdrawn","referrals"].includes(L.tab))||(L.area==="payment"&&L.tab==="users"))?"accounts":L.area==="operations"&&L.tab==="activity"?"activity":L.area==="payment"&&L.tab==="fortune-purchases"?"fortune-purchases":L.area==="content"&&L.tab==="drinking-prompts"?"drinking-prompts":L.area==="content"&&L.tab==="photo-stages"?"photo-stages":L.area==="content"&&L.tab==="messages"?"messages":L.area==="content"&&L.tab==="pajang-characters"&&worldAdminService==="pajang"?"pajang-characters":L.area==="content"&&["pajang-answers","pajang-chats"].includes(L.tab)?"pajang":L.area==="content"&&L.tab==="groups"?"groups":L.area==="library"&&L.tab==="assets"?"asset-library":L.area==="trash"?"trash":null);
+ const name=eligible&&(L.area==="account"&&L.tab==="visitors"?"visitors":((L.area==="account"&&["users","suspended","withdrawn","referrals"].includes(L.tab))||(L.area==="payment"&&L.tab==="users"))?"accounts":L.area==="operations"&&L.tab==="activity"?"activity":L.area==="payment"&&L.tab==="fortune-purchases"?"fortune-purchases":L.area==="content"&&L.tab==="drinking-prompts"?"drinking-prompts":L.area==="content"&&L.tab==="photo-stages"?"photo-stages":L.area==="content"&&L.tab==="messages"?"messages":L.area==="content"&&["pajang-characters","pajang-catalog"].includes(L.tab)&&worldAdminService==="pajang"?L.tab:L.area==="content"&&["pajang-answers","pajang-chats"].includes(L.tab)?"pajang":L.area==="content"&&L.tab==="groups"?"groups":L.area==="library"&&L.tab==="assets"?"asset-library":L.area==="trash"?"trash":null);
  const host=name&&z("#world-admin-"+name),key=name&&D.user.id+":"+L.area+":"+L.tab;
  if(host&&host===adminModuleHost&&key===adminModuleKey)return;
  const previous=key===adminModuleKey&&!L.accountReset?adminModuleController?.getState?.():null;
@@ -3069,6 +3070,14 @@ function mountAdminModule(){
  if(!host)return;
  const user=D.user.id,opts={container:host,client:S,getAdminId:()=>D.isAdmin?D.user?.id:null,isCurrent:()=>host===adminModuleHost&&host.isConnected&&g.tab==="admin"&&D.isAdmin&&D.user?.id===user,onChanged:()=>{js();L.log=void 0}};
  try{
+  if(name==="pajang-catalog"){
+   host.textContent="질문 목록을 불러오는 중이에요.";
+   window.OjjudaAdminAssets.mountQuestionCatalog(opts).then(controller=>{
+    if(opts.isCurrent())adminModuleController=controller;
+    else controller?.destroy?.();
+   }).catch(()=>{if(opts.isCurrent())host.textContent="질문 목록을 불러오지 못했어요. 새로고침해 주세요."});
+   return;
+  }
   if(name==="pajang-characters"){
    const current=()=>opts.isCurrent()&&D.online&&L.tab==="pajang-characters"&&worldAdminService==="pajang";
    host.textContent="캐릭터 도감을 불러오는 중이에요.";
@@ -3167,7 +3176,7 @@ function H(){
  const profileFocus=worldProfileFocus();
  worldProfileValues();ensureSharedSupport();ensureSharedNotifications();
  let t=Jg();gd();let e=g.tab;
- if(e==="admin"&&D.isAdmin&&L.tab!=="pajang-characters")ensureWorldAdminAssets();
+ if(e==="admin"&&D.isAdmin&&!["pajang-characters","pajang-catalog"].includes(L.tab))ensureWorldAdminAssets();
  if(e!=="admin"||!noteAdminActive())window.OjjudaNoteAdmin?.unmount?.(),mountedWorldNoteContainer=null;
  if(g.placeT){clearInterval(g.placeT);g.placeT=null;}
  if(e!=="place"&&g.place){if(g.place.live)void Vs();g.place=null;}
