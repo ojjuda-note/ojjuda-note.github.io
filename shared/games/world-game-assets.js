@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261129-mole-garden1'
+ const revision='20261129-mole-motion1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -42,7 +42,7 @@
   tour:'1.10.2',
   ttang:'1.11.2',
   photo_ttang:'1.10.1',
-  mole:'1.13.0',
+  mole:'1.14.0',
   runner:'3.8.3',
   stacker:'1.10.3',
   breakout:'1.12.2',
@@ -79,7 +79,7 @@
   spot:['/shared/games/puzzle-record-queue.js?v=20261117-arcade-score-repair2','/games/spot-difference/world-spot-game.css?v=20261106-source-folders1','/games/spot-difference/world-spot-game.js?v=20261129-guest-trial1'],
   ttang:['/games/ttang/ttang-bridge.js?v=20261129-guest-trial1'],
   photo_ttang:['/shared/games/puzzle-record-queue.js?v=20261117-arcade-score-repair2','/games/photo-ttang/photo-ttang-access.js?v=20261113-game-popup-order1','/games/photo-ttang/photo-ttang-ranking.js?v=20261117-arcade-score-repair1','/games/photo-ttang/photo-ttang-bridge.js?v=20261127-tutorial-once1'],
-  mole:[moleRanking,...controls,'/games/mole/mole-game.css?v=20261108-mole-grids1','/games/mole/mole-game.js?v=20261129-mole-garden1'],
+  mole:[moleRanking,...controls,'/games/mole/mole-game.css?v=20261108-mole-grids1','/games/mole/mole-game.js?v=20261129-mole-motion1'],
   runner:[...controls,'/games/runner/runner-game.css?v=20261110-runner-seahorse-v3-1','/games/runner/runner-game.js?v=20261127-ensemble1'],
   breakout:[...controls,'/games/breakout/breakout-game.css?v=20261106-source-folders1','/games/breakout/breakout-game.js?v=20261129-guest-trial1'],
   screw:[...controls,'/games/screw/screw-games.css?v=20261106-source-folders1','/games/screw/screw-loader.js?v=20261129-guest-trial1'],
