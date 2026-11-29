@@ -61,11 +61,11 @@ test('stacker keeps floors as its comparison unit and challenge completion runs 
  assert.match(f.cards.at(-1).metric,/8층 · 이번 달 1등과 4층 차이/);
  assert.deepEqual(f.events,[['start','stacker'],['complete','stacker',8]]);
 });
-test('guest records use the same monthly board and confirm the winning guest token',async()=>{
+test('guest score results do not read or claim a monthly rank',async()=>{
  const f=roundFixture({id:'mole',guest:true}),queries=[],rows=[[{score:8,me:false}],[{score:9,me:true}]];
  f.context.D.online=false;f.context.D.user=null;f.context.window.OjjudaGuestScores={ranking:async(game,period)=>{queries.push({game,period});return rows.shift();}};
  await f.context._2();await f.context.S2(9);
- assert.equal(f.cards.at(-1).outcome,'record');assert.deepEqual(queries,[{game:'mole',period:'month'},{game:'mole',period:'month'}]);
+ assert.equal(f.cards.at(-1).outcome,'score');assert.deepEqual(queries,[]);
 });
 test('ranking month follows the same 01:00 Korea reset as the main leaderboard',()=>{
  const f=roundFixture();assert.equal(f.context.arcadeRankingMonth(Date.parse('2026-11-30T15:59:59Z')),'2026-11');assert.equal(f.context.arcadeRankingMonth(Date.parse('2026-11-30T16:00:00Z')),'2026-12');

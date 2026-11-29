@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  function progressStorage(){return globalThis.window?.parent?.OjjudaGuestAccess?.progressStorage?.() ?? localStorage;}
+
   const E=window.TileGarden, $=id=>document.getElementById(id);
   const KEY='ojjuda-sacheonseong-v1', RECORDS='ojjuda-sacheonseong-records-v1';
   const adminPreview=window.parent!==window&&window.parent.OjjudaAdminPreview?.isEnabled?.()===true;
@@ -10,8 +12,8 @@
   let purchaseBusy=false;
   let globalResult=null;
   let audioContext,saveAvailable=true,rankingStage=1;
-  function read(key){try{return JSON.parse(localStorage.getItem(key));}catch{return null;}}
-  function write(key,data){try{localStorage.setItem(key,JSON.stringify(data));return true;}catch{saveAvailable=false;$('save-note').textContent='이 브라우저에서는 기록 저장을 사용할 수 없어요.';return false;}}
+  function read(key){try{return JSON.parse(progressStorage().getItem(key));}catch{return null;}}
+  function write(key,data){try{progressStorage().setItem(key,JSON.stringify(data));return true;}catch{saveAvailable=false;$('save-note').textContent='이 브라우저에서는 기록 저장을 사용할 수 없어요.';return false;}}
   function save(){return adminPreview?true:write(KEY,state);}
   const occupied=grid=>grid.flat().filter(v=>v!==E.EMPTY).length;
   const layers=()=>[state.grid,...(state.upcoming||[])];

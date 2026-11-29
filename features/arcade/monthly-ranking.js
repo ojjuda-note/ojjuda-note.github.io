@@ -86,10 +86,6 @@
   }
   li.append(position,who,points);return li;
  }
- function guestToken(){
-  let stored='';try{stored=localStorage.getItem('ojjuda.guest-ranking.v1')||'';}catch{}
-  return /^[a-f0-9]{64}$/.test(stored)?stored:null;
- }
  function clockLabel(value){
   const parts=periodFormat.formatToParts(new Date(value));
   const part=type=>parts.find(item=>item.type===type)?.value||'?';
@@ -125,8 +121,10 @@
    if(id!==request)return;
    if(session.error)throw session.error;
    viewerId=memberId(session.data.session);
+   if(!viewerId){status.textContent='오락실 순위는 로그인 후 볼 수 있어요.';
+    const login=document.createElement('a');login.href='/?auth=login&next=world';login.textContent='로그인';status.append(' ',login);return;}
    const {data,error}=await client.rpc('community_game_monthly_personal',{
-    p_game:game,p_guest_token:viewerId?null:guestToken()
+    p_game:game,p_guest_token:null
    }).abortSignal(AbortSignal.timeout(12000));
    if(id!==request)return;
    if(error)throw error;

@@ -31,6 +31,7 @@ const rack=$('rack-canvas'),rackContext=rack.getContext('2d');
 let rackFaces=null,rackSeed=null,paintedFaces='',roomSetup=null,botTimer=null;
 let localRound=0,lastResultKey='';
 let hold=null,releasedShuffle=null;
+const trialReady=window.OjjudaGuestAccess?.standalone()??Promise.resolve(true);
 let roomUI=null,directory=null,directoryPending=null,entryEpoch=0,entryKind='computer',startingRoom=false,roomIssue='';
 let directoryGeneration=0,pageClose=null,returnToPublic=false;
 const tossLayer=$('toss-layer');
@@ -418,6 +419,7 @@ function showResult(reopen=false){
   const key='yut:'+(s.roundId??(net?net.host:'local-'+localRound));
   if(!reopen&&lastResultKey===key)return;
   lastResultKey=key;closePanel();
+  if(!net)window.OjjudaGuestAccess?.finished();
   const name=TEAMS[winner].name+' 팀',count=s.pawns[winner].length;
   const lost=net?net.seat>=0&&net.seat!==winner:s.computerTeams?.includes(winner);
   const replay=async()=>{
@@ -694,7 +696,8 @@ function rules(){
   if(game.eventTiles)more.append(button('이번 판 특수 칸 보기','secondary',showEventGuide));
   body.append(list,message('우리 팀 말을 먼저 모두 골인시키면 이겨요.'),more,button('알겠어요','primary',closePanel));
 }
-function resetLocal(setup,computer){
+async function resetLocal(setup,computer){
+  if(!await trialReady || window.OjjudaGuestAccess?.canPlay()===false)return;
   const {count,offset,mode,counts,animals}=setup;
   const bots=computer?Array.from({length:count-1},(_,i)=>i+1):[];
   closePanel();showTable();localRound++;resumeActionFocus=true;

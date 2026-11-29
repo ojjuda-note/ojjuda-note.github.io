@@ -1,6 +1,8 @@
 /* Flat screw puzzles: relocate screws to release colliding, gravity-driven metal pieces. */
 (function () {
   'use strict';
+  function progressStorage(){return globalThis.window?.OjjudaGuestAccess?.progressStorage?.() ?? localStorage;}
+
   const WIDTH = 360, HEIGHT = 540;
   const STAGE_KEY = 'ojjuda-screw-flat-stage-v1';
   const RESUME_KEY = 'ojjuda-screw-flat-last-stage-v1';
@@ -24,13 +26,13 @@
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
   const adminPreview=()=>typeof window!=='undefined'&&window.OjjudaAdminPreview?.isEnabled?.()===true;
   function readStage() {
-    try { const n = Number(localStorage.getItem(STAGE_KEY)); return Number.isInteger(n) && n >= 1 && n <= LAST_STAGE ? n : 1; }
+    try { const n = Number(progressStorage().getItem(STAGE_KEY)); return Number.isInteger(n) && n >= 1 && n <= LAST_STAGE ? n : 1; }
     catch (_) { return 1; }
   }
-  function saveStage(n) { if(adminPreview())return;try { localStorage.setItem(STAGE_KEY, String(Math.max(readStage(),n))); } catch (_) { /* A blocked storage area must not interrupt play. */ } }
+  function saveStage(n) { if(adminPreview())return;try { progressStorage().setItem(STAGE_KEY, String(Math.max(readStage(),n))); } catch (_) { /* A blocked storage area must not interrupt play. */ } }
   // A completed level stays current until the player actually starts the next one.
-  function readResumeStage() { try { const n = Number(localStorage.getItem(RESUME_KEY)); if (Number.isInteger(n) && n >= 1 && n <= LAST_STAGE) return Math.min(n,readStage()); } catch (_) {} return readStage(); }
-  function saveResumeStage(n) { if(adminPreview())return;try { localStorage.setItem(RESUME_KEY, String(n)); } catch (_) { /* A blocked storage area must not interrupt play. */ } }
+  function readResumeStage() { try { const n = Number(progressStorage().getItem(RESUME_KEY)); if (Number.isInteger(n) && n >= 1 && n <= LAST_STAGE) return Math.min(n,readStage()); } catch (_) {} return readStage(); }
+  function saveResumeStage(n) { if(adminPreview())return;try { progressStorage().setItem(RESUME_KEY, String(n)); } catch (_) { /* A blocked storage area must not interrupt play. */ } }
   function makeFlatLevel(stage) {
     const level=Physics.makeFlatLevel(stage);level.picture=(level.stage-1)%PICTURES.length;level.name=PICTURES[level.picture].name;return level;
   }
@@ -90,16 +92,16 @@
     function finishAttempt(){
       if(adminPreview())return;
       if(!activeAttemptKey||!st.attemptId)return;
-      try{const record=JSON.parse(localStorage.getItem(activeAttemptKey)||'null');if(record?.id===st.attemptId)localStorage.setItem(activeAttemptKey,JSON.stringify({...record,done:true}));}catch(_){}
+      try{const record=JSON.parse(progressStorage().getItem(activeAttemptKey)||'null');if(record?.id===st.attemptId)progressStorage().setItem(activeAttemptKey,JSON.stringify({...record,done:true}));}catch(_){}
     }
     function selectAttempt(L,fresh=false){
       const id=crypto.randomUUID();
       if(adminPreview())return id;
       if(!activeAttemptKey)return id;
       try{
-        const record=JSON.parse(localStorage.getItem(activeAttemptKey)||'null');
+        const record=JSON.parse(progressStorage().getItem(activeAttemptKey)||'null');
         if(!fresh&&record?.stage===L&&record?.done!==true&&isUuid(record.id))return record.id;
-        localStorage.setItem(activeAttemptKey,JSON.stringify({id,stage:L,done:false}));
+        progressStorage().setItem(activeAttemptKey,JSON.stringify({id,stage:L,done:false}));
       }catch(_){}
       return id;
     }
@@ -120,8 +122,8 @@
     const headScale=h=>h.owner===null?h.storageScale||1:(st.level.screwRadius||13)/13*st.view.zoom;
     const movesLeft=()=>Math.max(0,st.moveLimit+st.extraMoves-st.moves);
     const canTransfer=screw=>canUnscrew(st.level,screw)&&st.level.holes.some(h=>h!==screw.hole&&canSeatScrew(st.level,h,screw));
-    function pendingPurchase(L,kind){try{const id=localStorage.getItem(purchaseKey(L,kind));return /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id||'')?id:null;}catch(_){return null;}}
-    function savePurchase(L,kind,id){if(adminPreview())return true;try{if(id)localStorage.setItem(purchaseKey(L,kind),id);else localStorage.removeItem(purchaseKey(L,kind));return true;}catch(_){return false;}}
+    function pendingPurchase(L,kind){try{const id=progressStorage().getItem(purchaseKey(L,kind));return /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id||'')?id:null;}catch(_){return null;}}
+    function savePurchase(L,kind,id){if(adminPreview())return true;try{if(id)progressStorage().setItem(purchaseKey(L,kind),id);else progressStorage().removeItem(purchaseKey(L,kind));return true;}catch(_){return false;}}
     function addHoles(count){
       if(count<=st.extraHoles)return;
       while(st.extraHoles<count){st.level.holes.push({id:st.level.holes.length,x:0,y:100,owner:null,screw:null,extra:true});st.extraHoles++;}

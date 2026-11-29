@@ -18,7 +18,6 @@
    ['matgo','맞고','G'],['poker','세븐포커','G'],['roulette','룰렛','G'],['photo_ttang','포토땅따먹기','장']
   ]}
  ];
- const PUBLIC_GAMES=new Set(GROUPS[0].games.map(game=>game[0]));
  const GAME_LIST=GROUPS.flatMap(group=>group.games.map(game=>({id:game[0],name:game[1],unit:game[2],group:group.id})));
  const $=selector=>document.querySelector(selector);
  const container=$('#all-rankings-groups'),status=$('#all-rankings-status'),month=$('#all-rankings-month'),refreshButton=$('#all-rankings-refresh');
@@ -144,9 +143,9 @@
     authListener=sub.data?.subscription||sub;
    }
    if(!owner){
-    for(const game of GAME_LIST)if(!PUBLIC_GAMES.has(game.id))paint(game.id,null,game.group==='adult'?'adult':'member');
-    const errors=await retrieveIndividual(GROUPS[0].games.map(game=>game[0]),token);
-    if(token===requestId)status.textContent=errors?'일부 순위를 불러오지 못했어요. 새로고침해 주세요.':'함께하는 플레이 순위는 로그인 후 볼 수 있어요.';
+    for(const game of GAME_LIST)paint(game.id,null,'member');
+    status.textContent='오락실 순위는 로그인 후 볼 수 있어요.';
+    const login=document.createElement('a');login.href='/?auth=login&next=world';login.textContent='로그인';status.append(' ',login);
     return;
    }
    let data=null;

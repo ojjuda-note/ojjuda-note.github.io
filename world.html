@@ -119,7 +119,7 @@
 <script defer src="/shared/games/arcade-practice.js?v=20261127-tutorial-once1"></script>
 <script defer src="/shared/games/arcade-music.js?v=20261127-tearoom1"></script>
 <script defer src="/features/arcade/game-practice-menu.js?v=20261127-coach1"></script>
-<script src="/shared/games/world-game-assets.js?v=20261129-grandmaster-hints1" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20261129-guest-trial1" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261107-game-lifecycle1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
 <script src="/shared/games/game-challenges.js?v=20261110-admin-record-free1" defer></script>
@@ -139,7 +139,7 @@
 <script src="/app/world/world-navigation.js?v=20261126-theme1" defer></script>
 <script src="/app/world/world-pull-refresh.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/features/home/agit-hub.css?v=20261129-storeroom1">
-<script src="/features/home/agit-hub.js?v=20261129-storeroom1" defer></script>
+<script src="/features/home/agit-hub.js?v=20261129-guest-trial1" defer></script>
 <script type="module" src="/features/home/location-warmup.mjs?v=20261127-battery1"></script>
 <link rel="stylesheet" href="/features/home/agit-welcome.css?v=20261119-auto-theme1">
 <link rel="stylesheet" href="/features/home/entry-design.css?v=20261119-entry1">
@@ -161,7 +161,7 @@
 <script src="/games/sacheonseong/ranking.js?v=20261108-sacheonseong-200-stacks1" defer></script>
 <script src="/games/mole/ranking.js?v=20261117-arcade-score-repair1" defer></script>
 <script src="/shared/games/score-format.js?v=20261117-saetbyeol-growth1" defer></script>
-<script src="/shared/games/world-game-rankings.js?v=20261123-ranking-retry1" defer></script>
+<script src="/shared/games/world-game-rankings.js?v=20261129-guest-trial1" defer></script>
 <link rel="stylesheet" href="/park/world-park-notes.css?v=20261119-auto-theme1">
 <link rel="stylesheet" href="/park/card-grid.css?v=20261124-park-450" media="print" onload="this.media='all'">
 <script src="/park/world-park-notes.js?v=20261127-app-inbox1" defer></script>
@@ -169,11 +169,11 @@
 <!-- 서버 연결 도구 -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2" defer></script>
 <script src="/shared/games/admin-preview.js?v=20261111-shared-auth3" defer></script>
-<script src="/shared/auth/guest-access.js?v=20261106-source-folders1" defer></script>
+<script src="/shared/auth/guest-access.js?v=20261129-guest-trial1" defer></script>
 <script src="/shared/auth/guest-visits.js?v=20261106-source-folders1" defer></script>
 <script src="/shared/analytics/growth-attribution.js?v=20261121-campaign1" defer></script>
 <script src="/shared/analytics/site-usage.js?v=20261121-pajang-visits1" defer></script>
-<script src="/shared/games/guest-game-scores.js?v=20261117-arcade-score-repair1" defer></script>
+<script src="/shared/games/guest-game-scores.js?v=20261129-guest-trial1" defer></script>
 <script src="/shared/games/arcade-round-queue.js?v=20261117-arcade-score-repair1" defer></script>
 
 <link rel="stylesheet" href="note/notifications.css?v=20261127-app-inbox1">
@@ -407,7 +407,7 @@ function worldNavigationMarkup(side=false){
   return `<button type="button" class="${side?'navbtn':''}${selected?' on':''}" ${action}${selected?' aria-current="page"':''}>${ie(item.ic)}<span>${item.label}</span>${park?'':Uf(item.id)}</button>`;
  }).join('');
 }
-function AgitHub(){return window.OjjudaAgitHub?.markup($.settings,_r,undefined,{guest:!(D.online&&D.user?.id&&!D.parkGuest&&!D.user.is_anonymous)})||'<section class="agit-panel">아지트를 불러오는 중이에요.</section>';}
+function AgitHub(){return window.OjjudaAgitHub?.markup($.settings,_r,undefined,{guest:!isAgitMember()})||'<section class="agit-panel">아지트를 불러오는 중이에요.</section>';}
 function refreshAgitHub(){const host=z('#agit-hub-view');if(host&&g.tab==='hub')host.outerHTML=AgitHub();}
 function M(t){let e=z("#toast");e.textContent=t,e.classList.add("show"),clearTimeout(ud),ud=setTimeout(()=>e.classList.remove("show"),2800)}function ct(t,e){worldBoardScreenStop?.();worldBoardScreenStop=null;let o=z("#modal-root");g.lastFocus=document.activeElement,o.innerHTML=`<div class="modal-bg" data-act="bg-close"><div class="modal" role="dialog" aria-modal="true" aria-label="${w(e||"")}">${t}</div></div>`;if(o.querySelector("[data-world-board]"))o.firstElementChild.classList.add("world-board-screen","arcade-game-view");Sa(o);let r=o.querySelector("textarea,input,.btn.pri,button");r&&r.focus({preventScroll:!0})}function dt(){worldBoardScreenStop?.();worldBoardScreenStop=null;let t=z("#modal-root");Pr("video",t).forEach(e=>e.pause()),t.innerHTML="",g.lastFocus&&g.lastFocus.isConnected&&g.lastFocus.focus({preventScroll:!0})}function Tt(t,e,o){g.confirmFn=o,ct(`<div class="mhead"><h3>${w(t)}</h3></div><div class="mfoot"><button class="btn" data-act="close">취소</button><button class="btn pri" data-act="confirm-ok">${w(e)}</button></div>`,t)}function gd(){if(window.OjjudaThemes?.syncAppearance){window.OjjudaThemes.syncAppearance();return}let t=document.documentElement;t.dataset.accent="pink";window.matchMedia?.("(prefers-color-scheme: dark)").matches?t.dataset.theme="dark":delete t.dataset.theme}var hd='<svg class="logo-mark ojjuda-theme-logo ojjuda-service-logo" viewBox="-16 -16 544 544" width="32" height="32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M100 0H354Q369 0 381 12L499 130Q512 143 512 165V428Q512 512 428 512H84Q0 512 0 428V100Q0 0 100 0Z"/>  <path fill="#FFF" d="M346 37Q346 22 358 31L476 149Q485 161 470 161H395Q346 161 346 112Z"/>  <path d="M108 290Q256 420 404 290" fill="none" stroke="#FFF" stroke-width="60" stroke-linecap="round"/></svg>',Oo=(t=!1,e="div")=>(t?`<${e} class="brand ojjuda-service-brand"><button class="brand-home ojjuda-service-home" ${worldMainTab()==='park'?'data-park-action="feed" aria-label="오쭈다 공원 홈"':'data-act="tab" data-tab="hub" aria-label="오쭈다 아지트로 가기"'}>${hd}<span class="logo-word ojjuda-service-word">오쭈다<span class="logo-world ojjuda-service-name">${worldMainTab()==='park'?'공원':'아지트'}</span></span></button><button type="button" class="beta ojjuda-service-beta" data-act="feedback-open" aria-label="베타 · 오류 신고" aria-haspopup="dialog" title="오류 신고">베타</button></${e}>`:`<${e} class="brand">${hd}<span class="logo-word">오쭈다<span class="logo-world">아지트</span></span></${e}>`)+(!t?`<p class="ojjuda-copy ojjuda-copy--world">오늘 하루 어땠나요? 괜찮았나요</p>`:"");function maskWorldText(t){return window.OjjudaWordMask?.maskText(String(t??""),{words:(wordBase||Qm).filter(word=>!Fi.has(word)).concat(is),allow:wordAllowLoaded?ns:Hm})??String(t??"")}function qi(t){if(!t)return t;t.avatar={};t.room={id:"main",kind:"bedroom",name:"우리집",items:[]};t.rooms=[t.room];return t}function Ao(){return{v:1,me:{nick:"오쭈다",bio:"잠깐 쉬어가도 좋은 곳",mood:"😊",moodText:"오늘도 반가워요"},avatar:{},room:{id:"main",kind:"bedroom",name:"우리집",items:[]},diary:[],album:[],guestbook:[],intros:[],tvMedia:null,coins:0,econ2:!0,lastCheckin:null,owned:[],visits:{today:0,total:0,day:null},settings:{accent:"pink",theme:"system",defaultVis:"all",notify:{guestbook:!0,friend:!0,comment:!0}},friends:[],sent:[],blocked:[]}}function zi(){try{let t=localStorage.getItem(gr);if(t){let e=JSON.parse(t);if(e&&e.v===1)return e}}catch{}return null}function wu(){let t=zi()||Ao();return bd(t),t.econ2||(typeof t.coins=="number"&&(t.coins=Math.ceil(t.coins/10)),t.econ2=!0,setTimeout(()=>{try{I()}catch{}},0)),Array.isArray(t.friends)&&(t.friends=t.friends.map(qi)),Ma(t)}function bd(t){if(!t)return t;t.friends=Array.isArray(t.friends)?t.friends.filter(friend=>friend&&!/^f\d+$/.test(friend.id||"")):[];delete t.petBank;delete t.themeBackup;return t}var $=wu();$.blocked=$.blocked||[];var g={tab:"arcade",visiting:null,sec:"diary",albumFilter:"all",decoMode:"room",ptab:"floor",sel:null,drag:null,tapStart:null,visitPos:{gx:4,gy:6},visited:new Set,pendingFile:null,profileDraft:null,memOnly:!1,stageEdit:!1,place:null,placeT:null,ptap:null},yd=!0,$s=null;function xd(t){yd=t}function $d(t){$s=t}function Ti(){if(yd)try{localStorage.setItem(gr,JSON.stringify($,(t,e)=>t==="room"&&e===$.room?void 0:e))}catch{g.warned||(g.warned=!0,M("저장 공간이 부족해서 일부 변경이 저장되지 않았어요"))}$s&&$s()}function Fs(t){for(let e of Object.keys($))delete $[e];Object.assign($,t),$.econ2=!0,bd($),$.blocked=$.blocked||[],Array.isArray($.friends)&&($.friends=$.friends.map(qi)),Ma($)}function I(){clearTimeout(g.saveT),g.saveT=setTimeout(Ti,200)}window.addEventListener("pagehide",Ti);var La=()=>$.guestbook.filter(t=>!t.read&&!t.hidden).length;var vu="id,nickname,bio,mood,mood_text,avatar,room,visits_today,visits_total,visits_day,profile_photo_path",ks=()=>vu+(D.doorReady?",door_closed":"");async function Fd(){D.doorReady===void 0&&(D._doorP||(D._doorP=S.from("profiles").select("door_closed").limit(1).then(t=>{D.doorReady=!t.error}).catch(()=>{D.doorReady=!1})),await D._doorP)}var kd=t=>new Date(t).getTime(),ws=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10),je=()=>D.user.id;function Fe(t){if(t.error)throw t.error;return t.data}function Ri(t){return{today:t.visits_day===ws()&&t.visits_today||0,total:t.visits_total||0}}var vs=t=>({id:t.id,from:t.author_nick,authorId:t.author_id,fromMe:t.author_id===je(),text:t.body,secret:t.secret,reply:t.reply||"",hidden:t.hidden,read:t.is_read,at:kd(t.created_at)}),Es=t=>({from:t.author_nick,authorId:t.author_id,fromMe:t.author_id===je(),text:t.body}),P={loaded:!1,loading:null,at:0,friends:[],rel:new Map,incoming:[],outgoing:[],feed:[],results:null,q:""};async function ke(){
  syncWorldFriendOwner();
@@ -706,10 +706,10 @@ async function Oa(t,e,o){adminMutationPending++;t&&(t.disabled=!0);try{await e()
  Wt(button,async()=>{await mt("admin_set_first_visit_ju",{p_amount:amount});wt.first_visit_ju=amount;input.defaultValue=String(amount);},"첫 방문 선물을 "+amount.toLocaleString("ko-KR")+"쭈로 저장했어요");
 },"adm-limit"(t,e){let o=Math.max(0,Math.min(100,parseInt(z("#adm-limit").value,10)||0));Wt(e,async()=>{await U.setConfig("beta_charge_daily_limit",o),wt.beta_charge_daily_limit=o},`하루 ${o}번으로 바꿨어요`)}};document.addEventListener("change",t=>{if(t.target&&t.target.id==="adm-free"){let e=t.target.checked;Wt(null,async()=>{await U.setConfig("beta_free_charge",e),wt.beta_free_charge=e},e?"무료 충전을 켰어요":"무료 충전을 껐어요")}});document.addEventListener("submit",t=>{t.target.id==="adm-user-form"&&(t.preventDefault(),L.q=z("#adm-q").value.trim(),bt())});var F0="ojjuda-samsung-dark-tip",Is=()=>/SamsungBrowser/i.test(navigator.userAgent),fh=()=>!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);function Os(){return`<b>색이 이상하게 보이나요?</b> 삼성 인터넷의 다크 모드가 오쭈다 아지트의 색을 바꾸고 있어요.
   아래 메뉴 <b>≡</b> → <b>설정</b> → <b>실험실</b>(Labs) → <b>웹사이트 다크 테마 사용</b>을 켜주세요.
-  메뉴 이름은 버전마다 조금 다를 수 있어요. 안 보이면 메뉴의 <b>다크 모드</b>를 꺼도 돼요.`}function k0(t){if(!Is()||!t&&!fh())return;try{if(!t&&localStorage.getItem(F0))return}catch{}if(document.getElementById("browser-tip"))return;let e=document.createElement("div");e.id="browser-tip",e.setAttribute("role","note"),e.innerHTML=`<p>${Os()}</p><button type="button" class="btn sm pri" id="browser-tip-ok">알겠어요</button>`,document.body.appendChild(e),document.getElementById("browser-tip-ok").addEventListener("click",()=>{try{localStorage.setItem(F0,"1")}catch{}e.remove()})}var Go="0.76.0-beta";
+  메뉴 이름은 버전마다 조금 다를 수 있어요. 안 보이면 메뉴의 <b>다크 모드</b>를 꺼도 돼요.`}function k0(t){if(!Is()||!t&&!fh())return;try{if(!t&&localStorage.getItem(F0))return}catch{}if(document.getElementById("browser-tip"))return;let e=document.createElement("div");e.id="browser-tip",e.setAttribute("role","note"),e.innerHTML=`<p>${Os()}</p><button type="button" class="btn sm pri" id="browser-tip-ok">알겠어요</button>`,document.body.appendChild(e),document.getElementById("browser-tip-ok").addEventListener("click",()=>{try{localStorage.setItem(F0,"1")}catch{}e.remove()})}var Go="0.76.1-beta";
 const sectionReleases={
   hub:{name:'아지트',version:Go,manifest:'/version.json'},
-  arcade:{name:'오락실',version:'1.6.0',manifest:'/features/arcade/version.json'},
+  arcade:{name:'오락실',version:'1.6.1',manifest:'/features/arcade/version.json'},
   park:{name:'공원',version:'1.19.10',manifest:'/park/version.json'}
 };
 function releaseSection(){
@@ -1316,7 +1316,7 @@ document.addEventListener('click',event=>{
  if(action==='bd-lv'&&['chess','janggi'].includes(button.dataset.k))arcadeDifficultySave('board:'+button.dataset.k,value,boardDifficulties(button.dataset.k));
 },true);
 async function xn(t){
- if(window.OjjudaGuestAccess?.canPlay()===false)return;
+ if(!['festival','restaurants'].includes(t)&&window.OjjudaGuestAccess?.canPlay()===false)return;
  const exit=worldGameEntryGate(()=>xn(t));if(exit!==true)return exit;k=null;
  g.blLevel=arcadeDifficultyRead('billiards:'+(t||g.blKind||'carom4'),billiardsDifficulties);
  Ui(["ball","cue","cushion","pocket"]),t&&(g.blKind=t),dn(fn),Uo();
@@ -1789,7 +1789,7 @@ var Qp={"bd-open"(t){vn(t.v)},"bd-lv"(t){g.bdLevel=t.v,Tp(t.k)},"bd-side"(t){g.b
  }
  if(!window.OjjudaGuestScores)return {ok:false,reason:'unavailable'};
  return window.OjjudaGuestScores.submit(t,e,request.guestId||(request.guestId=crypto.randomUUID()));
-}async function ef(t){if(D.online&&D.user){let{data:r,error:a}=await S.rpc("community_game_ranking",{p_game:t});if(a)throw a;return r||[]}return window.OjjudaGuestScores?.ranking(t)||[]}var _r={solitaire:{name:"솔리테어",pinInRanking:true,emoji:"♠",unit:"초",rankingBasis:"difficulty_time",bg:"#E6EDE0",how:"카드를 A부터 K까지 미션칸에 모아요. 초보 1장·보통 3장, 길게 누르면 묶음 이동."},group:{name:"그룹",emoji:"👥",unit:"",bg:"#E6EDE0",test:true,memberOnly:true,how:"그룹을 만들고 가입을 승인해요. 우리끼리 글·사진·동영상과 약속·여행계획을 나눠요."},festival:{name:"축제일정",emoji:"📅",unit:"",bg:"#E8EEDD",test:true,how:"전국 지역축제·대학축제·영화제·박람회를 지도와 캘린더로 확인해요. 지역과 날짜로 골라 보고 관심 행사를 저장해요."},restaurants:{name:"인증맛집",emoji:"🍽️",unit:"",bg:"#E6EDE7",test:true,how:"내 위치에서 가까운 미쉐린·블루리본 선정과 우체국 추천 맛집을 찾아요. 음식 종류·지역별로 고르고 지도와 출처를 확인해요."},archery:{name:"바람의 궁수",emoji:"🏹",unit:"점",rankingBasis:"stage_score",bg:"#E3ECE0",how:"누른 채 조준하고 손을 떼면 발사해요. 10초 뒤에는 자동 발사! 장비에 따라 0.5~2초간 찾아오는 조준 안정 순간을 노려 보세요."},onecard:{name:"원카드",emoji:"▦",unit:"연승",rankingBasis:"current_streak",bg:"#F4EFE6",how:"같은 색이나 숫자를 내고 손의 카드를 먼저 없애요. 항상 5명, 빈자리는 컴퓨터가 채워요. 로그인한 컴퓨터·온라인 대전을 함께 기록하고 이번 달 최고 연승으로 순위를 정해요."},bang:{name:"뱅!",emoji:"🤠",unit:"연승",rankingBasis:"current_streak",bg:"#D9C195",how:"4~7명이 각자 접속해서 정체를 숨기고 대결해요. 이번 달 최고 연승으로 순위를 정하며, 패배·기권하면 현재 연승은 0부터 다시 세요."},sacheonseong:{name:"사천성",emoji:"🀄",unit:"초",rankingBasis:"stage_time",bg:"#E3ECE0",how:"같은 그림의 패 두 개를 가로·세로로 연결해요. 두 번까지 꺾을 수 있어요. 총 200단계, 십자·계단·고리 등 다양한 모양과 여러 층으로 진행해요. 같은 그림 2장과 4장을 섞어 배치해요. 최고 완료 단계가 우선이고, 같은 단계는 가장 짧은 시간으로 순위를 정해요."},roulette:{name:"룰렛",age:19,emoji:"🎡",unit:"G",rankingBasis:"best_round_gain",bg:"#DDECE5",how:"컴퓨터 대전과 최대 4명의 온라인 대전을 골라요. 온라인은 첫 시작 후 30초에 마감하고, 모두 시작하면 바로 돌아요."},poker:{name:"세븐포커",age:19,emoji:"♠️",unit:"골드",bg:"#E3ECE0",how:"2~4명이 함께하는 세븐포커. 방 코드로 참여하고, 7장 중 가장 좋은 5장으로 승부해요. 컴퓨터 연습도 가능해요. 월간 순위는 한 판에서 골드가 가장 많이 늘어난 기록을 비교해요."},mines:{name:"지뢰찾기",emoji:"🚩",unit:"초",rankingBasis:"difficulty_time",bg:"#EEF1FF",how:"숫자를 보고 지뢰 없는 칸을 모두 열어요. 8개 난이도와 커스텀 · 길게 눌러 깃발 · 두 손가락으로 확대"},saetbyeol:{name:"샛별키우기",emoji:"⭐",unit:"점",bg:"#F3E8FF",how:"작은 불씨를 키워 별로 진화해요. 진화·강화·기억 수집으로 성장 점수를 올려요."},ttang:{name:"월드땅따먹기",emoji:"🟣",unit:"연승",rankingBasis:"current_streak",bg:"#DDC9F5",how:"친구와 각자 폰으로 땅을 넓히며 대결해요."},photo_ttang:{name:"포토땅따먹기",age:19,emoji:"🖼️",unit:"단계",bg:"#DDC9F5",how:"혼자 땅을 넓혀 가려진 사진을 공개해요."},mole:{name:"두더지 잡기",emoji:"🔨",unit:"점",rankingBasis:"mole_grid_score",bg:"#BFE8C4",how:"3×3부터 6×6까지 선택해 7종 두더지를 잡아요. 구멍이 많을수록 여러 마리가 함께 나와요. 순위는 큰 판을 우선하고 같은 크기는 점수순이에요. 금색 +3점 · 폭탄 -2점"},runner:{name:"쭈달리기",emoji:"🌊",unit:"점",bg:"#B9EAF1",how:"해마와 함께하는 16:9 바닷속 질주! JUMP로 2단 점프, SLIDE로 급강하하세요. 1300 속도에 도달하면 가운데 회오리로 빨려 들어가 새로운 심해 코스가 열려요. 2·3층 발판을 뛰어오르고 슬라이드로 아래층에 내려오며 끊긴 길과 위험한 장애물을 피하세요. 속도는 무제한! 1300씩 더 빨라질 때마다 새 막이 시작되고, 300씩 빨라질 때마다 장애물과 코스가 촘촘해져요. 빠른 상어와 1초간 시야를 가리는 오징어 먹물도 조심하세요. 진주를 연속으로 12개 모으면 피버가 시작돼요. 하트를 잃으면 콤보 보너스가 사라지고, 마지막 하트에서는 거리와 모은 진주 점수가 기록돼요."},stacker:{name:"탑 쌓기",emoji:"🏗️",unit:"층",bg:"#F3E8FF",how:"좌우로 움직이는 블록을 눌러서 멈춰요. 아래 블록과 겹친 만큼만 남아요. 딱 맞추면 퍼펙트!"},breakout:{name:"벽돌깨기",emoji:"🎾",unit:"점",bg:"#1F2238",how:"흰색 ?는 공 2배·10배(최대 100개) 또는 관통, 노란색 ?는 받침대 확대 또는 공 속도 −10%, 검은색 ?는 받침대 축소, 공 속도 +10%, 마지막으로 받침대에 닿은 공 하나만 남기기 중 하나예요. 내용은 먹으면 드러나요. 검은 상자는 30% 느리게 떨어져요. 관통은 판에 2번 튕기면 끝. 숫자 벽돌은 2회, ∞는 무적."},spot:{name:"틀린그림찾기",emoji:"🔎",unit:"장",rankingBasis:"picture_clears",bg:"#EEF1FF",how:"하트 3개로 1분 안에 그림마다 다른 곳 6개 또는 10개를 찾아요. 힌트와 30초 연장은 각각 1 ZU예요."},screw: { name: '나사 풀기', emoji: '🔩', unit: '점', bg: '#F6E9DD', how: '박스형은 물건을 돌려 분해하며 같은 색 나사 3개를 상자에 모아요. 평면형은 나사를 선택해 빈 구멍에 옮겨 끼워요. 조각난 철판은 남은 나사를 축으로 회전하고 서로 부딪히거나 걸려요. 나사를 모두 옮겨 아래로 떨어뜨리면 그림이 드러나요.' }},Z=360,he=540,R=null;function Ut(t,e,o,r,a,i){i=Math.min(i,r/2,a/2),t.beginPath(),t.moveTo(e+i,o),t.arcTo(e+r,o,e+r,o+a,i),t.arcTo(e+r,o+a,e,o+a,i),t.arcTo(e,o+a,e,o,i),t.arcTo(e,o,e+r,o,i),t.closePath()}function X(t,e,o,r,a){t.beginPath(),t.ellipse(e,o,r,a,0,0,Math.PI*2)}function af(t,e,o,r){t.fillStyle="#F2B84B",X(t,e,o+1.5,r,r),t.fill(),t.fillStyle="#FFD37A",X(t,e,o,r,r),t.fill(),t.fillStyle="#8C5A1E",t.font=`bold ${Math.round(r*1.1)}px sans-serif`,t.textAlign="center",t.textBaseline="middle",t.fillText("ZU",e,o+.5),t.textBaseline="alphabetic"}function Br(t,e,o,r="left",a="#2E3358"){t.fillStyle=a,t.font="bold 18px sans-serif",t.textAlign=r,t.fillText(e,o,38)}var worldGameAssetRequest=0;
+}async function ef(t){if(D.online&&D.user){let{data:r,error:a}=await S.rpc("community_game_ranking",{p_game:t});if(a)throw a;return r||[]}return []}var _r={solitaire:{name:"솔리테어",pinInRanking:true,emoji:"♠",unit:"초",rankingBasis:"difficulty_time",bg:"#E6EDE0",how:"카드를 A부터 K까지 미션칸에 모아요. 초보 1장·보통 3장, 길게 누르면 묶음 이동."},group:{name:"그룹",emoji:"👥",unit:"",bg:"#E6EDE0",test:true,memberOnly:true,how:"그룹을 만들고 가입을 승인해요. 우리끼리 글·사진·동영상과 약속·여행계획을 나눠요."},festival:{name:"축제일정",emoji:"📅",unit:"",bg:"#E8EEDD",test:true,how:"전국 지역축제·대학축제·영화제·박람회를 지도와 캘린더로 확인해요. 지역과 날짜로 골라 보고 관심 행사를 저장해요."},restaurants:{name:"인증맛집",emoji:"🍽️",unit:"",bg:"#E6EDE7",test:true,how:"내 위치에서 가까운 미쉐린·블루리본 선정과 우체국 추천 맛집을 찾아요. 음식 종류·지역별로 고르고 지도와 출처를 확인해요."},archery:{name:"바람의 궁수",emoji:"🏹",unit:"점",rankingBasis:"stage_score",bg:"#E3ECE0",how:"누른 채 조준하고 손을 떼면 발사해요. 10초 뒤에는 자동 발사! 장비에 따라 0.5~2초간 찾아오는 조준 안정 순간을 노려 보세요."},onecard:{name:"원카드",emoji:"▦",unit:"연승",rankingBasis:"current_streak",bg:"#F4EFE6",how:"같은 색이나 숫자를 내고 손의 카드를 먼저 없애요. 항상 5명, 빈자리는 컴퓨터가 채워요. 로그인한 컴퓨터·온라인 대전을 함께 기록하고 이번 달 최고 연승으로 순위를 정해요."},bang:{name:"뱅!",emoji:"🤠",unit:"연승",rankingBasis:"current_streak",bg:"#D9C195",how:"4~7명이 각자 접속해서 정체를 숨기고 대결해요. 이번 달 최고 연승으로 순위를 정하며, 패배·기권하면 현재 연승은 0부터 다시 세요."},sacheonseong:{name:"사천성",emoji:"🀄",unit:"초",rankingBasis:"stage_time",bg:"#E3ECE0",how:"같은 그림의 패 두 개를 가로·세로로 연결해요. 두 번까지 꺾을 수 있어요. 총 200단계, 십자·계단·고리 등 다양한 모양과 여러 층으로 진행해요. 같은 그림 2장과 4장을 섞어 배치해요. 최고 완료 단계가 우선이고, 같은 단계는 가장 짧은 시간으로 순위를 정해요."},roulette:{name:"룰렛",age:19,emoji:"🎡",unit:"G",rankingBasis:"best_round_gain",bg:"#DDECE5",how:"컴퓨터 대전과 최대 4명의 온라인 대전을 골라요. 온라인은 첫 시작 후 30초에 마감하고, 모두 시작하면 바로 돌아요."},poker:{name:"세븐포커",age:19,emoji:"♠️",unit:"골드",bg:"#E3ECE0",how:"2~4명이 함께하는 세븐포커. 방 코드로 참여하고, 7장 중 가장 좋은 5장으로 승부해요. 컴퓨터 연습도 가능해요. 월간 순위는 한 판에서 골드가 가장 많이 늘어난 기록을 비교해요."},mines:{name:"지뢰찾기",emoji:"🚩",unit:"초",rankingBasis:"difficulty_time",bg:"#EEF1FF",how:"숫자를 보고 지뢰 없는 칸을 모두 열어요. 8개 난이도와 커스텀 · 길게 눌러 깃발 · 두 손가락으로 확대"},saetbyeol:{name:"샛별키우기",emoji:"⭐",unit:"점",bg:"#F3E8FF",how:"작은 불씨를 키워 별로 진화해요. 진화·강화·기억 수집으로 성장 점수를 올려요."},ttang:{name:"월드땅따먹기",emoji:"🟣",unit:"연승",rankingBasis:"current_streak",bg:"#DDC9F5",how:"친구와 각자 폰으로 땅을 넓히며 대결해요."},photo_ttang:{name:"포토땅따먹기",age:19,emoji:"🖼️",unit:"단계",bg:"#DDC9F5",how:"혼자 땅을 넓혀 가려진 사진을 공개해요."},mole:{name:"두더지 잡기",emoji:"🔨",unit:"점",rankingBasis:"mole_grid_score",bg:"#BFE8C4",how:"3×3부터 6×6까지 선택해 7종 두더지를 잡아요. 구멍이 많을수록 여러 마리가 함께 나와요. 순위는 큰 판을 우선하고 같은 크기는 점수순이에요. 금색 +3점 · 폭탄 -2점"},runner:{name:"쭈달리기",emoji:"🌊",unit:"점",bg:"#B9EAF1",how:"해마와 함께하는 16:9 바닷속 질주! JUMP로 2단 점프, SLIDE로 급강하하세요. 1300 속도에 도달하면 가운데 회오리로 빨려 들어가 새로운 심해 코스가 열려요. 2·3층 발판을 뛰어오르고 슬라이드로 아래층에 내려오며 끊긴 길과 위험한 장애물을 피하세요. 속도는 무제한! 1300씩 더 빨라질 때마다 새 막이 시작되고, 300씩 빨라질 때마다 장애물과 코스가 촘촘해져요. 빠른 상어와 1초간 시야를 가리는 오징어 먹물도 조심하세요. 진주를 연속으로 12개 모으면 피버가 시작돼요. 하트를 잃으면 콤보 보너스가 사라지고, 마지막 하트에서는 거리와 모은 진주 점수가 기록돼요."},stacker:{name:"탑 쌓기",emoji:"🏗️",unit:"층",bg:"#F3E8FF",how:"좌우로 움직이는 블록을 눌러서 멈춰요. 아래 블록과 겹친 만큼만 남아요. 딱 맞추면 퍼펙트!"},breakout:{name:"벽돌깨기",emoji:"🎾",unit:"점",bg:"#1F2238",how:"흰색 ?는 공 2배·10배(최대 100개) 또는 관통, 노란색 ?는 받침대 확대 또는 공 속도 −10%, 검은색 ?는 받침대 축소, 공 속도 +10%, 마지막으로 받침대에 닿은 공 하나만 남기기 중 하나예요. 내용은 먹으면 드러나요. 검은 상자는 30% 느리게 떨어져요. 관통은 판에 2번 튕기면 끝. 숫자 벽돌은 2회, ∞는 무적."},spot:{name:"틀린그림찾기",emoji:"🔎",unit:"장",rankingBasis:"picture_clears",bg:"#EEF1FF",how:"하트 3개로 1분 안에 그림마다 다른 곳 6개 또는 10개를 찾아요. 힌트와 30초 연장은 각각 1 ZU예요."},screw: { name: '나사 풀기', emoji: '🔩', unit: '점', bg: '#F6E9DD', how: '박스형은 물건을 돌려 분해하며 같은 색 나사 3개를 상자에 모아요. 평면형은 나사를 선택해 빈 구멍에 옮겨 끼워요. 조각난 철판은 남은 나사를 축으로 회전하고 서로 부딪히거나 걸려요. 나사를 모두 옮겨 아래로 떨어뜨리면 그림이 드러나요.' }},Z=360,he=540,R=null;function Ut(t,e,o,r,a,i){i=Math.min(i,r/2,a/2),t.beginPath(),t.moveTo(e+i,o),t.arcTo(e+r,o,e+r,o+a,i),t.arcTo(e+r,o+a,e,o+a,i),t.arcTo(e,o+a,e,o,i),t.arcTo(e,o,e+r,o,i),t.closePath()}function X(t,e,o,r,a){t.beginPath(),t.ellipse(e,o,r,a,0,0,Math.PI*2)}function af(t,e,o,r){t.fillStyle="#F2B84B",X(t,e,o+1.5,r,r),t.fill(),t.fillStyle="#FFD37A",X(t,e,o,r,r),t.fill(),t.fillStyle="#8C5A1E",t.font=`bold ${Math.round(r*1.1)}px sans-serif`,t.textAlign="center",t.textBaseline="middle",t.fillText("ZU",e,o+.5),t.textBaseline="alphabetic"}function Br(t,e,o,r="left",a="#2E3358"){t.fillStyle=a,t.font="bold 18px sans-serif",t.textAlign=r,t.fillText(e,o,38)}var worldGameAssetRequest=0;
 Qp['bd-hint-retry']=()=>{
  if(!E?.hints?.failed||!jgHintTurn(E))return;
  E.hints.position=null;Je();
@@ -1924,6 +1924,7 @@ function Al(t,options={}){
   });
   return;
  }
+ if(!['festival','restaurants'].includes(t))window.OjjudaGuestAccess?.beginVisit?.();
  if(t==="festival"){
   if(!window.OjjudaFestivalSchedule){M("축제일정을 불러오지 못했어요. 다시 눌러 주세요.");return;}
   const owner=D.online?D.user?.id:null;
@@ -1943,7 +1944,7 @@ function Al(t,options={}){
    return vl('sacheonseong_tool_buy',{p_kind:kind,p_request_id:requestId,p_run_id:runId,p_stage:stage},worldRewardRequest());
   },onRanking:async(stage)=>{
    if(!authorized())throw Error('stale');const game=stage===0?'sacheonseong':window.OjjudaSacheonseongRanking.game(stage);
-   if(!owner)return window.OjjudaGuestScores?.ranking(game,'month')||[];
+   if(!owner)return [];
    const {data,error}=await S.rpc('community_game_monthly_ranking',{p_game:game});if(error)throw error;return data||[];
   },onScore:async(stage,score,runId,completedAt)=>{
    const game=window.OjjudaSacheonseongRanking.game(stage);
@@ -2197,10 +2198,10 @@ function screwStageStorageKey(mode,remembered=false){
 }
 function screwUnlockedStage(mode){
  if(window.OjjudaAdminPreview?.isEnabled?.()===true)return SCREW_STAGE_LIMIT;
- try{const level=Number(localStorage.getItem(screwStageStorageKey(mode)));return Number.isInteger(level)&&level>=1&&level<=SCREW_STAGE_LIMIT?level:1}catch{return 1}
+ try{const level=Number((window.OjjudaGuestAccess?.progressStorage?.()??localStorage).getItem(screwStageStorageKey(mode)));return Number.isInteger(level)&&level>=1&&level<=SCREW_STAGE_LIMIT?level:1}catch{return 1}
 }
 function screwRememberedStage(mode){
- try{const level=Number(localStorage.getItem(screwStageStorageKey(mode,true)));return Number.isInteger(level)&&level>=1?Math.min(level,screwUnlockedStage(mode)):screwUnlockedStage(mode)}catch{return screwUnlockedStage(mode)}
+ try{const level=Number((window.OjjudaGuestAccess?.progressStorage?.()??localStorage).getItem(screwStageStorageKey(mode,true)));return Number.isInteger(level)&&level>=1?Math.min(level,screwUnlockedStage(mode)):screwUnlockedStage(mode)}catch{return screwUnlockedStage(mode)}
 }
 function screwStagesMarkup(mode,page=0){
  const unlocked=screwUnlockedStage(mode),maxPage=Math.ceil(SCREW_STAGE_LIMIT/SCREW_STAGE_PAGE_SIZE)-1;
@@ -2502,7 +2503,7 @@ function arcadeRankingMonth(now=Date.now()){return new Date(now+8*60*60*1000).to
 async function worldMonthlyRanking(game){
  let rows;
  if(D.online&&D.user){const response=await S.rpc('community_game_monthly_ranking',{p_game:game});if(response.error)throw response.error;rows=response.data;}
- else if(window.OjjudaGuestScores?.ranking)rows=await window.OjjudaGuestScores.ranking(game,'month');
+ else if(!D.user)throw new Error('member_required');
  else throw new Error('ranking_unavailable');
  if(!Array.isArray(rows))throw new Error('ranking_unavailable');
  return rows;
@@ -3237,7 +3238,7 @@ async function om(t,e){
   if(binding!==worldAuthBinding||client!==S)return;
   // A provisional empty initial session cannot replace a persisted member.
   if(event==="INITIAL_SESSION"&&!session?.user)return;
-  const sequence=++worldAuthEvent,user=session?.user||null,previousId=D.user?.id||null;
+  const sequence=++worldAuthEvent,user=session?.user?.is_anonymous?null:session?.user||null,previousId=D.user?.id||null;
   const changed=previousId!==(user?.id||null);
   // Invalidate synchronously: a resolved profile promise may run before this
   // callback's deferred UI work. Same-account refreshes keep a valid load alive.
@@ -3251,7 +3252,7 @@ async function om(t,e){
   setTimeout(()=>{
    if(sequence!==worldAuthEvent||binding!==worldAuthBinding)return;
    if(!user){
-    if(event!=="SIGNED_OUT"&&event!=="INITIAL_SESSION")return;
+    if(event!=="SIGNED_OUT"&&event!=="INITIAL_SESSION"&&!session?.user?.is_anonymous)return;
     clearWorldAdminView();
     if(Tr){if(!D.leaving)location.reload();return;}
     if(D.parkGuest&&bm)return;
@@ -3276,7 +3277,7 @@ async function om(t,e){
   if(ga||Tr||D.user)return;
   browse&&!ui?enterWorldGuest(t):nr(ui?"forgot":"login");return;
  }
- if(data?.session?.user){
+ if(data?.session?.user&&!data.session.user.is_anonymous){
   if(ui){D.user=data.session.user;worldAuthRecoveryOwner=D.user.id;nr("reset");}
   else await Un(data.session.user,worldAuthEpoch);
  }else if(!ga&&!Tr)browse&&!ui?enterWorldGuest(t):nr(ui?"forgot":"login");
@@ -3711,7 +3712,7 @@ function notifyStreakSaved(owner){if(!adminGamePreviewActive()&&owner&&D.online&
 function newPracticeStreakRound(mode){return !adminGamePreviewActive()&&mode==='ai'&&D.online&&D.user?.id?{id:crypto.randomUUID(),owner:D.user.id,saved:false,pending:false}:null;}
 async function savePracticeStreak(session,winner){
  if(session?.hints||adminGamePreviewActive())return;
- if(winner&&session&&!session.owner)window.OjjudaGuestAccess?.finished();
+ if(winner!=null&&session&&!session.owner)window.OjjudaGuestAccess?.finished();
  const round=session?.streakRound;
  if(!round||round.saved||round.pending||!D.online||D.user?.id!==round.owner)return;
  if(!winner)return;
@@ -3777,7 +3778,7 @@ let chachaRushPortalPromise = null;
 const chachaRushPortal = {
  async open() {
   try {
-   chachaRushPortalPromise ??= import('/shared/games/chacha-rush-portal.js?v=20261127-arcade-practice1').then(({installChachaRushPortal}) => installChachaRushPortal({
+   chachaRushPortalPromise ??= import('/shared/games/chacha-rush-portal.js?v=20261129-guest-trial1').then(({installChachaRushPortal}) => installChachaRushPortal({
     currentOwner:()=>worldRewardOwner(),
     onReturn:()=>{if(worldMainTab()!=='arcade')sr.tab({tab:'arcade'});history.replaceState(history.state,'',worldGameCloseUrl());},
     submitScore:(score,round,onSettled)=>worldArcadeRound('chacha_rush',score,round,onSettled),
@@ -4055,6 +4056,7 @@ sr.tab=function(action){
  g.tab='hub';g.visiting=null;g.visitData=null;g.sel=null;
  H();window.scrollTo(0,0);void syncAgitParkMission();
 };
+function isAgitMember(){return !!(D.online&&D.user?.id&&!D.parkGuest&&!D.user.is_anonymous);}
 function agitProgressKey(owner){return 'ojjuda-agit-progress-v1:'+owner;}
 function readAgitProgress(owner){
  try{return JSON.parse(localStorage.getItem(agitProgressKey(owner))||'null');}catch{return null;}
@@ -4134,6 +4136,7 @@ function updateAgitProgress(changed){
  return flushAgitProgress();
 }
 function markAgitPageVisit(id){
+ if(!isAgitMember())return null;
  const hub=window.OjjudaAgitHub;
  if(hub?.visitTarget()?.id===id)return updateAgitProgress(hub.complete($.settings,'visit'));
  return null;
@@ -4162,6 +4165,7 @@ function navigateAgitPage(url,pending){
  void Promise.resolve(pending).then(depart,depart);
 }
 function agitMissionStillCurrent(id){
+ if(!isAgitMember())return false;
  if(window.OjjudaAgitHub?.missions().includes(id))return true;
  refreshAgitHub();M('오늘의 미션이 새로 바뀌었어요.');return false;
 }
@@ -4171,6 +4175,7 @@ sr['agit-stamp']=function(){
  if(changed)M('오늘의 방문 도장을 찍었어요!');
 };
 sr['agit-play']=function(action){
+ if(!isAgitMember())return;
  const hub=window.OjjudaAgitHub,game=hub?.recommended(_r);
  if(!game||game.id!==action.v)return;
  updateAgitProgress(hub.complete($.settings,'recommend'));
@@ -4195,6 +4200,7 @@ sr['agit-fan']=function(action,element,event){
  navigateAgitPage('/features/fanpages/index.html',pending);
 };
 sr['agit-visit']=function(){
+ if(!isAgitMember())return;
  const target=window.OjjudaAgitHub?.visitTarget();if(!target)return;
  if(target.id==='fanpages'){navigateAgitPage('/features/fanpages/index.html',markAgitPageVisit('fanpages'));return;}
  sr['agit-daily']({v:target.id});
@@ -4227,6 +4233,7 @@ sr['agit-task']=function(action){
  if(id==='visit')return sr['agit-visit']();
 };
 sr['agit-quiz-answer']=function(action){
+ if(!isAgitMember())return;
  if(g.agitPuzzle?.id!=='trivia')return;
  const correct=Number(action.v)===window.OjjudaAgitHub?.trivia(g.agitPuzzle.date)[2];
  if(correct)return finishAgitPuzzle('trivia');
@@ -4253,6 +4260,7 @@ sr['agit-baseball-backspace']=function(){
 };
 sr['agit-baseball-clear']=function(){if(g.agitPuzzle?.id==='baseball')updateAgitBaseballDigits('');};
 sr['agit-solve']=function(){
+ if(!isAgitMember())return;
  const hub=window.OjjudaAgitHub,active=g.agitPuzzle,input=z('#agit-puzzle-answer');
  if(!active||!input||active.date!==hub?.kstDate())return finishAgitPuzzle(active?.id);
  const value=input.value.trim(),feedback=z('#agit-puzzle-panel .agit-puzzle-feedback');

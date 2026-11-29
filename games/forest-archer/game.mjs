@@ -34,6 +34,8 @@ const ANIMAL_NAMES = Object.freeze({rabbit:"토끼",wildcat:"살쾡이",deer:"�
 const defaults = () => ({version:1,launchEpoch:LAUNCH_EPOCH,stageCatalog:STAGE_CATALOG,firearmCatalog:FIREARM_CATALOG,coins:0,coinExchangeReceipts:[],clayCredits:0,stabilizers:0,coachEnabled:true,bow:0,arrow:0,bullet:0,eventGun:20,eventBest:0,eventBestByLevel:{},eventPlays:0,mainRounds:0,ownedBows:[0],ownedArrows:[0],ownedBullets:[],scopedBows:[],scopeLoadouts:{},laserLoadouts:{},unlocked:1,lastStage:1,best:{},sound:true,shots:0,hits:0});
 // Older saves marked every mission as unlocked. Only passing scores establish
 // progress; neither a selected mission nor a completed-but-failed round does.
+
+function progressStorage(){return globalThis.window?.parent?.OjjudaGuestAccess?.progressStorage?.() ?? localStorage;}
 function unlockedStage(best){
   let next=1;
   while(next<STAGES.length&&Number.isFinite(best[next])&&best[next]>=STAGES[next-1].goal)next++;
@@ -90,12 +92,12 @@ function bowLaserRefund(raw){
 function removeTestSaves(){
   const keys=new Set([...([1,2,3,4].map(version=>`forest-archer-progress-v${version}`)),'forest-archer-progress-single-v4']);
   try{
-    for(let i=0;i<localStorage.length;i++){
-      const key=localStorage.key(i);
+    for(let i=0;i<progressStorage().length;i++){
+      const key=progressStorage().key(i);
       if(/^forest-archer-ammo-(?:pending|recovery)-v[1234]:/.test(key||'')||/^forest-archer-coin-exchange-v1:/.test(key||''))keys.add(key);
     }
   }catch{}
-  for(const key of keys){try{localStorage.removeItem(key);}catch{}}
+  for(const key of keys){try{progressStorage().removeItem(key);}catch{}}
 }
 function migrateLegacyGuns(raw){
   if(raw.firearmCatalog===FIREARM_CATALOG)return raw;
@@ -119,8 +121,8 @@ function migrateLegacyGuns(raw){
 function loadProgress(){
   if(!adminPreview)removeTestSaves();
   try {
-    const current = localStorage.getItem(SAVE_KEY);
-    const stored = JSON.parse(current ?? localStorage.getItem(PREVIOUS_SAVE_KEY) ?? 'null');
+    const current = progressStorage().getItem(SAVE_KEY);
+    const stored = JSON.parse(current ?? progressStorage().getItem(PREVIOUS_SAVE_KEY) ?? 'null');
     if (current === null && stored?.launchEpoch === LAUNCH_EPOCH && stored.stageCatalog === 'missions-220-v1') {
       const oldBest = stored.best || {};
       stored.best = Object.fromEntries(STAGES.filter(stage => Number.isFinite(oldBest[stage.recordId]))
@@ -181,7 +183,7 @@ function save(){
   if(adminPreview){$('saveStatus').textContent='관리자 체험 · 실제 기록과 코인은 저장되지 않아요';$('saveFooter').classList.add('visually-hidden');return true;}
   let exchangeChanged=false;
   try{
-    const saved=localStorage.getItem(SAVE_KEY);
+    const saved=progressStorage().getItem(SAVE_KEY);
     let stored=null;
     // Malformed old saves already load as fresh progress; they must not block
     // saving that recovery. Storage access failures still stop the write.
@@ -191,7 +193,7 @@ function save(){
     // The credit and removal of the old bow records commit together. Keep the
     // pending credit on a failed write, so a retry cannot lose or repeat it.
     const next=pendingBowLaserRefund?{...progress,coins:clamp(progress.coins+pendingBowLaserRefund,0,1e8)}:progress;
-    localStorage.setItem(SAVE_KEY,JSON.stringify(next));
+    progressStorage().setItem(SAVE_KEY,JSON.stringify(next));
     if(pendingBowLaserRefund){progress.coins=next.coins;pendingBowLaserRefund=0;$('coinCount').textContent=formatCoins(progress.coins);}
     persistence=true;
   }catch{persistence=false;}

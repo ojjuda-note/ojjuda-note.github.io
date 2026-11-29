@@ -9,6 +9,8 @@ import {CHARACTER_GUIDES} from './character-guides.js?v=20261030-bang-characters
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function progressStorage(){return globalThis.window?.parent?.OjjudaGuestAccess?.progressStorage?.() ?? localStorage;}
 const SAVE='ojjuda-bang-practice-v1';
 let soloLobby=true,currentHint=null,currentHintContext=null,hintBusy=false;
 const hintPurchase=createHintPurchase({storage:()=>localStorage,request:body=>online.request(body)});
@@ -26,11 +28,11 @@ let settings={count:5,role:'random',character:'random'},saved=null;
 let tutorial=null,tutorialOrigin=null,tutorialDone=false,tutorialFocusStep=-1,practicePreview=null;
 try{tutorialDone=localStorage.getItem('bang-tutorial-complete')==='1';}catch{}
 // A new visit starts a new practice round; sound, speed and purchases are separate.
-try{localStorage.removeItem(SAVE);sound=localStorage.getItem('bang-sound')==='1';fast=localStorage.getItem('bang-fast')==='1';}catch{}
+try{progressStorage().removeItem(SAVE);sound=localStorage.getItem('bang-sound')==='1';fast=localStorage.getItem('bang-fast')==='1';}catch{}
 
 function toast(text){$('#toast').textContent=text;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2600);}
-function save(){if(tutorial||online.playing)return;try{localStorage.setItem(SAVE,JSON.stringify(game.s));saved=game.s;}catch{toast('이 브라우저에서는 자동 저장을 사용할 수 없어요.');}}
-function clearPractice(){saved=null;try{localStorage.removeItem(SAVE);}catch{}}
+function save(){if(tutorial||online.playing)return;try{progressStorage().setItem(SAVE,JSON.stringify(game.s));saved=game.s;}catch{toast('이 브라우저에서는 자동 저장을 사용할 수 없어요.');}}
+function clearPractice(){saved=null;try{progressStorage().removeItem(SAVE);}catch{}}
 let audioCtx,audioNoise;
 function sfx(kind='tap'){
  if(!sound)return;

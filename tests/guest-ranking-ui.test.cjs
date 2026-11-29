@@ -38,23 +38,18 @@ world=world.slice(0,boot)+`window.guestFixture={submit:tf,ranking:ef,open:Al,log
     throw error;
   }
   const ranking=await page.evaluate(()=>guestFixture.ranking('breakout'));
-  assert.deepEqual(ranking,[{nick:'손님',score:20,me:true,source:'guest_record'}],'the World ranking reader preserves the guest identity');
-  const daily=await page.evaluate(()=>calls.find(c=>c.name==='guest_game_ranking'));
-  assert.equal(daily.args.p_game,'breakout');assert.equal(daily.args.p_period,'day');assert.equal(daily.guest,true);
-  // Rankings moved out of the game-entry accordion. Current score results use
-  // the guest's monthly ranking before and after saving the finished round.
+  assert.deepEqual(ranking,[]);
   await page.evaluate(()=>guestFixture.open('mole'));
   await page.locator('#gov .game-entry').waitFor();
   await page.evaluate(()=>guestFixture.finish(20));
   const result=page.locator('#gov .game-result-card[data-result-game="mole"]');
   await result.waitFor();
-  assert.equal(await result.locator('.game-result-metric').innerText(),'3×3 · 20점','the mole result identifies its grid size while the confirmed monthly guest rank remains tracked separately');
+  assert.equal(await result.locator('.game-result-metric').innerText(),'3×3 · 20점','the mole result identifies its grid size');
   assert.equal(await result.locator('#gres').innerText(),'','a successful guest save leaves no pending or failure message');
   const monthly=await page.evaluate(()=>calls.filter(c=>c.name==='guest_game_ranking'&&c.args.p_game==='mole'&&c.args.p_period==='month'));
-  assert.equal(monthly.length,2,'the result compares rankings before and after settlement');assert.ok(monthly.every(c=>c.guest));
+  assert.equal(monthly.length,0,'guests never read member rankings');
   const call=await page.evaluate(()=>calls.find(c=>c.name==='submit_arcade_round'));
   assert.equal(call.args.p_score,4020);assert.equal(call.args.p_game,'mole');assert.match(call.args.p_guest_token,/^[a-f0-9]{64}$/);assert.match(call.args.p_round_id,/^[a-f0-9-]{36}$/);assert.equal(call.guest,true);
-  assert.equal(daily.args.p_guest_token,call.args.p_guest_token);assert.ok(monthly.every(c=>c.args.p_guest_token===call.args.p_guest_token),'daily reads, monthly reads and score writes share the same guest identity');
   const options=await page.evaluate(()=>clientOptions.find(c=>c?.auth?.storageKey==='ojjuda-guest-ranking-api'));
   assert.deepEqual(options.auth,{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'ojjuda-guest-ranking-api'});
   await page.reload();await page.waitForFunction(()=>window.guestFixture);await page.evaluate(()=>guestFixture.submit('mole',3));
@@ -80,6 +75,6 @@ world=world.slice(0,boot)+`window.guestFixture={submit:tf,ranking:ef,open:Al,log
   assert.equal(await page.locator('main').innerText(),'공원','the legacy browse link redirects to the independent Park entry');
   assert.deepEqual(errors,[]);
   await context.close();
-  console.log('PASS: real World guest score submission, daily reader and monthly result UI, persistent browser identity, isolated API session, Ttang/Spot bridges, unchanged member submission and login browse link');
+  console.log('PASS: real World guest score submission, member-only rankings, persistent browser identity, isolated API session, Ttang/Spot bridges, unchanged member submission and login browse link');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1});
