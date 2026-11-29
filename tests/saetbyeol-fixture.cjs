@@ -5,7 +5,7 @@ const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const source = read('games/bulssi/index.html');
 const owner = '10000000-0000-0000-0000-000000000001';
-function game({admin = false, member = 'guest', saved = null, context = null, width = 1024, height = 768, reducedMotion = false} = {}) {
+function game({admin = false, member = owner, saved = null, context = null, width = 1024, height = 768, reducedMotion = false} = {}) {
   const dom = new JSDOM(source, {url:'https://fixture.test/games/bulssi/', runScripts:'outside-only'});
   const w = dom.window, messages = [], timers = new Map(); let timerId = 0;
   const parent = {postMessage:(data, origin) => messages.push({data, origin})};

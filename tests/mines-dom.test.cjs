@@ -119,8 +119,8 @@ try {
   assert.equal($('#minesRanking img'),null);
   assert.match($('#minesRanking').textContent,/바보 · 127분 35초/);
   assert.ok(messages.every(m=>m.origin==='https://fixture.test'));
-  const stored=JSON.parse(w.localStorage.getItem('ojjuda.mines.save.v1:guest'));
-  assert.equal(stored.best[7],10);
+  assert.equal(f.saved.best[7],10);
+  assert.equal(w.localStorage.getItem('ojjuda.mines.save.v1:guest'),null,'a guest round leaves no saved progress');
 } finally {x.dom.window.close();}
 
 require('node:test')('Mines exit confirmation keeps play on the right and honors both choices',async()=>{
@@ -181,7 +181,7 @@ try {
   $('#cw').value='2';$('#ch').value='2';$('#cm').value='4';assert.equal(f.checkCustom(),null);
 } finally {touch.dom.window.close();}
 
-const corrupt = game({saved:{d:999,best:[-1,'9',null],custom:{c:Infinity,r:0,m:99999},cb:{'__proto__':42}}});
+const corrupt = game({member:owner,saved:{d:999,best:[-1,'9',null],custom:{c:Infinity,r:0,m:99999},cb:{'__proto__':42}}});
 try {
   assert.equal(corrupt.w.fixture.saved.d,2);
   assert.equal(corrupt.w.fixture.saved.custom.c,20);
@@ -211,9 +211,14 @@ try {
 const old={d:1,best:[null,12,null,null,null,null,null,null]};
 for(const member of ['guest',owner]) {
   const migrated=game({member,legacy:old});
-  try {assert.equal(migrated.w.fixture.saved.best[1],member==='guest'?12:null,'legacy records are guest-only');}
+  try {assert.equal(migrated.w.fixture.saved.best[1],null,'unscoped legacy progress does not carry into a new visit');}
   finally {migrated.dom.window.close();}
 }
+const returningGuest=game({member:'guest',saved:old});
+try {
+  assert.equal(returningGuest.w.fixture.saved.best[1],null);
+  assert.equal(returningGuest.w.fixture.saved.d,2,'a guest receives the default difficulty');
+} finally {returningGuest.dom.window.close();}
 const world=read('world.html');
 assert.match(world,/mines:\{name:"지뢰찾기",emoji:"🚩",unit:"초"/);
 assert.match(world,/mines:_r.mines/);assert.match(world,/OjjudaMinesGame\.open\(\{owner,authorized/);

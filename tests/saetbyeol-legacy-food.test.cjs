@@ -89,7 +89,7 @@ test('entry applies the reserved estimate once, even after offline play or a rep
   const saved={stage:5,ended:true,intro:true,tut:true,cur:{life:1},foodCollected:2};
   const x=game({saved}),state=x.w.fixture.state;
   t.after(()=>x.dom.window.close());
-  const load=()=>JSON.parse(x.w.localStorage.getItem('ojjuda.saetbyeol.save.v1:guest'));
+  const load=()=>JSON.parse(x.w.localStorage.getItem('ojjuda.saetbyeol.save.v1:'+owner));
   const latest=()=>x.messages.filter(m=>m.data.type==='ojjuda-saetbyeol-legacy-food-check').at(-1).data.requestId;
   const reply=(requestId,eligible)=>x.receive({type:'ojjuda-saetbyeol-legacy-food',requestId,eligible});
   assert.deepEqual(counters(load()),[2,0,5]);
