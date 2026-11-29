@@ -16,24 +16,30 @@ vm.runInContext(read('games/mole/mole-game.js'), runtime);
 const {rankingScore, rankingRecord, create} = runtime.window.OjjudaMoleGame;
 
 test('a real 30-second round retains all hits at 60 FPS on all four grids', () => {
-  const geometry = {3:[60,190,120,115,1210],4:[51,184,86,89,2680],
-    5:[42,183,69,67,4470],6:[40,182,56,54,6520]};
-  for (const [size, [left,top,dx,dy,expected]] of Object.entries(geometry)) {
-    const grid = Number(size);
-    let roll=0, hud, finished;
-    // Choose the first free hole and a ten-point king in every wave.
-    math.random = () => (roll++ % (2*(grid-2)+1)) % 2 ? .81 : 0;
-    const game = create({setScore: score => {hud = score;}, end: score => {finished = score;}}, grid);
-    for (let frame=0; frame<1802; frame++) {
-      game.update(1/60);
-      for (let hole=0; hole<game.holeCount; hole++) {
-        game.onDown(left+hole%grid*dx,top+Math.floor(hole/grid)*dy);
+  const engine=runtime.window.OjjudaMoleRound;
+  for (const grid of [3,4,5,6]) {
+    let hud,finished,expected=0,seed=123;
+    // A repeatable mix. Exercise the real input handler on every visible scoring target.
+    math.random=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
+    let state;
+    const game=engine.create({setScore:v=>{hud=v;},end:v=>{finished=v;}},grid,(_,s)=>{state=s;});
+    const peaks=Array(6).fill(0);
+    for(let frame=0;frame<1802;frame++){
+      game.update(1/60); game.draw(null);
+      const {phase}=state, active=state.board.filter(h=>h.target);
+      assert.ok(active.length<=phase);
+      peaks[phase-1]=Math.max(peaks[phase-1],active.length);
+      if(phase===1)assert.ok(active.every(h=>!h.target.trap));
+      for(const h of active){
+        if(!h.hit && !h.target.trap && engine.exposure(h)>.6 && finished===undefined){
+          expected+=h.target.points;game.onDown(h.x,h.y);
+        }
       }
     }
-    assert.equal(finished, expected);
-    assert.equal(hud, expected);
-    assert.equal(rankingRecord(rankingScore(grid, finished)).points, expected);
-    assert.equal(rankingRecord(rankingScore(grid, finished)).grid, grid);
+    assert.deepEqual(peaks,[1,2,3,4,5,6]);
+    assert.ok(expected>0);assert.equal(finished,expected);assert.equal(hud,expected);
+    assert.equal(rankingRecord(rankingScore(grid,finished)).points,expected);
+    assert.equal(rankingRecord(rankingScore(grid,finished)).grid,grid);
   }
   for (const grid of [3,4,5,6]) {
     for (const points of [1,999,1000,1341,1956,499999999]) {
@@ -68,17 +74,32 @@ test('only distinct visible hits count and any two traps end one round exactly o
     for (const second of [.845,.875,.905,.935,.965,.99]) {
       const ended=[],scores=[];
       const game=create({end:(v,d)=>ended.push([v,d.reason]),setScore:v=>scores.push(v)});
-      function hit(roll,wait){
-        let i=0;math.random=()=>[0,roll,0][i++%3];game.update(wait);
-        game.onDown(60,180); // The new target is still below ground.
-        game.update(.16); game.onDown(60,180); game.onDown(60,180);
-      }
-      hit(first,.61);assert.deepEqual(ended,[]);
-      hit(.81,.22); // A mole between traps must not reset the strike count.
-      hit(second,.22);game.update(31);game.onDown(60,180);
+      let i=0;
+      math.random=()=>[0,first,0,.98,0][i++%5];
+      game.update(5);game.onDown(60,180); // Still below ground.
+      game.update(.16);game.onDown(60,180);game.onDown(60,180);
+      assert.deepEqual(ended,[]);
+      game.onDown(180,180); // The second target is a ten-point mole.
+      i=0;math.random=()=>[0,second,0,0,0][i++%5];
+      game.update(.68);game.update(.16);game.onDown(60,180);
+      game.update(31);game.onDown(60,180);
       assert.deepEqual(scores,[0,10,8]);assert.deepEqual(ended,[[8,'traps']]);
     }
   }
+});
+
+test('the phase boundary speeds up existing movement and unlocks one extra slot',()=>{
+  const engine=runtime.window.OjjudaMoleRound, speed=[];
+  math.random=()=>0;
+  for(let phase=1;phase<=6;phase++){
+    let state;
+    const game=engine.create({end(){},setScore(){}},6,(_,s)=>{state=s;});
+    game.update(phase===1?.27:(phase-1)*5);
+    game.draw(null);assert.equal(state.phase,phase);
+    const h=state.board.find(h=>h.target);
+    const age=h.age;game.update(.1);speed.push((h.age-age)/.1);
+  }
+  speed.forEach((rate,i)=>assert.ok(Math.abs(rate-(1+i*.06))<1e-7));
 });
 
 test('HUD abbreviates raw points and preserves the value passed to saving', () => {
