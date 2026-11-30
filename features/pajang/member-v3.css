@@ -137,9 +137,10 @@
   display:inline-flex; align-items:center; justify-content:flex-start; gap:0;
   margin:0; padding:0; border:0; vertical-align:middle;
 }
-.pj3 .today-actions::before,
-.pj3 .today-actions .mobile-near::before {
-  content:""; flex:none; width:3px; height:3px; margin:0 7px; border-radius:50%;
+/* one quiet dot between the quiet links: no dot in front of the first link and
+   no two links running together. */
+.pj3 .today-actions > * + *::before {
+  content:""; flex:none; width:3px; height:3px; margin:0 8px; border-radius:50%;
   background:var(--pj-line2);
 }
 

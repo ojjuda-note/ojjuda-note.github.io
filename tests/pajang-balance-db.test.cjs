@@ -6,6 +6,7 @@ const {PGlite}=require('@electric-sql/pglite');
 
 const root=path.resolve(__dirname,'..');
 const migration=fs.readFileSync(path.join(root,'supabase/migrations/20261130210000_pajang_balance_365.sql'),'utf8');
+const feedFix=fs.readFileSync(path.join(root,'supabase/migrations/20261130220000_fix_pajang_balance_feed_v.sql'),'utf8');
 
 const adult='10000000-0000-4000-8000-000000000001';
 const teen='10000000-0000-4000-8000-000000000002';
@@ -57,6 +58,7 @@ async function fixture(t){
       language sql immutable as $$ select case when p_visible is false then 201 else (p_avatar->>'id')::integer end $$;
   `);
   await db.exec(migration);
+  await db.exec(feedFix);
   for(const id of [adult,teen,guest,adult2,adult3])await db.query('insert into auth.users(id) values($1)',[id]);
   const identity=async (id,years,gender)=>db.query(
     'insert into ojjuda_account_internal.member_identity(user_id,birth_date,gender) values($1,((now() at time zone \'Asia/Seoul\')::date-make_interval(years=>$2::int))::date,$3)',
@@ -82,6 +84,8 @@ async function fixture(t){
     day:(who,date)=>as(who,()=>call('select public.pajang_balance_day($1::date) as value',[date??null])),
     vote:(who,choice,skip=false,date,reason='')=>as(who,()=>call('select public.pajang_balance_vote($1::date,$2,$3,$4) as value',[date??null,choice,skip,reason])),
     signal:(who,peer,date)=>as(who,()=>call('select public.pajang_balance_signal($1,$2::date,$3) as value',[peer,date??null,''])),
+    feed:(who,gender='all',side='all',order='latest',offset=0)=>as(who,()=>call(
+      'select public.pajang_balance_feed($1,$2,$3,$4) as value',[gender,side,order,offset])),
   };
 }
 
@@ -210,4 +214,101 @@ test('the third signal of the day is the last one and past days are capped at a 
   const past=await f.day(adult,new Date(Date.parse(f.today+'T00:00:00Z')-10*86400000).toISOString().slice(0,10));
   assert.equal(past.total,0);
   assert.ok(past.questionIndex>=1&&past.questionIndex<=365);
+});
+
+test('a member reads the balance feed for everybody, my side and another side',async t=>{
+  const f=await fixture(t);
+  await f.vote(adult,0,false,null,'나는 A');
+  await f.vote(adult2,0,false,null,'같은 편이에요');
+  await f.vote(adult3,2,false,null,'다른 편이에요');
+  const all=await f.feed(adult);
+  assert.equal(all.day,f.today);
+  assert.ok(all.questionIndex>=1&&all.questionIndex<=365);
+  assert.deepEqual(all.mine,{choice:0});
+  assert.equal(all.total,2,'my own row is not in the feed');
+  assert.deepEqual(all.items.map(row=>row.name).sort(),['단비','하람']);
+  const danbi=all.items.find(row=>row.name==='단비');
+  const haram=all.items.find(row=>row.name==='하람');
+  assert.equal(danbi.choice,0);
+  assert.equal(danbi.reason,'같은 편이에요');
+  assert.equal(danbi.gender,'female');
+  assert.equal(danbi.avatarId,31);
+  assert.equal(danbi.sent,false);
+  assert.equal(danbi.received,false);
+  assert.equal(haram.choice,2);
+  assert.equal(haram.gender,'male');
+  assert.equal(all.next,null);
+
+  const same=await f.feed(adult,'all','same');
+  assert.equal(same.total,1);
+  assert.deepEqual(same.items.map(row=>row.name),['단비']);
+  assert.ok(same.items.every(row=>row.choice===0));
+
+  const other=await f.feed(adult,'all','other');
+  assert.equal(other.total,1);
+  assert.deepEqual(other.items.map(row=>row.name),['하람']);
+  assert.ok(other.items.every(row=>row.choice!==0));
+
+  const female=await f.feed(adult,'female');
+  assert.deepEqual(female.items.map(row=>row.name),['단비']);
+  const male=await f.feed(adult,'male');
+  assert.deepEqual(male.items.map(row=>row.name),['하람']);
+});
+
+test('the feed keeps the same-region order and hides skips, blocked pairs and my own row',async t=>{
+  const f=await fixture(t);
+  await f.vote(adult,0);
+  await f.db.query("update pajang_private.people set region='부산광역시' where id=$1",[person(4)]);
+  await f.vote(adult2,1,false,null,'부산에서');
+  await f.vote(adult3,1,false,null,'서울에서');
+  await f.vote(guest,null,true);
+
+  const latest=await f.feed(adult,'all','all','latest');
+  assert.deepEqual(latest.items.map(row=>row.name).sort(),['단비','하람'],'a skip is not listed');
+  assert.equal(latest.total,2);
+
+  const local=await f.feed(adult,'all','all','local');
+  assert.equal(local.items[0].name,'하람','same-region voters come first in local order');
+  assert.equal(local.items[0].region,'서울특별시','the row carries the voter region the order used');
+  assert.deepEqual(local.items.map(row=>row.name),['하람','단비']);
+
+  await f.db.query('insert into pajang_private.blocks(src,dst) values($1,$2)',[person(1),person(4)]);
+  const blocked=await f.feed(adult,'all','all','latest');
+  assert.deepEqual(blocked.items.map(row=>row.name),['하람'],'a blocked pair never sees each other');
+  assert.equal(blocked.total,1);
+});
+
+test('the feed comes 24 to a page and reports the next offset',async t=>{
+  const f=await fixture(t);
+  await f.vote(adult,0);
+  for(let index=0;index<26;index++){
+    const owner='30000000-0000-4000-8000-'+String(index+1).padStart(12,'0');
+    const id='40000000-0000-4000-8000-'+String(index+1).padStart(12,'0');
+    await f.db.query(`insert into pajang_private.people(id,owner_id,name,region,interest)
+      values($1,$2,$3,'서울특별시','book')`,[id,owner,'이웃'+(index+1)]);
+    await f.db.query(`insert into pajang_private.balance_votes(day,member,question_index,choice,at)
+      values((now() at time zone 'Asia/Seoul')::date,$1,1,$2,now())`,[id,index%2]);
+  }
+  const first=await f.feed(adult);
+  assert.equal(first.total,26);
+  assert.equal(first.items.length,24);
+  assert.equal(first.next,24);
+  const second=await f.feed(adult,'all','all','latest',24);
+  assert.equal(second.items.length,2);
+  assert.equal(second.next,null);
+  const seen=new Set([...first.items,...second.items].map(row=>row.id));
+  assert.equal(seen.size,26,'no voter is listed twice');
+});
+
+test('the feed asks for today\'s choice before a side filter and checks its filters',async t=>{
+  const f=await fixture(t);
+  await f.vote(adult2,0);
+  await assert.rejects(()=>f.feed(adult,'all','same'),
+    error=>error.code==='42501'&&/먼저 오늘의 선택/.test(error.message));
+  await assert.rejects(()=>f.feed(adult,'all','other'),error=>error.code==='42501');
+  await f.vote(adult,1);
+  for(const args of [['monster'],['all','monster'],['all','all','monster'],['all','all','latest',10001],['all','all','latest',-1]])
+    await assert.rejects(()=>f.feed(adult,...args),error=>error.code==='22023');
+  await assert.rejects(()=>f.feed(teen),error=>error.code==='42501'&&/만 19세 이상/.test(error.message));
+  await assert.rejects(()=>f.feed(null),error=>error.code==='42501');
 });
