@@ -78,6 +78,13 @@ function fixture() {
         return (async()=>{
           if(name==='pajang_member'&&args.p_action==='state')return {data:structuredClone(state),error:null};
           if(name==='pajang_discovery_feed')return {data:{items:[],total:0,nextCursor:null,remaining:3},error:null};
+          if(name==='pajang_balance_day')return {data:{day:state.day,questionIndex:1,today:state.day,mine:{},
+            total:0,skipped:0,choices:[{index:0,count:0},{index:1,count:0},{index:2,count:0},{index:3,count:0}],
+            same:{count:0,items:[]},other:{count:0,items:[]},remaining:3},error:null};
+          if(name==='pajang_balance_feed')return {data:{day:state.day,questionIndex:1,mine:{choice:null},items:[],total:0,next:null},error:null};
+          if(name==='pajang_intros_list')return {data:{mine:null,items:[],total:0,next:null},error:null};
+          if(name==='pajang_match_people')return {data:{day:state.day,windowDays:30,items:[],total:0,next:null},error:null};
+          if(name==='pajang_match_of')return {data:{percent:null,common:0,agree:0},error:null};
           if(name==='is_admin')return {data:false,error:null};
           control.unexpected.push(name);throw Error('Unexpected RPC '+name);
         })();
