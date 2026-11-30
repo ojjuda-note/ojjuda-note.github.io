@@ -60,7 +60,7 @@
   <template data-pajang-member-asset>
   <link rel="stylesheet" href="./signal-purchase.css?v=20261119-signal-purchase1" media="print" onload="this.media='all'">
   </template>
-  <link rel="stylesheet" href="./entry-design.css?v=20261125-app-loading1">
+  <link rel="stylesheet" href="./entry-design.css?v=20261130-pajang-v3-color1">
   <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/shared/brand/service-header.css?v=20261119-main-invite1">
   <script src="/shared/auth/invite-referral.js?v=20261119-invite-referral1" defer></script>
@@ -68,7 +68,7 @@
   <script src="/app/world/world-themes.js?v=20261130-partyroom1"></script>
   <script src="/app/world/world-weather.js?v=20261119-kma-current1" defer></script>
   <script type="module" src="./shell.mjs?v=20261127-app-inbox1"></script>
-  <script type="module" src="./entry.mjs?v=20261129-public-paint1"></script>
+  <script type="module" src="./entry.mjs?v=20261130-pajang-v3-color1"></script>
   <script src="/shared/analytics/growth-attribution.js?v=20261121-campaign1" defer></script>
 </head>
 <body>
@@ -95,44 +95,45 @@
   </main>
   <template id="pajang-public-invitation">
     <section class="pajang-invitation" aria-labelledby="pajang-entry-title">
-      <div class="pajang-invitation-opening">
-        <div class="pajang-invitation-copy">
-          <span class="pajang-entry-eyebrow">취향으로 만나는 소개팅</span>
-          <h1 class="pajang-entry-title" id="pajang-entry-title">마음이 닿는<br><span>오늘의 한마디.</span></h1>
-          <p class="pajang-entry-lead">답변으로 시작하는 새로운 인연.</p>
-        </div>
-        <div class="pajang-invitation-art" aria-hidden="true">
-          <div class="pajang-invitation-season"></div>
-          <div class="pajang-invitation-water">
-            <div class="pajang-water-ripples">
-              <i class="pajang-water-ring"></i>
-              <i class="pajang-water-ring"></i>
-              <i class="pajang-water-ring"></i>
-              <i class="pajang-water-ring"></i>
-            </div>
-          </div>
-          <div class="pajang-letter-reflection">
-            <div class="pajang-invitation-paper">
-              <span class="pajang-paper-mark">파장</span>
-              <i class="pajang-paper-line"></i>
-              <i class="pajang-paper-line"></i>
-              <i class="pajang-paper-line"></i>
-            </div>
-            <div class="pajang-envelope-fold"></div>
-            <span class="pajang-letter-seal">♥</span>
-          </div>
-          <div class="pajang-envelope">
-            <div class="pajang-invitation-paper">
-              <span class="pajang-paper-mark">파장</span>
-              <i class="pajang-paper-line"></i>
-              <i class="pajang-paper-line"></i>
-              <i class="pajang-paper-line"></i>
-            </div>
-            <div class="pajang-envelope-fold"></div>
-            <span class="pajang-letter-seal">♥</span>
-          </div>
-        </div>
+      <div class="pajang-entry-hero">
+        <span class="pajang-entry-eyebrow">취향으로 만나는 소개팅</span>
+        <h1 class="pajang-entry-title" id="pajang-entry-title">마음이 닿는<br><span>오늘의 한마디.</span></h1>
+        <p class="pajang-entry-lead">답변으로 시작하는 새로운 인연.</p>
+        <p class="pajang-entry-sub">사진과 스펙 대신, 오늘의 질문 하나로 서로를 알아가요.</p>
+        <button class="pajang-entry-start" type="button" data-pajang-taste="now">
+          <span>오늘의 질문 맛보기</span><i aria-hidden="true">→</i>
+        </button>
+        <p class="pajang-entry-micro">로그인 없이 · 1분</p>
       </div>
+      <section class="pajang-entry-questions" data-pajang-questions aria-labelledby="pajang-entry-questions-title" hidden>
+        <div class="pajang-entry-section-head">
+          <h2 id="pajang-entry-questions-title" data-pajang-questions-title>오늘의 질문</h2>
+          <p class="pajang-entry-section-note" data-pajang-questions-note>파장에 올라온 질문 그대로예요</p>
+        </div>
+        <ul class="pajang-entry-question-list" data-pajang-question-list></ul>
+      </section>
+      <section class="pajang-entry-taste" data-pajang-taste-panel aria-label="오늘의 질문 맛보기" hidden>
+        <div class="pajang-entry-section-head">
+          <p class="pajang-entry-taste-tag" data-pajang-taste-tag>맛보기</p>
+          <button class="pajang-entry-close" type="button" data-pajang-taste-close aria-label="맛보기 닫기">닫기</button>
+        </div>
+        <p class="pajang-entry-taste-question" data-pajang-taste-question></p>
+        <p class="pajang-entry-taste-hint" data-pajang-taste-hint>예시 답변 중 하나를 골라 보세요.</p>
+        <div class="pajang-entry-taste-choices" data-pajang-taste-choices role="group" aria-label="예시 답변"></div>
+        <div class="pajang-entry-preview" data-pajang-preview hidden aria-live="polite">
+          <p class="pajang-entry-preview-label">모두의 답변에 이렇게 올라가요</p>
+          <article class="pajang-entry-preview-card">
+            <div class="pajang-entry-preview-top">
+              <span class="pajang-entry-preview-face" aria-hidden="true">나</span>
+              <span class="pajang-entry-preview-id"><b>내 닉네임</b><small>활동 지역 · 공개한 취향</small></span>
+            </div>
+            <p class="pajang-entry-preview-quote" data-pajang-preview-quote></p>
+            <p class="pajang-entry-preview-question" data-pajang-preview-question></p>
+          </article>
+          <p class="pajang-entry-preview-note">닉네임·지역·취향은 가입할 때 직접 정해요.</p>
+          <button class="pajang-entry-cta" type="button" data-pajang-signup>회원가입하고 오늘의 질문에 답하기</button>
+        </div>
+      </section>
       <div class="pajang-invitation-footer">
         <div class="ojjuda-guest-account" data-guest-account="pajang" role="group" aria-label="회원가입 및 로그인">
           <div class="ojjuda-guest-account-actions">

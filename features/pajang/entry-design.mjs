@@ -20,6 +20,9 @@ export function enhanceGuestGate(){
   if(!invitation)return false;
   invitation.querySelector('[data-guest-account="pajang"]').replaceWith(account);
   message.classList.add('pajang-entry-access');
+  // A notice (age, restriction, failure) replaces the default line. The public
+  // landing keeps its question preview only for the ordinary visit.
+  if(message.textContent.trim()!==invitation.querySelector('.pajang-entry-access').textContent.trim())invitation.dataset.pajangNotice='on';
   invitation.querySelector('.pajang-entry-access').replaceWith(message);
   if(new URLSearchParams(location.search).get('tab')==='profile'){
     invitation.querySelector('.pajang-public-settings details').open=true;
