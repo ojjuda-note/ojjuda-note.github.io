@@ -31,7 +31,8 @@
  };
  function renderRows(){
   const fragment=document.createDocumentFragment();
-  for(const group of GROUPS){
+  // Keep One Card and the multiplayer rankings immediately visible.
+  for(const group of [...GROUPS].sort((a,b)=>Number(b.id==='multi')-Number(a.id==='multi'))){
    const section=make('section',null,'rank-section');section.dataset.group=group.id;
    const heading=make('header',null,'rank-section-head');
    heading.append(make('h3',group.title),make('span',group.games.length+'개 게임'));
@@ -100,9 +101,21 @@
   return typeof q?.abortSignal==='function'&&typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function'
    ?q.abortSignal(AbortSignal.timeout(ms)):q;
  }
+ async function readOnecard(token){
+  try{
+   const response=await bounded('community_game_monthly_personal',{p_game:'onecard',p_guest_token:null},8000);
+   if(response.error)throw response.error;
+   if(!Array.isArray(response.data?.leaders))throw Error('invalid_rank_response');
+   const record=response.data.leaders[0]||null;
+   if(token===requestId)paint('onecard',record);
+   return {ok:true,record};
+  }catch(error){
+   const blocked=error?.code==='42501'||/not_signed_in|not_allowed|member_required/.test(error?.message||'');
+   return {ok:false,issue:blocked?'member':'error'};
+  }
+ }
  async function retrieveIndividual(ids,token){
-  // One Card is the first multiplayer ranking read if the batched response fails.
-  const ordered=[...ids].sort((a,b)=>Number(b==='onecard')-Number(a==='onecard'));
+  const ordered=[...ids];
   let failures=0;
   for(let i=0;i<ordered.length;i+=4){
    const part=ordered.slice(i,i+4);
@@ -148,6 +161,8 @@
     const login=document.createElement('a');login.href='/?auth=login&next=world';login.textContent='로그인';status.append(' ',login);
     return;
    }
+   // Read One Card independently: a partial, stale or slow batch must not hide it.
+   const onecardRead=readOnecard(token);
    let data=null;
    try{
     const response=await bounded('community_game_monthly_leaders',{p_games:GAME_LIST.map(game=>game.id)},10000);
@@ -156,13 +171,22 @@
    if(token!==requestId)return;
    if(data){
     for(const game of GAME_LIST){
+     if(game.id==='onecard')continue;
      if(Object.prototype.hasOwnProperty.call(data,game.id))paint(game.id,data[game.id]);
      else paint(game.id,null,game.group==='adult'?'adult':'error');
     }
+    const onecard=await onecardRead;
+    if(token!==requestId)return;
+    if(!onecard.ok){
+     if(data.onecard&&Number(data.onecard.score)>0)paint('onecard',data.onecard);
+     else paint('onecard',null,onecard.issue);
+    }
     status.textContent='';return;
    }
-   const errors=await retrieveIndividual(GAME_LIST.map(game=>game.id),token);
-   if(token===requestId)status.textContent=errors?'일부 순위를 불러오지 못했어요. 새로고침해 주세요.':'';
+   const [onecard,errors]=await Promise.all([onecardRead,retrieveIndividual(GAME_LIST.filter(game=>game.id!=='onecard').map(game=>game.id),token)]);
+   if(token!==requestId)return;
+   if(!onecard.ok)paint('onecard',null,onecard.issue);
+   status.textContent=(errors||!onecard.ok)?'일부 순위를 불러오지 못했어요. 새로고침해 주세요.':'';
   }catch(error){
    if(token===requestId){for(const game of GAME_LIST)paint(game.id,null,'error');status.textContent='연결을 확인하지 못했어요. 새로고침해 주세요.';}
   }finally{
