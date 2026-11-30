@@ -601,7 +601,7 @@ async function showMemberInfo(afterSave = null) {
 }
 // 자동 태그: 본문에 나온 낱말만 고르고, 직접 쓴 태그와 지운 태그를 우선한다.
 const MAX_CARD_TAGS = 5;
-let originalEditTags = [], composingCardTags = false;
+let originalEditTags = [], composingCardTags = false, tagEditRevision = 0;
 const MAX_TAG_TEXT = 4096;
 let wordTagger, wordTaggerLoading, tagAnalysis, pendingTagSubmit = null;
 function analyzeTagBody(body) {
@@ -990,22 +990,27 @@ function setAutoTags(words) {
   const chosen = reserved ? manualTags.slice(0, MAX_CARD_TAGS - 1) : manualTags;
   tags.value = [...chosen, ...autoTagsNow].join(', ');
 }
-async function refreshAutoTags() {
-  const body = text.value, run = composerRun;
-  if (!autoTagMode || maskedTextLength(body) > 200) return false;
+async function refreshAutoTags({ forSubmit = false } = {}) {
+  const body = text.value, run = composerRun, revision = tagEditRevision, initialTags = tags.value;
+  // Never rewrite a focused keyword field or an in-progress Korean IME composition.
+  if (!autoTagMode || maskedTextLength(body) > 200 || composingCardTags ||
+      (!forSubmit && document.activeElement === tags)) return false;
   let words;
   try {
     words = body.trim() ? (wordTagger ? wordTagger(body) : await analyzeTagBody(body)) : [];
   } catch {
     // Suggestions are optional. Keep manual tags and hashtags from this exact draft.
   }
-  if (!autoTagMode || composingCardTags || run !== composerRun || text.value !== body || backdrop.hidden) return false;
+  if (!autoTagMode || composingCardTags || run !== composerRun || text.value !== body || backdrop.hidden ||
+      revision !== tagEditRevision || initialTags !== tags.value ||
+      (!forSubmit && document.activeElement === tags)) return false;
   const before = tags.value;
   setAutoTags(words);
   if (before !== tags.value) { updateComposer(); recordDraft(); }
   return true;
 }
 function noteTagEdit() {
+  tagEditRevision++;
   const now = tagList(tags.value);
   const kept = new Set(now);
   const previous = new Set(autoTagsNow);
@@ -1035,7 +1040,8 @@ function restoreTagChoices(body, saved) {
   if (!autoTagMode || !body.trim()) return;
   const run = composerRun, mine = manualTags;
   analyzeTagBody(body).then(words => {
-    if (run !== composerRun || manualTags !== mine || text.value !== body || tags.value !== saved) return;
+    if (run !== composerRun || manualTags !== mine || text.value !== body || tags.value !== saved ||
+        composingCardTags || document.activeElement === tags) return;
     const generated = new Set(words);
     manualTags = mine.filter(t => !generated.has(t));
     autoTagsNow = mine.filter(t => generated.has(t));
@@ -2895,7 +2901,7 @@ function updateComposer() {
   convert.textContent = selected ? '캘리그라피 해제' : '캘리그라피로 변환 · 10쭈 / 1개월';
   convert.disabled = busy || draftLoading || !authKnown;
   updatePaidSubmit();
-  $('.compose-photo')?.classList.toggle('tags-chip', document.activeElement !== tags && !!tags.value.trim());
+  $('.compose-photo')?.classList.toggle('tags-chip', !!tags.value.trim());
   syncQuickChoices();
   syncCardPhotoAttach();
   const visual = currentStyle();
@@ -2909,8 +2915,12 @@ function updateComposer() {
   if (composerTools) syncComposerTools();
   else $('#compose-more>summary').textContent = extra ? '꾸미기 · 추가 설정 (선택됨)' : '꾸미기 · 추가 설정';
   const values = parsedTags();
-  $('#compose-tag-display').replaceChildren(...previewTags.map(value => node('span', '', `#${value}`)));
-  fitTagRow($('#compose-tag-display'));
+  const tagPreview = $('#compose-tag-display');
+  tagPreview.replaceChildren(...previewTags.map(value => node('span', '', `#${value}`)));
+  const canEditKeywords = !isGuestComposer() && !tags.disabled && previewTags.length > 0;
+  tagPreview.tabIndex = canEditKeywords ? 0 : -1;
+  tagPreview.setAttribute('aria-disabled', String(!canEditKeywords));
+  fitTagRow(tagPreview);
   const overflows = !backdrop.hidden && !!text.value.trim()
     && (composerPhotoOverflows() || cardPhotoOverflows(text.value, previewTags));
   let warning = $('#compose-overflow-warning');
@@ -3291,7 +3301,7 @@ async function publishCard() {
     let analyzed;
     try {
       noteTagEdit();
-      analyzed = await refreshAutoTags();
+      analyzed = await refreshAutoTags({ forSubmit: true });
     } finally {
       if (pendingTagSubmit === run) pendingTagSubmit = null;
     }
@@ -4247,10 +4257,22 @@ text.addEventListener('focus', syncComposeInkDisplay);
 text.addEventListener('blur', syncComposeInkDisplay);
 text.addEventListener('compositionstart', () => { composeInkComposing = true; syncComposeInkDisplay(); });
 text.addEventListener('compositionend', () => { composeInkComposing = false; if (autoTagMode) refreshAutoTags(); updateComposer(); });
-tags.addEventListener('compositionstart', () => { composingCardTags = true; });
+tags.addEventListener('compositionstart', () => { composingCardTags = true; tagEditRevision++; });
 tags.addEventListener('compositionend', () => { composingCardTags = false; noteTagEdit(); updateComposer(); });
 tags.addEventListener('input', event => { if (!composingCardTags && !event.isComposing) noteTagEdit(); updateComposer(); });
-tags.addEventListener('focus', () => updateComposer()); tags.addEventListener('blur', () => updateComposer());
+tags.addEventListener('focus', () => { tagEditRevision++; updateComposer(); });
+tags.addEventListener('blur', () => updateComposer());
+const composeTagPreview = $('#compose-tag-display');
+function focusKeywordEditor() {
+  if (backdrop.hidden || isGuestComposer() || tags.disabled) return;
+  tags.focus();
+}
+composeTagPreview.addEventListener('click', focusKeywordEditor);
+composeTagPreview.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault();
+  focusKeywordEditor();
+});
 window.addEventListener('resize', () => { if (!backdrop.hidden) updateComposer(); requestTagFit(); });
 document.fonts?.addEventListener?.('loadingdone', () => { if (!backdrop.hidden) updateComposer(); requestTagFit(); });
 submit.addEventListener('click', publishCard);
@@ -4364,7 +4386,7 @@ installComposerSheet();
 async function loadComposerSheet(run) {
   try {
     await Promise.all([parkToolStyle('park-composer-tools-style'),
-      window.OjjudaComposerTools || parkToolAsset('/note/composer-tools.js?v=20261120-video1')]);
+      window.OjjudaComposerTools || parkToolAsset('/note/composer-tools.js?v=20261130-keywords1')]);
     // The basic form is usable while loading. Leave an open panel or focused
     // setting in place if the user has already started interacting with it.
     if (run !== composerRun || backdrop.hidden || composerTools || $('#compose-more').open) return;
