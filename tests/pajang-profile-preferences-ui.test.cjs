@@ -401,13 +401,28 @@ async function checkCharacterViewer(page,editor,detailRequests) {
 
     // Relationship filters are server requests; an unclassified member remains in All.
     const answers=page.locator('#answers');
-    // The v3 layout keeps the relationship filters behind a summary line.
+    // The v3 layout shows the relationship filters in place; older markup keeps
+    // them behind a "답변 고르기" summary.
     const openFilters=async()=>{
       const sheet=answers.locator('.pj-filter-sheet');
-      if(!await sheet.evaluate(node=>node.open))await sheet.locator('summary').click();
+      if(!await sheet.count())return;
+      if(await sheet.evaluate(node=>node.open))return;
+      const summary=sheet.locator('summary');
+      if(await summary.isVisible())await summary.click();
     };
     await openFilters();
     const filters=answers.locator('[aria-label="원하는 인연으로 필터"]');
+    // Gender dots and the sort control share one line, the chips take the next one,
+    // and no summary has to be opened first.
+    assert.equal(await answers.locator('.pj-filter-sheet > summary').isVisible(),false,'the filter bar has no summary toggle');
+    assert.equal(await filters.isVisible(),true,'relationship chips are shown without opening a sheet');
+    const filterLines=await answers.evaluate(node=>{
+      const box=selector=>{const el=node.querySelector(selector);if(!el)return null;const r=el.getBoundingClientRect();return {top:Math.round(r.top),left:Math.round(r.left),right:Math.round(r.right),bottom:Math.round(r.bottom)};};
+      return {genders:box('.answer-genders'),sort:box('.sort'),chips:box('.chips')};
+    });
+    assert.ok(filterLines.genders&&filterLines.sort&&filterLines.chips,'the filter bar keeps its parts');
+    assert.equal(filterLines.genders.top,filterLines.sort.top,'gender dots and the sort control share one line');
+    assert.ok(filterLines.chips.top>=filterLines.genders.bottom,'relationship chips sit under them');
     assert.deepEqual(await filters.getByRole('button').allTextContents(),['전체',...intentOptions.map(([,label])=>label)]);
     assert.equal(await answers.locator('.answercard').count(),5,'All includes my answer and members without an inferred intention');
     const ownPortrait=answers.locator('.answercard').filter({hasText:'함께 나눌 이야기가 좋아요.'}).locator('.pj-character-portrait');
@@ -420,6 +435,13 @@ async function checkCharacterViewer(page,editor,detailRequests) {
     assert.match(await conversationCard.locator('.answer-intents').textContent(),/친구/);
     for(const width of [320,390]){
       await page.setViewportSize({width,height:844});
+      const oneLine=await answers.evaluate(node=>{
+        const box=selector=>{const el=node.querySelector(selector);if(!el)return null;const r=el.getBoundingClientRect();return {top:Math.round(r.top),bottom:Math.round(r.bottom),left:Math.round(r.left),right:Math.round(r.right)};};
+        return {genders:box('.answer-genders'),sort:box('.sort'),chips:box('.chips'),width:document.documentElement.clientWidth};
+      });
+      assert.equal(oneLine.genders.top,oneLine.sort.top,'gender dots and the sort control share one line at '+width+'px');
+      assert.ok(oneLine.sort.right<=oneLine.width-1,'the sort control stays inside '+width+'px');
+      assert.ok(oneLine.chips.top>=oneLine.genders.bottom,'the chips take their own line at '+width+'px');
       const badge=await conversationCard.locator('.pj-character-portrait').boundingBox();
       assert.equal(badge.width,34,'the answer avatar stays compact');
       assert.equal(badge.height,34);
