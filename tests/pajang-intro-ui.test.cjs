@@ -72,7 +72,12 @@ async function fixture(t,{remaining=2,purchasing=true}={}){
       else if(name==='pajang_intro_signal'){
         state.remaining=Math.max(0,state.remaining-1);
         payload={sent:true,match:false,remaining:state.remaining};
-      }else if(name==='is_admin')payload=false;
+      }else if(name==='pajang_pick_days')payload={today:state.day,firstDay:'2026-11-17',items:[]};
+      else if(name==='pajang_pick_day')payload={day:args?.p_day??state.day,today:state.day,kind:'balance',
+        questionIndex:1,choices:[],questions:[],total:0,offset:0,next:null,items:[]};
+      else if(name==='pajang_match_people')payload={day:state.day,windowDays:30,items:[],total:0,next:null};
+      else if(name==='pajang_match_of')payload={percent:null,common:0,agree:0};
+      else if(name==='is_admin')payload=false;
       else{unknown.add(name);return Promise.resolve({data:null,error:null});}
       return Promise.resolve({data:clone(payload),error:null});
     }};

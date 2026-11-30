@@ -82,6 +82,14 @@ async function fixture(t,{day='2026-11-30',remaining=2,feed,error}={}){
         const rows=Object.values(peers).filter(row=>
           (args.p_side==='all')||(args.p_side==='same'?row.choice===tally.choice:row.choice!==tally.choice));
         payload={...dayPayload(),items:clone(feed??rows),total:rows.length,next:null,mine:{choice:tally.choice}};
+      }else if(name==='pajang_pick_days'){
+        payload={today,firstDay:'2026-11-17',items:[]};
+      }else if(name==='pajang_pick_day'){
+        payload={day:args?.p_day??today,today,kind:'balance',questionIndex:indexFor(day),choices:[],questions:[],total:0,offset:0,next:null,items:[]};
+      }else if(name==='pajang_match_people'){
+        payload={day,windowDays:30,items:[],total:0,next:null};
+      }else if(name==='pajang_match_of'){
+        payload={percent:null,common:0,agree:0};
       }else if(name==='pajang_balance_signal'){
         state.remaining-=1;
         payload={sent:true,match:false,remaining:state.remaining};

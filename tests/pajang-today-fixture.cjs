@@ -1,0 +1,113 @@
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const {createRequire}=require('node:module');
+const {JSDOM}=require('jsdom');
+
+const feature=path.resolve(__dirname,'../features/pajang');
+const {build}=createRequire(path.join(feature,'package.json'))('esbuild');
+const turn=()=>new Promise(resolve=>setTimeout(resolve,10));
+const wait=async(check,message='condition should be met')=>{
+  for(let i=0;i<300;i++){if(check())return;await turn();}
+  assert.ok(check(),message);
+};
+const clone=value=>JSON.parse(JSON.stringify(value));
+
+let bundle;
+function program(){
+  bundle??=build({stdin:{resolveDir:feature,loader:'tsx',contents:`
+    import {createRoot} from 'react-dom/client';
+    import StationApp from './src/app/station-app';
+    let root;
+    window.mountStationApp=()=>{root=createRoot(document.getElementById('root'));root.render(<StationApp initialStation={window.stationState}/>);};
+    window.unmountStationApp=()=>{root?.unmount();root=null;};
+    window.mountStationApp();
+  `},bundle:true,write:false,format:'iife',platform:'browser',jsx:'automatic',
+    define:{'process.env.NODE_ENV':'"production"'}}).then(result=>result.outputFiles[0].text);
+  return bundle;
+}
+
+async function fixture(t){
+  const dom=new JSDOM('<!doctype html><div id="root"></div>',
+    {url:'https://match.test/features/pajang/station.html',runScripts:'outside-only',pretendToBeVisual:true});
+  const w=dom.window;
+  w.scrollTo=()=>{};
+  w.HTMLElement.prototype.scrollTo=()=>{};
+  w.HTMLElement.prototype.scrollIntoView=()=>{};
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+  w.HTMLDialogElement.prototype.close=function(){if(this.open){this.open=false;this.dispatchEvent(new w.Event('close'));}};
+  w.OjjudaLocation={acceptPreference(){},subscribe(){return ()=>{};}};
+  w.pajangArt={};
+  const me={id:'pajang-me',name:'보리',region:'서울특별시',interest:'book',avatarId:101,gender:'male'};
+  const state={day:'2026-11-30',slot:'pm',nextAt:new Date(Date.now()+3600000).toISOString(),
+    question:{id:1,q:['오늘의 질문']},me,people:[],signals:[],messages:[],authenticated:true,
+    remaining:2,freeRemaining:2,paidRemaining:0,purchasingEnabled:true,
+    locationEnabled:false,locationVersion:0,radarOn:false};
+  const matched={
+    id:'pajang-a',name:'은하',region:'서울특별시',interest:'book',gender:'female',avatarId:9,
+    sent:false,received:false,match:80,matchCommon:5,
+    activity:{kind:'balance',text:'그쪽이 더 솔직해 보여서요.',day:'2026-11-30',at:'2026-11-30T10:00:00+00:00'}
+  };
+  const fresh={
+    id:'pajang-b',name:'단비',region:'부산광역시',interest:'walk',gender:'male',avatarId:12,
+    sent:false,received:false,match:null,matchCommon:0,
+    activity:{kind:'intro',text:'주말엔 걷고 커피 마셔요.',day:null,at:'2026-11-29T09:00:00+00:00'}
+  };
+  const feedRows=[
+    {...matched,choice:0,reason:'그쪽이 더 솔직해 보여서요.',at:'2026-11-30T10:00:00+00:00'},
+    {...fresh,choice:1,reason:'',at:'2026-11-30T09:00:00+00:00',match:50,matchCommon:4},
+  ];
+  const calls=[];const unknown=new Set();
+  const db={auth:{getSession:async()=>({data:{session:{access_token:'member-token',user:{id:'account-one',is_anonymous:false}}},error:null}),
+      onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
+    rpc(name,args){
+      calls.push({name,args:clone(args??{})});
+      let payload;
+      if(name==='pajang_member')payload=state;
+      else if(name==='pajang_balance_day')payload={day:state.day,questionIndex:2,today:state.day,mine:{},
+        total:0,skipped:0,choices:[{index:0,count:0},{index:1,count:0},{index:2,count:0},{index:3,count:0}],
+        same:{count:0,items:[]},other:{count:0,items:[]},remaining:state.remaining};
+      else if(name==='pajang_match_people')payload={day:state.day,windowDays:30,items:clone([matched,fresh]),
+        total:2,next:null};
+      else if(name==='pajang_pick_days')payload={today:state.day,firstDay:'2026-11-17',items:clone([
+        {day:state.day,kind:'balance',questionIndex:2,answers:2,choices:[{index:0,count:2},{index:1,count:0},{index:2,count:0},{index:3,count:0}],
+          questions:[],mine:{choice:0}},
+        {day:'2026-11-29',kind:'balance',questionIndex:1,answers:3,choices:[{index:0,count:1},{index:1,count:2},{index:2,count:0},{index:3,count:0}],
+          questions:[],mine:{choice:1}},
+        {day:'2026-11-28',kind:'question',questionIndex:null,answers:2,older:1,
+          choices:[],questions:[{slot:'pm',question:'연인과 다툰 날, 나는?'}],mine:{answered:true}}])};
+      else if(name==='pajang_pick_day')payload={day:args.p_day,today:state.day,kind:args.p_day==='2026-11-28'?'question':'balance',
+        questionIndex:args.p_day==='2026-11-28'?null:1,
+        choices:[{index:0,count:1},{index:1,count:2},{index:2,count:0},{index:3,count:0}],
+        questions:args.p_day==='2026-11-28'?[{slot:'pm',question:'연인과 다툰 날, 나는?'}]:[],
+        total:2,offset:0,next:null,items:args.p_day==='2026-11-28'
+          ?[{id:'pajang-c',name:'하람',region:'서울특별시',interest:'book',gender:'male',avatarId:15,
+             sent:false,received:false,at:Date.parse('2026-11-28T12:00:00Z'),own:true,slot:'pm',
+             question:'연인과 다툰 날, 나는?',body:'일단 혼자 시간을 가졌어요.'}]
+          :[{id:'pajang-a',name:'은하',region:'서울특별시',interest:'book',gender:'female',avatarId:9,
+             sent:false,received:false,at:Date.parse('2026-11-29T10:00:00Z'),own:false,choice:1,reason:'그날은 그랬어요.'}]};
+      else if(name==='pajang_match_of')payload={percent:80,common:5,agree:4};
+      else if(name==='pajang_balance_feed')payload={day:state.day,questionIndex:2,mine:{choice:0},
+        items:clone(feedRows),total:2,next:null};
+      else if(name==='pajang_intros_list')payload={mine:null,items:[],total:0,next:null};
+      else if(name==='pajang_match_signal'){
+        state.remaining-=1;
+        payload={sent:true,match:false,remaining:state.remaining};
+      }else if(name==='is_admin')payload=false;
+      else{unknown.add(name);return Promise.resolve({data:null,error:null});}
+      return Promise.resolve({data:clone(payload),error:null});
+    }};
+  w.stationState=state;
+  w.OjjudaGetClient=async()=>db;
+  w.eval(await program());
+  t.after(()=>{w.unmountStationApp();w.close();});
+  await wait(()=>w.document.querySelector('.match-board'));
+  const cards=()=>[...w.document.querySelectorAll('#matches .matchcard')];
+  return {w,cards,calls,state,unknown,
+    matchCalls:()=>calls.filter(call=>call.name==='pajang_match_people'),
+    signalCalls:()=>calls.filter(call=>call.name==='pajang_match_signal'),
+    slides:()=>[...w.document.querySelectorAll('.today-slide')],
+    tabs:()=>[...w.document.querySelectorAll('.today-pager-bar .pager-tabs button')]};
+}
+
+
+module.exports={feature,wait,clone,program,fixture};
