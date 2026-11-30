@@ -22,7 +22,10 @@
  const $=selector=>document.querySelector(selector);
  const container=$('#all-rankings-groups'),status=$('#all-rankings-status'),month=$('#all-rankings-month'),refreshButton=$('#all-rankings-refresh');
  if(!container||!status||!month||!refreshButton)return;
- const rows=new Map();let client=null,requestId=0,lastActor=undefined,authListener=null,shownMonth=null;
+ const monthPick=$('#all-rankings-month-select'),heading=$('#all-rankings-heading');
+ const validMonth=value=>typeof value==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+ const initialMonth=new URL(location.href).searchParams.get('month');
+ const rows=new Map();let client=null,requestId=0,lastActor=undefined,authListener=null,shownMonth=null,selectedMonth=validMonth(initialMonth)?initialMonth:null;
  const make=(tag,text,className)=>{
   const element=document.createElement(tag);
   if(text!=null)element.textContent=text;
@@ -54,7 +57,14 @@
  }
  const gameById=new Map(GAME_LIST.map(game=>[game.id,game]));
  const monthKey=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,7);
- function updateMonth(){const key=monthKey();shownMonth=key;month.textContent=key.slice(0,4)+'년 '+Number(key.slice(5,7))+'월';}
+ function monthLabel(key){return key.slice(0,4)+'년 '+Number(key.slice(5,7))+'월';}
+ function updateMonth(){shownMonth=monthKey();const key=selectedMonth||shownMonth;month.textContent=monthLabel(key);heading.textContent=selectedMonth?'지난달 순위 기록':'이번 달 기록';
+  for(const [id,row] of rows)row.link.href='./monthly-ranking.html?game='+encodeURIComponent(id)+(selectedMonth?'&month='+encodeURIComponent(selectedMonth):'');}
+ function setMonthOptions(data){
+  const current=data?.currentMonth||monthKey(),chosen=selectedMonth||current;
+  const months=[...new Set([current,chosen,...(data?.months||[]).map(item=>item.month)].filter(validMonth))].sort().reverse();
+  monthPick.replaceChildren(...months.map(key=>{const item=make('option',monthLabel(key)+(key===current?' · 이번 달':''));item.value=key;return item;}));monthPick.value=chosen;monthPick.disabled=months.length<2;
+ }
  function valueFor(game,record){
   const n=Number(record?.score);
   if(!Number.isFinite(n)||n<=0)return '—';
@@ -77,7 +87,7 @@
   }
   const raw=Number(value?.score);
   if(!value||!Number.isFinite(raw)||raw<=0){
-   nick.textContent='이번 달 기록 없음';score.textContent='—';return;
+   nick.textContent=selectedMonth?'해당 월 기록 없음':'이번 달 기록 없음';score.textContent='—';return;
   }
   nick.textContent='1위 · '+String(value.nick||'익명').slice(0,80);nick.classList.add('is-record');
   const detail=window.OjjudaRankingDetails?.describe?.(id,value)||'';
@@ -138,7 +148,7 @@
  }
  async function load(){
   const token=++requestId;
-  updateMonth();reset();status.textContent='이번 달 순위를 확인하고 있어요.';
+  updateMonth();reset();status.textContent='월간 순위를 확인하고 있어요.';
   refreshButton.disabled=true;
   try{
    create();
@@ -161,10 +171,30 @@
     const login=document.createElement('a');login.href='/?auth=login&next=world';login.textContent='로그인';status.append(' ',login);
     return;
    }
+   // The archived history API is authoritative for older months; never substitute live scores.
+   let historyData=null;
+   try{
+    const response=await bounded('community_game_monthly_history',{p_games:GAME_LIST.map(game=>game.id),p_month:selectedMonth?selectedMonth+'-01':null},12000);
+    if(response.error)throw response.error;
+    if(!validMonth(response.data?.month)||!validMonth(response.data?.currentMonth)||!Array.isArray(response.data?.months)||!response.data?.leaders)throw Error('invalid_history');
+    historyData=response.data;
+   }catch(error){if(selectedMonth)throw error;}
+   if(token!==requestId)return;
+   if(historyData){
+    selectedMonth=historyData.closed?historyData.month:null;updateMonth();setMonthOptions(historyData);
+    if(historyData.closed){
+     for(const game of GAME_LIST){
+      if(historyData.pending)paint(game.id,null,'error');
+      else if(Object.prototype.hasOwnProperty.call(historyData.leaders,game.id))paint(game.id,historyData.leaders[game.id]);
+      else paint(game.id,null,game.group==='adult'?'adult':undefined);
+     }
+     status.textContent=historyData.pending?'해당 월의 순위를 보관 중이에요.':'보관된 게임별 월 1위 기록이에요.';return;
+    }
+   }
    // Read One Card independently: a partial, stale or slow batch must not hide it.
    const onecardRead=readOnecard(token);
-   let data=null;
-   try{
+   let data=historyData?.leaders||null;
+   if(!data)try{
     const response=await bounded('community_game_monthly_leaders',{p_games:GAME_LIST.map(game=>game.id)},10000);
     if(!response.error&&response.data&&!Array.isArray(response.data)&&typeof response.data==='object'&&Object.keys(response.data).length)data=response.data;
    }catch{}
@@ -193,7 +223,8 @@
    if(token===requestId)refreshButton.disabled=false;
   }
  }
- renderRows();
+ renderRows();setMonthOptions(null);
+ monthPick.addEventListener('change',()=>{selectedMonth=monthPick.value===monthKey()?null:monthPick.value;const url=new URL(location.href);if(selectedMonth)url.searchParams.set('month',selectedMonth);else url.searchParams.delete('month');history.replaceState(null,'',url);void load();});
  refreshButton.addEventListener('click',()=>void load());
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&monthKey()!==shownMonth)void load();});
  void load();
