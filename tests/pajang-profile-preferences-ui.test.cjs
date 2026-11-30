@@ -401,6 +401,12 @@ async function checkCharacterViewer(page,editor,detailRequests) {
 
     // Relationship filters are server requests; an unclassified member remains in All.
     const answers=page.locator('#answers');
+    // The v3 layout keeps the relationship filters behind a summary line.
+    const openFilters=async()=>{
+      const sheet=answers.locator('.pj-filter-sheet');
+      if(!await sheet.evaluate(node=>node.open))await sheet.locator('summary').click();
+    };
+    await openFilters();
     const filters=answers.locator('[aria-label="원하는 인연으로 필터"]');
     assert.deepEqual(await filters.getByRole('button').allTextContents(),['전체',...intentOptions.map(([,label])=>label)]);
     assert.equal(await answers.locator('.answercard').count(),5,'All includes my answer and members without an inferred intention');
@@ -661,6 +667,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
 
     await reset();
     await page.evaluate(()=>{window.preferenceFixture.pagination=true;});
+    await openFilters();
     await filters.getByRole('button',{name:'대화',exact:true}).click();
     await answers.locator('.cardgrid[aria-busy="false"]').waitFor();
     assert.equal(await answers.locator('.answercard').count(),24,'only the server page is shown initially');
@@ -671,6 +678,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
     assert.equal(cursorCall.p_interest,'conversation','pagination keeps the relationship filter');
     assert.deepEqual(cursorCall.p_cursor,{offset:24,interest:'conversation'});
     await page.evaluate(()=>{window.preferenceFixture.deniedFeed=true;});
+    await openFilters();
     await filters.getByRole('button',{name:'친구',exact:true}).click();
     await answers.getByRole('alert').waitFor();
     assert.equal(await answers.locator('.answercard').count(),0,'authorization failure clears previously visible answers');

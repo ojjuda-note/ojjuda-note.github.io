@@ -1,0 +1,646 @@
+/* Pajang member screens, v3.
+   Paper ground, ink text, 1px rules and one slate accent, with sage, clay and
+   amber used only on small marks. No gradients, no heavy shadows, no stacked
+   badges. Loaded last so the member station reads like the v3 entry screen. */
+
+.pj3 {
+  --pj-paper:#FAF8F5; --pj-card:#FFFFFF;
+  --pj-ink:#1E242B; --pj-body:#41474D; --pj-sub:#75797C; --pj-faint:#A8A49C;
+  --pj-line:#E8E4DC; --pj-line2:#D8D2C7; --pj-warm:#F4F0E9;
+  --pj-accent:#3A5A6B; --pj-accent-ink:#2B4653; --pj-tint:#EDF1F2;
+  --pj-sage:#5C7A69; --pj-clay:#C47862; --pj-amber:#C49747;
+  background:var(--pj-paper); color:var(--pj-body);
+}
+.pj3 #station {
+  --bg:var(--pj-paper); --surface:var(--pj-card); --surface-2:var(--pj-paper);
+  --paper:var(--pj-card); --ink:var(--pj-ink); --ink-2:var(--pj-sub);
+  --muted:var(--pj-sub); --line:var(--pj-line);
+  --accent:var(--pj-accent); --accent-ink:var(--pj-accent-ink); --accent-soft:var(--pj-tint);
+  --accent-hover:var(--pj-accent-ink); --soft:var(--pj-warm); --hero-bg:var(--pj-paper);
+  --purple:var(--pj-accent); --dark:var(--pj-accent-ink); --berry:var(--pj-accent);
+  --orange:var(--pj-clay); --sage:var(--pj-sage); --on-accent:#fff;
+  --pajang-heading:var(--pj-ink); --pajang-text:var(--pj-body);
+  --sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --serif:"Nanum Myeongjo","Noto Serif KR","Noto Serif CJK KR","AppleMyungjo",Georgia,serif;
+  color:var(--pj-body); background:var(--pj-paper);
+}
+.pj3 #station, .pj3 #station button, .pj3 #station input, .pj3 #station textarea, .pj3 #station select {
+  font-family:var(--sans);
+}
+
+/* ---------- header ---------- */
+.pj3 .pajang-mast {
+  background:color-mix(in srgb,var(--pj-paper) 96%,transparent);
+  color:var(--pj-ink); border-bottom:1px solid var(--pj-line);
+  box-shadow:none; backdrop-filter:blur(10px);
+}
+.pj3 .pajang-mast .ojjuda-service-header {min-height:60px; height:auto; padding:0 18px; max-width:none}
+.pj3 .ojjuda-service-brand .ojjuda-service-logo {width:24px; height:24px; color:var(--pj-accent)}
+.pj3 .ojjuda-service-brand .ojjuda-service-home {gap:6px; min-height:40px}
+.pj3 .ojjuda-service-brand .ojjuda-service-word {font:600 17px/1.2 var(--sans); letter-spacing:-.05em; color:var(--pj-ink)}
+.pj3 .ojjuda-service-brand .ojjuda-service-name {font-size:13px; font-weight:400; color:var(--pj-sub); letter-spacing:-.03em}
+.pj3 .ojjuda-service-brand .ojjuda-service-beta {
+  min-width:0; min-height:0; padding:2px 5px; border:1px solid var(--pj-line); border-radius:4px;
+  background:transparent; color:var(--pj-faint); font:500 9px/1.2 var(--sans); letter-spacing:.04em;
+}
+.pj3 .ojjuda-service-actions {gap:4px}
+.pj3 .ojjuda-service-actions .ojjuda-service-invite {
+  min-width:0; min-height:36px; padding:4px 8px; border:0; background:transparent;
+  color:var(--pj-sub); font:500 12px/1.2 var(--sans); gap:4px;
+}
+.pj3 .ojjuda-service-actions .ojjuda-service-invite svg {width:15px; height:15px; stroke-width:1.6}
+.pj3 .ojjuda-service-actions .ojjuda-service-invite:hover {color:var(--pj-ink); background:var(--pj-warm)}
+.pj3 .ojjuda-service-actions .nn-bell {width:38px; height:38px; color:var(--pj-sub)}
+.pj3 .ojjuda-service-actions .nn-bell svg {width:19px; height:19px; stroke-width:1.6}
+.pj3 .ojjuda-service-actions .ojjuda-service-balance {
+  height:30px; padding:0 8px; border:1px solid var(--pj-line); border-radius:7px;
+  background:transparent; color:var(--pj-ink); font:500 12px/1.2 var(--sans); gap:4px;
+}
+.pj3 .ojjuda-service-balance .cz {width:auto; height:auto; border-radius:0; background:transparent}
+.pj3 .ojjuda-service-balance .cz i {color:var(--pj-faint); font:600 9px/1 var(--sans); letter-spacing:.04em}
+
+/* ---------- page frame ---------- */
+.pj3 .station-layout {display:block; width:min(430px,100%); margin:0 auto; padding:0 20px}
+.pj3 .station-content.wrap {width:100%; min-height:calc(100dvh - 60px); padding:14px 0 104px}
+.pj3 .return-today {width:100%; margin:0 0 4px; color:var(--pj-sub); font-size:12.5px; min-height:36px; gap:5px}
+.pj3 .innerpage {width:100%; margin:0 auto; min-height:0}
+.pj3 .notice {display:flex; gap:8px; justify-content:space-between; margin:0 0 12px; padding:10px 12px;
+  border:1px solid var(--pj-line); border-radius:10px; background:var(--pj-warm); color:var(--pj-body); font-size:12.5px}
+.pj3 .notice button {color:var(--pj-accent-ink); text-decoration:underline; text-underline-offset:3px}
+
+/* ---------- bottom navigation ---------- */
+.pj3 .station-nav {
+  position:fixed; left:50%; right:auto; bottom:0; top:auto; transform:translateX(-50%);
+  width:min(430px,100%); display:grid; grid-template-columns:repeat(3,1fr);
+  gap:0; padding:6px 10px calc(6px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--pj-line); background:color-mix(in srgb,var(--pj-paper) 94%,transparent);
+  backdrop-filter:blur(10px); z-index:9;
+}
+.pj3 .station-nav a {
+  flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  min-height:46px; padding:4px 0; border-radius:8px; background:transparent;
+  color:var(--pj-faint); font:500 10.5px/1.2 var(--sans); letter-spacing:0;
+}
+.pj3 .station-nav a svg {width:20px; height:20px; stroke-width:1.5}
+.pj3 .station-nav a[aria-current=page] {background:transparent; color:var(--pj-ink)}
+.pj3 .station-nav a[aria-current=page] svg {stroke-width:1.9}
+.pj3 .station-nav-icon {position:relative; display:block}
+.pj3 .station-nav-icon i {position:absolute; top:-1px; right:-3px; width:5px; height:5px; border-radius:50%;
+  background:var(--pj-clay); box-shadow:0 0 0 2px var(--pj-paper)}
+.pj3 .station-nav a:focus-visible {outline:2px solid var(--pj-accent); outline-offset:2px}
+
+/* ---------- today: question ---------- */
+.pj3 .today-page {display:block}
+.pj3 .letter-hero {
+  display:block; overflow:visible; padding:22px 0 20px;
+  border:0; border-radius:0; background:transparent;
+}
+.pj3 .letter-hero::before {display:none}
+.pj3 .letter-copy {max-width:none}
+.pj3 .letter-date {
+  display:flex; align-items:center; gap:8px; margin:0 0 16px;
+  color:var(--pj-sub); font:600 10.5px/1.5 var(--sans); letter-spacing:.11em;
+}
+.pj3 .letter-date::before {content:""; width:18px; height:1px; background:var(--pj-sage)}
+.pj3 .letter-date time {padding:0; border:0; color:var(--pj-faint); font:500 10.5px/1.5 var(--sans); letter-spacing:.06em}
+.pj3 .letter-hero h1 {
+  margin:0 0 22px; color:var(--pj-ink);
+  font:500 clamp(25px,7.2vw,29px)/1.5 var(--serif); letter-spacing:-.03em; text-wrap:balance;
+}
+.pj3 .letter-actions {display:flex; flex-direction:column; align-items:stretch; gap:2px}
+.pj3 .letter-actions .primary,
+.pj3 .letter-actions .secondary {
+  width:100%; min-height:52px; border-radius:12px; font:600 15px/1.3 var(--sans); gap:7px;
+}
+.pj3 .letter-actions .primary {border:1px solid var(--pj-accent); background:var(--pj-accent); color:#fff}
+.pj3 .letter-actions .secondary {border:1px solid var(--pj-accent); background:var(--pj-accent); color:#fff; font-weight:600}
+.pj3 .letter-actions .secondary:hover, .pj3 .letter-actions .primary:hover {background:var(--pj-accent-ink); border-color:var(--pj-accent-ink)}
+.pj3 .past-questions-open {
+  align-self:flex-start; min-height:44px; padding:0 2px; border:0; background:transparent;
+  color:var(--pj-sub); font:500 13px/1.4 var(--sans); gap:5px;
+}
+.pj3 .past-questions-open svg {width:14px; height:14px; stroke-width:1.6}
+.pj3 .today-actions {
+  display:flex; align-items:center; justify-content:flex-start; gap:16px;
+  margin:4px 0 20px; padding:10px 0 0; border-top:1px solid var(--pj-line);
+}
+.pj3 .question-suggest,
+.pj3 .today-actions .mobile-near {
+  display:inline-flex; align-items:center; gap:5px; width:auto; min-height:44px; padding:0;
+  border:0; border-radius:0; background:transparent; color:var(--pj-sub);
+  font:500 12.5px/1.4 var(--sans); text-align:left;
+}
+.pj3 .question-suggest svg, .pj3 .today-actions .mobile-near svg {width:14px; height:14px; stroke-width:1.6}
+.pj3 .today-actions .mobile-near {margin:0 0 0 auto}
+
+/* ---------- today: answers ---------- */
+.pj3 .today-columns {display:block; margin-top:0}
+.pj3 .today-rail {display:none}
+.pj3 #answers.feedsection {margin:0; padding:0 0 20px; min-width:0}
+.pj3 #answers .sectiontitle {display:flex; align-items:baseline; justify-content:space-between; gap:10px}
+.pj3 #answers .history-heading h2 {font:600 19px/1.5 var(--sans); letter-spacing:-.03em; color:var(--pj-ink)}
+.pj3 #answers .signal-budget {display:flex; align-items:center; gap:8px}
+.pj3 #answers .budget {
+  gap:4px; padding:0; border:0; border-radius:0; background:transparent;
+  color:var(--pj-sub); font:500 11.5px/1.4 var(--sans);
+}
+.pj3 #answers .budget svg {width:13px; height:13px; color:var(--pj-faint)}
+.pj3 #answers .budget b {color:var(--pj-ink); font-weight:600}
+.pj3 #answers .budget em {font-style:normal; color:var(--pj-faint); font-weight:400}
+.pj3 #answers .signal-budget small {color:var(--pj-faint); font-size:11px}
+.pj3 #answers .signal-buy {display:inline-flex; align-items:center; gap:3px; min-height:30px; color:var(--pj-accent-ink); font-size:11.5px; text-decoration:underline; text-underline-offset:3px}
+
+.pj3 .filterrow {display:block; margin:8px 0 0; padding:0}
+.pj3 .pj-filter-row {display:flex; align-items:center; justify-content:space-between; gap:10px;
+  margin:2px 0 0; padding:0; border-top:1px solid var(--pj-line); border-bottom:1px solid var(--pj-line)}
+.pj3 .answer-genders {display:inline-flex; align-items:center; margin:0; padding-left:2px; vertical-align:middle; border:0; background:transparent; flex:none}
+.pj3 .answer-genders::before {display:none}
+.pj3 .answer-gender span {background:transparent; color:var(--pj-faint)}
+.pj3 .answer-gender span::before {border-color:var(--pj-line2); background:transparent}
+.pj3 .answer-gender.male span::before {background:color-mix(in srgb,var(--pj-accent) 30%,var(--pj-line))}
+.pj3 .answer-gender.female span::before {background:color-mix(in srgb,var(--pj-clay) 40%,var(--pj-line))}
+.pj3 .answer-gender[data-lit=true] span {color:var(--pj-ink)}
+.pj3 .answer-gender[data-lit=true] span::before {background:transparent; border-color:var(--pj-ink); box-shadow:0 0 0 2px var(--pj-paper) inset}
+.pj3 .answer-gender input:focus-visible + span {outline:2px solid var(--pj-accent); outline-offset:-2px}
+.pj3 .chips {display:flex; gap:0; overflow-x:auto; scrollbar-width:none; margin:8px 0 0}
+.pj3 .chips::-webkit-scrollbar {display:none}
+.pj3 .chips button {
+  flex:none; min-height:34px; padding:0 10px; border:0; border-bottom:1px solid transparent; border-radius:0;
+  background:transparent; color:var(--pj-sub); font:500 12.5px/1.4 var(--sans);
+}
+.pj3 .chips button:first-child {padding-left:0}
+.pj3 .chips button.sel {background:transparent; border-bottom-color:var(--pj-ink); color:var(--pj-ink); font-weight:600}
+.pj3 .sort {display:inline-flex; align-items:center; gap:2px; color:var(--pj-sub); vertical-align:middle}
+.pj3 .sort select {
+  appearance:none; padding:6px 4px 6px 0; border:0; background:transparent;
+  color:var(--pj-sub); font:500 12px/1.3 var(--sans); cursor:pointer;
+}
+.pj3 .sort svg {width:12px; height:12px; color:var(--pj-faint)}
+
+/* Compact filter sheet: one quiet summary line instead of a chip wall. */
+.pj3 .pj-filter-sheet {margin:0; border:0; flex:1; min-width:0}
+.pj3 .pj-filter-sheet > summary {
+  display:flex; align-items:center; justify-content:flex-end; gap:6px; min-height:44px; padding:0;
+  color:var(--pj-sub); font:500 12.5px/1.4 var(--sans); cursor:pointer; list-style:none;
+}
+.pj3 .pj-filter-sheet > summary::-webkit-details-marker {display:none}
+.pj3 .pj-filter-sheet > summary svg {width:13px; height:13px; stroke-width:1.6; color:var(--pj-faint)}
+.pj3 .pj-filter-sheet > summary b {color:var(--pj-ink); font-weight:600}
+.pj3 .pj-filter-sheet[open] > summary {border-bottom:1px solid var(--pj-line)}
+.pj3 .pj-filter-body {padding:4px 0 12px}
+.pj3 .pj-filter-body .filterrow {margin:0}
+
+.pj3 .question-viewport, .pj3 .question-track, .pj3 .question-page, .pj3 .answer-group {border-radius:0; overflow:hidden}
+.pj3 .question-page, .pj3 .answer-group {background:transparent; border:0}
+.pj3 .question-page header, .pj3 .answer-group header {
+  padding:0 0 10px; margin:0 0 4px; border-bottom:1px solid var(--pj-line); background:transparent;
+}
+.pj3 .question-page header time, .pj3 .answer-group header time,
+.pj3 .question-meta time, .pj3 .question-position {color:var(--pj-faint); font:500 11.5px/1.5 var(--sans)}
+.pj3 .question-page h3, .pj3 .answer-group h3 {
+  margin:5px 0 0; color:var(--pj-body); font:500 15px/1.65 var(--sans); letter-spacing:-.02em;
+}
+.pj3 .question-page .question-header, .pj3 .answer-group .question-carousel,
+.pj3 .question-header[data-tone], .pj3 .question-carousel[data-tone] {background-color:transparent; cursor:grab}
+.pj3 .question-controls button {min-width:36px; min-height:36px; color:var(--pj-sub)}
+.pj3 .question-controls button:hover:not(:disabled) {background:var(--pj-warm)}
+
+.pj3 #answers .cardgrid {display:grid; grid-template-columns:minmax(0,1fr); gap:10px}
+.pj3 #answers .answercard {
+  position:relative; display:block; padding:15px 15px 12px; margin:0;
+  border:1px solid var(--pj-line); border-radius:13px; background:var(--pj-card); box-shadow:none;
+  transition:border-color .15s ease;
+}
+.pj3 #answers .answercard::before {
+  content:""; position:absolute; left:-1px; top:14px; bottom:14px; width:2px; border-radius:2px;
+  background:var(--pj-sage);
+}
+.pj3 #answers .answercard:nth-of-type(4n+2)::before {background:var(--pj-clay)}
+.pj3 #answers .answercard:nth-of-type(4n+3)::before {background:var(--pj-amber)}
+.pj3 #answers .answercard:nth-of-type(4n+4)::before {background:var(--pj-accent)}
+.pj3 #answers .answercard + .answercard {border-top:1px solid var(--pj-line)}
+.pj3 #answers .answercard .person {gap:10px}
+.pj3 #answers .answercard .avatar {width:34px; height:34px; border:1px solid var(--pj-line); background:var(--pj-warm)}
+.pj3 #answers .answercard .person strong {font:600 15px/1.45 var(--sans); color:var(--pj-ink); letter-spacing:-.02em}
+.pj3 #answers .answercard .person small {color:var(--pj-sub); font:400 12px/1.45 var(--sans)}
+.pj3 #answers .answercard .quote {
+  margin:12px 0 0; padding:0; color:var(--pj-body);
+  font:400 15px/1.78 var(--sans); letter-spacing:-.02em;
+}
+.pj3 #answers .answer-foot {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  margin-top:12px; padding-top:10px; border-top:1px solid var(--pj-line);
+}
+.pj3 #answers .answer-intents {display:flex; gap:4px; flex-wrap:wrap}
+.pj3 #answers .answer-intents .tag {
+  padding:0; border:0; border-radius:0; background:transparent;
+  color:var(--pj-sage); font:500 11.5px/1.5 var(--sans);
+}
+.pj3 #answers .answer-like {color:var(--pj-faint); font-size:12px; gap:4px; min-height:44px}
+.pj3 #answers .sendlink {
+  width:auto; min-height:44px; padding:0 13px; margin:0 0 0 auto;
+  border:1px solid var(--pj-line2); border-radius:9px; background:transparent;
+  color:var(--pj-accent-ink); font:600 12.5px/1.4 var(--sans);
+  justify-content:center; gap:5px;
+}
+.pj3 #answers .sendlink svg {width:14px; height:14px; stroke-width:1.7}
+.pj3 #answers .sendlink.issent {color:var(--pj-sub); border-style:dashed; border-color:var(--pj-line2)}
+.pj3 #answers .sendlink:disabled {opacity:.5}
+.pj3 #answers .sendlink:hover:not(:disabled) {border-color:var(--pj-accent); color:var(--pj-accent)}
+.pj3 #answers .history-more {
+  width:100%; min-height:44px; margin-top:4px; border:1px solid var(--pj-line2); border-radius:10px;
+  background:transparent; color:var(--pj-sub); font:500 13px/1.4 var(--sans); justify-content:center;
+}
+.pj3 .answer-skeleton {border:1px solid var(--pj-line); border-radius:13px; background:var(--pj-card); padding:16px}
+
+/* ---------- empty / misc ---------- */
+.pj3 .empty {padding:36px 16px; border:1px solid var(--pj-line); border-radius:13px; background:var(--pj-card); gap:6px}
+.pj3 .emptyicon, .pj3 .modalicon {display:none}
+.pj3 .empty h3 {font:600 16px/1.5 var(--sans); color:var(--pj-ink)}
+.pj3 .empty p {color:var(--pj-sub); font-size:13px; line-height:1.7}
+.pj3 .secondary {border:1px solid var(--pj-line2); background:transparent; color:var(--pj-ink); border-radius:10px; font-weight:500}
+.pj3 .secondary:hover {background:var(--pj-warm)}
+.pj3 .primary {border:1px solid var(--pj-accent); background:var(--pj-accent); color:#fff; border-radius:11px; font-weight:600}
+.pj3 .primary:hover {background:var(--pj-accent-ink); border-color:var(--pj-accent-ink)}
+.pj3 .toast {
+  bottom:calc(72px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
+  max-width:calc(100% - 40px); padding:10px 16px; border-radius:10px;
+  background:var(--pj-ink); color:#fff; font:500 12.5px/1.5 var(--sans); box-shadow:none;
+}
+.pj3 .error {margin-top:10px; padding:10px 12px; border:1px solid var(--pj-line); border-radius:9px;
+  background:var(--pj-warm); color:#8E4A3C; font-size:12.5px}
+
+/* ---------- inbox ---------- */
+.pj3 .channel-heading h1, .pj3 .pagetitle h1, .pj3 .nearby-heading h1 {
+  font:500 23px/1.45 var(--serif); letter-spacing:-.03em; color:var(--pj-ink);
+}
+.pj3 .channel-heading {margin:4px 0 14px}
+.pj3 .pagetitle {gap:8px; color:var(--pj-ink)}
+.pj3 .pagetitle > svg {width:20px; height:20px; color:var(--pj-faint)}
+.pj3 .seg {display:flex; gap:0; margin:0 0 16px; padding:0; border-bottom:1px solid var(--pj-line)}
+.pj3 .seg button {
+  min-height:42px; padding:0 12px; border:0; border-bottom:1px solid transparent; border-radius:0;
+  background:transparent; color:var(--pj-sub); font:500 13px/1.4 var(--sans);
+}
+.pj3 .seg button:first-child {padding-left:0}
+.pj3 .seg button.on {background:transparent; border-bottom-color:var(--pj-ink); color:var(--pj-ink); font-weight:600}
+.pj3 .listbox {display:grid; gap:8px; border:0; border-radius:0; background:transparent; overflow:visible}
+.pj3 .listperson {
+  flex-wrap:wrap; gap:6px 10px; padding:14px; border:1px solid var(--pj-line); border-radius:13px;
+  background:var(--pj-card);
+}
+.pj3 .listperson + .listperson {border-top:1px solid var(--pj-line)}
+.pj3 .listperson .person {flex:1; min-width:0; gap:10px; text-align:left}
+.pj3 .listperson .person .avatar {width:40px; height:40px; border:1px solid var(--pj-line); background:var(--pj-warm)}
+.pj3 .listperson .person strong {font:600 14.5px/1.45 var(--sans); color:var(--pj-ink)}
+.pj3 .listperson .person small {color:var(--pj-sub); font-size:12px}
+.pj3 .listperson > p {
+  flex:1 0 100%; order:2; color:var(--pj-sub); font:400 13px/1.6 var(--sans);
+}
+.pj3 .listperson .secondary.small {
+  order:3; margin-left:auto; min-height:38px; padding:0 13px; font:600 12.5px/1.4 var(--sans);
+  border:1px solid var(--pj-line2); border-radius:9px; background:transparent; color:var(--pj-accent-ink);
+}
+.pj3 .accept-note, .pj3 .inbox-chats {color:var(--pj-sub)}
+.pj3 .inbox-chats {margin:26px 0 10px; font:600 17px/1.5 var(--sans); color:var(--pj-ink)}
+
+/* ---------- radar ---------- */
+.pj3 .nearby-section {width:100%; margin:0 auto}
+.pj3 .nearby-heading {margin:0 0 10px}
+.pj3 .radar-location-setting {
+  margin:0 0 14px; padding:0 0 13px; border-bottom:1px solid var(--pj-line);
+}
+.pj3 .radar-location-setting strong {color:var(--pj-ink); font:500 14px/1.4 var(--sans)}
+.pj3 .radar-location-setting small {color:var(--pj-faint); font-size:11.5px}
+.pj3 .radar-location-setting p {color:var(--pj-sub); font-size:12px}
+.pj3 .radar-location-setting [role=switch]::before {
+  inset:10px 0; border:1px solid var(--pj-line2); border-radius:13px; background:transparent;
+}
+.pj3 .radar-location-setting [role=switch][aria-checked=true]::before {background:var(--pj-accent); border-color:var(--pj-accent)}
+.pj3 .radar-location-setting [role=switch] > span {
+  background:#fff; box-shadow:0 0 0 1px var(--pj-line2); width:18px; height:18px;
+}
+.pj3 .radar-location-setting [role=switch][aria-checked=true] > span {transform:translateX(18px); box-shadow:none}
+.pj3 .radar-location-feedback .radar-feedback {color:var(--pj-sub); font-size:12px}
+.pj3 .radar-layout {display:block; border:0}
+.pj3 .dial-panel {padding:0; border:0; border-radius:0; background:transparent}
+.pj3 .dial-info {margin:0 0 6px; color:var(--pj-faint); font:500 11px/1.5 var(--sans); letter-spacing:.02em}
+.pj3 .radar-scope {margin:0 auto; background:transparent}
+.pj3 .radar-grid {filter:none}
+.pj3 .scope-self {background:var(--pj-card); color:var(--pj-sub); border:1px solid var(--pj-line)}
+.pj3 .scope-self-name {color:var(--pj-sub); font-size:11px}
+.pj3 .scope-person {background:var(--pj-card)!important; border:1px solid var(--pj-line); box-shadow:none; color:var(--pj-ink)}
+.pj3 .scope-person.picked {outline:2px solid var(--pj-accent); outline-offset:2px}
+.pj3 .radar-kicker, .pj3 .compass-controls button {
+  color:var(--pj-sub); background:transparent; border:0; font-size:11.5px; gap:4px;
+}
+.pj3 .compass-controls {padding:6px 0 0; border-top:1px solid var(--pj-line); margin-top:10px}
+.pj3 .compass-controls b {color:var(--pj-sub); font:500 12px/1.5 var(--sans)}
+.pj3 .compass-controls p {color:var(--pj-faint); font-size:11px}
+.pj3 .compass-controls button {color:var(--pj-accent-ink); text-decoration:underline; text-underline-offset:3px; min-height:36px}
+.pj3 .scope-pages {color:var(--pj-faint); font-size:12px}
+.pj3 .scope-pages button {color:var(--pj-sub); min-width:36px; min-height:36px}
+.pj3 .radar-details {
+  margin:18px 0 0; padding:16px; border:1px solid var(--pj-line); border-radius:13px; background:var(--pj-card);
+}
+.pj3 .radar-details .radar-kicker {margin:0 0 8px; color:var(--pj-sub)}
+.pj3 .radar-identity {gap:12px}
+.pj3 .radar-identity .avatar {width:52px; height:52px; border:1px solid var(--pj-line); background:var(--pj-warm)}
+.pj3 .radar-identity h2 {font:600 17px/1.4 var(--sans); color:var(--pj-ink)}
+.pj3 .radar-identity p {color:var(--pj-sub); font-size:12.5px}
+.pj3 .radar-answer-list {margin:12px 0 0; display:grid; gap:12px}
+.pj3 .radar-answer {border:0; padding:0}
+.pj3 .radar-answer-meta {color:var(--pj-faint); font:500 11px/1.5 var(--sans); gap:6px}
+.pj3 .radar-answer-meta span {color:var(--pj-sage)}
+.pj3 .radar-answer-question {margin:4px 0 6px; color:var(--pj-sub); font:500 12.5px/1.6 var(--sans)}
+.pj3 .radar-quote {
+  margin:0; padding:2px 0 2px 12px; border-left:2px solid var(--pj-line2);
+  color:var(--pj-body); font:400 15px/1.75 var(--sans);
+}
+.pj3 .radar-primary {
+  width:100%; min-height:48px; margin-top:14px; border-radius:11px; justify-content:center;
+}
+.pj3 .radar-alternates {margin-top:14px; padding-top:12px; border-top:1px solid var(--pj-line)}
+.pj3 .radar-alternates h3 {font:500 11px/1.5 var(--sans); color:var(--pj-faint); margin:0 0 6px}
+.pj3 .radar-alternates button {
+  min-height:34px; padding:0 10px; border:1px solid var(--pj-line); border-radius:8px;
+  background:transparent; color:var(--pj-sub); font-size:12px;
+}
+.pj3 .radar-alternates button.sel {border-color:var(--pj-accent); color:var(--pj-accent-ink)}
+.pj3 .radar-consent {margin:10px 0 0; color:var(--pj-faint); font:400 11.5px/1.7 var(--sans)}
+.pj3 .radar-empty {padding:26px 6px; text-align:center; border:1px dashed var(--pj-line2); border-radius:13px}
+.pj3 .radar-empty h2 {font:600 16px/1.5 var(--sans); color:var(--pj-ink)}
+.pj3 .radar-empty p {color:var(--pj-sub); font-size:12.5px}
+
+/* ---------- chat ---------- */
+.pj3 .chatbox {display:flex; flex-direction:column; border:0; border-radius:0; background:transparent; overflow:visible}
+.pj3 .chatheader {
+  gap:8px; padding:6px 0 12px; border-bottom:1px solid var(--pj-line); background:transparent;
+}
+.pj3 .chatheader .iconbtn {width:38px; height:38px; color:var(--pj-sub)}
+.pj3 .chatheader .person {gap:10px; min-width:0; text-align:left; flex:1}
+.pj3 .chatheader .person .avatar {width:38px; height:38px; border:1px solid var(--pj-line); background:var(--pj-warm)}
+.pj3 .chatheader .person strong {font:600 15px/1.4 var(--sans); color:var(--pj-ink)}
+.pj3 .chatheader .person small {color:var(--pj-sub); font-size:11.5px}
+.pj3 .chatheader .quiet {min-height:36px; padding:0 4px; color:var(--pj-faint); font-size:12px; margin-left:0}
+.pj3 .pj-chat-view {position:relative; isolation:auto}
+.pj3 .pj-chat-scenery {opacity:.3}
+.pj3 .chatlog {
+  height:calc(100dvh - 300px); min-height:260px; padding:16px 0 8px;
+  background:transparent; overflow-y:auto;
+}
+.pj3 .chatintro {margin:48px auto 0; color:var(--pj-sub); text-align:center}
+.pj3 .chatintro svg {margin:0 auto 8px; color:var(--pj-faint)}
+.pj3 .chatintro p {font:500 13.5px/1.6 var(--sans); color:var(--pj-body)}
+.pj3 .chatintro small, .pj3 .chatnote {color:var(--pj-faint); font-size:11.5px}
+.pj3 .bubbleline {margin:10px 0; gap:6px}
+.pj3 .bubbleline p {
+  padding:10px 13px; border:1px solid var(--pj-line); border-radius:14px 14px 14px 4px;
+  background:var(--pj-card); color:var(--pj-body); font:400 14.5px/1.65 var(--sans);
+}
+.pj3 .bubbleline time {color:var(--pj-faint); font-size:10px}
+.pj3 .bubbleline.mine {flex-direction:row-reverse}
+.pj3 .bubbleline.mine p {
+  border-color:var(--pj-accent); border-radius:14px 14px 4px 14px;
+  background:var(--pj-accent); color:#fff;
+}
+.pj3 .chat-exchange-actions {margin-top:10px; padding-top:12px; border-top:1px solid var(--pj-line)}
+.pj3 .chat-exchange-button {
+  min-height:38px; padding:0 12px; border:1px solid var(--pj-line2); border-radius:9px;
+  background:transparent; color:var(--pj-accent-ink); font:600 12.5px/1.4 var(--sans); gap:5px;
+}
+.pj3 .chat-exchange-safety {color:var(--pj-faint); font-size:11px; line-height:1.6}
+.pj3 .chat-exchange-pending, .pj3 .chat-exchange-feedback {color:var(--pj-sub); font-size:12px}
+.pj3 .exchange-chat-request {
+  border:1px solid var(--pj-line); border-radius:11px; background:var(--pj-warm); padding:12px;
+}
+.pj3 .exchange-chat-request p {color:var(--pj-body); font-size:12.5px}
+.pj3 .exchange-approve {background:var(--pj-accent); border:1px solid var(--pj-accent); color:#fff; border-radius:8px; min-height:36px; padding:0 14px; font-weight:600}
+.pj3 .exchange-decline {border:1px solid var(--pj-line2); background:transparent; color:var(--pj-sub); border-radius:8px; min-height:36px; padding:0 14px}
+.pj3 .composer {
+  gap:8px; padding:10px 0 calc(10px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--pj-line); background:transparent;
+}
+.pj3 .composer input {
+  min-height:46px; padding:0 14px; border:1px solid var(--pj-line); border-radius:12px;
+  background:var(--pj-card); color:var(--pj-ink); font-size:14.5px;
+}
+.pj3 .composer input::placeholder {color:var(--pj-faint)}
+.pj3 .composer button {
+  width:46px; height:46px; border-radius:12px; background:var(--pj-accent); color:#fff; flex:none;
+}
+.pj3 .composer button:disabled {background:var(--pj-line2)}
+
+/* ---------- profile + settings ---------- */
+.pj3 .station-account:has(.ojjuda-settings) {
+  width:100%; padding:0 16px 8px; border:1px solid var(--pj-line); border-radius:14px; background:var(--pj-card);
+}
+.pj3 .station-account:has(.ojjuda-settings) .account-heading {
+  margin:0 -16px 6px; padding:12px 16px; border-bottom:1px solid var(--pj-line);
+}
+.pj3 .station-account:has(.ojjuda-settings) .account-heading h1 {
+  font:500 18px/1.45 var(--serif); color:var(--pj-ink); gap:8px;
+}
+.pj3 .account-heading .avatar {width:34px; height:34px; border:1px solid var(--pj-line); background:var(--pj-warm)}
+.pj3 .account-settings-close {
+  width:38px; height:38px; border:0; background:transparent; color:var(--pj-sub); border-radius:8px;
+}
+.pj3 .account-menu > a, .pj3 .account-menu > button {
+  min-height:50px; padding:12px 2px; border-bottom:1px solid var(--pj-line);
+  color:var(--pj-ink); font:400 14px/1.5 var(--sans);
+}
+.pj3 .account-menu svg {color:var(--pj-faint); width:18px; height:18px}
+.pj3 .station-account .ojjuda-settings-row.account-agit {
+  border:0; border-radius:0; background:transparent; color:var(--pj-sub); font-size:12px;
+}
+
+/* ---------- dialogs become bottom sheets ---------- */
+.pj3 dialog.dialog {
+  position:fixed; left:50%; bottom:0; top:auto; transform:translateX(-50%);
+  width:min(430px,100%); max-width:430px; max-height:92dvh; margin:0;
+  padding:14px 20px calc(22px + env(safe-area-inset-bottom));
+  border:0; border-top:1px solid var(--pj-line); border-radius:20px 20px 0 0;
+  background:var(--pj-paper); color:var(--pj-body); box-shadow:none; overflow:auto;
+  font-family:var(--sans);
+}
+.pj3 dialog.dialog::backdrop {background:rgba(30,36,43,.34); backdrop-filter:blur(2px)}
+.pj3 .sheet-bar {
+  position:relative; display:flex; justify-content:center; align-items:center;
+  padding:0 0 10px; background:transparent; min-height:18px;
+}
+.pj3 .sheet-bar::before {content:""; width:34px; height:4px; border-radius:2px; background:var(--pj-line2)}
+.pj3 .sheet-bar .iconbtn {
+  position:absolute; right:-6px; top:-4px; width:36px; height:36px; color:var(--pj-faint); background:transparent;
+}
+.pj3 dialog.dialog h2 {
+  padding-right:0; margin:4px 0 0; color:var(--pj-ink);
+  font:500 21px/1.45 var(--serif); letter-spacing:-.03em;
+}
+.pj3 dialog.dialog .sub {margin:8px 0 16px; color:var(--pj-sub); font-size:13px; line-height:1.7}
+.pj3 .questionbox, .pj3 .profileanswer {
+  margin:12px 0; padding:12px 14px; border:1px solid var(--pj-line); border-radius:10px;
+  background:var(--pj-warm); color:var(--pj-body); font:400 14.5px/1.7 var(--sans);
+}
+.pj3 .questionbox small {color:var(--pj-faint); font-size:11px}
+.pj3 .formlabel, .pj3 .profileform label, .pj3 .profileform legend {
+  margin:14px 0 6px; color:var(--pj-sub); font:500 12px/1.5 var(--sans);
+}
+.pj3 dialog.dialog textarea, .pj3 .profileform input:not([type=checkbox]), .pj3 .profileform select {
+  border:1px solid var(--pj-line); border-radius:10px; background:var(--pj-card); color:var(--pj-ink);
+  font-size:15px; padding:11px 12px;
+}
+.pj3 dialog.dialog textarea:focus-visible, .pj3 .profileform input:focus-visible {
+  outline:2px solid var(--pj-accent); outline-offset:1px;
+}
+.pj3 .counter {color:var(--pj-faint); font:500 10.5px/1.4 var(--sans)}
+.pj3 .pajang-choices {display:grid; gap:6px; margin:6px 0 10px}
+.pj3 .pajang-answer-split {display:grid; grid-template-columns:minmax(0,1fr); gap:12px}
+.pj3 .pajang-choices legend, .pj3 .pajang-written > .formlabel, .pj3 .pajang-answer-split legend {
+  margin:0 0 6px; padding:0; color:var(--pj-sub); font:500 11.5px/1.5 var(--sans); letter-spacing:.02em;
+}
+.pj3 .pajang-written textarea {width:100%}
+.pj3 .pajang-option {
+  display:flex; align-items:flex-start; gap:8px; padding:11px 12px;
+  border:1px solid var(--pj-line); border-radius:10px; background:var(--pj-card); color:var(--pj-body);
+  font:400 13.5px/1.6 var(--sans);
+}
+.pj3 .pajang-option:has(input:checked) {border-color:var(--pj-accent); background:var(--pj-tint)}
+.pj3 .pajang-option input {accent-color:var(--pj-accent); margin-top:3px}
+.pj3 .publication-note {color:var(--pj-faint); font-size:11.5px; line-height:1.6}
+.pj3 .wide {min-height:50px; border-radius:11px; font-size:14.5px}
+.pj3 .textbtn {color:var(--pj-sub); font-size:12.5px; margin-top:10px}
+.pj3 .guidelist > div > b {background:var(--pj-warm); color:var(--pj-sub); font-weight:500}
+.pj3 .guidelist p {color:var(--pj-sub); font-size:12.5px; line-height:1.7}
+.pj3 .choice {border:1px solid var(--pj-line); border-radius:11px; background:var(--pj-card); box-shadow:none}
+.pj3 .choice:hover {background:var(--pj-warm); border-color:var(--pj-line2)}
+.pj3 .choice em {background:var(--pj-tint); color:var(--pj-accent-ink); border-radius:4px}
+.pj3 .resultart i {background:var(--pj-accent); border:2px solid var(--pj-paper); color:#fff}
+.pj3 .resultart .avatar {border:1px solid var(--pj-line); background:var(--pj-warm)}
+.pj3 dialog.dialog .pj-portrait-open {width:min(100%,200px); margin:2px auto 10px}
+.pj3 dialog.dialog .pj-character-preview {background:var(--pj-warm); box-shadow:inset 0 0 0 1px var(--pj-line)}
+.pj3 dialog.dialog .pj-portrait-open + h2 {text-align:center; font:500 20px/1.4 var(--serif)}
+.pj3 dialog.dialog > .public-preference-summary, .pj3 dialog.dialog .public-preference-summary {border:0; padding:0}
+.pj3 dialog.dialog .preference-section-heading h3, .pj3 dialog.dialog .public-tastes-heading h4 {
+  color:var(--pj-sub); font:500 11.5px/1.5 var(--sans); letter-spacing:.02em;
+}
+.pj3 dialog.dialog .public-preference-summary {background:transparent!important; border:0; border-radius:0; box-shadow:none}
+.pj3 dialog.dialog .public-preference-summary {margin-top:14px; padding:12px 0 0; border-top:1px solid var(--pj-line)}
+.pj3 dialog.dialog .pj-portrait-open + h2 + .sub,
+.pj3 dialog.dialog .textbtn {text-align:center; display:block}
+.pj3 .public-preference-summary .preference-status p {color:var(--pj-faint); font-size:12px}
+.pj3 dialog.dialog .preference-tags span {
+  padding:3px 8px; border:1px solid var(--pj-line); border-radius:6px; background:transparent;
+  color:var(--pj-sub); font-size:12px;
+}
+.pj3 dialog.dialog .dial-actions, .pj3 dialog.dialog .public-preference-summary + button {margin-top:14px}
+.pj3 dialog.dialog > .primary.wide {margin-top:14px}
+.pj3 .resultart {margin-bottom:12px}
+
+/* ---------- station account / exchange editors ---------- */
+.pj3 .exchange-drawer, .pj3 .sheet {background:var(--pj-paper)}
+.pj3 .unified-peer-profile h3, .pj3 .unified-peer-profile h4 {color:var(--pj-ink); font-family:var(--serif)}
+.pj3 .own-history {border:0; background:transparent}
+.pj3 .history-heading h2 {font:600 19px/1.5 var(--sans); color:var(--pj-ink)}
+.pj3 .past-question-list > *, .pj3 .own-history > * {border-color:var(--pj-line)}
+
+/* ---------- loading gate: keep the flight art, frame it on paper ---------- */
+.pj3 #gate:has(.flight-scene) {width:min(430px,calc(100% - 40px)); margin:clamp(40px,14vh,110px) auto; text-align:center}
+.pj3 #gate .flight-scene {border:1px solid var(--pj-line); border-radius:14px; background:var(--pj-paper)}
+.pj3 #gate .flight-caption {margin:14px 0 0; color:var(--pj-sub); font:500 12.5px/1.6 var(--sans); letter-spacing:.02em}
+.pj3 #gate strong {display:block; color:var(--pj-ink); font:500 20px/1.5 var(--serif)}
+.pj3 #gate p {margin:8px 0 0; color:var(--pj-sub); font-size:13px}
+.pj3 #gate a {display:inline-flex; align-items:center; min-height:44px; margin-top:12px; color:var(--pj-accent-ink); font-size:13px}
+
+/* ---------- late shared sheets win by order; raise specificity here ---------- */
+.pj3 #station .letter-actions > .primary,
+.pj3 #station .letter-actions > .secondary {
+  min-height:52px; padding:0 16px; justify-content:center; gap:7px;
+  border:1px solid var(--pj-accent); border-radius:12px; background:var(--pj-accent);
+  color:#fff; font:600 15px/1.3 var(--sans);
+}
+.pj3 #station .letter-actions > .primary:hover,
+.pj3 #station .letter-actions > .secondary:hover {background:var(--pj-accent-ink); border-color:var(--pj-accent-ink)}
+.pj3 #station .letter-actions > .primary::before,
+.pj3 #station .letter-actions > .secondary::before {display:none}
+.pj3 #station .radar-primary {
+  min-height:48px; justify-content:center; gap:6px; border:1px solid var(--pj-accent); border-radius:11px;
+  background:var(--pj-accent); color:#fff; font:600 14.5px/1.4 var(--sans);
+}
+.pj3 #station .radar-primary:hover {background:var(--pj-accent-ink); border-color:var(--pj-accent-ink)}
+.pj3 #station .question-answer-link {
+  min-height:44px; padding:0 2px; border:0; background:transparent;
+  color:var(--pj-accent-ink); font:500 12.5px/1.4 var(--sans);
+}
+.pj3 #station .compass-controls button {
+  min-height:36px; padding:0; border:0; background:transparent;
+  color:var(--pj-accent-ink); font:500 12px/1.4 var(--sans);
+  text-decoration:underline; text-underline-offset:3px;
+}
+.pj3 #station .radar-primary::before, .pj3 #station .question-answer-link::before,
+.pj3 #station .compass-controls button::before,
+.pj3 #station .radar-location-feedback .secondary::before {display:none}
+
+.pj3 .pajang-mast .ojjuda-service-actions .ojjuda-service-invite {
+  min-width:0; min-height:36px; padding:4px 8px; border:0; border-radius:7px;
+  background:transparent; color:var(--pj-sub); font:500 12px/1.2 var(--sans); gap:4px;
+}
+.pj3 .pajang-mast .ojjuda-service-actions .ojjuda-service-invite:hover {background:var(--pj-warm); color:var(--pj-ink)}
+.pj3 .pajang-mast .ojjuda-service-actions .ojjuda-service-balance {
+  height:30px; padding:0 8px; border:1px solid var(--pj-line); border-radius:7px;
+  background:transparent; color:var(--pj-ink); font:500 12px/1.2 var(--sans);
+}
+
+/* gender is told by the name line and the answer copy, not by a coloured ring */
+.pj3 .avatar[data-gender-tone], .pj3 .pj-character-preview[data-gender-tone] {
+  outline:0; box-shadow:none; border:1px solid var(--pj-line);
+}
+.pj3 .radar-scope .scope-person[data-gender-tone]:not(.scope-person-compact) {
+  border:1px solid var(--pj-line); box-shadow:none;
+}
+.pj3 .radar-scope .scope-person.picked, .pj3 .radar-scope .scope-person.picked[data-gender-tone] {
+  border-color:var(--pj-accent); outline:2px solid var(--pj-accent); outline-offset:1px;
+}
+.pj3 .radar-scope .scope-person-compact[data-gender-tone] .scope-person-dot {
+  background:var(--pj-card); border:1px solid var(--pj-accent);
+}
+
+/* the radar pulse rings belong to the old neon dial */
+.pj3 .radar-scope::before, .pj3 .radar-scope::after {display:none; animation:none}
+.pj3 .radar-scope .radar-sweep {display:none}
+.pj3 .radar-grid {filter:none}
+.pj3 .radar-compass line, .pj3 .radar-grid circle[fill="none"], .pj3 .radar-sweep path[stroke] {stroke:var(--pj-line)}
+.pj3 .radar-grid > g > text {fill:var(--pj-faint); stroke:var(--pj-paper)}
+.pj3 .radar-grid > g > text[fill="#3A5A6B"] {fill:var(--pj-accent); stroke:var(--pj-paper)}
+.pj3 .radar-scope .scope-person.picked {
+  background:var(--pj-card)!important; color:var(--pj-ink); border-color:var(--pj-accent);
+  box-shadow:0 0 0 2px var(--pj-accent); z-index:3;
+}
+.pj3 .radar-scope .scope-person {box-shadow:none!important; background:var(--pj-card)!important; border-color:var(--pj-line)}
+.pj3 .radar-scope .scope-person.scope-person-compact {background:transparent!important; border-color:transparent!important; box-shadow:none!important}
+.pj3 .scope-self {background:var(--pj-card)!important; color:var(--pj-sub)!important}
+.pj3 .radar-scope .scope-person-name, .pj3 .scope-self-name {background:var(--pj-card); color:var(--pj-sub); font-weight:600}
+
+/* chat surface: paper, not a white panel with a gradient bubble */
+.pj3 .pj-chat-view {background:transparent; overflow:visible; isolation:auto}
+.pj3 .pj-chat-view > .chatlog {background:transparent}
+.pj3 .pj-chat-view .chatintro {background:transparent; padding:0}
+.pj3 .pj-chat-view .bubbleline p {background-color:var(--pj-card); background-image:none}
+.pj3 .pj-chat-view .bubbleline.mine p {background-color:var(--pj-accent); background-image:none; color:#fff}
+.pj3 .pj-chat-view .bubbleline time {background:transparent; padding:0}
+
+/* ---------- desktop: keep the same single column ---------- */
+@media(min-width:901px) {
+  .pj3 .station-layout {width:min(430px,100%)}
+  .pj3 .today-rail {display:none}
+  /* the shared desktop rule lifts the menu to the top; v3 keeps one bottom bar */
+  .pj3 #station .station-nav.station-nav {
+    top:auto; right:auto; bottom:0; left:50%; transform:translateX(-50%);
+    width:min(430px,100%); padding:6px 10px calc(6px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--pj-line); border-bottom:0;
+  }
+  .pj3 dialog.dialog {border-radius:20px; bottom:auto; top:50%; transform:translate(-50%,-50%); width:min(470px,100%)}
+  .pj3 .sheet-bar::before {display:none}
+}
+@media(prefers-reduced-motion:reduce) {
+  .pj3 *, .pj3 *::before, .pj3 *::after {animation:none!important; transition:none!important}
+}

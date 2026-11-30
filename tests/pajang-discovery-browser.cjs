@@ -291,13 +291,19 @@ async function checkCompass(view, selector, labelSelector, markerSelector, cente
   await view.getByText('북쪽 고정',{exact:true}).waitFor();
 }
 
-async function checkRadarMotion(page,selector){
+async function checkRadarMotion(page,selector,{waves=true}={}){
   const dial=page.locator(selector);
   const motion=()=>dial.evaluate(el=>['::before','::after'].map(pseudo=>{
     const css=getComputedStyle(el,pseudo);
     return {name:css.animationName,duration:css.animationDuration,delay:css.animationDelay,opacity:Number(css.opacity),pointerEvents:css.pointerEvents};
   }));
   const animated=await motion();
+  if(!waves){
+    // Member screens use the v3 dial: one thin ring set, no outward pulse waves.
+    const painted=await dial.evaluate(el=>['::before','::after'].map(pseudo=>getComputedStyle(el,pseudo).display));
+    assert.deepEqual(painted,['none','none'],'the v3 member dial keeps still, thin rings without pulse waves');
+    return;
+  }
   assert.deepEqual(animated.map(v=>[v.name,v.duration,v.delay]),[['pajang-ripple','9.6s','0s'],['pajang-ripple','9.6s','-4.8s']],
     'two outward waves move at half speed while preserving their spacing');
   assert.ok(animated.every(v=>v.pointerEvents==='none'),'waves never cover profile tap targets');
@@ -684,7 +690,7 @@ async function checkNavigation(page){
         return route.fulfill({contentType:'image/webp',body:await fs.readFile(path.join(feature,file))});
       }
       if(legacyLocationPage&&file==='location.mjs')return route.fulfill({contentType:'text/javascript',body:'export async function prepareLocation(state){return state;}'});
-      if(!['station.html','station.css','support.css','radar-motion.css','member.mjs','member-main.mjs','load-station.mjs','location.mjs','letterroom.css','dialog-surface.css','assets/favicon.svg','shell.css','entry-design.css','entry-design.mjs','shell.mjs','account-toolbar.mjs','account-toolbar.css','signal-purchase.css','index.html','entry.mjs','preview.mjs','preview.css','questions.mjs','regions.json','dialog.mjs','feed.html'].includes(file))return route.abort();
+      if(!['station.html','station.css','support.css','radar-motion.css','member.mjs','member-main.mjs','load-station.mjs','location.mjs','letterroom.css','member-v3.css','dialog-surface.css','assets/favicon.svg','shell.css','entry-design.css','entry-design.mjs','shell.mjs','account-toolbar.mjs','account-toolbar.css','signal-purchase.css','index.html','entry.mjs','preview.mjs','preview.css','questions.mjs','regions.json','dialog.mjs','feed.html'].includes(file))return route.abort();
       const mime={html:'text/html',css:'text/css',mjs:'text/javascript',json:'application/json',svg:'image/svg+xml'}[path.extname(file).slice(1)];
       let body=openingBaseline&&previousFiles.has(file)?previousFiles.get(file):await fs.readFile(path.join(feature,file));
       if(legacyLocationPage&&file.endsWith('.html'))body=body.toString().replace(/<script[^>]*src="\/shared\/location\/location\.js[^>]*><\/script>/,'');
@@ -695,9 +701,9 @@ async function checkNavigation(page){
     // Reuse the real entry, protected member program and their exact stylesheet order.
     const views=[
       {name:'entry',url:'index.html?flight-check=new',selectors:{action:'#answer-form button[type=submit]',feature:'.entry-intro'},changing:['nodes.action.background','nodes.feature.background']},
-      {name:'member',url:'station.html',selectors:{action:'.dialog .primary',feature:'.letter-hero',menu:'.station-nav a[aria-current=page]'},changing:['nodes.action.background','nodes.feature.background','nodes.menu.background']},
-      {name:'radar',url:'station.html?tab=radar',selectors:{feature:{selector:'.radar-scope',pseudo:'::before'},menu:'.station-nav a[aria-current=page]'},changing:['nodes.feature.image','nodes.menu.background']},
-      {name:'settings',url:'station.html?tab=profile',selectors:{menu:'.station-nav a[aria-current=page]',list:'.account-settings .ojjuda-settings-list'},changing:['nodes.menu.background']}
+      {name:'member',url:'station.html',fixed:true,selectors:{action:'.dialog .primary',feature:'.letter-hero',menu:'.station-nav a[aria-current=page]'},changing:['nodes.action.background','nodes.feature.background','nodes.menu.background']},
+      {name:'radar',url:'station.html?tab=radar',fixed:true,selectors:{feature:{selector:'.radar-scope',pseudo:'::before'},menu:'.station-nav a[aria-current=page]'},changing:['nodes.feature.image','nodes.menu.background']},
+      {name:'settings',url:'station.html?tab=profile',fixed:true,selectors:{menu:'.station-nav a[aria-current=page]',list:'.account-settings .ojjuda-settings-list'},changing:['nodes.menu.background']}
     ];
     await page.emulateMedia({reducedMotion:'reduce'});
     for(const view of views){
@@ -718,11 +724,20 @@ async function checkNavigation(page){
         await page.emulateMedia({colorScheme:appearance});const samples=[];
         for(const [theme,date] of calendarCases){
           const colors=await palette(page,view.selectors,{date});
-          assert.equal(colors.theme,theme,view.name+' '+appearance+' calendar '+date);assert.equal(colors.body,colors.bg,view.name+' uses the shared background');
+          assert.equal(colors.theme,theme,view.name+' '+appearance+' calendar '+date);
+          if(view.fixed){
+            // Member screens keep the v3 paper ground and slate action in every season.
+            assert.equal(colors.body,'rgb(250, 248, 245)',view.name+' keeps the v3 paper ground');
+            if(view.selectors.action)assert.equal(colors.nodes.action.background,'rgb(58, 90, 107)',view.name+' keeps the slate action');
+            if(view.name==='settings')assert.equal(colors.nodes.list.background,'rgb(255, 255, 255)','settings list uses the v3 surface');
+            continue;
+          }
+          assert.equal(colors.body,colors.bg,view.name+' uses the shared background');
           if(view.selectors.action)assert.equal(colors.nodes.action.background,colors.accent,view.name+' primary action follows '+theme);
           if(view.name==='settings')assert.equal(colors.nodes.list.background,colors.surface,'settings list uses the current surface');
           samples.push(colors);
         }
+        if(view.fixed)continue;
         distinctPalettes(samples,'Pajang '+view.name+' '+appearance,['bg','accent',...view.changing]);
         const weather=[];
         for(const kind of [null,'rain','snow']){
@@ -966,7 +981,7 @@ async function checkNavigation(page){
       await page.locator('.radar-scope').screenshot({path:path.join(dir,'pajang-radar-same-cell-'+width+'.png'),animations:'disabled'});
       await checkCompass(page,'.radar-scope','.radar-bearings text',friendAnchor,fixedPeople);
     }
-    await checkRadarMotion(page,'.radar-scope');
+    await checkRadarMotion(page,'.radar-scope',{waves:false});
     for(const count of [1,3,0]){
       await page.evaluate(count=>window.setNearbyCount(count),count);
       await waitSameCellCount(count);
