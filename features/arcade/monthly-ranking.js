@@ -17,7 +17,17 @@
  const option=$('#ranking-game'),period=$('#ranking-period'),status=$('#ranking-status');
  const list=$('#ranking-leaders'),mine=$('#ranking-mine'),mineRow=$('#ranking-mine-row'),refresh=$('#ranking-refresh');
  const params=new URL(location.href).searchParams;
- const playLink=$('#ranking-play');
+ const playLink=$('#ranking-play'),monthPick=$('#ranking-month'),leadersTitle=$('#leaders-title'),rankTitle=$('#ranking-title'),rankEyebrow=$('#ranking-eyebrow');
+ const validMonth=value=>typeof value==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+ const monthKey=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,7);
+ const initialMonth=params.get('month');let selectedMonth=validMonth(initialMonth)?initialMonth:null;
+ function setMonthOptions(data){
+  const current=data?.currentMonth||monthKey(),chosen=selectedMonth||current;
+  const months=[...new Set([current,chosen,...(data?.months||[]).map(item=>item.month)].filter(validMonth))].sort().reverse();
+  monthPick.replaceChildren(...months.map(key=>{const item=document.createElement('option');item.value=key;item.textContent=key.slice(0,4)+'년 '+Number(key.slice(5,7))+'월'+(key===current?' · 이번 달':'');return item;}));monthPick.value=chosen;monthPick.disabled=months.length<2;
+ }
+ function setPeriod(data){const [year,month]=data.month.split('-');period.textContent=`${year}년 ${Number(month)}월 · ${clockLabel(data.startsAt)}부터 ${clockLabel(data.endsAt)}까지 (한국시간)`;}
+ function setHeading(){rankTitle.textContent=selectedMonth?'지난 월간 게임 순위 🏆':'이번 달 게임 순위 🏆';rankEyebrow.textContent=selectedMonth?'MONTHLY ARCHIVE':'MONTHLY TOP 10';leadersTitle.textContent=selectedMonth?'보관된 1위':'현재 1~10위';list.setAttribute('aria-label',selectedMonth?'해당 월 보관 1위':'이달 상위 10명');}
  let playStore=params.get('play_store')==='1';
  try{playStore ||= sessionStorage.getItem('ojjuda:play-store:agit:v1')==='1';}catch{}
  const raw=params.get('game');
@@ -99,7 +109,7 @@
  }
  async function load(){
   const id=++request;list.replaceChildren();mine.hidden=true;mineRow.replaceChildren();
-  status.textContent='이번 달 기록을 불러오는 중…';refresh.disabled=true;lastEndsAt=0;clearTimeout(resetTimer);
+  setHeading();period.textContent='순위를 확인하고 있어요…';status.textContent='월간 기록을 불러오는 중…';refresh.disabled=true;lastEndsAt=0;clearTimeout(resetTimer);
   try{
    if(!client){
     const config=window.OJJUDA_CONFIG;
@@ -123,15 +133,34 @@
    viewerId=memberId(session.data.session);
    if(!viewerId){status.textContent='오락실 순위는 로그인 후 볼 수 있어요.';
     const login=document.createElement('a');login.href='/?auth=login&next=world';login.textContent='로그인';status.append(' ',login);return;}
+   // Historical data is a frozen monthly winner, not a reconstructed live top 10.
+   let archived=null;
+   try{
+    const response=await client.rpc('community_game_monthly_history',{p_games:[game],p_month:selectedMonth?selectedMonth+'-01':null}).abortSignal(AbortSignal.timeout(12000));
+    if(response.error)throw response.error;
+    if(!validMonth(response.data?.month)||!validMonth(response.data?.currentMonth)||!Array.isArray(response.data?.months)||!response.data?.leaders)throw Error('invalid_history');
+    archived=response.data;
+   }catch(error){if(selectedMonth)throw error;}
+   if(id!==request)return;
+   if(archived){
+    selectedMonth=archived.closed?archived.month:null;setMonthOptions(archived);setHeading();
+    if(archived.closed){
+     setPeriod(archived);
+     if(archived.pending){status.textContent='해당 월의 순위를 보관 중이에요.';return;}
+     if(!Object.prototype.hasOwnProperty.call(archived.leaders,game)&&['matgo','poker','roulette','photo_ttang'].includes(game)){status.textContent='성인 인증 후 확인할 수 있어요.';return;}
+     const winner=archived.leaders[game];
+     if(winner&&Number(winner.score)>0){list.append(row(winner,1));status.textContent='지난 월은 보관된 1위 기록만 제공돼요.';}
+     else status.textContent='해당 월에는 보관된 기록이 없어요.';
+     return;
+    }
+   }
    const {data,error}=await client.rpc('community_game_monthly_personal',{
     p_game:game,p_guest_token:null
    }).abortSignal(AbortSignal.timeout(12000));
    if(id!==request)return;
    if(error)throw error;
    if(!data||!Array.isArray(data.leaders)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(data.month))throw Error('순위 자료 형식을 확인할 수 없어요.');
-   const [year,month]=data.month.split('-');
-   const begin=clockLabel(data.startsAt),end=clockLabel(data.endsAt);
-   period.textContent=`${year}년 ${Number(month)}월 · ${begin}부터 ${end}까지 (한국시간)`;
+   setPeriod(data);
    for(const [i,record] of data.leaders.slice(0,10).entries())list.append(row(record,i+1));
    if(data.mine&&Number.isInteger(Number(data.mine.rank))&&Number(data.mine.rank)>10){
     mineRow.append(row(data.mine,Number(data.mine.rank)));mine.hidden=false;
@@ -141,7 +170,7 @@
   }catch(error){
    if(id!==request)return;
    status.textContent=error?.code==='42501'||/not_allowed|not_signed_in/.test(error?.message||'')
-    ?'회원 로그인 또는 성인 인증이 필요한 게임이에요. 아지트에서 확인해 주세요.'
+    ?(['matgo','poker','roulette','photo_ttang'].includes(game)?'회원 로그인 또는 성인 인증이 필요한 게임이에요. 아지트에서 확인해 주세요.':'회원 로그인 상태를 확인해 주세요.')
     :'순위를 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
   }finally{if(id===request)refresh.disabled=false;}
  }
@@ -156,7 +185,8 @@
   playLink.setAttribute('aria-label',byId.get(game).name+' 게임 바로가기');
   playLink.hidden=false;
  }
- option.value=game;
+ option.value=game;setMonthOptions(null);
+ monthPick.addEventListener('change',()=>{selectedMonth=monthPick.value===monthKey()?null:monthPick.value;const url=new URL(location.href);if(selectedMonth)url.searchParams.set('month',selectedMonth);else url.searchParams.delete('month');history.replaceState(null,'',url);void load();});
  updatePlayLink(['carom4','carom3','pool8'].includes(raw)?raw:game);
  option.addEventListener('change',()=>{game=option.value;updatePlayLink(game);const url=new URL(location.href);url.searchParams.set('game',game);history.replaceState(null,'',url);void load();});
  refresh.addEventListener('click',()=>void load());
