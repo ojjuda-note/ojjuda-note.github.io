@@ -18,7 +18,7 @@
 <script src="/games/mole/ranking.js?v=20261117-arcade-score-repair1" defer></script>
 <script src="/shared/games/score-format.js?v=20261117-saetbyeol-growth1" defer></script>
 <script src="/shared/games/ranking-details.js?v=20261122-janggi-priority1" defer></script>
-<script src="./all-rankings.js?v=20261201-onecard-direct1" defer></script>
+<script src="./all-rankings.js?v=20261201-month-history1" defer></script>
 <script src="/shared/navigation/section-back.js?v=20261119-history1" data-return-to="arcade" defer></script>
 </head>
 <body>
@@ -29,9 +29,10 @@
 </header>
 <main class="rank-main">
  <div class="rank-heading">
-  <div><span class="rank-eyebrow">MONTHLY RANKING</span><h2>이번 달 기록</h2></div>
+  <div><span class="rank-eyebrow">MONTHLY RANKING</span><h2 id="all-rankings-heading">이번 달 기록</h2></div>
   <span id="all-rankings-month" class="rank-month"></span>
  </div>
+ <label class="rank-month" style="display:flex;align-items:center;gap:8px;margin:0 0 12px">월 선택 <select id="all-rankings-month-select" class="rank-month" style="flex:1;border:1px solid var(--line);min-height:36px" aria-label="순위를 볼 월" disabled></select></label>
  <p id="all-rankings-status" class="rank-status" role="status" aria-live="polite"></p>
  <div id="all-rankings-groups" class="rank-groups" aria-label="게임별 순위 목록"></div>
 </main>
