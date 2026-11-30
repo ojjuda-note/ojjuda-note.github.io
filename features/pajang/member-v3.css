@@ -98,16 +98,19 @@
 .pj3 .letter-hero::before {display:none}
 .pj3 .letter-copy {max-width:none}
 .pj3 .letter-date {
-  display:flex; align-items:center; gap:8px; margin:0 0 16px;
+  display:flex; align-items:center; gap:8px; margin:8px 0 14px;
   color:var(--pj-sub); font:600 10.5px/1.5 var(--sans); letter-spacing:.11em;
 }
 .pj3 .letter-date::before {content:""; width:18px; height:1px; background:var(--pj-sage)}
 .pj3 .letter-date time {padding:0; border:0; color:var(--pj-faint); font:500 10.5px/1.5 var(--sans); letter-spacing:.06em}
 .pj3 .letter-hero h1 {
-  margin:0 0 22px; color:var(--pj-ink);
+  margin:0 0 18px; color:var(--pj-ink);
   font:500 clamp(25px,7.2vw,29px)/1.5 var(--serif); letter-spacing:-.03em; text-wrap:balance;
 }
-.pj3 .letter-actions {display:flex; flex-direction:column; align-items:stretch; gap:2px}
+/* The question block, its primary button and the three quiet links share one
+   flow: the links sit side by side on a single slim row under the button
+   instead of stacking in two rows around a rule. */
+.pj3 .letter-hero, .pj3 .letter-copy, .pj3 .letter-actions {display:contents}
 .pj3 .letter-actions .primary,
 .pj3 .letter-actions .secondary {
   width:100%; min-height:52px; border-radius:12px; font:600 15px/1.3 var(--sans); gap:7px;
@@ -115,26 +118,32 @@
 .pj3 .letter-actions .primary {border:1px solid var(--pj-accent); background:var(--pj-accent); color:#fff}
 .pj3 .letter-actions .secondary {border:1px solid var(--pj-accent); background:var(--pj-accent); color:#fff; font-weight:600}
 .pj3 .letter-actions .secondary:hover, .pj3 .letter-actions .primary:hover {background:var(--pj-accent-ink); border-color:var(--pj-accent-ink)}
-.pj3 .past-questions-open {
-  align-self:flex-start; min-height:44px; padding:0 2px; border:0; background:transparent;
-  color:var(--pj-sub); font:500 13px/1.4 var(--sans); gap:5px;
-}
-.pj3 .past-questions-open svg {width:14px; height:14px; stroke-width:1.6}
-.pj3 .today-actions {
-  display:flex; align-items:center; justify-content:flex-start; gap:16px;
-  margin:4px 0 20px; padding:10px 0 0; border-top:1px solid var(--pj-line);
-}
+.pj3 .past-questions-open,
 .pj3 .question-suggest,
 .pj3 .today-actions .mobile-near {
-  display:inline-flex; align-items:center; gap:5px; width:auto; min-height:44px; padding:0;
+  display:inline-flex; align-items:center; gap:4px; width:auto; min-height:44px; padding:0;
   border:0; border-radius:0; background:transparent; color:var(--pj-sub);
-  font:500 12.5px/1.4 var(--sans); text-align:left;
+  font:500 clamp(11.5px,3.2vw,12.5px)/1.4 var(--sans); text-align:left; white-space:nowrap;
+  vertical-align:middle;
 }
-.pj3 .question-suggest svg, .pj3 .today-actions .mobile-near svg {width:14px; height:14px; stroke-width:1.6}
-.pj3 .today-actions .mobile-near {margin:0 0 0 auto}
+.pj3 .past-questions-open svg,
+.pj3 .question-suggest svg, .pj3 .today-actions .mobile-near svg {width:13px; height:13px; stroke-width:1.6; flex:none}
+/* the trailing chevron is noise in a row of three text links */
+.pj3 .past-questions-open > svg:nth-of-type(2),
+.pj3 .question-suggest > svg:nth-of-type(2),
+.pj3 .today-actions .mobile-near > svg:nth-of-type(2) {display:none}
+.pj3 .today-actions {
+  display:inline-flex; align-items:center; justify-content:flex-start; gap:0;
+  margin:0; padding:0; border:0; vertical-align:middle;
+}
+.pj3 .today-actions::before,
+.pj3 .today-actions .mobile-near::before {
+  content:""; flex:none; width:3px; height:3px; margin:0 7px; border-radius:50%;
+  background:var(--pj-line2);
+}
 
 /* ---------- today: answers ---------- */
-.pj3 .today-columns {display:block; margin-top:0}
+.pj3 .today-columns {display:block; margin-top:6px}
 .pj3 .today-rail {display:none}
 .pj3 #answers.feedsection {margin:0; padding:0 0 20px; min-width:0}
 .pj3 #answers .sectiontitle {display:flex; align-items:baseline; justify-content:space-between; gap:10px}
@@ -151,7 +160,7 @@
 .pj3 #answers .signal-buy {display:inline-flex; align-items:center; gap:3px; min-height:30px; color:var(--pj-accent-ink); font-size:11.5px; text-decoration:underline; text-underline-offset:3px}
 
 .pj3 .filterrow {display:block; margin:8px 0 0; padding:0}
-.pj3 .pj-filter-row {display:flex; align-items:center; justify-content:space-between; gap:10px;
+.pj3 .pj-filter-row {display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
   margin:2px 0 0; padding:0; border-top:1px solid var(--pj-line); border-bottom:1px solid var(--pj-line)}
 .pj3 .answer-genders {display:inline-flex; align-items:center; margin:0; padding-left:2px; vertical-align:middle; border:0; background:transparent; flex:none}
 .pj3 .answer-genders::before {display:none}
@@ -189,6 +198,44 @@
 .pj3 .pj-filter-sheet[open] > summary {border-bottom:1px solid var(--pj-line)}
 .pj3 .pj-filter-body {padding:4px 0 12px}
 .pj3 .pj-filter-body .filterrow {margin:0}
+
+/* Narrow phones: the gender dots and the filter summary keep one line at 320px. */
+@media(max-width:480px) {
+  .pj3 .pj-filter-row {gap:6px}
+  .pj3 .pj-filter-sheet > summary {gap:4px; min-height:44px; overflow:hidden}
+  .pj3 .pj-filter-sheet > summary > span,
+  .pj3 .pj-filter-sheet > summary > svg:first-of-type {display:none}
+  .pj3 .pj-filter-sheet > summary b {
+    min-width:0; font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+}
+/* Open sheet: the chips and the sort get the full width under the gender dots. */
+.pj3 .pj-filter-row:has(.pj-filter-sheet[open]) {flex-wrap:wrap}
+.pj3 .pj-filter-sheet[open] {flex:1 0 100%}
+
+/* 모두의 답변: keep the heading, the filter line and the question header tight so
+   the first answer card reaches up the first screen. */
+.pj3 #answers .sectiontitle {margin:0 0 2px}
+.pj3 #answers .pj-filter-row {margin:0}
+.pj3 #answers .question-page header, .pj3 #answers .answer-group header {
+  padding:0 0 7px; margin:0 0 2px;
+}
+.pj3 #answers .question-page h3, .pj3 #answers .answer-group h3 {margin:2px 0 0; font:500 14.5px/1.6 var(--sans)}
+.pj3 #answers .question-controls button {min-width:32px; min-height:32px}
+.pj3 #station #answers .question-answer-link {min-height:36px; margin-top:0; padding:0; font-size:12px}
+
+/* Bottom tab bar: the shared mobile rule pins it to the left edge; the member
+   program keeps it on the same centre line as the content column at every width. */
+@media(max-width:900px) {
+  .pj3 #station .station-nav.station-nav {
+    left:50%; right:auto; top:auto; bottom:0; transform:translateX(-50%);
+    width:min(430px,100%);
+  }
+}
+
+/* iOS zooms the page when a focused field is smaller than 16px (see the
+   composer, sheet textarea and profile fields below). */
+.pj3 #answers .sort select {font-size:16px}
 
 .pj3 .question-viewport, .pj3 .question-track, .pj3 .question-page, .pj3 .answer-group {border-radius:0; overflow:hidden}
 .pj3 .question-page, .pj3 .answer-group {background:transparent; border:0}
@@ -423,7 +470,7 @@
 }
 .pj3 .composer input {
   min-height:46px; padding:0 14px; border:1px solid var(--pj-line); border-radius:12px;
-  background:var(--pj-card); color:var(--pj-ink); font-size:14.5px;
+  background:var(--pj-card); color:var(--pj-ink); font-size:16px;
 }
 .pj3 .composer input::placeholder {color:var(--pj-faint)}
 .pj3 .composer button {
@@ -487,7 +534,7 @@
 }
 .pj3 dialog.dialog textarea, .pj3 .profileform input:not([type=checkbox]), .pj3 .profileform select {
   border:1px solid var(--pj-line); border-radius:10px; background:var(--pj-card); color:var(--pj-ink);
-  font-size:15px; padding:11px 12px;
+  font-size:16px; padding:11px 12px;
 }
 .pj3 dialog.dialog textarea:focus-visible, .pj3 .profileform input:focus-visible {
   outline:2px solid var(--pj-accent); outline-offset:1px;
