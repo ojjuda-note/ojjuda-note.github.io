@@ -65,7 +65,7 @@
 <link rel="stylesheet" href="/shared/brand/brand-copy.css?v=20261106-source-folders1">
 <link rel="stylesheet" href="/features/wallet/paid-ui.css?v=20261106-source-folders1">
 <link rel="stylesheet" href="/app/world/world-design.css?v=20261106-source-folders1">
-<link rel="stylesheet" href="/park/design.css?v=20261125-reply-tags2">
+<link rel="stylesheet" href="/park/design.css?v=20261130-keywords1">
 <meta id="park-composer-tools-style" data-stylesheet="/note/composer-tools.css?v=20261120-video1">
 <link rel="stylesheet" href="/park/card-grid.css?v=20261124-park-450">
 <link rel="stylesheet" href="/app/world/world-themes.css?v=20261119-auto-theme1">
@@ -239,13 +239,13 @@
         <div class="compose-publish-settings" aria-label="공개 및 표시 설정"><span class="compose-public-scope">전체 공개</span><section class="note-location-consent" id="card-location-consent"><span class="note-location-name" id="card-location-label">위치</span><button class="note-location-switch" id="card-location-button" type="button" role="switch" aria-labelledby="card-location-label" aria-describedby="card-location-status" aria-checked="false"><span class="note-switch-track" aria-hidden="true"></span><span class="note-switch-state">꺼짐</span></button><span id="card-location-status" role="status" aria-live="polite" hidden>카드를 등록하려면 위치를 켜 주세요. 정확한 좌표는 비공개로 저장돼요.</span></section><div class="compose-quick"><label class="quick-choice"><span class="quick-label">성별</span><select id="quick-gender" aria-label="성별 표시"><option value="private">비공개</option></select></label></div></div>
         <p class="compose-context" id="park-junior-writing-help" hidden>공개 카드에는 학교·주소·전화번호를 쓰지 마세요. <a href="/park/guardian/" target="_blank" rel="noopener">보호자 위치 동의 안내</a></p>
         <p class="compose-context" id="compose-context" hidden>마음을 카드에 적어 주세요. 태그는 글에서 자동으로 골라 드려요.</p>
+        <label class="compose-tag-entry"><span class="field-label">키워드 · 최대 5개</span><input id="compose-tags" type="text" placeholder="#키워드 입력 또는 수정" maxlength="4096" autocomplete="off" aria-label="카드 키워드 최대 5개, 공백이나 쉼표로 나눠요"></label>
         <div class="compose-photo image-lake">
           <span class="compose-shade"></span>
           <canvas class="park-ink-art" id="compose-ink-art" aria-hidden="true" hidden></canvas>
           <label class="compose-photo-attach" id="card-photo-attach" role="button" tabindex="0" hidden title="사진·영상 첨부"><input id="card-photo-file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm" aria-describedby="card-media-status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 4 7.6 6H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2.6L15 4H9Zm3 5a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg><span class="visually-hidden">사진·영상 첨부 · 무료</span></label><button class="compose-photo-remove" id="card-photo-remove" type="button" hidden aria-label="첨부 빼기">×</button>
           <textarea id="compose-text" aria-label="카드 글" maxlength="200" placeholder="오늘 하루 어땠나요?&#10;괜찮았나요" rows="2"></textarea>
-          <div class="compose-tag-display" id="compose-tag-display" aria-live="polite" aria-label="카드 태그 미리보기"></div>
-          <input id="compose-tags" type="text" placeholder="#태그 · 최대 5개" maxlength="4096" autocomplete="off" aria-label="카드 태그 최대 5개, 공백이나 쉼표로 나눠요">
+          <div class="compose-tag-display" id="compose-tag-display" role="button" tabindex="-1" aria-disabled="true" aria-live="polite" aria-label="키워드 수정" title="키워드 수정"></div>
         </div>
         <p class="compose-media-status" id="card-media-status" role="status" aria-live="polite" hidden></p>
         <div class="event-photo-choice" id="event-photo-choice" hidden>
@@ -304,7 +304,7 @@
   <script src="/note/feed-swipe.js?v=20261125-local-settings1" defer></script>
   <script src="/features/account/account-deletion.js?v=20261120-park-video1" defer></script>
   <script src="/note/share-kakao.js?v=20261031-kakao-card-share1" defer></script>
-  <script src="/note/preview.js?v=20261129-park-first-feed1" defer></script>
+  <script src="/note/preview.js?v=20261130-keywords1" defer></script>
   <script src="/note/pull-refresh.js?v=20261004-refresh1" defer></script>
   <script src="/note/navigation.js?v=20261125-classic-settings1" defer></script>
   <script src="/features/profile/world-profile-photo.js?v=20261125-local-settings1" defer></script>

@@ -111,11 +111,16 @@
     content.replaceChildren(...Object.values(panels));
     if (help) panels.font.append(help);
 
-    const tagEntry = make('label', 'compose-tag-entry');
-    tagEntry.append(make('span', 'visually-hidden', '태그'));
-    const tags = move('#compose-tags', tagEntry);
-    if (tags) tags.placeholder = '#태그를 입력해 주세요';
-    body.prepend(tagEntry);
+    // Reuse the native, always-present keyword editor. Do not replace or move
+    // its input while the user is typing; older markup can still be upgraded.
+    let tagEntry = find('.compose-tag-entry');
+    if (!tagEntry) {
+      tagEntry = make('label', 'compose-tag-entry');
+      tagEntry.append(make('span', 'field-label', '키워드 · 최대 5개'));
+      const tags = move('#compose-tags', tagEntry);
+      if (tags) tags.placeholder = '#키워드 입력 또는 수정';
+      body.prepend(tagEntry);
+    }
     const selection = make('div', 'compose-selection-summary');
     const selectionButton = make('button', 'compose-selection-button');
     selectionButton.type = 'button';
