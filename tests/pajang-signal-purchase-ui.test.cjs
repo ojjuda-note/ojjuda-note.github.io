@@ -76,6 +76,17 @@ async function fixture(t,{wallet={},purchase,mode='form',remaining}={}){
         if(name==='pajang_signal_wallet')return state.walletError?{error:{message:'wallet read failed'}}:{data:clone(state.wallet),error:null};
         if(name==='pajang_signal_purchase')return (await purchase?.(args,state,signal))??state.defaultPurchase(args);
         if(name==='pajang_discovery_feed')return {data:{items:[{...peer,peer:peer.id,day:'2026-11-19',slot:'am',at:1,question:'오늘은 무엇을 하고 싶나요?',own:false,sent:false,received:false}],nextCursor:null,total:1,remaining:w.signalState.remaining}};
+        if(name==='pajang_balance_day')return {data:{day:'2026-11-19',questionIndex:323,today:'2026-11-19',mine:{},
+          total:1,skipped:0,choices:[{index:0,count:1},{index:1,count:0}],
+          same:{count:0,items:[]},other:{count:1,items:[{...peer,choice:1,reason:'',sent:false,received:false}]},
+          remaining:w.signalState.remaining},error:null};
+        if(name==='pajang_balance_feed')return {data:{day:'2026-11-19',questionIndex:323,mine:{},
+          items:[{...peer,choice:0,reason:'같이 걷고 싶어요.',sent:false,received:false,at:'2026-11-19T09:00:00.000+00:00'}],
+          total:1,next:null,remaining:w.signalState.remaining},error:null};
+        if(name==='pajang_balance_signal'){
+          w.signalState.remaining--;w.signalState.signals.push({src:me.id,dst:args.p_peer,day:'2026-11-19',note:'',at:1});
+          return {data:{sent:true,match:false,remaining:w.signalState.remaining},error:null};
+        }
         if(name==='pajang_member'){
           if(args.p_action==='signal'){
             w.signalState.remaining--;w.signalState.signals.push({src:me.id,dst:args.p_data.peer,day:'2026-11-19',note:args.p_data.note,at:1});

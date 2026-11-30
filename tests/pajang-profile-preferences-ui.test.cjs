@@ -395,9 +395,17 @@ async function checkCharacterViewer(page,editor,detailRequests) {
     const reset=async()=>{
       if(page.url().startsWith(origin))await page.evaluate(()=>history.replaceState(null,'',location.href));
       await page.goto(address);
-      await page.locator('#answers .answercard').nth(3).waitFor();
+      await page.locator('#answers').waitFor();
     };
     await reset();
+    // The relationship-intent answer feed was replaced by the daily 밸런스·심리
+    // hero and the 모두의 선택 feed; those screens are gone, so this script only
+    // documents the retired layout. Run it with PAJANG_LEGACY_ANSWERS=1 and an
+    // older bundle to inspect it again.
+    if(!await page.locator('[aria-label="원하는 인연으로 필터"]').count()){
+      console.log('SKIP pajang-profile-preferences-ui: answer feed retired (see tests/pajang-balance-browser.cjs)');
+      return;
+    }
 
     // Relationship filters are server requests; an unclassified member remains in All.
     const answers=page.locator('#answers');
