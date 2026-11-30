@@ -4,6 +4,7 @@ import {badges,type Station} from "../lib/station";
 import {CharacterPortrait} from "./profile-character";
 import GenderSwitch,{type Gender} from "./gender-switch";
 import {I} from "./icons";
+import {MatchBadge} from "./match";
 import catalogue from "../../content/balance-365.json";
 
 type Question = {index:number; kind:"가치관"|"심리"; category:string; prompt:string; choices:string[]; notes?:string[]};
@@ -21,7 +22,8 @@ export type BalanceDay = {
   other:{count:number; items:BalancePerson[]};
   remaining:number;
 };
-export type BalanceFeedItem = BalancePerson & {choice:number; reason:string; at:string};
+export type BalanceFeedItem = BalancePerson & {choice:number; reason:string; at:string;
+  match?:number|null; matchCommon?:number};
 type Feed = {day:string; questionIndex:number; mine:{choice?:number|null}; items:BalanceFeedItem[]; total:number; next:number|null};
 export type Side = "all"|"same"|"other";
 
@@ -200,7 +202,7 @@ type FeedProps = {
 
 export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeople,onProfile,onSignal,onChat}:FeedProps){
   const [gender,setGender]=useState<Gender>("all");
-  const [order,setOrder]=useState<"latest"|"local">("latest");
+  const [order,setOrder]=useState<"latest"|"local"|"match">("latest");
   const [items,setItems]=useState<BalanceFeedItem[]>([]);
   const [meta,setMeta]=useState<{day:string;questionIndex:number;mine:{choice?:number|null};total:number;next:number|null}|null>(null);
   const [pending,setPending]=useState(false);
@@ -245,8 +247,8 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
     </div>
     <div className="pj-filter-row">
       <GenderSwitch value={gender} onChange={setGender}/>
-      <label className="sort"><select aria-label="선택 정렬" value={order} onChange={event=>setOrder(event.target.value as "latest"|"local")}>
-        <option value="latest">최신순</option><option value="local">같은 지역순</option>
+      <label className="sort"><select aria-label="선택 정렬" value={order} onChange={event=>setOrder(event.target.value as "latest"|"local"|"match")}>
+        <option value="latest">최신순</option><option value="match">궁합순</option><option value="local">같은 지역순</option>
       </select><I n="chevron" s={13}/></label>
     </div>
     <div className="chips balance-sides" aria-label="선택으로 보기">
@@ -269,6 +271,7 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
           </button>
           <span className={"choice-badge"+(mine===item.choice?" same":"")}>
             <em>{letter(item.choice)}</em>{label}</span>
+          {item.match!=null?<div className="match-line"><MatchBadge percent={item.match} common={item.matchCommon}/></div>:null}
           {item.reason?<p className="quote">{item.reason}</p>:<p className="quote quiet">한 줄 속마음은 남기지 않았어요.</p>}
           <div className="answer-foot">
             <div className="answer-intents"/>

@@ -1010,3 +1010,100 @@
 .pj3 #intros .answer-gender:last-child span {transform:translateX(-8px)}
 .pj3 #intros .answer-gender[data-lit=true] span {outline:2px solid var(--pj-ink); outline-offset:3px}
 .pj3 #intros .answer-gender:has(input:focus-visible) {outline:2px dashed var(--pj-ink); outline-offset:-3px; border-radius:9px}
+
+/* ---------- 가치관 궁합 % ---------- */
+/* One quiet pill carries the number the whole feature is about. It stays a
+   single readable line on a narrow phone, and the shared-question count sits
+   behind a hairline so the percentage is what the eye lands on first. */
+.pj3 .match-badge {
+  display:inline-flex; align-items:center; gap:5px; max-width:100%;
+  padding:4px 9px; border:1px solid var(--pj-line2); border-radius:999px;
+  background:var(--pj-warm); color:var(--pj-sub);
+  font:600 11.5px/1.35 var(--sans); letter-spacing:-.01em; word-break:keep-all;
+}
+.pj3 .match-badge svg {flex:none; color:var(--pj-clay)}
+.pj3 .match-badge b {color:var(--pj-ink); font-weight:700}
+.pj3 .match-badge em {
+  flex:none; margin-left:2px; padding-left:7px; border-left:1px solid var(--pj-line2);
+  color:var(--pj-faint); font:500 10.5px/1.3 var(--sans); font-style:normal;
+}
+.pj3 .match-badge.empty {border-style:dashed; color:var(--pj-faint); font-weight:500}
+.pj3 .match-line {display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:2px 0 0}
+.pj3 .match-sheet, .pj3 .match-sheet-note {margin:8px 0 0}
+.pj3 .match-sheet-note {color:var(--pj-faint); font:500 12px/1.5 var(--sans)}
+.pj3 .match-when {color:var(--pj-faint); font:500 11.5px/1.4 var(--sans)}
+.pj3 .match-head {display:grid; gap:2px; margin-top:2px}
+.pj3 .match-lead {margin:0 0 10px; color:var(--pj-sub); font:400 12.5px/1.6 var(--sans); letter-spacing:-.01em}
+.pj3 .match-next {
+  display:inline-flex; align-items:center; gap:4px; min-height:40px; margin-top:12px;
+  color:var(--pj-accent-ink); font:600 12.5px/1.4 var(--sans);
+}
+.pj3 #matches .cardgrid {display:grid; grid-template-columns:minmax(0,1fr); gap:0; margin-top:2px}
+.pj3 #matches .answercard {padding:16px 2px 0; border-top:1px solid var(--pj-line)}
+.pj3 #matches .answercard:first-child {border-top:0; padding-top:6px}
+.pj3 #matches .answercard .person {gap:10px; margin:0 0 8px}
+.pj3 #matches .answercard .avatar {width:34px; height:34px; border:1px solid var(--pj-line); background:var(--pj-warm)}
+.pj3 #matches .answercard .person strong {font:600 15px/1.45 var(--sans); color:var(--pj-ink); letter-spacing:-.02em}
+.pj3 #matches .answercard .person small {color:var(--pj-sub); font:400 12px/1.45 var(--sans)}
+.pj3 #matches .answercard .quote {margin:8px 0 0; padding:0; color:var(--pj-body); font:400 13.5px/1.6 var(--sans)}
+.pj3 #matches .answercard .answer-foot {
+  display:flex; align-items:center; gap:8px; margin-top:8px; border-top:1px solid var(--pj-line);
+}
+.pj3 #matches .answercard .sendlink {
+  width:auto; flex:none; margin-left:auto; min-height:48px; padding-left:4px; border-top:0;
+  color:var(--pj-accent-ink); font:500 13px/1.4 var(--sans); background:transparent;
+}
+.pj3 #matches .answercard .sendlink.issent {color:var(--pj-sub)}
+
+/* ---------- today: 장 넘기기 ---------- */
+/* The bar is the map of the today screen: which member board, today's question,
+   and (from the next date) the days before it. A finger swipe and the arrows
+   both move one page at a time. */
+.pj3 .today-pager-bar {display:flex; align-items:center; gap:6px; margin:0 0 10px}
+.pj3 .pager-tabs {
+  display:flex; align-items:stretch; gap:2px; flex:1; min-width:0;
+  overflow-x:auto; scrollbar-width:none;
+}
+.pj3 .pager-tabs::-webkit-scrollbar {display:none}
+.pj3 .pager-tabs button {
+  flex:none; min-height:38px; padding:0 8px; border:0; border-bottom:2px solid transparent;
+  background:none; color:var(--pj-sub); font:500 12.5px/1.4 var(--sans);
+  letter-spacing:-.02em; white-space:nowrap;
+}
+.pj3 .pager-tabs button[aria-selected=true] {border-bottom-color:var(--pj-ink); color:var(--pj-ink); font-weight:600}
+.pj3 .pager-tabs button:focus-visible {outline:2px solid var(--pj-accent); outline-offset:2px}
+.pj3 .pager-step {
+  flex:none; display:grid; place-items:center; width:36px; height:36px;
+  border:1px solid var(--pj-line2); border-radius:50%; background:var(--pj-card); color:var(--pj-sub);
+}
+.pj3 .pager-step:disabled {opacity:.3}
+.pj3 .today-pager {
+  display:flex; align-items:flex-start; overflow-x:auto; overflow-y:hidden;
+  overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.pj3 .today-pager::-webkit-scrollbar {display:none}
+.pj3 .today-slide {flex:0 0 100%; min-width:0; scroll-snap-align:start; scroll-snap-stop:always}
+
+/* The activity board reuses the quiet gender dots of the two boards above it. */
+.pj3 #matches .pj-filter-row {display:flex; align-items:center; justify-content:space-between; gap:10px}
+.pj3 #matches .answer-genders {background:none; border:0; padding:0; gap:0; margin:0}
+.pj3 #matches .answer-genders::before,
+.pj3 #matches .answer-gender span::before {display:none}
+.pj3 #matches .answer-gender {display:grid; place-items:center; width:34px; height:34px}
+.pj3 #matches .answer-gender.all {--pajang-gender-tone:#93989e}
+.pj3 #matches .answer-gender span {
+  display:block; width:16px; height:16px; min-width:0; min-height:0; padding:0;
+  border:0; border-radius:50%; background:var(--pajang-gender-tone); outline:0; box-shadow:none;
+}
+.pj3 #matches .answer-gender:first-child span {transform:translateX(7px)}
+.pj3 #matches .answer-gender:last-child span {transform:translateX(-7px)}
+.pj3 #matches .answer-gender[data-lit=true] span {outline:2px solid var(--pj-ink); outline-offset:3px}
+.pj3 #matches .answer-gender:has(input:focus-visible) {outline:2px dashed var(--pj-ink); outline-offset:-3px; border-radius:9px}
+
+@media(max-width:480px) {
+  .pj3 .today-pager-bar {gap:4px}
+  .pj3 .pager-tabs button {padding:0 6px; font-size:12px}
+  .pj3 .pager-step {width:32px; height:32px}
+  .pj3 .match-badge {font-size:11px; padding:4px 8px}
+}

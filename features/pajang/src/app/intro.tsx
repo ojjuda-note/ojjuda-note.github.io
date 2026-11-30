@@ -5,10 +5,12 @@ import {maskedTextLength,textInputMaxLength} from "../../../../shared/content/te
 import {CharacterPortrait} from "./profile-character";
 import GenderSwitch,{type Gender} from "./gender-switch";
 import {I} from "./icons";
+import {MatchBadge} from "./match";
 
 export type IntroPerson = {
   id:string; name:string; region:string; interest:string; gender?:string|null;
   avatarId?:number; body:string; at:string; sent:boolean; received:boolean;
+  match?:number|null; matchCommon?:number;
 };
 export type IntroMine = {body:string;createdAt?:string;updatedAt?:string};
 type Board = {mine:IntroMine|null; items:IntroPerson[]; total:number; next:number|null};
@@ -36,7 +38,7 @@ type Props = {
 
 export function IntroFeed({station,active,revision,onToast,onPeople,onProfile,onSignal,onChat}:Props){
   const [gender,setGender]=useState<Gender>("all");
-  const [order,setOrder]=useState<"latest"|"local">("latest");
+  const [order,setOrder]=useState<"latest"|"local"|"match">("latest");
   const [items,setItems]=useState<IntroPerson[]>([]);
   const [mine,setMine]=useState<IntroMine|null>(null);
   const [meta,setMeta]=useState<{total:number;next:number|null}|null>(null);
@@ -149,8 +151,8 @@ export function IntroFeed({station,active,revision,onToast,onPeople,onProfile,on
     <div className="pj-filter-row">
       <GenderSwitch value={gender} onChange={setGender}/>
       <label className="sort"><select aria-label="자기소개 정렬" value={order}
-        onChange={event=>setOrder(event.target.value as "latest"|"local")}>
-        <option value="latest">최신순</option><option value="local">같은 지역순</option>
+        onChange={event=>setOrder(event.target.value as "latest"|"local"|"match")}>
+        <option value="latest">최신순</option><option value="match">궁합순</option><option value="local">같은 지역순</option>
       </select><I n="chevron" s={13}/></label>
     </div>
     {error?<p className="notice" role="alert">{error}<button onClick={()=>reload.current()}>다시 시도</button></p>:null}
@@ -164,6 +166,7 @@ export function IntroFeed({station,active,revision,onToast,onPeople,onProfile,on
             <CharacterPortrait id={item.avatarId} gender={item.gender}/>
             <span><strong>{item.name}</strong><small>{[item.region,badges(item.interest).name].filter(Boolean).join(" · ")}</small></span>
           </button>
+          {item.match!=null?<div className="match-line"><MatchBadge percent={item.match} common={item.matchCommon}/></div>:null}
           <p className="quote intro-body">{item.body}</p>
           <div className="answer-foot">
             <time className="intro-date" dateTime={item.at}>{day(item.at)}</time>
