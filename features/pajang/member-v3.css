@@ -199,6 +199,24 @@
 .pj3 .pj-filter-body {padding:4px 0 12px}
 .pj3 .pj-filter-body .filterrow {margin:0}
 
+/* Filter bar without a toggle: the sheet stays open, the gender dots and the sort
+   control share the first line, and the relationship chips take the second line at
+   full width. One tap on a chip or on the sort select, and nothing shifts down when
+   the answer list arrives. Browsers without ::details-content keep the summary above. */
+@supports selector(details::details-content) {
+  .pj3 #answers .pj-filter-row {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:10px;
+  }
+  .pj3 #answers .pj-filter-sheet,
+  .pj3 #answers .pj-filter-body,
+  .pj3 #answers .pj-filter-body .filterrow {display:contents}
+  .pj3 #answers .pj-filter-sheet::details-content {display:contents; content-visibility:visible}
+  .pj3 #answers .pj-filter-sheet > summary {display:none}
+  .pj3 #answers .pj-filter-row .answer-genders {grid-column:1; grid-row:1; justify-self:start}
+  .pj3 #answers .pj-filter-row .sort {grid-column:2; grid-row:1; justify-self:end; margin:0}
+  .pj3 #answers .pj-filter-row .chips {grid-column:1 / -1; grid-row:2; width:100%; margin:0; padding:0 0 2px}
+}
+
 /* Narrow phones: the gender dots and the filter summary keep one line at 320px. */
 @media(max-width:480px) {
   .pj3 .pj-filter-row {gap:6px}

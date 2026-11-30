@@ -443,8 +443,10 @@ async function swipe(page,direction,{short=false,vertical=false,target='heading'
 
     checkpoint='filters gender and sort reset to their first question';
     await next().click();await shown([b1,b2],2,3);
-    // Filter choices live in the collapsible "답변 고르기" sheet on the v3 layout.
-    await page.locator('.pj-filter-sheet > summary').click();
+    // The v3 layout opens the filter choices in place; older markup keeps a
+    // "답변 고르기" summary that has to be opened first.
+    const filterSummary=page.locator('.pj-filter-sheet > summary');
+    if(await filterSummary.isVisible())await filterSummary.click();
     await page.locator('.relationship-filters').getByRole('button',{name:'대화',exact:true}).click();
     await shown([a1],1,2);
     await next().click();await shown([b1],2,2);
