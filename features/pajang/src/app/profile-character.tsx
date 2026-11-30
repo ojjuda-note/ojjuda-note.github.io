@@ -19,7 +19,13 @@ export type AvatarCollection="female"|"male";
 const pairedOutfits=[
   {female:206,male:207,name:"도시의 산책",sheet:"avatars-city-walk-20261127.webp"},
   {female:208,male:209,name:"그레이 핀스트라이프",sheet:"avatars-pinstripe-20261128.webp"},
-  {female:210,male:211,name:"모카 데이트",sheet:"avatars-mocha-20261128.webp"}
+  {female:210,male:211,name:"모카 데이트",sheet:"avatars-mocha-20261128.webp"},
+  {female:212,male:213,name:"블랙 클래식",sheet:"avatars-winter-20261129-01.webp"},
+  {female:214,male:215,name:"아이보리 데이트",sheet:"avatars-winter-20261129-02.webp"},
+  {female:216,male:217,name:"블랙 스웨이드",sheet:"avatars-winter-20261129-03.webp"},
+  {female:218,male:219,name:"차콜과 오트밀",sheet:"avatars-winter-20261129-04.webp"},
+  {female:220,male:221,name:"레더와 벨벳",sheet:"avatars-winter-20261129-05.webp"},
+  {female:222,male:223,name:"차콜과 아이보리",sheet:"avatars-winter-20261129-06.webp"}
 ];
 const collections:Record<AvatarCollection,{id:number;name:string;sheet?:string}[]>={
   female:[

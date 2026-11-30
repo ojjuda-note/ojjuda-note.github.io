@@ -1,10 +1,12 @@
 (() => {
   'use strict';
+  function progressStorage(){return globalThis.window?.parent?.OjjudaGuestAccess?.progressStorage?.() ?? localStorage;}
+
   if(window.self!==window.top)document.body.classList.add('embedded');
   const $=id=>document.getElementById(id),puzzles=window.JJUDA_PUZZLES,core=window.JjudaGame,wallet=window.JjudaWallet;
   const embeddedOwner=new URLSearchParams(location.search).get('owner');
   const storageKey='jjuda-spot-six-v1';let stored=null,storageWorks=true;
-  try{stored=JSON.parse(localStorage.getItem(storageKey));}catch{storageWorks=false;}
+  try{stored=JSON.parse(progressStorage().getItem(storageKey));}catch{storageWorks=false;}
   // Keep the last picture and completion history, with a fresh round on return.
   // Confirmed hints/time belong to one round; unresolved receipts survive on
   // every picture so recovery never creates a replacement charge.
@@ -56,7 +58,7 @@
   const clearedRound=()=>round().status==='won'&&isSolved(puzzle());
   function save(){
     if(adminPreview())previewSession=true;
-    if(!previewSession)try{localStorage.setItem(storageKey,JSON.stringify({version:2,...state,collectionLast:lastStage}));storageWorks=true;}catch{storageWorks=false;}
+    if(!previewSession)try{progressStorage().setItem(storageKey,JSON.stringify({version:2,...state,collectionLast:lastStage}));storageWorks=true;}catch{storageWorks=false;}
     $('storage-note').textContent=previewSession?'관리자 체험 중에는 실제 완료 기록이 바뀌지 않아요.':storageWorks?'한 그림을 완료하면 다음 그림이 열려요. 완료한 그림은 다시 고를 수 있어요.':'완료하면 다음 그림이 열려요. 진행을 기억하고 ZU를 쓰려면 브라우저 저장을 허용해 주세요.';
     return storageWorks;
   }

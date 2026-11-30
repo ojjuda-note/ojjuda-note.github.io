@@ -9,9 +9,10 @@
       document.documentElement.dataset.parkEmbedded = 'true';
   } catch {}
   </script>
-  <script src="/config.js?v=20261111-shared-member-auth1" defer></script>
-  <script id="park-auth-sdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2" defer></script>
-  <script src="/park/opening.js?v=20261127-early-cards1" async></script>
+  <link rel="preconnect" href="https://ziezbdjofcugznowiuda.supabase.co" crossorigin>
+  <script id="park-auth-sdk" src="/shared/vendor/supabase-js/2.117.2/supabase.js" fetchpriority="high" defer></script>
+  <script id="park-config" src="/config.js?v=20261111-shared-member-auth1" defer></script>
+  <script src="/park/opening.js?v=20261129-park-first-feed1" async></script>
 <script src="/shared/location/location.js?v=20261127-battery1" defer></script>
   <script src="/park/route.js?v=20261123-independent-park1"></script>
   <script src="/shared/auth/invite-referral.js?v=20261119-invite-referral1" defer></script>
@@ -39,7 +40,7 @@
   <link rel="stylesheet" href="/note/effects.css?v=0.45.28-beta">
   <link rel="stylesheet" href="/note/support.css?v=20261119-support-layout1" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/note/notifications.css?v=20261127-app-inbox1" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/note/map.css?v=20261004-design1" media="print" onload="this.media='all'">
+  <meta id="park-map-style" data-stylesheet="/note/map.css?v=20261004-design1">
   <link rel="stylesheet" href="/note/pull-refresh.css?v=0.45.10-beta" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/note/feed-swipe.css?v=20260929-swipe1">
   <link rel="stylesheet" href="/note/world-navigation.css?v=20260929-logo1">
@@ -60,16 +61,16 @@
 <link rel="stylesheet" href="/park/embedded.css?v=20261125-local-settings1">
 <link rel="stylesheet" href="/features/account/settings-list.css?v=20261119-guest-account1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/shared/brand/service-banners.css?v=20261125-settings-banners2">
-<script src="/shared/brand/service-banners.js?v=20261125-settings-banners2" defer></script>
+<script src="/shared/brand/service-banners.js?v=20261130-partyroom1" defer></script>
 <link rel="stylesheet" href="/shared/brand/brand-copy.css?v=20261106-source-folders1">
 <link rel="stylesheet" href="/features/wallet/paid-ui.css?v=20261106-source-folders1">
 <link rel="stylesheet" href="/app/world/world-design.css?v=20261106-source-folders1">
 <link rel="stylesheet" href="/park/design.css?v=20261125-reply-tags2">
-<link rel="stylesheet" href="/note/composer-tools.css?v=20261120-video1" media="print" onload="this.media='all'">
+<meta id="park-composer-tools-style" data-stylesheet="/note/composer-tools.css?v=20261120-video1">
 <link rel="stylesheet" href="/park/card-grid.css?v=20261124-park-450">
 <link rel="stylesheet" href="/app/world/world-themes.css?v=20261119-auto-theme1">
 <link rel="stylesheet" href="/park/entry-design.css?v=20261119-park-entry1">
-<script src="/app/world/world-themes.js?v=20261119-auto-theme1" defer></script>
+<script src="/app/world/world-themes.js?v=20261130-partyroom1" defer></script>
 <script src="/app/world/world-weather.js?v=20261119-kma-current1" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="오쭈다 공원">
@@ -88,7 +89,7 @@
 <meta name="twitter:image:alt" content="오쭈다 아지트 · 웃는 노트 로고">
 <link rel="stylesheet" href="/shared/brand/service-header.css?v=20261119-main-invite1">
 <link rel="stylesheet" href="/shared/share/page-share.css?v=20261123-park-share1" media="print" onload="this.media='all'">
-<script src="/shared/share/page-share.js?v=20261123-park-share1" defer></script>
+<script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -297,23 +298,20 @@
       <footer class="composer-footer"><span id="compose-message" role="status" aria-live="polite">로그인 확인 중</span><div class="compose-quick"><label class="quick-choice"><span class="quick-label">이름</span><select id="quick-identity" aria-label="표시 이름" title="같은 대화에서는 내 익명 이름이 유지돼요."><option value="anonymous">익명</option><option value="nickname">닉네임</option></select></label></div><button class="button primary" id="publish-card" type="button" disabled>등록하기</button></footer>
     </section>
   </div>
-  <script src="/note/map.js?v=20260929-pinch" defer></script>
   <script src="/note/support.js?v=20261124-service-return1" defer></script>
   <script src="/note/drafts.js?v=20261125-pos1" defer></script>
   <script src="/note/notifications.js?v=20261127-app-inbox1" defer></script>
   <script src="/note/feed-swipe.js?v=20261125-local-settings1" defer></script>
   <script src="/features/account/account-deletion.js?v=20261120-park-video1" defer></script>
-  <script src="/note/share-image.js?v=20261117-park-wash-rhythm1" defer></script>
   <script src="/note/share-kakao.js?v=20261031-kakao-card-share1" defer></script>
-  <script src="/note/composer-tools.js?v=20261120-video1" defer></script>
-  <script src="/note/preview.js?v=20261127-app-inbox1" defer></script>
+  <script src="/note/preview.js?v=20261129-park-first-feed1" defer></script>
   <script src="/note/pull-refresh.js?v=20261004-refresh1" defer></script>
   <script src="/note/navigation.js?v=20261125-classic-settings1" defer></script>
   <script src="/features/profile/world-profile-photo.js?v=20261125-local-settings1" defer></script>
   <script src="/features/friends/friend-messages.js?v=20261125-local-settings1" defer></script>
   <script src="/park/account-settings.js?v=20261125-local-settings1" defer></script>
   <script src="/park/friends.js?v=20261125-local-settings1" defer></script>
-  <script src="/park/integration.js?v=20261127-focus-download" defer></script>
+  <script src="/park/integration.js?v=20261129-focus-test-install" defer></script>
   <!-- The brush renderer is optional for the first cards and initializes after Park is usable. -->
   <script src="/note/calligraphy-motifs.js?v=20261117-park-phrase1" defer></script>
   <script src="/note/calligraphy.js?v=20261125-card-contrast1" defer></script>

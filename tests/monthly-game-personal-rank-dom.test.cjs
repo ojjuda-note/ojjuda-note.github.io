@@ -9,7 +9,7 @@ const read = file=>fs.readFileSync(path.join(root,file),'utf8');
 const page = read('features/arcade/monthly-ranking.html');
 const viewer = read('features/arcade/monthly-ranking.js');
 const results = read('shared/games/game-results.js');
-const guestAuth = {onAuthStateChange(){},async getSession(){return {data:{session:null}};}};
+const memberAuth = {onAuthStateChange(){},async getSession(){return {data:{session:{user:{id:'member'}}}};}};
 
 test('rank viewer paints only top ten, highlights me and separates a personal 12th place',async t=>{
  const dom=new JSDOM(page,{url:'https://ojjuda.kr/features/arcade/monthly-ranking.html?game=runner',runScripts:'outside-only'});
@@ -18,7 +18,7 @@ test('rank viewer paints only top ten, highlights me and separates a personal 12
  window.AbortSignal=AbortSignal;
  window.OJJUDA_CONFIG={supabaseUrl:'https://example.supabase.co',supabaseKey:'public-key'};
  const queries=[];
- window.supabase={createClient:()=>({auth:guestAuth,rpc:(name,args)=>{
+ window.supabase={createClient:()=>({auth:memberAuth,rpc:(name,args)=>{
   queries.push([name,args]);
   const topScore={matgo:999,poker:13062,roulette:1200000}[args.p_game]??57680;
   const response={month:'2026-11',startsAt:'2026-10-31T16:00:00Z',endsAt:'2026-11-30T16:00:00Z',
@@ -91,7 +91,7 @@ test('an unknown game opens the default ranking',async t=>{
  const {window}=dom,requested=[];
  window.AbortSignal=AbortSignal;
  window.OJJUDA_CONFIG={supabaseUrl:'https://fixture.invalid',supabaseKey:'synthetic'};
- window.supabase={createClient:()=>({auth:guestAuth,rpc(_name,args){
+ window.supabase={createClient:()=>({auth:memberAuth,rpc(_name,args){
   requested.push(args.p_game);
   return {abortSignal:async()=>({data:null,error:{message:'fixture'}})};
  }})};
@@ -144,21 +144,19 @@ test('an account switch replaces the guest highlight and ignores stale replies',
   })};}
  })};
  w.eval(viewer);await wait();
- assert.equal(requests[0].args.p_guest_token,token);
- requests[0].reply([{...guest,me:true}]);await wait();
- assert.equal(doc.querySelector('#ranking-leaders .is-me strong').textContent,'손님나');
- doc.querySelector('#ranking-refresh').click();await wait();
+ assert.equal(requests.length,0);
  change('SIGNED_IN',{id:'member-1'});await wait();
- assert.equal(requests[2].args.p_guest_token,null);
- requests[2].reply([guest],member);requests[1].reply([{...guest,me:true}]);await wait();
- assert.equal(doc.querySelector('#ranking-leaders .is-me'),null);
+ assert.equal(requests[0].args.p_guest_token,null);
+ requests[0].reply([guest],member);await wait();
  assert.equal(doc.querySelector('#ranking-mine .rank-place').textContent,'12위');
- change('TOKEN_REFRESHED',{id:'member-1'});await wait();assert.equal(requests.length,3);
+ doc.querySelector('#ranking-refresh').click();await wait();
  change('SIGNED_IN',{id:'member-2'});await wait();
+ requests[2].reply([guest]);requests[1].reply([guest],member);await wait();
  assert.equal(doc.querySelector('#ranking-mine').hidden,true);
- requests[3].reply([guest]);await wait();assert.equal(doc.querySelector('.is-me'),null);
- change('SIGNED_OUT',null);await wait();assert.equal(requests[4].args.p_guest_token,token);
- requests[4].reply([{...guest,me:true}]);await wait();assert.equal(doc.querySelectorAll('.is-me').length,1);
+ change('SIGNED_OUT',null);await wait();
+ assert.equal(requests.length,3);
+ assert.equal(doc.querySelector('#ranking-leaders').children.length,0);
+ assert.match(doc.querySelector('#ranking-status').textContent,/로그인/);
 });
 
 test('shared entry/result links remain while extra ranking tiles stay out of the arcade grid',async t=>{
@@ -286,8 +284,8 @@ test('guest arcade overview keeps one-card details member-only but shows all gam
  assert.equal(doc.querySelectorAll('.rank-entry').length,26);
  assert.match(doc.querySelector('[data-game="onecard"] .first-name').textContent,/로그인/);
  assert.equal(doc.querySelector('[data-game="onecard"] .first-score').textContent,'—');
- assert.equal(doc.querySelector('[data-game="saetbyeol"] .first-score').textContent,'13점');
- assert.equal(calls.length,13,'guest reads only public solo leaderboards');
+ assert.equal(doc.querySelector('[data-game="saetbyeol"] .first-score').textContent,'—');
+ assert.equal(calls.length,0,'guests cannot read any leaderboards');
  assert.ok(calls.every(call=>call.name==='community_game_monthly_personal'&&call.args.p_game!=='onecard'));
 });
 
@@ -436,4 +434,19 @@ test('Janggi ranking rules belong in the guide, not in the leaderboard UI',()=>{
  assert.match(guide,/같은 난이도에서는 이번 달 최고 연승/);
  assert.match(read('shared/games/ranking-details.js'),/row\.difficulty==='hard'/,
   'ranking metadata still shows actual historical difficulty without extra instructions');
+});
+
+test('guest and anonymous accounts see a login link without a leaderboard request',async t=>{
+ for(const user of [null,{id:'anon',is_anonymous:true}]){
+  const dom=new JSDOM(page,{url:'https://fixture.test/ranking?game=mines',runScripts:'outside-only'});
+  t.after(()=>dom.window.close());
+  const w=dom.window;
+  let calls=0;
+  w.OJJUDA_CONFIG={supabaseUrl:'https://fixture.invalid',supabaseKey:'test'};
+  w.supabase={createClient:()=>({auth:{onAuthStateChange(){},async getSession(){return {data:{session:user?{user}:null}};}},rpc(){calls++;}})};
+  w.eval(viewer);
+  await new Promise(setImmediate);
+  assert.equal(calls,0);
+  assert.equal(w.document.querySelector('#ranking-status a').textContent,'로그인');
+ }
 });

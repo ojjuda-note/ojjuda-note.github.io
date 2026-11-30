@@ -119,3 +119,10 @@ test('Chacha acknowledges a retained finish a second time when that same round i
  retry({ok:true,previous_period:true});assert.equal(f.responses.at(-1).data.ok,true);assert.match(f.responses.at(-1).data.message,/완료한 달/);
  assert.deepEqual(f.saved,['member-a']);
 });
+
+test('a zero-score guest race consumes the trial exactly once',async t=>{
+ const f=fixture(t);let finishes=0;
+ f.w.OjjudaGuestAccess={canPlay:()=>finishes===0,finished:()=>finishes++};
+ f.close();f.owner(null);f.open();f.start(1);f.finish(1,0);f.finish(1,0);await tick();
+ assert.equal(finishes,1);assert.deepEqual(f.calls,[]);
+});

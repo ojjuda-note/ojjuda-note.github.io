@@ -111,3 +111,13 @@ test('the captured start-button guard blocks a consumed trial before game handle
   assert.equal(prevented, true); assert.equal(stopped, true);
   assert.deepEqual(f.navigations, ['/?auth=login&next=world']);
 });
+
+test('a new guest visit starts at stage one even on a device holding member progress', () => {
+  const f = fixture();
+  const store = f.api.progressStorage();
+  assert.equal(store.getItem('stage'), null);
+  store.setItem('stage', 2);
+  assert.equal(store.getItem('stage'), '2');
+  f.api.beginVisit();
+  assert.equal(f.api.progressStorage().getItem('stage'), null);
+});

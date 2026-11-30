@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {chromium} = require('playwright');
+const winterOutfits = require('./fixtures/pajang-winter-collection.cjs');
 const {detailFixture, detailRoot, detailUrl, measureDetail, checkDetail} = require('./fixtures/pajang-character-detail.cjs');
 
 const root = path.resolve(__dirname, '..');
@@ -264,16 +265,16 @@ async function checkCharacterViewer(page,editor,detailRequests) {
   const button=name=>viewer.getByRole('button',{name,exact:true});
   await editor.getByRole('button',{name:'흰 티와 청바지 대두형',exact:true}).click();
   await button('이전 캐릭터').click();
-  await viewer.getByText('모카 데이트',{exact:true}).waitFor();
-  await checkDetail(viewer.locator('.pj-character-figure.mini'),211,'mini');
+  await viewer.getByText('차콜과 아이보리',{exact:true}).waitFor();
+  await checkDetail(viewer.locator('.pj-character-figure.mini'),223,'mini');
   await button('전신형').click();
-  await checkDetail(viewer.locator('.pj-character-figure.full'),211,'full');
+  await checkDetail(viewer.locator('.pj-character-figure.full'),223,'full');
   await button('이전 캐릭터').click();
-  await viewer.getByText('그레이 핀스트라이프',{exact:true}).waitFor();
+  await viewer.getByText('레더와 벨벳',{exact:true}).waitFor();
   const fallback=viewer.locator('.pj-character-figure.full');
   assert.ok((await paintedHeight(fallback)).fraction>0.9);
-  assert.match(await fallback.evaluate(el=>el.style.backgroundImage),/hd\/avatars-pinstripe-20261128/);
-  assert.ok(detailRequests.includes(detailUrl(209,'full')),'a missing detail sheet falls back to its original outfit');
+  assert.match(await fallback.evaluate(el=>el.style.backgroundImage),/hd\/avatars-winter-20261129-05/);
+  assert.ok(detailRequests.includes(detailUrl(221,'full')),'a missing detail sheet falls back to its original outfit');
   await button('다음 캐릭터').click();
   await page.keyboard.press('ArrowRight');
   await viewer.getByText('흰 티와 청바지',{exact:true}).waitFor();
@@ -288,9 +289,9 @@ async function checkCharacterViewer(page,editor,detailRequests) {
   assert.ok((await paintedHeight(corrected)).fraction>0.9);
   await button('목록으로').click();
   await category.selectOption('일상복');
-  await search.fill('차분');
+  await search.fill('겨울 커플룩');
   const names=await editor.locator('.pj-avatar-card strong').allTextContents();
-  assert.ok(names.length>=2,'comparison requires at least two outfits matching both filters');
+  assert.deepEqual(names,winterOutfits.map(look=>look.name),'the member sees one entry per winter pair');
   const tile=editor.getByRole('button',{name:names[0]+' 전신형',exact:true});
   for(const width of [320,390]){
     await page.setViewportSize({width,height:640});
@@ -301,6 +302,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
     await tile.click();
     await viewer.waitFor();
     const figure=viewer.locator('.pj-character-figure.full');
+    await checkDetail(figure,winterOutfits[0].male,'full');
     const whole=await paintedHeight(figure);
     assert.ok(whole.height>=3*oldFrame*thumbnail.fraction-1,'the whole outfit is large enough before zoom');
     const viewport=viewer.locator('.pj-viewer-scroll');
@@ -346,7 +348,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
   await button('목록으로').click();
   await viewer.waitFor({state:'hidden'});
   assert.equal(await category.inputValue(),'일상복');
-  assert.equal(await search.inputValue(),'차분');
+  assert.equal(await search.inputValue(),'겨울 커플룩');
   assert.deepEqual(await editor.locator('.pj-avatar-card strong').allTextContents(),names);
   assert.equal(await stage.getAttribute('aria-label'),original);
   assert.deepEqual(await page.evaluate(()=>[window.preferenceFixture.purchases.length,window.preferenceFixture.detailSaves.length,
@@ -366,7 +368,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
   const errors=[];
   try{
     await fs.mkdir(artifacts,{recursive:true});
-    const detailFiles=await detailFixture([101,120,153,211]);
+    const detailFiles=await detailFixture([101,120,153,213,223]);
     const detailRequests=[];
     const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,locale:'ko-KR',hasTouch:true});
     await context.route('**/*',async route=>{

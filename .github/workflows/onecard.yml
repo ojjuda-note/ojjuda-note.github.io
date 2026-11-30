@@ -1,10 +1,7 @@
 name: One Card rules, multiplayer and screen
 
 on:
-  push:
-    paths: ['games/onecard/**', 'supabase/functions/onecard/**', 'supabase/migrations/*_onecard_*.sql', 'tests/onecard-*', 'assets/design/games/onecard.webp', 'guide.html', 'features/arcade/monthly-ranking.*', 'shared/games/world-game-rankings.js', 'tests/game-ranking-criteria-dom.test.cjs', 'tests/monthly-game-personal-rank-dom.test.cjs', 'tests/monthly-game-rankings-db.test.cjs', '.github/workflows/onecard.yml']
-  pull_request:
-    paths: ['games/onecard/**', 'supabase/functions/onecard/**', 'supabase/migrations/*_onecard_*.sql', 'tests/onecard-*', 'assets/design/games/onecard.webp', 'guide.html', 'features/arcade/monthly-ranking.*', 'shared/games/world-game-rankings.js', 'tests/game-ranking-criteria-dom.test.cjs', 'tests/monthly-game-personal-rank-dom.test.cjs', 'tests/monthly-game-rankings-db.test.cjs', '.github/workflows/onecard.yml']
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
   workflow_dispatch:
 
 permissions:

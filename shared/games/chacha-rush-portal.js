@@ -10,6 +10,7 @@ export function installChachaRushPortal({ currentOwner, submitScore, onSaved, on
   let activeClose = null;
 
   function open() {
+    if (window.OjjudaGuestAccess?.canPlay() === false) return false;
     activeClose?.();
     const nonce = crypto.randomUUID();
     const owner = currentOwner();
@@ -106,6 +107,7 @@ export function installChachaRushPortal({ currentOwner, submitScore, onSaved, on
     }
     if (data.action === 'start') {
       if (!Number.isSafeInteger(data.round) || data.round <= session.round) return;
+      if (window.OjjudaGuestAccess?.canPlay() === false) return;
       session.round = data.round;
       session.startedAt = Date.now();
       session.finished = false;
@@ -113,6 +115,7 @@ export function installChachaRushPortal({ currentOwner, submitScore, onSaved, on
     }
     if (data.action !== 'finish' || data.round !== session.round || session.finished) return;
     session.finished = true;
+    if (session.startedAt && !session.owner && !currentOwner()) window.OjjudaGuestAccess?.finished();
     const round = session.round, owner = session.owner, nonce = data.nonce;
     const current = () => sessions.get(nonce) === session && session.round === round &&
       session.owner === owner && currentOwner() === owner;

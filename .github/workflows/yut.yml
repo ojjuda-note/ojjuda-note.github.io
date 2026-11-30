@@ -1,10 +1,7 @@
 name: Yut rooms, rules and controls
 
 on:
-  push:
-    paths: ['games/yut/**', 'features/arcade/arcade-rooms.*', 'world.html', 'supabase/migrations/*_yut_*.sql', 'tests/yut-*', '.github/workflows/yut.yml']
-  pull_request:
-    paths: ['games/yut/**', 'features/arcade/arcade-rooms.*', 'world.html', 'supabase/migrations/*_yut_*.sql', 'tests/yut-*', '.github/workflows/yut.yml']
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
   workflow_dispatch:
 
 permissions:

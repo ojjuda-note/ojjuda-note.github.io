@@ -7,6 +7,8 @@ const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright');
 const { detailFixture, detailRoot, detailUrl, checkDetail } = require('./fixtures/pajang-character-detail.cjs');
 
+const winterOutfits = require('./fixtures/pajang-winter-collection.cjs');
+
 const root = path.resolve(__dirname, '..');
 const origin = 'https://gallery.test';
 const assets = '/features/pajang/assets/';
@@ -57,7 +59,7 @@ function expectedSprite(id, full) {
   if (id === 201) return ['avatar-tree-20261125.webp', column, 0];
   if (id === 153 && full) return ['avatar-153-full-20261126.webp', 0, 0];
   if (id === 204 && full) return ['avatar-204-full-20261129.webp', 0, 0];
-  const paired = ['avatars-city-walk-20261127.webp', 'avatars-pinstripe-20261128.webp', 'avatars-mocha-20261128.webp'];
+  const paired = ['avatars-city-walk-20261127.webp', 'avatars-pinstripe-20261128.webp', 'avatars-mocha-20261128.webp', ...winterOutfits.map(look => look.sheet)];
   if (id >= 206) return [paired[Math.floor((id - 206) / 2)], 2 * (id % 2) + column, 0];
   const male = id > 100 && (id <= 200 || id % 2 === 1);
   const slot = id >= 202 ? 100 + Math.floor((id - 202) / 2) : id - (male ? 101 : 1);
@@ -124,9 +126,10 @@ function checkSprite(sprite, id, full, high = false) {
 async function catalogue(page) {
   const ids = [];
   const next = button(page, '다음 페이지');
-  for (let index = 0; index < 18; index++) {
+  const total = 223, pageSize = 12, pages = Math.ceil(total / pageSize);
+  for (let index = 0; index < pages; index++) {
     const sprites = await readSprites(page.locator(cards + ' .pj-character-figure'));
-    assert.equal(sprites.length, index === 17 ? 14 : 24, 'two forms per character on page ' + (index + 1));
+    assert.equal(sprites.length, 2 * Math.min(pageSize, total - index * pageSize), 'two forms per character on page ' + (index + 1));
     for (let at = 0; at < sprites.length; at += 2) {
       const [mini, full] = sprites.slice(at, at + 2);
       checkSprite(mini, mini.id, false);
@@ -136,9 +139,9 @@ async function catalogue(page) {
       ids.push(mini.id);
     }
     if (index === 0) {
-      assert.deepEqual(ids.slice(0, 2).sort((a, b) => a - b), [210, 211], 'latest outfit appears first');
+      assert.deepEqual(ids, winterOutfits.toReversed().flatMap(look => [look.female, look.male]), 'latest six pairs appear first');
     }
-    if (index < 17) {
+    if (index + 1 < pages) {
       const first = page.locator(cards).first();
       const previousId = await first.getAttribute('data-character-id');
       await next.click();
@@ -150,13 +153,13 @@ async function catalogue(page) {
   assert.equal(await page.locator(cards).first().getAttribute('data-character-id'), String(ids[0]), 'last page wraps to first');
   await button(page, '이전 페이지').click();
   assert.equal(await page.locator(cards).first().getAttribute('data-character-id'), lastId, 'first page wraps to last');
-  assert.deepEqual(ids.sort((a, b) => a - b), Array.from({ length: 211 }, (_, i) => i + 1));
+  assert.deepEqual(ids.sort((a, b) => a - b), Array.from({ length: total }, (_, i) => i + 1));
 }
 
 async function details(page, proof, detailRequests) {
   const dialog = page.getByRole('dialog', { name: '캐릭터 미리보기' });
   const figure = dialog.locator('.pj-character-figure');
-  for (const [value, count] of [['female', 105], ['male', 105], ['hidden', 1]]) {
+  for (const [value, count] of [['female', 111], ['male', 111], ['hidden', 1]]) {
     await filter(page).selectOption(value);
     assert.match(await page.locator('.pj-admin-count').innerText(), new RegExp('(?:^|\\D)' + count + '\\s*종'));
     const results = await page.locator(cards).evaluateAll(entries => entries.map(entry => Number(entry.dataset.characterId)));
@@ -177,9 +180,24 @@ async function details(page, proof, detailRequests) {
   assert.ok(detailRequests.includes(detailUrl(153, 'full')), '404 for the corrected therapist uses its HD fallback');
   await button(dialog, '닫기').click();
   await filter(page).selectOption('all');
-  await search(page).fill('모카 데이트');
+  await search(page).fill('겨울 커플룩');
+  assert.equal(await page.locator(cards).count(), 12);
+  if (page.viewportSize().width === 320) {
+    for (const { name, female, male } of winterOutfits) {
+      for (const [id, label] of [[female, '여성'], [male, '남성']]) {
+        const card = page.locator(cards + '[data-character-id="' + id + '"]');
+        assert.equal(await card.getByRole('heading').innerText(), name);
+        await button(card, label + ' ' + name + ' 대두형').click();
+        await checkDetail(figure, id, 'mini');
+        await button(dialog, '전신형').click();
+        await checkDetail(figure, id, 'full');
+        await button(dialog, '닫기').click();
+      }
+    }
+  }
+  await search(page).fill('차콜과아이보리');
   const ids = await page.locator(cards).evaluateAll(nodes => nodes.map(node => Number(node.dataset.characterId)));
-  assert.deepEqual([...ids].sort(), [210, 211]);
+  assert.deepEqual([...ids].sort((a, b) => a - b), [222, 223]);
   await page.locator(cards).first().getByRole('button', { name: /전신형$/ }).click();
   await checkDetail(figure, ids[0], 'full');
   const rect = await dialog.boundingBox();
@@ -204,7 +222,7 @@ async function details(page, proof, detailRequests) {
   await button(dialog, '전신 보기').click();
   assert.equal(await dialog.getByRole('button', { name: /구매|선택|저장/ }).count(), 0);
   await dialog.press('Escape');
-  assert.equal(await search(page).inputValue(), '모카 데이트');
+  assert.equal(await search(page).inputValue(), '차콜과아이보리');
   await search(page).fill('없는캐릭터qyz');
   assert.equal(await page.locator(cards).count(), 0);
   await search(page).fill('');
@@ -220,7 +238,7 @@ test('read-only administrator gallery presents every live Pajang character and b
       { cwd: path.join(root, 'features/pajang'), stdio: 'pipe' });
     browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || process.env.CHROMIUM_PATH || undefined,
       args: ['--no-sandbox', '--disable-dev-shm-usage'] });
-    const files = await detailFixture([201, 210, 211]);
+    const files = await detailFixture([201, ...winterOutfits.flatMap(look => [look.female, look.male])]);
     const proof = process.env.PAJANG_CHARACTER_GALLERY_PROOF;
     if (proof) await fs.mkdir(proof, { recursive: true });
     for (const width of [320, 1280]) {

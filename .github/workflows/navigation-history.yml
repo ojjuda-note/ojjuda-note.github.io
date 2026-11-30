@@ -1,39 +1,8 @@
 name: Navigation history regression
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'world.html'
-      - 'app/world/world-navigation.js'
-      - 'app/portal/portal.js'
-      - 'shared/navigation/**'
-      - 'park/**'
-      - 'note/navigation.js'
-      - 'note/preview.js'
-      - 'groups/**'
-      - 'features/pajang/**'
-      - 'features/guide/**'
-      - 'features/fanpages/fan.js'
-      - 'tests/*navigation*'
-      - 'tests/public-dialog-navigation.test.cjs'
-      - '.github/workflows/navigation-history.yml'
-  pull_request:
-    paths:
-      - 'world.html'
-      - 'app/world/world-navigation.js'
-      - 'app/portal/portal.js'
-      - 'shared/navigation/**'
-      - 'park/**'
-      - 'note/navigation.js'
-      - 'note/preview.js'
-      - 'groups/**'
-      - 'features/pajang/**'
-      - 'features/guide/**'
-      - 'features/fanpages/fan.js'
-      - 'tests/*navigation*'
-      - 'tests/public-dialog-navigation.test.cjs'
-      - '.github/workflows/navigation-history.yml'
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
   workflow_dispatch:
+
 permissions:
   contents: read
 jobs:

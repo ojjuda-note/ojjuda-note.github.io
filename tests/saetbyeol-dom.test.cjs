@@ -33,7 +33,7 @@ try {
   assert.match($('#starRecordText').textContent, /등록 완료/);
   w.fixture.save(); tick(600);
   assert.equal(messages.filter(m => m.data.type === 'ojjuda-game-result').length, 2, 'same growth does not create duplicate records');
-  assert.equal(JSON.parse(w.localStorage.getItem('ojjuda.saetbyeol.save.v1:guest')).stage, 1);
+  assert.equal(JSON.parse(w.localStorage.getItem('ojjuda.saetbyeol.save.v1:'+owner)).stage, 1);
   receive({type:'ojjuda-saetbyeol-ranking',rows:[{nick:'<img src=x onerror=alert(1)>',score:10320}]});
   assert.equal($('#starRanking img'), null, 'ranking names are text');
   receive({type:'ojjuda-saetbyeol-exit-request'});
@@ -63,8 +63,14 @@ try {
   assert.equal(w.localStorage.getItem('ojjuda.saetbyeol.save.v1:guest'), null);
 } finally { a.dom.window.close(); }
 
-const forgedGuest = game({admin:true});
-try { forgedGuest.w.fixture.startDemo(); assert.equal(forgedGuest.w.fixture.demo, null); }
+const forgedGuest = game({admin:true, member:'guest', saved:{stage:2}});
+try {
+  const {w}=forgedGuest;
+  w.fixture.startDemo(); assert.equal(w.fixture.demo, null);
+  assert.equal(w.fixture.state.stage, 0, 'a returning guest starts in the first chapter');
+  w.fixture.state.stage = 1; w.fixture.save();
+  assert.equal(JSON.parse(w.localStorage.getItem('ojjuda.saetbyeol.save.v1:guest')).stage, 2, 'guest progress never modifies the old slot');
+}
 finally { forgedGuest.dom.window.close(); }
 
 // A finished guest cannot restart during the shared login delay; members keep their replay flow.

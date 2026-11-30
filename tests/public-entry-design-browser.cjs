@@ -125,7 +125,7 @@ function installAccountFixture() {
 }
 
 const spaces = [
-  { id: 'agit', url: '/world.html?tab=hub', selector: '.agit-guest-hero', title: '우리의 아지트', next: 'world',
+  { id: 'agit', url: '/world.html?tab=hub', selector: '.agit-guest-hero', title: '파티룸', next: 'world',
     login: '.agit-entry-secondary', signup: '.agit-entry-primary' },
   { id: 'park', url: '/park/', selector: '#park-guest-entry', title: '공원', next: 'note',
     login: '#park-guest-entry a[href*="auth=login"]', signup: '#park-guest-entry a[href*="auth=signup"]' },

@@ -18,6 +18,8 @@ const SECOND_COLORS = [null, null, null, null, null, null, null, null, null, nul
   '#3A3F66', '#FF8A5B', '#F2B84B', '#8BC34A', '#1FB5C9', '#2FB99A', '#F2B84B', '#F0679A'];
 const BOX_Y = 52, BOX_W = 150, BOX_H = 64, BUF_Y = 138, BUF_N = 5;
 const BOX_MAX = 4, BUF_MAX = BUF_N + 3, BUY_W = 50;   // 색상 상자는 최대 4개, 보관 칸은 최대 8칸 (살 수 있어요)
+
+function progressStorage(){return globalThis.window?.OjjudaGuestAccess?.progressStorage?.() ?? localStorage;}
 function boxLay(nb, buy) { const area = 328 - (buy ? BUY_W + 6 : 0), gap = 8, w = (area - gap * (nb - 1)) / nb, sp = Math.min(42, (w - 14) / 3); return { w, sp, x: i => 16 + i * (w + gap) }; }
 const boxHole = (bi, k, nb = 2, buy = false) => { const L = boxLay(nb, buy); return { x: L.x(bi) + L.w / 2 + (k - 1) * L.sp, y: BOX_Y + 38 }; };
 function bufLay(n, buy) { const x0 = 24, x1 = 336 - (buy ? BUY_W : 0), sp = Math.min(58, (x1 - x0 - 12) / n); return { sp, cx: (x0 + x1) / 2 }; }
@@ -1208,11 +1210,11 @@ const PURCHASE_KEY = 'ojjuda-screw-purchases-v2';
 const ATTEMPT_KEY = 'ojjuda-screw-active-attempt-v1';
 function stageStorageKey(prefix,api) { return prefix + ':' + String(api.getUserId?.() || 'guest'); }
 const adminPreview=()=>typeof window!=='undefined'&&window.OjjudaAdminPreview?.isEnabled?.()===true;
-function loadStage(api) { try { const v = Number(localStorage.getItem(stageStorageKey(STAGE_KEY,api))); return Number.isInteger(v) && v >= 1 && v <= STAGES ? v : 1; } catch (_) { return 1; } }
-function saveStage(api,L) { if(adminPreview())return;try { localStorage.setItem(stageStorageKey(STAGE_KEY,api),String(Math.max(loadStage(api),L))); } catch (_) { /* 저장 못 해도 괜찮아요 */ } }
+function loadStage(api) { try { const v = Number(progressStorage().getItem(stageStorageKey(STAGE_KEY,api))); return Number.isInteger(v) && v >= 1 && v <= STAGES ? v : 1; } catch (_) { return 1; } }
+function saveStage(api,L) { if(adminPreview())return;try { progressStorage().setItem(stageStorageKey(STAGE_KEY,api),String(Math.max(loadStage(api),L))); } catch (_) { /* 저장 못 해도 괜찮아요 */ } }
 // Keep the last played level separate from the highest unlocked milestone.
-function loadResumeStage(api) { try { const v = Number(localStorage.getItem(stageStorageKey(RESUME_KEY,api))); if (Number.isInteger(v) && v >= 1 && v <= STAGES) return Math.min(v,loadStage(api)); } catch (_) {} return loadStage(api); }
-function saveResumeStage(api,L) { if(adminPreview())return;try { localStorage.setItem(stageStorageKey(RESUME_KEY,api),String(L)); } catch (_) { /* 저장 못 해도 괜찮아요 */ } }
+function loadResumeStage(api) { try { const v = Number(progressStorage().getItem(stageStorageKey(RESUME_KEY,api))); if (Number.isInteger(v) && v >= 1 && v <= STAGES) return Math.min(v,loadStage(api)); } catch (_) {} return loadStage(api); }
+function saveResumeStage(api,L) { if(adminPreview())return;try { progressStorage().setItem(stageStorageKey(RESUME_KEY,api),String(L)); } catch (_) { /* 저장 못 해도 괜찮아요 */ } }
 function screw3d(api,startStage) {
   const initialStage = startStage === undefined ? loadResumeStage(api) : startStage;
   const depthRenderer=createScrewDepthRenderer();
@@ -1226,7 +1228,7 @@ function screw3d(api,startStage) {
     setTimeout(()=>{
       if(destroyed||st.L!==L-1||warmWorker||warmLevel?.stage===L)return;
       try {
-        const worker = new Worker('/games/screw/screw3d-stage-worker.js?v=20261106-source-folders1',{type:'module'});
+        const worker = new Worker('/games/screw/screw3d-stage-worker.js?v=20261129-guest-trial1',{type:'module'});
         warmWorker=worker;
         worker.onmessage=event=>{
           if(!destroyed&&st.L===L-1&&event.data?.stage===L&&event.data.level)
@@ -1245,16 +1247,16 @@ function screw3d(api,startStage) {
   function finishAttempt() {
     if(adminPreview())return;
     if(!activeAttemptKey||!st.attemptId)return;
-    try{const record=JSON.parse(localStorage.getItem(activeAttemptKey)||'null');if(record?.id===st.attemptId)localStorage.setItem(activeAttemptKey,JSON.stringify({...record,done:true}));}catch(_){}
+    try{const record=JSON.parse(progressStorage().getItem(activeAttemptKey)||'null');if(record?.id===st.attemptId)progressStorage().setItem(activeAttemptKey,JSON.stringify({...record,done:true}));}catch(_){}
   }
   function selectAttempt(L,fresh=false) {
     const id=crypto.randomUUID();
     if(adminPreview())return id;
     if(!activeAttemptKey)return id;
     try{
-      const record=JSON.parse(localStorage.getItem(activeAttemptKey)||'null');
+      const record=JSON.parse(progressStorage().getItem(activeAttemptKey)||'null');
       if(!fresh&&record?.stage===L&&record?.done!==true&&uuid(record.id))return record.id;
-      localStorage.setItem(activeAttemptKey,JSON.stringify({id,stage:L,done:false}));
+      progressStorage().setItem(activeAttemptKey,JSON.stringify({id,stage:L,done:false}));
     }catch(_){}
     return id;
   }
@@ -1264,7 +1266,7 @@ function screw3d(api,startStage) {
     const empty = { paid: [], pending: {} }, key = purchaseKey(L);
     if (!key) return empty;
     try {
-      const raw = JSON.parse(localStorage.getItem(key) || '{}'), seen = new Set();
+      const raw = JSON.parse(progressStorage().getItem(key) || '{}'), seen = new Set();
       if (Array.isArray(raw.paid)) for (const p of raw.paid) {
         if ((p.kind !== 'box' && p.kind !== 'buffer') || !uuid(p.id) || seen.has(p.id)) continue;
         if (empty.paid.filter(q => q.kind === p.kind).length >= (p.kind === 'box' ? BOX_MAX - 2 : BUF_MAX - BUF_N)) continue;
@@ -1278,7 +1280,7 @@ function screw3d(api,startStage) {
     if(adminPreview())return true;
     const key = purchaseKey(st.L);
     if (!key) return false;
-    try { localStorage.setItem(key, JSON.stringify(st.purchases)); return true; } catch (_) { return false; }
+    try { progressStorage().setItem(key, JSON.stringify(st.purchases)); return true; } catch (_) { return false; }
   }
   if (typeof window !== 'undefined') { window.__ojjScrew3d = st; window.__ojjS3d = { rayHit, pose, F, sepFront, LENS_R }; }   // 시험용
   // A freely rearranged color box keeps the screws already inside it. We

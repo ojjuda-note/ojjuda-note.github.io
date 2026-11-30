@@ -1,6 +1,7 @@
 name: Fanpage button regressions
 
 on:
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
   workflow_dispatch:
     inputs:
       live:
@@ -11,29 +12,6 @@ on:
         description: Artist key for release screen verification
         type: string
         default: rescene
-  workflow_run:
-    workflows: ['Publish lightweight Pages site']
-    types: [completed]
-    branches: [main]
-  pull_request:
-    paths:
-      - 'features/fanpages/**'
-      - 'scripts/build-fanpage-hub.mjs'
-      - 'shared/navigation/section-back.js'
-      - 'tests/fanpage*.cjs'
-      - 'tests/section-back-navigation.test.cjs'
-      - 'tests/package*.json'
-      - '.github/workflows/fanpages.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'features/fanpages/**'
-      - 'scripts/build-fanpage-hub.mjs'
-      - 'shared/navigation/section-back.js'
-      - 'tests/fanpage*.cjs'
-      - 'tests/section-back-navigation.test.cjs'
-      - 'tests/package*.json'
-      - '.github/workflows/fanpages.yml'
 
 permissions:
   contents: read

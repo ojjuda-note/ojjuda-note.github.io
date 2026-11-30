@@ -317,7 +317,7 @@ const cardId='00000000-0000-4000-8000-000000000001';
   await waitForInk('#detail-card-slot canvas.park-ink-art',null,true);
   assert.deepEqual(await readInkBox('#detail-card-slot .photo'),boxColors[1],'detail matches the preview and feed');
   await page.goto(origin+'/park/?card='+cardId);await preparePark(page);
-  await page.evaluate(id=>openComposer('reply',null,id),cardId);await page.locator('#guest-compose-login').click();await login('note');assert.equal(new URL(page.url()).searchParams.get('card'),cardId);
+  await page.evaluate(id=>{ void openComposer('reply',null,id); },cardId);await login('note');assert.equal(new URL(page.url()).searchParams.get('card'),cardId);
   // Login is the automatic entry; a guest can still deliberately select signup
   // or password recovery without losing the card they were replying to.
   await page.locator('#signup-tab').click();assert.equal(await page.locator('#signup-tab').getAttribute('aria-selected'),'true');

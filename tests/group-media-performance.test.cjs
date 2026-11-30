@@ -22,11 +22,24 @@ function fixture({media=[],download,upload,autoObserve=true}={}){
  w.OJJUDA_CONFIG={supabaseUrl:'https://example.supabase.co',supabaseKey:'public'};
  const room={id:roomId,name:'느긋한 모임',owner_id:userId,member_count:2,created_at:'2026-11-07T04:00:00Z'};
  const entries=media.length?[{id:postId,room_id:roomId,room_name:room.name,author_id:userId,author_name:'그룹원',kind:'post',body:'사진 모음',title:'',created_at:'2026-11-07T04:00:00Z',updated_at:'2026-11-07T04:00:00Z',media,comment_count:0}]:[];
+ w.XMLHttpRequest=class{
+  constructor(){this.upload={};this.headers={};}
+  open(method,url){assert.equal(method,'POST');this.path=url.split('/storage/v1/object/group-media/')[1];}
+  setRequestHeader(name,value){this.headers[name]=value;}
+  async send(data){
+   assert.equal(this.headers.Authorization,'Bearer test-session');assert.equal(this.headers.apikey,'public');
+   const options={contentType:this.headers['Content-Type']},path=this.path;
+   uploads.push({path,data,options});
+   const progress=loaded=>this.upload.onprogress({loaded,total:data.size,lengthComputable:true});
+   const response=await upload?.(path,data,options,progress);
+   if(!response?.error)uploadedObjects.push(path);
+   this.status=response?.error?500:200;this.onload();
+  }
+ };
  const client={
-  auth:{getUser:async()=>({data:{user:{id:userId}}}),onAuthStateChange:cb=>{authChange=cb;}},
+  auth:{getSession:async()=>({data:{session:{access_token:'test-session',user:{id:userId}}}}),getUser:async()=>({data:{user:{id:userId}}}),onAuthStateChange:cb=>{authChange=cb;}},
   storage:{from:()=>({
    download:async path=>{downloads.push(path);return download?download(path,w):{data:new w.Blob(['image'],{type:'image/webp'})};},
-   upload:async(path,data,options)=>{uploads.push({path,data,options});const response=upload?await upload(path,data,options):{};if(!response?.error)uploadedObjects.push(path);return response;},
    remove:async paths=>{removed.push(...paths);return {};} })},
   rpc:async(name,args)=>{
    let data=[],action=args.p_action,payload=args.p_payload||{};calls.push({name,action,payload});
@@ -90,6 +103,74 @@ test('new images create small private WebP sidecars while preserving the origina
   const saved=f.calls.find(x=>x.action==='save');
   assert.equal(saved?.payload.media.length,1,'the thumbnail does not count as a second attachment');
   assert.deepEqual(f.removed,[],'linked originals and previews are not cleaned as orphan files');
+ }finally{f.dom.window.close();}
+});
+
+function choose(w,files){
+ const input=w.document.querySelector('#files');
+ Object.defineProperty(input,'files',{configurable:true,value:files});input.dispatchEvent(new w.Event('change'));
+}
+test('the first ten attachments survive overflow, additional picks, removal and editing',async()=>{
+ const existing={path:photo,mime:'image/jpeg',size:200,name:'기존 사진'};
+ const f=fixture({media:[existing],autoObserve:false});
+ try{
+  const {w}=f,d=w.document;
+  await until(()=>d.querySelector('[data-edit]'));d.querySelector('[data-edit]').click();
+  const files=Array.from({length:11},(_,i)=>new w.File(['data'],'photo-'+i+'.jpg',{type:'image/jpeg'}));
+  choose(w,files.slice(0,2));choose(w,files.slice(2));
+  assert.equal(d.querySelectorAll('.attachment').length,10);
+  assert.equal(d.querySelectorAll('.attachment-info > span')[9].textContent,'photo-8.jpg');
+  const close=async()=>{d.querySelector('[data-ok]').click();await until(()=>d.querySelectorAll('dialog[open]').length===1);await tick();};
+  assert.ok(d.querySelector('[data-ok]'));await close();
+  const click=new w.MouseEvent('click',{bubbles:true,cancelable:true});
+  d.querySelector('#files').dispatchEvent(click);assert.equal(click.defaultPrevented,true);assert.ok(d.querySelector('[data-ok]'));await close();
+  d.querySelector('[data-remove-file="2"]').click();choose(w,[files[10]]);
+  assert.equal(d.querySelectorAll('.attachment').length,10);assert.equal(d.querySelector('[data-ok]'),null);
+ }finally{f.dom.window.close();}
+});
+
+test('two uploads report independent byte progress and save the original selection order',async()=>{
+ const pending=new Map(),f=fixture({autoObserve:false,upload:(path,file,options,progress)=>new Promise(resolve=>pending.set(file.name,{progress,resolve}))});
+ try{
+  const {w}=f,d=w.document;
+  await until(()=>d.querySelector('[data-action="compose"]'));d.querySelector('[data-action="compose"]').click();
+  // Video files exercise the same uploader without needing an image decoder.
+  const files=Array.from({length:3},(_,i)=>new w.File([new Uint8Array(100)],i+'.mp4',{type:'video/mp4'}));
+  choose(w,files);d.querySelector('#composer').dispatchEvent(new w.Event('submit',{cancelable:true}));
+  await until(()=>pending.size===2);
+  pending.get('1.mp4').progress(73);
+  const bars=d.querySelectorAll('.file-progress progress');assert.equal(bars[0].value,0);assert.equal(bars[1].value,73);
+  pending.get('1.mp4').resolve();await until(()=>pending.size===3);
+  assert.equal(bars[1].value,100);
+  pending.get('2.mp4').resolve();pending.get('0.mp4').resolve();await until(()=>f.calls.some(x=>x.action==='save'));
+  assert.deepEqual(Array.from(f.calls.find(x=>x.action==='save').payload.media,file=>file.name),files.map(file=>file.name));
+ }finally{f.dom.window.close();}
+});
+
+test('failed parallel uploads drain and clean confirmed files before allowing retry',async()=>{
+ let release,fail=true;
+ const f=fixture({autoObserve:false,upload:(_path,file)=>{
+  if(!fail)return {};
+  return file.name==='bad.mp4'?{error:true}:new Promise(resolve=>{release=resolve;});
+ }});
+ try{
+  const {w}=f,d=w.document;
+  await until(()=>d.querySelector('[data-action="compose"]'));d.querySelector('[data-action="compose"]').click();
+  choose(w,['slow.mp4','bad.mp4','queued.mp4'].map(name=>new w.File(['video'],name,{type:'video/mp4'})));
+  const form=d.querySelector('#composer'),submit=()=>form.dispatchEvent(new w.Event('submit',{cancelable:true}));
+  submit();await until(()=>d.body.textContent.includes('전송 실패'));assert.equal(f.removed.length,0);
+  assert.ok(form.querySelector('[type=submit]').disabled);release();await until(()=>!form.querySelector('[type=submit]').disabled);
+  assert.deepEqual(f.removed,[f.uploads[0].path]);assert.equal(f.uploads.length,2);assert.ok(!f.calls.some(x=>x.action==='save'));
+  fail=false;submit();await until(()=>f.calls.some(x=>x.action==='save'));assert.equal(f.uploads.length,5);
+ }finally{f.dom.window.close();}
+});
+
+test('the first preview is displayed without waiting for intersection delivery',async()=>{
+ const f=fixture({media:[{path:photo,preview_path:preview,mime:'image/jpeg',name:'사진'}],autoObserve:false});
+ try{
+  await until(()=>f.downloads.length);assert.deepEqual(f.downloads,[preview]);
+  await until(()=>f.w.document.querySelector('.media-slot img'));
+  assert.deepEqual(f.downloads,[preview]);
  }finally{f.dom.window.close();}
 });
 

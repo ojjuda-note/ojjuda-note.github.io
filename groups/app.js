@@ -68,8 +68,12 @@ const uuid=()=>{if(crypto.randomUUID)return crypto.randomUUID();const a=crypto.g
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const sharedCode=()=>{const code=new URLSearchParams(location.hash.slice(1)).get('invite');return UUID.test(code||'')?code:null;};
 const bucket='group-media', types={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/avif':'avif','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','video/x-m4v':'m4v'};
+const ATTACHMENT_LIMIT=10;
 const dayOf=v=>new Date(v).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}), today=()=>dayOf(Date.now());
-const dateText=(v,all=false)=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short',...(all?{}:{hour:'2-digit',minute:'2-digit'})}).format(new Date(v));
+const dateOptions={timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short'};
+const dayFormat=new Intl.DateTimeFormat('ko-KR',dateOptions);
+const timeFormat=new Intl.DateTimeFormat('ko-KR',{...dateOptions,hour:'2-digit',minute:'2-digit'});
+const dateText=(v,all=false)=>(all?dayFormat:timeFormat).format(new Date(v));
 let client,user,rooms=[],posts=[],directory=[],directoryQuery='',directoryDraft='',directorySort='activity',onlyMine=false,directoryHasMore=false,roomId=null,view='list',filter='all',query='',queryDraft='',date='',month=today().slice(0,7),more=false,epoch=0,loading=false,observer,toastTimer,authEpoch=0,navigationRun=0,directoryLoading=false,refreshRequest=null,mutationRun=0,mutating=0,invitationRun=0;
 const reads=new Map(),signatures=new WeakMap();let renderedRoomId=null;
 const mediaCache=new Map(),mediaPending=new Map(),mediaQueue=[];
@@ -116,14 +120,19 @@ function clearMedia(purge=false){
  for(const job of mediaQueue.splice(0))job.reject(Error('사진 화면이 바뀌었어요.'));
  mediaPending.clear();
 }
+function cacheMedia(path,blob){
+ const cached=cachedMedia(path);if(cached)return cached;
+ const url=URL.createObjectURL(blob),bytes=blob.size||0;
+ mediaCache.set(path,{url,bytes});mediaBytes+=bytes;trimMediaCache(path);
+ return url;
+}
 function pumpMedia(){
  while(mediaActive<MEDIA_PARALLEL&&mediaQueue.length){
   const job=mediaQueue.shift();mediaActive++;
   Promise.resolve().then(()=>client.storage.from(bucket).download(job.path)).then(({data,error})=>{
    if(error)throw error;
    if(job.generation!==mediaGeneration||job.owner!==user?.id)throw Error('사진 요청이 만료됐어요.');
-   const url=URL.createObjectURL(data),bytes=Number(data?.size)||0;
-   mediaCache.set(job.path,{url,bytes});mediaBytes+=bytes;trimMediaCache(job.path);job.resolve(url);
+   job.resolve(cacheMedia(job.path,data));
   }).catch(job.reject).finally(()=>{
    mediaActive--;
    if(mediaPending.get(job.path)===job)mediaPending.delete(job.path);
@@ -141,7 +150,7 @@ function requestMedia(path,priority=1){
  return job.promise;
 }
 async function makePreview(file){
- if(!file?.type?.startsWith('image/'))return null;
+ if(!file?.type?.startsWith('image/')||file.size<=48*1024)return null;
  let source,sourceUrl;
  try{
   if(typeof createImageBitmap==='function')source=await createImageBitmap(file);
@@ -156,7 +165,7 @@ async function makePreview(file){
   }
   const width=source.width||source.naturalWidth,height=source.height||source.naturalHeight;
   if(!width||!height)return null;
-  const scale=Math.min(1,960/Math.max(width,height));
+  const scale=Math.min(1,768/Math.max(width,height));
   if(scale===1&&file.size<160*1024)return null;
   const canvas=document.createElement('canvas');
   canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
@@ -168,7 +177,7 @@ async function makePreview(file){
  }catch{return null;}
  finally{source?.close?.();if(sourceUrl)URL.revokeObjectURL(sourceUrl);}
 }
-function gate(message=sharedCode()?'로그인 후 초대를 수락해 주세요.':'로그인하고 우리만의 그룹을 만들어 보세요.') {uncoverRoom();epoch++;discardRoomContent();$('#app').innerHTML=`<section class="hero"><div><h1>그룹</h1></div></section><div class="empty"><strong>${esc(message)}</strong><a href="/?auth=login&amp;next=groups${sharedCode()?'&amp;invite='+encodeURIComponent(sharedCode()):''}" class="back">로그인 · 가입 →</a></div>`;}
+function gate(message=sharedCode()?'로그인 후 초대를 수락해 주세요.':'로그인하고 우리 모임의 파티룸을 열어 보세요. 그룹을 만들거나 가입할 수 있어요.') {uncoverRoom();epoch++;discardRoomContent();$('#app').innerHTML=`<section class="hero"><div><h1>그룹</h1></div></section><div class="empty"><strong>${esc(message)}</strong><a href="/?auth=login&amp;next=groups${sharedCode()?'&amp;invite='+encodeURIComponent(sharedCode()):''}" class="back">로그인 · 가입 →</a></div>`;}
 // Dialogs own a real history entry; Back dismisses them before changing rooms.
 let dialogSequence=0, pendingDialogDismiss=null;
 let groupHistoryIndex=Number(history.state?.ojjudaGroupIndex)||0,groupHistoryMaximum=groupHistoryIndex;
@@ -328,11 +337,21 @@ async function loadFeed(append=false,{quiet=false}={}){
   const payload={room_id:roomId,filter,query,date,before:last?.created_at,before_id:last?.id};
   const [data,days]=await Promise.all([api('feed',payload),view==='calendar'&&!append?api('calendar',{room_id:roomId,filter,query,month:month+'-01'}):null]);
   if(ticket!==epoch||run!==mutationRun||!box.isConnected)return;
+  const firstPage=!append&&!signatures.has(box)&&view==='list'&&!navigator.connection?.saveData;
   more=data.length>40;const incoming=data.slice(0,40),next=append?[...new Map([...posts,...incoming].map(p=>[p.id,p])).values()]:incoming;
   if(append){const ids=new Set(posts.map(p=>p.id));box.insertAdjacentHTML('beforeend',incoming.filter(p=>!ids.has(p.id)).map(postCard).join(''));}
   else if(signatures.get(box)!==JSON.stringify(next)+(next.length?'':date?'dated':'all')){clearMedia();box.innerHTML=next.map(postCard).join('')||`<div class="empty"><strong>${date?'이 날짜의 기록이 없어요.':'아직 올라온 기록이 없어요.'}</strong></div>`;}
   posts=next;signatures.set(box,JSON.stringify(posts)+(posts.length?'':date?'dated':'all'));if(days)renderCalendar(days);$('#load-more').hidden=!more;
-  $('#result-caption').textContent=date?`${date.replaceAll('-','.')}의 기록 · 최근 올린 순서`:'최근 올린 순서';$('[data-action=clear-date]').hidden=!date;observeMedia();
+  $('#result-caption').textContent=date?`${date.replaceAll('-','.')}의 기록 · 최근 올린 순서`:'최근 올린 순서';$('[data-action=clear-date]').hidden=!date;
+  if(firstPage&&next[0]){
+   // The leading thumbnails can start before the browser delivers intersections.
+   const slots=box.firstElementChild.querySelectorAll('.media-slot');
+   for(const slot of Array.from(slots).slice(0,2)){
+    const file=next[0].media[Number(slot.dataset.mediaIndex)];
+    if(file?.preview_path&&file.mime.startsWith('image/'))void loadMedia(slot,next[0],file,0);
+   }
+  }
+  observeMedia();
  }catch(e){if(ticket===epoch&&box.isConnected){if(e?.code==='42501'){clearMedia(true);posts=[];if($('#calendar'))$('#calendar').replaceChildren();signatures.delete(box);box.innerHTML=`<div class="empty"><p class="error">${esc(failure(e))}</p><button data-action="refresh">다시 불러오기</button></div>`;}else if(!quiet&&!signatures.has(box)){box.innerHTML=`<div class="empty"><p class="error">${esc(failure(e))}</p><button data-action="refresh">다시 불러오기</button></div>`;}else notify(failure(e));}}
  finally{if(ticket===epoch){loading=false;if($('#load-more'))$('#load-more').disabled=false;}}
 }
@@ -603,7 +622,7 @@ await load();}
 async function sharePage(r){
  const url=location.origin+'/groups/'+(r?'#room='+encodeURIComponent(r.id):'');
  const title=r?r.name+' · 오쭈다 그룹':'그룹 · 오쭈다 아지트';
- const message=r?r.name+' 그룹 페이지예요. 그룹원만 내용을 볼 수 있어요.':'오쭈다 아지트의 그룹 목록이에요.';
+ const message=r?r.name+' 그룹에서 만나요! 게시물은 그룹원만 볼 수 있어요.':'같은 취향의 친구들이 모이는 곳! 아지트에서 우리 모임을 찾아봐요.';
  if(navigator.share){try{await navigator.share({title,text:message,url});return;}catch(e){if(e?.name==='AbortError')return;}}
  try{await navigator.clipboard.writeText(url);notify(r?'페이지 링크를 복사했어요. 그룹원만 볼 수 있어요.':'페이지 링크를 복사했어요.');}
  catch{const d=dialog('페이지 공유','<p class="muted">링크를 길게 눌러 복사해 주세요.'+(r?' 그룹원만 볼 수 있어요.':'')+'</p><input id="page-share-link" readonly aria-label="페이지 링크">');const input=d.querySelector('#page-share-link');input.value=url;input.focus();input.select();}
@@ -612,7 +631,7 @@ async function shareInvitation(r){const owner=r.owner_id===user.id,d=dialog('초
 const prepare=async rotate=>{const data=await invitationApi('link',{room_id:r.id,rotate});link=location.origin+'/groups/#invite='+encodeURIComponent(data.code);name=data.group_name;d.querySelector('#invite-link').value=link;d.querySelector('#invite-link').hidden=false;d.querySelector('#share-status').textContent='링크에서 수락하면 가입';d.querySelectorAll('.actions button').forEach(b=>b.disabled=false);};
 const copy=async()=>{try{await navigator.clipboard.writeText(link);notify('초대 링크를 복사했어요.');}catch{const input=d.querySelector('#invite-link');input.focus();input.select();d.querySelector('#share-status').textContent='링크를 길게 눌러 복사해 주세요.';}};
 d.querySelector('[data-copy-link]').onclick=copy;
-d.querySelector('[data-share-link]').onclick=async()=>{if(!navigator.share){await copy();return;}try{await navigator.share({title:name+' · 오쭈다 그룹 초대',text:name+' 그룹에 초대해요.',url:link});}catch(e){if(e.name!=='AbortError')await copy();}};
+d.querySelector('[data-share-link]').onclick=async()=>{if(!navigator.share){await copy();return;}try{await navigator.share({title:name+' · 오쭈다 그룹 초대',text:name+' 그룹으로 놀러 와요! 모임 사진도 나누고 다음 약속도 같이 정해요.',url:link});}catch(e){if(e.name!=='AbortError')await copy();}};
 d.querySelector('[data-renew-link]')?.addEventListener('click',()=>confirmAction('초대 링크를 바꿀까요?','기존 링크는 사용할 수 없어요.',async()=>{await prepare(true);notify('초대 링크를 변경했어요.');}));
 try{await prepare(false);}catch(e){d.querySelector('.error').textContent=failure(e);d.querySelector('#share-status').textContent='링크를 불러오지 못했어요.';}}
 async function manage(){const run=navigationRun,r=currentRoom();if(!r)return;const owner=r.owner_id===user.id;const [members,requests]=await Promise.all([api('members',{room_id:r.id}),owner?api('requests',{room_id:r.id}):[]]);if(run!==navigationRun||currentRoom()?.id!==r.id||currentRoom().password_confirmation_required||(!owner&&currentRoom().age_eligible===false)||!visible()||accessStatus)return;const d=dialog('그룹 관리',`${owner?`<form id="rename-form"><label class="field">그룹 이름<input name="name" required maxlength="60" value="${esc(r.name)}"></label><br><label class="field">소개<textarea name="description" maxlength="300">${esc(r.description)}</textarea></label>${Age.fields(r,true)}${!r.join_mode||r.join_mode==='legacy'?`<label class="check"><input type="checkbox" name="auto_join" value="true" ${r.auto_join?'checked':''}> 자동 가입 허용</label><p class="hint">켜면 회원이 가입 버튼을 눌렀을 때 승인 없이 바로 가입해요. 끄면 방장 승인이 필요해요.</p>`:''}<div class="dialog-foot"><button>그룹 설정 저장</button></div></form><form class="group-access-form" data-password-settings>${passwordField(r.password_required?'새 그룹 비밀번호':'그룹 비밀번호','new-password',true)}<p class="error" role="alert"></p><div class="actions"><button type="submit">${r.password_required?'비밀번호 변경':'비밀번호 설정'}</button>${r.password_required?'<button type="button" data-remove-password>비밀번호 해제</button>':''}</div></form><div class="actions"><button data-invite>회원 초대</button><button data-share>초대 공유</button></div><section><h3>가입 신청 <span class="metadata">${requests.length}명</span></h3>${requests.map(m=>`<div class="member"><span>${esc(m.nickname)}</span><button data-approve="${m.user_id}" class="primary">승인</button><button data-reject="${m.user_id}">거절</button></div>`).join('')||'<p class="muted">대기 중인 신청이 없어요.</p>'}</section>`:''}<section><h3>그룹원 ${members.length}명</h3>${members.map(m=>`<div class="member"><span>${esc(m.nickname)}${m.user_id===r.owner_id?' · 방장':''}${m.user_id===user.id?' · 나':''}</span>${owner&&m.user_id!==user.id?`<button data-transfer="${m.user_id}">방장 위임</button><button data-kick="${m.user_id}" class="danger">추방</button>`:''}</div>`).join('')}</section><p class="error" role="alert"></p><div class="dialog-foot">${owner?'<button class="danger" data-delete-room>그룹 삭제</button>':'<button class="danger" data-leave>그룹 나가기</button>'}</div>`);
@@ -638,7 +657,26 @@ else if(act==='leave')confirmAction('그룹을 나갈까요?','다시 들어올 
 else{await perform();}}catch(err){report(err);}finally{controls.forEach(x=>{if(x.isConnected)x.disabled=false;});}});}
 async function deleteRoom(r){const d=dialog('그룹 삭제 중',`<p role="status">첨부 파일을 정리하고 있어요…</p><p class="error"></p>`);try{await api('delete_room',{room_id:r.id});for(;;){const paths=await api('deletion_files',{room_id:r.id});if(!paths.length)break;const {error}=await client.storage.from(bucket).remove(paths);if(error)throw error;}await api('finish_delete',{room_id:r.id});d.close();roomId=null;replaceGroupRoute(directoryPath());await refresh();notify('그룹을 삭제했어요.');}catch(e){d.querySelector('.error').textContent='삭제가 중단됐어요. 그룹의 ‘삭제 계속하기’로 다시 진행해 주세요. '+failure(e);await refresh();throw e;}}
 async function removeFiles(paths){const files=[...new Set(paths.filter(Boolean))];if(!files.length)return;const {error}=await client.storage.from(bucket).remove(files);clearMedia(true);if(error)notify('기록은 저장됐지만 일부 이전 첨부 정리가 지연됐어요.');}
-function compose(existing){const available=activeRooms();if(!available.length){createRoom();return;}let saved=existing?.media?.map(x=>({...x}))||[],files=[],previewUrls=[],busy=false,entryId=existing?.id||uuid(),uploaded=[],published=false;
+async function uploadGroupFile(path,blob,owner,onProgress){
+ const {data,error}=await client.auth.getSession();
+ const session=data?.session;
+ if(error||!session?.access_token||session.user?.id!==owner||user?.id!==owner)throw Error('로그인을 확인하고 다시 올려 주세요.');
+ const config=window.OJJUDA_CONFIG;
+ await new Promise((resolve,reject)=>{
+  const xhr=new XMLHttpRequest();
+  xhr.upload.onprogress=event=>onProgress(Math.min(event.loaded,blob.size));
+  xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(Error('파일을 올리지 못했어요. 다시 시도해 주세요.'));
+  xhr.onerror=xhr.onabort=xhr.ontimeout=()=>reject(Error('파일 전송이 끊겼어요. 연결을 확인해 주세요.'));
+  xhr.open('POST',config.supabaseUrl+'/storage/v1/object/'+bucket+'/'+path);
+  xhr.setRequestHeader('apikey',config.supabaseKey);
+  xhr.setRequestHeader('Authorization','Bearer '+session.access_token);
+  xhr.setRequestHeader('Content-Type',blob.type);
+  xhr.setRequestHeader('Cache-Control','max-age=0');
+  xhr.setRequestHeader('x-upsert','false');
+  xhr.send(blob);
+ });
+}
+function compose(existing){const available=activeRooms();if(!available.length){createRoom();return;}let saved=existing?.media?.map(x=>({...x}))||[],files=[],previewUrls=new Map(),busy=false,entryId=existing?.id||uuid(),uploaded=[],published=false;
 const activity=existing?.activity, initialKind=activity?.kind||existing?.kind||'post';
 const planKind=initialKind==='trip'?'trip':'event';
 const kinds=[['post','글 · 사진 · 동영상'],[planKind,'계획'],...Object.entries(activities?.labels||{}).filter(([key])=>!existing||key===activity?.kind)];
@@ -667,15 +705,52 @@ form.addEventListener('click',e=>{
  form.elements.kind.value=b.dataset.kindChoice;form.elements.kind.dispatchEvent(new Event('change',{bubbles:true}));
 });
 form.elements.kind.onchange=selectKind;form.elements.all_day.onchange=schedule;selectKind();
-function attachments(){for(const url of previewUrls)URL.revokeObjectURL(url);previewUrls=[];const all=[...saved,...files];d.querySelector('#attachments').innerHTML=all.map((f,i)=>{let preview='';if(f instanceof File){const url=URL.createObjectURL(f);previewUrls.push(url);preview=f.type.startsWith('image/')?`<img src="${url}" alt="">`:'<span aria-hidden="true">▶</span>';}return `<div class="attachment">${preview}<span>${esc(f.name)}</span><button type="button" data-remove-file="${i}" aria-label="${esc(f.name)} 첨부 제거">✕</button></div>`;}).join('');writer?.sync();}
-d.querySelector('#files').onchange=e=>{const incoming=[...e.target.files];e.target.value='';const all=[...saved,...files,...incoming];if(all.length>10||all.reduce((s,f)=>s+f.size,0)>209715200||incoming.some(f=>!types[f.type]||f.size>52428800||f.size===0)){form.querySelector('.error').textContent='사진·동영상은 10개, 파일당 50MB, 전체 200MB 이내로 선택해 주세요.';return;}form.querySelector('.error').textContent='';files.push(...incoming);attachments();};
+function attachments(){
+ for(const [file,url] of previewUrls){
+  if(!files.includes(file)){URL.revokeObjectURL(url);previewUrls.delete(file);}
+ }
+ d.querySelector('#attachments').innerHTML=[...saved,...files].map((file,index)=>{
+  const name=esc(file.name),pending=index>=saved.length;
+  let preview='';
+  if(pending&&file.type.startsWith('image/')){
+   let url=previewUrls.get(file);
+   if(!url){url=URL.createObjectURL(file);previewUrls.set(file,url);}
+   preview=`<img src="${url}" alt="" decoding="async" loading="lazy">`;
+  }else if(pending){preview='<span aria-hidden="true">▶</span>';}
+  const progress=pending?`<div class="file-progress" hidden><progress max="100" value="0" aria-label="${name} 업로드"></progress><small></small></div>`:'';
+  return `<div class="attachment">${preview}<div class="attachment-info"><span>${name}</span>${progress}</div><button type="button" data-remove-file="${index}" aria-label="${name} 첨부 제거">✕</button></div>`;
+ }).join('');
+ writer?.sync();
+}
+const pickerInput=d.querySelector('#files');
+function showAttachmentLimit(){
+ const alert=dialog('첨부는 최대 10개예요','<p>사진과 동영상은 한 글에 10개까지 올릴 수 있어요. 다른 파일을 넣으려면 선택한 파일을 하나 빼 주세요.</p><div class="dialog-foot"><button type="button" class="primary" data-ok>확인</button></div>');
+ alert.querySelector('[data-ok]').onclick=()=>alert.close();
+ alert.addEventListener('close',()=>{if(d.open)writer?.open('photo');},{once:true});
+}
+pickerInput.onclick=e=>{
+ if(saved.length+files.length>=ATTACHMENT_LIMIT){e.preventDefault();showAttachmentLimit();}
+};
+pickerInput.onchange=e=>{
+ const incoming=Array.from(e.target.files);e.target.value='';
+ const remaining=ATTACHMENT_LIMIT-saved.length-files.length,accepted=incoming.slice(0,remaining);
+ const error=form.querySelector('.error');
+ const total=[...saved,...files,...accepted].reduce((sum,file)=>sum+file.size,0);
+ if(accepted.some(file=>!types[file.type]||!file.size||file.size>52428800)||total>209715200){
+  error.textContent='지원하는 사진·동영상을 파일당 50MB, 전체 200MB 이내로 선택해 주세요.';
+ }else{
+  error.textContent='';
+  if(accepted.length){files.push(...accepted);attachments();}
+ }
+ if(incoming.length>remaining)showAttachmentLimit();
+};
 d.addEventListener('click',e=>{const b=e.target.closest('[data-remove-file]');if(!b||busy)return;const i=+b.dataset.removeFile;if(i<saved.length)saved.splice(i,1);else files.splice(i-saved.length,1);attachments();});attachments();
 const draftSnapshot=()=>JSON.stringify({fields:[...new FormData(form)],media:saved.map(f=>f.path),files:files.map(f=>[f.name,f.size,f.lastModified])}),initialDraft=draftSnapshot();
 const dirty=()=>draftSnapshot()!==initialDraft;
 d.requestDismiss=()=>{if(busy)return;if(writer?.close(true))return;if(dirty())confirmAction('작성 중인 내용을 지울까요?','',()=>d.close());else d.close();};
 const protectUnload=e=>{if(d.isConnected&&(busy||dirty())){e.preventDefault();e.returnValue='';}};
 window.addEventListener('beforeunload',protectUnload);
-d.addEventListener('cancel',e=>{e.preventDefault();d.requestDismiss();});d.querySelector('[data-close]').onclick=d.requestDismiss;d.addEventListener('close',()=>{window.removeEventListener('beforeunload',protectUnload);for(const url of previewUrls)URL.revokeObjectURL(url);});
+d.addEventListener('cancel',e=>{e.preventDefault();d.requestDismiss();});d.querySelector('[data-close]').onclick=d.requestDismiss;d.addEventListener('close',()=>{window.removeEventListener('beforeunload',protectUnload);for(const url of previewUrls.values())URL.revokeObjectURL(url);});
 form.onsubmit=async e=>{e.preventDefault();if(busy)return;const fields=Object.fromEntries(new FormData(form));fields.room_id=existing?.room_id||fields.room_id;fields.all_day=form.elements.all_day.checked;fields.id=entryId;fields.updated_at=existing?.updated_at;fields.media=[...saved];
 const kind=form.elements.kind.value;
 if(activities?.labels[kind]){
@@ -685,30 +760,70 @@ if(activities?.labels[kind]){
 }
 delete fields.activity_name;delete fields.activity_option;
 if(fields.kind==='event'||fields.kind==='trip'){fields.starts_at=fields.starts_at+(fields.all_day?'T00:00:00+09:00':':00+09:00');fields.ends_at=fields.ends_at+(fields.all_day?'T23:59:59+09:00':':00+09:00');if(Date.parse(fields.ends_at)<Date.parse(fields.starts_at)){form.querySelector('.error').textContent='종료 날짜는 시작 날짜 이후로 정해 주세요.';return;}}else{fields.starts_at=null;fields.ends_at=null;fields.location='';fields.all_day=false;}
-if(!fields.title.trim()&&!fields.body.trim()&&!saved.length&&!files.length){form.querySelector('.error').textContent='글을 쓰거나 사진·동영상을 선택해 주세요.';return;}busy=true;form.querySelector('.error').textContent='';form.querySelectorAll('button,input,textarea,select').forEach(el=>el.disabled=true);uploaded=[];
+if(!fields.title.trim()&&!fields.body.trim()&&!saved.length&&!files.length){form.querySelector('.error').textContent='글을 쓰거나 사진·동영상을 선택해 주세요.';return;}busy=true;
+if(files.length){writer?.open('photo',false);form.querySelector('.composer-extras').open=true;}
+form.querySelector('.error').textContent='';form.querySelectorAll('button,input,textarea,select').forEach(el=>el.disabled=true);uploaded=[];
+const rows=Array.from(d.querySelectorAll('.file-progress'));
+function setProgress(index,percent,label){
+ const row=rows[index];row.hidden=false;
+ row.querySelector('progress').value=percent;
+ row.querySelector('small').textContent=label;
+}
 try{
- for(let i=0;i<files.length;i++){
-  const file=files[i],base=`${user.id}/${fields.room_id}/${entryId}/${uuid()}`,path=`${base}.${types[file.type]}`;
-  d.querySelector('#upload-status').textContent=`첨부 ${i+1}/${files.length} 미리보기 준비 중…`;
-  const preview=await makePreview(file);
-  if(preview){
-   const thumbPath=`${base}.thumb.webp`;
-   const {error:thumbError}=await client.storage.from(bucket).upload(thumbPath,preview,{contentType:'image/webp',upsert:false,cacheControl:'0'});
-   if(!thumbError)uploaded.push(thumbPath);
+ const owner=user.id,generation=mediaGeneration,media=Array(files.length),localPreviews=new Map();
+ let next=0,completed=0,firstError,prepare=Promise.resolve();
+ rows.forEach((_,i)=>setProgress(i,0,'대기 중'));
+ const status=d.querySelector('#upload-status');
+ if(files.length)status.textContent=`첨부 0 / ${files.length}개 완료`;
+ async function worker(){
+  while(!firstError&&next<files.length){
+   const index=next++,file=files[index],base=`${owner}/${fields.room_id}/${entryId}/${uuid()}`,path=`${base}.${types[file.type]}`;
+   try{
+    setProgress(index,0,'준비 중');
+    // Decode one full-size photo at a time while another file is transferring.
+    prepare=prepare.then(()=>makePreview(file));
+    const preview=await prepare;
+    let previewBytes=preview?.size||0;
+    const progress=loaded=>{
+     const pct=Math.min(99,Math.floor(100*loaded/(file.size+previewBytes)));
+     setProgress(index,pct,pct+'%');
+    };
+    if(preview){
+     const thumbPath=base+'.thumb.webp';
+     try{
+      await uploadGroupFile(thumbPath,preview,owner,progress);
+      uploaded.push(thumbPath);localPreviews.set(thumbPath,preview);
+     }catch{previewBytes=0;}
+    }
+    await uploadGroupFile(path,file,owner,loaded=>progress(previewBytes+loaded));
+    uploaded.push(path);media[index]={path,name:file.name};
+    if(!previewBytes&&file.type.startsWith('image/')&&file.size<=160*1024)localPreviews.set(path,file);
+    setProgress(index,100,'100% · 완료');
+    status.textContent=`첨부 ${++completed} / ${files.length}개 완료`;
+   }catch(error){firstError??=error;setProgress(index,0,'전송 실패');}
   }
-  d.querySelector('#upload-status').textContent=`첨부 ${i+1}/${files.length} 원본 올리는 중…`;
-  const {error}=await client.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false,cacheControl:'0'});
-  if(error)throw error;
-  uploaded.push(path);fields.media.push({path,name:file.name});
  }
+ await Promise.all(Array.from({length:Math.min(2,files.length)},worker));
+ if(firstError)throw firstError;
+ if(user?.id!==owner||!d.isConnected)throw Error('그룹 이용 상태가 바뀌었어요.');
+ fields.media.push(...media);
  d.querySelector('#upload-status').textContent='기록을 저장하고 있어요…';
  const result=await api('save',fields);published=true;
  const retained=new Set(result.media.flatMap(f=>[f.path,f.preview_path].filter(Boolean)));
  await removeFiles(uploaded.filter(path=>!retained.has(path)));
  if(existing)await removeFiles(existing.media.filter(x=>!saved.some(f=>f.path===x.path)).flatMap(f=>[f.path,f.preview_path]));
+ if(user?.id===owner&&generation===mediaGeneration){
+  for(const [path,blob] of localPreviews)if(retained.has(path))cacheMedia(path,blob);
+ }
  d.close();roomId=fields.room_id;date='';query='';filter='all';replaceGroupRoute('#room='+roomId);await refresh();notify(existing?'수정했어요.':'그룹에 올렸어요.');
 }
-catch(err){if(!published)await removeFiles(uploaded);form.querySelector('.error').textContent=failure(err);d.querySelector('#upload-status').textContent='';}
+catch(err){
+ if(!published){
+  await removeFiles(uploaded);
+  rows.forEach((row,index)=>{if(row.querySelector('small').textContent!=='전송 실패')setProgress(index,0,'다시 올리기 대기');});
+ }
+ form.querySelector('.error').textContent=failure(err);d.querySelector('#upload-status').textContent='';
+}
 finally{busy=false;form.querySelectorAll('button,input,textarea,select').forEach(el=>el.disabled=false);if(existing)form.elements.room_id.disabled=true;if(activity)form.elements.kind.disabled=true;schedule();}};
 }
 async function comments(p){const d=dialog('댓글',`<div id="comment-list"></div><button id="older-comments" hidden>이전 댓글 더 보기</button><form><label class="field">댓글 남기기<textarea name="body" required maxlength="2000" placeholder="댓글을 입력하세요."></textarea></label><p class="error" role="alert"></p><div class="dialog-foot"><button class="primary">등록</button></div></form>`);let rows=[],requestId=uuid(),listRun=0,appendBusy=false;

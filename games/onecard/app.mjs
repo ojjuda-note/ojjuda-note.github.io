@@ -36,8 +36,8 @@ function locked(){return animating||working||!!net?.busy||sheet.open;}
 function setText(id,text){if($(id).textContent!==text)$(id).textContent=text;}
 function showToast(text){clearTimeout(toastTimer);$('toast').textContent=text;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,2700);}
 function announce(text){setText('status',text);}
-function saveLocal(){if(!local)return;try{localStorage.setItem(STORAGE,JSON.stringify({state:local,opponents:opponentCount}));saved={state:local,opponents:opponentCount};}catch{/* A full storage quota does not interrupt a game. */}}
-function loadLocal(){try{const data=JSON.parse(localStorage.getItem(STORAGE)||'null');if(data?.state?.status==='playing'&&data.state.players?.some(p=>p.id==='me')&&data.state.players.length===tableSize&&data.state.players.filter(p=>p.bot).length===opponentCount){data.state.direction=data.state.direction===-1?-1:1;projectState(data.state,'me');return data;}}catch{}return null;}
+function saveLocal(){if(!local||window.OjjudaGuestAccess?.isGuest())return;try{localStorage.setItem(STORAGE,JSON.stringify({state:local,opponents:opponentCount}));saved={state:local,opponents:opponentCount};}catch{/* A full storage quota does not interrupt a game. */}}
+function loadLocal(){if(window.OjjudaGuestAccess?.isGuest())return null;try{const data=JSON.parse(localStorage.getItem(STORAGE)||'null');if(data?.state?.status==='playing'&&data.state.players?.some(p=>p.id==='me')&&data.state.players.length===tableSize&&data.state.players.filter(p=>p.bot).length===opponentCount){data.state.direction=data.state.direction===-1?-1:1;projectState(data.state,'me');return data;}}catch{}return null;}
 
 function renderSound(){const enabled=sound.enabled;$('sound-toggle').setAttribute('aria-pressed',String(enabled));$('sound-toggle').setAttribute('aria-label',enabled?'효과음 끄기':'효과음 켜기');$('sound-toggle').classList.toggle('is-muted',!enabled);}
 renderSound();
@@ -292,6 +292,7 @@ handScroll.addEventListener('keydown',event=>{
 });
 
 async function startPractice(resume=false){
+  if(!await trialReady || window.OjjudaGuestAccess?.canPlay()===false)return;
   epoch++;motion.cancel();closeSheet();clearTimeout(botTimer);net?.close();net=null;room=null;lastRoomVersion=-1;lastRoomId='';
   mode='solo';view=null;resultKey='';armed=false;working=false;animating=false;resetHand();renderDiscard(null);
   if(resume&&saved){local={...saved.state,direction:saved.state.direction===-1?-1:1};}
@@ -391,6 +392,7 @@ function resultIcon(outcome){
 }
 function showResult(){
   const key=`${mode}:${room?.id||'local'}:${room?.round||0}:${view.revision}`;if(resultKey===key)return;resultKey=key;
+  if(mode==='solo')window.OjjudaGuestAccess?.finished();
   const win=view.winnerId===myId(),winner=view.players.find(p=>p.id===view.winnerId);
   const title=win?'승리!':winner?'게임 종료':'무승부',outcome=win?'success':winner?'failure':'draw';
   if(win)sound.play('win');openSheet(title,'result');
@@ -537,6 +539,8 @@ new ResizeObserver(()=>{if(view&&!animating)renderHand();}).observe(app);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(botTimer);motion.cancel();if(view)renderDiscard(view.topCard);sound.stop();}else{scheduleBot();if(mode==='online')void net?.read();}});
 window.addEventListener('pagehide',event=>{motion.cancel();if(view)renderDiscard(view.topCard);sound.stop();clearTimeout(botTimer);if(!event.persisted)net?.close();});
 window.addEventListener('pageshow',event=>{if(event.persisted){animating=false;if(view)renderBoard();scheduleBot();if(mode==='online')void net?.read();}});
+const trialReady=window.OjjudaGuestAccess?.standalone()??Promise.resolve(true);
+await trialReady;
 saved=loadLocal();$('resume-solo').hidden=!saved;
 setScreen('welcome');
 const params=new URLSearchParams(location.search),requested=params.get('room')||'';

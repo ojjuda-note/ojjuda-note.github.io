@@ -41,7 +41,7 @@ test('stamp records at most once a day and saves mission progress separately by 
 
 test('real visits and all five missions persist independently of game preview',async()=>{
   const world=fs.readFileSync(path.join(__dirname,'../world.html'),'utf8');
-  const progressStart=world.indexOf('function agitProgressKey(');
+  const progressStart=world.indexOf('function isAgitMember(');
   const actionEnd=world.indexOf("document.addEventListener('keydown'",world.indexOf("sr['agit-solve']"));
   const renderStart=world.indexOf('function AgitHub('),renderEnd=world.indexOf('function M(',renderStart);
   const parkStart=world.indexOf('var worldParkNotes='),parkEnd=world.indexOf('var worldPlaceArt=',parkStart);
@@ -181,7 +181,7 @@ test('a pending local completion merges with older cloud data without erasing ei
 
 test('mission completion is backed up immediately and navigation waits for cloud save',async()=>{
   const world=fs.readFileSync(path.join(__dirname,'../world.html'),'utf8');
-  const start=world.indexOf('function agitProgressKey('),end=world.indexOf('function agitMissionStillCurrent(');
+  const start=world.indexOf('function isAgitMember('),end=world.indexOf('function agitMissionStillCurrent(');
   assert.ok(start>=0&&end>start,'mission save functions are present');
   const content=world.slice(start,end);
   const storage=new Map(),settings={agitHub:{}},model={settings},departures=[];
@@ -357,4 +357,10 @@ test('visit streak continues through yesterday but resets after a missed day',()
   hub.stamp(settings,date);
   assert.equal(hub.visitStreak(settings,date),3);
   assert.equal(hub.visitStreak(settings,plus(date,2)),0);
+});
+
+test('only members see mission controls, while guests still have the visit stamp',()=>{
+ const page=hub.markup({}, {}, '2026-11-29',{guest:true});
+ assert.doesNotMatch(page,/data-act="agit-task"/);
+ assert.match(page,/data-act="agit-stamp"/);
 });

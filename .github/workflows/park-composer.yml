@@ -1,65 +1,7 @@
 name: Writing composer checks
 
 on:
-  pull_request:
-    paths:
-      - 'note/**'
-      - 'park/**'
-      - 'supabase/functions/park-video/**'
-      - 'supabase/migrations/*park*video*.sql'
-      - 'supabase/migrations/*park_admin*.sql'
-      - 'groups/**'
-      - 'shared/viewport/**'
-      - 'features/wallet/ju-decorations.*'
-      - 'app/world/**'
-      - 'world.html'
-      - 'tests/note-composer-settings.test.cjs'
-      - 'tests/note-preview-photo.test.cjs'
-      - 'tests/note-admin-media*.cjs'
-      - 'tests/note-admin-workflow-ui.test.cjs'
-      - 'tests/park-admin-media-db.test.cjs'
-      - 'tests/note-card-video*.test.*'
-      - 'tests/card-video-upload.test.cjs'
-      - 'tests/park-video*.test.*'
-      - 'tests/generate-park-video-fixtures.mjs'
-      - 'tests/park-*.test.cjs'
-      - 'tests/park-entry-browser.cjs'
-      - 'tests/mobile-viewport-ui.test.cjs'
-      - 'tests/guest-access-ui.test.cjs'
-      - 'tests/group-board-dom.test.cjs'
-      - 'tests/group-composer-ui.test.cjs'
-      - 'tests/package*.json'
-      - '.github/workflows/park-composer.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'note/**'
-      - 'park/**'
-      - 'supabase/functions/park-video/**'
-      - 'supabase/migrations/*park*video*.sql'
-      - 'supabase/migrations/*park_admin*.sql'
-      - 'groups/**'
-      - 'shared/viewport/**'
-      - 'features/wallet/ju-decorations.*'
-      - 'app/world/**'
-      - 'world.html'
-      - 'tests/note-composer-settings.test.cjs'
-      - 'tests/note-preview-photo.test.cjs'
-      - 'tests/note-admin-media*.cjs'
-      - 'tests/note-admin-workflow-ui.test.cjs'
-      - 'tests/park-admin-media-db.test.cjs'
-      - 'tests/note-card-video*.test.*'
-      - 'tests/card-video-upload.test.cjs'
-      - 'tests/park-video*.test.*'
-      - 'tests/generate-park-video-fixtures.mjs'
-      - 'tests/park-*.test.cjs'
-      - 'tests/park-entry-browser.cjs'
-      - 'tests/mobile-viewport-ui.test.cjs'
-      - 'tests/guest-access-ui.test.cjs'
-      - 'tests/group-board-dom.test.cjs'
-      - 'tests/group-composer-ui.test.cjs'
-      - 'tests/package*.json'
-      - '.github/workflows/park-composer.yml'
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
   workflow_dispatch:
 
 permissions:

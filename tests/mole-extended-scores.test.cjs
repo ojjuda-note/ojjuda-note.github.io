@@ -9,29 +9,37 @@ const { createFixture, definition, read: migration } = require('./monthly-game-r
 
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const math = Object.create(Math);
-math.random = () => 0; // Every spawned mole is golden and the first free hole is used.
+math.random = () => 0;
 const runtime = vm.createContext({window: {}, navigator: {}, Math: math});
 vm.runInContext(read('games/mole/ranking.js'), runtime);
 vm.runInContext(read('games/mole/mole-game.js'), runtime);
 const {rankingScore, rankingRecord, create} = runtime.window.OjjudaMoleGame;
 
 test('a real 30-second round retains all hits at 60 FPS on all four grids', () => {
-  const geometry = {3:[60,190,120,115,363],4:[51,184,86,89,810],
-    5:[42,183,69,67,1341],6:[40,182,56,54,1956]};
-  for (const [size, [left,top,dx,dy,expected]] of Object.entries(geometry)) {
-    const grid = Number(size);
-    let hud, finished;
-    const game = create({setScore: score => {hud = score;}, end: score => {finished = score;}}, grid);
-    for (let frame=0; frame<1802; frame++) {
-      game.update(1/60);
-      for (let hole=0; hole<game.holeCount; hole++) {
-        game.onDown(left+hole%grid*dx,top+Math.floor(hole/grid)*dy);
+  const engine=runtime.window.OjjudaMoleRound;
+  for (const grid of [3,4,5,6]) {
+    let hud,finished,expected=0,seed=123;
+    // A repeatable mix. Exercise the real input handler on every visible scoring target.
+    math.random=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
+    let state;
+    const game=engine.create({setScore:v=>{hud=v;},end:v=>{finished=v;}},grid,(_,s)=>{state=s;});
+    const peaks=Array(6).fill(0);
+    for(let frame=0;frame<1802;frame++){
+      game.update(1/60); game.draw(null);
+      const {phase}=state, active=state.board.filter(h=>h.target);
+      assert.ok(active.length<=phase);
+      peaks[phase-1]=Math.max(peaks[phase-1],active.length);
+      if(phase===1)assert.ok(active.every(h=>!h.target.trap));
+      for(const h of active){
+        if(!h.hit && !h.target.trap && engine.exposure(h)>.6 && finished===undefined){
+          expected+=h.target.points;game.onDown(h.x,h.y);
+        }
       }
     }
-    assert.equal(finished, expected);
-    assert.equal(hud, expected);
-    assert.equal(rankingRecord(rankingScore(grid, finished)).points, expected);
-    assert.equal(rankingRecord(rankingScore(grid, finished)).grid, grid);
+    assert.deepEqual(peaks,[1,2,3,4,5,6]);
+    assert.ok(expected>0);assert.equal(finished,expected);assert.equal(hud,expected);
+    assert.equal(rankingRecord(rankingScore(grid,finished)).points,expected);
+    assert.equal(rankingRecord(rankingScore(grid,finished)).grid,grid);
   }
   for (const grid of [3,4,5,6]) {
     for (const points of [1,999,1000,1341,1956,499999999]) {
@@ -43,6 +51,55 @@ test('a real 30-second round retains all hits at 60 FPS on all four grids', () =
     assert.equal(rankingRecord((grid-3)*1000+999).points,999);
     assert.equal(rankingRecord((grid-3)*1000+999).grid,grid);
   }
+});
+
+test('all scoring moles rise, wait and retreat faster at every higher tier', () => {
+  const {cast,exposure}=runtime.window.OjjudaMoleRound;
+  const moles=cast.filter(t=>!t.trap), traps=cast.filter(t=>t.trap);
+  assert.deepEqual(Array.from(moles,t=>t.points),[1,2,3,4,5,6,7,8,9,10]);
+  assert.equal(traps.length,6);
+  for(const [i,target] of moles.entries()){
+    for(const phase of ['rise','hold','fall']) if(i) assert.ok(target[phase]<moles[i-1][phase]);
+    const show=age=>exposure({target,age,hit:0});
+    assert.equal(show(0),0);assert.equal(show(target.rise),1);
+    assert.equal(show(target.rise+target.hold),1);
+    assert.ok(show(target.rise+target.hold+target.fall)<1e-10);
+  }
+  const embedded=read('world.html').match(/<script id="mole-round-fallback">\n([\s\S]+?)<\/script>/)[1];
+  assert.ok(read('games/mole/mole-game.js').startsWith(embedded),'offline and normal rules are identical');
+});
+
+test('only distinct visible hits count and any two traps end one round exactly once', () => {
+  for (const first of [.845,.875,.905,.935,.965,.99]) {
+    for (const second of [.845,.875,.905,.935,.965,.99]) {
+      const ended=[],scores=[];
+      const game=create({end:(v,d)=>ended.push([v,d.reason]),setScore:v=>scores.push(v)});
+      let i=0;
+      math.random=()=>[0,first,0,.98,0][i++%5];
+      game.update(5);game.onDown(60,180); // Still below ground.
+      game.update(.16);game.onDown(60,180);game.onDown(60,180);
+      assert.deepEqual(ended,[]);
+      game.onDown(180,180); // The second target is a ten-point mole.
+      i=0;math.random=()=>[0,second,0,0,0][i++%5];
+      game.update(.68);game.update(.16);game.onDown(60,180);
+      game.update(31);game.onDown(60,180);
+      assert.deepEqual(scores,[0,10,8]);assert.deepEqual(ended,[[8,'traps']]);
+    }
+  }
+});
+
+test('the phase boundary speeds up existing movement and unlocks one extra slot',()=>{
+  const engine=runtime.window.OjjudaMoleRound, speed=[];
+  math.random=()=>0;
+  for(let phase=1;phase<=6;phase++){
+    let state;
+    const game=engine.create({end(){},setScore(){}},6,(_,s)=>{state=s;});
+    game.update(phase===1?.27:(phase-1)*5);
+    game.draw(null);assert.equal(state.phase,phase);
+    const h=state.board.find(h=>h.target);
+    const age=h.age;game.update(.1);speed.push((h.age-age)/.1);
+  }
+  speed.forEach((rate,i)=>assert.ok(Math.abs(rate-(1+i*.06))<1e-7));
 });
 
 test('HUD abbreviates raw points and preserves the value passed to saving', () => {
@@ -73,7 +130,7 @@ test('monthly top ten and personal row show the grid and real points in both for
   const data = {month:'2026-11',startsAt:'2026-10-31T16:00:00Z',endsAt:'2026-11-30T16:00:00Z',
     leaders:[{nick:'새 기록',score:rankingScore(6,1956)}, {nick:'예전 기록',score:2999}],
     mine:{rank:12,nick:'내 기록',score:rankingScore(4,1000),me:true}};
-  w.supabase = {createClient:() => ({auth:{onAuthStateChange(){},async getSession(){return {data:{session:null}};}},
+  w.supabase = {createClient:() => ({auth:{onAuthStateChange(){},async getSession(){return {data:{session:{user:{id:'member'}}}};}},
     rpc:() => ({abortSignal:async () => ({data,error:null})})})};
   for (const file of ['games/mole/ranking.js','shared/games/score-format.js','features/arcade/monthly-ranking.js']) {
     assert.ok([...w.document.scripts].some(script=>new URL(script.src).pathname==='/'+file),file);

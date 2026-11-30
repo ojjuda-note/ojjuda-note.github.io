@@ -1,12 +1,17 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{test}=require('node:test'),{JSDOM}=require('jsdom');
 const E=require('../games/sacheonseong/engine.js'),read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const KEY='ojjuda-sacheonseong-v1',RECORDS='ojjuda-sacheonseong-records-v1';
-function fixture({stage=2,grid=null,stack=null,saved=null,records={},seed=null,embedded=false}={}){
+function fixture({stage=2,grid=null,stack=null,saved=null,records={},seed=null,embedded=false,guestVisit=false}={}){
  const dom=new JSDOM(read('games/sacheonseong/index.html'),{url:'https://example.test/games/sacheonseong/',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,d=w.document;
  const timers=new Map(),intervals=[],sent=[],finished=[];let id=0,now=Date.now();w.Date.now=()=>now;
  if(embedded){
   Object.defineProperty(w,'parent',{value:{postMessage:(message,origin)=>{if(message.type==='ojjuda:sacheonseong-finished')finished.push({message,origin});},OjjudaGuestAccess:{canPlay:()=>finished.length===0}}});
   require('./game-results-fixture.cjs')(w);
+  if(guestVisit){
+   w.eval(read('shared/auth/guest-access.js'));
+   w.OjjudaGuestAccess.configure(()=>true);
+   w.parent.OjjudaGuestAccess=w.OjjudaGuestAccess;
+  }
  }
  if(seed!==null){let value=seed>>>0;w.Math.random=()=>((value=(Math.imul(value,1664525)+1013904223)>>>0)/4294967296);}
  w.setTimeout=(fn,delay)=>{timers.set(++id,{fn,delay});return id;};w.clearTimeout=id=>timers.delete(id);w.setInterval=fn=>intervals.push(fn);
@@ -31,6 +36,18 @@ function fixture({stage=2,grid=null,stack=null,saved=null,records={},seed=null,e
  if(!saved&&stage>1){d.getElementById('all-stages').click();d.querySelector(`[data-stage="${stage}"]`).click();}
  return {w,d,sent,finished,state:()=>JSON.parse(w.localStorage.getItem(KEY)),records:()=>JSON.parse(w.localStorage.getItem(RECORDS)),advance:ms=>{now+=ms;intervals.forEach(fn=>fn());},match:()=>{d.querySelector('[data-r="0"][data-c="0"]').click();now+=12000;d.querySelector('[data-r="0"][data-c="1"]').click();},pending:delay=>[...timers.values()].filter(timer=>timer.delay===delay).map(timer=>timer.fn),run:delay=>{for(const [key,timer]of [...timers])if(timer.delay===delay){timers.delete(key);timer.fn();}},close:()=>w.close()};
 }
+test('guests reopen at stage one on a device with a saved stage seven',()=>{
+ const saved={stage:7,unlocked:7};
+ for(let visit=0;visit<2;visit++){
+  const f=fixture({saved,embedded:true,guestVisit:true});try{
+   assert.match(f.d.getElementById('stage-label').textContent,/^1단계/);
+   assert.equal(f.state().stage,7,'the persistent save is unchanged');
+  }finally{f.close();}
+ }
+ const member=fixture({saved});try{
+  assert.match(member.d.getElementById('stage-label').textContent,/^7단계/);
+ }finally{member.close();}
+});
 for(const stage of [1,7,200])test(`guest stage ${stage} completion ends the trial once and blocks an immediate next round`,()=>{
  const f=fixture({stage,embedded:true});try{
   const runId=f.state().runId;f.match();

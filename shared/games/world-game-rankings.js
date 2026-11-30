@@ -9,8 +9,6 @@ const nextReset=month=>Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)
 const validMonth=month=>typeof month==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(month);
 const monthName=month=>Number(month.slice(0,4))+'년 '+Number(month.slice(5,7))+'월';
 const rankGroups=[{id:'solo',name:'혼자하는 플레이'},{id:'multi',name:'함께하는 플레이'},{id:'adult',name:'어른들 플레이'}];
-// Preview the public solo leaderboards without exposing member-only multiplayer records.
-const publicPreviewGames=new Set(['saetbyeol','screw_box','screw_flat','runner','mole','stacker','breakout','chacha_rush']);
 const multiGames=new Set(['onecard','bang','tank','tour','yut','ttang','janggi','chess','billiards']);
 const adultGames=new Set(['matgo','poker','roulette','photo_ttang']);
 const rankGroupFor=id=>adultGames.has(id)?'adult':multiGames.has(id)?'multi':'solo';
@@ -83,18 +81,15 @@ function readLeaders(client,owner,ids,fresh=false){
  return readRanking(client,owner,readKey('leaders',rankingMonth(),ids),async()=>{
   // The authenticated batch reader is preferable, but its failure must not
   // hide results that can still be read individually.
-  if(owner!=='public-preview'){
-   try{
-    const batch=await bounded('community_game_monthly_leaders',{p_games:ids},10000);
-    if(!batch.error&&batch.data&&typeof batch.data==='object')return batch;
-   }catch{}
-  }
+  try{
+   const batch=await bounded('community_game_monthly_leaders',{p_games:ids},10000);
+   if(!batch.error&&batch.data&&typeof batch.data==='object')return batch;
+  }catch{}
   const recovered={};
   // Limit parallel recovery reads to avoid overwhelming the database.
   for(let offset=0;offset<ids.length;offset+=4){
    const chunk=ids.slice(offset,offset+4);
    const rows=await Promise.all(chunk.map(async id=>{
-    if(owner==='public-preview'&&!publicPreviewGames.has(id))return [id,{__error:true}];
     try{
      const response=await bounded('community_game_monthly_personal',{p_game:id,p_guest_token:null},7000);
      if(response.error||!Array.isArray(response.data?.leaders))return [id,{__error:true}];
@@ -117,14 +112,6 @@ function shareCurrentLeaders(client,owner,ids,data){
 }
 function mount(host,{client,owner,games={},getGames=null,onOpenGame=null,authorized=()=>true}={}){
 dispose?.();dispose=null;controller=null;
-const guest=!owner&&!!client;
-if(guest){
- owner='public-preview';
- const onlyPublic=catalog=>Object.fromEntries(Object.entries(catalog||{}).filter(([id])=>publicPreviewGames.has(id)));
- games=onlyPublic(games);
- const originalGetGames=getGames;
- if(typeof originalGetGames==='function')getGames=()=>onlyPublic(originalGetGames());
-}
 scopeFor(client,owner);if(!host)return;
 let rankDispose=()=>{},releaseAccess=null,alive=true,request=0,catalogKey=null;
 const rankStates=new Map();
@@ -370,8 +357,8 @@ function rankingCarousel(groups,head,token,items,onChange=()=>{},onResize=()=>{}
   function leaders(token,fresh){
    const entries=Object.entries(games);if(!entries.length)return [];
    const section=el('section','','board-leaders');section.setAttribute('aria-label','게임순위');section.dataset.worldSwipe='off';
-   const head=el('header','','board-rank-head'),heading=el('h3'),openHistory=button(guest?'전체 게임순위':'게임순위',()=>{if(!active()||token!==request)return;if(guest)location.assign('/features/arcade/monthly-ranking.html');else void showHistory(null,false,true);},'board-rank-history-open');
-   openHistory.setAttribute('aria-label',guest?'게임별 이번 달 순위 보기':'월별 게임순위 보기');openHistory.append(Object.assign(el('span','›'),{ariaHidden:'true'}));heading.append(openHistory);head.append(heading,el('span','이번 달','board-rank-caption'));section.append(head);
+   const head=el('header','','board-rank-head'),heading=el('h3'),openHistory=button('게임순위',()=>{if(!active()||token!==request)return;void showHistory(null,false,true);},'board-rank-history-open');
+   openHistory.setAttribute('aria-label','월별 게임순위 보기');openHistory.append(Object.assign(el('span','›'),{ariaHidden:'true'}));heading.append(openHistory);head.append(heading,el('span','이번 달','board-rank-caption'));section.append(head);
    const groups=el('div','','board-rank-groups'),targets=new Set(),panels=new Map();section.append(groups);content.append(section);
    let timer=0,hover=false,touching=false,loaded=false,categories=null;
    const motion=matchMedia('(prefers-reduced-motion: reduce)'),events=new AbortController(),options={signal:events.signal};
@@ -485,7 +472,7 @@ function rankingCarousel(groups,head,token,items,onChange=()=>{},onResize=()=>{}
    // Fetch the visible games in one request instead of competing with the feed
    // for thirty separate HTTP/database connections.
    const batch=result(readLeaders(client,owner,entries.map(([id])=>id),fresh)).then(leaders=>{
-    if(!guest&&active()&&token===request&&typeof CustomEvent==='function'){
+    if(active()&&token===request&&typeof CustomEvent==='function'){
      window.dispatchEvent(new CustomEvent('ojjuda:leaders-loaded',{
       detail:{owner,month:rankingMonth(),leaders}
      }));
@@ -610,11 +597,11 @@ function checkRollover(){
  if(month!==observedMonth){observedMonth=month;void refreshView(true);}
  scheduleRollover();
 }
-async function home(fresh=false){if(!client||!owner||(guest&&!Object.keys(games).length)||!active())return false;closeHelp(false);updateGames();rankDispose();view='home';observedMonth=rankingMonth();scheduleRollover();const token=++request;content.replaceChildren();status.textContent='';await Promise.all(leaders(token,fresh));return active()&&token===request;}
+async function home(fresh=false){if(!client||!owner||!active())return false;closeHelp(false);updateGames();rankDispose();view='home';observedMonth=rankingMonth();scheduleRollover();const token=++request;content.replaceChildren();status.textContent='';await Promise.all(leaders(token,fresh));return active()&&token===request;}
 let gameplayObserver=null;
 dispose=()=>{alive=false;request++;closeHelp(false);rankDispose();releaseAccess?.();clearTimeout(rolloverTimer);lifecycle.abort();gameplayObserver?.disconnect();};
 controller={refresh:()=>refreshView(true),back,isHistoryOpen:()=>active()&&view==='history',syncCatalog:viewer=>viewer===owner?syncCatalog():Promise.resolve(false)};
-if(!client||!owner||(guest&&!Object.keys(games).length)){const empty=el('div','','board-rank-empty'),art=el('img');art.src='/assets/design/games/stacker.svg';art.alt='';const copy=el('div'),actions=el('div','','board-rank-actions');actions.append(Object.assign(el('a','회원가입','btn'),{href:'/?auth=signup&next=world'}),Object.assign(el('a','로그인','btn'),{href:'/?auth=login&next=world'}));copy.append(el('h3','이번 달 게임순위'),el('p','처음 오셨나요? 회원가입하거나 로그인하면 게임 기록을 저장하고 순위에 도전할 수 있어요.'),actions);empty.append(art,copy);content.append(empty);return;}
+if(!client||!owner){const empty=el('div','','board-rank-empty'),art=el('img');art.src='/assets/design/games/stacker.svg';art.alt='';const copy=el('div'),actions=el('div','','board-rank-actions');actions.append(Object.assign(el('a','회원가입','btn'),{href:'/?auth=signup&next=world'}),Object.assign(el('a','로그인','btn'),{href:'/?auth=login&next=world'}));copy.append(el('h3','이번 달 게임순위'),el('p','로그인하면 오락실 순위를 볼 수 있어요.'),actions);empty.append(art,copy);content.append(empty);return;}
 const playing=()=>document.body.classList.contains('gaming')||document.body.classList.contains('matgo-open');
 let gaming=playing();
 window.addEventListener('ojjuda:game-record-saved',event=>{

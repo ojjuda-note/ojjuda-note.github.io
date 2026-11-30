@@ -18,7 +18,7 @@
   }
   function save(state) {
     if (!ready || adminPreview()) return;
-    try { localStorage.setItem(prefix + owner, JSON.stringify(state)); } catch {}
+    try { if(owner!=='guest')localStorage.setItem(prefix + owner, JSON.stringify(state)); } catch {}
   }
   function flush() {
     if(adminPreview()){
@@ -67,7 +67,7 @@
       owner = m.owner;
       store=window.OjjudaPuzzleRecords.open('mines',owner);
       let raw;
-      try { raw = JSON.parse(localStorage.getItem(prefix + owner) || (owner === 'guest' ? localStorage.getItem('ojjuda-mines-v1') : 'null')); } catch {}
+      try { raw = JSON.parse(owner === 'guest' ? 'null' : localStorage.getItem(prefix + owner)); } catch {}
       game.loadState(rules.progress(raw));
       ready = true;
       $('#minesLevel').value = game.getState().d;

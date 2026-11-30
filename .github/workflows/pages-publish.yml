@@ -15,6 +15,7 @@ on:
       - '!.gitignore'
       - '!_config.yml'
       - 'scripts/build-fanpage-hub.mjs'
+      - 'scripts/build-agit-shell.mjs'
       - 'scripts/build-park-backgrounds.py'
       - 'scripts/build-park-ink-washes.py'
       - 'scripts/arcade-score/**'
@@ -23,27 +24,6 @@ on:
       - 'scripts/pajang-art/**'
       - 'ops/pajang-art/masters/**'
       - 'ops/build-seasonal-app-icons.mjs'
-  pull_request:
-    paths:
-      - '.github/workflows/pages-publish.yml'
-      - 'note/vendor/**'
-      - 'scripts/build-fanpage-hub.mjs'
-      - 'tests/fanpage-hub-transfer.cjs'
-      - 'scripts/arcade-score/**'
-      - 'scripts/build-short-links.mjs'
-      - 'scripts/build-pajang-character-detail.py'
-      - 'scripts/pajang-art/**'
-      - 'ops/pajang-art/masters/**'
-      - 'shared/navigation/short-link.js'
-      - 'shared/navigation/short-links.json'
-      - 'tests/short-links.test.mjs'
-      - 'sitemap.html'
-      - 'ops/build-seasonal-app-icons.mjs'
-      - 'brand/app-icons/seasonal/**'
-      - 'shared/app-icons/**'
-      - 'shared/pwa/**'
-      - 'tests/app-icon-calendar.test.mjs'
-      - 'tests/seasonal-app-icons-build.test.mjs'
   schedule:
     # 00:00 Asia/Seoul. GitHub may start scheduled jobs after the requested minute.
     - cron: '0 15 * * *'
@@ -201,6 +181,8 @@ jobs:
           fi
           node --test tests/app-icon-calendar.test.mjs tests/seasonal-app-icons-build.test.mjs
           node ops/build-seasonal-app-icons.mjs "$RUNNER_TEMP/ojjuda-public"
+      - name: Package Agit startup assets
+        run: node scripts/build-agit-shell.mjs "$RUNNER_TEMP/ojjuda-public"
       - name: Compare cold mobile hub and detail navigation
         if: github.event_name == 'pull_request'
         run: |

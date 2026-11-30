@@ -82,7 +82,7 @@
   }
   function save(state) {
     if (!ready || game.isDemo()) return;
-    try { localStorage.setItem(prefix + owner, JSON.stringify(state)); } catch {}
+    try { if(owner!=='guest')localStorage.setItem(prefix + owner, JSON.stringify(state)); } catch {}
     const points = score(state);
     if (started && points > sent && points > (flight?.score || 0) && points > (queued?.score || 0)) {
       queued = {id:crypto.randomUUID(), score:points};
@@ -95,14 +95,14 @@
     owner = id;
     let raw = null;
     try {
-      const saved = localStorage.getItem(prefix + owner);
-      raw = JSON.parse(saved || (owner === 'guest' ? localStorage.getItem('bulssi-save-v1') : 'null'));
+      const saved = owner === 'guest' ? null : localStorage.getItem(prefix + owner);
+      raw = JSON.parse(saved || 'null');
     } catch {}
     game.loadState(raw);
     game.allowDemo(admin === true && id !== 'guest');
     ready = true;
     $('#starStart').disabled = $('#starGrowth').disabled = $('#starChapters').disabled = false;
-    $('#starEntryHint').textContent = '진행 상황은 이 기기에 자동 저장돼요.';
+    $('#starEntryHint').textContent = owner === 'guest' ? '손님은 첫 단계부터 체험해요.' : '진행 상황은 이 기기에 자동 저장돼요.';
     // Freeze the estimate before any new play changes the saved growth or food.
     if (raw && !Object.hasOwn(raw, 'legacyFoodCredit')) save(game.getState());
     else refresh();

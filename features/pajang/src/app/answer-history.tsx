@@ -1,3 +1,4 @@
+import {useAnswerExposure} from "./answer-exposure";
 import {pollWhileVisible} from "../lib/visible-poll";
 import {useEffect, useMemo, useRef, useState, type PointerEvent} from "react";
 import {signalsWith, type Slot, type Station} from "../lib/station";
@@ -226,6 +227,7 @@ export default function AnswerHistory({active,station,revision,onProfile,onSigna
   const advance=useRef<{scope:string;question:string;direction:1|-1}|null>(null);
   const index=Math.max(0,selection.scope===selectionScope?groups.findIndex(group=>questionKey(group[0])===selection.question):0);
   const selected=groups[index];
+  const exposure=useAnswerExposure(station.me?.id,station.day,active,selected);
   selectedQuestion.current=selected?questionKey(selected[0]):"";
   useEffect(()=>{
     if(result.loading)return;
@@ -267,7 +269,7 @@ export default function AnswerHistory({active,station,revision,onProfile,onSigna
       setSelection({scope:selectionScope,question:questionKey(destination[0])});
     }
   }
-  return <section id="answers" className="feedsection" aria-labelledby="all-answers-title">
+  return <section ref={exposure} id="answers" className="feedsection" aria-labelledby="all-answers-title">
     <div className="sectiontitle history-head">
       <div className="history-heading">
         <h2 id="all-answers-title">모두의 답변</h2>
@@ -309,7 +311,7 @@ export default function AnswerHistory({active,station,revision,onProfile,onSigna
             <CharacterPortrait id={author.avatarId??row.avatarId} gender={author.gender}/>
             <span><strong>{row.name}{row.own?" · 내 답변":""}</strong>{row.region&&<small>{row.region}</small>}</span>
           </button>
-          <p className="quote">{row.body}</p>
+          <p className="quote" data-peer-answer={!row.own&&row.peer!==station.me?.id?"":undefined}>{row.body}</p>
           <div className="answer-foot"><div className="answer-intents" aria-label="원하는 인연">{intents.map(intent=><span key={intent.key} className="tag">{intent.shortLabel}</span>)}</div>
           <AnswerLike answer={row}/>
           {row.own&&row.peer===station.me?.id&&<button type="button" className="sendlink" aria-haspopup="dialog" onClick={()=>onEdit(row)}>

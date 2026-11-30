@@ -1,4 +1,4 @@
-import { renderCommon, memberActions } from './service-workspace-common.mjs?v=20261124-service1';
+import { renderCommon, memberActions } from './service-workspace-common.mjs?v=20261129-answer-conversion1';
 
 const noteTabs = { cards:'cards', risk:'risk', map:'map', notice:'settings', spam:'spam', 'note-users':'users' };
 
@@ -93,6 +93,9 @@ export function mountWorkspace({client, service, tab, owner, getAdminId}) {
           deleteContent:(kind, id, user) => rpc('admin_delete_content', {kind, target_id:id, target_user:user}),
           ban:(id, days) => rpc('admin_ban', {target_user:id, days})},
         openNoteCard:(_id, report) => window.OjjudaNoteAdmin.openReportedCard({client, report, onChanged:refresh})});
+    }
+    if (tab === 'pajang-catalog' && service === 'pajang') {
+      return window.OjjudaAdminAssets.mountQuestionCatalog(options);
     }
     if (tab === 'pajang-characters' && service === 'pajang') {
       return window.OjjudaAdminAssets.mountCharacterGallery(container, current);

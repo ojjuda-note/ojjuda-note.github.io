@@ -95,7 +95,7 @@
       + '<p class="game-result-encouragement"' + (encouragement ? '' : ' hidden') + '>' + escape(encouragement) + '</p>'
       + '<div class="game-result-actions">' + actionMarkup(options.actions) + '</div>'
       + '<div class="game-result-extra">' + (typeof options.extra === 'string' ? options.extra : '') + '</div>'
-      + '<div class="game-result-social">' + rankingLinks(game, 'game-result-monthly-link')
+      + '<div class="game-result-social">' + (options.showRankings === false ? '' : rankingLinks(game, 'game-result-monthly-link'))
       + (share ? '<button type="button" class="game-result-share" data-game-result-share><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>공유하기</button>' : '') + '</div>'
       + '<p class="game-result-share-status" role="status" aria-live="polite"></p>'
       + '<div class="game-result-copy" hidden></div></div></section>';

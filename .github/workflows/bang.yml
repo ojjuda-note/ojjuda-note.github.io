@@ -1,11 +1,8 @@
 name: BANG multiplayer checks
 on:
-  pull_request:
-    paths: ['games/bang/**', 'games/bang/world-bang-game.js', 'supabase/functions/bang/**', 'supabase/migrations/*bang*.sql', 'tests/bang-*', '.github/workflows/bang.yml']
-  push:
-    branches: [main]
-    paths: ['games/bang/**', 'games/bang/world-bang-game.js', 'supabase/functions/bang/**', 'supabase/migrations/*bang*.sql', 'tests/bang-*', '.github/workflows/bang.yml']
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
   workflow_dispatch:
+
 permissions:
   contents: read
 concurrency:

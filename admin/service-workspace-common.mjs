@@ -48,7 +48,7 @@ export function memberActions(ctx, record) {
   return controls;
 }
 
-export function renderCommon({client, container, rpc, mutate, isCurrent, tab, choose}) {
+export function renderCommon({client, container, rpc, mutate, isCurrent, service, tab, choose}) {
   const labels = {overview:'운영 요약', errors:'오류 현황', settings:'첫 방문·무료 충전 설정', words:'금칙어'};
   const heading = element('h2', labels[tab]), body = element('div'), status = element('p');
   status.setAttribute('role','status');
@@ -67,6 +67,20 @@ export function renderCommon({client, container, rpc, mutate, isCurrent, tab, ch
     const counts = {...account, reports_open:Number(account.reports_open || 0) + Number(notes?.open_reports || 0)};
     for (const [key,label,target] of [['users','이용 계정','users'],['users_today','오늘 가입','users'],['reports_open','미처리 신고','reports'],['feedback_open','새 의견','feedback'],['errors_24h','24시간 오류','errors'],['charges_today','오늘 충전 횟수','settings'],['banned','정지 계정','suspended']]) {
       panel.append(button(label + ' ' + Number(counts[key] || 0).toLocaleString('ko-KR'), () => choose(target)));
+    }
+    if (service==='pajang') {
+      panel.append(element('h3','답변에서 첫 대화까지'));
+      try {
+        const stats=await rpc('admin_pajang_answer_conversion');
+        panel.append(element('p',stats.from+' ~ '+stats.through+' · 집계 시작 후, 단계별 회원 수'));
+        const list=element('ol');
+        for (const [key,label] of [['readers','답변 열람'],['senders','신호 보냄'],['matched','서로 신호'],['chatted','첫 대화']]) {
+          list.append(element('li',label+' '+Number(stats[key]).toLocaleString('ko-KR')+'명'));
+        }
+        panel.append(list);
+      } catch {
+        panel.append(element('p','대화 통계를 불러오지 못했어요.'));
+      }
     }
     panel.append(element('h3','최근 관리자 기록'));
     for (const log of logs || []) panel.append(element('p', [log.created_at, log.admin_nick, log.action, log.target_nick, log.reason].filter(Boolean).join(' · ')));

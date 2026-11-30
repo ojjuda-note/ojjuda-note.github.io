@@ -55,7 +55,7 @@ test('every current tab is either shared by all services or dedicated to exactly
   const expected={
     agit:['messages','groups','photo-stages','drinking-prompts','fortune-purchases','trash-messages'],
     park:['cards','risk','map','note-users','spam','trash-cards'],
-    pajang:['pajang-answers','pajang-questions','pajang-chats','pajang-characters']
+    pajang:['pajang-answers','pajang-catalog','pajang-questions','pajang-chats','pajang-characters']
   };
   const registered=new Set(Object.values(f.context.adminTabsByArea).flatMap(tabs=>tabs.map(([tab])=>tab)));
   const classified=new Set([...scope.common,...Object.values(scope.dedicated).flat()]);

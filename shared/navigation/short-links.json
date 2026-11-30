@@ -2,7 +2,10 @@
   "schema": 1,
   "existing": {
     "park": "/world.html?tab=park",
-    "groups": "/groups/index.html"
+    "groups": "/groups/index.html",
+    "storeroom": "/storeroom/index.html",
+    "star": "/star/index.html",
+    "lifetime": "/lifetime/index.html"
   },
   "routes": [
     {
@@ -360,6 +363,16 @@
       "slug": "guide",
       "target": "/guide.html",
       "label": "오쭈다 사용법"
+    },
+    {
+      "slug": "organization",
+      "target": "/features/organization/",
+      "label": "오쭈다 조직도"
+    },
+    {
+      "slug": "focus-guide",
+      "target": "/guide.html#focus",
+      "label": "오쭈다포커스 촬영법"
     },
     {
       "slug": "creator",

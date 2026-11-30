@@ -77,7 +77,7 @@
     const key = calendar?.resolve(instant) || season;
     const names = {spring:'봄', summer:'여름', autumn:'가을', winter:'겨울'};
     const entry = calendar?.catalog?.[key];
-    return {key, season, name:entry?.name || names[key] || '오늘', headline:entry?.headline || ['오늘도','잘 왔어!'], copy:entry?.copy || '잠깐 쉬다가, 한 판 놀다 가.'};
+    return {key, season, name:entry?.name || names[key] || '오늘', headline:entry?.headline || ['오늘도','여기서 만나!'], copy:entry?.agitCopy || entry?.copy || '단체 사진 한 장 올리고, 우리 모임에 안부를 전해요.'};
   }
   function safeState(settings) {
     const raw = settings && typeof settings.agitHub === 'object' && settings.agitHub || {};
@@ -203,8 +203,8 @@
   function guestEntrance(theme) {
     return `<header class="agit-hero agit-guest-hero" data-guest-entrance aria-label="아지트 시작하기">
       <div class="agit-entry-top"><span>OJJUDA · AGIT</span><span>${escapeHtml(theme.name)}의 아지트</span></div>
-      <div class="agit-entry-story"><h1>취향이 모이는<br><em>우리의 아지트</em></h1><p>그룹에서 모임 소식을 나누고, 오락실에서 함께 한 판 즐겨요.</p></div>
-      <figure class="agit-entry-art"><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" fetchpriority="high"><figcaption>잠깐의 여유, 함께하는 즐거움.</figcaption></figure>
+      <div class="agit-entry-story"><h1>우리 모임의<br><em>파티룸</em></h1><p>모이면 신나고, 놀수록 가까워지는 우리. 동아리 친구도 새 얼굴도 편하게 어울려요.</p></div>
+      <figure class="agit-entry-art"><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" fetchpriority="high"><figcaption>“오늘도 여기서 만나!”</figcaption></figure>
       <nav class="agit-entry-actions" aria-label="아지트 계정 시작"><a class="agit-entry-primary" href="/?auth=signup&next=world">회원가입 <span aria-hidden="true">↗</span></a><a class="agit-entry-secondary" href="/?auth=login&next=world">로그인</a></nav>
       <p class="agit-entry-note">그룹을 만들거나 가입하려면 로그인해 주세요.</p>
     </header>`;
@@ -225,9 +225,9 @@
       .map(id => ({id, item: dailyItems.get(id)}));
     const dailyHints = {festival:'이번 주 어디 갈까?',restaurants:'맛있는 발견',tour:'가볍게 떠나요'};
     return `<div class="agit-hub" id="agit-hub-view" data-agit-hub data-agit-season="${theme.season}" data-agit-theme="${theme.key}">
-      ${options.guest ? guestEntrance(theme) : `      <header class="agit-hero" aria-label="아지트">
+      ${options.guest ? guestEntrance(theme) : `      <header class="agit-hero" aria-label="오쭈다 아지트 · 우리 모임의 파티룸">
         <div class="agit-hero-story">
-          <span class="agit-hero-eyebrow"><span aria-hidden="true">✦</span> ${Number(month)}월 ${Number(day)}일 ${weekday}요일 <strong>${escapeHtml(theme.name)} 테마</strong></span>
+          <span class="agit-hero-eyebrow"><span aria-hidden="true">✦</span> 우리 모임의 파티룸 · ${Number(month)}월 ${Number(day)}일 ${weekday}요일 <strong>${escapeHtml(theme.name)} 테마</strong></span>
           <h1><span class="agit-hero-highlight">${escapeHtml(theme.headline[0])} <em>${escapeHtml(theme.headline[1])}</em></span></h1>
           <p><span class="agit-hero-highlight agit-hero-highlight--copy">${escapeHtml(theme.copy)}</span></p>
         </div>
@@ -245,8 +245,8 @@
         }).join('')}</div>
         <button type="button" class="agit-stamp-button" data-act="agit-stamp"${stamped?' disabled':''}>${stamped?'오늘 도장 완료 ✓':'도장 콕 찍기 ✦'}</button>
       </section>
-      ${missionMarkup(settings,date)}
-      <section class="agit-life" id="agit-daily" aria-label="일상"><header class="agit-section-head"><div><span class="agit-section-kicker">쉬어 가는 곳</span><h2>일상 둘러보기</h2></div></header>
+      ${options.guest ? '' : missionMarkup(settings,date)}
+      <section class="agit-life" id="agit-daily" aria-label="일상"><header class="agit-section-head"><div><span class="agit-section-kicker">다음 모임은 어디서?</span><h2>일상 둘러보기</h2></div></header>
         <div class="agit-life-grid">${lifeItems.map(({id,item},i) => {
            if(id==='fanpages')return `<a class="agit-life-tile agit-life-tile--4" href="/features/fanpages/index.html" data-act="agit-fan" aria-label="팬페이지"><span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span><span class="agit-life-art"><img src="/features/home/daily-fanpages.webp" alt="" width="600" height="400" loading="lazy"></span><span class="agit-life-title"><strong>팬페이지</strong><small>좋아하는 이야기</small></span></a>`;
           if(!/^[a-z0-9_]+$/.test(id))return '';
@@ -272,6 +272,10 @@
           <span class="agit-reading-copy"><strong>사주</strong><small><span>개별 10쭈</span><span>전체 30쭈</span></small></span>
         </a>
       </nav>
+      <a class="agit-storeroom" id="agit-storeroom" href="/storeroom/">
+        <img src="/features/storeroom/shelf-small.webp" alt="" width="320" height="160" loading="lazy" decoding="async">
+        <strong>잡동사니 창고</strong><span aria-hidden="true">→</span>
+      </a>
       <footer class="agit-footer"><span>오쭈다 아지트</span><button type="button" data-act="feedback-open">의견 보내기 <span aria-hidden="true">→</span></button></footer>
     </div>`;
   }
