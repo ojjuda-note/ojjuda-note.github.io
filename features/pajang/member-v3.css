@@ -889,6 +889,22 @@
 .pj3 .choicecard .answer-foot {display:flex; align-items:center; gap:8px; border-top:1px solid var(--pj-line)}
 .pj3 .choicecard .answer-intents {flex:1; min-width:0}
 .pj3 .choicecard .sendlink {width:auto; flex:none; border-top:0; min-height:48px; padding-left:4px}
+/* My own card sits on top of my page. It reads like the others but carries no
+   signal link, so a member sees what they left without being asked to act. */
+.pj3 #answers .mycard {background:var(--pj-warm); border-color:var(--pj-line2)}
+.pj3 #answers .mycard::before {background:var(--pj-accent)}
+.pj3 #answers .mycard .mine-tag {
+  flex:none; padding:1px 5px; border-radius:4px; background:var(--pj-accent); color:#fff;
+  font:600 10px/1.6 var(--sans); letter-spacing:.02em;
+}
+.pj3 .feed-next {
+  display:flex; align-items:center; flex-wrap:wrap; gap:2px; margin:12px 2px 0;
+  color:var(--pj-sub); font:400 12.5px/1.6 var(--sans); letter-spacing:-.01em; word-break:keep-all;
+}
+.pj3 .feed-next .textbtn {
+  display:inline-flex; align-items:center; gap:2px; min-height:36px; margin:0; padding:0 2px;
+  color:var(--pj-accent-ink); font:500 12.5px/1.4 var(--sans);
+}
 
 /* ---------- today: 모두의 선택 | 자기소개 tabs ---------- */
 /* The two quiet tabs sit right under the hero and carry the name of whichever
@@ -1072,6 +1088,11 @@
 }
 .pj3 .pager-tabs button[aria-selected=true] {border-bottom-color:var(--pj-ink); color:var(--pj-ink); font-weight:600}
 .pj3 .pager-tabs button:focus-visible {outline:2px solid var(--pj-accent); outline-offset:2px}
+.pj3 .pager-tabs .pager-more {
+  padding:0 8px 0 10px; color:var(--pj-faint); font:500 12px/1.4 var(--sans);
+  border-left:1px solid var(--pj-line); margin-left:2px;
+}
+.pj3 .pager-tabs .pager-more:hover {color:var(--pj-accent-ink)}
 .pj3 .pager-step {
   flex:none; display:grid; place-items:center; width:36px; height:36px;
   border:1px solid var(--pj-line2); border-radius:50%; background:var(--pj-card); color:var(--pj-sub);

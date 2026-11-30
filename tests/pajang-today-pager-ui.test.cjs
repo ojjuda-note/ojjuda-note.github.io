@@ -30,7 +30,9 @@ test('the hero stays above while only the bottom deck turns its pages',async t=>
   assert.equal(f.w.document.querySelector('.balance-hero'),hero,'the hero does not move with the page');
   const answers=f.w.document.querySelector('#today-slide-today #answers');
   assert.ok(answers,'오늘 선택 is its own page under the tabs');
-  await wait(()=>f.w.document.querySelectorAll('#today-slide-today .choicecard').length===2);
+  await wait(()=>f.w.document.querySelectorAll('#today-slide-today .choicecard').length===3);
+  assert.ok(f.w.document.querySelector('#today-slide-today .cardgrid .choicecard.mycard'),
+    'my own choice leads the board on my page');
 
   f.w.document.querySelector('.pager-step[aria-label="이전 장"]').click();
   await wait(()=>memberTab.getAttribute('aria-selected')==='true');
@@ -92,4 +94,42 @@ test('a past day page shows its own question, tally and answers without a second
   assert.match(older.querySelector('.answercard .quote').textContent,/혼자 시간을/);
   assert.ok(!older.querySelector('.sendlink'),'my own answer cannot signal myself');
   assert.match(older.querySelector('.own-mark').textContent,/내 답변/);
+});
+
+// The deck used to stop after a handful of days. Older days are a request, not
+// a wall: the strip carries a quiet way back, and each day is read only when
+// its page is opened.
+test('the deck reaches older days on request without reading them in advance',async t=>{
+  const back=(days)=>{
+    const out=[];
+    for(let index=0;index<days;index++){
+      const day=new Date(Date.parse('2026-11-30T00:00:00Z')-index*86400000).toISOString().slice(0,10);
+      out.push({day,kind:'balance',questionIndex:(index%4)+1,answers:1,
+        choices:[{index:0,count:1},{index:1,count:0},{index:2,count:0},{index:3,count:0}],
+        questions:[],mine:{choice:0}});
+    }
+    return out;
+  };
+  const f=await fixture(t,{pickDays:back(30)});
+  await wait(()=>f.tabs().length===9,'the first page carries a week of past days');
+  const pickCalls=()=>f.calls.filter(call=>call.name==='pajang_pick_days');
+  assert.equal(pickCalls().at(-1).args.p_days,8,'the deck starts with the newest few days');
+  const more=f.w.document.querySelector('.pager-tabs .pager-more');
+  assert.ok(more,'a quiet way back is offered');
+  assert.equal(f.w.document.querySelectorAll('.pager-tabs [role="tab"]').length,f.tabs().length,
+    'the way back is not a day tab');
+  assert.equal(f.calls.filter(call=>call.name==='pajang_pick_day').length,0,
+    'no past day is read before its page opens');
+  more.click();
+  await wait(()=>pickCalls().at(-1).args.p_days===28,'asking again reaches further back');
+  await wait(()=>f.tabs().length===29);
+  assert.equal(f.calls.filter(call=>call.name==='pajang_pick_day').length,0,
+    'the new pages stay unread until opened');
+  f.w.document.querySelector('.pager-tabs .pager-more').click();
+  await wait(()=>pickCalls().at(-1).args.p_days===48);
+  await wait(()=>f.tabs().length===31,'every day that still holds answers is reachable');
+  await wait(()=>f.w.document.querySelector('.pager-tabs .pager-more')===null,'the end of the deck drops the link');
+  f.tabs().at(-1).click();
+  await wait(()=>f.calls.some(call=>call.name==='pajang_pick_day'),'opening a day reads just that day');
+  assert.equal(f.calls.filter(call=>call.name==='pajang_pick_day').length,1);
 });

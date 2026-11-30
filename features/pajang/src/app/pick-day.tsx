@@ -82,6 +82,9 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
   const pageRef=useRef<PickPage|null>(null);
 
   useEffect(()=>{
+    // A day is read when its page comes into view, so a year of pages never
+    // fetches all at once.
+    if(!active) return;
     let closed=false;
     const current=++request.current;
     setPending(true);

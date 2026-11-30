@@ -63,18 +63,19 @@ async function fixture(t,options={}){
       calls.push({name,args:clone(args??{})});
       let payload;
       if(name==='pajang_member')payload=state;
-      else if(name==='pajang_balance_day')payload={day:state.day,questionIndex:2,today:state.day,mine:{},
+      else if(name==='pajang_balance_day')payload={day:state.day,questionIndex:2,today:state.day,
+        mine:options.quiet?{}:{choice:0},
         total:0,skipped:0,choices:[{index:0,count:0},{index:1,count:0},{index:2,count:0},{index:3,count:0}],
         same:{count:0,items:[]},other:{count:0,items:[]},remaining:state.remaining};
       else if(name==='pajang_match_people')payload={day:state.day,windowDays:30,items:clone([matched,fresh]),
         total:2,next:null};
-      else if(name==='pajang_pick_days')payload={today:state.day,firstDay:'2026-11-17',items:clone([
+      else if(name==='pajang_pick_days')payload={today:state.day,firstDay:'2026-11-17',items:clone((options.pickDays??[
         {day:state.day,kind:'balance',questionIndex:2,answers:2,choices:[{index:0,count:2},{index:1,count:0},{index:2,count:0},{index:3,count:0}],
           questions:[],mine:{choice:0}},
         {day:'2026-11-29',kind:'balance',questionIndex:1,answers:3,choices:[{index:0,count:1},{index:1,count:2},{index:2,count:0},{index:3,count:0}],
           questions:[],mine:{choice:1}},
         {day:'2026-11-28',kind:'question',questionIndex:null,answers:2,older:1,
-          choices:[],questions:[{slot:'pm',question:'연인과 다툰 날, 나는?'}],mine:{answered:true}}])};
+          choices:[],questions:[{slot:'pm',question:'연인과 다툰 날, 나는?'}],mine:{answered:true}}]).slice(0,args.p_days))};
       else if(name==='pajang_pick_day')payload={day:args.p_day,today:state.day,kind:args.p_day==='2026-11-28'?'question':'balance',
         questionIndex:args.p_day==='2026-11-28'?null:1,
         choices:[{index:0,count:1},{index:1,count:2},{index:2,count:0},{index:3,count:0}],
@@ -107,7 +108,7 @@ async function fixture(t,options={}){
     matchCalls:()=>calls.filter(call=>call.name==='pajang_match_people'),
     signalCalls:()=>calls.filter(call=>call.name==='pajang_match_signal'),
     slides:()=>[...w.document.querySelectorAll('.today-slide')],
-    tabs:()=>[...w.document.querySelectorAll('.today-pager-bar .pager-tabs button')]};
+    tabs:()=>[...w.document.querySelectorAll('.today-pager-bar .pager-tabs button[role="tab"]')]};
 }
 
 

@@ -9,6 +9,7 @@ const read=file=>fs.readFileSync(path.join(root,'supabase/migrations',file),'utf
 const balance=read('20261130210000_pajang_balance_365.sql');
 const feedFix=read('20261130220000_fix_pajang_balance_feed_v.sql');
 const picks=read('20261130233000_pajang_pick_days.sql');
+const picksYear=read('20261201010000_pajang_pick_days_year.sql');
 
 const adult='10000000-0000-4000-8000-000000000001';
 const teen='10000000-0000-4000-8000-000000000002';
@@ -87,6 +88,7 @@ async function fixture(t){
   await db.exec(balance);
   await db.exec(feedFix);
   await db.exec(picks);
+  await db.exec(picksYear);
 
   for(const id of [adult,teen,adult2,adult3])await db.query('insert into auth.users(id) values($1)',[id]);
   const identity=(id,years,gender)=>db.query(
@@ -199,7 +201,7 @@ test('the deck and a page refuse guests, teens, non-members and days outside the
   await assert.rejects(()=>f.pick(f.adult,shift(f.today,1)),error=>error.code==='22023');
   await assert.rejects(()=>f.pick(f.adult,shift(f.today,-365)),error=>error.code==='22023');
   await assert.rejects(()=>f.days(f.adult,0),error=>error.code==='22023');
-  await assert.rejects(()=>f.days(f.adult,15),error=>error.code==='22023');
+  await assert.rejects(()=>f.days(f.adult,366),error=>error.code==='22023');
   for(const args of [['monster'],['all','monster'],['all','all','monster'],['all','all','latest',-1]])
     await assert.rejects(()=>f.pick(f.adult,f.today,...args),error=>error.code==='22023');
 });
@@ -294,3 +296,23 @@ test('the deck stops at the requested number of days and at the start of Pajang'
   assert.ok(many.items.every(row=>row.day>='2026-11-17'));
 });
 
+test('a member may page back to the start of the published year, and no further',async t=>{
+  const f=await fixture(t);
+  // One answer a day for every older day Pajang still publishes.
+  const floor='2026-11-17';
+  let written=0;
+  for(let index=1;shift(f.first,-index)>=floor;index++){
+    await f.answer(f.ids[2],shift(f.first,-index),'pm','답변 '+index);
+    written++;
+  }
+  assert.ok(written>=10,'the fixture keeps a stretch of past days');
+  const week=await f.days(adult,8);
+  assert.equal(week.items.length,8,'the first page stays a handful of days');
+  const month=await f.days(adult,28);
+  assert.equal(month.items.length,written,'the deck reaches further on request');
+  assert.equal(month.items.at(-1).day,floor,'it stops at the start of Pajang');
+  const year=await f.days(adult,365);
+  assert.equal(year.items.length,written,'a year may be asked for at once');
+  await assert.rejects(()=>f.days(adult,366),/볼 날짜 수를 확인해 주세요/);
+  await assert.rejects(()=>f.days(adult,0),/볼 날짜 수를 확인해 주세요/);
+});
