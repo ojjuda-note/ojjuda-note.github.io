@@ -145,9 +145,11 @@ test('a psychological day shows the read for the chosen side and keeps a one-lin
   assert.match(rows[0].querySelector('.balance-label > b').textContent,/50%/,'A is half of the two votes');
   assert.equal(f.w.document.querySelector('.balance-read').textContent.includes(f.question.notes[0]),true,
     'the chosen side gets its short read');
-  const field=f.w.document.querySelector('.balance-reason input');
-  assert.ok(field,'a member may leave one line');
-  const setter=Object.getOwnPropertyDescriptor(f.w.HTMLInputElement.prototype,'value').set;
+  const field=f.w.document.querySelector('.balance-reason textarea');
+  assert.ok(field,'a member may leave a heart of up to 200 characters');
+  assert.equal(field.getAttribute('maxlength'),'200');
+  assert.equal(field.getAttribute('rows'),'2','the heart takes more than one line');
+  const setter=Object.getOwnPropertyDescriptor(f.w.HTMLTextAreaElement.prototype,'value').set;
   setter.call(field,'이쪽이 더 솔직해서');
   field.dispatchEvent(new f.w.Event('input',{bubbles:true}));
   await wait(()=>!f.w.document.querySelector('.balance-reason button').disabled);
@@ -155,7 +157,7 @@ test('a psychological day shows the read for the chosen side and keeps a one-lin
   await wait(()=>f.voteCalls().length===2);
   assert.equal(f.voteCalls()[1].args.p_reason,'이쪽이 더 솔직해서');
   assert.equal(f.voteCalls()[1].args.p_choice,0);
-  assert.match(f.w.document.querySelector('.balance-myreason').textContent,/이쪽이 더 솔직해서/);
+  assert.match(f.w.document.querySelector('.balance-reason textarea').value,/이쪽이 더 솔직해서/,'the saved heart stays in the box');
 });
 
 test('skipping clears the choice and lets the member vote again',async t=>{
@@ -180,7 +182,7 @@ test('the feed lists the same question choices, the one-line heart and the signa
   assert.match(first.querySelector('.choice-badge').textContent,new RegExp(f.question.choices[0]));
   assert.match(first.querySelector('.choice-badge').textContent,/^A/);
   assert.equal(first.querySelector('.quote').textContent,'그쪽이 더 솔직해 보여서요.');
-  assert.equal(second.querySelector('.quote.quiet').textContent,'한 줄 속마음은 남기지 않았어요.');
+  assert.equal(second.querySelector('.quote.quiet').textContent,'속마음은 남기지 않았어요.');
   const same=f.w.document.querySelector(".balance-sides.chips button[aria-pressed='false']:nth-of-type(2)");
   assert.equal(f.w.document.querySelectorAll('.balance-sides.chips button')[1].disabled,true,
     'same/other needs my own choice first');
@@ -212,7 +214,7 @@ test('my own choice stays on top of my page without an empty box or a signal lin
   assert.equal(card.getAttribute('aria-label'),'내 선택');
   assert.match(card.querySelector('.mine-tag').textContent,/내 선택/);
   assert.match(card.querySelector('.choice-badge').textContent,new RegExp('^내 선택A'+f.question.choices[0]));
-  assert.equal(card.querySelector('.quote.quiet').textContent,'한 줄 속마음은 남기지 않았어요.');
+  assert.equal(card.querySelector('.quote.quiet').textContent,'속마음은 남기지 않았어요.');
   assert.equal(card.querySelector('.sendlink'),null,'my own card offers no signal');
   assert.equal(f.w.document.querySelector('#answers .deck-empty'),null,'the big empty box steps aside for my card');
   assert.equal(f.w.document.querySelector('#answers .cardgrid').firstElementChild,card,'my card is the first card of the board');

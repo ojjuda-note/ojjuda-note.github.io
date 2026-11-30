@@ -5,7 +5,10 @@ import type {Slot} from "../lib/station";
 import type {AnswerEditTarget} from "./answer-edit";
 import {I} from "./icons";
 
-export type PastQuestion={day:string;slot:Slot;question:string;answered?:boolean;body?:string|null;canEdit?:boolean};
+export type PastQuestion={day:string;slot:Slot;question:string;kind?:"balance"|"question";
+  answered?:boolean;body?:string|null;canEdit?:boolean;
+  // 객관식: an open question carries its three samples, a balance its choices.
+  samples?:string[]|null;choices?:string[]|null;questionIndex?:number|null;myChoice?:number|null};
 type Cursor={day:string;slot:Slot};
 type Account=Awaited<ReturnType<typeof openAccount>>;
 const changedAccount="계정이 바뀌었어요. 창을 닫고 다시 열어 주세요.";
@@ -23,6 +26,8 @@ async function pastRequest(account:Account,name:string,args:Record<string,unknow
   if(result.error)throw result.error;
   return result.data;
 }
+
+const kindLabel=(question:PastQuestion)=>question.kind==="balance"?"선택 질문":"질문";
 
 export function PastQuestions({owner,revision,onChoose}:{owner:string;revision:number;onChoose:(question:PastQuestion)=>void}){
   const [items,setItems]=useState<PastQuestion[]|null>(null),[next,setNext]=useState<Cursor|null>(null);
@@ -67,10 +72,14 @@ export function PastQuestions({owner,revision,onChoose}:{owner:string;revision:n
   return <section className="past-questions"><h2>지난 질문</h2>
     {items?.length?<ol className="past-question-list">{items.map(question=><li key={keyOf(question)}>
       <time dateTime={question.day}>{question.day.replaceAll("-",".")} · {question.slot==="am"?"오전":"오후"}</time>
+      <span className={"past-kind "+(question.kind==="balance"?"balance":"question")}>{kindLabel(question)}</span>
       <h3>{question.question}</h3>
-      {question.answered&&!question.canEdit?<span className="past-answered"><I n="check" s={15}/>답변 완료</span>:
+      {question.answered&&question.canEdit!==true&&question.kind!=="balance"
+        ?<span className="past-answered"><I n="check" s={15}/>답변 완료</span>:
         <button type="button" className="secondary small" aria-haspopup="dialog" onClick={()=>select.current(question)}>
-          <I n="pencil" s={15}/>{question.answered?"답변 수정":"답변하기"}
+          <I n="pencil" s={15}/>{question.kind==="balance"
+            ? (question.answered?"선택 바꾸기":"선택하기")
+            : (question.answered?"답변 수정":"답변하기")}
         </button>}
     </li>)}</ol>:!busy&&!error&&<p className="sub">아직 지난 질문이 없어요.</p>}
     {busy&&<p className="history-status" role="status">질문을 불러오는 중이에요.</p>}
@@ -79,16 +88,34 @@ export function PastQuestions({owner,revision,onChoose}:{owner:string;revision:n
   </section>;
 }
 
+// 객관식: a sample fills the box and stays editable, so a member can pick one and
+// still add their own words. This is the choice UI the old question files always
+// carried; it is back in 지난 질문 and 답변 수정.
+function SampleChoices({samples,value,picked,onPick,disabled,id}:{
+  samples:string[];value:string;picked:string;onPick:(sample:string)=>void;disabled:boolean;id:string;
+}){
+  const options=samples.filter(sample=>typeof sample==="string"&&sample.trim());
+  if(!options.length) return null;
+  return <fieldset className="pajang-choices" disabled={disabled}>
+    <legend>객관식</legend>
+    {options.map(sample=><label className="pajang-option" key={sample}>
+      <input type="radio" name={id} checked={picked===sample}
+        onChange={()=>onPick(sample)}/>{sample}</label>)}
+  </fieldset>;
+}
+
 export function PastAnswerForm({question,owner,onBusyChange,onDirtyChange,onSaved,onExisting,onMyAnswers}:{
   question:PastQuestion;owner:string;onBusyChange:(busy:boolean)=>void;onDirtyChange:(dirty:boolean)=>void;
   onSaved:()=>boolean;onExisting:(answer:AnswerEditTarget)=>void;onMyAnswers:()=>void;
 }){
   const [value,setValue]=useState(""),[error,setError]=useState(""),[conflict,setConflict]=useState(false);
+  const [picked,setPicked]=useState("");
   const [account,setAccount]=useState<Account|null>(null),[checking,setChecking]=useState(true),[blocked,setBlocked]=useState(false);
   const [busy,setBusy]=useState(false),[attempt,setAttempt]=useState(0);
   const active=useRef(true),locked=useRef(false),request=useRef<AbortController|null>(null);
   const editor=useRef<HTMLTextAreaElement|null>(null);
   const length=maskedTextLength(value),tooLong=length>220;
+  const samples=question.samples??[];
   function invalidate(){
     request.current?.abort();setAccount(null);setValue("");setBlocked(true);setError(changedAccount);onDirtyChange(false);
   }
@@ -141,7 +168,7 @@ export function PastAnswerForm({question,owner,onBusyChange,onDirtyChange,onSave
         else{
           const code=(cause as {code?:string})?.code;setConflict(code==="PT409");
           setError(code==="PT409"?"이미 답변한 질문이에요. 내 답변에서 수정해 주세요.":
-            code==="22023"?"답변할 질문을 다시 선택해 주세요.":
+            code==="22023"?(String((cause as Error)?.message||"").includes("보기에서")?"이 질문은 보기에서 골라 답해요. 창을 닫고 다시 열어 주세요.":"답변할 질문을 다시 선택해 주세요."):
             code==="42501"||code==="PGRST301"||code==="PGRST303"?"회원 정보를 확인하지 못했어요. 창을 닫고 다시 열어 주세요.":
               "저장하지 못했어요. 작성한 내용은 그대로예요. 다시 시도해 주세요.");
         }
@@ -158,11 +185,19 @@ export function PastAnswerForm({question,owner,onBusyChange,onDirtyChange,onSave
     <span className="modalicon"><I n="pencil"/></span><h2>지난 질문에 답변하기</h2>
     <p className="sub"><time dateTime={question.day}>{question.day.replaceAll("-",".")}</time> · {question.slot==="am"?"오전":"오후"}</p>
     <p className="questionbox">{question.question}</p>
-    <label className="formlabel" htmlFor="past-answer-body">내 이야기</label>
-    <textarea ref={editor} id="past-answer-body" value={value} rows={4} required autoFocus data-autofocus disabled={busy||blocked||checking}
-      aria-invalid={tooLong||undefined} aria-describedby={"past-answer-count past-answer-publication"+(tooLong?" past-answer-limit":"")}
-      onChange={event=>{setValue(event.target.value);onDirtyChange(Boolean(event.target.value.trim()));setError("");setConflict(false);}}/>
-    <div className="counter" id="past-answer-count">{length} / 220</div>
+    <div className="pajang-answer-split">
+      <SampleChoices id={"past-sample-"+keyOf(question)} samples={samples} value={value} picked={picked}
+        disabled={busy||blocked||checking}
+        onPick={sample=>{setPicked(sample);setValue(sample);onDirtyChange(true);setError("");setConflict(false);}}/>
+      <div className="pajang-written">
+        <label className="formlabel" htmlFor="past-answer-body">{samples.length?"주관식":"내 이야기"}</label>
+        <textarea ref={editor} id="past-answer-body" value={value} rows={4} required autoFocus data-autofocus disabled={busy||blocked||checking}
+          aria-invalid={tooLong||undefined} aria-describedby={"past-answer-count past-answer-publication"+(tooLong?" past-answer-limit":"")}
+          placeholder={samples.length?"직접 쓰기":undefined}
+          onChange={event=>{setPicked("");setValue(event.target.value);onDirtyChange(Boolean(event.target.value.trim()));setError("");setConflict(false);}}/>
+        <div className="counter" id="past-answer-count">{length} / 220</div>
+      </div>
+    </div>
     {tooLong&&<p className="error" role="alert" id="past-answer-limit">답변은 220자까지 적을 수 있어요.</p>}
     <p className="publication-note" id="past-answer-publication">질문과 답변은 질문이 올라온 날부터 최대 365일간 파장 회원에게 보여요.</p>
     {checking&&<p className="sub" role="status">질문을 확인하고 있어요.</p>}

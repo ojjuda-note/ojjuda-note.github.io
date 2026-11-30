@@ -71,15 +71,19 @@ async function fixture(t,options={}){
         total:2,next:null};
       else if(name==='pajang_pick_days')payload={today:state.day,firstDay:'2026-11-17',items:clone((options.pickDays??[
         {day:state.day,kind:'balance',questionIndex:2,answers:2,choices:[{index:0,count:2},{index:1,count:0},{index:2,count:0},{index:3,count:0}],
-          questions:[],mine:{choice:0}},
+          questions:[],windows:[{slot:'pm',kind:'balance',questionIndex:2,question:'밸런스 질문',count:2,mine:{choice:0}}],mine:{choice:0}},
         {day:'2026-11-29',kind:'balance',questionIndex:1,answers:3,choices:[{index:0,count:1},{index:1,count:2},{index:2,count:0},{index:3,count:0}],
-          questions:[],mine:{choice:1}},
+          questions:[],windows:[{slot:'am',kind:'balance',questionIndex:1,question:'지난 밸런스',count:3,mine:{choice:1}}],mine:{choice:1}},
         {day:'2026-11-28',kind:'question',questionIndex:null,answers:2,older:1,
-          choices:[],questions:[{slot:'pm',question:'연인과 다툰 날, 나는?'}],mine:{answered:true}}]).slice(0,args.p_days))};
+          choices:[],questions:[{slot:'pm',question:'연인과 다툰 날, 나는?'}],
+          windows:[{slot:'pm',kind:'question',questionIndex:null,question:'연인과 다툰 날, 나는?',count:2,mine:{answered:true}}],mine:{answered:true}}]).slice(0,args.p_days))};
       else if(name==='pajang_pick_day')payload={day:args.p_day,today:state.day,kind:args.p_day==='2026-11-28'?'question':'balance',
         questionIndex:args.p_day==='2026-11-28'?null:1,
         choices:[{index:0,count:1},{index:1,count:2},{index:2,count:0},{index:3,count:0}],
         questions:args.p_day==='2026-11-28'?[{slot:'pm',question:'연인과 다툰 날, 나는?'}]:[],
+        windows:args.p_day==='2026-11-28'
+          ?[{slot:'pm',kind:'question',questionIndex:null,question:'연인과 다툰 날, 나는?',count:2,mine:{answered:true}}]
+          :[{slot:args.p_slot??'pm',kind:'balance',questionIndex:1,question:'지난 밸런스',count:2,mine:{choice:1}}],
         total:2,offset:0,next:null,items:args.p_day==='2026-11-28'
           ?[{id:'pajang-c',name:'하람',region:'서울특별시',interest:'book',gender:'male',avatarId:15,
              sent:false,received:false,at:Date.parse('2026-11-28T12:00:00Z'),own:true,slot:'pm',

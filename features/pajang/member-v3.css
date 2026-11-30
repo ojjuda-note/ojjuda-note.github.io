@@ -1332,3 +1332,62 @@
 .pj3 .today-feed-col .balance-sides.chips {margin:10px 0 10px}
 .pj3 .today-feed-col .pj-filter-row {padding:2px 0}
 .pj3 .today-feed-col .history-more {background:var(--pj-card)}
+
+/* ---------- 하루 두 창: 오전·오후 질문과 200자 속마음 ---------- */
+/* A heart may run to 200 characters and keep its line breaks, so the box under
+   a choice is a small textarea with a counter, not a single line. */
+.pj3 .balance-reason {display:grid; gap:6px; align-items:stretch}
+.pj3 .balance-reason textarea {
+  width:100%; min-height:56px; padding:10px 12px; resize:vertical;
+  border:1px solid var(--pj-line2); border-radius:9px; background:var(--pj-card);
+  color:var(--pj-ink); font:500 13px/1.55 var(--sans);
+}
+.pj3 .balance-reason textarea::placeholder {color:var(--pj-faint)}
+.pj3 .balance-reason textarea:focus {border-color:var(--pj-accent); outline:0}
+.pj3 .balance-reason-foot {display:flex; align-items:center; justify-content:space-between; gap:8px}
+.pj3 .balance-reason-foot .textbtn {margin:0; min-height:36px; padding:0 6px; color:var(--pj-accent-ink)}
+.pj3 .balance-myreason {white-space:pre-wrap; overflow-wrap:anywhere}
+.pj3 .choicecard .quote,
+.pj3 #answers .mycard .quote {white-space:pre-wrap; overflow-wrap:anywhere}
+
+/* The answer sheet for an open question window: three samples on top, my words
+   underneath, one button to save. */
+.pj3 .balance-hero .pajang-answer-split {gap:10px; margin:0 0 12px}
+.pj3 .balance-hero .pajang-written textarea {
+  width:100%; min-height:96px; padding:11px 12px; border:1px solid var(--pj-line2); border-radius:10px;
+  background:var(--pj-card); color:var(--pj-ink); font:400 13.5px/1.65 var(--sans); resize:vertical;
+}
+.pj3 .balance-hero .pajang-written textarea:focus {border-color:var(--pj-accent); outline:0}
+.pj3 .balance-hero .balance-actions {display:flex; align-items:center; gap:12px; margin-top:10px}
+.pj3 .balance-hero .balance-actions .primary {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:48px; padding:0 20px; border:1px solid var(--pj-accent); border-radius:11px;
+  background:var(--pj-accent); color:#fff; font:600 14px/1.3 var(--sans);
+}
+.pj3 .balance-hero .balance-actions .textbtn {display:inline-flex; align-items:center; gap:3px; margin:0}
+
+/* Which window a board reads, written small next to 모두의 선택. */
+.pj3 .deck-window {margin-left:8px; color:var(--pj-faint); font:500 11.5px/1.4 var(--sans); letter-spacing:.01em}
+
+/* The earlier window of today can still take an answer. */
+.pj3 .deck-answer-row {display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0}
+.pj3 .deck-answer-row .secondary.small {width:auto; display:inline-flex; align-items:center; gap:5px}
+
+/* 지난 질문: kind tag per window, and the balance choices as a radio list. */
+.pj3 .past-kind {
+  display:inline-flex; align-items:center; margin:0 0 2px; padding:2px 7px; border-radius:5px;
+  font:600 10.5px/1.5 var(--sans); letter-spacing:.01em;
+  border:1px solid var(--pj-line); color:var(--pj-sub); background:var(--pj-warm);
+}
+.pj3 .past-kind.balance {border-color:var(--pj-accent); color:var(--pj-accent-ink); background:var(--pj-tint)}
+.pj3 .past-choices {margin:2px 0 12px}
+.pj3 .past-choices .balance-choice {position:relative; cursor:pointer}
+.pj3 .past-choices .balance-choice input {
+  position:absolute; opacity:0; width:1px; height:1px; pointer-events:none;
+}
+.pj3 .past-choices .balance-choice[aria-pressed=true] {border-color:var(--pj-accent); background:var(--pj-tint)}
+.pj3 .past-balance-form textarea {
+  width:100%; padding:10px 12px; border:1px solid var(--pj-line2); border-radius:10px;
+  background:var(--pj-card); color:var(--pj-ink); font:400 13.5px/1.6 var(--sans); resize:vertical;
+}
+.pj3 .past-balance-form .questionbox {margin:0 0 12px}

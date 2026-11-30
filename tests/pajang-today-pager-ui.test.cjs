@@ -12,7 +12,7 @@ test('the hero stays above while only the bottom deck turns its pages',async t=>
 
   const [memberTab,todayTab,yesterdayTab,questionDayTab]=f.tabs();
   assert.equal(memberTab.textContent,'활동 회원(궁합순)');
-  assert.equal(todayTab.textContent,'오늘 선택');
+  assert.equal(todayTab.textContent,'오늘 오후');
   assert.equal(yesterdayTab.textContent,'어제');
   assert.match(questionDayTab.textContent,/^11\.28 \(/);
   assert.equal(memberTab.getAttribute('aria-selected'),'true');
@@ -29,7 +29,7 @@ test('the hero stays above while only the bottom deck turns its pages',async t=>
   assert.equal(f.w.document.querySelector('.pager-step[aria-label="이전 장"]').disabled,false);
   assert.equal(f.w.document.querySelector('.balance-hero'),hero,'the hero does not move with the page');
   const answers=f.w.document.querySelector('#today-slide-today #answers');
-  assert.ok(answers,'오늘 선택 is its own page under the tabs');
+  assert.ok(answers,'오늘 오후 is its own page under the tabs');
   await wait(()=>f.w.document.querySelectorAll('#today-slide-today .choicecard').length===3);
   assert.ok(f.w.document.querySelector('#today-slide-today .cardgrid .choicecard.mycard'),
     'my own choice leads the board on my page');

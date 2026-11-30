@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 import {pollWhileVisible} from "../lib/visible-poll";
-import {badges,type Station} from "../lib/station";
+import {badges,type Station,type Slot} from "../lib/station";
+import {maskedTextLength} from "../../../../shared/content/text-length.mjs";
 import {CharacterPortrait} from "./profile-character";
 import GenderSwitch,{type Gender} from "./gender-switch";
 import {I} from "./icons";
@@ -13,8 +14,10 @@ export type BalancePerson = {
   avatarId?:number; sent:boolean; received:boolean;
 };
 export type BalanceChoice = {choice?:number|null; skipped?:boolean; reason?:string; at?:string};
+export type BalanceQuestion = {index:number; kind:string; category:string; prompt:string; choices:string[]};
 export type BalanceDay = {
-  day:string; questionIndex:number; today:string;
+  day:string; slot:Slot; questionIndex:number; today:string;
+  question?:BalanceQuestion;
   mine:BalanceChoice;
   total:number; skipped:number;
   choices:{index:number; count:number}[];
@@ -24,12 +27,14 @@ export type BalanceDay = {
 };
 export type BalanceFeedItem = BalancePerson & {choice:number; reason:string; at:string;
   match?:number|null; matchCommon?:number};
-type Feed = {day:string; questionIndex:number; mine:{choice?:number|null}; items:BalanceFeedItem[]; total:number; next:number|null};
+type Feed = {day:string; slot:Slot; questionIndex:number; mine:{choice?:number|null}; items:BalanceFeedItem[]; total:number; next:number|null};
 export type Side = "all"|"same"|"other";
 
 const questions=catalogue as Question[];
 const byIndex=new Map(questions.map(question=>[question.index,question]));
 const letter=(index:number)=>String.fromCharCode(65+index);
+export const heartLimit=200;
+const slotName=(slot:Slot)=>slot==="am"?"오전":"오후";
 
 async function rpc<T>(name:string,args:Record<string,unknown>):Promise<T>{
   const db=await window.OjjudaGetClient();
@@ -59,10 +64,18 @@ type HeroProps = {
   onShowSide:(side:Side)=>void;
   onVoted:(choice:number|null)=>void;
   onSetup:()=>void;
+  // A question window is answered in place, with the same rules the answer
+  // dialog uses (1-220 characters, one year of publication).
+  onAnswer:(body:string)=>Promise<boolean>;
 };
 
-export function BalanceHero({station,active,onToast,onBuySignals,onPastQuestions,onSuggestion,onNearby,onShowSide,onVoted,onSetup}:HeroProps){
+// The top sheet asks today's open window. Half of the days open with a value
+// balance (choice + one-line heart) and half with an open question (three
+// samples + my own words), so the sheet shows whichever the window holds.
+export function BalanceHero({station,active,onToast,onBuySignals,onPastQuestions,onSuggestion,onNearby,onShowSide,onVoted,onSetup,onAnswer}:HeroProps){
   const today=station.day;
+  const slot=station.slot;
+  const isBalance=station.question?.kind!=="question";
   const [data,setData]=useState<BalanceDay|null>(null);
   const [pending,setPending]=useState(false);
   const [error,setError]=useState("");
@@ -71,10 +84,10 @@ export function BalanceHero({station,active,onToast,onBuySignals,onPastQuestions
   const revision=useRef(0);
 
   useEffect(()=>{
-    if(!active||!station.me) return;
+    if(!isBalance||!active||!station.me) return;
     let closed=false;
     const current=++revision.current;
-    void rpc<BalanceDay>("pajang_balance_day",{p_day:today}).then(next=>{
+    void rpc<BalanceDay>("pajang_balance_day",{p_day:today,p_slot:slot}).then(next=>{
       if(closed||current!==revision.current) return;
       setData(next);setError("");setReason(next.mine?.reason??"");
     }).catch(cause=>{
@@ -82,19 +95,19 @@ export function BalanceHero({station,active,onToast,onBuySignals,onPastQuestions
       setData(null);setError(message(cause,"오늘의 밸런스를 불러오지 못했어요."));
     });
     const stop=pollWhileVisible(()=>{
-      void rpc<BalanceDay>("pajang_balance_day",{p_day:today}).then(next=>{
+      void rpc<BalanceDay>("pajang_balance_day",{p_day:today,p_slot:slot}).then(next=>{
         if(!closed&&current===revision.current&&!document.hidden) setData(next);
       }).catch(()=>{});
     },60000);
     return ()=>{closed=true;stop();};
-  },[active,today,station.me]);
+  },[active,isBalance,today,slot,station.me]);
 
   async function record(choice:number|null,skip=false,line?:string){
     if(pending) return;
     setPending(true);setError("");
     try{
       const next=await rpc<BalanceDay>("pajang_balance_vote",
-        {p_day:today,p_choice:skip?null:choice,p_skip:skip,p_reason:line??""});
+        {p_day:today,p_slot:slot,p_choice:skip?null:choice,p_skip:skip,p_reason:line??""});
       setData(next);setEditing(false);setReason(next.mine?.reason??"");
       onVoted(skip?null:(next.mine?.choice??null));
       onToast(skip?"이번 선택은 건너뛰었어요.":(line?"속마음을 남겼어요.":"선택을 저장했어요."));
@@ -105,7 +118,9 @@ export function BalanceHero({station,active,onToast,onBuySignals,onPastQuestions
     }
   }
 
-  const question=data?byIndex.get(data.questionIndex):undefined;
+  const bundled=data?byIndex.get(data.questionIndex):undefined;
+  const question:BalanceQuestion|undefined=data?.question??(bundled?{
+    index:bundled.index,kind:bundled.kind,category:bundled.category,prompt:bundled.prompt,choices:bundled.choices}:undefined);
   const choices=question?.choices??[];
   const total=data?.total??0;
   const mine=data?.mine?.choice??null;
@@ -113,19 +128,21 @@ export function BalanceHero({station,active,onToast,onBuySignals,onPastQuestions
   const skipped=Boolean(data?.mine?.skipped);
   const counts=new Map((data?.choices??[]).map(row=>[row.index,row.count]));
   const percent=(index:number)=>total?Math.round((counts.get(index)??0)/total*100):0;
-  const kind=question?.kind??"가치관";
+  const label=isBalance?(question?.kind??"가치관"):"질문";
+  const opened=station.question?.q?.join(" ").trim()??"";
 
-  return <section className="letter-hero balance-hero" aria-label={"오늘의 "+kind}>
+  return <section className="letter-hero balance-hero" aria-label={"오늘의 "+label}>
     <div className="letter-copy">
       <div className="letter-date">
-        <span className="letter-date-name">오늘의 {kind}</span>
-        <time dateTime={today}>{today.replaceAll("-",".")}{question?` · ${question.category}`:""}</time>
+        <span className="letter-date-name">오늘의 {label}</span>
+        <time dateTime={today}>{today.replaceAll("-",".")} · {slotName(slot)}{question?.category?` · ${question.category}`:""}</time>
         <Budget station={station} onBuySignals={onBuySignals}/>
       </div>
       {!station.me?<div className="balance-join">
-        <p>오늘의 {kind}는 파장에 참여하면 바로 열려요. 하루 한 가지 질문에 답하고, 같은 선택을 한 사람과 신호를 나눠 보세요.</p>
+        <p>오늘의 {label}는 파장에 참여하면 바로 열려요. 하루에 두 번, 가치관·심리와 기존 질문이 하나씩 열리고, 같은 선택을 한 사람과 신호를 나눠 보세요.</p>
         <button type="button" className="primary wide" onClick={onSetup}>파장에 참여하기<I n="arrow" s={17}/></button>
-      </div>:error&&!data?<p className="notice" role="alert">{error}<button onClick={()=>setError("")}>닫기</button></p>:
+      </div>:!isBalance?<QuestionBody station={station} prompt={opened} onAnswer={onAnswer} busy={pending}
+        onShowSide={()=>onShowSide("all")}/>:error&&!data?<p className="notice" role="alert">{error}<button onClick={()=>setError("")}>닫기</button></p>:
         !question?<div className="balance-skeleton" aria-hidden="true"><i/><i/><i/></div>:
         <>
           <h1>{question.prompt}</h1>
@@ -154,17 +171,20 @@ export function BalanceHero({station,active,onToast,onBuySignals,onPastQuestions
                 </div>;
               })}
             </div>
-            {question.notes&&voted&&question.notes[mine]?
-              <p className="balance-read"><span>{letter(mine)}를 고른 사람</span>{question.notes[mine]}</p>:null}
+            {bundled?.notes&&voted&&bundled.notes[mine]?
+              <p className="balance-read"><span>{letter(mine)}를 고른 사람</span>{bundled.notes[mine]}</p>:null}
             {voted?<div className="balance-follow">
               <form className="balance-reason" onSubmit={event=>{event.preventDefault();void record(mine,false,reason);}}>
                 <label className="pajang-screen-reader" htmlFor="balance-reason">한 줄 속마음</label>
-                <input id="balance-reason" maxLength={80} value={reason} placeholder="한 줄 속마음 (선택)"
+                <textarea id="balance-reason" rows={2} maxLength={heartLimit} value={reason}
+                  placeholder="속마음 (선택) · 줄을 바꿔 길게 써도 돼요"
                   onChange={event=>setReason(event.target.value)} disabled={pending}/>
-                <button type="submit" className="textbtn"
-                  disabled={pending||reason.trim()===(data?.mine?.reason??"").trim()}>남기기</button>
+                <div className="balance-reason-foot">
+                  <span className="counter">{maskedTextLength(reason)} / {heartLimit}</span>
+                  <button type="submit" className="textbtn"
+                    disabled={pending||reason.trim()===(data?.mine?.reason??"").trim()}>남기기</button>
+                </div>
               </form>
-              {!!data?.mine?.reason&&<p className="balance-myreason">내 속마음 · {data.mine.reason}</p>}
             </div>:null}
             <div className="balance-actions">
               <button type="button" className="textbtn" disabled={pending} onClick={()=>setEditing(true)}>
@@ -174,11 +194,11 @@ export function BalanceHero({station,active,onToast,onBuySignals,onPastQuestions
             </div>
             {voted?<div className="balance-sides">
               <button type="button" onClick={()=>onShowSide("same")}>같은 선택 <b>{data?.same.count??0}</b>명<I n="right" s={13}/></button>
-              <button type="button" onClick={()=>onShowSide("other")}>다른 선택 <b>{data?.other.count??0}</b>명<I n="right" s={13}/></button>
+              <button type="button" onClick={()=>onShowSide("other")}>다른 선택 <b>{data?.other.count??0}명</b><I n="right" s={13}/></button>
             </div>:null}
           </>}
         </>}
-      {error&&data?<p className="notice" role="alert">{error}</p>:null}
+      {error&&data&&isBalance?<p className="notice" role="alert">{error}</p>:null}
     </div>
     {/* 바로가기 메뉴: 질문 박스와 답변 박스 사이의 한 줄 구획. 세 버튼은 같은
         폭으로 나뉘고, 자기 연한 틴트 위에 놓여 두 박스를 갈라 준다. */}
@@ -192,6 +212,56 @@ export function BalanceHero({station,active,onToast,onBuySignals,onPastQuestions
   </section>;
 }
 
+// An open question window: three samples to pick from (객관식) and my own words.
+// Picking a sample fills the box; the member can still change or add to it.
+function QuestionBody({station,prompt,onAnswer,busy,onShowSide}:{
+  station:Station;prompt:string;onAnswer:(body:string)=>Promise<boolean>;busy:boolean;onShowSide:()=>void;
+}){
+  const saved=station.me?.body??"";
+  const [value,setValue]=useState(saved);
+  const [picked,setPicked]=useState(saved?station.question?.answers?.includes(saved)?saved:"":"");
+  const [pending,setPending]=useState(false);
+  const [error,setError]=useState("");
+  const limit=220;
+  const tooLong=maskedTextLength(value)>limit;
+  const samples=(station.question?.answers??[]).filter(sample=>sample.trim()&&maskedTextLength(sample)<=limit);
+  useEffect(()=>{if(saved){setValue(saved);setPicked(samples.includes(saved)?saved:"");}},[saved]);
+  async function save(body:string){
+    if(pending||busy) return;
+    if(!body.trim()||maskedTextLength(body)>limit) return;
+    setPending(true);setError("");
+    const done=await onAnswer(body.trim());
+    if(!done) setError("저장하지 못했어요. 쓴 내용은 그대로예요. 다시 시도해 주세요.");
+    setPending(false);
+  }
+  return <>
+    <h1>{prompt||"오늘의 질문"}</h1>
+    <div className="pajang-answer-split">
+      {samples.length?<fieldset className="pajang-choices" disabled={pending||busy}>
+        <legend>객관식</legend>
+        {samples.map(sample=><label className="pajang-option" key={sample}>
+          <input type="radio" name="today-sample" checked={picked===sample}
+            onChange={()=>{setPicked(sample);setValue(sample);}}/>{sample}</label>)}
+      </fieldset>:null}
+      <div className="pajang-written">
+        <label className="formlabel" htmlFor="today-answer-body">{samples.length?"주관식":"내 이야기"}</label>
+        <textarea id="today-answer-body" rows={3} value={value} maxLength={limit} disabled={pending||busy}
+          aria-invalid={tooLong||undefined}
+          onChange={event=>{setPicked("");setValue(event.target.value);setError("");}}
+          placeholder="평소 내 생각이나 행동을 편하게 적어 주세요."/>
+        <div className="counter">{maskedTextLength(value)} / {limit}</div>
+      </div>
+    </div>
+    {error?<p className="notice" role="alert">{error}</p>:null}
+    {saved?<p className="balance-myreason">내 답변 · {saved}</p>:null}
+    <div className="balance-actions">
+      <button type="button" className="primary" disabled={pending||busy||!value.trim()||tooLong}
+        onClick={()=>void save(value)}>{saved?"답변 고치기":"답변하기"}<I n="arrow" s={17}/></button>
+      {saved?<button type="button" className="textbtn" onClick={onShowSide}>모두의 선택 보기<I n="right" s={13}/></button>:null}
+    </div>
+  </>;
+}
+
 type FeedProps = {
   station:Station; active:boolean; revision:number;
   side:Side; onSide:(side:Side)=>void;
@@ -203,13 +273,19 @@ type FeedProps = {
   // A quiet day is not a locked day: the empty board points to today's question
   // and to the past questions instead of ending in a blank box.
   onGuide?:(kind:"today"|"past")=>void;
+  // The balance window this board reads. Older days can open the morning
+  // balance while the afternoon question is on top.
+  slot?:Slot; day?:string;
 };
 
-export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeople,onProfile,onSignal,onChat,onGuide}:FeedProps){
+export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeople,onProfile,onSignal,onChat,onGuide,slot,day}:FeedProps){
+  const windowSlot=slot??station.slot;
+  const targetDay=day??station.day;
+  const isToday=targetDay===station.day;
   const [gender,setGender]=useState<Gender>("all");
   const [order,setOrder]=useState<"latest"|"local"|"match">("latest");
   const [items,setItems]=useState<BalanceFeedItem[]>([]);
-  const [meta,setMeta]=useState<{day:string;questionIndex:number;mine:{choice?:number|null};total:number;next:number|null}|null>(null);
+  const [meta,setMeta]=useState<{day:string;slot:Slot;questionIndex:number;mine:{choice?:number|null};total:number;next:number|null}|null>(null);
   // My own row is never listed by the feed. The day's payload tells whether I
   // voted and what I wrote, so the deck can keep my card on top of my own page.
   const [mineRow,setMineRow]=useState<BalanceChoice|null>(null);
@@ -224,13 +300,17 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
     const current=++request.current;
     function read(append:boolean,offset=0){
       setPending(true);
-      void rpc<Feed>("pajang_balance_feed",{p_gender:gender,p_side:side,p_order:order,p_offset:offset})
+      void (isToday
+        ? rpc<Feed>("pajang_balance_feed",{p_gender:gender,p_side:side,p_order:order,p_offset:offset,p_slot:windowSlot})
+        : rpc<{items:BalanceFeedItem[];total:number;next:number|null;questionIndex:number;choices:{index:number;count:number}[];mine:{choice?:number|null}}>(
+            "pajang_pick_day",{p_day:targetDay,p_slot:windowSlot,p_gender:gender,p_side:side,p_order:order,p_offset:offset}))
         .then(next=>{
           if(closed||current!==request.current) return;
           const rows=append?[...itemsRef.current,...next.items]:next.items;
           itemsRef.current=rows;
           setItems(rows);onPeople(rows);
-          setMeta(next);setError("");
+          setMeta(next as unknown as {day:string;slot:Slot;questionIndex:number;mine:{choice?:number|null};total:number;next:number|null});
+          setError("");
         }).catch(cause=>{
           if(closed||current!==request.current) return;
           if(!append){itemsRef.current=[];setItems([]);onPeople([]);}
@@ -240,7 +320,7 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
         });
     }
     function readMine(){
-      void rpc<BalanceDay>("pajang_balance_day",{p_day:station.day}).then(next=>{
+      void rpc<BalanceDay>("pajang_balance_day",{p_day:targetDay,p_slot:windowSlot}).then(next=>{
         if(closed||current!==request.current) return;
         setMineRow(next.mine??null);
       }).catch(()=>{});
@@ -249,9 +329,10 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
     if(active){read(false);readMine();}
     const stop=pollWhileVisible(()=>{if(active){read(false);readMine();}},60000);
     return ()=>{closed=true;stop();};
-  },[active,gender,side,order,revision,station.day]);
+  },[active,gender,side,order,revision,targetDay,windowSlot,isToday]);
 
-  const question=meta?byIndex.get(meta.questionIndex):undefined;
+  const bundled=meta?byIndex.get(meta.questionIndex):undefined;
+  const question=bundled;
   const mine=mineRow?.choice??meta?.mine?.choice??null;
   const myVote=mine!==null&&mine!==undefined&&!mineRow?.skipped;
   // 내 선택 stays on top of my own page: never under 다른 선택, and never when
@@ -262,7 +343,8 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
 
   return <section id="answers" className="feedsection today-feed" aria-label="모두의 선택">
     <div className="sectiontitle history-head">
-      <div className="history-heading"><h2 id="all-answers-title">모두의 선택</h2></div>
+      <div className="history-heading"><h2 id="all-answers-title">모두의 선택</h2>
+        <small className="deck-window">{slotName(windowSlot)}{isToday?" · 오늘":""}</small></div>
     </div>
     <div className="pj-filter-row">
       <GenderSwitch value={gender} onChange={setGender}/>
@@ -278,7 +360,8 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
     </div>
     {error?<p className="notice" role="alert">{error}<button onClick={()=>reload.current()}>다시 시도</button></p>:null}
     {pending&&!items.length&&!mineVisible?<div className="cardgrid" aria-busy="true">
-      {[0,1,2].map(index=><div className="answer-skeleton" key={index} aria-hidden="true"><i/><i/><i/><i/></div>)}</div>:null}
+      {[0,1,2].map(index=><div className="answer-skeleton" key={index} aria-hidden="true"><i/><i/><i/><i/></div>)}
+    </div>:null}
     {(mineVisible||!!items.length)&&<div className="cardgrid" aria-busy={pending}>
       {mineVisible?<article className="answercard choicecard mycard" aria-label="내 선택">
         <div className="person">
@@ -288,7 +371,7 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
         </div>
         <span className="choice-badge same"><b className="mine-tag">내 선택</b><em>{letter(mine)}</em>{mineLabel}</span>
         {mineRow?.reason?<p className="quote">{mineRow.reason}</p>
-          :<p className="quote quiet">한 줄 속마음은 남기지 않았어요.</p>}
+          :<p className="quote quiet">속마음은 남기지 않았어요.</p>}
       </article>:null}
       {items.map(item=>{
         const matched=item.sent&&item.received;
@@ -301,7 +384,7 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
           <span className={"choice-badge"+(mine===item.choice?" same":"")}>
             <em>{letter(item.choice)}</em>{label}</span>
           {item.match!=null?<div className="match-line"><MatchBadge percent={item.match} common={item.matchCommon}/></div>:null}
-          {item.reason?<p className="quote">{item.reason}</p>:<p className="quote quiet">한 줄 속마음은 남기지 않았어요.</p>}
+          {item.reason?<p className="quote">{item.reason}</p>:<p className="quote quiet">속마음은 남기지 않았어요.</p>}
           <div className="answer-foot">
             <div className="answer-intents"/>
             <button type="button" className={"sendlink "+(item.sent?"issent":"")}
@@ -320,7 +403,7 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
     </p>:null}
     {!pending&&!items.length&&!error&&!mineVisible?<div className="empty deck-empty">
       <span className="emptyicon" aria-hidden="true"><I n="wave" s={22}/></span>
-      <h3>{side==="all"?(gender==="all"?"아직 오늘의 선택을 남긴 사람이 없어요":"선택한 조건에 맞는 회원이 없어요"):
+      <h3>{side==="all"?(gender==="all"?"아직 이 질문에 선택을 남긴 사람이 없어요":"선택한 조건에 맞는 회원이 없어요"):
         side==="same"?"아직 나와 같은 선택을 한 사람이 없어요":"아직 다른 선택을 한 사람이 없어요"}</h3>
       {side==="all"&&gender==="all"?<>
         <p>{myVote?"첫 번째 선택이 되었어요. 다른 사람이 고르면 여기에 이어져요.":"답을 고르지 않아도 언제든 둘러볼 수 있어요. 내 선택을 남기면 같은 선택·다른 선택을 나눠 볼 수 있어요."}</p>
@@ -333,13 +416,16 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
     </div>:null}
     {meta?.next!=null&&<button className="secondary history-more" disabled={pending}
       onClick={()=>{const offset=meta.next??0;
-        void rpc<Feed>("pajang_balance_feed",{p_gender:gender,p_side:side,p_order:order,p_offset:offset})
+        void (isToday
+          ? rpc<Feed>("pajang_balance_feed",{p_gender:gender,p_side:side,p_order:order,p_offset:offset,p_slot:windowSlot})
+          : rpc<{items:BalanceFeedItem[];total:number;next:number|null;questionIndex:number;choices:{index:number;count:number}[];mine:{choice?:number|null}}>(
+              "pajang_pick_day",{p_day:targetDay,p_slot:windowSlot,p_gender:gender,p_side:side,p_order:order,p_offset:offset}))
           .then(next=>{
             const rows=[...itemsRef.current,...next.items];
-            itemsRef.current=rows;setItems(rows);onPeople(rows);setMeta(next);
+            itemsRef.current=rows;setItems(rows);onPeople(rows);setMeta(next as unknown as {day:string;slot:Slot;questionIndex:number;mine:{choice?:number|null};total:number;next:number|null});
           })
           .catch(cause=>setError(message(cause,"더 불러오지 못했어요.")));}}>
       더 보기<I n="chevron" s={16}/></button>}
-    <p className="balance-foot">만 19세 이상 파장 회원만 볼 수 있어요. 매일 새 가치관 밸런스와 심리게임이 열려요.</p>
+    <p className="balance-foot">만 19세 이상 파장 회원만 볼 수 있어요. 오전·오후에 가치관·심리와 기존 질문이 하나씩 열려요.</p>
   </section>;
 }
