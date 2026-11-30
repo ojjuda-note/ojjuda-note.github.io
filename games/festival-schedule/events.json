@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-01",
   "events": [
     {
       "id": "gongju-gunbam-2026",
@@ -25224,6 +25224,191 @@
       "tags": [
         "뮤지컬",
         "공연"
+      ]
+    },
+    {
+      "id": "busan-millak-luce-festa-202627",
+      "title": "제3회 밀락 루체 페스타 동백 개화전",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-11-14",
+      "end": "2027-01-10",
+      "region": "부산",
+      "city": "수영구",
+      "venue": "민락수변공원",
+      "address": "부산 수영구 민락동 110-19",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "sourceCheckedAt": "2026-12-01",
+      "status": "scheduled",
+      "summary": "수영구가 주최하는 야간 빛 축제로 조명 작품과 미디어아트, 체험 행사, 겨울 마켓이 마련됩니다.",
+      "scheduleNote": "2026년 11월 14일~2027년 1월 10일, 18:00~23:30.",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "개별 체험 및 마켓 운영 조건은 공식 안내 확인.",
+      "sourceUrl": "https://www.visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6508&menuCd=DOM_000000204012000000",
+      "sourceName": "비짓부산·부산 수영구",
+      "tags": [
+        "빛축제",
+        "겨울축제",
+        "미디어아트"
+      ]
+    },
+    {
+      "id": "seoul-light-gwanghwamun-2026",
+      "title": "2026 서울라이트 광화문 〈윤슬: 시간의 수면〉",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-11",
+      "end": "2027-01-10",
+      "region": "서울",
+      "city": "종로구",
+      "venue": "광화문광장 일원",
+      "address": "서울 종로구 광화문광장",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "sourceCheckedAt": "2026-12-01",
+      "status": "scheduled",
+      "summary": "서울시 주관 야간 미디어아트 행사로 광화문 미디어파사드, 시민 참여 프로그램과 새해 카운트다운을 선보입니다.",
+      "scheduleNote": "서울시 펀서울 기준 17:30~22:00. 상세 프로그램별 시간은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "세부 프로그램과 관람 조건은 공식 안내 확인.",
+      "sourceUrl": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=372",
+      "sourceName": "서울특별시 펀서울",
+      "tags": [
+        "빛축제",
+        "미디어아트",
+        "광화문",
+        "겨울축제"
+      ]
+    },
+    {
+      "id": "bucheon-fantastic-theatre-2026",
+      "title": "제9회 판타스틱연극제",
+      "category": "local",
+      "section": "performance",
+      "start": "2026-12-01",
+      "end": "2026-12-06",
+      "region": "경기",
+      "city": "부천시",
+      "venue": "부천시민회관 소공연장·소극장 극예술공간",
+      "address": "",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "sourceCheckedAt": "2026-12-01",
+      "status": "scheduled",
+      "summary": "부천문화재단과 얘기씨어터컴퍼가 주최·주관하는 연극제입니다.",
+      "scheduleNote": "평일 19:00, 토요일 17:00, 일요일 15:00. 작품별 공연 장소와 일정은 공식 예매 안내 확인.",
+      "priceNote": "전석 10,000원",
+      "accessNote": "공연별 예매 및 관람 연령은 공식 안내 확인.",
+      "sourceUrl": "https://ggc.ggcf.kr/cultureEvents/view/6afac2a2a2fdae7318597afa",
+      "sourceName": "경기문화재단 지지씨",
+      "tags": [
+        "연극",
+        "공연",
+        "연극제"
+      ]
+    },
+    {
+      "id": "seoul-icehockey-national-81-2026",
+      "title": "제81회 전국 종합아이스하키선수권대회",
+      "category": "sport",
+      "section": "sports",
+      "sportType": "아이스하키",
+      "start": "2026-12-15",
+      "end": "2026-12-19",
+      "region": "서울",
+      "city": "성북구",
+      "venue": "고려대아이스링크",
+      "address": "",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "sourceCheckedAt": "2026-12-01",
+      "status": "scheduled",
+      "summary": "전국 종합 아이스하키 선수권 대회입니다.",
+      "scheduleNote": "12월 15~19일. 경기별 시각과 대진은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "선수 참가 신청과 일반 관람 조건은 별도이며 관람 여부는 주최 측 확인.",
+      "sourceUrl": "https://result.sports.or.kr/IH/INF001.do",
+      "sourceName": "대한체육회 스포츠지원포털·종목별 대회운영 시스템",
+      "verificationSources": [
+        "https://g1.sports.or.kr/schedule/year.do"
+      ],
+      "tags": [
+        "아이스하키",
+        "전국대회"
+      ]
+    },
+    {
+      "id": "cheongju-short-track-chair-cup-2026",
+      "title": "제42회 회장배 전국남녀 쇼트트랙스피드스케이팅 대회",
+      "category": "sport",
+      "section": "sports",
+      "sportType": "쇼트트랙",
+      "start": "2026-12-18",
+      "end": "2026-12-20",
+      "region": "충북",
+      "city": "청주시",
+      "venue": "청주 실내빙상장",
+      "address": "",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "sourceCheckedAt": "2026-12-01",
+      "status": "scheduled",
+      "summary": "전국 남녀 쇼트트랙 스피드스케이팅 대회입니다.",
+      "scheduleNote": "12월 18~20일. 경기별 시각은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "선수 참가 접수 12월 4일 15:00까지(대회운영 시스템 기준). 일반 관람은 주최 측 확인.",
+      "sourceUrl": "https://result.sports.or.kr/SK/INF001.do",
+      "sourceName": "대한체육회 스포츠지원포털·종목별 대회운영 시스템",
+      "verificationSources": [
+        "https://g1.sports.or.kr/schedule/year.do",
+        "https://result.sports.or.kr/SK/INF101.do"
+      ],
+      "tags": [
+        "쇼트트랙",
+        "전국대회"
+      ]
+    },
+    {
+      "id": "jangheung-junior-table-tennis-2026",
+      "title": "제10회 한국중고등학교 탁구 최강전 겸 2027년도 청소년(주니어&카뎃) 국가대표 선발전",
+      "category": "sport",
+      "section": "sports",
+      "sportType": "탁구",
+      "start": "2026-12-16",
+      "end": "2026-12-22",
+      "region": "전남",
+      "city": "장흥군",
+      "venue": "장흥 실내체육관·장흥 반다비 체육센터",
+      "address": "",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "sourceCheckedAt": "2026-12-01",
+      "status": "scheduled",
+      "summary": "중고등학교 탁구 최강전과 청소년 국가대표 선발전을 함께 진행합니다.",
+      "scheduleNote": "12월 16~22일. 종목별 경기장·시각은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "선수 참가 접수는 종료된 상태. 일반 관람 가능 여부는 주최 측 확인.",
+      "sourceUrl": "https://result.sports.or.kr/TT/INF101.do",
+      "sourceName": "대한체육회 스포츠지원포털·종목별 대회운영 시스템",
+      "verificationSources": [
+        "https://g1.sports.or.kr/schedule/year.do"
+      ],
+      "tags": [
+        "탁구",
+        "전국대회"
       ]
     }
   ]
