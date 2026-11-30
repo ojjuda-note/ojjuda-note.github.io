@@ -29,5 +29,5 @@ test('the today screen asks for a week first and reaches further on request',()=
   assert.match(source,/value\+20/,'each request reaches further back');
   assert.match(source,/Math\.min\(365/,'never past the published year');
   assert.match(source,/지난 날 더 보기/,'the way back is named on the strip');
-  assert.match(source,/active=\{tab==="today"&&todaySlide===index\+2\}/,'a past day is read only when its page opens');
+  assert.match(source,/active=\{tab==="today"&&todaySlide===index\+pastStart\}/,'a past day is read only when its page opens');
 });

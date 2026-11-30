@@ -147,10 +147,10 @@ async function run(){
     await page.locator('.balance-results').waitFor();
     assert.equal(await page.locator('.balance-read').count(),1,'a psychological game explains the chosen side');
     assert.ok((await page.locator('.balance-read').textContent()).includes(question.notes[0]));
-    await page.locator('.balance-reason input').fill('이쪽이 더 솔직해서');
+    await page.locator('.balance-reason textarea').fill('이쪽이 더 솔직해서');
     await page.locator('.balance-reason button').click();
     await page.waitForFunction(()=>window.balanceFixture.tally.reason==='이쪽이 더 솔직해서');
-    assert.match(await page.locator('.balance-myreason').textContent(),/이쪽이 더 솔직해서/);
+    assert.match(await page.locator('.balance-reason textarea').inputValue(),/이쪽이 더 솔직해서/,'the saved heart stays in the box');
     await noOverflow(page,'answered hero at 390px');
     const mine=page.locator('#answers .mycard');
     await mine.waitFor();

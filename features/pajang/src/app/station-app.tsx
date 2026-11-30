@@ -13,7 +13,8 @@ import type {DiscoveryAnswer} from "./answer-history";
 import {BalanceHero,BalanceFeed,type BalancePerson,type Side} from "./balance";
 import {IntroFeed,type IntroPerson} from "./intro";
 import {MatchPeopleFeed,PeerMatch,type MatchPerson} from "./match";
-import {PickDaySlide,dayLabel,type PickDay,type PickItem} from "./pick-day";
+import {PickDaySlide,dayLabel,slotLabel,type PickDay,type PickItem,type PickWindow} from "./pick-day";
+import {PastBalanceForm,type BalancePastTarget} from "./past-balance";
 
 import {ChatExchange} from "./chat-exchange";
 import {ExchangeProfileEditor} from "./exchange-profile";
@@ -29,7 +30,7 @@ import {type SignalCounts,type SignalWallet} from "../lib/signal-wallet";
 
 import {StationNavigation,readRoute,routeHref,type Tab} from "./station-navigation";
 import {createStationHistory} from "../lib/navigation.mjs";
-type Modal = {kind:"answer"|"historyAnswer"|"pastQuestions"|"pastAnswer"|"suggestion"|"signal"|"buySignals"|"result"|"setup"|"edit"|"channels"|"help"|"block"|"delete"|"person"|"privateProfile"|"privatePhotos"|"answers"|"logout"|"withdraw";peer?:string;period?:string;originalBody?:string;questionId?:number;answer?:DiscoveryAnswer;editTarget?:AnswerEditTarget;pastQuestion?:PastQuestion;pastOwner?:string;focusTastes?:boolean;balance?:{choice:number;reason:string;day?:string;signalable?:boolean};intro?:{body:string;at?:string};match?:{text?:string}};
+type Modal = {kind:"answer"|"historyAnswer"|"pastQuestions"|"pastAnswer"|"pastBalance"|"suggestion"|"signal"|"buySignals"|"result"|"setup"|"edit"|"channels"|"help"|"block"|"delete"|"person"|"privateProfile"|"privatePhotos"|"answers"|"logout"|"withdraw";peer?:string;period?:string;originalBody?:string;questionId?:number;answer?:DiscoveryAnswer;editTarget?:AnswerEditTarget;pastQuestion?:PastQuestion;pastOwner?:string;balanceTarget?:BalancePastTarget;focusTastes?:boolean;balance?:{choice:number;reason:string;day?:string;signalable?:boolean};intro?:{body:string;at?:string};match?:{text?:string}};
 const fmtClock=(at:number)=>new Intl.DateTimeFormat("ko-KR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Seoul"}).format(new Date(at));
 async function request<T,>(url:string,init?:RequestInit):Promise<T>{
   const params=init?.body?JSON.parse(String(init.body)):{};
@@ -346,7 +347,15 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     const owner=liveRef.current.me?.id;
     if(!owner||!liveRef.current.authenticated||!canLeaveDialog())return;
     if(question.answered){
-      if(question.canEdit&&typeof question.body==="string")editOwnAnswer({...question,body:question.body,owner},stack);
+      if(question.canEdit&&typeof question.body==="string")editOwnAnswer({...question,body:question.body,owner,samples:question.samples},stack);
+      return;
+    }
+    // A balance window is answered by choice, an open one by words.
+    if(question.kind==="balance"){
+      const target:BalancePastTarget={day:question.day,slot:question.slot,question:question.question,
+        choices:question.choices??[],questionIndex:question.questionIndex??null,myChoice:question.myChoice??null};
+      const next:Modal={kind:"pastBalance",balanceTarget:target,pastOwner:owner};setError("");
+      if(!navigation.current?.open(next,null,{stack}))setModal(next);
       return;
     }
     const next:Modal={kind:"pastAnswer",pastQuestion:question,pastOwner:owner};setError("");
@@ -564,7 +573,13 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   // deck of members, today's choices and past days slides sideways.
   const pastDays=pickDays.filter(item=>item.day!==s.day);
   const pastDayExists=pastDays.length>0;
-  const pagerTabs:[string,string][]=[["match","활동 회원(궁합순)"],["today","오늘 선택"],
+  // Two windows open a day. The top sheet asks the one that is open now; after
+  // noon the morning window is still readable behind it.
+  const windowIsBalance=s.question?.kind!=="question";
+  const otherKind:"balance"|"question"|null=s.slot==="pm"&&s.question?.kind?(windowIsBalance?"question":"balance"):null;
+  const pastStart=otherKind?3:2;
+  const pagerTabs:[string,string][]=[["match","활동 회원(궁합순)"],["today","오늘 "+slotLabel(s.slot)],
+    ...(otherKind?[["today-other","오늘 오전"] as [string,string]]:[]),
     ...pastDays.map(item=>[item.day,dayLabel(item.day,s.day)] as [string,string])];
   function goSlide(index:number){
     const next=Math.max(0,Math.min(pagerTabs.length-1,index));
@@ -601,7 +616,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     setFeedTab("balance");
     setTimeout(()=>document.getElementById("today-deck")?.scrollIntoView({block:"start"}),0);
   }
-  const modalTitle=modal?({answer:answerTitle,historyAnswer:"답변 수정",pastQuestions:"지난 질문",pastAnswer:"지난 질문에 답변하기",suggestion:"이 질문 어때요?",signal:"신호 보내기",buySignals:"추가 신호 구매",result:"신호 상태",setup:"회원 프로필 만들기",edit:"내 프로필 수정",channels:"채널 선택",help:"파장 이용 안내",block:"프로필 차단",delete:"파장 기록 삭제",person:"상대 프로필",privateProfile:"내 프로필 수정",privatePhotos:"교환용 사진",answers:"내가 남긴 답변",logout:"로그아웃",withdraw:"오쭈다 회원탈퇴"}[modal.kind]):"";
+  const modalTitle=modal?({answer:answerTitle,historyAnswer:"답변 수정",pastQuestions:"지난 질문",pastAnswer:"지난 질문에 답변하기",pastBalance:"지난 선택 질문",suggestion:"이 질문 어때요?",signal:"신호 보내기",buySignals:"추가 신호 구매",result:"신호 상태",setup:"회원 프로필 만들기",edit:"내 프로필 수정",channels:"채널 선택",help:"파장 이용 안내",block:"프로필 차단",delete:"파장 기록 삭제",person:"상대 프로필",privateProfile:"내 프로필 수정",privatePhotos:"교환용 사진",answers:"내가 남긴 답변",logout:"로그아웃",withdraw:"오쭈다 회원탈퇴"}[modal.kind]):"";
   return <AnswerLikesProvider key={s.authenticated?me?.id:"guest"} owner={me?.id??""}><div className="station-layout">
     <StationNavigation tab={tab} onGo={go} pending={signalCount}/>
     <main className="wrap station-content" id="station-content">
@@ -609,6 +624,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     {tab==="radar"&&<><button className="return-today" onClick={()=>go("today")}><I n="back" s={15}/>오늘</button><NearbyRadar station={s} sample={false} autoLocation={autoLocation} onLocationChange={cancelAutoLocation} onProfile={openNearbyProfile} onJoin={()=>location.assign("./")} onSettings={async (cell,accountId)=>Boolean(await act(cell?"radar-enable":"radar-disable",cell?{...cell,consent:true,shareBearing:true,accountId,locationVersion:s.locationVersion}:{accountId,locationVersion:s.locationVersion},true))}/></>}
     {visitedToday&&<div className="today-page" hidden={tab!=="today"}>
       <BalanceHero station={s} active={tab==="today"} onToast={setToast}
+        onAnswer={async body=>Boolean(await act("answer",{body,day:s.day,slot:s.slot,questionId:s.question?.id,archive:true,publicationPolicy:"year-v1"}))}
         onBuySignals={()=>open({kind:"buySignals"})}
         onPastQuestions={()=>open({kind:"pastQuestions",pastOwner:me?.id})}
         onSuggestion={()=>open({kind:"suggestion"})}
@@ -648,25 +664,49 @@ export default function StationApp({initialStation}:{initialStation:Station}){
                 onSignal={openMatchSignal} onChat={startChat} onNext={()=>goSlide(1)}/>
             </section>
             <section className="today-slide" id="today-slide-today" role="tabpanel" aria-labelledby="today-slide-tab-today">
-              <BalanceFeed station={s} active={tab==="today"} revision={feedRevision}
-                side={feedSide} onSide={setFeedSide}
+              {windowIsBalance?<BalanceFeed station={s} active={tab==="today"} revision={feedRevision}
+                side={feedSide} onSide={setFeedSide} slot={s.slot}
                 onToast={setToast} onPeople={setBalancePeople}
                 onProfile={item=>open({kind:"person",peer:item.id,balance:{choice:item.choice,reason:item.reason}})}
                 onSignal={item=>openBalanceSignal(item)} onChat={startChat}
-                onGuide={kind=>{if(kind==="past"){if(pastDayExists)goSlide(2);}else{window.scrollTo({top:0,behavior:"smooth"});}}}/>
+                onGuide={kind=>{if(kind==="past"){if(pastDayExists)goSlide(pastStart);}else{window.scrollTo({top:0,behavior:"smooth"});}}}/>
+              :<PickDaySlide station={s} slot={s.slot}
+                day={{day:s.day,kind:"question",questionIndex:null,answers:0,choices:[],questions:[],mine:{}}}
+                active={tab==="today"&&todaySlide===1}
+                onPeople={rows=>setBalancePeople(rows.map(row=>({...row,choice:row.choice??undefined,reason:row.reason??""})))}
+                onProfile={(row,day)=>open({kind:"person",peer:row.id,answer:deckAnswer(row,day)})}
+                onBalanceSignal={(row,day)=>openBalanceSignal({...row,day:day.day})}
+                onChat={startChat}/>}
             </section>
+            {otherKind?<section className="today-slide" id="today-slide-other" role="tabpanel" aria-labelledby="today-slide-tab-today-other">
+              {otherKind==="balance"?<BalanceFeed station={s} active={tab==="today"} revision={feedRevision}
+                side={feedSide} onSide={setFeedSide} slot="am"
+                onToast={setToast} onPeople={setBalancePeople}
+                onProfile={item=>open({kind:"person",peer:item.id,balance:{choice:item.choice,reason:item.reason}})}
+                onSignal={item=>openBalanceSignal(item)} onChat={startChat}/>
+              :<PickDaySlide station={s} slot="am"
+                day={{day:s.day,kind:"question",questionIndex:null,answers:0,choices:[],questions:[],mine:{}}}
+                active={tab==="today"&&todaySlide===2}
+                onPeople={rows=>setBalancePeople(rows.map(row=>({...row,choice:row.choice??undefined,reason:row.reason??""})))}
+                onProfile={(row,day)=>open({kind:"person",peer:row.id,answer:deckAnswer(row,day)})}
+                onBalanceSignal={(row,day)=>openBalanceSignal({...row,day:day.day})}
+                onChat={startChat}
+                onAnswerWindow={(day,window)=>answerPastQuestion({day:day.day,slot:window.slot,
+                  question:window.question,kind:"question",answered:false})}/>}
+            </section>:null}
             {pastDays.map((item,index)=>
               <section key={item.day} className="today-slide" id={"today-slide-"+item.day}
                 role="tabpanel" aria-labelledby={"today-slide-tab-"+item.day}>
-                <PickDaySlide station={s} day={item} active={tab==="today"&&todaySlide===index+2}
+                <PickDaySlide station={s} day={item} active={tab==="today"&&todaySlide===index+pastStart}
                   onPeople={rows=>setBalancePeople(rows.map(row=>({...row,choice:row.choice??undefined,
                     reason:row.reason??""})))}
-                  onProfile={(row,day)=>day.kind==="balance"
+                  onProfile={(row,day)=>(row.kind??day.kind)==="balance"
                     ?open({kind:"person",peer:row.id,balance:{choice:row.choice??0,reason:row.reason??"",
                       day:day.day,signalable:day.mine?.choice!=null}})
                     :open({kind:"person",peer:row.id,answer:deckAnswer(row,day)})}
-                  onBalanceSignal={(row,day)=>openBalanceSignal({...row,day:day.day,
-                    signalable:day.mine?.choice!=null})}
+                  onBalanceSignal={(row,day)=>(row.kind??day.kind)==="question"
+                    ?open({kind:"signal",peer:row.id,answer:deckAnswer(row,day)})
+                    :openBalanceSignal({...row,day:day.day,signalable:day.mine?.choice!=null})}
                   onChat={startChat}/>
               </section>)}
             </div>
@@ -744,6 +784,15 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     {modal.kind==="answers"&&me&&<MyAnswers key={me.id+period} owner={me.id} answered={Boolean(me.body)} revision={historyRevision}
       onEdit={answer=>editOwnAnswer({...answer,owner:me.id},true)} onWrite={()=>open({kind:"answer"})}/>}
     {modal.kind==="pastQuestions"&&me&&<PastQuestions key={me.id} owner={me.id} revision={historyRevision} onChoose={question=>answerPastQuestion(question,true)}/>}
+    {modal.kind==="pastBalance"&&modal.balanceTarget&&modal.pastOwner&&<PastBalanceForm
+      key={modal.pastOwner+"/"+modal.balanceTarget.day+"/"+modal.balanceTarget.slot}
+      target={modal.balanceTarget} onBusyChange={accountBusy}
+      onDirtyChange={dirty=>{historyEditDirty.current=dirty;}}
+      onSaved={choice=>{
+        if(liveRef.current.me?.id!==modal.pastOwner)return false;
+        setHistoryRevision(value=>value+1);setFeedRevision(value=>value+1);dismiss();
+        setToast("선택을 남겼어요.");void refresh();return true;
+      }}/>}
     {modal.kind==="pastAnswer"&&modal.pastQuestion&&modal.pastOwner&&<PastAnswerForm
       key={modal.pastOwner+"/"+modal.pastQuestion.day+"/"+modal.pastQuestion.slot} question={modal.pastQuestion} owner={modal.pastOwner}
       onBusyChange={accountBusy} onDirtyChange={dirty=>{historyEditDirty.current=dirty;}}
