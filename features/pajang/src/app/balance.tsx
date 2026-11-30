@@ -179,14 +179,16 @@ export function BalanceHero({station,active,onToast,onBuySignals,onPastQuestions
           </>}
         </>}
       {error&&data?<p className="notice" role="alert">{error}</p>:null}
-      <div className="today-actions">
-        <button type="button" className="past-questions-open" aria-haspopup="dialog" disabled={!station.me}
-          onClick={onPastQuestions}><I n="clock" s={16}/>지난 질문</button>
-        <button type="button" className="question-suggest" aria-haspopup="dialog" disabled={!station.me}
-          onClick={onSuggestion}><I n="chat" s={17}/><span>이 질문 어때요?</span></button>
-        <button className="mobile-near" onClick={onNearby}><I n="radar" s={16}/>내 주변</button>
-      </div>
     </div>
+    {/* 바로가기 메뉴: 질문 박스와 답변 박스 사이의 한 줄 구획. 세 버튼은 같은
+        폭으로 나뉘고, 자기 연한 틴트 위에 놓여 두 박스를 갈라 준다. */}
+    <nav className="today-actions" aria-label="바로가기 메뉴">
+      <button type="button" className="past-questions-open" aria-haspopup="dialog" disabled={!station.me}
+        onClick={onPastQuestions}><I n="clock" s={16}/>지난 질문</button>
+      <button type="button" className="question-suggest" aria-haspopup="dialog" disabled={!station.me}
+        onClick={onSuggestion}><I n="chat" s={17}/><span>이 질문 어때요?</span></button>
+      <button type="button" className="mobile-near" onClick={onNearby}><I n="radar" s={16}/>내 주변</button>
+    </nav>
   </section>;
 }
 

@@ -578,6 +578,25 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     const index=Math.round(node.scrollLeft/node.clientWidth);
     if(index!==todaySlide)setTodaySlide(index);
   }
+  // The deck is one horizontal track of boards of different lengths. Left to
+  // itself it takes the height of the longest board, so a shorter board (the
+  // activity list early in the day, a quiet past day) ends in a long empty page.
+  // The board being read now sets the height, and each board's resize brings it
+  // along, so the box around the deck ends where its paper does.
+  useEffect(()=>{
+    const node=pagerRef.current;
+    if(!node||typeof ResizeObserver==="undefined") return;
+    const fit=()=>{
+      const slide=node.children[todaySlide] as HTMLElement|undefined;
+      if(!slide) return;
+      const height=Math.round(slide.getBoundingClientRect().height);
+      if(height>0&&Math.abs(node.getBoundingClientRect().height-height)>1) node.style.height=height+"px";
+    };
+    fit();
+    const observer=new ResizeObserver(fit);
+    Array.from(node.children).forEach(child=>observer.observe(child));
+    return ()=>observer.disconnect();
+  },[todaySlide]);
   function goAnswers(){
     setFeedTab("balance");
     setTimeout(()=>document.getElementById("today-deck")?.scrollIntoView({block:"start"}),0);
