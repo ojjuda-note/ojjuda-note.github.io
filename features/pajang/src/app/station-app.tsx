@@ -13,6 +13,7 @@ import type {DiscoveryAnswer} from "./answer-history";
 import {BalanceHero,BalanceFeed,type BalancePerson,type Side} from "./balance";
 import {IntroFeed,type IntroPerson} from "./intro";
 import {MatchPeopleFeed,PeerMatch,type MatchPerson} from "./match";
+import {PickDaySlide,dayLabel,type PickDay,type PickItem} from "./pick-day";
 
 import {ChatExchange} from "./chat-exchange";
 import {ExchangeProfileEditor} from "./exchange-profile";
@@ -28,9 +29,7 @@ import {type SignalCounts,type SignalWallet} from "../lib/signal-wallet";
 
 import {StationNavigation,readRoute,routeHref,type Tab} from "./station-navigation";
 import {createStationHistory} from "../lib/navigation.mjs";
-// 가치관 궁합 장 + 오늘 질문 장. 지난 날짜 장은 그 뒤에 이어진다.
-const TODAY_SLIDES=2;
-type Modal = {kind:"answer"|"historyAnswer"|"pastQuestions"|"pastAnswer"|"suggestion"|"signal"|"buySignals"|"result"|"setup"|"edit"|"channels"|"help"|"block"|"delete"|"person"|"privateProfile"|"privatePhotos"|"answers"|"logout"|"withdraw";peer?:string;period?:string;originalBody?:string;questionId?:number;answer?:DiscoveryAnswer;editTarget?:AnswerEditTarget;pastQuestion?:PastQuestion;pastOwner?:string;focusTastes?:boolean;balance?:{choice:number;reason:string};intro?:{body:string;at?:string};match?:{text?:string}};
+type Modal = {kind:"answer"|"historyAnswer"|"pastQuestions"|"pastAnswer"|"suggestion"|"signal"|"buySignals"|"result"|"setup"|"edit"|"channels"|"help"|"block"|"delete"|"person"|"privateProfile"|"privatePhotos"|"answers"|"logout"|"withdraw";peer?:string;period?:string;originalBody?:string;questionId?:number;answer?:DiscoveryAnswer;editTarget?:AnswerEditTarget;pastQuestion?:PastQuestion;pastOwner?:string;focusTastes?:boolean;balance?:{choice:number;reason:string;day?:string;signalable?:boolean};intro?:{body:string;at?:string};match?:{text?:string}};
 const fmtClock=(at:number)=>new Intl.DateTimeFormat("ko-KR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Seoul"}).format(new Date(at));
 async function request<T,>(url:string,init?:RequestInit):Promise<T>{
   const params=init?.body?JSON.parse(String(init.body)):{};
@@ -97,6 +96,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   const [balancePeople,setBalancePeople]=useState<BalancePerson[]>([]);
   const [introPeople,setIntroPeople]=useState<IntroPerson[]>([]);
   const [matchPeople,setMatchPeople]=useState<MatchPerson[]>([]);
+  const [pickDays,setPickDays]=useState<PickDay[]>([]);
   const [todaySlide,setTodaySlide]=useState(0);
   const pagerRef=useRef<HTMLDivElement|null>(null);
   const [messages,setMessages]=useState<Message[]>([]),[draft,setDraft]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[toast,setToast]=useState(initialStation.locationNotice||""),[net,setNet]=useState("");
@@ -199,6 +199,17 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   useEffect(()=>{if(pendingModal&&!modal){historyEditDirty.current=false;dismiss();}},[pendingModal,modal]);
   useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(""),3500);return()=>clearTimeout(t);},[toast]);
   const [threadError,setThreadError]=useState("");
+  useEffect(()=>{
+    if(tab!=="today") return;
+    let closed=false;
+    void window.OjjudaGetClient().then(db=>db.rpc("pajang_pick_days",{p_days:8}))
+      .then(({data})=>{
+        if(closed||!data) return;
+        const rows=Array.isArray(data.items)?data.items as PickDay[]:[];
+        setPickDays(rows);
+      }).catch(()=>{});
+    return()=>{closed=true;};
+  },[tab,feedRevision,s.day]);
   async function readThread(id:string,replace=false){
     if(threadRead.current&&!replace)return;
     threadRead.current?.abort();
@@ -410,8 +421,14 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       return null;
     }finally{lock.current=false;setBusy(false);}
   }
-  function openBalanceSignal(person:BalancePerson&{choice?:number;reason?:string}){
-    open({kind:"signal",peer:person.id,balance:{choice:person.choice??0,reason:person.reason??""}});
+  function openBalanceSignal(person:BalancePerson&{choice?:number;reason?:string;day?:string;signalable?:boolean}){
+    open({kind:"signal",peer:person.id,balance:{choice:person.choice??0,reason:person.reason??"",
+      day:person.day,signalable:person.signalable}});
+  }
+  function deckAnswer(item:PickItem,day:PickDay):DiscoveryAnswer{
+    return {peer:item.id,avatarId:item.avatarId,gender:item.gender,name:item.name,region:item.region,
+      interest:item.interest,day:day.day,slot:item.slot??"pm",at:item.at,question:item.question??"",
+      body:item.body??"",own:item.own,sent:item.sent,received:item.received};
   }
   async function introSignal(person:{id:string},note=""):Promise<{remaining:number;match:boolean}|null>{
     if(lock.current)return null;
@@ -499,7 +516,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     }
     if(balance){
       const origin=navigationId.current;
-      const result=await balanceSignal({id:peerId} as BalancePerson,s.day,note);
+      const result=await balanceSignal({id:peerId} as BalancePerson,balance.day??s.day,note);
       if(!result||origin!==navigationId.current)return;
       signalDrafts.current.delete(signalDraftKey(peerId,answer));
       dismiss();
@@ -538,8 +555,11 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     }
     if(currentPeer.current===peerId){followChat.current=true;void readThread(peerId,true);}
   }
+  const pastDays=pickDays.filter(item=>item.day!==s.day);
+  const pagerTabs:[string,string][]=[["match","활동 회원(궁합순)"],["question","오늘 질문"],
+    ...pastDays.map(item=>[item.day,dayLabel(item.day,s.day)] as [string,string])];
   function goSlide(index:number){
-    const next=Math.max(0,Math.min(TODAY_SLIDES-1,index));
+    const next=Math.max(0,Math.min(pagerTabs.length-1,index));
     setTodaySlide(next);
     const node=pagerRef.current;
     if(node)node.scrollTo({left:node.clientWidth*next,behavior:"smooth"});
@@ -564,12 +584,12 @@ export default function StationApp({initialStation}:{initialStation:Station}){
         <button type="button" className="pager-step" aria-label="이전 장" disabled={todaySlide===0}
           onClick={()=>goSlide(todaySlide-1)}><I n="back" s={15}/></button>
         <div className="pager-tabs" role="tablist">
-          {([["match","활동 회원(궁합순)"],["question","오늘 질문"]] as const).map(([key,label],index)=>
+          {pagerTabs.map(([key,label],index)=>
             <button key={key} type="button" role="tab" aria-selected={todaySlide===index}
               id={"today-slide-tab-"+key} aria-controls={"today-slide-"+key}
               tabIndex={todaySlide===index?0:-1} onClick={()=>goSlide(index)}>{label}</button>)}
         </div>
-        <button type="button" className="pager-step" aria-label="다음 장" disabled={todaySlide===TODAY_SLIDES-1}
+        <button type="button" className="pager-step" aria-label="다음 장" disabled={todaySlide>=pagerTabs.length-1}
           onClick={()=>goSlide(todaySlide+1)}><I n="right" s={15}/></button>
       </nav>
       <div className="today-pager" ref={pagerRef} onScroll={onPagerScroll}>
@@ -622,6 +642,20 @@ export default function StationApp({initialStation}:{initialStation:Station}){
         </aside>
       </div>
       </section>
+      {pickDays.filter(item=>item.day!==s.day).map(item=>
+        <section key={item.day} className="today-slide" id={"today-slide-"+item.day}
+          role="tabpanel" aria-labelledby={"today-slide-tab-"+item.day}>
+          <PickDaySlide station={s} day={item} active={tab==="today"}
+            onPeople={rows=>setBalancePeople(rows.map(row=>({...row,choice:row.choice??undefined,
+              reason:row.reason??""})))}
+            onProfile={(row,day)=>day.kind==="balance"
+              ?open({kind:"person",peer:row.id,balance:{choice:row.choice??0,reason:row.reason??"",
+                day:day.day,signalable:day.mine?.choice!=null}})
+              :open({kind:"person",peer:row.id,answer:deckAnswer(row,day)})}
+            onBalanceSignal={(row,day)=>openBalanceSignal({...row,day:day.day,
+              signalable:day.mine?.choice!=null})}
+            onChat={startChat}/>
+        </section>)}
       </div></div>}
     {tab==="inbox"&&<section className="innerpage inbox-page">
       <div className="channel-heading"><h1>마음함</h1></div>
@@ -711,9 +745,11 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     {modal.kind==="result"&&peer&&<div className="result"><span className="resultart"><CharacterPortrait id={peer.avatarId} gender={peer.gender} large/><i><I n={signalsWith(s,peer.id).match?"wave":"signal"}/></i></span><h2>{signalsWith(s,peer.id).match?"서로의 신호가 닿았어요":"신호를 보냈어요"}</h2><p className="sub">{signalsWith(s,peer.id).match?peer.name+"님도 당신에게 신호를 보냈어요. 이제 첫인사를 건네보세요.":peer.name+"님도 신호를 보내면 대화방이 열려요."}</p><button className="primary wide" onClick={()=>signalsWith(s,peer.id).match?startChat(peer.id):(setInbox("sent"),go("inbox"))}>{signalsWith(s,peer.id).match?"대화 시작하기":"보낸 신호 보기"}<I n="arrow" s={17}/></button></div>}
     {modal.kind==="person"&&peer&&me&&<>
       <PublicProfilePreferences key={me.id+peer.id} viewer={me.id} person={peer.id} avatarId={peer.avatarId} fullBodyPreview>
-        <h2>{peer.name}</h2><p className="sub">{introDetails(peer)}</p><PeerMatch peer={peer.id}/>{modal.intro?<div className="questionbox"><small>자기소개</small>{modal.intro.body}</div>:null}{peer.body&&!modal.balance&&!modal.intro&&<div className="questionbox"><small>{row?.question||themeText}</small>{peer.body}</div>}{modal.balance&&<div className="questionbox"><small>{s.day.replaceAll("-",".")} 모두의 선택</small>{modal.balance.reason||"한 줄 속마음은 남기지 않았어요."}</div>}{row&&<AnswerLike answer={row}/>}
+        <h2>{peer.name}</h2><p className="sub">{introDetails(peer)}</p><PeerMatch peer={peer.id}/>{modal.intro?<div className="questionbox"><small>자기소개</small>{modal.intro.body}</div>:null}{peer.body&&!modal.balance&&!modal.intro&&<div className="questionbox"><small>{row?.question||themeText}</small>{peer.body}</div>}{modal.balance&&<div className="questionbox"><small>{(modal.balance.day??s.day).replaceAll("-",".")} 모두의 선택</small>{modal.balance.reason||"한 줄 속마음은 남기지 않았어요."}</div>}{row&&<AnswerLike answer={row}/>}
       </PublicProfilePreferences>
-      <button className="primary wide" onClick={()=>{
+      {modal.balance?.signalable===false&&!((row?.sent&&row?.received)||signalsWith(s,peer.id).match)&&
+        <p className="sub deck-signal-note">그날 질문에 답하면 신호를 보낼 수 있어요.</p>}
+      <button className="primary wide" disabled={modal.balance?.signalable===false&&!((row?.sent&&row?.received)||signalsWith(s,peer.id).match)} onClick={()=>{
         if(modal.intro){
           if(signalsWith(s,peer.id).match)return void openHistoryChat(peer.id);
           if(signalsWith(s,peer.id).outgoing){setInbox("sent");go("inbox");return;}
@@ -725,7 +761,8 @@ export default function StationApp({initialStation}:{initialStation:Station}){
         if(modal.balance){
           if(signalsWith(s,peer.id).match)return void openHistoryChat(peer.id);
           if(signalsWith(s,peer.id).outgoing){setInbox("sent");go("inbox");return;}
-          openBalanceSignal({...peer,choice:modal.balance.choice,reason:modal.balance.reason});
+          openBalanceSignal({...peer,choice:modal.balance.choice,reason:modal.balance.reason,
+            day:modal.balance.day,signalable:modal.balance.signalable});
           return;
         }
         if(modal.match){

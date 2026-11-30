@@ -1107,3 +1107,83 @@
   .pj3 .pager-step {width:32px; height:32px}
   .pj3 .match-badge {font-size:11px; padding:4px 8px}
 }
+
+/* ---------- today: 지난 날짜 장 ---------- */
+/* A past day keeps its own question and the answers that are still published, so
+   a swipe lands on something to read. The tally is the same bar as the hero's
+   percentages, drawn small. */
+.pj3 .pick-day {padding-top:2px}
+.pj3 .balance-deck-head {padding:0 2px}
+.pj3 .deck-headrow {display:flex; align-items:center; flex-wrap:wrap; gap:6px 8px;
+  color:var(--pj-sub); font:600 12px/1.35 var(--sans); letter-spacing:-.01em}
+.pj3 .deck-headrow time {color:var(--pj-ink); font-size:12.5px; font-variant-numeric:tabular-nums}
+.pj3 .deck-tag {padding:2px 7px; border:1px solid var(--pj-line); border-radius:4px;
+  color:var(--pj-sub); font:500 10.5px/1.5 var(--sans); letter-spacing:.02em}
+.pj3 .deck-today {color:var(--pj-accent-ink); font-weight:600}
+.pj3 .deck-count {margin-left:auto; color:var(--pj-faint); font:500 11.5px/1.35 var(--sans); letter-spacing:0}
+.pj3 .deck-question {margin:9px 0 0; color:var(--pj-ink); font:500 15.5px/1.45 var(--serif);
+  letter-spacing:-.03em; text-wrap:balance; word-break:keep-all}
+.pj3 .deck-question span {display:inline-block; margin-right:6px; color:var(--pj-faint);
+  font:600 10.5px/1.4 var(--sans); letter-spacing:.02em}
+.pj3 .deck-questions {display:flex; flex-direction:column; gap:3px}
+
+.pj3 .deck-tally {margin:10px 0 0}
+.pj3 .deck-tally-bar {display:flex; gap:2px; height:6px; border-radius:3px; overflow:hidden; background:var(--pj-warm)}
+.pj3 .deck-tally-bar i {display:block; min-width:2px; height:100%; background:var(--pj-line2)}
+.pj3 .deck-tally-bar i.seg0 {background:#8CA3B2}
+.pj3 .deck-tally-bar i.seg1 {background:#C6A096}
+.pj3 .deck-tally-bar i.seg2 {background:#A3B6A0}
+.pj3 .deck-tally-bar i.seg3 {background:#C7B48E}
+.pj3 .deck-tally-legend {display:flex; flex-wrap:wrap; gap:5px 12px; margin:7px 0 0;
+  color:var(--pj-sub); font:500 11.5px/1.45 var(--sans); letter-spacing:-.01em}
+.pj3 .deck-tally-legend span {display:inline-flex; align-items:center; gap:4px; min-width:0}
+.pj3 .deck-tally-legend em {flex:none; display:grid; place-items:center; width:15px; height:15px;
+  border-radius:50%; background:var(--pj-warm); color:var(--pj-sub); font:600 9px/1 var(--sans); font-style:normal}
+.pj3 .deck-tally-legend b {color:var(--pj-ink); font-weight:600; font-variant-numeric:tabular-nums}
+.pj3 .deck-tally-legend span.mine {color:var(--pj-accent-ink); font-weight:600}
+.pj3 .deck-tally-legend span.mine em {background:var(--pj-tint); color:var(--pj-accent-ink)}
+
+.pj3 .pick-day .pj-filter-row {display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px}
+.pj3 .pick-day .answer-genders {background:none; border:0; padding:0; gap:0; margin:0}
+.pj3 .pick-day .answer-genders::before,
+.pj3 .pick-day .answer-gender span::before {display:none}
+.pj3 .pick-day .answer-gender {display:grid; place-items:center; width:34px; height:34px}
+.pj3 .pick-day .answer-gender.all {--pajang-gender-tone:#93989e}
+.pj3 .pick-day .answer-gender span {
+  display:block; width:16px; height:16px; min-width:0; min-height:0; padding:0;
+  border:0; border-radius:50%; background:var(--pajang-gender-tone); outline:0; box-shadow:none;
+}
+.pj3 .pick-day .answer-gender:first-child span {transform:translateX(7px)}
+.pj3 .pick-day .answer-gender:last-child span {transform:translateX(-7px)}
+.pj3 .pick-day .answer-gender[data-lit=true] span {outline:2px solid var(--pj-ink); outline-offset:3px}
+.pj3 .pick-day .answer-gender:has(input:focus-visible) {outline:2px dashed var(--pj-ink); outline-offset:-3px; border-radius:9px}
+
+.pj3 .deck-cards {display:grid; grid-template-columns:minmax(0,1fr); gap:10px; margin-top:12px}
+.pj3 .pick-day .answercard {padding:16px 2px 0; border-top:1px solid var(--pj-line)}
+.pj3 .pick-day .answercard:first-child {border-top:0; padding-top:4px}
+.pj3 .pick-day .answercard .person {gap:10px; margin:0 0 8px}
+.pj3 .pick-day .answercard .avatar {width:34px; height:34px; border:1px solid var(--pj-line); background:var(--pj-warm)}
+.pj3 .pick-day .answercard .person strong {font:600 15px/1.45 var(--sans); color:var(--pj-ink); letter-spacing:-.02em}
+.pj3 .pick-day .answercard .person small {color:var(--pj-sub); font:400 12px/1.45 var(--sans)}
+.pj3 .pick-day .answercard .quote {margin:8px 0 0; padding:0; color:var(--pj-body); font:400 13.5px/1.65 var(--sans);
+  white-space:pre-wrap; overflow-wrap:anywhere}
+.pj3 .pick-day .answercard .quote.quiet {color:var(--pj-faint); font-size:12.5px}
+.pj3 .pick-day .answercard .answer-foot {display:flex; align-items:center; gap:8px; margin-top:8px; border-top:1px solid var(--pj-line)}
+.pj3 .pick-day .answercard .answer-intents {flex:1; min-width:0}
+.pj3 .pick-day .answercard .sendlink {width:auto; flex:none; min-height:48px; padding-left:4px; border-top:0;
+  color:var(--pj-accent-ink); font:500 13px/1.4 var(--sans); background:transparent}
+.pj3 .pick-day .answercard .sendlink.issent {color:var(--pj-sub)}
+.pj3 .answercard .own-mark {flex:none; display:inline-flex; align-items:center; min-height:48px; padding:0 4px;
+  color:var(--pj-faint); font:600 11.5px/1 var(--sans); letter-spacing:-.01em}
+.pj3 .slot-badge {display:inline-flex; align-self:flex-start; padding:3px 8px; border:1px solid var(--pj-line);
+  border-radius:6px; color:var(--pj-sub); font:600 10.5px/1.4 var(--sans); letter-spacing:.01em}
+.pj3 .deck-quiet {margin:14px 2px 0; color:var(--pj-faint); font-size:12.5px; line-height:1.65}
+.pj3 .pick-day .history-more {width:100%; min-height:44px; margin-top:12px; border:1px solid var(--pj-line2);
+  border-radius:10px; background:transparent; color:var(--pj-sub); font:500 13px/1.4 var(--sans);
+  display:inline-flex; align-items:center; justify-content:center; gap:4px}
+.pj3 .deck-signal-note {margin:10px 0 0; text-align:center}
+
+@media(max-width:359px) {
+  .pj3 .deck-question {font-size:14.5px}
+  .pj3 .deck-tally-legend {font-size:11px}
+}

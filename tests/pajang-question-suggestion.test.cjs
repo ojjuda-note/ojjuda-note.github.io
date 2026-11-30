@@ -83,6 +83,9 @@ function fixture() {
             same:{count:0,items:[]},other:{count:0,items:[]},remaining:3},error:null};
           if(name==='pajang_balance_feed')return {data:{day:state.day,questionIndex:1,mine:{choice:null},items:[],total:0,next:null},error:null};
           if(name==='pajang_intros_list')return {data:{mine:null,items:[],total:0,next:null},error:null};
+          if(name==='pajang_pick_days')return {data:{today:state.day,firstDay:'2026-11-17',items:[]},error:null};
+          if(name==='pajang_pick_day')return {data:{day:args?.p_day??state.day,today:state.day,kind:'balance',
+            questionIndex:1,choices:[],questions:[],total:0,offset:0,next:null,items:[]},error:null};
           if(name==='pajang_match_people')return {data:{day:state.day,windowDays:30,items:[],total:0,next:null},error:null};
           if(name==='pajang_match_of')return {data:{percent:null,common:0,agree:0},error:null};
           if(name==='is_admin')return {data:false,error:null};
