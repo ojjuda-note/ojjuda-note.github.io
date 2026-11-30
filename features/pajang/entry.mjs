@@ -46,6 +46,14 @@ function enterMain(destination = main, savedStation) {
     style.href='./station.css?v=20261125-taste-limit1';
     const styled=new Promise((resolve,reject)=>{style.onload=resolve;style.onerror=reject;});
     document.querySelector('link[href*="shell.css"]').before(style);
+    // station.html loads the v3 member sheet itself; the same-document handoff
+    // stays on index.html, so it has to bring the sheet and its body scope here.
+    const v3=document.createElement('link');
+    v3.rel='stylesheet';
+    v3.href='./member-v3.css?v=20261130-member-v3';
+    const v3Anchor=document.querySelector('link[href*="entry-design.css"]');
+    if(v3Anchor)v3Anchor.after(v3);else document.head.append(v3);
+    document.body.classList.add('pj3');
     const {mountStation}=await loadStation();
     await Promise.all([styled,mountStation(async()=>{
       await styled;
