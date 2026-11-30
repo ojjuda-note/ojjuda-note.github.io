@@ -37,7 +37,34 @@ async function fixture(t){
       avatar jsonb default '{"id":31}'::jsonb,gender_visibility_choice boolean);
     create table pajang_private.signals(src uuid,dst uuid,day date not null,note text not null default '',at bigint not null);
     create table pajang_private.blocks(src uuid,dst uuid,primary key(src,dst));
-    create table pajang_private.answers(person uuid,day date not null,body text not null,at bigint not null,primary key(person,day));
+    create schema ojjuda_admin_internal;
+    create table pajang_private.answers(person uuid,day date not null,slot text not null default 'pm',
+      body text not null,at bigint not null,archived boolean not null default false,
+      publication_window_days smallint not null default 365,primary key(person,day,slot));
+    create table ojjuda_admin_internal.pajang_answer_moderation(person uuid,day date,slot text);
+    create view pajang_private.visible_answers as select a.* from pajang_private.answers a
+      where not exists (select from ojjuda_admin_internal.pajang_answer_moderation h
+        where (h.person,h.day,h.slot)=(a.person,a.day,a.slot));
+    create function pajang_private.answer_window(instant timestamptz)
+      returns table(day date,slot text,next_at timestamptz) language sql stable set search_path='' as $$
+      select local_time::date,
+        case when local_time::time<time '12:00' then 'am' else 'pm' end,
+        (local_time::date+case when local_time::time<time '12:00'
+          then interval '12 hours' else interval '1 day' end) at time zone 'Asia/Seoul'
+      from (select instant at time zone 'Asia/Seoul' as local_time) clock;
+    $$;
+    create function pajang_private.answer_is_visible(answer_day date,answer_slot text,
+      shared_beyond_round boolean,current_day date,current_slot text,
+      publication_window_days smallint,answer_at bigint)
+      returns boolean language sql immutable set search_path='' as $$
+      select answer_day<=current_day
+        and publication_day between current_day-(case when publication_window_days=365 then 364 else 29 end) and current_day
+        and ((answer_day=current_day and answer_slot=current_slot)
+          or (shared_beyond_round and (answer_day<current_day or (answer_slot='am' and current_slot='pm'))))
+      from (select case when publication_window_days=365 then greatest(answer_day,
+          (to_timestamp(answer_at/1000.0) at time zone 'Asia/Seoul')::date)
+        else answer_day end as publication_day) publication;
+    $$;
     create function auth.jwt() returns jsonb language sql stable as $$
       select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
     create function auth.uid() returns uuid language sql stable as $$
@@ -98,8 +125,9 @@ async function fixture(t){
     people:(who,gender='all',order='match',offset=0,days=30)=>as(who,()=>call(
       'select public.pajang_match_people($1,$2,$3,$4) as value',[gender,order,offset,days])),
     matchOf:(who,peer)=>as(who,()=>call('select public.pajang_match_of($1) as value',[peer])),
-    answer:(who,peer,day,body,at)=>db.query(
-      'insert into pajang_private.answers(person,day,body,at) values($1,$2::date,$3,$4)',[peer,day,body,at]),
+    answer:(peer,day,body,at,{slot='pm',archived=true,window=365}={})=>db.query(
+      'insert into pajang_private.answers(person,day,slot,body,at,archived,publication_window_days) values($1,$2::date,$3,$4,$5,$6,$7)',
+      [peer,day,slot,body,at,archived,window]),
   };
 }
 
@@ -198,7 +226,7 @@ test('the compatibility board lists only recently active members, newest activit
   await f.vote(guest,0);
   await f.vote(adult2,null,true);
   await f.db.query("insert into pajang_private.intros(member,body,created_at,updated_at) values($1,'주말엔 걷고 커피 마셔요',now(),now())",[person(3)]);
-  await f.answer(adult,person(4),dayOffset(2),'지난 질문에 남긴 답변',Date.now()-2*86400000);
+  await f.answer(person(4),dayOffset(2),'지난 질문에 남긴 답변',Date.now()-2*86400000);
   await f.vote(adult3,0,false,dayOffset(60));
 
   const board=await f.people(adult);
@@ -325,4 +353,28 @@ test('a signal from the activity board works without today\'s answer and shares 
   await f.db.query("insert into pajang_private.intros(member,body,created_at,updated_at) values($1,'소개2',now(),now())",[person(6)]);
   await f.db.query("insert into pajang_private.signals(src,dst,day,note,at) values($1,$2,(now() at time zone 'Asia/Seoul')::date,'',1)",[person(1),person(2)]);
   await assert.rejects(()=>send(adult,person(6)),error=>error.code==='42501'&&/모두 사용/.test(error.message));
+});
+
+test('a hidden or expired answer is neither activity nor a snippet on the board',async t=>{
+  const f=await fixture(t);
+  await f.vote(adult,0);
+  // 하람 answered yesterday but the answer was hidden by moderation.
+  await f.answer(person(5),dayOffset(1),'숨겨진 답변',Date.now()-86400000);
+  await f.db.query("insert into ojjuda_admin_internal.pajang_answer_moderation(person,day,slot) values($1,$2::date,'pm')",
+    [person(5),dayOffset(1)]);
+  // 단비 answered for that round only, so an older round no longer shows it.
+  await f.answer(person(4),dayOffset(2),'그 차례에만 공개한 답변',Date.now()-86400000,{archived:false,window:30});
+  const board=await f.people(adult);
+  assert.deepEqual(board.items,[],
+    'a moderated answer and a round-only answer give no activity row');
+  const send=(peer)=>f.as(adult,()=>f.call('select public.pajang_match_signal($1,$2) as value',[peer,'']));
+  await assert.rejects(()=>send(person(5)),error=>error.code==='42501'&&/최근에 활동한/.test(error.message));
+  await assert.rejects(()=>send(person(4)),error=>error.code==='42501'&&/최근에 활동한/.test(error.message));
+
+  // The same answer shared beyond its round stays visible and does count.
+  await f.answer(person(3),dayOffset(1),'공개 중인 답변',Date.now()-86400000);
+  const visible=await f.people(adult);
+  assert.deepEqual(visible.items.map(row=>row.name),['모래']);
+  assert.equal(visible.items[0].activity.kind,'answer');
+  assert.equal(visible.items[0].activity.text,'공개 중인 답변');
 });
