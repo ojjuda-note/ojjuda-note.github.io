@@ -1056,9 +1056,9 @@
 .pj3 #matches .answercard .sendlink.issent {color:var(--pj-sub)}
 
 /* ---------- today: 장 넘기기 ---------- */
-/* The bar is the map of the today screen: which member board, today's question,
-   and (from the next date) the days before it. A finger swipe and the arrows
-   both move one page at a time. */
+/* The hero above is fixed paper: only this deck of member board, today's choices
+   and past days slides sideways, between the two quiet feed tabs and the bottom
+   navigation. A finger swipe and the arrows both move one page at a time. */
 .pj3 .today-pager-bar {display:flex; align-items:center; gap:6px; margin:0 0 10px}
 .pj3 .pager-tabs {
   display:flex; align-items:stretch; gap:2px; flex:1; min-width:0;
@@ -1084,6 +1084,27 @@
 }
 .pj3 .today-pager::-webkit-scrollbar {display:none}
 .pj3 .today-slide {flex:0 0 100%; min-width:0; scroll-snap-align:start; scroll-snap-stop:always}
+/* The deck sits under the unchanged hero, so it may never raise a second
+   scrollbar or a nested swipe track of its own. */
+.pj3 #feed-panel-balance {min-width:0}
+.pj3 #today-deck {min-width:0}
+.pj3 .deck-empty {
+  display:grid; justify-items:center; gap:6px; margin-top:10px; padding:26px 18px 22px;
+  border:1px solid var(--pj-line); border-radius:13px; background:var(--pj-card); text-align:center;
+}
+.pj3 .deck-empty .emptyicon {color:var(--pj-faint)}
+.pj3 .deck-empty h3 {margin:2px 0 0; color:var(--pj-ink); font:600 14px/1.5 var(--sans); letter-spacing:-.02em}
+.pj3 .deck-empty p {margin:0; color:var(--pj-sub); font:400 12.5px/1.65 var(--sans); letter-spacing:-.01em; word-break:keep-all}
+.pj3 .deck-empty-actions {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:4px 12px; margin-top:6px}
+.pj3 .deck-empty-actions .secondary {
+  width:auto; min-height:42px; padding:0 14px; gap:4px;
+  border:1px solid var(--pj-line2); border-radius:10px; background:transparent;
+  color:var(--pj-accent-ink); font:600 12.5px/1.4 var(--sans);
+}
+.pj3 .deck-empty-actions .textbtn {
+  display:inline-flex; align-items:center; gap:3px; min-height:42px; margin:0;
+  color:var(--pj-sub); font:500 12.5px/1.4 var(--sans);
+}
 
 /* The activity board reuses the quiet gender dots of the two boards above it. */
 .pj3 #matches .pj-filter-row {display:flex; align-items:center; justify-content:space-between; gap:10px}

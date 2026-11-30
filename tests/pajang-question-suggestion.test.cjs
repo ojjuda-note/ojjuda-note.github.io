@@ -111,9 +111,8 @@ async function openForm(page) {
   const input = dialog.getByRole('textbox',{name:'추천할 질문'});
   await page.waitForFunction(()=>document.activeElement?.id==='question-suggestion-body');
   assert.equal(await input.getAttribute('maxlength'),'200','question length is bounded');
-  const preview=dialog.getByRole('region',{name:'다음 질문',exact:true});
-  await preview.getByText(upcoming.prompt,{exact:true}).waitFor();
-  assert.match(await preview.textContent(),/2026\.11\.19 · 오후/,'the preview identifies its actual next window');
+  assert.equal(await dialog.getByRole('region',{name:'다음 질문',exact:true}).count(),0,
+    'a day holds one question, so the form previews no next half-day slot');
   assert.equal(await input.inputValue(),'','the upcoming question is a preview, not a submitted suggestion');
   assert.equal(await input.getAttribute('placeholder'),'추천하고 싶은 질문을 적어 주세요.');
   return {dialog,input,send:dialog.getByRole('button',{name:'질문 보내기',exact:true})};
@@ -187,19 +186,16 @@ async function pressBack(page) {
       const box=await dialog.boundingBox();
       assert.ok(box&&box.x>=-1&&box.x+box.width<=width+1,'dialog stays inside viewport at '+width+'px');
       const headingBox=await dialog.getByRole('heading',{name:'이 질문 어때요?',exact:true}).boundingBox();
-      const previewBox=await dialog.getByRole('region',{name:'다음 질문',exact:true}).boundingBox();
       const inputBox=await input.boundingBox();
-      assert.ok(headingBox&&previewBox&&inputBox&&previewBox.y>=headingBox.y+headingBox.height-1
-        &&previewBox.y+previewBox.height<=inputBox.y+1,'the upcoming question fits between the title and editable draft at '+width+'px');
+      assert.ok(headingBox&&inputBox&&inputBox.y>=headingBox.y+headingBox.height-1,
+        'the editable draft follows the title at '+width+'px');
       if(width===390)await page.screenshot({path:path.join(artifacts,'question-suggestion-form.png'),fullPage:true});
       await dialog.getByRole('button',{name:'닫기',exact:true}).click();
       await dialog.waitFor({state:'hidden'});
       await page.waitForFunction(()=>!history.state?.pajangNavigation?.modal);
     }
     const previews=await page.evaluate(()=>window.questionFixture.previewReads);
-    assert.equal(previews.length,4,'one preview read when each form opens');
-    assert.ok(previews.every(read=>read.headers.Authorization==='Bearer mock-member-token'),'previews stay bound to the current member');
-    assert.ok(previews.every(read=>Object.keys(read.args).length===0),'the client cannot select arbitrary future questions');
+    assert.equal(previews.length,0,'the suggestion form asks for no next-slot question');
 
     await page.setViewportSize({width:390,height:844});
     let form=await openForm(page);

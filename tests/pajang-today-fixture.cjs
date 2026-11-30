@@ -26,7 +26,7 @@ function program(){
   return bundle;
 }
 
-async function fixture(t){
+async function fixture(t,options={}){
   const dom=new JSDOM('<!doctype html><div id="root"></div>',
     {url:'https://match.test/features/pajang/station.html',runScripts:'outside-only',pretendToBeVisual:true});
   const w=dom.window;
@@ -86,8 +86,9 @@ async function fixture(t){
           :[{id:'pajang-a',name:'은하',region:'서울특별시',interest:'book',gender:'female',avatarId:9,
              sent:false,received:false,at:Date.parse('2026-11-29T10:00:00Z'),own:false,choice:1,reason:'그날은 그랬어요.'}]};
       else if(name==='pajang_match_of')payload={percent:80,common:5,agree:4};
-      else if(name==='pajang_balance_feed')payload={day:state.day,questionIndex:2,mine:{choice:0},
-        items:clone(feedRows),total:2,next:null};
+      else if(name==='pajang_balance_feed')payload=options.quiet
+        ?{day:state.day,questionIndex:2,mine:{},items:[],total:0,next:null}
+        :{day:state.day,questionIndex:2,mine:{choice:0},items:clone(feedRows),total:2,next:null};
       else if(name==='pajang_intros_list')payload={mine:null,items:[],total:0,next:null};
       else if(name==='pajang_match_signal'){
         state.remaining-=1;

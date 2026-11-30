@@ -7,7 +7,7 @@ const { JSDOM } = require('jsdom');
 const directory = path.join(__dirname,'../features/pajang');
 const html = fs.readFileSync(path.join(directory,'index.html'),'utf8');
 const entry = fs.readFileSync(path.join(directory,'entry.mjs'),'utf8');
-const confirm = entry.slice(entry.indexOf('async function confirmPublicVisit()'),entry.indexOf('let entryAction;'));
+const confirm = entry.slice(entry.indexOf('async function confirmPublicVisit()'),entry.indexOf('let entry = await confirmPublicVisit()'));
 
 function open(t, {route='/pajang/', beforeParse}={}) {
   const page = new JSDOM(html,{url:'https://ojjuda.kr'+route,runScripts:'dangerously',beforeParse});

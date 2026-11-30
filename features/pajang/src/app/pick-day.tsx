@@ -137,7 +137,7 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
       {day.kind==="balance"
         ? <p className="deck-question">{question?.prompt??""}</p>
         : <div className="deck-questions">{day.questions.map(item=>
-            <p key={item.slot} className="deck-question"><span>{item.slot==="am"?"오전":"오후"}</span>{item.question}</p>)}</div>}
+            <p key={item.slot} className="deck-question">{day.questions.length>1?<span>{item.slot==="am"?"오전":"오후"}</span>:null}{item.question}</p>)}</div>}
       {day.kind==="balance"?<Tally tally={tally} choices={question?.choices} mine={mine}/>:null}
     </header>
     <div className="pj-filter-row">
