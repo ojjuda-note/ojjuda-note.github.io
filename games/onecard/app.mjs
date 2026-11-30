@@ -361,6 +361,7 @@ $('menu-button').onclick=()=>{
   openSheet(mode==='online'?'게임 메뉴':'잠깐 쉬어가기');const body=$('sheet-body');
   if(mode==='online'&&room?.status==='active')body.append(element('p','연승 기록 경기는 메뉴를 열어도 계속돼요.','small-note'));
   body.append(button('게임 방법','btn btn-secondary',showRules));
+  const rank=rankingLink();rank.className='btn btn-secondary';body.append(rank);
   if(app.dataset.view==='playing'){
     body.append(button(computerGame()?'새 게임':'방 나가기','btn btn-secondary',()=>confirmExit(false)));
     body.append(button('계속하기','btn btn-primary',closeSheet));
