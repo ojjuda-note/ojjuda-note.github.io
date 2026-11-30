@@ -176,6 +176,7 @@ declare
   actor uuid:=pajang_private.balance_actor();
   today date:=(now() at time zone 'Asia/Seoul')::date;
   window_days integer:=greatest(1,least(365,coalesce(p_days,30)));
+  active record;
   myregion text;
   items jsonb;
   amount integer;
@@ -185,6 +186,7 @@ begin
      or p_offset is null or p_offset not between 0 and 10000 then
     raise exception '필터와 정렬 기준을 확인해 주세요.' using errcode='22023';
   end if;
+  select * into active from pajang_private.answer_window(clock_timestamp());
   select region into myregion from pajang_private.people where id=actor;
   with matches as (
     select * from pajang_private.balance_match_rows(actor)
@@ -199,10 +201,15 @@ begin
     from pajang_private.intros i
     where i.member<>actor and i.updated_at>now()-make_interval(days=>window_days)
   ), recent_answers as (
+    -- Only what another member may actually read: the moderation view plus the
+    -- publication window the rest of Pajang uses. A hidden or expired answer is
+    -- neither a snippet nor an activity date here.
     select a.person as member,to_timestamp(max(a.at)/1000.0) as at,max(a.day) as day,
       (array_agg(a.body order by a.at desc))[1] as snippet
-    from pajang_private.answers a
+    from pajang_private.visible_answers a
     where a.person<>actor and a.day>today-window_days
+      and pajang_private.answer_is_visible(a.day,a.slot,a.archived,today,active.slot,
+        a.publication_window_days,a.at)
     group by a.person
   ), activity as (
     select member,at,'balance'::text as kind,day,coalesce(snippet,'') as snippet from recent_votes
@@ -267,8 +274,12 @@ returns boolean language sql stable security definer set search_path='' as $$
         and v.day>(now() at time zone 'Asia/Seoul')::date-p_days)
     or exists(select from pajang_private.intros i
       where i.member=p_peer and i.updated_at>now()-make_interval(days=>p_days))
-    or exists(select from pajang_private.answers a
-      where a.person=p_peer and a.day>(now() at time zone 'Asia/Seoul')::date-p_days);
+    or exists(select from pajang_private.visible_answers a
+      where a.person=p_peer and a.day>(now() at time zone 'Asia/Seoul')::date-p_days
+        and pajang_private.answer_is_visible(a.day,a.slot,a.archived,
+          (now() at time zone 'Asia/Seoul')::date,
+          (select w.slot from pajang_private.answer_window(clock_timestamp()) w),
+          a.publication_window_days,a.at));
 $$;
 revoke all on function pajang_private.recent_member(uuid,integer) from public,anon,authenticated,service_role;
 
