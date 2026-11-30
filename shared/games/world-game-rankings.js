@@ -348,7 +348,7 @@ function rankingCarousel(groups,head,token,items,onChange=()=>{},onResize=()=>{}
  });resize.observe(groups);
  onResize();paint();select(index,true);
  return {
-  controls,count,move,update(){paint();fitVisibleHeight();},
+  controls,count,move,select,update(){paint();fitVisibleHeight();},
   setEnabled(value){enabled=value;paint();},
   setAutomatic(value){position.setAttribute('aria-live',value?'off':'polite');},
   dispose(){cancelAnimationFrame(resizeFrame);cancelAnimationFrame(heightFrame);events.abort();resize.disconnect();}
@@ -515,6 +515,10 @@ async function showHistory(month=null,fresh=false,focus=false){
  helpButton.setAttribute('aria-label','게임별 순위 조건 보기');helpButton.setAttribute('aria-haspopup','dialog');helpButton.setAttribute('aria-expanded','false');helpButton.title='게임별 순위 조건';
  title.append(el('h3','월별 게임순위'),helpButton);head.append(title,close);section.append(head);
  const field=el('label','','board-rank-month-field'),select=el('select','','board-rank-month');select.setAttribute('aria-label','월 선택');field.append(el('span','월 선택'),select);section.append(field);
+ const gameField=el('label','','board-rank-month-field'),gameSelect=el('select','','board-rank-month');gameSelect.setAttribute('aria-label','순위를 볼 게임 선택');
+ const prompt=el('option','게임을 선택하세요');prompt.value='';gameSelect.append(prompt);
+ for(const [id,game] of entries){const option=el('option',game.name);option.value=id;gameSelect.append(option);}
+ gameField.append(el('span','게임 선택'),gameSelect);section.append(gameField);
  const message=el('p','월별 순위를 불러오는 중…','board-rank-history-status');message.setAttribute('role','status');section.append(message);
  const groups=el('div','','board-rank-groups'),panels=[];let fitHistory=()=>{},categories=null;section.append(groups);
  for(const group of groupedEntries(entries)){
@@ -545,10 +549,16 @@ async function showHistory(month=null,fresh=false,focus=false){
    paintPage();
   }
   resize();
-  panels.push({node:panel,name:group.name,page,count:()=>pageCount,current:()=>index,go,resize,setMonth(month){tableLabel=monthName(month)+' '+group.name+' 게임별 1등';for(const {table} of tables)table.setAttribute('aria-label',tableLabel);}});
+  panels.push({node:panel,name:group.name,page,count:()=>pageCount,current:()=>index,go,resize,goToGame(id){const row=targets.get(id)?.row;const rowIndex=rows.indexOf(row);if(rowIndex>=0)go(Math.floor(rowIndex/capacity));},setMonth(month){tableLabel=monthName(month)+' '+group.name+' 게임별 1등';for(const {table} of tables)table.setAttribute('aria-label',tableLabel);}});
  }
  content.append(section);const fitting=fitRecords(targets,token);fitHistory=fitting.fit;
  categories=rankingCarousel(groups,head,token,panels,fitHistory,()=>{for(const panel of panels)panel.resize();fitHistory();});rankDispose=()=>{categories.dispose();fitting.dispose();};
+ gameSelect.onchange=()=>{
+  if(!active()||token!==request||!gameSelect.value)return;
+  const id=gameSelect.value,group=rankGroupFor(id),index=panels.findIndex(panel=>panel.node.dataset.rankGroup===group);
+  if(index>=0&&!panels[index].page.hidden){panels[index].goToGame(id);categories.select(index,true);}
+  gameSelect.value='';
+ };
  function setMonths(info,selected){
   const current=validMonth(info?.currentMonth)?info.currentMonth:rankingMonth();
   const months=[...new Set([current,selected,...(Array.isArray(info?.months)?info.months.map(item=>item.month):[])].filter(validMonth))].sort().reverse();
@@ -575,7 +585,7 @@ async function showHistory(month=null,fresh=false,focus=false){
  }catch(error){
   if(!active()||token!==request)return false;
   for(const panel of panels)panel.page.hidden=true;
-  categories.setEnabled(false);
+  categories.setEnabled(false);gameSelect.disabled=true;
   message.replaceChildren(el('span',error?.message==='history_pending'?'이 달의 순위를 보관하고 있어요. 잠시 후 다시 불러와 주세요. ':'월별 순위를 불러오지 못했어요. '));
   const retry=button('다시 불러오기',()=>{if(active()&&token===request&&!retry.disabled){retry.disabled=true;void showHistory(historyMonth,true,true);}},'board-leader-retry');message.append(retry);return false;
  }finally{if(active()&&token===request)section.setAttribute('aria-busy','false');}
