@@ -18,9 +18,12 @@ test('365 days hold one distinct question each, mixed value balances and psychol
   for(let i=1;i<catalogue.length;i++)assert.notEqual(catalogue[i].kind,catalogue[i-1].kind,`day ${i+1}`);
 });
 
-test('every question offers 2-4 short, distinct choices that fit the hero',()=>{
+test('every question offers 3-4 short, distinct choices that fit the hero',()=>{
+  const widths=catalogue.reduce((all,row)=>(all[row.choices.length]=(all[row.choices.length]??0)+1,all),{});
+  assert.deepEqual(Object.keys(widths).map(Number).sort(),[3,4],'every question is a 3-4 way balance');
+  assert.ok(widths[4]>=20,'some questions carry a fourth, less obvious side: '+JSON.stringify(widths));
   for(const row of catalogue){
-    assert.ok(2<=row.choices.length&&row.choices.length<=4,`day ${row.index} choices`);
+    assert.ok(3<=row.choices.length&&row.choices.length<=4,`day ${row.index} choices`);
     assert.equal(new Set(row.choices).size,row.choices.length,`day ${row.index} repeats a choice`);
     assert.ok(row.prompt.length>=8&&row.prompt.length<=70,`day ${row.index} prompt ${row.prompt.length}`);
     for(const choice of row.choices)

@@ -50,8 +50,8 @@ test('both boards offer 궁합순 and the feed cards carry the same badge',async
   setter.call(feedSort,'match');
   feedSort.dispatchEvent(new f.w.Event('change',{bubbles:true}));
   await wait(()=>f.calls.some(call=>call.name==='pajang_balance_feed'&&call.args.p_order==='match'));
-  await wait(()=>f.w.document.querySelectorAll('#answers .choicecard').length===2);
-  const card=f.w.document.querySelector('#answers .choicecard');
+  await wait(()=>f.w.document.querySelectorAll('#answers .choicecard:not(.mycard)').length===2);
+  const card=f.w.document.querySelector('#answers .choicecard:not(.mycard)');
   assert.match(card.querySelector('.match-badge').textContent,/가치관 80% 일치/);
   const introSort=f.w.document.querySelector('select[aria-label="자기소개 정렬"]');
   assert.deepEqual([...introSort.options].map(option=>option.textContent),['최신순','궁합순','같은 지역순']);

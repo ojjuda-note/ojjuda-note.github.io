@@ -152,6 +152,18 @@ async function run(){
     await page.waitForFunction(()=>window.balanceFixture.tally.reason==='이쪽이 더 솔직해서');
     assert.match(await page.locator('.balance-myreason').textContent(),/이쪽이 더 솔직해서/);
     await noOverflow(page,'answered hero at 390px');
+    const mine=page.locator('#answers .mycard');
+    await mine.waitFor();
+    assert.match(await mine.locator('.mine-tag').textContent(),/내 선택/);
+    assert.match(await mine.locator('.choice-badge').textContent(),new RegExp(question.choices[0]));
+    assert.match(await mine.locator('.quote').textContent(),/이쪽이 더 솔직해서/,'my one-line heart stays on my card');
+    assert.equal(await mine.locator('.sendlink').count(),0,'my own card offers no signal');
+    assert.equal((await page.locator('#answers .cardgrid .choicecard').first().getAttribute('class')),
+      'answercard choicecard mycard','my card leads the board');
+    await page.locator('#answers').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(80);
+    await noOverflow(page,'my own card at 390px');
+    await page.screenshot({path:path.join(artifacts,'feed-mine-390.png'),animations:'disabled'});
     await page.evaluate(()=>window.scrollTo(0,0));
     await page.waitForTimeout(80);
     await page.screenshot({path:path.join(artifacts,'hero-answered-390.png'),animations:'disabled'});

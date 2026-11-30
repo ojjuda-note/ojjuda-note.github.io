@@ -104,9 +104,10 @@ async function fixture(t,{day='2026-11-30',remaining=2,feed,error}={}){
   await wait(()=>w.document.querySelector('.balance-hero'));
   const q=()=>w.document.querySelector('.balance-hero h1')?.textContent;
   const choices=()=>[...w.document.querySelectorAll('.balance-hero .balance-choice')];
-  const cards=()=>[...w.document.querySelectorAll('#answers .choicecard')];
+  const cards=()=>[...w.document.querySelectorAll('#answers .choicecard:not(.mycard)')];
+  const mineCards=()=>[...w.document.querySelectorAll('#answers .mycard')];
   const chosen=index=>{const button=choices()[index];assert.ok(button,'choice '+index+' should render');button.click();return wait(()=>w.document.querySelector('.balance-results'))};
-  return {w,q,choices,cards,chosen,calls,state,tally,unknown,question,
+  return {w,q,choices,cards,mineCards,chosen,calls,state,tally,unknown,question,
     ready:()=>wait(()=>w.document.querySelector('.balance-hero h1')),
     voteCalls:()=>calls.filter(call=>call.name==='pajang_balance_vote'),
     feedCalls:()=>calls.filter(call=>call.name==='pajang_balance_feed'),
@@ -200,8 +201,34 @@ test('the feed lists the same question choices, the one-line heart and the signa
   assert.match(f.w.document.querySelector('.toast').textContent,/남은 신호 1개/);
 });
 
-test('choosing a side narrows the feed and the same badge is marked',async t=>{
-  const f=await fixture(t);
+test('my own choice stays on top of my page without an empty box or a signal link',async t=>{
+  const f=await fixture(t,{feed:[]});
+  await f.ready();
+  await wait(()=>f.w.document.querySelector('#answers .deck-empty'),'an unvoted member keeps the quiet empty board');
+  assert.equal(f.mineCards().length,0,'no card before I choose');
+  await f.chosen(0);
+  await wait(()=>f.mineCards().length===1,'my card appears once I chose');
+  const card=f.mineCards()[0];
+  assert.equal(card.getAttribute('aria-label'),'내 선택');
+  assert.match(card.querySelector('.mine-tag').textContent,/내 선택/);
+  assert.match(card.querySelector('.choice-badge').textContent,new RegExp('^내 선택A'+f.question.choices[0]));
+  assert.equal(card.querySelector('.quote.quiet').textContent,'한 줄 속마음은 남기지 않았어요.');
+  assert.equal(card.querySelector('.sendlink'),null,'my own card offers no signal');
+  assert.equal(f.w.document.querySelector('#answers .deck-empty'),null,'the big empty box steps aside for my card');
+  assert.equal(f.w.document.querySelector('#answers .cardgrid').firstElementChild,card,'my card is the first card of the board');
+  const next=f.w.document.querySelector('#answers .feed-next');
+  assert.ok(next,'one quiet line follows my card');
+  assert.match(next.textContent,/다른 사람이 고르면 이 아래로 이어져요/);
+  assert.ok(next.querySelector('.textbtn'),'the line keeps a way into the past days: '+next.textContent);
+  assert.match(next.querySelector('.textbtn').textContent,/지난 질문 보기/);
+  const chips=[...f.w.document.querySelectorAll('.balance-sides.chips button')];
+  chips[2].click();
+  await wait(()=>f.mineCards().length===0,'my card is left out under 다른 선택');
+  chips[1].click();
+  await wait(()=>f.mineCards().length===1,'내 선택 comes back under 같은 선택');
+});
+
+test('choosing a side narrows the feed and the same badge is marked',async t=>{  const f=await fixture(t);
   await f.ready();
   await f.chosen(0);
   await wait(()=>!f.w.document.querySelectorAll('.balance-sides.chips button')[1].disabled,

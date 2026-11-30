@@ -97,6 +97,10 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   const [introPeople,setIntroPeople]=useState<IntroPerson[]>([]);
   const [matchPeople,setMatchPeople]=useState<MatchPerson[]>([]);
   const [pickDays,setPickDays]=useState<PickDay[]>([]);
+  // The deck starts with the newest few days and grows on request, up to the
+  // year the answers stay published. The SQL scans older days only when asked.
+  const [pickDaysWant,setPickDaysWant]=useState(8);
+  const [pickDaysEnd,setPickDaysEnd]=useState(false);
   const [todaySlide,setTodaySlide]=useState(0);
   const pagerRef=useRef<HTMLDivElement|null>(null);
   const [messages,setMessages]=useState<Message[]>([]),[draft,setDraft]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[toast,setToast]=useState(initialStation.locationNotice||""),[net,setNet]=useState("");
@@ -202,14 +206,15 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   useEffect(()=>{
     if(tab!=="today") return;
     let closed=false;
-    void window.OjjudaGetClient().then(db=>db.rpc("pajang_pick_days",{p_days:8}))
+    void window.OjjudaGetClient().then(db=>db.rpc("pajang_pick_days",{p_days:pickDaysWant}))
       .then(({data})=>{
         if(closed||!data) return;
         const rows=Array.isArray(data.items)?data.items as PickDay[]:[];
         setPickDays(rows);
+        setPickDaysEnd(rows.length<pickDaysWant||pickDaysWant>=365);
       }).catch(()=>{});
     return()=>{closed=true;};
-  },[tab,feedRevision,s.day]);
+  },[tab,feedRevision,s.day,pickDaysWant]);
   async function readThread(id:string,replace=false){
     if(threadRead.current&&!replace)return;
     threadRead.current?.abort();
@@ -610,6 +615,8 @@ export default function StationApp({initialStation}:{initialStation:Station}){
                   <button key={key} type="button" role="tab" aria-selected={todaySlide===index}
                     id={"today-slide-tab-"+key} aria-controls={"today-slide-"+key}
                     tabIndex={todaySlide===index?0:-1} onClick={()=>goSlide(index)}>{label}</button>)}
+                {!pickDaysEnd?<button type="button" className="pager-more"
+                  onClick={()=>setPickDaysWant(value=>Math.min(365,value+20))}>지난 날 더 보기</button>:null}
               </div>
               <button type="button" className="pager-step" aria-label="다음 장" disabled={todaySlide>=pagerTabs.length-1}
                 onClick={()=>goSlide(todaySlide+1)}><I n="right" s={15}/></button>
@@ -629,10 +636,10 @@ export default function StationApp({initialStation}:{initialStation:Station}){
                 onSignal={item=>openBalanceSignal(item)} onChat={startChat}
                 onGuide={kind=>{if(kind==="past"){if(pastDayExists)goSlide(2);}else{window.scrollTo({top:0,behavior:"smooth"});}}}/>
             </section>
-            {pastDays.map(item=>
+            {pastDays.map((item,index)=>
               <section key={item.day} className="today-slide" id={"today-slide-"+item.day}
                 role="tabpanel" aria-labelledby={"today-slide-tab-"+item.day}>
-                <PickDaySlide station={s} day={item} active={tab==="today"}
+                <PickDaySlide station={s} day={item} active={tab==="today"&&todaySlide===index+2}
                   onPeople={rows=>setBalancePeople(rows.map(row=>({...row,choice:row.choice??undefined,
                     reason:row.reason??""})))}
                   onProfile={(row,day)=>day.kind==="balance"

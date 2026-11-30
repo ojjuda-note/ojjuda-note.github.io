@@ -208,6 +208,9 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
   const [order,setOrder]=useState<"latest"|"local"|"match">("latest");
   const [items,setItems]=useState<BalanceFeedItem[]>([]);
   const [meta,setMeta]=useState<{day:string;questionIndex:number;mine:{choice?:number|null};total:number;next:number|null}|null>(null);
+  // My own row is never listed by the feed. The day's payload tells whether I
+  // voted and what I wrote, so the deck can keep my card on top of my own page.
+  const [mineRow,setMineRow]=useState<BalanceChoice|null>(null);
   const [pending,setPending]=useState(false);
   const [error,setError]=useState("");
   const request=useRef(0);
@@ -234,15 +237,26 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
           if(!closed&&current===request.current) setPending(false);
         });
     }
-    reload.current=()=>read(false);
-    if(active) read(false);
-    const stop=pollWhileVisible(()=>{if(active) read(false);},60000);
+    function readMine(){
+      void rpc<BalanceDay>("pajang_balance_day",{p_day:station.day}).then(next=>{
+        if(closed||current!==request.current) return;
+        setMineRow(next.mine??null);
+      }).catch(()=>{});
+    }
+    reload.current=()=>{read(false);readMine();};
+    if(active){read(false);readMine();}
+    const stop=pollWhileVisible(()=>{if(active){read(false);readMine();}},60000);
     return ()=>{closed=true;stop();};
   },[active,gender,side,order,revision,station.day]);
 
   const question=meta?byIndex.get(meta.questionIndex):undefined;
-  const mine=meta?.mine?.choice??null;
-  const myVote=mine!==null&&mine!==undefined;
+  const mine=mineRow?.choice??meta?.mine?.choice??null;
+  const myVote=mine!==null&&mine!==undefined&&!mineRow?.skipped;
+  // 내 선택 stays on top of my own page: never under 다른 선택, and never when
+  // the gender filter leaves me out.
+  const mineVisible=myVote&&!!station.me&&!!question&&side!=="other"&&
+    (gender==="all"||!station.me.gender||station.me.gender===gender);
+  const mineLabel=question?.choices?.[mine]??`선택 ${letter(mine)}`;
 
   return <section id="answers" className="feedsection today-feed" aria-label="모두의 선택">
     <div className="sectiontitle history-head">
@@ -261,9 +275,19 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
           onClick={()=>onSide(value)}>{label}</button>)}
     </div>
     {error?<p className="notice" role="alert">{error}<button onClick={()=>reload.current()}>다시 시도</button></p>:null}
-    {pending&&!items.length?<div className="cardgrid" aria-busy="true">
+    {pending&&!items.length&&!mineVisible?<div className="cardgrid" aria-busy="true">
       {[0,1,2].map(index=><div className="answer-skeleton" key={index} aria-hidden="true"><i/><i/><i/><i/></div>)}</div>:null}
-    {!!items.length&&<div className="cardgrid" aria-busy={pending}>
+    {(mineVisible||!!items.length)&&<div className="cardgrid" aria-busy={pending}>
+      {mineVisible?<article className="answercard choicecard mycard" aria-label="내 선택">
+        <div className="person">
+          <CharacterPortrait id={station.me?.avatarId} gender={station.me?.gender}/>
+          <span><strong>{station.me?.name??"나"}</strong>
+            <small>{[station.me?.region,badges(station.me?.interest??"").name].filter(Boolean).join(" · ")}</small></span>
+        </div>
+        <span className="choice-badge same"><b className="mine-tag">내 선택</b><em>{letter(mine)}</em>{mineLabel}</span>
+        {mineRow?.reason?<p className="quote">{mineRow.reason}</p>
+          :<p className="quote quiet">한 줄 속마음은 남기지 않았어요.</p>}
+      </article>:null}
       {items.map(item=>{
         const matched=item.sent&&item.received;
         const label=question?.choices?.[item.choice]??`선택 ${letter(item.choice)}`;
@@ -287,7 +311,12 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
         </article>;
       })}
     </div>}
-    {!pending&&!items.length&&!error?<div className="empty deck-empty">
+    {!pending&&!items.length&&!error&&mineVisible?<p className="feed-next">
+      {side==="same"?"아직 나와 같은 선택을 한 사람이 없어요":"다른 사람이 고르면 이 아래로 이어져요"}
+      <span aria-hidden="true"> · </span>
+      {onGuide?<button type="button" className="textbtn" onClick={()=>onGuide("past")}>지난 질문 보기<I n="right" s={13}/></button>:null}
+    </p>:null}
+    {!pending&&!items.length&&!error&&!mineVisible?<div className="empty deck-empty">
       <span className="emptyicon" aria-hidden="true"><I n="wave" s={22}/></span>
       <h3>{side==="all"?(gender==="all"?"아직 오늘의 선택을 남긴 사람이 없어요":"선택한 조건에 맞는 회원이 없어요"):
         side==="same"?"아직 나와 같은 선택을 한 사람이 없어요":"아직 다른 선택을 한 사람이 없어요"}</h3>
