@@ -279,15 +279,20 @@ export default function AnswerHistory({active,station,revision,onProfile,onSigna
         {station.purchasingEnabled&&(station.freeRemaining??station.remaining)===0&&onBuySignals&&<button type="button" className="signal-buy" onClick={onBuySignals}>신호 더하기<I n="right" s={13}/></button>}
       </div>
     </div>
-    <div className="filterrow">
+    <div className="pj-filter-row">
       <GenderSwitch value={gender} onChange={setGender}/>
-      <div className="chips relationship-filters" aria-label="원하는 인연으로 필터">
-        <button className={filter==="all"?"sel":""} aria-pressed={filter==="all"} onClick={()=>setFilter("all")}>전체</button>
-        {relationshipIntents.map(x=><button key={x.key} className={filter===x.key?"sel":""} aria-pressed={filter===x.key} onClick={()=>setFilter(x.key)} title={x.description}>{x.shortLabel}</button>)}
-      </div>
-      <label className="sort"><select aria-label="답변 정렬" value={order} onChange={e=>setOrder(e.target.value as Order)}>
-        <option value="recommend">대표 취향순</option><option value="latest">최신순</option><option value="local">같은 지역순</option>
-      </select><I n="chevron" s={13}/></label>
+      <details className="pj-filter-sheet">
+      <summary><I n="discover" s={13}/><span>답변 고르기</span><b>{filter==="all"?"모든 인연":relationshipIntents.find(x=>x.key===filter)?.shortLabel??"모든 인연"} · {order==="recommend"?"대표 취향순":order==="latest"?"최신순":"같은 지역순"}</b><I n="chevron" s={12}/></summary>
+      <div className="pj-filter-body"><div className="filterrow">
+        <div className="chips relationship-filters" aria-label="원하는 인연으로 필터">
+          <button className={filter==="all"?"sel":""} aria-pressed={filter==="all"} onClick={()=>setFilter("all")}>전체</button>
+          {relationshipIntents.map(x=><button key={x.key} className={filter===x.key?"sel":""} aria-pressed={filter===x.key} onClick={()=>setFilter(x.key)} title={x.description}>{x.shortLabel}</button>)}
+        </div>
+        <label className="sort"><select aria-label="답변 정렬" value={order} onChange={e=>setOrder(e.target.value as Order)}>
+          <option value="recommend">대표 취향순</option><option value="latest">최신순</option><option value="local">같은 지역순</option>
+        </select><I n="chevron" s={13}/></label>
+      </div></div>
+      </details>
     </div>
     {result.loading&&result.total===null&&<span className="answer-sr" role="status">답변을 불러오고 있어요.</span>}
     <div className="cardgrid" aria-busy={result.loading}>

@@ -26,27 +26,22 @@ function bearingLabel(person: LocatedPerson) {
 
 function Grid({heading}:{heading:number}){
   return <svg aria-hidden="true" className="radar-grid" viewBox="0 0 400 400">
-    <defs>
-      <radialGradient id="scope-glow"><stop offset="0" stopColor="#f6f7ea"/><stop offset="1" stopColor="#dfe9d6"/></radialGradient>
-      <linearGradient id="scope-sweep" gradientUnits="userSpaceOnUse" x1="40.7" y1="96.5" x2="110.8" y2="32.2"><stop stopColor="#b9cea1" stopOpacity=".06"/><stop offset="1" stopColor="#82a07a" stopOpacity=".58"/></linearGradient>
-    </defs>
-    <circle cx="200" cy="200" r="196" fill="url(#scope-glow)"/>
+    <circle cx="200" cy="200" r="196" fill="#FBFAF7"/>
     <g className="radar-compass" transform={`rotate(${-heading} 200 200)`}>
-      {Array.from({length:60},(_,i)=><line key={i} x1="200" y1="4" x2="200" y2={i%5===0?"12":"8"}
-        transform={`rotate(${i*6} 200 200)`} stroke="#8b9c83" strokeOpacity={i%5===0?".8":".45"}/>)}
-      {[0,45,90,135].map(deg=><line key={deg} x1="17" y1="200" x2="383" y2="200" transform={`rotate(${deg} 200 200)`} stroke="#859b79" strokeOpacity=".23" strokeWidth=".9"/>)}
-      <path d="m200 3 -3.5 8 h7 Z" fill="#a56962"/>
+      {Array.from({length:60},(_,i)=><line key={i} x1="200" y1="4" x2="200" y2={i%5===0?"11":"8"}
+        transform={`rotate(${i*6} 200 200)`} stroke="#D8D2C7" strokeOpacity={i%5===0?"1":".6"}/>)}
+      {[0,45,90,135].map(deg=><line key={deg} x1="17" y1="200" x2="383" y2="200" transform={`rotate(${deg} 200 200)`} stroke="#E8E4DC" strokeWidth=".9"/>)}
+      <path d="m200 3 -3.5 8 h7 Z" fill="#3A5A6B"/>
     </g>
     <g className="radar-sweep">
-      <path d="M200 200 L40.7 96.5 A190 190 0 0 1 110.8 32.2 Z" fill="url(#scope-sweep)"/>
-      <path d="M200 200 L110.8 32.2" stroke="#78936d" strokeOpacity=".63" strokeWidth="1.3"/>
+      <path d="M200 200 L110.8 32.2" stroke="#3A5A6B" strokeOpacity=".28" strokeWidth="1"/>
     </g>
-    {bands.map(b=><g key={b.limit}><circle cx="200" cy="200" r={b.ring} fill="none" stroke="#9aab90" strokeOpacity=".49" strokeWidth="1"/>
-      <text x="200" y={200-b.ring+(b.limit===15?23:11)} textAnchor="middle" fill="#52664c" fontSize="10" fontWeight="650" stroke="#eef2e6" strokeWidth="3" paintOrder="stroke">{b.limit}km</text></g>)}
-    <g className="radar-bearings" textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="700" stroke="#edf2e7" strokeWidth="3" paintOrder="stroke" pointerEvents="none">
+    {bands.map(b=><g key={b.limit}><circle cx="200" cy="200" r={b.ring} fill="none" stroke="#E8E4DC" strokeWidth="1"/>
+      <text x="200" y={200-b.ring+(b.limit===15?23:11)} textAnchor="middle" fill="#A8A49C" fontSize="10" fontWeight="500" stroke="#FBFAF7" strokeWidth="3" paintOrder="stroke">{b.limit}km</text></g>)}
+    <g className="radar-bearings" textAnchor="middle" dominantBaseline="central" fontSize="12" fontWeight="600" stroke="#FBFAF7" strokeWidth="3" paintOrder="stroke" pointerEvents="none">
       {compassDirections.map((label,i)=>{
         const {x,y}=radarPosition(i*45,heading,184);
-        return <text key={label} x={x+"%"} y={y+"%"} fill={i===0?"#874448":"#40593d"}>{label}</text>;
+        return <text key={label} x={x+"%"} y={y+"%"} fill={i===0?"#3A5A6B":"#75797C"}>{label}</text>;
       })}
     </g>
   </svg>;
