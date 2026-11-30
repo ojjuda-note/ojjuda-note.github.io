@@ -252,7 +252,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     currentRoute.current=routeKey;
     if(scrollTarget.current==="answers" && tab==="today"){
       setFeedTab("balance");
-      document.getElementById("answers")?.scrollIntoView({block:"start"});
+      document.getElementById("today-deck")?.scrollIntoView({block:"start"});
     }
     else window.scrollTo(0,restoredScroll.current??scrollPositions.current.get(routeKey)??0);
     restoredScroll.current=null;
@@ -555,8 +555,11 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     }
     if(currentPeer.current===peerId){followChat.current=true;void readThread(peerId,true);}
   }
+  // The top of the screen (today's balance·psychology) never moves: only this
+  // deck of members, today's choices and past days slides sideways.
   const pastDays=pickDays.filter(item=>item.day!==s.day);
-  const pagerTabs:[string,string][]=[["match","활동 회원(궁합순)"],["question","오늘 질문"],
+  const pastDayExists=pastDays.length>0;
+  const pagerTabs:[string,string][]=[["match","활동 회원(궁합순)"],["today","오늘 선택"],
     ...pastDays.map(item=>[item.day,dayLabel(item.day,s.day)] as [string,string])];
   function goSlide(index:number){
     const next=Math.max(0,Math.min(pagerTabs.length-1,index));
@@ -571,7 +574,8 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     if(index!==todaySlide)setTodaySlide(index);
   }
   function goAnswers(){
-    setTimeout(()=>document.getElementById("answers")?.scrollIntoView({block:"start"}),0);
+    setFeedTab("balance");
+    setTimeout(()=>document.getElementById("today-deck")?.scrollIntoView({block:"start"}),0);
   }
   const modalTitle=modal?({answer:answerTitle,historyAnswer:"답변 수정",pastQuestions:"지난 질문",pastAnswer:"지난 질문에 답변하기",suggestion:"이 질문 어때요?",signal:"신호 보내기",buySignals:"추가 신호 구매",result:"신호 상태",setup:"회원 프로필 만들기",edit:"내 프로필 수정",channels:"채널 선택",help:"파장 이용 안내",block:"프로필 차단",delete:"파장 기록 삭제",person:"상대 프로필",privateProfile:"내 프로필 수정",privatePhotos:"교환용 사진",answers:"내가 남긴 답변",logout:"로그아웃",withdraw:"오쭈다 회원탈퇴"}[modal.kind]):"";
   return <AnswerLikesProvider key={s.authenticated?me?.id:"guest"} owner={me?.id??""}><div className="station-layout">
@@ -580,26 +584,6 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     {(net||threadError)&&<div className="notice" role="status">{net||threadError}<button onClick={()=>{void refresh();if(thread)void readThread(thread);}}>다시 연결</button></div>}
     {tab==="radar"&&<><button className="return-today" onClick={()=>go("today")}><I n="back" s={15}/>오늘</button><NearbyRadar station={s} sample={false} autoLocation={autoLocation} onLocationChange={cancelAutoLocation} onProfile={openNearbyProfile} onJoin={()=>location.assign("./")} onSettings={async (cell,accountId)=>Boolean(await act(cell?"radar-enable":"radar-disable",cell?{...cell,consent:true,shareBearing:true,accountId,locationVersion:s.locationVersion}:{accountId,locationVersion:s.locationVersion},true))}/></>}
     {visitedToday&&<div className="today-page" hidden={tab!=="today"}>
-      <nav className="today-pager-bar" aria-label="오늘의 파장 장 넘기기">
-        <button type="button" className="pager-step" aria-label="이전 장" disabled={todaySlide===0}
-          onClick={()=>goSlide(todaySlide-1)}><I n="back" s={15}/></button>
-        <div className="pager-tabs" role="tablist">
-          {pagerTabs.map(([key,label],index)=>
-            <button key={key} type="button" role="tab" aria-selected={todaySlide===index}
-              id={"today-slide-tab-"+key} aria-controls={"today-slide-"+key}
-              tabIndex={todaySlide===index?0:-1} onClick={()=>goSlide(index)}>{label}</button>)}
-        </div>
-        <button type="button" className="pager-step" aria-label="다음 장" disabled={todaySlide>=pagerTabs.length-1}
-          onClick={()=>goSlide(todaySlide+1)}><I n="right" s={15}/></button>
-      </nav>
-      <div className="today-pager" ref={pagerRef} onScroll={onPagerScroll}>
-      <section className="today-slide" id="today-slide-match" role="tabpanel" aria-labelledby="today-slide-tab-match">
-        <MatchPeopleFeed station={s} active={tab==="today"} revision={feedRevision}
-          onPeople={setMatchPeople}
-          onProfile={item=>open({kind:"person",peer:item.id,match:{text:item.activity?.text??""}})}
-          onSignal={openMatchSignal} onChat={startChat} onNext={()=>goSlide(1)}/>
-      </section>
-      <section className="today-slide" id="today-slide-question" role="tabpanel" aria-labelledby="today-slide-tab-question">
       <BalanceHero station={s} active={tab==="today"} onToast={setToast}
         onBuySignals={()=>open({kind:"buySignals"})}
         onPastQuestions={()=>open({kind:"pastQuestions",pastOwner:me?.id})}
@@ -607,8 +591,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
         onNearby={()=>go("radar")}
         onVoted={choice=>{setFeedRevision(value=>value+1);if(choice===null)setFeedSide("all");}}
         onSetup={()=>open({kind:"setup"})}
-        onShowSide={side=>{setFeedTab("balance");setFeedSide(side);goSlide(1);
-          goAnswers();}}/>
+        onShowSide={side=>{setFeedSide(side);goSlide(1);goAnswers();}}/>
       <div className="today-columns">
         <div className="today-feed-col">
           <div className="feed-tabs" role="tablist" aria-label="오늘의 파장">
@@ -619,11 +602,48 @@ export default function StationApp({initialStation}:{initialStation:Station}){
           </div>
           <div className="feed-panel" id="feed-panel-balance" role="tabpanel" aria-labelledby="feed-tab-balance"
             hidden={feedTab!=="balance"}>
-            <BalanceFeed station={s} active={tab==="today"&&feedTab==="balance"} revision={feedRevision}
-              side={feedSide} onSide={setFeedSide}
-              onToast={setToast} onPeople={setBalancePeople}
-              onProfile={item=>open({kind:"person",peer:item.id,balance:{choice:item.choice,reason:item.reason}})}
-              onSignal={item=>openBalanceSignal(item)} onChat={startChat}/>
+            <nav className="today-pager-bar" aria-label="모두의 선택 장 넘기기">
+              <button type="button" className="pager-step" aria-label="이전 장" disabled={todaySlide===0}
+                onClick={()=>goSlide(todaySlide-1)}><I n="back" s={15}/></button>
+              <div className="pager-tabs" role="tablist">
+                {pagerTabs.map(([key,label],index)=>
+                  <button key={key} type="button" role="tab" aria-selected={todaySlide===index}
+                    id={"today-slide-tab-"+key} aria-controls={"today-slide-"+key}
+                    tabIndex={todaySlide===index?0:-1} onClick={()=>goSlide(index)}>{label}</button>)}
+              </div>
+              <button type="button" className="pager-step" aria-label="다음 장" disabled={todaySlide>=pagerTabs.length-1}
+                onClick={()=>goSlide(todaySlide+1)}><I n="right" s={15}/></button>
+            </nav>
+            <div className="today-pager" id="today-deck" ref={pagerRef} onScroll={onPagerScroll}>
+            <section className="today-slide" id="today-slide-match" role="tabpanel" aria-labelledby="today-slide-tab-match">
+              <MatchPeopleFeed station={s} active={tab==="today"} revision={feedRevision}
+                onPeople={setMatchPeople}
+                onProfile={item=>open({kind:"person",peer:item.id,match:{text:item.activity?.text??""}})}
+                onSignal={openMatchSignal} onChat={startChat} onNext={()=>goSlide(1)}/>
+            </section>
+            <section className="today-slide" id="today-slide-today" role="tabpanel" aria-labelledby="today-slide-tab-today">
+              <BalanceFeed station={s} active={tab==="today"} revision={feedRevision}
+                side={feedSide} onSide={setFeedSide}
+                onToast={setToast} onPeople={setBalancePeople}
+                onProfile={item=>open({kind:"person",peer:item.id,balance:{choice:item.choice,reason:item.reason}})}
+                onSignal={item=>openBalanceSignal(item)} onChat={startChat}
+                onGuide={kind=>{if(kind==="past"){if(pastDayExists)goSlide(2);}else{window.scrollTo({top:0,behavior:"smooth"});}}}/>
+            </section>
+            {pastDays.map(item=>
+              <section key={item.day} className="today-slide" id={"today-slide-"+item.day}
+                role="tabpanel" aria-labelledby={"today-slide-tab-"+item.day}>
+                <PickDaySlide station={s} day={item} active={tab==="today"}
+                  onPeople={rows=>setBalancePeople(rows.map(row=>({...row,choice:row.choice??undefined,
+                    reason:row.reason??""})))}
+                  onProfile={(row,day)=>day.kind==="balance"
+                    ?open({kind:"person",peer:row.id,balance:{choice:row.choice??0,reason:row.reason??"",
+                      day:day.day,signalable:day.mine?.choice!=null}})
+                    :open({kind:"person",peer:row.id,answer:deckAnswer(row,day)})}
+                  onBalanceSignal={(row,day)=>openBalanceSignal({...row,day:day.day,
+                    signalable:day.mine?.choice!=null})}
+                  onChat={startChat}/>
+              </section>)}
+            </div>
           </div>
           <div className="feed-panel" id="feed-panel-intro" role="tabpanel" aria-labelledby="feed-tab-intro"
             hidden={feedTab!=="intro"}>
@@ -641,22 +661,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
           <button className="rail-near" onClick={()=>go("radar")}><strong>내 주변</strong><span>가까운 곳에서 남긴 답변</span><b>레이더 보기<I n="arrow" s={16}/></b><i aria-hidden="true"/></button>
         </aside>
       </div>
-      </section>
-      {pickDays.filter(item=>item.day!==s.day).map(item=>
-        <section key={item.day} className="today-slide" id={"today-slide-"+item.day}
-          role="tabpanel" aria-labelledby={"today-slide-tab-"+item.day}>
-          <PickDaySlide station={s} day={item} active={tab==="today"}
-            onPeople={rows=>setBalancePeople(rows.map(row=>({...row,choice:row.choice??undefined,
-              reason:row.reason??""})))}
-            onProfile={(row,day)=>day.kind==="balance"
-              ?open({kind:"person",peer:row.id,balance:{choice:row.choice??0,reason:row.reason??"",
-                day:day.day,signalable:day.mine?.choice!=null}})
-              :open({kind:"person",peer:row.id,answer:deckAnswer(row,day)})}
-            onBalanceSignal={(row,day)=>openBalanceSignal({...row,day:day.day,
-              signalable:day.mine?.choice!=null})}
-            onChat={startChat}/>
-        </section>)}
-      </div></div>}
+    </div>}
     {tab==="inbox"&&<section className="innerpage inbox-page">
       <div className="channel-heading"><h1>마음함</h1></div>
       <div className="seg">{(["received","sent"] as const).map(key=><button key={key} aria-pressed={inbox===key} className={inbox===key?"on":""} onClick={()=>setInbox(key)}>{key==="received"?"받은 신호 "+waiting.length:"보낸 신호 "+sent.length}</button>)}</div>

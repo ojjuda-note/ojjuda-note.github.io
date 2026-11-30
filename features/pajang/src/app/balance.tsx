@@ -198,9 +198,12 @@ type FeedProps = {
   onProfile:(person:BalanceFeedItem)=>void;
   onSignal:(person:BalanceFeedItem)=>void;
   onChat:(id:string)=>void;
+  // A quiet day is not a locked day: the empty board points to today's question
+  // and to the past questions instead of ending in a blank box.
+  onGuide?:(kind:"today"|"past")=>void;
 };
 
-export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeople,onProfile,onSignal,onChat}:FeedProps){
+export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeople,onProfile,onSignal,onChat,onGuide}:FeedProps){
   const [gender,setGender]=useState<Gender>("all");
   const [order,setOrder]=useState<"latest"|"local"|"match">("latest");
   const [items,setItems]=useState<BalanceFeedItem[]>([]);
@@ -284,10 +287,18 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
         </article>;
       })}
     </div>}
-    {!pending&&!items.length&&!error?<div className="empty">
+    {!pending&&!items.length&&!error?<div className="empty deck-empty">
       <span className="emptyicon" aria-hidden="true"><I n="wave" s={22}/></span>
       <h3>{side==="all"?(gender==="all"?"아직 오늘의 선택을 남긴 사람이 없어요":"선택한 조건에 맞는 회원이 없어요"):
         side==="same"?"아직 나와 같은 선택을 한 사람이 없어요":"아직 다른 선택을 한 사람이 없어요"}</h3>
+      {side==="all"&&gender==="all"?<>
+        <p>{myVote?"첫 번째 선택이 되었어요. 다른 사람이 고르면 여기에 이어져요.":"답을 고르지 않아도 언제든 둘러볼 수 있어요. 내 선택을 남기면 같은 선택·다른 선택을 나눠 볼 수 있어요."}</p>
+        <div className="deck-empty-actions">
+          {!myVote&&onGuide?<button type="button" className="secondary" onClick={()=>onGuide("today")}>
+            오늘 질문에 답하기<I n="arrow" s={15}/></button>:null}
+          {onGuide?<button type="button" className="textbtn" onClick={()=>onGuide("past")}>지난 질문 보기<I n="right" s={15}/></button>:null}
+        </div>
+      </>:null}
     </div>:null}
     {meta?.next!=null&&<button className="secondary history-more" disabled={pending}
       onClick={()=>{const offset=meta.next??0;

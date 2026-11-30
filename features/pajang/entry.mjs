@@ -1,4 +1,4 @@
-import {call, client, sameMember, requireMember, showGate, answeredRound} from './member.mjs?v=20261127-service-fixes1';
+import {call, client, sameMember, requireMember, showGate} from './member.mjs?v=20261201-anytime-entry1';
 import {enhanceGuestGate} from './entry-design.mjs?v=20261129-public-paint1';
 import {themeFor, interests} from './questions.mjs?v=20261120-question-copy1';
 import {maskedTextLength,textInputMaxLength} from '../../shared/content/text-length.mjs';
@@ -24,7 +24,7 @@ if (Object.hasOwn(destinations,next)) {
 let handoff;
 let program;
 let openProgram;
-const loadStation=()=>import('./load-station.mjs?v=20261127-service-fixes1');
+const loadStation=()=>import('./load-station.mjs?v=20261201-anytime-entry1');
 let leaveEntry=()=>{};
 function enterMain(destination = main, savedStation) {
   if (window.top !== window) {
@@ -50,7 +50,7 @@ function enterMain(destination = main, savedStation) {
     // stays on index.html, so it has to bring the sheet and its body scope here.
     const v3=document.createElement('link');
     v3.rel='stylesheet';
-    v3.href='./member-v3.css?v=20261130-match-percent1';
+    v3.href='./member-v3.css?v=20261201-bottom-deck1';
     const v3Anchor=document.querySelector('link[href*="entry-design.css"]');
     if(v3Anchor)v3Anchor.after(v3);else document.head.append(v3);
     document.body.classList.add('pj3');
@@ -146,7 +146,7 @@ async function start(firstEntry) {
   let mode = 'answer';
 
   function paint() {
-    $('slot-label').textContent = (entry.slot === 'am' ? '오전' : '오후') + ' 질문';
+    $('slot-label').textContent = '오늘의 질문';
     const theme=entry.question??themeFor(entry.day,entry.slot);
     $('entry-question').textContent=theme.q.join(' ');
     radar?.setQuestion(theme);
@@ -170,9 +170,9 @@ async function start(firstEntry) {
         $('join-fields').disabled = true;
         $('join-fields').hidden = true;
       }
-      if (entry.day !== current.day || entry.slot !== current.slot) {
+      if (entry.day !== current.day) {
         mine.value = '';
-        status.textContent = '새 시간대의 질문이 열렸어요.';
+        status.textContent = '새 질문이 열렸어요.';
       }
       entry = current;
       paint();
@@ -297,8 +297,7 @@ async function confirmPublicVisit() {
   return false;
 }
 
-let entryAction;
-let entry = await confirmPublicVisit() ? null : await requireMember(user => entryAction=answeredRound()===user?'state':'entry', db=>{
+let entry = await confirmPublicVisit() ? null : await requireMember('state', db=>{
   // Warm the private program once the server authorizes this account.
   const ready=new Promise(resolve=>{openProgram=resolve;});
   for(const template of document.querySelectorAll('template[data-pajang-member-asset]')) {
@@ -307,20 +306,18 @@ let entry = await confirmPublicVisit() ? null : await requireMember(user => entr
   program=ready.then(loadStation).then(({prepareProgram})=>prepareProgram(db));
   program.catch(()=>{program=undefined;});
 }, result=>{
-  // The entry form only needs the private program when it opens the main screen.
-  const needed=entryAction==='state'
-    ? result?.authenticated&&(result.me?.body||view==='feed')
-    : result?.body||(view==='feed'&&result?.joined);
-  if(needed)openProgram?.();
+  // The station is the member screen itself; today's question waits inside it.
+  if(result?.authenticated)openProgram?.();
 });
 if (entry) {
   try {
-    if(entryAction==='state' && entry.authenticated && (entry.me?.body || view==='feed')) {
+    // One question a day is answered in the station, not at the door: a member
+    // enters and reads every board whether today's question is answered or not.
+    if (entry.authenticated) {
       await enterMain(view==='feed'?feed:main,entry);
     } else {
-      // A round or membership can change since the routing hint was recorded.
-      if(entryAction==='state')entry=await call('entry');
-      await start(entry);
+      // A first visit still needs the nickname and consent form.
+      await start(await call('entry'));
     }
   }
   catch { showGate('질문을 불러오지 못했어요. 잠시 후 다시 열어 주세요.'); }

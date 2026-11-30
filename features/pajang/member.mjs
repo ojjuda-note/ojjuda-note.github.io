@@ -1,17 +1,4 @@
 let verifiedUser;
-const resumeKey='pajang:answered-round';
-export function answeredRound(){
-  try{
-    const hint=JSON.parse(sessionStorage.getItem(resumeKey));
-    if(hint?.until>Date.now()&&typeof hint.user==='string')return hint.user;
-  }catch{/* Storage is optional. */}
-}
-function rememberRound(user,answered,nextAt){
-  try{
-    if(answered)sessionStorage.setItem(resumeKey,JSON.stringify({user,until:Date.parse(nextAt)}));
-    else sessionStorage.removeItem(resumeKey);
-  }catch{/* Routing still works with storage disabled. */}
-}
 export async function sameMember(db) {
   const expected=verifiedUser;
   if(!expected)return false;
@@ -82,7 +69,6 @@ export async function requireMember(action='entry',onSession,onResult) {
     const {data:{subscription}}=db.auth.onAuthStateChange((_event,current)=>{
       if(!current||current.user?.id!==expected||current.user.is_anonymous){
         changed=true;verifiedUser=undefined;
-        rememberRound(expected,false);
         showGate('회원 정보를 다시 확인하고 있어요.');
         if(!current)(window.top||window).location.replace('/features/pajang/');
         else location.reload();
@@ -107,7 +93,6 @@ export async function requireMember(action='entry',onSession,onResult) {
         if(changed)return;
         if(entry.error||!entry.data)throw entry.error||Error('missing_member_response');
         verifiedUser=user.id;
-        rememberRound(user.id,false);
         return {joined:false};
       }
       throw result.error;
@@ -116,7 +101,6 @@ export async function requireMember(action='entry',onSession,onResult) {
     verifiedUser=user.id;
     onSession?.(db);
     onResult?.(result.data);
-    rememberRound(user.id,action==='state'?result.data?.me?.body:result.data?.body,result.data?.nextAt);
     if(changed)return;
     return result.data;
   }catch(e){

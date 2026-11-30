@@ -386,10 +386,9 @@ function bundleEntry() {
           export const client=async()=>window.entryFixture.db;
           export const call=(...args)=>window.entryFixture.call(...args);
           export const sameMember=async()=>true;
-          export const answeredRound=()=>undefined;
           export const showGate=message=>{throw Error(message);};
-          export async function requireMember(choose,onClient,onResult){
-            choose('auth-member');onClient(window.entryFixture.db);onResult(window.entryFixture.entry);
+          export async function requireMember(action,onClient,onResult){
+            onClient(window.entryFixture.db);onResult(window.entryFixture.entry);
             return window.entryFixture.entry;
           }
         ` : filename === './load-station.mjs' ? `
@@ -402,7 +401,7 @@ function bundleEntry() {
   }).then(result => result.outputFiles[0].text);
 }
 
-for (const scenario of [{joined:false,view:'write',action:'join'},{joined:true,view:'write',action:'answer'},{joined:false,view:'feed',action:'participate'}])
+for (const scenario of [{joined:false,view:'write',action:'join'},{joined:false,view:'feed',action:'participate'}])
   test(`entry ${scenario.action} hands off canonical masks after a recoverable network failure`, async t => {
     const dom = new JSDOM(await fs.readFile(path.join(feature,'index.html'),'utf8'),{
       url:'https://content.test/features/pajang/?view='+scenario.view,runScripts:'outside-only',pretendToBeVisual:true,
@@ -416,7 +415,8 @@ for (const scenario of [{joined:false,view:'write',action:'join'},{joined:true,v
       db:{auth:{getSession:async()=>({data:{session:{user:{id:'auth-member'}}}})}},
       calls:[],handoffs:[],reject:true,
       async call(action,data){
-        state.calls.push({action,data:copy(data)});
+        state.calls.push({action,data:copy(data??{})});
+        if(action==='entry')return state.entry;
         if(state.reject)throw Object.assign(new w.Error(networkError.message),{code:networkError.code});
         return {authenticated:true,me:{id:'member-one',name:mask(data.name||'보리'),body:mask(data.body||'')}};
       },
@@ -443,14 +443,43 @@ for (const scenario of [{joined:false,view:'write',action:'join'},{joined:true,v
     assert.equal(mine.value,'작성 중인 답변');
     assert.equal(form.hidden,false);assert.equal(document.querySelector('#welcome').hidden,false);
     assert.equal(form.querySelector('[type="submit"]').disabled,false);
-    assert.deepEqual(state.handoffs,[]);assert.equal(state.calls[0].action,scenario.action);
+    assert.deepEqual(state.handoffs,[]);const writes=state.calls.filter(item=>item.action!=='entry');
+    assert.equal(writes.length,1);assert.equal(writes[0].action,scenario.action);
     if(!scenario.joined){assert.equal(form.elements.namedItem('name').value,'새 금칙');assert.equal(form.elements.consent.checked,true);}
     state.reject=false;mine.value='수정한 금칙 답변';form.requestSubmit();
     await wait(()=>document.querySelector('link[rel="stylesheet"][href*="station.css"]'));
     document.querySelector('link[rel="stylesheet"][href*="station.css"]').dispatchEvent(new w.Event('load'));
     await wait(()=>state.handoffs.length===1);
-    assert.equal(state.calls.length,2);
-    assert.equal(state.calls[1].data.body,scenario.view==='feed'?undefined:'수정한 금칙 답변');
+    const sent=state.calls.filter(item=>item.action!=='entry');
+    assert.equal(sent.length,2);
+    assert.equal(sent[1].data.body,scenario.view==='feed'?undefined:'수정한 금칙 답변');
     assert.equal(state.handoffs[0].me.body,scenario.view==='feed'?'':'수정한 ❤️❤️ 답변');
     assert.equal(state.handoffs[0].me.name,scenario.joined?'보리':'새 ❤️❤️');
   });
+
+
+// One question a day is answered inside the station. A member who has not
+// answered today never meets the door form again.
+test('a joined member without today\'s answer enters the station instead of the door form', async t => {
+  const dom = new JSDOM(await fs.readFile(path.join(feature,'index.html'),'utf8'),{
+    url:'https://content.test/features/pajang/?view=write',runScripts:'outside-only',pretendToBeVisual:true,
+  });
+  const w = dom.window, document = w.document;
+  t.after(() => {w.dispatchEvent(new w.Event('pagehide'));w.close();});
+  w.scrollTo=()=>{};
+  w.fetch=async url=>{assert.match(url,/regions\.json/);return {ok:true,json:async()=>({})};};
+  const state = w.entryFixture = {
+    entry:{authenticated:true,joined:true,body:'',nickname:'보리',day:'2026-12-01',slot:'pm',
+      nextAt:new Date(Date.now()+3600000).toISOString(),question:{id:9,q:['오늘의 질문'],answers:[]}},
+    db:{auth:{getSession:async()=>({data:{session:{user:{id:'auth-member'}}}})}},
+    calls:[],handoffs:[],
+    async call(action,data){state.calls.push({action,data:copy(data)});throw Error('the station needs no entry write');},
+  };
+  // The station hand-off keeps its own style promise open here, so the door
+  // state is read right after the routing decision instead of awaiting it.
+  void w.eval('(async()=>{\n'+await bundleEntry()+'\n})()').catch(()=>{});
+  await new Promise(resolve=>setTimeout(resolve,50));
+  assert.equal(document.querySelector('#welcome').hidden,true,'the door form stays closed');
+  assert.equal(document.querySelector('#answer-form').hidden,true);
+  assert.deepEqual(state.calls,[],'no answer or join request is made to read the station');
+});

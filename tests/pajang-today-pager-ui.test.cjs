@@ -2,26 +2,67 @@ const assert=require('node:assert/strict');
 const test=require('node:test');
 const {wait,fixture}=require('./pajang-today-fixture.cjs');
 
-test('the page bar moves between the member board, today\'s question and past days',async t=>{
+// The top of the today screen never moves: today's balance·psychology question
+// and its quiet links stay above, and only the deck under 모두의 선택 slides.
+test('the hero stays above while only the bottom deck turns its pages',async t=>{
   const f=await fixture(t);
   await wait(()=>f.cards().length===2);
   await wait(()=>f.tabs().length===4,'the deck adds one page per past day');
   assert.equal(f.slides().length,4);
-  const [memberTab,questionTab,yesterdayTab,questionDayTab]=f.tabs();
+
+  const [memberTab,todayTab,yesterdayTab,questionDayTab]=f.tabs();
   assert.equal(memberTab.textContent,'활동 회원(궁합순)');
-  assert.equal(questionTab.textContent,'오늘 질문');
+  assert.equal(todayTab.textContent,'오늘 선택');
   assert.equal(yesterdayTab.textContent,'어제');
   assert.match(questionDayTab.textContent,/^11\.28 \(/);
   assert.equal(memberTab.getAttribute('aria-selected'),'true');
+
+  const hero=f.w.document.querySelector('.balance-hero');
+  assert.ok(hero,'today\'s question is on the screen');
+  assert.equal(hero.closest('.today-pager'),null,'the hero is not part of the swipe track');
+  assert.equal(hero.closest('.today-slide'),null);
+  assert.equal(f.w.document.querySelectorAll('.today-pager').length,1,'one swipe track for the deck');
   assert.equal(f.w.document.querySelector('.pager-step[aria-label="이전 장"]').disabled,true);
-  questionTab.click();
-  await wait(()=>questionTab.getAttribute('aria-selected')==='true');
-  assert.equal(memberTab.getAttribute('aria-selected'),'false');
+
+  todayTab.click();
+  await wait(()=>todayTab.getAttribute('aria-selected')==='true');
   assert.equal(f.w.document.querySelector('.pager-step[aria-label="이전 장"]').disabled,false);
-  assert.ok(f.w.document.querySelector('#today-slide-question .balance-hero'),
-    'the question slide keeps the hero in place');
+  assert.equal(f.w.document.querySelector('.balance-hero'),hero,'the hero does not move with the page');
+  const answers=f.w.document.querySelector('#today-slide-today #answers');
+  assert.ok(answers,'오늘 선택 is its own page under the tabs');
+  await wait(()=>f.w.document.querySelectorAll('#today-slide-today .choicecard').length===2);
+
   f.w.document.querySelector('.pager-step[aria-label="이전 장"]').click();
   await wait(()=>memberTab.getAttribute('aria-selected')==='true');
+  assert.equal(f.w.document.querySelector('.balance-hero'),hero);
+});
+
+// Midnight with today's question still unanswered must not lock a single page:
+// the choices are offered, every past day stays readable and 자기소개 opens.
+test('a member who has not answered today keeps every page open',async t=>{
+  const f=await fixture(t,{quiet:true});
+  await wait(()=>f.cards().length===2);
+  await wait(()=>f.tabs().length===4);
+
+  assert.equal(f.state.me.body,undefined,'the fixture member has not answered today');
+  assert.ok(f.w.document.querySelector('.balance-hero .balance-choice'),'the choices are ready to answer');
+  assert.equal(f.w.document.querySelector('.balance-hero .notice'),null);
+  assert.equal(f.slides().length,4);
+
+  const quiet=f.w.document.querySelector('#today-slide-today .deck-empty');
+  assert.ok(quiet,'an empty today is explained instead of left blank');
+  assert.doesNotMatch(quiet.textContent,/답해야|잠겼|볼 수 없/);
+  assert.equal(quiet.querySelectorAll('button').length,2,'the empty day points to the question and the past days');
+
+  quiet.querySelectorAll('button')[1].click();
+  await wait(()=>f.tabs()[2].getAttribute('aria-selected')==='true','지난 질문 보기 turns to a past day');
+  const day=f.w.document.querySelector('#today-slide-2026-11-29');
+  await wait(()=>day.querySelectorAll('.answercard').length===1);
+
+  f.w.document.querySelector('#feed-tab-intro').click();
+  await wait(()=>f.w.document.querySelector('#feed-panel-intro').hidden===false);
+  assert.equal(f.w.document.querySelector('#feed-panel-balance').hidden,true);
+  assert.equal(f.state.me.body,undefined);
 });
 
 test('a past day page shows its own question, tally and answers without a second swipe track',async t=>{
@@ -40,13 +81,14 @@ test('a past day page shows its own question, tally and answers without a second
   assert.match(card.querySelector('.choice-badge').textContent,/^B/);
   assert.equal(day.querySelectorAll('.today-pager, .balance-deck-track').length,0,
     'a day page never nests another horizontal swipe track');
-  assert.equal(f.w.document.querySelectorAll('.today-pager').length,1,'one page track for the whole today screen');
+  assert.equal(f.w.document.querySelectorAll('.today-pager').length,1,'one page track for the whole deck');
 
   f.tabs()[3].click();
   await wait(()=>f.tabs()[3].getAttribute('aria-selected')==='true');
   const older=f.w.document.querySelector('#today-slide-2026-11-28');
   await wait(()=>older.querySelectorAll('.answercard').length===1);
   assert.match(older.querySelector('.deck-question').textContent,/연인과 다툰 날/);
+  assert.equal(older.querySelectorAll('.deck-question span').length,0,'a single question a day carries no 오전·오후 label');
   assert.match(older.querySelector('.answercard .quote').textContent,/혼자 시간을/);
   assert.ok(!older.querySelector('.sendlink'),'my own answer cannot signal myself');
   assert.match(older.querySelector('.own-mark').textContent,/내 답변/);
