@@ -98,9 +98,10 @@
 .pj3 .letter-hero::before {display:none}
 .pj3 .letter-copy {max-width:none}
 .pj3 .letter-date {
-  display:flex; align-items:center; gap:8px; margin:8px 0 14px;
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0 14px;
   color:var(--pj-sub); font:600 10.5px/1.5 var(--sans); letter-spacing:.11em;
 }
+.pj3 .letter-date-name {white-space:nowrap}
 .pj3 .letter-date::before {content:""; width:18px; height:1px; background:var(--pj-sage)}
 .pj3 .letter-date time {padding:0; border:0; color:var(--pj-faint); font:500 10.5px/1.5 var(--sans); letter-spacing:.06em}
 .pj3 .letter-hero h1 {
@@ -146,18 +147,33 @@
 .pj3 .today-columns {display:block; margin-top:6px}
 .pj3 .today-rail {display:none}
 .pj3 #answers.feedsection {margin:0; padding:0 0 20px; min-width:0}
-.pj3 #answers .sectiontitle {display:flex; align-items:baseline; justify-content:space-between; gap:10px}
-.pj3 #answers .history-heading h2 {font:600 19px/1.5 var(--sans); letter-spacing:-.03em; color:var(--pj-ink)}
-.pj3 #answers .signal-budget {display:flex; align-items:center; gap:8px}
-.pj3 #answers .budget {
-  gap:4px; padding:0; border:0; border-radius:0; background:transparent;
-  color:var(--pj-sub); font:500 11.5px/1.4 var(--sans);
+
+/* The two quiet tabs replace the old heading: 모두의 답변 | 가치관 밸런스. */
+.pj3 .feed-tabs {display:flex; align-items:stretch; gap:22px; margin:0 0 2px; padding:0; border-bottom:1px solid var(--pj-line)}
+.pj3 .feed-tabs button {
+  position:relative; min-height:46px; padding:0 0 11px; border:0; background:transparent;
+  color:var(--pj-faint); font:600 15px/1.3 var(--sans); letter-spacing:-.03em;
 }
-.pj3 #answers .budget svg {width:13px; height:13px; color:var(--pj-faint)}
-.pj3 #answers .budget b {color:var(--pj-ink); font-weight:600}
-.pj3 #answers .budget em {font-style:normal; color:var(--pj-faint); font-weight:400}
-.pj3 #answers .signal-budget small {color:var(--pj-faint); font-size:11px}
-.pj3 #answers .signal-buy {display:inline-flex; align-items:center; gap:3px; min-height:30px; color:var(--pj-accent-ink); font-size:11.5px; text-decoration:underline; text-underline-offset:3px}
+.pj3 .feed-tabs button[aria-selected=true] {color:var(--pj-ink)}
+.pj3 .feed-tabs button[aria-selected=true]::after {
+  content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--pj-ink);
+}
+.pj3 .feed-tabs button:focus-visible {outline:2px solid var(--pj-accent); outline-offset:2px}
+.pj3 .feed-panel {min-width:0}
+
+/* The signal budget rides on the question date line, right aligned. */
+.pj3 .signal-budget {display:flex; align-items:center; gap:8px; margin-left:auto}
+.pj3 .budget {
+  display:inline-flex; align-items:center; gap:4px; padding:0; border:0; border-radius:0; background:transparent;
+  color:var(--pj-sub); font:500 11.5px/1.4 var(--sans); letter-spacing:0; white-space:nowrap;
+}
+.pj3 .budget svg {width:13px; height:13px; color:var(--pj-faint)}
+.pj3 .budget b {color:var(--pj-ink); font-weight:600; font-variant-numeric:tabular-nums}
+.pj3 .budget em {font-style:normal; color:var(--pj-faint); font-weight:400}
+.pj3 .signal-budget small {color:var(--pj-faint); font-size:11px; white-space:nowrap}
+.pj3 .signal-buy {display:inline-flex; align-items:center; gap:3px; min-height:30px; color:var(--pj-accent-ink); font-size:11.5px; white-space:nowrap; text-decoration:underline; text-underline-offset:3px}
+/* the free/paid split stays available to readers but not on the date line */
+.pj3 .letter-date .signal-budget small {display:none}
 
 .pj3 .filterrow {display:block; margin:8px 0 0; padding:0}
 .pj3 .pj-filter-row {display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
@@ -709,3 +725,166 @@
 @media(prefers-reduced-motion:reduce) {
   .pj3 *, .pj3 *::before, .pj3 *::after {animation:none!important; transition:none!important}
 }
+
+/* ---------- today: 가치관 밸런스 365 ---------- */
+.pj3 .balance-panel {padding:18px 0 4px}
+.pj3 .balance-top {display:flex; align-items:center; gap:8px; color:var(--pj-faint);
+  font:600 10.5px/1.4 var(--sans); letter-spacing:.09em}
+.pj3 .balance-day {white-space:nowrap}
+.pj3 .balance-day em {font-style:normal; color:var(--pj-line2); letter-spacing:.04em}
+.pj3 .balance-cat {padding:2px 7px; border:1px solid var(--pj-line); border-radius:4px;
+  color:var(--pj-sub); font:500 10.5px/1.5 var(--sans); letter-spacing:.02em}
+.pj3 .balance-today {margin-left:auto; color:var(--pj-accent-ink); font-size:11.5px; letter-spacing:0;
+  text-decoration:underline; text-underline-offset:3px}
+.pj3 .balance-question {margin:13px 0 18px; color:var(--pj-ink);
+  font:500 clamp(19px,5.3vw,22px)/1.5 var(--serif); letter-spacing:-.03em; text-wrap:balance}
+
+.pj3 .balance-choices {display:flex; flex-direction:column; gap:8px}
+.pj3 .balance-choice {
+  display:flex; align-items:center; gap:10px; width:100%; min-height:56px; padding:13px 15px;
+  border:1px solid var(--pj-line2); border-radius:12px; background:var(--pj-card);
+  color:var(--pj-ink); font:500 14.5px/1.45 var(--sans); text-align:left; letter-spacing:-.02em;
+  transition:border-color .15s ease, background .15s ease;
+}
+.pj3 .balance-choice em {
+  flex:none; display:grid; place-items:center; width:24px; height:24px; border-radius:50%;
+  background:var(--pj-warm); color:var(--pj-sub); font:600 11px/1 var(--sans); font-style:normal;
+}
+.pj3 .balance-choice span {min-width:0}
+.pj3 .balance-choice:hover {border-color:var(--pj-accent); background:var(--pj-tint)}
+.pj3 .balance-choice[aria-pressed=true] {border-color:var(--pj-accent); background:var(--pj-tint)}
+.pj3 .balance-choice:disabled {opacity:.6}
+.pj3 .balance-skiprow {display:flex; justify-content:space-between; gap:10px; margin-top:8px}
+.pj3 .balance-skiprow .textbtn {display:inline-flex; align-items:center; width:auto; margin:0; min-height:44px;
+  color:var(--pj-sub); font-size:12.5px; text-align:left}
+
+.pj3 .balance-results {display:flex; flex-direction:column; gap:13px}
+.pj3 .balance-label {display:flex; align-items:center; justify-content:space-between; gap:10px;
+  color:var(--pj-body); font:500 13.5px/1.4 var(--sans); letter-spacing:-.02em}
+.pj3 .balance-label > span {display:inline-flex; align-items:center; gap:7px; min-width:0}
+.pj3 .balance-label em {
+  flex:none; display:grid; place-items:center; width:20px; height:20px; border-radius:50%;
+  background:var(--pj-warm); color:var(--pj-sub); font:600 10px/1; font-style:normal;
+}
+.pj3 .balance-label > b {flex:none; color:var(--pj-sub); font-weight:600; font-variant-numeric:tabular-nums}
+.pj3 .balance-row.mine .balance-label {color:var(--pj-ink); font-weight:600}
+.pj3 .balance-row.mine .balance-label > b {color:var(--pj-ink)}
+.pj3 .balance-mine {margin-left:6px; color:var(--pj-accent-ink); font:600 10px/1.2 var(--sans); letter-spacing:.02em}
+.pj3 .balance-bar {height:6px; margin:7px 0 0; border-radius:3px; background:var(--pj-warm); overflow:hidden}
+.pj3 .balance-bar i {display:block; height:100%; border-radius:3px; background:var(--pj-line2); transition:width .35s ease}
+.pj3 .balance-row.mine .balance-bar i {background:var(--pj-accent)}
+.pj3 .balance-row small {display:block; margin-top:4px; color:var(--pj-faint); font-size:10.5px; letter-spacing:0}
+.pj3 .balance-total {margin:15px 0 0; color:var(--pj-sub); font-size:12px; letter-spacing:-.01em}
+.pj3 .balance-actions {display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:4px}
+.pj3 .balance-actions .textbtn {display:inline-flex; align-items:center; width:auto; margin:0; min-height:44px;
+  color:var(--pj-accent-ink); font-size:12.5px; text-align:left}
+.pj3 .balance-signalnote {color:var(--pj-faint); font-size:11px}
+
+.pj3 .balance-people {margin:20px 0 0; padding:16px 0 0; border-top:1px solid var(--pj-line)}
+.pj3 .balance-side + .balance-side {margin-top:18px}
+.pj3 .balance-side h4 {display:flex; align-items:baseline; gap:6px; margin:0 0 4px;
+  color:var(--pj-sub); font:600 12px/1.4 var(--sans); letter-spacing:0}
+.pj3 .balance-side h4 b {color:var(--pj-ink); font-variant-numeric:tabular-nums}
+.pj3 .balance-personlist {display:flex; flex-direction:column}
+.pj3 .balance-person {
+  display:flex; align-items:center; gap:10px; width:100%; min-height:54px; padding:7px 0;
+  border:0; border-bottom:1px solid var(--pj-line); background:transparent; text-align:left;
+}
+.pj3 .balance-person:last-child {border-bottom:0}
+.pj3 .balance-person .avatar {width:36px; height:36px; flex:none}
+.pj3 .balance-person > span {display:flex; flex-direction:column; min-width:0; flex:1}
+.pj3 .balance-person strong {color:var(--pj-ink); font:600 13.5px/1.35 var(--sans); letter-spacing:-.02em}
+.pj3 .balance-person small {color:var(--pj-faint); font-size:11.5px; letter-spacing:0}
+.pj3 .balance-person i {
+  flex:none; padding:5px 10px; border:1px solid var(--pj-line2); border-radius:7px;
+  color:var(--pj-accent-ink); font:500 11.5px/1.2 var(--sans); font-style:normal; letter-spacing:0;
+}
+.pj3 .balance-person:disabled i {color:var(--pj-faint); border-color:var(--pj-line)}
+.pj3 .balance-empty {margin:2px 0 0; color:var(--pj-faint); font-size:12px}
+
+.pj3 .balance-history {margin:22px 0 0; padding:14px 0 0; border-top:1px solid var(--pj-line)}
+.pj3 .balance-history-title {display:inline-flex; align-items:center; gap:5px;
+  color:var(--pj-sub); font:600 11.5px/1.4 var(--sans); letter-spacing:0}
+.pj3 .balance-daylist {display:flex; gap:4px; margin:8px 0 0; overflow-x:auto; scrollbar-width:none}
+.pj3 .balance-daylist::-webkit-scrollbar {display:none}
+.pj3 .balance-daylist button {
+  flex:none; min-height:34px; padding:0 10px; border:1px solid transparent; border-radius:8px;
+  background:transparent; color:var(--pj-sub); font:500 12px/1.3 var(--sans); letter-spacing:0;
+}
+.pj3 .balance-daylist button.on {border-color:var(--pj-line2); background:var(--pj-warm); color:var(--pj-ink); font-weight:600}
+.pj3 .balance-foot {margin:16px 0 0; color:var(--pj-faint); font-size:11px; line-height:1.65; letter-spacing:-.01em}
+
+/* ---------- hero: 오늘의 가치관 · 오늘의 심리 ---------- */
+.pj3 .balance-hero .letter-hero h1, .pj3 .balance-hero h1 {
+  margin:0 0 16px; color:var(--pj-ink);
+  font:500 clamp(22px,6.2vw,26px)/1.48 var(--serif); letter-spacing:-.03em; text-wrap:balance;
+}
+.pj3 .balance-hero .letter-date {margin:8px 0 12px}
+.pj3 .balance-skeleton {display:flex; flex-direction:column; gap:8px; margin:0 0 14px}
+.pj3 .balance-skeleton i {display:block; height:14px; border-radius:5px; background:var(--pj-warm)}
+.pj3 .balance-skeleton i:first-child {width:86%; height:20px}
+.pj3 .balance-skeleton i:last-child {width:52%}
+.pj3 .balance-hero .today-actions {display:flex; align-items:center; margin:14px 0 0}
+.pj3 .balance-hero .past-questions-open,
+.pj3 .balance-hero .question-suggest,
+.pj3 .balance-hero .mobile-near {font-size:11.5px}
+
+/* the short read after a choice, then the optional one-line heart */
+.pj3 .balance-read {
+  margin:14px 0 0; padding:11px 13px; border-radius:10px; background:var(--pj-tint);
+  color:var(--pj-accent-ink); font:500 12.5px/1.6 var(--sans); letter-spacing:-.01em;
+}
+.pj3 .balance-read span {display:block; margin:0 0 3px; color:var(--pj-sub); font:600 10.5px/1.4 var(--sans); letter-spacing:.03em}
+.pj3 .balance-follow {margin:12px 0 0}
+.pj3 .balance-reason {display:flex; align-items:center; gap:6px}
+.pj3 .balance-reason input {
+  flex:1; min-width:0; min-height:42px; padding:0 12px; border:1px solid var(--pj-line2); border-radius:9px;
+  background:var(--pj-card); color:var(--pj-ink); font:500 13px/1.4 var(--sans);
+}
+.pj3 .balance-reason input::placeholder {color:var(--pj-faint)}
+.pj3 .balance-reason input:focus {border-color:var(--pj-accent); outline:0}
+.pj3 .balance-reason .textbtn {display:inline-flex; align-items:center; flex:none; width:auto; margin:0;
+  min-height:42px; padding:0 6px; color:var(--pj-accent-ink); font-size:12.5px; text-align:left}
+.pj3 .balance-myreason {margin:8px 0 0; color:var(--pj-faint); font-size:11.5px; letter-spacing:-.01em}
+.pj3 .balance-hero .balance-total {margin:0; font-size:11.5px; color:var(--pj-faint)}
+.pj3 .balance-sides {display:flex; gap:6px; margin:12px 0 0}
+.pj3 .balance-sides button {
+  flex:1; display:inline-flex; align-items:center; justify-content:center; gap:4px; min-height:42px;
+  padding:0 8px; border:1px solid var(--pj-line2); border-radius:9px; background:var(--pj-card);
+  color:var(--pj-sub); font:500 12px/1.3 var(--sans); letter-spacing:-.01em;
+}
+.pj3 .balance-sides button b {color:var(--pj-ink); font-weight:600; font-variant-numeric:tabular-nums}
+.pj3 .balance-sides button svg {color:var(--pj-faint)}
+
+/* a member who has not joined yet gets one clear way in */
+.pj3 .balance-join {display:grid; gap:14px; margin:4px 0 18px}
+.pj3 .balance-join p {margin:0; color:var(--pj-sub); font:400 13px/1.7 var(--sans); letter-spacing:-.01em}
+.pj3 .balance-join .primary {display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:52px; border:1px solid var(--pj-accent); border-radius:12px; background:var(--pj-accent);
+  color:#fff; font:600 15px/1.3 var(--sans)}
+
+/* ---------- feed: 모두의 선택 ---------- */
+.pj3 .balance-sides.chips {display:flex; gap:0; margin:0 0 12px}
+.pj3 .balance-sides.chips button {flex:none; min-height:34px; padding:0 10px; border:0; border-bottom:1px solid transparent;
+  border-radius:0; background:transparent; color:var(--pj-sub); font:500 12.5px/1.4 var(--sans)}
+.pj3 .balance-sides.chips button:first-child {padding-left:0}
+.pj3 .balance-sides.chips button.sel {border-bottom-color:var(--pj-ink); color:var(--pj-ink); font-weight:600; background:transparent}
+.pj3 .balance-sides.chips button:disabled {color:var(--pj-line2)}
+.pj3 .choicecard {padding:18px 18px 0}
+.pj3 .choicecard .person {margin:0 0 10px}
+.pj3 .choicecard .person strong {font-size:15px}
+.pj3 .choice-badge {
+  display:inline-flex; align-items:center; gap:6px; align-self:flex-start; max-width:100%;
+  padding:5px 10px; border:1px solid var(--pj-line2); border-radius:8px; background:var(--pj-warm);
+  color:var(--pj-ink); font:600 12.5px/1.35 var(--sans); letter-spacing:-.02em; text-align:left; word-break:keep-all;
+}
+.pj3 .choice-badge em {
+  flex:none; display:grid; place-items:center; width:17px; height:17px; border-radius:50%;
+  background:var(--pj-card); color:var(--pj-sub); font:600 9.5px/1 var(--sans); font-style:normal;
+}
+.pj3 .choice-badge.same {border-color:var(--pj-accent); background:var(--pj-tint); color:var(--pj-accent-ink)}
+.pj3 .choicecard .quote {margin:10px 0 0; padding:0 0 14px; font-size:14px; line-height:1.65; color:var(--pj-body)}
+.pj3 .choicecard .quote.quiet {color:var(--pj-faint); font-size:12.5px}
+.pj3 .choicecard .answer-foot {display:flex; align-items:center; gap:8px; border-top:1px solid var(--pj-line)}
+.pj3 .choicecard .answer-intents {flex:1; min-width:0}
+.pj3 .choicecard .sendlink {width:auto; flex:none; border-top:0; min-height:48px; padding-left:4px}

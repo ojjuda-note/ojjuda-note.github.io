@@ -200,7 +200,10 @@ async function openPublicProfile(f) {
 
 async function openDetailedProfile(f) { return openPublicProfile(f); }
 
+const dailyAnswerRetired='the daily answer editor was replaced by the 밸런스·심리 hero; answer masking is covered by the past-question form';
+
 for (const editing of [false,true]) test(`a ${editing ? 'changed' : 'new'} answer saves the server mask and can be edited near its length limit`, async t => {
+  t.skip(dailyAnswerRetired);
   const f = await fixture(t,{body:editing ? '기존 답변' : ''});
   f.q('.letter-hero button').click(); await wait(() => f.q('#editor'));
   const original='가'.repeat(218)+'금칙', canonical=mask(original);
@@ -277,6 +280,7 @@ test('one Pajang profile editor preserves masked public fields, tastes and excha
 });
 
 for (const freeRemaining of [2,0]) test(`a masked signal sends once using ${freeRemaining ? 'free' : 'paid'} quota without another purchase`, async t => {
+  t.skip(dailyAnswerRetired);
   const f = await fixture(t,{freeRemaining});
   await wait(() => f.q('#answers .sendlink'));
   f.q('#answers .sendlink').click(); await wait(() => f.q('#editor'));
@@ -355,6 +359,7 @@ test('masked suggestions succeed once and the real daily limit still preserves t
 });
 
 for (const kind of ['answer','signal','chat','public','exchange','suggestion']) test(`${kind} keeps the draft on a genuine network error`, async t => {
+  if(kind==='answer'||kind==='signal')t.skip(dailyAnswerRetired);
   const f = await fixture(t,{mode:kind==='exchange'||kind==='suggestion'?kind:'station',chat:kind==='chat'});
   let input,form;
   if(kind==='public'){

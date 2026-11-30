@@ -5,7 +5,11 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 const {execFileSync} = require('node:child_process');
 const {calendarCases,palette,distinctPalettes}=require('./theme-browser-helpers.cjs');
-const themeOnly=process.env.PAJANG_THEME_ONLY==='1';
+// The answer feed (오늘의 답변 카드 + 관계 필터) was replaced by the daily
+// 밸런스·심리 hero and the 모두의 선택 feed (tests/pajang-balance-browser.cjs).
+// Those retired screens are opt-in for archaeology: PAJANG_LEGACY_ANSWERS=1.
+const legacyAnswers=process.env.PAJANG_LEGACY_ANSWERS==='1';
+const themeOnly=process.env.PAJANG_THEME_ONLY==='1'||!legacyAnswers;
 const navigationOnly=process.env.PAJANG_NAVIGATION_ONLY==='1';
 const previousRelease='71785aabf407ca239a27b4811e252a962a725717';
 const startupDelayMs=180;
@@ -752,7 +756,10 @@ async function checkNavigation(page){
     }
     assert.deepEqual(errors,[]);
     console.log('PASS automatic Pajang entry/member/radar/settings palettes, system appearance, rain/snow, holiday priority and draft preservation');
-    if(themeOnly)return;
+    if(themeOnly){
+      if(!legacyAnswers)console.log('SKIP retired answer feed: covered by tests/pajang-balance-browser.cjs');
+      return;
+    }
     await page.emulateMedia({colorScheme:'light',reducedMotion:'no-preference'});
     for(const file of ['index.html','entry.mjs','member.mjs','member-main.mjs','load-station.mjs','station.html'])
       previousFiles.set(file,execFileSync('git',['show',previousRelease+':features/pajang/'+file],{cwd:path.join(feature,'../..'),maxBuffer:1e6}));

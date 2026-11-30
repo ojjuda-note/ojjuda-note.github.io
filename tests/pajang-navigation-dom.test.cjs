@@ -63,6 +63,13 @@ function fixture(t,url='https://ojjuda.test/features/pajang/station.html',{admin
     calls.push({name,params});let data;
     if(name==='pajang_member')data=params.p_action==='thread'?state.messages:state;
     else if(name==='pajang_discovery_feed')data={items:[row],nextCursor:null,total:1,remaining:3};
+    else if(name==='pajang_balance_day')data={day:state.day,questionIndex:346,today:state.day,mine:{},
+      total:1,skipped:0,choices:[{index:0,count:1},{index:1,count:0}],same:{count:0,items:[]},
+      other:{count:1,items:[{...peer,choice:1,reason:'',sent:true,received:true}]},remaining:3};
+    else if(name==='pajang_balance_feed')data={day:state.day,questionIndex:346,mine:{},
+      items:[{...peer,choice:0,reason:'함께 걸어요.',sent:true,received:true,at:'2026-11-19T09:00:00.000+00:00'}],
+      total:1,next:null,remaining:3};
+    else if(name==='pajang_balance_signal'){state.remaining-=1;data={sent:true,match:true,remaining:state.remaining};}
     else if(name==='pajang_exchange')data={myCount:0,peerCount:0,eligible:false,profile:'none',photos:'none'};
     else if(name==='is_admin')data=admin;
     else throw Error('Unexpected member operation '+name);
@@ -249,7 +256,7 @@ test('a directly opened chat replaces itself with its list and legal pages stay 
 test('administrator access stays tied to the current account through popup and tab history',async t=>{
   const f=fixture(t,undefined,{admin:true}),{w}=f;
   const adminEntry=()=>w.document.querySelector('.account-settings a[href="/admin/?from=pajang&admin=pajang-answers"]');
-  await f.until(()=>f.byText('nav a','오늘')&&w.document.querySelector('.answer-like')?.disabled===false);
+  await f.until(()=>f.byText('nav a','오늘')&&w.document.querySelector('#answers .choicecard'));
   // Likes watch the member for the lifetime of the app. Settings must add and
   // dispose its own permission watcher without replacing or leaking that one.
   const memberListeners=new Set(f.authListeners);
@@ -279,7 +286,6 @@ test('administrator access stays tied to the current account through popup and t
   assert.deepEqual(f.authListeners,new Set([...memberListeners,restoredPermissionListener]));
   assert.equal(f.calls.filter(call=>call.name==='is_admin').length,checks+1,'restored settings check the live account again');
   f.signOut();await f.until(()=>!adminEntry());
-  await f.until(()=>w.document.querySelector('.answer-like')?.disabled===true);
   assert.deepEqual(f.authListeners,new Set([restoredPermissionListener]),'sign-out invalidates and disposes the likes account watcher');
   await f.menu('오늘');await f.until(()=>f.authListeners.size===0);
   assert.deepEqual(f.errors,[]);
