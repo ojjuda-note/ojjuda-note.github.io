@@ -2,10 +2,10 @@ const assert=require('node:assert/strict');
 const test=require('node:test');
 const {wait,fixture}=require('./pajang-today-fixture.cjs');
 
-// The top of the today screen never moves: today's balance·psychology question
-// and its quiet links stay above, and only the deck under 모두의 선택 slides.
-test('the hero stays above while only the bottom deck turns its pages',async t=>{
-  const f=await fixture(t);
+// Today owns the question and assessments. The separate harmony destination
+// owns one deck of recommendations, current windows and past days.
+test('harmony owns one deck and keeps today writing outside its pages',async t=>{
+  const f=await fixture(t,{hash:'#harmony'});
   await wait(()=>f.cards().length===2);
   await wait(()=>f.tabs().length===4,'the deck adds one page per past day');
   assert.equal(f.slides().length,4);
@@ -17,17 +17,16 @@ test('the hero stays above while only the bottom deck turns its pages',async t=>
   assert.match(questionDayTab.textContent,/^11\.28 \(/);
   assert.equal(memberTab.getAttribute('aria-selected'),'true');
 
-  const hero=f.w.document.querySelector('.balance-hero');
-  assert.ok(hero,'today\'s question is on the screen');
-  assert.equal(hero.closest('.today-pager'),null,'the hero is not part of the swipe track');
-  assert.equal(hero.closest('.today-slide'),null);
+  const harmony=f.w.document.querySelector('.harmony-page');
+  assert.equal(harmony.hidden,false);
+  assert.equal(harmony.querySelector('.balance-hero'),null,'writing stays on today');
+  assert.equal(f.w.document.querySelector('.feed-tabs'),null,'retired top-level tabs are removed');
   assert.equal(f.w.document.querySelectorAll('.today-pager').length,1,'one swipe track for the deck');
   assert.equal(f.w.document.querySelector('.pager-step[aria-label="이전 장"]').disabled,true);
 
   todayTab.click();
   await wait(()=>todayTab.getAttribute('aria-selected')==='true');
   assert.equal(f.w.document.querySelector('.pager-step[aria-label="이전 장"]').disabled,false);
-  assert.equal(f.w.document.querySelector('.balance-hero'),hero,'the hero does not move with the page');
   const answers=f.w.document.querySelector('#today-slide-today #answers');
   assert.ok(answers,'오늘 오후 is its own page under the tabs');
   await wait(()=>f.w.document.querySelectorAll('#today-slide-today .choicecard').length===3);
@@ -36,21 +35,26 @@ test('the hero stays above while only the bottom deck turns its pages',async t=>
 
   f.w.document.querySelector('.pager-step[aria-label="이전 장"]').click();
   await wait(()=>memberTab.getAttribute('aria-selected')==='true');
-  assert.equal(f.w.document.querySelector('.balance-hero'),hero);
+  [...f.w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='파동').click();
+  await wait(()=>f.w.document.querySelector('.today-page')?.hidden===false);
+  assert.ok(f.w.document.querySelector('.today-page .balance-hero'));
+  assert.equal(harmony.hidden,true);
+  assert.equal(f.w.document.querySelector('.today-page .today-pager'),null);
 });
 
 // Midnight with today's question still unanswered must not lock a single page:
-// the choices are offered, every past day stays readable and 자기소개 opens.
+// every past day stays readable and the today question and assessment hub open.
 test('a member who has not answered today keeps every page open',async t=>{
-  const f=await fixture(t,{quiet:true});
+  const f=await fixture(t,{hash:'#harmony',quiet:true});
   await wait(()=>f.cards().length===2);
   await wait(()=>f.tabs().length===4);
 
   assert.equal(f.state.me.body,undefined,'the fixture member has not answered today');
-  assert.ok(f.w.document.querySelector('.balance-hero .balance-choice'),'the choices are ready to answer');
-  assert.equal(f.w.document.querySelector('.balance-hero .notice'),null);
   assert.equal(f.slides().length,4);
 
+  f.tabs()[1].click();
+  await wait(()=>f.tabs()[1].getAttribute('aria-selected')==='true');
+  await wait(()=>f.w.document.querySelector('#today-slide-today .deck-empty'));
   const quiet=f.w.document.querySelector('#today-slide-today .deck-empty');
   assert.ok(quiet,'an empty today is explained instead of left blank');
   assert.doesNotMatch(quiet.textContent,/답해야|잠겼|볼 수 없/);
@@ -61,14 +65,15 @@ test('a member who has not answered today keeps every page open',async t=>{
   const day=f.w.document.querySelector('#today-slide-2026-11-29');
   await wait(()=>day.querySelectorAll('.answercard').length===1);
 
-  f.w.document.querySelector('#feed-tab-intro').click();
-  await wait(()=>f.w.document.querySelector('#feed-panel-intro').hidden===false);
-  assert.equal(f.w.document.querySelector('#feed-panel-balance').hidden,true);
+  [...f.w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='파동').click();
+  await wait(()=>f.w.document.querySelector('.today-page')?.hidden===false&&f.w.document.querySelector('.assessment-card'));
+  assert.ok(f.w.document.querySelector('.balance-hero .balance-choice'),'the choices are ready to answer');
+  assert.equal(f.w.document.querySelector('.harmony-page').hidden,true);
   assert.equal(f.state.me.body,undefined);
 });
 
 test('a past day page shows its own question, tally and answers without a second swipe track',async t=>{
-  const f=await fixture(t);
+  const f=await fixture(t,{hash:'#harmony'});
   await wait(()=>f.cards().length===2);
   await wait(()=>f.tabs().length===4);
   f.tabs()[2].click();
@@ -114,7 +119,7 @@ test('the deck reaches older days on request without reading them in advance',as
     }
     return out;
   };
-  const f=await fixture(t,{pickDays:back(30)});
+  const f=await fixture(t,{hash:'#harmony',pickDays:back(30)});
   await wait(()=>f.tabs().length===9,'the first page carries a week of past days');
   const pickCalls=()=>f.calls.filter(call=>call.name==='pajang_pick_days');
   assert.equal(pickCalls().at(-1).args.p_days,8,'the deck starts with the newest few days');

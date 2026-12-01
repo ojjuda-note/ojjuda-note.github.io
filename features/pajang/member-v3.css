@@ -76,21 +76,22 @@
 /* ---------- bottom navigation ---------- */
 .pj3 .station-nav {
   position:fixed; left:50%; right:auto; bottom:0; top:auto; transform:translateX(-50%);
-  width:min(430px,100%); display:grid; grid-template-columns:repeat(3,1fr);
-  gap:0; padding:6px 10px calc(6px + env(safe-area-inset-bottom));
+  width:min(430px,100%); display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:4px; padding:6px 10px calc(6px + env(safe-area-inset-bottom));
   border-top:1px solid var(--pj-line); background:color-mix(in srgb,var(--pj-paper) 94%,transparent);
   backdrop-filter:blur(10px); z-index:9;
 }
 .pj3 .station-nav a {
-  flex-direction:column; align-items:center; justify-content:center; gap:3px;
-  min-height:46px; padding:4px 0; border-radius:8px; background:transparent;
-  color:var(--pj-faint); font:500 10.5px/1.2 var(--sans); letter-spacing:0;
+  flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  min-width:0; min-height:56px; padding:4px 0 5px; border-radius:12px; background:transparent;
+  color:var(--pj-sub); font:600 12px/1.2 var(--sans); letter-spacing:0; white-space:nowrap;
 }
-.pj3 .station-nav a svg {width:20px; height:20px; stroke-width:1.5}
-.pj3 .station-nav a[aria-current=page] {background:transparent; color:var(--pj-ink)}
+.pj3 .station-nav a svg {display:block; width:22px; height:22px; stroke-width:1.7}
+.pj3 .station-nav a[aria-current=page] {background:transparent; color:var(--pj-accent-ink); font-weight:750}
 .pj3 .station-nav a[aria-current=page] svg {stroke-width:1.9}
-.pj3 .station-nav-icon {position:relative; display:block}
-.pj3 .station-nav-icon i {position:absolute; top:-1px; right:-3px; width:5px; height:5px; border-radius:50%;
+.pj3 .station-nav-icon {position:relative; display:grid; place-items:center; width:48px; height:30px; border-radius:999px}
+.pj3 .station-nav a[aria-current=page] .station-nav-icon {background:var(--pj-accent-ink); color:#FFFFFF}
+.pj3 .station-nav-icon i {position:absolute; top:2px; right:8px; width:6px; height:6px; border-radius:50%;
   background:var(--pj-clay); box-shadow:0 0 0 2px var(--pj-paper)}
 .pj3 .station-nav a:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
 
@@ -154,17 +155,6 @@
 .pj3 .today-rail {display:none}
 .pj3 #answers.feedsection {margin:0; padding:0 0 20px; min-width:0}
 
-/* The two quiet tabs replace the old heading: 모두의 답변 | 가치관 밸런스. */
-.pj3 .feed-tabs {display:flex; align-items:stretch; gap:22px; margin:0 0 2px; padding:0; border-bottom:1px solid var(--pj-line)}
-.pj3 .feed-tabs button {
-  position:relative; min-height:46px; padding:0 0 11px; border:0; background:transparent;
-  color:var(--pj-faint); font:600 15px/1.3 var(--sans); letter-spacing:-.03em;
-}
-.pj3 .feed-tabs button[aria-selected=true] {color:var(--pj-ink)}
-.pj3 .feed-tabs button[aria-selected=true]::after {
-  content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--pj-ink);
-}
-.pj3 .feed-tabs button:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
 .pj3 .feed-panel {min-width:0}
 
 /* The signal budget rides on the question date line, right aligned. */
@@ -882,12 +872,16 @@
   color:var(--pj-accent-ink); font:500 12.5px/1.4 var(--sans);
 }
 
-/* ---------- today: 모두의 선택 | 자기소개 tabs ---------- */
-/* The two quiet tabs sit right under the hero and carry the name of whichever
-   board is open, so the board itself does not repeat the heading. */
+/* ---------- harmony: recommendations and answers ---------- */
+.pj3 .harmony-page {min-width:0}
+.pj3 .harmony-heading {
+  margin:8px 2px 20px; color:var(--pj-ink);
+  font:700 27px/1.3 var(--sans); letter-spacing:-.04em;
+}
+.pj3 .harmony-heading h1 {margin:0; color:inherit; font:inherit; letter-spacing:inherit}
+.pj3 .today-assessments {min-width:0; margin:10px 0 0; scroll-margin-top:80px}
+.pj3 .today-assessments > .assessment-hub {padding:16px 0 0}
 .pj3 .today-feed-col {min-width:0}
-.pj3 .today-feed-col .feed-tabs {margin:4px 0 0}
-.pj3 .feed-panel {min-width:0}
 .pj3 #feed-panel-balance #answers .sectiontitle {display:none}
 .pj3 #feed-panel-balance #answers {margin-top:2px}
 
@@ -979,7 +973,6 @@
 .pj3 #intros .history-more svg {width:14px; height:14px; transform:rotate(0deg)}
 
 @media(max-width:480px) {
-  .pj3 .today-feed-col .feed-tabs {gap:18px}
   .pj3 .intro-own-actions {justify-content:flex-start}
   .pj3 #intros .intro-body {font-size:14px}
 }
@@ -1328,7 +1321,6 @@
   border:1px solid var(--pj3-box-feed-line); border-radius:18px;
   background:var(--pj3-box-feed-bg);
 }
-.pj3 .today-feed-col .feed-tabs {margin:0}
 .pj3 #answers, .pj3 #intros {padding-bottom:6px}
 .pj3 .today-feed-col .balance-foot {padding-bottom:2px}
 /* cards are paper on the tinted sheet, so the hierarchy is box → card → text */
@@ -1426,12 +1418,11 @@
 .pj3 .pajang-mast .ojjuda-service-actions .ojjuda-service-invite:hover {background:#FBE3EE; color:var(--pj-accent-ink)}
 .pj3 .ojjuda-service-actions .nn-bell:hover {background:var(--pj-tint); color:var(--pj-accent-ink)}
 
-/* bottom navigation: the open tab wears the rose */
+/* Bottom navigation: the selected icon sits on a solid rose capsule. */
 .pj3 .station-nav {
   border-top:1px solid var(--pj-line);
   background:color-mix(in srgb,var(--pj-paper) 93%,transparent);
 }
-.pj3 .station-nav a[aria-current=page] {background:transparent; color:var(--pj-accent-ink)}
 .pj3 .station-nav-icon i {background:var(--pj-rose); box-shadow:0 0 0 2px #FFFFFF}
 .pj3 .station-nav a:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
 
@@ -1489,9 +1480,7 @@
 .pj3 .balance-mine {color:#C2557F; background:#FDEFF6; border-radius:999px; padding:1px 7px}
 .pj3 .balance-read {background:#F3EFFE; color:#5F4A93}
 
-/* tabs and filters: rose underline, soft pills */
-.pj3 .feed-tabs {border-bottom:1px solid var(--pj-line)}
-.pj3 .feed-tabs button[aria-selected=true]::after {background:var(--pj-accent)}
+/* Date tabs and filters: rose underline, soft pills. */
 .pj3 .pager-tabs button[aria-selected=true] {border-bottom-color:#BFAEE8; color:#4A3768}
 .pj3 .pager-step {border-color:var(--pj-line2); background:var(--pj-card); color:var(--pj-accent-ink)}
 .pj3 .pager-step:hover:not(:disabled) {border-color:var(--pj-rose); background:var(--pj-tint)}

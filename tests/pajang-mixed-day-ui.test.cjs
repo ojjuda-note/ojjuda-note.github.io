@@ -28,7 +28,7 @@ test('a day whose balance and open questions share a window draws all three ques
   const original=console.error;
   console.error=(...args)=>{errors.push(args.map(String).join(' '));original(...args);};
   t.after(()=>{console.error=original;});
-  const f=await fixture(t,{day:'2026-12-01',pickDays:[
+  const f=await fixture(t,{hash:'#harmony',day:'2026-12-01',pickDays:[
     {day:'2026-11-30',kind:'mixed',questionIndex:334,answers:4,
      choices:[{index:0,count:0},{index:1,count:1},{index:2,count:0},{index:3,count:0}],
      windows,mine:{choice:1,skipped:false,reason:'그날의 선택',answered:true,body:'아직 사귀는 사이도 아니라서 그날은 웃어넘겼어요.'}}],

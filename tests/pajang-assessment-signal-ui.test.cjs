@@ -12,7 +12,7 @@ async function assessmentFixture(t,{received=false,matched=false,delayState=fals
     sent:matched,received:received||matched,match:null,matchCommon:0,commonTests:1,
     reasons:[{id:'extraversion',label:'외향성',mine:30,peer:32,min:10,max:50,testId:'ipip_big_five_50',testTitle:'빅파이브 성격'}],
     activity:{kind:'assessment',text:'공개한 성향검사 1개를 함께 비교했어요.',at:'2026-12-01T09:00:00Z'}};
-  const f=await fixture(t,{day:'2026-12-01',quiet:true,rpc(name,args,state){
+  const f=await fixture(t,{hash:'#harmony',day:'2026-12-01',quiet:true,rpc(name,args,state){
     if(!initialized){
       initialized=true;state.people=[clone(peer)];
       if(received||matched)state.signals.push({src:peer.id,dst:state.me.id,day:state.day,note:'반가워요',at:1});

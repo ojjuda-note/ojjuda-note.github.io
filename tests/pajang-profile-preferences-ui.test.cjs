@@ -193,7 +193,7 @@ async function assertNoOverflow(page,label) {
 
 async function openProfile(page,{ready=true}={}) {
   await page.waitForFunction(()=>!history.state?.pajangNavigation?.modal);
-  await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'내 파장',exact:true}).click();
+  await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'내파장',exact:true}).click();
   await page.getByRole('button',{name:'내 프로필 수정',exact:true}).click();
   const dialog=page.getByRole('dialog',{name:'내 프로필 수정',exact:true});
   await dialog.waitFor();
@@ -394,7 +394,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
     page.on('pageerror',error=>errors.push(error.message));
     const reset=async()=>{
       if(page.url().startsWith(origin))await page.evaluate(()=>history.replaceState(null,'',location.href));
-      await page.goto(address);
+      await page.goto(address+'#answers');
       await page.locator('#answers').waitFor();
     };
     await reset();
@@ -627,7 +627,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
     assert.equal(await settings.getByRole('region',{name:'공개 프로필',exact:true}).count(),0,
       'settings does not add an extra profile summary card');
     assert.equal(await onlyButton().count(),1,'settings has exactly one profile editor link');
-    await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'오늘',exact:true}).click();
+    await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'울림',exact:true}).click();
     assert.match(await ownPortrait.getAttribute('aria-label'),/나무/,'a stale feed row cannot reveal the hidden outfit');
     assert.equal(await ownPortrait.getAttribute('data-gender-tone'),null);
 
@@ -666,7 +666,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
     assert.equal(detailSaves[2].p_data.preferencesVersion,1,'retry uses the original expected version');
     assert.equal(await page.evaluate(()=>window.preferenceFixture.detail().name),'고친 보리');
     assert.equal(await page.evaluate(()=>window.preferenceFixture.detail().fields.job),'새 직업');
-    await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'오늘',exact:true}).click();
+    await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'울림',exact:true}).click();
     assert.match(await ownPortrait.getAttribute('aria-label'),/책방 가는 날/,'showing gender restores the saved outfit without reloading');
     assert.equal(await ownPortrait.getAttribute('data-gender-tone'),'male');
 

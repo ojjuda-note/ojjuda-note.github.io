@@ -17,7 +17,7 @@ function expectNoAnswerCounts(element){
 }
 
 test('one matching list keeps the final server order when distance and age reverse the answer/test ranking',async t=>{
-  const f=await fixture(t);
+  const f=await fixture(t,{hash:'#harmony'});
   await wait(()=>f.cards().length===2);
   assert.deepEqual(names(f),['은하','단비'],'82 final points precede 70 even though the answer/test subtotal is 88 versus 90');
   const [first,second]=f.cards();
@@ -52,7 +52,7 @@ test('missing location retains zero contribution and fixed weights with same-age
   ].map(person=>({...person,region:'서울특별시',interest:'book',gender:'female',avatarId:9,
     sent:false,received:false,match:null,matchCommon:0,reasons:[],
     activity:{kind:'assessment',text:'',at:new Date().toISOString()}}));
-  const f=await fixture(t,{rpc(name){
+  const f=await fixture(t,{hash:'#harmony',rpc(name){
     if(name==='pajang_assessment_matches')return {data:clone({items:peers,total:2,next:null}),error:null};
   }});
   await wait(()=>f.cards().length===2);
@@ -67,7 +67,7 @@ test('missing location retains zero contribution and fixed weights with same-age
 });
 
 test('gender filtering re-reads the unified matching endpoint and preserves its ranking',async t=>{
-  const f=await fixture(t);
+  const f=await fixture(t,{hash:'#harmony'});
   await wait(()=>f.cards().length===2);
   f.w.document.querySelector('#matches input[value="female"]').click();
   await wait(()=>f.assessmentMatchCalls().some(call=>call.args.p_gender==='female')&&f.cards().length===1);
@@ -81,7 +81,9 @@ test('gender filtering re-reads the unified matching endpoint and preserves its 
 });
 
 test('the answer feed retains its percentage and compatibility sort without visible or tooltip answer counts',async t=>{
-  const f=await fixture(t);
+  const f=await fixture(t,{hash:'#harmony'});
+  await wait(()=>f.tabs().length>1);f.tabs()[1].click();
+  await wait(()=>f.tabs()[1].getAttribute('aria-selected')==='true');
   const feedSort=f.w.document.querySelector('select[aria-label="선택 정렬"]');
   assert.deepEqual([...feedSort.options].map(option=>option.textContent),['최신순','궁합순','같은 지역순']);
   const setter=Object.getOwnPropertyDescriptor(f.w.HTMLSelectElement.prototype,'value').set;
@@ -100,14 +102,12 @@ test('the answer feed retains its percentage and compatibility sort without visi
 
 test('the assessment entry exposes all ten source-backed tests in the appropriate categories',async t=>{
   const f=await fixture(t);
-  const assessmentTab=f.w.document.querySelector('#feed-tab-intro');
-  assert.equal(assessmentTab.textContent,'성향검사');
-  assessmentTab.click();
-  const panel=()=>f.w.document.querySelector('#feed-panel-intro');
+  const panel=()=>f.w.document.querySelector('.today-page');
   const titles=()=>[...panel().querySelectorAll('.assessment-card h3')].map(item=>item.textContent);
   const category=label=>[...panel().querySelectorAll('.assessment-categories button')]
     .find(button=>button.textContent===label);
   await wait(()=>panel().hidden===false&&titles().length===7);
+  assert.equal(f.w.document.querySelector('#feed-tab-intro'),null,'today opens the assessment hub directly');
   assert.deepEqual(titles(),['16유형 성격검사','빅파이브 성격','사랑 주고받기','용서와 화해',
     '기쁨과 애정 표현','내 감정 알아차리기','감정과 논리의 선택']);
   assert.match(panel().querySelector('.assessment-card-featured .assessment-card-meta').textContent,/40문항/);
@@ -132,7 +132,7 @@ test('the assessment entry exposes all ten source-backed tests in the appropriat
 });
 
 test('a unified match signal needs no today answer and spends exactly one free signal for its owner',async t=>{
-  const f=await fixture(t,{quiet:true});
+  const f=await fixture(t,{hash:'#harmony',quiet:true});
   await wait(()=>f.cards().length===2);
   assert.equal(f.state.me.body,undefined);
   assert.equal(f.state.remaining,2);
@@ -161,7 +161,7 @@ test('a unified match signal needs no today answer and spends exactly one free s
 });
 
 test('the peer profile repeats the combined score and renders source metadata without an owner catalog',async t=>{
-  const f=await fixture(t);
+  const f=await fixture(t,{hash:'#harmony'});
   await wait(()=>f.cards().length===2);
   cardFor(f,'은하').querySelector('.person').click();
   await wait(()=>f.w.document.querySelector('dialog[open] .assessment-peer-test'));
