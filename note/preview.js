@@ -4410,7 +4410,7 @@ function installComposerSheet() {
 }
 window.OjjudaCharge?.install({ client, getUserId: () => session?.user?.id || null, source: 'note',
   onBalance: (coins, userId) => { if (session?.user?.id === userId) { balanceRun++; worldCoins = coins; updateAuth(); } } });
-window.OjjudaNoteSupport?.install({ client, getUserId: () => session?.user?.id || null, source: 'note',
+window.OjjudaNoteSupport?.install({ app:'park', client, getUserId: () => session?.user?.id || null, source: 'note',
   getScreen: () => window.OjjudaParkFull?.navigationAction() === 'settings' ? 'settings' : detail.hidden ? feedMode : 'card', appVersion: '0.45.50-beta',
   onWithdrawal: () => {
     if (!session?.user || managementBusy || window.canCloseParkNote?.() === false) return;

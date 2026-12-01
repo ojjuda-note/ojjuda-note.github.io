@@ -38,17 +38,21 @@
       let completed = false;
       await accountAction(async () => {
         const {error} = await operation();
-        if (error && error.code !== '23505') {
-          throw Object.assign(new Error(error.message), {userMessage: '처리하지 못했어요. 친구 상태를 확인하고 다시 시도해 주세요.'});
+        if (error) {
+          const refresh=/friend_app_required|invalid_friend_app|friend_app_mismatch/.test(error.message||'');
+          throw Object.assign(new Error(error.message), {userMessage: error.code==='23505'
+            ?'이미 친구이거나 진행 중인 친구 신청이 있어요. 신청한 앱에서 확인해 주세요.'
+            :refresh?'새로고침한 뒤 다시 시도해 주세요.':'처리하지 못했어요. 친구 상태를 확인하고 다시 시도해 주세요.'});
         }
       }, () => { completed = true; });
       if (completed) await refresh();
     }
 
     function remove(relation) {
+      if (relation.status !== 'accepted' && relation.app !== 'park') return;
       return modify(() => client.from('friendships').delete()
         .eq('id', relation.id).eq('requester', relation.requester)
-        .eq('addressee', relation.addressee).eq('status', relation.status));
+        .eq('addressee', relation.addressee).eq('status', relation.status).eq('app',relation.app));
     }
 
     function openMessages(id) {
@@ -67,14 +71,14 @@
       const relation = relations.get(profile.id);
       if (!relation) {
         row.append(button('친구 신청', () => modify(() => client.from('friendships')
-          .insert({requester: owner, addressee: profile.id})), true));
+          .insert({requester: owner, addressee: profile.id, app:'park'})), true));
       } else if (relation.status === 'accepted') {
         if (searching) row.append(node('small', '', '친구예요'));
         else row.append(button('쪽지', () => openMessages(profile.id)), button('친구 삭제', () => {
           if (window.confirm(`${profile.nickname}님을 친구 목록에서 삭제할까요?`)) void remove(relation);
         }));
       } else if (relation.addressee === owner) {
-        row.append(button('수락', () => modify(() => client.rpc('accept_friend', {req_id: relation.id})), true));
+        row.append(button('수락', () => modify(() => client.rpc('accept_friend', {req_id: relation.id,p_app:'park'})), true));
         if (!searching) row.append(button('거절', () => remove(relation)));
       } else {
         row.append(button('신청 취소', () => remove(relation)));
@@ -128,7 +132,7 @@
       managementBody.replaceChildren(node('p', 'reply-empty', '친구 목록을 불러오는 중이에요.'));
       try {
         const [friendRows, blockRows] = (await Promise.all([
-          client.from('friendships').select('id,requester,addressee,status')
+          client.from('friendships').select('id,requester,addressee,status,app')
             .or(`requester.eq.${owner},addressee.eq.${owner}`),
           client.from('blocks').select('blocked').eq('blocker', owner)
         ])).map(rows);
@@ -137,6 +141,7 @@
         relations = new Map();
         for (const row of friendRows) {
           if (row.requester !== owner && row.addressee !== owner) continue;
+          if (row.status !== 'accepted' && row.app !== 'park') continue;
           const peer = row.requester === owner ? row.addressee : row.requester;
           if (peer !== owner && !blocked.has(peer) && ['accepted', 'pending'].includes(row.status)) relations.set(peer, row);
         }

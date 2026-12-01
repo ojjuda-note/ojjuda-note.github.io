@@ -883,7 +883,7 @@ async function initialize(){
   });
   authSubscription=listener?.data?.subscription;
   if(!integrated)headerNotifications=window.OjjudaNotifications?.install({
-   client,getUserId:()=>user?.id||null,
+   app:'agit',client,getUserId:()=>user?.id||null,
    onOpenCard:id=>openServicePage('/park/?card='+encodeURIComponent(id)),
    onKeepCard:(id,kind)=>openServicePage('/park/?card='+encodeURIComponent(id)+'&keep='+encodeURIComponent(kind)),
    onOpenInquiry:id=>openServicePage('/world.html?tab=my&inquiry='+encodeURIComponent(id)),

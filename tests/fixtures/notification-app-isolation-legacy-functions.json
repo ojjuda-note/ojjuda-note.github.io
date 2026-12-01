@@ -1,0 +1,145 @@
+{
+  "source": "Read-only production function and policy snapshot before notification app isolation, 2026-12-01; no member data.",
+  "functions": [
+    {
+      "schema": "ojjuda_note_internal",
+      "name": "admin_reply_inquiry",
+      "args": "p_id uuid, p_reply text, p_expected_updated_at timestamp with time zone",
+      "definition": "CREATE OR REPLACE FUNCTION ojjuda_note_internal.admin_reply_inquiry(p_id uuid, p_reply text, p_expected_updated_at timestamp with time zone)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nBEGIN\n IF NOT ojjuda_note_internal.is_note_moderator() THEN RAISE EXCEPTION 'Note moderator required' USING ERRCODE='42501'; END IF;\n IF p_reply IS NULL OR char_length(replace(btrim(p_reply),'❤️❤️','♥')) NOT BETWEEN 1 AND 2000 OR p_expected_updated_at IS NULL THEN RAISE EXCEPTION 'Invalid reply' USING ERRCODE='22023'; END IF;\n UPDATE ojjuda_note_internal.inquiries SET reply=btrim(p_reply),status='resolved',replied_by=auth.uid(),updated_at=clock_timestamp() WHERE id=p_id AND updated_at=p_expected_updated_at;\n IF NOT FOUND THEN RAISE EXCEPTION '문의가 변경됐어요. 새로 불러온 뒤 답변해 주세요.' USING ERRCODE='40001'; END IF;\n -- Record the action without copying private inquiry content to the audit feed.\n INSERT INTO ojjuda_note_internal.moderation_actions(moderator_id,subject_user_id,action,reason,detail) SELECT auth.uid(),i.user_id,'reply_inquiry','노트 문의 답변',jsonb_build_object('inquiry_id',p_id) FROM ojjuda_note_internal.inquiries i WHERE i.id=p_id;\nEND $function$\n"
+    },
+    {
+      "schema": "ojjuda_note_internal",
+      "name": "get_my_inquiry",
+      "args": "p_id uuid",
+      "definition": "CREATE OR REPLACE FUNCTION ojjuda_note_internal.get_my_inquiry(p_id uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nDECLARE result jsonb;\nBEGIN\n  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Sign in required' USING ERRCODE='42501'; END IF;\n  SELECT jsonb_build_object('id',i.id,'body',i.body,'status',i.status,'reply',i.reply,\n    'created_at',i.created_at,'updated_at',i.updated_at) INTO result\n  FROM ojjuda_note_internal.inquiries i WHERE i.id=p_id AND i.user_id=auth.uid();\n  RETURN result;\nEND $function$\n"
+    },
+    {
+      "schema": "ojjuda_note_internal",
+      "name": "list_my_inquiries",
+      "args": "",
+      "definition": "CREATE OR REPLACE FUNCTION ojjuda_note_internal.list_my_inquiries()\n RETURNS TABLE(id uuid, body text, status text, reply text, created_at timestamp with time zone, updated_at timestamp with time zone)\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nBEGIN\n IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Sign in required' USING ERRCODE='42501'; END IF;\n RETURN QUERY SELECT i.id,i.body,i.status,i.reply,i.created_at,i.updated_at FROM ojjuda_note_internal.inquiries i WHERE i.user_id=auth.uid() ORDER BY i.created_at DESC,i.id LIMIT 100;\nEND $function$\n"
+    },
+    {
+      "schema": "ojjuda_note_internal",
+      "name": "notify_inquiry_reply",
+      "args": "",
+      "definition": "CREATE OR REPLACE FUNCTION ojjuda_note_internal.notify_inquiry_reply()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nBEGIN\n  IF NEW.reply IS NULL OR char_length(btrim(NEW.reply))=0 OR NEW.status<>'resolved' THEN RETURN NEW; END IF;\n  IF auth.uid() IS NULL OR NEW.replied_by IS DISTINCT FROM auth.uid()\n    OR NOT ojjuda_note_internal.is_note_moderator() THEN\n    RAISE EXCEPTION 'Note moderator required' USING ERRCODE='42501';\n  END IF;\n  IF NEW.user_id=NEW.replied_by THEN\n    DELETE FROM ojjuda_note_internal.notifications n\n      WHERE n.recipient_id=NEW.user_id AND n.event_key='inquiry_reply:'||NEW.id::text;\n  ELSIF NEW.reply IS NOT DISTINCT FROM OLD.reply THEN\n    -- Another moderator may save the same reply. Keep its existing read/time\n    -- state and align only the internal actor to the latest inquiry record.\n    UPDATE ojjuda_note_internal.notifications n SET actor_id=NEW.replied_by\n      WHERE n.recipient_id=NEW.user_id AND n.event_key='inquiry_reply:'||NEW.id::text\n        AND n.actor_id IS DISTINCT FROM NEW.replied_by;\n  ELSE\n    INSERT INTO ojjuda_note_internal.notifications(recipient_id,actor_id,event_key,kind,inquiry_id)\n    VALUES(NEW.user_id,NEW.replied_by,'inquiry_reply:'||NEW.id::text,'inquiry_reply',NEW.id)\n    ON CONFLICT(recipient_id,event_key) DO UPDATE\n      SET actor_id=EXCLUDED.actor_id,created_at=clock_timestamp(),read_at=NULL;\n  END IF;\n  RETURN NEW;\nEND $function$\n"
+    },
+    {
+      "schema": "ojjuda_note_internal",
+      "name": "submit_inquiry",
+      "args": "p_request_id uuid, p_body text",
+      "definition": "CREATE OR REPLACE FUNCTION ojjuda_note_internal.submit_inquiry(p_request_id uuid, p_body text)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nDECLARE result_id uuid;\nBEGIN\n IF NOT ojjuda_note_internal.is_world_member() THEN RAISE EXCEPTION 'World membership required' USING ERRCODE='42501'; END IF;\n IF p_request_id IS NULL OR p_body IS NULL OR char_length(replace(btrim(p_body),'❤️❤️','♥')) NOT BETWEEN 1 AND 2000 THEN RAISE EXCEPTION 'Invalid inquiry' USING ERRCODE='22023'; END IF;\n -- Serialize each author's submissions, including concurrent retries and quota checks.\n PERFORM pg_advisory_xact_lock(hashtextextended('note-inquiry:'||auth.uid()::text,0));\n SELECT i.id INTO result_id FROM ojjuda_note_internal.inquiries i WHERE i.user_id=auth.uid() AND i.request_id=p_request_id;\n IF result_id IS NOT NULL THEN RETURN result_id; END IF;\n IF (SELECT count(*) FROM ojjuda_note_internal.inquiries i WHERE i.user_id=auth.uid() AND i.created_at>now()-interval '24 hours')>=3 THEN\n  RAISE EXCEPTION '하루에 문의를 3개까지 보낼 수 있어요.' USING ERRCODE='22023';\n END IF;\n INSERT INTO ojjuda_note_internal.inquiries(user_id,request_id,body) VALUES(auth.uid(),p_request_id,btrim(p_body)) RETURNING id INTO result_id;\n RETURN result_id;\nEND $function$\n"
+    },
+    {
+      "schema": "public",
+      "name": "accept_friend",
+      "args": "req_id text",
+      "definition": "CREATE OR REPLACE FUNCTION public.accept_friend(req_id text)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\r\nbegin\r\n  update friendships set status = 'accepted', accepted_at = now()\r\n  where id = req_id and addressee = auth.uid() and status = 'pending';\r\nend $function$\n"
+    },
+    {
+      "schema": "public",
+      "name": "is_friend",
+      "args": "a uuid, b uuid",
+      "definition": "CREATE OR REPLACE FUNCTION public.is_friend(a uuid, b uuid)\n RETURNS boolean\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nBEGIN\n  IF NOT (\n    coalesce(auth.uid() IN (a, b), false)\n    OR coalesce(nullif(pg_catalog.current_setting('role', true), 'none'), session_user)\n       IN ('service_role', 'postgres', 'supabase_admin')\n  ) THEN\n    RAISE EXCEPTION 'helper_scope_denied' USING ERRCODE = '42501';\n  END IF;\n  RETURN EXISTS (\n    SELECT 1 FROM public.friendships f\n    WHERE f.status = 'accepted'\n      AND ((f.requester = a AND f.addressee = b)\n        OR (f.requester = b AND f.addressee = a))\n  );\nEND;\n$function$\n"
+    },
+    {
+      "args": "p_id uuid",
+      "name": "get_my_inquiry",
+      "schema": "ojjuda_note",
+      "definition": "CREATE OR REPLACE FUNCTION ojjuda_note.get_my_inquiry(p_id uuid)\n RETURNS jsonb\n LANGUAGE sql\n STABLE\n SET search_path TO ''\nAS $function$ SELECT ojjuda_note_internal.get_my_inquiry(p_id); $function$\n"
+    },
+    {
+      "args": "p_request_id uuid, p_body text",
+      "name": "submit_inquiry",
+      "schema": "ojjuda_note",
+      "definition": "CREATE OR REPLACE FUNCTION ojjuda_note.submit_inquiry(p_request_id uuid, p_body text)\n RETURNS uuid\n LANGUAGE sql\n SET search_path TO ''\nAS $function$ SELECT ojjuda_note_internal.submit_inquiry(p_request_id,p_body); $function$\n"
+    },
+    {
+      "args": "",
+      "name": "list_my_inquiries",
+      "schema": "ojjuda_note",
+      "definition": "CREATE OR REPLACE FUNCTION ojjuda_note.list_my_inquiries()\n RETURNS TABLE(id uuid, body text, status text, reply text, created_at timestamp with time zone, updated_at timestamp with time zone)\n LANGUAGE sql\n STABLE\n SET search_path TO ''\nAS $function$ SELECT * FROM ojjuda_note_internal.list_my_inquiries(); $function$\n"
+    },
+    {
+      "args": "p_id uuid, p_reply text, p_expected_updated_at timestamp with time zone",
+      "name": "admin_reply_inquiry",
+      "schema": "ojjuda_note",
+      "definition": "CREATE OR REPLACE FUNCTION ojjuda_note.admin_reply_inquiry(p_id uuid, p_reply text, p_expected_updated_at timestamp with time zone)\n RETURNS void\n LANGUAGE sql\n SET search_path TO ''\nAS $function$ SELECT ojjuda_note_internal.admin_reply_inquiry(p_id,p_reply,p_expected_updated_at); $function$\n"
+    },
+    {
+      "args": "p_limit integer, p_before_created_at timestamp with time zone, p_before_id uuid",
+      "name": "list_notifications",
+      "schema": "ojjuda_note",
+      "definition": "CREATE OR REPLACE FUNCTION ojjuda_note.list_notifications(p_limit integer DEFAULT 30, p_before_created_at timestamp with time zone DEFAULT NULL::timestamp with time zone, p_before_id uuid DEFAULT NULL::uuid)\n RETURNS jsonb\n LANGUAGE sql\n STABLE\n SET search_path TO ''\nAS $function$ SELECT ojjuda_note_internal.list_notifications(p_limit,p_before_created_at,p_before_id); $function$\n"
+    },
+    {
+      "args": "",
+      "name": "notification_unread_count",
+      "schema": "ojjuda_note",
+      "definition": "CREATE OR REPLACE FUNCTION ojjuda_note.notification_unread_count()\n RETURNS integer\n LANGUAGE sql\n STABLE\n SET search_path TO ''\nAS $function$ SELECT ojjuda_note_internal.notification_unread_count(); $function$\n"
+    },
+    {
+      "args": "p_ids uuid[], p_expected_created_at timestamp with time zone, p_before timestamp with time zone",
+      "name": "mark_notifications_read",
+      "schema": "ojjuda_note",
+      "definition": "CREATE OR REPLACE FUNCTION ojjuda_note.mark_notifications_read(p_ids uuid[] DEFAULT NULL::uuid[], p_expected_created_at timestamp with time zone DEFAULT NULL::timestamp with time zone, p_before timestamp with time zone DEFAULT NULL::timestamp with time zone)\n RETURNS integer\n LANGUAGE sql\n SET search_path TO ''\nAS $function$ SELECT ojjuda_note_internal.mark_notifications_read(p_ids,p_expected_created_at,p_before); $function$\n"
+    },
+    {
+      "args": "p_ids uuid[], p_expected_created_at timestamp with time zone, p_before timestamp with time zone",
+      "name": "mark_notifications_read",
+      "schema": "ojjuda_note_internal",
+      "definition": "CREATE OR REPLACE FUNCTION ojjuda_note_internal.mark_notifications_read(p_ids uuid[] DEFAULT NULL::uuid[], p_expected_created_at timestamp with time zone DEFAULT NULL::timestamp with time zone, p_before timestamp with time zone DEFAULT NULL::timestamp with time zone)\n RETURNS integer\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nDECLARE changed integer; viewer uuid := auth.uid();\nBEGIN\n  IF viewer IS NULL THEN RAISE EXCEPTION 'Sign in required' USING ERRCODE='42501'; END IF;\n  IF p_ids IS NOT NULL AND (cardinality(p_ids)>100 OR coalesce(array_ndims(p_ids),1)<>1 OR array_position(p_ids,NULL) IS NOT NULL) THEN\n    RAISE EXCEPTION 'Invalid notification IDs' USING ERRCODE='22023';\n  END IF;\n  IF (p_expected_created_at IS NOT NULL AND (NOT isfinite(p_expected_created_at) OR p_ids IS NULL OR cardinality(p_ids)<>1))\n    OR (p_before IS NOT NULL AND NOT isfinite(p_before)) THEN\n    RAISE EXCEPTION 'Invalid notification read boundary' USING ERRCODE='22023';\n  END IF;\n  UPDATE ojjuda_note_internal.notifications n SET read_at=clock_timestamp()\n  WHERE n.recipient_id=viewer AND n.read_at IS NULL\n    AND (p_ids IS NULL OR n.id=ANY(p_ids))\n    AND (p_expected_created_at IS NULL OR n.created_at=p_expected_created_at)\n    AND (p_before IS NULL OR n.created_at<=p_before)\n    AND EXISTS(SELECT 1 FROM ojjuda_note_internal.visible_notifications(true) v\n      WHERE v.id=n.id AND v.created_at=n.created_at);\n  GET DIAGNOSTICS changed=ROW_COUNT;\n  RETURN changed;\nEND $function$\n"
+    },
+    {
+      "schema": "ojjuda_note_internal",
+      "name": "list_notifications",
+      "args": "p_limit integer, p_before_created_at timestamp with time zone, p_before_id uuid",
+      "definition": "CREATE OR REPLACE FUNCTION ojjuda_note_internal.list_notifications(p_limit integer DEFAULT 30, p_before_created_at timestamp with time zone DEFAULT NULL::timestamp with time zone, p_before_id uuid DEFAULT NULL::uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nDECLARE result jsonb;\nBEGIN\n  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Sign in required' USING ERRCODE='42501'; END IF;\n  IF p_limit IS NULL OR p_limit NOT BETWEEN 1 AND 100\n    OR ((p_before_created_at IS NULL)<>(p_before_id IS NULL))\n    OR (p_before_created_at IS NOT NULL AND NOT isfinite(p_before_created_at)) THEN\n    RAISE EXCEPTION 'Invalid notification page' USING ERRCODE='22023';\n  END IF;\n  WITH visible AS MATERIALIZED (SELECT * FROM ojjuda_note_internal.visible_notifications()),\n  candidates AS MATERIALIZED (\n    SELECT v.* FROM visible v\n    WHERE p_before_created_at IS NULL OR (v.created_at,v.id)<(p_before_created_at,p_before_id)\n    ORDER BY v.created_at DESC,v.id DESC LIMIT p_limit+1\n  ), page AS MATERIALIZED (\n    SELECT c.* FROM candidates c ORDER BY c.created_at DESC,c.id DESC LIMIT p_limit\n  )\n  SELECT jsonb_build_object(\n    'as_of',statement_timestamp(),\n    'items',coalesce((SELECT jsonb_agg(to_jsonb(p) ORDER BY p.created_at DESC,p.id DESC) FROM page p),'[]'::jsonb),\n    'unread_count',(SELECT count(*) FROM visible v WHERE v.read_at IS NULL),\n    'has_more',(SELECT count(*)>p_limit FROM candidates),\n    'next_cursor',CASE WHEN (SELECT count(*)>p_limit FROM candidates) THEN\n      (SELECT jsonb_build_object('created_at',p.created_at,'id',p.id) FROM page p ORDER BY p.created_at,p.id LIMIT 1)\n      ELSE NULL END) INTO result;\n  RETURN result;\nEND $function$\n"
+    },
+    {
+      "schema": "ojjuda_note_internal",
+      "name": "notification_unread_count",
+      "args": "",
+      "definition": "CREATE OR REPLACE FUNCTION ojjuda_note_internal.notification_unread_count()\n RETURNS integer\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nDECLARE result integer;\nBEGIN\n  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Sign in required' USING ERRCODE='42501'; END IF;\n  SELECT count(*)::integer INTO result FROM ojjuda_note_internal.visible_notifications(true) n;\n  RETURN result;\nEND $function$\n"
+    }
+  ],
+  "friendship_policies": [
+    {
+      "cmd": "SELECT",
+      "qual": "((requester = ( SELECT auth.uid() AS uid)) OR (addressee = ( SELECT auth.uid() AS uid)))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "friendships",
+      "permissive": "PERMISSIVE",
+      "policyname": "friendships_select",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "((requester = ( SELECT auth.uid() AS uid)) OR (addressee = ( SELECT auth.uid() AS uid)))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "friendships",
+      "permissive": "PERMISSIVE",
+      "policyname": "friendships_delete",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "friendships",
+      "permissive": "PERMISSIVE",
+      "policyname": "friendships_insert",
+      "schemaname": "public",
+      "with_check": "((requester = ( SELECT auth.uid() AS uid)) AND (status = 'pending'::text) AND (NOT blocked_between(requester, addressee)) AND (NOT is_banned(( SELECT auth.uid() AS uid))))"
+    }
+  ]
+}

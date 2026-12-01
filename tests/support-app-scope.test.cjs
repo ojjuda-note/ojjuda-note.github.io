@@ -1,0 +1,118 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const {JSDOM}=require('jsdom');
+const source=fs.readFileSync(path.join(__dirname,'../note/support.js'),'utf8');
+const id=n=>'30000000-0000-4000-8000-'+String(n).padStart(12,'0');
+const settle=async()=>{await new Promise(setImmediate);await new Promise(setImmediate);};
+const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r;});return {promise,resolve};};
+const inquiry=(app,n=1)=>({app,id:id(n),body:app+'에서 보낸 문의',reply:app+' 문의 답변',status:'resolved',created_at:'2026-12-01T00:00:00Z'});
+
+function fixture(t,{app='park',handle,install=true}={}){
+  const dom=new JSDOM('<main></main>',{url:'https://inquiries.test/',runScripts:'outside-only',pretendToBeVisual:true});
+  t.after(()=>dom.window.close());
+  const w=dom.window,calls=[],rows={agit:[inquiry('agit',1)],park:[inquiry('park',2)],pajang:[inquiry('pajang',3)],legacy:[inquiry('legacy',4)]};
+  let user=id(10),authChanged;
+  w.confirm=()=>true;w.HTMLElement.prototype.scrollIntoView=()=>{};
+  const client={auth:{onAuthStateChange(callback){authChanged=callback;}},schema(){return{rpc:async(name,args={})=>{
+    calls.push({name,args,user});
+    if(handle){const handled=await handle(name,args,user);if(handled!==undefined)return handled;}
+    if(name==='get_note_state')return {data:{}};
+    assert.ok(['submit_inquiry','list_my_inquiries','get_my_inquiry'].includes(name));
+    assert.ok(['agit','park','pajang','legacy'].includes(args.p_app));
+    if(name==='list_my_inquiries')return {data:rows[args.p_app].slice()};
+    if(name==='get_my_inquiry')return {data:rows[args.p_app].find(item=>item.id===args.p_id)||null};
+    assert.equal(args.p_app,app);
+    rows[app].push({...inquiry(app,99),body:args.p_body});
+    return {data:id(99)}; // The inquiry ID is deliberately different from the retry request ID.
+  }};}};
+  w.eval(source);
+  const options={app,client,getUserId:()=>user,source:app==='agit'?'world':app==='park'?'note':'pajang'};
+  if(install)w.OjjudaNoteSupport.install(options);
+  return {w,doc:w.document,calls,rows,client,options,
+    async open(target){w.OjjudaNoteSupport.open(target);await settle();},
+    async scope(value){w.document.querySelector(`[data-inquiry-scope="${value}"]`).click();await settle();},
+    async send(body){const field=w.document.querySelector('#note-inquiry-body');field.value=body;field.form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await settle();},
+    user(next){user=next;authChanged?.('SIGNED_IN',{user:{id:next}});},
+    text:()=>w.document.querySelector('.note-support-content')?.textContent||''
+  };
+}
+
+test('support requires an explicit app and does not reinstall its fixed app',async t=>{
+  const f=fixture(t,{install:false});
+  for(const app of [undefined,'legacy','invalid'])f.w.OjjudaNoteSupport.install({...f.options,app});
+  assert.equal(f.doc.querySelector('.note-support-layer'),null);
+  f.w.OjjudaNoteSupport.install(f.options);
+  assert.equal(f.w.OjjudaNoteSupport.install({...f.options,app:'agit'}),undefined);
+  await f.open();
+  assert.equal(f.calls.find(call=>call.name==='list_my_inquiries').args.p_app,'park');
+});
+
+test('each app lists and submits only its own inquiries and accepts a distinct saved UUID',async t=>{
+  for(const app of ['agit','park','pajang']){
+    const f=fixture(t,{app});await f.open();
+    assert.match(f.text(),new RegExp(app+'에서 보낸 문의'));
+    for(const other of ['agit','park','pajang','legacy'].filter(value=>value!==app))assert.ok(!f.text().includes(other+'에서 보낸 문의'));
+    await f.send('이 앱에서 작성한 새 문의');
+    const write=f.calls.find(call=>call.name==='submit_inquiry');
+    assert.equal(write.args.p_app,app);assert.notEqual(write.args.p_request_id,id(99));
+    assert.match(f.text(),/이 앱에서 작성한 새 문의/);
+    assert.match(f.doc.querySelector('.management-message').textContent,/접수했어요/);
+  }
+});
+
+test('legacy inquiries are an explicit read-only view and returning restores the current app',async t=>{
+  const f=fixture(t);await f.open();
+  const stale=f.doc.querySelector('#note-inquiry-body').form;
+  await f.scope('legacy');
+  assert.match(f.text(),/legacy에서 보낸 문의/);assert.match(f.text(),/읽기만/);
+  assert.ok(!f.text().includes('park에서 보낸 문의'));
+  assert.equal(f.doc.querySelector('#note-inquiry-body'),null);
+  stale.dispatchEvent(new f.w.Event('submit',{bubbles:true,cancelable:true}));await settle();
+  assert.equal(f.calls.filter(call=>call.name==='submit_inquiry').length,0);
+  await f.scope('park');assert.ok(f.doc.querySelector('#note-inquiry-body'));
+  assert.ok(!f.text().includes('legacy에서 보낸 문의'));
+  await f.scope('legacy');f.w.OjjudaNoteSupport.close();await f.open();
+  assert.equal(f.doc.querySelector('.note-support-content').dataset.inquiryApp,'park');
+});
+
+test('switching archives asks before discarding an inquiry draft',async t=>{
+  const f=fixture(t);await f.open();
+  f.doc.querySelector('#note-inquiry-body').value='아직 보내지 않은 문의';
+  f.w.confirm=()=>false;await f.scope('legacy');
+  assert.equal(f.doc.querySelector('#note-inquiry-body').value,'아직 보내지 않은 문의');
+  assert.equal(f.calls.some(call=>call.args.p_app==='legacy'),false);
+  f.w.confirm=()=>true;await f.scope('legacy');
+  assert.equal(f.doc.querySelector('#note-inquiry-body'),null);
+});
+
+test('missing or mixed inquiry app responses fail closed without an unscoped fallback',async t=>{
+  for(const response of [{data:[{...inquiry('park'),app:undefined}]},{data:[inquiry('park'),inquiry('agit',2)]},
+    {error:{code:'22023',message:'inquiry_app_required'}},{error:{code:'PGRST202',message:'missing scoped inquiry function'}}]){
+    const f=fixture(t,{handle:name=>name==='list_my_inquiries'?response:undefined});await f.open();
+    assert.ok(!f.text().includes('에서 보낸 문의'));
+    assert.equal(f.calls.filter(call=>call.name==='list_my_inquiries').length,1);
+    assert.equal(f.calls.find(call=>call.name==='list_my_inquiries').args.p_app,'park');
+    if(response.error?.code!=='PGRST202')assert.match(f.text(),/새로고침/);
+  }
+});
+
+test('notification inquiry targets are fetched in the current app and reject another app response',async t=>{
+  for(const returned of [inquiry('park',8),inquiry('agit',8),{...inquiry('park',8),app:undefined}]){
+    const f=fixture(t,{handle:(name,args)=>name==='get_my_inquiry'?{data:returned}:undefined});
+    await f.open(id(8));
+    assert.equal(f.calls.find(call=>call.name==='get_my_inquiry').args.p_app,'park');
+    assert.equal(f.doc.querySelector(`[data-inquiry-id="${id(8)}"]`)!==null,returned.app==='park');
+    assert.ok(!f.text().includes('agit에서 보낸 문의'));
+  }
+});
+
+test('late inquiry responses cannot replace the selected archive or another account',async t=>{
+  const pending=deferred();let delayed=true;
+  const f=fixture(t,{handle:(name,args)=>name==='list_my_inquiries'&&args.p_app==='park'&&delayed?pending.promise:undefined});
+  await f.open();await f.scope('legacy');
+  pending.resolve({data:[inquiry('park',7)]});await settle();
+  assert.match(f.text(),/legacy에서 보낸 문의/);assert.ok(!f.text().includes('park에서 보낸 문의'));
+  delayed=false;await f.scope('park');
+  f.user(id(11));assert.equal(f.w.OjjudaNoteSupport.isOpen(),false);assert.equal(f.text(),'');
+});

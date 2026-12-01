@@ -105,6 +105,7 @@ test('one reviewed question is sent once with the member token',async t=>{
   const sent=f.state.writes[0];
   assert.equal(sent.schema,'ojjuda_note');
   assert.equal(sent.name,'submit_inquiry');
+  assert.equal(sent.args.p_app,'pajang');
   assert.match(sent.args.p_body,/^\[파장 · 오늘의 질문 제안\]\n오늘 하루를 되돌린다면 어디로\?$/);
   assert.equal(sent.headers.Authorization,'Bearer owner-token');
   assert.equal(f.textarea().value,'');

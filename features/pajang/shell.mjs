@@ -3,7 +3,7 @@
 let toolbarLoad=null, toolbarReady=false, earlyControl=null;
 function prepareToolbar(){
   if(toolbarLoad)return toolbarLoad;
-  toolbarLoad=import('./account-toolbar.mjs?v=20261201-message-apps1')
+  toolbarLoad=import('./account-toolbar.mjs?v=20261201-notification-apps1')
     .then(({installPajangToolbar})=>{
       installPajangToolbar();
       toolbarReady=true;

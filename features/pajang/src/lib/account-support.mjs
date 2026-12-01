@@ -60,7 +60,7 @@ function connect(db,userId) {
     if(currentContext?.userId&&currentContext.userId!==connection.userId)currentContext.invalidated=true;
   });
   window.OjjudaNoteSupport.install({
-    client:db,getUserId:()=>connection.userId,source:'pajang',getScreen:()=>'profile',
+    app:'pajang',client:db,getUserId:()=>connection.userId,source:'pajang',getScreen:()=>'profile',
     onWithdrawal:openWithdrawal
   });
   const layer=document.querySelector('.note-support-layer');

@@ -1,3 +1,4 @@
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const labels={profile:'프로필',answer:'답변',message:'메시지'};
 export const reportReasons=[
   ['abuse','욕설·비방'],['sexual','음란·불쾌'],['spam','스팸·광고'],
@@ -42,11 +43,11 @@ export function createReportSubmission(account,profileId,target) {
     // Pin this request to the member who opened the form, even if another tab
     // changes the shared client's session while the HTTP request is in flight.
     const result=await account.db.schema('ojjuda_note').rpc('submit_inquiry',{
-      p_request_id:requestId,p_body:body
+      p_app:'pajang',p_request_id:requestId,p_body:body
     }).setHeader('Authorization',`Bearer ${session.access_token}`);
     check();
     if(result.error)throw result.error;
-    if(result.data!==requestId)throw Error('report_unconfirmed');
+    if(typeof result.data!=='string'||!uuid.test(result.data))throw Error('report_unconfirmed');
     return result.data;
   };
 }

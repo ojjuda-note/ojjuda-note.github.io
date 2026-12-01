@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createReportSubmission,reportBody,reportError} from '../features/pajang/src/lib/reporting.mjs';
 
+const receipt='a1000000-0000-4000-8000-000000000001';
 const target={kind:'message',peer:'peer-profile',name:'상대',messageId:'message-id',body:'확인한 메시지',context:'2026-12-01T01:02:03.000Z'};
 function fixture(){
   const state={current:true,session:{user:{id:'auth-member',is_anonymous:false},access_token:'member-token'},calls:[],read:null,send:null};
@@ -9,16 +10,18 @@ function fixture(){
     auth:{getSession:async()=>{if(state.read)await state.read();return {data:{session:state.session},error:null};}},
     schema(schema){assert.equal(schema,'ojjuda_note');return {rpc(name,args){
       assert.equal(name,'submit_inquiry');const call={name,args,headers:{}};state.calls.push(call);
-      return {setHeader(key,value){call.headers[key]=value;return (async()=>state.send?state.send(call):{data:args.p_request_id,error:null})();}};
+      return {setHeader(key,value){call.headers[key]=value;return (async()=>state.send?state.send(call):{data:receipt,error:null})();}};
     }};}
   }};
   return {state,account,submit:createReportSubmission(account,'my-profile',target)};
 }
 
 test('reports reuse the private inquiry RPC with the Auth token and distinct Pajang profile IDs',async()=>{
-  const f=fixture();await f.submit({reason:'spam',detail:'금전 요구'});
+  const f=fixture();const saved=await f.submit({reason:'spam',detail:'금전 요구'});
+  assert.equal(saved,receipt);assert.notEqual(saved,f.state.calls[0].args.p_request_id);
   assert.equal(f.state.calls.length,1);
   const call=f.state.calls[0];assert.equal(call.headers.Authorization,'Bearer member-token');
+  assert.equal(call.args.p_app,'pajang');
   assert.match(call.args.p_body,/신고자 파장 프로필: my-profile/);
   assert.match(call.args.p_body,/대상 파장 프로필: peer-profile/);
   assert.match(call.args.p_body,/메시지 ID: message-id/);
@@ -51,7 +54,7 @@ test('an in-flight account switch retains the original token and suppresses succ
   assert.equal(f.state.calls[0].headers.Authorization,'Bearer member-token');
 });
 
-test('a failed, empty, or mismatched receipt is never presented as accepted',async()=>{
+test('a failed, empty, or malformed receipt is never presented as accepted',async()=>{
   const f=fixture();f.state.send=()=>({data:null,error:{code:'22023'}});
   await assert.rejects(f.submit({reason:'other',detail:''}),error=>error.code==='22023');
   assert.match(reportError({code:'22023'}),/24시간.*3건/);

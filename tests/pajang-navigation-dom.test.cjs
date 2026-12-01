@@ -53,7 +53,7 @@ function fixture(t,url='https://ojjuda.test/features/pajang/station.html',{admin
     const call={name,params,headers:{}};calls.push(call);
     let result;
     if(name==='get_note_state')result=Promise.resolve({data:{}});
-    else if(name==='list_my_inquiries')result=Promise.resolve({data:[]});
+    else if(name==='list_my_inquiries'){assert.equal(params.p_app,'pajang');result=Promise.resolve({data:[]});}
     else if(name==='submit_inquiry')result=new Promise(resolve=>{finishInquiry=()=>resolve({data:params.p_request_id});});
     else throw Error('Unexpected support operation '+name);
     result.setHeader=(key,value)=>{call.headers[key]=value;return result;};

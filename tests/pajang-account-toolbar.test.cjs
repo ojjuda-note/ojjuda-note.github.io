@@ -14,7 +14,7 @@ function toolbarBundle(){
   }).then(result=>result.outputFiles[0].text);
 }
 
-async function fixture(t,{user='member-a',anonymous=false,readBalance,getSession,embedPath,items=[],retention=[],getInquiry}={}){
+async function fixture(t,{user='member-a',anonymous=false,readBalance,getSession,embedPath,items=[],retention=[],getInquiry,notificationApp='pajang'}={}){
   const html=fs.readFileSync(path.join(root,'features/pajang/station.html'),'utf8')
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
   const dom=new JSDOM(html,{url:'https://ojjuda.kr/features/pajang/station.html'+(embedPath?'?embed=1':''),
@@ -31,10 +31,9 @@ async function fixture(t,{user='member-a',anonymous=false,readBalance,getSession
     }};}};},
     async rpc(name,args){
       calls.push({name,args,user:session?.user?.id});
-      if(name==='app_notification_summary')return {data:{notifications:2,retention:0}};
-      if(name==='list_app_notifications')return {data:{items:args.p_app==='pajang'
-        ? items.filter(item=>['inquiry_reply','broadcast_update','daily_update','visit_gift'].includes(item.kind)) : items,unread_count:2,as_of:'2026-11-19T00:00:00Z',has_more:false,next_cursor:null}};
-      if(name==='get_my_inquiry')return getInquiry(args.p_id);
+      if(name==='app_notification_summary')return {data:{app:notificationApp,notifications:2,retention:0}};
+      if(name==='list_app_notifications')return {data:{app:notificationApp,items,unread_count:2,as_of:'2026-11-19T00:00:00Z',has_more:false,next_cursor:null}};
+      if(name==='get_my_inquiry'){assert.equal(args.p_app,'pajang');return getInquiry(args.p_id);}
       if(name==='list_retention_alerts')return {data:retention};
       if(name==='beta_charge_status')return {data:{ok:true,enabled:true,coins,left:5,limit:5}};
       if(name==='beta_charge'){assert.deepEqual(Object.keys(args),['pack']);assert.equal(args.pack,'p1000');coins+=10;return {data:{ok:true,coins,added:10,bonus:0}};}
@@ -128,7 +127,7 @@ test('Pajang requests only its own inbox and skips Park retention',async t=>{
   const created='2026-11-19T00:00:00Z',card='a0000000-0000-4000-8000-000000000001';
   const notice='b0000000-0000-4000-8000-000000000001',retention='c0000000-0000-4000-8000-000000000001';
   const f=await fixture(t,{
-    items:[{id:notice,kind:'reply',card_id:card,created_at:created}],
+    items:[{id:notice,kind:'reply',source:'note',origin_app:'park',card_id:card,created_at:created}],
     retention:[{id:retention,kind:'memo',card_id:card,created_at:created,archive_due_at:created}]
   });
   f.bell().click();await settle();
@@ -141,22 +140,19 @@ test('Pajang requests only its own inbox and skips Park retention',async t=>{
 });
 
 test('inquiry replies open inside Pajang and an account switch clears a pending reply',async t=>{
-  const replyId='b0000000-0000-4000-8000-000000000001',worldId='b0000000-0000-4000-8000-000000000002';
+  const replyId='b0000000-0000-4000-8000-000000000001';
   const inquiry='a0000000-0000-4000-8000-000000000001',created='2026-11-19T00:00:00Z';
   const items=[
-    {id:replyId,kind:'inquiry_reply',inquiry_id:inquiry,created_at:created,read_at:created},
-    {id:worldId,kind:'world_message',source:'world',target_type:'message',target_id:inquiry,created_at:created}
+    {id:replyId,kind:'inquiry_reply',source:'support',origin_app:'pajang',inquiry_id:inquiry,created_at:created,read_at:created}
   ];
   const pending=deferred();let reads=0;
   const f=await fixture(t,{items,getInquiry:id=>{
     assert.equal(id,inquiry);
-    return ++reads===1?{data:{id,body:'내 문의',reply:'운영팀 답변'}}:pending.promise;
+    return ++reads===1?{data:{app:'pajang',id,body:'내 문의',reply:'운영팀 답변'}}:pending.promise;
   }});
   const {document}=f.w;
   const open=async()=>{
     f.bell().click();await settle();
-    const world=document.querySelector('[data-notification-id="'+worldId+'"]');
-    assert.equal(world,null);
     document.querySelector('[data-notification-open="'+replyId+'"]').click();await settle();
     return document.querySelector('dialog.pajang-inquiry-dialog');
   };
@@ -165,7 +161,7 @@ test('inquiry replies open inside Pajang and an account switch clears a pending 
   dialog.querySelector('button').click();await settle();
   assert.doesNotMatch(dialog.textContent,/내 문의|운영팀 답변/);
   await open();await f.auth('member-b');
-  pending.resolve({data:{id:inquiry,body:'이전 계정',reply:'보호되는 답변'}});await settle();
+  pending.resolve({data:{app:'pajang',id:inquiry,body:'이전 계정',reply:'보호되는 답변'}});await settle();
   assert.equal(dialog.open,false);assert.doesNotMatch(dialog.textContent,/이전 계정|보호되는 답변/);
   assert.equal(f.w.location.pathname,'/features/pajang/station.html');
 });
@@ -264,7 +260,7 @@ test('Pajang standalone entry defers shared inbox and charging code until first 
   assert.match(shell,/window\.OjjudaPajangHistory\?\.canLeave\?\.\(\)!==false/);
   for(const file of ['index.html','station.html']){
     const html=fs.readFileSync(path.join(root,'features/pajang',file),'utf8');
-    assert.match(html,/shell\.mjs\?v=20261201-message-apps1/);
+    assert.match(html,/shell\.mjs\?v=20261201-notification-apps1/);
   }
 });
 
@@ -320,4 +316,55 @@ test('deferred Pajang toolbar does not replay stale clicks after navigation or f
   const left=deferredToolbarHarness(t);
   left.charge.click();left.w.dispatchEvent(new left.w.Event('pagehide'));
   await left.loaded();assert.equal(left.count(),0,'leaving cancels a pending tap');
+});
+
+
+test('Pajang renders only its own inquiries and explicit common notices',async t=>{
+  const created='2026-12-01T00:00:00Z';
+  const inquiry='a0000000-0000-4000-8000-000000000001';
+  const own='b0000000-0000-4000-8000-000000000001',common='broadcast:common-fixture';
+  const f=await fixture(t,{items:[
+    {id:own,kind:'inquiry_reply',source:'support',origin_app:'pajang',inquiry_id:inquiry,created_at:created,read_at:created},
+    {id:common,kind:'broadcast_update',source:'updates',origin_app:'common',summary:'전체 회원 안내',created_at:created,read_at:created}
+  ]});
+  f.bell().click();await settle();
+  assert.deepEqual([...f.w.document.querySelectorAll('[data-notification-id]')].map(row=>row.dataset.notificationId).sort(),[own,common].sort());
+  assert.doesNotMatch(f.w.document.getElementById('note-notification-list').textContent,/다른 앱 소식/);
+});
+
+test('Pajang rejects a mixed notification page containing foreign or unscoped origins',async t=>{
+  const created='2026-12-01T00:00:00Z';
+  for(const origin of ['agit','park','legacy',undefined]){
+    const f=await fixture(t,{items:[
+      {id:'broadcast:common-fixture',kind:'broadcast_update',source:'updates',origin_app:'common',summary:'전체 회원 안내',created_at:created,read_at:created},
+      {id:'broadcast:foreign-fixture',kind:'broadcast_update',source:'updates',origin_app:origin,summary:'다른 앱 소식',created_at:created,read_at:created}
+    ]});
+    f.bell().click();await settle();
+    assert.equal(f.w.document.querySelector('[data-notification-id]'),null);
+    assert.doesNotMatch(f.w.document.getElementById('note-notification-list').textContent,/다른 앱 소식/);
+  }
+});
+
+test('Pajang rejects foreign or unscoped inquiry details before showing their contents',async t=>{
+  const created='2026-12-01T00:00:00Z',inquiry='a0000000-0000-4000-8000-000000000001';
+  const notice='b0000000-0000-4000-8000-000000000001';
+  for(const app of ['agit','park','legacy',undefined]){
+    const f=await fixture(t,{items:[{id:notice,kind:'inquiry_reply',source:'support',origin_app:'pajang',inquiry_id:inquiry,created_at:created,read_at:created}],
+      getInquiry:()=>({data:{app,id:inquiry,body:'노출되면 안 되는 문의',reply:'다른 앱 답변'}})});
+    f.bell().click();await settle();
+    f.w.document.querySelector('[data-notification-open="'+notice+'"]').click();await settle();
+    const dialog=f.w.document.querySelector('.pajang-inquiry-dialog');
+    assert.ok(dialog.open);assert.match(dialog.textContent,/해당 문의를 찾을 수 없어요/);
+    assert.doesNotMatch(dialog.textContent,/노출되면 안 되는 문의|다른 앱 답변/);
+    assert.equal(f.calls.find(call=>call.name==='get_my_inquiry').args.p_app,'pajang');
+  }
+});
+
+test('Pajang does not accept another app notification envelope',async t=>{
+  const created='2026-12-01T00:00:00Z';
+  const f=await fixture(t,{notificationApp:'agit',items:[{id:'broadcast:wrong-envelope',kind:'broadcast_update',source:'updates',origin_app:'common',summary:'잘못 전달된 알림',created_at:created}]});
+  assert.equal(f.w.document.querySelector('[data-notification-dot]').hidden,true);
+  f.bell().click();await settle();
+  assert.equal(f.w.document.querySelector('[data-notification-id]'),null);
+  assert.doesNotMatch(f.w.document.getElementById('note-notification-list').textContent,/잘못 전달된 알림/);
 });
