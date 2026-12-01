@@ -48,8 +48,14 @@
   const css=styles.filter(required);
   if(stems.includes('/note/admin'))css.push('/park/fonts.css?v=20261120-nanum-myeongjo1');
   for(const url of css)void resource(url,true).catch(()=>{});
-  const [workspace]=await Promise.all([import('/admin/service-workspace.mjs?v=20261130-question-catalog1'),...scripts.filter(required).map(url=>resource(url,false))]);
+  const [workspace]=await Promise.all([import('/admin/service-workspace.mjs?v=20261201-assessments1'),...scripts.filter(required).map(url=>resource(url,false))]);
   return workspace;
+ },async mountAssessments(options){
+  const [{mountAssessments}]=await Promise.all([
+   import('/admin/pajang-assessments.mjs?v=20261201-assessments1'),
+   resource('/admin/pajang-assessments.css?v=20261201-assessments1',true)
+  ]);
+  return options.isCurrent()?mountAssessments(options):null;
  },async mountQuestionCatalog(options){
   const [{mountQuestionCatalog}]=await Promise.all([
    import('/admin/pajang-question-catalog.mjs?v=20261201-question-delete1'),

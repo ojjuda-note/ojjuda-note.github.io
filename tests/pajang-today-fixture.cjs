@@ -2,6 +2,8 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const {createRequire}=require('node:module');
 const {JSDOM}=require('jsdom');
+const personalityCatalog=require('../features/pajang/assessments/catalog-personality.json');
+const clinicalCatalog=require('../features/pajang/assessments/catalog-clinical.json');
 
 const feature=path.resolve(__dirname,'../features/pajang');
 const {build}=createRequire(path.join(feature,'package.json'))('esbuild');
@@ -38,6 +40,7 @@ async function fixture(t,options={}){
   w.OjjudaLocation={acceptPreference(){},subscribe(){return ()=>{};}};
   w.pajangArt={};
   const me={id:'pajang-me',name:'보리',region:'서울특별시',interest:'book',avatarId:101,gender:'male'};
+  const recentAt=new Date().toISOString();
   const state={day:options.day??'2026-11-30',slot:options.slot??'pm',nextAt:new Date(Date.now()+3600000).toISOString(),
     question:options.question??{id:1,q:['오늘의 질문']},me,people:[],signals:[],messages:[],authenticated:true,
     remaining:2,freeRemaining:2,paidRemaining:0,purchasingEnabled:true,
@@ -45,7 +48,7 @@ async function fixture(t,options={}){
   const matched={
     id:'pajang-a',name:'은하',region:'서울특별시',interest:'book',gender:'female',avatarId:9,
     sent:false,received:false,match:80,matchCommon:5,
-    activity:{kind:'balance',text:'그쪽이 더 솔직해 보여서요.',day:'2026-11-30',at:'2026-11-30T10:00:00+00:00'}
+    activity:{kind:'balance',text:'그쪽이 더 솔직해 보여서요.',day:'2026-11-30',at:recentAt}
   };
   const fresh={
     id:'pajang-b',name:'단비',region:'부산광역시',interest:'walk',gender:'male',avatarId:12,
@@ -56,6 +59,37 @@ async function fixture(t,options={}){
     {...matched,choice:0,reason:'그쪽이 더 솔직해 보여서요.',at:'2026-11-30T10:00:00+00:00'},
     {...fresh,choice:1,reason:'',at:'2026-11-30T09:00:00+00:00',match:50,matchCommon:4},
   ];
+  // These are synthetic member results, with the real published catalog and RPC shape.
+  // All-three IPIP Love answers sum to 27; all-five answers sum to 33 after reversals.
+  const assessment=personalityCatalog.find(item=>item.id==='ipip_love');
+  const dimension=assessment.dimensions[0];
+  const score=raw=>({id:dimension.id,label:dimension.label,raw,min:9,max:45,
+    position:Number((100*(raw-9)/36).toFixed(4)),items:9});
+  const ownAssessment={testId:assessment.id,version:assessment.version,revision:1,
+    answers:Object.fromEntries(assessment.questions.map(question=>[question.id,3])),scores:[score(27)],
+    shared:true,visible:true,sharedUntil:new Date(Date.now()+365*86400000).toISOString(),
+    createdAt:recentAt,updatedAt:recentAt,clinical:false,sensitive:false};
+  const comparedScore=raw=>({id:dimension.id,label:dimension.label,mine:27,peer:raw,min:9,max:45,
+    minePosition:50,peerPosition:score(raw).position});
+  const assessmentRows=[matched,fresh].map((person,index)=>{
+    const raw=index===0?27:33;
+    return {...person,match:null,matchCommon:0,commonTests:1,sharedTests:[assessment.id],
+      similarity:Number((100-Math.abs(comparedScore(raw).minePosition-comparedScore(raw).peerPosition)).toFixed(4)),
+      activity:{kind:'assessment',text:'공개한 성향검사 1개를 함께 비교했어요.',at:recentAt},
+      reasons:[{...comparedScore(raw),testId:assessment.id,testTitle:assessment.title,
+        title:assessment.title,dimension:dimension.id,
+        difference:Math.abs(comparedScore(raw).minePosition-comparedScore(raw).peerPosition)}]};
+  });
+  function publicAssessment(peer){
+    const {answers,...publicResult}=ownAssessment;
+    const raw=peer===matched.id?27:33;
+    return {person:peer,intro:null,
+      // peer_results returns metadata inline, without an owner catalog or answers.
+      results:[{...publicResult,scores:[score(raw)],title:assessment.title,
+        dimensions:assessment.dimensions,source:assessment.source}],
+      comparison:[{testId:assessment.id,version:assessment.version,title:assessment.title,
+        scores:[comparedScore(raw)]}]};
+  }
   const calls=[];const unknown=new Set();
   const db={auth:{getSession:async()=>({data:{session:{access_token:'member-token',user:{id:'account-one',is_anonymous:false}}},error:null}),
       onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
@@ -65,6 +99,14 @@ async function fixture(t,options={}){
       if(overridden!==undefined)return Promise.resolve(overridden);
       let payload;
       if(name==='pajang_member')payload=state;
+      else if(name==='pajang_assessments')payload={person:me.id,
+        catalog:[...personalityCatalog,...clinicalCatalog].map(item=>({...item,enabled:true})),
+        results:[ownAssessment],intro:null};
+      else if(name==='pajang_assessment_matches')payload={items:assessmentRows,total:2,next:null};
+      else if(name==='pajang_assessment_peer'){
+        if(![matched.id,fresh.id].includes(args.p_peer))return Promise.resolve({data:null,error:{code:'42501',message:'이 프로필을 이용할 수 없어요.'}});
+        payload=publicAssessment(args.p_peer);
+      }
       else if(name==='pajang_balance_day')payload={day:state.day,questionIndex:2,today:state.day,
         mine:options.quiet?{}:{choice:0},
         total:0,skipped:0,choices:[{index:0,count:0},{index:1,count:0},{index:2,count:0},{index:3,count:0}],
@@ -118,6 +160,7 @@ async function fixture(t,options={}){
   await wait(()=>w.document.querySelector('.match-board'));
   const cards=()=>[...w.document.querySelectorAll('#matches .matchcard')];
   return {w,cards,calls,state,unknown,
+    assessmentMatchCalls:()=>calls.filter(call=>call.name==='pajang_assessment_matches'),
     matchCalls:()=>calls.filter(call=>call.name==='pajang_match_people'),
     signalCalls:()=>calls.filter(call=>call.name==='pajang_match_signal'),
     slides:()=>[...w.document.querySelectorAll('.today-slide')],
