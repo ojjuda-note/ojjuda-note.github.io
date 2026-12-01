@@ -1460,6 +1460,18 @@
 .pj3 .balance-choices .balance-choice:nth-child(3) em {background:#DEEDF9; color:#2F6C8C}
 .pj3 .balance-choices .balance-choice:nth-child(4) em {background:#DBF1E6; color:#2F7159}
 
+/* The open window's question sits at the head of its board, so a member who
+   swipes to 오늘 오전 or 어제 still knows which question the answers belong to. */
+.pj3 .feed-question {
+  display:grid; gap:5px; margin:10px 0 0; padding:12px 14px;
+  border:1px solid #E7DDFC; border-radius:16px; background:#F7F3FE;
+}
+.pj3 .feed-question-tag {color:#6C55A0; font:600 10.5px/1.4 var(--sans); letter-spacing:.03em}
+.pj3 .feed-question b {
+  display:block; color:var(--pj-ink); font:500 clamp(15px,4vw,16px)/1.55 var(--serif); letter-spacing:-.02em;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+
 /* results: one pastel tone per row, mine in the rose */
 .pj3 .balance-results .balance-row:nth-child(1) {--pj-row-tone:var(--pj-lavender)}
 .pj3 .balance-results .balance-row:nth-child(2) {--pj-row-tone:var(--pj-rose)}
