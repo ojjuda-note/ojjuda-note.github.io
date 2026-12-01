@@ -81,7 +81,7 @@
     element.content = content;
   }
 
-  if (playStoreAgit) {
+  if (playStoreAgit && !window.OjjudaPlayScope) {
     document.documentElement.dataset.playStoreAgit = 'true';
     const safeStyle = document.createElement('style');
     safeStyle.id = 'ojjuda-play-store-agit-safe-mode';

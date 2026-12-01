@@ -183,8 +183,9 @@
       ? '<span class="agit-baseball-chip is-out">OUT · 아웃</span>'
       : `<span class="agit-baseball-chip is-strike">${Number(strike)} 스트라이크</span><span class="agit-baseball-chip is-ball">${Number(ball)} 볼</span>`;
   }
-  function missionMarkup(settings, date) {
-    const today = missions(date), done = today.filter(id => isComplete(settings, id, date)).length;
+  function missionMarkup(settings, date, communityOnly = false) {
+    const today = missions(date).filter(id => !communityOnly || id !== 'recommend');
+    const done = today.filter(id => isComplete(settings, id, date)).length;
     return `<section class="agit-quests" id="agit-missions" aria-label="오늘의 미션">
       <header class="agit-quest-head"><h2>오늘의 미션</h2><div class="agit-quest-summary"><div class="agit-quest-meter" role="progressbar" aria-valuemin="0" aria-valuemax="${today.length}" aria-valuenow="${done}" aria-valuetext="${today.length}개 중 ${done}개 완료" aria-label="미션 완료"><span style="width:${done/today.length*100}%" aria-hidden="true"></span></div><span class="agit-quest-tally" aria-hidden="true"><b>${done}</b><small>/ ${today.length}</small></span></div></header>
       <div class="agit-quest-grid">${today.map((id,i) => {
@@ -245,7 +246,7 @@
         }).join('')}</div>
         <button type="button" class="agit-stamp-button" data-act="agit-stamp"${stamped?' disabled':''}>${stamped?'오늘 도장 완료 ✓':'도장 콕 찍기 ✦'}</button>
       </section>
-      ${options.guest ? '' : missionMarkup(settings,date)}
+      ${options.guest ? '' : missionMarkup(settings,date,options.communityOnly)}
       <section class="agit-life" id="agit-daily" aria-label="일상"><header class="agit-section-head"><div><span class="agit-section-kicker">다음 모임은 어디서?</span><h2>일상 둘러보기</h2></div></header>
         <div class="agit-life-grid">${lifeItems.map(({id,item},i) => {
            if(id==='fanpages')return `<a class="agit-life-tile agit-life-tile--4" href="/features/fanpages/index.html" data-act="agit-fan" aria-label="팬페이지"><span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span><span class="agit-life-art"><img src="/features/home/daily-fanpages.webp" alt="" width="600" height="400" loading="lazy"></span><span class="agit-life-title"><strong>팬페이지</strong><small>좋아하는 이야기</small></span></a>`;
