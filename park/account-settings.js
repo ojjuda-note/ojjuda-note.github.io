@@ -5,7 +5,7 @@
   const memberId = () => session?.user && !session.user.is_anonymous && !parkJunior() ? session.user.id : null;
   const allowAlerts = () => session?.user?.user_metadata?.park_friend_alerts !== false;
   const messages = () => inbox ||= window.OjjudaFriendMessages?.install({
-    client, getUserId: memberId
+    app: 'park', client, getUserId: memberId
   });
 
   function syncIdentity() {

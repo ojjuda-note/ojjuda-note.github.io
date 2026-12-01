@@ -53,7 +53,7 @@
 
     function openMessages(id) {
       const messages = window.OjjudaParkAccount?.messages() ||
-        window.OjjudaFriendMessages?.install({client, getUserId: () => session?.user?.id || null});
+        window.OjjudaFriendMessages?.install({app: 'park', client, getUserId: () => session?.user?.id || null});
       if (messages) void messages.open(id);
       else managementMessage.textContent = '쪽지를 열지 못했어요. 새로고침한 뒤 다시 시도해 주세요.';
     }

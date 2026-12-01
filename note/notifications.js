@@ -124,13 +124,14 @@
       lastRefresh = 0;
       scheduleReadRefresh();
     }
-    function announceRead(run,user) {
+    function announceRead(run,user,messageApp) {
       if (!current(run,user)) return;
       invalidateRead();
-      channel?.postMessage({type:'read',user});
+      channel?.postMessage({type:'read',user,...(messageApp?{app:messageApp}:{})});
     }
     if (channel) channel.onmessage = event => {
-      if (event.data?.type === 'read' && event.data.user === userNow()) invalidateRead();
+      if (event.data?.type === 'read' && event.data.user === userNow() &&
+          (!event.data.app || event.data.app === app)) invalidateRead();
     };
     document.addEventListener('click',event=>{if(event.target.closest('[data-notifications-open]')){event.preventDefault();open();}});
     const userNow = () => getUserId() || null;
@@ -535,7 +536,11 @@
       if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
     });
-    window.addEventListener('ojjuda:messages-read', () => announceRead(identityRun, userNow()));
+    window.addEventListener('ojjuda:messages-read', event => {
+      const messageApp=event.detail?.app;
+      if(messageApp && messageApp!==app)return;
+      announceRead(identityRun,userNow(),messageApp);
+    });
     const resume=()=>{if(!pageAway&&document.visibilityState==='visible')void refresh({force:false});};
     window.addEventListener('focus',resume);
     document.addEventListener('visibilitychange',()=>{syncPolling();resume();});
