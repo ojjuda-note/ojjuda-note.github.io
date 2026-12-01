@@ -3580,24 +3580,12 @@ async function publishCard() {
 function updateAuth() {
   const juniorHelp = $('#park-junior-writing-help');
   if (juniorHelp) juniorHelp.hidden = !parkJunior();
-  const accountText = !authKnown ? '계정 확인 중'
-    : session?.user ? (localStage ? '테스트 계정 연결됨' : `오쭈다 계정 연결됨${worldCoins === null ? '' : ` · ${worldCoins.toLocaleString('ko-KR')} ZU`}`)
-      : (localStage ? '테스트 로그인 필요' : '대문에서 로그인해 주세요');
-  $('#account-status').textContent = accountText;
-  $('#note-account-section').hidden = !session?.user;
-  $('#note-account-email').textContent = session?.user?.email || '';
-  $('#note-account-name').textContent = session?.user ? accountNickname || '내 계정' : '';
   for (const balance of document.querySelectorAll('[data-note-balance]')) {
     balance.textContent = worldCoins === null ? '—' : worldCoins.toLocaleString('ko-KR');
     const label = worldCoins === null ? '보유 ZU 확인, 충전 열기' : `보유 ${worldCoins.toLocaleString('ko-KR')} ZU, 충전 열기`;
     balance.closest('a')?.setAttribute('aria-label', label);
     balance.closest('a')?.setAttribute('title', label);
   }
-  if ($('#mobile-account-status')) $('#mobile-account-status').textContent = accountText;
-  if ($('#note-blocks')) $('#note-blocks').hidden = !session?.user;
-  if ($('#note-member-info')) $('#note-member-info').hidden = !session?.user;
-  if ($('#note-moderation')) $('#note-moderation').hidden = !session?.user || !moderator;
-  if ($('#note-admin-entry')) $('#note-admin-entry').hidden = !session?.user || !moderator;
   if (stageAuth) {
     stageAuth.toggle.textContent = session?.user ? '테스트 로그아웃' : '테스트 로그인';
     if (session?.user) stageAuth.form.hidden = true;
@@ -4132,18 +4120,6 @@ async function loadModerator(userId) {
   } catch (error) { console.warn('Note moderation role:', error); }
 }
 function installManagement() {
-  $('#note-change-nickname').addEventListener('click', showNicknameChange);
-  $('#note-change-password').addEventListener('click', showPasswordChange);
-  $('#note-logout').addEventListener('click', showAccountLogout);
-  const tools = node('div', 'note-tools');
-  const blocks = managementButton('차단 목록', showBlocks); blocks.id = 'note-blocks'; blocks.hidden = true;
-  const reports = managementButton('관리자 모드 열기', () => {
-    if (!moderator || !session?.user) return;
-    (parkEmbedded ? window.parent : window).location.assign('/admin/?from=park&admin=cards');
-  }); reports.id = 'note-moderation'; reports.className = 'btn pri'; reports.hidden = true;
-  $('#note-admin-entry').append(reports);
-  const memberInfo = managementButton('내 회원정보', () => showMemberInfo()); memberInfo.id = 'note-member-info'; memberInfo.hidden = true;
-  tools.append(memberInfo, blocks); $('#side-tools').append(tools);
   managementClose.addEventListener('click', () => { if (!window.OjjudaParkHistory?.closeOverlay?.()) closeManagement(); });
   management.addEventListener('click', event => { if (event.target === management && !window.OjjudaParkHistory?.closeOverlay?.()) closeManagement(); });
   document.addEventListener('keydown', event => {
@@ -4435,7 +4411,7 @@ function installComposerSheet() {
 window.OjjudaCharge?.install({ client, getUserId: () => session?.user?.id || null, source: 'note',
   onBalance: (coins, userId) => { if (session?.user?.id === userId) { balanceRun++; worldCoins = coins; updateAuth(); } } });
 window.OjjudaNoteSupport?.install({ client, getUserId: () => session?.user?.id || null, source: 'note',
-  getScreen: () => document.body.classList.contains('note-my-open') ? 'my' : detail.hidden ? feedMode : 'card', appVersion: '0.45.50-beta',
+  getScreen: () => window.OjjudaParkFull?.navigationAction() === 'settings' ? 'settings' : detail.hidden ? feedMode : 'card', appVersion: '0.45.50-beta',
   onWithdrawal: () => {
     if (!session?.user || managementBusy || window.canCloseParkNote?.() === false) return;
     void showAccountDeletion();
@@ -4446,7 +4422,7 @@ notificationController = window.OjjudaNoteNotifications?.install({
   refreshClosedBadge: !parkEmbedded, // World owns the visible bell when Park is embedded.
   onGiftClaimed: userId => loadWorldBalance(userId),
   client, getUserId: () => session?.user?.id || null,
-  onOpenCard: id => { window.OjjudaNoteNavigation?.leaveMy(); openCard(id); },
+  onOpenCard: id => openCard(id),
   canOpenWorldTarget: type => !parkJunior() && (type === 'friends' || type === 'message'),
   allowInviteNavigation: false,
   onOpenWorld: (type,id) => {

@@ -236,7 +236,6 @@
     withdrawalDetails.append(withdrawalSummary,withdrawalButton);
     withdrawalFooter.append(withdrawalDetails);
     panel.append(head,tabs,content,message,withdrawalFooter);layer.append(panel);document.body.append(layer);
-    const entry=button('문의·의견',()=>show());entry.classList.add('support-entry');(document.querySelector('#note-help-actions')||document.querySelector('.note-tools'))?.append(entry);
     document.addEventListener('click',event=>{if(event.target.closest('[data-note-feedback]')){event.preventDefault();show(null,'feedback');}});
     layer.addEventListener('click',event=>{if(event.target===layer&&!busy)close();});
     layer.addEventListener('keydown',event=>{

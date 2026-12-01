@@ -18,8 +18,13 @@ const plain = value => JSON.parse(JSON.stringify(value));
   const button = label => [...document.querySelectorAll('#management-backdrop button')].find(b => b.textContent === label);
   const message = () => document.querySelector('#management-backdrop .management-message').textContent;
   const submit = async () => { document.querySelector('.note-account-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })); await settle(); };
-  const click = async id => { document.getElementById(id).click(); await settle(); };
+  const click = async action => {
+    window.OjjudaParkFull.navigate('settings');
+    document.querySelector(`[data-park-settings="${action}"]`).click();
+    await settle();
+  };
   function boot(id = 'alice') {
+    if (window) window.dispatchEvent(new window.Event('pagehide'));
     dom?.window.close();
     dom = new JSDOM(html, { url: 'https://ojjuda.test/note/', runScripts: 'outside-only', pretendToBeVisual: true });
     window = dom.window; document = window.document;
@@ -84,6 +89,7 @@ const plain = value => JSON.parse(JSON.stringify(value));
     window.__leave = () => calls.push(['leave']);
     run(`session = ${JSON.stringify(authUser)}; authKnown = true; updateAuth();`);
     for (const callback of authListeners) callback('INITIAL_SESSION',authUser);
+    run(fs.readFileSync(path.join(root, 'park/integration.js'), 'utf8'));
   }
   function switchTo(id) {
     authUser = id ? user(id) : null;
@@ -92,7 +98,7 @@ const plain = value => JSON.parse(JSON.stringify(value));
   }
   async function openDelete() {
     assert.equal(document.getElementById('note-delete-account'),null);
-    document.querySelector('#note-help-actions .support-entry').click(); await settle();
+    await click('support');
     const panel = document.querySelector('.note-support-layer [role="dialog"]');
     const account = panel.querySelector('[data-support-account]');
     const withdrawal = panel.querySelector('[data-support-withdrawal]');
@@ -119,35 +125,36 @@ const plain = value => JSON.parse(JSON.stringify(value));
   }
   try {
     boot(null);
-    assert.equal(document.getElementById('note-account-section').hidden, true);
-    await click('note-change-password'); assert.equal(run('management.hidden'), true);
+    window.OjjudaParkFull.navigate('settings');
+    assert.ok(document.querySelector('[data-park-settings="login"]'));
+    assert.equal(document.querySelector('[data-park-settings="password"]'),null);
 
     boot(); await run("loadAccountProfile('alice')");
-    assert.equal(document.getElementById('note-account-name').textContent, profileNickname);
-    assert.equal(document.getElementById('note-account-email').textContent, 'alice@example.test');
-    await click('note-change-nickname');
+    assert.equal(run('accountNickname'), profileNickname);
+    assert.equal(run('session.user.email'), 'alice@example.test');
+    await click('nickname');
     document.getElementById('note-new-nickname').value = '   '; await submit();
     assert.equal(calls.some(c => c[0] === 'profile-write'), false);
     document.getElementById('note-new-nickname').value = '  반짝고래  '; await submit();
     const write = calls.find(c => c[0] === 'profile-write');
     assert.equal(write[1], 'alice'); assert.equal(write[2].nickname, '반짝고래');
     assert.deepEqual(Object.keys(write[2]).sort(), ['nickname', 'updated_at']);
-    assert.equal(document.getElementById('note-account-name').textContent, '반짝고래');
+    assert.equal(run('accountNickname'), '반짝고래');
     assert.match(document.querySelector('#management-backdrop .management-body').textContent, /닉네임을 저장/);
 
     boot(); behavior.profileWrite = async () => ({ error: { code: '23505' } });
-    await click('note-change-nickname'); await submit();
+    await click('nickname'); await submit();
     assert.match(message(), /이미 쓰고/); assert.equal(button('저장').disabled, false);
     behavior.profileWrite = async () => ({ error: { code: '42501' } }); await submit();
     assert.match(message(), /변경할 수 없어요/);
 
     boot(); const oldRead = defer(); behavior.profileRead = () => oldRead.promise;
-    await click('note-change-nickname'); switchTo('bob');
+    await click('nickname'); switchTo('bob');
     oldRead.resolve({ data: { nickname: '<img src=x onerror=alert(1)>' }, error: null }); await settle();
     assert.equal(document.getElementById('note-new-nickname'), null);
     assert.equal(document.querySelector('#management-backdrop .management-body img'), null);
 
-    boot(); await click('note-change-password');
+    boot(); await click('password');
     document.getElementById('note-new-password').value = '123';
     document.getElementById('note-confirm-password').value = '123'; await submit();
     assert.match(message(), /6자/);
@@ -161,19 +168,19 @@ const plain = value => JSON.parse(JSON.stringify(value));
     assert.equal(document.getElementById('note-new-password'), null);
     assert.match(document.querySelector('#management-backdrop .management-body').textContent, /비밀번호를 바꿨어요/);
 
-    boot(); await click('note-change-password');
+    boot(); await click('password');
     document.getElementById('note-new-password').value = 'new-password';
     document.getElementById('note-confirm-password').value = 'new-password';
     behavior.password = async () => ({ error: { code: 'same_password' } }); await submit();
     assert.match(message(), /지금과 다른/); assert.equal(button('변경').disabled, false);
 
-    boot(); await click('note-logout'); button('취소').click();
+    boot(); await click('logout'); button('취소').click();
     assert.equal(calls.some(c => c[0] === 'signout'), false);
-    await click('note-logout'); behavior.signout = async () => ({ error: { message: 'network' } });
+    await click('logout'); behavior.signout = async () => ({ error: { message: 'network' } });
     button('로그아웃').click(); await settle();
     assert.equal(calls.some(c => c[0] === 'leave'), false); assert.equal(button('로그아웃').disabled, false);
     behavior.signout = null; button('로그아웃').click(); await settle();
-    assert.equal(document.getElementById('note-account-section').hidden, true);
+    assert.equal(run('session'),null);
     assert.deepEqual(calls.find(c => c[0] === 'signout')[1], { scope: 'local' });
     assert.equal(calls.filter(c => c[0] === 'leave').length, 1);
 
@@ -222,9 +229,9 @@ const plain = value => JSON.parse(JSON.stringify(value));
     await readyDelete(); await submit(); switchTo('bob');
     oldList.resolve([{bucket_id:'media',photo_path:'alice/old.jpg'}]); await settle();
     assert.equal(calls.some(c => ['remove', 'signout', 'leave'].includes(c[0])||c[1]==='delete_my_account'), false);
-    assert.equal(document.getElementById('note-account-email').textContent, 'bob@example.test');
+    assert.equal(run('session.user.email'), 'bob@example.test');
     assert.equal(run('management.hidden'), true);
 
     console.log('PASS: Note account UI, nickname ownership/duplicate errors, password validation, logout confirmation/error, withdrawal consent/cleanup/token binding and account-switch cancellation. No live accounts modified.');
-  } finally { dom?.window.close(); }
+  } finally { if (window) window.dispatchEvent(new window.Event('pagehide')); dom?.window.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

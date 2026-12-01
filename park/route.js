@@ -17,6 +17,7 @@
   }
   const target = new URL('/park/', location.origin); target.hash=source.hash;
   for (const key of ['card','keep','compose','view']) if (source.searchParams.has(key)) target.searchParams.set(key,source.searchParams.get(key));
+  if (!target.searchParams.has('view') && ['my','settings'].includes(source.searchParams.get('noteTab'))) target.searchParams.set('view','settings');
   // Preserve bounded campaign labels through the legacy park redirect; never carry arbitrary URLs.
   const campaignKeys=['utm_source','utm_medium','utm_campaign','utm_content'];
   if(campaignKeys.some(key=>source.searchParams.has(key))){
