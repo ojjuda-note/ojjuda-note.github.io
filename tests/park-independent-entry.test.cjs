@@ -25,7 +25,8 @@ test('World bookmarks enter standalone Park before loading the large Agit applic
     ['/world.html?place=park','/park/'],
     ['/world.html?tab=park&card=123&keep=memo','/park/?card=123&keep=memo'],
     ['/world.html?place=park&view=glasses','/park/glasses.html'],
-    ['/world.html?place=park&compose=memo','/park/?compose=memo']
+    ['/world.html?place=park&compose=memo','/park/?compose=memo'],
+    ['/world.html?place=park&noteTab=my','/park/?view=settings']
   ]) assert.equal(redirected(src,code),'https://fixture.test'+dest);
   for(const src of ['/world.html?tab=hub','/world.html?tab=park&game=chess',
     '/world.html?place=park&admin=cards','/world.html?tab=arcade'])
@@ -41,6 +42,10 @@ test('Park and Note legacy entry files do not bounce back into World',()=>{
     'https://fixture.test/park/?card=123&keep=memo');
   assert.equal(redirected('/note/?utm_source=other&utm_campaign=social',route),
     'https://fixture.test/park/?utm_source=other&utm_campaign=social');
+  assert.equal(redirected('/note/?noteTab=my',route),
+    'https://fixture.test/park/?view=settings');
+  assert.equal(redirected('/note/?noteTab=my&view=cards',route),
+    'https://fixture.test/park/?view=cards','an explicit current view keeps precedence');
   assert.equal(redirected('/note/glasses.html',route),
     'https://fixture.test/park/glasses.html');
 });
@@ -65,8 +70,8 @@ test('standalone keeps its navigation, old embedded iframe still hides duplicate
   const css=read('park/embedded.css');
   assert.match(park,/dataset\.parkEmbedded = 'true'/);
   assert.match(css,/html\[data-park-embedded\] body \.shell \.bottomnav/);
-  assert.match(css,/html\[data-park-embedded\] body #note-my-screen/);
-  assert.doesNotMatch(css,/html body #note-my-screen \{ display: none !important/);
+  assert.doesNotMatch(park,/id="note-my-screen"|id="note-account-menu"/,'the obsolete second menu has been removed');
+  assert.doesNotMatch(css,/#note-my-screen/,'embedded layout no longer carries dead dashboard styles');
   assert.match(park,/<nav class="bottomnav"/);
   assert.equal((park.match(/data-share-page="park"/g)||[]).length,2,'standalone Park has mobile and desktop share controls');
   assert.match(park,/\/shared\/share\/page-share\.js\?v=/);

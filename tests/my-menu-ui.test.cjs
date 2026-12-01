@@ -263,127 +263,132 @@ async function worldFixture(context, mobile, errors) {
 async function noteFixture(context, mobile, errors) {
   const page = await context.newPage();
   page.on('pageerror', error => errors.push(error.message));
-  const html = read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<link\b[^>]*>/gi, '');
-  await page.route('https://ojjuda.test/note/', route => route.fulfill({ contentType: 'text/html', body: html }));
-  await page.route('**/favicon.svg*', route => route.fulfill({ contentType: 'image/svg+xml', body: read('favicon.svg') }));
-  await page.goto('https://ojjuda.test/note/');
-  for (const file of ['note/style.css', 'note/features.css', 'note/support.css', 'note/notifications.css', 'note/world-navigation.css', 'note/account.css', 'features/guide/guide-entry.css', 'features/profile/my-menu.css', 'app/world/world-design.css', 'app/world/world-themes.css']) {
-    await page.addStyleTag({ content: read(file) });
-  }
+  const source = read('park/index.html');
+  const html = source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  await page.route('https://ojjuda.test/**', route => {
+    const file = path.resolve(root,'.' + new URL(route.request().url()).pathname);
+    if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return route.abort();
+    return route.fulfill({path:file});
+  });
+  await page.route('https://ojjuda.test/park/', route => route.fulfill({ contentType: 'text/html', body: html }));
+  await page.goto('https://ojjuda.test/park/');
+  // Exercise the actual Park navigation, account forms and support modules.
+  // Only account/feed data are synthetic; no external requests or writes run.
   await page.evaluate(() => {
-    // These are the same integration slots populated by installManagement,
-    // support and notification modules after authentication finishes.
-    document.getElementById('side-tools').innerHTML = '<div class="note-tools"><button id="note-member-info" class="button" hidden>내 회원정보</button><button id="note-blocks" class="button" hidden>차단 목록</button></div>';
-    const admin = document.createElement('button'); admin.id = 'note-moderation'; admin.className = 'btn pri'; admin.hidden = true; admin.textContent = '관리자 모드 열기';
-    document.getElementById('note-admin-entry').append(admin);
-    document.querySelector('[data-notifications-slot]').innerHTML = '<button id="note-notifications" class="btn nn-trigger">알림함 열기<span id="note-notification-badge" hidden></span></button>';
-    window.originalAccountMenu = document.getElementById('note-account-menu');
-    window.originalNicknameButton = document.getElementById('note-change-nickname');
-    window.nicknameClicks = 0;
-    originalNicknameButton.addEventListener('click', () => { nicknameClicks++; });
-    window.memberState = (signedIn, admin = false) => {
-      document.getElementById('note-account-section').hidden = !signedIn;
-      document.getElementById('note-member-info').hidden = !signedIn;
-      document.getElementById('note-blocks').hidden = !signedIn;
-      document.getElementById('note-admin-entry').hidden = !signedIn || !admin;
-      document.getElementById('note-moderation').hidden = !signedIn || !admin;
-      document.getElementById('note-account-name').textContent = signedIn ? '검사 회원' : '';
-      document.getElementById('note-account-email').textContent = signedIn ? 'synthetic-account-with-a-very-long-address@example.invalid' : '';
-      document.getElementById('account-status').textContent = signedIn ? '로그인됨' : '로그인해 주세요';
+    const authListeners = [];
+    let current = null;
+    const result = data => { const promise = Promise.resolve({data}); promise.abortSignal = () => promise; return promise; };
+    const query = table => {
+      const q = { select: () => q, eq: () => q, or: () => q, in: () => q, not: () => q,
+        contains: () => q, lte: () => q, order: () => q, limit: () => q,
+        maybeSingle: () => result(table === 'profiles' ? {nickname:'검사 회원',bio:''} : {coins:50}),
+        then: (resolve, reject) => result([]).then(resolve, reject) };
+      return q;
+    };
+    const client = {
+      auth: {
+        getSession: async () => ({data:{session:current}}),
+        onAuthStateChange(callback) { authListeners.push(callback); return {data:{subscription:{unsubscribe(){}}}}; }
+      },
+      from: query,
+      rpc(name) {
+        if (name === 'get_my_member_identity') return result({birth_date:'1990-01-01',age:36,gender:'male'});
+        if (name === 'app_notification_summary') return result({unread:0,retention:0,total:0});
+        return result([]);
+      },
+      schema: () => ({from:query,rpc:name => result(name === 'get_note_state' ? {} : [])})
+    };
+    window.OJJUDA_CONFIG = {supabaseUrl:'https://ojjuda.test',supabaseKey:'fixture'};
+    window.supabase = {createClient: () => client};
+    window.memberState = signedIn => {
+      current = signedIn ? {user:{id:'fixture-member',email:'synthetic-account-with-a-very-long-address@example.invalid'}} : null;
+      for (const callback of authListeners) callback(signedIn ? 'SIGNED_IN' : 'SIGNED_OUT',current);
     };
   });
-  await page.addScriptTag({ content: read('note/support.js') });
-  await page.evaluate(() => OjjudaNoteSupport.install({
-    client: { auth: { onAuthStateChange() {} } }, getUserId: () => null
-  }));
-  await page.addScriptTag({ content: read('note/navigation.js') });
+  for (const file of ['shared/brand/service-banners.js', 'note/support.js', 'note/notifications.js',
+    'note/navigation.js', 'note/preview.js', 'park/account-settings.js', 'park/friends.js', 'park/integration.js']) {
+    await page.addScriptTag({ content: read(file) });
+  }
+  await page.waitForFunction(() => authKnown && window.OjjudaParkFull?.navigate);
   const myButton = () => page.locator('[data-note-my]:visible').first();
-  await myButton().click();
-  assert.equal(await page.locator('#note-my-screen').isVisible(), true);
-  assert.equal(await page.locator('#note-account-section').isVisible(), false);
-  assert.equal(await page.locator('#note-admin-entry').isVisible(), false);
-  assert.equal(await page.locator('#note-moderation').isVisible(), false, 'guest never sees a hidden admin button');
-  assert.equal(await page.locator('details.my-menu-group:has(#side-tools)').isVisible(), false,
-    'guest has no empty member-information group');
-  assert.equal(await page.locator('#note-my-screen .my-shortcuts > :first-child [data-notifications-slot]').count(), 1,
-    'Note notifications come before the World shortcut');
+  const settings = page.locator('[data-park-settings-root]');
+  const closeSettings = async () => {
+    await page.getByRole('button',{name:'관리창 닫기',exact:true}).click();
+    await page.locator('#management-backdrop').waitFor({state:'hidden'});
+  };
+  const openSettings = async () => {
+    await myButton().click();
+    await settings.waitFor({state:'visible'});
+    assert.equal(await settings.count(),1,'mobile and desktop share one settings screen');
+    assert.equal(await page.locator('#note-my-screen,#note-account-menu,#note-sidebar-menu-slot').count(),0,
+      'the old dashboard and sidebar menus are absent');
+    assert.equal(await settings.locator('[data-park-settings="organization"]').count(),0);
+    await uniqueIds(page);
+  };
+  await openSettings();
+  assert.equal(await settings.locator('[data-guest-account="park"]').count(),1);
+  assert.deepEqual(await settings.locator('[data-guest-account="park"] a').allTextContents(),['회원가입','로그인']);
+  assert.equal(await settings.locator('[data-park-settings="nickname"],[data-park-settings="logout"],[data-park-settings="admin"]').count(),0,
+    'guests have no signed-in account or administrator actions');
+  await fitsViewport(page,'guest Park settings');
+  await closeSettings();
+
   await page.evaluate(() => memberState(true));
-  assert.equal(await page.locator('details.my-menu-group:has(#side-tools)').isVisible(), true,
-    'the member-information group returns after sign-in');
-  assert.equal(await page.evaluate(() => {
-    const before = (first, second) => !!(document.querySelector(first).compareDocumentPosition(document.querySelector(second)) & Node.DOCUMENT_POSITION_FOLLOWING);
-    return before('#note-tools-title', '#note-account-title')
-      && before('#note-account-title', '#note-help-actions');
-  }), true, 'member information precedes account and help');
-  assert.equal(await page.locator('#note-admin-entry').isVisible(), false, 'ordinary members never see admin settings');
-  assert.equal(await page.locator('#note-my-screen details[open]').count(), 0, 'Note settings start closed');
-  await fitsViewport(page, 'closed Note menu');
-  if (screenshotDirectory) await page.screenshot({ path: path.join(screenshotDirectory, `note-${mobile ? 'mobile' : 'desktop'}.png`), fullPage: true });
-  await exerciseGroups(page, '#note-my-screen');
-  for (const id of ['note-change-nickname', 'note-change-password', 'note-logout', 'note-member-info', 'note-blocks', 'note-notifications']) {
-    assert.equal(await page.locator(`#${id}`).isVisible(), true, `existing Note action ${id} stays reachable`);
-  }
-  assert.equal(await page.locator('#note-delete-account').count(), 0,
-    'the legacy Note settings no longer have a direct withdrawal button');
-  assert.equal(await page.locator('#event-start, #note-my-screen [data-show="events"]').count(), 0);
-  assert.equal(await page.locator('#note-my-screen a[href^="/world.html"]').count(), 0);
-  // The Park menu keeps return/context parameters; assert real destinations, not bare hrefs.
-  for (const [selector, destination] of [
-    ['#note-my-screen a[href^="/guide.html"]', '/guide.html']
-  ]) {
-    const link = page.locator(selector).first();
-    assert.equal(await link.isVisible(), true, `${destination} remains reachable`);
-    const target = new URL(await link.getAttribute('href'), 'https://ojjuda.test/');
-    assert.equal(target.origin, 'https://ojjuda.test', `${destination} stays same-origin`);
-    assert.equal(target.pathname, destination, `${destination} keeps its actual destination`);
-  }
-  assert.equal(await page.locator('#note-my-screen .support-entry').isVisible(), true);
-  assert.equal(await page.locator('#note-help-actions .support-entry').count(), 1,
-    'the real support module attaches its entry to Help after regrouping');
-  await page.locator('#note-help-actions .support-entry').click();
-  assert.equal(await page.getByRole('dialog', { name: '문의·의견' }).isVisible(), true,
-    'the moved support entry retains its actual dialog action');
-  await page.keyboard.press('Escape');
-  assert.equal(await page.getByRole('dialog', { name: '문의·의견' }).isVisible(), false);
-  await page.locator('#note-change-nickname').click();
-  assert.equal(await page.evaluate(() => nicknameClicks), 1, 'moved buttons keep their original action listeners');
-  await uniqueIds(page);
-  await fitsViewport(page, 'expanded Note menu with a long email address');
-
-  await page.evaluate(() => memberState(true, true));
-  const adminGroup = page.locator('#note-admin-entry');
-  await adminGroup.locator(':scope > summary').focus();
+  await page.waitForFunction(() => session?.user?.id === 'fixture-member' && ready);
+  await openSettings();
+  assert.deepEqual(await settings.locator('.ojjuda-settings-heading').allTextContents(),
+    ['내 정보','이용 설정','활동·도움','앱 다운로드']);
+  assert.equal(await settings.locator('[data-park-settings="admin"]').count(),0,'ordinary members have no administrator action');
+  assert.equal(await settings.locator('details[open]').count(),0,'Park settings start closed');
+  const account = settings.locator('details').filter({has:page.locator('[data-park-settings="nickname"]')});
+  await account.locator('summary').focus();
   await page.keyboard.press('Enter');
-  assert.equal(await page.locator('#note-moderation').isVisible(), true, 'an allowed dynamic admin entry stays reachable');
-
-  // The My/sidebar transition must move, never clone, account controls. This
-  // catches lost listeners and hidden duplicated controls after desktop resize.
-  await page.setViewportSize({ width: 1280, height: 844 });
-  await page.evaluate(() => OjjudaNoteNavigation.leaveMy());
-  await page.waitForFunction(() => originalAccountMenu.parentElement.id === 'note-sidebar-menu-slot');
-  assert.equal(await page.evaluate(() => document.getElementById('note-change-nickname') === originalNicknameButton), true);
-  await page.locator('#note-change-nickname').click();
-  assert.equal(await page.evaluate(() => nicknameClicks), 2);
-  await myButton().click();
-  await page.waitForFunction(() => originalAccountMenu.parentElement.id === 'note-my-tools-slot');
-  assert.equal(await page.locator('#note-change-nickname').isVisible(), true, 'expanded state survives moving into My');
-  await page.setViewportSize({ width: 360, height: 780 });
-  await page.evaluate(() => OjjudaNoteNavigation.leaveMy());
-  await page.waitForFunction(() => originalAccountMenu.parentElement.id === 'note-my-tools-slot');
-  assert.equal(await page.locator('#note-account-menu').isVisible(), false, 'mobile feed does not leak account controls');
-  await myButton().click();
-  await page.locator('#note-change-nickname').click();
-  assert.equal(await page.evaluate(() => nicknameClicks), 3);
-  await page.locator('.bottomnav [data-show="feed"]').click();
-  assert.equal(await page.locator('#note-my-screen').isVisible(), false, 'returning to cards leaves My');
-  await myButton().click();
+  assert.equal(await account.evaluate(node => node.open),true,'Enter expands account settings');
+  await page.keyboard.press('Space');
+  assert.equal(await account.evaluate(node => node.open),false,'Space collapses the account section');
+  await account.locator('summary').click();
+  for (const action of ['nickname','password','logout','member-info']) {
+    assert.equal(await settings.locator(`[data-park-settings="${action}"]`).isVisible(),true,`${action} remains reachable`);
+  }
+  await settings.locator('[data-park-settings="nickname"]').click();
+  await page.locator('#note-new-nickname').waitFor({state:'visible'});
+  assert.equal(await page.locator('#note-new-nickname').inputValue(),'검사 회원','the canonical menu opens the real account form');
+  await page.getByRole('button',{name:'공원 설정으로 돌아가기'}).click();
+  await settings.waitFor({state:'visible'});
+  await settings.locator('[data-park-settings="blocked"]').click();
+  assert.equal(await page.locator('#management-title').textContent(),'공원 차단 목록');
+  await page.getByRole('button',{name:'공원 설정으로 돌아가기'}).click();
+  await settings.waitFor({state:'visible'});
+  const help = settings.locator('details').filter({has:page.locator('[data-park-settings="guide"]')});
+  await help.locator('summary').click();
+  const guide = settings.locator('[data-park-settings="guide"]');
+  assert.equal(await guide.isVisible(),true,'one help section retains the use guide');
+  assert.equal(new URL(await guide.getAttribute('href'),'https://ojjuda.test').pathname,'/guide.html');
+  assert.equal(await settings.locator('[data-park-settings="glasses"]').getAttribute('href'),'/park/glasses-guide.html',
+    'both glasses instructions use one guide');
+  await settings.locator('[data-park-settings="support"]').click();
+  await page.getByRole('dialog',{name:'문의·의견',exact:true}).waitFor({state:'visible'});
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog',{name:'문의·의견',exact:true}).waitFor({state:'hidden'});
+  await settings.waitFor({state:'visible'});
+  for (const width of [1280,320,360]) {
+    await page.setViewportSize({width,height:844});
+    assert.equal(await settings.count(),1,'resizing never copies account controls');
+    await uniqueIds(page);
+    await fitsViewport(page,`${width}px Park settings`);
+  }
+  if (screenshotDirectory) await page.screenshot({path:path.join(screenshotDirectory,`park-${mobile?'mobile':'desktop'}.png`),fullPage:true});
   await page.evaluate(() => memberState(false));
-  assert.equal(await page.locator('#note-account-section').isVisible(), false, 'signing out hides account controls even if their group was expanded');
-  assert.equal(await page.locator('#note-admin-entry').isVisible(), false, 'signing out hides an expanded admin group');
-  assert.equal(await page.locator('details.my-menu-group:has(#side-tools)').isVisible(), false,
-    'signing out removes the newly empty member-information group');
+  await page.locator('#management-backdrop').waitFor({state:'hidden'});
+  await openSettings();
+  assert.equal(await settings.locator('[data-park-settings="nickname"],[data-park-settings="logout"],[data-park-settings="admin"]').count(),0,
+    'signing out clears the previous account actions');
+  await closeSettings();
+  await page.locator('[data-notifications-open]:visible').first().click();
+  await page.getByRole('dialog',{name:'알림',exact:true}).waitFor({state:'visible'});
+  await page.getByRole('dialog',{name:'알림',exact:true}).getByRole('button',{name:'닫기',exact:true}).click();
+  assert.equal(await page.locator('#note-my-screen').count(),0,'notification navigation cannot restore a retired dashboard');
   await uniqueIds(page);
-  await fitsViewport(page, 'mobile Note after resize and account changes');
   await page.close();
 }
 
