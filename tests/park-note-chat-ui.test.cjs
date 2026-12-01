@@ -327,7 +327,7 @@ const park=read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi
  // A slow inquiry submission must retain its iframe when World navigation is used.
  await frame.addScriptTag({content:read('note/support.js')});
  await frame.evaluate(()=>{
-   OjjudaNoteSupport.install({getUserId:()=>session.user.id,client:{
+   OjjudaNoteSupport.install({app:'park',getUserId:()=>session.user.id,client:{
      auth:{onAuthStateChange(){}},schema:()=>({rpc:async name=>{
        if(name==='submit_inquiry')return new Promise(resolve=>window.finishInquiry=()=>resolve({error:{message:'offline'}}));
        return {data:name==='get_note_state'?{}:[]};

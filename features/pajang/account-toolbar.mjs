@@ -1,5 +1,5 @@
 import {client} from './member.mjs?v=20261127-service-fixes1';
-import '../../note/notifications.js?v=20261201-message-apps1';
+import '../../note/notifications.js?v=20261201-notification-apps1';
 import '../wallet/ju-charge.js?v=20261119-pajang-toolbar1';
 
 // This public toolbar shares the same authenticated client as the member app.
@@ -123,10 +123,10 @@ export function installPajangToolbar() {
           if(!dialog.open)dialog.showModal();
           const current=()=>dialog.open&&userId===owner&&revision===inquiryRevision;
           try{
-            const {data,error}=await db.schema('ojjuda_note').rpc('get_my_inquiry',{p_id:requested});
+            const {data,error}=await db.schema('ojjuda_note').rpc('get_my_inquiry',{p_app:'pajang',p_id:requested});
             if(!current())return;
             if(error)throw error;
-            if(data?.id!==requested){reply.textContent='해당 문의를 찾을 수 없어요.';return;}
+            if(data?.app!=='pajang'||data.id!==requested){reply.textContent='해당 문의를 찾을 수 없어요.';return;}
             body.textContent=data.body;reply.textContent=data.reply||'답변을 기다리고 있어요.';
           }catch{if(current())reply.textContent='문의 답변을 불러오지 못했어요. 다시 열어 주세요.';}
         }

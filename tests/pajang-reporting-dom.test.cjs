@@ -53,7 +53,7 @@ function fixture(t,url='https://ojjuda.test/features/pajang/station.html',{admin
     const call={name,params,headers:{}};calls.push(call);
     let result;
     if(name==='get_note_state')result=Promise.resolve({data:{}});
-    else if(name==='list_my_inquiries')result=Promise.resolve({data:[]});
+    else if(name==='list_my_inquiries'){assert.equal(params.p_app,'pajang');result=Promise.resolve({data:[]});}
     else if(name==='submit_inquiry')result=new Promise(resolve=>{finishInquiry=()=>resolve({data:inquiryError?null:params.p_request_id,error:inquiryError});});
     else throw Error('Unexpected support operation '+name);
     result.setHeader=(key,value)=>{call.headers[key]=value;return result;};
@@ -102,6 +102,7 @@ test('profile and answer report buttons submit visible target metadata without b
   report.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
   await f.until(()=>f.calls.some(c=>c.name==='submit_inquiry'));
   const call=f.calls.find(c=>c.name==='submit_inquiry');
+  assert.equal(call.params.p_app,'pajang');
   assert.match(call.params.p_body,/파장 신고 · 답변/);
   assert.match(call.params.p_body,/대상 파장 프로필: peer/);
   assert.match(call.params.p_body,/2026-11-19 · 모두의 선택 · 선택 1/);
@@ -132,6 +133,7 @@ test('only received messages expose reporting and include the exact message ID',
   assert.match(f.modal().textContent,/받은 메시지/);
   await f.click('dialog button','신고하기');
   const call=f.calls.find(c=>c.name==='submit_inquiry');
+  assert.equal(call.params.p_app,'pajang');
   assert.match(call.params.p_body,/메시지 ID: incoming-1/);
   assert.match(call.params.p_body,/확인한 내용 \(발췌\):\n받은 메시지/);
   f.finishInquiry();await f.until(()=>f.modal().textContent.includes('신고를 접수했어요'));

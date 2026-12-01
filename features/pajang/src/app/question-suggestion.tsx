@@ -60,7 +60,7 @@ export function QuestionSuggestionForm({onBusyChange,onSaved}:{period:string;onB
       timeout=setTimeout(()=>controller.abort(),15000);
       // Pin this request to the member who opened the form, even if auth changes in flight.
       const {data,error}=await account.db.schema("ojjuda_note").rpc("submit_inquiry",{
-        p_request_id:requestId,p_body:"[파장 · 오늘의 질문 제안]\n"+body
+        p_app:"pajang",p_request_id:requestId,p_body:"[파장 · 오늘의 질문 제안]\n"+body
       }).setHeader("Authorization",`Bearer ${session.access_token}`).abortSignal(controller.signal);
       if(!active.current||!account.isCurrent())throw Error("account_changed");
       if(error)throw error;

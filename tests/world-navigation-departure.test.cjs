@@ -25,8 +25,8 @@ async function fixture({tab='hub',referrer,gameUrl,initialState,initialEntries,p
   if(sharedDialogs){
     const client={auth:{onAuthStateChange(){}},schema:()=>({rpc:async()=>({data:[]})})};
     for(const file of ['support','notifications'])w.eval(fs.readFileSync(path.join(__dirname,`../note/${file}.js`),'utf8'));
-    w.OjjudaNoteSupport.install({client,getUserId:()=>null,source:'world'});
-    w.worldNotifications=w.OjjudaNotifications.install({client,getUserId:()=>null});
+    w.OjjudaNoteSupport.install({app:'agit',client,getUserId:()=>null,source:'world'});
+    w.worldNotifications=w.OjjudaNotifications.install({app:'agit',client,getUserId:()=>null});
     const world=fs.readFileSync(path.join(__dirname,'../world.html'),'utf8');
     hasOverlay=w.eval('('+world.match(/  hasOverlay:(.*),\n  playingGame/)[1]+')');
   }

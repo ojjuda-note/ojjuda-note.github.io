@@ -8,12 +8,12 @@ let source = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1]
   .replaceAll('import.meta.env', '({})')
   .replace('import { screw3d as screwGame } from "./games/screw/screw3d.js";', 'const screwGame={};');
 source = source.slice(0, source.indexOf('j1(()=>H());gm('));
-source += '\nwindow.friendTest={auth:D,state:g,model:P,actions:sr,render:H,load:ke,notice:openWorldNotification,openLinkedAccountSetting,setClient(client){S=client;}};';
+source += '\nwindow.friendTest={auth:D,state:g,model:P,actions:sr,render:H,load:ke,notice:openWorldNotification,openLinkedAccountSetting,startRealtime:fy,pendingCount:wd,setNotifier(value){worldNotifications=value;},setClient(client){S=client;}};';
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 async function until(condition) { for (let i=0; i<50; i++) { if(condition())return; await tick(); } assert.ok(condition(), 'friend UI finishes updating'); }
 
 (async()=>{
- const errors=[], calls=[], messages=[], accountWrites=[];
+ const errors=[], calls=[], messages=[], accountWrites=[],events=[];
  const virtualConsole = new VirtualConsole();virtualConsole.on('jsdomError', error=>errors.push(error.message));
  const dom = new JSDOM('<div id="app"></div><div id="modal-root"></div><div id="toast"></div>', {
   url:'https://ojjuda.kr/world.html?tab=my', runScripts:'outside-only', pretendToBeVisual:true, virtualConsole
@@ -28,11 +28,15 @@ async function until(condition) { for (let i=0; i<50; i++) { if(condition())retu
   w.eval(fs.readFileSync(path.join(root,'note/support.js'),'utf8'));
   w.OjjudaAccountDeletion={run:async()=>{accountWrites.push('delete');}};
   const t=w.friendTest, doc=w.document;
-  const profiles=['accepted','incoming','decline','outgoing','new'].map(id=>({id,nickname:id==='new'?'새 친구':id,bio:'함께 게임해요',mood:'😊'}));
+  const profiles=['accepted','incoming','decline','outgoing','new','park-in','park-out','legacy-in'].map(id=>({id,nickname:id==='new'?'새 친구':id,bio:'함께 게임해요',mood:'😊'}));
   let rows=[['a','owner','accepted','accepted'],['b','incoming','owner','pending'],['c','decline','owner','pending'],['d','owner','outgoing','pending']]
-    .map(([id,requester,addressee,status])=>({id,requester,addressee,status}));
+    .map(([id,requester,addressee,status])=>({id,requester,addressee,status,app:status==='accepted'?'legacy':'agit'}));
+  rows.push({id:'park-in',requester:'park-in',addressee:'owner',status:'pending',app:'park'},
+    {id:'park-out',requester:'owner',addressee:'park-out',status:'pending',app:'park'},
+    {id:'legacy-in',requester:'legacy-in',addressee:'owner',status:'pending',app:'legacy'});
   let failNext=false, deferred=null;
   const client={
+   channel(){const channel={on(type,filter,callback){events.push({filter,callback});return channel;},subscribe(){return channel;}};return channel;},
    auth:{onAuthStateChange(){},async signOut(){accountWrites.push('signOut');return{};}},
    schema(){return{rpc:async name=>{
     assert.ok(['get_note_state','list_my_inquiries'].includes(name),'support only reads guidance and the inquiry list');
@@ -41,19 +45,19 @@ async function until(condition) { for (let i=0; i<50; i++) { if(condition())retu
    from(table){
    assert.ok(['friendships','profiles'].includes(table), 'retired content must never be queried: '+table);
    calls.push(table);
-   let action='select', value, ids, key, pattern, excluded;
+   let action='select', value, ids, key, pattern, excluded;const filters=[];
    const query={select(){return this;},in(field,list){ids=list;return this;},ilike(field,text){pattern=text;return this;},neq(field,id){excluded=id;return this;},limit(){return this;},
-    insert(item){action='insert';value=item;return this;},delete(){action='delete';return this;},eq(field,id){key=id;return this;},
+    insert(item){action='insert';value=item;return this;},delete(){action='delete';return this;},eq(field,id){if(field==='id')key=id;filters.push([field,id]);return this;},
     then(resolve,reject){return Promise.resolve().then(async()=>{
      if(table==='friendships'&&action==='select'&&deferred){const pause=deferred;deferred=null;return await pause;}
      if(failNext){failNext=false;return {error:{message:'synthetic offline'}};}
-     if(action==='insert'){rows.push({id:'new-request',...value,status:'pending'});messages.push('request');return {data:null};}
-     if(action==='delete'){rows=rows.filter(row=>row.id!==key);messages.push('delete:'+key);return {data:null};}
-     if(table==='friendships')return {data:rows.filter(row=>row.requester===t.auth.user.id||row.addressee===t.auth.user.id)};
+     if(action==='insert'){assert.equal(value.app,'agit');if(rows.some(row=>[row.requester,row.addressee].includes(value.requester)&&[row.requester,row.addressee].includes(value.addressee)))return {error:{code:'23505',message:'friendships_pair'}};rows.push({id:'new-request',...value,status:'pending'});messages.push('request');return {data:null};}
+     if(action==='delete'){rows=rows.filter(row=>!filters.every(([field,value])=>row[field]===value));messages.push('delete:'+key);return {data:null};}
+     if(table==='friendships')return {data:rows.filter(row=>(row.requester===t.auth.user.id||row.addressee===t.auth.user.id)&&filters.every(([field,value])=>row[field]===value))};
      return {data:profiles.filter(profile=>(!ids||ids.includes(profile.id))&&profile.id!==excluded&&(!pattern||profile.nickname.includes(pattern.slice(1,-1))))};
     }).then(resolve,reject);}
    };return query;
-  },async rpc(name,args){assert.equal(name,'accept_friend');rows.find(row=>row.id===args.req_id).status='accepted';messages.push('accept');return {data:true};}};
+  },async rpc(name,args){assert.equal(name,'accept_friend');assert.equal(args.p_app,'agit');rows.find(row=>row.id===args.req_id).status='accepted';messages.push('accept');return {data:true};}};
   t.setClient(client);t.auth.online=true;t.auth.user={id:'owner'};t.state.tab='my';t.render();
   const group=()=>doc.querySelector('[data-my-group="friends"]');
   const click=selector=>{const button=doc.querySelector(selector);assert.ok(button,selector);button.click();};
@@ -107,6 +111,26 @@ async function until(condition) { for (let i=0; i<50; i++) { if(condition())retu
   t.openLinkedAccountSetting(new URL('/world.html?tab=my&setting=friends',w.location));await until(()=>doc.querySelector('#fr-q'));
   assert.equal(group().open,true);
   assert.ok(group().textContent.includes('친구 1명'));
+  assert.ok(!group().textContent.includes('park-in')&&!group().textContent.includes('park-out')&&!group().textContent.includes('legacy-in'),'other-app pending relations stay hidden');
+  assert.equal(await t.pendingCount(),2,'incoming badge counts only Agit pending rows');
+  const cross=doc.querySelector('#fr-q');cross.value='park-in';cross.dispatchEvent(new w.Event('input',{bubbles:true}));
+  doc.querySelector('#fr-search-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+  await until(()=>doc.querySelector('[data-act="fr-request"][data-uid="park-in"]'));
+  click('[data-act="fr-request"][data-uid="park-in"]');await tick();
+  assert.match(doc.querySelector('#toast').textContent,/신청한 앱에서 확인/);
+  assert.equal(rows.filter(row=>[row.requester,row.addressee].includes('park-in')).length,1);
+  assert.ok(!messages.includes('request'),'a conflicting pending request is not acknowledged as sent');
+  let refreshes=0;t.setNotifier({refresh(){refreshes++;},isOpen(){return false;},attach(){}});
+  t.startRealtime();
+  for(const app of ['park','legacy',undefined])for(const event of events)event.callback({new:{app,status:event.filter.event==='INSERT'?'pending':'accepted'}});
+  assert.equal(refreshes,0,'other-app realtime changes do not show Agit alerts');
+  rows.find(row=>row.id==='park-out').status='accepted';
+  events[1].callback({new:{...rows.find(row=>row.id==='park-out')}});await t.load();
+  assert.ok(t.model.friends.some(profile=>profile.id==='park-out'),'another app acceptance updates the common friend list');
+  assert.equal(refreshes,0,'common friend refresh does not create a foreign-app notification');
+  rows.find(row=>row.id==='park-out').status='pending';await t.load();
+  events[0].callback({new:{app:'agit',status:'pending'}});await tick();assert.equal(refreshes,1);
+  events[1].callback({new:{app:'agit',status:'accepted'}});await tick();assert.equal(refreshes,2);
   assert.equal(group().querySelector('[data-act="visit"]'),null);
   assert.deepEqual([...doc.querySelectorAll('.bottomnav [data-tab]')].map(item=>item.textContent.trim()),['아지트','그룹','오락실','설정']);
 

@@ -11,7 +11,7 @@ const retention=(n,read=false)=>({id:uuid(n),card_id:uuid(n+100),created_at:'202
 const missing=(code='PGRST202',name='public.app_notification_summary')=>({error:{code,
   message:code==='PGRST202'?`Could not find the function ${name} without parameters in the schema cache`:`function ${name}() does not exist`}});
 
-function fixture({user='member-a',handle,refreshClosedBadge,options={}}={}){
+function fixture({user='member-a',handle,refreshClosedBadge,options={},scopeResponses=true}={}){
   const dom=new JSDOM('<main><div data-notifications-slot></div><span data-notification-badge hidden></span><i data-notification-dot hidden></i><button data-note-my></button></main>',
     {url:'https://ojjuda.kr/world.html',runScripts:'outside-only',pretendToBeVisual:true});
   const w=dom.window,calls=[],timers=[],intervals=new Map(),broadcasts=[],channels=[],openedGroups=[];
@@ -26,7 +26,18 @@ function fixture({user='member-a',handle,refreshClosedBadge,options={}}={}){
   let intervalId=0;w.setInterval=callback=>{intervals.set(++intervalId,callback);return intervalId;};
   w.clearInterval=id=>intervals.delete(id);
   w.BroadcastChannel=class {constructor(){channels.push(this);}postMessage(value){broadcasts.push(value);}close(){}};
-  const invoke=async(schema,name,args)=>{calls.push({schema,name,user:identity,args});return responder(name,args,identity,schema);};
+  const invoke=async(schema,name,args)=>{
+    calls.push({schema,name,user:identity,args});
+    const result=await responder(name,args,identity,schema);
+    if(!scopeResponses||result?.error)return result;
+    if(['app_notification_summary','list_app_notifications'].includes(name)&&result?.data&&typeof result.data==='object'){
+      const data={app:args.p_app,...result.data};
+      if(Array.isArray(data.items))data.items=data.items.map(item=>({origin_app:item.source==='updates'||item.kind==='visit_gift'?'common':args.p_app,...item}));
+      return {...result,data};
+    }
+    if(name==='mark_app_notifications_read_state'&&typeof result?.data==='number')return {...result,data:{app:args.p_app,changed:result.data,shared:false}};
+    return result;
+  };
   const client={rpc:(name,args)=>invoke('public',name,args),schema:schema=>({rpc:(name,args)=>invoke(schema,name,args)}),
     auth:{onAuthStateChange(callback){authCallback=callback;}}};
   w.eval(source);const api=w.OjjudaNotifications.install({app:'park',client,getUserId:()=>identity,refreshClosedBadge,onOpenGroup:id=>openedGroups.push(id),...options});
@@ -133,7 +144,7 @@ test('ordinary errors and malformed summaries preserve last good values without 
     await f.boot();assert.equal(f.badge().text,'5');
     for(const response of [{error:{code:'42501',message:'permission denied'}},{error:{code:'NETWORK',message:'fetch failed'}},
       missing('42883','ojjuda_note.list_retention_alerts'),{data:{notifications:-1,retention:0}},
-      {data:{notifications:2,retention:'1'}},{data:null}]){
+      {data:{notifications:2,retention:'1'}}]){
       f.calls.length=0;f.respond(()=>response);await f.api.refresh();
       assert.deepEqual(f.calls.map(c=>c.name),['app_notification_summary']);assert.equal(f.badge().text,'5');
     }
@@ -155,8 +166,8 @@ test('same-account read broadcasts force a fresh count and ignore other-account 
   const f=fixture();try{
     await f.boot();f.calls.length=0;f.respond(()=>({data:{notifications:0,retention:0}}));
     f.channels[0].onmessage({data:{type:'read',user:'member-b'}});await settle();assert.equal(f.calls.length,0);
-    f.channels[0].onmessage({data:{type:'read',user:'member-a'}});await settle();assert.equal(f.calls.length,1);assert.equal(f.badge().hidden,true);
-    f.w.dispatchEvent(new f.w.Event('ojjuda:messages-read'));await settle();assert.equal(f.calls.length,2);
+    f.channels[0].onmessage({data:{type:'read',user:'member-a',app:'park',shared:false}});await settle();assert.equal(f.calls.length,1);assert.equal(f.badge().hidden,true);
+    f.w.dispatchEvent(new f.w.CustomEvent('ojjuda:messages-read',{detail:{app:'park'}}));await settle();assert.equal(f.calls.length,2);
     assert.equal(f.broadcasts.at(-1).type,'read');assert.equal(f.broadcasts.at(-1).user,'member-a');
   }finally{f.close();}
 });
@@ -242,7 +253,7 @@ test('visit gifts need explicit confirmation even after mark-all; a repeated cli
     if(name==='app_notification_summary')return {data:{notifications:read?0:1,retention:0}};
     if(name==='list_app_notifications')return {data:{items:[item()],unread_count:read?0:1,as_of:created}};
     if(name==='list_retention_alerts')return {data:[]};
-    if(name==='mark_app_notifications_read'){read=true;return {data:1};}
+    if(name==='mark_app_notifications_read_state'){read=true;return {data:1};}
     if(name==='claim_visit_gift'){await pending.promise;claimed=true;return {data:{amount:20000,coins:20000,replayed:false}};}
     throw Error(name);
   });
@@ -291,7 +302,7 @@ test('read bursts during a pending badge request use one fresh snapshot',async()
   try {
     await f.boot();
     f.respond(()=>latest.promise);
-    for(let i=0;i<5;i++)f.channels[0].onmessage({data:{type:'read',user:'member-a'}});
+    for(let i=0;i<5;i++)f.channels[0].onmessage({data:{type:'read',user:'member-a',app:'park',shared:false}});
     await settle();
     assert.equal(f.calls.length,2,'the new snapshot starts without waiting for the obsolete one');
     first.resolve({data:{notifications:99,retention:0}});await settle();
@@ -309,7 +320,7 @@ test('an open list reconciles reads received during loading without a manual ref
     await f.boot();f.calls.length=0;
     f.respond(name=>name==='list_app_notifications'?oldList.promise:{data:[]});
     f.api.open();
-    for(let i=0;i<5;i++)f.channels[0].onmessage({data:{type:'read',user:'member-a'}});
+    for(let i=0;i<5;i++)f.channels[0].onmessage({data:{type:'read',user:'member-a',app:'park',shared:false}});
     f.respond(name=>name==='list_app_notifications'?list(0):{data:[]});
     oldList.resolve(list(9));await settle();
     assert.deepEqual(f.calls.map(c=>c.name),['list_app_notifications','list_retention_alerts','list_app_notifications','list_retention_alerts']);
@@ -323,7 +334,7 @@ test('reads that arrive during a refresh leave at most one trailing count for th
   try {
     await f.boot();f.calls.length=0;
     f.respond(()=>pending.promise);
-    const signal=()=>f.channels[0].onmessage({data:{type:'read',user:'member-a'}});
+    const signal=()=>f.channels[0].onmessage({data:{type:'read',user:'member-a',app:'park',shared:false}});
     signal();await settle();
     for(let i=0;i<4;i++){signal();await settle();}
     assert.equal(f.calls.length,1);
@@ -389,14 +400,14 @@ test('the embedded Park skips hidden badge reads and still reconciles its open i
     f.advance(15000); await f.poll();
     f.visibility('hidden'); f.visibility('visible');
     await f.api.refresh();
-    f.channels[0].onmessage({data:{type:'read',user:'member-a'}});
+    f.channels[0].onmessage({data:{type:'read',user:'member-a',app:'park',shared:false}});
     await settle();
     assert.deepEqual(f.calls, [], 'the World header owns the visible badge');
 
     f.api.open(); await settle();
     assert.deepEqual(f.calls.map(c=>c.name), ['list_app_notifications','list_retention_alerts']);
     f.calls.length=0;
-    f.channels[0].onmessage({data:{type:'read',user:'member-a'}});
+    f.channels[0].onmessage({data:{type:'read',user:'member-a',app:'park',shared:false}});
     await settle();
     assert.deepEqual(f.calls.map(c=>c.name), ['list_app_notifications','list_retention_alerts']);
 
@@ -444,7 +455,7 @@ test('polling and returning to an expanded inbox keep older rows and a pending p
     assert.equal(doc.querySelector('[data-notification-id="'+older.id+'"]'),oldRow);
 
     f.calls.length = 0;
-    f.channels[0].onmessage({data:{type:'read',user:'member-a'}}); await settle();
+    f.channels[0].onmessage({data:{type:'read',user:'member-a',app:'park',shared:false}}); await settle();
     assert.deepEqual(f.calls.map(c=>c.name),['list_app_notifications','list_retention_alerts']);
     assert.equal(oldRow.isConnected,false);
 
@@ -553,7 +564,7 @@ test('Park reply opens from its text while the read receipt is pending',async()=
     assert.equal(args.p_app,'park');
     if(name==='app_notification_summary')return {data:{notifications:1,retention:0}};
     if(name==='list_app_notifications')return {data:{items:[notice],unread_count:1,as_of:notice.created_at}};
-    if(name==='mark_app_notifications_read')return receipt.promise;
+    if(name==='mark_app_notifications_read_state')return receipt.promise;
     throw Error(name);
   }});
   try{
@@ -562,7 +573,7 @@ test('Park reply opens from its text while the read receipt is pending',async()=
     const message=row.querySelector('button.nn-copy');
     assert.match(message.textContent,/새 답글/);message.click();
     assert.deepEqual(opened,[card]);assert.equal(f.api.isOpen(),false);
-    const write=f.calls.find(call=>call.name==='mark_app_notifications_read');
+    const write=f.calls.find(call=>call.name==='mark_app_notifications_read_state');
     assert.equal(write.args.p_ids[0],notice.id);
     receipt.resolve({data:1});await settle();
   }finally{f.close();}
@@ -574,13 +585,13 @@ test('Agit scopes badges, list, fallback and bulk read without querying Park ret
     if(name==='app_notification_summary')return missing();
     if(name==='app_notification_unread_count')return {data:1};
     if(name==='list_app_notifications')return {data:{items:[],unread_count:1,as_of:'2026-11-27T00:00:00Z'}};
-    if(name==='mark_app_notifications_read')return {data:1};
+    if(name==='mark_app_notifications_read_state')return {data:1};
     throw Error(name);
   }});
   try{
     await f.boot();assert.equal(f.badge().text,'1');
     f.api.open();await settle();f.w.document.getElementById('note-notifications-read-all').click();await settle();
-    assert.ok(f.calls.some(call=>call.name==='mark_app_notifications_read'&&call.args.p_before));
+    assert.ok(f.calls.some(call=>call.name==='mark_app_notifications_read_state'&&call.args.p_before));
     assert.ok(f.calls.every(call=>call.args.p_app==='agit'));
   }finally{f.close();}
 });
@@ -603,7 +614,9 @@ test('message reads refresh only their app while shared notification reads still
       f.channels[0].onmessage({data:{type:'read',user:'member-a',app}});
       await settle();assert.equal(f.calls.length,2);
       f.channels[0].onmessage({data:{type:'read',user:'member-a'}});
-      await settle();assert.equal(f.calls.length,3,'shared notices remain synchronized across apps');
+      await settle();assert.equal(f.calls.length,2,'old unscoped reads are ignored');
+      f.channels[0].onmessage({data:{type:'read',user:'member-a',app:app==='park'?'agit':'park',shared:true}});
+      await settle();assert.equal(f.calls.length,3,'confirmed common reads synchronize across apps');
       assert.ok(f.calls.every(call=>call.name==='app_notification_summary'&&call.args.p_app===app));
     }finally{f.close();}
   }
@@ -615,14 +628,101 @@ test('Pajang summary fallback, list and read receipts never call an unscoped RPC
     if(name==='app_notification_summary')return missing();
     if(name==='app_notification_unread_count')return {data:1};
     if(name==='list_app_notifications')return {data:{items:[],unread_count:1,as_of:'2026-12-01T00:00:00Z'}};
-    if(name==='mark_app_notifications_read')return {data:1};
+    if(name==='mark_app_notifications_read_state')return {data:1};
     throw Error('unexpected_unscoped_rpc:'+name);
   }});
   try{
     await f.boot();assert.equal(f.badge().text,'1');
     f.api.open();await settle();f.w.document.getElementById('note-notifications-read-all').click();await settle();
     assert.ok(f.calls.some(call=>call.name==='app_notification_unread_count'));
-    assert.ok(f.calls.some(call=>call.name==='mark_app_notifications_read'&&call.args.p_before));
+    assert.ok(f.calls.some(call=>call.name==='mark_app_notifications_read_state'&&call.args.p_before));
     assert.ok(f.calls.every(call=>call.schema==='public'&&call.args.p_app==='pajang'));
+  }finally{f.close();}
+});
+
+test('the notification controller requires a fixed explicit app',()=>{
+  const f=fixture();try{
+    assert.equal(f.api.app,'park');
+    for(const app of [undefined,'legacy','agit','pajang'])assert.equal(f.w.OjjudaNotifications.install({app}),undefined);
+    assert.equal(f.w.OjjudaNotifications.install({app:'park'}),f.api);
+    assert.equal(f.w.document.querySelectorAll('#note-notification-dialog').length,1);
+  }finally{f.close();}
+});
+
+test('foreign or missing list scopes erase cached rows without an unscoped fallback',async()=>{
+  const notice={id:'note:'+uuid(900),kind:'like',source:'note',origin_app:'park',card_id:uuid(901),created_at:'2026-12-01T00:00:00Z'};
+  for(const bad of [
+    {items:[notice]}, {app:'agit',items:[notice]},
+    {app:'park',items:[{...notice,origin_app:'agit'}]}, {app:'park',items:[{...notice,origin_app:undefined}]}
+  ]){
+    let corrupted=false;
+    const f=fixture({scopeResponses:false,handle:name=>name==='app_notification_summary'?{data:{app:'park',notifications:1,retention:0}}:
+      name==='list_retention_alerts'?{data:[]}:{data:corrupted?bad:{app:'park',items:[notice],unread_count:1,as_of:notice.created_at}}});
+    try{
+      await f.boot();f.api.open();await settle();assert.equal(f.w.document.querySelectorAll('[data-notification-id]').length,1);
+      corrupted=true;f.calls.length=0;await f.api.refresh();
+      assert.equal(f.w.document.querySelectorAll('[data-notification-id]').length,0);
+      assert.equal(f.badge().hidden,true);assert.match(f.w.document.querySelector('.nn-status').textContent,/새로고침/);
+      assert.deepEqual(f.calls.map(call=>call.name),['list_app_notifications','list_retention_alerts']);
+      assert.equal(f.calls[0].args.p_app,'park');
+    }finally{f.close();}
+  }
+});
+
+test('a missing or foreign summary app clears the badge and never tries an old count API',async()=>{
+  const f=fixture({scopeResponses:false,handle:()=>({data:{app:'park',notifications:4,retention:0}})});
+  try{
+    await f.boot();assert.equal(f.badge().text,'4');
+    for(const data of [null,{notifications:80,retention:0},{app:'agit',notifications:80,retention:0}]){
+      f.calls.length=0;f.respond(()=>({data}));await f.api.refresh();
+      assert.equal(f.badge().hidden,true);assert.deepEqual(f.calls.map(call=>call.name),['app_notification_summary']);
+    }
+  }finally{f.close();}
+});
+
+test('only a verified read receipt can broadcast a shared change, including unseen common rows',async()=>{
+  for(const receipt of [{app:'park',changed:1,shared:true},{app:'park',changed:1,shared:false},
+    {app:'park',changed:0,shared:false},{app:'agit',changed:1,shared:true},{changed:1,shared:true},1]){
+    const f=fixture({scopeResponses:false,handle:name=>name==='app_notification_summary'?{data:{app:'park',notifications:1,retention:0}}:
+      name==='list_retention_alerts'?{data:[]}:name==='mark_app_notifications_read_state'?{data:receipt}:
+      {data:{app:'park',items:[],unread_count:1,as_of:'2026-12-01T00:00:00Z'}}});
+    try{
+      await f.boot();f.api.open();await settle();f.w.document.getElementById('note-notifications-read-all').click();await settle();
+      const valid=receipt?.app==='park'&&receipt.changed>0;
+      assert.equal(f.broadcasts.length,valid?1:0);
+      if(valid)assert.deepEqual(JSON.parse(JSON.stringify(f.broadcasts[0])),{type:'read',user:'member-a',app:'park',shared:receipt.shared});
+      assert.equal(f.calls.filter(call=>call.name==='mark_app_notifications_read_state').length,1);
+      assert.ok(!f.calls.some(call=>call.name==='mark_app_notifications_read'));
+    }finally{f.close();}
+  }
+});
+
+test('unscoped broadcasts and events stay ignored; common reads refresh only the same account',async()=>{
+  const f=fixture();try{
+    await f.boot();f.calls.length=0;
+    for(const data of [{type:'read',user:'member-a'},
+      {type:'read',user:'member-a',app:'legacy',shared:true},
+      {type:'read',user:'member-b',app:'agit',shared:true},
+      {type:'read',user:'member-a',app:'agit',shared:false}])f.channels[0].onmessage({data});
+    f.w.dispatchEvent(new f.w.Event('ojjuda:messages-read'));
+    await settle();assert.equal(f.calls.length,0);assert.equal(f.broadcasts.length,0);
+    f.channels[0].onmessage({data:{type:'read',user:'member-a',app:'agit',shared:true}});
+    await settle();assert.equal(f.calls.length,1);
+  }finally{f.close();}
+});
+
+test('keeping a Park retention card opens the keep callback while its scoped receipt is pending',async()=>{
+  const pending=deferred(),kept=[],opened=[],card=retention(910);
+  const f=fixture({options:{onOpenCard:id=>opened.push(id),onKeepCard:(...args)=>kept.push(args)},handle:name=>
+    name==='app_notification_summary'?{data:{notifications:0,retention:1}}:
+    name==='list_app_notifications'?{data:{items:[],unread_count:0,as_of:card.created_at}}:
+    name==='list_retention_alerts'?{data:[card]}:pending.promise});
+  try{
+    await f.boot();f.api.open();await settle();
+    [...f.w.document.querySelectorAll('.nn-actions button')].find(button=>button.textContent.includes('영구보관')).click();
+    assert.deepEqual(kept,[[card.card_id,undefined]]);assert.deepEqual(opened,[]);assert.equal(f.api.isOpen(),false);
+    assert.equal(f.calls.at(-1).name,'mark_retention_alert_read');
+    pending.resolve({data:1});await settle();
+    assert.equal(f.broadcasts.at(-1).app,'park');assert.equal(f.broadcasts.at(-1).shared,false);
   }finally{f.close();}
 });

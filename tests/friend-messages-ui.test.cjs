@@ -11,15 +11,15 @@ function fixtureBoot(){
   {id:id(1),app:'agit',sender_id:B,recipient_id:A,body:'오늘도 반가워! 같이 게임할까?',created_at:'2026-10-20T10:01:00Z'},
   {id:id(2),app:'agit',sender_id:A,recipient_id:B,body:'좋아! 잠깐만 기다려 줘.',created_at:'2026-10-20T10:02:00Z'}
  ],legacyItems:[{id:id(9),app:'legacy',sender_id:B,recipient_id:A,body:'이전에 공통으로 보관한 쪽지',created_at:'2026-10-01T10:01:00Z'}],async account(next){D.user=next?{id:next}:null;D.isAdmin=next===A;for(const cb of authListeners)cb('SIGNED_IN',next?{user:{id:next}}:null);},admin(){D.isAdmin=true;g.tab='admin';L.area='content';L.tab='messages';H();},back:()=>worldNavigation.back(),open:()=>worldFriendMessages.open(B),render:H};
- const notes=()=>state.items.filter(m=>m.recipient_id===D.user?.id).map(m=>({id:'world:message:'+m.id,kind:'world_message',source:'world',target_type:'message',target_id:m.id,created_at:m.created_at,read_at:state.seen.has(m.id)?m.created_at:null}));
+ const notes=()=>state.items.filter(m=>m.recipient_id===D.user?.id).map(m=>({id:'world:message:'+m.id,kind:'world_message',source:'world',origin_app:'agit',target_type:'message',target_id:m.id,created_at:m.created_at,read_at:state.seen.has(m.id)?m.created_at:null}));
  S={schema(){return this;},auth:{onAuthStateChange(cb){authListeners.push(cb);return {data:{subscription:{unsubscribe(){const index=authListeners.indexOf(cb);if(index>=0)authListeners.splice(index,1);}}}};}},async rpc(name,args={}){
   state.calls.push({name,args});
   if(['friend_message_thread','friend_message_target','send_friend_message'].includes(name)&&!(args.p_app==='agit'||name==='friend_message_thread'&&args.p_app==='legacy'))throw Error('Message request must remain in Agit or its read-only legacy archive');
-  if(name==='app_notification_summary')return {data:{notifications:notes().filter(m=>!m.read_at).length,retention:0}};
+  if(name==='app_notification_summary')return {data:{app:args.p_app,notifications:notes().filter(m=>!m.read_at).length,retention:0}};
   if(name==='app_notification_unread_count')return {data:notes().filter(m=>!m.read_at).length};
   if(name==='list_retention_alerts')return {data:[]};
-  if(name==='list_app_notifications')return {data:{items:notes(),unread_count:notes().filter(m=>!m.read_at).length,has_more:false,next_cursor:null,as_of:new Date().toISOString()}};
-  if(name==='mark_app_notifications_read'){for(const id of args.p_ids||notes().map(m=>m.id))state.seen.add(id.replace('world:message:',''));return {data:1};}
+  if(name==='list_app_notifications')return {data:{app:args.p_app,items:notes(),unread_count:notes().filter(m=>!m.read_at).length,has_more:false,next_cursor:null,as_of:new Date().toISOString()}};
+  if(name==='mark_app_notifications_read_state'){for(const id of args.p_ids||notes().map(m=>m.id))state.seen.add(id.replace('world:message:',''));return {data:{app:args.p_app,changed:1,shared:false}};}
   if(name==='friend_message_target')return {data:{app:args.p_app,peer_id:B,message_id:args.p_id}};
   if(name==='friend_message_thread'){
    if(state.blocked)return {error:{code:'42501',message:'friend_message_unavailable'}};

@@ -210,8 +210,8 @@ function support(t, view) {
       assert.equal(name, 'submit_inquiry');
       writes.push({ name, args: plain(args) });
       if (error) return { error };
-      stored = [{ id: CARD, body: serverText(args.p_body), status: 'open', created_at: '2026-11-19T00:00:00Z' }];
-      return { data: { ok: true } };
+      stored = [{ id: CARD, app:args.p_app, body: serverText(args.p_body), status: 'open', created_at: '2026-11-19T00:00:00Z' }];
+      return { data: CARD };
     } }; },
     from(table) { assert.equal(table, 'feedback'); return { async insert(args) {
       writes.push({ name: table, args: plain(args) });
@@ -219,7 +219,7 @@ function support(t, view) {
     } }; }
   };
   run(read('note/support.js'));
-  window.OjjudaNoteSupport.install({ client, getUserId: () => USER, source: 'note' });
+  window.OjjudaNoteSupport.install({ app:'park', client, getUserId: () => USER, source: 'note' });
   if (view === 'feedback') window.OjjudaNoteSupport.openFeedback();
   else window.OjjudaNoteSupport.open();
   return { ...f, writes, setError: value => { error = value; },

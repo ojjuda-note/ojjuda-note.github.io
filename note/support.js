@@ -24,7 +24,8 @@
   const el = (tag, text, cls) => { const x=document.createElement(tag); if(text!==undefined)x.textContent=text; if(cls)x.className=cls; return x; };
   const button = (text, action) => { const b=el('button',text,'btn button');b.type='button';b.addEventListener('click',action);return b; };
   const date = value => new Date(value).toLocaleString('ko-KR');
-  let client, getUserId=()=>null, panel, layer, content, message, focus, run=0, busy=false;
+  const appNames={agit:'아지트',park:'공원',pajang:'파장'};
+  let client, app, inquiryScope, getUserId=()=>null, panel, layer, content, message, focus, run=0, busy=false;
   let inertState=[],previousOverflow='',targetInquiry=null,source='note',getScreen=()=>source,getAppVersion=()=>'',tabs,title,view='inquiries';
   let onWithdrawal=null,withdrawalFooter,withdrawalDetails,withdrawalSummary,withdrawalButton,withdrawalOwner=null;
   const validId=value=>typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
@@ -42,6 +43,12 @@
     catch { return {}; }
   }
   async function rpc(name, args={}) { const {data,error}=await client.schema('ojjuda_note').rpc(name,args);if(error)throw error;return data; }
+  function inquiryRpc(name,args={},requestedApp=inquiryScope) {return rpc(name,{...args,p_app:requestedApp});}
+  const scopeError=error=>error?.message==='inquiry_app_mismatch'||/inquiry_app_required|invalid_inquiry_app/.test(error?.message||'');
+  function validInquiry(item,requestedApp) {
+    if(!item||item.app!==requestedApp||!validId(item.id))throw Error('inquiry_app_mismatch');
+    return item;
+  }
   function valid(epoch,user) {return epoch===run && user===getUserId() && !layer.hidden;}
   function keepFocus(epoch,user) {
     if(!valid(epoch,user))return;
@@ -63,7 +70,7 @@
   }
   function close(force=false) {
     if(!layer||layer.hidden||(busy&&force!==true))return;
-    run++;setBusy(false);targetInquiry=null;layer.hidden=true;content.replaceChildren();message.textContent='';
+    run++;setBusy(false);targetInquiry=null;inquiryScope=app;layer.hidden=true;content.replaceChildren();message.textContent='';
     withdrawalOwner=null;if(withdrawalFooter)withdrawalFooter.hidden=true;
     if(withdrawalDetails)withdrawalDetails.open=false;
     for(const [element,prior]of inertState)if(element.isConnected)element.inert=prior;
@@ -74,6 +81,7 @@
   function show(inquiryId, nextView='inquiries') {
     if(busy)return;
     const requested=validId(inquiryId)?inquiryId:null;
+    inquiryScope=app;
     if(!layer.hidden){targetInquiry=requested;view=nextView;void renderView();return;}
     targetInquiry=requested;view=nextView;
     focus=document.activeElement;previousOverflow=document.body.style.overflow;
@@ -89,8 +97,15 @@
     if(item.reply){row.append(el('strong','관리자 답변'),el('p',item.reply));}
     return row;
   }
+  function changeInquiryScope(next) {
+    if(busy||next===inquiryScope||![app,'legacy'].includes(next))return;
+    const draft=content.querySelector('#note-inquiry-body');
+    if(draft?.value.trim()&&!window.confirm('작성 중인 문의를 지우고 다른 문의 목록을 볼까요?'))return;
+    inquiryScope=next;targetInquiry=null;void home();
+  }
   async function home() {
-    const epoch=++run,user=getUserId(),requested=targetInquiry;setBusy(false);message.textContent='';content.replaceChildren(el('p','불러오는 중이에요.'));
+    const epoch=++run,user=getUserId(),requested=targetInquiry,requestedApp=inquiryScope;setBusy(false);message.textContent='';content.replaceChildren(el('p','불러오는 중이에요.'));
+    content.dataset.inquiryApp=requestedApp;
     keepFocus(epoch,user);
     try {
       // Account inquiries remain usable when the public guidance request fails.
@@ -116,6 +131,14 @@
       }
       content.append(el('h3','내 문의'),el('p','문의는 본인과 운영팀만 볼 수 있어요.','support-help'));
       if(!user){const link=el('a','대문에서 로그인','button');link.href='/?auth=login&next='+source;content.append(link);return;}
+      const scopes=el('div',undefined,'support-filter');scopes.setAttribute('aria-label','문의 목록');
+      for(const [value,label] of [[app,appNames[app]+' 문의'],['legacy','이전 공통 문의']]){
+        const control=button(label,()=>changeInquiryScope(value));control.dataset.inquiryScope=value;
+        control.setAttribute('aria-pressed',String(value===requestedApp));scopes.append(control);
+      }
+      content.append(scopes);
+      if(requestedApp==='legacy')content.append(el('p','이전 공통 문의와 답변은 읽기만 할 수 있어요.','support-help'));
+      else {
       const form=el('form',undefined,'support-form'),label=el('label','문의 내용'),field=el('textarea');
       field.id='note-inquiry-body';limitText(field,2000);field.required=true;field.rows=5;label.htmlFor=field.id;
       const send=el('button','문의 보내기','button primary');send.type='submit';
@@ -126,20 +149,24 @@
         setBusy(true);send.disabled=true;field.disabled=true;message.textContent='문의를 보내는 중이에요.';
         keepFocus(epoch,user);
         try {
-          await rpc('submit_inquiry',{p_request_id:requestId,p_body:field.value.trim()});
+          const saved=await inquiryRpc('submit_inquiry',{p_request_id:requestId,p_body:field.value.trim()},app);
           if(!valid(epoch,user))return;
+          if(!validId(saved))throw Error('inquiry_not_confirmed');
           const refreshedRun=run+1;await home();if(valid(refreshedRun,user)&&view==='inquiries')message.textContent='문의를 접수했어요. 이 화면에서 답변을 확인할 수 있어요.';
         } catch(error) {
           if(!valid(epoch,user))return;
-          message.textContent=error.code==='22023'?'24시간 동안 문의는 3건까지 보낼 수 있어요.':'보내지 못했어요. 작성한 내용은 유지됩니다. 다시 시도해 주세요.';
+          message.textContent=scopeError(error)?'새로고침한 뒤 다시 시도해 주세요.':error.code==='22023'?'24시간 동안 문의는 3건까지 보낼 수 있어요.':'보내지 못했어요. 작성한 내용은 유지됩니다. 다시 시도해 주세요.';
         } finally {if(valid(epoch,user)){setBusy(false);send.disabled=false;field.disabled=false;}}
       });
+      }
       const rows=el('div');content.append(rows);
-      const inquiries=await rpc('list_my_inquiries')||[];if(!valid(epoch,user))return;
+      const inquiries=await inquiryRpc('list_my_inquiries',{},requestedApp);if(!valid(epoch,user))return;
+      if(!Array.isArray(inquiries))throw Error('inquiry_app_mismatch');
+      inquiries.forEach(item=>validInquiry(item,requestedApp));
       // A recent answer can refer to an inquiry older than the recent list.
       if(requested&&!inquiries.some(item=>item.id===requested)){
-        const older=await rpc('get_my_inquiry',{p_id:requested});if(!valid(epoch,user))return;
-        if(older?.id===requested)inquiries.unshift(older);
+        const older=await inquiryRpc('get_my_inquiry',{p_id:requested},requestedApp);if(!valid(epoch,user))return;
+        if(older){validInquiry(older,requestedApp);if(older.id!==requested)throw Error('inquiry_app_mismatch');inquiries.unshift(older);}
       }
       if(!inquiries.length)rows.append(el('p','보낸 문의가 없어요.','support-help'));
       else inquiries.forEach(item=>rows.append(inquiryRow(item)));
@@ -148,7 +175,7 @@
         if(target){target.scrollIntoView({block:'center',behavior:'auto'});target.focus({preventScroll:true});targetInquiry=null;}
         else message.textContent='해당 문의를 찾을 수 없어요.';
       }
-    } catch {if(valid(epoch,user)){content.replaceChildren(el('p','안내를 불러오지 못했어요.'),button('다시 시도',home));keepFocus(epoch,user);}}
+    } catch(error) {if(valid(epoch,user)){content.replaceChildren(el('p',scopeError(error)?'문의 연결을 확인하지 못했어요. 새로고침한 뒤 다시 시도해 주세요.':'안내를 불러오지 못했어요.'),button('다시 시도',home));keepFocus(epoch,user);}}
   }
   function renderView() {
     title.textContent='문의·의견';tabs.hidden=false;
@@ -209,8 +236,10 @@
       finally{if(valid(epoch,user)){setBusy(false);send.disabled=false;cancel.disabled=false;choices.disabled=false;field.disabled=false;if(block)block.disabled=false;}}
     });
   }
-  function install(options) {
-    if(layer||!options.client)return;
+  function install(options={}) {
+    if(!Object.hasOwn(appNames,options.app)||!options.client)return;
+    if(layer)return options.app===app?window.OjjudaNoteSupport:undefined;
+    app=options.app;inquiryScope=app;
     client=options.client;getUserId=options.getUserId;source=['world','pajang'].includes(options.source)?options.source:'note';getScreen=options.getScreen||(()=>source);getAppVersion=options.getAppVersion||(()=>options.appVersion||'');
     onWithdrawal=typeof options.onWithdrawal==='function'?options.onWithdrawal:null;
     try { window.OjjudaDiagnostics?.bindAuth(client,getUserId); } catch { /* Reporting remains available without diagnostics. */ }

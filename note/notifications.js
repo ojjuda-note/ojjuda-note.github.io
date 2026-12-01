@@ -55,9 +55,14 @@
     return copy;
   }
   let instance;
+  const validApp=app=>['agit','park','pajang'].includes(app);
+  const scopeError=error=>error?.message==='notification_app_mismatch'||/notification_app_required|invalid_notification_app/.test(error?.message||'');
+  const scopeMessage='알림 연결을 확인하지 못했어요. 새로고침한 뒤 다시 시도해 주세요.';
 
-  function install({ app = 'agit', client, getUserId = () => null, refreshClosedBadge = true, onOpenCard, onOpenInquiry, onKeepCard, onOpenWorld, canOpenWorldTarget = () => true, allowInviteNavigation = true, onGiftClaimed, onOpenGroup = id => location.assign('/groups/#room=' + encodeURIComponent(id)) } = {}) {
-    if (instance || !client?.schema || !client?.auth) return instance;
+  function install({ app, client, getUserId = () => null, refreshClosedBadge = true, onOpenCard, onOpenInquiry, onKeepCard, onOpenWorld, canOpenWorldTarget = () => true, allowInviteNavigation = true, onGiftClaimed, onOpenGroup = id => location.assign('/groups/#room=' + encodeURIComponent(id)) } = {}) {
+    if (!validApp(app)) return;
+    if (instance) return instance.app===app?instance:undefined;
+    if (!client?.schema || !client?.auth) return;
     let identity = getUserId() || null, identityRun = 0, viewRun = 0, listRun = 0, countRun = 0;
     let items = [], retentionItems = [], cursor = null, snapshotAt = null, hasMore = false;
     let notificationUnread = 0, retentionUnread = 0, unread = 0, loading = false, saving = false, loadError = '';
@@ -80,8 +85,15 @@
     body.append(rows, footer); panel.append(heading, toolbar, body, status); layer.append(panel); document.body.append(layer);
     attach();
 
-    const appRpcs={list_notifications:'list_app_notifications',notification_unread_count:'app_notification_unread_count',notification_summary:'app_notification_summary',mark_notifications_read:'mark_app_notifications_read'};
-    async function rpc(name, args = {}) { const { data, error } = await (appRpcs[name] ? client.rpc(appRpcs[name],{...args,p_app:app}) : client.schema('ojjuda_note').rpc(name,args)); if (error) throw error; return data; }
+    const appRpcs={list_notifications:'list_app_notifications',notification_unread_count:'app_notification_unread_count',notification_summary:'app_notification_summary',mark_notifications_read:'mark_app_notifications_read_state'};
+    async function rpc(name, args = {}) {
+      const { data, error } = await (appRpcs[name] ? client.rpc(appRpcs[name],{...args,p_app:app}) : client.schema('ojjuda_note').rpc(name,args));
+      if (error) throw error;
+      if (['list_notifications','notification_summary','mark_notifications_read'].includes(name)&&data?.app!==app) throw Error('notification_app_mismatch');
+      if (name==='list_notifications'&&Array.isArray(data.items)&&data.items.some(item=>!item||![app,'common'].includes(item.origin_app))) throw Error('notification_app_mismatch');
+      if (name==='mark_notifications_read'&&(!validCount(data.changed)||typeof data.shared!=='boolean')) throw Error('invalid_read_receipt');
+      return data;
+    }
     const validCount=value=>Number.isSafeInteger(value)&&value>=0;
     const missingSummary=error=>['PGRST202','42883'].includes(error?.code)
       && /\b(?:public\.)?app_notification_summary\b/.test(String(error.message||''));
@@ -124,14 +136,14 @@
       lastRefresh = 0;
       scheduleReadRefresh();
     }
-    function announceRead(run,user,messageApp) {
+    function announceRead(run,user,shared=false) {
       if (!current(run,user)) return;
       invalidateRead();
-      channel?.postMessage({type:'read',user,...(messageApp?{app:messageApp}:{})});
+      channel?.postMessage({type:'read',user,app,shared:shared===true});
     }
     if (channel) channel.onmessage = event => {
       if (event.data?.type === 'read' && event.data.user === userNow() &&
-          (!event.data.app || event.data.app === app)) invalidateRead();
+          validApp(event.data.app) && (event.data.app === app || event.data.shared === true)) invalidateRead();
     };
     document.addEventListener('click',event=>{if(event.target.closest('[data-notifications-open]')){event.preventDefault();open();}});
     const userNow = () => getUserId() || null;
@@ -289,7 +301,9 @@
         return loadPage();
       }
       const normal = results[0], retention = results[1];
+      const wrongApp=normal.status==='rejected'&&scopeError(normal.reason);
       let generalOk = false, retentionOk = more || app !== 'park', firstNewId;
+      if(wrongApp){items=[];cursor=null;snapshotAt=null;hasMore=false;browsingHistory=false;setUnread(0,retentionUnread);}
       if (normal.status === 'fulfilled' && normal.value && Array.isArray(normal.value.items)) {
         const data = normal.value;
         const incoming = data.items.filter(item => item && validNoticeId(item.id) && Object.hasOwn(COPY, item.kind) && Number.isFinite(Date.parse(item.created_at)));
@@ -313,7 +327,7 @@
       loadError = !generalOk && !retentionOk ? '알림을 불러오지 못했어요.'
         : !generalOk ? '일반 알림을 불러오지 못했어요.'
           : !retentionOk ? '삭제 예정 카드 목록을 불러오지 못했어요.' : '';
-      status.textContent = loadError ? `${loadError} 다시 시도해 주세요.` : '';
+      status.textContent = wrongApp ? scopeMessage : loadError ? `${loadError} 다시 시도해 주세요.` : '';
       if (generalOk || (!more && retentionOk)) lastRefresh = Date.now();
       render(more && !generalOk, firstNewId);
       return !loadError;
@@ -337,6 +351,10 @@
             }
             return;
           } catch (error) {
+            if(scopeError(error)){
+              if(current(run,user)&&request===countRun){clearView();setUnread(0,0);status.textContent=scopeMessage;}
+              return;
+            }
             // Older deployments may not have the summary RPC yet. Other errors
             // retain the last good counts and must not multiply failed requests.
             if (!missingSummary(error)) return;
@@ -377,7 +395,8 @@
         p_ids: ids, p_expected_created_at: expected, p_before: ids ? null : snapshotAt }));
       for (const item of pendingRetention) requests.push(rpc('mark_retention_alert_read', { p_id: item.id }));
       const results = await Promise.allSettled(requests);
-      if(results.some(result=>result.status==='fulfilled'))announceRead(run,user);
+      const changed=results.filter(result=>result.status==='fulfilled'&&(!result.value?.app||result.value.changed>0));
+      if(changed.length)announceRead(run,user,changed.some(result=>result.value?.shared===true));
       if (!currentView(run, user, view)) return;
       saving = false; updateControls();
       const failed = results.some(result => result.status === 'rejected');
@@ -396,7 +415,7 @@
         const {data,error} = await client.rpc('claim_visit_gift', {p_member:user});
         if (error || !Number.isSafeInteger(data?.amount) || data.amount <= 0) throw error || Error('invalid_receipt');
         if (!current(run,user)) return;
-        announceRead(run,user); onGiftClaimed?.(user);
+        announceRead(run,user,data.replayed!==true); onGiftClaimed?.(user);
         if (!currentView(run,user,view)) return;
         item.claimed = true; item.read_at ||= new Date().toISOString();
         saving = false; render(); await loadPage();
@@ -425,9 +444,12 @@
       if (item.read_at) return;
       const run = identityRun, user = identity;
       try {
-        if(item.kind==='retention') await rpc('mark_retention_alert_read',{p_id:item.id});
-        else await rpc('mark_notifications_read',{p_ids:[item.id],p_expected_created_at:item.created_at,p_before:null});
-        announceRead(run,user);
+        if(item.kind==='retention'){
+          await rpc('mark_retention_alert_read',{p_id:item.id});announceRead(run,user);
+        }else{
+          const result=await rpc('mark_notifications_read',{p_ids:[item.id],p_expected_created_at:item.created_at,p_before:null});
+          if(result.changed>0)announceRead(run,user,result.shared===true);
+        }
       } catch { /* The destination still checks access; an unsuccessful read stays unread. */ }
     }
     async function openItem(item) {
@@ -497,7 +519,7 @@
       if (!currentView(run,user,view)) return;
       if (app === 'park' && ['reply','like','retention'].includes(item.kind)) {
         void markSeenOnNavigate(item);
-        close(); action(target); return;
+        close(); onKeepCard(item.card_id,item.originalKind); return;
       }
       saving=true;updateControls();keepFocus();await markSeenOnNavigate(item);
       if(!currentView(run,user,view))return;
@@ -538,8 +560,8 @@
     });
     window.addEventListener('ojjuda:messages-read', event => {
       const messageApp=event.detail?.app;
-      if(messageApp && messageApp!==app)return;
-      announceRead(identityRun,userNow(),messageApp);
+      if(messageApp!==app)return;
+      announceRead(identityRun,userNow());
     });
     const resume=()=>{if(!pageAway&&document.visibilityState==='visible')void refresh({force:false});};
     window.addEventListener('focus',resume);
@@ -556,7 +578,7 @@
       }
     });
     setUnread(0); trigger.setAttribute('aria-expanded', 'false');
-    instance = Object.freeze({ open, close, refresh, attach, isOpen:()=>!layer.hidden });
+    instance = Object.freeze({ app, open, close, refresh, attach, isOpen:()=>!layer.hidden });
     syncPolling();
     setTimeout(resume,0);
     return instance;
