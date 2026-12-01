@@ -34,3 +34,5 @@
 .assessment-category-viewport{min-width:0;overflow-x:clip;overflow-y:visible;overflow-clip-margin:4px}
 .assessment-category-panel{min-width:0}
 @media(prefers-reduced-motion:reduce){.assessment-category-dots i{transition:none}}
+.assessment-questionnaire .assessment-question-help{margin:-12px 0 22px;padding:13px 16px;border-left:3px solid #b97997;border-radius:0 12px 12px 0;background:#f8f2f6;color:#6d5868;font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+.assessment-question-help>span{display:block;margin-bottom:4px;color:#874663;font-size:12px;font-weight:650}

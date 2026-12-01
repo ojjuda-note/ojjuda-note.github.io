@@ -4,10 +4,10 @@ const files: Record<string,string> = {
   "walk.webp": "47bc50f315c0dcf65cdccb6e2af76b120c134d8d8e55034f8511efa633f27266",
   "book.webp": "2a76a993ac3a690eb73a17ee79d4180863ba20c991dd34459abc333d90a6b95a",
   "vinyl.webp": "dfe33b7665d0ecbf952d2004710940635e4879f589ae4680ef85ac6109a23d77",
-  "station.js": "a187c617f0b3d7e371383c0d22a0b8fbdac9b1807aa220a0980989e2bb1e7fe2",
+  "station.js": "e1a7e3c47b556279fbbcab16ee68ae3364e3d9a9cb587ebe26715617dcb5ea7a",
   "camera.webp": "b686b71a0517be69e02f61a3028d18e2f406a1087dcebc060d588bcae3df046d"
 };
-// station.js preserves answer edits and drafts, repairs past choices, and keeps Unicode limits consistent.
+// station.js uses source-checked Korean reading copy without changing assessment scoring or saved results.
 const bucket='pajang-member-assets';
 const cors={'Access-Control-Allow-Origin':'https://ojjuda.kr','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Cache-Control':'private, no-store','Vary':'Origin'};
 const respond=(data:unknown,status=200)=>Response.json(data,{status,headers:cors});

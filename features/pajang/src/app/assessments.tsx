@@ -5,6 +5,7 @@ import {I} from "./icons";
 import {MatchSummary} from "./match";
 import {maskedTextLength,textInputMaxLength} from "../../../../shared/content/text-length.mjs";
 import {attachHorizontalSwipe} from "../lib/station-swipe.mjs";
+import {hasReadingCopy,readingDescription,readingInstructions,readingQuestion,readingScaleLabels} from "../lib/assessment-reading";
 
 type AssessmentCategory="personality"|"adult"|"clinical"|"results";
 const assessmentCategories:[AssessmentCategory,string][]=[
@@ -22,6 +23,7 @@ function Source({test}:{test:AssessmentDefinition}){
   return <details className="assessment-source"><summary>검사 출처와 채점 안내</summary>
     <p><a href={test.source.url} target="_blank" rel="noopener noreferrer">{test.source.name}</a></p>
     <p>{test.source.translationNote}</p><p>{test.interpretation?.note}</p>
+    {hasReadingCopy(test)&&<p>질문과 선택지의 뜻은 유지하면서 한국어 표현을 쉽게 다듬었어요.{test.clinical?" 마음 건강 문항은 원문을 그대로 보여주고, 필요한 곳에 쉬운 풀이를 붙였어요.":""}</p>}
     <p><a href={test.source.licenseUrl} target="_blank" rel="noopener noreferrer">{test.source.license}</a></p>
     {test.interpretation?.sourceUrl&&test.interpretation.sourceUrl!==test.source.url&&<a href={test.interpretation.sourceUrl} target="_blank" rel="noopener noreferrer">원래 채점·해석 기준</a>}
   </details>;
@@ -64,6 +66,9 @@ function Questionnaire({test,person,onSaved,onCancel}:{test:AssessmentDefinition
   useEffect(()=>{heading.current?.focus({preventScroll:true});},[step]);
   const requiresConsent=test.clinical||test.sensitive;
   const question=test.questions[step],scale=question?.scale??test.scale;
+  const reading=question?readingQuestion(test,question):undefined;
+  const labels=question?readingScaleLabels(test,question):scale.labels;
+  const instructions=readingInstructions(test);
   const required=test.questions.filter(item=>item.required!==false);
   const complete=required.every(item=>Number.isInteger(answers[item.id]));
   const completed=required.filter(item=>Number.isInteger(answers[item.id])).length;
@@ -80,10 +85,10 @@ function Questionnaire({test,person,onSaved,onCancel}:{test:AssessmentDefinition
     <button type="button" className="textbtn" onClick={onCancel}><I n="back" s={14}/>검사 목록</button>
     <AssessmentArtwork test={test}/>
     <span className="assessment-eyebrow">{test.clinical?"마음 건강 · 나만 보기":test.adult?"성인 관계 취향 · 선택 참여":test.category}</span>
-    <h3 ref={heading} tabIndex={-1}>{test.title}</h3><p className="assessment-description">{test.description}</p>
+    <h3 ref={heading} tabIndex={-1}>{test.title}</h3><p className="assessment-description">{readingDescription(test)}</p>
     <div className="assessment-meta"><span>{required.length}문항</span><span>약 {Math.max(2,Math.ceil(required.length/7))}분</span><span>결과는 나만 보기로 저장</span></div>
-    {test.instructions&&<p className="assessment-instructions">{test.instructions}</p>}
-    {test.clinical&&<p className="assessment-private-note">현재 상태를 살펴보는 선별검사예요. 전문 진단을 대신하지 않으며, 답변과 결과는 다른 회원에게 공개되거나 매칭에 사용되지 않아요.</p>}
+    {instructions&&<p className="assessment-instructions">{instructions}</p>}
+    {test.clinical&&<p className="assessment-private-note">지금의 마음 상태를 살펴보는 검사예요. 전문가의 진단을 대신하지 않아요. 답변과 결과는 본인만 볼 수 있고, 사람을 추천할 때도 사용하지 않아요.</p>}
     {test.adult&&<p className="assessment-private-note">만 19세 이상이 합의된 성인 관계의 취향을 살펴보는 검사예요. 구체적인 성인 취향 문항이 포함돼요. 결과는 행동에 대한 동의나 권유를 뜻하지 않아요.</p>}
     {requiresConsent&&<label className="checkrow assessment-consent"><input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)}/><span>선택한 검사 답변과 결과{test.clinical?"(건강정보)":test.sensitiveLabel?"("+test.sensitiveLabel+")":""}를 내 결과 확인을 위해 저장하는 데 동의해요. 삭제하거나 회원탈퇴할 때 지워지며, 동의하지 않아도 다른 파장 기능을 이용할 수 있어요.</span></label>}
     <button type="button" className="primary" disabled={requiresConsent&&!consent} onClick={()=>setStep(0)}>검사 시작</button>
@@ -94,9 +99,10 @@ function Questionnaire({test,person,onSaved,onCancel}:{test:AssessmentDefinition
     {exit&&<div className="assessment-confirm" role="group" aria-label="검사 종료 확인"><p>검사를 그만할까요? 진행 중인 답변은 저장되지 않아요.</p><button className="secondary" onClick={onCancel}>그만하기</button><button className="textbtn" onClick={()=>setExit(false)}>계속하기</button></div>}
     <div className="assessment-progress"><progress value={completed} max={required.length} aria-label="검사 진행"/><span>{step+1} / {test.questions.length}{question.required===false?" · 선택 문항":""}</span></div>
     {test.timeframe&&<p className="assessment-timeframe">{test.timeframe}</p>}
-    <h3 ref={heading} tabIndex={-1} id="assessment-question-title">{question.text}</h3>
-    <fieldset className="assessment-options" disabled={busy} aria-labelledby="assessment-question-title"><legend className="pajang-screen-reader">답변 선택</legend>
-      {scale.labels.map((label,index)=>{const value=scale.min+index;return <label key={question.id+":"+value} className={answers[question.id]===value?"selected":""}>
+    <h3 ref={heading} tabIndex={-1} id="assessment-question-title" aria-describedby={reading?.help?"assessment-question-help":undefined}>{reading?.text??question.text}</h3>
+    {reading?.help&&<p className="assessment-question-help" id="assessment-question-help"><span>쉽게 읽으면</span>{reading.help}</p>}
+    <fieldset className="assessment-options" disabled={busy} aria-labelledby="assessment-question-title" aria-describedby={reading?.help?"assessment-question-help":undefined}><legend className="pajang-screen-reader">답변 선택</legend>
+      {labels.map((label,index)=>{const value=scale.min+index;return <label key={question.id+":"+value} className={answers[question.id]===value?"selected":""}>
         <input type="radio" name={"assessment-"+question.id} value={value} checked={answers[question.id]===value} onChange={()=>{setAnswers(previous=>({...previous,[question.id]:value}));setError("");}}/><span>{label}</span>
       </label>;})}
     </fieldset>

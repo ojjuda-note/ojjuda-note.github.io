@@ -54,7 +54,7 @@ async function fixture(t,{catalog=definitions,failSave=false,reader=null}={}){
   const finishQuestions=async(testId,values={})=>{
     const def=catalog.find(x=>x.id===testId);
     for(let index=0;index<def.questions.length;index++){
-      const q=def.questions[index];await until(()=>w.document.querySelector('h3#assessment-question-title')?.textContent===q.text);
+      const q=def.questions[index];await until(()=>w.document.querySelector(`input[name="assessment-${q.id}"]`));
       if(q.required!==false||values[q.id]!=null){const scale=q.scale??def.scale;const value=values[q.id]??scale.min;const input=w.document.querySelector(`input[type=radio][value="${value}"]`);input.click();await new Promise(resolve=>setTimeout(resolve,0));}
       if(index<def.questions.length-1)await click(q.required===false&&values[q.id]==null?'건너뛰기':'다음');
     }
@@ -67,11 +67,34 @@ test('clinical flow requires explicit consent, preserves optional source item, a
   const f=await fixture(t,{catalog:definitions.filter(x=>x.id==='phq9')});f.render();await f.click('마음 건강');await f.click('검사하기');
   assert.equal(f.byText('검사 시작').disabled,true);
   f.w.document.querySelector('input[type=checkbox]').click();await f.until(()=>!f.byText('검사 시작').disabled);await f.click('검사 시작');
+  const original=definitions.find(x=>x.id==='phq9');
+  assert.equal(f.w.document.querySelector('#assessment-question-title').textContent,original.questions[0].text);
+  assert.match(f.w.document.querySelector('#assessment-question-help').textContent,/재미나 관심이 거의 느껴지지/);
+  assert.equal(f.w.document.querySelector('.assessment-options').getAttribute('aria-describedby'),'assessment-question-help');
+  assert.deepEqual([...f.w.document.querySelectorAll('.assessment-options input')].map(input=>input.value),['0','1','2','3']);
+  assert.deepEqual([...f.w.document.querySelectorAll('.assessment-options label span')].map(span=>span.textContent),['전혀 없었다','며칠 있었다','절반 이상의 날에 있었다','거의 매일 있었다']);
   await f.finishQuestions('phq9',{q9:1});await f.until(()=>f.byText('다시 검사'));
   const call=f.calls.find(x=>x.name==='pajang_assessment_save');assert.equal(call.args.p_sensitive_consent,true);assert.equal(call.args.p_person,'member-a');
   assert.equal(Object.keys(call.args.p_answers).length,9);assert.equal(call.args.p_answers.q9,1);assert.equal(f.state.results[0].scores[0].raw,1);
   assert.ok(f.w.document.querySelector('a[href="tel:+82109?oai_link_source=model_response_hotline"]'));
   assert.equal(f.byText('공개하고 추천받기'),undefined);assert.match(f.w.document.body.textContent,/본인만 볼 수/);
+});
+
+test('plain-language questions and answer labels keep the exact numeric save payload and source version',async t=>{
+  const def=definitions.find(x=>x.id==='ipip_love');
+  const f=await fixture(t,{catalog:[def]});const originalCatalog=structuredClone(f.state.catalog[0]);
+  f.render();await f.click('검사하기');await f.click('검사 시작');
+  assert.equal(f.w.document.querySelector('#assessment-question-title').textContent,'나는 누군가와 관계를 맺기 위해 위험을 감수할 마음이 있다.');
+  assert.equal(f.w.document.querySelector('#assessment-question-help'),null);
+  assert.deepEqual([...f.w.document.querySelectorAll('.assessment-options label span')].map(span=>span.textContent),
+    ['전혀 그렇지 않다','대체로 그렇지 않다','어느 쪽도 아니다','대체로 그렇다','매우 그렇다']);
+  assert.deepEqual([...f.w.document.querySelectorAll('.assessment-options input')].map(input=>input.value),['1','2','3','4','5']);
+  const values=Object.fromEntries(def.questions.map((q,index)=>[q.id,index%2?1:5]));
+  await f.finishQuestions(def.id,values);await f.until(()=>f.byText('공개하고 추천받기'));
+  const saved=f.calls.find(call=>call.name==='pajang_assessment_save');
+  assert.equal(saved.args.p_version,def.version);assert.deepEqual(saved.args.p_answers,values);
+  assert.deepEqual(f.state.catalog[0],originalCatalog,'display copy never rewrites the catalog used by the scorer');
+  assert.deepEqual(structuredClone(f.state.results[0].answers),values);
 });
 
 test('personality results save privately, publish only after consent, revoke on retest, and delete from the result list',async t=>{
