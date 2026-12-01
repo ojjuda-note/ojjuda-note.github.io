@@ -1,14 +1,17 @@
-/* Pajang member screens, v3.
-   Paper ground, ink text, 1px rules and one slate accent, with sage, clay and
-   amber used only on small marks. No gradients, no heavy shadows, no stacked
-   badges. Loaded last so the member station reads like the v3 entry screen. */
+/* Pajang member screens, v3 — warm pastel tone.
+   Cream-lavender ground (#FDF8FC), white paper cards with 16-20px corners, a
+   plum-charcoal ink for reading, and rose · lavender · butter · mint tints used
+   only on small marks: the selected choice, the primary button, the match
+   percentage, a person's card edge. No gradients, no heavy shadows, no stacked
+   badges. Loaded last so the member station reads like the entry screen. */
 
 .pj3 {
-  --pj-paper:#FAF8F5; --pj-card:#FFFFFF;
-  --pj-ink:#1E242B; --pj-body:#41474D; --pj-sub:#75797C; --pj-faint:#A8A49C;
-  --pj-line:#E8E4DC; --pj-line2:#D8D2C7; --pj-warm:#F4F0E9;
-  --pj-accent:#3A5A6B; --pj-accent-ink:#2B4653; --pj-tint:#EDF1F2;
-  --pj-sage:#5C7A69; --pj-clay:#C47862; --pj-amber:#C49747;
+  --pj-paper:#FBF3F9; --pj-card:#FFFFFF;
+  --pj-ink:#3B2C40; --pj-body:#514354; --pj-sub:#7A6B80; --pj-faint:#AD9FAF;
+  --pj-line:#F2E7F2; --pj-line2:#E6D7E8; --pj-warm:#FBF1F8;
+  --pj-accent:#B3557F; --pj-accent-ink:#8A4468; --pj-tint:#FBEDF4;
+  --pj-rose:#D98CAF; --pj-lavender:#A98BC9; --pj-butter:#D7B47F; --pj-mint:#9CBFAC;
+  --pj-sage:#9CBFAC; --pj-clay:#D98CAF; --pj-amber:#D7B47F;
   background:var(--pj-paper); color:var(--pj-body);
 }
 .pj3 #station {
@@ -65,7 +68,7 @@
 .pj3 .return-today {width:100%; margin:0 0 4px; color:var(--pj-sub); font-size:12.5px; min-height:36px; gap:5px}
 .pj3 .innerpage {width:100%; margin:0 auto; min-height:0}
 .pj3 .notice {display:flex; gap:8px; justify-content:space-between; margin:0 0 12px; padding:10px 12px;
-  border:1px solid var(--pj-line); border-radius:10px; background:var(--pj-warm); color:var(--pj-body); font-size:12.5px}
+  border:1px solid var(--pj-line); border-radius:12px; background:var(--pj-warm); color:var(--pj-body); font-size:12.5px}
 .pj3 .notice button {color:var(--pj-accent-ink); text-decoration:underline; text-underline-offset:3px}
 
 /* ---------- bottom navigation ---------- */
@@ -114,7 +117,7 @@
 .pj3 .letter-hero, .pj3 .letter-copy, .pj3 .letter-actions {display:contents}
 .pj3 .letter-actions .primary,
 .pj3 .letter-actions .secondary {
-  width:100%; min-height:52px; border-radius:12px; font:600 15px/1.3 var(--sans); gap:7px;
+  width:100%; min-height:52px; border-radius:14px; font:600 15px/1.3 var(--sans); gap:7px;
 }
 .pj3 .letter-actions .primary {border:1px solid var(--pj-accent); background:var(--pj-accent); color:#fff}
 .pj3 .letter-actions .secondary {border:1px solid var(--pj-accent); background:var(--pj-accent); color:#fff; font-weight:600}
@@ -290,7 +293,7 @@
 .pj3 #answers .cardgrid {display:grid; grid-template-columns:minmax(0,1fr); gap:10px}
 .pj3 #answers .answercard {
   position:relative; display:block; padding:15px 15px 12px; margin:0;
-  border:1px solid var(--pj-line); border-radius:13px; background:var(--pj-card); box-shadow:none;
+  border:1px solid var(--pj-line); border-radius:18px; background:var(--pj-card); box-shadow:none;
   transition:border-color .15s ease;
 }
 .pj3 #answers .answercard::before {
@@ -321,7 +324,7 @@
 .pj3 #answers .answer-like {color:var(--pj-faint); font-size:12px; gap:4px; min-height:44px}
 .pj3 #answers .sendlink {
   width:auto; min-height:44px; padding:0 13px; margin:0 0 0 auto;
-  border:1px solid var(--pj-line2); border-radius:9px; background:transparent;
+  border:1px solid var(--pj-line2); border-radius:12px; background:transparent;
   color:var(--pj-accent-ink); font:600 12.5px/1.4 var(--sans);
   justify-content:center; gap:5px;
 }
@@ -330,26 +333,26 @@
 .pj3 #answers .sendlink:disabled {opacity:.5}
 .pj3 #answers .sendlink:hover:not(:disabled) {border-color:var(--pj-accent); color:var(--pj-accent)}
 .pj3 #answers .history-more {
-  width:100%; min-height:44px; margin-top:4px; border:1px solid var(--pj-line2); border-radius:10px;
+  width:100%; min-height:44px; margin-top:4px; border:1px solid var(--pj-line2); border-radius:12px;
   background:transparent; color:var(--pj-sub); font:500 13px/1.4 var(--sans); justify-content:center;
 }
-.pj3 .answer-skeleton {border:1px solid var(--pj-line); border-radius:13px; background:var(--pj-card); padding:16px}
+.pj3 .answer-skeleton {border:1px solid var(--pj-line); border-radius:18px; background:var(--pj-card); padding:16px}
 
 /* ---------- empty / misc ---------- */
-.pj3 .empty {padding:36px 16px; border:1px solid var(--pj-line); border-radius:13px; background:var(--pj-card); gap:6px}
+.pj3 .empty {padding:36px 16px; border:1px solid var(--pj-line); border-radius:18px; background:var(--pj-card); gap:6px}
 .pj3 .emptyicon, .pj3 .modalicon {display:none}
 .pj3 .empty h3 {font:600 16px/1.5 var(--sans); color:var(--pj-ink)}
 .pj3 .empty p {color:var(--pj-sub); font-size:13px; line-height:1.7}
-.pj3 .secondary {border:1px solid var(--pj-line2); background:transparent; color:var(--pj-ink); border-radius:10px; font-weight:500}
+.pj3 .secondary {border:1px solid var(--pj-line2); background:transparent; color:var(--pj-ink); border-radius:12px; font-weight:500}
 .pj3 .secondary:hover {background:var(--pj-warm)}
-.pj3 .primary {border:1px solid var(--pj-accent); background:var(--pj-accent); color:#fff; border-radius:11px; font-weight:600}
+.pj3 .primary {border:1px solid var(--pj-accent); background:var(--pj-accent); color:#fff; border-radius:14px; font-weight:600}
 .pj3 .primary:hover {background:var(--pj-accent-ink); border-color:var(--pj-accent-ink)}
 .pj3 .toast {
   bottom:calc(72px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
-  max-width:calc(100% - 40px); padding:10px 16px; border-radius:10px;
+  max-width:calc(100% - 40px); padding:10px 16px; border-radius:12px;
   background:var(--pj-ink); color:#fff; font:500 12.5px/1.5 var(--sans); box-shadow:none;
 }
-.pj3 .error {margin-top:10px; padding:10px 12px; border:1px solid var(--pj-line); border-radius:9px;
+.pj3 .error {margin-top:10px; padding:10px 12px; border:1px solid var(--pj-line); border-radius:12px;
   background:var(--pj-warm); color:#8E4A3C; font-size:12.5px}
 
 /* ---------- inbox ---------- */
@@ -368,7 +371,7 @@
 .pj3 .seg button.on {background:transparent; border-bottom-color:var(--pj-ink); color:var(--pj-ink); font-weight:600}
 .pj3 .listbox {display:grid; gap:8px; border:0; border-radius:0; background:transparent; overflow:visible}
 .pj3 .listperson {
-  flex-wrap:wrap; gap:6px 10px; padding:14px; border:1px solid var(--pj-line); border-radius:13px;
+  flex-wrap:wrap; gap:6px 10px; padding:14px; border:1px solid var(--pj-line); border-radius:18px;
   background:var(--pj-card);
 }
 .pj3 .listperson + .listperson {border-top:1px solid var(--pj-line)}
@@ -381,7 +384,7 @@
 }
 .pj3 .listperson .secondary.small {
   order:3; margin-left:auto; min-height:38px; padding:0 13px; font:600 12.5px/1.4 var(--sans);
-  border:1px solid var(--pj-line2); border-radius:9px; background:transparent; color:var(--pj-accent-ink);
+  border:1px solid var(--pj-line2); border-radius:12px; background:transparent; color:var(--pj-accent-ink);
 }
 .pj3 .accept-note, .pj3 .inbox-chats {color:var(--pj-sub)}
 .pj3 .inbox-chats {margin:26px 0 10px; font:600 17px/1.5 var(--sans); color:var(--pj-ink)}
@@ -396,7 +399,7 @@
 .pj3 .radar-location-setting small {color:var(--pj-faint); font-size:11.5px}
 .pj3 .radar-location-setting p {color:var(--pj-sub); font-size:12px}
 .pj3 .radar-location-setting [role=switch]::before {
-  inset:10px 0; border:1px solid var(--pj-line2); border-radius:13px; background:transparent;
+  inset:10px 0; border:1px solid var(--pj-line2); border-radius:18px; background:transparent;
 }
 .pj3 .radar-location-setting [role=switch][aria-checked=true]::before {background:var(--pj-accent); border-color:var(--pj-accent)}
 .pj3 .radar-location-setting [role=switch] > span {
@@ -423,7 +426,7 @@
 .pj3 .scope-pages {color:var(--pj-faint); font-size:12px}
 .pj3 .scope-pages button {color:var(--pj-sub); min-width:36px; min-height:36px}
 .pj3 .radar-details {
-  margin:18px 0 0; padding:16px; border:1px solid var(--pj-line); border-radius:13px; background:var(--pj-card);
+  margin:18px 0 0; padding:16px; border:1px solid var(--pj-line); border-radius:18px; background:var(--pj-card);
 }
 .pj3 .radar-details .radar-kicker {margin:0 0 8px; color:var(--pj-sub)}
 .pj3 .radar-identity {gap:12px}
@@ -440,7 +443,7 @@
   color:var(--pj-body); font:400 15px/1.75 var(--sans);
 }
 .pj3 .radar-primary {
-  width:100%; min-height:48px; margin-top:14px; border-radius:11px; justify-content:center;
+  width:100%; min-height:48px; margin-top:14px; border-radius:14px; justify-content:center;
 }
 .pj3 .radar-alternates {margin-top:14px; padding-top:12px; border-top:1px solid var(--pj-line)}
 .pj3 .radar-alternates h3 {font:500 11px/1.5 var(--sans); color:var(--pj-faint); margin:0 0 6px}
@@ -450,7 +453,7 @@
 }
 .pj3 .radar-alternates button.sel {border-color:var(--pj-accent); color:var(--pj-accent-ink)}
 .pj3 .radar-consent {margin:10px 0 0; color:var(--pj-faint); font:400 11.5px/1.7 var(--sans)}
-.pj3 .radar-empty {padding:26px 6px; text-align:center; border:1px dashed var(--pj-line2); border-radius:13px}
+.pj3 .radar-empty {padding:26px 6px; text-align:center; border:1px dashed var(--pj-line2); border-radius:18px}
 .pj3 .radar-empty h2 {font:600 16px/1.5 var(--sans); color:var(--pj-ink)}
 .pj3 .radar-empty p {color:var(--pj-sub); font-size:12.5px}
 
@@ -477,24 +480,24 @@
 .pj3 .chatintro small, .pj3 .chatnote {color:var(--pj-faint); font-size:11.5px}
 .pj3 .bubbleline {margin:10px 0; gap:6px}
 .pj3 .bubbleline p {
-  padding:10px 13px; border:1px solid var(--pj-line); border-radius:14px 14px 14px 4px;
+  padding:10px 13px; border:1px solid var(--pj-line); border-radius:20px 14px 14px 4px;
   background:var(--pj-card); color:var(--pj-body); font:400 14.5px/1.65 var(--sans);
 }
 .pj3 .bubbleline time {color:var(--pj-faint); font-size:10px}
 .pj3 .bubbleline.mine {flex-direction:row-reverse}
 .pj3 .bubbleline.mine p {
-  border-color:var(--pj-accent); border-radius:14px 14px 4px 14px;
+  border-color:var(--pj-accent); border-radius:20px 14px 4px 14px;
   background:var(--pj-accent); color:#fff;
 }
 .pj3 .chat-exchange-actions {margin-top:10px; padding-top:12px; border-top:1px solid var(--pj-line)}
 .pj3 .chat-exchange-button {
-  min-height:38px; padding:0 12px; border:1px solid var(--pj-line2); border-radius:9px;
+  min-height:38px; padding:0 12px; border:1px solid var(--pj-line2); border-radius:12px;
   background:transparent; color:var(--pj-accent-ink); font:600 12.5px/1.4 var(--sans); gap:5px;
 }
 .pj3 .chat-exchange-safety {color:var(--pj-faint); font-size:11px; line-height:1.6}
 .pj3 .chat-exchange-pending, .pj3 .chat-exchange-feedback {color:var(--pj-sub); font-size:12px}
 .pj3 .exchange-chat-request {
-  border:1px solid var(--pj-line); border-radius:11px; background:var(--pj-warm); padding:12px;
+  border:1px solid var(--pj-line); border-radius:14px; background:var(--pj-warm); padding:12px;
 }
 .pj3 .exchange-chat-request p {color:var(--pj-body); font-size:12.5px}
 .pj3 .exchange-approve {background:var(--pj-accent); border:1px solid var(--pj-accent); color:#fff; border-radius:8px; min-height:36px; padding:0 14px; font-weight:600}
@@ -504,18 +507,18 @@
   border-top:1px solid var(--pj-line); background:transparent;
 }
 .pj3 .composer input {
-  min-height:46px; padding:0 14px; border:1px solid var(--pj-line); border-radius:12px;
+  min-height:46px; padding:0 14px; border:1px solid var(--pj-line); border-radius:14px;
   background:var(--pj-card); color:var(--pj-ink); font-size:16px;
 }
 .pj3 .composer input::placeholder {color:var(--pj-faint)}
 .pj3 .composer button {
-  width:46px; height:46px; border-radius:12px; background:var(--pj-accent); color:#fff; flex:none;
+  width:46px; height:46px; border-radius:14px; background:var(--pj-accent); color:#fff; flex:none;
 }
 .pj3 .composer button:disabled {background:var(--pj-line2)}
 
 /* ---------- profile + settings ---------- */
 .pj3 .station-account:has(.ojjuda-settings) {
-  width:100%; padding:0 16px 8px; border:1px solid var(--pj-line); border-radius:14px; background:var(--pj-card);
+  width:100%; padding:0 16px 8px; border:1px solid var(--pj-line); border-radius:20px; background:var(--pj-card);
 }
 .pj3 .station-account:has(.ojjuda-settings) .account-heading {
   margin:0 -16px 6px; padding:12px 16px; border-bottom:1px solid var(--pj-line);
@@ -560,7 +563,7 @@
 }
 .pj3 dialog.dialog .sub {margin:8px 0 16px; color:var(--pj-sub); font-size:13px; line-height:1.7}
 .pj3 .questionbox, .pj3 .profileanswer {
-  margin:12px 0; padding:12px 14px; border:1px solid var(--pj-line); border-radius:10px;
+  margin:12px 0; padding:12px 14px; border:1px solid var(--pj-line); border-radius:12px;
   background:var(--pj-warm); color:var(--pj-body); font:400 14.5px/1.7 var(--sans);
 }
 .pj3 .questionbox small {color:var(--pj-faint); font-size:11px}
@@ -568,7 +571,7 @@
   margin:14px 0 6px; color:var(--pj-sub); font:500 12px/1.5 var(--sans);
 }
 .pj3 dialog.dialog textarea, .pj3 .profileform input:not([type=checkbox]), .pj3 .profileform select {
-  border:1px solid var(--pj-line); border-radius:10px; background:var(--pj-card); color:var(--pj-ink);
+  border:1px solid var(--pj-line); border-radius:12px; background:var(--pj-card); color:var(--pj-ink);
   font-size:16px; padding:11px 12px;
 }
 .pj3 dialog.dialog textarea:focus-visible, .pj3 .profileform input:focus-visible {
@@ -583,17 +586,17 @@
 .pj3 .pajang-written textarea {width:100%}
 .pj3 .pajang-option {
   display:flex; align-items:flex-start; gap:8px; padding:11px 12px;
-  border:1px solid var(--pj-line); border-radius:10px; background:var(--pj-card); color:var(--pj-body);
+  border:1px solid var(--pj-line); border-radius:12px; background:var(--pj-card); color:var(--pj-body);
   font:400 13.5px/1.6 var(--sans);
 }
 .pj3 .pajang-option:has(input:checked) {border-color:var(--pj-accent); background:var(--pj-tint)}
 .pj3 .pajang-option input {accent-color:var(--pj-accent); margin-top:3px}
 .pj3 .publication-note {color:var(--pj-faint); font-size:11.5px; line-height:1.6}
-.pj3 .wide {min-height:50px; border-radius:11px; font-size:14.5px}
+.pj3 .wide {min-height:50px; border-radius:14px; font-size:14.5px}
 .pj3 .textbtn {color:var(--pj-sub); font-size:12.5px; margin-top:10px}
 .pj3 .guidelist > div > b {background:var(--pj-warm); color:var(--pj-sub); font-weight:500}
 .pj3 .guidelist p {color:var(--pj-sub); font-size:12.5px; line-height:1.7}
-.pj3 .choice {border:1px solid var(--pj-line); border-radius:11px; background:var(--pj-card); box-shadow:none}
+.pj3 .choice {border:1px solid var(--pj-line); border-radius:14px; background:var(--pj-card); box-shadow:none}
 .pj3 .choice:hover {background:var(--pj-warm); border-color:var(--pj-line2)}
 .pj3 .choice em {background:var(--pj-tint); color:var(--pj-accent-ink); border-radius:4px}
 .pj3 .resultart i {background:var(--pj-accent); border:2px solid var(--pj-paper); color:#fff}
@@ -627,7 +630,7 @@
 
 /* ---------- loading gate: keep the flight art, frame it on paper ---------- */
 .pj3 #gate:has(.flight-scene) {width:min(430px,calc(100% - 40px)); margin:clamp(40px,14vh,110px) auto; text-align:center}
-.pj3 #gate .flight-scene {border:1px solid var(--pj-line); border-radius:14px; background:var(--pj-paper)}
+.pj3 #gate .flight-scene {border:1px solid var(--pj-line); border-radius:20px; background:var(--pj-paper)}
 .pj3 #gate .flight-caption {margin:14px 0 0; color:var(--pj-sub); font:500 12.5px/1.6 var(--sans); letter-spacing:.02em}
 .pj3 #gate strong {display:block; color:var(--pj-ink); font:500 20px/1.5 var(--serif)}
 .pj3 #gate p {margin:8px 0 0; color:var(--pj-sub); font-size:13px}
@@ -637,7 +640,7 @@
 .pj3 #station .letter-actions > .primary,
 .pj3 #station .letter-actions > .secondary {
   min-height:52px; padding:0 16px; justify-content:center; gap:7px;
-  border:1px solid var(--pj-accent); border-radius:12px; background:var(--pj-accent);
+  border:1px solid var(--pj-accent); border-radius:14px; background:var(--pj-accent);
   color:#fff; font:600 15px/1.3 var(--sans);
 }
 .pj3 #station .letter-actions > .primary:hover,
@@ -645,7 +648,7 @@
 .pj3 #station .letter-actions > .primary::before,
 .pj3 #station .letter-actions > .secondary::before {display:none}
 .pj3 #station .radar-primary {
-  min-height:48px; justify-content:center; gap:6px; border:1px solid var(--pj-accent); border-radius:11px;
+  min-height:48px; justify-content:center; gap:6px; border:1px solid var(--pj-accent); border-radius:14px;
   background:var(--pj-accent); color:#fff; font:600 14.5px/1.4 var(--sans);
 }
 .pj3 #station .radar-primary:hover {background:var(--pj-accent-ink); border-color:var(--pj-accent-ink)}
@@ -707,7 +710,7 @@
 .pj3 .pj-chat-view > .chatlog {background:transparent}
 .pj3 .pj-chat-view .chatintro {background:transparent; padding:0}
 .pj3 .pj-chat-view .bubbleline p {background-color:var(--pj-card); background-image:none}
-.pj3 .pj-chat-view .bubbleline.mine p {background-color:var(--pj-accent); background-image:none; color:#fff}
+.pj3 .pj-chat-view .bubbleline.mine p {background-color:var(--pj-tint); background-image:none; color:var(--pj-ink); border-color:#EFCFDF}
 .pj3 .pj-chat-view .bubbleline time {background:transparent; padding:0}
 
 /* ---------- desktop: keep the same single column ---------- */
@@ -743,7 +746,7 @@
 .pj3 .balance-choices {display:flex; flex-direction:column; gap:8px}
 .pj3 .balance-choice {
   display:flex; align-items:center; gap:10px; width:100%; min-height:56px; padding:13px 15px;
-  border:1px solid var(--pj-line2); border-radius:12px; background:var(--pj-card);
+  border:1px solid var(--pj-line2); border-radius:14px; background:var(--pj-card);
   color:var(--pj-ink); font:500 14.5px/1.45 var(--sans); text-align:left; letter-spacing:-.02em;
   transition:border-color .15s ease, background .15s ease;
 }
@@ -832,14 +835,14 @@
 
 /* the short read after a choice, then the optional one-line heart */
 .pj3 .balance-read {
-  margin:14px 0 0; padding:11px 13px; border-radius:10px; background:var(--pj-tint);
+  margin:14px 0 0; padding:11px 13px; border-radius:12px; background:var(--pj-tint);
   color:var(--pj-accent-ink); font:500 12.5px/1.6 var(--sans); letter-spacing:-.01em;
 }
 .pj3 .balance-read span {display:block; margin:0 0 3px; color:var(--pj-sub); font:600 10.5px/1.4 var(--sans); letter-spacing:.03em}
 .pj3 .balance-follow {margin:12px 0 0}
 .pj3 .balance-reason {display:flex; align-items:center; gap:6px}
 .pj3 .balance-reason input {
-  flex:1; min-width:0; min-height:42px; padding:0 12px; border:1px solid var(--pj-line2); border-radius:9px;
+  flex:1; min-width:0; min-height:42px; padding:0 12px; border:1px solid var(--pj-line2); border-radius:12px;
   background:var(--pj-card); color:var(--pj-ink); font:500 13px/1.4 var(--sans);
 }
 .pj3 .balance-reason input::placeholder {color:var(--pj-faint)}
@@ -851,7 +854,7 @@
 .pj3 .balance-sides {display:flex; gap:6px; margin:12px 0 0}
 .pj3 .balance-sides button {
   flex:1; display:inline-flex; align-items:center; justify-content:center; gap:4px; min-height:42px;
-  padding:0 8px; border:1px solid var(--pj-line2); border-radius:9px; background:var(--pj-card);
+  padding:0 8px; border:1px solid var(--pj-line2); border-radius:12px; background:var(--pj-card);
   color:var(--pj-sub); font:500 12px/1.3 var(--sans); letter-spacing:-.01em;
 }
 .pj3 .balance-sides button b {color:var(--pj-ink); font-weight:600; font-variant-numeric:tabular-nums}
@@ -861,7 +864,7 @@
 .pj3 .balance-join {display:grid; gap:14px; margin:4px 0 18px}
 .pj3 .balance-join p {margin:0; color:var(--pj-sub); font:400 13px/1.7 var(--sans); letter-spacing:-.01em}
 .pj3 .balance-join .primary {display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  min-height:52px; border:1px solid var(--pj-accent); border-radius:12px; background:var(--pj-accent);
+  min-height:52px; border:1px solid var(--pj-accent); border-radius:14px; background:var(--pj-accent);
   color:#fff; font:600 15px/1.3 var(--sans)}
 
 /* ---------- feed: 모두의 선택 ---------- */
@@ -920,12 +923,12 @@
 .pj3 .intro-own {margin:12px 0 0}
 .pj3 .intro-write-button {
   display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  min-height:44px; padding:0 15px; border-radius:10px; margin:0; width:auto;
+  min-height:44px; padding:0 15px; border-radius:12px; margin:0; width:auto;
 }
 .pj3 .intro-write-button svg {width:15px; height:15px; stroke-width:1.7}
 .pj3 .intro-own-bar {
   display:grid; gap:10px; padding:14px; border:1px solid var(--pj-line);
-  border-radius:13px; background:var(--pj-card);
+  border-radius:18px; background:var(--pj-card);
 }
 .pj3 .intro-own-copy strong {display:block; color:var(--pj-sub); font:600 11.5px/1.4 var(--sans); letter-spacing:.02em}
 .pj3 .intro-own-copy p {
@@ -945,12 +948,12 @@
 /* Inline writer: paper field, one counter and two quiet buttons. */
 .pj3 .intro-composer {
   margin:10px 0 0; padding:14px; border:1px solid var(--pj-line);
-  border-radius:13px; background:var(--pj-card);
+  border-radius:18px; background:var(--pj-card);
 }
 .pj3 .intro-composer label {display:block; color:var(--pj-sub); font:600 11.5px/1.4 var(--sans); letter-spacing:.02em}
 .pj3 .intro-composer textarea {
   display:block; width:100%; margin-top:6px; padding:10px 11px; min-height:132px;
-  border:1px solid var(--pj-line2); border-radius:10px; background:var(--pj-paper);
+  border:1px solid var(--pj-line2); border-radius:12px; background:var(--pj-paper);
   color:var(--pj-ink); font:400 16px/1.7 var(--sans); resize:vertical;
 }
 .pj3 .intro-composer textarea::placeholder {color:var(--pj-faint)}
@@ -964,7 +967,7 @@
 .pj3 #intros .cardgrid {display:grid; grid-template-columns:minmax(0,1fr); gap:10px; margin-top:12px}
 .pj3 #intros .answercard {
   position:relative; display:block; padding:15px 15px 12px; margin:0;
-  border:1px solid var(--pj-line); border-radius:13px; background:var(--pj-card); box-shadow:none;
+  border:1px solid var(--pj-line); border-radius:18px; background:var(--pj-card); box-shadow:none;
 }
 .pj3 #intros .answercard::before {
   content:""; position:absolute; left:-1px; top:14px; bottom:14px; width:2px; border-radius:2px;
@@ -989,7 +992,7 @@
 .pj3 #intros .intro-date {color:var(--pj-faint); font:500 11.5px/1.4 var(--sans); font-variant-numeric:tabular-nums}
 .pj3 #intros .sendlink {
   width:auto; min-height:44px; padding:0 13px; margin:0 0 0 auto;
-  border:1px solid var(--pj-line2); border-radius:9px; background:transparent;
+  border:1px solid var(--pj-line2); border-radius:12px; background:transparent;
   color:var(--pj-accent-ink); font:600 12.5px/1.4 var(--sans);
   display:inline-flex; align-items:center; justify-content:center; gap:5px;
 }
@@ -997,9 +1000,9 @@
 .pj3 #intros .sendlink.issent {color:var(--pj-sub); border-style:dashed; border-color:var(--pj-line2)}
 .pj3 #intros .sendlink:disabled {opacity:.5}
 .pj3 #intros .sendlink:hover:not(:disabled) {border-color:var(--pj-accent); color:var(--pj-accent)}
-.pj3 #intros .answer-skeleton {border:1px solid var(--pj-line); border-radius:13px; background:var(--pj-card); padding:16px}
+.pj3 #intros .answer-skeleton {border:1px solid var(--pj-line); border-radius:18px; background:var(--pj-card); padding:16px}
 .pj3 #intros .history-more {
-  width:100%; min-height:44px; margin-top:10px; border:1px solid var(--pj-line2); border-radius:10px;
+  width:100%; min-height:44px; margin-top:10px; border:1px solid var(--pj-line2); border-radius:12px;
   background:transparent; color:var(--pj-sub); font:500 13px/1.4 var(--sans);
   display:inline-flex; align-items:center; justify-content:center; gap:4px;
 }
@@ -1025,7 +1028,7 @@
 .pj3 #intros .answer-gender:first-child span {transform:translateX(8px)}
 .pj3 #intros .answer-gender:last-child span {transform:translateX(-8px)}
 .pj3 #intros .answer-gender[data-lit=true] span {outline:2px solid var(--pj-ink); outline-offset:3px}
-.pj3 #intros .answer-gender:has(input:focus-visible) {outline:2px dashed var(--pj-ink); outline-offset:-3px; border-radius:9px}
+.pj3 #intros .answer-gender:has(input:focus-visible) {outline:2px dashed var(--pj-ink); outline-offset:-3px; border-radius:12px}
 
 /* ---------- 가치관 궁합 % ---------- */
 /* One quiet pill carries the number the whole feature is about. It stays a
@@ -1111,7 +1114,7 @@
 .pj3 #today-deck {min-width:0}
 .pj3 .deck-empty {
   display:grid; justify-items:center; gap:6px; margin-top:10px; padding:26px 18px 22px;
-  border:1px solid var(--pj-line); border-radius:13px; background:var(--pj-card); text-align:center;
+  border:1px solid var(--pj-line); border-radius:18px; background:var(--pj-card); text-align:center;
 }
 .pj3 .deck-empty .emptyicon {color:var(--pj-faint)}
 .pj3 .deck-empty h3 {margin:2px 0 0; color:var(--pj-ink); font:600 14px/1.5 var(--sans); letter-spacing:-.02em}
@@ -1119,7 +1122,7 @@
 .pj3 .deck-empty-actions {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:4px 12px; margin-top:6px}
 .pj3 .deck-empty-actions .secondary {
   width:auto; min-height:42px; padding:0 14px; gap:4px;
-  border:1px solid var(--pj-line2); border-radius:10px; background:transparent;
+  border:1px solid var(--pj-line2); border-radius:12px; background:transparent;
   color:var(--pj-accent-ink); font:600 12.5px/1.4 var(--sans);
 }
 .pj3 .deck-empty-actions .textbtn {
@@ -1141,7 +1144,7 @@
 .pj3 #matches .answer-gender:first-child span {transform:translateX(7px)}
 .pj3 #matches .answer-gender:last-child span {transform:translateX(-7px)}
 .pj3 #matches .answer-gender[data-lit=true] span {outline:2px solid var(--pj-ink); outline-offset:3px}
-.pj3 #matches .answer-gender:has(input:focus-visible) {outline:2px dashed var(--pj-ink); outline-offset:-3px; border-radius:9px}
+.pj3 #matches .answer-gender:has(input:focus-visible) {outline:2px dashed var(--pj-ink); outline-offset:-3px; border-radius:12px}
 
 @media(max-width:480px) {
   .pj3 .today-pager-bar {gap:4px}
@@ -1198,7 +1201,7 @@
 .pj3 .pick-day .answer-gender:first-child span {transform:translateX(7px)}
 .pj3 .pick-day .answer-gender:last-child span {transform:translateX(-7px)}
 .pj3 .pick-day .answer-gender[data-lit=true] span {outline:2px solid var(--pj-ink); outline-offset:3px}
-.pj3 .pick-day .answer-gender:has(input:focus-visible) {outline:2px dashed var(--pj-ink); outline-offset:-3px; border-radius:9px}
+.pj3 .pick-day .answer-gender:has(input:focus-visible) {outline:2px dashed var(--pj-ink); outline-offset:-3px; border-radius:12px}
 
 .pj3 .deck-cards {display:grid; grid-template-columns:minmax(0,1fr); gap:10px; margin-top:12px}
 .pj3 .pick-day .answercard {padding:16px 2px 0; border-top:1px solid var(--pj-line)}
@@ -1221,7 +1224,7 @@
   border-radius:6px; color:var(--pj-sub); font:600 10.5px/1.4 var(--sans); letter-spacing:.01em}
 .pj3 .deck-quiet {margin:14px 2px 0; color:var(--pj-faint); font-size:12.5px; line-height:1.65}
 .pj3 .pick-day .history-more {width:100%; min-height:44px; margin-top:12px; border:1px solid var(--pj-line2);
-  border-radius:10px; background:transparent; color:var(--pj-sub); font:500 13px/1.4 var(--sans);
+  border-radius:12px; background:transparent; color:var(--pj-sub); font:500 13px/1.4 var(--sans);
   display:inline-flex; align-items:center; justify-content:center; gap:4px}
 .pj3 .deck-signal-note {margin:10px 0 0; text-align:center}
 
@@ -1241,13 +1244,13 @@
    than a third content block. No gradients and no saturated fills: the member
    cards stay white paper on top of them. */
 .pj3 {
-  --pj3-box-question-bg:color-mix(in srgb,var(--season-soft,#EDF1F2) 62%,#FFFDFA);
-  --pj3-box-question-line:color-mix(in srgb,var(--season-accent,#3A5A6B) 15%,#FFFFFF);
-  --pj3-box-feed-bg:color-mix(in srgb,var(--season-soft,#EDF1F2) 36%,#FDFCFA);
-  --pj3-box-feed-line:color-mix(in srgb,var(--season-accent,#3A5A6B) 12%,#FFFFFF);
-  --pj3-box-menu-bg:color-mix(in srgb,var(--season-soft,#EDF1F2) 24%,#FDFCFA);
-  --pj3-box-menu-line:color-mix(in srgb,var(--season-accent,#3A5A6B) 9%,#FFFFFF);
-  --pj3-box-accent:color-mix(in srgb,var(--season-accent,#3A5A6B) 58%,#7E8B88);
+  --pj3-box-question-bg:color-mix(in srgb,var(--season-soft,#EDF1F2) 34%,#FFF0F8);
+  --pj3-box-question-line:color-mix(in srgb,var(--season-accent,#3A5A6B) 12%,#FBEAF3);
+  --pj3-box-feed-bg:color-mix(in srgb,var(--season-soft,#EDF1F2) 20%,#FFF7FC);
+  --pj3-box-feed-line:color-mix(in srgb,var(--season-accent,#3A5A6B) 9%,#FCEFF6);
+  --pj3-box-menu-bg:color-mix(in srgb,var(--season-soft,#EDF1F2) 13%,#FFFAFE);
+  --pj3-box-menu-line:color-mix(in srgb,var(--season-accent,#3A5A6B) 8%,#FCEFF6);
+  --pj3-box-accent:color-mix(in srgb,var(--season-accent,#3A5A6B) 42%,#8A4468);
 }
 
 /* 1. 질문 박스 — 날짜·질문·선택지·속마음·참여 현황이 한 장의 종이에 모인다. */
@@ -1289,7 +1292,7 @@
   display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.22fr) minmax(0,1fr);
   align-items:stretch; gap:0; width:100%;
   margin:0 0 12px; padding:4px;
-  border:1px solid var(--pj3-box-menu-line); border-radius:14px;
+  border:1px solid var(--pj3-box-menu-line); border-radius:20px;
   background:var(--pj3-box-menu-bg);
 }
 /* the old dot separators belong to the text row that no longer exists */
@@ -1297,7 +1300,7 @@
 .pj3 .balance-hero .today-actions > button {
   display:inline-flex; align-items:center; justify-content:center; gap:5px;
   width:100%; min-width:0; min-height:46px; padding:0 6px; margin:0;
-  border:0; border-radius:10px; background:transparent; color:var(--pj3-box-accent);
+  border:0; border-radius:12px; background:transparent; color:var(--pj3-box-accent);
   font:600 clamp(11px,3vw,12.5px)/1.35 var(--sans); letter-spacing:-.03em;
   white-space:nowrap; text-align:center;
 }
@@ -1339,7 +1342,7 @@
 .pj3 .balance-reason {display:grid; gap:6px; align-items:stretch}
 .pj3 .balance-reason textarea {
   width:100%; min-height:56px; padding:10px 12px; resize:vertical;
-  border:1px solid var(--pj-line2); border-radius:9px; background:var(--pj-card);
+  border:1px solid var(--pj-line2); border-radius:12px; background:var(--pj-card);
   color:var(--pj-ink); font:500 13px/1.55 var(--sans);
 }
 .pj3 .balance-reason textarea::placeholder {color:var(--pj-faint)}
@@ -1354,14 +1357,14 @@
    underneath, one button to save. */
 .pj3 .balance-hero .pajang-answer-split {gap:10px; margin:0 0 12px}
 .pj3 .balance-hero .pajang-written textarea {
-  width:100%; min-height:96px; padding:11px 12px; border:1px solid var(--pj-line2); border-radius:10px;
+  width:100%; min-height:96px; padding:11px 12px; border:1px solid var(--pj-line2); border-radius:12px;
   background:var(--pj-card); color:var(--pj-ink); font:400 13.5px/1.65 var(--sans); resize:vertical;
 }
 .pj3 .balance-hero .pajang-written textarea:focus {border-color:var(--pj-accent); outline:0}
 .pj3 .balance-hero .balance-actions {display:flex; align-items:center; gap:12px; margin-top:10px}
 .pj3 .balance-hero .balance-actions .primary {
   display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  min-height:48px; padding:0 20px; border:1px solid var(--pj-accent); border-radius:11px;
+  min-height:48px; padding:0 20px; border:1px solid var(--pj-accent); border-radius:14px;
   background:var(--pj-accent); color:#fff; font:600 14px/1.3 var(--sans);
 }
 .pj3 .balance-hero .balance-actions .textbtn {display:inline-flex; align-items:center; gap:3px; margin:0}
@@ -1387,7 +1390,207 @@
 }
 .pj3 .past-choices .balance-choice[aria-pressed=true] {border-color:var(--pj-accent); background:var(--pj-tint)}
 .pj3 .past-balance-form textarea {
-  width:100%; padding:10px 12px; border:1px solid var(--pj-line2); border-radius:10px;
+  width:100%; padding:10px 12px; border:1px solid var(--pj-line2); border-radius:12px;
   background:var(--pj-card); color:var(--pj-ink); font:400 13.5px/1.6 var(--sans); resize:vertical;
 }
 .pj3 .past-balance-form .questionbox {margin:0 0 12px}
+
+/* ================= 파스텔 톤 포인트 ================= */
+/* The palette above already moves every screen. What follows paints the small
+   marks the reference sheet uses for hierarchy: a rose primary, a rose or
+   lavender tint on the chosen option, one pastel tone per answer row, soft pill
+   filters and a match percentage that reads at a glance. Flat colour only. */
+
+/* header: white paper, rose mark, quiet actions */
+.pj3 .pajang-mast {
+  background:color-mix(in srgb,#FFFFFF 93%,transparent);
+  border-bottom:1px solid var(--pj-line);
+}
+.pj3 .pajang-mast .ojjuda-service-brand .ojjuda-service-logo {color:var(--pj-accent)}
+.pj3 .pajang-mast .ojjuda-service-brand .ojjuda-service-word {color:var(--pj-ink)}
+.pj3 .pajang-mast .ojjuda-service-brand .ojjuda-service-name {color:var(--pj-sub)}
+.pj3 .pajang-mast .ojjuda-service-brand .ojjuda-service-beta {
+  min-width:0; min-height:0; padding:2px 7px; border:1px solid #F0DCE9; border-radius:999px;
+  background:var(--pj-tint); color:var(--pj-accent-ink); font:600 9px/1.5 var(--sans); letter-spacing:.02em;
+}
+.pj3 .pajang-mast .ojjuda-service-actions .ojjuda-service-invite {
+  min-width:0; min-height:34px; padding:4px 11px; border:1px solid #F0DCE9; border-radius:999px;
+  background:var(--pj-tint); color:var(--pj-accent-ink); font:600 12px/1.2 var(--sans);
+}
+.pj3 .pajang-mast .ojjuda-service-actions .ojjuda-service-invite:hover {background:#F8E3EF; color:var(--pj-accent-ink)}
+.pj3 .ojjuda-service-actions .nn-bell:hover {background:var(--pj-tint); color:var(--pj-accent-ink)}
+
+/* bottom navigation: the open tab wears the rose */
+.pj3 .station-nav {
+  border-top:1px solid var(--pj-line);
+  background:color-mix(in srgb,var(--pj-paper) 93%,transparent);
+}
+.pj3 .station-nav a[aria-current=page] {background:transparent; color:var(--pj-accent)}
+.pj3 .station-nav-icon i {background:var(--pj-rose); box-shadow:0 0 0 2px #FFFFFF}
+.pj3 .station-nav a:focus-visible {outline:2px solid var(--pj-accent); outline-offset:2px}
+
+/* the question box, the menu strip and the answers box keep their three tints;
+   the corners get a little rounder so they read as pastel cards */
+.pj3 .balance-hero .letter-copy {padding:20px 18px 18px; border-radius:22px}
+.pj3 .balance-hero .today-actions {border-radius:16px}
+.pj3 .today-feed-col {padding:10px 14px 16px; border-radius:22px}
+.pj3 .letter-date::before {background:var(--pj-rose)}
+.pj3 .balance-hero .today-actions > button:hover:not(:disabled) {background:var(--pj-card); color:var(--pj-accent-ink)}
+
+/* the four choices: lettered pastel chips, a rose tint on the chosen card */
+.pj3 .balance-choice {border-color:var(--pj-line2); border-radius:16px}
+.pj3 .balance-choice:hover {border-color:var(--pj-rose); background:var(--pj-tint)}
+.pj3 .balance-choice[aria-pressed=true] {border-color:var(--pj-accent); background:var(--pj-tint)}
+.pj3 .balance-choice em {background:var(--pj-warm); color:var(--pj-sub)}
+.pj3 .balance-choices .balance-choice:nth-child(1) em {background:#EFE7F8; color:#6B4E86}
+.pj3 .balance-choices .balance-choice:nth-child(2) em {background:#FBE6F0; color:#8A4468}
+.pj3 .balance-choices .balance-choice:nth-child(3) em {background:#E7F1EB; color:#4C6E5C}
+.pj3 .balance-choices .balance-choice:nth-child(4) em {background:#FBF0DC; color:#7A5F2E}
+
+/* results: one pastel tone per row, mine in the rose */
+.pj3 .balance-results .balance-row:nth-child(1) {--pj-row-tone:var(--pj-lavender)}
+.pj3 .balance-results .balance-row:nth-child(2) {--pj-row-tone:var(--pj-rose)}
+.pj3 .balance-results .balance-row:nth-child(3) {--pj-row-tone:var(--pj-mint)}
+.pj3 .balance-results .balance-row:nth-child(4) {--pj-row-tone:var(--pj-butter)}
+.pj3 .balance-bar {height:7px; border-radius:4px;
+  background:color-mix(in srgb,var(--pj3-box-question-line) 52%,#FFFFFF)}
+.pj3 .balance-bar i {border-radius:4px; background:color-mix(in srgb,var(--pj-row-tone,var(--pj-line2)) 62%,#FFFFFF)}
+.pj3 .balance-row.mine .balance-bar i {background:var(--pj-accent)}
+.pj3 .balance-results .balance-row .balance-label em {
+  background:color-mix(in srgb,var(--pj-row-tone,#F6EFF5) 26%,#FFFFFF); color:var(--pj-ink);
+}
+.pj3 .balance-mine {color:var(--pj-accent-ink)}
+.pj3 .balance-read {background:var(--pj-tint); color:var(--pj-accent-ink)}
+
+/* tabs and filters: rose underline, soft pills */
+.pj3 .feed-tabs {border-bottom:1px solid var(--pj-line)}
+.pj3 .feed-tabs button[aria-selected=true]::after {background:var(--pj-accent)}
+.pj3 .pager-tabs button[aria-selected=true] {border-bottom-color:var(--pj-accent)}
+.pj3 .pager-step {border-color:var(--pj-line2); background:var(--pj-card); color:var(--pj-accent-ink)}
+.pj3 .pager-step:hover:not(:disabled) {border-color:var(--pj-rose); background:var(--pj-tint)}
+.pj3 .seg button.on {border-bottom-color:var(--pj-accent)}
+.pj3 #station .chips button,
+.pj3 #station .balance-sides.chips button {
+  min-height:40px; padding:0 14px; margin-right:6px;
+  border:1px solid var(--pj-line2); border-radius:999px; background:var(--pj-card);
+  color:var(--pj-sub); font-weight:500;
+}
+.pj3 #station .chips button:first-child,
+.pj3 #station .balance-sides.chips button:first-child {padding-left:13px}
+.pj3 #station .chips button.sel,
+.pj3 #station .balance-sides.chips button.sel {
+  border-color:var(--pj-accent); background:var(--pj-tint); color:var(--pj-accent-ink); font-weight:600;
+}
+.pj3 #station .chips button:hover:not(.sel) {border-color:var(--pj-rose); color:var(--pj-accent-ink)}
+.pj3 #station .balance-sides.chips button:disabled {color:var(--pj-faint); border-color:var(--pj-line)}
+
+/* answers and introductions: white cards with a pastel edge */
+.pj3 #answers .answercard::before {background:var(--pj-rose)}
+.pj3 #answers .answercard:nth-of-type(4n+2)::before {background:var(--pj-lavender)}
+.pj3 #answers .answercard:nth-of-type(4n+3)::before {background:var(--pj-butter)}
+.pj3 #answers .answercard:nth-of-type(4n+4)::before {background:var(--pj-mint)}
+.pj3 #intros .answercard::before {background:var(--pj-rose)}
+.pj3 #intros .answercard:nth-of-type(4n+2)::before {background:var(--pj-lavender)}
+.pj3 #intros .answercard:nth-of-type(4n+3)::before {background:var(--pj-butter)}
+.pj3 #intros .answercard:nth-of-type(4n+4)::before {background:var(--pj-mint)}
+.pj3 .choice-badge {border-color:var(--pj-line2); background:var(--pj-warm); color:var(--pj-ink)}
+.pj3 .choice-badge.same {border-color:var(--pj-accent); background:var(--pj-tint); color:var(--pj-accent-ink)}
+.pj3 .choice-badge em {background:#FFFFFF; color:var(--pj-sub)}
+.pj3 #answers .mycard {
+  background:color-mix(in srgb,var(--pj-card) 62%,var(--pj-warm)); border-color:#F3DCE9;
+}
+.pj3 #answers .mycard .mine-tag {background:var(--pj-accent)}
+.pj3 #answers .answer-intents .tag {color:var(--pj-accent-ink)}
+.pj3 .budget svg {color:var(--pj-rose)}
+.pj3 .signal-buy {color:var(--pj-accent-ink)}
+
+/* 가치관 궁합 % — the one number the feature is about, in a soft lavender pill */
+.pj3 .match-badge {
+  border-color:#EFDCE9; background:var(--pj-tint); color:var(--pj-accent-ink);
+}
+.pj3 .match-badge svg {color:var(--pj-rose)}
+.pj3 .match-badge b {color:var(--pj-accent-ink)}
+.pj3 .match-badge em {border-left-color:#EFDCE9; color:var(--pj-faint)}
+.pj3 .match-badge.empty {border-style:dashed; border-color:var(--pj-line2); background:transparent; color:var(--pj-faint)}
+.pj3 .match-next {color:var(--pj-accent-ink)}
+
+/* 지난 날짜 장: the tally keeps four pastel segments */
+.pj3 .deck-tally-bar {background:var(--pj-warm)}
+.pj3 .deck-tally-bar i.seg0 {background:#B9A6DA}
+.pj3 .deck-tally-bar i.seg1 {background:#E4A3C0}
+.pj3 .deck-tally-bar i.seg2 {background:#A9CBB9}
+.pj3 .deck-tally-bar i.seg3 {background:#E3C79A}
+.pj3 .deck-tally-legend em {background:var(--pj-warm); color:var(--pj-sub)}
+.pj3 .deck-tally-legend span.mine em {background:var(--pj-tint); color:var(--pj-accent-ink)}
+.pj3 .deck-today, .pj3 .slot-badge {color:var(--pj-accent-ink)}
+.pj3 .past-kind {border-color:var(--pj-line2); background:var(--pj-warm); color:var(--pj-sub)}
+.pj3 .past-kind.balance {border-color:var(--pj-rose); background:var(--pj-tint); color:var(--pj-accent-ink)}
+.pj3 .balance-cat, .pj3 .deck-tag {border-color:var(--pj-line2); color:var(--pj-sub); background:var(--pj-card)}
+.pj3 .balance-daylist button.on {border-color:var(--pj-rose); background:var(--pj-tint); color:var(--pj-accent-ink)}
+.pj3 .balance-today {color:var(--pj-accent-ink)}
+
+/* people lists, empty states, panel cards */
+.pj3 .listperson {border-color:var(--pj-line); background:var(--pj-card)}
+.pj3 .listperson .secondary.small {border-color:var(--pj-line2); color:var(--pj-accent-ink)}
+.pj3 .radar-details, .pj3 .deck-empty, .pj3 .intro-own-bar, .pj3 .intro-composer {border-color:var(--pj-line)}
+.pj3 .deck-empty-actions .secondary {border-color:var(--pj-line2); color:var(--pj-accent-ink)}
+.pj3 .intro-write-button {background:var(--pj-accent); border-color:var(--pj-accent); color:#fff}
+.pj3 .intro-own-copy strong {color:var(--pj-accent-ink)}
+.pj3 .notice {background:var(--pj-warm); border-color:var(--pj-line); color:var(--pj-body)}
+.pj3 .notice button {color:var(--pj-accent-ink)}
+
+/* 봉투를 여는 화면과 하단 시트도 같은 종이·같은 라운드 */
+.pj3 dialog.dialog {
+  background:var(--pj-card); border-top:1px solid var(--pj-line);
+  border-radius:26px 26px 0 0;
+}
+.pj3 .sheet-bar::before {background:var(--pj-line2)}
+.pj3 .questionbox, .pj3 .profileanswer {
+  border-color:var(--pj-line); background:var(--pj-warm); border-radius:16px;
+}
+.pj3 .pajang-option {border-color:var(--pj-line); border-radius:14px}
+.pj3 .pajang-option:has(input:checked) {border-color:var(--pj-accent); background:var(--pj-tint)}
+.pj3 .pajang-option input {accent-color:var(--pj-accent)}
+.pj3 .choice em {background:var(--pj-tint); color:var(--pj-accent-ink)}
+.pj3 .resultart i {background:var(--pj-accent); border-color:#FFFFFF}
+.pj3 .radar-alternates button.sel {border-color:var(--pj-accent); color:var(--pj-accent-ink); background:var(--pj-tint)}
+.pj3 .radar-location-setting [role=switch][aria-checked=true]::before {background:var(--pj-accent); border-color:var(--pj-accent)}
+.pj3 .scope-person.picked, .pj3 .radar-scope .scope-person.picked {
+  border-color:var(--pj-accent); outline-color:var(--pj-accent); box-shadow:0 0 0 2px var(--pj-rose);
+}
+.pj3 .radar-quote {border-left:2px solid var(--pj-rose)}
+.pj3 .compass-controls {border-top:1px solid var(--pj-line)}
+.pj3 .compass-controls button {color:var(--pj-accent-ink)}
+
+/* chat: my bubble in the rose, the other in white paper */
+.pj3 .bubbleline p {border-color:var(--pj-line); border-radius:18px 18px 18px 6px}
+.pj3 .bubbleline.mine p {
+  border-color:#EFCFDF; border-radius:18px 18px 6px 18px;
+  background:var(--pj-tint); color:var(--pj-ink);
+}
+.pj3 .composer input {border-color:var(--pj-line2); border-radius:16px}
+.pj3 .composer input:focus {border-color:var(--pj-rose)}
+.pj3 .composer button {background:var(--pj-accent); border-radius:16px}
+.pj3 .composer button:disabled {background:var(--pj-line2)}
+.pj3 .chat-exchange-button {border-color:var(--pj-line2); color:var(--pj-accent-ink)}
+.pj3 .exchange-approve {background:var(--pj-accent); border-color:var(--pj-accent)}
+
+/* gender dots keep their meaning, in a softer tint */
+.pj3 [data-gender-tone=male], .pj3 .answer-gender.male {--pajang-gender-tone:#93B7D6}
+.pj3 [data-gender-tone=female], .pj3 .answer-gender.female {--pajang-gender-tone:#DFA2B8}
+.pj3 #answers .answer-gender.all, .pj3 #intros .answer-gender.all, .pj3 #matches .answer-gender.all,
+.pj3 .pick-day .answer-gender.all {--pajang-gender-tone:#C3B5C6}
+.pj3 #answers .answer-gender[data-lit=true] span,
+.pj3 #intros .answer-gender[data-lit=true] span,
+.pj3 #matches .answer-gender[data-lit=true] span,
+.pj3 .pick-day .answer-gender[data-lit=true] span {outline:2px solid var(--pj-accent); outline-offset:3px}
+
+/* the account panel and its rows */
+.pj3 .station-account:has(.ojjuda-settings) {border-color:var(--pj-line); border-radius:22px}
+.pj3 .account-heading .avatar {border-color:var(--pj-line2)}
+.pj3 .account-menu svg {color:var(--pj-rose)}
+
+@media(min-width:901px) {
+  .pj3 dialog.dialog {border-radius:26px}
+}
+.pj3 .toast {background:#4A3550; border-radius:14px}
