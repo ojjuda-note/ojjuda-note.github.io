@@ -17,6 +17,13 @@
       name: '파장', caption: '19+ 소개팅', href: '/features/pajang/',
       image: '/features/home/pajang-signal-3d-20261119.webp',
       label: '파장, 19세 이상 회원 소개팅, 오늘의 질문 보기'
+    },
+    focus: {
+      name: '포커스', caption: 'APK 다운로드',
+      href: 'https://github.com/ojjuda-note/ojjuda-note.github.io/releases/download/focus-v0.15.15/OjjudaFocus-Studio-0.15.15.apk',
+      image: '/features/lifetime/focus.webp', width: 260, height: 260,
+      label: '포커스, 안드로이드 카메라 앱 APK 다운로드',
+      download: 'OjjudaFocus-Studio-0.15.15.apk'
     }
   };
 
@@ -38,6 +45,7 @@
         link.href = service.href;
         link.target = '_top';
         link.setAttribute('aria-label', service.label);
+        if (service.download) link.download = service.download;
         if (id === 'pajang') link.setAttribute('data-pajang-launch', '');
         const copy = document.createElement('span');
         copy.className = 'ojjuda-service-banner-copy';
