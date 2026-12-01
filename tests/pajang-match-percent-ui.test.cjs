@@ -7,6 +7,14 @@ const cardFor=(f,name)=>f.cards().find(card=>card.querySelector('.person strong'
 function expectScore(card,score){
   assert.equal(card.querySelector('.assessment-combined-score').textContent.replace(/\s+/g,''),'매칭'+score+'점');
 }
+function expectNoAnswerCounts(element){
+  const countText=/\d+\s*개\s*일치|\d+\s*문항|(?:공통\s*(?:답변|질문)|함께\s*답한\s*질문)\s*\d+\s*개/;
+  assert.doesNotMatch(element.textContent,countText);
+  for(const node of [element,...element.querySelectorAll('[title],[aria-label]')]){
+    assert.doesNotMatch(node.getAttribute('title')??'',countText);
+    assert.doesNotMatch(node.getAttribute('aria-label')??'',countText);
+  }
+}
 
 test('one matching list keeps the server 60/40 order even when test similarity ranks differently',async t=>{
   const f=await fixture(t);
@@ -15,9 +23,10 @@ test('one matching list keeps the server 60/40 order even when test similarity r
   const [first,second]=f.cards();
   expectScore(first,90); // answers 100% * 60% + tests 75% * 40%
   expectScore(second,88); // answers 80% * 60% + tests 100% * 40%
-  assert.match(first.querySelector('.assessment-combined-details').textContent,/답변\s*5개 일치\s*\/\s*5개/);
-  assert.match(second.querySelector('.assessment-combined-details').textContent,/답변\s*4개 일치\s*\/\s*5개/);
-  assert.match(first.querySelector('.assessment-combined-details').textContent,/성향검사\s*1개 비교/);
+  for(const card of [first,second]){
+    assert.equal(card.querySelector('.assessment-combined-details').textContent.replace(/\s+/g,''),'성향검사1개비교');
+    expectNoAnswerCounts(card);
+  }
   assert.equal(first.querySelector('.match-badge'),null);
   assert.equal(first.querySelector('.assessment-match-reasons'),null);
   assert.equal(first.querySelector('.match-activity'),null);
@@ -49,12 +58,11 @@ test('answer-only and test-only matches retain their fixed contribution instead 
   await wait(()=>f.cards().length===2);
   expectScore(f.cards()[0],48);
   expectScore(f.cards()[1],30);
-  const answerDetails=f.cards()[0].querySelector('.assessment-combined-details').textContent;
+  const answerDetails=f.cards()[0].querySelector('.assessment-combined-details');
   const testDetails=f.cards()[1].querySelector('.assessment-combined-details').textContent;
-  assert.match(answerDetails,/답변\s*4개 일치\s*\/\s*5개/);
-  assert.doesNotMatch(answerDetails,/성향검사/);
-  assert.match(testDetails,/성향검사\s*1개 비교/);
-  assert.doesNotMatch(testDetails,/답변|0개 일치/);
+  assert.equal(answerDetails,null,'answer-only matches do not leave an empty count container');
+  assert.equal(testDetails.replace(/\s+/g,''),'성향검사1개비교');
+  f.cards().forEach(expectNoAnswerCounts);
   assert.equal(f.matchCalls().length,0);
 });
 
@@ -72,7 +80,7 @@ test('gender filtering re-reads the unified matching endpoint and preserves its 
   assert.equal(f.matchCalls().length,0);
 });
 
-test('the answer feed retains its exact common-answer percentage and compatibility sort',async t=>{
+test('the answer feed retains its percentage and compatibility sort without visible or tooltip answer counts',async t=>{
   const f=await fixture(t);
   const feedSort=f.w.document.querySelector('select[aria-label="선택 정렬"]');
   assert.deepEqual([...feedSort.options].map(option=>option.textContent),['최신순','궁합순','같은 지역순']);
@@ -83,8 +91,11 @@ test('the answer feed retains its exact common-answer percentage and compatibili
   await wait(()=>f.w.document.querySelectorAll('#answers .choicecard:not(.mycard)').length===2);
   const badge=f.w.document.querySelector('#answers .choicecard:not(.mycard) .match-badge');
   assert.match(badge.textContent,/가치관 80% 일치/);
-  assert.match(badge.textContent,/5문항/);
-  assert.equal(badge.title,'함께 답한 질문 5개 기준');
+  assert.equal(badge.textContent.replace(/\s+/g,''),'가치관80%일치');
+  for(const item of f.w.document.querySelectorAll('#answers .match-badge')){
+    assert.equal(item.querySelector('em'),null);
+    expectNoAnswerCounts(item);
+  }
 });
 
 test('the assessment entry exposes all ten source-backed tests in the appropriate categories',async t=>{
@@ -156,8 +167,8 @@ test('the peer profile repeats the combined score and renders source metadata wi
   await wait(()=>f.w.document.querySelector('dialog[open] .assessment-peer-test'));
   const dialog=f.w.document.querySelector('dialog[open]');
   expectScore(dialog,88);
-  assert.match(dialog.querySelector('.assessment-combined-details').textContent,/답변\s*4개 일치\s*\/\s*5개/);
-  assert.match(dialog.querySelector('.assessment-combined-details').textContent,/성향검사\s*1개 비교/);
+  assert.equal(dialog.querySelector('.assessment-combined-details').textContent.replace(/\s+/g,''),'성향검사1개비교');
+  expectNoAnswerCounts(dialog);
   assert.equal(dialog.querySelector('.match-sheet'),null);
   assert.equal(f.calls.some(call=>call.name==='pajang_match_of'),false,'the removed profile comparison does not fetch another score');
   assert.ok(f.calls.some(call=>call.name==='pajang_assessment_peer'&&call.args.p_peer==='pajang-a'));

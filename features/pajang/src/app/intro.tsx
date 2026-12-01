@@ -166,7 +166,7 @@ export function IntroFeed({station,active,revision,onToast,onPeople,onProfile,on
             <CharacterPortrait id={item.avatarId} gender={item.gender}/>
             <span><strong>{item.name}</strong><small>{[item.region,badges(item.interest).name].filter(Boolean).join(" · ")}</small></span>
           </button>
-          {item.match!=null?<div className="match-line"><MatchBadge percent={item.match} common={item.matchCommon}/></div>:null}
+          {item.match!=null?<div className="match-line"><MatchBadge percent={item.match}/></div>:null}
           <p className="quote intro-body">{item.body}</p>
           <div className="answer-foot">
             <time className="intro-date" dateTime={item.at}>{day(item.at)}</time>
