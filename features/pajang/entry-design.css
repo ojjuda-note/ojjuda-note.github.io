@@ -5,6 +5,12 @@
 :root:not([data-theme="dark"]) body {background:#FBF3F9}
 /* the world theme paints the document itself; the Pajang ground covers it */
 :root:not([data-theme=dark])[data-world-theme] {background-color:#FBF3F9}
+/* The shared guest-account block reads these names; on Pajang they are the rose. */
+#gate {
+  --accent:#B3557F; --accent-ink:#8A4468; --accent-soft:#FBEDF4; --accent-hover:#8A4468;
+  --surface:#FFFFFF; --surface-2:#FBF1F8; --line:#F2E7F2; --on-accent:#fff;
+  --ink:#3B2C40; --ink-2:#514354; --muted:#7A6B80;
+}
 :root {
   --pajang-point-slate:#8A4468; --pajang-point-sage:#D98CAF;
   --pajang-point-clay:#A98BC9; --pajang-point-amber:#D7B47F;

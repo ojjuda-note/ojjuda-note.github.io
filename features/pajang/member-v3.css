@@ -1585,6 +1585,37 @@
 .pj3 #matches .answer-gender[data-lit=true] span,
 .pj3 .pick-day .answer-gender[data-lit=true] span {outline:2px solid var(--pj-accent); outline-offset:3px}
 
+/* The guest gate (a signed-out visit to station.html or a failed release read):
+   the same white paper card and rose buttons as the entrance, instead of the
+   shared teal account block. */
+.pj3 #gate:not(:has(.flight-scene)) {
+  width:min(430px,calc(100% - 40px)); max-width:none; max-height:none;
+  margin:clamp(44px,16vh,120px) auto; padding:26px 22px;
+  border:1px solid var(--pj-line); border-radius:22px; background:var(--pj-card);
+  color:var(--pj-body); text-align:center;
+  --accent:var(--pj-accent); --accent-ink:var(--pj-accent-ink); --accent-soft:var(--pj-tint);
+  --accent-hover:var(--pj-accent-ink); --surface:var(--pj-card); --surface-2:var(--pj-warm);
+  --line:var(--pj-line); --on-accent:#fff;
+}
+.pj3 #gate:not(:has(.flight-scene)) strong {
+  display:block; color:var(--pj-ink); font:500 21px/1.45 var(--serif); letter-spacing:-.03em;
+}
+.pj3 #gate:not(:has(.flight-scene)) p {margin:10px 0 0; color:var(--pj-sub); font-size:13px; line-height:1.7}
+.pj3 #gate:not(:has(.flight-scene)) .ojjuda-guest-account {
+  margin-top:18px; padding:0; border:0; border-radius:0; background:transparent;
+}
+.pj3 #gate:not(:has(.flight-scene)) .ojjuda-guest-account-actions > a {
+  border-radius:16px; border-color:var(--pj-accent); font:600 16px/1.4 var(--sans);
+}
+.pj3 #gate:not(:has(.flight-scene)) .ojjuda-guest-account-login {
+  background:var(--pj-card); border-color:var(--pj-line2); color:var(--pj-accent-ink);
+}
+.pj3 #gate:not(:has(.flight-scene)) > a {color:var(--pj-accent-ink)}
+.pj3 #gate:not(:has(.flight-scene)) button {
+  margin-top:12px; min-height:44px; padding:0 16px; border:1px solid var(--pj-line2);
+  border-radius:14px; background:var(--pj-card); color:var(--pj-accent-ink); font:600 14px/1.4 var(--sans);
+}
+
 /* the account panel and its rows */
 .pj3 .station-account:has(.ojjuda-settings) {border-color:var(--pj-line); border-radius:22px}
 .pj3 .account-heading .avatar {border-color:var(--pj-line2)}
