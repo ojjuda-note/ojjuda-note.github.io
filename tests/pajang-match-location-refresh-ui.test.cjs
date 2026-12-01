@@ -19,7 +19,7 @@ async function locationFixture(t){
     sent:false,received:false,match:80,matchCommon:5,
     activity:{kind:'assessment',text:'',at:new Date().toISOString()}};
   const ok=data=>({data:clone(data),error:null});
-  const f=await fixture(t,{quiet:true,locationEnabled:true,locationService,rpc(name,args,state){
+  const f=await fixture(t,{hash:'#harmony',quiet:true,locationEnabled:true,locationService,rpc(name,args,state){
     if(name==='pajang_assessment_matches')return ok({items:[{...peer,...summary()}],total:1,next:null});
     if(name==='pajang_assessment_peer')return ok({person:peer.id,match:summary(),results:[],comparison:[],intro:null});
     if(name==='pajang_member'){

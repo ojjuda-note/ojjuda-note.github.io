@@ -153,13 +153,17 @@ async function assertFits(page,dialog,width) {
       if(page.url().startsWith(origin))await page.evaluate(()=>history.replaceState(null,'',location.href));
       await page.goto(address+query);
       await page.getByRole('navigation',{name:'파장 메뉴'}).waitFor();
-      if(!query.includes('fixture=join'))await page.locator('#answers .answercard').nth(1).waitFor();
+      if(!query.includes('fixture=join')){
+        await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'울림',exact:true}).click();
+        await page.locator('#today-slide-tab-today').click();
+        await page.locator('#answers .answercard').nth(1).waitFor();
+      }
     };
     const editDialog=()=>page.getByRole('dialog',{name:'답변 수정',exact:true});
     const listDialog=()=>page.getByRole('dialog',{name:'내가 남긴 답변',exact:true});
     const currentNavigation=()=>page.getByRole('navigation',{name:'파장 메뉴'});
     const openList=async()=>{
-      await currentNavigation().getByRole('link',{name:'내 파장',exact:true}).click();
+      await currentNavigation().getByRole('link',{name:'내파장',exact:true}).click();
       await page.getByRole('button',{name:'내가 남긴 답변',exact:true}).click();
       await listDialog().locator('article').nth(1).waitFor();
     };
@@ -237,7 +241,7 @@ async function assertFits(page,dialog,width) {
     assert.equal(new URL(page.url()).searchParams.get('tab'),'profile','closing the list consumes only its overlay');
 
     checkpoint='own-feed';
-    await currentNavigation().getByRole('link',{name:'오늘',exact:true}).click();
+    await currentNavigation().getByRole('link',{name:'울림',exact:true}).click();
     await own.getByRole('button',{name:'답변 수정',exact:true}).click();
     dialog=editDialog();await dialog.waitFor();
     assert.equal(await dialog.locator('.questionbox').textContent(),sample.publicQuestion);
@@ -256,6 +260,7 @@ async function assertFits(page,dialog,width) {
     assert.equal(await page.evaluate(()=>answerEditFixture.snapshot().state.me.body),sample.currentBody);
 
     checkpoint='current-answer';
+    await currentNavigation().getByRole('link',{name:'파동',exact:true}).click();
     await page.getByRole('button',{name:'내 답변 수정하기',exact:true}).click();
     const today=page.getByRole('dialog',{name:'오전 답변 수정',exact:true});
     await today.waitFor();
@@ -279,7 +284,8 @@ async function assertFits(page,dialog,width) {
     const write=today.getByRole('textbox',{name:'주관식',exact:true});
     const save=today.getByRole('button',{name:'수정 저장하기',exact:true});
     const close=today.getByRole('button',{name:'닫기',exact:true});
-    for(const button of [heroButton,cardButton]){
+    for(const [label,button] of [['파동',heroButton],['울림',cardButton]]){
+      await currentNavigation().getByRole('link',{name:label,exact:true}).click();
       await button.click();
       await today.waitFor();
       assert.equal(await today.locator('.questionbox').textContent(),sample.currentQuestion);
@@ -293,11 +299,13 @@ async function assertFits(page,dialog,width) {
     await today.getByRole('radio').nth(1).check();
     await save.click();
     await today.waitFor({state:'hidden'});
+    await currentNavigation().getByRole('link',{name:'파동',exact:true}).click();
     await heroButton.click();
     assert.ok(await today.getByRole('radio').nth(1).isChecked());
     await write.fill(revisedCurrent);
     await save.click();
     await today.waitFor({state:'hidden'});
+    await currentNavigation().getByRole('link',{name:'울림',exact:true}).click();
     await page.locator('#answers .answercard .quote').filter({hasText:revisedCurrent}).waitFor();
     await cardButton.click();
     assert.equal(await write.inputValue(),revisedCurrent);
@@ -310,7 +318,7 @@ async function assertFits(page,dialog,width) {
     await page.getByRole('button',{name:'참여하기',exact:true}).click();
     await page.locator('.letter-hero h1').waitFor();
     await page.waitForFunction(()=>new URL(location.href).searchParams.get('tab')===null);
-    assert.equal(await currentNavigation().getByRole('link',{name:'오늘',exact:true}).getAttribute('aria-current'),'page',
+    assert.equal(await currentNavigation().getByRole('link',{name:'파동',exact:true}).getAttribute('aria-current'),'page',
       'enterMember returns to Today even while its account request owns the busy lock');
     await page.getByRole('button',{name:'내 답변 수정하기',exact:true}).waitFor();
     assert.deepEqual(await page.evaluate(()=>answerEditFixture.unexpected),[]);

@@ -4,7 +4,7 @@ const {wait,fixture}=require('./pajang-today-fixture.cjs');
 
 for(const slot of ['pm','am'])test(`the ${slot} open-question card sends a signal about that answer`,async t=>{
   const day='2026-12-02';
-  const f=await fixture(t,{day,question:{id:7,kind:slot==='pm'?'question':'balance',q:['지금 열린 질문'],answers:[]},
+  const f=await fixture(t,{hash:'#harmony',day,question:{id:7,kind:slot==='pm'?'question':'balance',q:['지금 열린 질문'],answers:[]},
     dayWindows:{[day]:{kind:'question',windows:[{slot,kind:'question',question:'답변을 남긴 질문',questionIndex:null}],
       items:[{id:'peer-question',name:'테스트 회원',region:'서울',interest:'book',own:false,kind:'question',
         sent:false,received:false,slot,body:'일반 질문에 쓴 답변',question:'답변을 남긴 질문',at:1}]}}});
@@ -27,23 +27,18 @@ for(const slot of ['pm','am'])test(`the ${slot} open-question card sends a signa
     'open-question signals never require a balance vote');
 });
 
-test('keyboard tabs select, focus and expose the corresponding feed and date panel',async t=>{
-  const f=await fixture(t,{question:{id:7,kind:'question',q:['오늘 질문'],answers:[]}});
+test('keyboard date tabs select and focus their corresponding harmony panel',async t=>{
+  const f=await fixture(t,{hash:'#harmony',question:{id:7,kind:'question',q:['오늘 질문'],answers:[]}});
   await wait(()=>f.tabs().length===5);
   const press=(node,key)=>node.dispatchEvent(new f.w.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
-  const all=f.w.document.getElementById('feed-tab-balance');
-  const intro=f.w.document.getElementById('feed-tab-intro');
-  all.focus();press(all,'ArrowRight');
-  await wait(()=>intro.getAttribute('aria-selected')==='true');
-  assert.equal(f.w.document.activeElement,intro);
-  assert.equal(f.w.document.getElementById('feed-panel-intro').hidden,false);
-  press(intro,'Home');
-  await wait(()=>all.getAttribute('aria-selected')==='true');
-  assert.equal(f.w.document.activeElement,all);
+  assert.equal(f.w.document.querySelector('.feed-tabs'),null);
   const first=f.tabs()[0];first.focus();press(first,'End');
   await wait(()=>f.tabs().at(-1).getAttribute('aria-selected')==='true');
   assert.equal(f.w.document.activeElement,f.tabs().at(-1));
   for(const tab of f.tabs())assert.ok(f.w.document.getElementById(tab.getAttribute('aria-controls')));
+  press(f.tabs().at(-1),'Home');
+  await wait(()=>first.getAttribute('aria-selected')==='true');
+  assert.equal(f.w.document.activeElement,first);
 });
 
 test('choosing an older date loads the needed date list and only opens that day',async t=>{
@@ -51,7 +46,7 @@ test('choosing an older date loads the needed date list and only opens that day'
     day:new Date(Date.parse('2026-11-30T00:00:00Z')-index*86400000).toISOString().slice(0,10),
     kind:'balance',questionIndex:1,answers:1,choices:[],questions:[],mine:{choice:0}
   }));
-  const f=await fixture(t,{pickDays:rows});
+  const f=await fixture(t,{hash:'#harmony',pickDays:rows});
   await wait(()=>f.tabs().length===9);
   const input=f.w.document.querySelector('input[aria-label="질문 날짜 선택"]');
   assert.equal(input.min,'2026-11-17');
@@ -68,14 +63,14 @@ test('choosing an older date loads the needed date list and only opens that day'
 
 test('a failed date list can be retried without losing the currently loaded screen',async t=>{
   let fail=true;
-  const f=await fixture(t,{rpc(name){
+  const f=await fixture(t,{hash:'#harmony',rpc(name){
     if(name==='pajang_pick_days'&&fail)return {data:null,error:{message:'offline'}};
   }});
-  await wait(()=>f.w.document.querySelector('#feed-panel-balance > .notice'));
+  await wait(()=>f.w.document.querySelector('.harmony-page .notice'));
   fail=false;
-  f.w.document.querySelector('#feed-panel-balance > .notice button').click();
+  f.w.document.querySelector('.harmony-page .notice button').click();
   await wait(()=>f.tabs().length===4);
-  assert.equal(f.w.document.querySelector('#feed-panel-balance > .notice'),null);
+  assert.equal(f.w.document.querySelector('.harmony-page .notice'),null);
   assert.equal(f.calls.filter(call=>call.name==='pajang_pick_days').length,2);
 });
 
@@ -84,7 +79,7 @@ test('a missing chosen day clears the pending date even before the history ends'
     day:new Date(Date.parse('2026-11-30T00:00:00Z')-index*86400000).toISOString().slice(0,10),
     kind:'balance',questionIndex:1,answers:1,choices:[],questions:[],mine:{choice:0}
   })).filter(row=>row.day!=='2026-11-19');
-  const f=await fixture(t,{pickDays:rows});
+  const f=await fixture(t,{hash:'#harmony',pickDays:rows});
   await wait(()=>f.tabs().length===9);
   const input=f.w.document.querySelector('input[aria-label="질문 날짜 선택"]');
   Object.getOwnPropertyDescriptor(f.w.HTMLInputElement.prototype,'value').set.call(input,'2026-11-19');
@@ -100,7 +95,7 @@ test('a later manual tab choice wins over a slow date lookup',async t=>{
     kind:'balance',questionIndex:1,answers:1,choices:[],questions:[],mine:{choice:0}
   }));
   let finish;
-  const f=await fixture(t,{pickDays:rows,rpc(name,args){
+  const f=await fixture(t,{hash:'#harmony',pickDays:rows,rpc(name,args){
     if(name==='pajang_pick_days'&&args.p_days===12)return new Promise(resolve=>{finish=resolve;});
   }});
   await wait(()=>f.tabs().length===9);

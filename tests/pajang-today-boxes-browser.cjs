@@ -1,4 +1,4 @@
-// Layout guard for the three today boxes (question · shortcut menu · answers):
+// Layout guard for the question/shortcut boxes in Today and answers in Harmony:
 // their spacing at every supported width and their colour for every calendar
 // theme and weather state the world engine can apply.
 // Fixture-local only: no production account, RPC or asset is touched.
@@ -108,12 +108,25 @@ const readBoxes = () => {
     page:getComputedStyle(document.body).backgroundColor,
     question:box('.balance-hero .letter-copy'),
     menu:box('.balance-hero .today-actions'),
-    answers:box('.today-feed-col'),
+    assessments:box('.today-page .today-feed-col'),
+    answers:box('.harmony-page .today-feed-col'),
     card:box('#answers .marginless, #answers .answercard'),
     client:document.documentElement.clientWidth,
     scroll:document.documentElement.scrollWidth,
   };
 };
+
+async function readPageBoxes(page){
+  const menu=page.getByRole('navigation',{name:'파장 메뉴'});
+  await menu.getByRole('link',{name:'파동',exact:true}).click();
+  await page.locator('.today-page:not([hidden]) .balance-hero h1').waitFor();
+  const today=await page.evaluate(readBoxes);
+  await menu.getByRole('link',{name:'울림',exact:true}).click();
+  await page.locator('.harmony-page:not([hidden])').waitFor();
+  const harmony=await page.evaluate(readBoxes);
+  return {...harmony,question:today.question,menu:today.menu,assessments:today.assessments,
+    scroll:Math.max(today.scroll,harmony.scroll)};
+}
 
 async function run(){
   const bundle=await fs.readFile(process.env.PAJANG_TEST_BUNDLE||path.join(feature,'assets/station.js'));
@@ -147,16 +160,13 @@ async function run(){
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(address);
 
-    // ----- structure: question box, then the menu, then the answers box -----
+    // ----- Today keeps the question, shortcuts and assessments -----
     await page.locator('.balance-hero h1').waitFor();
     const structure=await page.evaluate(()=>{
       const hero=document.querySelector('.balance-hero');
       const copy=hero?.querySelector('.letter-copy');
       const menu=hero?.querySelector('.today-actions');
-      const feedColumn=document.querySelector('.today-feed-col');
-      const tabs=feedColumn?.querySelector('.feed-tabs');
-      const deck=feedColumn?.querySelector('#today-deck');
-      const cards=feedColumn?.querySelector('#answers .cardgrid');
+      const feedColumn=document.querySelector('.today-page .today-feed-col');
       const ids=[...hero.children].map(node=>node.className.split(' ')[0]);
       return {
         heroChildren:ids,
@@ -165,10 +175,9 @@ async function run(){
         menuButtons:[...document.querySelectorAll('.today-actions > button')].map(button=>button.textContent.trim()),
         menuLabel:document.querySelector('.today-actions')?.getAttribute('aria-label'),
         menuRole:document.querySelector('.today-actions')?.tagName,
-        feedHoldsTabs:Boolean(feedColumn&&tabs&&feedColumn.contains(tabs)),
-        feedHoldsDeck:Boolean(feedColumn&&deck&&feedColumn.contains(deck)),
-        feedHoldsCards:Boolean(feedColumn&&cards&&feedColumn.contains(cards)),
-        tabsAboveDeck:Boolean(tabs&&deck&&tabs.getBoundingClientRect().bottom<=deck.getBoundingClientRect().top+1),
+        assessmentsPresent:Boolean(feedColumn?.querySelector('#assessments')),
+        oldTabsPresent:Boolean(document.querySelector('.feed-tabs')),
+        todayHoldsDeck:Boolean(document.querySelector('.today-page #today-deck')),
       };
     });
     assert.deepEqual(structure.heroChildren,['letter-copy','today-actions'],'the question and the menu are the hero children');
@@ -177,12 +186,17 @@ async function run(){
     assert.deepEqual(structure.menuButtons,['지난 질문','이 질문 어때요?','내 주변'],'the three shortcuts keep their names');
     assert.equal(structure.menuLabel,'바로가기 메뉴');
     assert.equal(structure.menuRole,'NAV');
-    for(const key of ['feedHoldsTabs','feedHoldsDeck','feedHoldsCards','tabsAboveDeck']){
-      assert.equal(structure[key],true,'the answers box wraps '+key);
-    }
+    assert.equal(structure.assessmentsPresent,true,'Today contains the assessment hub');
+    assert.equal(structure.oldTabsPresent,false,'the duplicate upper tab strip is removed');
+    assert.equal(structure.todayHoldsDeck,false,'the answer deck belongs to Harmony');
 
     await page.locator('.balance-choice').first().click();
     await page.locator('.balance-results').waitFor();
+    await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'울림',exact:true}).click();
+    await page.locator('#today-slide-tab-today').click();
+    await page.locator('.harmony-page #answers .cardgrid').waitFor();
+    assert.equal(await page.locator('.harmony-page .today-feed-col #today-deck').count(),1);
+    assert.equal(await page.getByRole('heading',{name:'울림',exact:true}).count(),1);
     await page.waitForTimeout(500);
 
     // ----- one painted colour per width, no overflow, no overlap -----
@@ -191,14 +205,14 @@ async function run(){
       await page.setViewportSize({width,height:viewports[width]});
       await page.waitForTimeout(150);
       await page.evaluate(()=>window.scrollTo(0,0));
-      const box=await page.evaluate(readBoxes);
+      const box=await readPageBoxes(page);
       assert.ok(box.scroll<=box.client+1,'the three boxes never overflow sideways at '+width+'px: '+JSON.stringify({scroll:box.scroll,client:box.client}));
       for(const name of ['question','menu','answers']){
         assert.ok(box[name],'the '+name+' box is on screen at '+width+'px');
         assert.ok(box[name].left>=-1&&box[name].right<=box.client+1,'the '+name+' box fits at '+width+'px');
       }
       assert.ok(box.question.bottom<=box.menu.top+1,'the menu starts under the question box at '+width+'px');
-      assert.ok(box.menu.bottom<=box.answers.top+1,'the answers box starts under the menu at '+width+'px');
+      assert.ok(box.menu.bottom<=box.assessments.top+1,'the assessment box starts under the menu at '+width+'px');
       assert.ok(box.menu.height>=48,'the menu keeps a full touch row at '+width+'px: '+box.menu.height);
       assert.ok(box.answers.height>=box.question.height/4,'the answers box holds its cards at '+width+'px');
       await page.screenshot({path:path.join(artifacts,'boxes-'+width+'.png'),animations:'disabled'});
@@ -210,7 +224,7 @@ async function run(){
     for(const theme of THEMES){
       await page.evaluate(key=>{const root=document.documentElement;root.dataset.worldTheme=key;delete root.dataset.worldWeather;},theme);
       await page.waitForTimeout(45);
-      const box=await page.evaluate(readBoxes);
+      const box=await readPageBoxes(page);
       for(const name of ['question','menu','answers']){
         assert.notEqual(box[name].background,'rgba(0, 0, 0, 0)','the '+name+' box paints a tint under '+theme);
         assert.ok(box[name].luminance>0.84,'the '+name+' box stays a very light paper under '+theme+': '+box[name].background);
@@ -235,13 +249,13 @@ async function run(){
       const plain=await page.evaluate(async name=>{
         const root=document.documentElement;root.dataset.worldTheme=name;delete root.dataset.worldWeather;
         await new Promise(done=>requestAnimationFrame(done));
-        return getComputedStyle(document.querySelector('.today-feed-col')).backgroundColor;
+        return getComputedStyle(document.querySelector('.harmony-page .today-feed-col')).backgroundColor;
       },season);
       for(const weather of ['rain','snow']){
         const wet=await page.evaluate(async ([name,kind])=>{
           const root=document.documentElement;root.dataset.worldTheme=name;root.dataset.worldWeather=kind;
           await new Promise(done=>requestAnimationFrame(done));
-          return getComputedStyle(document.querySelector('.today-feed-col')).backgroundColor;
+          return getComputedStyle(document.querySelector('.harmony-page .today-feed-col')).backgroundColor;
         },[season,weather]);
         assert.notEqual(wet,plain,weather+' repaints the answers box in '+season);
       }
@@ -258,7 +272,7 @@ async function run(){
       const fit=await page.evaluate(name=>{
         const deck=document.getElementById('today-deck');
         const slide=document.getElementById('today-slide-'+name);
-        const box=document.querySelector('.today-feed-col').getBoundingClientRect();
+        const box=document.querySelector('.harmony-page .today-feed-col').getBoundingClientRect();
         return {deck:Math.round(deck.getBoundingClientRect().height),slide:Math.round(slide.getBoundingClientRect().height),
           box:Math.round(box.height),gap:Math.round(box.bottom-deck.getBoundingClientRect().bottom)};
       },tab);
@@ -272,7 +286,7 @@ async function run(){
       await page.setViewportSize({width,height});
       await page.waitForTimeout(150);
       await page.evaluate(()=>window.scrollTo(0,0));
-      const box=await page.evaluate(readBoxes);
+      const box=await readPageBoxes(page);
       assert.ok(box.question.right-box.question.left<=440,'the column keeps its reading measure at '+width+'px');
       assert.ok(box.menu.height>=48,'the menu still reads as a row at '+width+'px');
       await page.screenshot({path:path.join(artifacts,'boxes-'+width+'-winter.png'),animations:'disabled'});

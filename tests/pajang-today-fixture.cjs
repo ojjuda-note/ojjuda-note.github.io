@@ -32,7 +32,7 @@ function program(){
 
 async function fixture(t,options={}){
   const dom=new JSDOM('<!doctype html><div id="root"></div>',
-    {url:'https://match.test/features/pajang/station.html',runScripts:'outside-only',pretendToBeVisual:true});
+    {url:options.url??'https://match.test/features/pajang/station.html'+(options.hash??''),runScripts:'outside-only',pretendToBeVisual:true});
   const w=dom.window;
   w.scrollTo=()=>{};
   w.HTMLElement.prototype.scrollTo=()=>{};
@@ -180,7 +180,7 @@ async function fixture(t,options={}){
   w.OjjudaGetClient=async()=>db;
   w.eval(await program());
   t.after(()=>{w.unmountStationApp();w.close();});
-  await wait(()=>w.document.querySelector('.match-board'));
+  await wait(()=>w.document.querySelector('.station-nav [aria-current="page"]'));
   const cards=()=>[...w.document.querySelectorAll('#matches .matchcard')];
   return {w,cards,calls,state,unknown,
     assessmentMatchCalls:()=>calls.filter(call=>call.name==='pajang_assessment_matches'),

@@ -131,6 +131,7 @@ async function fixture(t, {mode='station', body='기존 답변', chat=false, set
               return respond(state.server);
             }
             if (name === 'pajang_member') return {data:copy(args.p_action === 'thread' ? state.messages : state.server),error:null};
+            if (name === 'pajang_assessments') return {data:{catalog:[],results:[],intro:null},error:null};
             if (name === 'pajang_profile_preferences') return {data:{person:args.p_peer || me.id,preferences:copy(state.preferences),version:state.preferencesVersion},error:null};
             if (name === 'pajang_discovery_feed') return {data:{items:[{...peer,peer:peer.id,day:state.server.day,slot:'am',at:1,question:state.server.question.q[0],own:false,sent:false,received:false}],nextCursor:null,total:1,remaining:state.server.remaining},error:null};
             if (name === 'pajang_profile_details' && args.p_action === 'mine') return {data:{...copy(state.exchange),
@@ -193,7 +194,7 @@ test('input limits count saved masks and Unicode code points without changing th
 });
 
 async function openPublicProfile(f) {
-  f.q('nav [aria-label="내 파장"]').click(); await wait(() => f.button('내 프로필 수정'));
+  f.q('nav [aria-label="내파장"]').click(); await wait(() => f.button('내 프로필 수정'));
   f.button('내 프로필 수정').click();
   await wait(() => f.q('.unified-profile-editor .profile-intent-field') && !f.q('.exchange-editor .primary').disabled);
 }

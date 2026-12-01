@@ -78,15 +78,14 @@ async function fixture(t,{intro=null,maskBody=body=>body}={}){
   w.stationState=state;w.OjjudaGetClient=async()=>db;w.eval(await program());
   t.after(()=>{w.unmountStationApp();w.close();});
   const select=selector=>w.document.querySelector(selector);
-  const tab=label=>[...w.document.querySelectorAll('.feed-tabs [role=tab]')].find(button=>button.textContent===label);
-  const openIntro=async()=>{const button=tab('성향검사');assert.ok(button,'the assessment hub tab should render');button.click();
-    await wait(()=>select('.assessment-intro'));select('.assessment-intro').open=true;await turn();};
+  const openIntro=async()=>{await wait(()=>select('.assessment-intro'));
+    select('.assessment-intro').open=true;await turn();};
   const type=(field,value)=>{
     const setter=Object.getOwnPropertyDescriptor(w.HTMLTextAreaElement.prototype,'value').set;
     setter.call(field,value);field.dispatchEvent(new w.Event('input',{bubbles:true}));
   };
   await wait(()=>select('.balance-hero'));
-  return {w,state,calls,unknown,tab,openIntro,type,select,
+  return {w,state,calls,unknown,openIntro,type,select,
     introCalls:name=>calls.filter(call=>call.name===name),
     mine:()=>intros.get(state.me.id)??null,setHandler:value=>{handler=value;},
     async switchMember(id,body){
@@ -95,17 +94,14 @@ async function fixture(t,{intro=null,maskBody=body=>body}={}){
     }};
 }
 
-test('the 성향검사 hub loads lazily and preserves the existing introduction without the retired community board',async t=>{
+test('today opens the assessment hub directly and preserves the existing introduction without the retired community board',async t=>{
   const body='예전에 남긴 소개예요.\n책과 산책, ❤️❤️도 그대로 남겨요.';
   const f=await fixture(t,{intro:{body,updatedAt:'2026-11-30T00:00:00+00:00'}});
-  const tabs=[...f.w.document.querySelectorAll('.feed-tabs [role=tab]')];
-  assert.deepEqual(tabs.map(button=>button.textContent),['모두의 선택','성향검사']);
-  assert.equal(tabs[0].getAttribute('aria-selected'),'true');
-  assert.equal(f.introCalls('pajang_assessments').length,0,'private state waits for the assessment tab');
   await f.openIntro();
-  assert.equal(f.select('#feed-panel-balance').hidden,true);
-  assert.equal(f.select('#feed-panel-intro').hidden,false);
-  assert.equal(f.tab('성향검사').getAttribute('aria-selected'),'true');
+  assert.equal(f.select('.feed-tabs'),null);
+  assert.equal(f.select('.today-page').hidden,false);
+  assert.equal(f.select('.today-page .today-pager'),null);
+  assert.equal(f.introCalls('pajang_assessments').length,1,'private state loads in the today hub');
   assert.equal(f.select('.assessment-intro summary').textContent,'짧은 소개 수정');
   assert.equal(f.select('#assessment-intro-body').value,body);
   assert.deepEqual(f.introCalls('pajang_assessments')[0].args,{});
