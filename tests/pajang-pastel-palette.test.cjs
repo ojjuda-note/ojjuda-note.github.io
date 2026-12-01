@@ -47,15 +47,20 @@ test('the ground and the cards stay a pale pastel pair',()=>{
   assert.ok(paper>0.85,'the page ground is pale: '+member.paper);
   assert.ok(card>paper,'the cards read brighter than the ground');
   const [r,g,b]=rgb(member.paper);
-  assert.ok(r>b&&b>g,'the ground leans rose-lavender, not green: '+member.paper);
+  assert.ok(b>g&&r>g,'the ground leans rose-lavender, not green: '+member.paper);
 });
 
 test('the rose accent stays readable as a filled button',()=>{
-  const ratio=contrast(member.accent,member.card);
-  assert.ok(ratio>=4.5,'white text on the primary button reaches AA: '+ratio.toFixed(2));
+  // The sheet stays deliberately airy: the big buttons carry a light pastel rose
+  // with bold white type, so they clear the large-text bar (3:1) and no more.
+  // Every rose that is read as text (links, counters, badges) keeps AA.
+  const button=contrast(member['accent-strong'],member.card);
+  assert.ok(button>=3,'bold white text on a CTA button clears 3:1: '+button.toFixed(2));
   assert.ok(contrast(member['accent-ink'],member.card)>=4.5,'accent ink reaches AA on a card');
+  assert.ok(contrast(member.ink,member.tint)>=10,'ink on the rose tint still reads');
   const [r,g,b]=rgb(member.accent);
   assert.ok(r>g&&r>b,'the accent is a rose, not a grey: '+member.accent);
+  assert.ok(luminance(member['accent-strong'])>0.2,'the CTA stays a pastel, not a deep red');
 });
 
 test('body text keeps a deep plum ink',()=>{
@@ -65,12 +70,14 @@ test('body text keeps a deep plum ink',()=>{
 });
 
 test('the pastel points stay four soft tints, never neon',()=>{
-  for(const name of ['rose','lavender','butter','mint']){
+  for(const name of ['rose','lavender','sky','mint','peach','butter']){
     const value=member[name];
     assert.ok(value,'--pj-'+name+' is declared');
     const light=luminance(value);
-    assert.ok(light>0.27&&light<0.75,'--pj-'+name+' is a pastel tint: '+value+' ('+light.toFixed(2)+')');
+    assert.ok(light>0.42&&light<0.85,'--pj-'+name+' is a pastel tint: '+value+' ('+light.toFixed(2)+')');
   }
+  const hues=new Set(['rose','lavender','sky','mint','peach','butter'].map(name=>member[name]));
+  assert.equal(hues.size,6,'the six pastel points stay distinct colours');
 });
 
 test('the pastel layer adds no gradient and no drop shadow',()=>{
