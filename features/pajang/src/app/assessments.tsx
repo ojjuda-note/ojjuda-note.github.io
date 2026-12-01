@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from "react";
 import type {Station} from "../lib/station";
-import {assessmentRpc,assessmentError,assessmentDate,assessmentNumber,assessmentTypeSummary,type AssessmentDefinition,type AssessmentResult,type AssessmentState,type AssessmentPeer} from "../lib/assessments";
+import {assessmentRpc,assessmentError,assessmentDate,assessmentNumber,assessmentTypeSummary,assessmentTypeCodes,assessmentSelectedType,type AssessmentDefinition,type AssessmentResult,type AssessmentState,type AssessmentPeer} from "../lib/assessments";
 import {I} from "./icons";
 import {MatchSummary} from "./match";
 import {maskedTextLength,textInputMaxLength} from "../../../../shared/content/text-length.mjs";
@@ -31,6 +31,7 @@ function Source({test}:{test:AssessmentDefinition}){
   return <details className="assessment-source"><summary>검사 출처와 채점 안내</summary>
     <p><a href={test.source.url} target="_blank" rel="noopener noreferrer">{test.source.name}</a></p>
     <p>{test.source.translationNote}</p><p>{test.interpretation?.note}</p>
+    {test.id==="ipip_type_40"&&test.version===1&&<p>16유형 추천은 유형 조합표를 참고한 파장 기준으로 계산해요. 관계의 성공을 예측하는 점수는 아니에요.</p>}
     {hasReadingCopy(test)&&<p>질문과 선택지의 뜻은 유지하면서 한국어 표현을 쉽게 다듬었어요.{test.clinical?" 마음 건강 문항은 원문을 그대로 보여주고, 필요한 곳에 쉬운 풀이를 붙였어요.":""}</p>}
     <p><a href={test.source.licenseUrl} target="_blank" rel="noopener noreferrer">{test.source.license}</a></p>
     {test.interpretation?.sourceUrl&&test.interpretation.sourceUrl!==test.source.url&&<a href={test.interpretation.sourceUrl} target="_blank" rel="noopener noreferrer">원래 채점·해석 기준</a>}
@@ -38,6 +39,7 @@ function Source({test}:{test:AssessmentDefinition}){
 }
 
 export function AssessmentScores({test,result}:{test:Pick<AssessmentDefinition,"dimensions"|"clinical"|"interpretation"|"typeProfile">;result:AssessmentResult}){
+  if(result.inputMethod==="self_selected")return <div className="assessment-scores"><section className="assessment-type-profile" aria-label="직접 선택한 MBTI"><span className="assessment-eyebrow">직접 선택한 MBTI</span><h4>{assessmentSelectedType(result)??"유형을 확인해 주세요"}</h4><p>본인이 직접 선택한 유형이에요.</p></section></div>;
   const type=assessmentTypeSummary(test,result);
   return <div className="assessment-scores">{type&&<section className="assessment-type-profile" aria-label="16유형 성향 요약">
     <span className="assessment-eyebrow">이번 응답의 유형 요약</span><h4>{type.code}</h4>
@@ -66,10 +68,14 @@ function SafetyNote({test,result}:{test:AssessmentDefinition;result:AssessmentRe
   </aside>;
 }
 
-function Questionnaire({test,person,onSaved,onCancel}:{test:AssessmentDefinition;person:string;onSaved:(result:AssessmentResult)=>void;onCancel:()=>void}){
-  const [step,setStep]=useState(-1),[answers,setAnswers]=useState<Record<string,number>>({});
+function Questionnaire({test,person,previous,startWithQuestions=false,onSaved,onCancel,onReload}:{test:AssessmentDefinition;person:string;previous?:AssessmentResult;startWithQuestions?:boolean;onSaved:(result:AssessmentResult)=>void;onCancel:()=>void;onReload:()=>void}){
+  const [step,setStep]=useState(startWithQuestions?0:-1),[answers,setAnswers]=useState<Record<string,number>>({});
   const [consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");
   const [exit,setExit]=useState(false);const heading=useRef<HTMLHeadingElement>(null),alive=useRef(true),lock=useRef(false);
+  const canSelectType=test.id==="ipip_type_40"&&test.version===1&&!test.clinical&&!test.sensitive&&!test.adult;
+  const selectionRevision=useRef(previous?.revision??0);
+  const [selectedType,setSelectedType]=useState(()=>{const code=assessmentSelectedType(previous)??(previous?assessmentTypeSummary(test,previous)?.code:undefined);return assessmentTypeCodes.some(type=>type===code)?code!:"";});
+  const [selectionConflict,setSelectionConflict]=useState(false);
   useEffect(()=>()=>{alive.current=false;},[]);
   useEffect(()=>{
     const title=heading.current;if(!title)return;
@@ -103,7 +109,7 @@ function Questionnaire({test,person,onSaved,onCancel}:{test:AssessmentDefinition
   const complete=required.every(item=>Number.isInteger(answers[item.id]));
   const completed=required.filter(item=>Number.isInteger(answers[item.id])).length;
   async function finish(){
-    if(lock.current||!complete||(requiresConsent&&!consent))return;
+    if(lock.current||test.enabled===false||!complete||(requiresConsent&&!consent))return;
     lock.current=true;setBusy(true);setError("");
     try{
       const result=await assessmentRpc<AssessmentResult>("pajang_assessment_save",{p_person:person,p_test:test.id,p_version:test.version,p_answers:answers,p_sensitive_consent:consent});
@@ -111,8 +117,18 @@ function Questionnaire({test,person,onSaved,onCancel}:{test:AssessmentDefinition
     }catch(cause){if(alive.current)setError(assessmentError(cause));}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   }
+  async function selectType(){
+    if(lock.current||!canSelectType||test.enabled===false||!assessmentTypeCodes.some(code=>code===selectedType))return;
+    lock.current=true;setBusy(true);setError("");setSelectionConflict(false);
+    try{
+      const next=await assessmentRpc<AssessmentResult>("pajang_assessment_type_select",{p_person:person,p_type:selectedType,p_revision:selectionRevision.current});
+      if(!next||assessmentSelectedType(next)!==selectedType||next.shared!==false||!Array.isArray(next.scores)||next.scores.length!==0||!Number.isInteger(next.revision)||next.revision<=selectionRevision.current)throw new Error("선택한 MBTI를 확인하지 못했어요. 목록을 다시 확인해 주세요.");
+      if(alive.current)onSaved(next);
+    }catch(cause){if(alive.current){setError(assessmentError(cause));setSelectionConflict(typeof cause==="object"&&cause!==null&&"code" in cause&&cause.code==="40001");}}
+    finally{lock.current=false;if(alive.current)setBusy(false);}
+  }
   if(step<0)return <section className="assessment-introduction">
-    <button type="button" className="textbtn" onClick={onCancel}><I n="back" s={14}/>검사 목록</button>
+    <button type="button" className="textbtn" disabled={busy} onClick={onCancel}><I n="back" s={14}/>검사 목록</button>
     <AssessmentArtwork test={test}/>
     <span className="assessment-eyebrow">{test.clinical?"마음 건강 · 나만 보기":test.adult?"성인 관계 취향 · 선택 참여":test.category}</span>
     <h3 ref={heading} tabIndex={-1}>{test.title}</h3><p className="assessment-description">{readingDescription(test)}</p>
@@ -121,7 +137,12 @@ function Questionnaire({test,person,onSaved,onCancel}:{test:AssessmentDefinition
     {test.clinical&&<p className="assessment-private-note">지금의 마음 상태를 살펴보는 검사예요. 전문가의 진단을 대신하지 않아요. 답변과 결과는 본인만 볼 수 있고, 사람을 추천할 때도 사용하지 않아요.</p>}
     {test.adult&&<p className="assessment-private-note">만 19세 이상 성인이 서로 동의한 관계에서의 취향을 살펴보는 검사예요. 구체적인 성인 취향 문항이 포함돼요. 결과는 행동에 대한 동의나 권유를 뜻하지 않아요.</p>}
     {requiresConsent&&<label className="checkrow assessment-consent"><input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)}/><span>선택한 검사 답변과 결과{test.clinical?"(건강정보)":test.sensitiveLabel?"("+test.sensitiveLabel+")":""}를 내 결과 확인을 위해 저장하는 데 동의해요. 삭제하거나 회원탈퇴할 때 지워지며, 동의하지 않아도 다른 파장 기능을 이용할 수 있어요.</span></label>}
-    <button type="button" className="primary" disabled={requiresConsent&&!consent} onClick={()=>setStep(0)}>검사 시작</button>
+    <button type="button" className="primary" disabled={busy||test.enabled===false||requiresConsent&&!consent} onClick={()=>{setError("");setStep(0);}}>검사 시작</button>
+    {canSelectType&&<div className="assessment-type-select">
+      <div className="assessment-type-select-row"><select aria-label="내 MBTI 선택" value={selectedType} disabled={busy||test.enabled===false} onChange={event=>{setSelectedType(event.target.value);setError("");setSelectionConflict(false);}}><option value="">내 MBTI 선택</option>{assessmentTypeCodes.map(code=><option key={code} value={code}>{code}</option>)}</select><button type="button" className="secondary" disabled={busy||test.enabled===false||!assessmentTypeCodes.some(code=>code===selectedType)} onClick={()=>void selectType()}>{busy?"저장 중…":"확인"}</button></div>
+      {selectionRevision.current>0&&<p className="assessment-type-select-note">확인하면 기존 결과를 바꾸고 나만 보기로 저장해요. 공개하려면 다시 동의해 주세요.</p>}
+      {error&&<p className="notice" role="alert">{error}{selectionConflict&&<button type="button" className="textbtn" onClick={onReload}>목록 새로 확인</button>}</p>}
+    </div>}
     <Source test={test}/>
   </section>;
   return <section className="assessment-questionnaire" aria-label={test.title}>
@@ -144,8 +165,9 @@ function Questionnaire({test,person,onSaved,onCancel}:{test:AssessmentDefinition
   </section>;
 }
 
-function Result({test,result,person,onChanged,onRetake,onBack}:{test:AssessmentDefinition;result:AssessmentResult;person:string;onChanged:(next:AssessmentResult|null)=>void;onRetake:()=>void;onBack:()=>void}){
+function Result({test,result,person,onChanged,onRetake,onTypeChange,onBack}:{test:AssessmentDefinition;result:AssessmentResult;person:string;onChanged:(next:AssessmentResult|null)=>void;onRetake:()=>void;onTypeChange:()=>void;onBack:()=>void}){
   const [action,setAction]=useState<"share"|"delete"|null>(null),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");
+  const selfSelected=result.inputMethod==="self_selected";
   const alive=useRef(true),lock=useRef(false);useEffect(()=>()=>{alive.current=false;},[]);
   async function mutate(kind:"share"|"delete",share=false){
     if(lock.current)return;lock.current=true;setBusy(true);setError("");
@@ -158,22 +180,23 @@ function Result({test,result,person,onChanged,onRetake,onBack}:{test:AssessmentD
   }
   return <section className="assessment-result">
     <button type="button" className="textbtn" disabled={busy} onClick={onBack}><I n="back" s={14}/>검사 목록</button>
-    <div className="assessment-result-title"><div><span className="assessment-eyebrow">내 검사 결과</span><h3>{test.title}</h3></div><span className={"assessment-privacy "+(result.shared&&!test.clinical?"is-shared":"")}>{result.shared&&!test.clinical?(test.enabled===false?"공개 일시 중단":"공개 중"):"나만 보기"}</span></div>
+    <div className="assessment-result-title"><div><span className="assessment-eyebrow">{selfSelected?"내 성향":"내 검사 결과"}</span><h3>{selfSelected?"내 MBTI":test.title}</h3></div><span className={"assessment-privacy "+(result.shared&&!test.clinical?"is-shared":"")}>{result.shared&&!test.clinical?(test.enabled===false?"공개 일시 중단":"공개 중"):"나만 보기"}</span></div>
     <p className="assessment-result-date">{assessmentDate(result.updatedAt)} 최근 변경{result.sharedUntil&&!test.clinical&&result.shared?" · "+assessmentDate(result.sharedUntil)+"까지 공개":""}</p>
     <SafetyNote test={test} result={result}/><AssessmentScores test={test} result={result}/>
-    {test.clinical?<p className="assessment-private-note">진단 결과가 아니에요. 증상이 계속되거나 일상생활이 힘들다면 정신건강 전문가와 상담해 주세요. 이 검사 결과는 본인만 볼 수 있어요.</p>:<p className="assessment-result-note">점수는 답변 경향을 보여줘요. 사람의 좋고 나쁨이나 관계의 성공을 뜻하지 않아요.</p>}
+    {test.clinical?<p className="assessment-private-note">진단 결과가 아니에요. 증상이 계속되거나 일상생활이 힘들다면 정신건강 전문가와 상담해 주세요. 이 검사 결과는 본인만 볼 수 있어요.</p>:!selfSelected&&<p className="assessment-result-note">점수는 답변 경향을 보여줘요. 사람의 좋고 나쁨이나 관계의 성공을 뜻하지 않아요.</p>}
     <div className="assessment-result-actions">
       {!test.clinical&&<button type="button" className={result.shared?"secondary":"primary"} disabled={busy||test.enabled===false&&!result.shared} onClick={()=>result.shared?void mutate("share",false):setAction("share")}>{result.shared?"비공개로 바꾸기":"공개하고 추천받기"}</button>}
-      <button type="button" className="secondary" disabled={busy||test.enabled===false} onClick={onRetake}>다시 검사</button><button type="button" className="textbtn" disabled={busy} onClick={()=>setAction("delete")}>결과 삭제</button>
+      {selfSelected&&<button type="button" className="secondary" disabled={busy||test.enabled===false} onClick={onTypeChange}>유형 변경</button>}
+      <button type="button" className="secondary" disabled={busy||test.enabled===false} onClick={onRetake}>{selfSelected?"질문으로 검사":"다시 검사"}</button><button type="button" className="textbtn" disabled={busy} onClick={()=>setAction("delete")}>결과 삭제</button>
     </div>
-    {action==="share"&&<div className="assessment-confirm" role="group" aria-label="검사 결과 공개 동의"><p>선택한 검사 결과{test.sensitiveLabel?"("+test.sensitiveLabel+")":""}를 365일 동안 파장 성인 회원에게 공개하고 성향 추천에 사용할까요? 문항별 답변은 공개하지 않아요.</p>
+    {action==="share"&&<div className="assessment-confirm" role="group" aria-label={selfSelected?"MBTI 유형 공개 동의":"검사 결과 공개 동의"}><p>{selfSelected?"직접 선택한 MBTI 유형을 365일 동안 파장 성인 회원에게 공개하고 성향 추천에 사용할까요?":<>선택한 검사 결과{test.sensitiveLabel?"("+test.sensitiveLabel+")":""}를 365일 동안 파장 성인 회원에게 공개하고 성향 추천에 사용할까요? 문항별 답변은 공개하지 않아요.</>}</p>
       {test.matching?.mode==="reciprocal"&&<p>추천에서는 나의 주도 역할 선호와 상대의 수용 역할 선호를 양쪽으로 비교해요. 관계의 성공이나 개별 행동의 동의를 판단하는 점수는 아니에요.</p>}
-      <label className="checkrow"><input type="checkbox" checked={consent} disabled={busy} onChange={event=>setConsent(event.target.checked)}/><span>{test.sensitiveLabel?test.sensitiveLabel+"를 포함한 ":""}이 검사 결과의 공개와 추천 이용에 동의해요.</span></label>
+      <label className="checkrow"><input type="checkbox" checked={consent} disabled={busy} onChange={event=>setConsent(event.target.checked)}/><span>{selfSelected?"이 MBTI 유형의 공개와 추천 이용에 동의해요.":<>{test.sensitiveLabel?test.sensitiveLabel+"를 포함한 ":""}이 검사 결과의 공개와 추천 이용에 동의해요.</>}</span></label>
       <button type="button" className="primary" disabled={!consent||busy} onClick={()=>void mutate("share",true)}>공개하기</button><button className="textbtn" type="button" disabled={busy} onClick={()=>{setAction(null);setConsent(false);}}>취소</button>
     </div>}
-    {action==="delete"&&<div className="assessment-confirm" role="group" aria-label="검사 결과 삭제 확인"><p>이 검사의 답변과 결과를 삭제할까요? 공개된 결과와 추천에서도 사라져요.</p><button type="button" className="secondary" disabled={busy} onClick={()=>void mutate("delete")}>삭제하기</button><button type="button" className="textbtn" disabled={busy} onClick={()=>setAction(null)}>취소</button></div>}
+    {action==="delete"&&<div className="assessment-confirm" role="group" aria-label={selfSelected?"MBTI 유형 삭제 확인":"검사 결과 삭제 확인"}><p>{selfSelected?"직접 선택한 MBTI 유형을 삭제할까요? 공개 프로필과 추천에서도 사라져요.":"이 검사의 답변과 결과를 삭제할까요? 공개된 결과와 추천에서도 사라져요."}</p><button type="button" className="secondary" disabled={busy} onClick={()=>void mutate("delete")}>삭제하기</button><button type="button" className="textbtn" disabled={busy} onClick={()=>setAction(null)}>취소</button></div>}
     {error&&<p role="alert" className="notice">{error}<button type="button" onClick={onBack}>목록 새로 확인</button></p>}
-    <Source test={test}/>
+    {!selfSelected&&<Source test={test}/>}
   </section>;
 }
 
@@ -207,8 +230,9 @@ function ShortIntro({mine,person,onSaved,onToast}:{person:string;mine:Assessment
 export function AssessmentHub({station,active,revision,onToast,onChanged,onMatches}:{station:Station;active:boolean;revision:number;onToast:(text:string)=>void;onChanged:()=>void;onMatches:()=>void}){
   const [state,setState]=useState<AssessmentState|null>(null),[error,setError]=useState("");
   const [loading,setLoading]=useState(false),[refresh,setRefresh]=useState(0),[category,setCategory]=useState<AssessmentCategory>("personality");
-  const [selected,setSelected]=useState<{id:string;version:number;mode:"test"|"result"}|null>(null);
+  const [selected,setSelected]=useState<{id:string;version:number;mode:"test"|"result";startWithQuestions?:boolean}|null>(null);
   const request=useRef(0);const person=station.me?.id??"";const previousPerson=useRef(person);
+  const owner=useRef(person);owner.current=person;
   const categoryHost=useRef<HTMLDivElement|null>(null),categoryPanel=useRef<HTMLDivElement|null>(null),categoryControls=useRef<HTMLDivElement|null>(null);
   const categorySwipe=useRef<ReturnType<typeof attachHorizontalSwipe>|null>(null),scrollCategory=useRef(false);
   useEffect(()=>{
@@ -265,13 +289,14 @@ export function AssessmentHub({station,active,revision,onToast,onChanged,onMatch
     return()=>window.cancelAnimationFrame(frame);
   },[currentCategory,person,active,browsing]);
   function update(next:AssessmentResult|null){
+    if(owner.current!==person)return;
     setState(previous=>previous?{...previous,results:[...previous.results.filter(item=>item.testId!==test?.id),...(next?[next]:[])]}:previous);
-    if(!next){setSelected(null);onToast("검사 답변과 결과를 삭제했어요.");}
+    if(!next){setSelected(null);onToast(result?.inputMethod==="self_selected"?"선택한 MBTI 유형을 삭제했어요.":"검사 답변과 결과를 삭제했어요.");}
     onChanged();reload();
   }
   if(!person)return <div className="empty"><h3>프로필을 만들고 검사를 시작해 보세요.</h3></div>;
-  if(test&&selected?.mode==="test")return <Questionnaire key={person+test.id+test.version} test={test} person={person} onCancel={()=>setSelected(null)} onSaved={next=>{update(next);setSelected({id:test.id,version:test.version,mode:"result"});onToast("검사 결과를 나만 보기로 저장했어요.");}}/>;
-  if(test&&result&&selected?.mode==="result")return <Result key={person+test.id+result.revision} test={test} result={result} person={person} onChanged={update} onRetake={()=>setSelected({...selected,mode:"test"})} onBack={()=>{setSelected(null);reload();}}/>;
+  if(test&&selected?.mode==="test")return <Questionnaire key={person+test.id+test.version} test={test} person={person} previous={result} startWithQuestions={selected.startWithQuestions} onCancel={()=>setSelected(null)} onReload={()=>{setSelected(null);reload();}} onSaved={next=>{if(owner.current!==person)return;update(next);setSelected({id:test.id,version:test.version,mode:"result"});onToast(next.inputMethod==="self_selected"?"MBTI 유형을 나만 보기로 저장했어요.":"검사 결과를 나만 보기로 저장했어요.");}}/>;
+  if(test&&result&&selected?.mode==="result")return <Result key={person+test.id+result.revision} test={test} result={result} person={person} onChanged={update} onRetake={()=>setSelected({...selected,mode:"test",startWithQuestions:result.inputMethod==="self_selected"})} onTypeChange={()=>setSelected({...selected,mode:"test",startWithQuestions:false})} onBack={()=>{setSelected(null);reload();}}/>;
   const catalog=(state?.catalog.filter(item=>currentCategory==="results"?state.results.some(row=>row.testId===item.id&&row.version===item.version):assessmentCategory(item)===currentCategory)??[]).sort((a,b)=>Number(!!b.typeProfile)-Number(!!a.typeProfile));
   return <section className="assessment-hub" aria-label="성향검사">
     <div className="assessment-hub-heading"><div><span className="assessment-eyebrow">PAJANG · DISCOVER YOU</span><h2>성향검사</h2></div><span className="assessment-hub-symbol" aria-hidden="true"><I n="wave" s={30}/></span></div>
@@ -287,7 +312,7 @@ export function AssessmentHub({station,active,revision,onToast,onChanged,onMatch
     {currentCategory==="clinical"&&<p className="assessment-private-note">마음 건강 검사 결과는 본인만 볼 수 있어요. 회원 추천이나 공개 프로필에는 사용하지 않아요.</p>}
     {error&&<p className="notice" role="alert">{error}<button type="button" onClick={reload}>다시 시도</button></p>}
     {loading&&!state?<p className="assessment-loading" role="status">검사를 불러오고 있어요…</p>:null}
-    <div className="assessment-grid">{catalog.map(item=>{const saved=state?.results.find(row=>row.testId===item.id&&row.version===item.version);const count=item.questions.filter(question=>question.required!==false).length;return <article className={"assessment-card"+(item.typeProfile?" assessment-card-featured":"")} key={item.id+item.version}>
+    <div className="assessment-grid">{catalog.map(item=>{const saved=state?.results.find(row=>row.testId===item.id&&row.version===item.version);const count=item.questions.filter(question=>question.required!==false).length;return <article className="assessment-card" key={item.id+item.version}>
       <AssessmentArtwork test={item}/><div className="assessment-card-body">
       <div className="assessment-card-top"><span className="assessment-category-label">{item.category}</span>{saved&&<span className="assessment-privacy">{saved.shared&&!item.clinical?(item.enabled===false?"공개 일시 중단":"공개 중"):"결과 있음"}</span>}</div>
       <h3>{item.title}</h3><div className="assessment-card-meta"><span>{count}문항</span><span>약 {Math.max(2,Math.ceil(count/7))}분</span>{item.clinical&&<span>나만 보기</span>}</div>
@@ -307,9 +332,10 @@ export function PeerAssessments({person,viewer,revision=0}:{person:string;viewer
   useEffect(()=>{let alive=true;setState(null);setError("");void assessmentRpc<AssessmentPeer>("pajang_assessment_peer",{p_peer:person}).then(next=>{if(alive)setState(next);}).catch(cause=>{if(alive)setError(assessmentError(cause));});return()=>{alive=false;};},[person,viewer,revision,reload]);
   if(error)return <p className="assessment-peer-error">공개 성향을 불러오지 못했어요. <button className="textbtn" onClick={()=>setReload(value=>value+1)}>다시 시도</button></p>;
   if(!state)return null;
+  const comparison=state.comparison?.filter(item=>item.scores.length>0)??[];
   return <section className="assessment-peer" aria-label="공개 성향과 비교">{state.match&&<MatchSummary value={state.match}/>}<h3>공개한 성향</h3>
     {state.intro?.body&&<p className="assessment-peer-intro">{state.intro.body}</p>}
-    {!state.results.length?<p className="preference-help">아직 공개한 검사 결과가 없어요.</p>:state.results.filter(row=>row.clinical!==true).map(row=>{const definition=state.catalog?.find(item=>item.id===row.testId&&item.version===row.version);return <details key={row.testId} className="assessment-peer-test"><summary>{definition?.title??row.title??row.scores.map(score=>score.label).join(" · ")}</summary><AssessmentScores test={definition??{dimensions:row.dimensions??[],clinical:false,typeProfile:row.typeProfile}} result={row}/>{row.source&&<p className="assessment-source"><a href={row.source.url} target="_blank" rel="noopener noreferrer">{row.source.name}</a></p>}</details>;})}
-    {!!state.comparison?.length&&<div className="assessment-peer-comparison"><h4>우리의 성향 비교</h4><p>같은 검사에서 두 사람이 공개한 결과만 비교해요.</p>{state.comparison.map(item=><div key={item.testId}><strong>{item.title}</strong>{item.scores.map(score=><p key={score.id}>{score.mode==="reciprocal"?<>나의 {score.label} {assessmentNumber(score.mine)} / 상대의 {score.peerLabel} {assessmentNumber(score.peer)}점</>:<>{score.label} · 나 {assessmentNumber(score.mine)} / 상대 {assessmentNumber(score.peer)}점</>}</p>)}{item.scores.some(score=>score.mode==="reciprocal")&&<small>서로 맡는 역할의 선호를 비교한 참고 정보예요. 개별 행동의 선호나 동의는 대화로 확인해 주세요.</small>}</div>)}</div>}
+    {!state.results.length?<p className="preference-help">아직 공개한 검사 결과가 없어요.</p>:state.results.filter(row=>row.clinical!==true).map(row=>{const definition=state.catalog?.find(item=>item.id===row.testId&&item.version===row.version);const selfSelected=row.inputMethod==="self_selected";return <details key={row.testId} className="assessment-peer-test"><summary>{selfSelected?"직접 선택한 MBTI":definition?.title??row.title??row.scores.map(score=>score.label).join(" · ")}</summary><AssessmentScores test={definition??{dimensions:row.dimensions??[],clinical:false,typeProfile:row.typeProfile}} result={row}/>{!selfSelected&&row.source&&<p className="assessment-source"><a href={row.source.url} target="_blank" rel="noopener noreferrer">{row.source.name}</a></p>}</details>;})}
+    {!!comparison.length&&<div className="assessment-peer-comparison"><h4>우리의 성향 비교</h4><p>같은 검사에서 두 사람이 공개한 결과만 비교해요.</p>{comparison.map(item=><div key={item.testId}><strong>{item.title}</strong>{item.scores.map(score=><p key={score.id}>{score.mode==="reciprocal"?<>나의 {score.label} {assessmentNumber(score.mine)} / 상대의 {score.peerLabel} {assessmentNumber(score.peer)}점</>:<>{score.label} · 나 {assessmentNumber(score.mine)} / 상대 {assessmentNumber(score.peer)}점</>}</p>)}{item.scores.some(score=>score.mode==="reciprocal")&&<small>서로 맡는 역할의 선호를 비교한 참고 정보예요. 개별 행동의 선호나 동의는 대화로 확인해 주세요.</small>}</div>)}</div>}
   </section>;
 }

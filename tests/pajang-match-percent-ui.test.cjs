@@ -112,7 +112,8 @@ test('the assessment entry exposes all ten source-backed tests in the appropriat
     ['성격','관계','감정','성인 취향','마음 건강','내 결과']);
   assert.deepEqual(titles(),['16유형 성격검사','빅파이브 성격']);
   const allTitles=[...titles()];
-  assert.match(panel().querySelector('.assessment-card-featured .assessment-card-meta').textContent,/40문항/);
+  const typeCard=[...panel().querySelectorAll('.assessment-card')].find(card=>card.querySelector('h3').textContent==='16유형 성격검사');
+  assert.match(typeCard.querySelector('.assessment-card-meta').textContent,/40문항/);
   category('관계').click();
   await wait(()=>titles()[0]==='사랑 주고받기');
   assert.deepEqual(titles(),['사랑 주고받기','용서와 화해']);allTitles.push(...titles());

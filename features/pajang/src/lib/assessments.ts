@@ -13,14 +13,20 @@ export type AssessmentDefinition={
   safety?:{questionId:string;minValue:number;action:string};
 };
 export type AssessmentScore={id:string;label:string;raw:number;min:number;max:number;position:number};
-export type AssessmentResult={testId:string;version:number;revision:number;answers?:Record<string,number>;scores:AssessmentScore[];shared:boolean;sharedUntil?:string|null;createdAt:string;updatedAt:string};
+export type AssessmentResult={testId:string;version:number;revision:number;answers?:Record<string,number>;scores:AssessmentScore[];inputMethod?:"self_selected";typeCode?:string;shared:boolean;sharedUntil?:string|null;createdAt:string;updatedAt:string};
 export type AssessmentState={catalog:AssessmentDefinition[];results:AssessmentResult[];intro:{body:string;updatedAt?:string}|null};
 export type AssessmentPeerResult=AssessmentResult&{title?:string;clinical?:boolean;sensitive?:boolean;adult?:boolean;typeProfile?:AssessmentTypeProfile;dimensions?:AssessmentDimension[];source?:AssessmentDefinition["source"]};
 export type AssessmentPeer={match?:{combinedScore:number;answerPercent:number|null;answerCommon:number;answerSame:number;assessmentSimilarity:number|null;commonTests:number}|null;results:AssessmentPeerResult[];catalog?:AssessmentDefinition[];comparison:{testId:string;title:string;scores:{id:string;label:string;peerId?:string;peerLabel?:string;mode?:string;mine:number;peer:number;min:number;max:number}[]}[];intro?:{body:string}|null};
 
+export const assessmentTypeCodes=["INFP","ENFP","INFJ","ENFJ","INTJ","ENTJ","INTP","ENTP","ISFP","ESFP","ISTP","ESTP","ISFJ","ESFJ","ISTJ","ESTJ"] as const;
+export function assessmentSelectedType(result?:AssessmentResult|null){
+  return result?.testId==="ipip_type_40"&&result.version===1&&result.inputMethod==="self_selected"&&assessmentTypeCodes.some(code=>code===result.typeCode)?result.typeCode:null;
+}
+
 // Type letters are a display summary of source-keyed continuous scores, not a
 // clinical classification. Exactly neutral answers stay X instead of a forced type.
 export function assessmentTypeSummary(test:Pick<AssessmentDefinition,"typeProfile"|"dimensions">,result:AssessmentResult){
+  if(result.inputMethod==="self_selected")return null;
   const profile=test.typeProfile;
   if(!profile||profile.axes.length!==4||new Set(profile.axes.map(axis=>axis.dimension)).size!==4)return null;
   const axes=profile.axes.map(axis=>{
