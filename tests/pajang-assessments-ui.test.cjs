@@ -63,6 +63,68 @@ async function fixture(t,{catalog=definitions,failSave=false,reader=null}={}){
   return {w,state,calls,station,render,byText,until,click,finishQuestions};
 }
 
+function questionViewport(f,{top,height=80,visual=null}={}){
+  const w=f.w,doc=w.document,position={top,height},scrolls=[];
+  const rectangle=(top,height)=>({top,bottom:top+height,left:0,right:390,width:390,height,x:0,y:top,toJSON(){}});
+  const mast=doc.createElement('header'),footer=doc.createElement('nav');
+  mast.className='pajang-mast';footer.className='station-nav';doc.body.prepend(mast);doc.body.append(footer);
+  mast.getBoundingClientRect=()=>rectangle(0,64);footer.getBoundingClientRect=()=>rectangle(710,90);
+  Object.defineProperty(w,'innerHeight',{configurable:true,value:800});
+  if(visual)Object.defineProperty(w,'visualViewport',{configurable:true,value:visual});
+  const original=w.HTMLElement.prototype.getBoundingClientRect;
+  w.HTMLElement.prototype.getBoundingClientRect=function(){return this.id==='assessment-question-title'?rectangle(position.top,position.height):this.classList.contains('assessment-category-controls')?rectangle(130,40):original.call(this);};
+  w.scrollBy=options=>{scrolls.push(structuredClone(options));position.top-=options.top;};
+  const settled=()=>new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
+  return {position,scrolls,settled};
+}
+
+test('assessment categories separate exact personality, relationship and emotion catalogs with sensitive flags taking priority',async t=>{
+  const catalog=definitions.map(item=>item.adult||item.clinical?{...item,category:'관계'}:item);
+  const f=await fixture(t,{catalog});const original=structuredClone(f.state.catalog);f.render();
+  const titles=()=>[...f.w.document.querySelectorAll('.assessment-card h3')].map(node=>node.textContent);
+  await f.until(()=>titles().length===2);
+  const groups=[['성격',['ipip_type_40','ipip_big_five_50']],['관계',['ipip_love','ipip_forgiveness']],
+    ['감정',['ipip_positive_expressivity','ipip_emotion_awareness','ipip_emotion_decisions']],['성인 취향',['smcl_48']],['마음 건강',['phq9','gad7']],['내 결과',[]]];
+  assert.deepEqual([...f.w.document.querySelectorAll('.assessment-categories button')].map(node=>node.textContent.replace(/ \d+$/,'')),groups.map(([label])=>label));
+  for(const [label,ids] of groups){
+    await f.click(label==='내 결과'?'내 결과 0':label);
+    assert.deepEqual(titles(),ids.map(id=>definitions.find(item=>item.id===id).title),label+' contains only its own tests');
+    assert.equal(f.w.document.querySelector('.assessment-categories [aria-pressed=true]').textContent.replace(/ \d+$/,''),label);
+  }
+  assert.deepEqual(f.state.catalog,original);assert.deepEqual(f.state.results,[]);
+  assert.equal(f.calls.length,1);assert.equal(f.calls[0].name,'pajang_assessments','changing categories does not write or reload private results');
+});
+
+test('question transitions reveal covered headings and leave visible questions and answer input still',async t=>{
+  const def=definitions.find(x=>x.id==='ipip_love');const f=await fixture(t,{catalog:[def]});
+  const view=questionViewport(f,{top:24});f.render();await f.click('관계');await f.click('검사하기');await view.settled();
+  assert.equal(view.scrolls.length,0,'opening an introduction does not move the document');
+  await f.click('검사 시작');await view.settled();
+  assert.equal(view.scrolls.length,1);assert.ok(view.position.top>=64,'the first question clears the sticky header');
+  assert.equal(f.w.document.activeElement,f.w.document.querySelector('#assessment-question-title'));
+  const input=f.w.document.querySelector('.assessment-options input[value="5"]');input.focus();input.click();await view.settled();
+  assert.equal(input.checked,true);assert.equal(f.w.document.activeElement,input);assert.equal(view.scrolls.length,1,'answering does not recenter the question');
+  Object.assign(view.position,{top:150,height:90});await f.click('다음');await view.settled();
+  assert.ok(f.w.document.querySelector(`input[name="assessment-${def.questions[1].id}"]`));
+  assert.equal(view.scrolls.length,1,'an entirely visible next heading does not move');
+  Object.assign(view.position,{top:665,height:90});await f.click('이전');await view.settled();
+  assert.equal(view.scrolls.length,2);assert.ok(view.position.top>=64&&view.position.top+view.position.height<=710,'the previous heading clears the bottom navigation');
+  assert.equal(f.w.document.querySelector('.assessment-options input[value="5"]').checked,true,'scroll correction preserves the answer');
+  assert.ok(view.scrolls.every(move=>move.behavior==='instant'&&move.left===0),'correction never forces smooth motion or horizontal movement');
+});
+
+test('question visibility respects a smaller visual viewport and keeps an oversized heading at its beginning',async t=>{
+  const def=definitions.find(x=>x.id==='ipip_love');const f=await fixture(t,{catalog:[def]});
+  const view=questionViewport(f,{top:450,height:100,visual:{offsetTop:100,height:400}});
+  f.render();await f.click('관계');await f.click('검사하기');await f.click('검사 시작');await view.settled();
+  assert.equal(view.scrolls.length,1);assert.ok(view.position.top>=100&&view.position.top+view.position.height<=500,'the heading fits the visible area rather than the layout viewport');
+  f.w.document.querySelector('.assessment-options input').click();await view.settled();
+  Object.assign(view.position,{top:100,height:600});await f.click('다음');await view.settled();
+  assert.equal(view.scrolls.length,1,'a heading taller than the viewport keeps its readable beginning in place');
+  Object.assign(view.position,{top:40,height:600});await f.click('이전');await view.settled();
+  assert.equal(view.scrolls.length,2);assert.equal(view.position.top,100,'an oversized heading is restored from its beginning, not its hidden last line');
+});
+
 test('clinical flow requires explicit consent, preserves optional source item, and shows q9 support without exposing sharing',async t=>{
   const f=await fixture(t,{catalog:definitions.filter(x=>x.id==='phq9')});f.render();await f.click('마음 건강');await f.click('검사하기');
   assert.equal(f.byText('검사 시작').disabled,true);
@@ -83,7 +145,7 @@ test('clinical flow requires explicit consent, preserves optional source item, a
 test('plain-language questions and answer labels keep the exact numeric save payload and source version',async t=>{
   const def=definitions.find(x=>x.id==='ipip_love');
   const f=await fixture(t,{catalog:[def]});const originalCatalog=structuredClone(f.state.catalog[0]);
-  f.render();await f.click('검사하기');await f.click('검사 시작');
+  f.render();await f.click('관계');await f.click('검사하기');await f.click('검사 시작');
   assert.equal(f.w.document.querySelector('#assessment-question-title').textContent,'나는 누군가와 관계를 맺기 위해 위험을 감수할 마음이 있다.');
   assert.equal(f.w.document.querySelector('#assessment-question-help'),null);
   assert.deepEqual([...f.w.document.querySelectorAll('.assessment-options label span')].map(span=>span.textContent),
@@ -98,7 +160,7 @@ test('plain-language questions and answer labels keep the exact numeric save pay
 });
 
 test('personality results save privately, publish only after consent, revoke on retest, and delete from the result list',async t=>{
-  const def=definitions.find(x=>x.id==='ipip_love');const f=await fixture(t,{catalog:[def]});f.render();await f.click('검사하기');await f.click('검사 시작');
+  const def=definitions.find(x=>x.id==='ipip_love');const f=await fixture(t,{catalog:[def]});f.render();await f.click('관계');await f.click('검사하기');await f.click('검사 시작');
   await f.finishQuestions(def.id,Object.fromEntries(def.questions.map(q=>[q.id,3])));await f.until(()=>f.byText('공개하고 추천받기'));
   assert.equal(f.state.results[0].shared,false);await f.click('공개하고 추천받기');assert.equal(f.byText('공개하기').disabled,true);
   f.w.document.querySelector('input[type=checkbox]').click();await f.until(()=>!f.byText('공개하기').disabled);await f.click('공개하기');await f.until(()=>f.byText('비공개로 바꾸기'));
@@ -108,7 +170,7 @@ test('personality results save privately, publish only after consent, revoke on 
 });
 
 test('failed saves retain answers for a real retry and never show a false saved result',async t=>{
-  const def=definitions.find(x=>x.id==='ipip_love');const f=await fixture(t,{catalog:[def],failSave:true});f.render();await f.click('검사하기');await f.click('검사 시작');await f.finishQuestions(def.id);
+  const def=definitions.find(x=>x.id==='ipip_love');const f=await fixture(t,{catalog:[def],failSave:true});f.render();await f.click('관계');await f.click('검사하기');await f.click('검사 시작');await f.finishQuestions(def.id);
   await f.until(()=>f.w.document.querySelector('[role=alert]'));assert.equal(f.state.results.length,0);assert.equal(f.byText('다시 검사'),undefined);
   await f.click('결과 저장하고 보기');await f.until(()=>f.byText('다시 검사'));assert.equal(f.calls.filter(x=>x.name==='pajang_assessment_save').length,2);
   assert.deepEqual(f.calls.filter(x=>x.name==='pajang_assessment_save').map(x=>x.args.p_answers)[0],f.calls.filter(x=>x.name==='pajang_assessment_save').map(x=>x.args.p_answers)[1]);
@@ -117,7 +179,7 @@ test('failed saves retain answers for a real retry and never show a false saved 
 test('account change discards pending private reads and questionnaire drafts',async t=>{
   let pending;let first=true;const def=definitions.find(x=>x.id==='ipip_love');
   const f=await fixture(t,{catalog:[def],reader:async name=>{if(name==='pajang_assessments'&&first){first=false;return await new Promise(resolve=>pending=resolve);}}});
-  f.render();await f.until(()=>pending);f.render('hub',{station:{...f.station,me:{id:'member-b'}}});await f.until(()=>f.byText('검사하기'));
+  f.render();await f.until(()=>pending);f.render('hub',{station:{...f.station,me:{id:'member-b'}}});await f.until(()=>f.calls.length===2);await f.click('관계');await f.until(()=>f.byText('검사하기'));
   pending({catalog:[],results:[],intro:{body:'previous private account'}});await new Promise(resolve=>setTimeout(resolve,20));assert.doesNotMatch(f.w.document.body.textContent,/previous private account/);assert.ok(f.byText('검사하기'));
 });
 

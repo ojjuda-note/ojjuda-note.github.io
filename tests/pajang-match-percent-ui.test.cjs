@@ -106,23 +106,33 @@ test('the assessment entry exposes all ten source-backed tests in the appropriat
   const titles=()=>[...panel().querySelectorAll('.assessment-card h3')].map(item=>item.textContent);
   const category=label=>[...panel().querySelectorAll('.assessment-categories button')]
     .find(button=>button.textContent===label);
-  await wait(()=>panel().hidden===false&&titles().length===7);
+  await wait(()=>panel().hidden===false&&titles().length===2);
   assert.equal(f.w.document.querySelector('#feed-tab-intro'),null,'today opens the assessment hub directly');
-  assert.deepEqual(titles(),['16유형 성격검사','빅파이브 성격','사랑 주고받기','용서와 화해',
-    '기쁨과 애정 표현','내 감정 알아차리기','감정과 논리의 선택']);
+  assert.deepEqual([...panel().querySelectorAll('.assessment-categories button')].map(button=>button.textContent.replace(/ \d+$/,'')),
+    ['성격','관계','감정','성인 취향','마음 건강','내 결과']);
+  assert.deepEqual(titles(),['16유형 성격검사','빅파이브 성격']);
+  const allTitles=[...titles()];
   assert.match(panel().querySelector('.assessment-card-featured .assessment-card-meta').textContent,/40문항/);
+  category('관계').click();
+  await wait(()=>titles()[0]==='사랑 주고받기');
+  assert.deepEqual(titles(),['사랑 주고받기','용서와 화해']);allTitles.push(...titles());
+  category('감정').click();
+  await wait(()=>titles()[0]==='기쁨과 애정 표현');
+  assert.deepEqual(titles(),['기쁨과 애정 표현','내 감정 알아차리기','감정과 논리의 선택']);allTitles.push(...titles());
   category('성인 취향').click();
   await wait(()=>titles().length===1);
-  assert.deepEqual(titles(),['SM 성향검사']);
+  assert.deepEqual(titles(),['SM 성향검사']);allTitles.push(...titles());
   assert.match(panel().querySelector('.assessment-card-meta').textContent,/48문항/);
   category('마음 건강').click();
   await wait(()=>titles().length===2);
-  assert.deepEqual(titles(),['우울 증상 점검 · PHQ-9','불안 증상 점검 · GAD-7']);
+  assert.deepEqual(titles(),['우울 증상 점검 · PHQ-9','불안 증상 점검 · GAD-7']);allTitles.push(...titles());
+  assert.equal(allTitles.length,10,'all ten source-backed tests remain available across the five test categories');
+  assert.equal(new Set(allTitles).size,10,'a test appears in exactly one category');
   assert.ok([...panel().querySelectorAll('.assessment-card-meta')].every(item=>item.textContent.includes('나만 보기')));
   assert.equal(f.w.document.querySelector('select[aria-label="자기소개 정렬"]'),null);
   assert.equal(f.calls.some(call=>call.name==='pajang_intros_list'),false);
-  category('성격·관계').click();
-  await wait(()=>titles().length===7);
+  category('성격').click();
+  await wait(()=>titles().length===2&&titles()[0]==='16유형 성격검사');
   [...panel().querySelectorAll('.assessment-card')]
     .find(card=>card.querySelector('h3').textContent==='빅파이브 성격').querySelector('button').click();
   await wait(()=>panel().querySelector('.assessment-introduction'));

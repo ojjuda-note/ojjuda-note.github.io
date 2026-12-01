@@ -7,10 +7,18 @@ import {maskedTextLength,textInputMaxLength} from "../../../../shared/content/te
 import {attachHorizontalSwipe} from "../lib/station-swipe.mjs";
 import {hasReadingCopy,readingDescription,readingInstructions,readingQuestion,readingScaleLabels} from "../lib/assessment-reading";
 
-type AssessmentCategory="personality"|"adult"|"clinical"|"results";
+type AssessmentCategory="personality"|"relationship"|"emotion"|"adult"|"clinical"|"results";
 const assessmentCategories:[AssessmentCategory,string][]=[
-  ["personality","성격·관계"],["adult","성인 취향"],["clinical","마음 건강"],["results","내 결과"]
+  ["personality","성격"],["relationship","관계"],["emotion","감정"],["adult","성인 취향"],["clinical","마음 건강"],["results","내 결과"]
 ];
+
+function assessmentCategory(test:AssessmentDefinition):Exclude<AssessmentCategory,"results">{
+  if(test.clinical)return "clinical";
+  if(test.adult)return "adult";
+  if(test.category==="관계")return "relationship";
+  if(test.category==="감정")return "emotion";
+  return "personality";
+}
 
 function AssessmentArtwork({test}:{test:AssessmentDefinition}){
   const kind=test.typeProfile?"types":test.adult?"adult":test.clinical?"care":test.id==="ipip_big_five_50"?"five":test.id==="ipip_love"||test.id==="ipip_forgiveness"?"connection":"emotion";
@@ -63,7 +71,29 @@ function Questionnaire({test,person,onSaved,onCancel}:{test:AssessmentDefinition
   const [consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");
   const [exit,setExit]=useState(false);const heading=useRef<HTMLHeadingElement>(null),alive=useRef(true),lock=useRef(false);
   useEffect(()=>()=>{alive.current=false;},[]);
-  useEffect(()=>{heading.current?.focus({preventScroll:true});},[step]);
+  useEffect(()=>{
+    const title=heading.current;if(!title)return;
+    title.focus({preventScroll:true});
+    if(step<0)return;
+    const view=title.ownerDocument.defaultView;if(!view)return;
+    const frame=view.requestAnimationFrame(()=>{
+      if(!title.isConnected||heading.current!==title||title.ownerDocument.activeElement!==title)return;
+      const bounds=title.getBoundingClientRect();if(bounds.width<=0||bounds.height<=0)return;
+      const viewport=view.visualViewport;
+      let top=viewport?.offsetTop??0,bottom=top+(viewport?.height??(view.innerHeight||title.ownerDocument.documentElement.clientHeight));
+      const mast=title.ownerDocument.querySelector(".pajang-mast")?.getBoundingClientRect();
+      const footer=title.ownerDocument.querySelector(".station-nav")?.getBoundingClientRect();
+      if(mast&&mast.height>0&&mast.top<=top&&mast.bottom>top)top=Math.min(bottom,mast.bottom);
+      if(footer&&footer.height>0&&footer.top<bottom&&footer.bottom>=bottom&&footer.left<bounds.right&&footer.right>bounds.left)bottom=Math.max(top,footer.top);
+      if(bottom<=top||bounds.top>=top&&bounds.bottom<=bottom)return;
+      const gap=Math.min(12,Math.max(0,(bottom-top-bounds.height)/2));
+      const distance=bounds.top<top||bounds.height>bottom-top?bounds.top-top-gap:bounds.bottom-bottom+gap;
+      // The member view scrolls with the document. Keep visible questions still,
+      // and reveal only the hidden edge without animating a page transition.
+      if(distance)view.scrollBy({top:distance,left:0,behavior:"instant"});
+    });
+    return()=>view.cancelAnimationFrame(frame);
+  },[step]);
   const requiresConsent=test.clinical||test.sensitive;
   const question=test.questions[step],scale=question?.scale??test.scale;
   const reading=question?readingQuestion(test,question):undefined;
@@ -89,7 +119,7 @@ function Questionnaire({test,person,onSaved,onCancel}:{test:AssessmentDefinition
     <div className="assessment-meta"><span>{required.length}문항</span><span>약 {Math.max(2,Math.ceil(required.length/7))}분</span><span>결과는 나만 보기로 저장</span></div>
     {instructions&&<p className="assessment-instructions">{instructions}</p>}
     {test.clinical&&<p className="assessment-private-note">지금의 마음 상태를 살펴보는 검사예요. 전문가의 진단을 대신하지 않아요. 답변과 결과는 본인만 볼 수 있고, 사람을 추천할 때도 사용하지 않아요.</p>}
-    {test.adult&&<p className="assessment-private-note">만 19세 이상이 합의된 성인 관계의 취향을 살펴보는 검사예요. 구체적인 성인 취향 문항이 포함돼요. 결과는 행동에 대한 동의나 권유를 뜻하지 않아요.</p>}
+    {test.adult&&<p className="assessment-private-note">만 19세 이상 성인이 서로 동의한 관계에서의 취향을 살펴보는 검사예요. 구체적인 성인 취향 문항이 포함돼요. 결과는 행동에 대한 동의나 권유를 뜻하지 않아요.</p>}
     {requiresConsent&&<label className="checkrow assessment-consent"><input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)}/><span>선택한 검사 답변과 결과{test.clinical?"(건강정보)":test.sensitiveLabel?"("+test.sensitiveLabel+")":""}를 내 결과 확인을 위해 저장하는 데 동의해요. 삭제하거나 회원탈퇴할 때 지워지며, 동의하지 않아도 다른 파장 기능을 이용할 수 있어요.</span></label>}
     <button type="button" className="primary" disabled={requiresConsent&&!consent} onClick={()=>setStep(0)}>검사 시작</button>
     <Source test={test}/>
@@ -191,7 +221,7 @@ export function AssessmentHub({station,active,revision,onToast,onChanged,onMatch
   const reload=()=>setRefresh(value=>value+1);
   const test=state?.catalog.find(item=>item.id===selected?.id&&item.version===selected.version);
   const result=state?.results.find(item=>item.testId===test?.id&&item.version===test.version);
-  const categories=assessmentCategories.filter(([id])=>id!=="adult"||state?.catalog.some(item=>item.adult));
+  const categories=assessmentCategories.filter(([id])=>id!=="adult"||state?.catalog.some(item=>assessmentCategory(item)==="adult"));
   const currentCategory=categories.some(([id])=>id===category)?category:"personality";
   const categoryIndex=categories.findIndex(([id])=>id===currentCategory);
   const browsing=Boolean(person)&&!(test&&selected?.mode==="test")&&!(test&&result&&selected?.mode==="result");
@@ -242,7 +272,7 @@ export function AssessmentHub({station,active,revision,onToast,onChanged,onMatch
   if(!person)return <div className="empty"><h3>프로필을 만들고 검사를 시작해 보세요.</h3></div>;
   if(test&&selected?.mode==="test")return <Questionnaire key={person+test.id+test.version} test={test} person={person} onCancel={()=>setSelected(null)} onSaved={next=>{update(next);setSelected({id:test.id,version:test.version,mode:"result"});onToast("검사 결과를 나만 보기로 저장했어요.");}}/>;
   if(test&&result&&selected?.mode==="result")return <Result key={person+test.id+result.revision} test={test} result={result} person={person} onChanged={update} onRetake={()=>setSelected({...selected,mode:"test"})} onBack={()=>{setSelected(null);reload();}}/>;
-  const catalog=(state?.catalog.filter(item=>currentCategory==="results"?state.results.some(row=>row.testId===item.id&&row.version===item.version):currentCategory==="clinical"?item.clinical:currentCategory==="adult"?item.adult&&!item.clinical:!item.clinical&&!item.adult)??[]).sort((a,b)=>Number(!!b.typeProfile)-Number(!!a.typeProfile));
+  const catalog=(state?.catalog.filter(item=>currentCategory==="results"?state.results.some(row=>row.testId===item.id&&row.version===item.version):assessmentCategory(item)===currentCategory)??[]).sort((a,b)=>Number(!!b.typeProfile)-Number(!!a.typeProfile));
   return <section className="assessment-hub" aria-label="성향검사">
     <div className="assessment-hub-heading"><div><span className="assessment-eyebrow">PAJANG · DISCOVER YOU</span><h2>성향검사</h2></div><span className="assessment-hub-symbol" aria-hidden="true"><I n="wave" s={30}/></span></div>
     <div className="assessment-category-browser" data-main-swipe="off" ref={categoryHost}>
