@@ -103,10 +103,19 @@ test('an open question window asks in place with its three samples',async t=>{
   assert.equal(hero.querySelector('.letter-date-name').textContent,'오늘의 질문');
   assert.match(hero.querySelector('.letter-date time').textContent,/2026\.12\.01 · 오후/);
   assert.equal(hero.querySelector('h1').textContent,openQuestion.q[0]);
+  const questionCard=hero.querySelector('.pajang-question-card'),answerCard=hero.querySelector('.pajang-answer-card');
+  assert.equal(questionCard.nextElementSibling,answerCard,'the themed question and paper answer are separate sibling cards');
+  assert.equal(questionCard.parentElement.className,'letter-copy');
+  assert.equal(questionCard.querySelector('.letter-date'),hero.querySelector('.letter-date'));
+  assert.equal(questionCard.querySelector('h1'),hero.querySelector('h1'));
+  assert.equal(hero.querySelectorAll('h1').length,1,'the answer component does not repeat the question heading');
+  assert.equal(questionCard.querySelector('textarea,fieldset,.balance-actions'),null,'answer controls stay off the theme artwork');
   const options=[...hero.querySelectorAll('.pajang-option')];
   assert.deepEqual(options.map(option=>option.textContent.trim()),openQuestion.answers);
   const box=hero.querySelector('.pajang-written textarea');
   assert.ok(box,'the member can write their own answer');
+  assert.equal(answerCard.querySelector('#today-answer-body'),box);
+  assert.ok(options.every(option=>answerCard.contains(option)));
   assert.equal(box.getAttribute('maxlength'),'220');
   // Choosing a sample fills the box and keeps it editable.
   options[1].querySelector('input').click();
@@ -119,6 +128,8 @@ test('an open question window asks in place with its three samples',async t=>{
   assert.equal(call.p_data.questionId,5);
   assert.equal(call.p_data.body,openQuestion.answers[1]);
   assert.equal(call.p_data.archive,true);
+  assert.equal(answerCard.querySelector('#today-answer-body'),box,'choosing and submitting keep the same draft editor mounted');
+  assert.equal(hero.querySelector('.pajang-question-card'),questionCard);
 });
 
 test('a balance window keeps a 200 character heart with line breaks',async t=>{
@@ -127,10 +138,19 @@ test('a balance window keeps a 200 character heart with line breaks',async t=>{
   await wait(()=>hero.querySelector('.balance-choice'),'the balance choices render');
   assert.equal(hero.querySelector('.letter-date-name').textContent,'오늘의 가치관');
   assert.match(hero.querySelector('.letter-date time').textContent,/2026\.12\.01 · 오후 · 연애/);
+  const questionCard=hero.querySelector('.pajang-question-card'),answerCard=hero.querySelector('.pajang-answer-card');
+  assert.equal(questionCard.nextElementSibling,answerCard);
+  assert.equal(questionCard.querySelector('h1').textContent,balanceQuestion.q[0]);
+  assert.equal(hero.querySelectorAll('h1').length,1);
+  assert.equal(questionCard.querySelector('.balance-choices,.balance-results,textarea'),null);
+  assert.equal(answerCard.querySelectorAll('.balance-choice').length,4);
   [...hero.querySelectorAll('.balance-choice')][0].click();
   for(let i=0;i<40&&!hero.querySelector('.balance-reason textarea');i++) await turn();
   if(!hero.querySelector('.balance-reason textarea')) throw Error('HERO '+hero.innerHTML.slice(0,900));
   const heart=hero.querySelector('.balance-reason textarea');
+  assert.ok(answerCard.contains(hero.querySelector('.balance-results')),'the tally stays on the answer card after voting');
+  assert.ok(answerCard.contains(heart));
+  assert.equal(hero.querySelector('.pajang-question-card'),questionCard,'voting leaves the heading card mounted');
   assert.equal(heart.getAttribute('maxlength'),'200');
   assert.equal(heart.getAttribute('rows'),'2');
   const long='첫 줄은 마음이 생겼다는 말\n둘째 줄은 천천히 알아가고 싶다는 말\n'+'가'.repeat(150);

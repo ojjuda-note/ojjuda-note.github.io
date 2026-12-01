@@ -65,7 +65,7 @@
 .pj3 .ojjuda-service-balance .cz i {color:var(--pj-faint); font:600 9px/1 var(--sans); letter-spacing:.04em}
 
 /* ---------- page frame ---------- */
-.pj3 .station-layout {display:block; width:min(430px,100%); margin:0 auto; padding:0 20px}
+.pj3 .station-layout {display:block; width:min(430px,100%); margin:0 auto; padding:0 20px; overflow-x:clip}
 .pj3 #station .station-layout > .station-content.wrap {
   width:100%; min-height:calc(100dvh - 60px);
   padding:14px 0 calc(100px + env(safe-area-inset-bottom));
@@ -100,6 +100,23 @@
 .pj3 .station-nav-icon i {position:absolute; top:2px; right:8px; width:6px; height:6px; border-radius:50%;
   background:var(--pj-clay); box-shadow:0 0 0 2px var(--pj-paper)}
 .pj3 #station .station-layout > .station-nav a:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
+
+/* Moving paper, fixed navigation: the gesture helper translates the content
+   only. This cue is visible at any scroll position, then leaves with the swipe. */
+.pj3 .station-layout[data-swipe-phase] > .station-content,
+.pj3 .assessment-category-panel[data-swipe-motion] {user-select:none; -webkit-user-select:none}
+.pj3 #station .station-layout > .station-nav a[data-swipe-preview=true] .station-nav-icon {
+  background:var(--pj-tint); color:var(--pj-accent-ink); box-shadow:inset 0 0 0 1.5px var(--pj-accent);
+}
+.pj3 .station-layout[data-swipe-label]:not([data-swipe-phase=snapback])::after,
+.pj3 .assessment-category-browser[data-swipe-label]:not([data-swipe-phase=snapback])::after {
+  content:attr(data-swipe-label) " →"; position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom));
+  transform:translateX(-50%); z-index:10; max-width:calc(100vw - 48px); padding:9px 17px;
+  border:1px solid var(--pj-line2); border-radius:999px; background:var(--pj-card); color:var(--pj-accent-ink);
+  box-shadow:0 4px 18px #633A5112; font:650 13px/1.4 var(--sans); white-space:nowrap; pointer-events:none;
+}
+.pj3 .station-layout[data-swipe-direction=previous][data-swipe-label]:not([data-swipe-phase=snapback])::after,
+.pj3 .assessment-category-browser[data-swipe-direction=previous][data-swipe-label]:not([data-swipe-phase=snapback])::after {content:"← " attr(data-swipe-label)}
 
 /* ---------- today: question ---------- */
 .pj3 .today-page {display:block}
@@ -1028,44 +1045,48 @@
 }
 .pj3 #matches .answercard .sendlink.issent {color:var(--pj-sub)}
 
-/* ---------- today: 장 넘기기 ---------- */
-/* The hero above is fixed paper: only this deck of member board, today's choices
-   and past days slides sideways, between the two quiet feed tabs and the bottom
-   navigation. A finger swipe and the arrows both move one page at a time. */
-.pj3 .today-pager-bar {display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 10px}
+/* ---------- harmony: boards and dates ---------- */
+.pj3 .today-pager-bar {display:grid; gap:10px; margin:0 0 16px; padding:4px 0 12px; border-bottom:1px solid var(--pj-line2)}
 .pj3 .pager-tabs {
-  display:flex; align-items:stretch; gap:2px; flex:1; min-width:0;
-  overflow-x:auto; scrollbar-width:none;
+  display:flex; align-items:stretch; gap:4px; min-width:0; padding:4px;
+  border:1px solid var(--pj-line2); border-radius:15px; background:var(--pj-card);
+  overflow-x:auto; scrollbar-width:none; scroll-padding-inline:4px;
 }
 .pj3 .pager-tabs::-webkit-scrollbar {display:none}
 .pj3 .pager-tabs button {
-  flex:none; min-height:44px; padding:0 8px; border:0; border-bottom:2px solid transparent;
-  background:none; color:var(--pj-sub); font:500 12.5px/1.4 var(--sans);
+  flex:1 0 auto; min-height:42px; padding:0 12px; border:0; border-radius:11px;
+  background:transparent; color:var(--pj-sub); font:550 12.5px/1.4 var(--sans);
   letter-spacing:-.02em; white-space:nowrap;
 }
-.pj3 .pager-tabs button[aria-selected=true] {border-bottom-color:var(--pj-ink); color:var(--pj-ink); font-weight:600}
-.pj3 .pager-tabs button:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
+.pj3 .pager-tabs button[aria-selected=true] {background:var(--pj-accent-ink); color:#FFFFFF; font-weight:700}
+.pj3 .pager-tabs button:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:-2px}
 .pj3 .pager-tabs .pager-more {
   padding:0 8px 0 10px; color:var(--pj-faint); font:500 12px/1.4 var(--sans);
-  border-left:1px solid var(--pj-line); margin-left:2px;
+  border-left:1px solid var(--pj-line); border-radius:0; margin-left:2px;
 }
 .pj3 .pager-tabs .pager-more:hover {color:var(--pj-accent-ink)}
-.pj3 .pager-step {
-  flex:none; display:grid; place-items:center; width:44px; height:44px;
-  border:1px solid var(--pj-line2); border-radius:50%; background:var(--pj-card); color:var(--pj-sub);
-}
+.pj3 .pager-tools {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; min-width:0}
+.pj3 .pager-steps {display:flex; flex:none; gap:2px; padding:2px; border:1px solid var(--pj-line2); border-radius:12px; background:var(--pj-card)}
+.pj3 .pager-step {flex:none; display:grid; place-items:center; width:40px; height:40px; border:0; border-radius:9px; background:transparent; color:var(--pj-accent-ink)}
+.pj3 .pager-step + .pager-step {border-left:1px solid var(--pj-line)}
 .pj3 .pager-step:disabled {opacity:.3}
 .pj3 .pager-date-picker {
-  display:flex; flex:1 0 100%; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px;
-  width:100%; max-width:100%; margin:0 0 10px; color:var(--pj-sub); font:500 12.5px/1.4 var(--sans);
+  position:relative; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  flex:0 1 auto; min-width:0; min-height:44px; max-width:100%; margin:0; padding:0 12px;
+  border:1px solid var(--pj-line2); border-radius:12px; background:var(--pj-card); color:var(--pj-sub);
+  font:550 12px/1.4 var(--sans); white-space:nowrap; cursor:pointer;
 }
-.pj3 .today-pager-bar .pager-date-picker {margin:0}
+.pj3 .pager-date-picker svg {flex:none; color:var(--pj-accent-ink)}
+.pj3 .pager-date-label {min-width:0; overflow:hidden; text-overflow:ellipsis}
 .pj3 .pager-date-picker input[type=date] {
-  flex:0 1 166px; min-width:0; max-width:100%; min-height:44px; padding:0 10px;
-  border:1px solid var(--pj-line2); border-radius:12px; background:var(--pj-card); color:var(--pj-ink);
-  font:500 16px/1.3 var(--sans);
+  position:absolute; inset:0; width:100%; height:100%; min-width:0; padding:0; margin:0;
+  border:0; opacity:0; font:500 16px/1.3 var(--sans); cursor:pointer;
 }
-.pj3 .pager-date-picker input[type=date]:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
+.pj3 .pager-date-picker input[type=date]::-webkit-calendar-picker-indicator {position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; cursor:pointer}
+.pj3 .pager-date-picker:focus-within {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
+.pj3 .pager-date-picker:has(input:focus-visible) {min-width:150px}
+.pj3 .pager-date-picker input[type=date]:focus-visible {opacity:1; padding:0 6px; border-radius:11px; background:var(--pj-card); color:var(--pj-ink); outline:0}
+.pj3 .pager-date-loading {order:3; flex:1 0 100%; color:var(--pj-sub); font:500 11px/1.4 var(--sans)}
 .pj3 .today-pager {
   display:flex; align-items:flex-start; overflow-x:auto; overflow-y:hidden;
   overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none;
@@ -1112,8 +1133,7 @@
 .pj3 #matches .answer-gender:has(input:focus-visible) {outline:2px dashed var(--pj-ink); outline-offset:-3px; border-radius:12px}
 
 @media(max-width:480px) {
-  .pj3 .today-pager-bar {gap:4px}
-  .pj3 .pager-tabs button {padding:0 6px; font-size:12px}
+  .pj3 .pager-tabs button {padding:0 10px; font-size:12px}
   .pj3 .match-badge {font-size:11px; padding:4px 8px}
 }
 
@@ -1215,18 +1235,11 @@
 }
 
 /* ---------- today: 기능별 세 개의 큰 박스 ---------- */
-/* The today screen reads as three blocks: the question, the shortcut menu and
-   the answers. Each block borrows the world theme instead of inventing a colour
-   of its own: world-themes.css publishes one very light tint (--season-soft) and
-   one ink (--season-accent) for all nineteen calendar themes and for the rain
-   and snow weather states, so every theme change moves the three tints with it.
-   The question is the most tinted sheet, the answers sit one step lighter, and
-   the menu strip is the lightest of the three so it reads as a divider rather
-   than a third content block. No gradients and no saturated fills: the member
-   cards stay white paper on top of them. */
+/* The question carries the shared calendar artwork and palette. Answering has
+   its own white card below it, followed by the shortcuts and discovery panel. */
 .pj3 {
-  --pj3-box-question-bg:color-mix(in srgb,var(--season-soft,#EDF1F2) 22%,#FFF0F7);
-  --pj3-box-question-line:color-mix(in srgb,var(--season-accent,#3A5A6B) 9%,#FBDCE9);
+  --pj3-box-question-bg:color-mix(in srgb,var(--season-soft,#EDF1F2) 78%,#FFFFFF);
+  --pj3-box-question-line:color-mix(in srgb,var(--season-accent,#3A5A6B) 18%,#FFFFFF);
   --pj3-box-feed-bg:color-mix(in srgb,var(--season-soft,#EDF1F2) 16%,#F7F3FE);
   --pj3-box-feed-line:color-mix(in srgb,var(--season-accent,#3A5A6B) 8%,#E7DDFC);
   --pj3-box-menu-bg:color-mix(in srgb,var(--season-soft,#EDF1F2) 9%,#FFFBFE);
@@ -1234,17 +1247,29 @@
   --pj3-box-accent:color-mix(in srgb,var(--season-accent,#3A5A6B) 34%,#B04A76);
 }
 
-/* 1. 질문 박스 — 날짜·질문·선택지·속마음·참여 현황이 한 장의 종이에 모인다. */
+/* 1. Only the date and question sit on the themed card. */
 .pj3 .letter-hero.balance-hero {
   display:block; overflow:visible; margin:0 0 10px; padding:0;
   border:0; border-radius:0; background:transparent;
 }
 .pj3 .balance-hero .letter-copy {
-  display:block; max-width:none;
-  padding:18px 16px 16px;
-  border:1px solid var(--pj3-box-question-line); border-radius:18px;
+  display:grid; gap:12px; max-width:none; padding:0; border:0; border-radius:0; background:transparent;
+}
+.pj3 .balance-hero .pajang-question-card {
+  position:relative; isolation:isolate; overflow:hidden; min-width:0; min-height:180px; padding:22px 20px 24px;
+  border:1px solid var(--pj3-box-question-line); border-radius:22px;
   background:var(--pj3-box-question-bg);
 }
+.pj3 .balance-hero .pajang-question-card::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background-image:var(--hero-art,none); background-repeat:no-repeat; background-position:right bottom;
+  background-size:auto 100%; opacity:.42;
+}
+.pj3 .balance-hero .pajang-question-card .letter-date,
+.pj3 .balance-hero .pajang-question-card .letter-date time,
+.pj3 .balance-hero .pajang-question-card .budget {color:var(--pj-ink)}
+.pj3 .balance-hero .pajang-question-card h1 {margin:0; color:var(--pj-ink)}
+.pj3 .balance-hero .pajang-answer-card {min-width:0; padding:20px 18px; border:1px solid var(--pj-line2); border-radius:22px; background:var(--pj-card)}
 .pj3 .balance-hero .letter-date {margin:0 0 12px}
 .pj3 .balance-hero h1 {margin:0 0 15px}
 .pj3 .balance-hero .balance-choice {background:var(--pj-card)}
@@ -1411,9 +1436,7 @@
 
 .pj3 .station-nav-icon i {background:var(--pj-rose); box-shadow:0 0 0 2px #FFFFFF}
 
-/* the question box, the menu strip and the answers box keep their three tints;
-   the corners get a little rounder so they read as pastel cards */
-.pj3 .balance-hero .letter-copy {padding:20px 18px 18px; border-radius:22px}
+/* The shortcut strip and discovery panel retain the pastel card corners. */
 .pj3 .balance-hero .today-actions {border-radius:16px}
 .pj3 .today-feed-col {padding:10px 14px 16px; border-radius:22px}
 .pj3 .letter-date::before {background:var(--pj-rose)}
@@ -1465,10 +1488,8 @@
 .pj3 .balance-mine {color:#C2557F; background:#FDEFF6; border-radius:999px; padding:1px 7px}
 .pj3 .balance-read {background:#F3EFFE; color:#5F4A93}
 
-/* Date tabs and filters: rose underline, soft pills. */
-.pj3 .pager-tabs button[aria-selected=true] {border-bottom-color:#BFAEE8; color:#4A3768}
-.pj3 .pager-step {border-color:var(--pj-line2); background:var(--pj-card); color:var(--pj-accent-ink)}
-.pj3 .pager-step:hover:not(:disabled) {border-color:var(--pj-rose); background:var(--pj-tint)}
+/* Filters retain a quiet rose mark beside the filled date tabs. */
+.pj3 .pager-step:hover:not(:disabled) {background:var(--pj-tint)}
 .pj3 .seg button.on {border-bottom-color:var(--pj-accent)}
 .pj3 #station .chips button,
 .pj3 #station .balance-sides.chips button {

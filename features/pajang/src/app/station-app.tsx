@@ -743,8 +743,6 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       <div className="today-feed-col">
           <div className="feed-panel" id="feed-panel-balance">
             <nav className="today-pager-bar" aria-label="울림 장 넘기기">
-              <button type="button" className="pager-step" aria-label="이전 장" disabled={todaySlide===0}
-                onClick={()=>goSlide(todaySlide-1)}><I n="back" s={15}/></button>
               <div className="pager-tabs" role="tablist" aria-label="질문 날짜" ref={pagerTabsRef}>
                 {pagerTabs.map(([key,label],index)=>
                   <button key={key} type="button" role="tab" aria-selected={todaySlide===index}
@@ -754,14 +752,20 @@ export default function StationApp({initialStation}:{initialStation:Station}){
                 {!pickDaysEnd?<button type="button" className="pager-more"
                   onClick={()=>setPickDaysWant(value=>Math.min(365,value+20))}>지난 날 더 보기</button>:null}
               </div>
-              <button type="button" className="pager-step" aria-label="다음 장" disabled={todaySlide>=pagerTabs.length-1}
-                onClick={()=>goSlide(todaySlide+1)}><I n="right" s={15}/></button>
+              <div className="pager-tools">
+                <label className="pager-date-picker"><I n="clock" s={15}/><span className="pager-date-label">{selectedDay?selectedDay.replaceAll("-","."):"지난 질문"}</span>
+                  <input type="date" aria-label="질문 날짜 선택" min={firstPickDay} max={s.day} value={selectedDay}
+                    onChange={event=>chooseDay(event.target.value)}/>
+                </label>
+                <div className="pager-steps" role="group" aria-label="장 넘기기">
+                  <button type="button" className="pager-step" aria-label="이전 장" disabled={todaySlide===0}
+                    onClick={()=>goSlide(todaySlide-1)}><I n="back" s={15}/></button>
+                  <button type="button" className="pager-step" aria-label="다음 장" disabled={todaySlide>=pagerTabs.length-1}
+                    onClick={()=>goSlide(todaySlide+1)}><I n="right" s={15}/></button>
+                </div>
+                {requestedDay&&pickDaysLoading?<span className="pager-date-loading" role="status">불러오는 중</span>:null}
+              </div>
             </nav>
-            <label className="pager-date-picker"><span>날짜로 보기</span>
-              <input type="date" aria-label="질문 날짜 선택" min={firstPickDay} max={s.day} value={selectedDay}
-                onChange={event=>chooseDay(event.target.value)}/>
-              {requestedDay&&pickDaysLoading?<span role="status">불러오는 중</span>:null}
-            </label>
             {pickDaysError?<p className="notice" role="alert">{pickDaysError}
               <button type="button" onClick={()=>setPickDaysRevision(value=>value+1)}>다시 시도</button></p>:null}
             <div className="today-pager" id="today-deck" ref={pagerRef} onScroll={onPagerScroll}>
