@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {test} = require('node:test');
+const vm = require('node:vm');
 const {JSDOM} = require('jsdom');
 
 const root = path.join(__dirname,'..');
@@ -19,6 +20,7 @@ test('rank viewer paints only top ten, highlights me and separates a personal 12
  window.OJJUDA_CONFIG={supabaseUrl:'https://example.supabase.co',supabaseKey:'public-key'};
  const queries=[];
  window.supabase={createClient:()=>({auth:memberAuth,rpc:(name,args)=>{
+  if(name==='community_game_monthly_history')return {abortSignal:async()=>({error:{message:'history unavailable'}})};
   queries.push([name,args]);
   const topScore={matgo:999,poker:13062,roulette:1200000}[args.p_game]??57680;
   const response={month:'2026-11',startsAt:'2026-10-31T16:00:00Z',endsAt:'2026-11-30T16:00:00Z',
@@ -77,7 +79,7 @@ test('monthly shortcut follows the selection and respects archived games and Pla
   for(const choice of select.options){
    select.value=choice.value;
    select.dispatchEvent(new w.Event('change'));
-   const playable=mode==='web'&&!['poker','roulette'].includes(choice.value);
+   const playable=mode==='web'&&!['all','poker','roulette'].includes(choice.value);
    assert.equal(link.hidden,!playable);
    assert.equal(link.getAttribute('href'),playable?'/world.html?game='+choice.value:null);
    if(playable)assert.equal(link.getAttribute('aria-label'),choice.textContent+' 게임 바로가기');
@@ -92,6 +94,7 @@ test('an unknown game opens the default ranking',async t=>{
  window.AbortSignal=AbortSignal;
  window.OJJUDA_CONFIG={supabaseUrl:'https://fixture.invalid',supabaseKey:'synthetic'};
  window.supabase={createClient:()=>({auth:memberAuth,rpc(_name,args){
+  if(_name==='community_game_monthly_history')return {abortSignal:async()=>({error:{message:'history unavailable'}})};
   requested.push(args.p_game);
   return {abortSignal:async()=>({data:null,error:{message:'fixture'}})};
  }})};
@@ -109,6 +112,7 @@ test('One Card opens its monthly personal board with one game option and winning
  w.AbortSignal=AbortSignal;
  w.OJJUDA_CONFIG={supabaseUrl:'https://fixture.invalid',supabaseKey:'public'};
  w.supabase={createClient:()=>({auth:{onAuthStateChange(){},async getSession(){return {data:{session:{user:{id:'member-a'}}}};}},rpc(name,args){
+  if(name==='community_game_monthly_history')return {abortSignal:async()=>({error:{message:'history unavailable'}})};
   requests.push({name,args});return {abortSignal:async()=>({data:{month:'2026-11',startsAt:'2026-10-31T16:00:00Z',endsAt:'2026-11-30T16:00:00Z',
    leaders:[{nick:'원카드친구',score:7,source:'best_streak'}],mine:{rank:12,nick:'나',score:3,me:true,source:'best_streak'}}})};
  }})};
@@ -137,7 +141,7 @@ test('an account switch replaces the guest highlight and ignores stale replies',
  w.OJJUDA_CONFIG={supabaseUrl:'https://fixture.invalid',supabaseKey:'test'};
  w.supabase={createClient:()=>({
   auth:{onAuthStateChange(fn){authChanged=fn;},async getSession(){return {data:{session}};}},
-  rpc(_name,args){return {abortSignal:()=>new Promise(resolve=>{
+  rpc(_name,args){if(_name==='community_game_monthly_history')return {abortSignal:async()=>({error:{message:'history unavailable'}})};return {abortSignal:()=>new Promise(resolve=>{
    requests.push({args,reply:(leaders,mine=null)=>resolve({data:{
     month:'2026-11',startsAt:'2026-10-31T16:00:00Z',endsAt:'2026-11-30T16:00:00Z',leaders,mine
    }})});
@@ -233,13 +237,13 @@ test('standalone games and shared scripts point to the shipped monthly viewer',(
 
 test('arcade uses one compact ranking link instead of the embedded carousel',()=>{
  const world=read('world.html');
- assert.match(world,/<a class="arcade-ranking-entry" href="\/features\/arcade\/all-rankings\.html"/);
+ assert.ok(/<a class="arcade-ranking-entry" href="\/features\/arcade\/monthly-ranking\.html(?:\?v=[\w-]+)?"/.test(world));
  assert.doesNotMatch(world,/<section data-arcade-rank-root /);
 });
 
 test('full arcade ranking page lists every game including a recorded One Card win',async t=>{
- const markup=read('features/arcade/all-rankings.html'),script=read('features/arcade/all-rankings.js');
- const dom=new JSDOM(markup,{url:'https://ojjuda.kr/features/arcade/all-rankings.html',runScripts:'outside-only'});
+ const markup=read('features/arcade/monthly-ranking.html'),script=read('features/arcade/monthly-ranking.js');
+ const dom=new JSDOM(markup,{url:'https://ojjuda.kr/features/arcade/monthly-ranking.html',runScripts:'outside-only'});
  t.after(()=>dom.window.close());
  const w=dom.window,calls=[];
  w.OJJUDA_CONFIG={supabaseUrl:'https://fixture.invalid',supabaseKey:'fixture'};
@@ -247,7 +251,9 @@ test('full arcade ranking page lists every game including a recorded One Card wi
   auth:{getSession:async()=>({data:{session:{user:{id:'member-a',is_anonymous:false}}}}),
    onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
   rpc(name,args){
+   if(name==='community_game_monthly_history')return Promise.resolve({error:{message:'history unavailable'}});
    calls.push({name,args});
+   if(name==='community_game_monthly_personal')return Promise.resolve({data:{leaders:[{nick:'원카드회원',score:1}]},error:null});
    return Promise.resolve({data:Object.fromEntries(args.p_games.map(id=>[id,id==='onecard'?{nick:'원카드회원',score:1}:null])),error:null});
   }
  })};
@@ -259,14 +265,14 @@ test('full arcade ranking page lists every game including a recorded One Card wi
  assert.equal(one.querySelector('.first-name').textContent,'1위 · 원카드회원');
  assert.equal(one.querySelector('.first-score').textContent,'1연승');
  assert.match(one.href,/monthly-ranking\.html\?game=onecard$/);
- assert.equal(calls.length,1,'authenticated users share one ranking request');
- assert.equal(calls[0].name,'community_game_monthly_leaders');
- assert.equal(calls[0].args.p_games.length,26);
+ assert.equal(calls.length,2,'one batch request and an independent One Card recovery');
+ const batch=calls.find(call=>call.name==='community_game_monthly_leaders');
+ assert.equal(batch.args.p_games.length,26);
 });
 
 test('guest arcade overview keeps one-card details member-only but shows all game choices',async t=>{
- const dom=new JSDOM(read('features/arcade/all-rankings.html'),{
-  url:'https://ojjuda.kr/features/arcade/all-rankings.html',runScripts:'outside-only'
+ const dom=new JSDOM(read('features/arcade/monthly-ranking.html'),{
+  url:'https://ojjuda.kr/features/arcade/monthly-ranking.html',runScripts:'outside-only'
  });
  t.after(()=>dom.window.close());
  const w=dom.window,calls=[];
@@ -278,7 +284,7 @@ test('guest arcade overview keeps one-card details member-only but shows all gam
    return Promise.resolve({data:{leaders:[{nick:'손님',score:13}]},error:null});
   }
  })};
- w.eval(read('features/arcade/all-rankings.js'));
+ w.eval(read('features/arcade/monthly-ranking.js'));
  await new Promise(resolve=>setImmediate(resolve));
  const doc=w.document;
  assert.equal(doc.querySelectorAll('.rank-entry').length,26);
@@ -290,8 +296,8 @@ test('guest arcade overview keeps one-card details member-only but shows all gam
 });
 
 test('full leaderboard recovers One Card when the shared monthly batch fails',async t=>{
- const dom=new JSDOM(read('features/arcade/all-rankings.html'),{
-  url:'https://ojjuda.kr/features/arcade/all-rankings.html',runScripts:'outside-only'
+ const dom=new JSDOM(read('features/arcade/monthly-ranking.html'),{
+  url:'https://ojjuda.kr/features/arcade/monthly-ranking.html',runScripts:'outside-only'
  });
  t.after(()=>dom.window.close());
  const w=dom.window,calls=[];
@@ -300,12 +306,13 @@ test('full leaderboard recovers One Card when the shared monthly batch fails',as
   auth:{getSession:async()=>({data:{session:{user:{id:'member-b',is_anonymous:false}}}}),
    onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
   rpc(name,args){
+   if(name==='community_game_monthly_history')return Promise.resolve({error:{message:'history unavailable'}});
    calls.push({name,args});
    if(name==='community_game_monthly_leaders')return Promise.resolve({error:{message:'batch unavailable'}});
    return Promise.resolve({data:{leaders:args.p_game==='onecard'?[{nick:'원카드복구',score:2}]:[]},error:null});
   }
  })};
- w.eval(read('features/arcade/all-rankings.js'));
+ w.eval(read('features/arcade/monthly-ranking.js'));
  await new Promise(resolve=>setImmediate(resolve));
  const one= w.document.querySelector('[data-game="onecard"]');
  assert.equal(one.querySelector('.first-name').textContent,'1위 · 원카드복구');
@@ -314,18 +321,18 @@ test('full leaderboard recovers One Card when the shared monthly batch fails',as
 });
 
 test('the arcade leaderboard shares the existing automatic calendar themes and artwork',t=>{
- for(const base of ['all-rankings','monthly-ranking']){
+ for(const base of ['monthly-ranking']){
   const html=read('features/arcade/'+base+'.html');
   const css=read('features/arcade/'+base+'.css');
   assert.match(html,/\/app\/world\/world-themes\.css\?v=20261119-auto-theme1/);
-  assert.match(html,/\/app\/world\/world-themes\.js\?v=20261119-auto-theme1/);
+  assert.match(html,/\/app\/world\/world-themes\.js\?v=[\w-]+/);
   assert.match(css,/background-image:var\(--hero-art\)/,
    'the rank board uses the same seasonal or holiday artwork, not an unrelated illustration');
   assert.match(css,/var\(--season-accent/,
    'the rank board preserves the current calendar theme colors');
  }
  const dom=new JSDOM('<!doctype html><html><head><meta name="theme-color" content="#fff"></head><body></body></html>',{
-  url:'https://ojjuda.kr/features/arcade/all-rankings.html',runScripts:'outside-only'
+  url:'https://ojjuda.kr/features/arcade/monthly-ranking.html',runScripts:'outside-only'
  });
  t.after(()=>dom.window.close());
  const w=dom.window;
@@ -343,7 +350,7 @@ test('the arcade leaderboard shares the existing automatic calendar themes and a
 });
 
 test('ranking match details use only actual difficulty and participant metadata',t=>{
- const dom=new JSDOM('',{url:'https://ojjuda.kr/features/arcade/all-rankings.html',runScripts:'outside-only'});
+ const dom=new JSDOM('',{url:'https://ojjuda.kr/features/arcade/monthly-ranking.html',runScripts:'outside-only'});
  t.after(()=>dom.window.close());
  const w=dom.window;w.eval(read('games/solitaire/rules.js'));w.eval(read('games/mines/rules.js'));
  w.eval(read('games/mole/ranking.js'));w.eval(read('shared/games/ranking-details.js'));
@@ -365,9 +372,9 @@ test('ranking match details use only actual difficulty and participant metadata'
 });
 
 test('all-game overview shows ranking conditions directly under the winning name',async t=>{
- const markup=read('features/arcade/all-rankings.html'),script=read('features/arcade/all-rankings.js');
+ const markup=read('features/arcade/monthly-ranking.html'),script=read('features/arcade/monthly-ranking.js');
  assert.match(markup,/shared\/games\/ranking-details\.js/);
- const dom=new JSDOM(markup,{url:'https://ojjuda.kr/features/arcade/all-rankings.html',runScripts:'outside-only'});
+ const dom=new JSDOM(markup,{url:'https://ojjuda.kr/features/arcade/monthly-ranking.html',runScripts:'outside-only'});
  t.after(()=>dom.window.close());
  const w=dom.window;
  w.OJJUDA_CONFIG={supabaseUrl:'https://fixture.invalid',supabaseKey:'fixture'};
@@ -375,6 +382,8 @@ test('all-game overview shows ranking conditions directly under the winning name
   auth:{getSession:async()=>({data:{session:{user:{id:'member-a',is_anonymous:false}}}}),
    onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
   rpc(_name,args){
+   if(_name==='community_game_monthly_history')return Promise.resolve({error:{message:'history unavailable'}});
+   if(_name==='community_game_monthly_personal')return Promise.resolve({data:{leaders:[{nick:'카드 승자',score:1}]},error:null});
    return Promise.resolve({data:Object.fromEntries(args.p_games.map(id=>[id,
     id==='onecard'?{nick:'카드 승자',score:1}:
     id==='tank'?{nick:'탱크 승자',score:16,opponents:11}:
@@ -417,8 +426,8 @@ test('monthly top ten also shows real opponents and difficulty for each winner',
 
 test('Janggi ranking rules belong in the guide, not in the leaderboard UI',()=>{
  const guide=read('guide.html');
- const overview=read('features/arcade/all-rankings.html');
- const detailCss=read('features/arcade/all-rankings.css');
+ const overview=read('features/arcade/monthly-ranking.html');
+ const detailCss=read('features/arcade/monthly-ranking.css');
  const pageCss=read('features/arcade/monthly-ranking.css');
  const content=new JSDOM(page).window.document;
  assert.equal(content.querySelector('#ranking-criteria'),null);
@@ -449,4 +458,114 @@ test('guest and anonymous accounts see a login link without a leaderboard reques
   assert.equal(calls,0);
   assert.equal(w.document.querySelector('#ranking-status a').textContent,'로그인');
  }
+});
+
+test('the retired overview preserves every shared query and hash in the canonical page',()=>{
+ const html=read('features/arcade/all-rankings.html');
+ const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+ let target;
+ vm.runInNewContext(script,{URL,location:{href:'https://ojjuda.kr/features/arcade/all-rankings.html?game=onecard&month=2026-11&play_store=1&from=arcade#records',
+  search:'?game=onecard&month=2026-11&play_store=1&from=arcade',hash:'#records',replace(value){target=new URL(value);}}});
+ assert.equal(target.pathname,'/features/arcade/monthly-ranking.html');
+ assert.equal(target.search,'?game=onecard&month=2026-11&play_store=1&from=arcade');
+ assert.equal(target.hash,'#records');
+ assert.doesNotMatch(html,/supabase|all-rankings\.(?:js|css)/);
+ assert.equal(fs.existsSync(path.join(root,'features/arcade/all-rankings.js')),false);
+});
+
+function unifiedFixture(t,{query='',archived=false,pending=false,historyError=false}={}){
+ const dom=new JSDOM(page,{url:'https://ojjuda.kr/features/arcade/monthly-ranking.html'+query,runScripts:'outside-only'});
+ t.after(()=>dom.window.close());
+ const w=dom.window,calls=[];
+ w.OJJUDA_CONFIG={supabaseUrl:'https://fixture.invalid',supabaseKey:'fixture'};
+ w.supabase={createClient:()=>({auth:memberAuth,rpc(name,args){
+  calls.push({name,args});
+  if(name==='community_game_monthly_history'){
+   if(historyError)return Promise.resolve({error:{message:'history unavailable'}});
+   return Promise.resolve({data:{month:archived?'2026-11':'2026-12',currentMonth:'2026-12',closed:archived,pending,
+    months:[{month:'2026-12'},{month:'2026-11'}],startsAt:'2026-11-30T16:00:00Z',endsAt:'2027-01-01T16:00:00Z',
+    leaders:pending?{}:Object.fromEntries(args.p_games.map(id=>[id,id==='onecard'?{nick:archived?'지난달 우승자':'이번달 우승자',score:archived?6:3}:null]))}});
+  }
+  if(name==='community_game_monthly_personal')return Promise.resolve({data:{month:'2026-12',startsAt:'2026-11-30T16:00:00Z',endsAt:'2027-01-01T16:00:00Z',
+   leaders:args.p_game==='onecard'?[{nick:'이번달 우승자',score:3}]:[],mine:args.p_game==='onecard'?{rank:12,nick:'나',score:1,me:true}:null}});
+  throw Error('unexpected RPC '+name);
+ }})};
+ w.eval(viewer);
+ return {w,doc:w.document,calls,settle:()=>new Promise(resolve=>setTimeout(resolve,10))};
+}
+
+test('one screen switches from all games to a top ten and back without losing the month selector',async t=>{
+ const {w,doc,calls,settle}=unifiedFixture(t,{query:'?from=arcade'});await settle();
+ assert.equal(doc.querySelector('#ranking-game').value,'all');
+ assert.equal(doc.querySelector('#ranking-overview').hidden,false);
+ assert.equal(doc.querySelector('#ranking-leaders').hidden,true);
+ assert.equal(doc.querySelectorAll('.rank-entry').length,26);
+ assert.equal(doc.querySelector('[data-game="onecard"] .first-score').textContent,'3연승');
+ doc.querySelector('[data-game="onecard"]').click();await settle();
+ assert.equal(w.location.pathname,'/features/arcade/monthly-ranking.html');
+ assert.equal(new URL(w.location.href).searchParams.get('from'),'arcade');
+ assert.equal(new URL(w.location.href).searchParams.get('game'),'onecard');
+ assert.equal(doc.querySelector('#ranking-overview').hidden,true);
+ assert.equal(doc.querySelector('#ranking-leaders').hidden,false);
+ assert.equal(doc.querySelector('#ranking-leaders .rank-points').textContent,'3연승');
+ assert.equal(doc.querySelector('#ranking-mine .rank-place').textContent,'12위');
+ assert.equal(doc.querySelector('#ranking-month').options.length,2);
+ const select=doc.querySelector('#ranking-game');select.value='all';select.dispatchEvent(new w.Event('change'));await settle();
+ assert.equal(doc.querySelector('#ranking-overview').hidden,false);
+ assert.equal(doc.querySelector('#ranking-mine').hidden,true);
+ assert.equal(new URL(w.location.href).searchParams.has('game'),false);
+ assert.equal(doc.querySelector('#ranking-play').hidden,true);
+ assert.ok(calls.some(call=>call.name==='community_game_monthly_personal'&&call.args.p_game==='onecard'));
+});
+
+test('archived overview and game details share the selected month and never request live rankings',async t=>{
+ const {w,doc,calls,settle}=unifiedFixture(t,{query:'?month=2026-11&play_store=1',archived:true});await settle();
+ assert.equal(doc.querySelector('[data-game="onecard"] .first-name').textContent,'1위 · 지난달 우승자');
+ assert.equal(doc.querySelector('[data-game="onecard"] .first-score').textContent,'6연승');
+ assert.equal(doc.querySelector('#ranking-month').value,'2026-11');
+ doc.querySelector('[data-game="onecard"]').click();await settle();
+ assert.equal(new URL(w.location.href).searchParams.get('month'),'2026-11');
+ assert.equal(new URL(w.location.href).searchParams.get('play_store'),'1');
+ assert.equal(doc.querySelectorAll('#ranking-leaders .rank-row').length,1);
+ assert.equal(doc.querySelector('#ranking-leaders .rank-points').textContent,'6연승');
+ assert.match(doc.querySelector('#ranking-status').textContent,/보관된 1위/);
+ assert.equal(doc.querySelector('#ranking-mine').hidden,true);
+ assert.equal(doc.querySelector('#ranking-play').hidden,true);
+ assert.ok(calls.every(call=>call.name==='community_game_monthly_history'&&call.args.p_month==='2026-11-01'));
+});
+
+test('unavailable or pending archives never display current scores as past records',async t=>{
+ for(const query of ['?month=2026-11','?game=onecard&month=2026-11']){
+  const failed=unifiedFixture(t,{query,archived:true,historyError:true});await failed.settle();
+  assert.equal(failed.calls.length,1);assert.equal(failed.calls[0].name,'community_game_monthly_history');
+  assert.match(failed.doc.querySelector('#ranking-status').textContent,/불러오지 못/);
+  assert.equal(failed.doc.querySelector('#ranking-leaders').children.length,0);
+  assert.equal(failed.doc.querySelectorAll('.first-name.is-record').length,0);
+  const pending=unifiedFixture(t,{query,archived:true,pending:true});await pending.settle();
+  assert.equal(pending.calls.length,1);assert.match(pending.doc.querySelector('#ranking-status').textContent,/보관 중/);
+  assert.equal(pending.doc.querySelector('#ranking-leaders').children.length,0);
+  assert.equal(pending.doc.querySelectorAll('.first-name.is-record').length,0);
+ }
+});
+
+test('an in-flight overview response cannot restore a signed-out account’s records',async t=>{
+ const dom=new JSDOM(page,{url:'https://ojjuda.kr/features/arcade/monthly-ranking.html',runScripts:'outside-only'});
+ t.after(()=>dom.window.close());
+ const w=dom.window,doc=w.document;
+ let session={user:{id:'member-a'}},changed,finishOnecard;
+ w.OJJUDA_CONFIG={supabaseUrl:'https://fixture.invalid',supabaseKey:'fixture'};
+ w.supabase={createClient:()=>({auth:{onAuthStateChange(fn){changed=fn;},async getSession(){return {data:{session}};}},rpc(name,args){
+  if(name==='community_game_monthly_history')return Promise.resolve({error:{message:'history unavailable'}});
+  if(name==='community_game_monthly_personal')return new Promise(resolve=>{finishOnecard=resolve;});
+  return Promise.resolve({data:Object.fromEntries(args.p_games.map(id=>[id,id==='runner'?{nick:'이전 계정 기록',score:8}:null]))});
+ }})};
+ w.eval(viewer);await new Promise(setImmediate);
+ assert.equal(doc.querySelector('[data-game="runner"] .first-name').textContent,'1위 · 이전 계정 기록');
+ session=null;changed('SIGNED_OUT',null);
+ assert.equal(doc.querySelectorAll('.first-name.is-record').length,0,'clear account rows immediately');
+ finishOnecard({data:{leaders:[{nick:'늦은 이전 기록',score:9}]}});
+ await new Promise(resolve=>setTimeout(resolve,10));
+ assert.match(doc.querySelector('#ranking-status').textContent,/로그인/);
+ assert.equal(doc.querySelectorAll('.first-name.is-record').length,0);
+ assert.equal(doc.querySelector('[data-game="onecard"] .first-score').textContent,'—');
 });

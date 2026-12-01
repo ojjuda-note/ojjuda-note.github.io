@@ -323,8 +323,8 @@ test('every standalone return link points to its intended section', () => {
     assert.doesNotMatch(html,/href="\/world\.html\?tab=arcade"/,file);
   }
   const groups=new JSDOM(read('groups/index.html')).window.document;
-  assert.equal(groups.querySelector('.ojjuda-service-home').getAttribute('href'),'/world.html?tab=hub');
-  assert.equal(groups.querySelector('.group-main-nav [data-tab=arcade]').getAttribute('href'),'/world.html?tab=arcade');
+  assert.equal(groups.querySelector('#group-entry').getAttribute('href'),'/world.html?tab=group');
+  assert.equal(groups.querySelector('.group-main-nav'),null,'legacy groups entry uses the Agit navigation');
   for (const file of ['games/sacheonseong/index.html','games/spot-difference/index.html','games/ojjuda-tour/index.html']) {
     assert.match(read(file),/href="\/world\.html\?tab=arcade"/,file);
   }

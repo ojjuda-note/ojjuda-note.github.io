@@ -62,7 +62,7 @@
     {
       "slug": "ranking",
       "target": "/features/arcade/monthly-ranking.html",
-      "label": "이번 달 게임 순위"
+      "label": "게임 순위 · 전체·게임별·지난달"
     },
     {
       "slug": "chacha",

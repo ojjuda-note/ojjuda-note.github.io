@@ -47,7 +47,7 @@ world=world.slice(0,boot)+`
  // the complete game ranking page, which owns the tables and paging behavior.
  const rankEntry=page.locator('.arcade-ranking-entry');
  assert.equal(await rankEntry.count(),1,'the Arcade has one compact ranking link');
- assert.equal(await rankEntry.getAttribute('href'),'/features/arcade/all-rankings.html');
+ assert.match(await rankEntry.getAttribute('href'),/^\/features\/arcade\/monthly-ranking\.html(?:\?v=[\w-]+)?$/);
  assert.match(await rankEntry.textContent(),/게임순위/);
  assert.equal(await page.locator('.board-leaders,.board-rank-controls').count(),0,'the old embedded ranking carousel is absent');
  for(const width of [320,390,768,900,1280]){

@@ -6,8 +6,12 @@ const path=require('node:path');
 const base=path.resolve(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(base,file),'utf8');
 
-test('organization chart remains visible in each service',()=>{
- for(const [file,from] of [['world.html','agit'],['park/index.html','park'],['park/integration.js','park'],['features/pajang/entry-design.mjs','pajang'],['features/pajang/src/app/account-settings.tsx','pajang']]){
+test('Agit help has one guide entry while other services keep their organization pages',()=>{
+ const world=read('world.html');
+ assert.ok(world.includes('/guide.html?from=my'));
+ assert.ok(!world.includes('/features/organization/?from=agit'));
+ assert.ok(!world.includes('ojjuda-creator-entry'));
+ for(const [file,from] of [['park/index.html','park'],['park/integration.js','park'],['features/pajang/src/app/account-settings.tsx','pajang']]){
   assert.ok(read(file).includes('/features/organization/?from='+from),file);
  }
  const page=read('features/organization/index.html');
