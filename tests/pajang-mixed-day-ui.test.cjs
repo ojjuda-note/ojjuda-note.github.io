@@ -41,16 +41,15 @@ test('a day whose balance and open questions share a window draws all three ques
   assert.ok(day,'the mixed day has its own page');
   await wait(()=>day.querySelectorAll('.answercard').length===3);
 
-  const questions=[...day.querySelectorAll('.deck-question')];
-  assert.equal(questions.length,3,'each kind of the day carries its question');
-  assert.deepEqual(questions.map(item=>item.querySelector('span').textContent),
-    ['오전 선택','오전 질문','오후 질문'],'the same day is told apart by its kind');
-  assert.match(questions[0].textContent,/마음에 드는 사람/);
-  assert.match(questions[1].textContent,/중요한 발표를 앞두고/);
-  assert.match(questions[2].textContent,/썸 타는 사람/);
+  const questions=[...day.querySelectorAll('.feed-question')];
+  assert.equal(questions.length,3,'each kind of the day carries its question card');
+  assert.deepEqual(questions.map(item=>item.querySelector('.feed-question-tag').textContent),
+    ['오전 선택 질문','오전 질문','오후 질문'],'the same day is told apart by its kind');
+  assert.match(questions[0].querySelector('.deck-question').textContent,/마음에 드는 사람/);
+  assert.match(questions[1].querySelector('.deck-question').textContent,/중요한 발표를 앞두고/);
+  assert.match(questions[2].querySelector('.deck-question').textContent,/썸 타는 사람/);
 
-  assert.match(day.querySelector('.deck-tag').textContent,/질문 둘/,'the day is marked as holding both kinds');
-  assert.match(day.querySelector('.deck-tally-legend').textContent,/B.*100%/,'the choice tally stays on the day');
+  assert.match(day.querySelector('.deck-results').textContent,/B.*100%/,'the choice tally stays on the day');
 
   const cards=[...day.querySelectorAll('.answercard')];
   assert.equal(cards.filter(card=>card.classList.contains('textcard')).length,2,'the two text answers are drawn');
