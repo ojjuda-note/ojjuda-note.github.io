@@ -323,8 +323,8 @@ test('every standalone return link points to its intended section', () => {
     assert.doesNotMatch(html,/href="\/world\.html\?tab=arcade"/,file);
   }
   const groups=new JSDOM(read('groups/index.html')).window.document;
-  assert.equal(groups.querySelector('.ojjuda-service-home').getAttribute('href'),'/world.html?tab=hub');
-  assert.equal(groups.querySelector('.group-main-nav [data-tab=arcade]').getAttribute('href'),'/world.html?tab=arcade');
+  assert.equal(groups.querySelector('#group-entry').getAttribute('href'),'/world.html?tab=group');
+  assert.equal(groups.querySelector('.group-main-nav'),null,'legacy groups entry uses the Agit navigation');
   for (const file of ['games/sacheonseong/index.html','games/spot-difference/index.html','games/ojjuda-tour/index.html']) {
     assert.match(read(file),/href="\/world\.html\?tab=arcade"/,file);
   }
@@ -352,7 +352,7 @@ test('hub is a valid navigation tab, while direct games return to the arcade', (
   assert.match(world,/guide\.html\?from=my/);
   assert.match(world,/terms\.html\?from=my/);
   assert.match(world,/privacy\.html\?from=my/);
-  assert.match(read('park/index.html'),/guide\.html\?from=park" target="_top"/);
+  assert.match(read('park/integration.js'),/link\(helpBody, 'guide', '사용법', '\/guide\.html\?from=park#park'\)/);
 });
 
 test('game refresh revision stays consistent across loader and manifest', () => {
