@@ -1060,6 +1060,7 @@
 }
 .pj3 .pager-tabs button[aria-selected=true] {background:var(--pj-accent-ink); color:#FFFFFF; font-weight:700}
 .pj3 .pager-tabs button:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:-2px}
+.pj3 .pager-tabs button[aria-selected=true]:focus-visible {outline-color:#FFFFFF; outline-offset:-3px}
 .pj3 .pager-tabs .pager-more {
   padding:0 8px 0 10px; color:var(--pj-faint); font:500 12px/1.4 var(--sans);
   border-left:1px solid var(--pj-line); border-radius:0; margin-left:2px;
@@ -1357,7 +1358,7 @@
 .pj3 .balance-reason textarea {
   width:100%; min-height:56px; padding:10px 12px; resize:vertical;
   border:1px solid var(--pj-line2); border-radius:12px; background:var(--pj-card);
-  color:var(--pj-ink); font:500 13px/1.55 var(--sans);
+  color:var(--pj-ink); font:500 16px/1.55 var(--sans);
 }
 .pj3 .balance-reason textarea::placeholder {color:var(--pj-faint)}
 .pj3 .balance-reason textarea:focus {border-color:var(--pj-accent); outline:0}
@@ -1372,9 +1373,14 @@
 .pj3 .balance-hero .pajang-answer-split {gap:10px; margin:0 0 12px}
 .pj3 .balance-hero .pajang-written textarea {
   width:100%; min-height:96px; padding:11px 12px; border:1px solid var(--pj-line2); border-radius:12px;
-  background:var(--pj-card); color:var(--pj-ink); font:400 13.5px/1.65 var(--sans); resize:vertical;
+  background:var(--pj-card); color:var(--pj-ink); font:400 16px/1.65 var(--sans); resize:vertical;
 }
 .pj3 .balance-hero .pajang-written textarea:focus {border-color:var(--pj-accent); outline:0}
+.pj3 .balance-reason textarea:focus-visible,
+.pj3 .balance-hero .pajang-written textarea:focus-visible,
+.pj3 dialog.dialog .past-balance-form textarea:focus-visible {
+  border-color:var(--pj-accent-ink); outline:2px solid var(--pj-accent-ink); outline-offset:2px;
+}
 .pj3 .balance-hero .balance-actions {display:flex; align-items:center; gap:12px; margin-top:10px}
 .pj3 .balance-hero .balance-actions .primary {
   display:inline-flex; align-items:center; justify-content:center; gap:6px;
@@ -1403,9 +1409,10 @@
   position:absolute; opacity:0; width:1px; height:1px; pointer-events:none;
 }
 .pj3 .past-choices .balance-choice[aria-pressed=true] {border-color:var(--pj-accent); background:var(--pj-tint)}
+.pj3 .past-choices .balance-choice:has(input:focus-visible) {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
 .pj3 .past-balance-form textarea {
   width:100%; padding:10px 12px; border:1px solid var(--pj-line2); border-radius:12px;
-  background:var(--pj-card); color:var(--pj-ink); font:400 13.5px/1.6 var(--sans); resize:vertical;
+  background:var(--pj-card); color:var(--pj-ink); font:400 16px/1.6 var(--sans); resize:vertical;
 }
 .pj3 .past-balance-form .questionbox {margin:0 0 12px}
 

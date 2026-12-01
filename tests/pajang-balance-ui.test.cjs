@@ -83,9 +83,13 @@ async function fixture(t,{day='2026-11-30',remaining=2,feed,error}={}){
           (args.p_side==='all')||(args.p_side==='same'?row.choice===tally.choice:row.choice!==tally.choice));
         payload={...dayPayload(),items:clone(feed??rows),total:rows.length,next:null,mine:{choice:tally.choice}};
       }else if(name==='pajang_pick_days'){
-        payload={today,firstDay:'2026-11-17',items:[]};
+        payload={today:day,firstDay:'2026-11-17',items:[]};
       }else if(name==='pajang_pick_day'){
-        payload={day:args?.p_day??today,today,kind:'balance',questionIndex:indexFor(day),choices:[],questions:[],total:0,offset:0,next:null,items:[]};
+        payload={day:args?.p_day??day,today:day,kind:'balance',questionIndex:indexFor(day),choices:[],questions:[],total:0,offset:0,next:null,items:[]};
+      }else if(name==='pajang_assessments'){
+        payload={person:me.id,catalog:[],results:[],intro:null};
+      }else if(name==='pajang_assessment_matches'){payload={items:[],total:0,next:null};
+      }else if(name==='pajang_assessment_peer'){payload={person:args.p_peer,intro:null,results:[],comparison:[],match:null};
       }else if(name==='pajang_match_people'){
         payload={day,windowDays:30,items:[],total:0,next:null};
       }else if(name==='pajang_match_of'){
@@ -106,8 +110,17 @@ async function fixture(t,{day='2026-11-30',remaining=2,feed,error}={}){
   const choices=()=>[...w.document.querySelectorAll('.balance-hero .balance-choice')];
   const cards=()=>[...w.document.querySelectorAll('#answers .choicecard:not(.mycard)')];
   const mineCards=()=>[...w.document.querySelectorAll('#answers .mycard')];
-  const chosen=index=>{const button=choices()[index];assert.ok(button,'choice '+index+' should render');button.click();return wait(()=>w.document.querySelector('.balance-results'))};
-  return {w,q,choices,cards,mineCards,chosen,calls,state,tally,unknown,question,
+  const openFeed=async()=>{
+    [...w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='울림').click();
+    await wait(()=>w.document.getElementById('today-slide-tab-today'));
+    w.document.getElementById('today-slide-tab-today').click();
+    await wait(()=>w.document.querySelector('#answers'));
+  };
+  const chosen=async index=>{
+    [...w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='파동').click();
+    await wait(()=>!w.document.querySelector('.today-page').hidden);
+const button=choices()[index];assert.ok(button,'choice '+index+' should render');button.click();return wait(()=>w.document.querySelector('.balance-results'))};
+  return {w,q,choices,cards,mineCards,chosen,openFeed,calls,state,tally,unknown,question,
     ready:()=>wait(()=>w.document.querySelector('.balance-hero h1')),
     voteCalls:()=>calls.filter(call=>call.name==='pajang_balance_vote'),
     feedCalls:()=>calls.filter(call=>call.name==='pajang_balance_feed'),
@@ -147,9 +160,14 @@ test('a psychological day shows the read for the chosen side and keeps a one-lin
     'the chosen side gets its short read');
   const field=f.w.document.querySelector('.balance-reason textarea');
   assert.ok(field,'a member may leave a heart of up to 200 characters');
-  assert.equal(field.getAttribute('maxlength'),'200');
+  assert.equal(field.getAttribute('maxlength'),null,'native UTF-16 limits must not truncate logical characters');
   assert.equal(field.getAttribute('rows'),'2','the heart takes more than one line');
   const setter=Object.getOwnPropertyDescriptor(f.w.HTMLTextAreaElement.prototype,'value').set;
+  setter.call(field,'🙂'.repeat(201));
+  field.dispatchEvent(new f.w.Event('input',{bubbles:true}));
+  await wait(()=>f.w.document.querySelector('.balance-reason button').disabled);
+  assert.equal(field.value,'🙂'.repeat(201),'an over-limit composition stays intact for editing');
+  assert.equal(f.voteCalls().length,1,'an over-limit heart must not save');
   setter.call(field,'이쪽이 더 솔직해서');
   field.dispatchEvent(new f.w.Event('input',{bubbles:true}));
   await wait(()=>!f.w.document.querySelector('.balance-reason button').disabled);
@@ -175,7 +193,7 @@ test('skipping clears the choice and lets the member vote again',async t=>{
 
 test('the feed lists the same question choices, the one-line heart and the signal link',async t=>{
   const f=await fixture(t);
-  await f.ready();
+  await f.ready();await f.openFeed();
   assert.equal(f.w.document.querySelector('#answers .history-heading h2').textContent,'모두의 선택');
   await wait(()=>f.cards().length===2);
   const [first,second]=f.cards();
@@ -205,10 +223,10 @@ test('the feed lists the same question choices, the one-line heart and the signa
 
 test('my own choice stays on top of my page without an empty box or a signal link',async t=>{
   const f=await fixture(t,{feed:[]});
-  await f.ready();
+  await f.ready();await f.openFeed();
   await wait(()=>f.w.document.querySelector('#answers .deck-empty'),'an unvoted member keeps the quiet empty board');
   assert.equal(f.mineCards().length,0,'no card before I choose');
-  await f.chosen(0);
+  await f.chosen(0);await f.openFeed();
   await wait(()=>f.mineCards().length===1,'my card appears once I chose');
   const card=f.mineCards()[0];
   assert.equal(card.getAttribute('aria-label'),'내 선택');
@@ -232,7 +250,7 @@ test('my own choice stays on top of my page without an empty box or a signal lin
 
 test('choosing a side narrows the feed and the same badge is marked',async t=>{  const f=await fixture(t);
   await f.ready();
-  await f.chosen(0);
+  await f.chosen(0);await f.openFeed();
   await wait(()=>!f.w.document.querySelectorAll('.balance-sides.chips button')[1].disabled,
     'a member who voted may filter by side');
   const chips=[...f.w.document.querySelectorAll('.balance-sides.chips button')];

@@ -22,12 +22,12 @@ test('the day reader reaches the year the answers stay published',()=>{
     'the reader stays member only');
 });
 
-test('the today screen asks for a week first and reaches further on request',()=>{
+test('the harmony screen asks for a week first and reaches further on request',()=>{
   const source=fs.readFileSync(path.join(root,'features/pajang/src/app/station-app.tsx'),'utf8');
   assert.match(source,/pajang_pick_days",\{p_days:pickDaysWant\}/,'the deck asks for as many days as it shows');
   assert.match(source,/useState\(8\)/,'the first page is a handful of days');
   assert.match(source,/value\+20/,'each request reaches further back');
   assert.match(source,/Math\.min\(365/,'never past the published year');
   assert.match(source,/지난 날 더 보기/,'the way back is named on the strip');
-  assert.match(source,/active=\{tab==="today"&&todaySlide===index\+pastStart\}/,'a past day is read only when its page opens');
+  assert.match(source,/active=\{tab==="harmony"&&todaySlide===index\+pastStart\}/,'a past day is read only when its harmony page opens');
 });

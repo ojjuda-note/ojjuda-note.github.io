@@ -387,16 +387,16 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   function answerPastQuestion(question:PastQuestion,stack=false){
     const owner=liveRef.current.me?.id;
     if(!owner||!liveRef.current.authenticated||!canLeaveDialog())return;
-    if(question.answered){
-      if(question.canEdit&&typeof question.body==="string")editOwnAnswer({...question,body:question.body,owner,samples:question.samples},stack);
-      return;
-    }
     // A balance window is answered by choice, an open one by words.
     if(question.kind==="balance"){
       const target:BalancePastTarget={day:question.day,slot:question.slot,question:question.question,
         choices:question.choices??[],questionIndex:question.questionIndex??null,myChoice:question.myChoice??null};
       const next:Modal={kind:"pastBalance",balanceTarget:target,pastOwner:owner};setError("");
       if(!navigation.current?.open(next,null,{stack}))setModal(next);
+      return;
+    }
+    if(question.answered){
+      if(question.canEdit&&typeof question.body==="string")editOwnAnswer({...question,body:question.body,owner,samples:question.samples},stack);
       return;
     }
     const next:Modal={kind:"pastAnswer",pastQuestion:question,pastOwner:owner};setError("");
@@ -714,7 +714,9 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     {tab==="radar"&&<><button className="return-today" onClick={()=>go("today")}><I n="back" s={15}/>파동</button><NearbyRadar station={s} sample={false} autoLocation={autoLocation} onLocationChange={cancelAutoLocation} onProfile={openNearbyProfile} onJoin={()=>location.assign("./")} onSettings={async (cell,accountId)=>Boolean(await act(cell?"radar-enable":"radar-disable",cell?{...cell,consent:true,shareBearing:true,accountId,locationVersion:s.locationVersion}:{accountId,locationVersion:s.locationVersion},true))}/></>}
     {visitedToday&&<div className="today-page" hidden={tab!=="today"}>
       <BalanceHero station={s} active={tab==="today"} onToast={setToast}
-        onAnswer={async body=>Boolean(await act("answer",{body,day:s.day,slot:s.slot,questionId:s.question?.id,archive:true,publicationPolicy:"year-v1"}))}
+        onAnswer={async (body,previousBody)=>Boolean(await act(previousBody===undefined?"answer":"edit-answer",{
+          body,day:s.day,slot:s.slot,questionId:s.question?.id,
+          ...(previousBody===undefined?{archive:true,publicationPolicy:"year-v1"}:{previousBody})}))}
         onBuySignals={()=>open({kind:"buySignals"})}
         onPastQuestions={()=>open({kind:"pastQuestions",pastOwner:me?.id})}
         onSuggestion={()=>open({kind:"suggestion"})}

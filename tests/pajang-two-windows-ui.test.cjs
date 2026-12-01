@@ -116,7 +116,11 @@ test('an open question window asks in place with its three samples',async t=>{
   assert.ok(box,'the member can write their own answer');
   assert.equal(answerCard.querySelector('#today-answer-body'),box);
   assert.ok(options.every(option=>answerCard.contains(option)));
-  assert.equal(box.getAttribute('maxlength'),'220');
+  assert.equal(box.hasAttribute('maxlength'),false,'native UTF-16 limits must not truncate Unicode answers');
+  Object.getOwnPropertyDescriptor(f.w.HTMLTextAreaElement.prototype,'value').set.call(box,'한'.repeat(221));
+  box.dispatchEvent(new f.w.Event('input',{bubbles:true}));
+  await wait(()=>hero.querySelector('.balance-actions .primary').disabled,'the logical 220-character limit prevents saving');
+  assert.equal(box.value,'한'.repeat(221),'an over-limit draft stays available to edit');
   // Choosing a sample fills the box and keeps it editable.
   options[1].querySelector('input').click();
   await wait(()=>box.value===openQuestion.answers[1],'the sample fills the box');
@@ -151,7 +155,7 @@ test('a balance window keeps a 200 character heart with line breaks',async t=>{
   assert.ok(answerCard.contains(hero.querySelector('.balance-results')),'the tally stays on the answer card after voting');
   assert.ok(answerCard.contains(heart));
   assert.equal(hero.querySelector('.pajang-question-card'),questionCard,'voting leaves the heading card mounted');
-  assert.equal(heart.getAttribute('maxlength'),'200');
+  assert.equal(heart.hasAttribute('maxlength'),false,'the 200-character limit counts masks and Unicode rather than UTF-16 units');
   assert.equal(heart.getAttribute('rows'),'2');
   const long='첫 줄은 마음이 생겼다는 말\n둘째 줄은 천천히 알아가고 싶다는 말\n'+'가'.repeat(150);
   const write=Object.getOwnPropertyDescriptor(f.w.HTMLTextAreaElement.prototype,'value').set;

@@ -21,7 +21,7 @@ jobs:
       - run: npm --prefix features/pajang run build
       - name: Verify history state, authentication return and embedded screens
         run: |
-          node --test tests/section-back-navigation.test.cjs tests/public-dialog-navigation.test.cjs tests/world-navigation-departure.test.cjs tests/admin-back-navigation.test.cjs tests/park-settings-navigation.test.cjs tests/park-frame-cache.test.cjs tests/admin-service-scope.test.cjs tests/group-navigation-history.test.cjs tests/pajang-navigation.test.mjs tests/pajang-navigation-dom.test.cjs tests/pajang-harmony-navigation-ui.test.cjs tests/pajang-station-swipe-ui.test.cjs tests/pajang-assessment-swipe-ui.test.cjs tests/pajang-nav-cascade.test.cjs tests/pajang-account.test.mjs
+          node --test tests/section-back-navigation.test.cjs tests/public-dialog-navigation.test.cjs tests/world-navigation-departure.test.cjs tests/admin-back-navigation.test.cjs tests/park-settings-navigation.test.cjs tests/park-frame-cache.test.cjs tests/admin-service-scope.test.cjs tests/group-navigation-history.test.cjs tests/pajang-navigation.test.mjs tests/pajang-navigation-dom.test.cjs tests/pajang-harmony-navigation-ui.test.cjs tests/pajang-station-swipe-ui.test.cjs tests/pajang-assessment-swipe-ui.test.cjs tests/pajang-nav-cascade.test.cjs tests/pajang-input-focus-cascade.test.cjs tests/pajang-account.test.mjs
           node --test tests/group-invitations-db.test.cjs
           node tests/portal-auth-entry.test.cjs
           node --test tests/service-document-return.test.cjs

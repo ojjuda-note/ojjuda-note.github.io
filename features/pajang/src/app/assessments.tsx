@@ -142,17 +142,27 @@ function Result({test,result,person,onChanged,onRetake,onBack}:{test:AssessmentD
 }
 
 function ShortIntro({mine,person,onSaved,onToast}:{person:string;mine:AssessmentState["intro"];onSaved:()=>void;onToast:(text:string)=>void}){
-  const [draft,setDraft]=useState(mine?.body??""),[busy,setBusy]=useState(false),[error,setError]=useState("");
+  const [editor,setEditor]=useState({draft:mine?.body??"",saved:mine?.body??""}),[busy,setBusy]=useState(false),[error,setError]=useState("");
+  const draft=editor.draft;
   const [confirm,setConfirm]=useState(false);const alive=useRef(true),lock=useRef(false);useEffect(()=>()=>{alive.current=false;},[]);
-  useEffect(()=>setDraft(mine?.body??""),[mine?.body]);
+  useEffect(()=>{const saved=mine?.body??"";setEditor(previous=>({draft:previous.draft===previous.saved?saved:previous.draft,saved}));},[mine?.body]);
   async function save(remove=false){
     if(lock.current)return;lock.current=true;setBusy(true);setError("");
-    try{await assessmentRpc(remove?"pajang_assessment_intro_delete":"pajang_assessment_intro_save",remove?{p_person:person}:{p_person:person,p_body:draft});if(alive.current){setConfirm(false);onSaved();onToast(remove?"소개글을 삭제했어요.":"소개글을 저장했어요.");}}
+    try{
+      let saved="";
+      if(remove)await assessmentRpc("pajang_assessment_intro_delete",{p_person:person});
+      else{
+        const response=await assessmentRpc<{body?:unknown}|null>("pajang_assessment_intro_save",{p_person:person,p_body:draft});
+        if(typeof response?.body!=="string")throw new Error("저장된 소개글을 확인하지 못했어요. 다시 시도해 주세요.");
+        saved=response.body;
+      }
+      if(alive.current){setEditor({draft:saved,saved});setConfirm(false);onSaved();onToast(remove?"소개글을 삭제했어요.":"소개글을 저장했어요.");}
+    }
     catch(cause){if(alive.current)setError(assessmentError(cause));}finally{lock.current=false;if(alive.current)setBusy(false);}
   }
   return <details className="assessment-intro"><summary>짧은 소개 {mine?"수정":"남기기"}</summary><p>내가 직접 남기는 소개예요. 저장하면 파장 회원에게 보여요.</p>
-    <form onSubmit={event=>{event.preventDefault();void save();}}><label htmlFor="assessment-intro-body">짧은 소개</label><textarea id="assessment-intro-body" value={draft} rows={3} disabled={busy} maxLength={textInputMaxLength(draft,300)} onChange={event=>setDraft(event.target.value)}/><span className="counter">{maskedTextLength(draft)} / 300</span>
-    <button type="submit" className="secondary" disabled={busy||!draft.trim()||maskedTextLength(draft)>300||draft===mine?.body}>소개 저장</button>{mine&&<button type="button" className="textbtn" disabled={busy} onClick={()=>setConfirm(true)}>삭제</button>}</form>
+    <form onSubmit={event=>{event.preventDefault();void save();}}><label htmlFor="assessment-intro-body">짧은 소개</label><textarea id="assessment-intro-body" value={draft} rows={3} disabled={busy} maxLength={textInputMaxLength(draft,300)} onChange={event=>{const draft=event.target.value;setEditor(previous=>({...previous,draft}));}}/><span className="counter">{maskedTextLength(draft)} / 300</span>
+    <button type="submit" className="secondary" disabled={busy||!draft.trim()||maskedTextLength(draft)>300||draft===editor.saved}>소개 저장</button>{mine&&<button type="button" className="textbtn" disabled={busy} onClick={()=>setConfirm(true)}>삭제</button>}</form>
     {confirm&&<div className="assessment-confirm"><p>소개글을 삭제할까요?</p><button className="secondary" disabled={busy} onClick={()=>void save(true)}>삭제하기</button><button className="textbtn" disabled={busy} onClick={()=>setConfirm(false)}>취소</button></div>}
     {error&&<p className="notice" role="alert">{error}</p>}
   </details>;
