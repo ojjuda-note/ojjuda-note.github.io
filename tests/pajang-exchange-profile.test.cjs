@@ -238,13 +238,13 @@ test('fractional height saves, accepts the numeric server response, and survives
 });
 
 test('editing profile fields trims text, deletes cleared values, and preserves visibility choices', async t => {
-  const f = await fixture(t, {fields: {job: '이전 직업', hobbies: '지울 취미', bio: '이전 소개'}});
+  const f = await fixture(t, {fields: {job: '이전 직업', hobbies: '지울 취미', bio: '이전 소개', mbti: 'INTJ'}});
+  assert.equal([...f.form().querySelectorAll('label')].some(label=>label.textContent.trim().startsWith('MBTI')), false);
   await f.set('결혼 이력', '돌싱');
   await f.set('직업', '  책방지기 ! ? , ~ - * @ .  ');
   await f.set('사는 지역 시·도', '경기도');
   await f.set('시·군', '수원시');
   await f.set('키 (cm)', '180');
-  await f.set('MBTI', 'INTJ');
   await f.set('혈액형', 'AB');
   await f.set('특기', '  글쓰기와 사진  ');
   await f.set('취미', '   ');
@@ -258,7 +258,7 @@ test('editing profile fields trims text, deletes cleared values, and preserves v
   const payload = f.saves()[0].p_data;
   assert.deepEqual({...payload.fields, height: Number(payload.fields.height)}, {
     relationship: '돌싱', job: '책방지기 ! ? , ~ - * @ .', region: '경기도 수원시', height: 180,
-    mbti: 'INTJ', bloodType: 'AB', skills: '글쓰기와 사진', drinking: '가끔 마셔요',
+    bloodType: 'AB', skills: '글쓰기와 사진', drinking: '가끔 마셔요',
     smoking: '피우지 않아요', bio: '반가워요!\n함께 산책해요.',
   });
   assert.equal(payload.showAge, true);
@@ -272,7 +272,9 @@ test('editing profile fields trims text, deletes cleared values, and preserves v
 });
 
 test('religion can be entered, edited, cleared, reopened, and displayed in the shared profile', async t => {
-  const f = await fixture(t, {fields: {job: '책방지기', bio: '그대로 남길 소개'}});
+  const f = await fixture(t, {fields: {job: '책방지기', bio: '그대로 남길 소개', mbti: 'INFP'}});
+  assert.deepEqual(await f.showPeer(), {직업: '책방지기', 자기소개: '그대로 남길 소개'});
+  await f.reopen();
   assert.equal(f.control('나의 신앙 (선택)').type, 'text');
   assert.equal(f.control('나의 신앙 (선택)').required, false);
   assert.equal(f.control('나의 신앙 (선택)').value, '');

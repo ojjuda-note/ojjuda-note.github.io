@@ -662,6 +662,90 @@ test('public Pajang preferences save atomically and relationship discovery prese
     assert.deepEqual(def.rows[0].proconfig,['search_path=""']);
   });
 
+  await t.test('retired profile MBTI is omitted from own/peer/editor responses and ignored on legacy saves without rewriting existing rows',async()=>{
+    const retire=read('20261201175546_pajang_remove_exchange_mbti.sql');
+    const exchange=(n,action,peer=null,kind=null,data={})=>as(account(n),()=>rpc('pajang_exchange',[action,peer,kind,data]));
+    const editor=(n,action,data={})=>as(account(n),()=>rpc('pajang_profile_details',[action,data]));
+    const stored=()=>db.query('select * from pajang_private.exchange_profiles order by person').then(result=>result.rows);
+    for(const [n,fields] of [[1,{mbti:'INTJ',job:'책방 직원',religion:'교환할 신앙',bloodType:'A'}],
+      [2,{mbti:'ENFP',job:'비공개 직업',religion:'교환할 때만 공개'}]]){
+      await db.query(`insert into pajang_private.exchange_profiles(person,fields) values($1,$2)
+        on conflict(person) do update set fields=excluded.fields`,[person(n),fields]);
+    }
+    const beforeRows=await stored(),beforeFunctions=await definitions();
+    assert.equal((await editor(1,'mine')).fields.mbti,'INTJ');
+    await db.exec(retire);
+    assert.deepEqual(await stored(),beforeRows,'migration never updates existing profile rows');
+    const afterFunctions=await definitions();
+    assert.deepEqual(afterFunctions.filter(row=>row.definition!==beforeFunctions.find(prior=>prior.name===row.name)?.definition)
+      .map(row=>row.name).sort(),['pajang_private.exchange_fields(jsonb)','pajang_private.exchange_profile(uuid,boolean)']);
+    for(const row of afterFunctions){
+      const prior=beforeFunctions.find(item=>item.name===row.name);
+      assert.deepEqual([row.proacl,row.prosecdef,row.proconfig],[prior.proacl,prior.prosecdef,prior.proconfig]);
+    }
+    for(const n of [1,2]){
+      const expected={...beforeRows.find(row=>row.person===person(n)).fields};delete expected.mbti;
+      assert.deepEqual((await exchange(n,'mine')).fields,expected);
+      assert.deepEqual((await editor(n,'mine')).fields,expected);
+    }
+    assert.deepEqual(await stored(),beforeRows,'reading a profile does not erase its legacy stored value');
+    await assert.rejects(()=>exchange(1,'state',person(2)),{code:'42501'});
+    for(const [a,b] of [[1,2],[2,1]])await db.query(
+      'insert into pajang_private.signals(src,dst,day,note,at) values($1,$2,$3,$4,1)',[person(a),person(b),today,'']);
+    const messages=(a,b,count)=>db.query(`insert into pajang_private.messages(id,src,dst,body,at)
+      select gen_random_uuid(),$1,$2,'검사용 대화',n from generate_series(1,$3::int) n`,[person(a),person(b),count]);
+    await messages(1,2,5);await messages(2,1,4);
+    assert.equal((await exchange(1,'state',person(2))).eligible,false);
+    await assert.rejects(()=>exchange(1,'request',person(2),'profile'),{code:'42501'});
+    await messages(2,1,1);
+    assert.equal((await exchange(1,'state',person(2))).peerProfile,null,'messages alone do not disclose a profile');
+    await exchange(1,'request',person(2),'profile');
+    assert.equal((await exchange(1,'state',person(2))).peerProfile,null,'a pending request does not disclose a profile');
+    await exchange(2,'accept',person(1),'profile');
+    for(const [a,b] of [[1,2],[2,1]]){
+      const peer=(await exchange(a,'state',person(b))).peerProfile;
+      const expected={...beforeRows.find(row=>row.person===person(b)).fields};delete expected.mbti;
+      assert.deepEqual(peer.fields,expected);
+    }
+    await db.query('insert into pajang_private.blocks values($1,$2)',[person(2),person(1)]);
+    await assert.rejects(()=>exchange(1,'state',person(2)),{code:'42501'});
+    await db.query('delete from pajang_private.blocks where src=$1 and dst=$2',[person(2),person(1)]);
+    await exchange(2,'revoke',person(1),'profile');
+    assert.equal((await exchange(1,'state',person(2))).peerProfile,null);
+    const mine=await editor(1,'mine');
+    const saved=await editor(1,'save',{profilePerson:person(1),preferencesVersion:mine.preferencesVersion,
+      fields:{mbti:{oldClient:'invalid value is ignored'},job:'새 직업',religion:'신앙 선택',height:'178',bloodType:'ab'}});
+    assert.deepEqual(saved.fields,{job:'새 직업',religion:'신앙 선택',height:178,bloodType:'AB'});
+    assert.equal('mbti' in (await stored()).find(row=>row.person===person(1)).fields,false);
+    assert.equal((await stored()).find(row=>row.person===person(2)).fields.mbti,'ENFP','other existing rows remain untouched');
+    for(const mbti of ['INTJ','not-a-type',null,{legacy:true},['invalid'],42]){
+      const legacy=await exchange(2,'save',null,null,{fields:{mbti,job:'구 화면에서 수정',bloodType:'o'}});
+      assert.deepEqual(legacy.fields,{job:'구 화면에서 수정',bloodType:'O'});
+    }
+    assert.equal('mbti' in (await stored()).find(row=>row.person===person(2)).fields,false);
+    for(const fields of [{mbti:'INTJ',unknown:'blocked'},{mbti:'INTJ',height:'301'},[],null]){
+      await assert.rejects(()=>exchange(2,'save',null,null,{fields}),{code:'22023'});
+    }
+    assert.deepEqual((await exchange(2,'mine')).fields,{job:'구 화면에서 수정',bloodType:'O'});
+    for(const actor of [null,account(7),account(8)])await assert.rejects(
+      ()=>as(actor,()=>rpc('pajang_exchange',['mine'])),{code:'42501'});
+    for(const role of ['anon','service_role'])await assert.rejects(
+      ()=>as(account(1),()=>rpc('pajang_exchange',['mine']),role),{code:'42501'});
+    await assert.rejects(()=>as(account(1),()=>value('select fields as value from pajang_private.exchange_profiles')),{code:'42501'});
+    assert.equal(await value("select relrowsecurity as value from pg_class where oid='pajang_private.exchange_profiles'::regclass"),true);
+  });
+
+  await t.test('profile MBTI retirement fails before changing either helper when audited output has drifted',async()=>{
+    const prior=await definitions();
+    const original=prior.find(row=>row.name==='pajang_private.exchange_profile(uuid,boolean)').definition;
+    await db.exec(original.replace("'fields',coalesce(p.fields,'{}'::jsonb),","'fields',coalesce(p.fields,jsonb_build_object()),"));
+    const drifted=await definitions();
+    await db.exec('savepoint retired_mbti');
+    await assert.rejects(()=>db.exec(read('20261201175546_pajang_remove_exchange_mbti.sql')),/exchange profile functions changed/);
+    await db.exec('rollback to savepoint retired_mbti; release savepoint retired_mbti');
+    assert.deepEqual(await definitions(),drifted,'a failed preflight leaves both functions untouched');
+  });
+
   await t.test('old and new profile editors can share male avatar state without losing a newer choice', async () => {
     const latest = {avatarCatalog:2};
     const readProfile = (opts = {}) => as(account(1), () => rpc('pajang_profile_details', ['mine',opts]));
