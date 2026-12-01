@@ -287,6 +287,9 @@ api = async function(path, data = {}) {
   if (['unpair','sync','heart','location','relation'].includes(path) && (!context.pairId || remote.pair?.id !== context.pairId)) {
     throw dooriFailure('함께 쓸 공간을 먼저 열어 주세요.');
   }
+  if (remote.pair?.archived_at && ['unpair','sync','heart','location','relation'].includes(path)) {
+    throw dooriFailure('보관된 공간에서는 기록을 읽기만 할 수 있어요.');
+  }
   if (path !== 'state' && path !== 'status') dooriRevision++;
   return dooriRPC(path,data,path === 'invite' ? null : context);
 };
@@ -338,7 +341,9 @@ actions.logout = async () => {
   await api('logout');
 };
 actions.unpair = async () => {
-  if (remote.busy || !remote.pair || !confirm('이 공간의 연결과 두 사람이 남긴 기록을 영구 삭제할까요? 다른 공간에는 영향을 주지 않아요.')) return;
+  if (remote.busy || !remote.pair || remote.pair.archived_at) return;
+  if (!Object.hasOwn(remote.pair,'archived_at')) return toast('기록 보관 기능이 준비된 뒤 연결을 해제할 수 있어요.');
+  if (!confirm('이 공간의 연결을 해제할까요? 기존 기록은 보관되고 새 공유와 위치 공유는 멈춰요.')) return;
   remote.busy = true;
   let context = dooriContext();
   try {
@@ -347,7 +352,7 @@ actions.unpair = async () => {
     const snapshot = await api('unpair');
     if (!dooriSameContext(context)) return;
     if (await selectSpace(null,{snapshot,confirmed:true})) {
-      context = dooriContext(); setPage('home'); toast('이 공간의 연결을 해제했어요.');
+      context = dooriContext(); setPage('home'); toast('연결을 해제했어요. 보관된 공간에서 기존 기록을 다시 볼 수 있어요.');
     }
   } catch (e) { if (dooriSameContext(context)) toast(e.message); }
   finally { if (dooriSameContext(context)) remote.busy = false; }
@@ -501,6 +506,14 @@ poll = async function() {
         dooriResumeInvite();
         return;
       }
+      if (status.pair?.archived_at && !remote.pair?.archived_at) {
+        dooriEndWatch(); clearVoice(); close();
+        remote.pair = status.pair;
+        remote.snap = {...remote.snap,pair:status.pair,location:status.location};
+        state = blank(); remote.snap.records_version = null;
+        render();
+        toast('이 공간은 보관됐어요. 기존 기록은 계속 볼 수 있어요.');
+      }
       if ((status.pair_id || null) !== dooriSelectedSpace) throw dooriFailure('공간 정보를 확인할 수 없어요.');
       if (status.version === remote.snap?.version) { dooriResumeInvite(); return; }
       if (status.records_version && status.records_version === remote.snap.records_version && status.location) {
@@ -521,7 +534,8 @@ poll = async function() {
       dooriEndWatch(); clearVoice(); close();
     }
     dooriObserveInvites(snapshot);
-    checkIncoming(snapshot); apply(snapshot); render();
+    if (!snapshot.pair?.archived_at) checkIncoming(snapshot);
+    apply(snapshot); render();
     if (dooriPendingInvite() && $('#accountForm')) { close(); dooriInvitePrompted = false; }
     dooriResumeInvite();
     if (snapshot.location && !snapshot.location.mine && dooriLease) dooriEndWatch();

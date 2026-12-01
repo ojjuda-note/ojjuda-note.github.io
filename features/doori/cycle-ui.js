@@ -167,9 +167,10 @@
   }
   function personMarkup(person,mine) {
     let html='';
-    if(mine || person.sharing.periods)html+=estimateCard(person,mine)+'<section class="doori-cycle-section"><div class="doori-cycle-section-heading"><h3>'+(mine?'내 생리 기록':'공유받은 생리 기록')+'</h3>'+(mine?action('cycleAddPeriod','＋ 기록'):'')+'</div>'+recordRows(person.periods,'period',mine)+'</section>';
+    const editable=mine&&!dooriArchiveOpen();
+    if(mine || person.sharing.periods)html+=estimateCard(person,editable)+'<section class="doori-cycle-section"><div class="doori-cycle-section-heading"><h3>'+(mine?'내 생리 기록':'공유받은 생리 기록')+'</h3>'+(editable?action('cycleAddPeriod','＋ 기록'):'')+'</div>'+recordRows(person.periods,'period',editable)+'</section>';
     else html+='<section class="doori-cycle-section"><h3>생리 기록</h3><p class="doori-cycle-muted">상대가 이 공간에 공유하지 않았어요.</p></section>';
-    if(mine || person.sharing.intimacy)html+='<section class="doori-cycle-section"><div class="doori-cycle-section-heading"><h3>'+(mine?'내 잠자리 날짜':'공유받은 잠자리 날짜')+'</h3>'+(mine?action('cycleAddIntimacy','＋ 기록'):'')+'</div>'+recordRows(person.intimacy,'intimacy',mine)+'</section>';
+    if(mine || person.sharing.intimacy)html+='<section class="doori-cycle-section"><div class="doori-cycle-section-heading"><h3>'+(mine?'내 잠자리 날짜':'공유받은 잠자리 날짜')+'</h3>'+(editable?action('cycleAddIntimacy','＋ 기록'):'')+'</div>'+recordRows(person.intimacy,'intimacy',editable)+'</section>';
     else html+='<section class="doori-cycle-section"><h3>잠자리 날짜</h3><p class="doori-cycle-muted">상대가 이 공간에 공유하지 않았어요.</p></section>';
     return html;
   }
@@ -179,7 +180,7 @@
     const partnerName=snapshot.partner.name;
     let html='<div class="tabs doori-cycle-tabs">'+[['mine','내 기록'],['partner',partnerName+'님의 공유 기록']].map(([id,label])=>'<button type="button" class="tab '+(selectedTab===id?'on':'')+'" data-action="cycleTab" data-id="'+id+'" aria-pressed="'+(selectedTab===id)+'">'+esc(label)+'</button>').join('')+'</div>';
     html+='<div id="dooriCyclePersonData">'+personMarkup(person,mine)+'</div>';
-    if(mine)html+='<section class="doori-cycle-section"><h3>'+esc(partnerName)+'님에게 공유</h3><form id="dooriCycleSharingForm"><label class="doori-cycle-toggle"><span>생리 기록·예상일 공유</span><input type="checkbox" name="periods" '+(person.sharing.periods?'checked':'')+'></label><label class="doori-cycle-toggle"><span>잠자리 날짜 공유</span><input type="checkbox" name="intimacy" '+(person.sharing.intimacy?'checked':'')+'></label><p class="privacy">공유 설정은 이 공간에만 적용돼요.</p><button class="secondary doori-cycle-save-sharing" type="submit">공유 설정 저장</button></form></section>';
+    if(mine&&!dooriArchiveOpen())html+='<section class="doori-cycle-section"><h3>'+esc(partnerName)+'님에게 공유</h3><form id="dooriCycleSharingForm"><label class="doori-cycle-toggle"><span>생리 기록·예상일 공유</span><input type="checkbox" name="periods" '+(person.sharing.periods?'checked':'')+'></label><label class="doori-cycle-toggle"><span>잠자리 날짜 공유</span><input type="checkbox" name="intimacy" '+(person.sharing.intimacy?'checked':'')+'></label><p class="privacy">공유 설정은 이 공간에만 적용돼요.</p><button class="secondary doori-cycle-save-sharing" type="submit">공유 설정 저장</button></form></section>';
     html+='<div class="doori-cycle-bottom">'+action('cycleRefresh','새로 불러오기')+'</div>';
     const panel=openView('생리·잠자리 기록',html,'overview');
     const form=panel.querySelector('#dooriCycleSharingForm');

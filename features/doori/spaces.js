@@ -10,6 +10,7 @@ function dooriSpaceAvatar(name, extra='') {
   return '<span class="doori-space-avatar '+extra+'" aria-hidden="true">'+esc(dooriInitials(name))+'</span>';
 }
 function dooriActiveSpace() { return (remote.spaces || []).find(space => space.id === remote.pair?.id); }
+function dooriArchiveOpen() { return !!remote.pair?.archived_at; }
 function dooriRoomIsOpen() { return !!remote.pair || !remote.user && dooriDemoRoomOpen; }
 function dooriResetSpaceView() {
   diaryDate=today; diaryQuery=''; albumQuery=''; albumFilter='전체'; albumFav=false; albumSort='new';
@@ -59,7 +60,7 @@ function dooriSpaceCard(space) {
   const relation=dooriRelationNames.includes(space.relation)?space.relation:'';
   const name=space.partner?.name || '상대';
   return '<button class="doori-space-card" data-action="openSpace" data-id="'+esc(space.id)+'" aria-label="'+esc(name)+'님과의 공간 열기">'+
-    dooriSpaceAvatar(name)+'<span class="doori-space-card-copy"><strong>'+esc(name)+'</strong><span>둘만의 일기 · 사진 · 일정</span>'+
+    dooriSpaceAvatar(name)+'<span class="doori-space-card-copy"><strong>'+esc(name)+'</strong><span>'+(space.archived_at?'보관된 공간 · 기록 보기':'둘만의 일기 · 사진 · 일정')+'</span>'+
     (relation?'<span class="doori-private-tag">나만 보는 분류 · '+esc(relation)+'</span>':'')+'</span><span class="doori-space-arrow" aria-hidden="true">›</span></button>';
 }
 function renderFirstSpaceLanding() {
@@ -79,7 +80,8 @@ function renderSpacesHome() {
     return;
   }
   page.innerHTML='<section class="doori-spaces-intro"><p class="doori-eyebrow">DOORI · 둘이</p><h2>'+esc(remote.user.name)+'님의 공간</h2><p>함께할 사람을 골라 들어가세요.<br>공간마다 기록을 따로 나눠요.</p></section>'+
-    '<div class="doori-spaces-list">'+spaces.map(dooriSpaceCard).join('')+'</div>'+
+    '<div class="doori-spaces-list">'+spaces.filter(space=>!space.archived_at).map(dooriSpaceCard).join('')+'</div>'+
+    (spaces.some(space=>space.archived_at)?'<h3>보관된 공간</h3><div class="doori-spaces-list">'+spaces.filter(space=>space.archived_at).map(dooriSpaceCard).join('')+'</div>':'')+
     '<button class="pink doori-new-space" data-action="newSpace">＋ 함께 쓸 공간에 초대</button>';
 }
 
@@ -98,9 +100,10 @@ function renderSpaceHome() {
 }
 function dooriManageSpace() {
   if(!remote.pair)return showSpaces();
+  if(dooriArchiveOpen()) return openSheet('보관된 공간','<p>기존 기록을 볼 수 있어요. 새 기록·마음 보내기·위치 공유는 종료됐어요.</p>');
   openSheet('이 공간 관리','<div class="doori-connect-note">'+esc(remote.user.name)+' · '+esc(remote.pair.partner.name)+'<br>두 사람만 함께 쓰는 공간이에요.</div>'+
     '<div class="doori-space-actions">'+button('privateRelation','나만 보는 관계 분류','secondary')+button('profile','함께 쓰는 공간 설정','secondary')+button('spaces','내 공간 목록','secondary')+'</div>'+
-    '<details class="doori-space-danger"><summary>이 공간 연결 해제</summary><p class="privacy">연결을 해제하면 이 공간의 공동 기록과 개인 지출, 위치·마음 기록이 두 사람 모두에게서 삭제돼요. 다른 공간은 계속 사용할 수 있어요.</p>'+button('unpair','이 공간 연결 해제','secondary')+'</details>');
+    '<details class="doori-space-danger"><summary>이 공간 연결 해제</summary><p class="privacy">연결을 해제하면 기존 기록은 그대로 보관돼요. 각자의 개인 기록은 본인만 볼 수 있어요. 새 기록과 위치 공유는 멈추고 다른 공간에는 영향이 없어요.</p>'+button('unpair','이 공간 연결 해제','secondary')+'</details>');
 }
 function dooriPrivateRelation() {
   if(!remote.pair)return showSpaces();
@@ -152,7 +155,9 @@ function dooriRenderHeader(room) {
     left.innerHTML=icon('back')+'<span>내 공간</span>';left.setAttribute('aria-label','내 공간 목록으로');left.onclick=()=>void showSpaces();
     const action={home:['bell','이 공간의 일정 알림',()=>openSheet('이 공간의 일정',upcoming().map(event=>eventRow(event,true)).join('')||'<p>예정된 일정이 없어요.</p>')],diary:['plus','일기 쓰기',()=>diaryForm()],album:['plus','사진 추가',()=>actions.addPhoto()],calendar:['plus','일정 추가',()=>eventForm()],location:['info','위치 공유 안내',()=>actions.locationHelp()],radio:['settings','마음 알림 설정',()=>actions.radioHelp()],wallet:['plus','지출 입력',()=>expenseForm()],more:['settings','이 공간 설정',()=>remote.pair?dooriManageSpace():actions.profile()]}[current];
     right.innerHTML=icon(action[0]);right.setAttribute('aria-label',action[1]);right.onclick=action[2];
+    right.hidden=dooriArchiveOpen();
   } else {
+    right.hidden=false;
     heading.textContent=current==='more'?'더보기':'내 공간';
     left.innerHTML=icon(current==='more'?'back':'menu');left.setAttribute('aria-label',current==='more'?'내 공간 목록':'더보기');left.onclick=()=>current==='more'?void showSpaces():setPage('more');
     right.innerHTML=icon('plus');right.setAttribute('aria-label','함께 쓸 공간에 초대');right.onclick=dooriInviteToSpace;
@@ -176,8 +181,36 @@ render=function() {
   if(remote.pair && current==='wallet'){
     const note=page.querySelector('.dark-note');if(note)note.textContent='공동 내역과 월 예산은 이 공간에서 함께 봐요. 개인 내역은 본인에게만 보여요.';
   }
+  if(dooriArchiveOpen()) {
+    if(current==='location') page.innerHTML='<section class="paper"><h2>위치 공유 종료</h2><p>보관된 공간에서는 위치를 공유하지 않아요.</p></section>';
+    page.insertAdjacentHTML('afterbegin','<p class="paper" role="status">보관된 공간 · 기존 기록만 볼 수 있어요.</p>');
+    dooriHideArchiveControls(page);
+  }
   if(current==='home'||current==='more')dooriAppendServices();
 };
+// Keep ordinary navigation, filtering and record viewing; suppress edits in archived rooms.
+const dooriArchiveReadActions=new Set(['spaces','openSpace','spaceHome','close','logout','prevDiary','nextDiary','prevMonth','nextMonth','prevWallet','nextWallet','selectDay','eventFilter','albumFilter','expenseFilter','heartFilter','viewAlbum','stats','exportWallet','openPhoto','viewPhoto','diaryFilter','albumSort','walletFlow','selectedOnly','cycleRecords','cycleRefresh','cycleTab']);
+function dooriHideArchiveControls(root) {
+  root.querySelectorAll('form[data-comment]').forEach(form=>{form.remove();});
+  root.querySelectorAll('[data-action]').forEach(control=>{
+    if(!dooriArchiveReadActions.has(control.dataset.action))control.remove();
+  });
+}
+const dooriActiveLocationView = locView;
+locView=function() { if(!dooriArchiveOpen())return dooriActiveLocationView(); };
+const dooriArchiveSheet = openSheet;
+openSheet=function(...args) {
+  const result=dooriArchiveSheet(...args);
+  if(dooriArchiveOpen()) dooriHideArchiveControls($('#sheetbody'));
+  return result;
+};
+document.addEventListener('click',event=>{
+  if(!dooriArchiveOpen())return;
+  const control=event.target.closest('#page [data-action], #sheetbody [data-action]');
+  if(control&&!dooriArchiveReadActions.has(control.dataset.action)){
+    event.preventDefault(); event.stopImmediatePropagation();
+  }
+},true);
 actions.spaces=showSpaces;actions.openSpace=dooriOpenSpace;actions.openDemoSpace=dooriOpenDemoSpace;
 actions.newSpace=dooriInviteToSpace;actions.manageSpace=dooriManageSpace;actions.privateRelation=dooriPrivateRelation;
 actions.spaceHome=()=>setPage('home');
