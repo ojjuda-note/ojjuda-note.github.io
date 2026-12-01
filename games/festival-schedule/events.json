@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-01",
+  "updatedAt": "2026-12-02",
   "events": [
     {
       "id": "gongju-gunbam-2026",
@@ -24368,8 +24368,9 @@
       "priceNote": "무료",
       "sourceUrl": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=489",
       "sourceName": "서울특별시 펀서울·강서구청",
-      "sourceCheckedAt": "2026-11-26",
-      "status": "scheduled"
+      "sourceCheckedAt": "2026-12-02",
+      "status": "scheduled",
+      "accessNote": "누구나 무료 관람. 운영기간 및 일정은 현장 사정에 따라 변경될 수 있음."
     },
     {
       "id": "seoul-romantic-hangang-christmas-market-2026",
@@ -25410,6 +25411,97 @@
         "탁구",
         "전국대회"
       ]
+    },
+    {
+      "id": "incheon-airport-on-art-festival-20261205",
+      "title": "2026 인천공항 온-아트 페스티벌",
+      "category": "local",
+      "section": "performance",
+      "start": "2026-12-05",
+      "end": "2026-12-05",
+      "region": "인천",
+      "city": "영종구",
+      "venue": "인천공항 제1터미널 K-컬처 뮤지엄",
+      "address": "인천광역시 영종구 공항로 271 (운서동)",
+      "summary": "지역 청소년 오케스트라와 주민 합창단, 바이올리니스트 대니 구가 함께하는 연주회입니다.",
+      "scheduleNote": "16:00~17:30",
+      "priceNote": "무료",
+      "accessNote": "전 연령 관람 가능. 세부 입장 조건은 주최 측 확인.",
+      "sourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD26112104402194557",
+      "sourceName": "인천투어·한국관광공사",
+      "tags": [
+        "클래식",
+        "합창",
+        "오케스트라"
+      ],
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "status": "scheduled",
+      "sourceCheckedAt": "2026-12-02"
+    },
+    {
+      "id": "jeju-jaksimsamil-expo-2026",
+      "title": "2026 작심삼일 엑스포",
+      "category": "expo",
+      "section": "performance",
+      "start": "2026-12-12",
+      "end": "2026-12-13",
+      "region": "제주",
+      "city": "서귀포시",
+      "venue": "제주국제컨벤션센터(ICC JEJU) 2센터",
+      "address": "제주특별자치도 서귀포시 중문관광로 224",
+      "summary": "ICC JEJU 윈터페스타의 세 전시 중 하나로 새해 목표를 주제로 한 소규모 팝업 전시입니다.",
+      "scheduleNote": "12월 12~13일 10:00~17:00(윈터페스타 운영시간).",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "공식 누리집에서 참관객 사전등록 안내 확인.",
+      "sourceUrl": "https://www.jejuchristmasfair.com/pages/sub04_1.php",
+      "sourceName": "제주국제컨벤션센터",
+      "verificationSources": [
+        "https://www.jejuchristmasfair.com/pages/sub01_1.php"
+      ],
+      "tags": [
+        "전시",
+        "윈터페스타"
+      ],
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "status": "scheduled",
+      "sourceCheckedAt": "2026-12-02"
+    },
+    {
+      "id": "yeongwol-super-turtle-rabbit-20261205",
+      "title": "뮤지컬 〈슈퍼 거북, 슈퍼 토끼〉 영월",
+      "category": "local",
+      "section": "performance",
+      "start": "2026-12-05",
+      "end": "2026-12-05",
+      "region": "강원",
+      "city": "영월군",
+      "venue": "영월문화예술회관 3층 공연장",
+      "address": "강원특별자치도 영월군 영월읍 단종로 24",
+      "summary": "가족이 함께 관람할 수 있는 뮤지컬입니다.",
+      "scheduleNote": "11:00·14:00, 1일 2회 공연.",
+      "priceNote": "전석 10,000원. 영월군민 및 평창·정선·제천·단양 주민 50% 할인(수수료 별도).",
+      "accessNote": "전체 관람가. 할인 시 거주지 증빙 필요.",
+      "sourceUrl": "https://www.ywcf.or.kr/cultural-events/239",
+      "sourceName": "영월문화관광재단",
+      "verificationSources": [
+        "https://nol.yanolja.com/ticket/products/26016186"
+      ],
+      "tags": [
+        "뮤지컬",
+        "가족공연"
+      ],
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "status": "scheduled",
+      "sourceCheckedAt": "2026-12-02"
     }
   ]
 }
