@@ -7,9 +7,9 @@
 :root:not([data-theme=dark])[data-world-theme] {background-color:#FDF8FF}
 /* The shared guest-account block reads these names; on Pajang they are the rose. */
 #gate {
-  --accent:#DE6C96; --accent-ink:#B04A76; --accent-soft:#FDEFF6; --accent-hover:#C2557F;
+  --accent:#B3527B; --accent-ink:#A3436C; --accent-soft:#FDEFF6; --accent-hover:#A3436C;
   --surface:#FFFFFF; --surface-2:#FDF4F9; --line:#F4EAF6; --on-accent:#fff;
-  --ink:#3B2C40; --ink-2:#514354; --muted:#7E6F84;
+  --ink:#3B2C40; --ink-2:#514354; --muted:#6C5B73;
 }
 :root {
   /* The entrance marks its question rows by turn (slate · sage · clay · amber),
@@ -20,9 +20,9 @@
 }
 #gate:has(>.pajang-invitation) {
   --pj-paper:#FDF8FF; --pj-card:#FFFFFF;
-  --pj-ink:#3B2C40; --pj-body:#514354; --pj-sub:#7E6F84; --pj-faint:#B8ABB9;
+  --pj-ink:#3B2C40; --pj-body:#514354; --pj-sub:#6C5B73; --pj-faint:#715E77;
   --pj-line:#F4EAF6; --pj-line2:#EBDFF0; --pj-warm:#FDF4F9;
-  --pj-accent:#E87DA5; --pj-accent-strong:#DE6C96; --pj-accent-ink:#B04A76; --pj-tint:#FDEFF6;
+  --pj-accent:#E87DA5; --pj-accent-strong:#B3527B; --pj-accent-ink:#A3436C; --pj-tint:#FDEFF6;
   --pj-rose:#F4A7C3; --pj-lavender:#BFAEE8; --pj-sky:#A9CFE8; --pj-mint:#A8DCC6; --pj-peach:#F5C4A8;
   --pj-butter:#F2D9A0;
   width:min(430px,calc(100% - 28px)); max-width:none;
@@ -33,10 +33,10 @@
 :root[data-theme=dark] #gate:has(>.pajang-invitation) {
   --pj-paper:var(--surface); --pj-card:var(--surface-2);
   --pj-ink:var(--ink); --pj-body:var(--ink-2); --pj-sub:var(--ink-2);
-  --pj-faint:color-mix(in srgb,var(--ink-2) 62%,transparent);
+  --pj-faint:var(--pj-sub);
   --pj-line:var(--line); --pj-line2:var(--line); --pj-warm:var(--surface-2);
   --pj-accent:color-mix(in srgb,#E87DA5 72%,#2B2130);
-  --pj-accent-ink:color-mix(in srgb,#B04A76 62%,#2B2130);
+  --pj-accent-ink:color-mix(in srgb,#A3436C 62%,#2B2130);
 }
 .pajang-invitation {
   position:relative; overflow:hidden;

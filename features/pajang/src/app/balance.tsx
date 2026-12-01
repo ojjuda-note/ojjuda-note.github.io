@@ -72,7 +72,15 @@ type HeroProps = {
 // The top sheet asks today's open window. Half of the days open with a value
 // balance (choice + one-line heart) and half with an open question (three
 // samples + my own words), so the sheet shows whichever the window holds.
-export function BalanceHero({station,active,onToast,onBuySignals,onPastQuestions,onSuggestion,onNearby,onShowSide,onVoted,onSetup,onAnswer}:HeroProps){
+export function BalanceHero(props:HeroProps){
+  const {station}=props;
+  // A draft belongs to one member and one question. A new window must never
+  // inherit the previous question's text, even when both are open questions.
+  const identity=[station.me?.id??"",station.day,station.slot,station.question?.kind??"balance",station.question?.id??""].join("/");
+  return <BalanceHeroWindow key={identity} {...props}/>;
+}
+
+function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,onSuggestion,onNearby,onShowSide,onVoted,onSetup,onAnswer}:HeroProps){
   const today=station.day;
   const slot=station.slot;
   const isBalance=station.question?.kind!=="question";
@@ -82,39 +90,49 @@ export function BalanceHero({station,active,onToast,onBuySignals,onPastQuestions
   const [editing,setEditing]=useState(false);
   const [reason,setReason]=useState("");
   const revision=useRef(0);
+  const reasonDirty=useRef(false),saving=useRef(false),mutation=useRef(0);
+  const alive=useRef(true);
+  const owner=station.me?.id;
+  useEffect(()=>{alive.current=true;return ()=>{alive.current=false;};},[]);
 
   useEffect(()=>{
-    if(!isBalance||!active||!station.me) return;
+    if(!isBalance||!active||!owner) return;
     let closed=false;
     const current=++revision.current;
-    void rpc<BalanceDay>("pajang_balance_day",{p_day:today,p_slot:slot}).then(next=>{
-      if(closed||current!==revision.current) return;
-      setData(next);setError("");setReason(next.mine?.reason??"");
-    }).catch(cause=>{
-      if(closed||current!==revision.current) return;
-      setData(null);setError(message(cause,"오늘의 밸런스를 불러오지 못했어요."));
-    });
-    const stop=pollWhileVisible(()=>{
+    function read(background=false){
+      if(saving.current)return;
+      const beforeMutation=mutation.current;
       void rpc<BalanceDay>("pajang_balance_day",{p_day:today,p_slot:slot}).then(next=>{
-        if(!closed&&current===revision.current&&!document.hidden) setData(next);
-      }).catch(()=>{});
-    },60000);
+        if(closed||current!==revision.current||beforeMutation!==mutation.current) return;
+        setData(next);setError("");
+        if(!reasonDirty.current)setReason(next.mine?.reason??"");
+      }).catch(cause=>{
+        if(background||closed||current!==revision.current||beforeMutation!==mutation.current) return;
+        setError(message(cause,"오늘의 밸런스를 불러오지 못했어요."));
+      });
+    }
+    read();
+    const stop=pollWhileVisible(()=>read(true),60000);
     return ()=>{closed=true;stop();};
-  },[active,isBalance,today,slot,station.me]);
+  },[active,isBalance,today,slot,owner]);
 
   async function record(choice:number|null,skip=false,line?:string){
-    if(pending) return;
+    if(saving.current) return;
+    saving.current=true;mutation.current++;
     setPending(true);setError("");
     try{
       const next=await rpc<BalanceDay>("pajang_balance_vote",
         {p_day:today,p_slot:slot,p_choice:skip?null:choice,p_skip:skip,p_reason:line??""});
+      if(!alive.current)return;
+      reasonDirty.current=false;
       setData(next);setEditing(false);setReason(next.mine?.reason??"");
       onVoted(skip?null:(next.mine?.choice??null));
       onToast(skip?"이번 선택은 건너뛰었어요.":(line?"속마음을 남겼어요.":"선택을 저장했어요."));
     }catch(cause){
-      setError(message(cause,"선택을 저장하지 못했어요."));
+      if(alive.current)setError(message(cause,"선택을 저장하지 못했어요."));
     }finally{
-      setPending(false);
+      saving.current=false;
+      if(alive.current)setPending(false);
     }
   }
 
@@ -178,7 +196,7 @@ export function BalanceHero({station,active,onToast,onBuySignals,onPastQuestions
                 <label className="pajang-screen-reader" htmlFor="balance-reason">한 줄 속마음</label>
                 <textarea id="balance-reason" rows={2} maxLength={heartLimit} value={reason}
                   placeholder="속마음 (선택) · 줄을 바꿔 길게 써도 돼요"
-                  onChange={event=>setReason(event.target.value)} disabled={pending}/>
+                  onChange={event=>{reasonDirty.current=event.target.value.trim()!==(data?.mine?.reason??"").trim();setReason(event.target.value);}} disabled={pending}/>
                 <div className="balance-reason-foot">
                   <span className="counter">{maskedTextLength(reason)} / {heartLimit}</span>
                   <button type="submit" className="textbtn"
@@ -222,17 +240,31 @@ function QuestionBody({station,prompt,onAnswer,busy,onShowSide}:{
   const [picked,setPicked]=useState(saved?station.question?.answers?.includes(saved)?saved:"":"");
   const [pending,setPending]=useState(false);
   const [error,setError]=useState("");
+  const dirty=useRef(false),saving=useRef(false);
+  const alive=useRef(true);
+  useEffect(()=>{alive.current=true;return ()=>{alive.current=false;};},[]);
   const limit=220;
   const tooLong=maskedTextLength(value)>limit;
   const samples=(station.question?.answers??[]).filter(sample=>sample.trim()&&maskedTextLength(sample)<=limit);
-  useEffect(()=>{if(saved){setValue(saved);setPicked(samples.includes(saved)?saved:"");}},[saved]);
+  useEffect(()=>{
+    if(!dirty.current&&!pending){setValue(saved);setPicked(samples.includes(saved)?saved:"");}
+  },[saved,pending]);
   async function save(body:string){
-    if(pending||busy) return;
+    if(saving.current||busy) return;
     if(!body.trim()||maskedTextLength(body)>limit) return;
+    saving.current=true;
     setPending(true);setError("");
-    const done=await onAnswer(body.trim());
-    if(!done) setError("저장하지 못했어요. 쓴 내용은 그대로예요. 다시 시도해 주세요.");
-    setPending(false);
+    try{
+      const done=await onAnswer(body.trim());
+      if(!alive.current)return;
+      if(done)dirty.current=false;
+      else setError("저장하지 못했어요. 쓴 내용은 그대로예요. 다시 시도해 주세요.");
+    }catch{
+      if(alive.current)setError("저장하지 못했어요. 쓴 내용은 그대로예요. 다시 시도해 주세요.");
+    }finally{
+      saving.current=false;
+      if(alive.current)setPending(false);
+    }
   }
   return <>
     <h1>{prompt||"오늘의 질문"}</h1>
@@ -241,13 +273,13 @@ function QuestionBody({station,prompt,onAnswer,busy,onShowSide}:{
         <legend>객관식</legend>
         {samples.map(sample=><label className="pajang-option" key={sample}>
           <input type="radio" name="today-sample" checked={picked===sample}
-            onChange={()=>{setPicked(sample);setValue(sample);}}/>{sample}</label>)}
+            onChange={()=>{dirty.current=sample!==saved;setPicked(sample);setValue(sample);}}/>{sample}</label>)}
       </fieldset>:null}
       <div className="pajang-written">
         <label className="formlabel" htmlFor="today-answer-body">{samples.length?"주관식":"내 이야기"}</label>
         <textarea id="today-answer-body" rows={3} value={value} maxLength={limit} disabled={pending||busy}
           aria-invalid={tooLong||undefined}
-          onChange={event=>{setPicked("");setValue(event.target.value);setError("");}}
+          onChange={event=>{dirty.current=event.target.value!==saved;setPicked("");setValue(event.target.value);setError("");}}
           placeholder="평소 내 생각이나 행동을 편하게 적어 주세요."/>
         <div className="counter">{maskedTextLength(value)} / {limit}</div>
       </div>

@@ -45,6 +45,16 @@ async function request<T,>(url:string,init?:RequestInit):Promise<T>{
   return data as T;
 }
 function Blank({icon,title,body,button,onClick}:{icon:string;title:string;body:string;button?:string;onClick?:()=>void}){return <div className="empty"><span className="emptyicon"><I n={icon} s={27}/></span><h3>{title}</h3>{body&&<p>{body}</p>}{button&&<button className="secondary" onClick={onClick}>{button}<I n="arrow" s={16}/></button>}</div>;}
+function moveTab(event:React.KeyboardEvent<HTMLButtonElement>,select:(index:number)=>void){
+  if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;
+  const buttons=Array.from(event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')??[]);
+  const current=buttons.indexOf(event.currentTarget);
+  if(current<0||!buttons.length)return;
+  event.preventDefault();
+  const next=event.key==="Home"?0:event.key==="End"?buttons.length-1:
+    (current+(event.key==="ArrowRight"?1:-1)+buttons.length)%buttons.length;
+  select(next);buttons[next].focus({preventScroll:true});
+}
 function Dialog({children,close,title,busy=false}:{children:React.ReactNode;close:()=>void;title:string;busy?:boolean}){
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{const node=ref.current;if(node&&!node.open)node.showModal();node?.querySelector<HTMLElement>('[data-autofocus]')?.focus({preventScroll:true});const overflow=document.body.style.overflow;document.body.style.overflow="hidden";return()=>{node?.close();document.body.style.overflow=overflow;};},[]);
@@ -102,8 +112,14 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   // year the answers stay published. The SQL scans older days only when asked.
   const [pickDaysWant,setPickDaysWant]=useState(8);
   const [pickDaysEnd,setPickDaysEnd]=useState(false);
+  const [pickFirstDay,setPickFirstDay]=useState("");
+  const [pickDaysError,setPickDaysError]=useState("");
+  const [pickDaysLoading,setPickDaysLoading]=useState(false);
+  const [pickDaysRevision,setPickDaysRevision]=useState(0);
+  const [requestedDay,setRequestedDay]=useState<string|null>(null);
   const [todaySlide,setTodaySlide]=useState(0);
   const pagerRef=useRef<HTMLDivElement|null>(null);
+  const pagerTabsRef=useRef<HTMLDivElement|null>(null);
   const [messages,setMessages]=useState<Message[]>([]),[draft,setDraft]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[toast,setToast]=useState(initialStation.locationNotice||""),[net,setNet]=useState("");
   const [historyRevision,setHistoryRevision]=useState(0);
   const lock=useRef(false),serverRevision=useRef(0),bottom=useRef<HTMLDivElement>(null);
@@ -207,15 +223,19 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   useEffect(()=>{
     if(tab!=="today") return;
     let closed=false;
+    setPickDaysLoading(true);setPickDaysError("");
     void window.OjjudaGetClient().then(db=>db.rpc("pajang_pick_days",{p_days:pickDaysWant}))
-      .then(({data})=>{
-        if(closed||!data) return;
+      .then(({data,error})=>{
+        if(closed)return;
+        if(error||!data)throw new Error("날짜 목록을 불러오지 못했어요.");
         const rows=Array.isArray(data.items)?data.items as PickDay[]:[];
         setPickDays(rows);
+        if(typeof data.firstDay==="string")setPickFirstDay(data.firstDay);
         setPickDaysEnd(rows.length<pickDaysWant||pickDaysWant>=365);
-      }).catch(()=>{});
+      }).catch(()=>{if(!closed)setPickDaysError("날짜 목록을 불러오지 못했어요.");})
+      .finally(()=>{if(!closed)setPickDaysLoading(false);});
     return()=>{closed=true;};
-  },[tab,feedRevision,s.day,pickDaysWant]);
+  },[tab,feedRevision,s.day,pickDaysWant,pickDaysRevision]);
   async function readThread(id:string,replace=false){
     if(threadRead.current&&!replace)return;
     threadRead.current?.abort();
@@ -581,8 +601,12 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   const pagerTabs:[string,string][]=[["match","활동 회원(궁합순)"],["today","오늘 "+slotLabel(s.slot)],
     ...(otherKind?[["today-other","오늘 오전"] as [string,string]]:[]),
     ...pastDays.map(item=>[item.day,dayLabel(item.day,s.day)] as [string,string])];
+  const yearStart=new Date(Date.parse(s.day+"T00:00:00Z")-364*86400000).toISOString().slice(0,10);
+  const firstPickDay=pickFirstDay>yearStart?pickFirstDay:yearStart;
+  const selectedDay=requestedDay??(todaySlide===0?"":todaySlide<pastStart?s.day:pastDays[todaySlide-pastStart]?.day??"");
   function goSlide(index:number){
     const next=Math.max(0,Math.min(pagerTabs.length-1,index));
+    setRequestedDay(null);
     setTodaySlide(next);
     const node=pagerRef.current;
     if(node)node.scrollTo({left:node.clientWidth*next,behavior:"smooth"});
@@ -591,8 +615,33 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     const node=pagerRef.current;
     if(!node||!node.clientWidth)return;
     const index=Math.round(node.scrollLeft/node.clientWidth);
-    if(index!==todaySlide)setTodaySlide(index);
+    if(index!==todaySlide){setRequestedDay(null);setTodaySlide(index);}
   }
+  function chooseDay(day:string){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<firstPickDay||day>s.day)return;
+    setFeedTab("balance");
+    if(day===s.day){setRequestedDay(null);goSlide(1);return;}
+    const found=pastDays.findIndex(item=>item.day===day);
+    if(found>=0){setRequestedDay(null);goSlide(found+pastStart);return;}
+    const days=Math.floor((Date.parse(s.day+"T00:00:00Z")-Date.parse(day+"T00:00:00Z"))/86400000)+1;
+    setPickDaysLoading(true);setRequestedDay(day);setPickDaysWant(value=>Math.max(value,Math.min(365,days)));
+    setPickDaysRevision(value=>value+1);
+  }
+  useEffect(()=>{
+    if(!requestedDay||pickDaysLoading||pickDaysError)return;
+    const found=pastDays.findIndex(item=>item.day===requestedDay);
+    if(found>=0){goSlide(found+pastStart);setRequestedDay(null);}
+    else{setToast("선택한 날짜의 질문을 찾지 못했어요.");setRequestedDay(null);}
+  },[requestedDay,pickDays,pickDaysLoading,pickDaysError,pastStart]);
+  useLayoutEffect(()=>{
+    const node=pagerTabsRef.current;
+    const selected=node?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if(!node?.clientWidth||!selected)return;
+    const left=selected.getBoundingClientRect().left-node.getBoundingClientRect().left+node.scrollLeft;
+    if(left<node.scrollLeft)node.scrollTo({left,behavior:"smooth"});
+    else if(left+selected.offsetWidth>node.scrollLeft+node.clientWidth)
+      node.scrollTo({left:left+selected.offsetWidth-node.clientWidth,behavior:"smooth"});
+  },[todaySlide,pagerTabs.length,feedTab,tab]);
   // The deck is one horizontal track of boards of different lengths. Left to
   // itself it takes the height of the longest board, so a shorter board (the
   // activity list early in the day, a quiet past day) ends in a long empty page.
@@ -638,6 +687,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
             {([["balance","모두의 선택"],["intro","자기소개"]] as const).map(([key,label])=>
               <button key={key} type="button" role="tab" id={"feed-tab-"+key} aria-selected={feedTab===key}
                 aria-controls={"feed-panel-"+key} tabIndex={feedTab===key?0:-1}
+                onKeyDown={event=>moveTab(event,index=>setFeedTab(index===0?"balance":"intro"))}
                 onClick={()=>setFeedTab(key)}>{label}</button>)}
           </div>
           <div className="feed-panel" id="feed-panel-balance" role="tabpanel" aria-labelledby="feed-tab-balance"
@@ -645,17 +695,25 @@ export default function StationApp({initialStation}:{initialStation:Station}){
             <nav className="today-pager-bar" aria-label="모두의 선택 장 넘기기">
               <button type="button" className="pager-step" aria-label="이전 장" disabled={todaySlide===0}
                 onClick={()=>goSlide(todaySlide-1)}><I n="back" s={15}/></button>
-              <div className="pager-tabs" role="tablist">
+              <div className="pager-tabs" role="tablist" aria-label="질문 날짜" ref={pagerTabsRef}>
                 {pagerTabs.map(([key,label],index)=>
                   <button key={key} type="button" role="tab" aria-selected={todaySlide===index}
                     id={"today-slide-tab-"+key} aria-controls={"today-slide-"+key}
-                    tabIndex={todaySlide===index?0:-1} onClick={()=>goSlide(index)}>{label}</button>)}
+                    tabIndex={todaySlide===index?0:-1} onKeyDown={event=>moveTab(event,goSlide)}
+                    onClick={()=>goSlide(index)}>{label}</button>)}
                 {!pickDaysEnd?<button type="button" className="pager-more"
                   onClick={()=>setPickDaysWant(value=>Math.min(365,value+20))}>지난 날 더 보기</button>:null}
               </div>
               <button type="button" className="pager-step" aria-label="다음 장" disabled={todaySlide>=pagerTabs.length-1}
                 onClick={()=>goSlide(todaySlide+1)}><I n="right" s={15}/></button>
             </nav>
+            <label className="pager-date-picker"><span>날짜로 보기</span>
+              <input type="date" aria-label="질문 날짜 선택" min={firstPickDay} max={s.day} value={selectedDay}
+                onChange={event=>chooseDay(event.target.value)}/>
+              {requestedDay&&pickDaysLoading?<span role="status">불러오는 중</span>:null}
+            </label>
+            {pickDaysError?<p className="notice" role="alert">{pickDaysError}
+              <button type="button" onClick={()=>setPickDaysRevision(value=>value+1)}>다시 시도</button></p>:null}
             <div className="today-pager" id="today-deck" ref={pagerRef} onScroll={onPagerScroll}>
             <section className="today-slide" id="today-slide-match" role="tabpanel" aria-labelledby="today-slide-tab-match">
               <MatchPeopleFeed station={s} active={tab==="today"} revision={feedRevision}
@@ -675,10 +733,10 @@ export default function StationApp({initialStation}:{initialStation:Station}){
                 active={tab==="today"&&todaySlide===1}
                 onPeople={rows=>setBalancePeople(rows.map(row=>({...row,choice:row.choice??undefined,reason:row.reason??""})))}
                 onProfile={(row,day)=>open({kind:"person",peer:row.id,answer:deckAnswer(row,day)})}
-                onBalanceSignal={(row,day)=>openBalanceSignal({...row,day:day.day})}
+                onBalanceSignal={(row,day)=>open({kind:"signal",peer:row.id,answer:deckAnswer(row,day)})}
                 onChat={startChat}/>}
             </section>
-            {otherKind?<section className="today-slide" id="today-slide-other" role="tabpanel" aria-labelledby="today-slide-tab-today-other">
+            {otherKind?<section className="today-slide" id="today-slide-today-other" role="tabpanel" aria-labelledby="today-slide-tab-today-other">
               {otherKind==="balance"?<BalanceFeed station={s} active={tab==="today"} revision={feedRevision}
                 side={feedSide} onSide={setFeedSide} slot="am"
                 onToast={setToast} onPeople={setBalancePeople}
@@ -689,7 +747,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
                 active={tab==="today"&&todaySlide===2}
                 onPeople={rows=>setBalancePeople(rows.map(row=>({...row,choice:row.choice??undefined,reason:row.reason??""})))}
                 onProfile={(row,day)=>open({kind:"person",peer:row.id,answer:deckAnswer(row,day)})}
-                onBalanceSignal={(row,day)=>openBalanceSignal({...row,day:day.day})}
+                onBalanceSignal={(row,day)=>open({kind:"signal",peer:row.id,answer:deckAnswer(row,day)})}
                 onChat={startChat}
                 onAnswerWindow={(day,window)=>answerPastQuestion({day:day.day,slot:window.slot,
                   question:window.question,kind:"question",answered:false})}/>}
