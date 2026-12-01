@@ -71,6 +71,20 @@ begin
   t:=public.doori_push_device('plan',b,sb,joint||'{"heart_id":"heart-b"}'::jsonb);
   if jsonb_array_length(t) is distinct from 1 then raise exception 'FAIL push recipient'; end if;
   device:=(t->>0)::uuid;
+  reset role;
+  update auth.users set deleted_at=clock_timestamp() where id=a;
+  set local role service_role;
+  t:=public.doori_push_device('plan',b,sb,joint||'{"heart_id":"heart-b"}'::jsonb);
+  if jsonb_array_length(t) is distinct from 0 then raise exception 'FAIL soft-deleted push recipient plan'; end if;
+  t:=public.doori_push_device('take',b,sb,joint||jsonb_build_object('heart_id','heart-b','device_id',device));
+  if t is distinct from 'null'::jsonb then raise exception 'FAIL soft-deleted push recipient claim'; end if;
+  bad:=false;
+  begin perform public.doori_push_device('subscribe',a,sa,joint||jsonb_build_object('endpoint',push_endpoint));
+    exception when insufficient_privilege then bad:=true; end;
+  if not bad then raise exception 'FAIL soft-deleted push actor'; end if;
+  reset role;
+  update auth.users set deleted_at=null where id=a;
+  set local role service_role;
   t:=public.doori_push_device('take',b,sb,joint||jsonb_build_object('heart_id','heart-b','device_id',device));
   if t is distinct from to_jsonb(push_endpoint) then raise exception 'FAIL push claim'; end if;
   t:=public.doori_push_device('take',b,sb,joint||jsonb_build_object('heart_id','heart-b','device_id',device));
@@ -191,4 +205,4 @@ begin
      or exists(select from auth.sessions where id in(sa,sb,sc)) then raise exception 'FAIL fixture cleanup'; end if;
 end $verify$;
 rollback;
-select 'PASS: actual production RPC as authenticated, nickname, invite, private expenses, diary, album, events, budget, settlement, goal, optimistic updates, hearts, push register/plan/take/revocation (no HTTP), bilateral location, unlink, banned/deleted/expired/missing-session denial, rollback verified' as verification;
+select 'PASS: actual production RPC as authenticated, nickname, invite, private expenses, diary, album, events, budget, settlement, goal, optimistic updates, hearts, push register/plan/take/revocation and deleted senders/recipients (no HTTP), bilateral location, unlink, banned/deleted/expired/missing-session denial, rollback verified' as verification;

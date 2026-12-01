@@ -56,7 +56,7 @@ begin
   if actor is null or login_id is null or not exists (
     select 1 from auth.sessions s join auth.users u on u.id=s.user_id
     where s.id=login_id and s.user_id=actor and (s.not_after is null or s.not_after>clock_timestamp())
-      and not coalesce(u.is_anonymous,false) and (u.banned_until is null or u.banned_until<=clock_timestamp())
+      and u.deleted_at is null and not coalesce(u.is_anonymous,false) and (u.banned_until is null or u.banned_until<=clock_timestamp())
   ) then raise exception using errcode='42501', message='Login required'; end if;
   if operation='unsubscribe' then
     delete from doori_private.push_devices where user_id=actor and session_id=login_id and endpoint=url;
@@ -78,7 +78,8 @@ begin
     return jsonb_build_object('ok',true);
   end if;
   if operation not in ('plan','take','gone') then raise exception 'Invalid operation'; end if;
-  select m.user_id into partner from doori_private.people m where m.pair_id=pid and m.user_id<>actor;
+  select m.user_id into partner from doori_private.people m join auth.users u on u.id=m.user_id
+    where m.pair_id=pid and m.user_id<>actor and u.deleted_at is null;
   select created into sent_at from doori_private.hearts h where h.pair_id=pid and h.id=heart and h.user_id=actor
     and h.created>=clock_timestamp()-interval '90 seconds';
   if sent_at is null then return case when operation='plan' then '[]'::jsonb else 'null'::jsonb end; end if;
@@ -91,7 +92,7 @@ begin
   select d.* into sub from doori_private.push_devices d join auth.sessions s on s.id=d.session_id
     join auth.users u on u.id=s.user_id where d.id=device and d.pair_id=pid and d.user_id=partner
     and d.subscribed<=sent_at and s.user_id=partner and (s.not_after is null or s.not_after>clock_timestamp())
-    and (u.banned_until is null or u.banned_until<=clock_timestamp()) for update of d;
+    and u.deleted_at is null and (u.banned_until is null or u.banned_until<=clock_timestamp()) for update of d;
   if not found then return 'null'::jsonb; end if;
   if operation='gone' then
     if exists(select 1 from doori_private.push_claims c where c.pair_id=pid and c.device_id=device and c.heart_id=heart) then
