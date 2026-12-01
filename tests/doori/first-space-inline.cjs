@@ -90,6 +90,11 @@ async function harness(options = {}) {
     if (pathname.endsWith('/design-v4.txt')) return {ok:false};
     if (pathname.endsWith('/doori_spaces_ready')) return response(1);
     if (pathname.endsWith('/auth/v1/token')) return response({access_token:'fake-login-token',refresh_token:'fake-login-refresh',user:actor,expires_in:3600});
+    if (pathname.endsWith('/doori_cycle') && payload.action === 'state') return response({
+      pair_id:payload.payload?.pair_id,
+      mine:{settings:{cycle_days:28,period_days:5,prediction_enabled:false,rev:0},periods:[],intimacy:[],sharing:{periods:false,intimacy:false,rev:0}},
+      partner:{...partner,settings:null,periods:[],intimacy:[],sharing:{periods:false,intimacy:false}}
+    });
     if (pathname.endsWith('/doori_spaces')) {
       if (payload.action === 'state' || payload.action === 'status') return response(snapshot(payload.payload?.pair_id, actor, availableSpaces));
       if (payload.action === 'join') { availableSpaces = [room]; return response(snapshot(room.id, actor, availableSpaces)); }
@@ -225,6 +230,9 @@ test('existing space cards and active rooms keep their real records and feature 
     for (const page of Object.keys(panes)) {
       h.run('setPage(' + JSON.stringify(page) + ')'); assert.equal(h.$('#dooriFirstSpaceCanvas'), null); assert.match(h.$('#heading').textContent, /비공개상대이름QA/);
     }
+    // The selected room's calendar may load its own health records; settle that read
+    // before proving that the unrelated empty-space action does nothing here.
+    await flush();
     const baseline = h.persistent(), requestCount = h.requests.length, deviceCount = h.deviceCalls.length;
     h.run("actions.firstSpacePage('diary')"); await flush(); assertNoWrite(h, baseline, requestCount, deviceCount);
     assert.equal(h.run('state.diaries[0].title'), '비공개일기QA'); h.assertNoErrors();

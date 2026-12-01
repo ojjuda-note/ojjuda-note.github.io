@@ -9,13 +9,13 @@ function dooriFirstSpaceContent(view) {
     '<div class="tiles">'+menus.map(([id,label])=>'<button class="tile" type="button" data-action="firstSpacePage" data-id="'+id+'">'+icon(id)+'<span>'+label+'</span></button>').join('')+'</div>'+
     '<section class="paper"><div class="row"><h3>다가오는 일정</h3><span class="schedule-count">0건</span></div><p class="emptymsg">아직 일정이 없어요.</p></section>';
   if(view==='diary')return '<p class="doori-first-date">'+date.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'})+'</p>'+empty('diary','아직 일기가 없어요.');
-  if(view==='album')return '<div class="subhead"><strong>전체 사진</strong><span class="small">0장</span></div>'+empty('album','아직 사진이 없어요.');
+  if(view==='album')return button('cycleRecords','생리·잠자리 기록','secondary doori-cycle-entry')+'<div class="subhead"><strong>전체 사진</strong><span class="small">0장</span></div>'+empty('album','아직 사진이 없어요.');
   if(view==='calendar') {
     let cells='일월화수목금토'.split('').map(label=>'<span class="weekday">'+label+'</span>').join('');
     cells+='<span class="day empty" aria-hidden="true"></span>'.repeat(new Date(date.getFullYear(),date.getMonth(),1).getDay());
     const count=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();
     for(let number=1;number<=count;number++)cells+='<span class="day '+(number===date.getDate()?'today selected':'')+'"'+(number===date.getDate()?' aria-current="date"':'')+'>'+number+'</span>';
-    return '<section class="paper"><h4>'+month+'</h4><div class="calendar doori-first-calendar" aria-label="'+month+' 달력, 일정 0건">'+cells+'</div></section><section class="paper"><h4>'+month+' 일정 · 0건</h4><p class="emptymsg">등록된 일정이 없어요.</p></section>';
+    return button('cycleRecords','생리·잠자리 기록','secondary doori-cycle-entry')+'<section class="paper"><h4>'+month+'</h4><div class="calendar doori-first-calendar" aria-label="'+month+' 달력, 일정 0건">'+cells+'</div></section><section class="paper"><h4>'+month+' 일정 · 0건</h4><p class="emptymsg">등록된 일정이 없어요.</p></section>';
   }
   if(view==='location')return '<section class="paper"><h4>둘의 위치 확인</h4><p class="doori-first-status">위치 공유 꺼짐</p>'+['나','상대'].map(name=>'<div class="entry"><div class="grow"><b>'+name+'</b><span class="small">공유 대기 중</span></div></div>').join('')+'</section>';
   if(view==='radio')return '<section class="heart-hero"><h4>마음을 전하는 순간 ♡</h4><div class="doori-first-heart" aria-hidden="true">'+icon('heart')+'</div></section><section class="paper"><div class="row"><h4>주고받은 마음</h4><span class="small">0개</span></div><p class="emptymsg">아직 마음 기록이 없어요.</p></section>';
