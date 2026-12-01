@@ -1,4 +1,4 @@
-/* Small, reciprocal service links shared by all three settings screens. */
+/* Shared links between Ojjuda services. */
 (() => {
   'use strict';
   if (customElements.get('ojjuda-service-banners')) return;
@@ -26,7 +26,7 @@
     attributeChangedCallback() { if (this.isConnected) this.render(); }
     render() {
       const current = this.getAttribute('current');
-      if (!Object.hasOwn(services, current)) { this.replaceChildren(); return; }
+      if (current !== 'doori' && !Object.hasOwn(services, current)) { this.replaceChildren(); return; }
       const nav = document.createElement('nav');
       nav.className = 'ojjuda-service-banners';
       nav.setAttribute('aria-label', '다른 오쭈다 서비스');
@@ -66,3 +66,4 @@
   }
   customElements.define('ojjuda-service-banners', ServiceBanners);
 })();
+
