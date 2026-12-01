@@ -11,8 +11,9 @@ const migration=suffix=>fs.readFileSync(path.join(directory,
 const clock=sql=>sql.replaceAll('clock_timestamp()','public.pajang_moderation_test_now()')
   .replace(/\bnow\(\)/g,'public.pajang_deletion_transaction_now()');
 const deletion=migration('_pajang_balance_question_deletion.sql');
+const pageLoading=migration('_pajang_admin_catalog_page_loading.sql');
 
-async function setup(t,{apply=true}={}) {
+async function setup(t,{apply=true,optimize=true}={}) {
   const f=await fixture(t);
   const {db,as,rpc,admin,value}=f;
   await db.exec(`
@@ -27,7 +28,10 @@ async function setup(t,{apply=true}={}) {
   await db.exec(clock(old.slice(old.indexOf('create function ojjuda_admin_internal.pajang_question_list'))));
   await db.exec(clock(migration('_pajang_admin_balance_catalog.sql')));
   await db.exec(clock(migration('_pajang_balance_moderation.sql')));
-  if(apply)await db.exec(clock(deletion));
+  if(apply){
+    await db.exec(clock(deletion));
+    if(optimize)await db.exec(clock(pageLoading));
+  }
   const at=instant=>db.query("select set_config('test.now',$1,false)",[instant]);
   const list=(day='2026-12-01',kind='balance',search='')=>as(admin,
     ()=>rpc('public.admin_pajang_question_list_filtered',[search,0,day,kind]));
@@ -45,6 +49,7 @@ test('soft deletion preserves the unchanged rotation and restricts its new RPC t
     from generate_series(0,730) n`);
   const original=await indexes();
   await f.db.exec(clock(deletion));
+  await f.db.exec(clock(pageLoading));
   assert.deepEqual(await indexes(),original);
   assert.equal(await f.mapped(null),null);
   assert.equal(await f.value("select provolatile as value from pg_proc where oid='pajang_private.pajang_balance_index(date)'::regprocedure"),'s');
@@ -206,4 +211,72 @@ test('effective deletion uses the post-wait Seoul wall clock rather than the tra
   await f.db.exec('rollback');
   assert.equal(await f.value('select deleted_from as value from pajang_private.balance_catalog where question_index=1'),null);
   assert.equal(await f.value('select count(*)::int as value from public.admin_log'),0);
+});
+
+test('catalog pages preserve every response while evaluating guards only for visible items',async t=>{
+  const f=await setup(t,{optimize:false});
+  // Match the current production scale: 1,944 general + 365 choice questions.
+  await f.db.exec(`insert into pajang_private.personality_question_catalog(id,ordinal,category,prompt,samples)
+    select 600000+n,10000+n,'communication','페이지 성능 확인 일반 질문 '||n,array['첫째','둘째','셋째']
+    from generate_series(1,1930) n`);
+  const request=args=>f.as(f.admin,()=>f.rpc('public.admin_pajang_question_list_filtered',args));
+  const cases=[
+    ['',0,'2026-12-01','balance'],['',360,'2026-12-01','balance'],
+    ['',0,'2026-12-01','question'],['',0,'2026-12-01','all'],
+    ['페이지 성능 확인 일반 질문 19',0,'2026-12-02','question'],
+    ['없는 검색 문구',0,'2026-12-01','all'],['',9999,'2026-12-01','balance'],
+    ['',0,'2026-11-17','all']
+  ];
+  const original=[];
+  const beforeStart=performance.now();
+  original.push(await request(cases[0]));
+  const beforeMs=performance.now()-beforeStart;
+  for(const args of cases.slice(1))original.push(await request(args));
+  assert.equal(original[3].total,2309);
+  assert.ok(original[7].calendar.every(w=>w.item===null));
+  const oldList=await f.value("select pg_get_functiondef('ojjuda_admin_internal.pajang_question_list_filtered(text,integer,date,text)'::regprocedure) as value");
+  const helper=await f.value("select pg_get_functiondef('pajang_private.balance_question_edit_block(integer,timestamptz)'::regprocedure) as value");
+  await f.db.exec(helper.replace('pajang_private.balance_question_edit_block(',
+    'pajang_private.uncounted_balance_question_edit_block('));
+  await f.db.exec(`create or replace function pajang_private.balance_question_edit_block(p_index integer,p_now timestamptz)
+    returns text language plpgsql stable strict set search_path='' as $$
+    begin
+      perform set_config('test.catalog_guard_calls',(coalesce(nullif(current_setting('test.catalog_guard_calls',true),''),'0')::integer+1)::text,false);
+      return pajang_private.uncounted_balance_question_edit_block(p_index,p_now);
+    end; $$`);
+  const measured=async args=>{
+    await f.db.exec("select set_config('test.catalog_guard_calls','0',false)");
+    const result=await request(args);
+    const calls=await f.value("select current_setting('test.catalog_guard_calls')::integer as value");
+    return {result,calls};
+  };
+  const previous=await measured(cases[0]);
+  assert.ok(previous.calls>=365);
+  await f.db.exec(clock(pageLoading));
+  let firstCalls;
+  for(let n=0;n<cases.length;n++){
+    const next=await measured(cases[n]);
+    assert.deepEqual(next.result,original[n],JSON.stringify(cases[n]));
+    assert.ok(next.calls<=32,`guard calls ${next.calls} for ${JSON.stringify(cases[n])}`);
+    if(n===0){firstCalls=next.calls;assert.equal(next.calls,31);}
+    if(n===2)assert.equal(next.calls,1);
+  }
+  await f.db.exec(helper);
+  const afterStart=performance.now();
+  assert.deepEqual(await request(cases[0]),original[0]);
+  const afterMs=performance.now()-afterStart;
+  // Deleted history remains present in calendar.item while list totals exclude it.
+  await f.remove(335);await f.remove(1);
+  await f.db.exec(oldList);
+  const historical=await request(['',0,'2026-12-01','balance']);
+  const replacement=await request(['',0,'2026-12-02','balance']);
+  await f.db.exec(clock(pageLoading));
+  assert.deepEqual(await request(['',0,'2026-12-01','balance']),historical);
+  assert.deepEqual(await request(['',0,'2026-12-02','balance']),replacement);
+  assert.equal(historical.calendar[0].item.deleted,true);
+  assert.equal(replacement.calendar[1].item.balanceIndex,2);
+  assert.equal(historical.total,363);
+  await assert.rejects(f.as(f.adult,()=>f.rpc('public.admin_pajang_question_list_filtered',cases[0])),{code:'42501'});
+  await assert.rejects(f.as(null,()=>f.rpc('public.admin_pajang_question_list_filtered',cases[0]),'anon'),{code:'42501'});
+  t.diagnostic(`1,944+365 rows: guard calls ${previous.calls} -> ${firstCalls}; local first-page wall time ${beforeMs.toFixed(1)}ms -> ${afterMs.toFixed(1)}ms`);
 });
