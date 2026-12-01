@@ -1,9 +1,9 @@
-import {createGame,applyAction,projectState,chooseBotAction,cardInfo} from './engine.mjs?v=20261120-onecard9';
-import {createCard,cardLabel} from './cards.mjs?v=20261120-onecard9';
+import {createGame,applyAction,projectState,chooseBotAction,cardInfo} from './engine.mjs?v=20261202-onecard-casual1';
+import {createCard,cardLabel} from './cards.mjs?v=20261202-onecard-casual1';
 import {createOnecardSound} from './sound.mjs?v=20261120-onecard9';
 import {createCardMotion} from './motion.mjs?v=20261120-onecard9';
 import {createOnlineClient} from './online.mjs?v=20261120-onecard9';
-import {sortHand,handLayout,visibleHandRect} from './hand.mjs?v=20261120-onecard9';
+import {sortHand,handLayout,visibleHandRect} from './hand.mjs?v=20261202-onecard-casual1';
 import {createDirectionOrbit} from './orbit.mjs?v=20261120-onecard11';
 
 const $=id=>document.getElementById(id);
@@ -223,7 +223,7 @@ function scheduleBot(){
   clearTimeout(botTimer);
   if(mode!=='solo'||!local||local.status!=='playing'||animating||working||sheet.open||document.hidden||app.dataset.view!=='playing')return;
   const actor=local.players[local.turn];if(!actor?.bot)return;
-  botTimer=setTimeout(()=>{if(mode!=='solo'||sheet.open||document.hidden)return;void dispatch(chooseBotAction(local,actor.id),actor.id);},720);
+  botTimer=setTimeout(()=>{if(mode!=='solo'||sheet.open||document.hidden)return;void dispatch(chooseBotAction(projectState(local,actor.id),actor.id),actor.id);},720);
 }
 async function dispatch(command,actor=myId()){
   if(working||animating||!view||view.status!=='playing')return false;

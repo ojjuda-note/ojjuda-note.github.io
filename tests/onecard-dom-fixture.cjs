@@ -145,7 +145,8 @@ async function screen({ server = null, actor = null, saved = null, animate = fal
   if (sortMode) w.localStorage.setItem('ojjuda-onecard-hand-sort-v1', sortMode);
   const imports = { engine: '__rules', cards: '__cards', sound: '__audio', motion: '__motion', orbit: '__orbit', online: '__online', hand: '__hand' };
   const code = fs.readFileSync(path.join(ROOT, 'games/onecard/app.mjs'), 'utf8').replace(/^import \{([^}]+)\} from '\.\/([^/.]+)\.mjs[^']*';/gm, (_, names, file) => `const {${names}}=window.${imports[file]};`);
-  w.eval(`(function(){${code}\n})();`);
+  // The real entry point is a module: honor its top-level await before exposing the screen.
+  await w.eval(`(async function(){${code}\n})();`);
   const find = selector => w.document.querySelector(selector);
   const click = selector => {
     const node = find(selector); assert.ok(node, `element exists: ${selector}`);

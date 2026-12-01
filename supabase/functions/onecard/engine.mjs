@@ -10,7 +10,7 @@
  * draw ends the turn; 7/jokers choose a suit; J skips, Q reverses and K repeats.
  * New games start clockwise. Reversal never adds an extra turn in a two-seat game.
  */
-export const ENGINE_VERSION = '1.4.0';
+export const ENGINE_VERSION = '1.4.1';
 export const MAX_HAND_SIZE = 20;
 export const SUITS = Object.freeze(['S', 'H', 'D', 'C']);
 export const RANKS = Object.freeze(['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']);
@@ -299,26 +299,36 @@ export function projectState(state, viewerId) {
 
 /** Bots use only their own cards and the visible table, never opponents' hands. */
 export function chooseBotAction(state, playerId = state.players[state.turn]?.id, options = {}) {
+  if (!playerById(state, playerId)?.active || state.status !== 'playing' || state.players[state.turn]?.id !== playerId) return null;
+  // Keep legacy callers safe too: decisions receive the same limited view as a player.
+  state = state.viewerId === playerId ? state : projectState(state, playerId);
   const player = playerById(state, playerId);
-  if (!player?.active || state.status !== 'playing' || state.players[state.turn]?.id !== playerId) return null;
   const playable = legalCards(state, playerId);
   if (!playable.length) return { type: 'draw' };
   const hand = player.hand;
   const nextPlayer = state.players[nextIndex(state, state.turn)];
-  const pressure = (nextPlayer?.handCount ?? nextPlayer?.hand?.length ?? 7) <= 2;
+  const pressure = (nextPlayer?.handCount ?? 7) <= 2;
   const score = cardId => {
     const card = cardInfo(cardId), remaining = hand.filter(id => id !== cardId);
     const suitCount = remaining.filter(id => cardInfo(id).suit === card.suit).length;
     const repeat = card.rank === 'K' || (activeIndices(state).length === 2 && card.rank === 'J');
-    let value = suitCount * 5 + (repeat ? 14 : 0) + (card.attack ? (pressure ? 30 : 4) + card.attack : 0);
-    if (isWild(card) && hand.length > 2 && !state.pendingDraw) value -= card.joker ? 18 : 9;
+    let value = suitCount * 2 + (repeat ? 4 : 0) + (card.attack ? (pressure ? 6 : 1) + Math.min(card.attack, 3) : 0);
+    if (isWild(card) && hand.length > 2 && !state.pendingDraw) value -= card.joker ? 8 : 4;
     return value;
   };
-  const best = Math.max(...playable.map(score));
-  const choices = playable.filter(cardId => score(cardId) === best);
-  const random = typeof options.random === 'function' ? options.random : () => 0;
-  const roll = random();
-  const cardId = choices[Math.floor(Math.max(0, Math.min(0.999999999, Number.isFinite(roll) ? roll : 0)) * choices.length)];
+  const random = typeof options.random === 'function' ? options.random : secureRandom;
+  const roll = () => {
+    const value = random();
+    return Math.max(0, Math.min(0.999999999, Number.isFinite(value) ? value : 0));
+  };
+  // A casual opponent: half the choices consider every legal card instead of
+  // always optimizing attacks and extra turns. Never draw when a card can be played.
+  let choices = playable;
+  if (playable.length > 1 && roll() >= 0.5) {
+    const scores = playable.map(score), best = Math.max(...scores);
+    choices = playable.filter((cardId, index) => scores[index] === best);
+  }
+  const cardId = choices.length === 1 ? choices[0] : choices[Math.floor(roll() * choices.length)];
   const card = cardInfo(cardId), action = { type: 'play', cardId, declare: true };
   if (isWild(card)) {
     const remaining = hand.filter(id => id !== cardId);

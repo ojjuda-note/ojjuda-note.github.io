@@ -1,11 +1,11 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261201-one-am-rankings1'
+ const revision='20261202-onecard-casual1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
-  onecard:'2.8.2',
+  onecard:'2.8.3',
   croc:'1.9.1',
   liar:'1.11.1',
   king:'1.16.1',
