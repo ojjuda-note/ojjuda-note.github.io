@@ -1,79 +1,79 @@
 const assert=require('node:assert/strict');
 const test=require('node:test');
-const {wait,fixture}=require('./pajang-today-fixture.cjs');
+const {wait,fixture,clone}=require('./pajang-today-fixture.cjs');
 
-async function openAnswerComparison(f){
-  const button=[...f.w.document.querySelectorAll('.assessment-match-mode button')]
-    .find(item=>item.textContent==='답변 비교');
-  assert.ok(button,'the existing answer comparison has an explicit entry');
-  button.click();
-  await wait(()=>f.matchCalls().length>0&&f.cards()[0]?.querySelector('.match-activity')?.textContent.startsWith('속마음 · '));
-  assert.equal(button.getAttribute('aria-pressed'),'true');
+const names=f=>f.cards().map(card=>card.querySelector('.person strong').textContent);
+const cardFor=(f,name)=>f.cards().find(card=>card.querySelector('.person strong').textContent===name);
+function expectScore(card,score){
+  assert.equal(card.querySelector('.assessment-combined-score').textContent.replace(/\s+/g,''),'매칭'+score+'점');
 }
 
-test('the today screen defaults to shared assessment comparisons without a relationship percentage',async t=>{
+test('one matching list keeps the server 60/40 order even when test similarity ranks differently',async t=>{
   const f=await fixture(t);
   await wait(()=>f.cards().length===2);
+  assert.deepEqual(names(f),['단비','은하'],'90 combined points precede 88, despite lower test similarity');
   const [first,second]=f.cards();
-  assert.match(first.textContent,/은하/);
-  assert.match(first.querySelector('.assessment-match-shared').textContent,/함께 공개한 검사 1개/);
-  assert.match(first.querySelector('.assessment-match-reasons').textContent,/사랑을 표현하고 받아들이기 · 나 27 \/ 상대 27점/);
-  assert.match(second.querySelector('.assessment-match-reasons').textContent,/나 27 \/ 상대 33점/);
+  expectScore(first,90); // answers 100% * 60% + tests 75% * 40%
+  expectScore(second,88); // answers 80% * 60% + tests 100% * 40%
+  assert.match(first.querySelector('.assessment-combined-details').textContent,/답변\s*5개 일치\s*\/\s*5개/);
+  assert.match(second.querySelector('.assessment-combined-details').textContent,/답변\s*4개 일치\s*\/\s*5개/);
+  assert.match(first.querySelector('.assessment-combined-details').textContent,/성향검사\s*1개 비교/);
   assert.equal(first.querySelector('.match-badge'),null);
-  assert.doesNotMatch(first.textContent,/\d+%/);
-  assert.equal(first.querySelector('.match-activity').textContent,'공개한 성향검사 1개를 함께 비교했어요.');
+  assert.equal(first.querySelector('.assessment-match-reasons'),null);
+  assert.equal(first.querySelector('.match-activity'),null);
+  assert.doesNotMatch(first.textContent,/\d+%|나 27|상대 36/);
   assert.equal(first.querySelector('.match-when').textContent,'오늘 활동');
   assert.ok(first.querySelector('.sendlink'));
-  assert.match(f.w.document.querySelector('#matches .balance-foot').textContent,/연애 성공률을 예측하지 않아요/);
-  assert.equal(f.w.document.querySelector('.assessment-match-mode button[aria-pressed="true"]').textContent,'성향 추천');
+  assert.equal(f.w.document.querySelector('.assessment-match-mode'),null);
+  assert.equal(f.w.document.querySelector('#matches .balance-foot'),null);
   assert.equal(f.w.document.querySelector('select[aria-label="활동 회원 정렬"]'),null);
   assert.deepEqual(f.assessmentMatchCalls()[0].args,{p_gender:'all',p_offset:0});
-  assert.equal(f.matchCalls().length,0,'the default does not request the older answer-comparison endpoint');
-  assert.equal(f.w.document.querySelector('.match-next').textContent.includes('오늘의 질문 보기'),true);
+  assert.equal(f.matchCalls().length,0,'one unified list never loads the removed comparison board');
+  assert.match(f.w.document.querySelector('.match-next').textContent,/오늘의 질문 보기/);
+  f.w.document.querySelector('.match-next').click();
+  await wait(()=>f.tabs()[1]?.getAttribute('aria-selected')==='true');
 });
 
-test('answer comparison retains recently active members and the exact value-compatibility badge',async t=>{
-  const f=await fixture(t);
-  await openAnswerComparison(f);
-  const [first,second]=f.cards();
-  assert.match(first.textContent,/은하/);
-  const badge=first.querySelector('.match-badge');
-  assert.match(badge.textContent,/가치관 80% 일치/);
-  assert.match(badge.textContent,/5문항/);
-  assert.equal(badge.title,'함께 답한 질문 5개 기준');
-  assert.match(first.querySelector('.match-activity').textContent,/^속마음 · /);
-  assert.ok(first.querySelector('.sendlink'));
-  assert.equal(first.querySelector('.match-when').textContent,'오늘 활동');
-  assert.match(second.querySelector('.match-badge').textContent,/아직 비교 전/);
-  assert.match(second.querySelector('.match-activity').textContent,/^자기소개 · /);
-  assert.equal(f.w.document.querySelector('.match-next').textContent.includes('오늘의 질문 보기'),true);
-  assert.deepEqual(f.matchCalls()[0].args,{p_gender:'all',p_order:'match',p_offset:0});
+test('answer-only and test-only matches retain their fixed contribution instead of becoming full scores',async t=>{
+  const peers=[
+    {id:'answer-only',name:'답변 친구',combinedScore:48,answerPercent:80,answerCommon:5,answerSame:4,
+      assessmentSimilarity:null,commonTests:0},
+    {id:'test-only',name:'검사 친구',combinedScore:30,answerPercent:null,answerCommon:0,answerSame:0,
+      assessmentSimilarity:75,commonTests:1},
+  ].map(person=>({...person,region:'서울특별시',interest:'book',gender:'female',avatarId:9,
+    sent:false,received:false,match:null,matchCommon:0,reasons:[],
+    activity:{kind:'assessment',text:'',at:new Date().toISOString()}}));
+  const f=await fixture(t,{rpc(name){
+    if(name==='pajang_assessment_matches')return {data:clone({items:peers,total:2,next:null}),error:null};
+  }});
+  await wait(()=>f.cards().length===2);
+  expectScore(f.cards()[0],48);
+  expectScore(f.cards()[1],30);
+  const answerDetails=f.cards()[0].querySelector('.assessment-combined-details').textContent;
+  const testDetails=f.cards()[1].querySelector('.assessment-combined-details').textContent;
+  assert.match(answerDetails,/답변\s*4개 일치\s*\/\s*5개/);
+  assert.doesNotMatch(answerDetails,/성향검사/);
+  assert.match(testDetails,/성향검사\s*1개 비교/);
+  assert.doesNotMatch(testDetails,/답변|0개 일치/);
+  assert.equal(f.matchCalls().length,0);
 });
 
-test('a member without a common question says so instead of showing 0 percent',async t=>{
+test('gender filtering re-reads the unified matching endpoint and preserves its ranking',async t=>{
   const f=await fixture(t);
-  await openAnswerComparison(f);
-  const second=f.cards()[1];
-  const quiet=second.querySelector('.match-badge.empty');
-  assert.ok(quiet,'a pair with no shared question keeps the dashed pill');
-  assert.equal(quiet.textContent,'아직 비교 전');
-  assert.doesNotMatch(quiet.textContent,/0%/);
+  await wait(()=>f.cards().length===2);
+  f.w.document.querySelector('#matches input[value="female"]').click();
+  await wait(()=>f.assessmentMatchCalls().some(call=>call.args.p_gender==='female')&&f.cards().length===1);
+  assert.deepEqual(names(f),['은하']);
+  expectScore(f.cards()[0],88);
+  assert.deepEqual(f.assessmentMatchCalls().at(-1).args,{p_gender:'female',p_offset:0});
+  f.w.document.querySelector('#matches input[value="all"]').click();
+  await wait(()=>f.cards().length===2);
+  assert.deepEqual(names(f),['단비','은하']);
+  assert.equal(f.matchCalls().length,0);
 });
 
-test('the board re-reads in activity order when the member picks 최근 활동순',async t=>{
+test('the answer feed retains its exact common-answer percentage and compatibility sort',async t=>{
   const f=await fixture(t);
-  await openAnswerComparison(f);
-  const select=f.w.document.querySelector('select[aria-label="활동 회원 정렬"]');
-  assert.deepEqual([...select.options].map(option=>option.textContent),['궁합순','최근 활동순']);
-  const setter=Object.getOwnPropertyDescriptor(f.w.HTMLSelectElement.prototype,'value').set;
-  setter.call(select,'latest');
-  select.dispatchEvent(new f.w.Event('change',{bubbles:true}));
-  await wait(()=>f.matchCalls().some(call=>call.args.p_order==='latest'));
-});
-
-test('the answer feed keeps its compatibility sort and the former intro tab opens the assessment hub',async t=>{
-  const f=await fixture(t);
-  await openAnswerComparison(f);
   const feedSort=f.w.document.querySelector('select[aria-label="선택 정렬"]');
   assert.deepEqual([...feedSort.options].map(option=>option.textContent),['최신순','궁합순','같은 지역순']);
   const setter=Object.getOwnPropertyDescriptor(f.w.HTMLSelectElement.prototype,'value').set;
@@ -81,58 +81,87 @@ test('the answer feed keeps its compatibility sort and the former intro tab open
   feedSort.dispatchEvent(new f.w.Event('change',{bubbles:true}));
   await wait(()=>f.calls.some(call=>call.name==='pajang_balance_feed'&&call.args.p_order==='match'));
   await wait(()=>f.w.document.querySelectorAll('#answers .choicecard:not(.mycard)').length===2);
-  const card=f.w.document.querySelector('#answers .choicecard:not(.mycard)');
-  assert.match(card.querySelector('.match-badge').textContent,/가치관 80% 일치/);
-  assert.match(card.querySelector('.match-badge').textContent,/5문항/);
+  const badge=f.w.document.querySelector('#answers .choicecard:not(.mycard) .match-badge');
+  assert.match(badge.textContent,/가치관 80% 일치/);
+  assert.match(badge.textContent,/5문항/);
+  assert.equal(badge.title,'함께 답한 질문 5개 기준');
+});
+
+test('the assessment entry exposes all ten source-backed tests in the appropriate categories',async t=>{
+  const f=await fixture(t);
   const assessmentTab=f.w.document.querySelector('#feed-tab-intro');
   assert.equal(assessmentTab.textContent,'성향검사');
   assessmentTab.click();
-  await wait(()=>f.w.document.querySelector('#feed-panel-intro').hidden===false
-    &&f.w.document.querySelectorAll('#feed-panel-intro .assessment-card').length===6);
-  assert.ok(f.calls.some(call=>call.name==='pajang_assessments'));
-  assert.deepEqual([...f.w.document.querySelectorAll('#feed-panel-intro .assessment-card h3')].map(item=>item.textContent),
-    ['빅파이브 성격','사랑 주고받기','용서와 화해','기쁨과 애정 표현','내 감정 알아차리기','감정과 논리의 선택']);
+  const panel=()=>f.w.document.querySelector('#feed-panel-intro');
+  const titles=()=>[...panel().querySelectorAll('.assessment-card h3')].map(item=>item.textContent);
+  const category=label=>[...panel().querySelectorAll('.assessment-categories button')]
+    .find(button=>button.textContent===label);
+  await wait(()=>panel().hidden===false&&titles().length===7);
+  assert.deepEqual(titles(),['16유형 성격검사','빅파이브 성격','사랑 주고받기','용서와 화해',
+    '기쁨과 애정 표현','내 감정 알아차리기','감정과 논리의 선택']);
+  assert.match(panel().querySelector('.assessment-card-featured .assessment-card-meta').textContent,/40문항/);
+  category('성인 취향').click();
+  await wait(()=>titles().length===1);
+  assert.deepEqual(titles(),['SM 성향검사']);
+  assert.match(panel().querySelector('.assessment-card-meta').textContent,/48문항/);
+  category('마음 건강').click();
+  await wait(()=>titles().length===2);
+  assert.deepEqual(titles(),['우울 증상 점검 · PHQ-9','불안 증상 점검 · GAD-7']);
+  assert.ok([...panel().querySelectorAll('.assessment-card-meta')].every(item=>item.textContent.includes('나만 보기')));
   assert.equal(f.w.document.querySelector('select[aria-label="자기소개 정렬"]'),null);
-  assert.equal(f.calls.some(call=>call.name==='pajang_intros_list'),false,'the removed intro board is not loaded');
-  f.w.document.querySelector('#feed-panel-intro .assessment-card button').click();
-  await wait(()=>f.w.document.querySelector('.assessment-introduction'));
-  assert.equal(f.w.document.querySelector('.assessment-introduction h3').textContent,'빅파이브 성격');
-  assert.match(f.w.document.querySelector('.assessment-meta').textContent,/50문항/);
-  assert.equal(f.w.document.querySelector('.assessment-introduction .assessment-source a').href,'https://ipip.ori.org/newBigFive5broadKey.htm');
+  assert.equal(f.calls.some(call=>call.name==='pajang_intros_list'),false);
+  category('성격·관계').click();
+  await wait(()=>titles().length===7);
+  [...panel().querySelectorAll('.assessment-card')]
+    .find(card=>card.querySelector('h3').textContent==='빅파이브 성격').querySelector('button').click();
+  await wait(()=>panel().querySelector('.assessment-introduction'));
+  assert.equal(panel().querySelector('.assessment-introduction h3').textContent,'빅파이브 성격');
+  assert.match(panel().querySelector('.assessment-meta').textContent,/50문항/);
+  assert.equal(panel().querySelector('.assessment-introduction .assessment-source a').href,'https://ipip.ori.org/newBigFive5broadKey.htm');
 });
 
-test('a signal goes out from an activity card without today\'s answer and spends one free signal',async t=>{
-  const f=await fixture(t);
-  await openAnswerComparison(f);
-  f.cards()[0].querySelector('.sendlink').click();
+test('a unified match signal needs no today answer and spends exactly one free signal for its owner',async t=>{
+  const f=await fixture(t,{quiet:true});
+  await wait(()=>f.cards().length===2);
+  assert.equal(f.state.me.body,undefined);
+  assert.equal(f.state.remaining,2);
+  cardFor(f,'은하').querySelector('.sendlink').click();
   await wait(()=>f.w.document.querySelector('dialog[open] #editor'));
   const dialog=f.w.document.querySelector('dialog[open]');
-  assert.match(dialog.textContent,/최근 활동/);
-  assert.match(dialog.textContent,/그쪽이 더 솔직해 보여서요/);
+  assert.match(dialog.textContent,/은하님에게 신호 보내기/);
   const note=dialog.querySelector('#editor');
-  const setNote=Object.getOwnPropertyDescriptor(f.w.HTMLTextAreaElement.prototype,'value').set;
-  setNote.call(note,'같이 걷고 싶어요');
+  Object.getOwnPropertyDescriptor(f.w.HTMLTextAreaElement.prototype,'value').set.call(note,'같이 걷고 싶어요');
   note.dispatchEvent(new f.w.Event('input',{bubbles:true}));
   await wait(()=>!dialog.querySelector('form button').disabled);
   dialog.querySelector('form').requestSubmit();
-  await wait(()=>f.signalCalls().length===1);
-  assert.deepEqual(f.signalCalls()[0].args,{p_peer:'pajang-a',p_note:'같이 걷고 싶어요'});
+  await wait(()=>f.assessmentSignalCalls().length===1);
+  assert.deepEqual(f.assessmentSignalCalls()[0].args,{p_peer:'pajang-a',p_note:'같이 걷고 싶어요',p_person:'pajang-me'});
+  assert.equal(f.signalCalls().length,0,'unified matches keep the ownership-checked signal endpoint');
   await wait(()=>f.w.document.querySelector('.toast'));
   assert.match(f.w.document.querySelector('.toast').textContent,/남은 신호 1개/);
+  assert.equal(f.state.remaining,1);
+  assert.equal(f.state.freeRemaining,1);
+  assert.equal(f.state.paidRemaining,0);
+  assert.deepEqual(f.state.signals.map(signal=>({src:signal.src,dst:signal.dst,note:signal.note})),
+    [{src:'pajang-me',dst:'pajang-a',note:'같이 걷고 싶어요'}]);
+  await wait(()=>cardFor(f,'은하')?.querySelector('.sendlink').disabled);
+  assert.match(cardFor(f,'은하').querySelector('.sendlink').textContent,/보낸 신호/);
+  assert.equal(f.calls.some(call=>call.name==='pajang_balance_vote'),false);
 });
 
-test('the profile keeps the answer badge and renders inline public assessment metadata',async t=>{
+test('the peer profile repeats the combined score and renders source metadata without an owner catalog',async t=>{
   const f=await fixture(t);
-  await openAnswerComparison(f);
-  f.cards()[0].querySelector('.person').click();
-  await wait(()=>f.w.document.querySelector('dialog[open] .match-sheet'));
-  const sheet=f.w.document.querySelector('dialog[open] .match-sheet');
-  assert.match(sheet.textContent,/가치관 80% 일치/);
-  assert.match(sheet.textContent,/5문항/);
-  assert.ok(f.calls.some(call=>call.name==='pajang_match_of'&&call.args.p_peer==='pajang-a'));
+  await wait(()=>f.cards().length===2);
+  cardFor(f,'은하').querySelector('.person').click();
   await wait(()=>f.w.document.querySelector('dialog[open] .assessment-peer-test'));
+  const dialog=f.w.document.querySelector('dialog[open]');
+  expectScore(dialog,88);
+  assert.match(dialog.querySelector('.assessment-combined-details').textContent,/답변\s*4개 일치\s*\/\s*5개/);
+  assert.match(dialog.querySelector('.assessment-combined-details').textContent,/성향검사\s*1개 비교/);
+  assert.equal(dialog.querySelector('.match-sheet'),null);
+  assert.equal(f.calls.some(call=>call.name==='pajang_match_of'),false,'the removed profile comparison does not fetch another score');
   assert.ok(f.calls.some(call=>call.name==='pajang_assessment_peer'&&call.args.p_peer==='pajang-a'));
-  const publicResult=f.w.document.querySelector('dialog[open] .assessment-peer-test');
+  const publicResult=dialog.querySelector('.assessment-peer-test');
   assert.equal(publicResult.querySelector('summary').textContent,'사랑 주고받기');
   publicResult.querySelector('summary').click();
   await wait(()=>publicResult.open);
@@ -143,7 +172,6 @@ test('the profile keeps the answer badge and renders inline public assessment me
   assert.equal(meter.max,45);
   assert.match(publicResult.querySelector('.assessment-score-ends').textContent,/표현·수용에 어려움 · 9점.*표현·수용이 편안함 · 45점/);
   assert.equal(publicResult.querySelector('.assessment-source a').href,'https://ipip.ori.org/newVIAKey.htm');
-  assert.match(f.w.document.querySelector('dialog[open] .assessment-peer-comparison').textContent,/사랑 주고받기.*나 27 \/ 상대 27점/);
-  assert.match(f.w.document.querySelector('dialog[open]').textContent,/신호 보내기|보낸 신호 확인/);
+  assert.match(dialog.querySelector('.assessment-peer-comparison').textContent,/사랑 주고받기.*나 27 \/ 상대 27점/);
+  assert.match(dialog.textContent,/신호 보내기|보낸 신호 확인/);
 });
-

@@ -12,7 +12,7 @@ import MyAnswers from "./my-answers";
 import {BalanceHero,BalanceFeed,type BalancePerson,type Side} from "./balance";
 import {type IntroPerson} from "./intro";
 import {AssessmentHub,PeerAssessments} from "./assessments";
-import {MatchPeopleFeed,PeerMatch,type MatchPerson} from "./match";
+import {MatchPeopleFeed,type MatchPerson} from "./match";
 import {PickDaySlide,dayLabel,slotLabel,type PickDay,type PickItem,type PickWindow} from "./pick-day";
 import {PastBalanceForm,type BalancePastTarget} from "./past-balance";
 
@@ -896,7 +896,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     {modal.kind==="result"&&peer&&<div className="result"><span className="resultart"><CharacterPortrait id={peer.avatarId} gender={peer.gender} large/><i><I n={signalsWith(s,peer.id).match?"wave":"signal"}/></i></span><h2>{signalsWith(s,peer.id).match?"서로의 신호가 닿았어요":"신호를 보냈어요"}</h2><p className="sub">{signalsWith(s,peer.id).match?peer.name+"님도 당신에게 신호를 보냈어요. 이제 첫인사를 건네보세요.":peer.name+"님도 신호를 보내면 대화방이 열려요."}</p><button className="primary wide" onClick={()=>signalsWith(s,peer.id).match?startChat(peer.id):(setInbox("sent"),go("inbox"))}>{signalsWith(s,peer.id).match?"대화 시작하기":"보낸 신호 보기"}<I n="arrow" s={17}/></button></div>}
     {modal.kind==="person"&&peer&&me&&<>
       <PublicProfilePreferences key={me.id+peer.id} viewer={me.id} person={peer.id} avatarId={peer.avatarId} fullBodyPreview>
-        <h2>{peer.name}</h2><p className="sub">{introDetails(peer)}</p><PeerMatch peer={peer.id}/><PeerAssessments key={me.id+peer.id} viewer={me.id} person={peer.id} revision={feedRevision}/>{modal.intro?<div className="questionbox"><small>자기소개</small>{modal.intro.body}</div>:null}{peer.body&&!modal.balance&&!modal.intro&&<div className="questionbox"><small>{row?.question||themeText}</small>{peer.body}</div>}{modal.balance&&<div className="questionbox"><small>{(modal.balance.day??s.day).replaceAll("-",".")} 모두의 선택</small>{modal.balance.reason||"한 줄 속마음은 남기지 않았어요."}</div>}{row&&<AnswerLike answer={row}/>}
+        <h2>{peer.name}</h2><p className="sub">{introDetails(peer)}</p><PeerAssessments key={me.id+peer.id} viewer={me.id} person={peer.id} revision={feedRevision}/>{modal.intro?<div className="questionbox"><small>자기소개</small>{modal.intro.body}</div>:null}{peer.body&&!modal.balance&&!modal.intro&&<div className="questionbox"><small>{row?.question||themeText}</small>{peer.body}</div>}{modal.balance&&<div className="questionbox"><small>{(modal.balance.day??s.day).replaceAll("-",".")} 모두의 선택</small>{modal.balance.reason||"한 줄 속마음은 남기지 않았어요."}</div>}{row&&<AnswerLike answer={row}/>}
       </PublicProfilePreferences>
       {modal.balance?.signalable===false&&!((row?.sent&&row?.received)||signalsWith(s,peer.id).match)&&
         <p className="sub deck-signal-note">그날 질문에 답하면 신호를 보낼 수 있어요.</p>}

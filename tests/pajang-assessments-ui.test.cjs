@@ -6,6 +6,8 @@ const {JSDOM,VirtualConsole}=require('jsdom');
 const esbuild=require('../features/pajang/node_modules/esbuild');
 const root=path.resolve(__dirname,'..');
 const definitions=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/catalog.json'),'utf8'));
+const typeDefinitions=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/catalog-types.json'),'utf8'));
+const adultDefinitions=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/catalog-adult.json'),'utf8'));
 const bundle=esbuild.buildSync({stdin:{contents:`
   import React from 'react';import {createRoot} from 'react-dom/client';
   import {AssessmentHub,PeerAssessments} from './src/app/assessments';
@@ -106,4 +108,100 @@ test('peer score displays consume server inline metadata and compare only suppli
 test('recommendations start with actual shared-test API and empty state opens the assessment hub',async t=>{
   let opened=0;const f=await fixture(t);f.render('matches',{onPeople:()=>{},onProfile:()=>{},onSignal:()=>{},onChat:()=>{},onAssessments:()=>opened++});
   await f.click('성향검사 시작하기');assert.equal(opened,1);assert.ok(f.calls.some(x=>x.name==='pajang_assessment_matches'&&x.args.p_gender==='all'));assert.equal(f.calls.some(x=>x.name==='pajang_match_people'),false);
+});
+
+test('all forty IPIP type responses produce ESTJ with the original four dimension scores',async t=>{
+  const def=typeDefinitions.find(x=>x.id==='ipip_type_40');
+  const f=await fixture(t,{catalog:[def]});f.render();await f.click('검사하기');await f.click('검사 시작');
+  // Independent source-key vector: EI high, SN low, TF low, JP high, including reversed items.
+  const cycle=[5,1,1,5,1,5,5,1];
+  const answers=Object.fromEntries(def.questions.map((question,index)=>[question.id,cycle[index%cycle.length]]));
+  await f.finishQuestions(def.id,answers);await f.until(()=>f.byText('다시 검사'));
+  const saved=f.calls.find(x=>x.name==='pajang_assessment_save');
+  assert.equal(saved.args.p_test,def.id);assert.equal(saved.args.p_person,'member-a');
+  assert.equal(Object.keys(saved.args.p_answers).length,40);assert.deepEqual(saved.args.p_answers,answers);
+  assert.deepEqual(Object.fromEntries(f.state.results[0].scores.map(score=>[score.id,score.raw])),{EI:50,SN:10,TF:10,JP:50});
+  assert.equal(f.state.results[0].shared,false);
+  const profile=f.w.document.querySelector('.assessment-type-profile');
+  assert.equal(profile.querySelector('h4').textContent,'ESTJ');
+  assert.deepEqual([...profile.querySelectorAll('.assessment-type-axes strong')].map(node=>node.textContent),['E','S','T','J']);
+  assert.match(profile.textContent,/정식 MBTI 검사는 아니에요/);
+});
+
+test('neutral responses retain XXXX and explain all four midpoint dimensions without forcing a type',async t=>{
+  const def=typeDefinitions.find(x=>x.id==='ipip_type_40');
+  const f=await fixture(t,{catalog:[def]});f.render();await f.click('검사하기');await f.click('검사 시작');
+  await f.finishQuestions(def.id,Object.fromEntries(def.questions.map(question=>[question.id,3])));
+  await f.until(()=>f.byText('다시 검사'));
+  assert.deepEqual(f.state.results[0].scores.map(score=>({raw:score.raw,position:score.position})),Array.from({length:4},()=>({raw:30,position:50})));
+  const profile=f.w.document.querySelector('.assessment-type-profile');
+  assert.equal(profile.querySelector('h4').textContent,'XXXX');
+  assert.deepEqual([...profile.querySelectorAll('.assessment-type-axes small')].map(node=>node.textContent),Array(4).fill('중간에 가까움'));
+  assert.match(profile.textContent,/중간에 가까운 성향은 다시 검사할 때 글자가 달라질 수 있어요/);
+  assert.match(profile.textContent,/X는 정확히 중간인 성향이에요/);
+});
+
+test('adult preferences stay in their own category and require separate sensitive saving and public sharing consent',async t=>{
+  const def=adultDefinitions.find(x=>x.id==='smcl_48');
+  const type=typeDefinitions.find(x=>x.id==='ipip_type_40'),clinical=definitions.find(x=>x.id==='phq9');
+  const f=await fixture(t,{catalog:[type,def,clinical]});f.render();
+  const cardTitles=()=>[...f.w.document.querySelectorAll('.assessment-card h3')].map(node=>node.textContent);
+  await f.until(()=>cardTitles().length===1);assert.deepEqual(cardTitles(),[type.title]);
+  await f.click('마음 건강');assert.deepEqual(cardTitles(),[clinical.title]);
+  await f.click('성인 취향');assert.deepEqual(cardTitles(),['SM 성향검사']);
+  await f.click('검사하기');
+  const saveConsent=f.w.document.querySelector('.assessment-consent');
+  assert.match(saveConsent.textContent,/성생활·성인 취향 정보/);
+  assert.equal(saveConsent.querySelector('input').checked,false);assert.equal(f.byText('검사 시작').disabled,true);
+  f.byText('검사 시작').click();assert.equal(f.w.document.querySelector('#assessment-question-title'),null);
+  assert.equal(f.calls.some(call=>call.name==='pajang_assessment_save'),false);
+  saveConsent.querySelector('input').click();await f.until(()=>!f.byText('검사 시작').disabled);await f.click('검사 시작');
+  const answers=Object.fromEntries(def.questions.map(question=>[question.id,question.id.startsWith('dominance_')?4:0]));
+  await f.finishQuestions(def.id,answers);await f.until(()=>f.byText('공개하고 추천받기'));
+  const saved=f.calls.find(call=>call.name==='pajang_assessment_save');
+  assert.equal(saved.args.p_sensitive_consent,true);assert.equal(saved.args.p_person,'member-a');
+  assert.equal(Object.keys(saved.args.p_answers).length,48);assert.deepEqual(saved.args.p_answers,answers);
+  assert.deepEqual(Object.fromEntries(f.state.results[0].scores.map(score=>[score.id,score.raw])),{dominance:96,submission:0});
+  assert.equal(f.state.results[0].shared,false);assert.match(f.w.document.body.textContent,/나만 보기/);
+  assert.equal(f.calls.some(call=>call.name==='pajang_assessment_share'),false);
+  await f.click('공개하고 추천받기');
+  const publicConsent=f.w.document.querySelector('[aria-label="검사 결과 공개 동의"]');
+  assert.match(publicConsent.querySelector('label').textContent,/성생활·성인 취향 정보/);
+  assert.equal(publicConsent.querySelector('input').checked,false);assert.equal(f.byText('공개하기').disabled,true);
+  f.byText('공개하기').click();assert.equal(f.calls.some(call=>call.name==='pajang_assessment_share'),false);
+  publicConsent.querySelector('input').click();await f.until(()=>!f.byText('공개하기').disabled);await f.click('공개하기');
+  await f.until(()=>f.byText('비공개로 바꾸기'));assert.equal(f.state.results[0].shared,true);
+  const published=f.calls.find(call=>call.name==='pajang_assessment_share');
+  assert.equal(published.args.p_share,true);assert.equal(published.args.p_sensitive_consent,true);assert.equal(published.args.p_person,'member-a');
+  await f.click('비공개로 바꾸기');await f.until(()=>f.byText('공개하고 추천받기'));
+  assert.equal(f.state.results[0].shared,false);assert.deepEqual(f.calls.filter(call=>call.name==='pajang_assessment_share').map(call=>call.args.p_share),[true,false]);
+  await f.click('결과 삭제');assert.equal(f.state.results.length,1);await f.click('삭제하기');
+  await f.until(()=>f.byText('검사하기'));assert.equal(f.state.results.length,0);assert.deepEqual(cardTitles(),[def.title]);
+});
+
+test('peer inline metadata renders type codes and reciprocal role labels while clinical results remain excluded',async t=>{
+  const type=typeDefinitions.find(x=>x.id==='ipip_type_40'),adult=adultDefinitions.find(x=>x.id==='smcl_48');
+  const typeScores=type.dimensions.map((dimension,index)=>({id:dimension.id,label:dimension.label,raw:[50,10,10,50][index],min:10,max:50,position:[100,0,0,100][index]}));
+  const adultScores=adult.dimensions.map((dimension,index)=>({id:dimension.id,label:dimension.label,raw:index===0?96:0,min:0,max:96,position:index===0?100:0}));
+  const f=await fixture(t,{reader:async name=>name==='pajang_assessment_peer'?{
+    results:[
+      {testId:type.id,version:1,title:type.title,clinical:false,dimensions:type.dimensions,typeProfile:type.typeProfile,source:type.source,scores:typeScores},
+      {testId:adult.id,version:1,title:adult.title,clinical:false,sensitive:true,adult:true,dimensions:adult.dimensions,source:adult.source,scores:adultScores},
+      {testId:'phq9',version:1,title:'PRIVATE_CLINICAL_RESULT',clinical:true,scores:[{id:'depression',label:'PRIVATE_CLINICAL_SCORE',raw:18,min:0,max:27,position:67}]},
+    ],
+    comparison:[{testId:adult.id,title:adult.title,scores:[
+      {id:'dominance',label:'주도 역할의 즐거움',peerId:'submission',peerLabel:'받는 역할의 즐거움',mode:'reciprocal',mine:96,peer:72,min:0,max:96},
+      {id:'submission',label:'받는 역할의 즐거움',peerId:'dominance',peerLabel:'주도 역할의 즐거움',mode:'reciprocal',mine:0,peer:12,min:0,max:96},
+    ]}],
+  }:undefined});
+  f.render('peer',{person:'member-b',viewer:'member-a'});await f.until(()=>f.w.document.querySelectorAll('.assessment-peer-test').length===2);
+  assert.equal(f.w.document.querySelector('.assessment-type-profile h4').textContent,'ESTJ');
+  assert.deepEqual([...f.w.document.querySelectorAll('.assessment-peer-test > summary')].map(node=>node.textContent),[type.title,adult.title]);
+  assert.doesNotMatch(f.w.document.body.textContent,/PRIVATE_CLINICAL/);
+  const comparison=f.w.document.querySelector('.assessment-peer-comparison').textContent;
+  assert.match(comparison,/나의 주도 역할의 즐거움 96 \/ 상대의 받는 역할의 즐거움 72점/);
+  assert.match(comparison,/나의 받는 역할의 즐거움 0 \/ 상대의 주도 역할의 즐거움 12점/);
+  assert.match(comparison,/개별 행동의 선호나 동의는 대화로 확인/);
+  const adultMeters=[...f.w.document.querySelectorAll('.assessment-peer-test')][1].querySelectorAll('meter');
+  assert.equal(adultMeters.length,2);assert.deepEqual([...adultMeters].map(meter=>({min:meter.min,max:meter.max})),[{min:0,max:96},{min:0,max:96}]);
 });

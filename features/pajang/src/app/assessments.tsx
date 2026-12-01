@@ -1,8 +1,16 @@
 import {useEffect,useRef,useState} from "react";
 import type {Station} from "../lib/station";
-import {assessmentRpc,assessmentError,assessmentDate,assessmentNumber,type AssessmentDefinition,type AssessmentResult,type AssessmentState,type AssessmentPeer} from "../lib/assessments";
+import {assessmentRpc,assessmentError,assessmentDate,assessmentNumber,assessmentTypeSummary,type AssessmentDefinition,type AssessmentResult,type AssessmentState,type AssessmentPeer} from "../lib/assessments";
 import {I} from "./icons";
+import {MatchSummary} from "./match";
 import {maskedTextLength,textInputMaxLength} from "../../../../shared/content/text-length.mjs";
+
+function AssessmentArtwork({test}:{test:AssessmentDefinition}){
+  const kind=test.typeProfile?"types":test.adult?"adult":test.clinical?"care":test.id==="ipip_big_five_50"?"five":test.id==="ipip_love"||test.id==="ipip_forgiveness"?"connection":"emotion";
+  return <div className={"assessment-art assessment-art-"+kind} aria-hidden="true">
+    {kind==="types"?<div className="assessment-art-letters">{["E / I","S / N","T / F","J / P"].map(pair=><span key={pair}>{pair}</span>)}</div>:kind==="five"?<div className="assessment-art-five">{"OCEAN".split("").map(letter=><span key={letter}>{letter}</span>)}</div>:<div className="assessment-art-shape"><i/><i/><i/></div>}
+  </div>;
+}
 
 function Source({test}:{test:AssessmentDefinition}){
   return <details className="assessment-source"><summary>검사 출처와 채점 안내</summary>
@@ -13,8 +21,14 @@ function Source({test}:{test:AssessmentDefinition}){
   </details>;
 }
 
-export function AssessmentScores({test,result}:{test:Pick<AssessmentDefinition,"dimensions"|"clinical"|"interpretation">;result:AssessmentResult}){
-  return <div className="assessment-scores">{result.scores.map(score=>{
+export function AssessmentScores({test,result}:{test:Pick<AssessmentDefinition,"dimensions"|"clinical"|"interpretation"|"typeProfile">;result:AssessmentResult}){
+  const type=assessmentTypeSummary(test,result);
+  return <div className="assessment-scores">{type&&<section className="assessment-type-profile" aria-label="16유형 성향 요약">
+    <span className="assessment-eyebrow">이번 응답의 유형 요약</span><h4>{type.code}</h4>
+    <div className="assessment-type-axes">{type.axes.map(axis=><div key={axis.dimension}><strong>{axis.letter}</strong><span>{axis.label}</span>{axis.balanced&&<small>중간에 가까움</small>}</div>)}</div>
+    <p>IPIP 문항 기반 참고 결과이며 정식 MBTI 검사는 아니에요.</p>
+    {!!type.balanced.length&&<p>중간에 가까운 성향은 다시 검사할 때 글자가 달라질 수 있어요.{type.code.includes("X")?" X는 정확히 중간인 성향이에요.":""}</p>}
+  </section>}{result.scores.map(score=>{
     const dimension=test.dimensions.find(item=>item.id===score.id);
     const band=test.clinical?test.interpretation?.bands.find(item=>(!item.dimension||item.dimension===score.id)&&score.raw>=item.min&&score.raw<=item.max):undefined;
     return <section className="assessment-score" key={score.id}>
@@ -58,12 +72,14 @@ function Questionnaire({test,person,onSaved,onCancel}:{test:AssessmentDefinition
   }
   if(step<0)return <section className="assessment-introduction">
     <button type="button" className="textbtn" onClick={onCancel}><I n="back" s={14}/>검사 목록</button>
-    <span className="assessment-eyebrow">{test.clinical?"마음 건강 · 나만 보기":"나를 알아가는 시간"}</span>
-    <h3 ref={heading} tabIndex={-1}>{test.title}</h3><p>{test.description}</p>
+    <AssessmentArtwork test={test}/>
+    <span className="assessment-eyebrow">{test.clinical?"마음 건강 · 나만 보기":test.adult?"성인 관계 취향 · 선택 참여":test.category}</span>
+    <h3 ref={heading} tabIndex={-1}>{test.title}</h3><p className="assessment-description">{test.description}</p>
     <div className="assessment-meta"><span>{required.length}문항</span><span>약 {Math.max(2,Math.ceil(required.length/7))}분</span><span>결과는 나만 보기로 저장</span></div>
     {test.instructions&&<p className="assessment-instructions">{test.instructions}</p>}
     {test.clinical&&<p className="assessment-private-note">현재 상태를 살펴보는 선별검사예요. 전문 진단을 대신하지 않으며, 답변과 결과는 다른 회원에게 공개되거나 매칭에 사용되지 않아요.</p>}
-    {requiresConsent&&<label className="checkrow assessment-consent"><input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)}/><span>선택한 검사 답변과 결과{test.clinical?"(건강정보)":""}를 내 결과 확인을 위해 저장하는 데 동의해요. 삭제하거나 회원탈퇴할 때 지워지며, 동의하지 않아도 다른 파장 기능을 이용할 수 있어요.</span></label>}
+    {test.adult&&<p className="assessment-private-note">만 19세 이상이 합의된 성인 관계의 취향을 살펴보는 검사예요. 구체적인 성인 취향 문항이 포함돼요. 결과는 행동에 대한 동의나 권유를 뜻하지 않아요.</p>}
+    {requiresConsent&&<label className="checkrow assessment-consent"><input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)}/><span>선택한 검사 답변과 결과{test.clinical?"(건강정보)":test.sensitiveLabel?"("+test.sensitiveLabel+")":""}를 내 결과 확인을 위해 저장하는 데 동의해요. 삭제하거나 회원탈퇴할 때 지워지며, 동의하지 않아도 다른 파장 기능을 이용할 수 있어요.</span></label>}
     <button type="button" className="primary" disabled={requiresConsent&&!consent} onClick={()=>setStep(0)}>검사 시작</button>
     <Source test={test}/>
   </section>;
@@ -82,7 +98,7 @@ function Questionnaire({test,person,onSaved,onCancel}:{test:AssessmentDefinition
     <div className="assessment-run-actions"><button type="button" className="secondary" disabled={busy||step===0} onClick={()=>setStep(index=>index-1)}>이전</button>
       {step<test.questions.length-1?<button type="button" className="primary" disabled={busy||(question.required!==false&&answers[question.id]==null)} onClick={()=>setStep(index=>index+1)}>{question.required===false&&answers[question.id]==null?"건너뛰기":"다음"}</button>:<button type="button" className="primary" disabled={busy||!complete} onClick={()=>void finish()}>{busy?"저장 중…":"결과 저장하고 보기"}</button>}
     </div>
-    <p className="assessment-run-note">정답은 없어요. {test.clinical?"안내한 기간의 상태":"평소의 나"}와 가장 가까운 답을 골라 주세요.</p>
+    <p className="assessment-run-note">정답은 없어요. {test.clinical?"안내한 기간의 상태":test.adult?"지금의 내 느낌":"평소의 나"}와 가장 가까운 답을 골라 주세요.</p>
   </section>;
 }
 
@@ -108,8 +124,9 @@ function Result({test,result,person,onChanged,onRetake,onBack}:{test:AssessmentD
       {!test.clinical&&<button type="button" className={result.shared?"secondary":"primary"} disabled={busy||test.enabled===false&&!result.shared} onClick={()=>result.shared?void mutate("share",false):setAction("share")}>{result.shared?"비공개로 바꾸기":"공개하고 추천받기"}</button>}
       <button type="button" className="secondary" disabled={busy||test.enabled===false} onClick={onRetake}>다시 검사</button><button type="button" className="textbtn" disabled={busy} onClick={()=>setAction("delete")}>결과 삭제</button>
     </div>
-    {action==="share"&&<div className="assessment-confirm" role="group" aria-label="검사 결과 공개 동의"><p>선택한 검사 결과를 365일 동안 파장 성인 회원에게 공개하고 성향 추천에 사용할까요? 문항별 답변은 공개하지 않아요.</p>
-      <label className="checkrow"><input type="checkbox" checked={consent} disabled={busy} onChange={event=>setConsent(event.target.checked)}/><span>이 검사 결과의 공개와 추천 이용에 동의해요.</span></label>
+    {action==="share"&&<div className="assessment-confirm" role="group" aria-label="검사 결과 공개 동의"><p>선택한 검사 결과{test.sensitiveLabel?"("+test.sensitiveLabel+")":""}를 365일 동안 파장 성인 회원에게 공개하고 성향 추천에 사용할까요? 문항별 답변은 공개하지 않아요.</p>
+      {test.matching?.mode==="reciprocal"&&<p>추천에서는 나의 주도 역할 선호와 상대의 수용 역할 선호를 양쪽으로 비교해요. 관계의 성공이나 개별 행동의 동의를 판단하는 점수는 아니에요.</p>}
+      <label className="checkrow"><input type="checkbox" checked={consent} disabled={busy} onChange={event=>setConsent(event.target.checked)}/><span>{test.sensitiveLabel?test.sensitiveLabel+"를 포함한 ":""}이 검사 결과의 공개와 추천 이용에 동의해요.</span></label>
       <button type="button" className="primary" disabled={!consent||busy} onClick={()=>void mutate("share",true)}>공개하기</button><button className="textbtn" type="button" disabled={busy} onClick={()=>{setAction(null);setConsent(false);}}>취소</button>
     </div>}
     {action==="delete"&&<div className="assessment-confirm" role="group" aria-label="검사 결과 삭제 확인"><p>이 검사의 답변과 결과를 삭제할까요? 공개된 결과와 추천에서도 사라져요.</p><button type="button" className="secondary" disabled={busy} onClick={()=>void mutate("delete")}>삭제하기</button><button type="button" className="textbtn" disabled={busy} onClick={()=>setAction(null)}>취소</button></div>}
@@ -137,7 +154,7 @@ function ShortIntro({mine,person,onSaved,onToast}:{person:string;mine:Assessment
 
 export function AssessmentHub({station,active,revision,onToast,onChanged,onMatches}:{station:Station;active:boolean;revision:number;onToast:(text:string)=>void;onChanged:()=>void;onMatches:()=>void}){
   const [state,setState]=useState<AssessmentState|null>(null),[error,setError]=useState("");
-  const [loading,setLoading]=useState(false),[refresh,setRefresh]=useState(0),[category,setCategory]=useState<"personality"|"clinical"|"results">("personality");
+  const [loading,setLoading]=useState(false),[refresh,setRefresh]=useState(0),[category,setCategory]=useState<"personality"|"adult"|"clinical"|"results">("personality");
   const [selected,setSelected]=useState<{id:string;version:number;mode:"test"|"result"}|null>(null);
   const request=useRef(0);const person=station.me?.id??"";const previousPerson=useRef(person);
   useEffect(()=>{
@@ -158,17 +175,20 @@ export function AssessmentHub({station,active,revision,onToast,onChanged,onMatch
   if(!person)return <div className="empty"><h3>프로필을 만들고 검사를 시작해 보세요.</h3></div>;
   if(test&&selected?.mode==="test")return <Questionnaire key={person+test.id+test.version} test={test} person={person} onCancel={()=>setSelected(null)} onSaved={next=>{update(next);setSelected({id:test.id,version:test.version,mode:"result"});onToast("검사 결과를 나만 보기로 저장했어요.");}}/>;
   if(test&&result&&selected?.mode==="result")return <Result key={person+test.id+result.revision} test={test} result={result} person={person} onChanged={update} onRetake={()=>setSelected({...selected,mode:"test"})} onBack={()=>{setSelected(null);reload();}}/>;
-  const catalog=state?.catalog.filter(item=>category==="results"?state.results.some(row=>row.testId===item.id&&row.version===item.version):category==="clinical"?item.clinical:!item.clinical)??[];
+  const catalog=(state?.catalog.filter(item=>category==="results"?state.results.some(row=>row.testId===item.id&&row.version===item.version):category==="clinical"?item.clinical:category==="adult"?item.adult&&!item.clinical:!item.clinical&&!item.adult)??[]).sort((a,b)=>Number(!!b.typeProfile)-Number(!!a.typeProfile));
   return <section className="assessment-hub" aria-label="성향검사">
-    <div className="assessment-hub-heading"><div><span className="assessment-eyebrow">나를 알고, 서로를 알아가는</span><h2>성향검사</h2><p>기존 심리검사로 나의 성격과 마음을 살펴보세요.</p></div><span className="assessment-hub-symbol" aria-hidden="true"><I n="wave" s={32}/></span></div>
-    <div className="assessment-categories" role="group" aria-label="검사 종류">{([["personality","성격·관계"],["clinical","마음 건강"],["results","내 결과"]] as const).map(([id,label])=><button key={id} type="button" aria-pressed={category===id} onClick={()=>setCategory(id)}>{label}{id==="results"&&state?" "+state.results.length:""}</button>)}</div>
+    <div className="assessment-hub-heading"><div><span className="assessment-eyebrow">PAJANG · DISCOVER YOU</span><h2>성향검사</h2></div><span className="assessment-hub-symbol" aria-hidden="true"><I n="wave" s={30}/></span></div>
+    <div className="assessment-categories" role="group" aria-label="검사 종류">{([["personality","성격·관계"],["adult","성인 취향"],["clinical","마음 건강"],["results","내 결과"]] as const).filter(([id])=>id!=="adult"||state?.catalog.some(item=>item.adult)).map(([id,label])=><button key={id} type="button" aria-pressed={category===id} onClick={()=>setCategory(id)}>{label}{id==="results"&&state?" "+state.results.length:""}</button>)}</div>
+    {category==="adult"&&<p className="assessment-private-note">SM 성향을 알아보는 선택 검사예요. 저장과 공개에 각각 동의한 범위에서만 이용해요.</p>}
     {category==="clinical"&&<p className="assessment-private-note">마음 건강 검사 결과는 본인만 볼 수 있어요. 회원 추천이나 공개 프로필에는 사용하지 않아요.</p>}
     {error&&<p className="notice" role="alert">{error}<button type="button" onClick={reload}>다시 시도</button></p>}
     {loading&&!state?<p className="assessment-loading" role="status">검사를 불러오고 있어요…</p>:null}
-    <div className="assessment-grid">{catalog.map(item=>{const saved=state?.results.find(row=>row.testId===item.id&&row.version===item.version);return <article className="assessment-card" key={item.id+item.version}>
+    <div className="assessment-grid">{catalog.map(item=>{const saved=state?.results.find(row=>row.testId===item.id&&row.version===item.version);const count=item.questions.filter(question=>question.required!==false).length;return <article className={"assessment-card"+(item.typeProfile?" assessment-card-featured":"")} key={item.id+item.version}>
+      <AssessmentArtwork test={item}/><div className="assessment-card-body">
       <div className="assessment-card-top"><span className="assessment-category-label">{item.category}</span>{saved&&<span className="assessment-privacy">{saved.shared&&!item.clinical?(item.enabled===false?"공개 일시 중단":"공개 중"):"결과 있음"}</span>}</div>
-      <h3>{item.title}</h3><p>{item.description}</p><span className="assessment-card-meta">{item.questions.filter(question=>question.required!==false).length}문항 · {item.clinical?"나만 보기":"선택 공개"}</span>
-      <button type="button" className={saved?"secondary":"primary"} disabled={!saved&&item.enabled===false} onClick={()=>setSelected({id:item.id,version:item.version,mode:saved?"result":"test"})}>{saved?"내 결과 보기":item.enabled===false?"잠시 쉬는 검사":"검사하기"}</button>
+      <h3>{item.title}</h3><div className="assessment-card-meta"><span>{count}문항</span><span>약 {Math.max(2,Math.ceil(count/7))}분</span>{item.clinical&&<span>나만 보기</span>}</div>
+      <button type="button" className={saved?"secondary":"primary"} disabled={!saved&&item.enabled===false} onClick={()=>setSelected({id:item.id,version:item.version,mode:saved?"result":"test"})}>{saved?"내 결과 보기":item.enabled===false?"잠시 쉬는 검사":"검사하기"}<I n="chevron" s={16}/></button>
+      </div>
     </article>;})}</div>
     {!loading&&!error&&category==="results"&&!catalog.length&&<div className="empty"><h3>아직 저장한 검사 결과가 없어요.</h3><p>관심 있는 검사부터 하나씩 시작해 보세요.</p><button className="secondary" onClick={()=>setCategory("personality")}>검사 고르기</button></div>}
     {state&&<><button className="assessment-find secondary" type="button" onClick={onMatches}>나와 어울리는 사람 보기</button><ShortIntro key={person} person={person} mine={state.intro} onSaved={reload} onToast={onToast}/></>}
@@ -181,9 +201,9 @@ export function PeerAssessments({person,viewer,revision=0}:{person:string;viewer
   useEffect(()=>{let alive=true;setState(null);setError("");void assessmentRpc<AssessmentPeer>("pajang_assessment_peer",{p_peer:person}).then(next=>{if(alive)setState(next);}).catch(cause=>{if(alive)setError(assessmentError(cause));});return()=>{alive=false;};},[person,viewer,revision,reload]);
   if(error)return <p className="assessment-peer-error">공개 성향을 불러오지 못했어요. <button className="textbtn" onClick={()=>setReload(value=>value+1)}>다시 시도</button></p>;
   if(!state)return null;
-  return <section className="assessment-peer" aria-label="공개 성향과 비교"><h3>공개한 성향</h3>
+  return <section className="assessment-peer" aria-label="공개 성향과 비교">{state.match&&<MatchSummary value={state.match}/>}<h3>공개한 성향</h3>
     {state.intro?.body&&<p className="assessment-peer-intro">{state.intro.body}</p>}
-    {!state.results.length?<p className="preference-help">아직 공개한 검사 결과가 없어요.</p>:state.results.filter(row=>row.clinical!==true).map(row=>{const definition=state.catalog?.find(item=>item.id===row.testId&&item.version===row.version);return <details key={row.testId} className="assessment-peer-test"><summary>{definition?.title??row.title??row.scores.map(score=>score.label).join(" · ")}</summary><AssessmentScores test={definition??{dimensions:row.dimensions??[],clinical:false}} result={row}/>{row.source&&<p className="assessment-source"><a href={row.source.url} target="_blank" rel="noopener noreferrer">{row.source.name}</a></p>}</details>;})}
-    {!!state.comparison?.length&&<div className="assessment-peer-comparison"><h4>우리의 성향 비교</h4><p>같은 검사에서 두 사람이 공개한 결과만 비교해요.</p>{state.comparison.map(item=><div key={item.testId}><strong>{item.title}</strong>{item.scores.map(score=><p key={score.id}>{score.label} · 나 {assessmentNumber(score.mine)} / 상대 {assessmentNumber(score.peer)}점</p>)}</div>)}</div>}
+    {!state.results.length?<p className="preference-help">아직 공개한 검사 결과가 없어요.</p>:state.results.filter(row=>row.clinical!==true).map(row=>{const definition=state.catalog?.find(item=>item.id===row.testId&&item.version===row.version);return <details key={row.testId} className="assessment-peer-test"><summary>{definition?.title??row.title??row.scores.map(score=>score.label).join(" · ")}</summary><AssessmentScores test={definition??{dimensions:row.dimensions??[],clinical:false,typeProfile:row.typeProfile}} result={row}/>{row.source&&<p className="assessment-source"><a href={row.source.url} target="_blank" rel="noopener noreferrer">{row.source.name}</a></p>}</details>;})}
+    {!!state.comparison?.length&&<div className="assessment-peer-comparison"><h4>우리의 성향 비교</h4><p>같은 검사에서 두 사람이 공개한 결과만 비교해요.</p>{state.comparison.map(item=><div key={item.testId}><strong>{item.title}</strong>{item.scores.map(score=><p key={score.id}>{score.mode==="reciprocal"?<>나의 {score.label} {assessmentNumber(score.mine)} / 상대의 {score.peerLabel} {assessmentNumber(score.peer)}점</>:<>{score.label} · 나 {assessmentNumber(score.mine)} / 상대 {assessmentNumber(score.peer)}점</>}</p>)}{item.scores.some(score=>score.mode==="reciprocal")&&<small>서로 맡는 역할의 선호를 비교한 참고 정보예요. 개별 행동의 선호나 동의는 대화로 확인해 주세요.</small>}</div>)}</div>}
   </section>;
 }
