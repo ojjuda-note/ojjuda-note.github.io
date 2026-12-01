@@ -24,7 +24,7 @@ jobs:
           node-version: '22'
       - run: npm --prefix tests ci --ignore-scripts
       - name: Verify shared rules and complete games
-        run: node --test tests/onecard-engine.test.mjs tests/onecard-online-client.test.mjs
+        run: node --test tests/onecard-engine.test.mjs tests/onecard-ai-fairness.test.mjs tests/onecard-online-client.test.mjs
       - name: Verify authoritative multiplayer and permissions
         run: |
           node tests/onecard-online.test.cjs
