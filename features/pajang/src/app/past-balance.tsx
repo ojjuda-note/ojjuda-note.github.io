@@ -24,41 +24,58 @@ export function PastBalanceForm({target,onBusyChange,onDirtyChange,onSaved}:{
   const [error,setError]=useState("");
   const [ready,setReady]=useState(false);
   const [attempt,setAttempt]=useState(0);
-  const locked=useRef(false);
+  const locked=useRef(false),active=useRef(true);
   const tooLong=maskedTextLength(reason)>heartLimit;
 
   useEffect(()=>{
+    active.current=true;
+    return()=>{active.current=false;if(locked.current){locked.current=false;onBusyChange(false);}onDirtyChange(false);};
+  },[]);
+  useEffect(()=>{
     let cancelled=false;
+    setReady(false);
     void window.OjjudaGetClient().then(async db=>{
-      const {data}=await db.auth.getSession();
+      const {data,error:identityError}=await db.auth.getSession();
       if(cancelled) return;
+      if(identityError)throw identityError;
       if(!data?.session?.user||data.session.user.is_anonymous){
         setError("회원 로그인이 필요해요. 창을 닫고 다시 열어 주세요.");
         return;
       }
+      // The past-question list omits the private note. Load the actual window
+      // before editing so a choice change cannot replace that note with "".
+      const {data:window,error}=await db.rpc("pajang_balance_day",{p_day:target.day,p_slot:target.slot});
+      if(cancelled)return;
+      if(error||!window?.mine||window.day!==target.day)throw error??Error("missing_balance_window");
+      const current=window.mine.choice;
+      setChoice(Number.isInteger(current)&&current>=0&&current<target.choices.length?current:null);
+      setReason(typeof window.mine.reason==="string"?window.mine.reason:target.reason??"");
       setReady(true);
-    }).catch(()=>{if(!cancelled) setError("계정 정보를 확인하지 못했어요. 다시 확인해 주세요.");});
+    }).catch(()=>{if(!cancelled) setError("선택을 불러오지 못했어요. 다시 확인해 주세요.");});
     return()=>{cancelled=true;};
   },[attempt]);
 
   async function save(){
-    if(choice===null||locked.current||!ready) return;
+    if(choice===null||locked.current||!ready||tooLong||!active.current) return;
     locked.current=true;setBusy(true);setError("");onBusyChange(true);
+    let saved:number|null=null;
     try{
       const db=await window.OjjudaGetClient();
+      if(!active.current)return;
       const {error:failed}=await db.rpc("pajang_balance_vote",
         {p_day:target.day,p_slot:target.slot,p_choice:choice,p_skip:false,p_reason:reason});
+      if(!active.current)return;
       if(failed) throw Object.assign(new Error(failed.message),{code:failed.code});
-      onDirtyChange(false);
-      onSaved(choice);
+      saved=choice;
     }catch(cause){
       const code=(cause as {code?:string})?.code;
-      setError(code==="42501"?"회원 정보를 확인하지 못했어요. 창을 닫고 다시 열어 주세요.":
+      if(active.current)setError(code==="42501"?"회원 정보를 확인하지 못했어요. 창을 닫고 다시 열어 주세요.":
         code==="22023"?(cause as Error).message||"선택을 저장할 수 없어요.":"저장하지 못했어요. 다시 시도해 주세요.");
     }finally{
       locked.current=false;
-      setBusy(false);onBusyChange(false);
+      if(active.current){setBusy(false);onBusyChange(false);}
     }
+    if(saved!==null&&active.current){onDirtyChange(false);onSaved(saved);}
   }
 
   return <form className="past-balance-form" aria-busy={busy}
@@ -66,7 +83,7 @@ export function PastBalanceForm({target,onBusyChange,onDirtyChange,onSaved}:{
     <span className="modalicon"><I n="signal"/></span><h2>지난 선택 질문</h2>
     <p className="sub"><time dateTime={target.day}>{target.day.replaceAll("-",".")}</time> · {target.slot==="am"?"오전":"오후"}</p>
     <p className="questionbox">{target.question}</p>
-    <fieldset className="balance-choices past-choices" disabled={busy}>
+    <fieldset className="balance-choices past-choices" disabled={busy||!ready}>
       <legend className="pajang-screen-reader">선택지</legend>
       {target.choices.map((option,index)=><label key={option} className="balance-choice"
         aria-pressed={choice===index}>
@@ -76,7 +93,7 @@ export function PastBalanceForm({target,onBusyChange,onDirtyChange,onSaved}:{
       </label>)}
     </fieldset>
     <label className="formlabel" htmlFor="past-balance-reason">속마음 (선택)</label>
-    <textarea id="past-balance-reason" rows={2} maxLength={heartLimit} value={reason} disabled={busy}
+    <textarea id="past-balance-reason" rows={2} value={reason} disabled={busy||!ready} aria-invalid={tooLong||undefined}
       placeholder="왜 그렇게 골랐는지 한두 줄로 남겨 보세요."
       onChange={event=>{setReason(event.target.value);onDirtyChange(true);}}/>
     <div className="counter">{maskedTextLength(reason)} / {heartLimit}</div>

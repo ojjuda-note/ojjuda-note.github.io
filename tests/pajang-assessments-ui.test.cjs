@@ -98,6 +98,80 @@ test('account change discards pending private reads and questionnaire drafts',as
   pending({catalog:[],results:[],intro:{body:'previous private account'}});await new Promise(resolve=>setTimeout(resolve,20));assert.doesNotMatch(f.w.document.body.textContent,/previous private account/);assert.ok(f.byText('검사하기'));
 });
 
+test('short intro refresh keeps a newer draft and immediately reflects the canonical saved body',async t=>{
+  let reads=0,finishRead,savedBody;
+  const f=await fixture(t,{reader:async(name,args)=>{
+    if(name==='pajang_assessments'&&++reads>1)return new Promise(resolve=>finishRead=resolve);
+    if(name==='pajang_assessment_intro_save'){
+      savedBody=args.p_body.replace('masked phrase','❤️❤️');return {body:savedBody};
+    }
+  }});
+  f.state.intro={body:'Original introduction'};f.render();
+  await f.until(()=>f.w.document.querySelector('#assessment-intro-body'));
+  await new Promise(resolve=>f.w.requestAnimationFrame(resolve));
+  const input=f.w.document.querySelector('#assessment-intro-body');
+  const fill=value=>{Object.getOwnPropertyDescriptor(f.w.HTMLTextAreaElement.prototype,'value').set.call(input,value);input.dispatchEvent(new f.w.Event('input',{bubbles:true}));};
+  fill('First saved change');await f.until(()=>!f.byText('소개 저장').disabled);
+  await f.click('소개 저장');await f.until(()=>finishRead&&!input.disabled);
+  fill('A newer unsaved draft');await new Promise(resolve=>setTimeout(resolve,0));
+  finishRead({...structuredClone(f.state),intro:{body:savedBody}});
+  await f.until(()=>f.calls.filter(call=>call.name==='pajang_assessments').length===2);
+  await new Promise(resolve=>f.w.requestAnimationFrame(resolve));
+  assert.equal(input.value,'A newer unsaved draft');
+  assert.equal(f.byText('소개 저장').disabled,false);
+  finishRead=null;fill('A masked phrase in the introduction');
+  await f.click('소개 저장');await f.until(()=>finishRead&&!input.disabled);
+  assert.equal(input.value,'A ❤️❤️ in the introduction','server masking is reflected without waiting for a second read');
+  assert.equal(f.byText('소개 저장').disabled,true,'the successful save becomes the new edit baseline');
+  finishRead({...structuredClone(f.state),intro:{body:savedBody}});
+  assert.deepEqual(f.calls.filter(call=>call.name==='pajang_assessment_intro_save').map(call=>call.args),[
+    {p_person:'member-a',p_body:'First saved change'},
+    {p_person:'member-a',p_body:'A masked phrase in the introduction'},
+  ]);
+});
+
+test('a short intro save completing after an account change cannot replace the new account draft',async t=>{
+  let finishSave;const toasts=[];
+  const f=await fixture(t,{reader:async(name)=>name==='pajang_assessment_intro_save'?new Promise(resolve=>finishSave=resolve):undefined});
+  f.state.intro={body:'First account introduction'};f.render('hub',{onToast:text=>toasts.push(text)});
+  await f.until(()=>f.w.document.querySelector('#assessment-intro-body'));
+  await new Promise(resolve=>f.w.requestAnimationFrame(resolve));
+  const first=f.w.document.querySelector('#assessment-intro-body');
+  Object.getOwnPropertyDescriptor(f.w.HTMLTextAreaElement.prototype,'value').set.call(first,'Pending first account save');
+  first.dispatchEvent(new f.w.Event('input',{bubbles:true}));await f.until(()=>!f.byText('소개 저장').disabled);
+  await f.click('소개 저장');await f.until(()=>finishSave);
+  f.state.intro={body:'Second account introduction'};
+  f.render('hub',{station:{...f.station,me:{id:'member-b'}},onToast:text=>toasts.push(text)});
+  await f.until(()=>f.w.document.querySelector('#assessment-intro-body')?.value==='Second account introduction');
+  const reads=f.calls.filter(call=>call.name==='pajang_assessments').length;
+  finishSave({body:'Pending first account save'});await new Promise(resolve=>f.w.requestAnimationFrame(resolve));
+  assert.equal(f.w.document.querySelector('#assessment-intro-body').value,'Second account introduction');
+  assert.deepEqual(toasts,[]);assert.equal(f.calls.filter(call=>call.name==='pajang_assessments').length,reads);
+  assert.equal(f.calls.find(call=>call.name==='pajang_assessment_intro_save').args.p_person,'member-a');
+});
+
+test('malformed short intro save responses preserve the draft and allow a valid retry',async t=>{
+  let malformed=true;const toasts=[];
+  const f=await fixture(t,{reader:async(name,args)=>name==='pajang_assessment_intro_save'?(malformed?{}:{body:args.p_body}):undefined});
+  f.render('hub',{onToast:text=>toasts.push(text)});
+  await f.until(()=>f.w.document.querySelector('#assessment-intro-body'));
+  await new Promise(resolve=>f.w.requestAnimationFrame(resolve));
+  const input=f.w.document.querySelector('#assessment-intro-body');
+  Object.getOwnPropertyDescriptor(f.w.HTMLTextAreaElement.prototype,'value').set.call(input,'Keep this unsaved introduction');
+  input.dispatchEvent(new f.w.Event('input',{bubbles:true}));await f.until(()=>!f.byText('소개 저장').disabled);
+  await f.click('소개 저장');await f.until(()=>f.w.document.querySelector('.assessment-intro [role=alert]'));
+  assert.equal(input.value,'Keep this unsaved introduction');assert.equal(input.disabled,false);
+  assert.equal(f.byText('소개 저장').disabled,false);assert.deepEqual(toasts,[]);
+  assert.equal(f.calls.filter(call=>call.name==='pajang_assessments').length,1,'an invalid acknowledgement cannot trigger a saved refresh');
+  malformed=false;await f.click('소개 저장');await f.until(()=>toasts.length===1);
+  assert.equal(input.value,'Keep this unsaved introduction');assert.equal(f.byText('소개 저장').disabled,true);
+  assert.equal(f.w.document.querySelector('.assessment-intro [role=alert]'),null);
+  assert.deepEqual(f.calls.filter(call=>call.name==='pajang_assessment_intro_save').map(call=>call.args),[
+    {p_person:'member-a',p_body:'Keep this unsaved introduction'},
+    {p_person:'member-a',p_body:'Keep this unsaved introduction'},
+  ]);
+});
+
 test('peer score displays consume server inline metadata and compare only supplied shared results',async t=>{
   const def=definitions.find(x=>x.id==='ipip_love');const score={id:def.dimensions[0].id,label:def.dimensions[0].label,raw:27,min:9,max:45,position:50};
   const f=await fixture(t,{reader:async name=>name==='pajang_assessment_peer'?{intro:{body:'반가워요'},results:[{testId:def.id,version:1,title:def.title,dimensions:def.dimensions,source:def.source,clinical:false,scores:[score]}],comparison:[{testId:def.id,title:def.title,scores:[{...score,mine:30,peer:27}]}]}:undefined});

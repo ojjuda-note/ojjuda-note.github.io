@@ -67,7 +67,7 @@ type HeroProps = {
   onSetup:()=>void;
   // A question window is answered in place, with the same rules the answer
   // dialog uses (1-220 characters, one year of publication).
-  onAnswer:(body:string)=>Promise<boolean>;
+  onAnswer:(body:string,previousBody?:string)=>Promise<boolean>;
 };
 
 // The top sheet asks today's open window. Half of the days open with a value
@@ -118,7 +118,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
   },[active,isBalance,today,slot,owner]);
 
   async function record(choice:number|null,skip=false,line?:string){
-    if(saving.current) return;
+    if(saving.current||maskedTextLength(line??"")>heartLimit) return;
     saving.current=true;mutation.current++;
     setPending(true);setError("");
     try{
@@ -203,13 +203,13 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
             {voted?<div className="balance-follow">
               <form className="balance-reason" onSubmit={event=>{event.preventDefault();void record(mine,false,reason);}}>
                 <label className="pajang-screen-reader" htmlFor="balance-reason">한 줄 속마음</label>
-                <textarea id="balance-reason" rows={2} maxLength={heartLimit} value={reason}
+                <textarea id="balance-reason" rows={2} value={reason} aria-invalid={maskedTextLength(reason)>heartLimit||undefined}
                   placeholder="속마음 (선택) · 줄을 바꿔 길게 써도 돼요"
                   onChange={event=>{reasonDirty.current=event.target.value.trim()!==(data?.mine?.reason??"").trim();setReason(event.target.value);}} disabled={pending}/>
                 <div className="balance-reason-foot">
                   <span className="counter">{maskedTextLength(reason)} / {heartLimit}</span>
                   <button type="submit" className="textbtn"
-                    disabled={pending||reason.trim()===(data?.mine?.reason??"").trim()}>남기기</button>
+                    disabled={pending||maskedTextLength(reason)>heartLimit||reason.trim()===(data?.mine?.reason??"").trim()}>남기기</button>
                 </div>
               </form>
             </div>:null}
@@ -242,7 +242,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
 // An open question window: three samples to pick from (객관식) and my own words.
 // Picking a sample fills the box; the member can still change or add to it.
 function QuestionBody({station,onAnswer,busy,onShowSide}:{
-  station:Station;onAnswer:(body:string)=>Promise<boolean>;busy:boolean;onShowSide:()=>void;
+  station:Station;onAnswer:(body:string,previousBody?:string)=>Promise<boolean>;busy:boolean;onShowSide:()=>void;
 }){
   const saved=station.me?.body??"";
   const [value,setValue]=useState(saved);
@@ -250,21 +250,29 @@ function QuestionBody({station,onAnswer,busy,onShowSide}:{
   const [pending,setPending]=useState(false);
   const [error,setError]=useState("");
   const dirty=useRef(false),saving=useRef(false);
+  const draftBase=useRef(saved);
   const alive=useRef(true);
   useEffect(()=>{alive.current=true;return ()=>{alive.current=false;};},[]);
   const limit=220;
   const tooLong=maskedTextLength(value)>limit;
   const samples=(station.question?.answers??[]).filter(sample=>sample.trim()&&maskedTextLength(sample)<=limit);
   useEffect(()=>{
-    if(!dirty.current&&!pending){setValue(saved);setPicked(samples.includes(saved)?saved:"");}
+    if(!dirty.current&&!pending){draftBase.current=saved;setValue(saved);setPicked(samples.includes(saved)?saved:"");}
   },[saved,pending]);
+  function editDraft(next:string,choice=""){
+    // The original text belongs to this draft. A background poll may show a
+    // newer answer but must not silently make it the draft's overwrite token.
+    if(!dirty.current)draftBase.current=saved;
+    dirty.current=next!==draftBase.current;
+    setPicked(choice);setValue(next);setError("");
+  }
   async function save(body:string){
     if(saving.current||busy) return;
     if(!body.trim()||maskedTextLength(body)>limit) return;
     saving.current=true;
     setPending(true);setError("");
     try{
-      const done=await onAnswer(body.trim());
+      const done=await onAnswer(body.trim(),draftBase.current||undefined);
       if(!alive.current)return;
       if(done)dirty.current=false;
       else setError("저장하지 못했어요. 쓴 내용은 그대로예요. 다시 시도해 주세요.");
@@ -281,13 +289,13 @@ function QuestionBody({station,onAnswer,busy,onShowSide}:{
         <legend>객관식</legend>
         {samples.map(sample=><label className="pajang-option" key={sample}>
           <input type="radio" name="today-sample" checked={picked===sample}
-            onChange={()=>{dirty.current=sample!==saved;setPicked(sample);setValue(sample);}}/>{sample}</label>)}
+            onChange={()=>editDraft(sample,sample)}/>{sample}</label>)}
       </fieldset>:null}
       <div className="pajang-written">
         <label className="formlabel" htmlFor="today-answer-body">{samples.length?"주관식":"내 이야기"}</label>
-        <textarea id="today-answer-body" rows={3} value={value} maxLength={limit} disabled={pending||busy}
+        <textarea id="today-answer-body" rows={3} value={value} disabled={pending||busy}
           aria-invalid={tooLong||undefined}
-          onChange={event=>{dirty.current=event.target.value!==saved;setPicked("");setValue(event.target.value);setError("");}}
+          onChange={event=>editDraft(event.target.value)}
           placeholder="평소 내 생각이나 행동을 편하게 적어 주세요."/>
         <div className="counter">{maskedTextLength(value)} / {limit}</div>
       </div>

@@ -4,6 +4,10 @@ const path=require('node:path');
 const test=require('node:test');
 const {JSDOM,VirtualConsole}=require('jsdom');
 const root=path.resolve(__dirname,'..');
+const program=require('../features/pajang/node_modules/esbuild').buildSync({
+  entryPoints:[path.join(root,'features/pajang/src/main.tsx')],bundle:true,write:false,format:'iife',platform:'browser',
+  jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'}
+}).outputFiles[0].text;
 // JSDOM does not load styles here. Preload the actual helper URLs so changing
 // a cache key cannot leave support waiting for a stylesheet load event forever.
 const supportSource=fs.readFileSync(path.join(root,'features/pajang/src/lib/account-support.mjs'),'utf8');
@@ -70,13 +74,17 @@ function fixture(t,url='https://ojjuda.test/features/pajang/station.html',{admin
       items:[{...peer,choice:0,reason:'함께 걸어요.',sent:true,received:true,at:'2026-11-19T09:00:00.000+00:00'}],
       total:1,next:null,remaining:3};
     else if(name==='pajang_balance_signal'){state.remaining-=1;data={sent:true,match:true,remaining:state.remaining};}
+    else if(name==='pajang_assessments')data={person:me.id,catalog:[],results:[],intro:null};
+    else if(name==='pajang_assessment_matches')data={items:[],total:0,next:null};
+    else if(name==='pajang_assessment_peer')data={person:params.p_peer,intro:null,results:[],comparison:[],match:null};
+    else if(name==='pajang_pick_days')data={today:state.day,firstDay:state.day,items:[]};
     else if(name==='pajang_exchange')data={myCount:0,peerCount:0,eligible:false,profile:'none',photos:'none'};
     else if(name==='is_admin')data=admin;
     else throw Error('Unexpected member operation '+name);
     const result=Promise.resolve({data:structuredClone(data)});result.abortSignal=()=>result;return result;
   }};
   w.OjjudaGetClient=async()=>db;
-  w.eval(fs.readFileSync(path.join(__dirname,'../features/pajang/assets/station.js'),'utf8'));
+  w.eval(program);
   const byText=(selector,text)=>[...w.document.querySelectorAll(selector)].find(el=>el.textContent.trim()===text);
   async function until(check){
     for(let i=0;i<100;i++){if(check())return;await new Promise(resolve=>setTimeout(resolve,10));}
@@ -88,7 +96,7 @@ function fixture(t,url='https://ojjuda.test/features/pajang/station.html',{admin
 }
 
 test('profile and answer report buttons submit visible target metadata without blocking the peer',async t=>{
-  const f=fixture(t),{w}=f;
+  const f=fixture(t,'https://ojjuda.test/features/pajang/station.html#answers'),{w}=f;
   await f.until(()=>f.byText('#answers .person strong','라온'));
   await f.click('#answers .person strong','라온');await f.until(()=>f.modal());
   await f.click('dialog button','이 답변 신고');
