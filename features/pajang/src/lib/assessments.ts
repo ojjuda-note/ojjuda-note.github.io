@@ -1,9 +1,12 @@
 export type AssessmentScale={min:number;max:number;labels:string[]};
 export type AssessmentQuestion={id:string;text:string;original?:string;required?:boolean;scale?:AssessmentScale};
 export type AssessmentDimension={id:string;label:string;lowLabel:string;highLabel:string;lowDescription?:string;highDescription?:string;method:"sum"|"mean";items:{id:string;reverse?:boolean;weight?:number}[]};
+export type AssessmentTypeProfile={axes:{dimension:string;low:string;high:string}[];midpoint:number;balancedMin:number;balancedMax:number};
 export type AssessmentDefinition={
   id:string;version:number;title:string;category:string;description:string;enabled?:boolean;
-  clinical:boolean;sensitive:boolean;instructions?:string;timeframe?:string;
+  clinical:boolean;sensitive:boolean;adult?:boolean;sensitiveLabel?:string;instructions?:string;timeframe?:string;
+  typeProfile?:AssessmentTypeProfile;
+  matching?:{mode:"reciprocal";pairs:{mine:string;peer:string}[]};
   source:{name:string;url:string;license:string;licenseUrl:string;translationNote:string};
   scale:AssessmentScale;questions:AssessmentQuestion[];dimensions:AssessmentDimension[];
   interpretation?:{note:string;sourceUrl:string;bands:{min:number;max:number;label:string;description:string;dimension?:string}[]};
@@ -12,8 +15,26 @@ export type AssessmentDefinition={
 export type AssessmentScore={id:string;label:string;raw:number;min:number;max:number;position:number};
 export type AssessmentResult={testId:string;version:number;revision:number;answers?:Record<string,number>;scores:AssessmentScore[];shared:boolean;sharedUntil?:string|null;createdAt:string;updatedAt:string};
 export type AssessmentState={catalog:AssessmentDefinition[];results:AssessmentResult[];intro:{body:string;updatedAt?:string}|null};
-export type AssessmentPeerResult=AssessmentResult&{title?:string;clinical?:boolean;sensitive?:boolean;dimensions?:AssessmentDimension[];source?:AssessmentDefinition["source"]};
-export type AssessmentPeer={results:AssessmentPeerResult[];catalog?:AssessmentDefinition[];comparison:{testId:string;title:string;scores:{id:string;label:string;mine:number;peer:number;min:number;max:number}[]}[];intro?:{body:string}|null};
+export type AssessmentPeerResult=AssessmentResult&{title?:string;clinical?:boolean;sensitive?:boolean;adult?:boolean;typeProfile?:AssessmentTypeProfile;dimensions?:AssessmentDimension[];source?:AssessmentDefinition["source"]};
+export type AssessmentPeer={match?:{combinedScore:number;answerPercent:number|null;answerCommon:number;answerSame:number;assessmentSimilarity:number|null;commonTests:number}|null;results:AssessmentPeerResult[];catalog?:AssessmentDefinition[];comparison:{testId:string;title:string;scores:{id:string;label:string;peerId?:string;peerLabel?:string;mode?:string;mine:number;peer:number;min:number;max:number}[]}[];intro?:{body:string}|null};
+
+// Type letters are a display summary of source-keyed continuous scores, not a
+// clinical classification. Exactly neutral answers stay X instead of a forced type.
+export function assessmentTypeSummary(test:Pick<AssessmentDefinition,"typeProfile"|"dimensions">,result:AssessmentResult){
+  const profile=test.typeProfile;
+  if(!profile||profile.axes.length!==4||new Set(profile.axes.map(axis=>axis.dimension)).size!==4)return null;
+  const axes=profile.axes.map(axis=>{
+    const score=result.scores.find(item=>item.id===axis.dimension);
+    const dimension=test.dimensions.find(item=>item.id===axis.dimension);
+    if(!score||!dimension||!Number.isFinite(score.position)||score.position<0||score.position>100)return null;
+    const letter=score.position===profile.midpoint?"X":score.position>profile.midpoint?axis.high:axis.low;
+    return {...axis,letter,label:letter==="X"?"중간":letter===axis.high?dimension.highLabel:dimension.lowLabel,
+      balanced:score.position>=profile.balancedMin&&score.position<=profile.balancedMax};
+  });
+  if(axes.some(axis=>axis===null))return null;
+  const complete=axes.filter((axis):axis is NonNullable<typeof axis>=>axis!==null);
+  return {code:complete.map(axis=>axis.letter).join(""),axes:complete,balanced:complete.filter(axis=>axis.balanced)};
+}
 
 export async function assessmentRpc<T>(name:string,args:Record<string,unknown>={}):Promise<T>{
   const db=await window.OjjudaGetClient();

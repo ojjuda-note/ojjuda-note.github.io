@@ -4,6 +4,8 @@ const {createRequire}=require('node:module');
 const {JSDOM}=require('jsdom');
 const personalityCatalog=require('../features/pajang/assessments/catalog-personality.json');
 const clinicalCatalog=require('../features/pajang/assessments/catalog-clinical.json');
+const typeCatalog=require('../features/pajang/assessments/catalog-types.json');
+const adultCatalog=require('../features/pajang/assessments/catalog-adult.json');
 
 const feature=path.resolve(__dirname,'../features/pajang');
 const {build}=createRequire(path.join(feature,'package.json'))('esbuild');
@@ -60,7 +62,7 @@ async function fixture(t,options={}){
     {...fresh,choice:1,reason:'',at:'2026-11-30T09:00:00+00:00',match:50,matchCommon:4},
   ];
   // These are synthetic member results, with the real published catalog and RPC shape.
-  // All-three IPIP Love answers sum to 27; all-five answers sum to 33 after reversals.
+  // All-three IPIP Love answers sum to 27. Public peer scores are synthetic.
   const assessment=personalityCatalog.find(item=>item.id==='ipip_love');
   const dimension=assessment.dimensions[0];
   const score=raw=>({id:dimension.id,label:dimension.label,raw,min:9,max:45,
@@ -71,10 +73,16 @@ async function fixture(t,options={}){
     createdAt:recentAt,updatedAt:recentAt,clinical:false,sensitive:false};
   const comparedScore=raw=>({id:dimension.id,label:dimension.label,mine:27,peer:raw,min:9,max:45,
     minePosition:50,peerPosition:score(raw).position});
-  const assessmentRows=[matched,fresh].map((person,index)=>{
-    const raw=index===0?27:33;
-    return {...person,match:null,matchCommon:0,commonTests:1,sharedTests:[assessment.id],
-      similarity:Number((100-Math.abs(comparedScore(raw).minePosition-comparedScore(raw).peerPosition)).toFixed(4)),
+  const comparisons={
+    [matched.id]:{raw:27,combinedScore:88,answerPercent:80,answerCommon:5,answerSame:4,assessmentSimilarity:100,commonTests:1},
+    [fresh.id]:{raw:36,combinedScore:90,answerPercent:100,answerCommon:5,answerSame:5,assessmentSimilarity:75,commonTests:1},
+  };
+  // The server's 60/40 ranking intentionally differs from test similarity alone.
+  // 100*0.6+75*0.4=90 comes before 80*0.6+100*0.4=88.
+  const assessmentRows=[fresh,matched].map(person=>{
+    const {raw,...match}=comparisons[person.id];
+    return {...person,match:null,matchCommon:0,...match,sharedTests:[assessment.id],
+      similarity:match.assessmentSimilarity,
       activity:{kind:'assessment',text:'공개한 성향검사 1개를 함께 비교했어요.',at:recentAt},
       reasons:[{...comparedScore(raw),testId:assessment.id,testTitle:assessment.title,
         title:assessment.title,dimension:dimension.id,
@@ -82,8 +90,8 @@ async function fixture(t,options={}){
   });
   function publicAssessment(peer){
     const {answers,...publicResult}=ownAssessment;
-    const raw=peer===matched.id?27:33;
-    return {person:peer,intro:null,
+    const {raw,...match}=comparisons[peer];
+    return {person:peer,intro:null,match,
       // peer_results returns metadata inline, without an owner catalog or answers.
       results:[{...publicResult,scores:[score(raw)],title:assessment.title,
         dimensions:assessment.dimensions,source:assessment.source}],
@@ -100,9 +108,12 @@ async function fixture(t,options={}){
       let payload;
       if(name==='pajang_member')payload=state;
       else if(name==='pajang_assessments')payload={person:me.id,
-        catalog:[...personalityCatalog,...clinicalCatalog].map(item=>({...item,enabled:true})),
+        catalog:[...typeCatalog,...personalityCatalog,...adultCatalog,...clinicalCatalog].map(item=>({...item,enabled:true})),
         results:[ownAssessment],intro:null};
-      else if(name==='pajang_assessment_matches')payload={items:assessmentRows,total:2,next:null};
+      else if(name==='pajang_assessment_matches'){
+        const items=assessmentRows.filter(person=>args.p_gender==='all'||person.gender===args.p_gender);
+        payload={items,total:items.length,next:null};
+      }
       else if(name==='pajang_assessment_peer'){
         if(![matched.id,fresh.id].includes(args.p_peer))return Promise.resolve({data:null,error:{code:'42501',message:'이 프로필을 이용할 수 없어요.'}});
         payload=publicAssessment(args.p_peer);
@@ -146,6 +157,16 @@ async function fixture(t,options={}){
         ?{day:state.day,questionIndex:2,mine:{},items:[],total:0,next:null}
         :{day:state.day,questionIndex:2,mine:{choice:0},items:clone(feedRows),total:2,next:null};
       else if(name==='pajang_intros_list')payload={mine:null,items:[],total:0,next:null};
+      else if(name==='pajang_assessment_signal'){
+        const peer=assessmentRows.find(person=>person.id===args.p_peer);
+        if(args.p_person!==state.me.id||!peer)return Promise.resolve({data:null,error:{code:'42501',message:'회원 정보를 다시 확인해 주세요.'}});
+        if(!peer.sent){
+          state.remaining-=1;state.freeRemaining=state.remaining;peer.sent=true;
+          state.signals.push({src:state.me.id,dst:peer.id,day:state.day,note:args.p_note,at:Date.now()});
+        }
+        payload={sent:true,match:peer.received,remaining:state.remaining,freeRemaining:state.freeRemaining,
+          paidRemaining:state.paidRemaining,purchasingEnabled:state.purchasingEnabled};
+      }
       else if(name==='pajang_match_signal'){
         state.remaining-=1;
         payload={sent:true,match:false,remaining:state.remaining};
@@ -161,6 +182,7 @@ async function fixture(t,options={}){
   const cards=()=>[...w.document.querySelectorAll('#matches .matchcard')];
   return {w,cards,calls,state,unknown,
     assessmentMatchCalls:()=>calls.filter(call=>call.name==='pajang_assessment_matches'),
+    assessmentSignalCalls:()=>calls.filter(call=>call.name==='pajang_assessment_signal'),
     matchCalls:()=>calls.filter(call=>call.name==='pajang_match_people'),
     signalCalls:()=>calls.filter(call=>call.name==='pajang_match_signal'),
     slides:()=>[...w.document.querySelectorAll('.today-slide')],
