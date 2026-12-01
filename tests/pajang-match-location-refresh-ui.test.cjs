@@ -13,7 +13,7 @@ async function locationFixture(t){
       signal?.addEventListener('abort',()=>reject(Object.assign(new Error('cancelled'),{name:'AbortError'})),{once:true});
     });},
   };
-  const summary=()=>({combinedScore:enabled&&saved?82.6667:49.3333,
+  const summary=()=>({combinedScore:enabled&&saved?74:44,
     answerPercent:80,answerCommon:5,answerSame:4,assessmentSimilarity:null,commonTests:0});
   const peer={id:'location-peer',name:'가까운 친구',region:'서울특별시',interest:'book',gender:'female',avatarId:9,
     sent:false,received:false,match:80,matchCommon:5,
@@ -43,20 +43,20 @@ async function locationFixture(t){
 
 test('saving location and turning it off immediately refresh both the matching list and an open profile',async t=>{
   const f=await locationFixture(t);
-  assert.equal(f.score(f.cards()[0]),'매칭49점'); // (48+0+100)/3
+  assert.equal(f.score(f.cards()[0]),'매칭44점'); // 48*0.5 + 0*0.3 + 100*0.2
   f.cards()[0].querySelector('.person').click();
-  await wait(()=>f.score(f.profile())==='매칭49점');
+  await wait(()=>f.score(f.profile())==='매칭44점');
   const initialListReads=f.assessmentMatchCalls().length,initialPeerReads=f.peerReads();
   f.completePosition();
   await wait(()=>f.writes.length===1&&f.assessmentMatchCalls().length>initialListReads
-    &&f.peerReads()>initialPeerReads&&f.score(f.cards()[0])==='매칭83점'&&f.score(f.profile())==='매칭83점');
+    &&f.peerReads()>initialPeerReads&&f.score(f.cards()[0])==='매칭74점'&&f.score(f.profile())==='매칭74점');
   assert.equal(f.writes[0].p_data.accountId,'account-one');
   assert.equal(f.writes[0].p_data.locationVersion,0);
   assert.equal(f.writes[0].p_data.automatic,true);
   const locatedListReads=f.assessmentMatchCalls().length,locatedPeerReads=f.peerReads();
   f.changePreference(false);
   await wait(()=>f.assessmentMatchCalls().length>locatedListReads&&f.peerReads()>locatedPeerReads
-    &&f.score(f.cards()[0])==='매칭49점'&&f.score(f.profile())==='매칭49점');
+    &&f.score(f.cards()[0])==='매칭44점'&&f.score(f.profile())==='매칭44점');
   assert.equal(f.positions.length,1,'turning sharing off does not request another position');
   assert.equal(f.cards()[0].querySelector('.assessment-combined-details'),null);
   assert.equal(f.profile().querySelector('.assessment-combined-details'),null);
@@ -66,14 +66,14 @@ test('saving location and turning it off immediately refresh both the matching l
 test('turning location off cancels a pending position so a late result cannot restore a proximity score',async t=>{
   const f=await locationFixture(t);
   f.cards()[0].querySelector('.person').click();
-  await wait(()=>f.score(f.profile())==='매칭49점');
+  await wait(()=>f.score(f.profile())==='매칭44점');
   const listReads=f.assessmentMatchCalls().length,profileReads=f.peerReads();
   f.changePreference(false);
   await wait(()=>f.positions[0].signal.aborted&&f.assessmentMatchCalls().length>listReads&&f.peerReads()>profileReads);
   f.completePosition();
   await new Promise(setImmediate);
   assert.equal(f.writes.length,0,'a cancelled reading never reaches radar-enable');
-  assert.equal(f.score(f.cards()[0]),'매칭49점');
-  assert.equal(f.score(f.profile()),'매칭49점');
+  assert.equal(f.score(f.cards()[0]),'매칭44점');
+  assert.equal(f.score(f.profile()),'매칭44점');
   assert.equal(f.positions.length,1);
 });

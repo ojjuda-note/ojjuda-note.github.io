@@ -16,7 +16,7 @@ test('reciprocal roles compare opposite source totals symmetrically, preserving 
   assert.equal(pair.scores[0].peerLabel,'받는 역할의 즐거움');
   const forward=await f.matches(1);const reverse=await f.matches(2);
   assert.deepEqual(forward.items.map(p=>[p.id,p.assessmentSimilarity,p.combinedScore]),[
-    [person(2),100,46.6667],[person(3),0,33.3333]]);
+    [person(2),100,40],[person(3),0,20]]);
   assert.equal(reverse.items.find(p=>p.id===person(1)).assessmentSimilarity,100);
   assert.equal(forward.items[0].answerPercent,null);assert.equal(forward.items[0].answerCommon,0);
   assert.ok(forward.items[0].reasons.every(r=>r.mode==='reciprocal'&&r.id!==r.peerId));
@@ -106,8 +106,8 @@ test('recommendations preserve the 60/40 component, unavailable values and deter
   assert.deepEqual(rows.map(p=>[p.id,p.combinedScore,p.answerPercent,p.answerCommon,p.answerSame,
     p.assessmentSimilarity,p.commonTests]),[
     [person(2),60,100,2,2,50,1],
-    [person(3),53.3333,100,1,1,null,0],
-    [person(4),46.6667,null,0,0,100,1]
+    [person(3),50,100,1,1,null,0],
+    [person(4),40,null,0,0,100,1]
   ]);
   assert.equal(rows[1].similarity,null);assert.deepEqual(rows[1].reasons,[]);
   assert.equal(rows[2].match,null);assert.equal(rows[1].match,100);
@@ -136,7 +136,7 @@ test('historical answers match the exact question and slot, with literal whitesp
   await f.answer(2,'Coffee',2,'pm','내가 좋아하는 것');
   const rows=(await f.matches(1)).items;
   assert.deepEqual(rows.map(p=>[p.id,p.answerCommon,p.answerSame,p.answerPercent,p.combinedScore]),[
-    [person(2),4,2,50,43.3333]
+    [person(2),4,2,50,35]
   ]);
   const balances=(await f.db.query('select * from pajang_assessment_internal.answer_comparisons($1,true)',[person(1)])).rows;
   assert.deepEqual(balances.map(p=>[p.member,p.common,p.agree,Number(p.percent)]),[[person(2),2,1,50]]);
