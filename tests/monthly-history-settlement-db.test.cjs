@@ -6,7 +6,7 @@ const {test} = require('node:test');
 const {createFixture, definition, read} = require('./monthly-game-rankings-fixture.cjs');
 
 const root = path.join(__dirname, '..');
-const migration = read('20261201083041_monthly_history_settlement_results.sql');
+const migration = read(fs.readdirSync(path.join(root, 'supabase/migrations')).find(name => name.endsWith('_monthly_history_settlement_results.sql')));
 const withClock = sql => sql.replace(/\b(?:clock_timestamp|statement_timestamp|now)\(\)/g, 'fixture.clock()');
 const rewardCore = fs.readFileSync(path.join(root, 'supabase/scripts/rewards/rewards_core.sql'), 'utf8');
 const rewardTable = name => {
