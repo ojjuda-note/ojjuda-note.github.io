@@ -12,6 +12,21 @@ const viewer = read('features/arcade/monthly-ranking.js');
 const results = read('shared/games/game-results.js');
 const memberAuth = {onAuthStateChange(){},async getSession(){return {data:{session:{user:{id:'member'}}}};}};
 
+test('the month selector changes at Korean 00:00, immediately after 23:59:59',async t=>{
+ for(const [now,month] of [['2026-11-30T23:59:59.999+09:00','2026-11'],['2026-12-01T00:00:00.000+09:00','2026-12']]){
+  const dom=new JSDOM(page,{url:'https://ojjuda.kr/features/arcade/monthly-ranking.html',runScripts:'outside-only'});
+  t.after(()=>dom.window.close());
+  const w=dom.window;w.Date.now=()=>Date.parse(now);
+  w.OJJUDA_CONFIG={supabaseUrl:'https://fixture.invalid',supabaseKey:'fixture'};
+  w.supabase={createClient:()=>({auth:{onAuthStateChange(){},getSession:async()=>({data:{session:null}})},rpc(){assert.fail('guests do not request rankings');}})};
+  w.eval(viewer);await new Promise(resolve=>setImmediate(resolve));
+  const pick=w.document.querySelector('#ranking-month');
+  assert.equal(pick.value,month);
+  assert.equal(pick.options.length,1);
+  assert.equal(pick.options[0].textContent,'2026년 '+Number(month.slice(5))+'월 · 이번 달');
+ }
+});
+
 test('rank viewer paints only top ten, highlights me and separates a personal 12th place',async t=>{
  const dom=new JSDOM(page,{url:'https://ojjuda.kr/features/arcade/monthly-ranking.html?game=runner',runScripts:'outside-only'});
  t.after(()=>dom.window.close());
@@ -23,7 +38,7 @@ test('rank viewer paints only top ten, highlights me and separates a personal 12
   if(name==='community_game_monthly_history')return {abortSignal:async()=>({error:{message:'history unavailable'}})};
   queries.push([name,args]);
   const topScore={matgo:999,poker:13062,roulette:1200000}[args.p_game]??57680;
-  const response={month:'2026-11',startsAt:'2026-10-31T16:00:00Z',endsAt:'2026-11-30T16:00:00Z',
+  const response={month:'2026-11',startsAt:'2026-10-31T15:00:00Z',endsAt:'2026-11-30T15:00:00Z',
    leaders:Array.from({length:10},(_,i)=>({nick:'선수'+(i+1),score:i===0?topScore:100-i*5,me:args.p_game==='mines'&&i===2})),
    mine:args.p_game==='mines'?null:{rank:12,nick:'나',score:20,me:true}};
   return {abortSignal:async()=>({data:response,error:null})};
@@ -44,7 +59,7 @@ test('rank viewer paints only top ten, highlights me and separates a personal 12
  for(const [score,label] of [[999,'999'],[1000,'1.0K'],[999950,'1.0M'],[1000000,'1.0M'],[1250000,'1.3M']]){
   assert.equal(window.OjjudaScoreFormat(score),label);
  }
- assert.match(document.querySelector('#ranking-period').textContent,/11월.*12월/);
+ assert.equal(document.querySelector('#ranking-period').textContent,'2026년 11월 · 11월 1일 0시부터 12월 1일 0시까지 (한국시간)');
  assert.equal(document.querySelector('#ranking-mine').hidden,false);
 
  document.querySelector('#ranking-game').value='mines';
@@ -113,7 +128,7 @@ test('One Card opens its monthly personal board with one game option and winning
  w.OJJUDA_CONFIG={supabaseUrl:'https://fixture.invalid',supabaseKey:'public'};
  w.supabase={createClient:()=>({auth:{onAuthStateChange(){},async getSession(){return {data:{session:{user:{id:'member-a'}}}};}},rpc(name,args){
   if(name==='community_game_monthly_history')return {abortSignal:async()=>({error:{message:'history unavailable'}})};
-  requests.push({name,args});return {abortSignal:async()=>({data:{month:'2026-11',startsAt:'2026-10-31T16:00:00Z',endsAt:'2026-11-30T16:00:00Z',
+  requests.push({name,args});return {abortSignal:async()=>({data:{month:'2026-11',startsAt:'2026-10-31T15:00:00Z',endsAt:'2026-11-30T15:00:00Z',
    leaders:[{nick:'원카드친구',score:7,source:'best_streak'}],mine:{rank:12,nick:'나',score:3,me:true,source:'best_streak'}}})};
  }})};
  w.eval(read('shared/games/score-format.js'));w.eval(viewer);
@@ -143,7 +158,7 @@ test('an account switch replaces the guest highlight and ignores stale replies',
   auth:{onAuthStateChange(fn){authChanged=fn;},async getSession(){return {data:{session}};}},
   rpc(_name,args){if(_name==='community_game_monthly_history')return {abortSignal:async()=>({error:{message:'history unavailable'}})};return {abortSignal:()=>new Promise(resolve=>{
    requests.push({args,reply:(leaders,mine=null)=>resolve({data:{
-    month:'2026-11',startsAt:'2026-10-31T16:00:00Z',endsAt:'2026-11-30T16:00:00Z',leaders,mine
+    month:'2026-11',startsAt:'2026-10-31T15:00:00Z',endsAt:'2026-11-30T15:00:00Z',leaders,mine
    }})});
   })};}
  })};
@@ -414,7 +429,7 @@ test('monthly top ten also shows real opponents and difficulty for each winner',
  w.OJJUDA_CONFIG={supabaseUrl:'https://fixture.invalid',supabaseKey:'fixture'};
  w.supabase={createClient:()=>({
   auth:{getSession:async()=>({data:{session:{user:{id:'member-a',is_anonymous:false}}}}),onAuthStateChange(){}},
-  rpc(){return {abortSignal:async()=>({data:{month:'2026-11',startsAt:'2026-10-31T16:00:00Z',endsAt:'2026-11-30T16:00:00Z',
+  rpc(){return {abortSignal:async()=>({data:{month:'2026-11',startsAt:'2026-10-31T15:00:00Z',endsAt:'2026-11-30T15:00:00Z',
    leaders:[{nick:'탱크 챔피언',score:16,opponents:11}],mine:null},error:null})};}
  })};
  w.eval(read('shared/games/ranking-details.js'));
@@ -496,10 +511,10 @@ function unifiedFixture(t,{query='',archived=false,pending=false,pendingGames=[]
     :Object.fromEntries(args.p_games.map(id=>[id,id==='onecard'?(closed?{nick:'ojjuda',score:null,manualDisplay:true}:{nick:'이번달 우승자',score:3}):null]));
    const isPending=closed&&(pending||(args.p_games.length===1&&pendingGames.includes(args.p_games[0])));
    return Promise.resolve({data:{month:closed?'2026-11':'2026-12',currentMonth:'2026-12',closed,pending:isPending,pendingGames:closed?pendingGames:[],
-    months:[{month:'2026-12'},{month:'2026-11'}],startsAt:closed?'2026-10-31T16:00:00Z':'2026-11-30T16:00:00Z',endsAt:closed?'2026-11-30T16:00:00Z':'2026-12-31T16:00:00Z',
+    months:[{month:'2026-12'},{month:'2026-11'}],startsAt:closed?'2026-10-31T15:00:00Z':'2026-11-30T15:00:00Z',endsAt:closed?'2026-11-30T15:00:00Z':'2026-12-31T15:00:00Z',
     leaders:isPending?{}:leaders,settlements:closed?historySettlements:undefined}});
   }
-  if(name==='community_game_monthly_personal')return Promise.resolve({data:{month:'2026-12',startsAt:'2026-11-30T16:00:00Z',endsAt:'2027-01-01T16:00:00Z',
+  if(name==='community_game_monthly_personal')return Promise.resolve({data:{month:'2026-12',startsAt:'2026-11-30T15:00:00Z',endsAt:'2027-01-01T15:00:00Z',
    leaders:args.p_game==='onecard'?[{nick:'이번달 우승자',score:3}]:[],mine:args.p_game==='onecard'?{rank:12,nick:'나',score:1,me:true}:null}});
   throw Error('unexpected RPC '+name);
  }})};
@@ -536,7 +551,7 @@ test('past manual ojjuda entries show first place with no invented score in over
  assert.equal(doc.querySelector('[data-game="onecard"] .first-name').textContent,'1위 · ojjuda');
  assert.equal(doc.querySelector('[data-game="onecard"] .first-score').textContent,'—');
  assert.equal(doc.querySelector('#leaders-title').textContent,'게임별 1위');
- assert.equal(doc.querySelector('#ranking-period').textContent,'2026년 11월 · 11월 1일 1시부터 12월 1일 1시까지 (한국시간)');
+ assert.equal(doc.querySelector('#ranking-period').textContent,'2026년 11월');
  assertNoPaymentUI(doc);
  assert.equal(doc.querySelector('#ranking-month').value,'2026-11');
  doc.querySelector('[data-game="onecard"]').click();await settle();
@@ -548,7 +563,7 @@ test('past manual ojjuda entries show first place with no invented score in over
  assert.equal(doc.querySelector('#leaders-title').textContent,'월간 1위');
  assert.equal(doc.querySelector('#ranking-status').textContent,'');
  assertNoPaymentUI(doc);
- assert.equal(doc.querySelector('#ranking-period').textContent,'2026년 11월 · 11월 1일 1시부터 12월 1일 1시까지 (한국시간)');
+ assert.equal(doc.querySelector('#ranking-period').textContent,'2026년 11월');
  assert.equal(doc.querySelector('#ranking-mine').hidden,true);
  assert.equal(doc.querySelector('#ranking-play').hidden,true);
  assert.ok(calls.every(call=>call.name==='community_game_monthly_history'&&call.args.p_month==='2026-11-01'));
@@ -575,7 +590,7 @@ test('actual monthly records and manual ojjuda entries coexist without payment l
  const cases=[['photo_ttang','18장'],['chess','1연승'],['archery','—'],['onecard','—'],['mole','—'],['runner','222점']];
  const {w,doc,calls,settle}=unifiedFixture(t,{query:'?month=2026-11',archived:true,historyLeaders,historySettlements});
  w.eval(read('games/mole/ranking.js'));w.eval(read('shared/games/ranking-details.js'));await settle();
- assert.equal(doc.querySelector('#ranking-period').textContent,'2026년 11월 · 11월 1일 1시부터 12월 1일 1시까지 (한국시간)');
+ assert.equal(doc.querySelector('#ranking-period').textContent,'2026년 11월');
  assert.equal(doc.querySelector('#leaders-title').textContent,'게임별 1위');
  for(const [id,score] of cases){
   assert.equal(doc.querySelector('[data-game="'+id+'"] .first-name').textContent,'1위 · '+historyLeaders[id].nick);
@@ -594,7 +609,7 @@ test('actual monthly records and manual ojjuda entries coexist without payment l
   assert.equal(doc.querySelector('#ranking-leaders .rank-points').textContent,score);
   if(record.score==null)assert.equal(doc.querySelector('#ranking-leaders .rank-person small'),null,'blank manual scores must not borrow game details');
   assert.equal(doc.querySelector('.rank-row').classList.contains('is-me'),record.me===true);
-  assert.equal(doc.querySelector('#ranking-period').textContent,'2026년 11월 · 11월 1일 1시부터 12월 1일 1시까지 (한국시간)');
+  assert.equal(doc.querySelector('#ranking-period').textContent,'2026년 11월');
   assert.equal(new URL(w.location.href).searchParams.get('month'),'2026-11');
   assertNoPaymentUI(doc);
  }
@@ -629,7 +644,7 @@ test('unrelated payment metadata cannot bypass adult-game access in past ranking
  doc.querySelector('[data-game="photo_ttang"]').click();await settle();
  assert.match(doc.querySelector('#ranking-status').textContent,/성인 인증/);
  assert.equal(doc.querySelector('#ranking-leaders').children.length,0);
- assert.equal(doc.querySelector('#ranking-period').textContent,'2026년 11월 · 11월 1일 1시부터 12월 1일 1시까지 (한국시간)');
+ assert.equal(doc.querySelector('#ranking-period').textContent,'2026년 11월');
  assertNoPaymentUI(doc);
  assert.ok(calls.every(call=>call.name==='community_game_monthly_history'&&call.args.p_month==='2026-11-01'));
 });
@@ -642,7 +657,7 @@ test('unfinished monthly archives stay pending even when a separate payment reco
  assert.equal(doc.querySelector('[data-game="runner"] .first-name').textContent,'보관 중');
  assert.equal(doc.querySelector('[data-game="matgo"] .first-name').textContent,'보관 중');
  assert.equal(doc.querySelector('[data-game="photo_ttang"] .first-name').textContent,'성인 인증 후 확인');
- assert.equal(doc.querySelector('#ranking-period').textContent,'2026년 11월 · 11월 1일 1시부터 12월 1일 1시까지 (한국시간)');
+ assert.equal(doc.querySelector('#ranking-period').textContent,'2026년 11월');
  assert.doesNotMatch(doc.body.textContent,/다른 결과|999점/);assertNoPaymentUI(doc);
  doc.querySelector('[data-game="runner"]').click();await settle();
  assert.match(doc.querySelector('#ranking-status').textContent,/보관 중/);

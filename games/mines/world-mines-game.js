@@ -10,7 +10,7 @@
       const dialog = document.createElement('dialog');
       dialog.className = 'tour-game-dialog mines-game-dialog arcade-game-view';
       dialog.setAttribute('aria-label', '지뢰찾기 · 전체이용');
-     dialog.innerHTML = '<header class="tour-game-header"><button type="button" class="arcade-return">← 오쭈다 오락실</button><span>지뢰찾기 · 전체이용</span></header><iframe title="지뢰찾기" src="/games/mines/index.html?v=20261129-guest-trial1" allow="autoplay; fullscreen; web-share; clipboard-write"></iframe>';
+     dialog.innerHTML = '<header class="tour-game-header"><button type="button" class="arcade-return">← 오쭈다 오락실</button><span>지뢰찾기 · 전체이용</span></header><iframe title="지뢰찾기" src="/games/mines/index.html?v=20261201-midnight-rankings1" allow="autoplay; fullscreen; web-share; clipboard-write"></iframe>';
       const frame = dialog.querySelector('iframe');
       const records = new Map(), baselines = new Map();
       let leaderFlight = null;
@@ -24,7 +24,7 @@
         send({type:'ojjuda-mines-init', owner:owner || 'guest'});
       }
       const validRun = value => typeof value==='string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
-      const rankingMonth=()=>new Date(Date.now()+8*60*60*1000).toISOString().slice(0,7);
+      const rankingMonth=()=>new Date(Date.now()+9*60*60*1000).toISOString().slice(0,7);
       function readLeader() {
         if(leaderFlight)return leaderFlight;
         let timeout;
@@ -61,7 +61,7 @@
         const completedAt=message.completedAt??new Date(Date.now()).toISOString();
         const finished=Date.parse(completedAt);
         if(!Number.isFinite(finished))return;
-        const period=new Date(finished+8*3600000).toISOString().slice(0,7);
+        const period=new Date(finished+9*3600000).toISOString().slice(0,7);
         const score = window.OjjudaMinesRules.score(difficulty, seconds);
         const legacySlow = seconds >= 10000 && message.score === (difficulty + 1) * 10000;
         if (completed !== true || score === null || (message.score !== score && !legacySlow) ||
