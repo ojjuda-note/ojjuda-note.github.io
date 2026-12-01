@@ -6,7 +6,7 @@ export type ReportTarget={kind:"profile"|"answer"|"message";peer:string;name:str
 
 export function ReportForm({profileId,target,onBusyChange}:{profileId:string;target:ReportTarget;onBusyChange:(busy:boolean)=>void}) {
   const [reason,setReason]=useState("abuse"),[detail,setDetail]=useState("");
-  const [ready,setReady]=useState(false),[busy,setBusy]=useState(false),[done,setDone]=useState(false),[error,setError]=useState("");
+  const [ready,setReady]=useState(false),[busy,setBusy]=useState(false),[done,setDone]=useState(false),[invalidated,setInvalidated]=useState(false),[error,setError]=useState("");
   const scope=useRef<any>(null),busyChange=useRef(onBusyChange);
   busyChange.current=onBusyChange;
   useEffect(()=>{
@@ -14,7 +14,7 @@ export function ReportForm({profileId,target,onBusyChange}:{profileId:string;tar
     let account:any;
     void openAccount(false,()=>{
       if(!current.active)return;
-      setReady(false);setBusy(false);busyChange.current(false);
+      setReady(false);setBusy(false);setDone(false);setDetail("");setInvalidated(true);busyChange.current(false);
       setError(reportError(Error("account_changed")));
     }).then(value=>{
       account=value;
@@ -32,9 +32,13 @@ export function ReportForm({profileId,target,onBusyChange}:{profileId:string;tar
     try {
       await current.submit({reason,detail,isCurrent});
       if(isCurrent())setDone(true);
-    }catch(problem){if(isCurrent())setError(reportError(problem));}
+    }catch(problem){if(isCurrent()){
+      setError(reportError(problem));
+      if(problem instanceof Error&&problem.message==="account_changed"){setReady(false);setDetail("");setInvalidated(true);}
+    }}
     finally{current.pending=false;if(isCurrent()){setBusy(false);busyChange.current(false);}}
   }
+  if(invalidated)return <section className="pajang-report"><h2>신고하기</h2><p className="error" role="alert">{error}</p></section>;
   if(done)return <section className="pajang-report" role="status"><h2>신고를 접수했어요</h2><p className="sub">운영팀이 내용을 확인합니다. 내 파장 → 문의·의견에서 접수 내용과 답변을 확인할 수 있어요.</p></section>;
   return <form className="pajang-report" onSubmit={submit} aria-busy={busy}>
     <h2>{target.kind==="profile"?"프로필":target.kind==="message"?"메시지":"답변"} 신고</h2>

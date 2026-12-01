@@ -153,12 +153,14 @@ test('quota failure stays a failure and retry reuses the same request ID',async 
   assert.deepEqual(f.errors,[]);
 });
 
-test('signout while a report is open disables sending and releases the close button',async t=>{
+test('signout while a report is open removes its private excerpt and releases the close button',async t=>{
   const f=fixture(t,'https://ojjuda.test/features/pajang/station.html?chat=peer');
-  await f.until(()=>f.byText('.chatheader button','신고'));await f.click('.chatheader button','신고');
+  f.messages.push({id:'private-incoming',src:'peer',dst:'me',body:'이전 계정의 대화 발췌',at:Date.now()});
+  await f.until(()=>f.w.document.querySelector('.message-report'));f.w.document.querySelector('.message-report').click();
   await f.until(()=>f.byText('dialog button','신고하기')&&!f.byText('dialog button','신고하기').disabled);
-  f.signOut();await f.until(()=>f.byText('dialog button','신고하기').disabled);
+  f.signOut();await f.until(()=>!f.byText('dialog button','신고하기'));
   assert.match(f.modal().textContent,/계정이 바뀌었어요/);
+  assert.doesNotMatch(f.modal().textContent,/이전 계정의 대화 발췌/);
   assert.equal(f.modal().querySelector('[aria-label="닫기"]').disabled,false);
   assert.equal(f.calls.filter(c=>c.name==='submit_inquiry').length,0);
   assert.deepEqual(f.errors,[]);
