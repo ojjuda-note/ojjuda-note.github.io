@@ -43,9 +43,9 @@ async function pageFor(t,route,options={}){
      state.delivered=true;return {data:{ok:true,message_id:'test-message'}};
     }
     if(name==='my_reward_coupon')return state.denied?{error:{message:'coupon_unavailable'}}:{data:{title:'테스트 상품',expires_on:'2099-01-01',storage_path:'private/test.png'}};
-    if(name==='friend_message_thread')return {data:{peer_id:peer,nickname:'관리자',can_send:false,items:[
-     {id:'m1',sender_id:peer,recipient_id:owner,created_at:'2026-10-22T01:00:00Z',body:'선물\n기프티콘 확인: https://ojjuda.kr/gift.html?id='+award},
-     {id:'m2',sender_id:peer,recipient_id:owner,created_at:'2026-10-22T01:00:01Z',body:'<img src=x onerror=alert(1)>\n기프티콘 확인: https://evil.invalid/gift.html?id='+award}
+    if(name==='friend_message_thread')return {data:{app:args.p_app,peer_id:peer,nickname:'관리자',can_send:false,items:[
+     {id:'m1',app:'agit',sender_id:peer,recipient_id:owner,created_at:'2026-10-22T01:00:00Z',body:'선물\n기프티콘 확인: https://ojjuda.kr/gift.html?id='+award},
+     {id:'m2',app:'agit',sender_id:peer,recipient_id:owner,created_at:'2026-10-22T01:00:01Z',body:'<img src=x onerror=alert(1)>\n기프티콘 확인: https://evil.invalid/gift.html?id='+award}
     ],has_more:false,next_cursor:null}};
     throw Error('Unexpected RPC: '+name);
    }};
@@ -99,7 +99,7 @@ test('Denied viewer can retry, and an account switch discards an in-flight image
 });
 test('Private note exposes only the exact internal coupon link and escapes other text',async t=>{
  const page=await pageFor(t,'/message-fixture');
- await page.evaluate(async()=>{const ui=OjjudaFriendMessages.install({client:couponTest.client,getUserId:()=>couponTest.user});await ui.open(couponTest.peer);});
+ await page.evaluate(async()=>{const ui=OjjudaFriendMessages.install({app:'agit',client:couponTest.client,getUserId:()=>couponTest.user});await ui.open(couponTest.peer);});
  const link=page.getByRole('link',{name:'기프티콘 열기'});
  assert.equal(await link.count(),1);assert.equal(await link.getAttribute('href'),'/gift.html?id='+AWARD);
  assert.equal(await page.locator('.fm-body img').count(),0);assert.match(await page.locator('.fm-body').last().innerText(),/<img/);

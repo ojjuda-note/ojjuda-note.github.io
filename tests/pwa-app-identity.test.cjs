@@ -162,5 +162,5 @@ test('installed Agit, Park and Pajang authenticate before displaying their entra
     'both Pajang pages load the same version of the entry styles');
   assert.match(pajangEntry, /<script type="module" src="\.\/entry\.mjs\?v=\d{8}-[a-z0-9-]+"><\/script>/);
   assert.match(read('park/index.html'), /note\/preview\.js\?v=\d{8}-[a-z0-9-]+/, 'Park loads a versioned composer');
-  assert.match(world, /agit-welcome\.js\?v=20261122-member-app-start1/);
+  assert.match(world, /agit-welcome\.js\?v=\d{8}-[a-z0-9-]+/, 'Agit loads a versioned entrance');
 });

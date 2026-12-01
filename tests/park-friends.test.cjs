@@ -70,8 +70,8 @@ function fixture(t) {
     },
     async rpc(name, args) {
       calls.push({name, ...args});
-      if (name === 'friend_message_thread') return {data: {peer_id: args.p_peer,
-        nickname: profiles.find(p => p.id === args.p_peer).nickname, items: [], can_send: true}};
+      if (name === 'friend_message_thread') { assert.equal(args.p_app,'park'); return {data: {app:args.p_app,peer_id: args.p_peer,
+        nickname: profiles.find(p => p.id === args.p_peer).nickname, items: [], can_send: true, has_legacy:false}}; }
       assert.equal(name, 'accept_friend');
       const request = friendships.find(row => row.id === args.req_id && row.addressee === w.session.user.id);
       assert.equal(request.status, 'pending');
@@ -132,6 +132,7 @@ test('공원 안에서 받은 신청, 보낸 신청, 친구 삭제와 쪽지를 
   assert.ok(dialog.open);
   assert.equal(dialog.querySelector('h2').textContent, '별 친구님과의 쪽지');
   assert.equal(calls.find(c => c.name === 'friend_message_thread').p_peer, id(2));
+  assert.equal(calls.find(c => c.name === 'friend_message_thread').p_app, 'park');
   button(dialog, '닫기').click();
   assert.ok(!dialog.open);
   button(row('달 친구'), '수락').click();
