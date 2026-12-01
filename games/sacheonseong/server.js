@@ -6,7 +6,7 @@
  function newId(){const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=Array.from(b,n=>n.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
  const preview=()=>embedded&&parent.OjjudaAdminPreview?.isEnabled?.()===true;
  const purchases=new Map(),leaderRequests=new Map(),deliveries=new Map();
- const monthKey=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,7);
+ const monthKey=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,7);
  let owner,stage=1,store,legacy=[],waiting=[],busy=null,deliveryTimer,rankingTimer,rankingId=null,rankStage=0;
  try{const saved=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(saved))legacy=saved.filter(r=>r&&uuid.test(r.id)&&rules.game(r.stage)&&rules.score(r.duration)!==null&&(r.owner==='guest'||uuid.test(r.owner)));}catch{}
  function note(message,retry=false){$('server-note').textContent=message;$('retry-records').hidden=!retry;}

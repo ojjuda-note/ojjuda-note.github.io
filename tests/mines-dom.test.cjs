@@ -250,3 +250,30 @@ console.log('PASS: Minesweeper entry, 8 preset wins, first-click safety, custom 
     console.log('PASS: Minesweeper host validates source, completion, difficulty/time score, duplicate rounds and account changes');
   }finally {w.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+require('node:test')('Mines compares only the same month at Korean midnight and retains the completion timestamp',async()=>{
+  for(const crossing of [false,true]){
+    const dom=new JSDOM('<body></body>',{url:'https://fixture.test/world.html',runScripts:'outside-only'}),w=dom.window;
+    let now=Date.parse(crossing?'2026-11-30T14:59:59Z':'2026-11-30T15:00:00Z'),reads=0;
+    const sent=[],saved=[],settle=()=>new Promise(resolve=>setImmediate(resolve));
+    w.Date.now=()=>now;
+    w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+    w.HTMLDialogElement.prototype.close=function(){this.open=false;};
+    try{
+      w.eval(read('games/mines/rules.js'));w.eval(read('games/mines/world-mines-game.js'));
+      const score=w.OjjudaMinesRules.score(2,45),runId='33333333-3333-4333-8333-333333333333';
+      w.OjjudaMinesGame.open({owner,onScore:async(...args)=>{saved.push(args);return {ok:true};},onRanking:async()=>[{score:++reads===1?w.OjjudaMinesRules.score(2,60):score,me:reads>1}]});
+      const frame=w.document.querySelector('iframe');frame.contentWindow.postMessage=data=>sent.push(data);
+      const receive=data=>w.dispatchEvent(new w.MessageEvent('message',{origin:w.location.origin,source:frame.contentWindow,data:{source:'ojjuda-mines',...data}}));
+      receive({type:'ojjuda-game-start',runId,difficulty:2});await settle();
+      now+=1000;const completedAt=new Date(now).toISOString();
+      receive({type:'ojjuda-game-result',runId,difficulty:2,seconds:45,score,completed:true,completedAt});
+      await settle();await settle();
+      const result=sent.find(message=>message.type==='ojjuda-mines-record');
+      assert.equal(result?.ok,true);
+      assert.equal(saved.length,1);assert.equal(saved[0][2],completedAt);
+      if(crossing)assert.equal(result.comparison,null,'a previous-month baseline cannot award a new-month record');
+      else assert.equal(result.comparison?.outcome,'record','a clear after 00:00 belongs to the new month immediately');
+    }finally{w.close();}
+  }
+});

@@ -30,7 +30,7 @@
     try{audioContext ||= new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();const notes=kind==='win'?[523,659,784,1047]:kind==='match'?[659,880]:[440];notes.forEach((frequency,i)=>{const osc=audioContext.createOscillator(),gain=audioContext.createGain(),at=audioContext.currentTime+i*.08;osc.type='sine';osc.frequency.value=frequency;gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.055,at+.015);gain.gain.exponentialRampToValueAtTime(.001,at+.22);osc.connect(gain);gain.connect(audioContext.destination);osc.start(at);osc.stop(at+.24);});}catch{}
   }
   function begin(){window.OjjudaArcadeMusic?.setPlaying(true);if(!state.startedAt){prepareGlobalResult();state.startedAt=Date.now();save();}}
-  const rankingMonth=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,7);
+  const rankingMonth=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,7);
   function currentGlobalResult(result){return result===globalResult&&state.runId===result.runId&&state.stage===result.stage&&window.OjjudaSacheonseongOnline?.owner?.()===result.owner&&rankingMonth()===result.period;}
   function validSnapshot(snapshot,result){return snapshot?.ok===true&&snapshot.owner===result.owner&&snapshot.period===result.period&&Array.isArray(snapshot.rows);}
   function leader(snapshot){

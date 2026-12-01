@@ -55,7 +55,7 @@ function fixture(t, options = {}) {
   };
   const historyReply = async (index, data = {}, extra = {}) => {
     await tick();
-    requests[index].resolve({ data: { month: '2026-10', currentMonth: '2026-10', startsAt: '2026-09-30T16:00:00Z', endsAt: '2026-10-31T16:00:00Z', closed: false,
+    requests[index].resolve({ data: { month: '2026-10', currentMonth: '2026-10', startsAt: '2026-09-30T15:00:00Z', endsAt: '2026-10-31T15:00:00Z', closed: false,
       months: [{ month: '2026-10', hasRecords: true }, { month: '2026-09', hasRecords: true }, { month: '2026-08', hasRecords: false }],
       leaders: { tank: { nick: '월 우승자', score: 9 }, chess: null }, ...data }, ...extra });
     await tick(); await tick();
@@ -551,11 +551,11 @@ test('refresh keeps the guest login prompt and does no work for an unauthorized 
   assert.equal(f.requests.length, 1); assert.equal(f.host().querySelector('[data-game=tank]'), row);
 });
 
-test('the game catalog and ranking month at 01:00 Korean time are part of the cache key', async t => {
-  const f = fixture(t); f.clock(Date.parse('2026-10-31T15:59:59.990Z'));
+test('the game catalog and ranking month at 00:00 Korean time are part of the cache key', async t => {
+  const f = fixture(t); f.clock(Date.parse('2026-10-31T14:59:59.990Z'));
   f.mount(); await f.reply(0, 7);
   f.mount({ games: { chess: games.chess, tank: games.tank } }); await tick(); assert.equal(f.requests.length, 1, 'catalog order is not a different query');
-  f.clock(Date.parse('2026-10-31T16:00:00.001Z')); f.mount(); await tick(); assert.equal(f.requests.length, 2, '01:00 starts a new ranking month');
+  f.clock(Date.parse('2026-10-31T15:00:00.001Z')); f.mount(); await tick(); assert.equal(f.requests.length, 2, '00:00 starts a new ranking month');
   await f.reply(1, 0);
   assert.equal(f.score(), '—'); assert.equal(f.host().querySelector('[data-game=tank] .board-leader-nick').textContent, '이번 달 기록 없음');
   f.mount(); await tick(); assert.equal(f.requests.length, 2, 'cached zero results stay empty without an extra read'); assert.equal(f.score(), '—');
@@ -754,13 +754,11 @@ test('the ranking title opens monthly winners and cached month changes preserve 
   assert.equal(f.w.OjjudaGameRankings.back(), false);
 });
 
-test('midnight keeps the previous month and an open ranking rolls over once at 01:00 Korean time', async t => {
+test('an open ranking rolls over exactly once at 00:00 Korean time', async t => {
   const f = fixture(t); f.clock(Date.parse('2026-12-31T14:59:59.990Z'));
   f.mount(); await f.reply(0, 7);
-  f.clock(Date.parse('2026-12-31T15:00:00.001Z')); f.mount(); await tick();
-  assert.equal(f.requests.length, 1, 'midnight is not the ranking reset');
-  f.clock(Date.parse('2026-12-31T16:00:00.001Z')); f.fireTimers(); await tick();
-  assert.equal(f.requests.length, 2, 'the open December ranking refreshes at January 1, 01:00');
+  f.clock(Date.parse('2026-12-31T15:00:00.001Z')); f.fireTimers(); await tick();
+  assert.equal(f.requests.length, 2, 'the open December ranking refreshes at January 1, 00:00');
   f.w.dispatchEvent(new f.w.Event('focus'));
   f.w.document.dispatchEvent(new f.w.Event('visibilitychange'));
   f.w.dispatchEvent(new f.w.PageTransitionEvent('pageshow', { persisted: true }));
@@ -842,15 +840,15 @@ test('historical rows follow access changes without losing their month or accept
 });
 
 test('rollover refreshes current history, preserves archived selections and ignores the prior month in flight', async t => {
-  const f = fixture(t); f.clock(Date.parse('2026-10-31T15:59:59.990Z')); f.mount(); await f.reply(0, 7);
+  const f = fixture(t); f.clock(Date.parse('2026-10-31T14:59:59.990Z')); f.mount(); await f.reply(0, 7);
   f.host().querySelector('.board-rank-history-open').click(); await tick();
-  f.clock(Date.parse('2026-10-31T16:00:00.001Z')); f.fireTimers(); await tick();
+  f.clock(Date.parse('2026-10-31T15:00:00.001Z')); f.fireTimers(); await tick();
   assert.equal(f.requests[2].args.p_month, null);
   const november = { month: '2026-11', currentMonth: '2026-11', months: [{ month: '2026-11', hasRecords: false }, { month: '2026-10', hasRecords: true }], leaders: { tank: null, chess: null } };
   await f.historyReply(2, november); await f.historyReply(1);
   assert.equal(f.host().querySelector('.board-rank-month').value, '2026-11'); assert.equal(f.score(), '—');
   await f.pickMonth('2026-10'); await f.historyReply(3, { ...november, month: '2026-10', closed: true, leaders: { tank: { nick: '10월 우승', score: 7 } } });
-  f.clock(Date.parse('2026-11-30T16:00:00.001Z')); f.w.dispatchEvent(new f.w.Event('focus')); await tick();
+  f.clock(Date.parse('2026-11-30T15:00:00.001Z')); f.w.dispatchEvent(new f.w.Event('focus')); await tick();
   assert.equal(f.requests[4].args.p_month, '2026-10-01', 'returning after rollover preserves the archived selection');
   await f.historyReply(4, { ...november, month: '2026-10', currentMonth: '2026-12', closed: true, months: [{ month: '2026-12', hasRecords: false }, { month: '2026-11', hasRecords: false }, { month: '2026-10', hasRecords: true }], leaders: { tank: { nick: '10월 우승', score: 7 } } });
   assert.equal(f.score(), '7연승'); assert.equal(f.host().querySelector('.board-rank-month').value, '2026-10');
