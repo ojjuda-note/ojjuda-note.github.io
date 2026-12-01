@@ -7,7 +7,7 @@ import {normalizeProfilePreferences,relationshipIntents,profilePreferenceGroups,
 import {ProfileTastesFields,blankTasteDrafts,addTaste,prepareTastes,tastePatch} from "./profile-tastes";
 
 export type ExchangeKind = "profile"|"photos";
-type Fields = Partial<Record<"relationship"|"job"|"region"|"religion"|"height"|"mbti"|"bloodType"|"skills"|"hobbies"|"drinking"|"smoking"|"bio",string|number>>;
+type Fields = Partial<Record<"relationship"|"job"|"region"|"religion"|"height"|"bloodType"|"skills"|"hobbies"|"drinking"|"smoking"|"bio",string|number>>;
 export type SharedProfile = {fields: Fields; age:number|null; gender:string|null};
 type MyProfile = SharedProfile & {ownedCharacters:number[];characterCoins:number|null;avatar:ProfileAvatar;storedAvatar:ProfileAvatar;avatarCollection:AvatarCollection|null;showAge:boolean; showGender:boolean;person:string;name:string;region:string;interest:string;preferences:ProfilePreferences;preferencesVersion:number};
 type SavedProfile = MyProfile & {masking?:Partial<Record<keyof Fields,{submitted:unknown;saved:unknown}>>};
@@ -39,7 +39,7 @@ async function profileDetails(action:"mine"|"save",person:string,data:object={})
   if(!validAvatar(storedAvatar))throw new Error("캐릭터 정보를 확인하지 못했어요.");
   const collection=profile.avatarCollection===undefined?profileGender(profile.gender)?.tone:profile.avatarCollection;
   const avatarCollection=collection==="male"||collection==="female"?collection:null;
-  return {...profile,ownedCharacters:Array.isArray(profile.ownedCharacters)?profile.ownedCharacters:[],
+  return {...profile,fields:Object.fromEntries(Object.entries(profile.fields).filter(([key])=>key!=="mbti")),ownedCharacters:Array.isArray(profile.ownedCharacters)?profile.ownedCharacters:[],
     characterCoins:Number.isSafeInteger(profile.characterCoins)?profile.characterCoins:null,storedAvatar,avatarCollection,avatar:avatarForCollection(storedAvatar,avatarCollection),
     preferences:normalizeProfilePreferences(profile.preferences)};
 }
@@ -48,7 +48,7 @@ const regions:Record<string,string[]>=regionCatalog;
 const labels:{key:keyof Fields; label:string; options?:readonly string[]; limit?:number}[]=[
   {key:"relationship",label:"결혼 이력",options:["싱글","돌싱"]},
   {key:"job",label:"직업"},{key:"region",label:"사는 지역"},{key:"religion",label:"신앙"},
-  {key:"height",label:"키"},{key:"mbti",label:"MBTI",options:["ISTJ","ISFJ","INFJ","INTJ","ISTP","ISFP","INFP","INTP","ESTP","ESFP","ENFP","ENTP","ESTJ","ESFJ","ENFJ","ENTJ"]},
+  {key:"height",label:"키"},
   {key:"bloodType",label:"혈액형",options:["A","B","O","AB"]},
   {key:"skills",label:"특기",limit:160},{key:"hobbies",label:"취미",limit:160},
   {key:"drinking",label:"음주 여부",options:["마시지 않아요","가끔 마셔요","자주 마셔요"]},
@@ -165,7 +165,7 @@ export function ExchangeProfileEditor({profileId,focusTastes=false,onSaved}:{pro
         const expected=String(fields[key]??"");
         const actual=String(saved.fields[key]??"");
         if(key==="height"&&expected&&actual)return Number(expected)!==Number(actual);
-        if((key==="mbti"||key==="bloodType")&&expected.toUpperCase()===actual.toUpperCase())return false;
+        if(key==="bloodType"&&expected.toUpperCase()===actual.toUpperCase())return false;
         // Only an explicit receipt for this submitted field can explain a changed value.
         // Missing fields and unrelated server changes remain save failures.
         return expected!==actual&&!confirmedMask(saved.masking,key,expected,actual);
