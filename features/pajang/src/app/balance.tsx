@@ -346,6 +346,11 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
       <div className="history-heading"><h2 id="all-answers-title">모두의 선택</h2>
         <small className="deck-window">{slotName(windowSlot)}{isToday?" · 오늘":""}</small></div>
     </div>
+    {/* 오늘 오전·오후 칸을 옮겨 볼 때도 어떤 질문의 답인지 알 수 있게 질문을 함께 둡니다. */}
+    {question?<div className="feed-question">
+      <span className="feed-question-tag">{slotName(windowSlot)} 질문</span>
+      <b>{question.prompt}</b>
+    </div>:null}
     <div className="pj-filter-row">
       <GenderSwitch value={gender} onChange={setGender}/>
       <label className="sort"><select aria-label="선택 정렬" value={order} onChange={event=>setOrder(event.target.value as "latest"|"local"|"match")}>
