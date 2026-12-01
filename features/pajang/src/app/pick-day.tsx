@@ -143,6 +143,12 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
   const tally=page?.choices?.length?page.choices:day.choices;
   const canSignal=windows.every(item=>item.kind!=="balance")||mine!==null;
   const headQuestion=(item:PickWindow)=>item.question||byIndex.get(item.questionIndex??0)?.prompt||"";
+  // 11/30 처럼 한 날에 선택 질문과 일반 질문이 같이 있으면 슬롯만으로는 어느
+  // 질문의 답인지 알 수 없다. 그런 날만 오전/오후 뒤에 종류를 붙인다.
+  const mixedKinds=windows.some(item=>item.kind==="balance")&&windows.some(item=>item.kind==="question");
+  const windowLabel=(item:PickWindow)=>windows.length>1||item.kind==="balance"
+    ? slotLabel(item.slot)+(mixedKinds?(item.kind==="balance"?" 선택":" 질문"):"")
+    : null;
 
   return <section className="feedsection pick-day" aria-label={stamp(day.day)+" 질문과 답변"}>
     <header className="balance-deck-head">
@@ -153,13 +159,13 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
         <small className="deck-count">{page?.total??day.answers}명 {windows.every(item=>item.kind==="question")?"답변":"참여"}</small>
       </div>
       {windows.length?<div className="deck-questions">{windows.map(item=>
-        <p key={item.slot} className="deck-question">
-          {windows.length>1||item.kind==="balance"?<span>{slotLabel(item.slot)}</span>:null}{headQuestion(item)}</p>)}</div>:null}
+        <p key={item.slot+"/"+item.kind} className="deck-question">
+          {windowLabel(item)?<span>{windowLabel(item)}</span>:null}{headQuestion(item)}</p>)}</div>:null}
       {balanceWindow?<Tally tally={tally} choices={bundled?.choices} mine={mine}/>:null}
     </header>
     {windows.some(item=>item.kind==="question"&&!item.mine?.answered&&onAnswerWindow)
       ?<div className="deck-answer-row">{windows.filter(item=>item.kind==="question"&&!item.mine?.answered).map(item=>
-        <button key={item.slot} type="button" className="secondary small" onClick={()=>onAnswerWindow(day,item)}>
+        <button key={item.slot+"/"+item.kind} type="button" className="secondary small" onClick={()=>onAnswerWindow(day,item)}>
           <I n="pencil" s={15}/>{slotLabel(item.slot)} 질문에 답하기</button>)}</div>:null}
     <div className="pj-filter-row">
       <GenderSwitch value={gender} onChange={setGender}/>
