@@ -20,6 +20,7 @@
     house_post_edit: '우리집 글 수정', house_post_delete: '우리집 글 삭제',
     media_comment_edit: '앨범 댓글 수정', media_comment_delete: '앨범 댓글 삭제',
     pajang_answer_hide: '파장 답변 숨김', pajang_answer_restore: '파장 답변 복구',
+    pajang_balance_hide: '파장 선택 응답 숨김', pajang_balance_restore: '파장 선택 응답 복구',
     pajang_message_hide: '파장 채팅 숨김', pajang_message_restore: '파장 채팅 복구'
   };
   const fields = { body: '글 내용', tags: '태그', birth_date: '생년월일', gender: '성별', phone_number: '전화번호', nickname: '닉네임' };

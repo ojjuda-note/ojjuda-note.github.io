@@ -1,4 +1,6 @@
 const slotName = {am:'오전', pm:'오후'};
+const contentName = {question:'일반 질문', balance:'선택 질문'};
+const isBalance = item => item?.content_kind === 'balance';
 
 export function mountQuestionCatalog({container, client, isCurrent}) {
   const root = document.createElement('section');
@@ -9,15 +11,17 @@ export function mountQuestionCatalog({container, client, isCurrent}) {
       <div data-calendar></div></section>
     <form data-editor hidden><h4></h4>
       <label>질문<textarea name="prompt" maxlength="220" required rows="2"></textarea></label>
-      <fieldset><legend>객관식 보기</legend>
-        ${[1,2,3].map(n=>`<label>보기 ${n}<input name="choice${n}" maxlength="220" required></label>`).join('')}
+      <fieldset><legend data-choice-title>답변 예시 3개</legend>
+        ${[1,2,3,4].map(n=>`<label data-choice="${n}"><span></span><input name="choice${n}" maxlength="220" required></label>`).join('')}
       </fieldset>
-      <div class="pj-row"><label>게시 날짜 (선택)<input name="day" type="date"></label>
+      <div class="pj-row" data-schedule><label>게시 날짜 (선택)<input name="day" type="date"></label>
         <label>게시 시간<select name="slot"><option value="am">오전 0시</option><option value="pm">낮 12시</option></select></label></div>
-      <small data-hint></small><p data-error role="alert"></p>
+      <small data-hint></small><p data-schedule-status role="status" aria-live="polite"></p>
+      <button type="button" data-schedule-retry hidden>게시 시간 다시 확인</button><p data-error role="alert"></p>
       <div class="pj-row"><button type="submit">저장</button><button type="button" data-cancel>취소</button></div>
     </form>
     <form data-search class="pj-row"><label>질문 검색<input type="search" name="search" placeholder="질문 내용"></label>
+      <label>질문 종류<select name="kind"><option value="all">전체 질문</option><option value="question">일반 질문</option><option value="balance">선택 질문</option></select></label>
       <button type="submit">검색</button></form>
     <p data-status role="status" aria-live="polite"></p><button type="button" data-retry hidden>다시 불러오기</button>
     <ul data-list></ul><div class="pj-row" data-pages><button type="button" data-prev>이전</button>
@@ -26,13 +30,15 @@ export function mountQuestionCatalog({container, client, isCurrent}) {
   const get = selector => root.querySelector(selector);
   const form = get('[data-editor]'), fields = form.elements;
   const status = get('[data-status]'), dayPicker = get('[data-date]');
-  let alive = true, ticket = 0, offset = 0, search = '', editing = null, key = null;
+  let alive = true, ticket = 0, scheduleTicket = 0, offset = 0, search = '', kind = 'all', editing = null, key = null;
+  let schedule = null, choiceCount = 3;
   let saving = false, dirty = false;
   const active = () => alive && root.isConnected && isCurrent();
   const message = error => error?.code === '42501' ? '관리자 계정으로 다시 로그인해 주세요.'
     : ['22023','PT409'].includes(error?.code) ? error.message : '연결을 확인하고 다시 시도해 주세요.';
 
   function closeEditor() {
+    scheduleTicket++; schedule = null;
     dirty = false; editing = null; key = null; form.reset(); form.hidden = true;
     get('[data-error]').textContent = '';
   }
@@ -40,39 +46,97 @@ export function mountQuestionCatalog({container, client, isCurrent}) {
     return !saving && (!dirty || window.confirm('작성한 내용을 저장하지 않고 닫을까요?'));
   }
   function edit(item) {
-    if (!active() || !canDiscard()) return;
+    if (!active() || item?.editable === false || !canDiscard()) return;
     closeEditor(); editing = item; key = item ? null : crypto.randomUUID();
+    const balance = isBalance(item);
+    choiceCount = balance && item.samples?.length === 4 ? 4 : 3;
     form.hidden = false;
-    form.querySelector('h4').textContent = item ? '질문 수정' : '질문 추가';
+    form.querySelector('h4').textContent = balance ? '선택 질문 수정' : item ? '일반 질문 수정' : '일반 질문 추가';
     fields.prompt.value = item?.prompt || '';
-    for (let i=0;i<3;i++) fields['choice'+(i+1)].value = item?.samples[i] || '';
+    get('[data-choice-title]').textContent = (balance ? '선택지 ' : '답변 예시 ') + choiceCount + '개';
+    for (let n=1;n<=4;n++) {
+      const label = get('[data-choice="'+n+'"]'), field = fields['choice'+n];
+      label.hidden = n>choiceCount; label.querySelector('span').textContent = (balance ? '선택지 ' : '예시 ') + n;
+      field.disabled = n>choiceCount; field.required = n<=choiceCount; field.value = item?.samples?.[n-1] || '';
+    }
     fields.day.value = item?.day || '';
     fields.slot.value = item?.slot || 'am';
-    fields.slot.disabled = !fields.day.value;
-    get('[data-hint]').textContent = '한국 시간 기준이에요. 직접 추가한 질문은 날짜를 지정하면 게시돼요.';
+    fields.day.disabled = balance; get('[data-schedule]').hidden = balance;
+    get('[data-hint]').textContent = balance ? '정해진 순서로 출제돼요. 이미 참여한 회원이 있거나 현재 출제 중인 질문은 수정할 수 없어요.'
+      : '한국 시간 기준이에요. 직접 추가한 질문은 일반 질문 시간에만 예약할 수 있어요.';
+    void checkSchedule();
     fields.prompt.focus();
+  }
+  function updateSchedule() {
+    const balance = isBalance(editing), date = fields.day.value;
+    const ready = schedule?.day === date && schedule.phase === 'ready';
+    const allowed = balance || !date || ready && schedule.kinds[fields.slot.value] === 'question';
+    fields.slot.disabled = balance || !date || !ready;
+    for (const option of fields.slot.options) {
+      const windowKind = ready ? schedule.kinds[option.value] : null;
+      option.disabled = !!date && !balance && (!ready || windowKind !== 'question');
+      option.textContent = (option.value === 'am' ? '오전 0시' : '낮 12시')
+        + (windowKind === 'balance' ? ' · 선택 질문 (예약 불가)' : windowKind === 'question' ? ' · 일반 질문' : '');
+    }
+    get('[data-schedule-retry]').hidden = balance || !date || schedule?.phase !== 'error';
+    get('[data-schedule-status]').textContent = balance || !date ? '' : schedule?.phase === 'error'
+      ? '게시 시간을 확인하지 못했어요. 다시 확인한 뒤 저장해 주세요.' : !ready
+        ? '게시 가능한 시간을 확인하고 있어요.' : !allowed
+          ? '선택 질문 시간에는 일반 질문을 예약할 수 없어요. 다른 시간을 선택해 주세요.'
+          : slotName[fields.slot.value]+'에 일반 질문을 예약할 수 있어요.';
+    form.querySelector('[type="submit"]').disabled = saving || !allowed;
+    return allowed;
+  }
+  async function checkSchedule() {
+    const run = ++scheduleTicket, date = fields.day.value;
+    schedule = null;
+    if (isBalance(editing) || !date || form.hidden) { updateSchedule(); return; }
+    schedule = {day:date,phase:'loading'}; updateSchedule();
+    try {
+      const {data,error} = await client.rpc('admin_pajang_question_list_filtered',{p_search:'',p_offset:0,p_date:date,p_kind:'all'});
+      if (!active() || run!==scheduleTicket || form.hidden || fields.day.value!==date) return;
+      if (error) throw error;
+      const kinds = Object.fromEntries((data?.calendar || []).map(w=>[w.slot,w.kind]));
+      if (data?.date!==date || !['am','pm'].every(slot=>['question','balance'].includes(kinds[slot]))) throw Error('invalid_schedule');
+      schedule = {day:date,phase:'ready',kinds};
+    } catch(error) {
+      if (!active() || run!==scheduleTicket || form.hidden || fields.day.value!==date) return;
+      schedule = {day:date,phase:'error'};
+    }
+    updateSchedule();
   }
   function button(label, action) {
     const node = document.createElement('button');
     node.type = 'button'; node.textContent = label; node.onclick = action; return node;
+  }
+  function editControls(item, target, allowDelete=false) {
+    const editButton = button('수정',()=>edit(item));
+    editButton.disabled = item.editable === false;
+    target.append(editButton);
+    if (allowDelete && !isBalance(item)) target.append(button('삭제',()=>remove(item)));
+    if (item.editable === false) {
+      const reason = document.createElement('small'); reason.className = 'pj-lock';
+      reason.textContent = item.edit_block_reason || '이미 사용 중인 질문이라 수정할 수 없어요.'; target.append(reason);
+    }
   }
   function draw(data) {
     const list = get('[data-list]'), calendar = get('[data-calendar]');
     list.replaceChildren(); calendar.replaceChildren(); dayPicker.value = data.date;
     for (const w of data.calendar) {
       const row = document.createElement('div'), caption = document.createElement('span');
-      row.className = 'pj-row'; caption.textContent = slotName[w.slot]+' · '+(w.prompt || '게시된 질문이 없어요.');
+      row.className = 'pj-row'; caption.textContent = slotName[w.slot]+' · '+(contentName[w.kind] || '일반 질문')+' · '+(w.prompt || '게시된 질문이 없어요.');
       row.append(caption);
-      if (w.item) row.append(button('수정', () => edit(w.item)));
+      if (w.item) editControls(w.item,row);
       calendar.append(row);
     }
     for (const item of data.items) {
       const row = document.createElement('li'), title = document.createElement('strong');
       const detail = document.createElement('small'), actions = document.createElement('div');
+      row.dataset.contentKind = isBalance(item) ? 'balance' : 'question';
       title.textContent = item.prompt;
-      detail.textContent = [item.kind,item.day ? item.day+' '+slotName[item.slot] :
+      detail.textContent = [contentName[row.dataset.contentKind],item.kind,item.day ? item.day+' '+slotName[item.slot] :
         item.kind==='직접 추가' ? '날짜 미지정' : item.kind==='이전 질문' ? '' : '자동 출제'].filter(Boolean).join(' · ');
-      actions.className = 'pj-row'; actions.append(button('수정',()=>edit(item)),button('삭제',()=>remove(item)));
+      actions.className = 'pj-row'; editControls(item,actions,true);
       row.append(detail,title,actions); list.append(row);
     }
     status.textContent = data.total ? '총 '+data.total.toLocaleString('ko-KR')+'개' : '일치하는 질문이 없어요.';
@@ -85,7 +149,7 @@ export function mountQuestionCatalog({container, client, isCurrent}) {
     const run = ++ticket;
     status.textContent = '질문을 불러오는 중이에요.'; get('[data-retry]').hidden = true;
     try {
-      const {data,error} = await client.rpc('admin_pajang_question_list',{p_search:search,p_offset:offset,p_date:dayPicker.value || null});
+      const {data,error} = await client.rpc('admin_pajang_question_list_filtered',{p_search:search,p_offset:offset,p_date:dayPicker.value || null,p_kind:kind});
       if (!active() || run!==ticket) return;
       if (error) throw error;
       if (!data.items.length && offset>0) { offset=Math.max(0,Math.floor((data.total-1)/30)*30); return refresh(notice); }
@@ -98,48 +162,57 @@ export function mountQuestionCatalog({container, client, isCurrent}) {
     }
   }
   async function write(action,item,values={}) {
-    if (!active() || saving) return;
+    if (!active() || saving || item?.editable === false || isBalance(item) && action!=='edit') return;
     saving = true; root.inert = true;
     const errorBox = action==='delete' ? status : get('[data-error]');
     errorBox.textContent = '';
     try {
-      const {error} = await client.rpc('admin_pajang_question_write',{
+      const {error} = isBalance(item) ? await client.rpc('admin_pajang_balance_question_write',{
+        p_index:item.balanceIndex,p_revision:item.revision,p_prompt:values.p_prompt,p_samples:values.p_samples
+      }) : await client.rpc('admin_pajang_question_write',{
         p_action:action,p_id:item?.id ?? null,p_revision:item?.revision ?? null,
         p_prompt:null,p_samples:null,p_day:null,p_slot:null,p_key:null,...values
       });
       if (!active()) return;
       if (error) throw error;
       closeEditor();
-      if (action==='add') { offset=0; search=''; get('[data-search]').elements.search.value=''; }
+      if (action==='add') {
+        offset=0; search=''; get('[data-search]').elements.search.value='';
+        if (kind==='balance') {kind='question';get('[data-search]').elements.kind.value=kind;}
+      }
       if (values.p_day) dayPicker.value=values.p_day;
       await refresh(action==='delete' ? '질문을 삭제했어요.' : '질문을 저장했어요.');
     } catch(error) { if (active()) errorBox.textContent = message(error); }
-    finally { saving=false; root.inert=false; }
+    finally { saving=false; root.inert=false; if (active()) updateSchedule(); }
   }
   function remove(item) {
-    if (!active() || !canDiscard() || !window.confirm('이 질문을 삭제할까요?\n'+item.prompt+'\n이미 게시된 회차와 기존 답변은 보존돼요.')) return;
+    if (!active() || isBalance(item) || !canDiscard() || !window.confirm('이 질문을 삭제할까요?\n'+item.prompt+'\n이미 게시된 회차와 기존 답변은 보존돼요.')) return;
     void write('delete',item);
   }
   get('[data-add]').onclick = () => edit(null);
   get('[data-cancel]').onclick = () => { if (canDiscard()) closeEditor(); };
-  form.oninput = () => { dirty=true; fields.slot.disabled=!fields.day.value; };
-  fields.day.onchange = () => { fields.slot.disabled=!fields.day.value; dirty=true; };
+  form.oninput = () => { dirty=true; };
+  fields.day.onchange = () => { dirty=true; void checkSchedule(); };
+  fields.slot.onchange = () => { dirty=true; updateSchedule(); };
+  get('[data-schedule-retry]').onclick = () => void checkSchedule();
   form.onsubmit = event => {
     event.preventDefault();
-    const samples = [1,2,3].map(n=>fields['choice'+n].value.trim());
-    if (!fields.prompt.value.trim() || samples.some(s=>!s) || new Set(samples).size!==3) {
-      get('[data-error]').textContent='질문과 서로 다른 보기 3개를 입력해 주세요.'; return;
+    if (!active() || saving || form.hidden || !updateSchedule()) return;
+    const samples = Array.from({length:choiceCount},(_,n)=>fields['choice'+(n+1)].value.trim());
+    if (!fields.prompt.value.trim() || samples.some(s=>!s) || new Set(samples).size!==choiceCount) {
+      get('[data-error]').textContent='질문과 서로 다른 '+(isBalance(editing)?'선택지 ':'답변 예시 ')+choiceCount+'개를 입력해 주세요.'; return;
     }
     void write(editing?'edit':'add',editing,{p_prompt:fields.prompt.value.trim(),p_samples:samples,
       p_day:fields.day.value||null,p_slot:fields.day.value?fields.slot.value:null,p_key:key});
   };
   get('[data-search]').onsubmit = event => {
-    event.preventDefault(); search=event.currentTarget.elements.search.value.trim(); offset=0; void refresh();
+    event.preventDefault(); search=event.currentTarget.elements.search.value.trim();
+    kind=event.currentTarget.elements.kind.value; offset=0; void refresh();
   };
   dayPicker.onchange = () => void refresh();
   get('[data-prev]').onclick = () => { offset=Math.max(0,offset-30); void refresh(); };
   get('[data-next]').onclick = () => { offset+=30; void refresh(); };
   get('[data-retry]').onclick = () => void refresh();
   void refresh();
-  return {refresh:()=>refresh(),hasDraft:()=>dirty,canLeave:()=>!saving,destroy(){alive=false;root.remove();}};
+  return {refresh:()=>refresh(),hasDraft:()=>dirty,canLeave:()=>!saving,destroy(){alive=false;ticket++;scheduleTicket++;root.remove();}};
 }

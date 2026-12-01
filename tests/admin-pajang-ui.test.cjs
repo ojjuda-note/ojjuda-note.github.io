@@ -46,7 +46,7 @@ function initializeFixture() {
     auth:{onAuthStateChange() {return {data:{subscription:{unsubscribe() {}}}};}},
     async rpc(name,args) {
       fixture.calls.push({name,args:copy(args)});
-      if (name === 'admin_pajang_answers') {
+      if (name === 'admin_pajang_answers_with_choices') {
         const rows = answers.filter(row => (args.p_status === 'all' || row.hidden === (args.p_status === 'hidden'))
           && (!args.p_query || [row.name,row.body].join(' ').includes(args.p_query)));
         return {data:{items:copy(rows.slice(args.p_offset,args.p_offset+args.p_limit)),total_count:rows.length}};

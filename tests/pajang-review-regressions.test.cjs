@@ -16,11 +16,11 @@ let program;
 function bundle(){
   return program??=build({stdin:{resolveDir:feature,loader:'tsx',contents:`
     import {createRoot} from 'react-dom/client';
-    import {BalanceHero} from './src/app/balance';
+    import {BalanceHero,BalanceFeed} from './src/app/balance';
     import {PickDaySlide} from './src/app/pick-day';
     const root=createRoot(document.getElementById('root'));
     window.paint=()=>root.render(window.component==='hero'
-      ?<BalanceHero {...window.props}/>:<PickDaySlide {...window.props}/>);
+      ?<BalanceHero {...window.props}/>:window.component==='feed'?<BalanceFeed {...window.props}/>:<PickDaySlide {...window.props}/>);
     window.unmount=()=>root.unmount();window.paint();
   `},bundle:true,write:false,format:'iife',platform:'browser',jsx:'automatic',
     // Keep React's duplicate-key warning enabled: the two kinds can belong to
@@ -31,6 +31,7 @@ const noop=()=>{};
 const heroActions={onToast:noop,onBuySignals:noop,onPastQuestions:noop,onSuggestion:noop,
   onNearby:noop,onShowSide:noop,onVoted:noop,onSetup:noop,onAnswer:async()=>false};
 const dayActions={onPeople:noop,onProfile:noop,onBalanceSignal:noop,onChat:noop};
+const feedActions={revision:0,side:'all',onSide:noop,onToast:noop,onPeople:noop,onProfile:noop,onSignal:noop,onChat:noop};
 const station={day:'2026-12-01',slot:'am',nextAt:'2026-12-02T00:00:00Z',
   question:{id:900001,kind:'balance',q:['테스트 선택 질문'],answers:[]},
   me:{id:'member-me',name:'테스트',region:'서울특별시',interest:'book',gender:'male'},
@@ -59,7 +60,7 @@ async function fixture(t,{component='day',props={},rpc=()=>({data:page(),error:n
   w.setInterval=(callback,delay)=>{intervals.set(++timer,{callback,delay});return timer;};
   w.clearInterval=id=>intervals.delete(id);
   w.pajangArt={};w.component=component;
-  w.props={station:clone(station),active:true,...(component==='hero'?heroActions:{day:clone(day),...dayActions}),...props};
+  w.props={station:clone(station),active:true,...(component==='hero'?heroActions:component==='feed'?feedActions:{day:clone(day),...dayActions}),...props};
   w.OjjudaGetClient=async()=>({rpc:async(name,args)=>{calls.push({name,args:clone(args)});return rpc(name,args);}});
   w.eval(await bundle());
   t.after(()=>{w.unmount();w.close();});
@@ -229,4 +230,75 @@ test('a mixed-day ordinary question is not locked by missing balance participati
   await wait(()=>f.w.document.querySelectorAll('.sendlink').length===2);
   assert.equal(f.w.document.querySelector('.choicecard .sendlink').disabled,true);
   assert.equal(f.w.document.querySelector('.textcard .sendlink').disabled,false);
+});
+
+test('today choice feed uses edited server questions for the prompt and both own and peer choices, with older payload fallbacks',async t=>{
+  const catalogue=require(path.join(feature,'content/balance-365.json'));
+  const bundled=catalogue.find(item=>item.index===1);
+  const edited={index:1,kind:'가치관',category:'연애',prompt:'관리자가 고친 오늘 질문',choices:['고친 첫 선택','고친 둘째 선택','고친 셋째 선택','고친 넷째 선택']};
+  const dayCopy={...edited,prompt:'이전 호환 질문',choices:['호환 첫 선택','호환 둘째 선택','호환 셋째 선택','호환 넷째 선택']};
+  for(const [feedQuestion,dayQuestion,expected] of [[edited,dayCopy,edited],[undefined,edited,edited],[undefined,undefined,bundled]]){
+    const f=await fixture(t,{component:'feed',rpc:name=>({data:name==='pajang_balance_day'
+      ?{...clone(balance),question:dayQuestion}
+      :{day:station.day,slot:'am',questionIndex:1,question:feedQuestion,mine:{choice:0},items:[{...person,choice:1,reason:'친구의 이유'}],total:1,next:null},error:null})});
+    await wait(()=>f.w.document.querySelector('.mycard .choice-badge')&&f.w.document.querySelector('.choicecard:not(.mycard)'));
+    assert.equal(f.w.document.querySelector('.feed-question b').textContent,expected.prompt);
+    assert.ok(f.w.document.querySelector('.mycard .choice-badge').textContent.endsWith(expected.choices[0]));
+    assert.ok(f.w.document.querySelector('.choicecard:not(.mycard) .choice-badge').textContent.endsWith(expected.choices[1]));
+  }
+});
+
+test('mixed past-day prompts, tally labels and response cards use the matching slot and kind from server windows',async t=>{
+  const serverWindows=[
+    {slot:'am',kind:'question',questionIndex:null,question:'일반 질문 원문',choiceLabels:['사용하면 안 되는 일반 질문 예시'],mine:{answered:true}},
+    {slot:'am',kind:'balance',questionIndex:334,question:'관리자가 고친 오전 선택 질문',choiceLabels:['오전 첫 선택','오전 둘째 선택','오전 셋째 선택']},
+    {slot:'pm',kind:'balance',questionIndex:335,question:'관리자가 고친 오후 선택 질문',choiceLabels:['오후 첫 선택','오후 둘째 선택','오후 셋째 선택']}
+  ];
+  const rows=[row('am-voter',{kind:'balance',body:null,choice:1,reason:'오전 이유'}),
+    row('pm-voter',{slot:'pm',kind:'balance',body:null,choice:1,reason:'오후 이유'}),row('written',{body:'일반 답변'})];
+  const f=await fixture(t,{props:{day:{...clone(day),windows:serverWindows}},rpc:()=>({data:page(rows,{
+    windows:serverWindows,choices:[{index:1,count:2}]}),error:null})});
+  await wait(()=>f.w.document.querySelectorAll('.answercard').length===3);
+  const headings=[...f.w.document.querySelectorAll('.feed-question')];
+  assert.equal(headings[1].querySelector('.deck-question').textContent,'관리자가 고친 오전 선택 질문');
+  assert.equal(headings[2].querySelector('.deck-question').textContent,'관리자가 고친 오후 선택 질문');
+  assert.ok(headings[1].textContent.includes('오전 둘째 선택'));assert.ok(!headings[1].textContent.includes('오후 둘째 선택'));
+  assert.ok(headings[2].textContent.includes('오후 둘째 선택'));assert.ok(!headings[2].textContent.includes('오전 둘째 선택'));
+  const labels=[...f.w.document.querySelectorAll('.choicecard .choice-badge')].map(node=>node.textContent);
+  assert.ok(labels[0].endsWith('오전 둘째 선택'));assert.ok(labels[1].endsWith('오후 둘째 선택'));
+  assert.equal(f.w.document.querySelector('.textcard .quote').textContent,'일반 답변');
+  assert.ok(!f.w.document.body.textContent.includes('사용하면 안 되는 일반 질문 예시'));
+});
+
+test('past-day choice labels survive older detail responses and fall back to bundled choices when neither payload includes them',async t=>{
+  const catalogue=require(path.join(feature,'content/balance-365.json'));
+  for(const labels of [['목록 첫 선택','목록 둘째 선택','목록 셋째 선택'],undefined]){
+    const expected=labels??catalogue.find(item=>item.index===334).choices;
+    const listed=windows.map(item=>({...item,...(item.kind==='balance'?{choiceLabels:labels}:{})}));
+    const f=await fixture(t,{props:{day:{...clone(day),windows:listed}},rpc:()=>({data:page([
+      row('voter',{kind:'balance',body:null,choice:1,reason:'속마음'})],{choices:[{index:1,count:1}]}),error:null})});
+    await wait(()=>f.w.document.querySelector('.choicecard'));
+    assert.ok(f.w.document.querySelector('.choicecard .choice-badge').textContent.endsWith(expected[1]));
+    assert.ok(f.w.document.querySelector('.deck-results').textContent.includes(expected[1]));
+  }
+});
+
+test('psychological readings stay with original prompts and exact choices and disappear for administrator edits',async t=>{
+  const catalogue=require(path.join(feature,'content/balance-365.json'));
+  const original=catalogue.find(item=>item.notes?.[0]&&item.choices.length>2);
+  assert.ok(original);
+  const variants=[
+    [clone(original),true],
+    [{...clone(original),prompt:'관리자가 바꾼 질문'},false],
+    [{...clone(original),choices:original.choices.map((choice,index)=>index===0?'새 의미의 선택지':choice)},false],
+    [{...clone(original),choices:[...original.choices].reverse()},false],
+    [{...clone(original),choices:original.choices.slice(0,-1)},false]
+  ];
+  for(const [question,hasReading] of variants){
+    const f=await fixture(t,{component:'hero',rpc:()=>({data:{...clone(balance),questionIndex:original.index,question},error:null})});
+    await wait(()=>f.w.document.querySelector('.balance-hero h1'));
+    const reading=f.w.document.querySelector('.balance-read');
+    assert.equal(!!reading,hasReading);
+    if(hasReading)assert.ok(reading.textContent.includes(original.notes[0]));
+  }
 });

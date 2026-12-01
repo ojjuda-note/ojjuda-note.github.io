@@ -20,6 +20,7 @@ const letter=(index:number)=>String.fromCharCode(65+index);
 
 export type PickWindow = {
   slot:"am"|"pm"; kind:"balance"|"question"; questionIndex:number|null; question:string;
+  choiceLabels?:string[]|null;
   count?:number; mine?:{choice?:number|null;skipped?:boolean;reason?:string;answered?:boolean;body?:string|null};
 };
 export type PickDay = {
@@ -167,16 +168,19 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
       if(item.kind==="question"){mine.answered=true;mine.body=own.body;}
       else{mine.choice=own.choice;mine.skipped=false;mine.reason=own.reason;}
     }
-    return {...listed,...item,count:item.count??listed?.count,mine};
+    return {...listed,...item,count:item.count??listed?.count,choiceLabels:item.choiceLabels??listed?.choiceLabels,mine};
   }) as PickWindow[];
   const balanceWindow=windows.find(item=>item.kind==="balance");
-  const bundled=balanceWindow?.questionIndex?byIndex.get(balanceWindow.questionIndex):undefined;
   const mine=day.mine?.choice??balanceWindow?.mine?.choice??null;
   const voted=mine!==null&&mine!==undefined&&!day.mine?.skipped;
   const tally=page?.choices?.length?page.choices:day.choices;
   const total=page?.total??day.answers;
   const headQuestion=(item:PickWindow)=>item.question||byIndex.get(item.questionIndex??0)?.prompt||"";
-  const choiceLabel=(index:number)=>bundled?.choices?.[index]??`선택 ${letter(index)}`;
+  const choicesFor=(item?:PickWindow)=>item?.choiceLabels??byIndex.get(item?.questionIndex??0)?.choices;
+  const choiceLabel=(item:PickItem,index:number)=>{
+    const window=item.slot?windows.find(candidate=>candidate.slot===item.slot&&candidate.kind==="balance"):balanceWindow;
+    return choicesFor(window)?.[index]??`선택 ${letter(index)}`;
+  };
   const countOf=(item:PickWindow)=>item.count??(windows.length===1?total:undefined);
   // 11/30 처럼 한 날에 선택 질문과 일반 질문이 같이 있으면 슬롯만으로는 어느
   // 질문인지 알 수 없다. 그런 날만 슬롯 뒤에 종류를 붙인다(오전 선택 질문).
@@ -194,7 +198,7 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
             {countOf(item)==null?"":" · "+countOf(item)+"명 참여"}</small>
         </div>
         <b className="deck-question">{headQuestion(item)}</b>
-        {item.kind==="balance"?<Tally tally={tally} choices={bundled?.choices} mine={mine}/>:null}
+        {item.kind==="balance"?<Tally tally={tally} choices={choicesFor(item)} mine={mine}/>:null}
       </div>)}
     </div>
     {windows.some(item=>item.kind==="question"&&!item.mine?.answered&&onAnswerWindow)
@@ -233,7 +237,7 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
           {kind==="balance"
             ? <span className={"choice-badge"+(mine===item.choice?" same":"")}>
                 {item.own?<b className="mine-tag">내 선택</b>:null}
-                <em>{letter(item.choice??0)}</em>{choiceLabel(item.choice??0)}</span>
+                <em>{letter(item.choice??0)}</em>{choiceLabel(item,item.choice??0)}</span>
             : (windows.length>1?<span className="slot-badge">{slotLabel(item.slot??"pm")}</span>:null)}
           {kind==="balance"
             ? (item.reason?<p className="quote">{item.reason}</p>:<p className="quote quiet">속마음은 남기지 않았어요.</p>)
