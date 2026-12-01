@@ -4,7 +4,7 @@ const files: Record<string,string> = {
   "walk.webp": "47bc50f315c0dcf65cdccb6e2af76b120c134d8d8e55034f8511efa633f27266",
   "book.webp": "2a76a993ac3a690eb73a17ee79d4180863ba20c991dd34459abc333d90a6b95a",
   "vinyl.webp": "dfe33b7665d0ecbf952d2004710940635e4879f589ae4680ef85ac6109a23d77",
-  "station.js": "9f0d98e3556555d9c7a309d516f6ac5078b1c509908cee675890441f1b2b63f3",
+  "station.js": "2f6a21fac23507882c488c2cb23ed26c973ced0a929db8ea0503e5f5bbfe6880",
   "camera.webp": "b686b71a0517be69e02f61a3028d18e2f406a1087dcebc060d588bcae3df046d"
 };
 // station.js carries the unified app download links and test participation path.

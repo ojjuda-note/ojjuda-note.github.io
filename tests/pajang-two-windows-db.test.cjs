@@ -6,6 +6,7 @@ const {PGlite}=require('@electric-sql/pglite');
 
 const root=path.resolve(__dirname,'..');
 const migration=fs.readFileSync(path.join(root,'supabase/migrations/20261201053000_pajang_two_windows.sql'),'utf8');
+const contentMigration=fs.readFileSync(path.join(root,'supabase/migrations/20261201163000_pajang_window_content.sql'),'utf8');
 
 const adult='10000000-0000-4000-8000-000000000001';
 const adult2='10000000-0000-4000-8000-000000000002';
@@ -154,6 +155,7 @@ async function fixture(t){
   await db.query(`insert into pajang_private.balance_votes(day,member,question_index,choice,reason)
     values(date '2026-11-30',$1,334,1,'그날의 선택')`,[person(1)]);
   await db.exec(migration);
+  await db.exec(contentMigration);
   await db.exec(`
     create trigger answers_question_guard before insert on pajang_private.answers
       for each row execute function pajang_private.validate_question_insert();
@@ -326,4 +328,102 @@ test('the feed and the day payload name the window and its question',async t=>{
   assert.equal(feed.slot,expected);
   assert.equal(feed.questionIndex,335);
   assert.ok(feed.day);
+});
+
+// 2026-11-30 은 두 창 일정(오전 성향 질문 · 오후 연애 질문)과 새 선택 질문이 겹친
+// 날이다. 오전에는 선택 기록과 성향 질문 답변이, 오후에는 연애 질문 답변이 저장돼
+// 있다. 읽기는 그 창에 저장된 것을 모두 보여 줘야 한다.
+const 발표질문='중요한 발표를 앞두고 긴장될 때 무엇을 하면 도움이 되나요?';
+const 썸질문='썸 타는 사람에게 다른 사람이 “번호 좀 알려 주실래요?” 하고 물어요. 둘만 남으면 뭐라고 할 것 같아요?';
+async function member(db,n,name){
+  const id=`10000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
+  await db.query(`insert into auth.users(id) values($1)`,[id]);
+  await db.query(`insert into ojjuda_account_internal.member_identity(user_id,birth_date,gender)
+    values($1,((now() at time zone 'Asia/Seoul')::date-make_interval(years=>30))::date,'female')`,[id]);
+  await db.query(`insert into pajang_private.people(id,owner_id,name) values($1,$2,$3)`,[person(n),id,name]);
+  return id;
+}
+async function overlapDay(db){
+  await member(db,3,'누리');
+  await member(db,4,'하람');
+  const at=day=>Date.parse(`${day}T00:00:00+09:00`);
+  const rows=[
+    [person(1),'2026-11-30','am','발표 내용에만 집중해요',at('2026-11-30')+35*60000,발표질문],
+    [person(3),'2026-11-30','am','속으로 내용을 읽어봐요',at('2026-11-30')+11*3600000,발표질문],
+    [person(2),'2026-11-30','pm','아직 사귀는 사이도 아니라서 그날은',at('2026-11-30')+12*3600000+34*60000,썸질문],
+    [person(3),'2026-11-30','pm','아직 사귀는 사이도 아니라서 그날은',at('2026-11-30')+13*3600000+48*60000,썸질문],
+    [person(1),'2026-11-30','pm','아직 사귀는 사이도 아니라서 그날은',at('2026-11-30')+16*3600000+20*60000,썸질문],
+    [person(4),'2026-11-30','pm','“솔직히 나 좀 질투 났어” 하고 제가',at('2026-11-30')+22*3600000+35*60000,썸질문]];
+  await db.exec('alter table pajang_private.answers disable trigger answers_question_guard');
+  for(const [who,day,slot,body,ms,prompt] of rows)
+    await db.query(`insert into pajang_private.answers(person,day,slot,body,at,question_prompt,archived,publication_window_days)
+      values($1,$2::date,$3,$4,$5,$6,true,365)`,[who,day,slot,body,ms,prompt]);
+  await db.exec('alter table pajang_private.answers enable trigger answers_question_guard');
+  // 같은 오전 창의 건너뛰기. 피드에는 나오지 않아야 한다.
+  await db.query(`insert into pajang_private.balance_votes(day,slot,member,question_index,choice,skipped,reason,at)
+    values(date '2026-11-30','am',$1,334,null,true,'',now())`,[person(3)]);
+}
+
+test('a day that holds a balance and open-question answers reads both kinds',async t=>{
+  const db=await fixture(t);
+  await overlapDay(db);
+  const page=await as(db,adult2,()=>rpc(db,`public.pajang_pick_day(date '2026-11-30')`));
+  assert.equal(page.kind,'mixed');
+  assert.equal(page.questionIndex,334);
+  assert.deepEqual(page.windows.map(w=>w.slot+':'+w.kind),['am:balance','am:question','pm:question']);
+  assert.equal(page.windows[1].question,발표질문);
+  assert.equal(page.windows[2].question,썸질문);
+  assert.ok(page.windows[0].question.length>0,'the balance keeps its own prompt');
+  assert.equal(page.total,7,'선택 1 + 오전 답변 2 + 오후 답변 4');
+  const questions=page.items.filter(row=>row.kind==='question');
+  assert.equal(questions.length,6);
+  assert.equal(questions.filter(row=>row.slot==='am').length,2);
+  assert.equal(questions.filter(row=>row.slot==='pm').length,4);
+  assert.deepEqual(questions.filter(row=>row.slot==='pm').map(row=>row.body).sort(),
+    ['“솔직히 나 좀 질투 났어” 하고 제가','아직 사귀는 사이도 아니라서 그날은','아직 사귀는 사이도 아니라서 그날은','아직 사귀는 사이도 아니라서 그날은'].sort());
+  const choices=page.items.filter(row=>row.kind==='balance');
+  assert.equal(choices.length,1,'the skip stays out of the feed');
+  assert.equal(choices[0].slot,'am');
+  assert.equal(choices[0].choice,1);
+  assert.deepEqual(page.choices.map(row=>row.count),[0,1,0,0]);
+  // 오후만 읽으면 오후 질문 답변 4건
+  const pm=await as(db,adult2,()=>rpc(db,`public.pajang_pick_day(date '2026-11-30','pm')`));
+  assert.deepEqual(pm.windows.map(w=>w.slot+':'+w.kind),['pm:question']);
+  assert.equal(pm.total,4);
+  assert.ok(pm.items.every(row=>row.kind==='question'&&row.slot==='pm'));
+});
+
+test('the day deck counts every kind a day stores',async t=>{
+  const db=await fixture(t);
+  await overlapDay(db);
+  const days=await as(db,adult2,()=>rpc(db,`public.pajang_pick_days(6)`));
+  const card=days.items.find(item=>item.day==='2026-11-30');
+  assert.equal(card.kind,'mixed');
+  assert.equal(card.questionIndex,334);
+  assert.deepEqual(card.windows.map(w=>w.slot+':'+w.kind),['am:balance','am:question','pm:question']);
+  assert.equal(card.answers,6,'the others: 선택 1 + 오전 2 + 오후 3(내 답변은 빼고)');
+  assert.equal(card.mine.choice,null);
+  const mine=await as(db,adult,()=>rpc(db,`public.pajang_pick_days(6)`));
+  const mycard=mine.items.find(item=>item.day==='2026-11-30');
+  assert.equal(mycard.kind,'mixed');
+  assert.equal(mycard.mine.choice,1,'my own choice stays on the card');
+  assert.equal(mycard.mine.skipped,false);
+  assert.equal(mycard.answers,4,'the other members: 오전 1 + 오후 3');
+});
+
+test('reading the stored answers does not reopen a balance window for voting',async t=>{
+  const db=await fixture(t);
+  await overlapDay(db);
+  assert.equal(await rpc(db,`pajang_private.pajang_window_kind(date '2026-11-30','pm')`),'balance',
+    'the schedule itself is unchanged');
+  await assert.rejects(as(db,adult,()=>rpc(db,`public.pajang_balance_day(date '2026-11-30','pm')`)),
+    /선택 질문이 없어요/);
+  await assert.rejects(as(db,adult,()=>rpc(db,`public.pajang_balance_vote(date '2026-11-30','pm',1,false,'')`)),
+    /선택 질문이 없어요/);
+  // 오늘 이후의 두 창 흐름은 그대로다.
+  const today=await as(db,adult,()=>rpc(db,`public.pajang_pick_day(date '2026-12-01')`));
+  assert.deepEqual(today.windows.map(w=>w.slot+':'+w.kind),['am:balance','pm:question']);
+  const balance=await as(db,adult,()=>rpc(db,`public.pajang_balance_day(date '2026-12-01')`));
+  assert.equal(balance.slot,'am');
+  assert.equal(balance.questionIndex,335);
 });

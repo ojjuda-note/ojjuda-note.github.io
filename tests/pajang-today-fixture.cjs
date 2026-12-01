@@ -38,7 +38,7 @@ async function fixture(t,options={}){
   w.OjjudaLocation={acceptPreference(){},subscribe(){return ()=>{};}};
   w.pajangArt={};
   const me={id:'pajang-me',name:'보리',region:'서울특별시',interest:'book',avatarId:101,gender:'male'};
-  const state={day:'2026-11-30',slot:'pm',nextAt:new Date(Date.now()+3600000).toISOString(),
+  const state={day:options.day??'2026-11-30',slot:'pm',nextAt:new Date(Date.now()+3600000).toISOString(),
     question:{id:1,q:['오늘의 질문']},me,people:[],signals:[],messages:[],authenticated:true,
     remaining:2,freeRemaining:2,paidRemaining:0,purchasingEnabled:true,
     locationEnabled:false,locationVersion:0,radarOn:false};
@@ -77,7 +77,14 @@ async function fixture(t,options={}){
         {day:'2026-11-28',kind:'question',questionIndex:null,answers:2,older:1,
           choices:[],questions:[{slot:'pm',question:'연인과 다툰 날, 나는?'}],
           windows:[{slot:'pm',kind:'question',questionIndex:null,question:'연인과 다툰 날, 나는?',count:2,mine:{answered:true}}],mine:{answered:true}}]).slice(0,args.p_days))};
-      else if(name==='pajang_pick_day')payload={day:args.p_day,today:state.day,kind:args.p_day==='2026-11-28'?'question':'balance',
+      else if(name==='pajang_pick_day')payload=options.dayWindows?.[args.p_day]
+        ?{day:args.p_day,today:state.day,kind:options.dayWindows[args.p_day].kind,
+          questionIndex:options.dayWindows[args.p_day].questionIndex??null,
+          choices:clone(options.dayWindows[args.p_day].choices??[]),questions:[],
+          windows:clone(options.dayWindows[args.p_day].windows),
+          total:(options.dayWindows[args.p_day].items??[]).length,offset:0,next:null,
+          items:clone(options.dayWindows[args.p_day].items??[])}
+        :{day:args.p_day,today:state.day,kind:args.p_day==='2026-11-28'?'question':'balance',
         questionIndex:args.p_day==='2026-11-28'?null:1,
         choices:[{index:0,count:1},{index:1,count:2},{index:2,count:0},{index:3,count:0}],
         questions:args.p_day==='2026-11-28'?[{slot:'pm',question:'연인과 다툰 날, 나는?'}]:[],
