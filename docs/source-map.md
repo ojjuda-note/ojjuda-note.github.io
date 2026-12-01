@@ -43,7 +43,7 @@
 | 그룹 | `groups/app.js`, `app/world/world-group-tab.js` | `group_board / group_invitation / group_home RPC`. 화면은 `/world.html?tab=group` 하나로 통합. `/groups/`와 옛 standalone 주소는 그룹·초대·추천인 정보를 보존해 통합 화면으로 이동 |
 | 팬페이지 (리센느·아이돌) | `features/fanpages/` | `정적 공식 출처 링크` |
 | 별천지 빈방 (2026-11-10 운영 종료) | `byeolcheonji/`, `star/` 종료 안내 화면 | `byeolcheonji` 서버·기록은 보관, 정기 작업은 중단 |
-| 통합 게임 순위 화면 | `features/arcade/monthly-ranking.html`, `.css`, `.js` | 전체 게임 1위·게임별 TOP10·내 순위·지난달 기록을 한 화면에서 선택. `community_game_monthly_leaders`, `community_game_monthly_personal`, `community_game_monthly_history` RPC. 옛 `all-rankings.html`은 게임·월 선택을 보존하는 이동용 페이지 |
+| 통합 게임 순위 화면 | `features/arcade/monthly-ranking.html`, `.css`, `.js` | 전체 게임 1위·게임별 TOP10·내 순위·지난달 기록을 한 화면에서 선택. `community_game_monthly_leaders`, `community_game_monthly_personal`, `community_game_monthly_history` RPC. 지난달은 상품권 선정 확정 결과를 우선하고 지급 상태를 표시하며, 선정 결과가 없는 게임만 보관 기록 1위로 구분. 옛 `all-rankings.html`은 게임·월 선택을 보존하는 이동용 페이지 |
 | 공개 조직도 | `features/organization/` (`index.html`, `page.js`, `chart.js`, `style.css`, `organization.json`) | 파장 설정 → 도움말에서 로그인 없이 보는 AI 업무 조직. 아지트·공원 일반 메뉴에서는 제외. 공개 JSON에는 이름·등급·일반 역할·조직 구조만 포함하며 내부 점검·평가·실적·자동화 자료는 제외 |
 | 운영본부 내부 조직도 | `admin/operations.html`, `operations.js` 및 `features/organization/chart.js`, `style.css` | 관리자 전용 `admin_organization_read` RPC와 `admin_organization_documents`의 RLS 유지. AI 배정 기능 없이 운영본부 조직과 담당 업무를 관리자 화면에서 조회 |
 | 공통 게임 입장·결과 순위 링크 | `shared/games/game-results.js`, `.css` | 게임별 최고 기록은 기존 RPC 유지 |
