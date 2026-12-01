@@ -65,11 +65,11 @@ function dooriSpaceCard(space) {
 function renderSpacesHome() {
   const restoring=typeof dooriGetSession==='function' && dooriGetSession() && !remote.user;
   if(restoring) {
-    page.innerHTML='<section class="doori-spaces-intro"><p class="doori-eyebrow">DOORI · 둘이</p><h2>내 공간을 불러오고 있어요</h2><p>잠시만 기다려 주세요.</p></section>'+button('account','연결 상태 확인','secondary');
+    page.innerHTML='<section class="doori-spaces-intro"><p class="doori-eyebrow">DOORI · 둘이</p><h2>내 공간을 불러오고 있어요</h2><p>잠시만 기다려 주세요.</p></section>'+button('account','연결 상태 확인','secondary')+button('previewFirstSpace','연결 후 미리보기','secondary doori-preview-entry');
     return;
   }
   if(!remote.user) {
-    page.innerHTML='<section class="doori-spaces-intro"><p class="doori-eyebrow">DOORI · 둘이</p><h2>소중한 사람마다,<br>둘만의 공간</h2><p>친구와 사진을 모으고, 가까운 사람과 일정을 나눠요.<br>사람마다 따로, 편하게 기록하세요.</p>'+button('account','로그인하고 내 공간 만들기')+'</section>'+
+    page.innerHTML='<section class="doori-spaces-intro"><p class="doori-eyebrow">DOORI · 둘이</p><h2>소중한 사람마다,<br>둘만의 공간</h2><p>친구와 사진을 모으고, 가까운 사람과 일정을 나눠요.<br>사람마다 따로, 편하게 기록하세요.</p>'+button('account','로그인하고 내 공간 만들기')+button('previewFirstSpace','연결 후 미리보기','secondary doori-preview-entry')+'</section>'+
       '<section class="doori-spaces-section"><div class="subhead"><h2>먼저 둘러보세요</h2><span class="small">이 기기의 체험 공간</span></div>'+
       '<button class="doori-space-card" data-action="openDemoSpace">'+dooriSpaceAvatar(state.profile.partner)+
       '<span class="doori-space-card-copy"><strong>내 기기 체험 공간</strong><span>일기 · 사진 · 일정 기능 둘러보기</span><span class="doori-private-tag">체험 기록은 이 기기에만 저장돼요</span></span><span class="doori-space-arrow" aria-hidden="true">›</span></button></section>'+
@@ -80,7 +80,7 @@ function renderSpacesHome() {
   page.innerHTML='<section class="doori-spaces-intro"><p class="doori-eyebrow">DOORI · 둘이</p><h2>'+esc(remote.user.name)+'님의 공간</h2><p>함께할 사람을 골라 들어가세요.<br>공간마다 기록을 따로 나눠요.</p></section>'+
     '<div class="doori-spaces-list">'+(spaces.length?spaces.map(dooriSpaceCard).join(''):
       '<section class="paper doori-spaces-empty"><span aria-hidden="true">♡</span><h3>첫 공간을 만들어 보세요</h3><p>초대 링크를 보내면 둘만의 공간이 생겨요.</p></section>')+'</div>'+
-    '<button class="pink doori-new-space" data-action="newSpace">＋ 함께 쓸 공간에 초대</button>'+
+    '<button class="pink doori-new-space" data-action="newSpace">＋ 함께 쓸 공간에 초대</button>'+button('previewFirstSpace','연결 후 미리보기','secondary doori-preview-entry')+
     '<p class="doori-spaces-footnote">친구 · 지인 · 연인, 어떤 사이든 편하게.<br>관계 분류는 상대에게 보이지 않아요.</p>';
 }
 function renderSpaceHome() {

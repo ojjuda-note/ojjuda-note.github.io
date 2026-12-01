@@ -371,3 +371,52 @@ header.doori-space-header { grid-template-columns: 58px minmax(0,1fr) 44px; min-
   .doori-space-heading { gap: 6px; }
   .doori-room-hero .pair { gap: 9px; }
 }
+
+/* Read-only first-space preview, independent of the account sheet. */
+.doori-preview-entry { display: block; width: 100%; min-height: 44px; margin: 10px 0 0; text-align: center; }
+html.doori-preview-open, html.doori-preview-open body { overflow: hidden; }
+.doori-preview-layer { position: fixed; inset: 0; z-index: 120; pointer-events: none; }
+.doori-first-preview { position: fixed; inset: 0; width: min(520px,calc(100vw - 24px)); height: fit-content; max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 23px; background: var(--canvas); color: var(--ink); box-shadow: 0 12px 60px rgb(65 42 34 / 24%); pointer-events: auto; }
+.doori-first-preview[open] { display: flex; flex-direction: column; }
+.doori-first-preview::backdrop { background: rgb(50 37 31 / 48%); }
+.doori-preview-fallback { display: flex; align-items: center; justify-content: center; padding: 12px; background: rgb(50 37 31 / 48%); pointer-events: auto; }
+.doori-preview-fallback .doori-first-preview { position: static; width: min(520px,100%); margin: 0; }
+.doori-preview-top { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 10px; padding: 17px 17px 8px; }
+.doori-preview-top > div { min-width: 0; }
+.doori-preview-label { margin: 0 0 5px; color: var(--rose-deep); font-size: 11px; font-weight: 700; }
+.doori-preview-top h2 { margin: 0; font-size: 18px; line-height: 1.45; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.doori-preview-top .remove { flex: none; min-width: 51px; min-height: 44px; padding: 6px; }
+.doori-preview-description { flex: none; margin: 0; padding: 0 17px 13px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.6; }
+.doori-preview-pane { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 14px calc(12px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
+.doori-preview-pane .doori-room-hero { margin-bottom: 13px; padding: 13px 10px 8px; }
+.doori-preview-pane .doori-room-hero .pair { margin: 9px 0; }
+.doori-preview-pane .portrait { width: 55px; height: 55px; font-size: 22px; }
+.doori-preview-pane .person b { margin-top: 5px; font-size: 13px; }
+.doori-preview-pane .doori-room-motto { margin-top: 6px; font-size: 14px; }
+.doori-preview-relation { margin: 9px 0 3px; color: var(--rose-deep); font-size: 11px; line-height: 1.6; }
+.doori-preview-pane .tiles { gap: 8px; margin-bottom: 13px; }
+.doori-preview-pane .tile { height: 76px; gap: 6px; border-radius: 15px; font-size: 12px; }
+.doori-preview-pane .tile .svg { width: 27px; height: 27px; }
+.doori-preview-pane .tile span { font-size: 12px; }
+.doori-preview-pane .paper { padding: 14px; }
+.doori-preview-pane h3, .doori-preview-pane h4 { margin: 0; font-size: 15px; line-height: 1.5; }
+.doori-preview-pane .emptymsg { padding: 15px 0 7px; }
+.doori-preview-footnote { margin: 11px 0 1px; color: var(--muted); font-size: 11px; line-height: 1.6; text-align: center; }
+.doori-preview-back { min-height: 44px; margin-bottom: 13px; }
+.doori-preview-pane .doori-preview-page-title { margin: 0 0 15px; font-size: 19px; }
+.doori-preview-date { margin: 0 0 13px; color: var(--muted); font-size: 13px; }
+.doori-preview-empty { padding: 32px 16px !important; text-align: center; }
+.doori-preview-empty-icon { margin-bottom: 13px; color: var(--rose); }
+.doori-preview-empty-icon .svg { width: 36px; height: 36px; }
+.doori-preview-empty p { color: var(--muted); font-size: 13px; }
+.doori-preview-calendar .day { display: grid; place-items: center; }
+.doori-preview-status { display: inline-block; padding: 5px 10px; border-radius: 20px; background: var(--surface-soft); color: var(--muted); }
+.doori-preview-heart { margin: 15px auto 8px; color: #a56873; }
+.doori-preview-heart .svg { width: 76px; height: 76px; fill: var(--rose-wash); stroke-width: 1.2; }
+.doori-preview-budget { margin: 14px 0 0 !important; padding-top: 13px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px !important; }
+@media (max-width:360px) {
+  .doori-preview-top { padding: 14px 12px 8px; gap: 6px; }
+  .doori-preview-top h2 { font-size: 16px; }
+  .doori-preview-description { padding-right: 12px; padding-left: 12px; }
+  .doori-preview-pane { padding-right: 11px; padding-left: 11px; }
+}
