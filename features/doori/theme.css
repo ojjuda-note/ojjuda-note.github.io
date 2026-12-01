@@ -229,6 +229,17 @@ progress { accent-color: var(--rose); }
 .sheet-body .pink { width: 100%; margin-top: 18px; padding: 14px; }
 .sheet-body img { max-height: 55vh; object-fit: contain; border-radius: 14px; }
 .sheet-body .paper { box-shadow: none; }
+.doori-connect-note { margin: 0 0 10px; padding: 14px 16px; border-radius: 14px; background: var(--surface-soft); color: var(--ink); font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.doori-connect-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.doori-connect-options > button { flex: 1 1 140px; }
+.doori-copy-invite { display: block; width: 100%; margin-top: 10px; }
+.doori-copy-invite[hidden], #dooriInviteFallback[hidden] { display: none; }
+.doori-connect-manual { margin-top: 20px; border-top: 1px solid var(--line); }
+.doori-connect-manual summary { padding: 14px 0; min-height: 48px; cursor: pointer; color: var(--muted); font-size: 14px; }
+.doori-connect-manual summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.doori-connect-manual .pink { margin-top: 10px; }
+.doori-connect-logout { min-height: 44px; margin-top: 12px; color: var(--muted); font-size: 13px; }
+#dooriInviteStatus { min-height: 1.5em; margin: 12px 0 0; line-height: 1.6; }
 .remove { flex: none; min-width: 44px; min-height: 44px; color: var(--rose-deep); padding: 6px; font-size: 12px; }
 .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); max-width: 90vw; z-index: 50; background: #59453e; color: #fffaf4; border-radius: 15px; padding: 12px 18px; font-size: 13px; box-shadow: var(--shadow); }
 .moregrid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }

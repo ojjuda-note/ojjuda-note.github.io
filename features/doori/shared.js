@@ -168,6 +168,7 @@ api = async function(path, data = {}) {
       dooriRequest('/rest/v1/rpc/doori_couple',{action:'location',payload:{pair_id:pairId,mode:'off',lease:dooriLease}},session.access,true).catch(()=>{});
     }
     dooriAuthAttempt++;
+    dooriResetInvites();
     dooriStore(null);
     dooriActiveId = null;
     dooriClearDisplay();
@@ -191,14 +192,24 @@ api = async function(path, data = {}) {
 };
 const dooriOldAccount = account;
 account = function() {
-  if (!remote.enabled || remote.user) return dooriOldAccount();
-  openSheet('오쭈다 계정으로 로그인',
-    '<form id="accountForm"><label for="dooriEmail">오쭈다 계정 이메일</label><input id="dooriEmail" name="email" type="email" autocomplete="username" maxlength="254" required>'+
+  if (!remote.enabled) return dooriOldAccount();
+  dooriPendingInvite();
+  if (dooriInviteProblem) return dooriShowInviteProblem();
+  if (remote.user) {
+    if (!remote.pair) return dooriConnectAccount();
+    const hadInvite = !!dooriPendingInvite();
+    dooriResetInvites();
+    dooriOldAccount();
+    if (hadInvite) toast('이미 연인과 연결되어 있어요. 현재 공간을 열었어요.');
+    return;
+  }
+  openSheet(dooriPendingInvite() ? '로그인하고 초대 연결하기' : '연인과 둘이 시작하기',
+    dooriInviteLoginNote() + '<form id="accountForm"><label for="dooriEmail">오쭈다 계정 이메일</label><input id="dooriEmail" name="email" type="email" autocomplete="username" maxlength="254" required>'+
     '<label for="dooriPassword">비밀번호</label><input id="dooriPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required>'+
-    '<button class="pink" type="submit">로그인</button></form>'+
+    '<button class="pink" type="submit">로그인하고 계속</button></form>'+
     '<p><a class="secondary" href="https://ojjuda.kr/?auth=signup" target="_blank" rel="noopener noreferrer">오쭈다 회원가입</a> '+
     '<a class="secondary" href="https://ojjuda.kr/?auth=forgot" target="_blank" rel="noopener noreferrer">비밀번호 찾기</a></p>'+
-    '<p class="privacy">회원가입과 비밀번호 찾기는 새 탭에서 열려요. 마치면 이 탭으로 돌아와 로그인해 주세요.</p>');
+    '<p class="privacy">오쭈다 계정이 있으면 그대로 로그인하세요. 회원가입은 새 탭에서 진행한 뒤 여기로 돌아오면 돼요.</p>');
   dooriLoginForm();
 };
 function dooriLoginForm() {
@@ -373,7 +384,8 @@ poll = async function() {
     let pairChanged = false;
     if (remote.snap) {
       const status = await api('status');
-      if (!available() || status.version === remote.snap?.version) return;
+      if (!available()) return;
+      if (status.version === remote.snap?.version) { dooriResumeInvite(); return; }
       pairChanged = (remote.pair?.id || null) !== status.pair_id;
       if (!pairChanged && status.records_version && status.records_version === remote.snap.records_version && status.location) {
         remote.snap.location = status.location;
@@ -395,11 +407,16 @@ poll = async function() {
     const snapshot = await api('state');
     if (!available() || !pairChanged && remote.snap && dooriIsDraftOpen()) return;
     checkIncoming(snapshot); apply(snapshot); render();
+    if (snapshot.pair) dooriResetInvites();
+    else {
+      if (dooriPendingInvite() && $('#accountForm')) { close(); dooriInvitePrompted = false; }
+      dooriResumeInvite();
+    }
     if (pairChanged) toast(snapshot.pair?'둘이 연결되었어요 ♡':'커플 연결이 해제되었어요.');
     if (snapshot.location && !snapshot.location.mine && dooriLease) dooriEndWatch();
     dooriPollFailures = 0; dooriBackoffUntil = 0;
   } catch(error) {
-    if (error.status === 401 && !dooriGetSession()) return;
+    if (error.status === 401 && !dooriGetSession()) { dooriResumeInvite(); return; }
     dooriPollFailures++;
     dooriBackoffUntil = Date.now()+Math.min(60000,3000*2**Math.min(5,dooriPollFailures));
   } finally { dooriPollPending = false; }
@@ -419,6 +436,9 @@ window.addEventListener('storage',event => {
   if (id === dooriActiveId) return;
   dooriActiveId = id;
   dooriAuthAttempt++;
+  dooriOutgoing = null;
+  dooriInvitePrompted = false;
+  if (!id) dooriResetInvites();
   dooriBackoffUntil = 0; dooriPollFailures = 0;
   dooriEndWatch(); dooriClearDisplay();
   if (id) void poll();
