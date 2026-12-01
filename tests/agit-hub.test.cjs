@@ -55,7 +55,7 @@ test('real visits and all five missions persist independently of game preview',a
     const context={
       sectionReleases:{park:JSON.parse(fs.readFileSync(path.join(__dirname,'../park/version.json'),'utf8'))},
       Date:class extends Date{constructor(...args){super(...(args.length?args:[instant]));}},
-      document:new EventTarget(),
+      document:Object.assign(new EventTarget(),{documentElement:{dataset:{}}}),
       window:Object.assign(new EventTarget(),{OjjudaAdminPreview:{isEnabled:()=>preview},OjjudaParkNotes:{install(options){parkOptions=options;return{open:mode=>parkOpens.push(mode)};}}}),
       D:{online:true,user:{id:'member-a'}},$:model,pi:model,g:{tab:'hub'},_r:{spot:{name:'틀린그림찾기'},group:{name:'그룹',test:true}},
       sr:{tab:action=>{context.g.tab=action.tab;}},
