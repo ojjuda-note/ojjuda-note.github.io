@@ -66,34 +66,40 @@
 
 /* ---------- page frame ---------- */
 .pj3 .station-layout {display:block; width:min(430px,100%); margin:0 auto; padding:0 20px}
-.pj3 .station-content.wrap {width:100%; min-height:calc(100dvh - 60px); padding:14px 0 104px}
+.pj3 #station .station-layout > .station-content.wrap {
+  width:100%; min-height:calc(100dvh - 60px);
+  padding:14px 0 calc(100px + env(safe-area-inset-bottom));
+}
 .pj3 .return-today {width:100%; margin:0 0 4px; color:var(--pj-sub); font-size:12.5px; min-height:36px; gap:5px}
 .pj3 .innerpage {width:100%; margin:0 auto; min-height:0}
 .pj3 .notice {display:flex; gap:8px; justify-content:space-between; margin:0 0 12px; padding:10px 12px;
   border:1px solid var(--pj-line); border-radius:12px; background:var(--pj-warm); color:var(--pj-body); font-size:12.5px}
 .pj3 .notice button {color:var(--pj-accent-ink); text-decoration:underline; text-underline-offset:3px}
 
-/* ---------- bottom navigation ---------- */
-.pj3 .station-nav {
+/* The shared header sheet loads after this file and still has a three-column
+   mobile rule scoped through #station. Keep the complete member bar in its own
+   stronger scope, including the safe-area space reserved by the content. */
+.pj3 #station .station-layout > .station-nav {
   position:fixed; left:50%; right:auto; bottom:0; top:auto; transform:translateX(-50%);
   width:min(430px,100%); display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:4px; padding:6px 10px calc(6px + env(safe-area-inset-bottom));
-  border-top:1px solid var(--pj-line); background:color-mix(in srgb,var(--pj-paper) 94%,transparent);
-  backdrop-filter:blur(10px); z-index:9;
+  grid-auto-flow:column; grid-template-rows:auto;
+  gap:4px; padding:6px max(10px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  border:0; border-top:1px solid var(--pj-line); background:color-mix(in srgb,var(--pj-paper) 94%,transparent);
+  backdrop-filter:blur(10px); z-index:9; touch-action:pan-y; user-select:none;
 }
-.pj3 .station-nav a {
+.pj3 #station .station-layout > .station-nav a {
   flex-direction:column; align-items:center; justify-content:center; gap:4px;
   min-width:0; min-height:56px; padding:4px 0 5px; border-radius:12px; background:transparent;
   color:var(--pj-sub); font:600 12px/1.2 var(--sans); letter-spacing:0; white-space:nowrap;
 }
-.pj3 .station-nav a svg {display:block; width:22px; height:22px; stroke-width:1.7}
-.pj3 .station-nav a[aria-current=page] {background:transparent; color:var(--pj-accent-ink); font-weight:750}
-.pj3 .station-nav a[aria-current=page] svg {stroke-width:1.9}
+.pj3 #station .station-layout > .station-nav a svg {display:block; width:22px; height:22px; stroke-width:1.7}
+.pj3 #station .station-layout > .station-nav a[aria-current=page] {background:transparent; color:var(--pj-accent-ink); font-weight:750}
+.pj3 #station .station-layout > .station-nav a[aria-current=page] svg {stroke-width:1.9}
 .pj3 .station-nav-icon {position:relative; display:grid; place-items:center; width:48px; height:30px; border-radius:999px}
-.pj3 .station-nav a[aria-current=page] .station-nav-icon {background:var(--pj-accent-ink); color:#FFFFFF}
+.pj3 #station .station-layout > .station-nav a[aria-current=page] .station-nav-icon {background:var(--pj-accent-ink); color:#FFFFFF}
 .pj3 .station-nav-icon i {position:absolute; top:2px; right:8px; width:6px; height:6px; border-radius:50%;
   background:var(--pj-clay); box-shadow:0 0 0 2px var(--pj-paper)}
-.pj3 .station-nav a:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
+.pj3 #station .station-layout > .station-nav a:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
 
 /* ---------- today: question ---------- */
 .pj3 .today-page {display:block}
@@ -247,15 +253,6 @@
    the first answer card reaches up the first screen. */
 .pj3 #answers .sectiontitle {margin:0 0 2px}
 .pj3 #answers .pj-filter-row {margin:0}
-
-/* Bottom tab bar: the shared mobile rule pins it to the left edge; the member
-   program keeps it on the same centre line as the content column at every width. */
-@media(max-width:900px) {
-  .pj3 #station .station-nav.station-nav {
-    left:50%; right:auto; top:auto; bottom:0; transform:translateX(-50%);
-    width:min(430px,100%);
-  }
-}
 
 /* iOS zooms the page when a focused field is smaller than 16px (see the
    composer, sheet textarea and profile fields below). */
@@ -681,12 +678,6 @@
 @media(min-width:901px) {
   .pj3 .station-layout {width:min(430px,100%)}
   .pj3 .today-rail {display:none}
-  /* the shared desktop rule lifts the menu to the top; v3 keeps one bottom bar */
-  .pj3 #station .station-nav.station-nav {
-    top:auto; right:auto; bottom:0; left:50%; transform:translateX(-50%);
-    width:min(430px,100%); padding:6px 10px calc(6px + env(safe-area-inset-bottom));
-    border-top:1px solid var(--pj-line); border-bottom:0;
-  }
   .pj3 dialog.dialog {border-radius:20px; bottom:auto; top:50%; transform:translate(-50%,-50%); width:min(470px,100%)}
   .pj3 .sheet-bar::before {display:none}
 }
@@ -1418,13 +1409,7 @@
 .pj3 .pajang-mast .ojjuda-service-actions .ojjuda-service-invite:hover {background:#FBE3EE; color:var(--pj-accent-ink)}
 .pj3 .ojjuda-service-actions .nn-bell:hover {background:var(--pj-tint); color:var(--pj-accent-ink)}
 
-/* Bottom navigation: the selected icon sits on a solid rose capsule. */
-.pj3 .station-nav {
-  border-top:1px solid var(--pj-line);
-  background:color-mix(in srgb,var(--pj-paper) 93%,transparent);
-}
 .pj3 .station-nav-icon i {background:var(--pj-rose); box-shadow:0 0 0 2px #FFFFFF}
-.pj3 .station-nav a:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
 
 /* the question box, the menu strip and the answers box keep their three tints;
    the corners get a little rounder so they read as pastel cards */

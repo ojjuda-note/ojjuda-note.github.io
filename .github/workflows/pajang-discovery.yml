@@ -40,7 +40,7 @@ jobs:
       - run: npm --prefix features/pajang run build
       - name: Print protected member program digest
         run: sha256sum features/pajang/assets/station.js
-      - run: node --test tests/pajang-navigation.test.mjs tests/pajang-navigation-dom.test.cjs tests/pajang-harmony-navigation-ui.test.cjs
+      - run: node --test tests/pajang-navigation.test.mjs tests/pajang-navigation-dom.test.cjs tests/pajang-harmony-navigation-ui.test.cjs tests/pajang-station-swipe-ui.test.cjs tests/pajang-nav-cascade.test.cjs
       - name: Check imported assessments, consent, matching and private clinical results
         run: node --test tests/pajang-assessment-content.test.cjs tests/pajang-clinical-assessments-catalog.test.cjs tests/pajang-type-assessment-content.test.cjs tests/pajang-adult-assessment-content.test.cjs tests/pajang-assessments-db.test.cjs tests/pajang-assessment-roles-db.test.cjs tests/pajang-match-distance-age-db.test.cjs tests/pajang-match-location-refresh-ui.test.cjs tests/pajang-assessments-ui.test.cjs tests/pajang-match-percent-ui.test.cjs tests/admin-pajang-assessments-ui.test.cjs tests/pajang-assessment-signal-ui.test.cjs
       - name: Check question copy, calendar assignments and safe reruns

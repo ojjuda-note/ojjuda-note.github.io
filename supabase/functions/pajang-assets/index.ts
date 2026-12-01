@@ -4,10 +4,10 @@ const files: Record<string,string> = {
   "walk.webp": "47bc50f315c0dcf65cdccb6e2af76b120c134d8d8e55034f8511efa633f27266",
   "book.webp": "2a76a993ac3a690eb73a17ee79d4180863ba20c991dd34459abc333d90a6b95a",
   "vinyl.webp": "dfe33b7665d0ecbf952d2004710940635e4879f589ae4680ef85ac6109a23d77",
-  "station.js": "29e1d4bd895e7cb91bda4a44a539cdcb1f1ba1c42def31dc34dcb3d78f2b3353",
+  "station.js": "80d8c2e3c8ad6786752d04ca5f72c99e83559767f4ce1088020a2e9c9462212e",
   "camera.webp": "b686b71a0517be69e02f61a3028d18e2f406a1087dcebc060d588bcae3df046d"
 };
-// station.js separates harmony from questions and assessments, with four named icon destinations.
+// station.js supports deliberate horizontal swipes between the four member destinations.
 const bucket='pajang-member-assets';
 const cors={'Access-Control-Allow-Origin':'https://ojjuda.kr','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Cache-Control':'private, no-store','Vary':'Origin'};
 const respond=(data:unknown,status=200)=>Response.json(data,{status,headers:cors});
