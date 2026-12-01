@@ -111,7 +111,7 @@ def app_links_manifest(app):
     # Shared login and query-routed World links can belong to more than one service.
     # The browser resolves those; each app claims only unambiguous service paths.
     directories = {
-        'agit': ('agit', 'groups', 'games', 'arcade', 'features/arcade'),
+        'agit': ('agit', 'groups'),
         'park': ('park', 'note'),
         'pajang': ('pajang', 'features/pajang'),
     }[app]
