@@ -80,10 +80,10 @@ for(const mode of ['touch','pointer'])test(`${mode} category drags visibly follo
   assert.equal(f.doc.querySelector('.assessment-find').closest('[data-main-swipe="off"]'),null);
   assert.equal(f.doc.querySelector('.assessment-intro').closest('[data-main-swipe="off"]'),null);
   assert.equal(f.doc.querySelector('.assessment-category-prev').disabled,true);
-  assert.equal(f.doc.querySelectorAll('.assessment-category-dots i').length,4);
-  const labels=['성인 취향','마음 건강','내 결과','마음 건강','성인 취향','성격·관계'];
+  assert.equal(f.doc.querySelectorAll('.assessment-category-dots i').length,6);
+  const labels=['관계','감정','성인 취향','마음 건강','내 결과','마음 건강','성인 취향','감정','관계','성격'];
   for(let index=0;index<labels.length;index++){
-    const previous=f.selected(),dx=index<3?-90:90;
+    const previous=f.selected(),dx=index<5?-90:90;
     const gesture=drag(f,{mode,dx});
     assert.equal(f.host().dataset.swipePhase,'dragging');
     assert.equal(f.host().dataset.swipeLabel,labels[index]);
@@ -95,10 +95,26 @@ for(const mode of ['touch','pointer'])test(`${mode} category drags visibly follo
     assert.match(f.panel().style.transition,/transform|none/);
     await f.settled();assert.equal(f.panel().style.transform,'');assert.equal(f.panel().style.transition,'');
     assert.equal(f.doc.querySelectorAll('.assessment-category-dots [data-active="true"]').length,1);
-    if(index===2)assert.equal(f.doc.querySelector('.assessment-category-next').disabled,true);
+    assert.equal([...f.doc.querySelectorAll('.assessment-category-dots i')].findIndex(dot=>dot.dataset.active==='true'),['성격','관계','감정','성인 취향','마음 건강','내 결과'].indexOf(labels[index]));
+    if(index===4)assert.equal(f.doc.querySelector('.assessment-category-next').disabled,true);
   }
-  drag(f,{mode,dx:120}).finish();await f.settled();assert.equal(f.selected(),'성격·관계');
+  drag(f,{mode,dx:120}).finish();await f.settled();assert.equal(f.selected(),'성격');
   assert.equal(f.calls.length,1,'category navigation reuses the private owner read without saving or reloading');
+});
+
+test('category arrows follow all six groups in order and keep saved results available',async t=>{
+  const f=await fixture(t);const order=['성격','관계','감정','성인 취향','마음 건강','내 결과'];
+  for(const direction of ['next','prev']){
+    const expected=direction==='next'?order.slice(1):order.slice(0,-1).reverse();
+    for(const label of expected){
+      f.doc.querySelector('.assessment-category-'+direction).click();await wait(()=>f.selected()===label);
+      assert.equal(f.doc.querySelector('.assessment-category-progress .pajang-screen-reader').textContent,(order.indexOf(label)+1)+' / 6');
+      assert.equal([...f.doc.querySelectorAll('.assessment-category-dots i')].findIndex(dot=>dot.dataset.active==='true'),order.indexOf(label));
+      if(label==='내 결과'){assert.equal(f.doc.querySelector('.assessment-category-next').disabled,true);assert.equal(f.doc.querySelector('.assessment-card h3').textContent,definitions.find(item=>item.id==='ipip_love').title);}
+    }
+  }
+  assert.equal(f.doc.querySelector('.assessment-category-prev').disabled,true);
+  assert.equal(f.calls.length,1,'changing groups does not rewrite or refetch the saved result');
 });
 
 test('card and button drags do not start a test; category taps and arrows retain their normal actions',async t=>{
@@ -108,11 +124,11 @@ test('card and button drags do not start a test; category taps and arrows retain
     drag(f,{target,mode}).finish();
     const click=new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1});target.dispatchEvent(click);
     assert.equal(click.defaultPrevented,true);assert.equal(f.doc.querySelector('.assessment-introduction'),null);
-    await wait(()=>f.selected()===(mode==='touch'?'성인 취향':'마음 건강'));await f.settled();
+    await wait(()=>f.selected()===(mode==='touch'?'관계':'감정'));await f.settled();
   }
-  f.doc.querySelector('.assessment-category-prev').click();await wait(()=>f.selected()==='성인 취향');
-  f.doc.querySelector('.assessment-category-next').click();await wait(()=>f.selected()==='마음 건강');
-  await f.choose('성격·관계');
+  f.doc.querySelector('.assessment-category-prev').click();await wait(()=>f.selected()==='관계');
+  f.doc.querySelector('.assessment-category-next').click();await wait(()=>f.selected()==='감정');
+  await f.choose('성격');
   const oldPanel=f.panel();drag(f).finish();
   await f.choose('마음 건강');await new Promise(resolve=>setTimeout(resolve,220));
   assert.equal(f.selected(),'마음 건강','a later tab tap cancels a pending swipe instead of being overwritten');
@@ -127,27 +143,27 @@ test('short, cancelled and vertical category gestures restore their surface with
   for(const mode of ['touch','pointer']){
     for(const options of [{dx:-40},{dx:-100,cancel:true}]){
       const gesture=drag(f,{mode,...options});assert.notEqual(f.panel().style.transform,'');gesture.finish();
-      await f.settled();assert.equal(f.selected(),'성격·관계');assert.equal(f.panel().style.transform,'');
+      await f.settled();assert.equal(f.selected(),'성격');assert.equal(f.panel().style.transform,'');
     }
     const vertical=drag(f,{mode,dx:-20,dy:100});vertical.finish();
     assert.equal(vertical.move.defaultPrevented,false);assert.equal(f.panel().style.transform,'');
   }
   const input=f.doc.createElement('input');input.value='입력 보호';f.panel().append(input);
   const field=drag(f,{target:input});field.finish();
-  assert.equal(field.move.defaultPrevented,false);assert.equal(input.value,'입력 보호');assert.equal(f.selected(),'성격·관계');
+  assert.equal(field.move.defaultPrevented,false);assert.equal(input.value,'입력 보호');assert.equal(f.selected(),'성격');
 });
 
 test('inactive or changed owners cancel pending motion and never carry a previous member result into the new account',async t=>{
   const f=await fixture(t),oldPanel=f.panel(),oldHost=f.host();
   drag(f).finish();f.set({active:false});
   await wait(()=>!oldHost.dataset.swipePhase);await new Promise(resolve=>setTimeout(resolve,220));
-  assert.equal(f.selected(),'성격·관계');assert.equal(oldPanel.style.transform,'');
+  assert.equal(f.selected(),'성격');assert.equal(oldPanel.style.transform,'');
   f.set({active:true});await wait(()=>f.host().dataset.swipeScope==='category');
   drag(f).finish();f.set({station:{...f.w.hubProps.station,me:{id:'member-b'}}});
   await wait(()=>f.calls.some(call=>call.owner==='member-b'));
   await wait(()=>f.doc.querySelector('#assessment-intro-body')?.value==='');
   await new Promise(resolve=>setTimeout(resolve,220));
-  assert.equal(f.selected(),'성격·관계');assert.equal(f.panel().style.transform,'');
+  assert.equal(f.selected(),'성격');assert.equal(f.panel().style.transform,'');
   await f.choose('내 결과');assert.match(f.doc.querySelector('.assessment-category-panel').textContent,/아직 저장한 검사 결과가 없어요/);
   assert.doesNotMatch(f.doc.body.textContent,/이 계정에 남긴 소개/);
   assert.ok(f.calls.every(call=>call.name==='pajang_assessments'));
@@ -176,23 +192,24 @@ test('questionnaire consent, unfinished answers and private result views are out
   assert.ok(f.calls.every(call=>call.name==='pajang_assessments'),'no save, share or delete is caused by navigation');
 });
 
-test('three-category catalogs omit the adult stop; offscreen changes scroll the category heading only when needed',async t=>{
+test('catalogs without adult assessments keep five category stops and scroll hidden controls only when needed',async t=>{
   const f=await fixture(t,{adult:false});
-  assert.equal(f.doc.querySelectorAll('.assessment-category-dots i').length,3);
+  assert.equal(f.doc.querySelectorAll('.assessment-category-dots i').length,5);
+  assert.deepEqual([...f.doc.querySelectorAll('.assessment-categories button')].map(node=>node.textContent.replace(/ \d+$/,'')),['성격','관계','감정','마음 건강','내 결과']);
   assert.equal(f.category('성인 취향'),undefined);
   const controls=f.doc.querySelector('.assessment-category-controls');
   rect(f.doc.querySelector('.pajang-mast'),0,80);rect(f.doc.querySelector('.station-nav'),650,720);
   rect(controls,140,190);
-  drag(f).finish();await wait(()=>f.selected()==='마음 건강');await f.settled();
+  drag(f).finish();await wait(()=>f.selected()==='관계');await f.settled();
   assert.equal(f.scrolls.length,0,'visible category headings keep their window position');
   rect(controls,-250,-200);await f.choose('내 결과');await wait(()=>f.scrolls.length===1);
   assert.equal(f.scrolls[0].node,f.host());assert.deepEqual(f.scrolls[0].options,{block:'start',behavior:'auto'});
-  rect(controls,680,730);await f.choose('성격·관계');await wait(()=>f.scrolls.length===2);
+  rect(controls,680,730);await f.choose('성격');await wait(()=>f.scrolls.length===2);
   assert.equal(f.scrolls[1].node,f.host(),'a heading behind the bottom menu is brought back above it');
   f.setReduced(true);rect(controls,-250,-200);
   const gesture=drag(f);
   assert.equal(f.panel().style.transform,'','reduced motion does not translate with the gesture');
-  gesture.finish();await wait(()=>f.selected()==='마음 건강');await wait(()=>f.scrolls.length===3);
+  gesture.finish();await wait(()=>f.selected()==='관계');await wait(()=>f.scrolls.length===3);
   assert.equal(f.panel().style.transform,'');assert.equal(f.host().dataset.swipePhase,undefined);
   assert.deepEqual(f.scrolls[2].options,{block:'start',behavior:'auto'});
 });

@@ -234,21 +234,22 @@ test('assessment category swipes consume card gestures while the footer still sw
   assert.equal(browser.getAttribute('data-main-swipe'),'off');
   const selected=()=>browser.querySelector('.assessment-categories [aria-pressed="true"]')?.textContent;
   const action=browser.querySelector('.assessment-card button'),before=pageIndex(f),href=f.w.location.href;
-  assert.equal(selected(),'성격·관계');
+  assert.equal(selected(),'성격');
   gesture(f,{target:action,mode:'touch',onMove:()=>{
     assert.equal(current(f),'파동');cleanMotion(layout(f),main(f));
     assert.notEqual(browser.querySelector('.assessment-category-panel').style.transform,'');
   }});
   const generated=new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1});action.dispatchEvent(generated);
   assert.equal(generated.defaultPrevented,true,'a category drag does not also start the touched assessment');
-  await wait(()=>selected()==='성인 취향');
+  await wait(()=>selected()==='관계');
   await wait(()=>!browser.hasAttribute('data-swipe-phase'));
+  assert.deepEqual([...browser.querySelectorAll('.assessment-card h3')].map(node=>node.textContent),['사랑 주고받기','용서와 화해']);
   assert.equal(current(f),'파동');assert.equal(pageIndex(f),before);assert.equal(f.w.location.href,href);
   assert.equal(doc.querySelector('.assessment-introduction'),null);
   gesture(f,{target:doc.querySelector('.station-nav'),mode:'touch'});await arrived(f,'울림');
   assert.equal(pageIndex(f),before+1);
   gesture(f,{target:doc.querySelector('.station-nav'),mode:'touch',dx:100});await arrived(f,'파동');
-  assert.equal(selected(),'성인 취향','the selected category survives leaving and returning to the main page');
+  assert.equal(selected(),'관계','the selected category survives leaving and returning to the main page');
   cleanMotion(layout(f),main(f));
 });
 
