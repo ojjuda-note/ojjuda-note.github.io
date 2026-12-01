@@ -75,11 +75,11 @@ async function fixture(t,options={}){
   const comparedScore=raw=>({id:dimension.id,label:dimension.label,mine:27,peer:raw,min:9,max:45,
     minePosition:50,peerPosition:score(raw).position});
   const comparisons={
-    [matched.id]:{raw:27,combinedScore:81,answerPercent:80,answerCommon:5,answerSame:4,assessmentSimilarity:100,commonTests:1},
-    [fresh.id]:{raw:36,combinedScore:65,answerPercent:100,answerCommon:5,answerSame:5,assessmentSimilarity:75,commonTests:1},
+    [matched.id]:{raw:27,combinedScore:82,answerPercent:80,answerCommon:5,answerSame:4,assessmentSimilarity:100,commonTests:1},
+    [fresh.id]:{raw:36,combinedScore:70,answerPercent:100,answerCommon:5,answerSame:5,assessmentSimilarity:75,commonTests:1},
   };
   // Server-only distance/age scores reverse the previous 60/40 order:
-  // (88+70+85)/3=81 comes before (90+40+65)/3=65.
+  // 88*0.5+70*0.3+85*0.2=82 comes before 90*0.5+40*0.3+65*0.2=70.
   // The public response contains neither those component scores nor raw inputs.
   const assessmentRows=[matched,fresh].map(person=>{
     const {raw,...match}=comparisons[person.id];

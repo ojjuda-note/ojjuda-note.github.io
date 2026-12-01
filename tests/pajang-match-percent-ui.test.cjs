@@ -19,10 +19,10 @@ function expectNoAnswerCounts(element){
 test('one matching list keeps the final server order when distance and age reverse the answer/test ranking',async t=>{
   const f=await fixture(t);
   await wait(()=>f.cards().length===2);
-  assert.deepEqual(names(f),['은하','단비'],'81 final points precede 65 even though the answer/test subtotal is 88 versus 90');
+  assert.deepEqual(names(f),['은하','단비'],'82 final points precede 70 even though the answer/test subtotal is 88 versus 90');
   const [first,second]=f.cards();
-  expectScore(first,81); // (answers 80*0.6 + tests 100*0.4 + distance 70 + age 85) / 3
-  expectScore(second,65); // (answers 100*0.6 + tests 75*0.4 + distance 40 + age 65) / 3
+  expectScore(first,82); // (answers 80*0.6 + tests 100*0.4)*0.5 + distance 70*0.3 + age 85*0.2
+  expectScore(second,70); // (answers 100*0.6 + tests 75*0.4)*0.5 + distance 40*0.3 + age 65*0.2
   for(const card of [first,second]){
     assert.equal(card.querySelector('.assessment-combined-details').textContent.replace(/\s+/g,''),'성향검사1개비교');
     expectNoAnswerCounts(card);
@@ -45,9 +45,9 @@ test('one matching list keeps the final server order when distance and age rever
 
 test('missing location retains zero contribution and fixed weights with same-age answer-only or test-only evidence',async t=>{
   const peers=[
-    {id:'answer-only',name:'답변 친구',combinedScore:49.3333,answerPercent:80,answerCommon:5,answerSame:4,
+    {id:'answer-only',name:'답변 친구',combinedScore:44,answerPercent:80,answerCommon:5,answerSame:4,
       assessmentSimilarity:null,commonTests:0},
-    {id:'test-only',name:'검사 친구',combinedScore:43.3333,answerPercent:null,answerCommon:0,answerSame:0,
+    {id:'test-only',name:'검사 친구',combinedScore:35,answerPercent:null,answerCommon:0,answerSame:0,
       assessmentSimilarity:75,commonTests:1},
   ].map(person=>({...person,region:'서울특별시',interest:'book',gender:'female',avatarId:9,
     sent:false,received:false,match:null,matchCommon:0,reasons:[],
@@ -56,8 +56,8 @@ test('missing location retains zero contribution and fixed weights with same-age
     if(name==='pajang_assessment_matches')return {data:clone({items:peers,total:2,next:null}),error:null};
   }});
   await wait(()=>f.cards().length===2);
-  expectScore(f.cards()[0],49); // (48 + 0 + 100) / 3, rounded only for display
-  expectScore(f.cards()[1],43); // (30 + 0 + 100) / 3
+  expectScore(f.cards()[0],44); // 48*0.5 + 0*0.3 + 100*0.2
+  expectScore(f.cards()[1],35); // 30*0.5 + 0*0.3 + 100*0.2
   const answerDetails=f.cards()[0].querySelector('.assessment-combined-details');
   const testDetails=f.cards()[1].querySelector('.assessment-combined-details').textContent;
   assert.equal(answerDetails,null,'answer-only matches do not leave an empty count container');
@@ -72,7 +72,7 @@ test('gender filtering re-reads the unified matching endpoint and preserves its 
   f.w.document.querySelector('#matches input[value="female"]').click();
   await wait(()=>f.assessmentMatchCalls().some(call=>call.args.p_gender==='female')&&f.cards().length===1);
   assert.deepEqual(names(f),['은하']);
-  expectScore(f.cards()[0],81);
+  expectScore(f.cards()[0],82);
   assert.deepEqual(f.assessmentMatchCalls().at(-1).args,{p_gender:'female',p_offset:0});
   f.w.document.querySelector('#matches input[value="all"]').click();
   await wait(()=>f.cards().length===2);
@@ -166,7 +166,7 @@ test('the peer profile repeats the combined score and renders source metadata wi
   cardFor(f,'은하').querySelector('.person').click();
   await wait(()=>f.w.document.querySelector('dialog[open] .assessment-peer-test'));
   const dialog=f.w.document.querySelector('dialog[open]');
-  expectScore(dialog,81);
+  expectScore(dialog,82);
   assert.equal(dialog.querySelector('.assessment-combined-score').textContent,
     cardFor(f,'은하').querySelector('.assessment-combined-score').textContent);
   assert.equal(dialog.querySelector('.assessment-combined-details').textContent.replace(/\s+/g,''),'성향검사1개비교');

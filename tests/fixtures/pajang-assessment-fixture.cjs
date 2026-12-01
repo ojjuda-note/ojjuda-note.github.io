@@ -12,6 +12,8 @@ const rolesFilename=fs.readdirSync(migrations).find(name=>name.endsWith('_pajang
 const rolesMigration=fs.readFileSync(path.join(migrations,rolesFilename),'utf8');
 const distanceFilename=fs.readdirSync(migrations).find(name=>name.endsWith('_pajang_match_distance_age.sql'));
 const distanceMigration=fs.readFileSync(path.join(migrations,distanceFilename),'utf8');
+const rangesFilename=fs.readdirSync(migrations).find(name=>name.endsWith('_pajang_match_score_ranges.sql'));
+const rangesMigration=fs.readFileSync(path.join(migrations,rangesFilename),'utf8');
 const types=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/catalog-types.json'),'utf8'));
 const adultTests=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/catalog-adult.json'),'utf8'));
 const smcl=adultTests.find(item=>item.id==='smcl_48');
@@ -153,6 +155,7 @@ async function fixture(t){
     order by p.proname`)).rows;
   const beforeDistance=await untouchedFunctions();
   await db.exec(distanceMigration);
+  await db.exec(rangesMigration);
   const afterDistance=await untouchedFunctions();
   for(let n=1;n<=8;n++){
     await db.query('insert into auth.users(id) values($1)',[account(n)]);
