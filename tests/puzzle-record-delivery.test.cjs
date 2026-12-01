@@ -6,7 +6,7 @@ const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 const user='11111111-1111-4111-8111-111111111111';
 const other='22222222-2222-4222-8222-222222222222';
-const monthEnd='2026-11-30T14:59:59.000Z',monthStart='2026-11-30T15:00:00.000Z';
+const monthEnd='2026-11-30T15:59:59.000Z',monthStart='2026-11-30T16:00:00.000Z';
 
 function browser(t,body=''){
  const dom=new JSDOM(body,{url:'https://fixture.test/game',runScripts:'outside-only'}),w=dom.window;
@@ -47,7 +47,7 @@ test('both picture routes retry the original stage and month after offline close
   const first=open(user);first.notify(monthEnd);await settle();first.notify(monthStart);await settle();first.close();
   const store=w.OjjudaPuzzleRecords.open(game,user);
   assert.equal(store.list().length,2);
-  assert.deepEqual(Array.from(store.list(),record=>record.id.slice(0,7)),['2026-11','2026-12'],'the same stage on either side of Korean midnight remains in its completed month');
+  assert.deepEqual(Array.from(store.list(),record=>record.id.slice(0,7)),['2026-11','2026-12'],'the same stage on either side of Korea 01:00 remains in its completed month');
   online=true;
   for(const wrong of (spot?[other,null]:[other])){const wrongWindow=open(wrong);await settle();wrongWindow.close();}
   assert.equal(confirmed.length,0);

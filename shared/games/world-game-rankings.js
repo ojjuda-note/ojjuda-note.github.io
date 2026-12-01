@@ -3,9 +3,9 @@
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(text,action,cls)=>{const n=el('button',text,cls);n.type='button';n.onclick=action;return n;};
 let dispose=null,controller=null;
-// A ranking month starts at 00:00 in Korea (15:00 UTC on the prior day).
-const rankingMonth=(now=Date.now())=>new Date(now+9*60*60*1000).toISOString().slice(0,7);
-const nextReset=month=>Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),1)-9*60*60*1000;
+// A ranking month starts at 01:00 in Korea (16:00 UTC on the prior day).
+const rankingMonth=(now=Date.now())=>new Date(now+8*60*60*1000).toISOString().slice(0,7);
+const nextReset=month=>Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),1)-8*60*60*1000;
 const validMonth=month=>typeof month==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(month);
 const monthName=month=>Number(month.slice(0,4))+'년 '+Number(month.slice(5,7))+'월';
 const rankGroups=[{id:'solo',name:'혼자하는 플레이'},{id:'multi',name:'함께하는 플레이'},{id:'adult',name:'어른들 플레이'}];
@@ -154,7 +154,7 @@ function openHelp(trigger,token){
  const body=el('div','','board-rank-help-body');body.tabIndex=0;body.setAttribute('role','region');body.setAttribute('aria-label','게임별 순위 조건');
  const rules=el('ul','','board-rank-help-rules');
  for(const text of [
-  '선택한 월의 기록을 집계하며, 매월 1일 0시(한국시간)에 새로 시작해요.',
+  '선택한 월의 기록을 집계하며, 매월 1일 오전 1시(한국시간)에 새로 시작해요.',
   '0점·0연승 등 0 이하의 기록은 순위에서 제외돼요.',
   '게임을 나갔다 다시 들어와도 연승은 이어져요. 패배·무승부·기권 때는 다시 세지만, 그달 최고 연승은 남아요.',
   '게임을 나가 컴퓨터가 대신한 판은 나간 사람의 순위·연승에서 제외돼요.',

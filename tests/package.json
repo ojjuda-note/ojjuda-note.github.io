@@ -42,7 +42,8 @@
     "test:saju": "node --experimental-vm-modules --test saju-*.test.mjs saju-*.test.cjs",
     "test:park-video:unit": "node --test note-card-video.test.cjs note-card-video.test.mjs card-video-upload.test.cjs park-video-edge.test.mjs park-video-validation.test.mjs && node park-video-db.test.cjs",
     "test:park-video:ui": "node note-card-video-ui.test.cjs && node note-card-video-encode-ui.test.cjs",
-    "test:campaign": "node campaign-attribution-db.test.cjs && node campaign-attribution-client.test.cjs && node campaign-attribution-ui.test.cjs"
+    "test:campaign": "node campaign-attribution-db.test.cjs && node campaign-attribution-client.test.cjs && node campaign-attribution-ui.test.cjs",
+    "test:one-am-prize-corrections": "node --test one-am-ranking-restoration-db.test.cjs november-reward-corrections-db.test.cjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.8",

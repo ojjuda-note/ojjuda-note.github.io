@@ -114,7 +114,7 @@ export function mountWorkspace({client, service, tab, owner, getAdminId}) {
       await window.OjjudaAdminAssets.loadGallery();
       return current() ? window.OjjudaAdminAssetLibrary.mount({...options, service}) : null;
     }
-    if (tab === 'rewards') { location.replace('/admin/rewards.html?from=' + service); return null; }
+    if (tab === 'rewards') { location.replace('/admin/rewards.html?v=20261201-one-am-rankings3&from=' + service); return null; }
     return renderCommon(common);
   }
   mountPanel().then(result => { if (current()) controller = result; else result?.destroy?.(); }).catch(showError);

@@ -2,7 +2,7 @@
 (()=>{
  'use strict';
  let active=null;
- const monthKey=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,7);
+ const monthKey=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,7);
  function close(){active?.close();}
  function open({owner=null,onScore=null,onRanking=null,onBuy=null,authorized=()=>true}={}){
   if(active){active.dialog.focus();return;}
@@ -56,7 +56,7 @@
    if(message.type==='record'&&message.owner===(owner||'guest')&&rules.game(message.stage)&&rules.score(message.duration)!==null&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(message.id||'')){
     const completedAt=message.completedAt??new Date(Date.now()).toISOString(),finished=Date.parse(completedAt);
     if(!Number.isFinite(finished))return;
-    const period=new Date(finished+9*3600000).toISOString().slice(0,7);
+    const period=new Date(finished+8*3600000).toISOString().slice(0,7);
     const score=rules.score(message.duration),key=rules.game(message.stage);
     let pending=records.get(message.id);
     if(pending&&(pending.key!==key||pending.score!==score))return;
@@ -71,7 +71,7 @@
   dialog.querySelector('.ge-primary').addEventListener('click',()=>{
    if(frame)return;
    frame=document.createElement('iframe');frame.title='사천성 게임판';frame.allow='web-share';
-   frame.src='/games/sacheonseong/index.html?v=20261201-midnight-rankings1';
+   frame.src='/games/sacheonseong/index.html?v=20261201-one-am-rankings1';
    frame.addEventListener('load',initialize);
    dialog.querySelector('.sacheonseong-entry-wrap').remove();dialog.append(frame);
    dialog.classList.add('sacheonseong-playing');frame.focus();

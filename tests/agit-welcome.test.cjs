@@ -18,10 +18,13 @@ function greeting(history, other = {}) {
   return hello.chooseGreeting(history.state, history.info, context(history.today, other));
 }
 
-test('monthly achievements switch at Korean midnight while retaining the previous month until 23:59:59', () => {
+test('monthly achievements switch at Korea 01:00 while midnight stays in the previous month', () => {
   assert.equal(hello.monthForRanking('2026-11-30T23:59:59.999+09:00'), '2026-11');
-  assert.equal(hello.monthForRanking('2026-12-01T00:00:00.000+09:00'), '2026-12');
-  assert.equal(hello.monthForRanking('2027-01-01T00:00:00.000+09:00'), '2027-01');
+  assert.equal(hello.monthForRanking('2026-12-01T00:00:00.000+09:00'), '2026-11');
+  assert.equal(hello.monthForRanking('2026-12-01T00:59:59.999+09:00'), '2026-11');
+  assert.equal(hello.monthForRanking('2026-12-01T01:00:00.000+09:00'), '2026-12');
+  assert.equal(hello.monthForRanking('2027-01-01T00:59:59.999+09:00'), '2026-12');
+  assert.equal(hello.monthForRanking('2027-01-01T01:00:00.000+09:00'), '2027-01');
 });
 
 const welcomeSource = fs.readFileSync(path.join(__dirname, '../features/home/agit-welcome.js'), 'utf8');

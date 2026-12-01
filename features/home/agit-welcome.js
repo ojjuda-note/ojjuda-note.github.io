@@ -90,8 +90,8 @@
     };
   }
   function monthForRanking(now = new Date()) {
-    // Rankings roll over at 00:00 in Korea.
-    return new Date(new Date(now).getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 7);
+    // Rankings roll over at 01:00 in Korea.
+    return new Date(new Date(now).getTime() + 8 * 60 * 60 * 1000).toISOString().slice(0, 7);
   }
   function visit(state, today, options = {}) {
     const prior = cleanDays([...state.days, ...(options.stamps || [])]).filter(day => day <= today);
