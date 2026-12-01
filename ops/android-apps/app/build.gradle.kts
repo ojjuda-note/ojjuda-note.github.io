@@ -17,8 +17,8 @@ android {
     defaultConfig {
         minSdk = 24
         targetSdk = 36
-        versionCode = providers.gradleProperty("releaseVersionCode").orElse("2").get().toInt()
-        versionName = providers.gradleProperty("releaseVersionName").orElse("1.1.0").get()
+        versionCode = providers.gradleProperty("releaseVersionCode").orElse("3").get().toInt()
+        versionName = providers.gradleProperty("releaseVersionName").orElse("1.1.1").get()
     }
     flavorDimensions += "app"
     productFlavors {

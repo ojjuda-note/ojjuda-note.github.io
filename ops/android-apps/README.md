@@ -79,10 +79,10 @@ cd ops/android-apps
 ./gradlew :core:test
 ./gradlew :app:lintAgitRelease :app:lintParkRelease :app:lintPajangRelease
 ./gradlew :app:bundleAgitRelease :app:bundleParkRelease :app:bundlePajangRelease \
-  -PreleaseVersionCode=2 -PreleaseVersionName=1.1.0
+  -PreleaseVersionCode=3 -PreleaseVersionName=1.1.1
 ```
 
-`releaseVersionCode=2`는 원본 v1 다음 후보값입니다. 실제 업로드 전 Play에 이미 사용된 모든 versionCode보다 큰지 확인해야 합니다. 기본 결과 위치는 `app/build/outputs/bundle/{flavor}Release/`입니다. debug variant를 끄고 모든 signingConfig를 비워 두었으므로 이 프로젝트가 새 debug/release 키를 생성하지 않습니다.
+`releaseVersionCode=3`과 `releaseVersionName=1.1.1`은 GitHub Actions와 같은 기본 후보값입니다. 실제 업로드 전 각 앱의 Play에서 이미 사용된 모든 versionCode보다 큰지 확인하고, 필요하면 새 값을 지정해야 합니다. 기본 결과 위치는 `app/build/outputs/bundle/{flavor}Release/`입니다. debug variant를 끄고 모든 signingConfig를 비워 두었으므로 이 프로젝트가 새 debug/release 키를 생성하지 않습니다.
 
 원본별 metadata를 다시 확인하려면 아래처럼 읽기 전용 추출기를 실행할 수 있습니다. 개인키·서명 비밀은 읽지 않습니다.
 
