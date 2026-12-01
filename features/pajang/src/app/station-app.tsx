@@ -1,7 +1,7 @@
 "use client";
 import {pollWhileVisible} from "../lib/visible-poll";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
-import {themeFor,introDetails,signalsWith,type Person,type Message,type Station,type NearbyAnswer} from "../lib/station";
+import {themeFor,introDetails,signalsWith,type Person,type Message,type Station,type NearbyAnswer,type DiscoveryAnswer} from "../lib/station";
 
 import {CharacterPortrait,ChatScenery,hiddenCharacterId} from "./profile-character";
 import {I} from "./icons";
@@ -9,7 +9,6 @@ import NearbyRadar from "./nearby-radar";
 import {prepareLocation} from "../../location.mjs";
 import {maskedTextLength,textInputMaxLength} from "../../../../shared/content/text-length.mjs";
 import MyAnswers from "./my-answers";
-import type {DiscoveryAnswer} from "./answer-history";
 import {BalanceHero,BalanceFeed,type BalancePerson,type Side} from "./balance";
 import {IntroFeed,type IntroPerson} from "./intro";
 import {MatchPeopleFeed,PeerMatch,type MatchPerson} from "./match";

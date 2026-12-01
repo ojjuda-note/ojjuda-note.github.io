@@ -257,12 +257,6 @@
    the first answer card reaches up the first screen. */
 .pj3 #answers .sectiontitle {margin:0 0 2px}
 .pj3 #answers .pj-filter-row {margin:0}
-.pj3 #answers .question-page header, .pj3 #answers .answer-group header {
-  padding:0 0 7px; margin:0 0 2px;
-}
-.pj3 #answers .question-page h3, .pj3 #answers .answer-group h3 {margin:2px 0 0; font:500 14.5px/1.6 var(--sans)}
-.pj3 #answers .question-controls button {min-width:32px; min-height:32px}
-.pj3 #station #answers .question-answer-link {min-height:36px; margin-top:0; padding:0; font-size:12px}
 
 /* Bottom tab bar: the shared mobile rule pins it to the left edge; the member
    program keeps it on the same centre line as the content column at every width. */
@@ -276,21 +270,6 @@
 /* iOS zooms the page when a focused field is smaller than 16px (see the
    composer, sheet textarea and profile fields below). */
 .pj3 #answers .sort select {font-size:16px}
-
-.pj3 .question-viewport, .pj3 .question-track, .pj3 .question-page, .pj3 .answer-group {border-radius:0; overflow:hidden}
-.pj3 .question-page, .pj3 .answer-group {background:transparent; border:0}
-.pj3 .question-page header, .pj3 .answer-group header {
-  padding:0 0 10px; margin:0 0 4px; border-bottom:1px solid var(--pj-line); background:transparent;
-}
-.pj3 .question-page header time, .pj3 .answer-group header time,
-.pj3 .question-meta time, .pj3 .question-position {color:var(--pj-faint); font:500 11.5px/1.5 var(--sans)}
-.pj3 .question-page h3, .pj3 .answer-group h3 {
-  margin:5px 0 0; color:var(--pj-body); font:500 15px/1.65 var(--sans); letter-spacing:-.02em;
-}
-.pj3 .question-page .question-header, .pj3 .answer-group .question-carousel,
-.pj3 .question-header[data-tone], .pj3 .question-carousel[data-tone] {background-color:transparent; cursor:grab}
-.pj3 .question-controls button {min-width:44px; min-height:44px; color:var(--pj-sub)}
-.pj3 .question-controls button:hover:not(:disabled) {background:var(--pj-warm)}
 
 .pj3 #answers .cardgrid {display:grid; grid-template-columns:minmax(0,1fr); gap:10px}
 .pj3 #answers .answercard {
@@ -651,16 +630,12 @@
   background:var(--pj-accent-strong); color:#fff; font:600 14.5px/1.4 var(--sans);
 }
 .pj3 #station .radar-primary:hover {background:var(--pj-accent-ink); border-color:var(--pj-accent-ink)}
-.pj3 #station .question-answer-link {
-  min-height:44px; padding:0 2px; border:0; background:transparent;
-  color:var(--pj-accent-ink); font:500 12.5px/1.4 var(--sans);
-}
 .pj3 #station .compass-controls button {
   min-height:36px; padding:0; border:0; background:transparent;
   color:var(--pj-accent-ink); font:500 12px/1.4 var(--sans);
   text-decoration:underline; text-underline-offset:3px;
 }
-.pj3 #station .radar-primary::before, .pj3 #station .question-answer-link::before,
+.pj3 #station .radar-primary::before,
 .pj3 #station .compass-controls button::before,
 .pj3 #station .radar-location-feedback .secondary::before {display:none}
 

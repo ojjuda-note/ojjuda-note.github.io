@@ -1,4 +1,4 @@
-import {call,client,sameMember,showGate} from './member.mjs?v=20261201-anytime-entry1';
+import {call,client,sameMember,showGate} from './member.mjs?v=20261201-cleanup1';
 
 // Each protected read uses the current member token. No member data is stored between pages.
 export async function prepareProgram(db,ready){
@@ -32,32 +32,7 @@ async function waitForStationStyles(){
   }));
 }
 
-function startFeed(db,station){
-    const controller=new AbortController();
-    const scope=JSON.stringify([station.me.id,station.day,station.slot]);
-    const query=db.rpc('pajang_discovery_feed',{p_cursor:null,p_interest:'all',p_order:'latest',p_gender:'all'});
-    const response=Promise.resolve(query.abortSignal(controller.signal)).catch(error=>({error}));
-    const expires=Math.min(Date.now()+15000,Date.parse(station.nextAt));
-    function clear(){
-      controller.abort();delete window.pajangTakeOpeningFeed;
-      document.removeEventListener('visibilitychange',onHidden);
-      window.removeEventListener('pagehide',clear);
-      clearTimeout(timer);
-    }
-    function onHidden(){if(document.hidden)clear();}
-    const timer=setTimeout(clear,Math.max(0,expires-Date.now()));
-    document.addEventListener('visibilitychange',onHidden);
-    window.addEventListener('pagehide',clear,{once:true});
-    window.pajangTakeOpeningFeed=(key,signal)=>{
-      if(key!==scope||document.hidden||Date.now()>=expires){clear();return;}
-      delete window.pajangTakeOpeningFeed;
-      signal.addEventListener('abort',clear,{once:true});
-      return response.finally(()=>{signal.removeEventListener('abort',clear);clear();});
-    };
-    return clear;
-}
-
-export async function mountStation(beforeMount,savedStation,prepared,destination=location.href){
+export async function mountStation(beforeMount,savedStation,prepared){
   const urls=new Set();
   let closed=false;
   function dispose(){
@@ -74,16 +49,10 @@ export async function mountStation(beforeMount,savedStation,prepared,destination
     urls.add(url);
     return url;
   }
-  let cancelFeed=()=>{};
   try{
     const db=await client();
-    const params=new URL(destination,location.href).searchParams;
     const stationRequest=Promise.resolve(savedStation??call('state')).then(async station=>{
       if(closed||!station?.authenticated||!station.me||!await sameMember(db)||closed)throw Error('signed_out');
-      const tab=params.get('tab');
-      if(!document.hidden && !params.get('chat') && !params.get('view') && (!tab||tab==='today')){
-        cancelFeed=startFeed(db,station);
-      }
       return station;
     });
     const [release,station]=await Promise.all([prepared??prepareProgram(db),stationRequest]);
@@ -128,7 +97,7 @@ export async function mountStation(beforeMount,savedStation,prepared,destination
     window.addEventListener('pagehide',event=>{if(!event.persisted)dispose();},{once:true});
 
   }catch{
-    closed=true;cancelFeed();dispose();
+    closed=true;dispose();
     showGate('파장 메인을 불러오지 못했어요. 저장한 답변은 그대로예요.');
     const retry=document.createElement('button');retry.textContent='다시 열기';retry.onclick=()=>location.reload();
     document.getElementById('gate').append(' ',retry);

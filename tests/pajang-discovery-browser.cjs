@@ -512,7 +512,9 @@ function clientFixture(hash) {
             return {data:structuredClone(state)};
           })();
           if(p.p_action==='participate'||p.p_action==='join'){sessionStorage.fixtureMode='member';entry.joined=true;if(p.p_data.body)state.me.body=p.p_data.body;}
-          return Promise.resolve({data:structuredClone(state)});
+          const result=Promise.resolve({data:structuredClone(state)});
+          result.setHeader=(key,value)=>{if(key!=='Authorization'||value!=='Bearer fixture-token')throw Error('wrong participation account');return result;};
+          return result;
         }
         if(name==='pajang_my_answers')return Promise.resolve({data:[{...rows[0],body:'내 책방 답변'}]});
         if(name==='pajang_profile_preferences')return Promise.resolve({data:{person:p.p_peer||state.me.id,version:0,preferences:{
@@ -561,7 +563,7 @@ function clientFixture(hash) {
       },true);
       function paint(){
         const target=mode==='new'
-           ? [...document.querySelectorAll('#welcome #answer-form button[type=submit], #welcome #write')]
+           ? [...document.querySelectorAll('#welcome #participation-form button[type=submit]')]
              .find(node=>node.getClientRects().length)
            : document.querySelector('#answers article .quote');
         if(target?.getClientRects().length && sessionStorage.openStart){
@@ -591,13 +593,7 @@ async function checkNavigation(page){
   assert.equal(await helpMenu.evaluate(el=>el.open),false,'a fresh settings page starts with Help collapsed');
   await helpMenu.locator('summary').click();
   assert.equal(await helpMenu.getAttribute('open'),'','Help expands before its child actions are used');
-  const organization=helpMenu.getByRole('link',{name:'조직도',exact:true});
-  await organization.waitFor({state:'visible'});
-  const organizationUrl=new URL(await organization.getAttribute('href'),page.url());
-  assert.equal(organizationUrl.origin,origin,'organization stays on the current service origin');
-  assert.equal(organizationUrl.pathname,'/features/organization/');
-  assert.deepEqual([...organizationUrl.searchParams],[['from','pajang']],'public organization keeps only the allowed Pajang return source');
-  assert.equal(await organization.getAttribute('target'),'_top');
+  assert.equal(await settings.getByRole('link',{name:'조직도',exact:true}).count(),0);
   await helpMenu.getByRole('button',{name:'사용법',exact:true}).click();
   const help=page.getByRole('dialog',{name:'파장 이용 안내'});
   await help.waitFor();
@@ -694,7 +690,7 @@ async function checkNavigation(page){
         return route.fulfill({contentType:'image/webp',body:await fs.readFile(path.join(feature,file))});
       }
       if(legacyLocationPage&&file==='location.mjs')return route.fulfill({contentType:'text/javascript',body:'export async function prepareLocation(state){return state;}'});
-      if(!['station.html','station.css','support.css','radar-motion.css','member.mjs','member-main.mjs','load-station.mjs','location.mjs','letterroom.css','member-v3.css','dialog-surface.css','assets/favicon.svg','shell.css','entry-design.css','entry-design.mjs','shell.mjs','account-toolbar.mjs','account-toolbar.css','signal-purchase.css','index.html','entry.mjs','preview.mjs','preview.css','questions.mjs','regions.json','dialog.mjs','feed.html'].includes(file))return route.abort();
+      if(!['station.html','station.css','support.css','radar-motion.css','member.mjs','member-main.mjs','load-station.mjs','location.mjs','letterroom.css','member-v3.css','dialog-surface.css','assets/favicon.svg','shell.css','entry-design.css','entry-design.mjs','shell.mjs','account-toolbar.mjs','account-toolbar.css','signal-purchase.css','index.html','entry.mjs','preview.css','questions.mjs','regions.json','dialog.mjs','feed.html'].includes(file))return route.abort();
       const mime={html:'text/html',css:'text/css',mjs:'text/javascript',json:'application/json',svg:'image/svg+xml'}[path.extname(file).slice(1)];
       let body=openingBaseline&&previousFiles.has(file)?previousFiles.get(file):await fs.readFile(path.join(feature,file));
       if(legacyLocationPage&&file.endsWith('.html'))body=body.toString().replace(/<script[^>]*src="\/shared\/location\/location\.js[^>]*><\/script>/,'');
@@ -704,7 +700,7 @@ async function checkNavigation(page){
     if(navigationOnly){assert.deepEqual(errors,[]);return;}
     // Reuse the real entry, protected member program and their exact stylesheet order.
     const views=[
-      {name:'entry',url:'index.html?flight-check=new',selectors:{action:'#answer-form button[type=submit]',feature:'.entry-intro'},changing:['nodes.action.background','nodes.feature.background']},
+      {name:'entry',url:'index.html?flight-check=new',selectors:{action:'#participation-form button[type=submit]',feature:'.entry-intro'},changing:['nodes.action.background','nodes.feature.background']},
       {name:'member',url:'station.html',fixed:true,selectors:{action:'.dialog .primary',feature:'.letter-hero',menu:'.station-nav a[aria-current=page]'},changing:['nodes.action.background','nodes.feature.background','nodes.menu.background']},
       {name:'radar',url:'station.html?tab=radar',fixed:true,selectors:{feature:{selector:'.radar-scope',pseudo:'::before'},menu:'.station-nav a[aria-current=page]'},changing:['nodes.feature.image','nodes.menu.background']},
       {name:'settings',url:'station.html?tab=profile',fixed:true,selectors:{menu:'.station-nav a[aria-current=page]',list:'.account-settings .ojjuda-settings-list'},changing:['nodes.menu.background']}
@@ -714,8 +710,8 @@ async function checkNavigation(page){
       await page.goto(origin+project+view.url,{waitUntil:'domcontentloaded'});
       if(view.name==='entry'){
         await page.waitForFunction(()=>typeof window.finishFlight==='function');
-        await page.evaluate(()=>window.finishFlight());await page.locator('#answer-form').waitFor({state:'visible'});
-        await page.locator('#mine').fill('테마가 바뀌어도 남아야 하는 답변');
+        await page.evaluate(()=>window.finishFlight());await page.locator('#participation-form').waitFor({state:'visible'});
+        await page.locator('#participation-form [name=name]').fill('같이걷는이웃');
       }else{
         await page.locator('.station-nav').waitFor();
         if(view.name==='member'){
@@ -751,7 +747,7 @@ async function checkNavigation(page){
         assert.equal(new Set(weather.map(colors=>colors.bg)).size,3,view.name+' responds to clear, rain and snow');
         assert.equal((await palette(page,{},{date:'2026-12-25',weather:'snow'})).weather,'','holiday palette takes priority');
       }
-      if(view.name==='entry')assert.equal(await page.locator('#mine').inputValue(),'테마가 바뀌어도 남아야 하는 답변');
+      if(view.name==='entry')assert.equal(await page.locator('#participation-form [name=name]').inputValue(),'같이걷는이웃');
       if(view.name==='member')assert.equal(await page.locator('.dialog #editor').inputValue(),'테마가 바뀌어도 남아야 하는 답변');
     }
     assert.deepEqual(errors,[]);
@@ -765,7 +761,7 @@ async function checkNavigation(page){
       previousFiles.set(file,execFileSync('git',['show',previousRelease+':features/pajang/'+file],{cwd:path.join(feature,'../..'),maxBuffer:1e6}));
     const flightDir=path.join(__dirname,'artifacts/pajang-discovery');
     await fs.mkdir(flightDir,{recursive:true});
-    for(const [url,ready] of [['index.html?flight-check=new','#welcome #answer-form button[type=submit]'],['station.html?flight-check=member','#station #answers']]){
+    for(const [url,ready] of [['index.html?flight-check=new','#welcome #participation-form button[type=submit]'],['station.html?flight-check=member','#station #answers']]){
       const member=url.startsWith('station');
       // On the station page, hold the picture past startup: art must never gate real content.
       let releasePicture;
@@ -802,14 +798,10 @@ async function checkNavigation(page){
       await page.evaluate(()=>window.finishFlight());
       await page.locator(ready).waitFor();
       assert.equal(await scene.isVisible(),false);
-      if(!member)assert.match(await page.locator('#publication-note').textContent(),/질문이 올라온 날부터 최대 365일간 파장 회원에게/);
+      if(!member)assert.equal(await page.locator('#join-fields [name=consent]').getAttribute('required'),'');
       if(member){releasePicture?.();await page.unroute(picture);}
       await page.emulateMedia({reducedMotion:'no-preference'});
-      if(!member){
-        await page.locator('.sample-radar summary').click();
-        await page.locator('.scope').waitFor();
-        await checkRadarMotion(page,'.scope');
-      }
+      if(!member)assert.equal(await page.locator('.sample-radar').count(),0);
     }
     console.log('PASS watercolor flight, upright static alternative, immediate handoff with art pending');
     await page.goto(origin+project+'station.html#answers');
@@ -1215,8 +1207,8 @@ async function checkNavigation(page){
     const topRows=settings.locator('.ojjuda-settings-list > .ojjuda-settings-row, .ojjuda-settings-list > details.ojjuda-settings-details > summary.ojjuda-settings-row');
     assert.equal(await helpMenu.count(),1,'settings has one Help disclosure');
     assert.equal(await helpMenu.evaluate(el=>el.open),false,'Help is a collapsed top-level menu on entry');
-    assert.deepEqual(await helpRows.locator('.ojjuda-settings-label').allTextContents(),['사용법','조직도'],'usage and organization are the two Help children');
-    for(const index of [0,1])assert.equal(await helpRows.nth(index).isVisible(),false,'collapsed Help hides both children');
+    assert.deepEqual(await helpRows.locator('.ojjuda-settings-label').allTextContents(),['사용법'],'Help keeps the Pajang usage guide');
+    assert.equal(await helpRows.nth(0).isVisible(),false,'collapsed Help hides the usage guide');
     const readRowBounds=elements=>elements.map(el=>{
       const {top,bottom,left,right,height}=el.getBoundingClientRect();
       return {top,bottom,left,right,height};
@@ -1361,7 +1353,7 @@ async function checkNavigation(page){
     await page.goto(origin+'/world.html?tab=my');
     const beforeEntry=entryDocuments.length;
     await banner.click();
-    await page.getByRole('heading',{name:'처음 만난 날, 어떤 이야기를 나누고 싶나요?'}).waitFor();
+    await page.getByRole('heading',{name:'내 파장 프로필 만들기'}).waitFor();
     await page.evaluate(()=>{window.entryMarker=document.querySelector('.pajang-mast');});
     assert.equal(await page.locator('iframe,dialog.agit-pajang-dialog').count(),0);
     for(const width of [390,320,750]){
@@ -1370,22 +1362,16 @@ async function checkNavigation(page){
       await capture(width===390?'entry-mobile':'entry-'+width);
     }
     await page.setViewportSize({width:390,height:844});
-    assert.equal(await page.locator('#marks button').count(),0,'sample radar does not block the question');
-    await page.locator('.sample-radar summary').click();
-    await page.locator('#marks button').first().waitFor();
-    await checkCompass(page,'#scope','.rose b','#marks button:nth-child(2)');
-    assert.equal(await page.locator('#answer-form').isVisible(),true,'verified members open the answer form directly');await page.locator('[name=consent]').check();
-    const entryAnswers=page.locator('#answer-fields');
-    assert.equal(await entryAnswers.getByRole('combobox').count(),0,'entry offers no date selector');
-    assert.equal(await entryAnswers.getByRole('checkbox').count(),0,'entry offers no publication opt-in');
-    assert.match(await entryAnswers.locator('#publication-note').textContent(),/질문이 올라온 날부터 최대 365일간 파장 회원에게/);
-    await page.locator('#mine').fill('한 번 열린 화면에서 답변을 남겨요.');
-    await page.locator('#answer-form').getByRole('button',{name:'답변하기',exact:true}).click();await nav.waitFor();
-    const joinWrite=await page.evaluate(()=>window.answerWrites.find(w=>w.action==='join'));
-    assert.equal(joinWrite.archive,true);
-    assert.equal(joinWrite.publicationPolicy,'year-v1');
-    assert.equal(await page.evaluate(()=>window.entryMarker===document.querySelector('.pajang-mast')),true,'answer submission stays in the same document');
-    assert.equal(entryDocuments.length-beforeEntry,1,'a new member answers and enters without a second navigation');
+    assert.equal(await page.locator('.sample-radar, #welcome textarea').count(),0);
+    assert.equal(await page.locator('#participation-form').isVisible(),true,'first participants open the consent form directly');
+    await page.locator('[name=consent]').check();
+    await page.locator('#participation-form').getByRole('button',{name:'동의하고 파장 시작하기',exact:true}).click();await nav.waitFor();
+    const participation=await page.evaluate(()=>window.answerWrites.find(w=>w.action==='participate'));
+    assert.equal(participation.consent,true);
+    assert.equal(participation.body,undefined);
+    assert.equal(participation.questionId,undefined);
+    assert.equal(await page.evaluate(()=>window.entryMarker===document.querySelector('.pajang-mast')),true,'participation stays in the same document');
+    assert.equal(entryDocuments.length-beforeEntry,1,'a new member participates without a second navigation');
     const focusedQuestion=questionCard.getByRole('heading',{level:1});
     // Reproduce the entry announcement deterministically; React may paint after its RAF.
     await focusedQuestion.waitFor();
@@ -1621,8 +1607,8 @@ async function checkNavigation(page){
       await page.getByRole('button',{name:'설정',exact:true}).click();
       await banner.click();
       if(scenario==='new'){
-        await page.locator('#welcome #answer-form').waitFor({timeout:5000});
-        await page.locator('#mine').fill('위치를 기다리는 동안 답변을 써요.');
+        await page.locator('#welcome #participation-form').waitFor({timeout:5000});
+        await page.locator('#participation-form [name=name]').fill('같이걷는이웃');
         await page.goBack();await page.waitForURL('**/world.html?slow-location=new');
         assert.equal(await page.locator('dialog').count(),0);
         continue;

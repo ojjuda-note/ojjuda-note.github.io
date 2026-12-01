@@ -74,3 +74,16 @@ test('no answered-round hint or answer gate is left in the entry modules',async 
   assert.equal(/entry=agit|'agit'/.test(main),false,
     'the Agit entry no longer checks today\'s answer before opening the station');
 });
+
+test('participation in an attached embed returns to the host while a removed embed stays inactive',()=>{
+  const handoff=entry.slice(entry.indexOf('function enterMain('),entry.indexOf('\nfunction setupProfile('));
+  for(const attached of [true,false]){
+    const assigned=[];let disposed=0;
+    const destination={href:'https://ojjuda.kr/features/pajang/station.html?tab=profile'};
+    const sandbox={window:{top:{location:{assign:url=>assigned.push(url)}},frameElement:{isConnected:attached}},
+      params:new URLSearchParams('embed=1'),leaveEntry:()=>disposed++,main:destination};
+    vm.runInNewContext(handoff+';enterMain();',sandbox);
+    assert.deepEqual(assigned,attached?[destination.href]:[]);
+    assert.equal(disposed,attached?1:0);
+  }
+});

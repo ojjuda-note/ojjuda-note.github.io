@@ -38,17 +38,17 @@
   <template data-pajang-member-asset>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   </template>
-  <link rel="modulepreload" href="./member.mjs?v=20261201-anytime-entry1">
+  <link rel="modulepreload" href="./member.mjs?v=20261201-cleanup1">
   <link rel="modulepreload" href="./entry-design.mjs?v=20261129-public-paint1">
   <link rel="modulepreload" href="./questions.mjs?v=20261120-question-copy1">
   <link rel="modulepreload" href="/shared/content/text-length.mjs">
   <!-- Station CSS starts with member handoff, not on the public gate. -->
-  <link id="entry-style" rel="stylesheet" href="./preview.css?v=compass8">
+  <link id="entry-style" rel="stylesheet" href="./preview.css?v=20261201-cleanup1">
   <link rel="stylesheet" href="./shell.css?v=flight1">
   <link rel="stylesheet" href="/app/world/world-themes.css?v=20261119-auto-theme1">
-  <link rel="stylesheet" href="./letterroom.css?v=20261126-compact-profile1" data-pajang-station-style="letterroom" media="print" onload="this.media='all'" onerror="this.dataset.pajangStyleError='true'">
+  <link rel="stylesheet" href="./letterroom.css?v=20261201-cleanup1" data-pajang-station-style="letterroom" media="print" onload="this.media='all'" onerror="this.dataset.pajangStyleError='true'">
   <template data-pajang-member-asset>
-  <link rel="stylesheet" href="./radar-motion.css?v=20261122-readable-nearby1" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="./radar-motion.css?v=20261201-cleanup1" media="print" onload="this.media='all'">
   </template>
   <link rel="stylesheet" href="/features/account/settings-list.css?v=20261119-guest-account1">
 <link rel="stylesheet" href="/shared/brand/service-banners.css?v=20261125-settings-banners2" media="print" onload="this.media='all'">
@@ -60,7 +60,7 @@
   <template data-pajang-member-asset>
   <link rel="stylesheet" href="./signal-purchase.css?v=20261119-signal-purchase1" media="print" onload="this.media='all'">
   </template>
-  <link rel="stylesheet" href="./entry-design.css?v=20261201-review-fixes1">
+  <link rel="stylesheet" href="./entry-design.css?v=20261201-cleanup1">
   <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/shared/brand/service-header.css?v=20261119-main-invite1">
   <script src="/shared/auth/invite-referral.js?v=20261119-invite-referral1" defer></script>
@@ -68,7 +68,7 @@
   <script src="/app/world/world-themes.js?v=20261130-partyroom1"></script>
   <script src="/app/world/world-weather.js?v=20261119-kma-current1" defer></script>
   <script type="module" src="./shell.mjs?v=20261127-app-inbox1"></script>
-  <script type="module" src="./entry.mjs?v=20261201-report1"></script>
+  <script type="module" src="./entry.mjs?v=20261201-cleanup1"></script>
   <script src="/shared/analytics/growth-attribution.js?v=20261121-campaign1" defer></script>
 </head>
 <body>
@@ -147,12 +147,6 @@
             <details class="ojjuda-settings-details">
               <summary class="ojjuda-settings-row"><span class="ojjuda-settings-label">설정</span><span class="ojjuda-settings-arrow" aria-hidden="true">›</span></summary>
               <div class="ojjuda-settings-body">
-                <details class="ojjuda-settings-details">
-                  <summary class="ojjuda-settings-row"><span class="ojjuda-settings-label">도움말</span><span class="ojjuda-settings-arrow" aria-hidden="true">›</span></summary>
-                  <div class="ojjuda-settings-body">
-                    <a class="ojjuda-settings-row" href="/features/organization/?from=pajang" target="_top"><span class="ojjuda-settings-label">조직도</span><span class="ojjuda-settings-arrow" aria-hidden="true">›</span></a>
-                  </div>
-                </details>
                 <ojjuda-service-banners current="pajang"></ojjuda-service-banners>
                 <details class="ojjuda-settings-details">
                   <summary class="ojjuda-settings-row"><span class="ojjuda-settings-label">앱 다운로드</span><span class="ojjuda-settings-arrow" aria-hidden="true">›</span></summary>
@@ -192,50 +186,25 @@
     })();
   </script>
   <main id="welcome" hidden>
-    <div class="entry-intro"><div class="entry-scene" aria-hidden="true"><div class="moon-study"></div></div><span class="entry-slot" id="slot-label">오늘의 질문</span>
-      <h1 id="entry-question">오늘의 질문</h1></div>
-    <section class="actions" aria-label="질문에 답하기">
-      <button id="write" type="button" aria-expanded="false" aria-controls="answer-form">내 답변 쓰기</button>
-      <button class="feed-shortcut" id="browse" type="button">모두의 답변 둘러보기 <span aria-hidden="true">→</span></button>
-      <form id="answer-form" hidden>
-        <fieldset id="join-fields" hidden disabled>
-          <legend id="entry-profile-legend">파장 첫 참여</legend>
+    <div class="entry-intro">
+      <span class="entry-slot">파장 첫 참여</span>
+      <h1 id="onboarding-title">내 파장 프로필 만들기</h1>
+      <p class="intro">공개할 정보를 정하면 파장을 둘러볼 수 있어요. 오늘의 질문은 안에서 답해 주세요.</p>
+    </div>
+    <section class="actions" aria-labelledby="onboarding-title">
+      <form id="participation-form" hidden>
+        <fieldset id="join-fields" disabled>
+          <legend id="entry-profile-legend">공개할 정보</legend>
+          <label>닉네임<input name="name" maxlength="12" autocomplete="nickname" placeholder="오쭈다 닉네임 사용"></label>
+          <label>활동 지역 · 시·도 (선택)<select name="province"><option value="">공개하지 않음</option></select></label>
+          <label id="city-field" hidden>시·군 (선택)<select name="city"><option value="">시·도만 공개</option></select></label>
+          <label>공개할 취향 (선택)<select name="interest"><option value="">공개하지 않음</option></select></label>
           <label class="consent"><input name="consent" type="checkbox" required> 만 19세 이상이며 파장 회원에게 닉네임·가입 성별과 선택한 정보를 공개하는 데 동의해요.</label>
-          <details><summary>공개 정보 선택</summary>
-            <label>닉네임<input name="name" maxlength="12" autocomplete="nickname" placeholder="오쭈다 닉네임 사용"></label>
-            <label>활동 지역 · 시·도<select name="province"><option value="">공개하지 않음</option></select></label>
-            <label id="city-field" hidden>시·군 (선택)<select name="city"><option value="">시·도만 공개</option></select></label>
-            <label>공개할 취향<select name="interest"><option value="">공개하지 않음</option></select></label>
-          </details>
         </fieldset>
-        <fieldset id="answer-fields">
-        <div class="pajang-answer-split">
-          <fieldset class="pajang-choices" id="sample-choices" hidden><legend>객관식</legend><div id="choice-list"></div></fieldset>
-          <div class="pajang-written"><label for="mine">주관식</label>
-        <textarea id="mine" rows="3" maxlength="220" required placeholder="직접 쓰기" aria-describedby="publication-note"></textarea>
-          <span class="answer-length" id="entry-count">0 / 220</span></div>
-        </div>
-        <p class="publication-note" id="publication-note">질문과 답변은 질문이 올라온 날부터 최대 365일간 파장 회원에게 보여요.</p>
-        </fieldset>
-        <button type="submit">답변하기</button>
-        <button type="button" class="cancel-form" id="cancel-form">취소</button>
+        <button type="submit" disabled>동의하고 파장 시작하기</button>
       </form>
-      <output id="my-answer" role="status"></output>
+      <output id="participation-status" role="status"></output>
     </section>
-    <details class="sample-radar"><summary>예시 레이더 보기</summary>
-    <section class="panel" aria-label="예시 인연 레이더">
-      <div class="radar-head"><strong>인연 레이더</strong><span>예시 프로필 3명</span></div>
-      <div class="scope" id="scope">
-        <div class="rose" aria-hidden="true"></div>
-        <div class="sweep" aria-hidden="true"></div>
-        <span class="self">나</span>
-        <div id="marks"></div>
-      </div>
-      <div class="control"><span id="direction">북쪽 고정</span><button type="button" id="compass">휴대폰 방향 켜기</button></div>
-      <p id="sensor-note" role="status"></p>
-    </section>
-    <div class="answer" aria-live="polite"><p id="reply">레이더의 점을 눌러 답변을 읽어보세요.</p><b id="by"></b></div>
-    </details>
   </main>
   <div id="station" hidden></div>
 </body>

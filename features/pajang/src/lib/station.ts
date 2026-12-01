@@ -1,4 +1,5 @@
 import type { RadarBand } from "./radar";
+import type {RelationshipIntentKey} from "./profile-preferences.mjs";
 export const interests = [
   {key:"vinyl", name:"음악", bg:"#e9e5f7"}, {key:"coffee", name:"카페", bg:"#f9e1cb"},
   {key:"walk", name:"산책", bg:"#dfead9"}, {key:"camera", name:"사진", bg:"#dce8f2"},
@@ -64,6 +65,13 @@ export function themeFor(day: string, slot: Slot) {
 }
 export type Person = {avatarId?:number;gender?:string|null;id:string; name:string; age?:number|null; region:string; interest:string; body?:string; at?:number; range?:RadarBand; bearing?:number; sameCell?:boolean};
 export type NearbyAnswer = {day:string;slot:Slot;question:string;body:string;at:number;likeCount?:number;liked?:boolean};
+export type DiscoveryAnswer = {
+  peer:string; avatarId?:number; gender?:string|null; name:string; region:string; interest:string;
+  day:string; slot:Slot; at:number; question:string; body:string;
+  own:boolean; sent:boolean; received:boolean;
+  liked?:boolean; likeCount?:number;
+  relationship_intents?:RelationshipIntentKey[];
+};
 export type NearbyPerson = Person & {answers?:NearbyAnswer[]};
 export type Signal = {src:string;dst:string;day:string;note:string;at:number};
 export type Message = {id:string;src:string;dst:string;body:string;at:number};

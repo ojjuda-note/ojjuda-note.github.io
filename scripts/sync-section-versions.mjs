@@ -31,3 +31,18 @@ if (process.argv[2] && existsSync(resolve(root,'features/account/account-deletio
     if(updated!==source)writeFileSync(file,updated);
   }
 }
+
+// The standalone and embedded administrator entrances share one loader. Derive
+// their public cache key from its bytes so a changed dependency list reaches
+// both entrances without maintaining another version inside the large shell.
+if (process.argv[2] && existsSync(resolve(root,'admin/world-admin-loader.js'))) {
+  const tag=createHash('sha256').update(readFileSync(resolve(root,'admin/world-admin-loader.js'))).digest('hex').slice(0,12);
+  for(const path of ['world.html','admin/index.html']) {
+    const file=resolve(root,path);
+    const source=readFileSync(file,'utf8');
+    const loader=/((?:\/admin\/)?world-admin-loader\.js\?v=)[^"'\s]+/g;
+    if([...source.matchAll(loader)].length!==1)throw Error('Expected one administrator loader in '+path);
+    const updated=source.replace(loader,(_,prefix)=>prefix+tag);
+    if(updated!==source)writeFileSync(file,updated);
+  }
+}
