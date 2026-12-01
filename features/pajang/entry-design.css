@@ -2,20 +2,27 @@
    invitation sheet with 26px corners, plum ink and rose · lavender · butter ·
    mint points used only on small marks. Member screens keep their own layout;
    the tokens below are shared so every Pajang screen reads the same. */
-:root:not([data-theme="dark"]) body {background:#FBF3F9}
+:root:not([data-theme="dark"]) body {background:#FDF8FF}
 /* the world theme paints the document itself; the Pajang ground covers it */
-:root:not([data-theme=dark])[data-world-theme] {background-color:#FBF3F9}
+:root:not([data-theme=dark])[data-world-theme] {background-color:#FDF8FF}
+/* The shared guest-account block reads these names; on Pajang they are the rose. */
+#gate {
+  --accent:#DE6C96; --accent-ink:#B04A76; --accent-soft:#FDEFF6; --accent-hover:#C2557F;
+  --surface:#FFFFFF; --surface-2:#FDF4F9; --line:#F4EAF6; --on-accent:#fff;
+  --ink:#3B2C40; --ink-2:#514354; --muted:#7E6F84;
+}
 :root {
-  --pajang-point-slate:#8A4468; --pajang-point-sage:#D98CAF;
-  --pajang-point-clay:#A98BC9; --pajang-point-amber:#D7B47F;
-  --pajang-point-mint:#9CBFAC;
+  --pajang-point-slate:#B04A76; --pajang-point-sage:#F4A7C3;
+  --pajang-point-clay:#BFAEE8; --pajang-point-amber:#F2D9A0;
+  --pajang-point-mint:#A8DCC6; --pajang-point-sky:#A9CFE8; --pajang-point-peach:#F5C4A8;
 }
 #gate:has(>.pajang-invitation) {
-  --pj-paper:#FBF3F9; --pj-card:#FFFFFF;
-  --pj-ink:#3B2C40; --pj-body:#514354; --pj-sub:#7A6B80; --pj-faint:#AD9FAF;
-  --pj-line:#F2E7F2; --pj-line2:#E6D7E8; --pj-warm:#FBF1F8;
-  --pj-accent:#B3557F; --pj-accent-ink:#8A4468; --pj-tint:#FBEDF4;
-  --pj-rose:#D98CAF; --pj-lavender:#A98BC9; --pj-butter:#D7B47F; --pj-mint:#9CBFAC;
+  --pj-paper:#FDF8FF; --pj-card:#FFFFFF;
+  --pj-ink:#3B2C40; --pj-body:#514354; --pj-sub:#7E6F84; --pj-faint:#B8ABB9;
+  --pj-line:#F4EAF6; --pj-line2:#EBDFF0; --pj-warm:#FDF4F9;
+  --pj-accent:#E87DA5; --pj-accent-strong:#DE6C96; --pj-accent-ink:#B04A76; --pj-tint:#FDEFF6;
+  --pj-rose:#F4A7C3; --pj-lavender:#BFAEE8; --pj-sky:#A9CFE8; --pj-mint:#A8DCC6; --pj-peach:#F5C4A8;
+  --pj-butter:#F2D9A0;
   width:min(430px,calc(100% - 28px)); max-width:none;
   margin:clamp(16px,4vh,30px) auto 36px; padding:0;
   border:0; border-radius:0; background:transparent; text-align:left;
@@ -26,8 +33,8 @@
   --pj-ink:var(--ink); --pj-body:var(--ink-2); --pj-sub:var(--ink-2);
   --pj-faint:color-mix(in srgb,var(--ink-2) 62%,transparent);
   --pj-line:var(--line); --pj-line2:var(--line); --pj-warm:var(--surface-2);
-  --pj-accent:color-mix(in srgb,#B3557F 66%,#2B2130);
-  --pj-accent-ink:color-mix(in srgb,#B3557F 52%,#2B2130);
+  --pj-accent:color-mix(in srgb,#E87DA5 72%,#2B2130);
+  --pj-accent-ink:color-mix(in srgb,#B04A76 62%,#2B2130);
 }
 .pajang-invitation {
   position:relative; overflow:hidden;
@@ -53,8 +60,8 @@
 #gate .pajang-entry-start {
   display:flex; align-items:center; justify-content:center; gap:8px;
   width:100%; min-height:52px; margin-top:24px; padding:0 18px;
-  border:1px solid var(--pj-accent); border-radius:16px; background:var(--pj-accent);
-  color:#fff; font:600 15.5px/1.4 var(--sans,system-ui,sans-serif); letter-spacing:-.01em; cursor:pointer;
+  border:1px solid var(--pj-accent-strong); border-radius:16px; background:var(--pj-accent-strong);
+  color:#fff; font:700 16px/1.4 var(--sans,system-ui,sans-serif); letter-spacing:-.01em; cursor:pointer;
 }
 #gate .pajang-entry-start i {font-style:normal; font-size:14px; transition:transform .16s ease}
 #gate .pajang-entry-start:disabled {opacity:.6; cursor:default}
@@ -67,18 +74,18 @@
 
 /* The shared wordmark and its two actions take the same rose on Pajang pages
    (the shared sheet loads later, so the extra class carries the weight). */
-.pajang-mast .ojjuda-service-brand .ojjuda-service-logo.ojjuda-theme-logo {color:#B3557F}
+.pajang-mast .ojjuda-service-brand .ojjuda-service-logo.ojjuda-theme-logo {color:#E87DA5}
 .pajang-mast .ojjuda-service-brand .ojjuda-service-word {color:#3B2C40}
-.pajang-mast .ojjuda-service-brand .ojjuda-service-name {color:#7A6B80}
+.pajang-mast .ojjuda-service-brand .ojjuda-service-name {color:#7E6F84}
 .pajang-mast .ojjuda-service-brand .ojjuda-service-beta.ojjuda-service-beta {
-  min-width:0; min-height:0; padding:2px 7px; border:1px solid #F0DCE9; border-radius:999px;
-  background:#FBEDF4; color:#8A4468; font:600 9px/1.5 var(--sans,system-ui,sans-serif); letter-spacing:.02em;
+  min-width:0; min-height:0; padding:2px 7px; border:1px solid #FBE0EC; border-radius:999px;
+  background:#FDEFF6; color:#B04A76; font:600 9px/1.5 var(--sans,system-ui,sans-serif); letter-spacing:.02em;
 }
 .pajang-mast .ojjuda-service-actions .ojjuda-service-invite.ojjuda-service-invite {
-  min-width:0; min-height:34px; padding:4px 11px; border:1px solid #F0DCE9; border-radius:999px;
-  background:#FBEDF4; color:#8A4468; font:600 12px/1.2 var(--sans,system-ui,sans-serif);
+  min-width:0; min-height:34px; padding:4px 11px; border:1px solid #FBE0EC; border-radius:999px;
+  background:#FDEFF6; color:#B04A76; font:600 12px/1.2 var(--sans,system-ui,sans-serif);
 }
-.pajang-mast .ojjuda-service-actions .nn-bell {color:#7A6B80}
+.pajang-mast .ojjuda-service-actions .nn-bell {color:#7E6F84}
 .pajang-mast .ojjuda-service-actions .ojjuda-service-balance {border-color:#F0DCE9; background:#FFFFFF; color:#3B2C40}
 
 /* Today's question: the same prompt and sample answers a member answers. */
@@ -140,6 +147,10 @@
 }
 #gate .pajang-entry-taste-hint {margin:8px 0 0; color:var(--pj-faint); font-size:11px; line-height:1.6}
 .pajang-entry-taste-choices {display:grid; gap:8px; margin-top:15px}
+#gate .pajang-entry-taste-choices > :nth-child(1) {background:#FFF2F7; border-color:#FBDCE9}
+#gate .pajang-entry-taste-choices > :nth-child(2) {background:#F7F3FE; border-color:#E7DDFC}
+#gate .pajang-entry-taste-choices > :nth-child(3) {background:#F1F8FD; border-color:#DCEDF9}
+#gate .pajang-entry-taste-choices > :nth-child(4) {background:#F1FAF6; border-color:#D9F0E4}
 #gate .pajang-entry-choice {
   min-height:44px; padding:11px 13px; border:1px solid var(--pj-line2); border-radius:14px;
   background:var(--pj-card); color:var(--pj-body);
@@ -147,7 +158,7 @@
   overflow-wrap:anywhere;
 }
 #gate .pajang-entry-choice[aria-pressed="true"] {
-  border-color:var(--pj-accent); background:var(--pj-tint);
+  border-color:var(--pj-accent); background:#FFF2F7; outline:1px solid var(--pj-accent); outline-offset:-1px;
 }
 #gate .pajang-entry-choice:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
 @media(hover:hover) {
@@ -190,10 +201,10 @@
 .pajang-invitation-footer .ojjuda-guest-account-actions {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
 #gate .pajang-invitation-footer .ojjuda-guest-account-actions>a {
   display:flex; align-items:center; justify-content:center; min-width:0; min-height:52px;
-  padding:12px 14px; border:1px solid var(--pj-accent); border-radius:16px;
-  font:600 15px/1.4 var(--sans,system-ui,sans-serif); letter-spacing:-.01em; text-decoration:none; text-align:center;
+  padding:12px 14px; border:1px solid var(--pj-accent-strong); border-radius:16px;
+  font:700 16px/1.4 var(--sans,system-ui,sans-serif); letter-spacing:-.01em; text-decoration:none; text-align:center;
 }
-#gate .pajang-invitation-footer a.ojjuda-guest-account-signup {background:var(--pj-accent); color:#fff}
+#gate .pajang-invitation-footer a.ojjuda-guest-account-signup {background:var(--pj-accent-strong); color:#fff}
 #gate .pajang-invitation-footer a.ojjuda-guest-account-login {background:var(--pj-card); border-color:var(--pj-line2); color:var(--pj-accent-ink)}
 #gate .pajang-invitation-footer .ojjuda-guest-account-actions>a:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:3px}
 #gate .pajang-entry-access {margin:12px 0 0; color:var(--pj-faint); font-size:10.5px; line-height:1.7; text-align:center}
