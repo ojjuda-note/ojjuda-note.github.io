@@ -27,9 +27,14 @@
 
   function refresh() {
     const app = installed || isStandalone();
+    const hideBanner = app || requested || dismissed;
     root.dataset.pwaInstalled = String(app);
-    root.dataset.pwaHideBanner = String(app || requested || dismissed);
+    root.dataset.pwaHideBanner = String(hideBanner);
     root.dataset.pwaPrompting = String(prompting);
+    // Keep promotions hidden even when shared styles are late or unavailable.
+    document.querySelectorAll('.pwa-install-banner').forEach((banner) => {
+      banner.hidden = hideBanner;
+    });
     document.querySelectorAll('[data-pwa-install]').forEach((button) => {
       button.disabled = prompting;
       button.querySelectorAll('[data-pwa-label]').forEach((label) => {
