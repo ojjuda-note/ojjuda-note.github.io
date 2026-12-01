@@ -34,6 +34,13 @@ async function fixture(t,options={}){
   const dom=new JSDOM('<!doctype html><div id="root"></div>',
     {url:options.url??'https://match.test/features/pajang/station.html'+(options.hash??''),runScripts:'outside-only',pretendToBeVisual:true});
   const w=dom.window;
+  if(options.pointerEvents===false)delete w.PointerEvent;
+  if(options.pointerEvents===true)w.PointerEvent=class extends w.MouseEvent {
+    constructor(type,init={}){super(type,init);Object.defineProperties(this,{
+      pointerId:{value:init.pointerId??1},pointerType:{value:init.pointerType??'mouse'},
+      isPrimary:{value:init.isPrimary!==false}
+    });}
+  };
   w.scrollTo=()=>{};
   w.HTMLElement.prototype.scrollTo=()=>{};
   w.HTMLElement.prototype.scrollIntoView=()=>{};

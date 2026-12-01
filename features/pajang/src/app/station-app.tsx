@@ -31,6 +31,7 @@ import {type SignalCounts,type SignalWallet} from "../lib/signal-wallet";
 
 import {StationNavigation,readRoute,routeHref,type Tab,type RouteAnchor} from "./station-navigation";
 import {createStationHistory} from "../lib/navigation.mjs";
+import {attachStationSwipe} from "../lib/station-swipe.mjs";
 type Modal = {kind:"answer"|"historyAnswer"|"pastQuestions"|"pastAnswer"|"pastBalance"|"suggestion"|"signal"|"buySignals"|"result"|"setup"|"edit"|"channels"|"help"|"block"|"delete"|"person"|"privateProfile"|"privatePhotos"|"answers"|"logout"|"withdraw"|"report";reportTarget?:ReportTarget;peer?:string;period?:string;originalBody?:string;questionId?:number;answer?:DiscoveryAnswer;editTarget?:AnswerEditTarget;pastQuestion?:PastQuestion;pastOwner?:string;balanceTarget?:BalancePastTarget;focusTastes?:boolean;balance?:{choice:number;reason:string;day?:string;signalable?:boolean};intro?:{body:string;at?:string};match?:{text?:string;assessment?:boolean}};
 const fmtClock=(at:number)=>new Intl.DateTimeFormat("ko-KR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Seoul"}).format(new Date(at));
 async function request<T,>(url:string,init?:RequestInit):Promise<T>{
@@ -89,6 +90,8 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   const {tab,thread}=route;
   const [visitedToday,setVisitedToday]=useState(tab==="today");
   const [visitedHarmony,setVisitedHarmony]=useState(tab==="harmony");
+  const swipeHost=useRef<HTMLDivElement|null>(null);
+  const swipeState=useRef({tab,blocked:false,go:(next:Tab)=>{}});
   const scrollPositions=useRef(new Map<string,number>());
   const routeKey=tab+"/"+thread;
   const currentRoute=useRef(routeKey);
@@ -204,6 +207,16 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   const validThread=Boolean(active&&signalsWith(s,thread).match);
   const available=s.remaining;
   const themeText=theme.q.join(" ");
+  swipeState.current={tab,blocked:Boolean(pendingModal)||busy,go:next=>navigate(next)};
+  useEffect(()=>{
+    const node=swipeHost.current;
+    if(!node)return;
+    return attachStationSwipe(node,{
+      getTab:()=>swipeState.current.tab,
+      isBlocked:()=>swipeState.current.blocked||lock.current||historyEditDirty.current,
+      onNavigate:(next:Tab)=>swipeState.current.go(next)
+    });
+  },[s.authenticated,me?.id]);
   async function refresh(){
     if(refreshInFlight.current)return;
     refreshInFlight.current=true;
@@ -694,7 +707,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     goSlide(0);navigate("harmony");
   }
   const modalTitle=modal?({answer:answerTitle,historyAnswer:"답변 수정",pastQuestions:"지난 질문",pastAnswer:"지난 질문에 답변하기",pastBalance:"지난 선택 질문",suggestion:"이 질문 어때요?",signal:"신호 보내기",buySignals:"추가 신호 구매",result:"신호 상태",setup:"회원 프로필 만들기",edit:"내 프로필 수정",channels:"채널 선택",help:"파장 이용 안내",block:"프로필 차단",report:"신고하기",delete:"파장 기록 삭제",person:"상대 프로필",privateProfile:"내 프로필 수정",privatePhotos:"교환용 사진",answers:"내가 남긴 답변",logout:"로그아웃",withdraw:"오쭈다 회원탈퇴"}[modal.kind]):"";
-  return <AnswerLikesProvider key={s.authenticated?me?.id:"guest"} owner={me?.id??""}><div className="station-layout">
+  return <AnswerLikesProvider key={s.authenticated?me?.id:"guest"} owner={me?.id??""}><div className="station-layout" ref={swipeHost}>
     <StationNavigation tab={tab} onGo={go} pending={signalCount}/>
     <main className="wrap station-content" id="station-content">
     {(net||threadError)&&<div className="notice" role="status">{net||threadError}<button onClick={()=>{void refresh();if(thread)void readThread(thread);}}>다시 연결</button></div>}
