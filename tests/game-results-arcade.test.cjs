@@ -68,9 +68,9 @@ for(const id of ['mole','runner','stacker'])test(id+': successful guest result s
  assert.equal(f.cards.at(-1).outcome,'score');assert.deepEqual(queries,[]);
  assert.doesNotMatch(f.cards.at(-1).extra,/순위|못했/);assert.match(f.cards.at(-1).encouragement,/로그인/);
 });
-test('ranking month follows the same 00:00 Korea reset as the main leaderboard',()=>{
+test('ranking month follows the same 01:00 Korea reset as the main leaderboard',()=>{
  const rankingMonth=vm.runInNewContext(world.match(/function arcadeRankingMonth\([^\n]+/)[0]+';arcadeRankingMonth',{Date});
- assert.equal(rankingMonth(Date.parse('2026-11-30T14:59:59Z')),'2026-11');assert.equal(rankingMonth(Date.parse('2026-11-30T15:00:00Z')),'2026-12');
+ assert.equal(rankingMonth(Date.parse('2026-11-30T15:00:00Z')),'2026-11');assert.equal(rankingMonth(Date.parse('2026-11-30T15:59:59Z')),'2026-11');assert.equal(rankingMonth(Date.parse('2026-11-30T16:00:00Z')),'2026-12');
 });
 test('a successfully read empty board is not reported as a network failure after a zero-score run',async()=>{
  const f=roundFixture({leaders:[[],[]]});await f.context._2();await f.context.S2(0);assert.equal(f.cards.at(-1).outcome,'score');assert.doesNotMatch(f.cards.at(-1).extra,/못했|실패/);assert.match(f.cards.at(-1).encouragement,/첫 기록/);

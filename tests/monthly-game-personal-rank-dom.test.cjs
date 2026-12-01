@@ -12,8 +12,8 @@ const viewer = read('features/arcade/monthly-ranking.js');
 const results = read('shared/games/game-results.js');
 const memberAuth = {onAuthStateChange(){},async getSession(){return {data:{session:{user:{id:'member'}}}};}};
 
-test('the month selector changes at Korean 00:00, immediately after 23:59:59',async t=>{
- for(const [now,month] of [['2026-11-30T23:59:59.999+09:00','2026-11'],['2026-12-01T00:00:00.000+09:00','2026-12']]){
+test('the month selector changes at Korea 01:00 and keeps midnight in the previous month',async t=>{
+ for(const [now,month] of [['2026-11-30T23:59:59.999+09:00','2026-11'],['2026-12-01T00:00:00.000+09:00','2026-11'],['2026-12-01T00:59:59.999+09:00','2026-11'],['2026-12-01T01:00:00.000+09:00','2026-12']]){
   const dom=new JSDOM(page,{url:'https://ojjuda.kr/features/arcade/monthly-ranking.html',runScripts:'outside-only'});
   t.after(()=>dom.window.close());
   const w=dom.window;w.Date.now=()=>Date.parse(now);
@@ -38,7 +38,7 @@ test('rank viewer paints only top ten, highlights me and separates a personal 12
   if(name==='community_game_monthly_history')return {abortSignal:async()=>({error:{message:'history unavailable'}})};
   queries.push([name,args]);
   const topScore={matgo:999,poker:13062,roulette:1200000}[args.p_game]??57680;
-  const response={month:'2026-11',startsAt:'2026-10-31T15:00:00Z',endsAt:'2026-11-30T15:00:00Z',
+  const response={month:'2026-11',startsAt:'2026-10-31T16:00:00Z',endsAt:'2026-11-30T16:00:00Z',
    leaders:Array.from({length:10},(_,i)=>({nick:'선수'+(i+1),score:i===0?topScore:100-i*5,me:args.p_game==='mines'&&i===2})),
    mine:args.p_game==='mines'?null:{rank:12,nick:'나',score:20,me:true}};
   return {abortSignal:async()=>({data:response,error:null})};
@@ -59,7 +59,7 @@ test('rank viewer paints only top ten, highlights me and separates a personal 12
  for(const [score,label] of [[999,'999'],[1000,'1.0K'],[999950,'1.0M'],[1000000,'1.0M'],[1250000,'1.3M']]){
   assert.equal(window.OjjudaScoreFormat(score),label);
  }
- assert.equal(document.querySelector('#ranking-period').textContent,'2026년 11월 · 11월 1일 0시부터 12월 1일 0시까지 (한국시간)');
+ assert.equal(document.querySelector('#ranking-period').textContent,'2026년 11월 · 11월 1일 1시부터 12월 1일 1시까지 (한국시간)');
  assert.equal(document.querySelector('#ranking-mine').hidden,false);
 
  document.querySelector('#ranking-game').value='mines';
@@ -128,7 +128,7 @@ test('One Card opens its monthly personal board with one game option and winning
  w.OJJUDA_CONFIG={supabaseUrl:'https://fixture.invalid',supabaseKey:'public'};
  w.supabase={createClient:()=>({auth:{onAuthStateChange(){},async getSession(){return {data:{session:{user:{id:'member-a'}}}};}},rpc(name,args){
   if(name==='community_game_monthly_history')return {abortSignal:async()=>({error:{message:'history unavailable'}})};
-  requests.push({name,args});return {abortSignal:async()=>({data:{month:'2026-11',startsAt:'2026-10-31T15:00:00Z',endsAt:'2026-11-30T15:00:00Z',
+  requests.push({name,args});return {abortSignal:async()=>({data:{month:'2026-11',startsAt:'2026-10-31T16:00:00Z',endsAt:'2026-11-30T16:00:00Z',
    leaders:[{nick:'원카드친구',score:7,source:'best_streak'}],mine:{rank:12,nick:'나',score:3,me:true,source:'best_streak'}}})};
  }})};
  w.eval(read('shared/games/score-format.js'));w.eval(viewer);
@@ -158,7 +158,7 @@ test('an account switch replaces the guest highlight and ignores stale replies',
   auth:{onAuthStateChange(fn){authChanged=fn;},async getSession(){return {data:{session}};}},
   rpc(_name,args){if(_name==='community_game_monthly_history')return {abortSignal:async()=>({error:{message:'history unavailable'}})};return {abortSignal:()=>new Promise(resolve=>{
    requests.push({args,reply:(leaders,mine=null)=>resolve({data:{
-    month:'2026-11',startsAt:'2026-10-31T15:00:00Z',endsAt:'2026-11-30T15:00:00Z',leaders,mine
+    month:'2026-11',startsAt:'2026-10-31T16:00:00Z',endsAt:'2026-11-30T16:00:00Z',leaders,mine
    }})});
   })};}
  })};
@@ -429,7 +429,7 @@ test('monthly top ten also shows real opponents and difficulty for each winner',
  w.OJJUDA_CONFIG={supabaseUrl:'https://fixture.invalid',supabaseKey:'fixture'};
  w.supabase={createClient:()=>({
   auth:{getSession:async()=>({data:{session:{user:{id:'member-a',is_anonymous:false}}}}),onAuthStateChange(){}},
-  rpc(){return {abortSignal:async()=>({data:{month:'2026-11',startsAt:'2026-10-31T15:00:00Z',endsAt:'2026-11-30T15:00:00Z',
+  rpc(){return {abortSignal:async()=>({data:{month:'2026-11',startsAt:'2026-10-31T16:00:00Z',endsAt:'2026-11-30T16:00:00Z',
    leaders:[{nick:'탱크 챔피언',score:16,opponents:11}],mine:null},error:null})};}
  })};
  w.eval(read('shared/games/ranking-details.js'));
@@ -511,10 +511,10 @@ function unifiedFixture(t,{query='',archived=false,pending=false,pendingGames=[]
     :Object.fromEntries(args.p_games.map(id=>[id,id==='onecard'?(closed?{nick:'ojjuda',score:null,manualDisplay:true}:{nick:'이번달 우승자',score:3}):null]));
    const isPending=closed&&(pending||(args.p_games.length===1&&pendingGames.includes(args.p_games[0])));
    return Promise.resolve({data:{month:closed?'2026-11':'2026-12',currentMonth:'2026-12',closed,pending:isPending,pendingGames:closed?pendingGames:[],
-    months:[{month:'2026-12'},{month:'2026-11'}],startsAt:closed?'2026-10-31T15:00:00Z':'2026-11-30T15:00:00Z',endsAt:closed?'2026-11-30T15:00:00Z':'2026-12-31T15:00:00Z',
+    months:[{month:'2026-12'},{month:'2026-11'}],startsAt:closed?'2026-10-31T16:00:00Z':'2026-11-30T16:00:00Z',endsAt:closed?'2026-11-30T16:00:00Z':'2026-12-31T16:00:00Z',
     leaders:isPending?{}:leaders,settlements:closed?historySettlements:undefined}});
   }
-  if(name==='community_game_monthly_personal')return Promise.resolve({data:{month:'2026-12',startsAt:'2026-11-30T15:00:00Z',endsAt:'2027-01-01T15:00:00Z',
+  if(name==='community_game_monthly_personal')return Promise.resolve({data:{month:'2026-12',startsAt:'2026-11-30T16:00:00Z',endsAt:'2027-01-01T16:00:00Z',
    leaders:args.p_game==='onecard'?[{nick:'이번달 우승자',score:3}]:[],mine:args.p_game==='onecard'?{rank:12,nick:'나',score:1,me:true}:null}});
   throw Error('unexpected RPC '+name);
  }})};

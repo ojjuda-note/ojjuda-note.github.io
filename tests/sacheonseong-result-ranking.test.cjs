@@ -69,8 +69,8 @@ for(const failure of ['before','after','late-before'])test(`unavailable ${failur
   const f=await fixture({duration:3599000,...(failure==='late-before'?{holdRanking:1}:{failRanking:failure==='before'?1:2})});try{await f.begin();await f.finish();if(failure==='late-before'){f.resolveRanking();await flush();}assert.equal(f.card().dataset.resultOutcome,'success');assert.equal(f.card().querySelector('.game-result-encouragement').hidden,true);assert.equal(f.calls.length,1);}finally{f.close();}
 });
 
-test('the monthly boundary is Korea 00:00 and a crossing round cannot mix monthly leaders',async()=>{
-  const f=await fixture({now:Date.parse('2026-10-31T14:59:59Z'),duration:2000,beforeDuration:3000,afterDuration:2000});try{assert.equal(f.w.OjjudaSacheonseongOnline.monthKey(),'2026-10');await f.begin();await f.finish();assert.equal(f.w.OjjudaSacheonseongOnline.monthKey(),'2026-11');assert.equal(f.card().dataset.resultOutcome,'success');assert.equal(f.card().querySelector('.game-result-encouragement').hidden,true);}finally{f.close();}
+test('the monthly boundary is Korea 01:00 and a crossing round cannot mix monthly leaders',async()=>{
+  const f=await fixture({now:Date.parse('2026-10-31T15:59:59Z'),duration:2000,beforeDuration:3000,afterDuration:2000});try{assert.equal(f.w.OjjudaSacheonseongOnline.monthKey(),'2026-10');await f.begin();await f.finish();assert.equal(f.w.OjjudaSacheonseongOnline.monthKey(),'2026-11');assert.equal(f.card().dataset.resultOutcome,'success');assert.equal(f.card().querySelector('.game-result-encouragement').hidden,true);}finally{f.close();}
 });
 
 test('an old ranking response cannot update a new round',async()=>{

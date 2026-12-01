@@ -29,7 +29,7 @@
  const params=new URL(location.href).searchParams;
  const playLink=$('#ranking-play'),monthPick=$('#ranking-month'),leadersTitle=$('#leaders-title'),rankTitle=$('#ranking-title'),rankEyebrow=$('#ranking-eyebrow');
  const validMonth=value=>typeof value==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(value);
- const monthKey=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,7);
+ const monthKey=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,7);
  const initialMonth=params.get('month');let selectedMonth=validMonth(initialMonth)&&initialMonth!==monthKey()?initialMonth:null;
  let currentMonth=monthKey();
  function setMonthOptions(data){

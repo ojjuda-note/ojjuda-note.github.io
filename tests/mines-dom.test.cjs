@@ -251,10 +251,10 @@ console.log('PASS: Minesweeper entry, 8 preset wins, first-click safety, custom 
   }finally {w.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
 
-require('node:test')('Mines compares only the same month at Korean midnight and retains the completion timestamp',async()=>{
+require('node:test')('Mines compares only the same month at Korea 01:00 and retains the completion timestamp',async()=>{
   for(const crossing of [false,true]){
     const dom=new JSDOM('<body></body>',{url:'https://fixture.test/world.html',runScripts:'outside-only'}),w=dom.window;
-    let now=Date.parse(crossing?'2026-11-30T14:59:59Z':'2026-11-30T15:00:00Z'),reads=0;
+    let now=Date.parse(crossing?'2026-11-30T15:59:59Z':'2026-11-30T16:00:00Z'),reads=0;
     const sent=[],saved=[],settle=()=>new Promise(resolve=>setImmediate(resolve));
     w.Date.now=()=>now;
     w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
@@ -273,7 +273,7 @@ require('node:test')('Mines compares only the same month at Korean midnight and 
       assert.equal(result?.ok,true);
       assert.equal(saved.length,1);assert.equal(saved[0][2],completedAt);
       if(crossing)assert.equal(result.comparison,null,'a previous-month baseline cannot award a new-month record');
-      else assert.equal(result.comparison?.outcome,'record','a clear after 00:00 belongs to the new month immediately');
+      else assert.equal(result.comparison?.outcome,'record','a clear after 01:00 belongs to the new month immediately');
     }finally{w.close();}
   }
 });

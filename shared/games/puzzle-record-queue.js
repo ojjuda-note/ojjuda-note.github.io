@@ -48,7 +48,7 @@
  function putPicture(store,stage,completedAt){
   const time=Date.parse(completedAt);
   if(!Number.isFinite(time))return null;
-  const month=new Date(time+9*3600000).toISOString().slice(0,7);
+  const month=new Date(time+8*3600000).toISOString().slice(0,7);
   return store.put({id:month+':'+stage,stage,completedAt});
  }
  function rememberPicture(game,owner,stage,completedAt){

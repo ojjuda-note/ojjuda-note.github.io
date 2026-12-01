@@ -73,7 +73,7 @@
     const favoriteHtml=favorites.map(item=>itemHtml(item,area,tab,summary,GROUPS.find(group=>group.id===item.group)?.label,service)).join('');
     const groupsHtml=groups.map(group=>{
       const extra=group.id==='members'
-        ? `<div class="adm-menu-item" data-admin-nav-item data-search="상품권 등록 회원·zu"${query&&!('상품권 등록 회원·zu').includes(query)?' hidden':''}><a class="adm-menu-link" href="/admin/rewards.html${service==='agit'?'':'?from='+service}">상품권 등록</a></div>` : '';
+        ? `<div class="adm-menu-item" data-admin-nav-item data-search="상품권 등록 회원·zu"${query&&!('상품권 등록 회원·zu').includes(query)?' hidden':''}><a class="adm-menu-link" href="/admin/rewards.html?v=20261201-one-am-rankings3${service==='agit'?'':'&from='+service}">상품권 등록</a></div>` : '';
       const matched=group.items.some(([, ,label])=>!query||(label+' '+group.label).toLocaleLowerCase('ko-KR').includes(query))
         ||(group.id==='members'&&(!query||('상품권 등록 회원·zu').includes(query)));
       const items=group.items.map(([targetArea,targetTab,label])=>itemHtml({area:targetArea,tab:targetTab,label},area,tab,summary,group.label,service)).join('')+extra;

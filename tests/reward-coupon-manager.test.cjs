@@ -7,6 +7,7 @@ const {JSDOM} = require('jsdom');
 
 const root = path.join(__dirname, '..');
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
+const rankingRules = ['games/sacheonseong/ranking.js','games/mines/rules.js','games/solitaire/rules.js','games/mole/ranking.js'];
 const OWNER = '11111111-1111-4111-8111-111111111111';
 const OTHER = '44444444-4444-4444-8444-444444444444';
 const AWARDS = ['22222222-2222-4222-8222-222222222222', '33333333-3333-4333-8333-333333333333'];
@@ -65,7 +66,7 @@ async function fixture(t, options = {}) {
       if (name === 'admin_reward_summary') {
         state.summaries++;
         return {data: {policy, excluded_numbers: 0, qualified_members: 0, reserved_amount: 0, sent_amount: 0,
-          referrers: [], awards: [], monthly_results: [], monthly_pending: copy(state.pending), monthly_sent: copy(state.sent)}};
+          referrers: [], awards: [], monthly_results: copy(options.monthlyResults || []), monthly_pending: copy(state.pending), monthly_sent: copy(state.sent)}};
       }
       assert.equal(name, 'admin_send_reward_coupon');
       const payload = copy(args); state.calls.push(payload);
@@ -88,6 +89,7 @@ async function fixture(t, options = {}) {
   w.eval(read('admin/reward-coupon-parser.js'));
   w.eval(read('admin/reward-coupon-batch.js'));
   w.eval(read('admin/reward-coupon-manager.js'));
+  for (const file of rankingRules) if (!options.omitRankingRules) w.eval(read(file));
   const managerAPI = w.OjjudaCouponManager;
   w.OjjudaCouponManager = {mount(args) {state.manager = managerAPI.mount(args); return state.manager;}};
   w.eval(read('admin/rewards.js'));
@@ -108,6 +110,52 @@ async function fixture(t, options = {}) {
   const switchUser = user => {state.user = user; state.auth(user ? 'SIGNED_IN' : 'SIGNED_OUT', user ? {user: {id: user}} : null);};
   return {w, doc, state, rows, input, file, selectFiles, ready, edit, submit, idle, switchUser, deliver};
 }
+
+test('monthly administrator records decode shared game scores without inventing missing metadata', async t => {
+  const samples = [
+    ['solitaire', 299999880, '보통 · 2분 0초'],
+    ['solitaire', 199999999, '초보 · 1초'],
+    ['solitaire', 100000000, '—'],
+    ['sacheonseong', 1999994000, '01:00.00'],
+    ['sacheonseong_17', 1999998755, '17단계 · 00:12.45'],
+    ['sacheonseong', 1999994000, '3단계 · 01:00.00', {stage:3}],
+    ['mines', 69940, '고급 · 1분 0초'],
+    ['mines', 40000, '하급 · 10,000초 이상'],
+    ['mines', 750079000, '기본 · 183분 20초'],
+    ['mole', 3042, '6×6 · 42점'],
+    ['mole', '1000005341', '5×5 · 1,341점'],
+    ['mole', 0, '0점'],
+    ['archery', 45, '45점'],
+    ['archery', 45, '17단계 · 45점', {stage:17}],
+    ['chess_hard', 3, '3연승'],
+    ['janggi_grandmaster', 2, '2연승'],
+    ['carom4_online', 4, '4연승'],
+    ['photo_ttang', 20, '20장'],
+    ['stacker', 9, '9층'],
+    ['poker', '9007199254740993', '9,007,199,254,740,993G'],
+    ['runner', null, '—'],
+    ['mines', '', '—'],
+    ['mole', 'invalid', '—']
+  ];
+  const f = await fixture(t, {monthlyResults:samples.map(([game,score,,detail])=>({month_start:'2026-11-01',game,score,winner_label:'검증 회원',reason:'sent',...detail}))});
+  const rows = [...f.doc.querySelectorAll('#monthly tbody tr')];
+  assert.equal(rows.length, samples.length);
+  rows.forEach((row,index)=>assert.equal(row.children[3].textContent,samples[index][2],samples[index][0]));
+  assert.equal(rows[4].children[1].textContent,'사천성 · 17단계');
+  assert.equal(rows[14].children[1].textContent,'체스 · 어려움');
+  assert.equal(rows[15].children[1].textContent,'장기 · 그랜드마스터');
+  assert.equal(rows[16].children[1].textContent,'당구 · 4구 · 회원대결');
+  assert.equal(f.state.calls.length,0);assert.equal(f.state.uploads.length,0);
+  const scripts=[...f.doc.querySelectorAll('script[src]')].map(node=>new URL(node.src).pathname);
+  for(const file of rankingRules)assert.ok(scripts.indexOf('/'+file)<scripts.indexOf('/admin/rewards.js')&&scripts.includes('/'+file),'shared ranking rules load before administrator rendering');
+});
+
+test('missing ranking helpers hide encoded values without hiding unrelated monthly records', async t => {
+  const f=await fixture(t,{omitRankingRules:true,monthlyResults:[
+    ...[['solitaire',299999880],['sacheonseong',1999994000],['mines',69940],['mole',3042],['chess',3]].map(([game,score])=>({month_start:'2026-11-01',game,score,winner_label:'검증 회원',reason:'sent'}))
+  ]});
+  assert.deepEqual([...f.doc.querySelectorAll('#monthly tbody tr')].map(row=>row.children[3].textContent),['—','—','—','—','3연승']);
+});
 
 test('multiple files are recognized, assigned in order and sent once after one submit', async t => {
   const f = await fixture(t);

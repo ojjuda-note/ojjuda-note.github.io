@@ -23,6 +23,17 @@ const renderCode=between('function y0(){','function ch(t)');
 const viewKey='ojjuda.world.admin-view';
 const userId='synthetic-admin-a';
 const services=['agit','park','pajang'];
+const rewardScript=read('admin/rewards.html').match(/<script src="([^" ]*rewards\.js(?:\?[^" ]*)?)"/)?.[1];
+assert.ok(rewardScript,'the reward page declares its script');
+const rewardCache=new URL(rewardScript,'https://fixture.invalid/admin/rewards.html').searchParams.get('v');
+assert.ok(rewardCache,'the reward script has a cache version');
+function rewardUrl(href,service){
+  const url=new URL(href,'https://fixture.invalid');
+  assert.equal(url.pathname,'/admin/rewards.html');
+  assert.equal(url.searchParams.get('from'),service==='agit'?null:service);
+  assert.equal(url.searchParams.get('v'),rewardCache,'the page entry loads the current reward release');
+  return url;
+}
 
 test('public packaging adds the assessment workspace once and retains the runtime reward registration',()=>{
   assert.equal(syncAdminNavigation(world,read('admin/navigation.js')),world,'packaging is idempotent');
@@ -138,7 +149,10 @@ test('common menu destinations render the same existing data views in all three 
       const parts=html.split('<!--adm-main-->');
       assert.equal(parts.length,2,'render the real shared navigation and workspace');
       // Shared operations keep identical content; their external Back link remembers the current service.
-      return tab==='rewards'?parts[1].replace(/\/admin\/rewards\.html\?from=(?:park|pajang)/g,'/admin/rewards.html'):parts[1];
+      return tab==='rewards'?parts[1].replace(/href="([^"]+)"/g,(_attribute,href)=>{
+        const url=rewardUrl(href,service);url.searchParams.delete('from');
+        return `href="${url.pathname}${url.search}${url.hash}"`;
+      }):parts[1];
     });
     assert.equal(bodies[1],bodies[0],`${area}/${tab} keeps the same Park data view`);
     assert.equal(bodies[2],bodies[0],`${area}/${tab} keeps the same Pajang data view`);
@@ -151,7 +165,8 @@ test('the reward-registration workspace link preserves the administrator service
     assert.equal(f.context.restoreWorldAdminView('rewards'),true);
     const html=f.context.y0();
     const href=html.match(/href="([^"]+)"[^>]*>상품권 등록 화면 열기<\/a>/)?.[1];
-    assert.equal(href,'/admin/rewards.html'+(service==='agit'?'':'?from='+service));
+    assert.ok(href,'the reward workspace contains its entry link');
+    rewardUrl(href,service);
   }
 });
 
