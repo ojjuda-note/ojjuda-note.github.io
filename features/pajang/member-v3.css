@@ -1803,3 +1803,19 @@
   color:var(--pj-accent-ink); font:600 12.5px/1.4 var(--sans);
 }
 .pj3 .return-today {align-self:flex-start; justify-self:start; margin-right:auto; flex:none}
+
+/* Keep reporting beside the content the member is looking at. */
+.pj3 .bubblemeta {display:flex; flex-direction:column; align-items:flex-start; flex-shrink:0}
+.pj3 .message-report {min-width:44px; min-height:36px; padding:4px 0; text-align:left; color:var(--pj-sub); font-size:13px}
+.pj3 .pajang-profile-safety {display:flex; flex-wrap:wrap; justify-content:center; gap:4px 16px}
+.pj3 dialog.dialog .pajang-profile-safety .textbtn {min-height:44px; margin:4px 0; font-size:14px}
+.pj3 .pajang-report-person {font-weight:600; margin:16px 0 8px}
+.pj3 .pajang-report blockquote {margin:0 0 18px; padding:12px; border-left:3px solid var(--pj-line); background:var(--pj-warm); white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px}
+.pj3 .pajang-report fieldset {border:0; padding:0; margin:18px 0}
+.pj3 .pajang-report legend,.pj3 .pajang-report-detail {font-size:14px; font-weight:600; margin-bottom:8px}
+.pj3 .pajang-report fieldset label {display:flex; align-items:center; gap:8px; min-height:44px; font-size:14px}
+.pj3 .pajang-report input[type=radio] {width:18px; height:18px; margin:0; flex-shrink:0; accent-color:var(--pj-accent-ink)}
+.pj3 .pajang-report-detail {display:block}
+.pj3 .pajang-report textarea {display:block; width:100%; padding:12px; border:1px solid var(--pj-line); border-radius:10px; font:inherit; font-size:16px; background:var(--pj-card); color:var(--pj-ink); resize:vertical}
+.pj3 .pajang-report-limit {margin:10px 0 18px; font-size:13px}
+.pj3 .pajang-report .error {margin:12px 0}

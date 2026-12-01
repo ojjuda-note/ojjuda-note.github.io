@@ -21,6 +21,7 @@ import {ExchangeProfileEditor} from "./exchange-profile";
 import {MyExchangePhotos,removeAllExchangePhotos} from "./exchange-photos";
 import {AccountSettings,AccountActionForm} from "./account-settings";
 import {QuestionSuggestionForm} from "./question-suggestion";
+import {ReportForm,type ReportTarget} from "./report-form";
 import {AnswerEditForm,type AnswerEditTarget} from "./answer-edit";
 import {AnswerLike,AnswerLikesProvider} from "./answer-likes";
 import {PastAnswerForm,PastQuestions,type PastQuestion} from "./past-questions";
@@ -30,7 +31,7 @@ import {type SignalCounts,type SignalWallet} from "../lib/signal-wallet";
 
 import {StationNavigation,readRoute,routeHref,type Tab} from "./station-navigation";
 import {createStationHistory} from "../lib/navigation.mjs";
-type Modal = {kind:"answer"|"historyAnswer"|"pastQuestions"|"pastAnswer"|"pastBalance"|"suggestion"|"signal"|"buySignals"|"result"|"setup"|"edit"|"channels"|"help"|"block"|"delete"|"person"|"privateProfile"|"privatePhotos"|"answers"|"logout"|"withdraw";peer?:string;period?:string;originalBody?:string;questionId?:number;answer?:DiscoveryAnswer;editTarget?:AnswerEditTarget;pastQuestion?:PastQuestion;pastOwner?:string;balanceTarget?:BalancePastTarget;focusTastes?:boolean;balance?:{choice:number;reason:string;day?:string;signalable?:boolean};intro?:{body:string;at?:string};match?:{text?:string}};
+type Modal = {kind:"answer"|"historyAnswer"|"pastQuestions"|"pastAnswer"|"pastBalance"|"suggestion"|"signal"|"buySignals"|"result"|"setup"|"edit"|"channels"|"help"|"block"|"delete"|"person"|"privateProfile"|"privatePhotos"|"answers"|"logout"|"withdraw"|"report";reportTarget?:ReportTarget;peer?:string;period?:string;originalBody?:string;questionId?:number;answer?:DiscoveryAnswer;editTarget?:AnswerEditTarget;pastQuestion?:PastQuestion;pastOwner?:string;balanceTarget?:BalancePastTarget;focusTastes?:boolean;balance?:{choice:number;reason:string;day?:string;signalable?:boolean};intro?:{body:string;at?:string};match?:{text?:string}};
 const fmtClock=(at:number)=>new Intl.DateTimeFormat("ko-KR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Seoul"}).format(new Date(at));
 async function request<T,>(url:string,init?:RequestInit):Promise<T>{
   const params=init?.body?JSON.parse(String(init.body)):{};
@@ -428,6 +429,19 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     }
     finally{lock.current=false;setBusy(false);}
   }
+  function report(target:ReportTarget){
+    if(!me||target.peer===me.id)return;
+    open({kind:"report",reportTarget:target,pastOwner:me.id});
+  }
+  function reportAnswer(){
+    if(!peer||!modal)return;
+    const context=modal.intro?"자기소개"+(modal.intro.at?" · "+modal.intro.at:""):
+      modal.balance?(modal.balance.day??s.day)+" · 모두의 선택 · 선택 "+(modal.balance.choice+1):
+      (row?.day??s.day)+" · "+(row?.slot??s.slot);
+    report({kind:"answer",peer:peer.id,name:peer.name,context,
+      body:modal.intro?.body??modal.balance?.reason??peer.body,
+      question:modal.intro?"자기소개":modal.balance?"모두의 선택":row?.question??themeText});
+  }
   function signal(p:Person){const v=signalsWith(s,p.id);if(v.match){startChat(p.id);return;}if(v.outgoing){open({kind:"result",peer:p.id});return;}if(!available&&!s.purchasingEnabled){setToast("오늘의 신호를 모두 썼어요. 내일 다시 만나요.");return;}open({kind:"signal",peer:p.id});}
   function openNearbyProfile(id:string,answer?:NearbyAnswer){
     const person=(s.nearbyPeople??s.people).find(item=>item.id===id);
@@ -665,7 +679,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     setFeedTab("balance");
     setTimeout(()=>document.getElementById("today-deck")?.scrollIntoView({block:"start"}),0);
   }
-  const modalTitle=modal?({answer:answerTitle,historyAnswer:"답변 수정",pastQuestions:"지난 질문",pastAnswer:"지난 질문에 답변하기",pastBalance:"지난 선택 질문",suggestion:"이 질문 어때요?",signal:"신호 보내기",buySignals:"추가 신호 구매",result:"신호 상태",setup:"회원 프로필 만들기",edit:"내 프로필 수정",channels:"채널 선택",help:"파장 이용 안내",block:"프로필 차단",delete:"파장 기록 삭제",person:"상대 프로필",privateProfile:"내 프로필 수정",privatePhotos:"교환용 사진",answers:"내가 남긴 답변",logout:"로그아웃",withdraw:"오쭈다 회원탈퇴"}[modal.kind]):"";
+  const modalTitle=modal?({answer:answerTitle,historyAnswer:"답변 수정",pastQuestions:"지난 질문",pastAnswer:"지난 질문에 답변하기",pastBalance:"지난 선택 질문",suggestion:"이 질문 어때요?",signal:"신호 보내기",buySignals:"추가 신호 구매",result:"신호 상태",setup:"회원 프로필 만들기",edit:"내 프로필 수정",channels:"채널 선택",help:"파장 이용 안내",block:"프로필 차단",report:"신고하기",delete:"파장 기록 삭제",person:"상대 프로필",privateProfile:"내 프로필 수정",privatePhotos:"교환용 사진",answers:"내가 남긴 답변",logout:"로그아웃",withdraw:"오쭈다 회원탈퇴"}[modal.kind]):"";
   return <AnswerLikesProvider key={s.authenticated?me?.id:"guest"} owner={me?.id??""}><div className="station-layout">
     <StationNavigation tab={tab} onGo={go} pending={signalCount}/>
     <main className="wrap station-content" id="station-content">
@@ -805,6 +819,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
               <CharacterPortrait id={active.avatarId} gender={active.gender}/>
               <span><strong>{active.name}</strong><small>서로 신호를 보낸 회원</small></span>
             </button>
+            <button className="quiet" onClick={()=>report({kind:"profile",peer:active.id,name:active.name})}>신고</button>
             <button className="quiet" onClick={()=>open({kind:"block",peer:active.id})}>차단</button>
           </div>
           <div className="pj-chat-view">
@@ -812,7 +827,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
             <div className="chatlog" onScroll={event=>{const log=event.currentTarget;followChat.current=log.scrollHeight-log.scrollTop-log.clientHeight<64;}}>
               {threadMessages.length===0?<div className="chatintro"><I n="wave" s={32}/><p>두 사람의 대화가 열렸어요.</p><small>오늘의 답변을 떠올리며 첫인사를 건네보세요.</small></div>:<>
                 {threadMessages.length>=100&&<p className="chatnote">최근 메시지 100개</p>}
-                {threadMessages.map(m=><div key={m.id} className={"bubbleline "+(m.src===me?.id?"mine":"")}><p>{m.body}</p><time>{fmtClock(m.at)}</time></div>)}
+                {threadMessages.map(m=><div key={m.id} className={"bubbleline "+(m.src===me?.id?"mine":"")}><p>{m.body}</p><span className="bubblemeta"><time>{fmtClock(m.at)}</time>{m.src===active.id&&m.dst===me?.id&&<button type="button" className="message-report" aria-label={fmtClock(m.at)+"에 받은 메시지 신고"} onClick={()=>report({kind:"message",peer:active.id,name:active.name,messageId:m.id,body:m.body,context:new Date(m.at).toISOString()})}>신고</button>}</span></div>)}
               </>}
               {notification}<div ref={bottom}/>
             </div>
@@ -834,6 +849,8 @@ export default function StationApp({initialStation}:{initialStation:Station}){
         <Blank icon="user" title="파장에 참여해 주세요" body="오쭈다 회원 정보로 시작할 수 있어요." button="참여하기" onClick={()=>void enterMember()}/>}</div></section>}
     </main>{toast&&<div role="status" className="toast">{toast}</div>}
   {modal&&<Dialog key={modal.kind} close={close} title={modalTitle} busy={busy}>
+    {modal.kind==="report"&&me&&modal.reportTarget&&<ReportForm key={me.id+modal.reportTarget.kind+modal.reportTarget.peer+(modal.reportTarget.messageId??"")} profileId={me.id} target={modal.reportTarget} onBusyChange={accountBusy}/>}
+
     {(modal.kind==="buySignals"||(modal.kind==="signal"&&available===0&&s.purchasingEnabled))&&me&&<SignalPurchaseForm key={me.id}
       onBusyChange={accountBusy} onWallet={wallet=>applySignalQuota(wallet,me.id)}
       onPurchased={receipt=>{applySignalQuota(receipt,me.id);setError("");if(modal.kind==="buySignals")close();setToast(`신호 ${receipt.quantity}개를 구매했어요. 남은 신호 ${receipt.remaining}개`);}}/>}
@@ -913,7 +930,11 @@ export default function StationApp({initialStation}:{initialStation:Station}){
         if((row.sent&&row.received)||signalsWith(s,row.peer).match)return void openHistoryChat(row.peer);
         if(row.sent||signalsWith(s,row.peer).outgoing){setInbox("sent");go("inbox");return;}
         open({kind:"signal",peer:row.peer,answer:row});
-      }}>{(row?.sent&&row?.received)||signalsWith(s,peer.id).match?"대화 열기":((modal.balance||modal.match)?signalsWith(s,peer.id).outgoing:row?.sent||signalsWith(s,peer.id).outgoing)?"보낸 신호 확인":row?.received||signalsWith(s,peer.id).incoming?"신호 수락하기":"신호 보내기"}<I n="signal" s={17}/></button><button className="textbtn" onClick={()=>open({kind:"block",peer:peer.id,answer:row})}>이 프로필 차단</button></>}
+      }}>{(row?.sent&&row?.received)||signalsWith(s,peer.id).match?"대화 열기":((modal.balance||modal.match)?signalsWith(s,peer.id).outgoing:row?.sent||signalsWith(s,peer.id).outgoing)?"보낸 신호 확인":row?.received||signalsWith(s,peer.id).incoming?"신호 수락하기":"신호 보내기"}<I n="signal" s={17}/></button><div className="pajang-profile-safety">
+        <button type="button" className="textbtn" onClick={()=>report({kind:"profile",peer:peer.id,name:peer.name,body:[peer.name,peer.region,peer.interest].filter(Boolean).join(" · ")})}>이 프로필 신고</button>
+        {(modal.intro?.body||modal.balance||peer.body)&&<button type="button" className="textbtn" onClick={reportAnswer}>이 답변 신고</button>}
+        <button className="textbtn" onClick={()=>open({kind:"block",peer:peer.id,answer:row})}>이 프로필 차단</button>
+      </div></>}
     {(modal.kind==="edit"||modal.kind==="privateProfile")&&me&&<ExchangeProfileEditor key={me.id} profileId={me.id} focusTastes={modal.focusTastes} onSaved={saved=>{
       const current=liveRef.current;if(current.me?.id!==saved.person)return;
       const next={...current,me:{...current.me,name:saved.name,region:saved.region,interest:saved.interest,
@@ -926,7 +947,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     {modal.kind==="block"&&peer&&<><span className="modalicon"><I n="shield"/></span><h2>{peer.name}님을 차단할까요?</h2><p className="sub">서로의 답변과 신호, 대화가 목록에서 사라져요. 이후 메시지도 보낼 수 없어요.</p><button className="primary wide" disabled={busy} onClick={async()=>{if(await act("block",{peer:peer.id})){go("today");setToast("프로필을 차단했어요.");}}}>차단하기</button><button className="textbtn" onClick={close}>취소</button></>}
     {modal.kind==="delete"&&<><h2>파장 기록을 삭제할까요?</h2><p className="sub">파장 프로필과 답변, 신호·대화·교환용 사진을 삭제해요. 삭제한 내용은 복구할 수 없으며, 오쭈다 계정은 유지돼요.</p><button className="primary wide" disabled={busy} onClick={async()=>{if(await act("delete",{})){location.replace("./");}}}>파장 기록 삭제</button><button className="textbtn" onClick={close}>취소</button></>}
     {modal.kind==="help"&&<><span className="modalicon"><I n="headphones"/></span><h2>파장 이용 안내</h2><div className="guidelist">{[["매일 새 밸런스·심리 질문이 열려요","한국 시간 자정에 새 질문이 열려요. 가치관 밸런스와 연애·갈등 심리게임이 하루씩 번갈아 나오고, 선택하면 바로 실시간 비율과 같은 선택을 한 사람을 볼 수 있어요."],["같은 선택, 다른 선택에 신호를 보내요","모두의 선택에서 카드의 선택과 한 줄 속마음을 읽고 마음이 닿으면 신호를 보내세요. 하루 무료 신호 3개를 함께 써요."],
-      ["가치관 궁합 %를 봐요","첫 장에는 최근 활동한 회원이 나와 가치관이 얼마나 같은지 높은 순으로 보여요. 궁합은 두 사람이 함께 답한 질문만 쌓여서, 함께 답한 질문이 없으면 아직 비교 전이에요."],["서로 닿으면 대화해요","받은 신호를 수락하면 두 사람의 대화방이 열려요. 상대 프로필에서 언제든 차단할 수 있어요."],["프로필과 사진을 교환해요","이 대화방에서 각자 메시지를 5개 이상 보낸 뒤 프로필이나 사진 교환을 신청할 수 있어요. 상대가 수락하면 서로 볼 수 있어요."],["지난 질문과 내 답변은 그대로 있어요","전에 남긴 질문과 답변은 오늘 화면의 지난 질문에서 계속 볼 수 있어요."]].map(([a,b],i)=><div key={a}><b>{i+1}</b><div><strong>{a}</strong><p>{b}</p></div></div>)}</div><button className="primary wide" onClick={close}>알겠어요</button></>}
+      ["가치관 궁합 %를 봐요","첫 장에는 최근 활동한 회원이 나와 가치관이 얼마나 같은지 높은 순으로 보여요. 궁합은 두 사람이 함께 답한 질문만 쌓여서, 함께 답한 질문이 없으면 아직 비교 전이에요."],["서로 닿으면 대화해요","받은 신호를 수락하면 두 사람의 대화방이 열려요. 상대 프로필과 답변, 받은 메시지에서 신고할 수 있고, 상대 프로필에서 언제든 차단할 수 있어요."],["프로필과 사진을 교환해요","이 대화방에서 각자 메시지를 5개 이상 보낸 뒤 프로필이나 사진 교환을 신청할 수 있어요. 상대가 수락하면 서로 볼 수 있어요."],["지난 질문과 내 답변은 그대로 있어요","전에 남긴 질문과 답변은 오늘 화면의 지난 질문에서 계속 볼 수 있어요."]].map(([a,b],i)=><div key={a}><b>{i+1}</b><div><strong>{a}</strong><p>{b}</p></div></div>)}</div><button className="primary wide" onClick={close}>알겠어요</button></>}
     {error&&<p role="alert" className="error">{error}</p>}
   </Dialog>}</div></AnswerLikesProvider>;
 }
