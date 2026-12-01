@@ -76,8 +76,12 @@ test('a past day page shows its own question, tally and answers without a second
   const day=f.w.document.querySelector('#today-slide-2026-11-29');
   assert.ok(day,'yesterday has its own page');
   await wait(()=>day.querySelectorAll('.answercard').length===1);
-  assert.match(day.querySelector('.deck-headrow time').textContent,/2026\.11\.29/);
-  assert.match(day.querySelector('.deck-tally-legend').textContent,/67%/,'the day keeps its own percentages');
+  // A past day is drawn with the same pieces as 오늘 오전·오후: the pastel question
+  // card, its tag, and the choice rows with their percentages.
+  assert.match(day.querySelector('.feed-question-meta').textContent,/2026\.11\.29/);
+  assert.match(day.querySelector('.feed-question-tag').textContent,/오전 질문|오후 질문/);
+  assert.match(day.querySelector('.feed-question b').textContent,/지난 밸런스/);
+  assert.match(day.querySelector('.deck-results').textContent,/67%/,'the day keeps its own percentages');
   const card=day.querySelector('.answercard');
   assert.match(card.querySelector('.person strong').textContent,/은하/);
   assert.match(card.querySelector('.choice-badge').textContent,/^B/);
@@ -89,8 +93,8 @@ test('a past day page shows its own question, tally and answers without a second
   await wait(()=>f.tabs()[3].getAttribute('aria-selected')==='true');
   const older=f.w.document.querySelector('#today-slide-2026-11-28');
   await wait(()=>older.querySelectorAll('.answercard').length===1);
-  assert.match(older.querySelector('.deck-question').textContent,/연인과 다툰 날/);
-  assert.equal(older.querySelectorAll('.deck-question span').length,0,'a single question a day carries no 오전·오후 label');
+  assert.match(older.querySelector('.feed-question b').textContent,/연인과 다툰 날/);
+  assert.match(older.querySelector('.feed-question-tag').textContent,/오후 질문/,'the card names the window it reads');
   assert.match(older.querySelector('.answercard .quote').textContent,/혼자 시간을/);
   assert.ok(!older.querySelector('.sendlink'),'my own answer cannot signal myself');
   assert.match(older.querySelector('.own-mark').textContent,/내 답변/);

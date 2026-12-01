@@ -9,6 +9,11 @@ import catalogue from "../../content/balance-365.json";
 // 한 장에 하루. 그날 열린 창(오전·오후)의 질문과 답변을 함께 보여 준다.
 // 가치관·심리 창은 선택 비율과 속마음, 기존 질문 창은 답변 본문을 카드로
 // 그린다. 고르는 것도 쓰는 것도 없는 읽기 전용이다.
+//
+// The board is drawn with the same pieces as 오늘의 모두의 선택 (BalanceFeed):
+// the pastel question card, the gender·정렬 row, the 전체·같은 선택·다른 선택
+// chips and the white 18px answer cards with their gender spine. A past day and
+// today's window differ only in what they say, never in how they look.
 type Question = {index:number; kind:"가치관"|"심리"; category:string; prompt:string; choices:string[]; notes?:string[]};
 const byIndex=new Map((catalogue as Question[]).map(question=>[question.index,question]));
 const letter=(index:number)=>String.fromCharCode(65+index);
@@ -56,17 +61,28 @@ async function rpc<T>(name:string,args:Record<string,unknown>):Promise<T>{
 const message=(cause:unknown,fallback:string)=>
   cause instanceof Error&&cause.message?cause.message:fallback;
 
+// 지난 날의 비율도 오늘 화면의 결과 줄과 같은 모양(선택지 색 · 퍼센트 · 막대)으로
+// 그린다. 위쪽 질문 카드 안에 들어가므로 한 단계 작게만 조정한다.
 function Tally({tally,choices,mine}:{tally:{index:number;count:number}[];choices?:string[];mine:number|null}){
   const total=tally.reduce((sum,row)=>sum+row.count,0);
   if(!total) return null;
-  return <div className="deck-tally">
-    <div className="deck-tally-bar" aria-hidden="true">
-      {tally.filter(row=>row.count>0).map(row=>
-        <i key={row.index} className={"seg"+row.index+(mine===row.index?" mine":"")} style={{flexGrow:row.count}}/>)}
-    </div>
-    <p className="deck-tally-legend">{tally.filter(row=>row.count>0).map(row=>
-      <span key={row.index} className={mine===row.index?"mine":""}><em>{letter(row.index)}</em>
-        {choices?.[row.index]??`선택 ${letter(row.index)}`} <b>{Math.round(row.count/total*100)}%</b></span>)}</p>
+  const counts=new Map(tally.map(row=>[row.index,row.count]));
+  const indexes=choices?.length?choices.map((_,index)=>index)
+    :tally.filter(row=>row.count>0).map(row=>row.index);
+  if(!indexes.length) return null;
+  return <div className="balance-results deck-results">
+    {indexes.map(index=>{
+      const count=counts.get(index)??0;
+      const value=Math.round(count/total*100);
+      return <div key={index} className={"balance-row"+(mine===index?" mine":"")}>
+        <div className="balance-label">
+          <span><em>{letter(index)}</em>{choices?.[index]??`선택 ${letter(index)}`}
+            {mine===index?<b className="balance-mine">내 선택</b>:null}</span>
+          <b>{value}%</b>
+        </div>
+        <div className="balance-bar" aria-hidden="true"><i style={{width:value+"%"}}/></div>
+      </div>;
+    })}
   </div>;
 }
 
@@ -85,6 +101,7 @@ type Props = {
 export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSignal,onChat,onAnswerWindow,slot}:Props){
   const [gender,setGender]=useState<Gender>("all");
   const [order,setOrder]=useState<"latest"|"local">("latest");
+  const [side,setSide]=useState<"all"|"same"|"other">("all");
   const [page,setPage]=useState<PickPage|null>(null);
   const [error,setError]=useState("");
   const [pending,setPending]=useState(false);
@@ -98,7 +115,7 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
     if(!active) return;
     let closed=false;
     const current=++request.current;
-    const args={p_day:day.day,p_slot:slot??null,p_gender:gender,p_side:"all",p_order:order,p_offset:0};
+    const args={p_day:day.day,p_slot:slot??null,p_gender:gender,p_side:side,p_order:order,p_offset:0};
     setPending(true);
     void rpc<PickPage>("pajang_pick_day",args)
       .then(next=>{
@@ -118,7 +135,7 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
         .catch(()=>{});
     },60000);
     return ()=>{closed=true;stop();};
-  },[active,day.day,gender,order,slot]);
+  },[active,day.day,gender,order,side,slot]);
 
   async function more(){
     const before=pageRef.current;
@@ -126,7 +143,7 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
     setMoreBusy(true);
     try{
       const next=await rpc<PickPage>("pajang_pick_day",{p_day:day.day,p_slot:slot??null,p_gender:gender,
-        p_side:"all",p_order:order,p_offset:before.next});
+        p_side:side,p_order:order,p_offset:before.next});
       const rows={...next,items:[...before.items,...next.items]};
       pageRef.current=rows;setPage(rows);onPeople(rows.items);setError("");
     }catch(cause){
@@ -140,29 +157,32 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
   const balanceWindow=windows.find(item=>item.kind==="balance");
   const bundled=balanceWindow?.questionIndex?byIndex.get(balanceWindow.questionIndex):undefined;
   const mine=day.mine?.choice??balanceWindow?.mine?.choice??null;
+  const voted=mine!==null&&mine!==undefined&&!day.mine?.skipped;
   const tally=page?.choices?.length?page.choices:day.choices;
+  const total=page?.total??day.answers;
   const canSignal=windows.every(item=>item.kind!=="balance")||mine!==null;
   const headQuestion=(item:PickWindow)=>item.question||byIndex.get(item.questionIndex??0)?.prompt||"";
+  const choiceLabel=(index:number)=>bundled?.choices?.[index]??`선택 ${letter(index)}`;
+  const countOf=(item:PickWindow)=>item.count??(windows.length===1?total:undefined);
   // 11/30 처럼 한 날에 선택 질문과 일반 질문이 같이 있으면 슬롯만으로는 어느
-  // 질문의 답인지 알 수 없다. 그런 날만 오전/오후 뒤에 종류를 붙인다.
+  // 질문인지 알 수 없다. 그런 날만 슬롯 뒤에 종류를 붙인다(오전 선택 질문).
   const mixedKinds=windows.some(item=>item.kind==="balance")&&windows.some(item=>item.kind==="question");
-  const windowLabel=(item:PickWindow)=>windows.length>1||item.kind==="balance"
-    ? slotLabel(item.slot)+(mixedKinds?(item.kind==="balance"?" 선택":" 질문"):"")
-    : null;
+  const questionTag=(item:PickWindow)=>`${slotLabel(item.slot)} ${mixedKinds&&item.kind==="balance"?"선택 ":""}질문`;
 
-  return <section className="feedsection pick-day" aria-label={stamp(day.day)+" 질문과 답변"}>
-    <header className="balance-deck-head">
-      <div className="deck-headrow">
-        <time dateTime={day.day}>{stamp(day.day)}</time>
-        <span className="deck-tag">{day.kind==="mixed"?"질문 둘":day.kind==="balance"?(bundled?.kind??"밸런스"):"지난 질문"}</span>
-        {day.day===station.day?<span className="deck-today">오늘</span>:null}
-        <small className="deck-count">{page?.total??day.answers}명 {windows.every(item=>item.kind==="question")?"답변":"참여"}</small>
-      </div>
-      {windows.length?<div className="deck-questions">{windows.map(item=>
-        <p key={item.slot+"/"+item.kind} className="deck-question">
-          {windowLabel(item)?<span>{windowLabel(item)}</span>:null}{headQuestion(item)}</p>)}</div>:null}
-      {balanceWindow?<Tally tally={tally} choices={bundled?.choices} mine={mine}/>:null}
-    </header>
+  return <section className="feedsection today-feed pick-day" aria-label={stamp(day.day)+" 질문과 답변"}>
+    {/* 오늘 오전·오후 칸과 같은 파스텔 질문 카드. 지난 날은 날짜와 참여 인원을
+        카드 오른쪽에 함께 적어, 어느 날의 어느 창인지 카드 안에서 읽힌다. */}
+    <div className="pick-day-questions">
+      {windows.map(item=><div key={item.slot+"/"+item.kind} className="feed-question">
+        <div className="feed-question-head">
+          <span className="feed-question-tag">{questionTag(item)}</span>
+          <small className="feed-question-meta">{stamp(day.day)}
+            {countOf(item)==null?"":" · "+countOf(item)+"명 참여"}</small>
+        </div>
+        <b className="deck-question">{headQuestion(item)}</b>
+        {item.kind==="balance"?<Tally tally={tally} choices={bundled?.choices} mine={mine}/>:null}
+      </div>)}
+    </div>
     {windows.some(item=>item.kind==="question"&&!item.mine?.answered&&onAnswerWindow)
       ?<div className="deck-answer-row">{windows.filter(item=>item.kind==="question"&&!item.mine?.answered).map(item=>
         <button key={item.slot+"/"+item.kind} type="button" className="secondary small" onClick={()=>onAnswerWindow(day,item)}>
@@ -174,22 +194,31 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
         <option value="latest">최신순</option><option value="local">같은 지역순</option>
       </select><I n="chevron" s={13}/></label>
     </div>
+    {balanceWindow?<div className="chips balance-sides" aria-label="선택으로 보기">
+      {([["all","전체"],["same","같은 선택"],["other","다른 선택"]] as const).map(([value,label])=>
+        <button key={value} type="button" className={side===value?"sel":""} aria-pressed={side===value}
+          disabled={value!=="all"&&!voted} title={value!=="all"&&!voted?"그날 선택을 남긴 회원만 나눠 볼 수 있어요":undefined}
+          onClick={()=>setSide(value)}>{label}</button>)}
+    </div>:null}
     {error?<p className="notice" role="alert">{error}<button type="button" onClick={()=>setOrder(value=>value)}>다시 시도</button></p>:null}
     {pending&&!page?<div className="cardgrid" aria-busy="true">
-      {[0,1].map(index=><div className="answer-skeleton" key={index} aria-hidden="true"><i/><i/><i/><i/></div>)}</div>:null}
+      {[0,1,2].map(index=><div className="answer-skeleton" key={index} aria-hidden="true"><i/><i/><i/><i/></div>)}
+    </div>:null}
     {!!page?.items.length&&<div className="cardgrid deck-cards" aria-busy={moreBusy}>
       {page.items.map(item=>{
         const matched=item.sent&&item.received;
         const kind=item.kind??(item.body!==undefined?"question":"balance");
-        const label=item.choice!=null?(bundled?.choices?.[item.choice]??`선택 ${letter(item.choice)}`):"";
-        return <article key={item.id+"/"+(item.slot??"")} className={"answercard "+(kind==="balance"?"choicecard":"textcard")+(item.own?" own":"")}>
+        return <article key={item.id+"/"+(item.slot??"")}
+          className={"answercard "+(kind==="balance"?"choicecard":"textcard")+(item.own?" mycard":"")}>
           <button type="button" className="person" onClick={()=>onProfile(item,day)}>
             <CharacterPortrait id={item.avatarId} gender={item.gender}/>
             <span><strong>{item.name}</strong>
               <small>{[item.region,badges(item.interest).name].filter(Boolean).join(" · ")}{item.own?" · 나":""}</small></span>
           </button>
           {kind==="balance"
-            ? <span className={"choice-badge"+(mine===item.choice?" same":"")}><em>{letter(item.choice??0)}</em>{label}</span>
+            ? <span className={"choice-badge"+(mine===item.choice?" same":"")}>
+                {item.own?<b className="mine-tag">내 선택</b>:null}
+                <em>{letter(item.choice??0)}</em>{choiceLabel(item.choice??0)}</span>
             : (windows.length>1?<span className="slot-badge">{slotLabel(item.slot??"pm")}</span>:null)}
           {kind==="balance"
             ? (item.reason?<p className="quote">{item.reason}</p>:<p className="quote quiet">속마음은 남기지 않았어요.</p>)
@@ -207,7 +236,12 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
         </article>;
       })}
     </div>}
-    {page&&!page.items.length&&!error?<p className="deck-quiet">이 창의 답변은 지금 볼 수 없어요.</p>:null}
+    {page&&!page.items.length&&!error?<div className="empty deck-empty">
+      <span className="emptyicon" aria-hidden="true"><I n="wave" s={22}/></span>
+      <h3>{side==="all"?(gender==="all"?"아직 이 창의 답변을 볼 수 없어요":"답을 남긴 회원이 없어요")
+        :side==="same"?"아직 나와 같은 선택을 한 사람이 없어요":"아직 다른 선택을 한 사람이 없어요"}</h3>
+      {side==="all"?<p>지난 질문은 그날 답한 회원에게만 이어서 보여요. 다른 날 질문은 위에서 옆으로 넘겨 볼 수 있어요.</p>:null}
+    </div>:null}
     {page?.next!=null?<button type="button" className="secondary history-more" disabled={moreBusy}
       onClick={()=>void more()}>더 보기<I n="chevron" s={16}/></button>:null}
     <p className="balance-foot">만 19세 이상 파장 회원만 볼 수 있어요. 지난 질문은 최근 1년까지 남아 있어요.</p>

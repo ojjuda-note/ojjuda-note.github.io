@@ -1198,21 +1198,38 @@
 .pj3 .pick-day .answer-gender[data-lit=true] span {outline:2px solid var(--pj-ink); outline-offset:3px}
 .pj3 .pick-day .answer-gender:has(input:focus-visible) {outline:2px dashed var(--pj-ink); outline-offset:-3px; border-radius:12px}
 
+/* 지난 날의 답변 카드도 오늘 화면과 같은 흰 카드다: 18px 모서리, 연한 테두리,
+   성별 왼쪽 바, 15px 본문, 카드 안쪽의 신호 줄. */
 .pj3 .deck-cards {display:grid; grid-template-columns:minmax(0,1fr); gap:10px; margin-top:12px}
-.pj3 .pick-day .answercard {padding:16px 2px 0; border-top:1px solid var(--pj-line)}
-.pj3 .pick-day .answercard:first-child {border-top:0; padding-top:4px}
-.pj3 .pick-day .answercard .person {gap:10px; margin:0 0 8px}
+.pj3 .pick-day .answercard {
+  position:relative; display:block; padding:15px 15px 12px 16px; margin:0;
+  border:1px solid var(--pj-line); border-radius:18px; background:var(--pj-card); box-shadow:none;
+}
+.pj3 .pick-day .answercard:first-child {border-top:1px solid var(--pj-line); padding-top:15px}
+.pj3 .pick-day .answercard .person {gap:10px; margin:0}
 .pj3 .pick-day .answercard .avatar {width:34px; height:34px; border:1px solid var(--pj-line); background:var(--pj-warm)}
 .pj3 .pick-day .answercard .person strong {font:600 15px/1.45 var(--sans); color:var(--pj-ink); letter-spacing:-.02em}
 .pj3 .pick-day .answercard .person small {color:var(--pj-sub); font:400 12px/1.45 var(--sans)}
-.pj3 .pick-day .answercard .quote {margin:8px 0 0; padding:0; color:var(--pj-body); font:400 13.5px/1.65 var(--sans);
-  white-space:pre-wrap; overflow-wrap:anywhere}
+.pj3 .pick-day .answercard .quote {margin:12px 0 0; padding:0; color:var(--pj-body); font:400 15px/1.78 var(--sans);
+  letter-spacing:-.02em; white-space:pre-wrap; overflow-wrap:anywhere}
 .pj3 .pick-day .answercard .quote.quiet {color:var(--pj-faint); font-size:12.5px}
-.pj3 .pick-day .answercard .answer-foot {display:flex; align-items:center; gap:8px; margin-top:8px; border-top:1px solid var(--pj-line)}
+.pj3 .pick-day .answercard .answer-foot {display:flex; align-items:center; gap:8px; margin-top:12px; padding-top:10px;
+  border-top:1px solid var(--pj-line)}
 .pj3 .pick-day .answercard .answer-intents {flex:1; min-width:0}
-.pj3 .pick-day .answercard .sendlink {width:auto; flex:none; min-height:48px; padding-left:4px; border-top:0;
-  color:var(--pj-accent-ink); font:500 13px/1.4 var(--sans); background:transparent}
-.pj3 .pick-day .answercard .sendlink.issent {color:var(--pj-sub)}
+.pj3 .pick-day .answercard .sendlink {width:auto; flex:none; min-height:44px; padding:0 13px; margin:0 0 0 auto;
+  border:1px solid var(--pj-line2); border-radius:12px; background:transparent;
+  color:var(--pj-accent-ink); font:600 12.5px/1.4 var(--sans); justify-content:center; gap:5px}
+.pj3 .pick-day .answercard .sendlink svg {width:14px; height:14px; stroke-width:1.7}
+.pj3 .pick-day .answercard .sendlink.issent {color:var(--pj-sub); border-style:dashed; border-color:var(--pj-line2)}
+.pj3 .pick-day .answercard .sendlink:hover:not(:disabled) {border-color:var(--pj-accent); color:var(--pj-accent)}
+.pj3 .pick-day .answercard .sendlink:disabled {opacity:.5}
+.pj3 .pick-day .answercard.mycard {background:var(--pj-warm); border-color:var(--pj-line2)}
+.pj3 .pick-day .answercard .mine-tag {
+  flex:none; padding:1px 5px; border-radius:4px; background:var(--pj-accent); color:#fff;
+  font:600 10px/1.6 var(--sans); letter-spacing:.02em;
+}
+.pj3 .pick-day .answercard .choice-badge {margin-top:12px}
+.pj3 .pick-day .answercard .slot-badge {margin-top:12px}
 .pj3 .answercard .own-mark {flex:none; display:inline-flex; align-items:center; min-height:48px; padding:0 4px;
   color:var(--pj-faint); font:600 11.5px/1 var(--sans); letter-spacing:-.01em}
 .pj3 .slot-badge {display:inline-flex; align-self:flex-start; padding:3px 8px; border:1px solid var(--pj-line);
@@ -1657,3 +1674,122 @@
   .pj3 dialog.dialog {border-radius:26px}
 }
 .pj3 .toast {background:#4A3550; border-radius:14px}
+
+/* ================= 한 벌의 화면 ================= */
+/* 오늘 화면에서 정한 질문 카드·필터·답변 카드를 지난 날 장과 안쪽 화면에도
+   그대로 쓴다. 새 색을 만들지 않고 오늘의 세 박스 변수(--pj3-box-*)와 같은
+   파스텔만 쓰므로, 계절·날씨 테마를 바꿔도 모든 화면이 함께 움직인다. */
+
+/* 지난 날 장: 질문 카드는 오늘 오전·오후 칸과 같은 파스텔 카드, 그 아래에
+   선택지별 비율을 오늘 결과 줄과 같은 모양으로 접어 넣는다. */
+.pj3 .pick-day-questions {display:flex; flex-direction:column; gap:8px}
+.pj3 .pick-day .feed-question {margin:0}
+.pj3 .feed-question-head {display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+.pj3 .feed-question-meta {
+  flex:none; color:var(--pj-faint); font:500 11px/1.4 var(--sans);
+  letter-spacing:0; font-variant-numeric:tabular-nums;
+}
+.pj3 .deck-results {gap:9px; margin-top:12px; padding-top:12px; border-top:1px solid #EBE2FB}
+.pj3 .deck-results .balance-label {font-size:12.5px}
+.pj3 .deck-results .balance-bar {height:6px; margin-top:5px}
+.pj3 .deck-results .balance-row small {margin-top:3px; font-size:10px}
+@media(max-width:359px) {.pj3 .feed-question-meta {font-size:10.5px}}
+
+/* 화면 제목은 질문 문장(세리프)과 구분해 모두 같은 산세리프 굵기로 쓴다. */
+/* 페이지 제목은 모두 같은 산세리프 굵기다. 바닥 시트의 제목(세리프)은 시트끼리
+   이미 한 벌이므로 그대로 두고, 화면을 옮겨 다닐 때 읽는 제목만 맞춘다. */
+.pj3 .channel-heading h1, .pj3 .pagetitle h1, .pj3 .nearby-heading h1 {
+  font:600 20px/1.45 var(--sans); letter-spacing:-.02em; color:var(--pj-ink);
+}
+.pj3 .return-today {
+  display:inline-flex; align-items:center; gap:4px; width:auto;
+  min-height:34px; padding:0 12px 0 10px; margin:0 0 10px;
+  border:1px solid var(--pj-line2); border-radius:999px; background:var(--pj-card);
+  color:var(--pj-sub); font:500 12px/1.4 var(--sans);
+}
+.pj3 .return-today:hover {border-color:var(--pj-rose); color:var(--pj-accent-ink)}
+
+/* 마음함: 목록은 오늘 답변 박스와 같은 연한 틴트 위에, 회원 카드는 성별
+   왼쪽 바를 단 흰 카드로 앉힌다. */
+.pj3 .inbox-page .listbox {
+  padding:10px; border:1px solid var(--pj3-box-feed-line); border-radius:20px;
+  background:var(--pj3-box-feed-bg);
+}
+.pj3 .listperson {
+  position:relative; padding-left:16px; border-radius:18px;
+  --pj-gender-bar:#DFD6EE;
+}
+.pj3 .listperson:has(.avatar[data-gender-tone=male]) {--pj-gender-bar:#93C5FD}
+.pj3 .listperson:has(.avatar[data-gender-tone=female]) {--pj-gender-bar:#F9A8D4}
+.pj3 .listperson::before {
+  content:""; position:absolute; left:0; top:0; bottom:0; width:5px;
+  border-radius:18px 0 0 18px; background:var(--pj-gender-bar,#DFD6EE);
+}
+.pj3 .listperson + .listperson {border-top:1px solid var(--pj-line)}
+.pj3 .inbox-page .accept-note {margin:10px 2px 0}
+
+/* 지난 질문: 한 질문이 한 장의 파스텔 카드가 되어, 넘겨 보던 지난 날 장과
+   같은 결로 읽힌다. */
+.pj3 .past-question-list {display:flex; flex-direction:column; gap:8px; margin:12px 0 0}
+.pj3 .past-question-list li {
+  padding:13px 14px 14px; border:1px solid var(--pj3-box-feed-line);
+  border-radius:16px; background:var(--pj3-box-feed-bg);
+}
+.pj3 .past-question-list li:last-child {border-bottom:1px solid var(--pj3-box-feed-line)}
+.pj3 .past-question-list time {color:var(--pj-faint); font:500 11px/1.4 var(--sans); letter-spacing:0}
+.pj3 .past-question-list h3 {
+  margin:7px 0 10px; color:var(--pj-ink); font:500 15px/1.6 var(--serif);
+  letter-spacing:-.02em; overflow-wrap:anywhere;
+}
+.pj3 .past-question-list .past-kind {margin:0 0 0 6px; vertical-align:1px}
+.pj3 .past-question-list .secondary.small {
+  min-height:38px; padding:0 12px; margin-left:0; border:1px solid var(--pj-line2);
+  border-radius:12px; background:var(--pj-card); color:var(--pj-accent-ink);
+  font:600 12.5px/1.4 var(--sans);
+}
+.pj3 .past-question-list .past-answered {min-height:38px; justify-content:flex-start; color:var(--pj-sub)}
+
+/* 내 파장: 설정 묶음도 오늘의 박스처럼 연한 틴트 위에 흰 목록을 얹는다. */
+.pj3 .station-account .ojjuda-settings {gap:12px}
+.pj3 .station-account .ojjuda-settings-group {
+  padding:10px; border:1px solid var(--pj3-box-feed-line); border-radius:20px;
+  background:var(--pj3-box-feed-bg);
+}
+.pj3 .station-account .ojjuda-settings-heading {margin:2px 0 8px 4px; color:var(--pj-sub)}
+.pj3 .station-account .ojjuda-settings-list {
+  border-color:var(--pj-line); border-radius:16px; background:var(--pj-card);
+}
+.pj3 .station-account .ojjuda-settings-list > * + * {border-top-color:var(--pj-line)}
+.pj3 .station-account .ojjuda-settings-row {color:var(--pj-ink); font-weight:500}
+.pj3 .station-account .ojjuda-settings-arrow {color:var(--pj-faint)}
+.pj3 .station-account .ojjuda-settings-danger {color:#B04A5C}
+.pj3 .deck-results .balance-label {font-size:12.5px}
+.pj3 .deck-results .balance-row small {display:none}
+
+/* 내 파장은 설정 페이지가 아니라 파장의 한 화면이다. 흰 종이 한 장을 통째로
+   덮는 대신 마음함과 같이 종이 바탕 위에 제목 줄과 연한 묶음 박스를 둔다. */
+.pj3 .station-account:has(.ojjuda-settings) {
+  width:100%; padding:0; border:0; border-radius:0; background:transparent;
+}
+.pj3 .station-account:has(.ojjuda-settings) .account-heading {
+  margin:0 0 14px; padding:0 2px; border-bottom:0;
+}
+.pj3 .station-account:has(.ojjuda-settings) .account-heading h1 {
+  font:600 20px/1.45 var(--sans); letter-spacing:-.02em;
+}
+
+/* 빈 상태는 어느 화면에서나 같은 박스다: 조용한 아이콘 자리, 14px 제목,
+   한 줄 설명, 그리고 작은 테두리 버튼. */
+.pj3 .empty {
+  display:grid; justify-items:center; gap:6px; padding:26px 18px 22px;
+  border:1px solid var(--pj-line); border-radius:18px; background:var(--pj-card); text-align:center;
+}
+.pj3 .empty h3 {font:600 14px/1.5 var(--sans); letter-spacing:-.02em; color:var(--pj-ink)}
+.pj3 .empty p {max-width:34em; color:var(--pj-sub); font:400 12.5px/1.65 var(--sans);
+  letter-spacing:-.01em; word-break:keep-all}
+.pj3 .empty .secondary {
+  width:auto; min-height:42px; margin-top:6px; padding:0 14px; gap:4px;
+  border:1px solid var(--pj-line2); border-radius:12px; background:transparent;
+  color:var(--pj-accent-ink); font:600 12.5px/1.4 var(--sans);
+}
+.pj3 .return-today {align-self:flex-start; justify-self:start; margin-right:auto; flex:none}
