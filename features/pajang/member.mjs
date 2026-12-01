@@ -19,8 +19,22 @@ export function client(){
   return window.OjjudaGetClient();
 }
 export async function call(action, data = {}) {
+  const expected=action==='participate'?verifiedUser:undefined;
   const db = await client();
-  const result = await db.rpc('pajang_member',{p_action:action,p_data:data});
+  let token;
+  if(action==='participate'){
+    const changed=()=>Object.assign(new Error('회원 정보를 다시 확인해 주세요.'),{code:'account_changed'});
+    if(!expected||verifiedUser!==expected)throw changed();
+    const {data:current,error}=await db.auth.getSession();
+    if(error)throw error;
+    const session=current?.session;
+    if(verifiedUser!==expected||session?.user?.id!==expected||session.user.is_anonymous||!session.access_token)throw changed();
+    token=session.access_token;
+  }
+  const query=db.rpc('pajang_member',{p_action:action,p_data:data});
+  // The consent belongs to the account that opened onboarding. Pin that JWT so
+  // an Auth switch before the request starts cannot create the next user's profile.
+  const result = await (token?query.setHeader('Authorization','Bearer '+token):query);
   if(result.error) throw Object.assign(new Error(result.error.message),{code:result.error.code});
   return result.data;
 }

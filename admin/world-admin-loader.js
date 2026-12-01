@@ -6,7 +6,7 @@
   "/admin/friend-messages.js?v=20261116-message-page1","/admin/member-identity.js?v=20260929-phone-unique",
   "/admin/pajang-moderation.js?v=20261201-admin-integration1",
   "/admin/connections.js?v=20261022-entry1","/admin/accounts.js?v=20261125-guardian-service1",
-  "/admin/activity.js?v=20261201-admin-integration1","/admin/photo-stages.js?v=20261006-photo1",
+  "/admin/activity.js?v=20261201-question-delete1","/admin/photo-stages.js?v=20261006-photo1",
   "/admin/drinking-prompts.js?v=20261114-drinking-plus3001",
   "/admin/fortune-purchases.js?v=20261113-biorhythm-paid1",
   "/admin/groups.js?v=20261107-group-mod2","/admin/asset-library.js?v=20261124-service1",
@@ -52,13 +52,13 @@
   return workspace;
  },async mountQuestionCatalog(options){
   const [{mountQuestionCatalog}]=await Promise.all([
-   import('/admin/pajang-question-catalog.mjs?v=20261201-admin-integration1'),
+   import('/admin/pajang-question-catalog.mjs?v=20261201-question-delete1'),
    resource('/admin/pajang-question-catalog.css?v=20261201-admin-integration1',true)
   ]);
   return options.isCurrent()?mountQuestionCatalog(options):null;
  },async mountCharacterGallery(container,isCurrent){
   if(!isCurrent())return null;
-  const {mountCharacterGallery}=await import('/admin/pajang-characters.mjs?v=20261129-winter-looks1');
+  const {mountCharacterGallery}=await import('/admin/pajang-characters.mjs?v=20261201-cleanup1');
   return isCurrent()?{destroy:mountCharacterGallery(container)}:null;
  },async loadGallery(){
   await Promise.all([

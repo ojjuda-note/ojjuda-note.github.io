@@ -1,6 +1,8 @@
 const slotName = {am:'오전', pm:'오후'};
 const contentName = {question:'일반 질문', balance:'선택 질문'};
 const isBalance = item => item?.content_kind === 'balance';
+const canEdit = item => item?.deleted !== true && item?.editable !== false;
+const canDelete = item => item?.deleted !== true && item?.deletable !== false;
 
 export function mountQuestionCatalog({container, client, isCurrent}) {
   const root = document.createElement('section');
@@ -46,7 +48,7 @@ export function mountQuestionCatalog({container, client, isCurrent}) {
     return !saving && (!dirty || window.confirm('작성한 내용을 저장하지 않고 닫을까요?'));
   }
   function edit(item) {
-    if (!active() || item?.editable === false || !canDiscard()) return;
+    if (!active() || !canEdit(item) || !canDiscard()) return;
     closeEditor(); editing = item; key = item ? null : crypto.randomUUID();
     const balance = isBalance(item);
     choiceCount = balance && item.samples?.length === 4 ? 4 : 3;
@@ -111,12 +113,18 @@ export function mountQuestionCatalog({container, client, isCurrent}) {
   }
   function editControls(item, target, allowDelete=false) {
     const editButton = button('수정',()=>edit(item));
-    editButton.disabled = item.editable === false;
+    editButton.disabled = !canEdit(item); editButton.dataset.edit = '';
     target.append(editButton);
-    if (allowDelete && !isBalance(item)) target.append(button('삭제',()=>remove(item)));
-    if (item.editable === false) {
+    if (allowDelete) {
+      const deleteButton = button('삭제',()=>remove(item));
+      deleteButton.disabled = !canDelete(item); deleteButton.dataset.delete = ''; target.append(deleteButton);
+    }
+    const reasons = [];
+    if (!canEdit(item)) reasons.push(item.edit_block_reason || (item.deleted ? '삭제된 질문이에요.' : '이미 사용 중인 질문이라 수정할 수 없어요.'));
+    if (allowDelete && !canDelete(item)) reasons.push(item.delete_block_reason || (item.deleted ? '삭제된 질문이에요.' : '이 질문은 삭제할 수 없어요.'));
+    for (const text of new Set(reasons)) {
       const reason = document.createElement('small'); reason.className = 'pj-lock';
-      reason.textContent = item.edit_block_reason || '이미 사용 중인 질문이라 수정할 수 없어요.'; target.append(reason);
+      reason.textContent = text; target.append(reason);
     }
   }
   function draw(data) {
@@ -126,7 +134,7 @@ export function mountQuestionCatalog({container, client, isCurrent}) {
       const row = document.createElement('div'), caption = document.createElement('span');
       row.className = 'pj-row'; caption.textContent = slotName[w.slot]+' · '+(contentName[w.kind] || '일반 질문')+' · '+(w.prompt || '게시된 질문이 없어요.');
       row.append(caption);
-      if (w.item) editControls(w.item,row);
+      if (w.item) editControls(w.item,row,true);
       calendar.append(row);
     }
     for (const item of data.items) {
@@ -162,12 +170,15 @@ export function mountQuestionCatalog({container, client, isCurrent}) {
     }
   }
   async function write(action,item,values={}) {
-    if (!active() || saving || item?.editable === false || isBalance(item) && action!=='edit') return;
+    if (!active() || saving || (action==='delete' ? !canDelete(item) : !canEdit(item))
+      || isBalance(item) && !['edit','delete'].includes(action)) return;
     saving = true; root.inert = true;
     const errorBox = action==='delete' ? status : get('[data-error]');
     errorBox.textContent = '';
     try {
-      const {error} = isBalance(item) ? await client.rpc('admin_pajang_balance_question_write',{
+      const {error} = isBalance(item) ? action==='delete' ? await client.rpc('admin_pajang_balance_question_delete',{
+        p_index:item.balanceIndex,p_revision:item.revision
+      }) : await client.rpc('admin_pajang_balance_question_write',{
         p_index:item.balanceIndex,p_revision:item.revision,p_prompt:values.p_prompt,p_samples:values.p_samples
       }) : await client.rpc('admin_pajang_question_write',{
         p_action:action,p_id:item?.id ?? null,p_revision:item?.revision ?? null,
@@ -186,7 +197,10 @@ export function mountQuestionCatalog({container, client, isCurrent}) {
     finally { saving=false; root.inert=false; if (active()) updateSchedule(); }
   }
   function remove(item) {
-    if (!active() || isBalance(item) || !canDiscard() || !window.confirm('이 질문을 삭제할까요?\n'+item.prompt+'\n이미 게시된 회차와 기존 답변은 보존돼요.')) return;
+    if (!active() || !canDelete(item) || !canDiscard()) return;
+    const effect = isBalance(item) ? '목록에서 삭제하고 내일부터 출제에서 제외해요. 기존 질문과 답변 기록은 보존돼요.'
+      : '이미 게시된 회차와 기존 답변은 보존돼요.';
+    if (!window.confirm('이 질문을 삭제할까요?\n'+item.prompt+'\n'+effect)) return;
     void write('delete',item);
   }
   get('[data-add]').onclick = () => edit(null);

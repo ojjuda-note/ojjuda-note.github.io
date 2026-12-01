@@ -98,7 +98,8 @@ function installAccountFixture() {
       if (name === 'ensure_member_for_note') return result(true);
       if (name === 'pajang_member') {
         if (new URL(location.href).searchParams.has('blocked')) return Promise.resolve({ data: null, error: { code: '42501' } });
-        return result({ authenticated: true, joined: false, body: '', nickname: '테스트 이웃',
+        if (args.p_action === 'state') return Promise.resolve({ data: null, error: { code: '42501', message: '먼저 파장에 참여해 주세요.' } });
+        return result({ joined: false, body: '', nickname: '테스트 이웃',
           day: '2026-11-19', slot: 'am', nextAt: '2099-11-19T09:00:00Z', locationEnabled: false,
           question: { id: 'entry-fixture', q: ['오늘 나누고 싶은', '작은 이야기는 무엇인가요?'], answers: [] } });
       }
@@ -369,12 +370,11 @@ async function openSpace(page, space) {
     await page.locator('#welcome').waitFor({ state: 'visible' });
     await mainInvitation(page, 'pajang', 'pajang-member-invitation');
     assert.equal(await page.locator('#gate').isVisible(), false, 'verified members skip the public entrance');
-    assert.equal(await page.locator('#answer-form').isVisible(), true, 'signed-in members see the answer form without another tap');
-    assert.equal(await page.locator('#write').isVisible(), false, 'the redundant write-entry action stays hidden');
-    assert.equal(await page.locator('#browse').isVisible(), false, 'the redundant browse-entry action stays hidden');
-    assert.equal(await page.locator('#answer-form button[type="submit"]').innerText(), '답변하기');
+    assert.equal(await page.locator('#participation-form').isVisible(), true, 'first participants see the profile and consent form');
+    assert.equal(await page.locator('#welcome textarea, #write, #browse').count(), 0, 'answers are written only inside the station');
+    assert.equal(await page.locator('#participation-form button[type="submit"]').innerText(), '동의하고 파장 시작하기');
     assert.equal(await page.locator('#join-fields').isVisible(), true, 'new members still confirm participation');
-    assert.deepEqual(await page.evaluate(() => entryFixture.downloads), [], 'the first question does not fetch the protected member program');
+    assert.deepEqual(await page.evaluate(() => entryFixture.downloads), [], 'participation consent comes before the protected member program');
     await page.goto(origin + '/features/pajang/station.html');
     await page.locator('#gate > .pajang-invitation').waitFor({ state: 'visible' });
     await fits(page, 'direct Pajang station guest', [spaces[2].login, spaces[2].signup]);

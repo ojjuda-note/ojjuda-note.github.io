@@ -23,9 +23,9 @@ function fixture(t, rpc, getUser = async () => ({data:{user:adult}})) {
     rpc
   };
   w.OjjudaGetClient = async () => db;
-  const {sameMember,requireMember} = vm.runInContext(
-    source.replace(/^export /gm,'') + '\n;({sameMember,requireMember})', dom.getInternalVMContext());
-  return {w,db,requireMember,verified:() => sameMember(db)};
+  const {sameMember,requireMember,call} = vm.runInContext(
+    source.replace(/^export /gm,'') + '\n;({sameMember,requireMember,call})', dom.getInternalVMContext());
+  return {w,db,requireMember,call,verified:() => sameMember(db)};
 }
 
 test('registered youth denied by the server cannot warm or mount Pajang member content',async t=>{
@@ -89,5 +89,48 @@ test('temporary account lookup failures do not present the signed-out entrance',
     assert.equal(gate.querySelector('[data-guest-account]'), null);
     assert.match(gate.textContent, /다시/);
     assert.equal(app.w.document.querySelector('#station').hidden, true);
+  }
+});
+
+test('participation pins the verified account token if Auth changes as the request is created',async t=>{
+  let session={access_token:'first-account-fixture-token',user:adult};
+  const writes=[];
+  const app=fixture(t,(_name,args)=>{
+    if(args.p_action!=='participate')return Promise.resolve(accepted);
+    const headers={};
+    session={access_token:'other-account-fixture-token',user:{id:'other-account'}};
+    return {setHeader(key,value){headers[key]=value;return this;},then(resolve,reject){
+      writes.push({headers,...args});
+      return Promise.resolve({data:{authenticated:true,me:{id:'first-profile'}}}).then(resolve,reject);
+    }};
+  });
+  app.db.auth.getSession=async()=>({data:{session}});
+  await app.requireMember('entry');
+  const profile={name:'회원',consent:true};
+  const saved=await app.call('participate',profile);
+  assert.equal(writes.length,1);
+  assert.equal(writes[0].headers.Authorization,'Bearer first-account-fixture-token');
+  assert.equal(writes[0].p_data,profile);
+  assert.equal(saved.me.id,'first-profile');
+  assert.equal(await app.verified(),false,'the old response cannot enter the new account screen');
+});
+
+test('participation refuses an account switch while obtaining the client or session',async t=>{
+  for(const boundary of ['client','session']){
+    let resolve,writes=0,session={access_token:'verified-fixture-token',user:adult};
+    const app=fixture(t,(_name,args)=>{
+      if(args.p_action==='participate')writes++;
+      return Promise.resolve(accepted);
+    });
+    app.db.auth.getSession=async()=>({data:{session}});
+    await app.requireMember('entry');
+    if(boundary==='client')app.w.OjjudaGetClient=()=>new Promise(done=>{resolve=done;});
+    else app.db.auth.getSession=()=>new Promise(done=>{resolve=done;});
+    const pending=app.call('participate',{consent:true});
+    await new Promise(done=>setImmediate(done));
+    session={access_token:'changed-fixture-token',user:{id:'other-account'}};
+    resolve(boundary==='client'?app.db:{data:{session}});
+    await assert.rejects(pending,{code:'account_changed'});
+    assert.equal(writes,0);
   }
 });

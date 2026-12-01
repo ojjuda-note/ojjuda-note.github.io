@@ -1,5 +1,5 @@
-import {requireMember} from './member.mjs?v=20261201-anytime-entry1';
-import {mountStation,prepareProgram} from './load-station.mjs?v=20261201-anytime-entry1';
+import {requireMember} from './member.mjs?v=20261201-cleanup1';
+import {mountStation,prepareProgram} from './load-station.mjs?v=20261201-cleanup1';
 import {enhanceGuestGate} from './entry-design.mjs?v=20261127-focus-download';
 let program;
 const station=await requireMember('state',db=>{

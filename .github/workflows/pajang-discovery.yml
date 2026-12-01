@@ -122,8 +122,8 @@ jobs:
         run: node tests/pajang-answer-edit-browser.cjs
       - name: Check answer likes and past question navigation
         run: node tests/pajang-answer-interactions-browser.cjs
-      - name: Check question swiping and matching answers
-        run: node tests/pajang-question-swipe-browser.cjs
+      - name: Check the current question deck and date navigation
+        run: node --test tests/pajang-today-pager-ui.test.cjs tests/pajang-mixed-day-ui.test.cjs
       - run: node tests/pajang-discovery-browser.cjs
       - run: node tests/park-entry-browser.cjs
       - if: always()

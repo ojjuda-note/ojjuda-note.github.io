@@ -224,7 +224,7 @@
   .pajang-entry-taste-choices {gap:7px}
 }
 
-/* A signed-in first visit keeps the real question and existing participation form. */
+/* A signed-in first visit collects the public profile and consent. */
 #welcome {width:min(750px,calc(100% - 40px));max-width:none;margin:26px auto 36px;padding:0}
 #welcome .entry-intro {min-height:220px;padding:24px 28px;border-radius:16px;background:var(--hero-bg)}
 #welcome .entry-intro::before {
@@ -236,29 +236,17 @@
 #welcome .entry-slot {display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;letter-spacing:0}
 #welcome .entry-slot::before {content:"";width:22px;height:1px;background:currentColor}
 #welcome .actions {
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:6px;
   margin:12px 0 14px;padding:0;border:0;border-radius:0;background:transparent;
 }
-#welcome .actions>button {min-width:0;min-height:44px;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:500;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
-#welcome .actions #write {background:var(--accent);color:var(--on-accent);font-weight:600}
-#welcome .actions #browse {margin:0;border:0;background:transparent;color:var(--accent-ink)}
-#welcome .actions>button:focus-visible {outline:2px solid var(--accent-ink);outline-offset:3px}
-#welcome .actions :is(form,output,small) {grid-column:1/-1}
 #welcome .actions output:empty {display:none}
 #welcome .actions form {margin:0;padding:0;border:0;background:transparent}
-#welcome .actions button[type=submit] {min-height:44px;padding:10px 14px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:600}
-#welcome .actions .cancel-form {min-height:44px}
-#welcome .actions small {margin:2px 0 0;font-size:11px;line-height:1.7}
-#welcome .actions input:not([type=checkbox]),#welcome .actions select,#welcome .actions textarea {font-size:16px;border-radius:10px;padding:10px 12px}
+#welcome .actions button[type=submit] {min-width:0;min-height:44px;padding:10px 14px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:600;white-space:normal;overflow-wrap:anywhere}
+#welcome .actions button[type=submit]:focus-visible {outline:2px solid var(--accent-ink);outline-offset:3px}
+#welcome .actions input:not([type=checkbox]),#welcome .actions select {font-size:16px;border-radius:10px;padding:10px 12px}
 #welcome .actions .consent {line-height:1.75}
-#welcome .actions details {margin-top:14px}
-#welcome .actions summary {padding:8px 0;color:var(--accent-ink);font-size:13px;cursor:pointer}
-#welcome .sample-radar {padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
-#welcome .sample-radar>summary {display:list-item;min-height:44px;padding:12px 0;border-radius:8px;font-size:13px;font-weight:500;line-height:20px;color:var(--ink-2)}
-#welcome .sample-radar>summary:focus-visible {outline:2px solid var(--accent-ink);outline-offset:2px}
 @media(hover:hover) {
-  #welcome .actions #write:hover:not(:disabled) {background:var(--accent-hover,var(--accent-ink))}
-  #welcome .actions #browse:hover:not(:disabled) {background:transparent;text-decoration:underline;text-underline-offset:4px}
+  #welcome .actions button[type=submit]:hover:not(:disabled) {background:var(--accent-hover,var(--accent-ink))}
 }
 :root[data-theme=dark] .pajang-invitation-art {
   --pajang-ripple-ink:color-mix(in srgb,var(--accent-ink) 54%,transparent);
@@ -301,38 +289,33 @@
   .pajang-envelope,.pajang-water-ring {animation:none}
 }
 
-/* Verified app entry: keep the answer, not another illustrated entrance. */
+/* Installed apps keep the profile introduction compact and readable. */
 @media (display-mode: standalone), (display-mode: minimal-ui) {
   #welcome[data-member-entry="direct"] { margin-block:12px 20px; }
   #welcome[data-member-entry="direct"] .entry-intro {
     min-height:0;padding:6px 0 0;border:0;border-radius:0;
     background:transparent;box-shadow:none;
   }
-  #welcome[data-member-entry="direct"] .entry-intro::before,
-  #welcome[data-member-entry="direct"] .entry-scene,
-  #welcome[data-member-entry="direct"] .entry-intro .intro,
-  #welcome[data-member-entry="direct"] .sample-radar,
-  #welcome[data-member-entry="direct"] .cancel-form { display:none!important; }
+  #welcome[data-member-entry="direct"] .entry-intro::before { display:none!important; }
   #welcome[data-member-entry="direct"] .entry-intro h1 {
     max-width:none;margin:6px 0;font-size:clamp(19px,4.6vw,25px);line-height:1.4;
   }
   #welcome[data-member-entry="direct"] .actions { margin:12px 0 0; }
 }
 
-/* One question, two ways to answer, shared by the entry page and member dialog. */
+/* Member questions share their choice and written-answer controls. */
 .pajang-answer-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
 .pajang-answer-split:has(.pajang-choices[hidden]){grid-template-columns:1fr}
 .pajang-choices{margin:0;padding:0;border:0;min-width:0}
 .pajang-choices legend,.pajang-written>label{display:block;padding:0;margin:0 0 8px;font-size:15px;font-weight:700}
 .pajang-written{display:flex;flex-direction:column;min-width:0}
-#welcome .pajang-written textarea,.dialog .pajang-written textarea{flex:1;width:100%;min-height:5em;margin:0}
-.pajang-choices .pajang-option,#welcome .actions .pajang-option{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:500 14px/1.45 var(--sans,system-ui,sans-serif);overflow-wrap:anywhere;cursor:pointer}
+.dialog .pajang-written textarea{flex:1;width:100%;min-height:5em;margin:0}
+.pajang-choices .pajang-option{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:500 14px/1.45 var(--sans,system-ui,sans-serif);overflow-wrap:anywhere;cursor:pointer}
 .pajang-option:last-child{margin-bottom:0}
-.pajang-choices .pajang-option:has(:checked),#welcome .actions .pajang-option:has(:checked){border-color:var(--accent);background:var(--accent-soft)}
-#welcome .actions .pajang-option input,.dialog .pajang-option input{width:16px;height:16px;min-height:0;margin:0;padding:0;flex:none;accent-color:var(--accent)}
-.answer-length{align-self:flex-end;color:var(--ink-2);font-size:12px}
+.pajang-choices .pajang-option:has(:checked){border-color:var(--accent);background:var(--accent-soft)}
+.dialog .pajang-option input{width:16px;height:16px;min-height:0;margin:0;padding:0;flex:none;accent-color:var(--accent)}
 #welcome .actions button[type=submit]:disabled{opacity:.55;cursor:default}
-@media(max-width:500px){.pajang-answer-split{gap:8px}.pajang-choices .pajang-option,#welcome .actions .pajang-option{gap:5px;padding:8px}}
+@media(max-width:500px){.pajang-answer-split{gap:8px}.pajang-choices .pajang-option{gap:5px;padding:8px}}
 
 .pajang-screen-reader{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;border:0!important}
 [data-gender-tone="male"],.answer-gender.male{--pajang-gender-tone:#5591c7}

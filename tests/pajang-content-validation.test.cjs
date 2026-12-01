@@ -380,106 +380,147 @@ let entryBundle;
 function bundleEntry() {
   return entryBundle ||= build({entryPoints:[path.join(feature,'entry.mjs')],bundle:true,write:false,format:'esm',platform:'browser',
     plugins:[{name:'entry-fixtures',setup(build){
-      build.onResolve({filter:/^\.\/(member|load-station|entry-design|location|preview)\.mjs(\?.*)?$/}, args => ({path:args.path.split('?')[0],namespace:'entry-fixture'}));
+      build.onResolve({filter:/^\.\/(member|load-station|entry-design)\.mjs(\?.*)?$/}, args => ({path:args.path.split('?')[0],namespace:'entry-fixture'}));
       build.onLoad({filter:/.*/,namespace:'entry-fixture'}, ({path:filename}) => ({loader:'js',contents:
         filename === './member.mjs' ? `
           export const client=async()=>window.entryFixture.db;
           export const call=(...args)=>window.entryFixture.call(...args);
-          export const sameMember=async()=>true;
-          export const showGate=message=>{throw Error(message);};
+          export const sameMember=async()=>window.entryFixture.sameMember;
+          export const showGate=message=>{
+            document.getElementById('welcome').hidden=true;
+            document.getElementById('gate').hidden=false;
+            document.getElementById('gate').textContent=message;
+          };
           export async function requireMember(action,onClient,onResult){
-            onClient(window.entryFixture.db);onResult(window.entryFixture.entry);
-            return window.entryFixture.entry;
+            const state=window.entryFixture;
+            if(state.entry.authenticated){onClient(state.db);onResult(state.entry);}
+            return state.entry;
           }
         ` : filename === './load-station.mjs' ? `
           export const prepareProgram=async()=>({});
-          export async function mountStation(before,saved){await before();window.entryFixture.handoffs.push(saved);}
-        ` : filename === './entry-design.mjs' ? 'export const enhanceGuestGate=()=>{};' :
-          filename === './location.mjs' ? 'export const prepareLocation=async()=>{};' : 'export const setQuestion=()=>{};',
+          export async function mountStation(before,saved){
+            await before();window.entryFixture.handoffs.push(saved);
+            document.getElementById('station').hidden=false;
+          }
+        ` : 'export const enhanceGuestGate=()=>{};',
       }));
     }}],
   }).then(result => result.outputFiles[0].text);
 }
 
-for (const scenario of [{joined:false,view:'write',action:'join'},{joined:false,view:'feed',action:'participate'}])
-  test(`entry ${scenario.action} hands off canonical masks after a recoverable network failure`, async t => {
-    const dom = new JSDOM(await fs.readFile(path.join(feature,'index.html'),'utf8'),{
-      url:'https://content.test/features/pajang/?view='+scenario.view,runScripts:'outside-only',pretendToBeVisual:true,
-    });
-    const w = dom.window, document = w.document;
-    t.after(() => {w.dispatchEvent(new w.Event('pagehide'));w.close();});
-    w.scrollTo=()=>{};
-    w.fetch=async url=>{assert.match(url,/regions\.json/);return {ok:true,json:async()=>({'서울특별시':[]})};};
-    const state = w.entryFixture = {
-      entry:{joined:scenario.joined,body:'',nickname:'가'.repeat(11)+'❤️❤️',day:'2026-11-19',slot:'am',nextAt:new Date(Date.now()+3600000).toISOString(),accountGender:'female',question:{id:9,q:['함께 무엇을 하고 싶나요?'],answers:['산책해요.','책을 읽어요.']}},
-      db:{auth:{getSession:async()=>({data:{session:{user:{id:'auth-member'}}}})}},
-      calls:[],handoffs:[],reject:true,
-      async call(action,data){
-        state.calls.push({action,data:copy(data??{})});
-        if(action==='entry')return state.entry;
-        if(state.reject)throw Object.assign(new w.Error(networkError.message),{code:networkError.code});
-        return {authenticated:true,me:{id:'member-one',name:mask(data.name||'보리'),body:mask(data.body||'')}};
-      },
-    };
-    await w.eval('(async()=>{\n'+await bundleEntry()+'\n})()');
-    const form = document.querySelector('#answer-form'), mine=document.querySelector('#mine');
-    assert.equal(form.hidden,false);
-    if(scenario.view!=='feed'){
-      const choice=form.querySelector('input[name="sample-answer"]');
-      assert.ok(choice,'the current question supplies its own options');
-      choice.click();
-      assert.equal(mine.required,false);
-      assert.equal(form.querySelector('[type="submit"]').disabled,false);
-    }
-    mine.value='작성 중인 답변';mine.dispatchEvent(new w.Event('input',{bubbles:true}));
-    assert.equal(form.querySelector('input[name="sample-answer"]:checked'),null);
-    if(!scenario.joined)assert.equal(document.getElementById('join-fields').dataset.genderTone,'female');
-    if(!scenario.joined){
-      assert.equal(form.elements.namedItem('name').maxLength,15,'a masked member nickname can still be edited');
-      form.elements.namedItem('name').value='새 금칙';form.elements.consent.checked=true;
-    }
-    form.requestSubmit();
-    await wait(()=>document.querySelector('#my-answer').textContent===networkError.message);
-    assert.equal(mine.value,'작성 중인 답변');
-    assert.equal(form.hidden,false);assert.equal(document.querySelector('#welcome').hidden,false);
-    assert.equal(form.querySelector('[type="submit"]').disabled,false);
-    assert.deepEqual(state.handoffs,[]);const writes=state.calls.filter(item=>item.action!=='entry');
-    assert.equal(writes.length,1);assert.equal(writes[0].action,scenario.action);
-    if(!scenario.joined){assert.equal(form.elements.namedItem('name').value,'새 금칙');assert.equal(form.elements.consent.checked,true);}
-    state.reject=false;mine.value='수정한 금칙 답변';form.requestSubmit();
+async function entryFixture(t,{query='',kind='balance',joined=false}={}){
+  const dom=new JSDOM(await fs.readFile(path.join(feature,'index.html'),'utf8'),{
+    url:'https://content.test/features/pajang/'+query,runScripts:'outside-only',pretendToBeVisual:true,
+  });
+  const w=dom.window,document=w.document;
+  t.after(()=>{w.dispatchEvent(new w.Event('pagehide'));w.close();});
+  w.scrollTo=()=>{};
+  w.fetch=async url=>{assert.match(url,/regions\.json/);return {ok:true,json:async()=>({'서울특별시':['마포구']})};};
+  const state=w.entryFixture={
+    entry:{joined,authenticated:joined,body:'',nickname:'가'.repeat(11)+'❤️❤️',day:'2026-12-01',slot:'am',
+      accountGender:'female',question:{id:900346,kind,q:['오늘의 질문'],answers:['산책','독서']}},
+    db:{auth:{getSession:async()=>({data:{session:{user:{id:'auth-member'}}}})}},
+    sameMember:true,calls:[],handoffs:[],reject:null,write:null,
+    async call(action,data){
+      state.calls.push({action,data:copy(data??{})});
+      if(action==='entry')return state.entry;
+      assert.equal(action,'participate');
+      if(state.write)return state.write(data);
+      if(state.reject)throw Object.assign(new w.Error(state.reject.message),{code:state.reject.code});
+      return {authenticated:true,me:{id:'member-one',name:mask(data.name||'보리')}};
+    },
+  };
+  const running=w.eval('(async()=>{\n'+await bundleEntry()+'\n})()');
+  if(!joined)await running;
+  else void running.catch(()=>{});
+  const form=document.querySelector('#participation-form');
+  const field=name=>form.elements.namedItem(name);
+  function complete(){
+    field('name').value='새 금칙';field('province').value='서울특별시';
+    field('province').dispatchEvent(new w.Event('change'));
+    field('city').value='마포구';field('interest').value='book';
+    field('consent').checked=true;field('consent').dispatchEvent(new w.Event('change'));
+  }
+  async function finish(){
     await wait(()=>document.querySelector('link[rel="stylesheet"][href*="station.css"]'));
     document.querySelector('link[rel="stylesheet"][href*="station.css"]').dispatchEvent(new w.Event('load'));
     await wait(()=>state.handoffs.length===1);
-    const sent=state.calls.filter(item=>item.action!=='entry');
-    assert.equal(sent.length,2);
-    assert.equal(sent[1].data.body,scenario.view==='feed'?undefined:'수정한 금칙 답변');
-    assert.equal(state.handoffs[0].me.body,scenario.view==='feed'?'':'수정한 ❤️❤️ 답변');
-    assert.equal(state.handoffs[0].me.name,scenario.joined?'보리':'새 ❤️❤️');
+  }
+  return {w,document,state,form,field,complete,finish,status:()=>document.querySelector('#participation-status'),
+    writes:()=>state.calls.filter(item=>item.action!=='entry')};
+}
+
+for(const [query,kind] of [['?view=write','balance'],['?view=feed','question']])
+  test(`entry ${query} participates without an answer and preserves the profile after a network failure`,async t=>{
+    const f=await entryFixture(t,{query,kind});
+    assert.equal(f.form.hidden,false);
+    assert.equal(f.document.querySelector('#welcome textarea, .sample-radar'),null);
+    assert.equal(f.field('name').maxLength,15,'masked nicknames retain their real editable limit');
+    assert.equal(f.document.getElementById('join-fields').dataset.genderTone,'female');
+    assert.equal(f.form.querySelector('[type="submit"]').disabled,true,'consent is required');
+    f.form.dispatchEvent(new f.w.Event('submit',{bubbles:true,cancelable:true}));await turn();
+    assert.equal(f.writes().length,0,'even a direct submission needs explicit consent');
+    f.complete();f.state.reject=copy(networkError);f.form.requestSubmit();
+    await wait(()=>f.status().textContent===networkError.message);
+    assert.equal(f.field('name').value,'새 금칙');assert.equal(f.field('city').value,'마포구');
+    assert.equal(f.field('interest').value,'book');assert.equal(f.field('consent').checked,true);
+    assert.equal(f.form.querySelector('[type="submit"]').disabled,false);
+    assert.deepEqual(f.state.handoffs,[]);
+    assert.deepEqual(f.writes()[0].data,{name:'새 금칙',region:'서울특별시 마포구',interest:'book',consent:true});
+    f.state.reject=null;f.form.requestSubmit();await f.finish();
+    assert.equal(f.writes().length,2);
+    assert.equal(f.state.handoffs[0].me.name,'새 ❤️❤️');
+    assert.equal(f.state.handoffs[0].me.body,undefined,'the station owns the first answer');
+    assert.equal(f.w.location.hash,query==='?view=feed'?'#answers':'');
+    assert.equal(f.document.querySelector('template[data-pajang-member-asset]'),null,'a new participant receives the same member styles');
   });
 
+for(const next of ['profile','radar','chat'])test(`entry keeps the requested ${next} destination after participation`,async t=>{
+  const f=await entryFixture(t,{query:'?view=feed&next='+next+'&ref=invite'});
+  f.complete();f.form.requestSubmit();await f.finish();
+  assert.equal(f.w.location.pathname,'/features/pajang/station.html');
+  assert.equal(new URL(f.w.location.href).searchParams.get('tab'),next);
+  assert.equal(f.w.location.hash,'');
+});
 
-// One question a day is answered inside the station. A member who has not
-// answered today never meets the door form again.
-test('a joined member without today\'s answer enters the station instead of the door form', async t => {
-  const dom = new JSDOM(await fs.readFile(path.join(feature,'index.html'),'utf8'),{
-    url:'https://content.test/features/pajang/?view=write',runScripts:'outside-only',pretendToBeVisual:true,
-  });
-  const w = dom.window, document = w.document;
-  t.after(() => {w.dispatchEvent(new w.Event('pagehide'));w.close();});
-  w.scrollTo=()=>{};
-  w.fetch=async url=>{assert.match(url,/regions\.json/);return {ok:true,json:async()=>({})};};
-  const state = w.entryFixture = {
-    entry:{authenticated:true,joined:true,body:'',nickname:'보리',day:'2026-12-01',slot:'pm',
-      nextAt:new Date(Date.now()+3600000).toISOString(),question:{id:9,q:['오늘의 질문'],answers:[]}},
-    db:{auth:{getSession:async()=>({data:{session:{user:{id:'auth-member'}}}})}},
-    calls:[],handoffs:[],
-    async call(action,data){state.calls.push({action,data:copy(data)});throw Error('the station needs no entry write');},
-  };
-  // The station hand-off keeps its own style promise open here, so the door
-  // state is read right after the routing decision instead of awaiting it.
-  void w.eval('(async()=>{\n'+await bundleEntry()+'\n})()').catch(()=>{});
-  await new Promise(resolve=>setTimeout(resolve,50));
-  assert.equal(document.querySelector('#welcome').hidden,true,'the door form stays closed');
-  assert.equal(document.querySelector('#answer-form').hidden,true);
-  assert.deepEqual(state.calls,[],'no answer or join request is made to read the station');
+test('entry ignores duplicate submissions and a successful response from the previous account',async t=>{
+  const f=await entryFixture(t);let resolve;
+  f.state.write=()=>new Promise(done=>{resolve=done;});
+  f.complete();f.form.requestSubmit();f.form.requestSubmit();
+  await wait(()=>f.writes().length===1);
+  assert.equal(f.form.querySelector('[type="submit"]').disabled,true);
+  f.state.sameMember=false;
+  resolve({authenticated:true,me:{id:'previous-member',name:'이전 회원'}});
+  await wait(()=>f.document.querySelector('#gate').textContent==='회원 정보를 다시 확인해 주세요.');
+  assert.deepEqual(f.state.handoffs,[]);assert.equal(f.field('name').value,'');
+  assert.equal(f.document.querySelector('#welcome').hidden,true);
+});
+
+test('entry checks the account before writing and ignores responses after leaving the page',async t=>{
+  const before=await entryFixture(t);before.complete();before.state.sameMember=false;
+  before.form.requestSubmit();await turn();
+  assert.equal(before.writes().length,0);assert.deepEqual(before.state.handoffs,[]);
+  const after=await entryFixture(t);let resolve;
+  after.state.write=()=>new Promise(done=>{resolve=done;});
+  after.complete();after.form.requestSubmit();await wait(()=>resolve);
+  after.w.dispatchEvent(new after.w.Event('pagehide'));
+  resolve({authenticated:true,me:{id:'previous-page',name:'회원'}});await turn();
+  assert.deepEqual(after.state.handoffs,[]);
+});
+
+test('entry rejects an incomplete participation result and allows an explicit retry',async t=>{
+  const f=await entryFixture(t);f.complete();f.state.write=async()=>({authenticated:true,me:null});
+  f.form.requestSubmit();await wait(()=>f.status().textContent.includes('참여 결과를 확인하지 못했어요'));
+  assert.deepEqual(f.state.handoffs,[]);assert.equal(f.field('name').value,'새 금칙');
+  assert.equal(f.form.querySelector('[type="submit"]').disabled,false);
+  f.state.write=null;f.form.requestSubmit();await f.finish();
+  assert.equal(f.writes().length,2);
+});
+
+test('a joined member without today\'s answer enters the station instead of the door form',async t=>{
+  const f=await entryFixture(t,{joined:true,query:'?view=write'});
+  await turn();
+  assert.equal(f.document.querySelector('#welcome').hidden,true);
+  assert.equal(f.form.hidden,true);
+  assert.deepEqual(f.state.calls,[],'reading the station needs no answer or participation write');
 });

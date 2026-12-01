@@ -54,23 +54,6 @@ test('Park pauses signed-photo renewals, queued photo lookups and passive GPS un
     w.dispatchEvent(new w.Event('pagehide'));assert.equal(timers.size,0);
   }finally{dom.window.close();}
 });
-test('closing the Pajang sample radar stops both sensors and invalidates a pending grant',async()=>{
-  const dom=new JSDOM('<main id="welcome"><details class="sample-radar" open><button id="compass"></button><div class="rose"></div><div id="marks"></div><b id="direction"></b><p id="sensor-note"></p><p id="reply"></p><b id="by"></b></details></main>',
-    {url:'https://example.test/pajang/',runScripts:'outside-only',pretendToBeVisual:true});
-  try{
-    const w=dom.window,panel=w.document.querySelector('details'),button=w.document.querySelector('button'),listening=new Set();
-    let grant;w.DeviceOrientationEvent={requestPermission:()=>new Promise(resolve=>{grant=resolve;})};
-    for(const method of ['addEventListener','removeEventListener']){
-      const original=w[method].bind(w);
-      w[method]=(name,...args)=>{if(name.startsWith('deviceorientation'))listening[method==='addEventListener'?'add':'delete'](name);return original(name,...args);};
-    }
-    w.eval(source('features/pajang/preview.mjs').replaceAll('export function','function'));
-    button.click();grant('granted');await new Promise(setImmediate);assert.equal(listening.size,2);
-    panel.open=false;panel.dispatchEvent(new w.Event('toggle'));assert.equal(listening.size,0);
-    panel.open=true;button.click();panel.open=false;panel.dispatchEvent(new w.Event('toggle'));
-    panel.open=true;grant('granted');await new Promise(setImmediate);assert.equal(listening.size,0);
-  }finally{dom.window.close();}
-});
 test('member radar releases its sensors, and private views stop polling while hidden',async()=>{
   const program=path.join(root,'features/pajang');
   const esbuild=require(require.resolve('esbuild',{paths:[program]}));
