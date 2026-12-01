@@ -1,5 +1,5 @@
 import {client} from './member.mjs?v=20261127-service-fixes1';
-import '../../note/notifications.js?v=20261127-app-inbox1';
+import '../../note/notifications.js?v=20261201-message-apps1';
 import '../wallet/ju-charge.js?v=20261119-pajang-toolbar1';
 
 // This public toolbar shares the same authenticated client as the member app.

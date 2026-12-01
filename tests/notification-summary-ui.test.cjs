@@ -584,3 +584,45 @@ test('Agit scopes badges, list, fallback and bulk read without querying Park ret
     assert.ok(f.calls.every(call=>call.args.p_app==='agit'));
   }finally{f.close();}
 });
+
+
+test('message reads refresh only their app while shared notification reads still synchronize',async()=>{
+  for(const app of ['agit','park','pajang']){
+    const f=fixture({options:{app}});
+    try{
+      await f.boot();f.calls.length=0;
+      f.respond(()=>({data:{notifications:0,retention:0}}));
+      for(const other of ['agit','park','pajang','legacy'].filter(value=>value!==app)){
+        f.w.dispatchEvent(new f.w.CustomEvent('ojjuda:messages-read',{detail:{app:other}}));
+        f.channels[0].onmessage({data:{type:'read',user:'member-a',app:other}});
+      }
+      await settle();assert.equal(f.calls.length,0);assert.equal(f.broadcasts.length,0);
+      f.w.dispatchEvent(new f.w.CustomEvent('ojjuda:messages-read',{detail:{app}}));
+      await settle();assert.equal(f.calls.length,1);
+      assert.equal(f.broadcasts.at(-1).app,app);
+      f.channels[0].onmessage({data:{type:'read',user:'member-a',app}});
+      await settle();assert.equal(f.calls.length,2);
+      f.channels[0].onmessage({data:{type:'read',user:'member-a'}});
+      await settle();assert.equal(f.calls.length,3,'shared notices remain synchronized across apps');
+      assert.ok(f.calls.every(call=>call.name==='app_notification_summary'&&call.args.p_app===app));
+    }finally{f.close();}
+  }
+});
+
+test('Pajang summary fallback, list and read receipts never call an unscoped RPC',async()=>{
+  const f=fixture({options:{app:'pajang'},handle:(name,args)=>{
+    assert.equal(args.p_app,'pajang');
+    if(name==='app_notification_summary')return missing();
+    if(name==='app_notification_unread_count')return {data:1};
+    if(name==='list_app_notifications')return {data:{items:[],unread_count:1,as_of:'2026-12-01T00:00:00Z'}};
+    if(name==='mark_app_notifications_read')return {data:1};
+    throw Error('unexpected_unscoped_rpc:'+name);
+  }});
+  try{
+    await f.boot();assert.equal(f.badge().text,'1');
+    f.api.open();await settle();f.w.document.getElementById('note-notifications-read-all').click();await settle();
+    assert.ok(f.calls.some(call=>call.name==='app_notification_unread_count'));
+    assert.ok(f.calls.some(call=>call.name==='mark_app_notifications_read'&&call.args.p_before));
+    assert.ok(f.calls.every(call=>call.schema==='public'&&call.args.p_app==='pajang'));
+  }finally{f.close();}
+});
