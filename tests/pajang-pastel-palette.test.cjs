@@ -11,7 +11,7 @@ const root=path.resolve(__dirname,'..');
 const memberCss=fs.readFileSync(path.join(root,'features/pajang/member-v3.css'),'utf8');
 const entryCss=fs.readFileSync(path.join(root,'features/pajang/entry-design.css'),'utf8');
 
-const SHARED=['paper','card','ink','body','sub','faint','line','line2','warm','accent','accent-ink','tint'];
+const SHARED=['paper','card','ink','body','sub','faint','line','line2','warm','accent','accent-strong','accent-ink','tint'];
 
 function tokens(source,startPattern){
   const block=source.match(startPattern);
@@ -51,22 +51,38 @@ test('the ground and the cards stay a pale pastel pair',()=>{
 });
 
 test('the rose accent stays readable as a filled button',()=>{
-  // The sheet stays deliberately airy: the big buttons carry a light pastel rose
-  // with bold white type, so they clear the large-text bar (3:1) and no more.
-  // Every rose that is read as text (links, counters, badges) keeps AA.
+  // The CTA text is 15–16px, so bold weight does not make it large text.
+  // Keep the decorative rose pastel and give normal-sized white text its own ink.
   const button=contrast(member['accent-strong'],member.card);
-  assert.ok(button>=3,'bold white text on a CTA button clears 3:1: '+button.toFixed(2));
+  assert.ok(button>=4.5,'white CTA text clears 4.5:1: '+button.toFixed(2));
   assert.ok(contrast(member['accent-ink'],member.card)>=4.5,'accent ink reaches AA on a card');
   assert.ok(contrast(member.ink,member.tint)>=10,'ink on the rose tint still reads');
   const [r,g,b]=rgb(member.accent);
   assert.ok(r>g&&r>b,'the accent is a rose, not a grey: '+member.accent);
-  assert.ok(luminance(member['accent-strong'])>0.2,'the CTA stays a pastel, not a deep red');
+  assert.ok(luminance(member.accent)>0.2,'the decorative rose stays light');
 });
 
 test('body text keeps a deep plum ink',()=>{
   assert.ok(contrast(member.ink,member.card)>=10,'headings reach AAA on a card');
   assert.ok(contrast(member.body,member.card)>=7,'body text reaches AAA on a card');
   assert.ok(contrast(member.sub,member.card)>=4.5,'secondary text reaches AA on a card');
+});
+
+test('secondary and quiet text stay readable on cards and every season tint',()=>{
+  const themesCss=fs.readFileSync(path.join(root,'app/world/world-themes.css'),'utf8');
+  const seasonTints=[...themesCss.matchAll(/--season-soft:\s*(#[0-9a-fA-F]{6})/g)].map(row=>row[1]);
+  assert.ok(seasonTints.length>=19,'calendar and weather tints are available');
+  const mix=(a,b,weight)=>'#'+rgb(a).map((value,index)=>Math.round(value*weight+rgb(b)[index]*(1-weight)).toString(16).padStart(2,'0')).join('');
+  const surfaces=[member.paper,member.card,member.warm,member.tint,'#E9E1FC','#FBE3EE'];
+  for(const tint of seasonTints){
+    surfaces.push(mix(tint,'#FFF0F7',.22),mix(tint,'#F7F3FE',.16),mix(tint,'#FFFBFE',.09));
+  }
+  for(const ink of ['sub','faint','accent-ink']){
+    for(const surface of surfaces){
+      const ratio=contrast(member[ink],surface);
+      assert.ok(ratio>=4.5,ink+' on '+surface+' clears 4.5:1: '+ratio.toFixed(2));
+    }
+  }
 });
 
 test('the pastel points stay four soft tints, never neon',()=>{

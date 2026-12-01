@@ -7,9 +7,9 @@
 
 .pj3 {
   --pj-paper:#FDF8FF; --pj-card:#FFFFFF;
-  --pj-ink:#3B2C40; --pj-body:#514354; --pj-sub:#7E6F84; --pj-faint:#B8ABB9;
+  --pj-ink:#3B2C40; --pj-body:#514354; --pj-sub:#6C5B73; --pj-faint:#715E77;
   --pj-line:#F4EAF6; --pj-line2:#EBDFF0; --pj-warm:#FDF4F9;
-  --pj-accent:#E87DA5; --pj-accent-strong:#DE6C96; --pj-accent-ink:#B04A76;
+  --pj-accent:#E87DA5; --pj-accent-strong:#B3527B; --pj-accent-ink:#A3436C;
   --pj-tint:#FDEFF6;
   --pj-rose:#F4A7C3; --pj-lavender:#BFAEE8; --pj-sky:#A9CFE8; --pj-mint:#A8DCC6; --pj-peach:#F5C4A8;
   --pj-butter:#F2D9A0;
@@ -20,7 +20,7 @@
   --bg:var(--pj-paper); --surface:var(--pj-card); --surface-2:var(--pj-paper);
   --paper:var(--pj-card); --ink:var(--pj-ink); --ink-2:var(--pj-sub);
   --muted:var(--pj-sub); --line:var(--pj-line);
-  --accent:var(--pj-accent); --accent-ink:var(--pj-accent-ink); --accent-soft:var(--pj-tint);
+  --accent:var(--pj-accent-strong); --accent-ink:var(--pj-accent-ink); --accent-soft:var(--pj-tint);
   --accent-hover:var(--pj-accent-ink); --soft:var(--pj-warm); --hero-bg:var(--pj-paper);
   --purple:var(--pj-accent); --dark:var(--pj-accent-ink); --berry:var(--pj-accent);
   --orange:var(--pj-clay); --sage:var(--pj-sage); --on-accent:#fff;
@@ -92,7 +92,7 @@
 .pj3 .station-nav-icon {position:relative; display:block}
 .pj3 .station-nav-icon i {position:absolute; top:-1px; right:-3px; width:5px; height:5px; border-radius:50%;
   background:var(--pj-clay); box-shadow:0 0 0 2px var(--pj-paper)}
-.pj3 .station-nav a:focus-visible {outline:2px solid var(--pj-accent); outline-offset:2px}
+.pj3 .station-nav a:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
 
 /* ---------- today: question ---------- */
 .pj3 .today-page {display:block}
@@ -121,8 +121,8 @@
 .pj3 .letter-actions .secondary {
   width:100%; min-height:52px; border-radius:14px; font:600 15px/1.3 var(--sans); gap:7px;
 }
-.pj3 .letter-actions .primary {border:1px solid var(--pj-accent); background:var(--pj-accent); color:#fff}
-.pj3 .letter-actions .secondary {border:1px solid var(--pj-accent); background:var(--pj-accent); color:#fff; font-weight:600}
+.pj3 .letter-actions .primary {border:1px solid var(--pj-accent-strong); background:var(--pj-accent-strong); color:#fff}
+.pj3 .letter-actions .secondary {border:1px solid var(--pj-accent-strong); background:var(--pj-accent-strong); color:#fff; font-weight:600}
 .pj3 .letter-actions .secondary:hover, .pj3 .letter-actions .primary:hover {background:var(--pj-accent-ink); border-color:var(--pj-accent-ink)}
 .pj3 .past-questions-open,
 .pj3 .question-suggest,
@@ -164,7 +164,7 @@
 .pj3 .feed-tabs button[aria-selected=true]::after {
   content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--pj-ink);
 }
-.pj3 .feed-tabs button:focus-visible {outline:2px solid var(--pj-accent); outline-offset:2px}
+.pj3 .feed-tabs button:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
 .pj3 .feed-panel {min-width:0}
 
 /* The signal budget rides on the question date line, right aligned. */
@@ -289,7 +289,7 @@
 }
 .pj3 .question-page .question-header, .pj3 .answer-group .question-carousel,
 .pj3 .question-header[data-tone], .pj3 .question-carousel[data-tone] {background-color:transparent; cursor:grab}
-.pj3 .question-controls button {min-width:36px; min-height:36px; color:var(--pj-sub)}
+.pj3 .question-controls button {min-width:44px; min-height:44px; color:var(--pj-sub)}
 .pj3 .question-controls button:hover:not(:disabled) {background:var(--pj-warm)}
 
 .pj3 #answers .cardgrid {display:grid; grid-template-columns:minmax(0,1fr); gap:10px}
@@ -330,7 +330,7 @@
 .pj3 #answers .sendlink svg {width:14px; height:14px; stroke-width:1.7}
 .pj3 #answers .sendlink.issent {color:var(--pj-sub); border-style:dashed; border-color:var(--pj-line2)}
 .pj3 #answers .sendlink:disabled {opacity:.5}
-.pj3 #answers .sendlink:hover:not(:disabled) {border-color:var(--pj-accent); color:var(--pj-accent)}
+.pj3 #answers .sendlink:hover:not(:disabled) {border-color:var(--pj-accent); color:var(--pj-accent-ink)}
 .pj3 #answers .history-more {
   width:100%; min-height:44px; margin-top:4px; border:1px solid var(--pj-line2); border-radius:12px;
   background:transparent; color:var(--pj-sub); font:500 13px/1.4 var(--sans); justify-content:center;
@@ -499,7 +499,7 @@
   border:1px solid var(--pj-line); border-radius:14px; background:var(--pj-warm); padding:12px;
 }
 .pj3 .exchange-chat-request p {color:var(--pj-body); font-size:12.5px}
-.pj3 .exchange-approve {background:var(--pj-accent); border:1px solid var(--pj-accent); color:#fff; border-radius:8px; min-height:36px; padding:0 14px; font-weight:600}
+.pj3 .exchange-approve {background:var(--pj-accent-strong); border:1px solid var(--pj-accent-strong); color:#fff; border-radius:8px; min-height:36px; padding:0 14px; font-weight:600}
 .pj3 .exchange-decline {border:1px solid var(--pj-line2); background:transparent; color:var(--pj-sub); border-radius:8px; min-height:36px; padding:0 14px}
 .pj3 .composer {
   gap:8px; padding:10px 0 calc(10px + env(safe-area-inset-bottom));
@@ -511,7 +511,7 @@
 }
 .pj3 .composer input::placeholder {color:var(--pj-faint)}
 .pj3 .composer button {
-  width:46px; height:46px; border-radius:14px; background:var(--pj-accent); color:#fff; flex:none;
+  width:46px; height:46px; border-radius:14px; background:var(--pj-accent-strong); color:#fff; flex:none;
 }
 .pj3 .composer button:disabled {background:var(--pj-line2)}
 
@@ -598,7 +598,7 @@
 .pj3 .choice {border:1px solid var(--pj-line); border-radius:14px; background:var(--pj-card); box-shadow:none}
 .pj3 .choice:hover {background:var(--pj-warm); border-color:var(--pj-line2)}
 .pj3 .choice em {background:var(--pj-tint); color:var(--pj-accent-ink); border-radius:4px}
-.pj3 .resultart i {background:var(--pj-accent); border:2px solid var(--pj-paper); color:#fff}
+.pj3 .resultart i {background:var(--pj-accent-strong); border:2px solid var(--pj-paper); color:#fff}
 .pj3 .resultart .avatar {border:1px solid var(--pj-line); background:var(--pj-warm)}
 .pj3 dialog.dialog .pj-portrait-open {width:min(100%,200px); margin:2px auto 10px}
 .pj3 dialog.dialog .pj-character-preview {background:var(--pj-warm); box-shadow:inset 0 0 0 1px var(--pj-line)}
@@ -647,8 +647,8 @@
 .pj3 #station .letter-actions > .primary::before,
 .pj3 #station .letter-actions > .secondary::before {display:none}
 .pj3 #station .radar-primary {
-  min-height:48px; justify-content:center; gap:6px; border:1px solid var(--pj-accent); border-radius:14px;
-  background:var(--pj-accent); color:#fff; font:600 14.5px/1.4 var(--sans);
+  min-height:48px; justify-content:center; gap:6px; border:1px solid var(--pj-accent-strong); border-radius:14px;
+  background:var(--pj-accent-strong); color:#fff; font:600 14.5px/1.4 var(--sans);
 }
 .pj3 #station .radar-primary:hover {background:var(--pj-accent-ink); border-color:var(--pj-accent-ink)}
 .pj3 #station .question-answer-link {
@@ -863,7 +863,7 @@
 .pj3 .balance-join {display:grid; gap:14px; margin:4px 0 18px}
 .pj3 .balance-join p {margin:0; color:var(--pj-sub); font:400 13px/1.7 var(--sans); letter-spacing:-.01em}
 .pj3 .balance-join .primary {display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  min-height:52px; border:1px solid var(--pj-accent); border-radius:14px; background:var(--pj-accent);
+  min-height:52px; border:1px solid var(--pj-accent-strong); border-radius:14px; background:var(--pj-accent-strong);
   color:#fff; font:600 15px/1.3 var(--sans)}
 
 /* ---------- feed: 모두의 선택 ---------- */
@@ -895,7 +895,7 @@
    signal link, so a member sees what they left without being asked to act. */
 .pj3 #answers .mycard {background:var(--pj-warm); border-color:var(--pj-line2)}
 .pj3 #answers .mycard .mine-tag {
-  flex:none; padding:1px 5px; border-radius:4px; background:var(--pj-accent); color:#fff;
+  flex:none; padding:1px 5px; border-radius:4px; background:var(--pj-accent-strong); color:#fff;
   font:600 10px/1.6 var(--sans); letter-spacing:.02em;
 }
 .pj3 .feed-next {
@@ -994,7 +994,7 @@
 .pj3 #intros .sendlink svg {width:14px; height:14px; stroke-width:1.7}
 .pj3 #intros .sendlink.issent {color:var(--pj-sub); border-style:dashed; border-color:var(--pj-line2)}
 .pj3 #intros .sendlink:disabled {opacity:.5}
-.pj3 #intros .sendlink:hover:not(:disabled) {border-color:var(--pj-accent); color:var(--pj-accent)}
+.pj3 #intros .sendlink:hover:not(:disabled) {border-color:var(--pj-accent); color:var(--pj-accent-ink)}
 .pj3 #intros .answer-skeleton {border:1px solid var(--pj-line); border-radius:18px; background:var(--pj-card); padding:16px}
 .pj3 #intros .history-more {
   width:100%; min-height:44px; margin-top:10px; border:1px solid var(--pj-line2); border-radius:12px;
@@ -1073,29 +1073,40 @@
 /* The hero above is fixed paper: only this deck of member board, today's choices
    and past days slides sideways, between the two quiet feed tabs and the bottom
    navigation. A finger swipe and the arrows both move one page at a time. */
-.pj3 .today-pager-bar {display:flex; align-items:center; gap:6px; margin:0 0 10px}
+.pj3 .today-pager-bar {display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 10px}
 .pj3 .pager-tabs {
   display:flex; align-items:stretch; gap:2px; flex:1; min-width:0;
   overflow-x:auto; scrollbar-width:none;
 }
 .pj3 .pager-tabs::-webkit-scrollbar {display:none}
 .pj3 .pager-tabs button {
-  flex:none; min-height:38px; padding:0 8px; border:0; border-bottom:2px solid transparent;
+  flex:none; min-height:44px; padding:0 8px; border:0; border-bottom:2px solid transparent;
   background:none; color:var(--pj-sub); font:500 12.5px/1.4 var(--sans);
   letter-spacing:-.02em; white-space:nowrap;
 }
 .pj3 .pager-tabs button[aria-selected=true] {border-bottom-color:var(--pj-ink); color:var(--pj-ink); font-weight:600}
-.pj3 .pager-tabs button:focus-visible {outline:2px solid var(--pj-accent); outline-offset:2px}
+.pj3 .pager-tabs button:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
 .pj3 .pager-tabs .pager-more {
   padding:0 8px 0 10px; color:var(--pj-faint); font:500 12px/1.4 var(--sans);
   border-left:1px solid var(--pj-line); margin-left:2px;
 }
 .pj3 .pager-tabs .pager-more:hover {color:var(--pj-accent-ink)}
 .pj3 .pager-step {
-  flex:none; display:grid; place-items:center; width:36px; height:36px;
+  flex:none; display:grid; place-items:center; width:44px; height:44px;
   border:1px solid var(--pj-line2); border-radius:50%; background:var(--pj-card); color:var(--pj-sub);
 }
 .pj3 .pager-step:disabled {opacity:.3}
+.pj3 .pager-date-picker {
+  display:flex; flex:1 0 100%; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px;
+  width:100%; max-width:100%; margin:0 0 10px; color:var(--pj-sub); font:500 12.5px/1.4 var(--sans);
+}
+.pj3 .today-pager-bar .pager-date-picker {margin:0}
+.pj3 .pager-date-picker input[type=date] {
+  flex:0 1 166px; min-width:0; max-width:100%; min-height:44px; padding:0 10px;
+  border:1px solid var(--pj-line2); border-radius:12px; background:var(--pj-card); color:var(--pj-ink);
+  font:500 16px/1.3 var(--sans);
+}
+.pj3 .pager-date-picker input[type=date]:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
 .pj3 .today-pager {
   display:flex; align-items:flex-start; overflow-x:auto; overflow-y:hidden;
   overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none;
@@ -1144,7 +1155,6 @@
 @media(max-width:480px) {
   .pj3 .today-pager-bar {gap:4px}
   .pj3 .pager-tabs button {padding:0 6px; font-size:12px}
-  .pj3 .pager-step {width:32px; height:32px}
   .pj3 .match-badge {font-size:11px; padding:4px 8px}
 }
 
@@ -1221,11 +1231,11 @@
   color:var(--pj-accent-ink); font:600 12.5px/1.4 var(--sans); justify-content:center; gap:5px}
 .pj3 .pick-day .answercard .sendlink svg {width:14px; height:14px; stroke-width:1.7}
 .pj3 .pick-day .answercard .sendlink.issent {color:var(--pj-sub); border-style:dashed; border-color:var(--pj-line2)}
-.pj3 .pick-day .answercard .sendlink:hover:not(:disabled) {border-color:var(--pj-accent); color:var(--pj-accent)}
+.pj3 .pick-day .answercard .sendlink:hover:not(:disabled) {border-color:var(--pj-accent); color:var(--pj-accent-ink)}
 .pj3 .pick-day .answercard .sendlink:disabled {opacity:.5}
 .pj3 .pick-day .answercard.mycard {background:var(--pj-warm); border-color:var(--pj-line2)}
 .pj3 .pick-day .answercard .mine-tag {
-  flex:none; padding:1px 5px; border-radius:4px; background:var(--pj-accent); color:#fff;
+  flex:none; padding:1px 5px; border-radius:4px; background:var(--pj-accent-strong); color:#fff;
   font:600 10px/1.6 var(--sans); letter-spacing:.02em;
 }
 .pj3 .pick-day .answercard .choice-badge {margin-top:12px}
@@ -1446,9 +1456,9 @@
   border-top:1px solid var(--pj-line);
   background:color-mix(in srgb,var(--pj-paper) 93%,transparent);
 }
-.pj3 .station-nav a[aria-current=page] {background:transparent; color:var(--pj-accent)}
+.pj3 .station-nav a[aria-current=page] {background:transparent; color:var(--pj-accent-ink)}
 .pj3 .station-nav-icon i {background:var(--pj-rose); box-shadow:0 0 0 2px #FFFFFF}
-.pj3 .station-nav a:focus-visible {outline:2px solid var(--pj-accent); outline-offset:2px}
+.pj3 .station-nav a:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
 
 /* the question box, the menu strip and the answers box keep their three tints;
    the corners get a little rounder so they read as pastel cards */
@@ -1601,7 +1611,7 @@
 .pj3 .pajang-option:has(input:checked) {border-color:var(--pj-accent); background:#FFF2F7; outline:1px solid var(--pj-accent); outline-offset:-1px}
 .pj3 .pajang-option input {accent-color:var(--pj-accent)}
 .pj3 .choice em {background:var(--pj-tint); color:var(--pj-accent-ink)}
-.pj3 .resultart i {background:var(--pj-accent); border-color:#FFFFFF}
+.pj3 .resultart i {background:var(--pj-accent-strong); border-color:#FFFFFF}
 .pj3 .radar-alternates button.sel {border-color:var(--pj-accent); color:var(--pj-accent-ink); background:var(--pj-tint)}
 .pj3 .radar-location-setting [role=switch][aria-checked=true]::before {background:var(--pj-accent); border-color:var(--pj-accent)}
 .pj3 .scope-person.picked, .pj3 .radar-scope .scope-person.picked {
@@ -1622,7 +1632,7 @@
 .pj3 .composer button {background:var(--pj-accent-strong); border-radius:16px}
 .pj3 .composer button:disabled {background:var(--pj-line2)}
 .pj3 .chat-exchange-button {border-color:var(--pj-line2); color:var(--pj-accent-ink)}
-.pj3 .exchange-approve {background:var(--pj-accent); border-color:var(--pj-accent)}
+.pj3 .exchange-approve {background:var(--pj-accent-strong); border-color:var(--pj-accent-strong)}
 
 /* gender dots keep their meaning, in a softer tint */
 .pj3 [data-gender-tone=male], .pj3 .answer-gender.male {--pajang-gender-tone:#A9CFE8}
@@ -1642,7 +1652,7 @@
   margin:clamp(44px,16vh,120px) auto; padding:26px 22px;
   border:1px solid var(--pj-line); border-radius:22px; background:var(--pj-card);
   color:var(--pj-body); text-align:center;
-  --accent:var(--pj-accent); --accent-ink:var(--pj-accent-ink); --accent-soft:var(--pj-tint);
+  --accent:var(--pj-accent-strong); --accent-ink:var(--pj-accent-ink); --accent-soft:var(--pj-tint);
   --accent-hover:var(--pj-accent-ink); --surface:var(--pj-card); --surface-2:var(--pj-warm);
   --line:var(--pj-line); --on-accent:#fff;
 }

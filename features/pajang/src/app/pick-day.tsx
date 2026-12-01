@@ -40,6 +40,8 @@ export type PickPage = {
   choices:{index:number;count:number}[]; questions:PickWindow[]|{slot:"am"|"pm";question:string}[]; windows?:PickWindow[];
   total:number; offset:number; next:number|null; items:PickItem[];
 };
+const itemKind=(item:PickItem)=>item.kind??(typeof item.body==="string"?"question":"balance");
+const itemKey=(item:PickItem)=>[item.id,item.slot??"",itemKind(item)].join("/");
 
 const WEEK=["일","월","화","수","목","금","토"];
 export const stamp=(day:string)=>day.replaceAll("-",".");
@@ -108,59 +110,71 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
   const [moreBusy,setMoreBusy]=useState(false);
   const request=useRef(0);
   const pageRef=useRef<PickPage|null>(null);
+  const reload=useRef<()=>void>(()=>{}),loadMore=useRef<()=>void>(()=>{});
+  const people=useRef(onPeople);people.current=onPeople;
+  const loadedScope=useRef("");
+  const owner=station.me?.id??"";
 
   useEffect(()=>{
     // A day is read when its page comes into view, so a year of pages never
-    // fetches all at once.
-    if(!active) return;
-    let closed=false;
+    // fetches all at once. All requests for this filter share one lifetime:
+    // a late "more" response cannot replace the next filter or another day.
+    let closed=false,inFlight=false;
     const current=++request.current;
     const args={p_day:day.day,p_slot:slot??null,p_gender:gender,p_side:side,p_order:order,p_offset:0};
-    setPending(true);
-    void rpc<PickPage>("pajang_pick_day",args)
-      .then(next=>{
-        if(closed||current!==request.current) return;
-        pageRef.current=next;setPage(next);onPeople(next.items);setError("");
-      }).catch(cause=>{
-        if(closed||current!==request.current) return;
-        pageRef.current=null;setPage(null);onPeople([]);
-        setError(message(cause,"이 날의 답변을 불러오지 못했어요."));
-      }).finally(()=>{
-        if(!closed&&current===request.current) setPending(false);
-      });
-    const stop=pollWhileVisible(()=>{
-      if(!active) return;
-      void rpc<PickPage>("pajang_pick_day",args)
-        .then(next=>{if(!closed&&current===request.current&&document&&!document.hidden){pageRef.current=next;setPage(next);}})
-        .catch(()=>{});
-    },60000);
-    return ()=>{closed=true;stop();};
-  },[active,day.day,gender,order,side,slot]);
-
-  async function more(){
-    const before=pageRef.current;
-    if(!before||before.next==null||moreBusy) return;
-    setMoreBusy(true);
-    try{
-      const next=await rpc<PickPage>("pajang_pick_day",{p_day:day.day,p_slot:slot??null,p_gender:gender,
-        p_side:side,p_order:order,p_offset:before.next});
-      const rows={...next,items:[...before.items,...next.items]};
-      pageRef.current=rows;setPage(rows);onPeople(rows.items);setError("");
-    }catch(cause){
-      setError(message(cause,"더 불러오지 못했어요."));
-    }finally{
-      setMoreBusy(false);
+    const scope=[owner,day.day,slot??"",gender,side,order].join("/");
+    if(loadedScope.current!==scope){
+      loadedScope.current=scope;
+      pageRef.current=null;setPage(null);setError("");
+      if(active)people.current([]);
     }
-  }
+    setPending(false);setMoreBusy(false);
+    async function read(append=false,background=false){
+      const before=pageRef.current;
+      if(!active||closed||inFlight||(append&&before?.next==null))return;
+      inFlight=true;
+      if(append)setMoreBusy(true);else setPending(true);
+      try{
+        const next=await rpc<PickPage>("pajang_pick_day",{...args,p_offset:append?before!.next:0});
+        if(closed||current!==request.current)return;
+        // A moving feed can repeat a row between pages. Keep one card per
+        // member/window/kind without merging that member's two kinds together.
+        const items=append?[...new Map<string,PickItem>([...before!.items,...next.items].map(item=>[itemKey(item),item])).values()]:next.items;
+        const rows={...next,items};
+        pageRef.current=rows;setPage(rows);people.current(rows.items);setError("");
+      }catch(cause){
+        if(closed||current!==request.current||background)return;
+        if(!append){pageRef.current=null;setPage(null);people.current([]);}
+        setError(message(cause,append?"더 불러오지 못했어요.":"이 날의 답변을 불러오지 못했어요."));
+      }finally{
+        inFlight=false;
+        if(!closed&&current===request.current){setPending(false);setMoreBusy(false);}
+      }
+    }
+    reload.current=()=>void read();loadMore.current=()=>void read(true);
+    if(active)void read();
+    const stop=pollWhileVisible(()=>void read(false,true),60000);
+    return ()=>{closed=true;stop();};
+  },[active,owner,day.day,gender,order,side,slot]);
 
-  const windows=(page?.windows??day.windows??[]) as PickWindow[];
+  // The day list includes per-window count/mine, while older detail RPCs
+  // return only the question. Merge by slot AND kind so mixed days keep both.
+  const windows=(page?.windows??day.windows??[]).map(item=>{
+    const listed=day.windows?.find(candidate=>candidate.slot===item.slot&&candidate.kind===item.kind);
+    const own=page?.items.find(row=>row.own&&row.slot===item.slot&&itemKind(row)===item.kind);
+    const mine={...listed?.mine,...item.mine};
+    if(own){
+      if(item.kind==="question"){mine.answered=true;mine.body=own.body;}
+      else{mine.choice=own.choice;mine.skipped=false;mine.reason=own.reason;}
+    }
+    return {...listed,...item,count:item.count??listed?.count,mine};
+  }) as PickWindow[];
   const balanceWindow=windows.find(item=>item.kind==="balance");
   const bundled=balanceWindow?.questionIndex?byIndex.get(balanceWindow.questionIndex):undefined;
   const mine=day.mine?.choice??balanceWindow?.mine?.choice??null;
   const voted=mine!==null&&mine!==undefined&&!day.mine?.skipped;
   const tally=page?.choices?.length?page.choices:day.choices;
   const total=page?.total??day.answers;
-  const canSignal=windows.every(item=>item.kind!=="balance")||mine!==null;
   const headQuestion=(item:PickWindow)=>item.question||byIndex.get(item.questionIndex??0)?.prompt||"";
   const choiceLabel=(index:number)=>bundled?.choices?.[index]??`선택 ${letter(index)}`;
   const countOf=(item:PickWindow)=>item.count??(windows.length===1?total:undefined);
@@ -200,15 +214,16 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
           disabled={value!=="all"&&!voted} title={value!=="all"&&!voted?"그날 선택을 남긴 회원만 나눠 볼 수 있어요":undefined}
           onClick={()=>setSide(value)}>{label}</button>)}
     </div>:null}
-    {error?<p className="notice" role="alert">{error}<button type="button" onClick={()=>setOrder(value=>value)}>다시 시도</button></p>:null}
+    {error?<p className="notice" role="alert">{error}<button type="button" disabled={pending||moreBusy} onClick={()=>reload.current()}>다시 시도</button></p>:null}
     {pending&&!page?<div className="cardgrid" aria-busy="true">
       {[0,1,2].map(index=><div className="answer-skeleton" key={index} aria-hidden="true"><i/><i/><i/><i/></div>)}
     </div>:null}
     {!!page?.items.length&&<div className="cardgrid deck-cards" aria-busy={moreBusy}>
       {page.items.map(item=>{
         const matched=item.sent&&item.received;
-        const kind=item.kind??(item.body!==undefined?"question":"balance");
-        return <article key={item.id+"/"+(item.slot??"")}
+        const kind=itemKind(item);
+        const canSignal=kind==="question"||mine!==null;
+        return <article key={day.day+"/"+itemKey(item)}
           className={"answercard "+(kind==="balance"?"choicecard":"textcard")+(item.own?" mycard":"")}>
           <button type="button" className="person" onClick={()=>onProfile(item,day)}>
             <CharacterPortrait id={item.avatarId} gender={item.gender}/>
@@ -242,8 +257,8 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
         :side==="same"?"아직 나와 같은 선택을 한 사람이 없어요":"아직 다른 선택을 한 사람이 없어요"}</h3>
       {side==="all"?<p>지난 질문은 그날 답한 회원에게만 이어서 보여요. 다른 날 질문은 위에서 옆으로 넘겨 볼 수 있어요.</p>:null}
     </div>:null}
-    {page?.next!=null?<button type="button" className="secondary history-more" disabled={moreBusy}
-      onClick={()=>void more()}>더 보기<I n="chevron" s={16}/></button>:null}
+    {page?.next!=null?<button type="button" className="secondary history-more" disabled={pending||moreBusy}
+      onClick={()=>loadMore.current()}>더 보기<I n="chevron" s={16}/></button>:null}
     <p className="balance-foot">만 19세 이상 파장 회원만 볼 수 있어요. 지난 질문은 최근 1년까지 남아 있어요.</p>
   </section>;
 }

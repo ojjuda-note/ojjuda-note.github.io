@@ -38,8 +38,8 @@ async function fixture(t,options={}){
   w.OjjudaLocation={acceptPreference(){},subscribe(){return ()=>{};}};
   w.pajangArt={};
   const me={id:'pajang-me',name:'보리',region:'서울특별시',interest:'book',avatarId:101,gender:'male'};
-  const state={day:options.day??'2026-11-30',slot:'pm',nextAt:new Date(Date.now()+3600000).toISOString(),
-    question:{id:1,q:['오늘의 질문']},me,people:[],signals:[],messages:[],authenticated:true,
+  const state={day:options.day??'2026-11-30',slot:options.slot??'pm',nextAt:new Date(Date.now()+3600000).toISOString(),
+    question:options.question??{id:1,q:['오늘의 질문']},me,people:[],signals:[],messages:[],authenticated:true,
     remaining:2,freeRemaining:2,paidRemaining:0,purchasingEnabled:true,
     locationEnabled:false,locationVersion:0,radarOn:false};
   const matched={
@@ -61,6 +61,8 @@ async function fixture(t,options={}){
       onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
     rpc(name,args){
       calls.push({name,args:clone(args??{})});
+      const overridden=options.rpc?.(name,args,state);
+      if(overridden!==undefined)return Promise.resolve(overridden);
       let payload;
       if(name==='pajang_member')payload=state;
       else if(name==='pajang_balance_day')payload={day:state.day,questionIndex:2,today:state.day,
