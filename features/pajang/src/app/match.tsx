@@ -9,12 +9,10 @@ import {I} from "./icons";
 // and the profile sheet: the share of the days both of us answered the balance
 // with the same side. A pair with no answered day in common has no percentage,
 // so the badge quietly stays away instead of inventing 0%.
-export function MatchBadge({percent,common,quiet=false}:{percent:number|null|undefined;common?:number}){
+export function MatchBadge({percent,quiet=false}:{percent:number|null|undefined;quiet?:boolean}){
   if(percent===null||percent===undefined) return null;
-  const count=common??0;
-  return <span className={"match-badge"+(quiet?" quiet":"")} title={count?`함께 답한 질문 ${count}개 기준`:"가치관 궁합"}>
+  return <span className={"match-badge"+(quiet?" quiet":"")} title="가치관 궁합">
     <I n="heart" s={12}/><span>가치관 <b>{percent}%</b> 일치</span>
-    <em>{count}문항</em>
   </span>;
 }
 
@@ -29,14 +27,13 @@ export type MatchPerson = {
 };
 type Board = {day:string; windowDays:number; items:MatchPerson[]; total:number; next:number|null};
 
-export function MatchSummary({value}:{value:Pick<MatchPerson,"combinedScore"|"answerCommon"|"answerSame"|"commonTests">}){
-  if(!Number.isFinite(value.combinedScore)&&!value.answerCommon&&!value.commonTests)return null;
+export function MatchSummary({value}:{value:Pick<MatchPerson,"combinedScore"|"commonTests">}){
+  if(!Number.isFinite(value.combinedScore)&&!value.commonTests)return null;
   return <div className="match-line assessment-combined" aria-label="매칭 결과">
     {Number.isFinite(value.combinedScore)&&<div className="assessment-combined-score"><span>매칭</span><strong>{Math.round(value.combinedScore!)}<small>점</small></strong></div>}
-    <div className="assessment-combined-details">
-      {!!value.answerCommon&&<span>답변 <b>{value.answerSame??0}</b>개 일치<small> / {value.answerCommon}개</small></span>}
-      {!!value.commonTests&&<span>성향검사 <b>{value.commonTests}</b>개 비교</span>}
-    </div>
+    {!!value.commonTests&&<div className="assessment-combined-details">
+      <span>성향검사 <b>{value.commonTests}</b>개 비교</span>
+    </div>}
   </div>;
 }
 

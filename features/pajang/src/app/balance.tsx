@@ -427,7 +427,7 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
           </button>
           <span className={"choice-badge"+(mine===item.choice?" same":"")}>
             <em>{letter(item.choice)}</em>{label}</span>
-          {item.match!=null?<div className="match-line"><MatchBadge percent={item.match} common={item.matchCommon}/></div>:null}
+          {item.match!=null?<div className="match-line"><MatchBadge percent={item.match}/></div>:null}
           {item.reason?<p className="quote">{item.reason}</p>:<p className="quote quiet">속마음은 남기지 않았어요.</p>}
           <div className="answer-foot">
             <div className="answer-intents"/>
