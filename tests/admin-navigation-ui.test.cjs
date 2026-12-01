@@ -130,7 +130,7 @@ async function checkServiceLayout(context) {
         from: () => ({select: () => ({eq: () => ({maybeSingle: async () => ({data:{user_id:user.id}})})})}),
         schema() { return this; },
         rpc: async name => ({data: name === 'is_note_moderator' ? true :
-          name === 'admin_pajang_answers' ? {items:[],total_count:0} : []})
+          name === 'admin_pajang_answers_with_choices' ? {items:[],total_count:0} : []})
       })};
     `
   }));

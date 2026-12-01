@@ -27,7 +27,8 @@ export type BalanceDay = {
 };
 export type BalanceFeedItem = BalancePerson & {choice:number; reason:string; at:string;
   match?:number|null; matchCommon?:number};
-type Feed = {day:string; slot:Slot; questionIndex:number; mine:{choice?:number|null}; items:BalanceFeedItem[]; total:number; next:number|null};
+type Feed = {day:string; slot:Slot; questionIndex:number; question?:BalanceQuestion; mine:{choice?:number|null}; items:BalanceFeedItem[]; total:number; next:number|null};
+type FeedMeta = Omit<Feed,"items">;
 export type Side = "all"|"same"|"other";
 
 const questions=catalogue as Question[];
@@ -140,6 +141,10 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
   const question:BalanceQuestion|undefined=data?.question??(bundled?{
     index:bundled.index,kind:bundled.kind,category:bundled.category,prompt:bundled.prompt,choices:bundled.choices}:undefined);
   const choices=question?.choices??[];
+  // The bundled interpretation belongs to its original wording and choice
+  // order. An administrator's revised question must not inherit that reading.
+  const notes=question&&bundled&&question.prompt===bundled.prompt&&choices.length===bundled.choices.length
+    &&choices.every((choice,index)=>choice===bundled.choices[index])?bundled.notes:undefined;
   const total=data?.total??0;
   const mine=data?.mine?.choice??null;
   const voted=mine!==null&&mine!==undefined;
@@ -189,8 +194,8 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
                 </div>;
               })}
             </div>
-            {bundled?.notes&&voted&&bundled.notes[mine]?
-              <p className="balance-read"><span>{letter(mine)}를 고른 사람</span>{bundled.notes[mine]}</p>:null}
+            {notes&&voted&&notes[mine]?
+              <p className="balance-read"><span>{letter(mine)}를 고른 사람</span>{notes[mine]}</p>:null}
             {voted?<div className="balance-follow">
               <form className="balance-reason" onSubmit={event=>{event.preventDefault();void record(mine,false,reason);}}>
                 <label className="pajang-screen-reader" htmlFor="balance-reason">한 줄 속마음</label>
@@ -317,10 +322,11 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
   const [gender,setGender]=useState<Gender>("all");
   const [order,setOrder]=useState<"latest"|"local"|"match">("latest");
   const [items,setItems]=useState<BalanceFeedItem[]>([]);
-  const [meta,setMeta]=useState<{day:string;slot:Slot;questionIndex:number;mine:{choice?:number|null};total:number;next:number|null}|null>(null);
+  const [meta,setMeta]=useState<FeedMeta|null>(null);
   // My own row is never listed by the feed. The day's payload tells whether I
   // voted and what I wrote, so the deck can keep my card on top of my own page.
   const [mineRow,setMineRow]=useState<BalanceChoice|null>(null);
+  const [dayQuestion,setDayQuestion]=useState<{day:string;slot:Slot;question:BalanceQuestion}|null>(null);
   const [pending,setPending]=useState(false);
   const [error,setError]=useState("");
   const request=useRef(0);
@@ -341,7 +347,7 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
           const rows=append?[...itemsRef.current,...next.items]:next.items;
           itemsRef.current=rows;
           setItems(rows);onPeople(rows);
-          setMeta(next as unknown as {day:string;slot:Slot;questionIndex:number;mine:{choice?:number|null};total:number;next:number|null});
+          setMeta(next as FeedMeta);
           setError("");
         }).catch(cause=>{
           if(closed||current!==request.current) return;
@@ -355,6 +361,7 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
       void rpc<BalanceDay>("pajang_balance_day",{p_day:targetDay,p_slot:windowSlot}).then(next=>{
         if(closed||current!==request.current) return;
         setMineRow(next.mine??null);
+        setDayQuestion(next.question?{day:targetDay,slot:windowSlot,question:next.question}:null);
       }).catch(()=>{});
     }
     reload.current=()=>{read(false);readMine();};
@@ -364,7 +371,7 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
   },[active,gender,side,order,revision,targetDay,windowSlot,isToday]);
 
   const bundled=meta?byIndex.get(meta.questionIndex):undefined;
-  const question=bundled;
+  const question=meta?.question??(dayQuestion?.day===targetDay&&dayQuestion.slot===windowSlot?dayQuestion.question:undefined)??bundled;
   const mine=mineRow?.choice??meta?.mine?.choice??null;
   const myVote=mine!==null&&mine!==undefined&&!mineRow?.skipped;
   // 내 선택 stays on top of my own page: never under 다른 선택, and never when
@@ -459,7 +466,7 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
               "pajang_pick_day",{p_day:targetDay,p_slot:windowSlot,p_gender:gender,p_side:side,p_order:order,p_offset:offset}))
           .then(next=>{
             const rows=[...itemsRef.current,...next.items];
-            itemsRef.current=rows;setItems(rows);onPeople(rows);setMeta(next as unknown as {day:string;slot:Slot;questionIndex:number;mine:{choice?:number|null};total:number;next:number|null});
+            itemsRef.current=rows;setItems(rows);onPeople(rows);setMeta(next as FeedMeta);
           })
           .catch(cause=>setError(message(cause,"더 불러오지 못했어요.")));}}>
       더 보기<I n="chevron" s={16}/></button>}

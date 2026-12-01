@@ -11,6 +11,8 @@ const at = Date.parse('2026-11-19T03:00:00Z');
 const clone = value => JSON.parse(JSON.stringify(value));
 const answer = (overrides = {}) => ({person:first,day:'2026-11-19',slot:'am',name:'도담',question:'오늘 함께 하고 싶은 일은?',body:'책을 읽어요.',
   at,archived:false,publication_window_days:30,hidden:false,hidden_at:null,reason:'',...overrides});
+const balance = (overrides = {}) => answer({content_kind:'balance',question_index:1,choice:2,choice_label:'산책하기',
+  body:'천천히 이야기하고 싶어요.',archived:true,publication_window_days:365,...overrides});
 const message = (index = 1, overrides = {}) => ({id:'20000000-0000-4000-8000-' + String(index).padStart(12,'0'),
   src:index % 2 ? first : second,dst:index % 2 ? second : first,body:'메시지 ' + index,at:at-index,
   hidden:false,hidden_at:null,reason:'',...overrides});
@@ -23,9 +25,9 @@ async function fixture({view='answers',initialState=null,answers=[answer()],mess
   let current = true, authChanged = null, changed = 0, unsubscribed = 0;
   const calls = [], reads = [], data = {answers:clone(answers),messages:clone(messages)};
   const defaultReply = (rpc,args) => {
-    if (rpc === 'admin_pajang_answers') {
+    if (rpc === 'admin_pajang_answers_with_choices') {
       const rows = data.answers.filter(row => (args.p_status === 'all' || row.hidden === (args.p_status === 'hidden'))
-        && (!args.p_query || [row.name,row.body,row.person].join(' ').includes(args.p_query)));
+        && (!args.p_query || [row.name,row.body,row.person,row.choice_label].join(' ').includes(args.p_query)));
       return {data:{items:clone(rows.slice(args.p_offset,args.p_offset+args.p_limit)),total_count:rows.length}};
     }
     if (rpc === 'admin_pajang_chats') return {data:{items:[{first_person:first,second_person:second,first_name:'도담',second_name:'소담',
@@ -33,7 +35,8 @@ async function fixture({view='answers',initialState=null,answers=[answer()],mess
     if (rpc === 'admin_pajang_chat_messages') return {data:{items:clone(data.messages.slice(args.p_offset,args.p_offset+args.p_limit)),total_count:data.messages.length,
       first_person:first,second_person:second,first_name:'도담',second_name:'소담'}};
     if (rpc === 'admin_pajang_moderate') {
-      const row = args.p_kind === 'answer' ? data.answers.find(row => row.person === args.p_person && row.day === args.p_day && row.slot === args.p_slot)
+      const row = ['answer','balance'].includes(args.p_kind) ? data.answers.find(row => row.person === args.p_person && row.day === args.p_day && row.slot === args.p_slot
+        && (row.content_kind === 'balance' ? 'balance' : 'answer') === args.p_kind)
         : data.messages.find(row => row.id === args.p_message_id);
       assert.ok(row,'moderation selects an existing synthetic record');
       row.hidden = args.p_action === 'hide'; row.hidden_at = row.hidden ? new Date(at).toISOString() : null; row.reason = row.hidden ? args.p_reason : '';
@@ -71,7 +74,7 @@ test('answer search, visibility filters and paging send bounded server queries',
     name:index === 33 ? '찾을회원' : '회원 ' + index,hidden:index === 33,hidden_at:index === 33 ? new Date(at).toISOString() : null,reason:index === 33 ? '검토 중' : ''}));
   const f = await fixture({answers});
   try {
-    assert.deepEqual(f.calls[0],{rpc:'admin_pajang_answers',args:{p_query:'',p_status:'all',p_limit:30,p_offset:0}});
+    assert.deepEqual(f.calls[0],{rpc:'admin_pajang_answers_with_choices',args:{p_query:'',p_status:'all',p_limit:30,p_offset:0}});
     assert.equal(f.container.querySelectorAll('[data-kind="answer"]').length,30);
     f.button('다음').click(); await f.settle();
     assert.equal(f.calls.at(-1).args.p_offset,30);
@@ -106,7 +109,7 @@ test('hiding requires a reason, prevents duplicate writes, retains failures and 
     assert.equal(f.button('취소').disabled,true);
     assert.equal(f.calls.filter(call => call.rpc === 'admin_pajang_moderate').length,1);
     assert.deepEqual(f.calls.at(-1).args,{p_kind:'answer',p_action:'hide',p_person:first,p_day:'2026-11-19',p_slot:'am',p_message_id:null,p_reason:'운영 정책 위반 확인'});
-    await f.api.refresh(); assert.equal(f.calls.filter(call => call.rpc === 'admin_pajang_answers').length,1,'refresh does not overlap a write');
+    await f.api.refresh(); assert.equal(f.calls.filter(call => call.rpc === 'admin_pajang_answers_with_choices').length,1,'refresh does not overlap a write');
     write.resolve({error:{code:'XX000',message:'temporary fixture failure'}}); await f.settle();
     assert.equal(f.api.canLeave(),true);
     assert.equal(f.select('.apm-badge').textContent,'숨김 아님','a failed hide never changes the visible state');
@@ -187,7 +190,7 @@ test('Back releases a delayed thread request without repainting its content', as
 test('current ownership and auth events clear prior content and ignore late read/write results', async () => {
   for (const writing of [false,true]) {
     const pending = deferred();
-    const f = await fixture({handler:rpc => rpc === (writing ? 'admin_pajang_moderate' : 'admin_pajang_answers') ? pending.promise : undefined});
+    const f = await fixture({handler:rpc => rpc === (writing ? 'admin_pajang_moderate' : 'admin_pajang_answers_with_choices') ? pending.promise : undefined});
     try {
       if (writing) {f.select('[data-moderate="hide"]').click();f.select('[name="reason"]').value='원래 계정의 사유';f.submit(f.select('.apm-edit'));await f.settle();}
       f.setOwner(second); f.auth(second);
@@ -248,4 +251,63 @@ test('untrusted original text is rendered literally and restoring navigation nev
     restored.button('대화 목록으로').click();await restored.settle();
     assert.equal(restored.calls.at(-1).args.p_status,'hidden');
   } finally {restored.close();}
+});
+
+test('choice responses show the choice and reason and hide or restore only their own content kind', async () => {
+  const f = await fixture({answers:[answer(),balance()]});
+  try {
+    assert.equal(f.container.querySelectorAll('[data-kind="answer"]').length,1);
+    let card = f.select('[data-kind="balance"]');
+    assert.match(card.querySelector('.apm-round').textContent,/선택 질문/);
+    assert.equal(card.querySelector('.apm-choice').textContent,'선택: 산책하기');
+    assert.equal(card.querySelector('.apm-content-label').textContent,'이유');
+    assert.equal(card.querySelector('.apm-body').textContent,'천천히 이야기하고 싶어요.');
+    card.querySelector('[data-moderate="hide"]').click();
+    f.select('[name="reason"]').value='운영 정책 확인'; f.submit(f.select('.apm-edit')); await f.settle();
+    const write = f.calls.find(call=>call.rpc==='admin_pajang_moderate');
+    assert.deepEqual(write.args,{p_kind:'balance',p_action:'hide',p_person:first,p_day:'2026-11-19',p_slot:'am',p_message_id:null,p_reason:'운영 정책 확인'});
+    assert.equal(f.data.answers[0].hidden,false,'a legacy answer at the same person/day/slot remains visible');
+    assert.equal(f.data.answers[1].hidden,true);
+    card = f.select('[data-kind="balance"]');
+    assert.equal(card.querySelector('[data-moderate="restore"]').textContent,'선택 응답 복구');
+    card.querySelector('[data-moderate="restore"]').click();
+    f.select('[name="reason"]').value='검토 후 복구'; f.submit(f.select('.apm-edit')); await f.settle();
+    assert.equal(f.data.answers[1].hidden,false);
+    assert.equal(f.data.answers[1].body,'천천히 이야기하고 싶어요.');
+    assert.equal(f.data.answers[1].choice_label,'산책하기');
+    assert.equal(f.calls.filter(call=>call.rpc==='admin_pajang_moderate').at(-1).args.p_kind,'balance');
+  } finally {f.close();}
+});
+
+test('choice text is literal, empty reasons remain readable and invalid choice records fail closed', async () => {
+  const payload = '<img src=x onerror="window.executed=true">';
+  const f = await fixture({answers:[balance({choice_label:payload,body:''})]});
+  try {
+    assert.equal(f.select('.apm-choice').textContent,'선택: '+payload);
+    assert.equal(f.select('.apm-body').textContent,'남긴 이유가 없어요.');
+    assert.equal(f.container.querySelector('img,script,iframe'),null);
+    assert.equal(f.w.executed,undefined);
+  } finally {f.close();}
+  for (const item of [balance({choice_label:null}),balance({question_index:0}),balance({content_kind:'unknown'})]) {
+    const invalid = await fixture({answers:[item]});
+    try {
+      assert.equal(invalid.select('.apm-card'),null);
+      assert.match(invalid.select('.apm-status').textContent,/불러오지 못했어요/);
+    } finally {invalid.close();}
+  }
+});
+
+test('late choice moderation cannot update or restore a previous administrator screen', async () => {
+  const pending = deferred();
+  const f = await fixture({answers:[balance()],handler:rpc=>rpc==='admin_pajang_moderate'?pending.promise:undefined});
+  try {
+    f.select('[data-moderate="hide"]').click();
+    f.select('[name="reason"]').value='이전 관리자의 검토'; f.submit(f.select('.apm-edit')); await f.settle();
+    f.setOwner(second); f.auth(second);
+    pending.resolve({data:{ok:true,kind:'balance',hidden:true}}); await f.settle();
+    assert.equal(f.select('[data-kind="balance"]'),null);
+    assert.equal(f.changed(),0);
+    assert.match(f.container.textContent,/관리자 권한/);
+    assert.equal(f.api.hasDraft(),false);
+  } finally {f.close();}
 });

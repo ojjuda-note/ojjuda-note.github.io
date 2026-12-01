@@ -16,9 +16,12 @@
   };
   const moderation = row => typeof row.hidden === 'boolean' && typeof row.reason === 'string'
     && (row.hidden ? typeof row.hidden_at === 'string' && Number.isFinite(Date.parse(row.hidden_at)) : row.hidden_at === null);
+  const balance = row => row.content_kind === 'balance';
   const answer = row => row && id(row.person) && day(row.day) && ['am','pm'].includes(row.slot)
     && nullableText(row.name) && nullableText(row.question) && typeof row.body === 'string' && timestamp(row.at)
-    && typeof row.archived === 'boolean' && [30,365].includes(row.publication_window_days) && moderation(row);
+    && typeof row.archived === 'boolean' && [30,365].includes(row.publication_window_days) && moderation(row)
+    && [undefined,'question','balance'].includes(row.content_kind)
+    && (!balance(row) || typeof row.choice_label === 'string' && count(row.question_index) && row.question_index>=1 && row.question_index<=365);
   const room = row => row && id(row.first_person) && id(row.second_person) && row.first_person !== row.second_person
     && nullableText(row.first_name) && nullableText(row.second_name) && count(row.message_count) && row.message_count > 0
     && count(row.hidden_count) && row.hidden_count <= row.message_count && timestamp(row.last_at);
@@ -80,7 +83,7 @@
     const form = el('form','apm-filters'); form.setAttribute('aria-label',title + ' 조회 조건');
     const queryLabel = el('label','apm-query'), queryInput = el('input');
     queryInput.type = 'search'; queryInput.name = 'query'; queryInput.maxLength = 100; queryInput.value = query; queryInput.autocomplete = 'off';
-    queryInput.placeholder = view === 'answers' ? '닉네임 또는 답변 내용' : '참여자 닉네임 또는 메시지 내용';
+    queryInput.placeholder = view === 'answers' ? '닉네임, 답변, 선택 또는 이유' : '참여자 닉네임 또는 메시지 내용';
     queryLabel.append(el('span','',view === 'answers' ? '답변 찾기' : '대화 찾기'),queryInput);
     const statusLabel = el('label'), statusInput = el('select'); statusInput.name = 'status';
     for (const [value,label] of Object.entries(STATUSES)) {const option = el('option','',label); option.value = value; statusInput.append(option);}
@@ -127,19 +130,22 @@
         const note = el('div','apm-moderation-note');
         note.append(el('p','','숨김 사유: ' + row.reason),time(Date.parse(row.hidden_at))); article.append(note);
       }
-      const action = row.hidden ? 'restore' : 'hide', label = kind === 'answer' ? '답변' : '메시지';
+      const action = row.hidden ? 'restore' : 'hide', label = kind === 'balance' ? '선택 응답' : kind === 'answer' ? '답변' : '메시지';
       const trigger = control(label + (row.hidden ? ' 복구' : ' 숨기기'),() => openEditor(article,row,kind,action,trigger));
       trigger.dataset.moderate = action; trigger.setAttribute('aria-expanded','false'); article.append(trigger);
     }
     function renderAnswers(items) {
       list.setAttribute('aria-label','파장 답변');
       for (const row of items) {
-        const article = el('li','apm-card'); article.dataset.kind = 'answer';
+        const kind = balance(row) ? 'balance' : 'answer';
+        const article = el('li','apm-card'); article.dataset.kind = kind;
         const header = el('div','apm-card-header'); header.append(el('strong','',displayName(row.name)),time(row.at));
-        article.append(header,el('p','apm-round',row.day + (row.slot === 'am' ? ' 오전' : ' 오후')),
-          el('h4','apm-question',row.question || '질문 정보 없음'),el('p','apm-body',row.body),
-          identifiers([['회원',row.person],['회차',row.day + ' ' + row.slot]]));
-        addModeration(article,row,'answer'); list.append(article);
+        article.append(header,el('p','apm-round',row.day + (row.slot === 'am' ? ' 오전' : ' 오후')+' · '+(balance(row) ? '선택 질문' : '일반 질문')),
+          el('h4','apm-question',row.question || '질문 정보 없음'));
+        if (balance(row)) article.append(el('p','apm-choice','선택: '+row.choice_label),el('p','apm-content-label','이유'));
+        article.append(el('p','apm-body',row.body || (balance(row) ? '남긴 이유가 없어요.' : '')),
+          identifiers([['회원',row.person],['회차',row.day + ' ' + row.slot],...(balance(row) ? [['질문',String(row.question_index)]] : [])]));
+        addModeration(article,row,kind); list.append(article);
       }
     }
     function renderRooms(items) {
@@ -178,7 +184,7 @@
       if (!ensureAccess() || mutating) return;
       closeEditor(); abortRead(); readController = new AbortController();
       const version = ++generation, currentThread = thread && {...thread}, size = currentThread ? MESSAGE_SIZE : PAGE_SIZE, currentOffset = currentThread ? messageOffset : offset;
-      const rpcName = currentThread ? 'admin_pajang_chat_messages' : view === 'chats' ? 'admin_pajang_chats' : 'admin_pajang_answers';
+      const rpcName = currentThread ? 'admin_pajang_chat_messages' : view === 'chats' ? 'admin_pajang_chats' : 'admin_pajang_answers_with_choices';
       const args = currentThread ? {p_first:currentThread.first_person,p_second:currentThread.second_person,p_limit:size,p_offset:currentOffset}
         : {p_query:query,p_status:statusFilter,p_limit:size,p_offset:currentOffset};
       loading = true; list.replaceChildren(); pager.replaceChildren(); pageControls = []; controls();
@@ -225,8 +231,9 @@
       const reason = edit.input.value.trim(), length = Array.from(reason).length;
       if (length < 2 || length > 200) {edit.error.textContent = '사유를 2~200자로 입력해 주세요.'; edit.input.focus(); return;}
       edit.error.textContent = ''; mutating = true; abortRead(); const version = ++generation; controls();
-      const args = {p_kind:edit.kind,p_action:edit.action,p_person:edit.kind === 'answer' ? edit.row.person : null,
-        p_day:edit.kind === 'answer' ? edit.row.day : null,p_slot:edit.kind === 'answer' ? edit.row.slot : null,
+      const isAnswer = edit.kind === 'answer' || edit.kind === 'balance';
+      const args = {p_kind:edit.kind,p_action:edit.action,p_person:isAnswer ? edit.row.person : null,
+        p_day:isAnswer ? edit.row.day : null,p_slot:isAnswer ? edit.row.slot : null,
         p_message_id:edit.kind === 'message' ? edit.row.id : null,p_reason:reason};
       let updated = false;
       try {

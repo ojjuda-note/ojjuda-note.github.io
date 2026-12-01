@@ -15,4 +15,7 @@
 .pj-catalog [data-search] label{flex:1 1 10rem}
 .pj-catalog [data-error]:empty{display:none}
 .pj-catalog [data-error]{color:#a52b40}
+.pj-catalog [data-schedule-status],.pj-catalog .pj-lock{font-size:.85rem;line-height:1.5;overflow-wrap:anywhere}
+.pj-catalog [data-schedule-status]:empty{display:none}
+.pj-catalog .pj-lock{flex:1 1 100%}
 .pj-catalog li,.pj-catalog [data-calendar]{overflow-wrap:anywhere}
