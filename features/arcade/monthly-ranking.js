@@ -38,17 +38,44 @@
   const months=[...new Set([current,chosen,...(data?.months||[]).map(item=>item.month)].filter(validMonth))].sort().reverse();
   monthPick.replaceChildren(...months.map(key=>{const item=document.createElement('option');item.value=key;item.textContent=key.slice(0,4)+'년 '+Number(key.slice(5,7))+'월'+(key===current?' · 이번 달':'');return item;}));monthPick.value=chosen;monthPick.disabled=months.length<2;
  }
- function setPeriod(data){
-  const [year,month]=(data?.month||selectedMonth||currentMonth).split('-');
-  const dated=Number.isFinite(Date.parse(data?.startsAt))&&Number.isFinite(Date.parse(data?.endsAt));
-  period.textContent=`${year}년 ${Number(month)}월`+(dated?` · ${clockLabel(data.startsAt)}부터 ${clockLabel(data.endsAt)}까지 (한국시간)`:'');
+ const isSettlement=record=>record?.resultSource==='monthly_settlement';
+ function resultLabel(record){
+  if(!selectedMonth)return '';
+  if(!isSettlement(record))return record?.resultSource==='ranking_archive'?'기록 1위 · 선정 결과 없음':'기록 1위 · 지급 여부 미확인';
+  switch(record.rewardStatus){
+   case 'sent':return '상품권 지급 완료';
+   case 'pending':return '상품권 지급 대기';
+   case 'not_awarded':return '상품권 지급 없음';
+   default:return '상품권 지급 확인 중';
+  }
  }
- function setHeading(){
+ function hasRecord(record){
+  if(record?.score==null||record.score==='')return false;
+  const score=Number(record.score);
+  return Number.isFinite(score)&&(score>0||(selectedMonth&&isSettlement(record)&&score===0));
+ }
+ function setPeriod(data,record){
+  const [year,month]=(data?.month||selectedMonth||currentMonth).split('-');
+  const label=`${year}년 ${Number(month)}월`;
+  if(data?.closed){
+   if(game==='all'||!record){period.textContent=label;return;}
+   if(isSettlement(record)){
+    period.textContent=label+(Number.isFinite(Date.parse(record.capturedAt))
+     ?` · 선정 마감 ${clockLabel(record.capturedAt,true)} (한국시간)`:' · 선정 마감 시각 미확인');
+    return;
+   }
+  }
+  const dated=Number.isFinite(Date.parse(data?.startsAt))&&Number.isFinite(Date.parse(data?.endsAt));
+  period.textContent=label+(dated?` · ${clockLabel(data.startsAt)}부터 ${clockLabel(data.endsAt)}까지 (한국시간)`:'');
+ }
+ function setHeading(record){
   const all=game==='all';
   rankTitle.textContent=selectedMonth?'지난 월간 게임 순위 🏆':'이번 달 게임 순위 🏆';
   rankEyebrow.textContent=selectedMonth?'MONTHLY ARCHIVE':all?'MONTHLY LEADERS':'MONTHLY TOP 10';
-  leadersTitle.textContent=all?'게임별 1위':selectedMonth?'보관된 1위':'현재 1~10위';
-  list.setAttribute('aria-label',selectedMonth?'해당 월 보관 1위':'이달 상위 10명');
+  const pastTitle=all?'확정 1위 · 기록 1위':record?(isSettlement(record)?'확정 1위':'기록 1위'):'지난 월 결과';
+  leadersTitle.textContent=selectedMonth?pastTitle:all?'게임별 1위':'현재 1~10위';
+  list.setAttribute('aria-label',selectedMonth?'해당 월 '+pastTitle:'이달 상위 10명');
+  overview.setAttribute('aria-label',selectedMonth?'게임별 확정 1위와 기록 1위':'전체 게임 1위');
   overview.hidden=!all;list.hidden=all;
   document.querySelector('main').classList.toggle('is-overview',all);
   for(const [id,row] of overviewRows)row.link.href=gameUrl(id);
@@ -60,7 +87,7 @@
  let client=null,request=0,resetTimer=null,lastEndsAt=0,viewerId;
  const memberId=session=>session?.user?.is_anonymous?null:(session?.user?.id||null);
  const scoreFormat=new Intl.NumberFormat('ko-KR');
- const periodFormat=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'numeric',hourCycle:'h23'});
+ const periodFormat=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'});
  const number=value=>{
   try{return scoreFormat.format(BigInt(value));}
   catch{return String(value??'—');}
@@ -113,6 +140,7 @@
   who.append(name);
   const detail=describe(record,game);
   if(detail){const small=document.createElement('small');small.textContent=detail;who.append(small);}
+  if(selectedMonth)who.append(make('small',resultLabel(record),'rank-result-status'));
   const points=document.createElement('span');points.className='rank-points';points.textContent=formatScore(record,game);
   const unit=byId.get(game)?.unit;
   if(unit==='점'||unit==='G'){
@@ -144,13 +172,14 @@
     const link=make('a',null,'rank-entry');link.dataset.game=id;link.href=gameUrl(id);
     link.setAttribute('aria-label',name+' 월간 순위 자세히 보기');
     const title=make('span',name,'game-name'),nickname=make('span','불러오는 중…','first-name');
-    const detail=make('small',null,'first-detail'),person=make('span',null,'first-person'),score=make('strong','—','first-score');
-    person.append(nickname,detail);link.append(title,person,score);
+    const detail=make('small',null,'first-detail'),result=make('small',null,'first-detail first-result-status');
+    const person=make('span',null,'first-person'),score=make('strong','—','first-score');
+    person.append(nickname,detail,result);link.append(title,person,score);
     link.addEventListener('click',event=>{
      if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
      event.preventDefault();selectGame(id);option.focus();
     });
-    overviewRows.set(id,{link,nickname,detail,score});rows.append(link);
+    overviewRows.set(id,{link,nickname,detail,result,score});rows.append(link);
    }
    section.append(head,rows);fragment.append(section);
   }
@@ -158,16 +187,18 @@
  }
  function paintOverview(id,record,issue){
   const target=overviewRows.get(id);if(!target)return;
-  target.nickname.className='first-name';target.detail.textContent='';target.score.textContent='—';target.link.removeAttribute('title');
+  target.nickname.className='first-name';target.detail.textContent='';target.result.textContent='';target.score.textContent='—';target.link.removeAttribute('title');
   if(issue){
    target.nickname.textContent=issue==='member'?'로그인 후 확인':issue==='adult'?'성인 인증 후 확인':issue==='pending'?'보관 중':'조회 실패 · 새로고침';
    target.nickname.classList.add(issue==='error'?'is-error':'is-login');return;
   }
-  if(!record||!Number.isFinite(Number(record.score))||Number(record.score)<=0){
+  if(!hasRecord(record)){
    target.nickname.textContent=selectedMonth?'해당 월 기록 없음':'이번 달 기록 없음';return;
   }
-  target.nickname.textContent='1위 · '+String(record.nick||'익명').slice(0,80);
+  const place=selectedMonth?(isSettlement(record)?'확정 1위':'기록 1위'):'1위';
+  target.nickname.textContent=place+' · '+String(record.nick||'익명').slice(0,80);
   target.nickname.classList.add('is-record');target.detail.textContent=describe(record,id);
+  target.result.textContent=resultLabel(record);
   target.score.textContent=formatScore(record,id);
   if(target.detail.textContent)target.link.title=byId.get(id).name+' · '+target.detail.textContent;
  }
@@ -175,7 +206,7 @@
   list.replaceChildren();mine.hidden=true;mineRow.replaceChildren();
   for(const target of overviewRows.values()){
    target.nickname.textContent='불러오는 중…';target.nickname.className='first-name';
-   target.detail.textContent='';target.score.textContent='—';target.link.removeAttribute('title');
+   target.detail.textContent='';target.result.textContent='';target.score.textContent='—';target.link.removeAttribute('title');
   }
  }
  function bounded(name,args,ms=12000){
@@ -238,10 +269,10 @@
   status.textContent=failures||(!onecard.ok&&onecard.issue==='error'&&!data?.onecard)?'일부 순위를 불러오지 못했어요. 새로고침해 주세요.':'';
   lastEndsAt=Date.parse(periodData?.endsAt);if(Number.isFinite(lastEndsAt))scheduleReset();
  }
- function clockLabel(value){
+ function clockLabel(value,withMinute=false){
   const parts=periodFormat.formatToParts(new Date(value));
   const part=type=>parts.find(item=>item.type===type)?.value||'?';
-  return `${part('month')}월 ${part('day')}일 ${part('hour')}시`;
+  return `${part('month')}월 ${part('day')}일 ${Number(part('hour'))}시`+(withMinute?` ${part('minute')}분`:'');
  }
  function scheduleReset(){
   clearTimeout(resetTimer);
@@ -274,13 +305,14 @@
    if(session.error)throw session.error;
    viewerId=memberId(session.data.session);
    if(!viewerId){
+    setPeriod();
     for(const entry of gameIds)paintOverview(entry,null,'member');
     status.textContent='오락실 순위는 로그인 후 볼 수 있어요.';
     const actions=make('span',null,'ranking-account-actions');
     const login=make('a','로그인'),signup=make('a','회원가입','ranking-signup');
     login.href='/?auth=login&next=world';signup.href='/?auth=signup&next=world';
     actions.append(login,signup);status.append(actions);return;}
-   // Historical data is a frozen monthly winner, not a reconstructed live top 10.
+   // Past results use the settled winner when available, otherwise the fixed archive.
    let archived=null;
    try{
     const response=await bounded('community_game_monthly_history',{p_games:game==='all'?gameIds:[game],p_month:selectedMonth?selectedMonth+'-01':null});
@@ -290,23 +322,29 @@
    }catch(error){if(selectedMonth)throw error;}
    if(id!==request)return;
    if(archived){
-    selectedMonth=archived.closed?archived.month:null;setMonthOptions(archived);setHeading();
+    selectedMonth=archived.closed?archived.month:null;setMonthOptions(archived);setHeading(archived.leaders[game]);
     if(archived.closed){
-     setPeriod(archived);
+     setPeriod(archived,archived.leaders[game]);
      if(archived.pending){
       for(const entry of gameIds)paintOverview(entry,null,'pending');
       status.textContent='해당 월의 순위를 보관 중이에요.';return;
      }
      if(game==='all'){
+      const pendingGames=new Set(Array.isArray(archived.pendingGames)?archived.pendingGames:[]);
       for(const entry of gameIds){
        const allowed=Object.prototype.hasOwnProperty.call(archived.leaders,entry);
-       paintOverview(entry,archived.leaders[entry],!allowed&&byId.get(entry).group==='adult'?'adult':undefined);
+       const issue=!allowed&&byId.get(entry).group==='adult'?'adult':pendingGames.has(entry)?'pending':undefined;
+       paintOverview(entry,archived.leaders[entry],issue);
       }
-      status.textContent='보관된 게임별 월 1위 기록이에요.';return;
+      status.textContent='상품권 선정 결과가 없는 게임은 기록 1위를 보여줘요.';return;
      }
      if(!Object.prototype.hasOwnProperty.call(archived.leaders,game)&&['matgo','poker','roulette','photo_ttang'].includes(game)){status.textContent='성인 인증 후 확인할 수 있어요.';return;}
      const winner=archived.leaders[game];
-     if(winner&&Number(winner.score)>0){list.append(row(winner,1));status.textContent='지난 월은 보관된 1위 기록만 제공돼요.';}
+     if(hasRecord(winner)){
+      list.append(row(winner,1));
+      status.textContent=isSettlement(winner)?'월말에 확정한 1위와 지급 상태예요.':winner.resultSource==='ranking_archive'
+       ?'상품권 선정 결과가 없어 보관된 기록 1위를 보여줘요.':'보관된 기록 1위예요. 상품권 지급 여부는 확인되지 않았어요.';
+     }
      else status.textContent='해당 월에는 보관된 기록이 없어요.';
      return;
     }
