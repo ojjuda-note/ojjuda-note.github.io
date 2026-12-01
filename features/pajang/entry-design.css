@@ -12,9 +12,11 @@
   --ink:#3B2C40; --ink-2:#514354; --muted:#7E6F84;
 }
 :root {
-  --pajang-point-slate:#B04A76; --pajang-point-sage:#F4A7C3;
-  --pajang-point-clay:#BFAEE8; --pajang-point-amber:#F2D9A0;
-  --pajang-point-mint:#A8DCC6; --pajang-point-sky:#A9CFE8; --pajang-point-peach:#F5C4A8;
+  /* The entrance marks its question rows by turn (slate · sage · clay · amber),
+     so the four inks are the four pastels: rose, lavender, sky, butter. */
+  --pajang-point-slate:#B04A76; --pajang-point-sage:#6F57A5;
+  --pajang-point-clay:#2F6C8C; --pajang-point-amber:#8A6A2F;
+  --pajang-point-mint:#3F7A63; --pajang-point-sky:#2F6C8C; --pajang-point-peach:#8A6A2F;
 }
 #gate:has(>.pajang-invitation) {
   --pj-paper:#FDF8FF; --pj-card:#FFFFFF;
