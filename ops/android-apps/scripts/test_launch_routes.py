@@ -47,6 +47,11 @@ class TestNativeLaunchRoutes(unittest.TestCase):
                 ("/park", "park"), ("/park/", "park"), ("/park/guardian/", "park"),
                 ("/note/index.html", "park"), ("/pajang", "pajang"), ("/pajang/", "pajang"),
                 ("/features/pajang/station.html", "pajang"), ("/agit/", "agit"),
+                ("/groups", "agit"), ("/groups/example/", "agit"),
+                ("/games", None), ("/games/", None), ("/games/matgo/index.html", None),
+                ("/arcade", None), ("/arcade/", None),
+                ("/features/arcade", None), ("/features/arcade/", None),
+                ("/features/arcade/monthly-ranking.html", None),
                 ("/parked/", None), ("/pajang-story/", None), ("/world.html", None),
                 ("/", "park" if host == "ojjuda.com" else None),
             ):

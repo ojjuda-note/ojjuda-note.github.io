@@ -23,7 +23,7 @@
     // Use the feed's resolved identity and route; never flash a guest gate while
     // Auth is loading or interrupt a card, account screen, or compose deep link.
     const show = authKnown && !session?.user && feedMode === 'all' && !feedTerm && !feed.hidden
-      && detail.hidden && management.hidden && !document.body.classList.contains('note-my-open')
+      && detail.hidden && management.hidden
       && !initialCardId && !initialParkCompose && !composerOpen();
     if (guestEntry.hidden === show) guestEntry.hidden = !show;
   }
@@ -167,9 +167,7 @@
       preferences.append(node('p', 'management-help', '로그인하면 친구 신청 알림과 차단 목록을 관리할 수 있어요.'));
     }
     const help = group('활동·도움');
-    const glasses = disclosure(help, '스마트 글라스');
-    link(glasses, 'even-g2', '이븐리얼리티 G2', '/park/even-g2.html');
-    link(glasses, 'rokid-glasses', '로키드 AI 글라스 1', '/park/rokid-glasses.html');
+    link(help, 'glasses', '스마트 글라스', '/park/glasses-guide.html');
     if (!parkJunior()) {
       const charge = row(help, 'charge', '쭈 충전', () => window.OjjudaCharge?.open?.());
       charge.setAttribute('aria-haspopup', 'dialog');
@@ -177,9 +175,8 @@
     }
     row(help, 'support', '문의·의견', () => navigate('support'));
     const helpBody = disclosure(help, '도움말');
-    link(helpBody, 'guide', '사용법', '/guide.html?from=park');
+    link(helpBody, 'guide', '사용법', '/guide.html?from=park#park');
     link(helpBody, 'creator', '제작자 소개', '/features/guide/creator.html?from=park');
-    link(helpBody, 'organization', '조직도', '/features/organization/?from=park');
     link(help, 'terms', '이용약관', '/terms.html?from=park');
     link(help, 'privacy', '개인정보처리방침', '/privacy.html?from=park');
     const versions = disclosure(help, '버전 정보');
@@ -253,7 +250,6 @@
     if (window.OjjudaParkAccount?.dialogOpen()) { window.OjjudaParkAccount.closeDialog(); return true; }
     if (historyBack()) return true;
     if (closeTopOverlay()) return true;
-    if (document.body.classList.contains('note-my-open')) { window.OjjudaNoteNavigation?.leaveMy(); return true; }
     if (!detail.hidden) { goBack(); return true; }
     if (feedMode !== 'all') { selectCollection('all'); return true; }
     return false;
@@ -274,6 +270,7 @@
   // The iframe owns its cards, collections and settings history. The World shell
   // records only its own pages so one Back never consumes both histories.
   const historyKey = 'ojjudaParkRoute';
+  const legacySettingsRequested = history.state?.noteMy === true;
   let pendingHistoryRestore=history.state?.[historyKey] || null;
   const historyScope = pendingHistoryRestore?.scope || Math.random().toString(36).slice(2);
   const managementViews = {
@@ -287,7 +284,7 @@
     scope:historyScope, owner:session?.user?.id || null, index:historySequence,
     mode:feedMode, sort:feedSort, term:feedTerm,
     card:!detail.hidden ? stack.at(-1) || null : null,
-    my:document.body.classList.contains('note-my-open'),
+    my:false,
     view:window.OjjudaParkAccount?.dialogOpen() ? 'account-dialog' : window.OjjudaCharge?.isOpen?.() ? 'charge' : photoLightbox && !photoLightbox.hidden ? 'photo' :
       !management.hidden ? managementViews[managementTitle.textContent] || 'overlay' :
       !backdrop.hidden ? 'composer' : notificationController?.isOpen?.() ? 'notifications' :
@@ -303,9 +300,6 @@
     if (historyRestoring || historyDepth) return action();
     if (historyPending) { historyQueued=action; return true; }
     const previous=historyRoute(), oldHref=location.href;
-    // My's capture listener has already hidden its DOM, while this history
-    // entry still identifies the previous settings screen.
-    if (history.state?.noteMy === true) previous.my=true;
     const oldState=historyState(previous);
     history.replaceState(oldState,'',oldHref);
     historyDepth++;
@@ -330,8 +324,8 @@
   }
   function restoreHistory(route) {
     if (window.OjjudaParkAccount?.closeDialog() === false) return;
-    // Old standalone history entries must not reopen the retired My dashboard.
-    if (!hosted && route.my) route={...route,my:false,view:route.view || 'settings'};
+    // Bookmarks and cached World history reuse the single current settings view.
+    if (route.my) route={...route,my:false,view:route.view || 'settings'};
     historyRestoring=true;
     try {
       const sameOwner=route.owner===(session?.user?.id || null);
@@ -354,7 +348,6 @@
       const card=sameOwner&&validCardId(route.card)?route.card:null;
       if (card) {stack.splice(0,stack.length,card);void renderDetail();}
       else returnToFeed(false,feedReturnPoint);
-      window.OjjudaNoteNavigation?.showMy?.(sameOwner&&route.my===true);
       settingsContext=sameOwner&&['settings','profile','friends','friend-alert','member-info','nickname','password','blocked','logout'].includes(route.view);
       if (sameOwner) {
         const views={settings:showParkSettings,profile:window.OjjudaParkAccount?.profile,friends:window.OjjudaParkFriends?.open,'friend-alert':window.OjjudaParkAccount?.alerts,'member-info':showMemberInfo,nickname:showNicknameChange,password:showPasswordChange,blocked:showBlocks,logout:showAccountLogout,'delete-account':showAccountDeletion};
@@ -479,7 +472,6 @@
     closePhotoLightbox();
     if (!management.hidden) closeManagement();
     if (!backdrop.hidden) closeComposer();
-    window.OjjudaNoteNavigation?.leaveMy();
     pendingAction = null;
     settingsContext = false;
     if (action === 'compose' || action === 'event-new') void openComposer(action === 'event-new' ? 'event' : 'new');
@@ -578,7 +570,7 @@
     if (url.origin !== location.origin) return;
     if (link.matches('.brand')) { event.preventDefault(); navigate('feed'); return; }
     if (event.defaultPrevented || link.closest('ojjuda-service-banners') || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-    if (url.pathname === '/' || url.pathname === '/guide.html' || url.pathname === '/features/organization/') {
+    if (url.pathname === '/' || url.pathname === '/guide.html') {
       event.preventDefault();
       if (canLeave()) (hosted ? parent : window).location.assign(url.pathname + url.search + url.hash);
     }
@@ -621,12 +613,12 @@
     send({ type: 'ojjuda:park-card-published', userId: detail.userId, cardId: detail.cardId });
   });
 
-  window.OjjudaNoteNavigation?.leaveMy();
   window.OjjudaParkFull = Object.freeze({ embedded: hosted, navigate, navigationAction, returnHome, setAdminAccess, compose: () => navigate('compose'), back, canLeave, overlayOpen, composerOpen, cardOpen:()=>!detail.hidden,
     refresh, navigationSnapshot:historyRoute, restoreNavigation,
     refreshBalance: () => loadWorldBalance(session?.user?.id) });
-  // Legacy bookmark into Park settings also works without the World host.
-  if (!hosted && new URL(location.href).searchParams.get('view') === 'settings') pendingAction = 'settings';
+  // Keep saved settings links working after retiring the separate My dashboard.
+  const entryParams = new URL(location.href).searchParams;
+  if (entryParams.get('view') === 'settings' || ['my', 'settings'].includes(entryParams.get('noteTab')) || (legacySettingsRequested && !pendingHistoryRestore)) pendingAction = 'settings';
   reportState();
   send({ type: 'ojjuda:park-ready' });
 })();

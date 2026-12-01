@@ -109,10 +109,10 @@ const park=read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi
   await page.evaluate(value=>{noticeFixture.set(value);noticeFixture.tab('my')},notice);
   assert.equal(await page.locator('[data-act="notice-open"]:visible').count(),1,'menu shares the same notice');
   await page.locator('.game-friend-inline').waitFor();assert.equal(await page.locator('.game-friend-inline').evaluate(n=>n.parentElement.previousElementSibling.dataset.act),'notice-open','invitation follows the notice after navigation');
-  // Old cached HTML may still create its details block; new CSS and legacy script suppress it.
+  // Old cached HTML may still create its details block; current CSS suppresses it.
   const cached=await context.newPage();await cached.setContent('<details class="note-announcement" id="note-announcement"><summary>이전 공지</summary></details>');
   await cached.addStyleTag({content:read('note/features.css')});assert.equal(await cached.locator('#note-announcement').isVisible(),false);
-  await cached.addScriptTag({content:read('note/notice-ticker.js')});await cached.locator('#note-announcement').evaluate(el=>el.hidden=false);assert.equal(await cached.locator('#note-announcement').isVisible(),false,'cached preview cannot re-show the old notice');
+  await cached.locator('#note-announcement').evaluate(el=>el.hidden=false);assert.equal(await cached.locator('#note-announcement').isVisible(),false,'cached preview cannot re-show the old notice');
   assert.deepEqual(errors,[]);console.log('PASS: direct Park entry, one shared notice at 320/390/1280, full text modal, clear/escape behavior, Park state compatibility and cached-page suppression');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -14,9 +14,9 @@
   <script id="park-config" src="/config.js?v=20261111-shared-member-auth1" defer></script>
   <script src="/park/opening.js?v=20261129-park-first-feed1" async></script>
 <script src="/shared/location/location.js?v=20261127-battery1" defer></script>
-  <script src="/park/route.js?v=20261123-independent-park1"></script>
+  <script src="/park/route.js?v=20261201-park-cleanup1"></script>
   <script src="/shared/auth/invite-referral.js?v=20261119-invite-referral1" defer></script>
-<script src="/shared/diagnostics/diagnostics.js?v=20261106-source-folders1" defer></script>
+<script src="/shared/diagnostics/diagnostics.js?v=20261201-park-cleanup1" defer></script>
   <link rel="stylesheet" href="/shared/auth/signup-identity.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
   <script src="/shared/auth/signup-identity.js?v=20261125-park-guardian1" defer></script>
   <meta charset="utf-8">
@@ -33,21 +33,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Nanum+Gothic+Coding:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/note/style.css?v=20261004-home2">
-  <link rel="stylesheet" href="/note/features.css?v=20261125-pos1">
+  <link rel="stylesheet" href="/note/style.css?v=20261201-park-cleanup1">
+  <link rel="stylesheet" href="/note/features.css?v=20261201-park-cleanup1">
   <link rel="stylesheet" href="/park/fonts.css?v=20261120-nanum-myeongjo1">
   <link rel="stylesheet" href="/note/event-photo.css?v=20261004-design1" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/note/effects.css?v=0.45.28-beta">
   <link rel="stylesheet" href="/note/support.css?v=20261119-support-layout1" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/note/notifications.css?v=20261127-app-inbox1" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/note/notifications.css?v=20261201-park-cleanup1" media="print" onload="this.media='all'">
   <meta id="park-map-style" data-stylesheet="/note/map.css?v=20261004-design1">
   <link rel="stylesheet" href="/note/pull-refresh.css?v=0.45.10-beta" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/note/feed-swipe.css?v=20260929-swipe1">
-  <link rel="stylesheet" href="/note/world-navigation.css?v=20260929-logo1">
-  <link rel="stylesheet" href="/note/account.css?v=20260929-account1" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/note/world-navigation.css?v=20261201-park-cleanup1">
+  <link rel="stylesheet" href="/note/account.css?v=20261201-park-cleanup1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/features/guide/guide-entry.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/shared/media/photo-protection.css?v=20261106-source-folders1">
-<link rel="stylesheet" href="/features/profile/my-menu.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/features/wallet/ju-charge.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/ju-coins/ju-coins.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/features/wallet/ju-decorations.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
@@ -58,7 +57,7 @@
 <script src="/shared/viewport/mobile-viewport.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/features/profile/world-profile-photo.css?v=20261125-local-settings1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/features/friends/friend-messages.css?v=20261125-local-settings1" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/park/embedded.css?v=20261125-local-settings1">
+<link rel="stylesheet" href="/park/embedded.css?v=20261201-park-cleanup1">
 <link rel="stylesheet" href="/features/account/settings-list.css?v=20261119-guest-account1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/shared/brand/service-banners.css?v=20261125-settings-banners2">
 <script src="/shared/brand/service-banners.js?v=20261130-partyroom1" defer></script>
@@ -119,42 +118,6 @@
         <button class="nav-button on" type="button" data-show="feed"><svg><use href="#cards"/></svg>카드</button>
         <button class="nav-button" type="button" disabled title="데이터 연결 후 제공"><svg><use href="#bookmark"/></svg>메모함</button>
       </nav>
-      <div id="note-sidebar-menu-slot">
-        <div class="note-account-menu" id="note-account-menu">
-          <details class="my-menu-group">
-            <summary class="my-menu-summary"><span class="my-menu-icon" aria-hidden="true"><svg><use href="#user"/></svg></span><span class="my-menu-copy"><span class="my-menu-title" id="note-tools-title">내 정보·차단</span><span class="my-menu-caption">회원정보 · 차단 목록</span></span></summary>
-            <div class="my-menu-body">
-              <div class="side-tools" id="side-tools"></div>
-            </div>
-          </details>
-          <section class="note-account-section" id="note-account-section" aria-labelledby="note-account-title" hidden>
-            <details class="my-menu-group">
-              <summary class="my-menu-summary"><span class="my-menu-icon" aria-hidden="true"><svg><use href="#user"/></svg></span><span class="my-menu-copy"><span class="my-menu-title" id="note-account-title">계정 관리</span><span class="my-menu-caption">닉네임 · 계정 설정</span></span></summary>
-              <div class="my-menu-body">
-                <p class="note-account-name" id="note-account-name"></p>
-                <p class="note-account-email" id="note-account-email"></p>
-                <p class="note-account-hint">오쭈다 아지트 계정이에요.</p>
-                <div class="note-account-actions">
-                  <button class="nav-button" type="button" id="note-change-nickname">닉네임 변경</button>
-                  <button class="nav-button" type="button" id="note-change-password">비밀번호 변경</button>
-                  <button class="nav-button" type="button" id="note-logout">로그아웃</button>
-                </div>
-              </div>
-            </details>
-          </section>
-
-  <div class="my-menu-group"><button class="my-menu-summary ju-charge-entry" type="button" data-ju-charge-open aria-haspopup="dialog" aria-controls="ju-charge-dialog"><span class="my-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M15 12h6v5h-6z"/><path d="M17 14.5h1"/></svg></span><span class="my-menu-copy"><span class="my-menu-title">쭈 충전</span><span class="my-menu-caption">ZU 충전 · 베타 기간 하루 5회 무료</span></span></button></div>
-          <details class="my-menu-group">
-            <summary class="my-menu-summary"><span class="my-menu-icon" aria-hidden="true"><svg><use href="#reply"/></svg></span><span class="my-menu-copy"><span class="my-menu-title">도움말</span><span class="my-menu-caption">문의·의견 · 사용 안내</span></span></summary>
-            <div class="my-menu-body">
-              <div id="note-help-actions"></div>
-              <a class="my-menu-link" href="/guide.html?from=park" target="_top">오쭈다 사용 안내 <span aria-hidden="true">→</span></a>
-              <a class="my-menu-link" href="/features/organization/?from=park" target="_top">조직도 <span aria-hidden="true">→</span></a>
-            </div>
-          </details>
-          <p class="side-caption" id="account-status" role="status">계정 확인 중</p>
-        </div>
-      </div>
       <button class="nav-button" type="button" data-note-my data-settings-label="설정" aria-controls="management-backdrop"><svg><use href="#user"/></svg>설정<span class="note-my-badge" data-note-my-badge data-notification-badge hidden aria-hidden="true"></span></button>
       <div class="side-spacer"></div>
     </aside>
@@ -197,7 +160,6 @@
           <div class="feed-layout">
             <div class="feed-column">
               <div id="park-feed-sort" class="feed-sort-tabs tabs" role="group" aria-label="카드 정렬" tabindex="-1"></div>
-          <a class="back-link" href="/park/even-g2.html" target="_top">G2 안경으로 보기</a>
               <div class="feed-list park-photo-cards" id="feed-list" aria-live="polite"><p class="park-feed-loading-status" role="status">🌷 쭈가 오늘의 카드를 모으는 중…</p>
                 <div class="park-skeleton-card" aria-hidden="true"><div class="park-skeleton-photo"><span class="park-skeleton-quote"></span><span class="park-skeleton-quote short"></span></div><div class="park-skeleton-meta"><span></span><span></span></div></div>
                 <div class="park-skeleton-card" aria-hidden="true"><div class="park-skeleton-photo"><span class="park-skeleton-quote"></span><span class="park-skeleton-quote short"></span></div><div class="park-skeleton-meta"><span></span><span></span></div></div>
@@ -213,17 +175,6 @@
             <div class="detail-card-slot" id="detail-card-slot"></div>
             <div class="replies"><div class="reply-heading"><div><h2>답글 카드 <span id="reply-count">0</span></h2></div><button class="button primary" type="button" data-compose="reply"><svg><use href="#plus"/></svg>답글 쓰기</button></div><div id="reply-list" role="region" aria-label="최신순 답글 카드" aria-live="polite" tabindex="0" data-no-swipe></div></div>
           </div>
-        </section>
-        <section id="note-my-screen" class="note-my-screen my-hub" aria-labelledby="note-my-title" hidden>
-          <header class="my-hub-header"><h1 id="note-my-title" tabindex="-1">메뉴</h1><p>내 활동과 설정을 한곳에서 관리해요.</p></header>
-          <div class="my-shortcuts">
-            <div class="nn-entry my-shortcut"><div data-notifications-slot></div></div>
-          </div>
-          <div id="note-my-tools-slot"></div>
-          <details class="my-menu-group my-admin-group" id="note-admin-entry" hidden>
-            <summary class="my-menu-summary"><span class="my-menu-icon" aria-hidden="true"><svg><use href="#bookmark"/></svg></span><span class="my-menu-copy"><span class="my-menu-title">관리자</span><span class="my-menu-caption">운영 메뉴</span></span></summary>
-            <p class="my-menu-body">계정, 결제·ZU, 아지트와 공원을 관리해요.</p>
-          </details>
         </section>
       </main>
 
@@ -298,20 +249,20 @@
       <footer class="composer-footer"><span id="compose-message" role="status" aria-live="polite">로그인 확인 중</span><div class="compose-quick"><label class="quick-choice"><span class="quick-label">이름</span><select id="quick-identity" aria-label="표시 이름" title="같은 대화에서는 내 익명 이름이 유지돼요."><option value="anonymous">익명</option><option value="nickname">닉네임</option></select></label></div><button class="button primary" id="publish-card" type="button" disabled>등록하기</button></footer>
     </section>
   </div>
-  <script src="/note/support.js?v=20261124-service-return1" defer></script>
+  <script src="/note/support.js?v=20261201-park-cleanup1" defer></script>
   <script src="/note/drafts.js?v=20261125-pos1" defer></script>
   <script src="/note/notifications.js?v=20261127-app-inbox1" defer></script>
-  <script src="/note/feed-swipe.js?v=20261125-local-settings1" defer></script>
+  <script src="/note/feed-swipe.js?v=20261201-park-cleanup1" defer></script>
   <script src="/features/account/account-deletion.js?v=20261120-park-video1" defer></script>
   <script src="/note/share-kakao.js?v=20261031-kakao-card-share1" defer></script>
-  <script src="/note/preview.js?v=20261130-keywords1" defer></script>
+  <script src="/note/preview.js?v=20261201-park-cleanup1" defer></script>
   <script src="/note/pull-refresh.js?v=20261004-refresh1" defer></script>
-  <script src="/note/navigation.js?v=20261125-classic-settings1" defer></script>
+  <script src="/note/navigation.js?v=20261201-park-cleanup1" defer></script>
   <script src="/features/profile/world-profile-photo.js?v=20261125-local-settings1" defer></script>
   <script src="/features/friends/friend-messages.js?v=20261125-local-settings1" defer></script>
   <script src="/park/account-settings.js?v=20261125-local-settings1" defer></script>
   <script src="/park/friends.js?v=20261125-local-settings1" defer></script>
-  <script src="/park/integration.js?v=20261130-park-browse-focus1" defer></script>
+  <script src="/park/integration.js?v=20261201-park-cleanup1" defer></script>
   <!-- The brush renderer is optional for the first cards and initializes after Park is usable. -->
   <script src="/note/calligraphy-motifs.js?v=20261117-park-phrase1" defer></script>
   <script src="/note/calligraphy.js?v=20261125-card-contrast1" defer></script>

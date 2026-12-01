@@ -352,7 +352,7 @@ test('hub is a valid navigation tab, while direct games return to the arcade', (
   assert.match(world,/guide\.html\?from=my/);
   assert.match(world,/terms\.html\?from=my/);
   assert.match(world,/privacy\.html\?from=my/);
-  assert.match(read('park/index.html'),/guide\.html\?from=park" target="_top"/);
+  assert.match(read('park/integration.js'),/link\(helpBody, 'guide', '사용법', '\/guide\.html\?from=park#park'\)/);
 });
 
 test('game refresh revision stays consistent across loader and manifest', () => {
