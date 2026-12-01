@@ -29,4 +29,5 @@ actions.firstSpacePage = view => {
   if(!canvas || !Object.hasOwn(titles,view) || current!=='home' || !sheet.hidden || remote.pair || (remote.user && remote.spaces?.length))return;
   canvas.innerHTML=(view==='home'?'':'<button class="secondary doori-first-back" type="button" data-action="firstSpacePage" data-id="home">‹ 공간 홈으로</button><h3 class="doori-first-page-title" tabindex="-1">'+titles[view]+'</h3>')+dooriFirstSpaceContent(view);
   (canvas.querySelector('.doori-first-page-title') || canvas.querySelector('.doori-room-hero'))?.focus({preventScroll:true});
+  window.scrollTo(0,0);
 };
