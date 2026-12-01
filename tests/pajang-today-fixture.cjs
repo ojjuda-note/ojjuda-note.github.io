@@ -39,14 +39,15 @@ async function fixture(t,options={}){
   w.HTMLElement.prototype.scrollIntoView=()=>{};
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
   w.HTMLDialogElement.prototype.close=function(){if(this.open){this.open=false;this.dispatchEvent(new w.Event('close'));}};
-  w.OjjudaLocation={acceptPreference(){},subscribe(){return ()=>{};}};
+  w.OjjudaLocation=options.locationService??{acceptPreference(){},subscribe(){return ()=>{};}};
   w.pajangArt={};
   const me={id:'pajang-me',name:'보리',region:'서울특별시',interest:'book',avatarId:101,gender:'male'};
   const recentAt=new Date().toISOString();
   const state={day:options.day??'2026-11-30',slot:options.slot??'pm',nextAt:new Date(Date.now()+3600000).toISOString(),
     question:options.question??{id:1,q:['오늘의 질문']},me,people:[],signals:[],messages:[],authenticated:true,
     remaining:2,freeRemaining:2,paidRemaining:0,purchasingEnabled:true,
-    locationEnabled:false,locationVersion:0,radarOn:false};
+    locationEnabled:options.locationEnabled??false,locationVersion:0,
+    locationChecked:options.locationChecked??false,radarOn:false};
   const matched={
     id:'pajang-a',name:'은하',region:'서울특별시',interest:'book',gender:'female',avatarId:9,
     sent:false,received:false,match:80,matchCommon:5,
@@ -74,12 +75,13 @@ async function fixture(t,options={}){
   const comparedScore=raw=>({id:dimension.id,label:dimension.label,mine:27,peer:raw,min:9,max:45,
     minePosition:50,peerPosition:score(raw).position});
   const comparisons={
-    [matched.id]:{raw:27,combinedScore:88,answerPercent:80,answerCommon:5,answerSame:4,assessmentSimilarity:100,commonTests:1},
-    [fresh.id]:{raw:36,combinedScore:90,answerPercent:100,answerCommon:5,answerSame:5,assessmentSimilarity:75,commonTests:1},
+    [matched.id]:{raw:27,combinedScore:81,answerPercent:80,answerCommon:5,answerSame:4,assessmentSimilarity:100,commonTests:1},
+    [fresh.id]:{raw:36,combinedScore:65,answerPercent:100,answerCommon:5,answerSame:5,assessmentSimilarity:75,commonTests:1},
   };
-  // The server's 60/40 ranking intentionally differs from test similarity alone.
-  // 100*0.6+75*0.4=90 comes before 80*0.6+100*0.4=88.
-  const assessmentRows=[fresh,matched].map(person=>{
+  // Server-only distance/age scores reverse the previous 60/40 order:
+  // (88+70+85)/3=81 comes before (90+40+65)/3=65.
+  // The public response contains neither those component scores nor raw inputs.
+  const assessmentRows=[matched,fresh].map(person=>{
     const {raw,...match}=comparisons[person.id];
     return {...person,match:null,matchCommon:0,...match,sharedTests:[assessment.id],
       similarity:match.assessmentSimilarity,

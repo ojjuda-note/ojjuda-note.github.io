@@ -161,6 +161,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
           if(serverRevision.current===revision){
             serverRevision.current++;liveRef.current=result;setLive(result);
           }else if(!lock.current)void refresh();
+          if(result!==state&&result.radarOn===true&&!result.locationNotice)setFeedRevision(value=>value+1);
         }).finally(()=>{if(locationRead.current===controller)locationRead.current=null;});
       }
       unsubscribe=service.subscribe(accountId,(choice:{enabled:boolean;version:number})=>{
@@ -172,6 +173,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
         cancelAutoLocation();
         liveRef.current=next;setLive(next);
         serverRevision.current++;
+        setFeedRevision(value=>value+1);
         if(choice.enabled)locate({...next,locationChecked:false} as Station);
       });
       // A checked position belongs to its question date. Refresh it once when
@@ -409,6 +411,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
 
       if(action==="delete")await removeAllExchangePhotos();
       serverRevision.current++;const next=await request<Station>("/api/station",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...b})});serverRevision.current++;if(action==="delete"){location.replace("./");return next;}setLive(next);setNet("");
+      if(action==="radar-enable"||action==="radar-disable")setFeedRevision(value=>value+1);
       if(action==="block"||action==="answer"||action==="edit-answer"||action==="profile"||action==="participate")setHistoryRevision(n=>n+1);
       return next;
     }catch(e){
