@@ -11,7 +11,7 @@
   matgo:'맞고',poker:'세븐포커',roulette:'룰렛',photo_ttang:'포토땅따먹기',
   carom4:'당구 · 4구',carom3:'당구 · 3쿠션',pool8:'포켓볼'
  };
- const states={awaiting_provider:'발송업체 연결 대기',awaiting_coupon:'지급 대기',ready:'발송 대기',sending:'발송 확인 중',sent:'지급 완료',blocked:'지급 제외',failed:'실패',unknown:'업체 확인 필요',admin_excluded:'관리자 제외',admin_phone_excluded:'관리자 번호 제외',not_a_member:'비회원 미지급',unconfirmed_member:'가입 인증 미완료',banned:'이용 제한',missing_phone:'전화번호 확인 필요',recipient_blocked:'차단 상태 확인 필요'};
+ const states={awaiting_provider:'발송업체 연결 대기',awaiting_coupon:'지급 대기',ready:'발송 대기',sending:'발송 확인 중',sent:'지급 완료',blocked:'지급 제외',failed:'실패',unknown:'업체 확인 필요',admin_excluded:'지급 제외 계정',admin_phone_excluded:'지정 번호 제외',not_a_member:'비회원 미지급',unconfirmed_member:'가입 인증 미완료',banned:'이용 제한',missing_phone:'전화번호 확인 필요',recipient_blocked:'차단 상태 확인 필요'};
  let run=0,activeOwner=null,loading=false;
  const el=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);return node;};
  const money=value=>Number(value||0).toLocaleString('ko-KR')+'원';
@@ -86,7 +86,7 @@
    activeOwner=account.data.user.id;
    const result=await client.rpc('admin_reward_summary');if(ticket!==run)return false;
    if(result.error)throw result.error;const d=result.data,p=d.policy;
-   const fields=[['추천 조건',`가입 후 ${p.observation_days}일 경과 + 첫 ${p.observation_days}일 중 ${p.active_days_required}일 이상 이용`],['추천 보상',`${p.referral_group_size}명마다 ${p.gift_label} 반복 지급`],['전체 한도',`${p.referral_member_limit}명 · ${money(p.referral_member_limit/p.referral_group_size*p.referral_amount)}`],['월말 보상','게임별 월간 1위에게 '+p.gift_label],['지급 제외',`관리자 계정 및 지정 번호 ${d.excluded_numbers}개`]];
+   const fields=[['추천 조건',`가입 후 ${p.observation_days}일 경과 + 첫 ${p.observation_days}일 중 ${p.active_days_required}일 이상 이용`],['추천 보상',`${p.referral_group_size}명마다 ${p.gift_label} 반복 지급`],['전체 한도',`${p.referral_member_limit}명 · ${money(p.referral_member_limit/p.referral_group_size*p.referral_amount)}`],['월말 보상','게임별 월간 1위에게 '+p.gift_label],['지급 제외',`관리자·별도 제외 계정 및 지정 번호 ${d.excluded_numbers}개`]];
    $('policy').replaceChildren(...fields.flatMap(([a,b])=>[el('dt',a),el('dd',b)]));
    $('delivery').textContent='월말 선물은 직접 구매한 기프티콘을 아래에서 등록하면 당첨자의 쪽지로 발송됩니다. 추천 보상은 '+(p.provider_status==='connected'&&p.dispatch_enabled?'발송업체에 연결되어 있습니다.':'발송업체 연결 대기 중입니다.');
    coupons.setData(d,activeOwner);
