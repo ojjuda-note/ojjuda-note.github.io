@@ -41,6 +41,8 @@ jobs:
       - name: Print protected member program digest
         run: sha256sum features/pajang/assets/station.js
       - run: node --test tests/pajang-navigation.test.mjs tests/pajang-navigation-dom.test.cjs
+      - name: Check imported assessments, consent, matching and private clinical results
+        run: node --test tests/pajang-assessment-content.test.cjs tests/pajang-clinical-assessments-catalog.test.cjs tests/pajang-assessments-db.test.cjs tests/pajang-assessments-ui.test.cjs tests/admin-pajang-assessments-ui.test.cjs tests/pajang-assessment-signal-ui.test.cjs
       - name: Check question copy, calendar assignments and safe reruns
         run: node --test tests/pajang-question-copy-db.test.cjs tests/pajang-personality-questions-db.test.cjs tests/pajang-relationship-questions-db.test.cjs
       - name: Check next-question previews and account isolation

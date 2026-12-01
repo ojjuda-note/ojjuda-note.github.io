@@ -94,6 +94,9 @@ export function mountWorkspace({client, service, tab, owner, getAdminId}) {
           ban:(id, days) => rpc('admin_ban', {target_user:id, days})},
         openNoteCard:(_id, report) => window.OjjudaNoteAdmin.openReportedCard({client, report, onChanged:refresh})});
     }
+    if (tab === 'pajang-assessments' && service === 'pajang') {
+      return window.OjjudaAdminAssets.mountAssessments(options);
+    }
     if (tab === 'pajang-catalog' && service === 'pajang') {
       return window.OjjudaAdminAssets.mountQuestionCatalog(options);
     }

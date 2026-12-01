@@ -3,9 +3,10 @@ const fs=require('node:fs');
 const path=require('node:path');
 const test=require('node:test');
 const vm=require('node:vm');
+const {syncAdminNavigation}=require('../scripts/admin-navigation-build.cjs');
 
 const read=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
-const world=read('world.html');
+const world=syncAdminNavigation(read('world.html'),read('admin/navigation.js'));
 function between(start,end){
   const from=world.indexOf(start),to=world.indexOf(end,from);
   assert.ok(from>=0&&to>from,`load real World code: ${start}`);
@@ -22,6 +23,14 @@ const renderCode=between('function y0(){','function ch(t)');
 const viewKey='ojjuda.world.admin-view';
 const userId='synthetic-admin-a';
 const services=['agit','park','pajang'];
+
+test('public packaging adds the assessment workspace once and retains the runtime reward registration',()=>{
+  assert.equal(syncAdminNavigation(world,read('admin/navigation.js')),world,'packaging is idempotent');
+  const f=fixture();
+  assert.equal(f.context.adminTabsByArea.content.filter(([tab])=>tab==='pajang-assessments').length,1);
+  assert.equal(Object.values(f.context.adminTabsByArea).flatMap(tabs=>tabs).filter(([tab])=>tab==='rewards').length,1,
+    'the legacy runtime reward push must not duplicate the packaged registry');
+});
 
 function fixture({query='',navigation='navigate',saved,identity=userId,isAdmin=true,online=true}={}){
   const storage=new Map(saved===undefined?[]:[[viewKey,typeof saved==='string'?saved:JSON.stringify(saved)]]);
@@ -55,7 +64,7 @@ test('every current tab is either shared by all services or dedicated to exactly
   const expected={
     agit:['messages','groups','photo-stages','drinking-prompts','fortune-purchases','trash-messages'],
     park:['cards','risk','map','note-users','spam','trash-cards'],
-    pajang:['pajang-answers','pajang-catalog','pajang-questions','pajang-chats','pajang-characters']
+    pajang:['pajang-answers','pajang-catalog','pajang-assessments','pajang-questions','pajang-chats','pajang-characters']
   };
   const registered=new Set(Object.values(f.context.adminTabsByArea).flatMap(tabs=>tabs.map(([tab])=>tab)));
   const classified=new Set([...scope.common,...Object.values(scope.dedicated).flat()]);
@@ -71,6 +80,10 @@ test('every current tab is either shared by all services or dedicated to exactly
     assert.equal(scope.valid(invalid),false);
     assert.equal(scope.normalize(invalid),'agit');
   }
+  assert.equal(scope.owner('pajang-assessments'),'pajang');
+  assert.equal(scope.allows('pajang','pajang-assessments'),true);
+  for(const service of ['agit','park'])assert.equal(scope.allows(service,'pajang-assessments'),false,
+    'the assessment workspace must not leak into another service');
 });
 
 for(const service of services){
@@ -100,7 +113,7 @@ for(const service of services){
 }
 
 test('direct links infer the owning service while an explicit different service resets the tab',()=>{
-  for(const [tab,service] of [['messages','agit'],['risk','park'],['pajang-chats','pajang'],['pajang-questions','pajang'],['pajang-characters','pajang']]){
+  for(const [tab,service] of [['messages','agit'],['risk','park'],['pajang-chats','pajang'],['pajang-questions','pajang'],['pajang-characters','pajang'],['pajang-assessments','pajang']]){
     const f=fixture();assert.equal(f.context.restoreWorldAdminView(tab),true);
     assert.equal(f.context.worldAdminService,service);assert.equal(f.L.tab,tab);
   }

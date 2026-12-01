@@ -4,6 +4,7 @@ import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import adminNavigationBuild from './admin-navigation-build.cjs';
 
 const root=process.argv[2]||fileURLToPath(new URL('../',import.meta.url));
 const page=resolve(root,'world.html');
@@ -45,4 +46,20 @@ if (process.argv[2] && existsSync(resolve(root,'admin/world-admin-loader.js'))) 
     const updated=source.replace(loader,(_,prefix)=>prefix+tag);
     if(updated!==source)writeFileSync(file,updated);
   }
+}
+
+// Source navigation is canonical for the embedded World registry too. The
+// public artifact receives its new routes and matching cache keys together.
+if (process.argv[2] && existsSync(resolve(root,'admin/navigation.js'))) {
+  const world=resolve(root,'world.html');
+  const before=readFileSync(world,'utf8');
+  let updated=adminNavigationBuild.syncAdminNavigation(before,readFileSync(resolve(root,'admin/navigation.js'),'utf8'));
+  for(const file of ['navigation.js','service-scope.js']) {
+    const asset=resolve(root,'admin',file);
+    if(!existsSync(asset))continue;
+    const tag=createHash('sha256').update(readFileSync(asset)).digest('hex').slice(0,12);
+    const escaped=file.replaceAll('.','\\.');
+    updated=updated.replace(new RegExp('(/admin/'+escaped+'\\?v=)[^"\\\'\\s]+','g'),(_,prefix)=>prefix+tag);
+  }
+  if(updated!==before)writeFileSync(world,updated);
 }

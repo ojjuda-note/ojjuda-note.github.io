@@ -11,7 +11,7 @@ test('the hero stays above while only the bottom deck turns its pages',async t=>
   assert.equal(f.slides().length,4);
 
   const [memberTab,todayTab,yesterdayTab,questionDayTab]=f.tabs();
-  assert.equal(memberTab.textContent,'활동 회원(궁합순)');
+  assert.equal(memberTab.textContent,'어울리는 사람');
   assert.equal(todayTab.textContent,'오늘 오후');
   assert.equal(yesterdayTab.textContent,'어제');
   assert.match(questionDayTab.textContent,/^11\.28 \(/);
