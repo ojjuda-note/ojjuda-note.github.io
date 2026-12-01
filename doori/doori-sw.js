@@ -19,7 +19,7 @@ self.addEventListener('push',event => {
     if (!device || device.endpoint !== subscription?.endpoint) return;
     await self.registration.showNotification('둘이', {
       body:'새 마음이 도착했어요.', tag:'doori-heart',lang:'ko', icon:new URL('icon.svg',self.registration.scope).href,
-      data:{screen:'hearts'}
+      data:{screen:'spaces'}
     });
   })());
 });
@@ -32,9 +32,9 @@ self.addEventListener('notificationclick',event => {
       const url = new URL(client.url);
       if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) continue;
       await client.focus();
-      client.postMessage('doori-open-hearts');
+      client.postMessage('doori-open-spaces');
       return;
     }
-    await self.clients.openWindow(new URL('#hearts',scope).href);
+    await self.clients.openWindow(new URL('#spaces',scope).href);
   })());
 });

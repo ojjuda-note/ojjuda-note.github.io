@@ -3,6 +3,8 @@ const dooriService = 'https://ziezbdjofcugznowiuda.supabase.co'.replace(/\/$/, '
 const dooriPublicKey = 'sb_publishable_iUpPUBr2HlJr9LhDRVtB0Q_toJUMazo';
 const dooriSessionKey = 'doori.account.v1';
 const dooriVerifierKey = 'doori.signup.pkce.v1';
+const dooriSelectionKey = 'doori.space.selection.v1';
+const dooriSpacesRoute = '/rest/v1/rpc/doori_spaces';
 remote.enabled = /^https:\/\//.test(dooriService) && !dooriPublicKey.startsWith('__');
 let dooriMemory = null;
 let dooriStorageWorks = true;
@@ -14,6 +16,82 @@ let dooriPollFailures = 0;
 let dooriActiveId = null;
 let dooriStartingLocation = null;
 let dooriLocationEpoch = 0;
+let dooriSelectedSpace = null;
+let dooriSelectionGeneration = 0;
+let dooriSelectionWork = null;
+remote.spaces = [];
+
+function dooriContext() {
+  const session = dooriGetSession();
+  return {generation:dooriSelectionGeneration, pairId:dooriSelectedSpace,
+    userId:session?.user || null, instance:session?.instance || null};
+}
+function dooriSameContext(context) {
+  const now = dooriContext();
+  return !!context && context.generation === now.generation && context.pairId === now.pairId &&
+    context.userId === now.userId && context.instance === now.instance;
+}
+function dooriRememberSpace() {
+  const session = dooriGetSession();
+  try {
+    if (session && dooriSelectedSpace) sessionStorage.setItem(dooriSelectionKey,
+      JSON.stringify({user:session.user,instance:session.instance,id:dooriSelectedSpace}));
+    else sessionStorage.removeItem(dooriSelectionKey);
+  } catch {}
+}
+function dooriRestoreSpace() {
+  const session = dooriGetSession();
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(dooriSelectionKey));
+    dooriSelectedSpace = session && saved?.user === session.user && saved?.instance === session.instance && typeof saved.id === 'string' ? saved.id : null;
+  } catch { dooriSelectedSpace = null; }
+}
+function dooriCommentDraft() {
+  return Array.from(page.querySelectorAll('form[data-comment] input:not([type=hidden])')).some(input => input.value.trim());
+}
+async function selectSpace(id, options = {}) {
+  id = typeof id === 'string' && id ? id : null;
+  const session = dooriGetSession();
+  if (!session || !remote.user) return false;
+  if (remote.busy && !options.snapshot) { toast('현재 요청을 마친 뒤 공간을 바꿔 주세요.'); return false; }
+  if (!options.confirmed && (!canDismissSheet() || dooriCommentDraft() && !confirm('아직 보내지 않은 댓글이 있어요. 이동할까요?'))) return false;
+  if (id === dooriSelectedSpace && remote.snap && !options.snapshot) { close(); return true; }
+  const oldPair = remote.pair?.id, oldLease = dooriLease;
+  dooriEndWatch(); clearVoice(); close();
+  if (oldPair && oldLease) void dooriOff(oldPair,oldLease,true).catch(()=>{});
+  const operation = {};
+  dooriSelectionWork = operation;
+  dooriSelectionGeneration++; dooriRevision++;
+  dooriSelectedSpace = id; dooriRememberSpace();
+  if (typeof dooriResetSpaceView === 'function') dooriResetSpaceView();
+  remote.pair = null; remote.snap = null;
+  state = blank(); remote.busy = true;
+  const context = dooriContext();
+  render();
+  try {
+    const snapshot = options.snapshot || await api('state');
+    if (dooriSelectionWork !== operation || !dooriSameContext(context)) return false;
+    if (snapshot.user?.id !== session.user || snapshot.pair && snapshot.pair.id !== id) throw dooriFailure('공간 정보를 다시 확인해 주세요.');
+    if (!snapshot.pair && id) {
+      dooriSelectedSpace = null; dooriSelectionGeneration++; dooriRememberSpace();
+      toast('더 이상 함께 쓰는 공간이 아니에요. 공간 목록을 열었어요.');
+    }
+    dooriObserveInvites(snapshot);
+    apply(snapshot); render();
+    return true;
+  } catch (error) {
+    if (dooriSelectionWork === operation && dooriSameContext(context)) {
+      dooriSelectedSpace = null; dooriSelectionGeneration++; dooriRememberSpace();
+      remote.pair = null; remote.snap = null; state = blank(); render();
+      toast(error.message);
+    }
+    return false;
+  } finally {
+    if (dooriSelectionWork === operation && dooriGetSession()?.instance === session.instance) {
+      dooriSelectionWork = null; remote.busy = false;
+    }
+  }
+}
 
 function dooriFailure(message, status = 0) {
   return Object.assign(new Error(message), {status});
@@ -36,9 +114,13 @@ function dooriStore(session) {
 }
 function dooriClearDisplay() {
   dooriRevision++;
+  dooriSelectionGeneration++;
+  dooriSelectionWork = null;
+  dooriSelectedSpace = null;
+  dooriRememberSpace();
   dooriEndWatch();
   clearVoice();
-  Object.assign(remote, {user:null, pair:null, snap:null, busy:false});
+  Object.assign(remote, {user:null, pair:null, snap:null, spaces:[], busy:false});
   state = demoState();
   close();
   setPage('home');
@@ -63,7 +145,7 @@ function dooriMessage(data, status) {
     .find(value => typeof value === 'string' && /[가-힣]/.test(value));
   if (detail) return detail.slice(0,220);
   if (status === 401) return '다시 로그인해 주세요.';
-  if (status === 409) return '연인이 먼저 수정했어요. 최신 내용을 확인하고 다시 저장해 주세요.';
+  if (status === 409) return '상대가 먼저 수정했어요. 최신 내용을 확인하고 다시 저장해 주세요.';
   return '요청을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.';
 }
 async function dooriRequest(route, payload, token, keepalive = false) {
@@ -123,16 +205,25 @@ async function dooriFresh(forceToken) {
   dooriRefreshing = navigator.locks ? navigator.locks.request('doori-session-refresh',refresh) : refresh();
   try { return await dooriRefreshing; } finally { dooriRefreshing = null; }
 }
-async function dooriRPC(action,payload = {}) {
+async function dooriRPC(action,payload = {},context = null) {
+  const initial = dooriGetSession();
   const session = await dooriFresh();
+  const changed = () => dooriGetSession()?.instance !== initial?.instance || context && !dooriSameContext(context);
   async function send(s) {
-    const result = await dooriRequest('/rest/v1/rpc/doori_couple',{action,payload},s.access);
-    if (dooriGetSession()?.instance !== s.instance) throw dooriFailure('로그인 상태가 바뀌었어요.',401);
+    if (changed()) throw dooriFailure('계정이나 선택한 공간이 바뀌었어요. 현재 공간을 확인해 주세요.');
+    const result = await dooriRequest(dooriSpacesRoute,{action,payload},s.access);
+    if (changed()) {
+      // A late consent response must still revoke its exact old lease.
+      if (action === 'location' && payload.mode === 'on' && result?.lease) {
+        void dooriRequest(dooriSpacesRoute,{action:'location',payload:{pair_id:payload.pair_id,mode:'off',lease:result.lease}},s.access,true).catch(()=>{});
+      }
+      throw dooriFailure('계정이나 선택한 공간이 바뀌었어요. 현재 공간을 확인해 주세요.');
+    }
     return result;
   }
   try { return await send(session); }
   catch (error) {
-    if (dooriGetSession()?.instance !== session.instance) throw error;
+    if (changed()) throw error;
     if (error.status === 403 && error.authCode === '42501' && /로그인/.test(error.message)) {
       dooriStore(null); dooriActiveId = null; dooriClearDisplay();
       throw dooriFailure('다시 로그인해 주세요.',401);
@@ -144,10 +235,14 @@ async function dooriRPC(action,payload = {}) {
 function dooriAcceptLogin(data) {
   const session = dooriNewSession(data);
   dooriRevision++;
+  dooriSelectionGeneration++;
+  dooriSelectedSpace = null;
+  dooriSelectionWork = null;
   dooriBackoffUntil = 0;
   dooriPollFailures = 0;
   dooriStore(session);
   dooriActiveId = session.instance;
+  dooriRememberSpace();
 }
 let dooriAuthAttempt = 0;
 api = async function(path, data = {}) {
@@ -159,13 +254,13 @@ api = async function(path, data = {}) {
     });
     if (attempt !== dooriAuthAttempt) throw dooriFailure('로그인 요청이 변경됐어요.');
     dooriAcceptLogin(result);
-    return dooriRPC('state');
+    return dooriRPC('state',{},dooriContext());
   }
   if (path === 'logout') {
     const session = dooriGetSession();
     const pairId = remote.pair?.id;
     if (session && pairId && dooriLease) {
-      dooriRequest('/rest/v1/rpc/doori_couple',{action:'location',payload:{pair_id:pairId,mode:'off',lease:dooriLease}},session.access,true).catch(()=>{});
+      dooriRequest(dooriSpacesRoute,{action:'location',payload:{pair_id:pairId,mode:'off',lease:dooriLease}},session.access,true).catch(()=>{});
     }
     dooriAuthAttempt++;
     dooriResetInvites();
@@ -178,17 +273,22 @@ api = async function(path, data = {}) {
     }
     return {};
   }
-  if (!['state','status','profile','invite','join','unpair','sync','heart','location'].includes(path)) {
+  if (!['state','status','profile','invite','join','unpair','sync','heart','location','relation'].includes(path)) {
     throw dooriFailure('지원하지 않는 요청이에요.');
   }
-  if (path !== 'state' && path !== 'status') dooriRevision++;
-  if (path === 'unpair') data = {pair_id:remote.pair?.id};
-  const sourcePair = remote.pair?.id || null;
-  const result = await dooriRPC(path,data);
-  if (['heart','sync','profile','location'].includes(path) && sourcePair !== (remote.pair?.id || null)) {
-    throw dooriFailure('커플 연결이 바뀌었어요. 현재 공간을 확인해 주세요.');
+  const context = dooriContext();
+  const scoped = !['invite','join'].includes(path);
+  if (scoped) {
+    if (Object.prototype.hasOwnProperty.call(data,'pair_id') && (data.pair_id || null) !== context.pairId) {
+      throw dooriFailure('선택한 공간이 바뀌었어요. 현재 공간에서 다시 시도해 주세요.');
+    }
+    data = {...data,pair_id:context.pairId};
   }
-  return result;
+  if (['unpair','sync','heart','location','relation'].includes(path) && (!context.pairId || remote.pair?.id !== context.pairId)) {
+    throw dooriFailure('함께 쓸 공간을 먼저 열어 주세요.');
+  }
+  if (path !== 'state' && path !== 'status') dooriRevision++;
+  return dooriRPC(path,data,path === 'invite' ? null : context);
 };
 const dooriOldAccount = account;
 account = function() {
@@ -196,14 +296,10 @@ account = function() {
   dooriPendingInvite();
   if (dooriInviteProblem) return dooriShowInviteProblem();
   if (remote.user) {
-    if (!remote.pair) return dooriConnectAccount();
-    const hadInvite = !!dooriPendingInvite();
-    dooriResetInvites();
-    dooriOldAccount();
-    if (hadInvite) toast('이미 연인과 연결되어 있어요. 현재 공간을 열었어요.');
-    return;
+    if (dooriPendingInvite()) return dooriConnectAccount();
+    return showSpaces();
   }
-  openSheet(dooriPendingInvite() ? '로그인하고 초대 연결하기' : '연인과 둘이 시작하기',
+  openSheet(dooriPendingInvite() ? '로그인하고 초대 연결하기' : '함께 쓸 공간 시작하기',
     dooriInviteLoginNote() + '<form id="accountForm"><label for="dooriEmail">오쭈다 계정 이메일</label><input id="dooriEmail" name="email" type="email" autocomplete="username" maxlength="254" required>'+
     '<label for="dooriPassword">비밀번호</label><input id="dooriPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required>'+
     '<button class="pink" type="submit">로그인하고 계속</button></form>'+
@@ -218,17 +314,21 @@ function dooriLoginForm() {
     e.preventDefault();
     if (remote.busy) return;
     remote.busy = true;
+    const attempt = dooriAuthAttempt + 1;
+    let ownsBusy = true;
     const submit = form.querySelector('[type=submit]');
     submit.disabled = true;
     try {
       const data = Object.fromEntries(new FormData(form));
       const result = await api('login',data);
+      dooriObserveInvites(result);
       apply(result);
       close();
       render();
+      ownsBusy = false; remote.busy = false;
       account();
     } catch (error) { toast(error.message); }
-    finally { remote.busy = false; submit.disabled = false; }
+    finally { if (ownsBusy && attempt === dooriAuthAttempt) remote.busy = false; if (submit.isConnected) submit.disabled = false; }
   };
 }
 actions.account = account;
@@ -238,14 +338,19 @@ actions.logout = async () => {
   await api('logout');
 };
 actions.unpair = async () => {
-  if (remote.busy || !remote.pair || !confirm('커플 연결을 해제하고 이 공간의 모든 기록을 영구 삭제할까요?')) return;
+  if (remote.busy || !remote.pair || !confirm('이 공간의 연결과 두 사람이 남긴 기록을 영구 삭제할까요? 다른 공간에는 영향을 주지 않아요.')) return;
   remote.busy = true;
+  let context = dooriContext();
   try {
     if (remote.watch !== null || dooriStartingLocation || remote.snap?.location?.mine) await stopShare();
-    apply(await api('unpair'));
-    close(); setPage('home'); toast('커플 연결을 해제했어요.');
-  } catch (e) { toast(e.message); }
-  finally { remote.busy = false; }
+    if (!dooriSameContext(context)) return;
+    const snapshot = await api('unpair');
+    if (!dooriSameContext(context)) return;
+    if (await selectSpace(null,{snapshot,confirmed:true})) {
+      context = dooriContext(); setPage('home'); toast('이 공간의 연결을 해제했어요.');
+    }
+  } catch (e) { if (dooriSameContext(context)) toast(e.message); }
+  finally { if (dooriSameContext(context)) remote.busy = false; }
 };
 // Finish outstanding email links issued by earlier versions. New accounts use the Ojjuda portal.
 async function dooriHandleAuthReturn() {
@@ -292,10 +397,10 @@ function dooriOff(pairId, lease, unload = false) {
   if (!session || !pairId) return Promise.resolve(null);
   const payload = {pair_id:pairId,mode:'off'};
   if (lease) payload.lease = lease;
-  return unload ? dooriRequest('/rest/v1/rpc/doori_couple',{action:'location',payload},session.access,true) : api('location',payload);
+  return unload ? dooriRequest(dooriSpacesRoute,{action:'location',payload},session.access,true) : dooriRPC('location',payload);
 }
 stopShare = async function() {
-  const pairId = remote.pair?.id, lease = dooriLease;
+  const pairId = remote.pair?.id, lease = dooriLease, context = dooriContext();
   const pending = dooriStartingLocation;
   dooriEndWatch();
   if (!pairId || pending && !lease) return;
@@ -303,9 +408,9 @@ stopShare = async function() {
   if (current === 'location') render();
   try {
     const response = await dooriOff(pairId,lease);
-    if (remote.pair?.id === pairId && !dooriLease && response?.location) remote.snap.location = response.location;
-  } catch { toast('휴대폰의 위치 전송을 멈췄어요. 연결이 끊겨도 마지막 위치는 2분 뒤 만료돼요.'); }
-  if (current === 'location') render();
+    if (dooriSameContext(context) && remote.snap && !dooriLease && response?.location) remote.snap.location = response.location;
+  } catch { if (dooriSameContext(context)) toast('휴대폰의 위치 전송을 멈췄어요. 연결이 끊겨도 마지막 위치는 2분 뒤 만료돼요.'); }
+  if (dooriSameContext(context) && current === 'location') render();
 };
 function dooriQueuePoint(position, generation) {
   if (generation !== dooriLocationEpoch || document.hidden || !dooriLease) return;
@@ -339,13 +444,13 @@ startShare = async function() {
   if (!pairId) return account();
   if (!navigator.geolocation || !window.isSecureContext) return toast('위치 확인을 지원하는 브라우저에서 열어 주세요.');
   if (remote.watch !== null || dooriStartingLocation) return;
-  if (!confirm('두 사람 모두 동의하면 이 화면을 사용하는 동안 연인에게 내 위치가 표시돼요. 위치 공유를 켤까요?')) return;
+  if (!confirm('두 사람 모두 동의하면 이 공간 화면을 사용하는 동안 상대에게 내 위치가 표시돼요. 위치 공유를 켤까요?')) return;
   const generation = ++dooriLocationEpoch;
   dooriStartingLocation = generation;
   try {
     const result = await api('location',{pair_id:pairId,mode:'on'});
     if (generation !== dooriLocationEpoch || document.hidden || remote.pair?.id !== pairId) {
-      await dooriOff(pairId,result.lease);
+      await dooriOff(pairId,result.lease,true);
       return;
     }
     dooriLease = result.lease;
@@ -378,44 +483,51 @@ poll = async function() {
   const session = dooriGetSession();
   if (!remote.enabled || !session || remote.busy || document.hidden || dooriPollPending || Date.now()<dooriBackoffUntil) return;
   dooriPollPending = true;
-  const serial = dooriRevision;
-  const available = () => dooriGetSession()?.instance === session.instance && serial === dooriRevision && !remote.busy && !document.hidden;
+  const serial = dooriRevision, context = dooriContext();
+  const available = () => dooriSameContext(context) && serial === dooriRevision && !remote.busy && !document.hidden;
   try {
-    let pairChanged = false;
     if (remote.snap) {
       const status = await api('status');
       if (!available()) return;
+      dooriObserveInvites(status);
+      const listChanged = JSON.stringify(remote.spaces) !== JSON.stringify(status.spaces || []);
+      remote.spaces = status.spaces || [];
+      remote.snap.spaces = remote.spaces;
+      if (dooriSelectedSpace && status.pair_id === null) {
+        dooriEndWatch(); clearVoice(); close();
+        dooriSelectedSpace = null; dooriSelectionGeneration++; dooriRevision++; dooriRememberSpace();
+        apply({...status,pair:null,records:[],hearts:[]}); render();
+        toast('이 공간의 연결이 해제됐어요. 다른 공간은 그대로예요.');
+        dooriResumeInvite();
+        return;
+      }
+      if ((status.pair_id || null) !== dooriSelectedSpace) throw dooriFailure('공간 정보를 확인할 수 없어요.');
       if (status.version === remote.snap?.version) { dooriResumeInvite(); return; }
-      pairChanged = (remote.pair?.id || null) !== status.pair_id;
-      if (!pairChanged && status.records_version && status.records_version === remote.snap.records_version && status.location) {
+      if (status.records_version && status.records_version === remote.snap.records_version && status.location) {
         remote.snap.location = status.location;
         remote.snap.version = status.version;
         if (!status.location.mine && dooriLease) dooriEndWatch();
-        if (current === 'location' && sheet.hidden) render();
+        if (!dooriIsDraftOpen() && (listChanged || current === 'location')) render();
+        dooriResumeInvite();
         return;
       }
-      if (pairChanged) {
-        dooriEndWatch();
-        clearVoice();
-        close();
-        remote.pair = null;
-        remote.snap = null;
-        state = blank();
-        render();
-      } else if (dooriIsDraftOpen()) return;
+      if (dooriIsDraftOpen()) return;
     }
     const snapshot = await api('state');
-    if (!available() || !pairChanged && remote.snap && dooriIsDraftOpen()) return;
-    checkIncoming(snapshot); apply(snapshot); render();
-    if (snapshot.pair) dooriResetInvites();
-    else {
-      if (dooriPendingInvite() && $('#accountForm')) { close(); dooriInvitePrompted = false; }
-      dooriResumeInvite();
+    if (!available() || remote.snap && dooriIsDraftOpen()) return;
+    if (snapshot.user?.id !== session.user || snapshot.pair && snapshot.pair.id !== dooriSelectedSpace) throw dooriFailure('공간 정보를 확인할 수 없어요.');
+    if (!snapshot.pair && dooriSelectedSpace) {
+      dooriSelectedSpace = null; dooriSelectionGeneration++; dooriRememberSpace();
+      dooriEndWatch(); clearVoice(); close();
     }
-    if (pairChanged) toast(snapshot.pair?'둘이 연결되었어요 ♡':'커플 연결이 해제되었어요.');
+    dooriObserveInvites(snapshot);
+    checkIncoming(snapshot); apply(snapshot); render();
+    if (dooriPendingInvite() && $('#accountForm')) { close(); dooriInvitePrompted = false; }
+    dooriResumeInvite();
     if (snapshot.location && !snapshot.location.mine && dooriLease) dooriEndWatch();
     dooriPollFailures = 0; dooriBackoffUntil = 0;
   } catch(error) {
+    if (!dooriSameContext(context)) return;
     if (error.status === 401 && !dooriGetSession()) { dooriResumeInvite(); return; }
     dooriPollFailures++;
     dooriBackoffUntil = Date.now()+Math.min(60000,3000*2**Math.min(5,dooriPollFailures));
@@ -464,6 +576,7 @@ document.addEventListener('click',event => {
 },true);
 if (remote.enabled) {
   dooriActiveId = dooriGetSession()?.instance || null;
+  dooriRestoreSpace();
   setInterval(poll,6500);
   void dooriHandleAuthReturn();
 }

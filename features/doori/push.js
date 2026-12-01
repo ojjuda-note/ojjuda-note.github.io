@@ -3,7 +3,14 @@ const dooriPushDBName = 'doori-notification-device-v1';
 let dooriPushDevice = null;
 let dooriPushBusy = false;
 let dooriPushEpoch = 0;
-function dooriPushStore(mode, value) {
+let dooriPushStopping = null;
+const dooriInitialNotification = ['#spaces','#hearts'].includes(location.hash);
+function dooriResetNotificationSelection() {
+  dooriSelectedSpace = null; dooriSelectionGeneration++; dooriRevision++; dooriRememberSpace();
+}
+// Clear a restored room before start.js can issue its first state request.
+if (dooriInitialNotification) dooriResetNotificationSelection();
+function dooriPushStore(mode, value, expected) {
   return new Promise((resolve,reject) => {
     const req = indexedDB.open(dooriPushDBName,1);
     req.onupgradeneeded = () => req.result.createObjectStore('device');
@@ -11,8 +18,13 @@ function dooriPushStore(mode, value) {
     req.onsuccess = () => {
       const db = req.result, tx = db.transaction('device',mode);
       const store = tx.objectStore('device');
-      const query = mode === 'readonly' ? store.get('active') : value ? store.put(value,'active') : store.delete('active');
-      tx.oncomplete = () => {db.close(); resolve(mode === 'readonly' ? (query.result || null) : undefined);};
+      let cleared = false;
+      const query = mode === 'readonly' || expected ? store.get('active') : value ? store.put(value,'active') : store.delete('active');
+      if (expected) query.onsuccess = () => {
+        const saved = query.result;
+        if (saved?.instance === expected.instance && saved?.endpoint === expected.endpoint) {store.delete('active'); cleared = true;}
+      };
+      tx.oncomplete = () => {db.close(); resolve(mode === 'readonly' ? (query.result || null) : expected ? cleared : undefined);};
       tx.onabort = tx.onerror = () => {db.close(); reject(tx.error || new Error('저장 공간을 확인해 주세요.'));};
     };
   });
@@ -22,7 +34,9 @@ function dooriPushSupport() {
     'Notification' in window && 'indexedDB' in window;
 }
 async function dooriPushCall(action, payload, session, keepalive = false) {
+  const initial = dooriGetSession();
   const s = session || await dooriFresh();
+  if (!session && initial?.instance !== dooriGetSession()?.instance) throw Error('로그인 상태가 바뀌었어요.');
   return dooriRequest('/functions/v1/doori-push',{action,...payload},s.access,keepalive);
 }
 const dooriSWURL = new URL('./doori-sw.js',location.href);
@@ -51,39 +65,50 @@ function dooriPushKey(key) {
   return Uint8Array.from(text,c=>c.charCodeAt(0));
 }
 function dooriPushMatches(device,session = dooriGetSession()) {
-  return device && session && device.user === session.user && device.pair === remote.pair?.id &&
+  return device && session && device.user === session.user && device.scope === 'account' &&
     device.instance === session.instance;
 }
 async function dooriPushDisable(options = {}) {
+  const identity = options.ifInstance || options.session?.instance || dooriGetSession()?.instance || '';
+  if (dooriPushStopping?.identity === identity) return dooriPushStopping.promise;
+  const operation = {identity,promise:null};
+  dooriPushStopping = operation;
+  operation.promise = (async () => {
   const generation = ++dooriPushEpoch;
   const session = options.session || dooriGetSession();
   const old = dooriPushDevice || await dooriPushStore('readonly').catch(()=>null);
   if (options.ifInstance && old?.instance !== options.ifInstance) return;
+  if (generation !== dooriPushEpoch) return;
   dooriPushDevice = null;
-  await dooriPushStore('readwrite',null).catch(()=>{});
+  if (old && !await dooriPushStore('readwrite',null,old).catch(()=>false)) return;
   if (generation !== dooriPushEpoch) return;
   if (old && session?.user === old.user) {
-    void dooriPushCall('unsubscribe',{endpoint:old.endpoint,pair_id:old.pair},session,true).catch(()=>{});
+    void dooriPushCall('unsubscribe',{endpoint:old.endpoint},session,true).catch(()=>{});
   }
   const reg = await dooriRegistration().catch(()=>null);
   const subscription = await reg?.pushManager.getSubscription().catch(()=>null);
-  if (subscription && (!old || old.endpoint === subscription.endpoint) && generation === dooriPushEpoch) {
+  if (subscription && old?.endpoint === subscription.endpoint && generation === dooriPushEpoch) {
     await subscription.unsubscribe().catch(()=>{});
   }
   for (const notification of await reg?.getNotifications({tag:'doori-heart'}).catch(()=>[]) || []) notification.close();
+  })();
+  try { return await operation.promise; }
+  finally { if (dooriPushStopping === operation) dooriPushStopping = null; }
 }
 async function dooriPushEnable() {
-  if (!remote.pair || !remote.user || !dooriPushSupport()) return;
+  if (!remote.user || !dooriPushSupport()) return;
+  const membership = remote.pair?.id || remote.spaces?.[0]?.id;
+  if (!membership) throw Error('함께 쓸 공간을 연결한 뒤 기기 알림을 켜 주세요.');
   // Mobile browsers require the permission request in the original tap handler.
   const permissionPromise = Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission();
   const generation = ++dooriPushEpoch;
-  const pair = remote.pair.id, session = dooriGetSession();
+  const session = dooriGetSession();
   if (await permissionPromise !== 'granted') throw Error('알림 권한을 허용한 뒤 다시 켜 주세요.');
   const [reg,config] = await Promise.all([dooriRegistration(true),dooriPushCall('publicKey',{})]);
   if (!config?.publicKey) throw Error('알림 서버를 준비 중이에요.');
   const serverKey = dooriPushKey(config.publicKey);
   if (serverKey.length !== 65) throw Error('알림 설정을 확인할 수 없어요.');
-  const obsolete = () => generation !== dooriPushEpoch || session?.instance !== dooriGetSession()?.instance || remote.pair?.id !== pair;
+  const obsolete = () => generation !== dooriPushEpoch || session?.instance !== dooriGetSession()?.instance;
   if (obsolete()) return;
   let subscription = await reg.pushManager.getSubscription();
   const actualKey = subscription?.options?.applicationServerKey;
@@ -92,21 +117,21 @@ async function dooriPushEnable() {
     subscription = null;
   }
   if (!subscription) subscription = await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:serverKey});
-  const device = {endpoint:subscription.endpoint,user:session.user,pair,instance:session.instance};
+  const device = {endpoint:subscription.endpoint,user:session.user,scope:'account',instance:session.instance};
   try {
     if (obsolete()) throw Error('계정이 바뀌었어요. 다시 로그인해 주세요.');
-    await dooriPushCall('subscribe',{endpoint:device.endpoint,pair_id:pair});
+    await dooriPushCall('subscribe',{endpoint:device.endpoint,pair_id:membership});
     if (obsolete()) throw Error('알림 설정이 변경됐어요.');
     await dooriPushStore('readwrite',device);
     if (obsolete()) {
       const stored = await dooriPushStore('readonly');
-      if (stored?.instance === device.instance && stored?.endpoint === device.endpoint) await dooriPushStore('readwrite',null);
+      if (stored?.instance === device.instance && stored?.endpoint === device.endpoint) await dooriPushStore('readwrite',null,device);
       throw Error('알림 설정이 변경됐어요.');
     }
     dooriPushDevice = device;
   } catch(error) {
     await subscription.unsubscribe().catch(()=>{});
-    void dooriPushCall('unsubscribe',{endpoint:device.endpoint,pair_id:pair},session,true).catch(()=>{});
+    void dooriPushCall('unsubscribe',{endpoint:device.endpoint},session,true).catch(()=>{});
     throw error;
   }
 }
@@ -117,29 +142,31 @@ heartSettings = function() {
   if (oldCaption) oldCaption.textContent = '화면 알림과 진동 설정은 이 기기에 저장돼요. 진동은 지원되는 기기에서 작동해요.';
   const section = document.createElement('section');
   section.className = 'paper';
-  const text = !remote.pair ? '로그인하고 연인을 연결하면 이 기기에서 받을 수 있어요.' :
+  const text = !remote.user || !remote.spaces?.length ? '로그인하고 함께 쓸 공간을 연결하면 이 기기에서 받을 수 있어요.' :
     !dooriPushSupport() ? '기기 알림을 지원하는 브라우저에서 열어 주세요. 아이폰은 둘이를 홈 화면에 추가해 열어 주세요.' :
     Notification.permission === 'denied' ? '브라우저의 이 사이트 알림 권한을 허용하면 켤 수 있어요.' :
-    '연인이 마음을 보내면 앱을 닫아도 알림이 와요. 잠금 화면에는 이름과 내용이 표시되지 않아요.';
+    '함께 쓰는 모든 공간의 마음을 이 기기에서 받아요. 앱을 닫아도 알림이 오고, 잠금 화면에는 이름과 내용이 표시되지 않아요.';
   section.innerHTML = '<h3>앱을 닫아도 마음 알림 받기</h3><p class="privacy">'+text+'</p>';
   body.append(section);
-  if (!remote.pair || !dooriPushSupport()) return;
+  if (!remote.user || !remote.spaces?.length || !dooriPushSupport()) return;
+  const settingsSession = dooriGetSession()?.instance;
   const button = document.createElement('button');
   button.className='secondary'; button.disabled=true; button.textContent='기기 설정 확인 중'; section.append(button);
   function paint() {
     const enabled = !!dooriPushMatches(dooriPushDevice);
     button.disabled = dooriPushBusy || !enabled && Notification.permission === 'denied';
-    button.textContent = enabled ? '이 기기 알림 끄기' : '이 기기 알림 켜기';
+    button.textContent = enabled ? '이 기기 알림 끄기' : dooriPushDevice && dooriPushDevice.scope !== 'account' ? '모든 공간 알림 받기' : '이 기기 알림 켜기';
     button.setAttribute('aria-pressed',String(enabled));
   }
   Promise.all([dooriPushStore('readonly'),dooriRegistration()]).then(async ([saved,reg]) => {
     const subscription = await reg?.pushManager.getSubscription();
-    if (dooriPushMatches(saved) && subscription?.endpoint === saved.endpoint && Notification.permission === 'granted') dooriPushDevice = saved;
+    if (settingsSession !== dooriGetSession()?.instance || !section.isConnected) return;
+    if (saved && saved.user === dooriGetSession()?.user && saved.instance === settingsSession && subscription?.endpoint === saved.endpoint && Notification.permission === 'granted') dooriPushDevice = saved;
     else if (saved) await dooriPushDisable({ifInstance:saved.instance});
     paint();
   }).catch(()=>{button.textContent='이 브라우저에서 알림 설정을 열 수 없어요.';});
   button.onclick = async () => {
-    if (dooriPushBusy) return;
+    if (dooriPushBusy || settingsSession !== dooriGetSession()?.instance) return;
     dooriPushBusy=true; button.disabled=true;
     try {
       if (dooriPushMatches(dooriPushDevice)) {await dooriPushDisable(); toast('이 기기 마음 알림을 껐어요.');}
@@ -155,11 +182,11 @@ api = async function(action,payload) {
     const session = dooriGetSession();
     if (session) void dooriPushDisable({session,ifInstance:session.instance}).catch(()=>{});
   }
+  const context = dooriContext();
   const result = await dooriAPIWithPush(action,payload);
-  if (action === 'heart' && result?.pair?.id === payload.pair_id) {
-    void dooriPushCall('deliver',{pair_id:payload.pair_id,heart_id:payload.id},null,true).catch(()=>{});
+  if (action === 'heart' && dooriSameContext(context) && result?.pair?.id === payload.pair_id) {
+    void dooriPushCall('deliver',{pair_id:payload.pair_id,heart_id:payload.id},dooriGetSession(),true).catch(()=>{});
   }
-  if (action === 'unpair' && dooriPushSupport()) void dooriPushDisable().catch(()=>{});
   return result;
 };
 let dooriPushSession = dooriGetSession()?.instance || null;
@@ -178,22 +205,28 @@ dooriClearDisplay = function() {
   }
 };
 const dooriCheckPushIdentity = apply;
-let dooriLastPushPair = remote.pair?.id || null;
 apply = function(snapshot) {
-  const priorPair = dooriLastPushPair;
-  dooriLastPushPair = snapshot.pair?.id || null;
   dooriCheckPushIdentity(snapshot);
-  if (!dooriPushSupport()) return;
   dooriPushSession = dooriGetSession()?.instance || null;
-  if (priorPair && priorPair !== snapshot.pair?.id) void dooriPushDisable().catch(()=>{});
 };
-function dooriOpenHeartLink() {
-  if (location.hash !== '#hearts') return;
-  history.replaceState(history.state,'',location.pathname+location.search);
-  close(); setPage('radio');
+async function dooriNotificationSpaces() {
+  const opened = await showSpaces();
+  if (opened === false) return false;
+  if (!remote.user && dooriGetSession()) {
+    // The saved session may still be restoring when a notification opens this tab.
+    dooriResetNotificationSelection();
+    dooriBackoffUntil = 0; void poll();
+  }
+  return true;
+}
+async function dooriOpenSpaceLink() {
+  if (!['#spaces','#hearts'].includes(location.hash)) return;
+  // A generic notification never chooses a person or a previously open room.
+  const opened = await dooriNotificationSpaces();
+  if (opened !== false) history.replaceState(history.state,'',location.pathname+location.search);
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',event => {
-  if (event.data === 'doori-open-hearts' && event.source?.scriptURL === dooriSWURL.href) {close(); setPage('radio');}
+  if (['doori-open-spaces','doori-open-hearts'].includes(event.data) && event.source?.scriptURL === dooriSWURL.href) void dooriNotificationSpaces();
 });
-window.addEventListener('hashchange',dooriOpenHeartLink);
-if (location.hash === '#hearts') queueMicrotask(dooriOpenHeartLink);
+window.addEventListener('hashchange',dooriOpenSpaceLink);
+if (dooriInitialNotification) document.addEventListener('DOMContentLoaded',()=>void dooriOpenSpaceLink(),{once:true});

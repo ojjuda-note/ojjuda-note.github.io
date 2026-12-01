@@ -314,3 +314,60 @@ input::placeholder, textarea::placeholder { color: #7b6b62; opacity: 1; }
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* A personal list of independent two-person spaces. */
+.doori-spaces-intro { padding: 13px 4px 20px; }
+.doori-eyebrow { margin: 0 0 9px; color: var(--rose-deep); font-size: 11px; font-weight: 750; letter-spacing: .1em; }
+.doori-spaces-intro h2 { margin: 0 0 12px; font-size: clamp(25px,7vw,31px); line-height: 1.42; font-weight: 750; letter-spacing: -.055em; overflow-wrap: anywhere; }
+.doori-spaces-intro > p:not(.doori-eyebrow) { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
+.doori-spaces-intro .pink { width: 100%; margin-top: 20px; min-height: 48px; }
+.doori-spaces-section .subhead { align-items: baseline; flex-wrap: wrap; }
+.doori-spaces-section h2 { margin: 0; font-size: 16px; }
+.doori-spaces-list { display: grid; gap: 12px; }
+.doori-space-card { display: flex; width: 100%; min-height: 100px; align-items: center; gap: 13px; padding: 17px 15px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); text-align: left; box-shadow: var(--shadow); }
+.doori-space-card:hover { border-color: var(--control-edge); background: #fff9f3; }
+.doori-space-avatar { display: inline-grid; place-items: center; flex: 0 0 54px; width: 54px; height: 54px; border-radius: 19px; background: var(--rose-wash); color: var(--rose-deep); font-size: 21px; font-weight: 720; letter-spacing: -.06em; }
+.doori-space-card:nth-child(3n+2) .doori-space-avatar { background: #e8ece4; color: #476657; }
+.doori-space-card:nth-child(3n) .doori-space-avatar { background: #ede6ec; color: #735a72; }
+.doori-space-card-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 5px; }
+.doori-space-card-copy strong { color: var(--ink); font-size: 17px; overflow-wrap: anywhere; }
+.doori-space-card-copy > span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.doori-space-card-copy .doori-private-tag { align-self: flex-start; color: var(--rose-deep); font-size: 11px; }
+.doori-space-arrow { flex: none; color: var(--muted); font-size: 27px; }
+.doori-new-space { width: 100%; min-height: 50px; margin-top: 18px; }
+.doori-spaces-empty { margin: 0; padding: 25px 18px; text-align: center; border-style: dashed; }
+.doori-spaces-empty > span { display: block; margin-bottom: 8px; color: var(--rose); font-size: 36px; }
+.doori-spaces-empty h3 { font-size: 17px; }
+.doori-spaces-footnote { margin: 17px 2px 20px; color: var(--muted); font-size: 12px; line-height: 1.8; text-align: center; }
+.doori-room-hero { margin-bottom: 17px; padding: 20px 12px 14px; border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(135deg,#f7ede5,#f2e2df); text-align: center; }
+.doori-room-hero .portrait { width: 68px; height: 68px; box-shadow: none; }
+.doori-room-hero .pair { margin: 16px 0 12px; }
+.doori-room-motto { margin: 12px 0 5px; color: #684a43; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.doori-room-days { color: var(--muted); font-size: 12px; }
+.doori-relation-link { display: block; min-height: 44px; margin: 5px auto 0; padding: 10px 7px; color: var(--rose-deep); font-size: 12px; }
+header.doori-space-header { grid-template-columns: 58px minmax(0,1fr) 44px; min-height: 72px; padding: 7px 10px; gap: 4px; }
+.doori-space-header #left { width: 56px; height: 54px; grid-template-rows: 26px 17px; align-content: center; gap: 0; }
+.doori-space-header #left > span { font-size: 10px; font-weight: 650; white-space: nowrap; }
+.doori-space-header h1 { min-width: 0; }
+.doori-space-heading { display: flex; width: 100%; min-width: 0; min-height: 50px; align-items: center; justify-content: center; gap: 9px; padding: 3px; text-align: left; }
+.doori-space-avatar.small { flex-basis: 35px; width: 35px; height: 35px; border-radius: 12px; font-size: 15px; }
+.doori-space-heading > span:last-child { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.doori-space-heading strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 720; }
+.doori-space-heading small { color: var(--muted); font-size: 11px; font-weight: 550; }
+.nav.doori-global-nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.doori-record-audience { margin: 0 0 13px; padding: 11px 13px; border-radius: 12px; background: var(--surface-soft); color: var(--rose-deep); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.doori-more-profile { display: flex; align-items: center; gap: 13px; }
+.doori-more-profile > div { min-width: 0; }
+.doori-more-profile h2 { margin-bottom: 5px; }
+.doori-more-profile p { color: var(--muted); font-size: 12px; }
+.doori-space-actions { display: grid; gap: 9px; margin-top: 16px; }
+.doori-space-actions .secondary { width: 100%; }
+.doori-space-danger { margin-top: 24px; border-top: 1px solid var(--line); }
+.doori-space-danger summary { min-height: 44px; padding: 13px 0; color: var(--muted); font-size: 13px; cursor: pointer; }
+.doori-space-danger summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (max-width:360px) {
+  .doori-space-card { gap: 10px; padding: 15px 12px; }
+  .doori-space-card .doori-space-avatar { flex-basis: 48px; width: 48px; height: 48px; font-size: 19px; }
+  .doori-space-heading { gap: 6px; }
+  .doori-room-hero .pair { gap: 9px; }
+}
