@@ -567,7 +567,7 @@ window.addEventListener('pageshow',() => {
 });
 // A restored login must resolve before sample forms can open under that identity.
 document.addEventListener('click',event => {
-  if (!remote.enabled || !dooriGetSession() || remote.user || event.target.closest('#dooriReconnect,[data-action="previewFirstSpace"]') ||
+  if (!remote.enabled || !dooriGetSession() || remote.user || event.target.closest('#dooriReconnect') ||
       !event.target.closest('[data-action],[data-page],#left,#right')) return;
   event.preventDefault(); event.stopImmediatePropagation();
   openSheet('로그인 확인 중','<div id="dooriReconnect"><p>저장된 계정과 연결하고 있어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.</p>'+

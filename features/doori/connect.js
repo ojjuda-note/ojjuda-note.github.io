@@ -119,7 +119,7 @@ function dooriInviteURL(code) { return 'https://ojjuda.kr/doori/#invite=' + code
 function dooriInviteLoginNote() {
   const note = dooriPendingInvite() ? '<p class="doori-connect-note">♡ 함께 쓸 공간의 초대가 도착했어요.<br>로그인하면 바로 연결할 수 있어요.</p>' :
     '<p class="doori-connect-note">로그인한 뒤 초대 링크를 보내면 돼요.</p>';
-  return note + '<button class="secondary doori-preview-entry" data-action="previewFirstSpace">연결 후 미리보기</button>';
+  return note;
 }
 function dooriResumeInvite() {
   if (dooriInvitePrompted || remote.busy || !sheet.hidden) return;
@@ -261,7 +261,6 @@ function dooriConnectAccount() {
   const incoming = dooriPendingInvite();
   if (incoming) {
     openSheet('함께 쓸 공간의 초대가 도착했어요', '<div class="doori-connect-note"><b>' + esc(remote.user.name) + '</b> 계정으로 연결해요.<br>수락하면 이 사람과 일기·사진·일정을 함께 쓸 공간이 생겨요. 다른 공간과는 따로 보관돼요.</div>' +
-      '<button class="secondary doori-preview-entry" data-action="previewFirstSpace">연결 후 미리보기</button>' +
       '<button class="pink" id="dooriAcceptInvite">함께 쓸 공간 연결하기</button><p class="privacy" id="dooriInviteStatus" role="status"></p>' +
       '<div class="doori-connect-options"><button class="secondary" id="dooriCancelInvite">초대 취소</button><button class="secondary" id="dooriSwitchAccount">다른 계정으로 로그인</button></div>');
     const accept = $('#dooriAcceptInvite');
@@ -282,7 +281,6 @@ function dooriConnectAccount() {
     return;
   }
   openSheet('함께 쓸 공간 만들기', '<div id="dooriSendPanel"><p class="doori-connect-note">초대 링크를 보내 주세요.<br>상대가 링크를 열고 연결하면 끝이에요.</p>' +
-    '<button class="secondary doori-preview-entry" data-action="previewFirstSpace">연결 후 미리보기</button>' +
     '<button class="pink" id="dooriSendInvite" disabled>초대 링크 준비 중…</button>' +
     '<button class="secondary doori-copy-invite" id="dooriCopyInvite" hidden>링크 복사</button><p class="privacy" id="dooriInviteStatus" role="status"></p><div id="dooriInviteFallback" hidden></div>' +
     '<details class="doori-connect-manual"><summary tabindex="0">코드로 연결하기</summary><form id="joinForm"><label for="dooriManualCode">받은 초대 코드 또는 링크</label>' +
