@@ -153,22 +153,26 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
   const percent=(index:number)=>total?Math.round((counts.get(index)??0)/total*100):0;
   const label=isBalance?(question?.kind??"가치관"):"질문";
   const opened=station.question?.q?.join(" ").trim()??"";
+  const prompt=isBalance?question?.prompt:opened||"오늘의 질문";
 
   return <section className="letter-hero balance-hero" aria-label={"오늘의 "+label}>
     <div className="letter-copy">
+      <div className="pajang-question-card">
       <div className="letter-date">
         <span className="letter-date-name">오늘의 {label}</span>
         <time dateTime={today}>{today.replaceAll("-",".")} · {slotName(slot)}{question?.category?` · ${question.category}`:""}</time>
         <Budget station={station} onBuySignals={onBuySignals}/>
       </div>
+      {station.me&&prompt?<h1>{prompt}</h1>:null}
+      </div>
+      <div className="pajang-answer-card">
       {!station.me?<div className="balance-join">
         <p>오늘의 {label}는 파장에 참여하면 바로 열려요. 하루에 두 번, 가치관·심리와 기존 질문이 하나씩 열리고, 같은 선택을 한 사람과 신호를 나눠 보세요.</p>
         <button type="button" className="primary wide" onClick={onSetup}>파장에 참여하기<I n="arrow" s={17}/></button>
-      </div>:!isBalance?<QuestionBody station={station} prompt={opened} onAnswer={onAnswer} busy={pending}
+      </div>:!isBalance?<QuestionBody station={station} onAnswer={onAnswer} busy={pending}
         onShowSide={()=>onShowSide("all")}/>:error&&!data?<p className="notice" role="alert">{error}<button onClick={()=>setError("")}>닫기</button></p>:
         !question?<div className="balance-skeleton" aria-hidden="true"><i/><i/><i/></div>:
         <>
-          <h1>{question.prompt}</h1>
           {!voted&&!skipped||editing?<>
             <div className="balance-choices" role="group" aria-label="선택지">
               {choices.map((choice,index)=><button key={choice} type="button" className="balance-choice"
@@ -222,9 +226,9 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
           </>}
         </>}
       {error&&data&&isBalance?<p className="notice" role="alert">{error}</p>:null}
+      </div>
     </div>
-    {/* 바로가기 메뉴: 질문 박스와 답변 박스 사이의 한 줄 구획. 세 버튼은 같은
-        폭으로 나뉘고, 자기 연한 틴트 위에 놓여 두 박스를 갈라 준다. */}
+    {/* 질문과 답변 카드 아래의 바로가기 메뉴. */}
     <nav className="today-actions" aria-label="바로가기 메뉴">
       <button type="button" className="past-questions-open" aria-haspopup="dialog" disabled={!station.me}
         onClick={onPastQuestions}><I n="clock" s={16}/>지난 질문</button>
@@ -237,8 +241,8 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
 
 // An open question window: three samples to pick from (객관식) and my own words.
 // Picking a sample fills the box; the member can still change or add to it.
-function QuestionBody({station,prompt,onAnswer,busy,onShowSide}:{
-  station:Station;prompt:string;onAnswer:(body:string)=>Promise<boolean>;busy:boolean;onShowSide:()=>void;
+function QuestionBody({station,onAnswer,busy,onShowSide}:{
+  station:Station;onAnswer:(body:string)=>Promise<boolean>;busy:boolean;onShowSide:()=>void;
 }){
   const saved=station.me?.body??"";
   const [value,setValue]=useState(saved);
@@ -272,7 +276,6 @@ function QuestionBody({station,prompt,onAnswer,busy,onShowSide}:{
     }
   }
   return <>
-    <h1>{prompt||"오늘의 질문"}</h1>
     <div className="pajang-answer-split">
       {samples.length?<fieldset className="pajang-choices" disabled={pending||busy}>
         <legend>객관식</legend>

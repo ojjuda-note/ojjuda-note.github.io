@@ -60,7 +60,7 @@ test('the three today boxes derive their tints from the season palette',()=>{
 
 test('each box paints its own tint and hairline',()=>{
   const boxes={
-    question:{selector:'.pj3 .balance-hero .letter-copy',tint:'--pj3-box-question-bg',line:'--pj3-box-question-line'},
+    question:{selector:'.pj3 .balance-hero .pajang-question-card',tint:'--pj3-box-question-bg',line:'--pj3-box-question-line'},
     menu:{selector:'.pj3 .balance-hero .today-actions',tint:'--pj3-box-menu-bg',line:'--pj3-box-menu-line'},
     answers:{selector:'.pj3 .today-feed-col',tint:'--pj3-box-feed-bg',line:'--pj3-box-feed-line'}};
   for(const [name,box] of Object.entries(boxes)){
@@ -70,6 +70,17 @@ test('each box paints its own tint and hairline',()=>{
     assert.ok(bodies.some(body=>new RegExp('background:var\\(\\'+box.tint+'\\)').test(body)),name+' paints '+box.tint);
     assert.ok(bodies.some(body=>new RegExp('border:1px solid var\\(\\'+box.line+'\\)').test(body)),name+' draws its hairline');
   }
+});
+
+test('the question alone carries the current theme art and the answer keeps its paper surface',()=>{
+  assert.match(memberCss,/\.pj3 \.balance-hero \.letter-copy \{[^}]*background:transparent/,
+    'the shared wrapper no longer paints the whole question and form');
+  const art=memberCss.match(/\.pj3 \.balance-hero \.pajang-question-card::before \{([^}]*)\}/);
+  assert.ok(art,'the question owns its illustration layer');
+  assert.match(art[1],/background-image:var\(--hero-art,none\)/,'the illustration comes from the existing theme');
+  assert.match(art[1],/pointer-events:none/,'the illustration cannot cover date or budget controls');
+  assert.match(memberCss,/\.pj3 \.balance-hero \.pajang-answer-card \{[^}]*background:var\(--pj-card\)/,
+    'answer controls have a separate paper background');
 });
 
 test('the shortcut menu keeps three equal cells and loses the old dot separators',()=>{
