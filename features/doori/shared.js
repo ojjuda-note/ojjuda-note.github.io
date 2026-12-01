@@ -59,9 +59,10 @@ function dooriMessage(data, status) {
   };
   if (messages[code]) return messages[code];
   if (status === 429) return '요청이 많아요. 잠시 후 다시 시도해 주세요.';
+  const detail = [data?.error,data?.message,data?.msg,data?.error_description]
+    .find(value => typeof value === 'string' && /[가-힣]/.test(value));
+  if (detail) return detail.slice(0,220);
   if (status === 401) return '다시 로그인해 주세요.';
-  const detail = data?.message || data?.msg || data?.error_description || '';
-  if (/[가-힣]/.test(detail)) return detail.slice(0,220);
   if (status === 409) return '연인이 먼저 수정했어요. 최신 내용을 확인하고 다시 저장해 주세요.';
   return '요청을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.';
 }
@@ -140,15 +141,6 @@ async function dooriRPC(action,payload = {}) {
     return send(await dooriFresh(session.access));
   }
 }
-function dooriBase64URL(bytes) {
-  return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-}
-async function dooriChallenge() {
-  const verifier = dooriBase64URL(crypto.getRandomValues(new Uint8Array(48)));
-  const hash = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
-  try { localStorage.setItem(dooriVerifierKey,JSON.stringify({verifier,created:Date.now()})); } catch {}
-  return {code_challenge:dooriBase64URL(hash),code_challenge_method:'s256'};
-}
 function dooriAcceptLogin(data) {
   const session = dooriNewSession(data);
   dooriRevision++;
@@ -160,17 +152,11 @@ function dooriAcceptLogin(data) {
 let dooriAuthAttempt = 0;
 api = async function(path, data = {}) {
   if (!remote.enabled) throw dooriFailure('이 파일은 기기 체험용이에요. 둘이 웹사이트에서 로그인해 주세요.');
-  if (path === 'login' || path === 'register') {
+  if (path === 'login') {
     const attempt = ++dooriAuthAttempt;
-    let result;
-    if (path === 'register') {
-      const credentials = {email:data.email.trim(),password:data.password,data:{name:String(data.name || '나').trim() || '나'}};
-      const challenge = await dooriChallenge();
-      result = await dooriRequest('/auth/v1/signup?redirect_to='+encodeURIComponent('https://ojjuda.kr/doori/'),{...credentials,...challenge});
-      if (!result?.access_token) return {confirmation:true};
-    } else {
-      result = await dooriRequest('/auth/v1/token?grant_type=password',{email:data.email.trim(),password:data.password});
-    }
+    const result = await dooriRequest('/auth/v1/token?grant_type=password',{
+      email:data.email.trim(),password:data.password
+    });
     if (attempt !== dooriAuthAttempt) throw dooriFailure('로그인 요청이 변경됐어요.');
     dooriAcceptLogin(result);
     return dooriRPC('state');
@@ -206,14 +192,16 @@ api = async function(path, data = {}) {
 const dooriOldAccount = account;
 account = function() {
   if (!remote.enabled || remote.user) return dooriOldAccount();
-  openSheet('둘이 로그인',
-    '<form id="accountForm"><label for="dooriEmail">이메일</label><input id="dooriEmail" name="email" type="email" autocomplete="email" maxlength="254" required>'+
+  openSheet('오쭈다 계정으로 로그인',
+    '<form id="accountForm"><label for="dooriEmail">오쭈다 계정 이메일</label><input id="dooriEmail" name="email" type="email" autocomplete="username" maxlength="254" required>'+
     '<label for="dooriPassword">비밀번호</label><input id="dooriPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required>'+
-    '<button class="pink" type="submit">로그인</button></form><button class="secondary" data-action="signupView">처음이라면 가입하기</button>'+
-    '<p class="privacy">로그인 후 연인과 초대 코드로 연결할 수 있어요. 체험판 기록은 이 기기에 따로 보관해요.</p>');
-  dooriAuthForm('login');
+    '<button class="pink" type="submit">로그인</button></form>'+
+    '<p><a class="secondary" href="https://ojjuda.kr/?auth=signup" target="_blank" rel="noopener noreferrer">오쭈다 회원가입</a> '+
+    '<a class="secondary" href="https://ojjuda.kr/?auth=forgot" target="_blank" rel="noopener noreferrer">비밀번호 찾기</a></p>'+
+    '<p class="privacy">회원가입과 비밀번호 찾기는 새 탭에서 열려요. 마치면 이 탭으로 돌아와 로그인해 주세요.</p>');
+  dooriLoginForm();
 };
-function dooriAuthForm(mode) {
+function dooriLoginForm() {
   const form = $('#accountForm');
   form.onsubmit = async e => {
     e.preventDefault();
@@ -223,13 +211,7 @@ function dooriAuthForm(mode) {
     submit.disabled = true;
     try {
       const data = Object.fromEntries(new FormData(form));
-      const result = await api(mode,data);
-      if (result.confirmation) {
-        if (form.isConnected) openSheet('이메일 인증',
-          '<p>입력한 주소로 온 인증 메일의 링크를 눌러 주세요. 이미 가입한 이메일이라면 바로 로그인할 수 있어요.</p>'+
-          '<button class="pink" data-action="account">로그인하기</button>');
-        return;
-      }
+      const result = await api('login',data);
       apply(result);
       close();
       render();
@@ -238,14 +220,6 @@ function dooriAuthForm(mode) {
     finally { remote.busy = false; submit.disabled = false; }
   };
 }
-actions.signupView = () => {
-  openSheet('둘이 가입하기',
-    '<form id="accountForm"><label for="dooriNickname">연인에게 보일 이름</label><input id="dooriNickname" name="name" maxlength="16" required autocomplete="nickname">'+
-    '<label for="dooriEmail">이메일</label><input id="dooriEmail" name="email" type="email" autocomplete="email" maxlength="254" required>'+
-    '<label for="dooriPassword">비밀번호 (10자 이상)</label><input id="dooriPassword" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required>'+
-    '<button class="pink" type="submit">가입하기</button></form><button class="secondary" data-action="account">로그인으로 돌아가기</button>');
-  dooriAuthForm('register');
-};
 actions.account = account;
 actions.logout = async () => {
   if (remote.busy) return;
@@ -262,6 +236,7 @@ actions.unpair = async () => {
   } catch (e) { toast(e.message); }
   finally { remote.busy = false; }
 };
+// Finish outstanding email links issued by earlier versions. New accounts use the Ojjuda portal.
 async function dooriHandleAuthReturn() {
   if (!remote.enabled) return;
   const url = new URL(location.href);

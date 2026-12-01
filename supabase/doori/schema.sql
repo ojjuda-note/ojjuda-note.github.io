@@ -235,15 +235,18 @@ declare
   lat_value numeric; lng_value numeric; acc_value numeric; heart_text text; reply text; prior_heart doori_private.hearts;
   first_day text:=(now_at at time zone 'Asia/Seoul')::date::text;
 begin
-  if actor is null or not exists(select 1 from auth.users where id=actor and coalesce(is_anonymous,false)=false) then
+  if actor is null or not exists(select 1 from auth.users where id=actor and coalesce(is_anonymous,false)=false and deleted_at is null
+    and (banned_until is null or banned_until<=now_at)) then
     raise exception using errcode='42501', message='로그인이 필요해요.'; end if;
-  if auth.jwt()->>'session_id' is not null and not exists(
-    select 1 from auth.sessions where id=(auth.jwt()->>'session_id')::uuid and user_id=actor) then
+  if not exists(
+    select 1 from auth.sessions where id=(auth.jwt()->>'session_id')::uuid and user_id=actor
+    and (not_after is null or not_after>now_at)) then
     raise exception using errcode='42501', message='다시 로그인해 주세요.'; end if;
   if jsonb_typeof(payload) is distinct from 'object' or action is null then raise exception '요청을 확인해 주세요.'; end if;
   if not exists(select 1 from doori_private.people where user_id=actor) then
     insert into doori_private.people(user_id,name)
-      select id,coalesce(nullif(left(btrim(raw_user_meta_data->>'name'),16),''),'나') from auth.users where id=actor
+      select id,coalesce(nullif(left(btrim(raw_user_meta_data->>'name'),16),''),
+        nullif(left(btrim(raw_user_meta_data->>'nickname'),16),''),'나') from auth.users where id=actor
       on conflict(user_id) do nothing;
   end if;
   if action in ('state','status') then return doori_private.snapshot(actor,action='status'); end if;
@@ -353,7 +356,6 @@ begin
   end case;
   return doori_private.snapshot(actor,false);
 end $$;
-
 revoke all on all functions in schema doori_private from public,anon,authenticated;
 grant execute on function doori_private.dispatch(text,jsonb) to authenticated;
 create function public.doori_couple(action text, payload jsonb default '{}'::jsonb)
