@@ -196,8 +196,10 @@
    ?query.abortSignal(AbortSignal.timeout(ms)):query;
  }
  function accessIssue(error,id){
-  const blocked=error?.code==='42501'||/not_signed_in|not_allowed|member_required/.test(error?.message||'');
-  return blocked?(byId.get(id)?.group==='adult'?'adult':'member'):'error';
+  // 42501 also covers internal database permissions, not just viewer access.
+  const reason=String(error?.message||'').trim();
+  if(reason==='not_signed_in'||reason==='member_required')return 'member';
+  return reason==='not_allowed'&&byId.get(id)?.group==='adult'?'adult':'error';
  }
  async function readWinner(id,token){
   try{
@@ -346,8 +348,9 @@
   }catch(error){
    if(id!==request)return;
    if(game==='all')for(const entry of gameIds)paintOverview(entry,null,accessIssue(error,entry));
-   status.textContent=error?.code==='42501'||/not_allowed|not_signed_in/.test(error?.message||'')
-    ?(['matgo','poker','roulette','photo_ttang'].includes(game)?'회원 로그인 또는 성인 인증이 필요한 게임이에요. 아지트에서 확인해 주세요.':'회원 로그인 상태를 확인해 주세요.')
+   const issue=accessIssue(error,game);
+   status.textContent=issue==='member'?'회원 로그인 상태를 확인해 주세요.'
+    :issue==='adult'?'회원 로그인 또는 성인 인증이 필요한 게임이에요. 아지트에서 확인해 주세요.'
     :'순위를 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
   }finally{if(id===request)refresh.disabled=false;}
  }
