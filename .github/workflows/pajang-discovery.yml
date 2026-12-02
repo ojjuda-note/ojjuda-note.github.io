@@ -54,7 +54,7 @@ jobs:
       - name: Check next-question previews and account isolation
         run: node --test tests/pajang-next-question-*.test.cjs
       - name: Check new-account profile preparation and member access recovery
-        run: node --test --test-concurrency=1 tests/pajang-signup-profile-bootstrap-db.test.cjs tests/pajang-member-bootstrap-ui.test.cjs tests/pajang-adult-entry.test.cjs tests/pajang-short-entry.test.cjs
+        run: node --test --test-concurrency=1 tests/pajang-signup-profile-bootstrap-db.test.cjs tests/pajang-member-bootstrap-ui.test.cjs tests/pajang-adult-entry.test.cjs tests/pajang-short-entry.test.cjs tests/pajang-signup-age-compat.test.cjs
       - run: python -m unittest discover -s tests -p 'test_pajang_program_publish.py'
       - run: node --test tests/pajang-exchange-profile.test.cjs tests/pajang-exchange-height.test.mjs tests/pajang-private-exchange.test.mjs
       - run: node --test tests/pajang-account-toolbar.test.cjs tests/pajang-signal-purchase-db.test.mjs tests/pajang-signal-purchase-ui.test.cjs
@@ -62,7 +62,7 @@ jobs:
         run: node --test tests/page-share.test.cjs tests/invite-referral.test.cjs tests/signup-referrals-db.test.cjs tests/signup-invite-referral-db.test.cjs
       - name: Check automatic word masking and saved content
         run: node --test tests/all-service-word-rules*.test.* tests/all-service-word-masking*.test.* tests/pajang-content-validation.test.cjs tests/note-content-validation.test.cjs tests/portal-auth-entry.test.cjs
-      - run: node --test tests/pajang-account.test.mjs tests/pajang-discovery-gender.test.mjs tests/pajang-location.test.mjs tests/shared-location.test.cjs tests/agit-location.test.mjs tests/park-loading.test.cjs tests/park-frame-cache.test.cjs tests/park-opening.test.cjs
+      - run: node --test tests/pajang-account.test.mjs tests/pajang-discovery-gender.test.mjs tests/pajang-gender-switch-groups-ui.test.cjs tests/pajang-location.test.mjs tests/shared-location.test.cjs tests/agit-location.test.mjs tests/park-loading.test.cjs tests/park-frame-cache.test.cjs tests/park-opening.test.cjs
       - run: node --test tests/admin-pajang-moderation-db.test.cjs
       - run: node --test tests/pajang-profile-preferences-db.test.cjs
       - name: Verify age tiers without opening adult features to minors

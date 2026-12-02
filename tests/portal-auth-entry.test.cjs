@@ -176,6 +176,39 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     await app.flush();
     assert.equal(app.element('auth-dialog').open, false);
   };
+  for (const destination of ['pajang', 'world', 'note']) {
+    const minimumAge = destination === 'pajang' ? 19 : 14;
+    const app = setup(`?auth=login&next=${destination}`); await app.flush();
+    app.element('signup-tab').listeners.click();
+    assert.equal(app.element('age-check-text').textContent, `만 ${minimumAge}세 이상입니다.`);
+    assert.equal(app.element('[data-identity-prefix]').dataset.pajangSignup, String(destination === 'pajang'));
+    app.fill(); app.element('age-check').checked = false; await app.submit();
+    assert.equal(app.element('auth-feedback').textContent, `만 ${minimumAge}세 이상인지 확인해 주세요.`);
+    assert.equal(app.focused, 'age-check'); assert.equal(app.signups.length, 0);
+    app.element('age-check').checked = true;
+    app.element('signup-birth').value = String(Number(identity.todayKorea().slice(0, 4)) - 18).slice(2) + '0101';
+    await app.submit();
+    if (destination === 'pajang') {
+      assert.equal(app.signups.length, 0, 'Pajang rejects an 18-year-old before shared Auth signup');
+      assert.match(app.element('auth-feedback').textContent, /만 19세/);
+      assert.equal(app.focused, 'signup-birth');
+      app.element('login-tab').listeners.click(); app.element('signup-tab').listeners.click();
+      assert.equal(app.element('age-check-text').textContent, '만 19세 이상입니다.');
+      app.fill(); await app.submit(); assert.equal(app.signups.length, 1);
+    } else assert.equal(app.signups.length, 1, 'other services retain their existing age boundary');
+  }
+  const ageSwitch = setup('?auth=signup&next=world'); await ageSwitch.flush();
+  for (const [destination, age] of [['pajang',19], ['world',14], ['pajang',19]]) {
+    ageSwitch.element('age-check').checked = true;
+    await closeDialog(ageSwitch);
+    ageSwitch.element(`destination-${destination}`).listeners.click({preventDefault(){}});
+    ageSwitch.element('signup-tab').listeners.click();
+    assert.equal(ageSwitch.element('age-check-text').textContent, `만 ${age}세 이상입니다.`);
+    assert.equal(ageSwitch.element('age-check').checked, false, 'a changed age statement needs a fresh check');
+    assert.equal(ageSwitch.element('[data-identity-prefix]').dataset.pajangSignup, String(age === 19));
+  }
+  assert.match(entrance, /<label id="age-check-label"><input id="age-check" type="checkbox">\s*<span id="age-check-text">만 14세 이상입니다\.<\/span><\/label>/,
+    'the native checkbox name comes from the same visible age statement');
   for (const [destination, route] of loginRoutes) {
     const direct = setup(`?auth=login&next=${destination}`); await direct.flush();
     entryIdentity(direct, destination);
