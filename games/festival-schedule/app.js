@@ -100,6 +100,9 @@ let provinceLayer;
 let labelLayer;
 let tileLayer;
 let locationMarker;
+let locating = false;
+const LOCATION_TIMEOUT_MS = 4000;
+const LOCATION_MAX_AGE_MS = 300000;
 let mapReady = false;
 let loading = false;
 let detailMap = false;
@@ -187,7 +190,7 @@ function syncControls() {
   });
   $('saved-toggle').setAttribute('aria-pressed', String(state.savedOnly));
   $('nearby-search').setAttribute('aria-pressed', String(state.sort === 'distance' && !!state.position));
-  $('nearby-search-label').textContent = state.sort === 'distance' && state.position ? '내 주변 거리순 해제' : '내 주변 행사 찾기';
+  $('nearby-search-label').textContent = locating ? '위치 확인 중…' : state.sort === 'distance' && state.position ? '내 주변 거리순 해제' : '내 주변 행사 찾기';
   $('workspace').dataset.view = state.view;
   $('map-panel').hidden = state.view !== 'map';
   $('calendar-panel').hidden = state.view !== 'calendar';
@@ -472,8 +475,8 @@ function bindInteractions() {
   $('sort').addEventListener('change', () => {
     const sort = $('sort').value;
     if (sort === 'distance') {
-      if (state.position) updateState({ sort }, { fit: true });
-      else { syncControls(); locateUser({ sortByDistance: true }); }
+      syncControls();
+      locateUser({ sortByDistance: true });
       return;
     }
     updateState({ sort, ...(sort.startsWith('scale_') ? { category: 'festival' } : {}) }, { fit: sort.startsWith('scale_') });
@@ -502,7 +505,6 @@ function bindInteractions() {
   $('map-expand').addEventListener('click', toggleMapExpansion);
   $('nearby-search').addEventListener('click', () => {
     if (state.sort === 'distance' && state.position) updateState({ sort: 'date' });
-    else if (state.position) updateState({ sort: 'distance' }, { fit: true });
     else locateUser({ sortByDistance: true });
   });
   $('map-style').addEventListener('click', toggleMapStyle);
@@ -778,18 +780,12 @@ function updateMapStyleButton() {
   $('map-style').setAttribute('aria-pressed', String(detailMap));
 }
 function locateUser({ sortByDistance = false } = {}) {
-  if (!navigator.geolocation) { toast('이 브라우저에서는 현재 위치를 사용할 수 없어요.'); return; }
-  $('map-locate').disabled = true;
-  $('map-locate-direct').disabled = true;
-  $('nearby-search').disabled = true;
-  toast('현재 위치를 확인하고 있어요.');
-  navigator.geolocation.getCurrentPosition(position => {
-    $('map-locate').disabled = false;
-    $('map-locate-direct').disabled = false;
-    $('nearby-search').disabled = false;
-    const { latitude: lat, longitude: lng } = position.coords;
-    if (lat < 30.5 || lat > 41 || lng < 121 || lng > 135.5) { toast('현재 위치가 대한민국 지도 표시 범위를 벗어나 있어요.'); return; }
-    state.position = { lat, lng };
+  if (locating) return;
+  function applyPosition({ lat, lng, checkedAt }) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 30.5 || lat > 41 || lng < 121 || lng > 135.5) {
+      toast('현재 위치가 대한민국 지도 표시 범위를 벗어나 있어요.'); return;
+    }
+    state.position = { lat, lng, checkedAt };
     if (sortByDistance) state.sort = 'distance';
     syncControls(); render(); writeRoute();
     if (map) {
@@ -798,12 +794,44 @@ function locateUser({ sortByDistance = false } = {}) {
       if (state.view === 'map') { map.closePopup(); map.setView([lat, lng], 10, { animate: false }); }
     }
     toast(sortByDistance ? '가까운 축제·경기부터 보여드려요. 거리는 직선거리예요.' : '지도에 내 위치를 표시했어요.');
-  }, error => {
-    $('map-locate').disabled = false;
-    $('map-locate-direct').disabled = false;
-    $('nearby-search').disabled = false;
-    toast(error.code === 1 ? '위치 사용이 허용되지 않았어요. 지역을 직접 선택해 주세요.' : '현재 위치를 확인하지 못했어요. 지역을 직접 선택해 주세요.');
-  }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
+  }
+  // Only reuse a recent position in this open page; never persist or transmit it.
+  if (state.position && Number.isFinite(state.position.checkedAt) && Date.now() - state.position.checkedAt >= 0 && Date.now() - state.position.checkedAt <= LOCATION_MAX_AGE_MS) {
+    applyPosition(state.position);
+    return;
+  }
+  if (!navigator.geolocation) { toast('현재 위치를 사용할 수 없어요. 지역을 직접 선택해 주세요.'); return; }
+  locating = true;
+  const ids = ['map-locate', 'map-locate-direct', 'nearby-search'];
+  ids.forEach(id => { $(id).disabled = true; $(id).setAttribute('aria-busy', 'true'); });
+  syncControls();
+  toast('현재 위치를 확인하고 있어요.');
+  let settled = false;
+  const timer = setTimeout(() => finish(null, '4초 안에 위치를 받지 못했어요. 위치 권한을 확인하거나 지역을 직접 선택해 주세요.'), LOCATION_TIMEOUT_MS);
+  function finish(position, message) {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    locating = false;
+    ids.forEach(id => { $(id).disabled = false; $(id).removeAttribute('aria-busy'); });
+    syncControls();
+    if (position) {
+      const { latitude: lat, longitude: lng } = position.coords;
+      const checkedAt = Number.isFinite(position.timestamp) ? position.timestamp : Date.now();
+      applyPosition({ lat, lng, checkedAt });
+    } else {
+      toast(message);
+    }
+  }
+  try {
+    navigator.geolocation.getCurrentPosition(
+      position => finish(position),
+      error => finish(null, error.code === 1 ? '위치 사용이 허용되지 않았어요. 지역을 직접 선택해 주세요.' : '현재 위치를 확인하지 못했어요. 지역을 직접 선택해 주세요.'),
+      { enableHighAccuracy: false, timeout: LOCATION_TIMEOUT_MS, maximumAge: LOCATION_MAX_AGE_MS }
+    );
+  } catch {
+    finish(null, '현재 위치를 사용할 수 없어요. 지역을 직접 선택해 주세요.');
+  }
 }
 async function loadEvents() {
   if (loading) return;
