@@ -130,6 +130,53 @@ test('a manually selected type stays private until the existing explicit publica
   await f.click('삭제하기');await f.until(()=>f.byText('검사하기'));assert.equal(f.stateFor('member-a').results.length,0);
 });
 
+test('direct selection preserves large nonconsecutive server revisions through sharing, editing and deletion',async t=>{
+  const revisions=[1000000007,1000000031,1000000089,1000000141,1000000179];
+  const expected=[...revisions];
+  const f=await fixture(t,{intercept:async(name,args,next)=>{
+    if(name==='pajang_assessment_type_select'||name==='pajang_assessment_share'){
+      const response=await next(),revision=revisions.shift();
+      response.data.revision=revision;f.stateFor('member-a').results[0].revision=revision;
+      return response;
+    }
+  }});
+  const publish=async()=>{
+    await f.click('공개하고 추천받기');
+    f.w.document.querySelector('.assessment-confirm input[type=checkbox]').click();
+    await f.until(()=>!f.byText('공개하기').disabled);
+    await f.click('공개하기');await f.until(()=>f.byText('비공개로 바꾸기'));
+  };
+  await f.open();await f.save('INTJ');await publish();
+  await f.click('비공개로 바꾸기');await f.until(()=>f.byText('공개하고 추천받기'));
+  await f.click('유형 변경');await f.save('ENFP');await publish();
+  await f.click('결과 삭제');await f.click('삭제하기');await f.until(()=>f.byText('검사하기'));
+  const mutations=f.calls.filter(call=>['pajang_assessment_type_select','pajang_assessment_share','pajang_assessment_delete'].includes(call.name));
+  assert.deepEqual(mutations.map(call=>call.args.p_revision),[0,...expected]);
+  assert.deepEqual(mutations.map(call=>call.name),['pajang_assessment_type_select','pajang_assessment_share',
+    'pajang_assessment_share','pajang_assessment_type_select','pajang_assessment_share','pajang_assessment_delete']);
+  assert.equal(f.stateFor('member-a').results.length,0);
+});
+
+test('a scored questionnaire forwards large server revisions unchanged to publication and deletion',async t=>{
+  const savedRevision=1000000999,sharedRevision=1000002013;
+  const f=await fixture(t,{intercept:async(name,args,next)=>{
+    if(name==='pajang_assessment_save'||name==='pajang_assessment_share'){
+      const response=await next(),revision=name==='pajang_assessment_save'?savedRevision:sharedRevision;
+      response.data.revision=revision;f.stateFor('member-a').results[0].revision=revision;
+      return response;
+    }
+  }});
+  await f.open();await f.click('검사 시작');await f.finishQuestions();
+  await f.click('공개하고 추천받기');
+  f.w.document.querySelector('.assessment-confirm input[type=checkbox]').click();
+  await f.until(()=>!f.byText('공개하기').disabled);
+  await f.click('공개하기');await f.until(()=>f.byText('비공개로 바꾸기'));
+  await f.click('결과 삭제');await f.click('삭제하기');await f.until(()=>f.byText('검사하기'));
+  assert.equal(f.calls.find(call=>call.name==='pajang_assessment_share').args.p_revision,savedRevision);
+  assert.equal(f.calls.find(call=>call.name==='pajang_assessment_delete').args.p_revision,sharedRevision);
+  assert.equal(f.stateFor('member-a').results.length,0);
+});
+
 test('failed direct saves keep the selected type and retry the same revision without a false result',async t=>{
   let failures=1;
   const f=await fixture(t,{intercept:async(name)=>{if(name==='pajang_assessment_type_select'&&failures-->0)return {error:{message:'선택을 저장하지 못했어요. 다시 시도해 주세요.'}};}});

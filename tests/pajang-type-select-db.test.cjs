@@ -58,8 +58,9 @@ test('migration leaves existing answers, source scores, catalog and questionnair
 test('all 16 types save explicitly with no synthetic answers or axes and keep a single result per test',async t=>{
   const f=await install(t);let revision=0;
   for(const type of chart.rowTypes){
-    const result=await selectType(f,1,type,revision);revision++;
-    assert.equal(result.testId,typeTest.id);assert.equal(result.version,1);assert.equal(result.revision,revision);
+    const result=await selectType(f,1,type,revision);
+    assert.equal(result.testId,typeTest.id);assert.equal(result.version,1);assert.ok(result.revision>revision);
+    revision=result.revision;
     assert.equal(result.inputMethod,'self_selected');assert.equal(result.typeCode,type);
     assert.deepEqual(result.answers,{});assert.deepEqual(result.scores,[]);
     assert.equal(result.shared,false);assert.equal(result.visible,false);assert.equal(result.sharedUntil,null);
@@ -73,7 +74,7 @@ test('all 16 types save explicitly with no synthetic answers or axes and keep a 
   assert.equal(peer.typeCode,chart.rowTypes.at(-1));assert.equal(peer.inputMethod,'self_selected');
   assert.deepEqual(peer.scores,[]);assert.equal('answers' in peer,false);
   const implicit=await f.as(2,()=>f.call('select public.pajang_assessment_type_select($1,$2) as value',[person(2),'INFP']));
-  assert.equal(implicit.revision,1,'omitting revision means create only');
+  assert.ok(Number.isInteger(implicit.revision)&&implicit.revision>0,'omitting revision creates a result with a server-issued revision');
 });
 
 test('invalid types/revisions and unauthorized owners cannot save; constraints reject forged type/questionnaire mixtures',async t=>{
@@ -115,7 +116,7 @@ test('compare-and-set revisions reject parallel creates/replacements, stale shar
   assert.equal(replaced.filter(r=>r.status==='fulfilled').length,1);
   assert.equal(replaced.find(r=>r.status==='rejected').reason.code,'40001');
   const winner=replaced.find(r=>r.status==='fulfilled').value;
-  assert.equal(winner.revision,original.revision+1);
+  assert.ok(winner.revision>original.revision);
   assert.equal((await rowFor(f,1)).self_reported_type,winner.typeCode);
   await assert.rejects(()=>f.share(1,original),error=>error.code==='40001');
   await assert.rejects(()=>remove(f,1,original.revision),error=>error.code==='40001');
@@ -123,7 +124,8 @@ test('compare-and-set revisions reject parallel creates/replacements, stale shar
   await assert.rejects(()=>selectType(f,1,'ENFP',winner.revision),error=>error.code==='40001');
   assert.equal(await rowFor(f,1),undefined);assert.deepEqual((await readAll(f,1)).results,[]);
   assert.deepEqual((await f.peer(2,1)).results,[]);
-  assert.equal((await selectType(f,1,'ENFP',0)).revision,1,'a new explicit choice may create after a deletion');
+  assert.ok((await selectType(f,1,'ENFP',0)).revision>winner.revision,
+    'a new explicit choice may create after a deletion without reusing the deleted revision');
 });
 
 test('questionnaire/manual transitions revoke publication, preserve real scores only and never duplicate the test',async t=>{
@@ -227,6 +229,7 @@ test('manual results still need explicit publication and obey expiry, clinical e
   await f.db.query(`update pajang_private.assessment_results set sharing_consent_at=now()-interval '366 days',
     shared_until=now()-interval '1 day' where member=$1`,[person(2)]);
   assert.equal((await f.matches(1)).total,0);assert.deepEqual((await f.peer(1,2)).results,[]);
+  peer=(await readAll(f,2)).results.find(result=>result.testId===typeTest.id);
   peer=await f.share(2,peer);
   for(const n of [1,2])for(const definition of clinical){
     const result=await f.save(n,definition.id,answersFor(definition,0),true);

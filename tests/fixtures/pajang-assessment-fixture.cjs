@@ -14,6 +14,8 @@ const distanceFilename=fs.readdirSync(migrations).find(name=>name.endsWith('_paj
 const distanceMigration=fs.readFileSync(path.join(migrations,distanceFilename),'utf8');
 const rangesFilename=fs.readdirSync(migrations).find(name=>name.endsWith('_pajang_match_score_ranges.sql'));
 const rangesMigration=fs.readFileSync(path.join(migrations,rangesFilename),'utf8');
+const revisionFilename=fs.readdirSync(migrations).find(name=>name.endsWith('_pajang_result_revision_lifetime.sql'));
+const revisionLifetimeMigration=fs.readFileSync(path.join(migrations,revisionFilename),'utf8');
 const types=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/catalog-types.json'),'utf8'));
 const adultTests=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/catalog-adult.json'),'utf8'));
 const smcl=adultTests.find(item=>item.id==='smcl_48');
@@ -69,7 +71,7 @@ const answerSchema=`
   revoke all on all tables in schema pajang_private,ojjuda_admin_internal from public,anon,authenticated,service_role;
 `;
 
-async function fixture(t){
+async function fixture(t,{revisionLifetime=true}={}){
   const db=new PGlite();t.after(()=>db.close());
   await db.exec(`
     create role anon;create role authenticated;create role service_role;
@@ -199,6 +201,7 @@ async function fixture(t){
     [person(n),days,lat,lon,direction]);
   const preference=(n,enabled)=>db.query(`insert into ojjuda_account_internal.location_preferences(user_id,enabled)
     values($1,$2) on conflict(user_id) do update set enabled=excluded.enabled`,[account(n),enabled]);
+  if(revisionLifetime)await db.exec('begin;\n'+revisionLifetimeMigration+'\ncommit;');
   return {db,as,call,save,share,peer,matches,signal,insert,vote,answer,locate,preference,beforeDistance,afterDistance};
 }
 
@@ -209,4 +212,4 @@ const shareTest=async(f,n,definition,answers)=>{
   return f.share(n,await f.save(n,definition.id,answers,sensitive,definition.version),true,sensitive);
 };
 
-module.exports={fixture,account,person,answersFor,fixtureTest,clinical,personality,smcl,typeTest,smAnswers,shareTest};
+module.exports={fixture,account,person,answersFor,fixtureTest,clinical,personality,smcl,typeTest,smAnswers,shareTest,revisionLifetimeMigration};

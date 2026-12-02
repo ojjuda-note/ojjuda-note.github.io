@@ -7,8 +7,8 @@ const read=suffix=>fs.readFileSync(path.join(migrations,fs.readdirSync(migration
 const starter=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/match-starter.json'),'utf8'));
 const fairMigration=read('_pajang_fair_matching.sql');
 const unknownLastMigration=read('_pajang_unknown_last.sql');
-async function fixture(t,prepare){
-  const f=await base.fixture(t);
+async function fixture(t,prepare,{revisionLifetime=true}={}){
+  const f=await base.fixture(t,{revisionLifetime:false});
   await f.db.exec(`create table pajang_private.balance_catalog(question_index integer primary key,prompt text,choices text[]);
     revoke all on pajang_private.balance_catalog from public,anon,authenticated,service_role;`);
   await f.db.exec(read('_pajang_type_chart_compatibility.sql'));
@@ -26,6 +26,7 @@ async function fixture(t,prepare){
   const before=await snapshot();
   await f.db.exec(fairMigration);
   await f.db.exec(unknownLastMigration);
+  if(revisionLifetime)await f.db.exec('begin;\n'+base.revisionLifetimeMigration+'\ncommit;');
   const after=await snapshot();
   const startRead=n=>f.as(n,()=>f.call('select public.pajang_match_starter() as value'));
   const startSave=(n,answers,revision=0,share=true,expected=n)=>f.as(n,()=>f.call(

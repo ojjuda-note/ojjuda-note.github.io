@@ -88,6 +88,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
   const [data,setData]=useState<BalanceDay|null>(null);
   const [pending,setPending]=useState(false);
   const [error,setError]=useState("");
+  const [attempt,setAttempt]=useState(0);
   const [editing,setEditing]=useState(false);
   const [reason,setReason]=useState("");
   const revision=useRef(0);
@@ -98,10 +99,12 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
 
   useEffect(()=>{
     if(!isBalance||!active||!owner) return;
-    let closed=false;
+    let closed=false,reading=false;
     const current=++revision.current;
     function read(background=false){
-      if(saving.current)return;
+      if(saving.current||reading||closed)return;
+      reading=true;
+      if(!background)setError("");
       const beforeMutation=mutation.current;
       void rpc<BalanceDay>("pajang_balance_day",{p_day:today,p_slot:slot}).then(next=>{
         if(closed||current!==revision.current||beforeMutation!==mutation.current) return;
@@ -110,12 +113,12 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
       }).catch(cause=>{
         if(background||closed||current!==revision.current||beforeMutation!==mutation.current) return;
         setError(message(cause,"오늘의 밸런스를 불러오지 못했어요."));
-      });
+      }).finally(()=>{reading=false;});
     }
     read();
     const stop=pollWhileVisible(()=>read(true),60000);
     return ()=>{closed=true;stop();};
-  },[active,isBalance,today,slot,owner]);
+  },[active,isBalance,today,slot,owner,attempt]);
 
   async function record(choice:number|null,skip=false,line?:string){
     if(saving.current||maskedTextLength(line??"")>heartLimit) return;
@@ -170,7 +173,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
         <p>오늘의 {label}는 파장에 참여하면 바로 열려요. 하루에 두 번, 가치관·심리와 기존 질문이 하나씩 열리고, 같은 선택을 한 사람과 신호를 나눠 보세요.</p>
         <button type="button" className="primary wide" onClick={onSetup}>파장에 참여하기<I n="arrow" s={17}/></button>
       </div>:!isBalance?<QuestionBody station={station} onAnswer={onAnswer} busy={pending}
-        onShowSide={()=>onShowSide("all")}/>:error&&!data?<p className="notice" role="alert">{error}<button onClick={()=>setError("")}>닫기</button></p>:
+        onShowSide={()=>onShowSide("all")}/>:error&&!data?<p className="notice" role="alert">{error}<button type="button" onClick={()=>setAttempt(value=>value+1)}>다시 시도</button></p>:
         !question?<div className="balance-skeleton" aria-hidden="true"><i/><i/><i/></div>:
         <>
           {!voted&&!skipped||editing?<>
@@ -343,11 +346,14 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
   const request=useRef(0);
   const itemsRef=useRef<BalanceFeedItem[]>([]);
   const reload=useRef<()=>void>(()=>{});
+  const more=useRef<(offset:number)=>void>(()=>{});
 
   useEffect(()=>{
-    let closed=false;
+    let closed=false,reading=false,mineReading=false,expanded=false;
     const current=++request.current;
     function read(append:boolean,offset=0){
+      if(!active||closed||reading)return;
+      reading=true;
       setPending(true);
       void (isToday
         ? rpc<Feed>("pajang_balance_feed",{p_gender:gender,p_side:side,p_order:order,p_offset:offset,p_slot:windowSlot})
@@ -355,7 +361,8 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
             "pajang_pick_day",{p_day:targetDay,p_slot:windowSlot,p_gender:gender,p_side:side,p_order:order,p_offset:offset}))
         .then(next=>{
           if(closed||current!==request.current) return;
-          const rows=append?[...itemsRef.current,...next.items]:next.items;
+          const rows=append?[...new Map([...itemsRef.current,...next.items].map(item=>[item.id,item])).values()]:next.items;
+          expanded=append;
           itemsRef.current=rows;
           setItems(rows);onPeople(rows);
           setMeta(next as FeedMeta);
@@ -365,19 +372,26 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
           if(!append){itemsRef.current=[];setItems([]);onPeople([]);}
           setError(message(cause,"모두의 선택을 불러오지 못했어요."));
         }).finally(()=>{
+          reading=false;
           if(!closed&&current===request.current) setPending(false);
         });
     }
     function readMine(){
+      if(!active||closed||mineReading)return;
+      mineReading=true;
       void rpc<BalanceDay>("pajang_balance_day",{p_day:targetDay,p_slot:windowSlot}).then(next=>{
         if(closed||current!==request.current) return;
         setMineRow(next.mine??null);
         setDayQuestion(next.question?{day:targetDay,slot:windowSlot,question:next.question}:null);
-      }).catch(()=>{});
+      }).catch(()=>{}).finally(()=>{mineReading=false;});
     }
     reload.current=()=>{read(false);readMine();};
+    more.current=offset=>read(true,offset);
+    setPending(false);
     if(active){read(false);readMine();}
-    const stop=pollWhileVisible(()=>{if(active){read(false);readMine();}},60000);
+    // Preserve additional pages while the member is reading them; explicit
+    // filters and answer revisions still start a fresh first-page read.
+    const stop=pollWhileVisible(()=>{if(active){if(!expanded)read(false);readMine();}},60000);
     return ()=>{closed=true;stop();};
   },[active,gender,side,order,revision,targetDay,windowSlot,isToday]);
 
@@ -470,16 +484,7 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
       </>:null}
     </div>:null}
     {meta?.next!=null&&<button className="secondary history-more" disabled={pending}
-      onClick={()=>{const offset=meta.next??0;
-        void (isToday
-          ? rpc<Feed>("pajang_balance_feed",{p_gender:gender,p_side:side,p_order:order,p_offset:offset,p_slot:windowSlot})
-          : rpc<{items:BalanceFeedItem[];total:number;next:number|null;questionIndex:number;choices:{index:number;count:number}[];mine:{choice?:number|null}}>(
-              "pajang_pick_day",{p_day:targetDay,p_slot:windowSlot,p_gender:gender,p_side:side,p_order:order,p_offset:offset}))
-          .then(next=>{
-            const rows=[...itemsRef.current,...next.items];
-            itemsRef.current=rows;setItems(rows);onPeople(rows);setMeta(next as FeedMeta);
-          })
-          .catch(cause=>setError(message(cause,"더 불러오지 못했어요.")));}}>
+      onClick={()=>more.current(meta.next??0)}>
       더 보기<I n="chevron" s={16}/></button>}
     <p className="balance-foot">만 19세 이상 파장 회원만 볼 수 있어요. 오전·오후에 가치관·심리와 기존 질문이 하나씩 열려요.</p>
   </section>;

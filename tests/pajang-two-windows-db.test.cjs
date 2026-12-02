@@ -160,12 +160,22 @@ test('a day card and a day page carry the window and the kind of each answer',as
 
 test('the feed and the day payload name the window and its question',async t=>{
   const db=await fixture(t);
-  const feed=await as(db,adult,()=>rpc(db,`public.pajang_balance_feed()`));
-  const window=await rpc(db,`pajang_private.answer_window(now())`);
-  const expected=window.slot==='am'?'am':'am'; // 2026-12-01 holds its balance in the morning window
-  assert.equal(feed.slot,expected);
-  assert.equal(feed.questionIndex,335);
-  assert.ok(feed.day);
+  const {today,day,feed}=(await as(db,adult,()=>db.query(`
+    select to_char((now() at time zone 'Asia/Seoul')::date,'YYYY-MM-DD') as today,
+      public.pajang_balance_day() as day,public.pajang_balance_feed() as feed`))).rows[0];
+  // The new schedule starts at question 1 in the afternoon on 2026-12-02,
+  // advances once a day, and alternates windows. Keep the oracle independent
+  // of the SQL scheduling helpers so two equally wrong RPCs cannot pass.
+  const daysSinceStart=(Date.parse(`${today}T00:00:00Z`)-Date.parse('2026-12-02T00:00:00Z'))/86400000;
+  const expected={day:today,slot:daysSinceStart%2===0?'pm':'am',questionIndex:daysSinceStart%365+1};
+  for(const payload of [day,feed]){
+    assert.deepEqual({day:payload.day,slot:payload.slot,questionIndex:payload.questionIndex},expected);
+  }
+  const catalog=(await db.query(`select prompt,choices from pajang_private.balance_catalog
+    where question_index=$1`,[expected.questionIndex])).rows[0];
+  assert.equal(day.question.index,expected.questionIndex);
+  assert.equal(day.question.prompt,catalog.prompt);
+  assert.deepEqual(day.question.choices,catalog.choices);
 });
 
 // 2026-11-30 은 두 창 일정(오전 성향 질문 · 오후 연애 질문)과 새 선택 질문이 겹친

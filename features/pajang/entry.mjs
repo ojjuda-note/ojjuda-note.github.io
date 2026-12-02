@@ -22,7 +22,7 @@ if (Object.hasOwn(destinations,next)) {
 let handoff;
 let program;
 let openProgram;
-const loadStation=()=>import('./load-station.mjs?v=20261201-cleanup1');
+const loadStation=()=>import('./load-station.mjs?v=20261202-stability1');
 let leaveEntry=()=>{};
 function enterMain(destination = main, savedStation) {
   if (window.top !== window) {

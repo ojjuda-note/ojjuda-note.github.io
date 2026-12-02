@@ -8,6 +8,7 @@ const root=path.resolve(__dirname,'..');
 const migrations=path.join(root,'supabase/migrations');
 const filename=fs.readdirSync(migrations).find(name=>name.endsWith('_pajang_assessments.sql'));
 const migration=fs.readFileSync(path.join(migrations,filename),'utf8');
+const revisionLifetimeMigration=fs.readFileSync(path.join(migrations,fs.readdirSync(migrations).find(name=>name.endsWith('_pajang_result_revision_lifetime.sql'))),'utf8');
 const clinical=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/catalog-clinical.json'),'utf8'));
 const personality=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/catalog-personality.json'),'utf8'));
 const sourceVectors=JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/pajang-assessment-source-vectors.json'),'utf8'));
@@ -120,6 +121,7 @@ async function fixture(t){
   const peer=(n,target)=>as(n,()=>call('select public.pajang_assessment_peer($1) as value',[person(target)]));
   const matches=(n,gender='all',offset=0)=>as(n,()=>call('select public.pajang_assessment_matches($1,$2) as value',[gender,offset]));
   const signal=(n,target,note='')=>as(n,()=>call('select public.pajang_assessment_signal($1,$2,$3) as value',[person(n),person(target),note]));
+  await db.exec('begin;\n'+revisionLifetimeMigration+'\ncommit;');
   return {db,as,call,save,share,peer,matches,signal,insert};
 }
 
@@ -149,7 +151,7 @@ test('scores enforce the full source key, reverse coding, arithmetic and exact a
     {id:'first',label:'First',raw:5,min:1,max:5,position:100,items:2},
     {id:'second',label:'Second',raw:16,min:12,max:28,position:25,items:2}
   ]);
-  assert.equal(saved.shared,false);assert.equal(saved.sharedUntil,null);assert.equal(saved.revision,1);
+  assert.equal(saved.shared,false);assert.equal(saved.sharedUntil,null);assert.ok(Number.isInteger(saved.revision)&&saved.revision>0);
   for(const answer of [{q1:1},{q1:1,q2:1,q3:1,q4:1,unknown:1},{q1:'1',q2:1,q3:1,q4:1},
     {q1:1.5,q2:1,q3:1,q4:1},{q1:0,q2:1,q3:1,q4:1},{q1:6,q2:1,q3:1,q4:1},[],null])
     await assert.rejects(()=>f.save(1,'fixture',answer),e=>e.code==='22023');
@@ -186,7 +188,7 @@ test('publication is explicit, reciprocal comparison excludes private and expire
   assert.equal(list.items[0].reasons.length,2);assert.equal(list.items[0].match,null);
   assert.equal((await f.matches(1,'male')).total,0);assert.equal((await f.matches(1,'female')).total,1);
   await assert.rejects(()=>f.share(1,{...first,revision:first.revision-1}),e=>e.code==='40001');
-  const retest=await f.save(1);assert.equal(retest.shared,false);assert.equal(retest.revision,first.revision+1);
+  const retest=await f.save(1);assert.equal(retest.shared,false);assert.ok(retest.revision>first.revision);
   assert.equal((await f.matches(1)).total,0);assert.equal((await f.peer(2,1)).results.length,0);
   first=await f.share(1,retest);
   await f.db.query("update pajang_private.assessment_results set sharing_consent_at=now()-interval '366 days',shared_until=now()-interval '1 day' where member=$1",[person(2)]);

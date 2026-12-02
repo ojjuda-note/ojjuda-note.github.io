@@ -185,6 +185,7 @@ test('chart comparisons retain publication, expiry, sensitive/clinical, owner, a
   await f.db.query(`update pajang_private.assessment_results set sharing_consent_at=now()-interval '366 days',
     shared_until=now()-interval '1 day' where member=$1`,[person(2)]);
   assert.equal((await f.matches(1)).total,0);assert.deepEqual((await f.peer(1,2)).comparison,[]);
+  peer=(await f.as(2,()=>f.call('select public.pajang_assessments() as value'))).results.find(result=>result.testId===typeTest.id);
   peer=await f.share(2,peer);
   for(const n of [1,2]){
     for(const definition of clinical){
