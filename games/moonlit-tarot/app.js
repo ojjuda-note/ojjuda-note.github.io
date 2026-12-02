@@ -702,6 +702,7 @@ function openDialog(id) {
   if (dialog.open) return;
   lastFocus = document.activeElement;
   dialog.showModal();
+  if (id === 'help-dialog') window.OjjudaSectionNavigation?.openDialog(dialog, () => openDialog(id));
   dialog.scrollTop = 0;
   dialog.querySelector('.modal-close')?.focus();
 }

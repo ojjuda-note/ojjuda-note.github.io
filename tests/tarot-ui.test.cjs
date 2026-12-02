@@ -14,8 +14,9 @@ async function until(predicate) {
   assert.ok(predicate(), 'tarot UI did not finish the expected transition');
 }
 
-async function page({ admin = false, fresh = false, topic = 'love', discarded = [0, 1], opened = [2, 3, 4], paidDay = '2026-11-12', drawn = ['fool', 'magician', 'priestess', 'empress', 'emperor'], pendingTopic = null, initError = false } = {}) {
-  const dom = new JSDOM(read('index.html'), { url: 'https://ojjuda.kr/games/moonlit-tarot/', runScripts: 'outside-only', pretendToBeVisual: true });
+async function page({ admin = false, fresh = false, topic = 'love', discarded = [0, 1], opened = [2, 3, 4], paidDay = '2026-11-12', drawn = ['fool', 'magician', 'priestess', 'empress', 'emperor'], pendingTopic = null, initError = false, navigation = false } = {}) {
+  const dom = new JSDOM(read('index.html'), { url: 'https://ojjuda.kr/games/moonlit-tarot/', runScripts: 'outside-only', pretendToBeVisual: true,
+    ...(navigation ? { referrer: 'https://ojjuda.kr/world.html?tab=hub' } : {}) });
   const { window } = dom;
   const context = dom.getInternalVMContext();
   const nativeTimeout = window.setTimeout.bind(window);
@@ -35,6 +36,15 @@ async function page({ admin = false, fresh = false, topic = 'love', discarded = 
   window.HTMLElement.prototype.getAnimations = () => [];
   window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   window.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new window.Event('close')); };
+  if (navigation) {
+    const tarotUrl = window.location.href;
+    window.history.replaceState({ section: 'hub' }, '', '/world.html?tab=hub');
+    window.history.pushState({ section: 'tarot' }, '', tarotUrl);
+    const navigationScript = window.document.querySelector('script[src*="/shared/navigation/section-back.js"]');
+    assert.ok(navigationScript, 'the actual Tarot entry loads the common dialog navigation');
+    const file = new URL(navigationScript.src).pathname.slice(1);
+    window.eval(fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8'));
+  }
   let shuffle = 0;
   Object.defineProperty(window, 'crypto', { value: { getRandomValues(values) {
     shuffle++;
@@ -338,6 +348,39 @@ function assertChoiceChapters(pages, report) {
 }
 
 (async () => {
+  for (const fresh of [true, false]) {
+    const view = await page({ fresh, navigation: true });
+    try {
+      if (fresh) {
+        view.click('#welcome-next');
+        const select = view.$('#intro-context-select');
+        view.chooseContext([...select.options].find(option => option.value).value, 'intro-context-select');
+      }
+      const before = snapshotPurchase(view), phase = view.$('#app').dataset.phase;
+      const context = view.$('#intro-context-select').value, currentView = view.$('#app').dataset.view;
+      const tarotUrl = view.window.location.href, historyLength = view.window.history.length;
+      view.click('#help-open');
+      assert.ok(view.$('#help-dialog').open);
+      assert.equal(view.window.history.length, historyLength + 1);
+      view.window.history.back();
+      await until(() => !view.$('#help-dialog').open);
+      assert.equal(view.window.location.href, tarotUrl, 'Back closes help while retaining the Tarot page');
+      assert.equal(view.$('#app').dataset.phase, phase);
+      assert.equal(view.$('#app').dataset.view, currentView);
+      assert.equal(view.$('#intro-context-select').value, context, 'help navigation preserves the selected situation');
+      assert.equal(snapshotPurchase(view), before, 'help navigation never purchases or rewrites saved cards');
+      view.window.history.forward();
+      await until(() => view.$('#help-dialog').open);
+      assert.equal(view.window.history.length, historyLength + 1, 'Forward reopens help without another entry');
+      view.click('[data-close="help-dialog"]');
+      await until(() => !view.window.history.state?.ojjudaPublicDialog);
+      assert.equal(view.window.location.href, tarotUrl, 'the close button consumes only the help entry');
+      view.window.history.back();
+      await until(() => view.window.location.pathname === '/world.html');
+      assert.equal(view.window.location.search, '?tab=hub', 'the next Back leaves Tarot for the actual Agit visit');
+      assert.equal(snapshotPurchase(view), before, 'leaving preserves the original purchase and card progress');
+    } finally { view.window.close(); }
+  }
   const completed = await page();
   const completedCards = cardIds(completed);
   const summary = completed.window.getSummary(completedCards, 'love');
