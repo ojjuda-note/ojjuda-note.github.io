@@ -47,11 +47,13 @@ jobs:
         run: node --test tests/pajang-question-copy-db.test.cjs tests/pajang-personality-questions-db.test.cjs tests/pajang-relationship-questions-db.test.cjs
       - name: Check starter consent, provisional scores and fair recommendation ordering
         run: node --test --test-concurrency=1 tests/pajang-fair-matching-db.test.cjs tests/pajang-unknown-last-db.test.cjs tests/pajang-match-starter-ui.test.cjs
+      - name: Check deleted-result consent and slow-network recovery
+        run: node --test --test-concurrency=1 tests/pajang-result-revision-lifetime-db.test.cjs tests/pajang-feed-races-ui.test.cjs tests/pajang-feed-polling-ui.test.cjs tests/pajang-member-style-readiness.test.cjs
       - name: Check next-question previews and account isolation
         run: node --test tests/pajang-next-question-*.test.cjs
       - run: python -m unittest discover -s tests -p 'test_pajang_program_publish.py'
       - run: node --test tests/pajang-exchange-profile.test.cjs tests/pajang-exchange-height.test.mjs tests/pajang-private-exchange.test.mjs
-      - run: node --test tests/pajang-account-toolbar.test.cjs tests/pajang-member-style-readiness.test.cjs tests/pajang-signal-purchase-db.test.mjs tests/pajang-signal-purchase-ui.test.cjs
+      - run: node --test tests/pajang-account-toolbar.test.cjs tests/pajang-signal-purchase-db.test.mjs tests/pajang-signal-purchase-ui.test.cjs
       - name: Check main invitation links and sharing fallbacks
         run: node --test tests/page-share.test.cjs tests/invite-referral.test.cjs tests/signup-referrals-db.test.cjs tests/signup-invite-referral-db.test.cjs
       - name: Check automatic word masking and saved content

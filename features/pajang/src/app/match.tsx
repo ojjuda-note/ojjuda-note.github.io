@@ -83,7 +83,7 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
   useEffect(()=>{
     let closed=false;
     const current=++request.current;
-    let reading=false;
+    let reading=false,expanded=false;
     function read(append:boolean,offset=0){
       if(reading)return;
       reading=true;
@@ -91,7 +91,8 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
       void rpc<Board>("pajang_assessment_matches",{p_gender:gender,p_offset:offset})
         .then(next=>{
           if(closed||current!==request.current) return;
-          const rows=append?[...itemsRef.current,...next.items]:next.items;
+          const rows=append?[...new Map([...itemsRef.current,...next.items].map(item=>[item.id,item])).values()]:next.items;
+          expanded=append;
           itemsRef.current=rows;
           setItems(rows);onPeople(rows);
           setMeta({total:next.total,next:next.next});setError("");
@@ -108,7 +109,9 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
     more.current=offset=>read(true,offset);
     itemsRef.current=[];setItems([]);setMeta(null);onPeople([]);
     if(active) read(false);
-    const stop=pollWhileVisible(()=>{if(active) read(false);},60000);
+    // Keep the member's place while reading additional pages. A first-page
+    // background refresh would otherwise discard every loaded later page.
+    const stop=pollWhileVisible(()=>{if(active&&!expanded) read(false);},60000);
     return ()=>{closed=true;stop();};
   },[active,gender,revision,station.day,station.me?.id]);
 

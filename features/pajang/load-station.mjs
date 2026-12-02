@@ -26,8 +26,20 @@ async function waitForStationStyles(){
     if(link.dataset.pajangStyleError==='true')return Promise.reject(Error('missing_style'));
     if(link.sheet){link.media='all';return Promise.resolve();}
     return new Promise((resolve,reject)=>{
-      link.addEventListener('load',()=>{link.media='all';resolve();},{once:true});
-      link.addEventListener('error',()=>reject(Error('missing_style')),{once:true});
+      // A stalled stylesheet can otherwise leave the member behind the gate
+      // indefinitely, even after the program and member data are ready.
+      const finish=error=>{
+        clearTimeout(timer);
+        link.removeEventListener('load',loaded);
+        link.removeEventListener('error',failed);
+        if(error)reject(error);
+        else{link.media='all';resolve();}
+      };
+      const loaded=()=>finish();
+      const failed=()=>finish(Error('missing_style'));
+      const timer=setTimeout(failed,20000);
+      link.addEventListener('load',loaded,{once:true});
+      link.addEventListener('error',failed,{once:true});
     });
   }));
 }

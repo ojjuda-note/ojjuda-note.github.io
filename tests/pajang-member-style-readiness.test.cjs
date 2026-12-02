@@ -25,6 +25,12 @@ async function fixture(t, mode, holdProgram = false) {
   });
   const w = dom.window, doc = w.document, context = dom.getInternalVMContext();
   t.after(() => { w.dispatchEvent(new w.Event('pagehide')); w.close(); });
+  const styleDeadlines = [], schedule = w.setTimeout.bind(w);
+  w.setTimeout = (callback, delay, ...args) => {
+    const timer = schedule(callback, delay, ...args);
+    if (delay === 20000) styleDeadlines.push(() => { w.clearTimeout(timer); callback(...args); });
+    return timer;
+  };
   w.scrollTo = () => {};
   w.requestAnimationFrame = callback => w.setTimeout(() => callback(0), 0);
   w.URL.createObjectURL = () => 'blob:isolated-member-program';
@@ -81,6 +87,10 @@ async function fixture(t, mode, holdProgram = false) {
       memberStyle.dispatchEvent(new w.Event('load'));
     },
     fail() { memberStyle.dispatchEvent(new w.Event('error')); },
+    stall() {
+      assert.equal(styleDeadlines.length, 1, 'the unresolved stylesheet has a recovery deadline');
+      styleDeadlines[0]();
+    },
   };
 }
 
@@ -109,5 +119,17 @@ for (const mode of ['direct', 'handoff']) {
     await f.running;
     assert.equal(f.visible(), false);
     assert.equal(f.doc.querySelector('#gate button')?.textContent, '다시 열기');
+  });
+
+  test(`${mode}: a stalled stylesheet offers recovery and cannot reveal a late broken mount`, async t => {
+    const f = await fixture(t, mode);
+    await tick();
+    f.stall();
+    await f.running;
+    assert.equal(f.visible(), false);
+    assert.equal(f.doc.querySelector('#gate button')?.textContent, '다시 열기');
+    f.load();
+    await tick();
+    assert.equal(f.visible(), false, 'late stylesheet completion cannot undo the failure gate');
   });
 }
