@@ -463,3 +463,12 @@ dialog::backdrop { background: #19342866; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Coverage and location shortcuts keep unlocated events discoverable without fake map pins. */
+.map-coverage { margin: -4px 0 10px; color: #647568; font-size: 12px; line-height: 1.5; }
+.location-shortcuts { display: flex; align-items: center; gap: 5px; overflow-x: auto; padding: 5px 0 1px; scrollbar-width: thin; }
+.location-shortcuts:empty { display: none; }
+.location-shortcuts button { flex: 0 0 auto; min-height: 30px; padding: 4px 9px; border-radius: 8px; border: 1px solid #e0dfd2; background: #fff; color: #48614c; font-size: 11px; white-space: nowrap; }
+.card-distance.is-unknown { color: #7a887e; font-weight: 400; }
+.calendar-day:disabled { cursor: default; opacity: .45; }
+#data-status { color: #a46b30; }
