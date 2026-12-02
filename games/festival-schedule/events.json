@@ -8715,7 +8715,7 @@
       "region": "강원",
       "city": "춘천시",
       "venue": "춘천문화예술회관",
-      "address": "",
+      "address": "강원특별자치도 춘천시 효자상길5번길 13",
       "lat": null,
       "lng": null,
       "geoApprox": false,
@@ -8734,6 +8734,10 @@
         "합창",
         "송년",
         "클래식"
+      ],
+      "verificationSources": [
+        "https://www.cccf.or.kr/home/reservation/space",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=91a0f888-7619-43d8-aefe-1ef7d0b4feee"
       ]
     },
     {
@@ -8746,7 +8750,7 @@
       "region": "강원",
       "city": "춘천시",
       "venue": "춘천문화예술회관",
-      "address": "",
+      "address": "강원특별자치도 춘천시 효자상길5번길 13",
       "lat": null,
       "lng": null,
       "geoApprox": false,
@@ -8764,6 +8768,10 @@
         "청소년",
         "송년",
         "오케스트라"
+      ],
+      "verificationSources": [
+        "https://www.cccf.or.kr/home/reservation/space",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=91a0f888-7619-43d8-aefe-1ef7d0b4feee"
       ]
     },
     {
@@ -8776,7 +8784,7 @@
       "region": "강원",
       "city": "춘천시",
       "venue": "춘천문화예술회관",
-      "address": "",
+      "address": "강원특별자치도 춘천시 효자상길5번길 13",
       "lat": null,
       "lng": null,
       "geoApprox": false,
@@ -8792,6 +8800,10 @@
       "tags": [
         "강원",
         "연극"
+      ],
+      "verificationSources": [
+        "https://www.cccf.or.kr/home/reservation/space",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=91a0f888-7619-43d8-aefe-1ef7d0b4feee"
       ]
     },
     {
@@ -8804,7 +8816,7 @@
       "region": "강원",
       "city": "춘천시",
       "venue": "춘천문화예술회관",
-      "address": "",
+      "address": "강원특별자치도 춘천시 효자상길5번길 13",
       "lat": null,
       "lng": null,
       "geoApprox": false,
@@ -8821,6 +8833,10 @@
         "강원",
         "성악",
         "클래식"
+      ],
+      "verificationSources": [
+        "https://www.cccf.or.kr/home/reservation/space",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=91a0f888-7619-43d8-aefe-1ef7d0b4feee"
       ]
     },
     {
@@ -8833,7 +8849,7 @@
       "region": "강원",
       "city": "춘천시",
       "venue": "춘천문화예술회관",
-      "address": "",
+      "address": "강원특별자치도 춘천시 효자상길5번길 13",
       "lat": null,
       "lng": null,
       "geoApprox": false,
@@ -8850,6 +8866,10 @@
         "강원",
         "클래식",
         "실내악"
+      ],
+      "verificationSources": [
+        "https://www.cccf.or.kr/home/reservation/space",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=91a0f888-7619-43d8-aefe-1ef7d0b4feee"
       ]
     },
     {
@@ -16490,10 +16510,9 @@
       "city": "서구",
       "venue": "대전예술의전당 앙상블홀",
       "address": "대전광역시 서구 둔산대로 135",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 공식 일정에 게시된 2026 제작연극 〈한여름밤의 꿈〉 대전 공연입니다.",
       "scheduleNote": "12/1~4 19:30, 12/5~6 15:00, 총 6회",
       "priceNote": "전석 30,000원",
@@ -16506,7 +16525,11 @@
         "대전",
         "문화예술"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-djac-jangsaik-gil-20261202",
@@ -16519,10 +16542,9 @@
       "city": "서구",
       "venue": "대전예술의전당 아트홀",
       "address": "대전광역시 서구 둔산대로 135",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 공식 일정에 게시된 장사익 소리판 〈길〉 대전 공연입니다.",
       "scheduleNote": "12/2 19:30, 약 110분",
       "priceNote": "R석 120,000원, S석 90,000원, A석 60,000원",
@@ -16535,7 +16557,11 @@
         "대전",
         "문화예술"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-djac-mokwon-messiah-20261203",
@@ -16548,10 +16574,9 @@
       "city": "서구",
       "venue": "대전예술의전당 아트홀",
       "address": "대전광역시 서구 둔산대로 135",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 공식 일정에 게시된 목원대학교 2026 헨델 〈메시아〉 공연입니다.",
       "scheduleNote": "12/3 19:30, 약 100분",
       "priceNote": "전석 초대(초대권 조건 공식 확인)",
@@ -16564,7 +16589,11 @@
         "대전",
         "문화예술"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-djac-dpo-choir-joint-20261204",
@@ -16577,10 +16606,9 @@
       "city": "서구",
       "venue": "대전예술의전당 아트홀",
       "address": "대전광역시 서구 둔산대로 135",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전시립합창단과 대전시립교향악단이 공동주관하는 제178회 정기연주회입니다.",
       "scheduleNote": "12/4 19:30",
       "priceNote": "전석 10,000원",
@@ -16593,7 +16621,11 @@
         "대전",
         "문화예술"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-djac-daedeok-orchestra43-20261205",
@@ -16606,10 +16638,9 @@
       "city": "서구",
       "venue": "대전예술의전당 아트홀",
       "address": "대전광역시 서구 둔산대로 135",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 공식 일정에 게시된 제43회 대덕오케스트라 정기연주회 공연입니다.",
       "scheduleNote": "12/5 17:00, 약 80분(휴식 10분 포함)",
       "priceNote": "전석 20,000원",
@@ -16622,7 +16653,11 @@
         "대전",
         "문화예술"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-djac-hope-love-symphony-20261206",
@@ -16635,10 +16670,9 @@
       "city": "서구",
       "venue": "대전예술의전당 아트홀",
       "address": "대전광역시 서구 둔산대로 135",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 공식 일정에 게시된 희망과 사랑의 심포니 — 생활예술의 날 공연입니다.",
       "scheduleNote": "12/6 17:00, 약 90분(휴식 포함)",
       "priceNote": "전석 20,000원",
@@ -16651,7 +16685,11 @@
         "대전",
         "문화예술"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-djac-dpo-christmas-discovery7-20261209",
@@ -16664,10 +16702,9 @@
       "city": "서구",
       "venue": "대전예술의전당 앙상블홀",
       "address": "대전광역시 서구 둔산대로 135",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 공식 일정에 게시된 대전시립교향악단 디스커버리 시리즈7 〈크리스마스 콘서트〉 공연입니다.",
       "scheduleNote": "12/9~10 19:30",
       "priceNote": "전석 10,000원",
@@ -16680,7 +16717,11 @@
         "대전",
         "문화예술"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-djac-universal-nutcracker-20261211",
@@ -16693,10 +16734,9 @@
       "city": "서구",
       "venue": "대전예술의전당 아트홀",
       "address": "대전광역시 서구 둔산대로 135",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 공식 일정에 게시된 유니버설발레단 〈호두까기인형〉 대전 공연입니다.",
       "scheduleNote": "12/11 19:30, 12/12 15:00·19:00, 총 3회",
       "priceNote": "R석 80,000원, S석 60,000원, A석 40,000원, B석 20,000원",
@@ -16709,7 +16749,11 @@
         "대전",
         "문화예술"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-djac-romantic-winter-night-20261216",
@@ -16722,10 +16766,9 @@
       "city": "서구",
       "venue": "대전예술의전당 아트홀",
       "address": "대전광역시 서구 둔산대로 135",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 공식 일정에 게시된 송년음악회 〈Romantic Winter Night〉 대전 공연입니다.",
       "scheduleNote": "12/16 19:30, 약 100분",
       "priceNote": "R석 50,000원, S석 30,000원, A석 20,000원",
@@ -16738,7 +16781,11 @@
         "대전",
         "문화예술"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-djac-kongjwi-patjwi-dance-20261216",
@@ -16751,10 +16798,9 @@
       "city": "서구",
       "venue": "대전예술의전당 앙상블홀",
       "address": "대전광역시 서구 둔산대로 135",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 공식 일정에 게시된 대전시립무용단 〈꿈꾸는 이름, 콩쥐 팥쥐〉 공연입니다.",
       "scheduleNote": "12/16 19:30, 12/17~18 11:00·19:30, 12/19 11:00·14:00, 총 7회",
       "priceNote": "전석 10,000원",
@@ -16767,7 +16813,11 @@
         "대전",
         "문화예술"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-djac-youth-choir-christmas88-20261219",
@@ -16780,10 +16830,9 @@
       "city": "서구",
       "venue": "대전예술의전당 아트홀",
       "address": "대전광역시 서구 둔산대로 135",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 공식 일정에 게시된 대전시립청소년합창단 제88회 정기연주회 〈우리들의 크리스마스 파티〉 공연입니다.",
       "scheduleNote": "12/19 17:00, 약 100분(휴식 포함)",
       "priceNote": "R석 10,000원, S석 7,000원, A석 5,000원",
@@ -16796,7 +16845,11 @@
         "대전",
         "문화예술"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-djac-laboratory-concert-kids-20261222",
@@ -16809,10 +16862,9 @@
       "city": "서구",
       "venue": "대전예술의전당 앙상블홀",
       "address": "대전광역시 서구 둔산대로 135",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 공식 일정에 게시된 초등학생을 위한 〈실험실 콘서트〉 공연입니다.",
       "scheduleNote": "12/22 19:30, 약 60분",
       "priceNote": "전석 20,000원",
@@ -16825,7 +16877,11 @@
         "대전",
         "문화예술"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-djac-dpo-beethoven9-20261222",
@@ -16838,10 +16894,9 @@
       "city": "서구",
       "venue": "대전예술의전당 아트홀",
       "address": "대전광역시 서구 둔산대로 135",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 공식 일정에 게시된 대전시립교향악단 마스터즈10 송년음악회 〈베토벤 교향곡 9번 합창〉 공연입니다.",
       "scheduleNote": "12/22~23 19:30",
       "priceNote": "R석 30,000원, S석 20,000원, A석 10,000원, B석 5,000원",
@@ -16854,7 +16909,11 @@
         "대전",
         "문화예술"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-djac-music-festival12-closing-unison-20261115",
@@ -22746,11 +22805,10 @@
       "region": "대전",
       "city": "서구",
       "venue": "대전예술의전당 앙상블홀",
-      "address": "",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "address": "대전광역시 서구 둔산대로 135",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 2026 공식 연간 공연 달력에 게시된 홍승정 바이올린 리사이틀 〈사계, 그리고 인간의 시간〉 일정입니다.",
       "scheduleNote": "2026-12-08 / 공연·전시 시간은 공식 상세 안내 확인",
       "priceNote": "공식 안내 확인",
@@ -22763,7 +22821,11 @@
         "공연·전시",
         "서구"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-trio-manoa-sixth-20261213",
@@ -22775,11 +22837,10 @@
       "region": "대전",
       "city": "서구",
       "venue": "대전예술의전당 앙상블홀",
-      "address": "",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "address": "대전광역시 서구 둔산대로 135",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 2026 공식 연간 공연 달력에 게시된 트리오 마노아 제6회 정기연주회 일정입니다.",
       "scheduleNote": "2026-12-13 / 공연·전시 시간은 공식 상세 안내 확인",
       "priceNote": "공식 안내 확인",
@@ -22792,7 +22853,11 @@
         "공연·전시",
         "서구"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-christmas-film-carol-festa-20261220",
@@ -22804,11 +22869,10 @@
       "region": "대전",
       "city": "서구",
       "venue": "대전예술의전당 아트홀",
-      "address": "",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "address": "대전광역시 서구 둔산대로 135",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 2026 공식 연간 공연 달력에 게시된 크리스마스 영화음악 & 캐롤 FESTA 일정입니다.",
       "scheduleNote": "2026-12-20 / 공연·전시 시간은 공식 상세 안내 확인",
       "priceNote": "공식 안내 확인",
@@ -22821,7 +22885,11 @@
         "공연·전시",
         "서구"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-christmas-film-carol-concert-20261220",
@@ -22833,11 +22901,10 @@
       "region": "대전",
       "city": "서구",
       "venue": "대전예술의전당 앙상블홀",
-      "address": "",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "address": "대전광역시 서구 둔산대로 135",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 2026 공식 연간 공연 달력에 게시된 크리스마스 영화음악 & 캐롤 콘서트 2026 일정입니다.",
       "scheduleNote": "2026-12-20 / 공연·전시 시간은 공식 상세 안내 확인",
       "priceNote": "공식 안내 확인",
@@ -22850,7 +22917,11 @@
         "공연·전시",
         "서구"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-play-love-mom-20261225",
@@ -22862,11 +22933,10 @@
       "region": "대전",
       "city": "서구",
       "venue": "대전예술의전당 아트홀",
-      "address": "",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "address": "대전광역시 서구 둔산대로 135",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 2026 공식 연간 공연 달력에 게시된 연극 〈사랑해 엄마〉 대전 일정입니다.",
       "scheduleNote": "2026-12-25~2026-12-26 / 공연·전시 시간은 공식 상세 안내 확인",
       "priceNote": "공식 안내 확인",
@@ -22879,7 +22949,11 @@
         "공연·전시",
         "서구"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-melon-disney-ghibli-20261227",
@@ -22891,11 +22965,10 @@
       "region": "대전",
       "city": "서구",
       "venue": "대전예술의전당 아트홀",
-      "address": "",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "address": "대전광역시 서구 둔산대로 135",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 2026 공식 연간 공연 달력에 게시된 MelON 디즈니+지브리 오케스트라 콘서트 〈크리스마스 판타지〉 일정입니다.",
       "scheduleNote": "2026-12-27 / 공연·전시 시간은 공식 상세 안내 확인",
       "priceNote": "공식 안내 확인",
@@ -22908,7 +22981,11 @@
         "공연·전시",
         "서구"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-kimjiwoo-flute-20261227",
@@ -22920,11 +22997,10 @@
       "region": "대전",
       "city": "서구",
       "venue": "대전예술의전당 앙상블홀",
-      "address": "",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "address": "대전광역시 서구 둔산대로 135",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 2026 공식 연간 공연 달력에 게시된 김지우 귀국 플루트 독주회 일정입니다.",
       "scheduleNote": "2026-12-27 / 공연·전시 시간은 공식 상세 안내 확인",
       "priceNote": "공식 안내 확인",
@@ -22937,7 +23013,11 @@
         "공연·전시",
         "서구"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-ubelton-symphony-yearend-20261229",
@@ -22949,11 +23029,10 @@
       "region": "대전",
       "city": "서구",
       "venue": "대전예술의전당 아트홀",
-      "address": "",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "address": "대전광역시 서구 둔산대로 135",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 2026 공식 연간 공연 달력에 게시된 2026 유벨톤심포니오케스트라 송년음악회 〈당신은 행복을 주는 사람〉 일정입니다.",
       "scheduleNote": "2026-12-29 / 공연·전시 시간은 공식 상세 안내 확인",
       "priceNote": "공식 안내 확인",
@@ -22966,7 +23045,11 @@
         "공연·전시",
         "서구"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-tchaikovsky-rachmaninoff-20261230",
@@ -22978,11 +23061,10 @@
       "region": "대전",
       "city": "서구",
       "venue": "대전예술의전당 아트홀",
-      "address": "",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "address": "대전광역시 서구 둔산대로 135",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 2026 공식 연간 공연 달력에 게시된 낭만주의 거장 〈차이코프스키 & 라흐마니노프〉 대전 일정입니다.",
       "scheduleNote": "2026-12-30 / 공연·전시 시간은 공식 상세 안내 확인",
       "priceNote": "공식 안내 확인",
@@ -22995,7 +23077,11 @@
         "공연·전시",
         "서구"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "daejeon-sumi-jo-continuum-20261231",
@@ -23007,11 +23093,10 @@
       "region": "대전",
       "city": "서구",
       "venue": "대전예술의전당 아트홀",
-      "address": "",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "address": "대전광역시 서구 둔산대로 135",
+      "lat": 36.3663191,
+      "lng": 127.3846158,
+      "geoApprox": true,
       "summary": "대전예술의전당 2026 공식 연간 공연 달력에 게시된 조수미 세계무대 데뷔 40주년 콘서트 〈CONTINUUM〉 대전 일정입니다.",
       "scheduleNote": "2026-12-31 / 공연·전시 시간은 공식 상세 안내 확인",
       "priceNote": "공식 안내 확인",
@@ -23024,7 +23109,11 @@
         "공연·전시",
         "서구"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://daejeon.go.kr/djac/djacContentsHtmlView.do?menuSeq=6766",
+        "https://map.naver.com/?dlevel=12&enc=b64&lat=36.3663191&lng=127.3846158&mapMode=0&menu=location&query=64yA7KCE66y47ZmU7JiI7Iig7J2Y7KCE64u5&queryRank=1&siteOrder=975077600&stab=SITE_1%3B1"
+      ]
     },
     {
       "id": "sejong-ziont-sokodomo-student-20261121",
@@ -23094,7 +23183,7 @@
       "region": "세종",
       "city": "세종시",
       "venue": "세종문화예술회관",
-      "address": "",
+      "address": "세종특별자치시 조치원읍 문예회관길 22",
       "lat": null,
       "lng": null,
       "geoApprox": false,
@@ -23111,7 +23200,11 @@
         "공연·전시",
         "세종시"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://www.sjac.or.kr/culture/contents/view?contentsNo=50&menuLevel=2&menuNo=185",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=1f0e11c5-5911-4619-a6de-5e9ee7a8b447"
+      ]
     },
     {
       "id": "sejong-superwings-20261212",
@@ -23123,7 +23216,7 @@
       "region": "세종",
       "city": "세종시",
       "venue": "세종문화예술회관",
-      "address": "",
+      "address": "세종특별자치시 조치원읍 문예회관길 22",
       "lat": null,
       "lng": null,
       "geoApprox": false,
@@ -23140,7 +23233,11 @@
         "공연·전시",
         "세종시"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://www.sjac.or.kr/culture/contents/view?contentsNo=50&menuLevel=2&menuNo=185",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=1f0e11c5-5911-4619-a6de-5e9ee7a8b447"
+      ]
     },
     {
       "id": "sejong-winter-symphony-20261216",
@@ -23152,7 +23249,7 @@
       "region": "세종",
       "city": "세종시",
       "venue": "세종문화예술회관",
-      "address": "",
+      "address": "세종특별자치시 조치원읍 문예회관길 22",
       "lat": null,
       "lng": null,
       "geoApprox": false,
@@ -23169,7 +23266,11 @@
         "공연·전시",
         "세종시"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://www.sjac.or.kr/culture/contents/view?contentsNo=50&menuLevel=2&menuNo=185",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=1f0e11c5-5911-4619-a6de-5e9ee7a8b447"
+      ]
     },
     {
       "id": "sejong-play-the-dresser-20261218",
@@ -23210,7 +23311,7 @@
       "region": "세종",
       "city": "세종시",
       "venue": "세종문화예술회관",
-      "address": "",
+      "address": "세종특별자치시 조치원읍 문예회관길 22",
       "lat": null,
       "lng": null,
       "geoApprox": false,
@@ -23227,7 +23328,11 @@
         "공연·전시",
         "세종시"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://www.sjac.or.kr/culture/contents/view?contentsNo=50&menuLevel=2&menuNo=185",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=1f0e11c5-5911-4619-a6de-5e9ee7a8b447"
+      ]
     },
     {
       "id": "sejong-knco-just-beside-20261230",
@@ -23268,7 +23373,7 @@
       "region": "세종",
       "city": "세종시",
       "venue": "세종문화예술회관",
-      "address": "",
+      "address": "세종특별자치시 조치원읍 문예회관길 22",
       "lat": null,
       "lng": null,
       "geoApprox": false,
@@ -23285,7 +23390,11 @@
         "공연·전시",
         "세종시"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://www.sjac.or.kr/culture/contents/view?contentsNo=50&menuLevel=2&menuNo=185",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=1f0e11c5-5911-4619-a6de-5e9ee7a8b447"
+      ]
     },
     {
       "geoApprox": false,
