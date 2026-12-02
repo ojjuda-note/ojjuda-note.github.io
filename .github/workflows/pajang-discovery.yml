@@ -49,6 +49,8 @@ jobs:
         run: node --test --test-concurrency=1 tests/pajang-fair-matching-db.test.cjs tests/pajang-unknown-last-db.test.cjs tests/pajang-match-starter-ui.test.cjs
       - name: Check deleted-result consent and slow-network recovery
         run: node --test --test-concurrency=1 tests/pajang-result-revision-lifetime-db.test.cjs tests/pajang-feed-races-ui.test.cjs tests/pajang-feed-polling-ui.test.cjs tests/pajang-member-style-readiness.test.cjs
+      - name: Check verified adult access and restricted-peer profile and photo reads
+        run: node --test tests/pajang-verified-adult-exchange-guards-db.test.cjs
       - name: Check next-question previews and account isolation
         run: node --test tests/pajang-next-question-*.test.cjs
       - name: Check new-account profile preparation and member access recovery

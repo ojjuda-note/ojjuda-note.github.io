@@ -109,7 +109,7 @@ function Questionnaire({test,person,previous,startWithQuestions=false,onSaved,on
   const complete=required.every(item=>Number.isInteger(answers[item.id]));
   const completed=required.filter(item=>Number.isInteger(answers[item.id])).length;
   async function finish(){
-    if(lock.current||test.enabled===false||!complete||(requiresConsent&&!consent))return;
+    if(lock.current||exit||test.enabled===false||!complete||(requiresConsent&&!consent))return;
     lock.current=true;setBusy(true);setError("");
     try{
       const result=await assessmentRpc<AssessmentResult>("pajang_assessment_save",{p_person:person,p_test:test.id,p_version:test.version,p_answers:answers,p_sensitive_consent:consent});
@@ -146,20 +146,20 @@ function Questionnaire({test,person,previous,startWithQuestions=false,onSaved,on
     <Source test={test}/>
   </section>;
   return <section className="assessment-questionnaire" aria-label={test.title}>
-    <div className="assessment-run-heading"><span>{test.title}</span><button className="textbtn" type="button" disabled={busy} onClick={()=>Object.keys(answers).length?setExit(true):onCancel()}>그만하기</button></div>
-    {exit&&<div className="assessment-confirm" role="group" aria-label="검사 종료 확인"><p>검사를 그만할까요? 진행 중인 답변은 저장되지 않아요.</p><button className="secondary" onClick={onCancel}>그만하기</button><button className="textbtn" onClick={()=>setExit(false)}>계속하기</button></div>}
+    <div className="assessment-run-heading"><span>{test.title}</span><button className="textbtn" type="button" disabled={busy||exit} onClick={()=>{if(!lock.current)Object.keys(answers).length?setExit(true):onCancel();}}>그만하기</button></div>
+    {exit&&<div className="assessment-confirm" role="group" aria-label="검사 종료 확인"><p>검사를 그만할까요? 진행 중인 답변은 저장되지 않아요.</p><button type="button" className="secondary" disabled={busy} onClick={()=>{if(!lock.current)onCancel();}}>그만하기</button><button type="button" className="textbtn" disabled={busy} onClick={()=>{if(!lock.current)setExit(false);}}>계속하기</button></div>}
     <div className="assessment-progress"><progress value={completed} max={required.length} aria-label="검사 진행"/><span>{step+1} / {test.questions.length}{question.required===false?" · 선택 문항":""}</span></div>
     {test.timeframe&&<p className="assessment-timeframe">{test.timeframe}</p>}
     <h3 ref={heading} tabIndex={-1} id="assessment-question-title" aria-describedby={reading?.help?"assessment-question-help":undefined}>{reading?.text??question.text}</h3>
     {reading?.help&&<p className="assessment-question-help" id="assessment-question-help"><span>쉽게 읽으면</span>{reading.help}</p>}
-    <fieldset className="assessment-options" disabled={busy} aria-labelledby="assessment-question-title" aria-describedby={reading?.help?"assessment-question-help":undefined}><legend className="pajang-screen-reader">답변 선택</legend>
+    <fieldset className="assessment-options" disabled={busy||exit} aria-labelledby="assessment-question-title" aria-describedby={reading?.help?"assessment-question-help":undefined}><legend className="pajang-screen-reader">답변 선택</legend>
       {labels.map((label,index)=>{const value=scale.min+index;return <label key={question.id+":"+value} className={answers[question.id]===value?"selected":""}>
         <input type="radio" name={"assessment-"+question.id} value={value} checked={answers[question.id]===value} onChange={()=>{setAnswers(previous=>({...previous,[question.id]:value}));setError("");}}/><span>{label}</span>
       </label>;})}
     </fieldset>
     {error&&<p className="notice" role="alert">{error}</p>}
-    <div className="assessment-run-actions"><button type="button" className="secondary" disabled={busy||step===0} onClick={()=>setStep(index=>index-1)}>이전</button>
-      {step<test.questions.length-1?<button type="button" className="primary" disabled={busy||(question.required!==false&&answers[question.id]==null)} onClick={()=>setStep(index=>index+1)}>{question.required===false&&answers[question.id]==null?"건너뛰기":"다음"}</button>:<button type="button" className="primary" disabled={busy||!complete} onClick={()=>void finish()}>{busy?"저장 중…":"결과 저장하고 보기"}</button>}
+    <div className="assessment-run-actions"><button type="button" className="secondary" disabled={busy||exit||step===0} onClick={()=>setStep(index=>index-1)}>이전</button>
+      {step<test.questions.length-1?<button type="button" className="primary" disabled={busy||exit||(question.required!==false&&answers[question.id]==null)} onClick={()=>setStep(index=>index+1)}>{question.required===false&&answers[question.id]==null?"건너뛰기":"다음"}</button>:<button type="button" className="primary" disabled={busy||exit||!complete} onClick={()=>void finish()}>{busy?"저장 중…":"결과 저장하고 보기"}</button>}
     </div>
     <p className="assessment-run-note">정답은 없어요. {test.clinical?"안내한 기간의 상태":test.adult?"지금의 내 느낌":"평소의 나"}와 가장 가까운 답을 골라 주세요.</p>
   </section>;

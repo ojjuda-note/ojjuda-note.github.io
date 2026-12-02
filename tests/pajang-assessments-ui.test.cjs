@@ -176,6 +176,50 @@ test('failed saves retain answers for a real retry and never show a false saved 
   assert.deepEqual(f.calls.filter(x=>x.name==='pajang_assessment_save').map(x=>x.args.p_answers)[0],f.calls.filter(x=>x.name==='pajang_assessment_save').map(x=>x.args.p_answers)[1]);
 });
 
+test('an exit confirmation pauses questionnaire controls and preserves answers until continue or discard',async t=>{
+  const def=definitions.find(x=>x.id==='ipip_love');const f=await fixture(t,{catalog:[def]});
+  f.render();await f.click('관계');await f.click('검사하기');await f.click('검사 시작');
+  f.w.document.querySelector('.assessment-options input[value="3"]').click();await f.click('다음');
+  const selected=f.w.document.querySelector('.assessment-options input[value="4"]');selected.click();
+  await f.click('그만하기');
+  assert.equal(f.w.document.querySelector('.assessment-options').disabled,true);
+  assert.equal(f.byText('이전').disabled,true);assert.equal(f.byText('다음').disabled,true);
+  f.w.document.querySelector('.assessment-options input[value="1"]').click();
+  f.byText('이전').click();f.byText('다음').click();await new Promise(resolve=>setTimeout(resolve,0));
+  assert.equal(selected.checked,true);assert.ok(f.w.document.querySelector(`input[name="assessment-${def.questions[1].id}"]`));
+  await f.click('계속하기');assert.equal(f.w.document.querySelector('.assessment-options').disabled,false);
+  assert.equal(selected.checked,true);await f.click('이전');
+  assert.equal(f.w.document.querySelector('.assessment-options input[value="3"]').checked,true);
+  await f.click('그만하기');
+  f.w.document.querySelector('[aria-label="검사 종료 확인"] .secondary').click();
+  await f.until(()=>f.byText('검사하기'));
+  assert.equal(f.calls.some(call=>call.name==='pajang_assessment_save'),false);assert.equal(f.state.results.length,0);
+});
+
+test('an exit confirmation blocks the final save and a pending save cannot be cancelled as an unsaved draft',async t=>{
+  let release;
+  const def=definitions.find(x=>x.id==='ipip_love');
+  const f=await fixture(t,{catalog:[def],reader:async name=>{
+    if(name==='pajang_assessment_save')await new Promise(resolve=>release=resolve);
+  }});
+  f.render();await f.click('관계');await f.click('검사하기');await f.click('검사 시작');
+  for(let index=0;index<def.questions.length;index++){
+    f.w.document.querySelector('.assessment-options input[value="3"]').click();
+    if(index<def.questions.length-1)await f.click('다음');
+  }
+  await f.click('그만하기');assert.equal(f.byText('결과 저장하고 보기').disabled,true);
+  f.byText('결과 저장하고 보기').click();await new Promise(resolve=>setTimeout(resolve,0));
+  assert.equal(f.calls.some(call=>call.name==='pajang_assessment_save'),false);
+  await f.click('계속하기');await f.click('결과 저장하고 보기');await f.until(()=>release);
+  assert.equal(f.byText('그만하기').disabled,true);assert.equal(f.byText('이전').disabled,true);
+  f.byText('그만하기').click();f.byText('저장 중…').click();await new Promise(resolve=>setTimeout(resolve,0));
+  assert.equal(f.w.document.querySelector('[aria-label="검사 종료 확인"]'),null);
+  assert.equal(f.calls.filter(call=>call.name==='pajang_assessment_save').length,1);
+  release();await f.until(()=>f.byText('공개하고 추천받기'));
+  assert.deepEqual(structuredClone(f.state.results[0].answers),Object.fromEntries(def.questions.map(question=>[question.id,3])));
+  assert.equal(f.state.results[0].shared,false);
+});
+
 test('account change discards pending private reads and questionnaire drafts',async t=>{
   let pending;let first=true;const def=definitions.find(x=>x.id==='ipip_love');
   const f=await fixture(t,{catalog:[def],reader:async name=>{if(name==='pajang_assessments'&&first){first=false;return await new Promise(resolve=>pending=resolve);}}});

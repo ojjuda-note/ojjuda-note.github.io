@@ -68,6 +68,59 @@ function accountData({data,error}) {
   if (error && (!error.status || error.status >= 500 || error.status === 408 || error.status === 429)) throw error;
   return error ? null : data;
 }
+function nicknameIssue(error) {
+  return error?.code==='23505'||error?.code==='22023';
+}
+function correctMissingNickname(candidate,error,save,signal) {
+  if(signal.aborted)return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    showGate('회원가입을 마무리하려면 닉네임을 정해 주세요.');
+    const gate=document.getElementById('gate'),form=document.createElement('form');
+    const label=document.createElement('label'),input=document.createElement('input');
+    const notice=document.createElement('p'),button=document.createElement('button');
+    form.className='pajang-nickname-recovery';form.dataset.pajangNicknameRecovery='';
+    label.textContent='닉네임';input.name='nickname';input.autocomplete='nickname';input.required=true;input.maxLength=48;
+    input.value=candidate;input.setAttribute('aria-describedby','pajang-nickname-status');
+    notice.id='pajang-nickname-status';notice.setAttribute('role','alert');
+    button.type='submit';button.textContent='저장하고 계속하기';
+    const length=value=>[...value.replaceAll('❤️❤️','♥')].length;
+    const explain=problem=>{notice.textContent=problem?.code==='23505'
+      ?'이미 사용 중인 닉네임이에요. 다른 이름을 입력해 주세요.'
+      :'닉네임을 1~12글자로 입력해 주세요.';};
+    let busy=false,settled=false;
+    function finish(result,cause){
+      if(settled)return;settled=true;
+      form.removeEventListener('submit',submit);
+      signal.removeEventListener('abort',cancel);
+      input.disabled=true;button.disabled=true;form.setAttribute('aria-busy','false');
+      if(cause)reject(cause);else resolve(result);
+    }
+    function cancel(){input.value='';finish();}
+    async function submit(event){
+      event.preventDefault();
+      if(busy||settled||signal.aborted)return;
+      const name=input.value.trim();
+      if(length(name)<1||length(name)>12){explain();input.focus();return;}
+      busy=true;input.disabled=true;button.disabled=true;button.textContent='저장 중…';
+      form.setAttribute('aria-busy','true');notice.textContent='';
+      try{
+        const result=await save(name);
+        if(settled||signal.aborted)return;
+        if(nicknameIssue(result?.error)){explain(result.error);return;}
+        finish(result);
+      }catch(cause){if(!settled&&!signal.aborted)finish(undefined,cause);}
+      finally{
+        busy=false;
+        if(!settled&&!signal.aborted){input.disabled=false;button.disabled=false;
+          button.textContent='저장하고 계속하기';form.setAttribute('aria-busy','false');input.focus();}
+      }
+    }
+    explain(error);label.append(input);form.append(label,notice,button);
+    gate.insertBefore(form,gate.querySelector('a'));
+    form.addEventListener('submit',submit);
+    signal.addEventListener('abort',cancel,{once:true});input.focus({preventScroll:true});
+  });
+}
 
 export async function requireMember(action='entry',onSession,onResult) {
   verifiedUser=undefined;
@@ -80,16 +133,17 @@ export async function requireMember(action='entry',onSession,onResult) {
     const expected=session.user.id;
     if(typeof action==='function')action=action(expected);
     let changed=false;
+    const recovery=new AbortController();
     const {data:{subscription}}=db.auth.onAuthStateChange((_event,current)=>{
       if(!current||current.user?.id!==expected||current.user.is_anonymous){
-        changed=true;verifiedUser=undefined;
+        changed=true;verifiedUser=undefined;recovery.abort();
         showGate('회원 정보를 다시 확인하고 있어요.');
         if(!current)(window.top||window).location.replace('/features/pajang/');
         else location.reload();
       }
     });
     window.addEventListener('pagehide',event=>{
-      changed=true;verifiedUser=undefined;subscription.unsubscribe();
+      changed=true;verifiedUser=undefined;recovery.abort();subscription.unsubscribe();
       if(event.persisted)showGate('회원 정보를 다시 확인하고 있어요.');
     },{once:true});
     window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
@@ -110,7 +164,7 @@ export async function requireMember(action='entry',onSession,onResult) {
         const current=accountData(await db.auth.getSession())?.session;
         if(changed)return;
         if(current?.user?.id!==expected || current.user.is_anonymous || !current.access_token){
-          changed=true;showGate('회원 정보를 다시 확인해 주세요.',true);return;
+          changed=true;recovery.abort();showGate('회원 정보를 다시 확인해 주세요.',true);return;
         }
         return current;
       }
@@ -121,12 +175,21 @@ export async function requireMember(action='entry',onSession,onResult) {
       if(changed)return;
       if(profile.error)throw profile.error;
       if(profile.data!==null)throw result.error;
-      const writeSession=await recoverySession();
-      if(!writeSession)return;
-      const prepared=await db.rpc('ensure_member_for_note',{
-        p_nickname:String(user.user_metadata?.nickname||'').trim()
-      }).setHeader('Authorization','Bearer '+writeSession.access_token);
-      if(changed)return;
+      async function prepareNickname(nickname){
+        const writeSession=await recoverySession();
+        if(!writeSession)return;
+        const prepared=await db.rpc('ensure_member_for_note',{p_nickname:nickname})
+          .setHeader('Authorization','Bearer '+writeSession.access_token);
+        if(!await recoverySession())return;
+        return prepared;
+      }
+      const nickname=String(user.user_metadata?.nickname||'').trim();
+      let prepared=await prepareNickname(nickname);
+      if(changed||!prepared)return;
+      if(nicknameIssue(prepared.error)){
+        prepared=await correctMissingNickname(nickname,prepared.error,prepareNickname,recovery.signal);
+      }
+      if(changed||!prepared)return;
       if(prepared.error||prepared.data!==true)throw prepared.error||Error('missing_member_profile');
       const retrySession=await recoverySession();
       if(!retrySession)return;

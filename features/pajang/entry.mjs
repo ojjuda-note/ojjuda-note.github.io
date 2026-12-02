@@ -1,4 +1,4 @@
-import {call, client, sameMember, requireMember, showGate} from './member.mjs?v=20261202-signup-recovery1';
+import {call, client, sameMember, requireMember, showGate} from './member.mjs?v=20261202-access-recheck1';
 import {enhanceGuestGate} from './entry-design.mjs?v=20261129-public-paint1';
 import {interests} from './questions.mjs?v=20261120-question-copy1';
 import {textInputMaxLength} from '../../shared/content/text-length.mjs';
@@ -24,7 +24,7 @@ if (Object.hasOwn(destinations,next)) {
 let handoff;
 let program;
 let openProgram;
-const loadStation=()=>import('./load-station.mjs?v=20261202-signup-recovery1');
+const loadStation=()=>import('./load-station.mjs?v=20261202-access-recheck1');
 let leaveEntry=()=>{};
 function enterMain(destination = main, savedStation) {
   if (window.top !== window) {
