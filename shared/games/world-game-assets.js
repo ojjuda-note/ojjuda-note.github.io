@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261202-festival-review1'
+ const revision='20261202-tarot-help-back1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -23,7 +23,7 @@
   partyroulette:'1.10.1',
   drinking:'1.30.1',
   shapematch:'1.7.1',
-  tarot:'1.12.3',
+  tarot:'1.12.4',
   saju:'2.17.4',
   group:'1.2.2',
   chacha_rush:'1.5.2',
