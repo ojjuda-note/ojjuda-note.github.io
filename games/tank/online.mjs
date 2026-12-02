@@ -151,7 +151,7 @@ async function refresh(){
    }
   }
   if(revision!==epoch)return;
-  if(!$('netNotice').textContent)$('netMessage').textContent=current?.status==='waiting'?(current.mode==='solo'?'준비되면 전투를 시작하세요.':'방 번호를 알려 주고 친구를 기다려 주세요.'):current?'':`보유 ${coins}쭈 · 기본탄 3종은 무료예요`;
+  if(!$('netNotice').textContent)$('netMessage').textContent=current?.status==='waiting'?(current.mode==='solo'?'준비되면 전투를 시작하세요.':'방 번호를 알려 주고 친구를 기다려 주세요.'):current?'':`보유 ${coins}쭈 · 기본탄 4종은 무료예요`;
  }catch(e){
   if(revision!==epoch)return;
   if(['room_not_found','room_unavailable'].includes(e.message)){accept({room:null});}
