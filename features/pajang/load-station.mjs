@@ -1,4 +1,4 @@
-import {call,client,sameMember,showGate} from './member.mjs?v=20261202-signup-recovery1';
+import {call,client,sameMember,showGate} from './member.mjs?v=20261202-access-recheck1';
 
 // Each protected read uses the current member token. No member data is stored between pages.
 export async function prepareProgram(db,ready){
