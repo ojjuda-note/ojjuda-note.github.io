@@ -56,3 +56,36 @@ test('independent administrators mount the authorized service controller and cle
     }
   }
 });
+
+test('old Park and Pajang library addresses open their own default workspace without loading Agit artwork', async () => {
+  for (const [service,home] of [['park','cards'],['pajang','pajang-answers']]) {
+    const dom = new JSDOM(read('admin/index.html'), {
+      url:`https://ojjuda.test/admin/?from=${service}&admin=assets&area=library`,runScripts:'outside-only'
+    });
+    try {
+      const w=dom.window,owner='11111111-1111-4111-8111-111111111111',loaded=[],mounted=[];
+      const client={
+        auth:{async getUser(){return {data:{user:{id:owner}}};},onAuthStateChange(){}},
+        from(table){
+          assert.equal(table,'app_admins');
+          return {select:()=>({eq:()=>({maybeSingle:async()=>({data:{user_id:owner}})})})};
+        }
+      };
+      w.OJJUDA_CONFIG={supabaseUrl:'https://fixture.test',supabaseKey:'fixture'};
+      w.supabase={createClient:()=>client};
+      w.OjjudaAdminAssets={async loadWorkspace(tab){
+        loaded.push(tab);
+        return {mountWorkspace(options){mounted.push(options);return {destroy(){}};}};
+      }};
+      w.eval(read('admin/service-scope.js'));
+      w.eval(read('admin/app.js'));
+      await new Promise(setImmediate);
+      assert.deepEqual(loaded,[home]);
+      assert.equal(mounted.length,1);
+      assert.equal(mounted[0].service,service);
+      assert.equal(mounted[0].tab,home);
+      assert.equal(w.document.getElementById('workspace').hidden,false);
+      assert.equal(w.document.getElementById('error').hidden,true);
+    } finally {dom.window.close();}
+  }
+});

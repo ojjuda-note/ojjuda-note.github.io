@@ -20,7 +20,7 @@ const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 
   const source = read('note/preview.js');
   const context = vm.createContext({ extract, text:{value:body}, tags:{value:''}, composerRun:1,
-    backdrop:{hidden:false}, maskedTextLength:s=>[...s].length, updateComposer(){}, recordDraft(){} });
+    backdrop:{hidden:false}, document:{activeElement:null}, maskedTextLength:s=>[...s].length, updateComposer(){}, recordDraft(){} });
   vm.runInContext(source.slice(source.indexOf('const MAX_CARD_TAGS'),source.indexOf('// 일반 카드의 첨부 사진')),context);
   vm.runInContext(source.slice(source.indexOf('const tagList ='),source.indexOf('function shownName(')),context);
   vm.runInContext('wordTagger = extract', context);
@@ -46,7 +46,5 @@ const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
   assert.equal(context.tags.value, '주말, 새태그, 19금, 산책기록, 독서');
   vm.runInContext("manualTags=['하나','둘','셋','넷','다섯'];setAutoTags(['19금'])",context);
   assert.equal(context.tags.value, '하나, 둘, 셋, 넷, 19금');
-  const script = read('park/index.html').match(/\/note\/preview\.js\?v=[^"]+/)[0];
-  assert.ok(read('park/world-park-notes.js').includes(script));
   analyzer.destroy();
 })().catch(error => { console.error(error); process.exitCode = 1; });

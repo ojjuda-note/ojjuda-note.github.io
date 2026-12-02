@@ -68,6 +68,7 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8');
   const source = read('note/preview.js');
   const validCardIdSource = source.match(/^const validCardId = .*;$/m)[0];
   const maskedTextLengthSource = source.match(/^const maskedTextLength = .*;$/m)[0];
+  const parkMemberSource = source.slice(source.indexOf('function parkMember()'),source.indexOf('function openParkLogin('));
   const guestComposerSource = source.slice(source.indexOf('function isGuestComposer()'),source.indexOf('\nfunction updateComposer()'));
   const publishSource = source.slice(source.indexOf('async function publishCard()'),source.indexOf('\nfunction updateAuth()'));
   const autoTagSource = source.slice(source.indexOf('const MAX_CARD_TAGS'),source.indexOf('// 일반 카드의 첨부 사진'));
@@ -102,7 +103,7 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8');
       c.identityEpoch++; // Stop after the real publication succeeds, before unrelated feed rendering.
       return result;
     };
-    vm.createContext(c);vm.runInContext([validCardIdSource,maskedTextLengthSource,autoTagSource,refreshSource,tagListSource,parsedTagsSource,guestComposerSource,publishSource].join('\n'),c);await vm.runInContext('wordTagger = extractWords; publishCard()',c);
+    vm.createContext(c);vm.runInContext([validCardIdSource,maskedTextLengthSource,parkMemberSource,autoTagSource,refreshSource,tagListSource,parsedTagsSource,guestComposerSource,publishSource].join('\n'),c);await vm.runInContext('wordTagger = extractWords; publishCard()',c);
     return {calls,message:c.composeMessage.textContent,result:await value('select result as value from ojjuda_note_internal.spend_requests where request_id=$1',[requestId])};
   };
   const overlength=await publishFromPreview({body:'가'.repeat(201)});assert.equal(overlength.calls.length,0);assert.equal(overlength.result,undefined,'overlength photo card is not published');

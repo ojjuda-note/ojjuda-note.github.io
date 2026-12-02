@@ -119,7 +119,8 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8');
   const context=vm.createContext({query:()=>({from:()=>new Query()}),columns:'id,tags,kind,created_at',
     feedMode:'all',feedSort:'latest',feedTerm:'',feedSnapshot:null,feedCursor:null,editingId:null,kind:'memo',
     tags:{value:''},text:{value:'산책하며 찍은 사진'},manualTags:[],autoTagsNow:[],rejectedTags:new Set(),
-    autoTagMode:true, composerRun:1, backdrop:{hidden:false}, updateComposer(){}, recordDraft(){}, wordTagger:()=>['산책','일상','사진','휴식','운동']});
+    autoTagMode:true, composerRun:1, backdrop:{hidden:false}, document:{activeElement:null},
+    updateComposer(){}, recordDraft(){}, wordTagger:()=>['산책','일상','사진','휴식','운동']});
   // The isolated VM must load the real card-length helper used by parsedTags.
   // Do not replace it with a test-only approximation: the ❤️❤️ mask counts as one.
   context.session={user:{id:viewer}};
@@ -160,10 +161,10 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8');
   context.kind='event';
   assert.equal(vm.runInContext('initialComposerTags()',context),'');
   context.kind='memo';
-  vm.runInContext('tags.value=initialComposerTags(); manualTags=tagList(tags.value); refreshAutoTags()',context);
+  await vm.runInContext('tags.value=initialComposerTags(); manualTags=tagList(tags.value); refreshAutoTags()',context);
   assert.deepEqual(parsed(context.tags.value),['19금','산책','일상','사진','휴식']);
   assert.equal(vm.runInContext("tagList(initialComposerTags('a b c d e')).length",context),5,'reserve a slot for the search-only tag when restoring a draft');
-  vm.runInContext("tags.value=initialComposerTags('a b c d e'); manualTags=tagList(tags.value); refreshAutoTags()",context);
+  await vm.runInContext("tags.value=initialComposerTags('a b c d e'); manualTags=tagList(tags.value); refreshAutoTags()",context);
   assert.equal(context.tags.value,'19금, a, b, c, d');
   assert.equal(parsed(context.tags.value).length, 5);
   context.feedTerm='';

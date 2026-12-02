@@ -1542,6 +1542,12 @@ async function loadFeed(more = false, quiet = false) {
   }
   if (feedMode === 'all' && feedSort === 'nearby' && !nearbyPosition) {
     feedLoading = false; ready = true; banner('');
+    if (authKnown && !parkMember()) {
+      const note = node('p', 'reply-empty', '로그인하면 현재 위치에서 30km 안의 카드를 볼 수 있어요.');
+      const login = node('a', 'button primary', '로그인하고 근처 카드 보기');
+      login.href = noteLoginHref(); login.target = '_top';
+      list.replaceChildren(note, login); return true;
+    }
     const note = node('p', 'reply-empty', '위치를 확인하면 반경 30km 안의 카드를 가까운 순서로 볼 수 있어요.');
     const button = node('button', 'button primary', locationIsEnabled() ? '위치 확인' : '위치 켜기'); button.type = 'button';
     button.addEventListener('click', () => refreshNearbyPosition(button, version));
@@ -1677,7 +1683,8 @@ async function refreshNearbyPosition(button, version) {
 }
 async function currentPosition(fresh = false, enable = false, signal, automatic = false) {
   const service = window.OjjudaLocation, userId = session?.user?.id;
-  if (!authKnown || !userId || session.user.is_anonymous) throw Error('로그인 후 위치를 이용해 주세요.');
+  if (!authKnown || !userId || session.user.is_anonymous)
+    throw Object.assign(Error('로그인 후 위치를 이용해 주세요.'), {code: 'location_login_required'});
   if (!service?.authorizePosition) throw Error('위치 기능을 불러오지 못했어요. 새로고침해 주세요.');
   const choice = await service.preference(client, userId);
   const position = await service.readPosition({db:client,accountId:userId,fresh,allowDisabled:enable,signal,park:true,automatic});

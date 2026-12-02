@@ -73,7 +73,7 @@ function fixture({query='',navigation='navigate',saved,identity=userId,isAdmin=t
 test('every current tab is either shared by all services or dedicated to exactly one service',()=>{
   const f=fixture(),scope=f.scope;
   const expected={
-    agit:['messages','groups','photo-stages','drinking-prompts','fortune-purchases','trash-messages'],
+    agit:['messages','groups','photo-stages','drinking-prompts','fortune-purchases','trash-messages','assets'],
     park:['cards','risk','map','note-users','spam','trash-cards'],
     pajang:['pajang-answers','pajang-catalog','pajang-assessments','pajang-questions','pajang-chats','pajang-characters']
   };
@@ -124,13 +124,25 @@ for(const service of services){
 }
 
 test('direct links infer the owning service while an explicit different service resets the tab',()=>{
-  for(const [tab,service] of [['messages','agit'],['risk','park'],['pajang-chats','pajang'],['pajang-questions','pajang'],['pajang-characters','pajang'],['pajang-assessments','pajang']]){
+  for(const [tab,service] of [['messages','agit'],['assets','agit'],['risk','park'],['pajang-chats','pajang'],['pajang-questions','pajang'],['pajang-characters','pajang'],['pajang-assessments','pajang']]){
     const f=fixture();assert.equal(f.context.restoreWorldAdminView(tab),true);
     assert.equal(f.context.worldAdminService,service);assert.equal(f.L.tab,tab);
   }
   const f=fixture({query:'?admin=cards&from=pajang'});
   assert.equal(f.context.restoreWorldAdminView('cards'),true);
   assert.deepEqual(f.snapshot(),{service:'pajang',screen:'admin',area:'content',tab:'pajang-answers'});
+});
+
+test('the Agit artwork library appears only in its own service menu',()=>{
+  for(const service of services){
+    const f=fixture({query:'?from='+service+'&admin=assets'});
+    const html=f.context.window.OjjudaAdminNavigation.render({service,area:'library',tab:'assets'});
+    assert.equal(html.includes('data-v="assets"'),service==='agit');
+    assert.equal(f.context.restoreWorldAdminView('assets'),true);
+    assert.equal(f.L.tab,service==='agit'?'assets':f.scope.services[service].home,
+      'a stale library link stays within the selected service');
+    assert.equal(f.context.worldAdminService,service);
+  }
 });
 
 test('common menu destinations render the same existing data views in all three services',()=>{
