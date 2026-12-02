@@ -29,6 +29,7 @@ jobs:
         run: |
           node tests/onecard-online.test.cjs
           node tests/onecard-ranking-db.test.cjs
+          node --test tests/onecard-ranking-privacy-db.test.cjs
       - name: Verify five independent application screens
         run: node tests/onecard-dom.test.cjs
       - name: Verify shipped monthly ranking catalog

@@ -703,3 +703,60 @@ test('an in-flight overview response cannot restore a signed-out account’s rec
  assert.equal(doc.querySelectorAll('.first-name.is-record').length,0);
  assert.equal(doc.querySelector('[data-game="onecard"] .first-score').textContent,'—');
 });
+
+async function rankingFailureFixture(t,{game='onecard',query='',error,batch=true}){
+ const dom=new JSDOM(page,{url:'https://ojjuda.kr/features/arcade/monthly-ranking.html'+query,runScripts:'outside-only'});
+ t.after(()=>dom.window.close());
+ const w=dom.window;
+ const record=id=>id==='tank'?{nick:'정상 탱크 기록',score:2}:null;
+ w.OJJUDA_CONFIG={supabaseUrl:'https://fixture.invalid',supabaseKey:'fixture'};
+ w.supabase={createClient:()=>({auth:memberAuth,rpc(name,args){
+  if(name==='community_game_monthly_history')return Promise.resolve(batch?{data:{
+   month:'2026-12',currentMonth:'2026-12',closed:false,months:[{month:'2026-12'}],
+   leaders:Object.fromEntries(args.p_games.map(id=>[id,record(id)]))
+  }}:{error:{message:'history unavailable'}});
+  if(name==='community_game_monthly_leaders')return Promise.resolve({error:{message:'batch unavailable'}});
+  assert.equal(name,'community_game_monthly_personal');
+  if(args.p_game===game)return Promise.resolve({error});
+  return Promise.resolve({data:{month:'2026-12',leaders:record(args.p_game)?[record(args.p_game)]:[],mine:null}});
+ }})};
+ w.eval(viewer);
+ await new Promise(setImmediate);
+ return w.document;
+}
+
+test('overview database permission failures do not misreport a signed-in member as logged out',async t=>{
+ for(const message of ['helper_scope_denied','permission denied for function onecard_participants','not_allowed']){
+  const doc=await rankingFailureFixture(t,{error:{code:'42501',message}});
+  assert.equal(doc.querySelector('[data-game="onecard"] .first-name').textContent,'조회 실패 · 새로고침',message);
+  assert.match(doc.querySelector('#ranking-status').textContent,/일부 순위를 불러오지 못했어요/);
+  assert.equal(doc.querySelector('[data-game="tank"] .first-name').textContent,'1위 · 정상 탱크 기록');
+  assert.equal(doc.querySelector('[data-game="onecard"] .first-score').textContent,'—');
+ }
+});
+
+test('detail database permission failures do not ask a signed-in member to log in again',async t=>{
+ for(const game of ['onecard','photo_ttang']){
+  for(const message of ['helper_scope_denied','permission denied for schema ojjuda_onecard_internal']){
+   const doc=await rankingFailureFixture(t,{game,query:'?game='+game,error:{code:'42501',message}});
+   assert.equal(doc.querySelector('#ranking-status').textContent,'순위를 불러오지 못했어요. 잠시 후 새로고침해 주세요.');
+   assert.equal(doc.querySelector('#ranking-leaders').children.length,0);
+   assert.equal(doc.querySelector('#ranking-refresh').disabled,false);
+  }
+ }
+});
+
+test('explicit membership and adult access refusals retain their account guidance',async t=>{
+ for(const message of ['not_signed_in','member_required']){
+  const error={code:'42501',message};
+  const overview=await rankingFailureFixture(t,{error});
+  assert.equal(overview.querySelector('[data-game="onecard"] .first-name').textContent,'로그인 후 확인');
+  const detail=await rankingFailureFixture(t,{query:'?game=onecard',error});
+  assert.equal(detail.querySelector('#ranking-status').textContent,'회원 로그인 상태를 확인해 주세요.');
+ }
+ const error={code:'42501',message:'not_allowed'};
+ const overview=await rankingFailureFixture(t,{game:'photo_ttang',error,batch:false});
+ assert.equal(overview.querySelector('[data-game="photo_ttang"] .first-name').textContent,'성인 인증 후 확인');
+ const detail=await rankingFailureFixture(t,{game:'photo_ttang',query:'?game=photo_ttang',error});
+ assert.equal(detail.querySelector('#ranking-status').textContent,'회원 로그인 또는 성인 인증이 필요한 게임이에요. 아지트에서 확인해 주세요.');
+});
