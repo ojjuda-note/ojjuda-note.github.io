@@ -9061,10 +9061,9 @@
       "city": "종로구 등",
       "venue": "광화문광장 및 서울 도심 6개 추가 장소",
       "address": "서울 종로구 세종대로 172 광화문광장 등",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 37.5716228232824,
+      "lng": 126.976787992565,
+      "geoApprox": true,
       "summary": "서울라이트 광화문, 광화문마켓, 빛초롱축제, DDP 미디어아트, 제야의 종 등 도심 겨울 행사를 묶는 통합 축제입니다.",
       "scheduleNote": "통합 개최기간 12/11~1/31. 12/12(토) 광화문광장 18:00 사전무대, 20:00 개막 선언·점등. 세부 행사별 운영일·시간은 별도이며 DDP 메인 미디어파사드는 12/17~31.",
       "priceNote": "프로그램별 상이 / 공식 안내 확인",
@@ -9089,7 +9088,8 @@
       },
       "verificationSources": [
         "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=373",
-        "https://tv.seoul.go.kr/v/38e3d3d0d17e4151a1bfadaf19fa271c"
+        "https://tv.seoul.go.kr/v/38e3d3d0d17e4151a1bfadaf19fa271c",
+        "https://data.seoul.go.kr/dataList/OA-22579/S/1/datasetView.do"
       ]
     },
     {
@@ -9103,10 +9103,9 @@
       "city": "중구",
       "venue": "동대문디자인플라자(DDP)",
       "address": "서울 중구 을지로 281",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 37.56769968798189,
+      "lng": 127.00984769474137,
+      "geoApprox": true,
       "summary": "글로벌 크리에이터와 K콘텐츠를 연결하는 연말연시 축제로, 세부 프로그램은 2026년 주최 측 발표를 확인해야 합니다.",
       "scheduleNote": "2026/12/29~2027/1/1, 프로그램별 시간 미발표",
       "priceNote": "공식 안내 확인",
@@ -9119,7 +9118,10 @@
         "크리에이터",
         "연말축제"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://data.seoul.go.kr/dataList/OA-22579/S/1/datasetView.do"
+      ]
     },
     {
       "id": "incheon-round-music-festival-2026",
@@ -9287,10 +9289,9 @@
       "city": "중구",
       "venue": "청계천(청계광장~삼일교)",
       "address": "서울 중구 태평로1가 1",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 37.56915554121704,
+      "lng": 126.97871950992457,
+      "geoApprox": true,
       "summary": "제18회 서울빛초롱축제 〈서울의 낭만: 빛의 교향곡〉. 청계광장~삼일교 구간의 네 가지 주제 전시에서 전통 등과 미디어아트, 체험을 선보입니다.",
       "scheduleNote": "2026년 12월 11일~2027년 1월 31일, 매일 18:00~23:00",
       "priceNote": "무료",
@@ -9309,7 +9310,8 @@
         "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=360",
         "https://sto.or.kr/press/16050_/16050",
         "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=bcd79254-697d-47f5-a408-e022f0e9f7fd",
-        "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=13&pSeq=13396"
+        "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=13&pSeq=13396",
+        "https://data.seoul.go.kr/dataList/OA-22579/S/1/datasetView.do"
       ],
       "attendance": {
         "count": 3830000,
@@ -12447,10 +12449,9 @@
       "city": "노원구",
       "venue": "서울시립 북서울미술관",
       "address": "서울특별시 노원구 동일로 1238",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 37.6406,
+      "lng": 127.0665,
+      "geoApprox": true,
       "summary": "북서울미술관의 심이다은 작가 전시입니다.",
       "scheduleNote": "화~목 10:00~20:00 / 금 10:00~21:00 / 토·일·공휴일 11~2월 10:00~18:00 / 월요일 휴관",
       "priceNote": "공식 관람료 안내 확인",
@@ -12463,6 +12464,10 @@
         "미술관",
         "전시",
         "현대미술"
+      ],
+      "verificationSources": [
+        "https://sema.seoul.go.kr/kr/visit/bukseoul",
+        "https://korean.visitseoul.net/events/The18th-Unlimited-Edition/KOPaf3k2n"
       ]
     },
     {
@@ -12476,10 +12481,9 @@
       "city": "노원구",
       "venue": "서울시립 북서울미술관",
       "address": "서울특별시 노원구 동일로 1238",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 37.6406,
+      "lng": 127.0665,
+      "geoApprox": true,
       "summary": "북서울미술관에서 열리는 권병준 작가 전시입니다.",
       "scheduleNote": "화~목 10:00~20:00 / 금 10:00~21:00 / 토·일·공휴일 11~2월 10:00~18:00 / 월요일 휴관",
       "priceNote": "공식 관람료 안내 확인",
@@ -12492,6 +12496,10 @@
         "미술관",
         "전시",
         "현대미술"
+      ],
+      "verificationSources": [
+        "https://sema.seoul.go.kr/kr/visit/bukseoul",
+        "https://korean.visitseoul.net/events/The18th-Unlimited-Edition/KOPaf3k2n"
       ]
     },
     {
@@ -12534,10 +12542,9 @@
       "city": "노원구",
       "venue": "서울시립 북서울미술관",
       "address": "서울특별시 노원구 동일로 1238",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 37.6406,
+      "lng": 127.0665,
+      "geoApprox": true,
       "summary": "북서울미술관의 유휴공간 프로젝트 전시입니다.",
       "scheduleNote": "화~목 10:00~20:00 / 금 10:00~21:00 / 토·일·공휴일 11~2월 10:00~18:00 / 월요일 휴관",
       "priceNote": "공식 관람료 안내 확인",
@@ -12550,6 +12557,10 @@
         "미술관",
         "전시",
         "현대미술"
+      ],
+      "verificationSources": [
+        "https://sema.seoul.go.kr/kr/visit/bukseoul",
+        "https://korean.visitseoul.net/events/The18th-Unlimited-Edition/KOPaf3k2n"
       ]
     },
     {
@@ -18684,10 +18695,9 @@
       "city": "함평군",
       "venue": "함평엑스포공원 및 함평읍 시가지 일원",
       "address": "전남 함평군 함평읍 곤재로 27",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 35.0560541221,
+      "lng": 126.520433113,
+      "geoApprox": true,
       "summary": "함평엑스포공원과 읍 시가지에서 빛 조형물, 미디어아트, 공연과 체험을 즐기는 겨울 축제입니다.",
       "scheduleNote": "축제 12월 18~31일, 16:00~21:00. 야간경관은 2027년 1월 17일까지 유지되며 축제 프로그램 기간과 구별됩니다.",
       "priceNote": "무료(개별 체험·판매품 비용은 공식 안내 확인).",
@@ -18697,7 +18707,8 @@
       "verificationSources": [
         "https://www.hpftf.or.kr/boardView.do?boardId=BD0006&movePage=1&pageId=www16&searchCtgry=4&seq=7274660",
         "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=2&pSeq=12970",
-        "https://m.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cntntsNm=%ED%95%A8%ED%8F%89%EA%B2%A8%EC%9A%B8%EB%B9%9B%EC%B6%95%EC%A0%9C&fstvlCntntsId=3afbe8aa-05a3-4cdc-aa7a-81ae0bb36cfd"
+        "https://m.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cntntsNm=%ED%95%A8%ED%8F%89%EA%B2%A8%EC%9A%B8%EB%B9%9B%EC%B6%95%EC%A0%9C&fstvlCntntsId=3afbe8aa-05a3-4cdc-aa7a-81ae0bb36cfd",
+        "https://www.data.go.kr/data/15021141/standard.do"
       ],
       "attendance": {
         "count": 160000,
@@ -19139,10 +19150,9 @@
     {
       "category": "local",
       "section": "festival",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 37.5716228232824,
+      "lng": 126.976787992565,
+      "geoApprox": true,
       "status": "scheduled",
       "sourceCheckedAt": "2026-11-10",
       "id": "seoul-gwanghwamun-market-2026",
@@ -19160,7 +19170,8 @@
       "sourceUrl": "https://korean.visitseoul.net/events/2026GwanghwamunMarket/KOP0rc1ic",
       "sourceName": "서울관광재단 Visit Seoul 공식 관광정보",
       "verificationSources": [
-        "https://sto.or.kr/press/16050_/16050"
+        "https://sto.or.kr/press/16050_/16050",
+        "https://data.seoul.go.kr/dataList/OA-22579/S/1/datasetView.do"
       ],
       "tags": [
         "크리스마스마켓",
@@ -19495,11 +19506,10 @@
       "region": "대구",
       "city": "수성구",
       "venue": "수성못 일원",
-      "address": "대구광역시 수성구 두산동 수성못 일원",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "address": "대구광역시 수성구 두산동 512",
+      "lat": 35.827641,
+      "lng": 128.617725,
+      "geoApprox": true,
       "start": "2026-12-24",
       "end": "2027-01-03",
       "summary": "수성구가 개최하는 제8회 빛예술제입니다. 2026년 개최 계획과 기간은 구청 제공 정부 축제자료에 등재됐고, 수성문화재단에서 8회 청년작가 프로젝트를 모집했습니다. 세부 프로그램·위치는 최신 공지 확인이 필요합니다.",
@@ -19508,7 +19518,7 @@
       "accessNote": "개별 프로그램 참여·입장 조건은 수성문화재단 안내 확인.",
       "sourceUrl": "https://www.data.go.kr/data/15013104/standard.do",
       "sourceName": "수성구 제공 전국문화축제표준데이터(행정안전부·공공데이터포털)",
-      "sourceCheckedAt": "2026-11-10",
+      "sourceCheckedAt": "2026-12-02",
       "verificationSources": [
         "https://www.sscf.or.kr/pages/sub.htm?mv_data=aWR4PTgzNDkmc3RhcnRQYWdlPTAmbGlzdE5vPTQ4NyZ0YWJsZT1jc19iYnNfZGF0YSZuYXZfY29kZT1uZXcxNjI4NTk0NDI5JnNpdGVfY29kZT1uZXdzc2NmJmNvZGU9YmlkJnNlYXJjaF9pdGVtPSZzZWFyY2hfb3JkZXI9Jm9yZGVyX2xpc3Q9Jmxpc3Rfc2NhbGU9"
       ],
@@ -23154,11 +23164,10 @@
       "region": "세종",
       "city": "세종시",
       "venue": "세종예술의전당",
-      "address": "",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "address": "세종특별자치시 국립박물관로 21",
+      "lat": 36.48656,
+      "lng": 127.26692,
+      "geoApprox": true,
       "summary": "세종시문화관광재단 세종예술의전당 공식 일정에 게시된 국립발레단 〈스페셜 갈라2〉 세종 일정입니다.",
       "scheduleNote": "2026-12-03 / 공연·전시 시간은 공식 상세 안내 확인",
       "priceNote": "공식 안내 확인",
@@ -23171,7 +23180,11 @@
         "공연·전시",
         "세종시"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://www.sjac.or.kr/base/nrr/performance/read?menuLevel=2&menuNo=77&performanceNo=652",
+        "https://qad.purpleo.kr/article/4436"
+      ]
     },
     {
       "id": "sejong-national-theater-jochiwon-screening-20261208",
@@ -23282,11 +23295,10 @@
       "region": "세종",
       "city": "세종시",
       "venue": "세종예술의전당",
-      "address": "",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "address": "세종특별자치시 국립박물관로 21",
+      "lat": 36.48656,
+      "lng": 127.26692,
+      "geoApprox": true,
       "summary": "세종시문화관광재단 세종예술의전당 공식 일정에 게시된 연극 〈더 드레서〉 세종 일정입니다.",
       "scheduleNote": "2026-12-18~2026-12-19 / 공연·전시 시간은 공식 상세 안내 확인",
       "priceNote": "공식 안내 확인",
@@ -23299,7 +23311,11 @@
         "공연·전시",
         "세종시"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://www.sjac.or.kr/base/nrr/performance/read?menuLevel=2&menuNo=77&performanceNo=652",
+        "https://qad.purpleo.kr/article/4436"
+      ]
     },
     {
       "id": "sejong-santa-bremen-musical-20261225",
@@ -23344,11 +23360,10 @@
       "region": "세종",
       "city": "세종시",
       "venue": "세종예술의전당",
-      "address": "",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "address": "세종특별자치시 국립박물관로 21",
+      "lat": 36.48656,
+      "lng": 127.26692,
+      "geoApprox": true,
       "summary": "세종시문화관광재단 세종예술의전당 공식 일정에 게시된 KNCO와 함께하는 2026 세종예술의전당 송년음악회 〈JUST BESIDE〉 일정입니다.",
       "scheduleNote": "2026-12-30 / 공연·전시 시간은 공식 상세 안내 확인",
       "priceNote": "공식 안내 확인",
@@ -23361,7 +23376,11 @@
         "공연·전시",
         "세종시"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://www.sjac.or.kr/base/nrr/performance/read?menuLevel=2&menuNo=77&performanceNo=652",
+        "https://qad.purpleo.kr/article/4436"
+      ]
     },
     {
       "id": "sejong-hangeul-playground-exhibit-2026",
@@ -24304,12 +24323,11 @@
     {
       "category": "local",
       "section": "festival",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 36.1295106,
+      "lng": 127.2472045,
+      "geoApprox": true,
       "status": "scheduled",
-      "sourceCheckedAt": "2026-11-25",
+      "sourceCheckedAt": "2026-12-02",
       "id": "nonsan-yangchon-dried-persimmon-festival-2026",
       "title": "제24회 논산양촌곶감축제",
       "start": "2026-12-11",
@@ -24317,14 +24335,15 @@
       "region": "충남",
       "city": "논산시",
       "venue": "양촌면 양촌리 체육공원 일원",
-      "address": "충남 논산시 양촌면 양촌리 체육공원",
+      "address": "충청남도 논산시 양촌면 이메길 31-13",
       "summary": "양촌곶감과 지역 특산물 마켓, 축하공연, 체험 및 먹거리 프로그램이 열리는 겨울 축제입니다.",
       "scheduleNote": "매일 10:00~18:00.",
       "priceNote": "무료(일부 체험 프로그램 유료).",
       "sourceName": "논산문화관광재단 공식 축제 안내",
       "sourceUrl": "https://www.nonsan.go.kr/cntf/html/sub03/030101.html?mng_no=3981&mode=V&search_type=upcoming&sval=",
       "verificationSources": [
-        "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=5&pSeq=13399"
+        "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=5&pSeq=13399",
+        "https://www.data.go.kr/data/15013104/standard.do"
       ],
       "tags": [
         "곶감",
@@ -24335,10 +24354,9 @@
     {
       "category": "local",
       "section": "festival",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 37.56769968798189,
+      "lng": 127.00984769474137,
+      "geoApprox": true,
       "status": "scheduled",
       "sourceCheckedAt": "2026-11-25",
       "id": "seoul-national-ai-festival-2026",
@@ -24357,7 +24375,8 @@
       "sourceUrl": "https://festival.ailearn4all.kr/festival/2026_aifestival/overview/",
       "verificationSources": [
         "https://festival.ailearn4all.kr/festival/2026_aifestival/faq/",
-        "https://festival.ailearn4all.kr/festival/2026_aifestival/program/"
+        "https://festival.ailearn4all.kr/festival/2026_aifestival/program/",
+        "https://data.seoul.go.kr/dataList/OA-22579/S/1/datasetView.do"
       ],
       "tags": [
         "AI",
@@ -24573,14 +24592,17 @@
       "geoApprox": false,
       "locationStatus": "unmapped",
       "summary": "위기아동 지원을 위한 동방사회복지회의 기부 마라톤.",
-      "scheduleNote": "세부 출발 시간 공식 안내 확인",
-      "priceNote": "참가비 유료, 금액과 접수 가능 여부 공식 안내 확인",
+      "scheduleNote": "07:00~11:00, 08:00 출발",
+      "priceNote": "5km 50,000원 / 10km 60,000원",
       "sourceUrl": "https://hugrun.kr/",
       "sourceName": "동방사회복지회 허그런 공식 사이트",
-      "sourceCheckedAt": "2026-11-26",
+      "sourceCheckedAt": "2026-12-02",
       "status": "scheduled",
       "sportType": "마라톤",
-      "accessNote": "레저디 앱 신청 및 결제 완료 후 참가 확정. 일반 관람 조건은 공식 안내 확인."
+      "accessNote": "참가 신청 마감. 일반 관람 조건은 공식 안내 확인.",
+      "verificationSources": [
+        "https://hugrun.kr/info"
+      ]
     },
     {
       "id": "goyang-k-rice-festa-2026",
@@ -24650,24 +24672,24 @@
       "region": "서울",
       "city": "중구",
       "venue": "동대문디자인플라자(DDP)",
-      "address": "서울 중구 동대문디자인플라자",
+      "address": "서울 중구 을지로 281",
       "summary": "DDP 외벽을 활용한 겨울 미디어아트 상영. 서울윈터페스티벌의 세부 행사입니다.",
       "scheduleNote": "메인 미디어파사드 12/17~31. 회차별 상영 시각은 공식 안내 확인. 전체 서울라이트 DDP 겨울 행사 기간과 구별합니다.",
       "priceNote": "공식 안내 확인",
       "sourceUrl": "https://tv.seoul.go.kr/v/38e3d3d0d17e4151a1bfadaf19fa271c",
       "sourceName": "서울특별시 11월 25일 브리핑",
       "verificationSources": [
-        "https://festival.seoul.go.kr/festival/main/festivalMain.do"
+        "https://festival.seoul.go.kr/festival/main/festivalMain.do",
+        "https://data.seoul.go.kr/dataList/OA-22579/S/1/datasetView.do"
       ],
       "tags": [
         "미디어아트",
         "빛축제",
         "DDP"
       ],
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 37.56769968798189,
+      "lng": 127.00984769474137,
+      "geoApprox": true,
       "sourceCheckedAt": "2026-11-27",
       "status": "scheduled"
     },
@@ -24766,24 +24788,26 @@
       "city": "중구",
       "venue": "광복로·광복중앙로 일원",
       "address": "부산광역시 중구 광복로 45 일원",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 35.0995432,
+      "lng": 129.0314651,
+      "geoApprox": true,
       "summary": "광복로 일대에서 대형 성탄 트리와 거리 조명, 빛 조형물을 전시하는 겨울 축제입니다.",
       "scheduleNote": "2026년 12월 4일~2027년 1월 31일 17:30~22:30. 별도 거리공연 일정과 구분.",
       "priceNote": "공식 안내 확인",
       "accessNote": "세부 구역 운영과 관람 조건은 공식 안내 확인.",
       "sourceUrl": "https://visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6505&menuCd=DOM_000000204019000000",
       "sourceName": "비짓부산·부산 중구",
-      "sourceCheckedAt": "2026-11-28",
+      "sourceCheckedAt": "2026-12-02",
       "tags": [
         "빛축제",
         "크리스마스",
         "트리",
         "야경"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://www.data.go.kr/data/15013104/standard.do"
+      ]
     },
     {
       "id": "gwangalli-m-drone-laser-20261205",
@@ -25352,10 +25376,9 @@
       "city": "수영구",
       "venue": "민락수변공원",
       "address": "부산 수영구 민락동 110-19",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 35.15548692,
+      "lng": 129.1344204,
+      "geoApprox": true,
       "sourceCheckedAt": "2026-12-01",
       "status": "scheduled",
       "summary": "수영구가 주최하는 야간 빛 축제로 조명 작품과 미디어아트, 체험 행사, 겨울 마켓이 마련됩니다.",
@@ -25368,6 +25391,9 @@
         "빛축제",
         "겨울축제",
         "미디어아트"
+      ],
+      "verificationSources": [
+        "https://www.data.go.kr/data/15129434/standard.do?recommendDataYn=Y"
       ]
     },
     {
@@ -25381,10 +25407,9 @@
       "city": "종로구",
       "venue": "광화문광장 일원",
       "address": "서울 종로구 광화문광장",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 37.5716228232824,
+      "lng": 126.976787992565,
+      "geoApprox": true,
       "sourceCheckedAt": "2026-12-01",
       "status": "scheduled",
       "summary": "서울시 주관 야간 미디어아트 행사로 광화문 미디어파사드, 시민 참여 프로그램과 새해 카운트다운을 선보입니다.",
@@ -25398,6 +25423,9 @@
         "미디어아트",
         "광화문",
         "겨울축제"
+      ],
+      "verificationSources": [
+        "https://data.seoul.go.kr/dataList/OA-22579/S/1/datasetView.do"
       ]
     },
     {
@@ -25859,11 +25887,10 @@
       "region": "제주",
       "city": "서귀포시",
       "venue": "자구리문화예술공원",
-      "address": "",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "address": "제주특별자치도 서귀포시 칠십리로 120-12",
+      "lat": 33.24144151,
+      "lng": 126.5668484,
+      "geoApprox": true,
       "summary": "크리스마스 빌리지와 윈터마켓, 공연 및 체험 프로그램이 열립니다.",
       "scheduleNote": "12/17~24 14:00~21:00. 프로그램별 일정 공식 안내 확인.",
       "priceNote": "공식 안내 확인.",
@@ -25875,6 +25902,9 @@
         "크리스마스",
         "해변",
         "겨울"
+      ],
+      "verificationSources": [
+        "https://www.data.go.kr/data/15013104/standard.do"
       ]
     },
     {
@@ -25888,10 +25918,9 @@
       "city": "중구",
       "venue": "청계천 청계광장 일대",
       "address": "서울특별시 중구 태평로1가 1",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 37.56915554121704,
+      "lng": 126.97871950992457,
+      "geoApprox": true,
       "summary": "대형 트리, 조형물과 포토존, 꿈빛기차 체험 및 영상 작품을 만나는 겨울 빛축제입니다.",
       "scheduleNote": "매일 18:00~22:00. 점등식 12/12.",
       "priceNote": "무료.",
@@ -25905,7 +25934,8 @@
         "크리스마스"
       ],
       "verificationSources": [
-        "https://traveli.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=8e3215e7-02ad-488a-997d-979b2b8b682f"
+        "https://traveli.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=8e3215e7-02ad-488a-997d-979b2b8b682f",
+        "https://data.seoul.go.kr/dataList/OA-22579/S/1/datasetView.do"
       ]
     },
     {
@@ -25919,10 +25949,9 @@
       "city": "임실군",
       "venue": "임실치즈테마파크",
       "address": "전북특별자치도 임실군 성수면 도인2길 50",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 35.63310329,
+      "lng": 127.3012599,
+      "geoApprox": true,
       "summary": "임실치즈테마파크에서 열리는 크리스마스 산타축제입니다.",
       "scheduleNote": "12/25~27. 프로그램별 운영시간 공식 안내 확인.",
       "priceNote": "공식 안내 확인.",
@@ -25934,6 +25963,9 @@
         "산타",
         "크리스마스",
         "겨울"
+      ],
+      "verificationSources": [
+        "https://www.data.go.kr/data/15013104/standard.do"
       ]
     },
     {
@@ -26023,6 +26055,351 @@
         "빛축제",
         "겨울",
         "크리스마스"
+      ]
+    },
+    {
+      "id": "pocheon-dongjanggun-festival-202627",
+      "title": "포천백운계곡 동장군축제",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-24",
+      "end": "2027-02-09",
+      "region": "경기",
+      "city": "포천시",
+      "venue": "백운계곡관광단지 일원",
+      "address": "경기도 포천시 이동면 포화로 259",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "겨울 계곡에서 눈썰매와 낚시, 겨울 체험을 즐기는 축제.",
+      "scheduleNote": "09:00~17:00. 세부 프로그램은 공식 안내 확인.",
+      "priceNote": "유료. 프로그램별 요금 확인.",
+      "sourceName": "문화체육관광부 축제 안내",
+      "sourceUrl": "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=-1&pSeq=12109",
+      "sourceCheckedAt": "2026-12-02",
+      "status": "scheduled",
+      "tags": [
+        "겨울축제",
+        "체험"
+      ],
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cmsCntntsId=2802702"
+      ]
+    },
+    {
+      "id": "boryeong-daecheon-winter-sea-festival-2026",
+      "title": "대천겨울바다사랑축제",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-24",
+      "end": "2026-12-27",
+      "region": "충남",
+      "city": "보령시",
+      "venue": "대천해수욕장 보령머드테마파크 일원",
+      "address": "충남 보령시 고잠2길 55",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "겨울 바다를 배경으로 조명과 체험 프로그램을 운영하는 축제.",
+      "scheduleNote": "세부 운영시간 공식 안내 확인",
+      "priceNote": "공식 안내 확인",
+      "sourceName": "충청남도 공식 관광 축제 안내",
+      "sourceUrl": "https://tour.chungnam.go.kr/prog/fstvl/kor/sub02_02_02/view.do?fstvlNo=182",
+      "sourceCheckedAt": "2026-12-02",
+      "status": "scheduled",
+      "tags": [
+        "겨울축제",
+        "바다"
+      ]
+    },
+    {
+      "id": "seoul-korean-dance-festival-2026",
+      "title": "서울한국춤페스티벌",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-07",
+      "end": "2026-12-08",
+      "region": "서울",
+      "city": "중구",
+      "venue": "서울남산국악당·천우각",
+      "address": "서울 중구 퇴계로34길 28",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "한국춤 공연과 체험·전시를 만나는 축제.",
+      "scheduleNote": "프로그램별 운영시간 확인",
+      "priceNote": "무료",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceUrl": "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cntntsNm=%EC%84%9C%EC%9A%B8%ED%95%9C%EA%B5%AD%EC%B6%A4%ED%8E%98%EC%8A%A4%ED%8B%B0%EB%B2%8C&fstvlCntntsId=688a3c80-7d7b-44f0-94f9-bc35d8da095c",
+      "sourceCheckedAt": "2026-12-02",
+      "status": "scheduled",
+      "tags": [
+        "전통춤",
+        "공연",
+        "축제"
+      ]
+    },
+    {
+      "id": "jeju-sehwa-omong-christmas-2026",
+      "title": "제1회 세화 오몽 크리스마스 마을",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "region": "제주",
+      "city": "제주시",
+      "venue": "구좌읍 세화리 일대",
+      "address": "제주특별자치도 제주시 구좌읍 세화리",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "마을의 참여 상점과 공간을 크리스마스 분위기로 꾸미는 행사.",
+      "scheduleNote": "참여 공간별 운영시간 상이",
+      "priceNote": "공식 안내 확인",
+      "sourceName": "제주관광공사 비짓제주",
+      "sourceUrl": "https://www.visitjeju.net/kr/festival/view?contentsid=CNTS_300000000015070",
+      "sourceCheckedAt": "2026-12-02",
+      "status": "scheduled",
+      "tags": [
+        "크리스마스",
+        "마을축제"
+      ],
+      "verificationSources": [
+        "https://jeju-omong.imweb.me"
+      ]
+    },
+    {
+      "id": "bonghwa-buncheon-santa-festival-202627",
+      "title": "한겨울 분천 산타마을 축제",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-19",
+      "end": "2027-02-14",
+      "region": "경북",
+      "city": "봉화군",
+      "venue": "분천역 일원",
+      "address": "경상북도 봉화군 소천면 분천길 49",
+      "lat": 36.93259564,
+      "lng": 129.0586755,
+      "geoApprox": true,
+      "summary": "분천 산타마을의 겨울 테마 축제.",
+      "scheduleNote": "공공데이터 9월 7일 등록 일정. 세부 운영시간과 변경 공지는 주최 측 확인.",
+      "priceNote": "공식 안내 확인",
+      "sourceName": "전국문화축제표준데이터",
+      "sourceUrl": "https://www.data.go.kr/data/15013104/standard.do",
+      "sourceCheckedAt": "2026-12-02",
+      "status": "scheduled",
+      "tags": [
+        "겨울축제",
+        "크리스마스"
+      ],
+      "verificationSources": [
+        "https://www.bonghwa.go.kr/tour/contents.do?mid=0203000000"
+      ]
+    },
+    {
+      "id": "buan-byeonsan-sunset-festival-2026",
+      "title": "2026년 변산해넘이축제",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-31",
+      "end": "2026-12-31",
+      "region": "전북",
+      "city": "부안군",
+      "venue": "변산해수욕장 일원",
+      "address": "전북특별자치도 부안군 변산면 변산로 2100",
+      "lat": 35.679491,
+      "lng": 126.530171,
+      "geoApprox": true,
+      "summary": "해넘이를 기념하는 공연과 먹거리, 체험 행사.",
+      "scheduleNote": "세부 운영시간 및 프로그램 공식 안내 확인",
+      "priceNote": "공식 안내 확인",
+      "sourceName": "전국문화축제표준데이터",
+      "sourceUrl": "https://www.data.go.kr/data/15013104/standard.do",
+      "sourceCheckedAt": "2026-12-02",
+      "status": "scheduled",
+      "tags": [
+        "해넘이",
+        "연말"
+      ]
+    },
+    {
+      "id": "daegu-cheoneulsan-sunrise-2027",
+      "title": "천을산 해맞이",
+      "category": "local",
+      "section": "festival",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "region": "대구",
+      "city": "수성구",
+      "venue": "천을산 정상",
+      "address": "대구광역시 수성구 가천동 산11-3",
+      "lat": 35.851692,
+      "lng": 128.695018,
+      "geoApprox": true,
+      "summary": "새해를 맞이하는 해맞이 행사.",
+      "scheduleNote": "세부 운영시간 공식 안내 확인",
+      "priceNote": "공식 안내 확인",
+      "sourceName": "전국문화축제표준데이터",
+      "sourceUrl": "https://www.data.go.kr/data/15013104/standard.do",
+      "sourceCheckedAt": "2026-12-02",
+      "status": "scheduled",
+      "tags": [
+        "해맞이",
+        "새해"
+      ]
+    },
+    {
+      "id": "goseong-light-culture-festival-202627",
+      "title": "빛으로 만나는 문화축제",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-11-25",
+      "end": "2027-01-31",
+      "region": "경남",
+      "city": "고성군",
+      "venue": "동외광장",
+      "address": "경상남도 고성군 고성읍 동외리 312-34",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "빛을 활용한 문화 전시 축제.",
+      "scheduleNote": "운영시간 공식 안내 확인",
+      "priceNote": "공식 안내 확인",
+      "sourceName": "전국문화축제표준데이터",
+      "sourceUrl": "https://www.data.go.kr/data/15013104/standard.do",
+      "sourceCheckedAt": "2026-12-02",
+      "status": "scheduled",
+      "tags": [
+        "빛축제",
+        "전시"
+      ]
+    },
+    {
+      "id": "seoul-world-webtoon-festival-2026",
+      "title": "2026 월드 웹툰 페스티벌",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-02",
+      "end": "2026-12-06",
+      "region": "서울",
+      "city": "강남구",
+      "venue": "코엑스 Hall B",
+      "address": "서울특별시 강남구 코엑스",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "웹툰 작품과 창작자, 관련 전시를 만나는 행사.",
+      "scheduleNote": "세부 프로그램 및 사전예약 공식 안내 확인",
+      "priceNote": "무료 관람, 사전예약 안내 확인",
+      "sourceName": "월드 웹툰 페스티벌 공식 공지",
+      "sourceUrl": "https://www.wefe.kr/support/notice_view.php?idx=1",
+      "sourceCheckedAt": "2026-12-02",
+      "status": "scheduled",
+      "tags": [
+        "웹툰",
+        "전시",
+        "문화"
+      ],
+      "verificationSources": [
+        "https://www.wefe.kr/support/notice_view.php?bbs_code=notice&idx=17&page=1&sch_open=Y"
+      ]
+    },
+    {
+      "id": "goesan-space-eco-exhibition-2026",
+      "title": "괴산 우주특별시: 별별탐사대",
+      "category": "expo",
+      "section": "performance",
+      "start": "2026-04-30",
+      "end": "2026-12-06",
+      "region": "충북",
+      "city": "괴산군",
+      "venue": "괴산 생태뮤지엄",
+      "address": "충북 괴산군 괴산읍 충민로검승1길 6",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "우주를 주제로 체험하는 전시.",
+      "scheduleNote": "10:00~18:00, 월요일 휴관",
+      "priceNote": "무료",
+      "sourceName": "한국관광공사 관광 안내",
+      "sourceUrl": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1589608",
+      "sourceCheckedAt": "2026-12-02",
+      "status": "scheduled",
+      "tags": [
+        "체험",
+        "전시"
+      ],
+      "verificationSources": [
+        "https://wondermedium.com/woojoo-goesan/"
+      ]
+    },
+    {
+      "id": "yuseong-on-day-2026",
+      "title": "유성온날",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-08-14",
+      "end": "2026-12-11",
+      "region": "대전",
+      "city": "유성구",
+      "venue": "유성온천지구",
+      "address": "대전광역시 유성구 온천로 89 (봉명동)",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "유성온천지구에서 운영하는 체험·문화 프로그램.",
+      "scheduleNote": "프로그램별 운영일 상이. 일부 프로그램 종료. 실제 참여 가능 회차는 공식 홈페이지 확인.",
+      "priceNote": "프로그램별 상이",
+      "sourceName": "한국관광공사 관광 안내",
+      "sourceUrl": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1592660",
+      "sourceCheckedAt": "2026-12-02",
+      "status": "scheduled",
+      "tags": [
+        "온천",
+        "체험"
+      ],
+      "verificationSources": [
+        "https://yu-on.com/programs"
+      ]
+    },
+    {
+      "id": "goyang-comicworld-winter-2026",
+      "title": "코믹월드 WINTER 2026",
+      "category": "expo",
+      "section": "performance",
+      "start": "2026-12-12",
+      "end": "2026-12-13",
+      "region": "경기",
+      "city": "고양시",
+      "venue": "킨텍스 제1전시장",
+      "address": "경기 고양시 일산서구 킨텍스로 217-60",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "만화·일러스트 창작물과 관련 전시를 만나는 행사.",
+      "scheduleNote": "세부 운영시간 공식 안내 확인",
+      "priceNote": "공식 예매 안내 확인",
+      "sourceName": "코믹월드 공식 공지",
+      "sourceUrl": "https://comicw.net/free/18086?ft=notice&page=1",
+      "sourceCheckedAt": "2026-12-02",
+      "status": "scheduled",
+      "tags": [
+        "만화",
+        "일러스트",
+        "전시"
+      ],
+      "verificationSources": [
+        "https://comicw.net/e/340/9"
       ]
     }
   ]
