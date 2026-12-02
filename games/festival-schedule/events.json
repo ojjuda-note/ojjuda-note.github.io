@@ -20543,8 +20543,8 @@
       "lng": null,
       "geoApprox": false,
       "locationStatus": "unmapped",
-      "priceNote": "공식 안내 확인",
-      "sourceCheckedAt": "2026-11-11",
+      "priceNote": "무료(일부 유료).",
+      "sourceCheckedAt": "2026-12-02",
       "status": "scheduled",
       "id": "yuseong-hot-spring-christmas-2026",
       "title": "2026 유성온천 크리스마스축제",
@@ -20553,18 +20553,22 @@
       "region": "대전",
       "city": "유성구",
       "venue": "유림공원 동편광장 일원",
-      "summary": "유림공원 크리스마스 마켓과 지역 예술인 공연, 유성온천 일대 빛 산책로가 펼쳐지는 겨울 축제입니다.",
-      "scheduleNote": "12월 4~6일. 크리스마스 마켓·체험부스 운영시간 11:00~21:00이며 다른 프로그램 시간은 별도 확인.",
+      "summary": "유림공원에서 크리스마스 장터와 체험, 빵마켓, 회전목마와 트리 정원, 지역예술인 공연을 즐기는 겨울 축제입니다. 첫날 드론라이트쇼가 열립니다.",
+      "scheduleNote": "12/4~6 마켓·체험부스 11:00~21:00. 12/4 개막 축하공연 및 1,500대 드론라이트쇼 예정. 프로그램별 시간 공식 안내 확인.",
       "sourceName": "대전광역시 유성구청(공식 행사 모집 공고)",
       "sourceUrl": "https://www.yuseong.go.kr/bbs/BBSMSTR_000000000099/view.do?nttId=B000000144936My8uA4",
       "verificationSources": [
-        "https://daejeontour.co.kr/festival_djt/59"
+        "https://daejeontour.co.kr/festival_djt/59",
+        "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=eaa0bbc4-9ee9-4d02-aa97-47cf64b4d923"
       ],
       "tags": [
         "크리스마스",
         "겨울",
         "마켓",
-        "빛축제"
+        "빛축제",
+        "유성크리스마스축제",
+        "유성 크리스마스 축제",
+        "드론라이트쇼"
       ]
     },
     {
@@ -25502,6 +25506,123 @@
       "locationStatus": "unmapped",
       "status": "scheduled",
       "sourceCheckedAt": "2026-12-02"
+    },
+    {
+      "id": "hoengseong-twinkle-christmas-garden-2026",
+      "title": "횡성 트윙클 크리스마스가든 축제",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-18",
+      "end": "2026-12-27",
+      "region": "강원",
+      "city": "횡성군",
+      "venue": "횡성문화체육공원 일원(부대행사장: 횡성 3·1공원)",
+      "address": "강원특별자치도 횡성군 횡성읍 문예로 75",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "겨울 조명 정원과 크리스마스 장터, 재즈 공연을 즐기는 야간 축제입니다.",
+      "scheduleNote": "매일 17:00~21:00.",
+      "priceNote": "입장 무료, 상품 구매 비용 별도.",
+      "sourceName": "한국관광공사 대한민국 구석구석(횡성문화관광재단 제공)",
+      "sourceUrl": "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=5566887b-8ff4-4113-aead-f6f1273daa34",
+      "sourceCheckedAt": "2026-12-02",
+      "status": "scheduled",
+      "tags": [
+        "크리스마스",
+        "빛축제",
+        "겨울",
+        "마켓"
+      ]
+    },
+    {
+      "id": "iksan-christmas-market-2026",
+      "title": "제3회 익산 크리스마스 마켓",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-18",
+      "end": "2026-12-25",
+      "region": "전북",
+      "city": "익산시",
+      "venue": "익산근대역사관 및 원도심 일원",
+      "address": "전북특별자치도 익산시 중앙로 12-151",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "익산 원도심에서 트리 점등, 어린이 파티와 크리스마스 체험 프로그램이 열립니다.",
+      "scheduleNote": "12/18 19:00 점등식. 트리 조명 매일 17:00~22:00. 12/19·20·24·25 어린이 파티 14:00~20:00, 체험 15:00~19:00.",
+      "priceNote": "무료.",
+      "accessNote": "전체 관람가.",
+      "sourceName": "전북특별자치도문화관광재단",
+      "sourceUrl": "https://www.jbct.or.kr/portal/site/menu/MENU_000000000000376?id=4229",
+      "verificationSources": [
+        "https://www.jbct.or.kr/portal/site/menu/MENU_000000000000376?id=4231&region=iksan"
+      ],
+      "sourceCheckedAt": "2026-12-02",
+      "status": "scheduled",
+      "tags": [
+        "크리스마스",
+        "마켓",
+        "겨울"
+      ]
+    },
+    {
+      "id": "buan-winter-mullet-festival-2026",
+      "title": "부안 설(雪)숭어축제",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-11",
+      "end": "2026-12-12",
+      "region": "전북",
+      "city": "부안군",
+      "venue": "부안상설시장 야외주차장",
+      "address": "전북특별자치도 부안군 부안읍 서외리 55-3",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "겨울 숭어 먹거리와 경매·잡기 체험, 지역 공연을 만날 수 있는 수산물 축제입니다.",
+      "scheduleNote": "12/11~12. 세부 운영시간 공식 안내 확인.",
+      "priceNote": "입장 무료(먹거리 구매 등 별도 확인).",
+      "sourceName": "한국관광공사 대한민국 구석구석(축제 운영기관 제공)",
+      "sourceUrl": "https://m.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=db0917e8-6f05-4632-9dfd-b1b16c9588d1",
+      "sourceCheckedAt": "2026-12-02",
+      "status": "scheduled",
+      "tags": [
+        "겨울",
+        "숭어",
+        "먹거리",
+        "전통시장"
+      ]
+    },
+    {
+      "id": "geoje-jangseungpo-yearend-fireworks-2026",
+      "title": "장승포항송년불꽃축제",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-31",
+      "end": "2026-12-31",
+      "region": "경남",
+      "city": "거제시",
+      "venue": "장승포항 수변공원 일원",
+      "address": "경상남도 거제시 장승로 146-12",
+      "lat": 34.866879,
+      "lng": 128.726047,
+      "geoApprox": true,
+      "summary": "장승포항에서 송년 공연과 불꽃 연출이 예정된 축제입니다.",
+      "scheduleNote": "12/31. 식전·개막·불꽃·식후공연 예정. 세부 운영시간 공식 안내 확인.",
+      "priceNote": "공식 안내 확인.",
+      "sourceName": "거제해양관광개발공사·공공데이터포털 전국문화축제표준데이터(2026-09-30 기준)",
+      "sourceUrl": "https://www.data.go.kr/data/15013104/standard.do",
+      "sourceCheckedAt": "2026-12-02",
+      "status": "scheduled",
+      "tags": [
+        "송년",
+        "불꽃축제",
+        "겨울"
+      ]
     }
   ]
 }
