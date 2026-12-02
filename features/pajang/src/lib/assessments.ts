@@ -1,3 +1,4 @@
+import type {MatchScore} from "./match-starter";
 export type AssessmentScale={min:number;max:number;labels:string[]};
 export type AssessmentQuestion={id:string;text:string;original?:string;required?:boolean;scale?:AssessmentScale};
 export type AssessmentDimension={id:string;label:string;lowLabel:string;highLabel:string;lowDescription?:string;highDescription?:string;method:"sum"|"mean";items:{id:string;reverse?:boolean;weight?:number}[]};
@@ -16,7 +17,7 @@ export type AssessmentScore={id:string;label:string;raw:number;min:number;max:nu
 export type AssessmentResult={testId:string;version:number;revision:number;answers?:Record<string,number>;scores:AssessmentScore[];inputMethod?:"self_selected";typeCode?:string;shared:boolean;sharedUntil?:string|null;createdAt:string;updatedAt:string};
 export type AssessmentState={catalog:AssessmentDefinition[];results:AssessmentResult[];intro:{body:string;updatedAt?:string}|null};
 export type AssessmentPeerResult=AssessmentResult&{title?:string;clinical?:boolean;sensitive?:boolean;adult?:boolean;typeProfile?:AssessmentTypeProfile;dimensions?:AssessmentDimension[];source?:AssessmentDefinition["source"]};
-export type AssessmentPeer={match?:{combinedScore:number;answerPercent:number|null;answerCommon:number;answerSame:number;assessmentSimilarity:number|null;commonTests:number}|null;results:AssessmentPeerResult[];catalog?:AssessmentDefinition[];comparison:{testId:string;title:string;scores:{id:string;label:string;peerId?:string;peerLabel?:string;mode?:string;mine:number;peer:number;min:number;max:number}[]}[];intro?:{body:string}|null};
+export type AssessmentPeer={match?:(MatchScore&{answerPercent:number|null;answerCommon:number;answerSame:number;assessmentSimilarity:number|null;commonTests:number})|null;results:AssessmentPeerResult[];catalog?:AssessmentDefinition[];comparison:{testId:string;title:string;scores:{id:string;label:string;peerId?:string;peerLabel?:string;mode?:string;mine:number;peer:number;min:number;max:number}[]}[];intro?:{body:string}|null};
 
 export const assessmentTypeCodes=["INFP","ENFP","INFJ","ENFJ","INTJ","ENTJ","INTP","ENTP","ISFP","ESFP","ISTP","ESTP","ISFJ","ESFJ","ISTJ","ESTJ"] as const;
 export function assessmentSelectedType(result?:AssessmentResult|null){

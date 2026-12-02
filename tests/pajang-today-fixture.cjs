@@ -6,6 +6,7 @@ const personalityCatalog=require('../features/pajang/assessments/catalog-persona
 const clinicalCatalog=require('../features/pajang/assessments/catalog-clinical.json');
 const typeCatalog=require('../features/pajang/assessments/catalog-types.json');
 const adultCatalog=require('../features/pajang/assessments/catalog-adult.json');
+const starterCatalog=require('../features/pajang/assessments/match-starter.json');
 
 const feature=path.resolve(__dirname,'../features/pajang');
 const {build}=createRequire(path.join(feature,'package.json'))('esbuild');
@@ -107,6 +108,7 @@ async function fixture(t,options={}){
       comparison:[{testId:assessment.id,version:assessment.version,title:assessment.title,
         scores:[comparedScore(raw)]}]};
   }
+  const starter={person:me.id,...clone(starterCatalog),answers:{},revision:0,shared:false,sharedUntil:null};
   const calls=[];const unknown=new Set();
   const db={auth:{getSession:async()=>({data:{session:{access_token:'member-token',user:{id:'account-one',is_anonymous:false}}},error:null}),
       onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
@@ -119,6 +121,16 @@ async function fixture(t,options={}){
       else if(name==='pajang_assessments')payload={person:me.id,
         catalog:[...typeCatalog,...personalityCatalog,...adultCatalog,...clinicalCatalog].map(item=>({...item,enabled:true})),
         results:[ownAssessment],intro:null};
+      else if(name==='pajang_match_starter')payload=starter;
+      else if(name==='pajang_match_starter_save'){
+        if(args.p_person!==state.me.id||args.p_revision!==starter.revision)return Promise.resolve({data:null,error:{code:'40001',message:'답변이 바뀌었어요. 다시 불러와 주세요.'}});
+        Object.assign(starter,{answers:clone(args.p_answers),revision:starter.revision+1,shared:args.p_share,sharedUntil:args.p_share?new Date(Date.now()+365*86400000).toISOString():null});
+        payload=starter;
+      }
+      else if(name==='pajang_match_starter_delete'){
+        if(args.p_person!==state.me.id||args.p_revision!==starter.revision)return Promise.resolve({data:null,error:{code:'40001',message:'답변이 바뀌었어요. 다시 불러와 주세요.'}});
+        Object.assign(starter,{answers:{},revision:starter.revision+1,shared:false,sharedUntil:null});payload=starter;
+      }
       else if(name==='pajang_assessment_matches'){
         const items=assessmentRows.filter(person=>args.p_gender==='all'||person.gender===args.p_gender);
         payload={items,total:items.length,next:null};
@@ -189,7 +201,7 @@ async function fixture(t,options={}){
   t.after(()=>{w.unmountStationApp();w.close();});
   await wait(()=>w.document.querySelector('.station-nav [aria-current="page"]'));
   const cards=()=>[...w.document.querySelectorAll('#matches .matchcard')];
-  return {w,cards,calls,state,unknown,
+  return {w,cards,calls,state,starter,unknown,
     assessmentMatchCalls:()=>calls.filter(call=>call.name==='pajang_assessment_matches'),
     assessmentSignalCalls:()=>calls.filter(call=>call.name==='pajang_assessment_signal'),
     matchCalls:()=>calls.filter(call=>call.name==='pajang_match_people'),

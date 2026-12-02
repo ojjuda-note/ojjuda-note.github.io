@@ -1,0 +1,357 @@
+{
+  "version": 1,
+  "purpose": "보수적인 한국어 주관식 비교의 회귀 사례. 수작업으로 작성한 경계 사례이며 일반 의미 이해 정확도를 나타내는 평가 자료가 아닙니다.",
+  "expectedValues": {
+    "0": "같은 질문의 검증된 선택지 불일치",
+    "1": "검증 가능한 일치",
+    "null": "판단 유보: 점수 분모와 분자에서 모두 제외"
+  },
+  "comparisonCases": [
+    {
+      "id": "exact_contact_preference",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "연인과는 매일 연락하는 게 좋아요.",
+      "peer": "연인과는 매일 연락하는 게 좋아요.",
+      "expected": 1,
+      "note": "충분한 길이의 완전 동일 문장"
+    },
+    {
+      "id": "collapsed_whitespace",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "  연인과는   매일 연락하는 게 좋아요.  ",
+      "peer": "연인과는 매일 연락하는 게 좋아요.",
+      "expected": 1,
+      "note": "양끝·연속 공백만 정규화"
+    },
+    {
+      "id": "newline_and_tab_whitespace",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "연인과는\n매일\t연락하는 게 좋아요.",
+      "peer": "연인과는 매일 연락하는 게 좋아요.",
+      "expected": 1,
+      "note": "줄바꿈과 탭도 연속 공백으로 정규화"
+    },
+    {
+      "id": "terminal_period_only",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "연인과는 매일 연락하는 게 좋아요.",
+      "peer": "연인과는 매일 연락하는 게 좋아요",
+      "expected": 1,
+      "note": "종결 마침표 한 개만 다른 문장"
+    },
+    {
+      "id": "meaningful_punctuation_retained",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "연인과는 매일 연락하는 게 좋아요?",
+      "peer": "연인과는 매일 연락하는 게 좋아요.",
+      "expected": null,
+      "note": "의문과 단정의 차이를 임의로 지우지 않음"
+    },
+    {
+      "id": "exact_negative_stance",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "연인이라도 매일 연락하는 것은 부담스러워요.",
+      "peer": "연인이라도 매일 연락하는 것은 부담스러워요.",
+      "expected": 1,
+      "note": "같은 부정 입장을 긍정으로 바꾸지 않고 동일 문장으로만 비교"
+    },
+    {
+      "id": "opposite_like_dislike",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "매일 연락하는 게 좋아요.",
+      "peer": "매일 연락하는 게 싫어요.",
+      "expected": null,
+      "note": "단어가 대부분 같아도 일반 자유문장의 반대 여부를 추측하지 않음"
+    },
+    {
+      "id": "opposite_want_not_want",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "연인과 매일 연락하고 싶어요.",
+      "peer": "연인과 매일 연락하고 싶지 않아요.",
+      "expected": null,
+      "note": "단순 단어 중복은 일치 근거가 아님"
+    },
+    {
+      "id": "negation_scope",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "매일 연락하지 않으면 좋아요.",
+      "peer": "매일 연락하면 좋지 않아요.",
+      "expected": null,
+      "note": "유사할 수 있는 뜻도 부정의 범위를 추론하지 않음"
+    },
+    {
+      "id": "double_negation",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "매일 연락하는 게 싫지는 않아요.",
+      "peer": "매일 연락하는 게 좋아요.",
+      "expected": null,
+      "note": "이중 부정을 단순 긍정으로 바꾸지 않음"
+    },
+    {
+      "id": "paraphrase_daily",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "하루에 한 번은 안부를 나누고 싶어요.",
+      "peer": "매일 한 번 정도 서로 연락하면 좋겠어요.",
+      "expected": null,
+      "note": "동의어 일반화는 검증된 의미 모델 없이 확정하지 않음"
+    },
+    {
+      "id": "different_frequency",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "연인과는 매일 연락하는 게 좋아요.",
+      "peer": "연인과는 일주일에 한 번 연락하는 게 좋아요.",
+      "expected": null,
+      "note": "공통 단어가 많아도 다른 빈도"
+    },
+    {
+      "id": "conditional_work",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "바쁠 때는 연락을 안 해도 괜찮아요.",
+      "peer": "바쁘더라도 연락을 해 주면 좋겠어요.",
+      "expected": null,
+      "note": "조건과 선호가 다름"
+    },
+    {
+      "id": "conditional_same_words",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "매일 연락하면 좋지만 꼭 그래야 하는 건 아니에요.",
+      "peer": "매일 연락하면 좋고 꼭 그래야 해요.",
+      "expected": null,
+      "note": "조건부와 필수 요구를 같은 답으로 처리하지 않음"
+    },
+    {
+      "id": "sarcasm",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "답장이 사흘 뒤에 오니 정말 좋네요.",
+      "peer": "답장은 빨리 오는 게 좋아요.",
+      "expected": null,
+      "note": "반어를 단순 긍정 단어로 판정하지 않음"
+    },
+    {
+      "id": "quoted_preference",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "친구는 매일 연락이 좋다지만 저는 부담스러워요.",
+      "peer": "저는 매일 연락하는 게 좋아요.",
+      "expected": null,
+      "note": "인용된 다른 사람 의견과 본인 의견 구분 필요"
+    },
+    {
+      "id": "subject_shift",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "친구에게는 매일 연락하는 게 좋아요.",
+      "peer": "연인에게는 매일 연락하는 게 좋아요.",
+      "expected": null,
+      "note": "대상이 다르면 같은 선호라고 단정하지 않음"
+    },
+    {
+      "id": "word_boundary_preserved",
+      "question": "기억에 남는 문장을 하나 적어 주세요.",
+      "mine": "아버지가 방에 들어가신다",
+      "peer": "아버지 가방에 들어가신다",
+      "expected": null,
+      "note": "띄어쓰기를 모두 삭제하면 의미가 다른 문장이 합쳐짐"
+    },
+    {
+      "id": "three_words_not_enough",
+      "question": "다툼이 생기면 어떻게 풀고 싶어요?",
+      "mine": "다툼이 생기면 바로 대화해서 풀고 싶어요.",
+      "peer": "다툼이 생기면 바로 대화하는 것은 피하고 싶어요.",
+      "expected": null,
+      "note": "3개 이상 공통 단어가 있어도 일치로 보지 않음"
+    },
+    {
+      "id": "longer_text_not_substring",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "연인과는 매일 연락하는 게 좋아요.",
+      "peer": "연인과는 매일 연락하는 게 좋아요. 라는 말에 저는 동의하지 않아요.",
+      "expected": null,
+      "note": "문장 포함 관계만으로 일치로 보지 않음"
+    },
+    {
+      "id": "short_yes",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "네",
+      "peer": "네",
+      "expected": null,
+      "note": "짧은 호응만으로 본인 선호를 판정하지 않음"
+    },
+    {
+      "id": "short_good",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "좋아요",
+      "peer": "좋아요",
+      "expected": null,
+      "note": "짧은 호응은 근거에서 제외"
+    },
+    {
+      "id": "short_same",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "저도요",
+      "peer": "저도요",
+      "expected": null,
+      "note": "상대 참조만 있는 문장"
+    },
+    {
+      "id": "blank",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": " \n\t ",
+      "peer": "",
+      "expected": null,
+      "note": "빈 답변 제외"
+    },
+    {
+      "id": "emoji_only",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "😊😊😊😊😊😊😊😊",
+      "peer": "😊😊😊😊😊😊😊😊",
+      "expected": null,
+      "note": "이모지만 있는 답변은 의미 비교 근거가 아님"
+    },
+    {
+      "id": "long_emoji_only",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "😊😊😊😊😊😊😊😊😊😊😊😊😊😊😊😊",
+      "peer": "😊😊😊😊😊😊😊😊😊😊😊😊😊😊😊😊",
+      "expected": null,
+      "note": "길이 기준만 통과한 이모지 나열도 제외"
+    },
+    {
+      "id": "long_numbers_only",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "1234567890123456",
+      "peer": "1234567890123456",
+      "expected": null,
+      "note": "숫자만 나열된 문장을 장문 선호 응답으로 추정하지 않음"
+    },
+    {
+      "id": "long_reaction_only",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ",
+      "peer": "ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ",
+      "expected": null,
+      "note": "길이 기준만 통과한 웃음 나열도 제외"
+    },
+    {
+      "id": "masked_equal",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "연인과는 ❤️❤️ 연락하는 게 좋아요.",
+      "peer": "연인과는 ❤️❤️ 연락하는 게 좋아요.",
+      "expected": null,
+      "note": "치환으로 원문이 달랐을 수 있어 동일성 근거로 쓰지 않음"
+    },
+    {
+      "id": "masked_one_side",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "mine": "연인과는 ❤️❤️ 연락하는 게 좋아요.",
+      "peer": "연인과는 매일 연락하는 게 좋아요.",
+      "expected": null,
+      "note": "가려진 문장 복원·추측 금지"
+    }
+  ],
+  "choiceMappingCases": [
+    {
+      "id": "same_whole_choice",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "choices": [
+        "매일 짧게라도 연락해요.",
+        "여유가 있을 때 연락해요.",
+        "특별한 일이 있을 때 연락해요."
+      ],
+      "mine": "매일 짧게라도 연락해요.",
+      "peer": "매일 짧게라도 연락해요.",
+      "expected": 1,
+      "note": "같은 질문의 같은 선택지 전체 문장"
+    },
+    {
+      "id": "different_whole_choices",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "choices": [
+        "매일 짧게라도 연락해요.",
+        "여유가 있을 때 연락해요.",
+        "특별한 일이 있을 때 연락해요."
+      ],
+      "mine": "매일 짧게라도 연락해요.",
+      "peer": "여유가 있을 때 연락해요.",
+      "expected": 0,
+      "note": "검증된 같은 질문의 다른 선택지"
+    },
+    {
+      "id": "whole_choice_whitespace",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "choices": [
+        "매일 짧게라도 연락해요.",
+        "여유가 있을 때 연락해요.",
+        "특별한 일이 있을 때 연락해요."
+      ],
+      "mine": "  매일   짧게라도 연락해요. ",
+      "peer": "매일 짧게라도 연락해요.",
+      "expected": 1,
+      "note": "공백만 정규화한 선택지 전체 문장"
+    },
+    {
+      "id": "choice_paraphrase_unknown",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "choices": [
+        "매일 짧게라도 연락해요.",
+        "여유가 있을 때 연락해요.",
+        "특별한 일이 있을 때 연락해요."
+      ],
+      "mine": "날마다 짧은 안부를 나누고 싶어요.",
+      "peer": "매일 짧게라도 연락해요.",
+      "expected": null,
+      "note": "선택지와 비슷해 보여도 일반 동의어 추정 금지"
+    },
+    {
+      "id": "choice_negated_unknown",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "choices": [
+        "매일 짧게라도 연락해요.",
+        "여유가 있을 때 연락해요.",
+        "특별한 일이 있을 때 연락해요."
+      ],
+      "mine": "매일 짧게라도 연락해요. 라는 생각은 싫어요.",
+      "peer": "매일 짧게라도 연락해요.",
+      "expected": null,
+      "note": "선택지 문장 일부를 포함해도 전체 문장이 다르면 매핑하지 않음"
+    },
+    {
+      "id": "choice_keyword_only_unknown",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "choices": [
+        "매일 짧게라도 연락해요.",
+        "여유가 있을 때 연락해요.",
+        "특별한 일이 있을 때 연락해요."
+      ],
+      "mine": "매일",
+      "peer": "매일 짧게라도 연락해요.",
+      "expected": null,
+      "note": "일부 단어로 선택지를 추측하지 않음"
+    },
+    {
+      "id": "choice_repeated_phrase_unknown",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "choices": [
+        "매일 짧게라도 연락해요.",
+        "여유가 있을 때 연락해요.",
+        "특별한 일이 있을 때 연락해요."
+      ],
+      "mine": "매일 짧게라도 연락해요. 매일 짧게라도 연락해요.",
+      "peer": "매일 짧게라도 연락해요.",
+      "expected": null,
+      "note": "부분문장 검색은 사용하지 않음"
+    },
+    {
+      "id": "choice_masked_unknown",
+      "question": "연인과 연락을 얼마나 자주 하는 게 좋아요?",
+      "choices": [
+        "매일 짧게라도 연락해요.",
+        "여유가 있을 때 연락해요.",
+        "특별한 일이 있을 때 연락해요."
+      ],
+      "mine": "매일 ❤️❤️ 연락해요.",
+      "peer": "매일 짧게라도 연락해요.",
+      "expected": null,
+      "note": "마스킹된 선택지는 복원하지 않음"
+    }
+  ]
+}

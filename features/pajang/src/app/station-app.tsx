@@ -774,6 +774,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
             <section className="today-slide" id="today-slide-match" role="tabpanel" aria-labelledby="today-slide-tab-match">
               <MatchPeopleFeed station={s} active={tab==="harmony"&&todaySlide===0} revision={feedRevision}
                 onPeople={setMatchPeople}
+                onChanged={()=>setFeedRevision(value=>value+1)}
                 onProfile={item=>open({kind:"person",peer:item.id,match:{text:item.activity?.text??"",assessment:item.activity?.kind==="assessment"}})}
                 onSignal={openMatchSignal} onChat={startChat} onNext={()=>goSlide(1)} onAssessments={goAssessments}/>
             </section>

@@ -4,10 +4,10 @@ const files: Record<string,string> = {
   "walk.webp": "47bc50f315c0dcf65cdccb6e2af76b120c134d8d8e55034f8511efa633f27266",
   "book.webp": "2a76a993ac3a690eb73a17ee79d4180863ba20c991dd34459abc333d90a6b95a",
   "vinyl.webp": "dfe33b7665d0ecbf952d2004710940635e4879f589ae4680ef85ac6109a23d77",
-  "station.js": "8e14bd6848f46c406207a187ef85f9ce5f7fb42c071b4a3f82d3581debf166ab",
+  "station.js": "4583d637c2ee3379a49b3f6574b30de1b57c781185ce7951c4f42503286420b2",
   "camera.webp": "b686b71a0517be69e02f61a3028d18e2f406a1087dcebc060d588bcae3df046d"
 };
-// station.js keeps MBTI in assessments and removes the retired exchange-profile field.
+// station.js adds optional starter questions and evidence-aware matching states.
 const bucket='pajang-member-assets';
 const cors={'Access-Control-Allow-Origin':'https://ojjuda.kr','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Cache-Control':'private, no-store','Vary':'Origin'};
 const respond=(data:unknown,status=200)=>Response.json(data,{status,headers:cors});

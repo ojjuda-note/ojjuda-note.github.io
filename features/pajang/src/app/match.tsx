@@ -4,6 +4,8 @@ import {badges,type Station} from "../lib/station";
 import {CharacterPortrait} from "./profile-character";
 import GenderSwitch,{type Gender} from "./gender-switch";
 import {I} from "./icons";
+import MatchStarter from "./match-starter";
+import type {MatchScore} from "../lib/match-starter";
 
 // Value compatibility is one number shared by the first slide, the two boards
 // and the profile sheet: the share of the days both of us answered the balance
@@ -16,24 +18,23 @@ export function MatchBadge({percent,quiet=false}:{percent:number|null|undefined;
   </span>;
 }
 
-export type MatchPerson = {
+export type MatchPerson = MatchScore&{
   id:string; name:string; region:string; interest:string; gender?:string|null;
   avatarId?:number; sent:boolean; received:boolean;
   match:number|null; matchCommon:number;
-  combinedScore?:number;answerPercent?:number|null;answerCommon?:number;answerSame?:number;assessmentSimilarity?:number|null;
+  answerPercent?:number|null;answerCommon?:number;answerSame?:number;assessmentSimilarity?:number|null;
   commonTests?:number;
   reasons?:{id:string;label:string;peerLabel?:string;mode?:string;mine:number;peer:number;min:number;max:number;testId:string;testTitle:string}[];
   activity?:{kind:string; text:string; day?:string|null; at?:string};
 };
 type Board = {day:string; windowDays:number; items:MatchPerson[]; total:number; next:number|null};
 
-export function MatchSummary({value}:{value:Pick<MatchPerson,"combinedScore"|"commonTests">}){
-  if(!Number.isFinite(value.combinedScore)&&!value.commonTests)return null;
-  return <div className="match-line assessment-combined" aria-label="매칭 결과">
-    {Number.isFinite(value.combinedScore)&&<div className="assessment-combined-score"><span>매칭</span><strong>{Math.round(value.combinedScore!)}<small>점</small></strong></div>}
-    {!!value.commonTests&&<div className="assessment-combined-details">
-      <span>성향검사 <b>{value.commonTests}</b>개 비교</span>
-    </div>}
+export function MatchSummary({value}:{value:MatchScore}){
+  const known=Number.isFinite(value.combinedScore)&&value.scoreStatus!=="unknown";
+  if(!known&&!value.scoreStatus)return null;
+  return <div className={"match-line assessment-combined"+(!known?" is-unknown":"")} aria-label="인연점수">
+    {known?<div className="assessment-combined-score"><span>인연점수{value.scoreStatus==="provisional"&&<em className="match-score-provisional">잠정</em>}</span><strong>{Math.round(value.combinedScore!)}<small>점</small></strong></div>
+      :<div className="match-score-unknown"><I n="wave" s={24}/><span>알아가는 중</span></div>}
   </div>;
 }
 
@@ -65,9 +66,10 @@ type Props = {
   onChat:(id:string)=>void;
   onNext?:()=>void;
   onAssessments?:()=>void;
+  onChanged?:()=>void;
 };
 
-export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSignal,onChat,onNext,onAssessments}:Props){
+export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSignal,onChat,onNext,onAssessments,onChanged}:Props){
   const [gender,setGender]=useState<Gender>("all");
   const [items,setItems]=useState<MatchPerson[]>([]);
   const [meta,setMeta]=useState<{total:number;next:number|null}|null>(null);
@@ -116,6 +118,7 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
         <div className="history-heading"><h2>나와 어울리는 사람</h2></div>
       </div>
     </div>
+    {station.me&&<MatchStarter key={station.me.id} person={station.me.id} active={active} onChanged={()=>{if(onChanged)onChanged();else reload.current();}}/>}
     <div className="pj-filter-row">
       <GenderSwitch value={gender} onChange={setGender}/>
     </div>
