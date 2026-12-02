@@ -16,11 +16,13 @@ function fixture(t, rpc, getUser = async () => ({data:{user:adult}})) {
   const w = dom.window;
   const db = {
     auth:{
-      getSession: async () => ({data:{session:{user:adult}}}),
+      getSession: async () => ({data:{session:{user:adult,access_token:'member-fixture-token'}}}),
       getUser,
       onAuthStateChange: () => ({data:{subscription:{unsubscribe(){}}}})
     },
-    rpc
+    rpc,
+    from:()=>({select(){return this;},eq(){return this;},maybeSingle(){return this;},
+      setHeader:async()=>({data:{id:adult.id}})})
   };
   w.OjjudaGetClient = async () => db;
   const {sameMember,requireMember,call} = vm.runInContext(
@@ -37,6 +39,30 @@ test('registered youth denied by the server cannot warm or mount Pajang member c
   assert.equal(rendered,0);
   assert.equal(app.w.document.querySelector('#station').hidden,true);
   assert.match(app.w.document.querySelector('#gate').textContent,/19세/);
+});
+
+test('account and database permission failures do not falsely classify adults as underage',async t=>{
+  for(const message of ['member_unavailable','permission denied for schema pajang_private','permission denied for function member_payload']){
+    const app=fixture(t,async()=>({error:{code:'42501',message}}));
+    let warmed=0,rendered=0;
+    assert.equal(await app.requireMember('state',()=>warmed++,()=>rendered++),undefined);
+    assert.equal(await app.verified(),false);
+    assert.equal(warmed,0);assert.equal(rendered,0);
+    const gate=app.w.document.querySelector('#gate');
+    assert.doesNotMatch(gate.textContent,/19세|이 계정은 파장을 이용할 수 없어요/);
+    assert.doesNotMatch(gate.textContent,/pajang_private|member_payload|member_unavailable/);
+    assert.match(gate.textContent,/회원 정보.*확인하지 못/);
+    assert.equal(app.w.document.querySelector('#station').hidden,true);
+  }
+});
+
+test('a server sign-in failure offers authentication without an age rejection',async t=>{
+  const app=fixture(t,async()=>({error:{code:'42501',message:'sign_in_required'}}));
+  assert.equal(await app.requireMember('state'),undefined);
+  const gate=app.w.document.querySelector('#gate');
+  assert.ok(gate.querySelector('[data-guest-account]'));
+  assert.match(gate.textContent,/로그인/);assert.doesNotMatch(gate.textContent,/19세/);
+  assert.equal(await app.verified(),false);
 });
 
 test('adult data waits for the same server-confirmed identity, including on a deep link',async t=>{

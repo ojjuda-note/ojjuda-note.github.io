@@ -51,6 +51,8 @@ jobs:
         run: node --test --test-concurrency=1 tests/pajang-result-revision-lifetime-db.test.cjs tests/pajang-feed-races-ui.test.cjs tests/pajang-feed-polling-ui.test.cjs tests/pajang-member-style-readiness.test.cjs
       - name: Check next-question previews and account isolation
         run: node --test tests/pajang-next-question-*.test.cjs
+      - name: Check new-account profile preparation and member access recovery
+        run: node --test --test-concurrency=1 tests/pajang-signup-profile-bootstrap-db.test.cjs tests/pajang-member-bootstrap-ui.test.cjs tests/pajang-adult-entry.test.cjs tests/pajang-short-entry.test.cjs
       - run: python -m unittest discover -s tests -p 'test_pajang_program_publish.py'
       - run: node --test tests/pajang-exchange-profile.test.cjs tests/pajang-exchange-height.test.mjs tests/pajang-private-exchange.test.mjs
       - run: node --test tests/pajang-account-toolbar.test.cjs tests/pajang-signal-purchase-db.test.mjs tests/pajang-signal-purchase-ui.test.cjs

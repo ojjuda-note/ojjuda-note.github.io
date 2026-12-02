@@ -93,13 +93,46 @@ export async function requireMember(action='entry',onSession,onResult) {
       if(event.persisted)showGate('회원 정보를 다시 확인하고 있어요.');
     },{once:true});
     window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
-    const [identity,result]=await Promise.all([
+    const [identity,initialResult]=await Promise.all([
       db.auth.getUser(),db.rpc('pajang_member',{p_action:action,p_data:{}})
     ]);
     if(changed)return;
     const user=accountData(identity)?.user;
     if(!user||user.is_anonymous||user.id!==expected){
       showGate('회원 정보를 다시 확인해 주세요.',true);return;
+    }
+    let result=initialResult;
+    if(result.error?.code==='42501' && result.error.message==='member_unavailable'){
+      // The shared signup can finish identity setup before creating profiles.
+      // Repair only a confirmed missing own row, then let Pajang's unchanged
+      // server checks decide age, restrictions, and participation again.
+      async function recoverySession(){
+        const current=accountData(await db.auth.getSession())?.session;
+        if(changed)return;
+        if(current?.user?.id!==expected || current.user.is_anonymous || !current.access_token){
+          changed=true;showGate('회원 정보를 다시 확인해 주세요.',true);return;
+        }
+        return current;
+      }
+      const lookupSession=await recoverySession();
+      if(!lookupSession)return;
+      const profile=await db.from('profiles').select('id').eq('id',expected).maybeSingle()
+        .setHeader('Authorization','Bearer '+lookupSession.access_token);
+      if(changed)return;
+      if(profile.error)throw profile.error;
+      if(profile.data!==null)throw result.error;
+      const writeSession=await recoverySession();
+      if(!writeSession)return;
+      const prepared=await db.rpc('ensure_member_for_note',{
+        p_nickname:String(user.user_metadata?.nickname||'').trim()
+      }).setHeader('Authorization','Bearer '+writeSession.access_token);
+      if(changed)return;
+      if(prepared.error||prepared.data!==true)throw prepared.error||Error('missing_member_profile');
+      const retrySession=await recoverySession();
+      if(!retrySession)return;
+      result=await db.rpc('pajang_member',{p_action:action,p_data:{}})
+        .setHeader('Authorization','Bearer '+retrySession.access_token);
+      if(!await recoverySession())return;
     }
     if(result.error){
       if(action==='state' && result.error.code==='42501' && result.error.message==='먼저 파장에 참여해 주세요.'){
@@ -118,6 +151,12 @@ export async function requireMember(action='entry',onSession,onResult) {
     if(changed)return;
     return result.data;
   }catch(e){
-    showGate(e.code==='42501'?'이 계정은 파장을 이용할 수 없어요. 만 19세 이상 회원 전용이에요.':'회원 정보를 확인하지 못했어요. 잠시 후 다시 열어주세요.');
+    if(e.code==='42501' && e.message==='파장은 만 19세 이상 회원만 이용할 수 있어요.'){
+      showGate('파장은 만 19세 이상 회원만 이용할 수 있어요.');
+    }else if((e.code==='42501' && ['sign_in_required','회원 로그인이 필요해요.'].includes(e.message)) || ['PGRST301','PGRST303'].includes(e.code)){
+      showGate('로그인 정보를 다시 확인해 주세요.',true);
+    }else{
+      showGate('회원 정보를 확인하지 못했어요. 잠시 후 다시 열어 주세요.');
+    }
   }
 }

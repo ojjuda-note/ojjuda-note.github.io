@@ -27,7 +27,8 @@
       "slug": "pajang",
       "target": "/features/pajang/",
       "label": "오쭈다 파장",
-      "publishEntry": true
+      "publishEntry": true,
+      "redirectFiles": ["station.html"]
     },
     {
       "slug": "biorhythm",
