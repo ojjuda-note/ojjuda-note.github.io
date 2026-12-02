@@ -1,4 +1,4 @@
-import {call, client, sameMember, requireMember, showGate} from './member.mjs?v=20261201-cleanup1';
+import {call, client, sameMember, requireMember, showGate} from './member.mjs?v=20261202-signup-recovery1';
 import {enhanceGuestGate} from './entry-design.mjs?v=20261129-public-paint1';
 import {interests} from './questions.mjs?v=20261120-question-copy1';
 import {textInputMaxLength} from '../../shared/content/text-length.mjs';
@@ -7,8 +7,10 @@ const $ = id => document.getElementById(id);
 const form = $('participation-form');
 const status = $('participation-status');
 const submit = form.querySelector('[type=submit]');
-const main = new URL('./station.html', document.baseURI);
-const feed = new URL('./station.html#answers', document.baseURI);
+// The public /pajang/ entry can outlive its generated HTML in a browser cache.
+// Member navigation must not depend on that document's relative base URL.
+const main = new URL('/features/pajang/station.html', location.origin);
+const feed = new URL('/features/pajang/station.html#answers', location.origin);
 const params = new URL(location.href).searchParams;
 const view = params.get('view');
 const next = params.get('next');
@@ -22,7 +24,7 @@ if (Object.hasOwn(destinations,next)) {
 let handoff;
 let program;
 let openProgram;
-const loadStation=()=>import('./load-station.mjs?v=20261202-stability1');
+const loadStation=()=>import('./load-station.mjs?v=20261202-signup-recovery1');
 let leaveEntry=()=>{};
 function enterMain(destination = main, savedStation) {
   if (window.top !== window) {
@@ -44,7 +46,7 @@ function enterMain(destination = main, savedStation) {
     style.rel='stylesheet';
     style.dataset.pajangStationStyle='main';
     style.media='print';
-    style.href='./station.css?v=20261201-cleanup1';
+    style.href='/features/pajang/station.css?v=20261201-cleanup1';
     const styled=new Promise((resolve,reject)=>{style.onload=resolve;style.onerror=reject;});
     document.querySelector('link[href*="shell.css"]').before(style);
     // station.html loads the v3 member sheet itself; the same-document handoff
@@ -53,7 +55,7 @@ function enterMain(destination = main, savedStation) {
     v3.rel='stylesheet';
     v3.dataset.pajangStationStyle='member';
     v3.onerror=()=>{v3.dataset.pajangStyleError='true';};
-    v3.href='./member-v3.css?v=20261202-audit-fixes1';
+    v3.href='/features/pajang/member-v3.css?v=20261202-audit-fixes1';
     const v3Anchor=document.querySelector('link[href*="entry-design.css"]');
     if(v3Anchor)v3Anchor.after(v3);else document.head.append(v3);
     document.body.classList.add('pj3');
@@ -77,7 +79,7 @@ function setupProfile(entry,signal,isCurrent) {
   name.oninput();
   for (const item of interests) interest.add(new Option(item.name, item.key));
   // Region is optional; the form stays usable if the catalog is unavailable.
-  fetch('./regions.json?v=rounds1',{signal}).then(response => {
+  fetch('/features/pajang/regions.json?v=rounds1',{signal}).then(response => {
     if (!response.ok) throw Error();
     return response.json();
   }).then(catalog => {
