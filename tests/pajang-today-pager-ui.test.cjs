@@ -187,7 +187,41 @@ for(const scenario of [
   assert.ok(rows[scenario.choice].classList.contains('mine'),'choice zero is still a real selected answer');
   assert.equal(cards[0].querySelectorAll('.balance-mine').length,1);
   assert.equal(slide.querySelectorAll('.answercard').length,1,'a hidden peer is not restored to the feed');
-  assert.equal(cards[1].querySelector('.feed-question-meta').textContent,'2026.12.01 · 0명 참여',
-    'the existing open-question count is unchanged, including an own answer');
+  assert.equal(cards[1].querySelector('.feed-question-meta').textContent,'2026.12.01 · 1명 참여',
+    'the historic open-question count includes its own answer once');
   assert.equal(cards[2].querySelector('.feed-question-meta').textContent,'2026.12.01 · 4명 참여');
+});
+
+for(const scenario of [
+  {name:'past question with only my answer',today:false,others:0},
+  {name:'past question with my answer and a peer',today:false,others:1},
+  {name:'today morning total already includes my answer',today:true,others:1},
+  {name:'an explicit detail count already includes my answer',today:true,others:1,detailCount:2},
+])test('open-question participation counts me once: '+scenario.name,async t=>{
+  const day=scenario.today?'2026-12-02':'2026-12-01';
+  const window={slot:'am',kind:'question',questionIndex:null,question:'하루 종일 일이 꼬인 날, 나는?'};
+  const own={id:'pajang-me',name:'보리',region:'서울특별시',interest:'book',avatarId:101,
+    sent:false,received:false,at:Date.parse(day+'T01:00:00Z'),own:true,
+    kind:'question',slot:'am',question:window.question,body:'잠깐 쉬면서 마음을 정리해요.'};
+  const items=[own,...(scenario.others?[{...own,id:'pajang-peer',name:'단비',own:false,
+    body:'산책하고 돌아와서 다시 해봐요.'}]:[])];
+  const listed={day,kind:'question',questionIndex:null,answers:scenario.others,questions:[],choices:[],
+    windows:[{...window,count:scenario.others,mine:{answered:true}}],mine:{answered:true}};
+  const f=await fixture(t,{hash:'#harmony',day:'2026-12-02',slot:'pm',
+    question:{id:1,kind:'balance',q:['오늘 오후 선택 질문']},pickDays:scenario.today?[]:[listed],
+    rpc(name,args){
+      if(name!=='pajang_pick_day')return;
+      assert.equal(args.p_day,day);assert.equal(args.p_slot,scenario.today?'am':null);
+      return {data:{day,today:'2026-12-02',kind:'question',questionIndex:null,choices:[],
+        windows:[{...window,...(scenario.detailCount==null?{}:{count:scenario.detailCount})}],questions:[],
+        total:items.length,offset:0,next:null,items},error:null};
+    }});
+  const key=scenario.today?'today-other':day;
+  await wait(()=>f.w.document.getElementById('today-slide-tab-'+key));
+  f.w.document.getElementById('today-slide-tab-'+key).click();
+  const slide=f.w.document.getElementById('today-slide-'+key);
+  await wait(()=>slide.querySelectorAll('.answercard').length===items.length);
+  assert.equal(slide.querySelectorAll('.answercard.mycard').length,1);
+  assert.equal(slide.querySelector('.feed-question-meta').textContent,
+    day.replaceAll('-','.')+' · '+items.length+'명 참여');
 });

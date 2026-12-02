@@ -168,7 +168,12 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
       if(item.kind==="question"){mine.answered=true;mine.body=own.body;}
       else{mine.choice=own.choice;mine.skipped=false;mine.reason=own.reason;}
     }
-    return {...listed,...item,count:item.count??listed?.count,choiceLabels:item.choiceLabels??listed?.choiceLabels,mine};
+    // Only list counts exclude me. Normalize that source once; a detail count
+    // or the current window's page.total already counts the visible own row.
+    const listedCount=listed?.count;
+    const count=(page?.windows?item.count:undefined)??(listedCount==null?undefined
+      :listedCount+(item.kind==="question"&&mine.answered?1:0));
+    return {...listed,...item,count,choiceLabels:item.choiceLabels??listed?.choiceLabels,mine};
   }) as PickWindow[];
   const balanceWindow=windows.find(item=>item.kind==="balance");
   const mine=day.mine?.choice??balanceWindow?.mine?.choice??null;
