@@ -273,7 +273,7 @@ function renderLocationNote() {
   const mapView = state.view === 'map';
   const distanceView = state.sort === 'distance' && !!state.position;
   $('map-coverage').hidden = !mapView;
-  $('map-coverage').textContent = mapView ? `지도 표시 ${mapped}개 / 전체 ${filteredEvents.length}개${missing.length ? ' · 좌표 미확인 행사는 목록에 표시' : ''}` : '';
+  $('map-coverage').textContent = mapView ? `지도 좌표 확인 ${mapped}개 / 전체 ${filteredEvents.length}개${missing.length ? ' · 좌표 미확인 행사는 목록에 표시' : ''}` : '';
   const note = $('location-note');
   const localRegion = distanceView && REGIONS.includes(state.position.region) ? state.position.region : '';
   note.hidden = (!mapView && !distanceView) || (!missing.length && !localRegion);
@@ -284,7 +284,7 @@ function renderLocationNote() {
   const localButton = localRegion && state.region !== localRegion
     ? `<button type="button" data-region-list="${escapeHTML(localRegion)}">내 지역 ${escapeHTML(localRegion)} 전체 보기</button>` : '';
   const regionButtons = mapView && state.region === 'all' ? regions.map(region =>
-    `<button type="button" data-region-list="${escapeHTML(region)}">${escapeHTML(region)} ${counts.get(region)}개</button>`).join('') : '';
+    `<button type="button" data-region-list="${escapeHTML(region)}">${escapeHTML(region)} 미표시 ${counts.get(region)}개</button>`).join('') : '';
   note.innerHTML = `${missing.length ? (mapView ? `<span>지도 위치 확인 전 ${missing.length}개는 목록에서 확인할 수 있어요.</span>` : `<span>거리 미확인 ${missing.length}개도 함께 표시해요.</span>`) : ''}<div class="location-shortcuts">${mapView && missing.length ? '<button type="button" data-action="show-event-list">전체 목록 보기</button>' : ''}${localButton}${regionButtons}</div>`;
 }
 function compactDateRange(event) {
@@ -554,7 +554,7 @@ function bindInteractions() {
   $('map-expand').addEventListener('click', toggleMapExpansion);
   $('nearby-search').addEventListener('click', () => {
     if (state.sort === 'distance' && state.position) updateState({ sort: 'date' });
-    else locateUser({ sortByDistance: true });
+    else locateUser({ sortByDistance: true, allRegions: true });
   });
   $('map-style').addEventListener('click', toggleMapStyle);
   $('map-locate').addEventListener('click', () => locateUser());
@@ -852,7 +852,7 @@ function updateMapStyleButton() {
   $('map-style').innerHTML = `${icon('layers')}<span>${detailMap ? '기본 지도' : '상세 지도'}</span>`;
   $('map-style').setAttribute('aria-pressed', String(detailMap));
 }
-function locateUser({ sortByDistance = false } = {}) {
+function locateUser({ sortByDistance = false, allRegions = false } = {}) {
   if (locating) return;
   function applyPosition({ lat, lng, checkedAt }) {
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 30.5 || lat > 41 || lng < 121 || lng > 135.5) {
@@ -860,11 +860,16 @@ function locateUser({ sortByDistance = false } = {}) {
     }
     state.position = { lat, lng, checkedAt, region: regionAtPosition(lat, lng) };
     if (sortByDistance) state.sort = 'distance';
+    if (allRegions) state.region = 'all';
     syncControls(); render(); writeRoute();
     if (map) {
       if (locationMarker) map.removeLayer(locationMarker);
       locationMarker = window.L.circleMarker([lat, lng], { radius: 7, color: '#fff', weight: 3, fillColor: '#4f7ec4', fillOpacity: 1 }).addTo(map).bindTooltip('내 위치');
-      if (state.view === 'map') { map.closePopup(); map.setView([lat, lng], 10, { animate: false }); }
+      if (state.view === 'map') {
+        map.closePopup();
+        if (sortByDistance && !allRegions && state.region !== 'all') requestMapFit();
+        else map.setView([lat, lng], 10, { animate: false });
+      }
     }
     toast(sortByDistance ? '검색 조건에 맞는 행사 중 확인된 위치를 거리순으로 보여드려요.' : '지도에 내 위치를 표시했어요.');
   }
