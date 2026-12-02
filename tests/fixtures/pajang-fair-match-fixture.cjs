@@ -6,6 +6,7 @@ const migrations=path.join(root,'supabase/migrations');
 const read=suffix=>fs.readFileSync(path.join(migrations,fs.readdirSync(migrations).find(name=>name.endsWith(suffix))),'utf8');
 const starter=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/match-starter.json'),'utf8'));
 const fairMigration=read('_pajang_fair_matching.sql');
+const unknownLastMigration=read('_pajang_unknown_last.sql');
 async function fixture(t,prepare){
   const f=await base.fixture(t);
   await f.db.exec(`create table pajang_private.balance_catalog(question_index integer primary key,prompt text,choices text[]);
@@ -24,6 +25,7 @@ async function fixture(t,prepare){
     ) as snapshot`)).rows[0].snapshot;
   const before=await snapshot();
   await f.db.exec(fairMigration);
+  await f.db.exec(unknownLastMigration);
   const after=await snapshot();
   const startRead=n=>f.as(n,()=>f.call('select public.pajang_match_starter() as value'));
   const startSave=(n,answers,revision=0,share=true,expected=n)=>f.as(n,()=>f.call(
@@ -37,4 +39,4 @@ async function fixture(t,prepare){
   return {...f,startRead,startSave,startDelete,evidence,catalog,selectType,before,after};
 }
 const starterAnswers=(length=8,index=0)=>Object.fromEntries(starter.questions.slice(0,length).map(q=>[q.id,q.options[index].id]));
-module.exports={...base,fixture,starter,starterAnswers,fairMigration};
+module.exports={...base,fixture,starter,starterAnswers,fairMigration,unknownLastMigration};

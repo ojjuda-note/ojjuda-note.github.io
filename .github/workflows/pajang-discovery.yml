@@ -46,7 +46,7 @@ jobs:
       - name: Check question copy, calendar assignments and safe reruns
         run: node --test tests/pajang-question-copy-db.test.cjs tests/pajang-personality-questions-db.test.cjs tests/pajang-relationship-questions-db.test.cjs
       - name: Check starter consent, provisional scores and fair recommendation ordering
-        run: node --test --test-concurrency=1 tests/pajang-fair-matching-db.test.cjs tests/pajang-match-starter-ui.test.cjs
+        run: node --test --test-concurrency=1 tests/pajang-fair-matching-db.test.cjs tests/pajang-unknown-last-db.test.cjs tests/pajang-match-starter-ui.test.cjs
       - name: Check next-question previews and account isolation
         run: node --test tests/pajang-next-question-*.test.cjs
       - run: python -m unittest discover -s tests -p 'test_pajang_program_publish.py'
