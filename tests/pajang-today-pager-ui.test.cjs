@@ -142,3 +142,52 @@ test('the deck reaches older days on request without reading them in advance',as
   await wait(()=>f.calls.some(call=>call.name==='pajang_pick_day'),'opening a day reads just that day');
   assert.equal(f.calls.filter(call=>call.name==='pajang_pick_day').length,1);
 });
+
+// A list window's count excludes me (and blocked members), while the anonymous
+// tally includes every vote. The participation label must use the denominator
+// of the percentages being displayed, even when the detailed feed has one row.
+for(const scenario of [
+  {name:'my only vote',choice:1,counts:[0,1,0],participants:1,percentages:['0%','100%','0%']},
+  {name:'my only vote at choice zero',choice:0,counts:[1,0,0],participants:1,percentages:['100%','0%','0%']},
+  {name:'a newer tally including a blocked vote',choice:0,counts:[1,1,0],participants:2,percentages:['50%','50%','0%']},
+])test('past balance participation matches its displayed tally: '+scenario.name,async t=>{
+  const day='2026-12-01';
+  const tally=counts=>counts.map((count,index)=>({index,count}));
+  const mine={choice:scenario.choice,skipped:false};
+  const balance={slot:'am',kind:'balance',questionIndex:335,
+    question:'나이가 들면 더 중요한 것은?',choiceLabels:['건강','함께할 사람','경제적인 여유']};
+  const morning={slot:'am',kind:'question',questionIndex:null,question:'예전에 남긴 오전 질문'};
+  const afternoon={slot:'pm',kind:'question',questionIndex:null,question:'예전에 남긴 오후 질문'};
+  const listedWindows=[{...balance,count:0,mine},
+    {...morning,count:0,mine:{answered:true}},{...afternoon,count:4,mine:{answered:false}}];
+  const listed={day,kind:'mixed',questionIndex:335,answers:4,questions:[],mine,
+    choices:tally([0,0,0].map((_,index)=>index===scenario.choice?1:0)),windows:listedWindows};
+  const own={id:'pajang-me',name:'보리',region:'서울특별시',interest:'book',avatarId:101,
+    sent:false,received:false,at:Date.parse(day+'T01:00:00Z'),own:true,
+    kind:'balance',slot:'am',choice:scenario.choice,reason:'그날의 선택'};
+  const f=await fixture(t,{hash:'#harmony',day:'2026-12-02',pickDays:[listed],
+    rpc(name,args){
+      if(name!=='pajang_pick_day')return;
+      assert.equal(args.p_day,day);
+      return {data:{day,today:'2026-12-02',kind:'mixed',questionIndex:335,
+        choices:tally(scenario.counts),windows:[balance,morning,afternoon],questions:[],
+        total:1,offset:0,next:null,items:[own]},error:null};
+    }});
+  await wait(()=>f.w.document.getElementById('today-slide-tab-'+day));
+  f.w.document.getElementById('today-slide-tab-'+day).click();
+  const slide=f.w.document.getElementById('today-slide-'+day);
+  await wait(()=>slide.querySelector('.answercard.mycard'));
+  const cards=[...slide.querySelectorAll('.pick-day-questions > .feed-question')];
+  assert.equal(cards.length,3,'both historic morning question kinds and the afternoon remain');
+  assert.equal(cards[0].querySelector('.feed-question-meta').textContent,
+    '2026.12.01 · '+scenario.participants+'명 참여');
+  assert.deepEqual([...cards[0].querySelectorAll('.balance-label > b')].map(node=>node.textContent),
+    scenario.percentages,'the participant count and percentages describe the same tally');
+  const rows=[...cards[0].querySelectorAll('.balance-row')];
+  assert.ok(rows[scenario.choice].classList.contains('mine'),'choice zero is still a real selected answer');
+  assert.equal(cards[0].querySelectorAll('.balance-mine').length,1);
+  assert.equal(slide.querySelectorAll('.answercard').length,1,'a hidden peer is not restored to the feed');
+  assert.equal(cards[1].querySelector('.feed-question-meta').textContent,'2026.12.01 · 0명 참여',
+    'the existing open-question count is unchanged, including an own answer');
+  assert.equal(cards[2].querySelector('.feed-question-meta').textContent,'2026.12.01 · 4명 참여');
+});

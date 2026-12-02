@@ -55,6 +55,9 @@
   function parkSignup() {
     return authMode === 'signup' && (pendingDestination || entryDestination || returnQueryDestination) === 'note';
   }
+  function signupMinimumAge() {
+    return (pendingDestination || entryDestination || returnQueryDestination) === 'pajang' ? 19 : 14;
+  }
   function parkBirth() {
     return window.OjjudaIdentity.parseBirth($('signup-birth').value.trim(), $('signup-code').value.trim(), undefined, true, enrollmentOpen ? 12 : 14);
   }
@@ -127,7 +130,10 @@
       slot.innerHTML = window.OjjudaIdentity.fields('signup');
     }
     const group = slot.querySelector('[data-identity-prefix]');
-    if (group) group.dataset.parkSignup = String(parkSignup() && enrollmentOpen);
+    if (group) {
+      group.dataset.parkSignup = String(parkSignup() && enrollmentOpen);
+      group.dataset.pajangSignup = String(signupMinimumAge() === 19);
+    }
     if (parkSignup()) { loadEnrollmentStatus(); syncParkSignup(); }
     else enableReferral(true);
   }
@@ -312,6 +318,18 @@
     submit.hidden = false;
     $('guest-browse').hidden = mode !== 'login';
     const guestDestination = pendingDestination || entryDestination || returnQueryDestination || 'world';
+    const ageStatement = `만 ${signupMinimumAge()}세 이상입니다.`;
+    let ageText = $('age-check-text');
+    if (!ageText) {
+      // An older cached entrance has plain label text. Keep its native input.
+      const label = $('age-check-label'), words = [...label.childNodes].filter(node => node.nodeType === 3);
+      ageText = document.createElement('span'); ageText.id = 'age-check-text';
+      ageText.textContent = words.map(node => node.textContent).join('').trim();
+      for (const node of words) node.remove();
+      label.append(' ', ageText);
+    }
+    if (ageText.textContent !== ageStatement) $('age-check').checked = false;
+    ageText.textContent = ageStatement;
     const entrySpace = syncEntryIdentity(guestDestination);
     $('guest-browse').href = destinationPath(guestDestination) + (guestDestination === 'note' ? '?guest=1' : '');
     const isSignup = mode === 'signup';
@@ -740,7 +758,7 @@
     if (authMode === 'signup') {
       prepareSignupFields();
       try {
-        signupIdentity = window.OjjudaIdentity.read(form, 'signup', true, parkSignup() ? 12 : 14);
+        signupIdentity = window.OjjudaIdentity.read(form, 'signup', true, parkSignup() ? 12 : signupMinimumAge());
         if (!guardianCode) {
           if(window.OjjudaInvite?.pending()&&!referral)throw Error('추천인 입력 화면을 불러오지 못했어요. 새로고침한 뒤 다시 가입해 주세요.');
           signupReferrer = referral?.read() || null;
@@ -751,7 +769,7 @@
         return;
       }
       if (!guardianCode && !$('age-check').checked) {
-        feedback.textContent = '만 14세 이상인지 확인해 주세요.';
+        feedback.textContent = `만 ${signupMinimumAge()}세 이상인지 확인해 주세요.`;
         $('age-check').focus();
         return;
       }

@@ -1,4 +1,4 @@
-import {useRef, useState, type PointerEvent} from "react";
+import {useId, useRef, useState, type PointerEvent} from "react";
 
 export type Gender = "male"|"all"|"female";
 const genderOptions = [
@@ -8,6 +8,7 @@ const genderOptions = [
 ] as const;
 
 export default function GenderSwitch({value,onChange}:{value:Gender;onChange:(next:Gender)=>void}) {
+  const groupName="answer-gender-"+useId();
   const start=useRef<{id:number;x:number;y:number;dragging:boolean}|null>(null);
   const suppressClick=useRef(false);
   const [preview,setPreview]=useState<Gender|null>(null);
@@ -45,7 +46,7 @@ export default function GenderSwitch({value,onChange}:{value:Gender;onChange:(ne
     onPointerCancel={cancel} onLostPointerCapture={e=>{if(e.target===e.currentTarget)cancel();}}
     onClickCapture={e=>{if(e.detail && suppressClick.current){e.preventDefault();e.stopPropagation();suppressClick.current=false;}}}>
     {genderOptions.map(option=><label key={option.value} className={"answer-gender "+option.value} data-lit={lit===option.value}>
-      <input type="radio" name="answer-gender" value={option.value} aria-label={option.label}
+      <input type="radio" name={groupName} value={option.value} aria-label={option.label}
         checked={value===option.value} onChange={()=>onChange(option.value)}/><span aria-hidden="true"/>
     </label>)}
   </div>;

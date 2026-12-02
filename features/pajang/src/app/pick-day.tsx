@@ -181,7 +181,11 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
     const window=item.slot?windows.find(candidate=>candidate.slot===item.slot&&candidate.kind==="balance"):balanceWindow;
     return choicesFor(window)?.[index]??`선택 ${letter(index)}`;
   };
-  const countOf=(item:PickWindow)=>item.count??(windows.length===1?total:undefined);
+  // Window counts exclude me and blocked peers; the anonymous vote tally does
+  // not. Show the same denominator as the balance percentages beside it.
+  const balanceParticipants=tally.reduce((sum,row)=>sum+row.count,0);
+  const countOf=(item:PickWindow)=>item.kind==="balance"?balanceParticipants
+    :item.count??(windows.length===1?total:undefined);
   // 11/30 처럼 한 날에 선택 질문과 일반 질문이 같이 있으면 슬롯만으로는 어느
   // 질문인지 알 수 없다. 그런 날만 슬롯 뒤에 종류를 붙인다(오전 선택 질문).
   const mixedKinds=windows.some(item=>item.kind==="balance")&&windows.some(item=>item.kind==="question");
