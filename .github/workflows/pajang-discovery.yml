@@ -45,6 +45,8 @@ jobs:
         run: node --test tests/pajang-assessment-content.test.cjs tests/pajang-clinical-assessments-catalog.test.cjs tests/pajang-type-assessment-content.test.cjs tests/pajang-adult-assessment-content.test.cjs tests/pajang-assessment-reading.test.cjs tests/pajang-assessments-db.test.cjs tests/pajang-assessment-roles-db.test.cjs tests/pajang-type-chart-compatibility-db.test.cjs tests/pajang-type-select-db.test.cjs tests/pajang-type-select-ui.test.cjs tests/pajang-match-distance-age-db.test.cjs tests/pajang-match-location-refresh-ui.test.cjs tests/pajang-assessments-ui.test.cjs tests/pajang-match-percent-ui.test.cjs tests/admin-pajang-assessments-ui.test.cjs tests/pajang-assessment-signal-ui.test.cjs
       - name: Check question copy, calendar assignments and safe reruns
         run: node --test tests/pajang-question-copy-db.test.cjs tests/pajang-personality-questions-db.test.cjs tests/pajang-relationship-questions-db.test.cjs
+      - name: Check starter consent, provisional scores and fair recommendation ordering
+        run: node --test --test-concurrency=1 tests/pajang-fair-matching-db.test.cjs tests/pajang-match-starter-ui.test.cjs
       - name: Check next-question previews and account isolation
         run: node --test tests/pajang-next-question-*.test.cjs
       - run: python -m unittest discover -s tests -p 'test_pajang_program_publish.py'

@@ -58,7 +58,7 @@ function fill(w,element,value){
 test('full station preserves assessment routing through profile and guards double signal submission',async t=>{
   const f=await assessmentFixture(t);const {w}=f;
   assert.deepEqual(f.calls.find(call=>call.name==='pajang_assessment_matches').args,{p_gender:'all',p_offset:0});
-  assert.match(f.cards()[0].textContent,/성향검사 1개 비교/);
+  assert.doesNotMatch(f.cards()[0].textContent,/성향검사\s*\d+개\s*비교/);
   assert.equal(f.cards()[0].querySelector('.match-badge'),null,'test similarity is not rendered as a relationship percentage');
   f.cards()[0].querySelector('.person').click();
   await wait(()=>w.document.querySelector('dialog[open] .assessment-peer-comparison'));

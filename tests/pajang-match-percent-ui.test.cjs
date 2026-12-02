@@ -5,10 +5,10 @@ const {wait,fixture,clone}=require('./pajang-today-fixture.cjs');
 const names=f=>f.cards().map(card=>card.querySelector('.person strong').textContent);
 const cardFor=(f,name)=>f.cards().find(card=>card.querySelector('.person strong').textContent===name);
 function expectScore(card,score){
-  assert.equal(card.querySelector('.assessment-combined-score').textContent.replace(/\s+/g,''),'매칭'+score+'점');
+  assert.equal(card.querySelector('.assessment-combined-score').textContent.replace(/\s+/g,'').replace('잠정',''),'인연점수'+score+'점');
 }
 function expectNoAnswerCounts(element){
-  const countText=/\d+\s*개\s*일치|\d+\s*문항|(?:공통\s*(?:답변|질문)|함께\s*답한\s*질문)\s*\d+\s*개/;
+  const countText=/\d+\s*개\s*일치|\d+\s*문항|(?:공통\s*(?:답변|질문)|함께\s*답한\s*질문|성향검사)\s*\d+\s*개/;
   assert.doesNotMatch(element.textContent,countText);
   for(const node of [element,...element.querySelectorAll('[title],[aria-label]')]){
     assert.doesNotMatch(node.getAttribute('title')??'',countText);
@@ -19,12 +19,12 @@ function expectNoAnswerCounts(element){
 test('one matching list keeps the final server order when distance and age reverse the answer/test ranking',async t=>{
   const f=await fixture(t,{hash:'#harmony'});
   await wait(()=>f.cards().length===2);
-  assert.deepEqual(names(f),['은하','단비'],'82 final points precede 70 even though the answer/test subtotal is 88 versus 90');
+  assert.deepEqual(names(f),['은하','단비'],'the final server order is preserved rather than recomputed from individual fields');
   const [first,second]=f.cards();
-  expectScore(first,82); // (answers 80*0.6 + tests 100*0.4)*0.5 + distance 70*0.3 + age 85*0.2
-  expectScore(second,70); // (answers 100*0.6 + tests 75*0.4)*0.5 + distance 40*0.3 + age 65*0.2
+  expectScore(first,82);
+  expectScore(second,70);
   for(const card of [first,second]){
-    assert.equal(card.querySelector('.assessment-combined-details').textContent.replace(/\s+/g,''),'성향검사1개비교');
+    assert.equal(card.querySelector('.assessment-combined-details'),null,'comparison counts stay hidden');
     expectNoAnswerCounts(card);
   }
   assert.equal(first.querySelector('.match-badge'),null);
@@ -43,11 +43,11 @@ test('one matching list keeps the final server order when distance and age rever
   await wait(()=>f.tabs()[1]?.getAttribute('aria-selected')==='true');
 });
 
-test('missing location retains zero contribution and fixed weights with same-age answer-only or test-only evidence',async t=>{
+test('provisional scores from incomplete evidence stay distinct without exposing comparison counts',async t=>{
   const peers=[
-    {id:'answer-only',name:'답변 친구',combinedScore:44,answerPercent:80,answerCommon:5,answerSame:4,
+    {id:'answer-only',name:'답변 친구',combinedScore:59,scoreStatus:'provisional',answerPercent:80,answerCommon:5,answerSame:4,
       assessmentSimilarity:null,commonTests:0},
-    {id:'test-only',name:'검사 친구',combinedScore:35,answerPercent:null,answerCommon:0,answerSame:0,
+    {id:'test-only',name:'검사 친구',combinedScore:65,scoreStatus:'provisional',answerPercent:null,answerCommon:0,answerSame:0,
       assessmentSimilarity:75,commonTests:1},
   ].map(person=>({...person,region:'서울특별시',interest:'book',gender:'female',avatarId:9,
     sent:false,received:false,match:null,matchCommon:0,reasons:[],
@@ -56,14 +56,27 @@ test('missing location retains zero contribution and fixed weights with same-age
     if(name==='pajang_assessment_matches')return {data:clone({items:peers,total:2,next:null}),error:null};
   }});
   await wait(()=>f.cards().length===2);
-  expectScore(f.cards()[0],44); // 48*0.5 + 0*0.3 + 100*0.2
-  expectScore(f.cards()[1],35); // 30*0.5 + 0*0.3 + 100*0.2
+  expectScore(f.cards()[0],59);
+  expectScore(f.cards()[1],65);
+  assert.ok(f.cards().every(card=>card.querySelector('.match-score-provisional')?.textContent==='잠정'));
   const answerDetails=f.cards()[0].querySelector('.assessment-combined-details');
-  const testDetails=f.cards()[1].querySelector('.assessment-combined-details').textContent;
+  const testDetails=f.cards()[1].querySelector('.assessment-combined-details');
   assert.equal(answerDetails,null,'answer-only matches do not leave an empty count container');
-  assert.equal(testDetails.replace(/\s+/g,''),'성향검사1개비교');
+  assert.equal(testDetails,null,'test-only matches do not expose comparison counts');
   f.cards().forEach(expectNoAnswerCounts);
   assert.equal(f.matchCalls().length,0);
+});
+
+test('unknown compatibility never displays a neutral ranking estimate as an established score',async t=>{
+  const peer={id:'new-person',name:'새 인연',region:'서울특별시',interest:'walk',gender:'female',avatarId:9,
+    sent:false,received:false,match:null,matchCommon:0,combinedScore:50,scoreStatus:'unknown',answerCommon:0,commonTests:0};
+  const f=await fixture(t,{hash:'#harmony',rpc(name){
+    if(name==='pajang_assessment_matches')return {data:clone({items:[peer],total:1,next:null}),error:null};
+  }});
+  await wait(()=>f.cards().length===1);
+  assert.equal(f.cards()[0].querySelector('.assessment-combined-score'),null);
+  assert.equal(f.cards()[0].querySelector('.match-score-unknown').textContent,'알아가는 중');
+  assert.doesNotMatch(f.cards()[0].textContent,/50\s*점/);expectNoAnswerCounts(f.cards()[0]);
 });
 
 test('gender filtering re-reads the unified matching endpoint and preserves its ranking',async t=>{
@@ -180,7 +193,7 @@ test('the peer profile repeats the combined score and renders source metadata wi
   expectScore(dialog,82);
   assert.equal(dialog.querySelector('.assessment-combined-score').textContent,
     cardFor(f,'은하').querySelector('.assessment-combined-score').textContent);
-  assert.equal(dialog.querySelector('.assessment-combined-details').textContent.replace(/\s+/g,''),'성향검사1개비교');
+  assert.equal(dialog.querySelector('.assessment-combined-details'),null);
   expectNoAnswerCounts(dialog);
   assert.equal(dialog.querySelector('.match-sheet'),null);
   assert.equal(f.calls.some(call=>call.name==='pajang_match_of'),false,'the removed profile comparison does not fetch another score');
