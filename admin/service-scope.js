@@ -7,12 +7,12 @@
     pajang: Object.freeze({label:'파장', home:'pajang-answers'})
   });
   const dedicated = Object.freeze({
-    agit: Object.freeze(['messages','groups','photo-stages','drinking-prompts','fortune-purchases','trash-messages']),
+    agit: Object.freeze(['messages','groups','photo-stages','drinking-prompts','fortune-purchases','trash-messages','assets']),
     park: Object.freeze(['cards','risk','map','note-users','spam','trash-cards']),
     pajang: Object.freeze(['pajang-answers','pajang-catalog','pajang-assessments','pajang-questions','pajang-chats','pajang-characters'])
   });
   const common = Object.freeze(['overview','visitors','users','suspended','referrals','settings','reports','feedback',
-    'errors','connections','activity','notice','words','assets','rewards','trash-all','trash-accounts','trash-other']);
+    'errors','connections','activity','notice','words','rewards','trash-all','trash-accounts','trash-other']);
   // Standalone administrator pages are shared links, not World workspace tabs.
   const external = Object.freeze(['organization']);
   const valid = value => typeof value === 'string' && Object.hasOwn(services,value);

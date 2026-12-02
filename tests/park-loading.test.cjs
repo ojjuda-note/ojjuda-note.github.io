@@ -562,15 +562,24 @@ test('a late brush renderer repaints the first card without repeating the feed q
   } finally { dom.window.close(); }
 });
 
-test('optional brush is ordered after Park readiness and idle warming fetches only static assets', () => {
+test('optional brush follows Park readiness and Agit does not preload the Park application', () => {
   const html = read('park/index.html'), host = read('park/world-park-notes.js');
   const ready = html.indexOf('/park/integration.js?'), brush = html.indexOf('/note/calligraphy.js?');
   const preview = html.indexOf('/note/preview.js?');
   assert.ok(preview >= 0 && ready > preview && brush > ready,
     'Park signals readiness before the optional brush runtime');
-  assert.match(host, /window\.requestIdleCallback\(/);
-  assert.match(host, /network\?\.saveData/);
-  assert.match(host, /link\.rel = 'prefetch'/);
-  assert.doesNotMatch(host, /rpc\(['"]list_cards['"]/,
-    'idle warming never starts a member card request');
+  // The Agit entry deliberately stopped warming Park in cc6beec so its first
+  // screen does not compete with an unopened application's scripts and data.
+  const idle = [], created = [], requests = [];
+  const scope = { URL, location: new URL('https://fixture.test/world.html?tab=hub'),
+    addEventListener() {}, requestIdleCallback(callback) { idle.push(callback); },
+    fetch(url) { requests.push(url); return Promise.resolve({}); },
+    document: { hidden: false, head: { append() {} }, addEventListener() {},
+      createElement(tag) { created.push(tag); return {}; } } };
+  scope.window = scope;
+  vm.runInNewContext(host, scope);
+  scope.OjjudaParkNotes.install({ place: () => ({ id: 'agit' }), userId: () => 'member' });
+  for (const callback of idle) callback();
+  assert.deepEqual(created, [], 'an unopened Park creates no prefetch links or iframe');
+  assert.deepEqual(requests, [], 'an unopened Park requests no assets or member data');
 });

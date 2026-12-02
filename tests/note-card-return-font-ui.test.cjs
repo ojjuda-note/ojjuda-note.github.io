@@ -91,6 +91,7 @@ async function checkSixLineCard(page, width) {
    const card=(n,body,style={})=>({id:'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),kind:'memo',body,style,tags:['오늘','함께'],background_key:'plain',created_at:'2026-10-20T22:00:00Z'});
    window.fontCards={feed:[card(1,'일 가기 싫어\n그런데\n난 백수라는게 문제'),card(2,'친구들과 함께 하루의 이야기를 나눠요. '.repeat(10).slice(0,200)),card(3,'조용한 하루의 작은 행복',{size:'large',font:'handwriting'}),card(4,'가을 산책은 참 좋아요',{size:'small'})],reply:{...card(5,'공감해요. 오늘도 잘 쉬어 가요.'),kind:'comment'}};
    noteRpc=async(name,args)=>name==='list_cards'?fontCards.feed:name==='get_card'?[...fontCards.feed,fontCards.reply].find(c=>c.id===args.p_id):[];
+   session={user:{id:'font-fixture-member'}};
    positionIfAlreadyGranted=async()=>null;authKnown=ready=true;await loadFeed();
   });
   await page.addScriptTag({content:read('park/integration.js')});

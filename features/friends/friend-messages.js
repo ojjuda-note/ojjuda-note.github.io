@@ -2,6 +2,9 @@
 (()=>{
  'use strict';
  const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+ const MESSAGE_LIMIT=1000,LENGTH_NOTICE='쪽지는 1,000자까지 보낼 수 있어요.';
+ const maskedTextLength=value=>window.OjjudaWordMask?.maskedTextLength?.(value)
+  ?? Array.from(String(value??'').replaceAll('❤️❤️','♥')).length;
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
  const button=(text,action,cls='btn')=>{const n=el('button',cls,text);n.type='button';n.addEventListener('click',action);return n;};
  const date=value=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(value));
@@ -17,7 +20,8 @@
   const tools=el('div','fm-tools'),recent=button('최근 쪽지',()=>{anchored=false;void load({reset:true});}),more=button('이전 쪽지',()=>void load({older:true}));
   const archive=button('이전 공통 쪽지',()=>void switchScope());archive.classList.add('fm-archive');archive.hidden=true;tools.append(more,recent,archive);
   const history=el('div','fm-history'),list=el('ol','fm-list');list.setAttribute('aria-label','주고받은 쪽지');history.append(list);
-  const form=el('form','fm-form'),label=el('label','','쪽지 쓰기'),input=el('textarea','fm-input');input.id='friend-message-body';input.maxLength=1000;input.rows=3;input.placeholder='친구에게 쪽지를 남겨 보세요.';label.htmlFor=input.id;
+  // Admit a whole paste of 1,000 saved masks before applying the logical limit.
+  const form=el('form','fm-form'),label=el('label','','쪽지 쓰기'),input=el('textarea','fm-input');input.id='friend-message-body';input.maxLength=MESSAGE_LIMIT*4;input.rows=3;input.placeholder='친구에게 쪽지를 남겨 보세요.';label.htmlFor=input.id;
   const foot=el('div','fm-foot'),counter=el('span','fm-counter','0 / 1,000'),send=el('button','btn pri fm-send','보내기');send.type='submit';foot.append(counter,send);
   const status=el('p','fm-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   form.append(label,input,foot);dialog.append(head,tools,history,form,status);document.body.append(dialog);
@@ -25,11 +29,14 @@
   const valid=run=>run===epoch&&!!owner&&owner===user()&&dialog.open;
   const blocked=error=>error?.code==='42501';
   function controls(){
-   const legacy=scope==='legacy';dialog.dataset.messageApp=scope;form.hidden=legacy;
-   input.disabled=legacy||!allowed||saving;send.disabled=legacy||!allowed||saving||loading||!input.value.trim();send.textContent=saving?'보내는 중…':'보내기';
+   const legacy=scope==='legacy',length=maskedTextLength(input.value),overLimit=length>MESSAGE_LIMIT;dialog.dataset.messageApp=scope;form.hidden=legacy;
+   input.disabled=legacy||!allowed||saving;send.disabled=legacy||!allowed||saving||loading||overLimit||!input.value.trim();send.textContent=saving?'보내는 중…':'보내기';
+   input.setCustomValidity(overLimit?LENGTH_NOTICE:'');input.setAttribute('aria-invalid',String(overLimit));
    more.disabled=recent.disabled=archive.disabled=loading||saving;more.hidden=!cursor;archive.hidden=!legacy&&!hasLegacy;
    archive.textContent=legacy?(app==='park'?'공원':'아지트')+' 쪽지로 돌아가기':'이전 공통 쪽지';
-   counter.textContent=input.value.length.toLocaleString('ko-KR')+' / 1,000';
+   counter.textContent=length.toLocaleString('ko-KR')+' / 1,000';
+   if(!legacy&&allowed&&overLimit)status.textContent=LENGTH_NOTICE;
+   else if(status.textContent===LENGTH_NOTICE)status.textContent='';
   }
   async function rpc(name,args,requestedApp=scope){const {data,error}=await client.rpc(name,{...args,p_app:requestedApp});if(error)throw error;return data;}
   function scoped(data,requestedApp){if(data?.app!==requestedApp)throw Object.assign(Error('message_app_mismatch'),{code:'message_app_mismatch'});return data;}
@@ -95,7 +102,7 @@
    catch(error){if(run===targetRun&&epoch===startEpoch&&user()===startUser)window.alert(invalidScope(error)?'새로고침한 뒤 다시 시도해 주세요.':'이 쪽지를 볼 수 없어요.');return false;}
   }
   form.addEventListener('submit',async event=>{
-   event.preventDefault();const body=input.value.trim();if(!valid(epoch)||scope!==app||saving||loading||!allowed||!body||body.length>1000)return;
+   event.preventDefault();const body=input.value.trim();if(!valid(epoch)||scope!==app||saving||loading||!allowed||!body||maskedTextLength(body)>MESSAGE_LIMIT)return;
    const run=epoch,to=peer;if(!retry||retry.body!==body||retry.peer!==to||retry.app!==app)retry={id:crypto.randomUUID(),body,peer:to,app};
    saving=true;controls();status.textContent='쪽지를 보내는 중이에요.';
    try{

@@ -26,8 +26,11 @@ before(async () => {
   for (const route of catalog.routes) {
     const url = new URL(route.target, home);
     write(url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''), '<!doctype html><html><head><script>window.gameBooted=true</script></head><body></body></html>');
+    for (const file of route.redirectFiles || []) write(url.pathname + file,
+      '<!doctype html><html><head><script>window.gameBooted=true</script></head><body></body></html>');
   }
   for (const name of ['terms.html', 'privacy.html', 'guide.html', 'features/guide/agit-play.html', 'photo-ttang.html']) write(name, '<!doctype html><html><head><script>window.gameBooted=true</script></head><body></body></html>');
+  for (const name of ['world.html', 'park/index.html', 'park/glasses.html']) write(name, read(name));
   const {buildShortLinks} = await import(pathToFileURL(path.join(root, 'scripts/build-short-links.mjs')));
   buildShortLinks(site, catalog);
   ({stagePlayStoreScope: stage} = await import(pathToFileURL(path.join(root, 'scripts/stage-play-store-scope.mjs'))));
@@ -137,6 +140,19 @@ test('published HTML receives one synchronous guard before game boot, including 
   const second = stage(site);
   assert.equal(second.htmlDocuments, count);
   assert.equal(fs.readFileSync(path.join(site, 'world.html'), 'utf8'), before);
+});
+
+test('published World and Park apply browser protection before the Play scope script', () => {
+  for (const name of ['world.html', 'park/index.html', 'park/glasses.html']) {
+    const dom = new JSDOM(fs.readFileSync(path.join(site, name), 'utf8'));
+    try {
+      const {document, Node} = dom.window;
+      const policy = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+      assert.ok(policy, name + ' retains its browser policy');
+      assert.ok(policy.compareDocumentPosition(document.scripts[0]) & Node.DOCUMENT_POSITION_FOLLOWING,
+        name + ' applies its policy before the first script executes');
+    } finally { dom.window.close(); }
+  }
 });
 
 test('Pajang base paths, forms, iframes and unrelated external links retain their meaning', async () => {
