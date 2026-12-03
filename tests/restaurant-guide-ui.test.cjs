@@ -61,7 +61,10 @@ async function assertMapListLayout(page, width) {
     const mapHeightWithoutPager = layout.map.height - (layout.pager.visible ? layout.pager.height : 0);
     assert.ok(mapHeightWithoutPager >= 220 && mapHeightWithoutPager <= 261, 'the phone map keeps its original height after subtracting the visible pager: ' + JSON.stringify({ width, panel: layout.map.height, canvas: layout.mapCanvas.height, pager: layout.pager.height, pagerVisible: layout.pager.visible }));
     assert.ok(layout.mapCanvas.height >= 218 && layout.mapCanvas.height <= 261 && Math.abs(mapHeightWithoutPager - layout.mapCanvas.height) <= 2, 'the actual phone map canvas retains approximately 220–260px, allowing for its panel border');
-    assert.ok(layout.map.height <= (layout.pager.visible ? 311 : 261), 'the phone map and its optional pager leave room for the restaurant list');
+    if (layout.pager.visible) {
+      assert.ok(layout.pagerControls[0].height >= 44 && layout.pagerControls[2].height >= 44, 'phone pager buttons fit a 44px touch target');
+      assert.ok(layout.pager.height <= 55, 'the phone pager fits one row with touch targets and padding: ' + layout.pager.height);
+    }
   } else {
     if (layout.filtersFolded) assert.ok(layout.map.bottom + layout.scrollY <= layout.viewportHeight + 1, 'the complete desktop map fits in the first viewport with optional filters folded');
     assert.ok(layout.map.right <= layout.list.left + 1, 'the desktop map sits to the left of the list');
@@ -245,7 +248,8 @@ async function fixture(browser, options = {}) {
     await waitForCount(page, dataset.restaurants.length);
     assert.equal(await page.locator('.result-shown').textContent(), '현재 ' + dataset.restaurants.length + '곳 표시', 'toolbar count follows visible pagination');
     assert.deepEqual(await visibleIds(page), ids(dataset.restaurants), 'every real dataset record appears once');
-    assert.equal(await page.locator('#back-link').isVisible(), false, 'the embedded page leaves navigation to the arcade shell');
+    assert.equal(await page.locator('#back-link').isVisible(), true, 'a standalone directory URL provides its own return button even with an old embedded flag');
+    assert.equal(await page.locator('#back-link').getAttribute('href'), '/world.html?tab=hub');
     assert.equal(await page.locator('#categories').count(), 0);
     assert.deepEqual(await page.locator('#category').evaluate(select => [...select.options].map(option => option.value)), ['', '한식', '중식', '일식', '양식', '분식', '디저트', '기타']);
     assert.equal(await page.evaluate(() => window.fixtureLocationRequests), 0, 'a known denied permission is not requested again on entry');
@@ -324,7 +328,7 @@ async function fixture(browser, options = {}) {
     assert.equal(await page.locator('#detail-title').textContent(), combined.name);
     assert.deepEqual(await page.locator('.source-link').evaluateAll(links => links.map(link => link.href)), combined.guides.map(guide => new URL(guide.sourceUrl).href), 'source links point to the exact recorded sources');
     assert.ok((await page.locator('#detail a:not(.rating-login-link)').evaluateAll(links => links.map(link => ({ protocol: new URL(link.href).protocol, rel: link.rel, target: link.target })))).every(link => link.protocol === 'https:' && link.rel.includes('noopener') && link.rel.includes('noreferrer') && link.target === '_blank'), 'source and map destinations use safe external links');
-    assert.deepEqual(await page.locator('.rating-login-link').evaluate(link => ({ origin: link.origin, path: link.pathname, query: link.search, target: link.target })), { origin, path: '/', query: '?auth=login&next=world', target: '_top' }, 'ratings use the existing same-origin member entry');
+    assert.deepEqual(await page.locator('.rating-login-link').evaluate(link => ({ origin: link.origin, path: link.pathname, query: link.search, target: link.target })), { origin, path: '/', query: '?' + new URLSearchParams({auth:'login',next:'restaurants',restaurantId:combined.id}), target: '_top' }, 'signing in returns to the same restaurant for the rating');
     assert.match(await page.locator('.source-list').textContent(), /출처 확인일/);
     const actualYears = await page.locator('.source-year').allTextContents();
     combined.guides.forEach((guide, index) => {
@@ -341,7 +345,7 @@ async function fixture(browser, options = {}) {
     // An explicit retry of location permission keeps browsing usable after denial.
     await page.locator('#sort-order').selectOption('distance');
     await page.waitForFunction(() => document.querySelector('#location-status').textContent.includes('허용되지'));
-    assert.equal(await page.evaluate(() => window.fixtureLocationRequests), 1);
+    assert.equal(await page.evaluate(() => window.fixtureLocationRequests), 0, 'known denial provides a region fallback without another device request');
     assert.equal(await page.locator('#nearby').isDisabled(), false);
     await waitForCount(page, dataset.restaurants.length);
     assert.deepEqual(await visibleIds(page), ids(dataset.restaurants), 'location denial does not hide otherwise valid results');
