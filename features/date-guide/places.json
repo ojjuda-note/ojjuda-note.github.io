@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-03",
-  "coverageNote": "17개 시도의 카페와 상설 전시·체험 공간 55곳을 공식 관광·운영기관 자료로 확인했어요. 기존 맛집·축제 등록 장소와 이름·지역·주소를 대조해 겹치는 곳은 제외했어요. 좌표는 공식 관광 안내의 대표 위치이며, 입구나 주차장 위치와 다를 수 있어요. 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
+  "coverageNote": "17개 시도의 카페와 상설 전시·체험 공간 57곳을 공식 관광·운영기관 자료로 확인했어요. 기존 맛집·축제 등록 장소와 이름·지역·주소를 대조해 겹치는 곳은 제외했어요. 좌표는 공식 관광 안내의 대표 위치이며, 입구나 주차장 위치와 다를 수 있어요. 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -308,7 +308,7 @@
       "reservation": "unknown",
       "bookingNote": "예약 가능 여부는 매장에 확인해 주세요.",
       "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
-      "accessNote": "",
+      "accessNote": "공식 열린관광 안내에는 완만한 출입구 경사로, 자동문, 승강기와 수유실·아기의자가 있어요. 반려동물 동반은 불가하며 어린이는 보호자가 돌보는 공간으로 안내돼 있어요.",
       "parkingNote": "주차 가능, 주차요금 무료.",
       "parkingStatus": "available",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2c9ff84b-de68-4789-a4a9-89ba29ace25f",
@@ -318,7 +318,10 @@
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2c9ff84b-de68-4789-a4a9-89ba29ace25f",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceCheckedAt": "2026-12-03",
-      "status": "active"
+      "status": "active",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/food/detail.do?cotId=e8ee4632-89ac-4962-ab2e-a2c458c859d5"
+      ]
     },
     {
       "id": "date-miz-coffee-gunsan",
@@ -339,7 +342,7 @@
       "reservation": "unknown",
       "bookingNote": "예약 가능 여부는 매장에 확인해 주세요.",
       "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
-      "accessNote": "",
+      "accessNote": "근대문화 역사관 옆 목조 2층 건물이에요. 다다미방은 2층에 있으니 계단 이용이 어렵다면 방문 전에 층간 이동 방법과 이용 가능한 좌석을 문의해 주세요.",
       "parkingNote": "주차 가능. 요금과 이용 조건은 현장 안내를 확인해 주세요.",
       "parkingStatus": "available",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ded0bf17-a95f-498f-a412-9d639aef7cc7",
@@ -349,7 +352,23 @@
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ded0bf17-a95f-498f-a412-9d639aef7cc7",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceCheckedAt": "2026-12-03",
-      "status": "active"
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ded0bf17-a95f-498f-a412-9d639aef7cc7",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "ded0bf17-a95f-498f-a412-9d639aef7cc7",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ded0bf17-a95f-498f-a412-9d639aef7cc7"
+      ]
     },
     {
       "id": "date-moifin-yeosu",
@@ -370,7 +389,7 @@
       "reservation": "unknown",
       "bookingNote": "예약 가능 여부는 매장에 확인해 주세요.",
       "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
-      "accessNote": "",
+      "accessNote": "무슬목 해변 언덕의 매장이에요. 공식 열린관광 안내는 출입구까지 턱이 없고 수동문·의자식 테이블이 있다고 설명해요. 층간 이동 방법은 방문 전 매장에 확인해 주세요.",
       "parkingNote": "주차 가능. 요금과 이용 조건은 현장 안내를 확인해 주세요.",
       "parkingStatus": "available",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c0c8fda7-0a73-4e4c-a805-2467f924d114",
@@ -380,7 +399,10 @@
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c0c8fda7-0a73-4e4c-a805-2467f924d114",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceCheckedAt": "2026-12-03",
-      "status": "active"
+      "status": "active",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/food/detail.do?cotId=a7520352-3319-4e97-9a89-62cc38f807ee"
+      ]
     },
     {
       "id": "date-aden-gyeongju-bomun",
@@ -401,17 +423,21 @@
       "reservation": "unknown",
       "bookingNote": "예약 가능 여부는 매장에 확인해 주세요.",
       "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
-      "accessNote": "",
+      "accessNote": "보문관광단지 오리배 선착장 옆 호숫가 매장이에요. 경주시 관광 안내에 2층과 야외 테라스는 안전을 위해 노키즈존으로 운영된다고 명시돼 있어요.",
       "parkingNote": "주차 가능. 요금과 이용 조건은 현장 안내를 확인해 주세요.",
       "parkingStatus": "available",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ab6555bc-9883-4b01-b6d6-8cee149bd5b2",
       "parkingSourceCheckedAt": "2026-12-03",
-      "scheduleNote": "10:00~22:00, 주문 마감 21:30. 연중무휴.",
+      "scheduleNote": "한국관광공사 안내는 10:00~22:00, 마지막 주문 21:30이에요. 경주시 안내와 마감·명절 휴무가 달라 늦은 방문이나 명절에는 매장에 확인해 주세요.",
       "website": "https://www.instagram.com/aden_gyeongju/",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ab6555bc-9883-4b01-b6d6-8cee149bd5b2",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceCheckedAt": "2026-12-03",
-      "status": "active"
+      "status": "active",
+      "verificationSources": [
+        "https://www.gyeongju.go.kr/tour/page.do?area_uid=350&cmd=2&code_uid=1017&listType=&mnu_uid=4134&pageNo=2&sortKwd=&srchKwd=",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ab6555bc-9883-4b01-b6d6-8cee149bd5b2"
+      ]
     },
     {
       "id": "date-seoul-craft-museum",
@@ -431,13 +457,13 @@
       "indoor": true,
       "reservation": "walk-in",
       "bookingNote": "일반 전시는 예약 없이 관람할 수 있어요. 어린이박물관과 교육 프로그램은 별도 예약을 확인해 주세요.",
-      "priceNote": "일반 전시 관람 무료.",
-      "accessNote": "지하철 3호선 안국역 1번 출구 인근이에요.",
-      "parkingNote": "일반 관람객용 주차장이 없어요.",
+      "priceNote": "일반 관람은 무료이며 대관전시는 유료일 수 있어요.",
+      "accessNote": "안국역 1번 출구에서 약60m·도보1분으로 안내돼요. 안국역·서울공예박물관 정류장에서는 171·272·710·7025번 버스 접근을 안내해요.",
+      "parkingNote": "일반 관람객용 주차장은 없어요. 장애인 전용2면은 표지 부착 차량만2시간 이내 이용할 수 있고 예약은 받지 않아요. 주말에는 진입 방향을 공식 안내에서 확인해 주세요.",
       "parkingStatus": "unavailable",
       "parkingSourceUrl": "https://craftmuseum.seoul.go.kr/preview/visit",
       "parkingSourceCheckedAt": "2026-12-03",
-      "scheduleNote": "10:00~18:00. 월요일·1월 1일 휴관이며 공휴일 예외는 공식 안내를 확인해 주세요.",
+      "scheduleNote": "전시실10:00~18:00, 입장마감17:30. 월요일·1월1일 휴관하되 공휴일인 월요일은 일반 전시를 운영해요. 어린이박물관·아카이브실과 야간개관은 별도 안내를 확인해 주세요.",
       "website": "https://craftmuseum.seoul.go.kr/main",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4fe96029-fd94-4232-bb02-e22798f87dcc",
       "sourceName": "한국관광공사 대한민국 구석구석",
@@ -445,6 +471,35 @@
       "status": "active",
       "verificationSources": [
         "https://craftmuseum.seoul.go.kr/preview/visit"
+      ],
+      "transitAccess": [
+        {
+          "type": "subway",
+          "name": "안국역",
+          "station": "안국",
+          "lines": [
+            "서울3호선"
+          ],
+          "distanceM": 60,
+          "distanceIsStraightLine": false,
+          "walkMinutes": 1,
+          "note": "1번 출구에서 박물관까지 운영기관 안내 기준이에요.",
+          "sourceUrl": "https://craftmuseum.seoul.go.kr/preview/visit",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "type": "bus",
+          "name": "안국역·서울공예박물관",
+          "lines": [
+            "171",
+            "272",
+            "710",
+            "7025"
+          ],
+          "note": "덕성여중고 방향 정류장 안내예요. 실제 노선과 배차는 출발 전에 확인해 주세요.",
+          "sourceUrl": "https://craftmuseum.seoul.go.kr/preview/visit",
+          "sourceCheckedAt": "2026-12-03"
+        }
       ]
     },
     {
@@ -684,8 +739,8 @@
       "indoor": false,
       "reservation": "walk-in",
       "bookingNote": "온라인 예매와 현장 발권 모두 가능해요. 탑승 조건과 날씨에 따른 운영 여부를 확인해 주세요.",
-      "priceNote": "탑승 횟수별 유료. 패키지와 동반 탑승 요금은 공식 예매 안내를 확인해 주세요.",
-      "accessNote": "통영케이블카 맞은편에 있어요.",
+      "priceNote": "운영자 안내의 성인 루지3회·스카이라이드 묶음은34,000원이에요. 사진·추가 탑승이 포함된 상품은 가격이 다르므로 원하는 구성을 예매할 때 확인해 주세요.",
+      "accessNote": "운영자는 통영버스터미널에서 141번 버스를 타고 케이블카 승강장 쪽으로 접근하도록 안내해요. 정류장과 배차는 출발 전 실제 길찾기에서 확인해 주세요.",
       "parkingNote": "주차 가능. 요금과 이용 조건은 현장 안내를 확인해 주세요.",
       "parkingStatus": "available",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=46e6f364-c977-48df-9c74-dd82b6e88bc1",
@@ -699,7 +754,21 @@
       "verificationSources": [
         "https://tongyeong.skylineluge.kr/visiting-us/open-hours/",
         "https://tongyeong.skylineluge.kr/plan-your-visit/faqs/",
-        "https://tongyeong.skylineluge.kr/visiting-us/getting-here/"
+        "https://tongyeong.skylineluge.kr/visiting-us/getting-here/",
+        "https://tongyeong.skylineluge.kr/en/",
+        "https://tongyeong.skylineluge.kr/visiting-us/faqs/"
+      ],
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "케이블카 승강장",
+          "lines": [
+            "141"
+          ],
+          "note": "운영자 안내의 하차 위치이며 통영케이블카 맞은편에 있어요. 현재 노선과 배차는 길찾기에서 확인해 주세요.",
+          "sourceUrl": "https://tongyeong.skylineluge.kr/visiting-us/getting-here/",
+          "sourceCheckedAt": "2026-12-03"
+        }
       ]
     },
     {
@@ -852,13 +921,13 @@
         "실내전시"
       ],
       "indoor": true,
-      "reservation": "unknown",
-      "bookingNote": "예약 필요 여부는 공식 이용 안내를 확인해 주세요.",
-      "priceNote": "관람권 유료. 권종과 체험 포함 여부에 따라 요금이 달라요.",
-      "accessNote": "",
-      "parkingNote": "주차 가능. 요금과 이용 조건은 현장 안내를 확인해 주세요.",
+      "reservation": "walk-in",
+      "bookingNote": "운영자 안내는 별도 시간 예약 없이 현장 티켓 구매로 입장할 수 있다고 설명해요. 공식 홈페이지의 온라인 예매도 가능하며 증빙이 필요한 할인은 현장 구매 조건을 확인해 주세요.",
+      "priceNote": "성인 입장권19,000원, 입장권과 ARTE CAFE 묶음22,000원이에요. 청소년·어린이·지역민 할인과 출생연도 기준은 공식 안내를 확인해 주세요.",
+      "accessNote": "여수엑스포역 맞은편 디지털갤러리를 통해 국제관A동으로 이동한 뒤 엘리베이터로3층에 올라가요. 휠체어·유모차 대여와 물품 보관함을 안내하고 있어요.",
+      "parkingNote": "여수엑스포A동 지하주차장을 이용해요. 운영자 안내는10분당400원·하루 최대13,000원이며 현장 요금 변동을 확인해 주세요.",
       "parkingStatus": "available",
-      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e278f02e-0194-49d9-8cfd-ad8dabc57380",
+      "parkingSourceUrl": "https://kr.artemuseum.com/faq-yeosu",
       "parkingSourceCheckedAt": "2026-12-03",
       "scheduleNote": "10:00~18:00, 입장 마감 17:00. 연중무휴.",
       "website": "https://kr.artemuseum.com/YEOSU",
@@ -867,7 +936,8 @@
       "sourceCheckedAt": "2026-12-03",
       "status": "active",
       "verificationSources": [
-        "https://kr.artemuseum.com/YEOSU"
+        "https://kr.artemuseum.com/YEOSU",
+        "https://kr.artemuseum.com/faq-yeosu"
       ]
     },
     {
@@ -887,12 +957,12 @@
       ],
       "indoor": true,
       "reservation": "unknown",
-      "bookingNote": "예약 필요 여부는 공식 이용 안내를 확인해 주세요.",
-      "priceNote": "관람권 유료. 연령과 할인 대상별 요금은 공식 예매 안내를 확인해 주세요.",
-      "accessNote": "",
-      "parkingNote": "주차 가능, 주차요금 무료.",
+      "bookingNote": "공식 홈페이지에서 연결하는 온라인 예매를 이용할 수 있어요. 입장 가능 시간과 할인 증빙은 예매 안내에서 확인해 주세요.",
+      "priceNote": "일반 성인19,000원, 청소년14,000원, 어린이11,000원이에요. 출생연도별 구분과 제주도민·특별할인 증빙은 공식 안내를 확인해 주세요.",
+      "accessNote": "고성리 장만이동산 정류장에서 약950m·도보15분으로 안내돼요. 전시관은 어두운 몰입형 공간이며, 휠체어·유모차 대여는 매표소에 문의할 수 있어요.",
+      "parkingNote": "무료 주차예요. 입구 주차장이 만차이면 제2주차장(고성리2500-10)을 이용하도록 안내돼 있어요.",
       "parkingStatus": "available",
-      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a1b8c604-0c55-4127-ba19-86d8b36ec947",
+      "parkingSourceUrl": "https://www.deslumieres.co.kr/bunker/visit/way",
       "parkingSourceCheckedAt": "2026-12-03",
       "scheduleNote": "10:00~18:00, 입장 마감 17:30. 연중무휴이며 특별 운영일은 공지를 확인해 주세요.",
       "website": "https://www.deslumieres.co.kr/bunker",
@@ -902,7 +972,39 @@
       "status": "active",
       "verificationSources": [
         "https://deslumieres.co.kr/bunker/visit/exibition",
-        "https://www.deslumieres.co.kr/bunker/visit/way"
+        "https://www.deslumieres.co.kr/bunker/visit/way",
+        "https://www.deslumieres.co.kr/bunker/visit/exibition",
+        "https://www.deslumieres.co.kr/bunker/notice/qnaList"
+      ],
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "고성리 장만이동산",
+          "station": "장만이동산",
+          "lines": [
+            "211",
+            "212"
+          ],
+          "distanceM": 950,
+          "distanceIsStraightLine": false,
+          "walkMinutes": 15,
+          "note": "운영기관의 하차 후 접근 안내예요. 배차와 환승은 제주버스정보시스템에서 확인해 주세요.",
+          "sourceUrl": "https://www.deslumieres.co.kr/bunker/visit/way",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "type": "bus",
+          "name": "고성리 장만이동산",
+          "station": "장만이동산",
+          "lines": [
+            "721-2",
+            "721-3"
+          ],
+          "walkMinutes": 15,
+          "note": "운영자 자주 묻는 질문의 마을버스 접근 안내예요. 실제 노선과 배차는 제주버스정보시스템에서 확인해 주세요.",
+          "sourceUrl": "https://www.deslumieres.co.kr/bunker/notice/qnaList",
+          "sourceCheckedAt": "2026-12-03"
+        }
       ]
     },
     {
@@ -922,9 +1024,9 @@
       ],
       "indoor": true,
       "reservation": "unknown",
-      "bookingNote": "티코스 체험은 공식 예약 페이지에서 신청해 주세요. 일반 관람과 체험 프로그램은 이용 방식이 달라요.",
-      "priceNote": "티뮤지엄 일반 관람 무료. 차 음료와 체험 프로그램은 별도 유료예요.",
-      "accessNote": "",
+      "bookingNote": "티스톤의 프리미엄 티코스는 공식 예약 페이지에서 날짜와 회차를 선택해 주세요. 공식 체험시간은80분이며 일반 티뮤지엄 관람과 별도로 예약하는 프로그램이에요.",
+      "priceNote": "티뮤지엄 일반 관람은 무료예요. 프리미엄 티코스는1인60,000원으로 안내되며 음료와 다른 체험은 별도예요. 최종 금액은 예약할 때 확인해 주세요.",
+      "accessNote": "프리미엄 티코스에는 가든 투어가 포함돼요. 기상 악화 때는 해당 구간을 실내 미디어아트 감상으로 바꿀 수 있다고 안내해요.",
       "parkingNote": "주차 가능, 주차요금 무료.",
       "parkingStatus": "available",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a549bc1c-c57c-4db8-a7cb-3bb13f836265",
@@ -2497,6 +2599,117 @@
       },
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03acfcb2-105e-425b-bc91-5c6bef309700",
       "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-heyri-ceramic-school",
+      "name": "헤이리 도자기체험학교",
+      "category": "unique",
+      "region": "경기",
+      "city": "파주시",
+      "address": "경기도 파주시 탄현면 헤이리마을길 93-75 더스텝 B동 1층",
+      "summary": "물레로 그릇을 빚거나 머그컵에 그림을 그리며 함께 쓸 도자기를 만드는 공간이에요. 작품은 건조와 가마 작업을 거쳐 나중에 배송돼요.",
+      "tags": [
+        "도자기",
+        "물레체험",
+        "만들기",
+        "실내데이트"
+      ],
+      "indoor": true,
+      "suggestedStayMinutes": 90,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용시간과 다를 수 있어요.",
+      "sourceUrl": "https://www.ceramicschool.co.kr/program/fp.php",
+      "sourceName": "헤이리 도자기체험학교 공식 안내",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "transitAccess": [],
+      "lat": 37.7891,
+      "lng": 126.6983,
+      "coordinateSource": {
+        "url": "https://www.ceramicschool.co.kr/about/location.php",
+        "method": "official-structured-location",
+        "checkedAt": "2026-12-03",
+        "note": "운영자가 안내한 더스텝 건물의 대표 위치예요. B동 1층 체험학교로 이동해 주세요.",
+        "evidenceFields": [
+          "LocalBusiness.geo.latitude",
+          "LocalBusiness.geo.longitude",
+          "LocalBusiness.address"
+        ]
+      },
+      "reservation": "required",
+      "bookingNote": "물레 체험은 사전 예약이 필요해요. 공식 개인 예약 페이지에서 날짜·시간·인원·프로그램을 선택해 주세요. 주말·공휴일 페인팅은 현장 신청도 가능하지만 예약자가 우선이에요. 완성품은 당일 수령이 어렵고 약 30일 후 배송 안내입니다.",
+      "priceNote": "물레+머그컵 페인팅 37,000원, 물레+접시 페인팅 39,000원부터, 캐릭터 접시 40,000원. 동일 수령지 묶음 배송비 4,000원은 별도예요. 선택 프로그램의 최종 금액을 예약할 때 확인해 주세요.",
+      "scheduleNote": "화~일 10:00~17:00, 월요일 휴관. 월요일이 법정 공휴일이면 운영한다고 안내해요. 체험은 예약한 시작 시간을 따라 주세요.",
+      "accessNote": "헤이리 더스텝 B동 1층이에요. B동 지하주차장에서 엘리베이터로 연결돼요.",
+      "parkingStatus": "available",
+      "parkingNote": "11인승 미만 체험 고객 차량은 B동 지하주차장을 무료로 이용할 수 있다고 안내해요.",
+      "parkingSourceUrl": "https://www.ceramicschool.co.kr/about/location.php",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "website": "https://www.ceramicschool.co.kr/",
+      "verificationSources": [
+        "https://www.ceramicschool.co.kr/program/fp.php",
+        "https://www.ceramicschool.co.kr/about/faq.php",
+        "https://www.ceramicschool.co.kr/about/location.php"
+      ]
+    },
+    {
+      "id": "date-daebudo-glass-island",
+      "name": "유리섬박물관",
+      "category": "unique",
+      "region": "경기",
+      "city": "안산시",
+      "address": "경기도 안산시 단원구 부흥로 254",
+      "summary": "유리 조형물과 제작 시연을 보고 유리공예를 직접 체험하는 공간이에요. 블로잉·램프워킹·글라스페인팅 등 당일 가능한 프로그램을 골라 둘만의 작품을 만들어 보세요.",
+      "tags": [
+        "유리공예",
+        "만들기",
+        "제작시연",
+        "실내외"
+      ],
+      "indoor": false,
+      "suggestedStayMinutes": 120,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용시간과 다를 수 있어요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=15470277-6936-431f-b9e1-077a3c9496a0",
+      "sourceName": "한국관광공사 열린관광·안산시 문화관광",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "transitAccess": [],
+      "lat": 37.21975460360186,
+      "lng": 126.60241910289947,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7ab9e428-99af-443e-995f-f6f52723db07",
+        "method": "official-map",
+        "checkedAt": "2026-12-03",
+        "note": "박물관 대표 위치예요. 체험장과 야외공원 출입은 현장 안내를 따라 주세요.",
+        "request": {
+          "url": "https://korean.visitkorea.or.kr/call",
+          "method": "POST",
+          "cmd": "TOUR_CONTENT_BODY_DETAIL",
+          "cotId": "7ab9e428-99af-443e-995f-f6f52723db07"
+        },
+        "evidenceFields": [
+          "body.detail.mapY (latitude)",
+          "body.detail.mapX (longitude)",
+          "body.detail.contentStatus=2"
+        ]
+      },
+      "reservation": "walk-in",
+      "bookingNote": "공공 바다여행 안내는 소수 인원 체험을 현장 신청으로 소개해요. 방문 전 032-885-6262로 둘이 참여할 수 있는 프로그램·시작 시간·체험 요금을 확인해 주세요. 단체는 사전 예약 안내가 따로 있어요.",
+      "priceNote": "한국관광공사 최신 안내의 일반 입장료는 성인 12,000원, 청소년 11,000원, 초등학생 10,000원, 24개월~7세 8,000원이에요. 공예 체험 요금과 포함 범위는 별도로 확인해 주세요.",
+      "scheduleNote": "09:30~18:00, 매표 마감 16:30, 월요일 휴관으로 안내돼 있어요. 공예 시연·체험은 별도 시간표를 확인해 주세요.",
+      "accessNote": "실내 전시·체험장과 야외 조각공원으로 구성돼 있어요. 공식 열린관광 안내에 출입 경사로와 엘리베이터가 표시돼 있어요.",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광 안내에 주차 가능으로 표시돼 있어요. 주차 요금과 체험객 조건은 방문 전에 확인해 주세요.",
+      "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=15470277-6936-431f-b9e1-077a3c9496a0",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "website": "https://www.glassisland.co.kr/",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=15470277-6936-431f-b9e1-077a3c9496a0",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7ab9e428-99af-443e-995f-f6f52723db07",
+        "https://www.ansan.go.kr/tourinfo/common/cntnts/selectContents.do?cntnts_id=C0002029",
+        "https://badaon.or.kr/seantour_map/travel/destination/detail.do?destId=FCID111426"
+      ]
     }
   ]
 }

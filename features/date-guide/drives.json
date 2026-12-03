@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-03",
-  "coverageNote": "강원·인천·충북·충남·전북·경남·부산·제주의 드라이브 코스 8곳을 담았어요. 공식 소개가 있는 길에서 풍경·문화 방문지를 골랐으며, 도로의 전체 구간을 뜻하지는 않아요.",
+  "coverageNote": "부산·인천·경기·강원·충북·충남·전북·전남·경남·제주의 드라이브 코스 10곳을 담았어요. 공식 소개가 있는 길에서 풍경·문화 방문지를 골랐으며, 도로의 전체 구간을 뜻하지는 않아요.",
   "coordinateNote": "방문지 좌표는 한국관광공사 공식 장소 상세의 지도 좌표 또는 비짓제주 공식 페이지의 좌표로 확인했어요. 주차장 입구나 실제 주행 경로를 뜻하지는 않아요.",
   "drives": [
     {
@@ -355,6 +355,235 @@
         }
       ],
       "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요."
+    },
+    {
+      "id": "drive-ansan-sihwa-daebu",
+      "name": "안산 시화방조제·대부황금로",
+      "category": "drive",
+      "region": "경기",
+      "city": "안산시",
+      "address": "경기도 안산시 단원구 대부황금로 1927",
+      "lat": 37.3117990995094,
+      "lng": 126.606998167454,
+      "summary": "시화방조제의 조력공원에서 쉬고 대부황금로를 따라 탄도항으로 향하는 바다 드라이브예요. 포구 앞 누에섬과 풍력발전기를 바라보며 마무리할 수 있어요.",
+      "tags": [
+        "방조제",
+        "해안도로",
+        "포구",
+        "노을"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "방문 시설의 예약 조건은 각 공식 안내에서 확인해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=dc38b3af-42ad-4bc7-9633-6eb234ffe62d",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "route": [
+        {
+          "name": "시화나래조력공원",
+          "address": "경기도 안산시 단원구 대부황금로 1927",
+          "lat": 37.3117990995094,
+          "lng": 126.606998167454,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0c840043-c121-40bd-bb94-b46c863e5ffb",
+          "coordinateSource": {
+            "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0c840043-c121-40bd-bb94-b46c863e5ffb",
+            "method": "official-map",
+            "checkedAt": "2026-12-03",
+            "note": "방문 시설의 대표 위치예요. 차량은 인근 지정 주차장에 세운 뒤 이동해 주세요.",
+            "request": {
+              "url": "https://korean.visitkorea.or.kr/call",
+              "method": "POST",
+              "cmd": "TOUR_CONTENT_BODY_DETAIL",
+              "cotId": "0c840043-c121-40bd-bb94-b46c863e5ffb"
+            },
+            "evidenceFields": [
+              "body.detail.mapY (latitude)",
+              "body.detail.mapX (longitude)",
+              "body.detail.contentStatus=2"
+            ]
+          }
+        },
+        {
+          "name": "탄도선착장",
+          "address": "경기도 안산시 단원구 대부황금로 5-20",
+          "lat": 37.1905,
+          "lng": 126.6457,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7e3807b8-f4c2-4603-9038-383ac922fccc",
+          "coordinateSource": {
+            "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7e3807b8-f4c2-4603-9038-383ac922fccc",
+            "method": "official-map",
+            "checkedAt": "2026-12-03",
+            "note": "방문 시설의 대표 위치예요. 차량은 인근 지정 주차장에 세운 뒤 이동해 주세요.",
+            "request": {
+              "url": "https://korean.visitkorea.or.kr/call",
+              "method": "POST",
+              "cmd": "TOUR_CONTENT_BODY_DETAIL",
+              "cotId": "7e3807b8-f4c2-4603-9038-383ac922fccc"
+            },
+            "evidenceFields": [
+              "body.detail.mapY (latitude)",
+              "body.detail.mapX (longitude)",
+              "body.detail.contentStatus=2"
+            ]
+          }
+        }
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0c840043-c121-40bd-bb94-b46c863e5ffb",
+        "method": "official-map",
+        "checkedAt": "2026-12-03",
+        "note": "방문 시설의 대표 위치예요. 차량은 인근 지정 주차장에 세운 뒤 이동해 주세요.",
+        "request": {
+          "url": "https://korean.visitkorea.or.kr/call",
+          "method": "POST",
+          "cmd": "TOUR_CONTENT_BODY_DETAIL",
+          "cotId": "0c840043-c121-40bd-bb94-b46c863e5ffb"
+        },
+        "evidenceFields": [
+          "body.detail.mapY (latitude)",
+          "body.detail.mapX (longitude)",
+          "body.detail.contentStatus=2"
+        ]
+      },
+      "routeNote": "공식 소개 길에서 고른 방문지의 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요.",
+      "priceNote": "공원·전망대·주차장 등 방문 시설의 요금과 이용 범위는 각각 확인해 주세요.",
+      "scheduleNote": "시화나래조력공원과 탄도선착장은 관광공사 안내상 상시 개방이에요. 조력문화관·달전망대 등 실내 시설은 별도 운영시간을 확인해 주세요.",
+      "accessNote": "시화나래조력공원→탄도선착장 순서예요. 탄도항에서 누에섬으로 나가는 바닷길은 물때에 영향을 받는 도보 구간이므로 현장 통제와 물때를 확인해 주세요.",
+      "parkingStatus": "available",
+      "parkingNote": "K-water가 시화나래 주차장을 안내하며 제3주차장은 1·2주차장 만차 때 개방해요. 탄도선착장도 공식 관광 안내상 주차 가능으로 표시돼 있어요. 각 지점 요금은 확인이 필요해요.",
+      "parkingSourceUrl": "https://www.kwater.or.kr/website/tlight/sub03_01.do",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=dc38b3af-42ad-4bc7-9633-6eb234ffe62d",
+        "https://www.kwater.or.kr/website/tlight/sub03_01.do",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0c840043-c121-40bd-bb94-b46c863e5ffb",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7e3807b8-f4c2-4603-9038-383ac922fccc"
+      ]
+    },
+    {
+      "id": "drive-yeonggwang-baeksu-coast",
+      "name": "영광 백수해안도로",
+      "category": "drive",
+      "region": "전남",
+      "city": "영광군",
+      "address": "전남광주통합특별시 영광군 백수읍 해안로 1369",
+      "lat": 35.362913,
+      "lng": 126.414039,
+      "summary": "모래미해변에서 시작해 노을전시관과 바다 위 전망대에 정차하는 해안 드라이브예요. 백수해안도로의 바위 해안과 서해 풍경을 보고 잠시 걸을 수 있어요.",
+      "tags": [
+        "해안도로",
+        "서해",
+        "노을",
+        "전망대"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "방문 시설의 예약 조건은 각 공식 안내에서 확인해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=94beab97-165b-47ed-8b0e-08d517cd86b1",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "route": [
+        {
+          "name": "모래미해수욕장",
+          "address": "전남광주통합특별시 영광군 백수읍 해안로 1369",
+          "lat": 35.362913,
+          "lng": 126.414039,
+          "sourceUrl": "https://www.badaon.or.kr/seantour_map/travel/destination/detail.do?destId=DEST000911",
+          "coordinateSource": {
+            "url": "https://www.badaon.or.kr/seantour_map/travel/destination/detail.do?destId=DEST000911",
+            "method": "official-map",
+            "checkedAt": "2026-12-03",
+            "note": "모래미해수욕장 대표 위치예요. 해안로의 지정 주차 공간에서 내려 해변으로 이동해 주세요.",
+            "evidenceFields": [
+              "var lat",
+              "var lon",
+              "DEST000911 map marker",
+              "address=해안로 1369"
+            ]
+          }
+        },
+        {
+          "name": "영광노을전시관",
+          "address": "전남광주통합특별시 영광군 백수읍 해안로 957",
+          "lat": 35.3536701447156,
+          "lng": 126.389281670451,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9526adf0-3ae8-4b87-bb80-20f4ff550c06",
+          "coordinateSource": {
+            "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9526adf0-3ae8-4b87-bb80-20f4ff550c06",
+            "method": "official-map",
+            "checkedAt": "2026-12-03",
+            "note": "방문 시설의 대표 위치예요. 차량은 인근 지정 주차장에 세운 뒤 이동해 주세요.",
+            "request": {
+              "url": "https://korean.visitkorea.or.kr/call",
+              "method": "POST",
+              "cmd": "TOUR_CONTENT_BODY_DETAIL",
+              "cotId": "9526adf0-3ae8-4b87-bb80-20f4ff550c06"
+            },
+            "evidenceFields": [
+              "body.detail.mapY (latitude)",
+              "body.detail.mapX (longitude)",
+              "body.detail.contentStatus=2"
+            ]
+          }
+        },
+        {
+          "name": "백수해안도로 노을전망대",
+          "address": "전남광주통합특별시 영광군 백수읍 대신리",
+          "lat": 35.3485984971054,
+          "lng": 126.387498633015,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6da87204-d482-4186-b988-79488df86290",
+          "coordinateSource": {
+            "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6da87204-d482-4186-b988-79488df86290",
+            "method": "official-map",
+            "checkedAt": "2026-12-03",
+            "note": "방문 시설의 대표 위치예요. 차량은 인근 지정 주차장에 세운 뒤 이동해 주세요.",
+            "request": {
+              "url": "https://korean.visitkorea.or.kr/call",
+              "method": "POST",
+              "cmd": "TOUR_CONTENT_BODY_DETAIL",
+              "cotId": "6da87204-d482-4186-b988-79488df86290"
+            },
+            "evidenceFields": [
+              "body.detail.mapY (latitude)",
+              "body.detail.mapX (longitude)",
+              "body.detail.contentStatus=2"
+            ]
+          }
+        }
+      ],
+      "coordinateSource": {
+        "url": "https://www.badaon.or.kr/seantour_map/travel/destination/detail.do?destId=DEST000911",
+        "method": "official-map",
+        "checkedAt": "2026-12-03",
+        "note": "모래미해수욕장 대표 위치예요. 해안로의 지정 주차 공간에서 내려 해변으로 이동해 주세요.",
+        "evidenceFields": [
+          "var lat",
+          "var lon",
+          "DEST000911 map marker",
+          "address=해안로 1369"
+        ]
+      },
+      "routeNote": "공식 소개 길에서 고른 방문지의 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요.",
+      "priceNote": "노을전시관 일반 관람은 무료로 안내돼 있어요. 별도 체험과 방문지 주차 요금은 현장 안내를 확인해 주세요.",
+      "scheduleNote": "노을전망대는 상시 개방 안내예요. 노을전시관은 3~10월 10:00~18:00, 11~2월 10:00~17:00이며 6~8월 토·공휴일은 19:00까지 연장해요. 월요일(휴일이면 다음날), 1월1일, 설날·추석 휴관이에요.",
+      "accessNote": "공식 소개에 나온 해안길에서 모래미해수욕장→영광노을전시관→백수해안도로 노을전망대를 정차지로 골랐어요. 해안 데크와 스카이워크는 주차 후 걸어서 이동하는 구간이에요.",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광 안내에 노을전시관과 노을전망대 주차장이 안내돼 있어요. 해안도로에서는 지정 주차장을 이용하고 요금·통제는 현장에서 확인해 주세요.",
+      "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=47d7b70b-0958-479c-8664-c210e19c047c",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=94beab97-165b-47ed-8b0e-08d517cd86b1",
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=75a1d372-2b88-49b9-aa29-202d24b15958",
+        "https://www.badaon.or.kr/seantour_map/travel/destination/detail.do?destId=DEST000911",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9526adf0-3ae8-4b87-bb80-20f4ff550c06",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6da87204-d482-4186-b988-79488df86290",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=47d7b70b-0958-479c-8664-c210e19c047c",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=6636ee39-1d36-4496-babd-f45d632ec54e"
+      ]
     }
   ]
 }
