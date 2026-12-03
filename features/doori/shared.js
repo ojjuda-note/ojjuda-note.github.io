@@ -1,4 +1,4 @@
-// Shared accounts use an app-specific session. The offline notebook keeps its own storage.
+// Legacy account transport. auth.js bridges the shared Ojjuda session; offline notes stay separate.
 const dooriService = 'https://ziezbdjofcugznowiuda.supabase.co'.replace(/\/$/, '');
 const dooriPublicKey = 'sb_publishable_iUpPUBr2HlJr9LhDRVtB0Q_toJUMazo';
 const dooriSessionKey = 'doori.account.v1';
@@ -226,6 +226,7 @@ async function dooriRPC(action,payload = {},context = null,route = dooriSpacesRo
   catch (error) {
     if (changed()) throw error;
     if (error.status === 403 && error.authCode === '42501' && /로그인/.test(error.message)) {
+      if (typeof dooriInvalidateSharedSession === 'function') await dooriInvalidateSharedSession();
       dooriStore(null); dooriActiveId = null; dooriClearDisplay();
       throw dooriFailure('다시 로그인해 주세요.',401);
     }
@@ -254,7 +255,7 @@ api = async function(path, data = {}) {
       email:data.email.trim(),password:data.password
     });
     if (attempt !== dooriAuthAttempt) throw dooriFailure('로그인 요청이 변경됐어요.');
-    dooriAcceptLogin(result);
+    await dooriAcceptLogin(result);
     return dooriRPC('state',{},dooriContext());
   }
   if (path === 'logout') {
@@ -381,7 +382,7 @@ async function dooriHandleAuthReturn() {
   try {
     const result = await dooriRequest('/auth/v1/token?grant_type=pkce',{auth_code:code,code_verifier:pending.verifier});
     if (attempt !== dooriAuthAttempt || dooriGetSession()) return;
-    dooriAcceptLogin(result);
+    await dooriAcceptLogin(result);
     try { localStorage.removeItem(dooriVerifierKey); } catch {}
     apply(await api('state')); render(); account();
   } catch { toast('이메일 인증 후 가입한 이메일로 로그인해 주세요.'); }
@@ -582,6 +583,7 @@ window.addEventListener('pageshow',() => {
 });
 // A restored login must resolve before sample forms can open under that identity.
 document.addEventListener('click',event => {
+  if (typeof dooriResumeAfterAuth === 'function' && dooriResumeAfterAuth(event)) return;
   if (!remote.enabled || !dooriGetSession() || remote.user || event.target.closest('#dooriReconnect') ||
       !event.target.closest('[data-action],[data-page],#left,#right')) return;
   event.preventDefault(); event.stopImmediatePropagation();

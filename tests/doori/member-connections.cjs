@@ -198,9 +198,9 @@ test('decline and cancel update only request UI without creating a room',async()
   try{
     await h.signed();await openMembers(h,true);
     await click(h,'[data-member-action="decline"]');assert.equal(h.count('decline'),1);
-    assert(h.$('#dooriMemberRequests').textContent.includes('받은 신청이 없어요.'));
+    assert(h.$('#dooriMemberRequests').textContent.includes('받은 요청이 없어요.'));
     await click(h,'[data-member-action="cancel"]');assert.equal(h.count('cancel'),1);
-    assert(h.$('#dooriMemberRequests').textContent.includes('보낸 신청이 없어요.'));
+    assert(h.$('#dooriMemberRequests').textContent.includes('보낸 요청이 없어요.'));
     assert.equal(h.run('remote.pair'),null);assert.equal(h.count('accept'),0);h.assertNoErrors();
   }finally{h.close();}
 });
@@ -254,10 +254,10 @@ test('a failed refresh started before cancellation cannot overwrite the newer su
     await h.signed();await openMembers(h,true);h.hold('member:requests');h.fail('requests',[503]);
     const pending=h.run('dooriRefreshMemberRequests(true)');await settle();
     await click(h,'[data-member-action="cancel"]');assert.equal(h.count('cancel'),1);
-    assert(h.$('#dooriMemberRequests').textContent.includes('보낸 신청이 없어요.'));
+    assert(h.$('#dooriMemberRequests').textContent.includes('보낸 요청이 없어요.'));
     h.release('member:requests');await pending;await settle();
     assert.equal(h.$('#dooriMemberRequestStatus').textContent,'','old failed refresh must not add an error after a newer success');
-    assert(h.$('#dooriMemberRequests').textContent.includes('보낸 신청이 없어요.'));
+    assert(h.$('#dooriMemberRequests').textContent.includes('보낸 요청이 없어요.'));
     assert.match(h.$('#dooriMemberActionStatus').textContent,/취소했어요/);h.assertNoErrors();
   }finally{h.close();}
 });
