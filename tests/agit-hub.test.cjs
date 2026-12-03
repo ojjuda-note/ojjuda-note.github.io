@@ -43,7 +43,7 @@ test('real visits and all five missions persist independently of game preview',a
   const world=fs.readFileSync(path.join(__dirname,'../world.html'),'utf8');
   const progressStart=world.indexOf('function isAgitMember(');
   const actionEnd=world.indexOf("document.addEventListener('keydown'",world.indexOf("sr['agit-solve']"));
-  const renderStart=world.indexOf('function AgitHub('),renderEnd=world.indexOf('function M(',renderStart);
+  const renderStart=world.indexOf('let agitHomeGreeting='),renderEnd=world.indexOf('function M(',renderStart);
   const parkStart=world.indexOf('var worldParkNotes='),parkEnd=world.indexOf('var worldPlaceArt=',parkStart);
   assert.ok(progressStart>=0&&actionEnd>progressStart&&renderStart>=0&&renderEnd>renderStart&&parkStart>=0&&parkEnd>parkStart);
   const today='2026-11-13',priorDays=['2026-11-10','2026-11-11','2026-11-12'];

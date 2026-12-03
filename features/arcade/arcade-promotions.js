@@ -19,22 +19,27 @@
  const keyOf = button => canonical(button.dataset.act === 'matgo-open'?'matgo':button.dataset.v);
  const month = 30*24*60*60*1000, ttl = 5*60*1000, minReadInterval = 60000;
  let counts = new Map(), received = 0, attempted = 0, serverTime = 0, client, pending, queued = false;
- let recordsChanged = false;
+ let recordsChanged = false, menuCounts = null, menuTime = 0;
  const now = () => serverTime ? serverTime + Math.max(0,Date.now()-received) : Date.now();
  function apply() {
   queued = false;
-  for (const list of document.querySelectorAll('[data-arcade-games]')) {
+  const lists = document.querySelectorAll('[data-arcade-games]');
+  if (!lists.length) { menuCounts=null; return; }
+  // Freeze ordering for this visit. Badges can still reflect a newer server response.
+  if (!menuCounts) { menuCounts=counts; menuTime=now(); }
+  for (const list of lists) {
    const allButtons = [...list.children].filter(el => el.matches('.gbtn'));
    for (let i=0;i<allButtons.length;i++) if (!allButtons[i].dataset.arcadeOrder) allButtons[i].dataset.arcadeOrder=String(i+1);
    const buttons = allButtons.filter(b=>!b.hidden&&getComputedStyle(b).display!=='none'&&getComputedStyle(b).visibility!=='hidden');
    const original = button => Number(button.dataset.arcadeOrder);
    const current = now();
-   const fresh = key => { const date=Date.parse(releases[key]);return Number.isFinite(date)&&date<=current&&current-date<month; };
+   const fresh = (key,at=current) => { const date=Date.parse(releases[key]);return Number.isFinite(date)&&date<=at&&at-date<month; };
    const designated = list.dataset.arcadeGames === 'adult';
-   const popular = designated
+   const topGames = (plays,at) => designated
     ? adultPopular.map(key=>buttons.find(button=>keyOf(button)===key)).filter(Boolean)
-    : buttons.filter(b => !fresh(keyOf(b))&&(counts.get(keyOf(b))||0)>0).sort((a,b)=>(counts.get(keyOf(b))||0)-(counts.get(keyOf(a))||0)||original(a)-original(b)).slice(0,3);
-   const rank = new Map(popular.map((button,i)=>[keyOf(button),i+1]));
+    : buttons.filter(b => !fresh(keyOf(b),at)&&(plays.get(keyOf(b))||0)>0).sort((a,b)=>(plays.get(keyOf(b))||0)-(plays.get(keyOf(a))||0)||original(a)-original(b)).slice(0,3);
+   const ranking = (plays,at) => new Map(topGames(plays,at).map((button,i)=>[keyOf(button),i+1]));
+   const rank = ranking(counts,current), entryRank = ranking(menuCounts,menuTime);
    for (const button of allButtons) {
     const key=keyOf(button), place=rank.get(key), isNew=!place&&fresh(key), signature=`${designated?'adult':'records'}:${place||0}:${isNew}`;
     if (button.dataset.arcadeBadge === signature) continue;
@@ -52,10 +57,10 @@
     if (labels.length) button.setAttribute('aria-description',labels.join('. ')); else button.removeAttribute('aria-description');
    }
    const order=buttons.slice().sort((a,b)=>{
-    const x=keyOf(a),y=keyOf(b),ra=rank.get(x),rb=rank.get(y);
+    const x=keyOf(a),y=keyOf(b),ra=entryRank.get(x),rb=entryRank.get(y);
     if (ra || rb) return (ra||99)-(rb||99);
-    if (fresh(x)!==fresh(y)) return fresh(x)?-1:1;
-    if (fresh(x)) return Date.parse(releases[y])-Date.parse(releases[x])||original(a)-original(b);
+    if (fresh(x,menuTime)!==fresh(y,menuTime)) return fresh(x,menuTime)?-1:1;
+    if (fresh(x,menuTime)) return Date.parse(releases[y])-Date.parse(releases[x])||original(a)-original(b);
     return original(a)-original(b);
    });
    if (order.some((button,i)=>button!==buttons[i])) {
@@ -97,7 +102,7 @@
     if (error || !Array.isArray(data?.games) || !Number.isFinite(Date.parse(data.generated_at))) throw Error('unavailable');
     counts=new Map(data.games.filter(row=>typeof row.game==='string'&&Number.isSafeInteger(row.plays)&&row.plays>=0).map(row=>[canonical(row.game),row.plays]));
     received=Date.now();serverTime=Date.parse(data.generated_at);apply();
-   } catch { recordsChanged=true; if (received && Date.now()-received>3*ttl) { counts.clear();apply(); } }
+   } catch { recordsChanged=true; if (received && Date.now()-received>3*ttl) { counts=new Map();apply(); } }
    finally { clearTimeout(timeout); }
  }
  window.OjjudaArcadePromotions=Object.freeze({refresh});

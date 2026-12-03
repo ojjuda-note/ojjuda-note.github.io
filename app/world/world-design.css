@@ -99,3 +99,4 @@ button,input,select,textarea{font-family:inherit}button,a{-webkit-tap-highlight-
 .agit-invite-options .btn { min-height:44px; }
 :root .topbar.ojjuda-service-header .nn-bell,
 :root .topbar.ojjuda-service-header .ojjuda-service-beta { min-width:44px; min-height:44px; }
+.agit-hero .agit-my-groups { min-height:44px; margin-top:8px; }

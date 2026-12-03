@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-function mount(root=document){
+function mount(root=document,options={}){
 const integrated=root!==document, visible=()=>!integrated||!root.host.hidden;
 const lifetime=new AbortController();
 const listen=(target,type,fn)=>target.addEventListener(type,fn,{signal:lifetime.signal});
@@ -74,7 +74,7 @@ const dateOptions={timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'sho
 const dayFormat=new Intl.DateTimeFormat('ko-KR',dateOptions);
 const timeFormat=new Intl.DateTimeFormat('ko-KR',{...dateOptions,hour:'2-digit',minute:'2-digit'});
 const dateText=(v,all=false)=>(all?dayFormat:timeFormat).format(new Date(v));
-let client,user,rooms=[],posts=[],directory=[],directoryQuery='',directoryDraft='',directorySort='activity',onlyMine=false,directoryHasMore=false,roomId=null,view='list',filter='all',query='',queryDraft='',date='',month=today().slice(0,7),more=false,epoch=0,loading=false,observer,toastTimer,authEpoch=0,navigationRun=0,directoryLoading=false,refreshRequest=null,mutationRun=0,mutating=0,invitationRun=0;
+let client,user,rooms=[],posts=[],directory=[],directoryQuery='',directoryDraft='',directorySort='activity',onlyMine=options.onlyMine===true,directoryHasMore=false,roomId=null,view='list',filter='all',query='',queryDraft='',date='',month=today().slice(0,7),more=false,epoch=0,loading=false,observer,toastTimer,authEpoch=0,navigationRun=0,directoryLoading=false,refreshRequest=null,mutationRun=0,mutating=0,invitationRun=0;
 const reads=new Map(),signatures=new WeakMap();let renderedRoomId=null;
 const mediaCache=new Map(),mediaPending=new Map(),mediaQueue=[];
 let mediaBytes=0,mediaActive=0,mediaGeneration=0;
@@ -340,8 +340,8 @@ async function loadFeed(append=false,{quiet=false}={}){
   const firstPage=!append&&!signatures.has(box)&&view==='list'&&!navigator.connection?.saveData;
   more=data.length>40;const incoming=data.slice(0,40),next=append?[...new Map([...posts,...incoming].map(p=>[p.id,p])).values()]:incoming;
   if(append){const ids=new Set(posts.map(p=>p.id));box.insertAdjacentHTML('beforeend',incoming.filter(p=>!ids.has(p.id)).map(postCard).join(''));}
-  else if(signatures.get(box)!==JSON.stringify(next)+(next.length?'':date?'dated':'all')){clearMedia();box.innerHTML=next.map(postCard).join('')||`<div class="empty"><strong>${date?'이 날짜의 기록이 없어요.':'아직 올라온 기록이 없어요.'}</strong></div>`;}
-  posts=next;signatures.set(box,JSON.stringify(posts)+(posts.length?'':date?'dated':'all'));if(days)renderCalendar(days);$('#load-more').hidden=!more;
+  else if(signatures.get(box)!==JSON.stringify(next)+(next.length?'':query?'search':date?'dated':'all')){clearMedia();box.innerHTML=next.map(postCard).join('')||`<div class="empty"><strong>${query?'검색한 글이나 일정이 없어요.':date?'이 날짜의 기록이 없어요.':'아직 올라온 기록이 없어요.'}</strong></div>`;}
+  posts=next;signatures.set(box,JSON.stringify(posts)+(posts.length?'':query?'search':date?'dated':'all'));if(days)renderCalendar(days);$('#load-more').hidden=!more;
   $('#result-caption').textContent=date?`${date.replaceAll('-','.')}의 기록 · 최근 올린 순서`:'최근 올린 순서';$('[data-action=clear-date]').hidden=!date;
   if(firstPage&&next[0]){
    // The leading thumbnails can start before the browser delivers intersections.
@@ -954,6 +954,11 @@ return {
  suspend(){coverRoom();},
  resume(){if(accessStatus)void checkRoomAccess();},
  roomHash:()=>user&&currentRoom()?'#room='+roomId:'',
+ async openMine(){
+  await ready;
+  if(!user||!visible()||lifetime.signal.aborted||onlyMine&&!roomId&&!directoryQuery&&!directoryDraft)return;
+  onlyMine=true;directoryQuery=directoryDraft='';directory=[];directoryHasMore=false;route();
+ },
  async openRoom(id){await ready;if(user&&visible()&&!lifetime.signal.aborted)await openNotificationRoom(id);},
  invite(){
   const room=currentRoom();

@@ -15,8 +15,8 @@ const button=(game)=>`<button class="gbtn" ${game==='matgo'?'data-act="matgo-ope
  const card=key=>w.document.querySelector(`[data-v="${key}"]`),badge=key=>card(key).querySelector('.arcade-badge')?.textContent;
  try{
   w.eval(script);await delay();await delay();
-  assert.deepEqual(keys('solo'),['runner','screw','mole','sacheonseong','saetbyeol','stacker','spot']);
-  assert.deepEqual(keys('multi'),['billiards','janggi','chess','bang','tank','tour','ttang']);
+  assert.deepEqual(keys('solo'),['sacheonseong','saetbyeol','mole','runner','stacker','screw','spot']);
+  assert.deepEqual(keys('multi'),['bang','tank','tour','ttang','janggi','chess','billiards']);
   assert.equal(badge('saetbyeol'),'신규');assert.equal(badge('bang'),'신규');
   assert.equal(card('bang').querySelectorAll('.arcade-badge').length,1,'new games never overlap with popularity');
   assert.equal(badge('runner'),'인기');assert.equal(badge('screw'),'인기');assert.equal(badge('mole'),'인기');
@@ -26,9 +26,9 @@ const button=(game)=>`<button class="gbtn" ${game==='matgo'?'data-act="matgo-ope
   assert.equal(w.document.querySelector('[data-act="matgo-open"]'),null,'hidden adult games are never inserted');
   assert.equal(card('runner').getAttribute('aria-label'),'runner','accessible name remains unchanged');
   card('screw').focus();games.find(r=>r.game==='screw').plays=110;await w.OjjudaArcadePromotions.refresh(true);await delay();
-  assert.equal(keys('solo')[0],'screw');assert.equal(w.document.activeElement,card('screw'),'DOM sorting retains keyboard focus');
+  assert.equal(keys('solo')[0],'sacheonseong','a new ranking cannot move the visible controls');assert.equal(w.document.activeElement,card('screw'),'DOM sorting retains keyboard focus');
   list('multi').insertAdjacentHTML('beforeend',button('matgo'));await delay();
-  assert.deepEqual(keys('multi').slice(0,3),['matgo','billiards','janggi'],'adult games count only when visible');
+  assert.equal(list('multi').querySelector('[data-act=matgo-open] .popular')?.textContent,'인기');
   assert.equal(badge('chess'),undefined,'only top three count as popular');
   card('photo_ttang').style.display='';await delay();assert.equal(badge('photo_ttang'),'신규','adult photo game uses its original release date');
   clock=Date.parse('2026-10-29T12:51:03+09:00')+month-1;await w.OjjudaArcadePromotions.refresh(true);assert.equal(badge('bang'),'신규');
@@ -36,10 +36,10 @@ const button=(game)=>`<button class="gbtn" ${game==='matgo'?'data-act="matgo-ope
   games.splice(0);await w.OjjudaArcadePromotions.refresh(true);assert.equal(w.document.querySelectorAll('.arcade-badge').length,0,'zero records never invent popularity');
   clock=Date.parse('2026-10-01T00:00:00Z');await w.OjjudaArcadePromotions.refresh(true);assert.equal(badge('bang'),undefined,'future releases are not marked new');
   clock=Date.parse('2026-12-01T00:00:00Z');card('photo_ttang').style.display='none';games.push({game:'runner',plays:1},{game:'mole',plays:1},{game:'screw',plays:1},{game:'photo_ttang',plays:999});await w.OjjudaArcadePromotions.refresh(true);
-  assert.deepEqual(keys('solo').slice(0,3),['mole','runner','screw'],'ties keep the original catalog order');
+  assert.equal(card('mole').getAttribute('aria-description').includes('1위'),true,'ties use original catalog order');
   assert.equal(badge('photo_ttang'),undefined,'hidden adult cards cannot consume popular slots');
-  card('photo_ttang').style.display='';await delay();assert.equal(keys('solo')[0],'photo_ttang','unhiding re-ranks immediately');
-  card('photo_ttang').hidden=true;await delay();assert.deepEqual(keys('solo').slice(0,3),['mole','runner','screw'],'hiding restores three visible popular games');
+  card('photo_ttang').style.display='';await delay();assert.match(card('photo_ttang').getAttribute('aria-description'),/1위/,'unhiding updates the badge immediately');
+  card('photo_ttang').hidden=true;await delay();assert.equal(list('solo').querySelectorAll('.popular').length,3,'hiding restores three visible popular games');
   const before=calls;w.document.body.append(w.document.createElement('aside'));await delay();assert.equal(calls,before,'DOM changes do not refetch fresh data');
   assert.ok([...w.document.querySelectorAll('.gbtn')].every(b=>b.querySelectorAll('.arcade-badge').length<=1));
   const adultMarkup=`<section data-arcade-adult><div data-arcade-games="adult">${['photo_ttang','matgo'].map(button).join('')}</div></section>`;
