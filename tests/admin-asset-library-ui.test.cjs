@@ -74,7 +74,9 @@ const pageHtml = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><me
     await page.locator('[data-library-search]').fill('');
     await page.locator('[data-library-results] [data-library-open="popup-join-benefits"]').click();
     await page.locator('dialog.agit-join-dialog[open]').waitFor();
-    assert.match(await page.locator('.agit-join-benefits').textContent(), /5천원 상품권/);
+    const benefits = await page.locator('.agit-join-benefits').textContent();
+    assert.match(benefits, /매일 방문 도장/);
+    assert.doesNotMatch(benefits, /상품권/);
     await page.locator('.agit-welcome-next').click();
 
     await page.evaluate(() => OjjudaAgitWelcome.enter({member:false,isCurrent:()=>true}));

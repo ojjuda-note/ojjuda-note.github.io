@@ -23,6 +23,7 @@
       const target = primary?.getClientRects().length ? primary : screen;
       target.focus({preventScroll:true});
     };
+    const restoreAfterBlur = () => queueMicrotask(restoreGameFocus);
     const cycle = event => {
       if (event.key !== 'Tab' || event.defaultPrevented || !screen.contains(document.activeElement)) return;
       const controls = [...screen.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]')]
@@ -40,6 +41,7 @@
     const releaseScreen = restore => {
       observer.disconnect();
       screen.removeEventListener('keydown', cycle);
+      screen.removeEventListener('focusout', restoreAfterBlur);
       if (ownsInert) shell.inert = false;
       release = null;
       if (restore && (document.activeElement === document.body || screen.contains(document.activeElement))) {
@@ -48,6 +50,7 @@
     };
     release = releaseScreen;
     screen.addEventListener('keydown', cycle);
+    screen.addEventListener('focusout', restoreAfterBlur);
     // Screen removal and replacement of the start/menu buttons are separate events.
     observer.observe(screen.parentElement, {childList:true});
     if (panel) observer.observe(panel, {childList:true});

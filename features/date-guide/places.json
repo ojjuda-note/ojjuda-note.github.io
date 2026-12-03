@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-04",
-  "coverageNote": "전국 17개 시도의 카페·식물원·박물관·전시관·공방 등 상설 데이트 장소 773곳을 담았어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요. 운영시간·요금·체험 예약은 각 장소의 공식 안내를 확인해 주세요.",
+  "coverageNote": "전국 17개 시도의 카페·식물원·박물관·전시관·공방 등 상설 데이트 장소 811곳을 담았어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요. 운영시간·요금·체험 예약은 각 장소의 공식 안내를 확인해 주세요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -4050,6 +4050,32 @@
           "note": "서울관광재단의 7번 출구 기준 안내 거리예요. 실제 보행 경로는 지도에서 확인해 주세요.",
           "sourceUrl": "https://korean.visitseoul.net/restaurants/%EB%82%98%EB%AC%B4%EC%82%AC%EC%9D%B4%EB%A1%9C/KOP014115",
           "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "photos": [
+        {
+          "url": "https://live.staticflickr.com/5608/15173896853_b3d497015f_b.jpg",
+          "title": "나무사이로 내자 (2014년 촬영)",
+          "alt": "서울 종로 나무사이로 내자 사진",
+          "credit": "Kaeru",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+          "sourceUrl": "https://www.flickr.com/photos/51035756584@N01/15173896853",
+          "sourceName": "Flickr · Kaeru",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://live.staticflickr.com/5608/15173896853_b3d497015f_z.jpg"
+        },
+        {
+          "url": "https://live.staticflickr.com/7496/15607931068_b22dd0d1da_b.jpg",
+          "title": "나무사이로 내자 (2014년 촬영)",
+          "alt": "서울 종로 나무사이로 내자 사진",
+          "credit": "Kaeru",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+          "sourceUrl": "https://www.flickr.com/photos/51035756584@N01/15607931068",
+          "sourceName": "Flickr · Kaeru",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://live.staticflickr.com/7496/15607931068_b22dd0d1da_z.jpg"
         }
       ]
     },
@@ -15453,7 +15479,33 @@
         ]
       },
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e8fb19cb-ea7d-492f-9184-c5ae902e16e1",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/76/1591976_image2_1.jpg",
+          "title": "평화랜드",
+          "alt": "평화랜드 사진",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3105346&langDiv=CHS",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/76/1591976_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/77/1591977_image2_1.jpg",
+          "title": "평화랜드",
+          "alt": "평화랜드 사진",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3105346&langDiv=CHS",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/77/1591977_image3_1.jpg"
+        }
+      ]
     },
     {
       "id": "date-kto-ea63e1a2",
@@ -20297,7 +20349,33 @@
           "body.detail.mapY",
           "body.detail.mapX"
         ]
-      }
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/07/2832907_image2_1.jpg",
+          "title": "서울시_강북구_한옥카페선운각_ 내부전경사진1",
+          "alt": "한옥카페 선운각 사진",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3352432&langDiv=CHS",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/07/2832907_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/09/2832909_image2_1.jpg",
+          "title": "서울시_강북구_한옥카페선운각_ 메뉴사진1",
+          "alt": "한옥카페 선운각 사진",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3352432&langDiv=CHS",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/09/2832909_image3_1.jpg"
+        }
+      ]
     },
     {
       "id": "date-kto-fd698486",
@@ -22172,7 +22250,20 @@
         ]
       },
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=111de56f-e043-470e-8334-1df0e61105da",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/25/3505625_image2_1.jpg",
+          "title": "카페 이페메라가 있는 LCDC 서울 외관",
+          "alt": "카페 이페메라가 입점한 LCDC 서울의 저녁 건물 외관",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060919&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
     },
     {
       "id": "date-kto-27c2f70c",
@@ -22893,7 +22984,33 @@
         ]
       },
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5da34ae7-9332-4b32-8415-a30024b1cf7f",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/64/2852664_image2_1.jpg",
+          "title": "자잠157",
+          "alt": "자잠157 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://megojigo.com/foodmap/3832",
+          "sourceName": "메고지고 · 한국관광공사 사진 이용조건",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/64/2852664_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/62/2852662_image2_1.jpg",
+          "title": "자잠157",
+          "alt": "자잠157 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://megojigo.com/foodmap/3832",
+          "sourceName": "메고지고 · 한국관광공사 사진 이용조건",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/62/2852662_image3_1.jpg"
+        }
+      ]
     },
     {
       "id": "date-kto-6092e26d",
@@ -26427,7 +26544,45 @@
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6283c108-424c-4307-8ba9-a2d01b32562b"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6283c108-424c-4307-8ba9-a2d01b32562b",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/26/2925126_image2_1.JPG",
+          "title": "카페 공정",
+          "alt": "카페 공정 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://megojigo.com/foodmap/9839",
+          "sourceName": "메고지고 · 한국관광공사 사진 이용조건",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/26/2925126_image3_1.JPG"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/29/2925129_image2_1.JPG",
+          "title": "카페 공정",
+          "alt": "카페 공정 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://megojigo.com/foodmap/9839",
+          "sourceName": "메고지고 · 한국관광공사 사진 이용조건",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/29/2925129_image3_1.JPG"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/28/2925128_image2_1.JPG",
+          "title": "카페 공정",
+          "alt": "카페 공정 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://megojigo.com/foodmap/9839",
+          "sourceName": "메고지고 · 한국관광공사 사진 이용조건",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/28/2925128_image3_1.JPG"
+        }
+      ]
     },
     {
       "id": "date-kto-c6254104",
@@ -26474,6 +26629,44 @@
       "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
       "verificationSources": [
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c6254104-86d6-41bf-8caa-b864cb1d5901"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/33/2931333_image2_1.jpg",
+          "title": "카페 하얀파도",
+          "alt": "카페 하얀파도 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://megojigo.com/foodmap/10030",
+          "sourceName": "메고지고 · 한국관광공사 사진 이용조건",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/33/2931333_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/32/2931332_image2_1.jpg",
+          "title": "카페 하얀파도",
+          "alt": "카페 하얀파도 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://megojigo.com/foodmap/10030",
+          "sourceName": "메고지고 · 한국관광공사 사진 이용조건",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/32/2931332_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/31/2931331_image2_1.jpg",
+          "title": "카페 하얀파도",
+          "alt": "카페 하얀파도 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://megojigo.com/foodmap/10030",
+          "sourceName": "메고지고 · 한국관광공사 사진 이용조건",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/31/2931331_image3_1.jpg"
+        }
       ]
     },
     {
@@ -34216,7 +34409,20 @@
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4635ef75-d525-4209-a27b-4e3c38d9e3a4"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4635ef75-d525-4209-a27b-4e3c38d9e3a4",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/58/2781158_image2_1.jpg",
+          "title": "퍼니스카페&라운지",
+          "alt": "퍼니스카페&라운지 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://megojigo.com/foodmap/6236",
+          "sourceName": "메고지고 · 한국관광공사 사진 이용조건",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
     },
     {
       "id": "date-kto-6b5d4596",
@@ -34265,7 +34471,45 @@
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6b5d4596-da7a-4377-b724-80eb2f2e05c9"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6b5d4596-da7a-4377-b724-80eb2f2e05c9",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/54/2906754_image2_1.JPG",
+          "title": "이에스씨2 (esc2)",
+          "alt": "이에스씨2 (esc2) 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://megojigo.com/foodmap/3733",
+          "sourceName": "메고지고 · 한국관광공사 사진 이용조건",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/54/2906754_image3_1.JPG"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/53/2906753_image2_1.JPG",
+          "title": "이에스씨2 (esc2)",
+          "alt": "이에스씨2 (esc2) 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://megojigo.com/foodmap/3733",
+          "sourceName": "메고지고 · 한국관광공사 사진 이용조건",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/53/2906753_image3_1.JPG"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/52/2906752_image2_1.JPG",
+          "title": "이에스씨2 (esc2)",
+          "alt": "이에스씨2 (esc2) 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://megojigo.com/foodmap/3733",
+          "sourceName": "메고지고 · 한국관광공사 사진 이용조건",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/52/2906752_image3_1.JPG"
+        }
+      ]
     },
     {
       "id": "date-kto-0c220eed",
@@ -48617,6 +48861,2642 @@
         }
       ],
       "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3070985&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-kto-cid-127433",
+      "name": "강원특별자치도립화목원",
+      "category": "unique",
+      "region": "강원",
+      "city": "춘천시",
+      "address": "강원특별자치도 춘천시 화목원길 24 (사농동)",
+      "lat": 37.9226444575,
+      "lng": 127.7251559726,
+      "summary": "춘천의 반비식물원에 들어서면 다육식물과 난대식물이 자라는 온실이 이어져요. 밖으로 나오면 같은 화목원 안에서 강원도의 숲을 다룬 산림박물관도 둘러볼 수 있어요.",
+      "tags": [
+        "식물원",
+        "온실",
+        "수목원"
+      ],
+      "indoor": null,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 성인 관람료는 1,000원이에요.",
+      "accessNote": "",
+      "parkingNote": "주차할 수 있어요.",
+      "parkingStatus": "available",
+      "scheduleNote": "하절기(3월~10월) 09:00~18:00 · 동절기(11월~2월) 09:00~17:00 / 쉬는 날 매월 첫째주 월요일 (단, 공휴일인 경우 그 다음날 휴원) / 1월 1일 / 설·추석 당일",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127433&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127433&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "127433",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/63/3331863_image2_1.jpg",
+          "title": "강원도립화목원",
+          "alt": "강원특별자치도립화목원 유리온실의 여러 선인장",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127433&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/63/3331863_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/65/3331865_image2_1.jpg",
+          "title": "강원도립화목원",
+          "alt": "강원특별자치도립화목원 키 큰 잎이 이어지는 온실 산책로",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127433&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/65/3331865_image3_1.jpg"
+        }
+      ],
+      "website": "http://gwpa.kr",
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127433&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04",
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127433&langDiv=KOR",
+        "https://state.gwd.go.kr/portal/partinfo/forest/restArea/gwpa"
+      ]
+    },
+    {
+      "id": "date-kto-cid-128120",
+      "name": "대구수목원",
+      "category": "unique",
+      "region": "대구",
+      "city": "달서구",
+      "address": "대구광역시 달서구 화암로 342 (대곡동)",
+      "lat": 35.8026460121,
+      "lng": 128.5206303061,
+      "summary": "대구의 옛 쓰레기 매립지가 수목원으로 바뀌었어요. 선인장온실과 열대과일원에서 기후에 따라 다르게 자라는 식물을 보고, 야생초화원까지 이어 걸어 보세요.",
+      "tags": [
+        "식물원",
+        "온실",
+        "선인장"
+      ],
+      "indoor": null,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 관람은 무료예요.",
+      "accessNote": "",
+      "parkingNote": "주차할 수 있어요.",
+      "parkingStatus": "available",
+      "scheduleNote": "[1월~4월 / 9월~12월]09:00~18:00 · [5월~8월]08:00~19:00 / 쉬는 날 매주 월요일",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128120&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128120&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "128120",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/95/4062395_image2_1.jpg",
+          "title": "대구_달서_대구수목원_외부_05.jpg",
+          "alt": "대구수목원 둥근 선인장이 모여 자라는 모습",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128120&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/95/4062395_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/05/4062405_image2_1.jpg",
+          "title": "대구_달서_대구수목원_외부_03.jpg",
+          "alt": "대구수목원 가로수가 늘어선 산책로",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128120&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/05/4062405_image3_1.jpg"
+        }
+      ],
+      "website": "http://www.daegu.go.kr",
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128120&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04",
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128120&langDiv=KOR",
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=744c9556-f9c8-41fa-bf3a-f88e987777db"
+      ]
+    },
+    {
+      "id": "date-kto-cid-127497",
+      "name": "국립수목원",
+      "category": "unique",
+      "region": "경기",
+      "city": "포천시",
+      "address": "경기도 포천시 소흘읍 광릉수목원로 509",
+      "lat": 37.7595383743,
+      "lng": 127.1689220514,
+      "summary": "광릉숲에 자리한 국립수목원이에요. 숲길과 산림박물관을 둘러보고, 열대식물자원연구센터의 관람 동선도 방문 전에 확인해 보세요.",
+      "tags": [
+        "식물원",
+        "광릉숲",
+        "열대식물"
+      ],
+      "indoor": null,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 성인 관람료는 1,000원이에요.",
+      "accessNote": "",
+      "parkingNote": "광릉숲 보전을 위해 수목원 주차장은 사전예약제로 운영해요. 차를 가져갈 때는 방문 시간대에 맞춰 주차를 예약해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "[하절기(4~10월)]09:00~18:00 (입장 마감 17:00) · [동절기(11~3월)]09:00~17:00 (입장 마감 16:00) / 쉬는 날 매주 월요일 / 1월 1일 / 설·추석 연휴 · 동절기(12월~2월) 매주 일요일",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127497&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127497&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "127497",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/92/4113892_image2_1.jpg",
+          "title": "경기_포천_국립수목원_외부_5.jpg",
+          "alt": "국립수목원 유리온실과 앞쪽의 수생식물",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127497&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/92/4113892_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/94/4113894_image2_1.jpg",
+          "title": "경기_포천_국립수목원_외부_8.jpg",
+          "alt": "국립수목원 나무로 둘러싸인 연못",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127497&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/94/4113894_image3_1.jpg"
+        }
+      ],
+      "website": "https://reservenew.kna.go.kr/intro",
+      "parkingSourceUrl": "https://reservenew.kna.go.kr/intro",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-kto-cid-2606922",
+      "name": "안면도수목원",
+      "category": "unique",
+      "region": "충남",
+      "city": "태안군",
+      "address": "충청남도 태안군 안면읍 안면대로 3195-6",
+      "lat": 36.4968373059,
+      "lng": 126.3549773455,
+      "summary": "안면도자연휴양림 맞은편에 있어요. 한국식 아산정원에서 출발해 안면도의 자생식물을 모은 정원과 물가의 연못을 이어 걸어 보세요.",
+      "tags": [
+        "식물원",
+        "수목원",
+        "전통정원"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "방문일의 입장료와 감면 대상은 운영기관에 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "주차할 수 있어요.",
+      "parkingStatus": "available",
+      "scheduleNote": "3~10월 09:00~18:00, 11~2월 09:00~17:00. 입장은 폐장 1시간 전에 마감해요.",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2606922&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2606922&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "2606922",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/32/4097832_image2_1.jpg",
+          "title": "태안_안면도수목원 (11).jpg",
+          "alt": "안면도수목원 소나무와 연못이 어우러진 정원",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2606922&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/29/4097829_image2_1.jpg",
+          "title": "태안_안면도수목원 (8).jpg",
+          "alt": "안면도수목원 숲으로 이어지는 나무 데크",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2606922&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "website": "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=1162",
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2606922&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04",
+      "verificationSources": [
+        "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=1162",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2606922&langDiv=KOR"
+      ]
+    },
+    {
+      "id": "date-kto-cid-1951646",
+      "name": "세종시립민속박물관",
+      "category": "unique",
+      "region": "세종",
+      "city": "세종시",
+      "address": "세종특별자치시 전의면 금사길 75",
+      "lat": 36.6085720872,
+      "lng": 127.1703963285,
+      "summary": "옛 금사초등학교 교사에 세종의 민속자료가 들어섰어요. 상설전시실에서 생활 도구를 살펴보고 밖에서 옛 농촌의 민속품을 이어서 볼 수 있어요.",
+      "tags": [
+        "박물관",
+        "민속",
+        "상설전시"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 관람은 무료예요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "scheduleNote": "09:00~18:00 (입장 마감 17:30) / 쉬는 날 매주 월요일 / 1월 1일 / 설·추석 당일",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1951646&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1951646&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "1951646",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/99/3522399_image2_1.jpg",
+          "title": "세종_세종시립민속박물관 (8)",
+          "alt": "세종시립민속박물관 세종의 옛 생활자료를 모은 전시실",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1951646&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/42/4070342_image2_1.jpg",
+          "title": "세종특별자치시_세종시립민속박물관_외부_2.jpg",
+          "alt": "세종시립민속박물관 옛 학교 부지의 박물관",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1951646&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "website": "http://www.sejong.go.kr/museum.do"
+    },
+    {
+      "id": "date-kto-cid-130952",
+      "name": "국립조세박물관",
+      "category": "unique",
+      "region": "세종",
+      "city": "세종시",
+      "address": "세종특별자치시 국세청로 8-14 (나성동)",
+      "lat": 36.4850798094,
+      "lng": 127.2603063115,
+      "summary": "시대마다 세금을 무엇으로, 어떻게 냈는지 살펴보는 국세청 박물관이에요. 세금과 관련된 옛 기록과 생활 자료를 전시해요.",
+      "tags": [
+        "박물관",
+        "상설전시",
+        "조세"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 관람은 무료예요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "scheduleNote": "09:00~18:00 (입장 마감 17:00) / 쉬는 날 매주 월요일 / 법정공휴일",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130952&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130952&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "130952",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/49/4063849_image2_1.jpeg",
+          "title": "세종_국립조세박물관 (5).jpeg",
+          "alt": "국립조세박물관 유리 진열장에 놓인 조세 자료",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130952&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/47/4063847_image2_1.jpeg",
+          "title": "세종_국립조세박물관 (3).jpeg",
+          "alt": "국립조세박물관 화면으로 만나는 세금 관련 전시",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130952&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "website": "https://www.nts.go.kr/museum"
+    },
+    {
+      "id": "date-kto-cid-2790505",
+      "name": "세종전통장류박물관",
+      "category": "unique",
+      "region": "세종",
+      "city": "세종시",
+      "address": "세종특별자치시 전동면 배일길 90-43",
+      "lat": 36.6748,
+      "lng": 127.2594,
+      "summary": "콩에서 메주와 장이 되기까지 발효 음식의 재료와 보관 도구를 살펴보세요. 밖에서는 지역마다 모양이 다른 장독을 나란히 비교할 수 있어요.",
+      "tags": [
+        "박물관",
+        "발효음식",
+        "장독"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 관람은 무료예요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "scheduleNote": "10:30~16:30 / 쉬는 날 매주 화요일",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2790505&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2790505&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "2790505",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/09/3559109_image2_1.jpg",
+          "title": "세종_세종전통장류박물관 (5)",
+          "alt": "세종전통장류박물관 여러 장독을 비교해 보는 전시실",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2790505&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/09/3559109_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/06/3559106_image2_1.jpg",
+          "title": "세종_세종전통장류박물관 (2)",
+          "alt": "세종전통장류박물관 장독이 줄지어 놓인 마당",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2790505&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/06/3559106_image3_1.jpg"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-cid-634337",
+      "name": "울산암각화박물관",
+      "category": "unique",
+      "region": "울산",
+      "city": "울주군",
+      "address": "울산광역시 울주군 두동면 반구대안길 254",
+      "lat": 35.6081784387,
+      "lng": 129.1703677583,
+      "summary": "실물 크기 모형으로 반구대와 천전리 바위 그림을 가까이서 비교해 보세요. 바위 표면에 새긴 동물과 사람들의 모습을 영상과 선사시대 생활 자료로 이어 볼 수 있어요.",
+      "tags": [
+        "박물관",
+        "암각화",
+        "선사문화"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 관람은 무료예요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "scheduleNote": "09:00~18:00 (입장 마감 17:30) / 쉬는 날 매주 월요일 (단, 월요일이 공휴일인 경우 다음날 휴관) / 1월 1일",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=634337&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=634337&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "634337",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/73/3549173_image2_1.jpg",
+          "title": "울산_울산암각화박물관 (4)",
+          "alt": "울산암각화박물관 선사시대 모형과 암각화 재현 전시",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=634337&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/73/3549173_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/20/4087620_image2_1.jpg",
+          "title": "울산_울주_울산암각화박물관_내부_3.jpg",
+          "alt": "울산암각화박물관 바위 표면에 새긴 모습을 보여주는 전시",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=634337&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/20/4087620_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.ulsan.go.kr/bangudae"
+    },
+    {
+      "id": "date-kto-cid-1556541",
+      "name": "울산박물관",
+      "category": "unique",
+      "region": "울산",
+      "city": "남구",
+      "address": "울산광역시 남구 두왕로 277",
+      "lat": 35.527115654,
+      "lng": 129.3086793478,
+      "summary": "역사실과 산업사실을 오가며 울산의 옛 생활과 산업도시가 된 과정을 만나요. 박물관 외벽에는 반구대 암각화를 본뜬 조각도 새겨져 있어요.",
+      "tags": [
+        "박물관",
+        "울산역사",
+        "산업사"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 관람은 무료예요. 특별전은 별도 요금이 있을 수 있어요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "scheduleNote": "09:00~18:00 / 쉬는 날 매주 월요일 (단, 월요일이 법정공휴일일 때는 법정공휴일 다음의 첫번째 평일에 휴관) / 1월 1일 / 기타 울산광역시장이 정하는 휴관일",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1556541&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1556541&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "1556541",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/41/3072941_image2_1.jpg",
+          "title": "울산박물관 (10)",
+          "alt": "울산박물관 토기와 생활 유물이 놓인 전시실",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1556541&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/41/3072941_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/34/3072934_image2_1.jpg",
+          "title": "울산박물관 (3)",
+          "alt": "울산박물관 야외 조형물이 보이는 박물관 외관",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1556541&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/34/3072934_image3_1.jpg"
+        }
+      ],
+      "website": "http://www.ulsan.go.kr/s/museum"
+    },
+    {
+      "id": "date-kto-cid-3043602",
+      "name": "울산시립미술관",
+      "category": "unique",
+      "region": "울산",
+      "city": "중구",
+      "address": "울산광역시 중구 미술관길 72 (북정동)",
+      "lat": 35.5576700347,
+      "lng": 129.3208734917,
+      "summary": "미디어아트 전용관인 XR랩을 갖춘 울산의 공립미술관이에요. 방문일의 전시를 고른 뒤 빛과 영상, 기술을 활용한 작품을 만나 보세요.",
+      "tags": [
+        "미술관",
+        "전시관",
+        "미디어아트"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 성인 관람료는 1,000원이에요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "scheduleNote": "[화요일 / 목요일~일요일] 10:00~18:00 (입장 마감 17:30) · [수요일] 10:00~20:00 (입장 마감 19:30) / 쉬는 날 매주 월요일 (단, 월요일이 휴무일일 경우 다음날 휴관) / 1월 1일 / 설·추석 당일",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3043602&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3043602&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "3043602",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/55/4091055_image2_1.jpg",
+          "title": "울산_울산시립미술관 (4).jpg",
+          "alt": "울산시립미술관 미술관 전시실 풍경",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3043602&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/55/4091055_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/57/4091057_image2_1.jpg",
+          "title": "울산_울산시립미술관 (2).jpg",
+          "alt": "울산시립미술관 어두운 공간에 빛이 퍼지는 작품",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3043602&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/57/4091057_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.ulsan.go.kr/s/uam/main.ulsan"
+    },
+    {
+      "id": "date-kto-cid-1624470",
+      "name": "외솔기념관",
+      "category": "unique",
+      "region": "울산",
+      "city": "중구",
+      "address": "울산광역시 중구 병영12길 15",
+      "lat": 35.5746024498,
+      "lng": 129.347485474,
+      "summary": "한글학자 외솔 최현배가 우리말을 연구하고 지킨 과정을 만나는 기념관이에요. 한글 맞춤법과 사전을 다룬 전시를 보며 지금 쓰는 말의 역사를 돌아보세요.",
+      "tags": [
+        "전시관",
+        "한글",
+        "외솔최현배"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 관람은 무료예요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "scheduleNote": "09:00~18:00 / 쉬는 날 매주 월요일 / 1월 1일 / 설·추석 당일 / 외솔기념관에서 지정한 날",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1624470&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1624470&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "1624470",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/97/3503497_image2_1.jpg",
+          "title": "울산_외솔기념관 (9)",
+          "alt": "외솔기념관 사진과 자료가 전시된 기념관 내부",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1624470&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/97/3503497_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/90/3503490_image2_1.jpg",
+          "title": "울산_외솔기념관 (2)",
+          "alt": "외솔기념관 기와지붕으로 둘러싸인 마당",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1624470&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/90/3503490_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.instagram.com/oesol_junggu/"
+    },
+    {
+      "id": "date-kto-cid-129789",
+      "name": "화폐박물관",
+      "category": "unique",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 과학로 80-67",
+      "lat": 36.3774368209,
+      "lng": 127.3705390043,
+      "summary": "한국조폐공사의 상설전시실에 시대와 나라가 다른 화폐들이 모여 있어요. 지폐와 동전을 어떻게 만들었는지 살펴보고 모양과 무늬를 비교해 보세요.",
+      "tags": [
+        "박물관",
+        "화폐",
+        "상설전시"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 관람은 무료예요.",
+      "accessNote": "",
+      "parkingNote": "주차할 수 있어요. 주차요금은 무료예요.",
+      "parkingStatus": "available",
+      "scheduleNote": "10:00~17:00 / 쉬는 날 매주 월요일 / 1월 1일 / 설날·추석 연휴 / 정부지정 임시공휴일",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129789&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129789&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "129789",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/38/3459538_image2_1.jpg",
+          "title": "한국조폐공사화폐박물관_전시장 내부 (4)",
+          "alt": "화폐박물관 시대별 화폐가 진열된 전시실",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129789&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/38/3459538_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/39/3459539_image2_1.jpg",
+          "title": "한국조폐공사화폐박물관_전시장 내부 (3)",
+          "alt": "화폐박물관 화폐를 살펴보는 유리 진열장",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129789&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/39/3459539_image3_1.jpg"
+        }
+      ],
+      "website": "http://museum.komsco.com",
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129789&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-kto-cid-130550",
+      "name": "지질박물관",
+      "category": "unique",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 과학로 124",
+      "lat": 36.379880792,
+      "lng": 127.3605065653,
+      "summary": "한국지질자원연구원이 수집한 암석과 광물, 화석을 보는 지질박물관이에요. 서로 다른 표면과 색을 비교하면서 지구의 시간을 따라갈 수 있어요.",
+      "tags": [
+        "박물관",
+        "화석",
+        "지질"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 관람은 무료예요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "scheduleNote": "10:00~17:00 (입장 마감 16:30) / 쉬는 날 매주 월요일 / 1월 1일 / 설날·추석 / 근로자의 날 / 창립기념일 (5월 10일)",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130550&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130550&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "130550",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/55/3335755_image2_1.jpg",
+          "title": "지질박물관 (25)",
+          "alt": "지질박물관 실내에 전시된 공룡 골격",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130550&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/55/3335755_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/51/3335751_image2_1.jpg",
+          "title": "지질박물관 (21)",
+          "alt": "지질박물관 화석과 지질 자료를 살펴보는 전시실",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130550&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/51/3335751_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.kigam.re.kr/museum/"
+    },
+    {
+      "id": "date-kto-cid-1907589",
+      "name": "대전시립박물관",
+      "category": "unique",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 도안대로 398 (상대동)",
+      "lat": 36.3368590278,
+      "lng": 127.3353400863,
+      "summary": "도안신도시에 있는 시립박물관이에요. 상설전시실에서는 대전 유학자의 삶을, 기증유물실에서는 지역 사람들이 간직해 온 물건을 살펴볼 수 있어요.",
+      "tags": [
+        "박물관",
+        "대전역사",
+        "상설전시"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 관람은 무료예요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "scheduleNote": "[동절기 (11월~2월)]10:00~18:00 · [하절기 (3월~10월)]10:00~19:00 · 관람종료시간 30분전까지 입장가능 / 쉬는 날 매주 월요일 (단, 월요일이 공휴일일 경우 박물관 개관 후 익일 휴관) / 1월 1일 / 설·추석 당일 / 기타 박물관장이 지정한 날",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1907589&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1907589&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "1907589",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/48/3031748_image2_1.JPG",
+          "title": "대전시립박물관 (10)",
+          "alt": "대전시립박물관 대전의 유물을 보는 전시실",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1907589&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/48/3031748_image3_1.JPG"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/53/3031753_image2_1.JPG",
+          "title": "대전시립박물관 (15)",
+          "alt": "대전시립박물관 시립박물관의 건물 외관",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1907589&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/53/3031753_image3_1.JPG"
+        }
+      ],
+      "website": "https://www.daejeon.go.kr"
+    },
+    {
+      "id": "date-kto-cid-130497",
+      "name": "광주 의재미술관",
+      "category": "unique",
+      "region": "광주",
+      "city": "동구",
+      "address": "전남광주통합특별시 동구 증심사길 155",
+      "lat": 35.1293204676,
+      "lng": 126.9673991083,
+      "summary": "무등산 증심사 골짜기에서 남종화가 허백련의 그림을 만나는 미술관이에요. 전시동을 걷다 병풍처럼 이어진 창으로 산 풍경도 바라볼 수 있어요.",
+      "tags": [
+        "미술관",
+        "한국화",
+        "무등산"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 성인 관람료는 2,000원이에요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "scheduleNote": "[동절기(10월~3월)] 09:30~17:00 · 입장 마감 16:30 · [하절기(4월~9월)] 09:30~17:30 · 입장 마감 17:00 / 쉬는 날 매주 월요일 / 설·추석 당일",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130497&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130497&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "130497",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/15/4070115_image2_1.jpg",
+          "title": "광주_광주 의재미술관 (8).jpg",
+          "alt": "광주 의재미술관 미술가의 작업 도구가 있는 전시 공간",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130497&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/17/4070117_image2_1.jpg",
+          "title": "광주_광주 의재미술관 (10).jpg",
+          "alt": "광주 의재미술관 창 너머로 숲이 보이는 미술관 실내",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130497&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "website": "https://www.uijae.org공식"
+    },
+    {
+      "id": "date-kto-cid-130639",
+      "name": "우제길미술관",
+      "category": "unique",
+      "region": "광주",
+      "city": "동구",
+      "address": "전남광주통합특별시 동구 의재로 140-6",
+      "lat": 35.1318,
+      "lng": 126.9431,
+      "summary": "빛을 주제로 작업해 온 우제길의 작품세계를 만나는 미술관이에요. 광주 동구 운림동에서 건물 안팎을 걷고, 그날 열리는 전시를 함께 감상해 보세요.",
+      "tags": [
+        "미술관",
+        "추상미술",
+        "전시관"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "관람 요금과 할인 대상은 방문 전 공식 안내를 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "주차할 수 있어요. 주차요금은 무료예요.",
+      "parkingStatus": "available",
+      "scheduleNote": "11:00~17:00 / 쉬는 날 매주 월요일",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130639&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130639&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "130639",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/49/3510749_image2_1.jpg",
+          "title": "광주_우제길미술관 (6)",
+          "alt": "우제길미술관 회화 작품이 걸린 전시실",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130639&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/49/3510749_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/47/3510747_image2_1.JPG",
+          "title": "광주_우제길미술관 (7)",
+          "alt": "우제길미술관 조명이 켜진 미술관 건물",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130639&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/47/3510747_image3_1.JPG"
+        }
+      ],
+      "website": "https://www.wooart.co.kr/visit-information",
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130639&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-kto-cid-3401691",
+      "name": "이강하미술관",
+      "category": "unique",
+      "region": "광주",
+      "city": "남구",
+      "address": "전남광주통합특별시 남구 3·1만세운동길 6 (양림동)",
+      "lat": 35.1369072663,
+      "lng": 126.915664591,
+      "summary": "양림동의 옛 동사무소가 미술관이 되었어요. 이강하의 작품과 광주의 현대미술을 다루는 전시가 열려 양림동 산책에 곁들이기 좋아요.",
+      "tags": [
+        "미술관",
+        "양림동",
+        "전시관"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 관람은 무료예요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "scheduleNote": "10:00~18:00 (점심시간 12:00~13:00) / 쉬는 날 매주 월요일 / 1월 1일 / 설·추석 연휴",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3401691&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3401691&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "3401691",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/39/3401739_image2_1.JPG",
+          "title": "광주_이강하미술관 (5)",
+          "alt": "이강하미술관 전시장 안쪽을 바라본 모습",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3401691&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/39/3401739_image3_1.JPG"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/38/3401738_image2_1.jpg",
+          "title": "광주_이강하미술관 (4)",
+          "alt": "이강하미술관 유리창으로 빛이 드는 미술관 내부",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3401691&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/38/3401738_image3_1.jpg"
+        }
+      ],
+      "website": "http://lkh-artmuseum.com/default/공식"
+    },
+    {
+      "id": "date-kto-cid-3447437",
+      "name": "국립인천해양박물관",
+      "category": "unique",
+      "region": "인천",
+      "city": "제물포구",
+      "address": "인천광역시 제물포구 월미로 294 (북성동1가)",
+      "lat": 37.470188504602696,
+      "lng": 126.59597872703576,
+      "summary": "인천 월미도에서 바다를 통한 교류와 항해의 역사를 만나요. 해양 문화와 항만 물류를 다룬 전시실을 함께 둘러볼 수 있어요.",
+      "tags": [
+        "박물관",
+        "바다",
+        "항해"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 관람은 무료예요.",
+      "accessNote": "",
+      "parkingNote": "주차할 수 있어요.",
+      "parkingStatus": "available",
+      "scheduleNote": "10:00~18:00 (입장 마감 17:30) / 쉬는 날 매주 월요일 / 1월 1일 / 설·추석 당일",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3447437&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3447437&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "3447437",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/61/3532261_image2_1.jpg",
+          "title": "인천_국립인천해양박물관 (5)",
+          "alt": "국립인천해양박물관 배를 재현한 실내 전시",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3447437&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/61/3532261_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/59/3532259_image2_1.jpg",
+          "title": "인천_국립인천해양박물관 (6)",
+          "alt": "국립인천해양박물관 넓은 벽면에 펼쳐진 바다 영상",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3447437&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/59/3532259_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.inmm.or.kr/",
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3447437&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-kto-cid-2465140",
+      "name": "한국이민사박물관",
+      "category": "unique",
+      "region": "인천",
+      "city": "제물포구",
+      "address": "인천광역시 제물포구 월미로 329",
+      "lat": 37.4700685828,
+      "lng": 126.600238872,
+      "summary": "인천항을 떠나 낯선 나라에 자리를 잡았던 사람들의 이야기를 만나요. 월미공원 안에 있어 전시를 본 뒤 공원에서 산책을 이어갈 수 있어요.",
+      "tags": [
+        "박물관",
+        "이민사",
+        "인천항"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 관람은 무료예요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "scheduleNote": "09:00~18:00 (입장마감 17:30) / 쉬는 날 매주 월요일 (공휴일이 월요일인 경우 제외) / 1월 1일",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2465140&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2465140&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "2465140",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/33/2464833_image2_1.jpg",
+          "title": "무장애_신규_인천_한국이민사박물관15",
+          "alt": "한국이민사박물관 옛 공간과 자료를 재현한 박물관 실내",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2465140&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/31/2464831_image2_1.jpg",
+          "title": "무장애_신규_인천_한국이민사박물관13",
+          "alt": "한국이민사박물관 이민의 역사를 설명하는 전시 공간",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2465140&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "website": "https://www.incheon.go.kr/museum"
+    },
+    {
+      "id": "date-kto-cid-130733",
+      "name": "화문석문화관",
+      "category": "unique",
+      "region": "인천",
+      "city": "강화군",
+      "address": "인천광역시 강화군 송해면 장정양오길 413",
+      "lat": 37.7957039865,
+      "lng": 126.4547606583,
+      "summary": "강화의 왕골이 색색의 화문석으로 짜이는 과정을 살펴보세요. 직조 방법을 보여주는 모형과 여러 문양의 완성품을 함께 보는 전시관이에요.",
+      "tags": [
+        "전시관",
+        "화문석",
+        "전통공예"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 성인 관람료는 1,000원이에요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "scheduleNote": "[하절기(3월~11월)]09:00~18:00 · [동절기(12월~2월)]09:00~17:00 / 쉬는 날 1월 1일 / 설·추석 연휴",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130733&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130733&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "130733",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/20/3528520_image2_1.jpg",
+          "title": "강화_강화 화문석 문화관 (6)",
+          "alt": "화문석문화관 문양이 들어간 화문석과 전시실",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130733&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/20/3528520_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/25/3528525_image2_1.jpg",
+          "title": "강화_강화 화문석 문화관 (11)",
+          "alt": "화문석문화관 여러 색의 왕골 공예품",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130733&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/25/3528525_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.ghss.or.kr/"
+    },
+    {
+      "id": "date-kto-cid-2513889",
+      "name": "국립산악박물관",
+      "category": "unique",
+      "region": "강원",
+      "city": "속초시",
+      "address": "강원특별자치도 속초시 미시령로 3054",
+      "lat": 38.2025376544,
+      "lng": 128.5404501263,
+      "summary": "속초에서 우리나라 등산의 역사와 산악인들의 이야기를 살펴보세요. 실제 등반에 쓰던 장비를 보며 산을 오르는 방식이 어떻게 바뀌었는지 알 수 있어요.",
+      "tags": [
+        "박물관",
+        "등산",
+        "산악문화"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 관람은 무료예요.",
+      "accessNote": "",
+      "parkingNote": "주차할 수 있어요. 주차요금은 무료예요.",
+      "parkingStatus": "available",
+      "scheduleNote": "09:00~18:00 / 쉬는 날 매주 월요일 (단, 월요일이 공휴일인 경우 정상 개관) / 1월 1일 / 설·추석 연휴",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2513889&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2513889&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "2513889",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/48/3514748_image2_1.jpg",
+          "title": "속초_국립산악박물관 (7)",
+          "alt": "국립산악박물관 등산 장비와 산악인 복장 전시",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2513889&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/47/3514747_image2_1.jpg",
+          "title": "속초_국립산악박물관 (6)",
+          "alt": "국립산악박물관 실내 암벽 체험 공간",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2513889&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/47/3514747_image3_1.jpg"
+        }
+      ],
+      "website": "https://komount.or.kr/nmm/index.do",
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2513889&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-kto-cid-2605786",
+      "name": "고흥분청문화박물관",
+      "category": "unique",
+      "region": "전남",
+      "city": "고흥군",
+      "address": "전남광주통합특별시 고흥군 두원면 분청문화박물관길 99",
+      "lat": 34.6278219551,
+      "lng": 127.3244697695,
+      "summary": "고흥 운대리의 분청사기 가마터 곁에 세운 박물관이에요. 이곳에서 발굴한 그릇의 형태와 표면에 남은 무늬를 살펴볼 수 있어요.",
+      "tags": [
+        "박물관",
+        "분청사기",
+        "도자기"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 성인 관람료는 2,000원이에요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "scheduleNote": "09:00~18:00 (입장마감 17:00) / 쉬는 날 매주 월요일 / 1월 1일 / 명절 당일 / 군수가 정하는 휴관일",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2605786&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2605786&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "2605786",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/72/3344672_image2_1.JPG",
+          "title": "고흥분청문화박물관 (1)",
+          "alt": "고흥분청문화박물관 분청사기 그릇이 진열된 모습",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2605786&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/72/3344672_image3_1.JPG"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/71/3344671_image2_1.JPG",
+          "title": "고흥분청문화박물관 (7)",
+          "alt": "고흥분청문화박물관 도자기 제작을 재현한 모형",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2605786&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/71/3344671_image3_1.JPG"
+        }
+      ],
+      "website": "http://buncheong.goheung.go.kr/"
+    },
+    {
+      "id": "date-kto-cid-129780",
+      "name": "목포자연사박물관",
+      "category": "unique",
+      "region": "전남",
+      "city": "목포시",
+      "address": "전남광주통합특별시 목포시 남농로 135",
+      "lat": 34.7936760728,
+      "lng": 126.4209590842,
+      "summary": "목포의 자연사관에서는 공룡 뼈와 압해도에서 나온 육식공룡 알둥지 화석을 만나요. 광물과 바다 생물 표본도 한 건물에서 살펴볼 수 있어요.",
+      "tags": [
+        "박물관",
+        "공룡화석",
+        "자연사"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 성인 관람료는 3,000원이에요.",
+      "accessNote": "",
+      "parkingNote": "주차할 수 있어요. 주차요금은 무료예요.",
+      "parkingStatus": "available",
+      "scheduleNote": "09:00~18:00 (입장마감 17:00) · 6월부터 8월 말까지 토, 일, 공휴일 1시간 연장 운영 / 쉬는 날 매주 월요일(월요일이 공휴일 또는 연휴일인 경우 그 다음날) / 1월 1일",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129780&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129780&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "129780",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/07/4096607_image2_1.jpg",
+          "title": "전남광주_목포_목포자연사박물관_내부_4.jpg",
+          "alt": "목포자연사박물관 전시실의 공룡 골격",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129780&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/07/4096607_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/03/4096603_image2_1.jpg",
+          "title": "전남광주_목포_목포자연사박물관_내부_1.jpg",
+          "alt": "목포자연사박물관 표본을 모아 놓은 자연사 전시실",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129780&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/03/4096603_image3_1.jpg"
+        }
+      ],
+      "website": "http://museum.mokpo.go.kr/",
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129780&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-kto-cid-130748",
+      "name": "한국잠사박물관",
+      "category": "unique",
+      "region": "충북",
+      "city": "청주시",
+      "address": "충청북도 청주시 흥덕구 강내면 청주역로 213-52",
+      "lat": 36.6388722256,
+      "lng": 127.3818029393,
+      "summary": "누에고치에서 실을 뽑아 비단이 되기까지의 과정을 다룬 박물관이에요. 잠업에 쓰인 도구와 자료를 전시로 보고 체험은 운영 일정을 따로 확인할 수 있어요.",
+      "tags": [
+        "박물관",
+        "누에",
+        "비단"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "관람 요금과 할인 대상은 방문 전 공식 안내를 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "scheduleNote": "(오전) 10:00~12:00 (오후) 13:00~17:00 / 쉬는 날 매주 월요일",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130748&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130748&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-04",
+        "contentId": "130748",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사 장소 대표 좌표예요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/29/3057329_image2_1.jpg",
+          "title": "충북_청주_한국잠사박물관(14)",
+          "alt": "한국잠사박물관 누에를 주제로 꾸민 전시실",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130748&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/29/3057329_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/30/3057330_image2_1.jpg",
+          "title": "충북_청주_한국잠사박물관(15)",
+          "alt": "한국잠사박물관 누에의 일생을 소개하는 공간",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130748&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/30/3057330_image3_1.jpg"
+        }
+      ],
+      "website": "http://www.jamsamuseum.co.kr"
+    },
+    {
+      "id": "date-craft-kto-2498600",
+      "name": "출판도시 활판인쇄박물관",
+      "category": "unique",
+      "region": "경기",
+      "city": "파주시",
+      "address": "경기도 파주시 회동길 145 (문발동)",
+      "lat": 37.7085969432,
+      "lng": 126.6872199345,
+      "summary": "활자에서 원하는 글자를 골라 글줄을 짜 보고 직접 인쇄해요. 주말·공휴일에는 자기 책이나 일기장을 만드는 개인 체험도 열려요.",
+      "tags": [
+        "공방",
+        "공방체험",
+        "활판인쇄",
+        "책제본",
+        "책만들기"
+      ],
+      "indoor": true,
+      "reservation": "recommended",
+      "bookingNote": "공식 홈페이지의 ‘개인 체험’에서 책·일기장 만들기 회차를 예약하세요. 조판 체험은 상시 접수예요.",
+      "priceNote": "재료와 선택한 체험에 따라 비용이 달라요. 방문 전 해당 프로그램 요금을 확인해 주세요.",
+      "accessNote": "지혜의숲 지하 1층에서 개인 체험을 진행해요.",
+      "parkingNote": "공식 안내에 주차 공간이 있어요. 당일 빈자리와 요금은 현장에서 확인해 주세요.",
+      "parkingStatus": "available",
+      "website": "https://letterpressmuseum.co.kr/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a7dce21e-e0bd-451f-b9b4-6aee764280de",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2498600&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "2498600",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "관광콘텐츠랩에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a7dce21e-e0bd-451f-b9b4-6aee764280de",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2498600&langDiv=KOR",
+        "https://letterpressmuseum.co.kr/"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/67/3540667_image2_1.jpg",
+          "title": "활판 인쇄에 쓰이는 도구와 인쇄물",
+          "alt": "출판도시 활판인쇄박물관 · 활판 인쇄에 쓰이는 도구와 인쇄물",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2498600&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/67/3540667_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/68/3540668_image2_1.jpg",
+          "title": "나란히 놓인 활자 서랍",
+          "alt": "출판도시 활판인쇄박물관 · 나란히 놓인 활자 서랍",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2498600&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/68/3540668_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2498600&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-craft-kto-130446",
+      "name": "가회민화박물관",
+      "category": "unique",
+      "region": "서울",
+      "city": "종로구",
+      "address": "서울특별시 종로구 북촌로 52 (가회동)",
+      "lat": 37.5814913719,
+      "lng": 126.9852634614,
+      "summary": "나무판에 까치호랑이나 모란을 그리면서, 한 가지 색을 진한 곳부터 옅은 곳까지 풀어내는 민화 기법을 배워요. 체험 전후에 실제 민화도 볼 수 있어요.",
+      "tags": [
+        "공방",
+        "공방체험",
+        "민화",
+        "전통회화",
+        "나무패널"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "공식 상시교육 안내에서 그림 종류를 고르세요. 체험은 운영 종료 한 시간 전까지 입장해야 하며, 문의는 02-741-0466이에요.",
+      "priceNote": "재료와 선택한 체험에 따라 비용이 달라요. 방문 전 해당 프로그램 요금을 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "website": "https://www.gahoemuseum.org/상시교육프로그램/",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130446&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130446&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "130446",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "관광콘텐츠랩에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130446&langDiv=KOR",
+        "https://www.gahoemuseum.org/상시교육프로그램/"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/87/3355087_image2_1.jpg",
+          "title": "민화 작품이 걸린 전시실",
+          "alt": "가회민화박물관 · 민화 작품이 걸린 전시실",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130446&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/87/3355087_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/91/3355091_image2_1.png",
+          "title": "체험 프로그램을 안내하는 공간",
+          "alt": "가회민화박물관 · 체험 프로그램을 안내하는 공간",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130446&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/91/3355091_image3_1.png"
+        }
+      ]
+    },
+    {
+      "id": "date-craft-kto-130851",
+      "name": "동림매듭공방",
+      "category": "unique",
+      "region": "서울",
+      "city": "종로구",
+      "address": "서울특별시 종로구 북촌로12길 10",
+      "lat": 37.5817368651,
+      "lng": 126.9855869871,
+      "summary": "북촌 한옥에서 색실로 전통 매듭을 엮어요. 팔찌와 가방에 달 수 있는 잠자리 모양 장식을 만드는 일일 체험이 있어요.",
+      "tags": [
+        "공방",
+        "공방체험",
+        "전통매듭",
+        "팔찌",
+        "직물공예"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "원하는 매듭과 개인 체험 시간은 동림매듭공방 02-3673-2778에서 확인하세요.",
+      "priceNote": "재료와 선택한 체험에 따라 비용이 달라요. 방문 전 해당 프로그램 요금을 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "장소 자체 주차가 어려워요. 대중교통이나 인근 공영주차장을 이용해 주세요.",
+      "parkingStatus": "unavailable",
+      "website": "https://korean.visitseoul.net/palace/동림매듭공방/KOP018898",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4490010c-dbd6-4b66-9467-846b7c1507b9",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130851&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "130851",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "관광콘텐츠랩에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4490010c-dbd6-4b66-9467-846b7c1507b9",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130851&langDiv=KOR",
+        "https://korean.visitseoul.net/palace/동림매듭공방/KOP018898"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/78/4101078_image2_1.jpg",
+          "title": "한옥 안에 진열된 전통 매듭",
+          "alt": "동림매듭공방 · 한옥 안에 진열된 전통 매듭",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130851&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/78/4101078_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/80/4101080_image2_1.jpg",
+          "title": "색실로 만든 매듭 장식",
+          "alt": "동림매듭공방 · 색실로 만든 매듭 장식",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130851&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/80/4101080_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130851&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-craft-kto-129804",
+      "name": "짚풀생활사박물관",
+      "category": "unique",
+      "region": "서울",
+      "city": "종로구",
+      "address": "서울특별시 종로구 성균관로4길 45 (명륜2가)",
+      "lat": 37.5849041343,
+      "lng": 126.9998430867,
+      "summary": "염색한 보릿짚을 한 줄씩 엮어 서로 다른 무늬의 컵받침을 만들어요. 보릿짚 자석이나 볏짚으로 만든 물고기도 체험 품목이에요.",
+      "tags": [
+        "공방",
+        "공방체험",
+        "짚풀공예",
+        "컵받침",
+        "전통공예"
+      ],
+      "indoor": true,
+      "reservation": "required",
+      "bookingNote": "두 명은 토요일 오후 2시 체험을 사전 예약하세요. 평일 교육은 5인 이상 단체만 가능해요. 문의는 02-743-8787이에요.",
+      "priceNote": "재료와 선택한 체험에 따라 비용이 달라요. 방문 전 해당 프로그램 요금을 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "website": "https://www.jipul.com/learn_reservation.php",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129804&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129804&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "129804",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "관광콘텐츠랩에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129804&langDiv=KOR",
+        "https://www.jipul.com/learn_reservation.php",
+        "https://www.jipul.com/learn_program.php"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/28/3540828_image2_1.jpg",
+          "title": "짚과 풀로 만든 생활도구 전시",
+          "alt": "짚풀생활사박물관 · 짚과 풀로 만든 생활도구 전시",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129804&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/28/3540828_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/27/3540827_image2_1.jpg",
+          "title": "짚으로 만든 동물 모형",
+          "alt": "짚풀생활사박물관 · 짚으로 만든 동물 모형",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129804&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/27/3540827_image3_1.jpg"
+        }
+      ]
+    },
+    {
+      "id": "date-craft-kto-128553",
+      "name": "쌈지길",
+      "category": "unique",
+      "region": "서울",
+      "city": "종로구",
+      "address": "서울특별시 종로구 인사동길 44 (관훈동)",
+      "lat": 37.574251989,
+      "lng": 126.9848514513,
+      "summary": "인사동 쌈지길에는 자개·유리·도자 공예를 해볼 수 있는 공방들이 모여 있어요. 지하 체험공방에서는 솟대나 손으로 그림을 넣은 도자기도 만들 수 있어요.",
+      "tags": [
+        "공방",
+        "공방체험",
+        "자개",
+        "유리공예",
+        "체험공방"
+      ],
+      "indoor": null,
+      "reservation": "unknown",
+      "bookingNote": "지하 1층 체험공방에서 하고 싶은 수업을 먼저 고르세요. 공방별 당일 수업과 예약 문의는 쌈지길 안내 02-736-0088에서 확인할 수 있어요.",
+      "priceNote": "재료와 선택한 체험에 따라 비용이 달라요. 방문 전 해당 프로그램 요금을 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "장소 자체 주차가 어려워요. 대중교통이나 인근 공영주차장을 이용해 주세요.",
+      "parkingStatus": "unavailable",
+      "website": "https://korean.visitseoul.net/palace/쌈지길-체험공방_/6367",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9ad7b0e5-517e-40c0-b09e-e35aadbd41c7",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128553&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "128553",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "관광콘텐츠랩에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9ad7b0e5-517e-40c0-b09e-e35aadbd41c7",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128553&langDiv=KOR",
+        "https://korean.visitseoul.net/palace/쌈지길-체험공방_/6367"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/74/3348674_image2_1.JPG",
+          "title": "쌈지길 안쪽 상점과 층을 잇는 통로",
+          "alt": "쌈지길 · 쌈지길 안쪽 상점과 층을 잇는 통로",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128553&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/74/3348674_image3_1.JPG"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/77/3348677_image2_1.JPG",
+          "title": "쌈지길에 진열된 수공예품",
+          "alt": "쌈지길 · 쌈지길에 진열된 수공예품",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128553&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/77/3348677_image3_1.JPG"
+        }
+      ],
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128553&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-craft-kto-3083721",
+      "name": "다온 메이드",
+      "category": "unique",
+      "region": "충북",
+      "city": "청주시",
+      "address": "충청북도 청주시 상당구 성안로 23 (북문로1가) 3층",
+      "lat": 36.63481037587783,
+      "lng": 127.48926896227455,
+      "summary": "은으로 반지나 팔찌를 만들고 문양을 새기는 성안길 공방이에요. 서로의 반지에 손도장을 각인하는 방식도 있어요.",
+      "tags": [
+        "공방",
+        "공방체험",
+        "은반지",
+        "금속공예",
+        "커플링"
+      ],
+      "indoor": true,
+      "reservation": "required",
+      "bookingNote": "체험은 사전 예약제예요. 다온메이드 공식 계정으로 청주 성안로 공방의 두 사람 방문 일정을 문의하세요.",
+      "priceNote": "재료와 선택한 체험에 따라 비용이 달라요. 방문 전 해당 프로그램 요금을 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "공식 안내에 주차 공간이 있어요. 당일 빈자리와 요금은 현장에서 확인해 주세요.",
+      "parkingStatus": "available",
+      "website": "https://www.instagram.com/daonmade/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=718227b4-9168-44d4-8bcd-17c495ee38c4",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3083721&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3083721",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "관광콘텐츠랩에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=718227b4-9168-44d4-8bcd-17c495ee38c4",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3083721&langDiv=KOR",
+        "https://www.instagram.com/daonmade/",
+        "https://triple.guide/attractions/1049253f-9ff7-46c3-9942-fd0fba7c2cda"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/19/3083719_image2_1.jpg",
+          "title": "은반지가 놓인 작업대",
+          "alt": "다온 메이드 · 은반지가 놓인 작업대",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3083721&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/19/3083719_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/17/3083717_image2_1.jpg",
+          "title": "은공예 공방 내부",
+          "alt": "다온 메이드 · 은공예 공방 내부",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3083721&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/17/3083717_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3083721&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-craft-kto-3007532",
+      "name": "봄내향기공방",
+      "category": "unique",
+      "region": "강원",
+      "city": "춘천시",
+      "address": "강원특별자치도 춘천시 충혼길52번길 19-18 (온의동) 1층",
+      "lat": 37.860146,
+      "lng": 127.717874,
+      "summary": "직접 향과 색을 골라 비누를 만들어요. 세안 비누뿐 아니라 고체 샴푸나 설거지 비누처럼 자주 쓰는 물건도 골라 만들 수 있어요.",
+      "tags": [
+        "공방",
+        "공방체험",
+        "수제비누",
+        "샴푸바",
+        "제로웨이스트"
+      ],
+      "indoor": true,
+      "reservation": "required",
+      "bookingNote": "원데이클래스는 사전 예약제예요. 공방 블로그나 0507-1340-3699로 희망 품목과 시간을 정하세요.",
+      "priceNote": "재료와 선택한 체험에 따라 비용이 달라요. 방문 전 해당 프로그램 요금을 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "공식 안내에 주차 공간이 있어요. 당일 빈자리와 요금은 현장에서 확인해 주세요.",
+      "parkingStatus": "available",
+      "website": "https://blog.naver.com/hjh3315",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a316258c-254e-4bd9-8505-b2c29c62c423",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3007532&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3007532",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "관광콘텐츠랩에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a316258c-254e-4bd9-8505-b2c29c62c423",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3007532&langDiv=KOR",
+        "https://blog.naver.com/hjh3315"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/39/3588339_image2_1.jpg",
+          "title": "작은 케이크 모양으로 만든 수제 비누",
+          "alt": "봄내향기공방 · 작은 케이크 모양으로 만든 수제 비누",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3007532&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/39/3588339_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/42/3588342_image2_1.jpg",
+          "title": "공방 안쪽 작업 공간",
+          "alt": "봄내향기공방 · 공방 안쪽 작업 공간",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3007532&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/42/3588342_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3007532&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-craft-kto-2820184",
+      "name": "감성공작소",
+      "category": "unique",
+      "region": "강원",
+      "city": "삼척시",
+      "address": "강원특별자치도 삼척시 대학로 13-1 (당저동) 1층",
+      "lat": 37.4423790237,
+      "lng": 129.1631079016,
+      "summary": "바다에 버려졌던 유리 조각과 조개껍데기로 휴대폰 손잡이를 꾸며요. 삼척의 바다를 기념품으로 담아 가는 업사이클링 공방이에요.",
+      "tags": [
+        "공방",
+        "공방체험",
+        "바다유리",
+        "업사이클링",
+        "그립톡"
+      ],
+      "indoor": true,
+      "reservation": "required",
+      "bookingNote": "당일 예약은 받지 않아요. 방문 전 010-8862-2704로 체험할 품목과 일정을 예약하세요.",
+      "priceNote": "재료와 선택한 체험에 따라 비용이 달라요. 방문 전 해당 프로그램 요금을 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "website": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=a1355014-bf1f-487b-ab35-0b8b6802a845",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2820184&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2820184&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "2820184",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "관광콘텐츠랩에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2820184&langDiv=KOR",
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=a1355014-bf1f-487b-ab35-0b8b6802a845"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/69/2820169_image2_1.jpg",
+          "title": "공방 안쪽 진열대와 작은 수공예품",
+          "alt": "감성공작소 · 공방 안쪽 진열대와 작은 수공예품",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2820184&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/70/2820170_image2_1.jpg",
+          "title": "직접 만든 소품이 놓인 선반",
+          "alt": "감성공작소 · 직접 만든 소품이 놓인 선반",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2820184&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-craft-kto-2725124",
+      "name": "반정",
+      "category": "unique",
+      "region": "강원",
+      "city": "평창군",
+      "address": "강원특별자치도 평창군 대화면 대화중앙로 40",
+      "lat": 37.4927251804,
+      "lng": 128.4574995658,
+      "summary": "흙을 말아 그릇을 만들거나 직접 그림을 입히는 도예 공방이에요. 제스모나이트나 레진을 쓰는 수업도 있어 커플이 원하는 재료로 골라 볼 수 있어요.",
+      "tags": [
+        "공방",
+        "공방체험",
+        "도예",
+        "레진",
+        "제스모나이트"
+      ],
+      "indoor": true,
+      "reservation": "required",
+      "bookingNote": "수업은 사전 예약제로 진행돼요. 0507-1498-2393으로 두 명의 체험 종류와 시작 시간을 정하세요.",
+      "priceNote": "재료와 선택한 체험에 따라 비용이 달라요. 방문 전 해당 프로그램 요금을 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "공식 안내에 주차 공간이 있어요. 당일 빈자리와 요금은 현장에서 확인해 주세요.",
+      "parkingStatus": "available",
+      "website": "https://www.instagram.com/neonadeuri_official/",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2725124&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2725124&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "2725124",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "관광콘텐츠랩에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2725124&langDiv=KOR",
+        "https://www.instagram.com/neonadeuri_official/"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/49/2995949_image2_1.jpg",
+          "title": "흙을 말아 모양을 만드는 손",
+          "alt": "반정 · 흙을 말아 모양을 만드는 손",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2725124&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/49/2995949_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/44/2995944_image2_1.jpg",
+          "title": "공방에서 만든 작은 접시",
+          "alt": "반정 · 공방에서 만든 작은 접시",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2725124&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/44/2995944_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2725124&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-craft-kto-4172567",
+      "name": "삼락관",
+      "category": "unique",
+      "region": "강원",
+      "city": "삼척시",
+      "address": "강원특별자치도 삼척시 엑스포로 12 (읍상동)",
+      "lat": 37.4405507283,
+      "lng": 129.1626608234,
+      "summary": "옛집의 중정을 따라 소리를 채집하고 죽서루를 담은 석고 자석을 만들어요. 별도로 예약하면 가죽 공예나 초콜릿 만들기도 해볼 수 있어요.",
+      "tags": [
+        "공방",
+        "공방체험",
+        "가죽공예",
+        "석고마그넷",
+        "소리체험"
+      ],
+      "indoor": true,
+      "reservation": "recommended",
+      "bookingNote": "가죽과 초콜릿 만들기, 일요일 방문은 사전 예약이 필요해요. 0507-1367-9031로 가능한 프로그램과 시간을 확인하세요.",
+      "priceNote": "재료와 선택한 체험에 따라 비용이 달라요. 방문 전 해당 프로그램 요금을 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "장소 자체 주차가 어려워요. 대중교통이나 인근 공영주차장을 이용해 주세요.",
+      "parkingStatus": "unavailable",
+      "website": "https://www.instagram.com/sam_rak_gwan",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=42cbb373-491e-44cc-a178-77d9f19e55a9",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4172567&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "4172567",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "관광콘텐츠랩에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=42cbb373-491e-44cc-a178-77d9f19e55a9",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4172567&langDiv=KOR",
+        "https://www.instagram.com/sam_rak_gwan"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/91/4163591_image2_1.jpg",
+          "title": "옛집 가운데 자리한 삼락관 중정",
+          "alt": "삼락관 · 옛집 가운데 자리한 삼락관 중정",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4172567&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/95/4163595_image2_1.jpg",
+          "title": "전시된 공예 소품",
+          "alt": "삼락관 · 전시된 공예 소품",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4172567&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4172567&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-craft-kto-3008745",
+      "name": "라움아틀리에",
+      "category": "unique",
+      "region": "대구",
+      "city": "중구",
+      "address": "대구광역시 중구 중앙대로 394-8 (동성로3가)",
+      "lat": 35.86804161824374,
+      "lng": 128.59413505240897,
+      "summary": "그릇 위에 원하는 색으로 직접 그림을 그리거나 유리 전사를 해보세요. 완성한 도자기는 공방에서 구워 약 4주 뒤 받아볼 수 있어요.",
+      "tags": [
+        "공방",
+        "공방체험",
+        "유리전사",
+        "핸드페인팅",
+        "도자공예"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "원하는 체험과 두 명의 방문 시간은 공방 공식 계정이나 0507-1342-6868에 문의하세요.",
+      "priceNote": "재료와 선택한 체험에 따라 비용이 달라요. 방문 전 해당 프로그램 요금을 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "장소 자체 주차가 어려워요. 대중교통이나 인근 공영주차장을 이용해 주세요.",
+      "parkingStatus": "unavailable",
+      "website": "https://www.instagram.com/raum_atelier/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=02de9a8f-b3e0-4172-ac8e-4aa6f29d0e76",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3008745&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3008745",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "관광콘텐츠랩에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=02de9a8f-b3e0-4172-ac8e-4aa6f29d0e76",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3008745&langDiv=KOR",
+        "https://www.instagram.com/raum_atelier/"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/32/3008732_image2_1.jpg",
+          "title": "접시에 무늬를 넣는 작업",
+          "alt": "라움아틀리에 · 접시에 무늬를 넣는 작업",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3008745&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/32/3008732_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/30/3008730_image2_1.jpg",
+          "title": "완성된 그릇이 놓인 선반",
+          "alt": "라움아틀리에 · 완성된 그릇이 놓인 선반",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3008745&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/30/3008730_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3008745&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-craft-kto-3019141",
+      "name": "옹기골도예",
+      "category": "unique",
+      "region": "울산",
+      "city": "울주군",
+      "address": "울산광역시 울주군 온양읍 외고산길 18",
+      "lat": 35.433703707503625,
+      "lng": 129.27956031000554,
+      "summary": "외고산옹기마을의 공방에서 옹기를 직접 만들거나 작은 옹기에 소금을 담아 봐요. 진열된 그릇과 가마도 가까이 볼 수 있어요.",
+      "tags": [
+        "공방",
+        "공방체험",
+        "옹기",
+        "흙공예",
+        "전통도예"
+      ],
+      "indoor": true,
+      "reservation": "recommended",
+      "bookingNote": "옹기골도예 010-5580-2255로 만들고 싶은 품목과 두 사람이 참여할 날짜를 문의해 미리 예약할 수 있어요.",
+      "priceNote": "재료와 선택한 체험에 따라 비용이 달라요. 방문 전 해당 프로그램 요금을 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "공식 안내에 주차 공간이 있어요. 당일 빈자리와 요금은 현장에서 확인해 주세요.",
+      "parkingStatus": "available",
+      "website": "https://www.ulju.ulsan.kr/onggi/town/company_6.do",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a86c36d8-ef49-48bb-a1ff-dfb7e8123af4",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3019141&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3019141",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "관광콘텐츠랩에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a86c36d8-ef49-48bb-a1ff-dfb7e8123af4",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3019141&langDiv=KOR",
+        "https://www.ulju.ulsan.kr/onggi/town/company_6.do"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/90/3581390_image2_1.jpg",
+          "title": "옹기와 재료가 놓인 공방 작업장",
+          "alt": "옹기골도예 · 옹기와 재료가 놓인 공방 작업장",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3019141&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/90/3581390_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/91/3581391_image2_1.jpg",
+          "title": "흙으로 만든 그릇을 굽는 가마",
+          "alt": "옹기골도예 · 흙으로 만든 그릇을 굽는 가마",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3019141&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/91/3581391_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3019141&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-craft-kto-2616175",
+      "name": "한국압화박물관",
+      "category": "unique",
+      "region": "전남",
+      "city": "구례군",
+      "address": "전남광주통합특별시 구례군 구례읍 동산1길 29",
+      "lat": 35.1966820968,
+      "lng": 127.4599314158,
+      "summary": "눌러 말린 꽃과 잎을 골라 손거울이나 열쇠고리 위에 배열해요. 체험교육관 옆 전시실에서는 압화로 만든 그림도 볼 수 있어요.",
+      "tags": [
+        "공방",
+        "공방체험",
+        "압화",
+        "꽃공예",
+        "손거울"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "체험교육관에서 당일 가능한 품목과 참여 방법은 한국압화박물관 061-781-7117로 문의하세요.",
+      "priceNote": "재료와 선택한 체험에 따라 비용이 달라요. 방문 전 해당 프로그램 요금을 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "website": "https://access.visitkorea.or.kr/ms/detail.do?cotId=dbd8a9b2-e03c-422b-ab55-613375e3eb83",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2616175&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2616175&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "2616175",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "관광콘텐츠랩에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2616175&langDiv=KOR",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=dbd8a9b2-e03c-422b-ab55-613375e3eb83"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/29/3552929_image2_1.jpg",
+          "title": "압화 작품을 가까이서 볼 수 있는 전시실",
+          "alt": "한국압화박물관 · 압화 작품을 가까이서 볼 수 있는 전시실",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2616175&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/29/3552929_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/34/3552934_image2_1.jpg",
+          "title": "다양한 색으로 꾸민 압화 작품",
+          "alt": "한국압화박물관 · 다양한 색으로 꾸민 압화 작품",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2616175&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/34/3552934_image3_1.jpg"
+        }
+      ]
+    },
+    {
+      "id": "date-craft-kto-2380834",
+      "name": "마복산 목재문화체험장",
+      "category": "unique",
+      "region": "전남",
+      "city": "고흥군",
+      "address": "전남광주통합특별시 고흥군 포두면 우주로 1296",
+      "lat": 34.5500504,
+      "lng": 127.376433,
+      "summary": "마복산 기슭에서 준비된 나무 부품을 조립해 생활용품을 만들어요. 목재의 쓰임을 살펴볼 수 있는 전시실도 함께 둘러볼 수 있어요.",
+      "tags": [
+        "공방",
+        "공방체험",
+        "목공",
+        "나무조립",
+        "반제품만들기"
+      ],
+      "indoor": true,
+      "reservation": "recommended",
+      "bookingNote": "공식 온라인 예약에서 ‘반제품만들기’를 선택하세요. 체험할 수 있는 날짜와 품목은 061-830-5430에서 확인할 수 있어요.",
+      "priceNote": "재료와 선택한 체험에 따라 비용이 달라요. 방문 전 해당 프로그램 요금을 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "공식 안내에 주차 공간이 있어요. 당일 빈자리와 요금은 현장에서 확인해 주세요.",
+      "parkingStatus": "available",
+      "website": "https://singihan.goheung.go.kr/orderM.php?gr_subItem=MB02&mode=order_write",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2380834&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2380834&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "2380834",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "관광콘텐츠랩에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2380834&langDiv=KOR",
+        "https://singihan.goheung.go.kr/orderM.php?gr_subItem=MB02&mode=order_write"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/81/3430181_image2_1.jpg",
+          "title": "나무로 꾸민 목재 전시 공간",
+          "alt": "마복산 목재문화체험장 · 나무로 꾸민 목재 전시 공간",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2380834&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/81/3430181_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/80/3430180_image2_1.jpg",
+          "title": "산기슭의 목재문화체험장 주변",
+          "alt": "마복산 목재문화체험장 · 산기슭의 목재문화체험장 주변",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2380834&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/80/3430180_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2380834&langDiv=KOR",
       "parkingSourceCheckedAt": "2026-12-04"
     }
   ]

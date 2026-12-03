@@ -54,13 +54,10 @@ test('canvas and billiards games own keyboard focus and return it to the game ca
     }
     await page.keyboard.press('Escape');
     const resume = page.getByRole('button',{name:'게임 계속하기',exact:true});
-    console.log('esc',game,await page.evaluate(()=>[document.activeElement.outerHTML.slice(0,150),document.querySelector('#gov')?.id]));
     await resume.press('Enter');
-    await page.waitForTimeout(40);console.log('resume',game,await page.evaluate(()=>[document.activeElement.outerHTML.slice(0,190),document.querySelector('#gov')?.id]));
     assert.equal(await ownsFocus(),true,'dismissing the exit dialog resumes game focus');
     await overlay.locator(isBilliards?'[data-bl=close]':'[data-g=close]').click();
-    const exit = page.getByRole('button',{name:/^(오락실로 나가기|나가기|종료하기|게임 나가기)$/}).last();
-    if (await exit.count() && await exit.isVisible()) await exit.click();
+    await page.getByRole('button',{name:'오락실로 나가기',exact:true}).press('Enter');
     await overlay.waitFor({state:'detached'});
     assert.equal(await page.locator('#app').evaluate(shell=>shell.inert),false);
     assert.equal(await card.evaluate(node=>node===document.activeElement),true);

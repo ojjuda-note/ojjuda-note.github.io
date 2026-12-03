@@ -416,6 +416,8 @@ async function mapSearchTests() {
   assert.deepEqual(actual.records(), ids(dataset.restaurants));
   assert.equal(actual.$('.result-shown').textContent, '현재 ' + dataset.restaurants.length + '곳 표시');
   assert.equal(actual.$('#back-link').hidden, false, 'a standalone document retains its return link even with a stale embedded flag');
+  assert.equal(actual.$('#member-directory').hidden, false);
+  assert.equal(new URL(actual.$('#member-directory').href).search, '?game=restaurants');
   assert.equal(actual.calls.location, 0, 'a denied permission is not requested repeatedly');
   assert.equal(actual.$('#filter-options').contains(actual.$('#nearby')), false, 'the nearby control is available without opening filters');
   assert.equal(actual.$('#workspace').dataset.view, 'list', 'the explicitly saved list view is restored');

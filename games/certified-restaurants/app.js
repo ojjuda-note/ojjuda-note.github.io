@@ -572,8 +572,8 @@
     body.append(facts);
     const ratingSection = el('section', 'detail-ratings');
     if (!memberRatings) {
-      ratingSection.append(el('h3', 'detail-section-label', '회원 별점'), el('p', 'rating-login-copy', '로그인하면 1점부터 5점까지, 0.5점 간격으로 별점을 남길 수 있어요.'));
-      const login = el('a', 'rating-login-link', '로그인하고 별점 남기기'); login.href = memberUrl(item.id, true); login.target = '_top'; ratingSection.append(login);
+      ratingSection.append(el('h3', 'detail-section-label', '회원 별점'), el('p', 'rating-login-copy', '회원은 1점부터 5점까지, 0.5점 간격으로 별점을 남길 수 있어요.'));
+      const login = el('a', 'rating-login-link', embedded ? '로그인하고 별점 남기기' : '회원 별점 남기기'); login.href = memberUrl(item.id, true); login.target = '_top'; ratingSection.append(login);
     }
     body.append(ratingSection);
     const commentsSection = el('section', 'detail-comments');
@@ -1179,6 +1179,7 @@
   readSaved(); setView(readView()); syncSortControls();
   $('guide-recommended').hidden = !memberRecommendations;
   if (embedded) $('back-link').hidden = true;
+  else { $('member-directory').href = memberUrl(); $('member-directory').hidden = false; }
   if (fromTogether) {
     const link = $('recommendations-link');
     const url = new URL(link.href);
