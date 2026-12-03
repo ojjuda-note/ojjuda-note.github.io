@@ -68,17 +68,17 @@
     const initial=guideStamp!==stamp;
     if (!initial&&guideRevision===catalogRevision) return;
     guideRevision=catalogRevision;guideError='';guideSelection=null;
-    if (!guideRequest.id || guideRequest.id.length>160) {guideError='선택한 장소 링크를 확인하지 못했어요. 오쭈다 데이트에서 다시 골라 주세요.';return;}
+    if (!guideRequest.id || guideRequest.id.length>160) {guideError='선택한 장소 링크를 확인하지 못했어요. 데이트에서 다시 골라 주세요.';return;}
     if (guideRequest.kind==='spot') {
       const place=places.find(p=>p.publicId===guideRequest.id)||places.find(p=>p.kind==='walk'&&p.sourceId===guideRequest.id);
-      if (!place) {guideError='선택한 장소를 찾지 못했어요. 오쭈다 데이트에서 다시 골라 주세요.';return;}
+      if (!place) {guideError='선택한 장소를 찾지 못했어요. 데이트에서 다시 골라 주세요.';return;}
       guideSelection={kind:'spot',name:place.name,place};
       if(initial)options={...options,region:place.region||options.region,city:'',requiredPlaceId:place.id};
       if (!validPoint(place)) guideError='선택한 장소의 위치가 아직 확인되지 않아 코스에 넣을 수 없어요.';
     } else {
       const drive=drives.find(item=>item?.id===guideRequest.id),origin=drive?.route?.[0];
       if (!drive || drive.status && drive.status!=='active' || !validPoint(origin)) {
-        guideError='드라이브 출발지의 위치를 확인하지 못했어요. 오쭈다 데이트에서 다시 골라 주세요.';return;
+        guideError='드라이브 출발지의 위치를 확인하지 못했어요. 데이트에서 다시 골라 주세요.';return;
       }
       guideSelection={kind:'drive',name:drive.name,origin};
       options={...options,...(initial?{region:drive.region||options.region,city:'',transport:'car',requiredPlaceId:''}:{}),
@@ -172,7 +172,7 @@
   }
   function renderForm() {
     return '<form id="dooriDateForm" class="dc-form">'+
-      '<div class="dc-label-row"><a class="dc-text-link" href="/date/">오쭈다 데이트 둘러보기</a></div>'+guideMarkup()+
+      '<div class="dc-label-row"><a class="dc-text-link" href="/date/">데이트 둘러보기</a></div>'+guideMarkup()+
       '<div class="dc-form-grid"><label>어디에서<select name="region" aria-label="지역">'+regionOptions()+'</select></label>'+
       '<label>동네<select name="city" aria-label="동네">'+citiesMarkup()+'</select></label>'+
       '<label>언제<input name="date" aria-label="데이트 날짜" type="date" required value="'+h(options.date)+'"></label>'+
@@ -268,7 +268,7 @@
       '<button type="button" class="dc-place-name" data-date-action="focus-stop" data-index="'+index+'">'+h(stop.name)+'</button>'+
       '<p class="dc-address">'+h(stop.address || [stop.region,stop.city].filter(Boolean).join(' '))+'</p>'+
       (stop.summary?'<p class="dc-summary">'+h(stop.summary.slice(0,150))+'</p>':'')+
-      (stop.id===options.requiredPlaceId?'<p class="dc-facts">오쭈다 데이트에서 직접 고른 장소</p>':'')+
+      (stop.id===options.requiredPlaceId?'<p class="dc-facts">데이트에서 직접 고른 장소</p>':'')+
       (stop.transportReason?'<p class="dc-transport-reason">'+h(stop.transportReason)+'</p>':'')+
       (stop.kind==='walk'?'<p class="dc-facts">산책 '+h(stop.duration||stop.suggestedStayMinutes||45)+'분 계획 · 개방 여부는 안내에서 확인해 주세요.</p>':'')+
       (stop.kind==='event'?'<p class="dc-facts">'+h(stop.start)+' ~ '+h(stop.end)+(stop.priceNote?' · '+h(stop.priceNote):'')+'</p>':'')+
@@ -304,7 +304,7 @@
       (total?'<div class="dc-save-panel"><p>'+h(remote.pair?remote.pair.partner.name+'님과의 일정에 저장해요.':remote.user?'함께 쓸 공간을 선택하면 일정에 저장할 수 있어요.':'체험 일정은 이 기기에 저장돼요.')+'</p><div class="dc-two-buttons">'+
       buttonMarkup('save',saving?'저장 중…':remote.user&&!remote.pair?'공간 선택하고 저장':'둘이 일정에 저장',saving?'disabled':'','dc-primary')+
       buttonMarkup('calendar-file','캘린더 파일')+'</div><p id="dooriDateSaved" class="dc-saved-status" role="status">'+h(savedMessage)+'</p></div>':'')+
-      '<p class="dc-data-credit">맛집·축제: 오쭈다 수록 자료 · 카페·체험·산책·드라이브: 오쭈다 데이트 수록 자료와 공식 안내<br>지하철역: '+link('https://data.kric.go.kr/rips/M_01_01/detail.do?id=32','국가철도공단 공개 자료')+' · 지도: OpenStreetMap<br>숙소 요금과 빈방은 예약처에서 확인해 주세요.</p></section>';
+      '<p class="dc-data-credit">맛집·축제: 오쭈다 수록 자료 · 카페·체험·산책·드라이브: 데이트 수록 자료와 공식 안내<br>지하철역: '+link('https://data.kric.go.kr/rips/M_01_01/detail.do?id=32','국가철도공단 공개 자료')+' · 지도: OpenStreetMap<br>숙소 요금과 빈방은 예약처에서 확인해 주세요.</p></section>';
   }
 
   function paintHeader() {
@@ -555,7 +555,7 @@
   }
   function entryMarkup() {
     return '<button class="dc-entry" type="button" data-action="datePlanner"><span class="dc-entry-icon">'+icon('date')+'</span><span><strong>오늘 뭐 할까?</strong><small>맛집·카페·이색 체험으로 우리 데이트 코스</small></span><span class="dc-entry-plus" aria-hidden="true">＋</span></button>'+
-      '<p class="dc-note"><a class="dc-text-link" href="/date/">오쭈다 데이트 둘러보기</a></p>';
+      '<p class="dc-note"><a class="dc-text-link" href="/date/">데이트 둘러보기</a></p>';
   }
   const baseRender=render;
   render=function(){

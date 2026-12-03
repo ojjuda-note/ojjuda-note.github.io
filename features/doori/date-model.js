@@ -570,7 +570,7 @@
     const all=Array.isArray(places)?places:[];
     if (options.requiredPlaceId) {
       const required=all.find(place=>place?.id===options.requiredPlaceId);
-      if (!required||!['food','cafe','event','walk','unique'].includes(required.kind)) throw Error('선택한 장소를 찾지 못했어요. 오쭈다 데이트에서 다시 골라 주세요.');
+      if (!required||!['food','cafe','event','walk','unique'].includes(required.kind)) throw Error('선택한 장소를 찾지 못했어요. 데이트에서 다시 골라 주세요.');
       if (!hasCoordinates(required)) throw Error('선택한 장소의 위치가 아직 확인되지 않아 코스에 넣을 수 없어요.');
       if (!availableOn(required,options.date)) throw Error('선택한 장소는 첫날 날짜에 이용할 수 없어요. 날짜나 장소를 바꿔 주세요.');
       if (options.region&&options.region!=='전체'&&regionName(required.region)!==options.region||!cityMatches(required,options.city)) {
