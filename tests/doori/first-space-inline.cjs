@@ -89,6 +89,7 @@ async function harness(options = {}) {
     requests.push({pathname, ...payload});
     if (pathname.endsWith('/design-v4.txt')) return {ok:false};
     if (pathname.endsWith('/doori_spaces_ready')) return response(1);
+    if (pathname.endsWith('/doori_members') && payload.action === 'requests') return response({incoming:[],outgoing:[]});
     if (pathname.endsWith('/auth/v1/token')) return response({access_token:'fake-login-token',refresh_token:'fake-login-refresh',user:actor,expires_in:3600});
     if (pathname.endsWith('/doori_cycle') && payload.action === 'state') return response({
       pair_id:payload.payload?.pair_id,
@@ -131,6 +132,9 @@ async function harness(options = {}) {
     w.fixture = snapshot(null, actor, availableSpaces);
     run('dooriActiveId=dooriGetSession().instance;apply(fixture);render()');
     if (selected) await run('dooriOpenSpace(' + JSON.stringify(room.id) + ')');
+    // Let the account-level invitation badge read settle before measuring whether
+    // navigating the inline empty notebook causes any new request.
+    await flush();
   }
   function key(name, target = w.document.activeElement, extra = {}) {
     const event = new w.KeyboardEvent('keydown', {key:name, bubbles:true, cancelable:true, ...extra});
@@ -206,15 +210,17 @@ test('all six empty panes stay inline and write nothing for guests and signed-in
   }
 });
 
-test('signed-in empty landing opens the existing invitation sender and reuses its cached link', async () => {
+test('signed-in empty landing opens member search and keeps the existing invitation link available', async () => {
   const h = await harness();
   try {
     await h.signed(); assert.match(h.$('#page').textContent, /첫 공간을 만들어보세요/); canvas(h); noPreviewUI(h);
     h.$('#page [data-action="newSpace"]').click(); await flush();
+    assert(h.$('#dooriMembersPanel')); h.$('#dooriMemberInviteLink').click(); await flush();
     assert(h.$('#dooriSendPanel')); assert(h.$('#joinForm')); assert.equal(h.run('dooriOwnInvite().code'), ownInviteCode);
     assert.equal(h.$('#sheetbody [data-action="previewFirstSpace"]'), null); assert.equal(h.requests.filter(request => request.action === 'invite').length, 1);
     const manual = h.$('#joinForm').elements.code; manual.value = 'c'.repeat(32); assert.equal(h.requests.filter(request => request.action === 'join').length, 0);
     h.run('close();render()'); h.$('#page [data-action="newSpace"]').click(); await flush();
+    assert(h.$('#dooriMembersPanel')); h.$('#dooriMemberInviteLink').click(); await flush();
     assert.equal(h.run('dooriOwnInvite().code'), ownInviteCode); assert.equal(h.requests.filter(request => request.action === 'invite').length, 1); h.assertNoErrors();
   } finally { h.close(); }
 });
@@ -251,13 +257,14 @@ test('received invitation survives login and connects only through the existing 
   } finally { h.close(); }
 });
 
-test('guest invitation CTA keeps the normal login path and returns an empty account to the inline home', async () => {
+test('guest invitation CTA keeps the normal login path and resumes member search over the inline home', async () => {
   const h = await harness();
   try {
     canvas(h); h.$('#page [data-action="newSpace"]').click(); await flush();
     assert(h.$('#accountForm')); assert(h.$('#sheetbody a[href="https://ojjuda.kr/?auth=signup"]')); await submitLogin(h);
     assert.equal(h.run('remote.user.id'), user.id); assert.equal(h.run('remote.spaces.length'), 0); canvas(h);
-    assert.equal(h.$('#sheet').hidden, true); noPreviewUI(h);
+    assert(h.$('#dooriMembersPanel')); noPreviewUI(h);
+    h.run('close()'); assert.equal(h.$('#sheet').hidden, true); canvas(h);
     assert.equal(h.requests.filter(request => request.action === 'invite' || request.action === 'join').length, 0); h.assertNoErrors();
   } finally { h.close(); }
 });

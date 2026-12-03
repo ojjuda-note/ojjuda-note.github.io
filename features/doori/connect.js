@@ -118,7 +118,7 @@ async function dooriGetOrCreateInvite(identity) {
 function dooriInviteURL(code) { return 'https://ojjuda.kr/doori/#invite=' + code; }
 function dooriInviteLoginNote() {
   const note = dooriPendingInvite() ? '<p class="doori-connect-note">♡ 함께 쓸 공간의 초대가 도착했어요.<br>로그인하면 바로 연결할 수 있어요.</p>' :
-    '<p class="doori-connect-note">로그인한 뒤 초대 링크를 보내면 돼요.</p>';
+    '<p class="doori-connect-note">로그인하면 오쭈다 회원을 찾아 연인으로 추가할 수 있어요.</p>';
   return note;
 }
 function dooriResumeInvite() {

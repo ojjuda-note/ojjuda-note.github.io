@@ -47,8 +47,7 @@ function dooriOpenDemoSpace() {
 function dooriInviteToSpace() {
   if(remote.busy)return toast('현재 요청을 마친 뒤 다시 시도해 주세요.');
   if(!canDismissSheet())return;
-  if(!remote.user)return account();
-  close(); dooriConnectAccount();
+  dooriOpenMembers();
 }
 function dooriAppendServices() {
   const footer=document.createElement('footer');
@@ -65,8 +64,9 @@ function dooriSpaceCard(space) {
 }
 function renderFirstSpaceLanding() {
   page.innerHTML='<section class="doori-first-intro"><h2>첫 공간을 만들어보세요</h2></section>'+
+    (typeof dooriMemberEntry==='function'?dooriMemberEntry():'')+
     '<div id="dooriFirstSpaceCanvas">'+dooriFirstSpaceHome()+'</div>'+
-    '<button class="pink doori-new-space doori-first-invite" data-action="newSpace">함께 쓸 공간에 초대</button>';
+    '<button class="pink doori-new-space doori-first-invite" data-action="newSpace">＋ 연인 추가</button>';
 }
 function renderSpacesHome() {
   const restoring=typeof dooriGetSession==='function' && dooriGetSession() && !remote.user;
@@ -80,9 +80,10 @@ function renderSpacesHome() {
     return;
   }
   page.innerHTML='<section class="doori-spaces-intro"><p class="doori-eyebrow">DOORI · 둘이</p><h2>'+esc(remote.user.name)+'님의 공간</h2><p>함께할 사람을 골라 들어가세요.<br>공간마다 기록을 따로 나눠요.</p></section>'+
+    (typeof dooriMemberEntry==='function'?dooriMemberEntry():'')+
     '<div class="doori-spaces-list">'+spaces.filter(space=>!space.archived_at).map(dooriSpaceCard).join('')+'</div>'+
     (spaces.some(space=>space.archived_at)?'<h3>보관된 공간</h3><div class="doori-spaces-list">'+spaces.filter(space=>space.archived_at).map(dooriSpaceCard).join('')+'</div>':'')+
-    '<button class="pink doori-new-space" data-action="newSpace">＋ 함께 쓸 공간에 초대</button>';
+    '<button class="pink doori-new-space" data-action="newSpace">＋ 연인 추가</button>';
 }
 
 function renderSpaceHome() {
@@ -139,7 +140,8 @@ renderMore=function() {
   const title=remote.pair?name+'님과의 공간':remote.user?'내 계정':'체험 공간';
   page.innerHTML='<section class="paper doori-more-profile">'+dooriSpaceAvatar(name)+'<div><h2>'+esc(title)+'</h2><p>'+(!remote.user?'체험 기록은 이 기기에만 저장돼요.':remote.pair?'이 공간의 기록과 설정을 관리해요.':(remote.spaces||[]).length+'개의 독립된 공간을 쓰고 있어요.')+'</p></div></section>'+
     '<div class="moregrid">'+(room?features.map(([id,label])=>'<button data-page="'+id+'">'+icon(id)+esc(label)+'</button>').join(''):'')+
-    '<button data-action="spaces">'+icon('home')+'내 공간 목록</button><button data-action="newSpace">'+icon('plus')+(remote.user?'새 공간에 초대':'로그인하고 시작')+'</button>'+
+    '<button data-action="spaces">'+icon('home')+'내 공간 목록</button><button data-action="newSpace">'+icon('plus')+'연인 추가</button>'+
+    (remote.user?'<button data-action="memberRequests">'+icon('bell')+'연인 신청함<span class="doori-request-count" data-doori-request-count hidden>0</span></button>':'')+
     (remote.pair?'<button data-action="privateRelation">'+icon('heart')+'나만 보는 관계</button><button data-action="manageSpace">'+icon('settings')+'이 공간 관리</button>':
       !remote.user?'<button data-action="openDemoSpace">'+icon('diary')+'체험 공간 열기</button><button data-action="profile">'+icon('settings')+'체험 공간 설정</button><button data-action="reset">'+icon('heart')+'예시 데이터 초기화</button>':'')+
     (remote.user?'<button data-action="logout">'+icon('back')+'로그아웃</button>':'')+'</div>'+
@@ -160,7 +162,7 @@ function dooriRenderHeader(room) {
     right.hidden=false;
     heading.textContent=current==='more'?'더보기':'내 공간';
     left.innerHTML=icon(current==='more'?'back':'menu');left.setAttribute('aria-label',current==='more'?'내 공간 목록':'더보기');left.onclick=()=>current==='more'?void showSpaces():setPage('more');
-    right.innerHTML=icon('plus');right.setAttribute('aria-label','함께 쓸 공간에 초대');right.onclick=dooriInviteToSpace;
+    right.innerHTML=icon('plus');right.setAttribute('aria-label','연인 추가');right.onclick=dooriInviteToSpace;
   }
 }
 render=function() {
@@ -187,6 +189,10 @@ render=function() {
     dooriHideArchiveControls(page);
   }
   if(current==='home'||current==='more')dooriAppendServices();
+  if(typeof dooriMemberBadges==='function') {
+    dooriMemberBadges();
+    queueMicrotask(()=>void dooriRefreshMemberRequests());
+  }
 };
 // Keep ordinary navigation, filtering and record viewing; suppress edits in archived rooms.
 const dooriArchiveReadActions=new Set(['spaces','openSpace','spaceHome','close','logout','prevDiary','nextDiary','prevMonth','nextMonth','prevWallet','nextWallet','selectDay','eventFilter','albumFilter','expenseFilter','heartFilter','viewAlbum','stats','exportWallet','openPhoto','viewPhoto','diaryFilter','albumSort','walletFlow','selectedOnly','cycleRecords','cycleRefresh','cycleTab']);

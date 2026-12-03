@@ -121,6 +121,7 @@ function dooriClearDisplay() {
   dooriEndWatch();
   clearVoice();
   Object.assign(remote, {user:null, pair:null, snap:null, spaces:[], busy:false});
+  if (typeof dooriResetMembers === 'function') dooriResetMembers();
   state = demoState();
   close();
   setPage('home');
@@ -205,13 +206,13 @@ async function dooriFresh(forceToken) {
   dooriRefreshing = navigator.locks ? navigator.locks.request('doori-session-refresh',refresh) : refresh();
   try { return await dooriRefreshing; } finally { dooriRefreshing = null; }
 }
-async function dooriRPC(action,payload = {},context = null) {
+async function dooriRPC(action,payload = {},context = null,route = dooriSpacesRoute) {
   const initial = dooriGetSession();
   const session = await dooriFresh();
   const changed = () => dooriGetSession()?.instance !== initial?.instance || context && !dooriSameContext(context);
   async function send(s) {
     if (changed()) throw dooriFailure('계정이나 선택한 공간이 바뀌었어요. 현재 공간을 확인해 주세요.');
-    const result = await dooriRequest(dooriSpacesRoute,{action,payload},s.access);
+    const result = await dooriRequest(route,{action,payload},s.access);
     if (changed()) {
       // A late consent response must still revoke its exact old lease.
       if (action === 'location' && payload.mode === 'on' && result?.lease) {
