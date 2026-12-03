@@ -22,7 +22,7 @@
     "경남",
     "제주"
   ],
-  "coverageNote": "전국 17개 시도 일부 지역의 산책 장소 39곳을 담았어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요.",
+  "coverageNote": "전국 17개 시도 일부 지역의 산책 장소 42곳을 담았어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요.",
   "planningNote": "권장 체류시간은 코스 편성을 위한 계획값이에요. 실제 걷는 시간이나 완주 시간을 뜻하지 않아요.",
   "coordinateNote": "각 공식 관광 안내의 대표 위치를 사용해요. 산책길의 실제 도로 경로나 출입구를 모두 표시하는 자료는 아니에요.",
   "parkingStatusNote": "available은 공식 페이지에 주차장 안내가 있다는 뜻이에요. 실시간 빈자리나 무료 주차를 뜻하지 않아요.",
@@ -1841,6 +1841,125 @@
       },
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=96166686-8e42-41c0-a9f0-a0d505c0643f",
       "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "kind": "walk",
+      "status": "active",
+      "indoor": false,
+      "reservation": "walk-in",
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceCheckedAt": "2026-12-03",
+      "parkingStatus": "unknown",
+      "transitAccess": [],
+      "id": "official:daejeon-seongdusan-park",
+      "name": "성두산근린공원",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 구성동 20",
+      "lat": 36.37236361,
+      "lng": 127.3685423,
+      "category": "park",
+      "summary": "국립중앙과학관에서 이어지는 대덕사이언스길에 포함된 공원이에요. 산성 주변과 공원 일부를 걸으며 쉬어 가요.",
+      "suggestedStayMinutes": 40,
+      "sourceUrl": "https://daejeontour.co.kr/work_djt/20?page=3",
+      "sourceName": "대전광역시 대전관광·공공데이터포털",
+      "scheduleNote": "공원 개방시간과 임시 통제는 방문 전 유성구 공원 안내에서 확인해 주세요.",
+      "priceNote": "",
+      "parkingNote": "",
+      "accessNote": "국립중앙과학관 인근의 구성동에 있어요. 대덕사이언스길 2코스 전체는 10km이며, 여기서는 공원 일부를 산책하는 시간만 계획해요. 전체 코스 완주 일정은 아니에요.",
+      "tags": [
+        "공원",
+        "산책",
+        "대덕사이언스길"
+      ],
+      "coordinateSource": {
+        "url": "https://www.data.go.kr/data/15012890/standard.do",
+        "method": "official-open-data-coordinate",
+        "checkedAt": "2026-12-03",
+        "dataDate": "2026-05-12",
+        "note": "지자체가 공개한 공원 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
+      }
+    },
+    {
+      "kind": "walk",
+      "status": "active",
+      "indoor": false,
+      "reservation": "walk-in",
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceCheckedAt": "2026-12-03",
+      "parkingStatus": "unknown",
+      "transitAccess": [],
+      "id": "official:daejeon-sinseong-park",
+      "name": "신성근린공원",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 신성동 11",
+      "lat": 36.37545364,
+      "lng": 127.3497938,
+      "category": "park",
+      "summary": "신성동의 근린공원으로 대덕사이언스길에 연결돼요. 긴 코스 중 공원 구간만 골라 여유롭게 둘러볼 수 있어요.",
+      "suggestedStayMinutes": 40,
+      "sourceUrl": "https://daejeontour.co.kr/work_djt/20?page=3",
+      "sourceName": "대전광역시 대전관광·공공데이터포털",
+      "scheduleNote": "공원 개방시간과 임시 통제는 방문 전 유성구 공원 안내에서 확인해 주세요.",
+      "priceNote": "",
+      "parkingNote": "",
+      "accessNote": "신성동에 있는 공원이며 대표 좌표는 입구와 다를 수 있어요. 대덕사이언스길 2코스 전체는 10km이며, 여기서는 공원 일부를 산책하는 시간만 계획해요. 전체 코스 완주 일정은 아니에요.",
+      "tags": [
+        "공원",
+        "산책",
+        "대덕사이언스길"
+      ],
+      "coordinateSource": {
+        "url": "https://www.data.go.kr/data/15012890/standard.do",
+        "method": "official-open-data-coordinate",
+        "checkedAt": "2026-12-03",
+        "dataDate": "2026-05-12",
+        "note": "지자체가 공개한 공원 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
+      }
+    },
+    {
+      "kind": "walk",
+      "status": "active",
+      "indoor": false,
+      "reservation": "walk-in",
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceCheckedAt": "2026-12-03",
+      "parkingStatus": "available",
+      "transitAccess": [],
+      "id": "official:ulsan-jakgwae-stream",
+      "name": "작괘천(작천정계곡)",
+      "region": "울산",
+      "city": "울주군",
+      "address": "울산광역시 울주군 삼남읍 교동리 1551",
+      "category": "waterfront",
+      "summary": "오랜 물살에 둥글게 파인 화강암과 계곡 풍경을 둘러보는 곳이에요. 작천정 주변에서 잠시 걷고 쉬어 갈 수 있어요.",
+      "suggestedStayMinutes": 40,
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=45f958f9-1449-4e3b-9eef-6ebd36e72e15",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "scheduleNote": "상시 개방·연중무휴. 구간별 현장 통제 안내를 따라 주세요.",
+      "priceNote": "계곡·작천정 관람 무료. 주차·야영장 이용료는 별도로 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에 주차 가능으로 표시돼요. 요금과 빈자리는 현장에서 확인해 주세요.",
+      "accessNote": "계곡의 주출입구에는 단차가 안내돼요. 야영장에 속한 계곡 구간은 일몰 후 출입이 금지되므로 일반 산책 동선과 구분해 주세요. 야영장 이용은 별도예요.",
+      "tags": [
+        "계곡",
+        "바위",
+        "산책"
+      ],
+      "accessSourceUrl": "https://camping.ulju.ulsan.kr/ujcamping/guide/guide1_3",
+      "lat": 35.550361,
+      "lng": 129.102398,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=45f958f9-1449-4e3b-9eef-6ebd36e72e15",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=45f958f9-1449-4e3b-9eef-6ebd36e72e15",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://tour.ulju.ulsan.kr/bulgogi/contents.do?mId=0402000000"
+      ]
     }
   ]
 }

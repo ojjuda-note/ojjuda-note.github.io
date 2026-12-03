@@ -110,10 +110,10 @@
       "indoor": false,
       "reservation": "unknown",
       "bookingNote": "방문 시설의 예약 여부는 개별 안내를 확인해 주세요.",
-      "priceNote": "각 방문지의 입장료·주차요금은 공식 안내에서 확인해 주세요.",
+      "priceNote": "정차지 청풍문화유산단지의 일반 성인 관람료는3,000원이에요. 할인·면제 대상과 별도 시설 이용료는 공식 안내를 확인해 주세요.",
       "accessNote": "청풍호 드라이브길 주변의 금월봉과 청풍문화유산단지를 방문 지점으로 골랐어요.",
       "parkingNote": "금월봉과 청풍문화유산단지는 공식 안내상 주차가 가능해요. 요금·이용 조건은 방문 전에 확인해 주세요.",
-      "scheduleNote": "청풍문화유산단지 공식 안내: 3~10월 09:00~18:00, 11~2월 09:00~17:00. 방문 당일 변경 사항을 확인해 주세요.",
+      "scheduleNote": "청풍문화유산단지는3~10월09:00~18:00(입장마감17:00),11~2월09:00~17:00(입장마감16:00)예요. 호반 도로 통행과 시설 관람시간은 별개이므로 관람할 때 마감시간을 확인해 주세요.",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=26aff22f-71c6-46b1-af4a-c0242f3ded8a",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceCheckedAt": "2026-12-03",
@@ -134,7 +134,11 @@
           "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b5f790e9-4b7c-40a4-a1b1-57444cb1ce86"
         }
       ],
-      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요."
+      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요.",
+      "verificationSources": [
+        "https://tour.jecheon.go.kr/tour/base/tour/contents/view?clturCntntsNo=10",
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=22e3bc52-dfab-4259-94e4-480074ffd4cb"
+      ]
     },
     {
       "id": "drive-taean-anmyeon-coast",
@@ -198,10 +202,10 @@
       "indoor": false,
       "reservation": "unknown",
       "bookingNote": "방문 시설의 예약 여부는 개별 안내를 확인해 주세요.",
-      "priceNote": "각 방문지의 입장료·주차요금은 공식 안내에서 확인해 주세요.",
+      "priceNote": "새만금홍보관 관람은 무료예요. 다른 정차지의 시설 이용료와 주차 조건은 개별 안내를 확인해 주세요.",
       "accessNote": "부안의 새만금홍보관에서 김제의 새만금무궁화공원으로 이어지는 방문 순서예요. 방조제 전체 구간을 뜻하지 않아요.",
       "parkingNote": "새만금홍보관과 무궁화공원은 공식 안내상 주차가 가능해요. 요금·이용 조건은 방문 전에 확인해 주세요.",
-      "scheduleNote": "새만금홍보관 공식 안내: 10:00~17:30, 입장 마감 17:00. 매주 월요일과 설·추석 휴관. 공원 방문과 전시관 관람을 구분해 확인해 주세요.",
+      "scheduleNote": "새만금홍보관10:00~17:30,입장마감17:00. 월요일·1월1일·설과 추석 당일 휴관하며 월요일에 개관하면 다음 날 쉬는 것으로 안내돼요. 야외공원과 전시관 운영시간은 별도로 확인해 주세요.",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=dc38b3af-42ad-4bc7-9633-6eb234ffe62d",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceCheckedAt": "2026-12-03",
@@ -222,7 +226,11 @@
           "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0f3d7bc8-125e-4981-86a6-9021bf735c38"
         }
       ],
-      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요."
+      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요.",
+      "verificationSources": [
+        "https://virtualsmg.go.kr/saemangeum/offline?ctTab=2",
+        "https://www.buan.go.kr/tour/board/view.buan?boardId=BBS_0000241&dataSid=309117&menuCd=DOM_000000208001000000"
+      ]
     },
     {
       "id": "drive-namhae-mulmi-coast",
