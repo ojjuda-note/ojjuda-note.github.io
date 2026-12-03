@@ -41,12 +41,12 @@ function harness(opts={}){
  const response=(data,status=200)=>({ok:status>=200&&status<300,status,json:async()=>data});
  const rooms=opts.rooms || new Map(), tokenUsers=new Map();
  function addRoom(id,partner='partner-'+id) {
-   rooms.set(id,{id,partner:{id:partner,name:partner},owner:'one',relation:null,rev:1,records:[{id:'note-'+id,kind:'diary',data:{title:id},rev:1}],hearts:[],location:{mine:false,theirs:false,points:[]}});
+   rooms.set(id,{id,partner:{id:partner,name:partner},owner:'one',relation:null,archived_at:null,rev:1,records:[{id:'note-'+id,kind:'diary',data:{title:id},rev:1}],hearts:[],location:{mine:false,theirs:false,points:[]}});
    serverClock++;
  }
  function baseSnapshot(pairId=null,actor='one') {
    const members=[...rooms.values()].filter(room=>room.owner===actor),room=members.find(room=>room.id===pairId);
-   return {user:{id:actor,name:actor},spaces:members.map(r=>({id:r.id,partner:r.partner,relation:r.relation,version:r.rev})),pair:room?{id:room.id,partner:room.partner}:null,
+   return {user:{id:actor,name:actor},spaces:members.map(r=>({id:r.id,partner:r.partner,relation:r.relation,archived_at:r.archived_at,version:r.rev})),pair:room?{id:room.id,partner:room.partner,archived_at:room.archived_at}:null,
     pair_id:room?.id||null,version:[serverClock,room?.rev||0,activeInvite?.version||'none'].join(':'),records_version:[actor,room?.id||'none',room?.rev||0].join(':'),
     records:room?structuredClone(room.records):[],hearts:room?structuredClone(room.hearts):[],location:room?structuredClone(room.location):{mine:false,theirs:false,points:[]},
     invite_version:activeInvite?.version||null,invite_expires_at:activeInvite?.expires||null};
@@ -91,7 +91,10 @@ function harness(opts={}){
     return response(joinResult||{...baseSnapshot('pair',actor),reused});
    }
    if(payload.action==='unpair'){
-    rooms.delete(data.pair_id);serverClock++;return response(baseSnapshot(null,actor));
+    const room=rooms.get(data.pair_id);
+    if(!room || room.owner!==actor)return response({message:'선택한 공간을 확인해 주세요.'},403);
+    room.archived_at=room.archived_at||new Date().toISOString();room.rev++;
+    room.location={mine:false,theirs:false,points:[]};serverClock++;return response(baseSnapshot(null,actor));
    }
    if(['sync','profile','heart','relation'].includes(payload.action)){
     const room=rooms.get(data.pair_id);
@@ -295,9 +298,17 @@ test('deleted selected room clears private view and keeps the remaining space li
  const h=harness();h.addRoom('A');h.addRoom('B');h.signed();await h.run("selectSpace('A')");h.rooms.delete('A');
  await h.run('poll()');assert.equal(h.run('remote.pair'),null);assert.equal(h.run('dooriContext().pairId'),null);assert.equal(h.run('state.records.length'),0);assert.equal(h.run('remote.spaces[0].id'),'B');assert.equal(h.tab.has(selectionKey),false);
 });
-test('unpair removes only the explicitly selected room and returns to the list',async()=>{
- const h=harness();h.addRoom('A');h.addRoom('B');h.signed();await h.run("selectSpace('A')");await h.run('actions.unpair()');
- assert.equal(h.calls.find(c=>c.action==='unpair').payload.payload.pair_id,'A');assert(h.rooms.has('B'));assert.equal(h.run('remote.pair'),null);assert.equal(h.run('remote.spaces.length'),1);
+test('unpair archives only the selected room and preserves both rooms and their records',async()=>{
+ const h=harness();h.addRoom('A');h.addRoom('B');h.signed();
+ const recordsA=structuredClone(h.rooms.get('A').records),recordsB=structuredClone(h.rooms.get('B').records);
+ await h.run("selectSpace('A')");await h.run('actions.unpair()');
+ assert.equal(h.calls.find(c=>c.action==='unpair').payload.payload.pair_id,'A');
+ assert(h.rooms.has('A'));assert(h.rooms.has('B'));assert(h.rooms.get('A').archived_at);assert.equal(h.rooms.get('B').archived_at,null);
+ assert.deepEqual(h.rooms.get('A').records,recordsA);assert.deepEqual(h.rooms.get('B').records,recordsB);
+ assert.equal(h.run('remote.pair'),null);assert.equal(h.run('remote.spaces.length'),2);assert.equal(h.run('dooriContext().pairId'),null);
+ await h.run("selectSpace('A')");assert(h.run('remote.pair.archived_at'));assert.equal(h.run('state.records[0].data.title'),'A');
+ const count=h.count('sync');await assert.rejects(h.run("api('sync',{ops:[]})"),/읽기만/);assert.equal(h.count('sync'),count);
+ await h.run('actions.unpair()');assert.equal(h.count('unpair'),1);
 });
 test('switching space stops the watch and revokes the exact old room lease',async()=>{
  const h=harness();h.addRoom('A');h.addRoom('B');h.signed();await h.run("selectSpace('A')");h.run("remote.watch=81;dooriLease='lease-A';remote.snap.location.mine=true");
