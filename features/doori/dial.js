@@ -1,12 +1,120 @@
 // The dial selects an existing two-person room; it never joins or creates one on its own.
-const dooriDialPageSize = 8;
-let dooriDialPage = 0, dooriDialOwner = null;
+const dooriDialLimit = 8;
+const dooriDialRecentKey = 'doori.dial.recent.v1:';
+let dooriDialFocusId = null, dooriDialFocusOwner = null, dooriDialSuppressClickUntil = 0;
 paths.dial = '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 5h.01M17 8h.01M18 14h.01M14 18h.01M8 17h.01M5 12h.01M7 7h.01"/>';
+paths.dialSearch = '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>';
 
 function dooriDialSpaces() {
+  return remote.user ? (remote.spaces || []).filter(space => space && typeof space.id === 'string' && space.partner) : [];
+}
+function dooriDialRecent(owner) {
+  if (!owner) return [];
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(dooriDialRecentKey+owner));
+    if (saved?.user !== owner || !Array.isArray(saved.ids)) return [];
+    return [...new Set(saved.ids.filter(id => typeof id === 'string'))].slice(0,dooriDialLimit);
+  } catch { return []; }
+}
+function dooriDialContacts(active) {
+  const available = new Map(active.map(space => [space.id,space]));
+  const recent = dooriDialRecent(remote.user?.id).map(id => available.get(id)).filter(Boolean);
+  const chosen = new Set(recent.map(space => space.id));
+  return [...recent,...active.filter(space => !chosen.has(space.id))];
+}
+function dooriDialFocusIndex(contacts) {
   const owner = remote.user?.id || null;
-  if (owner !== dooriDialOwner) { dooriDialOwner = owner; dooriDialPage = 0; }
-  return owner ? (remote.spaces || []).filter(space => space && typeof space.id === 'string' && space.partner) : [];
+  if (owner !== dooriDialFocusOwner) { dooriDialFocusOwner = owner; dooriDialFocusId = null; }
+  let index = contacts.findIndex(space => space.id === dooriDialFocusId);
+  if (index < 0) { index = 0; dooriDialFocusId = contacts[0]?.id || null; }
+  return index;
+}
+function dooriDialCanMove() { return current === 'home' && !remote.pair && !remote.busy && sheet.hidden; }
+function dooriDialMove(direction,focusControl=true) {
+  if (!dooriDialCanMove() || !['previous','next'].includes(direction)) return;
+  const contacts = dooriDialContacts(dooriDialSpaces().filter(space => !space.archived_at));
+  if (contacts.length < 2) return;
+  const index = dooriDialFocusIndex(contacts);
+  dooriDialFocusId = contacts[(index+(direction==='previous'?-1:1)+contacts.length)%contacts.length].id;
+  render();
+  if (focusControl) page.querySelector('[data-action="dialStep"][data-id="'+direction+'"]')?.focus({preventScroll:true});
+}
+function dooriDialFocusPerson(id) {
+  if (!dooriDialCanMove() || !dooriDialSpaces().some(space => space.id === id && !space.archived_at)) return;
+  dooriDialFocusId = id; render();
+  page.querySelector('.doori-dial-contact.is-current')?.focus({preventScroll:true});
+}
+function dooriBindDialSwipe(wheel) {
+  let start = null;
+  wheel.addEventListener('pointerdown',event => {
+    if (!dooriDialCanMove() || event.isPrimary === false || event.button > 0) return;
+    start = {id:event.pointerId,x:event.clientX,y:event.clientY,context:dooriContext()};
+  });
+  wheel.addEventListener('pointercancel',() => { start = null; });
+  wheel.addEventListener('pointerup',event => {
+    const gesture = start; start = null;
+    if (!gesture || gesture.id !== event.pointerId || !wheel.isConnected || !dooriSameContext(gesture.context) || !dooriDialCanMove()) return;
+    const dx = event.clientX-gesture.x, dy = event.clientY-gesture.y;
+    if (Math.abs(dx)<36 || Math.abs(dx)<Math.abs(dy)*1.4) return;
+    dooriDialSuppressClickUntil = Date.now()+400;
+    event.preventDefault(); dooriDialMove(dx<0?'next':'previous',false);
+  });
+}
+document.addEventListener('click',event => {
+  if (event.detail > 0 && Date.now()<dooriDialSuppressClickUntil && event.target.closest('.doori-dial-wheel')) {
+    dooriDialSuppressClickUntil = 0; event.preventDefault(); event.stopImmediatePropagation();
+  }
+},true);
+function dooriDialRemember(id,owner) {
+  if (!owner || owner !== remote.user?.id || owner !== dooriGetSession()?.user) return;
+  const active = new Set(dooriDialSpaces().filter(space => !space.archived_at).map(space => space.id));
+  if (!active.has(id)) return;
+  const ids = [...new Set([id,...dooriDialRecent(owner)])].filter(value => active.has(value)).slice(0,dooriDialLimit);
+  try { sessionStorage.setItem(dooriDialRecentKey+owner,JSON.stringify({user:owner,ids})); } catch {}
+}
+async function dooriDialOpenSpace(id) {
+  const context = dooriContext();
+  if (!context.userId || context.userId !== remote.user?.id || !dooriDialSpaces().some(space => space.id === id)) return false;
+  if (!await selectSpace(id)) return false;
+  const currentContext = dooriContext();
+  if (currentContext.userId !== context.userId || currentContext.instance !== context.instance) return false;
+  if (remote.pair?.id === id) {
+    if (!remote.pair.archived_at) dooriDialRemember(id,context.userId);
+    dooriDialFocusId = id;
+    setPage('home'); return true;
+  }
+  if (!remote.pair && !currentContext.pairId) setPage('home');
+  return false;
+}
+function dooriDialPerson(space) {
+  const name = space.partner.name || '상대';
+  return '<li><button type="button" class="doori-dial-person" data-dial-person="'+esc(space.id)+'" aria-label="'+esc(name)+'님과 둘만의 공간 열기" title="'+esc(name)+'">'+
+    '<span class="doori-dial-person-initial" aria-hidden="true">'+esc(dooriInitials(name))+'</span><span class="doori-dial-person-name">'+esc(name)+'</span><span class="doori-dial-person-arrow" aria-hidden="true">›</span></button></li>';
+}
+function dooriOpenDialDirectory() {
+  if (remote.busy || !remote.user || !dooriDialSpaces().some(space => !space.archived_at) || !canDismissSheet()) return;
+  const context = dooriContext();
+  if (!context.userId || context.userId !== remote.user.id) return;
+  openSheet('연결된 사람','<section class="doori-dial-directory"><label class="doori-dial-search"><span>이름 검색</span><input type="search" autocomplete="off" placeholder="이름으로 찾기" aria-label="연결된 사람 이름 검색"></label>'+
+    '<p class="doori-dial-directory-count" role="status" aria-live="polite"></p><ul class="doori-dial-people"></ul></section>');
+  const panel = body.querySelector('.doori-dial-directory'), input = panel.querySelector('input');
+  const people = panel.querySelector('.doori-dial-people'), count = panel.querySelector('.doori-dial-directory-count');
+  const active = () => panel.isConnected && !sheet.hidden && dooriSameContext(context) && remote.user?.id === context.userId;
+  const update = () => {
+    if (!active()) return;
+    const query = input.value.trim().normalize('NFKC').toLocaleLowerCase('ko');
+    const spaces = dooriDialSpaces().filter(space => !space.archived_at);
+    const matches = spaces.filter(space => String(space.partner.name || '상대').normalize('NFKC').toLocaleLowerCase('ko').includes(query));
+    people.innerHTML = matches.length ? matches.map(dooriDialPerson).join('') : '<li class="doori-dial-empty">찾는 사람이 없어요.</li>';
+    count.textContent = query ? matches.length+'명 · 전체 '+spaces.length+'명' : '전체 '+spaces.length+'명';
+  };
+  input.oninput = update;
+  people.addEventListener('click',event => {
+    const control = event.target.closest('[data-dial-person]');
+    if (!control || !people.contains(control) || control.disabled || !active() || remote.busy) return;
+    void dooriDialOpenSpace(control.dataset.dialPerson);
+  });
+  update(); input.focus();
 }
 function dooriDialRequestEntry() {
   if (!remote.user) return '';
@@ -18,43 +126,40 @@ function dooriRenderDial({loading=false}={}) {
   const opening = !loading && remote.busy && !!dooriSelectedSpace && !remote.pair;
   const spaces = loading ? [] : dooriDialSpaces();
   const active = spaces.filter(space => !space.archived_at), archived = spaces.filter(space => space.archived_at);
-  const pages = Math.max(1,Math.ceil(active.length/dooriDialPageSize));
-  dooriDialPage = Math.min(Math.max(0,dooriDialPage),pages-1);
-  const contacts = active.slice(dooriDialPage*dooriDialPageSize,(dooriDialPage+1)*dooriDialPageSize);
-  const holes = Array.from({length:dooriDialPageSize},(_,index) => {
-    const space = contacts[index], position = ' style="--dial-angle:'+index*45+'deg"';
-    if (!space) return '<span class="doori-dial-placeholder"'+position+' aria-hidden="true"></span>';
+  const contacts = dooriDialContacts(active);
+  const centerIndex = dooriDialFocusIndex(contacts);
+  const offsets = contacts.length>=5?[-2,-1,0,1,2]:contacts.length===4?[-1,0,1,2]:contacts.length===3?[-1,0,1]:contacts.length===2?[0,1]:contacts.length?[0]:[];
+  const faces = offsets.map(offset => {
+    const space = contacts[(centerIndex+offset+contacts.length)%contacts.length];
+    const depth = Math.abs(offset), position = ' style="--dial-offset:'+offset+';--dial-depth:'+depth+';--dial-scale:'+(depth===0?1:depth===1?.86:.75)+'"';
     const name = space.partner.name || '상대';
-    return '<button type="button" class="doori-dial-contact" data-action="openSpace" data-id="'+esc(space.id)+'"'+position+
-      ' aria-label="'+esc(name)+'님과 둘만의 공간 열기" title="'+esc(name)+'">'+
+    return '<button type="button" class="doori-dial-contact'+(offset===0?' is-current':'')+'" data-action="'+(offset===0?'openSpace':'dialFocus')+'" data-id="'+esc(space.id)+'"'+position+
+      (offset===0?' aria-current="true"':'')+' aria-label="'+esc(name)+(offset===0?'님과 둘만의 공간 열기':'님 선택')+'" title="'+esc(name)+'">'+
       '<span class="doori-dial-face" aria-hidden="true">'+esc(dooriInitials(name))+'</span><span class="doori-dial-name">'+esc(name)+'</span></button>';
   }).join('');
-  const center = loading ? '<div class="doori-dial-center" role="status"><span class="doori-dial-center-mark" aria-hidden="true">♡</span><strong>둘이</strong><small>로그인 확인 중</small></div>' :
-    '<button type="button" class="doori-dial-add" data-action="newSpace" aria-label="사람 추가"><span class="doori-dial-plus" aria-hidden="true">＋</span><span class="doori-dial-add-label">사람 추가</span></button>';
-  page.innerHTML = '<section class="doori-dial-page'+(loading?' is-loading':'')+(opening?' is-opening':'')+'" aria-label="둘이 다이얼">'+
-    '<div class="doori-dial-intro"><h2>누구와 함께할까요?</h2><p>'+
-    (loading?'오쭈다 로그인으로 연결하고 있어요.':active.length?'이름을 누르면 둘만의 공간으로 들어가요.':'＋를 눌러 함께할 사람을 추가해요.')+'</p></div>'+
-    '<div class="doori-dial-phone"><div class="doori-dial-handle" aria-hidden="true"></div><div class="doori-dial-wheel'+
-    (loading?' is-loading':'')+(opening?' is-opening':'')+(!active.length?' is-empty':'')+'" data-empty="'+(!active.length)+'"'+(loading||opening?' aria-busy="true"':'')+'>'+holes+center+'</div>'+
-    '<p class="doori-dial-caption" role="status">'+(opening?'공간을 여는 중이에요.':loading?'잠시만 기다려 주세요.':'우리 둘만의 이야기가 시작되는 곳')+'</p></div>'+
-    (pages>1?'<nav class="doori-dial-pagination" aria-label="연결된 사람 페이지"><button type="button" data-action="dialPage" data-id="previous"'+(dooriDialPage===0?' disabled':'')+' aria-label="이전 사람들">‹ 이전</button>'+
-      '<span class="doori-dial-page-count" role="status" aria-live="polite">'+(dooriDialPage+1)+' / '+pages+'</span><button type="button" data-action="dialPage" data-id="next"'+(dooriDialPage===pages-1?' disabled':'')+' aria-label="다음 사람들">다음 ›</button></nav>':'')+
+  const add = '<button type="button" class="doori-dial-add" data-action="newSpace" aria-label="사람 추가"><span class="doori-dial-plus" aria-hidden="true">＋</span><span class="doori-dial-add-label">사람 추가</span></button>';
+  const center = loading ? '<div class="doori-dial-center" role="status"><strong>둘이</strong><small>로그인 확인 중</small></div>' : contacts.length?'':add;
+  const backdrop = '<div class="doori-dial-backdrop" aria-hidden="true"><div class="doori-dial-ghost-hero"><div class="doori-dial-ghost-pair"><i></i><i></i></div><b></b><b></b></div><div class="doori-dial-ghost-card"></div><div class="doori-dial-ghost-tiles">'+Array(6).fill('<span></span>').join('')+'</div></div>';
+  page.innerHTML = backdrop+'<section class="doori-dial-page'+(loading?' is-loading':'')+(opening?' is-opening':'')+'" aria-label="둘이 다이얼">'+
+    '<div class="doori-dial-intro"><h2>함께할 사람</h2><p>'+
+    (loading?'오쭈다 로그인으로 연결하고 있어요.':active.length?'가운데 사람을 눌러 둘만의 공간으로 들어가요.':'＋를 눌러 함께할 사람을 추가해요.')+'</p></div>'+
+    '<div class="doori-dial-stage"><div class="doori-dial-wheel'+
+    (loading?' is-loading':'')+(opening?' is-opening':'')+(!active.length?' is-empty':'')+'" data-empty="'+(!active.length)+'"'+(loading||opening?' aria-busy="true"':'')+'>'+
+    '<svg class="doori-dial-arc" viewBox="0 0 520 240" preserveAspectRatio="none" aria-hidden="true"><path d="M-24 115 Q260 -18 544 115 L544 208 Q260 75 -24 208 Z"/></svg>'+faces+center+
+    (contacts.length>1?'<button type="button" class="doori-dial-step is-prev" data-action="dialStep" data-id="previous" aria-label="이전 사람">‹</button><button type="button" class="doori-dial-step is-next" data-action="dialStep" data-id="next" aria-label="다음 사람">›</button>':'')+'</div>'+
+    (contacts.length?'<p class="doori-dial-selected-name" aria-live="polite">'+esc(contacts[centerIndex].partner.name || '상대')+'</p>':'')+
+    (opening||loading?'<p class="doori-dial-caption" role="status">'+(opening?'공간을 여는 중이에요.':'잠시만 기다려 주세요.')+'</p>':'')+'</div>'+
+    (active.length?'<div class="doori-dial-tools">'+add+'<button type="button" class="doori-dial-directory-open" data-action="dialDirectory" aria-haspopup="dialog">'+icon('dialSearch')+'<span>전체 '+active.length+'명</span></button></div>':'')+
     (!loading?dooriDialRequestEntry():'')+
     (archived.length?'<details class="doori-dial-archive"><summary>보관된 공간 <span>'+archived.length+'</span></summary><div class="doori-spaces-list">'+archived.map(dooriSpaceCard).join('')+'</div></details>':'')+
     (loading?'<button type="button" class="doori-dial-reconnect secondary" data-action="account">연결 상태 확인</button>':'')+'</section>';
   if (opening) page.querySelectorAll('button').forEach(button => { button.disabled = true; });
+  dooriBindDialSwipe(page.querySelector('.doori-dial-wheel'));
 }
-actions.dialPage = direction => {
-  if (current !== 'home' || remote.pair || remote.busy || !sheet.hidden) return;
-  const count = dooriDialSpaces().filter(space=>!space.archived_at).length;
-  const pages = Math.max(1,Math.ceil(count/dooriDialPageSize));
-  const next = Math.min(Math.max(0,dooriDialPage+(direction==='previous'?-1:direction==='next'?1:0)),pages-1);
-  if (next === dooriDialPage) return;
-  dooriDialPage = next;
-  render();
-  const button = page.querySelector('[data-action="dialPage"][data-id="'+direction+'"]:not([disabled])');
-  (button || page.querySelector('.doori-dial-contact') || page.querySelector('.doori-dial-add'))?.focus({preventScroll:true});
-};
+actions.openSpace = dooriDialOpenSpace;
+actions.dialDirectory = dooriOpenDialDirectory;
+actions.dialStep = direction => dooriDialMove(direction);
+actions.dialFocus = dooriDialFocusPerson;
 actions.dial = showSpaces;
 // A newly opened app starts at the dial, even when an old tab remembered a room.
 // Stored records and explicit invitation acceptance are unchanged.

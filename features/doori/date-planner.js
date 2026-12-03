@@ -563,7 +563,7 @@
     if(current==='date'){paintPlanner();return;}
     disposeMap();screenStamp='';baseRender();
     if((['calendar','more'].includes(current)||current==='home'&&dooriRoomIsOpen())&&!dooriArchiveOpen()&&!page.querySelector('.dc-entry')) {
-      const anchor=current==='home'?page.querySelector('.doori-room-hero,.doori-first-intro,.doori-spaces-intro'):null;
+      const anchor=current==='home'?page.querySelector('.doori-room-hero'):null;
       if(anchor)anchor.insertAdjacentHTML('afterend',entryMarkup());else page.insertAdjacentHTML('afterbegin',entryMarkup());
     }
   };

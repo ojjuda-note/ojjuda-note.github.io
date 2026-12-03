@@ -62,9 +62,6 @@ function dooriSpaceCard(space) {
     dooriSpaceAvatar(name)+'<span class="doori-space-card-copy"><strong>'+esc(name)+'</strong><span>'+(space.archived_at?'보관된 공간 · 기록 보기':'둘만의 일기 · 사진 · 일정')+'</span>'+
     (relation?'<span class="doori-private-tag">나만 보는 분류 · '+esc(relation)+'</span>':'')+'</span><span class="doori-space-arrow" aria-hidden="true">›</span></button>';
 }
-function renderFirstSpaceLanding() {
-  dooriRenderDial();
-}
 function renderSpacesHome() {
   const restoring=!remote.user && (typeof dooriAuthLoading!=='undefined' && dooriAuthLoading ||
     typeof dooriGetSession==='function' && dooriGetSession());
