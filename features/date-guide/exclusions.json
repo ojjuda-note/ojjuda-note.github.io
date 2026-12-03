@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "checkedAt": "2026-12-03",
+  "checkType": "data-shape-and-cross-catalog-deduplication",
+  "note": "형식과 기존 목록의 중복을 대조한 결과예요. 확인일은 대조일이며, 출처 URL의 내용·영업 상태를 검증한 날짜가 아니에요.",
+  "algorithm": {
+    "path": "features/date-guide/model.js",
+    "sha256": "ea150a3e2141e5443f2b2e9c67759187399fb2320a98caf4845f96f964639f86"
+  },
+  "files": [
+    {
+      "path": "features/date-guide/places.json",
+      "sha256": "1d48fb405c2cfc87565547df639196e908e83fb990d2601eeb3eab3ce0851aa7",
+      "count": 25,
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "path": "features/date-guide/drives.json",
+      "sha256": "522ab5ae68a4560c5c7ececc5216a9aff7b0d512075ae9b16192e36499d6d891",
+      "count": 8,
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "path": "features/doori/walks.json",
+      "sha256": "4df759398b57795d7ae187520ef0c320f7a393223e251d3f040508160f31e9a9",
+      "count": 16,
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "path": "games/certified-restaurants/restaurants.json",
+      "sha256": "440e6b9e79f721b40544563da42b80ef24fc84f5cad8d13a20063f40c396f122",
+      "count": 3119,
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "path": "games/festival-schedule/events.json",
+      "sha256": "19b87df685a0281f467b948b728e4279dbcc23bb2b1797e1e6301c454f0a61ea",
+      "count": 889,
+      "checkedAt": "2026-12-03"
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "official:busan-gwangalli",
+      "catalog": "festivals",
+      "matchedId": "gwangalli-m-drone-laser-20261114",
+      "matchedName": "광안리 M 드론라이트쇼 〈가을빛 숲속 마을〉",
+      "reason": "같은 이름과 주소 또는 지도 위치"
+    },
+    {
+      "id": "official:jeju-hamdeok",
+      "catalog": "festivals",
+      "matchedId": "jeju-beach-christmas-hamdeok-2026",
+      "matchedName": "2026 제주 비치 크리스마스 (함덕)",
+      "reason": "같은 이름과 주소 또는 지도 위치"
+    }
+  ]
+}

@@ -19,8 +19,10 @@ const {JSDOM, VirtualConsole} = requireJsdom();
 const root = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__dirname, '../..');
 const html = fs.readFileSync(path.join(root, 'doori/index.html'), 'utf8');
 const dataFiles = new Map(['/games/certified-restaurants/restaurants.json', '/games/festival-schedule/events.json', '/features/doori/stays.json',
-  '/features/doori/walks.json', '/features/doori/transit-stations.json']
+  '/features/doori/walks.json', '/features/doori/transit-stations.json','/features/date-guide/drives.json']
   .map(file => [file, JSON.parse(fs.readFileSync(path.join(root, file.slice(1)), 'utf8'))]));
+const guidePath=path.join(root,'features/date-guide/places.json');
+dataFiles.set('/features/date-guide/places.json',fs.existsSync(guidePath)?JSON.parse(fs.readFileSync(guidePath,'utf8')):{places:[]});
 const user = {id:'00000000-0000-4000-8000-000000000001', name:'계정QA'};
 const rooms = [
   {id:'10000000-0000-4000-8000-000000000001', partner:{id:'00000000-0000-4000-8000-000000000002', name:'공간A상대'}, archived_at:null},
@@ -44,7 +46,7 @@ async function harness(options = {}) {
   ]]));
   const virtualConsole = new VirtualConsole(); virtualConsole.on('jsdomError', error => errors.push(error.message));
   const dom = new JSDOM(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ''), {
-    url:'https://ojjuda.kr/doori/', runScripts:'outside-only', pretendToBeVisual:true, virtualConsole
+    url:options.url||'https://ojjuda.kr/doori/', runScripts:'outside-only', pretendToBeVisual:true, virtualConsole
   });
   const w = dom.window, context = dom.getInternalVMContext();
   Object.assign(w, {structuredClone, TextEncoder, AbortSignal, scrollTo(left, top){
@@ -72,10 +74,10 @@ async function harness(options = {}) {
   w.fetch = async (url, init = {}) => {
     const pathname = new URL(url, w.location.href).pathname, payload = JSON.parse(init.body || '{}');
     requests.push({pathname, credentials:init.credentials, ...payload});
-    if (dataFiles.has(pathname)) {
+    if (dataFiles.has(pathname)||Object.hasOwn(options.dataOverrides||{},pathname)) {
       if (options.dataGate) await options.dataGate.promise;
       if (options.failDataPaths?.includes(pathname)) return {ok:false,status:503};
-      return response(dataFiles.get(pathname));
+      return response(Object.hasOwn(options.dataOverrides||{},pathname)?options.dataOverrides[pathname]:dataFiles.get(pathname));
     }
     if (pathname.endsWith('/design-v4.txt')) return {ok:false};
     if (pathname.endsWith('/doori_spaces_ready')) return response(1);
@@ -505,6 +507,111 @@ test('changing one lodging card from the list or manual picker never regenerates
     assertOnlyCardChanged(h, secondBefore, index);
     h.assertNoErrors();
   } finally {h.close();}
+});
+
+const guideFixture={places:[
+  {id:'qa-cafe',name:'직접 고른 카페 QA',category:'cafe',region:'서울',city:'종로구',address:'서울 종로구 선정길 10',lat:37.57,lng:126.98,
+    status:'active',sourceUrl:'https://example.com/cafe',sourceCheckedAt:'2026-12-03',suggestedStayMinutes:60,bookingNote:'자리와 운영시간은 방문 전 확인'},
+  {id:'qa-unique',name:'직접 고른 체험 QA',category:'unique',region:'서울',city:'종로구',address:'서울 종로구 선정길 12',lat:37.571,lng:126.981,
+    status:'active',sourceUrl:'https://example.com/experience',sourceCheckedAt:'2026-12-03',suggestedStayMinutes:60,bookingNote:'사전 예약 필수 · 예약처에서 가능 여부 확인'},
+  {id:'qa-unmapped',name:'위치 미확인 QA',category:'unique',region:'서울',city:'종로구',address:'서울 종로구',lat:null,lng:null,
+    status:'active',sourceUrl:'https://example.com/unmapped',sourceCheckedAt:'2026-12-03'}
+]};
+const guideOverrides={'/features/date-guide/places.json':guideFixture};
+
+for(const [id,name] of [['qa-cafe','직접 고른 카페 QA'],['qa-unique','직접 고른 체험 QA']]) test(id+' public entry includes the selected place in each variant and saves its booking guidance',async()=>{
+  const h=await harness({url:'https://ojjuda.kr/doori/?view=date&dateSpot='+id,dataOverrides:guideOverrides});
+  try {
+    await waitFor(()=>h.$('#dooriDateGuideSelection')?.textContent.includes(name),'public selection loaded');
+    assert.equal(h.$('#dooriDateForm a[href="/date/"]').textContent,'오쭈다 데이트 둘러보기');
+    await h.generate({days:'1'});
+    for(let i=0;i<3;i++) {
+      h.click('[data-date-action="course"][data-index="'+i+'"]');await flush();
+      const stops=h.mounted.at(-1).settings.days[0].stops;
+      assert.equal(stops.filter(stop=>stop.name===name).length,1);
+      assert.match(h.$('.dc-timeline').textContent,/예약 안내/);
+    }
+    h.click('[data-date-action="save"]');await waitFor(()=>/저장했어요/.test(h.$('#dooriDateSaved')?.textContent||''),'selected place save');
+    assert.ok(h.events().some(event=>event.title.includes(name)&&event.memo.includes('예약 안내')));
+    h.assertNoErrors();
+  } finally {h.close();}
+});
+
+test('a public walking-place ID is included without treating it as a festival',async()=>{
+  const walk=dataFiles.get('/features/doori/walks.json').walks[0];
+  const h=await harness({url:'https://ojjuda.kr/doori/?view=date&dateSpot='+encodeURIComponent(walk.id),dataOverrides:guideOverrides});
+  try {
+    await waitFor(()=>h.$('#dooriDateGuideSelection')?.textContent.includes(walk.name),'walk selection loaded');
+    await h.generate({days:'1',transport:'walk'});
+    assert.ok(h.mounted.at(-1).settings.days[0].stops.some(stop=>stop.sourceId===walk.id&&stop.kind==='walk'));
+    h.assertNoErrors();
+  } finally {h.close();}
+});
+
+test('replacing the originally selected public place releases only that selection and keeps the other cards fixed',async()=>{
+  const extra={...guideFixture.places[0],id:'qa-alternative',name:'바꾼 카페 QA',address:'서울 종로구 다른길 20',lat:37.57001};
+  const h=await harness({url:'https://ojjuda.kr/doori/?view=date&dateSpot=qa-cafe',
+    dataOverrides:{...guideOverrides,'/features/date-guide/places.json':{places:[...guideFixture.places,extra]}}});
+  try {
+    await waitFor(()=>h.$('#dooriDateGuideSelection')?.textContent.includes('직접 고른 카페 QA'),'selection loaded');
+    await h.generate({days:'1'});
+    const before=captureSwapView(h),index=before.days[0].stops.findIndex(stop=>stop.publicId==='qa-cafe');
+    assert.ok(index>=0);h.click('#dc-stop-0-'+index+' [data-date-action="replace-stop"]');await flush();
+    assertOnlyCardChanged(h,before,index);
+    assert.equal(h.$('#dooriDateGuideSelection'),null);
+    assert.equal(new URL(h.w.location.href).searchParams.has('dateSpot'),false);
+    h.assertNoErrors();
+  } finally {h.close();}
+});
+
+test('an unknown or unmapped public place is rejected until the visitor clears that selection',async()=>{
+  for(const id of ['not-a-real-place','qa-unmapped']) {
+    const h=await harness({url:'https://ojjuda.kr/doori/?view=date&dateSpot='+id,dataOverrides:guideOverrides});
+    try {
+      await waitFor(()=>h.$('#dooriDateGuideSelection [role="alert"]'),'invalid selection explanation');
+      h.$('#dooriDateForm').dispatchEvent(new h.w.Event('submit',{bubbles:true,cancelable:true}));
+      await waitFor(()=>!h.$('.dc-create').disabled,'invalid generation completed');
+      assert.equal(h.$('#dooriDateResults'),null);assert.match(h.$('#dooriDateStatus').textContent,/선택한 장소/);
+      h.click('[data-date-action="clear-guide"]');
+      assert.equal(new URL(h.w.location.href).searchParams.has('dateSpot'),false);
+      await h.generate({days:'1'});assert.ok(h.$('#dooriDateResults'));
+      h.assertNoErrors();
+    } finally {h.close();}
+  }
+});
+
+test('a drive link uses its first point and car mode without injecting its other route points',async()=>{
+  const first={name:'드라이브 첫 출발지 QA',address:'서울 종로구',lat:37.57,lng:126.98,sourceUrl:'https://example.com/start'};
+  const drive={id:'qa-drive',name:'드라이브 QA',region:'서울',city:'다른 행정구역',status:'active',category:'drive',
+    route:[first,{name:'자동으로 넣지 않을 도착지 QA',lat:35.16,lng:129.16,sourceUrl:'https://example.com/end'}]};
+  const h=await harness({url:'https://ojjuda.kr/doori/?view=date&dateDrive=qa-drive',
+    dataOverrides:{...guideOverrides,'/features/date-guide/drives.json':{drives:[drive]}}});
+  try {
+    await waitFor(()=>h.$('#dooriDateGuideSelection')?.textContent.includes(drive.name),'drive selection loaded');
+    assert.equal(h.$('#dooriDateForm').elements.transport.value,'car');
+    assert.equal(h.$('#dooriDateForm').elements.city.value,'');
+    assert.match(h.$('#dooriDateGuideSelection').textContent,/나머지 드라이브 경유지는 자동으로 들어가지 않아요/);
+    await h.generate({days:'1'});
+    assert.deepEqual(h.modelCreations.at(-1).origin,{name:first.name,address:first.address,lat:first.lat,lng:first.lng});
+    const day=h.mounted.at(-1).settings.days[0];
+    assert.equal(day.origin.name,first.name);
+    assert.equal(day.stops.some(stop=>stop.name===drive.route[1].name),false);
+    h.assertNoErrors();
+  } finally {h.close();}
+});
+
+test('late public-place generation cannot populate or save into a different account space',async()=>{
+  const gate=deferred(),h=await harness({url:'https://ojjuda.kr/doori/?view=date&dateSpot=qa-unique',dataOverrides:guideOverrides,dataGate:gate});
+  try {
+    await h.signed(0);await h.open();h.set('date','2026-12-05');
+    h.$('#dooriDateForm').dispatchEvent(new h.w.Event('submit',{bubbles:true,cancelable:true}));
+    await h.run('dooriOpenSpace('+JSON.stringify(rooms[1].id)+')');
+    gate.resolve();await flush();await flush();
+    assert.equal(h.run('remote.pair.id'),rooms[1].id);
+    assert.equal(h.$('#dooriDateResults'),null);assert.equal(h.events().length,0);
+    assert.equal(h.requests.filter(request=>request.action==='sync').length,0);
+    h.assertNoErrors();
+  } finally {gate.resolve();h.close();}
 });
 
 (async () => {

@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "service": "오쭈다 데이트",
+  "publicPath": "/date/",
+  "maintenanceGuide": "features/date-guide/MAINTENANCE.md",
+  "regions": [
+    "서울",
+    "부산",
+    "대구",
+    "인천",
+    "광주",
+    "대전",
+    "울산",
+    "세종",
+    "경기",
+    "강원",
+    "충북",
+    "충남",
+    "전북",
+    "전남",
+    "경북",
+    "경남",
+    "제주"
+  ],
+  "nextRegionIndex": 0,
+  "lastReviewDate": "2026-12-03",
+  "schedule": {
+    "title": "오쭈다 데이트 갱신",
+    "timezone": "Asia/Seoul",
+    "localTime": "07:00",
+    "timingMode": "flexible_schedule",
+    "nextRunAtCreation": "2026-12-04T07:00:00+09:00"
+  },
+  "reviewQueue": [],
+  "history": [
+    {
+      "date": "2026-12-03",
+      "kind": "initial-curation",
+      "result": "reviewed",
+      "scope": "공식 출처로 확인한 카페·상시 체험·드라이브와 기존 산책 자료의 교차 대조",
+      "newPlaces": 25,
+      "newDrives": 8,
+      "reusedWalks": 16,
+      "visibleCounts": {
+        "cafe": 12,
+        "walk": 14,
+        "drive": 8,
+        "unique": 13
+      },
+      "visibleTotal": 47,
+      "crossCatalog": {
+        "restaurants": 3119,
+        "events": 889,
+        "excluded": [
+          {
+            "id": "official:busan-gwangalli",
+            "catalog": "festivals",
+            "matchedId": "gwangalli-m-drone-laser-20261114",
+            "matchedName": "광안리 M 드론라이트쇼 〈가을빛 숲속 마을〉",
+            "reason": "같은 이름과 주소 또는 지도 위치"
+          },
+          {
+            "id": "official:jeju-hamdeok",
+            "catalog": "festivals",
+            "matchedId": "jeju-beach-christmas-hamdeok-2026",
+            "matchedName": "2026 제주 비치 크리스마스 (함덕)",
+            "reason": "같은 이름과 주소 또는 지도 위치"
+          }
+        ]
+      },
+      "rejectedCandidates": [
+        {
+          "name": "어니언 안국",
+          "reason": "기존 맛집에 같은 지점 등록"
+        },
+        {
+          "name": "모모스커피 금정구 본점",
+          "reason": "기존 맛집에 같은 지점 등록"
+        },
+        {
+          "name": "외할머니솜씨",
+          "reason": "기존 맛집에 같은 지점 등록"
+        },
+        {
+          "name": "국립아시아문화전당",
+          "reason": "기존 축제·전시 행사장과 중복"
+        },
+        {
+          "name": "국립세종수목원",
+          "reason": "기존 축제·전시 행사장과 중복"
+        },
+        {
+          "name": "국립광주과학관",
+          "reason": "기존 축제·전시 행사장과 중복"
+        },
+        {
+          "name": "클레이아크김해미술관",
+          "reason": "공식 안내에서 돔하우스 공사 휴관 확인"
+        }
+      ],
+      "evidenceFiles": [
+        "features/date-guide/places.json",
+        "features/date-guide/drives.json",
+        "features/doori/walks.json",
+        "features/date-guide/exclusions.json"
+      ],
+      "notes": [
+        "카페·체험 25곳과 드라이브 방문지 16곳 모두 공식 지도 좌표 확인",
+        "테라로사·빛의 벙커 등 상충하는 운영시간은 운영자 안내를 우선하고 추가 확인 출처 보존",
+        "수집 데이터의 출처 확인과 형식·중복 검사는 별개로 기록",
+        "다음 정기 작업은 서울부터 지역을 순환하며 신규 후보와 오래된 항목을 다시 확인"
+      ]
+    }
+  ]
+}

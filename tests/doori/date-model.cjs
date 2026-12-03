@@ -408,3 +408,174 @@ test('published Seoul and Busan data produce local walks and different transport
     if(region==='부산')assert.ok(courses[2].days[0].stops.some(stop=>M.parkingStatus(stop)==='available'));
   }
 });
+
+const guidePlace=(id,category='unique',extra={})=>({id,name:id,category,region:'서울',city:'종로구',address:'서울 종로구 체험길 12',
+  lat:37.571,lng:126.981,summary:'공식 체험 안내',status:'active',sourceUrl:'https://example.com/experience',
+  sourceCheckedAt:day,suggestedStayMinutes:60,bookingNote:'사전 예약 필요 · 예약처에서 가능 여부 확인',...extra});
+
+test('date-guide cafes and experiences join normal recommendations with booking and source details',()=>{
+  const p=M.normalizeData({restaurants:[restaurant('meal')]},{},{},{},{places:[
+    guidePlace('coffee','cafe'),guidePlace('craft'),guidePlace('inactive','unique',{status:'inactive'}),
+    guidePlace('unknown-location','unique',{lat:null,lng:null}),guidePlace('unverified','unique',{sourceUrl:''})
+  ]});
+  assert.equal(p.find(place=>place.publicId==='coffee').kind,'cafe');
+  assert.equal(p.find(place=>place.publicId==='craft').kind,'unique');
+  assert.equal(p.find(place=>place.publicId==='craft').bookingNote,'사전 예약 필요 · 예약처에서 가능 여부 확인');
+  const courses=M.createCourses(p,options);
+  for(const course of courses) {
+    const ids=course.days[0].stops.map(stop=>stop.publicId).filter(Boolean);
+    assert.ok(ids.includes('coffee'));assert.ok(ids.includes('craft'));
+    assert.equal(ids.some(id=>['inactive','unknown-location','unverified'].includes(id)),false);
+  }
+});
+
+test('a selected cafe, experience or walk is included once on day one in every course variant',()=>{
+  const p=[...fixtures(),...M.normalizeData({},{},{},{walks:[walkPlace('chosen-walk')]},{places:[guidePlace('coffee','cafe'),guidePlace('craft')]})];
+  for(const target of p.filter(place=>place.publicId||place.name==='chosen-walk'))for(const transport of ['walk','traffic','car']) {
+    const settings={...options,transport,days:3,requiredPlaceId:target.id},before=JSON.stringify(settings);
+    const courses=M.createCourses(p,settings);
+    assert.equal(JSON.stringify(settings),before);
+    for(const course of courses) {
+      assert.equal(course.days[0].stops.filter(stop=>stop.id===target.id).length,1);
+      assert.equal(course.days.flatMap(current=>current.stops).filter(stop=>stop.id===target.id).length,1);
+      assert.equal(course.requiredPlaceId,target.id);
+      assert.deepEqual(course.anchor,{lat:target.lat,lng:target.lng});
+    }
+  }
+});
+
+test('optional meals and visits cannot crowd a selected place out of its valid opening window',()=>{
+  for(const category of ['cafe','unique']) {
+    const p=[...fixtures(),...M.normalizeData({},{},{},{},{places:[guidePlace('early',category,{scheduleNote:'12:00~13:00',suggestedStayMinutes:60})]})];
+    const target=p.find(place=>place.publicId==='early');
+    const courses=M.createCourses(p,{...options,endTime:'13:00',requiredPlaceId:target.id});
+    for(const course of courses) {
+      const selected=course.days[0].stops.find(stop=>stop.id===target.id);
+      assert.ok(selected);assert.equal(selected.time,'12:00');assert.equal(selected.duration,60);
+    }
+  }
+});
+
+test('an unavailable selected place is rejected instead of silently substituting a different course',()=>{
+  for(const change of [{lat:null,lng:null},{status:'inactive'},{scheduleNote:'목요일 휴무'},
+    {scheduleNote:'21:00~23:00'},{region:'부산',city:'수영구'}]) {
+    const p=[...fixtures(),...M.normalizeData({},{},{},{},{places:[guidePlace('selected','unique',change)]})];
+    assert.throws(()=>M.createCourses(p,{...options,requiredPlaceId:p.find(place=>place.publicId==='selected').id}),/선택한 장소/);
+  }
+  assert.throws(()=>M.createCourses(fixtures(),{...options,requiredPlaceId:'missing'}),/선택한 장소/);
+});
+
+test('the same venue from another source is neither repeated nor offered as a different place',()=>{
+  const same=restaurant('legacy',{name:'같은 카페',address:'서울 종로구 체험길 12',lat:37.571,lng:126.981});
+  const p=M.normalizeData({restaurants:[same,restaurant('different')]},{},{},{},{places:[
+    guidePlace('guide-cafe','cafe',{name:'같은카페',address:'서울  종로구 체험길 12'})
+  ]});
+  const target=p.find(place=>place.publicId),courses=M.createCourses(p,{...options,days:2,requiredPlaceId:target.id});
+  for(const course of courses) {
+    assert.equal(course.days.flatMap(d=>d.stops).filter(stop=>/같은\s*카페/.test(stop.name)).length,1);
+    assert.ok(course.days[0].stops.some(stop=>stop.id===target.id));
+  }
+  const course=courses[0],index=course.days[0].stops.findIndex(stop=>stop.id===target.id);
+  const alias={...target,id:'cafe:another-record',name:'같은 카페'};
+  const swap=M.replaceStop([alias],course,{dayIndex:0,stopIndex:index,options});
+  assert.equal(swap.changed,false);assert.equal(swap.course,course);
+  const explicit=M.replaceStop([],course,{dayIndex:0,stopIndex:index,options,replacement:alias});
+  assert.equal(explicit.changed,false);assert.equal(explicit.course,course);
+});
+
+test('six published museum schedules close on Monday without treating holiday words as Sunday',()=>{
+  const data=JSON.parse(fs.readFileSync(path.join(__dirname,'../../features/date-guide/places.json')));
+  const places=M.normalizeData({},{},{},{},data);
+  const ids=['date-seoul-craft-museum','date-national-science-museum','date-gwangju-museum-art',
+    'date-presidential-archives-sejong','date-jangsaengpo-whale-museum','date-samrye-culture-village'];
+  for(const publicId of ids) {
+    const target=places.find(place=>place.publicId===publicId),raw=data.places.find(place=>place.id===publicId);
+    assert.ok(target,publicId);
+    assert.equal(M.availableOn(target,'2026-12-06'),true,target.name+' Sunday');
+    assert.equal(M.availableOn(target,'2026-12-07'),false,target.name+' Monday');
+    assert.equal(M.availableOn(target,'2026-12-08'),true,target.name+' Tuesday');
+    const settings={...options,date:'2026-12-06',region:target.region,city:target.city,requiredPlaceId:target.id};
+    for(const course of M.createCourses(places,settings)) {
+      const selected=course.days[0].stops.find(stop=>stop.id===target.id);
+      assert.ok(selected,target.name);
+      assert.equal(selected.scheduleNote,raw.scheduleNote);
+      assert.equal(selected.bookingNote,raw.bookingNote);
+      assert.ok(course.warnings.some(note=>note.includes('영업시간·입장·예약 조건을 확인')));
+    }
+    assert.throws(()=>M.createCourses(places,{...settings,date:'2026-12-07'}),/선택한 장소.*날짜/);
+  }
+});
+
+test('weekly closure lists stay compatible while dates and holiday exceptions remain unguessed',()=>{
+  const cases=[
+    ['매주 월요일 휴무','월'],['매주월요일휴관','월'],['월·화 휴관','월화'],
+    ['매주 화ㆍ목요일 휴무','화목'],['월~수 휴무','월화수'],['일요일 휴관','일'],
+    ['월요일과 화요일 휴관','월화'],['월요일 정상 운영, 화요일 휴무','화'],
+    ['월요일·1월1일/설·추석 당일 휴관','월'],['월요일·법정공휴일 휴관','월'],
+    ['1월 1일 휴관',''],['설날과 추석 당일 휴관',''],['법정공휴일 휴관',''],
+    ['월요일이 공휴일이면 다음 날 휴관',''],['매월 첫째 월요일 휴관',''],
+    ['월요일 휴관하지 않아요. 연중무휴.',''],['월요일 휴무 없음','']
+  ];
+  for(const [scheduleNote,closedDays] of cases)for(let offset=0;offset<7;offset++) {
+    const date=M.addDays('2026-12-06',offset),weekday='일월화수목금토'[offset];
+    assert.equal(M.availableOn({kind:'food',scheduleNote},date),!closedDays.includes(weekday),scheduleNote+' '+weekday);
+  }
+});
+
+test('overnight closing notation preserves the opening hour for the selected planning day',()=>{
+  const data=JSON.parse(fs.readFileSync(path.join(__dirname,'../../features/date-guide/places.json')));
+  const real=M.normalizeData({},{},{},{},data).find(place=>place.publicId==='date-raonsum-namyangju');
+  assert.ok(real);
+  const alternatives=M.normalizeData({},{},{},{},{places:[
+    guidePlace('next-day','cafe',{scheduleNote:'10:00~다음날 01:00'}),
+    guidePlace('following-day','cafe',{scheduleNote:'10:00~익일 01:00'}),
+    guidePlace('crossing-midnight','cafe',{scheduleNote:'10:00~01:00'})
+  ]});
+  for(const target of [real,...alternatives]) {
+    const settings={...options,region:target.region,city:target.city,requiredPlaceId:target.id};
+    assert.throws(()=>M.createCourses([target],{...settings,startTime:'07:00',endTime:'09:00'}),/선택한 장소/);
+    for(const [startTime,endTime] of [['07:00','12:00'],['22:00','23:59']]) {
+      for(const course of M.createCourses([target],{...settings,startTime,endTime})) {
+        const selected=course.days[0].stops.find(stop=>stop.id===target.id);
+        assert.ok(selected,target.scheduleNote);
+        assert.ok(selected.time>='10:00',target.scheduleNote+' '+selected.time);
+        assert.ok(M.timeMinutes(selected.time)+selected.duration<=M.timeMinutes(endTime));
+        assert.equal(selected.scheduleNote,target.scheduleNote);
+        assert.equal(selected.bookingNote,target.bookingNote);
+      }
+    }
+  }
+});
+
+test('a published midnight closing time still enforces the park opening time',()=>{
+  const data=JSON.parse(fs.readFileSync(path.join(__dirname,'../../features/doori/walks.json')));
+  const target=M.normalizeData({},{},{},data).find(place=>place.sourceId==='official:seoul-seonyudo');
+  assert.ok(target);assert.match(target.scheduleNote,/06:00~24:00/);
+  const settings={...options,region:target.region,city:target.city,requiredPlaceId:target.id};
+  assert.throws(()=>M.createCourses([target],{...settings,startTime:'03:00',endTime:'05:00'}),/선택한 장소/);
+  for(const [startTime,endTime] of [['05:00','08:00'],['22:00','23:59']]) {
+    for(const course of M.createCourses([target],{...settings,startTime,endTime})) {
+      const selected=course.days[0].stops.find(stop=>stop.id===target.id);
+      assert.ok(selected);assert.ok(selected.time>='06:00');
+      assert.ok(M.timeMinutes(selected.time)+selected.duration<=M.timeMinutes(endTime));
+    }
+  }
+});
+
+test('an overnight cafe replacement cannot move fixed visits before its opening time',()=>{
+  const replacement=M.normalizeData({},{},{},{},{places:[guidePlace('late-cafe','cafe',{scheduleNote:'10:00~다음 날 01:00'})]})[0];
+  for(const time of ['07:00','22:00']) {
+    const later=time==='07:00'?'08:00':'23:00';
+    const course=fixedCourse([fixedStop('old-cafe','cafe',time,45,37.571,126.981),fixedStop('later','food',later,45,37.571,126.981)]);
+    const before=JSON.stringify(course),settings={...options,startTime:time,endTime:time==='07:00'?'09:00':'23:59'};
+    const result=M.replaceStop([],course,{dayIndex:0,stopIndex:0,options:settings,replacement});
+    assert.equal(JSON.stringify(course),before);
+    if(time==='07:00') {
+      assert.equal(result.changed,false);assert.equal(result.course,course);assert.match(result.reason,/기존 방문 시간/);
+    } else {
+      assert.equal(result.changed,true);assert.equal(result.course.days[0].stops[0].id,replacement.id);
+      assert.deepEqual(fixedSchedule(result.course),fixedSchedule(course));
+      assert.deepEqual(withoutTravel(result.course.days[0].stops[1]),withoutTravel(course.days[0].stops[1]));
+    }
+  }
+});

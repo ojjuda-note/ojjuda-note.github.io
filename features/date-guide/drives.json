@@ -1,0 +1,360 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-03",
+  "coverageNote": "강원·인천·충북·충남·전북·경남·부산·제주의 드라이브 코스 8곳을 담았어요. 공식 소개가 있는 길에서 풍경·문화 방문지를 골랐으며, 도로의 전체 구간을 뜻하지는 않아요.",
+  "coordinateNote": "방문지 좌표는 한국관광공사 공식 장소 상세의 지도 좌표 또는 비짓제주 공식 페이지의 좌표로 확인했어요. 주차장 입구나 실제 주행 경로를 뜻하지는 않아요.",
+  "drives": [
+    {
+      "id": "drive-gangneung-heonhwa",
+      "name": "강릉 헌화로 해안 드라이브",
+      "category": "drive",
+      "region": "강원",
+      "city": "강릉시",
+      "address": "강원특별자치도 강릉시 옥계면 헌화로 271",
+      "lat": 37.6395216152575,
+      "lng": 129.043483017933,
+      "summary": "금진해변에서 심곡항으로 이어지는 해안길을 따라가요. 바다 가까이 난 도로와 절벽 풍경을 보고, 두 해안 마을에서 쉬어갈 수 있어요.",
+      "tags": [
+        "해안도로",
+        "동해",
+        "포구"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "방문 시설의 예약 여부는 개별 안내를 확인해 주세요.",
+      "priceNote": "각 방문지의 입장료·주차요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "공식 소개의 금진해변~심곡항 헌화로 구간을 방문지 순서로 구성했어요.",
+      "parkingNote": "심곡항은 공식 안내상 주차가 가능해요. 각 지점의 요금·이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=ffff1046-c005-4dc1-8b71-3dcf1a2e3cbe",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "route": [
+        {
+          "name": "금진해변",
+          "address": "강원특별자치도 강릉시 옥계면 헌화로 271",
+          "lat": 37.6395216152575,
+          "lng": 129.043483017933,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f95258c0-7b32-466c-a4ac-2f3e0e4b3e30"
+        },
+        {
+          "name": "심곡항",
+          "address": "강원특별자치도 강릉시 강동면 헌화로 648-8",
+          "lat": 37.6657103032146,
+          "lng": 129.053300696434,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=af934a65-af03-4b1c-b35a-7d81445b01c3"
+        }
+      ],
+      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요."
+    },
+    {
+      "id": "drive-incheon-yeongjong-coast",
+      "name": "영종도 서해안 드라이브",
+      "category": "drive",
+      "region": "인천",
+      "city": "영종구",
+      "address": "인천광역시 영종구 마시란로 118 (덕교동)",
+      "lat": 37.4317,
+      "lng": 126.4163,
+      "summary": "마시안해변에서 을왕리해수욕장으로 이어가는 영종도 서쪽 바다 코스예요. 갯벌과 모래해변을 번갈아 보고, 해 질 무렵에는 낙조를 기다려 보세요.",
+      "tags": [
+        "해안",
+        "서해",
+        "노을"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "방문 시설의 예약 여부는 개별 안내를 확인해 주세요.",
+      "priceNote": "각 방문지의 입장료·주차요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "한국관광공사가 소개한 영종도 드라이브 명소 가운데 두 해변을 연결한 방문 순서예요.",
+      "parkingNote": "마시안해변과 을왕리해수욕장은 공식 안내상 주차가 가능해요. 요금·이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=dc38b3af-42ad-4bc7-9633-6eb234ffe62d",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "route": [
+        {
+          "name": "영종도 마시안해변",
+          "address": "인천광역시 영종구 마시란로 118 (덕교동)",
+          "lat": 37.4317,
+          "lng": 126.4163,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=27c759f7-f4a0-4dcd-b80c-27a81ff039f7"
+        },
+        {
+          "name": "을왕리해수욕장",
+          "address": "인천광역시 영종구 용유서로302번길 16-15 (을왕동)",
+          "lat": 37.445948,
+          "lng": 126.372722,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a9f70061-ccc7-492a-a2aa-1c5da4958ab1"
+        }
+      ],
+      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요."
+    },
+    {
+      "id": "drive-jecheon-cheongpung-lake",
+      "name": "청풍호반 풍경 드라이브",
+      "category": "drive",
+      "region": "충북",
+      "city": "제천시",
+      "address": "충북 제천시 금성면 월굴리 산14-1",
+      "lat": 37.0449,
+      "lng": 128.1732,
+      "summary": "금월봉의 바위 풍경을 보고 청풍문화유산단지로 이어가요. 청풍호 주변의 호반길과 옛 건축물을 함께 둘러볼 수 있는 코스예요.",
+      "tags": [
+        "호반도로",
+        "기암괴석",
+        "문화유산"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "방문 시설의 예약 여부는 개별 안내를 확인해 주세요.",
+      "priceNote": "각 방문지의 입장료·주차요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "청풍호 드라이브길 주변의 금월봉과 청풍문화유산단지를 방문 지점으로 골랐어요.",
+      "parkingNote": "금월봉과 청풍문화유산단지는 공식 안내상 주차가 가능해요. 요금·이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "청풍문화유산단지 공식 안내: 3~10월 09:00~18:00, 11~2월 09:00~17:00. 방문 당일 변경 사항을 확인해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=26aff22f-71c6-46b1-af4a-c0242f3ded8a",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "route": [
+        {
+          "name": "금월봉",
+          "address": "충북 제천시 금성면 월굴리 산14-1",
+          "lat": 37.0449,
+          "lng": 128.1732,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2237ed58-8496-425c-a57a-0f3fd8d874ad"
+        },
+        {
+          "name": "청풍문화유산단지",
+          "address": "충청북도 제천시 청풍면 청풍호로 2048",
+          "lat": 37.0046315395011,
+          "lng": 128.171044459341,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b5f790e9-4b7c-40a4-a1b1-57444cb1ce86"
+        }
+      ],
+      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요."
+    },
+    {
+      "id": "drive-taean-anmyeon-coast",
+      "name": "안면도 해안도로 노을 드라이브",
+      "category": "drive",
+      "region": "충남",
+      "city": "태안군",
+      "address": "충청남도 태안군 안면읍 창기리 1287-5",
+      "lat": 36.5788368753244,
+      "lng": 126.31479432734186,
+      "summary": "백사장해수욕장에서 꽃지해수욕장으로 내려가는 해안 코스예요. 안면도의 여러 해변을 지나는 길을 즐기고, 꽃지의 바위와 서해 낙조를 만나보세요.",
+      "tags": [
+        "해안도로",
+        "서해",
+        "노을"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "방문 시설의 예약 여부는 개별 안내를 확인해 주세요.",
+      "priceNote": "각 방문지의 입장료·주차요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "공식 안면도해안도로 소개의 출발·도착 해변을 방문지로 표시했어요. 중간 해변과 실제 진입 도로는 길찾기에서 확인해 주세요.",
+      "parkingNote": "꽃지해수욕장은 공식 안내상 주차가 가능해요. 각 해변의 요금·이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/cs_detail_cos.do?cotid=e2a2d52c-ef12-4b6e-b3e6-b9f60beefdd4",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "route": [
+        {
+          "name": "백사장해수욕장",
+          "address": "충청남도 태안군 안면읍 창기리 1287-5",
+          "lat": 36.5788368753244,
+          "lng": 126.31479432734186,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=405c3376-b1d4-4050-949b-b4b91441ece4"
+        },
+        {
+          "name": "꽃지해수욕장",
+          "address": "충청남도 태안군 안면읍 승언리",
+          "lat": 36.5013176424177,
+          "lng": 126.334652012646,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f9d3de41-778d-4cc8-8b2d-64d9a77511d9"
+        }
+      ],
+      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요."
+    },
+    {
+      "id": "drive-saemangeum-seawall",
+      "name": "새만금방조제 바다 드라이브",
+      "category": "drive",
+      "region": "전북",
+      "city": "부안군",
+      "address": "전북특별자치도 부안군 변산면 새만금로 6",
+      "lat": 35.69663212102057,
+      "lng": 126.55898311717033,
+      "summary": "새만금홍보관에서 무궁화공원까지 방조제의 일부 구간을 따라가요. 바다와 호수가 펼쳐진 풍경을 보고, 공원에서 잠시 쉬어가는 코스예요.",
+      "tags": [
+        "방조제",
+        "서해",
+        "전망"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "방문 시설의 예약 여부는 개별 안내를 확인해 주세요.",
+      "priceNote": "각 방문지의 입장료·주차요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "부안의 새만금홍보관에서 김제의 새만금무궁화공원으로 이어지는 방문 순서예요. 방조제 전체 구간을 뜻하지 않아요.",
+      "parkingNote": "새만금홍보관과 무궁화공원은 공식 안내상 주차가 가능해요. 요금·이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "새만금홍보관 공식 안내: 10:00~17:30, 입장 마감 17:00. 매주 월요일과 설·추석 휴관. 공원 방문과 전시관 관람을 구분해 확인해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=dc38b3af-42ad-4bc7-9633-6eb234ffe62d",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "route": [
+        {
+          "name": "새만금홍보관",
+          "address": "전북특별자치도 부안군 변산면 새만금로 6",
+          "lat": 35.69663212102057,
+          "lng": 126.55898311717033,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fff39e0a-e797-43ca-b22b-e73111b61e7e"
+        },
+        {
+          "name": "새만금무궁화공원",
+          "address": "전북특별자치도 김제시 진봉면 새만금로 1502",
+          "lat": 35.81375916925255,
+          "lng": 126.48252614558369,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0f3d7bc8-125e-4981-86a6-9021bf735c38"
+        }
+      ],
+      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요."
+    },
+    {
+      "id": "drive-namhae-mulmi-coast",
+      "name": "남해 물미해안도로 드라이브",
+      "category": "drive",
+      "region": "경남",
+      "city": "남해군",
+      "address": "경상남도 남해군 미조면 미조로 317-2",
+      "lat": 34.7063381218694,
+      "lng": 128.041701963571,
+      "summary": "미조항에서 물건항으로 이어지는 물미해안도로를 따라가요. 포구와 크고 작은 섬을 바라보고, 물건항 주변의 방조어부림 풍경까지 둘러볼 수 있어요.",
+      "tags": [
+        "해안도로",
+        "남해",
+        "포구"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "방문 시설의 예약 여부는 개별 안내를 확인해 주세요.",
+      "priceNote": "각 방문지의 입장료·주차요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "한국관광공사의 물미해안도로 소개에 따른 미조항→물건항 방문 순서예요.",
+      "parkingNote": "미조항과 물건항은 공식 안내상 주차가 가능해요. 항구의 작업 구역과 주차 안내를 확인해 주세요.",
+      "scheduleNote": "",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=4730e257-2973-4604-9ea3-9666b41545d4",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "route": [
+        {
+          "name": "미조항",
+          "address": "경상남도 남해군 미조면 미조로 317-2",
+          "lat": 34.7063381218694,
+          "lng": 128.041701963571,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3d5ccbd6-afc6-4686-b340-b7780fc594f6"
+        },
+        {
+          "name": "물건항",
+          "address": "경상남도 남해군 삼동면 동부대로1030번길 42-34",
+          "lat": 34.7933235296786,
+          "lng": 128.054030557596,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d12c99a2-a4dd-4356-9287-3460fe44c7c0"
+        }
+      ],
+      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요."
+    },
+    {
+      "id": "drive-busan-dalmaji",
+      "name": "부산 달맞이길 바다 드라이브",
+      "category": "drive",
+      "region": "부산",
+      "city": "해운대구",
+      "address": "부산광역시 해운대구 달맞이길 184 (중동)",
+      "lat": 35.156757,
+      "lng": 129.181638,
+      "summary": "달맞이길의 해월정에서 바다를 바라본 뒤 송정해수욕장으로 이어가요. 해안 언덕의 정자와 넓은 모래해변을 함께 만나는 코스예요.",
+      "tags": [
+        "해안도로",
+        "전망",
+        "정자"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "방문 시설의 예약 여부는 개별 안내를 확인해 주세요.",
+      "priceNote": "각 방문지의 입장료·주차요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "공식 달맞이길 소개의 해월정과 송정해수욕장을 방문 지점으로 구성했어요. 달맞이길 진입과 실제 주행 경로는 길찾기에서 확인해 주세요.",
+      "parkingNote": "해월정과 송정해수욕장은 공식 안내상 주차가 가능해요. 요금·이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ab28d162-0674-4d41-8d0e-941b175b6afa",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "route": [
+        {
+          "name": "해월정",
+          "address": "부산광역시 해운대구 달맞이길 184 (중동)",
+          "lat": 35.156757,
+          "lng": 129.181638,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ab28d162-0674-4d41-8d0e-941b175b6afa"
+        },
+        {
+          "name": "송정해수욕장",
+          "address": "부산광역시 해운대구 송정동 712-2",
+          "lat": 35.178728,
+          "lng": 129.199722,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b0136743-e02d-4f1b-bef6-cc1b63536489"
+        }
+      ],
+      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요."
+    },
+    {
+      "id": "drive-jeju-aewol-coast",
+      "name": "제주 애월해안도로 포구 드라이브",
+      "category": "drive",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 애월읍 구엄리",
+      "lat": 33.479736,
+      "lng": 126.381935,
+      "summary": "구엄포구에서 돌염전의 흔적을 보고 신엄포구로 이어가요. 애월해안도로 일부 구간에서 현무암 해안과 작은 포구의 풍경을 차례로 만날 수 있어요.",
+      "tags": [
+        "해안도로",
+        "현무암",
+        "포구"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "방문 시설의 예약 여부는 개별 안내를 확인해 주세요.",
+      "priceNote": "각 방문지의 입장료·주차요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "공식 애월해안도로 소개에 등장하는 구엄포구와 신엄포구를 연결한 방문 순서예요.",
+      "parkingNote": "포구별 주차 가능 여부와 현장 안내를 확인해 주세요.",
+      "scheduleNote": "",
+      "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500425",
+      "sourceName": "제주관광공사 비짓제주",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "route": [
+        {
+          "name": "구엄포구",
+          "address": "제주특별자치도 제주시 애월읍 구엄리",
+          "lat": 33.479736,
+          "lng": 126.381935,
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000021461"
+        },
+        {
+          "name": "신엄포구",
+          "address": "제주특별자치도 제주시 애월읍 애월해안로",
+          "lat": 33.4729053,
+          "lng": 126.3502475,
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000007283"
+        }
+      ],
+      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요."
+    }
+  ]
+}
