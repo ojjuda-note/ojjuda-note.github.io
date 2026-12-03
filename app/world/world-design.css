@@ -94,3 +94,8 @@ button,input,select,textarea{font-family:inherit}button,a{-webkit-tap-highlight-
 .arcade-home [data-arcade-rank-root]{height:auto;min-height:0;padding-bottom:12px}
 .arcade-home .board-rank-group{min-height:0;padding-bottom:6px}
 @media(max-width:600px){.arcade-home [data-arcade-rank-root]{padding-bottom:10px}}
+
+.agit-invite-options { display:grid; gap:10px; margin-top:16px; }
+.agit-invite-options .btn { min-height:44px; }
+:root .topbar.ojjuda-service-header .nn-bell,
+:root .topbar.ojjuda-service-header .ojjuda-service-beta { min-width:44px; min-height:44px; }

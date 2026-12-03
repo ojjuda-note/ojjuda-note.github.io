@@ -166,6 +166,7 @@
       updateControls();
     }
     function updateControls() {
+      summary.hidden = !identity || loading || Boolean(loadError);
       reload.disabled=!identity||loading||saving;
       readAll.disabled = !identity || !unread || loading || saving || (!snapshotAt && !retentionItems.some(item => !item.read_at));
       for (const control of rows.querySelectorAll('button')) control.disabled = loading || saving;
