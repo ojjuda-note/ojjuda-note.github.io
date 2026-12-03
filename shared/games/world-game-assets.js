@@ -1,11 +1,11 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261203-festival-location-warm1'
+ const revision='20261203-arcade-mobile-layout1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
-  onecard:'2.8.3',
+  onecard:'2.8.4',
   croc:'1.9.1',
   liar:'1.11.1',
   king:'1.16.1',
@@ -32,13 +32,13 @@
   restaurants:'1.13.10',
   recommendations:'1.7.2',
   archery:'3.8.5',
-  bang:'1.16.2',
+  bang:'1.16.3',
   tank:'1.11.3',
   solitaire:'1.9.2',
   mines:'1.9.4',
   sacheonseong:'1.23.2',
   saetbyeol:'1.14.2',
-  yut:'1.22.2',
+  yut:'1.22.3',
   tour:'1.10.2',
   ttang:'1.11.2',
   photo_ttang:'1.10.3',
@@ -48,8 +48,8 @@
   breakout:'1.12.2',
   spot:'1.18.4',
   screw:'2.29.2',
-  janggi:'1.21.1',
-  chess:'1.9.2',
+  janggi:'1.21.2',
+  chess:'1.9.3',
   billiards:'1.9.2',
   matgo:'1.11.1'
  });
@@ -69,7 +69,7 @@
   restaurants:[...restaurantRatings,...restaurantComments,...restaurantLocation,'/games/certified-restaurants/world-restaurant-guide.css?v=20261106-source-folders1','/games/certified-restaurants/world-restaurant-guide.js?v=20261111-restaurants-broadcast1','/games/certified-restaurants/recommended-restaurants.css?v=20261106-source-folders1',recommendedRestaurantScript],
   recommendations:[...restaurantRatings,...restaurantComments,...restaurantLocation,'/games/certified-restaurants/recommended-restaurants.css?v=20261106-source-folders1',recommendedRestaurantScript],
   archery:['/shared/games/world-tour-game.css?v=20261106-source-folders1','/games/forest-archer/world-archery-game.css?v=20261128-wildlife1','/games/forest-archer/world-archery-game.js?v=20261129-guest-trial1'],
-  bang:[session,'/shared/games/world-tour-game.css?v=20261106-source-folders1','/games/bang/world-bang-game.js?v=20261129-guest-trial1'],
+  bang:[session,'/shared/games/world-tour-game.css?v=20261106-source-folders1','/games/bang/world-bang-game.js?v=20261203-arcade-mobile-layout1'],
   sacheonseong:['/games/sacheonseong/world-sacheonseong-game.css?v=20261106-source-folders1','/games/sacheonseong/world-sacheonseong-game.js?v=20261201-one-am-rankings1'],
   tank:[session,'/shared/games/world-tour-game.css?v=20261106-source-folders1','/games/tank/world-tank-game.css?v=20261106-source-folders1','/games/tank/world-tank-game.js?v=20261202-tank-ammo-copy1'],
   solitaire:['/shared/games/world-tour-game.css?v=20261106-source-folders1',solitaireRules,'/games/solitaire/world-solitaire-game.js?v=20261201-one-am-rankings1'],
