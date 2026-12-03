@@ -36,7 +36,7 @@ async function waitFor(predicate, label) {
 }
 
 async function harness(options = {}) {
-  const errors = [], requests = [], mounted = [], pickers = [], blobs = [], downloads = [];
+  const errors = [], requests = [], mounted = [], pickers = [], blobs = [], downloads = [], modelCreations = [], scrollCalls = [];
   const records = new Map(rooms.map(room => [room.id, [
     {kind:'settings', id:'settings', rev:1, data:{start:'2026-12-01', motto:'이 공간만의 기록'}},
     {kind:'goal', id:'goal', rev:1, data:{title:'우리 목표', target:100000, saved:0}}
@@ -46,10 +46,14 @@ async function harness(options = {}) {
     url:'https://ojjuda.kr/doori/', runScripts:'outside-only', pretendToBeVisual:true, virtualConsole
   });
   const w = dom.window, context = dom.getInternalVMContext();
-  Object.assign(w, {structuredClone, TextEncoder, AbortSignal, scrollTo(){}, confirm:() => true,
+  Object.assign(w, {structuredClone, TextEncoder, AbortSignal, scrollTo(left, top){
+    const position = typeof left === 'object' ? left : {left, top};
+    w.scrollX = Number(position.left) || 0; w.scrollY = Number(position.top) || 0;
+    scrollCalls.push({kind:'window', left:w.scrollX, top:w.scrollY});
+  }, confirm:() => true,
     matchMedia:() => ({matches:false, addEventListener(){}})});
   w.setInterval = () => 1; w.clearInterval = () => {};
-  w.HTMLElement.prototype.scrollIntoView = function() {};
+  w.HTMLElement.prototype.scrollIntoView = function(settings) { scrollCalls.push({kind:'element', element:this, settings}); };
   w.HTMLElement.prototype.getClientRects = function() { return this.isConnected && !this.closest('[hidden]') ? [{width:100,height:30}] : []; };
   w.HTMLAnchorElement.prototype.click = function() { downloads.push({href:this.href, download:this.download}); };
   w.URL.createObjectURL = blob => { blobs.push(blob); return 'blob:qa-' + blobs.length; };
@@ -102,13 +106,22 @@ async function harness(options = {}) {
   assert(scripts.findIndex(file => file.endsWith('/date-planner.js')) < scripts.findIndex(file => file.endsWith('/start.js')));
   for (const file of scripts) {
     vm.runInContext(fs.readFileSync(path.join(root, file.slice(1)), 'utf8'), context, {filename:file});
+    if (file.endsWith('/date-model.js')) {
+      const realModel = w.dooriDateModel;
+      w.dooriDateModel = {...realModel, createCourses(...args) {
+        modelCreations.push(plain(args[1] || {}));
+        return realModel.createCourses(...args);
+      }};
+    }
     if (file.endsWith('/date-map.js')) {
       const realMap = w.dooriDateMap;
       w.dooriDateMap = {...realMap,
         async mount(container, settings) {
-          const entry = {container, settings, destroyed:false}; mounted.push(entry);
+          const entry = {container, settings, destroyed:false, updates:[]}; mounted.push(entry);
           container.dataset.qaMap = 'mounted';
-          return {destroy(){entry.destroyed = true;}, focus(){}, showDay(){}};
+          return {destroy(){entry.destroyed = true;}, focus(){}, showDay(){}, updateDays(days){
+            entry.updates.push(plain(days)); entry.settings = {...entry.settings, days};
+          }};
         },
         async pick(container, settings) {
           const entry = {container, settings, destroyed:false}; pickers.push(entry);
@@ -141,13 +154,68 @@ async function harness(options = {}) {
   }
   function events() { return JSON.parse(run('JSON.stringify(state.events)')); }
   function assertNoErrors() { assert.deepEqual(errors, [], 'no runtime errors from the full module chain'); }
-  return {dom,w,run,$,click,set,open,generate,signed,events,requests,mounted,pickers,records,blobs,downloads,assertNoErrors,
+  return {dom,w,run,$,click,set,open,generate,signed,events,requests,mounted,pickers,records,blobs,downloads,modelCreations,scrollCalls,assertNoErrors,
     close(){dom.window.close();}};
+}
+
+function captureSwapView(h) {
+  const form = h.$('#dooriDateForm'), details = form.querySelector('details'); details.open = true;
+  h.w.scrollY = 812;
+  return {form, details, formValues:Object.fromEntries(new h.w.FormData(form)),
+    map:h.$('#dooriDateMap'), controller:h.mounted.at(-1), mountCount:h.mounted.length, updateCount:h.mounted.at(-1).updates.length,
+    creationCount:h.modelCreations.length, scrollCount:h.scrollCalls.length, days:plain(h.mounted.at(-1).settings.days),
+    course:h.$('[data-date-action="course"][aria-selected="true"]').dataset.index,
+    day:h.$('[data-date-action="day"][aria-pressed="true"]')?.dataset.index || '0',
+    cards:Array.from(h.w.document.querySelectorAll('.dc-timeline > .dc-stop'), node => ({node,
+      article:node.querySelector('article'), name:node.querySelector('.dc-place-name').textContent,
+      time:node.querySelector('time').textContent}))};
+}
+function assertOnlyCardChanged(h, before, index) {
+  const after = Array.from(h.w.document.querySelectorAll('.dc-timeline > .dc-stop'));
+  assert.equal(after.length, before.cards.length, 'the number and order of visits stay fixed');
+  assert.notEqual(after[index].querySelector('.dc-place-name').textContent, before.cards[index].name, 'the requested place changes');
+  for (let i = 0; i < after.length; i++) {
+    assert.equal(after[i].querySelector('time').textContent, before.cards[i].time, 'visit time stays fixed at slot ' + i);
+    if (i === index) continue;
+    assert.equal(after[i], before.cards[i].node, 'unrelated card DOM stays mounted at slot ' + i);
+    assert.equal(after[i].querySelector('article'), before.cards[i].article, 'unrelated article stays mounted at slot ' + i);
+    assert.equal(after[i].querySelector('.dc-place-name').textContent, before.cards[i].name, 'unrelated place stays fixed at slot ' + i);
+  }
+  assert.equal(h.$('#dooriDateForm'), before.form, 'conditions form is not rebuilt');
+  assert.deepEqual(Object.fromEntries(new h.w.FormData(before.form)), before.formValues, 'conditions stay unchanged');
+  assert.equal(h.$('#dooriDateForm details'), before.details); assert.equal(before.details.open, true);
+  assert.equal(h.$('#dooriDateMap'), before.map, 'map element stays mounted');
+  assert.equal(h.mounted.length, before.mountCount, 'map is updated without remounting');
+  assert.equal(h.mounted.at(-1), before.controller); assert.equal(before.controller.destroyed, false);
+  assert.ok(before.controller.updates.length > before.updateCount, 'the existing map receives this change');
+  assert.equal(h.modelCreations.length, before.creationCount, 'single-place changes do not regenerate courses');
+  assert.equal(h.$('[data-date-action="course"][aria-selected="true"]').dataset.index, before.course);
+  assert.equal(h.$('[data-date-action="day"][aria-pressed="true"]')?.dataset.index || '0', before.day);
+  assert.equal(h.w.scrollY, 812, 'the existing reading position is preserved');
+  assert.ok(h.scrollCalls.slice(before.scrollCount).every(call => call.kind === 'window' && call.top === 812), 'no automatic scroll to another card');
+  const activeDay = Number(before.day), updatedDays = h.mounted.at(-1).settings.days;
+  for (let i = 0; i < before.days.length; i++) {
+    if (i === activeDay) continue;
+    const original = before.days[activeDay].stops[index], linkedDeparture = original.kind === 'stay' && i === activeDay + 1 && before.days[i].origin?.id === original.id;
+    const updated = plain(updatedDays[i]);
+    if (linkedDeparture) {
+      const stay = updatedDays[activeDay].stops[index];
+      for (const key of ['id','name','lat','lng']) assert.equal(updated.origin[key], stay[key], 'next morning departs from the replacement stay');
+      updated.origin = before.days[i].origin;
+      if (updated.stops[0] && before.days[i].stops[0]) {
+        for (const key of ['travelDistanceKm','travelEstimateMinutes','travelIsEstimate']) {
+          if (Object.hasOwn(before.days[i].stops[0], key)) updated.stops[0][key] = before.days[i].stops[0][key];
+          else delete updated.stops[0][key];
+        }
+      }
+    }
+    assert.deepEqual(updated, before.days[i], 'other days keep every place, time and field except the linked departure and first travel leg');
+  }
 }
 
 const cases = [];
 function test(name, run) { cases.push({name, run}); }
-test('real local data generates three courses with daily views and replacing a place preserves the other visits', async () => {
+test('single-place replacement keeps other card nodes, times, order, selected course/day, form, map and scroll intact', async () => {
   const h = await harness();
   try {
     await h.open(); await h.generate();
@@ -155,15 +223,13 @@ test('real local data generates three courses with daily views and replacing a p
     assert.equal(h.w.document.querySelectorAll('[data-date-action="course"]').length, 3);
     assert.equal(h.w.document.querySelectorAll('[data-date-action="day"]').length, 2);
     assert.ok(h.$('.dc-timeline .dc-stop'));
+    h.click('[data-date-action="course"][data-index="1"]');
     h.click('[data-date-action="day"][data-index="1"]'); await flush();
     assert.match(h.$('.dc-timeline-heading').textContent, /2026-12-06/);
     assert.equal(h.mounted.at(-1).settings.activeDay, 1);
-    h.click('[data-date-action="day"][data-index="0"]'); await flush();
-    const before = Array.from(h.w.document.querySelectorAll('.dc-place-name'), element => element.textContent);
+    const before = captureSwapView(h);
     h.click('[data-date-action="replace-stop"][data-index="0"]'); await flush();
-    const after = Array.from(h.w.document.querySelectorAll('.dc-place-name'), element => element.textContent);
-    assert.notEqual(after[0], before[0]); assert.deepEqual(after.slice(1), before.slice(1));
-    assert.ok(h.mounted.slice(0,-1).every(entry => entry.destroyed));
+    assertOnlyCardChanged(h, before, 0);
     h.assertNoErrors();
   } finally {h.close();}
 });
@@ -277,6 +343,44 @@ test('a manually pinned booked stay applies the entered check-in and check-out p
     assert(stay, 'first day includes the selected stay'); assert.ok(stay.time >= '20:30', 'the entered check-in time is respected');
     assert.ok(days[1].stops.every(stop => stop.time >= '15:00'), 'the entered check-out time is respected');
     assert.equal(h.$('.dc-place-name 안전한'), null); assert.ok(h.pickers.at(-1).destroyed);
+    h.assertNoErrors();
+  } finally {h.close();}
+});
+
+test('changing one lodging card from the list or manual picker never regenerates courses or changes another night', async () => {
+  const h = await harness();
+  try {
+    await h.open(); await h.generate({days:'3',endTime:'23:00'});
+    const stays = h.w.dooriDateModel.normalizeData({}, {}, dataFiles.get('/features/doori/stays.json'));
+    const anchor = stays.find(stay => stay.region === '서울' && h.w.dooriDateModel.hasCoordinates(stay)); assert(anchor);
+    h.click('#dooriDateStayField [data-date-action="manual-stay"]');
+    await waitFor(() => h.pickers.length > 0, 'initial booked-stay picker');
+    h.set('name','처음 지정한 숙소','input','#dooriDateStayForm');
+    h.set('address',anchor.address || '서울','input','#dooriDateStayForm');
+    h.set('checkin','22:00','change','#dooriDateStayForm'); h.set('checkout','11:00','change','#dooriDateStayForm');
+    h.pickers.at(-1).settings.onChange({lat:anchor.lat,lng:anchor.lng});
+    const initialMounts = h.mounted.length;
+    h.$('#dooriDateStayForm').dispatchEvent(new h.w.Event('submit', {bubbles:true,cancelable:true}));
+    await waitFor(() => h.mounted.length > initialMounts && !h.$('.dc-create').disabled, 'initial three-day lodging plan');
+    h.click('[data-date-action="course"][data-index="1"]'); h.click('[data-date-action="day"][data-index="1"]'); await flush();
+    const index = h.mounted.at(-1).settings.days[1].stops.findIndex(stop => stop.kind === 'stay'); assert.ok(index >= 0);
+    const before = captureSwapView(h);
+    h.click('#dc-stop-1-' + index + ' [data-date-action="replace-stop"]');
+    await waitFor(() => h.$('[data-stay-choice]'), 'lodging alternatives');
+    h.click('[data-stay-choice="0"]'); await flush(); await flush();
+    assertOnlyCardChanged(h, before, index);
+
+    const secondBefore = captureSwapView(h), pickerCount = h.pickers.length;
+    h.click('#dc-stop-1-' + index + ' [data-date-action="replace-stop"]');
+    await waitFor(() => h.$('[data-date-sheet="stays"] [data-date-action="manual-stay"]'), 'lodging swap sheet');
+    h.click('[data-date-sheet="stays"] [data-date-action="manual-stay"]');
+    await waitFor(() => h.pickers.length > pickerCount, 'one-night manual picker');
+    h.set('name','둘째 밤만 바꾼 숙소','input','#dooriDateStayForm');
+    h.set('checkin','22:00','change','#dooriDateStayForm');
+    h.pickers.at(-1).settings.onChange({lat:anchor.lat,lng:anchor.lng});
+    h.$('#dooriDateStayForm').dispatchEvent(new h.w.Event('submit', {bubbles:true,cancelable:true}));
+    await flush(); await flush();
+    assertOnlyCardChanged(h, secondBefore, index);
     h.assertNoErrors();
   } finally {h.close();}
 });
