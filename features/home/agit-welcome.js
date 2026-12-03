@@ -280,7 +280,7 @@
     }
     rows.unshift({ id: 'join-benefits', type: 'join', name: '비회원 가입 혜택',
       condition: '비회원이 새로 접속할 때마다', group: '가입', title: '우리 모임의 파티룸에 어서 와요!',
-      body: '추천인·월간 1등 상품권, 공원 카드 꾸미기, 방문 도장 등 회원 혜택을 소개해요.', variant: 1 });
+      body: '공원 카드 꾸미기와 방문 도장 등 회원 혜택을 소개해요.', variant: 1 });
     return rows;
   }
   function greetingFor(type, context) {
@@ -395,6 +395,7 @@
   }
   function drawJoin(session, previewOnly = false) {
     if (openDialog || typeof document.createElement('dialog').showModal !== 'function') return false;
+    const note = previewOnly ? '관리자 미리보기 · 실제 가입이나 방문 기록에는 영향을 주지 않아요.' : '';
     const dialog = document.createElement('dialog');
     dialog.className = 'agit-welcome-dialog agit-join-dialog';
     dialog.setAttribute('aria-labelledby', 'agit-welcome-title');
@@ -406,15 +407,13 @@
       '<h2 id="agit-welcome-title">우리 모임의 파티룸에 어서 와요!</h2>' +
       '<p id="agit-welcome-copy">“이번에 새로 왔어요!” 그룹에서 인사하고, 친구들과 모임 사진을 나눠요.</p>' +
       '<details class="agit-join-more"><summary>회원 혜택 보기 <span aria-hidden="true">＋</span></summary><ul class="agit-join-benefits">' +
-      '<li><span aria-hidden="true">01</span><span>초대한 친구 10명이 가입 후 14일 중 7일 방문하면 <b>5천원 상품권</b></span></li>' +
-      '<li><span aria-hidden="true">02</span><span>게임별 월간 1등에게도 <b>5천원 상품권</b></span></li>' +
-      '<li><span aria-hidden="true">03</span><span>공원 글을 <b>캘리그라피</b>로 꾸미기</span></li>' +
-      '<li><span aria-hidden="true">04</span><span>매일 도장 찍고 내 게임 기록 남기기</span></li>' +
+      '<li><span aria-hidden="true">01</span><span>공원 글을 <b>캘리그라피</b>로 꾸미기</span></li>' +
+      '<li><span aria-hidden="true">02</span><span>매일 방문 도장 찍기</span></li>' +
       '</ul></details><div class="agit-welcome-actions">' +
       '<button type="button" class="agit-welcome-okay">무료로 가입하기</button>' +
       '<button type="button" class="agit-welcome-login">로그인</button>' +
       '<button type="button" class="agit-welcome-next">' + (previewOnly ? '미리보기 닫기' : '일단 구경할게요') + '</button></div>' +
-      '<small class="agit-welcome-note">' + (previewOnly ? '관리자 미리보기 · 실제 가입이나 방문 기록에는 영향을 주지 않아요.' : '상품권은 참여 조건 확인 후 지급돼요.') + '</small></div>';
+      (note ? '<small class="agit-welcome-note">' + note + '</small>' : '') + '</div>';
     dialog.querySelector('.agit-welcome-close').addEventListener('click', close);
     dialog.querySelector('.agit-welcome-next').addEventListener('click', close);
     dialog.querySelector('.agit-welcome-login').addEventListener('click', () => {
