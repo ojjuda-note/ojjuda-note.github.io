@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03",
+  "updatedAt": "2026-12-04",
   "coverageNote": "부산·인천·울산·경기·강원·충북·충남·전북·전남·경남·제주의 드라이브 코스 12곳을 담았어요. 공식 소개가 있는 길에서 풍경·문화 방문지를 골랐으며, 도로의 전체 구간을 뜻하지는 않아요.",
   "coordinateNote": "방문지 좌표는 한국관광공사 공식 장소 상세의 지도 좌표 또는 비짓제주 공식 페이지의 좌표로 확인했어요. 주차장 입구나 실제 주행 경로를 뜻하지는 않아요.",
   "drives": [
@@ -51,6 +51,20 @@
       "parkingSourceCheckedAt": "2026-12-03",
       "verificationSources": [
         "https://www.gtdc.or.kr/pub/searoad.do"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/95/3374295_image2_1.JPG",
+          "title": "강원_강릉_금진해변 (1)",
+          "alt": "코스 경유지 금진해변 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=585605&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/95/3374295_image3_1.JPG"
+        }
       ]
     },
     {
@@ -283,6 +297,20 @@
       "verificationSources": [
         "https://virtualsmg.go.kr/saemangeum/offline?ctTab=2",
         "https://www.buan.go.kr/tour/board/view.buan?boardId=BBS_0000241&dataSid=309117&menuCd=DOM_000000208001000000"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/27/2947627_image2_1.jpg",
+          "title": "새만금홍보관",
+          "alt": "코스 경유지 새만금홍보관 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2946239&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/27/2947627_image3_1.jpg"
+        }
       ]
     },
     {
@@ -327,7 +355,21 @@
           "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d12c99a2-a4dd-4356-9287-3460fe44c7c0"
         }
       ],
-      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요."
+      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요.",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/45/3554745_image2_1.jpg",
+          "title": "남해_미조항 (2)",
+          "alt": "코스 경유지 미조항 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127471&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/45/3554745_image3_1.jpg"
+        }
+      ]
     },
     {
       "id": "drive-busan-dalmaji",
@@ -439,6 +481,20 @@
         "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500425",
         "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000021461",
         "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000007283"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/12/3553812_image2_1.jpg",
+          "title": "제주_구엄포구 (7)",
+          "alt": "코스 경유지 구엄포구 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2738659&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/12/3553812_image3_1.jpg"
+        }
       ]
     },
     {
@@ -682,6 +738,20 @@
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6da87204-d482-4186-b988-79488df86290",
         "https://access.visitkorea.or.kr/ms/detail.do?cotId=47d7b70b-0958-479c-8664-c210e19c047c",
         "https://access.visitkorea.or.kr/ms/detail.do?cotId=6636ee39-1d36-4496-babd-f45d632ec54e"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/90/4143990_image2_1.jpg",
+          "title": "전남광주_영광_영광노을전시관 (1).jpg",
+          "alt": "코스 경유지 영광노을전시관 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2405963&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/90/4143990_image3_1.jpg"
+        }
       ]
     },
     {
@@ -812,6 +882,20 @@
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=801d057c-4b54-4b95-86a4-4ff65f29c71c",
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=627d0359-810f-425f-8a90-fd796b36f0ac",
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f802309e-6293-4e0e-b11f-62d6a0a1beb0"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/46/3055546_image2_1.jpg",
+          "title": "정자항 귀신고래등대001",
+          "alt": "코스 경유지 정자항 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3072660&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/46/3055546_image3_1.jpg"
+        }
       ]
     },
     {
@@ -909,6 +993,20 @@
         "https://dh.aks.ac.kr/~heritage/wiki/index.php/%ED%83%9C%EA%B3%A0%EC%A0%95",
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8ded3d9a-d4bb-46ff-acca-ad59037e4e9a",
         "https://www.kwater.or.kr/cust/sub02/sub02/sub04/promotion18Page.do?s_mid=1071"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/64/3365864_image2_1.JPG",
+          "title": "용담댐 조각공원 (2)",
+          "alt": "코스 경유지 용담댐 조각공원 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2723139&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/64/3365864_image3_1.JPG"
+        }
       ]
     }
   ]

@@ -166,26 +166,40 @@
     return '<a href="' + escape(photo.sourceUrl) + '" target="_blank" rel="noopener noreferrer">사진: ' + escape(photo.credit) + '</a> · <a href="' + escape(photo.licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + escape(photo.license) + '</a>' + title;
   }
   function photoImage(photo, place, role) {
-    const src = role === 'expanded' ? photo.url : photo.thumbnailUrl || photo.url;
+    const thumbnail = photo.thumbnailUrl || photo.url;
+    const preferred = role === 'card' ? thumbnail : photo.url;
+    const alternate = role === 'card' ? photo.url : thumbnail;
+    const src = failedPhotos.has(preferred) ? alternate : preferred;
+    const retry = alternate !== src && !failedPhotos.has(alternate) ? ' data-photo-retry="' + escape(alternate) + '"' : '';
     const failed = failedPhotos.has(src);
-    return '<img data-place-photo="' + role + '" src="' + escape(src) + '" alt="' + escape(photo.alt || place.name + ' 사진') + '" loading="' + (role === 'card' ? 'lazy' : 'eager') + '" decoding="async" referrerpolicy="no-referrer"' + (role === 'card' ? ' width="240" height="180"' : '') + (failed ? ' hidden' : '') + '><span class="photo-unavailable"' + (failed ? '' : ' hidden') + '>사진을 불러오지 못했어요.<br>아래 출처에서 볼 수 있어요.</span>';
+    return '<img data-place-photo="' + role + '"' + retry + ' src="' + escape(src) + '" alt="' + escape(photo.alt || place.name + ' 사진') + '" loading="' + (role === 'card' ? 'lazy' : 'eager') + '" decoding="async" referrerpolicy="no-referrer"' + (role === 'card' ? ' width="240" height="180"' : '') + (failed ? ' hidden' : '') + '><span class="photo-unavailable"' + (failed ? '' : ' hidden') + '>사진을 불러오지 못했어요.<br>아래 출처에서 볼 수 있어요.</span>';
   }
   function officialPhotoSource(place) {
     const instagram = [place.website,...place.verificationSources].find(value => {
       try { return ['instagram.com','www.instagram.com','m.instagram.com'].includes(new URL(value).hostname); } catch (_) { return false; }
     });
     return instagram ? {url:instagram,label:'인스타에서 사진 보기',description:'이 장소의 공식 인스타에서 사진을 볼 수 있어요.'} :
-      {url:place.sourceUrl,label:'공식 사진 보기',description:'이 장소의 사진은 공식 안내에서 볼 수 있어요.'};
+      {url:place.sourceUrl,label:'공식 안내 보기',description:'아직 등록된 사진이 없어요.'};
+  }
+  function photoSearchLink(place, className) {
+    const stop = place.route[0];
+    const query = [place.region,place.city,stop ? stop.name : place.name].filter(Boolean).join(' ');
+    const url = 'https://search.naver.com/search.naver?where=image&query=' + encodeURIComponent(query);
+    return '<a class="' + className + '" href="' + escape(url) + '" target="_blank" rel="noopener noreferrer" aria-label="' +
+      escape(query) + ' 네이버 사진 검색">' + icon('photo') + '<span>사진 검색</span></a>';
   }
   function cardMedia(place) {
     const photo = place.photos[0];
-    const source = officialPhotoSource(place);
-    if (!photo) return '<div class="card-photo card-photo-empty"><button type="button" data-open="' + escape(place.id) + '" aria-label="' + escape(place.name) + ' 사진 안내 보기">' + icon('photo') + '<span>사진 안내</span></button><a class="photo-source-link" href="' + escape(source.url) + '" target="_blank" rel="noopener noreferrer">' + source.label + ' ↗</a></div>';
+    if (!photo) {
+      const source = officialPhotoSource(place);
+      return '<div class="card-photo card-photo-empty">' + photoSearchLink(place,'photo-search-link') +
+        '<a class="photo-source-link" href="' + escape(source.url) + '" target="_blank" rel="noopener noreferrer">' + source.label + ' ↗</a></div>';
+    }
     return '<figure class="card-photo"><button type="button" data-open="' + escape(place.id) + '" aria-label="' + escape(place.name) + ' 사진과 상세 보기">' + photoImage(photo,place,'card') + '</button><figcaption>' + photoCredit(photo,true) + '</figcaption></figure>';
   }
   function photoGallery(place, expanded = false) {
     const source = officialPhotoSource(place);
-    if (!place.photos.length) return '<div class="photo-empty-detail">' + icon('photo') + '<p>' + source.description + '</p><a class="secondary-button" href="' + escape(source.url) + '" target="_blank" rel="noopener noreferrer">' + source.label + ' ↗</a></div>';
+    if (!place.photos.length) return '<div class="photo-empty-detail">' + icon('photo') + '<p>' + source.description + '</p><a class="secondary-button" href="' + escape(source.url) + '" target="_blank" rel="noopener noreferrer">' + source.label + ' ↗</a>' + photoSearchLink(place,'secondary-button') + '</div>';
     const photo = place.photos[photoIndex];
     const media = photoImage(photo,place,expanded ? 'expanded' : 'detail');
     return '<section class="photo-gallery" aria-label="' + escape(place.name) + ' 사진"><figure><div class="photo-stage">' + (expanded ? media : '<button type="button" data-photo-expand aria-label="' + escape(place.name) + ' 사진 크게 보기">' + media + '<span class="photo-expand-label">크게 보기 ↗</span></button>') + '</div><figcaption class="photo-credit">' + (photo.alt ? '<span class="photo-description">' + escape(photo.alt) + '</span>' : '') + photoCredit(photo) + '</figcaption></figure><div class="photo-controls"><button type="button" data-photo-prev aria-label="이전 사진"' + (place.photos.length === 1 ? ' hidden' : '') + '>← 이전</button><span aria-live="polite">' + (photoIndex + 1) + ' / ' + place.photos.length + '</span><button type="button" data-photo-next aria-label="다음 사진"' + (place.photos.length === 1 ? ' hidden' : '') + '>다음 →</button></div></section>';
@@ -360,7 +374,11 @@
   document.addEventListener('error',event => {
     const img = event.target;
     if (!(img instanceof HTMLImageElement) || !img.hasAttribute('data-place-photo')) return;
-    failedPhotos.add(img.src); img.hidden = true;
+    failedPhotos.add(img.src);
+    const retry = img.dataset.photoRetry;
+    img.removeAttribute('data-photo-retry');
+    if (retry && !failedPhotos.has(retry)) { img.src = retry; return; }
+    img.hidden = true;
     const fallback = img.nextElementSibling; if (fallback?.classList.contains('photo-unavailable')) fallback.hidden = false;
   },true);
   async function copyLink() {

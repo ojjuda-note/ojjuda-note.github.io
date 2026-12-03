@@ -146,11 +146,13 @@ main.wrap { padding-top:18px; padding-bottom:max(18px,env(safe-area-inset-bottom
 .place-card:hover,.place-card:focus-within { background:#f8fbf5; }
 .card-visual { display:none; }
 .card-photo { min-width:0; margin:0; }
-.card-photo>button { position:relative; display:grid; place-items:center; width:100%; aspect-ratio:4/3; padding:0; overflow:hidden; border:1px solid #e4eae3; border-radius:9px; background:#edf2ec; }
+.card-photo>button,.card-photo>.photo-search-link { position:relative; display:grid; place-items:center; width:100%; aspect-ratio:4/3; padding:0; overflow:hidden; border:1px solid #e4eae3; border-radius:9px; background:#edf2ec; }
 .card-photo img { display:block; width:100%; height:100%; object-fit:contain; }
 .card-photo figcaption { margin-top:6px; color:#728075; font-size:10px; line-height:1.45; overflow-wrap:anywhere; }
 .card-photo figcaption a:hover,.photo-credit a:hover { text-decoration:underline; text-underline-offset:2px; }
-.card-photo-empty>button { gap:5px; align-content:center; color:#8a9b8d; font-size:11px; }
+.card-photo>.photo-search-link { gap:5px; align-content:center; color:var(--green); font-size:13px; }
+.photo-search-link:hover { text-decoration:underline; }
+.photo-empty-detail .secondary-button svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.5; }
 .card-photo-empty svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.5; }
 .photo-source-link { display:block; padding-top:6px; color:#64816b; font-size:10px; line-height:1.5; text-align:center; }
 .photo-source-link:hover { text-decoration:underline; }
