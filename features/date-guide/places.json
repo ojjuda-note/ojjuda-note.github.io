@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-03",
-  "coverageNote": "17개 시도의 카페와 상설 전시·체험 공간 57곳을 공식 관광·운영기관 자료로 확인했어요. 기존 맛집·축제 등록 장소와 이름·지역·주소를 대조해 겹치는 곳은 제외했어요. 좌표는 공식 관광 안내의 대표 위치이며, 입구나 주차장 위치와 다를 수 있어요. 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
+  "coverageNote": "17개 시도의 카페와 상설 전시·체험 공간 62곳을 공식 관광·운영기관 자료로 확인했어요. 기존 맛집·축제 등록 장소와 이름·지역·주소를 대조해 겹치는 곳은 제외했어요. 좌표는 공식 관광 안내의 대표 위치이며, 입구나 주차장 위치와 다를 수 있어요. 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -22,17 +22,64 @@
       "reservation": "unknown",
       "bookingNote": "예약 가능 여부는 매장에 확인해 주세요.",
       "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
-      "accessNote": "인왕산 중턱에 있어 방문 전 보행 경로를 확인해 주세요.",
-      "parkingNote": "매장 주차 불가.",
-      "parkingStatus": "unavailable",
-      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ceb18d67-0bbb-4cc1-b383-ad8c2433a319",
+      "accessNote": "경복궁역에서 마을버스 09번을 타고 수성동계곡에 내리면 도보 약 10분(690m)이에요. 시설관리공단은 1층 북카페·공중화장실을 휠체어 이용 가능 공간으로 안내해요. 산자락 보행 경로는 미리 확인해 주세요.",
+      "parkingNote": "시설관리공단 안내상 주차 공간은 3대 규모로 매우 협소해 대중교통 이용을 권장해요. 주차요금과 당일 이용 조건은 현장에서 확인해 주세요.",
+      "parkingStatus": "limited",
+      "parkingSourceUrl": "https://www.ijongno.co.kr/www/126",
       "parkingSourceCheckedAt": "2026-12-03",
       "scheduleNote": "08:00~22:00, 주문 마감 21:30. 연중무휴.",
       "website": "https://www.instagram.com/deosup_chosochaekbang/",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ceb18d67-0bbb-4cc1-b383-ad8c2433a319",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceCheckedAt": "2026-12-03",
-      "status": "active"
+      "status": "active",
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "수성동계곡 정류장",
+          "lines": [
+            "마을버스09"
+          ],
+          "distanceM": 690,
+          "distanceIsStraightLine": false,
+          "walkMinutes": 10,
+          "note": "종로구시설관리공단은 경복궁역에서 마을버스 09번 환승 후 하차를 안내해요. 실제 노선과 산자락 보행 경로를 확인해 주세요.",
+          "sourceUrl": "https://www.ijongno.co.kr/www/126",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "type": "bus",
+          "name": "윤동주문학관 정류장",
+          "lines": [
+            "서울1020",
+            "서울7022",
+            "서울7212"
+          ],
+          "distanceM": 887,
+          "distanceIsStraightLine": false,
+          "walkMinutes": 13,
+          "note": "종로구시설관리공단의 경복궁역 출발 버스·도보 접근 안내예요. 실제 노선과 보행 경로를 확인해 주세요.",
+          "sourceUrl": "https://www.ijongno.co.kr/www/126",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ceb18d67-0bbb-4cc1-b383-ad8c2433a319",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "ceb18d67-0bbb-4cc1-b383-ad8c2433a319",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "verificationSources": [
+        "https://www.ijongno.co.kr/www/126",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ceb18d67-0bbb-4cc1-b383-ad8c2433a319"
+      ]
     },
     {
       "id": "date-anthracite-yeonhui",
@@ -41,8 +88,8 @@
       "region": "서울",
       "city": "서대문구",
       "address": "서울특별시 서대문구 연희로 135",
-      "lat": 37.5696929363383,
-      "lng": 126.932831367683,
+      "lat": 37.569692917452,
+      "lng": 126.932837275639,
       "summary": "큰 창과 단순한 가구가 있는 연희동 커피 공간이에요. 자연광이 드는 실내에서 커피나 차를 마시며 쉬어갈 수 있어요.",
       "tags": [
         "커피",
@@ -53,17 +100,48 @@
       "reservation": "unknown",
       "bookingNote": "예약 가능 여부는 매장에 확인해 주세요.",
       "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
-      "accessNote": "연희초등학교 건너편에 있어요.",
-      "parkingNote": "주차 가능, 주차요금 무료.",
+      "accessNote": "서울관광재단 안내상 홍대입구역 3번 출구에서 약 1.5km 떨어져 있어요. 도보 거리가 있으니 버스 환승 여부와 보행 경로를 확인해 주세요. 반려동물 동반이 가능한 곳으로 안내돼 있어요.",
+      "parkingNote": "매장 운영자는 매장 내 이용 고객의 전용 주차요금을 1,000원으로 안내해요. 적용 시간과 추가 요금은 명시되지 않아 방문 전에 확인해 주세요.",
       "parkingStatus": "available",
-      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0af18932-eed3-4be2-9bab-fa29f9e8211e",
+      "parkingSourceUrl": "https://www.anthracitecoffee.com/visit",
       "parkingSourceCheckedAt": "2026-12-03",
       "scheduleNote": "08:50~22:00, 주문 마감 21:30. 연중무휴.",
-      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0af18932-eed3-4be2-9bab-fa29f9e8211e",
-      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0af18932-eed3-4be2-9bab-fa29f9e8211e",
-      "sourceName": "한국관광공사 대한민국 구석구석",
+      "website": "https://www.anthracitecoffee.com/visit",
+      "sourceUrl": "https://korean.visitseoul.net/etc-area/2024-anthraciteYH/KOP1jl6le",
+      "sourceName": "서울관광재단 Visit Seoul",
       "sourceCheckedAt": "2026-12-03",
-      "status": "active"
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitseoul.net/etc-area/2024-anthraciteYH/KOP1jl6le",
+        "method": "official-page-map-fields",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "responseFields": [
+          "f_open_route_map latitude",
+          "f_open_route_map longitude"
+        ]
+      },
+      "transitAccess": [
+        {
+          "type": "subway",
+          "station": "홍대입구",
+          "name": "홍대입구역",
+          "lines": [
+            "서울2호선",
+            "공항철도",
+            "경의중앙선"
+          ],
+          "distanceM": 1500,
+          "distanceIsStraightLine": false,
+          "note": "서울관광재단의 3번 출구 기준 안내 거리예요. 실제 보행 경로는 지도에서 확인해 주세요.",
+          "sourceUrl": "https://korean.visitseoul.net/etc-area/2024-anthraciteYH/KOP1jl6le",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "verificationSources": [
+        "https://korean.visitseoul.net/etc-area/2024-anthraciteYH/KOP1jl6le",
+        "https://www.anthracitecoffee.com/visit"
+      ]
     },
     {
       "id": "date-choryang1941",
@@ -144,7 +222,23 @@
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4a78ddfa-f0be-40b2-ab03-f7391a93f14d",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceCheckedAt": "2026-12-03",
-      "status": "active"
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4a78ddfa-f0be-40b2-ab03-f7391a93f14d",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "4a78ddfa-f0be-40b2-ab03-f7391a93f14d",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4a78ddfa-f0be-40b2-ab03-f7391a93f14d"
+      ]
     },
     {
       "id": "date-joyang-textile",
@@ -277,7 +371,7 @@
       "reservation": "unknown",
       "bookingNote": "예약 가능 여부는 매장에 확인해 주세요.",
       "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
-      "accessNote": "악어봉 입구 쪽에 있어요. 산행 코스와 카페 방문은 별도로 계획해 주세요.",
+      "accessNote": "출입구까지 경사로와 자동문이 있고 의자식 테이블을 갖춘 곳으로 안내돼 있어요. 악어봉 입구 쪽에 있지만 산행과 카페 방문은 별도로 계획해 주세요.",
       "parkingNote": "주차 가능. 요금과 이용 조건은 현장 안내를 확인해 주세요.",
       "parkingStatus": "available",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=68e63072-8762-44a4-8f22-4eed8999cadc",
@@ -287,7 +381,24 @@
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=68e63072-8762-44a4-8f22-4eed8999cadc",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceCheckedAt": "2026-12-03",
-      "status": "active"
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=68e63072-8762-44a4-8f22-4eed8999cadc",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "68e63072-8762-44a4-8f22-4eed8999cadc",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/food/detail.do?cotId=0a814f72-1493-4f49-bae2-8a6c3474ccef",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=68e63072-8762-44a4-8f22-4eed8999cadc"
+      ]
     },
     {
       "id": "date-aleffee-asan",
@@ -519,21 +630,65 @@
       ],
       "indoor": true,
       "reservation": "unknown",
-      "bookingNote": "예약 필요 여부는 공식 이용 안내를 확인해 주세요.",
-      "priceNote": "관람권 유료. 전시와 권종별 요금은 공식 안내를 확인해 주세요.",
-      "accessNote": "부산 2호선 센텀시티역 6·8번 출구에서 찾아갈 수 있어요.",
+      "bookingNote": "공식 티켓 안내 페이지에서 온라인 예매로 연결할 수 있어요. 예매 조건과 할인 증빙은 구매 전에 확인해 주세요.",
+      "priceNote": "일반 성인 관람권18,000원이에요. 청소년·어린이·특별대상자 요금과 할인 조건은 공식 티켓 안내를 확인해 주세요.",
+      "accessNote": "부산2호선 센텀시티역6·8번 출구에서 도보5분으로 안내돼요. 전시 관람객은 건물 뒤 야외주차장을2시간 무료로 이용할 수 있어요.",
       "parkingNote": "건물 뒤 주차장 이용 가능. 관람권 소지자는 2시간 무료로 안내돼 있어요.",
       "parkingStatus": "available",
       "parkingSourceUrl": "https://www.museum1.co.kr/4",
       "parkingSourceCheckedAt": "2026-12-03",
-      "scheduleNote": "평일 10:00~19:00, 주말 10:00~20:00. 입장은 종료 1시간 전까지이며 임시휴관은 공식 공지를 확인해 주세요.",
-      "website": "http://museum1.co.kr",
+      "scheduleNote": "평일10:00~19:00, 주말·공휴일10:00~20:00. 입장은 종료1시간 전까지이며 임시휴관은 공식 공지를 확인해 주세요.",
+      "website": "https://www.museum1.co.kr/",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7ab8546d-8187-4137-9c04-88b6f10137ab",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceCheckedAt": "2026-12-03",
       "status": "active",
       "verificationSources": [
-        "https://www.museum1.co.kr/4"
+        "https://www.museum1.co.kr/4",
+        "https://www.museum1.co.kr/26"
+      ],
+      "transitAccess": [
+        {
+          "type": "subway",
+          "name": "센텀시티역",
+          "station": "센텀시티",
+          "lines": [
+            "부산2호선"
+          ],
+          "walkMinutes": 5,
+          "note": "6·8번 출구에서 운영기관이 안내한 도보시간이에요.",
+          "sourceUrl": "https://www.museum1.co.kr/4",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "type": "bus",
+          "name": "센텀시티역",
+          "lines": [
+            "141",
+            "155",
+            "40",
+            "5-1",
+            "63",
+            "1001",
+            "1002",
+            "107"
+          ],
+          "note": "공식 안내의 접근 노선이에요. 출발 전에 현재 노선과 배차를 확인해 주세요.",
+          "sourceUrl": "https://www.museum1.co.kr/4",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "type": "bus",
+          "name": "시청자미디어센터",
+          "lines": [
+            "115",
+            "181",
+            "307"
+          ],
+          "note": "공식 안내의 접근 노선이에요. 출발 전에 현재 노선과 배차를 확인해 주세요.",
+          "sourceUrl": "https://www.museum1.co.kr/4",
+          "sourceCheckedAt": "2026-12-03"
+        }
       ]
     },
     {
@@ -705,20 +860,37 @@
       "indoor": true,
       "reservation": "unknown",
       "bookingNote": "예약 필요 여부는 공식 이용 안내를 확인해 주세요.",
-      "priceNote": "입장 유료. 인접한 고래생태체험관과는 별도 시설이므로 관람권을 확인해 주세요.",
-      "accessNote": "",
+      "priceNote": "박물관 일반 성인 입장료는2,000원이에요. 인접 고래생태체험관 등은 별도 시설이므로 관람권을 확인해 주세요.",
+      "accessNote": "장생포고래박물관 입구 정류장에226·236·416·716번 버스가 정차한다고 안내돼요. 휠체어 접근과 엘리베이터가 있으며 대여 가능 여부는 안내데스크에 문의해 주세요.",
       "parkingNote": "주차 가능. 요금과 이용 조건은 현장 안내를 확인해 주세요.",
       "parkingStatus": "available",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3c67b64c-0257-4470-b5e6-e0c1f3386056",
       "parkingSourceCheckedAt": "2026-12-03",
-      "scheduleNote": "09:00~18:00, 입장 마감 17:30. 월요일·설날과 추석 당일 휴관.",
+      "scheduleNote": "09:00~18:00, 매표마감17:30. 월요일·설날과 추석 당일 휴관하며, 공휴일인 월요일의 운영은 공식 휴무 달력을 확인해 주세요.",
       "website": "https://www.whalecity.kr/",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3c67b64c-0257-4470-b5e6-e0c1f3386056",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceCheckedAt": "2026-12-03",
       "status": "active",
       "verificationSources": [
-        "https://www.much.go.kr/cooperation/net/jsm.do"
+        "https://www.much.go.kr/cooperation/net/jsm.do",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=19b15eef-6a58-4566-b4c8-d3284c4e1278",
+        "https://access.visitkorea.or.kr/opentour/detail.do?cotId=0690d4ce-e583-414a-9743-84df70aeac9e"
+      ],
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "장생포고래박물관 입구",
+          "lines": [
+            "226",
+            "236",
+            "416",
+            "716"
+          ],
+          "note": "공식 안내의 접근 노선이에요. 출발 전에 현재 노선과 배차를 확인해 주세요.",
+          "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=19b15eef-6a58-4566-b4c8-d3284c4e1278",
+          "sourceCheckedAt": "2026-12-03"
+        }
       ]
     },
     {
@@ -889,7 +1061,7 @@
       "reservation": "unknown",
       "bookingNote": "전시와 체험마다 이용 방식이 달라요. 참여할 프로그램의 예약 안내를 확인해 주세요.",
       "priceNote": "미디어아트 전시는 무료로 안내돼 있어요. 다른 전시·체험 요금은 별도 확인해 주세요.",
-      "accessNote": "",
+      "accessNote": "건물마다 휠체어용 입구가 따로 있고 출입구 경사로와 수동문이 안내돼 있어요. 휠체어·유모차 대여와 촉지·음성 안내판이 있으며 이용 가능 여부는 현장에서 확인해 주세요.",
       "parkingNote": "주차 가능. 요금과 이용 조건은 현장 안내를 확인해 주세요.",
       "parkingStatus": "available",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2a5935e7-24a4-4b2d-a4f2-0cb4e1c97d07",
@@ -902,7 +1074,8 @@
       "status": "active",
       "verificationSources": [
         "https://www.wanju.go.kr/news/planweb/board/view.9is?boardUid=ff8080818b024d8e018b1c99655f1226&categoryUid1=ff8080818b024d8e018b1c9ae4f91243&contentUid=ff808081898ba9ba0189f1e5b90d01a8&dataUid=4028a6029dcd6861019e43f80dec4a83&page=5",
-        "https://www.wanju.go.kr/planweb/board/view.9is?boardUid=ff8080818b024d8e018b1c99655f1226&categoryUid1=ff8080818b024d8e018b1c9ae4f91243&contentUid=ff808081898ba9ba0189f1e5b90d01a8&dataUid=4028a602a15168fb01a16258bb0b2444"
+        "https://www.wanju.go.kr/planweb/board/view.9is?boardUid=ff8080818b024d8e018b1c99655f1226&categoryUid1=ff8080818b024d8e018b1c9ae4f91243&contentUid=ff808081898ba9ba0189f1e5b90d01a8&dataUid=4028a602a15168fb01a16258bb0b2444",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=f7ad2a9f-67a8-4528-a640-bd98efc09c3e"
       ]
     },
     {
@@ -2055,7 +2228,7 @@
       "reservation": "unknown",
       "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
       "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
-      "accessNote": "고양시 일산동구 고양대로에 있는 본점이에요. 송도점과 주소가 다르니 길찾기 목적지를 확인해 주세요.",
+      "accessNote": "출입구까지 턱이 없고 엘리베이터와 의자식 테이블을 갖춘 곳으로 안내돼 있어요. 장애인 화장실은 1층에 있고 수유실도 있어요.",
       "parkingNote": "무료 주차가 가능해요. 만차 여부와 주차장 진입 방법은 방문 전 확인해 주세요.",
       "parkingStatus": "available",
       "scheduleNote": "10:00~22:00, 음료 주문 마감 21:00. 식사 주문은 20:00까지. 연중무휴.",
@@ -2078,7 +2251,10 @@
         ]
       },
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a67af821-f43a-4e5c-8012-2ad01d7a97a3",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/food/detail.do?cotId=532418e3-fe89-48bc-8e5d-b4ea1fd5f24a"
+      ]
     },
     {
       "id": "date-indexshop-kondae",
@@ -2709,6 +2885,243 @@
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7ab9e428-99af-443e-995f-f6f52723db07",
         "https://www.ansan.go.kr/tourinfo/common/cntnts/selectContents.do?cntnts_id=C0002029",
         "https://badaon.or.kr/seantour_map/travel/destination/detail.do?destId=FCID111426"
+      ]
+    },
+    {
+      "id": "date-daenerys-namyangju",
+      "name": "카페대너리스",
+      "category": "cafe",
+      "region": "경기",
+      "city": "남양주시",
+      "address": "경기도 남양주시 조안면 북한강로 914",
+      "lat": 37.5975022833872,
+      "lng": 127.339040879713,
+      "summary": "담쟁이덩굴이 감싼 건물에서 북한강을 바라보는 카페예요. 앤티크 가구가 놓인 실내에서 커피와 빵을 즐기며 강변 풍경을 볼 수 있어요.",
+      "tags": [
+        "강변전망",
+        "앤티크",
+        "베이커리"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "북한강로에 자리한 강변 카페예요. 공식 안내에서 버스 하차 지점과 보행 접근 정보는 확인되지 않아 출발 전에 길찾기를 확인해 주세요.",
+      "parkingNote": "주차가 가능한 곳으로 안내돼 있어요. 주차요금과 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "평일 10:00~22:00, 주말 08:00~22:00이며 마지막 주문은 21:30이에요. 연중무휴로 안내돼 있어요.",
+      "website": "https://www.instagram.com/cafe_daenerys.official/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a682d3e9-8739-4bd2-816c-25580365fc06",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a682d3e9-8739-4bd2-816c-25580365fc06",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "a682d3e9-8739-4bd2-816c-25580365fc06",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a682d3e9-8739-4bd2-816c-25580365fc06",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-chilsung-boatyard-sokcho",
+      "name": "칠성조선소",
+      "category": "cafe",
+      "region": "강원",
+      "city": "속초시",
+      "address": "강원특별자치도 속초시 중앙로46번길 45 (교동)",
+      "lat": 38.1982449592871,
+      "lng": 128.583368118177,
+      "summary": "배를 만들던 조선소를 카페와 전시 공간으로 바꾼 곳이에요. 청초호 옆 야외 자리와 옛 작업장의 흔적을 함께 둘러볼 수 있어요.",
+      "tags": [
+        "공간재생",
+        "호수전망",
+        "로스터리"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "카페는 살롱 구역에 있고 야외 공간은 청초호와 맞닿아 있어요. 실내외를 함께 둘러볼 계획이면 방문일 날씨를 확인해 주세요.",
+      "parkingNote": "현재 공식 상세는 매장 주차 불가로 안내해요. 차량 방문 전 주변 주차장의 위치와 이용 조건을 따로 확인해 주세요.",
+      "parkingStatus": "unavailable",
+      "scheduleNote": "11:00~19:00, 마지막 주문 18:30이며 연중무휴로 안내돼 있어요.",
+      "website": "https://www.instagram.com/chilsungboatyard",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=839b14ef-6be0-4fbe-904c-f3175bab186f",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=839b14ef-6be0-4fbe-904c-f3175bab186f",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "839b14ef-6be0-4fbe-904c-f3175bab186f",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=839b14ef-6be0-4fbe-904c-f3175bab186f",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-wolyeongdang-andong",
+      "name": "월영당",
+      "category": "cafe",
+      "region": "경북",
+      "city": "안동시",
+      "address": "경상북도 안동시 민속촌길 26 (성곡동)",
+      "lat": 36.57886135274767,
+      "lng": 128.76481524253705,
+      "summary": "월영교와 안동시립박물관 근처에 있는 한옥 카페예요. 통창과 야외 테이블에서 강변 풍경을 보고 지역 재료를 활용한 음료를 즐길 수 있어요.",
+      "tags": [
+        "한옥",
+        "강변전망",
+        "디저트"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 확인되지 않았어요. 반려동물 동반이 가능한 곳으로 안내되지만 동반 조건은 방문 전에 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "공식 무장애 안내는 112번 버스 하차 후 약 3분 도보를 안내해요. 정확한 하차 정류장은 길찾기로 확인해 주세요. 휠체어는 야외 테이블까지 접근할 수 있고 건물 입구에는 단차가 있어요.",
+      "parkingNote": "안동시립박물관 주차장 이용으로 안내돼 있어요. 한국관광공사 상세는 무료 주차로 안내하며 당일 이용 조건과 빈자리는 현장에서 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "10:00~22:00, 연중무휴로 안내돼 있어요.",
+      "website": "https://www.instagram.com/wolyeongdang",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b4e28510-7a98-4ff9-8cd6-80a22bc7285f",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b4e28510-7a98-4ff9-8cd6-80a22bc7285f",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "b4e28510-7a98-4ff9-8cd6-80a22bc7285f",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b4e28510-7a98-4ff9-8cd6-80a22bc7285f",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/food/detail.do?cotId=aed05e1b-2bed-4d17-b82c-f26403b6a771",
+        "https://access.visitkorea.or.kr/cos/detail.do?cotId=cb4fd88f-13ed-4d9c-bbf7-bd16d55db322"
+      ]
+    },
+    {
+      "id": "date-momos-roastery-yeongdo",
+      "name": "모모스 영도 로스터리 & 커피바",
+      "category": "cafe",
+      "region": "부산",
+      "city": "영도구",
+      "address": "부산광역시 영도구 봉래나루로 160",
+      "lat": 35.095932,
+      "lng": 129.04263,
+      "summary": "영도 부둣가에서 생두 보관과 로스팅, 커피 추출 과정을 가까이 볼 수 있는 공간이에요. 바리스타와 커피 취향을 이야기하며 스페셜티 커피를 즐길 수 있어요.",
+      "tags": [
+        "로스터리",
+        "커피바",
+        "공간재생"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "운영자 안내에 커피·베이커리 모바일 선주문 서비스가 있어요. 좌석 예약 여부는 확인되지 않았으니 별도로 문의해 주세요.",
+      "priceNote": "원두와 추출 방식별 음료 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "영도 봉래동 물양장에 자리한 매장이에요. 길찾기 목적지는 봉래나루로 160으로 지정하고, 실제 버스 하차 지점과 보행 경로를 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "parkingNote": "현재 확인한 공식 안내에서 주차 조건을 찾지 못했어요. 매장에 이용 가능 여부를 문의해 주세요.",
+      "scheduleNote": "매장 운영자 안내는 매일 08:00~18:00예요. 임시 휴무와 마지막 주문 시간은 방문 전에 확인해 주세요.",
+      "website": "https://momos.co.kr/",
+      "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=2158",
+      "sourceName": "부산광역시·부산관광공사 Visit Busan",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=2158",
+        "method": "official-page-map-fields",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "responseFields": [
+          "findPath_goal_lat",
+          "findPath_goal_lng"
+        ]
+      },
+      "verificationSources": [
+        "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=2158",
+        "https://momos2007.cafe24.com/custom/sub/space/youngdo.html"
+      ]
+    },
+    {
+      "id": "date-namusairo-naeja",
+      "name": "나무사이로 내자",
+      "category": "cafe",
+      "region": "서울",
+      "city": "종로구",
+      "address": "서울특별시 종로구 사직로8길 21",
+      "lat": 37.574660735207615,
+      "lng": 126.97095057042333,
+      "summary": "경복궁역 근처에서 핸드드립 커피를 즐길 수 있는 카페예요. 실내나 테라스에 머물며 서촌 산책 중 잠시 쉬어갈 수 있어요.",
+      "tags": [
+        "핸드드립",
+        "테라스",
+        "동네카페"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트와 원두별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "서울관광재단 안내상 3호선 경복궁역 7번 출구에서 약 270m예요. 실제 보행 경로와 출입구를 지도에서 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "parkingNote": "내자점 주차 정보는 공식 안내에서 확인되지 않았어요. 방문 전에 매장에 문의해 주세요.",
+      "scheduleNote": "운영자 안내는 07:00~20:30(원두 구매 21:00까지)이지만 서울관광재단은 07:30부터로 안내해요. 아침 방문 시간과 명절 휴무일은 매장에 확인해 주세요.",
+      "website": "https://namusairo.com/_onedesign/html/namusairo.html",
+      "sourceUrl": "https://korean.visitseoul.net/restaurants/%EB%82%98%EB%AC%B4%EC%82%AC%EC%9D%B4%EB%A1%9C/KOP014115",
+      "sourceName": "서울관광재단 Visit Seoul",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitseoul.net/restaurants/%EB%82%98%EB%AC%B4%EC%82%AC%EC%9D%B4%EB%A1%9C/KOP014115",
+        "method": "official-page-map-fields",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "responseFields": [
+          "f_open_route_map latitude",
+          "f_open_route_map longitude"
+        ]
+      },
+      "verificationSources": [
+        "https://korean.visitseoul.net/restaurants/%EB%82%98%EB%AC%B4%EC%82%AC%EC%9D%B4%EB%A1%9C/KOP014115",
+        "https://namusairo.com/_onedesign/html/namusairo.html"
+      ],
+      "transitAccess": [
+        {
+          "type": "subway",
+          "station": "경복궁",
+          "name": "경복궁역",
+          "lines": [
+            "서울3호선"
+          ],
+          "distanceM": 270,
+          "distanceIsStraightLine": false,
+          "note": "서울관광재단의 7번 출구 기준 안내 거리예요. 실제 보행 경로는 지도에서 확인해 주세요.",
+          "sourceUrl": "https://korean.visitseoul.net/restaurants/%EB%82%98%EB%AC%B4%EC%82%AC%EC%9D%B4%EB%A1%9C/KOP014115",
+          "sourceCheckedAt": "2026-12-03"
+        }
       ]
     }
   ]

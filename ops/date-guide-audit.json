@@ -750,6 +750,112 @@
         },
         "sourceLayout": "passed",
         "diffWhitespace": "passed"
+      },
+      "deployment": {
+        "status": "success",
+        "commit": "79fc79a47f3ce85ca0797b6bf53b4c07de3088af",
+        "pullRequest": 1753,
+        "workflowRun": 47075835964,
+        "publicDataHashVerified": true
+      }
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "one-hour-research-batch",
+      "batch": 7,
+      "reviewedAt": "2026-12-03T09:30:46.204537+00:00",
+      "result": "reviewed",
+      "scope": "카페5곳·호반과 해안 드라이브2코스 추가, 기존 장소12곳의 교통·주차·이용정보 보강",
+      "newPlaces": 5,
+      "newWalks": 0,
+      "newDrives": 2,
+      "updatedPlaces": 8,
+      "updatedWalks": 4,
+      "updatedDrives": 0,
+      "addedIds": [
+        "date-daenerys-namyangju",
+        "date-chilsung-boatyard-sokcho",
+        "date-wolyeongdang-andong",
+        "date-momos-roastery-yeongdo",
+        "date-namusairo-naeja",
+        "drive-ulsan-gangdong-coast",
+        "drive-jinan-yongdam-lake"
+      ],
+      "updatedIds": [
+        "date-museum1-busan",
+        "date-jangsaengpo-whale-museum",
+        "date-samrye-culture-village",
+        "date-inwangsan-choso-books",
+        "date-anthracite-yeonhui",
+        "date-lazy-crocodile-chungju",
+        "date-heima-daegu",
+        "date-forest-outings-ilsan",
+        "official:jeju-yongduam",
+        "official:jeju-hyeopjae",
+        "official:jeju-sagye",
+        "official:jeju-handam"
+      ],
+      "sources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a682d3e9-8739-4bd2-816c-25580365fc06",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=839b14ef-6be0-4fbe-904c-f3175bab186f",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b4e28510-7a98-4ff9-8cd6-80a22bc7285f",
+        "https://access.visitkorea.or.kr/food/detail.do?cotId=aed05e1b-2bed-4d17-b82c-f26403b6a771",
+        "https://access.visitkorea.or.kr/cos/detail.do?cotId=cb4fd88f-13ed-4d9c-bbf7-bd16d55db322",
+        "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=2158",
+        "https://momos2007.cafe24.com/custom/sub/space/youngdo.html",
+        "https://korean.visitseoul.net/restaurants/%EB%82%98%EB%AC%B4%EC%82%AC%EC%9D%B4%EB%A1%9C/KOP014115",
+        "https://namusairo.com/_onedesign/html/namusairo.html",
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=9a1e4321-e790-40df-a608-8b0f61931477",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=801d057c-4b54-4b95-86a4-4ff65f29c71c",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=627d0359-810f-425f-8a90-fd796b36f0ac",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f802309e-6293-4e0e-b11f-62d6a0a1beb0",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fb0ed61b-5ddc-4383-be93-ee1dbbad917f",
+        "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=3413501020000",
+        "https://dh.aks.ac.kr/~heritage/wiki/index.php/%ED%83%9C%EA%B3%A0%EC%A0%95",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8ded3d9a-d4bb-46ff-acca-ad59037e4e9a",
+        "https://www.kwater.or.kr/cust/sub02/sub02/sub04/promotion18Page.do?s_mid=1071",
+        "https://www.museum1.co.kr/4",
+        "https://www.museum1.co.kr/26",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=19b15eef-6a58-4566-b4c8-d3284c4e1278",
+        "https://access.visitkorea.or.kr/opentour/detail.do?cotId=0690d4ce-e583-414a-9743-84df70aeac9e",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=f7ad2a9f-67a8-4528-a640-bd98efc09c3e",
+        "https://www.ijongno.co.kr/www/126",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ceb18d67-0bbb-4cc1-b383-ad8c2433a319",
+        "https://korean.visitseoul.net/etc-area/2024-anthraciteYH/KOP1jl6le",
+        "https://www.anthracitecoffee.com/visit",
+        "https://access.visitkorea.or.kr/food/detail.do?cotId=0a814f72-1493-4f49-bae2-8a6c3474ccef",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=68e63072-8762-44a4-8f22-4eed8999cadc",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4a78ddfa-f0be-40b2-ab03-f7391a93f14d",
+        "https://access.visitkorea.or.kr/food/detail.do?cotId=532418e3-fe89-48bc-8e5d-b4ea1fd5f24a",
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500469",
+        "https://www.visitjeju.net/kr/themtour/view?contentsid=CNTS_200000000008834",
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500697",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=52e504c8-1706-46ca-bd4b-04eb9120e91a",
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500274",
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020159"
+      ],
+      "rejectedCandidates": [],
+      "notes": [
+        "기존 축제 중복으로 제외된 함덕 해변은 신규 노출하지 않음.",
+        "초소책방 주차3면은 제한적 주차로 분류. 앤트러사이트 연희점은 현재 운영자 요금과 Visit Seoul 지도·안내로 근거 교체.",
+        "라온숨은 운영자 도메인 교차 확인 전 심야 영업시간을 반영하지 않음."
+      ],
+      "visibleTotal": 111,
+      "visibleCounts": {
+        "cafe": 38,
+        "walk": 37,
+        "drive": 12,
+        "unique": 24
+      },
+      "validation": {
+        "catalog": "passed",
+        "crossCatalogExcluded": 2,
+        "dateGuideTests": {
+          "passed": 54,
+          "failed": 0
+        },
+        "sourceLayout": "passed",
+        "diffWhitespace": "passed"
       }
     }
   ]
