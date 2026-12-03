@@ -314,3 +314,17 @@ body.game-screen{height:100dvh;min-height:0;overflow:hidden;padding:0}
 #tutorial-coach .coach-nav button{min-height:36px;padding:4px 9px;}
 #tutorial-coach .coach-copy h2{letter-spacing:-.035em;}
 @media(pointer:coarse){#tutorial-coach .coach-nav button{min-height:44px;}}
+
+/* Keep the play header on one row, including the tutorial's extra guides. */
+.game-screen .topbar{position:relative;z-index:30;flex-shrink:0}
+.game-screen .topbar .nav{min-width:0;flex:0 0 auto}
+.game-screen .topbar .header-menu{position:relative;flex:none}
+.game-screen .topbar .header-menu>summary{display:flex;align-items:center;justify-content:center;gap:9px;min-width:62px;min-height:36px;list-style:none;cursor:pointer;touch-action:manipulation}
+.game-screen .topbar .header-menu>summary::-webkit-details-marker{display:none}
+.game-screen .topbar .header-menu>summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.game-screen .topbar .header-menu[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.game-screen .topbar .header-menu>summary:focus-visible{outline:3px solid #f7cf74;outline-offset:2px}
+.game-screen .topbar .header-menu-panel{position:absolute;z-index:1;top:calc(100% + 6px);right:0;display:grid;gap:6px;width:min(260px,calc(100vw - 20px));max-height:calc(100dvh - var(--coach-space,0px) - 64px);overflow:auto;overscroll-behavior:contain;padding:12px;border:1px solid #bdac7277;border-radius:10px;background:#20352b;box-shadow:0 12px 35px #0007}
+.game-screen .topbar .header-menu-panel>.textbtn,.game-screen .topbar .header-menu-panel>.iconbtn{width:100%;min-height:44px;padding:10px 12px;text-align:left;font-size:13px;white-space:normal}
+.game-screen .topbar .header-menu-panel>.practice-label{display:block;margin:0;padding:4px 2px;font-size:11px;line-height:1.5;white-space:normal}
+.game-screen .topbar .header-menu-panel>.small-meta{display:none}
