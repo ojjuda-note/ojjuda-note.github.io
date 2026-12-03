@@ -274,7 +274,7 @@
           <span class="agit-reading-copy"><strong>사주</strong><small><span>개별 10쭈</span><span>전체 30쭈</span></small></span>
         </a>
       </nav>
-      <a class="agit-storeroom" id="agit-storeroom" href="/storeroom/?v=20261203-date-guide1">
+      <a class="agit-storeroom" id="agit-storeroom" href="/storeroom/?v=20261203-date-main-only1">
         <img src="/features/storeroom/shelf-small.webp" alt="" width="320" height="160" loading="lazy" decoding="async">
         <strong>잡동사니 창고</strong><span aria-hidden="true">→</span>
       </a>

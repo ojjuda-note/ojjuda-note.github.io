@@ -1,4 +1,4 @@
-/* Explicit location reads only: no persistence, map changes or network requests. */
+/* Location reads for nearby discovery: no persistence, map changes or network requests. */
 (function (root, factory) {
   'use strict';
   const api = factory(root);

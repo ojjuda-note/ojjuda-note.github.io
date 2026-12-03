@@ -97,7 +97,7 @@ async function harness(t,options = {}) {
   const errors = [],requests = [],gps = [],permissionQueries = [],clipboard = [],storageWrites = [],historyWrites = [],geoRequests = [];
   const vc = new VirtualConsole();vc.on('jsdomError',error=>errors.push(error.message));
   const dom = new JSDOM(HTML.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''),{
-    url:options.url || 'https://ojjuda.kr/date/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc
+    url:options.url || 'https://ojjuda.kr/date/?sort=balanced',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc
   });
   t.after(()=>{dom.window.close();assert.deepEqual(errors,[],'no browser runtime errors');assert.equal(gps.length,0,'no native GPS API is used');});
   const w = dom.window,context = dom.getInternalVMContext();
@@ -116,7 +116,7 @@ async function harness(t,options = {}) {
   w.Storage.prototype.setItem = function(key,value){storageWrites.push({storage:this===w.localStorage?'local':'session',key:String(key),value:String(value)});return originalSetItem.call(this,key,value);};
   const originalReplace = w.history.replaceState.bind(w.history);
   w.history.replaceState = (state,title,url) => {historyWrites.push(String(url));return originalReplace(state,title,url);};
-  const data = options.published ? published : fixtureData();
+  const data = options.data || (options.published ? published : fixtureData());
   w.fetch = async (url,init = {}) => {
     const parsed = new URL(url,w.location.href);requests.push({url:parsed.href,method:init.method||'GET',credentials:init.credentials,body:init.body});
     assert.ok(FILES.includes(parsed.pathname),'only public fixture JSON may be fetched');
@@ -166,14 +166,68 @@ async function harness(t,options = {}) {
     geoRequests,requests,permissionQueries,clipboard,storageWrites,historyWrites,map,mainMap,userMarkers,markers,data};
 }
 
-test('published catalogs boot in actual HTML order without requesting any location',async t=>{
+test('an explicit balanced catalog boots with only the first 30 cards and map markers',async t=>{
   const h=await harness(t,{published:true});
   const expected=h.w.OjjudaDateGuide.normalizeCatalog(...FILES.map(file=>h.data[file])).places;
-  assert.ok(expected.length>20);assert.equal(h.cards().length,expected.length);
+  assert.ok(expected.length>30);assert.equal(h.cards().length,30);assert.equal(h.markers().length,30);
+  assert.match(h.$('#result-count').textContent,new RegExp(String(expected.length)));
+  assert.match(h.$('#page-summary').textContent,/1–30곳/);
   assert.equal(h.requests.length,4);assert.equal(h.geoRequests.length,0);assert.equal(h.permissionQueries.length,0);
   assert.equal(h.$('#sort').value,'balanced');assert.equal(h.$('#nearby-search').getAttribute('aria-pressed'),'false');
   assert.equal(h.$('#results-layout').dataset.view,'map');assert.equal(h.map.maps.length,1);
   assert.equal(h.all('.card-distance').length,0);assert.equal(h.userMarkers().length,0);
+});
+
+test('a fresh visit starts nearby discovery and orders the first page with the confirmed location',async t=>{
+  const h=await harness(t,{url:'https://ojjuda.kr/date/'});
+  assert.equal(h.geoRequests.length,1);assert.equal(h.$('#sort').value,'distance');
+  assert.equal(h.$('#nearby-search').getAttribute('aria-busy'),'true');
+  assert.equal(h.all('.card-distance').length,0);assert.match(h.$('#list-label').textContent,/위치 확인 중/);
+  assert.equal(h.$('#photo-filter').getAttribute('aria-pressed'),'false');
+  await h.success();assert.equal(h.cards()[0],'cafe-near');
+  assert.equal(h.$('#sort').value,'distance');assert.equal(h.userMarkers().length,1);
+});
+
+test('default nearby failure offers a region without claiming that fallback results are nearby',async t=>{
+  const h=await harness(t,{url:'https://ojjuda.kr/date/'});await h.failure('denied');
+  assert.equal(h.$('#sort').value,'balanced');assert.equal(h.all('.card-distance').length,0);
+  assert.equal(h.$('#location-region').hidden,false);assert.equal(h.$('#location-retry').hidden,false);
+  assert.match(h.$('#list-label').textContent,/골고루/);assert.equal(h.w.location.search,'');
+});
+
+test('choosing a different sort cancels automatic nearby discovery and survives sharing',async t=>{
+  const h=await harness(t,{url:'https://ojjuda.kr/date/'});const request=h.geoRequests[0];
+  h.set('sort','name');const order=h.cards();await h.success({},request);
+  assert.equal(request.signal.aborted,true);assert.deepEqual(h.cards(),order);
+  assert.equal(h.$('#sort').value,'name');assert.match(h.w.location.search,/sort=name/);
+});
+
+test('pages keep cards and map in sync, retain every place and restart when filters change',async t=>{
+  const data=fixtureData();
+  data[FILES[0]].places=Array.from({length:65},(_,i)=>place('page-'+String(i+1).padStart(2,'0'),{lat:37.5+i/1000,photos:[photo(i+1)]}));
+  data[FILES[1]].drives=[];data[FILES[2]].walks=[];data[FILES[3]].exclusions=[];
+  const h=await harness(t,{data});
+  const first=h.cards();assert.equal(first.length,30);assert.equal(h.all('#results img').length,30);
+  assert.equal(h.markers().length,30);assert.equal(h.$('#page-prev').disabled,true);
+  h.click('#page-next');await h.settle();const second=h.cards();
+  assert.equal(second.length,30);assert.equal(second.some(id=>first.includes(id)),false);
+  assert.deepEqual(h.markers().map(marker=>marker.options.title),second);assert.match(h.$('#page-summary').textContent,/31–60곳/);
+  h.click('#page-next');await h.settle();const third=h.cards();
+  assert.equal(third.length,5);assert.equal(h.markers().length,5);assert.equal(h.$('#page-next').disabled,true);
+  assert.equal(new Set([...first,...second,...third]).size,65);assert.match(h.$('#page-status').textContent,/3 \/ 3/);
+  h.click('#page-prev');assert.deepEqual(h.cards(),second);
+  h.click('#list-view');assert.deepEqual(h.cards(),second);
+  h.set('region','서울');assert.deepEqual(h.cards(),first);assert.match(h.$('#page-status').textContent,/1 \/ 3/);
+  h.search('일치하지않는장소');assert.equal(h.cards().length,0);assert.equal(h.$('#pagination').hidden,true);
+  h.search('');assert.deepEqual(h.cards(),first);
+});
+
+test('photo filtering shows both the complete cafe count and the smaller photo count',async t=>{
+  const h=await harness(t);h.click('[data-category="cafe"]');h.click('#photo-filter');
+  assert.equal(h.$('[data-category="cafe"] .category-count').textContent,'5');
+  assert.equal(h.cards().length,1);assert.match(h.$('#result-count').textContent,/카페 · 사진 있는 곳 1/);
+  assert.match(h.$('#photo-notice-text').textContent,/카페 전체 5곳 중 사진이 있는 1곳/);
+  h.click('#photo-show-all');assert.equal(h.cards().length,5);assert.equal(h.$('#photo-notice').hidden,true);
 });
 
 test('place photos retain attribution, enlarge, cycle by keyboard and return to the same detail',async t=>{
@@ -228,10 +282,11 @@ test('repeated arrow navigation on the detail photo keeps keyboard focus inside 
   }
 });
 
-test('a location-dependent URL never auto-prompts or restores a visitor coordinate',async t=>{
+test('a distance URL acquires the current visitor location and ignores coordinates in the link',async t=>{
   const h=await harness(t,{url:'https://ojjuda.kr/date/?sort=distance&lat=37.50012345&lng=127.00012345'});
-  assert.equal(h.$('#sort').value,'balanced');assert.equal(h.geoRequests.length,0);assert.equal(h.permissionQueries.length,0);
+  assert.equal(h.$('#sort').value,'distance');assert.equal(h.geoRequests.length,1);
   assert.equal(h.w.location.search,'');assert.equal(h.w.localStorage.length,0);assert.equal(h.w.sessionStorage.length,0);
+  await h.success({lat:35.16,lng:129.16});assert.equal(h.cards()[0],'busan');
 });
 
 test('nearby success binds distance order, badges and map bounds to the same selected position',async t=>{

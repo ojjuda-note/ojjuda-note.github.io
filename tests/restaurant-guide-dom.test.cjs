@@ -86,7 +86,7 @@ function fixture(options = {}) {
   virtualConsole.on('jsdomError', error => errors.push(error.message));
   const recommendationRows = Array.isArray(options.memberRecommendations) ? options.memberRecommendations : [];
   const hasMemberRecommendations = Array.isArray(options.memberRecommendations);
-  const dom = new JSDOM(html, { url: 'https://fixture.test/games/certified-restaurants/index.html?embedded=1' + (options.member ? '&member-ratings=1' : '') + (hasMemberRecommendations || options.recommendationFlagOnly ? '&member-recommendations=1' : ''), runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole });
+  const dom = new JSDOM(html, { url: 'https://fixture.test/games/certified-restaurants/index.html?embedded=1' + (options.member ? '&member-ratings=1' : '') + (hasMemberRecommendations || options.recommendationFlagOnly ? '&member-recommendations=1' : '') + (options.query ? '&' + options.query.replace(/^\?/, '') : ''), runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole });
   const { window } = dom, document = window.document;
   const calls = { data: 0, location: 0, locationCallbacks: [], ratingRequests: [], recommendationRequests: [], recommendationNavigation: [], maps: 0, tiles: 0, tileLoads: 0, tileBatches: 0, tileRedraws: 0, tileRemoves: 0, tileLayers: [], fits: [], markers: new Set() };
   let parent;
@@ -101,7 +101,7 @@ function fixture(options = {}) {
     const data = { rows, total: recommendationRows.length, offset: request.offset, limit: request.limit, hasMore: request.offset + rows.length < recommendationRows.length };
     window.dispatchEvent(new window.MessageEvent('message', { origin: window.location.origin, source: parent, data: { type: 'ojjuda:restaurants:recommendation-data-result', requestId: request.requestId, data, ...result } }));
   };
-  if (options.member || hasMemberRecommendations) {
+  if (options.member || hasMemberRecommendations || options.preparedPosition) {
     parent = { postMessage(message, origin) {
       assert.equal(origin, window.location.origin, 'member messages stay same-origin');
       if (message.type === 'ojjuda:restaurants:recommendation-data') {
@@ -117,6 +117,10 @@ function fixture(options = {}) {
       const request = { ...message, ids: [...message.ids], replied: false }; calls.ratingRequests.push(request);
       if (!options.deferRatings) queueMicrotask(() => replyRating(request));
     } };
+    if (options.preparedPosition) {
+      parent.location = { origin: window.location.origin };
+      parent.OjjudaFestivalLocation = { readPreparedPosition: () => Promise.resolve(options.preparedPosition) };
+    }
     Object.defineProperty(window, 'parent', { value: parent });
   }
   if (options.member) {
@@ -127,6 +131,16 @@ function fixture(options = {}) {
   }
   let tileFailures = options.tileFailures || 'none', tilesStalled = !!options.stallTiles;
   const backgroundDeadlines = new Map();
+  const preparedDeadlines = new Map();
+  if (options.controlPreparedTimeout) {
+    const nativeSetTimeout = window.setTimeout.bind(window), nativeClearTimeout = window.clearTimeout.bind(window);
+    let nextDeadline = -100;
+    window.setTimeout = (handler, milliseconds, ...args) => {
+      if (milliseconds !== 3000) return nativeSetTimeout(handler, milliseconds, ...args);
+      const id = nextDeadline--; preparedDeadlines.set(id, () => handler(...args)); return id;
+    };
+    window.clearTimeout = id => { if (!preparedDeadlines.delete(id)) nativeClearTimeout(id); };
+  }
   if (options.controlTimeouts) {
     const nativeSetTimeout = window.setTimeout.bind(window), nativeClearTimeout = window.clearTimeout.bind(window); let nextDeadline = -1;
     window.setTimeout = (handler, milliseconds, ...args) => {
@@ -194,7 +208,8 @@ function fixture(options = {}) {
     assert.ok(url.pathname.endsWith('/restaurants.json'), 'the app fetches only the catalog and approved supplements'); calls.data++;
     return { ok: !(options.failOnce && calls.data === 1), status: options.failOnce && calls.data === 1 ? 503 : 200, json: async () => structuredClone(options.dataset || dataset) };
   };
-  if (!options.noPermissionApi) Object.defineProperty(window.navigator, 'permissions', { value: { query: async () => ({ state: options.permission || 'denied' }) } });
+  const permissionState = new window.EventTarget(); permissionState.state = options.permission || 'denied';
+  if (!options.noPermissionApi) Object.defineProperty(window.navigator, 'permissions', { value: { query: async () => permissionState } });
   Object.defineProperty(window.navigator, 'geolocation', { value: { getCurrentPosition(success, failure) { calls.location++; calls.locationCallbacks.push({ success, failure }); if (!options.deferLocation) queueMicrotask(() => options.position ? success({ coords: { latitude: options.position.lat, longitude: options.position.lng } }) : failure({ code: options.locationError || 1 })); } } });
   if (options.storage) window.localStorage.setItem(savedKey, options.storage);
   if (options.locationChoice) window.localStorage.setItem(locationKey, options.locationChoice);
@@ -248,10 +263,43 @@ function fixture(options = {}) {
   if (options.noMap) delete window.L;
   window.eval(code);
   const $ = selector => document.querySelector(selector);
-  return { dom, window, document, $, calls, errors, replyRating, replyRecommendation, parent, backgroundDeadlines, expireMapTimeout() { assert.equal(backgroundDeadlines.size, 1, 'exactly one map deadline is active'); const [id, handler] = backgroundDeadlines.entries().next().value; backgroundDeadlines.delete(id); handler(); }, recoverTiles() { tileFailures = 'none'; tilesStalled = false; }, records: () => [...document.querySelectorAll('#cards [data-restaurant-id]')].map(node => node.dataset.restaurantId).sort(), order: () => [...document.querySelectorAll('#cards [data-restaurant-id]')].map(node => node.dataset.restaurantId), all() { let page = 0; while (!$('#load-more').hidden && page++ < 1000) $('#load-more').click(); }, click(selector) { const node = $(selector); assert.ok(node, selector + ' exists'); node.click(); }, filters() { if ($('#filter-options').hidden) $('#filter-toggle').click(); }, change(selector, value) { $(selector).value = value; $(selector).dispatchEvent(new window.Event('change', { bubbles: true })); }, search(value) { $('#search').value = value; $('#search-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })); } };
+  return { dom, window, document, $, calls, errors, replyRating, replyRecommendation, parent, permissionState, preparedDeadlines, backgroundDeadlines, expireMapTimeout() { assert.equal(backgroundDeadlines.size, 1, 'exactly one map deadline is active'); const [id, handler] = backgroundDeadlines.entries().next().value; backgroundDeadlines.delete(id); handler(); }, recoverTiles() { tileFailures = 'none'; tilesStalled = false; }, records: () => [...document.querySelectorAll('#cards [data-restaurant-id]')].map(node => node.dataset.restaurantId).sort(), order: () => [...document.querySelectorAll('#cards [data-restaurant-id]')].map(node => node.dataset.restaurantId), all() { let page = 0; while (!$('#load-more').hidden && page++ < 1000) $('#load-more').click(); }, click(selector) { const node = $(selector); assert.ok(node, selector + ' exists'); node.click(); }, filters() { if ($('#filter-options').hidden) $('#filter-toggle').click(); }, change(selector, value) { $(selector).value = value; $(selector).dispatchEvent(new window.Event('change', { bubbles: true })); }, search(value) { $('#search').value = value; $('#search-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })); } };
+}
+
+async function nearbyRequestRaceTests() {
+  const source = dataset.restaurants[0];
+  const rows = [
+    { ...structuredClone(source), id: 'nearby-seoul', name: '서울 식당', region: '서울', lat: 37.5665, lng: 126.978 },
+    { ...structuredClone(source), id: 'nearby-busan', name: '부산 식당', region: '부산', lat: 35.1796, lng: 129.0756 }
+  ];
+  let finishPrepared;
+  const delayedPrepared = new Promise(resolve => { finishPrepared = resolve; });
+  const f = fixture({ dataset: { restaurants: rows }, permission: 'granted', preparedPosition: delayedPrepared, deferLocation: true, controlPreparedTimeout: true });
+  await ready(f, 2);
+  assert.equal(f.calls.location, 0, 'a prepared position gets a bounded chance to resolve');
+  assert.equal(f.preparedDeadlines.size, 1, 'the prepared-position deadline is active');
+  [...f.preparedDeadlines.values()][0]();
+  assert.equal(f.calls.location, 1, 'after three seconds native GPS starts exactly once');
+  f.calls.locationCallbacks[0].success({ coords: { latitude: 37.5665, longitude: 126.978 } });
+  assert.deepEqual(f.order(), ['nearby-seoul', 'nearby-busan']);
+  finishPrepared({ latitude: 35.1796, longitude: 129.0756, capturedAt: Date.now() });
+  await pause();
+  assert.deepEqual(f.order(), ['nearby-seoul', 'nearby-busan'], 'a late prepared position never replaces the native result');
+  assert.equal(f.calls.location, 1);
+  assert.equal(f.$('#nearby').disabled, false);
+  assert.deepEqual(f.errors, []); f.dom.window.close();
+  const denied = fixture({ dataset: { restaurants: rows }, permission: 'granted', deferLocation: true });
+  await ready(denied, 2);
+  denied.permissionState.state = 'denied';
+  denied.calls.locationCallbacks[0].success({ coords: { latitude: 37.5665, longitude: 126.978 } });
+  assert.equal(denied.$('.distance'), null, 'a success callback rechecks revoked permission even before its change event');
+  assert.equal(denied.$('#choose-region').hidden, false);
+  assert.deepEqual(denied.errors, []); denied.dom.window.close();
 }
 
 (async () => {
+  await nearbyRequestRaceTests();
+  if (process.env.RESTAURANT_TEST_FOCUS === 'nearby') { console.log('PASS: nearby prepared-position timeout, single native request, late-response isolation and revoked permission'); return; }
   const initialMap = fixture({ view: null });
   await ready(initialMap, dataset.restaurants.length, false);
   await until(() => initialMap.calls.tileLoads === 1, 'a first visit loads the street map tiles');
@@ -594,6 +642,21 @@ function fixture(options = {}) {
   const far = { ...structuredClone(near), id: 'far', name: '가 먼 식당', region: '부산', lat: 35.1796, lng: 129.0756, coordinateSource: { name: 'unsafe location', url: 'javascript:window.injected=1' } };
   const unknown = { ...structuredClone(near), id: 'unknown', name: '가가 거리 없는 식당', region: '제주', lat: null, lng: null };
   const nearbyData = { updatedAt: '2026-11-03', restaurants: [unknown, far, near] };
+  const explicitRoute = fixture({ dataset: nearbyData, query: 'sort=name', permission: 'granted', position: { lat: 37.5665, lng: 126.978 } });
+  await ready(explicitRoute, 3);
+  assert.equal(explicitRoute.$('#sort-order').value, 'name');
+  assert.equal(explicitRoute.calls.location, 0, 'an explicit non-distance route is respected without an automatic location request');
+  explicitRoute.dom.window.close();
+  const prepared = fixture({ dataset: nearbyData, permission: 'granted', preparedPosition: { latitude: 37.5665, longitude: 126.978, accuracy: 20, capturedAt: Date.now() } });
+  await ready(prepared, 3);
+  assert.equal(prepared.calls.location, 0, 'the home screen prepared position avoids duplicate GPS work');
+  assert.deepEqual(prepared.order(), ['near', 'far', 'unknown']);
+  prepared.permissionState.state = 'denied';
+  prepared.permissionState.dispatchEvent(new prepared.window.Event('change'));
+  assert.equal(prepared.$('.distance'), null, 'revoking permission removes location-derived distances');
+  assert.equal(prepared.$('#choose-region').hidden, false);
+  assert.match(prepared.$('#list-label').textContent, /위치 확인 전/);
+  prepared.dom.window.close();
   const granted = fixture({ dataset: nearbyData, permission: 'granted', locationChoice: 'denied', position: { lat: 37.5665, lng: 126.978 } });
   await ready(granted, 3);
   await until(() => granted.$('#nearby').getAttribute('aria-pressed') === 'true', 'existing browser permission activates nearby on entry');
@@ -612,6 +675,11 @@ function fixture(options = {}) {
   granted.filters(); granted.change('#region', '제주');
   assert.deepEqual(granted.order(), ['unknown']); assert.match(granted.$('#location-status').textContent, /거리 정보가 없어 맛집 목록/);
   granted.click('#reset'); assert.deepEqual(granted.order(), ['near', 'far', 'unknown'], 'clearing filters preserves the chosen location mode');
+  const expiredAt = granted.window.Date.now() + 300001;
+  granted.window.Date.now = () => expiredAt;
+  granted.window.document.dispatchEvent(new granted.window.Event('visibilitychange'));
+  assert.equal(granted.$('.distance'), null, 'positions older than five minutes are not presented as current');
+  assert.match(granted.$('#list-label').textContent, /위치 확인 전/);
   assert.deepEqual(granted.errors, []); granted.dom.window.close();
 
   const firstVisit = fixture({ dataset: nearbyData, permission: 'prompt' });
@@ -784,7 +852,8 @@ function fixture(options = {}) {
   const recent = fixture({ dataset: { updatedAt: '2026-11-03', restaurants: datedRows } });
   await ready(recent, datedRows.length);
   assert.deepEqual([...recent.$('#sort-order').options].map(option => option.value), ['distance', 'name', 'popular', 'recent'], 'all four requested sorting choices are present');
-  assert.equal(recent.$('#sort-order').value, 'name');
+  assert.equal(recent.$('#sort-order').value, 'distance', 'nearby is selected by default even before location is available');
+  assert.match(recent.$('#sort-description').textContent, /위치 확인 전.*지역/);
   assert.equal(recent.$('#sort-order option[value="popular"]').disabled, true, 'guests cannot select the member-rating sort');
   recent.change('#sort-order', 'recent');
   assert.deepEqual(recent.order(), ['date-two-guides', 'date-latest', 'date-old', ...byName(datedRows.slice(3))], 'recent uses only genuine complete source registration dates; verified/source-as-of dates never substitute');
