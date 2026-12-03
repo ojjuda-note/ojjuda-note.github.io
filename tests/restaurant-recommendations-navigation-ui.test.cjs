@@ -129,3 +129,42 @@ test('370px nested member view preserves directory state and half-point ratings 
   await context.close();
  } finally { await browser.close(); }
 });
+
+test('the Together return wins over the world overlay history entry', async t => {
+ const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--no-sandbox']});
+ t.after(()=>browser.close());
+ const page=await browser.newPage();
+ page.setDefaultTimeout(6000);
+ const worldPath='/world.html?game=restaurants&from=together';
+ const worldMarkup=`<!doctype html><meta charset="utf-8"><body><button id="entry">인증맛집</button>
+ <script src="/app/world/world-navigation.js"></script><script src="/games/certified-restaurants/world-restaurant-guide.js"></script>
+ <script>
+ const worldNav=OjjudaWorldNavigation.install({
+   captureRoute:()=>({tab:'arcade'}),currentTab:()=>'arcade',routeUrl:()=>'/world.html?tab=arcade',
+   hasOverlay:()=>OjjudaRestaurantGuide.isOpen(),isMain:()=>true,tabs:[],places:[]
+ });
+ worldNav.sync();
+ document.querySelector('#entry').onclick=()=>OjjudaRestaurantGuide.open({fromTogether:true});
+ </script>`;
+ await page.route(origin+'/**',route=>{
+   const url=new URL(route.request().url());
+   if(url.pathname==='/doori/')return route.fulfill({contentType:'text/html; charset=utf-8',body:'<a href="'+worldPath+'">같이 인증맛집</a>'});
+   if(url.pathname==='/world.html')return route.fulfill({contentType:'text/html; charset=utf-8',body:worldMarkup});
+   if(url.pathname.endsWith('.js'))return route.fulfill({contentType:'text/javascript; charset=utf-8',body:read(url.pathname.slice(1))});
+   if(url.searchParams.get('source')==='doori')return route.fulfill({contentType:'text/html; charset=utf-8',body:'<script src="/games/certified-restaurants/app.js"></script>'});
+   return route.fulfill({contentType:'text/html; charset=utf-8',body:'<p>맛집 상세</p>'});
+ });
+ await page.goto(origin+'/doori/');
+ await page.getByText('같이 인증맛집').click();
+ await page.getByRole('button',{name:'인증맛집',exact:true}).click();
+ await page.waitForFunction(()=>history.state?.ojjudaWorldHistory?.overlay);
+ await page.getByRole('button',{name:'같이로 돌아가기'}).click();
+ await page.waitForURL(origin+'/doori/',{timeout:3500});
+ await page.getByText('같이 인증맛집').waitFor();
+ const legacyTarget=page.waitForRequest(request=>{
+   const target=new URL(request.url());
+   return request.isNavigationRequest() && target.pathname==='/world.html' && target.searchParams.get('game')==='restaurants' && target.searchParams.get('from')==='together' && target.searchParams.get('restaurantId')==='102베이커리';
+ });
+ await page.goto(origin+'/games/certified-restaurants/index.html?source=doori&restaurantId=102베이커리',{waitUntil:'commit'});
+ await legacyTarget;
+});
