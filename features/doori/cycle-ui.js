@@ -273,7 +273,7 @@
   }
   function attachEntry() {
     syncScope();
-    page.insertAdjacentHTML('afterbegin',entryMarkup());
+    page.insertAdjacentHTML('beforeend',entryMarkup());
     paintPage();
     if(scope()&&!document.hidden)void load(false).catch(()=>{});
   }
@@ -282,8 +282,6 @@
     const interacting=focused && body.contains(focused) && focused.matches('button,input,select,textarea,a,summary');
     if(ownSheet() && sheetView==='overview' && matches(sheetScope) && !hasUnsavedSheetChanges() && !interacting)overview();
   }
-  const albumBase=renderAlbum;
-  renderAlbum=function(){syncScope();albumBase();attachEntry();};
   const calendarBase=renderCalendar;
   renderCalendar=function(){syncScope();calendarBase();attachEntry();};
   const renderBase=render;

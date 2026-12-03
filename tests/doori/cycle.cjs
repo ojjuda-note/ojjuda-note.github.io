@@ -39,7 +39,8 @@ async function harness() {
   const dom = new JSDOM(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ''), {url:'https://ojjuda.kr/doori/', runScripts:'outside-only', pretendToBeVisual:true, virtualConsole});
   const w = dom.window, context = dom.getInternalVMContext();
   Object.assign(w, {structuredClone, TextEncoder, AbortSignal, scrollTo() {}, confirm:() => true, matchMedia:() => ({matches:false, addEventListener() {}})});
-  w.setInterval = (fn,delay) => {intervals.push({fn,delay});return intervals.length;}; w.clearInterval = () => {};
+  let loadingModule = null;
+  w.setInterval = (fn,delay) => {intervals.push({fn,delay,source:loadingModule});return intervals.length;}; w.clearInterval = () => {};
   w.navigator.geolocation = {clearWatch() {}, watchPosition() { deviceCalls.push('location'); return 1; }, getCurrentPosition() { deviceCalls.push('location'); }};
   w.navigator.vibrate = () => { deviceCalls.push('vibrate'); return true; };
   w.Notification = {permission:'default', requestPermission() { deviceCalls.push('notification'); return Promise.resolve('default'); }};
@@ -97,7 +98,11 @@ async function harness() {
   const run = source => vm.runInContext(source, context);
   const scripts = Array.from(html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/gi)).map(match => new URL(match[1],w.location.href).pathname).filter(source => source.startsWith('/features/doori/'));
   for (const filename of ['cycle-model.js','cycle-api.js','cycle-ui.js']) assert(scripts.some(source => source.endsWith('/'+filename)), 'index loads '+filename);
-  for (const source of scripts) vm.runInContext(fs.readFileSync(path.join(root,source.slice(1)),'utf8'),context,{filename:source});
+  for (const source of scripts) {
+    loadingModule = source;
+    try { vm.runInContext(fs.readFileSync(path.join(root,source.slice(1)),'utf8'),context,{filename:source}); }
+    finally { loadingModule = null; }
+  }
   await flush();
   const $ = selector => w.document.querySelector(selector);
   async function signed(index=null) {
@@ -195,7 +200,11 @@ test('cycle refresh cancels stale writes before dispatch, retries one 401, and n
 function relativeDate(h,days=0) { return h.run('dooriCycleDate(dooriCycleDay(dooriCycleToday())+'+days+')'); }
 async function submit(form) { assert(form,'the real health form exists');return form.onsubmit({preventDefault(){},target:form}); }
 async function openRecords(h) { await h.run('actions.cycleRecords()');await flush();assert(h.$('#dooriCycleSheet')); }
-function healthTimer(h) { const timer=h.intervals.find(value=>value.delay===30000);assert(timer,'the health refresh timer is installed');return timer.fn; }
+function healthTimer(h) {
+  const timers=h.intervals.filter(value=>value.source==='/features/doori/cycle-ui.js' && value.delay===30000);
+  assert.equal(timers.length,1,'the health module installs exactly one background refresh timer');
+  return timers[0].fn;
+}
 function noHealthPersistence(h,baseline) {
   assert.deepEqual(h.persistent(),baseline,'health records never enter ordinary state, its snapshot, localStorage or sessionStorage');
   assert.equal(h.requests.filter(request=>request.pathname.includes('/functions/')).length,0,'health edits never dispatch push notifications');

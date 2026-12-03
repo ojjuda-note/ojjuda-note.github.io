@@ -1,0 +1,120 @@
+/* Personal photographs and records define the room; controls stay quiet. */
+header.doori-launcher-header {
+  grid-template-columns: minmax(0, 1fr) 44px;
+  padding-inline: 24px;
+  text-align: left;
+  border-bottom-color: transparent;
+}
+.doori-launcher-header #heading { grid-column: 1; grid-row: 1; }
+.doori-launcher-header #right { grid-column: 2; grid-row: 1; }
+.doori-launcher-header #left[hidden] { display: none; }
+.doori-wordmark { font-family: var(--font-display, Georgia, serif); font-size: 29px; font-weight: 400; letter-spacing: -.07em; }
+header.doori-space-header { grid-template-columns: 60px minmax(0, 1fr) 44px; gap: 5px; min-height: 72px; padding: 7px 16px; }
+.doori-space-header #left { width: 56px; height: 54px; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 3px; }
+.doori-space-header #left .svg { width: 19px; height: 19px; }
+.doori-space-header #left > span { font-size: 10px; letter-spacing: -.04em; font-weight: 450; white-space: nowrap; }
+.doori-space-header #heading { min-width: 0; }
+.doori-space-heading { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; padding: 3px 8px; text-align: center; }
+.doori-space-heading > span { display: flex; flex-direction: column; min-width: 0; gap: 4px; }
+.doori-space-heading strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 1.2; font-weight: 500; }
+.doori-space-heading small { color: var(--muted); font-size: 10px; line-height: 1.4; font-weight: 400; }
+.nav.doori-global-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.doori-space-avatar { display: inline-grid; place-items: center; flex: 0 0 46px; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 50%; background: #f0f0e9; color: #424e3f; font-size: 16px; font-weight: 450; letter-spacing: -.05em; }
+.doori-space-avatar.small { flex-basis: 34px; width: 34px; height: 34px; font-size: 13px; }
+.doori-space-card { display: flex; align-items: center; gap: 15px; width: 100%; min-height: 88px; padding: 15px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; text-align: left; }
+.doori-space-card-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 5px; }
+.doori-space-card-copy strong { font-size: 16px; font-weight: 500; overflow-wrap: anywhere; }
+.doori-space-card-copy > span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.doori-space-card-copy .doori-private-tag { font-size: 11px; }
+.doori-space-arrow { flex: none; color: var(--muted); font-size: 22px; }
+.doori-spaces-list { display: grid; }
+.doori-room-hero { margin: 0 0 22px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); }
+.doori-room-cover { display: block; width: 100%; padding: 0; overflow: hidden; border-radius: 3px; background: #eeeee8; }
+.doori-room-cover img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; }
+.doori-room-identity { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; padding-top: 22px; }
+.doori-room-hero h2 { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 9px; min-width: 0; margin: 0; font-size: 25px; line-height: 1.5; font-weight: 450; letter-spacing: -.055em; overflow-wrap: anywhere; }
+.doori-room-hero h2 > span { min-width: 0; overflow-wrap: anywhere; }
+.doori-room-amp { color: #a2a69c; font-size: 18px; }
+.doori-room-bottom { display: flex; align-items: baseline; gap: 5px; color: #626d5c; font-size: 11px; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.doori-room-bottom b { color: var(--ink); font-size: 18px; font-weight: 450; letter-spacing: -.04em; }
+.doori-room-motto { width: 100%; margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
+.doori-room-hero.is-empty .doori-room-identity { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 24px 12px 10px; text-align: center; }
+.doori-room-hero.is-empty h2 { justify-content: center; }
+.doori-room-hero.is-empty .doori-room-motto { margin-top: 3px; }
+.doori-room-initials { display: flex; justify-content: center; margin: 0 auto 13px; }
+.doori-room-initials > span { display: grid; place-items: center; width: 62px; height: 62px; border: 1px solid #cdd1c7; border-radius: 50%; background: #f4f4ee; color: #707b69; font-size: 19px; font-weight: 400; }
+.doori-room-initials > span + span { margin-left: -10px; background: #eeefe7; }
+.doori-quick-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 32px; }
+.doori-quick-actions > button { display: flex; justify-content: center; align-items: center; gap: 9px; min-height: 48px; padding: 11px 12px; border: 1px solid #cdd1c7; border-radius: 5px; background: transparent; color: #424e3f; font-size: 13px; font-weight: 500; }
+.doori-quick-actions .svg { width: 18px; height: 18px; }
+.doori-quick-actions > button:first-child { background: #424e3f; border-color: #424e3f; color: #fff; }
+.doori-quick-actions > button:hover { opacity: .8; }
+.doori-quick-actions:empty, .doori-tool-list:empty { display: none; }
+.doori-room-section { margin: 0 0 30px; }
+.doori-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 40px; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+.doori-section-heading h2 { margin: 0; font-size: 13px; font-weight: 500; letter-spacing: -.03em; }
+.doori-section-heading > button { min-height: 44px; padding: 6px 0 6px 10px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.doori-section-heading > button span { margin-left: 4px; font-size: 17px; }
+.doori-next-event { display: flex; align-items: center; gap: 19px; width: 100%; min-height: 98px; padding: 19px 1px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; text-align: left; }
+.doori-event-date { flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 40px; font-variant-numeric: tabular-nums; }
+.doori-event-date small { color: var(--muted); font-size: 10px; }
+.doori-event-date strong { font-size: 29px; font-weight: 400; line-height: 1.15; letter-spacing: -.045em; }
+.doori-event-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 7px; }
+.doori-event-copy strong { overflow-wrap: anywhere; font-size: 15px; font-weight: 500; line-height: 1.5; }
+.doori-event-copy small { color: var(--muted); font-size: 11px; }
+.doori-event-distance { flex: none; color: #64705a; font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.doori-next-empty { display: flex; align-items: center; justify-content: space-between; gap: 15px; min-height: 85px; padding: 15px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.doori-next-empty > button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 4px; color: #64705a; }
+.doori-next-empty .svg { width: 19px; height: 19px; }
+.doori-recent-diary { display: block; width: 100%; padding: 19px 0 21px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; text-align: left; }
+.doori-recent-photo { display: block; width: 100%; max-height: 230px; object-fit: cover; margin-bottom: 19px; border-radius: 2px; }
+.doori-recent-copy { display: flex; flex-direction: column; gap: 10px; }
+.doori-recent-date { color: #68735f; font-size: 10px; font-variant-numeric: tabular-nums; letter-spacing: .065em; }
+.doori-recent-copy > strong { font-size: 20px; font-weight: 450; line-height: 1.5; letter-spacing: -.05em; overflow-wrap: anywhere; }
+.doori-recent-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: #626d5c; font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; white-space: pre-line; }
+.doori-tool-list { border-top: 1px solid var(--line); }
+.doori-tool-list .doori-tool-row { display: flex; align-items: center; gap: 15px; width: 100%; min-height: 62px; padding: 15px 2px; margin: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); box-shadow: none; text-align: left; }
+.doori-tool-list .doori-tool-row:hover { color: #6d7a62; }
+.doori-tool-icon { display: grid; place-items: center; flex: 0 0 22px; width: 22px; height: 24px; color: #818a76; }
+.doori-tool-icon .svg { width: 19px; height: 19px; }
+.doori-tool-copy { flex: 1; min-width: 0; }
+.doori-tool-list .doori-tool-copy strong { color: inherit; font-size: 14px; line-height: 1.5; font-weight: 450; overflow-wrap: anywhere; }
+.doori-tool-chevron { flex: none; font-size: 19px; color: #afb4a6; }
+.doori-room-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; padding: 3px 0 13px; }
+.doori-room-tools .doori-tool-row { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-width: 0; min-height: 83px; margin: 0; padding: 12px 4px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--ink); }
+.doori-room-tools .doori-tool-icon { width: 25px; height: 25px; color: #737e66; }
+.doori-room-tools .doori-tool-icon .svg { width: 23px; height: 23px; }
+.doori-room-tools .doori-tool-copy { flex: none; }
+.doori-room-tools .doori-tool-copy strong { display: block; font-size: 11px; line-height: 1.5; font-weight: 450; }
+.doori-room-tools .doori-tool-chevron { display: none; }
+.doori-more-profile { padding: 11px 0 28px; margin: 0; }
+.doori-more-profile h2 { margin: 0; font-size: 25px; font-weight: 450; line-height: 1.5; letter-spacing: -.055em; overflow-wrap: anywhere; }
+.doori-settings-section { margin: 0 0 32px; }
+.doori-settings-section > h3 { margin: 0 0 12px 2px; font-size: 11px; color: #68735f; font-weight: 400; }
+.doori-spaces-footnote { margin: 20px 0; color: var(--muted); font-size: 11px; line-height: 1.7; text-align: center; }
+.doori-space-actions { display: grid; gap: 10px; margin-top: 20px; }
+.doori-space-actions .secondary { width: 100%; }
+.doori-space-danger { margin-top: 24px; border-top: 1px solid var(--line); }
+.doori-space-danger summary { min-height: 48px; padding: 16px 0; font-size: 12px; color: var(--muted); cursor: pointer; }
+.doori-services-disclosure { margin: 24px 0 0; border-top: 1px solid var(--line); }
+.doori-services-disclosure > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 12px 2px; color: var(--muted); font-size: 12px; cursor: pointer; list-style: none; }
+.doori-services-disclosure > summary::-webkit-details-marker { display: none; }
+.doori-services-disclosure > summary > span { font-size: 18px; }
+.doori-services-disclosure[open] > summary > span { transform: rotate(45deg); }
+.doori-services-disclosure ojjuda-service-banners { display: block; margin-top: 6px; }
+@media (max-width: 359px) {
+  header.doori-launcher-header { padding-inline: 20px; }
+  header.doori-space-header { padding-inline: 10px; grid-template-columns: 56px minmax(0, 1fr) 44px; }
+  .doori-space-header #left { width: 54px; }
+  .doori-room-hero h2 { font-size: 23px; gap: 7px; }
+  .doori-room-identity { gap: 8px 12px; }
+  .doori-room-hero.is-empty .doori-room-identity { padding-inline: 0; }
+  .doori-next-event { gap: 14px; }
+}
+
+/* The same authored glass study belongs to the brand, never to a user's photo album. */
+.doori-room-hero.is-empty { position: relative; isolation: isolate; min-height: 310px; margin: -8px -24px 20px; padding: 90px 24px 28px; }
+.doori-room-hero.is-empty::before { content: ''; position: absolute; z-index: -1; inset: -20px 0 0; background: url('/features/doori/assets/duo-study.webp') center 60% / cover no-repeat; opacity: .8; -webkit-mask-image: linear-gradient(#000 22%,transparent); mask-image: linear-gradient(#000 22%,transparent); pointer-events: none; }
+.doori-room-hero.is-empty .doori-room-initials > span { background: rgb(248 247 244 / 90%); }
+@media (max-width:360px) { .doori-room-hero.is-empty { margin-inline: -20px; padding-inline: 20px; } }
+@media (min-width:700px) { .doori-room-hero.is-empty { margin-inline: -30px; padding-inline: 30px; } }

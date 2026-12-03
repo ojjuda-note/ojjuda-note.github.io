@@ -196,7 +196,7 @@ poll = function() {
 function dooriResumeAfterAuth(event) {
   if (!dooriSharedAuthEnabled || remote.user || !dooriAuthLoading && !dooriGetSession() && !dooriAuthError ||
       event.target.closest('#dooriReconnect')) return false;
-  const control = event.target.closest('[data-action],[data-page],#left,#right');
+  const control = event.target.closest('button[data-action],button[data-page],#left,#right');
   if (!control) return false;
   event.preventDefault(); event.stopImmediatePropagation();
   const ticket = ++dooriAuthClick, action = control.dataset.action, id = control.dataset.id;

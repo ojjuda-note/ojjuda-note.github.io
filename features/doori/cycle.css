@@ -1,6 +1,6 @@
-/* Private health records use the same warm surfaces as the selected space. */
-.doori-cycle-entry { display: flex; width: 100%; min-height: 58px; align-items: center; gap: 11px; margin: 0 0 13px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); text-align: left; }
-.doori-cycle-entry-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 12px; color: var(--rose-deep); background: var(--rose-wash); }
+/* Private records use the same shared surface and control tokens. */
+.doori-cycle-entry { display: flex; width: 100%; min-height: 58px; align-items: center; gap: 11px; margin: 0 0 13px; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); text-align: left; }
+.doori-cycle-entry-icon { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 0; color: var(--rose); background: transparent; }
 .doori-cycle-entry-icon .svg { width: 22px; height: 22px; }
 .doori-cycle-entry-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 6px; }
 .doori-cycle-entry-copy strong { font-size: 14px; overflow-wrap: anywhere; }
@@ -35,14 +35,14 @@
 .doori-cycle-history summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .sheet-body .doori-cycle-toggle { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; margin: 4px 0 0; padding: 8px 0; font-size: 14px; }
 .sheet-body .doori-cycle-toggle span { min-width: 0; line-height: 1.5; overflow-wrap: anywhere; }
-.sheet-body .doori-cycle-toggle input[type=checkbox] { flex: none; width: 23px; height: 23px; margin: 0; padding: 0; accent-color: var(--rose); }
+.sheet-body .doori-cycle-toggle input[type=checkbox] { flex: none; width: 23px; height: 23px; min-height: 23px; margin: 0; padding: 0; accent-color: var(--rose); }
 .doori-cycle-save-sharing { width: 100%; min-height: 44px; }
 .doori-cycle-bottom { display: flex; justify-content: center; margin-top: 17px; }
 .doori-cycle-context { margin: 0 0 9px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 #dooriCycleStatus { margin: 10px 0 0; font-size: 13px; line-height: 1.65; color: var(--rose-deep); overflow-wrap: anywhere; }
 .calendar.doori-cycle-calendar .day { height: 52px; padding-bottom: 9px; }
 .calendar.doori-cycle-calendar .day.dot::after { top: 2px; right: 3px; bottom: auto; font-size: 8px; }
-.doori-cycle-marks { position: absolute; display: flex; align-items: center; justify-content: center; gap: 3px; bottom: 4px; left: 50%; transform: translateX(-50%); padding: 2px 3px; border-radius: 5px; background: rgb(255 252 248 / 94%); }
+.doori-cycle-marks { position: absolute; display: flex; align-items: center; justify-content: center; gap: 3px; bottom: 4px; left: 50%; transform: translateX(-50%); padding: 2px 3px; border-radius: 5px; background: rgb(255 255 255 / 94%); }
 .doori-cycle-mark { display: inline-block; flex: none; width: 6px; height: 6px; border-radius: 50%; }
 .doori-cycle-mark[data-kind=period] { background: #a05868; }
 .doori-cycle-mark[data-kind=period_expected] { border: 1.5px solid #a05868; background: transparent; }
