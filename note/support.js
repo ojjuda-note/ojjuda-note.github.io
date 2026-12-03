@@ -7,6 +7,21 @@
   let client, app, inquiryScope, getUserId=()=>null, panel, layer, content, message, focus, run=0, busy=false;
   let inertState=[],previousOverflow='',targetInquiry=null,source='note',getScreen=()=>source,getAppVersion=()=>'',tabs,title,view='inquiries';
   let onWithdrawal=null,withdrawalFooter,withdrawalDetails,withdrawalSummary,withdrawalButton,withdrawalOwner=null;
+  let drafts=null;
+  function rememberDrafts() {
+    const owner=getUserId();
+    if(!drafts||drafts.owner!==owner){
+      drafts={owner,inquiry:'',requestId:null,feedback:'',kind:'bug'};
+      return;
+    }
+    const inquiry=content.querySelector('#note-inquiry-body');
+    const feedback=content.querySelector('#support-feedback-body');
+    if(inquiry)drafts.inquiry=inquiry.value;
+    if(feedback){
+      drafts.feedback=feedback.value;
+      drafts.kind=content.querySelector('input[name="support-feedback-kind"]:checked')?.value||'bug';
+    }
+  }
   const validId=value=>typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
   const maskedTextLength=value=>[...String(value??'').replaceAll('❤️❤️','♥')].length;
   function limitText(field,limit) {
@@ -48,7 +63,12 @@
     withdrawalButton.disabled=busy;
   }
   function close(force=false) {
-    if(!layer||layer.hidden||(busy&&force!==true))return;
+    if(!layer||layer.hidden||(busy&&force!==true))return false;
+    if(force!==true){
+      rememberDrafts();
+      if((drafts.inquiry.trim()||drafts.feedback.trim())&&!window.confirm('아직 보내지 않은 글이 있어요. 작성한 글을 지우고 닫을까요?'))return false;
+    }
+    drafts=null;
     run++;setBusy(false);targetInquiry=null;inquiryScope=app;layer.hidden=true;content.replaceChildren();message.textContent='';
     withdrawalOwner=null;if(withdrawalFooter)withdrawalFooter.hidden=true;
     if(withdrawalDetails)withdrawalDetails.open=false;
@@ -56,6 +76,7 @@
     inertState=[];document.body.style.overflow=previousOverflow;
     const restoreFocus=focus;focus=null;
     if(restoreFocus?.isConnected&&!restoreFocus.closest('[inert]')&&restoreFocus.getClientRects().length)restoreFocus.focus({preventScroll:true});
+    return true;
   }
   function show(inquiryId, nextView='inquiries') {
     if(busy)return;
@@ -78,11 +99,10 @@
   }
   function changeInquiryScope(next) {
     if(busy||next===inquiryScope||![app,'legacy'].includes(next))return;
-    const draft=content.querySelector('#note-inquiry-body');
-    if(draft?.value.trim()&&!window.confirm('작성 중인 문의를 지우고 다른 문의 목록을 볼까요?'))return;
     inquiryScope=next;targetInquiry=null;void home();
   }
   async function home() {
+    rememberDrafts();
     const epoch=++run,user=getUserId(),requested=targetInquiry,requestedApp=inquiryScope;setBusy(false);message.textContent='';content.replaceChildren(el('p','불러오는 중이에요.'));
     content.dataset.inquiryApp=requestedApp;
     keepFocus(epoch,user);
@@ -119,10 +139,10 @@
       if(requestedApp==='legacy')content.append(el('p','이전 공통 문의와 답변은 읽기만 할 수 있어요.','support-help'));
       else {
       const form=el('form',undefined,'support-form'),label=el('label','문의 내용'),field=el('textarea');
-      field.id='note-inquiry-body';limitText(field,2000);field.required=true;field.rows=5;label.htmlFor=field.id;
+      field.id='note-inquiry-body';field.value=drafts.inquiry;limitText(field,2000);field.required=true;field.rows=5;label.htmlFor=field.id;
       const send=el('button','문의 보내기','button primary');send.type='submit';
       form.append(label,field,el('small','2,000자 이내 · 24시간 동안 최대 3건'),send);content.append(form);
-      const requestId=crypto.randomUUID();
+      const requestId=drafts.requestId??=crypto.randomUUID();
       form.addEventListener('submit',async event=>{
         event.preventDefault();if(busy||!field.value.trim()||!valid(epoch,user))return;
         setBusy(true);send.disabled=true;field.disabled=true;message.textContent='문의를 보내는 중이에요.';
@@ -131,6 +151,7 @@
           const saved=await inquiryRpc('submit_inquiry',{p_request_id:requestId,p_body:field.value.trim()},app);
           if(!valid(epoch,user))return;
           if(!validId(saved))throw Error('inquiry_not_confirmed');
+          field.value='';drafts.inquiry='';drafts.requestId=null;
           const refreshedRun=run+1;await home();if(valid(refreshedRun,user)&&view==='inquiries')message.textContent='문의를 접수했어요. 이 화면에서 답변을 확인할 수 있어요.';
         } catch(error) {
           if(!valid(epoch,user))return;
@@ -154,27 +175,30 @@
         if(target){target.scrollIntoView({block:'center',behavior:'auto'});target.focus({preventScroll:true});targetInquiry=null;}
         else message.textContent='해당 문의를 찾을 수 없어요.';
       }
-    } catch(error) {if(valid(epoch,user)){content.replaceChildren(el('p',scopeError(error)?'문의 연결을 확인하지 못했어요. 새로고침한 뒤 다시 시도해 주세요.':'안내를 불러오지 못했어요.'),button('다시 시도',home));keepFocus(epoch,user);}}
+    } catch(error) {if(valid(epoch,user)){rememberDrafts();content.replaceChildren(el('p',scopeError(error)?'문의 연결을 확인하지 못했어요. 새로고침한 뒤 다시 시도해 주세요.':'안내를 불러오지 못했어요.'),button('다시 시도',home));keepFocus(epoch,user);}}
   }
   function renderView() {
+    if(view==='report')rememberDrafts();
     title.textContent='문의·의견';tabs.hidden=false;
     syncWithdrawal();
     for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab.dataset.supportView===view));
     if(view==='report')return;return view==='feedback'?feedbackView():home();
   }
   function feedbackView() {
+    rememberDrafts();
     const epoch=++run,user=getUserId();setBusy(false);message.textContent='';content.replaceChildren();
     content.append(el('p','고장 난 곳, 불편한 점, 있었으면 하는 기능을 알려주세요. 아지트 운영팀이 확인해요.','support-help'));
     if(!user){const login=el('a','대문에서 로그인','btn button');login.href='/?auth=login&next='+source;content.append(login);return;}
     const form=el('form',undefined,'support-form'),choices=el('fieldset',undefined,'support-choices');
     choices.append(el('legend','의견 종류'));
     for(const [code,label]of[['bug','고장 났어요'],['idea','이런 기능이 있으면 좋겠어요'],['other','기타']]){
-      const row=el('label'),input=el('input');input.type='radio';input.name='support-feedback-kind';input.value=code;input.checked=code==='bug';row.append(input,el('span',label));choices.append(row);
+      const row=el('label'),input=el('input');input.type='radio';input.name='support-feedback-kind';input.value=code;input.checked=code===drafts.kind;row.append(input,el('span',label));choices.append(row);
     }
-    const label=el('label','의견 내용'),field=el('textarea');field.id='support-feedback-body';label.htmlFor=field.id;limitText(field,2000);field.required=true;field.rows=5;
+    const label=el('label','의견 내용'),field=el('textarea');field.id='support-feedback-body';field.value=drafts.feedback;label.htmlFor=field.id;limitText(field,2000);field.required=true;field.rows=5;
     field.placeholder='어느 화면에서 무엇을 했을 때 어떻게 됐는지 적어 주세요.';
     const diagnosticNotice=el('p','고장 신고에는 최근 5분의 오류 기록이 함께 전달돼요. 비밀번호와 입력 내용은 포함하지 않아요.','support-help');
     diagnosticNotice.id='support-diagnostics-notice';
+    diagnosticNotice.hidden=drafts.kind!=='bug';
     choices.addEventListener('change',()=>{diagnosticNotice.hidden=choices.querySelector('input:checked')?.value!=='bug';});
     const send=el('button','보내기','btn button pri primary');send.type='submit';form.append(choices,diagnosticNotice,label,field,el('small','2,000자 이내 · 답변이 필요하면 문의·답변을 이용해 주세요.'),send);content.append(form);
     form.addEventListener('submit',async event=>{
@@ -184,6 +208,7 @@
       try{
         const {error}=await client.from('feedback').insert({user_id:user,kind,body:field.value.trim(),screen:(source+':'+String(getScreen()||'')).slice(0,40),app_version:getAppVersion(),user_agent:navigator.userAgent.slice(0,400),...bugDiagnostics(kind)});
         if(error)throw error;if(!valid(epoch,user))return;
+        drafts.feedback='';drafts.kind='bug';
         content.replaceChildren(el('p','고마워요! 의견을 잘 받았어요.'),button('닫기',close));message.textContent='아지트 운영팀이 의견을 확인합니다.';keepFocus(epoch,user);
       }catch{if(valid(epoch,user))message.textContent='보내지 못했어요. 작성한 내용은 유지됩니다. 다시 시도해 주세요.';}
       finally{if(valid(epoch,user)){setBusy(false);send.disabled=false;field.disabled=false;choices.disabled=false;}}
@@ -227,7 +252,7 @@
     const head=el('header',undefined,'management-head');title=el('h2','문의·의견');title.id='note-support-title';
     head.append(title,button('닫기',close));content=el('div',undefined,'management-body note-support-content');message=el('p','','management-message');message.setAttribute('role','status');
     tabs=el('nav',undefined,'support-tabs');tabs.setAttribute('aria-label','문의·의견 메뉴');
-    for(const [key,label] of [['feedback','의견 보내기'],['inquiries','문의·답변']]) {const tab=button(label,()=>{if(!busy){view=key;void renderView();}});tab.dataset.supportView=key;tabs.append(tab);}
+    for(const [key,label] of [['feedback','의견 보내기'],['inquiries','문의·답변']]) {const tab=button(label,()=>{if(!busy&&view!==key){view=key;void renderView();}});tab.dataset.supportView=key;tabs.append(tab);}
     withdrawalFooter=el('footer',undefined,'support-account-footer');withdrawalFooter.hidden=true;
     withdrawalDetails=el('details',undefined,'support-account-disclosure');
     withdrawalDetails.setAttribute('data-support-account','');
@@ -237,8 +262,7 @@
     withdrawalButton=button('회원 탈퇴 안내',()=>{
       const owner=withdrawalOwner;
       if(busy||layer.hidden||view==='report'||!withdrawalDetails.open||!owner||owner!==getUserId()||!onWithdrawal)return;
-      close();
-      if(owner===getUserId())onWithdrawal();
+      if(close()&&owner===getUserId())onWithdrawal();
     });
     withdrawalButton.setAttribute('data-support-withdrawal','');
     withdrawalDetails.append(withdrawalSummary,withdrawalButton);
