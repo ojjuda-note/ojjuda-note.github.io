@@ -119,8 +119,8 @@ function dooriOpenDialDirectory() {
 function dooriDialRequestEntry() {
   if (!remote.user) return '';
   const count = typeof dooriMemberState === 'function' ? dooriMemberState().incoming.length : 0;
-  return '<button type="button" class="doori-dial-requests" data-action="memberRequests">'+icon('bell')+
-    '<span>연결 요청</span><span class="doori-request-count doori-dial-request-count" data-doori-request-count'+(count?'':' hidden')+'>'+count+'</span></button>';
+  return '<button type="button" class="doori-dial-requests" data-action="memberRequests" aria-label="연결 요청">'+icon('bell')+
+    '<span class="doori-dial-sr-only">연결 요청</span><span class="doori-request-count doori-dial-request-count" data-doori-request-count'+(count?'':' hidden')+'>'+count+'</span></button>';
 }
 function dooriRenderDial({loading=false}={}) {
   const opening = !loading && remote.busy && !!dooriSelectedSpace && !remote.pair;
@@ -131,26 +131,28 @@ function dooriRenderDial({loading=false}={}) {
   const offsets = contacts.length>=5?[-2,-1,0,1,2]:contacts.length===4?[-1,0,1,2]:contacts.length===3?[-1,0,1]:contacts.length===2?[0,1]:contacts.length?[0]:[];
   const faces = offsets.map(offset => {
     const space = contacts[(centerIndex+offset+contacts.length)%contacts.length];
-    const depth = Math.abs(offset), position = ' style="--dial-offset:'+offset+';--dial-depth:'+depth+';--dial-scale:'+(depth===0?1:depth===1?.86:.75)+'"';
+    const depth = Math.abs(offset), position = ' style="--dial-offset:'+offset+';--dial-depth:'+depth+';--dial-drop:'+depth*depth+';--dial-scale:'+(depth===0?1:depth===1?.78:.6)+'"';
     const name = space.partner.name || '상대';
     return '<button type="button" class="doori-dial-contact'+(offset===0?' is-current':'')+'" data-action="'+(offset===0?'openSpace':'dialFocus')+'" data-id="'+esc(space.id)+'"'+position+
       (offset===0?' aria-current="true"':'')+' aria-label="'+esc(name)+(offset===0?'님과 둘만의 공간 열기':'님 선택')+'" title="'+esc(name)+'">'+
-      '<span class="doori-dial-face" aria-hidden="true">'+esc(dooriInitials(name))+'</span><span class="doori-dial-name">'+esc(name)+'</span></button>';
+      '<span class="doori-dial-face" aria-hidden="true">'+esc(Array.from(String(name).trim())[0] || '•')+'</span>'+
+      (offset===0?'':'<span class="doori-dial-name">'+esc(name)+'</span>')+'</button>';
   }).join('');
   const add = '<button type="button" class="doori-dial-add" data-action="newSpace" aria-label="사람 추가"><span class="doori-dial-plus" aria-hidden="true">＋</span><span class="doori-dial-add-label">사람 추가</span></button>';
   const center = loading ? '<div class="doori-dial-center" role="status"><strong>둘이</strong><small>로그인 확인 중</small></div>' : contacts.length?'':add;
   const backdrop = '<div class="doori-dial-backdrop" aria-hidden="true"><div class="doori-dial-ghost-hero"><div class="doori-dial-ghost-pair"><i></i><i></i></div><b></b><b></b></div><div class="doori-dial-ghost-card"></div><div class="doori-dial-ghost-tiles">'+Array(6).fill('<span></span>').join('')+'</div></div>';
-  page.innerHTML = backdrop+'<section class="doori-dial-page'+(loading?' is-loading':'')+(opening?' is-opening':'')+'" aria-label="둘이 다이얼">'+
+  page.innerHTML = backdrop+'<section class="doori-dial-page'+(loading?' is-loading':'')+(opening?' is-opening':'')+(contacts.length<2?' is-simple':'')+(contacts.length?' has-contacts':'')+'" aria-label="둘이 다이얼">'+
     '<div class="doori-dial-intro"><h2>함께할 사람</h2><p>'+
-    (loading?'오쭈다 로그인으로 연결하고 있어요.':active.length?'가운데 사람을 눌러 둘만의 공간으로 들어가요.':'＋를 눌러 함께할 사람을 추가해요.')+'</p></div>'+
+    (loading?'오쭈다 로그인으로 연결하고 있어요.':active.length?'가운데 프로필을 누르면 둘만의 공간이 열려요.':'＋를 눌러 함께할 사람을 추가해요.')+'</p></div>'+
     '<div class="doori-dial-stage"><div class="doori-dial-wheel'+
     (loading?' is-loading':'')+(opening?' is-opening':'')+(!active.length?' is-empty':'')+'" data-empty="'+(!active.length)+'"'+(loading||opening?' aria-busy="true"':'')+'>'+
-    '<svg class="doori-dial-arc" viewBox="0 0 520 240" preserveAspectRatio="none" aria-hidden="true"><path d="M-24 115 Q260 -18 544 115 L544 208 Q260 75 -24 208 Z"/></svg>'+faces+center+
-    (contacts.length>1?'<button type="button" class="doori-dial-step is-prev" data-action="dialStep" data-id="previous" aria-label="이전 사람">‹</button><button type="button" class="doori-dial-step is-next" data-action="dialStep" data-id="next" aria-label="다음 사람">›</button>':'')+'</div>'+
-    (contacts.length?'<p class="doori-dial-selected-name" aria-live="polite">'+esc(contacts[centerIndex].partner.name || '상대')+'</p>':'')+
+    '<svg class="doori-dial-arc" viewBox="0 0 520 200" preserveAspectRatio="none" aria-hidden="true"><path d="M-24 100 Q260 -30 544 100 L544 204 Q260 74 -24 204 Z"/></svg>'+faces+center+'</div>'+
+    (contacts.length?'<div class="doori-dial-selection">'+
+      (contacts.length>1?'<button type="button" class="doori-dial-step is-prev" data-action="dialStep" data-id="previous" aria-label="이전 사람">‹</button>':'')+
+      '<p class="doori-dial-selected-name" aria-live="polite">'+esc(contacts[centerIndex].partner.name || '상대')+'</p>'+
+      (contacts.length>1?'<button type="button" class="doori-dial-step is-next" data-action="dialStep" data-id="next" aria-label="다음 사람">›</button>':'')+'</div>':'')+
     (opening||loading?'<p class="doori-dial-caption" role="status">'+(opening?'공간을 여는 중이에요.':'잠시만 기다려 주세요.')+'</p>':'')+'</div>'+
-    (active.length?'<div class="doori-dial-tools">'+add+'<button type="button" class="doori-dial-directory-open" data-action="dialDirectory" aria-haspopup="dialog">'+icon('dialSearch')+'<span>전체 '+active.length+'명</span></button></div>':'')+
-    (!loading?dooriDialRequestEntry():'')+
+    (!loading?'<div class="doori-dial-tools">'+(active.length?add+'<button type="button" class="doori-dial-directory-open" data-action="dialDirectory" aria-haspopup="dialog">'+icon('dialSearch')+'<span>전체 '+active.length+'명</span></button>':'')+dooriDialRequestEntry()+'</div>':'')+
     (archived.length?'<details class="doori-dial-archive"><summary>보관된 공간 <span>'+archived.length+'</span></summary><div class="doori-spaces-list">'+archived.map(dooriSpaceCard).join('')+'</div></details>':'')+
     (loading?'<button type="button" class="doori-dial-reconnect secondary" data-action="account">연결 상태 확인</button>':'')+'</section>';
   if (opening) page.querySelectorAll('button').forEach(button => { button.disabled = true; });
