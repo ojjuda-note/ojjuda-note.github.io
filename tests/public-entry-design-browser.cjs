@@ -68,7 +68,7 @@ function installAccountFixture() {
     background_key: String(10 + i), tags: [], created_at: '2026-11-19T01:00:00Z'
   }));
   const reply = { ...cards[1], kind:'comment', parent_id:cards[0].id, body:'답글 알림으로 열린 카드' };
-  const notice = { id:'note:'+reply.id, source:'note', kind:'reply', card_id:reply.id, created_at:reply.created_at };
+  const notice = { id:'note:'+reply.id, source:'note', origin_app:'park', kind:'reply', card_id:reply.id, created_at:reply.created_at };
   const client = state.client = {
     auth: {
       getSession: async () => ({ data: { session: state.session }, error: null }),
@@ -82,16 +82,14 @@ function installAccountFixture() {
     schema() { return client; },
     rpc(name, args) {
       state.calls.push({ name, args });
-      if (name === 'list_cards') return result(cards);
+      if (name === 'list_cards' || name === 'guest_card_feed') return result(cards);
       if (name === 'get_note_state') return result({});
       if (name === 'get_card') return result(args.p_id===reply.id ? reply : null);
-      if (state.checkReply && args?.p_app==='park') {
-        if (name==='app_notification_summary') return result({notifications:1,retention:0});
-        if (name==='list_app_notifications') return result({items:[notice],unread_count:1,as_of:notice.created_at});
-        if (name==='mark_app_notifications_read') return result(1);
-      }
-      if (name === 'app_notification_summary') return result({ notifications: 0, retention: 0 });
-      if (name === 'list_app_notifications') return result({ items: [], unread_count: 0, as_of: '2026-11-19T00:00:00Z', has_more: false, next_cursor: null });
+      const app = args?.p_app;
+      const unread = state.checkReply && app === 'park' ? 1 : 0;
+      if (name === 'app_notification_summary') return result({ app, notifications:unread, retention:0 });
+      if (name === 'list_app_notifications') return result({ app, items:unread ? [notice] : [], unread_count:unread, as_of:notice.created_at, has_more:false, next_cursor:null });
+      if (name === 'mark_app_notifications_read_state') return result({ app, changed:unread, shared:false });
       if (name === 'beta_charge_status') return result({ ok: true, enabled: true, coins: 0, left: 5, limit: 5 });
       if (name === 'mask_banned') return result(args.t);
       if (name === 'resolve_signup_referrer') return result([{ id: args.p_ref, nickname: '초대한이웃' }]);
@@ -238,7 +236,7 @@ async function openSpace(page, space) {
     await context.addInitScript(installAccountFixture);
     await context.route('**/*', route => {
       const url = new URL(route.request().url());
-      if (url.hostname === 'cdn.jsdelivr.net') return route.fulfill({ contentType: 'text/javascript', body: '/* SDK supplied by the local account fixture. */' });
+      if (url.hostname === 'cdn.jsdelivr.net' || url.pathname.startsWith('/shared/vendor/supabase-js/')) return route.fulfill({ contentType: 'text/javascript', body: '/* SDK supplied by the local account fixture. */' });
       if (url.origin !== origin) return route.abort();
       if (url.pathname === '/config.js') return route.fulfill({ contentType: 'text/javascript', body: '/* Configuration supplied by the local account fixture. */' });
       if (url.pathname === '/world.html') return route.fulfill({ contentType: 'text/html', body: world });
@@ -388,8 +386,16 @@ async function openSpace(page, space) {
     assert.equal(await page.locator('#join-fields').isVisible(), true, 'new members still confirm participation');
     assert.deepEqual(await page.evaluate(() => entryFixture.downloads), [], 'participation consent comes before the protected member program');
     await page.goto(origin + '/features/pajang/station.html');
-    await page.locator('#gate > .pajang-invitation').waitFor({ state: 'visible' });
-    await fits(page, 'direct Pajang station guest', [spaces[2].login, spaces[2].signup]);
+    const stationAccount = page.locator('#gate [data-guest-account="pajang"]');
+    await stationAccount.waitFor({ state: 'visible' });
+    const stationLinks = [];
+    for (const mode of ['login','signup']) {
+      const selector = '#gate .ojjuda-guest-account-' + mode;
+      assert.equal(await page.locator(selector).getAttribute('href'), '/?auth=' + mode + '&next=pajang');
+      stationLinks.push(selector);
+    }
+    assert.equal(await page.locator('#station').isVisible(), false, 'signed-out visits stay at the station login gate');
+    await fits(page, 'direct Pajang station guest', stationLinks);
     for (const width of [320, 390, 750, 1080]) {
       await page.setViewportSize({ width, height: 844 });
       await settled(page);
