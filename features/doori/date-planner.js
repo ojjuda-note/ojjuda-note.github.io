@@ -31,7 +31,7 @@
   let busy = false, saving = false, outdated = false, epoch = 0, mapController = null, pickerController = null;
   let returnPage = 'home', savedMessage = '', lastError = '', screenStamp = '';
   const stayReplacements = new WeakMap();
-  names.date = '오늘 뭐 할까?';
+  names.date = '데이트 계획';
   paths.date = '<path d="M7 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm10 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM7 10v4a3 3 0 0 0 3 3h4M14 5h4m-2-2v4"/>';
 
   function buttonMarkup(action,label,extra='',cls='dc-secondary') {
@@ -284,7 +284,7 @@
   }
   function resultMarkup() {
     const course = chosenCourse();
-    if (!course) return '<section class="dc-empty"><span class="dc-empty-icon">'+icon('date')+'</span><h3>함께 갈 곳을 골라볼까요?</h3><p>맛집·축제와 데이트의 카페·산책·체험을 함께 골라요.<br>자가용이면 드라이브 방문지도 살펴봐요.</p></section>';
+    if (!course) return '';
     activeDay = Math.min(activeDay,Math.max(0,course.days.length-1));
     const day = course.days[activeDay], stops = day?.stops || [];
     const total = course.days.reduce((n,d)=>n+d.stops.length,0);
@@ -308,15 +308,17 @@
   }
 
   function paintHeader() {
-    $('#heading').textContent='오늘 뭐 할까?';
-    const header=$('#heading').parentElement; header.classList.remove('doori-space-header');
+    $('#heading').textContent='데이트 계획';
+    const header=$('#heading').parentElement; header.classList.remove('doori-space-header','doori-launcher-header');
+    document.body.dataset.page='date'; document.body.classList.remove('doori-dial-mode');
+    $('#left').hidden=false; $('#nav').hidden=false;
     const left=$('#left'),right=$('#right');
     left.innerHTML=icon('back'); left.setAttribute('aria-label','둘이로 돌아가기');
     left.onclick=()=>{if(canDismissSheet()){close();setPage(returnPage);}};
     right.hidden=false; right.innerHTML=icon('calendar'); right.setAttribute('aria-label','일정 보기');
     right.onclick=()=>{if(remote.user&&!remote.pair)return void showSpaces();close();setPage('calendar');};
     $('#nav').classList.remove('doori-global-nav');
-    $('#nav').innerHTML=[['home','내 공간'],['diary','일기'],['album','앨범'],['calendar','일정'],['more','더보기']].map(([id,label])=>'<button '+(id==='home'?'data-action="spaces"':'data-page="'+id+'"')+'>'+icon(id)+label+'</button>').join('');
+    $('#nav').innerHTML=[['home','홈'],['diary','일기'],['album','앨범'],['calendar','일정'],['more','설정']].map(([id,label])=>'<button '+'data-page="'+id+'"'+'>'+icon(id==='more'?'settings':id)+label+'</button>').join('');
   }
   function paintPlanner(force=false) {
     syncContext(); applyGuideRequest(); paintHeader();
@@ -324,7 +326,7 @@
     if (!force && screenStamp===stamp && page.querySelector('#dooriDateForm')) return;
     screenStamp=stamp;
     disposeMap(); page.className='page dc-page';
-    page.innerHTML='<section class="dc-intro"><p class="dc-eyebrow">DOORI DATE</p><h2>어디 갈지 고민은 가볍게.</h2><p>카페와 이색 체험부터 머물 곳까지. 우리 둘의 하루를 골라요.</p></section>'+renderForm()+resultMarkup();
+    page.innerHTML=renderForm()+resultMarkup();
     bindForm(); void mountMap();
   }
   async function mountMap() {
@@ -554,8 +556,7 @@
     } catch(error) {toast(error.message||'캘린더 파일을 만들지 못했어요.');}
   }
   function entryMarkup() {
-    return '<button class="dc-entry" type="button" data-action="datePlanner"><span class="dc-entry-icon">'+icon('date')+'</span><span><strong>오늘 뭐 할까?</strong><small>맛집·카페·이색 체험으로 우리 데이트 코스</small></span><span class="dc-entry-plus" aria-hidden="true">＋</span></button>'+
-      '<p class="dc-note"><a class="dc-text-link" href="/date/">데이트 둘러보기</a></p>';
+    return '<button class="dc-entry" type="button" data-action="datePlanner"><span class="dc-entry-icon">'+icon('date')+'</span><span><strong>데이트 계획</strong></span><span class="dc-entry-plus" aria-hidden="true">›</span></button>';
   }
   const baseRender=render;
   render=function(){
@@ -564,7 +565,7 @@
     disposeMap();screenStamp='';baseRender();
     if((['calendar','more'].includes(current)||current==='home'&&dooriRoomIsOpen())&&!dooriArchiveOpen()&&!page.querySelector('.dc-entry')) {
       const anchor=current==='home'?page.querySelector('.doori-room-hero'):null;
-      if(anchor)anchor.insertAdjacentHTML('afterend',entryMarkup());else page.insertAdjacentHTML('afterbegin',entryMarkup());
+      if(anchor)anchor.insertAdjacentHTML('afterend',entryMarkup());else page.insertAdjacentHTML('beforeend',entryMarkup());
     }
   };
   const baseReset=dooriResetSpaceView;

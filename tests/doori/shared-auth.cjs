@@ -110,15 +110,40 @@ test('former Doori login is migrated only when the shared account is empty',asyn
 });
 test('a click during slow session restore resumes once without a login or retry dialog',async t=>{
   const pending=gate(),h=await harness(t,{sessionGate:pending});
-  h.$('#left').click();await tick();
+  h.$('header [aria-label="설정"]').click();await tick();
   assert.equal(h.$('#accountForm'),null);assert.equal(h.$('#dooriReconnect'),null);
   h.releaseSession();await settle();assert.equal(h.run('current'),'more');assert.equal(h.run('remote.user.id'),'member-a');
   assert.equal(h.count('state'),1);assert.equal(h.calls.filter(x=>x==='getSession').length,1);
 });
 test('a click during a slow initial state read shares the pending request',async t=>{
   const pending=gate(),h=await harness(t,{stateGate:pending});await tick();
-  h.$('#left').click();await tick();assert.equal(h.count('state'),1);
+  h.$('header [aria-label="설정"]').click();await tick();assert.equal(h.count('state'),1);
   h.releaseState();await settle();assert.equal(h.run('current'),'more');assert.equal(h.count('state'),1);
+});
+test('input and empty-content clicks never become navigation requests during pending or failed auth',async t=>{
+  for(const recovering of [false,true]) {
+    const pending=gate();
+    const h=await harness(t,recovering?{authFailure:Error('temporary auth outage')}:{sessionGate:pending});
+    await settle();
+    assert(h.w.document.body.dataset.page,'the body carries route styling metadata');
+    assert.equal(h.run('remote.user'),null);
+    const panel=h.w.document.createElement('div'),input=h.w.document.createElement('input');
+    input.type='text';input.setAttribute('aria-label','작성 중인 내용');input.value='저장 전 입력';
+    panel.append(input);h.$('#page').append(panel);input.focus();
+    const ticket=h.run('dooriAuthClick'),calls=h.calls.length,requestCount=h.requests.length;
+    for(const target of [input,panel]) {
+      const click=new h.w.MouseEvent('click',{bubbles:true,cancelable:true});
+      target.dispatchEvent(click);
+      assert.equal(click.defaultPrevented,false,'only actionable buttons may be deferred for auth');
+    }
+    await tick();
+    assert.equal(h.run('dooriAuthClick'),ticket,'non-actions never replace a pending explicit action');
+    assert.equal(h.calls.length,calls);assert.equal(h.requests.length,requestCount);
+    assert.equal(h.w.document.activeElement,input);assert.equal(input.value,'저장 전 입력');
+    assert.equal(h.w.document.body.hasAttribute('aria-busy'),false);
+    assert.equal(h.$('#dooriReconnect'),null);assert.deepEqual(h.errors,[]);
+    if(!recovering){h.releaseSession();await settle();assert.equal(h.run('current'),'home');}
+  }
 });
 test('concurrent refreshes use the SDK once and preserve the current room identity',async t=>{
   const h=await harness(t);await settle();const before=h.run('dooriGetSession().instance');
@@ -175,7 +200,7 @@ test('a failed password attempt releases the form for a retry',async t=>{
 });
 test('SDK startup failure can retry without losing local records or prompting for a password',async t=>{
   const h=await harness(t,{authFailure:Error('temporary connection failure')});await settle();
-  assert.equal(h.run('remote.user'),null);h.clearAuthFailure();h.$('#left').click();await settle();
+  assert.equal(h.run('remote.user'),null);h.clearAuthFailure();h.$('header [aria-label="설정"]').click();await settle();
   assert.equal(h.run('remote.user.id'),'member-a');assert.equal(h.run('current'),'more');assert.equal(h.$('#accountForm'),null);
 });
 test('account change invalidates an old response before deferred auth work and promptly loads the new member',async t=>{

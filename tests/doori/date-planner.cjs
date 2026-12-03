@@ -81,6 +81,7 @@ async function harness(options = {}) {
     }
     if (pathname.endsWith('/design-v4.txt')) return {ok:false};
     if (pathname.endsWith('/doori_spaces_ready')) return response(1);
+    if (pathname.endsWith('/doori_members') && payload.action === 'requests') return response({incoming:[],outgoing:[]});
     if (pathname.endsWith('/doori_cycle') && payload.action === 'state') return response({
       pair_id:payload.payload.pair_id,
       mine:{settings:null,periods:[],intimacy:[],sharing:{periods:false,intimacy:false,rev:0}},
@@ -145,7 +146,16 @@ async function harness(options = {}) {
     else element.value = value;
     element.dispatchEvent(new w.Event(type, {bubbles:true}));
   }
-  async function open() { click('[data-action="datePlanner"]'); await waitFor(() => $('#dooriDateForm'), 'planner open'); }
+  async function open() {
+    // The first page is now the person selector. Enter the existing local notebook
+    // through its real settings control before opening a guest date plan.
+    if (!$('[data-action="datePlanner"]') && !run('remote.user')) {
+      click('header [aria-label="설정"]');
+      click('[data-action="openDemoSpace"]');
+    }
+    click('[data-action="datePlanner"]');
+    await waitFor(() => $('#dooriDateForm'), 'planner open');
+  }
   async function generate(values = {}) {
     for (const [name, value] of Object.entries({date:'2026-12-05',days:'2',transport:'car',...values})) set(name, value);
     $('#dooriDateForm').dispatchEvent(new w.Event('submit', {bubbles:true,cancelable:true}));
@@ -244,11 +254,22 @@ function assertRouteLinks(h, mode, day) {
 
 const cases = [];
 function test(name, run) { cases.push({name, run}); }
+test('clicking a planner condition preserves the form and reading position', async () => {
+  const h=await harness();
+  try {
+    await h.open();
+    const form=h.$('#dooriDateForm'); h.w.scrollY=812;
+    form.elements.date.click();
+    assert.equal(h.$('#dooriDateForm'),form,'page metadata must not act as a navigation control');
+    assert.equal(h.w.scrollY,812,'editing conditions does not return to the top');
+    h.assertNoErrors();
+  } finally {h.close();}
+});
 test('single-place replacement keeps other card nodes, times, order, selected course/day, form, map and scroll intact', async () => {
   const h = await harness();
   try {
     await h.open(); await h.generate();
-    assert.equal(h.$('#heading').textContent, '오늘 뭐 할까?');
+    assert.equal(h.$('#heading').textContent, '데이트 계획');
     assert.equal(h.w.document.querySelectorAll('[data-date-action="course"]').length, 3);
     assert.equal(h.w.document.querySelectorAll('[data-date-action="day"]').length, 2);
     assert.ok(h.$('.dc-timeline .dc-stop'));

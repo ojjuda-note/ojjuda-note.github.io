@@ -6,8 +6,8 @@
   "start_url": "/doori/",
   "scope": "/doori/",
   "display": "standalone",
-  "background_color": "#f8f4ee",
-  "theme_color": "#f8f4ee",
+  "background_color": "#f8f7f4",
+  "theme_color": "#f8f7f4",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -20,7 +20,7 @@
       "type": "image/png"
     },
     {
-      "src": "./icon.svg",
+      "src": "./icon.svg?v=20261204-editorial2",
       "sizes": "any",
       "type": "image/svg+xml"
     }
