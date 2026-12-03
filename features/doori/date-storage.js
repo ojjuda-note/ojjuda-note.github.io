@@ -61,18 +61,25 @@
         if (!name) throw Error('방문할 장소의 이름을 확인해 주세요.');
         return {name, kind:line(stop.kind, 60), slot:line(stop.slot, 80) || String(index + 1),
           time:clock(stop.time), address:line(stop.address, 500), sourceUrl:sourceLink(stop.sourceUrl),
+          bookingNote:line(stop.bookingNote,180)||(stop.reservation===true||['required','필수'].includes(stop.reservation)?'예약 필요 · 예약 가능 여부는 별도 확인':''),
+          priceNote:line(stop.priceNote,120),
           lat:coordinate(stop.lat, 90), lng:coordinate(stop.lng, 180)};
       })};
     });
     if (!days.some(day => day.stops.length)) throw Error('코스에 저장할 장소가 없어요.');
-    const signature = days.map(day => ({date:day.date, stops:day.stops.map(({sourceUrl, ...stop}) => stop)}));
+    const signature = days.map(day => ({date:day.date, stops:day.stops.map(({sourceUrl, bookingNote, priceNote, ...stop}) => stop)}));
     return {title:line(course.title, 80) || '둘이 데이트', days, fingerprint:fingerprint(JSON.stringify(signature))};
   }
   function memoFor(plan, stop) {
     const lines = [markerPrefix + plan.fingerprint, '코스: ' + plan.title];
-    if (stop.address) lines.push('주소: ' + truncate(stop.address, 250));
+    if (stop.bookingNote) lines.push('예약 안내: ' + truncate(stop.bookingNote,160));
+    if (stop.priceNote) lines.push('요금 안내: ' + truncate(stop.priceNote,80));
     if (stop.sourceUrl && [...lines, '안내: ' + stop.sourceUrl].join('\n').length <= 500) {
       lines.push('안내: ' + stop.sourceUrl);
+    }
+    if (stop.address) {
+      const room=500-lines.join('\n').length-5;
+      if(room>0)lines.push('주소: '+truncate(stop.address,Math.min(room,250)));
     }
     return truncate(lines.join('\n'), 500);
   }

@@ -208,6 +208,22 @@ test('all-day export advances leap days and year boundaries without depending on
   }
 });
 
+test('booking and price notes survive saving without turning refreshed advice into a duplicate appointment',async()=>{
+  const h=harness(),course=example();
+  Object.assign(course.days[0].stops[0],{kind:'unique',bookingNote:'공식 사이트에서 사전 예약 필요',priceNote:'체험 요금은 예약처 확인'});
+  const events=h.api.courseEvents(course);
+  assert.match(events[0].memo,/예약 안내: 공식 사이트에서 사전 예약 필요/);
+  assert.match(events[0].memo,/요금 안내: 체험 요금은 예약처 확인/);
+  assert.match(events[0].memo,/https:\/\/example.com\/food/);
+  assert.ok(events[0].memo.length<=500);
+  const saved=await h.api.saveCourse(course,h.api.captureContext());assert.equal(saved.ok,true);
+  course.days[0].stops[0].bookingNote='예약 공지를 다시 확인해 주세요';
+  course.days[0].stops[0].priceNote='가격 안내가 갱신되었어요';
+  assert.equal(h.api.courseEvents(course)[0].id,events[0].id);
+  const repeated=await h.api.saveCourse(course,h.api.captureContext());
+  assert.equal(repeated.count,0);assert.equal(h.environment.state.events.length,2);
+});
+
 (async () => {
   let failures = 0;
   for (const {name, run} of cases) {

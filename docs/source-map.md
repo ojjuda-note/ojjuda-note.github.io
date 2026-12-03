@@ -40,6 +40,7 @@
 | 벽돌깨기 | `games/breakout/` | `game-action` |
 | 축제·스포츠·공연 | `games/festival-schedule/` | `정적 자료 / DB RPC` |
 | 맛집·추천 | `games/certified-restaurants/` | `DB RPC` |
+| 오쭈다 데이트 | `date/index.html`, `features/date-guide/` | 공식 출처 기반 카페·산책·드라이브·이색 체험. 맛집·축제 중복 제외, 기기 저장, 둘이 코스 연결. 갱신 절차는 `features/date-guide/MAINTENANCE.md` |
 | 그룹 | `groups/app.js`, `app/world/world-group-tab.js` | `group_board / group_invitation / group_home RPC`. 화면은 `/world.html?tab=group` 하나로 통합. `/groups/`와 옛 standalone 주소는 그룹·초대·추천인 정보를 보존해 통합 화면으로 이동 |
 | 팬페이지 (리센느·아이돌) | `features/fanpages/` | `정적 공식 출처 링크` |
 | 별천지 빈방 (2026-11-10 운영 종료) | `byeolcheonji/`, `star/` 종료 안내 화면 | `byeolcheonji` 서버·기록은 보관, 정기 작업은 중단 |

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf7f3">
+  <title>오쭈다 데이트 · 함께 가고 싶은 곳</title>
+  <meta name="description" content="카페, 산책길, 드라이브 코스와 이색 체험. 공식 안내로 확인한 데이트 장소를 둘러보고 둘이에서 나만의 코스를 만들어 보세요.">
+  <link rel="canonical" href="https://ojjuda.kr/date/">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/features/date-guide/style.css?v=1.0">
+  <script src="/features/date-guide/model.js?v=1.0" defer></script>
+  <script src="/features/date-guide/app.js?v=1.0" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#explore">장소 목록으로 이동</a>
+  <header class="site-header">
+    <a class="brand" href="/date/" aria-label="오쭈다 데이트 홈"><span class="brand-mark" aria-hidden="true">♡</span><span>오쭈다 <strong>데이트</strong></span></a>
+    <nav aria-label="서비스 이동"><a class="home-link" href="/world.html?tab=hub">아지트</a><a class="planner-link" href="/doori/?view=date"><span class="desktop-word">둘이에서 </span>코스 만들기</a></nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy"><p class="eyebrow">함께 가고 싶은 곳을 모아요</p><h1 id="hero-title">오늘은,<br><em>어디서 만날까?</em></h1><p class="hero-description">취향이 닮은 카페부터 새로운 경험까지.<br>우리의 다음 데이트를 찾아보세요.</p><p class="freshness" id="freshness">공식 안내로 확인한 장소를 불러오고 있어요</p></div>
+      <div class="hero-art" aria-hidden="true"><img src="/features/home/theme-illustrations/valentine.webp" alt="" width="960" height="640" fetchpriority="high"><span class="hero-sticker">우리, 여기 가볼까?</span></div>
+    </section>
+    <section class="explore" id="explore" aria-label="데이트 장소 찾기">
+      <form class="search-bar" id="search-form" role="search">
+        <label class="search-input"><span class="sr-only">장소, 지역, 분위기 검색</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><input id="query" type="search" placeholder="장소, 지역, 분위기를 찾아보세요" maxlength="200" autocomplete="off"></label>
+        <button class="search-submit" type="submit">찾기</button>
+      </form>
+      <div class="category-row" id="categories" role="group" aria-label="데이트 종류"></div>
+      <div class="filter-row">
+        <label class="select-wrap"><span class="sr-only">지역</span><select id="region"><option value="all">전국</option></select></label>
+        <label class="select-wrap"><span class="sr-only">실내 또는 야외</span><select id="environment"><option value="all">실내 · 야외 모두</option><option value="indoor">실내</option><option value="outdoor">야외</option></select></label>
+        <button class="saved-filter" id="saved-filter" type="button" aria-pressed="false"><span aria-hidden="true">♡</span> 저장한 곳 <span id="saved-count">0</span></button>
+        <button class="reset-filter" id="reset" type="button" hidden>필터 초기화</button>
+      </div>
+      <p class="save-notice" id="save-notice" hidden>저장한 곳은 이 브라우저에 보관돼요.</p>
+      <div class="results-toolbar"><h2 id="result-count" aria-live="polite">장소를 찾고 있어요</h2><div class="results-controls"><label class="sort-wrap"><span class="sr-only">정렬</span><select id="sort"><option value="balanced">골고루 보기</option><option value="recent">최근 확인순</option><option value="name">이름순</option></select></label><div class="view-switch" role="group" aria-label="보기 방식"><button id="list-view" type="button" aria-pressed="true">목록</button><button id="map-view" type="button" aria-pressed="false">지도</button></div></div></div>
+      <div class="load-error" id="load-error" role="alert" hidden><p id="load-error-text"></p><button id="retry" type="button">다시 불러오기</button></div>
+      <div class="results-layout" id="results-layout">
+        <section class="map-panel" id="map-panel" aria-label="데이트 장소 지도" hidden><div class="map-canvas" id="places-map"></div><p class="map-note" id="map-note">공식 자료에 좌표가 있는 장소를 표시해요.</p></section>
+        <div class="cards" id="results" aria-busy="true"><p class="loading">데이트 장소를 준비하고 있어요…</p></div>
+      </div>
+      <div class="empty-state" id="empty" hidden><span aria-hidden="true">♡</span><h3 id="empty-title">조건에 맞는 곳이 아직 없어요</h3><p id="empty-copy">다른 지역이나 종류로 찾아보세요. 새로운 곳을 차근차근 모으고 있어요.</p><button type="button" id="empty-reset">전체 장소 보기</button></div>
+    </section>
+    <section class="course-banner" aria-label="둘이 데이트 코스"><div><span class="eyebrow">가고 싶은 곳을 찾았다면</span><h2>이제, 하루를 함께 그려봐요</h2><p>장소 상세에서 코스로 연결하면<br>맛집·축제와 함께 이동수단에 맞춰 짜드려요.</p></div><a class="primary-link" href="/doori/?view=date">둘이에서 코스 만들기</a></section>
+  </main>
+  <footer class="site-footer"><div><strong>오쭈다 데이트</strong><p>커피 한 잔, 산책 한 걸음, 둘만의 새로운 경험.</p><small>일부 지역부터 모으고 있어요. 운영시간과 이용 조건은 방문 전 공식 안내를 확인해 주세요.</small></div><nav aria-label="함께 둘러보기"><a href="/games/certified-restaurants/">오쭈다 맛집</a><a href="/games/festival-schedule/">축제 둘러보기</a><a href="/doori/">오쭈다 둘이</a></nav></footer>
+  <dialog class="detail-dialog" id="detail" aria-labelledby="detail-title"><div id="detail-content"></div></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <noscript><p class="noscript">장소 검색과 지도를 보려면 자바스크립트를 켜 주세요. <a href="/doori/">오쭈다 둘이</a>로 이동할 수 있어요.</p></noscript>
+</body>
+</html>
