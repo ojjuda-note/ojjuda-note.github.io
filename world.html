@@ -341,7 +341,7 @@ window.OjjudaMoleRound ??= (() => {
 <script src="/app/world/world-navigation.js?v=20261126-theme1" defer></script>
 <script src="/app/world/world-pull-refresh.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/features/home/agit-hub.css?v=20261129-storeroom1">
-<script src="/features/home/agit-hub.js?v=20261204-date-course" defer></script>
+<script src="/features/home/agit-hub.js?v=20261204-app-visits1" defer></script>
 <script type="module" src="/features/home/location-warmup.mjs?v=20261203-festival-location-warm1"></script>
 <link rel="stylesheet" href="/features/home/agit-welcome.css?v=20261119-auto-theme1">
 <link rel="stylesheet" href="/features/home/entry-design.css?v=20261130-guest-arcade1">
@@ -904,7 +904,7 @@ async function Oa(t,e,o){adminMutationPending++;t&&(t.disabled=!0);try{await e()
  Wt(button,async()=>{await mt("admin_set_first_visit_ju",{p_amount:amount});wt.first_visit_ju=amount;input.defaultValue=String(amount);},"첫 방문 선물을 "+amount.toLocaleString("ko-KR")+"쭈로 저장했어요");
 },"adm-limit"(t,e){let o=Math.max(0,Math.min(100,parseInt(z("#adm-limit").value,10)||0));Wt(e,async()=>{await U.setConfig("beta_charge_daily_limit",o),wt.beta_charge_daily_limit=o},`하루 ${o}번으로 바꿨어요`)}};document.addEventListener("change",t=>{if(t.target&&t.target.id==="adm-free"){let e=t.target.checked;Wt(null,async()=>{await U.setConfig("beta_free_charge",e),wt.beta_free_charge=e},e?"무료 충전을 켰어요":"무료 충전을 껐어요")}});document.addEventListener("submit",t=>{t.target.id==="adm-user-form"&&(t.preventDefault(),L.q=z("#adm-q").value.trim(),bt())});var F0="ojjuda-samsung-dark-tip",Is=()=>/SamsungBrowser/i.test(navigator.userAgent),fh=()=>!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);function Os(){return`<b>색이 이상하게 보이나요?</b> 삼성 인터넷의 다크 모드가 오쭈다 아지트의 색을 바꾸고 있어요.
   아래 메뉴 <b>≡</b> → <b>설정</b> → <b>실험실</b>(Labs) → <b>웹사이트 다크 테마 사용</b>을 켜주세요.
-  메뉴 이름은 버전마다 조금 다를 수 있어요. 안 보이면 메뉴의 <b>다크 모드</b>를 꺼도 돼요.`}function k0(t){if(!Is()||!t&&!fh())return;try{if(!t&&localStorage.getItem(F0))return}catch{}if(document.getElementById("browser-tip"))return;let e=document.createElement("div");e.id="browser-tip",e.setAttribute("role","note"),e.innerHTML=`<p>${Os()}</p><button type="button" class="btn sm pri" id="browser-tip-ok">알겠어요</button>`,document.body.appendChild(e),document.getElementById("browser-tip-ok").addEventListener("click",()=>{try{localStorage.setItem(F0,"1")}catch{}e.remove()})}var Go="0.78.15-beta";
+  메뉴 이름은 버전마다 조금 다를 수 있어요. 안 보이면 메뉴의 <b>다크 모드</b>를 꺼도 돼요.`}function k0(t){if(!Is()||!t&&!fh())return;try{if(!t&&localStorage.getItem(F0))return}catch{}if(document.getElementById("browser-tip"))return;let e=document.createElement("div");e.id="browser-tip",e.setAttribute("role","note"),e.innerHTML=`<p>${Os()}</p><button type="button" class="btn sm pri" id="browser-tip-ok">알겠어요</button>`,document.body.appendChild(e),document.getElementById("browser-tip-ok").addEventListener("click",()=>{try{localStorage.setItem(F0,"1")}catch{}e.remove()})}var Go="0.78.16-beta";
 const sectionReleases={
   hub:{name:'아지트',version:Go,manifest:'/version.json'},
   arcade:{name:'오락실',version:'1.7.8',manifest:'/features/arcade/version.json'},
@@ -4352,9 +4352,37 @@ function backUpAgitProgress(){
   localStorage.setItem(agitProgressKey(owner),JSON.stringify(merged));
  }catch{}
 }
+function collectAgitAppVisits(owner){
+ const hub=window.OjjudaAgitHub;
+ if(!hub||!$.settings||!isAgitMember()||D.user.id!==owner)return;
+ const prefix='ojjuda:agit-app-visit:'+owner+':',today=hub.kstDate(),receipts=[];
+ try{
+  const completed={};
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);
+   if(!key?.startsWith(prefix))continue;
+   const day=key.slice(prefix.length);
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day>today)continue;
+   receipts.push(key);
+   if(day>='2026-12-04')completed[day]=['visit'];
+  }
+  if(!receipts.length)return;
+  const merged=hub.mergeProgress($.settings.agitHub,{completed},today);
+  if(JSON.stringify(hub.safeState($.settings))!==JSON.stringify(merged)){
+   $.settings.agitHub=merged;
+   updateAgitProgress(true);
+  }
+  const backup=readAgitProgress(owner);
+  for(const key of receipts){
+   const day=key.slice(prefix.length);
+   if(!merged.completed[day]?.includes('visit')||backup?.completed?.[day]?.includes('visit'))localStorage.removeItem(key);
+  }
+ }catch{}
+}
 function restoreAgitProgress(owner){
  const hub=window.OjjudaAgitHub,backup=readAgitProgress(owner);
  if(!hub||!$.settings)return;
+ collectAgitAppVisits(owner);
  if(backup){
   const merged=hub.mergeProgress($.settings.agitHub,backup);
   if(JSON.stringify(hub.safeState($.settings))!==JSON.stringify(merged)){
@@ -4395,6 +4423,14 @@ async function syncAgitParkMission(){
  }catch(error){console.warn('공원 미션 동기화 실패',error);}
  finally{if(agitParkSyncRequest===request)agitParkSyncRequest=null;}
 }
+function collectCurrentAgitVisits(){
+ if(isAgitMember()&&ua===D.user.id)collectAgitAppVisits(ua);
+}
+window.addEventListener('storage',event=>{
+ if(event.newValue==='1'&&event.key?.startsWith('ojjuda:agit-app-visit:'))collectCurrentAgitVisits();
+});
+window.addEventListener('pageshow',collectCurrentAgitVisits);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)collectCurrentAgitVisits();});
 window.addEventListener('pageshow',event=>{if(event.persisted)void syncAgitParkMission();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void syncAgitParkMission();});
 window.addEventListener('online',()=>void syncAgitParkMission());
@@ -4495,6 +4531,10 @@ sr['agit-fan']=function(action,element,event){
 sr['agit-visit']=function(){
  if(!isAgitMember())return;
  const target=window.OjjudaAgitHub?.visitTarget();if(!target)return;
+ if(target.id==='apps'){
+  ct('<h2>앱 방문</h2><p>오쭈다 같이에 들어가거나 잡동사니에서 앱 하나를 열면 오늘 미션이 완료돼요.</p><div class="agit-invite-options"><a class="btn pri" href="/doori/">오쭈다 같이</a><a class="btn" href="/storeroom/?v=20261204-app-visits1">잡동사니</a><button class="btn ghost" data-act="close">닫기</button></div>','앱 방문');
+  return;
+ }
  if(target.id==='fanpages'){navigateAgitPage('/features/fanpages/index.html',markAgitPageVisit('fanpages'));return;}
  sr['agit-daily']({v:target.id});
 };

@@ -45,8 +45,8 @@
     back.classList.add('doori-outings-return');
     back.href = '/doori/';
     back.target = '_top';
-    back.setAttribute('aria-label','둘이로 돌아가기');
-    back.setAttribute('title','둘이로 돌아가기');
+    back.setAttribute('aria-label','오쭈다 같이로 돌아가기');
+    back.setAttribute('title','오쭈다 같이로 돌아가기');
     back.innerHTML = svg('<path d="M19 12H5m6-6-6 6 6 6"/>');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', connectReturnLink, {once:true});

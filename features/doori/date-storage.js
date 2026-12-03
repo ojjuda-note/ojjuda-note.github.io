@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const encoder = new TextEncoder();
-  const markerPrefix = '둘이 코스: ';
+  const markerPrefix = '오쭈다 같이 코스: ';
   let pendingWrite = null;
 
   function truncate(value, limit) {
@@ -68,7 +68,7 @@
     });
     if (!days.some(day => day.stops.length)) throw Error('코스에 저장할 장소가 없어요.');
     const signature = days.map(day => ({date:day.date, stops:day.stops.map(({sourceUrl, bookingNote, priceNote, ...stop}) => stop)}));
-    return {title:line(course.title, 80) || '둘이 데이트', days, fingerprint:fingerprint(JSON.stringify(signature))};
+    return {title:line(course.title, 80) || '데이트코스', days, fingerprint:fingerprint(JSON.stringify(signature))};
   }
   function memoFor(plan, stop) {
     const lines = [markerPrefix + plan.fingerprint, '코스: ' + plan.title];
@@ -98,7 +98,7 @@
   }
   function failure(reason) { return {ok:false, count:0, reason, events:[]}; }
   function eventMarker(event) {
-    return /^둘이 코스: ([a-f0-9]{16})$/m.exec(String(event?.memo || ''))?.[1] || '';
+    return /^(?:오쭈다 같이|둘이) 코스: ([a-f0-9]{16})$/m.exec(String(event?.memo || ''))?.[1] || '';
   }
   function equivalent(existing, event) {
     return existing.id === event.id || eventMarker(existing) === eventMarker(event) &&
@@ -183,7 +183,7 @@
     const events = courseEvents(course);
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
     const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ojjuda//DoOri Date Planner//KO',
-      'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + calendarText(line(course.title, 80) || '둘이 데이트'),
+      'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + calendarText(line(course.title, 80) || '데이트코스'),
       'X-WR-TIMEZONE:Asia/Seoul', 'BEGIN:VTIMEZONE', 'TZID:Asia/Seoul', 'BEGIN:STANDARD',
       'DTSTART:19700101T000000', 'TZOFFSETFROM:+0900', 'TZOFFSETTO:+0900', 'TZNAME:KST', 'END:STANDARD', 'END:VTIMEZONE'];
     for (const event of events) {

@@ -302,7 +302,7 @@
       (course.transport==='traffic'?'<p>'+h(transitCoverage||'가까운 역은 공개된 역 위치 자료 기준이며, 실제 출입구와 보행 접근은 다를 수 있어요.')+'</p>':'')+
       (notes.length?'<ul>'+notes.map(note=>'<li>'+h(note)+'</li>').join('')+'</ul>':'')+'</details>'+
       (total?'<div class="dc-save-panel"><p>'+h(remote.pair?remote.pair.partner.name+'님과의 일정에 저장해요.':remote.user?'함께 쓸 공간을 선택하면 일정에 저장할 수 있어요.':'체험 일정은 이 기기에 저장돼요.')+'</p><div class="dc-two-buttons">'+
-      buttonMarkup('save',saving?'저장 중…':remote.user&&!remote.pair?'공간 선택하고 저장':'둘이 일정에 저장',saving?'disabled':'','dc-primary')+
+      buttonMarkup('save',saving?'저장 중…':remote.user&&!remote.pair?'공간 선택하고 저장':'오쭈다 같이 일정에 저장',saving?'disabled':'','dc-primary')+
       buttonMarkup('calendar-file','캘린더 파일')+'</div><p id="dooriDateSaved" class="dc-saved-status" role="status">'+h(savedMessage)+'</p></div>':'')+
       '<p class="dc-data-credit">맛집·축제: 오쭈다 수록 자료 · 카페·체험·산책·드라이브: 데이트 수록 자료와 공식 안내<br>지하철역: '+link('https://data.kric.go.kr/rips/M_01_01/detail.do?id=32','국가철도공단 공개 자료')+' · 지도: OpenStreetMap<br>숙소 요금과 빈방은 예약처에서 확인해 주세요.</p></section>';
   }
@@ -313,7 +313,7 @@
     document.body.dataset.page='date'; document.body.classList.remove('doori-dial-mode');
     $('#left').hidden=false; $('#nav').hidden=false;
     const left=$('#left'),right=$('#right');
-    left.innerHTML=icon('back'); left.setAttribute('aria-label','둘이로 돌아가기');
+    left.innerHTML=icon('back'); left.setAttribute('aria-label','오쭈다 같이로 돌아가기');
     left.onclick=()=>{if(canDismissSheet()){close();setPage(returnPage);}};
     right.hidden=false; right.innerHTML=icon('calendar'); right.setAttribute('aria-label','일정 보기');
     right.onclick=()=>{if(remote.user&&!remote.pair)return void showSpaces();close();setPage('calendar');};

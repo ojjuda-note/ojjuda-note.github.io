@@ -205,6 +205,9 @@ test('guest and signed-in empty accounts see one add button with no fake people,
     try {
       if (signed) await h.signed();
       const home = dial(h);
+      assert.equal(h.$('#heading').textContent,'오쭈다 같이');
+      assert.equal(h.w.document.querySelectorAll('ojjuda-outings[variant="banners"]').length,1,'one set of outing banners');
+      assert.deepEqual([...h.$('.doori-outings').querySelectorAll('.doori-outing-label')].map(item=>item.textContent),['인증맛집','축제일정','데이트코스','자동추천']);
       assert.match(home.querySelector('.doori-launcher-toolbar h2').textContent, /연결 0/);
       assert.equal(home.querySelector('.doori-dial-intro'),null,'launcher opens directly with functional selection controls');
       assert.equal(home.querySelectorAll('.doori-dial-add[data-action="newSpace"]').length, 1);

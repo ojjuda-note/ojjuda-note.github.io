@@ -97,7 +97,7 @@ function dooriRenderDial({ready, loading, failed}) {
   const contacts = dooriDialContacts(active);
   document.body.classList.toggle('doori-sparse-launcher',contacts.length<=1);
   const add = '<button type="button" class="doori-dial-add" data-action="newSpace" aria-label="사람 추가">'+icon('plus')+'<span class="doori-dial-sr-only">사람 추가</span></button>';
-  page.innerHTML = '<section class="doori-dial-page'+(loading?' is-loading':'')+(opening?' is-opening':'')+(contacts.length===1?' is-single':'')+'" aria-label="둘이 공간 선택"'+(loading||opening?' aria-busy="true"':'')+'>'+
+  page.innerHTML = '<section class="doori-dial-page'+(loading?' is-loading':'')+(opening?' is-opening':'')+(contacts.length===1?' is-single':'')+'" aria-label="오쭈다 같이 공간 선택"'+(loading||opening?' aria-busy="true"':'')+'>'+
     '<div class="doori-launcher-toolbar"><h2>연결'+(!loading&&!failed?' <span>'+contacts.length+'</span>':'')+'</h2><div>'+(ready?dooriDialRequestEntry()+(contacts.length?add:''):'')+'</div></div>'+
     (loading?'<div class="doori-launcher-loading" role="status"><span class="doori-launcher-loading-mark" aria-hidden="true"></span><span>연결 확인 중</span></div>':
       failed?'<div class="doori-launcher-loading" role="status">연결 목록을 불러오지 못했어요.</div><button type="button" class="doori-dial-reconnect secondary">다시 시도</button>':

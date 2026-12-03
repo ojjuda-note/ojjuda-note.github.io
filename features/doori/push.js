@@ -143,7 +143,7 @@ heartSettings = function() {
   const section = document.createElement('section');
   section.className = 'paper';
   const text = !remote.user || !remote.spaces?.length ? '로그인하고 함께 쓸 공간을 연결하면 이 기기에서 받을 수 있어요.' :
-    !dooriPushSupport() ? '기기 알림을 지원하는 브라우저에서 열어 주세요. 아이폰은 둘이를 홈 화면에 추가해 열어 주세요.' :
+    !dooriPushSupport() ? '기기 알림을 지원하는 브라우저에서 열어 주세요. 아이폰은 오쭈다 같이를 홈 화면에 추가해 열어 주세요.' :
     Notification.permission === 'denied' ? '브라우저의 이 사이트 알림 권한을 허용하면 켤 수 있어요.' :
     '함께 쓰는 모든 공간의 마음을 이 기기에서 받아요. 앱을 닫아도 알림이 오고, 잠금 화면에는 이름과 내용이 표시되지 않아요.';
   section.innerHTML = '<h3>앱을 닫아도 마음 알림 받기</h3><p class="privacy">'+text+'</p>';

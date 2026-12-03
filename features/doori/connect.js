@@ -168,7 +168,7 @@ async function dooriShareInvitation() {
   dooriInviteSharing = true;
   try {
     // The link is already ready, so share runs directly within this button gesture.
-    await navigator.share({title:'둘이에서 함께해요 ♡', text:'함께 쓸 공간을 만들어요. 링크를 열고 연결해 주세요.', url:dooriInviteURL(invite.code)});
+    await navigator.share({title:'오쭈다 같이에서 함께해요 ♡', text:'함께 쓸 공간을 만들어요. 링크를 열고 연결해 주세요.', url:dooriInviteURL(invite.code)});
     if (dooriInviteIdentity() === invite.identity) dooriInviteStatus('상대가 링크를 열고 연결하면 여기에 바로 알려드려요.');
   } catch (error) {
     if (error.name !== 'AbortError' && dooriInviteIdentity() === invite.identity) {

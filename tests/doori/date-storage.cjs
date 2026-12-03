@@ -52,7 +52,7 @@ test('event records match the existing server allowlist, keep unknown coordinate
     assert.ok(!/[\uD800-\uDBFF]$/.test(event.title));
     assert.equal(event.category, '계획'); assert.equal(event.repeat, false); assert.equal(event.done, false);
     assert.match(event.id, /^[a-zA-Z0-9_-]{1,80}$/);
-    assert.match(event.memo, /^둘이 코스: [a-f0-9]{16}\n/);
+    assert.match(event.memo, /^오쭈다 같이 코스: [a-f0-9]{16}\n/);
   }
   assert.equal(events[0].time, '09:05');
   assert.ok(!('lat' in events[0]) && !('lng' in events[0]));
@@ -91,7 +91,7 @@ test('guest saving uses the existing save adapter and repeated saving preserves 
 
 test('a prior event with the same course marker and slot is reused even when its ID differs', async () => {
   const h = harness(), course = example();
-  h.environment.state.events = plain(h.api.courseEvents(course)).map((event, index) => ({...event, id:'existing-' + index}));
+  h.environment.state.events = plain(h.api.courseEvents(course)).map((event, index) => ({...event, id:'existing-' + index, memo:event.memo.replace('오쭈다 같이 코스:', '둘이 코스:')}));
   const result = await h.api.saveCourse(course, h.api.captureContext());
   assert.equal(result.ok, true); assert.equal(result.count, 0); assert.equal(h.calls.length, 0);
   assert.equal(result.events[0].id, 'existing-0');
@@ -192,7 +192,7 @@ test('calendar export uses Seoul time, escapes text, folds UTF-8 at seventy-five
   assert.match(unfolded, /DTSTART;VALUE=DATE:20261205\r\nDTEND;VALUE=DATE:20261206/);
   assert.match(unfolded, /TZOFFSETTO:\+0900/);
   assert.match(unfolded, /서울\\, 중구\\; 역\\\\앞/);
-  assert.ok(unfolded.includes('DESCRIPTION:둘이 코스: ') && unfolded.includes('\\n코스:'));
+  assert.ok(unfolded.includes('DESCRIPTION:오쭈다 같이 코스: ') && unfolded.includes('\\n코스:'));
   assert.equal((unfolded.match(/^BEGIN:VEVENT$/gm) || []).length, 2);
   assert.equal((unfolded.match(/^END:VEVENT$/gm) || []).length, 2);
   assert.equal(/^ATTENDEE:/m.test(unfolded), false); assert.equal(ics.includes('javascript:'), false);
