@@ -1,0 +1,73 @@
+/* The same glass study, quiet typography, and olive controls across Doori outings. */
+:root {
+  --doori-canvas: #f8f7f4;
+  --doori-ink: #272a26;
+  --doori-muted: #626d5c;
+  --doori-accent: #303a2e;
+  --doori-line: rgb(79 88 67 / 20%);
+  --doori-panel: rgb(248 247 244 / 88%);
+  --doori-field: rgb(253 252 249 / 86%);
+  --doori-content-width: 1160px;
+}
+body.doori-outing-page, body[data-page="date"] {
+  isolation: isolate;
+  background: var(--doori-canvas);
+  color: var(--doori-ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+  letter-spacing: -.035em;
+  -webkit-font-smoothing: antialiased;
+}
+body.doori-outing-page::before, body[data-page="date"]::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(rgb(248 247 244 / 38%),rgb(248 247 244 / 38%)), url('/features/doori/assets/duo-study.webp') center / cover no-repeat;
+  pointer-events: none;
+}
+body.doori-outing-page .site-header, body[data-page="date"] header {
+  background: rgb(248 247 244 / 78%);
+  border-bottom: 1px solid var(--doori-line);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+body.doori-outing-page .brand { color: var(--doori-ink); }
+body.doori-outing-page .brand h1 { font-weight: 500; letter-spacing: -.055em; }
+body.doori-outing-page .brand-mark { color: var(--doori-accent); background: transparent; box-shadow: none; }
+body.doori-outing-page button, body.doori-outing-page input, body.doori-outing-page select, body.doori-outing-page textarea { font-family: inherit; }
+body.doori-outing-page :focus-visible { outline: 2px solid #5d7352; outline-offset: 3px; }
+body.doori-outing-page .doori-outings-return { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 10px; border: 1px solid var(--doori-line); border-radius: 7px; color: var(--doori-ink); background: transparent; }
+.doori-outings-return svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+body[data-page="date"] #app { background: transparent; }
+body[data-page="date"] .nav { background: rgb(248 247 244 / 82%); border-top-color: var(--doori-line); }
+ojjuda-outings { display: block; min-width: 0; }
+.doori-outings { box-sizing: border-box; }
+.doori-outings-tabs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; width: min(calc(100% - 40px),var(--doori-content-width)); margin: 20px auto 0; padding: 0; border-bottom: 1px solid var(--doori-line); }
+.doori-outing-link { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; min-height: 46px; padding: 10px 6px; border: 0; border-radius: 0; background: transparent; color: var(--doori-muted); font: inherit; font-size: 13px; line-height: 1.5; font-weight: 450; text-decoration: none; letter-spacing: -.035em; cursor: pointer; }
+.doori-outings-tabs .doori-outing-link { position: relative; }
+.doori-outing-link.is-current { color: var(--doori-accent); font-weight: 650; cursor: default; }
+.doori-outing-link.is-current::after { content: ''; position: absolute; inset-inline: 14px; bottom: -1px; height: 2px; background: var(--doori-accent); }
+.doori-outing-link:focus-visible { outline: 2px solid #5d7352; outline-offset: 3px; }
+.doori-outings-banners { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 24px 0 0; }
+.doori-outings-banners .doori-outing-link { justify-content: flex-start; min-height: 76px; padding: 18px 16px; border: 1px solid var(--doori-line); border-radius: 8px; background: rgb(248 247 244 / 74%); color: var(--doori-ink); text-align: left; font-size: 14px; font-weight: 500; }
+.doori-outing-icon { display: grid; flex: none; place-items: center; width: 24px; height: 28px; color: #58664f; }
+.doori-outing-icon svg, .doori-outing-arrow svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+.doori-outing-label { min-width: 0; overflow-wrap: anywhere; }
+.doori-outing-arrow { display: grid; flex: none; place-items: center; margin-left: auto; color: var(--doori-muted); }
+.doori-outing-arrow svg { width: 16px; height: 16px; }
+.dc-page > ojjuda-outings .doori-outings-tabs { width: 100%; margin: 0 0 24px; }
+@media (hover:hover) {
+  .doori-outing-link:not(.is-current):hover { color: var(--doori-accent); background: rgb(248 247 244 / 94%); }
+}
+@media (max-width: 599px) {
+  .doori-outings-tabs { gap: 0; margin-top: 12px; }
+  .doori-outings-tabs .doori-outing-link { font-size: 12px; }
+}
+@media (max-width: 359px) {
+  .doori-outings-tabs { width: calc(100% - 32px); }
+  .doori-outings-tabs .doori-outing-link { padding-inline: 3px; font-size: 11px; }
+  .doori-outings-banners { gap: 8px; }
+  .doori-outings-banners .doori-outing-link { min-height: 70px; gap: 8px; padding: 14px 12px; font-size: 12px; }
+  .doori-outing-icon { width: 21px; }
+  .doori-outing-arrow svg { width: 14px; height: 14px; }
+}

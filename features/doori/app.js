@@ -598,7 +598,7 @@ function v4Settle(a,b,ratio=50) {
 function v4Occurs(e,y){let original=parse(e.date);if(!e.repeat||y<original.getFullYear())return e.date;let m=original.getMonth(),d=Math.min(original.getDate(),new Date(y,m+1,0).getDate());return key(new Date(y,m,d))}
 function v4Events(y,m=null){return state.events.flatMap(e=>{const date=v4Occurs(e,y);return date.slice(0,4)===String(y)&&(m===null||Number(date.slice(5,7))===m+1)?[{...e,date,sourceDate:e.date}]:[]}).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))}
 function v4Upcoming(){return upcomingByDate()}
-upcoming=upcomingByDate;
+upcoming=function(){const authored=upcomingByDate();return typeof dooriUpcomingOccasions==='function'?dooriUpcomingOccasions(authored):authored;};
 
 renderDiary=function() {
   const ds=state.diaries.filter(d=>(diaryQuery||d.date===diaryDate)&&v4Matches(diaryQuery,d.title,d.text,d.mood,d.partnerMood,...Object.values(d.moods||{}),d.date)).sort((a,b)=>b.date.localeCompare(a.date));
@@ -673,10 +673,11 @@ $('#photoInput').onchange = async event => {
 };
 
 eventRow=function(e,editable=false) {
+  if(e.automatic && typeof dooriOccasionRow==='function')return dooriOccasionRow(e);
   return '<div class="entry"><span class="entry-symbol" aria-hidden="true">'+icon(e.category==='기념일'?'spark':'calendar')+'</span><div class="grow"><b style="'+(e.done?'text-decoration:line-through;opacity:.65':'')+'">'+esc(e.title)+'</b><span class="small">'+esc(e.date)+(e.time?' · '+esc(e.time):'')+' · '+esc(e.category)+(e.repeat?' · 매년':'')+(e.place?' · '+esc(e.place):'')+'</span></div><span class="dday">'+dday(e.date)+'</span>'+(editable?v4Button('viewEvent',e.id,'상세','remove'):'')+'</div>';
 };
 renderCalendar=function() {
-  const y=calDate.getFullYear(),m=calDate.getMonth(),start=new Date(y,m,1).getDay(),end=new Date(y,m+1,0).getDate(),items=v4Events(y,m).filter(e=>eventFilter==='전체'||eventFilter===e.category);
+  const y=calDate.getFullYear(),m=calDate.getMonth(),start=new Date(y,m,1).getDay(),end=new Date(y,m+1,0).getDate(),authored=v4Events(y,m),items=(typeof dooriCalendarOccasions==='function'?dooriCalendarOccasions(authored,y,m):authored).filter(e=>eventFilter==='전체'||eventFilter===e.category);
   let html='일월화수목금토'.split('').map(d=>'<span class="weekday">'+d+'</span>').join('')+'<span class="day empty"></span>'.repeat(start);
   for(let d=1;d<=end;d++) {
     const k=key(new Date(y,m,d));

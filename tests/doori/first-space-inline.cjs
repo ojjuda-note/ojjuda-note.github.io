@@ -94,6 +94,14 @@ async function harness(options = {}) {
     const pathname = new URL(url, w.location.href).pathname;
     const payload = JSON.parse(init.body || '{}');
     requests.push({pathname, ...payload});
+    if (options.allowPublicCatalogs && ['/games/certified-restaurants/restaurants.json','/games/festival-schedule/events.json','/features/doori/stays.json','/features/doori/walks.json','/features/doori/transit-stations.json','/features/date-guide/places.json','/features/date-guide/drives.json','/features/date-guide/exclusions.json'].includes(pathname)) {
+      assert.equal(init.credentials, 'omit', 'public browsing never sends the private room credential');
+      return response({version:1,restaurants:[],events:[],stays:[],walks:[],stations:[],places:[],drives:[],exclusions:[]});
+    }
+    if (pathname === '/shared/app-icons/calendar.json') {
+      assert.equal(init.credentials, 'omit', 'public holiday dates never send a private room credential');
+      return response(JSON.parse(fs.readFileSync(path.join(root, 'shared/app-icons/calendar.json'), 'utf8')));
+    }
     if (pathname.endsWith('/design-v4.txt')) return {ok:false};
     if (pathname.endsWith('/doori_spaces_ready')) return response(1);
     if (pathname.endsWith('/doori_members') && payload.action === 'requests') return response(options.memberRequests || {incoming:[],outgoing:[]});
@@ -118,7 +126,7 @@ async function harness(options = {}) {
   // Follow the actual index.html script order and execute all Doori modules.
   const scripts = Array.from(html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/gi))
     .map(match => new URL(match[1], w.location.href).pathname)
-    .filter(source => source.startsWith('/features/doori/'));
+    .filter(source => source.startsWith('/features/doori/') || source === '/shared/brand/doori-outings.js');
   const dialIndex = scripts.findIndex(source => source.endsWith('/dial.js'));
   assert(dialIndex >= 0, 'index.html must load the dial selector');
   assert(dialIndex > scripts.findIndex(source => source.endsWith('/members.js')), 'dial reuses existing space and membership actions');
@@ -198,10 +206,8 @@ test('guest and signed-in empty accounts see one add button with no fake people,
       if (signed) await h.signed();
       const home = dial(h);
       assert.equal(h.$('#heading').textContent,'오쭈다 같이');
-      assert.deepEqual([...h.$('.doori-outings').querySelectorAll('a')].map(a=>[a.textContent,a.getAttribute('href')]),[
-        ['인증맛집','/games/certified-restaurants/'],['축제일정','/games/festival-schedule/'],
-        ['데이트코스','/date/'],['자동추천','/doori/?view=date']
-      ]);
+      assert.equal(h.w.document.querySelectorAll('ojjuda-outings[variant="banners"]').length,1,'one set of outing banners');
+      assert.deepEqual([...h.$('.doori-outings').querySelectorAll('.doori-outing-label')].map(item=>item.textContent),['인증맛집','축제일정','데이트코스','자동추천']);
       assert.match(home.querySelector('.doori-launcher-toolbar h2').textContent, /연결 0/);
       assert.equal(home.querySelector('.doori-dial-intro'),null,'launcher opens directly with functional selection controls');
       assert.equal(home.querySelectorAll('.doori-dial-add[data-action="newSpace"]').length, 1);
@@ -209,13 +215,34 @@ test('guest and signed-in empty accounts see one add button with no fake people,
       assert.equal(h.$('#nav').hidden, true);
       assert.equal(h.$('header [aria-label="사람 추가"]'), null, 'the add action is not duplicated in the header');
       assert(h.$('header [aria-label="설정"]'));
-      assert.equal(h.$('.dc-entry'), null, 'date planning stays inside a space or settings');
+      assert.equal(h.$('.dc-entry'), null, 'the outing banner does not duplicate the former planner promotion');
       assert.equal(h.$('#sheet').hidden, true);
       assert.equal(h.$('#page [data-action="openDemoSpace"]'), null);
       assert.doesNotMatch(home.textContent, /민준|지연|비공개일기QA|제주 여행|오늘도, 우리/);
       noPreviewUI(h); h.assertNoErrors();
     } finally { h.close(); }
   }
+});
+
+test('outing banners open automatic planning without selecting or reading a private room', async () => {
+  const h = await harness({spaces:[room],allowPublicCatalogs:true});
+  try {
+    await h.signed();
+    const nav = h.$('.doori-outings-banners'); assert(nav);
+    assert.deepEqual(Array.from(nav.querySelectorAll('.doori-outing-label'),node=>node.textContent),['인증맛집','축제일정','데이트코스','자동추천']);
+    assert.deepEqual(Array.from(nav.querySelectorAll('a'),node=>new URL(node.href).pathname),['/games/certified-restaurants/index.html','/games/festival-schedule/index.html','/date/']);
+    for (const link of nav.querySelectorAll('a')) assert.equal(new URL(link.href).searchParams.get('source'),'doori');
+    const before = h.persistent();
+    nav.querySelector('[data-action="datePlanner"]').click(); await flush(); await flush();
+    assert.equal(h.run('current'),'date'); assert(h.$('#dooriDateForm'));
+    assert.equal(h.$('#sheet').hidden,true,'opening recommendations does not show a login or consent dialog');
+    assert.equal(h.run('remote.pair'),null);
+    assert.equal(h.requests.filter(request=>request.pathname.endsWith('/doori_spaces') && request.payload?.pair_id).length,0);
+    h.$('#left').click(); await flush(); dial(h);
+    assert.equal(h.persistent().remote,before.remote,'returning preserves the existing connection list');
+    assert.equal(h.persistent().selection,before.selection,'no private room was implicitly selected');
+    h.assertNoErrors();
+  } finally { h.close(); }
 });
 
 test('saved guest notebook remains reachable from settings and can return to the dial', async () => {

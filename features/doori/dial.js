@@ -105,10 +105,8 @@ function dooriRenderDial({ready, loading, failed}) {
       contacts.length>1?'<label class="doori-dial-search doori-launcher-search">'+icon('dialSearch')+'<span class="doori-dial-sr-only">이름 검색</span><input type="search" autocomplete="off" placeholder="이름 검색" aria-label="연결된 사람 이름 검색" value="'+esc(dooriLauncherQuery)+'"></label><p class="doori-launcher-results doori-dial-sr-only" role="status" aria-live="polite"></p><ul class="doori-launcher-people"></ul>':
         '<div class="doori-launcher-empty"><button type="button" class="doori-dial-add doori-launcher-create" data-action="newSpace"><span class="doori-launcher-create-mark" aria-hidden="true">'+icon('plus')+'</span><span>사람 추가</span></button></div>')+
     (opening?'<p class="doori-launcher-opening" role="status">공간을 여는 중이에요.</p>':'')+
-    (archived.length?'<details class="doori-dial-archive"><summary>보관된 공간 <span>'+archived.length+'</span></summary><div class="doori-spaces-list">'+archived.map(dooriSpaceCard).join('')+'</div></details>':'')+'</section>'+
-    '<nav class="doori-outings" aria-label="함께 갈 곳">'+
-    '<a href="/games/certified-restaurants/">인증맛집</a><a href="/games/festival-schedule/">축제일정</a>'+
-    '<a href="/date/">데이트코스</a><a href="/doori/?view=date">자동추천</a></nav>';
+    (archived.length?'<details class="doori-dial-archive"><summary>보관된 공간 <span>'+archived.length+'</span></summary><div class="doori-spaces-list">'+archived.map(dooriSpaceCard).join('')+'</div></details>':'')+
+    '<ojjuda-outings variant="banners" in-doori></ojjuda-outings></section>';
   const panel=page.querySelector('.doori-dial-page'),input=panel.querySelector('.doori-launcher-search input');
   if(failed) panel.querySelector('.doori-dial-reconnect').onclick=()=>{
     dooriBackoffUntil=0;

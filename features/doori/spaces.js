@@ -79,12 +79,12 @@ function renderSpaceHome() {
   const name=remote.pair?.partner.name || state.profile.partner;
   const ownName=remote.user?.name || state.profile.me;
   const settings=remote.user?(remote.snap?.records||[]).find(row=>row.kind==='settings')?.data:null;
-  const start=remote.user?settings?.start:state.profile.start;
+  const start=typeof dooriOccasionStart==='function'?dooriOccasionStart():remote.user?settings?.start:state.profile.start;
   const validStart=/^\d{4}-\d{2}-\d{2}$/.test(start||'') && Number.isFinite(parse(start).getTime()) && key(parse(start))===start && start<=today;
   const elapsed=validStart?Math.round((parse(today)-parse(start))/86400000)+1:null;
   const motto=(remote.user?settings?.motto:state.profile.motto)||'';
   const cover=[...state.albums].sort((a,b)=>b.date.localeCompare(a.date)).find(album=>photo(album.photo)||builtinPhotos.includes(album.photo));
-  const next=upcoming()[0];
+  const next=upcoming().slice(0,3);
   const recent=[...state.diaries].sort((a,b)=>b.date.localeCompare(a.date))[0];
   const recentPhoto=recent&&recent.photo!==cover?.photo?img(recent.photo,'doori-recent-photo',recent.title):'';
   page.innerHTML='<section class="doori-room-hero '+(cover?'has-cover':'is-empty')+'">'+
@@ -95,7 +95,7 @@ function renderSpaceHome() {
     (motto?'<p class="doori-room-motto">'+esc(motto)+'</p>':'')+'</div></section>'+
     '<div class="doori-quick-actions"><button data-action="addDiary">'+icon('diary')+'<span>일기 쓰기</span></button><button data-action="addPhoto">'+icon('album')+'<span>사진 추가</span></button></div>'+
     '<section class="doori-room-section"><div class="doori-section-heading"><h2>다가오는 일정</h2><button data-page="calendar">전체 <span aria-hidden="true">›</span></button></div>'+
-    (next?'<button class="doori-next-event" data-page="calendar"><span class="doori-event-date"><small>'+Number(next.date.slice(5,7))+'월</small><strong>'+Number(next.date.slice(8,10))+'</strong></span><span class="doori-event-copy"><strong>'+esc(next.title)+'</strong><small>'+esc(next.time||next.category||'')+'</small></span><span class="doori-event-distance">'+esc(dday(next.date))+'</span></button>':
+    (next.length?next.map(event=>'<button class="doori-next-event'+(event.automatic?' is-automatic':'')+'" '+(event.automatic?'data-action="occasionDate" data-id="'+esc(event.date)+'"':'data-page="calendar"')+'><span class="doori-event-date"><small>'+Number(event.date.slice(5,7))+'월</small><strong>'+Number(event.date.slice(8,10))+'</strong></span><span class="doori-event-copy"><strong>'+esc(event.title)+'</strong><small>'+esc(event.automatic?dooriOccasionLabel(event):event.time||event.category||'')+'</small></span><span class="doori-event-distance">'+esc(dday(event.date))+'</span></button>').join(''):
       '<div class="doori-next-empty"><span>예정된 일정 없음</span><button data-action="addEvent" aria-label="일정 추가">'+icon('plus')+'</button></div>')+'</section>'+
     (recent?'<section class="doori-room-section"><div class="doori-section-heading"><h2>최근 일기</h2><button data-page="diary">전체 <span aria-hidden="true">›</span></button></div><button class="doori-recent-diary" data-action="roomDiary" data-id="'+esc(recent.id)+'">'+recentPhoto+'<span class="doori-recent-copy"><span class="doori-recent-date">'+esc(recent.date.replaceAll('-','.'))+'</span><strong>'+esc(recent.title)+'</strong><span class="doori-recent-text">'+esc(String(recent.text||'').slice(0,140))+'</span></span></button></section>':'')+
     '<div class="doori-room-tools">'+dooriRoomTool('location','위치')+dooriRoomTool('radio','마음')+dooriRoomTool('wallet','가계부')+dooriRoomTool('datePlanner','데이트코스',true,'dc-entry')+'</div>'+
@@ -161,7 +161,7 @@ function dooriRenderHeader(room) {
     const name=remote.pair?.partner.name || state.profile.partner;
     heading.innerHTML='<button class="doori-space-heading" data-action="spaceHome" aria-label="'+esc(name)+'님과의 공간 홈"><span><strong>'+esc(name)+'</strong><small>'+esc(names[current])+'</small></span></button>';
     left.innerHTML=icon('spaceSwitch')+'<span>공간 전환</span>';left.setAttribute('aria-label','다른 사람의 공간 선택');left.onclick=()=>void showSpaces();
-    const action={home:['bell','이 공간의 일정 알림',()=>openSheet('이 공간의 일정',upcoming().map(event=>eventRow(event,true)).join('')||'<p>예정된 일정이 없어요.</p>')],diary:['plus','일기 쓰기',()=>diaryForm()],album:['plus','사진 추가',()=>actions.addPhoto()],calendar:['plus','일정 추가',()=>eventForm()],location:['info','위치 공유 안내',()=>actions.locationHelp()],radio:['settings','마음 알림 설정',()=>actions.radioHelp()],wallet:['plus','지출 입력',()=>expenseForm()],more:['settings','이 공간 설정',()=>remote.pair?dooriManageSpace():actions.profile()]}[current];
+    const action={home:['bell','이 공간의 일정 알림',()=>openSheet('이 공간의 일정','<div id="dooriUpcomingEvents">'+(upcoming().map(event=>eventRow(event,true)).join('')||'<p>예정된 일정이 없어요.</p>')+'</div>')],diary:['plus','일기 쓰기',()=>diaryForm()],album:['plus','사진 추가',()=>actions.addPhoto()],calendar:['plus','일정 추가',()=>eventForm()],location:['info','위치 공유 안내',()=>actions.locationHelp()],radio:['settings','마음 알림 설정',()=>actions.radioHelp()],wallet:['plus','지출 입력',()=>expenseForm()],more:['settings','이 공간 설정',()=>remote.pair?dooriManageSpace():actions.profile()]}[current];
     right.innerHTML=icon(action[0]);right.setAttribute('aria-label',action[1]);right.onclick=action[2];
     right.hidden=dooriArchiveOpen()||current==='more';
   } else {
