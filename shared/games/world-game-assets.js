@@ -1,11 +1,11 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261203-word-punch-v10'
+ const revision='20261203-yok-punch-v12'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
-  wordpunch:'1.0.0',
+  wordpunch:'1.0.1',
   onecard:'2.8.4',
   croc:'1.9.1',
   liar:'1.11.1',
