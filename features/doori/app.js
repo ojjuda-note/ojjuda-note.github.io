@@ -6,7 +6,7 @@ const builtinPhotos = ['sunset','me','partner','diary','trip','date','anniv','da
 const AS = Object.create(null);
 const artReady = (async () => {
   try {
-    const response = await fetch('/features/doori/design-v4.txt', {credentials:'omit'});
+    const response = await fetch('/features/doori/design-v4.txt?v=20261204-photo-pack1', {credentials:'omit'});
     if (!response.ok) return;
     const pack = await response.text();
     const entries = pack.match(/^const AS=\{([^\r\n]+)\};$/m)?.[1] || '';

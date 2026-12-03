@@ -68,7 +68,7 @@ async function harness(options = {}) {
     confirm(message) { confirmations.push(message); return true; },
     matchMedia:() => ({matches:false, addEventListener() {}})
   });
-  // Timers are not advanced; dial pagination must never trigger a background poll as a side effect.
+  // Timers are not advanced; choosing/searching locally must not trigger a background poll.
   w.setInterval = () => 1;
   w.clearInterval = () => {};
   w.navigator.geolocation = {
@@ -88,6 +88,7 @@ async function harness(options = {}) {
   if (options.storedSelection) w.sessionStorage.setItem(selectionKey, JSON.stringify({user:session.user, instance:session.instance, id:options.storedSelection}));
   let availableSpaces = options.spaces || (options.hasRooms ? [room] : []);
   let actor = user;
+  let selectionFailure = false;
   const response = data => ({ok:true, status:200, json:async () => structuredClone(data), text:async () => ''});
   w.fetch = async (url, init = {}) => {
     const pathname = new URL(url, w.location.href).pathname;
@@ -105,6 +106,7 @@ async function harness(options = {}) {
     if (pathname.endsWith('/doori_spaces')) {
       if (payload.action === 'state' || payload.action === 'status') {
         if (payload.payload?.pair_id && options.selectionGate) await options.selectionGate;
+        if (payload.payload?.pair_id && selectionFailure) throw Error('연결 실패 QA');
         return response(snapshot(payload.payload?.pair_id, actor, availableSpaces));
       }
       if (payload.action === 'join') { availableSpaces = [room]; return response(snapshot(room.id, actor, availableSpaces)); }
@@ -138,7 +140,9 @@ async function harness(options = {}) {
     };
   }
   async function signed(selected = false) {
-    w.localStorage.setItem(sessionKey, JSON.stringify(session));
+    const previous = run('dooriGetSession()?.user');
+    w.localStorage.setItem(sessionKey, JSON.stringify({...session,user:actor.id,instance:actor.id===user.id?session.instance:'QA-'+actor.id}));
+    if (previous && previous !== actor.id) run('dooriClearDisplay()');
     w.fixture = snapshot(null, actor, availableSpaces);
     run('dooriActiveId=dooriGetSession().instance;apply(fixture);render()');
     if (selected) await run('dooriOpenSpace(' + JSON.stringify(room.id) + ')');
@@ -153,7 +157,8 @@ async function harness(options = {}) {
   }
   function assertNoErrors() { assert.deepEqual(errors, [], 'no runtime errors from actual modules'); }
   return {dom, w, run, $, requests, deviceCalls, confirmations, persistent, signed, key, assertNoErrors,
-    changeActor(value) { actor = value; },
+    changeActor(value,spaces) { actor = value; if (spaces) availableSpaces=spaces; },
+    failSelection(value) { selectionFailure=value; },
     close() { dom.window.close(); }};
 }
 
@@ -176,7 +181,7 @@ function noPreviewUI(h) {
 }
 function assertNoWrite(h, baseline, requestCount, deviceCount) {
   assert.deepEqual(h.persistent(), baseline, 'dial navigation preserves real records, route, selected space and storage');
-  assert.equal(h.requests.length, requestCount, 'dial pagination makes no HTTP request');
+  assert.equal(h.requests.length, requestCount, 'local selection and search make no HTTP request');
   assert.equal(h.deviceCalls.length, deviceCount, 'dial navigation requests no location, vibration, permissions or external page');
 }
 async function submitLogin(h) {
@@ -186,16 +191,15 @@ async function submitLogin(h) {
   await form.onsubmit({preventDefault() {}}); await flush();
 }
 
-test('guest and signed-in empty accounts see one add button and decorative holes, with no sample or private records', async () => {
+test('guest and signed-in empty accounts see one add button with no fake people, sample or private records', async () => {
   for (const signed of [false, true]) {
     const h = await harness();
     try {
       if (signed) await h.signed();
       const home = dial(h);
-      assert.match(home.textContent, /누구와 함께할까요/);
+      assert.match(home.textContent, /함께할 사람/);
       assert.equal(home.querySelectorAll('.doori-dial-add[data-action="newSpace"]').length, 1);
       assert.equal(home.querySelectorAll('.doori-dial-contact').length, 0);
-      assert.equal(home.querySelectorAll('.doori-dial-placeholder[aria-hidden="true"]').length, 8);
       assert.equal(h.$('#nav').hidden, true);
       assert.equal(h.$('#right').hidden, true, 'the center add action is not duplicated in the header');
       assert.equal(h.$('#left').getAttribute('aria-label'), '설정');
@@ -267,6 +271,8 @@ test('selecting a person loads only that room and settings returns to a record-f
     assert.equal(h.run('remote.pair'), null); assert.equal(h.run('state.diaries.length'), 0);
     assert.doesNotMatch(h.$('#page').textContent, /비공개일기QA|비공개공간문구QA/);
     h.$('.doori-dial-contact[data-id="'+other.id+'"]').click(); await flush();
+    assert.equal(h.run('remote.pair'), null, 'a side name only centers that person');
+    h.$('.doori-dial-contact.is-current').click(); await flush();
     assert.equal(h.run('remote.pair.id'), other.id);
     h.run("setPage('diary')"); assert.match(h.$('#page').textContent, /다른사람일기QA/);
     assert.doesNotMatch(h.$('#page').textContent, /비공개일기QA/);
@@ -275,31 +281,121 @@ test('selecting a person loads only that room and settings returns to a record-f
   } finally { h.close(); }
 });
 
-test('all nineteen connected people are reachable in pages of eight without HTTP or device side effects', async () => {
-  const spaces = Array.from({length:19},(_,index) => ({id:'room-'+index,partner:{id:'person-'+index,name:index===18?'<img src=x onerror=alert(1)> 긴 이름':'연결된 사람 '+(index+1)}}));
+test('all fifty-two connections can be centered or searched locally, and only the chosen room is requested', async () => {
+  const spaces = Array.from({length:52},(_,index) => ({id:'room-'+index,partner:{id:'person-'+index,name:index===51?'<img src=x onerror=alert(1)> 긴 이름':'연결된 사람 '+(index+1)}}));
   const h = await harness({spaces});
   try {
-    await h.signed(); const seen = [];
-    const baseline = h.persistent(), requestCount = h.requests.length, deviceCount = h.deviceCalls.length;
-    for (let index=0; index<3; index++) {
-      const home = dial(h), contacts = [...home.querySelectorAll('.doori-dial-contact')];
-      assert.equal(contacts.length, index===2?3:8);
-      assert.equal(home.querySelectorAll('.doori-dial-add').length, 1);
-      assert.equal(home.querySelectorAll('.doori-dial-placeholder').length, index===2?5:0);
-      assert.equal(h.$('.doori-dial-page-count').textContent, (index+1)+' / 3');
-      contacts.forEach(button => { seen.push(button.dataset.id); assert.equal(button.tagName,'BUTTON'); assert.equal(button.type,'button'); });
-      if (index<2) { h.$('[data-action="dialPage"][data-id="next"]').click(); await flush(); }
+    await h.signed();
+    assert.equal(dial(h).querySelectorAll('.doori-dial-contact').length,5);
+    assert.equal(h.$('.doori-dial-directory-open').textContent,'전체 52명');
+    const baseline=h.persistent(),requestCount=h.requests.length,deviceCount=h.deviceCalls.length,seen=[];
+    for(let index=0;index<52;index++) {
+      seen.push(h.$('.doori-dial-contact.is-current').dataset.id);
+      h.$('[data-action="dialStep"][data-id="next"]').click();
     }
-    assert.deepEqual(seen, spaces.map(space=>space.id));
-    const escaped = h.$('.doori-dial-contact[data-id="room-18"]');
-    assert.equal(escaped.querySelector('img'), null);
-    assert.equal(escaped.title, spaces[18].partner.name);
-    assert.equal(escaped.getAttribute('aria-label'), spaces[18].partner.name+'님과 둘만의 공간 열기');
-    assert.equal(h.$('[data-action="dialPage"][data-id="next"]').disabled, true);
-    h.$('[data-action="dialPage"][data-id="previous"]').click(); await flush();
-    assert.equal(h.$('.doori-dial-page-count').textContent, '2 / 3');
-    assertNoWrite(h, baseline, requestCount, deviceCount); h.assertNoErrors();
+    await flush(); assert.deepEqual(seen,spaces.map(space=>space.id));
+    assert.equal(h.$('.doori-dial-contact.is-current').dataset.id,spaces[0].id);
+    assert.equal(h.run('remote.pair'),null);
+    h.$('.doori-dial-directory-open').click();
+    const input=h.$('.doori-dial-search input');
+    assert.equal(h.w.document.activeElement,input);
+    assert.equal(h.$('.doori-dial-people').querySelectorAll('.doori-dial-person').length,52);
+    const search=value=>{input.value=value;input.dispatchEvent(new h.w.Event('input',{bubbles:true}));assert.equal(h.w.document.activeElement,input);};
+    search('연결된 사람 50');
+    assert.equal(h.$('.doori-dial-people').querySelectorAll('.doori-dial-person').length,1);
+    assert.equal(h.$('.doori-dial-person').dataset.dialPerson,'room-49');
+    search('없는 이름'); assert(h.$('.doori-dial-empty'));
+    assert.equal(h.$('.doori-dial-people').querySelectorAll('.doori-dial-person').length,0);
+    search('<img');
+    const escaped=h.$('.doori-dial-person');assert.equal(escaped.querySelector('img'),null);
+    assert.equal(escaped.title,spaces[51].partner.name);
+    assert.equal(escaped.querySelector('.doori-dial-person-name').textContent,spaces[51].partner.name);
+    assert.equal(escaped.getAttribute('aria-label'),spaces[51].partner.name+'님과 둘만의 공간 열기');
+    search('');assert.equal(h.$('.doori-dial-people').querySelectorAll('.doori-dial-person').length,52);
+    assertNoWrite(h,baseline,requestCount,deviceCount);
+    search('연결된 사람 50');h.$('.doori-dial-person').click();await flush();
+    assert.equal(h.run('remote.pair.id'),'room-49');
+    const reads=h.requests.filter(item=>item.pathname.endsWith('/doori_spaces')&&item.action==='state');
+    assert.deepEqual(reads.map(item=>item.payload.pair_id),['room-49']);
+    assert.equal(h.requests.filter(item=>['invite','join','accept','request'].includes(item.action)).length,0);
+    await h.run('actions.dial()');await flush();
+    assert.equal(h.$('.doori-dial-contact.is-current').dataset.id,'room-49'); h.assertNoErrors();
   } finally { h.close(); }
+});
+
+test('horizontal swipes move the arc, vertical pans and cancelled gestures do nothing, and swipe clicks cannot open a room', async () => {
+  const spaces=Array.from({length:12},(_,index)=>({id:'room-'+index,partner:{id:'person-'+index,name:'사람 '+index}}));
+  const h=await harness({spaces});
+  const pointer=(target,type,x,y)=>{
+    const event=new h.w.Event(type,{bubbles:true,cancelable:true});
+    Object.assign(event,{pointerId:1,isPrimary:true,button:0,clientX:x,clientY:y});target.dispatchEvent(event);return event;
+  };
+  try {
+    await h.signed();const baseline=h.persistent(),requestCount=h.requests.length,deviceCount=h.deviceCalls.length;
+    let wheel=h.$('.doori-dial-wheel');pointer(wheel,'pointerdown',180,100);pointer(wheel,'pointerup',190,180);
+    assert.equal(h.$('.is-current[data-id]').dataset.id,'room-0');
+    pointer(wheel,'pointerdown',180,100);pointer(wheel,'pointercancel',100,100);pointer(wheel,'pointerup',90,100);
+    assert.equal(h.$('.is-current[data-id]').dataset.id,'room-0');
+    pointer(wheel,'pointerdown',180,100);pointer(wheel,'pointerup',90,105);
+    assert.equal(h.$('.is-current[data-id]').dataset.id,'room-1');
+    const syntheticClick=new h.w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1});
+    h.$('.doori-dial-contact.is-current').dispatchEvent(syntheticClick);assert.equal(syntheticClick.defaultPrevented,true);
+    assert.equal(h.run('remote.pair'),null);
+    wheel=h.$('.doori-dial-wheel');pointer(wheel,'pointerdown',90,100);pointer(wheel,'pointerup',180,100);
+    assert.equal(h.$('.is-current[data-id]').dataset.id,'room-0');
+    h.$('[data-action="dialStep"][data-id="previous"]').click();
+    assert.equal(h.$('.is-current[data-id]').dataset.id,'room-11');
+    await flush();assertNoWrite(h,baseline,requestCount,deviceCount);h.assertNoErrors();
+  } finally {h.close();}
+});
+
+test('only successful explicit selections become the eight recent rooms, without storing names or records', async () => {
+  const spaces=Array.from({length:12},(_,index)=>({id:'room-'+index,partner:{id:'person-'+index,name:'사람 '+index}}));
+  const h=await harness({spaces});
+  try {
+    await h.signed();h.failSelection(true);
+    await h.run('actions.openSpace("room-9")');await flush();
+    assert.equal(h.w.sessionStorage.getItem('doori.dial.recent.v1:'+user.id),null);
+    h.failSelection(false);
+    for(let index=0;index<10;index++) {
+      await h.run('actions.openSpace('+JSON.stringify('room-'+index)+')');
+      await h.run('actions.dial()');
+    }
+    await flush();
+    const saved=JSON.parse(h.w.sessionStorage.getItem('doori.dial.recent.v1:'+user.id));
+    assert.deepEqual(saved,{user:user.id,ids:['room-9','room-8','room-7','room-6','room-5','room-4','room-3','room-2']});
+    assert.equal(h.$('.is-current[data-id]').dataset.id,'room-9');
+    const ordered=JSON.parse(h.run('JSON.stringify(dooriDialContacts(dooriDialSpaces()).map(space=>space.id))'));
+    assert.deepEqual(ordered,[...saved.ids,'room-0','room-1','room-10','room-11']);
+    h.w.sessionStorage.setItem('doori.dial.recent.v1:'+user.id,JSON.stringify({user:user.id,ids:['foreign-room','room-10']}));
+    const filtered=JSON.parse(h.run('JSON.stringify(dooriDialContacts(dooriDialSpaces()).map(space=>space.id))'));
+    assert.equal(filtered[0],'room-10');assert(!filtered.includes('foreign-room'));h.assertNoErrors();
+  } finally {h.close();}
+});
+
+test('account changes isolate recent rooms and invalidate the previous directory handlers', async () => {
+  const spaces=Array.from({length:12},(_,index)=>({id:'a-room-'+index,partner:{id:'a-person-'+index,name:'이전 계정 사람 '+index}}));
+  const other={id:'00000000-0000-4000-8000-000000000005',name:'다른 계정'};
+  const otherSpaces=Array.from({length:12},(_,index)=>({id:'b-room-'+index,partner:{id:'b-person-'+index,name:'현재 계정 사람 '+index}}));
+  const h=await harness({spaces});
+  try {
+    await h.signed();await h.run('actions.openSpace("a-room-10")');await h.run('actions.dial()');await flush();
+    const stored=h.w.sessionStorage.getItem('doori.dial.recent.v1:'+user.id);assert(stored);
+    h.$('.doori-dial-directory-open').click();
+    const oldInput=h.$('.doori-dial-search input'),oldHandler=oldInput.oninput,oldChoice=h.$('.doori-dial-person');
+    h.changeActor(other,otherSpaces);await h.signed();
+    const requestCount=h.requests.length;
+    oldInput.value='이전';oldHandler();oldChoice.click();await flush();
+    assert.equal(h.requests.length,requestCount);assert.equal(h.run('remote.pair'),null);
+    assert.equal(h.w.sessionStorage.getItem('doori.dial.recent.v1:'+other.id),null);
+    assert.equal(h.w.sessionStorage.getItem('doori.dial.recent.v1:'+user.id),stored);
+    assert.equal(h.$('.is-current[data-id]').dataset.id,'b-room-0');
+    assert.doesNotMatch(h.$('#page').textContent,/이전 계정 사람/);
+    h.$('.doori-dial-directory-open').click();
+    assert.equal(h.$('.doori-dial-people').querySelectorAll('.doori-dial-person').length,12);
+    assert.doesNotMatch(h.$('.doori-dial-people').textContent,/이전 계정 사람/);
+    h.assertNoErrors();
+  } finally {h.close();}
 });
 
 test('a delayed room selection acknowledges the click immediately and blocks duplicate actions', async () => {

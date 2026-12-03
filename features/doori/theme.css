@@ -395,33 +395,3 @@ header.doori-space-header { grid-template-columns: 58px minmax(0,1fr) 44px; min-
   .doori-space-heading { gap: 6px; }
   .doori-room-hero .pair { gap: 9px; }
 }
-
-/* The first space is visible directly on the empty home. */
-.doori-first-intro { padding: 6px 2px 16px; }
-.doori-first-intro h2 { margin: 0; font-size: 23px; line-height: 1.45; letter-spacing: -.05em; overflow-wrap: anywhere; }
-#dooriFirstSpaceCanvas { min-width: 0; }
-#dooriFirstSpaceCanvas .doori-room-hero { padding: 18px 12px 16px; }
-#dooriFirstSpaceCanvas .doori-room-hero .pair { margin: 11px 0 13px; }
-#dooriFirstSpaceCanvas .doori-room-motto { margin: 9px 0 0; }
-#dooriFirstSpaceCanvas .paper:last-child { margin-bottom: 0; }
-#dooriFirstSpaceCanvas .tiles { gap: 8px; }
-#dooriFirstSpaceCanvas .tile { height: 88px; }
-.doori-first-invite { margin-top: 15px; margin-bottom: 8px; }
-.doori-first-back { min-height: 44px; margin-bottom: 14px; }
-.doori-first-page-title { margin: 0 0 15px; font-size: 20px; line-height: 1.45; overflow-wrap: anywhere; }
-.doori-first-date { margin: 0 0 13px; color: var(--muted); font-size: 13px; }
-.doori-first-empty { padding: 30px 17px; text-align: center; }
-.doori-first-empty-icon { margin-bottom: 13px; color: var(--rose); }
-.doori-first-empty-icon .svg { width: 36px; height: 36px; }
-.doori-first-empty h3, .doori-first-empty h4 { margin: 0; font-size: 16px; line-height: 1.5; }
-.doori-first-empty p { color: var(--muted); font-size: 13px; }
-.doori-first-calendar .day { display: grid; place-items: center; }
-.doori-first-status { display: inline-block; padding: 5px 10px; border-radius: 20px; background: var(--surface-soft); color: var(--muted); }
-.doori-first-heart { margin: 15px auto 8px; color: #a56873; }
-.doori-first-heart .svg { width: 76px; height: 76px; fill: var(--rose-wash); stroke-width: 1.2; }
-.doori-first-budget { margin: 14px 0 0; padding-top: 13px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
-@media (max-width:360px) {
-  .doori-first-intro h2 { font-size: 21px; }
-  #dooriFirstSpaceCanvas .tile { height: 82px; }
-  #dooriFirstSpaceCanvas .tile .svg { width: 30px; height: 30px; }
-}
