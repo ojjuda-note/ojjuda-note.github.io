@@ -1,0 +1,77 @@
+{
+  "updatedAt": "2026-11-29",
+  "cycle": 2,
+  "slot": 53,
+  "sourceName": "군산시 문화관광 · 2026년 군산시 모범음식점 지정 현황(53개소)",
+  "sourceUrls": [
+    "https://www.gunsan.go.kr/tour/m2554"
+  ],
+  "sourceScope": "공식 명단 52·53번 상호·도로명주소·모범음식점 지정 현황 확인. 이레식당은 호수 미기재로 다른 호수의 음식점과 구별. 군산아나고 메뉴는 명확한 아나고구이만 수록.",
+  "completeRegionalCollection": false,
+  "currentOperatingStatusChecked": false,
+  "coordinatePolicy": "정확한 수치 좌표 미확인으로 null 유지.",
+  "restaurants": [
+    {
+      "id": "local-jeonbuk-c2s53-gunsan-anago",
+      "name": "군산아나고",
+      "address": "전북특별자치도 군산시 강변로 1, 2동(금암동)",
+      "menu": [
+        "아나고구이"
+      ],
+      "category": "한식",
+      "region": "전북",
+      "district": "군산시",
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "군산시 모범음식점 지정 현황",
+          "year": 2026,
+          "yearType": "listing",
+          "sourceUrl": "https://www.gunsan.go.kr/tour/m2554",
+          "sourceName": "군산시 문화관광 · 2026년 군산시 모범음식점 지정 현황",
+          "verifiedAt": "2026-11-29",
+          "sourceAsOf": "2026",
+          "status": "official_municipal_model_restaurant",
+          "selectionCriteria": "군산시 2026년 모범음식점 지정 현황 수록. 별도 미식가이드 선정 및 현재 영업 여부는 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.gunsan.go.kr/tour/m2554",
+      "addressSourceCheckedAt": "2026-11-29",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-jeonbuk-c2s53-gunsan-ire-sikdang",
+      "name": "이레식당",
+      "address": "전북특별자치도 군산시 성산면 철새로 31",
+      "menu": [
+        "양푼갈비",
+        "물메기탕",
+        "아귀탕"
+      ],
+      "category": "한식",
+      "region": "전북",
+      "district": "군산시",
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "군산시 모범음식점 지정 현황",
+          "year": 2026,
+          "yearType": "listing",
+          "sourceUrl": "https://www.gunsan.go.kr/tour/m2554",
+          "sourceName": "군산시 문화관광 · 2026년 군산시 모범음식점 지정 현황",
+          "verifiedAt": "2026-11-29",
+          "sourceAsOf": "2026",
+          "status": "official_municipal_model_restaurant",
+          "selectionCriteria": "군산시 2026년 모범음식점 지정 현황 수록. 별도 미식가이드 선정 및 현재 영업 여부는 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.gunsan.go.kr/tour/m2554",
+      "addressSourceCheckedAt": "2026-11-29",
+      "addressCurrentOperatingStatus": "unverified"
+    }
+  ]
+}
