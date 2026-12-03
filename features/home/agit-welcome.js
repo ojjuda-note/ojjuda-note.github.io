@@ -12,6 +12,12 @@
   const MAX_PENDING = 12;
   let active = null;
   let openDialog = null;
+  let openGameGreeting = false;
+
+  function communityOnly() {
+    return root.OjjudaPlayScope?.active === true ||
+      root.document?.documentElement?.dataset?.playStoreAgit === 'true';
+  }
 
   function koreaDay(now = new Date()) {
     return new Date(new Date(now).getTime() + KST).toISOString().slice(0, 10);
@@ -294,7 +300,7 @@
     const today = context.today, seed = context.seed || 'guest';
     const common = { today, seed, nickname: context.nickname };
     if (context.birthMonthDay === today.slice(5)) return greetingFor('birthday', common);
-    const pending = state.pending.filter(event => !state.consumed.includes(event.id) &&
+    const pending = context.communityOnly ? [] : state.pending.filter(event => !state.consumed.includes(event.id) &&
       dayNumber(today) - dayNumber(event.day) >= 0 && dayNumber(today) - dayNumber(event.day) <= 14);
     pending.sort((a, b) => Number(b.type === 'rank_overtaken') - Number(a.type === 'rank_overtaken'));
     if (pending.length) return greetingFor(pending[0].type, { ...common, game: pending[0].game, eventId: pending[0].id });
@@ -359,8 +365,10 @@
     if (openDialog?.open) openDialog.close();
     else openDialog?.remove();
     openDialog = null;
+    openGameGreeting = false;
   }
   function draw(greeting, session, previewOnly = false) {
+    if (communityOnly() && ['rank_overtaken', 'new_record'].includes(greeting.type)) return false;
     if (openDialog || typeof document.createElement('dialog').showModal !== 'function') return false;
     const dialog = document.createElement('dialog');
     dialog.className = 'agit-welcome-dialog';
@@ -383,13 +391,17 @@
     next.textContent = previewOnly ? '미리보기 닫기' : destination === 'arcade' ? '오락실 가기 ↗' : '공원 산책하기 ↗';
     dialog.querySelector('.agit-welcome-close').addEventListener('click', close);
     dialog.querySelector('.agit-welcome-okay').addEventListener('click', close);
-    next.addEventListener('click', () => { close(); if (!previewOnly && isCurrent(session)) session.navigate?.(destination); });
+    next.addEventListener('click', () => {
+      close();
+      if (!previewOnly && isCurrent(session) && !(communityOnly() && destination === 'arcade')) session.navigate?.(destination);
+    });
     if (previewOnly) dialog.querySelector('.agit-welcome-note').textContent = '관리자 미리보기 · 방문 횟수에는 영향을 주지 않아요.';
     dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
-    dialog.addEventListener('close', () => { dialog.remove(); if (openDialog === dialog) openDialog = null; });
+    dialog.addEventListener('close', () => { dialog.remove(); if (openDialog === dialog) { openDialog = null; openGameGreeting = false; } });
     document.body.append(dialog);
     try { dialog.showModal(); } catch { dialog.remove(); return false; }
     openDialog = dialog;
+    openGameGreeting = ['rank_overtaken', 'new_record'].includes(greeting.type);
     dialog.querySelector('.agit-welcome-okay').focus({ preventScroll: true });
     return true;
   }
@@ -478,11 +490,11 @@
       } catch {} // Birthdays are optional; no identity is stored in the browser.
       if (!isCurrent(session)) return;
       const month = monthForRanking();
-      const ids = session.state.championMonth === month ? Object.keys(session.state.champions) : [];
+      const ids = !communityOnly() && session.state.championMonth === month ? Object.keys(session.state.champions) : [];
       if (ids.length) {
         try {
           const result = await client.rpc('community_game_monthly_leaders', { p_games: ids });
-          if (isCurrent(session) && !result.error && observeLeaders(session.state, result.data, month, today)) persist(session);
+          if (isCurrent(session) && !communityOnly() && !result.error && observeLeaders(session.state, result.data, month, today)) persist(session);
         } catch {}
       }
     }
@@ -491,7 +503,7 @@
     const greeting = selectGreeting(session.state, info, {
       today, seed: session.owner, nickname: session.nickname, birthMonthDay,
       events, holidayName: root.OjjudaThemes?.catalog?.[events[0]]?.name,
-      hour: koreaHour()
+      hour: koreaHour(), communityOnly: communityOnly()
     });
     // Other account dialogs and launched games take precedence over the hello.
     for (let attempts = 0; attempts < 180 && isCurrent(session); attempts++) {
@@ -548,6 +560,7 @@
     active = null;
   }
   async function onGameRecord(event) {
+    if (communityOnly()) return;
     const session = active, detail = event.detail || {};
     const game = detail.game, client = session?.client;
     if (!session?.member || !client || !VALID_GAME.test(game || '') ||
@@ -558,7 +571,7 @@
         client.rpc('community_game_monthly_ranking', { p_game: game }),
         client.rpc('community_game_monthly_leaders', { p_games: [game] })
       ]);
-      if (!isCurrent(session)) return;
+      if (!isCurrent(session) || communityOnly()) return;
       let changed = false;
       if (!personal.error) changed = observePersonalRecord(session.state, game, personal.data, month, today) || changed;
       if (!leaders.error) changed = observeLeaders(session.state, leaders.data, month, today) || changed;
@@ -566,6 +579,7 @@
     } catch {}
   }
   function onLeadersLoaded(event) {
+    if (communityOnly()) return;
     const session = active, detail = event.detail || {};
     if (!session?.member || detail.owner !== session.owner || !isCurrent(session)) return;
     const month = detail.month;
@@ -574,6 +588,9 @@
   }
   root.addEventListener?.('ojjuda:game-record-saved', event => { void onGameRecord(event); });
   root.addEventListener?.('ojjuda:leaders-loaded', onLeadersLoaded);
+  root.addEventListener?.('pageshow', () => {
+    if (communityOnly() && openGameGreeting) close();
+  });
   root.OjjudaAgitWelcome = { enter, revoke, close, isOpen: () => !!openDialog, koreaDay, koreaHour,
     cleanState, mergeStates, visit, chooseGreeting: selectGreeting, observeLeaders, observePersonalRecord,
     addPending, monthForRanking, isBlocked: blocked, previewCatalog, preview };
