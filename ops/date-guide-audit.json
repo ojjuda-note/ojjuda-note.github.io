@@ -857,6 +857,96 @@
         "sourceLayout": "passed",
         "diffWhitespace": "passed"
       }
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "one-hour-research-batch",
+      "batch": 8,
+      "reviewedAt": "2026-12-03T09:33:07.202237+00:00",
+      "result": "reviewed",
+      "scope": "차·한옥 카페2곳, 공원·계곡 산책3곳, 루지·부채 체험2곳 추가와 호반·방조제 코스 관람정보 보강",
+      "newPlaces": 4,
+      "newWalks": 3,
+      "newDrives": 0,
+      "updatedPlaces": 1,
+      "updatedWalks": 1,
+      "updatedDrives": 2,
+      "addedIds": [
+        "date-maeam-tea-hadong",
+        "date-inju-hanok-asan",
+        "date-gyeongju-luge-world",
+        "date-jeonju-fan-culture",
+        "official:daejeon-seongdusan-park",
+        "official:daejeon-sinseong-park",
+        "official:ulsan-jakgwae-stream"
+      ],
+      "updatedIds": [
+        "date-jeonju-fan-culture",
+        "official:ulsan-jakgwae-stream",
+        "drive-jecheon-cheongpung-lake",
+        "drive-saemangeum-seawall"
+      ],
+      "sources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a0a692be-04dc-43d6-a79f-7e13f3c2c013",
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=96be7753-3ddf-487a-9dfb-55b6fa8538bd",
+        "https://tour.chungnam.go.kr/prog/rst/kor/sub02_03_02/view.do?rstNo=346",
+        "https://www.injucompany.co.kr/hanok",
+        "https://daejeontour.co.kr/work_djt/20?page=3",
+        "https://www.data.go.kr/data/15012890/standard.do",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=45f958f9-1449-4e3b-9eef-6ebd36e72e15",
+        "https://gyeongju-luge.kr/Usagefee",
+        "https://gyeongju-luge.kr/InformationUse",
+        "https://gyeongju-luge.kr/Operatinghours",
+        "https://gyeongju-luge.kr/Location",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c5bac605-9b5d-40c8-814e-d7d0a84c6daa",
+        "https://hanok.jeonju.go.kr/contents/list",
+        "https://hanok.jeonju.go.kr/contents/facility",
+        "https://hanok.jeonju.go.kr/contents/parking",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=09de7c4f-2f22-4391-986e-a12305402ab3",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=62bccbd0-9fe1-4289-b442-114fcaab2d12",
+        "https://tour.jecheon.go.kr/tour/base/tour/contents/view?clturCntntsNo=10",
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=22e3bc52-dfab-4259-94e4-480074ffd4cb",
+        "https://virtualsmg.go.kr/saemangeum/offline?ctTab=2",
+        "https://www.buan.go.kr/tour/board/view.buan?boardId=BBS_0000241&dataSid=309117&menuCd=DOM_000000208001000000",
+        "https://tour.ulju.ulsan.kr/bulgogi/contents.do?mId=0402000000"
+      ],
+      "rejectedCandidates": [
+        {
+          "name": "운정호수공원",
+          "reason": "등록된 축제 행사장과 겹쳐 신규 데이트 장소에서 제외"
+        },
+        {
+          "name": "풍뉴가",
+          "reason": "공식 공개 상세 표시 상태가 유효하지 않고 현재 상호·운영자 교차 확인 전이라 보류"
+        }
+      ],
+      "notes": [
+        "대전 공원은 공공데이터포털의 공원별 공식 좌표를 확인했으며 다른 기관 위치를 대신 사용하지 않음.",
+        "작괘천 일반 산책과 야영장 구간의 일몰 후 통제를 구분.",
+        "경주루지 다회권은 두 사람이 나눠 쓰는 권종이 아니며 각자 구매 조건을 안내.",
+        "부채문화관은 개인 체험과 단체 사전예약을 구분하고 전주시 요금·주차·셔틀 안내를 대조."
+      ],
+      "visibleTotal": 118,
+      "visibleCounts": {
+        "cafe": 40,
+        "walk": 40,
+        "drive": 12,
+        "unique": 26
+      },
+      "validation": {
+        "catalog": "passed",
+        "crossCatalogExcluded": 2,
+        "dateGuideTests": {
+          "passed": 54,
+          "failed": 0
+        },
+        "dooriModelTests": {
+          "passed": 45,
+          "failed": 0
+        },
+        "sourceLayout": "passed",
+        "diffWhitespace": "passed"
+      }
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-03",
-  "coverageNote": "17개 시도의 카페와 상설 전시·체험 공간 62곳을 공식 관광·운영기관 자료로 확인했어요. 기존 맛집·축제 등록 장소와 이름·지역·주소를 대조해 겹치는 곳은 제외했어요. 좌표는 공식 관광 안내의 대표 위치이며, 입구나 주차장 위치와 다를 수 있어요. 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
+  "coverageNote": "17개 시도의 카페와 상설 전시·체험 공간 66곳을 공식 관광·운영기관 자료로 확인했어요. 기존 맛집·축제 등록 장소와 이름·지역·주소를 대조해 겹치는 곳은 제외했어요. 좌표는 공식 관광 안내의 대표 위치이며, 입구나 주차장 위치와 다를 수 있어요. 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -3122,6 +3122,237 @@
           "sourceUrl": "https://korean.visitseoul.net/restaurants/%EB%82%98%EB%AC%B4%EC%82%AC%EC%9D%B4%EB%A1%9C/KOP014115",
           "sourceCheckedAt": "2026-12-03"
         }
+      ]
+    },
+    {
+      "id": "date-maeam-tea-hadong",
+      "name": "매암제다원",
+      "category": "cafe",
+      "region": "경남",
+      "city": "하동군",
+      "address": "경상남도 하동군 악양면 악양서로 346-1",
+      "lat": 35.1611129122583,
+      "lng": 127.70936716946,
+      "summary": "평지에 펼쳐진 차밭을 바라보며 직접 차를 우려 마실 수 있는 다원이에요. 다기와 차 관련 유물을 전시하는 매암차박물관도 함께 둘러볼 수 있어요.",
+      "tags": [
+        "차밭",
+        "전통차",
+        "박물관"
+      ],
+      "indoor": null,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "한국관광공사의 2026년 10월 여행기사는 녹차 8,000원으로 안내해요. 음료 주문 후 박물관도 관람할 수 있으며 현재 메뉴 가격과 이용 조건은 현장에서 확인해 주세요.",
+      "accessNote": "음료 주문 후 매암차박물관을 함께 관람할 수 있는 곳으로 안내돼 있어요. 차밭과 야외 공간을 둘러볼 때는 방문일 날씨를 확인해 주세요.",
+      "parkingNote": "주차가 가능한 곳으로 안내돼 있어요. 주차요금과 주차장 위치는 방문 전에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "10:00~18:00이며 매주 월요일 쉬는 것으로 안내돼 있어요.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a0a692be-04dc-43d6-a79f-7e13f3c2c013",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a0a692be-04dc-43d6-a79f-7e13f3c2c013",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a0a692be-04dc-43d6-a79f-7e13f3c2c013",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "a0a692be-04dc-43d6-a79f-7e13f3c2c013",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a0a692be-04dc-43d6-a79f-7e13f3c2c013",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=96be7753-3ddf-487a-9dfb-55b6fa8538bd"
+      ]
+    },
+    {
+      "id": "date-inju-hanok-asan",
+      "name": "인주카페 한옥점",
+      "category": "cafe",
+      "region": "충남",
+      "city": "아산시",
+      "address": "충청남도 아산시 인주면 아산만로 1608",
+      "lat": 36.8674972216,
+      "lng": 126.8748331725,
+      "summary": "여러 한옥 별관과 누각을 갖춘 베이커리 카페예요. 직접 볶은 커피와 지역 농산물을 활용한 빵을 즐기며 한옥 공간을 둘러볼 수 있어요.",
+      "tags": [
+        "한옥",
+        "베이커리",
+        "마당"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "단체 이용은 가능하지만 좌석 예약 방식은 확인되지 않았어요. 반려동물은 야외·별관에서 동반 가능한 것으로 안내되니 방문 전 세부 조건을 확인해 주세요.",
+      "priceNote": "커피·빵의 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "인주면 아산만로 1608의 한옥 본점이에요. 건물이 여러 동으로 나뉘어 있으니 이용할 별관과 좌석의 이동 경로를 현장에서 확인해 주세요.",
+      "parkingNote": "운영자 안내상 약 100대 규모의 무료 주차 공간이 있어요. 이는 시설 규모 안내이며 당일 빈자리는 현장에서 확인해 주세요.",
+      "parkingStatus": "available",
+      "parkingSourceUrl": "https://www.injucompany.co.kr/hanok",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "scheduleNote": "매일 10:00~22:00, 마지막 주문은 21:00으로 안내돼 있어요. 임시 휴무는 방문 전에 공식 매장 안내를 확인해 주세요.",
+      "website": "https://www.injucompany.co.kr/hanok",
+      "sourceUrl": "https://tour.chungnam.go.kr/prog/rst/kor/sub02_03_02/view.do?rstNo=346",
+      "sourceName": "충청남도 충남관광",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://tour.chungnam.go.kr/prog/rst/kor/sub02_03_02/view.do?rstNo=346",
+        "method": "official-page-map-fields",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "responseFields": [
+          "mapY",
+          "mapX"
+        ]
+      },
+      "verificationSources": [
+        "https://tour.chungnam.go.kr/prog/rst/kor/sub02_03_02/view.do?rstNo=346",
+        "https://www.injucompany.co.kr/hanok"
+      ]
+    },
+    {
+      "id": "date-gyeongju-luge-world",
+      "name": "경주루지월드",
+      "category": "unique",
+      "region": "경북",
+      "city": "경주시",
+      "address": "경상북도 경주시 천북남로 16",
+      "lat": 35.84432495655693,
+      "lng": 129.28902354199403,
+      "summary": "보문관광단지에서 리프트를 타고 올라가 경사진 트랙을 루지로 내려오는 야외 체험이에요. 두 사람이 각각 루지를 타고 즐긴 뒤 전망대에서 보문호 풍경도 볼 수 있어요.",
+      "tags": [
+        "루지",
+        "야외체험",
+        "레포츠",
+        "보문관광단지"
+      ],
+      "indoor": false,
+      "suggestedStayMinutes": 120,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용시간과 다를 수 있어요.",
+      "sourceUrl": "https://gyeongju-luge.kr/Usagefee",
+      "sourceName": "경주루지월드 공식 안내·한국관광공사",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "경상북도문화관광공사",
+          "station": "경상북도문화관광공사",
+          "lines": [
+            "10",
+            "11",
+            "16",
+            "18",
+            "100-1",
+            "150-1",
+            "700"
+          ],
+          "walkMinutes": 3,
+          "note": "운영자 오시는 길에 안내된 하차 정류장이에요. 방문일의 실제 노선과 배차는 교통 안내에서 확인해 주세요.",
+          "sourceUrl": "https://gyeongju-luge.kr/Location",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c5bac605-9b5d-40c8-814e-d7d0a84c6daa",
+        "method": "official-map",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 시설 대표 위치예요. 현장의 입구와 매표·체험장 안내를 따라 주세요.",
+        "request": {
+          "url": "https://korean.visitkorea.or.kr/call",
+          "method": "POST",
+          "cmd": "TOUR_CONTENT_BODY_DETAIL",
+          "cotId": "c5bac605-9b5d-40c8-814e-d7d0a84c6daa"
+        },
+        "evidenceFields": [
+          "body.detail.mapY (latitude)",
+          "body.detail.mapX (longitude)",
+          "body.detail.contentStatus=2"
+        ]
+      },
+      "reservation": "recommended",
+      "bookingNote": "공식 홈페이지의 예매하기에서 구매할 수 있어요. 온라인 구매는 방문 1시간 전에 완료해 주세요. 1회권은 매표소에서만 판매하며, 2회 이상 이용권도 두 사람이 나눠 쓸 수 없어 각자 티켓이 필요해요.",
+      "priceNote": "1인 기준 루지 1회 18,000원, 루지+리프트 2회 27,000원·3회 33,000원·5회 38,000원이에요. 할인·패키지는 구매 화면의 적용 조건을 확인해 주세요.",
+      "scheduleNote": "상시 운영 안내는 09:30~20:00, 연중무휴예요. 계절·기상에 따라 운영과 야간 개장이 달라질 수 있고, 횟수별 발권 마감도 다르므로 당일 시간을 확인해 주세요.",
+      "accessNote": "일반 단독 탑승은 10세 이상·키 125cm 이상이며 현장 안전요원이 탑승 가능 여부를 판단해요. 성인 두 명이 한 대에 함께 타는 방식은 아니에요. 경상북도문화관광공사 버스 정류장에서 도보 약 3분으로 안내돼 있어요.",
+      "parkingStatus": "available",
+      "parkingNote": "운영자 안내에 주차장 4시간 무료 이용으로 표시돼 있어요. 초과 요금과 차량 등록 방식은 현장에 확인해 주세요.",
+      "parkingSourceUrl": "https://gyeongju-luge.kr/Usagefee",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "website": "https://gyeongju-luge.kr/",
+      "verificationSources": [
+        "https://gyeongju-luge.kr/Usagefee",
+        "https://gyeongju-luge.kr/InformationUse",
+        "https://gyeongju-luge.kr/Operatinghours",
+        "https://gyeongju-luge.kr/Location",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c5bac605-9b5d-40c8-814e-d7d0a84c6daa"
+      ]
+    },
+    {
+      "id": "date-jeonju-fan-culture",
+      "name": "전주부채문화관",
+      "category": "unique",
+      "region": "전북",
+      "city": "전주시",
+      "address": "전북특별자치도 전주시 완산구 경기전길 93 (풍남동3가)",
+      "lat": 35.815421700886404,
+      "lng": 127.1516378451258,
+      "summary": "한옥 안에서 전주 부채의 전시를 보고 자신만의 그림과 색을 담은 부채를 만드는 곳이에요. 둘이 나란히 앉아 서로에게 줄 부채를 꾸미는 시간을 계획해 보세요.",
+      "tags": [
+        "부채만들기",
+        "전통공예",
+        "실내체험",
+        "한옥마을"
+      ],
+      "indoor": true,
+      "suggestedStayMinutes": 90,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용시간과 다를 수 있어요.",
+      "sourceUrl": "https://hanok.jeonju.go.kr/contents/list",
+      "sourceName": "전주시 전주한옥마을·한국관광공사",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "transitAccess": [],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=09de7c4f-2f22-4391-986e-a12305402ab3",
+        "method": "official-map",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 시설 대표 위치예요. 현장의 입구와 매표·체험장 안내를 따라 주세요.",
+        "request": {
+          "url": "https://korean.visitkorea.or.kr/call",
+          "method": "POST",
+          "cmd": "TOUR_CONTENT_BODY_DETAIL",
+          "cotId": "09de7c4f-2f22-4391-986e-a12305402ab3"
+        },
+        "evidenceFields": [
+          "body.detail.mapY (latitude)",
+          "body.detail.mapX (longitude)",
+          "body.detail.contentStatus=2"
+        ]
+      },
+      "reservation": "walk-in",
+      "bookingNote": "전주시 안내상 개인 체험이 가능하고 단체는 사전 예약 대상이에요. 두 사람이 가능한 체험 종류와 시작 시간은 063-231-1774로 확인해 주세요. 시 안내 체험 소요시간은 약 60분이에요.",
+      "priceNote": "전주시 체험 목록은 부채 만들기 7,000~11,000원으로 안내해요. 선택한 부채와 프로그램의 최종 금액을 접수할 때 확인해 주세요.",
+      "scheduleNote": "상설 선면화 그리기는 화~일 10:00~17:00, 단선부채 만들기는 토~일 10:00~17:00 안내예요. 월요일·1월 1일·설과 추석 당일은 휴관해요. 관람 종료시각은 공식 안내 간 차이가 있어 체험과 함께 확인해 주세요.",
+      "accessNote": "전주한옥마을 경기전길의 실내 전시·체험 공간이에요. 문화관 자체 주차는 불가해요. 제4공영주차장에서는 오목대 셔틀버스 승강장으로 가는 셔틀을 이용할 수 있으며 요일별 운행시간을 확인해 주세요.",
+      "parkingStatus": "unavailable",
+      "parkingNote": "관광공사 안내상 자체 주차는 불가능해요. 주변 한옥마을 1·2·3 공영주차장은 기본 30분 1,200원, 이후 15분당 600원, 하루 최대 14,400원으로 전주시가 안내해요.",
+      "parkingSourceUrl": "https://hanok.jeonju.go.kr/contents/parking",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "website": "https://blog.naver.com/jeonjufan",
+      "verificationSources": [
+        "https://hanok.jeonju.go.kr/contents/list",
+        "https://hanok.jeonju.go.kr/contents/facility",
+        "https://hanok.jeonju.go.kr/contents/parking",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=09de7c4f-2f22-4391-986e-a12305402ab3",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=62bccbd0-9fe1-4289-b442-114fcaab2d12"
       ]
     }
   ]
