@@ -760,3 +760,22 @@ test('explicit membership and adult access refusals retain their account guidanc
  const detail=await rankingFailureFixture(t,{game:'photo_ttang',query:'?game=photo_ttang',error});
  assert.equal(detail.querySelector('#ranking-status').textContent,'회원 로그인 또는 성인 인증이 필요한 게임이에요. 아지트에서 확인해 주세요.');
 });
+
+test('a failed ranking read replaces the loading period and can be retried', async t => {
+ const dom=new JSDOM(page,{url:'https://ojjuda.kr/features/arcade/monthly-ranking.html?game=runner',runScripts:'outside-only'});
+ t.after(()=>dom.window.close());
+ const w=dom.window;
+ w.AbortSignal=AbortSignal;
+ w.OJJUDA_CONFIG={supabaseUrl:'https://fixture.invalid',supabaseKey:'fixture'};
+ let available=false;
+ w.supabase={createClient:()=>({auth:memberAuth,rpc:name=>({abortSignal:async()=>available&&name==='community_game_monthly_personal'
+   ?{data:{month:'2026-12',leaders:[]}}:{error:{message:'unavailable'}}})})};
+ w.eval(viewer);await new Promise(resolve=>setImmediate(resolve));
+ const get=id=>w.document.getElementById(id);
+ assert.match(get('ranking-status').textContent,/불러오지 못했어요/);
+ assert.match(get('ranking-period').textContent,/^\d{4}년 \d{1,2}월$/);
+ assert.equal(get('ranking-refresh').disabled,false);
+ available=true;get('ranking-refresh').click();await new Promise(resolve=>setImmediate(resolve));
+ assert.match(get('ranking-status').textContent,/아직 이번 달 기록이 없어요/);
+ assert.equal(get('ranking-period').textContent,'2026년 12월');
+});

@@ -13,6 +13,7 @@
   let active = null;
   let openDialog = null;
   let openGameGreeting = false;
+  let guestInvitationFinished = false;
 
   function communityOnly() {
     return root.OjjudaPlayScope?.active === true ||
@@ -429,14 +430,14 @@
     dialog.querySelector('.agit-welcome-close').addEventListener('click', close);
     dialog.querySelector('.agit-welcome-next').addEventListener('click', close);
     dialog.querySelector('.agit-welcome-login').addEventListener('click', () => {
-      if (!previewOnly && isCurrent(session)) { root.location.assign('/?auth=login&next=world'); return; }
+      if (!previewOnly && isCurrent(session)) { root.location.assign('/?auth=login&next=world&from=agit'); return; }
       close();
     });
     dialog.querySelector('.agit-welcome-okay').addEventListener('click', () => {
       if (!previewOnly && isCurrent(session)) {
         // Keep the overlay open until departure: closing it triggers World Back
         // and can cancel the navigation before the signup page has loaded.
-        root.location.assign('/?auth=signup&next=world');
+        root.location.assign('/?auth=signup&next=world&from=agit');
         return;
       }
       close();
@@ -518,12 +519,22 @@
       await new Promise(resolve => setTimeout(resolve, 500));
     }
   }
+  function respectGuestAction(event) {
+    // The shell can accept a tap before the asynchronous identity check calls
+    // enter(). A real action on the guest home takes precedence over a prompt.
+    if (guestInvitationFinished || active?.member || !event.target?.closest?.('#app .shell')) return;
+    if (document.querySelector('.agit-guest-hero')) guestInvitationFinished = true;
+  }
   async function greetGuest(session) {
-    for (let attempts = 0; attempts < 180 && isCurrent(session); attempts++) {
-      if (!blocked()) {
-        await new Promise(resolve => setTimeout(resolve, 450));
-        if (!blocked() && isCurrent(session)) { drawJoin(session); return; }
+    // Cancelling sign-in returns focus to the chosen action on the public home.
+    if (['#agit-entry-login', '#agit-entry-signup'].includes(root.location?.hash)) return;
+    for (let attempts = 0; attempts < 180 && isCurrent(session) && !guestInvitationFinished; attempts++) {
+      if (document.querySelector('.agit-guest-hero') && !blocked()) {
+        guestInvitationFinished = true;
+        drawJoin(session);
+        return;
       }
+      // A direct Park/game entry, a hidden tab or an existing dialog has priority.
       await new Promise(resolve => setTimeout(resolve, 500));
     }
   }
@@ -558,6 +569,7 @@
   }
   function revoke() {
     close();
+    if (active?.member) guestInvitationFinished = false;
     active = null;
   }
   async function onGameRecord(event) {
@@ -587,6 +599,9 @@
     if (!/^\d{4}-\d{2}$/.test(month || '')) return;
     if (observeLeaders(session.state, detail.leaders, month, koreaDay())) persist(session);
   }
+  root.addEventListener?.('pointerdown', respectGuestAction, true);
+  root.addEventListener?.('keydown', respectGuestAction, true);
+  root.addEventListener?.('click', respectGuestAction, true);
   root.addEventListener?.('ojjuda:game-record-saved', event => { void onGameRecord(event); });
   root.addEventListener?.('ojjuda:leaders-loaded', onLeadersLoaded);
   root.addEventListener?.('pageshow', () => {

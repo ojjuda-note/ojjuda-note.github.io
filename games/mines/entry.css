@@ -11,6 +11,6 @@
 #minesRetry{font-size:11px;padding:4px 7px;margin-left:6px}
 body #cust{overflow:auto;align-items:safe center}
 #card2{max-width:100%}
-#menu button{min-height:32px}
-@media(max-height:520px){body #app{overflow:auto;align-items:flex-start;justify-content:flex-start;touch-action:pan-y}body #win{min-height:440px;max-height:none;flex:none;margin:0 auto}}
+#menu button{min-height:44px;min-width:44px}
+@media(max-height:520px){body #app{overflow:auto;align-items:flex-start;justify-content:flex-start;touch-action:pan-y}body #win{min-height:540px;max-height:none;flex:none;margin:0 auto}}
 @media(max-width:380px){#minesEntry{padding:16px 12px}#minesEntry .game-entry{padding:24px 18px}}

@@ -347,6 +347,7 @@
    lastEndsAt=Date.parse(data.endsAt);if(Number.isFinite(lastEndsAt))scheduleReset();
   }catch(error){
    if(id!==request)return;
+   setPeriod();
    if(game==='all')for(const entry of gameIds)paintOverview(entry,null,accessIssue(error,entry));
    const issue=accessIssue(error,game);
    status.textContent=issue==='member'?'회원 로그인 상태를 확인해 주세요.'

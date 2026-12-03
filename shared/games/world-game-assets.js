@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261204-doori-outings1'
+ const revision='20261204-arcade-focus1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -29,55 +29,55 @@
   group:'1.2.3',
   chacha_rush:'1.5.2',
   byeolcheonji:'1.0.5',
-  festival:'1.6.10',
-  restaurants:'1.13.13',
+  festival:'1.6.11',
+  restaurants:'1.13.14',
   recommendations:'1.7.2',
   archery:'3.8.5',
   bang:'1.16.3',
   tank:'1.11.3',
   solitaire:'1.9.2',
-  mines:'1.9.4',
+  mines:'1.9.5',
   sacheonseong:'1.23.2',
   saetbyeol:'1.14.2',
   yut:'1.22.3',
   tour:'1.10.2',
   ttang:'1.11.2',
   photo_ttang:'1.10.3',
-  mole:'1.14.0',
-  runner:'3.8.3',
-  stacker:'1.10.3',
-  breakout:'1.12.2',
-  spot:'1.18.4',
-  screw:'2.29.2',
+  mole:'1.14.1',
+  runner:'3.8.4',
+  stacker:'1.10.4',
+  breakout:'1.12.3',
+  spot:'1.18.5',
+  screw:'2.29.3',
   janggi:'1.21.3',
   chess:'1.9.4',
-  billiards:'1.9.3',
+  billiards:'1.9.4',
   matgo:'1.11.1'
  });
  const moleRanking='/games/mole/ranking.js?v=20261117-arcade-score-repair1';
  const controls=['/shared/games/game-controls.css?v=20261109-unified-multiplayer-ui2','/shared/games/game-controls.js?v=20261106-source-folders1'];
  const session='/shared/games/game-session.js?v=20261108-streak-exit1';
- const minesRules='/games/mines/rules.js?v=20261117-arcade-score-repair1';
+ const minesRules='/games/mines/rules.js?v=20261204-arcade-focus1';
  const solitaireRules='/games/solitaire/rules.js?v=20261106-solitaire-ranking1';
  const restaurantRatings=['/games/certified-restaurants/restaurant-ratings.css?v=20261106-source-folders1','/games/certified-restaurants/restaurant-ratings.js?v=20261106-source-folders1'];
- const restaurantComments=['/games/certified-restaurants/restaurant-comments.css?v=20261109-restaurants-comments1','/games/certified-restaurants/restaurant-comments.js?v=20261109-restaurants-comments1'];
+ const restaurantComments=['/games/certified-restaurants/restaurant-comments.css?v=20261109-restaurants-comments1','/games/certified-restaurants/restaurant-comments.js?v=20261204.2'];
  const restaurantLocation=['/games/certified-restaurants/vendor/leaflet.css','/games/certified-restaurants/vendor/leaflet.js','/games/certified-restaurants/restaurant-location-picker.css?v=20261106-source-folders1','/games/certified-restaurants/restaurant-location-picker.js?v=20261106-source-folders1'];
  const recommendedRestaurantScript='/games/certified-restaurants/recommended-restaurants.js?v=20261110-navigation-return1';
  const groups={
   group:[],
   byeolcheonji:[],
-  festival:['/games/festival-schedule/world-festival-schedule.css?v=20261204-doori-outings1','/games/festival-schedule/world-festival-schedule.js?v=20261204-doori-outings1'],
-  restaurants:[...restaurantRatings,...restaurantComments,...restaurantLocation,'/games/certified-restaurants/world-restaurant-guide.css?v=20261204-doori-outings1','/games/certified-restaurants/world-restaurant-guide.js?v=20261204-doori-outings1','/games/certified-restaurants/recommended-restaurants.css?v=20261106-source-folders1',recommendedRestaurantScript],
+  festival:['/games/festival-schedule/world-festival-schedule.css?v=20261204-doori-outings1','/games/festival-schedule/world-festival-schedule.js?v=20261204.2'],
+  restaurants:[...restaurantRatings,...restaurantComments,...restaurantLocation,'/games/certified-restaurants/world-restaurant-guide.css?v=20261204-doori-outings1','/games/certified-restaurants/world-restaurant-guide.js?v=20261204.2','/games/certified-restaurants/recommended-restaurants.css?v=20261106-source-folders1',recommendedRestaurantScript],
   recommendations:[...restaurantRatings,...restaurantComments,...restaurantLocation,'/games/certified-restaurants/recommended-restaurants.css?v=20261106-source-folders1',recommendedRestaurantScript],
   archery:['/shared/games/world-tour-game.css?v=20261106-source-folders1','/games/forest-archer/world-archery-game.css?v=20261128-wildlife1','/games/forest-archer/world-archery-game.js?v=20261129-guest-trial1'],
   bang:[session,'/shared/games/world-tour-game.css?v=20261106-source-folders1','/games/bang/world-bang-game.js?v=20261203-arcade-mobile-layout1'],
   sacheonseong:['/games/sacheonseong/world-sacheonseong-game.css?v=20261106-source-folders1','/games/sacheonseong/world-sacheonseong-game.js?v=20261201-one-am-rankings1'],
   tank:[session,'/shared/games/world-tour-game.css?v=20261106-source-folders1','/games/tank/world-tank-game.css?v=20261106-source-folders1','/games/tank/world-tank-game.js?v=20261202-tank-ammo-copy1'],
   solitaire:['/shared/games/world-tour-game.css?v=20261106-source-folders1',solitaireRules,'/games/solitaire/world-solitaire-game.js?v=20261201-one-am-rankings1'],
-  mines:['/shared/games/world-tour-game.css?v=20261106-source-folders1',minesRules,'/games/mines/world-mines-game.js?v=20261201-one-am-rankings1'],
+  mines:['/shared/games/world-tour-game.css?v=20261106-source-folders1',minesRules,'/games/mines/world-mines-game.js?v=20261204-arcade-focus1'],
   saetbyeol:['/shared/games/world-tour-game.css?v=20261106-source-folders1','/games/saetbyeol/world-saetbyeol-game.js?v=20261129-guest-trial1'],
   tour:[session,'/shared/games/world-tour-game.css?v=20261106-source-folders1','/games/ojjuda-tour/world-tour-game.js?v=20261129-guest-trial1'],
-  spot:['/shared/games/puzzle-record-queue.js?v=20261201-one-am-rankings1','/games/spot-difference/world-spot-game.css?v=20261106-source-folders1','/games/spot-difference/world-spot-game.js?v=20261201-one-am-rankings1'],
+  spot:['/shared/games/puzzle-record-queue.js?v=20261201-one-am-rankings1','/games/spot-difference/world-spot-game.css?v=20261106-source-folders1','/games/spot-difference/world-spot-game.js?v=20261204-arcade-focus1'],
   ttang:['/games/ttang/ttang-bridge.js?v=20261129-guest-trial1'],
   photo_ttang:['/shared/games/puzzle-record-queue.js?v=20261201-one-am-rankings1','/games/photo-ttang/photo-ttang-access.js?v=20261113-game-popup-order1','/games/photo-ttang/photo-ttang-ranking.js?v=20261117-arcade-score-repair1','/games/photo-ttang/photo-ttang-bridge.js?v=20261127-tutorial-once1'],
   mole:[moleRanking,...controls,'/games/mole/mole-game.css?v=20261108-mole-grids1','/games/mole/mole-game.js?v=20261129-mole-motion1'],

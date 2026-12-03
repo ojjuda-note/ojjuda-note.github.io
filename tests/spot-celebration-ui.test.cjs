@@ -22,6 +22,8 @@ const completedBefore=index=>fixtureOrder.slice(0,fixtureOrder.indexOf(index)).m
    await page.addInitScript(({initialIndex,completed})=>{if(initialIndex!==null&&!localStorage.getItem('jjuda-spot-six-v1'))localStorage.setItem('jjuda-spot-six-v1',JSON.stringify({version:2,current:initialIndex,completed}));window.spotScores=[];window.JjudaWallet={getState:()=>({ready:true,userId:'member-a',coins:0}),subscribe:fn=>fn({ready:true,userId:'member-a',coins:0}),recordClear:async(owner,stage)=>{spotScores.push({owner,stage});return {ok:true}},refresh:async()=>{},buy:()=>{throw Error('unexpected payment')}};},{initialIndex,completed});
    await page.route('**/*',async route=>{
     const url=new URL(route.request().url());
+    // This fixture exercises the game document directly, including its standalone wallet callbacks.
+    if(url.pathname==='/shared/auth/guest-access.js')return route.fulfill({body:'',contentType:'text/javascript'});
     if(url.origin!=='https://fixture.test'||/\/(wallet|supabase)\.js$/.test(url.pathname))return route.fulfill({body:'',contentType:'text/javascript'});
     if(url.pathname==='/korean.ttf'&&fs.existsSync('/tmp/ojjuda-visitor-proof.ttf'))return route.fulfill({path:'/tmp/ojjuda-visitor-proof.ttf'});
     const file=path.join(root,decodeURIComponent(url.pathname));
@@ -176,7 +178,7 @@ const completedBefore=index=>fixtureOrder.slice(0,fixtureOrder.indexOf(index)).m
      });
     });
     await page.locator('#zoom-hint').click();
-    assert.match(await page.locator('#zoom-status').innerText(),/ZU 사용을 확인/);await noticeOutsidePictures(page,label+' while payment waits');
+    assert.match(await page.locator('#zoom-status').innerText(),/쭈 사용을 확인/);await noticeOutsidePictures(page,label+' while payment waits');
     assert.deepEqual(await zoomGeometry(page),geometry,label+': waiting for payment keeps picture geometry');
     await page.evaluate(()=>failNoticePurchase());await page.waitForFunction(()=>document.querySelector('#zoom-status').textContent.includes('연결이 끊겼어요'));
     assert.equal(await page.locator('#zoom-hint').innerText(),'다시 확인');assert.equal(await page.locator('#zoom-hint').getAttribute('aria-label'),'구매 다시 확인');assert.equal(await page.locator('#hint').textContent(),'구매 다시 확인');
@@ -189,7 +191,7 @@ const completedBefore=index=>fixtureOrder.slice(0,fixtureOrder.indexOf(index)).m
     await page.locator('#zoom-hint').click();assert.equal(await page.locator('#zoom-status').evaluate(el=>el.scrollTop),0,'a new notice starts at its first line');
     assert.equal(await page.evaluate(()=>noticePurchases[0].requestId===noticePurchases[1].requestId),true,'retry retains the original purchase receipt');
     await page.evaluate(()=>finishNoticePurchase());await page.waitForFunction(()=>{const s=JSON.parse(localStorage.getItem('jjuda-spot-six-v1'));return s.rounds[83].assisted&&!s.rounds[83].pending;});
-    assert.match(await page.locator('#zoom-status').innerText(),/1 ZU를 사용했어요\. 힌트:/);await noticeOutsidePictures(page,label+' after payment succeeds');
+    assert.match(await page.locator('#zoom-status').innerText(),/1쭈를 사용했어요\. 힌트:/);await noticeOutsidePictures(page,label+' after payment succeeds');
     assert.deepEqual(await zoomGeometry(page),geometry,label+': receipt recovery keeps scale, panes and pan');
     assert.deepEqual(notice.errors,[]);
    }finally{await notice.context.close();}
@@ -357,7 +359,7 @@ const completedBefore=index=>fixtureOrder.slice(0,fixtureOrder.indexOf(index)).m
    assert.equal(await page.locator('#zoom-dialog').evaluate(d=>d.open),true,'paying keeps the enlarged view open');
    assert.deepEqual(await zoomState(),beforePayment,'payment preserves zoom scale, picture dimensions and pan');
    await noticeOutsidePictures(page,kind+' purchase confirmation');
-   if(kind==='time')assert.match(await page.locator('#zoom-status').innerText(),/1 ZU를 사용하고 60초를 더 받았어요/,'successful time purchases retain their price and added duration');
+   if(kind==='time')assert.match(await page.locator('#zoom-status').innerText(),/1쭈를 사용하고 60초를 더 받았어요/,'successful time purchases retain their price and added duration');
    if(kind==='hint'){
     assert.equal(await page.locator('.hint-mark').count(),4,'paid hint automatically appears in both views');
     await page.waitForTimeout(3800);assert.equal(await page.locator('.hint-mark').count(),4,'hint ring persists beyond the old expiry');
