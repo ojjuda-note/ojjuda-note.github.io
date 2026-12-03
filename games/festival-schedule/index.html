@@ -10,9 +10,9 @@
   <title>축제일정 · 전국 축제 지도와 캘린더</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/vendor/leaflet.css">
-  <link rel="stylesheet" href="./style.css?v=20261203-festival-location-warm1">
+  <link rel="stylesheet" href="./style.css?v=20261204-festival-search-result1">
   <script src="./assets/vendor/leaflet.js" defer></script>
-  <script src="./app.js?v=20261203-festival-nearby-default1" type="module"></script>
+  <script src="./app.js?v=20261204-festival-search-result1" type="module"></script>
   <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1">
   <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
 </head>
@@ -35,6 +35,11 @@
     <label class="select-wrap period-wrap"><span class="icon" data-icon="calendar"></span><select id="period" aria-label="기간 선택"><option value="upcoming">진행 중 · 예정</option><option value="weekend">이번 주말</option><option value="month">이번 달</option><option value="undecided">일정 미정</option><option value="all">지난 행사 포함</option><option value="custom">기간 직접 선택</option></select><span class="select-chevron" aria-hidden="true">⌄</span></label>
     <button id="reset" class="reset-button" title="검색 조건 초기화" aria-label="검색 조건 초기화"><span class="icon" data-icon="reset"></span></button>
   </div>
+  <section id="search-match" class="search-match" aria-label="지도 검색 결과" hidden>
+    <p id="search-match-empty" role="status" hidden>검색 조건에 맞는 행사가 없어요.</p>
+    <button id="search-match-open" type="button" hidden><span id="search-match-name"></span><span class="search-match-action">상세 보기</span></button>
+    <button id="search-match-list" class="search-match-list" type="button" hidden></button>
+  </section>
   <div id="custom-dates" class="custom-dates" hidden><label>시작일 <input type="date" id="date-from"></label><span>—</span><label>종료일 <input type="date" id="date-to"></label><span id="date-error" role="status"></span></div>
   <div class="filter-row">
     <div class="categories" role="group" aria-label="행사 종류">

@@ -10,11 +10,11 @@
   <link rel="stylesheet" href="./vendor/leaflet.css">
   <link rel="stylesheet" href="/games/certified-restaurants/restaurant-ratings.css?v=20261106-source-folders1">
   <link rel="stylesheet" href="/games/certified-restaurants/restaurant-comments.css?v=20261109-restaurants-comments1">
-  <link rel="stylesheet" href="./style.css?v=20261111-restaurants-broadcast1">
+  <link rel="stylesheet" href="./style.css?v=20261204-restaurants-search-result1">
   <script src="./vendor/leaflet.js" defer></script>
   <script src="/games/certified-restaurants/restaurant-ratings.js?v=20261106-source-folders1" defer></script>
   <script src="/games/certified-restaurants/restaurant-comments.js?v=20261109-restaurants-comments1" defer></script>
-  <script src="./app.js?v=20261203-restaurants-nearby-default1" defer></script>
+  <script src="./app.js?v=20261204-restaurants-search-result1" defer></script>
   <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1">
   <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
 </head>
@@ -40,6 +40,11 @@
         <button id="reset" class="reset-button" type="button" aria-label="검색 조건 초기화" title="검색 조건 초기화"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 7a6 6 0 1 1-.1 6M4 3v4h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </form>
       <a id="recommendations-link" class="member-menu-link" href="/world.html?game=restaurants&amp;restaurantView=recommendations" target="_top"><span class="member-menu-title">추천맛집</span><span class="member-menu-arrow" aria-hidden="true">→</span></a>
+      <section id="search-match" class="search-match" aria-label="지도 검색 결과" hidden>
+        <p id="search-match-empty" role="status" hidden>검색 조건에 맞는 맛집이 없어요.</p>
+        <button id="search-match-open" type="button" hidden><span id="search-match-name"></span><span class="search-match-action">상세 보기</span></button>
+        <button id="search-match-list" class="search-match-list" type="button" hidden></button>
+      </section>
       <div id="location-bar" class="location-bar" hidden><p id="location-status" role="status"></p><button id="choose-region" type="button" hidden>지역 선택</button></div>
 
     </section>

@@ -71,6 +71,13 @@ const button=(game)=>`<button class="gbtn" ${game==='matgo'?'data-act="matgo-ope
   clock=Date.parse('2026-11-16T17:58:43+09:00')+month;await w.OjjudaArcadePromotions.refresh(true);
   assert.equal(badge('yut'),undefined,'Yut uses its original release date, independent of patches');
   assert.ok([...w.document.querySelectorAll('.gbtn')].every(b=>b.querySelectorAll('.arcade-badge').length<=1));
+  // A shell replacement during return navigation must be ordered before a frame can expose its raw markup.
+  const menuMarkup=list('multi').outerHTML, expectedOrder=keys('multi');
+  list('multi').remove();await Promise.resolve();
+  w.document.body.insertAdjacentHTML('beforeend', menuMarkup);
+  list('multi').prepend(list('multi').lastElementChild);
+  await Promise.resolve();
+  assert.deepEqual(keys('multi'),expectedOrder,'a returned catalog is ordered without a later animation frame');
   const beforeSaves=calls;
   for(let i=0;i<10;i++){
    clock+=1000;w.dispatchEvent(new w.Event('ojjuda:game-record-saved'));await delay();

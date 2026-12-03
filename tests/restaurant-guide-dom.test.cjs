@@ -297,7 +297,40 @@ async function nearbyRequestRaceTests() {
   assert.deepEqual(denied.errors, []); denied.dom.window.close();
 }
 
+async function mapSearchTests() {
+  const base = dataset.restaurants.find(coordinates);
+  const places = ['102베이커리', '서울 베이커리'].map((name, i) => ({ ...base, id: 'bakery-' + i, name }));
+  const recommendation = { id: '00000000-0000-4000-8000-000000012345', name: '회원 식당', region: '서울', category: '한식', address: '서울 중구', latitude: 37.5, longitude: 127 };
+  const f = fixture({ view: 'map', dataset: { restaurants: places }, memberRecommendations: [recommendation], deferRecommendations: true });
+  f.search('회원 식당');
+  assert.equal(f.$('#search-match').hidden, true, 'no stale results before the catalog arrives');
+  await until(() => f.calls.recommendationRequests.length === 1);
+  assert.match(f.$('#search-match-empty').textContent, /확인하고/);
+  f.replyRecommendation(f.calls.recommendationRequests[0]);
+  await until(() => f.$('#search-match-name').textContent === recommendation.name);
+  f.click('#search-match-open');
+  assert.equal(f.calls.recommendationNavigation.at(-1).id, recommendation.id);
+  f.search('102베이커리');
+  assert.equal(f.$('#search-match-list').hidden, true);
+  f.click('#search-match-open');
+  assert.equal(f.$('#detail-title').textContent, '102베이커리');
+  f.click('#close-detail');
+  f.search('베이커리');
+  assert.equal(f.$('#search-match-name').textContent, f.$('.card-name').textContent);
+  assert.equal(f.$('#search-match-list').textContent, '전체 2곳 목록 보기');
+  f.click('#search-match-list');
+  assert.equal(f.$('#search-match').hidden, true);
+  assert.equal(f.document.activeElement, f.$('#cards .card-main'));
+  f.click('#show-map'); f.click('#saved-only');
+  assert.equal(f.$('#search-match-open').hidden, true);
+  assert.match(f.$('#search-match-empty').textContent, /없어요/);
+  f.click('#reset'); assert.equal(f.$('#search-match').hidden, true);
+  assert.deepEqual(f.errors, []); f.dom.window.close();
+}
+
 (async () => {
+  await mapSearchTests();
+  if (process.env.RESTAURANT_TEST_FOCUS === 'search') { console.log('PASS: map search results, detail, keyboard focus, member data and filters'); return; }
   await nearbyRequestRaceTests();
   if (process.env.RESTAURANT_TEST_FOCUS === 'nearby') { console.log('PASS: nearby prepared-position timeout, single native request, late-response isolation and revoked permission'); return; }
   const initialMap = fixture({ view: null });
@@ -443,7 +476,10 @@ async function nearbyRequestRaceTests() {
   if (coordinates(combined)) assert.ok(actual.$('.route-link').href.endsWith(',' + combined.lat + ',' + combined.lng));
   actual.click('#close-detail'); assert.equal(actual.$('#detail').open, false);
   actual.change('#sort-order', 'distance'); await until(() => !actual.$('#nearby').disabled, 'denied location resolves');
-  actual.all(); assert.equal(actual.calls.location, 1); assert.match(actual.$('#location-status').textContent, /허용되지/); assert.equal(actual.records().length, dataset.restaurants.length);
+  actual.all();
+  assert.equal(actual.calls.location, 0, 'known denied permission does not ask for a GPS position again');
+  assert.match(actual.$('#location-status').textContent, /허용되지/);
+  assert.equal(actual.records().length, dataset.restaurants.length);
   actual.click('#choose-region'); assert.equal(actual.document.activeElement.id, 'region', 'denial provides a direct region-selection path');
   assert.deepEqual(actual.errors, []); actual.dom.window.close();
 

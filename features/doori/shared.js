@@ -569,6 +569,7 @@ poll = async function() {
     if (error.status === 401 && !dooriGetSession()) { dooriResumeInvite(); return; }
     dooriPollFailures++;
     dooriBackoffUntil = Date.now()+Math.min(60000,3000*2**Math.min(5,dooriPollFailures));
+    if (!remote.user && current === 'home') render();
   } finally { dooriPollPending = false; }
 };
 function dooriHide() {
@@ -608,7 +609,7 @@ window.addEventListener('pageshow',() => {
 document.addEventListener('click',event => {
   if (typeof dooriResumeAfterAuth === 'function' && dooriResumeAfterAuth(event)) return;
   if (!remote.enabled || !dooriGetSession() || remote.user || event.target.closest('#dooriReconnect') ||
-      !event.target.closest('[data-action],[data-page],#left,#right')) return;
+      !event.target.closest('button[data-action],button[data-page],#left,#right')) return;
   event.preventDefault(); event.stopImmediatePropagation();
   openSheet('로그인 확인 중','<div id="dooriReconnect"><p>저장된 계정과 연결하고 있어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.</p>'+
     '<button class="pink" id="dooriRetry">다시 연결</button><button class="secondary" data-action="logout">이 기기에서 로그아웃</button></div>');

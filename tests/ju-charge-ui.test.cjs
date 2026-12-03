@@ -38,8 +38,6 @@ async function fixture(context, source, rpc) {
   } else {
     await page.setContent('<base href="https://fixture.test/">' + read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<link\b[^>]*>/gi, ''));
     for (const file of ['note/style.css','note/features.css','note/world-navigation.css','note/account.css']) await page.addStyleTag({ content: read(file) });
-    await page.addScriptTag({ content: read('note/navigation.js') });
-    await page.locator('[data-note-my]:visible').first().click();
   }
   await page.addStyleTag({ content: read('features/profile/my-menu.css') + read('features/wallet/ju-charge.css') + read('ju-coins/ju-coins.css') });
   if (process.env.JU_CHARGE_FONT) {
@@ -83,37 +81,39 @@ async function fixture(context, source, rpc) {
       for (const source of ['world','note']) {
         const current = await fixture(context, source, rpc); fixtures.push(current);
         const { page } = current;
-        const entry = page.locator(source === 'world' ? '.ojjuda-settings-row[data-ju-charge-open]' : '.ju-charge-entry');
+        const entry = source === 'world' ? page.locator('.ojjuda-settings-row[data-ju-charge-open]')
+          : page.locator('.note-coinpill[data-ju-charge-open]:visible').first();
         assert.equal(await entry.count(), 1);
-        const helpLabel = await entry.evaluate(node => node.closest('.ojjuda-settings')?.querySelector('[data-my-group="help"] .ojjuda-settings-label')?.textContent
-          || node.parentElement.nextElementSibling?.querySelector('.my-menu-title')?.textContent);
-        assert.match(helpLabel, /도움말/, 'the wallet control remains before the help section');
-        const borderTop=await entry.evaluate(node=>getComputedStyle(node).borderTopWidth);
-        if(source==='world'){
-          assert.equal(borderTop,'1px','the charge row retains the shared settings-list separator');
-          assert.ok(await entry.evaluate(node=>node.getBoundingClientRect().height>=48),'the charge row stays touch accessible');
-        }else assert.equal(borderTop,'0px');
+        if (source === 'world') {
+          const helpLabel = await entry.evaluate(node => node.closest('.ojjuda-settings')
+            .querySelector('[data-my-group="help"] .ojjuda-settings-label').textContent);
+          assert.match(helpLabel, /도움말/);
+          assert.equal(await entry.evaluate(node => getComputedStyle(node).borderTopWidth), '1px');
+          assert.ok(await entry.evaluate(node => node.getBoundingClientRect().height >= 48));
+        }
         if (process.env.JU_CHARGE_QA_DIR) {
           fs.mkdirSync(process.env.JU_CHARGE_QA_DIR, { recursive: true });
           await page.screenshot({ path: path.join(process.env.JU_CHARGE_QA_DIR, `${source}-menu-${viewport.width}.png`), fullPage: true });
         }
         await entry.click();
-        const dialog = page.getByRole('dialog', { name: 'ZU 충전', exact: true });
+        const dialog = page.getByRole('dialog', { name: '쭈 충전', exact: true });
         await page.waitForFunction(() => !document.querySelector('.ju-charge-checkout').disabled);
         assert.equal(await dialog.locator('[data-ju-pack]').count(), 6);
+        assert.match(await dialog.locator('#ju-charge-description').innerText(), /쭈\(ZU\)/);
+        assert.equal(await dialog.locator('[data-ju-balance]').innerText(), coins.toLocaleString('ko-KR') + '쭈');
         assert.equal(await dialog.evaluate(node => getComputedStyle(node).backgroundColor), await page.evaluate(() => { const probe = document.createElement('div'); probe.style.backgroundColor = 'var(--surface)'; document.body.append(probe); const color = getComputedStyle(probe).backgroundColor; probe.remove(); return color; }));
         for (const [won, count, bonus] of packages) {
           const pack = dialog.locator(`[data-ju-pack="p${won}"]`);
-          assert.match(await pack.textContent(), new RegExp(count+'\\s*ZU'));
+          assert.match(await pack.textContent(), new RegExp(count+'\\s*쭈'));
           await pack.click();
           assert.equal(await pack.getAttribute('aria-pressed'), 'true');
-          assert.equal(await dialog.locator('[data-ju-total]').textContent(), `총 ${count + bonus} ZU`);
-          if (bonus) assert.equal(await pack.locator('.ju-charge-bonus').textContent(), `+${bonus} ZU 보너스`);
+          assert.equal(await dialog.locator('[data-ju-total]').textContent(), `총 ${count + bonus}쭈`);
+          if (bonus) assert.equal(await pack.locator('.ju-charge-bonus').textContent(), `+${bonus}쭈 보너스`);
           assert.equal(await dialog.locator('[aria-pressed="true"]').count(), 1);
         }
         assert.equal(await dialog.locator('[data-ju-price]').textContent(), '0원 (베타 무료)');
         await dialog.locator('.ju-charge-checkout').evaluate(button => { button.click(); button.click(); });
-        await page.waitForFunction(() => document.querySelector('[data-ju-result]').textContent.includes('550 ZU'));
+        await page.waitForFunction(() => document.querySelector('[data-ju-result]').textContent.includes('550쭈'));
         await page.waitForFunction(() => !document.querySelector('.ju-charge-checkout').disabled);
         assert.equal(writes, source === 'world' ? 1 : 2, 'rapid double activation sends one credit request');
         assert.equal(await dialog.locator('[data-ju-remaining]').textContent(), `오늘 5회 중 ${5-used}회 남았어요`);
@@ -158,6 +158,6 @@ async function fixture(context, source, rpc) {
       for (const current of fixtures) assert.deepEqual(current.errors, []);
       await context.close();
     }
-    console.log('PASS: Note/World menus, six packages, mobile/desktop layouts, shared allowance, duplicate-click protection, balance updates, sign-out, errors and closed beta');
+    console.log('PASS: Park wallet and World settings, six packages, mobile/desktop layouts, shared allowance, duplicate-click protection, balance updates, sign-out, errors and closed beta');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

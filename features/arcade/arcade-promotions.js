@@ -18,11 +18,10 @@
  const canonical = key => ['carom4','carom3','pool8'].includes(key)?'billiards':key;
  const keyOf = button => canonical(button.dataset.act === 'matgo-open'?'matgo':button.dataset.v);
  const month = 30*24*60*60*1000, ttl = 5*60*1000, minReadInterval = 60000;
- let counts = new Map(), received = 0, attempted = 0, serverTime = 0, client, pending, queued = false;
+ let counts = new Map(), received = 0, attempted = 0, serverTime = 0, client, pending;
  let recordsChanged = false, menuCounts = null, menuTime = 0;
  const now = () => serverTime ? serverTime + Math.max(0,Date.now()-received) : Date.now();
  function apply() {
-  queued = false;
   const lists = document.querySelectorAll('[data-arcade-games]');
   if (!lists.length) { menuCounts=null; return; }
   // Freeze ordering for this visit. Badges can still reflect a newer server response.
@@ -69,7 +68,6 @@
    }
   }
  }
- function schedule() { if (!queued) { queued=true;requestAnimationFrame(apply); } }
  function catalogChanged(records) {
   for (const record of records) {
    if (record.type === 'attributes') {
@@ -107,9 +105,9 @@
  }
  window.OjjudaArcadePromotions=Object.freeze({refresh});
  function start() {
-  // Ignore unrelated chat, ranking and Park DOM updates. Layout reads and
-  // game sorting are only needed when the actual arcade catalog changes.
-  new MutationObserver(records=>{if(catalogChanged(records)){schedule();void refresh();}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class','style']});
+  // Mutation delivery precedes paint. Order each new catalog here so input never targets
+  // a frame of unsorted cards; unrelated chat and ranking mutations are ignored.
+  new MutationObserver(records=>{if(catalogChanged(records)){apply();void refresh();}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class','style']});
   apply();void refresh();
   setInterval(()=>{if(!document.hidden){apply();void refresh();}},60000);
  }

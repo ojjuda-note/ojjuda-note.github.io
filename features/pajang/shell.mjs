@@ -3,7 +3,7 @@
 let toolbarLoad=null, toolbarReady=false, earlyControl=null;
 function prepareToolbar(){
   if(toolbarLoad)return toolbarLoad;
-  toolbarLoad=import('./account-toolbar.mjs?v=20261202-access-recheck1')
+  toolbarLoad=import('./account-toolbar.mjs?v=20261204-ju-labels1')
     .then(({installPajangToolbar})=>{
       installPajangToolbar();
       toolbarReady=true;

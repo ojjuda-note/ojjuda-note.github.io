@@ -276,6 +276,7 @@ function render() {
   $('checked-at').textContent = (updatedAt || '').slice(0, 10).replaceAll('-', '.') || '확인 중';
   $('data-status').hidden = !dataLoadError;
   $('data-status').textContent = dataLoadError ? '최신 자료 연결 실패 · 이전에 불러온 자료를 표시 중' : '';
+  renderSearchMatch();
   renderList();
   if (state.view === 'calendar') renderCalendar();
   if (state.view === 'map') {
@@ -341,6 +342,19 @@ function cardMarkup(event) {
     </button>
     <button class="card-save ${isSaved ? 'saved' : ''}" data-save-event="${escapeHTML(event.id)}" aria-pressed="${isSaved}" aria-label="${escapeHTML(event.title)} ${isSaved ? '관심 행사에서 해제' : '관심 행사로 저장'}">${icon('bookmark')}</button>
   </article>`;
+}
+function renderSearchMatch() {
+  const preview = $('search-match');
+  preview.hidden = state.view !== 'map' || !state.query.trim();
+  if (preview.hidden) return;
+  const first = filteredEvents[0];
+  const open = $('search-match-open'), list = $('search-match-list');
+  open.hidden = !first;
+  open.dataset.openEvent = first?.id || '';
+  $('search-match-name').textContent = first?.title || '';
+  $('search-match-empty').hidden = !!first;
+  list.hidden = filteredEvents.length < 2;
+  if (!list.hidden) list.textContent = `전체 ${filteredEvents.length}건 목록 보기`;
 }
 function renderList() {
   if (filteredEvents.length) {
@@ -568,6 +582,10 @@ function bindInteractions() {
       resetFilters();
     });
   }
+  $('search-match-list').addEventListener('click', () => {
+    updateState({ view: 'list' });
+    $('event-list').querySelector('[data-open-event]')?.focus();
+  });
   $('reset').addEventListener('click', resetFilters);
   $('saved-toggle').addEventListener('click', () => {
     if (state.savedOnly) { resetFilters(); return; }

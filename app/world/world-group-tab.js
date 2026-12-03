@@ -20,10 +20,17 @@
     owner = null;
     document.documentElement.classList.remove('world-group-open');
   }
-  async function load(element) {
+  async function load(element, account) {
     const root = element.shadowRoot;
     const content = root.querySelector('main');
     try {
+      // Verify the current member while the board downloads. Its data reads still
+      // wait for verification, and the board checks the local session after mount.
+      const entry = account && window.OjjudaGetClient ? (async () => {
+        const client = await window.OjjudaGetClient();
+        const identity = await client.auth.getUser();
+        return {client, identity, account};
+      })().catch(error => ({error})) : null;
       await Promise.all([
         ...Array.from(root.querySelectorAll('link'),link => link.sheet || new Promise((resolve,reject)=>{
           link.onload=resolve;link.onerror=reject;
@@ -31,13 +38,18 @@
         import('/groups/activities.js?v=20261126-theme1'),
         import('/groups/composer.js?v=20261126-theme1'),
         import('/shared/art/cozy-scenes.js?v=20261118-cozy100-1'),
-        import('/groups/app.js?v=20261204-group-search1')
+        import('/groups/app.js?v=20261204-group-entry2')
       ]);
-      if (host === element) board = window.OjjudaGroups.mount(root,{onlyMine:element.hasAttribute('data-open-mine')});
+      if (host === element) board = window.OjjudaGroups.mount(root,{onlyMine:element.hasAttribute('data-open-mine'), entry});
     } catch {
       if (host !== element) return;
       content.innerHTML='<button type="button">그룹 다시 불러오기</button>';
-      content.firstElementChild.onclick=()=>{const account=owner;clear();sync('group',account);};
+      content.firstElementChild.onclick=()=>{
+        const mine = element.hasAttribute('data-open-mine');
+        clear();
+        sync('group',account);
+        if (mine) void window.OjjudaGroupTab.openMine();
+      };
     }
   }
   function sync(tab, account) {
@@ -51,9 +63,9 @@
       host.dataset.worldSwipeSurface = '';
       const root = host.attachShadow({mode:'open'});
       root.innerHTML = styles.map(href=>'<link rel="stylesheet" href="'+href+'">').join('') +
-        '<main id="app"><p role="status">그룹을 불러오고 있어요…</p></main><div id="toast" role="status" aria-live="polite"></div>';
+        '<main id="app"><p data-group-loading role="status">그룹을 불러오고 있어요…</p></main><div id="toast" role="status" aria-live="polite"></div>';
       document.getElementById('app').after(host);
-      loading = load(host);
+      loading = load(host, account);
     }
     if (active() && tab !== 'group') board?.suspend();
     if (host) host.hidden = tab !== 'group';
@@ -72,6 +84,8 @@
       const element = host;
       if (!element || !active()) return;
       element.setAttribute('data-open-mine','');
+      const status = element.shadowRoot.querySelector('[data-group-loading]');
+      if (status) status.textContent = '내 그룹을 불러오고 있어요…';
       await loading;
       if (element === host && active()) await board?.openMine();
     },

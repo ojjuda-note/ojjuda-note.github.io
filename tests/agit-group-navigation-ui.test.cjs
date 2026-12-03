@@ -27,12 +27,17 @@ for (const store of [false,true]) test('group switches in the same document by s
     const touch = await page.context().newCDPSession(page);
     await page.addInitScript(room => {
       const user = {id:'10000000-0000-4000-8000-000000000002'};
+      window.groupCalls = {users:0, homes:[]};
+      window.groupSession = {user};
       window.supabase = {createClient:() => ({
-        auth:{getUser:async()=>({data:{user}}),getSession:async()=>({data:{session:{user}}}),onAuthStateChange(){}},
+        auth:{getUser:async()=>{window.groupCalls.users++;return {data:{user}};},getSession:async()=>({data:{session:window.groupSession}}),onAuthStateChange(){}},
         from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{value:'공지'}})})})}),
         schema:()=>({rpc:async()=>({data:[]})}),
-        rpc:async(name,args) => ({data:name==='group_home_sorted' ? {rooms:[room],directory:[room],invitations:[]} :
-          args?.p_action==='rooms'?[room]:args?.p_action==='preview_link'?{group_name:room.name}:[]})
+        rpc:async(name,args) => {
+          if(name==='group_home_sorted')window.groupCalls.homes.push(args.p_mine);
+          return {data:name==='group_home_sorted' ? {rooms:[room],directory:[room],invitations:[]} :
+            args?.p_action==='rooms'?[room]:args?.p_action==='preview_link'?{group_name:room.name}:[]};
+        }
       })};
       window.OjjudaGetClient=async()=>window.ojjudaSupabase ||= window.supabase.createClient();
     }, group);
@@ -177,6 +182,9 @@ for (const store of [false,true]) test('group switches in the same document by s
     assert.equal(new URL(page.url()).pathname,'/world.html');
     assert.equal(new URL(page.url()).searchParams.get('ref'),group.id);
     assert.equal(new URL(page.url()).hash,'#room='+group.id);
+    assert.equal(await page.locator('.topbar [data-share-page=groups]').isVisible(),false,'the room has a single invitation entry');
+    await groups.getByRole('button',{name:'그룹원용 링크 공유'}).waitFor();
+    await groups.getByRole('button',{name:'가입 초대 링크',exact:true}).waitFor();
     for(const [width,height] of [[674,468],[390,844]]){
       await page.setViewportSize({width,height});
       const searchButton=groups.locator('[data-group-search="posts"] button[type=submit]');
@@ -208,11 +216,32 @@ for (const store of [false,true]) test('group switches in the same document by s
       await page.getByRole('button',{name:'닉네임으로 친구 신청'}).tap();
       assert.equal(await page.locator('[data-my-group=friends]').evaluate(el=>el.open),true);
       await page.locator('.bottomnav [data-tab=hub]').tap();
-      await page.getByRole('button',{name:'내 그룹 바로가기'}).tap();
-      await groups.locator('.mine-toggle[aria-pressed="true"]').waitFor();
+      const openColdMine=async(switchAccount)=>{
+        let release;
+        const assets=new Promise(resolve=>{release=resolve;});
+        const waitForAssets=async route=>{await assets;await route.fallback();};
+        await page.route('**/groups/app.js*',waitForAssets);
+        try{
+          await page.getByRole('button',{name:'내 그룹 바로가기'}).tap();
+          await groups.getByText('내 그룹을 불러오고 있어요…').waitFor();
+          await page.waitForFunction(()=>window.groupCalls.users===1);
+          assert.deepEqual(await page.evaluate(()=>window.groupCalls.homes),[],'no private read before the board checks the current session');
+          if(switchAccount)await page.evaluate(()=>{window.groupSession=null;});
+        }finally{release();}
+        if(switchAccount){
+          await groups.getByRole('link',{name:/로그인 · 가입/}).waitFor();
+          assert.deepEqual(await page.evaluate(()=>window.groupCalls.homes),[],'no private content after the session is cleared during loading');
+        }else{
+          await groups.locator('.mine-toggle[aria-pressed="true"]').waitFor();
+          await groups.getByRole('heading',{name:group.name}).waitFor();
+          assert.deepEqual(await page.evaluate(()=>window.groupCalls),{users:1,homes:[true]},'one verified member check and one filtered directory read');
+        }
+        await page.unroute('**/groups/app.js*',waitForAssets);
+      };
+      await openColdMine(false);
       await page.locator('.bottomnav [data-tab=hub]').tap();
       for(const input of ['tap','keyboard']){
-        const dateTile=page.getByRole('link',{name:'데이트',exact:true});
+        const dateTile=page.getByRole('link',{name:'데이트코스',exact:true});
         await dateTile.click();
         await page.waitForURL('**/date/');
         const filter=page.locator('#query');
@@ -225,6 +254,10 @@ for (const store of [false,true]) test('group switches in the same document by s
         await page.goBack();assert.equal(page.url(),filtered);
         await page.goBack();await dateTile.waitFor();
       }
+      await page.goto(origin+'/world.html?tab=hub');
+      await page.evaluate(()=>window.setTestMember());
+      await page.locator('.bottomnav [data-tab=hub]').tap();
+      await openColdMine(true);
     }
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }

@@ -22,6 +22,7 @@ let animating=false,working=false,armed=false,botTimer=null,toastTimer=null,epoc
 let presentation=Promise.resolve(),lastRoomVersion=-1,lastRoomId='',resultKey='',pendingSuit=null;
 let saved=null,sheetKind='',returnFocus=null,autoJoinCode='';
 let entryMode='computer',roomUI=null,lastNetworkIssue=null;
+let soloEntryNote=$('solo-ranking-note').textContent;
 let handSort='number',handGesture=null,suppressHandClick=false,handClickTimer=null,presentationId=0;
 try{if(localStorage.getItem(SORT_STORAGE)==='color')handSort='color';}catch{}
 const cardNodes=new Map(),seatNodes=new Map();
@@ -483,6 +484,7 @@ $('start-room').onclick=()=>void onlineAction(()=>net.start());
 $('lobby-back').onclick=()=>confirmExit(false);
 function selectEntryMode(kind){
   entryMode=kind;
+  if(kind==='computer')setText('solo-ranking-note',soloEntryNote);
   for(const node of $('entry').querySelectorAll('[data-entry-mode]')){const selected=node.dataset.entryMode===kind;node.classList.toggle('on',selected);node.setAttribute('aria-pressed',String(selected));}
   for(const node of $('entry').querySelectorAll('[data-entry-panel]'))node.hidden=node.dataset.entryPanel!==kind;
 }
@@ -540,7 +542,10 @@ new ResizeObserver(()=>{if(view&&!animating)renderHand();}).observe(app);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(botTimer);motion.cancel();if(view)renderDiscard(view.topCard);sound.stop();}else{scheduleBot();if(mode==='online')void net?.read();}});
 window.addEventListener('pagehide',event=>{motion.cancel();if(view)renderDiscard(view.topCard);sound.stop();clearTimeout(botTimer);if(!event.persisted)net?.close();});
 window.addEventListener('pageshow',event=>{if(event.persisted){animating=false;if(view)renderBoard();scheduleBot();if(mode==='online')void net?.read();}});
-const trialReady=window.OjjudaGuestAccess?.standalone()??Promise.resolve(true);
+const trialReady=window.OjjudaGuestAccess?.standalone(guest=>{
+  soloEntryNote=guest?'컴퓨터 4명과 연습해요. 비회원 경기는 순위에서 제외돼요.':'컴퓨터 4명과 대전해요. 승리하면 연승을 기록해요.';
+  if(entryMode==='computer'&&app.dataset.view==='welcome'&&!working&&!room)setText('solo-ranking-note',soloEntryNote);
+})??Promise.resolve(true);
 await trialReady;
 saved=loadLocal();$('resume-solo').hidden=!saved;
 setScreen('welcome');
