@@ -39,7 +39,7 @@
    const hasComments=typeof comments?.list==='function'&&typeof comments?.save==='function'&&typeof comments?.remove==='function';
    const hasMemberData=!!owner&&typeof recommendations?.getMapPage==='function';
    const ratingRequests=new Set(),commentRequests=new Set(),mapRequests=new Set();
-   frame.src='/games/certified-restaurants/index.html?v=20261204.2&embedded=1'+(fromTogether?'&from=together':'')+(validRatingId(restaurantId)?'&restaurantId='+encodeURIComponent(restaurantId):'')+(hasMemberMenu?'&member-menu=1':'')+(hasRatings?'&member-ratings=1':'')+(hasComments?'&member-comments=1':'')+(owner&&hasComments?'&can-comment=1':'')+(hasMemberData?'&member-recommendations=1':'');
+   frame.src='/games/certified-restaurants/index.html?v=20261204-restaurant-return1&embedded=1'+(fromTogether?'&from=together':'')+(validRatingId(restaurantId)?'&restaurantId='+encodeURIComponent(restaurantId):'')+(hasMemberMenu?'&member-menu=1':'')+(hasRatings?'&member-ratings=1':'')+(hasComments?'&member-comments=1':'')+(owner&&hasComments?'&can-comment=1':'')+(hasMemberData?'&member-recommendations=1':'');
    const status=dialog.querySelector('.restaurant-guide-message');
    let disposed=false,closing=null,authTimer=null,unsubscribeChanges=null,childWasOpen=false;
    const current=()=>!disposed&&active?.dialog===dialog&&allowed();
@@ -71,9 +71,13 @@
      if(disposed)return true;
      if(!allowed())return close(true);
      if(value===false||childOpen())return false;
-     finish();
-     if(fromTogether)location.replace('/doori/');
-     return true;
+     if(fromTogether){
+      // Removing the overlay on World schedules history.back() and can cancel this exit.
+      window.addEventListener('pagehide',finish,{once:true});
+      location.replace('/doori/');
+      return true;
+     }
+     return finish();
     };
     if(result?.then){
      const pending=Promise.resolve(result).then(complete,()=>false).finally(()=>{if(closing===pending)closing=null;});

@@ -24,6 +24,11 @@
     if (fromTogether) url.searchParams.set('from', 'together');
     return url.pathname + url.search;
   }
+  // Older Together banners can still be in the browser's HTTP cache.
+  if(window.self===window.top && entryParams.get('source')==='doori'){
+    location.replace(memberUrl(initialRestaurantId));
+    return;
+  }
   const ratingUI = window.OjjudaRestaurantRatings;
   const memberRatings = !!ratingUI && embedded && entryParams.get('member-ratings') === '1' && window.parent !== window;
   const commentsUI = window.OjjudaRestaurantComments;
