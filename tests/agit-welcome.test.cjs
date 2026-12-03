@@ -291,6 +291,15 @@ test('a member waiting for the daily Web Lock rechecks Park before drawing', asy
   assertUnshownMember(fixture);
 });
 
+test('member greeting appears in the home copy without a modal or focus change',async t=>{
+  const f=welcomeFixture(t),messages=[];let atHome=false;
+  f.enter(true,{greetingVisible:()=>atHome,showGreeting:(greeting,day)=>{messages.push([greeting.title,day]);return true;}});
+  await f.advance(1000);assert.equal(messages.length,0);
+  atHome=true;await f.advance(1500);
+  assert.equal(messages.length,1);assert.equal(messages[0][1],'2026-11-19');
+  assert.equal(f.settings.agitWelcome.shownDay,'2026-11-19');assert.equal(f.api.isOpen(),false);
+});
+
 test('World rendering closes an already open Agit popup only when entering Park', async t => {
   const fixture = welcomeFixture(t);
   fixture.enter(false);
@@ -298,7 +307,7 @@ test('World rendering closes an already open Agit popup only when entering Park'
   assert.equal(fixture.api.isOpen(), true, 'Agit still opens the signup prompt after its delay');
 
   const world = fs.readFileSync(path.join(__dirname, '../world.html'), 'utf8');
-  const start = world.indexOf('function H(){'), end = world.indexOf('function ni(', start);
+  const start = world.indexOf('function H(){'), end = world.indexOf('function In(', start);
   assert.ok(start >= 0 && end > start, 'the actual World render function is available');
   // Stop at the release renderer: only the popup lifecycle at the render entrance is under test.
   const stopRendering = new Error('release renderer reached');

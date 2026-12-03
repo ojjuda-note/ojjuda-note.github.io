@@ -242,6 +242,7 @@
       forgetPosition(); syncControls();
       setLocationFeedback('위치를 확인한 지 시간이 지났어요. 다시 찾기를 눌러 주세요.',true);
     }
+    if (!state.loaded) return;
     const focusedCategory = document.activeElement && document.activeElement.dataset.category;
     const pool = M.filterPlaces(state.places,{...state,category:'all',photosOnly:false},saved);
     $('categories').innerHTML = [['all','전체'],...Object.entries(M.CATEGORIES)].map(([id,label]) => {
@@ -305,6 +306,7 @@
   async function load() {
     const token = ++requestId, controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(),20000);
+    if (!state.loaded) $('result-count').textContent = '장소를 찾고 있어요';
     $('load-error').hidden = true; $('retry').disabled = true; $('results').setAttribute('aria-busy','true');
     try {
       const files = ['/features/date-guide/places.json','/features/date-guide/drives.json','/features/doori/walks.json','/features/date-guide/exclusions.json'];

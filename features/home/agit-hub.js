@@ -192,8 +192,8 @@
         const target=id==='visit'?visitTarget(date):null;
         const [label]=target?[`${target.name} 페이지 들어가기`,'🚪']:
           id==='quiz'?(quizMode(date)==='chosung'?['초성 퀴즈','🔤']:['상식 퀴즈','💡']):missionLabels[id];
-        const compactLabel=target?`${target.name}방문`:id==='park'?'공원가기':id==='recommend'?'추천게임':id==='quiz'?label.replace(' ',''):label;
-        const displayLabel=target?target.name:id==='park'?'공원':compactLabel;
+        const compactLabel=target?`${target.name}방문`:id==='park'?'공원에 글쓰기':id==='recommend'?'추천게임':id==='quiz'?label.replace(' ',''):label;
+        const displayLabel=target?target.name:id==='park'?'공원 글쓰기':compactLabel;
         const finished=isComplete(settings,id,date);
         return `<button type="button" class="agit-quest-card agit-quest-card--${i+1}${finished?' is-done':''}" data-act="agit-task" data-v="${id}" title="${label}" aria-label="${finished?'완료한 미션':'오늘의 미션'}: ${compactLabel}">
           <span class="agit-quest-orb" aria-hidden="true"><img class="agit-quest-icon" src="/features/home/mission-icons/${id}.svg?v=20261121-mission-capsules1" width="32" height="32" alt="" decoding="async">${finished?'<span class="agit-quest-check">✓</span>':''}</span>
@@ -230,7 +230,8 @@
         <div class="agit-hero-story">
           <span class="agit-hero-eyebrow"><span aria-hidden="true">✦</span> 우리 모임의 파티룸 · ${Number(month)}월 ${Number(day)}일 ${weekday}요일 <strong>${escapeHtml(theme.name)} 테마</strong></span>
           <h1><span class="agit-hero-highlight">${escapeHtml(theme.headline[0])} <em>${escapeHtml(theme.headline[1])}</em></span></h1>
-          <p><span class="agit-hero-highlight agit-hero-highlight--copy">${escapeHtml(theme.copy)}</span></p>
+          <p><span class="agit-hero-highlight agit-hero-highlight--copy" data-agit-home-copy>${escapeHtml(options.greeting || theme.copy)}</span></p>
+          <button type="button" class="btn agit-my-groups" data-act="agit-my-groups">내 그룹 바로가기</button>
         </div>
         <section class="agit-hero-pick" id="agit-recommend" aria-label="오늘의 추천게임">
             <div class="agit-pick-top">오늘의 추천게임 <span>매일 바뀌어요</span></div>
@@ -250,7 +251,7 @@
       <section class="agit-life" id="agit-daily" aria-label="일상"><header class="agit-section-head"><div><span class="agit-section-kicker">다음 모임은 어디서?</span><h2>일상 둘러보기</h2></div></header>
         <div class="agit-life-grid">${lifeItems.map(({id,item},i) => {
            if(id==='fanpages')return `<a class="agit-life-tile agit-life-tile--4" href="/features/fanpages/index.html" data-act="agit-fan" aria-label="팬페이지"><span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span><span class="agit-life-art"><img src="/features/home/daily-fanpages.webp" alt="" width="600" height="400" loading="lazy"></span><span class="agit-life-title"><strong>팬페이지</strong><small>좋아하는 이야기</small></span></a>`;
-          if(id==='date')return `<a class="agit-life-tile agit-life-tile--4" href="/date/" data-act="agit-date" aria-label="데이트"><span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span><span class="agit-life-art"><img src="/features/home/theme-illustrations/valentine.webp" alt="" width="960" height="640" loading="lazy"></span><span class="agit-life-title"><strong>데이트</strong><small>카페 · 산책 · 드라이브 · 이색 체험</small></span></a>`;
+          if(id==='date')return `<a class="agit-life-tile agit-life-tile--4" href="/date/" aria-label="데이트"><span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span><span class="agit-life-art"><img src="/features/home/theme-illustrations/valentine.webp" alt="" width="960" height="640" loading="lazy"></span><span class="agit-life-title"><strong>데이트</strong><small>카페 · 산책 · 드라이브 · 이색 체험</small></span></a>`;
           if(!/^[a-z0-9_]+$/.test(id))return '';
           const cover=['restaurants','festival'].includes(id) ? `/features/home/daily-${id}.webp` : `/assets/design/games/${id}.svg`;
           return `<button type="button" class="agit-life-tile agit-life-tile--${id==='festival'?2:id==='restaurants'?3:i%4+1}" data-act="agit-daily" data-v="${id}" aria-label="${escapeHtml(item.name)}${item.memberOnly?' · 회원 전용':''}">

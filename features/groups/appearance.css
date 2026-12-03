@@ -86,7 +86,6 @@
  .room-context + .toolbar .group-search-button svg {width:18px; height:18px}
  .room-context ~ .filter-row {margin:6px 0; gap:4px}
  .room-context ~ .result-heading {margin:4px auto 6px}
- .room-context ~ .fab {min-height:44px; padding:8px 16px; font-size:14px}
 }
 @media(forced-colors:active){.group-artwork{display:none}.group-card,.hero.group-room-hero{border:1px solid CanvasText}.group-card .group-status{border:1px solid CanvasText}}
 
@@ -105,3 +104,5 @@
 .directory-toolbar .group-search-button svg {width:18px; height:18px}
 .directory-toolbar .directory-sort {order:1; flex-wrap:nowrap; gap:3px}
 .directory-sort button {min-height:36px; padding:5px 7px; font-size:12px; white-space:nowrap}
+
+.filter-row .group-compose {margin-inline-start:auto;min-height:44px;white-space:nowrap}

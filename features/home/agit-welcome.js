@@ -460,7 +460,8 @@
       if (!isCurrent(session) || today !== koreaDay() || blocked()) return false;
       const latest = cleanState(readLocal(session.owner));
       if (latest.shownDay === today || session.state.shownDay === today || storageRead(GLOBAL_DAY) === today) return false;
-      if (!draw(greeting, session)) return false;
+      if (communityOnly() && ['rank_overtaken', 'new_record'].includes(greeting.type)) return false;
+      if (!(session.showGreeting ? session.showGreeting(greeting, today) : draw(greeting, session))) return false;
       session.state.shownDay = today;
       session.state.shownType = greeting.type;
       if (['five', 'seven', 'thirty'].includes(greeting.type)) {
@@ -507,9 +508,9 @@
     });
     // Other account dialogs and launched games take precedence over the hello.
     for (let attempts = 0; attempts < 180 && isCurrent(session); attempts++) {
-      if (!document.hidden && !blocked()) {
+      if (!document.hidden && (!session.greetingVisible || session.greetingVisible()) && !blocked()) {
         await new Promise(resolve => setTimeout(resolve, 450));
-        if (!blocked() && isCurrent(session)) {
+        if (!blocked() && isCurrent(session) && (!session.greetingVisible || session.greetingVisible())) {
           await claimAndShow(session, greeting, today);
           return;
         }
@@ -534,7 +535,7 @@
       owner, member: owner !== 'guest', client: options.client,
       settings: options.member ? options.settings : null,
       save: options.save, navigate: options.navigate, isCurrent: options.isCurrent || (() => true),
-      nickname: options.nickname || ''
+      nickname: options.nickname || '', showGreeting: options.showGreeting, greetingVisible: options.greetingVisible
     };
     active = session;
     // Guests see benefits on each new page entry; member greetings stay once/day.

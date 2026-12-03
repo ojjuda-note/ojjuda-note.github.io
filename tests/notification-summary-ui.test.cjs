@@ -320,11 +320,13 @@ test('an open list reconciles reads received during loading without a manual ref
     await f.boot();f.calls.length=0;
     f.respond(name=>name==='list_app_notifications'?oldList.promise:{data:[]});
     f.api.open();
+    assert.equal(f.w.document.querySelector('.nn-summary').hidden,true);
     for(let i=0;i<5;i++)f.channels[0].onmessage({data:{type:'read',user:'member-a',app:'park',shared:false}});
     f.respond(name=>name==='list_app_notifications'?list(0):{data:[]});
     oldList.resolve(list(9));await settle();
     assert.deepEqual(f.calls.map(c=>c.name),['list_app_notifications','list_retention_alerts','list_app_notifications','list_retention_alerts']);
     assert.equal(f.badge().hidden,true);
+    assert.equal(f.w.document.querySelector('.nn-summary').hidden,false);
     assert.equal(f.w.document.querySelector('.nn-summary').textContent,'새 알림이 없어요.');
   }finally{f.close();}
 });

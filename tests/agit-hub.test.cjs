@@ -43,7 +43,7 @@ test('real visits and all five missions persist independently of game preview',a
   const world=fs.readFileSync(path.join(__dirname,'../world.html'),'utf8');
   const progressStart=world.indexOf('function isAgitMember(');
   const actionEnd=world.indexOf("document.addEventListener('keydown'",world.indexOf("sr['agit-solve']"));
-  const renderStart=world.indexOf('function AgitHub('),renderEnd=world.indexOf('function M(',renderStart);
+  const renderStart=world.indexOf('let agitHomeGreeting='),renderEnd=world.indexOf('function M(',renderStart);
   const parkStart=world.indexOf('var worldParkNotes='),parkEnd=world.indexOf('var worldPlaceArt=',parkStart);
   assert.ok(progressStart>=0&&actionEnd>progressStart&&renderStart>=0&&renderEnd>renderStart&&parkStart>=0&&parkEnd>parkStart);
   const today='2026-11-13',priorDays=['2026-11-10','2026-11-11','2026-11-12'];
@@ -328,7 +328,7 @@ test('compact mission cards keep their actions and show completion once',()=>{
   assert.equal(cards.length,5);
   assert.match(cards[0],/data-v="park"/);
   assert.match(cards[0],/title="공원에 글 남기기"/);
-  assert.match(cards[0],/aria-label="완료한 미션: 공원가기"/);
+  assert.match(cards[0],/aria-label="완료한 미션: 공원에 글쓰기"/);
   assert.match(cards[0],/mission-icons\/park\.svg/,'completed cards keep their task icon');
   assert.equal((cards[0].match(/✓/g)||[]).length,1,'one clear completion badge');
   assert.match(cards[3],/title="추천게임 시작하기"/);
