@@ -10,11 +10,6 @@
     {id:'fanpages', name:'팬페이지'},
     {id:'group', name:'그룹'}
   ];
-  const visitPages = [
-    {id:'doori', name:'오쭈다 같이'},
-    {id:'fanpages', name:'팬페이지'},
-    {id:'group', name:'그룹'}
-  ];
   const missionLabels = {
     park: ['공원에 글 남기기', '🌷'],
     baseball: ['숫자야구', '⚾'],
@@ -61,10 +56,9 @@
     return ['park', 'baseball', 'quiz', 'recommend', 'visit'];
   }
   function visitTarget(date = kstDate()) {
-    const previous = date < '2026-12-04';
-    const pages = previous ? previousVisitPages : visitPages;
-    const offset = dayNumber(date) - dayNumber(previous ? '2026-11-10' : '2026-12-04');
-    return pages[((offset % pages.length) + pages.length) % pages.length];
+    if (date >= '2026-12-04') return {id:'apps', name:'앱 방문'};
+    const offset = dayNumber(date) - dayNumber('2026-11-10');
+    return previousVisitPages[((offset % previousVisitPages.length) + previousVisitPages.length) % previousVisitPages.length];
   }
   function quizMode(date = kstDate()) {
     return dayNumber(date) % 2 === 0 ? 'chosung' : 'trivia';
@@ -196,9 +190,9 @@
       <header class="agit-quest-head"><h2>오늘의 미션</h2><div class="agit-quest-summary"><div class="agit-quest-meter" role="progressbar" aria-valuemin="0" aria-valuemax="${today.length}" aria-valuenow="${done}" aria-valuetext="${today.length}개 중 ${done}개 완료" aria-label="미션 완료"><span style="width:${done/today.length*100}%" aria-hidden="true"></span></div><span class="agit-quest-tally" aria-hidden="true"><b>${done}</b><small>/ ${today.length}</small></span></div></header>
       <div class="agit-quest-grid">${today.map((id,i) => {
         const target=id==='visit'?visitTarget(date):null;
-        const [label]=target?[`${target.name} 페이지 들어가기`,'🚪']:
+        const [label]=target?.id==='apps'?['오쭈다 같이 또는 잡동사니 앱 방문']:target?[`${target.name} 페이지 들어가기`,'🚪']:
           id==='quiz'?(quizMode(date)==='chosung'?['초성 퀴즈','🔤']:['상식 퀴즈','💡']):missionLabels[id];
-        const compactLabel=target?`${target.name}방문`:id==='park'?'공원에 글쓰기':id==='recommend'?'추천게임':id==='quiz'?label.replace(' ',''):label;
+        const compactLabel=target?.id==='apps'?label:target?`${target.name}방문`:id==='park'?'공원에 글쓰기':id==='recommend'?'추천게임':id==='quiz'?label.replace(' ',''):label;
         const displayLabel=target?target.name:id==='park'?'공원 글쓰기':compactLabel;
         const finished=isComplete(settings,id,date);
         return `<button type="button" class="agit-quest-card agit-quest-card--${i+1}${finished?' is-done':''}" data-act="agit-task" data-v="${id}" title="${label}" aria-label="${finished?'완료한 미션':'오늘의 미션'}: ${compactLabel}">
@@ -250,7 +244,7 @@
       ${options.guest ? '' : missionMarkup(settings,date,options.communityOnly)}
       <section class="agit-life" id="agit-daily" aria-label="일상"><header class="agit-section-head"><div><h2>일상 둘러보기</h2></div></header>
         <div class="agit-life-grid">
-          <a class="agit-life-tile agit-life-tile--1" href="/doori/" data-act="agit-together" aria-label="오쭈다 같이">
+          <a class="agit-life-tile agit-life-tile--1" href="/doori/" aria-label="오쭈다 같이">
             <span class="agit-life-art"><img src="/features/doori/assets/duo-study.webp" alt="" width="1024" height="1536" loading="lazy"></span>
             <span class="agit-life-title"><strong>오쭈다 같이</strong></span>
           </a>
@@ -271,7 +265,7 @@
           <span class="agit-reading-copy"><strong>사주</strong><small><span>개별 10쭈</span><span>전체 30쭈</span></small></span>
         </a>
       </nav>
-      <a class="agit-storeroom" id="agit-storeroom" href="/storeroom/?v=20261203-date-main-only1">
+      <a class="agit-storeroom" id="agit-storeroom" href="/storeroom/?v=20261204-app-visits1">
         <img src="/features/storeroom/shelf-small.webp" alt="" width="320" height="160" loading="lazy" decoding="async">
         <strong>잡동사니 창고</strong><span aria-hidden="true">→</span>
       </a>

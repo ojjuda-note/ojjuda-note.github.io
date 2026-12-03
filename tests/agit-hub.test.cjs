@@ -31,7 +31,7 @@ test('members and guests can open Together directly, and current missions use vi
       const html=hub.markup({}, {festival:{test:true},restaurants:{test:true}},day,{guest});
       assert.match(html, /href="\/doori\/"[^>]*aria-label="오쭈다 같이"/);
       assert.doesNotMatch(html, /(?:인증맛집|데이트코스|축제|맛집)|href="\/date\/"/);
-      assert.equal(hub.visitTarget(day).id,['doori','fanpages','group'][offset%3]);
+      assert.equal(hub.visitTarget(day).id,'apps');
     }
   }
 });
