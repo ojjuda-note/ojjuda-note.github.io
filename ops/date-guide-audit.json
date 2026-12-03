@@ -2794,6 +2794,745 @@
       "notes": [
         "5개 코스의 실제 방문지 사진을 확인하고 경유지 사진임을 alt에 명시함. 원제목·작가·CC 라이선스와 출처를 보존함."
       ]
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "cafe-photos-and-official-place-enrichment",
+      "reviewedAt": "2026-12-03T11:38:36.813973+00:00",
+      "result": "reviewed",
+      "scope": "사진 있는 카페 확대와 기존 카페 사진 보강",
+      "newPlaces": 25,
+      "updatedPlaces": 3,
+      "addedPhotos": 63,
+      "addedIds": [
+        "date-kto-33bcc0e8",
+        "date-kto-fa1c3188",
+        "date-kto-e10b5e76",
+        "date-kto-921db208",
+        "date-kto-aaeb4524",
+        "date-kto-db2b4071",
+        "date-kto-9c3a086b",
+        "date-kto-72687449",
+        "date-kto-48b96e99",
+        "date-kto-17d18e3b",
+        "date-kto-71840dcf",
+        "date-kto-0725e329",
+        "date-kto-d53d689e",
+        "date-kto-fc852666",
+        "date-kto-77b6df55",
+        "date-ilsanghwa-cafe-boeun",
+        "date-kto-f720f46c",
+        "date-kto-a7427859",
+        "date-kto-2bb71c89",
+        "date-kto-1a7cd142",
+        "date-kto-03e88c5a",
+        "date-kto-2a984e24",
+        "date-kto-12dff4a0",
+        "date-kto-2690ddb3",
+        "date-visitjeju-the-contena"
+      ],
+      "updatedIds": [
+        "date-nongdo-ulju",
+        "date-kto-b31154f5",
+        "date-kto-f3426deb"
+      ],
+      "sources": [
+        "https://illsangwhaglamp.imweb.me/58",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03e88c5a-2312-4c3e-9fae-9c8696cde204",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0725e329-8de0-4e4b-86ed-43d235b79b85",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12dff4a0-d560-4008-9e85-2ef3306b9d10",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=17d18e3b-5287-4033-98ce-ff22d1eb5795",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1a7cd142-c44e-4b40-9102-025170a66d26",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2690ddb3-f9ee-442f-a4c7-c6e8619c2c59",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2a984e24-3e89-43a5-9c70-37ed11212d95",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2bb71c89-f217-4091-b83a-3324a6e4062a",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=33bcc0e8-3bfe-4a86-b34d-389cf04ebef3",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=48b96e99-ef4a-4e66-8775-c82eef8cbe1f",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=71840dcf-e34c-45dc-b059-d9806e63fd62",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=72687449-e23b-450b-a4dc-ddd8fc5b9df9",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=77b6df55-bd00-4aa4-8d9e-8d955f4e1788",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=921db208-a0d7-4a7f-965e-bb8d18c22014",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9c3a086b-c69a-49f0-923d-9f3acb466cff",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9da53db7-3cc9-4c37-bae3-5af82461d501",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a7427859-0ffd-41d9-b59a-51870dbc0fd1",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=aaeb4524-592d-4093-b8d8-142710dbe39a",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d53d689e-2e78-40d2-bf4a-0e520d841bd6",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=db2b4071-2715-45c7-b066-c1a088d3f08f",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e10b5e76-e42c-432c-bdea-feb8c6f01c68",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f720f46c-40a7-4c46-997e-87f587f8764e",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fa1c3188-050f-448e-aa48-d7aa942ece67",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fc852666-609a-4c84-8bb2-038f57f07a1b",
+        "https://www.goesan.go.kr/gsat/contents.do?key=1496",
+        "https://www.goesan.go.kr/www/selectBbsNttView.do?bbsNo=213&key=136&nttNo=103941",
+        "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=37974",
+        "https://www.thegreem.net/",
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000012582",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211149",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211288",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211290",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211292",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211406",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211414",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211425",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211432",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211438",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211440",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211468",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211567",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211621",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211689",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211709",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211727",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211768",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211827",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211870",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212108",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212207",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212309",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212405",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2213728"
+      ],
+      "photoEvidence": [
+        {
+          "name": "고당",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211292",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "기사 본문 개별 공공누리 제1유형 표시. 선정 사진은 해당 기사 카페 소개 구간의 직접 포함 이미지이며 별도 제3자 권리 표시가 없음.",
+          "publicationDate": "2022-07-15",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000277/20220715132316302_34IS0YUN.png",
+              "sha256": "5a36e65fa003080f0799b81574a7f7ab0ddb77aa387676c20df9d9a2e9dedc30",
+              "visualReview": "고당 한옥카페의 대문과 외관"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000277/20220715132329475_ZQ8FUJDH.png",
+              "sha256": "e3e8e3770ceb379af7947ecc586b2efef289081e3b8287be514064e49e9de6ed",
+              "visualReview": "고당 한옥카페의 마당과 처마 아래 좌석"
+            }
+          ]
+        },
+        {
+          "name": "설온",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211689",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "기사 본문 개별 공공누리 제1유형 표시. 선정 사진은 해당 기사 카페 소개 구간의 직접 포함 이미지이며 별도 제3자 권리 표시가 없음.",
+          "publicationDate": "2023-04-20",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000026/20230420100253627_WY5F1M63.jpg",
+              "sha256": "974cb08103a048da1ce4ebbfa73dd66436a7b234be7a9cebf3ef2ac8e900f582",
+              "visualReview": "설온의 옛 온천장 구조를 살린 실내 좌석"
+            },
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000026/20230420100249900_QGYTKX8A.jpg",
+              "sha256": "d3ff6375ce5983f18c3f5e5062d1e3a46cfa1e67e82274b652c1d334f231ecc3",
+              "visualReview": "설온의 바깥 온천 공간과 정원"
+            }
+          ]
+        },
+        {
+          "name": "사리당",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211870",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "기사 본문 개별 공공누리 제1유형 표시. 선정 사진은 해당 기사 카페 소개 구간의 직접 포함 이미지이며 별도 제3자 권리 표시가 없음.",
+          "publicationDate": "2023-07-04",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000032/20230704181418644_FR42IR1U.jpg",
+              "sha256": "bf7b80a7cf7f1f1cf64222ed978e9e56c2074a62b17ba485b660338ab28de667",
+              "visualReview": "사리당의 한옥 마당과 좌석을 보여주는 원본 사진 모음"
+            }
+          ]
+        },
+        {
+          "name": "카페 하추리",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211438",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "기사 본문 개별 공공누리 제1유형 표시. 선정 사진은 해당 기사 카페 소개 구간의 직접 포함 이미지이며 별도 제3자 권리 표시가 없음.",
+          "publicationDate": "2023-01-11",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000315/20230111092233895_VJJR5ZOG.png",
+              "sha256": "c8850b8e82732af5927e5c0610882d69c5ba5afce8248f808b2518ad81fcf23a",
+              "visualReview": "카페 하추리의 나무 테이블과 창가 좌석"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000315/20230111092227807_OB2L69H6.png",
+              "sha256": "e284b9b667ac15f6ca68a59c9a39b1b81c8e3396a6700f4e171aa38956c22498",
+              "visualReview": "카페 하추리의 나무 외벽과 산촌 풍경"
+            }
+          ]
+        },
+        {
+          "name": "감자밭",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211727",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "기사 본문 개별 공공누리 제1유형 표시. 선정 사진은 해당 기사 카페 소개 구간의 직접 포함 이미지이며 별도 제3자 권리 표시가 없음.",
+          "publicationDate": "2023-05-02",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000028/20230502135127872_O2GHUGCU.jpg",
+              "sha256": "5b273b305d18ca7d86c0c86faf93d595dea1fea86b447c6bb5d642ecf1bb4cce",
+              "visualReview": "감자밭 카페의 정원과 야외 좌석"
+            },
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000028/20230502135132168_C70X5ZQ8.jpg",
+              "sha256": "b6f7ab0fd5ba92dd82bf8af2dccefad6091259c605e8892e49c5051fbb074b97",
+              "visualReview": "감자밭 카페의 넓은 창가 좌석"
+            }
+          ]
+        },
+        {
+          "name": "비츠카페",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212309",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "기사 본문 개별 공공누리 제1유형 표시. 선정 사진은 해당 기사 카페 소개 구간의 직접 포함 이미지이며 별도 제3자 권리 표시가 없음.",
+          "publicationDate": "2024-02-16",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000077/20240216095312850_AFXT5QAR.jpg",
+              "sha256": "1db927d8697b0f6a44da5be9c9d5abdf26f34672b35d63f54d61448eea101c5c",
+              "visualReview": "비츠카페의 갈대 정원과 진입 산책길"
+            },
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000077/20240216095312690_8LIDOD69.jpg",
+              "sha256": "8772b3af9df1bd070c0db63e3b5e7f6e512d2c78062e2aa66a6b4647016ff70b",
+              "visualReview": "비츠카페의 바다를 향한 통창과 좌석"
+            }
+          ]
+        },
+        {
+          "name": "카페 산(CAFE SANN)",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212108",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "기사 본문 개별 공공누리 제1유형 표시. 선정 사진은 해당 기사 카페 소개 구간의 직접 포함 이미지이며 별도 제3자 권리 표시가 없음.",
+          "publicationDate": "2023-10-18",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000052/20231018161501613_DKF3OL6G.jpg",
+              "sha256": "ff51cbf825b9865588e23dd5661a3ffd1d7b997fe2418738eca9272e6a4926fc",
+              "visualReview": "카페 산에서 내려다본 단양의 강과 산 능선"
+            },
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000052/20231018163109757_QTD7ESIB.jpg",
+              "sha256": "697b9c8a7956a848abef90084e5fa70cc843a9838901ea08dde3bb861719bc0f",
+              "visualReview": "카페 산에서 바라본 노을과 산 능선"
+            }
+          ]
+        },
+        {
+          "name": "우유창고",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212405",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "기사 본문 개별 공공누리 제1유형 표시. 선정 사진은 해당 기사 카페 소개 구간의 직접 포함 이미지이며 별도 제3자 권리 표시가 없음.",
+          "publicationDate": "2024-05-16",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000269/20220608150958861_RO8CEPSH.png",
+              "sha256": "f4e03838589739d714e584d45100c0dc45c5c75045f14a26be5ffa1c7b1e005b",
+              "visualReview": "보령 우유창고 카페의 창고형 외관"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000269/20220608150949879_OTKAVAOZ.png",
+              "sha256": "465874e4020c2434211f7df4becabbda0d9f3fd8a34d6a113fc8f617a837c9b2",
+              "visualReview": "보령 우유창고 카페의 목장 콘셉트 실내"
+            }
+          ]
+        },
+        {
+          "name": "보개바람",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211290",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "기사 본문 개별 공공누리 제1유형 표시. 선정 사진은 해당 기사 카페 소개 구간의 직접 포함 이미지이며 별도 제3자 권리 표시가 없음.",
+          "publicationDate": "2022-07-13",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000276/20220713171642374_PC48F6P5.png",
+              "sha256": "158cd0b3132133754dad40e634197103346c214201ea8acc52bb3898615b435b",
+              "visualReview": "보개바람의 높은 천장과 벽돌 실내 좌석"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000276/20220713171633304_XBA0S9LW.png",
+              "sha256": "f34b38b1ce34f301c8b5416efe97245e0239aaa6b57757308f60d61d19f3091e",
+              "visualReview": "옛 양곡창고를 고친 보개바람 카페 외관"
+            }
+          ]
+        },
+        {
+          "name": "배꽃길61",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211827",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "기사 본문 개별 공공누리 제1유형 표시. 선정 사진은 해당 기사 카페 소개 구간의 직접 포함 이미지이며 별도 제3자 권리 표시가 없음.",
+          "publicationDate": "2023-06-09",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000031/20230609162623191_1W2Y1M8J.jpg",
+              "sha256": "3a6be637edd64574fa090293686e1f5cc94df30423af0491bda9c8c4d6810ada",
+              "visualReview": "배꽃길61의 배나무 아래 야외 테이블"
+            },
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000031/20230609162627413_XXE38E1F.jpg",
+              "sha256": "e427d5febc3559edc337a2f33eff84527716073c1f351dfdd297039d6733edea",
+              "visualReview": "배꽃길61 카페 안쪽의 배 과수원 산책 공간"
+            }
+          ]
+        },
+        {
+          "name": "흥만소",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211425",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "기사 본문 개별 공공누리 제1유형 표시. 선정 사진은 해당 기사 카페 소개 구간의 직접 포함 이미지이며 별도 제3자 권리 표시가 없음.",
+          "publicationDate": "2022-12-21",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000308/20221221165911470_S6EOX4KF.png",
+              "sha256": "66ecdb565bc63f70584710e05f92f356f9659401197dbd6c6025894f81ce1731",
+              "visualReview": "이천의 옛 정미소를 고친 흥만소 카페 외관"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000308/20221221165914607_2JQ4NH92.png",
+              "sha256": "83a3b3d8d62b87a082fba5e14b6e85918dbcf0c2d01f7cc81149ff42c8943cdb",
+              "visualReview": "흥만소의 나무 벽과 계절 장식이 있는 실내"
+            }
+          ]
+        },
+        {
+          "name": "카페553",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211149",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "기사 본문 개별 공공누리 제1유형 표시. 선정 사진은 해당 기사 카페 소개 구간의 직접 포함 이미지이며 별도 제3자 권리 표시가 없음.",
+          "publicationDate": "2022-06-08",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000270/20220608172000288_U9L4I5NA.png",
+              "sha256": "784ec15aaf71ca0cd2010869976f9ed41efdf3a78df01ba3a4f588671b6392b3",
+              "visualReview": "카페553의 조명과 원주 풍경을 바라보는 창가 좌석"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000270/20220608172026860_4O1N7GN9.png",
+              "sha256": "ec03be4e38b8d1b801193e3ab671908ac1cf370c897f9e024f1fb1a16656aaf4",
+              "visualReview": "카페553의 산 능선 전망 테라스"
+            }
+          ]
+        },
+        {
+          "name": "러스틱라이프",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211621",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "기사 본문 개별 공공누리 제1유형 표시. 선정 사진은 해당 기사 카페 소개 구간의 직접 포함 이미지이며 별도 제3자 권리 표시가 없음.",
+          "publicationDate": "2023-03-13",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000018/20230313163713370_D5J5UZ6G.jpg",
+              "sha256": "0bda12a5a2a426a7296a71f3a57325f66dc3d81c5b7554d84b3df5e19511af81",
+              "visualReview": "러스틱라이프의 나무 가구와 자연 소재 실내"
+            },
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000018/20230313163657892_F540JMVC.jpg",
+              "sha256": "eeaef32cf58f6c39c713aaa2efd17ed4767bf078684cb3a64b7e1aacb1f3abca",
+              "visualReview": "러스틱라이프의 나무가 둘러싼 마당"
+            }
+          ]
+        },
+        {
+          "name": "괴산 트리하우스 가든",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212207",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "기사 본문 개별 공공누리 제1유형 표시. 선정 사진은 해당 기사 카페 소개 구간의 직접 포함 이미지이며 별도 제3자 권리 표시가 없음.",
+          "publicationDate": "2024-01-08",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000072/20240108104046807_BVRALM45.jpg",
+              "sha256": "757b997383b50006c1e88089d7322125d470b3aed144031768231df58d12f732",
+              "visualReview": "트리하우스가든 카페의 창가와 나무 좌석"
+            },
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000072/20240108103704571_99COKN14.jpg",
+              "sha256": "79858f8f255afc885d8ac2fd26f574c82cfdbe07ee883db633c3e170bfd93775",
+              "visualReview": "트리하우스가든 정원의 나무 위 오두막"
+            }
+          ]
+        },
+        {
+          "name": "더그림",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211709",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "기사 본문 개별 공공누리 제1유형 표시. 선정 사진은 해당 기사 카페 소개 구간의 직접 포함 이미지이며 별도 제3자 권리 표시가 없음.",
+          "publicationDate": "2023-04-28",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000027/20230428113217245_P8HF7HY4.jpg",
+              "sha256": "04e35d6079baf5565a4b26788d1cb229b4a1542771652e30ca9713da44e39098",
+              "visualReview": "더그림의 유럽풍 건물과 꽃 정원"
+            },
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000027/20230428113239941_SY00IAHS.jpg",
+              "sha256": "26618bfa8a2fba322e7356fc37336965df09855880df97be8bb4e81a217f114e",
+              "visualReview": "더그림의 꽃과 식물이 있는 유리 온실 공간"
+            }
+          ]
+        },
+        {
+          "name": "일상화카페",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2213728",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "기사 본문 개별 공공누리 제1유형 표시. 선정 사진은 해당 기사 카페 소개 구간의 직접 포함 이미지이며 별도 제3자 권리 표시가 없음.",
+          "publicationDate": "2026-03-10",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000184/20260310094042866_4HHBSC9N.png",
+              "sha256": "8d7bfbd893590b98e969f54681dedde7a80bdcd81f6db74af982f448c051f905",
+              "visualReview": "일상화카페의 옛 교실을 살린 실내 좌석"
+            },
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000184/20260310094015299_3LRGNCA4.png",
+              "sha256": "e26904a3aa01daa9369c68d6a2e0c530325544770da4fc05c87cc261ccd6e4b8",
+              "visualReview": "폐교를 고쳐 만든 일상화카페의 입구"
+            }
+          ]
+        },
+        {
+          "name": "카페 방림별곡",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211288",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "기사 본문 개별 공공누리 제1유형 표시. 선정 사진은 해당 기사 카페 소개 구간의 직접 포함 이미지이며 별도 제3자 권리 표시가 없음.",
+          "publicationDate": "2022-07-12",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000275/20220712152816810_OH13YZK5.png",
+              "sha256": "cc1f60321436529737efffd7a179d7b6aaf5df319143a12ad0cc5b0d184d75b6",
+              "visualReview": "카페 방림별곡의 외관과 야외 좌석"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000275/20220712152838561_EG6K4VR6.png",
+              "sha256": "96ffc96021cc89e4160d311d0d5cb80873a5568fe4ab098e74f12b3dbf50c55b",
+              "visualReview": "카페 방림별곡에서 내놓은 음료와 디저트"
+            }
+          ]
+        },
+        {
+          "name": "농도",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212396",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "해당 여행이야기 본문 하단 copyright n1 영역에서 공공누리 제1유형 출처표시 조건을 확인. 별도 사진 제공자·재이용 제한 표기는 발견하지 않음.",
+          "publicationDate": "2024-04-23",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000324/20230224091856892_64A56T5S.png",
+              "sha256": "13a1de3827834f787a1b6b07175a6e6f698ea20db8aceb19955286b1993f6bb5",
+              "visualReview": "등억못과 산이 보이는 창가"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000324/20230224091908508_IPNXL9D0.png",
+              "sha256": "ec77773a3eacc766928ab937ef86102e03252614f47de7c4921c02c63e689557",
+              "visualReview": "창가의 차 도구와 좌석"
+            }
+          ]
+        },
+        {
+          "name": "3917마중",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211507",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "해당 여행이야기 본문 하단 copyright n1 영역에서 공공누리 제1유형 출처표시 조건을 확인. 별도 사진 제공자·재이용 제한 표기는 발견하지 않음.",
+          "publicationDate": "2023-02-09",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000321/20230209091524270_11MW6K83.png",
+              "sha256": "a32124a49944246c1a9df83a53b1ba4be9cbbb6a21942ba2f1a336a8c8158631",
+              "visualReview": "한옥 카페와 마당"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000321/20230209091528340_YN95LGVH.png",
+              "sha256": "3a10ff41993a549afcc0fd866532f63938ffa3da6e21c5c9789aea3eb6c431e2",
+              "visualReview": "3917마중 간판이 보이는 입구"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000321/20230209091547316_XN6S5GT7.png",
+              "sha256": "4de67f7ed0c921c727a5b9c5284b53cb2b02da0f2670cdad0122657f4ed0c44d",
+              "visualReview": "한옥 카페의 창가 좌석"
+            }
+          ]
+        },
+        {
+          "name": "카페477플러스",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211148",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "해당 여행이야기 본문 하단 copyright n1 영역에서 공공누리 제1유형 출처표시 조건을 확인. 별도 사진 제공자·재이용 제한 표기는 발견하지 않음.",
+          "publicationDate": "2022-06-08",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000270/20220608162958105_URAUVLHX.png",
+              "sha256": "7205d9df54a2c1b0b91fbab205909e996fc59a8701cfae9cad82879fe6490a83",
+              "visualReview": "CAFE477+ 간판이 보이는 카운터"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000270/20220608163012965_ADS4FT4Q.png",
+              "sha256": "62390fd12ed993af82e06eea2921b87db2204bf59993a619992a74153a44a5a4",
+              "visualReview": "카페에서 소개한 당근 음료와 디저트"
+            }
+          ]
+        },
+        {
+          "name": "방목리카페",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211414",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "해당 여행이야기 본문 하단 copyright n1 영역에서 공공누리 제1유형 출처표시 조건을 확인. 별도 사진 제공자·재이용 제한 표기는 발견하지 않음.",
+          "publicationDate": "2022-12-07",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000304/20221207135759766_VY1VZTXX.png",
+              "sha256": "ff7cc1437e067e18a30cfbf10f4aa07081bc47ef16dbdccc33d4f05534eee5ff",
+              "visualReview": "산 전망이 펼쳐지는 창가 좌석"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000304/20221207135804149_JBU8VQVQ.png",
+              "sha256": "2b27887e4abc0c10db84d5609a5314a9369893d44c494baba1649814af0d9830",
+              "visualReview": "한옥 대문과 정원"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000304/20221207135806960_Z6LO7ZOA.png",
+              "sha256": "d97c22d900fe004dacd65c8121b440c0d5c6e27637e7ec9fc575504090851faf",
+              "visualReview": "마당에서 바라본 카페 건물"
+            }
+          ]
+        },
+        {
+          "name": "전북제사1970",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211468",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "해당 여행이야기 본문 하단 copyright n1 영역에서 공공누리 제1유형 출처표시 조건을 확인. 별도 사진 제공자·재이용 제한 표기는 발견하지 않음.",
+          "publicationDate": "2023-02-02",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000320/20230202110411118_T4EBV6K1.png",
+              "sha256": "16c3888407203ab720a555e05c70c8eb6aaa63899e8fbe78a46aecc28037d355",
+              "visualReview": "전북제사1970 간판이 있는 외관"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000320/20230202110436500_YPNUA871.png",
+              "sha256": "c4dd4dd28017ea2b42999afe07822d7d543571ee9eff24c6f8a9269b9abfa538",
+              "visualReview": "옛 공장 물건으로 꾸민 창가 좌석"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000320/20230202110439814_KJFC77WI.png",
+              "sha256": "6a2df1e2aca1fd78bfa6e65b8c8f008f673c43ba459d5694045fb27b55d54527",
+              "visualReview": "공장 공간을 활용한 카페 내부"
+            }
+          ]
+        },
+        {
+          "name": "카페덕기",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211768",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "해당 여행이야기 본문 하단 copyright n1 영역에서 공공누리 제1유형 출처표시 조건을 확인. 별도 사진 제공자·재이용 제한 표기는 발견하지 않음.",
+          "publicationDate": "2023-05-17",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000029/20230517163736141_X0VNL0J1.jpg",
+              "sha256": "fa7cee65a53da5a3159f97a11acd32b21b3fc72394ca5374f6963e976a0adc1c",
+              "visualReview": "카페덕기 간판이 있는 건물 입구"
+            },
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000029/20230517163802640_JCOAHP9I.jpg",
+              "sha256": "25ef097999abd536221383a1accf469c790ca46949277c91cafb079a682d0905",
+              "visualReview": "유리창과 옥상 공간이 있는 카페 건물"
+            },
+            {
+              "url": "https://www.welchon.com/upload/editor/images/000029/20230517163804575_0O1FSUES.jpg",
+              "sha256": "796ef46e99fed5dc9dc1ac175b9ef7342125cab2b657b4af313008117394f912",
+              "visualReview": "바나나 온실 사이의 카페 좌석"
+            }
+          ]
+        },
+        {
+          "name": "야생화일기",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211406",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "해당 여행이야기 본문 하단 copyright n1 영역에서 공공누리 제1유형 출처표시 조건을 확인. 선택 사진에 별도 촬영자·재이용 제한 표기는 발견하지 않음.",
+          "publicationDate": "2022-11-22",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000300/20221122172528754_LKAEWFDD.png",
+              "sha256": "9636ad39e22329f40dafd9168f48f14d2585e8efbf23a9739c23e02e0c7194fb",
+              "visualReview": "정원길과 카페 입구"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000300/20221122172531915_SV2LISIN.png",
+              "sha256": "10c3e44272aba6eede7633c3af4d80f56814ed96db954e4e7cdb5ad52879d91d",
+              "visualReview": "정원이 보이는 통유리 창가 좌석"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000300/20221122172552553_KYSR7XI5.png",
+              "sha256": "039bf74a1e81651a1d85197871c6efae6e15c8a07162c854b9846f7803cdff42",
+              "visualReview": "카페 뒤편 정원 산책길"
+            }
+          ]
+        },
+        {
+          "name": "서귀다원",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211432",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "해당 여행이야기 본문 하단 copyright n1 영역에서 공공누리 제1유형 출처표시 조건을 확인. 선택 사진에 별도 촬영자·재이용 제한 표기는 발견하지 않음.",
+          "publicationDate": "2023-01-04",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000312/20230104150012228_GXGHRNG8.png",
+              "sha256": "fdbf67a4b0487fdbc20a5e40e2925375aba6aff73887ac8fd75f2e7ccde792f6",
+              "visualReview": "삼나무와 차밭 풍경"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000312/20230104150031657_LZF1R2T9.png",
+              "sha256": "fa414c902f59689bd3fa11d9580d7048f5b62599d88326d938f4c48fc09b61b6",
+              "visualReview": "차밭을 바라보며 마시는 두 가지 차"
+            }
+          ]
+        },
+        {
+          "name": "수망다원",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211567",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "해당 여행이야기 본문 하단 copyright n1 영역에서 공공누리 제1유형 출처표시 조건을 확인. 선택 사진에 별도 촬영자·재이용 제한 표기는 발견하지 않음.",
+          "publicationDate": "2023-02-14",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000321/20230214091145161_VBVS1XCC.png",
+              "sha256": "f05eb9fc8abec6813704d986efc337a07a2d33396bdc60ab688137dcd3c28581",
+              "visualReview": "넓은 녹차밭이 보이는 창가 좌석"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000322/20230214091207435_5T4N2AJ1.png",
+              "sha256": "557642853ec879b39406cd9896da519d42e188a07c1887804ca74c486c2b5c64",
+              "visualReview": "찻잔 전시와 원목 좌석이 있는 실내"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000321/20230214091115834_UY9CLDDC.png",
+              "sha256": "07cb18da08dc83a2b82891dfd5a97cd7b5526f3ef7d84f8a00b89355781125b2",
+              "visualReview": "카페에서 보이는 녹차밭 풍경"
+            }
+          ]
+        },
+        {
+          "name": "백일홍",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211440",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "해당 여행이야기 본문 하단 copyright n1 영역에서 공공누리 제1유형 출처표시 조건을 확인. 선택 사진에 별도 촬영자·재이용 제한 표기는 발견하지 않음.",
+          "publicationDate": "2023-01-12",
+          "photos": [
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000315/20230112091614393_DGEYT4PY.png",
+              "sha256": "0830fc89c7eb7eae5488b0a190f77a57dc7e720616982fa892c3dbb688e0cf4e",
+              "visualReview": "한옥 처마와 야외 좌석"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000315/20230112091621404_04P49F56.png",
+              "sha256": "9d442c915f5831db8896f798a52956cad4465dd333ac4666e3da1084e361de88",
+              "visualReview": "좌식 테이블이 있는 카페 내부"
+            },
+            {
+              "url": "https://www.welchon.com/upload/namo/images/000315/20230112091640360_NW2QW441.png",
+              "sha256": "786cba68b27798fa7ea368eae068ed1b3a0e96336e3b5023bb589d4544a37c6d",
+              "visualReview": "창가 테이블의 토스트와 차"
+            }
+          ]
+        },
+        {
+          "name": "카페 더콘테나",
+          "sourceUrl": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=37974",
+          "license": "공공누리 제1유형",
+          "licenseEvidence": "공공누리 상세에서 한국관광공사 보유 저작물 공공누리 제1유형과 촬영연도2021 명시. 12장 시리즈의 키워드에 카페더콘테나가 명시됨.",
+          "publicationDate": null,
+          "photos": [
+            {
+              "url": "https://www.kogl.or.kr/upload_recommend/thumb_V/%ED%82%A4%EC%9B%8C%EB%93%9C%20%EC%A0%80%EC%9E%91%EB%AC%BC/%ED%95%9C%EA%B5%AD%EA%B4%80%EA%B4%91%EA%B3%B5%EC%82%AC/%EC%82%AC%EC%A7%84%EC%A0%84%EB%AC%B8%EA%B0%80/%EC%82%AC%EC%A7%84%EA%B0%A4%EB%9F%AC%EB%A6%AC_2894_%EC%A0%9C%EC%A3%BC%EB%8F%84%20%EC%B9%B4%ED%8E%98.jpg",
+              "sha256": "e2d7100e8e9669eeecbff56bb14daa850df88501296dab63734ea9eca2c03642",
+              "visualReview": "감귤 상자 모양의 카페 건물과 감귤밭"
+            },
+            {
+              "url": "https://www.kogl.or.kr/upload_recommend/thumb_V/%ED%82%A4%EC%9B%8C%EB%93%9C%20%EC%A0%80%EC%9E%91%EB%AC%BC/%ED%95%9C%EA%B5%AD%EA%B4%80%EA%B4%91%EA%B3%B5%EC%82%AC/%EC%82%AC%EC%A7%84%EC%A0%84%EB%AC%B8%EA%B0%80/%EC%82%AC%EC%A7%84%EA%B0%A4%EB%9F%AC%EB%A6%AC_2895_%EC%A0%9C%EC%A3%BC%EB%8F%84%20%EC%B9%B4%ED%8E%98.jpg",
+              "sha256": "d6392c964ede5874916950a7f9d644c0fd6a5890df093834a5ae66745677ae29",
+              "visualReview": "주황색 감귤 상자 모양 건물과 계단"
+            },
+            {
+              "url": "https://www.kogl.or.kr/upload_recommend/thumb_V/%ED%82%A4%EC%9B%8C%EB%93%9C%20%EC%A0%80%EC%9E%91%EB%AC%BC/%ED%95%9C%EA%B5%AD%EA%B4%80%EA%B4%91%EA%B3%B5%EC%82%AC/%EC%82%AC%EC%A7%84%EC%A0%84%EB%AC%B8%EA%B0%80/%EC%82%AC%EC%A7%84%EA%B0%A4%EB%9F%AC%EB%A6%AC_1123_%EC%A0%9C%EC%A3%BC%EB%8F%84%20%EC%B9%B4%ED%8E%98.jpg",
+              "sha256": "199db754461b1b4c9dc1e940db029bae34883c87a0c683d30e6b7235b2f35fb9",
+              "visualReview": "감귤나무 앞에서 든 카페 음료"
+            }
+          ]
+        }
+      ],
+      "deferredCandidates": [
+        {
+          "name": "리리스카페",
+          "reason": "기존 산책 개화예술공원과 주소/좌표 동일. 신규 중복 제외. 사진 검수는 완료."
+        },
+        {
+          "name": "뭐하농하우스 / 갱스커피",
+          "reason": "KTO 상세 contentStatus 8. 현재 운영자 근거 추가 확인 필요."
+        },
+        {
+          "name": "테라스의아침",
+          "reason": "KTO 상세 contentStatus 77. 공공 관광·운영자 안내 간 이용 조건 확인이 더 필요."
+        },
+        {
+          "name": "운암정",
+          "reason": "KTO 검색은 동명 횡성 역사유적. 정선 하이원 실제 카페 좌표·현재 안내 별도 확인 필요."
+        },
+        {
+          "name": "조은가",
+          "reason": "기사 카페 주소 삼산로 4와 현재 KTO 제빵소 장신로 21이 달라 제외."
+        },
+        {
+          "name": "해듬카페 / 그리심카페 / 오랑주리",
+          "reason": "찾은 웰촌 계절·테마 코스에는 개별 재이용 조건이 없어 사진 사용 보류."
+        },
+        {
+          "name": "카페799",
+          "reason": "별마로천문대 장소 전체 정보와 카페 정보를 분리 확인하지 못함."
+        },
+        {
+          "name": "소울빈 / 이로가든 / 우이당 / 선베이크 / 과객 / 멀베리",
+          "reason": "취재 사진 후보 있으나 현재 공식 운영·좌표 검증 미완료."
+        },
+        {
+          "name": "이가본때 / 베이커리 밤마을 / 모나밸리 / 커피커퍼박물관",
+          "reason": "일부 현재 자료 확보했으나 추가 사진·범위·분류 검증 완료 전 parent 요청으로 조사 종료."
+        },
+        {
+          "name": "울트라마린",
+          "reason": "KTO 상세 contentStatus=8로 다른 활성 후보(2)와 다르고 공개 검색에 폐업 표기도 확인되어 현재 영업 재검증 전 제외. 상태값 의미 자체는 단정하지 않음.",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=31d14313-6b8b-4056-87ad-3d53d01257d3"
+        },
+        {
+          "name": "서담갤러리카페",
+          "reason": "root가 확인한 폐업 의심 단서로 운영 재검증 전 제외."
+        },
+        {
+          "name": "킴스마운틴커피클래스",
+          "reason": "청송 사진의 장소와 안동 영업점의 혼동 방지를 위해 현재 동일 영업장 재검증 전 제외."
+        }
+      ],
+      "notes": [
+        "현재 공식 운영 안내와 지도 좌표를 확인한 25곳만 추가. 실시간 영업·잔여석 확인으로 표현하지 않음.",
+        "기존 사진을 보존하고 원문 기사별 공공누리 조건·장소 일치·실제 사진을 확인한 63장 추가.",
+        "사진의 게시 연도와 확인된 취재 시점을 구별하며 과거 사진을 현재 모습으로 단정하지 않음.",
+        "운영 상태·지점·재이용 권리가 불명확한 후보는 보류. 이미 등록된 장소와 같은 부지인 후보도 제외."
+      ],
+      "visibleTotal": 502,
+      "visibleCounts": {
+        "cafe": 158,
+        "walk": 182,
+        "drive": 12,
+        "unique": 150
+      },
+      "photoPlaces": 119,
+      "totalPhotos": 178,
+      "cafePhotoPlaces": 33,
+      "validation": {
+        "catalog": "passed",
+        "crossCatalog": "passed",
+        "addedCrossCatalogDuplicates": 0
+      }
     }
   ],
   "priorityRechecks": [

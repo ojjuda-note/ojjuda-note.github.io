@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-03",
-  "coverageNote": "전국 17개 시도의 카페·동물원·놀이공원·아쿠아리움·박물관과 상설 체험 공간 284곳을 공식 관광·운영기관 자료로 확인했어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요. 좌표는 공식 안내의 대표 위치로 입구나 주차장과 다를 수 있으며, 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
+  "coverageNote": "전국 17개 시도의 카페·동물원·놀이공원·아쿠아리움·박물관과 상설 체험 공간 309곳을 공식 관광·운영기관 자료로 확인했어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요. 좌표는 공식 안내의 대표 위치로 입구나 주차장과 다를 수 있으며, 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -1392,7 +1392,35 @@
         "checkedAt": "2026-12-03",
         "note": "공식 관광 안내의 대표 위치예요. 출입구·주차장 위치와 다를 수 있어요.",
         "evidenceNote": "공식 상세페이지가 사용하는 /call 공개 읽기 응답(POST cmd=TOUR_CONTENT_BODY_DETAIL, cotId=e14ca655-59dd-4e99-bcbc-080f20a49450)의 body.detail.mapY·mapX 대표 위치."
-      }
+      },
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000324/20230224091856892_64A56T5S.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000324/20230224091856892_64A56T5S.png",
+          "alt": "농도 — 등억못과 산이 보이는 창가 (2023년 2월 취재 사진)",
+          "title": "진정한 으~른의 맛! 전통주와 함께해요!",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212396",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03",
+          "takenAt": "2023-02"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000324/20230224091908508_IPNXL9D0.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000324/20230224091908508_IPNXL9D0.png",
+          "alt": "농도 — 창가의 차 도구와 좌석 (2023년 2월 취재 사진)",
+          "title": "진정한 으~른의 맛! 전통주와 함께해요!",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212396",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03",
+          "takenAt": "2023-02"
+        }
+      ]
     },
     {
       "id": "date-everysunday-sejong-main",
@@ -5496,7 +5524,33 @@
         ]
       },
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f3426deb-fd25-4959-a8b8-b25248baa920",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000270/20220608162958105_URAUVLHX.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000270/20220608162958105_URAUVLHX.png",
+          "alt": "카페477플러스 — CAFE477+ 간판이 보이는 카운터 (2022년 소개 사진)",
+          "title": "로컬푸드부터 바다, 숲까지 제주 세화마을",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211148",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000270/20220608163012965_ADS4FT4Q.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000270/20220608163012965_ADS4FT4Q.png",
+          "alt": "카페477플러스 — 카페에서 소개한 당근 음료와 디저트 (2022년 소개 사진)",
+          "title": "로컬푸드부터 바다, 숲까지 제주 세화마을",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211148",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
     },
     {
       "id": "date-kto-f44a1c68",
@@ -6156,7 +6210,45 @@
         ]
       },
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b31154f5-6452-4906-990c-62bb67810710",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000321/20230209091524270_11MW6K83.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000321/20230209091524270_11MW6K83.png",
+          "alt": "3917마중 — 한옥 카페와 마당 (2023년 소개 사진)",
+          "title": "눈과 입이 즐거운 곳, 전남 나주 세지화탑마을",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211507",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000321/20230209091528340_YN95LGVH.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000321/20230209091528340_YN95LGVH.png",
+          "alt": "3917마중 — 3917마중 간판이 보이는 입구 (2023년 소개 사진)",
+          "title": "눈과 입이 즐거운 곳, 전남 나주 세지화탑마을",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211507",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000321/20230209091547316_XN6S5GT7.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000321/20230209091547316_XN6S5GT7.png",
+          "alt": "3917마중 — 한옥 카페의 창가 좌석 (2023년 소개 사진)",
+          "title": "눈과 입이 즐거운 곳, 전남 나주 세지화탑마을",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211507",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
     },
     {
       "id": "date-kto-b9226015",
@@ -14704,6 +14796,1983 @@
       },
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=103c08af-88a7-47b2-b388-0c66b4b55ea9",
       "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-kto-33bcc0e8",
+      "name": "고당",
+      "category": "cafe",
+      "region": "경기",
+      "city": "남양주시",
+      "address": "경기도 남양주시 조안면 북한강로 121",
+      "lat": 37.53599531415736,
+      "lng": 127.30268287583458,
+      "summary": "한옥 마루와 마당에서 여유롭게 쉬는 남양주 카페예요. 기와지붕과 나무 기둥 사이로 보이는 풍경을 즐기며 핸드드립 커피와 디저트를 맛봐요.",
+      "tags": [
+        "한옥",
+        "마당",
+        "핸드드립"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "주차할 수 있어요. 요금은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: [평일] 11:00~22:00 - 마지막 주문 21:30 [주말] 11:00~23:00 - 마지막 주문 22:30. 휴무: 연중무휴.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=33bcc0e8-3bfe-4a86-b34d-389cf04ebef3",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=33bcc0e8-3bfe-4a86-b34d-389cf04ebef3",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=33bcc0e8-3bfe-4a86-b34d-389cf04ebef3",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "33bcc0e8-3bfe-4a86-b34d-389cf04ebef3",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=33bcc0e8-3bfe-4a86-b34d-389cf04ebef3",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=33bcc0e8-3bfe-4a86-b34d-389cf04ebef3",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211292"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000277/20220715132316302_34IS0YUN.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000277/20220715132316302_34IS0YUN.png",
+          "title": "한음 이덕형 선생이 사랑한 풍경, 남양주에서의 고즈넉한 휴식",
+          "alt": "고당 한옥카페의 대문과 외관 (2022년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211292",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000277/20220715132329475_ZQ8FUJDH.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000277/20220715132329475_ZQ8FUJDH.png",
+          "title": "한음 이덕형 선생이 사랑한 풍경, 남양주에서의 고즈넉한 휴식",
+          "alt": "고당 한옥카페의 마당과 처마 아래 좌석 (2022년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211292",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-fa1c3188",
+      "name": "설온",
+      "category": "cafe",
+      "region": "강원",
+      "city": "양양군",
+      "address": "강원특별자치도 양양군 강현면 복골길201번길 58",
+      "lat": 38.14157489967255,
+      "lng": 128.56538274795471,
+      "summary": "옛 온천장을 고쳐 만든 양양의 카페예요. 온천의 흔적이 남은 실내와 나무가 둘러싼 바깥 공간에서 수제 푸딩과 차를 즐길 수 있어요.",
+      "tags": [
+        "옛온천장",
+        "정원",
+        "이색공간"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "주차할 수 있어요. 요금은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: - 11:00~18:00 - 마지막 주문 17:00. 휴무: 연중무휴.",
+      "website": "https://www.instagram.com/cafe_seol.on/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fa1c3188-050f-448e-aa48-d7aa942ece67",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fa1c3188-050f-448e-aa48-d7aa942ece67",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "fa1c3188-050f-448e-aa48-d7aa942ece67",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fa1c3188-050f-448e-aa48-d7aa942ece67",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fa1c3188-050f-448e-aa48-d7aa942ece67",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211689"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000026/20230420100253627_WY5F1M63.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000026/20230420100253627_WY5F1M63.jpg",
+          "title": "오감만족 이색 체험이 가득한 속초 하도문쌈채마을",
+          "alt": "설온의 옛 온천장 구조를 살린 실내 좌석 (2023년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211689",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000026/20230420100249900_QGYTKX8A.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000026/20230420100249900_QGYTKX8A.jpg",
+          "title": "오감만족 이색 체험이 가득한 속초 하도문쌈채마을",
+          "alt": "설온의 바깥 온천 공간과 정원 (2023년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211689",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-e10b5e76",
+      "name": "사리당",
+      "category": "cafe",
+      "region": "경기",
+      "city": "평택시",
+      "address": "경기도 평택시 서탄면 사리안길 38",
+      "lat": 37.11706404423226,
+      "lng": 127.04837410863576,
+      "summary": "한옥과 물의 정원이 어우러진 평택의 카페예요. 통창으로 마당을 바라보거나 야외 테이블에서 전통 디저트와 차를 즐길 수 있어요.",
+      "tags": [
+        "한옥",
+        "물의정원",
+        "야외좌석"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "주차할 수 있고, 무료로 안내돼 있어요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: 11:00~19:00 (마지막 주문 18:30). 정기 휴무는 방문 전 확인해 주세요.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e10b5e76-e42c-432c-bdea-feb8c6f01c68",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e10b5e76-e42c-432c-bdea-feb8c6f01c68",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e10b5e76-e42c-432c-bdea-feb8c6f01c68",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "e10b5e76-e42c-432c-bdea-feb8c6f01c68",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e10b5e76-e42c-432c-bdea-feb8c6f01c68",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e10b5e76-e42c-432c-bdea-feb8c6f01c68",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211870"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000032/20230704181418644_FR42IR1U.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000032/20230704181418644_FR42IR1U.jpg",
+          "title": "쌀이 가져다 준 특별한 하루, 평택 초록미소마을",
+          "alt": "사리당의 한옥 마당과 좌석을 보여주는 원본 사진 모음 (2023년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211870",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-921db208",
+      "name": "카페 하추리",
+      "category": "cafe",
+      "region": "강원",
+      "city": "인제군",
+      "address": "강원특별자치도 인제군 인제읍 하추로 187",
+      "lat": 38.0197,
+      "lng": 128.282,
+      "summary": "인제 산촌마을 주민들이 운영하는 작은 카페예요. 나무로 꾸민 실내와 창밖 마을 풍경을 보며 지역 농산물로 만든 음료를 즐겨요.",
+      "tags": [
+        "산촌",
+        "나무인테리어",
+        "창가좌석"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "주차할 수 있어요. 요금은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: 10:00~18:00 (마지막 주문 17:30). 휴무: 연중무휴.",
+      "website": "https://www.instagram.com/cafe_hachuri/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=921db208-a0d7-4a7f-965e-bb8d18c22014",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=921db208-a0d7-4a7f-965e-bb8d18c22014",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "921db208-a0d7-4a7f-965e-bb8d18c22014",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=921db208-a0d7-4a7f-965e-bb8d18c22014",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=921db208-a0d7-4a7f-965e-bb8d18c22014",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211438"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000315/20230111092233895_VJJR5ZOG.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000315/20230111092233895_VJJR5ZOG.png",
+          "title": "혼자 하는 산촌 여행 떠나볼까 강원도 인제군 하추리산촌마을",
+          "alt": "카페 하추리의 나무 테이블과 창가 좌석 (2023년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211438",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000315/20230111092227807_OB2L69H6.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000315/20230111092227807_OB2L69H6.png",
+          "title": "혼자 하는 산촌 여행 떠나볼까 강원도 인제군 하추리산촌마을",
+          "alt": "카페 하추리의 나무 외벽과 산촌 풍경 (2023년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211438",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-aaeb4524",
+      "name": "감자밭",
+      "category": "cafe",
+      "region": "강원",
+      "city": "춘천시",
+      "address": "강원특별자치도 춘천시 신북읍 신샘밭로 674",
+      "lat": 37.92959102272685,
+      "lng": 127.78452037852077,
+      "summary": "춘천에서 감자빵과 제철 농산물 음료를 즐기는 카페예요. 정원과 넓은 창가 좌석에서 쉬어가며 사진을 남기기 좋아요.",
+      "tags": [
+        "정원",
+        "감자빵",
+        "창가좌석"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "주차할 수 있어요. 요금은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: 10:00~21:00 (마지막 주문 20:30). 휴무: 연중무휴.",
+      "website": "https://www.batt-corp.com/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=aaeb4524-592d-4093-b8d8-142710dbe39a",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=aaeb4524-592d-4093-b8d8-142710dbe39a",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "aaeb4524-592d-4093-b8d8-142710dbe39a",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=aaeb4524-592d-4093-b8d8-142710dbe39a",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=aaeb4524-592d-4093-b8d8-142710dbe39a",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211727"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000028/20230502135127872_O2GHUGCU.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000028/20230502135127872_O2GHUGCU.jpg",
+          "title": "청량미와 싱그러운 봄의 매력으로 가득한 춘천 해피초원목장",
+          "alt": "감자밭 카페의 정원과 야외 좌석 (2023년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211727",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000028/20230502135132168_C70X5ZQ8.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000028/20230502135132168_C70X5ZQ8.jpg",
+          "title": "청량미와 싱그러운 봄의 매력으로 가득한 춘천 해피초원목장",
+          "alt": "감자밭 카페의 넓은 창가 좌석 (2023년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211727",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-db2b4071",
+      "name": "비츠카페",
+      "category": "cafe",
+      "region": "충남",
+      "city": "홍성군",
+      "address": "충청남도 홍성군 남당항로72번길 1",
+      "lat": 36.5326330902134,
+      "lng": 126.483759006746,
+      "summary": "홍성 남당항 가까이에서 서해와 계절 꽃을 보는 카페예요. 정원을 둘러보고 통창 좌석이나 루프탑에서 바다와 노을을 감상할 수 있어요.",
+      "tags": [
+        "바다전망",
+        "정원",
+        "루프탑"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "주차할 수 있어요. 요금은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: - 월요일~금요일 11:30~19:00 - 토요일 10:00~21:00 - 일요일 10:00~20:00 ※ 변동가능성 있으므로 전화 문의 후 방문 요망. 휴무: 연중무휴.",
+      "website": "https://www.instagram.com/vitz_remember/?igshid=55v4724hhby5",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=db2b4071-2715-45c7-b066-c1a088d3f08f",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=db2b4071-2715-45c7-b066-c1a088d3f08f",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "db2b4071-2715-45c7-b066-c1a088d3f08f",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=db2b4071-2715-45c7-b066-c1a088d3f08f",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=db2b4071-2715-45c7-b066-c1a088d3f08f",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212309"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000077/20240216095312850_AFXT5QAR.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000077/20240216095312850_AFXT5QAR.jpg",
+          "title": "바다를 품은 역사의 보고, 홍성 거북이마을",
+          "alt": "비츠카페의 갈대 정원과 진입 산책길 (2023-11 취재 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212309",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03",
+          "takenAt": "2023-11"
+        },
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000077/20240216095312690_8LIDOD69.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000077/20240216095312690_8LIDOD69.jpg",
+          "title": "바다를 품은 역사의 보고, 홍성 거북이마을",
+          "alt": "비츠카페의 바다를 향한 통창과 좌석 (2023-11 취재 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212309",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03",
+          "takenAt": "2023-11"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-9c3a086b",
+      "name": "카페 산(CAFE SANN)",
+      "category": "cafe",
+      "region": "충북",
+      "city": "단양군",
+      "address": "충청북도 단양군 가곡면 두산길 196-86",
+      "lat": 36.9946676701953,
+      "lng": 128.394377599647,
+      "summary": "단양의 높은 산자락에서 강과 겹겹이 이어진 산을 바라보는 카페예요. 라운지와 야외 공간에서 풍경을 즐기며 빵과 커피로 쉬어가요.",
+      "tags": [
+        "산전망",
+        "노을",
+        "베이커리"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "주차할 수 있어요. 요금은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: 11:00~19:00 (마지막 주문 18:30). 휴무: 매주 월요일.",
+      "website": "https://www.sann.co.kr/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9c3a086b-c69a-49f0-923d-9f3acb466cff",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9c3a086b-c69a-49f0-923d-9f3acb466cff",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "9c3a086b-c69a-49f0-923d-9f3acb466cff",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9c3a086b-c69a-49f0-923d-9f3acb466cff",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9c3a086b-c69a-49f0-923d-9f3acb466cff",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212108"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000052/20231018161501613_DKF3OL6G.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000052/20231018161501613_DKF3OL6G.jpg",
+          "title": "가을의 품 속으로 풍덩, 단양 한드미마을",
+          "alt": "카페 산에서 내려다본 단양의 강과 산 능선 (2023년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212108",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000052/20231018163109757_QTD7ESIB.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000052/20231018163109757_QTD7ESIB.jpg",
+          "title": "가을의 품 속으로 풍덩, 단양 한드미마을",
+          "alt": "카페 산에서 바라본 노을과 산 능선 (2023년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212108",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-72687449",
+      "name": "우유창고",
+      "category": "cafe",
+      "region": "충남",
+      "city": "보령시",
+      "address": "충청남도 보령시 천북면 홍보로 573",
+      "lat": 36.48878126840067,
+      "lng": 126.52566566492078,
+      "summary": "보령의 우유를 음료와 디저트로 만나는 창고형 카페예요. 목장 분위기로 꾸민 실내와 창밖의 들판을 보며 쉬어갈 수 있어요.",
+      "tags": [
+        "창고카페",
+        "들판전망",
+        "우유디저트"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "주차할 수 있고, 무료로 안내돼 있어요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: 11:00~19:00. 휴무: 연중무휴.",
+      "website": "https://www.milkstorehouse.kr/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=72687449-e23b-450b-a4dc-ddd8fc5b9df9",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=72687449-e23b-450b-a4dc-ddd8fc5b9df9",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "72687449-e23b-450b-a4dc-ddd8fc5b9df9",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=72687449-e23b-450b-a4dc-ddd8fc5b9df9",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=72687449-e23b-450b-a4dc-ddd8fc5b9df9",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212405"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000269/20220608150958861_RO8CEPSH.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000269/20220608150958861_RO8CEPSH.png",
+          "title": "아이들을 위한 공간을 찾아, 아이동반 여행지",
+          "alt": "보령 우유창고 카페의 창고형 외관 (2022-06 취재 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212405",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03",
+          "takenAt": "2022-06"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000269/20220608150949879_OTKAVAOZ.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000269/20220608150949879_OTKAVAOZ.png",
+          "title": "아이들을 위한 공간을 찾아, 아이동반 여행지",
+          "alt": "보령 우유창고 카페의 목장 콘셉트 실내 (2022-06 취재 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212405",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03",
+          "takenAt": "2022-06"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-48b96e99",
+      "name": "보개바람",
+      "category": "cafe",
+      "region": "경기",
+      "city": "안성시",
+      "address": "경기도 안성시 보개면 불현길 10",
+      "lat": 37.0260598550096,
+      "lng": 127.287376216211,
+      "summary": "안성의 옛 양곡창고를 고쳐 만든 베이커리 카페예요. 높은 천장과 벽돌 공간에서 쉬고, 로컬 상점과 도정시설의 흔적도 살펴봐요.",
+      "tags": [
+        "창고카페",
+        "공간재생",
+        "베이커리"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "주차할 수 있어요. 요금은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간은 방문 전 확인이 필요해요. 휴무: 연중무휴.",
+      "website": "https://www.instagram.com/bogaebaram?igshid=llatvn45usnt",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=48b96e99-ef4a-4e66-8775-c82eef8cbe1f",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=48b96e99-ef4a-4e66-8775-c82eef8cbe1f",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "48b96e99-ef4a-4e66-8775-c82eef8cbe1f",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=48b96e99-ef4a-4e66-8775-c82eef8cbe1f",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=48b96e99-ef4a-4e66-8775-c82eef8cbe1f",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211290"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000276/20220713171642374_PC48F6P5.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000276/20220713171642374_PC48F6P5.png",
+          "title": "지금이 딱 안성맞춤, 당일치기 안성 여행",
+          "alt": "보개바람의 높은 천장과 벽돌 실내 좌석 (2022년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211290",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000276/20220713171633304_XBA0S9LW.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000276/20220713171633304_XBA0S9LW.png",
+          "title": "지금이 딱 안성맞춤, 당일치기 안성 여행",
+          "alt": "옛 양곡창고를 고친 보개바람 카페 외관 (2022년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211290",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-17d18e3b",
+      "name": "배꽃길61",
+      "category": "cafe",
+      "region": "경기",
+      "city": "안성시",
+      "address": "경기도 안성시 대덕면 배꽃길 61",
+      "lat": 37.029817256850144,
+      "lng": 127.24075303437965,
+      "summary": "안성의 배 과수원 안에 있는 카페예요. 배나무 그늘 아래 테이블에 앉아 배로 만든 음료와 디저트를 즐기고 과수원 풍경을 감상해요.",
+      "tags": [
+        "과수원카페",
+        "야외좌석",
+        "배디저트"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "주차할 수 있고, 무료로 안내돼 있어요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: - 11:00~17:00 - 마지막 주문 16:00. 휴무: 매주 월요일~화요일 (단, 공휴일은 요일 상관없이 정상영업).",
+      "website": "https://www.instagram.com/baekkotgil61/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=17d18e3b-5287-4033-98ce-ff22d1eb5795",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=17d18e3b-5287-4033-98ce-ff22d1eb5795",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "17d18e3b-5287-4033-98ce-ff22d1eb5795",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=17d18e3b-5287-4033-98ce-ff22d1eb5795",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=17d18e3b-5287-4033-98ce-ff22d1eb5795",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211827"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000031/20230609162623191_1W2Y1M8J.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000031/20230609162623191_1W2Y1M8J.jpg",
+          "title": "부모님과 함께 다녀오는 감성 나들이, 경기도 안성시 용설호문화마을",
+          "alt": "배꽃길61의 배나무 아래 야외 테이블 (2023년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211827",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000031/20230609162627413_XXE38E1F.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000031/20230609162627413_XXE38E1F.jpg",
+          "title": "부모님과 함께 다녀오는 감성 나들이, 경기도 안성시 용설호문화마을",
+          "alt": "배꽃길61 카페 안쪽의 배 과수원 산책 공간 (2023년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211827",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-71840dcf",
+      "name": "흥만소",
+      "category": "cafe",
+      "region": "경기",
+      "city": "이천시",
+      "address": "경기도 이천시 향교로 3",
+      "lat": 37.28526666367433,
+      "lng": 127.43764145708641,
+      "summary": "이천의 옛 정미소를 고쳐 만든 쌀 베이커리 카페예요. 농촌 분위기로 꾸민 실내에서 이천 쌀로 만든 빵과 음료를 즐길 수 있어요.",
+      "tags": [
+        "정미소카페",
+        "쌀베이커리",
+        "공간재생"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "공식 안내에 주차 불가로 표시되어 있어요. 주변 주차장은 별도로 확인해 주세요.",
+      "parkingStatus": "unavailable",
+      "scheduleNote": "운영시간: [평일] - 11:00~19:00 [주말·공휴일] - 11:00~20:00. 휴무: 연중무휴.",
+      "website": "https://www.instagram.com/heungman.so",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=71840dcf-e34c-45dc-b059-d9806e63fd62",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=71840dcf-e34c-45dc-b059-d9806e63fd62",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "71840dcf-e34c-45dc-b059-d9806e63fd62",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=71840dcf-e34c-45dc-b059-d9806e63fd62",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=71840dcf-e34c-45dc-b059-d9806e63fd62",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211425"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000308/20221221165911470_S6EOX4KF.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000308/20221221165911470_S6EOX4KF.png",
+          "title": "겨울에 가기 좋은 서울 근교 가족 여행지",
+          "alt": "이천의 옛 정미소를 고친 흥만소 카페 외관 (2022년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211425",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000308/20221221165914607_2JQ4NH92.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000308/20221221165914607_2JQ4NH92.png",
+          "title": "겨울에 가기 좋은 서울 근교 가족 여행지",
+          "alt": "흥만소의 나무 벽과 계절 장식이 있는 실내 (2022년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211425",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-0725e329",
+      "name": "카페553",
+      "category": "cafe",
+      "region": "강원",
+      "city": "원주시",
+      "address": "강원특별자치도 원주시 꽃밭머리길 86-17 (행구동)",
+      "lat": 37.34788740324936,
+      "lng": 128.01640918549242,
+      "summary": "치악산 자락에서 원주 시내를 내려다보는 카페예요. 층마다 다른 분위기의 좌석과 루프탑에서 낮 풍경이나 노을을 감상하며 쉬어가요.",
+      "tags": [
+        "도시전망",
+        "루프탑",
+        "노을"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 당일 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "대중교통과 도보 경로는 지도에서 확인해 주세요.",
+      "parkingNote": "주차할 수 있어요. 요금과 당일 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: 11:30~21:30. 휴무: 연중무휴.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0725e329-8de0-4e4b-86ed-43d235b79b85",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0725e329-8de0-4e4b-86ed-43d235b79b85",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0725e329-8de0-4e4b-86ed-43d235b79b85",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장과 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "0725e329-8de0-4e4b-86ed-43d235b79b85",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0725e329-8de0-4e4b-86ed-43d235b79b85",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0725e329-8de0-4e4b-86ed-43d235b79b85",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211149"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000270/20220608172000288_U9L4I5NA.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000270/20220608172000288_U9L4I5NA.png",
+          "title": "치악산 자락 깊은 곳에서, 강원 원주 여행 이야기",
+          "alt": "카페553의 조명과 원주 풍경을 바라보는 창가 좌석 (2022년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211149",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000270/20220608172026860_4O1N7GN9.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000270/20220608172026860_4O1N7GN9.png",
+          "title": "치악산 자락 깊은 곳에서, 강원 원주 여행 이야기",
+          "alt": "카페553의 산 능선 전망 테라스 (2022년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211149",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-d53d689e",
+      "name": "러스틱라이프",
+      "category": "cafe",
+      "region": "강원",
+      "city": "홍천군",
+      "address": "강원특별자치도 홍천군 영귀미면 속새길 70",
+      "lat": 37.68186186385921,
+      "lng": 127.95266787248558,
+      "summary": "홍천 숲속에서 자연 소재로 꾸민 실내와 잔디밭을 즐기는 카페예요. 한옥 온실이나 숲 책방 같은 단독 공간은 예약해 이용할 수 있어요.",
+      "tags": [
+        "숲속카페",
+        "자연인테리어",
+        "단독공간"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "단독 공간인 한옥 온실·유리온실·숲 책방은 사전 예약이 필요해요. 본관 카페 이용 조건은 방문 전 확인해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "대중교통과 도보 경로는 지도에서 확인해 주세요.",
+      "parkingNote": "주차할 수 있고 무료로 안내돼 있어요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: - 평일 11:00~17:00 (마지막 주문 16:30) - 주말 11:00~18:30 (마지막 주문 18:00). 휴무: 매주 월요일~화요일.",
+      "website": "http://www.instagram.com/rusticlife_cafe",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d53d689e-2e78-40d2-bf4a-0e520d841bd6",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d53d689e-2e78-40d2-bf4a-0e520d841bd6",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장과 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "d53d689e-2e78-40d2-bf4a-0e520d841bd6",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d53d689e-2e78-40d2-bf4a-0e520d841bd6",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d53d689e-2e78-40d2-bf4a-0e520d841bd6",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211621"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000018/20230313163713370_D5J5UZ6G.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000018/20230313163713370_D5J5UZ6G.jpg",
+          "title": "강원도의 여유 한 스푼, 홍천 바회마을",
+          "alt": "러스틱라이프의 나무 가구와 자연 소재 실내 (2023년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211621",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000018/20230313163657892_F540JMVC.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000018/20230313163657892_F540JMVC.jpg",
+          "title": "강원도의 여유 한 스푼, 홍천 바회마을",
+          "alt": "러스틱라이프의 나무가 둘러싼 마당 (2023년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211621",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-fc852666",
+      "name": "괴산 트리하우스 가든",
+      "category": "cafe",
+      "region": "충북",
+      "city": "괴산군",
+      "address": "충청북도 괴산군 불정면 한불로 1216",
+      "lat": 36.8883056640382,
+      "lng": 127.817518644091,
+      "summary": "괴산의 숲속 정원과 카페를 함께 즐기는 곳이에요. 꽃길과 나무 위 오두막을 둘러보고 창가 좌석에서 차 한 잔의 여유를 가져요.",
+      "tags": [
+        "정원카페",
+        "트리하우스",
+        "산책"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 당일 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "카페 주문과 정원 입장 조건, 체험 비용은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "대중교통과 도보 경로는 지도에서 확인해 주세요.",
+      "parkingNote": "주차할 수 있어요. 요금과 당일 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: 10:00~18:00. 휴무: 매주 화요일~수요일.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fc852666-609a-4c84-8bb2-038f57f07a1b",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fc852666-609a-4c84-8bb2-038f57f07a1b",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fc852666-609a-4c84-8bb2-038f57f07a1b",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장과 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "fc852666-609a-4c84-8bb2-038f57f07a1b",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fc852666-609a-4c84-8bb2-038f57f07a1b",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fc852666-609a-4c84-8bb2-038f57f07a1b",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212207",
+        "https://www.goesan.go.kr/gsat/contents.do?key=1496",
+        "https://www.goesan.go.kr/www/selectBbsNttView.do?bbsNo=213&key=136&nttNo=103941"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000072/20240108104046807_BVRALM45.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000072/20240108104046807_BVRALM45.jpg",
+          "title": "아이들모여라! 겨울놀이가함께하는 백마권역마을",
+          "alt": "트리하우스가든 카페의 창가와 나무 좌석 (2024년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212207",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000072/20240108103704571_99COKN14.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000072/20240108103704571_99COKN14.jpg",
+          "title": "아이들모여라! 겨울놀이가함께하는 백마권역마을",
+          "alt": "트리하우스가든 정원의 나무 위 오두막 (2024년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2212207",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-77b6df55",
+      "name": "더그림",
+      "category": "cafe",
+      "region": "경기",
+      "city": "양평군",
+      "address": "경기도 양평군 옥천면 사나사길 175",
+      "lat": 37.5285,
+      "lng": 127.4969,
+      "summary": "유럽풍 건물과 꽃 정원에서 사진을 남기는 양평의 카페예요. 정원과 온실을 둘러보고 입장권에 포함된 음료로 쉬어갈 수 있어요.",
+      "tags": [
+        "정원카페",
+        "유리온실",
+        "사진명소"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 당일 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "공식 홈페이지 기준 일반 10,000원, 24개월~초등학생 8,000원이며 입장권으로 카페 음료를 교환할 수 있어요. 방문 전 현재 요금을 확인해 주세요.",
+      "accessNote": "대중교통과 도보 경로는 지도에서 확인해 주세요.",
+      "parkingNote": "주차할 수 있어요. 요금과 당일 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "계절별 운영시간과 휴무일은 공식 홈페이지가 연결한 네이버 안내에서 확인해 주세요.",
+      "website": "https://www.thegreem.net/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=77b6df55-bd00-4aa4-8d9e-8d955f4e1788",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=77b6df55-bd00-4aa4-8d9e-8d955f4e1788",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장과 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "77b6df55-bd00-4aa4-8d9e-8d955f4e1788",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=77b6df55-bd00-4aa4-8d9e-8d955f4e1788",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=77b6df55-bd00-4aa4-8d9e-8d955f4e1788",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211709",
+        "https://www.thegreem.net/"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000027/20230428113217245_P8HF7HY4.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000027/20230428113217245_P8HF7HY4.jpg",
+          "title": "소담스레 피어난 정겨운 봄, 양평 들꽃수목원",
+          "alt": "더그림의 유럽풍 건물과 꽃 정원 (2023년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211709",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000027/20230428113239941_SY00IAHS.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000027/20230428113239941_SY00IAHS.jpg",
+          "title": "소담스레 피어난 정겨운 봄, 양평 들꽃수목원",
+          "alt": "더그림의 꽃과 식물이 있는 유리 온실 공간 (2023년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211709",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-ilsanghwa-cafe-boeun",
+      "name": "일상화카페",
+      "category": "cafe",
+      "region": "충북",
+      "city": "보은군",
+      "address": "충청북도 보은군 산외면 성암가고로 235-6",
+      "lat": 36.58458324871734,
+      "lng": 127.69745947603712,
+      "summary": "보은의 폐교를 고쳐 만든 카페예요. 교실의 창과 복도를 살린 공간에서 꽃차와 음료를 즐기고 갤러리와 마당도 둘러볼 수 있어요.",
+      "tags": [
+        "폐교카페",
+        "꽃차",
+        "창가좌석"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 당일 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "대중교통과 도보 경로는 지도에서 확인해 주세요.",
+      "parkingNote": "주차 가능 여부와 요금은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "10:00~20:00, 마지막 주문 19:45. 휴무 여부는 방문 전 확인해 주세요.",
+      "website": "https://illsangwhaglamp.imweb.me/58",
+      "sourceUrl": "https://illsangwhaglamp.imweb.me/58",
+      "sourceName": "일상화 공식 카페 안내",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9da53db7-3cc9-4c37-bae3-5af82461d501",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "카페와 글램핑장이 함께 있는 부지의 공식 대표 위치예요. 현장의 카페 입구 안내를 따라 주세요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "9da53db7-3cc9-4c37-bae3-5af82461d501",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "verificationSources": [
+        "https://illsangwhaglamp.imweb.me/58",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9da53db7-3cc9-4c37-bae3-5af82461d501",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2213728"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000184/20260310094042866_4HHBSC9N.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000184/20260310094042866_4HHBSC9N.png",
+          "title": "자연과 함께 숨 쉬는 마을 보은 두메마을 하루 여행",
+          "alt": "일상화카페의 옛 교실을 살린 실내 좌석 (2026년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2213728",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000184/20260310094015299_3LRGNCA4.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000184/20260310094015299_3LRGNCA4.png",
+          "title": "자연과 함께 숨 쉬는 마을 보은 두메마을 하루 여행",
+          "alt": "폐교를 고쳐 만든 일상화카페의 입구 (2026년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2213728",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-f720f46c",
+      "name": "카페 방림별곡",
+      "category": "cafe",
+      "region": "강원",
+      "city": "평창군",
+      "address": "강원특별자치도 평창군 방림면 서동로 1339",
+      "lat": 37.42644787006128,
+      "lng": 128.39466097146928,
+      "summary": "평창 방림면 주민들이 운영하는 마을 카페예요. 지역 농산물로 만든 음료를 맛보고 함께 운영하는 생활용품·농산물 판매 공간을 구경해요.",
+      "tags": [
+        "마을카페",
+        "로컬음료",
+        "평창"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 당일 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "대중교통과 도보 경로는 지도에서 확인해 주세요.",
+      "parkingNote": "주차할 수 있어요. 요금과 당일 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: 10:00~18:00. 휴무: 매주 주말 / 공휴일.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f720f46c-40a7-4c46-997e-87f587f8764e",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f720f46c-40a7-4c46-997e-87f587f8764e",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f720f46c-40a7-4c46-997e-87f587f8764e",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장과 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "f720f46c-40a7-4c46-997e-87f587f8764e",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f720f46c-40a7-4c46-997e-87f587f8764e",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f720f46c-40a7-4c46-997e-87f587f8764e",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211288"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000275/20220712152816810_OH13YZK5.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000275/20220712152816810_OH13YZK5.png",
+          "title": "비 내려도 좋은 곳, 평창에서 시원하게 여름 나기",
+          "alt": "카페 방림별곡의 외관과 야외 좌석 (2022년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211288",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000275/20220712152838561_EG6K4VR6.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000275/20220712152838561_EG6K4VR6.png",
+          "title": "비 내려도 좋은 곳, 평창에서 시원하게 여름 나기",
+          "alt": "카페 방림별곡에서 내놓은 음료와 디저트 (2022년 게시 사진)",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211288",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-a7427859",
+      "name": "방목리 카페",
+      "category": "cafe",
+      "region": "경남",
+      "city": "산청군",
+      "address": "경상남도 산청군 석대로281번길 229-30",
+      "lat": 35.3249,
+      "lng": 127.9225,
+      "summary": "지리산 자락의 한옥과 넓은 창을 통해 산 풍경을 즐길 수 있는 카페예요. 야외 좌석과 포토존에서 함께 쉬어 가기 좋아요.",
+      "tags": [
+        "한옥",
+        "산전망",
+        "야외좌석"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "주차할 수 있어요. 요금은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: - 평일 10:30~18:00 - 주말 10:00~18:00. 휴무: 매주 목요일.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a7427859-0ffd-41d9-b59a-51870dbc0fd1",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a7427859-0ffd-41d9-b59a-51870dbc0fd1",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a7427859-0ffd-41d9-b59a-51870dbc0fd1",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "a7427859-0ffd-41d9-b59a-51870dbc0fd1",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a7427859-0ffd-41d9-b59a-51870dbc0fd1",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a7427859-0ffd-41d9-b59a-51870dbc0fd1",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211414"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000304/20221207135759766_VY1VZTXX.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000304/20221207135759766_VY1VZTXX.png",
+          "alt": "방목리카페 — 산 전망이 펼쳐지는 창가 좌석 (2022년 소개 사진)",
+          "title": "포근하고 고즈넉한 산청 겨울 여행지 추천",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211414",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000304/20221207135804149_JBU8VQVQ.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000304/20221207135804149_JBU8VQVQ.png",
+          "alt": "방목리카페 — 한옥 대문과 정원 (2022년 소개 사진)",
+          "title": "포근하고 고즈넉한 산청 겨울 여행지 추천",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211414",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000304/20221207135806960_Z6LO7ZOA.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000304/20221207135806960_Z6LO7ZOA.png",
+          "alt": "방목리카페 — 마당에서 바라본 카페 건물 (2022년 소개 사진)",
+          "title": "포근하고 고즈넉한 산청 겨울 여행지 추천",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211414",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-2bb71c89",
+      "name": "전북제사1970",
+      "category": "cafe",
+      "region": "전북",
+      "city": "무주군",
+      "address": "전북특별자치도 무주군 무설로 104",
+      "lat": 36.0104531449521,
+      "lng": 127.686424427608,
+      "summary": "옛 제사공장을 카페로 바꿔 건물과 소품에 남은 시간을 둘러볼 수 있어요. 레트로 공간에서 사진을 남기고 무주 지역 재료를 활용한 음료를 즐겨요.",
+      "tags": [
+        "공장리모델링",
+        "레트로",
+        "사진"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "주차할 수 있어요. 요금은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: 평일 09:30~18:00 (마지막 주문 17:30), 토요일 09:30~20:00 (마지막 주문 19:30). 매주 월요일 휴무. 일요일 운영시간은 공식 안내에 별도로 구분되어 있지 않아 방문 전 확인해 주세요.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2bb71c89-f217-4091-b83a-3324a6e4062a",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2bb71c89-f217-4091-b83a-3324a6e4062a",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2bb71c89-f217-4091-b83a-3324a6e4062a",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "2bb71c89-f217-4091-b83a-3324a6e4062a",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2bb71c89-f217-4091-b83a-3324a6e4062a",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2bb71c89-f217-4091-b83a-3324a6e4062a",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211468"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000320/20230202110411118_T4EBV6K1.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000320/20230202110411118_T4EBV6K1.png",
+          "alt": "전북제사1970 — 전북제사1970 간판이 있는 외관 (2023년 소개 사진)",
+          "title": "특별한 겨울 추억이 기다리는 전라북도 무주군 초리넝쿨마을",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211468",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000320/20230202110436500_YPNUA871.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000320/20230202110436500_YPNUA871.png",
+          "alt": "전북제사1970 — 옛 공장 물건으로 꾸민 창가 좌석 (2023년 소개 사진)",
+          "title": "특별한 겨울 추억이 기다리는 전라북도 무주군 초리넝쿨마을",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211468",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000320/20230202110439814_KJFC77WI.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000320/20230202110439814_KJFC77WI.png",
+          "alt": "전북제사1970 — 공장 공간을 활용한 카페 내부 (2023년 소개 사진)",
+          "title": "특별한 겨울 추억이 기다리는 전라북도 무주군 초리넝쿨마을",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211468",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-1a7cd142",
+      "name": "카페 덕기",
+      "category": "cafe",
+      "region": "전북",
+      "city": "익산시",
+      "address": "전북특별자치도 익산시 덕기1길 104 (덕기동)",
+      "lat": 35.971170318463265,
+      "lng": 127.04550618552122,
+      "summary": "바나나 온실과 감귤나무 정원이 있는 익산의 카페예요. 온실 속 좌석에서 쉬거나 숲 산책로와 옥상에서 전원 풍경을 둘러볼 수 있어요.",
+      "tags": [
+        "온실",
+        "정원",
+        "산책"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "소형 차량 80대 규모의 무료 주차장이 안내되어 있어요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: 11:00~20:00 (마지막 주문 19:30). 휴무: 연중무휴.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1a7cd142-c44e-4b40-9102-025170a66d26",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1a7cd142-c44e-4b40-9102-025170a66d26",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1a7cd142-c44e-4b40-9102-025170a66d26",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "1a7cd142-c44e-4b40-9102-025170a66d26",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1a7cd142-c44e-4b40-9102-025170a66d26",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1a7cd142-c44e-4b40-9102-025170a66d26",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211768"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000029/20230517163736141_X0VNL0J1.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000029/20230517163736141_X0VNL0J1.jpg",
+          "alt": "카페덕기 — 카페덕기 간판이 있는 건물 입구 (2023년 소개 사진)",
+          "title": "댕댕이도 함께 하개, 익산 성당포구마을",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211768",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000029/20230517163802640_JCOAHP9I.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000029/20230517163802640_JCOAHP9I.jpg",
+          "alt": "카페덕기 — 유리창과 옥상 공간이 있는 카페 건물 (2023년 소개 사진)",
+          "title": "댕댕이도 함께 하개, 익산 성당포구마을",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211768",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/editor/images/000029/20230517163804575_0O1FSUES.jpg",
+          "thumbnailUrl": "https://www.welchon.com/upload/editor/images/000029/20230517163804575_0O1FSUES.jpg",
+          "alt": "카페덕기 — 바나나 온실 사이의 카페 좌석 (2023년 소개 사진)",
+          "title": "댕댕이도 함께 하개, 익산 성당포구마을",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211768",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-03e88c5a",
+      "name": "카페 야생화일기",
+      "category": "cafe",
+      "region": "경북",
+      "city": "경주시",
+      "address": "경상북도 경주시 오금큰길 332-6",
+      "lat": 35.9624052714286,
+      "lng": 129.283219193851,
+      "summary": "유리온실과 넓은 정원, 야외 좌석을 갖춘 경주의 카페예요. 식물이 있는 공간을 거닐고 여러 포토존에서 사진을 남기기 좋아요. 공식 안내상 14세 이상 입장할 수 있어요.",
+      "tags": [
+        "정원",
+        "유리온실",
+        "사진"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "주차할 수 있어요. 요금은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: 11:00~21:00 (마지막 주문 20:30). 휴무: 매주 월요일.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03e88c5a-2312-4c3e-9fae-9c8696cde204",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03e88c5a-2312-4c3e-9fae-9c8696cde204",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03e88c5a-2312-4c3e-9fae-9c8696cde204",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "03e88c5a-2312-4c3e-9fae-9c8696cde204",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03e88c5a-2312-4c3e-9fae-9c8696cde204",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03e88c5a-2312-4c3e-9fae-9c8696cde204",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211406"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000300/20221122172528754_LKAEWFDD.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000300/20221122172528754_LKAEWFDD.png",
+          "alt": "야생화일기 — 정원길과 카페 입구 (2022년 소개 사진)",
+          "title": "경주 세심마을과 운곡서원에서 만나는 은행나무 풍경",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211406",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000300/20221122172531915_SV2LISIN.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000300/20221122172531915_SV2LISIN.png",
+          "alt": "야생화일기 — 정원이 보이는 통유리 창가 좌석 (2022년 소개 사진)",
+          "title": "경주 세심마을과 운곡서원에서 만나는 은행나무 풍경",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211406",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000300/20221122172552553_KYSR7XI5.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000300/20221122172552553_KYSR7XI5.png",
+          "alt": "야생화일기 — 카페 뒤편 정원 산책길 (2022년 소개 사진)",
+          "title": "경주 세심마을과 운곡서원에서 만나는 은행나무 풍경",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211406",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-2a984e24",
+      "name": "수망다원",
+      "category": "cafe",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 남원읍 태수로608번길 84",
+      "lat": 33.33656045171079,
+      "lng": 126.71891518697429,
+      "summary": "직접 재배한 차를 맛보며 녹차밭을 바라볼 수 있는 다원 카페예요. 차밭을 가볍게 거닐고 녹차·홍차·말차 음료로 쉬어 가기 좋아요.",
+      "tags": [
+        "차밭",
+        "녹차",
+        "산책"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "주차할 수 있어요. 요금은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: 10:00~17:00 (마지막 주문 16:30). 휴무: 연중무휴.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2a984e24-3e89-43a5-9c70-37ed11212d95",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2a984e24-3e89-43a5-9c70-37ed11212d95",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2a984e24-3e89-43a5-9c70-37ed11212d95",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "2a984e24-3e89-43a5-9c70-37ed11212d95",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2a984e24-3e89-43a5-9c70-37ed11212d95",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2a984e24-3e89-43a5-9c70-37ed11212d95",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211567"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000321/20230214091145161_VBVS1XCC.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000321/20230214091145161_VBVS1XCC.png",
+          "alt": "수망다원 — 넓은 녹차밭이 보이는 창가 좌석 (2023년 소개 사진)",
+          "title": "제주마(馬)의 역사를 그대로 간직한 제주 서귀포 의귀리마을",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211567",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000322/20230214091207435_5T4N2AJ1.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000322/20230214091207435_5T4N2AJ1.png",
+          "alt": "수망다원 — 찻잔 전시와 원목 좌석이 있는 실내 (2023년 소개 사진)",
+          "title": "제주마(馬)의 역사를 그대로 간직한 제주 서귀포 의귀리마을",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211567",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000321/20230214091115834_UY9CLDDC.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000321/20230214091115834_UY9CLDDC.png",
+          "alt": "수망다원 — 카페에서 보이는 녹차밭 풍경 (2023년 소개 사진)",
+          "title": "제주마(馬)의 역사를 그대로 간직한 제주 서귀포 의귀리마을",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211567",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-12dff4a0",
+      "name": "서귀다원",
+      "category": "cafe",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 516로 717 (상효동)",
+      "lat": 33.31280065056833,
+      "lng": 126.59667157465016,
+      "summary": "한라산과 녹차밭 풍경을 보며 차를 즐기는 작은 다원이에요. 동백나무와 돌이 어우러진 길을 둘러볼 수 있어요. 5월 무렵에는 말차 수확용 차광막으로 관람이 제한될 수 있어요.",
+      "tags": [
+        "차밭",
+        "한라산전망",
+        "차"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "공식 안내상 입장료는 5,000원이며 녹차 1잔이 포함돼요. 방문 전 현재 요금을 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "주차할 수 있어요. 요금은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: 09:00~17:00. 휴무: 매주 화요일.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12dff4a0-d560-4008-9e85-2ef3306b9d10",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12dff4a0-d560-4008-9e85-2ef3306b9d10",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12dff4a0-d560-4008-9e85-2ef3306b9d10",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "12dff4a0-d560-4008-9e85-2ef3306b9d10",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12dff4a0-d560-4008-9e85-2ef3306b9d10",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12dff4a0-d560-4008-9e85-2ef3306b9d10",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211432"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000312/20230104150012228_GXGHRNG8.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000312/20230104150012228_GXGHRNG8.png",
+          "alt": "서귀다원 — 삼나무와 차밭 풍경 (2023년 소개 사진)",
+          "title": "겨울 제주에서 즐기는 체험과 인생샷 여행",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211432",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000312/20230104150031657_LZF1R2T9.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000312/20230104150031657_LZF1R2T9.png",
+          "alt": "서귀다원 — 차밭을 바라보며 마시는 두 가지 차 (2023년 소개 사진)",
+          "title": "겨울 제주에서 즐기는 체험과 인생샷 여행",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211432",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-2690ddb3",
+      "name": "백일홍",
+      "category": "cafe",
+      "region": "경북",
+      "city": "청송군",
+      "address": "경상북도 청송군 송소고택길 21",
+      "lat": 36.4364,
+      "lng": 129.0271,
+      "summary": "송소고택 옆에 자리한 한옥 카페예요. 옛 소품이 놓인 공간에서 음료를 마신 뒤 덕천마을을 함께 둘러보기 좋아요.",
+      "tags": [
+        "한옥",
+        "레트로",
+        "마을산책"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "주차할 수 있어요. 요금은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간: 10:00~18:00. 휴무: 연중무휴.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2690ddb3-f9ee-442f-a4c7-c6e8619c2c59",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2690ddb3-f9ee-442f-a4c7-c6e8619c2c59",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2690ddb3-f9ee-442f-a4c7-c6e8619c2c59",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "2690ddb3-f9ee-442f-a4c7-c6e8619c2c59",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2690ddb3-f9ee-442f-a4c7-c6e8619c2c59",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2690ddb3-f9ee-442f-a4c7-c6e8619c2c59",
+        "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211440"
+      ],
+      "photos": [
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000315/20230112091614393_DGEYT4PY.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000315/20230112091614393_DGEYT4PY.png",
+          "alt": "백일홍 — 한옥 처마와 야외 좌석 (2023년 소개 사진)",
+          "title": "힐링이 필요한 당신에게 경상북도 청송군 덕천마을",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211440",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000315/20230112091621404_04P49F56.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000315/20230112091621404_04P49F56.png",
+          "alt": "백일홍 — 좌식 테이블이 있는 카페 내부 (2023년 소개 사진)",
+          "title": "힐링이 필요한 당신에게 경상북도 청송군 덕천마을",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211440",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://www.welchon.com/upload/namo/images/000315/20230112091640360_NW2QW441.png",
+          "thumbnailUrl": "https://www.welchon.com/upload/namo/images/000315/20230112091640360_NW2QW441.png",
+          "alt": "백일홍 — 창가 테이블의 토스트와 차 (2023년 소개 사진)",
+          "title": "힐링이 필요한 당신에게 경상북도 청송군 덕천마을",
+          "credit": "한국농어촌공사 웰촌",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T23C24/travelHistory/view.do?bbs_idx=2211440",
+          "sourceName": "한국농어촌공사 웰촌",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-visitjeju-the-contena",
+      "name": "카페 더콘테나",
+      "category": "cafe",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 조천읍 함와로 513",
+      "lat": 33.4986506,
+      "lng": 126.6789343,
+      "summary": "감귤밭을 바라보며 쉬고 도르래로 전달되는 음료를 받아보는 이색 카페예요. 감귤 수확 체험은 계절에 맞춰 운영하므로 참여 가능 여부를 방문 전에 확인해 주세요.",
+      "tags": [
+        "감귤밭",
+        "도르래카페",
+        "감귤체험"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 감귤 수확 체험의 현재 운영·예약 여부는 매장에 문의해 주세요.",
+      "priceNote": "음료와 감귤 체험의 현재 가격은 매장에 확인해 주세요.",
+      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "parkingNote": "주차 가능 여부와 요금은 공식 안내에서 확인하지 못했어요. 방문 전 매장에 문의해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "매주 수요일 휴무, 5세 이상 입장 가능. 현재 영업시간은 공식 안내에서 확인되지 않아 방문 전 매장에 문의해 주세요.",
+      "website": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000012582",
+      "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000012582",
+      "sourceName": "제주관광공사 비짓제주",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000012582",
+        "method": "official-page-embedded-map-coordinates",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "contentId": "CNTS_200000000012582",
+        "responseFields": [
+          "pre[data-key=\"latitude\"]",
+          "pre[data-key=\"longitude\"]"
+        ]
+      },
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000012582",
+        "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=37974"
+      ],
+      "photos": [
+        {
+          "url": "https://www.kogl.or.kr/upload_recommend/thumb_V/%ED%82%A4%EC%9B%8C%EB%93%9C%20%EC%A0%80%EC%9E%91%EB%AC%BC/%ED%95%9C%EA%B5%AD%EA%B4%80%EA%B4%91%EA%B3%B5%EC%82%AC/%EC%82%AC%EC%A7%84%EC%A0%84%EB%AC%B8%EA%B0%80/%EC%82%AC%EC%A7%84%EA%B0%A4%EB%9F%AC%EB%A6%AC_2894_%EC%A0%9C%EC%A3%BC%EB%8F%84%20%EC%B9%B4%ED%8E%98.jpg",
+          "thumbnailUrl": "https://www.kogl.or.kr/upload_recommend/thumb_V/%ED%82%A4%EC%9B%8C%EB%93%9C%20%EC%A0%80%EC%9E%91%EB%AC%BC/%ED%95%9C%EA%B5%AD%EA%B4%80%EA%B4%91%EA%B3%B5%EC%82%AC/%EC%82%AC%EC%A7%84%EC%A0%84%EB%AC%B8%EA%B0%80/%EC%82%AC%EC%A7%84%EA%B0%A4%EB%9F%AC%EB%A6%AC_2894_%EC%A0%9C%EC%A3%BC%EB%8F%84%20%EC%B9%B4%ED%8E%98.jpg",
+          "alt": "카페 더콘테나 — 감귤 상자 모양의 카페 건물과 감귤밭 (2021년 촬영)",
+          "title": "제주도 카페",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=37974",
+          "sourceName": "한국관광공사 · 공공누리",
+          "sourceCheckedAt": "2026-12-03",
+          "takenAt": "2021"
+        },
+        {
+          "url": "https://www.kogl.or.kr/upload_recommend/thumb_V/%ED%82%A4%EC%9B%8C%EB%93%9C%20%EC%A0%80%EC%9E%91%EB%AC%BC/%ED%95%9C%EA%B5%AD%EA%B4%80%EA%B4%91%EA%B3%B5%EC%82%AC/%EC%82%AC%EC%A7%84%EC%A0%84%EB%AC%B8%EA%B0%80/%EC%82%AC%EC%A7%84%EA%B0%A4%EB%9F%AC%EB%A6%AC_2895_%EC%A0%9C%EC%A3%BC%EB%8F%84%20%EC%B9%B4%ED%8E%98.jpg",
+          "thumbnailUrl": "https://www.kogl.or.kr/upload_recommend/thumb_V/%ED%82%A4%EC%9B%8C%EB%93%9C%20%EC%A0%80%EC%9E%91%EB%AC%BC/%ED%95%9C%EA%B5%AD%EA%B4%80%EA%B4%91%EA%B3%B5%EC%82%AC/%EC%82%AC%EC%A7%84%EC%A0%84%EB%AC%B8%EA%B0%80/%EC%82%AC%EC%A7%84%EA%B0%A4%EB%9F%AC%EB%A6%AC_2895_%EC%A0%9C%EC%A3%BC%EB%8F%84%20%EC%B9%B4%ED%8E%98.jpg",
+          "alt": "카페 더콘테나 — 주황색 감귤 상자 모양 건물과 계단 (2021년 촬영)",
+          "title": "제주도 카페",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=37974",
+          "sourceName": "한국관광공사 · 공공누리",
+          "sourceCheckedAt": "2026-12-03",
+          "takenAt": "2021"
+        },
+        {
+          "url": "https://www.kogl.or.kr/upload_recommend/thumb_V/%ED%82%A4%EC%9B%8C%EB%93%9C%20%EC%A0%80%EC%9E%91%EB%AC%BC/%ED%95%9C%EA%B5%AD%EA%B4%80%EA%B4%91%EA%B3%B5%EC%82%AC/%EC%82%AC%EC%A7%84%EC%A0%84%EB%AC%B8%EA%B0%80/%EC%82%AC%EC%A7%84%EA%B0%A4%EB%9F%AC%EB%A6%AC_1123_%EC%A0%9C%EC%A3%BC%EB%8F%84%20%EC%B9%B4%ED%8E%98.jpg",
+          "thumbnailUrl": "https://www.kogl.or.kr/upload_recommend/thumb_V/%ED%82%A4%EC%9B%8C%EB%93%9C%20%EC%A0%80%EC%9E%91%EB%AC%BC/%ED%95%9C%EA%B5%AD%EA%B4%80%EA%B4%91%EA%B3%B5%EC%82%AC/%EC%82%AC%EC%A7%84%EC%A0%84%EB%AC%B8%EA%B0%80/%EC%82%AC%EC%A7%84%EA%B0%A4%EB%9F%AC%EB%A6%AC_1123_%EC%A0%9C%EC%A3%BC%EB%8F%84%20%EC%B9%B4%ED%8E%98.jpg",
+          "alt": "카페 더콘테나 — 감귤나무 앞에서 든 카페 음료 (2021년 촬영)",
+          "title": "제주도 카페",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=37974",
+          "sourceName": "한국관광공사 · 공공누리",
+          "sourceCheckedAt": "2026-12-03",
+          "takenAt": "2021"
+        }
+      ]
     }
   ]
 }
