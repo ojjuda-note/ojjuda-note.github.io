@@ -14,7 +14,7 @@ function session(id='member-a') {
 function gate() { let release; const promise=new Promise(resolve=>release=resolve); return {promise,release}; }
 
 async function harness(t,options={}) {
-  const errors=[],calls=[],requests=[],listeners=[];
+  const errors=[],calls=[],requests=[],listeners=[],authActions=[];
   const console = new VirtualConsole();console.on('jsdomError',error=>errors.push(error.message));
   const dom = new JSDOM(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''),
     {url:'https://ojjuda.kr/doori/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:console});
@@ -36,7 +36,7 @@ async function harness(t,options={}) {
     onAuthStateChange(callback){listeners.push(callback);return {data:{subscription:{unsubscribe(){}}}};},
     async refreshSession(){calls.push('refreshSession');await tick();canonical={...canonical,access_token:canonical.access_token+'-new',expires_at:Date.now()/1000+3600};remember(canonical);emit('TOKEN_REFRESHED',canonical);return {data:{session:canonical},error:null};},
     async signInWithPassword(){calls.push('signInWithPassword');if(loginError)return {error:loginError};emit('SIGNED_IN',session());return {data:{session:canonical},error:null};},
-    async signOut(){calls.push('signOut');emit('SIGNED_OUT',null);return {error:null};}
+    async signOut(options){calls.push('signOut');authActions.push({action:'signOut',options});emit('SIGNED_OUT',null);return {error:null};}
   }};
   w.OjjudaGetClient=async()=>client;
   if(options.legacy)w.localStorage.setItem('doori.account.v1',JSON.stringify(options.legacy));
@@ -47,17 +47,26 @@ async function harness(t,options={}) {
   }
   const response=(data,status=200)=>({ok:status>=200&&status<300,status,json:async()=>structuredClone(data)});
   w.fetch=async(url,init={})=>{
-    const pathname=new URL(url,w.location.href).pathname;
+    const parsed=new URL(url,w.location.href),pathname=parsed.pathname;
     if(pathname.endsWith('/design-v4.txt'))return {ok:false};
     const body=JSON.parse(init.body||'{}'),actor=tokens.get((init.headers?.Authorization||'').replace('Bearer ',''));
-    requests.push({pathname,...body,actor});
+    requests.push({pathname,search:parsed.search,headers:init.headers,method:init.method,keepalive:init.keepalive,...body,actor});
+    if(pathname==='/auth/v1/logout') {
+      assert.equal(parsed.search,'?scope=local','only the previous Auth session may be revoked');
+      return response({});
+    }
     assert(!pathname.startsWith('/auth/'),'the shared SDK owns auth requests');
     if(pathname.endsWith('/doori_spaces_ready'))return response(1);
     if(pathname.endsWith('/doori_members'))return response({incoming:[],outgoing:[]});
+    if(pathname.endsWith('/doori_location')) {
+      assert.equal(body.action,'location');assert.equal(body.payload.mode,'off');
+      return response({location:{mine:false,theirs:false,points:[]}});
+    }
     assert(pathname.endsWith('/doori_spaces'),pathname);
     if(stateGate)await stateGate.promise;
     if(stateError)return response(stateError,stateErrorStatus);
-    return response({user:{id:actor,name:actor},spaces:[],pair:null,pair_id:null,records:[],hearts:[],
+    const spaces=options.rooms||[],pair=spaces.find(space=>space.id===body.payload?.pair_id)||null;
+    return response({user:{id:actor,name:actor},spaces,pair,pair_id:pair?.id||null,records:[],hearts:[],
       version:actor,records_version:actor,location:{mine:false,theirs:false,points:[]}});
   };
   const run=source=>vm.runInContext(source,context);
@@ -65,7 +74,7 @@ async function harness(t,options={}) {
     vm.runInContext(fs.readFileSync(path.join(root,'features/doori',name+'.js'),'utf8'),context,{filename:name+'.js'});
   }
   t.after(()=>{sessionGate?.release();stateGate?.release();dom.window.close();});
-  return {w,run,calls,requests,errors,emit,session,client,
+  return {w,run,calls,requests,errors,emit,session,client,authActions,
     $(selector){return w.document.querySelector(selector);},
     releaseSession(){sessionGate?.release();sessionGate=null;},releaseState(){stateGate?.release();stateGate=null;},
     failState(value,status=403){stateError=value;stateErrorStatus=status;},failLogin(value){loginError=value;},clearAuthFailure(){authFailure=null;},
@@ -120,6 +129,37 @@ test('signout clears the active account and cannot revive the old dedicated sess
   const h=await harness(t);await settle();await h.run("api('logout')");await settle();
   assert.equal(h.run('remote.user'),null);assert.equal(h.run('dooriGetSession()'),null);
   await h.run('poll()');assert.equal(h.count('state'),1);assert.equal(h.calls.filter(x=>x==='signOut').length,1);
+  assert.deepEqual(h.authActions.map(call=>({action:call.action,scope:call.options?.scope})),[{action:'signOut',scope:'local'}]);
+});
+test('switching the common account revokes only the former local Auth session even with no selected room',async t=>{
+  const h=await harness(t);await settle();assert.equal(h.run('remote.pair'),null);
+  h.emit('SIGNED_IN',session('member-b'));await settle();
+  const logouts=h.requests.filter(request=>request.pathname==='/auth/v1/logout');
+  assert.equal(logouts.length,1);assert.equal(logouts[0].actor,'member-a');assert.equal(logouts[0].search,'?scope=local');
+  assert.equal(logouts[0].headers.Authorization,'Bearer qa-access-member-a');assert.equal(logouts[0].method,'POST');
+  assert.equal(logouts[0].keepalive,true);assert.equal(h.run('dooriGetSession().user'),'member-b');
+  assert.equal(h.calls.filter(call=>call==='signOut').length,0,'the SDK must not sign out the newly selected account');
+  assert.deepEqual(h.errors,[]);
+});
+test('SDK token refresh and ordinary room changes keep the current Auth session alive',async t=>{
+  const rooms=[{id:'room-a',partner:{id:'peer-a',name:'상대 A'},archived_at:null},{id:'room-b',partner:{id:'peer-b',name:'상대 B'},archived_at:null}];
+  const h=await harness(t,{rooms});await settle();const identity=h.run('dooriGetSession().instance');
+  await h.run('selectSpace("room-a")');assert.equal(h.run('remote.pair.id'),'room-a');
+  await h.run('selectSpace("room-b")');assert.equal(h.run('remote.pair.id'),'room-b');
+  await h.run('dooriFresh(dooriGetSession().access)');await settle();
+  assert.equal(h.run('dooriGetSession().instance'),identity);assert.equal(h.run('remote.pair.id'),'room-b');
+  assert.equal(h.requests.filter(request=>request.pathname==='/auth/v1/logout').length,0);
+  assert.equal(h.calls.filter(call=>call==='signOut').length,0);assert.deepEqual(h.errors,[]);
+});
+test('account change stops the old selected-room lease through the location endpoint using the old token',async t=>{
+  const rooms=[{id:'room-a',partner:{id:'peer-a',name:'상대 A'},archived_at:null}];
+  const h=await harness(t,{rooms});await settle();await h.run('selectSpace("room-a")');
+  h.run('dooriLease="qa-old-lease";remote.snap.location.mine=true');
+  h.emit('SIGNED_IN',session('member-b'));await settle();
+  const stops=h.requests.filter(request=>request.pathname.endsWith('/doori_location')&&request.payload?.mode==='off');
+  assert.equal(stops.length,1);assert.equal(stops[0].actor,'member-a');assert.equal(stops[0].keepalive,true);
+  assert.deepEqual(stops[0].payload,{pair_id:'room-a',mode:'off',lease:'qa-old-lease'});
+  assert.equal(h.run('dooriLease'),null);assert.equal(h.run('dooriGetSession().user'),'member-b');assert.deepEqual(h.errors,[]);
 });
 test('a revoked server session clears the SDK account instead of retrying forever',async t=>{
   const h=await harness(t);await settle();h.failState({code:'42501',message:'로그인이 필요해요.'});

@@ -5,6 +5,8 @@ const dooriSessionKey = 'doori.account.v1';
 const dooriVerifierKey = 'doori.signup.pkce.v1';
 const dooriSelectionKey = 'doori.space.selection.v1';
 const dooriSpacesRoute = '/rest/v1/rpc/doori_spaces';
+const dooriLocationRoute = '/rest/v1/rpc/doori_location';
+const dooriLocationInterval = 10 * 60 * 1000;
 remote.enabled = /^https:\/\//.test(dooriService) && !dooriPublicKey.startsWith('__');
 let dooriMemory = null;
 let dooriStorageWorks = true;
@@ -216,7 +218,7 @@ async function dooriRPC(action,payload = {},context = null,route = dooriSpacesRo
     if (changed()) {
       // A late consent response must still revoke its exact old lease.
       if (action === 'location' && payload.mode === 'on' && result?.lease) {
-        void dooriRequest(dooriSpacesRoute,{action:'location',payload:{pair_id:payload.pair_id,mode:'off',lease:result.lease}},s.access,true).catch(()=>{});
+        void dooriRequest(route,{action:'location',payload:{pair_id:payload.pair_id,mode:'off',lease:result.lease}},s.access,true).catch(()=>{});
       }
       throw dooriFailure('계정이나 선택한 공간이 바뀌었어요. 현재 공간을 확인해 주세요.');
     }
@@ -262,7 +264,7 @@ api = async function(path, data = {}) {
     const session = dooriGetSession();
     const pairId = remote.pair?.id;
     if (session && pairId && dooriLease) {
-      dooriRequest(dooriSpacesRoute,{action:'location',payload:{pair_id:pairId,mode:'off',lease:dooriLease}},session.access,true).catch(()=>{});
+      dooriRequest(dooriLocationRoute,{action:'location',payload:{pair_id:pairId,mode:'off',lease:dooriLease}},session.access,true).catch(()=>{});
     }
     dooriAuthAttempt++;
     dooriResetInvites();
@@ -293,7 +295,7 @@ api = async function(path, data = {}) {
     throw dooriFailure('보관된 공간에서는 기록을 읽기만 할 수 있어요.');
   }
   if (path !== 'state' && path !== 'status') dooriRevision++;
-  return dooriRPC(path,data,path === 'invite' ? null : context);
+  return dooriRPC(path,data,path === 'invite' ? null : context,path === 'location' ? dooriLocationRoute : dooriSpacesRoute);
 };
 const dooriOldAccount = account;
 account = function() {
@@ -391,37 +393,47 @@ let dooriLease = null;
 let dooriPointInFlight = false;
 let dooriPendingPoint = null;
 let dooriLastPointTimestamp = 0;
+let dooriLocationFixPending = false;
+let dooriNextLocationAt = 0;
 function dooriEndWatch() {
+  // A status request started before a stop/hide must not restore old locations.
+  dooriRevision++;
   dooriLocationEpoch++;
   dooriStartingLocation = null;
   dooriLease = null;
   dooriPendingPoint = null;
   dooriLastPointTimestamp = 0;
+  dooriLocationFixPending = false;
+  dooriNextLocationAt = 0;
   clearLoc();
+  if (typeof dooriClearLocationView === 'function') dooriClearLocationView();
 }
 function dooriOff(pairId, lease, unload = false) {
   const session = dooriGetSession();
   if (!session || !pairId) return Promise.resolve(null);
   const payload = {pair_id:pairId,mode:'off'};
   if (lease) payload.lease = lease;
-  return unload ? dooriRequest(dooriSpacesRoute,{action:'location',payload},session.access,true) : dooriRPC('location',payload);
+  return unload ? dooriRequest(dooriLocationRoute,{action:'location',payload},session.access,true) : dooriRPC('location',payload,null,dooriLocationRoute);
 }
 stopShare = async function() {
   const pairId = remote.pair?.id, lease = dooriLease, context = dooriContext();
   const pending = dooriStartingLocation;
   dooriEndWatch();
   if (!pairId || pending && !lease) return;
-  if (remote.snap?.location) remote.snap.location = {...remote.snap.location,mine:false,points:[]};
+  if (remote.snap?.location) remote.snap.location = {...remote.snap.location,mine:false,history_mine:false,shared_until:null,points:[]};
   if (current === 'location') render();
   try {
     const response = await dooriOff(pairId,lease);
     if (dooriSameContext(context) && remote.snap && !dooriLease && response?.location) remote.snap.location = response.location;
-  } catch { if (dooriSameContext(context)) toast('휴대폰의 위치 전송을 멈췄어요. 연결이 끊겨도 마지막 위치는 2분 뒤 만료돼요.'); }
+  } catch { if (dooriSameContext(context)) toast('위치 전송을 멈췄어요. 인터넷 연결이 끊겨도 마지막 공유는 최대 15분 뒤 만료돼요.'); }
   if (dooriSameContext(context) && current === 'location') render();
 };
 function dooriQueuePoint(position, generation) {
   if (generation !== dooriLocationEpoch || document.hidden || !dooriLease) return;
-  if (!Number.isFinite(position.timestamp) || Date.now()-position.timestamp > 90000 || position.timestamp <= dooriLastPointTimestamp) return;
+  if (!Number.isFinite(position.timestamp) || Date.now()-position.timestamp > 90000 || position.timestamp > Date.now()+5000 || position.timestamp <= dooriLastPointTimestamp) return;
+  if (!position.coords || !Number.isFinite(position.coords.latitude) || !Number.isFinite(position.coords.longitude) ||
+      !Number.isFinite(position.coords.accuracy) || position.coords.latitude < -90 || position.coords.latitude > 90 ||
+      position.coords.longitude < -180 || position.coords.longitude > 180 || position.coords.accuracy < 0) return;
   dooriLastPointTimestamp = position.timestamp;
   dooriPendingPoint = {
     lat:position.coords.latitude,lng:position.coords.longitude,accuracy:position.coords.accuracy,sampled_at:Math.floor(position.timestamp)
@@ -446,31 +458,41 @@ sendPoint = async function() {
     if (dooriPendingPoint) void sendPoint();
   }
 };
+function dooriCollectLocation(generation = dooriLocationEpoch) {
+  if (generation !== dooriLocationEpoch || document.hidden || !dooriLease || dooriLocationFixPending) return;
+  if (dooriNextLocationAt && Date.now() < dooriNextLocationAt) return;
+  dooriLocationFixPending = true;
+  dooriNextLocationAt = Date.now() + dooriLocationInterval;
+  const finish = () => { if (generation === dooriLocationEpoch) dooriLocationFixPending = false; };
+  navigator.geolocation.getCurrentPosition(position => {
+    finish();
+    dooriQueuePoint(position,generation);
+  }, error => {
+    finish();
+    if (generation !== dooriLocationEpoch) return;
+    void stopShare();
+    toast(error?.code === 1 ? '위치 권한을 허용해야 공유할 수 있어요.' : '이번 위치를 확인하지 못해 공유를 멈췄어요. 기기 위치 설정을 확인해 주세요.');
+  }, {enableHighAccuracy:true,maximumAge:0,timeout:30000});
+}
 startShare = async function() {
   const pairId = remote.pair?.id;
   if (!pairId) return account();
   if (!navigator.geolocation || !window.isSecureContext) return toast('위치 확인을 지원하는 브라우저에서 열어 주세요.');
-  if (remote.watch !== null || dooriStartingLocation) return;
-  if (!confirm('두 사람 모두 동의하면 이 공간 화면을 사용하는 동안 상대에게 내 위치가 표시돼요. 위치 공유를 켤까요?')) return;
+  if (dooriLease || remote.watch !== null || dooriStartingLocation) return;
+  if (!confirm('이 공간의 상대에게 내 위치와 오늘 동선을 공유할까요?\n\n두 사람 모두 켜면 10분마다 새 위치를 확인해요. 오늘 동선은 한국 시간 자정에 지워지며, 언제든 공유를 끄거나 내 동선을 지울 수 있어요.\n\n현재 웹에서는 화면을 닫거나 다른 앱으로 이동하면 공유가 멈춰요.')) return;
   const generation = ++dooriLocationEpoch;
   dooriStartingLocation = generation;
   try {
-    const result = await api('location',{pair_id:pairId,mode:'on'});
+    const result = await api('location',{pair_id:pairId,mode:'on',share_today:true});
     if (generation !== dooriLocationEpoch || document.hidden || remote.pair?.id !== pairId) {
       await dooriOff(pairId,result.lease,true);
       return;
     }
     dooriLease = result.lease;
     remote.snap.location = result.location;
-    const fresh = p => dooriQueuePoint(p,generation);
-    const failed = () => {
-      if (generation === dooriLocationEpoch) { void stopShare(); toast('이 기기의 위치 권한과 신호를 확인해 주세요.'); }
-    };
-    const options = {enableHighAccuracy:true,maximumAge:0,timeout:15000};
-    remote.watch = navigator.geolocation.watchPosition(fresh,failed,options);
-    remote.timer = setInterval(() => {
-      if (generation === dooriLocationEpoch && !document.hidden) navigator.geolocation.getCurrentPosition(fresh,failed,options);
-    },30000);
+    dooriNextLocationAt = 0;
+    dooriCollectLocation(generation);
+    remote.timer = setInterval(() => dooriCollectLocation(generation),dooriLocationInterval);
     if (current === 'location') render();
   } catch(e) {
     if (generation === dooriLocationEpoch) { if (dooriLease) await stopShare(); toast(e.message); }
@@ -551,9 +573,10 @@ poll = async function() {
 };
 function dooriHide() {
   const pairId = remote.pair?.id, lease = dooriLease;
+  if (typeof dooriClearLocationView === 'function') dooriClearLocationView();
   if (lease || dooriStartingLocation) {
     dooriEndWatch();
-    if (remote.snap?.location) remote.snap.location = {...remote.snap.location,mine:false,points:[]};
+    if (remote.snap?.location) remote.snap.location = {...remote.snap.location,mine:false,history_mine:false,shared_until:null,points:[]};
     if (lease) void dooriOff(pairId,lease,true).catch(()=>{});
     if (current === 'location') render();
   }

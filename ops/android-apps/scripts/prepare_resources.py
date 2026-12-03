@@ -130,11 +130,40 @@ def app_links_manifest(app):
         <data android:scheme="https" android:host="{host}" />
 {paths}
       </intent-filter>''')
+    location_permissions = ''
+    location_components = ''
+    if app == 'agit':
+        # Location sharing belongs only to Agit; the other reconstructed apps keep their permissions.
+        location_permissions = '''
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+'''
+        location_components = '''
+    <activity android:name="kr.ojjuda.agit.location.LocationSharingActivity" android:exported="true"
+        android:excludeFromRecents="true" android:configChanges="orientation|screenSize|keyboardHidden"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="둘이 위치 공유">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="ojjuda" android:host="doori-location" android:path="/share" />
+      </intent-filter>
+    </activity>
+    <service android:name="kr.ojjuda.agit.location.LocationSharingService" android:exported="false"
+        android:foregroundServiceType="location" android:stopWithTask="false" />
+    <receiver android:name="kr.ojjuda.agit.location.LocationSharingWakeReceiver" android:exported="false" />
+'''
     return '''<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+''' + location_permissions + '''
   <application>
     <activity android:name="${applicationId}.LauncherActivity" android:exported="true">
 ''' + '\n'.join(filters) + '''
     </activity>
+''' + location_components + '''
   </application>
 </manifest>
 '''

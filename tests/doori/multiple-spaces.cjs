@@ -56,7 +56,7 @@ function harness(opts={}){
  function release(action){const gate=gates.get(action);gates.delete(action);gate?.release();}
  const navigator={...(opts.locks ? {locks:opts.locks} : {}),clipboard:{async writeText(value){calls.push({action:'clipboard',value});if(copyHold)await new Promise((resolve,reject)=>releaseCopy={resolve,reject});if(clipboardFailure)throw Error('Denied');}},
  async share(data){calls.push({action:'share',data});if(shareFailure)throw shareFailure;},
- geolocation:{clearWatch(id){calls.push({action:'clearWatch',id})},watchPosition(success){calls.push({action:'watchPosition'});return 71;},getCurrentPosition(){}}};
+ geolocation:{clearWatch(id){calls.push({action:'clearWatch',id})},watchPosition(success){calls.push({action:'watchPosition'});return 71;},getCurrentPosition(){calls.push({action:'getCurrentPosition'});}}};
  async function fetch(url,options){
   const requestURL=new URL(url),path=requestURL.pathname, payload=JSON.parse(options.body||'{}');
   const currentSession=JSON.parse(disk.get(sessionKey)||'null');
@@ -71,7 +71,7 @@ function harness(opts={}){
    return response({access_token:'access-login',refresh_token:'refresh-login',user:{id:captured?.user||'one'},expires_in:3600});
   }
   if(path.endsWith('/logout'))return response(null,204);
-  if(path.endsWith('/doori_spaces')){
+  if(path.endsWith('/doori_spaces') || path.endsWith('/doori_location') && payload.action==='location'){
    const data=payload.payload||{};
    if(payload.action==='state'||payload.action==='status'){
     const snapshot=baseSnapshot(data.pair_id,actor);
@@ -315,9 +315,9 @@ test('switching space stops the watch and revokes the exact old room lease',asyn
  await h.run("selectSpace('B')");await flush();assert.equal(h.calls.filter(c=>c.action==='clearWatch')[0].id,81);
  const off=h.calls.find(c=>c.action==='location'&&c.payload.payload.mode==='off');assert.equal(off.payload.payload.pair_id,'A');assert.equal(off.payload.payload.lease,'lease-A');assert.equal(h.run('dooriLease'),null);assert.equal(h.run('remote.pair.id'),'B');
 });
-test('late location consent never starts a watch in a different room and cleans up its old lease',async()=>{
+test('late location consent never requests GPS in a different room and cleans up its old lease',async()=>{
  const h=harness();h.addRoom('A');h.addRoom('B');h.signed();await h.run("selectSpace('A')");h.hold('location:on');const starting=h.run('startShare()');await flush();
- await h.run("selectSpace('B')");h.release('location:on');await starting;await flush();assert.equal(h.count('watchPosition'),0);
+ await h.run("selectSpace('B')");h.release('location:on');await starting;await flush();assert.equal(h.count('watchPosition'),0);assert.equal(h.count('getCurrentPosition'),0);
  const off=h.calls.find(c=>c.action==='location'&&c.payload.payload.mode==='off');assert.equal(off.payload.payload.pair_id,'A');assert.equal(off.payload.payload.lease,'lease-A');assert.equal(h.run('remote.snap.location.mine'),false);
 });
 test('geolocation never retimestamps an old or repeated browser sample',async()=>{
