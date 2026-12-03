@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-03",
-  "coverageNote": "부산·인천·경기·강원·충북·충남·전북·전남·경남·제주의 드라이브 코스 10곳을 담았어요. 공식 소개가 있는 길에서 풍경·문화 방문지를 골랐으며, 도로의 전체 구간을 뜻하지는 않아요.",
+  "coverageNote": "부산·인천·울산·경기·강원·충북·충남·전북·전남·경남·제주의 드라이브 코스 12곳을 담았어요. 공식 소개가 있는 길에서 풍경·문화 방문지를 골랐으며, 도로의 전체 구간을 뜻하지는 않아요.",
   "coordinateNote": "방문지 좌표는 한국관광공사 공식 장소 상세의 지도 좌표 또는 비짓제주 공식 페이지의 좌표로 확인했어요. 주차장 입구나 실제 주행 경로를 뜻하지는 않아요.",
   "drives": [
     {
@@ -583,6 +583,233 @@
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6da87204-d482-4186-b988-79488df86290",
         "https://access.visitkorea.or.kr/ms/detail.do?cotId=47d7b70b-0958-479c-8664-c210e19c047c",
         "https://access.visitkorea.or.kr/ms/detail.do?cotId=6636ee39-1d36-4496-babd-f45d632ec54e"
+      ]
+    },
+    {
+      "id": "drive-ulsan-gangdong-coast",
+      "name": "울산 정자·강동 해안 드라이브",
+      "category": "drive",
+      "region": "울산",
+      "city": "북구",
+      "address": "울산광역시 북구 정자1길 60-12 (정자동)",
+      "lat": 35.618319871879834,
+      "lng": 129.45175464388296,
+      "summary": "정자항에서 북쪽 해안으로 이동하며 몽돌해변과 화암 주상절리에 들르는 코스예요. 고래 모양 등대와 몽돌 파도 소리, 해안 바위 풍경을 함께 즐길 수 있어요.",
+      "tags": [
+        "해안도로",
+        "몽돌해변",
+        "등대",
+        "주상절리"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "방문 시설의 예약·관람 조건은 개별 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=9a1e4321-e790-40df-a608-8b0f61931477",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "route": [
+        {
+          "name": "정자항",
+          "address": "울산광역시 북구 정자1길 60-12 (정자동)",
+          "lat": 35.618319871879834,
+          "lng": 129.45175464388296,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=801d057c-4b54-4b95-86a4-4ff65f29c71c",
+          "coordinateSource": {
+            "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=801d057c-4b54-4b95-86a4-4ff65f29c71c",
+            "method": "official-map",
+            "checkedAt": "2026-12-03",
+            "note": "공식 관광 안내의 대표 위치예요. 지정 주차장에서 내려 보행 구간으로 이동해 주세요.",
+            "request": {
+              "url": "https://korean.visitkorea.or.kr/call",
+              "method": "POST",
+              "cmd": "TOUR_CONTENT_BODY_DETAIL",
+              "cotId": "801d057c-4b54-4b95-86a4-4ff65f29c71c"
+            },
+            "evidenceFields": [
+              "body.detail.mapY (latitude)",
+              "body.detail.mapX (longitude)",
+              "body.detail.contentStatus=2"
+            ]
+          }
+        },
+        {
+          "name": "강동몽돌해변 (정자해변)",
+          "address": "울산광역시 북구 동해안로 1650 (산하동)",
+          "lat": 35.6316780538734,
+          "lng": 129.440592775229,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=627d0359-810f-425f-8a90-fd796b36f0ac",
+          "coordinateSource": {
+            "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=627d0359-810f-425f-8a90-fd796b36f0ac",
+            "method": "official-map",
+            "checkedAt": "2026-12-03",
+            "note": "공식 관광 안내의 대표 위치예요. 지정 주차장에서 내려 보행 구간으로 이동해 주세요.",
+            "request": {
+              "url": "https://korean.visitkorea.or.kr/call",
+              "method": "POST",
+              "cmd": "TOUR_CONTENT_BODY_DETAIL",
+              "cotId": "627d0359-810f-425f-8a90-fd796b36f0ac"
+            },
+            "evidenceFields": [
+              "body.detail.mapY (latitude)",
+              "body.detail.mapX (longitude)",
+              "body.detail.contentStatus=2"
+            ]
+          }
+        },
+        {
+          "name": "강동 화암 주상절리",
+          "address": "울산광역시 북구 산하동 952-1번지 일원",
+          "lat": 35.6347,
+          "lng": 129.4431,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f802309e-6293-4e0e-b11f-62d6a0a1beb0",
+          "coordinateSource": {
+            "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f802309e-6293-4e0e-b11f-62d6a0a1beb0",
+            "method": "official-map",
+            "checkedAt": "2026-12-03",
+            "note": "공식 관광 안내의 대표 위치예요. 지정 주차장에서 내려 보행 구간으로 이동해 주세요.",
+            "request": {
+              "url": "https://korean.visitkorea.or.kr/call",
+              "method": "POST",
+              "cmd": "TOUR_CONTENT_BODY_DETAIL",
+              "cotId": "f802309e-6293-4e0e-b11f-62d6a0a1beb0"
+            },
+            "evidenceFields": [
+              "body.detail.mapY (latitude)",
+              "body.detail.mapX (longitude)",
+              "body.detail.contentStatus=2"
+            ]
+          }
+        }
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=801d057c-4b54-4b95-86a4-4ff65f29c71c",
+        "method": "official-map",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치예요. 지정 주차장에서 내려 보행 구간으로 이동해 주세요.",
+        "request": {
+          "url": "https://korean.visitkorea.or.kr/call",
+          "method": "POST",
+          "cmd": "TOUR_CONTENT_BODY_DETAIL",
+          "cotId": "801d057c-4b54-4b95-86a4-4ff65f29c71c"
+        },
+        "evidenceFields": [
+          "body.detail.mapY (latitude)",
+          "body.detail.mapX (longitude)",
+          "body.detail.contentStatus=2"
+        ]
+      },
+      "routeNote": "공식 소개 길에서 고른 방문지의 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요.",
+      "priceNote": "각 정차지의 주차 요금과 별도 시설 이용료는 현장 안내를 확인해 주세요.",
+      "scheduleNote": "세 방문지는 관광공사 안내상 연중무휴·상시 개방이에요. 파도와 기상에 따른 방파제·해안 출입 통제는 현장 안내를 따라 주세요.",
+      "accessNote": "공식 드라이브 소개의 정자항→강동몽돌해변→강동 화암 주상절리 순서예요. 등대·해변·주상절리 관람은 주차 후 걸어서 이동하며, 주상절리 주변에는 계단이 있어요.",
+      "parkingStatus": "available",
+      "parkingNote": "세 지점 모두 관광공사 안내에 주차 가능으로 표시돼 있어요. 화암 주상절리 주차장은 소형 10대 규모로 안내돼 있어 만차에 유의해 주세요. 요금은 현장 확인이 필요해요.",
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=801d057c-4b54-4b95-86a4-4ff65f29c71c",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=9a1e4321-e790-40df-a608-8b0f61931477",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=801d057c-4b54-4b95-86a4-4ff65f29c71c",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=627d0359-810f-425f-8a90-fd796b36f0ac",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f802309e-6293-4e0e-b11f-62d6a0a1beb0"
+      ]
+    },
+    {
+      "id": "drive-jinan-yongdam-lake",
+      "name": "진안 용담호 호반 드라이브",
+      "category": "drive",
+      "region": "전북",
+      "city": "진안군",
+      "address": "전북특별자치도 진안군 용담면 수천리 13-14",
+      "lat": 35.939177,
+      "lng": 127.48638959,
+      "summary": "용담호를 바라보는 태고정에서 댐 조각공원으로 이어지는 호반 드라이브예요. 옛 정자와 야외 조각을 둘러보며 호수 풍경을 다른 방향에서 만날 수 있어요.",
+      "tags": [
+        "호반도로",
+        "호수전망",
+        "정자",
+        "조각공원"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "방문 시설의 예약·관람 조건은 개별 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fb0ed61b-5ddc-4383-be93-ee1dbbad917f",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "route": [
+        {
+          "name": "태고정",
+          "address": "전북특별자치도 진안군 용담면 수천리 13-14",
+          "lat": 35.939177,
+          "lng": 127.48638959,
+          "sourceUrl": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=3413501020000",
+          "coordinateSource": {
+            "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/%ED%83%9C%EA%B3%A0%EC%A0%95",
+            "method": "official-heritage-map",
+            "checkedAt": "2026-12-03",
+            "note": "태고정 해설문의 지도 대표 위치예요. 정자로 이어지는 보행 구간과 차량 진입 가능 지점을 현장에서 확인해 주세요.",
+            "evidenceFields": [
+              "embedded GoogleMapSpot.htm lati",
+              "embedded GoogleMapSpot.htm longi",
+              "heritage address=수천리 13-14"
+            ],
+            "mapUrl": "https://dh.aks.ac.kr/~sandbox/cgi-bin/map/GoogleMapSpot.htm?lati=35.939177&longi=127.48638959&zoom=8"
+          }
+        },
+        {
+          "name": "용담댐 조각공원",
+          "address": "전북특별자치도 진안군 안천면 삼락리",
+          "lat": 35.9438,
+          "lng": 127.5298,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8ded3d9a-d4bb-46ff-acca-ad59037e4e9a",
+          "coordinateSource": {
+            "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8ded3d9a-d4bb-46ff-acca-ad59037e4e9a",
+            "method": "official-map",
+            "checkedAt": "2026-12-03",
+            "note": "공식 관광 안내의 대표 위치예요. 지정 주차장에서 내려 보행 구간으로 이동해 주세요.",
+            "request": {
+              "url": "https://korean.visitkorea.or.kr/call",
+              "method": "POST",
+              "cmd": "TOUR_CONTENT_BODY_DETAIL",
+              "cotId": "8ded3d9a-d4bb-46ff-acca-ad59037e4e9a"
+            },
+            "evidenceFields": [
+              "body.detail.mapY (latitude)",
+              "body.detail.mapX (longitude)",
+              "body.detail.contentStatus=2"
+            ]
+          }
+        }
+      ],
+      "coordinateSource": {
+        "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/%ED%83%9C%EA%B3%A0%EC%A0%95",
+        "method": "official-heritage-map",
+        "checkedAt": "2026-12-03",
+        "note": "태고정 해설문의 지도 대표 위치예요. 정자로 이어지는 보행 구간과 차량 진입 가능 지점을 현장에서 확인해 주세요.",
+        "evidenceFields": [
+          "embedded GoogleMapSpot.htm lati",
+          "embedded GoogleMapSpot.htm longi",
+          "heritage address=수천리 13-14"
+        ],
+        "mapUrl": "https://dh.aks.ac.kr/~sandbox/cgi-bin/map/GoogleMapSpot.htm?lati=35.939177&longi=127.48638959&zoom=8"
+      },
+      "routeNote": "공식 소개 길에서 고른 방문지의 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요.",
+      "priceNote": "용담댐 물문화관은 무료 관람 안내예요. 정차지의 별도 이용료·주차 요금은 방문 전에 확인해 주세요.",
+      "scheduleNote": "용담댐 조각공원은 관광공사 안내상 상시 개방이에요. 함께 방문할 수 있는 물문화관은 화~토 10:00~17:00, 일·월요일과 설·추석 당일 휴관이에요. 태고정 관람·출입 조건은 현장 안내를 확인해 주세요.",
+      "accessNote": "공식 용담호 소개의 호반도로에서 태고정→용담댐 조각공원을 정차지로 골랐어요. 정자와 공원 내부는 주차 후 보행하는 공간이며 호수 전체를 한 바퀴 도는 코스로 표시하지 않아요.",
+      "parkingStatus": "unknown",
+      "parkingNote": "용담댐 조각공원은 관광공사 안내상 주차 가능이에요. 출발지 태고정의 지정 주차 공간과 진입 조건은 별도 확인이 필요해요.",
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8ded3d9a-d4bb-46ff-acca-ad59037e4e9a",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fb0ed61b-5ddc-4383-be93-ee1dbbad917f",
+        "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=3413501020000",
+        "https://dh.aks.ac.kr/~heritage/wiki/index.php/%ED%83%9C%EA%B3%A0%EC%A0%95",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8ded3d9a-d4bb-46ff-acca-ad59037e4e9a",
+        "https://www.kwater.or.kr/cust/sub02/sub02/sub04/promotion18Page.do?s_mid=1071"
       ]
     }
   ]

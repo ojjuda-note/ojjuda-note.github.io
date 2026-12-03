@@ -698,9 +698,15 @@
       "transitAccess": [],
       "parkingStatus": "available",
       "parkingNote": "공식 안내에 주차 가능으로 표시되어 있어요. 주차요금과 빈자리는 현장에서 확인해 주세요.",
-      "scheduleNote": "",
+      "scheduleNote": "상시 개방·연중무휴. 현장 통제 안내를 따라 주세요.",
       "parkingSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500469",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "priceNote": "전망 관람 무료. 주차요금은 현장에서 확인해 주세요.",
+      "accessNote": "해안 아래쪽 관람 구간에는 계단이 있어요. 문화관광해설은 산책과 별도이며 설·추석 당일에는 운영하지 않아요. 해설 배치·시간은 관광안내소에서 확인해 주세요.",
+      "verificationSources": [
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500469",
+        "https://www.visitjeju.net/kr/themtour/view?contentsid=CNTS_200000000008834"
+      ]
     },
     {
       "id": "official:jeju-hyeopjae",
@@ -726,10 +732,16 @@
       },
       "transitAccess": [],
       "parkingStatus": "available",
-      "parkingNote": "공식 편의시설 안내에 공용주차장이 있어요. 빈자리와 요금은 현장에서 확인해 주세요.",
-      "scheduleNote": "",
-      "parkingSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500697",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingNote": "협재해수욕장 1·2·3주차장이 공식 안내돼요. 빈자리와 요금은 현장에서 확인해 주세요.",
+      "scheduleNote": "해변은 상시 개방·연중무휴. 물놀이 안전관리 운영은 여름 개장기간에 한해 별도로 안내돼요.",
+      "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=52e504c8-1706-46ca-bd4b-04eb9120e91a",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "priceNote": "입장 무료. 파라솔·평상 등 편의시설 이용료는 별도예요.",
+      "accessNote": "비양도를 바라보며 금능해수욕장 방향으로 이어지는 해변을 걸어요. 공식 무장애 안내에는 해변가까지 턱이 없는 접근 구간이 확인돼요. 백사장 전체나 내부 동선의 접근성이 확인된 것은 아니에요.",
+      "verificationSources": [
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500697",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=52e504c8-1706-46ca-bd4b-04eb9120e91a"
+      ]
     },
     {
       "id": "official:jeju-hamdeok",
@@ -784,10 +796,15 @@
       },
       "transitAccess": [],
       "parkingStatus": "available",
-      "parkingNote": "공식 안내는 사계리 해안 체육공원 인근 공용주차장 이용을 안내해요. 빈자리와 요금은 현장에서 확인해 주세요.",
-      "scheduleNote": "",
+      "parkingNote": "사계리 해안 체육공원 인근 공용주차장을 이용해요. 빈자리와 요금은 현장에서 확인해 주세요.",
+      "scheduleNote": "연중무휴. 현장 통제 안내와 물때를 확인해 주세요.",
       "parkingSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500274",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "priceNote": "해안 관람 무료.",
+      "accessNote": "올레 10코스와 만나는 해안에서 산방산과 형제섬 풍경을 봐요. 모래·바위 구간은 물때에 따라 모습이 달라져요. 공식 안내에는 화장실·탈의실·샤워실이 없는 것으로 안내돼요.",
+      "verificationSources": [
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500274"
+      ]
     },
     {
       "id": "official:jeju-handam",
@@ -814,10 +831,14 @@
       "transitAccess": [],
       "parkingStatus": "unknown",
       "parkingNote": "",
-      "scheduleNote": "",
+      "scheduleNote": "상시 개방·연중무휴. 현장 통제와 안내를 우선해 주세요.",
       "pathDistanceKm": 1.2,
       "pathDistanceSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020159",
-      "pathDistanceNote": "공식 안내의 산책로 전체 길이예요. 실제로 걷는 구간은 달라질 수 있어요."
+      "pathDistanceNote": "공식 안내의 산책로 전체 길이예요. 선택한 구간에 따라 실제 보행거리는 달라질 수 있어요.",
+      "accessNote": "애월항에서 곽지과물해변 방향으로 검은 화산암 해안을 따라 걷는 길이에요. 공식 전체 길이는 약1.2km이며, 선택한 산책 구간에 따라 실제 거리는 달라져요.",
+      "verificationSources": [
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020159"
+      ]
     },
     {
       "kind": "walk",
