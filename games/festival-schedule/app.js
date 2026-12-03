@@ -335,7 +335,7 @@ function cardMarkup(event) {
     <button class="card-main" data-open-event="${escapeHTML(event.id)}" aria-label="${escapeHTML(event.title)} 상세 정보">
       <span class="card-topline"><span class="card-category">${escapeHTML(categoryLabel(event))}</span><span class="card-status ${status.key}">${status.label}</span></span>
       <strong class="card-title">${escapeHTML(event.title)}</strong>
-      <span class="card-meta"><span class="card-date" title="${escapeHTML(formatRange(event))}">${escapeHTML(compactDateRange(event))}</span><span class="card-location">${escapeHTML([...new Set([event.region, event.city].filter(Boolean))].join(' '))}</span>${Number.isFinite(distance) ? `<span class="card-distance">내 위치에서 ${event.geoApprox ? '약 ' : ''}${formatDistance(distance)}</span>` : state.sort === 'distance' && state.position ? '<span class="card-distance is-unknown">거리 미확인</span>' : ''}</span>
+      <span class="card-meta"><span class="card-date" title="${escapeHTML(formatRange(event))}">${escapeHTML(compactDateRange(event))}</span><span class="card-location">${escapeHTML([...new Set([event.region, event.city].filter(Boolean))].join(' '))}</span>${Number.isFinite(distance) ? `<span class="card-distance">내 위치에서 ${event.geoApprox || state.position?.accuracy > 100 ? '약 ' : ''}${formatDistance(distance)}</span>` : state.sort === 'distance' && state.position ? '<span class="card-distance is-unknown">거리 미확인</span>' : ''}</span>
       ${sectionOf(event) === 'festival' ? `<span class="card-attendance ${attendanceValue(event) === null ? 'is-unknown' : ''}">${escapeHTML(attendanceText(event))}</span>` : ''}
     </button>
     <button class="card-save ${isSaved ? 'saved' : ''}" data-save-event="${escapeHTML(event.id)}" aria-pressed="${isSaved}" aria-label="${escapeHTML(event.title)} ${isSaved ? '관심 행사에서 해제' : '관심 행사로 저장'}">${icon('bookmark')}</button>
@@ -928,7 +928,7 @@ function locateUser({ sortByDistance = false, allRegions = false } = {}) {
     setLocationFeedback(message, { fallback: true });
     toast(message);
   }
-  function applyPosition({ lat, lng, checkedAt }) {
+  function applyPosition({ lat, lng, checkedAt, accuracy }) {
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 30.5 || lat > 41 || lng < 121 || lng > 135.5) {
       fail('대한민국 내 위치를 확인하지 못했어요. 위치를 다시 확인하거나 지역을 선택해 주세요.');
       return;
@@ -936,7 +936,7 @@ function locateUser({ sortByDistance = false, allRegions = false } = {}) {
     let region = '';
     try { region = regionAtPosition(lat, lng); } catch { /* Region lookup is optional for distance sorting. */ }
     locationFailed = false;
-    state.position = { lat, lng, checkedAt, region };
+    state.position = { lat, lng, checkedAt, region, accuracy };
     if (sortByDistance) state.sort = 'distance';
     if (allRegions) state.region = 'all';
     syncControls(); render(); writeRoute();
@@ -960,7 +960,15 @@ function locateUser({ sortByDistance = false, allRegions = false } = {}) {
     applyPosition(state.position);
     return;
   }
-  if (!navigator.geolocation) { fail('이 앱에서는 위치를 사용할 수 없어요. 브라우저에서 열거나 지역을 선택해 주세요.'); return; }
+  // A member's home screen may already be measuring GPS. Reuse that authorized result
+  // instead of starting a second request. Direct/guest pages keep the explicit button flow.
+  let prepared = null;
+  try {
+    if (window.parent !== window && window.parent.location.origin === location.origin) {
+      prepared = window.parent.OjjudaFestivalLocation?.readPreparedPosition?.() || null;
+    }
+  } catch { /* The independent page or another origin has no access to a prepared fix. */ }
+  if (!prepared && !navigator.geolocation) { fail('이 앱에서는 위치를 사용할 수 없어요. 브라우저에서 열거나 지역을 선택해 주세요.'); return; }
   locating = true;
   locationFailed = false;
   setLocationFeedback('현재 위치를 확인하고 있어요. 위치 권한 안내가 나오면 허용해 주세요.');
@@ -984,9 +992,9 @@ function locateUser({ sortByDistance = false, allRegions = false } = {}) {
       return;
     }
     if (!position?.coords) { fail(message || '위치를 확인하지 못했어요. 다시 시도해 주세요.'); return; }
-    const { latitude: lat, longitude: lng } = position.coords;
+    const { latitude: lat, longitude: lng, accuracy } = position.coords;
     const checkedAt = Number.isFinite(position.timestamp) ? position.timestamp : Date.now();
-    applyPosition({ lat, lng, checkedAt });
+    applyPosition({ lat, lng, checkedAt, accuracy });
   }
   // 4 seconds is a progress hint, not a deadline: the browser may still be asking for permission.
   cancelLocationRequest = (announce = true) => finish(null, '', true, announce);
@@ -994,15 +1002,29 @@ function locateUser({ sortByDistance = false, allRegions = false } = {}) {
     if (!settled) setLocationFeedback('위치 확인 중이에요. 위치 권한을 허용하거나 다시 눌러 취소할 수 있어요.', { fallback: true });
   }, LOCATION_FEEDBACK_MS);
   permissionTimer = setTimeout(() => finish(null, '위치 응답이 없어요. 휴대폰 위치 설정과 앱 위치 권한을 확인한 뒤 다시 눌러 주세요.'), LOCATION_PERMISSION_LIMIT_MS);
-  try {
-    navigator.geolocation.getCurrentPosition(
-      position => finish(position),
-      error => finish(null, error?.code === 1 ? '위치 권한이 꺼져 있어요. 휴대폰 설정에서 앱 또는 브라우저 위치 권한을 허용해 주세요.' : error?.code === 3 ? '위치 확인 시간이 길어졌어요. 다시 누르거나 지역을 선택해 주세요.' : '현재 위치를 받지 못했어요. 휴대폰 위치 기능을 확인해 주세요.'),
-      { enableHighAccuracy: false, timeout: LOCATION_TIMEOUT_MS, maximumAge: LOCATION_MAX_AGE_MS }
-    );
-  } catch {
-    finish(null, '현재 위치를 사용할 수 없어요. 브라우저에서 열거나 지역을 선택해 주세요.');
+  function requestDevicePosition() {
+    if (settled) return;
+    try {
+      navigator.geolocation.getCurrentPosition(
+        position => finish(position),
+        error => finish(null, error?.code === 1 ? '위치 권한이 꺼져 있어요. 휴대폰 설정에서 앱 또는 브라우저 위치 권한을 허용해 주세요.' : error?.code === 3 ? '위치 확인 시간이 길어졌어요. 다시 누르거나 지역을 선택해 주세요.' : '현재 위치를 받지 못했어요. 휴대폰 위치 기능을 확인해 주세요.'),
+        { enableHighAccuracy: false, timeout: LOCATION_TIMEOUT_MS, maximumAge: LOCATION_MAX_AGE_MS }
+      );
+    } catch {
+      finish(null, '현재 위치를 사용할 수 없어요. 브라우저에서 열거나 지역을 선택해 주세요.');
+    }
   }
+  if (prepared) {
+    Promise.resolve(prepared).then(position => {
+      if (settled) return;
+      const age = Date.now() - position?.capturedAt;
+      if (position && Number.isFinite(position.latitude) && Number.isFinite(position.longitude)
+          && position.latitude >= 30.5 && position.latitude <= 41 && position.longitude >= 121 && position.longitude <= 135.5
+          && Number.isFinite(age) && age >= 0 && age < 120000) {
+        finish({ coords: position, timestamp: position.capturedAt });
+      } else requestDevicePosition();
+    }, requestDevicePosition);
+  } else requestDevicePosition();
 }
 function renderDataError() {
   $('event-list').innerHTML = '<div class="empty-state"><span class="empty-symbol">' + icon('info') + '</span><h3>일정을 불러오지 못했어요</h3><p>인터넷 연결을 확인하고 다시 시도해 주세요.</p><button data-action="retry-load">다시 불러오기</button></div>';
