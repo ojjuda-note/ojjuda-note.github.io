@@ -21,12 +21,15 @@
   let saved = new Set();
   try { const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); if (Array.isArray(value)) saved = new Set(value.filter(id => typeof id === 'string' && id.length <= 120).slice(0,500)); } catch (_) {}
   const params = new URLSearchParams(location.search);
+  const embedded = params.get('embedded') === '1' && window.self !== window.top;
+  document.documentElement.dataset.embedded = String(embedded);
+  if (embedded) document.querySelector('.brand').href = '/date/?embedded=1';
   const state = {
     category:Object.hasOwn(M.CATEGORIES,params.get('category')) ? params.get('category') : 'all',
     region:M.REGIONS.includes(params.get('region')) ? params.get('region') : 'all',
     environment:['indoor','outdoor'].includes(params.get('environment')) ? params.get('environment') : 'all',
     query:(params.get('q') || '').slice(0,200), savedOnly:params.get('saved') === '1',
-    view:params.get('view') === 'map' ? 'map' : 'list', sort:['name','recent'].includes(params.get('sort')) ? params.get('sort') : 'balanced',
+    view:params.get('view') === 'list' ? 'list' : 'map', sort:['name','recent'].includes(params.get('sort')) ? params.get('sort') : 'balanced',
     places:[], visible:[], selected:'', loaded:false
   };
   let requestId = 0, detailGeneration = 0, toastTimer, searchTimer, mainMap, mainLayer, detailMap, leafletPromise, mainMapPromise, lastMapIds = '';
@@ -37,12 +40,13 @@
   }
   function updateUrl() {
     const query = new URLSearchParams();
+    if (embedded) query.set('embedded','1');
     if (state.category !== 'all') query.set('category',state.category);
     if (state.region !== 'all') query.set('region',state.region);
     if (state.environment !== 'all') query.set('environment',state.environment);
     if (state.query) query.set('q',state.query);
     if (state.savedOnly) query.set('saved','1');
-    if (state.view === 'map') query.set('view','map');
+    if (state.view === 'list') query.set('view','list');
     if (state.sort !== 'balanced') query.set('sort',state.sort);
     if (state.selected) query.set('spot',state.selected);
     history.replaceState(null,'',location.pathname + (query.size ? '?' + query.toString() : '') + location.hash);
@@ -77,7 +81,7 @@
     return '<article class="place-card category-' + place.category + '" data-card="' + escape(place.id) + '">' +
       '<div class="card-visual">' + icon(place.category) + '<div class="card-visual-copy">' + label + '<span>' + escape(subtitle) + '</span></div></div>' +
       '<button type="button" class="save-button" data-save="' + escape(place.id) + '" aria-pressed="' + isSaved + '" aria-label="' + escape(place.name + (isSaved ? ' 저장 해제' : ' 저장')) + '">' + icon('heart') + '</button>' +
-      '<div class="card-body"><p class="card-region">' + escape([place.region,place.city].filter(Boolean).join(' · ')) + '</p><h3 class="card-title"><button type="button" data-open="' + escape(place.id) + '">' + escape(place.name) + '</button></h3><p class="card-summary">' + escape(place.summary) + '</p>' +
+      '<div class="card-body"><p class="card-region"><span class="card-category">' + label + '</span>' + escape([place.region,place.city].filter(Boolean).join(' · ')) + '</p><h3 class="card-title"><button type="button" data-open="' + escape(place.id) + '">' + escape(place.name) + '</button></h3><p class="card-summary">' + escape(place.summary) + '</p>' +
       '<div class="tags">' + tags.map(tag => '<span class="tag">' + escape(tag) + '</span>').join('') + '</div><div class="card-footer"><span>' + (place.sourceCheckedAt ? '<time datetime="' + place.sourceCheckedAt + '">' + place.sourceCheckedAt.replaceAll('-','.') + '</time> 확인' : '공식 안내 참고') + '</span><strong>자세히 보기</strong></div></div></article>';
   }
   function render() {
@@ -90,17 +94,19 @@
     if (focusedCategory) document.querySelector('[data-category="' + focusedCategory + '"]')?.focus({preventScroll:true});
     const savedCount = state.places.filter(place => saved.has(place.id)).length;
     $('saved-count').textContent = savedCount;
+    $('saved-count').hidden = !savedCount;
     $('saved-filter').setAttribute('aria-pressed',String(state.savedOnly));
     $('save-notice').hidden = !state.savedOnly;
-    $('reset').hidden = state.category === 'all' && state.region === 'all' && state.environment === 'all' && !state.query && !state.savedOnly;
     state.visible = M.filterPlaces(state.places,state,saved);
-    $('result-count').innerHTML = (state.savedOnly ? '저장한 곳 ' : '함께 가볼 곳 ') + '<b>' + state.visible.length + '</b>';
+    $('result-count').innerHTML = (state.savedOnly ? '저장한 곳 ' : escape(state.region === 'all' ? '전국' : state.region) + ' 데이트 ') + '<b>' + state.visible.length + '</b>';
+    $('list-label').textContent = {balanced:'골고루 모았어요',recent:'최근 확인한 곳부터',name:'이름순으로 모았어요'}[state.sort];
     $('results').innerHTML = state.visible.map(card).join('');
     $('results').setAttribute('aria-busy','false');
     $('empty').hidden = state.visible.length > 0 || !state.loaded;
     $('empty-title').textContent = state.savedOnly && !savedCount ? '아직 저장한 곳이 없어요' : '조건에 맞는 곳이 아직 없어요';
     $('empty-copy').textContent = state.savedOnly && !savedCount ? '마음에 드는 장소의 하트를 눌러 모아두세요.' : '다른 지역이나 종류로 찾아보세요. 새로운 곳을 차근차근 모으고 있어요.';
     $('results-layout').classList.toggle('is-map',state.view === 'map');
+    $('results-layout').dataset.view = state.view;
     $('map-panel').hidden = state.view !== 'map';
     $('map-view').setAttribute('aria-pressed',String(state.view === 'map')); $('list-view').setAttribute('aria-pressed',String(state.view === 'list'));
     updateUrl();
@@ -150,7 +156,7 @@
     const reservation = place.bookingNote || ({required:'사전 예약이 필요해요. 공식 안내에서 일정을 확인해 주세요.',recommended:'방문 전 예약 안내를 확인하는 것을 권해요.','walk-in':'현장 이용 안내를 공식 페이지에서 확인해 주세요.',unknown:'예약 필요 여부는 공식 안내를 확인해 주세요.'}[place.reservation]);
     let route = '';
     if (drive) route = '<section class="route-section" aria-labelledby="route-title"><h3 id="route-title">이 순서로 둘러보세요</h3><ol class="route-list">' + place.route.map((stop,i) => '<li><span class="route-number">' + (i+1) + '</span><div><a href="' + escape(M.mapSearchUrl(stop)) + '" target="_blank" rel="noopener noreferrer">' + escape(stop.name) + '</a><small>' + escape(stop.address) + '</small></div></li>').join('') + '</ol><div class="detail-map" id="detail-map" aria-label="드라이브 방문지 순서 지도"></div><p class="route-note" id="route-note">' + escape(place.routeNote || '점선은 방문 순서예요. 실제 주행 경로와 교통 상황은 지도 앱에서 확인해 주세요.') + '</p>' + (mapLink ? '<a class="secondary-button drive-route-link" href="' + escape(mapLink) + '" target="_blank" rel="noopener noreferrer">' + icon('drive') + '카카오맵에서 전체 드라이브 길찾기</a>' : '') + '</section>';
-    $('detail-content').innerHTML = '<div class="detail-top category-' + place.category + '"><span>' + icon(place.category) + M.CATEGORIES[place.category] + '</span><button type="button" data-close aria-label="상세 닫기" autofocus>' + icon('close') + '</button></div><div class="detail-body"><p class="detail-region">' + escape([place.region,place.city].filter(Boolean).join(' · ')) + '</p><h2 id="detail-title">' + escape(place.name) + '</h2><p class="detail-summary">' + escape(place.summary) + '</p><div class="detail-actions"><button class="secondary-button" type="button" data-save="' + escape(place.id) + '" aria-pressed="' + saved.has(place.id) + '" aria-label="' + escape(place.name + (saved.has(place.id) ? ' 저장 해제' : ' 저장')) + '">' + icon('heart') + '<span id="detail-save-label">' + (saved.has(place.id) ? '저장했어요' : '저장하기') + '</span></button><button class="secondary-button" type="button" data-share>' + icon('share') + '링크 복사</button><a class="secondary-button" href="' + escape(locationLink) + '" target="_blank" rel="noopener noreferrer">' + icon('pin') + (drive ? '출발지 지도' : '지도 · 길찾기') + '</a></div>' + route + '<dl class="detail-info">' + field(drive ? '출발지' : '주소',place.address) + field('운영 안내',place.scheduleNote || '방문일의 운영시간과 휴무는 공식 안내를 확인해 주세요.') + field('예약',reservation) + field('이용 요금',place.priceNote || '요금은 공식 안내에서 확인해 주세요.') + field('찾아가기',place.accessNote) + field('주차',place.parkingNote) + '</dl><div class="detail-source"><a href="' + escape(place.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + escape(place.sourceName || '공식 출처') + ' 안내 보기</a>' + (place.website && place.website !== place.sourceUrl ? ' · <a href="' + escape(place.website) + '" target="_blank" rel="noopener noreferrer">운영 홈페이지</a>' : '') + '<p>' + (place.sourceCheckedAt ? place.sourceCheckedAt.replaceAll('-','.') + ' 자료 확인. ' : '') + '운영시간·요금·예약 조건은 바뀔 수 있어요.</p>' + sourceDetails + '</div><div class="detail-cta">' + (planner ? '<a class="primary-link" href="' + escape(planner) + '">' + (drive ? '이 출발지로 코스 만들기' : '이 장소를 넣어 코스 만들기') + '</a><p>' + (drive ? '첫 방문지를 출발지로 삼아 둘이에서 자가용 코스를 만들어요.' : '둘이에서 날짜와 이동수단을 고르면 이 장소를 포함해 짜드려요.') + '</p>' : '<p>코스 연결에 필요한 위치를 확인하고 있어요. 지도에서 장소를 먼저 찾아보세요.</p>') + '</div></div>';
+    $('detail-content').innerHTML = '<div class="detail-top category-' + place.category + '"><span>' + icon(place.category) + M.CATEGORIES[place.category] + '</span><button type="button" data-close aria-label="상세 닫기" autofocus>' + icon('close') + '</button></div><div class="detail-body"><p class="detail-region">' + escape([place.region,place.city].filter(Boolean).join(' · ')) + '</p><h2 id="detail-title">' + escape(place.name) + '</h2><p class="detail-summary">' + escape(place.summary) + '</p><div class="detail-actions"><button class="secondary-button" type="button" data-save="' + escape(place.id) + '" aria-pressed="' + saved.has(place.id) + '" aria-label="' + escape(place.name + (saved.has(place.id) ? ' 저장 해제' : ' 저장')) + '">' + icon('heart') + '<span id="detail-save-label">' + (saved.has(place.id) ? '저장했어요' : '저장하기') + '</span></button><button class="secondary-button" type="button" data-share>' + icon('share') + '링크 복사</button><a class="secondary-button" href="' + escape(locationLink) + '" target="_blank" rel="noopener noreferrer">' + icon('pin') + (drive ? '출발지 지도' : '지도 · 길찾기') + '</a></div>' + route + '<dl class="detail-info">' + field(drive ? '출발지' : '주소',place.address) + field('운영 안내',place.scheduleNote || '방문일의 운영시간과 휴무는 공식 안내를 확인해 주세요.') + field('예약',reservation) + field('이용 요금',place.priceNote || '요금은 공식 안내에서 확인해 주세요.') + field('찾아가기',place.accessNote) + field('주차',place.parkingNote) + '</dl><div class="detail-source"><a href="' + escape(place.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + escape(place.sourceName || '공식 출처') + ' 안내 보기</a>' + (place.website && place.website !== place.sourceUrl ? ' · <a href="' + escape(place.website) + '" target="_blank" rel="noopener noreferrer">운영 홈페이지</a>' : '') + '<p>' + (place.sourceCheckedAt ? place.sourceCheckedAt.replaceAll('-','.') + ' 자료 확인. ' : '') + '운영시간·요금·예약 조건은 바뀔 수 있어요.</p>' + sourceDetails + '</div><div class="detail-cta">' + (planner ? '<a class="primary-link" href="' + escape(planner) + '" target="_top">' + (drive ? '이 출발지로 코스 만들기' : '이 장소를 넣어 코스 만들기') + '</a><p>' + (drive ? '첫 방문지를 출발지로 삼아 둘이에서 자가용 코스를 만들어요.' : '둘이에서 날짜와 이동수단을 고르면 이 장소를 포함해 짜드려요.') + '</p>' : '<p>코스 연결에 필요한 위치를 확인하고 있어요. 지도에서 장소를 먼저 찾아보세요.</p>') + '</div></div>';
     if (!$('detail').open) $('detail').showModal();
     $('detail').scrollTop = 0;
     if (drive) showDetailMap(place,generation);
@@ -165,8 +171,8 @@
   });
   $('detail').addEventListener('click',event => { if (event.target === $('detail')) closeDetail(); });
   async function copyLink() {
-    const url = new URL('/date/',location.origin); url.searchParams.set('spot',state.selected);
-    try { await navigator.clipboard.writeText(url.href); toast('장소 링크를 복사했어요.'); }
+    const url = new URL(location.href); url.searchParams.delete('embedded'); url.searchParams.delete('v');
+    try { await navigator.clipboard.writeText(url.href); toast(state.selected ? '장소 링크를 복사했어요.' : '데이트 페이지 링크를 복사했어요.'); }
     catch (_) { toast('주소창의 링크를 복사해 주세요.'); }
   }
   function loadLeaflet() {
@@ -190,6 +196,7 @@
   }
   async function showMainMap() {
     if (!mainMap && !mainMapPromise) mainMapPromise = loadLeaflet().then(() => {
+      $('places-map').replaceChildren();
       mainMap = L.map($('places-map'),{scrollWheelZoom:false}).setView([36.3,127.8],7); tiles(mainMap,$('map-note')); mainLayer = L.layerGroup().addTo(mainMap);
     }).finally(() => { mainMapPromise = null; });
     try {
