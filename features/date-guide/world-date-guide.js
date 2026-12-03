@@ -14,8 +14,8 @@
       const dialog=document.createElement('dialog');
       if(typeof dialog.showModal!=='function')return false;
       dialog.className='tour-game-dialog date-guide-dialog';
-      dialog.setAttribute('aria-label','데이트 · 일상');
-      dialog.innerHTML='<header class="date-guide-header"><a class="agit-home-link" href="/world.html" aria-label="오쭈다 아지트 홈으로 이동"><img src="/favicon.svg?v=20261022-agit-logo2" alt="" width="24" height="24"><span>오쭈다 <strong>아지트</strong></span></a><span>데이트 <small>일상</small></span><button type="button" aria-label="아지트로 돌아가기">← 아지트</button></header><iframe title="데이트 · 카페와 산책, 드라이브, 이색 체험" src="/date/?embedded=1&v=20261203-date-guide-cafes2" allow="geolocation; clipboard-write; web-share"></iframe>';
+      dialog.setAttribute('aria-label','데이트코스 · 일상');
+      dialog.innerHTML='<header class="date-guide-header"><a class="agit-home-link" href="/world.html" aria-label="오쭈다 아지트 홈으로 이동"><img src="/favicon.svg?v=20261022-agit-logo2" alt="" width="24" height="24"><span>오쭈다 <strong>아지트</strong></span></a><span>데이트코스 <small>일상</small></span><button type="button" aria-label="아지트로 돌아가기">← 아지트</button></header><iframe title="데이트코스 · 카페와 산책, 드라이브, 이색 체험" src="/date/?embedded=1&v=20261204-date-course" allow="geolocation; clipboard-write; web-share"></iframe>';
       const frame=dialog.querySelector('iframe');
       const current=()=>active?.dialog===dialog&&allowed();
       function close() {

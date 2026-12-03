@@ -96,7 +96,7 @@ function renderSpaceHome() {
     (next?'<button class="doori-next-event" data-page="calendar"><span class="doori-event-date"><small>'+Number(next.date.slice(5,7))+'월</small><strong>'+Number(next.date.slice(8,10))+'</strong></span><span class="doori-event-copy"><strong>'+esc(next.title)+'</strong><small>'+esc(next.time||next.category||'')+'</small></span><span class="doori-event-distance">'+esc(dday(next.date))+'</span></button>':
       '<div class="doori-next-empty"><span>예정된 일정 없음</span><button data-action="addEvent" aria-label="일정 추가">'+icon('plus')+'</button></div>')+'</section>'+
     (recent?'<section class="doori-room-section"><div class="doori-section-heading"><h2>최근 일기</h2><button data-page="diary">전체 <span aria-hidden="true">›</span></button></div><button class="doori-recent-diary" data-action="roomDiary" data-id="'+esc(recent.id)+'">'+recentPhoto+'<span class="doori-recent-copy"><span class="doori-recent-date">'+esc(recent.date.replaceAll('-','.'))+'</span><strong>'+esc(recent.title)+'</strong><span class="doori-recent-text">'+esc(String(recent.text||'').slice(0,140))+'</span></span></button></section>':'')+
-    '<div class="doori-room-tools">'+dooriRoomTool('location','위치')+dooriRoomTool('radio','마음')+dooriRoomTool('wallet','가계부')+dooriRoomTool('datePlanner','데이트',true,'dc-entry')+'</div>'+
+    '<div class="doori-room-tools">'+dooriRoomTool('location','위치')+dooriRoomTool('radio','마음')+dooriRoomTool('wallet','가계부')+dooriRoomTool('datePlanner','데이트코스',true,'dc-entry')+'</div>'+
     (!remote.user?'<p class="doori-spaces-footnote">체험 기록 · 이 기기에 저장</p>':'');
 }
 function dooriManageSpace() {
