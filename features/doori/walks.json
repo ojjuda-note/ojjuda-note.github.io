@@ -66,8 +66,13 @@
       ],
       "parkingStatus": "unknown",
       "parkingNote": "",
-      "scheduleNote": "",
-      "accessNote": "압구정역 3번 출구 · 공식 안내 거리 882m"
+      "scheduleNote": "야외공원은 상시 개방·연중무휴로 안내돼요.",
+      "accessNote": "압구정역 3번 출구에서 공식 안내 거리882m예요. 공원 안은 턱이 없는 포장도로로 안내돼요. 도산 안창호 기념관 관람시간은 야외공원과 별도예요.",
+      "priceNote": "공원 입장은 무료로 안내돼요.",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=0a89fb52-b9ec-42c5-8a67-4d40c746445e",
+        "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?menuSn=351&vcontsId=107942"
+      ]
     },
     {
       "id": "official:seoul-cheonggye",
@@ -94,22 +99,57 @@
       "transitAccess": [
         {
           "type": "subway",
+          "station": "광화문",
+          "name": "광화문역",
+          "lines": [
+            "5호선"
+          ],
+          "distanceM": 60,
+          "note": "5번 출구에서 청계광장까지 운영기관 안내 거리예요.",
+          "sourceUrl": "https://www.sisul.or.kr/open_content/cheonggye/enjoy/location.jsp",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "type": "subway",
           "station": "시청",
           "name": "시청역",
           "lines": [
             "1호선",
             "2호선"
           ],
-          "note": "4번 출구 · 공식 안내 거리 384m",
-          "distanceM": 384,
-          "sourceUrl": "https://korean.visitseoul.net/attractions/%EC%B2%AD%EA%B3%84%EC%B2%9C/KOP000034",
+          "distanceM": 300,
+          "note": "4번 출구에서 청계광장까지 운영기관 안내 거리예요.",
+          "sourceUrl": "https://www.sisul.or.kr/open_content/cheonggye/enjoy/location.jsp",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "type": "bus",
+          "name": "서울신문사",
+          "lines": [
+            "101",
+            "150",
+            "501",
+            "506",
+            "708",
+            "1711",
+            "7016",
+            "01A"
+          ],
+          "note": "서울신문사 정류장(02137·02706) 하차 안내예요. 실제 운행 노선은 출발 전 확인해 주세요.",
+          "sourceUrl": "https://www.sisul.or.kr/open_content/cheonggye/enjoy/location.jsp",
           "sourceCheckedAt": "2026-12-03"
         }
       ],
-      "parkingStatus": "unknown",
-      "parkingNote": "",
+      "parkingStatus": "unavailable",
+      "parkingNote": "청계광장 자체 주차장은 없어요. 대중교통이나 인근 주차장을 이용하도록 서울시설공단이 안내해요.",
       "scheduleNote": "",
-      "accessNote": "시청역 4번 출구 · 공식 안내 거리 384m"
+      "accessNote": "광화문역 5번 출구에서 약60m, 시청역 4번 출구에서 약300m로 안내돼요. 하천 진입로에는 계단·경사로가 섞여 있어 입구를 확인해 주세요. 시점부 분수는4월~11월15일 가동 안내이므로 겨울 분수 운영을 기대하기는 어려워요.",
+      "parkingSourceUrl": "https://www.sisul.or.kr/open_content/cheonggye/enjoy/location.jsp",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://www.sisul.or.kr/open_content/cheonggye/enjoy/location.jsp",
+        "https://www.sisul.or.kr/open_content/cheonggye/intro/facility.jsp"
+      ]
     },
     {
       "id": "official:seoul-namsangol",
@@ -150,8 +190,12 @@
       ],
       "parkingStatus": "unknown",
       "parkingNote": "",
-      "scheduleNote": "전통정원은 상시 개방 안내가 있어요. 전통가옥은 월요일 휴무이며 계절별 관람시간이 달라요.",
-      "accessNote": "충무로역 4번 출구 · 공식 안내 거리 307m"
+      "scheduleNote": "이 장소의 전통정원은24시간 개방으로 안내돼요.",
+      "accessNote": "충무로역 4번 출구에서 공식 관광 안내 거리307m예요. 전통가옥은 계절별 관람시간과 월요일 휴관이 따로 적용돼요(공휴일 월요일은 정상 운영). 일부 가옥은 경사로가 없어 휠체어·유모차 관람이 어려울 수 있어요.",
+      "priceNote": "입장은 무료예요. 유료 체험·공연은 별도예요.",
+      "verificationSources": [
+        "https://www.hanokmaeul.co.kr/guide"
+      ]
     },
     {
       "id": "official:seoul-gyeongui",
@@ -191,10 +235,20 @@
           "sourceCheckedAt": "2026-12-03"
         }
       ],
-      "parkingStatus": "unknown",
-      "parkingNote": "",
+      "parkingStatus": "unavailable",
+      "parkingNote": "공원 전체 구간에 자체 주차장이 없다고 운영기관이 안내해요. 인근 공영주차장 이용은 별도 확인해 주세요.",
       "scheduleNote": "",
-      "accessNote": "홍대입구역 3번 출구 · 공식 안내 거리 447m"
+      "accessNote": "홍대입구역 3번 출구에서 접근해요. 서울시가 안내한 연남사거리~홍대입구역 구간은 약1.2km·도보35분이에요. 전체 경의선숲길6.3km 완주와는 다른 구간이며, 일정의 체류시간은 휴식을 포함한 계획값이에요.",
+      "parkingSourceUrl": "https://parks.seoul.go.kr/park/detailView.do?currentPage=2&key=2604070019&pIdx=1383&tabTarget=2",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "pathDistanceKm": 1.2,
+      "pathDistanceSourceUrl": "https://parks.seoul.go.kr/park/detailView.do?currentPage=2&key=2604070019&pIdx=1383&tabTarget=2",
+      "pathDistanceNote": "서울시가 안내한 연남동 구간 전체 길이예요. 실제 걷는 구간은 달라질 수 있어요.",
+      "walkMinutes": 35,
+      "verificationSources": [
+        "https://parks.seoul.go.kr/park/detailView.do?currentPage=2&key=2604070019&pIdx=1383&tabTarget=2",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=e3f2a089-228d-4785-806d-91abef11923a"
+      ]
     },
     {
       "id": "official:seoul-forest",
@@ -226,9 +280,9 @@
           "lines": [
             "수인분당선"
           ],
-          "note": "3·4번 출구 · 공식 안내 거리 242m",
-          "distanceM": 242,
-          "sourceUrl": "https://korean.visitseoul.net/area/%EC%84%9C%EC%9A%B8%EC%88%B2/KOP001838",
+          "walkMinutes": 2,
+          "note": "4번 출구에서 서울시 운영 안내 기준이에요.",
+          "sourceUrl": "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=5&tabTarget=2",
           "sourceCheckedAt": "2026-12-03"
         },
         {
@@ -238,16 +292,21 @@
           "lines": [
             "2호선"
           ],
-          "note": "8번 출구 · 공식 안내 거리 537m",
-          "distanceM": 537,
-          "sourceUrl": "https://korean.visitseoul.net/area/%EC%84%9C%EC%9A%B8%EC%88%B2/KOP001838",
+          "walkMinutes": 10,
+          "note": "8번 출구에서 서울시 운영 안내 기준이에요.",
+          "sourceUrl": "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=5&tabTarget=2",
           "sourceCheckedAt": "2026-12-03"
         }
       ],
-      "parkingStatus": "unknown",
-      "parkingNote": "",
-      "scheduleNote": "공원과 생태숲·곤충식물원 등 개별 시설의 개방시간이 달라요.",
-      "accessNote": "서울숲역 3·4번 출구 · 공식 안내 거리 242m / 뚝섬역 8번 출구 · 공식 안내 거리 537m"
+      "parkingStatus": "available",
+      "parkingNote": "서울숲공원 유료주차장이 있어요. 서울시 안내는 소형5분당200원·대형5분당400원이며 할인·현재 요금·만차 여부는 주차장 안내를 확인해 주세요.",
+      "scheduleNote": "야외공원은24시간 개방·연중무휴예요. 일부 시설은 별도 개방시간이 있어요.",
+      "accessNote": "서울숲역 4번 출구에서 약2분, 뚝섬역 8번 출구에서 약10분으로 안내돼요. 생태숲은05:30~21:30, 곤충식물원은11~2월10:00~16:00(15:30입장마감·월요일 휴관), 나비정원은5~10월 운영이므로 겨울에는 이용 범위가 달라요.",
+      "parkingSourceUrl": "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=5&tabTarget=2",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=5&tabTarget=2"
+      ]
     },
     {
       "id": "official:seoul-seonyudo",
@@ -285,10 +344,15 @@
           "sourceCheckedAt": "2026-12-03"
         }
       ],
-      "parkingStatus": "unknown",
-      "parkingNote": "",
-      "scheduleNote": "공원은 06:00~24:00로 안내되어 있어요. 전시관 시간과 휴무일은 별도예요.",
-      "accessNote": "선유도역 2번 출구 · 공식 안내 거리 782m"
+      "parkingStatus": "limited",
+      "parkingNote": "공원 안은 장애인 차량만 주차할 수 있어요. 일반 차량은 양화한강공원 주차장을 이용한 뒤 걸어서 들어가야 해요. 요금·빈자리는 주차장 안내를 확인해 주세요.",
+      "scheduleNote": "야외공원은06:00~24:00 개방으로 안내돼요. 전시관은 별도 운영이에요.",
+      "accessNote": "선유도역 2번 출구에서 공식 관광 안내 거리782m예요. 녹색기둥의 정원·수생식물원·시간의 정원과 선유교 전망데크를 둘러볼 수 있어요. 차량에서 내린 뒤 공원 입구까지 보행 이동이 필요해요.",
+      "parkingSourceUrl": "https://parks.seoul.go.kr/park/detailView.do?pIdx=119",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://parks.seoul.go.kr/park/detailView.do?pIdx=119"
+      ]
     },
     {
       "id": "official:busan-haeundae",
@@ -341,10 +405,15 @@
       ],
       "parkingStatus": "available",
       "parkingNote": "공식 안내에 해운대해수욕장 공영주차장이 있어요. 빈자리와 요금은 현장에서 확인해 주세요.",
-      "scheduleNote": "",
-      "accessNote": "해운대역 5번 출구에서 도보 약 15분 / 해운대해수욕장 정류장 해운대해수욕장 하차",
+      "scheduleNote": "해변 산책과 여름철 해수욕 운영기간은 달라요. 현장 통제와 기상 안내를 확인해 주세요.",
+      "accessNote": "해운대역 5번 출구에서 도보 약15분, 139·307·1003번 해운대해수욕장 정류장에서 접근해요. 겨울에는 해변 보행공간을 이용하고 기상·현장 통제를 확인해 주세요.",
       "parkingSourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=373",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "priceNote": "해변 이용은 무료로 안내돼요. 주차·대여·체험 요금은 별도예요.",
+      "verificationSources": [
+        "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=373",
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=fac9c985-8805-4bed-a722-6e1b09340b54"
+      ]
     },
     {
       "id": "official:busan-dongbaek",
@@ -397,13 +466,17 @@
       ],
       "parkingStatus": "available",
       "parkingNote": "공식 안내에 동백공원 공영주차장이 있어요. 빈자리와 요금은 현장에서 확인해 주세요.",
-      "scheduleNote": "",
-      "accessNote": "동백역 1번 출구에서 도보 약 20분 / 동백섬입구 정류장 동백섬입구 하차",
+      "scheduleNote": "야외 산책로는 상시 개방·연중무휴로 안내돼요. 기상과 현장 통제를 확인해 주세요.",
+      "accessNote": "동백역 1번 출구에서 도보 약20분, 139·307·1003번 동백섬입구 정류장에서 접근해요. 전체 해안산책로 약950m에 전망데크·출렁다리가 포함돼요. 누리마루 APEC하우스 내부 관람은 별도 운영시간이 적용돼요.",
       "parkingSourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=284",
       "parkingSourceCheckedAt": "2026-12-03",
       "pathDistanceKm": 0.95,
       "pathDistanceSourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=284",
-      "pathDistanceNote": "공식 안내의 산책로 전체 길이예요. 실제로 걷는 구간은 달라질 수 있어요."
+      "pathDistanceNote": "공식 안내의 산책로 전체 길이예요. 실제로 걷는 구간은 달라질 수 있어요.",
+      "priceNote": "해안산책로 이용은 무료로 안내돼요. 주차는 별도예요.",
+      "verificationSources": [
+        "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=284"
+      ]
     },
     {
       "id": "official:busan-gwangalli",
@@ -526,10 +599,15 @@
       ],
       "parkingStatus": "available",
       "parkingNote": "공식 안내에 용두산공원 유료 공영주차장이 있어요. 빈자리와 요금은 현장에서 확인해 주세요.",
-      "scheduleNote": "공원 관람과 부산타워 입장은 별도예요. 부산타워는 입장료와 운영시간을 확인해 주세요.",
-      "accessNote": "중앙역 1번 출구에서 도보 약 6분 / 남포역 7번 출구에서 도보 약 7분 / 백산기념관 정류장 하차 후 도보 약 6분",
+      "scheduleNote": "공원은 연중무휴로 안내돼요. 부산타워의 관람시간은 야외공원과 별도예요.",
+      "accessNote": "중앙역 1번 출구에서 약6분, 남포역 7번 출구에서 약7분 걸려요. 공원으로 오르는 길은 오르막이며 역에서 가까운 에스컬레이터 진입로도 안내돼요. 에스컬레이터 점검·운행 여부는 현장에서 확인해 주세요.",
       "parkingSourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=368",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "priceNote": "공원 입장은 무료예요. 부산타워 전망대와 주차는 별도 요금이 있어요.",
+      "verificationSources": [
+        "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=368",
+        "https://www.bisco.or.kr/yongdusanpark/"
+      ]
     },
     {
       "id": "official:busan-oncheon",
@@ -589,7 +667,11 @@
       "parkingStatus": "unknown",
       "parkingNote": "",
       "scheduleNote": "",
-      "accessNote": "교대역 6번 출구에서 도보 약 5분 / 교대역 정류장 하차 후 도보 약 5분"
+      "accessNote": "교대역 6번 출구에서 도보 약5분, 10·100-1·129-1·189·31·43·506·77번 교대역 정류장에서 접근해요. 2026년12월에는 상류 온천5호교 아래 일부 구간의 심야 공사 통제 공지가 있어요. 그 구간까지 걸을 때는 부산시 공지와 현장 우회 안내를 확인해 주세요.",
+      "verificationSources": [
+        "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000202002001000&uc_seq=1171",
+        "https://www.busan.go.kr/nbtnewsBU/1765609"
+      ]
     },
     {
       "id": "official:jeju-yongduam",

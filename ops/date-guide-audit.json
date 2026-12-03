@@ -491,6 +491,13 @@
         },
         "sourceLayout": "passed",
         "diffWhitespace": "passed"
+      },
+      "deployment": {
+        "status": "success",
+        "commit": "2b608e8145fee077396342bc2cdc2f634755c641",
+        "pullRequest": 1751,
+        "workflowRun": 47074140306,
+        "publicDataHashVerified": true
       }
     },
     {
@@ -589,6 +596,156 @@
         "crossCatalogExcluded": 2,
         "dateGuideTests": {
           "passed": 54,
+          "failed": 0
+        },
+        "sourceLayout": "passed",
+        "diffWhitespace": "passed"
+      },
+      "deployment": {
+        "status": "success",
+        "commit": "5902daf7ef91012f2592b63f0df54f60ef6dc933",
+        "pullRequest": 1752,
+        "workflowRun": 47074738339,
+        "publicDataHashVerified": true
+      }
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "one-hour-research-batch",
+      "batch": 6,
+      "reviewedAt": "2026-12-03T09:23:34.623636+00:00",
+      "result": "reviewed",
+      "scope": "도자기·유리공예 체험2곳, 바다 드라이브2코스 추가와 기존카페·전시·산책 이용정보 보강",
+      "newPlaces": 2,
+      "newWalks": 0,
+      "newDrives": 2,
+      "updatedPlaces": 9,
+      "updatedWalks": 10,
+      "updatedDrives": 0,
+      "addedIds": [
+        "date-heyri-ceramic-school",
+        "date-daebudo-glass-island",
+        "drive-ansan-sihwa-daebu",
+        "drive-yeonggwang-baeksu-coast"
+      ],
+      "updatedIds": [
+        "date-aleffee-asan",
+        "date-moifin-yeosu",
+        "date-aden-gyeongju-bomun",
+        "date-miz-coffee-gunsan",
+        "date-seoul-craft-museum",
+        "date-bunker-des-lumieres-jeju",
+        "date-osulloc-tea-museum-jeju",
+        "date-arte-museum-yeosu",
+        "date-skyline-luge-tongyeong",
+        "official:seoul-dosan",
+        "official:seoul-cheonggye",
+        "official:seoul-namsangol",
+        "official:seoul-gyeongui",
+        "official:seoul-forest",
+        "official:seoul-seonyudo",
+        "official:busan-haeundae",
+        "official:busan-dongbaek",
+        "official:busan-yongdusan",
+        "official:busan-oncheon"
+      ],
+      "sources": [
+        "https://www.ceramicschool.co.kr/program/fp.php",
+        "https://www.ceramicschool.co.kr/about/faq.php",
+        "https://www.ceramicschool.co.kr/about/location.php",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=15470277-6936-431f-b9e1-077a3c9496a0",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7ab9e428-99af-443e-995f-f6f52723db07",
+        "https://www.ansan.go.kr/tourinfo/common/cntnts/selectContents.do?cntnts_id=C0002029",
+        "https://badaon.or.kr/seantour_map/travel/destination/detail.do?destId=FCID111426",
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=dc38b3af-42ad-4bc7-9633-6eb234ffe62d",
+        "https://www.kwater.or.kr/website/tlight/sub03_01.do",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0c840043-c121-40bd-bb94-b46c863e5ffb",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7e3807b8-f4c2-4603-9038-383ac922fccc",
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=94beab97-165b-47ed-8b0e-08d517cd86b1",
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=75a1d372-2b88-49b9-aa29-202d24b15958",
+        "https://www.badaon.or.kr/seantour_map/travel/destination/detail.do?destId=DEST000911",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9526adf0-3ae8-4b87-bb80-20f4ff550c06",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6da87204-d482-4186-b988-79488df86290",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=47d7b70b-0958-479c-8664-c210e19c047c",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=6636ee39-1d36-4496-babd-f45d632ec54e",
+        "https://access.visitkorea.or.kr/food/detail.do?cotId=e8ee4632-89ac-4962-ab2e-a2c458c859d5",
+        "https://access.visitkorea.or.kr/food/detail.do?cotId=a7520352-3319-4e97-9a89-62cc38f807ee",
+        "https://www.gyeongju.go.kr/tour/page.do?area_uid=350&cmd=2&code_uid=1017&listType=&mnu_uid=4134&pageNo=2&sortKwd=&srchKwd=",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ab6555bc-9883-4b01-b6d6-8cee149bd5b2",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ded0bf17-a95f-498f-a412-9d639aef7cc7",
+        "https://craftmuseum.seoul.go.kr/preview/visit",
+        "https://www.deslumieres.co.kr/bunker/visit/way",
+        "https://www.deslumieres.co.kr/bunker/visit/exibition",
+        "https://www.deslumieres.co.kr/bunker/notice/qnaList",
+        "https://www.osulloc.com/kr/ko/store-introduction/2",
+        "https://kr.artemuseum.com/faq-yeosu",
+        "https://kr.artemuseum.com/YEOSU",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=0a89fb52-b9ec-42c5-8a67-4d40c746445e",
+        "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?menuSn=351&vcontsId=107942",
+        "https://www.sisul.or.kr/open_content/cheonggye/enjoy/location.jsp",
+        "https://www.sisul.or.kr/open_content/cheonggye/intro/facility.jsp",
+        "https://www.hanokmaeul.co.kr/guide",
+        "https://parks.seoul.go.kr/park/detailView.do?currentPage=2&key=2604070019&pIdx=1383&tabTarget=2",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=e3f2a089-228d-4785-806d-91abef11923a",
+        "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=5&tabTarget=2",
+        "https://parks.seoul.go.kr/park/detailView.do?pIdx=119",
+        "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=373",
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=fac9c985-8805-4bed-a722-6e1b09340b54",
+        "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=284",
+        "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=368",
+        "https://www.bisco.or.kr/yongdusanpark/",
+        "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000202002001000&uc_seq=1171",
+        "https://www.busan.go.kr/nbtnewsBU/1765609",
+        "https://tongyeong.skylineluge.kr/visiting-us/getting-here/",
+        "https://tongyeong.skylineluge.kr/en/",
+        "https://tongyeong.skylineluge.kr/visiting-us/faqs/"
+      ],
+      "rejectedCandidates": [
+        {
+          "name": "아로마인드",
+          "reason": "운영자 현재 주소가 서울 마포구 토정로5길22로 바뀌었으나 관광공사의 북촌 주소·좌표가 남아 있음. 새 좌표 검증 전 보류.",
+          "sourceUrl": "https://www.aromind.co.kr/onedayclass"
+        },
+        {
+          "name": "금강아트센터",
+          "reason": "상설 도예 소개와 좌표는 확보했지만 관광기관별 운영시간·휴관 안내가 상충하고 운영자 페이지를 열지 못해 2인 체험 조건을 확인하기 전 보류.",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ac6efff1-0735-4ca3-a09e-f32d00291d84"
+        },
+        {
+          "name": "모래미 해변 관광공사 원본 좌표",
+          "reason": "원본 mapY=36.3633은 영광군 위치와 맞지 않아 제외. 모래미 방문지는 해양수산부의 독립 지도 값과 정확한 도로명 주소를 사용.",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5e7a960f-11e6-415d-aa53-bfdeb94ef0b8"
+        },
+        {
+          "name": "울진 해안도로 원본 레코드",
+          "reason": "공개 상세 응답 contentStatus=7로 현재 노출 상태를 확정하지 못하여 이번 배치 보류.",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2a6b18e2-0ffe-46b7-b369-ce0f005d0690"
+        }
+      ],
+      "notes": [
+        "공식 원문으로 가격·예약·주차·교통·겨울 이용범위를 보강",
+        "일반 관람과 별도 체험, 야외공원과 내부 전시시설의 운영시간을 구분",
+        "드라이브는 공식 소개 길에서 고른 방문지 순서이며 도로형상·실제 운전시간을 생성하지 않음",
+        "모래미해변의 잘못된 관광공사 위도는 사용하지 않고 해양수산부 독립 지도와 정확한 주소로 확인",
+        "온천5호교 공사 안내는 부산시2026-12-01 공식 보도자료 본문에서 직접 재확인, 전체 온천천 폐쇄로 표시하지 않음",
+        "통영루지의2026-11-30~12-02점검 휴장은 조사일 이전 종료 공지임을 확인, 공식 현재 운영안내와 교통·가격을 보강"
+      ],
+      "visibleTotal": 104,
+      "visibleCounts": {
+        "cafe": 33,
+        "walk": 37,
+        "drive": 10,
+        "unique": 24
+      },
+      "validation": {
+        "catalog": "passed",
+        "crossCatalogExcluded": 2,
+        "dateGuideTests": {
+          "passed": 54,
+          "failed": 0
+        },
+        "dooriModelTests": {
+          "passed": 45,
           "failed": 0
         },
         "sourceLayout": "passed",
