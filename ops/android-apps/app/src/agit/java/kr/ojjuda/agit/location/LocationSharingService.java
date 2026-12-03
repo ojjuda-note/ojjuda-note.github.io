@@ -63,7 +63,7 @@ public final class LocationSharingService extends Service {
     private final Runnable wake = this::wakeNow;
     private final Runnable fixTimeout = () -> finishCycle("위치를 확인하지 못했어요. 다음 확인을 기다려요.");
     private final Runnable cycleTimeout = () -> {
-        if (needsActivation) end("공유 연결이 지연됐어요. 둘이에서 다시 시작해 주세요.", true);
+        if (needsActivation) end("공유 연결이 지연됐어요. 오쭈다 같이에서 다시 시작해 주세요.", true);
         else finishCycle("확인이 늦어져 다음 위치를 기다려요.");
     };
 
@@ -126,7 +126,7 @@ public final class LocationSharingService extends Service {
         wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ojjuda:doori-location");
         wakeLock.setReferenceCounted(false);
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel channel = new NotificationChannel(CHANNEL, "둘이 위치 공유", NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel channel = new NotificationChannel(CHANNEL, "오쭈다 같이 위치 공유", NotificationManager.IMPORTANCE_LOW);
             channel.setDescription("위치 공유 중 표시와 중지 버튼");
             channel.setShowBadge(false);
             getSystemService(NotificationManager.class).createNotificationChannel(channel);
@@ -164,7 +164,7 @@ public final class LocationSharingService extends Service {
             nextDue = SystemClock.elapsedRealtime();
             wakeNow();
         } catch (RuntimeException ignored) {
-            end("공유를 시작하지 못했어요. 둘이에서 다시 시작해 주세요.", false);
+            end("공유를 시작하지 못했어요. 오쭈다 같이에서 다시 시작해 주세요.", false);
         }
         return START_NOT_STICKY;
     }
@@ -192,7 +192,7 @@ public final class LocationSharingService extends Service {
     }
 
     private void wakeNow() {
-        if (!alive()) { end("공유 시간이 끝났어요. 둘이에서 다시 시작해 주세요.", true); return; }
+        if (!alive()) { end("공유 시간이 끝났어요. 오쭈다 같이에서 다시 시작해 주세요.", true); return; }
         if (!permissionsReady(this)) { end("위치 또는 알림 권한이 꺼져 공유를 중지했어요.", true); return; }
         if (cycleBusy || SystemClock.elapsedRealtime() < nextDue) { schedule(); return; }
         cycleBusy = true;
@@ -232,7 +232,7 @@ public final class LocationSharingService extends Service {
             } catch (IOException failure) {
                 main.post(() -> {
                     if (!current(expected, ticket)) return;
-                    if (activating) end("공유를 시작하지 못했어요. 둘이에서 다시 시작해 주세요.", true);
+                    if (activating) end("공유를 시작하지 못했어요. 오쭈다 같이에서 다시 시작해 주세요.", true);
                     else handleFailure(expected, ticket, failure);
                 });
             }
@@ -332,7 +332,7 @@ public final class LocationSharingService extends Service {
     private void handleFailure(LocationSharingApi.Grant expected, int ticket, IOException failure) {
         if (!current(expected, ticket)) return;
         if (failure instanceof LocationSharingApi.Failure && ((LocationSharingApi.Failure) failure).terminal)
-            end("공유가 해제되었거나 시간이 끝났어요. 둘이에서 다시 시작해 주세요.", true);
+            end("공유가 해제되었거나 시간이 끝났어요. 오쭈다 같이에서 다시 시작해 주세요.", true);
         else finishCycle("연결이 원활하지 않아요. 다음 확인을 기다려요.");
     }
 
@@ -377,7 +377,7 @@ public final class LocationSharingService extends Service {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL)
                 : new Notification.Builder(this);
-        builder.setSmallIcon(R.drawable.ic_doori_location).setContentTitle(ongoing ? "둘이 위치 공유 중" : "둘이 위치 공유 종료")
+        builder.setSmallIcon(R.drawable.ic_doori_location).setContentTitle(ongoing ? "오쭈다 같이 위치 공유 중" : "오쭈다 같이 위치 공유 종료")
                 .setContentText(message).setStyle(new Notification.BigTextStyle().bigText(message))
                 .setContentIntent(content).setOngoing(ongoing).setOnlyAlertOnce(true)
                 .setVisibility(Notification.VISIBILITY_PRIVATE).setCategory(Notification.CATEGORY_SERVICE);
@@ -433,7 +433,7 @@ public final class LocationSharingService extends Service {
 
     @Override public void onDestroy() {
         clearCurrent();
-        if (activeService == this) { activeService = null; statusText = "위치 공유가 종료됐어요. 둘이에서 다시 시작해 주세요."; }
+        if (activeService == this) { activeService = null; statusText = "위치 공유가 종료됐어요. 오쭈다 같이에서 다시 시작해 주세요."; }
         super.onDestroy();
     }
     @Override public void onTimeout(int startId, int type) { end("휴대폰에서 위치 공유를 종료했어요.", true); }

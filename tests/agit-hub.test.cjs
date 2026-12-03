@@ -24,6 +24,18 @@ test('all five daily missions stay together; the page target rotates in order',(
   }
 });
 
+test('members and guests can open Together directly, and current missions use visible destinations',()=>{
+  for(const guest of [false,true]){
+    for(let offset=0;offset<6;offset++){
+      const day=plus('2026-12-04',offset);
+      const html=hub.markup({}, {festival:{test:true},restaurants:{test:true}},day,{guest});
+      assert.match(html, /href="\/doori\/"[^>]*aria-label="오쭈다 같이"/);
+      assert.doesNotMatch(html, /(?:인증맛집|데이트코스|축제|맛집)|href="\/date\/"/);
+      assert.equal(hub.visitTarget(day).id,['doori','fanpages','group'][offset%3]);
+    }
+  }
+});
+
 test('stamp records at most once a day and saves mission progress separately by day',()=>{
   const settings={},tomorrow=plus(date,1);
   assert.equal(hub.stamp(settings,date),true);
@@ -286,7 +298,7 @@ test('Agit markup contains one five-mission panel and Daily fan content',()=>{
   const games={spot:{name:'틀린그림찾기'},festival:{name:'축제일정',test:true},group:{name:'그룹',test:true,memberOnly:true},poker:{name:'세븐포커',test:true,age:19}};
   const settings={};
   const html=hub.markup(settings,games,date);
-  for(const label of ['아지트','오늘의 추천게임','방문 도장','오늘의 미션','일상','팬페이지','축제일정'])assert.ok(html.includes(label),label);
+  for(const label of ['아지트','오늘의 추천게임','방문 도장','오늘의 미션','일상','팬페이지','오쭈다 같이'])assert.ok(html.includes(label),label);
   assert.ok(!html.includes('세븐포커'),'adult games stay out of Daily');
   assert.ok(html.includes('data-act="agit-stamp"'));
   assert.ok(html.includes('data-act="agit-play"'));

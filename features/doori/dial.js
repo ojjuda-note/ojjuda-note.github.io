@@ -97,14 +97,17 @@ function dooriRenderDial({loading=false}={}) {
   const contacts = dooriDialContacts(active);
   document.body.classList.toggle('doori-sparse-launcher',contacts.length<=1);
   const add = '<button type="button" class="doori-dial-add" data-action="newSpace" aria-label="사람 추가">'+icon('plus')+'<span class="doori-dial-sr-only">사람 추가</span></button>';
-  page.innerHTML = '<section class="doori-dial-page'+(loading?' is-loading':'')+(opening?' is-opening':'')+(contacts.length===1?' is-single':'')+'" aria-label="둘이 공간 선택"'+(loading||opening?' aria-busy="true"':'')+'>'+
+  page.innerHTML = '<section class="doori-dial-page'+(loading?' is-loading':'')+(opening?' is-opening':'')+(contacts.length===1?' is-single':'')+'" aria-label="오쭈다 같이 공간 선택"'+(loading||opening?' aria-busy="true"':'')+'>'+
     '<div class="doori-launcher-toolbar"><h2>연결 <span>'+contacts.length+'</span></h2><div>'+(!loading?dooriDialRequestEntry()+(contacts.length?add:''):'')+'</div></div>'+
     (loading?'<div class="doori-launcher-loading" role="status"><span class="doori-launcher-loading-mark" aria-hidden="true"></span><span>연결 중</span></div><button type="button" class="doori-dial-reconnect secondary" data-action="account">다시 연결</button>':
       contacts.length===1?dooriDialPerson(contacts[0],{single:true}):
       contacts.length>1?'<label class="doori-dial-search doori-launcher-search">'+icon('dialSearch')+'<span class="doori-dial-sr-only">이름 검색</span><input type="search" autocomplete="off" placeholder="이름 검색" aria-label="연결된 사람 이름 검색" value="'+esc(dooriLauncherQuery)+'"></label><p class="doori-launcher-results doori-dial-sr-only" role="status" aria-live="polite"></p><ul class="doori-launcher-people"></ul>':
         '<div class="doori-launcher-empty"><button type="button" class="doori-dial-add doori-launcher-create" data-action="newSpace"><span class="doori-launcher-create-mark" aria-hidden="true">'+icon('plus')+'</span><span>사람 추가</span></button></div>')+
     (opening?'<p class="doori-launcher-opening" role="status">공간을 여는 중이에요.</p>':'')+
-    (archived.length?'<details class="doori-dial-archive"><summary>보관된 공간 <span>'+archived.length+'</span></summary><div class="doori-spaces-list">'+archived.map(dooriSpaceCard).join('')+'</div></details>':'')+'</section>';
+    (archived.length?'<details class="doori-dial-archive"><summary>보관된 공간 <span>'+archived.length+'</span></summary><div class="doori-spaces-list">'+archived.map(dooriSpaceCard).join('')+'</div></details>':'')+'</section>'+
+    '<nav class="doori-outings" aria-label="함께 갈 곳">'+
+    '<a href="/games/certified-restaurants/">인증맛집</a><a href="/games/festival-schedule/">축제일정</a>'+
+    '<a href="/date/">데이트코스</a><a href="/doori/?view=date">자동추천</a></nav>';
   const panel=page.querySelector('.doori-dial-page'),input=panel.querySelector('.doori-launcher-search input');
   if(input) {
     const context=dooriContext(), people=panel.querySelector('.doori-launcher-people'), count=panel.querySelector('.doori-launcher-results');

@@ -136,8 +136,8 @@ function dooriPrivateRelation() {
 }
 renderMore=function() {
   const room=dooriRoomIsOpen();
-  const name=remote.pair?.partner.name || (!remote.user&&room?state.profile.partner:remote.user?.name||'둘이');
-  const title=remote.pair?(remote.user.name+' · '+name):remote.user?remote.user.name:'둘이';
+  const name=remote.pair?.partner.name || (!remote.user&&room?state.profile.partner:remote.user?.name||'오쭈다 같이');
+  const title=remote.pair?(remote.user.name+' · '+name):remote.user?remote.user.name:'오쭈다 같이';
   page.innerHTML='<section class="doori-more-profile"><h2>'+esc(title)+'</h2></section>'+
     (room?'<section class="doori-settings-section"><h3>공간</h3><div class="doori-tool-list">'+
       dooriRoomTool('profile','공간 설정',true)+(remote.pair?dooriRoomTool('privateRelation','나만 보는 관계',true):'')+
@@ -164,7 +164,7 @@ function dooriRenderHeader(room) {
     right.hidden=dooriArchiveOpen()||current==='more';
   } else {
     right.hidden=current!=='home';
-    heading.innerHTML=current==='more'?'설정':'<span class="doori-wordmark">둘이</span>';
+    heading.innerHTML=current==='more'?'설정':'<span class="doori-wordmark">오쭈다 같이</span>';
     left.innerHTML=icon('back');left.setAttribute('aria-label','연결된 사람으로 돌아가기');left.onclick=()=>void showSpaces();
     right.innerHTML=icon('settings');right.setAttribute('aria-label','설정');right.onclick=()=>setPage('more');
   }

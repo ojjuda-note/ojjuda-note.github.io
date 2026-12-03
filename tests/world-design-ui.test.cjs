@@ -85,13 +85,13 @@ world=world.slice(0,boot)+`
  await page.locator('.bottomnav [data-tab=hub]').click();
  assert.equal(await page.evaluate(()=>designFixture.state.tab),'hub');
  assert.equal(await page.locator('.bottomnav [aria-current=page]').getAttribute('data-tab'),'hub','the Agit click selects its own destination');
- assert.deepEqual(await page.locator('[data-act=agit-daily]').evaluateAll(buttons=>buttons.map(button=>({id:button.dataset.v,images:button.querySelectorAll('img').length}))),[{id:'restaurants',images:1},{id:'festival',images:1}],'Hub preserves the current daily card order and covers');
+ assert.deepEqual(await page.locator('#agit-daily .agit-life-grid > a').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),['/doori/','/features/fanpages/index.html']);
  assert.equal(await page.locator('#agit-daily h2').innerText(),'일상 둘러보기');
  assert.equal(await page.locator('#agit-daily a[href="/features/fanpages/index.html"]').count(),1,'Fanpage is visible in the daily tools');
  assert.deepEqual(await page.locator('[data-act=agit-daily][aria-label*="회원 전용"]').evaluateAll(buttons=>buttons.map(button=>button.dataset.v)),[],'the remaining daily tools open to guests');
  const dailyCovers=page.locator('#agit-daily img, .agit-reading-grid img');
  assert.deepEqual(await dailyCovers.evaluateAll(images=>images.map(image=>image.getAttribute('src'))),
-  ['fanpages','restaurants','festival','biorhythm','tarot','saju'].map(id=>'/features/home/daily-'+id+'.webp'));
+  ['/features/doori/assets/duo-study.webp',...['fanpages','biorhythm','tarot','saju'].map(id=>'/features/home/daily-'+id+'.webp')]);
  const readings=page.locator('.agit-reading-grid > a');
  assert.deepEqual(await readings.locator('strong').allTextContents(),['바이오리듬','타로','사주']);
  for(const width of [320,768,390]){

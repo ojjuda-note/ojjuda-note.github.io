@@ -9,7 +9,7 @@ const guestBackups = (() => {
   let fileSelection = 0;
 
   const guest = () => !remote.user && !(typeof dooriGetSession === 'function' && dooriGetSession());
-  function reject() { throw new Error('파일에 올바르지 않은 기록이 있어요. 둘이에서 내보낸 백업인지 확인해 주세요.'); }
+  function reject() { throw new Error('파일에 올바르지 않은 기록이 있어요. 오쭈다 같이에서 내보낸 백업인지 확인해 주세요.'); }
   function object(x) { if (!x || typeof x !== 'object' || Array.isArray(x)) reject(); return x; }
   function text(x, limit) { if (typeof x !== 'string' || x.length > limit) reject(); return x; }
   function count(x, min=0, max=100000000000) {
@@ -84,7 +84,7 @@ const guestBackups = (() => {
     },100);
   }
   function decoded(raw) {
-    if(raw?.format!==format || raw?.version!==1)throw new Error('둘이 체험 기록 백업 파일을 선택해 주세요.');
+    if(raw?.format!==format || raw?.version!==1)throw new Error('오쭈다 같이 체험 기록 백업 파일을 선택해 주세요.');
     return {records:records(raw.records),hearts:heartRecords(raw.hearts||[])};
   }
   function counts(saved) {

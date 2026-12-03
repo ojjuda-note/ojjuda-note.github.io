@@ -212,18 +212,21 @@ for (const store of [false,true]) test('group switches in the same document by s
       await groups.locator('.mine-toggle[aria-pressed="true"]').waitFor();
       await page.locator('.bottomnav [data-tab=hub]').tap();
       for(const input of ['tap','keyboard']){
-        const dateTile=page.getByRole('link',{name:'데이트',exact:true});
-        await dateTile.click();
+        const together=page.getByRole('link',{name:'오쭈다 같이',exact:true});
+        if(input==='tap')await together.tap();else await together.press('Enter');
+        await page.waitForURL('**/doori/');
+        await page.getByRole('link',{name:'데이트코스',exact:true}).click();
         await page.waitForURL('**/date/');
         const filter=page.locator('#query');
         await filter.fill('서울');
         await filter.press('Enter');
         await page.waitForFunction(()=>location.search.length>0);
-        const filtered=page.url(),planner=page.getByRole('link',{name:/둘이에서 코스 만들기/});
+        const filtered=page.url(),planner=page.getByRole('link',{name:/오쭈다 같이에서 코스 만들기/});
         if(input==='tap')await planner.tap();else await planner.press('Enter');
         await page.waitForURL('**/doori/?view=date');
         await page.goBack();assert.equal(page.url(),filtered);
-        await page.goBack();await dateTile.waitFor();
+        await page.goBack();await page.waitForURL('**/doori/');
+        await page.goBack();await together.waitFor();
       }
     }
     assert.deepEqual(errors,[]);

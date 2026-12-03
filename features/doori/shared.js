@@ -250,7 +250,7 @@ function dooriAcceptLogin(data) {
 }
 let dooriAuthAttempt = 0;
 api = async function(path, data = {}) {
-  if (!remote.enabled) throw dooriFailure('이 파일은 기기 체험용이에요. 둘이 웹사이트에서 로그인해 주세요.');
+  if (!remote.enabled) throw dooriFailure('이 파일은 기기 체험용이에요. 오쭈다 같이 웹사이트에서 로그인해 주세요.');
   if (path === 'login') {
     const attempt = ++dooriAuthAttempt;
     const result = await dooriRequest('/auth/v1/token?grant_type=password',{

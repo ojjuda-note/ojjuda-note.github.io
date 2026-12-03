@@ -46,11 +46,9 @@ function fixture(url='https://ojjuda.kr/world.html'){
    }
   }
   // The main menu replaces the duplicate group tile.
-  assert.deepEqual([...w.document.querySelectorAll('#agit-daily .agit-life-grid > *')].map(el =>
-    el.dataset.act === 'agit-fan' ? 'fanpages' : el.dataset.v
-  ), ['fanpages','restaurants','festival']);
-  assert.deepEqual([...w.document.querySelectorAll('[data-act=agit-daily]')].map(b=>b.dataset.v),
-    ['restaurants','festival']);
+  assert.deepEqual([...w.document.querySelectorAll('#agit-daily .agit-life-grid > a')].map(el => el.getAttribute('href')),
+    ['/doori/','/features/fanpages/index.html']);
+  assert.equal(w.document.querySelector('#agit-daily [data-act=agit-daily]'),null);
   assert.equal(w.document.querySelector('#agit-daily h2').textContent,'일상 둘러보기');
   assert.deepEqual([...w.document.querySelectorAll('[data-act=agit-daily][aria-label*="회원 전용"]')].map(b=>b.dataset.v),[]);
   assert.equal(w.document.querySelector('.agit-park-banner,.agit-pajang-banner,ojjuda-service-banners'),null,'large service banners no longer occupy the Agit home');

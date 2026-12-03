@@ -4,9 +4,14 @@
 
   const gameIds = ['spot', 'sacheonseong', 'archery', 'mines', 'breakout', 'stacker', 'solitaire', 'screw', 'mole', 'saetbyeol', 'runner'];
   const consonants = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-  const visitPages = [
+  const previousVisitPages = [
     {id:'festival', name:'축제'},
     {id:'restaurants', name:'맛집'},
+    {id:'fanpages', name:'팬페이지'},
+    {id:'group', name:'그룹'}
+  ];
+  const visitPages = [
+    {id:'doori', name:'오쭈다 같이'},
     {id:'fanpages', name:'팬페이지'},
     {id:'group', name:'그룹'}
   ];
@@ -56,9 +61,10 @@
     return ['park', 'baseball', 'quiz', 'recommend', 'visit'];
   }
   function visitTarget(date = kstDate()) {
-    // Start with festivals on 2026-11-10, then rotate one destination per KST day.
-    const offset = dayNumber(date) - dayNumber('2026-11-10');
-    return visitPages[((offset % visitPages.length) + visitPages.length) % visitPages.length];
+    const previous = date < '2026-12-04';
+    const pages = previous ? previousVisitPages : visitPages;
+    const offset = dayNumber(date) - dayNumber(previous ? '2026-11-10' : '2026-12-04');
+    return pages[((offset % pages.length) + pages.length) % pages.length];
   }
   function quizMode(date = kstDate()) {
     return dayNumber(date) % 2 === 0 ? 'chosung' : 'trivia';
@@ -219,12 +225,6 @@
     const streak = visitStreak(settings, date);
     const [, month, day] = date.split('-');
     const weekday = ['일','월','화','수','목','금','토'][new Date(date+'T00:00:00Z').getUTCDay()];
-    const dailyItems = new Map(Object.entries(games || {}).filter(([, r]) => r.test && !(r.age >= 19)));
-    // Group is available in the main menu.
-    const lifeItems = ['fanpages', 'restaurants', 'festival', 'date']
-      .filter(id => id === 'fanpages' || id === 'date' || dailyItems.has(id))
-      .map(id => ({id, item: dailyItems.get(id)}));
-    const dailyHints = {festival:'이번 주 어디 갈까?',restaurants:'맛있는 발견',tour:'가볍게 떠나요'};
     return `<div class="agit-hub" id="agit-hub-view" data-agit-hub data-agit-season="${theme.season}" data-agit-theme="${theme.key}">
       ${options.guest ? guestEntrance(theme) : `      <header class="agit-hero" aria-label="오쭈다 아지트 · 우리 모임의 파티룸">
         <div class="agit-hero-story">
@@ -248,18 +248,14 @@
         <button type="button" class="agit-stamp-button" data-act="agit-stamp"${stamped?' disabled':''}>${stamped?'오늘 도장 완료 ✓':'도장 콕 찍기 ✦'}</button>
       </section>
       ${options.guest ? '' : missionMarkup(settings,date,options.communityOnly)}
-      <section class="agit-life" id="agit-daily" aria-label="일상"><header class="agit-section-head"><div><span class="agit-section-kicker">다음 모임은 어디서?</span><h2>일상 둘러보기</h2></div></header>
-        <div class="agit-life-grid">${lifeItems.map(({id,item},i) => {
-           if(id==='fanpages')return `<a class="agit-life-tile agit-life-tile--4" href="/features/fanpages/index.html" data-act="agit-fan" aria-label="팬페이지"><span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span><span class="agit-life-art"><img src="/features/home/daily-fanpages.webp" alt="" width="600" height="400" loading="lazy"></span><span class="agit-life-title"><strong>팬페이지</strong><small>좋아하는 이야기</small></span></a>`;
-          if(id==='date')return `<a class="agit-life-tile agit-life-tile--4" href="/date/" aria-label="데이트코스"><span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span><span class="agit-life-art"><img src="/features/home/theme-illustrations/valentine.webp" alt="" width="960" height="640" loading="lazy"></span><span class="agit-life-title"><strong>데이트코스</strong><small>카페 · 산책 · 드라이브 · 이색 체험</small></span></a>`;
-          if(!/^[a-z0-9_]+$/.test(id))return '';
-          const cover=['restaurants','festival'].includes(id) ? `/features/home/daily-${id}.webp` : `/assets/design/games/${id}.svg`;
-          return `<button type="button" class="agit-life-tile agit-life-tile--${id==='festival'?2:id==='restaurants'?3:i%4+1}" data-act="agit-daily" data-v="${id}" aria-label="${escapeHtml(item.name)}${item.memberOnly?' · 회원 전용':''}">
-            <span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span>
-            <span class="agit-life-art"><img src="${cover}" alt="" width="600" height="400" loading="lazy"></span>
-            <span class="agit-life-title"><strong>${escapeHtml(item.name)}</strong><small>${item.memberOnly?'회원 전용':escapeHtml(dailyHints[id]||'구경하기')}</small></span>
-          </button>`;
-        }).join('')}</div>
+      <section class="agit-life" id="agit-daily" aria-label="일상"><header class="agit-section-head"><div><h2>일상 둘러보기</h2></div></header>
+        <div class="agit-life-grid">
+          <a class="agit-life-tile agit-life-tile--1" href="/doori/" data-act="agit-together" aria-label="오쭈다 같이">
+            <span class="agit-life-art"><img src="/features/doori/assets/duo-study.webp" alt="" width="1024" height="1536" loading="lazy"></span>
+            <span class="agit-life-title"><strong>오쭈다 같이</strong></span>
+          </a>
+          <a class="agit-life-tile agit-life-tile--4" href="/features/fanpages/index.html" data-act="agit-fan" aria-label="팬페이지"><span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span><span class="agit-life-art"><img src="/features/home/daily-fanpages.webp" alt="" width="600" height="400" loading="lazy"></span><span class="agit-life-title"><strong>팬페이지</strong><small>좋아하는 이야기</small></span></a>
+        </div>
       </section>
       <nav class="agit-reading-grid" aria-label="바이오리듬과 운세">
         <a class="agit-reading-card agit-biorhythm-banner" href="/features/biorhythm/" aria-label="오늘의 바이오리듬, 5쭈, 같은 생일로 결제 후 24시간 이용">
