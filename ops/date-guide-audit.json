@@ -285,6 +285,13 @@
         },
         "sourceLayout": "passed",
         "diffWhitespace": "passed"
+      },
+      "deployment": {
+        "status": "success",
+        "commit": "2eace5ef05c591d3b9f5663e735ec72f2134804f",
+        "pullRequest": 1749,
+        "workflowRun": 47071823704,
+        "publicDataHashVerified": true
       }
     },
     {
@@ -375,6 +382,98 @@
         "walk": 23,
         "drive": 8,
         "unique": 19
+      },
+      "validation": {
+        "catalog": "passed",
+        "crossCatalogExcluded": 2,
+        "dateGuideTests": {
+          "passed": 54,
+          "failed": 0
+        },
+        "sourceLayout": "passed",
+        "diffWhitespace": "passed"
+      }
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "one-hour-research-batch",
+      "batch": 4,
+      "reviewedAt": "2026-12-03T09:09:41.252639+00:00",
+      "result": "reviewed",
+      "scope": "북카페·정원카페 4곳, 산책 5곳, 이색 체험 3곳을 추가해 카페와 산책의 전국 지역 선택지 보강",
+      "newPlaces": 7,
+      "newWalks": 5,
+      "newDrives": 0,
+      "updatedPlaces": 0,
+      "updatedWalks": 0,
+      "updatedDrives": 0,
+      "addedIds": [
+        "date-checkgrow-mapo",
+        "date-madelim-yeongjong",
+        "date-forest-outings-ilsan",
+        "date-indexshop-kondae",
+        "date-yeongjong-seaside-railbike",
+        "date-daegu-aquarium",
+        "date-mungyeong-eco-world",
+        "official:gwangju-lake-ecopark",
+        "official:sejong-bangchuk-waterfront",
+        "official:chungbuk-midongsan",
+        "official:jeonbuk-jeonju-arboretum",
+        "official:gyeongnam-junam-wetland"
+      ],
+      "updatedIds": [],
+      "sources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=012ffd54-ce26-4b6b-bc13-6b75d357029b",
+        "https://korean.visitseoul.net/entertainment/checkgrow/KOPpr4e29",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=cdc5bb89-d671-4a31-a9fe-0654ab3fd96d",
+        "https://itour.incheon.go.kr/thmtour/thmtour/detail.do?cotId=ITA23062713332301098&pgListMode=S",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a67af821-f43a-4e5c-8012-2ad01d7a97a3",
+        "https://korean.visitseoul.net/restaurants/%EA%B4%91%EC%A7%84%EA%B5%AC-%EC%9D%B8%EB%8D%B1%EC%8A%A4%EC%88%8D/KOP039734",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=b4cbbce8-8c6b-420b-9758-f2199dd72a9a",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1094f91b-7d11-4e0e-a16a-26866a65b788",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=09cfb1c2-d3ed-455b-98d6-674a8a4fab0d",
+        "https://midongsan.chungbuk.go.kr/midongsan/contents.do?key=10",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e4aa041b-0493-402a-8257-506e4f494fde",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=f7e9050e-2f7a-4999-9196-c5dff5d50f9f",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2529b8db-ddeb-4bb1-a646-a71bdb5db637",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=bac319b8-5cc0-4c9f-952e-a490fab8b4a9",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=052cb36a-2fc7-4872-9e32-27b7ba4a647b",
+        "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609200846053",
+        "https://www.yeongjong.go.kr/tour/regional_tour/yeongjong/view.do?trspt_sn=218",
+        "https://www.insiseol.or.kr/park/seaside/facility/railbike.jsp",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=817e55c6-582d-4682-9541-e95f9ae16169",
+        "https://www.daegucitytour.com/bbs/page.php?hid=discount",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=4428a387-fcb3-4889-8195-c4c3b396b2cf",
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=216497",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2d232e51-9b12-4d96-a94a-1ba5f6e6c47a"
+      ],
+      "rejectedCandidates": [
+        {
+          "name": "글린공원",
+          "reason": "공식 상세 미확보와 폐점 상충 신호로 현재 운영 확인 전 보류"
+        },
+        {
+          "name": "채그로 구 관광 상세",
+          "reason": "비노출 항목 대신 현재 공개된 공식 상세와 서울관광재단 자료를 채택"
+        },
+        {
+          "name": "대구 아쿠아리움 주차 할인·지하철 출구",
+          "reason": "운영기관 원문 접속 실패로 검색 요약만 있는 세부 조건은 게시하지 않음"
+        }
+      ],
+      "notes": [
+        "산책 후보를 기존 서울·부산·제주에서 전국 17개 시도로 확대",
+        "방축천 수변 산책과 계절 음악분수 운영을 구분",
+        "미동산수목원의 입장·주차 무료와 휴원일은 운영기관 안내 우선",
+        "문경에코월드의 동절기 시설별 시간 상충은 확인 필요로 표시",
+        "신규 12곳은 기존 맛집·축제의 상세 도로명 주소도 별도 대조해 일치 후보 없음"
+      ],
+      "visibleTotal": 85,
+      "visibleCounts": {
+        "cafe": 27,
+        "walk": 28,
+        "drive": 8,
+        "unique": 22
       },
       "validation": {
         "catalog": "passed",
