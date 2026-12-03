@@ -72,6 +72,20 @@
       "verificationSources": [
         "https://access.visitkorea.or.kr/ms/detail.do?cotId=0a89fb52-b9ec-42c5-8a67-4d40c746445e",
         "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?menuSn=351&vcontsId=107942"
+      ],
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Korea-Seoul-Dosan_Park-04.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Korea-Seoul-Dosan_Park-04.jpg/500px-Korea-Seoul-Dosan_Park-04.jpg",
+          "alt": "도산공원의 나무와 도산의 말씀을 새긴 돌",
+          "credit": "pcamp",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Korea-Seoul-Dosan_Park-04.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Korea-Seoul-Dosan Park-04.jpg"
+        }
       ]
     },
     {
@@ -149,6 +163,20 @@
       "verificationSources": [
         "https://www.sisul.or.kr/open_content/cheonggye/enjoy/location.jsp",
         "https://www.sisul.or.kr/open_content/cheonggye/intro/facility.jsp"
+      ],
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Cheonggye_Plaza_2021.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Cheonggye_Plaza_2021.jpg/960px-Cheonggye_Plaza_2021.jpg",
+          "alt": "청계광장과 청계천 시작 구간의 봄 풍경",
+          "credit": "Ox1997cow",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cheonggye_Plaza_2021.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Cheonggye Plaza 2021.jpg"
+        }
       ]
     },
     {
@@ -248,6 +276,20 @@
       "verificationSources": [
         "https://parks.seoul.go.kr/park/detailView.do?currentPage=2&key=2604070019&pIdx=1383&tabTarget=2",
         "https://access.visitkorea.or.kr/ms/detail.do?cotId=e3f2a089-228d-4785-806d-91abef11923a"
+      ],
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Yeontral_Park%2C_Hongdae.png",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Yeontral_Park%2C_Hongdae.png/960px-Yeontral_Park%2C_Hongdae.png",
+          "alt": "경의선숲길 연남동 구간의 물길과 산책로",
+          "credit": "Brit in Seoul",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yeontral_Park,_Hongdae.png",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Yeontral Park, Hongdae.png"
+        }
       ]
     },
     {
@@ -306,6 +348,20 @@
       "parkingSourceCheckedAt": "2026-12-03",
       "verificationSources": [
         "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=5&tabTarget=2"
+      ],
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/59/Seoulforest_001.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Seoulforest_001.jpg/960px-Seoulforest_001.jpg",
+          "alt": "서울숲의 나무 사이로 이어진 늦가을 산책길",
+          "credit": "Enigma7seven",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Seoulforest_001.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Seoulforest 001.jpg"
+        }
       ]
     },
     {
@@ -352,6 +408,20 @@
       "parkingSourceCheckedAt": "2026-12-03",
       "verificationSources": [
         "https://parks.seoul.go.kr/park/detailView.do?pIdx=119"
+      ],
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Seonyudo_Park.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Seonyudo_Park.jpg/960px-Seonyudo_Park.jpg",
+          "title": "Seonyudo Park.jpg",
+          "alt": "선유도공원의 나무 그늘과 꽃이 이어지는 산책길",
+          "credit": "travel oriented",
+          "license": "CC BY-SA 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Seonyudo_Park.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03"
+        }
       ]
     },
     {
@@ -413,6 +483,20 @@
       "verificationSources": [
         "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=373",
         "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=fac9c985-8805-4bed-a722-6e1b09340b54"
+      ],
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/Haeundae_Beach_20200522_003.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Haeundae_Beach_20200522_003.jpg/960px-Haeundae_Beach_20200522_003.jpg",
+          "alt": "해운대해수욕장의 모래사장과 바다",
+          "credit": "Mobius6",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Haeundae_Beach_20200522_003.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Haeundae Beach 20200522 003.jpg"
+        }
       ]
     },
     {
@@ -476,6 +560,20 @@
       "priceNote": "해안산책로 이용은 무료로 안내돼요. 주차는 별도예요.",
       "verificationSources": [
         "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=284"
+      ],
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Dongbaekseom%2C_Busan_%282%29.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Dongbaekseom%2C_Busan_%282%29.jpg/960px-Dongbaekseom%2C_Busan_%282%29.jpg",
+          "alt": "동백섬 해안 산책 구간에서 바라본 누리마루와 바다",
+          "credit": "Brit in Seoul",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dongbaekseom,_Busan_(2).jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Dongbaekseom, Busan (2).jpg"
+        }
       ]
     },
     {
@@ -531,7 +629,21 @@
       "scheduleNote": "",
       "accessNote": "광안역 5번 출구에서 도보 약 13분 / 광안리해수욕장 정류장 광안리해수욕장 하차",
       "parkingSourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=377",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Gwangalli_Beach_and_Gwangan_Bridge_Busan.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Gwangalli_Beach_and_Gwangan_Bridge_Busan.jpg/960px-Gwangalli_Beach_and_Gwangan_Bridge_Busan.jpg",
+          "alt": "광안리 해변에서 바라본 파도와 광안대교",
+          "credit": "Masterhatch",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gwangalli_Beach_and_Gwangan_Bridge_Busan.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Gwangalli Beach and Gwangan Bridge Busan.jpg"
+        }
+      ]
     },
     {
       "id": "official:busan-yongdusan",
@@ -607,6 +719,20 @@
       "verificationSources": [
         "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=368",
         "https://www.bisco.or.kr/yongdusanpark/"
+      ],
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Yongdusan_Park_01.JPG",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Yongdusan_Park_01.JPG/960px-Yongdusan_Park_01.JPG",
+          "alt": "용두산공원의 광장과 주변 나무",
+          "credit": "Abasaa (あばさー)",
+          "license": "Public domain",
+          "licenseUrl": "https://commons.wikimedia.org/wiki/File:Yongdusan_Park_01.JPG#Licensing",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yongdusan_Park_01.JPG",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Yongdusan Park 01.JPG"
+        }
       ]
     },
     {
@@ -671,6 +797,20 @@
       "verificationSources": [
         "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000202002001000&uc_seq=1171",
         "https://www.busan.go.kr/nbtnewsBU/1765609"
+      ],
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Oncheon-cheon%2C_Busan_in_Spring.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Oncheon-cheon%2C_Busan_in_Spring.jpg/960px-Oncheon-cheon%2C_Busan_in_Spring.jpg",
+          "alt": "벚꽃과 유채꽃이 핀 온천천 산책로",
+          "credit": "Choi2451",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Oncheon-cheon,_Busan_in_Spring.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Oncheon-cheon, Busan in Spring.jpg"
+        }
       ]
     },
     {
@@ -706,6 +846,20 @@
       "verificationSources": [
         "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500469",
         "https://www.visitjeju.net/kr/themtour/view?contentsid=CNTS_200000000008834"
+      ],
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Yongduam_01.JPG",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Yongduam_01.JPG/960px-Yongduam_01.JPG",
+          "alt": "제주 용두암과 바위 해안",
+          "credit": "Abasaa (あばさー)",
+          "license": "Public domain",
+          "licenseUrl": "https://commons.wikimedia.org/wiki/File:Yongduam_01.JPG#Licensing",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yongduam_01.JPG",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Yongduam 01.JPG"
+        }
       ]
     },
     {
@@ -741,6 +895,20 @@
       "verificationSources": [
         "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500697",
         "https://access.visitkorea.or.kr/ms/detail.do?cotId=52e504c8-1706-46ca-bd4b-04eb9120e91a"
+      ],
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Hyeopjae_Beach.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Hyeopjae_Beach.jpg/960px-Hyeopjae_Beach.jpg",
+          "alt": "하늘에서 내려다본 협재해변과 주변 해안",
+          "credit": "Naturehead",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hyeopjae_Beach.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Hyeopjae Beach.jpg"
+        }
       ]
     },
     {
@@ -804,6 +972,20 @@
       "accessNote": "올레 10코스와 만나는 해안에서 산방산과 형제섬 풍경을 봐요. 모래·바위 구간은 물때에 따라 모습이 달라져요. 공식 안내에는 화장실·탈의실·샤워실이 없는 것으로 안내돼요.",
       "verificationSources": [
         "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500274"
+      ],
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/56/Sagye_Beach_01.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Sagye_Beach_01.jpg/960px-Sagye_Beach_01.jpg",
+          "alt": "사계해변에서 바라본 산방산과 바다",
+          "credit": "Grapesurgeon",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sagye_Beach_01.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Sagye Beach 01.jpg"
+        }
       ]
     },
     {
@@ -961,7 +1143,33 @@
         "checkedAt": "2026-12-03",
         "note": "공식 관광 안내의 대표 위치예요. 출입구·주차장 위치와 다를 수 있어요.",
         "evidenceNote": "공식 상세 페이지의 Kakao 지도 locationX/locationY 및 한국관광공사 공개 상세 응답 mapY/mapX를 대조한 대표 위치"
-      }
+      },
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Soswaewon_1.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Soswaewon_1.jpg/960px-Soswaewon_1.jpg",
+          "title": "Soswaewon 1.jpg",
+          "alt": "배롱나무꽃과 숲으로 둘러싸인 담양 소쇄원",
+          "credit": "Kim Dae Jeung",
+          "license": "CC0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Soswaewon_1.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Korea-Damyang-Soswaewon-05.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Korea-Damyang-Soswaewon-05.jpg/960px-Korea-Damyang-Soswaewon-05.jpg",
+          "alt": "담양 소쇄원의 담장과 봄꽃",
+          "credit": "Kim Palmer / UNC-CFC-USFK",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Korea-Damyang-Soswaewon-05.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Korea-Damyang-Soswaewon-05.jpg"
+        }
+      ]
     },
     {
       "kind": "walk",
@@ -1014,7 +1222,21 @@
         "checkedAt": "2026-12-03",
         "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
       },
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/2025_Osan_Jjw_2.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/2025_Osan_Jjw_2.jpg/960px-2025_Osan_Jjw_2.jpg",
+          "alt": "가을 물향기수목원의 연못과 나무",
+          "credit": "Jjw",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Osan_Jjw_2.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "2025 Osan Jjw 2.jpg"
+        }
+      ]
     },
     {
       "kind": "walk",
@@ -1054,7 +1276,21 @@
         "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
       },
       "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=fe7575c9-64f8-416d-99f8-59c8f14788b3",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/%EC%9E%A5%ED%83%9C%EC%82%B0_%EB%A9%94%ED%83%80%EC%84%B8%EC%BD%B0%EC%9D%B4%EC%96%B4%EA%B8%B8.png",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/%EC%9E%A5%ED%83%9C%EC%82%B0_%EB%A9%94%ED%83%80%EC%84%B8%EC%BD%B0%EC%9D%B4%EC%96%B4%EA%B8%B8.png/960px-%EC%9E%A5%ED%83%9C%EC%82%B0_%EB%A9%94%ED%83%80%EC%84%B8%EC%BD%B0%EC%9D%B4%EC%96%B4%EA%B8%B8.png",
+          "alt": "장태산자연휴양림의 메타세쿼이아 길",
+          "credit": "김광인",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EC%9E%A5%ED%83%9C%EC%82%B0_%EB%A9%94%ED%83%80%EC%84%B8%EC%BD%B0%EC%9D%B4%EC%96%B4%EA%B8%B8.png",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "장태산 메타세콰이어길.png"
+        }
+      ]
     },
     {
       "kind": "walk",
@@ -1147,7 +1383,21 @@
         "checkedAt": "2026-12-03",
         "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
       },
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Wolmi_Park_Traditional_Garden_Section.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Wolmi_Park_Traditional_Garden_Section.jpg/960px-Wolmi_Park_Traditional_Garden_Section.jpg",
+          "alt": "월미공원 전통정원 구간의 넓은 전경",
+          "credit": "G43",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wolmi_Park_Traditional_Garden_Section.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Wolmi Park Traditional Garden Section.jpg"
+        }
+      ]
     },
     {
       "kind": "walk",
@@ -1187,7 +1437,21 @@
         "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
       },
       "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=ca52a427-c2bc-4821-9bc7-66e7a0de16b4",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Bongmu_Park%2C_Daegu.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Bongmu_Park%2C_Daegu.jpg/960px-Bongmu_Park%2C_Daegu.jpg",
+          "alt": "봉무공원의 호수와 공원 입구",
+          "credit": "Choi2451",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bongmu_Park,_Daegu.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Bongmu Park, Daegu.jpg"
+        }
+      ]
     },
     {
       "kind": "walk",
@@ -1238,7 +1502,21 @@
         "checkedAt": "2026-12-03",
         "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
       },
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Lotus_pond_at_Seonam_Lake_Park%2C_Ulsan.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Lotus_pond_at_Seonam_Lake_Park%2C_Ulsan.jpg/960px-Lotus_pond_at_Seonam_Lake_Park%2C_Ulsan.jpg",
+          "alt": "선암호수공원의 연꽃 연못과 물레방아",
+          "credit": "Ryan King",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lotus_pond_at_Seonam_Lake_Park,_Ulsan.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Lotus pond at Seonam Lake Park, Ulsan.jpg"
+        }
+      ]
     },
     {
       "kind": "walk",
@@ -1760,7 +2038,21 @@
         "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
       },
       "parkingSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?pgListMode=S&cotId=ITD21122815335882251",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Jayu_Park_20230430_024.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Jayu_Park_20230430_024.jpg/960px-Jayu_Park_20230430_024.jpg",
+          "alt": "인천 자유공원의 광장과 화단",
+          "credit": "Mobius6",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jayu_Park_20230430_024.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Jayu Park 20230430 024.jpg"
+        }
+      ]
     },
     {
       "kind": "walk",
@@ -1800,7 +2092,21 @@
         "checkedAt": "2026-12-03",
         "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
       },
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Wolmyeong_Dong_Park_Cherry_Blossom_1.png",
+          "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/2/20/Wolmyeong_Dong_Park_Cherry_Blossom_1.png",
+          "title": "Wolmyeong Dong Park Cherry Blossom 1.png",
+          "alt": "벚꽃이 핀 군산 월명공원의 봄 풍경",
+          "credit": "Jonniesdough",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wolmyeong_Dong_Park_Cherry_Blossom_1.png",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
     },
     {
       "kind": "walk",
@@ -2027,7 +2333,21 @@
         "method": "official-page-map-coordinate",
         "checkedAt": "2026-12-03",
         "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
-      }
+      },
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Giringyo.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Giringyo.jpg/960px-Giringyo.jpg",
+          "alt": "수성동계곡의 바위와 기린교",
+          "credit": "오모군",
+          "license": "CC BY 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Giringyo.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Giringyo.jpg"
+        }
+      ]
     },
     {
       "kind": "walk",
@@ -2115,6 +2435,20 @@
         "호수",
         "데크길",
         "짧은 산책"
+      ],
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Sokcho%2C_Cheongchoho_Lake_%28Joyang-dong%29.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Sokcho%2C_Cheongchoho_Lake_%28Joyang-dong%29.jpg/960px-Sokcho%2C_Cheongchoho_Lake_%28Joyang-dong%29.jpg",
+          "title": "Sokcho, Cheongchoho Lake (Joyang-dong).jpg",
+          "alt": "청초호 수면에 비친 호수공원과 속초의 야경",
+          "credit": "Dr. Thomas Liptak",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sokcho,_Cheongchoho_Lake_(Joyang-dong).jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03"
+        }
       ]
     },
     {
@@ -2684,7 +3018,21 @@
         "문화시설"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=16f061d8-2e37-494c-a6be-487e30987ab9",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Duryu_Park_Cherry_Blossoms.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Duryu_Park_Cherry_Blossoms.jpg/960px-Duryu_Park_Cherry_Blossoms.jpg",
+          "alt": "벚꽃이 핀 대구 두류공원 산책길",
+          "credit": "Ken Eckert",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Duryu_Park_Cherry_Blossoms.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Duryu Park Cherry Blossoms.jpg"
+        }
+      ]
     },
     {
       "id": "kto:walk-29e9f30d-cb83-482e-8d20-8fa97bd40b23",
@@ -2801,7 +3149,21 @@
         "노을"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5be6082d-79c7-46bb-bfda-5d38bdadfc7c",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Noeul_Park.jpg",
+          "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Noeul_Park.jpg",
+          "alt": "서울 노을공원 입구와 숲",
+          "credit": "IloveU4ever",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Noeul_Park.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Noeul Park.jpg"
+        }
+      ]
     },
     {
       "id": "kto:walk-6169b733-c12e-4fc5-9022-dfe09211e6dc",
@@ -2851,7 +3213,21 @@
         "도심 산책"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6169b733-c12e-4fc5-9022-dfe09211e6dc",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Gyeongsanggamyeong_Seonhwadang.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Gyeongsanggamyeong_Seonhwadang.jpg/960px-Gyeongsanggamyeong_Seonhwadang.jpg",
+          "title": "Gyeongsanggamyeong Seonhwadang.jpg",
+          "alt": "경상감영공원의 선화당과 정원",
+          "credit": "대구광역시 중구 (2019)",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.kogl.or.kr/recommend/recommendDivView.do?recommendIdx=50675&division=img",
+          "sourceName": "공공누리 · 대구광역시 중구",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
     },
     {
       "id": "kto:walk-774e8244-0710-4d37-a210-6445377bd417",
@@ -3084,7 +3460,21 @@
         "도심 산책"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a2d88f9d-781a-4939-99a6-629559cb5af6",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Yeonji_Park%2C_Gimhae%2C_Gyeongsangnam-do.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Yeonji_Park%2C_Gimhae%2C_Gyeongsangnam-do.jpg/960px-Yeonji_Park%2C_Gimhae%2C_Gyeongsangnam-do.jpg",
+          "title": "Yeonji Park, Gimhae, Gyeongsangnam-do.jpg",
+          "alt": "김해 연지공원의 연못과 나무 데크길",
+          "credit": "Minseong Kim",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yeonji_Park,_Gimhae,_Gyeongsangnam-do.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
     },
     {
       "id": "kto:walk-a417578e-c9a2-4bbf-94fc-fe436ba67938",
@@ -3839,7 +4229,21 @@
         "도심 수목원"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3ee5c945-73f5-4796-b715-b7d0c93759d4",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Pureun_Arboretum_in_spring.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Pureun_Arboretum_in_spring.jpg/960px-Pureun_Arboretum_in_spring.jpg",
+          "title": "Pureun Arboretum in spring.jpg",
+          "alt": "푸른수목원의 나무 사이로 이어지는 산책길",
+          "credit": "Shinfull",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pureun_Arboretum_in_spring.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
     },
     {
       "id": "kto:walk-e197cf3a-43c1-4d4c-b4fa-1161c13bd475",
@@ -4112,7 +4516,21 @@
         "숲길"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2f58a487-3f76-4d18-8fa8-d8a9536f2a19",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/09/2016%EB%85%84_5%EC%9B%94_22%EC%9D%BC_%EA%B0%95%EC%9B%90%EB%8F%84_%EA%B0%95%EB%A6%89%EC%8B%9C_%EC%86%94%ED%96%A5%EC%88%98%EB%AA%A9%EC%9B%90_DSC00629.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/2016%EB%85%84_5%EC%9B%94_22%EC%9D%BC_%EA%B0%95%EC%9B%90%EB%8F%84_%EA%B0%95%EB%A6%89%EC%8B%9C_%EC%86%94%ED%96%A5%EC%88%98%EB%AA%A9%EC%9B%90_DSC00629.jpg/960px-2016%EB%85%84_5%EC%9B%94_22%EC%9D%BC_%EA%B0%95%EC%9B%90%EB%8F%84_%EA%B0%95%EB%A6%89%EC%8B%9C_%EC%86%94%ED%96%A5%EC%88%98%EB%AA%A9%EC%9B%90_DSC00629.jpg",
+          "title": "2016년 5월 22일 강원도 강릉시 솔향수목원 DSC00629.jpg",
+          "alt": "강릉 솔향수목원의 계곡과 나무 데크길",
+          "credit": "최광모 (Choe Kwangmo)",
+          "license": "CC0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:2016%EB%85%84_5%EC%9B%94_22%EC%9D%BC_%EA%B0%95%EC%9B%90%EB%8F%84_%EA%B0%95%EB%A6%89%EC%8B%9C_%EC%86%94%ED%96%A5%EC%88%98%EB%AA%A9%EC%9B%90_DSC00629.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
     },
     {
       "id": "kto:walk-52e7f10b-ec6f-4d4f-b291-d0660b048c14",
@@ -4814,7 +5232,21 @@
         "언덕"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3c98e24b-9fb9-4ecf-b8a2-f26a5890748f",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/%EB%82%99%EC%82%B0%EA%B3%B5%EC%9B%90.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/%EB%82%99%EC%82%B0%EA%B3%B5%EC%9B%90.jpg/960px-%EB%82%99%EC%82%B0%EA%B3%B5%EC%9B%90.jpg",
+          "title": "낙산공원.jpg",
+          "alt": "낙산공원의 성곽길과 서울 야경",
+          "credit": "Shinhee Kim",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EB%82%99%EC%82%B0%EA%B3%B5%EC%9B%90.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
     },
     {
       "id": "kto:walk-4d7c99d3-e8b7-4eeb-aec0-10c7ec7d0650",
@@ -4931,7 +5363,21 @@
         "생태관찰"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4fbff117-60d2-4917-8617-116fa574493d",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/3/3c/%EC%97%AC%EC%9D%98%EB%8F%84%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90%EC%83%9B%EA%B0%95%EC%83%9D%ED%83%9C%EA%B3%B5%EC%9B%90%EB%AC%B8%ED%99%94%EB%8B%A4%EB%A6%AC_07.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/%EC%97%AC%EC%9D%98%EB%8F%84%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90%EC%83%9B%EA%B0%95%EC%83%9D%ED%83%9C%EA%B3%B5%EC%9B%90%EB%AC%B8%ED%99%94%EB%8B%A4%EB%A6%AC_07.jpg/960px-%EC%97%AC%EC%9D%98%EB%8F%84%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90%EC%83%9B%EA%B0%95%EC%83%9D%ED%83%9C%EA%B3%B5%EC%9B%90%EB%AC%B8%ED%99%94%EB%8B%A4%EB%A6%AC_07.jpg",
+          "alt": "여의도 샛강생태공원의 나무 데크길",
+          "credit": "vash choi",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EC%97%AC%EC%9D%98%EB%8F%84%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90%EC%83%9B%EA%B0%95%EC%83%9D%ED%83%9C%EA%B3%B5%EC%9B%90%EB%AC%B8%ED%99%94%EB%8B%A4%EB%A6%AC_07.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "여의도한강공원샛강생태공원문화다리 07.jpg"
+        }
+      ]
     },
     {
       "id": "kto:walk-5694f598-d73f-4adc-817e-adfabdcabf83",
@@ -5009,7 +5455,21 @@
         "도심 산책"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=57e31ee1-c3d1-4cf8-b6a4-963ec5ae30d1",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/20261128_%EC%82%BC%EC%B2%AD%EA%B3%B5%EC%9B%90_%EC%9E%85%EA%B5%AC_%EB%B6%80%EB%B6%84_%EA%B5%AC%EC%97%AD.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/20261128_%EC%82%BC%EC%B2%AD%EA%B3%B5%EC%9B%90_%EC%9E%85%EA%B5%AC_%EB%B6%80%EB%B6%84_%EA%B5%AC%EC%97%AD.jpg/960px-20261128_%EC%82%BC%EC%B2%AD%EA%B3%B5%EC%9B%90_%EC%9E%85%EA%B5%AC_%EB%B6%80%EB%B6%84_%EA%B5%AC%EC%97%AD.jpg",
+          "alt": "삼청공원 입구 쪽 나무와 산책 구역",
+          "credit": "NZ 토끼들",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:20261128_%EC%82%BC%EC%B2%AD%EA%B3%B5%EC%9B%90_%EC%9E%85%EA%B5%AC_%EB%B6%80%EB%B6%84_%EA%B5%AC%EC%97%AD.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "20261128 삼청공원 입구 부분 구역.jpg"
+        }
+      ]
     },
     {
       "id": "kto:walk-5f9bef0b-863f-4b83-a590-059ae16c3c19",
@@ -5321,7 +5781,21 @@
         "동해 전망"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5b535e2c-d3fc-4419-8236-317be1771a33",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/%EB%A7%9D%EC%96%91%EC%A0%95-%EC%9A%B8%EC%A7%84%EA%B5%B0.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/%EB%A7%9D%EC%96%91%EC%A0%95-%EC%9A%B8%EC%A7%84%EA%B5%B0.jpg/960px-%EB%A7%9D%EC%96%91%EC%A0%95-%EC%9A%B8%EC%A7%84%EA%B5%B0.jpg",
+          "alt": "울진 망양정의 누각",
+          "credit": "울진군청",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EB%A7%9D%EC%96%91%EC%A0%95-%EC%9A%B8%EC%A7%84%EA%B5%B0.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "망양정-울진군.jpg"
+        }
+      ]
     },
     {
       "id": "kto:walk-df52afa7-98d8-474f-b756-d2228e3897e1",
@@ -5361,7 +5835,21 @@
       ],
       "designationSourceUrl": "https://www.danyang.go.kr/tour/1916?action=list&chathead=%EB%8B%A8%EC%96%91%ED%8C%94%EA%B2%BD&page=1",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=df52afa7-98d8-474f-b756-d2228e3897e1",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/DY-Jungseonam-Kbgr2.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/DY-Jungseonam-Kbgr2.jpg/960px-DY-Jungseonam-Kbgr2.jpg",
+          "title": "DY-Jungseonam-Kbgr2.jpg",
+          "alt": "단양 중선암의 화강암 절벽과 계곡",
+          "credit": "Dittwjfsdgkvkdjg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:DY-Jungseonam-Kbgr2.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
     },
     {
       "id": "kto:walk-33a21e4b-4ff6-4e14-b6ff-1c2ce7860e89",
@@ -5554,7 +6042,21 @@
         "동해 전망"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=91796986-a605-4c64-8284-41745844f00c",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/%EC%B2%AD%EA%B0%84%EC%A0%952016.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/%EC%B2%AD%EA%B0%84%EC%A0%952016.jpg/960px-%EC%B2%AD%EA%B0%84%EC%A0%952016.jpg",
+          "alt": "소나무 사이에 자리한 고성 청간정",
+          "credit": "Cuhullin",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EC%B2%AD%EA%B0%84%EC%A0%952016.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "청간정2016.jpg"
+        }
+      ]
     },
     {
       "id": "kto:walk-4baa5b33-7f10-4ddb-8768-d1e61cc7245b",
@@ -5633,7 +6135,21 @@
       ],
       "designationSourceUrl": "https://www.danyang.go.kr/tour/1916?action=list&chathead=%EB%8B%A8%EC%96%91%ED%8C%94%EA%B2%BD&page=1",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3531a546-e403-4a77-9feb-d28fd701601d",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Korea-Danyang-Dodamsambong_3082-07.JPG",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Korea-Danyang-Dodamsambong_3082-07.JPG/960px-Korea-Danyang-Dodamsambong_3082-07.JPG",
+          "alt": "강 위에 솟은 도담삼봉의 바위와 정자",
+          "credit": "Steve46814",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Korea-Danyang-Dodamsambong_3082-07.JPG",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Korea-Danyang-Dodamsambong 3082-07.JPG"
+        }
+      ]
     },
     {
       "id": "kto:walk-9d95f62c-448b-49c4-be5c-ea1bdcfaf298",
@@ -5712,7 +6228,21 @@
       ],
       "designationSourceUrl": "https://www.danyang.go.kr/tour/1916?action=list&chathead=%EB%8B%A8%EC%96%91%ED%8C%94%EA%B2%BD&page=1",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a101d261-eb15-485b-b12a-b11cafbe06ed",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Geology_of_South_Korea_-_Sainam%2C_Cliff%28%EC%82%AC%EC%9D%B8%EC%95%94%29_%2836046814445%29.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Geology_of_South_Korea_-_Sainam%2C_Cliff%28%EC%82%AC%EC%9D%B8%EC%95%94%29_%2836046814445%29.jpg/960px-Geology_of_South_Korea_-_Sainam%2C_Cliff%28%EC%82%AC%EC%9D%B8%EC%95%94%29_%2836046814445%29.jpg",
+          "alt": "단양 사인암의 절벽과 물가",
+          "credit": "IM Seongbin",
+          "license": "CC BY-SA 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Geology_of_South_Korea_-_Sainam,_Cliff(%EC%82%AC%EC%9D%B8%EC%95%94)_(36046814445).jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Geology of South Korea - Sainam, Cliff(사인암) (36046814445).jpg"
+        }
+      ]
     },
     {
       "id": "kto:walk-708966ef-47e3-47c1-9a31-bcf6c6c67d8c",
@@ -5790,7 +6320,21 @@
         "경관"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dfaf43bb-6d1f-47f9-9ab3-ee969a2f6d64",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/Wibong_Falls_in_Wanju.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Wibong_Falls_in_Wanju.jpg/960px-Wibong_Falls_in_Wanju.jpg",
+          "title": "Wibong Falls in Wanju.jpg",
+          "alt": "위봉폭포의 암벽을 따라 흐르는 물줄기",
+          "credit": "김홍기 · 국가유산청 국가유산포털 (2021)",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.heritage.go.kr/heri/culturalHeritagePhoto/view.do?id=121&code_year=",
+          "sourceName": "국가유산청 국가유산포털",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
     },
     {
       "id": "kto:walk-66d50699-de9d-4ff2-8232-5581c9b859e6",
@@ -5830,7 +6374,21 @@
       ],
       "designationSourceUrl": "https://www.danyang.go.kr/tour/1916?action=list&chathead=%EB%8B%A8%EC%96%91%ED%8C%94%EA%B2%BD&page=1",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=66d50699-de9d-4ff2-8232-5581c9b859e6",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/HaseonamRock.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/HaseonamRock.jpg/960px-HaseonamRock.jpg",
+          "title": "HaseonamRock.jpg",
+          "alt": "단양 하선암의 바위와 계곡물",
+          "credit": "Dittwjfsdgkvkdjg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:HaseonamRock.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
     },
     {
       "id": "kto:walk-2c0af528-4e14-4964-bef9-778ddd7a7818",
@@ -5910,7 +6468,21 @@
       "priceSourceUrl": "https://www.kh.or.kr/visit/kor/road/2/view.do?key=2408220002",
       "designationSourceUrl": "https://www.kh.or.kr/visit/kor/road/2/view.do?key=2408220002",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e4d4eb0f-61c5-4381-a914-a23bac522aed",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Korea-Naksansa_2100-07_shoreline.JPG",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Korea-Naksansa_2100-07_shoreline.JPG/960px-Korea-Naksansa_2100-07_shoreline.JPG",
+          "title": "Korea-Naksansa 2100-07 shoreline.JPG",
+          "alt": "낙산사에서 바라본 소나무와 동해 바닷가",
+          "credit": "Steve46814",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Korea-Naksansa_2100-07_shoreline.JPG",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
     },
     {
       "id": "kto:walk-f9907458-7682-405e-88a4-f3f110fe0bc8",
@@ -5949,7 +6521,21 @@
         "정자"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f9907458-7682-405e-88a4-f3f110fe0bc8",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/%EC%9B%94%EC%86%A1%EC%A0%95-2-%EC%9A%B8%EC%A7%84%EA%B5%B0.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/%EC%9B%94%EC%86%A1%EC%A0%95-2-%EC%9A%B8%EC%A7%84%EA%B5%B0.jpg/960px-%EC%9B%94%EC%86%A1%EC%A0%95-2-%EC%9A%B8%EC%A7%84%EA%B5%B0.jpg",
+          "title": "월송정-2-울진군.jpg",
+          "alt": "소나무 사이에 자리한 울진 월송정",
+          "credit": "울진군청 (2009)",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EC%9B%94%EC%86%A1%EC%A0%95-2-%EC%9A%B8%EC%A7%84%EA%B5%B0.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
     },
     {
       "id": "kto:walk-9861e1e9-8b1d-4b9f-a81b-2e534cdc5644",
@@ -6509,7 +7095,21 @@
       "priceSourceUrl": "https://www.kh.or.kr/visit/kor/road/2/view.do?key=2408220002",
       "designationSourceUrl": "https://www.kh.or.kr/visit/kor/road/2/view.do?key=2408220002",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=babcea7b-a8e6-4a30-9e33-f783ad33fe79",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Gyeongpodae.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Gyeongpodae.jpg/960px-Gyeongpodae.jpg",
+          "alt": "강릉 경포대의 누각과 단청",
+          "credit": "Christophe95",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gyeongpodae.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Gyeongpodae.jpg"
+        }
+      ]
     },
     {
       "id": "kto:walk-76244dd4-0a62-422f-8e68-af53ff237ea0",
@@ -7446,7 +8046,21 @@
         "바다 전망"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e5eefdfb-cbc8-4a23-b0e8-d6fdc0fb97b0",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Sokcho_from_the_Lighthouse_Observatory_1.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Sokcho_from_the_Lighthouse_Observatory_1.jpg/960px-Sokcho_from_the_Lighthouse_Observatory_1.jpg",
+          "title": "Sokcho from the Lighthouse Observatory 1.jpg",
+          "alt": "속초등대전망대에서 내려다본 항구와 바다",
+          "credit": "Christophe95",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sokcho_from_the_Lighthouse_Observatory_1.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
     },
     {
       "id": "kto:walk-f0749dd6-c55e-498a-b9b2-b932acb89732",
@@ -7524,7 +8138,21 @@
         "지질명소"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=71709fed-96ba-4b27-94b2-ad9316908607",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Columnar_jointed_basalt_in_Bidulginang%28Dove%27s_pocket%29_Fall_at_Pocheon%2C_Gyeonggi-do%2C_South_Korea%2C_image_1.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Columnar_jointed_basalt_in_Bidulginang%28Dove%27s_pocket%29_Fall_at_Pocheon%2C_Gyeonggi-do%2C_South_Korea%2C_image_1.jpg/960px-Columnar_jointed_basalt_in_Bidulginang%28Dove%27s_pocket%29_Fall_at_Pocheon%2C_Gyeonggi-do%2C_South_Korea%2C_image_1.jpg",
+          "alt": "비둘기낭폭포의 현무암 절벽과 물웅덩이",
+          "credit": "Jjw",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Columnar_jointed_basalt_in_Bidulginang(Dove%27s_pocket)_Fall_at_Pocheon,_Gyeonggi-do,_South_Korea,_image_1.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03",
+          "title": "Columnar jointed basalt in Bidulginang(Dove's pocket) Fall at Pocheon, Gyeonggi-do, South Korea, image 1.jpg"
+        }
+      ]
     },
     {
       "id": "kto:walk-4a11c87b-b229-4240-b8d2-7d48536b7285",

@@ -5,24 +5,24 @@
   "note": "형식과 기존 목록의 중복을 대조한 결과예요. 확인일은 대조일이며, 출처 URL의 내용·영업 상태를 검증한 날짜가 아니에요.",
   "algorithm": {
     "path": "features/date-guide/model.js",
-    "sha256": "c60b930afe7806e8ed607bb66b567977065e72d2ee139caa179a89073008e777"
+    "sha256": "cc8c379b55fb448ba8dd55972f9305b1638c7d00c2f482e65156ea37d8f98dc8"
   },
   "files": [
     {
       "path": "features/date-guide/places.json",
-      "sha256": "55cbd14b39ca20f0a8a6eb06be23c1100259580fac86993b976481a2b9f7260c",
+      "sha256": "38fb0c06b1701a0caae992ffcb6be1525839dd458e1f60c834c1ecdcbb163493",
       "count": 284,
       "checkedAt": "2026-12-03"
     },
     {
       "path": "features/date-guide/drives.json",
-      "sha256": "0043ebe881222da1cdea5520b46355538fb4006e05643c5bf64bddc6d7b9f2c1",
+      "sha256": "0b890a3b36e3d6e855a6091998f7030e4ba8cf83a60f9c74f230ee00758a8f8e",
       "count": 12,
       "checkedAt": "2026-12-03"
     },
     {
       "path": "features/doori/walks.json",
-      "sha256": "3c633a9c0f2e745210a51963a25ba77701e057bbacde25e899bcc9390f6a1892",
+      "sha256": "7f079af51eab76eda74b73ecd26c4744937a88651c83acb0973a3c9ad55ad554",
       "count": 184,
       "checkedAt": "2026-12-03"
     },

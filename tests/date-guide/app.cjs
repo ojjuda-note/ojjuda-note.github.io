@@ -33,10 +33,15 @@ function place(id,extra = {}) {
     summary:'앱 회귀 검증용 가상 장소입니다.',tags:['초록'],indoor:true,reservation:'unknown',
     sourceUrl:'https://tour.example.test/place/' + id,sourceName:'테스트 공식 자료',sourceCheckedAt:'2026-12-03',status:'active',...extra};
 }
+function photo(number) {
+  return {url:'https://images.example.test/place-'+number+'.jpg',thumbnailUrl:'https://images.example.test/thumb-'+number+'.jpg',
+    alt:'검증 사진 '+number,credit:'테스트 작가 '+number,license:'CC BY 4.0',licenseUrl:'https://creativecommons.org/licenses/by/4.0/',
+    sourceUrl:'https://source.example.test/File:photo-'+number,sourceName:'테스트 사진 출처',sourceCheckedAt:'2026-12-03'};
+}
 function fixtureData() {
   return {
     [FILES[0]]:{version:1,updatedAt:'2026-12-03',places:[
-      place('cafe-near',{name:'가까운 초록 카페'}),
+      place('cafe-near',{name:'가까운 초록 카페',photos:[photo(1),photo(2)]}),
       place('cafe-far',{name:'먼 초록 카페',lat:37.6,lng:127.15}),
       place('unique-mid',{name:'도시 전시관',category:'unique',lat:37.52,lng:127.02}),
       place('unknown',{name:'좌표 없는 카페',lat:null,lng:null,tags:['좌표 확인 중']}),
@@ -169,6 +174,58 @@ test('published catalogs boot in actual HTML order without requesting any locati
   assert.equal(h.$('#sort').value,'balanced');assert.equal(h.$('#nearby-search').getAttribute('aria-pressed'),'false');
   assert.equal(h.$('#results-layout').dataset.view,'map');assert.equal(h.map.maps.length,1);
   assert.equal(h.all('.card-distance').length,0);assert.equal(h.userMarkers().length,0);
+});
+
+test('place photos retain attribution, enlarge, cycle by keyboard and return to the same detail',async t=>{
+  const h=await harness(t);
+  const thumb=h.$('[data-card="cafe-near"] img');
+  assert.equal(thumb.src,photo(1).thumbnailUrl);assert.equal(thumb.getAttribute('loading'),'lazy');
+  assert.match(h.$('[data-card="cafe-near"] figcaption').textContent,/테스트 작가 1.*CC BY 4.0/);
+  h.click('[data-open="cafe-near"]');
+  assert.equal(h.$('#detail').open,true);assert.equal(h.$('#detail-photos img').src,photo(1).thumbnailUrl);
+  h.click('[data-photo-expand]');assert.equal(h.$('#photo-viewer').open,true);
+  h.click('#photo-viewer [data-photo-next]');
+  assert.equal(h.$('#photo-content img').src,photo(2).url);
+  assert.equal(h.$('#detail-photos img').src,photo(2).thumbnailUrl);
+  assert.match(h.$('#photo-content .photo-credit').textContent,/테스트 작가 2/);
+  h.$('#photo-viewer').dispatchEvent(new h.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+  assert.equal(h.$('#photo-content img').src,photo(1).url);
+  h.click('[data-photo-close]');assert.equal(h.$('#photo-viewer').open,false);
+  assert.equal(h.$('#detail').open,true);assert.equal(h.$('#detail-title').textContent,'가까운 초록 카페');
+  assert.equal(h.w.document.activeElement,h.$('[data-photo-expand]'));
+  assert.equal(h.$('#detail .primary-link').getAttribute('href'),'/doori/?view=date&dateSpot=cafe-near');
+  h.click('#detail [data-save]');assert.equal(h.$('#detail-photos img').src,photo(1).thumbnailUrl);
+});
+
+test('missing and failed images keep a useful source link and never replace another place photo',async t=>{
+  const h=await harness(t);
+  h.click('[data-open="cafe-far"]');
+  assert.equal(h.all('#detail-photos img').length,0);
+  assert.equal(h.$('#detail-photos a').href,h.data[FILES[0]].places[1].sourceUrl);
+  h.click('#detail [data-close]');h.click('[data-open="cafe-near"]');
+  const img=h.$('#detail-photos img');img.dispatchEvent(new h.w.Event('error'));
+  assert.equal(img.hidden,true);assert.equal(img.nextElementSibling.hidden,false);
+  assert.equal(h.$('#detail-photos .photo-credit a').href,photo(1).sourceUrl);
+  h.click('#detail-photos [data-photo-next]');assert.equal(h.$('#detail-photos img').hidden,false);
+  h.click('[data-photo-expand]');h.click('[data-photo-close]');h.click('#detail [data-close]');
+  h.click('[data-open="cafe-near"]');assert.equal(h.$('#detail-photos img').hidden,true);
+});
+
+test('photo filter combines with nearby and resets without hiding the rest of the catalog permanently',async t=>{
+  const h=await harness(t);h.click('#photo-filter');
+  assert.deepEqual(h.cards(),['cafe-near']);assert.equal(h.$('#photo-filter').getAttribute('aria-pressed'),'true');
+  assert.match(h.w.location.search,/photos=1/);
+  await h.locate();assert.deepEqual(h.cards(),['cafe-near']);
+  h.click('#reset');assert.equal(h.$('#photo-filter').getAttribute('aria-pressed'),'false');assert.equal(h.cards().length,8);
+});
+
+test('repeated arrow navigation on the detail photo keeps keyboard focus inside the gallery',async t=>{
+  const h=await harness(t);h.click('[data-open="cafe-near"]');h.$('[data-photo-expand]').focus();
+  for (const expected of [2,1,2]) {
+    h.w.document.activeElement.dispatchEvent(new h.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
+    assert.equal(h.$('#detail-photos img').src,photo(expected).thumbnailUrl);
+    assert.equal(h.w.document.activeElement,h.$('[data-photo-expand]'));
+  }
 });
 
 test('a location-dependent URL never auto-prompts or restores a visitor coordinate',async t=>{

@@ -64,6 +64,21 @@ test('only safe public link protocols are retained, without executing or accepti
   assert.equal(normalized.sourceUrl,'https://tour.example.org/place/safe');
 });
 
+test('photos require secure media, attribution, license and source; malformed photos remain hidden',async () => {
+  const photo={url:'https://images.example.org/one.jpg',thumbnailUrl:'https://images.example.org/thumb.jpg',alt:'장소 전경',
+    credit:'사진가',license:'CC BY 4.0',licenseUrl:'https://creativecommons.org/licenses/by/4.0/',
+    sourceUrl:'https://commons.wikimedia.org/wiki/File:Example.jpg',sourceName:'Wikimedia Commons',sourceCheckedAt:CHECKED};
+  assert.equal(M.normalizePhotos([photo,photo]).length,1);
+  for (const value of [null,{}, {...photo,url:'javascript:alert(1)'}, {...photo,url:'http://images.example.org/p.jpg'},
+    {...photo,url:'https://user:pass@images.example.org/p.jpg'}, {...photo,license:''}, {...photo,credit:''}, {...photo,sourceUrl:'data:text/html,x'}])
+    assert.deepEqual(M.normalizePhotos([value]),[]);
+  assert.equal(M.normalizePhotos([{...photo,thumbnailUrl:'javascript:x'}])[0].thumbnailUrl,'');
+  const p=place('with-photo',{photos:[photo]});
+  assert.equal(M.normalizeRecord(p,'cafe',CHECKED).photos[0].url,photo.url);
+  const V=await validator,data=fixtureData();data.places.places[0].photos=[{...photo,credit:''}];
+  assert.ok(V.inspectData(data,{checkedAt:CHECKED}).errors.some(error=>error.includes('.photos[0]')));
+});
+
 test('closed and unreviewed records stay hidden; malformed rows cannot break the catalog',() => {
   const rows = [null,[],{},place('active'),...['closed','temporarily_closed','unverified','removed'].map(status => place(status,{status})),
     place('excluded',{excludeFromDateGuide:true})];

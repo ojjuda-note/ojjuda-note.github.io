@@ -100,6 +100,18 @@ export function inspectData(data = {}, {checkedAt = todayInSeoul()} = {}) {
         for (const key of ['bookingNote','priceNote','accessNote','parkingNote']) string(row,key,where,{empty:true});
       }
       if (has(row,'scheduleNote')) string(row,'scheduleNote',where,{empty:true});
+      if (has(row,'photos')) {
+        if (!Array.isArray(row.photos) || row.photos.length > 8) fail(`${where}.photos`,'expected up to 8 verified photos');
+        else row.photos.forEach((photo,i) => {
+          const at = `${where}.photos[${i}]`;
+          if (!isObject(photo)) { fail(at,'expected a photo object'); return; }
+          for (const key of ['url','sourceUrl','licenseUrl']) url(photo,key,at);
+          url(photo,'thumbnailUrl',at,false);
+          for (const key of ['alt','credit','license','sourceName']) string(photo,key,at,{max:250});
+          date(photo.sourceCheckedAt,`${at}.sourceCheckedAt`);
+          if (model.normalizePhotos([photo]).length !== 1) fail(at,'photo must have HTTPS media, attribution, license and a source check date');
+        });
+      }
       if (has(row,'excludeFromDateGuide') && typeof row.excludeFromDateGuide !== 'boolean')
         fail(`${where}.excludeFromDateGuide`,'expected boolean');
       if (has(row,'coordinateSource')) {

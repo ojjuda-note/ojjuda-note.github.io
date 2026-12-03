@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf9f5">
   <title>데이트 · 함께 가고 싶은 곳</title>
-  <meta name="description" content="카페, 산책길, 드라이브 코스와 이색 체험. 공식 안내로 확인한 데이트 장소를 둘러보고 둘이에서 나만의 코스를 만들어 보세요.">
+  <meta name="description" content="카페와 공원, 동물원·놀이공원·아쿠아리움, 지역 관광명소와 드라이브 코스. 사진과 공식 안내를 보고 둘이에서 나만의 데이트 코스를 만들어 보세요.">
   <link rel="canonical" href="https://ojjuda.kr/date/">
   <link rel="icon" href="/icon-192.png">
-  <link rel="stylesheet" href="/features/date-guide/style.css?v=1.2">
-  <script src="/features/date-guide/model.js?v=1.2" defer></script>
+  <link rel="stylesheet" href="/features/date-guide/style.css?v=1.3">
+  <script src="/features/date-guide/model.js?v=1.3" defer></script>
   <script src="/features/date-guide/location.js?v=1.0" defer></script>
-  <script src="/features/date-guide/app.js?v=1.2" defer></script>
+  <script src="/features/date-guide/app.js?v=1.3" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#explore">장소 목록으로 이동</a>
@@ -37,6 +37,7 @@
       <div class="filter-row">
         <div class="category-row" id="categories" role="group" aria-label="데이트 종류"></div>
         <div class="filter-actions">
+          <button class="nearby-search" id="photo-filter" type="button" aria-pressed="false">사진 있는 곳</button>
           <button class="nearby-search" id="nearby-search" type="button" aria-pressed="false" aria-describedby="location-feedback-text"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle><path d="M12 2v4m0 12v4M2 12h4m12 0h4"></path></svg><span id="nearby-label">내 주변 찾기</span></button>
           <a class="planner-link" href="/doori/?view=date" target="_top">둘이에서 코스 만들기 <span aria-hidden="true">→</span></a>
         </div>
@@ -58,11 +59,12 @@
       </div>
       <footer class="site-footer">
         <div class="data-note"><span>매일 공식 안내를 점검합니다</span><span class="freshness" id="freshness">장소 정보를 불러오고 있어요</span></div>
-        <details><summary>데이트 자료 안내</summary><p>카페·산책·드라이브·이색 체험을 모아요. 일부 지역부터 확인한 장소를 제공하며, 운영시간과 이용 조건은 방문 전 공식 안내를 확인해 주세요. 저장한 곳은 현재 브라우저에 보관돼요.</p></details>
+        <details><summary>데이트 자료 안내</summary><p>카페·공원·관광명소·드라이브와 동물원·놀이공원·아쿠아리움 등 함께 가기 좋은 곳을 모아요. 운영시간과 이용 조건은 방문 전 공식 안내를 확인해 주세요. 사진별 출처와 이용 조건을 표시하며, 저장한 곳은 현재 브라우저에 보관돼요.</p></details>
         <nav aria-label="함께 둘러보기"><a href="/games/certified-restaurants/" target="_top">오쭈다 맛집</a><a href="/games/festival-schedule/" target="_top">축제 둘러보기</a><a href="/doori/" target="_top">오쭈다 둘이</a></nav>
       </footer>
   </main>
   <dialog class="detail-dialog" id="detail" aria-labelledby="detail-title"><div id="detail-content"></div></dialog>
+  <dialog class="photo-viewer" id="photo-viewer" aria-labelledby="photo-title"><header class="photo-viewer-header"><h2 id="photo-title">장소 사진</h2><button type="button" data-photo-close aria-label="사진 크게 보기 닫기">닫기 ×</button></header><div id="photo-content"></div></dialog>
   <div class="toast" id="toast" role="status" hidden></div>
   <noscript><p class="noscript">장소 검색과 지도를 보려면 자바스크립트를 켜 주세요. <a href="/doori/">오쭈다 둘이</a>로 이동할 수 있어요.</p></noscript>
 </body>
