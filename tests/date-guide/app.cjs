@@ -265,6 +265,24 @@ test('missing and failed images keep a useful source link and never replace anot
   h.click('[data-open="cafe-near"]');assert.equal(h.$('#detail-photos img').hidden,true);
 });
 
+test('a verified Instagram page opens from photo guidance without posing as an embedded photo',async t=>{
+  const data=fixtureData();
+  data[FILES[0]].places[1].website='https://www.instagram.com/verified_cafe/';
+  data[FILES[0]].places[3].website='https://instagram.com.example.test/unrelated/';
+  const h=await harness(t,{data});
+  const instagram=h.$('[data-card="cafe-far"] .photo-source-link');
+  assert.equal(instagram.href,'https://www.instagram.com/verified_cafe/');
+  assert.match(instagram.textContent,/인스타에서 사진 보기/);
+  h.click('[data-open="cafe-far"]');
+  assert.equal(h.$('#detail-photos a').href,instagram.href);
+  assert.equal(h.all('#detail-photos img').length,0);
+  assert.equal(h.$('#detail .detail-source a').href,data[FILES[0]].places[1].sourceUrl);
+  h.click('#detail [data-close]');
+  assert.equal(h.$('[data-card="unknown"] .photo-source-link').href,data[FILES[0]].places[3].sourceUrl);
+  h.click('#photo-filter');
+  assert.deepEqual(h.cards(),['cafe-near']);
+});
+
 test('photo filter combines with nearby and resets without hiding the rest of the catalog permanently',async t=>{
   const h=await harness(t);h.click('#photo-filter');
   assert.deepEqual(h.cards(),['cafe-near']);assert.equal(h.$('#photo-filter').getAttribute('aria-pressed'),'true');
