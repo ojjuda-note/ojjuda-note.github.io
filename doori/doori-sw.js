@@ -17,7 +17,7 @@ self.addEventListener('push',event => {
   event.waitUntil((async () => {
     const [device,subscription] = await Promise.all([activeDevice(),self.registration.pushManager.getSubscription()]);
     if (!device || device.endpoint !== subscription?.endpoint) return;
-    await self.registration.showNotification('둘이', {
+    await self.registration.showNotification('오쭈다 같이', {
       body:'새 마음이 도착했어요.', tag:'doori-heart',lang:'ko', icon:new URL('icon.svg',self.registration.scope).href,
       data:{screen:'spaces'}
     });

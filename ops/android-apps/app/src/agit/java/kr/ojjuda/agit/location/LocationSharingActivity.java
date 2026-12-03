@@ -54,7 +54,7 @@ public final class LocationSharingActivity extends Activity {
         if (incoming != null) { incoming.setData(null); incoming.replaceExtras((Bundle) null); }
         if (ACTION_STATUS.equals(action)) { showStatus(); return; }
         if (code == null) {
-            showError("공유 연결이 없거나 만료됐어요.", "둘이에서 ‘앱에서 백그라운드 공유’를 다시 선택해 주세요.");
+            showError("공유 연결이 없거나 만료됐어요.", "오쭈다 같이에서 ‘앱에서 백그라운드 공유’를 다시 선택해 주세요.");
             return;
         }
         page("공유 계정 확인", "안전한 연결을 확인하고 있어요.");
@@ -69,7 +69,7 @@ public final class LocationSharingActivity extends Activity {
                 });
             } catch (IOException ignored) {
                 main.post(() -> {
-                    if (!closed) showError("공유 연결을 확인하지 못했어요.", "연결 코드는 한 번만 사용할 수 있어요. 둘이로 돌아가 다시 시작해 주세요.");
+                    if (!closed) showError("공유 연결을 확인하지 못했어요.", "연결 코드는 한 번만 사용할 수 있어요. 오쭈다 같이로 돌아가 다시 시작해 주세요.");
                 });
             }
         });
@@ -88,7 +88,7 @@ public final class LocationSharingActivity extends Activity {
     private void advanceStart() {
         if (!wantsStart || requestingPermission || !resumed || closed || isFinishing() || grant == null) return;
         if (!LocationSharePolicy.validExpiry(grant.expiresAt, System.currentTimeMillis())) {
-            deny("공유 시간이 지났어요. 둘이에서 다시 시작해 주세요."); return;
+            deny("공유 시간이 지났어요. 오쭈다 같이에서 다시 시작해 주세요."); return;
         }
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             requestingPermission = true;
@@ -101,11 +101,11 @@ public final class LocationSharingActivity extends Activity {
             return;
         }
         if (!LocationSharingService.permissionsReady(this)) {
-            deny("위치 공유 알림을 허용한 뒤 둘이에서 다시 시작해 주세요."); return;
+            deny("위치 공유 알림을 허용한 뒤 오쭈다 같이에서 다시 시작해 주세요."); return;
         }
         LocationSharingApi.Grant ready = grant;
         if (!LocationSharingService.begin(this, ready)) {
-            deny("공유를 시작하지 못했어요. 둘이에서 다시 시작해 주세요."); return;
+            deny("공유를 시작하지 못했어요. 오쭈다 같이에서 다시 시작해 주세요."); return;
         }
         grant = null; // Ownership moves to the in-process service handoff, never an Intent credential.
         wantsStart = false;
@@ -138,21 +138,21 @@ public final class LocationSharingActivity extends Activity {
     }
 
     private void showStatus() {
-        page("둘이 위치 공유", "공유 상태는 알림에서도 확인할 수 있어요.");
+        page("오쭈다 같이 위치 공유", "공유 상태는 알림에서도 확인할 수 있어요.");
         status = text(LocationSharingService.status(), 18, true);
         text("10분 간격으로 새 위치를 확인해요. 절전이나 통신 상태에 따라 늦어질 수 있으며, 자정이나 공유 연결 만료 때 종료돼요.", 15, false);
         button("위치 공유 중지", () -> {
             LocationSharingService.stopByUser(this);
             status.setText(LocationSharingService.status());
         }, true);
-        button("둘이로 돌아가기", this::openDoory, false);
+        button("오쭈다 같이로 돌아가기", this::openDoory, false);
         main.removeCallbacks(refreshStatus);
         if (resumed) main.postDelayed(refreshStatus, 200);
     }
 
     private void showError(String title, String detail) {
         page(title, detail);
-        button("둘이로 돌아가기", this::openDoory, true);
+        button("오쭈다 같이로 돌아가기", this::openDoory, true);
         button("닫기", this::finish, false);
     }
 
@@ -178,7 +178,7 @@ public final class LocationSharingActivity extends Activity {
         });
         scroll.addView(content, new ScrollView.LayoutParams(-1, -2));
         setContentView(scroll);
-        text("오쭈다 · 둘이", 14, true).setTextColor(Color.rgb(146, 68, 89));
+        text("오쭈다 같이", 14, true).setTextColor(Color.rgb(146, 68, 89));
         text(title, 27, true);
         text(subtitle, 16, false);
     }

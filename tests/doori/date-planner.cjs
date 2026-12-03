@@ -389,7 +389,7 @@ test('guest course saving reaches the existing local notebook and repeated savin
     assert.equal(h.events().length, before + expected);
     const persisted = JSON.parse(h.w.localStorage.getItem('doori-v1'));
     assert.equal(persisted.events.length, before + expected);
-    assert.ok(persisted.events.slice(before).every(event => event.category === '계획' && event.memo.startsWith('둘이 코스: ')));
+    assert.ok(persisted.events.slice(before).every(event => event.category === '계획' && event.memo.startsWith('오쭈다 같이 코스: ')));
     h.click('[data-date-action="save"]'); await waitFor(() => /이미 저장/.test(h.$('#dooriDateSaved')?.textContent || ''), 'repeat save');
     assert.equal(h.events().length, before + expected);
     assert.equal(h.requests.filter(request => request.action === 'sync').length, 0);

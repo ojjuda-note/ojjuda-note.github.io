@@ -85,3 +85,24 @@ body.doori-dial-mode #page { position:relative; min-height:calc(100dvh - 72px); 
 }
 @media (prefers-reduced-motion:reduce) { .doori-launcher-loading-mark { animation:none; } }
 @keyframes doori-launcher-spin { to { transform:rotate(360deg); } }
+
+.doori-outings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 620px;
+  margin: 20px auto 0;
+}
+.doori-outings a {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 8px;
+  border: 1px solid var(--line, #dedfd8);
+  border-radius: 12px;
+  background: var(--canvas, #f8f7f4);
+  color: var(--ink, #272a26);
+  text-decoration: none;
+  font-weight: 600;
+}
+.doori-outings a:hover, .doori-outings a:focus-visible { border-color: currentColor; }
