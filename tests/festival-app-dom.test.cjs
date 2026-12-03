@@ -25,7 +25,7 @@ const records = [
   { ...common, id: 'ended', title: '지난 축제', category: 'local', start: '2026-10-01', end: '2026-10-03' }
 ];
 
-async function fixture(t, { query = '', saved = [], embedded = false, eventRecords = records, geolocation = null } = {}) {
+async function fixture(t, { query = '', saved = [], embedded = false, eventRecords = records, geolocation = null, deferLocation = false, permission = null, preparedPosition = null } = {}) {
   const errors = [], virtualConsole = new VirtualConsole();
   virtualConsole.on('jsdomError', error => errors.push(error.message));
   virtualConsole.on('warn', (...messages) => errors.push(messages.join(' ')));
@@ -44,9 +44,17 @@ async function fixture(t, { query = '', saved = [], embedded = false, eventRecor
   window.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
   window.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
   window.localStorage.setItem(savedKey, JSON.stringify(saved));
-  if (geolocation) Object.defineProperty(window.navigator, 'geolocation', {
+  const locationCalls = [];
+  const permissionState = new window.EventTarget();
+  permissionState.state = permission;
+  if (permission) Object.defineProperty(window.navigator, 'permissions', { value: { query: async () => permissionState } });
+  if (preparedPosition) Object.defineProperty(window, 'parent', { value: {
+    location: { origin: window.location.origin },
+    OjjudaFestivalLocation: { readPreparedPosition: () => Promise.resolve(preparedPosition) }
+  } });
+  if (geolocation || deferLocation) Object.defineProperty(window.navigator, 'geolocation', {
     configurable: true,
-    value: { getCurrentPosition: success => success({ coords: geolocation }) }
+    value: { getCurrentPosition: (success, failure) => { locationCalls.push({ success, failure }); if (!deferLocation) success({ coords: geolocation }); } }
   });
   const requests = [];
   window.fetch = async requested => {
@@ -67,10 +75,10 @@ async function fixture(t, { query = '', saved = [], embedded = false, eventRecor
   const click = selector => { const node = $(selector); assert.ok(node, `${selector} exists`); node.click(); };
   const change = (selector, value) => { $(selector).value = value; $(selector).dispatchEvent(new window.Event('change', { bubbles: true })); };
   const ids = () => [...window.document.querySelectorAll('#event-list [data-event-card]')].map(node => node.dataset.eventCard).sort();
-  return { window, $, click, change, ids, query: () => new URLSearchParams(window.location.search) };
+  return { window, $, click, change, ids, locationCalls, permissionState, order: () => [...window.document.querySelectorAll('#event-list [data-event-card]')].map(node => node.dataset.eventCard), query: () => new URLSearchParams(window.location.search) };
 }
 
-test('nearby search finds sports and festivals by distance and can be turned off', async t => {
+test('nearby is the default for sports and festivals and an explicit date sort stays shareable', async t => {
   const scheduled = (id, title, category, lat, lng, start) => ({
     ...common, id, title, category, lat, lng, start, end: start,
     region: lat > 37 ? '서울' : '대전', venue: '경기장'
@@ -83,7 +91,7 @@ test('nearby search finds sports and festivals by distance and can be turned off
     ],
     geolocation: { latitude: 36.35, longitude: 127.38 }
   });
-  f.click('#nearby-search');
+  assert.equal(f.locationCalls.length, 1, 'the first view starts one location request');
   const order = [...f.window.document.querySelectorAll('#event-list [data-event-card]')].map(node => node.dataset.eventCard);
   assert.deepEqual(order, ['daejeon-sport', 'seoul-festival', 'distant-festival']);
   assert.match(f.$('[data-event-card="daejeon-sport"] .card-distance').textContent, /내 위치에서 1\.1km/);
@@ -93,10 +101,12 @@ test('nearby search finds sports and festivals by distance and can be turned off
   f.click('#nearby-search');
   assert.equal(f.$('#sort').value, 'date');
   assert.equal(f.$('#nearby-search').getAttribute('aria-pressed'), 'false');
+  assert.equal(f.query().get('sort'), 'date', 'a chosen date order survives sharing now that nearby is the default');
 });
 
 test('visible map location button keeps date sorting while nearby search remains optional', async t => {
-  const f = await fixture(t, { geolocation: { latitude: 36.35, longitude: 127.38 } });
+  const f = await fixture(t, { query: '?sort=date', geolocation: { latitude: 36.35, longitude: 127.38 } });
+  assert.equal(f.locationCalls.length, 0, 'an explicit date route does not request location automatically');
   assert.match(f.$('#map-locate-direct').textContent, /내 위치/);
   assert.match(f.$('#map-locate').textContent, /내 위치/);
   f.click('#map-locate-direct');
@@ -106,6 +116,59 @@ test('visible map location button keeps date sorting while nearby search remains
   assert.equal(f.$('#sort').value, 'distance', 'nearby search can reuse the acquired location');
   f.click('#map-locate');
   assert.equal(f.$('#sort').value, 'distance', 'location control in map settings remains available');
+});
+
+test('automatic nearby keeps the chosen region and ignores a late result after another sort', async t => {
+  const f = await fixture(t, { query: '?region=서울&view=list', deferLocation: true, permission: 'granted' });
+  assert.equal(f.locationCalls.length, 1);
+  assert.equal(f.$('#sort').value, 'distance');
+  assert.match(f.$('#list-label').textContent, /위치 확인 전/);
+  f.change('#sort', 'name');
+  f.locationCalls[0].success({ coords: { latitude: 36.35, longitude: 127.38 } });
+  assert.equal(f.$('#sort').value, 'name');
+  assert.equal(f.$('#region').value, '서울');
+  assert.equal(f.$('.card-distance'), null, 'a cancelled location response does not install a position');
+  f.change('#sort', 'distance');
+  f.locationCalls[1].success({ coords: { latitude: 36.35, longitude: 127.38 } });
+  assert.equal(f.$('#region').value, '서울', 'nearby sorts within the selected region');
+  assert.equal(f.query().get('region'), '서울');
+  assert.equal(f.query().has('lat'), false);
+});
+
+test('denied location explains the fallback and offers region selection without a new prompt', async t => {
+  const f = await fixture(t, { permission: 'denied', deferLocation: true });
+  assert.equal(f.locationCalls.length, 0);
+  assert.equal(f.$('#sort').value, 'distance');
+  assert.match(f.$('#list-label').textContent, /위치 확인 전 · 일정순/);
+  assert.match(f.$('#location-feedback-text').textContent, /지역.*권한/);
+  assert.equal(f.$('#location-region').hidden, false);
+  assert.equal(f.$('.card-distance'), null);
+});
+
+test('an authorized prepared home-screen position avoids a duplicate GPS request', async t => {
+  const f = await fixture(t, {
+    permission: 'granted', deferLocation: true,
+    preparedPosition: { latitude: 37.5665, longitude: 126.978, accuracy: 30, capturedAt: Date.parse('2026-11-03T03:00:00Z') }
+  });
+  assert.equal(f.locationCalls.length, 0);
+  assert.equal(f.$('#nearby-search').getAttribute('aria-pressed'), 'true');
+  assert.match(f.$('#list-label').textContent, /직선거리/);
+  assert.equal(f.window.localStorage.length, 1, 'only the existing saved-place key is stored');
+});
+
+test('permission revocation and five-minute expiry remove previously displayed distances', async t => {
+  const f = await fixture(t, { permission: 'granted', geolocation: { latitude: 37.5665, longitude: 126.978 } });
+  assert.ok(f.$('.card-distance'));
+  f.permissionState.state = 'denied';
+  f.permissionState.dispatchEvent(new f.window.Event('change'));
+  assert.equal(f.$('.card-distance'), null);
+  assert.equal(f.$('#nearby-search').getAttribute('aria-pressed'), 'false');
+  assert.equal(f.$('#location-region').hidden, false);
+  const expired = await fixture(t, { permission: 'granted', geolocation: { latitude: 37.5665, longitude: 126.978 } });
+  expired.window.Date.now = () => Date.parse('2026-11-03T03:05:01Z');
+  expired.window.document.dispatchEvent(new expired.window.Event('visibilitychange'));
+  assert.equal(expired.$('.card-distance'), null);
+  assert.match(expired.$('#list-label').textContent, /위치 확인 전/);
 });
 
 test('festival map expansion fills its container and can close using Escape', async t => {

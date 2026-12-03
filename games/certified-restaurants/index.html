@@ -14,7 +14,7 @@
   <script src="./vendor/leaflet.js" defer></script>
   <script src="/games/certified-restaurants/restaurant-ratings.js?v=20261106-source-folders1" defer></script>
   <script src="/games/certified-restaurants/restaurant-comments.js?v=20261109-restaurants-comments1" defer></script>
-  <script src="./app.js?v=20261125-restaurants-c2s52-chungnam-tv2-enrich1" defer></script>
+  <script src="./app.js?v=20261203-restaurants-nearby-default1" defer></script>
   <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1">
   <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
 </head>
@@ -80,10 +80,10 @@
       </div>
       <div id="results" class="results-panel" tabindex="-1" aria-label="선정 식당 목록">
         <div class="list-toolbar">
-          <strong id="list-label" class="sr-only">가게 이름순</strong>
+          <strong id="list-label" class="sr-only">위치 확인 전 · 이름순</strong>
           <select id="sort-order" class="sort-order" aria-label="목록 정렬" aria-describedby="sort-description">
-            <option value="distance">거리순</option>
-            <option value="name" selected>이름순</option>
+            <option value="distance" selected>가까운순</option>
+            <option value="name">이름순</option>
             <option id="sort-popular" value="popular" disabled>인기순 · 회원 전용</option>
             <option value="recent">최근순</option>
           </select>
