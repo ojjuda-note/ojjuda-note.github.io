@@ -59,6 +59,7 @@ async function until(condition) { for (let i=0; i<50; i++) { if(condition())retu
    };return query;
   },async rpc(name,args){assert.equal(name,'accept_friend');assert.equal(args.p_app,'agit');rows.find(row=>row.id===args.req_id).status='accepted';messages.push('accept');return {data:true};}};
   t.setClient(client);t.auth.online=true;t.auth.user={id:'owner'};t.state.tab='my';t.render();
+  assert.equal(doc.querySelector('.topbar [data-act=feedback-open]').textContent,'오류 신고');
   const group=()=>doc.querySelector('[data-my-group="friends"]');
   const click=selector=>{const button=doc.querySelector(selector);assert.ok(button,selector);button.click();};
   assert.equal(calls.length,0,'closed settings do not fetch friends');
