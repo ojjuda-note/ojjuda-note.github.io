@@ -6,7 +6,10 @@
   "coverageRegions": [
     "서울",
     "부산",
+    "대구",
+    "인천",
     "대전",
+    "울산",
     "경기",
     "강원",
     "충남",
@@ -14,7 +17,7 @@
     "경북",
     "제주"
   ],
-  "coverageNote": "서울·부산·대전·경기·강원·충남·전남·경북·제주 일부 지역의 산책 장소 22곳을 담았어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요.",
+  "coverageNote": "서울·부산·대구·인천·대전·울산·경기·강원·충남·전남·경북·제주 일부 지역의 산책 장소 25곳을 담았어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요.",
   "planningNote": "권장 체류시간은 코스 편성을 위한 계획값이에요. 실제 걷는 시간이나 완주 시간을 뜻하지 않아요.",
   "coordinateNote": "각 공식 관광 안내의 대표 위치를 사용해요. 산책길의 실제 도로 경로나 출입구를 모두 표시하는 자료는 아니에요.",
   "parkingStatusNote": "available은 공식 페이지에 주차장 안내가 있다는 뜻이에요. 실시간 빈자리나 무료 주차를 뜻하지 않아요.",
@@ -983,6 +986,150 @@
         "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
       },
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bc9ef2ef-1bca-49b8-843c-c6ae1de57771",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "kind": "walk",
+      "status": "active",
+      "indoor": false,
+      "reservation": "walk-in",
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceCheckedAt": "2026-12-03",
+      "parkingStatus": "available",
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "월미공원 정류장",
+          "lines": [
+            "2",
+            "10",
+            "45"
+          ],
+          "note": "인천역 환승 후 월미공원 정류장 하차 안내. 현재 운행은 길찾기에서 확인해 주세요.",
+          "sourceUrl": "https://www.incheon.go.kr/park/park010701",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "id": "official:incheon-wolmi-park",
+      "name": "월미공원",
+      "region": "인천",
+      "city": "제물포구",
+      "address": "인천광역시 제물포구 월미로 131-31",
+      "category": "park",
+      "summary": "전통 정원과 숲길을 함께 둘러볼 수 있는 월미도의 녹지 공간이에요. 정원에서 쉬거나 월미산 둘레길을 골라 걸을 수 있어요.",
+      "suggestedStayMinutes": 60,
+      "sourceUrl": "https://www.incheon.go.kr/park/park010701",
+      "sourceName": "인천광역시 인천의 공원",
+      "website": "https://www.incheon.go.kr/park/park010701",
+      "scheduleNote": "3~10월 05:00~23:00, 11~2월 05:00~22:00. 입장은 폐장 1시간 전까지예요. 정원·전망대·실내시설은 각각의 운영 안내를 확인해 주세요.",
+      "priceNote": "공원 관람 무료 안내예요. 유료 교통·체험시설은 별도예요.",
+      "parkingNote": "공식 관광 안내에 주차장이 있어요. 주차장별 요금과 이용 대상, 빈자리를 확인해 주세요.",
+      "parkingSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21122711123420571",
+      "accessNote": "공식 안내 기준 월미둘레길은 2.3km, 달빛누리길은 0.26km예요. 전체 공원 관람 거리가 아니며 고른 구간에 따라 달라져요. 인천역에서 2·10·45번 버스를 타고 월미공원 정류장 하차로 안내돼요.",
+      "tags": [
+        "전통정원",
+        "숲길",
+        "둘레길"
+      ],
+      "lat": 37.475697288843755,
+      "lng": 126.60414237296442,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c5ab0510-12c6-4309-8b30-440809af25b4",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "kind": "walk",
+      "status": "active",
+      "indoor": false,
+      "reservation": "walk-in",
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceCheckedAt": "2026-12-03",
+      "parkingStatus": "available",
+      "transitAccess": [],
+      "id": "official:daegu-bongmu-park",
+      "name": "봉무공원",
+      "region": "대구",
+      "city": "동구",
+      "address": "대구광역시 동구 팔공로50길 66",
+      "category": "waterfront",
+      "summary": "단산지 물가와 팔공산 자락의 녹지를 따라 걷는 공원이에요. 호수 주변 산책로와 탐방로를 골라 조용히 쉬어갈 수 있어요.",
+      "suggestedStayMinutes": 60,
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=ca52a427-c2bc-4821-9bc7-66e7a0de16b4",
+      "sourceName": "한국관광공사 열린관광 모두의 여행",
+      "website": "https://www.dong.daegu.kr/tour/travel/view.do?mid=0101050000&idx=101",
+      "scheduleNote": "상시 개방·연중무휴 안내예요. 공원 안의 개별 체험시설은 운영시간을 따로 확인해 주세요.",
+      "priceNote": "시설별 이용 요금은 공식 안내를 확인해 주세요.",
+      "parkingNote": "공식 안내에 주차장이 있어요. 요금과 실시간 빈자리는 확인해 주세요.",
+      "accessNote": "단산지 주변 산책로와 탐방로가 있어요. 전체 둘레 완주를 전제로 한 일정은 아니에요.",
+      "tags": [
+        "호수",
+        "수변산책",
+        "도심공원"
+      ],
+      "lat": 35.92037481683155,
+      "lng": 128.6483544224592,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=449b5103-188f-4d43-8e26-3720c7d07739",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=ca52a427-c2bc-4821-9bc7-66e7a0de16b4",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "kind": "walk",
+      "status": "active",
+      "indoor": false,
+      "reservation": "walk-in",
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceCheckedAt": "2026-12-03",
+      "parkingStatus": "available",
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "호수공원축구장 정류장",
+          "lines": [
+            "976"
+          ],
+          "note": "운영기관의 접근 안내예요. 현재 운행·배차는 길찾기에서 확인해 주세요.",
+          "sourceUrl": "https://www.ulsannamgu.go.kr/seonamlp/contents/intro/direction.do",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "id": "official:ulsan-seonam-lake",
+      "name": "선암호수공원",
+      "region": "울산",
+      "city": "남구",
+      "address": "울산광역시 남구 선암호수길 104",
+      "category": "waterfront",
+      "summary": "도심 호수 주변으로 산책로와 수변 식물이 이어지는 공원이에요. 물가 풍경을 보며 쉬거나 테마 쉼터를 둘러볼 수 있어요.",
+      "suggestedStayMinutes": 60,
+      "sourceUrl": "https://www.ulsannamgu.go.kr/seonamlp/contents/intro/summary.do",
+      "sourceName": "울산광역시 남구 선암호수공원",
+      "website": "https://www.ulsannamgu.go.kr/seonamlp/main.do",
+      "scheduleNote": "야외공원은 상시 개방·연중무휴 안내예요. 개별 시설과 대여서비스는 운영시간을 따로 확인해 주세요.",
+      "priceNote": "공원 관람 무료 안내예요. 개별 체험시설 이용 조건은 따로 확인해 주세요.",
+      "parkingNote": "운영기관에 제1~5주차장과 무료 주차가 안내돼 있어요. 빈자리는 보장되지 않아요.",
+      "parkingSourceUrl": "https://www.ulsannamgu.go.kr/seonamlp/contents/intro/direction.do",
+      "accessNote": "운영기관은 호수 주변 산책로를 약 4km로 소개해요. 한 바퀴 완주 대신 현장에서 구간을 고를 수 있어요. 마을버스 976번 호수공원축구장 정류장 하차로 안내돼요.",
+      "tags": [
+        "호수",
+        "수변정원",
+        "산책로"
+      ],
+      "lat": 35.5169977357808,
+      "lng": 129.326041902412,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=aeda64a9-84d2-42b7-9a23-a3691076b238",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
+      },
       "parkingSourceCheckedAt": "2026-12-03"
     }
   ]

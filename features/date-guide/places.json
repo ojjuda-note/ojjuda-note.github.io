@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-03",
-  "coverageNote": "17개 시도의 카페와 상설 전시·체험 공간 35곳을 공식 관광·운영기관 자료로 확인했어요. 기존 맛집·축제 등록 장소와 이름·지역·주소를 대조해 겹치는 곳은 제외했어요. 좌표는 공식 관광 안내의 대표 위치이며, 입구나 주차장 위치와 다를 수 있어요. 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
+  "coverageNote": "17개 시도의 카페와 상설 전시·체험 공간 42곳을 공식 관광·운영기관 자료로 확인했어요. 기존 맛집·축제 등록 장소와 이름·지역·주소를 대조해 겹치는 곳은 제외했어요. 좌표는 공식 관광 안내의 대표 위치이며, 입구나 주차장 위치와 다를 수 있어요. 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -684,12 +684,12 @@
       ],
       "indoor": true,
       "reservation": "walk-in",
-      "bookingNote": "현장 매표를 이용할 수 있어요. 온라인 예매 운영 상태는 공식 공지를 확인해 주세요.",
-      "priceNote": "입장 유료. 연령과 감면 대상별 요금은 공식 관람 안내를 확인해 주세요.",
-      "accessNote": "",
-      "parkingNote": "주차 가능. 요금과 이용 조건은 현장 안내를 확인해 주세요.",
+      "bookingNote": "2026년 7월 1일부터 별도 안내 시까지 온라인 예매 판매를 중단한다는 공식 공지가 있어요. 현장 매표와 별도 체험 이용 조건을 방문 전에 확인해 주세요.",
+      "priceNote": "일반 개인 어른 10,000원, 청소년 5,000원, 어린이 3,000원. 시민·단체·감면 대상과 별도 체험 요금은 공식 안내를 확인해 주세요.",
+      "accessNote": "7호선 철산역 2번 출구 쪽 버스정류장에서 17번, KTX 광명역 8번 출구에서는 77번을 타고 광명동굴 종점에 내려요. 종점은 제1주차장 쪽이에요.",
+      "parkingNote": "서문 제1·2주차장은 중·소형차 3,000원으로 안내해요. 동문 제3공영주차장은 시간제 요금이 따로 적용돼요.",
       "parkingStatus": "available",
-      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6e03a5b1-51f6-4679-a0e1-2a61f395c4c8",
+      "parkingSourceUrl": "https://www.gm.go.kr/cv/gc/CVGC_16000.jsp",
       "parkingSourceCheckedAt": "2026-12-03",
       "scheduleNote": "09:00~18:00, 입장 마감 17:00. 월요일 휴관이며 계절별 연장 운영은 공지를 확인해 주세요.",
       "website": "http://www.gm.go.kr/cv/index.do",
@@ -699,7 +699,23 @@
       "status": "active",
       "verificationSources": [
         "https://www.gm.go.kr/cv/gc/CVGC_14000.jsp",
-        "https://www.gm.go.kr/cv/user/bbs/BD_selectBbsList.do?q_bbsCode=1005"
+        "https://www.gm.go.kr/cv/user/bbs/BD_selectBbsList.do?q_bbsCode=1005",
+        "https://www.gm.go.kr/cv/gc/CVGC_16000.jsp",
+        "https://www.gm.go.kr/cv/user/bbs/BD_selectBbs.do?q_bbsCode=1005&q_bbscttSn=20260629142628816"
+      ],
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "광명동굴 종점",
+          "station": "광명동굴",
+          "lines": [
+            "17",
+            "77"
+          ],
+          "note": "철산역에서는 17번, KTX 광명역에서는 77번 접근을 안내해요. 실제 노선은 길찾기에서 확인해 주세요.",
+          "sourceUrl": "https://www.gm.go.kr/cv/gc/CVGC_16000.jsp",
+          "sourceCheckedAt": "2026-12-03"
+        }
       ]
     },
     {
@@ -721,7 +737,7 @@
       "reservation": "recommended",
       "bookingNote": "명상관·제임스터렐관 등은 회차 예약을 확인해 주세요. 원하는 관람권과 시간은 공식 홈페이지 사전 확인을 권해요.",
       "priceNote": "관람권과 작품관 구성에 따라 유료 요금이 달라요.",
-      "accessNote": "",
+      "accessNote": "원주역·종합버스터미널·만종역·서원주역에서 원주시티투어 순환버스로 접근할 수 있어요. 뮤지엄산 정류장의 도착·귀환 회차를 함께 확인해 주세요. 성인 1일 승차권은 5,000원이며 교통카드 결제는 지원하지 않는다고 안내해요.",
       "parkingNote": "주차 가능, 주차요금 무료.",
       "parkingStatus": "available",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2aa0e2bf-f20c-4961-936a-be7822ca882b",
@@ -733,7 +749,21 @@
       "sourceCheckedAt": "2026-12-03",
       "status": "active",
       "verificationSources": [
-        "https://www.museumsan.org/guide/visitor"
+        "https://www.museumsan.org/guide/visitor",
+        "https://www.wonju.go.kr/tour/contents.do?key=6509"
+      ],
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "뮤지엄산",
+          "station": "뮤지엄산",
+          "lines": [
+            "원주시티투어 순환형"
+          ],
+          "note": "정해진 회차로 운행하는 관광 순환버스예요. 관람 후 돌아오는 회차도 공식 시간표에서 확인해 주세요.",
+          "sourceUrl": "https://www.wonju.go.kr/tour/contents.do?key=6509",
+          "sourceCheckedAt": "2026-12-03"
+        }
       ]
     },
     {
@@ -1364,6 +1394,400 @@
           "sourceUrl": "https://www.railpark.co.kr/course/gimyujeong/map",
           "sourceCheckedAt": "2026-12-03"
         }
+      ]
+    },
+    {
+      "id": "date-sooyeon-sanbang-seongbuk",
+      "name": "수연산방",
+      "category": "cafe",
+      "region": "서울",
+      "city": "성북구",
+      "address": "서울특별시 성북구 성북로26길 8 (성북동)",
+      "lat": 37.59505230309474,
+      "lng": 126.994840007564,
+      "summary": "작가 이태준의 옛집에서 전통차와 다과를 즐기는 한옥 찻집이에요. 방과 마루, 마당에 남은 집의 구조를 살피며 성북동의 분위기를 느낄 수 있어요.",
+      "tags": [
+        "한옥찻집",
+        "전통차",
+        "문학공간"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "4호선 한성대입구역 5번 출구에서 1.3km로 안내돼요. 1111·2112번 버스로 이태준가옥 정류장에 내리는 방법도 있어요.",
+      "parkingNote": "주차 가능 안내가 있어요. 주차 구역·요금은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "수~금 11:30~17:50, 주문 마감 17:00. 월·화요일 휴무. 주말 마감시간은 공식 안내마다 차이가 있어 매장 공지를 확인해 주세요.",
+      "website": "https://www.instagram.com/sooyeonsanbang",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d1272b00-18df-4d40-aa03-4fc6aed85db3",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d1272b00-18df-4d40-aa03-4fc6aed85db3",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "d1272b00-18df-4d40-aa03-4fc6aed85db3",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d1272b00-18df-4d40-aa03-4fc6aed85db3",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://korean.visitseoul.net/restaurants/%EC%88%98%EC%97%B0%EC%82%B0%EB%B0%A9/KOP000979",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=01d218e2-da89-49d1-b12e-a9a83ae7b97d"
+      ],
+      "transitAccess": [
+        {
+          "type": "subway",
+          "station": "한성대입구",
+          "name": "한성대입구역",
+          "lines": [
+            "서울4호선"
+          ],
+          "distanceM": 1300,
+          "distanceIsStraightLine": false,
+          "note": "서울관광재단의 5번 출구 기준 안내 거리. 실제 보행 경로는 지도에서 확인해 주세요.",
+          "sourceUrl": "https://korean.visitseoul.net/restaurants/%EC%88%98%EC%97%B0%EC%82%B0%EB%B0%A9/KOP000979",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "type": "bus",
+          "name": "이태준가옥 정류장",
+          "lines": [
+            "서울1111",
+            "서울2112"
+          ],
+          "note": "한국관광공사는 한성대입구역에서 버스 이용 후 이태준가옥 하차를 안내해요. 현재 노선은 길찾기에서 확인해 주세요.",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=01d218e2-da89-49d1-b12e-a9a83ae7b97d",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-suwol-gyeonghwa-songjeong",
+      "name": "수월경화",
+      "category": "cafe",
+      "region": "부산",
+      "city": "해운대구",
+      "address": "부산광역시 해운대구 송정중앙로6번길 188 (송정동) 4층",
+      "lat": 35.1761104785148,
+      "lng": 129.196571931663,
+      "summary": "송정 바다를 바라보며 차와 작은 다과를 즐기는 카페예요. 한옥 분위기로 꾸민 실내와 창밖을 지나는 해변열차 풍경이 어울려요.",
+      "tags": [
+        "바다전망",
+        "차와다과",
+        "한옥인테리어"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "일반 카페 좌석의 예약 여부는 매장에 확인해 주세요. 별도 피크닉 상품은 사전 예약제로 안내돼요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "엘리베이터 없는 건물 4층으로 계단 이용이 필요해요. 장산역 7번 출구에서 185번 버스로 KT송정타워 정류장 하차 후 도보 3분이 안내돼요.",
+      "parkingNote": "무료 주차가 가능해요. 실제 주차 구역과 만차 여부는 방문 전 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "11:00~23:00, 주문 마감 22:30. 연중무휴.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5d55dd49-38ab-40b8-b9a2-4683dd61a003",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5d55dd49-38ab-40b8-b9a2-4683dd61a003",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5d55dd49-38ab-40b8-b9a2-4683dd61a003",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "5d55dd49-38ab-40b8-b9a2-4683dd61a003",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5d55dd49-38ab-40b8-b9a2-4683dd61a003",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://www.visitbusan.net/index.do?contentsSid=22&lang_cd=ko&uc_seq=1327"
+      ],
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "KT송정타워 정류장",
+          "lines": [
+            "부산185"
+          ],
+          "walkMinutes": 3,
+          "note": "부산관광 공식 안내 기준. 장산역 7번 출구에서 185번 버스 환승 후 하차하며 실제 노선은 길찾기에서 확인해 주세요.",
+          "sourceUrl": "https://www.visitbusan.net/index.do?contentsSid=22&lang_cd=ko&uc_seq=1327",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-billyworks-daegu",
+      "name": "빌리웍스",
+      "category": "cafe",
+      "region": "대구",
+      "city": "북구",
+      "address": "대구광역시 북구 고성북로10길 41 (고성동3가)",
+      "lat": 35.883154343276,
+      "lng": 128.5885250727824,
+      "summary": "베이커리와 전시 공간을 함께 둘러볼 수 있는 카페예요. 옛 공장 건물의 흔적을 살린 공간에서 커피를 마시며 쉬어갈 수 있어요.",
+      "tags": [
+        "공간재생",
+        "베이커리",
+        "문화공간"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "북구 고성동3가에 있어요. 전시·공연은 일정에 따라 달라질 수 있어 매장 공지를 확인해 주세요.",
+      "parkingNote": "주차가 가능해요. 주차 구역과 요금은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "12:00~22:30, 주문 마감 22:10. 연중무휴.",
+      "website": "https://www.instagram.com/billyworks_",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e7bf052d-5b0f-4a6f-9bd0-31c4b6c46f12",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e7bf052d-5b0f-4a6f-9bd0-31c4b6c46f12",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "e7bf052d-5b0f-4a6f-9bd0-31c4b6c46f12",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e7bf052d-5b0f-4a6f-9bd0-31c4b6c46f12",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=6ccdc63d-7188-4843-8fe8-9da54627d0d9"
+      ]
+    },
+    {
+      "id": "date-brownhands-gaehangro",
+      "name": "브라운핸즈 개항로",
+      "category": "cafe",
+      "region": "인천",
+      "city": "제물포구",
+      "address": "인천광역시 제물포구 개항로 73-1 (경동)",
+      "lat": 37.47197303898817,
+      "lng": 126.63079195297011,
+      "summary": "옛 이비인후과 건물을 고친 개항로 카페예요. 접수 창구와 계단 같은 병원의 흔적을 따라 층마다 다른 좌석 공간을 둘러볼 수 있어요.",
+      "tags": [
+        "공간재생",
+        "레트로",
+        "개항로"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "1층은 주문 공간이며 2~4층에 좌석이 있어요. 층별 이동 편의는 방문 전 매장에 확인해 주세요.",
+      "parkingNote": "매장 정면 공영주차장 이용을 안내하고 있어요. 주차요금과 이용 가능 시간은 주차장에서 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "월·화요일 휴무. 관광기관과 매장 홈페이지의 운영시간이 달라 방문 전 매장 공지에서 확인해 주세요.",
+      "website": "https://www.instagram.com/brownhands_incheon/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=278b4f74-268f-4411-8920-d3d4950a32b6",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=278b4f74-268f-4411-8920-d3d4950a32b6",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "278b4f74-268f-4411-8920-d3d4950a32b6",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://brownhands.co.kr/7_gaehang-ro",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://brownhands.co.kr/7_gaehang-ro",
+        "https://itour.incheon.go.kr/thmtour/thmtour/detail.do?cotId=ITA25031810254930112"
+      ]
+    },
+    {
+      "id": "date-danuri-aquarium",
+      "name": "단양 다누리아쿠아리움",
+      "category": "unique",
+      "region": "충북",
+      "city": "단양군",
+      "address": "충청북도 단양군 단양읍 수변로 111",
+      "summary": "남한강가에서 국내외 민물고기를 살펴보는 실내 수족관이에요. 큰 수조와 단양팔경을 담은 전시를 따라 천천히 걸으며 물속 생태를 함께 관찰할 수 있어요.",
+      "tags": [
+        "아쿠아리움",
+        "실내데이트",
+        "민물생태"
+      ],
+      "indoor": true,
+      "suggestedStayMinutes": 90,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 관람시간과 다를 수 있어요.",
+      "sourceUrl": "https://danyang.go.kr/aquarium/1107",
+      "sourceName": "단양군 다누리아쿠아리움",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "transitAccess": [],
+      "lat": 36.9854106363708,
+      "lng": 128.370751882825,
+      "coordinateSource": {
+        "url": "https://danyang.go.kr/aquarium/1109",
+        "method": "official-map",
+        "checkedAt": "2026-12-03",
+        "note": "다누리센터 안내 지도의 대표 위치예요. 지하 관람장과 주차장 입구는 현장 안내를 확인해 주세요.",
+        "evidenceFields": [
+          "위도",
+          "경도"
+        ]
+      },
+      "reservation": "walk-in",
+      "bookingNote": "일반 관람은 별도 예약 없이 이용한다고 안내해요. 할인 대상은 현장 증빙과 적용 요일을 확인해 주세요.",
+      "priceNote": "일반 개인 성인 18,000원, 청소년 8,000원, 노인·어린이 7,000원. 별별 스토리관은 별도 요금이며 감면 조건은 공식 안내를 확인해 주세요.",
+      "scheduleNote": "일반 09:00~18:00, 매표 마감 17:00. 매주 월요일 휴관하되 공휴일·대체공휴일은 운영해요. 설·추석 당일 13:00 개관. 7~8월 중 성수기 연장 기간은 공지 확인이 필요해요.",
+      "accessNote": "단양시외버스터미널 옆 다누리센터에 있어요. 터미널 도착 후 수족관 안내를 따라 이동해 주세요.",
+      "parkingStatus": "available",
+      "parkingNote": "다누리센터 지하주차장은 10분 200원이며 아쿠아리움 관람권 확인 시 2시간 면제예요. 만차 때는 인근 공영주차장 안내를 확인해 주세요.",
+      "parkingSourceUrl": "https://danyang.go.kr/aquarium/1108",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "website": "https://danyang.go.kr/aquarium/1383",
+      "verificationSources": [
+        "https://danyang.go.kr/aquarium/1107",
+        "https://danyang.go.kr/aquarium/1108",
+        "https://danyang.go.kr/aquarium/1109",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d6f9ae85-97df-49fc-b0a8-d68e91ce809b",
+        "https://korean.visitkorea.or.kr/dgtourcard/biz/mbrb/mbrbPtcl.do?mbrbId=53a5bca7-ed46-11ed-8f10-0242ac130002"
+      ]
+    },
+    {
+      "id": "date-seosan-birdland",
+      "name": "서산버드랜드",
+      "category": "unique",
+      "region": "충남",
+      "city": "서산시",
+      "address": "충청남도 서산시 부석면 천수만로 655-73",
+      "summary": "천수만의 새와 생태를 알아보는 전시관과 전망대가 있는 공간이에요. 실내 전시를 둘러보고 바깥 정원과 전망대로 이어가며 함께 자연을 관찰할 수 있어요.",
+      "tags": [
+        "생태전시",
+        "전망대",
+        "실내외",
+        "조류관찰"
+      ],
+      "indoor": false,
+      "suggestedStayMinutes": 90,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 관람시간과 다를 수 있어요.",
+      "sourceUrl": "https://www.seosan.go.kr/tour/contents.do?key=5986",
+      "sourceName": "서산시 문화관광",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "transitAccess": [],
+      "lat": 36.6291779304211,
+      "lng": 126.377750029039,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=69f6ad7d-010a-41b5-a4b0-be3ada837458",
+        "method": "official-map",
+        "checkedAt": "2026-12-03",
+        "note": "버드랜드 대표 위치예요. 매표소와 전시관은 현장 안내도를 확인해 주세요.",
+        "evidenceFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "request": {
+          "url": "https://korean.visitkorea.or.kr/call",
+          "method": "POST",
+          "cmd": "TOUR_CONTENT_BODY_DETAIL",
+          "cotId": "69f6ad7d-010a-41b5-a4b0-be3ada837458"
+        }
+      },
+      "reservation": "unknown",
+      "bookingNote": "상설시설 관람과 탐조·체험 프로그램의 이용 조건이 달라요. 프로그램 참여는 운영일·예약 여부를 별도로 문의해 주세요.",
+      "priceNote": "공식 안내의 입장료 표기가 서로 달라 현재 요금은 방문 전 041-661-8054로 확인해 주세요. 4D영상관 등 별도 시설의 이용료도 확인이 필요해요.",
+      "scheduleNote": "3~10월 10:00~18:00, 11~2월 10:00~17:00. 매주 월요일 휴관하며 입장은 마감 1시간 전까지예요.",
+      "accessNote": "전시관·전망대·야외 정원으로 구성돼 있어요. 탐조 프로그램에서 실제로 볼 수 있는 새와 운영 여부는 계절·날씨에 따라 달라요.",
+      "parkingStatus": "available",
+      "parkingNote": "충남관광 공식 안내에 무료 주차장이 있어요. 현장 안내도에는 일반차량과 대형버스 주차구역이 구분돼 있어요.",
+      "parkingSourceUrl": "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=713",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "website": "https://birdland.seosan.go.kr/",
+      "verificationSources": [
+        "https://www.seosan.go.kr/tour/contents.do?key=5986",
+        "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=713",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=69f6ad7d-010a-41b5-a4b0-be3ada837458"
+      ]
+    },
+    {
+      "id": "date-iksan-jewel-museum",
+      "name": "익산 보석박물관",
+      "category": "unique",
+      "region": "전북",
+      "city": "익산시",
+      "address": "전북특별자치도 익산시 왕궁면 호반로 8",
+      "summary": "보석과 광물, 익산의 보석 가공 문화를 살펴보는 박물관이에요. 실내 상설 전시를 둘러보며 색과 모양이 다른 보석의 특징을 함께 찾아볼 수 있어요.",
+      "tags": [
+        "보석",
+        "박물관",
+        "실내데이트"
+      ],
+      "indoor": true,
+      "suggestedStayMinutes": 75,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 관람시간과 다를 수 있어요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=9ad2cb85-a9e1-4f55-a480-70c660fecfdb",
+      "sourceName": "한국관광공사 열린관광",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "transitAccess": [],
+      "lat": 35.9906590302914,
+      "lng": 127.102588950095,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4e5df93e-fab9-4f5f-8fd9-067ae969b753",
+        "method": "official-map",
+        "checkedAt": "2026-12-03",
+        "note": "보석박물관 대표 위치예요. 주변 체험시설의 매표소와 입장권은 별도로 확인해 주세요.",
+        "evidenceFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "request": {
+          "url": "https://korean.visitkorea.or.kr/call",
+          "method": "POST",
+          "cmd": "TOUR_CONTENT_BODY_DETAIL",
+          "cotId": "4e5df93e-fab9-4f5f-8fd9-067ae969b753"
+        }
+      },
+      "reservation": "walk-in",
+      "bookingNote": "일반 전시는 매표시간 안에 입장권을 구매해 관람해요. 별도 공예·체험 프로그램은 운영 일정과 신청 조건을 확인해 주세요.",
+      "priceNote": "일반 성인 3,000원, 청소년·군인 2,000원, 어린이 1,000원. 감면 대상과 별도 체험시설 요금은 현장 안내를 확인해 주세요.",
+      "scheduleNote": "10:00~18:00, 매표 마감 17:00. 1월 1일과 매주 월요일 휴관해요. 월요일이 공휴일·대체공휴일이면 개관하고 다음 평일에 쉬어요.",
+      "accessNote": "공식 열린관광 안내에 출입구 경사로와 엘리베이터가 있어요. 박물관 전시와 주변 놀이·체험시설은 이용 범위가 다를 수 있어요.",
+      "parkingStatus": "available",
+      "parkingNote": "한국관광공사의 열린관광 여행기사에서 무료 주차장으로 안내해요. 현장 주차구역과 적용 조건을 확인해 주세요.",
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=5c94f9f5-a7b7-4e92-9c8d-e0367640dc07",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "website": "https://www.jewelmuseum.go.kr/",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=9ad2cb85-a9e1-4f55-a480-70c660fecfdb",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4e5df93e-fab9-4f5f-8fd9-067ae969b753",
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=5c94f9f5-a7b7-4e92-9c8d-e0367640dc07"
       ]
     }
   ]
