@@ -10,9 +10,9 @@
   <title>축제일정 · 전국 축제 지도와 캘린더</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/vendor/leaflet.css">
-  <link rel="stylesheet" href="./style.css?v=20261202-festival-review1">
+  <link rel="stylesheet" href="./style.css?v=20261203-festival-location-retry1">
   <script src="./assets/vendor/leaflet.js" defer></script>
-  <script src="./app.js?v=20261202-festival-review1" type="module"></script>
+  <script src="./app.js?v=20261203-festival-location-retry1" type="module"></script>
   <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1">
   <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
 </head>
@@ -51,7 +51,11 @@
         <option value="unknown">규모 미확인</option>
       </select>
     </label>
-    <button id="nearby-search" class="nearby-search" type="button" aria-pressed="false"><span class="icon" data-icon="locate"></span><span id="nearby-search-label">내 주변 행사 찾기</span></button>
+    <button id="nearby-search" class="nearby-search" type="button" aria-pressed="false" aria-describedby="location-feedback-text"><span class="icon" data-icon="locate"></span><span id="nearby-search-label">내 주변 행사 찾기</span></button>
+  </div>
+  <div id="location-feedback" class="location-feedback" hidden>
+    <span id="location-feedback-text" role="status" aria-live="polite"></span>
+    <div class="location-feedback-actions"><button id="location-region" type="button" hidden>지역 선택</button><button id="location-results" type="button" hidden>가까운 행사 목록</button><a id="location-open-browser" href="./index.html" target="_blank" rel="noopener noreferrer" hidden>브라우저에서 열기</a></div>
   </div>
   <div class="results-toolbar">
     <h2 id="results-heading">전국 행사 <span id="result-count">…</span></h2>

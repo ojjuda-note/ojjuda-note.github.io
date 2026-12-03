@@ -472,3 +472,11 @@ dialog::backdrop { background: #19342866; }
 .card-distance.is-unknown { color: #7a887e; font-weight: 400; }
 .calendar-day:disabled { cursor: default; opacity: .45; }
 #data-status { color: #a46b30; }
+
+/* Keep location feedback visible and the control available during permission prompts. */
+.nearby-search { touch-action: manipulation; min-height: 44px; }
+.nearby-search[aria-busy=true] { border-color: #86a991; background: #e4f0e6; color: #245a3c; }
+.location-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin: 0 0 10px; padding: 9px 12px; border: 1px solid #dce8dd; border-radius: 10px; background: #f4f8f3; color: #45614c; font-size: 12px; line-height: 1.5; }
+.location-feedback-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.location-feedback-actions:empty { display: none; }
+.location-feedback-actions button, .location-feedback-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 5px 9px; border: 1px solid #cbded0; border-radius: 8px; background: #fff; color: #245a3c; text-decoration: none; font-size: 12px; font-weight: 600; }
