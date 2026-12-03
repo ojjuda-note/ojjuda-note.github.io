@@ -6147,6 +6147,402 @@
         "additionalDuplicatesFound": 0,
         "note": "카페45는 같은 건물 내 업장 구분 재검증 전 보류. 가까운 별도 점포는 다른 도로명·건물번호를 확인해 유지."
       }
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "daejeon-cafes-all-five-districts",
+      "reviewedAt": "2026-12-03T22:48:33+09:00",
+      "result": "added",
+      "scope": "대전 특색 카페 보강 및 골고루 정렬의 시도·시군구 균형 개선",
+      "newPlaces": 48,
+      "updatedPlaces": 0,
+      "addedIds": [
+        "date-daejeon-lounget",
+        "date-daejeon-ad-cafe",
+        "date-daejeon-sungsimdang-culture",
+        "date-daejeon-thank-you-very-much",
+        "date-daejeon-cap-project",
+        "date-daejeon-moru-garden",
+        "date-daejeon-saseon",
+        "date-daejeon-dam-garden",
+        "date-daejeon-onpic-coffee",
+        "date-daejeon-nolraun-haru",
+        "date-daejeon-meon",
+        "date-daejeon-sanago-cafe",
+        "date-kto-0583f9b0",
+        "date-kto-ae4b7742",
+        "date-kto-34b2cca4",
+        "date-kto-0c25ff1c",
+        "date-kto-dc330e00",
+        "date-kto-4c5d0b66",
+        "date-daejeon-champspace-soje",
+        "date-daejeon-gyeonwoojae",
+        "date-daejeon-cafe-haso",
+        "date-daejeon-herbhyanggi",
+        "date-daejeon-jeongdong-moonhwasa",
+        "date-daejeon-bbang-hanmogeum",
+        "date-daejeon-meomuldaga",
+        "date-gonggan-taeri-daejeon",
+        "date-morningtree-daejeon",
+        "date-yuram-coffee-daejeon",
+        "date-season-of-tea-daejeon",
+        "date-joeuncha-daejeon",
+        "date-gom-espresso-main-daejeon",
+        "date-patisserie-sosin-daejeon",
+        "date-yeon-seonheum-bakery-daejeon",
+        "date-que-de-pain-daejeon",
+        "date-white-desk-daejeon",
+        "date-cornerstone-h-daejeon",
+        "date-hower-coffee-daejeon",
+        "date-coffeega-daejeon",
+        "date-tamnip-coffee-daejeon",
+        "date-il-inching-daejeon",
+        "date-grace538-daejeon",
+        "date-dongkyung-coffee-daejeon",
+        "date-mild-brewers-daejeon",
+        "date-babettes-feast-daejeon",
+        "date-joyful-coffee-books-daejeon",
+        "date-samyoso-daejeon",
+        "date-middleslow-gungdong-daejeon",
+        "date-corner-deli-daejeon"
+      ],
+      "updatedIds": [],
+      "regionCounts": {
+        "대전": 48
+      },
+      "districtCounts": {
+        "대덕구": 9,
+        "중구": 3,
+        "동구": 13,
+        "유성구": 18,
+        "서구": 5
+      },
+      "daejeonCafesBefore": 12,
+      "daejeonCafesAfter": 60,
+      "daejeonDistrictCountsAfter": {
+        "유성구": 24,
+        "동구": 16,
+        "중구": 4,
+        "대덕구": 11,
+        "서구": 5
+      },
+      "sources": [
+        {
+          "id": "date-daejeon-lounget",
+          "url": "https://access.visitkorea.or.kr/food/detail.do?cotId=20faad0c-2937-4377-9a75-e7e38d888212",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-daejeon-ad-cafe",
+          "url": "https://access.visitkorea.or.kr/food/detail.do?cotId=b3dd0b26-decb-4b9f-a926-7b8c2183db31",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-daejeon-sungsimdang-culture",
+          "url": "https://sungsimdang.co.kr/31/26",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-daejeon-thank-you-very-much",
+          "url": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=cd743429-78f3-4505-9f98-efb1e7ff7145",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-daejeon-cap-project",
+          "url": "https://www.daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3871&menuSeq=&searchCondition=BAL_MAIN",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-daejeon-moru-garden",
+          "url": "https://www.welchon.com/web/lay1/program/S1T11C446/travelPlaceInfo/view.do?api_type=0&cont_seq=12823",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-daejeon-saseon",
+          "url": "https://blog.naver.com/daedeokgu/223970051013",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-daejeon-dam-garden",
+          "url": "https://blog.naver.com/daedeokgu/223953985803",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-daejeon-onpic-coffee",
+          "url": "https://blog.naver.com/daedeokgu/223953665825",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-daejeon-nolraun-haru",
+          "url": "https://blog.naver.com/daedeokgu/223946315796",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-daejeon-meon",
+          "url": "https://www.daangn.com/kr/local-profile/%EB%A9%94%EC%98%A8-v5fd5pomnxa1/",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-daejeon-sanago-cafe",
+          "url": "https://www.instagram.com/sanagocafe/",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-0583f9b0",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0583f9b0-6fa8-4c62-9895-12f88e3c071e",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-ae4b7742",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ae4b7742-3a23-4590-9288-4c178016e0bf",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-34b2cca4",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=34b2cca4-6656-45c8-b70b-50faa1f8319a",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-0c25ff1c",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0c25ff1c-909e-431d-98c5-d877e86bd2a1",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-dc330e00",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dc330e00-8b94-472b-86a0-542cbea521bb",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-4c5d0b66",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4c5d0b66-6237-4c19-97b6-51b1948105f7",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-daejeon-champspace-soje",
+          "url": "https://champspace.kr/about",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-daejeon-gyeonwoojae",
+          "url": "https://daejeontour.co.kr/month_djt/17",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-daejeon-cafe-haso",
+          "url": "https://daejeontour.co.kr/find_djt/13",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-daejeon-herbhyanggi",
+          "url": "https://daejeontour.co.kr/find_djt/13",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-daejeon-jeongdong-moonhwasa",
+          "url": "https://daejeontour.co.kr/month_djt/4",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-daejeon-bbang-hanmogeum",
+          "url": "https://daejeontour.co.kr/month_djt/3",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-daejeon-meomuldaga",
+          "url": "https://daejeontour.co.kr/month_djt/19",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-gonggan-taeri-daejeon",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=44a64c6f-ddcd-4acf-ad58-511a95251126",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-morningtree-daejeon",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1dd091cf-40b5-4cc3-b6a9-8b6033a6c325",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-yuram-coffee-daejeon",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4799e909-7c45-4985-bbb3-854296b86b95",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-season-of-tea-daejeon",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e56eb20c-87dd-47c6-81c7-680331bf2f9f",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-joeuncha-daejeon",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=33a4e370-fdc1-410e-abbb-780be6f5f286",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-gom-espresso-main-daejeon",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bbf146f5-cd28-4f3f-a3c3-3cd0b92af054",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-patisserie-sosin-daejeon",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bf5313d4-83b7-4579-a326-a9420770d86a",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-yeon-seonheum-bakery-daejeon",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c892dfa4-44c2-4dec-9da2-9176284b26f7",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-que-de-pain-daejeon",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=afb70ed3-6ff4-4c19-9344-310f54dd75bc",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-white-desk-daejeon",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f4731440-a524-484f-89ba-07e0454ae65b",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-cornerstone-h-daejeon",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7cc1289f-e287-4840-a351-49926280d4f9",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-hower-coffee-daejeon",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=407cc286-8bbb-4487-bb11-8dec23ee339a",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-coffeega-daejeon",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5666e6a0-8deb-4941-b8d6-2860f1cff66e",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-tamnip-coffee-daejeon",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f8fdaae5-7a1e-4c79-a865-6efb4bb12583",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-il-inching-daejeon",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03ce261a-d290-434d-ad2a-f5a29c940199",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-grace538-daejeon",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5a9cba64-b2a7-4289-92f5-811e16b8c5d6",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-dongkyung-coffee-daejeon",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=73e849f9-63c7-449f-977b-44606bb50467",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-mild-brewers-daejeon",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e7ff95e8-5a87-41c7-8dd0-bcec51f9a34e",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-babettes-feast-daejeon",
+          "url": "https://daejeontour.co.kr/month_djt/19",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-joyful-coffee-books-daejeon",
+          "url": "https://daejeontour.co.kr/month_djt/19",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-samyoso-daejeon",
+          "url": "https://daejeontour.co.kr/month_djt/19",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-middleslow-gungdong-daejeon",
+          "url": "https://daejeontour.co.kr/month_djt/17",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-corner-deli-daejeon",
+          "url": "https://daejeontour.co.kr/month_djt/17",
+          "checkedAt": "2026-12-03"
+        }
+      ],
+      "evidenceReport": "ops/date-guide-daejeon-2026-12-03.md",
+      "deferredCandidates": [
+        {
+          "name": "어썸80더대청",
+          "reason": "새 공식 상세 응답 contentStatus=8. 다른 현재 운영 근거 추가 확인 전 보류하며 폐업으로 단정하지 않음."
+        },
+        {
+          "name": "델빠네",
+          "reason": "새 공식 상세 응답 contentStatus=8. 다른 현재 운영 근거 추가 확인 전 보류하며 폐업으로 단정하지 않음."
+        },
+        {
+          "name": "트리플디",
+          "reason": "새 공식 상세 조회 503. 주소와 운영 근거를 충분히 묶지 못해 보류."
+        },
+        {
+          "name": "비머스트",
+          "reason": "새 공식 상세 조회 503 및 주소 이전 가능성. 현 지점 확인 전 보류."
+        },
+        {
+          "name": "플라네178",
+          "reason": "운영자 공개 프로필의 이름·주소 확인. 정원·베이커리 특징의 공식 근거 추가 확인 필요."
+        },
+        {
+          "name": "오모드",
+          "reason": "2023년 공식 소개 외 현재 매장 정보 확인 부족."
+        },
+        {
+          "name": "쌍리",
+          "reason": "현재 공식 운영 채널과 상세 주소·특징 원문 검증 미완료."
+        },
+        {
+          "name": "어플랜트숲",
+          "reason": "공식 소개·예약 원문 조회 미완료."
+        },
+        {
+          "name": "몽심 대흥점",
+          "reason": "빵집 자체 카페 좌석 유무 확인 필요."
+        }
+      ],
+      "notes": [
+        "카페 명칭 분류만으로 검색하지 않고 베이커리·찻집·서점 등의 실제 카페 기능과 특색을 공식 관광기관·지자체·운영자 자료로 확인함.",
+        "기존 카페526곳과 나머지151곳을 수정하지 않고 대전48곳 추가. 서구0곳 누락을 해소하고 대전5개 구를 모두 포함함.",
+        "공식 자료에서 좌표를 확인한 신규26곳만 지도 좌표를 기록하고 나머지22곳은 null/null로 유지함.",
+        "공식 인스타그램 연결26곳 추가. 사진 사용권 미확인으로 이미지 복제 없이 링크만 보존함.",
+        "골고루 정렬은 카테고리·시도·시군구를 교차해 노출함. 사진 우선은 같은 시군구 안에만 적용하며 사진·저장 필터와 거리·이름·최근순은 기존 기능을 유지함.",
+        "출처 확인일은 실제 자료를 읽은 날이며 원문 작성일·현장 영업·실시간 예약 가능 확인이 아님. 오래된 원문 및 운영시간 충돌은 별도 증거 보고서에 남기고 시간·가격 수치 추정 없이 안내함."
+      ],
+      "validation": {
+        "catalog": "passed",
+        "crossCatalog": "passed",
+        "addedCrossCatalogDuplicates": 0,
+        "tests": "67 passed",
+        "sourceLayout": "passed"
+      },
+      "visibleTotal": 918,
+      "visibleCounts": {
+        "cafe": 574,
+        "walk": 182,
+        "drive": 12,
+        "unique": 150
+      },
+      "officialInstagramLinks": 26,
+      "totalCafeInstagramLinks": 342,
+      "addedPhotos": 0,
+      "photoPlaces": 119,
+      "totalPhotos": 178,
+      "cafePhotoPlaces": 33,
+      "coordinatesAdded": 26,
+      "coordinatesPending": 22,
+      "independentOverlapReview": {
+        "candidateCount": 48,
+        "additionalDuplicatesFound": 0,
+        "baselinePlacesUnchanged": 677,
+        "note": "신규 묶음끼리 및 기존 장소·맛집·축제 행사장명·산책·드라이브 경유지를 독립 대조함. KTO24곳 및 열린관광2곳의 좌표 근거와 예약·이용 조건을 대조함."
+      }
     }
   ],
   "priorityRechecks": [

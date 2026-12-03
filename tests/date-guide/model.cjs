@@ -176,6 +176,36 @@ test('straight-line distance uses haversine geometry and accepts valid positions
   assert.ok(Number.isFinite(antipode));assert.ok(Math.abs(antipode - Math.PI * 6371.0088) < 0.001);
 });
 
+test('nationwide cafe browsing includes every region before photo-rich regions repeat',() => {
+  const rows = [
+    ...Array.from({length:40},(_,i) => place('seoul-'+i,{photos:[{}]})),
+    ...M.REGIONS.filter(region => region !== '서울').map(region => place(region,{region,city:'대표 지역',photos:[]}))
+  ];
+  const before = clone(rows);
+  rows.forEach(Object.freeze);Object.freeze(rows);
+  const result = M.filterPlaces(rows,{category:'cafe',sort:'balanced'});
+  assert.equal(new Set(result.slice(0,17).map(row => row.region)).size,17);
+  assert.ok(result.slice(0,30).some(row => row.region === '대전'));
+  assert.equal(new Set(result.map(row => row.id)).size,rows.length);
+  assert.deepEqual(rows,before);
+});
+
+test('regional cafe browsing includes all districts even when only one has photos',() => {
+  const districts = ['유성구','동구','중구','대덕구','서구'];
+  const rows = [
+    ...Array.from({length:35},(_,i) => place('yuseong-'+i,{region:'대전',city:'유성구',photos:[{}]})),
+    ...districts.slice(1).map(city => place(city,{region:'대전',city,photos:[]})),
+    place('another-region',{region:'서울',photos:[{}]})
+  ];
+  const result = M.filterPlaces(rows,{category:'cafe',region:'대전',sort:'balanced'});
+  assert.deepEqual(new Set(result.slice(0,5).map(row => row.city)),new Set(districts));
+  assert.equal(result.length,39);
+  assert.equal(result.some(row => row.region !== '대전'),false);
+  const photos = M.filterPlaces(rows,{category:'cafe',region:'대전',sort:'balanced',photosOnly:true});
+  assert.equal(photos.length,35);
+  assert.ok(photos.every(row => row.photos.length > 0));
+});
+
 test('invalid coordinates never become zero distance or a sortable nearby position',() => {
   const target = place(),position = {lat:37.58,lng:126.99};
   const invalid = [null,undefined,{},[],{lat:null,lng:null},{lat:37.58,lng:null},{lat:'37.58',lng:126.99},

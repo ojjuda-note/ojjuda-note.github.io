@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-03",
-  "coverageNote": "전국 17개 시도의 카페·동물원·놀이공원·아쿠아리움·박물관과 상설 체험 공간 677곳을 공식 관광·운영기관 자료로 확인했어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요. 좌표는 공식 안내의 대표 위치로 입구나 주차장과 다를 수 있으며, 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
+  "coverageNote": "전국 17개 시도의 카페·동물원·놀이공원·아쿠아리움·박물관과 상설 체험 공간 725곳을 공식 관광·운영기관 자료로 확인했어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요. 좌표는 공식 안내의 대표 위치로 입구나 주차장과 다를 수 있으며, 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -34787,6 +34787,2059 @@
       },
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=06353ef8-ee17-4626-b06d-cdca868a1178",
       "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-daejeon-lounget",
+      "name": "라운지티 대전",
+      "category": "cafe",
+      "region": "대전",
+      "city": "대덕구",
+      "address": "대전광역시 대덕구 대덕대로1585번길 16 (석봉동)",
+      "lat": 36.45195143144901,
+      "lng": 127.4241936734526,
+      "summary": "중정과 수경시설, 옥상 테라스를 갖춘 카페예요. 실내 자리와 야외 공간을 골라 쉬며 공간의 다른 분위기를 즐길 수 있어요.",
+      "tags": [
+        "중정",
+        "테라스",
+        "공간디자인"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "공식 관광 안내에 자동문 출입구와 엘리베이터가 안내돼 있어요. 실제 이동 경로는 방문 전 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에 주차장과 장애인 전용 주차구역이 안내돼 있어요. 요금과 당일 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간과 휴무일은 방문 전 공식 안내를 확인해 주세요.",
+      "website": "https://access.visitkorea.or.kr/food/detail.do?cotId=20faad0c-2937-4377-9a75-e7e38d888212",
+      "sourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=20faad0c-2937-4377-9a75-e7e38d888212",
+      "sourceName": "한국관광공사 열린관광 모두의 여행",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/food/detail.do?cotId=20faad0c-2937-4377-9a75-e7e38d888212"
+      ],
+      "parkingSourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=20faad0c-2937-4377-9a75-e7e38d888212",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/food/detail.do?cotId=20faad0c-2937-4377-9a75-e7e38d888212",
+        "method": "official-page-map-coordinates",
+        "checkedAt": "2026-12-03",
+        "note": "한국관광공사 열린관광 안내에 포함된 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "responseFields": [
+          "locationX (latitude)",
+          "locationY (longitude)"
+        ]
+      }
+    },
+    {
+      "id": "date-daejeon-ad-cafe",
+      "name": "에이디카페",
+      "category": "cafe",
+      "region": "대전",
+      "city": "대덕구",
+      "address": "대전광역시 대덕구 대청로 260 (용호동)",
+      "lat": 36.44832426299761,
+      "lng": 127.45337894718685,
+      "summary": "창밖으로 대청호를 바라보는 카페예요. 여러 층의 실내 공간에서 음료와 크로플 등을 즐기며 호수 주변 나들이를 이어갈 수 있어요.",
+      "tags": [
+        "호수전망",
+        "대청호",
+        "드라이브"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "공식 관광 안내에 보조댐 정류장 하차 후 도보 접근과 엘리베이터가 안내돼 있어요. 버스 운행과 실제 보행 경로는 방문 전 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에 주차장이 안내돼 있어요. 요금과 당일 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간과 휴무일은 방문 전 공식 안내를 확인해 주세요.",
+      "website": "https://access.visitkorea.or.kr/food/detail.do?cotId=b3dd0b26-decb-4b9f-a926-7b8c2183db31",
+      "sourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=b3dd0b26-decb-4b9f-a926-7b8c2183db31",
+      "sourceName": "한국관광공사 열린관광 모두의 여행",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/food/detail.do?cotId=b3dd0b26-decb-4b9f-a926-7b8c2183db31"
+      ],
+      "parkingSourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=b3dd0b26-decb-4b9f-a926-7b8c2183db31",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/food/detail.do?cotId=b3dd0b26-decb-4b9f-a926-7b8c2183db31",
+        "method": "official-page-map-coordinates",
+        "checkedAt": "2026-12-03",
+        "note": "한국관광공사 열린관광 안내에 포함된 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "responseFields": [
+          "locationX (latitude)",
+          "locationY (longitude)"
+        ]
+      }
+    },
+    {
+      "id": "date-daejeon-sungsimdang-culture",
+      "name": "성심당문화원",
+      "category": "cafe",
+      "region": "대전",
+      "city": "중구",
+      "address": "대전광역시 중구 중교로73번길 11",
+      "lat": null,
+      "lng": null,
+      "summary": "옛 고시원을 고쳐 카페와 상점, 갤러리를 함께 만든 문화공간이에요. 메아리상점과 메아리곳간에서 쉬며 대전의 빵 문화와 전시를 함께 둘러볼 수 있어요.",
+      "tags": [
+        "공간재생",
+        "갤러리",
+        "지역문화"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "대중교통과 도보 경로는 지도에서 확인해 주세요.",
+      "parkingNote": "주차 가능 여부와 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "운영시간과 휴무일은 방문 전 공식 안내를 확인해 주세요.",
+      "website": "https://sungsimdang.co.kr/31/26",
+      "sourceUrl": "https://sungsimdang.co.kr/31/26",
+      "sourceName": "성심당 공식 브랜드 안내",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://sungsimdang.co.kr/31/26",
+        "https://sungsimdang.co.kr/page/23",
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=920fe660-08a5-4ed2-a02b-b8045e0b0b33"
+      ],
+      "coordinateSource": {
+        "url": "https://sungsimdang.co.kr/31/26",
+        "method": "official-address-only",
+        "checkedAt": "2026-12-03",
+        "note": "공식 안내로 주소를 확인했으며 지도에 표시할 대표 좌표는 아직 확인하지 못했어요."
+      }
+    },
+    {
+      "id": "date-daejeon-thank-you-very-much",
+      "name": "땡큐베리머치",
+      "category": "cafe",
+      "region": "대전",
+      "city": "중구",
+      "address": "대전광역시 중구 중교로 49",
+      "lat": null,
+      "lng": null,
+      "summary": "수제 케이크를 다양하게 고를 수 있는 대흥동 디저트 카페예요. 여러 맛의 조각 케이크를 나누며 중교로 골목 산책을 함께 즐기기 좋아요.",
+      "tags": [
+        "수제케이크",
+        "디저트",
+        "골목산책"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "대중교통과 도보 경로는 지도에서 확인해 주세요.",
+      "parkingNote": "주차 가능 여부와 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "운영시간과 휴무일은 방문 전 공식 안내를 확인해 주세요.",
+      "website": "https://www.instagram.com/cafe_tyvm/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=cd743429-78f3-4505-9f98-efb1e7ff7145",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=cd743429-78f3-4505-9f98-efb1e7ff7145",
+        "https://www.instagram.com/cafe_tyvm/"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=cd743429-78f3-4505-9f98-efb1e7ff7145",
+        "method": "official-address-only",
+        "checkedAt": "2026-12-03",
+        "note": "공식 안내로 주소를 확인했으며 지도에 표시할 대표 좌표는 아직 확인하지 못했어요."
+      }
+    },
+    {
+      "id": "date-daejeon-cap-project",
+      "name": "캡프로젝트",
+      "category": "cafe",
+      "region": "대전",
+      "city": "대덕구",
+      "address": "대전광역시 대덕구 중리로53번길 42",
+      "lat": null,
+      "lng": null,
+      "summary": "카페와 루프탑, 음악 무대를 함께 갖춘 중리동 문화공간이에요. 커피를 마시며 지역의 예술과 모임이 만나는 공간을 둘러볼 수 있어요.",
+      "tags": [
+        "복합문화공간",
+        "루프탑",
+        "음악"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "대중교통과 도보 경로는 지도에서 확인해 주세요.",
+      "parkingNote": "주차 가능 여부와 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "운영시간과 휴무일은 방문 전 공식 안내를 확인해 주세요.",
+      "website": "https://www.daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3871&menuSeq=&searchCondition=BAL_MAIN",
+      "sourceUrl": "https://www.daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3871&menuSeq=&searchCondition=BAL_MAIN",
+      "sourceName": "대전광역시 월간 대전이즈유",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://www.daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3871&menuSeq=&searchCondition=BAL_MAIN"
+      ],
+      "coordinateSource": {
+        "url": "https://www.daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3871&menuSeq=&searchCondition=BAL_MAIN",
+        "method": "official-address-only",
+        "checkedAt": "2026-12-03",
+        "note": "공식 안내로 주소를 확인했으며 지도에 표시할 대표 좌표는 아직 확인하지 못했어요."
+      }
+    },
+    {
+      "id": "date-daejeon-moru-garden",
+      "name": "모루정원",
+      "category": "cafe",
+      "region": "대전",
+      "city": "대덕구",
+      "address": "대전광역시 대덕구 덕암북로72번길 8 (덕암동)",
+      "lat": null,
+      "lng": null,
+      "summary": "도심 골목의 건물과 잔디·소나무 정원이 어우러진 정원 카페예요. 계절 식물과 테라스 풍경을 보며 커피를 즐길 수 있어요.",
+      "tags": [
+        "민간정원",
+        "테라스",
+        "계절식물"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "대중교통과 도보 경로는 지도에서 확인해 주세요.",
+      "parkingNote": "정원누리에 주차장이 안내돼 있어요. 이용 조건과 주차 가능 공간은 방문 전 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간과 휴무일은 방문 전 공식 안내를 확인해 주세요.",
+      "website": "https://garden.koagi.or.kr/cpage/garden/private/Detail.do?garden_id=PVG00199",
+      "sourceUrl": "https://www.welchon.com/web/lay1/program/S1T11C446/travelPlaceInfo/view.do?api_type=0&cont_seq=12823",
+      "sourceName": "한국농어촌공사 웰촌",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://www.welchon.com/web/lay1/program/S1T11C446/travelPlaceInfo/view.do?api_type=0&cont_seq=12823",
+        "https://garden.koagi.or.kr/cpage/garden/private/Detail.do?garden_id=PVG00199"
+      ],
+      "parkingSourceUrl": "https://garden.koagi.or.kr/cpage/garden/private/Detail.do?garden_id=PVG00199",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://www.welchon.com/web/lay1/program/S1T11C446/travelPlaceInfo/view.do?api_type=0&cont_seq=12823",
+        "method": "official-address-only",
+        "checkedAt": "2026-12-03",
+        "note": "공식 안내로 주소를 확인했으며 지도에 표시할 대표 좌표는 아직 확인하지 못했어요."
+      }
+    },
+    {
+      "id": "date-daejeon-saseon",
+      "name": "카페 사선",
+      "category": "cafe",
+      "region": "대전",
+      "city": "대덕구",
+      "address": "대전광역시 대덕구 송촌북로15번길 16 1층",
+      "lat": null,
+      "lng": null,
+      "summary": "책장이 놓인 나무색 실내에서 커피와 휘낭시에를 즐기는 카페예요. 창가에 앉아 책을 읽거나 조용히 대화하기 좋은 공간으로 대덕구가 소개해요.",
+      "tags": [
+        "책",
+        "휘낭시에",
+        "창가"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "대중교통과 도보 경로는 지도에서 확인해 주세요.",
+      "parkingNote": "주차 가능 여부와 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "운영시간과 휴무일은 방문 전 공식 안내를 확인해 주세요.",
+      "website": "https://blog.naver.com/daedeokgu/223970051013",
+      "sourceUrl": "https://blog.naver.com/daedeokgu/223970051013",
+      "sourceName": "대덕구 공식 블로그",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://blog.naver.com/daedeokgu/223970051013"
+      ],
+      "coordinateSource": {
+        "url": "https://blog.naver.com/daedeokgu/223970051013",
+        "method": "official-address-only",
+        "checkedAt": "2026-12-03",
+        "note": "공식 안내로 주소를 확인했으며 지도에 표시할 대표 좌표는 아직 확인하지 못했어요."
+      }
+    },
+    {
+      "id": "date-daejeon-dam-garden",
+      "name": "카페 담",
+      "category": "cafe",
+      "region": "대전",
+      "city": "대덕구",
+      "address": "대전광역시 대덕구 대청로424번안길 56",
+      "lat": null,
+      "lng": null,
+      "summary": "대청호 주변 풍경과 정원을 바라보며 꽃차를 즐기는 카페예요. 꽃차 진열과 작은 소품을 둘러보며 차분하게 쉬어갈 수 있어요.",
+      "tags": [
+        "정원",
+        "꽃차",
+        "대청호"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "대중교통과 도보 경로는 지도에서 확인해 주세요.",
+      "parkingNote": "주차 가능 여부와 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "운영시간과 휴무일은 방문 전 공식 안내를 확인해 주세요.",
+      "website": "https://blog.naver.com/daedeokgu/223953985803",
+      "sourceUrl": "https://blog.naver.com/daedeokgu/223953985803",
+      "sourceName": "대덕구 공식 블로그",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://blog.naver.com/daedeokgu/223953985803"
+      ],
+      "coordinateSource": {
+        "url": "https://blog.naver.com/daedeokgu/223953985803",
+        "method": "official-address-only",
+        "checkedAt": "2026-12-03",
+        "note": "공식 안내로 주소를 확인했으며 지도에 표시할 대표 좌표는 아직 확인하지 못했어요."
+      }
+    },
+    {
+      "id": "date-daejeon-onpic-coffee",
+      "name": "온픽커피",
+      "category": "cafe",
+      "region": "대전",
+      "city": "대덕구",
+      "address": "대전광역시 대덕구 아리랑로113번길 36 1층",
+      "lat": null,
+      "lng": null,
+      "summary": "그림이 전시된 카페와 미술 수업 공간이 이어지는 곳이에요. 커피와 직접 구운 소금빵을 즐기며 갤러리 같은 실내를 둘러볼 수 있어요.",
+      "tags": [
+        "갤러리",
+        "소금빵",
+        "예술"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "대중교통과 도보 경로는 지도에서 확인해 주세요.",
+      "parkingNote": "주차 가능 여부와 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "운영시간과 휴무일은 방문 전 공식 안내를 확인해 주세요.",
+      "website": "https://blog.naver.com/daedeokgu/223953665825",
+      "sourceUrl": "https://blog.naver.com/daedeokgu/223953665825",
+      "sourceName": "대덕구 공식 블로그",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://blog.naver.com/daedeokgu/223953665825"
+      ],
+      "coordinateSource": {
+        "url": "https://blog.naver.com/daedeokgu/223953665825",
+        "method": "official-address-only",
+        "checkedAt": "2026-12-03",
+        "note": "공식 안내로 주소를 확인했으며 지도에 표시할 대표 좌표는 아직 확인하지 못했어요."
+      }
+    },
+    {
+      "id": "date-daejeon-nolraun-haru",
+      "name": "놀라운 하루",
+      "category": "cafe",
+      "region": "대전",
+      "city": "대덕구",
+      "address": "대전광역시 대덕구 한남로 61 지하1층 (오정동)",
+      "lat": null,
+      "lng": null,
+      "summary": "빨간 벽돌 건물 지하에 자리한 공유형 카페예요. 커피와 누룽지·구움과자를 즐기고, 같은 건물의 예술영화관과 함께 문화 나들이를 계획할 수 있어요.",
+      "tags": [
+        "공유공간",
+        "누룽지",
+        "예술영화"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "대중교통과 도보 경로는 지도에서 확인해 주세요.",
+      "parkingNote": "주차 가능 여부와 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "운영시간과 휴무일은 방문 전 공식 안내를 확인해 주세요.",
+      "website": "https://blog.naver.com/daedeokgu/223946315796",
+      "sourceUrl": "https://blog.naver.com/daedeokgu/223946315796",
+      "sourceName": "대덕구 공식 블로그",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://blog.naver.com/daedeokgu/223946315796"
+      ],
+      "coordinateSource": {
+        "url": "https://blog.naver.com/daedeokgu/223946315796",
+        "method": "official-address-only",
+        "checkedAt": "2026-12-03",
+        "note": "공식 안내로 주소를 확인했으며 지도에 표시할 대표 좌표는 아직 확인하지 못했어요."
+      }
+    },
+    {
+      "id": "date-daejeon-meon",
+      "name": "메온",
+      "category": "cafe",
+      "region": "대전",
+      "city": "대덕구",
+      "address": "대전광역시 대덕구 선비마을로 178 (법동)",
+      "lat": null,
+      "lng": null,
+      "summary": "계족산 자락에서 정원과 루프탑을 즐기는 베이커리 카페예요. 운영자가 직접 건축과 인테리어를 준비한 공간으로, 산책 전후에 쉬어가기 좋아요.",
+      "tags": [
+        "정원",
+        "루프탑",
+        "베이커리"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "대중교통과 도보 경로는 지도에서 확인해 주세요.",
+      "parkingNote": "주차 가능 여부와 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "운영시간과 휴무일은 방문 전 공식 안내를 확인해 주세요.",
+      "website": "https://www.instagram.com/cafe_meon_official/",
+      "sourceUrl": "https://www.daangn.com/kr/local-profile/%EB%A9%94%EC%98%A8-v5fd5pomnxa1/",
+      "sourceName": "메온 사업자 공식 안내(당근)",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://www.daangn.com/kr/local-profile/%EB%A9%94%EC%98%A8-v5fd5pomnxa1/",
+        "https://www.instagram.com/cafe_meon_official/"
+      ],
+      "coordinateSource": {
+        "url": "https://www.daangn.com/kr/local-profile/%EB%A9%94%EC%98%A8-v5fd5pomnxa1/",
+        "method": "official-address-only",
+        "checkedAt": "2026-12-03",
+        "note": "공식 안내로 주소를 확인했으며 지도에 표시할 대표 좌표는 아직 확인하지 못했어요."
+      }
+    },
+    {
+      "id": "date-daejeon-sanago-cafe",
+      "name": "카페사나고",
+      "category": "cafe",
+      "region": "대전",
+      "city": "중구",
+      "address": "대전광역시 중구 중교로 76 1층",
+      "lat": null,
+      "lng": null,
+      "summary": "3D펜 작가 사나고가 운영하는 테마 카페예요. 작가의 작업과 캐릭터를 담은 공간에서 커피를 마시며 중교로 나들이를 이어갈 수 있어요.",
+      "tags": [
+        "3D펜",
+        "작가카페",
+        "캐릭터"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "대중교통과 도보 경로는 지도에서 확인해 주세요.",
+      "parkingNote": "공식 인스타그램은 별도 주차공간이 없다고 안내해요. 주변 주차시설과 도보 경로를 미리 확인해 주세요.",
+      "parkingStatus": "unavailable",
+      "scheduleNote": "운영시간과 휴무일은 방문 전 공식 안내를 확인해 주세요.",
+      "website": "https://www.instagram.com/sanagocafe/",
+      "sourceUrl": "https://www.instagram.com/sanagocafe/",
+      "sourceName": "카페사나고 공식 인스타그램",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "verificationSources": [
+        "https://www.instagram.com/sanagocafe/",
+        "https://www.youtube.com/channel/UCd4FmcWIVdWAy0-Q8OJBloQ"
+      ],
+      "parkingSourceUrl": "https://www.instagram.com/sanagocafe/",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://www.instagram.com/sanagocafe/",
+        "method": "official-address-only",
+        "checkedAt": "2026-12-03",
+        "note": "공식 안내로 주소를 확인했으며 지도에 표시할 대표 좌표는 아직 확인하지 못했어요."
+      }
+    },
+    {
+      "id": "date-kto-0583f9b0",
+      "name": "소제예찬1927",
+      "category": "cafe",
+      "region": "대전",
+      "city": "동구",
+      "address": "대전광역시 동구 수향길 19 (소제동)",
+      "lat": 36.3368015242082,
+      "lng": 127.436706435144,
+      "summary": "1927년 철도 관사를 복원한 소제동 티 살롱이에요. 옛 대들보와 다다미룸을 살펴보며 차와 계절 다과를 함께 즐길 수 있어요.",
+      "tags": [
+        "철도관사",
+        "티페어링",
+        "공간재생"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "다다미룸은 정해진 시간에 소수 인원이 이용하는 공간이에요. 티 페어링·좌석 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "차와 다과 구성·티 페어링 요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "주소를 기준으로 대중교통과 보행 경로를 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에는 주차가 불가능한 것으로 나와 있어요. 주변 주차장과 접근 경로를 확인해 주세요.",
+      "parkingStatus": "unavailable",
+      "scheduleNote": "방문일의 운영시간·휴무와 주문 마감은 공식 안내에서 확인해 주세요.",
+      "website": "https://www.instagram.com/r_tea_collective",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0583f9b0-6fa8-4c62-9895-12f88e3c071e",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "photos": [],
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0583f9b0-6fa8-4c62-9895-12f88e3c071e",
+        "https://www.instagram.com/r_tea_collective"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0583f9b0-6fa8-4c62-9895-12f88e3c071e",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "0583f9b0-6fa8-4c62-9895-12f88e3c071e",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0583f9b0-6fa8-4c62-9895-12f88e3c071e",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-kto-ae4b7742",
+      "name": "여기소제",
+      "category": "cafe",
+      "region": "대전",
+      "city": "동구",
+      "address": "대전광역시 동구 대동천좌안5길 25 (소제동)",
+      "lat": 36.33446978928774,
+      "lng": 127.43804440338816,
+      "summary": "옛집을 고쳐 한옥 분위기를 살린 소제동 카페예요. 식물과 나무 가구가 있는 공간에서 쉬고 꿈돌이 등 대전 기념품도 구경할 수 있어요.",
+      "tags": [
+        "한옥카페",
+        "공간재생",
+        "대전굿즈"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장 안내에서 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "주소를 기준으로 대중교통과 보행 경로를 확인해 주세요.",
+      "parkingNote": "공식 관광 안내상 주차가 가능해요. 요금·규모와 당일 이용 조건은 방문 전 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "방문일의 운영시간·휴무와 주문 마감은 공식 안내에서 확인해 주세요.",
+      "website": "https://www.instagram.com/here.soje/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ae4b7742-3a23-4590-9288-4c178016e0bf",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "photos": [],
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ae4b7742-3a23-4590-9288-4c178016e0bf",
+        "https://www.instagram.com/here.soje/"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ae4b7742-3a23-4590-9288-4c178016e0bf",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "ae4b7742-3a23-4590-9288-4c178016e0bf",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ae4b7742-3a23-4590-9288-4c178016e0bf",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-kto-34b2cca4",
+      "name": "꿈틀",
+      "category": "cafe",
+      "region": "대전",
+      "city": "동구",
+      "address": "대전광역시 동구 중앙로203번길 5 (중동), 꿈돌이하우스 7층",
+      "lat": 36.3310587747271,
+      "lng": 127.431448296195,
+      "summary": "꿈돌이하우스 7층에서 전통차와 꿈돌이 모양 호두과자를 즐기는 카페예요. 같은 건물 6층에는 한방 족욕 체험 공간이 있어요.",
+      "tags": [
+        "족욕체험",
+        "전통차",
+        "꿈돌이"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "카페 좌석과 족욕 체험의 예약·이용 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "음료·디저트와 족욕 체험 요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "꿈돌이하우스 7층 카페이며 6층은 족욕 체험장, 5층은 전시판매장이에요.",
+      "parkingNote": "공식 관광 안내에는 주차가 불가능한 것으로 나와 있어요. 주변 주차장과 접근 경로를 확인해 주세요.",
+      "parkingStatus": "unavailable",
+      "scheduleNote": "방문일의 운영시간·휴무와 주문 마감은 공식 안내에서 확인해 주세요.",
+      "website": "https://www.instagram.com/kumteul_cafe",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=34b2cca4-6656-45c8-b70b-50faa1f8319a",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "photos": [],
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=34b2cca4-6656-45c8-b70b-50faa1f8319a",
+        "https://www.instagram.com/kumteul_cafe"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=34b2cca4-6656-45c8-b70b-50faa1f8319a",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "34b2cca4-6656-45c8-b70b-50faa1f8319a",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=34b2cca4-6656-45c8-b70b-50faa1f8319a",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-kto-0c25ff1c",
+      "name": "라끄블루",
+      "category": "cafe",
+      "region": "대전",
+      "city": "동구",
+      "address": "대전광역시 동구 회남로275번길 161 (신하동)",
+      "lat": 36.37521970985688,
+      "lng": 127.50357569114699,
+      "summary": "대청호를 바라보며 커피와 브런치를 즐기는 신하동 카페예요. 실내 창가뿐 아니라 야외 좌석과 루프탑에서 풍경을 볼 수 있어요.",
+      "tags": [
+        "호수전망",
+        "루프탑",
+        "브런치"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장 안내에서 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "주소를 기준으로 대중교통과 보행 경로를 확인해 주세요.",
+      "parkingNote": "공식 관광 안내상 주차가 가능해요. 요금·규모와 당일 이용 조건은 방문 전 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "방문일의 운영시간·휴무와 주문 마감은 공식 안내에서 확인해 주세요.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0c25ff1c-909e-431d-98c5-d877e86bd2a1",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0c25ff1c-909e-431d-98c5-d877e86bd2a1",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "photos": [],
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0c25ff1c-909e-431d-98c5-d877e86bd2a1"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0c25ff1c-909e-431d-98c5-d877e86bd2a1",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "0c25ff1c-909e-431d-98c5-d877e86bd2a1",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0c25ff1c-909e-431d-98c5-d877e86bd2a1",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-kto-dc330e00",
+      "name": "샤를몽탁",
+      "category": "cafe",
+      "region": "대전",
+      "city": "동구",
+      "address": "대전광역시 동구 회남로 162-27 (신하동)",
+      "lat": 36.3613577716913,
+      "lng": 127.501563011142,
+      "summary": "대청호 드라이브길에서 들르기 좋은 신하동 카페예요. 야외 테라스와 액자처럼 열린 벽면 너머로 계절 풍경을 감상할 수 있어요.",
+      "tags": [
+        "테라스",
+        "풍경사진",
+        "대청호"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장 안내에서 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "주소를 기준으로 대중교통과 보행 경로를 확인해 주세요.",
+      "parkingNote": "공식 관광 안내상 주차가 가능해요. 요금·규모와 당일 이용 조건은 방문 전 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "방문일의 운영시간·휴무와 주문 마감은 공식 안내에서 확인해 주세요.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dc330e00-8b94-472b-86a0-542cbea521bb",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dc330e00-8b94-472b-86a0-542cbea521bb",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "photos": [],
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dc330e00-8b94-472b-86a0-542cbea521bb",
+        "https://www.hyundailivart.co.kr/community/magazine/B200024855?sortBy=cncnCnt&typeCd="
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dc330e00-8b94-472b-86a0-542cbea521bb",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "dc330e00-8b94-472b-86a0-542cbea521bb",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dc330e00-8b94-472b-86a0-542cbea521bb",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-kto-4c5d0b66",
+      "name": "산1번지 타로카페",
+      "category": "cafe",
+      "region": "대전",
+      "city": "동구",
+      "address": "대전광역시 동구 동대전로110번길 168-16",
+      "lat": 36.3310521855091,
+      "lng": 127.451932481866,
+      "summary": "대동하늘공원 쪽 언덕에서 대전 시내를 내려다보는 루프탑 카페예요. 테라스에서 노을과 야경을 보고, 별도로 타로도 즐길 수 있어요.",
+      "tags": [
+        "도심전망",
+        "루프탑",
+        "타로"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "카페 좌석과 타로 이용·예약 조건은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료 가격과 타로 이용 요금은 매장 안내에서 확인해 주세요.",
+      "accessNote": "주소를 기준으로 대중교통과 보행 경로를 확인해 주세요.",
+      "parkingNote": "공식 관광 안내상 주차가 가능해요. 요금·규모와 당일 이용 조건은 방문 전 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영시간과 타로 이용 조건은 방문 전 확인해 주세요. 공식 관광 안내상 밤 10시 이후에는 미성년자 출입이 제한돼요.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4c5d0b66-6237-4c19-97b6-51b1948105f7",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4c5d0b66-6237-4c19-97b6-51b1948105f7",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "photos": [],
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4c5d0b66-6237-4c19-97b6-51b1948105f7"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4c5d0b66-6237-4c19-97b6-51b1948105f7",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "4c5d0b66-6237-4c19-97b6-51b1948105f7",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4c5d0b66-6237-4c19-97b6-51b1948105f7",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-daejeon-champspace-soje",
+      "name": "챔프스페이스 소제 본점",
+      "category": "cafe",
+      "region": "대전",
+      "city": "동구",
+      "address": "대전광역시 동구 수향길 97, 1층 (소제동)",
+      "lat": null,
+      "lng": null,
+      "summary": "로스터리와 베이커리를 함께 운영하는 소제동 본점이에요. 직접 볶는 커피와 디저트를 맛보며 원두와 커피 굿즈도 살펴볼 수 있어요.",
+      "tags": [
+        "로스터리",
+        "베이커리",
+        "커피굿즈"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장 안내에서 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "주소를 기준으로 대중교통과 보행 경로를 확인해 주세요.",
+      "parkingNote": "주차 가능 여부와 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "방문일의 운영시간·휴무와 주문 마감은 공식 안내에서 확인해 주세요.",
+      "website": "https://www.instagram.com/cscr.official",
+      "sourceUrl": "https://champspace.kr/about",
+      "sourceName": "챔프스페이스 공식 홈페이지",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "photos": [],
+      "verificationSources": [
+        "https://champspace.kr/about",
+        "https://www.instagram.com/cscr.official"
+      ]
+    },
+    {
+      "id": "date-daejeon-gyeonwoojae",
+      "name": "견우재",
+      "category": "cafe",
+      "region": "대전",
+      "city": "동구",
+      "address": "대전광역시 동구 대동천좌안5길 19",
+      "lat": null,
+      "lng": null,
+      "summary": "한옥과 마당을 활용한 반려견 동반 카페예요. 보호자를 위한 음료·디저트와 반려견 전용 식당, 야외 운동장이 함께 있어요.",
+      "tags": [
+        "한옥카페",
+        "반려견동반",
+        "마당"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "반려견 동반 조건과 운동장 이용 규정은 방문 전 매장 안내에서 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "주소를 기준으로 대중교통과 보행 경로를 확인해 주세요.",
+      "parkingNote": "주차 가능 여부와 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "방문일의 운영시간·휴무와 주문 마감은 공식 안내에서 확인해 주세요.",
+      "website": "https://daejeontour.co.kr/month_djt/17",
+      "sourceUrl": "https://daejeontour.co.kr/month_djt/17",
+      "sourceName": "대전광역시 대전관광",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "photos": [],
+      "verificationSources": [
+        "https://daejeontour.co.kr/month_djt/17"
+      ]
+    },
+    {
+      "id": "date-daejeon-cafe-haso",
+      "name": "카페 하소",
+      "category": "cafe",
+      "region": "대전",
+      "city": "동구",
+      "address": "대전광역시 동구 산내로 257",
+      "lat": null,
+      "lng": null,
+      "summary": "만인산 근처에서 창밖 자연 풍경을 바라보는 베이커리 카페예요. 흰색과 나무색으로 꾸민 공간에서 커피와 빵을 곁들일 수 있어요.",
+      "tags": [
+        "자연전망",
+        "베이커리",
+        "만인산"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장 안내에서 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "주소를 기준으로 대중교통과 보행 경로를 확인해 주세요.",
+      "parkingNote": "주차 가능 여부와 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "방문일의 운영시간·휴무와 주문 마감은 공식 안내에서 확인해 주세요.",
+      "website": "https://daejeontour.co.kr/find_djt/13",
+      "sourceUrl": "https://daejeontour.co.kr/find_djt/13",
+      "sourceName": "대전광역시 대전관광",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "photos": [],
+      "verificationSources": [
+        "https://daejeontour.co.kr/find_djt/13"
+      ]
+    },
+    {
+      "id": "date-daejeon-herbhyanggi",
+      "name": "허브향기 아로마 족욕카페",
+      "category": "cafe",
+      "region": "대전",
+      "city": "동구",
+      "address": "대전광역시 동구 산내로 292",
+      "lat": null,
+      "lng": null,
+      "summary": "허브향기 안에서 차와 아로마 족욕을 함께 즐기는 카페예요. 허브 상점 등도 있는 공간으로 산내로 나들이 중 쉬어가기 좋아요.",
+      "tags": [
+        "족욕체험",
+        "허브차",
+        "아로마"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "족욕 체험의 예약·이용 가능 시간은 방문 전 매장 안내에서 확인해 주세요.",
+      "priceNote": "차와 족욕 체험의 구성·요금은 매장 안내에서 확인해 주세요.",
+      "accessNote": "주소를 기준으로 대중교통과 보행 경로를 확인해 주세요.",
+      "parkingNote": "주차 가능 여부와 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "방문일의 운영시간·휴무와 주문 마감은 공식 안내에서 확인해 주세요.",
+      "website": "https://daejeontour.co.kr/find_djt/13",
+      "sourceUrl": "https://daejeontour.co.kr/find_djt/13",
+      "sourceName": "대전광역시 대전관광",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "photos": [],
+      "verificationSources": [
+        "https://daejeontour.co.kr/find_djt/13"
+      ]
+    },
+    {
+      "id": "date-daejeon-jeongdong-moonhwasa",
+      "name": "정동문화사",
+      "category": "cafe",
+      "region": "대전",
+      "city": "동구",
+      "address": "대전광역시 동구 창조2길 11",
+      "lat": null,
+      "lng": null,
+      "summary": "철공소 거리의 옛 공장을 고친 베이커리 카페예요. 높은 천장과 전시된 제빵 도구를 둘러보며 까눌레·휘낭시에 같은 구움과자를 즐길 수 있어요.",
+      "tags": [
+        "공장카페",
+        "공간재생",
+        "구움과자"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장 안내에서 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "주소를 기준으로 대중교통과 보행 경로를 확인해 주세요.",
+      "parkingNote": "주차 가능 여부와 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "방문일의 운영시간·휴무와 주문 마감은 공식 안내에서 확인해 주세요.",
+      "website": "https://daejeontour.co.kr/month_djt/4",
+      "sourceUrl": "https://daejeontour.co.kr/month_djt/4",
+      "sourceName": "대전광역시 대전관광",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "photos": [],
+      "verificationSources": [
+        "https://daejeontour.co.kr/month_djt/4"
+      ]
+    },
+    {
+      "id": "date-daejeon-bbang-hanmogeum",
+      "name": "빵한모금",
+      "category": "cafe",
+      "region": "대전",
+      "city": "동구",
+      "address": "대전광역시 동구 백룡로5번길 59",
+      "lat": null,
+      "lng": null,
+      "summary": "자양동에서 파이와 페이스트리, 식사빵을 선보이는 베이커리 카페예요. 매장 안 테이블에서 에그파이·미트파이와 커피를 함께 즐길 수 있어요.",
+      "tags": [
+        "파이",
+        "베이커리",
+        "동네카페"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장 안내에서 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "주소를 기준으로 대중교통과 보행 경로를 확인해 주세요.",
+      "parkingNote": "주차 가능 여부와 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "방문일의 운영시간·휴무와 주문 마감은 공식 안내에서 확인해 주세요.",
+      "website": "https://instagram.com/piegarden",
+      "sourceUrl": "https://daejeontour.co.kr/month_djt/3",
+      "sourceName": "대전광역시 대전관광",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "photos": [],
+      "verificationSources": [
+        "https://daejeontour.co.kr/month_djt/3",
+        "https://linktr.ee/piegarden89",
+        "https://instagram.com/piegarden"
+      ]
+    },
+    {
+      "id": "date-daejeon-meomuldaga",
+      "name": "머물다가게",
+      "category": "cafe",
+      "region": "대전",
+      "city": "동구",
+      "address": "대전광역시 동구 동대전로154번길 39, 2층",
+      "lat": null,
+      "lng": null,
+      "summary": "옛 주택을 고친 자양동의 책방 겸 북카페예요. 대전 작가와 지역 이야기를 담은 책을 고르고 커피와 로컬 굿즈를 함께 즐길 수 있어요.",
+      "tags": [
+        "북카페",
+        "공간재생",
+        "로컬굿즈"
+      ],
+      "indoor": true,
+      "reservation": "walk-in",
+      "bookingNote": "2층 북카페는 일반 방문 공간이에요. 1층 머물곳과 문화 프로그램은 별도 예약 조건을 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "2층은 북카페이고 1층의 머물곳은 별도 예약제 모임 공간이에요.",
+      "parkingNote": "주차 가능 여부와 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "방문일의 운영시간·휴무와 주문 마감은 공식 안내에서 확인해 주세요.",
+      "website": "https://blog.naver.com/mmdshop",
+      "sourceUrl": "https://daejeontour.co.kr/month_djt/19",
+      "sourceName": "대전광역시 대전관광",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "photos": [],
+      "verificationSources": [
+        "https://daejeontour.co.kr/month_djt/19",
+        "https://munjang.or.kr/facilities/detail.es?id=1263&mid=a70705000000&page=6",
+        "https://blog.naver.com/mmdshop"
+      ]
+    },
+    {
+      "id": "date-gonggan-taeri-daejeon",
+      "name": "공간태리",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 수통골로 9 (계산동)",
+      "lat": 36.34553551898306,
+      "lng": 127.29362691587907,
+      "summary": "수통골 입구에서 곡선 건축과 큰 창 너머 산자락을 함께 즐기는 카페예요. 층마다 다른 공간을 둘러보고 산책과 이어가기 좋아요.",
+      "tags": [
+        "독특한건축",
+        "수통골",
+        "산책연계"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에 주차 가능으로 안내돼 있어요. 요금과 당일 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://www.instagram.com/o.ganteri.official/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=44a64c6f-ddcd-4acf-ad58-511a95251126",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=44a64c6f-ddcd-4acf-ad58-511a95251126",
+        "https://www.instagram.com/o.ganteri.official/",
+        "https://access.visitkorea.or.kr/food/detail.do?cotId=ddd68907-80c1-446c-b730-ff5175cd13a4",
+        "https://www.daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3871&menuSeq=5935&pageIndex=1"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=44a64c6f-ddcd-4acf-ad58-511a95251126",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "44a64c6f-ddcd-4acf-ad58-511a95251126",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=44a64c6f-ddcd-4acf-ad58-511a95251126",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-morningtree-daejeon",
+      "name": "모닝트리",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 유성대로 641 (구암동)",
+      "lat": 36.35179625312619,
+      "lng": 127.32806842612757,
+      "summary": "호텔 라운지를 주제로 꾸민 구암동 로스터리 카페예요. 정원을 바라보며 직접 볶은 커피와 베이커리, 브런치를 즐길 수 있어요.",
+      "tags": [
+        "정원",
+        "로스터리",
+        "라운지"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에 주차 가능으로 안내돼 있어요. 요금과 당일 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://www.morningtree.co.kr/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1dd091cf-40b5-4cc3-b6a9-8b6033a6c325",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1dd091cf-40b5-4cc3-b6a9-8b6033a6c325",
+        "https://www.morningtree.co.kr/",
+        "https://www.morningtree.co.kr/52",
+        "https://www.instagram.com/morningtree.cafe"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1dd091cf-40b5-4cc3-b6a9-8b6033a6c325",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "1dd091cf-40b5-4cc3-b6a9-8b6033a6c325",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1dd091cf-40b5-4cc3-b6a9-8b6033a6c325",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-yuram-coffee-daejeon",
+      "name": "유람 커피로스터스",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 도안대로 553-1 (봉명동)",
+      "lat": 36.34954989519523,
+      "lng": 127.33973499730776,
+      "summary": "봉명동에서 잔디 마당과 야외 좌석을 만나는 로스터리 카페예요. 취향에 따라 커피를 고르고 샌드위치와 함께 쉬어갈 수 있어요.",
+      "tags": [
+        "잔디마당",
+        "로스터리",
+        "야외좌석"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에 주차 가능으로 안내돼 있어요. 요금과 당일 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://instagram.com/cafe_yuram",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4799e909-7c45-4985-bbb3-854296b86b95",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4799e909-7c45-4985-bbb3-854296b86b95",
+        "https://instagram.com/cafe_yuram"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4799e909-7c45-4985-bbb3-854296b86b95",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "4799e909-7c45-4985-bbb3-854296b86b95",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4799e909-7c45-4985-bbb3-854296b86b95",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-season-of-tea-daejeon",
+      "name": "차의계절",
+      "category": "cafe",
+      "region": "대전",
+      "city": "서구",
+      "address": "대전광역시 서구 계룡로342번길 170 1층",
+      "lat": 36.3463099321871,
+      "lng": 127.366448580947,
+      "summary": "계절에 맞춘 차와 다식을 내는 티룸이에요. 찻잔과 소품을 둘러보고 오리엔탈 애프터눈티나 차 수업을 알아볼 수 있어요.",
+      "tags": [
+        "티룸",
+        "애프터눈티",
+        "계절다과"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "애프터눈티와 차 수업의 예약 방식·가능 날짜는 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "서구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "전용 주차장과 주차요금은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://www.instagram.com/the_season_of_tea/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e56eb20c-87dd-47c6-81c7-680331bf2f9f",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e56eb20c-87dd-47c6-81c7-680331bf2f9f",
+        "https://www.instagram.com/the_season_of_tea/"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e56eb20c-87dd-47c6-81c7-680331bf2f9f",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "e56eb20c-87dd-47c6-81c7-680331bf2f9f",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      }
+    },
+    {
+      "id": "date-joeuncha-daejeon",
+      "name": "조은차마시는사람들",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 원신흥남로42번길 19-22 (원신흥동)",
+      "lat": 36.33699958578936,
+      "lng": 127.33954458085249,
+      "summary": "말차팥빙수와 다양한 밀크티를 즐기는 원신흥동 차 카페예요. 보이차나 전홍 등 차 종류를 비교하며 취향을 찾아볼 수 있어요.",
+      "tags": [
+        "차카페",
+        "말차빙수",
+        "밀크티"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "전용 주차장과 주차요금은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://smartstore.naver.com/joeuncha",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=33a4e370-fdc1-410e-abbb-780be6f5f286",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=33a4e370-fdc1-410e-abbb-780be6f5f286",
+        "https://smartstore.naver.com/joeuncha"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=33a4e370-fdc1-410e-abbb-780be6f5f286",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "33a4e370-fdc1-410e-abbb-780be6f5f286",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      }
+    },
+    {
+      "id": "date-gom-espresso-main-daejeon",
+      "name": "곰에스프레소본점",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 봉명서로 15 (봉명동)",
+      "lat": 36.34371145210913,
+      "lng": 127.3413497277299,
+      "summary": "2008년 대전에서 시작한 로스터리의 봉명 본점이에요. 직접 볶은 원두로 만든 커피와 대전토박이 라떼를 맛볼 수 있어요.",
+      "tags": [
+        "지역로스터리",
+        "에스프레소",
+        "대전토박이라떼"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에는 주차 불가로 안내돼 있어요. 주변 주차장 이용 조건을 따로 확인해 주세요.",
+      "parkingStatus": "unavailable",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://www.gomespresso.com/22",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bbf146f5-cd28-4f3f-a3c3-3cd0b92af054",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bbf146f5-cd28-4f3f-a3c3-3cd0b92af054",
+        "https://www.instagram.com/gomespresso/",
+        "https://www.gomespresso.com/22"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bbf146f5-cd28-4f3f-a3c3-3cd0b92af054",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "bbf146f5-cd28-4f3f-a3c3-3cd0b92af054",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bbf146f5-cd28-4f3f-a3c3-3cd0b92af054",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-patisserie-sosin-daejeon",
+      "name": "파티세리소신",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 농대로15번길 7 (궁동)",
+      "lat": 36.36163851777109,
+      "lng": 127.35267552758256,
+      "summary": "궁동에서 까눌레와 휘낭시에 등 구움과자를 고르는 디저트 카페예요. 크림 라떼와 과자를 곁들여 실내에서 대화를 나눌 수 있어요.",
+      "tags": [
+        "구움과자",
+        "까눌레",
+        "디저트카페"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "전용 주차장과 주차요금은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://www.instagram.com/patisserie_sosin/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bf5313d4-83b7-4579-a326-a9420770d86a",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bf5313d4-83b7-4579-a326-a9420770d86a",
+        "https://www.instagram.com/patisserie_sosin/"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bf5313d4-83b7-4579-a326-a9420770d86a",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "bf5313d4-83b7-4579-a326-a9420770d86a",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      }
+    },
+    {
+      "id": "date-yeon-seonheum-bakery-daejeon",
+      "name": "연선흠베이커리카페",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 지족로148번길 39-23 (지족동)",
+      "lat": 36.378590300657336,
+      "lng": 127.30534396911634,
+      "summary": "제과기능장이 운영하는 지족동 베이커리 카페예요. 고구마 브리오쉬와 다양한 빵을 고른 뒤 넓은 2층 좌석에서 커피를 곁들일 수 있어요.",
+      "tags": [
+        "지역베이커리",
+        "고구마브리오쉬",
+        "실내카페"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에 주차 가능으로 안내돼 있어요. 요금과 당일 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://www.instagram.com/yshbakery/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c892dfa4-44c2-4dec-9da2-9176284b26f7",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c892dfa4-44c2-4dec-9da2-9176284b26f7",
+        "https://www.instagram.com/yshbakery/",
+        "https://daejeontour.co.kr/month_djt/4"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c892dfa4-44c2-4dec-9da2-9176284b26f7",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "c892dfa4-44c2-4dec-9da2-9176284b26f7",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c892dfa4-44c2-4dec-9da2-9176284b26f7",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-que-de-pain-daejeon",
+      "name": "꾸드뱅",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 지족동로 146 (지족동)",
+      "lat": 36.3867621819072,
+      "lng": 127.30874836527852,
+      "summary": "2015년 대전에서 출발한 베이커리의 지족동 매장이에요. 에그타르트와 계절 과일 케이크, 샌드위치를 커피와 함께 즐길 수 있어요.",
+      "tags": [
+        "지역베이커리",
+        "에그타르트",
+        "계절케이크"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에 주차 가능으로 안내돼 있어요. 요금과 당일 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://www.instagram.com/que_de_pain/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=afb70ed3-6ff4-4c19-9344-310f54dd75bc",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=afb70ed3-6ff4-4c19-9344-310f54dd75bc",
+        "https://www.instagram.com/que_de_pain/",
+        "https://daejeontour.co.kr/month_djt/4"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=afb70ed3-6ff4-4c19-9344-310f54dd75bc",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "afb70ed3-6ff4-4c19-9344-310f54dd75bc",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=afb70ed3-6ff4-4c19-9344-310f54dd75bc",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-white-desk-daejeon",
+      "name": "하얀책상",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 원신흥로55번길 66-23 (원신흥동)",
+      "lat": 36.339044730327316,
+      "lng": 127.34414554072592,
+      "summary": "감각적인 실내를 갖춘 원신흥동 카페예요. 크로플이나 카이막을 음료와 곁들이며 공간을 둘러보고 쉬어갈 수 있어요.",
+      "tags": [
+        "카이막",
+        "크로플",
+        "공간디자인"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에 주차 가능으로 안내돼 있어요. 요금과 당일 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://www.instagram.com/white_desk_doan/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f4731440-a524-484f-89ba-07e0454ae65b",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f4731440-a524-484f-89ba-07e0454ae65b",
+        "https://www.instagram.com/white_desk_doan/"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f4731440-a524-484f-89ba-07e0454ae65b",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "f4731440-a524-484f-89ba-07e0454ae65b",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f4731440-a524-484f-89ba-07e0454ae65b",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-cornerstone-h-daejeon",
+      "name": "코너스톤에이치(cornerstone H)",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 가정로 310-14 (도룡동)",
+      "lat": 36.38485884286952,
+      "lng": 127.37705094091963,
+      "summary": "도룡동의 아늑한 공간에서 일본풍 커피 메뉴를 만나는 카페예요. 오레그랏세나 비엔나커피를 크림브륄레와 함께 즐길 수 있어요.",
+      "tags": [
+        "오레그랏세",
+        "비엔나커피",
+        "디저트페어링"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "전용 주차장과 주차요금은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7cc1289f-e287-4840-a351-49926280d4f9",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7cc1289f-e287-4840-a351-49926280d4f9",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7cc1289f-e287-4840-a351-49926280d4f9"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7cc1289f-e287-4840-a351-49926280d4f9",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "7cc1289f-e287-4840-a351-49926280d4f9",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      }
+    },
+    {
+      "id": "date-hower-coffee-daejeon",
+      "name": "하우어커피",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 대학로75번길 17 (궁동)",
+      "lat": 36.359979527042356,
+      "lng": 127.34262489626019,
+      "summary": "궁동 건물 2층에서 바깥 풍경을 보며 머무는 디저트 카페예요. 로투스 크림을 얹은 라떼와 브라운치즈 크로플을 맛볼 수 있어요.",
+      "tags": [
+        "로투스라떼",
+        "브라운치즈크로플",
+        "창가"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "전용 주차장과 주차요금은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://www.instagram.com/hower_coffee/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=407cc286-8bbb-4487-bb11-8dec23ee339a",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=407cc286-8bbb-4487-bb11-8dec23ee339a",
+        "https://www.instagram.com/hower_coffee/"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=407cc286-8bbb-4487-bb11-8dec23ee339a",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "407cc286-8bbb-4487-bb11-8dec23ee339a",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      }
+    },
+    {
+      "id": "date-coffeega-daejeon",
+      "name": "커피가",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 엑스포로539번길 223 (탑립동)",
+      "lat": 36.40940701855836,
+      "lng": 127.39509836596059,
+      "summary": "탑립동의 자연과 어우러진 카페예요. 아이스크림과 크럼블을 더한 라떼를 비롯해 커피와 차를 즐기며 쉬어갈 수 있어요.",
+      "tags": [
+        "자연풍경",
+        "크럼블라떼",
+        "실내카페"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에 주차 가능으로 안내돼 있어요. 요금과 당일 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5666e6a0-8deb-4941-b8d6-2860f1cff66e",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5666e6a0-8deb-4941-b8d6-2860f1cff66e",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5666e6a0-8deb-4941-b8d6-2860f1cff66e"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5666e6a0-8deb-4941-b8d6-2860f1cff66e",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "5666e6a0-8deb-4941-b8d6-2860f1cff66e",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5666e6a0-8deb-4941-b8d6-2860f1cff66e",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-tamnip-coffee-daejeon",
+      "name": "탑립커피",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 엑스포로 600 (탑립동)",
+      "lat": 36.40843604456047,
+      "lng": 127.40278221378622,
+      "summary": "탑립동에서 브런치와 개성 있는 커피를 함께 즐기는 카페예요. 프렌치토스트와 탑립토피 등 메뉴를 고르며 여유롭게 머물 수 있어요.",
+      "tags": [
+        "브런치카페",
+        "프렌치토스트",
+        "탑립토피"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에 주차 가능으로 안내돼 있어요. 요금과 당일 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://www.instagram.com/tamnip_coffee",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f8fdaae5-7a1e-4c79-a865-6efb4bb12583",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f8fdaae5-7a1e-4c79-a865-6efb4bb12583",
+        "https://www.instagram.com/tamnip_coffee"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f8fdaae5-7a1e-4c79-a865-6efb4bb12583",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "f8fdaae5-7a1e-4c79-a865-6efb4bb12583",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f8fdaae5-7a1e-4c79-a865-6efb4bb12583",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-il-inching-daejeon",
+      "name": "일인칭",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 원신흥남로42번길 11-10 (원신흥동)",
+      "lat": 36.336534729843684,
+      "lng": 127.33909624476975,
+      "summary": "폭신한 수플레와 직접 담근 딸기청 우유를 맛보는 원신흥동 카페예요. 차분한 실내에서 디저트를 나누며 쉬어갈 수 있어요.",
+      "tags": [
+        "수플레",
+        "수제딸기우유",
+        "디저트카페"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에 주차 가능으로 안내돼 있어요. 요금과 당일 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://instagram.com/cafe1inching",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03ce261a-d290-434d-ad2a-f5a29c940199",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03ce261a-d290-434d-ad2a-f5a29c940199",
+        "https://instagram.com/cafe1inching"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03ce261a-d290-434d-ad2a-f5a29c940199",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "03ce261a-d290-434d-ad2a-f5a29c940199",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03ce261a-d290-434d-ad2a-f5a29c940199",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-grace538-daejeon",
+      "name": "그레이스538",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 원신흥남로42번길 19-35 (원신흥동)",
+      "lat": 36.337784913646765,
+      "lng": 127.33924646610218,
+      "summary": "팥과 말차, 흑임자를 활용한 빙수를 즐기는 원신흥동 디저트 카페예요. 다양한 음료와 빙수를 나누며 실내에서 쉬어갈 수 있어요.",
+      "tags": [
+        "빙수",
+        "흑임자",
+        "디저트카페"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에 주차 가능으로 안내돼 있어요. 요금과 당일 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://www.instagram.com/cafe.grace538",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5a9cba64-b2a7-4289-92f5-811e16b8c5d6",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5a9cba64-b2a7-4289-92f5-811e16b8c5d6",
+        "https://www.instagram.com/cafe.grace538"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5a9cba64-b2a7-4289-92f5-811e16b8c5d6",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "5a9cba64-b2a7-4289-92f5-811e16b8c5d6",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5a9cba64-b2a7-4289-92f5-811e16b8c5d6",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-dongkyung-coffee-daejeon",
+      "name": "동경커피",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 원신흥남로11번길 32-6 (원신흥동)",
+      "lat": 36.333806285091356,
+      "lng": 127.3363732891015,
+      "summary": "이국적인 외관의 원신흥동 카페예요. 공주밤과 초당옥수수를 활용한 음료, 잠봉뵈르 샌드위치 등 개성 있는 메뉴를 만날 수 있어요.",
+      "tags": [
+        "공주밤라떼",
+        "초당옥수수커피",
+        "이국적공간"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에 주차 가능으로 안내돼 있어요. 요금과 당일 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://www.instagram.com/dongkyungcoffee",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=73e849f9-63c7-449f-977b-44606bb50467",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=73e849f9-63c7-449f-977b-44606bb50467",
+        "https://www.instagram.com/dongkyungcoffee"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=73e849f9-63c7-449f-977b-44606bb50467",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "73e849f9-63c7-449f-977b-44606bb50467",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=73e849f9-63c7-449f-977b-44606bb50467",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-mild-brewers-daejeon",
+      "name": "마일드 브루어스",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 원신흥남로42번길 11-24 (원신흥동)",
+      "lat": 36.33719742311612,
+      "lng": 127.33909779965288,
+      "summary": "원신흥동에서 원두 취향을 골라보는 스페셜티 커피 전문점이에요. 핸드드립이나 콜드브루에 티라미수와 버터바를 곁들일 수 있어요.",
+      "tags": [
+        "스페셜티",
+        "핸드드립",
+        "원두선택"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에는 주차 불가로 안내돼 있어요. 주변 주차장 이용 조건을 따로 확인해 주세요.",
+      "parkingStatus": "unavailable",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://www.instagram.com/mild_brewers",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e7ff95e8-5a87-41c7-8dd0-bcec51f9a34e",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e7ff95e8-5a87-41c7-8dd0-bcec51f9a34e",
+        "https://www.instagram.com/mild_brewers"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e7ff95e8-5a87-41c7-8dd0-bcec51f9a34e",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "e7ff95e8-5a87-41c7-8dd0-bcec51f9a34e",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e7ff95e8-5a87-41c7-8dd0-bcec51f9a34e",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-babettes-feast-daejeon",
+      "name": "바베트의 만찬",
+      "category": "cafe",
+      "region": "대전",
+      "city": "서구",
+      "address": "대전광역시 서구 계룡로367번길 106 101호",
+      "lat": null,
+      "lng": null,
+      "summary": "책을 고르고 핸드드립 커피를 마시는 갈마동 북카페예요. 독서모임도 열리는 동네 책방에서 느긋하게 머물 수 있어요.",
+      "tags": [
+        "북카페",
+        "독립서점",
+        "핸드드립"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "서구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "전용 주차장과 주차요금은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://www.instagram.com/babette_bookstore/",
+      "sourceUrl": "https://daejeontour.co.kr/month_djt/19",
+      "sourceName": "대전광역시 대전관광",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://daejeontour.co.kr/month_djt/19",
+        "https://www.instagram.com/babette_bookstore/"
+      ]
+    },
+    {
+      "id": "date-joyful-coffee-books-daejeon",
+      "name": "즐거운커피×한쪽가게",
+      "category": "cafe",
+      "region": "대전",
+      "city": "서구",
+      "address": "대전광역시 서구 신갈마로181번길 24-23",
+      "lat": null,
+      "lng": null,
+      "summary": "카페 한쪽에 독립서점이 자리한 갈마동 공간이에요. 책방지기의 추천 메모를 살펴보고 커피와 독서를 함께 즐길 수 있어요.",
+      "tags": [
+        "북카페",
+        "독립서점",
+        "동네카페"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약과 단체 이용은 방문 전 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "서구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "전용 주차장과 주차요금은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://www.instagram.com/joyfulcoffee_andbooks/",
+      "sourceUrl": "https://daejeontour.co.kr/month_djt/19",
+      "sourceName": "대전광역시 대전관광",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://daejeontour.co.kr/month_djt/19",
+        "https://www.instagram.com/joyfulcoffee_andbooks/",
+        "https://cncitymaum.org/culture-life/?board_name=cncity_cnl&category1=BOOK+CURATOR&order_by=fn_pid&order_type=desc&vid=95"
+      ]
+    },
+    {
+      "id": "date-samyoso-daejeon",
+      "name": "삼요소",
+      "category": "cafe",
+      "region": "대전",
+      "city": "서구",
+      "address": "대전광역시 서구 갈마역로 1 2층",
+      "lat": null,
+      "lng": null,
+      "summary": "서점과 카페 라운지가 결합한 무인 독서 공간이에요. 사전 예약 후 책과 보드게임을 즐기며 머물 수 있어요.",
+      "tags": [
+        "북카페",
+        "무인서점",
+        "보드게임"
+      ],
+      "indoor": true,
+      "reservation": "required",
+      "bookingNote": "사전 예약 후 이용하는 무인 서점·카페 라운지예요. 이용권과 입장 방법을 예약 전에 확인해 주세요.",
+      "priceNote": "공간 이용권 가격과 포함 서비스는 예약 안내에서 확인해 주세요.",
+      "accessNote": "서구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "전용 주차장과 주차요금은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://www.instagram.com/samyoso3/",
+      "sourceUrl": "https://daejeontour.co.kr/month_djt/19",
+      "sourceName": "대전광역시 대전관광",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://daejeontour.co.kr/month_djt/19",
+        "https://www.instagram.com/samyoso3/"
+      ]
+    },
+    {
+      "id": "date-middleslow-gungdong-daejeon",
+      "name": "미들슬로우 커피하우스 궁동점",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 농대로15번길 3",
+      "lat": null,
+      "lng": null,
+      "summary": "호주식 커피와 크림 라떼를 만나는 궁동 카페예요. 반려견 동반이 가능한 공간에서 커피와 작은 디저트를 즐길 수 있어요.",
+      "tags": [
+        "호주식커피",
+        "크림라떼",
+        "반려견동반"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "반려견 동반은 동물등록 등 이용 조건을 매장에 확인해 주세요. 좌석 예약 여부도 함께 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "전용 주차장과 주차요금은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://daejeontour.co.kr/month_djt/17",
+      "sourceUrl": "https://daejeontour.co.kr/month_djt/17",
+      "sourceName": "대전광역시 대전관광",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://daejeontour.co.kr/month_djt/17"
+      ]
+    },
+    {
+      "id": "date-corner-deli-daejeon",
+      "name": "코너델리",
+      "category": "cafe",
+      "region": "대전",
+      "city": "서구",
+      "address": "대전광역시 서구 원도안로207번길 25-17",
+      "lat": null,
+      "lng": null,
+      "summary": "유럽의 작은 가게처럼 꾸민 도안동 브런치 카페예요. 직접 만든 잠봉과 파스트라미를 활용한 샌드위치를 커피와 곁들일 수 있어요.",
+      "tags": [
+        "유럽풍공간",
+        "브런치",
+        "수제샌드위치"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "반려견 실내 동반은 동물등록과 이동장·유모차 이용 등 조건을 매장에 확인해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "서구에 있어요. 이동 경로와 하차 지점은 지도에서 확인해 주세요.",
+      "parkingNote": "전용 주차장과 주차요금은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "방문일 영업시간과 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://daejeontour.co.kr/month_djt/17",
+      "sourceUrl": "https://daejeontour.co.kr/month_djt/17",
+      "sourceName": "대전광역시 대전관광",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "verificationSources": [
+        "https://daejeontour.co.kr/month_djt/17"
+      ]
     }
   ]
 }
