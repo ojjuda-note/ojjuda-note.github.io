@@ -392,6 +392,13 @@
         },
         "sourceLayout": "passed",
         "diffWhitespace": "passed"
+      },
+      "deployment": {
+        "status": "success",
+        "commit": "a51f0b2cc9f8fc2d08db889b1ca7596f5faed824",
+        "pullRequest": 1750,
+        "workflowRun": 47072864583,
+        "publicDataHashVerified": true
       }
     },
     {
@@ -472,6 +479,108 @@
       "visibleCounts": {
         "cafe": 27,
         "walk": 28,
+        "drive": 8,
+        "unique": 22
+      },
+      "validation": {
+        "catalog": "passed",
+        "crossCatalogExcluded": 2,
+        "dateGuideTests": {
+          "passed": 54,
+          "failed": 0
+        },
+        "sourceLayout": "passed",
+        "diffWhitespace": "passed"
+      }
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "one-hour-research-batch",
+      "batch": 5,
+      "reviewedAt": "2026-12-03T09:16:12.214507+00:00",
+      "result": "reviewed",
+      "scope": "테마 카페6곳과 가까운 산책9곳 추가, 기존 카페3곳의 운영·교통·접근성 보강",
+      "newPlaces": 6,
+      "newWalks": 9,
+      "newDrives": 0,
+      "updatedPlaces": 3,
+      "updatedWalks": 0,
+      "updatedDrives": 0,
+      "addedIds": [
+        "date-rully-coffee-gomo",
+        "date-sinki-cafe-yeongdo",
+        "date-dirty-trunk-paju",
+        "date-cheongsudang-bakery-ikseon",
+        "date-nakwon-station-ikseon",
+        "date-munsterdam-paju",
+        "official:sejong-gobok-park",
+        "official:jeju-beophwan-port",
+        "official:gyeongnam-hwagae-cherry-road",
+        "official:busan-jukdo-park",
+        "official:daegu-chimsan-park",
+        "official:busan-apec-naru",
+        "official:incheon-jayu-park",
+        "official:jeonbuk-wolmyeong-park",
+        "official:gyeongbuk-bomunjeong"
+      ],
+      "updatedIds": [
+        "date-choryang1941",
+        "date-joyang-textile",
+        "date-terarosa-gangneung-factory"
+      ],
+      "sources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2556c739-8213-4bc3-b304-65d629a4e6ed",
+        "https://rullycoffee.com/Aboutus",
+        "https://access.visitkorea.or.kr/food/detail.do?cotId=50312cbf-d3aa-4c70-9c33-4b3d1be62c2f",
+        "https://sinki.co.kr/?folder=brand&page=cafe",
+        "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=81",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e7772d46-d430-414b-be4a-95e0fc4284bb",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=938e6086-136e-4c11-a196-963c18969c89",
+        "https://glowseoul.co.kr/portfolio/cheongsudang-iksun",
+        "https://korean.visitseoul.net/hallyu/%EB%B7%B0%ED%8B%B0%ED%92%80-%EC%84%9C%EC%9A%B8%EC%9D%98-%EB%A9%8B%EA%B3%BC-%EB%A7%9B-10%EC%84%A0-%EC%B5%9C%EC%A2%85%EC%84%A0%EC%A0%95%EC%A7%80-%EC%86%8C%EA%B0%9C/40109",
+        "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?menuSn=211&vcontsId=175771",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7190eafb-6955-4233-9b36-003aa9dcb6b3",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03acfcb2-105e-425b-bc91-5c6bef309700",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=24dc8003-7616-4fcf-870d-0405e1a06543",
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000018406",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=956775f7-d0a1-4cb7-96ce-b2de24972f76",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=50b45ee7-6a08-4654-b573-2f39333fc609",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=3cea7722-38ae-457d-add4-8935b874620a",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3dddf332-eff0-430c-b7e0-461620e66a1b",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=84464309-da68-4ec6-93a7-a7aa6d880fdb",
+        "https://www.visitbusan.net/kr/index.do?menuCd=DOM_000000201001001000&uc_seq=362&lang_cd=ko",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0f67078d-c4b7-41e0-8eee-fb731976d379",
+        "https://itour.incheon.go.kr/ssst/ssst/detail.do?pgListMode=S&cotId=ITD21122815335882251",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5916e4d0-5fdf-4e21-9ee4-909457a204e9",
+        "https://www.gunsan.go.kr/tour/m2094/view/305373",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9c6cee2f-1b49-4b90-8b4c-0bce54fb7f0a",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=96166686-8e42-41c0-a9f0-a0d505c0643f",
+        "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=264",
+        "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609192780394",
+        "https://www.terarosa.com/store/detail/?id=2"
+      ],
+      "rejectedCandidates": [
+        {
+          "name": "피아노폭포·화도푸른물센터",
+          "reason": "운영기관이 현대화공사로 2027년4월까지 부대시설 미운영을 안내해 활성 후보에서 제외",
+          "sourceUrl": "https://www.ncuc.or.kr/main/1374"
+        },
+        {
+          "name": "아로마인드",
+          "reason": "운영자 현 주소와 관광자료의 과거 주소·좌표가 달라 새 위치 좌표 확인 전 보류"
+        }
+      ],
+      "notes": [
+        "신규12곳의 상세 도로명주소를 기존 맛집3119곳·축제889건과 별도 대조해 같은 도로·건물번호 후보 없음",
+        "고복자연공원·법환포구·십리벚꽃길·죽도공원·침산공원·APEC나루공원을 기존 카페·전시 주변 산책 선택지로 추가",
+        "직선거리와 보행시간을 구분하고 관광기관이 명시한 교통 접근시간만 기록",
+        "테라로사의 현 공식 안내를 재확인해 20시 마감으로 보강, 이전 안내와 차이도 표시",
+        "자유공원·월명공원·보문정을 기존 카페 주변 짧은 산책으로 추가, 진포해양테마공원은 축제 개최지 범위 중복 가능성으로 보류"
+      ],
+      "visibleTotal": 100,
+      "visibleCounts": {
+        "cafe": 33,
+        "walk": 37,
         "drive": 8,
         "unique": 22
       },

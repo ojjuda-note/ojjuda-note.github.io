@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-03",
-  "coverageNote": "17개 시도의 카페와 상설 전시·체험 공간 49곳을 공식 관광·운영기관 자료로 확인했어요. 기존 맛집·축제 등록 장소와 이름·지역·주소를 대조해 겹치는 곳은 제외했어요. 좌표는 공식 관광 안내의 대표 위치이며, 입구나 주차장 위치와 다를 수 있어요. 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
+  "coverageNote": "17개 시도의 카페와 상설 전시·체험 공간 55곳을 공식 관광·운영기관 자료로 확인했어요. 기존 맛집·축제 등록 장소와 이름·지역·주소를 대조해 겹치는 곳은 제외했어요. 좌표는 공식 관광 안내의 대표 위치이며, 입구나 주차장 위치와 다를 수 있어요. 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -82,9 +82,9 @@
       ],
       "indoor": true,
       "reservation": "unknown",
-      "bookingNote": "예약 가능 여부는 매장에 확인해 주세요.",
+      "bookingNote": "좌석 예약 가능 여부는 매장에 확인해 주세요. 부산시 관광 안내에는 10세 미만 출입 제한과 내부 사진 촬영 금지가 명시돼 있어요.",
       "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
-      "accessNote": "초량 언덕에 있어 방문 전 보행 경로를 확인해 주세요.",
+      "accessNote": "부산시 공식 관광 안내는 22·38·52·86·186번 버스의 금수사 정류장 하차를 안내해요. 초량 언덕에 있으니 하차 후 보행 경로와 현재 버스 운행을 확인해 주세요.",
       "parkingNote": "주차 가능. 요금과 이용 조건은 현장 안내를 확인해 주세요.",
       "parkingStatus": "available",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b9d52af2-5d17-49e6-a512-d6469f7dfc95",
@@ -94,7 +94,26 @@
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b9d52af2-5d17-49e6-a512-d6469f7dfc95",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceCheckedAt": "2026-12-03",
-      "status": "active"
+      "status": "active",
+      "transitAccess": [
+        {
+          "name": "금수사",
+          "type": "bus",
+          "lines": [
+            "22",
+            "38",
+            "52",
+            "86",
+            "186"
+          ],
+          "note": "부산시 관광 안내의 하차 정류장. 보행시간과 배차는 실제 길찾기에서 확인해 주세요.",
+          "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=264",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "verificationSources": [
+        "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=264"
+      ]
     },
     {
       "id": "date-heima-daegu",
@@ -146,7 +165,7 @@
       "reservation": "unknown",
       "bookingNote": "예약 가능 여부는 매장에 확인해 주세요.",
       "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
-      "accessNote": "",
+      "accessNote": "공식 인천관광 안내는 주출입구에 턱이 없어 휠체어 접근이 가능하고, 장애인 화장실과 의자식 테이블이 있다고 안내해요.",
       "parkingNote": "주차 가능. 요금과 이용 조건은 현장 안내를 확인해 주세요.",
       "parkingStatus": "available",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=16b4788c-2273-46ef-a7c2-71165084db46",
@@ -156,7 +175,10 @@
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=16b4788c-2273-46ef-a7c2-71165084db46",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceCheckedAt": "2026-12-03",
-      "status": "active"
+      "status": "active",
+      "verificationSources": [
+        "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609192780394"
+      ]
     },
     {
       "id": "date-raonsum-namyangju",
@@ -208,19 +230,32 @@
       "reservation": "unknown",
       "bookingNote": "예약 가능 여부는 매장에 확인해 주세요.",
       "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
-      "accessNote": "",
-      "parkingNote": "주차 가능, 주차요금 무료.",
+      "accessNote": "운영자 매장 안내는 강릉역·강릉 고속/시외버스터미널·신영극장 앞에서 101번 버스를 타고 학산 설래길 종점에 내리도록 안내해요. 배차와 마지막 보행 경로는 출발 전에 확인해 주세요.",
+      "parkingNote": "운영자 안내에 무료 전용 주차장이 있어요. 당일 빈자리와 이용 조건은 현장에서 확인해 주세요.",
       "parkingStatus": "available",
-      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9c449ce4-d145-483d-9545-6427b7707b53",
+      "parkingSourceUrl": "https://www.terarosa.com/store/detail/?id=2",
       "parkingSourceCheckedAt": "2026-12-03",
-      "scheduleNote": "09:00~19:00, 주문 마감 18:30. 연중무휴이며 공식 강릉본점 안내 기준이에요.",
-      "website": "http://www.terarosa.com",
+      "scheduleNote": "현재 운영자 매장 페이지는 매일 09:00~20:00, 마지막 주문 19:30으로 안내해요. 이전 공식 페이지와 마감시간이 달라 방문 전 확인해 주세요.",
+      "website": "https://www.terarosa.com/store/detail/?id=2",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9c449ce4-d145-483d-9545-6427b7707b53",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceCheckedAt": "2026-12-03",
       "status": "active",
       "verificationSources": [
-        "https://renew.terarosa.com/store/list"
+        "https://renew.terarosa.com/store/list",
+        "https://www.terarosa.com/store/detail/?id=2"
+      ],
+      "transitAccess": [
+        {
+          "name": "학산 설래길",
+          "type": "bus",
+          "lines": [
+            "101"
+          ],
+          "note": "운영자 매장 안내의 종점 하차. 배차와 하차 후 보행 경로는 출발 전 확인해 주세요.",
+          "sourceUrl": "https://www.terarosa.com/store/detail/?id=2",
+          "sourceCheckedAt": "2026-12-03"
+        }
       ]
     },
     {
@@ -2161,6 +2196,307 @@
         "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=216497",
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2d232e51-9b12-4d96-a94a-1ba5f6e6c47a"
       ]
+    },
+    {
+      "id": "date-rully-coffee-gomo",
+      "name": "룰리커피",
+      "category": "cafe",
+      "region": "대구",
+      "city": "수성구",
+      "address": "대구광역시 수성구 고모로 188 (고모동)",
+      "lat": 35.85649827278604,
+      "lng": 128.67953036659543,
+      "summary": "고모동의 넓은 실내와 야외 은행나무 자리를 함께 갖춘 카페예요. 아이스크림 커피와 디저트를 두고 쉬어가기 좋아요.",
+      "tags": [
+        "카페",
+        "커피",
+        "야외좌석",
+        "은행나무",
+        "넓은실내"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "공식 열린관광 안내는 출입구까지 턱이 없고 수동문·의자식 테이블이 있다고 설명해요. 주차장은 자갈 바닥이므로 이동에 주의해 주세요.",
+      "parkingNote": "주차 가능. 공식 안내에 자갈 바닥 주의사항이 있어요. 요금과 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "10:00~23:00, 마지막 주문 22:00. 연중무휴로 안내돼 있어요.",
+      "website": "http://www.rullycoffee.com/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2556c739-8213-4bc3-b304-65d629a4e6ed",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2556c739-8213-4bc3-b304-65d629a4e6ed",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "2556c739-8213-4bc3-b304-65d629a4e6ed",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2556c739-8213-4bc3-b304-65d629a4e6ed",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://rullycoffee.com/Aboutus",
+        "https://access.visitkorea.or.kr/food/detail.do?cotId=50312cbf-d3aa-4c70-9c33-4b3d1be62c2f"
+      ]
+    },
+    {
+      "id": "date-sinki-cafe-yeongdo",
+      "name": "신기카페 (신기산업)",
+      "category": "cafe",
+      "region": "부산",
+      "city": "영도구",
+      "address": "부산광역시 영도구 와치로51번길 2 신기빌딩 2층",
+      "lat": 35.088104,
+      "lng": 129.06088,
+      "summary": "신기산업 사옥 안의 카페로 창가와 옥상에서 부산항대교를 바라볼 수 있어요. 커피를 마신 뒤 건물의 잡화 공간도 함께 살펴볼 수 있어요.",
+      "tags": [
+        "카페",
+        "부산항대교",
+        "야경",
+        "루프탑",
+        "잡화구경"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "카운터는 2층, 카페는 2~4층, 옥상은 5층에 있어요. 승강기와 옥상 이용 조건은 공식 안내에 없어 방문 전 확인해 주세요.",
+      "parkingNote": "운영자 안내에 건물 1층 주차장이 있어요. 요금과 이용 조건, 당일 빈자리는 현장에서 확인해 주세요.",
+      "parkingStatus": "available",
+      "parkingSourceUrl": "https://sinki.co.kr/?folder=brand&page=cafe",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "scheduleNote": "평일·주말 11:00~23:00, 마지막 주문 22:00으로 안내돼 있어요. 임시 휴무는 방문 전 확인해 주세요.",
+      "website": "https://sinki.co.kr/?folder=brand&page=cafe",
+      "sourceUrl": "https://sinki.co.kr/?folder=brand&page=cafe",
+      "sourceName": "신기산업 공식 매장 안내·부산광역시 Visit Busan",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=81",
+        "method": "official-page-map-fields",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "responseFields": [
+          "findPath_goal_lat",
+          "findPath_goal_lng"
+        ]
+      },
+      "verificationSources": [
+        "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=81"
+      ]
+    },
+    {
+      "id": "date-dirty-trunk-paju",
+      "name": "더티트렁크",
+      "category": "cafe",
+      "region": "경기",
+      "city": "파주시",
+      "address": "경기도 파주시 지목로 114 (문발동)",
+      "lat": 37.7283824389851,
+      "lng": 126.702999446561,
+      "summary": "높은 천장과 산업적인 공간 구성이 눈에 띄는 대형 베이커리 카페예요. 넓은 실내에서 빵과 커피를 즐기며 공간을 둘러볼 수 있어요.",
+      "tags": [
+        "카페",
+        "베이커리",
+        "공간디자인",
+        "높은천장",
+        "넓은실내"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "파주 문발동 지목로에 있어요. 공식 자료에서 버스 정류장과 보행 소요시간은 확인되지 않아 출발 전 실제 길찾기를 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에 무료 주차 가능으로 표시돼 있어요. 이용 조건과 당일 빈자리는 현장에서 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "09:30~21:30, 마지막 주문 21:00. 식사 메뉴 마지막 주문은 20:30이며 연중무휴로 안내돼 있어요.",
+      "website": "http://www.instagram.com/dirty_trunk_korea",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e7772d46-d430-414b-be4a-95e0fc4284bb",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e7772d46-d430-414b-be4a-95e0fc4284bb",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "e7772d46-d430-414b-be4a-95e0fc4284bb",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e7772d46-d430-414b-be4a-95e0fc4284bb",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-cheongsudang-bakery-ikseon",
+      "name": "청수당 베이커리",
+      "category": "cafe",
+      "region": "서울",
+      "city": "종로구",
+      "address": "서울특별시 종로구 돈화문로11나길 31-9",
+      "lat": 37.5739545564293,
+      "lng": 126.989770134493,
+      "summary": "여러 채의 한옥과 대나무·물길이 있는 정원을 이어 만든 베이커리 카페예요. 익선동 골목에서 디저트와 드립 커피를 즐기며 쉬어갈 수 있어요.",
+      "tags": [
+        "카페",
+        "한옥",
+        "정원",
+        "대나무",
+        "디저트"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "서울관광재단은 종로3가역 6번 출구에서 247m로 안내해요. 골목 안 매장이며 실제 보행 경로는 길찾기를 확인해 주세요.",
+      "parkingNote": "매장 주차는 불가능한 것으로 안내돼 있어요.",
+      "parkingStatus": "unavailable",
+      "scheduleNote": "국문 공식 관광 안내는 10:30~20:00, 마지막 주문 19:30·연중무휴예요. 영문 안내와 마감시간이 달라 방문 전 매장 공지를 확인해 주세요.",
+      "website": "https://www.instagram.com/cheongsudang_",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=938e6086-136e-4c11-a196-963c18969c89",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=938e6086-136e-4c11-a196-963c18969c89",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "938e6086-136e-4c11-a196-963c18969c89",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=938e6086-136e-4c11-a196-963c18969c89",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://glowseoul.co.kr/portfolio/cheongsudang-iksun",
+        "https://korean.visitseoul.net/hallyu/%EB%B7%B0%ED%8B%B0%ED%92%80-%EC%84%9C%EC%9A%B8%EC%9D%98-%EB%A9%8B%EA%B3%BC-%EB%A7%9B-10%EC%84%A0-%EC%B5%9C%EC%A2%85%EC%84%A0%EC%A0%95%EC%A7%80-%EC%86%8C%EA%B0%9C/40109",
+        "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?menuSn=211&vcontsId=175771"
+      ],
+      "transitAccess": [
+        {
+          "name": "종로3가역",
+          "type": "subway",
+          "lines": [
+            "서울 1호선",
+            "서울 3호선",
+            "서울 5호선"
+          ],
+          "distanceM": 247,
+          "distanceIsStraightLine": false,
+          "note": "공식 관광 안내의 6번 출구 기준 거리예요.",
+          "sourceUrl": "https://korean.visitseoul.net/hallyu/%EB%B7%B0%ED%8B%B0%ED%92%80-%EC%84%9C%EC%9A%B8%EC%9D%98-%EB%A9%8B%EA%B3%BC-%EB%A7%9B-10%EC%84%A0-%EC%B5%9C%EC%A2%85%EC%84%A0%EC%A0%95%EC%A7%80-%EC%86%8C%EA%B0%9C/40109",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-nakwon-station-ikseon",
+      "name": "낙원역",
+      "category": "cafe",
+      "region": "서울",
+      "city": "종로구",
+      "address": "서울특별시 종로구 수표로28길 33-5 (익선동)",
+      "lat": 37.57336132325985,
+      "lng": 126.9901395759664,
+      "summary": "간이역을 본떠 만든 한옥 카페예요. 작은 철길과 식물을 지나 들어가 기차역을 닮은 실내에서 커피와 디저트를 즐길 수 있어요.",
+      "tags": [
+        "카페",
+        "한옥",
+        "기차역테마",
+        "디저트",
+        "익선동"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "익선동 골목의 카페로 실제 철도역이 아니에요. 입구에 자갈과 철길을 활용한 공간이 있어 발밑을 살피며 이동해 주세요.",
+      "parkingNote": "매장 주차는 불가능한 것으로 안내돼 있어요.",
+      "parkingStatus": "unavailable",
+      "scheduleNote": "11:00~22:00, 마지막 주문 21:30. 연중무휴로 안내돼 있어요.",
+      "website": "https://www.instagram.com/nakwonst/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7190eafb-6955-4233-9b36-003aa9dcb6b3",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7190eafb-6955-4233-9b36-003aa9dcb6b3",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "7190eafb-6955-4233-9b36-003aa9dcb6b3",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7190eafb-6955-4233-9b36-003aa9dcb6b3",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-munsterdam-paju",
+      "name": "뮌스터담",
+      "category": "cafe",
+      "region": "경기",
+      "city": "파주시",
+      "address": "경기도 파주시 운정로 113-175 (상지석동)",
+      "lat": 37.72677411507085,
+      "lng": 126.78412533649183,
+      "summary": "독일의 도시를 테마로 꾸민 높은 천장의 창고형 카페예요. 실내 좌석과 야외 잔디광장 중 날씨에 맞는 자리를 고를 수 있어요.",
+      "tags": [
+        "카페",
+        "유럽테마",
+        "넓은실내",
+        "잔디광장",
+        "야외좌석"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "파주 상지석동에 있으며 실내와 야외 잔디광장에 좌석이 있어요. 공식 자료에서 역·버스 보행 안내는 확인되지 않았으니 실제 길찾기를 확인해 주세요.",
+      "parkingNote": "주차 가능. 요금과 이용 조건, 당일 빈자리는 현장에서 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "10:00~21:00, 연중무휴로 안내돼 있어요. 공식 안내에 운영시간 변동 가능성이 있어 방문 전 확인이 필요해요.",
+      "website": "https://www.instagram.com/munsterdam",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03acfcb2-105e-425b-bc91-5c6bef309700",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03acfcb2-105e-425b-bc91-5c6bef309700",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "03acfcb2-105e-425b-bc91-5c6bef309700",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03acfcb2-105e-425b-bc91-5c6bef309700",
+      "parkingSourceCheckedAt": "2026-12-03"
     }
   ]
 }
