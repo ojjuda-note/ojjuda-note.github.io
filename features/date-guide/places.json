@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-03",
-  "coverageNote": "17개 시도의 카페와 상설 전시·체험 공간 25곳을 공식 관광·운영기관 자료로 확인했어요. 기존 맛집·축제 등록 장소와 이름·지역·주소를 대조해 겹치는 곳은 제외했어요. 좌표는 공식 관광 상세 페이지의 대표 위치이며, 입구나 주차장 위치와 다를 수 있어요. 예약 여부가 unknown인 곳은 미확인 상태예요. 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
+  "coverageNote": "17개 시도의 카페와 상설 전시·체험 공간 28곳을 공식 관광·운영기관 자료로 확인했어요. 기존 맛집·축제 등록 장소와 이름·지역·주소를 대조해 겹치는 곳은 제외했어요. 좌표는 공식 관광 안내의 대표 위치이며, 입구나 주차장 위치와 다를 수 있어요. 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -821,6 +821,120 @@
       "verificationSources": [
         "https://www.osulloc.com/kr/ko/store-introduction/2"
       ]
+    },
+    {
+      "id": "date-nongdo-ulju",
+      "name": "농도",
+      "category": "cafe",
+      "region": "울산",
+      "city": "울주군",
+      "address": "울산광역시 울주군 명촌길천로 23",
+      "lat": 35.5584660089028,
+      "lng": 129.08356063391,
+      "summary": "한옥에서 차와 베이커리를 즐기는 울주 카페예요. 직접 만든 청을 넣은 음료를 고르며 목조 공간에서 쉬어갈 수 있어요.",
+      "tags": [
+        "한옥카페",
+        "수제청",
+        "베이커리"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "울주군 상북면에 있어요. 보행·대중교통 경로는 방문 전 지도에서 확인해 주세요.",
+      "parkingNote": "공식 안내에 주차장이 있어요. 이용 조건은 방문 전에 확인해 주세요.",
+      "parkingStatus": "available",
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e14ca655-59dd-4e99-bcbc-080f20a49450",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "scheduleNote": "09:00~18:00 ※ 농도정식 (식사메뉴) 10:00~14:00. 연중무휴.",
+      "website": "http://instagram.com/we.are.nongdo",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e14ca655-59dd-4e99-bcbc-080f20a49450",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e14ca655-59dd-4e99-bcbc-080f20a49450",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치예요. 출입구·주차장 위치와 다를 수 있어요.",
+        "evidenceNote": "공식 상세페이지가 사용하는 /call 공개 읽기 응답(POST cmd=TOUR_CONTENT_BODY_DETAIL, cotId=e14ca655-59dd-4e99-bcbc-080f20a49450)의 body.detail.mapY·mapX 대표 위치."
+      }
+    },
+    {
+      "id": "date-everysunday-sejong-main",
+      "name": "에브리선데이 본점",
+      "category": "cafe",
+      "region": "세종",
+      "city": "세종시",
+      "address": "세종특별자치시 안산길 76",
+      "lat": 36.602329523124,
+      "lng": 127.233523760871,
+      "summary": "고복저수지 풍경을 바라보는 연서면 카페예요. 실내와 바깥 좌석을 골라 커피와 음료를 즐길 수 있어요.",
+      "tags": [
+        "호수전망",
+        "야외좌석",
+        "고복저수지"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "연서면 용암리에 있으며 실내·야외 좌석이 있어요. 고복저수지 주변 일정과 함께 살펴볼 수 있어요.",
+      "parkingNote": "공식 안내상 무료 주차가 가능해요.",
+      "parkingStatus": "available",
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e88d0634-7e4e-465d-b7e3-b43de1ed1406",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "scheduleNote": "10:00~21:00. 연중무휴.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e88d0634-7e4e-465d-b7e3-b43de1ed1406",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e88d0634-7e4e-465d-b7e3-b43de1ed1406",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e88d0634-7e4e-465d-b7e3-b43de1ed1406",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치예요. 출입구·주차장 위치와 다를 수 있어요.",
+        "evidenceNote": "공식 상세페이지가 사용하는 /call 공개 읽기 응답(POST cmd=TOUR_CONTENT_BODY_DETAIL, cotId=e88d0634-7e4e-465d-b7e3-b43de1ed1406)의 body.detail.mapY·mapX 대표 위치."
+      }
+    },
+    {
+      "id": "date-cafe-jiz-gwangju",
+      "name": "카페지즈",
+      "category": "cafe",
+      "region": "광주",
+      "city": "동구",
+      "address": "전남광주통합특별시 동구 동산길 42",
+      "lat": 35.1300006299405,
+      "lng": 126.949073046687,
+      "summary": "무등산 가까운 운림동의 마당 있는 카페예요. 실내나 야외 테라스에서 흑임자라테와 디저트를 즐기며 쉬어갈 수 있어요.",
+      "tags": [
+        "마당",
+        "야외테라스",
+        "디저트"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "운림동 동산길에 있는 3층 규모 카페예요. 층별 이동 편의는 매장에 확인해 주세요.",
+      "parkingNote": "카페에서 약 30m 더 들어간 회색 지붕집 뒤에 주차장이 있어요.",
+      "parkingStatus": "available",
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=529861d0-2aaa-4e41-8c35-ca1b601641f3",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "scheduleNote": "11:00~22:00. 매주 월요일 휴무.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=529861d0-2aaa-4e41-8c35-ca1b601641f3",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=529861d0-2aaa-4e41-8c35-ca1b601641f3",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=529861d0-2aaa-4e41-8c35-ca1b601641f3",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치예요. 출입구·주차장 위치와 다를 수 있어요.",
+        "evidenceNote": "공식 상세페이지가 사용하는 /call 공개 읽기 응답(POST cmd=TOUR_CONTENT_BODY_DETAIL, cotId=529861d0-2aaa-4e41-8c35-ca1b601641f3)의 body.detail.mapY·mapX 대표 위치."
+      }
     }
   ]
 }
