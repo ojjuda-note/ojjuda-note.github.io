@@ -34,7 +34,8 @@ body.doori-dial-mode #page {
   min-height: calc(100dvh - 62px);
 }
 
-body.doori-dial-mode #nav[hidden] { display: none; }
+body.doori-dial-mode #nav[hidden],
+body.doori-dial-mode #right[hidden] { display: none; }
 
 body.doori-dial-mode .doori-dial-page {
   width: 100%;
