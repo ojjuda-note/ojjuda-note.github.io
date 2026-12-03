@@ -1,45 +1,43 @@
-/* A restrained account dial over an anonymous, obscured room silhouette. */
+/* One compact selector, floating over the anonymous mosaic of a room. */
 body.doori-dial-mode {
-  --dial-ink: #26332f;
-  --dial-muted: #536257;
-  --dial-line: #cbd3cd;
-  --dial-accent: #354e45;
-  --dial-step: clamp(60px, 18.8vw, 88px);
+  --dial-ink: #39332f;
+  --dial-muted: #75645a;
+  --dial-line: #d7c9bb;
+  --dial-accent: #80634f;
+  --dial-face-size: clamp(64px, 20vw, 86px);
   color: var(--dial-ink);
-  background: #eef0eb;
+  background: #eee7df;
 }
-body.doori-dial-mode #app {
-  isolation: isolate;
-  background: #f5f6f1;
-  box-shadow: none;
-}
+body.doori-dial-mode #app { isolation: isolate; background: #f8f3ec; box-shadow: 0 0 40px #6d51450a; }
 body.doori-dial-mode #app > header {
   color: var(--dial-ink);
-  background: rgb(247 248 244 / 88%);
-  border-bottom-color: rgb(93 109 99 / 9%);
+  background: #fbf7f0d9;
+  border-bottom-color: #8d746315;
   backdrop-filter: blur(12px);
 }
-body.doori-dial-mode #heading { font-size: 18px; font-weight: 600; letter-spacing: -.035em; }
-body.doori-dial-mode #left { color: #617067; }
-body.doori-dial-mode #left .svg { width: 22px; height: 22px; stroke-width: 1.45; }
-body.doori-dial-mode #nav[hidden],
-body.doori-dial-mode #right[hidden] { display: none; }
+body.doori-dial-mode #heading { font-size: 18px; font-weight: 650; letter-spacing: -.04em; }
+body.doori-dial-mode #left { color: #7b6a5e; }
+body.doori-dial-mode #left .svg { width: 22px; height: 22px; stroke-width: 1.5; }
+body.doori-dial-mode #nav[hidden], body.doori-dial-mode #right[hidden] { display: none; }
 body.doori-dial-mode #page {
   position: relative;
   isolation: isolate;
-  min-height: calc(100dvh - 62px);
-  padding: clamp(28px, 5vh, 46px) 20px calc(32px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100svh - 62px);
+  padding: 0 0 env(safe-area-inset-bottom);
+  overflow: hidden;
 }
-
-/* These shapes contain no names, photos, text or private room records. */
+/* The backdrop uses anonymous shapes only. No room is read before selection. */
 body.doori-dial-mode .doori-dial-backdrop {
   position: absolute;
   z-index: -1;
   inset: 0;
+  padding: 18px 16px;
   overflow: hidden;
-  padding: 20px 18px;
-  opacity: .58;
-  filter: blur(5px);
+  opacity: .85;
+  filter: blur(2.4px);
   pointer-events: none;
   user-select: none;
 }
@@ -47,85 +45,90 @@ body.doori-dial-mode .doori-dial-backdrop::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #f7f8f381, #f5f7f1bd 36%, #f4f6f0c9 68%, #f7f8f486);
+  background: linear-gradient(180deg, #f8f3ec35, #fbf6ee63 42%, #faf5ed40 70%, #f8f3ec55);
 }
 body.doori-dial-mode .doori-dial-ghost-hero {
-  height: 250px;
-  padding: 35px 22px;
-  border: 1px solid #cfd2c8;
-  border-radius: 22px;
-  background: #e6ded9;
+  height: clamp(208px, 34svh, 294px);
+  padding: 38px 22px;
+  border: 1px solid #bca09045;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #edddd3, #ecd7d8 60%, #e6d6cf);
 }
-body.doori-dial-mode .doori-dial-ghost-pair { display: flex; justify-content: space-around; gap: 28px; }
+body.doori-dial-mode .doori-dial-ghost-pair { display: flex; align-items: center; justify-content: space-between; gap: 28px; margin: 0 10px; }
 body.doori-dial-mode .doori-dial-ghost-pair i {
   display: block;
-  width: 74px;
-  height: 74px;
-  background: conic-gradient(#b7bcb3 25%, #cec9c2 0 50%, #c3b7b2 0 75%, #d8d4cb 0) 0 0 / 24px 24px;
+  width: 76px;
+  height: 76px;
+  border: 7px solid #f5e7df85;
+  border-radius: 16px;
+  background:
+    linear-gradient(90deg, #d9c7bb 25%, #c8afa4 25% 50%, #b8a098 50% 75%, #dfcabb 75%) 0 0 / 100% 25% no-repeat,
+    linear-gradient(90deg, #d8c3b4 25%, #af8878 25% 50%, #ba9588 50% 75%, #c7b6a5 75%) 0 33.333% / 100% 25% no-repeat,
+    linear-gradient(90deg, #c9b4a5 25%, #b99c8d 25% 50%, #d1b6a0 50% 75%, #cfb2a3 75%) 0 66.667% / 100% 25% no-repeat,
+    linear-gradient(90deg, #e0cdb8 25%, #b8a18e 25% 50%, #aa9583 50% 75%, #ceb8a3 75%) 0 100% / 100% 25% no-repeat;
 }
+body.doori-dial-mode .doori-dial-ghost-pair i + i { filter: hue-rotate(14deg) saturate(.7); transform: scaleX(-1); }
 body.doori-dial-mode .doori-dial-ghost-hero b {
   display: block;
-  width: 46%;
+  width: 45%;
   height: 17px;
-  margin: 25px auto 0;
-  background: repeating-linear-gradient(90deg, #b8bbb2 0 22px, #d5d4ca 22px 43px, #c7bdb7 43px 62px);
+  margin: 28px auto 0;
+  background: repeating-linear-gradient(90deg, #b69f95 0 22px, #cfb6a9 22px 43px, #b9a5a0 43px 62px);
 }
-body.doori-dial-mode .doori-dial-ghost-hero b + b { width: 63%; height: 12px; margin-top: 15px; opacity: .65; }
+body.doori-dial-mode .doori-dial-ghost-hero b + b { width: 62%; height: 12px; margin-top: 15px; opacity: .6; }
 body.doori-dial-mode .doori-dial-ghost-card {
-  height: 82px;
-  margin: 18px 0 26px;
-  border: 1px solid #cfd2c8;
+  height: clamp(64px, 10svh, 86px);
+  margin: 14px 0 22px;
+  border: 1px solid #bca09038;
   border-radius: 18px;
-  background: linear-gradient(90deg, #c3c9be 0 14%, #e7e5da 14% 25%, #deded2 25% 65%, #e9e7df 65%);
+  background: linear-gradient(90deg, #d1c5b8 0 14%, #ebe2d5 14% 25%, #ded3c7 25% 65%, #f1e7dc 65%);
 }
-body.doori-dial-mode .doori-dial-ghost-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
-body.doori-dial-mode .doori-dial-ghost-tiles span { position: relative; height: 105px; border-radius: 17px; background: #dddcd4; }
-body.doori-dial-mode .doori-dial-ghost-tiles span:nth-child(3n+2) { background: #d8dcda; }
-body.doori-dial-mode .doori-dial-ghost-tiles span:nth-child(3n) { background: #e3dfd2; }
+body.doori-dial-mode .doori-dial-ghost-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+body.doori-dial-mode .doori-dial-ghost-tiles span { position: relative; height: clamp(83px, 13svh, 108px); border-radius: 18px; background: #e9d9d2; }
+body.doori-dial-mode .doori-dial-ghost-tiles span:nth-child(2) { background: #e0dbe8; }
+body.doori-dial-mode .doori-dial-ghost-tiles span:nth-child(3) { background: #eae2c8; }
+body.doori-dial-mode .doori-dial-ghost-tiles span:nth-child(4) { background: #d5e2dc; }
+body.doori-dial-mode .doori-dial-ghost-tiles span:nth-child(5) { background: #ead7d0; }
+body.doori-dial-mode .doori-dial-ghost-tiles span:nth-child(6) { background: #dce1cc; }
 body.doori-dial-mode .doori-dial-ghost-tiles span::before {
   content: '';
   position: absolute;
-  top: 22px;
-  left: calc(50% - 17px);
-  width: 34px;
-  height: 34px;
-  background: conic-gradient(#aeb8ae 25%, #d3d3c9 0 50%, #bbc4b9 0 75%, #c5c1b9 0) 0 0 / 17px 17px;
+  top: 21%;
+  left: calc(50% - 15px);
+  width: 30px;
+  height: 30px;
+  opacity: .62;
+  background: conic-gradient(#a99b8e 25%, #c9bcae 0 50%, #aea391 0 75%, #d1c4b8 0) 0 0 / 15px 15px;
 }
-body.doori-dial-mode .doori-dial-ghost-tiles span::after { content: ''; position: absolute; bottom: 19px; left: 25%; width: 50%; height: 10px; background: #b8bdb3; }
+body.doori-dial-mode .doori-dial-ghost-tiles span::after { content: ''; position: absolute; bottom: 17%; left: 25%; width: 50%; height: 9px; opacity: .6; background: #ada293; }
 
-body.doori-dial-mode .doori-dial-page { position: relative; width: 100%; margin: 0 auto; text-align: center; }
-body.doori-dial-mode .doori-dial-intro { margin: 0 auto 24px; }
-body.doori-dial-mode .doori-dial-intro h2 {
-  margin: 0;
-  color: var(--dial-ink);
-  font-size: clamp(24px, 6vw, 28px);
-  font-weight: 580;
-  line-height: 1.4;
-  letter-spacing: -.05em;
-}
-body.doori-dial-mode .doori-dial-intro p { margin: 10px 0 0; color: var(--dial-muted); font-size: 13px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; }
-body.doori-dial-mode .doori-dial-stage { position: relative; width: calc(100% + 40px); margin: 0 -20px 12px; overflow: hidden; }
-body.doori-dial-mode .doori-dial-wheel { position: relative; width: 100%; height: 240px; touch-action: pan-y; }
+body.doori-dial-mode .doori-dial-page { position: relative; width: 100%; margin: 0 auto; padding: 28px 0; text-align: center; }
+body.doori-dial-mode .doori-dial-intro { margin: 0 20px 12px; }
+body.doori-dial-mode .doori-dial-intro h2 { margin: 0; color: var(--dial-ink); font-size: 20px; font-weight: 650; line-height: 1.5; letter-spacing: -.04em; }
+body.doori-dial-mode .doori-dial-intro p { margin: 7px 0 0; color: #6b5a50; font-size: 14px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+body.doori-dial-mode .doori-dial-stage { position: relative; width: 100%; margin: 0; }
+body.doori-dial-mode .doori-dial-wheel { position: relative; width: 100%; height: 188px; overflow: hidden; touch-action: pan-y; }
+body.doori-dial-mode .is-simple .doori-dial-wheel { height: 160px; }
 body.doori-dial-mode .doori-dial-arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-body.doori-dial-mode .doori-dial-arc path { fill: rgb(253 254 251 / 80%); stroke: #a9b8ac8c; stroke-width: 1; vector-effect: non-scaling-stroke; }
+body.doori-dial-mode .doori-dial-arc path { fill: #fffdf7d9; stroke: #a8917c70; stroke-width: 1; vector-effect: non-scaling-stroke; }
 body.doori-dial-mode .doori-dial-contact {
   position: absolute;
   z-index: calc(5 - var(--dial-depth, 0));
-  top: 45%;
-  left: 50%;
+  top: 30px;
+  left: calc(50% + var(--dial-offset, 0) * clamp(58px, 20%, 98px));
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 7px;
-  width: clamp(60px, 16vw, 72px);
+  gap: 5px;
+  width: clamp(58px, 18vw, 88px);
   min-height: 94px;
   padding: 0;
   border: 0;
-  border-radius: 16px;
+  border-radius: 14px;
   color: var(--dial-ink);
   background: transparent;
-  transform: translate(-50%, -50%) translateX(calc(var(--dial-offset, 0) * var(--dial-step))) translateY(calc(var(--dial-depth, 0) * 12px));
+  transform: translateX(-50%) translateY(calc(var(--dial-drop, 0) * 10px));
   -webkit-tap-highlight-color: transparent;
   touch-action: pan-y;
 }
@@ -133,124 +136,112 @@ body.doori-dial-mode .doori-dial-face {
   display: grid;
   flex: none;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: calc(var(--dial-face-size) * var(--dial-scale, 1));
+  height: calc(var(--dial-face-size) * var(--dial-scale, 1));
+  margin-top: calc(var(--dial-face-size) * (1 - var(--dial-scale, 1)) / 2);
   overflow: hidden;
-  border: 1px solid #aebbb1;
+  border: 1px solid #bda68f;
   border-radius: 50%;
-  color: #5c6b61;
-  background: #edf1eb;
-  font-size: 18px;
-  font-weight: 550;
+  color: #806b5b;
+  background: #f4eade;
+  font-size: calc(24px * var(--dial-scale, 1));
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: -.04em;
-  transform: scale(var(--dial-scale, 1));
-  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
-body.doori-dial-mode .doori-dial-contact.is-current .doori-dial-face,
-body.doori-dial-mode .doori-dial-contact[aria-current='true'] .doori-dial-face {
-  color: #f6f8f2;
-  background: var(--dial-accent);
-  border-color: var(--dial-accent);
-  box-shadow: 0 0 0 4px #fbfdf7, 0 0 0 5px #bac7bd;
+body.doori-dial-mode .doori-dial-contact.is-current .doori-dial-face {
+  color: #fffaf5;
+  background: #8c6269;
+  border: 2px solid #fffaf3;
+  box-shadow: 0 4px 13px #6a3b4421;
 }
-body.doori-dial-mode .doori-dial-name { display: block; width: 100%; overflow: hidden; color: #35443a; font-size: 12px; font-weight: 550; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
-body.doori-dial-mode .doori-dial-step {
-  position: absolute;
-  z-index: 6;
-  bottom: 2px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 10px;
-  border-radius: 50%;
-  color: #53665a;
-  background: rgb(249 251 246 / 75%);
-  font-size: 19px;
-}
-body.doori-dial-mode .doori-dial-step.is-prev { left: calc(50% - 60px); }
-body.doori-dial-mode .doori-dial-step.is-next { right: calc(50% - 60px); }
-body.doori-dial-mode .doori-dial-step .svg { width: 18px; height: 18px; }
-body.doori-dial-mode .doori-dial-caption { margin: 0 20px 12px; min-height: 20px; color: var(--dial-muted); font-size: 12px; line-height: 1.65; }
-body.doori-dial-mode .doori-dial-selected-name { margin: 4px 20px 14px; color: var(--dial-ink); font-size: 16px; font-weight: 600; line-height: 1.55; overflow-wrap: anywhere; word-break: keep-all; }
-body.doori-dial-mode .doori-dial-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 12px 0 4px; }
+body.doori-dial-mode .doori-dial-name { display: block; width: 100%; overflow: hidden; color: #796557; font-size: 12px; font-weight: 550; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+body.doori-dial-mode .doori-dial-selection { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 44px; margin: -6px 24px 0; }
+body.doori-dial-mode .is-simple .doori-dial-selection { margin-top: max(calc(var(--dial-face-size) - 124px), -48px); }
+body.doori-dial-mode .doori-dial-selected-name { min-width: 0; max-width: 290px; margin: 0; color: var(--dial-ink); font-size: 18px; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; word-break: keep-all; }
+body.doori-dial-mode .doori-dial-step { display: grid; flex: 0 0 44px; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #ac95804a; border-radius: 50%; color: #7a6351; background: #fffaf0a6; font-size: 24px; line-height: 1; }
+body.doori-dial-mode .doori-dial-caption { margin: 9px 20px 0; color: var(--dial-muted); font-size: 14px; line-height: 1.6; }
+body.doori-dial-mode .doori-dial-tools { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 0; margin: 16px 16px 0; }
+body.doori-dial-mode .doori-dial-tools:empty { display: none; }
 body.doori-dial-mode .doori-dial-add,
-body.doori-dial-mode .doori-dial-directory-open { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 9px 16px; border: 1px solid #bfcbbf; border-radius: 999px; color: var(--dial-ink); background: #fafcf6e8; font-size: 13px; font-weight: 550; line-height: 1.5; }
-body.doori-dial-mode .doori-dial-directory-open .svg { width: 17px; height: 17px; stroke-width: 1.6; }
-body.doori-dial-mode .doori-dial-plus { font-size: 22px; font-weight: 350; line-height: 24px; }
-body.doori-dial-mode .doori-dial-add-label { font-size: 13px; line-height: 1.5; }
+body.doori-dial-mode .doori-dial-directory-open,
+body.doori-dial-mode .doori-dial-requests { display: inline-flex; flex: 0 1 auto; align-items: center; justify-content: center; gap: 7px; min-height: 48px; padding: 11px 12px; border: 1px solid #bca58e73; border-radius: 15px; color: #584a3f; background: #fffaf2ed; font-size: 14px; font-weight: 550; line-height: 1.5; white-space: nowrap; box-shadow: 0 3px 10px #6e51350a; }
+body.doori-dial-mode .doori-dial-directory-open .svg { width: 18px; height: 18px; stroke-width: 1.6; }
+body.doori-dial-mode .doori-dial-plus { font-size: 23px; font-weight: 350; line-height: 24px; }
+body.doori-dial-mode .doori-dial-add-label { font-size: 14px; line-height: 1.5; }
 body.doori-dial-mode .doori-dial-wheel > .doori-dial-add,
 body.doori-dial-mode .doori-dial-center {
   position: absolute;
   z-index: 6;
-  top: 45%;
+  top: 28px;
   left: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  width: 86px;
-  height: 86px;
+  gap: 3px;
+  width: 88px;
+  height: 88px;
   padding: 8px;
-  border: 1px solid #bac7bb;
+  border: 1px solid #b79c80;
   border-radius: 50%;
-  background: #fafcf8;
-  transform: translate(-50%, -50%);
+  color: #785d44;
+  background: #fffbf3;
+  box-shadow: 0 0 0 4px #fffaf09e, 0 6px 16px #69463112;
+  transform: translateX(-50%);
 }
-body.doori-dial-mode .doori-dial-wheel > .doori-dial-add .doori-dial-plus { font-size: 30px; line-height: 34px; }
-body.doori-dial-mode .doori-dial-wheel > .doori-dial-add .doori-dial-add-label { font-size: 11px; }
-body.doori-dial-mode .doori-dial-center { color: var(--dial-muted); border-color: var(--dial-line); }
-body.doori-dial-mode .doori-dial-center strong { font-size: 14px; font-weight: 550; }
-body.doori-dial-mode .doori-dial-center small { font-size: 10px; line-height: 1.7; }
-body.doori-dial-mode .doori-dial-center-mark { display: none; }
-body.doori-dial-mode .doori-dial-requests { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; margin: 16px auto 0; padding: 8px 12px; border: 0; border-radius: 10px; color: #586a5d; background: transparent; font-size: 12px; line-height: 1.5; }
-body.doori-dial-mode .doori-dial-requests .svg { width: 16px; height: 16px; stroke-width: 1.6; }
-body.doori-dial-mode .doori-dial-request-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 1px 5px; border-radius: 10px; color: #fff; background: var(--dial-accent); font-size: 10px; }
-body.doori-dial-mode .doori-dial-request-count[hidden],
-body.doori-dial-mode .doori-dial-center[hidden],
-body.doori-dial-mode .doori-dial-contact[hidden],
-body.doori-dial-mode .doori-dial-step[hidden] { display: none; }
-body.doori-dial-mode .doori-dial-archive { margin: 26px auto 0; padding: 0 14px; border: 1px solid #cbd4c7; border-radius: 14px; background: #f9fbf4c4; text-align: left; }
-body.doori-dial-mode .doori-dial-archive > summary { min-height: 44px; padding: 12px 0; color: var(--dial-muted); font-size: 12px; line-height: 1.6; cursor: pointer; }
+body.doori-dial-mode .doori-dial-wheel > .doori-dial-add .doori-dial-plus { font-size: 32px; line-height: 32px; }
+body.doori-dial-mode .doori-dial-wheel > .doori-dial-add .doori-dial-add-label { font-size: 13px; }
+body.doori-dial-mode .doori-dial-center strong { font-size: 16px; font-weight: 550; }
+body.doori-dial-mode .doori-dial-center small { font-size: 12px; line-height: 1.7; }
+body.doori-dial-mode .doori-dial-tools > .doori-dial-requests { position: relative; flex: none; width: 48px; padding-inline: 0; }
+body.doori-dial-mode .doori-dial-requests .svg { width: 20px; height: 20px; stroke-width: 1.55; }
+.doori-dial-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body.doori-dial-mode .doori-dial-page:not(.has-contacts) .doori-dial-tools > .doori-dial-requests { width: auto; min-height: 44px; padding: 8px 14px; border-color: transparent; background: #fffaf28c; box-shadow: none; }
+body.doori-dial-mode .doori-dial-page:not(.has-contacts) .doori-dial-requests .doori-dial-sr-only { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; }
+body.doori-dial-mode .doori-dial-request-count { position: absolute; top: -7px; right: -6px; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 1px 5px; border: 2px solid #fff9f0; border-radius: 10px; color: #fff; background: #8d5961; font-size: 10px; line-height: 1; }
+body.doori-dial-mode .doori-dial-request-count[hidden], body.doori-dial-mode .doori-dial-contact[hidden], body.doori-dial-mode .doori-dial-step[hidden] { display: none; }
+body.doori-dial-mode .doori-dial-archive { margin: 22px 20px 0; padding: 0 14px; border: 1px solid #c9b5a376; border-radius: 14px; background: #fffaf0d6; text-align: left; }
+body.doori-dial-mode .doori-dial-archive > summary { min-height: 44px; padding: 12px 0; color: var(--dial-muted); font-size: 14px; line-height: 1.6; cursor: pointer; }
 body.doori-dial-mode .doori-dial-archive .doori-space-card { margin-bottom: 10px; }
-body.doori-dial-mode .doori-dial-reconnect { margin-top: 16px; font-size: 12px; }
+body.doori-dial-mode .doori-dial-reconnect { margin: 14px 20px 0; min-height: 44px; font-size: 14px; }
 
 /* The full directory scales independently of the five visible dial positions. */
-.doori-dial-directory { color: #293a30; }
+.doori-dial-directory { color: #433832; }
 .doori-dial-search { display: block; margin: 4px 0 0; }
-.doori-dial-search > span { display: block; margin-bottom: 8px; color: #627064; font-size: 12px; }
-.doori-dial-search input { display: block; width: 100%; min-height: 46px; padding: 11px 13px; border: 1px solid #b7c4b8; border-radius: 12px; color: #293a30; background: #f8faf5; font-size: 16px; line-height: 1.5; }
-.doori-dial-directory-count { margin: 10px 1px 8px; color: #667368; font-size: 12px; line-height: 1.6; }
+.doori-dial-search > span { display: block; margin-bottom: 8px; color: #76645b; font-size: 14px; }
+.doori-dial-search input { display: block; width: 100%; min-height: 46px; padding: 11px 13px; border: 1px solid #c7b9ae; border-radius: 12px; color: #433832; background: #fdfaf6; font-size: 16px; line-height: 1.5; }
+.doori-dial-directory-count { margin: 10px 1px 8px; color: #76645b; font-size: 12px; line-height: 1.6; }
 .doori-dial-people { max-height: min(50dvh, 440px); margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; list-style: none; }
-.doori-dial-person { display: grid; grid-template-columns: 38px minmax(0, 1fr) 18px; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 3px; border: 0; border-bottom: 1px solid #e0e5db; border-radius: 0; color: #293a30; background: transparent; text-align: left; }
-.doori-dial-person-initial { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid #c6d0c1; border-radius: 50%; color: #51624f; background: #eef2e9; font-size: 13px; font-weight: 550; }
+.doori-dial-person { display: grid; grid-template-columns: 38px minmax(0, 1fr) 18px; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 3px; border: 0; border-bottom: 1px solid #e7ded5; border-radius: 0; color: #433832; background: transparent; text-align: left; }
+.doori-dial-person-initial { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid #ded1c5; border-radius: 50%; color: #796253; background: #f4ece4; font-size: 13px; font-weight: 550; }
 .doori-dial-person-name { min-width: 0; font-size: 14px; font-weight: 550; line-height: 1.6; overflow-wrap: anywhere; word-break: keep-all; }
-.doori-dial-person-arrow { color: #879182; font-size: 18px; text-align: center; }
-.doori-dial-empty { padding: 32px 10px; color: #6a7668; text-align: center; font-size: 13px; line-height: 1.7; }
+.doori-dial-person-arrow { color: #8c7b70; font-size: 18px; text-align: center; }
+.doori-dial-empty { padding: 32px 10px; color: #76645b; text-align: center; font-size: 13px; line-height: 1.7; }
 body.doori-dial-mode .doori-dial-page button:disabled,
 .doori-dial-directory button:disabled { opacity: .5; cursor: default; }
 body.doori-dial-mode .doori-dial-page button:focus-visible,
 body.doori-dial-mode .doori-dial-archive > summary:focus-visible,
 .doori-dial-directory button:focus-visible,
-.doori-dial-search input:focus-visible { outline: 2px solid #456451; outline-offset: 3px; }
+.doori-dial-search input:focus-visible { outline: 2px solid #7b584a; outline-offset: 3px; }
 body.doori-dial-mode .doori-dial-contact:focus-visible,
 .doori-dial-person:focus-visible { outline-offset: -2px; }
 @media (hover: hover) {
-  body.doori-dial-mode .doori-dial-contact:not(:disabled):hover .doori-dial-face { border-color: #3f5c48; }
+  body.doori-dial-mode .doori-dial-contact:not(:disabled):hover .doori-dial-face { border-color: #8f6c58; }
   body.doori-dial-mode .doori-dial-add:not(:disabled):hover,
   body.doori-dial-mode .doori-dial-directory-open:not(:disabled):hover,
   body.doori-dial-mode .doori-dial-step:not(:disabled):hover,
-  .doori-dial-person:not(:disabled):hover { background-color: #eaf0e4; }
+  .doori-dial-person:not(:disabled):hover { background-color: #f4e9df; }
+}
+@media (max-height: 620px) {
+  body.doori-dial-mode .doori-dial-page { padding-block: 18px; }
+  body.doori-dial-mode .doori-dial-intro { margin-bottom: 8px; }
 }
 @media (max-width: 350px) {
-  body.doori-dial-mode #page { padding-top: 26px; }
-  body.doori-dial-mode .doori-dial-intro { margin-bottom: 16px; }
-  body.doori-dial-mode .doori-dial-intro p { font-size: 12px; }
-  body.doori-dial-mode .doori-dial-name { font-size: 11px; }
-  body.doori-dial-mode .doori-dial-tools { gap: 8px; }
-  body.doori-dial-mode .doori-dial-tools > button { padding-inline: 12px; }
+  body.doori-dial-mode .doori-dial-intro p { max-width: 252px; margin-inline: auto; }
+  body.doori-dial-mode .doori-dial-tools { gap: 6px; margin-inline: 12px; }
+  body.doori-dial-mode .doori-dial-tools > button { padding-inline: 10px; }
+  body.doori-dial-mode .doori-dial-tools > .doori-dial-requests { width: 44px; padding-inline: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   body.doori-dial-mode .doori-dial-face { transition: none; }
