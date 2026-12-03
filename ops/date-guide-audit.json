@@ -6734,6 +6734,214 @@
           "galleryUrl": "https://festival.ttpk.co.kr/places/2770283"
         }
       ]
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "additional-date-courses-route-seven-and-photo-recheck",
+      "scope": "동해안 7번 국도·옛길·경관 드라이브, 산책·전망대·제주올레, 식물원·박물관·상설전시 및 공방 체험과 기존 장소 사진 재점검",
+      "newVisiblePlaces": 90,
+      "newDrives": 15,
+      "newWalksAndViewpoints": 37,
+      "newGardensMuseumsAndExhibitions": 24,
+      "newCraftExperiences": 14,
+      "existingPlacesWithNewPhotos": 9,
+      "addedPhotos": 242,
+      "visibleTotal": 1098,
+      "visibleWithPhotosAfter": 1030,
+      "visibleWithPhotosBefore": 931,
+      "verification": "공식 관광·운영기관의 위치와 이용 안내, 사진별 장소·출처·이용 조건과 이미지 응답을 확인. 신규 코스에는 경유지나 사진에 보이는 구간을 표시함.",
+      "checkedVenueOverlaps": [
+        {
+          "name": "베어트리파크",
+          "reason": "같은 상설 장소 또는 해당 시설이 운영 중인 축제·전시 목록의 행사장으로 이미 등록되어 신규 장소에서 제외함"
+        },
+        {
+          "name": "국립세종수목원",
+          "reason": "같은 상설 장소 또는 해당 시설이 운영 중인 축제·전시 목록의 행사장으로 이미 등록되어 신규 장소에서 제외함"
+        },
+        {
+          "name": "광주김치타운",
+          "reason": "같은 상설 장소 또는 해당 시설이 운영 중인 축제·전시 목록의 행사장으로 이미 등록되어 신규 장소에서 제외함"
+        }
+      ],
+      "routeSevenIds": [
+        "drive-route7-goseong",
+        "drive-route7-samcheok",
+        "drive-route7-uljin"
+      ],
+      "photoRightsEvidence": [
+        {
+          "placeId": "date-kto-e8fb19cb",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3105346&langDiv=CHS",
+          "caption": "평화랜드",
+          "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/76/1591976_image2_1.jpg",
+          "license": "공공누리 제3유형"
+        },
+        {
+          "placeId": "date-kto-e8fb19cb",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3105346&langDiv=CHS",
+          "caption": "평화랜드",
+          "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/77/1591977_image2_1.jpg",
+          "license": "공공누리 제3유형"
+        },
+        {
+          "placeId": "date-kto-f8390e7b",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3352432&langDiv=CHS",
+          "caption": "서울시_강북구_한옥카페선운각_ 내부전경사진1",
+          "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/07/2832907_image2_1.jpg",
+          "license": "공공누리 제3유형"
+        },
+        {
+          "placeId": "date-kto-f8390e7b",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3352432&langDiv=CHS",
+          "caption": "서울시_강북구_한옥카페선운각_ 메뉴사진1",
+          "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/09/2832909_image2_1.jpg",
+          "license": "공공누리 제3유형"
+        },
+        {
+          "placeId": "date-kto-4635ef75",
+          "sourceUrl": "https://megojigo.com/foodmap/6236",
+          "caption": "퍼니스카페&라운지_1_공공3유형.jpg",
+          "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/58/2781158_image2_1.jpg",
+          "license": "공공누리 제3유형",
+          "venue": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4635ef75-d525-4209-a27b-4e3c38d9e3a4",
+          "originalComparisonURL": "https://megojigo.com/data/file/foodmap/4884fcd4605b35db5ed0581093b58870.jpg",
+          "tourApiRecord": "https://festival.ttpk.co.kr/places/2779095"
+        },
+        {
+          "placeId": "date-kto-5da34ae7",
+          "sourceUrl": "https://megojigo.com/foodmap/3832",
+          "caption": "자잠157_베이커리카페_1_공공3유형.jpg",
+          "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/64/2852664_image2_1.jpg",
+          "license": "공공누리 제3유형",
+          "venue": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5da34ae7-9332-4b32-8415-a30024b1cf7f",
+          "originalComparisonURL": "https://megojigo.com/data/file/foodmap/a8ac3e4793e95585de8325d910d6be89.jpg",
+          "tourApiRecord": "https://festival.ttpk.co.kr/places/2852677"
+        },
+        {
+          "placeId": "date-kto-5da34ae7",
+          "sourceUrl": "https://megojigo.com/foodmap/3832",
+          "caption": "자잠157_베이커리카페_4_공공3유형.jpg",
+          "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/62/2852662_image2_1.jpg",
+          "license": "공공누리 제3유형",
+          "venue": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5da34ae7-9332-4b32-8415-a30024b1cf7f",
+          "originalComparisonURL": "https://megojigo.com/data/file/foodmap/05bd9990cda3141af81cdd6e999c8bb5.jpg",
+          "tourApiRecord": "https://www.ktriptips.com/kor/food/2852677"
+        },
+        {
+          "placeId": "date-kto-c6254104",
+          "sourceUrl": "https://megojigo.com/foodmap/10030",
+          "caption": "카페_하얀파도_2_공공3유형.jpg",
+          "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/33/2931333_image2_1.jpg",
+          "license": "공공누리 제3유형",
+          "venue": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c6254104-86d6-41bf-8caa-b864cb1d5901",
+          "originalComparisonURL": "https://megojigo.com/data/file/foodmap/57f60f1d3ff3712f5cc9b0254f6468c4.jpg",
+          "tourApiRecord": "https://www.ktravelmate.com/ko/yeosu-city/restaurant/2931338"
+        },
+        {
+          "placeId": "date-kto-c6254104",
+          "sourceUrl": "https://megojigo.com/foodmap/10030",
+          "caption": "카페_하얀파도_1_공공3유형.jpg",
+          "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/32/2931332_image2_1.jpg",
+          "license": "공공누리 제3유형",
+          "venue": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c6254104-86d6-41bf-8caa-b864cb1d5901",
+          "originalComparisonURL": "https://megojigo.com/data/file/foodmap/f294c5298895a5cf59a0fb05ed3644e8.jpg",
+          "tourApiRecord": "https://www.ktravelmate.com/ko/yeosu-city/restaurant/2931338"
+        },
+        {
+          "placeId": "date-kto-c6254104",
+          "sourceUrl": "https://megojigo.com/foodmap/10030",
+          "caption": "카페_하얀파도_4_공공3유형.jpg",
+          "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/31/2931331_image2_1.jpg",
+          "license": "공공누리 제3유형",
+          "venue": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c6254104-86d6-41bf-8caa-b864cb1d5901",
+          "originalComparisonURL": "https://megojigo.com/data/file/foodmap/c42384fb12f0e6bc87d0fb5fc847b554.jpg",
+          "tourApiRecord": "https://www.ktravelmate.com/ko/yeosu-city/restaurant/2931338"
+        },
+        {
+          "placeId": "date-kto-6b5d4596",
+          "sourceUrl": "https://megojigo.com/foodmap/3733",
+          "caption": "이에스씨2_(esc2)_2_공공3유형.JPG",
+          "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/54/2906754_image2_1.JPG",
+          "license": "공공누리 제3유형",
+          "venue": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6b5d4596-da7a-4377-b724-80eb2f2e05c9",
+          "originalComparisonURL": "https://megojigo.com/data/file/foodmap/85732396496c9116143145f4b827b343.jpg",
+          "tourApiRecord": "https://www.ktravelmate.com/ko/gwangsan-gu/restaurant/2906769"
+        },
+        {
+          "placeId": "date-kto-6b5d4596",
+          "sourceUrl": "https://megojigo.com/foodmap/3733",
+          "caption": "이에스씨2_(esc2)_1_공공3유형.JPG",
+          "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/53/2906753_image2_1.JPG",
+          "license": "공공누리 제3유형",
+          "venue": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6b5d4596-da7a-4377-b724-80eb2f2e05c9",
+          "originalComparisonURL": "https://megojigo.com/data/file/foodmap/dedb4c8f892b14a11145739f766b62cc.jpg",
+          "tourApiRecord": "https://www.ktravelmate.com/ko/gwangsan-gu/restaurant/2906769"
+        },
+        {
+          "placeId": "date-kto-6b5d4596",
+          "sourceUrl": "https://megojigo.com/foodmap/3733",
+          "caption": "이에스씨2_(esc2)_3_공공3유형.JPG",
+          "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/52/2906752_image2_1.JPG",
+          "license": "공공누리 제3유형",
+          "venue": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6b5d4596-da7a-4377-b724-80eb2f2e05c9",
+          "originalComparisonURL": "https://megojigo.com/data/file/foodmap/6b679808adafc6b79e987406d228e8d9.jpg",
+          "tourApiRecord": "https://www.ktravelmate.com/ko/gwangsan-gu/restaurant/2906769"
+        },
+        {
+          "placeId": "date-kto-6283c108",
+          "sourceUrl": "https://megojigo.com/foodmap/9839",
+          "caption": "카페_공정_4_공공3유형.JPG",
+          "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/26/2925126_image2_1.JPG",
+          "license": "공공누리 제3유형",
+          "venue": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6283c108-424c-4307-8ba9-a2d01b32562b",
+          "originalComparisonURL": "https://megojigo.com/data/file/foodmap/5acc1057ad4ec610687dc9680908c2ae.jpg",
+          "tourApiRecord": "https://www.ktravelmate.com/ko/yeosu-city/restaurant/2925135"
+        },
+        {
+          "placeId": "date-kto-6283c108",
+          "sourceUrl": "https://megojigo.com/foodmap/9839",
+          "caption": "카페_공정_3_공공3유형.JPG",
+          "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/29/2925129_image2_1.JPG",
+          "license": "공공누리 제3유형",
+          "venue": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6283c108-424c-4307-8ba9-a2d01b32562b",
+          "originalComparisonURL": "https://megojigo.com/data/file/foodmap/4a107a0d364c61bc495419d8a4e7f4e1.jpg",
+          "tourApiRecord": "https://www.ktravelmate.com/ko/yeosu-city/restaurant/2925135"
+        },
+        {
+          "placeId": "date-kto-6283c108",
+          "sourceUrl": "https://megojigo.com/foodmap/9839",
+          "caption": "카페_공정_1_공공3유형.JPG",
+          "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/28/2925128_image2_1.JPG",
+          "license": "공공누리 제3유형",
+          "venue": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6283c108-424c-4307-8ba9-a2d01b32562b",
+          "originalComparisonURL": "https://megojigo.com/data/file/foodmap/c2904da8f8f63b26d007be96cb17697c.jpg",
+          "tourApiRecord": "https://www.ktravelmate.com/ko/yeosu-city/restaurant/2925135"
+        },
+        {
+          "placeId": "date-namusairo-naeja",
+          "sourceUrl": "https://www.flickr.com/photos/51035756584@N01/15173896853",
+          "caption": "나무사이로 내자 (2014년 촬영)",
+          "photoUrl": "https://live.staticflickr.com/5608/15173896853_b3d497015f_b.jpg",
+          "license": "CC BY 2.0",
+          "venueHistory": "https://en.namusairo.com/shopinfo/history.html"
+        },
+        {
+          "placeId": "date-namusairo-naeja",
+          "sourceUrl": "https://www.flickr.com/photos/51035756584@N01/15607931068",
+          "caption": "나무사이로 내자 (2014년 촬영)",
+          "photoUrl": "https://live.staticflickr.com/7496/15607931068_b22dd0d1da_b.jpg",
+          "license": "CC BY 2.0",
+          "venueHistory": "https://en.namusairo.com/shopinfo/history.html"
+        },
+        {
+          "placeId": "date-kto-111de56f",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060919&langDiv=KOR",
+          "caption": "서울_엘씨디씨 서울(LCDC SEOUL) (6)",
+          "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/25/3505625_image2_1.jpg",
+          "license": "공공누리 제3유형"
+        }
+      ]
     }
   ],
   "priorityRechecks": [

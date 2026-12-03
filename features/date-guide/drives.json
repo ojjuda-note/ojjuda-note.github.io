@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-04",
-  "coverageNote": "전국에서 가로수길·고갯길·호반도로·해안도로를 즐길 수 있는 드라이브 20개를 담았어요. 각 코스에 표시된 경유지 순서와 공식 안내를 확인해 주세요.",
+  "coverageNote": "전국에서 가로수길·고갯길·호반도로·해안도로를 즐길 수 있는 드라이브 35개를 담았어요. 각 코스에 표시된 경유지 순서와 공식 안내를 확인해 주세요.",
   "coordinateNote": "방문지 좌표는 한국관광공사 공식 장소 상세의 지도 좌표 또는 비짓제주 공식 페이지의 좌표로 확인했어요. 주차장 입구나 실제 주행 경로를 뜻하지는 않아요.",
   "drives": [
     {
@@ -1599,6 +1599,1240 @@
           "license": "공공누리 제3유형",
           "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
           "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3072040&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-route7-goseong",
+      "name": "고성 7번 국도 드라이브 · 아야진에서 화진포까지",
+      "category": "drive",
+      "region": "강원",
+      "city": "고성군",
+      "address": "강원특별자치도 고성군 토성면 아야진해변길 157",
+      "lat": 38.276603,
+      "lng": 128.553266,
+      "summary": "아야진해변에서 동해대로를 따라 북쪽으로 달려요. 송지호관망타워에서 석호를 내려다보고, 화진포에서는 호수 건너편의 긴 모래사장을 만나요.",
+      "tags": [
+        "7번국도",
+        "국도7호선",
+        "동해안",
+        "해안도로",
+        "드라이브",
+        "석호",
+        "낭만가도"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "해변과 관망타워를 경유지에 넣어 주세요. 국도에서 각 진입로로 빠져야 바닷가에 닿아요.",
+      "parkingNote": "아야진과 화진포에서는 해변 주차 구역을 이용해요. 송지호관망타워의 운영시간은 방문 전 확인하세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=766ec2c5-670d-4a4e-ba83-3200f7b9c4ad",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "아야진해변",
+          "address": "강원특별자치도 고성군 토성면 아야진해변길 157",
+          "lat": 38.276603,
+          "lng": 128.553266,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=125684&langDiv=KOR"
+        },
+        {
+          "name": "송지호관망타워",
+          "address": "강원특별자치도 고성군 죽왕면 동해대로 6021",
+          "lat": 38.3363,
+          "lng": 128.5182,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=925616&langDiv=KOR"
+        },
+        {
+          "name": "화진포해수욕장",
+          "address": "강원특별자치도 고성군 현내면 초도리 99",
+          "lat": 38.4783849938,
+          "lng": 128.439384267,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2724982&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=766ec2c5-670d-4a4e-ba83-3200f7b9c4ad",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=125684&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=925616&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2724982&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/67/3590067_image2_1.jpg",
+          "title": "화진포해수욕장",
+          "alt": "화진포 호수와 동해 사이로 펼쳐진 해변",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2724982&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/84/3516884_image2_1.jpg",
+          "title": "고성_아야진해변 (3)",
+          "alt": "알록달록한 난간이 이어지는 아야진 해안",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=125684&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/80/3338880_image2_1.jpg",
+          "title": "고성_송지호관망타워_ⓒ 강원관광 (5)",
+          "alt": "송지호관망타워에서 내려다보는 호수",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=925616&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-route7-samcheok",
+      "name": "삼척 옛 7번 국도 드라이브 · 궁촌해변에서 장호항까지",
+      "category": "drive",
+      "region": "강원",
+      "city": "삼척시",
+      "address": "강원특별자치도 삼척시 근덕면 궁촌해변길 65",
+      "lat": 37.3242474977,
+      "lng": 129.2671630599,
+      "summary": "궁촌에서 초곡항을 거쳐 장호항까지 바닷가 마을을 따라가요. 궁촌해변의 긴 모래사장과 장호항의 작은 바위섬을 한 코스에서 볼 수 있어요.",
+      "tags": [
+        "7번국도",
+        "국도7호선",
+        "동해안",
+        "해안도로",
+        "드라이브",
+        "옛7번국도",
+        "삼척로",
+        "포구"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "빠른 길을 선택하면 해안 마을을 지나칠 수 있어요. 궁촌해변과 장호항 사이에 초곡항을 경유지로 넣어 옛길로 들어가세요.",
+      "parkingNote": "궁촌해변과 장호항에서는 현장 표지에 표시된 주차 구역을 이용해요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=50c74c07-8d8e-49f6-b09b-7abf837e80e2",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "궁촌해변(궁촌해수욕장)",
+          "address": "강원특별자치도 삼척시 근덕면 궁촌해변길 65",
+          "lat": 37.3242474977,
+          "lng": 129.2671630599,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126649&langDiv=KOR"
+        },
+        {
+          "name": "초곡항",
+          "address": "강원특별자치도 삼척시 근덕면 초곡길 236-29",
+          "lat": 37.310977416,
+          "lng": 129.2943580934,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2715341&langDiv=KOR"
+        },
+        {
+          "name": "장호해변·장호항",
+          "address": "강원특별자치도 삼척시 근덕면 장호리",
+          "lat": 37.2859,
+          "lng": 129.3142,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=125711&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=50c74c07-8d8e-49f6-b09b-7abf837e80e2",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126649&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2715341&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=125711&langDiv=KOR",
+        "https://www.klca.or.kr/KLCADownload/eBook/P8607.pdf"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/09/3478609_image2_1.jpg",
+          "title": "장호항",
+          "alt": "바위섬과 맑은 바다가 보이는 장호항",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=125711&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/51/4165551_image2_1.jpg",
+          "title": "강원_삼척_궁촌해변(궁촌해수욕장) (5).jpg",
+          "alt": "궁촌해변의 해안선과 모래사장",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126649&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/49/3387149_image2_1.JPG",
+          "title": "삼척_초곡항 (5)",
+          "alt": "초곡항 방파제에 선 흰 등대",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2715341&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-route7-uljin",
+      "name": "울진 7번 국도 드라이브 · 기성항에서 망양정해변까지",
+      "category": "drive",
+      "region": "경북",
+      "city": "울진군",
+      "address": "경상북도 울진군 기성면 기성리",
+      "lat": 36.8028,
+      "lng": 129.4589,
+      "summary": "기성항에서 7번 국도를 따라 북쪽으로 이동해 기성망양해수욕장에 들러요. 덕신리에서 바닷가 길로 빠지면 작은 어촌을 지나 망양정해수욕장까지 파도를 곁에 두고 달릴 수 있어요.",
+      "tags": [
+        "7번국도",
+        "국도7호선",
+        "동해안",
+        "해안도로",
+        "드라이브",
+        "917번지방도",
+        "망양정",
+        "동해대로"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "덕신리부터 망양정 방면은 917번 지방도예요. 내비게이션에서 덕신리와 해안도로를 확인한 뒤 이동해요.",
+      "parkingNote": "포구와 해변의 지정 주차 구역에 차를 세우고 바다를 둘러봐요.",
+      "sourceUrl": "https://www.uljin.go.kr/tour/index.uljin?menuCd=DOM_000000201002003000",
+      "sourceName": "울진군 문화관광",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "기성항",
+          "address": "경상북도 울진군 기성면 기성리",
+          "lat": 36.8028,
+          "lng": 129.4589,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2737998&langDiv=KOR"
+        },
+        {
+          "name": "기성망양해수욕장",
+          "address": "경상북도 울진군 기성면 망양리",
+          "lat": 36.8427,
+          "lng": 129.4344,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2753950&langDiv=KOR"
+        },
+        {
+          "name": "망양정해수욕장",
+          "address": "경상북도 울진군 근남면 망양정로 1016",
+          "lat": 36.9687160298,
+          "lng": 129.4125140305,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126100&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://www.uljin.go.kr/tour/index.uljin?menuCd=DOM_000000201002003000",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2737998&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2753950&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126100&langDiv=KOR",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2a6b18e2-0ffe-46b7-b369-ce0f005d0690"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/72/3576572_image2_1.jpg",
+          "title": "울진_기성망양해수욕장 (1)",
+          "alt": "기성망양해수욕장의 모래사장과 바다",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2753950&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/16/3583316_image2_1.jpg",
+          "title": "울진_기성항 (4)",
+          "alt": "기성항 부두와 정박한 배",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2737998&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/77/3039177_image2_1.JPG",
+          "title": "망양정해수욕장 (6)",
+          "alt": "망양정해수욕장의 모래사장과 수평선",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126100&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/77/3039177_image3_1.JPG"
+        }
+      ]
+    },
+    {
+      "id": "drive-seoul-bugak-skyway",
+      "name": "서울 북악스카이웨이 야경 드라이브",
+      "category": "drive",
+      "region": "서울",
+      "city": "종로구",
+      "address": "서울특별시 종로구 창의문로 118 (부암동)",
+      "lat": 37.5926044932,
+      "lng": 126.9664956513,
+      "summary": "창의문을 지나 북악산 능선으로 올라가면 팔각정에 닿아요. 해가 지면 전망 공간에서 서울의 불빛과 남산을 찾아볼 수 있어요.",
+      "tags": [
+        "북악스카이웨이",
+        "야경",
+        "전망대",
+        "산길"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "창의문 앞은 차량 경유 지점이에요. 북악산로를 따라 팔각정으로 올라가세요.",
+      "parkingNote": "팔각정 주차장에 차를 세우고 전망 공간까지 걸어가요.",
+      "sourceUrl": "https://www.ijongno.co.kr/www/125",
+      "sourceName": "종로구시설관리공단",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "창의문(자하문)",
+          "address": "서울특별시 종로구 창의문로 118 (부암동)",
+          "lat": 37.5926044932,
+          "lng": 126.9664956513,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=252547&langDiv=KOR"
+        },
+        {
+          "name": "북악스카이 팔각정",
+          "address": "서울특별시 종로구 북악산로 267 (평창동)",
+          "lat": 37.601975663,
+          "lng": 126.9805504446,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126943&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://www.ijongno.co.kr/www/125",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=252547&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126943&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/32/2667332_image2_1.jpg",
+          "title": "서울_종로구_북악스카이 팔각정03",
+          "alt": "해가 진 뒤 조명이 켜진 북악 팔각정",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126943&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/31/2667331_image2_1.jpg",
+          "title": "서울_종로구_북악스카이 팔각정02",
+          "alt": "북악산에서 내려다본 서울 야경",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126943&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/83/3353983_image2_1.jpg",
+          "title": "창의문(자하문) (5)",
+          "alt": "돌로 쌓은 창의문과 그 위의 누각",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=252547&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-namyangju-river-gardens",
+      "name": "남양주 물의 정원·다산생태공원 강변 드라이브",
+      "category": "drive",
+      "region": "경기",
+      "city": "남양주시",
+      "address": "경기도 남양주시 조안면 북한강로 398",
+      "lat": 37.5575056763642,
+      "lng": 127.313217970972,
+      "summary": "물의 정원에서 북한강 물가를 걷고 차로 다산생태공원으로 이동해요. 팔당호를 따라 걷는 길에는 메타세쿼이아가 서 있어요.",
+      "tags": [
+        "메타세쿼이아길",
+        "강변",
+        "북한강",
+        "산책길"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "공원 사이는 차로 이동하고 두 공원 안쪽은 걸어서 둘러봐요.",
+      "parkingNote": "물의 정원과 다산생태공원에 각각 주차할 수 있어요.",
+      "sourceUrl": "https://www.nyj.go.kr/culture/contents.do?key=4314",
+      "sourceName": "남양주시 문화관광",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "물의 정원",
+          "address": "경기도 남양주시 조안면 북한강로 398",
+          "lat": 37.5575056763642,
+          "lng": 127.313217970972,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9709dda6-1ce0-4548-88c9-810fe37a229d"
+        },
+        {
+          "name": "다산생태공원",
+          "address": "경기도 남양주시 조안면 다산로 767",
+          "lat": 37.5143591027,
+          "lng": 127.2983751131,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2500687&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://www.nyj.go.kr/culture/contents.do?key=4314",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9709dda6-1ce0-4548-88c9-810fe37a229d",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2500687&langDiv=KOR",
+        "https://www.nyj.go.kr/culture/viewTnResrceU.do?cpn=64&key=4506&resrceNo=365"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/18/4063118_image2_1.jpg",
+          "title": "물의정원",
+          "alt": "노란 꽃밭 너머로 보이는 물의 정원의 아치형 다리",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2602619&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/51/3507851_image2_1.jpg",
+          "title": "남양주_다산생태공원 (1)",
+          "alt": "다산생태공원의 물가와 나무",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2500687&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-ganghwa-west-sunset",
+      "name": "강화 선수포구·장화리 일몰 드라이브",
+      "category": "drive",
+      "region": "인천",
+      "city": "강화군",
+      "address": "인천광역시 강화군 화도면 해안남로2903번길",
+      "lat": 37.6404524296,
+      "lng": 126.3920322735,
+      "summary": "선수포구에서 작은 배들을 구경하고 강화 서쪽 해안으로 내려가요. 장화리에서는 논 너머 바다로 이어지는 길을 걸어 일몰을 기다릴 수 있어요.",
+      "tags": [
+        "서해",
+        "낙조",
+        "포구",
+        "해안도로"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "후포항이 선수포구예요. 장화리에서는 주차 후 일몰조망지까지 걸어가요.",
+      "parkingNote": "선수포구와 장화리일몰조망지의 주차 구역을 이용해요.",
+      "sourceUrl": "https://itour.incheon.go.kr/thmtour/rcmdtour/detail.do?cotId=ITA21120915082505650",
+      "sourceName": "인천관광공사 인천투어",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "후포항 선수포구",
+          "address": "인천광역시 강화군 화도면 해안남로2903번길",
+          "lat": 37.6404524296,
+          "lng": 126.3920322735,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129612&langDiv=KOR"
+        },
+        {
+          "name": "장화리일몰조망지",
+          "address": "인천광역시 강화군 화도면 장화리 1408",
+          "lat": 37.6179827139,
+          "lng": 126.3783759044,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2768079&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://itour.incheon.go.kr/thmtour/rcmdtour/detail.do?cotId=ITA21120915082505650",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129612&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2768079&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/10/3522910_image2_1.jpg",
+          "title": "강화_장화리일몰조망지 (3)",
+          "alt": "장화리 들판에서 바다로 이어진 길",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2768079&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/83/3040783_image2_1.jpg",
+          "title": "A04241_인천_강화_후포항 선수포구(1)",
+          "alt": "선수포구의 배와 바다",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129612&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-boeun-maltijae",
+      "name": "보은 말티재 굽잇길·정이품송 드라이브",
+      "category": "drive",
+      "region": "충북",
+      "city": "보은군",
+      "address": "충청북도 보은군 장안면 장재리 산4-14",
+      "lat": 36.4991,
+      "lng": 127.7893,
+      "summary": "속리산 말티재의 열두 굽이를 돌아 전망대에 들러요. 고개를 넘은 뒤에는 솔향공원과 넓은 잔디밭에 선 정이품송을 차례로 만나요.",
+      "tags": [
+        "말티고개",
+        "고갯길",
+        "전망대",
+        "속리산"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "말티재 전망대는 주차장에서 걸어 들어가요. 굽잇길 중간에는 정차할 공간이 없어요.",
+      "parkingNote": "말티재 주차장 또는 백두대간 속리산 관문 주차장을 이용해요. 정이품송에도 주차장이 있어요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=11c0b068-2d38-4833-8d21-ece92cc763f9",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "말티재 전망대(말티고개)",
+          "address": "충청북도 보은군 장안면 장재리 산4-14",
+          "lat": 36.4991,
+          "lng": 127.7893,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2671791&langDiv=KOR"
+        },
+        {
+          "name": "솔향공원",
+          "address": "충청북도 보은군 속리산면 속리산로 600",
+          "lat": 36.4992077898,
+          "lng": 127.802705365,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1051363&langDiv=KOR"
+        },
+        {
+          "name": "보은 속리 정이품송",
+          "address": "충청북도 보은군 속리산면 법주사로 99",
+          "lat": 36.5183139466,
+          "lng": 127.8157151373,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126009&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=11c0b068-2d38-4833-8d21-ece92cc763f9",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2671791&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1051363&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126009&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/97/4132797_image2_1.jpg",
+          "title": "충북_보은_말티재 전망대(말티고개) (6).jpg",
+          "alt": "말티재 정상에서 내려다본 열두 굽이 도로",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2671791&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/86/3571786_image2_1.jpg",
+          "title": "보은_보은 속리 정이품송 (2)",
+          "alt": "속리산 자락에 홀로 선 정이품송",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126009&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/62/3449962_image2_1.jpg",
+          "title": "말티재 전망대_출입로",
+          "alt": "말티재 전망 공간과 난간",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2671791&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-chungju-dam-cherry",
+      "name": "충주댐 벚꽃길·물문화관 드라이브",
+      "category": "drive",
+      "region": "충북",
+      "city": "충주시",
+      "address": "충청북도 충주시 동량면 조동리 산180-11",
+      "lat": 37.0106,
+      "lng": 127.9904,
+      "summary": "봄이면 벚꽃이 피는 충주댐 길이에요. 꽃이 진 뒤에는 초록 나무가 길을 덮고, 댐 물문화관에 들러 충주호 이야기를 볼 수 있어요.",
+      "tags": [
+        "벚꽃길",
+        "호반도로",
+        "충주호",
+        "봄꽃"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "개화 시기는 해마다 달라요. 벚꽃길을 지난 뒤 물문화관에 차를 세우고 걸어보세요.",
+      "parkingNote": "벚꽃길 자체에는 주차장이 없어요. 물문화관 주차장을 이용해요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b2378d8b-1469-4941-acff-192e78ccdf94",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "충주댐 벚꽃길",
+          "address": "충청북도 충주시 동량면 조동리 산180-11",
+          "lat": 37.0106,
+          "lng": 127.9904,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b2378d8b-1469-4941-acff-192e78ccdf94"
+        },
+        {
+          "name": "충주다목적댐 물 문화관",
+          "address": "충청북도 충주시 동량면 지등로 745",
+          "lat": 37.0045505189,
+          "lng": 127.9975500248,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2465869&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b2378d8b-1469-4941-acff-192e78ccdf94",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2465869&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/62/3075162_image2_1.jpg",
+          "title": "충북_충주_충주댐 (5)",
+          "alt": "잎이 무성한 나무 사이로 이어지는 충주댐 벚꽃길",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3075171&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/97/3560797_image2_1.JPG",
+          "title": "충주_충주다목적댐 물 문화관 (3)",
+          "alt": "충주댐 물문화관의 전시실",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2465869&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-yeongdeok-coast",
+      "name": "영덕 해맞이공원·축산항·고래불 해안 드라이브",
+      "category": "drive",
+      "region": "경북",
+      "city": "영덕군",
+      "address": "경상북도 영덕군 영덕읍 창포리",
+      "lat": 36.4274,
+      "lng": 129.4353,
+      "summary": "창포리 해맞이공원에서 축산항으로 해안을 따라 올라가요. 병곡면에 닿으면 고래불해수욕장에서 모래사장과 수평선을 볼 수 있어요.",
+      "tags": [
+        "해안도로",
+        "동해",
+        "포구",
+        "영덕대게로"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "창포리와 축산항을 경유지로 지정하면 영덕 해안길을 따라갈 수 있어요.",
+      "parkingNote": "해맞이공원과 축산항, 고래불해수욕장에 주차장이 있어요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1bf455c4-facd-40cd-982e-72cf0adcf47e",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "영덕해맞이공원",
+          "address": "경상북도 영덕군 영덕읍 창포리",
+          "lat": 36.4274,
+          "lng": 129.4353,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127710&langDiv=KOR"
+        },
+        {
+          "name": "축산항",
+          "address": "경상북도 영덕군 축산면 축산항길 33",
+          "lat": 36.5083414217,
+          "lng": 129.4468109259,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1804600&langDiv=KOR"
+        },
+        {
+          "name": "고래불해수욕장",
+          "address": "경상북도 영덕군 병곡면 병곡리",
+          "lat": 36.5989,
+          "lng": 129.411,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126103&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1bf455c4-facd-40cd-982e-72cf0adcf47e",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127710&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1804600&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126103&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/44/3576444_image2_1.jpg",
+          "title": "영덕_영덕 해안도로 드라이브 (2)",
+          "alt": "바위 해안과 나란히 이어진 영덕의 도로",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2616062&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/55/3014955_image2_1.jpg",
+          "title": "축산항 (2)",
+          "alt": "위에서 내려다본 축산항과 방파제",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1804600&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-buan-byeonsan",
+      "name": "부안 변산반도 적벽강·채석강 드라이브",
+      "category": "drive",
+      "region": "전북",
+      "city": "부안군",
+      "address": "전북특별자치도 부안군 변산면 죽막길 20-4",
+      "lat": 35.6359207969,
+      "lng": 126.4628755553,
+      "summary": "붉은 절벽이 보이는 적벽강에서 격포 채석강으로 이어져요. 물이 빠지면 차에서 내려 책장을 겹친 듯한 바위 지층을 가까이 볼 수 있어요.",
+      "tags": [
+        "변산반도",
+        "해안도로",
+        "서해",
+        "해식절벽"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "암반 산책은 물때와 현장 개방 안내에 맞춰요. 파도가 높을 때는 해변 진입이 제한될 수 있어요.",
+      "parkingNote": "적벽강과 격포 채석강의 지정 주차장에서 해안까지 걸어가요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/cos/detail.do?cotId=092945d1-5d50-42b1-97be-4d7548e55561",
+      "sourceName": "한국관광공사 열린관광",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "적벽강 (전북 서해안 국가지질공원)",
+          "address": "전북특별자치도 부안군 변산면 죽막길 20-4",
+          "lat": 35.6359207969,
+          "lng": 126.4628755553,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129690&langDiv=KOR"
+        },
+        {
+          "name": "채석강 (전북 서해안 국가지질공원)",
+          "address": "전북특별자치도 부안군 변산면 변산해변로 1",
+          "lat": 35.627938767,
+          "lng": 126.4700170902,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128982&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/cos/detail.do?cotId=092945d1-5d50-42b1-97be-4d7548e55561",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129690&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128982&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/38/3558138_image2_1.jpg",
+          "title": "부안_적벽강 (전북 서해안 국가지질공원) (3)",
+          "alt": "적벽강 해안으로 해가 지는 풍경",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129690&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/48/3356648_image2_1.jpg",
+          "title": "채석강 (4)",
+          "alt": "여러 겹의 지층이 드러난 채석강 절벽",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128982&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-geoje-yeocha-hongpo",
+      "name": "거제 여차·홍포 해안 드라이브",
+      "category": "drive",
+      "region": "경남",
+      "city": "거제시",
+      "address": "경상남도 거제시 여차길 22",
+      "lat": 34.7138,
+      "lng": 128.6262,
+      "summary": "여차몽돌해수욕장을 지나 홍포 쪽 해안길로 올라가요. 병대도전망대에서는 바다에 점점이 떠 있는 섬을 내려다볼 수 있어요.",
+      "tags": [
+        "몽돌해변",
+        "한려해상",
+        "전망대",
+        "섬"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "해안길 일부는 좁은 비포장 구간이에요. 비가 온 뒤에는 도로 상태를 확인하세요.",
+      "parkingNote": "여차몽돌해수욕장에는 주차장이 있어요. 병대도전망대는 전용 주차장이 없어 현장 안내를 확인해야 해요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e64f9ed6-1e97-4b32-b07a-c623a64fe817",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "여차몽돌해수욕장",
+          "address": "경상남도 거제시 여차길 22",
+          "lat": 34.7138,
+          "lng": 128.6262,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126579&langDiv=KOR"
+        },
+        {
+          "name": "병대도전망대",
+          "address": "경상남도 거제시 남부면 다포리 산38-145",
+          "lat": 34.7038,
+          "lng": 128.6101,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2755704&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e64f9ed6-1e97-4b32-b07a-c623a64fe817",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126579&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2755704&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/57/3519457_image2_1.jpg",
+          "title": "거제_병대도전망대 (1)",
+          "alt": "병대도전망대 아래 펼쳐진 섬들",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2755704&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/81/3519181_image2_1.jpg",
+          "title": "거제_여차해변 (여차몽돌해수욕장) (3)",
+          "alt": "여차몽돌해수욕장과 산자락",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126579&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/59/3017959_image2_1.jpg",
+          "title": "여차,홍포간 해안도로 (6)",
+          "alt": "소나무와 바다 사이를 지나는 거제 해안도로",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2652447&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-daegu-palgong",
+      "name": "대구 팔공산 순환도로 사찰 드라이브",
+      "category": "drive",
+      "region": "대구",
+      "city": "동구",
+      "address": "대구광역시 동구 팔공산로 967-28 (신무동)",
+      "lat": 35.9947708704,
+      "lng": 128.6730478229,
+      "summary": "부인사 마당을 둘러보고 팔공산 순환도로를 따라 동화사로 향해요. 가을이면 굽이를 돌 때마다 산비탈의 단풍이 보여요.",
+      "tags": [
+        "단풍길",
+        "팔공산",
+        "사찰",
+        "산길"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "두 사찰 사이는 차로 이동해요. 사찰 안쪽은 주차 후 걸어서 둘러봐요.",
+      "parkingNote": "부인사와 동화사에 방문객 주차장이 있어요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f28f669d-fcb2-440b-b59d-de93bb38ca80",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "부인사(대구)",
+          "address": "대구광역시 동구 팔공산로 967-28 (신무동)",
+          "lat": 35.9947708704,
+          "lng": 128.6730478229,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=317499&langDiv=KOR"
+        },
+        {
+          "name": "동화사(대구)",
+          "address": "대구광역시 동구 동화사1길 1 (도학동)",
+          "lat": 35.9843071208,
+          "lng": 128.698533955,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126160&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f28f669d-fcb2-440b-b59d-de93bb38ca80",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=317499&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126160&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/92/3576792_image2_1.JPG",
+          "title": "대구_부인사(대구) (4)",
+          "alt": "가을 산으로 둘러싸인 부인사 전경",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=317499&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/85/3576785_image2_1.JPG",
+          "title": "대구_동화사 (1)",
+          "alt": "연등 아래 보이는 동화사 전각",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126160&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-goheung-geogeum",
+      "name": "고흥 녹동항·거금대교 섬 드라이브",
+      "category": "drive",
+      "region": "전남",
+      "city": "고흥군",
+      "address": "전남광주통합특별시 고흥군 도양읍",
+      "lat": 34.5273999558578,
+      "lng": 127.13265414656,
+      "summary": "녹동항에서 소록대교와 거금대교를 건너 거금도로 들어가요. 익금해수욕장에 닿으면 소나무 숲 너머로 넓은 모래사장이 열려요.",
+      "tags": [
+        "섬여행",
+        "연도교",
+        "남해",
+        "해변"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "거금대교는 차로 건너는 경유지예요. 익금해수욕장에서 내려 바다를 걸어보세요.",
+      "parkingNote": "녹동항과 익금해수욕장의 주차 구역을 이용해요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=09e5446a-83d1-47c4-8982-2bcb1c892702",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "녹동항",
+          "address": "전남광주통합특별시 고흥군 도양읍",
+          "lat": 34.5273999558578,
+          "lng": 127.13265414656,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=250437&langDiv=KOR"
+        },
+        {
+          "name": "거금대교",
+          "address": "전남광주통합특별시 고흥군 금산면 거금로 720",
+          "lat": 34.4886196442,
+          "lng": 127.1216696538,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2703718&langDiv=KOR"
+        },
+        {
+          "name": "익금해수욕장",
+          "address": "전남광주통합특별시 고흥군 금산면 익금해변길 32",
+          "lat": 34.4302921668355,
+          "lng": 127.146413585754,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127884&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=09e5446a-83d1-47c4-8982-2bcb1c892702",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=250437&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2703718&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127884&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/08/3522108_image2_1.jpg",
+          "title": "고흥_거금대교 (1)",
+          "alt": "바다를 가로질러 섬으로 이어지는 거금대교",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2703718&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/75/3521975_image2_1.jpg",
+          "title": "고흥_익금해수욕장 (6)",
+          "alt": "익금해수욕장의 넓게 펼쳐진 모래사장",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127884&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-jeju-sagye-hyeongje",
+      "name": "제주 사계해안도로·송악산 앞바다 드라이브",
+      "category": "drive",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 안덕면 사계리 2147-35",
+      "lat": 33.2285,
+      "lng": 126.3088,
+      "summary": "사계해변에서 형제섬을 보며 송악산 아래 산이수동 포구까지 달려요. 차를 세우면 송악산 앞바다를 따라 산책할 수 있어요.",
+      "tags": [
+        "사계해안도로",
+        "형제섬",
+        "송악산",
+        "제주바다"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "도착 지점은 송악산 입구 쪽 마라도행 여객선 선착장이에요. 이 코스는 선착장 앞바다에서 끝나요.",
+      "parkingNote": "사계해변과 송악산 입구 선착장 주변의 지정 주차 구역을 이용해요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=17b57d94-9ca0-4d76-9995-42fba2238b80",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "사계해변",
+          "address": "제주특별자치도 서귀포시 안덕면 사계리 2147-35",
+          "lat": 33.2285,
+          "lng": 126.3088,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2715650&langDiv=KOR"
+        },
+        {
+          "name": "마라도가는여객선",
+          "address": "제주특별자치도 서귀포시 대정읍 송악관광로 424",
+          "lat": 33.2073983777,
+          "lng": 126.290519826,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128802&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=17b57d94-9ca0-4d76-9995-42fba2238b80",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2715650&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128802&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/27/3035527_image2_1.jpg",
+          "title": "사계해변(2)",
+          "alt": "사계해변의 낮은 해안선과 바다",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2715650&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/60/3400260_image2_1.jpg",
+          "title": "제주_송악산전망대 (6)",
+          "alt": "산책길에서 본 송악산의 능선",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126672&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-jeju-sinchang-wind",
+      "name": "제주 신창풍차해안도로·용수항 드라이브",
+      "category": "drive",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 한경면 신창리 1322-1",
+      "lat": 33.3434173465,
+      "lng": 126.1738937595,
+      "summary": "싱계물공원에서 바다 위 풍력발전기를 보고 신창 해안을 따라 용수항으로 향해요. 포구에 내려 방파제와 어선을 둘러보는 코스예요.",
+      "tags": [
+        "풍차해안도로",
+        "제주바다",
+        "포구",
+        "일몰"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "싱계물공원에서는 차를 세우고 바닷가 길을 걸을 수 있어요.",
+      "parkingNote": "싱계물공원과 용수항의 지정 주차 구역을 이용해요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=65cb6608-2a84-4c69-a5a2-ea0f3d06dc8c",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "싱계물공원",
+          "address": "제주특별자치도 제주시 한경면 신창리 1322-1",
+          "lat": 33.3434173465,
+          "lng": 126.1738937595,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2742307&langDiv=KOR"
+        },
+        {
+          "name": "용수항",
+          "address": "제주특별자치도 제주시 한경면 용수리",
+          "lat": 33.3233,
+          "lng": 126.1664,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2742267&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=65cb6608-2a84-4c69-a5a2-ea0f3d06dc8c",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2742307&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2742267&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/23/3354423_image2_1.jpg",
+          "title": "신창풍차해안도로 (10)",
+          "alt": "신창 해안을 끼고 굽어가는 도로",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2663250&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/51/3556251_image2_1.jpg",
+          "title": "제주_싱계물공원 (7)",
+          "alt": "싱계물공원 바다 위로 보이는 풍력발전기",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2742307&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/82/4145682_image2_1.jpg",
+          "title": "제주_용수항 (1).jpg",
+          "alt": "용수항 부두에 정박한 배",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2742267&langDiv=KOR",
           "sourceName": "한국관광공사 관광콘텐츠랩",
           "sourceCheckedAt": "2026-12-04"
         }
