@@ -22,7 +22,7 @@
     "경남",
     "제주"
   ],
-  "coverageNote": "전국 17개 시도 일부 지역의 산책 장소 42곳을 담았어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요.",
+  "coverageNote": "전국 17개 시도 일부 지역의 산책 장소 45곳을 담았어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요.",
   "planningNote": "권장 체류시간은 코스 편성을 위한 계획값이에요. 실제 걷는 시간이나 완주 시간을 뜻하지 않아요.",
   "coordinateNote": "각 공식 관광 안내의 대표 위치를 사용해요. 산책길의 실제 도로 경로나 출입구를 모두 표시하는 자료는 아니에요.",
   "parkingStatusNote": "available은 공식 페이지에 주차장 안내가 있다는 뜻이에요. 실시간 빈자리나 무료 주차를 뜻하지 않아요.",
@@ -1850,7 +1850,19 @@
       "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
       "sourceCheckedAt": "2026-12-03",
       "parkingStatus": "unknown",
-      "transitAccess": [],
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "구성3거리",
+          "station": "구성3거리",
+          "lines": [
+            "604"
+          ],
+          "note": "유성구 관광 안내에 성두산공원 접근 정류장과 604번이 안내돼요. 운행 방향·현재 시간표와 정류장에서 입구까지의 길은 출발 전에 확인해 주세요.",
+          "sourceUrl": "https://www.yuseong.go.kr/tour/sub03_02_02.do",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
       "id": "official:daejeon-seongdusan-park",
       "name": "성두산근린공원",
       "region": "대전",
@@ -1878,7 +1890,10 @@
         "checkedAt": "2026-12-03",
         "dataDate": "2026-05-12",
         "note": "지자체가 공개한 공원 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
-      }
+      },
+      "verificationSources": [
+        "https://www.yuseong.go.kr/tour/sub03_02_02.do"
+      ]
     },
     {
       "kind": "walk",
@@ -1959,6 +1974,147 @@
       "parkingSourceCheckedAt": "2026-12-03",
       "verificationSources": [
         "https://tour.ulju.ulsan.kr/bulgogi/contents.do?mId=0402000000"
+      ]
+    },
+    {
+      "kind": "walk",
+      "status": "active",
+      "indoor": false,
+      "reservation": "walk-in",
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceCheckedAt": "2026-12-03",
+      "parkingStatus": "unavailable",
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "박노수미술관",
+          "station": "박노수미술관",
+          "lines": [
+            "종로09"
+          ],
+          "distanceM": 406,
+          "note": "공식 안내: 경복궁역 3번 출구에서 종로09번을 타고 박노수미술관 정류장 하차 후 406m. 실제 보행 경로는 길찾기로 확인해 주세요.",
+          "sourceUrl": "https://korean.visitseoul.net/nature/%EC%88%98%EC%84%B1%EB%8F%99-%EA%B3%84%EA%B3%A1/KOP037952",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "id": "official:seoul-suseong-valley",
+      "name": "수성동계곡",
+      "region": "서울",
+      "city": "종로구",
+      "address": "서울특별시 종로구 옥인동 185-3",
+      "category": "trail",
+      "summary": "인왕산 아래에서 숲과 바위, 옛 돌다리를 함께 볼 수 있는 작은 계곡이에요. 서촌과 초소책방을 찾는 날 가볍게 둘러보기 좋아요.",
+      "suggestedStayMinutes": 35,
+      "sourceUrl": "https://korean.visitseoul.net/nature/%EC%88%98%EC%84%B1%EB%8F%99-%EA%B3%84%EA%B3%A1/KOP037952",
+      "sourceName": "서울관광재단 Visit Seoul·한국관광공사",
+      "scheduleNote": "24시간 개방·연중무휴. 현장 통제 안내를 따라 주세요.",
+      "priceNote": "관람 무료.",
+      "parkingNote": "자체 주차는 불가능으로 안내돼요. 주변 공영주차장 이용 여부와 요금은 별도 확인해 주세요.",
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a60c5c16-e507-478a-b3e4-998ee5ccca7a",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "accessNote": "골짜기를 따라 돌다리·목교가 이어지고 위쪽은 인왕산길로 연결돼요. 계곡 주변 일부만 걷는 계획이며 인왕산 등산 전체가 포함되지는 않아요.",
+      "tags": [
+        "숲길",
+        "계곡",
+        "서촌",
+        "짧은 산책"
+      ],
+      "lat": 37.5822252892861,
+      "lng": 126.963183603811,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a60c5c16-e507-478a-b3e4-998ee5ccca7a",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
+      }
+    },
+    {
+      "kind": "walk",
+      "status": "active",
+      "indoor": false,
+      "reservation": "walk-in",
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceCheckedAt": "2026-12-03",
+      "parkingStatus": "unknown",
+      "transitAccess": [
+        {
+          "type": "subway",
+          "name": "상수역",
+          "station": "상수",
+          "lines": [
+            "서울 6호선"
+          ],
+          "distanceM": 703,
+          "note": "공식 관광 안내에 상수역 4번 출구에서 703m로 안내돼요. 거리는 안내값이며 실제 경로를 확인해 주세요.",
+          "sourceUrl": "https://korean.visitseoul.net/nature/2024-maposaebit/KOPjxg13l",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "id": "official:seoul-mapo-saebit",
+      "name": "마포새빛문화숲",
+      "region": "서울",
+      "city": "마포구",
+      "address": "서울특별시 마포구 토정로 56",
+      "lat": 37.5440624236901,
+      "lng": 126.9196985212,
+      "category": "park",
+      "summary": "옛 발전소와 한강 건너 여의도 풍경을 함께 바라보는 공원이에요. 상수·합정 일대에서 산책과 노을 감상을 더할 수 있어요.",
+      "suggestedStayMinutes": 40,
+      "sourceUrl": "https://korean.visitseoul.net/nature/2024-maposaebit/KOPjxg13l",
+      "sourceName": "서울관광재단 Visit Seoul",
+      "scheduleNote": "공원 개방시간·임시 통제는 방문 전 현장 안내를 확인해 주세요.",
+      "priceNote": "",
+      "parkingNote": "",
+      "accessNote": "상수역 4번 출구 쪽에서 접근할 수 있어요. 공원 안 코미포 에너지움 홍보관은 별도 시설이므로 공원 산책과 관람시간을 구분해 주세요.",
+      "coordinateSource": {
+        "url": "https://korean.visitseoul.net/nature/2024-maposaebit/KOPjxg13l",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
+      },
+      "tags": [
+        "공원",
+        "한강 전망",
+        "노을"
+      ]
+    },
+    {
+      "kind": "walk",
+      "status": "active",
+      "indoor": false,
+      "reservation": "walk-in",
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceCheckedAt": "2026-12-03",
+      "parkingStatus": "unknown",
+      "transitAccess": [],
+      "id": "official:gangwon-cheongcho-lake-park",
+      "name": "청초호 호수공원",
+      "region": "강원",
+      "city": "속초시",
+      "address": "강원특별자치도 속초시 엑스포로 140 (교동)",
+      "lat": 38.1958,
+      "lng": 128.5825,
+      "category": "waterfront",
+      "summary": "잔잔한 호수를 따라 데크길을 걷고 벤치에서 쉬어 가는 도심 공원이에요. 칠성조선소 주변 방문과 함께 묶기 좋아요.",
+      "suggestedStayMinutes": 40,
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=f1fbaf4c-305d-4339-8063-30207de6140a",
+      "sourceName": "한국관광공사 열린관광 모두의 여행",
+      "scheduleNote": "공원 상시 개방·연중무휴. 부대시설은 별도 운영해요.",
+      "priceNote": "공원 입장 무료. 엑스포타워 관람은 별도예요.",
+      "parkingNote": "",
+      "accessNote": "공식 무장애 안내에 출입구까지 턱 없는 접근로가 확인돼요. 호숫가 일부를 산책하는 계획이며 호수 전체를 한 바퀴 도는 코스는 아니에요.",
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=f1fbaf4c-305d-4339-8063-30207de6140a",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
+      },
+      "priceSourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=a8053d21-6a53-4e59-922e-1c62a60bec49",
+      "tags": [
+        "호수",
+        "데크길",
+        "짧은 산책"
       ]
     }
   ]

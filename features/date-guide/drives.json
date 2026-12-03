@@ -23,8 +23,8 @@
       "reservation": "unknown",
       "bookingNote": "방문 시설의 예약 여부는 개별 안내를 확인해 주세요.",
       "priceNote": "각 방문지의 입장료·주차요금은 공식 안내에서 확인해 주세요.",
-      "accessNote": "공식 소개의 금진해변~심곡항 헌화로 구간을 방문지 순서로 구성했어요.",
-      "parkingNote": "심곡항은 공식 안내상 주차가 가능해요. 각 지점의 요금·이용 조건은 방문 전에 확인해 주세요.",
+      "accessNote": "금진해변에서 심곡항으로 해안 풍경을 따라 이동해요. 심곡항에서 바다부채길까지 걸을 계획이면 별도 관람 안내를 확인해 주세요. 바다부채길은 풍랑특보와 현지 기상에 따라 입장이 통제될 수 있어요.",
+      "parkingNote": "심곡항 인근에는 심곡제1주차장(심곡리157-1·157-22)과 제2주차장(심곡리69-5)이 안내돼 있어요. 금진해변을 포함한 각 정차지의 주차요금과 이용 조건은 현장에서 확인해 주세요.",
       "scheduleNote": "",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=ffff1046-c005-4dc1-8b71-3dcf1a2e3cbe",
       "sourceName": "한국관광공사 대한민국 구석구석",
@@ -46,7 +46,12 @@
           "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=af934a65-af03-4b1c-b35a-7d81445b01c3"
         }
       ],
-      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요."
+      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요.",
+      "parkingSourceUrl": "https://www.gtdc.or.kr/pub/searoad.do",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://www.gtdc.or.kr/pub/searoad.do"
+      ]
     },
     {
       "id": "drive-incheon-yeongjong-coast",
@@ -131,7 +136,10 @@
           "address": "충청북도 제천시 청풍면 청풍호로 2048",
           "lat": 37.0046315395011,
           "lng": 128.171044459341,
-          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b5f790e9-4b7c-40a4-a1b1-57444cb1ce86"
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b5f790e9-4b7c-40a4-a1b1-57444cb1ce86",
+          "scheduleNote": "청풍문화유산단지는3~10월09:00~18:00(입장마감17:00),11~2월09:00~17:00(입장마감16:00)예요. 호반 도로 통행과 시설 관람시간은 별개이므로 관람할 때 마감시간을 확인해 주세요.",
+          "priceNote": "정차지 청풍문화유산단지의 일반 성인 관람료는3,000원이에요. 할인·면제 대상과 별도 시설 이용료는 공식 안내를 확인해 주세요.",
+          "sourceCheckedAt": "2026-12-03"
         }
       ],
       "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요.",
@@ -216,7 +224,10 @@
           "address": "전북특별자치도 부안군 변산면 새만금로 6",
           "lat": 35.69663212102057,
           "lng": 126.55898311717033,
-          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fff39e0a-e797-43ca-b22b-e73111b61e7e"
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fff39e0a-e797-43ca-b22b-e73111b61e7e",
+          "scheduleNote": "새만금홍보관10:00~17:30,입장마감17:00. 월요일·1월1일·설과 추석 당일 휴관하며 월요일에 개관하면 다음 날 쉬는 것으로 안내돼요. 야외공원과 전시관 운영시간은 별도로 확인해 주세요.",
+          "priceNote": "새만금홍보관 관람은 무료예요. 다른 정차지의 시설 이용료와 주차 조건은 개별 안내를 확인해 주세요.",
+          "sourceCheckedAt": "2026-12-03"
         },
         {
           "name": "새만금무궁화공원",
@@ -294,9 +305,9 @@
       "indoor": false,
       "reservation": "unknown",
       "bookingNote": "방문 시설의 예약 여부는 개별 안내를 확인해 주세요.",
-      "priceNote": "각 방문지의 입장료·주차요금은 공식 안내에서 확인해 주세요.",
-      "accessNote": "공식 달맞이길 소개의 해월정과 송정해수욕장을 방문 지점으로 구성했어요. 달맞이길 진입과 실제 주행 경로는 길찾기에서 확인해 주세요.",
-      "parkingNote": "해월정과 송정해수욕장은 공식 안내상 주차가 가능해요. 요금·이용 조건은 방문 전에 확인해 주세요.",
+      "priceNote": "해월정 관람은 무료로 안내돼요. 각 정차지 주차요금과 별도 시설 이용료는 현장에서 확인해 주세요.",
+      "accessNote": "해월정에 들러 바다 전망을 보고 전망대 방향 나무데크 산책로를 걸을 수 있어요. 이후 송정해수욕장으로 이동하며, 정자와 데크는 주차 후 걸어서 둘러보는 구간이에요.",
+      "parkingNote": "해월정은 달맞이길 노상공영주차장을 이용하도록 부산관광공사가 안내해요. 송정해수욕장도 공식 관광 안내상 주차 가능이며 주차장별 요금·빈자리는 현장에서 확인해 주세요.",
       "scheduleNote": "",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ab28d162-0674-4d41-8d0e-941b175b6afa",
       "sourceName": "한국관광공사 대한민국 구석구석",
@@ -318,7 +329,12 @@
           "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b0136743-e02d-4f1b-bef6-cc1b63536489"
         }
       ],
-      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요."
+      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요.",
+      "parkingSourceUrl": "https://www.visitbusan.net/kr/index.do?lang_cd=ko&menuCd=DOM_000000202002001000&uc_seq=1317",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://www.visitbusan.net/kr/index.do?lang_cd=ko&menuCd=DOM_000000202002001000&uc_seq=1317"
+      ]
     },
     {
       "id": "drive-jeju-aewol-coast",
@@ -339,7 +355,7 @@
       "reservation": "unknown",
       "bookingNote": "방문 시설의 예약 여부는 개별 안내를 확인해 주세요.",
       "priceNote": "각 방문지의 입장료·주차요금은 공식 안내에서 확인해 주세요.",
-      "accessNote": "공식 애월해안도로 소개에 등장하는 구엄포구와 신엄포구를 연결한 방문 순서예요.",
+      "accessNote": "구엄포구에서는 현무암 위 돌염전인 소금빌레와 옛 등대 도대불을 함께 볼 수 있어요. 신엄포구 인근 올레16코스의 신엄도대불 전망대에서는 포구와 바다를 바라볼 수 있어요. 차를 세운 뒤 보행 구간을 이용해 주세요.",
       "parkingNote": "포구별 주차 가능 여부와 현장 안내를 확인해 주세요.",
       "scheduleNote": "",
       "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500425",
@@ -362,7 +378,12 @@
           "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000007283"
         }
       ],
-      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요."
+      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요.",
+      "verificationSources": [
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500425",
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000021461",
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000007283"
+      ]
     },
     {
       "id": "drive-ansan-sihwa-daebu",

@@ -856,6 +856,13 @@
         },
         "sourceLayout": "passed",
         "diffWhitespace": "passed"
+      },
+      "deployment": {
+        "status": "success",
+        "commit": "1ae9f42eb0a6f0c89f73dd85999a5f47c26b56c4",
+        "pullRequest": 1754,
+        "workflowRun": 47076916563,
+        "publicDataHashVerified": true
       }
     },
     {
@@ -947,6 +954,190 @@
         "sourceLayout": "passed",
         "diffWhitespace": "passed"
       }
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "one-hour-research-batch",
+      "batch": 9,
+      "reviewedAt": "2026-12-03T09:38:04.614043+00:00",
+      "result": "reviewed",
+      "scope": "정원 카페1곳·연계 산책3곳·목판과 목공체험2곳 추가, 기존 해안 드라이브 방문정보 보강",
+      "newPlaces": 3,
+      "newWalks": 3,
+      "newDrives": 0,
+      "updatedPlaces": 0,
+      "updatedWalks": 1,
+      "updatedDrives": 5,
+      "addedIds": [
+        "date-pungryu-soje-daejeon",
+        "date-jeonju-wanpanbon",
+        "date-daejeon-wood-culture",
+        "official:seoul-suseong-valley",
+        "official:seoul-mapo-saebit",
+        "official:gangwon-cheongcho-lake-park"
+      ],
+      "updatedIds": [
+        "drive-jeju-aewol-coast",
+        "drive-busan-dalmaji",
+        "drive-gangneung-heonhwa",
+        "drive-jecheon-cheongpung-lake",
+        "drive-saemangeum-seawall",
+        "official:daejeon-seongdusan-park"
+      ],
+      "sources": [
+        "https://garden.koagi.or.kr/cpage/garden/private/Detail.do?garden_id=PVG00171",
+        "https://pcmap.place.naver.com/restaurant/1062070976/information",
+        "https://www.daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3871&menuSeq=5935&pageIndex=1",
+        "https://korean.visitseoul.net/nature/%EC%88%98%EC%84%B1%EB%8F%99-%EA%B3%84%EA%B3%A1/KOP037952",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a60c5c16-e507-478a-b3e4-998ee5ccca7a",
+        "https://korean.visitseoul.net/nature/2024-maposaebit/KOPjxg13l",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=f1fbaf4c-305d-4339-8063-30207de6140a",
+        "https://www.wanpanbon.kr/sub4/page1.php",
+        "https://www.wanpanbon.kr/sub4/page2.php",
+        "https://www.wanpanbon.kr/sub4/page3.php",
+        "https://www.wanpanbon.kr/sub1/page4.php",
+        "https://hanok.jeonju.go.kr/contents/exp4",
+        "https://hanok.jeonju.go.kr/contents/facility",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=74f10ce4-b235-4f75-ae72-06cf19500cd3",
+        "https://www.daejeon.go.kr/wood/contentView.do?menuSeq=7292",
+        "https://www.daejeon.go.kr/wood/contentView.do?menuSeq=7295",
+        "https://www.daejeon.go.kr/wood/contentView.do?menuSeq=7290",
+        "https://daejeon.go.kr/par/ParContentsHtmlView.do?menuSeq=823",
+        "https://www.daejeon.go.kr/okr2019/expRsvtList.do?boardUseYn=N&menuSeq=8201&menuUseYn=N&ntatcDelYn=Y",
+        "https://www.daejeon.go.kr/okr2019/expRsvtDtl.do?fcltClsfcCd=&fcltSeq=184&itecd=I100000&menuSeq=8201&rsvtClsfcTpcd=&rsvtSeq=16327&rsvtUseDtlSeq=36504&statCd=002&tabNo=tab2",
+        "https://www.daejeon.go.kr/wood/board/popupGalleryList.do?boardId=wood_0003&menuSeq=7302",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=935f0319-fb41-419d-89bd-1c05328dd1f7",
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500425",
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000021461",
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000007283",
+        "https://www.visitbusan.net/kr/index.do?lang_cd=ko&menuCd=DOM_000000202002001000&uc_seq=1317",
+        "https://www.gtdc.or.kr/pub/searoad.do",
+        "https://tour.jecheon.go.kr/tour/base/tour/contents/view?clturCntntsNo=10",
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=22e3bc52-dfab-4259-94e4-480074ffd4cb",
+        "https://virtualsmg.go.kr/saemangeum/offline?ctTab=2",
+        "https://www.buan.go.kr/tour/board/view.buan?boardId=BBS_0000241&dataSid=309117&menuCd=DOM_000000208001000000",
+        "https://www.yuseong.go.kr/tour/sub03_02_02.do"
+      ],
+      "rejectedCandidates": [
+        {
+          "name": "괴산한지체험박물관",
+          "reason": "군청에 상설 체험 안내가 남아 있으나 관광공사 공개 상세 응답은 contentStatus=8이고 운영자 사이트를 확인하지 못함. 현재 운영을 확정할 수 없어 신규 등록 보류.",
+          "sourceUrl": "https://www.goesan.go.kr/tour/selectTourInfo.do?clgn=&key=884&tourNo=726"
+        },
+        {
+          "name": "9.81파크 제주",
+          "reason": "한국관광공사와 제주관광공사 지도 좌표가 약 0.8km 차이. 운영자 공개 지도 링크는 지도 중심값만 확인되어 실제 출입 위치를 확정하지 않고 보류. 시설 운영과 상설 체험 안내는 확인됨.",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000008633"
+        }
+      ],
+      "notes": [
+        "풍류소제는 현재 상호·주소와 운영 안내가 확인됐으나 좌표를 확인하지 못해 목록에만 표시하고 거리·지도·자동코스 추천에는 위치를 임의 생성하지 않음.",
+        "청풍문화유산단지와 새만금홍보관의 관람시간을 해당 방문 지점에도 기록하여 다른 정차지에 적용되지 않게 함.",
+        "완판본문화관의 개인 체험과20명 이상 단체 체험을 구분. 대전목재문화체험장의 체험료와 별도 재료비를 구분.",
+        "심곡항 주차장과 인근 바다부채길의 운영 조건을 헌화로 도로 자체의 통제로 확대하지 않음.",
+        "성두산근린공원의 공식 구성3거리604번 버스 접근 안내를 추가 확인.",
+        "최종 카페29곳·산책29곳·체험15곳·드라이브4코스의 출처와 위치를 검토. 기존 맛집3119행·축제889행과 대조."
+      ],
+      "visibleTotal": 124,
+      "visibleCounts": {
+        "cafe": 41,
+        "walk": 43,
+        "drive": 12,
+        "unique": 28
+      },
+      "validation": {
+        "catalog": "passed",
+        "crossCatalogExcluded": 2,
+        "dateGuideTests": {
+          "passed": 54,
+          "failed": 0
+        },
+        "dooriModelTests": {
+          "passed": 45,
+          "failed": 0
+        },
+        "sourceLayout": "passed",
+        "diffWhitespace": "passed",
+        "unknownCoordinatePlannerExclusion": "passed",
+        "drivePointHours": "passed"
+      },
+      "researchTotals": {
+        "baselineVisible": 47,
+        "currentVisible": 124,
+        "addedDistinct": 77,
+        "existingEnriched": 43,
+        "regions": 17,
+        "addressOnly": 1
+      },
+      "heldInformation": [
+        {
+          "name": "라온숨",
+          "scope": "cafes-enrichment-3.json의 새 도메인 기반 운영시간·주차 150대·예약·층별 연령 제한",
+          "reason": "관광기관에서 신규 도메인 운영주체 연결을 확인하지 못함. KTO 현재 상세에서 확인되는 기존 정보만 사용.",
+          "sourceUrls": [
+            "https://www.raonsoom.com/hours.html",
+            "https://www.raonsoom.com/directions.html",
+            "https://www.raonsoom.com/space.html",
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a7f44940-b3aa-4656-9142-572910688f6f"
+          ]
+        },
+        {
+          "name": "명월국민학교",
+          "reason": "KTO contentStatus 8이며 현재 공식 대체 운영 근거 부족. 폐업 단정 아님.",
+          "sourceUrls": [
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=96591be8-e1df-48d3-a3da-0c72a3fe4b9a"
+          ]
+        },
+        {
+          "name": "식물관PH",
+          "reason": "KTO contentStatus 8이며 현재 공식 대체 운영 근거 부족. 폐업 단정 아님.",
+          "sourceUrls": [
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b91bdb9d-3dd8-4c63-b868-296bf74889fb"
+          ]
+        },
+        {
+          "name": "아이케이라이트하우스(일광전구라이트하우스)",
+          "reason": "KTO contentStatus 8, 확인한 인천 관광 상세는 404. 현재 공식 대체 운영 근거 부족.",
+          "sourceUrls": [
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=77c6e45a-4a12-4ee9-a432-7df4cf21bf26"
+          ]
+        },
+        {
+          "name": "글린공원",
+          "reason": "과거 관광 기사 외에 충분한 현재 공식 운영 근거 미확보. 폐업으로 단정하지 않음.",
+          "sourceUrls": []
+        }
+      ],
+      "sourceConflicts": [
+        {
+          "name": "더로드101",
+          "conflict": "주말 영업 종료 18:00과 마지막 주문 18:30이 같은 공식 상세에서 상충하므로 방문 전 확인 표시."
+        },
+        {
+          "name": "수연산방",
+          "conflict": "주말 운영시간이 공식 출처 사이에서 달라 확인 안내 유지."
+        },
+        {
+          "name": "브라운핸즈 개항로",
+          "conflict": "운영자와 KTO 운영시간이 달라 확인 안내 유지. 월·화 휴무 확인."
+        },
+        {
+          "name": "청수당 베이커리",
+          "conflict": "한국어 공식 안내 20:00 종료·19:30 마지막 주문과 영문 안내 21:00·20:30 상충 표시."
+        },
+        {
+          "name": "나무사이로 내자",
+          "conflict": "운영자 07:00 개점과 Visit Seoul 07:30 개점·공휴일 휴무 상충 표시."
+        },
+        {
+          "name": "아덴 보문",
+          "conflict": "KTO와 경주시의 종료시간·명절 휴무 안내 상충 표시."
+        },
+        {
+          "name": "테라로사 강릉 공장",
+          "conflict": "현행 www 공식 매장의 09:00–20:00·마지막 주문 19:30을 사용하고 구 renew 사이트 차이 확인."
+        }
+      ]
     }
   ]
 }
