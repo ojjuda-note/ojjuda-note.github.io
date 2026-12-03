@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261203-yok-punch-v13'
+ const revision='20261204-board-invite-recovery1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -49,9 +49,9 @@
   breakout:'1.12.2',
   spot:'1.18.4',
   screw:'2.29.2',
-  janggi:'1.21.2',
-  chess:'1.9.3',
-  billiards:'1.9.2',
+  janggi:'1.21.3',
+  chess:'1.9.4',
+  billiards:'1.9.3',
   matgo:'1.11.1'
  });
  const moleRanking='/games/mole/ranking.js?v=20261117-arcade-score-repair1';

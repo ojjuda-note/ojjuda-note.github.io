@@ -24,7 +24,7 @@ function dooriMemberState() {
 function dooriMemberEntry() {
   if (!remote.user) return '';
   const count = dooriMemberState().incoming.length;
-  return '<button class="secondary doori-requests-entry" data-action="memberRequests">연인 신청함'+
+  return '<button class="secondary doori-requests-entry" data-action="memberRequests">연결 요청'+
     '<span class="doori-request-count" data-doori-request-count'+(count?'':' hidden')+'>'+count+'</span></button>';
 }
 function dooriMemberBadges() {
@@ -49,11 +49,11 @@ function dooriRenderMemberRequests() {
   const host = $('#dooriMemberRequests');
   if (!host) return;
   const state = dooriMemberState();
-  if (!state.loaded) { host.innerHTML = '<p class="small">신청 내역을 불러오고 있어요.</p>'; return; }
-  host.innerHTML = '<section><h3>받은 신청 <span>'+state.incoming.length+'</span></h3>'+
-    (state.incoming.length?'<ul class="doori-member-list">'+state.incoming.map(item=>dooriMemberRequestRow(item,true)).join('')+'</ul>':'<p class="small">받은 신청이 없어요.</p>')+
-    '</section><section><h3>보낸 신청 <span>'+state.outgoing.length+'</span></h3>'+
-    (state.outgoing.length?'<ul class="doori-member-list">'+state.outgoing.map(item=>dooriMemberRequestRow(item,false)).join('')+'</ul>':'<p class="small">보낸 신청이 없어요.</p>')+'</section>';
+  if (!state.loaded) { host.innerHTML = '<p class="small">요청 내역을 불러오고 있어요.</p>'; return; }
+  host.innerHTML = '<section><h3>받은 요청 <span>'+state.incoming.length+'</span></h3>'+
+    (state.incoming.length?'<ul class="doori-member-list">'+state.incoming.map(item=>dooriMemberRequestRow(item,true)).join('')+'</ul>':'<p class="small">받은 요청이 없어요.</p>')+
+    '</section><section><h3>보낸 요청 <span>'+state.outgoing.length+'</span></h3>'+
+    (state.outgoing.length?'<ul class="doori-member-list">'+state.outgoing.map(item=>dooriMemberRequestRow(item,false)).join('')+'</ul>':'<p class="small">보낸 요청이 없어요.</p>')+'</section>';
 }
 function dooriStoreMemberRequests(result,identity) {
   if (!identity || identity !== dooriInviteIdentity() || !Array.isArray(result?.incoming) || !Array.isArray(result?.outgoing)) return false;
@@ -98,9 +98,9 @@ function dooriMemberResultRow(member) {
   const pair = (remote.spaces || []).find(space=>!space.archived_at && space.partner?.id===member.id);
   let controls;
   if (member.connected || pair) controls = dooriMemberButton('open',pair?.id || member.pair_id,'공간 열기');
-  else if (incoming || member.request_direction==='incoming') controls = '<span class="doori-request-waiting">받은 신청</span>'+dooriMemberButton('accept',incoming?.id || member.request_id,'수락',true);
-  else if (outgoing || member.request_direction==='outgoing') controls = '<span class="doori-request-waiting">신청 보냄</span>';
-  else controls = dooriMemberButton('send',member.id,'연인 신청',true);
+  else if (incoming || member.request_direction==='incoming') controls = '<span class="doori-request-waiting">받은 요청</span>'+dooriMemberButton('accept',incoming?.id || member.request_id,'수락',true);
+  else if (outgoing || member.request_direction==='outgoing') controls = '<span class="doori-request-waiting">요청 보냄</span>';
+  else controls = dooriMemberButton('send',member.id,'연결 요청',true);
   return '<li class="doori-member-row">'+dooriMemberWho(member)+'<div class="doori-member-actions">'+controls+'</div></li>';
 }
 function dooriOpenMembers(options={}) {
@@ -117,15 +117,15 @@ function dooriOpenMembers(options={}) {
   dooriMembersWanted = false;
   if (dooriPendingInvite()) return dooriConnectAccount();
   const identity = dooriInviteIdentity();
-  openSheet('연인 추가', '<div id="dooriMembersPanel"><p class="doori-connect-note">오쭈다 회원을 찾아 연인으로 추가해요.<br>상대가 수락하면 둘만의 공간이 생겨요.</p>'+
+  openSheet('사람 추가', '<div id="dooriMembersPanel"><p class="doori-connect-note">오쭈다 회원을 찾아 연결해요.<br>상대가 수락하면 둘만의 공간이 생겨요.</p>'+
     '<form id="dooriMemberSearch"><label for="dooriMemberQuery">상대의 오쭈다 닉네임</label><div class="doori-member-search">'+
     '<input id="dooriMemberQuery" name="query" type="search" required maxlength="40" autocomplete="off" placeholder="닉네임 입력" enterkeyhint="search">'+
     '<button type="submit" class="pink">검색</button></div></form>'+
     '<p id="dooriMemberSearchStatus" class="small" role="status"></p><ul id="dooriMemberResults" class="doori-member-list"></ul>'+
     '<p id="dooriMemberActionStatus" class="privacy" role="status"></p>'+
-    '<div class="doori-member-request-heading"><h3>연인 신청함</h3><button type="button" id="dooriMemberRefresh" class="secondary">새로고침</button></div>'+
+    '<div class="doori-member-request-heading"><h3>연결 요청</h3><button type="button" id="dooriMemberRefresh" class="secondary">새로고침</button></div>'+
     '<p id="dooriMemberRequestStatus" class="small" role="status"></p><div id="dooriMemberRequests"></div>'+
-    '<p class="privacy">신청은 7일 동안 유효해요.</p><button type="button" class="secondary doori-member-link" id="dooriMemberInviteLink">초대 링크로 연결하기</button></div>');
+    '<p class="privacy">요청은 7일 동안 유효해요.</p><button type="button" class="secondary doori-member-link" id="dooriMemberInviteLink">초대 링크로 연결하기</button></div>');
   const panel = $('#dooriMembersPanel'), form = $('#dooriMemberSearch'), input = $('#dooriMemberQuery');
   const results = $('#dooriMemberResults'), searchStatus = $('#dooriMemberSearchStatus'), actionStatus = $('#dooriMemberActionStatus');
   let members = [], searchBusy = false;
@@ -190,7 +190,7 @@ function dooriOpenMembers(options={}) {
         dooriMemberRequests.incoming = dooriMemberState().incoming.filter(item=>item.id!==id);
         dooriMemberRefreshAfter = 0;
         if (await selectSpace(result.pair.id,{snapshot:result,confirmed:true})) {
-          setPage('home'); toast('연인으로 연결됐어요 ♡');
+          setPage('home'); toast('둘만의 공간이 연결됐어요.');
         }
         return;
       }
@@ -199,7 +199,7 @@ function dooriOpenMembers(options={}) {
         members = members.map(member=>member.id===id?{...member,connected:true,pair_id:result.pair_id}:member);
       }
       renderResults();
-      actionStatus.textContent = action==='send' ? result?.connected ? '이미 함께 쓰는 공간이 있어요.' : result?.received ? '상대가 먼저 신청했어요. 받은 신청에서 수락해 주세요.' : '연인 신청을 보냈어요. 상대가 수락하면 연결돼요.' : action==='decline'?'신청을 거절했어요.':'신청을 취소했어요.';
+      actionStatus.textContent = action==='send' ? result?.connected ? '이미 함께 쓰는 공간이 있어요.' : result?.received ? '상대가 먼저 연결 요청을 보냈어요. 받은 요청에서 수락해 주세요.' : '연결 요청을 보냈어요. 상대가 수락하면 연결돼요.' : action==='decline'?'요청을 거절했어요.':'요청을 취소했어요.';
     } catch (error) {
       if (active()) actionStatus.textContent = error.message;
     } finally {

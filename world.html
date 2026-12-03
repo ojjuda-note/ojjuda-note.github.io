@@ -319,7 +319,7 @@ window.OjjudaMoleRound ??= (() => {
 })();
 // End shared mole round.
 </script>
-<script src="/shared/games/world-game-assets.js?v=20261203-yok-punch-v13" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20261204-board-invite-recovery1" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261107-game-lifecycle1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
 <script src="/shared/games/game-challenges.js?v=20261110-admin-record-free1" defer></script>
@@ -1173,11 +1173,90 @@ function setPendingBoardInvite(id){g.bdWaiting=id;syncBoardInvitePoll();}
 document.addEventListener('visibilitychange',syncBoardInvitePoll);
 window.addEventListener('pagehide',()=>{boardInviteAway=true;syncBoardInvitePoll();});
 window.addEventListener('pageshow',()=>{boardInviteAway=false;syncBoardInvitePoll();});
-async function Q0(){if(!worldPlayFeatureAllowed('game'))return;installWorldFriendInvites();if(R0||!D.online||!D.user||!await Xs())return;R0=!0;let t=D.user.id,e=o=>{o&&(o.p2===t&&o.status==="invited"&&(g.bdInvites=(g.bdInvites||0)+1,!document.querySelector("#modal-root .modal")&&!document.getElementById("gov")?kh(o):M(`${o.p1_nick}님이 ${ra(o.kind).name} 대국을 신청했어요. 오락실에서 확인해 주세요`)),o.p1===t&&o.status==="playing"&&g.bdWaiting===o.id&&(setPendingBoardInvite(null),M(`${o.p2_nick}님이 신청을 받았어요!`),ra(o.kind).open(o)),o.p1===t&&o.status==="declined"&&g.bdWaiting===o.id&&(setPendingBoardInvite(null),M(`${o.p2_nick}님이 다음에 하자고 했어요`),Ua()))};try{S.channel("game-inbox-"+t).on("postgres_changes",{event:"INSERT",schema:"public",table:"board_games",filter:"p2=eq."+t},o=>e(o.new)).on("postgres_changes",{event:"UPDATE",schema:"public",table:"board_games",filter:"p1=eq."+t},o=>e(o.new)).subscribe()}catch(o){console.error(o)}boardInviteReader=async id=>{
- if(!D.online||D.user?.id!==t)return;
- const row=await Yo(id);
- if(!document.hidden&&!boardInviteAway&&D.user?.id===t&&g.bdWaiting===id&&row&&row.status!=="invited")e(row);
-};syncBoardInvitePoll()}async function j0(t,e){e&&(e.disabled=!0);if(t.k==="janggi"&&!await jgOnlineReady()){e&&(e.disabled=!1),M("온라인 장기 배치 기능을 준비 중이에요");return}let a=t.k==="janggi"?{p_kind:t.k,p_to:t.id,p_layout:jgLayout(g.bdLayoutC,"c")}:{p_kind:t.k,p_to:t.id},{data:o,error:r}=await S.rpc("game_invite",a);if(r){e&&(e.disabled=!1),M(Wa(r));return}setPendingBoardInvite(o),M("신청했어요. 상대가 받으면 바로 시작해요"),Ua()}async function JGaccept(t,e){if(g.jgAcceptBusy)return;g.jgAcceptBusy=!0;let a=[...document.querySelectorAll('#modal-root [data-act="jg-accept-layout"]')];a.forEach(o=>o.disabled=!0);try{let{error:o}=await S.rpc("game_answer",{p_id:t.id,p_accept:!0,p_layout:jgLayout(t.v,"h")});if(o){M(Wa(o));return}g.bdLayoutH=jgLayout(t.v,"h"),g.bdInvites=Math.max(0,(g.bdInvites||1)-1);let r=await Yo(t.id);r&&ra(r.kind).open(r)}finally{g.jgAcceptBusy=!1,a.forEach(o=>o.isConnected&&(o.disabled=!1))}}async function I0(t,e){e&&(e.disabled=!0);let a=await Yo(t.id);if(a?.kind==="janggi"){if(!await jgOnlineReady()){e&&(e.disabled=!1),M("온라인 장기 배치 기능을 준비 중이에요");return}ct(`<div class="mhead"><h3>🀄 한 배치 선택</h3><button class="btn sm ghost" data-act="close">닫기</button></div><div class="bd-layout-grid bd-layout-h">${JG_LAYOUTS.map(([o,r])=>`<button data-act="jg-accept-layout" data-id="${t.id}" data-v="${o}" class="${jgLayout(g.bdLayoutH,"h")===o?"on":""}">${r}</button>`).join("")}</div>`,"한 배치 선택");return}let{error:o}=await S.rpc("game_answer",{p_id:t.id,p_accept:!0});if(o){e&&(e.disabled=!1),M("이미 취소된 신청이에요"),Ua();return}g.bdInvites=Math.max(0,(g.bdInvites||1)-1);let r=await Yo(t.id);r&&ra(r.kind).open(r)}async function O0(t){await S.rpc("game_answer",{p_id:t.id,p_accept:!1}),g.bdInvites=Math.max(0,(g.bdInvites||1)-1),document.getElementById("bd-menu")&&sn?Ua():dt()}async function P0(t){await S.rpc("game_cancel",{p_id:t.id}),g.bdWaiting===t.id&&(setPendingBoardInvite(null)),Ua()}async function N0(t){let e=await Yo(t.id);e&&ra(e.kind).open(e)}var G0={"on-invite":j0,"on-accept":I0,"jg-accept-layout":JGaccept,"on-decline":O0,"on-cancel":P0,"on-open":N0,"bd-invite":j0,"bd-accept":I0,"bd-decline":O0,"bd-cancel":P0,"bd-open-game":N0};var{W:Ot,H:Dt,R:lt}=Zs,K=34,qe=Ot+2*K,Ee=Dt+2*K,Zo={carom4:{name:"4구",emoji:"🎱",cloth:"#126D73",rules:"내 공(흰 공 또는 노란 공)으로 빨간 공 두 개를 모두 맞히면 1점이고 계속 쳐요. 상대 공을 맞히면 1점을 잃어요."},carom3:{name:"3구",emoji:"🎯",cloth:"#17647B",rules:"내 공으로 나머지 두 공을 모두 맞히되, 두 번째 공을 맞히기 전에 쿠션을 3번 이상 맞아야 1점이에요."},pool8:{name:"포켓볼",emoji:"🎱",cloth:"#176E5B",rules:"처음 넣은 공으로 점공(1~7)·줄무늬(9~15) 편을 정해요. 내 공을 다 넣고 8번을 넣으면 이겨요. 8번을 먼저 넣으면 져요."}},J0=[["easy","쉬움"],["normal","보통"],["hard","어려움"]],k=null;typeof window<"u"&&window.__debugBL&&(window.__blState=()=>k);function tp(t,e,o={}){return{kind:t,mode:e,owner:D.online?D.user?.id:null,streakRound:newPracticeStreakRound(e),st:nn(t,o.target),level:o.level||"normal",me:o.me||"p1",names:o.names||(e==="ai"?{p1:"나",p2:"컴퓨터"}:{p1:"1P",p2:"2P"}),aim:{dx:0,dy:-1},aimMode:g.blAimMode==="ball"?"ball":"cue",power:0,top:0,side:0,busy:!1,anim:null,msg:"",placing:!1,zoom:1,panMode:!1,panPointer:null,online:o.online||null,moveCount:0,aiRun:0,queue:[]}}var go=()=>k&&!k.st.over&&!k.busy&&!k.closing&&(k.mode==="local"||k.st.turn===k.me);function ep(t,e,o){if(window.OjjudaGuestAccess?.canPlay()===false)return;mn(),k=tp(t,e,o),ol(),gn(),k.st.inHand&&!k.st.breakShot&&go()&&(k.placing=!0),Jt(),yn()}function gn(){let t=k.st,e=t.balls[ve(t)];if(!e.on)return;let o=t.balls.find((r,a)=>a!==ve(t)&&r.on&&(t.mode==="pool8"||r.red))||t.balls.find((r,a)=>a!==ve(t)&&r.on);if(o){let r=o.x-e.x,a=o.y-e.y,i=Math.hypot(r,a)||1;k.aim={dx:r/i,dy:a/i}}}function ol(){mn(),dt();let t=Zo[k.kind],e=k.mode==="ai"?`컴퓨터(${J0.find(l=>l[0]===k.level)[1]})`:k.mode==="local"?"같은 폰에서 둘이":"온라인",o=document.createElement("div");o.className="gov bl-ov",o.id="gov",o.dataset.musicGame="billiards",o.setAttribute("role","dialog"),o.setAttribute("aria-modal","true"),o.setAttribute("aria-label",`당구 ${t.name}`),o.innerHTML=`<div class="gbox bl-box"><div class="ghead"><span class="gt">${t.emoji} ${t.name} · ${e}${worldArcadeCaption(k.online?.id)}</span>${Wi()?`<button class="gx bl-snd" data-bl="sound" aria-label="효과음 켜기·끄기">${Wr()}</button>`:""}<button type="button" data-arcade-music-toggle data-compact class="gx" aria-label="배경음악 켜기·끄기">♫</button><button class="gx" data-bl="close" aria-label="닫기">✕</button></div>
+async function Q0(){
+ if(!worldPlayFeatureAllowed('game')||!D.online||!D.user||!S){R0?.stop?.();return;}
+ installWorldFriendInvites();
+ const owner=D.user.id,client=S,epoch=worldAuthEpoch;
+ if(R0?.current?.())return R0.starting;
+ R0?.stop?.();
+ const inbox={owner,client,epoch,ready:false,stopped:false,seen:new Set(),reading:null,readAgain:false};
+ R0=inbox;g.bdInvites=0;
+ const current=()=>R0===inbox&&!inbox.stopped&&D.online&&D.user?.id===owner&&S===client&&worldAuthEpoch===epoch;
+ inbox.current=current;
+ inbox.stop=()=>{
+  if(inbox.stopped)return;
+  inbox.stopped=true;inbox.readAgain=false;
+  inbox.auth?.unsubscribe?.();
+  if(inbox.channel)try{Promise.resolve(client.removeChannel(inbox.channel)).catch(()=>{});}catch{}
+  if(R0===inbox){R0=false;g.bdInvites=0;boardInviteReader=null;setPendingBoardInvite(null);}
+ };
+ const receive=row=>{
+  if(!current()||!row)return;
+  if(row.p2===owner&&row.status==='invited'){
+   if(document.hidden||boardInviteAway||!row.id||inbox.seen.has(row.id))return;
+   inbox.seen.add(row.id);g.bdInvites=(g.bdInvites||0)+1;
+   if(!document.querySelector('#modal-root .modal')&&!document.getElementById('gov'))kh(row);
+   else M(`${row.p1_nick}님이 ${ra(row.kind).name} 대국을 신청했어요. 오락실에서 확인해 주세요`);
+  }
+  if(row.p1===owner&&row.status==='playing'&&g.bdWaiting===row.id){
+   setPendingBoardInvite(null);M(`${row.p2_nick}님이 신청을 받았어요!`);ra(row.kind).open(row);
+  }
+  if(row.p1===owner&&row.status==='declined'&&g.bdWaiting===row.id){
+   setPendingBoardInvite(null);M(`${row.p2_nick}님이 다음에 하자고 했어요`);Ua();
+  }
+ };
+ inbox.recover=(changed=false)=>{
+  if(!current()||!inbox.ready||document.hidden||boardInviteAway)return;
+  if(inbox.reading){if(changed)inbox.readAgain=true;return inbox.reading;}
+  inbox.readAgain=false;
+  inbox.reading=Promise.resolve().then(async()=>{
+   try{
+    if(!current()||document.hidden||boardInviteAway)return;
+    const {data,error}=await client.from('board_games').select('*').eq('p2',owner).eq('status','invited').order('updated_at',{ascending:false}).limit(40);
+    if(error)throw error;
+    if(!current()||document.hidden||boardInviteAway)return;
+    for(const row of data||[])receive(row);
+   }catch(error){if(current())console.error('받은 대국 신청 확인 실패',error);}
+   finally{
+    inbox.reading=null;
+    if(inbox.readAgain&&current()&&!document.hidden&&!boardInviteAway)void inbox.recover();
+   }
+  });
+  return inbox.reading;
+ };
+ inbox.auth=client.auth?.onAuthStateChange?.((event,session)=>{
+  if(event==='INITIAL_SESSION'&&!session?.user)return;
+  if(event==='SIGNED_OUT'||session?.user?.id!==owner||session.user.is_anonymous)inbox.stop();
+ })?.data?.subscription;
+ if(inbox.stopped){inbox.auth?.unsubscribe?.();return;}
+ inbox.starting=(async()=>{
+  try{
+   if(!await Xs()||!current()){inbox.stop();return;}
+   inbox.ready=true;
+   inbox.channel=client.channel('game-inbox-'+owner)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'board_games',filter:'p2=eq.'+owner},event=>receive(event.new))
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'board_games',filter:'p1=eq.'+owner},event=>receive(event.new))
+    .subscribe(status=>{if(status==='SUBSCRIBED')void inbox.recover(true);});
+   boardInviteReader=async id=>{
+    if(!current())return;
+    const {data:row,error}=await client.from('board_games').select('*').eq('id',id).maybeSingle();
+    if(!error&&!document.hidden&&!boardInviteAway&&current()&&g.bdWaiting===id&&row&&row.status!=='invited')receive(row);
+   };
+   syncBoardInvitePoll();
+   await inbox.recover();
+  }catch(error){if(current())console.error(error);inbox.stop();}
+ })();
+ return inbox.starting;
+}
+function resumeWorldBoardInvites(){
+ if(document.hidden||boardInviteAway)return;
+ if(R0?.current?.()&&R0.ready)void R0.recover(true);
+ else void Q0().catch(error=>console.error(error));
+}
+document.addEventListener('visibilitychange',resumeWorldBoardInvites);
+window.addEventListener('pageshow',resumeWorldBoardInvites);
+window.addEventListener('focus',resumeWorldBoardInvites);
+async function j0(t,e){e&&(e.disabled=!0);if(t.k==="janggi"&&!await jgOnlineReady()){e&&(e.disabled=!1),M("온라인 장기 배치 기능을 준비 중이에요");return}let a=t.k==="janggi"?{p_kind:t.k,p_to:t.id,p_layout:jgLayout(g.bdLayoutC,"c")}:{p_kind:t.k,p_to:t.id},{data:o,error:r}=await S.rpc("game_invite",a);if(r){e&&(e.disabled=!1),M(Wa(r));return}setPendingBoardInvite(o),M("신청했어요. 상대가 받으면 바로 시작해요"),Ua()}async function JGaccept(t,e){if(g.jgAcceptBusy)return;g.jgAcceptBusy=!0;let a=[...document.querySelectorAll('#modal-root [data-act="jg-accept-layout"]')];a.forEach(o=>o.disabled=!0);try{let{error:o}=await S.rpc("game_answer",{p_id:t.id,p_accept:!0,p_layout:jgLayout(t.v,"h")});if(o){M(Wa(o));return}g.bdLayoutH=jgLayout(t.v,"h"),g.bdInvites=Math.max(0,(g.bdInvites||1)-1);let r=await Yo(t.id);r&&ra(r.kind).open(r)}finally{g.jgAcceptBusy=!1,a.forEach(o=>o.isConnected&&(o.disabled=!1))}}async function I0(t,e){e&&(e.disabled=!0);let a=await Yo(t.id);if(a?.kind==="janggi"){if(!await jgOnlineReady()){e&&(e.disabled=!1),M("온라인 장기 배치 기능을 준비 중이에요");return}ct(`<div class="mhead"><h3>🀄 한 배치 선택</h3><button class="btn sm ghost" data-act="close">닫기</button></div><div class="bd-layout-grid bd-layout-h">${JG_LAYOUTS.map(([o,r])=>`<button data-act="jg-accept-layout" data-id="${t.id}" data-v="${o}" class="${jgLayout(g.bdLayoutH,"h")===o?"on":""}">${r}</button>`).join("")}</div>`,"한 배치 선택");return}let{error:o}=await S.rpc("game_answer",{p_id:t.id,p_accept:!0});if(o){e&&(e.disabled=!1),M("이미 취소된 신청이에요"),Ua();return}g.bdInvites=Math.max(0,(g.bdInvites||1)-1);let r=await Yo(t.id);r&&ra(r.kind).open(r)}async function O0(t){await S.rpc("game_answer",{p_id:t.id,p_accept:!1}),g.bdInvites=Math.max(0,(g.bdInvites||1)-1),document.getElementById("bd-menu")&&sn?Ua():dt()}async function P0(t){await S.rpc("game_cancel",{p_id:t.id}),g.bdWaiting===t.id&&(setPendingBoardInvite(null)),Ua()}async function N0(t){let e=await Yo(t.id);e&&ra(e.kind).open(e)}var G0={"on-invite":j0,"on-accept":I0,"jg-accept-layout":JGaccept,"on-decline":O0,"on-cancel":P0,"on-open":N0,"bd-invite":j0,"bd-accept":I0,"bd-decline":O0,"bd-cancel":P0,"bd-open-game":N0};var{W:Ot,H:Dt,R:lt}=Zs,K=34,qe=Ot+2*K,Ee=Dt+2*K,Zo={carom4:{name:"4구",emoji:"🎱",cloth:"#126D73",rules:"내 공(흰 공 또는 노란 공)으로 빨간 공 두 개를 모두 맞히면 1점이고 계속 쳐요. 상대 공을 맞히면 1점을 잃어요."},carom3:{name:"3구",emoji:"🎯",cloth:"#17647B",rules:"내 공으로 나머지 두 공을 모두 맞히되, 두 번째 공을 맞히기 전에 쿠션을 3번 이상 맞아야 1점이에요."},pool8:{name:"포켓볼",emoji:"🎱",cloth:"#176E5B",rules:"처음 넣은 공으로 점공(1~7)·줄무늬(9~15) 편을 정해요. 내 공을 다 넣고 8번을 넣으면 이겨요. 8번을 먼저 넣으면 져요."}},J0=[["easy","쉬움"],["normal","보통"],["hard","어려움"]],k=null;typeof window<"u"&&window.__debugBL&&(window.__blState=()=>k);function tp(t,e,o={}){return{kind:t,mode:e,owner:D.online?D.user?.id:null,streakRound:newPracticeStreakRound(e),st:nn(t,o.target),level:o.level||"normal",me:o.me||"p1",names:o.names||(e==="ai"?{p1:"나",p2:"컴퓨터"}:{p1:"1P",p2:"2P"}),aim:{dx:0,dy:-1},aimMode:g.blAimMode==="ball"?"ball":"cue",power:0,top:0,side:0,busy:!1,anim:null,msg:"",placing:!1,zoom:1,panMode:!1,panPointer:null,online:o.online||null,moveCount:0,aiRun:0,queue:[]}}var go=()=>k&&!k.st.over&&!k.busy&&!k.closing&&(k.mode==="local"||k.st.turn===k.me);function ep(t,e,o){if(window.OjjudaGuestAccess?.canPlay()===false)return;mn(),k=tp(t,e,o),ol(),gn(),k.st.inHand&&!k.st.breakShot&&go()&&(k.placing=!0),Jt(),yn()}function gn(){let t=k.st,e=t.balls[ve(t)];if(!e.on)return;let o=t.balls.find((r,a)=>a!==ve(t)&&r.on&&(t.mode==="pool8"||r.red))||t.balls.find((r,a)=>a!==ve(t)&&r.on);if(o){let r=o.x-e.x,a=o.y-e.y,i=Math.hypot(r,a)||1;k.aim={dx:r/i,dy:a/i}}}function ol(){mn(),dt();let t=Zo[k.kind],e=k.mode==="ai"?`컴퓨터(${J0.find(l=>l[0]===k.level)[1]})`:k.mode==="local"?"같은 폰에서 둘이":"온라인",o=document.createElement("div");o.className="gov bl-ov",o.id="gov",o.dataset.musicGame="billiards",o.setAttribute("role","dialog"),o.setAttribute("aria-modal","true"),o.setAttribute("aria-label",`당구 ${t.name}`),o.innerHTML=`<div class="gbox bl-box"><div class="ghead"><span class="gt">${t.emoji} ${t.name} · ${e}${worldArcadeCaption(k.online?.id)}</span>${Wi()?`<button class="gx bl-snd" data-bl="sound" aria-label="효과음 켜기·끄기">${Wr()}</button>`:""}<button type="button" data-arcade-music-toggle data-compact class="gx" aria-label="배경음악 켜기·끄기">♫</button><button class="gx" data-bl="close" aria-label="닫기">✕</button></div>
     <div class="bl-hud" id="bl-hud"></div>
     <div class="bl-play"><div class="bl-can"><canvas id="bl-cv" title="두 손가락으로 확대·축소해요." aria-label="당구대. 큐 손잡이 방향으로 끌어 조준해요"></canvas></div>
       <div class="bl-power" id="bl-power"><span class="bl-power-title">샷 힘</span><div class="bl-pfill" id="bl-pfill"></div>
