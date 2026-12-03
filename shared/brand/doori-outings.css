@@ -36,8 +36,8 @@ body.doori-outing-page .brand h1 { font-weight: 500; letter-spacing: -.055em; }
 body.doori-outing-page .brand-mark { color: var(--doori-accent); background: transparent; box-shadow: none; }
 body.doori-outing-page button, body.doori-outing-page input, body.doori-outing-page select, body.doori-outing-page textarea { font-family: inherit; }
 body.doori-outing-page :focus-visible { outline: 2px solid #5d7352; outline-offset: 3px; }
-body.doori-outing-page .doori-outings-return { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 10px; border: 1px solid var(--doori-line); border-radius: 7px; color: var(--doori-ink); background: transparent; }
-.doori-outings-return svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+body.doori-outing-page .doori-outings-return { display: inline-flex; flex: none; align-items: center; justify-content: center; width: auto; min-width: 44px; min-height: 44px; padding: 6px 8px; font-size: 13px; white-space: nowrap; text-decoration: none; border: 1px solid var(--doori-line); border-radius: 7px; color: var(--doori-ink); background: transparent; }
+body.doori-outing-page .doori-outings-return[hidden] { display: none; }
 body[data-page="date"] #app { background: transparent; }
 body[data-page="date"] .nav { background: rgb(248 247 244 / 82%); border-top-color: var(--doori-line); }
 ojjuda-outings { display: block; min-width: 0; }
@@ -48,13 +48,7 @@ ojjuda-outings { display: block; min-width: 0; }
 .doori-outing-link.is-current { color: var(--doori-accent); font-weight: 650; cursor: default; }
 .doori-outing-link.is-current::after { content: ''; position: absolute; inset-inline: 14px; bottom: -1px; height: 2px; background: var(--doori-accent); }
 .doori-outing-link:focus-visible { outline: 2px solid #5d7352; outline-offset: 3px; }
-.doori-outings-banners { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 24px 0 0; }
-.doori-outings-banners .doori-outing-link { justify-content: flex-start; min-height: 76px; padding: 18px 16px; border: 1px solid var(--doori-line); border-radius: 8px; background: rgb(248 247 244 / 74%); color: var(--doori-ink); text-align: left; font-size: 14px; font-weight: 500; }
-.doori-outing-icon { display: grid; flex: none; place-items: center; width: 24px; height: 28px; color: #58664f; }
-.doori-outing-icon svg, .doori-outing-arrow svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
-.doori-outing-label { min-width: 0; overflow-wrap: anywhere; }
-.doori-outing-arrow { display: grid; flex: none; place-items: center; margin-left: auto; color: var(--doori-muted); }
-.doori-outing-arrow svg { width: 16px; height: 16px; }
+.doori-outings-banners { margin: 24px 0 0; gap: 8px; }
 .dc-page > ojjuda-outings .doori-outings-tabs { width: 100%; margin: 0 0 24px; }
 @media (hover:hover) {
   .doori-outing-link:not(.is-current):hover { color: var(--doori-accent); background: rgb(248 247 244 / 94%); }
@@ -66,8 +60,4 @@ ojjuda-outings { display: block; min-width: 0; }
 @media (max-width: 359px) {
   .doori-outings-tabs { width: calc(100% - 32px); }
   .doori-outings-tabs .doori-outing-link { padding-inline: 3px; font-size: 11px; }
-  .doori-outings-banners { gap: 8px; }
-  .doori-outings-banners .doori-outing-link { min-height: 70px; gap: 8px; padding: 14px 12px; font-size: 12px; }
-  .doori-outing-icon { width: 21px; }
-  .doori-outing-arrow svg { width: 14px; height: 14px; }
 }

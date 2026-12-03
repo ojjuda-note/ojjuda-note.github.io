@@ -14,7 +14,16 @@
   const LIST_PAGE_SIZE = 50, MAP_PAGE_SIZE = 50;
   const MAP_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   const entryParams = new URLSearchParams(location.search);
-  const embedded = entryParams.get('embedded') === '1';
+  const embedded = entryParams.get('embedded') === '1' && window.parent !== window;
+  const fromTogether = entryParams.get('from') === 'together' || entryParams.get('source') === 'doori';
+  const validPublicId = id => typeof id === 'string' && id.length <= 80 && /^[a-z0-9가-힣]+(?:-[a-z0-9가-힣]+)*$/.test(id);
+  let initialRestaurantId = entryParams.getAll('restaurantId').length === 1 ? entryParams.get('restaurantId') : '';
+  function memberUrl(id, signIn = false) {
+    const url = new URL(signIn ? '/?auth=login&next=restaurants' : '/world.html?game=restaurants', location.origin);
+    if (validPublicId(id)) url.searchParams.set('restaurantId', id);
+    if (fromTogether) url.searchParams.set('from', 'together');
+    return url.pathname + url.search;
+  }
   const ratingUI = window.OjjudaRestaurantRatings;
   const memberRatings = !!ratingUI && embedded && entryParams.get('member-ratings') === '1' && window.parent !== window;
   const commentsUI = window.OjjudaRestaurantComments;
@@ -564,7 +573,7 @@
     const ratingSection = el('section', 'detail-ratings');
     if (!memberRatings) {
       ratingSection.append(el('h3', 'detail-section-label', '회원 별점'), el('p', 'rating-login-copy', '로그인하면 1점부터 5점까지, 0.5점 간격으로 별점을 남길 수 있어요.'));
-      const login = el('a', 'rating-login-link', '로그인하고 별점 남기기'); login.href = '/?auth=login&next=world'; login.target = '_top'; ratingSection.append(login);
+      const login = el('a', 'rating-login-link', '로그인하고 별점 남기기'); login.href = memberUrl(item.id, true); login.target = '_top'; ratingSection.append(login);
     }
     body.append(ratingSection);
     const commentsSection = el('section', 'detail-comments');
@@ -623,7 +632,7 @@
       onChange: summary => { ratingVersions.set(item.id, (ratingVersions.get(item.id) || 0) + 1); updateRating(summary); if (state.sort === 'popular') render(false); }
     });
     if (memberComments) commentEditor = commentsUI.mountEditor(commentsSection, {
-      name: item.name, canPost: canComment,
+      name: item.name, canPost: canComment, loginHref: memberUrl(item.id, true),
       load: offset => requestComment('list', { id: item.id, offset }),
       save: (comment, file) => requestComment('save', { id: item.id, body: comment, file }),
       remove: commentId => requestComment('delete', { id: item.id, commentId }),
@@ -632,13 +641,14 @@
     else {
       commentsSection.append(el('h3', 'detail-section-label', '댓글 · 사진'));
       const open = el('button', 'orc-login', '오쭈다 아지트에서 이야기 보기');
-      open.type = 'button'; open.addEventListener('click', () => window.top.location.assign('/world.html?game=restaurants'));
+      open.type = 'button'; open.addEventListener('click', () => window.top.location.assign(memberUrl(item.id)));
       commentsSection.append(open);
     }
     $('close-detail').focus({ preventScroll: true });
   }
   function setView(view, persist = false) {
     state.view = view; $('workspace').dataset.view = view;
+    $('location-list').hidden = $('choose-region').hidden || view === 'list';
     renderSearchMatch();
     if (view === 'list' && backgroundLayer) backgroundLayer.remove();
     $('show-map').setAttribute('aria-pressed', String(view === 'map')); $('show-list').setAttribute('aria-pressed', String(view === 'list'));
@@ -662,9 +672,10 @@
     $('search').value = ''; $('region').value = '';
     announce(''); render(true);
   }
-  async function loadData() {
+  async function loadData(revalidate = false) {
     if (loadController) loadController.abort(); loadController = new AbortController();
     const controller = loadController; state.loading = true; state.loadError = false;
+    const requestOptions = { signal: controller.signal, cache: revalidate ? 'no-cache' : 'default' };
     $('load-more').hidden = true;
     $('result-count').textContent = '맛집을 불러오는 중…';
     $('result-coverage').hidden = true;
@@ -672,68 +683,68 @@
     const timeout = setTimeout(() => controller.abort(), 18000);
     try {
       const [response, supplementResponse, seoulResponse, northeastResponse, southwestResponse, southeastResponse, incheonResponse, incheonBResponse, gyeonggiResponse, seongnamResponse, goyangPajuResponse, bucheonGimpoResponse, gyeonggiSlot12Response, gyeonggiSlot13Response, guriSlot15Response, slot17Response, slot18Response, slot19Response, slot20Response, slot21Response, slot23Response, slot25Response, slot26Response, slot27Response, slot28Response, slot30Response, slot32Response, slot33Response, slot34Response, slot36Response, slot37Response, slot38Response, slot39Response, slot41MapResponse, slot44Response, slot45LocationResponse, slot47JejuResponse, slot48SeogwipoResponse, slot49GyeonggiResponse, slot50GangwonResponse, slot51ChungbukResponse, slot52ChungnamResponse, slot55GyeongbukResponse, slot56GyeongnamResponse, slot57JejuResponse, slot59Response, slot61Response, slot62Response, slot63Response, slot64Response, slot65Response, slot66Response, slot68Response, slot69Response, slot70Response, slot71Response, slot74Response, slot75Response, slot77Response, slot80Response, slot81Response, slot83Response] = await Promise.all([
-        fetch('./restaurants.json?v=20261125-restaurants-c2s52-chungnam-tv2-enrich1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-ulsan-tourism.json?v=20261105-restaurants-seoul1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-seoul-blue-ribbon.json?v=20261108-restaurants-slot58-seoulblue-2', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-seoul-visitseoul-northeast.json?v=20261109-restaurants-c2s02-seoulblue1-loc4', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-seoul-visitseoul-southwest.json?v=20261109-restaurants-c2s04-seoul-locations3', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-seoul-visitseoul-southeast.json?v=20261109-restaurants-c2s05-gwanak-location1', { signal: controller.signal, cache: 'no-cache' }),
-         fetch('./official-incheon-itour-slot06.json?v=20261109-restaurants-c2s06-incheon-dedup-loc3', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-incheon-itour-slot07.json?v=20261109-restaurants-c2s07-bupyeong-loc1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gyeonggi-oldshops-slot08.json?v=20261109-restaurants-c2s08-suwon-hwaseong-loc5', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-seongnam-hipstores-slot09.json?v=20261106-restaurants-seongnam-slot09-1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-goyang-paju-slot10.json?v=20261106-restaurants-goyang-paju-slot10-1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-bucheon-gimpo-slot11.json?v=20261106-restaurants-slot11-extra1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gyeonggi-slot12.json?v=20261106-restaurants-slot12-1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gyeonggi-slot13.json?v=20261106-restaurants-slot13-1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-guri-slot15.json?v=20261107-restaurants-slot49-guri26-7', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gyeonggi-slot17.json?v=20261106-restaurants-slot17-1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gangwon-slot18.json?v=20261110-restaurants-c2s18-chuncheon4-wonju1-loc6', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gangwon-slot19.json?v=20261110-restaurants-c2s19-donghae-loc3', { signal: controller.signal, cache: 'no-cache' }),
-         fetch('./official-gangwon-slot20.json?v=20261110-restaurants-c2s20-sokcho17-taebaek7-loc4', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-daejeon-slot21.json?v=20261110-restaurants-c2s21-daejeon6-book2026', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-chungbuk-slot23.json?v=20261110-restaurants-c2s24-chungju-jecheon-loc9', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-chungnam-slot25.json?v=20261125-restaurants-c2s52-chungnam-tv2-enrich1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-chungnam-slot26.json?v=20261110-restaurants-c2s26-gyeryong-tourism3', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-chungnam-slot27.json?v=20261110-restaurants-c2s27-chungnam6', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gwangju-slot28.json?v=20261110-restaurants-c2s28-gwangju8-map1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-jeonbuk-slot30.json?v=20261110-restaurants-c2s30-jeonbuk8', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-mokpo-naju-slot32.json?v=20261107-restaurants-slot32-1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-daegu-slot33.json?v=20261110-restaurants-c2s33-daegu4', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-daegu-slot34.json?v=20261107-restaurants-slot34-1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gyeongbuk-slot36.json?v=20261110-restaurants-c2s36-pohang6', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gyeongbuk-slot37.json?v=20261110-restaurants-c2s37-location2', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gyeongbuk-slot38.json?v=20261110-restaurants-c2s38-sangju4-map2', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-busan-slot39.json?v=20261107-restaurants-slot39-1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-busan-slot41-michelin-map.json?v=20261107-restaurants-slot41-map1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gyeongnam-slot44.json?v=20261114-restaurants-c2s45-broadcast4', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gyeongnam-slot45-locations.json?v=20261107-restaurants-slot45-loc1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-jeju-slot47-locations.json?v=20261107-restaurants-slot47-jeju-loc4', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-jeju-slot48-locations.json?v=20261107-restaurants-slot48-seogwipo-loc6', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gyeonggi-slot49.json?v=20261107-restaurants-slot49-guri26-7', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gangwon-slot50.json?v=20261107-restaurants-slot50-gangwon-5', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-chungbuk-slot51.json?v=20261107-restaurants-slot51-chungbuk-6', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-chungnam-slot52.json?v=20261125-restaurants-c2s52-chungnam-tv2-enrich1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gyeongbuk-slot55.json?v=20261108-restaurants-slot55-gyeongbuk-1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gyeongnam-slot56.json?v=20261108-restaurants-slot56-gyeongnam-5', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-jeju-slot57.json?v=20261108-restaurants-slot60-daejeon7-fix1', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-busan-daegu-ulsan-slot59.json?v=20261108-restaurants-slot59-bdu6', { signal: controller.signal, cache: 'no-cache' }),
-         fetch('./official-incheon-islands-slot61.json?v=20261108-restaurants-slot61-islands4', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-daegu-slot62.json?v=20261108-restaurants-slot62-dalseong5', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-busan-ulsan-slot63.json?v=20261108-restaurants-slot63-gijang-ulju3', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gyeonggi-slot64.json?v=20261108-restaurants-slot64-gyeonggi10', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gangwon-slot65.json?v=20261108-restaurants-slot65-hongcheon7', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gangwon-slot66.json?v=20261108-restaurants-slot66-gangwon23', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-chungbuk-slot68.json?v=20261108-restaurants-slot68-yeongdong5', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-chungbuk-slot69.json?v=20261108-restaurants-slot69-chungbuk17', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-chungnam-slot70.json?v=20261108-restaurants-slot70-geumsan19', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-chungnam-slot71.json?v=20261108-restaurants-slot71-taean12-yesan12', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-jeonnam-slot74.json?v=20261108-restaurants-slot74-gokseong10', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-jeonnam-slot75.json?v=20261108-restaurants-slot75-address3', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-jeonnam-slot77.json?v=20261108-restaurants-c1s77-muan22', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gyeongbuk-slot80.json?v=20261109-restaurants-c1s80-seongju29', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gyeongbuk-slot81.json?v=20261109-restaurants-c1s81-yecheon18', { signal: controller.signal, cache: 'no-cache' }),
-        fetch('./official-gyeongnam-slot83.json?v=20261109-restaurants-c1s83-gyeongnam17', { signal: controller.signal, cache: 'no-cache' })
+        fetch('./restaurants.json?v=20261125-restaurants-c2s52-chungnam-tv2-enrich1', requestOptions),
+        fetch('./official-ulsan-tourism.json?v=20261105-restaurants-seoul1', requestOptions),
+        fetch('./official-seoul-blue-ribbon.json?v=20261108-restaurants-slot58-seoulblue-2', requestOptions),
+        fetch('./official-seoul-visitseoul-northeast.json?v=20261109-restaurants-c2s02-seoulblue1-loc4', requestOptions),
+        fetch('./official-seoul-visitseoul-southwest.json?v=20261109-restaurants-c2s04-seoul-locations3', requestOptions),
+        fetch('./official-seoul-visitseoul-southeast.json?v=20261109-restaurants-c2s05-gwanak-location1', requestOptions),
+         fetch('./official-incheon-itour-slot06.json?v=20261109-restaurants-c2s06-incheon-dedup-loc3', requestOptions),
+        fetch('./official-incheon-itour-slot07.json?v=20261109-restaurants-c2s07-bupyeong-loc1', requestOptions),
+        fetch('./official-gyeonggi-oldshops-slot08.json?v=20261109-restaurants-c2s08-suwon-hwaseong-loc5', requestOptions),
+        fetch('./official-seongnam-hipstores-slot09.json?v=20261106-restaurants-seongnam-slot09-1', requestOptions),
+        fetch('./official-goyang-paju-slot10.json?v=20261106-restaurants-goyang-paju-slot10-1', requestOptions),
+        fetch('./official-bucheon-gimpo-slot11.json?v=20261106-restaurants-slot11-extra1', requestOptions),
+        fetch('./official-gyeonggi-slot12.json?v=20261106-restaurants-slot12-1', requestOptions),
+        fetch('./official-gyeonggi-slot13.json?v=20261106-restaurants-slot13-1', requestOptions),
+        fetch('./official-guri-slot15.json?v=20261107-restaurants-slot49-guri26-7', requestOptions),
+        fetch('./official-gyeonggi-slot17.json?v=20261106-restaurants-slot17-1', requestOptions),
+        fetch('./official-gangwon-slot18.json?v=20261110-restaurants-c2s18-chuncheon4-wonju1-loc6', requestOptions),
+        fetch('./official-gangwon-slot19.json?v=20261110-restaurants-c2s19-donghae-loc3', requestOptions),
+         fetch('./official-gangwon-slot20.json?v=20261110-restaurants-c2s20-sokcho17-taebaek7-loc4', requestOptions),
+        fetch('./official-daejeon-slot21.json?v=20261110-restaurants-c2s21-daejeon6-book2026', requestOptions),
+        fetch('./official-chungbuk-slot23.json?v=20261110-restaurants-c2s24-chungju-jecheon-loc9', requestOptions),
+        fetch('./official-chungnam-slot25.json?v=20261125-restaurants-c2s52-chungnam-tv2-enrich1', requestOptions),
+        fetch('./official-chungnam-slot26.json?v=20261110-restaurants-c2s26-gyeryong-tourism3', requestOptions),
+        fetch('./official-chungnam-slot27.json?v=20261110-restaurants-c2s27-chungnam6', requestOptions),
+        fetch('./official-gwangju-slot28.json?v=20261110-restaurants-c2s28-gwangju8-map1', requestOptions),
+        fetch('./official-jeonbuk-slot30.json?v=20261110-restaurants-c2s30-jeonbuk8', requestOptions),
+        fetch('./official-mokpo-naju-slot32.json?v=20261107-restaurants-slot32-1', requestOptions),
+        fetch('./official-daegu-slot33.json?v=20261110-restaurants-c2s33-daegu4', requestOptions),
+        fetch('./official-daegu-slot34.json?v=20261107-restaurants-slot34-1', requestOptions),
+        fetch('./official-gyeongbuk-slot36.json?v=20261110-restaurants-c2s36-pohang6', requestOptions),
+        fetch('./official-gyeongbuk-slot37.json?v=20261110-restaurants-c2s37-location2', requestOptions),
+        fetch('./official-gyeongbuk-slot38.json?v=20261110-restaurants-c2s38-sangju4-map2', requestOptions),
+        fetch('./official-busan-slot39.json?v=20261107-restaurants-slot39-1', requestOptions),
+        fetch('./official-busan-slot41-michelin-map.json?v=20261107-restaurants-slot41-map1', requestOptions),
+        fetch('./official-gyeongnam-slot44.json?v=20261114-restaurants-c2s45-broadcast4', requestOptions),
+        fetch('./official-gyeongnam-slot45-locations.json?v=20261107-restaurants-slot45-loc1', requestOptions),
+        fetch('./official-jeju-slot47-locations.json?v=20261107-restaurants-slot47-jeju-loc4', requestOptions),
+        fetch('./official-jeju-slot48-locations.json?v=20261107-restaurants-slot48-seogwipo-loc6', requestOptions),
+        fetch('./official-gyeonggi-slot49.json?v=20261107-restaurants-slot49-guri26-7', requestOptions),
+        fetch('./official-gangwon-slot50.json?v=20261107-restaurants-slot50-gangwon-5', requestOptions),
+        fetch('./official-chungbuk-slot51.json?v=20261107-restaurants-slot51-chungbuk-6', requestOptions),
+        fetch('./official-chungnam-slot52.json?v=20261125-restaurants-c2s52-chungnam-tv2-enrich1', requestOptions),
+        fetch('./official-gyeongbuk-slot55.json?v=20261108-restaurants-slot55-gyeongbuk-1', requestOptions),
+        fetch('./official-gyeongnam-slot56.json?v=20261108-restaurants-slot56-gyeongnam-5', requestOptions),
+        fetch('./official-jeju-slot57.json?v=20261108-restaurants-slot60-daejeon7-fix1', requestOptions),
+        fetch('./official-busan-daegu-ulsan-slot59.json?v=20261108-restaurants-slot59-bdu6', requestOptions),
+         fetch('./official-incheon-islands-slot61.json?v=20261108-restaurants-slot61-islands4', requestOptions),
+        fetch('./official-daegu-slot62.json?v=20261108-restaurants-slot62-dalseong5', requestOptions),
+        fetch('./official-busan-ulsan-slot63.json?v=20261108-restaurants-slot63-gijang-ulju3', requestOptions),
+        fetch('./official-gyeonggi-slot64.json?v=20261108-restaurants-slot64-gyeonggi10', requestOptions),
+        fetch('./official-gangwon-slot65.json?v=20261108-restaurants-slot65-hongcheon7', requestOptions),
+        fetch('./official-gangwon-slot66.json?v=20261108-restaurants-slot66-gangwon23', requestOptions),
+        fetch('./official-chungbuk-slot68.json?v=20261108-restaurants-slot68-yeongdong5', requestOptions),
+        fetch('./official-chungbuk-slot69.json?v=20261108-restaurants-slot69-chungbuk17', requestOptions),
+        fetch('./official-chungnam-slot70.json?v=20261108-restaurants-slot70-geumsan19', requestOptions),
+        fetch('./official-chungnam-slot71.json?v=20261108-restaurants-slot71-taean12-yesan12', requestOptions),
+        fetch('./official-jeonnam-slot74.json?v=20261108-restaurants-slot74-gokseong10', requestOptions),
+        fetch('./official-jeonnam-slot75.json?v=20261108-restaurants-slot75-address3', requestOptions),
+        fetch('./official-jeonnam-slot77.json?v=20261108-restaurants-c1s77-muan22', requestOptions),
+        fetch('./official-gyeongbuk-slot80.json?v=20261109-restaurants-c1s80-seongju29', requestOptions),
+        fetch('./official-gyeongbuk-slot81.json?v=20261109-restaurants-c1s81-yecheon18', requestOptions),
+        fetch('./official-gyeongnam-slot83.json?v=20261109-restaurants-c1s83-gyeongnam17', requestOptions)
       ]);
       if (!response.ok || !supplementResponse.ok || !seoulResponse.ok || !northeastResponse.ok || !southwestResponse.ok || !southeastResponse.ok || !incheonResponse.ok || !incheonBResponse.ok || !gyeonggiResponse.ok || !seongnamResponse.ok || !goyangPajuResponse.ok || !bucheonGimpoResponse.ok || !gyeonggiSlot12Response.ok || !gyeonggiSlot13Response.ok || !guriSlot15Response.ok || !slot17Response.ok || !slot18Response.ok || !slot19Response.ok || !slot20Response.ok || !slot21Response.ok || !slot23Response.ok || !slot25Response.ok || !slot26Response.ok || !slot27Response.ok || !slot28Response.ok || !slot30Response.ok || !slot32Response.ok || !slot33Response.ok || !slot34Response.ok || !slot36Response.ok || !slot37Response.ok || !slot38Response.ok || !slot39Response.ok) throw new Error('Catalog HTTP ' + response.status + '/' + supplementResponse.status + '/' + seoulResponse.status + '/' + northeastResponse.status + '/' + southwestResponse.status + '/' + southeastResponse.status + '/' + incheonResponse.status + '/' + incheonBResponse.status + '/' + gyeonggiResponse.status + '/' + seongnamResponse.status + '/' + goyangPajuResponse.status + '/' + bucheonGimpoResponse.status + '/' + gyeonggiSlot12Response.status + '/' + gyeonggiSlot13Response.status + '/' + guriSlot15Response.status + '/' + slot17Response.status + '/' + slot18Response.status + '/' + slot19Response.status + '/' + slot20Response.status + '/' + slot21Response.status + '/' + slot23Response.status + '/' + slot25Response.status + '/' + slot26Response.status + '/' + slot27Response.status + '/' + slot28Response.status + '/' + slot30Response.status + '/' + slot32Response.status + '/' + slot36Response.status + '/' + slot37Response.status + '/' + slot38Response.status + '/' + slot39Response.status);
       if (!slot41MapResponse.ok) throw new Error('Official Michelin map enrichment HTTP ' + slot41MapResponse.status);
@@ -1035,12 +1046,18 @@
       $('updated').textContent = newestDate ? '자료 갱신 ' + dateLabel(newestDate) : '';
       state.loading = false; announce(''); render(true);
       if (combined.length !== state.certified.length) announce('출처를 확인할 수 있는 가게부터 표시했어요. 일부 자료는 확인 중이에요.');
+      if (validPublicId(initialRestaurantId)) {
+        const id = initialRestaurantId;
+        initialRestaurantId = '';
+        if (state.certified.some(item => item.id === id)) selectRestaurant(id, true);
+        else announce('이 가게 정보를 찾지 못했어요. 다른 가게를 검색해 주세요.');
+      }
       void loadRecommendations();
     } catch (error) {
       if (controller !== loadController) return;
       state.loading = false; state.loadError = true; $('result-count').textContent = '자료 연결 확인 중';
       const failure = el('div', 'data-error'); failure.append(el('h2', '', '맛집 정보를 불러오지 못했어요'), el('p', '', '인터넷 연결을 확인한 뒤 다시 눌러 주세요.'));
-      const retry = el('button', '', '다시 불러오기'); retry.type = 'button'; retry.addEventListener('click', loadData); failure.append(retry); $('cards').replaceChildren(failure);
+      const retry = el('button', '', '다시 불러오기'); retry.type = 'button'; retry.addEventListener('click', () => loadData(true)); failure.append(retry); $('cards').replaceChildren(failure);
       announce('맛집 정보 연결이 지연되고 있어요. 목록에서 다시 불러올 수 있어요.', true); setView('list');
     } finally { clearTimeout(timeout); }
   }
@@ -1049,6 +1066,7 @@
     $('location-bar').hidden = !message;
     $('location-bar').classList.toggle('sr-only', quiet);
     $('choose-region').hidden = !chooseRegion;
+    $('location-list').hidden = !chooseRegion || state.view === 'list';
   }
   function readLocationChoice() {
     for (const name of ['localStorage', 'sessionStorage']) {
@@ -1086,7 +1104,7 @@
     });
   }
   function requestLocation(centerMap = false) {
-    if (!navigator.geolocation) { setLocationStatus('위치를 사용할 수 없어 맛집 목록을 보여드려요.'); return; }
+    if (!navigator.geolocation) { setLocationStatus('위치를 사용할 수 없어요. 지역을 선택해 맛집을 찾아보세요.'); return; }
     if (!locationPermission && navigator.permissions?.query) {
       Promise.resolve().then(() => navigator.permissions.query({ name: 'geolocation' })).then(watchLocationPermission).catch(() => {});
     }
@@ -1103,7 +1121,7 @@
       }
       else if (state.position && !hasRecentPosition(state.position)) clearPosition();
       finishLocationRequest(); render(true);
-      setLocationStatus(state.position ? '위치를 갱신하지 못해 이전 위치 기준으로 표시해요.' : error?.code === 1 ? '위치 사용이 허용되지 않아 맛집 목록을 보여드려요.' : '위치를 확인하지 못해 맛집 목록을 보여드려요.');
+      setLocationStatus(state.position ? '위치를 갱신하지 못해 이전 위치 기준으로 표시해요.' : error?.code === 1 ? '위치 사용이 허용되지 않았어요. 지역을 선택해 맛집을 찾아보세요.' : '위치를 확인하지 못했어요. 지역을 선택하거나 내 위치를 다시 눌러 주세요.');
     };
     const applyPosition = position => {
         if (settled || request !== locationRequest) return;
@@ -1161,6 +1179,11 @@
   readSaved(); setView(readView()); syncSortControls();
   $('guide-recommended').hidden = !memberRecommendations;
   if (embedded) $('back-link').hidden = true;
+  if (fromTogether) {
+    const link = $('recommendations-link');
+    const url = new URL(link.href);
+    url.searchParams.set('from', 'together'); link.href = url.href;
+  }
   $('detail').addEventListener('close', () => { disposeRatingEditor(); disposeCommentEditor(); });
   window.addEventListener('pagehide', () => {
     disposeRatingEditor();
@@ -1232,6 +1255,7 @@
   $('guides').addEventListener('click', event => { const button = event.target.closest('[data-guide]'); if (!button) return; state.guide = button.dataset.guide; render(true); });
   $('saved-only').addEventListener('click', () => { state.savedOnly = !state.savedOnly; render(true); });
   $('filter-toggle').addEventListener('click', () => { const open = $('filter-options').hidden; $('filter-options').hidden = !open; $('filter-toggle').setAttribute('aria-expanded', String(open)); });
+  $('location-list').addEventListener('click', () => { setView('list', true); $('show-list').focus(); });
   $('choose-region').addEventListener('click', () => $('region').focus({ preventScroll: false }));
   $('load-more').addEventListener('click', () => renderCards(true));
   $('map-prev').addEventListener('click', () => changeMapPage(-1));

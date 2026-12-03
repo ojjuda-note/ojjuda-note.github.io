@@ -152,9 +152,11 @@ function fixture(options = {}) {
   window.matchMedia = query => ({ matches: query.includes('max-width') ? !!options.mobile : false, media: query, addEventListener() {}, addListener() {}, removeEventListener() {} });
   window.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
   window.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
-  window.fetch = async requested => {
+  calls.catalogRequests = [];
+  window.fetch = async (requested, init = {}) => {
     const url = new URL(requested, window.location.href);
     assert.equal(url.origin, window.location.origin, 'restaurant data requests stay local');
+    if (/\/(?:official-[^/]+|restaurants)\.json$/.test(url.pathname)) calls.catalogRequests.push({url, cache: init.cache});
     if (/\/official-[^/]+\.json$/.test(url.pathname)) {
       if (url.pathname.endsWith('/official-chungnam-slot70.json')) {
         // The production file has exactly 19 entries and one guide patch.
@@ -413,7 +415,7 @@ async function mapSearchTests() {
   actual.all();
   assert.deepEqual(actual.records(), ids(dataset.restaurants));
   assert.equal(actual.$('.result-shown').textContent, '현재 ' + dataset.restaurants.length + '곳 표시');
-  assert.equal(actual.$('#back-link').hidden, true);
+  assert.equal(actual.$('#back-link').hidden, false, 'a standalone document retains its return link even with a stale embedded flag');
   assert.equal(actual.calls.location, 0, 'a denied permission is not requested repeatedly');
   assert.equal(actual.$('#filter-options').contains(actual.$('#nearby')), false, 'the nearby control is available without opening filters');
   assert.equal(actual.$('#workspace').dataset.view, 'list', 'the explicitly saved list view is restored');
@@ -471,7 +473,7 @@ async function mapSearchTests() {
   assert.ok([...actual.document.querySelectorAll('#detail a:not(.rating-login-link)')].every(link => link.protocol === 'https:' && link.rel.includes('noopener') && link.rel.includes('noreferrer') && link.target === '_blank'));
   assert.equal(actual.$('.rating-login-link').origin, actual.window.location.origin, 'standalone ratings lead to the existing member app');
   assert.equal(actual.$('.rating-login-link').target, '_top');
-  assert.equal(actual.$('.rating-login-link').pathname + actual.$('.rating-login-link').search, '/?auth=login&next=world', 'the prompt opens the existing sign-in route without re-entering the guest directory');
+  assert.equal(actual.$('.rating-login-link').pathname + actual.$('.rating-login-link').search, '/?auth=login&next=restaurants&restaurantId=' + encodeURIComponent(combined.id), 'sign-in retains the exact certified restaurant');
   assert.ok(decodeURIComponent(actual.$('.detail-links a').href).includes(combined.address));
   if (coordinates(combined)) assert.ok(actual.$('.route-link').href.endsWith(',' + combined.lat + ',' + combined.lng));
   actual.click('#close-detail'); assert.equal(actual.$('#detail').open, false);
@@ -617,8 +619,13 @@ async function mapSearchTests() {
   const failure = fixture({ failOnce: true });
   await until(() => !!failure.$('.data-error'), 'failed data shows retry');
   assert.equal(failure.$('#workspace').dataset.view, 'list');
+  const firstBatch = [...failure.calls.catalogRequests];
+  assert.ok(firstBatch.length > 1 && firstBatch.every(request => request.url.searchParams.has('v') && request.cache === 'default'));
   failure.click('.data-error button');
   await ready(failure, dataset.restaurants.length);
+  const retryBatch = failure.calls.catalogRequests.slice(firstBatch.length);
+  assert.deepEqual(retryBatch.map(request => request.url.href), firstBatch.map(request => request.url.href));
+  assert.ok(retryBatch.every(request => request.cache === 'no-cache'));
   assert.equal(failure.calls.data, 2); assert.deepEqual(failure.errors, []); failure.dom.window.close();
 
   const mapFailure = fixture({ tileFailures: 'mixed' });
@@ -718,11 +725,23 @@ async function mapSearchTests() {
   assert.match(granted.$('#list-label').textContent, /위치 확인 전/);
   assert.deepEqual(granted.errors, []); granted.dom.window.close();
 
-  const firstVisit = fixture({ dataset: nearbyData, permission: 'prompt' });
+  const firstVisit = fixture({ dataset: nearbyData, permission: 'prompt', view: 'map', query: 'restaurantId=near&from=together' });
   await ready(firstVisit, 3);
   await until(() => firstVisit.calls.location === 1 && !firstVisit.$('#nearby').disabled, 'a first visit makes one browser location request');
   const deniedChoice = firstVisit.window.localStorage.getItem(locationKey);
-  assert.equal(deniedChoice, 'denied'); assert.match(firstVisit.$('#location-status').textContent, /맛집 목록/);
+  assert.equal(deniedChoice, 'denied'); assert.match(firstVisit.$('#location-status').textContent, /허용되지.*지역을 선택/);
+  assert.equal(firstVisit.$('#detail').open, true);
+  assert.equal(firstVisit.$('#detail-title').textContent, near.name);
+  const authLink = new URL(firstVisit.$('.rating-login-link').href);
+  assert.equal(authLink.searchParams.get('restaurantId'), 'near');
+  assert.equal(authLink.searchParams.get('from'), 'together');
+  firstVisit.click('#close-detail');
+  assert.equal(firstVisit.$('#workspace').dataset.view, 'map');
+  assert.equal(firstVisit.$('#location-list').hidden, false);
+  firstVisit.click('#location-list');
+  assert.equal(firstVisit.$('#workspace').dataset.view, 'list');
+  assert.equal(firstVisit.document.activeElement.id, 'show-list');
+  assert.equal(firstVisit.$('#location-list').hidden, true);
   firstVisit.click('#choose-region'); assert.equal(firstVisit.document.activeElement.id, 'region');
   firstVisit.click('#reset'); assert.equal(firstVisit.calls.location, 1, 'filtering does not prompt again');
   firstVisit.dom.window.close();
