@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-03",
-  "coverageNote": "17개 시도의 카페와 상설 전시·체험 공간 42곳을 공식 관광·운영기관 자료로 확인했어요. 기존 맛집·축제 등록 장소와 이름·지역·주소를 대조해 겹치는 곳은 제외했어요. 좌표는 공식 관광 안내의 대표 위치이며, 입구나 주차장 위치와 다를 수 있어요. 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
+  "coverageNote": "17개 시도의 카페와 상설 전시·체험 공간 49곳을 공식 관광·운영기관 자료로 확인했어요. 기존 맛집·축제 등록 장소와 이름·지역·주소를 대조해 겹치는 곳은 제외했어요. 좌표는 공식 관광 안내의 대표 위치이며, 입구나 주차장 위치와 다를 수 있어요. 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -1788,6 +1788,378 @@
         "https://access.visitkorea.or.kr/ms/detail.do?cotId=9ad2cb85-a9e1-4f55-a480-70c660fecfdb",
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4e5df93e-fab9-4f5f-8fd9-067ae969b753",
         "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=5c94f9f5-a7b7-4e92-9c8d-e0367640dc07"
+      ]
+    },
+    {
+      "id": "date-checkgrow-mapo",
+      "name": "채그로",
+      "category": "cafe",
+      "region": "서울",
+      "city": "마포구",
+      "address": "서울특별시 마포구 마포대로4다길 31 (마포동) 8층",
+      "lat": 37.5356518664951,
+      "lng": 126.944268939509,
+      "summary": "책과 음료를 함께 즐기며 한강과 마포대교를 바라보는 북카페예요. 층마다 나뉜 서점과 라운지를 둘러보고 창밖 풍경을 감상할 수 있어요.",
+      "tags": [
+        "북카페",
+        "한강전망",
+        "서점"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "서울관광재단은 음료 주문 시 북카페·라운지 최대 3시간 이용으로 안내해요. 메뉴별 가격과 연장 조건은 매장에서 확인해 주세요.",
+      "accessNote": "서울관광재단은 5호선 마포역 4번 출구에서 549m로 안내해요. 카페는 8층에 있으며 층별 운영 공간은 방문 전 확인해 주세요.",
+      "parkingNote": "약 8대 규모 주차 가능 안내가 있어요. 공간이 적어 만차 여부와 요금은 방문 전 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "09:30~21:30. 연중무휴.",
+      "website": "https://www.instagram.com/check_grow",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=012ffd54-ce26-4b6b-bc13-6b75d357029b",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=012ffd54-ce26-4b6b-bc13-6b75d357029b",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "012ffd54-ce26-4b6b-bc13-6b75d357029b",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=012ffd54-ce26-4b6b-bc13-6b75d357029b",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://korean.visitseoul.net/entertainment/checkgrow/KOPpr4e29"
+      ],
+      "transitAccess": [
+        {
+          "type": "subway",
+          "station": "마포",
+          "name": "마포역",
+          "lines": [
+            "서울5호선"
+          ],
+          "distanceM": 549,
+          "distanceIsStraightLine": false,
+          "note": "서울관광재단의 4번 출구 기준 안내 거리. 실제 경로는 길찾기에서 확인해 주세요.",
+          "sourceUrl": "https://korean.visitseoul.net/entertainment/checkgrow/KOPpr4e29",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-madelim-yeongjong",
+      "name": "메이드림",
+      "category": "cafe",
+      "region": "인천",
+      "city": "영종구",
+      "address": "인천광역시 영종구 용유서로479번길 42 (을왕동)",
+      "lat": 37.46370480723963,
+      "lng": 126.36965104133338,
+      "summary": "옛 교회를 고쳐 만든 숲 테마의 베이커리 카페예요. 층마다 다른 공간과 스테인드글라스를 살피며 빵과 커피를 즐길 수 있어요.",
+      "tags": [
+        "공간재생",
+        "숲테마",
+        "베이커리"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "본관과 별관으로 공간이 나뉘어요. 별관 체험·전시는 카페 이용과 조건이 다를 수 있으니 운영 안내를 확인해 주세요.",
+      "parkingNote": "무료 주차 안내가 있어요. 무료 적용 시간과 이용 조건은 방문 전 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "10:00~20:30, 주문 마감 19:30. 연중무휴.",
+      "website": "https://www.instagram.com/madelim_official/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=cdc5bb89-d671-4a31-a9fe-0654ab3fd96d",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=cdc5bb89-d671-4a31-a9fe-0654ab3fd96d",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "cdc5bb89-d671-4a31-a9fe-0654ab3fd96d",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=cdc5bb89-d671-4a31-a9fe-0654ab3fd96d",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://itour.incheon.go.kr/thmtour/thmtour/detail.do?cotId=ITA23062713332301098&pgListMode=S"
+      ]
+    },
+    {
+      "id": "date-forest-outings-ilsan",
+      "name": "포레스트아웃팅스",
+      "category": "cafe",
+      "region": "경기",
+      "city": "고양시",
+      "address": "경기도 고양시 일산동구 고양대로 1124",
+      "lat": 37.665620745777,
+      "lng": 126.813493073996,
+      "summary": "큰 실내 공간에 식물을 들인 일산 카페예요. 천장 높은 공간에서 직접 굽는 빵과 커피를 고르며 초록 풍경을 즐길 수 있어요.",
+      "tags": [
+        "실내정원",
+        "베이커리",
+        "넓은공간"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "고양시 일산동구 고양대로에 있는 본점이에요. 송도점과 주소가 다르니 길찾기 목적지를 확인해 주세요.",
+      "parkingNote": "무료 주차가 가능해요. 만차 여부와 주차장 진입 방법은 방문 전 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "10:00~22:00, 음료 주문 마감 21:00. 식사 주문은 20:00까지. 연중무휴.",
+      "website": "https://www.instagram.com/forestoutings_ilsan/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a67af821-f43a-4e5c-8012-2ad01d7a97a3",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a67af821-f43a-4e5c-8012-2ad01d7a97a3",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "a67af821-f43a-4e5c-8012-2ad01d7a97a3",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a67af821-f43a-4e5c-8012-2ad01d7a97a3",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-indexshop-kondae",
+      "name": "인덱스숍",
+      "category": "cafe",
+      "region": "서울",
+      "city": "광진구",
+      "address": "서울특별시 광진구 아차산로 200 (자양동) 커먼그라운드 3층",
+      "lat": 37.5410566332301,
+      "lng": 127.065669226745,
+      "summary": "커먼그라운드에서 책과 잡지를 고르며 음료를 즐기는 북카페예요. 독특한 분류 방식의 서가와 문구·굿즈를 함께 둘러볼 수 있어요.",
+      "tags": [
+        "북카페",
+        "큐레이션서점",
+        "역가까운"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "서울관광재단 안내 기준 아인슈페너 7,000원, 인덱스 블렌드 6,500원이에요. 메뉴와 가격은 달라질 수 있어요.",
+      "accessNote": "2·7호선 건대입구역 6번 출구에서 200m로 안내돼요. 커먼그라운드 3층에 있어요.",
+      "parkingNote": "주차 가능 여부와 이용 조건은 공식 안내에서 확인되지 않았어요. 시설에 문의해 주세요.",
+      "parkingStatus": "unknown",
+      "scheduleNote": "11:00~21:45, 매일 운영 안내. 임시 휴무는 매장 공지를 확인해 주세요.",
+      "website": "https://www.instagram.com/indexshop.kr/",
+      "sourceUrl": "https://korean.visitseoul.net/restaurants/%EA%B4%91%EC%A7%84%EA%B5%AC-%EC%9D%B8%EB%8D%B1%EC%8A%A4%EC%88%8D/KOP039734",
+      "sourceName": "서울관광재단 Visit Seoul",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitseoul.net/restaurants/%EA%B4%91%EC%A7%84%EA%B5%AC-%EC%9D%B8%EB%8D%B1%EC%8A%A4%EC%88%8D/KOP039734",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "responseFields": [
+          "f_open_route_map.latitude",
+          "f_open_route_map.longitude"
+        ]
+      },
+      "transitAccess": [
+        {
+          "type": "subway",
+          "station": "건대입구",
+          "name": "건대입구역",
+          "lines": [
+            "서울2호선",
+            "서울7호선"
+          ],
+          "distanceM": 200,
+          "distanceIsStraightLine": false,
+          "note": "서울관광재단의 6번 출구 기준 안내 거리. 실제 경로는 길찾기에서 확인해 주세요.",
+          "sourceUrl": "https://korean.visitseoul.net/restaurants/%EA%B4%91%EC%A7%84%EA%B5%AC-%EC%9D%B8%EB%8D%B1%EC%8A%A4%EC%88%8D/KOP039734",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-yeongjong-seaside-railbike",
+      "name": "영종씨사이드 레일바이크",
+      "category": "unique",
+      "region": "인천",
+      "city": "영종구",
+      "address": "인천광역시 영종구 구읍로 75",
+      "summary": "씨사이드파크 해안을 따라 둘이 함께 페달을 밟는 레일바이크예요. 바다와 인천대교 방향의 풍경을 바라보며 야외 활동을 즐길 수 있어요.",
+      "tags": [
+        "레일바이크",
+        "바다전망",
+        "야외활동"
+      ],
+      "indoor": false,
+      "suggestedStayMinutes": 90,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용시간과 다를 수 있어요.",
+      "sourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609200846053",
+      "sourceName": "인천광역시·인천관광공사 인천투어",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "동보노빌리티",
+          "station": "동보노빌리티",
+          "lines": [
+            "202",
+            "223"
+          ],
+          "distanceM": 680,
+          "note": "영종역에서 승차해 하차 후 도보 이동하는 구청 안내 기준이에요. 실제 배차와 출입구는 길찾기에서 확인해 주세요.",
+          "sourceUrl": "https://www.yeongjong.go.kr/tour/regional_tour/yeongjong/view.do?trspt_sn=218",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "lat": 37.4884520368651,
+      "lng": 126.576840645103,
+      "coordinateSource": {
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609200846053",
+        "method": "official-map",
+        "checkedAt": "2026-12-03",
+        "note": "레일바이크 대표 위치예요. 공원 다른 구역과 탑승장을 구분해 찾아가 주세요.",
+        "evidenceFields": [
+          "mapy (latitude)",
+          "mapx (longitude)"
+        ]
+      },
+      "reservation": "recommended",
+      "bookingNote": "운영사 예약·이용 가능 시간을 먼저 확인해 주세요. 공원 관리기관과 레일바이크 운영사가 달라 이용 문의는 032-719-7778로 안내해요.",
+      "priceNote": "1대 일반 이용요금은 2인 25,000원, 3인 29,000원, 4인 32,000원으로 안내돼 있어요. 할인과 최종 요금은 운영사에서 확인해 주세요.",
+      "scheduleNote": "인천투어 안내 기준 09:00~16:20, 연중무휴. 실제 마지막 탑승과 기상에 따른 운영 변경은 방문일에 확인해 주세요.",
+      "accessNote": "영종역에서 202·223번 버스로 동보노빌리티 정류장 하차 후 도보 680m로 구청이 안내해요. 공원 안에서 레일바이크 탑승장 방향을 확인해 주세요.",
+      "parkingStatus": "available",
+      "parkingNote": "인천투어와 영종구 공식 안내에 무료 주차 가능으로 표시돼 있어요. 레일바이크 매표소 인근 지정 주차장을 이용해 주세요.",
+      "parkingSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609200846053",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "website": "https://www.insiseol.or.kr/park/seaside/facility/railbike.jsp",
+      "verificationSources": [
+        "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609200846053",
+        "https://www.yeongjong.go.kr/tour/regional_tour/yeongjong/view.do?trspt_sn=218",
+        "https://www.insiseol.or.kr/park/seaside/facility/railbike.jsp"
+      ]
+    },
+    {
+      "id": "date-daegu-aquarium",
+      "name": "대구 아쿠아리움",
+      "category": "unique",
+      "region": "대구",
+      "city": "동구",
+      "address": "대구광역시 동구 동부로 149",
+      "summary": "돔 모양 수조와 수조 위 구름다리 등 여러 시점에서 물속 생물을 바라보는 실내 공간이에요. 날씨와 상관없이 전시를 둘러보며 잠시 쉬어가기 좋아요.",
+      "tags": [
+        "아쿠아리움",
+        "실내데이트",
+        "전시관람"
+      ],
+      "indoor": true,
+      "suggestedStayMinutes": 90,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용시간과 다를 수 있어요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=817e55c6-582d-4682-9541-e95f9ae16169",
+      "sourceName": "한국관광공사 열린관광",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "transitAccess": [],
+      "lat": 35.8780223471432,
+      "lng": 128.629433188703,
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=817e55c6-582d-4682-9541-e95f9ae16169",
+        "method": "official-map",
+        "checkedAt": "2026-12-03",
+        "note": "신세계백화점 대구점 건물의 대표 위치예요. 아쿠아리움은 건물 안 9층으로 이동해야 해요.",
+        "evidenceFields": [
+          "locationX (latitude)",
+          "locationY (longitude)"
+        ]
+      },
+      "reservation": "unknown",
+      "bookingNote": "일반 관람권과 별도 체험의 예매·현장 이용 조건을 공식 홈페이지에서 확인해 주세요. 공연·체험 시간은 관람일 안내를 확인해 주세요.",
+      "priceNote": "일반 성인 29,000원, 청소년 27,000원, 어린이 25,000원. 할인과 별도 체험 요금은 운영사에서 확인해 주세요.",
+      "scheduleNote": "월~목 10:30~20:00, 금~일·공휴일 10:30~20:30. 입장 마감 19:00. 휴관일은 신세계백화점 대구점과 같으므로 방문일 공지를 확인해 주세요.",
+      "accessNote": "신세계백화점 대구점 9층에 있어요. 열린관광 안내에 엘리베이터와 턱 없는 출입 접근로가 표시돼 있어요.",
+      "parkingStatus": "available",
+      "parkingNote": "공식 열린관광 안내에 주차 가능으로 표시돼 있어요. 관람객 주차 할인과 차량 등록 방법은 운영사에서 확인해 주세요.",
+      "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=817e55c6-582d-4682-9541-e95f9ae16169",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "website": "https://www.daeguaqua.com/",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=817e55c6-582d-4682-9541-e95f9ae16169",
+        "https://www.daegucitytour.com/bbs/page.php?hid=discount"
+      ]
+    },
+    {
+      "id": "date-mungyeong-eco-world",
+      "name": "문경에코월드",
+      "category": "unique",
+      "region": "경북",
+      "city": "문경시",
+      "address": "경상북도 문경시 가은읍 왕능길 114",
+      "summary": "옛 탄광의 흔적을 보는 석탄박물관, 생태 영상 공간, 사극 촬영장이 한곳에 모여 있어요. 실내 전시와 야외 세트장을 오가며 서로 다른 풍경을 둘러볼 수 있어요.",
+      "tags": [
+        "탄광체험",
+        "영상전시",
+        "드라마촬영지",
+        "실내외"
+      ],
+      "indoor": false,
+      "suggestedStayMinutes": 150,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용시간과 다를 수 있어요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=4428a387-fcb3-4889-8195-c4c3b396b2cf",
+      "sourceName": "한국관광공사 열린관광",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "transitAccess": [],
+      "lat": 36.6581294851261,
+      "lng": 128.056970976327,
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=4428a387-fcb3-4889-8195-c4c3b396b2cf",
+        "method": "official-map",
+        "checkedAt": "2026-12-03",
+        "note": "에코월드 대표 위치예요. 단지 내 시설별 출입구와 이용 가능 구역을 확인해 주세요.",
+        "evidenceFields": [
+          "locationX (latitude)",
+          "locationY (longitude)"
+        ]
+      },
+      "reservation": "unknown",
+      "bookingNote": "일반 관람과 해설·단체 프로그램의 신청 조건은 054-572-6854로 확인해 주세요. 단지 내 체험 운영과 포함 시설은 당일 안내를 따라 주세요.",
+      "priceNote": "한국관광공사 안내의 일반 성인 입장료는 10,000원, 청소년·어린이는 9,000원이에요. 감면과 별도 시설 이용료는 현장 확인이 필요해요.",
+      "scheduleNote": "한국관광공사 안내 기준 09:00~18:00, 입장 마감 17:00, 연중무휴. 계절·시설별 마감 안내가 달라 동절기에는 방문 전 운영사 확인이 필요해요.",
+      "accessNote": "실내 전시와 야외 촬영장으로 나뉘어 있어요. 공식 열린관광 안내에 턱 없는 주 출입 접근로와 휠체어 대여가 표시돼 있어요.",
+      "parkingStatus": "available",
+      "parkingNote": "한국관광공사 안내에 주차 가능으로 표시돼 있어요. 주차 구역과 요금은 현장에서 확인해 주세요.",
+      "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=4428a387-fcb3-4889-8195-c4c3b396b2cf",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "website": "https://www.mgtpcr.or.kr/new/eco",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=4428a387-fcb3-4889-8195-c4c3b396b2cf",
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=216497",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2d232e51-9b12-4d96-a94a-1ba5f6e6c47a"
       ]
     }
   ]
