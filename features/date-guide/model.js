@@ -126,12 +126,29 @@
     });
     return matches.sort((a,b) => a.id.localeCompare(b.id));
   }
-  function balanced(places) {
-    const groups = Object.keys(CATEGORIES).map(category => places.filter(place => place.category === category)
-      .sort((a,b) => Number(!!b.photos?.length) - Number(!!a.photos?.length)));
+  function interleave(groups) {
     const result = [];
     for (let i=0; groups.some(group => i < group.length); i++) for (const group of groups) if (group[i]) result.push(group[i]);
     return result;
+  }
+  function balanced(places) {
+    const categories = Object.keys(CATEGORIES).map(category => {
+      const regions = new Map();
+      for (const place of places) {
+        if (place.category !== category) continue;
+        const region = place.region || '', city = place.city || '';
+        if (!regions.has(region)) regions.set(region,new Map());
+        const cities = regions.get(region);
+        if (!cities.has(city)) cities.set(city,[]);
+        cities.get(city).push(place);
+      }
+      // Photos can lead within a district, but cannot hide an entire region or
+      // district behind the photographed places in a larger one.
+      return interleave([...REGIONS,''].filter(region => regions.has(region)).map(region =>
+        interleave([...regions.get(region).values()].map(city =>
+          city.sort((a,b) => Number(!!b.photos?.length) - Number(!!a.photos?.length))))));
+    });
+    return interleave(categories);
   }
   function filterPlaces(places, filters = {}, saved = new Set()) {
     const terms = text(filters.query,200).split(/\s+/).map(key).filter(Boolean);
