@@ -147,6 +147,15 @@ async function fits(page, label, selectors = []) {
   }
 }
 
+// Take the baseline first so nested labels double once, as with larger system text.
+async function doubleText(page, rootSelector) {
+  await page.locator(rootSelector).evaluate(root => {
+    const elements = [root, ...root.querySelectorAll('*')].filter(node => node.getClientRects().length);
+    const sizes = elements.map(node => parseFloat(getComputedStyle(node).fontSize));
+    elements.forEach((node, i) => node.style.setProperty('font-size', sizes[i] * 2 + 'px', 'important'));
+  });
+}
+
 async function mainInvitation(page, service, label, share = true) {
   const names = { agit: '아지트', arcade: '오락실', park: '공원', pajang: '파장' };
   const paths = { agit: '/world.html?tab=hub', arcade: '/world.html?tab=arcade', park: '/park/', pajang: '/features/pajang/' };
@@ -261,7 +270,7 @@ async function openSpace(page, space) {
         assert.ok((await gate.innerText()).includes(space.title), `${space.id} explains the space`);
         for (const mode of ['login', 'signup']) {
           const link = surface.locator(space[mode]);
-          assert.equal(await link.getAttribute('href'), `/?auth=${mode}&next=${space.next}`, `${space.id} preserves the return destination`);
+          assert.equal(await link.getAttribute('href'), `/?auth=${mode}&next=${space.next}${space.id === 'agit' ? '&from=agit' : ''}`, `${space.id} preserves the return destination`);
           if (space.id !== 'agit') assert.equal(await link.getAttribute('target'), '_top');
         }
         if (space.id === 'agit') await page.waitForFunction(() => {
@@ -308,6 +317,47 @@ async function openSpace(page, space) {
     }
     console.log('PASS arcade main invitation, generic/self-ref links and guest/member rerenders: 320/390/750/1080/1280');
 
+    for (const width of [320, 390]) {
+      checkpoint = 'agit-large-text-' + width;
+      await page.setViewportSize({width, height:740});
+      await openSpace(page, spaces[0]);
+      await page.locator('#agit-entry-login').waitFor();
+      await settled(page);
+      await doubleText(page, '.topbar.ojjuda-service-header');
+      await fits(page, checkpoint, ['.topbar .ojjuda-service-balance', '.topbar .world-account']);
+      await page.locator('#agit-entry-signup').click();
+      const dialog = page.locator('#auth-dialog[open]');
+      await dialog.waitFor(); await settled(page);
+      await doubleText(page, '#auth-dialog');
+      await fits(page, checkpoint, ['#login-tab', '#signup-tab', '[data-close-dialog]']);
+      const labelFits = await dialog.locator('label[for="signup-birth"]').evaluate(label => {
+        const text = document.createRange();
+        text.selectNodeContents(label);
+        return text.getBoundingClientRect().right <= label.closest('dialog').getBoundingClientRect().right;
+      });
+      assert.ok(labelFits, 'double-size birth label stays inside the signup dialog');
+    }
+
+    for (const mode of ['signup', 'login']) {
+      checkpoint = 'agit-account-cancel-' + mode;
+      await openSpace(page, spaces[0]);
+      await page.locator('#agit-entry-' + mode).click();
+      await page.locator('#auth-dialog[open]').waitFor();
+      const initial = page.locator('#' + mode + '-tab');
+      await initial.focus();
+      await page.keyboard.press('ArrowRight');
+      const other = mode === 'login' ? 'signup' : 'login';
+      assert.equal(await page.locator('#' + other + '-tab').getAttribute('aria-selected'), 'true');
+      assert.equal(await page.evaluate(() => document.activeElement.id), other + '-tab');
+      await page.keyboard.press('Home');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'login-tab');
+      if (mode === 'signup') await page.locator('[data-close-dialog]').click();
+      else await page.keyboard.press('Escape');
+      await page.waitForURL(url => url.pathname === '/world.html' && url.hash === '#agit-entry-' + mode);
+      await page.waitForFunction(mode => document.activeElement?.id === 'agit-entry-' + mode, mode);
+    }
+    console.log('PASS Agit double-size text, keyboard account tabs and focus after cancellation');
+
     const receivedReferral = '00000000-0000-4000-8000-000000000022';
     const inviteRoutes = { agit: '/world.html?tab=hub', park: '/park/', pajang: '/features/pajang/' };
     for (const space of spaces) {
@@ -319,7 +369,7 @@ async function openSpace(page, space) {
       for (const mode of ['login', 'signup']) {
         const link = surface.locator(space[mode]);
         await link.waitFor({ state: 'visible' });
-        assert.equal(await link.getAttribute('href'), `/?auth=${mode}&next=${space.next}&ref=${receivedReferral}`, `${space.id}: the incoming invitation survives its auth link`);
+        assert.equal(await link.getAttribute('href'), `/?auth=${mode}&next=${space.next}${space.id === 'agit' ? '&from=agit' : ''}&ref=${receivedReferral}`, `${space.id}: the incoming invitation survives its auth link`);
       }
       await mainInvitation(page, space.id, checkpoint);
       await surface.locator(space.signup).click();

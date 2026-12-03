@@ -38,7 +38,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   const element = key => {
     if (!elements.has(key)) elements.set(key, {
       hidden: false, disabled: false, readOnly: false, tabIndex: 0, value: '', checked: false, textContent: '',
-      firstChild: { textContent: '' }, dataset: {}, attributes: {}, listeners: {}, open: false,
+      getClientRects() { return this.hidden ? [] : [{}]; }, firstChild: { textContent: '' }, dataset: {}, attributes: {}, listeners: {}, open: false,
       addEventListener(name, callback) { this.listeners[name] = callback; },
       setAttribute(name, value) { this.attributes[name] = value; },
       hasChildNodes() { return Boolean(this.innerHTML); },
@@ -176,6 +176,19 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     await app.flush();
     assert.equal(app.element('auth-dialog').open, false);
   };
+  for (const originMode of ['login', 'signup']) {
+    const app = setup(`?auth=${originMode}&next=world&from=agit`); await app.flush();
+    const other = originMode === 'login' ? 'signup' : 'login';
+    app.element(other + '-tab').listeners.click();
+    await closeDialog(app);
+    assert.deepEqual(app.navigations, ['/world.html?tab=hub#agit-entry-' + originMode]);
+  }
+  const localDialog = setup('?auth=login&next=world');
+  await localDialog.flush(); await closeDialog(localDialog);
+  assert.deepEqual(localDialog.navigations, []);
+  assert.equal(localDialog.focused, 'header-login');
+  localDialog.element('header-signup').listeners.click(); await closeDialog(localDialog);
+  assert.equal(localDialog.focused, 'header-signup');
   for (const destination of ['pajang', 'world', 'note']) {
     const minimumAge = destination === 'pajang' ? 19 : 14;
     const app = setup(`?auth=login&next=${destination}`); await app.flush();
@@ -574,6 +587,36 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   const groupConfirmed=setup('?code=confirmation');await groupConfirmed.flush();groupConfirmed.storage.set('ojjuda_post_confirm_destination',JSON.stringify({destination:'groups',invite:groupCode,email:reader.email,expiresAt:Date.now()+60000}));
   await groupConfirmed.emit('SIGNED_IN',{user:reader});assert.deepEqual(groupConfirmed.navigations,[groupPath]);
   for(const bad of ['https://evil.invalid/','invalid&invite='+groupCode]){const app=setup('?auth=login&next=groups&invite='+bad,{user:reader});await app.flush();assert.deepEqual(app.navigations,['/groups/']);}
+
+  const roomCode = '20000000-0000-4000-8000-000000000002';
+  for (const [query, memberPath, publicPath] of [
+    ['next=groups&room=' + roomCode, '/groups/#room=' + roomCode, '/groups/#room=' + roomCode],
+    ['next=restaurants&restaurantId=cafe-1&from=together', '/world.html?game=restaurants&restaurantId=cafe-1&from=together', '/games/certified-restaurants/?restaurantId=cafe-1&from=together']
+  ]) {
+    const login = setup('?auth=login&' + query); await login.flush(); await signIn(login);
+    assert.deepEqual(login.navigations, [memberPath]);
+    const cancel = setup('?auth=login&' + query); await cancel.flush(); await closeDialog(cancel);
+    assert.deepEqual(cancel.navigations, [publicPath]);
+    const signup = setup('?auth=signup&' + query); await signup.flush(); signup.fill(); await signup.submit();
+    assert.equal(signup.signups[0].options.emailRedirectTo, 'https://ojjuda.kr/?' + query);
+    const callback = setup('?code=fixture-code'); await callback.flush();
+    callback.storage.set('ojjuda_post_confirm_destination', signup.storage.get('ojjuda_post_confirm_destination'));
+    await callback.emit('SIGNED_IN', {user: {...reader, email:signup.signups[0].email}});
+    assert.deepEqual(callback.navigations, [memberPath]);
+  }
+  for (const [params, expected] of [
+    ['groups&invite=' + groupCode + '&room=' + roomCode, groupPath],
+    ['groups&room=' + roomCode + '&room=' + groupCode, '/groups/'],
+    ['groups&room=bad-id', '/groups/'],
+    ['restaurants&restaurantId=../escape&from=other', '/world.html?game=restaurants'],
+    ['restaurants&restaurantId=first&restaurantId=second', '/world.html?game=restaurants'],
+    ['restaurants&restaurantId=cafe-1&from=together&from=other', '/world.html?game=restaurants&restaurantId=cafe-1'],
+    ['restaurants&restaurantId=' + 'a'.repeat(81), '/world.html?game=restaurants'],
+    ['world&room=' + roomCode + '&restaurantId=cafe-1&from=together', '/world.html']
+  ]) {
+    const app = setup('?auth=login&next=' + params, {user:reader}); await app.flush();
+    assert.deepEqual(app.navigations, [expected]);
+  }
 
   const bookingQuery = 'date=2026-12-24&room=7618700&guests=4';
   const bookingMember = setup('?auth=login&next=byeolcheonji&' + bookingQuery, { user: reader });

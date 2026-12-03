@@ -28,7 +28,7 @@
 dialog.auth-dialog { width: min(780px,calc(100vw - 36px)); max-width: none; max-height: var(--app-dialog-height,calc(100dvh - 36px)); margin: auto; padding: 0; border: 1px solid var(--line); border-radius: 26px; overflow: hidden; background: var(--surface); color: var(--ink); box-shadow: 0 26px 100px color-mix(in srgb,var(--ink) 22%,transparent); }
 dialog.auth-dialog::backdrop { background: color-mix(in srgb,var(--ink) 26%,transparent); backdrop-filter: blur(12px); }
 .auth-dialog .dialog-shell { display: grid; grid-template-columns: minmax(0,.82fr) minmax(0,1.18fr); width: 100%; max-height: calc(var(--app-dialog-height,calc(100dvh - 36px)) - 2px); margin: 0; padding: 0; border-radius: 0; overflow: auto; background: var(--surface); box-shadow: none; overscroll-behavior: contain; }
-.auth-dialog .dialog-close { z-index: 3; top: 15px; right: 15px; width: 40px; height: 40px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); }
+.auth-dialog .dialog-close { z-index: 3; top: 15px; right: 15px; width: 44px; height: 44px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); }
 .account-entry-art { position: sticky; top: 0; display: flex; flex-direction: column; align-items: flex-start; align-self: start; min-height: 575px; height: 100%; padding: 35px 30px 30px; overflow: hidden; isolation: isolate; border-right: 1px solid var(--line); background: var(--hero-bg); }
 .account-entry-art::before { content: ""; position: absolute; z-index: -1; inset: 70px -48px 30px; background: var(--hero-art) center/cover no-repeat; opacity: .63; }
 .account-entry-art::after { content: ""; position: absolute; z-index: -1; inset: 12px; border: 1px solid color-mix(in srgb,var(--surface) 78%,transparent); border-radius: 15px; }
@@ -46,12 +46,15 @@ dialog.auth-dialog::backdrop { background: color-mix(in srgb,var(--ink) 26%,tran
 .account-entry-form .ojjuda-copy--auth { margin: 9px 0 0; color: var(--ink-2); text-align: left; font-family: inherit; font-size: 13px; line-height: 1.65; letter-spacing: -.025em; }
 .account-entry-form .dialog-intro { margin: 4px 0 25px; color: var(--ink-2); font-size: 11px; line-height: 1.7; }
 .account-entry-form .auth-tabs { gap: 3px; padding: 4px; margin-bottom: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
-.account-entry-form .auth-tabs button { min-height: 43px; height: auto; padding: 9px 12px; border-radius: 8px; font-size: 14px; }
-.account-entry-form .field { margin: 14px 0; gap: 7px; }
+.account-entry-form .auth-tabs button { min-height: 44px; height: auto; padding: 9px 12px; border-radius: 8px; font-size: 14px; }
+.account-entry-form .field { min-width: 0; margin: 14px 0; gap: 7px; }
+.account-entry-form .member-identity-fields .field { grid-template-columns: minmax(0,1fr); }
+.account-entry-form .member-identity-fields label { min-width:0; white-space:normal; overflow-wrap:anywhere; }
+.account-entry-form .identity-digits { flex-wrap:wrap; }
 .account-entry-form .field label { font-size: 12px; }
 .account-entry-form .field :is(input,select) { min-height: 48px; height: auto; padding: 11px 13px; border-radius: 10px; }
 .account-entry-form .field input[type="date"] { min-width: 0; }
-.account-entry-form .forgot-link { min-height: 36px; color: var(--accent-ink); font-size: 11px; }
+.account-entry-form .forgot-link { min-height: 44px; color: var(--accent-ink); font-size: 11px; }
 .account-entry-form .submit-button { min-height: 50px; height: auto; padding: 12px 32px; border-radius: 11px; font-size: 14px; }
 .account-entry-form .guest-browse { min-height: 44px; margin-top: 9px; border: 0; background: transparent; color: var(--ink-2); font-size: 12px; }
 .account-entry-form .guest-browse:hover { background: var(--surface-2); }
