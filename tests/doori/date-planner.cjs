@@ -269,7 +269,7 @@ test('single-place replacement keeps other card nodes, times, order, selected co
   const h = await harness();
   try {
     await h.open(); await h.generate();
-    assert.equal(h.$('#heading').textContent, '데이트 계획');
+    assert.equal(h.$('#heading').textContent, '자동추천');
     assert.equal(h.w.document.querySelectorAll('[data-date-action="course"]').length, 3);
     assert.equal(h.w.document.querySelectorAll('[data-date-action="day"]').length, 2);
     assert.ok(h.$('.dc-timeline .dc-stop'));
@@ -545,7 +545,7 @@ for(const [id,name] of [['qa-cafe','직접 고른 카페 QA'],['qa-unique','직�
   const h=await harness({url:'https://ojjuda.kr/doori/?view=date&dateSpot='+id,dataOverrides:guideOverrides});
   try {
     await waitFor(()=>h.$('#dooriDateGuideSelection')?.textContent.includes(name),'public selection loaded');
-    assert.equal(h.$('#dooriDateForm a[href="/date/"]').textContent,'데이트코스 둘러보기');
+    assert.equal(h.$('#dooriDateForm a[href="/date/?source=doori"]').textContent,'데이트코스');
     await h.generate({days:'1'});
     for(let i=0;i<3;i++) {
       h.click('[data-date-action="course"][data-index="'+i+'"]');await flush();
