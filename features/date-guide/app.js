@@ -263,7 +263,7 @@
     state.page = Math.min(Math.max(1,state.page),pages);
     const start = (state.page - 1) * PAGE_SIZE;
     state.pagePlaces = state.visible.slice(start,start + PAGE_SIZE);
-    const categoryLabel = state.category === 'all' ? '데이트' : M.CATEGORIES[state.category];
+    const categoryLabel = state.category === 'all' ? '데이트코스' : M.CATEGORIES[state.category];
     $('result-count').innerHTML = (state.savedOnly ? '저장한 곳' : escape(state.region === 'all' ? '전국' : state.region) + ' ' + categoryLabel) +
       (state.photosOnly ? ' · 사진 있는 곳 ' : ' ') + '<b>' + state.visible.length + '</b>';
     const withoutPhotoFilter = pool.filter(place => state.category === 'all' || place.category === state.category).length;
@@ -385,7 +385,7 @@
   },true);
   async function copyLink() {
     const url = new URL(location.href); url.searchParams.delete('embedded'); url.searchParams.delete('v');
-    try { await navigator.clipboard.writeText(url.href); toast(state.selected ? '장소 링크를 복사했어요.' : '데이트 페이지 링크를 복사했어요.'); }
+    try { await navigator.clipboard.writeText(url.href); toast(state.selected ? '장소 링크를 복사했어요.' : '데이트코스 링크를 복사했어요.'); }
     catch (_) { toast('주소창의 링크를 복사해 주세요.'); }
   }
   function loadLeaflet() {

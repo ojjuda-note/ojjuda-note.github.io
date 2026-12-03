@@ -545,7 +545,7 @@ for(const [id,name] of [['qa-cafe','직접 고른 카페 QA'],['qa-unique','직�
   const h=await harness({url:'https://ojjuda.kr/doori/?view=date&dateSpot='+id,dataOverrides:guideOverrides});
   try {
     await waitFor(()=>h.$('#dooriDateGuideSelection')?.textContent.includes(name),'public selection loaded');
-    assert.equal(h.$('#dooriDateForm a[href="/date/"]').textContent,'데이트 둘러보기');
+    assert.equal(h.$('#dooriDateForm a[href="/date/"]').textContent,'데이트코스 둘러보기');
     await h.generate({days:'1'});
     for(let i=0;i<3;i++) {
       h.click('[data-date-action="course"][data-index="'+i+'"]');await flush();

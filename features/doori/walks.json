@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "status": "partial",
-  "sourceCheckedAt": "2026-12-03",
+  "sourceCheckedAt": "2026-12-04",
   "updatedAt": "2026-12-04",
   "coverageRegions": [
     "서울",
@@ -22,7 +22,7 @@
     "경남",
     "제주"
   ],
-  "coverageNote": "전국 17개 시도 일부 지역의 공원·수목원·전망대와 8경 등 관광명소 184곳을 담았어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요.",
+  "coverageNote": "전국 17개 시도의 공원·수목원·전망대·산책길·제주올레 등 218곳을 담았어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요.",
   "planningNote": "권장 체류시간은 코스 편성을 위한 계획값이에요. 실제 걷는 시간이나 완주 시간을 뜻하지 않아요.",
   "coordinateNote": "각 공식 관광 안내의 대표 위치를 사용해요. 산책길의 실제 도로 경로나 출입구를 모두 표시하는 자료는 아니에요.",
   "parkingStatusNote": "available은 공식 페이지에 주차장 안내가 있다는 뜻이에요. 실시간 빈자리나 무료 주차를 뜻하지 않아요.",
@@ -223,6 +223,32 @@
       "priceNote": "입장은 무료예요. 유료 체험·공연은 별도예요.",
       "verificationSources": [
         "https://www.hanokmaeul.co.kr/guide"
+      ],
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/Seoul_-_Namsangol_Tradfitional_Garden_2017_18.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "title": "남산골한옥마을 전통정원",
+          "alt": "남산골한옥마을 전통정원 사진",
+          "credit": "User:Piotrus",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Seoul_-_Namsangol_Tradfitional_Garden_2017_18.JPG",
+          "sourceName": "위키미디어 공용",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Seoul_-_Namsangol_Tradfitional_Garden_2017_18.JPG/500px-Seoul_-_Namsangol_Tradfitional_Garden_2017_18.JPG"
+        },
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Seoul_-_Namsangol_Tradfitional_Garden_2017_26.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "title": "남산골한옥마을 전통정원",
+          "alt": "남산골한옥마을 전통정원 사진",
+          "credit": "User:Piotrus",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Seoul_-_Namsangol_Tradfitional_Garden_2017_26.JPG",
+          "sourceName": "위키미디어 공용",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Seoul_-_Namsangol_Tradfitional_Garden_2017_26.JPG/500px-Seoul_-_Namsangol_Tradfitional_Garden_2017_26.JPG"
+        }
       ]
     },
     {
@@ -1020,6 +1046,43 @@
       "accessNote": "애월항에서 곽지과물해변 방향으로 검은 화산암 해안을 따라 걷는 길이에요. 공식 전체 길이는 약1.2km이며, 선택한 산책 구간에 따라 실제 거리는 달라져요.",
       "verificationSources": [
         "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020159"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/66/3587666_image2_1.jpg",
+          "title": "한담해안산책로",
+          "alt": "한담해안산책로 사진",
+          "credit": "한국관광공사 · 김계호",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchPhotoDetail?contentId=B5obbH&langDiv=KOR",
+          "sourceName": "한국관광공사 관광사진 갤러리",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource_photo/66/3587666_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/65/3587665_image2_1.jpg",
+          "title": "한담해안산책로",
+          "alt": "한담해안산책로 사진",
+          "credit": "한국관광공사 · 김계호",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchPhotoDetail?contentId=l8d0s9&langDiv=KOR",
+          "sourceName": "한국관광공사 관광사진 갤러리",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource_photo/65/3587665_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/56/3587656_image2_1.jpg",
+          "title": "한담해안산책로",
+          "alt": "한담해안산책로 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2930935&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
       ]
     },
     {
@@ -1061,7 +1124,33 @@
         "checkedAt": "2026-12-03",
         "note": "공식 관광 안내의 대표 위치예요. 출입구·주차장 위치와 다를 수 있어요.",
         "evidenceNote": "공식 상세 페이지의 Kakao 지도 locationX/locationY 및 한국관광공사 공개 상세 응답 mapY/mapX를 대조한 대표 위치"
-      }
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/44/1930144_image2_1.jpg",
+          "title": "이사부사자공원",
+          "alt": "이사부사자공원 사진",
+          "credit": "한국관광공사 이범수",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchPhotoDetail?contentId=6wWa0a&langDiv=KOR",
+          "sourceName": "한국관광공사 관광사진 갤러리",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource_photo/44/1930144_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/55/1928455_image2_1.jpg",
+          "title": "이사부사자공원",
+          "alt": "이사부사자공원 사진",
+          "credit": "한국관광공사 이범수",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchPhotoDetail?contentId=BXC7Ba&langDiv=KOR",
+          "sourceName": "한국관광공사 관광사진 갤러리",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource_photo/55/1928455_image3_1.jpg"
+        }
+      ]
     },
     {
       "kind": "walk",
@@ -1861,7 +1950,20 @@
         "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
       },
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=24dc8003-7616-4fcf-870d-0405e1a06543",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "title": "고복자연공원",
+          "alt": "고복자연공원 사진",
+          "url": "https://www.sjcf.or.kr/common/getImgOrdr.do?key=archv&sn=2506230016&ordr=0&orgn=Y",
+          "sourceUrl": "https://www.sjcf.or.kr/archv/www/view.do?archvSn=2506230016&key=2506240001",
+          "sourceName": "세종시 관광사진 누리집",
+          "credit": "세종시문화관광재단",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
     },
     {
       "kind": "walk",
@@ -5108,7 +5210,20 @@
         "수생식물"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1c477b5a-a500-4c34-864f-fd04b5c38942",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "title": "무릉도원수목원",
+          "alt": "무릉도원수목원 사진",
+          "url": "https://tong.visitkorea.or.kr/cms/resource/06/2782006_image2_1.jpg",
+          "sourceUrl": "https://www.udy.co.kr/places/c4e512c6-a159-4448-93f1-30fc12e13689",
+          "sourceName": "오늘어디 · 한국관광공사 사진별 이용조건",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
     },
     {
       "id": "kto:walk-c7a99355-843d-462c-b477-a546c8e05e8f",
@@ -8328,7 +8443,31 @@
         "조형물"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7b288582-7fb0-4d96-bd80-b59a86036fdf",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "title": "누리바라기전망대",
+          "alt": "누리바라기전망대 사진",
+          "url": "https://www.kogl.or.kr/upload_recommend/thumb_V/%EC%A7%80%EC%97%AD%EB%B3%84%EA%B4%80%EA%B4%91%EC%A7%80/%EB%B6%80%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C/%EB%B9%84%EC%A7%93%EB%B6%80%EC%82%B0/b_34.jpg",
+          "sourceUrl": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=17698",
+          "sourceName": "공공누리 · 부산광역시",
+          "credit": "부산광역시",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "title": "누리바라기전망대",
+          "alt": "누리바라기전망대 사진",
+          "url": "https://www.kogl.or.kr/upload_recommend/thumb_V/%EC%A7%80%EC%97%AD%EB%B3%84%EA%B4%80%EA%B4%91%EC%A7%80/%EB%B6%80%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C/%EB%B6%80%EC%82%B0%EC%97%AC%ED%96%89%EC%82%AC%EC%A7%84/1312.jpg",
+          "sourceUrl": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=14903",
+          "sourceName": "공공누리 · 부산광역시",
+          "credit": "부산광역시",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
     },
     {
       "id": "kto:walk-223ef141-451a-4587-86e5-87e2c3ab08f0",
@@ -8699,7 +8838,43 @@
         "지질명소"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=473d6254-674c-43b2-a13b-cbd4d3303e0d",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/27/4150027_image2_1.JPG",
+          "title": "삼부연폭포",
+          "alt": "삼부연폭포 (한탄강 유네스코 세계지질공원) 사진",
+          "credit": "한국관광공사 · 김창수",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchPhotoDetail?contentId=0YQmuU&langDiv=KOR",
+          "sourceName": "한국관광공사 관광사진 갤러리",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource_photo/27/4150027_image3_1.JPG"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/04/4062504_image2_1.jpg",
+          "title": "삼부연폭포",
+          "alt": "삼부연폭포 (한탄강 유네스코 세계지질공원) 사진",
+          "credit": "한국관광공사 · 황성훈",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchPhotoDetail?contentId=5lNWEo&langDiv=KOR",
+          "sourceName": "한국관광공사 관광사진 갤러리",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/32/3365432_image2_1.JPG",
+          "title": "삼부연폭포",
+          "alt": "삼부연폭포 (한탄강 유네스코 세계지질공원) 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=125652&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
     },
     {
       "id": "kto:walk-743c23a6-a1c4-4699-a080-e23d5ac1e73b",
@@ -9056,7 +9231,33 @@
         "전망대"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5ba4a42d-40f2-4e72-a581-f006e58212e4",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/64/4140364_image2_1.JPG",
+          "title": "동생말전망대",
+          "alt": "이기대공원 동생말전망대 사진",
+          "credit": "한국관광공사 · 박장용",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchPhotoDetail?contentId=EiUWx4&langDiv=KOR",
+          "sourceName": "한국관광공사 관광사진 갤러리",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource_photo/64/4140364_image3_1.JPG"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/73/4140373_image2_1.JPG",
+          "title": "동생말전망대",
+          "alt": "이기대공원 동생말전망대 사진",
+          "credit": "한국관광공사 · 박장용",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchPhotoDetail?contentId=GVStYu&langDiv=KOR",
+          "sourceName": "한국관광공사 관광사진 갤러리",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource_photo/73/4140373_image3_1.JPG"
+        }
+      ]
     },
     {
       "id": "kto:walk-814c193b-b212-4ff8-8b23-788a2b7c31d9",
@@ -9940,7 +10141,44 @@
         "강촌"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4a11c87b-b229-4240-b8d2-7d48536b7285",
-      "parkingSourceCheckedAt": "2026-12-03"
+      "parkingSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/66/3582866_image2_1.JPG",
+          "title": "구곡폭포",
+          "alt": "구곡폭포 사진",
+          "credit": "한국관광공사 · 손명권",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchPhotoDetail?contentId=3DKE0G&langDiv=KOR",
+          "sourceName": "한국관광공사 관광사진 갤러리",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource_photo/66/3582866_image3_1.JPG"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/65/3582865_image2_1.JPG",
+          "title": "구곡폭포",
+          "alt": "구곡폭포 사진",
+          "credit": "한국관광공사 · 손명권",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchPhotoDetail?contentId=E4gRR1&langDiv=KOR",
+          "sourceName": "한국관광공사 관광사진 갤러리",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource_photo/65/3582865_image3_1.JPG"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/14/3582814_image2_1.JPG",
+          "title": "구곡폭포",
+          "alt": "구곡폭포 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127747&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
     },
     {
       "id": "kto:walk-2d79787c-925e-4c4e-b01e-10af40f567be",
@@ -9994,6 +10232,2907 @@
           "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/82/3547982_image3_1.jpg"
         }
       ]
+    },
+    {
+      "id": "kto:walk-0c8493e2-7172-49cf-ae82-fc4911f261ba",
+      "name": "물미해안전망대",
+      "kind": "walk",
+      "region": "경남",
+      "city": "남해군",
+      "address": "경상남도 남해군 삼동면 동부대로 720",
+      "lat": 34.76982935938249,
+      "lng": 128.05332437123863,
+      "category": "waterfront",
+      "summary": "삼동면 해안 도로 옆 전망대에서 남해 수평선을 봐요. 유리 바닥을 걷는 스카이워크 체험은 별도로 운영해요.",
+      "suggestedStayMinutes": 45,
+      "durationNote": "코스 편성 시 잡아 둔 산책·휴식 시간이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0c8493e2-7172-49cf-ae82-fc4911f261ba",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0c8493e2-7172-49cf-ae82-fc4911f261ba",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "note": "공식 관광 지도의 대표 위치예요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "0c8493e2-7172-49cf-ae82-fc4911f261ba",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "전망대",
+        "남해",
+        "스카이워크"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 주차 시설이 있어요. 당일 요금과 빈자리는 현장에서 확인해 주세요.",
+      "scheduleNote": "09:00~18:00 / 매주 화요일",
+      "accessNote": "",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0c8493e2-7172-49cf-ae82-fc4911f261ba"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/46/3338146_image2_1.jpg",
+          "title": "남해보물섬전망대 (7)",
+          "alt": "남해 바다에 면한 둥근 전망대",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2639965&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/46/3338146_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/41/3338141_image2_1.jpg",
+          "title": "남해보물섬전망대 (2)",
+          "alt": "물미해안전망대 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2639965&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/41/3338141_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/40/3338140_image2_1.jpg",
+          "title": "남해보물섬전망대 (1)",
+          "alt": "물미해안전망대 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2639965&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/40/3338140_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0c8493e2-7172-49cf-ae82-fc4911f261ba",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "kto:walk-14375fc6-24da-43af-a98d-1b7adac76491",
+      "name": "고하도 전망대",
+      "kind": "walk",
+      "region": "전남",
+      "city": "목포시",
+      "address": "전남광주통합특별시 목포시 고하도안길 234 (달동)",
+      "lat": 34.777943661562894,
+      "lng": 126.35921407980169,
+      "category": "waterfront",
+      "summary": "판옥선 모형을 겹겹이 쌓은 전망대예요. 위로 올라가면 목포 앞바다와 바다를 가로지르는 목포대교를 볼 수 있어요.",
+      "suggestedStayMinutes": 45,
+      "durationNote": "코스 편성 시 잡아 둔 산책·휴식 시간이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=14375fc6-24da-43af-a98d-1b7adac76491",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=14375fc6-24da-43af-a98d-1b7adac76491",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "note": "공식 관광 지도의 대표 위치예요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "14375fc6-24da-43af-a98d-1b7adac76491",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "전망대",
+        "다도해",
+        "목포대교"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 주차 시설이 있어요. 당일 요금과 빈자리는 현장에서 확인해 주세요.",
+      "scheduleNote": "09:00~18:00 / 연중무휴",
+      "accessNote": "",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=14375fc6-24da-43af-a98d-1b7adac76491"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/36/4096636_image2_1.jpg",
+          "title": "전남광주_목포_고하도전망대_외부_1.jpg",
+          "alt": "고하도 전망대에서 바라본 목포대교와 바다",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2706019&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/36/4096636_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/35/4096635_image2_1.jpg",
+          "title": "전남광주_목포_고하도전망대_내부_2.jpg",
+          "alt": "고하도 전망대 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2706019&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/35/4096635_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/31/4096631_image2_1.jpg",
+          "title": "전남광주_목포_고하도전망대 내부_1.jpg",
+          "alt": "고하도 전망대 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2706019&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=14375fc6-24da-43af-a98d-1b7adac76491",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "kto:walk-1a77ad3c-cc4f-40b1-b7e7-dace6dd7198e",
+      "name": "제주올레 21코스 하도–종달",
+      "kind": "walk",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 구좌읍 해녀박물관길 11",
+      "lat": 33.5219938,
+      "lng": 126.8628017,
+      "category": "trail",
+      "summary": "제주해녀박물관에서 밭길과 해안을 지나 지미봉으로 올라요. 제주 동쪽 바다와 마을을 보고 종달리에서 마쳐요. 전체 11.3km, 약 3~4시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/21",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/21",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "지미봉",
+        "종달리"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1a77ad3c-cc4f-40b1-b7e7-dace6dd7198e",
+        "https://www.jejuolle.org/trail#/road/21"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/55/3554255_image2_1.jpg",
+          "title": "제주_[제주올레 21코스] 하도-종달 올레 (7)",
+          "alt": "제주 동쪽 바다와 해안 마을 전경",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1840913&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/55/3554255_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/56/3554256_image2_1.jpg",
+          "title": "제주_[제주올레 21코스] 하도-종달 올레 (1)",
+          "alt": "제주올레 21코스 하도–종달 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1840913&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/56/3554256_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/67/3554267_image2_1.jpg",
+          "title": "제주_[제주올레 21코스] 하도-종달 올레 (10)",
+          "alt": "제주올레 21코스 하도–종달 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1840913&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/67/3554267_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/21",
+      "pathDistanceKm": 11.3,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/21",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
+    },
+    {
+      "id": "kto:walk-281ef1ca-3b29-4d82-9660-c01eb8c02064",
+      "name": "소이산 생태숲 녹색길",
+      "kind": "walk",
+      "region": "강원",
+      "city": "철원군",
+      "address": "강원특별자치도 철원군 철원읍 금강산로 265",
+      "lat": 38.25517979929895,
+      "lng": 127.20192185786719,
+      "category": "trail",
+      "summary": "옛 철책 옆으로 난 산책로를 걸어 철원평야가 보이는 소이산에 올라요. 출입이 허용된 탐방로 안에서 걸어야 해요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성 시 잡아 둔 산책·휴식 시간이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=281ef1ca-3b29-4d82-9660-c01eb8c02064",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=281ef1ca-3b29-4d82-9660-c01eb8c02064",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "note": "공식 관광 지도의 대표 위치예요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "281ef1ca-3b29-4d82-9660-c01eb8c02064",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "생태탐방로",
+        "철원평야",
+        "전망",
+        "산책길"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unavailable",
+      "parkingNote": "공식 안내에 전용 주차장이 없어요.",
+      "scheduleNote": "상시 개방 / 연중무휴",
+      "accessNote": "",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=281ef1ca-3b29-4d82-9660-c01eb8c02064"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/55/3558055_image2_1.jpg",
+          "title": "철원_소이산 생태숲 녹색길 (1)",
+          "alt": "나무 사이로 계단이 이어지는 소이산 숲길",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2048756&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/55/3558055_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/61/3558061_image2_1.jpg",
+          "title": "철원_소이산 생태숲 녹색길 (7)",
+          "alt": "소이산 생태숲 녹색길 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2048756&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/61/3558061_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/58/3558058_image2_1.jpg",
+          "title": "철원_소이산 생태숲 녹색길 (4)",
+          "alt": "소이산 생태숲 녹색길 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2048756&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/58/3558058_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=281ef1ca-3b29-4d82-9660-c01eb8c02064",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "kto:walk-31fce7b7-4b7a-4ad3-9ad6-55ad3d6af093",
+      "name": "제주올레 11코스 모슬포–무릉",
+      "kind": "walk",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 대정읍 최남단해안로29번길 14",
+      "lat": 33.219141,
+      "lng": 126.2528266,
+      "category": "trail",
+      "summary": "모슬포 하모체육공원에서 출발해 모슬봉의 옛길을 올라요. 제주 남서쪽 들판과 마을을 지나 무릉으로 이어져요. 전체 17.3km, 약 5~6시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/11",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/11",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "모슬봉",
+        "들길"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=31fce7b7-4b7a-4ad3-9ad6-55ad3d6af093",
+        "https://www.jejuolle.org/trail#/road/11"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/77/3549977_image2_1.jpg",
+          "title": "제주_[제주올레 11코스] 모슬포-무릉 올레 (5)",
+          "alt": "모슬봉 길에서 보이는 제주 들판과 오름",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839727&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/77/3549977_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/91/3549991_image2_1.jpg",
+          "title": "제주_[제주올레 11코스] 모슬포-무릉 올레 (8)",
+          "alt": "제주올레 11코스 모슬포–무릉 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839727&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/91/3549991_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/74/3549974_image2_1.jpg",
+          "title": "제주_[제주올레 11코스] 모슬포-무릉 올레 (2)",
+          "alt": "제주올레 11코스 모슬포–무릉 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839727&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/74/3549974_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/11",
+      "pathDistanceKm": 17.3,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/11",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
+    },
+    {
+      "id": "kto:walk-3694e017-e928-4430-8bb9-1560dddca063",
+      "name": "제주올레 16코스 고내–광령",
+      "kind": "walk",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 애월읍 고내리 1103-1",
+      "lat": 33.467342,
+      "lng": 126.339122,
+      "category": "trail",
+      "summary": "고내포구에서 구엄리의 돌염전을 거쳐 중산간으로 들어가요. 해변과 저수지, 숲길을 한 코스에서 만나며 광령리로 걸어요. 전체 14.8km, 약 5~6시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/16",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/16",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "구엄돌염전",
+        "애월"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3694e017-e928-4430-8bb9-1560dddca063",
+        "https://www.jejuolle.org/trail#/road/16"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/35/3554335_image2_1.jpg",
+          "title": "제주_[제주올레 16코스] 고내-광령 올레 (12)",
+          "alt": "구엄리 해안 암반과 바다",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839864&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/35/3554335_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/24/3554324_image2_1.jpg",
+          "title": "제주_[제주올레 16코스] 고내-광령 올레 (1)",
+          "alt": "제주올레 16코스 고내–광령 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839864&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/24/3554324_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/25/3554325_image2_1.jpg",
+          "title": "제주_[제주올레 16코스] 고내-광령 올레 (2)",
+          "alt": "제주올레 16코스 고내–광령 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839864&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/25/3554325_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/16",
+      "pathDistanceKm": 14.8,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/16",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
+    },
+    {
+      "id": "kto:walk-37010a4c-bd55-4055-b723-0326a83fecf5",
+      "name": "용산전망대",
+      "kind": "walk",
+      "region": "전남",
+      "city": "순천시",
+      "address": "전남광주통합특별시 순천시 해룡면 순천만길 513-51",
+      "lat": 34.8729,
+      "lng": 127.5193,
+      "category": "waterfront",
+      "summary": "순천만습지 갈대 데크와 산길을 지나면 갯벌 사이로 굽이치는 물길이 보여요. 노을을 보려면 계절별 습지 입장 마감도 확인해 주세요.",
+      "suggestedStayMinutes": 90,
+      "durationNote": "코스 편성 시 잡아 둔 산책·휴식 시간이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=37010a4c-bd55-4055-b723-0326a83fecf5",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=37010a4c-bd55-4055-b723-0326a83fecf5",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "note": "공식 관광 지도의 대표 위치예요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "37010a4c-bd55-4055-b723-0326a83fecf5",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "전망대",
+        "순천만",
+        "노을"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 주차 시설이 있어요. 당일 요금과 빈자리는 현장에서 확인해 주세요.",
+      "scheduleNote": "순천만습지 입장 마감 시각은 계절에 따라 달라요. 방문 전 공식 안내를 확인해 주세요.",
+      "accessNote": "순천만습지 무진교와 갈대 데크를 지나 계단과 숲길을 올라가요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=37010a4c-bd55-4055-b723-0326a83fecf5"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/15/3590515_image2_1.jpg",
+          "title": "순천_용산전망대 (2)",
+          "alt": "순천만 갯벌 물길 위로 지는 해",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=228886&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/15/3590515_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/18/3590518_image2_1.jpg",
+          "title": "순천_용산전망대 (5)",
+          "alt": "용산전망대 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=228886&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/18/3590518_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/14/3590514_image2_1.jpg",
+          "title": "순천_용산전망대 (1)",
+          "alt": "용산전망대 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=228886&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/14/3590514_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=37010a4c-bd55-4055-b723-0326a83fecf5",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "kto:walk-3a5c1b8e-8758-405f-8561-79d828bf4515",
+      "name": "발왕산 기 스카이워크",
+      "kind": "walk",
+      "region": "강원",
+      "city": "평창군",
+      "address": "강원특별자치도 평창군 대관령면 올림픽로 715",
+      "lat": 37.611669,
+      "lng": 128.671956,
+      "category": "trail",
+      "summary": "평창 발왕산 정상부에서 능선이 겹쳐지는 풍경을 보는 전망대예요. 용평 케이블카를 이용할 때는 강풍에 따른 운행 여부를 확인해 주세요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성 시 잡아 둔 산책·휴식 시간이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3a5c1b8e-8758-405f-8561-79d828bf4515",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3a5c1b8e-8758-405f-8561-79d828bf4515",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "note": "공식 관광 지도의 대표 위치예요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "3a5c1b8e-8758-405f-8561-79d828bf4515",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "전망대",
+        "스카이워크",
+        "산악전망"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 주차 시설이 있어요. 당일 요금과 빈자리는 현장에서 확인해 주세요.",
+      "scheduleNote": "09:00~17:00 ※ 강풍과 낙뢰 등에 의해 긴급 휴장이 있을 수 있으므로 홈페이지 참조 및 전화 문의 요망 / 매주 월요일",
+      "accessNote": "주소는 리조트 대표 주소이며 정상 전망대는 케이블카 상부에서 연결돼요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3a5c1b8e-8758-405f-8561-79d828bf4515"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/71/3054671_image2_1.jpg",
+          "title": "발왕산 기 스카이워크 (13)",
+          "alt": "산 능선 쪽으로 열린 발왕산 전망 데크",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3072031&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/71/3054671_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/63/3054663_image2_1.jpg",
+          "title": "발왕산 기 스카이워크 (5)",
+          "alt": "발왕산 기 스카이워크 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3072031&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/63/3054663_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/77/3054677_image2_1.jpg",
+          "title": "발왕산 기 스카이워크 (19)",
+          "alt": "발왕산 기 스카이워크 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3072031&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/77/3054677_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3a5c1b8e-8758-405f-8561-79d828bf4515",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "kto:walk-42a80926-c466-4ae6-a4b0-2c48c5f72262",
+      "name": "땅끝전망대",
+      "kind": "walk",
+      "region": "전남",
+      "city": "해남군",
+      "address": "전남광주통합특별시 해남군 송지면 땅끝마을길 100",
+      "lat": 34.2947116612289,
+      "lng": 126.52502236569,
+      "category": "waterfront",
+      "summary": "해남 땅끝마을 뒤 갈두산 사자봉에서 서남해 섬들을 내려다봐요. 모노레일을 이용하거나 산길로 걸어 올라갈 수 있어요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성 시 잡아 둔 산책·휴식 시간이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=42a80926-c466-4ae6-a4b0-2c48c5f72262",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=42a80926-c466-4ae6-a4b0-2c48c5f72262",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "note": "공식 관광 지도의 대표 위치예요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "42a80926-c466-4ae6-a4b0-2c48c5f72262",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "전망대",
+        "다도해",
+        "땅끝마을"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 주차 시설이 있어요. 당일 요금과 빈자리는 현장에서 확인해 주세요.",
+      "scheduleNote": "09:00~18:00 ※ 날씨에 따라 변동 가능",
+      "accessNote": "주소는 공식 관광 안내의 모노레일 매표소 기준이에요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=42a80926-c466-4ae6-a4b0-2c48c5f72262"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/26/3311026_image2_1.jpg",
+          "title": "땅끝전망대",
+          "alt": "갈두산을 둘러싼 바다와 땅끝전망대",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2782949&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/26/3311026_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/33/3311033_image2_1.jpg",
+          "title": "땅끝전망대",
+          "alt": "땅끝전망대 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2782949&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/33/3311033_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/28/3311028_image2_1.jpg",
+          "title": "땅끝전망대",
+          "alt": "땅끝전망대 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2782949&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/28/3311028_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=42a80926-c466-4ae6-a4b0-2c48c5f72262",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "kto:walk-48b51d42-2ed1-43c1-8504-b6e0307cfd46",
+      "name": "제주올레 8코스 월평–대평",
+      "kind": "walk",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 월평동 741-3",
+      "lat": 33.243570355698466,
+      "lng": 126.45860538817942,
+      "category": "trail",
+      "summary": "월평에서 주상절리 해안과 예래생태공원 쪽으로 걷다 대평포구에 닿아요. 바위에 부딪히는 파도와 마을 풍경을 함께 볼 수 있어요. 전체 19.3km, 약 5~6시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/08",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/08",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "주상절리",
+        "대평포구"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=48b51d42-2ed1-43c1-8504-b6e0307cfd46",
+        "https://www.jejuolle.org/trail#/road/08"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/45/3549845_image2_1.jpg",
+          "title": "제주_[제주올레 8코스] 월평-대평 올레 (17)",
+          "alt": "해질 무렵 수평선 앞으로 뻗은 주상절리 해안",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839701&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/45/3549845_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/17/3549817_image2_1.jpg",
+          "title": "제주_[제주올레 8코스] 월평-대평 올레 (3)",
+          "alt": "제주올레 8코스 월평–대평 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839701&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/17/3549817_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/20/3549820_image2_1.jpg",
+          "title": "제주_[제주올레 8코스] 월평-대평 올레 (6)",
+          "alt": "제주올레 8코스 월평–대평 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839701&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/20/3549820_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/08",
+      "pathDistanceKm": 19.3,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/08",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
+    },
+    {
+      "id": "kto:walk-4b0769d2-539a-4fad-9e5d-e507f8bc78dd",
+      "name": "제주올레 3-A코스 온평–표선",
+      "kind": "walk",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 성산읍 온평리 1001-6",
+      "lat": 33.40515802614391,
+      "lng": 126.90413799136877,
+      "category": "trail",
+      "summary": "온평포구에서 내륙으로 들어가 통오름과 독자봉을 지나요. 돌담과 감귤밭 사이를 걷다가 표선해변에 닿는 코스예요. 전체 20.9km, 약 6~7시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/03_A",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/03_A",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "오름",
+        "돌담길"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4b0769d2-539a-4fad-9e5d-e507f8bc78dd",
+        "https://www.jejuolle.org/trail#/road/03_A"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/03/3550503_image2_1.jpg",
+          "title": "제주_[제주올레 3코스] 온평-표선 올레 (A) (1)",
+          "alt": "올레길 양옆으로 풀이 자란 온평–표선 숲길",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839491&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/03/3550503_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/02/3550502_image2_1.jpg",
+          "title": "제주_[제주올레 3코스] 온평-표선 올레 (A) (7)",
+          "alt": "제주올레 3-A코스 온평–표선 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839491&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/02/3550502_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/09/3550509_image2_1.jpg",
+          "title": "제주_[제주올레 3코스] 온평-표선 올레 (A) (16)",
+          "alt": "제주올레 3-A코스 온평–표선 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839491&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/09/3550509_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/03_A",
+      "pathDistanceKm": 20.9,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/03_A",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
+    },
+    {
+      "id": "kto:walk-51db3907-09d7-48db-9a0e-3a38a79fe933",
+      "name": "제주올레 6코스 쇠소깍–제주올레 여행자센터",
+      "kind": "walk",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 쇠소깍다리",
+      "lat": 33.2583897,
+      "lng": 126.6235447,
+      "category": "trail",
+      "summary": "쇠소깍다리에서 해안을 따라 걷다가 서귀포 시내로 들어가요. 이중섭거리를 거쳐 제주올레 여행자센터에 닿아요. 전체 10.1km, 약 3~4시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/06",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/06",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "쇠소깍",
+        "이중섭거리"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=51db3907-09d7-48db-9a0e-3a38a79fe933",
+        "https://www.jejuolle.org/trail#/road/06"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/39/3550339_image2_1.jpg",
+          "title": "제주_[제주올레 6코스] 쇠소깍-제주올레 여행자센터 올레 (6)",
+          "alt": "물빛과 숲이 맞닿는 쇠소깍",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839621&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/39/3550339_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/37/3550337_image2_1.jpg",
+          "title": "제주_[제주올레 6코스] 쇠소깍-제주올레 여행자센터 올레 (4)",
+          "alt": "제주올레 6코스 쇠소깍–제주올레 여행자센터 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839621&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/37/3550337_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/35/3550335_image2_1.jpg",
+          "title": "제주_[제주올레 6코스] 쇠소깍-제주올레 여행자센터 올레 (2)",
+          "alt": "제주올레 6코스 쇠소깍–제주올레 여행자센터 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839621&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/35/3550335_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/06",
+      "pathDistanceKm": 10.1,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/06",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
+    },
+    {
+      "id": "kto:walk-5a8b4120-56fc-4edd-bc5f-c1d312659947",
+      "name": "제주올레 14-1코스 저지–서광",
+      "kind": "walk",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 한경면 저지리 1843-4",
+      "lat": 33.33366642706096,
+      "lng": 126.25630765222013,
+      "category": "trail",
+      "summary": "저지마을의 밭길에서 곶자왈 숲속으로 들어가요. 그늘진 숲을 지나 서광리 녹차밭까지 이어져요. 전체 9.3km, 약 3~4시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/14_1",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/14_1",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "곶자왈",
+        "녹차밭"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5a8b4120-56fc-4edd-bc5f-c1d312659947",
+        "https://www.jejuolle.org/trail#/road/14_1"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/53/3554153_image2_1.jpg",
+          "title": "제주_[제주올레 14-1코스] 저지-서광 올레 (2)",
+          "alt": "제주올레 14-1코스의 초록 숲길",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1841313&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/53/3554153_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/60/3554160_image2_1.jpg",
+          "title": "제주_[제주올레 14-1코스] 저지-서광 올레 (8)",
+          "alt": "제주올레 14-1코스 저지–서광 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1841313&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/60/3554160_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/51/3554151_image2_1.jpg",
+          "title": "제주_[제주올레 14-1코스] 저지-서광 올레 (7)",
+          "alt": "제주올레 14-1코스 저지–서광 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1841313&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/51/3554151_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/14_1",
+      "pathDistanceKm": 9.3,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/14_1",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
+    },
+    {
+      "id": "kto:walk-5ed3df20-b324-4259-9d6c-b79d10f74ee4",
+      "name": "제주올레 10-1코스 가파도",
+      "kind": "walk",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 대정읍 가파로 243",
+      "lat": 33.17451554350555,
+      "lng": 126.27093650400639,
+      "category": "trail",
+      "summary": "배를 타고 가파도에 들어가 낮은 섬의 밭과 바닷가를 둘러봐요. 섬 안에서 걷는 시간과 왕복 여객선 일정을 함께 확인해 주세요. 전체 4.2km, 약 1~2시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/10_1",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/10_1",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "섬여행",
+        "가파도"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5ed3df20-b324-4259-9d6c-b79d10f74ee4",
+        "https://www.jejuolle.org/trail#/road/10_1"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/85/3549885_image2_1.jpg",
+          "title": "제주_[제주올레 10-1코스] 가파도 올레 (7)",
+          "alt": "가파도 평평한 들판 너머로 보이는 바다",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1841279&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/85/3549885_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/87/3549887_image2_1.jpg",
+          "title": "제주_[제주올레 10-1코스] 가파도 올레 (2)",
+          "alt": "제주올레 10-1코스 가파도 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1841279&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/87/3549887_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/92/3549892_image2_1.jpg",
+          "title": "제주_[제주올레 10-1코스] 가파도 올레 (14)",
+          "alt": "제주올레 10-1코스 가파도 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1841279&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/92/3549892_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/10_1",
+      "pathDistanceKm": 4.2,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/10_1",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
+    },
+    {
+      "id": "kto:walk-60a510b8-2c65-422b-b772-daacde1c7c71",
+      "name": "제주올레 17코스 광령–김만덕기념관",
+      "kind": "walk",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 애월읍 광성로 242-1",
+      "lat": 33.4595542790375,
+      "lng": 126.433414139263,
+      "category": "trail",
+      "summary": "광령리에서 무수천을 따라 숲과 물길을 지나 제주시로 향해요. 해안 마을과 도심을 거쳐 김만덕기념관에 도착해요. 전체 19.5km, 약 6~7시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/17",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/17",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "무수천",
+        "제주시내"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=60a510b8-2c65-422b-b772-daacde1c7c71",
+        "https://www.jejuolle.org/trail#/road/17"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/07/3554107_image2_1.jpg",
+          "title": "제주_[제주올레 17코스] 광령-제주원도심 올레 (2)",
+          "alt": "푸른 들판 사이로 이어지는 제주올레 17코스",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839866&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/07/3554107_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/10/3554110_image2_1.jpg",
+          "title": "제주_[제주올레 17코스] 광령-제주원도심 올레 (5)",
+          "alt": "제주올레 17코스 광령–김만덕기념관 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839866&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/10/3554110_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/13/3554113_image2_1.jpg",
+          "title": "제주_[제주올레 17코스] 광령-제주원도심 올레 (8)",
+          "alt": "제주올레 17코스 광령–김만덕기념관 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839866&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/13/3554113_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/17",
+      "pathDistanceKm": 19.5,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/17",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
+    },
+    {
+      "id": "kto:walk-67549f89-81b5-479c-9a8a-5d58dbc4e2e1",
+      "name": "장항 스카이워크 (기벌포 해전 전망대)",
+      "kind": "walk",
+      "region": "충남",
+      "city": "서천군",
+      "address": "충청남도 서천군 장항산단로34번길 122-16",
+      "lat": 36.0185222959939,
+      "lng": 126.66556574788551,
+      "category": "waterfront",
+      "summary": "장항송림산림욕장의 해송과 갯벌을 높은 보행 데크에서 바라봐요. 솔숲 위로 뻗은 길 끝에 서해가 보이는 전망 공간이 있어요.",
+      "suggestedStayMinutes": 45,
+      "durationNote": "코스 편성 시 잡아 둔 산책·휴식 시간이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=67549f89-81b5-479c-9a8a-5d58dbc4e2e1",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=67549f89-81b5-479c-9a8a-5d58dbc4e2e1",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "note": "공식 관광 지도의 대표 위치예요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "67549f89-81b5-479c-9a8a-5d58dbc4e2e1",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "전망대",
+        "스카이워크",
+        "서해"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 주차 시설이 있어요. 당일 요금과 빈자리는 현장에서 확인해 주세요.",
+      "scheduleNote": "[동절기(10월~3월)] - 09:30~17:00 - 입장마감 16:30 [하절기 (4월~9월)] - 09:30~18:00 - 입장마감 17:30 / 매주 월요일(단, 월요일이 공휴일인 경우 다음날 휴관) / 설·추석 연휴",
+      "accessNote": "",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=67549f89-81b5-479c-9a8a-5d58dbc4e2e1"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/66/4125466_image2_1.jpg",
+          "title": "충남_서천군_장항 스카이워크 (기벌포 해전 전망대) (7).jpg",
+          "alt": "장항 해송 숲과 해변 위로 뻗은 전망 데크",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2014285&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/62/4125462_image2_1.jpg",
+          "title": "충남_서천군_장항 스카이워크 (기벌포 해전 전망대) (3).jpg",
+          "alt": "장항 스카이워크 (기벌포 해전 전망대) 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2014285&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/62/4125462_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/64/4125464_image2_1.jpg",
+          "title": "충남_서천군_장항 스카이워크 (기벌포 해전 전망대) (5).jpg",
+          "alt": "장항 스카이워크 (기벌포 해전 전망대) 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2014285&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/64/4125464_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=67549f89-81b5-479c-9a8a-5d58dbc4e2e1",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "kto:walk-6e6fad62-1c2a-43ec-8cd9-760e662d8fc7",
+      "name": "담양 메타세쿼이아길",
+      "kind": "walk",
+      "region": "전남",
+      "city": "담양군",
+      "address": "전남광주통합특별시 담양군 담양읍 메타세쿼이아로 12",
+      "lat": 35.3238118897183,
+      "lng": 127.004135131012,
+      "category": "trail",
+      "summary": "키 큰 메타세쿼이아가 양쪽에 줄지어 선 옛 도로예요. 나무 사이로 길게 이어지는 흙길을 걸으며 가로수 터널을 볼 수 있어요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성 시 잡아 둔 산책·휴식 시간이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6e6fad62-1c2a-43ec-8cd9-760e662d8fc7",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6e6fad62-1c2a-43ec-8cd9-760e662d8fc7",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "note": "공식 관광 지도의 대표 위치예요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "6e6fad62-1c2a-43ec-8cd9-760e662d8fc7",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "메타세쿼이아길",
+        "가로수길",
+        "숲길",
+        "산책길"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 주차 시설이 있어요. 당일 요금과 빈자리는 현장에서 확인해 주세요.",
+      "scheduleNote": "09:00~18:00 / 연중무휴",
+      "accessNote": "",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6e6fad62-1c2a-43ec-8cd9-760e662d8fc7"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/82/3340882_image2_1.jpg",
+          "title": "담양 메타세쿼이아길 (2)",
+          "alt": "담양 메타세쿼이아가 터널을 이루는 흙길",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=250094&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/82/3340882_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/42/4105442_image2_1.jpg",
+          "title": "전남_담양_메타세콰이어_산책길_3.jpg",
+          "alt": "담양 메타세쿼이아길 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=250094&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/46/4105446_image2_1.jpg",
+          "title": "전남_담양_메타세콰이어_생태습지_1.jpg",
+          "alt": "담양 메타세쿼이아길 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=250094&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6e6fad62-1c2a-43ec-8cd9-760e662d8fc7",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "kto:walk-805e70f6-9390-4558-98a1-c59e0a0e2781",
+      "name": "병방치 스카이워크",
+      "kind": "walk",
+      "region": "강원",
+      "city": "정선군",
+      "address": "강원특별자치도 정선군 정선읍 병방치길 225",
+      "lat": 37.36208004881256,
+      "lng": 128.6354997291839,
+      "category": "waterfront",
+      "summary": "강화유리 바닥의 전망대에서 동강이 밤섬을 감싸고 도는 모습을 내려다봐요. 절벽 쪽으로 뻗은 짧은 U자형 보행로예요.",
+      "suggestedStayMinutes": 40,
+      "durationNote": "코스 편성 시 잡아 둔 산책·휴식 시간이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=805e70f6-9390-4558-98a1-c59e0a0e2781",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=805e70f6-9390-4558-98a1-c59e0a0e2781",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "note": "공식 관광 지도의 대표 위치예요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "805e70f6-9390-4558-98a1-c59e0a0e2781",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "전망대",
+        "스카이워크",
+        "동강"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 주차 시설이 있어요. 당일 요금과 빈자리는 현장에서 확인해 주세요.",
+      "scheduleNote": "[하절기] - 09:00~18:00 [동절기] - 10:00~17:00 ※ 당일 기상 여건에 따라 관람 제한이 있을 수 있음 / 연중무휴",
+      "accessNote": "",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=805e70f6-9390-4558-98a1-c59e0a0e2781"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/27/4128127_image2_1.jpg",
+          "title": "강원_정선군_병방치 스카이워크 (3).jpg",
+          "alt": "병방치에서 내려다본 동강과 밤섬",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1842210&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/27/4128127_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/26/4128126_image2_1.jpg",
+          "title": "강원_정선군_병방치 스카이워크 (2).jpg",
+          "alt": "병방치 스카이워크 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1842210&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/26/4128126_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/30/4128130_image2_1.jpg",
+          "title": "강원_정선군_병방치 스카이워크 (5).jpg",
+          "alt": "병방치 스카이워크 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1842210&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/30/4128130_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=805e70f6-9390-4558-98a1-c59e0a0e2781",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "kto:walk-8c1193de-d9f3-4432-a5b7-dfe6f6d3481f",
+      "name": "덕수궁 돌담길",
+      "kind": "walk",
+      "region": "서울",
+      "city": "중구",
+      "address": "서울특별시 중구 세종대로19길 24 (정동)",
+      "lat": 37.5677154464989,
+      "lng": 126.974461639777,
+      "category": "trail",
+      "summary": "정동의 느티나무와 덕수궁 돌담을 따라 걷는 길이에요. 돌담길 벤치에서 쉬거나 인근 서울시립미술관까지 산책을 이을 수 있어요.",
+      "suggestedStayMinutes": 40,
+      "durationNote": "코스 편성 시 잡아 둔 산책·휴식 시간이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8c1193de-d9f3-4432-a5b7-dfe6f6d3481f",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8c1193de-d9f3-4432-a5b7-dfe6f6d3481f",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "note": "공식 관광 지도의 대표 위치예요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "8c1193de-d9f3-4432-a5b7-dfe6f6d3481f",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "돌담길",
+        "도심산책",
+        "정동",
+        "산책길"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unavailable",
+      "parkingNote": "공식 안내에 전용 주차장이 없어요.",
+      "scheduleNote": "00:00~24:00 / 연중무휴",
+      "accessNote": "",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8c1193de-d9f3-4432-a5b7-dfe6f6d3481f"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/51/4126551_image2_1.jpg",
+          "title": "서울_중구_덕수궁 돌담길 (3).jpg",
+          "alt": "나무 그늘이 드리운 덕수궁 돌담길",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129186&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/51/4126551_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/50/4126550_image2_1.jpg",
+          "title": "서울_중구_덕수궁 돌담길 (2).jpg",
+          "alt": "덕수궁 돌담길 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129186&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/50/4126550_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/52/4126552_image2_1.jpg",
+          "title": "서울_중구_덕수궁 돌담길 (4).jpg",
+          "alt": "덕수궁 돌담길 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129186&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/52/4126552_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8c1193de-d9f3-4432-a5b7-dfe6f6d3481f",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "kto:walk-a00dd623-d488-4c1c-9b1c-f44bbb141946",
+      "name": "제주올레 13코스 용수–저지",
+      "kind": "walk",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 한경면 용수리 4241-7",
+      "lat": 33.3235731,
+      "lng": 126.166664,
+      "category": "trail",
+      "summary": "용수포구를 떠나 용수저수지와 낙천리 마을을 지나 내륙으로 걸어요. 숲과 오름이 이어지는 저지 방면 코스예요. 전체 16.2km, 약 4~5시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/13",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/13",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "용수저수지",
+        "숲길"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a00dd623-d488-4c1c-9b1c-f44bbb141946",
+        "https://www.jejuolle.org/trail#/road/13"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/28/3554428_image2_1.jpg",
+          "title": "제주_[제주올레 13코스] 용수-저지 올레 (6)",
+          "alt": "제주올레 13코스에서 내려다본 들판과 마을",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839784&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/28/3554428_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/27/3554427_image2_1.jpg",
+          "title": "제주_[제주올레 13코스] 용수-저지 올레 (5)",
+          "alt": "제주올레 13코스 용수–저지 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839784&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/27/3554427_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/24/3554424_image2_1.jpg",
+          "title": "제주_[제주올레 13코스] 용수-저지 올레 (2)",
+          "alt": "제주올레 13코스 용수–저지 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839784&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/24/3554424_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/13",
+      "pathDistanceKm": 16.2,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/13",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
+    },
+    {
+      "id": "kto:walk-a1a3d38f-2abb-430b-ae08-72b657e821c9",
+      "name": "제주올레 7코스 제주올레 여행자센터–서귀포 버스터미널",
+      "kind": "walk",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 중정로 22",
+      "lat": 33.2475429,
+      "lng": 126.5587111,
+      "category": "trail",
+      "summary": "제주올레 여행자센터에서 외돌개와 법환포구의 바다를 거쳐 서귀포버스터미널까지 걷는 코스예요. 전체 12.9km, 약 3~4시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/07",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/07",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "외돌개",
+        "법환포구"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a1a3d38f-2abb-430b-ae08-72b657e821c9",
+        "https://www.jejuolle.org/trail#/road/07"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/72/3549772_image2_1.jpg",
+          "title": "제주올레 7코스 해안 풍경",
+          "alt": "제주올레 7코스 해안 밭담 너머로 보이는 바다",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839630&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/72/3549772_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/70/3549770_image2_1.jpg",
+          "title": "제주올레 7코스 표식",
+          "alt": "제주올레 7코스 제주올레 여행자센터–서귀포 버스터미널 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839630&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/70/3549770_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/68/3549768_image2_1.jpg",
+          "title": "제주올레 여행자센터",
+          "alt": "제주올레 7코스 제주올레 여행자센터–서귀포 버스터미널 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839630&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/68/3549768_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/07",
+      "pathDistanceKm": 12.9,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/07",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
+    },
+    {
+      "id": "kto:walk-a2a967de-8178-4be9-8cf2-eafb61f94797",
+      "name": "덕봉산 해안생태탐방로",
+      "kind": "walk",
+      "region": "강원",
+      "city": "삼척시",
+      "address": "강원특별자치도 삼척시 근덕면 덕산리",
+      "lat": 37.3880614532962,
+      "lng": 129.238672133392,
+      "category": "trail",
+      "summary": "산을 둘러싼 해안 데크에서는 기암과 동해가 보이고, 대나무숲 사이 계단을 오르면 덕봉산 위에서 바다를 내려다볼 수 있어요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성 시 잡아 둔 산책·휴식 시간이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a2a967de-8178-4be9-8cf2-eafb61f94797",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a2a967de-8178-4be9-8cf2-eafb61f94797",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "note": "공식 관광 지도의 대표 위치예요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "a2a967de-8178-4be9-8cf2-eafb61f94797",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "해안산책로",
+        "대나무숲",
+        "전망대"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 주차 시설이 있어요. 당일 요금과 빈자리는 현장에서 확인해 주세요.",
+      "scheduleNote": "상시 개방 / 연중무휴",
+      "accessNote": "",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a2a967de-8178-4be9-8cf2-eafb61f94797"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/82/3495782_image2_1.jpg",
+          "title": "삼척_덕봉산 해안생태탐방로 (6)",
+          "alt": "덕봉산 바위 절벽 옆을 따라가는 해안 데크",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2720434&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/82/3495782_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/81/3495781_image2_1.jpg",
+          "title": "삼척_덕봉산 해안생태탐방로 (5)",
+          "alt": "덕봉산 해안생태탐방로 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2720434&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/81/3495781_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/90/3495790_image2_1.jpg",
+          "title": "삼척_덕봉산 해안생태탐방로 (4)",
+          "alt": "덕봉산 해안생태탐방로 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2720434&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/90/3495790_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a2a967de-8178-4be9-8cf2-eafb61f94797",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "kto:walk-abbe0a2e-9e07-498a-bf59-25d71b9c121a",
+      "name": "호미반도 해안둘레길",
+      "kind": "walk",
+      "region": "경북",
+      "city": "포항시",
+      "address": "경상북도 포항시 남구 동해면 호미로2790번길 20-18",
+      "lat": 36.014296839418584,
+      "lng": 129.47800900392937,
+      "category": "trail",
+      "summary": "영일만 해안을 따라 청림동과 호미곶을 잇는 둘레길이에요. 선바우길 구간은 해상 데크에서 바위와 파도를 가까이 볼 수 있어요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성 시 잡아 둔 산책·휴식 시간이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=abbe0a2e-9e07-498a-bf59-25d71b9c121a",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=abbe0a2e-9e07-498a-bf59-25d71b9c121a",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "note": "공식 관광 지도의 대표 위치예요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "abbe0a2e-9e07-498a-bf59-25d71b9c121a",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "해안둘레길",
+        "데크",
+        "영일만",
+        "산책길"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 주차 시설이 있어요. 당일 요금과 빈자리는 현장에서 확인해 주세요.",
+      "scheduleNote": "기상특보 발효 시 출입이 통제돼요.",
+      "accessNote": "",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=abbe0a2e-9e07-498a-bf59-25d71b9c121a"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/82/3520382_image2_1.jpg",
+          "title": "포항_호미반도 해안둘레길 (2)",
+          "alt": "호미반도 해안 바위와 바다 사이로 이어지는 보행로",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2606232&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/82/3520382_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/81/3520381_image2_1.jpg",
+          "title": "포항_호미반도 해안둘레길 (1)",
+          "alt": "호미반도 해안둘레길 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2606232&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/81/3520381_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/58/4119558_image2_1.JPG",
+          "title": "포항의 자연을 걸어보는 오감 만족 발자국 여행_경북_포항_호미반도 해안둘레길_7.JPG",
+          "alt": "호미반도 해안둘레길 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2606232&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/58/4119558_image3_1.JPG"
+        }
+      ],
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=abbe0a2e-9e07-498a-bf59-25d71b9c121a",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "kto:walk-ad0041aa-62e9-4ab3-bd71-68daf3449d07",
+      "name": "제주올레 12코스 무릉–용수",
+      "kind": "walk",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 중산간서로 2852",
+      "lat": 33.2731928,
+      "lng": 126.2365034,
+      "category": "trail",
+      "summary": "무릉리의 들길을 출발해 연못과 바닷가, 오름을 차례로 지나요. 용수포구의 절부암에서 걷기를 마쳐요. 전체 17.5km, 약 5~6시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/12",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/12",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "오름",
+        "용수포구"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ad0041aa-62e9-4ab3-bd71-68daf3449d07",
+        "https://www.jejuolle.org/trail#/road/12"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/94/3550394_image2_1.jpg",
+          "title": "제주_[제주올레 12코스] 무릉-용수 올레 (11)",
+          "alt": "제주올레 12코스에서 만나는 바위 절벽과 해안 산책로",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839772&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/94/3550394_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/98/3550398_image2_1.jpg",
+          "title": "제주_[제주올레 12코스] 무릉-용수 올레 (15)",
+          "alt": "제주올레 12코스 무릉–용수 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839772&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/98/3550398_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/88/3550388_image2_1.jpg",
+          "title": "제주_[제주올레 12코스] 무릉-용수 올레 (5)",
+          "alt": "제주올레 12코스 무릉–용수 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839772&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/88/3550388_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/12",
+      "pathDistanceKm": 17.5,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/12",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
+    },
+    {
+      "id": "kto:walk-b253ffe0-43d8-48d6-b81f-9f643388ee63",
+      "name": "제주올레 10코스 화순–모슬포",
+      "kind": "walk",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 안덕면 화순해안로 87",
+      "lat": 33.239970495924354,
+      "lng": 126.33518077433109,
+      "category": "trail",
+      "summary": "화순금모래해수욕장에서 산방산을 바라보고 송악산을 거쳐 모슬포로 걸어요. 제주 남서쪽 바다와 섬이 보이는 길이에요. 전체 15.6km, 약 5~6시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/10",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/10",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "산방산",
+        "송악산"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b253ffe0-43d8-48d6-b81f-9f643388ee63",
+        "https://www.jejuolle.org/trail#/road/10"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/34/3549634_image2_1.jpg",
+          "title": "제주_[제주올레 10코스] 화순-모슬포 올레 (13)",
+          "alt": "제주올레 10코스의 검은 해안 바위와 산방산",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839713&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/34/3549634_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/26/3549626_image2_1.jpg",
+          "title": "제주_[제주올레 10코스] 화순-모슬포 올레 (7)",
+          "alt": "제주올레 10코스 화순–모슬포 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839713&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/26/3549626_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/27/3549627_image2_1.jpg",
+          "title": "제주_[제주올레 10코스] 화순-모슬포 올레 (1)",
+          "alt": "제주올레 10코스 화순–모슬포 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839713&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/27/3549627_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/10",
+      "pathDistanceKm": 15.6,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/10",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
+    },
+    {
+      "id": "kto:walk-b3c7b43b-34d8-4477-b716-b9173e940758",
+      "name": "제주올레 1코스 시흥–광치기",
+      "kind": "walk",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 성산읍 시흥상동로53번길 88-46",
+      "lat": 33.47721951082349,
+      "lng": 126.89584652893245,
+      "category": "trail",
+      "summary": "말미오름에서 들판 너머 성산일출봉을 보고 종달리 옛 소금밭과 광치기해변으로 이어 걸어요. 전체 15.1km, 약 4~5시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/01",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/01",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "말미오름",
+        "광치기해변"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b3c7b43b-34d8-4477-b716-b9173e940758",
+        "https://www.jejuolle.org/trail#/road/01"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/99/3550499_image2_1.jpg",
+          "title": "제주_[제주올레 1코스] 시흥-광치기 올레 (17)",
+          "alt": "제주올레 1코스에서 내려다본 들판과 해안선",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839451&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/99/3550499_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/83/3550483_image2_1.jpg",
+          "title": "제주_[제주올레 1코스] 시흥-광치기 올레 (2)",
+          "alt": "제주올레 1코스 시흥–광치기 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839451&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/83/3550483_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/81/3550481_image2_1.jpg",
+          "title": "제주_[제주올레 1코스] 시흥-광치기 올레 (7)",
+          "alt": "제주올레 1코스 시흥–광치기 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839451&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/81/3550481_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/01",
+      "pathDistanceKm": 15.1,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/01",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
+    },
+    {
+      "id": "kto:walk-b40eb055-d6b0-4787-9737-0e06f6069c56",
+      "name": "제주올레 19코스 조천–김녕",
+      "kind": "walk",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 조천읍 조천북6길 44",
+      "lat": 33.54038997553289,
+      "lng": 126.64002598263323,
+      "category": "trail",
+      "summary": "조천에서 출발해 바닷가와 솔숲, 밭담이 이어지는 마을을 지나 김녕서포구로 걸어요. 전체 19.4km, 약 6~7시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/19",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/19",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "곶자왈",
+        "김녕서포구"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b40eb055-d6b0-4787-9737-0e06f6069c56",
+        "https://www.jejuolle.org/trail#/road/19"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/18/3554118_image2_1.jpg",
+          "title": "[제주올레 19코스] 조천-김녕 올레 (10)",
+          "alt": "제주올레 19코스의 제주 북쪽 해변",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1840837&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/18/3554118_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/23/3554123_image2_1.jpg",
+          "title": "[제주올레 19코스] 조천-김녕 올레 (5)",
+          "alt": "제주올레 19코스 조천–김녕 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1840837&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/23/3554123_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/27/3554127_image2_1.jpg",
+          "title": "[제주올레 19코스] 조천-김녕 올레 (9)",
+          "alt": "제주올레 19코스 조천–김녕 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1840837&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/27/3554127_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/19",
+      "pathDistanceKm": 19.4,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/19",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
+    },
+    {
+      "id": "kto:walk-bc7f36d9-5b2f-4a5a-8464-0a830e4c4f71",
+      "name": "월정사·월정사 전나무숲",
+      "kind": "walk",
+      "region": "강원",
+      "city": "평창군",
+      "address": "강원특별자치도 평창군 진부면 오대산로 374-8",
+      "lat": 37.7315710351878,
+      "lng": 128.592523659518,
+      "category": "trail",
+      "summary": "오대산 월정사 일주문에서 금강교까지 전나무가 우거진 약 1km의 숲길을 걸어요. 사찰을 함께 둘러보는 산책 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성 시 잡아 둔 산책·휴식 시간이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bc7f36d9-5b2f-4a5a-8464-0a830e4c4f71",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bc7f36d9-5b2f-4a5a-8464-0a830e4c4f71",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "note": "공식 관광 지도의 대표 위치예요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "bc7f36d9-5b2f-4a5a-8464-0a830e4c4f71",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "전나무숲길",
+        "오대산",
+        "사찰",
+        "산책길"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 주차 시설이 있어요. 당일 요금과 빈자리는 현장에서 확인해 주세요.",
+      "scheduleNote": "상시 개방 / 연중무휴",
+      "accessNote": "",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bc7f36d9-5b2f-4a5a-8464-0a830e4c4f71"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/60/3304060_image2_1.jpg",
+          "title": "월정사·월정사 전나무숲 (17)",
+          "alt": "월정사 전나무 사이를 지나는 숲길",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=125772&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/60/3304060_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/61/3304061_image2_1.jpg",
+          "title": "월정사·월정사 전나무숲 (18)",
+          "alt": "월정사·월정사 전나무숲 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=125772&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/61/3304061_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/52/3304052_image2_1.jpg",
+          "title": "월정사·월정사 전나무숲 (9)",
+          "alt": "월정사·월정사 전나무숲 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=125772&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/52/3304052_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bc7f36d9-5b2f-4a5a-8464-0a830e4c4f71",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "kto:walk-c106a8bf-c4ba-4a03-8473-1bc8426314f9",
+      "name": "제주올레 15-B코스 한림–고내",
+      "kind": "walk",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 한림읍 한림해안로 192",
+      "lat": 33.41915303841233,
+      "lng": 126.26240096054971,
+      "category": "trail",
+      "summary": "한림항에서 곽지해변과 한담해안산책로를 거쳐 고내포구로 걸어요. 애월의 굽은 해안선을 따라 서쪽 바다를 볼 수 있어요. 전체 13km, 약 4~5시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/15_B",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/15_B",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "애월",
+        "한담해안산책로"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c106a8bf-c4ba-4a03-8473-1bc8426314f9",
+        "https://www.jejuolle.org/trail#/road/15_B"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/83/3554483_image2_1.jpg",
+          "title": "제주_[제주올레 15코스] 한림-고내 올레 (B) (7)",
+          "alt": "위에서 본 곽지 해변과 애월 바닷가 마을",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2710165&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/83/3554483_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/89/3554489_image2_1.jpg",
+          "title": "제주_[제주올레 15코스] 한림-고내 올레 (B) (6)",
+          "alt": "제주올레 15-B코스 한림–고내 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2710165&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/89/3554489_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/84/3554484_image2_1.jpg",
+          "title": "제주_[제주올레 15코스] 한림-고내 올레 (B) (1)",
+          "alt": "제주올레 15-B코스 한림–고내 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2710165&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/84/3554484_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/15_B",
+      "pathDistanceKm": 13.0,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/15_B",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
+    },
+    {
+      "id": "kto:walk-d9a8aa93-6dfb-42b0-ba32-e7e49b11c5c5",
+      "name": "제주올레 20코스 김녕–하도",
+      "kind": "walk",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 구좌읍 김녕항1길 22",
+      "lat": 33.557684,
+      "lng": 126.744868,
+      "category": "trail",
+      "summary": "김녕서포구에서 월정리와 세화의 바닷길을 따라 제주해녀박물관까지 걸어요. 제주 북동쪽 해변을 연달아 만나는 코스예요. 전체 17.4km, 약 5~6시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/20",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/20",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "월정리",
+        "세화해변"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d9a8aa93-6dfb-42b0-ba32-e7e49b11c5c5",
+        "https://www.jejuolle.org/trail#/road/20"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/58/3554458_image2_1.jpg",
+          "title": "제주_[제주올레 20코스] 김녕-하도 올레 (4)",
+          "alt": "제주올레 20코스에서 만나는 해변과 해안길",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1840882&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/58/3554458_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/55/3554455_image2_1.jpg",
+          "title": "제주_[제주올레 20코스] 김녕-하도 올레 (2)",
+          "alt": "제주올레 20코스 김녕–하도 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1840882&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/55/3554455_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/64/3554464_image2_1.jpg",
+          "title": "제주_[제주올레 20코스] 김녕-하도 올레 (7)",
+          "alt": "제주올레 20코스 김녕–하도 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1840882&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/64/3554464_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/20",
+      "pathDistanceKm": 17.4,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/20",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
+    },
+    {
+      "id": "kto:walk-dbce6de6-6820-4b2e-add0-cd3ea748d397",
+      "name": "대부해솔길 2코스",
+      "kind": "walk",
+      "region": "경기",
+      "city": "안산시",
+      "address": "경기도 안산시 단원구 돈지섬안길 23 (대부북동)",
+      "lat": 37.26587312742026,
+      "lng": 126.55917018079549,
+      "category": "trail",
+      "summary": "바구리방조제와 새방죽방조제를 지나 작은잘푸리방조제에 이르는 약 5km 산책길이에요. 방조제를 걸으며 서해 갯벌을 바라볼 수 있어요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성 시 잡아 둔 산책·휴식 시간이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dbce6de6-6820-4b2e-add0-cd3ea748d397",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dbce6de6-6820-4b2e-add0-cd3ea748d397",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "note": "공식 관광 지도의 대표 위치예요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "dbce6de6-6820-4b2e-add0-cd3ea748d397",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "대부도",
+        "방조제",
+        "갯벌",
+        "산책길"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 주차 시설이 있어요. 당일 요금과 빈자리는 현장에서 확인해 주세요.",
+      "scheduleNote": "상시 개방 / 연중무휴",
+      "accessNote": "",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dbce6de6-6820-4b2e-add0-cd3ea748d397"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/43/2761443_image2_1.jpg",
+          "title": "경기도_안산시_대부해솔길 2코스_코스",
+          "alt": "대부해솔길 2코스 갯벌 옆 목재 데크",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2761464&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/46/2761446_image2_1.jpg",
+          "title": "경기도_안산시_대부해솔길 2코스_풍경2",
+          "alt": "대부해솔길 2코스 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2761464&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/45/2761445_image2_1.jpg",
+          "title": "경기도_안산시_대부해솔길 2코스_풍경1",
+          "alt": "대부해솔길 2코스 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2761464&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dbce6de6-6820-4b2e-add0-cd3ea748d397",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "kto:walk-e71b0201-47cd-4e61-b20d-9ea6827a2fa5",
+      "name": "제주올레 4코스 표선–남원",
+      "kind": "walk",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 표선면 민속해안로 587",
+      "lat": 33.3252787,
+      "lng": 126.842741,
+      "category": "trail",
+      "summary": "표선 백사장에서 세화2리 해녀들이 바다로 가던 길을 걸어요. 작은 포구와 어촌을 지나 남원에 닿아요. 전체 19km, 약 5~6시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/04",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/04",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "해녀길",
+        "어촌"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e71b0201-47cd-4e61-b20d-9ea6827a2fa5",
+        "https://www.jejuolle.org/trail#/road/04"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/04/3549804_image2_1.jpg",
+          "title": "제주_[제주올레 4코스] 표선-남원 올레 (13)",
+          "alt": "제주올레 4코스 물길과 포구 풍경",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839536&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/04/3549804_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/98/3549798_image2_1.jpg",
+          "title": "제주_[제주올레 4코스] 표선-남원 올레 (14)",
+          "alt": "제주올레 4코스 표선–남원 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839536&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/98/3549798_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/92/3549792_image2_1.jpg",
+          "title": "제주_[제주올레 4코스] 표선-남원 올레 (2)",
+          "alt": "제주올레 4코스 표선–남원 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839536&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/92/3549792_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/04",
+      "pathDistanceKm": 19.0,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/04",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
+    },
+    {
+      "id": "kto:walk-e9fc3769-de87-4c54-ba56-9a646ca0a15c",
+      "name": "두왕 메타세쿼이아길",
+      "kind": "walk",
+      "region": "울산",
+      "city": "남구",
+      "address": "울산광역시 남구 신두왕로 327 (옥동)",
+      "lat": 35.515636,
+      "lng": 129.291791,
+      "category": "trail",
+      "summary": "갈현마을과 미골공원 사이 약 1.8km를 잇는 가로수길이에요. 메타세쿼이아 아래 보도를 따라 걷다 쉼터에서 쉬어갈 수 있어요.",
+      "suggestedStayMinutes": 45,
+      "durationNote": "코스 편성 시 잡아 둔 산책·휴식 시간이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e9fc3769-de87-4c54-ba56-9a646ca0a15c",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e9fc3769-de87-4c54-ba56-9a646ca0a15c",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "note": "공식 관광 지도의 대표 위치예요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "e9fc3769-de87-4c54-ba56-9a646ca0a15c",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "메타세쿼이아길",
+        "가로수길",
+        "산책로",
+        "산책길"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 주차 시설이 있어요. 당일 요금과 빈자리는 현장에서 확인해 주세요.",
+      "scheduleNote": "상시 개방 / 연중무휴",
+      "accessNote": "",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e9fc3769-de87-4c54-ba56-9a646ca0a15c"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/21/3016021_image2_1.jpg",
+          "title": "두왕 메타세쿼이아길 (6)",
+          "alt": "울산 두왕 메타세쿼이아 아래로 난 보도",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3016047&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/21/3016021_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/20/3016020_image2_1.jpg",
+          "title": "두왕 메타세쿼이아길 (5)",
+          "alt": "두왕 메타세쿼이아길 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3016047&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/20/3016020_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/24/3016024_image2_1.jpg",
+          "title": "두왕 메타세쿼이아길 (9)",
+          "alt": "두왕 메타세쿼이아길 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3016047&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/24/3016024_image3_1.jpg"
+        }
+      ],
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e9fc3769-de87-4c54-ba56-9a646ca0a15c",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "kto:walk-ebcf4282-d908-4dc3-91c3-767be932b02f",
+      "name": "제주올레 5코스 남원–쇠소깍",
+      "kind": "walk",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 남원읍 남태해안로 140",
+      "lat": 33.27803598716855,
+      "lng": 126.71971298754215,
+      "category": "trail",
+      "summary": "남원포구에서 큰엉의 숲과 바닷가 절벽을 따라 걸어요. 동백 울타리를 두른 마을을 지나 쇠소깍에서 마쳐요. 전체 13.4km, 약 4~5시간 코스예요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "둘이 코스에는 출발점 부근에서 걷는 시간만 반영해요. 전체 거리와 소요시간은 코스 설명을 참고해 주세요.",
+      "sourceUrl": "https://www.jejuolle.org/trail#/road/05",
+      "sourceName": "사단법인 제주올레",
+      "sourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://www.jejuolle.org/trail#/road/05",
+        "method": "official-course-start-map",
+        "checkedAt": "2026-12-04",
+        "note": "제주올레 운영기관 코스 상세의 시작점 길찾기 좌표예요."
+      },
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "tags": [
+        "제주올레",
+        "올레길",
+        "큰엉",
+        "해안절벽"
+      ],
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "출발지 주변 주차장 위치와 이용 조건은 방문 전에 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "지도 핀은 공식 출발점이에요. 걷기 전 제주올레 코스 공지와 현장 리본에서 우회 구간을 확인해 주세요.",
+      "priceNote": "",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ebcf4282-d908-4dc3-91c3-767be932b02f",
+        "https://www.jejuolle.org/trail#/road/05"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/29/3550229_image2_1.jpg",
+          "title": "제주_[제주올레 5코스] 남원-쇠소깍 올레 (10)",
+          "alt": "남원에서 이어지는 제주올레 5코스의 쇠소깍 물길",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839552&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/29/3550229_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/24/3550224_image2_1.jpg",
+          "title": "제주_[제주올레 5코스] 남원-쇠소깍 올레 (5)",
+          "alt": "제주올레 5코스 남원–쇠소깍 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839552&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/24/3550224_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/20/3550220_image2_1.jpg",
+          "title": "제주_[제주올레 5코스] 남원-쇠소깍 올레 (1)",
+          "alt": "제주올레 5코스 남원–쇠소깍 사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1839552&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/20/3550220_image3_1.jpg"
+        }
+      ],
+      "website": "https://www.jejuolle.org/trail#/road/05",
+      "pathDistanceKm": 13.4,
+      "pathDistanceSourceUrl": "https://www.jejuolle.org/trail#/road/05",
+      "pathDistanceNote": "제주올레 운영기관이 안내한 이 코스 전체의 길이예요."
     }
   ]
 }

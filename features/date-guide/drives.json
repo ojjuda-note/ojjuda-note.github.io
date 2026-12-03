@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-04",
-  "coverageNote": "부산·인천·울산·경기·강원·충북·충남·전북·전남·경남·제주의 드라이브 코스 12곳을 담았어요. 공식 소개가 있는 길에서 풍경·문화 방문지를 골랐으며, 도로의 전체 구간을 뜻하지는 않아요.",
+  "coverageNote": "전국에서 가로수길·고갯길·호반도로·해안도로를 즐길 수 있는 드라이브 20개를 담았어요. 각 코스에 표시된 경유지 순서와 공식 안내를 확인해 주세요.",
   "coordinateNote": "방문지 좌표는 한국관광공사 공식 장소 상세의 지도 좌표 또는 비짓제주 공식 페이지의 좌표로 확인했어요. 주차장 입구나 실제 주행 경로를 뜻하지는 않아요.",
   "drives": [
     {
@@ -1006,6 +1006,601 @@
           "sourceName": "한국관광공사 관광콘텐츠랩",
           "sourceCheckedAt": "2026-12-04",
           "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/64/3365864_image3_1.JPG"
+        }
+      ]
+    },
+    {
+      "id": "drive-gimje-meta",
+      "name": "김제 메타세쿼이아길 드라이브",
+      "category": "drive",
+      "region": "전북",
+      "city": "김제시",
+      "address": "김제시 죽산면 죽산리 948-20",
+      "lat": 35.77442,
+      "lng": 126.814027,
+      "summary": "죽산 들판 사이로 메타세쿼이아가 곧게 늘어선 길이에요. 가로수길을 지나 소설 속 옛 거리를 재현한 아리랑문학마을을 둘러보세요.",
+      "tags": [
+        "메타세쿼이아길",
+        "가로수길",
+        "들판",
+        "문학마을"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "죽산면에서 수교삼거리로 이어지는 가로수길은 차창으로 감상해요.",
+      "parkingNote": "가로수길에는 주차할 수 없어요. 정차와 관람은 아리랑문학마을 주차장을 이용해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=01a4080b-103d-4ab5-98cb-22362d666534",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "김제 메타세쿼이아길",
+          "address": "김제시 죽산면 죽산리 948-20",
+          "lat": 35.77442,
+          "lng": 126.814027,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=01a4080b-103d-4ab5-98cb-22362d666534"
+        },
+        {
+          "name": "아리랑문학마을",
+          "address": "전북특별자치도 김제시 죽산면 화초로 180",
+          "lat": 35.7743526169,
+          "lng": 126.8425333397,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2778525&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=01a4080b-103d-4ab5-98cb-22362d666534",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2778525&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/05/4053505_image2_1.jpg",
+          "title": "전북_김제_김제 메타세콰이어길_외부_6.jpg",
+          "alt": "김제 죽산면 메타세쿼이아가 늘어선 직선 도로",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4054732&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/10/4053510_image2_1.jpg",
+          "title": "전북_김제_김제 메타세콰이어길_외부_5.jpg",
+          "alt": "가로수길 주변으로 펼쳐진 김제의 들판",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4054732&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-gokseong-meta",
+      "name": "곡성 메타세쿼이아길·섬진강 드라이브",
+      "category": "drive",
+      "region": "전남",
+      "city": "곡성군",
+      "address": "전남광주통합특별시 곡성군 곡성읍 신기리 78-1",
+      "lat": 35.2955338323565,
+      "lng": 127.300785498018,
+      "summary": "곡성 읍내 진입로에서 가로수 터널을 지나 17번 국도를 따라가요. 압록유원지에 닿으면 섬진강과 보성강이 만나는 풍경을 볼 수 있어요.",
+      "tags": [
+        "메타세쿼이아길",
+        "가로수길",
+        "섬진강",
+        "강변도로"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "가로수길은 차량으로 지나고 강변에서는 압록유원지를 방문해요.",
+      "parkingNote": "압록유원지 주차장을 이용할 수 있어요. 가로수길 차도에서는 정차하지 마세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/cs_detail_cos.do?cotid=3b205d96-dfa7-40d7-bcf9-777835eb7eac",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "곡성 메타세쿼이아길",
+          "address": "전남광주통합특별시 곡성군 곡성읍 신기리 78-1",
+          "lat": 35.2955338323565,
+          "lng": 127.300785498018,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0bd85fb9-49b2-4162-901d-15c5f6edd464"
+        },
+        {
+          "name": "압록유원지",
+          "address": "전남광주통합특별시 곡성군 죽곡면 섬진강로 1012",
+          "lat": 35.1919589969,
+          "lng": 127.3775115376,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128087&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/cs_detail_cos.do?cotid=3b205d96-dfa7-40d7-bcf9-777835eb7eac",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0bd85fb9-49b2-4162-901d-15c5f6edd464",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128087&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/91/3344991_image2_1.JPG",
+          "title": "곡성 메타세쿼이아길 (7)",
+          "alt": "초록 메타세쿼이아가 양쪽에서 덮인 곡성의 도로",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2616190&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/91/3344991_image3_1.JPG"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/89/3344989_image2_1.JPG",
+          "title": "곡성 메타세쿼이아길 (5)",
+          "alt": "차창 높이에서 본 곡성 메타세쿼이아 가로수길",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2616190&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/89/3344989_image3_1.JPG"
+        }
+      ]
+    },
+    {
+      "id": "drive-jinan-bugwi-meta",
+      "name": "진안 모래재·부귀 메타세쿼이아길",
+      "category": "drive",
+      "region": "전북",
+      "city": "진안군",
+      "address": "전북특별자치도 진안군 부귀면 세동리",
+      "lat": 35.8086872865,
+      "lng": 127.315310943,
+      "summary": "모래재의 고갯길을 넘어 부귀면으로 향하면 길 양옆에 메타세쿼이아가 줄지어 서 있어요. 굽은 산길에서 곧은 가로수길로 풍경이 바뀌는 드라이브예요.",
+      "tags": [
+        "메타세쿼이아길",
+        "가로수길",
+        "고갯길"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "모래재에서 세동리 방향으로 이동해요. 도로 가장자리에서 사진을 찍으려고 멈추지 마세요.",
+      "parkingNote": "부귀 메타세쿼이아길의 주차 가능 구역은 현장 표지를 따라 이용해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/cs_detail_cos.do?cotid=06514ce7-dd8c-41ac-9117-636f85be34ef",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "모래재",
+          "address": "전북특별자치도 진안군 부귀면 세동리",
+          "lat": 35.8086872865,
+          "lng": 127.315310943,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1f07eed3-732b-452f-ab04-4efa297e29d3"
+        },
+        {
+          "name": "부귀 메타세쿼이아길",
+          "address": "전북 진안군 부귀면 세동리 68-1",
+          "lat": 35.8073,
+          "lng": 127.3229,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f395fa5e-8e58-44ef-85f0-40d58b7f5b12"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/cs_detail_cos.do?cotid=06514ce7-dd8c-41ac-9117-636f85be34ef",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1f07eed3-732b-452f-ab04-4efa297e29d3",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f395fa5e-8e58-44ef-85f0-40d58b7f5b12"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/64/3520664_image2_1.jpg",
+          "title": "진안_부귀 메타세쿼이아길 (4)",
+          "alt": "부귀 메타세쿼이아 숲 사이의 도로",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2615384&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/62/3520662_image2_1.jpg",
+          "title": "진안_부귀 메타세쿼이아길 (2)",
+          "alt": "진안 들판과 곧게 이어진 가로수길 전경",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2615384&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-danyang-bobaljae",
+      "name": "단양 보발재 단풍 드라이브",
+      "category": "drive",
+      "region": "충북",
+      "city": "단양군",
+      "address": "충청북도 단양군 가곡면",
+      "lat": 37.0356974014085,
+      "lng": 128.472984012621,
+      "summary": "소백산 자락을 감아 도는 보발재를 넘어 구인사로 향해요. 가을에는 굽이마다 단풍이 물들고, 사찰에서는 산비탈을 따라 선 전각을 걸어서 둘러볼 수 있어요.",
+      "tags": [
+        "단풍길",
+        "전망대",
+        "고갯길",
+        "사찰"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "보발재는 차량 경유 지점이에요. 구인사 주차 후 사찰까지는 별도로 이동해요.",
+      "parkingNote": "공식 안내상 보발재는 주차가 불가능해요. 구인사에서는 방문객 주차장을 이용해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7325b017-4fb1-4677-bd56-b5f9439d3681",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "단양 보발재",
+          "address": "충청북도 단양군 가곡면",
+          "lat": 37.0356974014085,
+          "lng": 128.472984012621,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7325b017-4fb1-4677-bd56-b5f9439d3681"
+        },
+        {
+          "name": "구인사(단양)",
+          "address": "충청북도 단양군 영춘면 구인사길 73",
+          "lat": 37.0331339770722,
+          "lng": 128.481130529864,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fb8f5b80-230f-42f6-951c-eb81313ba4ea"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7325b017-4fb1-4677-bd56-b5f9439d3681",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fb8f5b80-230f-42f6-951c-eb81313ba4ea"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/09/3536009_image2_1.jpg",
+          "title": "단양 보발재 (2)",
+          "alt": "단풍 든 산허리를 굽어 도는 보발재 도로",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2676837&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/09/3536009_image3_1.jpg"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/73/3536073_image2_1.jpg",
+          "title": "단양 구인사 (2)",
+          "alt": "구인사 산길과 전각의 지붕",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127677&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-hapcheon-blossom",
+      "name": "합천호 백리벚꽃길 드라이브",
+      "category": "drive",
+      "region": "경남",
+      "city": "합천군",
+      "address": "경상남도 합천군 용주면 합천호수로 757",
+      "lat": 35.5484531766,
+      "lng": 128.0730562709,
+      "summary": "합천영상테마파크에서 합천댐 물문화관까지 호숫가를 따라가요. 봄에는 벚꽃을, 다른 계절에는 물가의 산책로와 합천호 풍경을 즐길 수 있어요.",
+      "tags": [
+        "호반도로",
+        "벚꽃길",
+        "봄꽃",
+        "물문화관"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "영상테마파크와 물문화관은 각각 관람시간이 있어요. 벚꽃 개화 시기는 해마다 달라요.",
+      "parkingNote": "영상테마파크와 물문화관의 방문객 주차장을 이용해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=66cb6464-5836-4534-8da0-0235c2a055c4",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "합천 영상테마파크",
+          "address": "경상남도 합천군 용주면 합천호수로 757",
+          "lat": 35.5484531766,
+          "lng": 128.0730562709,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2469441&langDiv=KOR"
+        },
+        {
+          "name": "합천댐 물 문화관",
+          "address": "경상남도 합천군 대병면 합천호수로 197",
+          "lat": 35.5315080570093,
+          "lng": 128.029510478064,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1400ff15-395a-4c3d-ab4d-1ef7dc4fb02d"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=66cb6464-5836-4534-8da0-0235c2a055c4",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2469441&langDiv=KOR",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1400ff15-395a-4c3d-ab4d-1ef7dc4fb02d"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/08/3502008_image2_1.jpg",
+          "title": "합천_백리벚꽃길 (3)",
+          "alt": "백리벚꽃길의 나무와 합천호가 보이는 산책로",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2712940&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/10/3502010_image2_1.jpg",
+          "title": "합천_백리벚꽃길 (5)",
+          "alt": "백리벚꽃길에서 보이는 합천호와 산",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2712940&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/39/3527639_image2_1.jpg",
+          "title": "합천_합천영상테마파크 (3)",
+          "alt": "합천 영상테마파크의 야외 거리 세트",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2469441&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-pohang-homi",
+      "name": "포항 구룡포·호미곶 해안 드라이브",
+      "category": "drive",
+      "region": "경북",
+      "city": "포항시",
+      "address": "경상북도 포항시 남구 구룡포읍 호미로426번길 6",
+      "lat": 35.9967872239,
+      "lng": 129.5662527131,
+      "summary": "구룡포해수욕장에서 호미곶으로 올라가는 해안길이에요. 해변에 들렀다가 해맞이광장에서 바다 위로 솟은 ‘상생의 손’을 만날 수 있어요.",
+      "tags": [
+        "해안도로",
+        "바다",
+        "일출",
+        "호미반도"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "구룡포에서 호미곶 방향 해안을 따라 이동해요. 두 곳 모두 차에서 내려 바다를 볼 수 있어요.",
+      "parkingNote": "구룡포해수욕장과 호미곶 해맞이광장에 주차 시설이 안내돼 있어요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=721e25fa-8fc6-429f-bc9b-2e9fc7e086d8",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "구룡포해수욕장",
+          "address": "경상북도 포항시 남구 구룡포읍 호미로426번길 6",
+          "lat": 35.9967872239,
+          "lng": 129.5662527131,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127214&langDiv=KOR"
+        },
+        {
+          "name": "호미곶 해맞이광장",
+          "address": "경북 포항시 남구 호미곶면 대보리",
+          "lat": 36.076781,
+          "lng": 129.56797,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127131&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=721e25fa-8fc6-429f-bc9b-2e9fc7e086d8",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127214&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127131&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/53/4056753_image2_1.jpg",
+          "title": "포항_호미곶 해맞이광장 (3).jpg",
+          "alt": "해 뜰 무렵 호미곶 앞바다에 선 상생의 손",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127131&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/07/3042807_image2_1.jpg",
+          "title": "경북_포항_구룡포해수욕장 (6)",
+          "alt": "구룡포해수욕장의 바위와 바다",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127214&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-okcheon-hyangsu",
+      "name": "옥천 향수100리길 호반 드라이브",
+      "category": "drive",
+      "region": "충북",
+      "city": "옥천군",
+      "address": "충청북도 옥천군 옥천읍 향수길 56",
+      "lat": 36.315025897543,
+      "lng": 127.582145468665,
+      "summary": "정지용 시인의 생가에서 출발해 옛 37번 국도를 따라 장계관광지로 향해요. 한옥 마당과 대청호를 따라 난 산책길을 한 번에 둘러보는 구간이에요.",
+      "tags": [
+        "향수100리길",
+        "대청호",
+        "호반도로",
+        "산책길"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "향수100리길 중 옥천 구읍에서 장계관광지까지의 구간을 담았어요.",
+      "parkingNote": "장계관광지에 주차장이 있어요. 생가 주변은 현장 주차 안내를 확인해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=5b2daff0-494d-4189-83d9-e581a383de51",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "정지용 생가",
+          "address": "충청북도 옥천군 옥천읍 향수길 56",
+          "lat": 36.315025897543,
+          "lng": 127.582145468665,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127281&langDiv=KOR"
+        },
+        {
+          "name": "장계관광지",
+          "address": "충청북도 옥천군 안내면 장계1길 57",
+          "lat": 36.377457,
+          "lng": 127.636589,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2770314&langDiv=KOR"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=5b2daff0-494d-4189-83d9-e581a383de51",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127281&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2770314&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/75/3350875_image2_1.jpg",
+          "title": "장계관광지 (3)",
+          "alt": "장계관광지에서 나무 사이로 보이는 대청호",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2770314&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/37/3581837_image2_1.jpg",
+          "title": "옥천_정지용 생가 (4)",
+          "alt": "정지용 생가의 한옥과 마당",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127281&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "drive-hwacheon-haesan",
+      "name": "화천 해산령·평화의 댐 드라이브",
+      "category": "drive",
+      "region": "강원",
+      "city": "화천군",
+      "address": "강원특별자치도 화천군 화천읍 평화로 2393",
+      "lat": 38.189406938944174,
+      "lng": 127.79939504242793,
+      "summary": "해산터널을 지나 평화의 댐으로 이어지는 460번 지방도에 산굽이가 이어져요. 단풍철이면 산비탈에 물든 색을 차창으로 보고 댐에서 강 풍경을 둘러볼 수 있어요.",
+      "tags": [
+        "단풍길",
+        "고갯길",
+        "호수",
+        "평화의댐"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "관람 시설의 예약 여부는 각 방문지 안내에서 확인해 주세요.",
+      "priceNote": "방문 시설의 입장료와 주차요금은 각 시설 안내를 확인해 주세요.",
+      "accessNote": "해산령은 경유 지점이에요. 댐을 둘러볼 때는 방문객 구역으로 이동해 주세요.",
+      "parkingNote": "해산령 도로에 차를 세우지 말고 평화의 댐 방문객 주차 구역을 이용해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=89a7d5f9-378a-4bf8-9d61-c1ef52d52bbb",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "route": [
+        {
+          "name": "해산령",
+          "address": "강원특별자치도 화천군 화천읍 평화로 2393",
+          "lat": 38.189406938944174,
+          "lng": 127.79939504242793,
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3072040&langDiv=KOR"
+        },
+        {
+          "name": "물문화관(평화의댐)",
+          "address": "강원도 화천군 화천읍 평화로 3481-18",
+          "lat": 38.213655956,
+          "lng": 127.8461173274,
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=01fb7469-386c-4eb4-a970-f66a039acd17"
+        }
+      ],
+      "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=89a7d5f9-378a-4bf8-9d61-c1ef52d52bbb",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3072040&langDiv=KOR",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=01fb7469-386c-4eb4-a970-f66a039acd17"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/10/3052410_image2_1.jpg",
+          "title": "해산령5",
+          "alt": "해산령을 지나는 산길",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3072040&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/06/3052406_image2_1.jpg",
+          "title": "해산령1",
+          "alt": "화천 해산령의 고개 표지석",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3072040&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
         }
       ]
     }

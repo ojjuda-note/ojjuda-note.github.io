@@ -172,7 +172,7 @@
   }
   function renderForm() {
     return '<form id="dooriDateForm" class="dc-form">'+
-      '<div class="dc-label-row"><a class="dc-text-link" href="/date/">데이트 둘러보기</a></div>'+guideMarkup()+
+      '<div class="dc-label-row"><a class="dc-text-link" href="/date/">데이트코스 둘러보기</a></div>'+guideMarkup()+
       '<div class="dc-form-grid"><label>어디에서<select name="region" aria-label="지역">'+regionOptions()+'</select></label>'+
       '<label>동네<select name="city" aria-label="동네">'+citiesMarkup()+'</select></label>'+
       '<label>언제<input name="date" aria-label="데이트 날짜" type="date" required value="'+h(options.date)+'"></label>'+
