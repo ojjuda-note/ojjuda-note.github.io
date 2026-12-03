@@ -30,6 +30,7 @@
     entryParams.has('dateDrive') ? {kind:'drive',id:entryParams.get('dateDrive')} : null;
   let busy = false, saving = false, outdated = false, epoch = 0, mapController = null, pickerController = null;
   let returnPage = 'home', savedMessage = '', lastError = '', screenStamp = '';
+  let spaceSave = null;
   const stayReplacements = new WeakMap();
   names.date = '자동추천';
   paths.date = '<path d="M7 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm10 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM7 10v4a3 3 0 0 0 3 3h4M14 5h4m-2-2v4"/>';
@@ -314,7 +315,15 @@
     $('#left').hidden=false; $('#nav').hidden=false;
     const left=$('#left'),right=$('#right');
     left.innerHTML=icon('back'); left.setAttribute('aria-label','오쭈다 같이로 돌아가기');
-    left.onclick=()=>{if(canDismissSheet()){close();setPage(returnPage);}};
+    left.onclick=()=>{
+      if(!canDismissSheet())return;
+      close();
+      const previous=history.state?.dooriPlannerFrom;
+      if(previous && Object.hasOwn(names,previous) && history.length>1){
+        setPage(previous,false);
+        history.back();
+      }else setPage(returnPage,'replace');
+    };
     right.hidden=false; right.innerHTML=icon('calendar'); right.setAttribute('aria-label','일정 보기');
     right.onclick=()=>{if(remote.user&&!remote.pair)return void showSpaces();close();setPage('calendar');};
     $('#nav').classList.remove('doori-global-nav');
@@ -322,6 +331,11 @@
   }
   function paintPlanner(force=false) {
     syncContext(); applyGuideRequest(); paintHeader();
+    if(spaceSave){
+      page.className='page dc-page';
+      page.innerHTML='<p class="dc-note" role="status">선택한 공간을 여는 중이에요.</p>';
+      return;
+    }
     const stamp = JSON.stringify(scope);
     if (!force && screenStamp===stamp && page.querySelector('#dooriDateForm')) return;
     screenStamp=stamp;
@@ -535,10 +549,41 @@
     if(stop.kind==='stay'){void staySearch(replacement);return;}
     applyReplacement(replacement);
   }
+  async function saveToSelectedSpace(id) {
+    if (current !== 'date' || spaceSave || !storage.isCurrent(scope) || !scope.userId || scope.pairId ||
+        !chosenCourse() || !dooriDialSpaces().some(space=>space.id===id && !space.archived_at)) return;
+    // This is the only room change which may carry a draft, and only within the same login.
+    const operation=spaceSave={owner:scope,id};
+    const draft={options,courses,chosen,activeDay};
+    try {
+      const opened=await selectSpace(id);
+      if (spaceSave!==operation) return;
+      if (remote.pair?.id===id && remote.pair.archived_at) await selectSpace(null);
+      const next=storage.captureContext();
+      if (spaceSave!==operation || current!=='date' || next.userId!==operation.owner.userId ||
+          next.instance!==operation.owner.instance || (next.pairId && next.pairId!==id)) return;
+      scope=next;
+      ({options,courses,chosen,activeDay}=draft);
+      spaceSave=null;
+      if (!opened || next.pairId!==id || remote.pair?.id!==id || remote.pair.archived_at) {
+        savedMessage='이 공간에 저장하지 못했어요. 코스를 유지했으니 다른 공간을 고르거나 다시 시도해 주세요.';
+        paintPlanner(true);return;
+      }
+      // Use the same account guard, stable event IDs and retry logic as an in-room save.
+      return savePlan();
+    } finally { if(spaceSave===operation)spaceSave=null; }
+  }
   async function savePlan() {
-    if(busy||saving||!chosenCourse())return;
+    if(busy||saving||spaceSave||!chosenCourse())return;
     if(page.querySelector('.dc-outdated'))return toast('바뀐 조건으로 다시 만든 뒤 저장해 주세요.');
-    if(remote.user&&!remote.pair){returnPage='home';await showSpaces();return;}
+    if(remote.user&&!remote.pair){
+      if(!dooriDialSpaces().some(space=>!space.archived_at)){
+        openSheet('코스를 저장할 공간','<p>연결된 사람이 있어야 공동 일정에 저장할 수 있어요. 지금 만든 코스는 캘린더 파일로 받을 수 있어요.</p>');
+        return;
+      }
+      dooriOpenDialDirectory({saveToSpace:saveToSelectedSpace});
+      return;
+    }
     const ctx=syncContext(),course=chosenCourse();saving=true;savedMessage='';paintPlanner(true);
     try {
       const result=await storage.saveCourse(course,ctx);
@@ -560,6 +605,11 @@
   }
   const baseRender=render;
   render=function(){
+    if(spaceSave){
+      const next=storage.captureContext();
+      if(current!=='date' || next.userId!==spaceSave.owner.userId || next.instance!==spaceSave.owner.instance ||
+          (next.pairId && next.pairId!==spaceSave.id)) spaceSave=null;
+    }
     syncContext();
     if(current==='date'){paintPlanner();return;}
     disposeMap();screenStamp='';baseRender();

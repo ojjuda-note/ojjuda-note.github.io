@@ -35,7 +35,7 @@ function deferred() { let resolve; const promise = new Promise(done => { resolve
 async function waitFor(predicate, label) {
   const deadline = Date.now() + 4000;
   do { if (predicate()) return; await new Promise(resolve => setTimeout(resolve, 1)); } while (Date.now() < deadline);
-  assert.fail('Timed out: ' + label);
+  assert.ok(predicate(),'Timed out: ' + label);
 }
 
 async function harness(options = {}) {
@@ -88,7 +88,11 @@ async function harness(options = {}) {
       partner:{...rooms.find(room => room.id === payload.payload.pair_id).partner,settings:null,periods:[],intimacy:[],sharing:{periods:false,intimacy:false}}
     });
     if (pathname.endsWith('/doori_spaces')) {
-      if (['state','status'].includes(payload.action)) return response(snapshot(payload.payload?.pair_id));
+      if (['state','status'].includes(payload.action)) {
+        if (payload.payload?.pair_id && options.selectionGate) await options.selectionGate.promise;
+        if (payload.payload?.pair_id && options.failSelection) throw Error('모의 연결 실패');
+        return response(snapshot(payload.payload?.pair_id));
+      }
       if (payload.action === 'sync') {
         const room = rooms.find(item => item.id === payload.payload.pair_id);
         assert(room && !room.archived_at, 'only an active selected room accepts writes');
@@ -450,6 +454,54 @@ test('a late location result does not overwrite a region chosen while location p
     assert.equal(h.$('#dooriDateForm').elements.region.value, '부산', 'the newer manual region choice wins');
     h.assertNoErrors();
   } finally {h.close();}
+});
+
+test('an unassigned planner draft survives cancel and selection failure, then saves the chosen course once into the chosen room',async()=>{
+  const options={url:'https://ojjuda.kr/doori/?view=date',failSelection:true};
+  const h=await harness(options);
+  try{
+    await h.signed();await h.generate({days:'1'});
+    const stopName=()=>h.$('#dc-stop-0-0 .dc-place-name').textContent;
+    const firstStop=stopName(), choice='[data-dial-person="'+rooms[1].id+'"]';
+    h.click('[data-date-action="save"]');assert.equal(h.$('#sheetTitle').textContent,'코스를 저장할 공간 선택');
+    assert.equal(h.$('[data-dial-person="'+rooms[2].id+'"]'),null,'archived destinations are excluded');
+    h.click('#sheet [data-action="close"]');assert.equal(stopName(),firstStop);
+    h.click('[data-date-action="save"]');h.click(choice);
+    await waitFor(()=>/코스를 유지/.test(h.$('#dooriDateSaved')?.textContent||''),'failed selection retains the course');
+    assert.equal(stopName(),firstStop);assert.equal(h.requests.filter(r=>r.action==='sync').length,0);
+    options.failSelection=false;h.click('[data-date-action="save"]');h.click(choice);
+    await waitFor(()=>/저장했어요/.test(h.$('#dooriDateSaved')?.textContent||''),'selected room saved');
+    assert.equal(h.run('current'),'date');assert.equal(h.run('remote.pair.id'),rooms[1].id);assert.equal(stopName(),firstStop);
+    h.click('[data-date-action="save"]');await waitFor(()=>/이미 저장/.test(h.$('#dooriDateSaved')?.textContent||''),'repeat save deduplicated');
+    assert.deepEqual(h.requests.filter(r=>r.action==='sync').map(r=>r.payload.pair_id),[rooms[1].id]);
+    assert.equal(h.records.get(rooms[0].id).some(r=>r.kind==='events'),false);h.assertNoErrors();
+  }finally{h.close();}
+});
+
+test('leaving the planner or switching identity during a slow explicit destination choice cancels the pending write',async()=>{
+  for(const switchAccount of [false,true]){
+    const selectionGate=deferred(),h=await harness({url:'https://ojjuda.kr/doori/?view=date',selectionGate});
+    try{
+      await h.signed();await h.generate({days:'1'});
+      h.click('[data-date-action="save"]');h.click('[data-dial-person="'+rooms[0].id+'"]');
+      await waitFor(()=>/선택한 공간을 여는/.test(h.$('#page').textContent),'space read pending');
+      if(switchAccount)h.run('dooriStore(null);dooriClearDisplay()');
+      else h.click('#left');
+      selectionGate.resolve();await flush();await flush();
+      assert.equal(h.requests.filter(r=>r.action==='sync').length,0);assert.equal(h.$('#dooriDateResults'),null);
+      h.assertNoErrors();
+    }finally{selectionGate.resolve();h.close();}
+  }
+});
+
+test('direct planner entry returns to a reloadable home URL and keeps unrelated parameters',async()=>{
+  const h=await harness({url:'https://ojjuda.kr/doori/?view=date&dateSpot=example&other=keep#date'});
+  try{
+    assert.equal(h.run('current'),'date');h.click('#left');
+    assert.equal(h.run('current'),'home');const reopen=await harness({url:h.w.location.href});
+    try{assert.equal(reopen.run('current'),'home');}finally{reopen.close();}
+    assert.equal(h.w.location.search,'?other=keep');assert.equal(h.w.location.hash,'');h.assertNoErrors();
+  }finally{h.close();}
 });
 
 test('member plans save only in their selected room, while archived-room deep links cannot write', async () => {
