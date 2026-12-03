@@ -8,9 +8,10 @@
   <meta name="description" content="카페, 산책길, 드라이브 코스와 이색 체험. 공식 안내로 확인한 데이트 장소를 둘러보고 둘이에서 나만의 코스를 만들어 보세요.">
   <link rel="canonical" href="https://ojjuda.kr/date/">
   <link rel="icon" href="/icon-192.png">
-  <link rel="stylesheet" href="/features/date-guide/style.css?v=1.1">
-  <script src="/features/date-guide/model.js?v=1.0" defer></script>
-  <script src="/features/date-guide/app.js?v=1.1" defer></script>
+  <link rel="stylesheet" href="/features/date-guide/style.css?v=1.2">
+  <script src="/features/date-guide/model.js?v=1.2" defer></script>
+  <script src="/features/date-guide/location.js?v=1.0" defer></script>
+  <script src="/features/date-guide/app.js?v=1.2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#explore">장소 목록으로 이동</a>
@@ -35,7 +36,14 @@
       </form>
       <div class="filter-row">
         <div class="category-row" id="categories" role="group" aria-label="데이트 종류"></div>
-        <a class="planner-link" href="/doori/?view=date" target="_top">둘이에서 코스 만들기 <span aria-hidden="true">→</span></a>
+        <div class="filter-actions">
+          <button class="nearby-search" id="nearby-search" type="button" aria-pressed="false" aria-describedby="location-feedback-text"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle><path d="M12 2v4m0 12v4M2 12h4m12 0h4"></path></svg><span id="nearby-label">내 주변 찾기</span></button>
+          <a class="planner-link" href="/doori/?view=date" target="_top">둘이에서 코스 만들기 <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="location-feedback" id="location-feedback" role="status" hidden>
+        <span id="location-feedback-text"></span>
+        <div class="location-feedback-actions"><button id="location-retry" type="button" hidden>다시 찾기</button><button id="location-region" type="button" hidden>지역 선택</button></div>
       </div>
       <p class="save-notice" id="save-notice" hidden>저장한 곳은 이 브라우저에 보관돼요.</p>
       <div class="results-toolbar"><h2 id="result-count" aria-live="polite">장소를 찾고 있어요</h2><div class="view-switch" role="group" aria-label="보기 방식"><button id="map-view" type="button" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 4 4-1 6 2 4-1v12l-4 1-6-2-4 1V4Zm4-1v12m6-10v12"></path></svg>지도</button><button id="list-view" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10M3 5h.01M3 10h.01M3 15h.01"></path></svg>목록</button></div></div>
@@ -43,7 +51,7 @@
       <div class="results-layout map-layout" id="results-layout" data-view="map">
         <section class="map-panel" id="map-panel" aria-label="데이트 장소 지도"><div class="map-canvas" id="places-map"><p class="loading">지도를 준비하고 있어요…</p></div><p class="map-note" id="map-note">공식 자료에 좌표가 있는 장소를 표시해요.</p></section>
         <section class="results-panel" aria-label="검색된 데이트 장소">
-          <div class="list-toolbar"><strong id="list-label">골고루 모았어요</strong><label class="sort-wrap"><span class="sr-only">정렬</span><select id="sort"><option value="balanced">골고루 보기</option><option value="recent">최근 확인순</option><option value="name">이름순</option></select></label></div>
+          <div class="list-toolbar"><strong id="list-label">골고루 모았어요</strong><label class="sort-wrap"><span class="sr-only">정렬</span><select id="sort"><option value="balanced">골고루 보기</option><option value="distance">가까운순</option><option value="recent">최근 확인순</option><option value="name">이름순</option></select></label></div>
           <div class="cards" id="results" aria-busy="true"><p class="loading">데이트 장소를 준비하고 있어요…</p></div>
           <div class="empty-state" id="empty" hidden><span aria-hidden="true">♡</span><h3 id="empty-title">조건에 맞는 곳이 아직 없어요</h3><p id="empty-copy">다른 지역이나 종류로 찾아보세요. 새로운 곳을 차근차근 모으고 있어요.</p><button type="button" id="empty-reset">전체 장소 보기</button></div>
         </section>

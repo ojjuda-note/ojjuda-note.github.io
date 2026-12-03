@@ -147,6 +147,90 @@ test('region, indoor, category, text terms and favorites filters combine correct
   assert.equal(rows[3].indoor,false);
 });
 
+test('straight-line distance uses haversine geometry and accepts valid positions outside Korea',() => {
+  const target = place('known',{lat:37,lng:127});
+  assert.equal(M.distanceKm(target,{lat:37,lng:127}),0);
+  assert.ok(Math.abs(M.distanceKm(target,{lat:38,lng:127}) - 111.1950802335) < 0.000001);
+  assert.ok(M.distanceKm(target,{lat:37,lng:128}) < 90);
+  assert.ok(M.distanceKm(target,{lat:37,lng:128}) > 88);
+  for (const position of [{lat:0,lng:0},{lat:90,lng:180},{lat:-90,lng:-180},{lat:40.7128,lng:-74.006}]) {
+    const distance = M.distanceKm(target,position);
+    assert.ok(Number.isFinite(distance) && distance > 0,JSON.stringify(position));
+  }
+  const antipode = M.distanceKm(target,{lat:-37,lng:-53});
+  assert.ok(Number.isFinite(antipode));assert.ok(Math.abs(antipode - Math.PI * 6371.0088) < 0.001);
+});
+
+test('invalid coordinates never become zero distance or a sortable nearby position',() => {
+  const target = place(),position = {lat:37.58,lng:126.99};
+  const invalid = [null,undefined,{},[],{lat:null,lng:null},{lat:37.58,lng:null},{lat:'37.58',lng:126.99},
+    {lat:37.58,lng:'126.99'},{lat:NaN,lng:126.99},{lat:37.58,lng:Infinity},{lat:91,lng:126.99},
+    {lat:-91,lng:126.99},{lat:37.58,lng:181},{lat:37.58,lng:-181}];
+  for (const coordinate of invalid) {
+    assert.equal(M.distanceKm(target,coordinate),Infinity);
+    assert.equal(M.distanceKm(coordinate,position),Infinity);
+  }
+  assert.equal(M.distanceKm(place('outside',{lat:0,lng:0}),position),Infinity,'places retain the existing Korean coordinate bounds');
+  assert.equal(M.distanceKm(target,{lat:0,lng:0}) < Infinity,true,'the user position is not restricted to Korea');
+  for (const value of [null,undefined,'0',NaN,Infinity,-Infinity,-1]) assert.equal(M.formatDistance(value),'');
+});
+
+test('drive distances always use the first route point and never skip an unknown departure',() => {
+  const position = {lat:37.58,lng:126.99};
+  const drive = place('drive',{category:'drive',lat:35.1,lng:129.1,route:[{name:'출발',...position},{name:'도착',lat:35.1,lng:129.1}]});
+  const before = clone(drive);
+  assert.equal(M.distanceKm(drive,position),0);assert.deepEqual(drive,before);
+  assert.equal(M.distanceKm({...drive,lat:null,lng:null},position),0);
+  for (const route of [undefined,[],{},[null,drive.route[0]],[{lat:null,lng:null},drive.route[0]],
+    [{lat:String(position.lat),lng:position.lng},drive.route[0]]]) {
+    assert.equal(M.distanceKm({...drive,lat:position.lat,lng:position.lng,route},position),Infinity);
+  }
+});
+
+test('nearby sorting keeps filters, saved places and source records unchanged',() => {
+  const rows = [
+    M.normalizeRecord(place('far',{lat:37.8}),'cafe',CHECKED),
+    M.normalizeRecord(place('nearest',{lat:37.58}),'cafe',CHECKED),
+    M.normalizeRecord(place('unsaved',{lat:37.58001}),'cafe',CHECKED),
+    M.normalizeRecord(place('outdoor',{lat:37.58002,indoor:false}),'cafe',CHECKED),
+    M.normalizeRecord(place('busan',{region:'부산',lat:35.1,lng:129.1}),'cafe',CHECKED),
+    M.normalizeRecord(place('walk',{lat:37.58003}),'walk',CHECKED),
+    M.normalizeRecord(place('no-position',{lat:null,lng:null}),'cafe',CHECKED)
+  ];
+  const before = clone(rows),saved = new Set(['far','nearest','outdoor','busan','walk','no-position']);
+  const savedBefore = [...saved],position = Object.freeze({lat:37.58,lng:126.99});
+  rows.forEach(Object.freeze);Object.freeze(rows);
+  const result = M.filterPlaces(rows,{sort:'distance',position,region:'서울',environment:'indoor',category:'cafe',query:'창가 책',savedOnly:true},saved);
+  assert.deepEqual(result.map(row => row.id),['nearest','far','no-position']);
+  assert.deepEqual(rows,before);assert.deepEqual([...saved],savedBefore);
+  assert.equal(result[0],rows[1]);assert.equal(Object.hasOwn(result[0],'distanceKm'),false);
+});
+
+test('equal and unknown distances sort by name then ID independently of incoming order',() => {
+  const position = {lat:37.58,lng:126.99};
+  const rows = [
+    place('c',{name:'나카페'}),place('b',{name:'가카페'}),place('a',{name:'가카페'}),
+    place('unknown-b',{name:'나미확인',lat:null,lng:null}),
+    place('unknown-a2',{name:'가미확인',lat:null,lng:null}),place('unknown-a1',{name:'가미확인',lat:null,lng:null})
+  ];
+  const expected = ['a','b','c','unknown-a1','unknown-a2','unknown-b'];
+  assert.deepEqual(M.filterPlaces(rows,{sort:'distance',position}).map(row => row.id),expected);
+  assert.deepEqual(M.filterPlaces([...rows].reverse(),{sort:'distance',position}).map(row => row.id),expected);
+  const drive = {...rows[0],id:'drive',category:'drive',lat:33.5,lng:126.5,route:[{...position}]};
+  assert.equal(M.filterPlaces([place('far',{lat:37.7}),drive],{sort:'distance',position})[0],drive);
+});
+
+test('missing position preserves balanced ordering and distance labels switch cleanly from meters to kilometers',() => {
+  const rows = [place('cafe-1'),place('cafe-2'),place('walk',{category:'walk'}),place('drive',{category:'drive'}),place('unique',{category:'unique'})];
+  const expected = M.filterPlaces(rows,{sort:'balanced'}).map(row => row.id);
+  for (const position of [undefined,null,{},[],{lat:null,lng:null},{lat:'37.58',lng:126.99},{lat:37.58,lng:181}]) {
+    assert.deepEqual(M.filterPlaces(rows,{sort:'distance',position}).map(row => row.id),expected);
+  }
+  for (const [distance,label] of [[0,'0m'],[0.001,'1m'],[0.35,'350m'],[0.999,'999m'],[0.9996,'1km'],[1,'1km'],[1.23,'1.2km'],[1.28,'1.3km'],[12,'12km']]) {
+    assert.equal(M.formatDistance(distance),label);
+  }
+});
+
 test('route links preserve ordered named coordinates and respect Kakao navigation limits',() => {
   const stops = [
     {name:'출발/전망? A',lat:37.51,lng:127.01},

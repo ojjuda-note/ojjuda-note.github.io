@@ -19,7 +19,7 @@ const {JSDOM, VirtualConsole} = requireJsdom();
 const root = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__dirname, '../..');
 const html = fs.readFileSync(path.join(root, 'doori/index.html'), 'utf8');
 const dataFiles = new Map(['/games/certified-restaurants/restaurants.json', '/games/festival-schedule/events.json', '/features/doori/stays.json',
-  '/features/doori/walks.json', '/features/doori/transit-stations.json','/features/date-guide/drives.json']
+  '/features/doori/walks.json', '/features/doori/transit-stations.json','/features/date-guide/drives.json','/features/date-guide/exclusions.json']
   .map(file => [file, JSON.parse(fs.readFileSync(path.join(root, file.slice(1)), 'utf8'))]));
 const guidePath=path.join(root,'features/date-guide/places.json');
 dataFiles.set('/features/date-guide/places.json',fs.existsSync(guidePath)?JSON.parse(fs.readFileSync(guidePath,'utf8')):{places:[]});
@@ -307,7 +307,8 @@ test('the three transport modes load official local data and produce distinct pl
     assert.equal(new Set(signatures).size, 3, 'changing transport alters actual selected places, not only the label');
     for (const pathname of dataFiles.keys()) {
       const requests = h.requests.filter(request => request.pathname === pathname);
-      assert.equal(requests.length, 1, 'published data is loaded once: ' + pathname);
+      const discovery=['/features/doori/walks.json','/features/date-guide/places.json','/features/date-guide/drives.json','/features/date-guide/exclusions.json'].includes(pathname);
+      assert.equal(requests.length, discovery?3:1, 'rerolls refresh small date catalogs while keeping large public catalogs cached: ' + pathname);
       assert.equal(requests[0].credentials, 'omit', 'public travel data does not receive account credentials');
     }
     h.assertNoErrors();
@@ -590,7 +591,7 @@ test('a drive link uses its first point and car mode without injecting its other
     await waitFor(()=>h.$('#dooriDateGuideSelection')?.textContent.includes(drive.name),'drive selection loaded');
     assert.equal(h.$('#dooriDateForm').elements.transport.value,'car');
     assert.equal(h.$('#dooriDateForm').elements.city.value,'');
-    assert.match(h.$('#dooriDateGuideSelection').textContent,/나머지 드라이브 경유지는 자동으로 들어가지 않아요/);
+    assert.match(h.$('#dooriDateGuideSelection').textContent,/출발해 시간·거리에 맞는 장소를 새로 골라요/);
     await h.generate({days:'1'});
     assert.deepEqual(h.modelCreations.at(-1).origin,{name:first.name,address:first.address,lat:first.lat,lng:first.lng});
     const day=h.mounted.at(-1).settings.days[0];
@@ -612,6 +613,137 @@ test('late public-place generation cannot populate or save into a different acco
     assert.equal(h.requests.filter(request=>request.action==='sync').length,0);
     h.assertNoErrors();
   } finally {gate.resolve();h.close();}
+});
+
+const discoveryPaths=['/features/doori/walks.json','/features/date-guide/places.json','/features/date-guide/drives.json','/features/date-guide/exclusions.json'];
+function discoveryFixture() {
+  const point={region:'서울',city:'종로구',address:'서울 종로구 테스트길 1',lat:37.571,lng:126.981,status:'active',sourceUrl:'https://example.com/qa'};
+  return {
+    '/games/certified-restaurants/restaurants.json':{restaurants:[1,2].map(index=>({...point,id:'qa-meal-'+index,name:'식사 QA '+index,district:'종로구',category:'한식'}))},
+    '/games/festival-schedule/events.json':{events:[]},'/features/doori/stays.json':{stays:[]},
+    '/features/doori/walks.json':{walks:[{...point,id:'qa-walk',name:'산책 QA',suggestedStayMinutes:45}]},
+    '/features/doori/transit-stations.json':{stations:[]},
+    '/features/date-guide/places.json':{places:[...plain(guideFixture.places.slice(0,2)),
+      ...[1,2].map(index=>({...point,id:'qa-cafe-alt-'+index,name:'새 카페 QA '+index,category:'cafe',suggestedStayMinutes:60}))]},
+    '/features/date-guide/drives.json':{drives:[{...point,id:'qa-drive-general',name:'풍경 드라이브 QA',category:'drive',
+      routeNote:'방문지 순서이며 실제 도로 형상이 아니에요.',
+      route:[1,2].map(index=>({...point,name:'전망대 QA '+index,address:'서울 종로구 전망길 '+index,lat:37.572+index*.00001}))}]},
+    '/features/date-guide/exclusions.json':{version:1,exclusions:[]}
+  };
+}
+
+test('ordinary generation and reroll use refreshed date places, respect exclusions and preserve saved records',async()=>{
+  const overrides=discoveryFixture(),h=await harness({dataOverrides:overrides});
+  try {
+    await h.open();await h.generate({days:'1',transport:'walk'});h.click('[data-date-action="course"][data-index="2"]');await flush();
+    assert.ok(h.mounted.at(-1).settings.days[0].stops.some(stop=>stop.publicId==='qa-unique'));
+    assert.ok(h.mounted.at(-1).settings.days[0].stops.some(stop=>stop.kind==='cafe'&&stop.sourceCollection==='date-guide'));
+    h.click('[data-date-action="save"]');await flush();const saved=h.events();assert.ok(saved.length);
+    overrides['/features/date-guide/places.json'].places.find(place=>place.id==='qa-unique').status='closed';
+    overrides['/features/date-guide/places.json'].places.push({...plain(guideFixture.places[1]),id:'qa-new-experience',name:'새로 확인한 체험 QA'});
+    overrides['/features/date-guide/exclusions.json'].exclusions=[{id:'qa-cafe'}];
+    await h.generate({days:'1',transport:'walk'});h.click('[data-date-action="course"][data-index="2"]');await flush();
+    const day=h.mounted.at(-1).settings.days[0];
+    assert.ok(day.stops.some(stop=>stop.publicId==='qa-new-experience'));
+    assert.equal(day.stops.some(stop=>['qa-cafe','qa-unique'].includes(stop.publicId)),false);
+    assert.equal(h.modelCreations.at(-1).seed,1);assert.deepEqual(h.events(),saved,'regeneration does not modify saved dates');
+    for(const pathname of dataFiles.keys())assert.equal(h.requests.filter(request=>request.pathname===pathname).length,discoveryPaths.includes(pathname)?2:1,pathname);
+    const index=day.stops.findIndex(stop=>stop.kind==='cafe'),before=captureSwapView(h),requestCount=h.requests.length;
+    h.click('[data-date-action="replace-stop"][data-index="'+index+'"]');await flush();
+    assertOnlyCardChanged(h,before,index);assert.equal(h.requests.length,requestCount,'single-place replacement does not fetch catalogs again');
+    assert.deepEqual(h.events(),saved);h.assertNoErrors();
+  } finally {h.close();}
+});
+
+test('a general car course uses real drive points with original course context and one-place replacement',async()=>{
+  const overrides=discoveryFixture(),h=await harness({dataOverrides:overrides});
+  try {
+    await h.open();await h.generate({days:'1',transport:'car'});h.click('[data-date-action="course"][data-index="2"]');await flush();
+    let day=h.mounted.at(-1).settings.days[0],index=day.stops.findIndex(stop=>stop.kind==='drive');assert.ok(index>=0);
+    const info=h.$('#dc-stop-0-'+index),drive=overrides['/features/date-guide/drives.json'].drives[0];
+    assert.match(info.textContent,/드라이브 방문지/);assert.ok(info.textContent.includes(drive.name));
+    assert.ok(info.textContent.includes(drive.route.map(point=>point.name).join(' → ')));
+    assert.match(info.textContent,/실제 도로 형상이 아니에요/);assert.match(info.textContent,/머무는 시간 45분 계획/);
+    assert.equal(info.querySelector('.dc-drive-context a').href,drive.sourceUrl);assertRouteLinks(h,'car',day);
+    const before=captureSwapView(h),requests=h.requests.length;
+    h.click('[data-date-action="replace-stop"][data-index="'+index+'"]');await flush();
+    assertOnlyCardChanged(h,before,index);assert.equal(h.requests.length,requests);
+    for(const transport of ['walk','traffic']) {
+      await h.generate({days:'1',transport});h.click('[data-date-action="course"][data-index="2"]');await flush();
+      day=h.mounted.at(-1).settings.days[0];assert.equal(day.stops.some(stop=>stop.kind==='drive'),false);
+    }
+    h.assertNoErrors();
+  } finally {h.close();}
+});
+
+test('missing or invalid exclusion manifests withhold date candidates and explain the reduced results',async()=>{
+  for(const invalid of [false,true]) {
+    const overrides=discoveryFixture();if(invalid)overrides['/features/date-guide/exclusions.json']={version:1,exclusions:[null]};
+    const h=await harness({dataOverrides:overrides,failDataPaths:invalid?[]:['/features/date-guide/exclusions.json']});
+    try {
+      await h.open();await h.generate({days:'1',transport:'car'});
+      assert.match(h.$('.dc-result-notes').textContent,/제외 목록을 확인하지 못해 새 데이트 장소는 이번 추천에서 뺐어요/);
+      for(let index=0;index<3;index++) {
+        h.click('[data-date-action="course"][data-index="'+index+'"]');await flush();
+        assert.ok(h.mounted.at(-1).settings.days[0].stops.every(stop=>stop.sourceCollection==='restaurants'));
+      }
+      h.assertNoErrors();
+    } finally {h.close();}
+  }
+});
+
+test('a newly excluded deep-linked place is rejected on reroll without replacing or saving the existing course',async()=>{
+  const overrides=discoveryFixture(),h=await harness({url:'https://ojjuda.kr/doori/?view=date&dateSpot=qa-unique',dataOverrides:overrides});
+  try {
+    await waitFor(()=>h.$('#dooriDateGuideSelection')?.textContent.includes('직접 고른 체험 QA'),'selected experience');
+    await h.generate({days:'1',transport:'walk'});const before=plain(h.mounted.at(-1).settings.days),count=h.modelCreations.length,saved=h.events();
+    overrides['/features/date-guide/exclusions.json'].exclusions=[{id:'qa-unique'}];
+    h.$('#dooriDateForm').dispatchEvent(new h.w.Event('submit',{bubbles:true,cancelable:true}));
+    await waitFor(()=>h.$('#dooriDateStatus')?.textContent.includes('선택한 장소를 찾지 못했어요'),'excluded selection message');
+    assert.equal(h.modelCreations.length,count);assert.deepEqual(plain(h.mounted.at(-1).settings.days),before);
+    assert.deepEqual(h.events(),saved);h.assertNoErrors();
+  } finally {h.close();}
+});
+
+test('catalog TTL refreshes small date files after five minutes and larger source files after thirty minutes',async()=>{
+  const h=await harness({dataOverrides:discoveryFixture()});
+  try {
+    await h.open();await waitFor(()=>h.$('[name="city"] option[value="종로구"]'),'initial catalog ready');
+    const start=h.w.Date.now();h.w.Date.now=()=>start+6*60*1000;
+    await h.generate({days:'1',transport:'car'});
+    for(const pathname of dataFiles.keys())assert.equal(h.requests.filter(request=>request.pathname===pathname).length,discoveryPaths.includes(pathname)?2:1,pathname);
+    h.w.Date.now=()=>start+31*60*1000;await h.generate({days:'1',transport:'car'});
+    for(const pathname of dataFiles.keys())assert.equal(h.requests.filter(request=>request.pathname===pathname).length,discoveryPaths.includes(pathname)?3:2,pathname);
+    h.assertNoErrors();
+  } finally {h.close();}
+});
+
+test('a missing or excluded deep link applies its region and required place when a refreshed catalog first makes it available',async()=>{
+  for(const initialState of ['missing','excluded']) {
+    const overrides=discoveryFixture(),target={...plain(guideFixture.places[1]),id:'qa-recovered',name:'다시 확인된 부산 체험 QA',
+      region:'부산',city:'해운대구',address:'부산 해운대구 체험길 1',lat:35.16,lng:129.16};
+    overrides['/games/certified-restaurants/restaurants.json'].restaurants.push({...target,id:'qa-busan-meal',name:'부산 식사 QA',district:'해운대구',category:'한식'});
+    if(initialState==='excluded') {
+      overrides['/features/date-guide/places.json'].places.push(target);
+      overrides['/features/date-guide/exclusions.json'].exclusions=[{id:target.id}];
+    }
+    const h=await harness({url:'https://ojjuda.kr/doori/?view=date&dateSpot='+target.id,dataOverrides:overrides});
+    try {
+      await waitFor(()=>h.$('#dooriDateGuideSelection')?.textContent.includes('선택한 장소를 찾지 못했어요'),'initial unavailable choice');
+      assert.equal(h.$('#dooriDateForm').elements.region.value,'서울');
+      if(initialState==='missing')overrides['/features/date-guide/places.json'].places.push(target);
+      overrides['/features/date-guide/exclusions.json'].exclusions=[];
+      const time=h.w.Date.now();h.w.Date.now=()=>time+6*60*1000;
+      await h.generate({days:'1',transport:'walk'});
+      assert.equal(h.modelCreations.at(-1).region,'부산');assert.equal(h.modelCreations.at(-1).requiredPlaceId,'unique:guide:'+target.id);
+      assert.equal(h.$('#dooriDateForm').elements.region.value,'부산');
+      for(let index=0;index<3;index++) {
+        h.click('[data-date-action="course"][data-index="'+index+'"]');await flush();
+        assert.ok(h.mounted.at(-1).settings.days[0].stops.some(stop=>stop.publicId===target.id));
+      }
+      h.assertNoErrors();
+    } finally {h.close();}
+  }
 });
 
 (async () => {
