@@ -245,12 +245,12 @@ for (const store of [false,true]) test('group switches in the same document by s
         if(input==='tap')await together.tap();else await together.press('Enter');
         await page.waitForURL('**/doori/');
         await page.getByRole('link',{name:'데이트코스',exact:true}).click();
-        await page.waitForURL('**/date/');
+        await page.waitForURL(url=>url.pathname==='/date/');
         const filter=page.locator('#query');
         await filter.fill('서울');
         await filter.press('Enter');
-        await page.waitForFunction(()=>location.search.length>0);
-        const filtered=page.url(),planner=page.getByRole('link',{name:/오쭈다 같이에서 코스 만들기/});
+        await page.waitForFunction(()=>new URLSearchParams(location.search).get('q')==='서울');
+        const filtered=page.url(),planner=page.locator('a.planner-link');
         if(input==='tap')await planner.tap();else await planner.press('Enter');
         await page.waitForURL('**/doori/?view=date');
         await page.goBack();assert.equal(page.url(),filtered);

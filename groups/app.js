@@ -67,6 +67,10 @@ const $=s=>root.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'
 const uuid=()=>{if(crypto.randomUUID)return crypto.randomUUID();const a=crypto.getRandomValues(new Uint8Array(16));a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;return [...a].map((b,i)=>([4,6,8,10].includes(i)?'-':'')+b.toString(16).padStart(2,'0')).join('');};
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const sharedCode=()=>{const code=new URLSearchParams(location.hash.slice(1)).get('invite');return UUID.test(code||'')?code:null;};
+function linkedRoom(){
+ const match=location.hash.match(/^#room=([^&]+)$/);
+ return match&&UUID.test(match[1])?match[1].toLowerCase():null;
+}
 const bucket='group-media', types={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/avif':'avif','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','video/x-m4v':'m4v'};
 const ATTACHMENT_LIMIT=10;
 const dayOf=v=>new Date(v).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}), today=()=>dayOf(Date.now());
@@ -177,7 +181,13 @@ async function makePreview(file){
  }catch{return null;}
  finally{source?.close?.();if(sourceUrl)URL.revokeObjectURL(sourceUrl);}
 }
-function gate(message=sharedCode()?'로그인 후 초대를 수락해 주세요.':'로그인하고 우리 모임의 파티룸을 열어 보세요. 그룹을 만들거나 가입할 수 있어요.') {if(integrated)root.host.removeAttribute('data-group-room');uncoverRoom();epoch++;discardRoomContent();$('#app').innerHTML=`<section class="hero"><div><h1>그룹</h1></div></section><div class="empty"><strong>${esc(message)}</strong><a href="/?auth=login&amp;next=groups${sharedCode()?'&amp;invite='+encodeURIComponent(sharedCode()):''}" class="back">로그인 · 가입 →</a></div>`;}
+function gate(message=sharedCode()?'로그인 후 초대를 수락해 주세요.':'로그인하고 우리 모임의 파티룸을 열어 보세요. 그룹을 만들거나 가입할 수 있어요.') {
+ if(integrated)root.host.removeAttribute('data-group-room');
+ uncoverRoom();epoch++;discardRoomContent();
+ const params=new URLSearchParams({auth:'login',next:'groups'}),invite=sharedCode(),room=linkedRoom();
+ if(invite)params.set('invite',invite);else if(room)params.set('room',room);
+ $('#app').innerHTML=`<section class="hero"><div><h1>그룹</h1></div></section><div class="empty"><strong>${esc(message)}</strong><a href="/?${esc(params.toString())}" class="back">로그인 · 가입 →</a></div>`;
+}
 // Dialogs own a real history entry; Back dismisses them before changing rooms.
 let dialogSequence=0, pendingDialogDismiss=null;
 let groupHistoryIndex=Number(history.state?.ojjudaGroupIndex)||0,groupHistoryMaximum=groupHistoryIndex;
@@ -209,11 +219,11 @@ function route(id=null){
  else if(new URL(href,location.href).href!==location.href)pushGroupState(groupRouteState(),href);
  render();void loadFeed();
 }
-function render(){epoch++;loading=false;directoryLoading=false;const r=currentRoom();renderedRoomId=r?.id||null;
+function render(unavailable=false){epoch++;loading=false;directoryLoading=false;const r=currentRoom();renderedRoomId=r?.id||null;
  if(integrated)root.host.toggleAttribute('data-group-room',!!r);
  if(r?.password_confirmation_required||r?.age_eligible===false)discardRoomContent();else clearMedia();
 $('#app').innerHTML=`<section class="hero${r?' group-room-hero':' group-directory-hero'}" ${r?GroupAppearance.attributes(r):''}>${r?GroupAppearance.artwork(r,true):''}<div class="hero-top"><h1>${esc(r?.name||'그룹')}</h1>${r?'':`<button type="button" class="mine-toggle" data-action="mine" aria-pressed="${onlyMine}" aria-label="${onlyMine?'전체 그룹 보기':'내 그룹만 보기'}">${onlyMine?'전체 그룹':'내 그룹'}</button>`}</div><div class="actions">${r?'<button data-action="home" aria-label="그룹 목록으로">← <span class="room-wide-label">그룹 </span>목록</button>':'<button class="primary" data-action="create">＋ 그룹 만들기</button>'}<button type="button" class="page-share" data-action="share-page" aria-label="${r?'그룹원용 링크 공유':'그룹 목록 공유'}">${r?'그룹원용 링크':'목록 공유'}</button></div></section>
-${!r?`<section class="toolbar directory-toolbar"><form class="group-search-form" data-group-search="directory" role="search"><input type="search" id="directory-query" maxlength="100" enterkeyhint="search" value="${esc(directoryDraft)}" placeholder="그룹 이름 검색" aria-label="그룹 이름 검색"><button type="submit" class="group-search-button" aria-label="그룹 검색" title="검색">${searchIcon}</button></form><div class="directory-sort" role="group" aria-label="그룹 정렬">${[['activity','최근활동'],['members','회원수'],['created','최근생성']].map(([key,label])=>`<button type="button" data-sort="${key}" class="${directorySort===key?'active':''}" aria-pressed="${directorySort===key}">${label}</button>`).join('')}</div></section><section id="group-invitations" class="feed" hidden></section><section id="directory" class="feed" aria-label="그룹 목록" aria-live="polite"><p class="empty">불러오는 중…</p></section><button class="more" id="directory-more" hidden>더 보기</button>`:
+${!r?`<section class="toolbar directory-toolbar"><form class="group-search-form" data-group-search="directory" role="search"><input type="search" id="directory-query" maxlength="100" enterkeyhint="search" value="${esc(directoryDraft)}" placeholder="그룹 이름 검색" aria-label="그룹 이름 검색"><button type="submit" class="group-search-button" aria-label="그룹 검색" title="검색">${searchIcon}</button></form><div class="directory-sort" role="group" aria-label="그룹 정렬">${[['activity','최근활동'],['members','회원수'],['created','최근생성']].map(([key,label])=>`<button type="button" data-sort="${key}" class="${directorySort===key?'active':''}" aria-pressed="${directorySort===key}">${label}</button>`).join('')}</div></section>${unavailable?'<p class="hint" role="status">이 그룹을 열 수 없어요. 목록에서 참여 중인 그룹을 확인해 주세요.</p>':''}<section id="group-invitations" class="feed" hidden></section><section id="directory" class="feed" aria-label="그룹 목록" aria-live="polite"><p class="empty">불러오는 중…</p></section><button class="more" id="directory-more" hidden>더 보기</button>`:
 `<div class="room-context"><p class="muted">${r.description?'<span class="room-desc" title="'+esc(r.description)+'">'+esc(r.description)+'</span><span class="room-sep"> · </span>':''}<span class="room-count">${r.member_count}명</span> ${Age.badge(r)}</p><div class="actions">${r.deleting||r.age_eligible===false||r.password_confirmation_required?'':'<button data-action="share">가입 초대 링크</button>'}${(r.age_eligible!==false&&!r.password_confirmation_required)||r.owner_id===user.id?`<button data-action="manage">${r.owner_id===user.id?'그룹 관리':'그룹원'}</button>`:''}</div></div>
 ${r.password_confirmation_required&&r.age_eligible!==false?`<form class="group-access-form" data-unlock-room>${passwordField('그룹 비밀번호','current-password',true)}<p class="error" role="alert"></p><button class="primary" type="submit">비밀번호 확인</button></form>`:r.deleting?`<div class="empty"><strong>그룹 삭제를 마무리해 주세요.</strong><button data-action="resume-delete" class="danger">삭제 계속하기</button></div>`:r.age_eligible===false?`<div class="empty">${Age.note(r)}${r.owner_id===user.id?'<p>그룹 관리에서 연령 조건을 변경하거나 그룹을 삭제할 수 있어요.</p>':'<button data-action="age-leave" class="danger">그룹 나가기</button>'}</div>`:
 `<div class="toolbar"><div class="view" aria-label="보기 방식"><button data-view="list" class="${view==='list'?'active':''}" aria-pressed="${view==='list'}">목록</button><button data-view="calendar" class="${view==='calendar'?'active':''}" aria-pressed="${view==='calendar'}">캘린더</button></div><form class="group-search-form" data-group-search="posts" role="search"><input type="search" id="search" maxlength="100" enterkeyhint="search" value="${esc(queryDraft)}" placeholder="글 · 장소 · 계획 검색" aria-label="게시글과 일정 검색"><button type="submit" class="group-search-button" aria-label="게시글과 일정 검색" title="검색">${searchIcon}</button></form><button data-action="refresh" aria-label="새로고침">↻</button></div>
@@ -290,7 +300,7 @@ async function refresh({quiet=false}={}){
   if(!roomId){if(!$('#directory'))render();await loadHome({preserve:quiet});return;}
   await reloadRooms();if(run!==navigationRun)return;
   if(renderedRoomId!==roomId||prior!==JSON.stringify(currentRoom())||!$('#feed')&&!$('[data-unlock-room]')){render();await loadFeed();}
-  else if(!quiet||posts.length<=40&&![...root.querySelectorAll('video')].some(v=>!v.paused&&!v.ended))await loadFeed(false,{quiet:true});
+  else if(!quiet||posts.length<=40&&![...root.querySelectorAll('video')].some(v=>!v.paused&&!v.ended))await loadFeed(false,{quiet});
  }catch(e){notify(failure(e));}})();
  const holder={run,mutation,promise:request};refreshRequest=holder;try{await request;}finally{if(refreshRequest===holder)refreshRequest=null;}
 }
@@ -318,12 +328,31 @@ function paintDirectory(data,append=false){
  directoryHasMore=data.length>40;
  drawDirectory();
 }
+function beginResults(box,scope,moreButton){
+ box.setAttribute('aria-busy','true');
+ const key=JSON.stringify(scope);
+ if(box.dataset.scope===key)return false;
+ box.dataset.scope=key;
+ signatures.delete(box);
+ box.innerHTML='<p class="empty" role="status">불러오는 중…</p>';
+ moreButton.hidden=true;
+ return true;
+}
+function readError(error){
+ return `<div class="empty"><p class="error" role="alert">${esc(failure(error))}</p><button type="button" data-action="refresh">다시 불러오기</button></div>`;
+}
 async function loadHome({preserve=false}={}){
  const box=$('#directory');if(!box)return;const ticket=++epoch,q=directoryQuery,sort=directorySort,mine=onlyMine,run=mutationRun;directoryLoading=true;$('#directory-more').disabled=true;
+ if(beginResults(box,[q,sort,mine],$('#directory-more'))){directory=[];directoryHasMore=false;}
  try{const data=await rpc('group_home_sorted',{p_query:q,p_sort:sort,p_mine:mine},true);if(ticket!==epoch||run!==mutationRun||!box.isConnected)return;
   rooms=data.rooms;if(!preserve||directory.length<=40)paintDirectory(data.directory);else drawDirectory();paintInvitations(data.invitations);
- }catch(e){if(ticket===epoch&&box.isConnected){if(!signatures.has(box))box.innerHTML=`<p class="error">${esc(failure(e))}</p><button data-action="refresh">다시 불러오기</button>`;else notify(failure(e));}}
- finally{if(ticket===epoch){directoryLoading=false;if($('#directory-more'))$('#directory-more').disabled=false;}}
+ }catch(e){
+  if(ticket!==epoch||!box.isConnected)return;
+  if(!preserve||!signatures.has(box)){
+   signatures.delete(box);directory=[];directoryHasMore=false;$('#directory-more').hidden=true;
+   box.innerHTML=readError(e);
+  }else notify(failure(e));
+ }finally{if(ticket===epoch){box.removeAttribute('aria-busy');directoryLoading=false;if($('#directory-more'))$('#directory-more').disabled=false;}}
 }
 async function loadDirectory(append=false){
  const box=$('#directory');if(!box||append&&directoryLoading)return;const ticket=++epoch,q=directoryQuery,run=mutationRun;directoryLoading=true;$('#directory-more').disabled=true;
@@ -333,7 +362,10 @@ async function loadDirectory(append=false){
 }
 async function loadFeed(append=false,{quiet=false}={}){
  const box=$('#feed');if(!box||!roomId||append&&loading)return;const ticket=++epoch,run=mutationRun;loading=true;const last=append?posts.at(-1):null;$('#load-more').disabled=true;
- if(!append&&!box.children.length)box.innerHTML='<p class="empty">불러오는 중…</p>';
+ if(!append&&beginResults(box,[roomId,filter,query,date,view,view==='calendar'?month:null],$('#load-more'))){
+  posts=[];more=false;clearMedia();
+  $('#result-caption').textContent='';
+ }
  try{
   const payload={room_id:roomId,filter,query,date,before:last?.created_at,before_id:last?.id};
   const [data,days]=await Promise.all([api('feed',payload),view==='calendar'&&!append?api('calendar',{room_id:roomId,filter,query,month:month+'-01'}):null]);
@@ -353,10 +385,23 @@ async function loadFeed(append=false,{quiet=false}={}){
    }
   }
   observeMedia();
- }catch(e){if(ticket===epoch&&box.isConnected){if(e?.code==='42501'){clearMedia(true);posts=[];if($('#calendar'))$('#calendar').replaceChildren();signatures.delete(box);box.innerHTML=`<div class="empty"><p class="error">${esc(failure(e))}</p><button data-action="refresh">다시 불러오기</button></div>`;}else if(!quiet&&!signatures.has(box)){box.innerHTML=`<div class="empty"><p class="error">${esc(failure(e))}</p><button data-action="refresh">다시 불러오기</button></div>`;}else notify(failure(e));}}
- finally{if(ticket===epoch){loading=false;if($('#load-more'))$('#load-more').disabled=false;}}
+ }catch(e){
+  if(ticket!==epoch||!box.isConnected)return;
+  if(e?.code==='42501'){clearMedia(true);posts=[];signatures.delete(box);}
+  if(!signatures.has(box)||!append&&!quiet){
+   signatures.delete(box);posts=[];more=false;
+   $('#calendar')?.replaceChildren();
+   $('#load-more').hidden=true;
+   box.innerHTML=readError(e);
+  }else notify(failure(e));
+ }finally{if(ticket===epoch){box.removeAttribute('aria-busy');loading=false;if($('#load-more'))$('#load-more').disabled=false;}}
 }
-function renderCalendar(days){const [y,m]=month.split('-').map(Number),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),box=$('#calendar');box.innerHTML=`<section class="calendar"><header class="calendar-head"><button data-month="-1" aria-label="이전 달">‹</button><h2>${y}년 ${m}월</h2><button data-month="1" aria-label="다음 달">›</button></header><div class="calendar-grid">${['일','월','화','수','목','금','토'].map(x=>`<span class="weekday">${x}</span>`).join('')}${'<span></span>'.repeat(first)}${days.map(d=>`<button class="day ${d.day===today()?'today':''} ${d.day===date?'selected':''} ${d.events?'has-event':''}" data-date="${d.day}" aria-label="${d.day}, 기록 ${d.count}개, 일정 ${d.events}개" aria-pressed="${date===d.day}">${Number(d.day.slice(-2))}${d.count?`<span>${d.events?'일정 '+d.events+'개':'기록 '+d.count+'개'}</span>`:''}</button>`).join('')}</div></section>`;}
+function renderCalendar(days){const [y,m]=month.split('-').map(Number),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),box=$('#calendar');
+ const focused=box.contains(root.activeElement)?root.activeElement:null;
+ box.innerHTML=`<section class="calendar"><header class="calendar-head"><button data-month="-1" aria-label="이전 달">‹</button><h2>${y}년 ${m}월</h2><button data-month="1" aria-label="다음 달">›</button></header><div class="calendar-grid">${['일','월','화','수','목','금','토'].map(x=>`<span class="weekday">${x}</span>`).join('')}${'<span></span>'.repeat(first)}${days.map(d=>`<button class="day ${d.day===today()?'today':''} ${d.day===date?'selected':''} ${d.events?'has-event':''}" data-date="${d.day}" aria-label="${d.day}, 기록 ${d.count}개, 일정 ${d.events}개" aria-pressed="${date===d.day}">${Number(d.day.slice(-2))}${d.count?`<span>${d.events?'일정 '+d.events+'개':'기록 '+d.count+'개'}</span>`:''}</button>`).join('')}</div></section>`;
+ if(focused?.dataset.date)box.querySelector(`[data-date="${focused.dataset.date}"]`)?.focus({preventScroll:true});
+ else if(focused?.dataset.month)box.querySelector(`[data-month="${focused.dataset.month}"]`)?.focus({preventScroll:true});
+}
 function postCard(p){
  const activity=p.activity && activities?.labels[p.activity.kind];
  const action=activity && (p.activity.kind==='poll'?'투표 참여 · 결과 보기':p.activity_result?'결과 보기':p.activity.kind==='wheel'?'돌림판 돌리기':'사다리 타기');
@@ -828,9 +873,29 @@ catch(err){
 }
 finally{busy=false;form.querySelectorAll('button,input,textarea,select').forEach(el=>el.disabled=false);if(existing)form.elements.room_id.disabled=true;if(activity)form.elements.kind.disabled=true;schedule();}};
 }
-async function comments(p){const d=dialog('댓글',`<div id="comment-list"></div><button id="older-comments" hidden>이전 댓글 더 보기</button><form><label class="field">댓글 남기기<textarea name="body" required maxlength="2000" placeholder="댓글을 입력하세요."></textarea></label><p class="error" role="alert"></p><div class="dialog-foot"><button class="primary">등록</button></div></form>`);let rows=[],requestId=uuid(),listRun=0,appendBusy=false;
-async function load(append=false){if(append&&appendBusy)return;const ticket=++listRun;appendBusy=true;d.querySelector('#older-comments').disabled=true;try{const last=append?rows.at(-1):null,data=await api('comments',{id:p.id,before:last?.created_at,before_id:last?.id});if(!d.isConnected||ticket!==listRun)return;rows=append?[...new Map([...rows,...data.slice(0,50)].map(c=>[c.id,c])).values()]:data.slice(0,50);d.querySelector('#comment-list').innerHTML=rows.map(c=>`<div class="comment"><div><b class="author">${esc(c.author_name)}</b><p>${esc(c.body)}</p><time>${dateText(c.created_at)}</time></div>${c.author_id===user.id?`<button class="danger" data-delete-comment="${c.id}">삭제</button>`:''}</div>`).join('')||'<p class="muted">첫 댓글을 남겨 보세요.</p>';d.querySelector('#older-comments').hidden=data.length<=50;}finally{if(ticket===listRun){appendBusy=false;d.querySelector('#older-comments').disabled=false;}}}
-d.querySelector('#older-comments').onclick=()=>load(true).catch(e=>notify(failure(e)));d.addEventListener('click',async e=>{const b=e.target.closest('[data-delete-comment]');if(!b)return;b.disabled=true;try{await api('delete_comment',{comment_id:b.dataset.deleteComment});await load();}catch(err){notify(failure(err));b.disabled=false;}});
+async function comments(p){
+ const d=dialog('댓글',`<div id="comment-list"></div><p data-comment-status role="status"></p><button type="button" data-comment-retry hidden>댓글 다시 불러오기</button><button id="older-comments" hidden>이전 댓글 더 보기</button><form><label class="field">댓글 남기기<textarea name="body" required maxlength="2000" placeholder="댓글을 입력하세요."></textarea></label><p class="error" role="alert"></p><div class="dialog-foot"><button class="primary">등록</button></div></form>`);
+ const list=d.querySelector('#comment-list'),status=d.querySelector('[data-comment-status]'),retry=d.querySelector('[data-comment-retry]'),older=d.querySelector('#older-comments');
+ let rows=[],requestId=uuid(),listRun=0,appendBusy=false;
+ async function load(append=false){
+  if(append&&appendBusy)return;
+  const ticket=++listRun;appendBusy=true;older.disabled=true;retry.hidden=true;
+  status.hidden=false;status.textContent='댓글을 불러오고 있어요…';
+  try{
+   const last=append?rows.at(-1):null,data=await api('comments',{id:p.id,before:last?.created_at,before_id:last?.id});
+   if(!d.isConnected||ticket!==listRun)return;
+   rows=append?[...new Map([...rows,...data.slice(0,50)].map(c=>[c.id,c])).values()]:data.slice(0,50);
+   list.innerHTML=rows.map(c=>`<div class="comment"><div><b class="author">${esc(c.author_name)}</b><p>${esc(c.body)}</p><time>${dateText(c.created_at)}</time></div>${c.author_id===user.id?`<button class="danger" data-delete-comment="${c.id}">삭제</button>`:''}</div>`).join('')||'<p class="muted">첫 댓글을 남겨 보세요.</p>';
+   older.hidden=data.length<=50;status.hidden=true;
+  }catch(error){
+   if(!d.isConnected||ticket!==listRun)return;
+   if(error?.code==='42501'){rows=[];list.replaceChildren();}
+   older.hidden=true;status.textContent=failure(error);retry.hidden=false;
+   retry.onclick=()=>load(append&&rows.length>0);
+  }finally{if(ticket===listRun){appendBusy=false;older.disabled=false;}}
+ }
+ older.onclick=()=>load(true);
+ d.addEventListener('click',async e=>{const b=e.target.closest('[data-delete-comment]');if(!b)return;b.disabled=true;try{await api('delete_comment',{comment_id:b.dataset.deleteComment});await load();}catch(err){notify(failure(err));b.disabled=false;}});
 d.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');if(b.disabled)return;b.disabled=true;try{await api('comment',{id:p.id,comment_id:requestId,body:f.elements.body.value});requestId=uuid();f.reset();await load();}catch(err){f.querySelector('.error').textContent=failure(err);}finally{b.disabled=false;}};d.addEventListener('close',()=>loadFeed());await load();}
 let headerNotifications, noticeValue = '', noticeRequest = 0;
 const noticeHost = $('#group-service-notice');
@@ -901,10 +966,11 @@ async function initialize(){
   if(error||!data?.user||data.user.is_anonymous||
      entry&&(entry.account!==data.user.id||session.error||session.data?.session?.user?.id!==entry.account)){gate();return;}
   user=data.user;void headerNotifications?.refresh();void refreshGroupNotice();
-  const match=location.hash.match(/^#room=([a-f0-9-]{36})$/);
-  roomId=match?.[1]||null;
+  const target=linkedRoom();
+  roomId=target;
   if(roomId)await reloadRooms();
-  render();if(roomId)await loadFeed();await showSharedInvitation();
+  if(ticket!==authEpoch)return;
+  render(!!target&&!roomId);if(roomId)await loadFeed();await showSharedInvitation();
  }catch(e){if(!lifetime.signal.aborted)gate(failure(e));}
  finally{markReady();}
 }
@@ -930,11 +996,12 @@ listen(window,'popstate',event=>{
   if(direction>0&&index<groupHistoryMaximum){history.forward();return;}
   replaceGroupRoute(location.href);
  }
- const match=location.hash.match(/^#room=([a-f0-9-]{36})$/),nextRoom=rooms.some(r=>r.id===match?.[1])?match[1]:null;
+ const target=linkedRoom(),nextRoom=rooms.some(r=>r.id===target)?target:null;
+ if(target&&!nextRoom)replaceGroupRoute(directoryPath());
  // Dismissing a dialog returns to the existing room and its focused opener.
  // Rebuilding that same feed would discard the live DOM and reading position.
- if(nextRoom===roomId)return;
- navigationRun++;roomId=nextRoom;date='';render();void loadFeed();void showSharedInvitation();
+ if(nextRoom===roomId&&(!target||nextRoom))return;
+ navigationRun++;roomId=nextRoom;date='';render(!!target&&!nextRoom);void loadFeed();void showSharedInvitation();
 });
 listen(document,'visibilitychange',()=>{
  if(!visible()||!user)return;
