@@ -170,7 +170,7 @@
 
   async function mount(element, options) {
     options = options || {};
-    const operation = begin(element), empty = {destroy: operation.destroy, focus: function () {}, showDay: function () {}};
+    const operation = begin(element), empty = {destroy: operation.destroy, focus: function () {}, showDay: function () {}, updateDays: function () {}};
     let L;
     try { L = await loadLeaflet(); }
     catch (error) { if (!operation.valid()) return empty; operation.destroy(); throw error; }
@@ -178,41 +178,89 @@
     let map;
     try { map = operation.initialize(L); }
     catch (error) { operation.destroy(); throw error; }
-    const days = Array.isArray(options.days) ? options.days.slice(0, 3) : [];
-    const markers = new Map(), dayPoints = [], dayLines = [];
-    let active = 0;
-    days.forEach(function (day, dayIndex) {
-      const stops = Array.isArray(day.stops) ? day.stops.slice(0, 24) : [];
-      const points = [], lines = []; let segment = [];
-      function finishSegment() {
-        if (segment.length > 1) lines.push(L.polyline(segment, {color: COLORS[dayIndex % COLORS.length], weight: 4, dashArray: '7 9', opacity: 0.9, interactive: false}).addTo(map));
-        segment = [];
-      }
-      stops.forEach(function (stop, stopIndex) {
-        const point = pointOf(stop);
-        if (!point) { finishSegment(); return; }
-        const latlng = [point.lat, point.lng]; points.push(latlng); segment.push(latlng);
-        const marker = L.marker(latlng, {
-          icon: pinIcon(L, stopIndex + 1, COLORS[dayIndex % COLORS.length]),
-          title: (stopIndex + 1) + '. ' + nameOf(stop), alt: nameOf(stop), keyboard: true
-        }).bindPopup(popupFor(stop, stopIndex)).addTo(map);
-        marker.on('click', function () {
-          if (!operation.valid()) return;
-          if (active !== dayIndex) showDay(dayIndex);
-          if (typeof options.onStopClick === 'function') options.onStopClick(dayIndex, stopIndex);
-        });
-        markers.set(dayIndex + ':' + stopIndex, {marker: marker, dayIndex: dayIndex, point: latlng});
-      });
-      finishSegment(); dayPoints.push(points); dayLines.push(lines);
-    });
-    function showDay(index) {
-      if (!operation.valid() || !Number.isInteger(index) || index < 0 || index >= days.length) return;
-      active = index;
+    const markers = new Map(), dayPoints = [], dayLines = [], dayGeometry = [];
+    let days = [], active = 0;
+    function styleMarker(entry) {
+      entry.marker.setOpacity(entry.dayIndex === active ? 1 : 0.3);
+      entry.marker.setZIndexOffset(entry.dayIndex === active ? 300 : 0);
+    }
+    function styleDays() {
       markers.forEach(function (entry) {
-        entry.marker.setOpacity(entry.dayIndex === active ? 1 : 0.3);
-        entry.marker.setZIndexOffset(entry.dayIndex === active ? 300 : 0);
+        styleMarker(entry);
       });
       dayLines.forEach(function (lines, lineIndex) { lines.forEach(function (line) { line.setStyle({opacity: lineIndex === active ? 0.9 : 0.2}); }); });
+    }
+    function updateDays(nextDays) {
+      if (!operation.valid()) return;
+      days = Array.isArray(nextDays) ? Array.from(nextDays.slice(0, 3)) : [];
+      const previousActive = active, retained = new Set();
+      active = Math.min(active, Math.max(0, days.length - 1));
+      days.forEach(function (day, dayIndex) {
+        const stops = day && Array.isArray(day.stops) ? Array.from(day.stops.slice(0, 24)) : [];
+        const points = [], segments = [], geometry = []; let segment = [];
+        function finishSegment() {
+          if (segment.length > 1) segments.push(segment);
+          segment = [];
+        }
+        stops.forEach(function (stop, stopIndex) {
+          const point = pointOf(stop);
+          if (!point) { geometry.push(null); finishSegment(); return; }
+          const latlng = [point.lat, point.lng], key = dayIndex + ':' + stopIndex;
+          geometry.push(latlng); points.push(latlng); segment.push(latlng); retained.add(key);
+          const name = nameOf(stop), title = (stopIndex + 1) + '. ' + name;
+          const contentKey = JSON.stringify([name, text(placeOf(stop).address, 200), searchUrl(stop)]);
+          let entry = markers.get(key);
+          if (entry) {
+            const moved = entry.point[0] !== point.lat || entry.point[1] !== point.lng;
+            if (moved || entry.contentKey !== contentKey) {
+              // An open popup can auto-pan when its position or content changes.
+              entry.marker.closePopup();
+              if (moved) entry.marker.setLatLng(latlng);
+              if (entry.contentKey !== contentKey) {
+                entry.marker.setPopupContent(popupFor(stop, stopIndex));
+                entry.marker.options.title = title; entry.marker.options.alt = name;
+                const icon = entry.marker.getElement();
+                if (icon) { icon.title = title; icon.setAttribute('aria-label', title); }
+              }
+              entry.point = latlng; entry.contentKey = contentKey;
+            }
+          } else {
+            const marker = L.marker(latlng, {
+              icon: pinIcon(L, stopIndex + 1, COLORS[dayIndex % COLORS.length]),
+              title: title, alt: name, keyboard: true
+            }).bindPopup(popupFor(stop, stopIndex)).addTo(map);
+            marker.on('click', function () {
+              if (!operation.valid()) return;
+              if (active !== dayIndex) showDay(dayIndex);
+              if (typeof options.onStopClick === 'function') options.onStopClick(dayIndex, stopIndex);
+            });
+            entry = {marker: marker, dayIndex: dayIndex, point: latlng, contentKey: contentKey};
+            markers.set(key, entry); styleMarker(entry);
+          }
+        });
+        finishSegment(); dayPoints[dayIndex] = points;
+        const geometryKey = JSON.stringify(geometry);
+        if (dayGeometry[dayIndex] !== geometryKey) {
+          (dayLines[dayIndex] || []).forEach(function (line) { line.remove(); });
+          dayLines[dayIndex] = segments.map(function (part) {
+            return L.polyline(part, {color: COLORS[dayIndex % COLORS.length], weight: 4, dashArray: '7 9', opacity: dayIndex === active ? 0.9 : 0.2, interactive: false}).addTo(map);
+          });
+          dayGeometry[dayIndex] = geometryKey;
+        }
+      });
+      markers.forEach(function (entry, key) {
+        if (!retained.has(key)) { entry.marker.remove(); entry.marker.off(); markers.delete(key); }
+      });
+      dayLines.slice(days.length).forEach(function (lines) { lines.forEach(function (line) { line.remove(); }); });
+      dayPoints.length = dayLines.length = dayGeometry.length = days.length;
+      if (active !== previousActive) styleDays();
+      if (!days.length) operation.message('코스를 만들면 지도에서 방문 순서를 볼 수 있어요.');
+      else operation.message(dayPoints[active].length ? '' : '이 날짜에는 위치가 확인된 장소가 없어요.');
+      // Keep the user's viewport. Only explicit showDay/focus actions move the map.
+    }
+    function showDay(index) {
+      if (!operation.valid() || !Number.isInteger(index) || index < 0 || index >= days.length) return;
+      active = index; styleDays();
       const points = dayPoints[active];
       if (!points.length) { map.setView(DEFAULT_CENTER, 7); operation.message('이 날짜에는 위치가 확인된 장소가 없어요.'); }
       else {
@@ -228,9 +276,10 @@
       if (active !== dayIndex) showDay(dayIndex);
       map.setView(entry.point, Math.min(17, Math.max(15, map.getZoom())), {animate: false}); entry.marker.openPopup();
     }
+    updateDays(options.days);
     if (days.length) showDay(Number.isInteger(options.activeDay) && days[options.activeDay] ? options.activeDay : 0);
     else operation.message('코스를 만들면 지도에서 방문 순서를 볼 수 있어요.');
-    return {destroy: operation.destroy, focus: focus, showDay: showDay};
+    return {destroy: operation.destroy, focus: focus, showDay: showDay, updateDays: updateDays};
   }
 
   async function pick(element, options) {

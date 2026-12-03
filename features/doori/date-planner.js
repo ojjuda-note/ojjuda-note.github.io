@@ -19,6 +19,7 @@
   let places = [], sourceWarnings = [], stayCoverage = '', dataPromise = null, loaded = false;
   let busy = false, saving = false, outdated = false, epoch = 0, mapController = null, pickerController = null;
   let returnPage = 'home', savedMessage = '', lastError = '', screenStamp = '';
+  const stayReplacements = new WeakMap();
   names.date = '오늘 뭐 할까?';
   paths.date = '<path d="M7 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm10 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM7 10v4a3 3 0 0 0 3 3h4M14 5h4m-2-2v4"/>';
 
@@ -119,13 +120,19 @@
     const d = new Date(day.date+'T12:00:00+09:00');
     return (i+1)+'일차 · '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric'}).format(d);
   }
-  function stopMarkup(stop,index,day) {
-    const kind = kindLabels[stop.kind] || '장소';
-    const route = index>0 ? maps.routeUrl([day.stops[index-1],stop],chosenCourse()?.transport||options.transport) : maps.searchUrl(stop);
+  function stopRoute(stop,index,day) {
+    return index>0 ? maps.routeUrl([day.stops[index-1],stop],chosenCourse()?.transport||options.transport) : maps.searchUrl(stop);
+  }
+  function travelText(stop,index,day) {
     const distance = index>0 && validPoint(stop) && validPoint(day.stops[index-1]) ? model.distanceKm(stop,day.stops[index-1]) : null;
     const travel = typeof stop.travelEstimateMinutes==='number' && stop.travelEstimateMinutes>0 ? ' · 이동 약 '+Math.round(stop.travelEstimateMinutes)+'분 예상' : '';
+    return (distance!==null?'직선 '+(distance<1?Math.round(distance*1000)+'m':distance.toFixed(1)+'km'):'위치 확인 필요')+travel;
+  }
+  function stopMarkup(stop,index,day) {
+    const kind = kindLabels[stop.kind] || '장소';
+    const route = stopRoute(stop,index,day);
     return '<li class="dc-stop" id="dc-stop-'+activeDay+'-'+index+'">'+
-      (index>0?'<div class="dc-between">'+(distance!==null?'직선 '+(distance<1?Math.round(distance*1000)+'m':distance.toFixed(1)+'km'):'위치 확인 필요')+travel+'</div>':'')+
+      (index>0?'<div class="dc-between">'+travelText(stop,index,day)+'</div>':'')+
       '<article><div class="dc-stop-rail"><span class="dc-stop-number"'+(stop.kind==='stay'?' data-stay="true"':'')+'>'+(index+1)+'</span><time>'+h(stop.time||'')+'</time></div>'+
       '<div class="dc-stop-copy"><div class="dc-stop-kind">'+h(slotLabels[stop.slot]||kind)+'<span>'+h(kind)+'</span></div>'+
       '<button type="button" class="dc-place-name" data-date-action="focus-stop" data-index="'+index+'">'+h(stop.name)+'</button>'+
@@ -135,7 +142,7 @@
       (stop.kind==='stay'?'<p class="dc-facts">숙박 후보 · 요금과 빈방은 예약처에서 확인해 주세요.</p>':'')+
       (stop.geoApprox?'<p class="dc-facts">대략적인 위치예요. 길찾기에서 입구를 확인해 주세요.</p>':'')+
       '<div class="dc-stop-links">'+link(route,index?'여기까지 길찾기':'지도에서 보기')+link(stop.website||stop.sourceUrl,stop.kind==='stay'?'숙소 정보':'안내 보기')+
-      buttonMarkup(stop.kind==='stay'?'find-stay':'replace-stop','다른 곳으로','data-index="'+index+'"','dc-text-button')+'</div></div></article></li>';
+      buttonMarkup('replace-stop','다른 곳으로','data-index="'+index+'"','dc-text-button')+'</div></div></article></li>';
   }
   function resultMarkup() {
     const course = chosenCourse();
@@ -191,6 +198,7 @@
       if(!currentContext(ctx,ticket)||!container.isConnected){controller?.destroy();return;}
       container.querySelector('.dc-map-loading')?.remove();
       mapController=controller;
+      if(chosenCourse()!==course)mapController?.updateDays(chosenCourse()?.days||[]);
     } catch {
       if(container.isConnected)container.innerHTML='<div class="dc-map-error"><strong>지도를 불러오지 못했어요.</strong><p>아래 장소의 길찾기는 계속 이용할 수 있어요.</p>'+buttonMarkup('retry-map','지도 다시 보기')+'</div>';
     }
@@ -254,63 +262,113 @@
       courses=[];outdated=false;lastError='현재 위치를 기준으로 코스를 만들 수 있어요.';paintPlanner(true);
     } catch(error) {if(currentContext(ctx,ticket))setStatus(error.code===1?'위치 권한이 없어요. 지역을 직접 골라도 코스를 만들 수 있어요.':'위치를 확인하지 못했어요. 지역을 직접 선택해 주세요.');}
   }
-  async function staySearch() {
-    options=readForm();const ctx=syncContext();
+  async function staySearch(replacement=null) {
+    if(replacement&&!replacementCurrent(replacement))return;
+    if(!replacement)options=readForm();
+    const ctx=syncContext();
     if(!canDismissSheet())return;
-    openSheet('함께 머물 곳','<div class="dc-stay-sheet" data-date-sheet="stays"><p role="status">주변 숙소 후보를 찾고 있어요.</p></div>');
+    openSheet(replacement?'이 숙소만 바꾸기':'함께 머물 곳','<div class="dc-stay-sheet" data-date-sheet="stays"><p role="status">주변 숙소 후보를 찾고 있어요.</p></div>');
     const panel=body.querySelector('[data-date-sheet="stays"]');
+    if(replacement)stayReplacements.set(panel,replacement);
     try {
-      await loadData();if(!storage.isCurrent(ctx)||!panel.isConnected)return;
-      const center=centerPoint();
-      const candidates=places.filter(p=>p.kind==='stay'&&validPoint(p)&&model.distanceKm(center,p)<=35)
+      await loadData();if(!storage.isCurrent(ctx)||!panel.isConnected||replacement&&!replacementCurrent(replacement))return;
+      const center=validPoint(replacement?.stop)?replacement.stop:centerPoint();
+      const candidates=places.filter(p=>p.kind==='stay'&&validPoint(p)&&model.distanceKm(center,p)<=35&&p.id!==replacement?.stop.id)
         .sort((a,b)=>model.distanceKm(center,a)-model.distanceKm(center,b)).slice(0,20);
       const query=[options.region,options.city,'숙소'].filter(Boolean).join(' ');
       panel.innerHTML='<p class="dc-note">'+h(stayCoverage||'위치가 확인된 일부 숙박 후보예요. 요금·빈방·체크인 시간은 예약처에서 확인해 주세요.')+'</p>'+
         '<div class="dc-two-buttons">'+link(maps.searchUrl(query),'지도에서 더 찾기','dc-secondary')+buttonMarkup('manual-stay','예약한 숙소 넣기')+'</div>'+
         (candidates.length?'<div class="dc-stay-list">'+candidates.map((p,i)=>'<article><div><span class="dc-stay-kind">'+h(stayTypes[p.stayType]||'숙소')+' · 직선 '+model.distanceKm(center,p).toFixed(1)+'km</span><h3>'+h(p.name)+'</h3><p>'+h(p.address||[p.region,p.city].filter(Boolean).join(' '))+'</p><div class="dc-stop-links">'+link(maps.searchUrl(p),'지도·예약 정보')+link(p.website||p.sourceUrl,'출처 보기')+'</div></div><button type="button" class="dc-secondary" data-stay-choice="'+i+'">선택</button></article>').join('')+'</div>':'<div class="dc-empty"><h3>이 주변은 숙소 자료를 준비 중이에요.</h3><p>지도에서 숙소를 찾은 뒤 이름과 위치를 넣어 주세요.</p></div>');
       for(const button of panel.querySelectorAll('[data-stay-choice]'))button.onclick=()=>{
-        if(!storage.isCurrent(ctx))return;
-        options.stay={...candidates[Number(button.dataset.stayChoice)],checkin:'15:00',checkout:'11:00'};
+        if(!storage.isCurrent(ctx)||!panel.isConnected)return;
+        const stay={...candidates[Number(button.dataset.stayChoice)],
+          checkin:replacement?.stop.checkin||replacement?.stop.checkIn||'15:00',
+          checkout:replacement?.stop.checkout||replacement?.stop.checkOut||'11:00'};
+        if(replacement){applyReplacement(replacement,stay,true);return;}
+        options.stay=stay;
         if(options.days===1)options.days=2;
         close();void generate(true);
       };
     } catch(error) {if(panel.isConnected)panel.innerHTML='<p>'+h(error.message)+'</p>'+buttonMarkup('manual-stay','숙소 직접 넣기');}
   }
-  async function manualStay() {
-    options=readForm();const ctx=syncContext();
+  async function manualStay(replacement=null) {
+    if(replacement&&!replacementCurrent(replacement))return;
+    if(!replacement)options=readForm();
+    const ctx=syncContext();
     if(!canDismissSheet())return;
     disposePicker();
-    const initial=options.stay;let point=validPoint(initial)?{lat:initial.lat,lng:initial.lng}:null;
-    openSheet('예약한 숙소 넣기','<form id="dooriDateStayForm" class="dc-stay-sheet" data-date-sheet="manual"><label for="dcStayName">숙소 이름</label><input id="dcStayName" name="name" maxlength="100" required value="'+h(initial?.name||'')+'" placeholder="예약한 숙소 이름">'+
+    const initial=replacement?.stop||options.stay;let point=validPoint(initial)?{lat:initial.lat,lng:initial.lng}:null;
+    openSheet(replacement?'이 숙소만 바꾸기':'예약한 숙소 넣기','<form id="dooriDateStayForm" class="dc-stay-sheet" data-date-sheet="manual"><label for="dcStayName">숙소 이름</label><input id="dcStayName" name="name" maxlength="100" required value="'+h(initial?.name||'')+'" placeholder="예약한 숙소 이름">'+
       '<label for="dcStayAddress">주소 (선택)</label><input id="dcStayAddress" name="address" maxlength="160" value="'+h(initial?.address||'')+'" placeholder="숙소 주소">'+
-      '<div class="dc-form-grid"><label>입실 가능 시간<input type="time" name="checkin" required value="'+h(initial?.checkin||'15:00')+'"></label><label>퇴실 예정 시간<input type="time" name="checkout" required value="'+h(initial?.checkout||'11:00')+'"></label></div>'+
+      '<div class="dc-form-grid"><label>입실 가능 시간<input type="time" name="checkin" required value="'+h(initial?.checkin||initial?.checkIn||'15:00')+'"></label><label>퇴실 예정 시간<input type="time" name="checkout" required value="'+h(initial?.checkout||initial?.checkOut||'11:00')+'"></label></div>'+
       '<p class="dc-note">예약한 숙소의 입실 시간과 퇴실 계획에 맞춰 바꿔 주세요.</p>'+
-      '<p class="dc-note">지도에서 숙소 위치를 눌러 주세요. 핀을 끌어 옮길 수 있어요.</p><div class="dc-map dc-picker" id="dooriDateStayMap"></div><p id="dcStayPoint" class="dc-note" role="status">'+(point?'숙소 위치를 선택했어요.':'아직 위치를 선택하지 않았어요.')+'</p><button type="submit" class="dc-primary">이 숙소로 코스 만들기</button></form>');
+      '<p class="dc-note">지도에서 숙소 위치를 눌러 주세요. 핀을 끌어 옮길 수 있어요.</p><div class="dc-map dc-picker" id="dooriDateStayMap"></div><p id="dcStayPoint" class="dc-note" role="status">'+(point?'숙소 위치를 선택했어요.':'아직 위치를 선택하지 않았어요.')+'</p><button type="submit" class="dc-primary">'+(replacement?'이 숙소만 바꾸기':'이 숙소로 코스 만들기')+'</button></form>');
     const form=body.querySelector('#dooriDateStayForm'),container=body.querySelector('#dooriDateStayMap');
     form.onsubmit=event=>{
-      event.preventDefault();if(!storage.isCurrent(ctx)||!form.isConnected)return;
+      event.preventDefault();if(!storage.isCurrent(ctx)||!form.isConnected||replacement&&!replacementCurrent(replacement))return;
       if(!point)return body.querySelector('#dcStayPoint').textContent='지도에서 숙소 위치를 먼저 눌러 주세요.';
       const values=Object.fromEntries(new FormData(form));
-      options.stay={id:initial?.id||'manual:'+crypto.randomUUID(),kind:'stay',name:values.name.trim(),address:values.address.trim(),...point,
-        checkin:values.checkin,checkout:values.checkout,region:options.region,city:options.city,geoApprox:false,sourceUrl:initial?.sourceUrl||'',summary:'직접 지정한 숙소',priceNote:'요금·빈방은 예약처 확인'};
-      if(!options.stay.name)return;
+      const samePlace=initial&&initial.name===values.name.trim()&&initial.lat===point.lat&&initial.lng===point.lng;
+      const stay={id:samePlace?initial.id:'manual:'+crypto.randomUUID(),kind:'stay',name:values.name.trim(),address:values.address.trim(),...point,
+        checkin:values.checkin,checkout:values.checkout,region:options.region,city:options.city,geoApprox:false,sourceUrl:samePlace?initial.sourceUrl||'':'',summary:'직접 지정한 숙소',priceNote:'요금·빈방은 예약처 확인'};
+      if(!stay.name)return;
+      if(replacement){applyReplacement(replacement,stay,true);return;}
+      options.stay=stay;
       if(options.days===1)options.days=2;
       disposePicker();close();void generate(true);
     };
     try {
-      const controller=await maps.pick(container,{center:centerPoint(),position:point,onChange:p=>{
+      const controller=await maps.pick(container,{center:validPoint(initial)?initial:centerPoint(),position:point,onChange:p=>{
         if(!form.isConnected||!storage.isCurrent(ctx))return;
         point=p;body.querySelector('#dcStayPoint').textContent='숙소 위치를 선택했어요. 예약 주소와 맞는지 확인해 주세요.';
       }});
       if(!form.isConnected||!storage.isCurrent(ctx))controller?.destroy();else pickerController=controller;
     } catch {if(container.isConnected)container.innerHTML='<p class="dc-map-error">지도를 불러오지 못했어요. 닫은 뒤 다시 시도해 주세요.</p>';}
   }
+  function replacementCurrent(replacement) {
+    return !busy&&!saving&&!outdated&&currentContext(replacement.context,replacement.ticket)&&
+      chosen===replacement.courseIndex&&activeDay===replacement.dayIndex&&chosenCourse()===replacement.course;
+  }
+  function refreshChangedStop(index) {
+    const course=chosenCourse(),day=course.days[activeDay],node=page.querySelector('#dc-stop-'+activeDay+'-'+index);
+    if(!node)return;
+    const top=node.getBoundingClientRect().top,hadFocus=node.contains(document.activeElement);
+    const template=document.createElement('template');template.innerHTML=stopMarkup(day.stops[index],index,day);
+    const replacement=template.content.firstElementChild;node.replaceWith(replacement);
+    const following=day.stops[index+1],followingNode=page.querySelector('#dc-stop-'+activeDay+'-'+(index+1));
+    if(following&&followingNode){
+      const travel=followingNode.querySelector('.dc-between');if(travel)travel.textContent=travelText(following,index+1,day);
+      const route=followingNode.querySelector('.dc-stop-links a');if(route)route.href=stopRoute(following,index+1,day);
+    }
+    const route=page.querySelector('.dc-map-caption a');
+    if(route)route.href=maps.routeUrl(day.stops,course.transport||options.transport);
+    const details=page.querySelector('.dc-result-notes');
+    if(details){
+      const notes=[...new Set([...sourceWarnings,...(course.warnings||[]),...(day.warnings||[])])];
+      let list=details.querySelector('ul');
+      if(notes.length){if(!list){list=document.createElement('ul');details.append(list);}list.innerHTML=notes.map(note=>'<li>'+h(note)+'</li>').join('');}
+      else list?.remove();
+    }
+    const saved=page.querySelector('#dooriDateSaved');if(saved)saved.textContent='';
+    mapController?.updateDays(course.days);
+    if(hadFocus)replacement.querySelector('[data-date-action="replace-stop"]')?.focus({preventScroll:true});
+    const delta=replacement.getBoundingClientRect().top-top;
+    if(Math.abs(delta)>1)window.scrollTo({top:window.scrollY+delta,left:window.scrollX,behavior:'auto'});
+  }
+  function applyReplacement(replacement,place=null,closeSheet=false) {
+    if(!replacementCurrent(replacement)){toast('코스가 바뀌었어요. 바꿀 장소를 다시 골라 주세요.');return false;}
+    const result=model.replaceStop(places,replacement.course,{dayIndex:replacement.dayIndex,stopIndex:replacement.stopIndex,options,...(place?{replacement:place}:{})});
+    if(!result.changed){toast(result.reason||'이 동선에 맞는 다른 장소가 아직 없어요.');return false;}
+    if(closeSheet)close();
+    courses[chosen]=result.course;savedMessage='';refreshChangedStop(replacement.stopIndex);
+    toast('이 장소만 바꿨어요.');return true;
+  }
   function replaceStop(index) {
-    if(busy||saving||page.querySelector('.dc-outdated'))return toast('먼저 바뀐 조건으로 코스를 다시 만들어 주세요.');
-    const result=model.replaceStop(places,chosenCourse(),{dayIndex:activeDay,stopIndex:index,options});
-    if(!result.changed)return toast(result.reason||'이 동선에 맞는 다른 장소가 아직 없어요.');
-    courses[chosen]=result.course;savedMessage='';paintPlanner(true);
-    page.querySelector('#dc-stop-'+activeDay+'-'+index)?.scrollIntoView({behavior:'smooth',block:'center'});
+    if(busy||saving||outdated)return toast('먼저 바뀐 조건으로 코스를 다시 만들어 주세요.');
+    const course=chosenCourse(),stop=course?.days?.[activeDay]?.stops?.[index];if(!stop)return;
+    const replacement={context:scope,ticket:epoch,course,courseIndex:chosen,dayIndex:activeDay,stopIndex:index,stop};
+    if(stop.kind==='stay'){void staySearch(replacement);return;}
+    applyReplacement(replacement);
   }
   async function savePlan() {
     if(busy||saving||!chosenCourse())return;
@@ -368,7 +426,7 @@
     else if(action==='focus-stop'){mapController?.focus(activeDay,index);page.querySelector('#dooriDateMap')?.scrollIntoView({behavior:'smooth',block:'center'});}
     else if(action==='retry-map'){disposeMap();void mountMap();}
     else if(action==='find-stay')void staySearch();
-    else if(action==='manual-stay')void manualStay();
+    else if(action==='manual-stay')void manualStay(stayReplacements.get(target.closest('[data-date-sheet]'))||null);
     else if(action==='remove-stay'){options=readForm();options.stay=null;courses=[];outdated=false;paintPlanner(true);}
     else if(action==='save')void savePlan();
     else if(action==='calendar-file')downloadCalendar();

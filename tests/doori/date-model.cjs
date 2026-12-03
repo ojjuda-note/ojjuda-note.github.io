@@ -135,12 +135,129 @@ test('a replacement preserves the input and other stops, and cannot repeat a cho
   const ids=result.course.days.flatMap(x=>x.stops.map(s=>s.id));
   assert.equal(ids.length,new Set(ids).size);
   assert.deepEqual(result.course.days[0].stops.slice(1).map(x=>x.id),course.days[0].stops.slice(1).map(x=>x.id));
+  assert.deepEqual(result.course.days.map(d=>({date:d.date,stops:d.stops.map(s=>({time:s.time,duration:s.duration,slot:s.slot}))})),
+    course.days.map(d=>({date:d.date,stops:d.stops.map(s=>({time:s.time,duration:s.duration,slot:s.slot}))})));
 });
 
 test('replacement reports a real empty result without changing the original course',()=>{
   const p=M.normalizeData({restaurants:[restaurant('one')]},{}),course=M.createCourses(p,options)[0];
   const result=M.replaceStop(p,course,{dayIndex:0,stopIndex:0,options});
   assert.equal(result.changed,false);assert.equal(result.course,course);assert.match(result.reason,/다른 장소/);
+});
+
+function fixedStop(id,kind,time,duration,lat=37.57,lng=126.98,extra={}) {
+  return {id,name:id,kind,region:'서울',city:'종로구',lat,lng,time,duration,
+    slot:kind==='stay'?'stay':kind==='cafe'?'cafe':kind==='event'?'visit':'lunch',
+    timeIsPlanned:true,durationIsPlanned:true,travelDistanceKm:0,travelEstimateMinutes:0,travelIsEstimate:true,...extra};
+}
+function fixedCourse(stops,otherDays=[]) {
+  return {id:'test',title:'고정 코스',anchor:{lat:37.57,lng:126.98},transport:'walk',warnings:[],
+    days:[{date:day,origin:null,stops,warnings:[],travelDistanceKm:0},...otherDays]};
+}
+const fixedSchedule=course=>course.days.map(d=>({date:d.date,stops:d.stops.map(s=>({time:s.time,duration:s.duration,slot:s.slot}))}));
+const withoutTravel=stop=>Object.fromEntries(Object.entries(stop).filter(([key])=>!key.startsWith('travel')));
+
+test('a farther replacement is rejected instead of pushing the selected and following visits later',()=>{
+  const course=fixedCourse([
+    fixedStop('lunch','food','12:00',60),fixedStop('coffee','cafe','13:05',45,37.571),fixedStop('later','food','14:00',60,37.572)
+  ]),before=JSON.stringify(course);
+  const far=fixedStop('too-far','cafe','00:00',999,37.58);
+  const result=M.replaceStop([far],course,{dayIndex:0,stopIndex:1,options,replacement:far});
+  assert.equal(result.changed,false);
+  assert.equal(result.course,course);assert.equal(JSON.stringify(course),before);assert.match(result.reason,/방문시간/);
+  const automatic=M.replaceStop([far],course,{dayIndex:0,stopIndex:1,options});
+  assert.equal(automatic.changed,false);assert.equal(automatic.course,course);
+});
+
+test('one explicit place changes while every scheduled time, duration, order and other place remains fixed',()=>{
+  const course=fixedCourse([
+    fixedStop('lunch','food','12:00',60),fixedStop('coffee','cafe','13:10',45,37.571),
+    fixedStop('later','food','14:10',60,37.572),fixedStop('last','food','18:00',60,37.573)
+  ]),before=JSON.stringify(course);
+  const close=fixedStop('new-coffee','cafe','23:00',999,37.5715);
+  const result=M.replaceStop([],course,{dayIndex:0,stopIndex:1,options,replacement:close});
+  assert.equal(result.changed,true);assert.equal(JSON.stringify(course),before);
+  assert.deepEqual(fixedSchedule(result.course),fixedSchedule(course));
+  assert.equal(result.course.days[0].stops[1].id,'new-coffee');
+  for(const index of [0,2,3])assert.deepEqual(withoutTravel(result.course.days[0].stops[index]),withoutTravel(course.days[0].stops[index]));
+  assert.equal(result.course.days[0].stops[0],course.days[0].stops[0]);
+  assert.equal(result.course.days[0].stops[3],course.days[0].stops[3]);
+  assert.equal(result.course.days[0].stops[2].travelEstimateMinutes,5);
+});
+
+test('explicit alternatives cannot steal another stop or disregard an event opening window',()=>{
+  const first=fixedStop('meal','food','12:00',60),existing=fixedStop('other-meal','food','18:00',60);
+  const course=fixedCourse([first,existing]);
+  assert.equal(M.replaceStop([],course,{dayIndex:0,stopIndex:0,options,replacement:existing}).changed,false);
+  const oldEvent=fixedStop('old-event','event','14:00',90,37.57,126.98,{start:day,end:day});
+  const eventCourse=fixedCourse([oldEvent]);
+  const laterEvent={...oldEvent,id:'evening',name:'저녁 행사',scheduleNote:'17:00~22:00'};
+  const result=M.replaceStop([],eventCourse,{dayIndex:0,stopIndex:0,options,replacement:laterEvent});
+  assert.equal(result.changed,false);assert.equal(result.course,eventCourse);
+  assert.equal(M.replaceStop([],course,{dayIndex:0,stopIndex:0,options,replacement:{...first,id:'bad',lat:null}}).changed,false);
+});
+
+test('automatic replacement skips an incompatible opening window and uses a candidate that fits the fixed slot',()=>{
+  const visit=fixedStop('old','event','14:00',90,37.57,126.98,{start:day,end:day});
+  const course=fixedCourse([visit]);
+  const tooLate={...visit,id:'too-late',name:'늦게 여는 행사',scheduleNote:'17:00~22:00'};
+  const valid={...visit,id:'available',name:'낮 행사',scheduleNote:'10:00~18:00'};
+  const result=M.replaceStop([tooLate,valid],course,{dayIndex:0,stopIndex:0,options});
+  assert.equal(result.changed,true);assert.equal(result.course.days[0].stops[0].id,'available');
+  assert.deepEqual(fixedSchedule(result.course),fixedSchedule(course));
+});
+
+function overnightFixture() {
+  const hotel=fixedStop('hotel-a','stay','19:00',0,37.57,126.98,{checkin:'15:00',checkout:'11:00'});
+  const course=fixedCourse([fixedStop('meal-1','food','12:00',60),hotel],[
+    {date:'2026-12-04',origin:{...hotel},stops:[fixedStop('meal-2','food','12:30',60,37.572),{...hotel}],warnings:[],travelDistanceKm:0},
+    {date:'2026-12-05',origin:{...hotel},stops:[fixedStop('meal-3','food','12:30',60,37.573)],warnings:[],travelDistanceKm:0}
+  ]);
+  return {hotel,course,opts:{...options,days:3,stay:hotel}};
+}
+
+test('replacing one overnight stay updates only that night and the linked next-day departure leg',()=>{
+  const {hotel,course,opts}=overnightFixture(),before=JSON.stringify(course),beforeOptions=JSON.stringify(opts);
+  const replacement={...hotel,id:'hotel-b',name:'다른 숙소',lat:37.571,checkin:'18:00',checkout:'11:00'};
+  const result=M.replaceStop([],course,{dayIndex:0,stopIndex:1,options:opts,replacement});
+  assert.equal(result.changed,true);assert.equal(JSON.stringify(course),before);assert.equal(JSON.stringify(opts),beforeOptions);
+  assert.deepEqual(fixedSchedule(result.course),fixedSchedule(course));
+  assert.equal(result.course.days[0].stops[1].id,'hotel-b');
+  assert.equal(result.course.days[1].origin.id,'hotel-b');
+  assert.deepEqual(withoutTravel(result.course.days[1].stops[0]),withoutTravel(course.days[1].stops[0]));
+  assert.equal(result.course.days[1].stops[0].travelEstimateMinutes,5);
+  assert.equal(result.course.days[1].stops[1],course.days[1].stops[1]);
+  assert.equal(result.course.days[1].stops[1].id,'hotel-a');
+  assert.equal(result.course.days[2],course.days[2]);
+  assert.equal(result.course.days[2].origin.id,'hotel-a');
+});
+
+test('a new hotel cannot shift check-in or the next morning to make itself fit',()=>{
+  const {hotel,course,opts}=overnightFixture();
+  for(const change of [{checkin:'20:00'},{checkout:'13:00'},{lat:37.63}]) {
+    const result=M.replaceStop([],course,{dayIndex:0,stopIndex:1,options:opts,replacement:{...hotel,id:'hotel-b',name:'다른 숙소',...change}});
+    assert.equal(result.changed,false);assert.equal(result.course,course);assert.ok(result.reason);
+  }
+  const tight={...course,days:course.days.map((d,index)=>index===1?{...d,stops:[{...d.stops[0],time:'12:05'},...d.stops.slice(1)]}:d)};
+  const result=M.replaceStop([],tight,{dayIndex:0,stopIndex:1,options:opts,replacement:{...hotel,id:'hotel-b',name:'다른 숙소',lat:37.565}});
+  assert.equal(result.changed,false);assert.equal(result.course,tight);assert.match(result.reason,/다음 날/);
+});
+
+test('a hotel swap leaves an independently chosen next-day origin and every later night untouched',()=>{
+  const {hotel,course,opts}=overnightFixture();
+  course.days[1].origin={id:'station',name:'만날 역',kind:'meeting',lat:37.573,lng:126.98};
+  const replacement={...hotel,id:'hotel-b',name:'다른 숙소',lat:37.571,checkout:'23:00'};
+  const result=M.replaceStop([],course,{dayIndex:0,stopIndex:1,options:opts,replacement});
+  assert.equal(result.changed,true);assert.equal(result.course.days[1],course.days[1]);assert.equal(result.course.days[2],course.days[2]);
+});
+
+test('a later place replacement cannot move an already fixed hotel departure earlier',()=>{
+  const {hotel,course,opts}=overnightFixture();
+  const result=M.replaceStop([],course,{dayIndex:0,stopIndex:1,options:opts,replacement:{...hotel,id:'hotel-b',name:'다른 숙소',lat:37.571,checkout:'12:20'}});
+  assert.equal(result.changed,true);assert.equal(result.course.days[1].origin.departureTime,'12:20');
+  const farMeal={...course.days[1].stops[0],id:'far-meal',name:'조금 먼 식당',lat:37.582};
+  const second=M.replaceStop([],result.course,{dayIndex:1,stopIndex:0,options:opts,replacement:farMeal});
+  assert.equal(second.changed,false);assert.equal(second.course,result.course);
 });
 
 test('production data supports a coordinate-backed Korean course without duplicate stops',()=>{
