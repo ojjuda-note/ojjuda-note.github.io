@@ -67,6 +67,14 @@ button,input,select,textarea{font-family:inherit}button,a{-webkit-tap-highlight-
 .world-redesign .brand .beta:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
 .world-redesign .side>.brand{width:auto;min-width:max-content}
 .world-redesign .topbar{flex-wrap:nowrap;gap:8px}
+@media (min-width:900px) and (max-width:1150px) {
+  .world-redesign .side { justify-content:flex-start; gap:12px; padding-inline:16px; }
+  .world-redesign .sidenav { gap:2px; }
+  .world-redesign .sidenav .navbtn { min-width:0; gap:5px; padding-inline:10px; }
+  .world-redesign .side .world-header-spacer { display:none; }
+  .world-redesign .col>.topbar { right:16px; }
+}
+
 @media(max-width:380px){
  .world-redesign .topbar{padding-inline:12px;gap:4px}
  .world-redesign .brand,.world-redesign .nn-top-actions{gap:4px}
@@ -97,6 +105,7 @@ button,input,select,textarea{font-family:inherit}button,a{-webkit-tap-highlight-
 
 .agit-invite-options { display:grid; gap:10px; margin-top:16px; }
 .agit-invite-options .btn { min-height:44px; }
+:root .ojjuda-service-balance .cz i { font-size:11px; }
 :root .topbar.ojjuda-service-header .nn-bell,
 :root .topbar.ojjuda-service-header .ojjuda-service-beta { min-width:44px; min-height:44px; }
 .agit-hero .agit-my-groups { min-height:44px; margin-top:8px; }

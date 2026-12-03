@@ -152,11 +152,17 @@ async function fits(page, label, selectors = []) {
 async function mainInvitation(page, service, label, share = true) {
   const names = { agit: '아지트', arcade: '오락실', park: '공원', pajang: '파장' };
   const paths = { agit: '/world.html?tab=hub', arcade: '/world.html?tab=arcade', park: '/park/', pajang: '/features/pajang/' };
-  const button = page.locator('.ojjuda-service-actions [data-share-page]:visible');
+  const memberOptions = service === 'agit' && await page.evaluate(() => !!entryFixture.session);
+  const button = page.locator('.ojjuda-service-actions .ojjuda-service-invite:visible');
   assert.equal(await button.count(), 1, `${label}: exactly one visible main invitation`);
-  assert.equal(await button.getAttribute('data-share-page'), service, `${label}: invitation matches the current service`);
-  assert.equal(await button.innerText(), '초대', `${label}: invitation keeps its visible text`);
-  assert.equal(await button.getAttribute('aria-label'), names[service] + ' 초대 링크 공유');
+  if (memberOptions) {
+    assert.equal(await button.getAttribute('aria-label'), '친구 초대');
+    assert.equal(await button.getAttribute('aria-haspopup'), 'dialog');
+  } else {
+    assert.equal(await button.getAttribute('data-share-page'), service, `${label}: invitation matches the current service`);
+    assert.equal(await button.innerText(), '초대');
+    assert.equal(await button.getAttribute('aria-label'), names[service] + ' 초대 링크 공유');
+  }
   const layout = await button.evaluate(invite => {
     const rect = node => { const { left, right, top, bottom, width, height } = node.getBoundingClientRect(); return { left, right, top, bottom, width, height }; };
     const visible = node => node && node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden';
@@ -164,7 +170,7 @@ async function mainInvitation(page, service, label, share = true) {
     const brands = [...document.querySelectorAll('.ojjuda-service-brand')].filter(visible);
     const controls = [invite, actions.querySelector('[data-notifications-open]'), actions.querySelector('.ojjuda-service-balance')];
     const navigation = [...document.querySelectorAll('.sidenav,.station-nav')].filter(visible);
-    const label = [...invite.querySelectorAll('span')].find(node => node.textContent.trim() === '초대') || invite;
+    const label = invite.querySelector('span') || invite;
     const range = document.createRange(); range.selectNodeContents(label);
     const text = range.getBoundingClientRect();
     return { width: innerWidth, scrollWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
@@ -188,6 +194,12 @@ async function mainInvitation(page, service, label, share = true) {
     assert.equal(await page.evaluate(() => window.OjjudaInvite?.ready()), true, `${label}: invitation account is ready`);
     const before = await page.evaluate(() => entryFixture.shares.length);
     await button.click();
+    if (memberOptions) {
+      const options = page.getByRole('dialog', { name: '친구 초대' });
+      await options.getByRole('button', { name: '닉네임으로 친구 신청' }).waitFor();
+      await options.getByRole('button', { name: '아지트 링크 공유' }).click();
+      if (await options.isVisible()) await options.getByRole('button', { name: '닫기' }).click();
+    }
     await page.waitForFunction(count => entryFixture.shares.length === count + 1, before);
     const payload = await page.evaluate(() => entryFixture.shares.at(-1));
     const sender = await page.evaluate(() => entryFixture.session?.user?.id || null);
@@ -242,7 +254,7 @@ async function openSpace(page, space) {
     await page.clock.setFixedTime(new Date('2026-11-19T03:00:00+09:00'));
 
     for (const space of spaces) {
-      for (const width of [320, 390, 750, 1080, 1280]) {
+      for (const width of (space.id === 'agit' ? [320, 390, 750, 899, 900, 1080, 1280] : [320, 390, 750, 1080, 1280])) {
         checkpoint = `${space.id}-guest-${width}`;
         await page.setViewportSize({ width, height: width === 750 ? 750 : 844 });
         const surface = await openSpace(page, space);
