@@ -183,8 +183,13 @@ poll = function() {
   const work = {identity:dooriSharedSession?.instance,promise:null};
   dooriSharedPoll = work;
   work.promise = (async () => {
+    const restoring = !dooriSharedReady;
     await dooriAccountReady();
     work.identity = dooriSharedSession?.instance;
+    if (!dooriSharedSession) {
+      if (restoring && !remote.user) render();
+      return;
+    }
     await dooriLegacyPoll();
   })().catch(() => { if (!remote.user) render(); })
     .finally(() => {

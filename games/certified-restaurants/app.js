@@ -22,7 +22,7 @@
   const canComment = memberComments && entryParams.get('can-comment') === '1';
   const memberRecommendations = embedded && entryParams.get('member-recommendations') === '1' && window.parent !== window;
   const recommendationRequests = new Map();
-  let recommendationSequence = 0, recommendationLoad = 0;
+  let recommendationSequence = 0, recommendationLoad = 0, recommendationPending = memberRecommendations;
   const ratingCache = new Map(), ratingRequests = new Map(), ratingVersions = new Map(), ratingLoads = new Map();
   let ratingSequence = 0, ratingEditor = null, ratingEpoch = 0, sortRequest = 0;
   const commentRequests = new Map();
@@ -197,6 +197,8 @@
   async function loadRecommendations() {
     if (!memberRecommendations) return;
     const request = ++recommendationLoad;
+    recommendationPending = true;
+    renderSearchMatch();
     cancelRecommendationRequests();
     try {
       const items = [], seen = new Set();
@@ -211,12 +213,14 @@
         offset += page.rows.length;
       }
       new Set([...state.recommended, ...items].map(item => item.id)).forEach(id => { ratingVersions.set(id, (ratingVersions.get(id) || 0) + 1); ratingCache.delete(id); ratingLoads.delete(id); });
+      recommendationPending = false;
       state.recommended = items; combineRestaurantSources();
       $('recommendations-error').hidden = true; render(false);
     } catch {
       if (request !== recommendationLoad) return;
-      state.recommended = []; combineRestaurantSources(); render(false);
-      $('recommendations-error').hidden = false;
+      recommendationPending = false;
+      state.recommended = []; combineRestaurantSources();
+      $('recommendations-error').hidden = false; render(false);
     }
   }
   function distanceKm(item) {
@@ -333,6 +337,26 @@
     $('result-coverage').title = state.view === 'map' ? '위치 확인 ' + located + '곳 중 지도 ' + mapped + '곳 표시' : '위치가 확인되어 지도에 표시할 수 있는 식당 ' + located + '곳';
     $('result-coverage').hidden = false;
   }
+  function renderSearchMatch() {
+    const preview = $('search-match');
+    preview.hidden = state.loading || state.loadError || state.view !== 'map' || !state.query.trim() || state.query !== $('search').value;
+    if (preview.hidden) return;
+    const first = state.visible[0];
+    const open = $('search-match-open'), list = $('search-match-list');
+    open.hidden = !first;
+    open.dataset.id = first?.id || '';
+    $('search-match-name').textContent = first?.name || '';
+    const empty = $('search-match-empty');
+    empty.hidden = !!first;
+    if (!first) {
+      const includeRecommendations = memberRecommendations && (!state.guide || state.guide === 'recommended');
+      empty.textContent = includeRecommendations && recommendationPending ? '회원 추천맛집을 확인하고 있어요.'
+        : includeRecommendations && !$('recommendations-error').hidden ? '추천맛집 연결을 확인해 주세요.'
+        : '검색 조건에 맞는 맛집이 없어요.';
+    }
+    list.hidden = state.visible.length < 2;
+    if (!list.hidden) list.textContent = '전체 ' + state.visible.length + '곳 목록 보기';
+  }
   function renderCards(append = false) {
     const container = $('cards');
     if (!append) { container.replaceChildren(); state.renderedCount = 0; }
@@ -400,7 +424,7 @@
     const locatedCount = state.visible.filter(hasCoordinates).length;
     if (state.position) setLocationStatus(locatedCount ? state.sort === 'distance' ? '가까운 순 · 거리 미확인 식당은 뒤에 표시' : '내 위치와의 직선거리를 함께 표시해요.' : '이 조건의 식당은 거리 정보가 없어 맛집 목록으로 표시해요.', false, true);
     if (mobile.matches && !state.visible.some(hasCoordinates)) setView('list');
-    syncPressed(); renderCollections(); renderCards(); syncMap(fit);
+    syncPressed(); renderSearchMatch(); renderCollections(); renderCards(); syncMap(fit);
     if (state.sortBusy) void finishPopularitySort(request, [...state.visible], fit);
   }
   function pinIcon(number, selected, recommended = false) {
@@ -615,6 +639,7 @@
   }
   function setView(view, persist = false) {
     state.view = view; $('workspace').dataset.view = view;
+    renderSearchMatch();
     if (view === 'list' && backgroundLayer) backgroundLayer.remove();
     $('show-map').setAttribute('aria-pressed', String(view === 'map')); $('show-list').setAttribute('aria-pressed', String(view === 'list'));
     if (persist) { try { localStorage.setItem(VIEW_KEY, view); } catch {} }
@@ -1145,6 +1170,11 @@
     ratingEpoch++; sortRequest++;
     recommendationLoad++; cancelRecommendationRequests();
     state.recommended = []; state.restaurants = state.certified;
+    if (memberRecommendations) {
+      $('search-match').hidden = true;
+      $('search-match-name').textContent = '';
+      $('search-match-open').dataset.id = '';
+    }
     document.querySelectorAll('[data-kind="recommended"]').forEach(node => node.remove());
     markers.forEach((marker, id) => { if (id.startsWith('recommended-')) { marker.remove(); markers.delete(id); } });
     ratingRequests.forEach(pending => { clearTimeout(pending.timer); pending.reject(new Error('화면을 닫았어요.')); });
@@ -1176,7 +1206,19 @@
   }
   document.querySelector('.skip-link').addEventListener('click', () => setView('list', true));
   $('search-form').addEventListener('submit', event => { event.preventDefault(); clearTimeout(searchTimer); state.query = $('search').value; render(true); });
-  $('search').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { state.query = $('search').value; render(true); }, 130); });
+  const search = $('search');
+  const queueSearch = event => {
+    clearTimeout(searchTimer);
+    if (search.value !== state.query) $('search-match').hidden = true;
+    if (!event.isComposing) searchTimer = setTimeout(() => { state.query = search.value; render(true); }, 130);
+  };
+  search.addEventListener('input', queueSearch);
+  search.addEventListener('compositionend', queueSearch);
+  $('search-match-open').addEventListener('click', event => selectRestaurant(event.currentTarget.dataset.id, true));
+  $('search-match-list').addEventListener('click', () => {
+    setView('list', true);
+    $('cards').querySelector('.card-main')?.focus();
+  });
   $('region').addEventListener('change', () => { state.region = $('region').value; render(true); });
   $('sort-order').addEventListener('change', () => {
     const sort = $('sort-order').value;

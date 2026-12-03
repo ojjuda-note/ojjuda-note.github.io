@@ -52,14 +52,17 @@
     setItem(name, value) { progress.set(name, String(value)); },
     removeItem(name) { progress.delete(name); }
   };
-  async function standalone() {
+  async function standalone(onIdentity) {
     let guest = true;
     isGuest = () => guest;
     try {
       const client = await window.OjjudaGetClient();
       const session = await client.auth.getSession();
-      const identify = value => { guest = !value?.user?.id || value.user.is_anonymous === true; };
-      identify(session.data?.session);
+      const identify = value => {
+        guest = !value?.user?.id || value.user.is_anonymous === true;
+        onIdentity?.(guest);
+      };
+      if (!session.error) identify(session.data?.session);
       client.auth.onAuthStateChange((_event, value) => identify(value));
     } catch { /* Offline play uses a fresh guest trial. */ }
     return canPlay();

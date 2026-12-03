@@ -316,6 +316,28 @@ test('festival, sports and performance top-level chips filter events and retain 
 });
 
 
+test('map search opens its first filtered result above the map and preserves its keyboard return target', async t => {
+  const f = await fixture(t, { query: '?sort=name&q=축제' });
+  const preview = f.$('#search-match'), open = f.$('#search-match-open');
+  assert.equal(preview.hidden, false);
+  assert.ok(preview.compareDocumentPosition(f.$('#workspace')) & f.window.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.equal(open.dataset.openEvent, f.order()[0]);
+  assert.equal(f.$('#search-match-name').textContent, f.$('#event-list .card-title').textContent);
+  open.focus(); open.click();
+  assert.equal(f.$('#detail-title').textContent, f.$('#search-match-name').textContent);
+  f.click('[data-action="close-event"]');
+  assert.equal(f.window.document.activeElement, open);
+  f.click('#search-match-list');
+  assert.equal(preview.hidden, true);
+  assert.equal(f.window.document.activeElement, f.$('#event-list [data-open-event]'));
+  f.click('#view-map');
+  f.change('#region', '부산');
+  assert.equal(f.$('#search-match-empty').hidden, false);
+  assert.equal(open.hidden, true);
+  f.click('#reset');
+  assert.equal(preview.hidden, true);
+});
+
 test('embedded event details keep the arcade as the previous history entry', async t => {
   for (const embedded of [true, false]) {
     const f = await fixture(t, { embedded });
