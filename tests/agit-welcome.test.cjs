@@ -31,6 +31,7 @@ const welcomeSource = fs.readFileSync(path.join(__dirname, '../features/home/agi
 function welcomeFixture(t, navigator = {}) {
   let now = Date.parse('2026-11-19T00:00:00Z'), timerId = 0;
   const timers = new Map(), storage = new Map(), classes = new Set(), attached = new Set();
+  const windowListeners = new Map();
   const shown = [], settings = {};
   class ClockDate extends Date {
     constructor(...args) { super(...(args.length ? args : [now])); }
@@ -56,6 +57,13 @@ function welcomeFixture(t, navigator = {}) {
   const scope = vm.createContext({
     Date: ClockDate,
     navigator,
+    addEventListener(type, callback) {
+      if (!windowListeners.has(type)) windowListeners.set(type, []);
+      windowListeners.get(type).push(callback);
+    },
+    dispatchEvent(event) {
+      for (const callback of windowListeners.get(event.type) || []) callback(event);
+    },
     document: {
       hidden: false,
       documentElement: { classList: { contains: name => classes.has(name) } },
@@ -127,6 +135,86 @@ test('signed-out standalone Agit still shows its public invitation', async t => 
   f.enter(false);
   await f.advance(2000);
   assert.equal(f.shown.length, 1, 'public invitation is preserved for guests');
+});
+
+for (const type of ['new_record', 'rank_overtaken']) {
+  test(`Play entry keeps a saved ${type} event without showing a game greeting or loading rankings`, async t => {
+    const f = welcomeFixture(t);
+    f.scope.OjjudaPlayScope = { active: true };
+    const event = { id: type + ':matgo:2026-11-19', type, game: 'matgo', day: '2026-11-19' };
+    f.settings.agitWelcome = hello.cleanState({
+      pending: [event], championMonth: '2026-11', champions: { matgo: { score: 100 } }
+    });
+    const calls = [];
+    f.enter(true, { client: { async rpc(name) { calls.push(name); return { data: null, error: null }; } } });
+    await f.advance(2000);
+    assert.equal(f.shown.length, 1, 'the normal community greeting still opens');
+    assert.equal(f.shown[0].querySelector('.agit-welcome-next').textContent, '공원 산책하기 ↗');
+    assert.doesNotMatch(f.shown[0].querySelector('#agit-welcome-title').textContent, /순위|기록/);
+    assert.deepEqual(calls, ['get_my_member_identity']);
+    assert.equal(f.settings.agitWelcome.pending[0].id, event.id, 'Play does not discard ordinary web game history');
+    assert.equal(f.settings.agitWelcome.consumed.includes(event.id), false);
+  });
+}
+
+test('Play popup previews cannot reopen game greetings while community previews remain usable', t => {
+  const f = welcomeFixture(t);
+  f.scope.document.documentElement.dataset = { playStoreAgit: 'true' };
+  assert.equal(f.api.preview('rank_overtaken-1'), false);
+  assert.equal(f.api.preview('new_record-1'), false);
+  assert.equal(f.shown.length, 0);
+  assert.equal(f.api.preview('first-1'), true);
+  assert.equal(f.shown.length, 1);
+});
+
+test('restoring an open web game greeting into Play closes it without closing a community greeting', t => {
+  const f = welcomeFixture(t);
+  assert.equal(f.api.preview('rank_overtaken-1'), true);
+  f.scope.OjjudaPlayScope = { active: true };
+  f.scope.dispatchEvent({ type: 'pageshow' });
+  assert.equal(f.api.isOpen(), false);
+  assert.equal(f.shown[0].open, false);
+  assert.equal(f.api.preview('first-1'), true);
+  f.scope.dispatchEvent({ type: 'pageshow' });
+  assert.equal(f.api.isOpen(), true);
+});
+
+test('a welcome ranking response received after entering Play preserves existing game history', async t => {
+  const f = welcomeFixture(t);
+  f.settings.agitWelcome = hello.cleanState({ championMonth: '2026-11', champions: { matgo: { score: 100 } } });
+  let finishRanking;
+  f.enter(true, { client: { rpc(name) {
+    if (name === 'get_my_member_identity') return Promise.resolve({ data: null, error: null });
+    assert.equal(name, 'community_game_monthly_leaders');
+    return new Promise(resolve => { finishRanking = resolve; });
+  } } });
+  await f.advance(1);
+  assert.equal(typeof finishRanking, 'function');
+  f.scope.OjjudaPlayScope = { active: true };
+  finishRanking({ data: { matgo: { score: 101, me: false } }, error: null });
+  await f.advance(2000);
+  assert.equal(f.settings.agitWelcome.champions.matgo.score, 100);
+  assert.equal(f.settings.agitWelcome.pending.length, 0);
+  assert.equal(f.shown[0].querySelector('.agit-welcome-next').textContent, '공원 산책하기 ↗');
+});
+
+test('game-record responses received after entering Play cannot add or consume game history', async t => {
+  const f = welcomeFixture(t);
+  f.scope.matchMedia = query => ({ matches: query === '(display-mode: standalone)' });
+  f.settings.agitWelcome = hello.cleanState({
+    recordMonth: '2026-11', records: { matgo: { score: 100 } },
+    championMonth: '2026-11', champions: { matgo: { score: 100 } }
+  });
+  const responses = new Map();
+  f.enter(true, { client: { rpc(name) { return new Promise(resolve => { responses.set(name, resolve); }); } } });
+  f.scope.dispatchEvent({ type: 'ojjuda:game-record-saved', detail: { game: 'matgo', owner: 'member-a' } });
+  f.scope.OjjudaPlayScope = { active: true };
+  responses.get('community_game_monthly_ranking')({ data: [{ score: 101, me: true }], error: null });
+  responses.get('community_game_monthly_leaders')({ data: { matgo: { score: 102, me: false } }, error: null });
+  await f.advance(1);
+  assert.equal(f.settings.agitWelcome.champions.matgo.score, 100);
+  assert.equal(f.settings.agitWelcome.records.matgo.score, 100);
+  assert.equal(f.settings.agitWelcome.pending.length, 0);
 });
 
 for (const member of [false, true]) {
