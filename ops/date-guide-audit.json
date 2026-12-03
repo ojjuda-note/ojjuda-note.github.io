@@ -6543,6 +6543,19 @@
         "baselinePlacesUnchanged": 677,
         "note": "신규 묶음끼리 및 기존 장소·맛집·축제 행사장명·산책·드라이브 경유지를 독립 대조함. KTO24곳 및 열린관광2곳의 좌표 근거와 예약·이용 조건을 대조함."
       }
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "official-place-photo-coverage",
+      "scope": "기존 데이트 장소와 드라이브 경유지 실사진 보강",
+      "source": "한국관광공사 관광콘텐츠랩 공개 장소 상세 및 사진별 이용조건",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearch",
+      "newlyPhotographed": 685,
+      "visibleWithPhotosBefore": 119,
+      "visibleWithPhotosAfter": 804,
+      "visibleTotal": 918,
+      "regionsWithPhotos": 17,
+      "verification": "장소 ID·지점 대조, 사진별 공공누리 제1·3유형 확인, 원본 이미지 응답 검증. 장소별 사진에 실제 출처와 이용조건을 기록함."
     }
   ],
   "priorityRechecks": [

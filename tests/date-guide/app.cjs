@@ -236,11 +236,11 @@ test('place photos retain attribution, enlarge, cycle by keyboard and return to 
   assert.equal(thumb.src,photo(1).thumbnailUrl);assert.equal(thumb.getAttribute('loading'),'lazy');
   assert.match(h.$('[data-card="cafe-near"] figcaption').textContent,/테스트 작가 1.*CC BY 4.0/);
   h.click('[data-open="cafe-near"]');
-  assert.equal(h.$('#detail').open,true);assert.equal(h.$('#detail-photos img').src,photo(1).thumbnailUrl);
+  assert.equal(h.$('#detail').open,true);assert.equal(h.$('#detail-photos img').src,photo(1).url);
   h.click('[data-photo-expand]');assert.equal(h.$('#photo-viewer').open,true);
   h.click('#photo-viewer [data-photo-next]');
   assert.equal(h.$('#photo-content img').src,photo(2).url);
-  assert.equal(h.$('#detail-photos img').src,photo(2).thumbnailUrl);
+  assert.equal(h.$('#detail-photos img').src,photo(2).url);
   assert.match(h.$('#photo-content .photo-credit').textContent,/테스트 작가 2/);
   h.$('#photo-viewer').dispatchEvent(new h.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
   assert.equal(h.$('#photo-content img').src,photo(1).url);
@@ -248,16 +248,22 @@ test('place photos retain attribution, enlarge, cycle by keyboard and return to 
   assert.equal(h.$('#detail').open,true);assert.equal(h.$('#detail-title').textContent,'가까운 초록 카페');
   assert.equal(h.w.document.activeElement,h.$('[data-photo-expand]'));
   assert.equal(h.$('#detail .primary-link').getAttribute('href'),'/doori/?view=date&dateSpot=cafe-near');
-  h.click('#detail [data-save]');assert.equal(h.$('#detail-photos img').src,photo(1).thumbnailUrl);
+  h.click('#detail [data-save]');assert.equal(h.$('#detail-photos img').src,photo(1).url);
 });
 
 test('missing and failed images keep a useful source link and never replace another place photo',async t=>{
   const h=await harness(t);
   h.click('[data-open="cafe-far"]');
   assert.equal(h.all('#detail-photos img').length,0);
+  const search=new URL(h.$('[data-card="cafe-far"] .photo-search-link').href);
+  assert.equal(search.searchParams.get('where'),'image');assert.equal(search.searchParams.get('query'),'서울 종로구 먼 초록 카페');
+  assert.equal(h.$('#detail-photos a:last-child').href,search.href);
   assert.equal(h.$('#detail-photos a').href,h.data[FILES[0]].places[1].sourceUrl);
   h.click('#detail [data-close]');h.click('[data-open="cafe-near"]');
-  const img=h.$('#detail-photos img');img.dispatchEvent(new h.w.Event('error'));
+  const card=h.$('[data-card="cafe-near"] img');card.dispatchEvent(new h.w.Event('error'));
+  assert.equal(card.src,photo(1).url);assert.equal(card.hidden,false);
+  const img=h.$('#detail-photos img');assert.equal(img.src,photo(1).url);
+  img.dispatchEvent(new h.w.Event('error'));
   assert.equal(img.hidden,true);assert.equal(img.nextElementSibling.hidden,false);
   assert.equal(h.$('#detail-photos .photo-credit a').href,photo(1).sourceUrl);
   h.click('#detail-photos [data-photo-next]');assert.equal(h.$('#detail-photos img').hidden,false);
@@ -295,7 +301,7 @@ test('repeated arrow navigation on the detail photo keeps keyboard focus inside 
   const h=await harness(t);h.click('[data-open="cafe-near"]');h.$('[data-photo-expand]').focus();
   for (const expected of [2,1,2]) {
     h.w.document.activeElement.dispatchEvent(new h.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
-    assert.equal(h.$('#detail-photos img').src,photo(expected).thumbnailUrl);
+    assert.equal(h.$('#detail-photos img').src,photo(expected).url);
     assert.equal(h.w.document.activeElement,h.$('[data-photo-expand]'));
   }
 });
