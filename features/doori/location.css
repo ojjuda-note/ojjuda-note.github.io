@@ -1,0 +1,32 @@
+.doori-location-page { padding-bottom: 12px; }
+.doori-location-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 18px; }
+.doori-location-heading h2 { margin: 3px 0; font-size: 23px; letter-spacing: -.6px; }
+.doori-location-eyebrow { margin: 0; color: var(--muted,#796e68); font-size: 12px; }
+.doori-location-cadence { flex-shrink: 0; padding: 7px 10px; border-radius: 20px; background: #f5e5e9; color: #8e3e56; font-size: 12px; font-weight: 700; }
+.doori-location-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.doori-location-tabs .tab { flex: 1; min-height: 44px; }
+.doori-location-status { min-height: 22px; margin: 12px 0; font-size: 14px; font-weight: 700; color: #6d4f5b; }
+.doori-location-map-tools { display: flex; justify-content: flex-end; gap: 7px; margin: 10px 0 16px; }
+.doori-location-map-tools button { min-height: 44px; font-size: 12px; padding: 8px 12px; }
+.doori-location-note { padding: 12px 14px; border-radius: 12px; background: #edece4; color: #665d55; font-size: 13px; line-height: 1.6; }
+.doori-location-people { display: grid; gap: 8px; }
+.doori-location-person { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: 72px; padding: 13px 14px; border: 1px solid var(--line,#e4d8cf); border-radius: 14px; background: #fffdf8; text-align: left; color: inherit; }
+.doori-location-person:disabled { opacity: 1; cursor: default; }
+.doori-location-person > span:last-child { min-width: 0; }
+.doori-location-person strong { display: block; font-size: 14px; overflow-wrap: anywhere; }
+.doori-location-person small { display: block; margin-top: 4px; font-size: 12px; line-height: 1.55; color: #766a64; }
+.doori-location-person small:empty { display: none; }
+.doori-location-dot { display: block; flex: 0 0 12px; width: 12px; height: 12px; border-radius: 50%; background: #b64969; margin-top: 4px; }
+.doori-location-dot.partner { background: #397aab; }
+.doori-location-distance { text-align: center; margin: 14px 0; font-size: 13px; color: #71655d; }
+.doori-location-distance:empty { display: none; }
+.doori-location-sharing { margin-top: 18px; }
+.doori-location-sharing h3 { margin: 0 0 8px; font-size: 16px; }
+.doori-location-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.doori-location-actions button { min-height: 44px; font-size: 13px; }
+.doori-location-background { padding-top: 12px; border-top: 1px solid var(--line,#e4d8cf); color: #756761; font-size: 12px; line-height: 1.7; }
+.doori-location-page [hidden] { display: none !important; }
+.doori-location-page button:focus-visible { outline: 3px solid #78514a; outline-offset: 3px; }
+.doori-background-open { display: block; padding: 13px 16px; border-radius: 12px; text-align: center; text-decoration: none; background: #b64969; color: white; font-weight: 700; }
+.doori-background-open:not([href]) { background: #ece7e2; color: #756761; }
+@media (max-width: 350px) { .doori-location-heading h2 { font-size: 20px; } .doori-location-actions button { width: 100%; } }

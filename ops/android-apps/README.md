@@ -32,7 +32,7 @@
 - Gradle 8.11.1, Android Gradle Plugin 8.9.1, Android Browser Helper 2.7.4를 고정했습니다.
 - minSdk 24, target/compileSdk 36, build-tools 36.0.0입니다. 원본과 같은 AGP를 사용하며 SDK 36 호환 경고 억제 설정도 명시했습니다.
 - 원래 `Application`, `LauncherActivity`, `DelegationService` 컴포넌트 이름을 보존합니다. 실제 LauncherActivity는 항상 활성 상태이고, 홈/앱 목록 아이콘용 alias 8개만 전환합니다.
-- `INTERNET`(공개 달력 확인)과 `RECEIVE_BOOT_COMPLETED`(재부팅 후 예약 복구) 일반 권한을 추가합니다. 정확한 알람·위치·알림·배터리 최적화 예외 권한은 요청하지 않습니다.
+- 공통 기능은 `INTERNET`(공개 달력 확인)과 `RECEIVE_BOOT_COMPLETED`(재부팅 후 아이콘 예약 복구)를 사용합니다. 아지트 flavor만 사용자 시작형 둘이 위치 공유를 위한 위치·알림·location foreground service·짧은 wake lock 권한을 추가합니다. 공원·파장의 권한은 바꾸지 않습니다. 정확한 알람·상시 위치·배터리 최적화 예외 권한은 요청하지 않습니다.
 - 원본의 `https://https://ojjuda.kr` trusted origin과 scheme이 포함된 host는 정규 형태로 바로잡았습니다. 새 후보의 기본 호스트는 `ojjuda.kr`이며 이전 `ojjuda.com`은 호환용 허용 출처로만 남깁니다. `assetStatements`도 하나의 올바른 JSON 배열로 구성합니다. 웹 Digital Asset Links의 실제 Play 앱 서명 인증서 연결은 별도 배포 검증 대상입니다.
 
 ## 날짜와 행사 규칙
@@ -91,6 +91,14 @@ python3 scripts/inspect_original.py /path/to/original.aab --output baselines/agi
 ```
 
 이 파일들만으로 이미 설치된 앱의 아이콘이 즉시 바뀌지는 않습니다. 기존 applicationId와 Play 앱 서명 연결을 유지하고, 등록된 업로드 키로 서명한 새 AAB를 Play 업데이트로 배포해야 합니다. 업로드 키 생성·재설정·등록·출시는 이 프로젝트에서 수행하지 않습니다.
+
+## 아지트의 둘이 위치 공유 후보
+
+아지트에만 사용자 동의 화면과 위치 foreground service를 추가했습니다. 웹에서 받은 90초 일회용 연결 코드를 고정 API에 교환하고, 서버가 확인한 계정·상대를 보여준 뒤 사용자가 시작 버튼과 권한을 승인해야 수집합니다. 화면을 꺼도 10분 간격으로 새 위치를 요청하지만 OS 절전·통신 상황에 따른 지연은 가능합니다. 실제 수집 시각을 보존하고 오래된 위치를 새 위치로 바꿔 기록하지 않습니다.
+
+토큰과 좌표는 디스크·로그·일반 세션 저장소에 남기지 않습니다. 중지 알림, 한국 시간 자정, 서버 철회·연결 만료, 권한 해제 또는 프로세스 종료로 수집을 끝냅니다. 재부팅·프로세스 재시작 때 자동으로 다시 켜지 않습니다. 웹 배포만으로 기존 설치 APK에 추가되지 않으며, 서명한 앱 업데이트와 실기기 검증이 필요합니다.
+
+API 흐름·빌드 명령·검증 범위는 [LOCATION_SHARING.md](LOCATION_SHARING.md)에 기록했습니다.
 
 ## 검증 범위
 

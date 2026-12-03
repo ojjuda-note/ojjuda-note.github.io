@@ -39,8 +39,13 @@ function dooriUseSharedSession(session, initial = false, ownLogin = false) {
   } else if (changed) {
     // Stop sharing under the previous identity before clearing its visible state.
     const pair = remote.pair?.id, lease = dooriLease;
-    if (previous && pair && lease) void dooriRequest(dooriSpacesRoute,
+    if (previous && pair && lease) void dooriRequest(dooriLocationRoute,
       {action:'location',payload:{pair_id:pair,mode:'off',lease}},previous.access,true).catch(()=>{});
+    if (previous && next && previous.user !== next.user) {
+      // Scoped native collectors are bound to this Auth session, including rooms
+      // that are no longer open. Revoke the old session on an account switch.
+      void dooriRequest('/auth/v1/logout?scope=local',{},previous.access,true).catch(()=>{});
+    }
     if (!ownLogin) dooriAuthAttempt++;
     dooriAuthClick++;
     dooriOutgoing = null; dooriInvitePrompted = false;
@@ -146,7 +151,7 @@ api = async function(path,data={}) {
     const session = dooriSharedSession, pair = remote.pair?.id, lease = dooriLease;
     dooriEndWatch();
     if (session && pair && lease) {
-      try { await dooriRequest(dooriSpacesRoute,{action:'location',payload:{pair_id:pair,mode:'off',lease}},session.access); }
+      try { await dooriRequest(dooriLocationRoute,{action:'location',payload:{pair_id:pair,mode:'off',lease}},session.access); }
       catch { /* Local tracking is already stopped; a disconnected lease expires server-side. */ }
     }
     const {error} = await dooriSharedClient.auth.signOut({scope:'local'});
