@@ -13,6 +13,20 @@
     try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : ''; }
     catch (_) { return ''; }
   }
+  function normalizePhotos(value) {
+    if (!Array.isArray(value)) return [];
+    const seen = new Set();
+    return value.filter(photo => photo && typeof photo === 'object').map(photo => {
+      const url = safeUrl(photo.url), thumbnailUrl = safeUrl(photo.thumbnailUrl);
+      return {url:url.startsWith('https://') ? url : '', thumbnailUrl:thumbnailUrl.startsWith('https://') ? thumbnailUrl : '',
+        alt:text(photo.alt,200), title:text(photo.title,500), credit:text(photo.credit,250), license:text(photo.license,80),
+        licenseUrl:safeUrl(photo.licenseUrl), sourceUrl:safeUrl(photo.sourceUrl),
+        sourceName:text(photo.sourceName,120), sourceCheckedAt:date(photo.sourceCheckedAt)};
+    }).filter(photo => {
+      if (!photo.url || !photo.credit || !photo.license || !photo.licenseUrl || !photo.sourceUrl || !photo.sourceCheckedAt || seen.has(photo.url)) return false;
+      seen.add(photo.url); return true;
+    }).slice(0,8);
+  }
   function point(value) {
     return value && typeof value.lat === 'number' && typeof value.lng === 'number' && Number.isFinite(value.lat) && Number.isFinite(value.lng) && value.lat >= 32 && value.lat <= 40 && value.lng >= 123 && value.lng <= 133 ? {lat:value.lat,lng:value.lng} : null;
   }
@@ -49,6 +63,7 @@
       reservation:['required','recommended','walk-in','unknown'].includes(raw.reservation) ? raw.reservation : 'unknown',
       bookingNote:text(raw.bookingNote), scheduleNote:text(raw.scheduleNote), priceNote:text(raw.priceNote), accessNote:text(raw.accessNote), parkingNote:text(raw.parkingNote),
       website:safeUrl(raw.website), sourceUrl, sourceName:text(raw.sourceName,120), sourceCheckedAt:date(raw.sourceCheckedAt) || date(checkedAt),
+      photos:normalizePhotos(raw.photos),
       verificationSources:Array.isArray(raw.verificationSources) ? [...new Set(raw.verificationSources.map(safeUrl).filter(Boolean))].slice(0,6) : [],
       route, routeNote:text(raw.routeNote), coordinateNote:text(raw.coordinateNote || (raw.coordinateSource && raw.coordinateSource.note)),
       pathDistanceKm:typeof raw.pathDistanceKm === 'number' ? raw.pathDistanceKm : null,
@@ -112,7 +127,8 @@
     return matches.sort((a,b) => a.id.localeCompare(b.id));
   }
   function balanced(places) {
-    const groups = Object.keys(CATEGORIES).map(category => places.filter(place => place.category === category));
+    const groups = Object.keys(CATEGORIES).map(category => places.filter(place => place.category === category)
+      .sort((a,b) => Number(!!b.photos?.length) - Number(!!a.photos?.length)));
     const result = [];
     for (let i=0; groups.some(group => i < group.length); i++) for (const group of groups) if (group[i]) result.push(group[i]);
     return result;
@@ -125,6 +141,7 @@
       (filters.environment !== 'indoor' || place.indoor === true) &&
       (filters.environment !== 'outdoor' || place.indoor === false) &&
       (!filters.savedOnly || saved.has(place.id)) &&
+      (!filters.photosOnly || place.photos?.length > 0) &&
       terms.every(term => key([place.name,CATEGORIES[place.category],place.region,place.city,place.address,place.summary,...place.tags].join(' ')).includes(term))
     );
     if (filters.sort === 'name') result.sort((a,b) => a.name.localeCompare(b.name,'ko'));
@@ -149,5 +166,5 @@
     if (place.category === 'drive') return point(place.route[0]) ? '/doori/?view=date&dateDrive=' + encodeURIComponent(place.id) : '';
     return point(place) ? '/doori/?view=date&dateSpot=' + encodeURIComponent(place.id) : '';
   }
-  return {CATEGORIES,REGIONS,safeUrl,point,distanceKm,formatDistance,normalizeRecord,normalizeCatalog,filterPlaces,crossCatalogMatches,nameKey,addressKey,mapSearchUrl,routeUrl,plannerUrl};
+  return {CATEGORIES,REGIONS,safeUrl,normalizePhotos,point,distanceKm,formatDistance,normalizeRecord,normalizeCatalog,filterPlaces,crossCatalogMatches,nameKey,addressKey,mapSearchUrl,routeUrl,plannerUrl};
 });

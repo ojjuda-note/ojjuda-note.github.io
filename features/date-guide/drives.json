@@ -95,7 +95,21 @@
           "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a9f70061-ccc7-492a-a2aa-1c5da4958ab1"
         }
       ],
-      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요."
+      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요.",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Eulwangri_Beach%2C_near_Incheon_Airport.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Eulwangri_Beach%2C_near_Incheon_Airport.jpg/960px-Eulwangri_Beach%2C_near_Incheon_Airport.jpg",
+          "title": "Eulwangri Beach, near Incheon Airport.jpg",
+          "alt": "이 코스의 방문지: 을왕리해수욕장의 모래사장과 해변 거리",
+          "credit": "Ken Eckert",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Eulwangri_Beach,_near_Incheon_Airport.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
     },
     {
       "id": "drive-jecheon-cheongpung-lake",
@@ -146,6 +160,20 @@
       "verificationSources": [
         "https://tour.jecheon.go.kr/tour/base/tour/contents/view?clturCntntsNo=10",
         "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=22e3bc52-dfab-4259-94e4-480074ffd4cb"
+      ],
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Korea-Jecheon-Cheongpung_Cultural_Properties_Center_3319%2620-07.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Korea-Jecheon-Cheongpung_Cultural_Properties_Center_3319%2620-07.jpg/960px-Korea-Jecheon-Cheongpung_Cultural_Properties_Center_3319%2620-07.jpg",
+          "title": "Korea-Jecheon-Cheongpung Cultural Properties Center 3319&20-07.jpg",
+          "alt": "이 코스의 방문지: 청풍문화유산단지의 한옥과 숲",
+          "credit": "Steve46814",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Korea-Jecheon-Cheongpung_Cultural_Properties_Center_3319%2620-07.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03"
+        }
       ]
     },
     {
@@ -190,7 +218,21 @@
           "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f9d3de41-778d-4cc8-8b2d-64d9a77511d9"
         }
       ],
-      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요."
+      "routeNote": "방문지 순서이며 실제 도로 형상이 아니에요. 정확한 주행 경로·통행료·도로 통제는 길찾기와 도로 관리기관 안내를 확인해 주세요.",
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/%EA%BD%83%EC%A7%80%ED%95%B4%EB%B3%80.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/%EA%BD%83%EC%A7%80%ED%95%B4%EB%B3%80.jpg/960px-%EA%BD%83%EC%A7%80%ED%95%B4%EB%B3%80.jpg",
+          "title": "꽃지해변.jpg",
+          "alt": "이 코스의 방문지: 꽃지해수욕장의 일몰",
+          "credit": "권승경",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EA%BD%83%EC%A7%80%ED%95%B4%EB%B3%80.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
     },
     {
       "id": "drive-saemangeum-seawall",
@@ -334,6 +376,20 @@
       "parkingSourceCheckedAt": "2026-12-03",
       "verificationSources": [
         "https://www.visitbusan.net/kr/index.do?lang_cd=ko&menuCd=DOM_000000202002001000&uc_seq=1317"
+      ],
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Songjeong_Beach.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Songjeong_Beach.jpg/960px-Songjeong_Beach.jpg",
+          "title": "Songjeong Beach.jpg",
+          "alt": "이 코스의 방문지: 송정해수욕장의 모래사장과 파도",
+          "credit": "Andrewssi2",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Songjeong_Beach.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03"
+        }
       ]
     },
     {
@@ -489,6 +545,20 @@
         "https://www.kwater.or.kr/website/tlight/sub03_01.do",
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0c840043-c121-40bd-bb94-b46c863e5ffb",
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7e3807b8-f4c2-4603-9038-383ac922fccc"
+      ],
+      "photos": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Sihwa_Lake_seawall_from_Sihwanarae_service_area.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Sihwa_Lake_seawall_from_Sihwanarae_service_area.jpg/960px-Sihwa_Lake_seawall_from_Sihwanarae_service_area.jpg",
+          "title": "Sihwa Lake seawall from Sihwanarae service area.jpg",
+          "alt": "이 코스의 방문지: 시화나래조력공원의 달전망대에서 바라본 시화방조제",
+          "credit": "Raccoon Dog",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sihwa_Lake_seawall_from_Sihwanarae_service_area.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-03"
+        }
       ]
     },
     {
