@@ -579,3 +579,93 @@ test('an overnight cafe replacement cannot move fixed visits before its opening 
     }
   }
 });
+
+const driveGuide=(id,extra={})=>({id,name:id+' 드라이브',category:'drive',region:'서울',city:'종로구',
+  status:'active',sourceUrl:'https://example.com/drive/'+id,sourceCheckedAt:day,
+  routeNote:'방문지 순서이며 실제 도로 형상이 아니에요.',
+  route:[{name:id+' 전망대',address:'서울 종로구 풍경길 1',lat:37.571,lng:126.981,sourceUrl:'https://example.com/point/a'},
+    {name:id+' 공원',address:'서울 종로구 풍경길 2',lat:37.57101,lng:126.98101,sourceUrl:'https://example.com/point/b'}],...extra});
+
+test('the exclusion manifest removes date cafes, experiences, walks and complete drive entries without editing sources',()=>{
+  const walks={walks:[walkPlace('hidden-walk'),walkPlace('visible-walk')]};
+  const guide={places:[guidePlace('hidden-cafe','cafe'),guidePlace('hidden-unique'),guidePlace('visible-unique')],
+    drives:[driveGuide('hidden-drive'),driveGuide('visible-drive')],
+    exclusions:['hidden-walk','hidden-cafe','hidden-unique','hidden-drive'].map(id=>({id,catalog:'restaurants'}))};
+  const before=JSON.stringify({walks,guide});
+  const places=M.normalizeData({restaurants:[restaurant('hidden-cafe')]},{},{},walks,guide);
+  assert.equal(JSON.stringify({walks,guide}),before);
+  assert.ok(places.some(place=>place.id==='food:hidden-cafe'),'an exclusion applies to the independent date entry, not its source restaurant');
+  assert.equal(places.filter(place=>place.kind!=='food').some(place=>/hidden/.test(place.sourceId)),false);
+  assert.equal(places.filter(place=>place.kind==='drive').length,2);
+  assert.ok(places.some(place=>place.publicId==='visible-unique'));
+});
+
+test('drive candidates keep verified points and course order while applying hours and city only to the named point',()=>{
+  const guide=driveGuide('source',{region:'전북',city:'부안군',scheduleNote:'전시관 공식 안내: 10:00~17:30. 매주 월요일 휴관.',
+    parkingNote:'공원은 주차 안내를 확인해 주세요.',
+    route:[{name:'전시관',address:'전북특별자치도 부안군 변산면 새만금로 6',lat:35.69,lng:126.55,sourceUrl:'https://example.com/museum'},
+      {name:'공원',address:'전북특별자치도 김제시 진봉면 새만금로 1502',lat:35.81,lng:126.48,sourceUrl:'https://example.com/park'},
+      {name:'미확인 좌표',address:'전북',lat:null,lng:null,sourceUrl:'https://example.com/unknown'}]});
+  const places=M.normalizeData({},{},{},{},{drives:[guide,driveGuide('closed',{status:'closed'}),driveGuide('unsafe',{sourceUrl:'javascript:alert(1)'})]});
+  assert.equal(places.length,2);
+  assert.deepEqual(places.map(place=>place.city),['부안군','김제시']);
+  assert.deepEqual(places.map(place=>place.driveRouteIndex),[0,1]);
+  assert.deepEqual(places[1].driveRouteNames,guide.route.map(point=>point.name));
+  assert.equal(places[0].scheduleNote,guide.scheduleNote);assert.equal(places[1].scheduleNote,'');
+  assert.equal(M.availableOn(places[0],'2026-12-07'),false);assert.equal(M.availableOn(places[1],'2026-12-07'),true);
+  assert.ok(places.every(place=>place.parkingStatus==='unknown'&&!place.parkingNote));
+  assert.ok(places.every(place=>place.driveParkingNote===guide.parkingNote));
+  assert.ok(places.every(place=>!('geometry' in place)&&!('distanceKm' in place)));
+  assert.equal(M.filterCandidates(places,{date:day,transport:'walk'}).length,0);
+  assert.equal(M.filterCandidates(places,{date:day,transport:'traffic'}).length,0);
+  assert.equal(M.filterCandidates(places,{date:day,transport:'car'}).length,2);
+});
+
+test('normal recommendations and new seeds use nearby guide visits under the existing transport and time limits',()=>{
+  const places=M.normalizeData({restaurants:[restaurant('meal')]},{},{},{walks:[walkPlace('park')]},
+    {places:[guidePlace('coffee','cafe'),guidePlace('craft')],drives:[driveGuide('scenic')]});
+  for(const transport of ['walk','traffic','car'])for(const seed of [0,1]) {
+    const settings={...options,transport,seed},course=M.createCourses(places,settings).find(item=>item.id==='relax');
+    const stops=course.days[0].stops;
+    assert.ok(stops.some(stop=>stop.publicId==='coffee'));
+    assert.ok(stops.some(stop=>transport==='car'?stop.kind==='drive':stop.publicId==='craft'));
+    assert.equal(stops.some(stop=>stop.kind==='drive'),transport==='car');
+    assert.ok(stops.every(stop=>M.timeMinutes(stop.time)+stop.duration<=M.timeMinutes(options.endTime)));
+    assert.ok(stops.every(stop=>stop.travelDistanceKm<=M.LIMITS[transport].leg));
+    if(transport==='walk')assert.ok(course.days[0].walkingDistanceEstimateKm<=M.LIMITS.walk.dayDistance);
+    assert.equal(new Set(stops.map(stop=>stop.id)).size,stops.length);
+  }
+});
+
+test('a drive point replacement changes one place while preserving visits, lodging and scheduled times',()=>{
+  const points=M.normalizeData({},{},{},{},{drives:[driveGuide('scenic')]});
+  const visit={...points[0],slot:'visit',time:'14:00',duration:45,timeIsPlanned:true,durationIsPlanned:true};
+  const course={...fixedCourse([fixedStop('lunch','food','12:00',60),visit,
+    fixedStop('cafe','cafe','15:00',45),fixedStop('hotel','stay','19:00',0)]),transport:'car'};
+  const before=JSON.stringify(course),result=M.replaceStop(points,course,{dayIndex:0,stopIndex:1,options:{...options,transport:'car'}});
+  assert.equal(result.changed,true);assert.equal(JSON.stringify(course),before);
+  assert.deepEqual(fixedSchedule(result.course),fixedSchedule(course));
+  assert.equal(result.course.days[0].stops[1].id,points[1].id);
+  for(const index of [0,2,3])assert.deepEqual(withoutTravel(result.course.days[0].stops[index]),withoutTravel(course.days[0].stops[index]));
+  assert.equal(result.course.days[0].stops[3],course.days[0].stops[3]);
+  assert.equal(M.replaceStop([],course,{dayIndex:0,stopIndex:1,options,replacement:{...points[1],scheduleNote:'18:00~21:00'}}).changed,false);
+  assert.equal(M.replaceStop(points,{...course,transport:'walk'},{dayIndex:0,stopIndex:1,options,replacement:points[1]}).changed,false);
+});
+
+test('published date data excludes duplicate venues and preserves official drive coordinates',()=>{
+  const read=file=>JSON.parse(fs.readFileSync(path.join(__dirname,'../../'+file)));
+  const drives=read('features/date-guide/drives.json').drives,exclusions=read('features/date-guide/exclusions.json').exclusions;
+  const places=M.normalizeData({},{},{},read('features/doori/walks.json'),{...read('features/date-guide/places.json'),drives,exclusions});
+  const expected=drives.filter(drive=>drive.status==='active'&&!exclusions.some(item=>item.id===drive.id))
+    .flatMap(drive=>drive.route).filter(point=>Number.isFinite(point.lat)&&Number.isFinite(point.lng));
+  assert.equal(places.filter(place=>place.kind==='drive').length,expected.length);
+  for(const point of places.filter(place=>place.kind==='drive')) {
+    const source=drives.find(drive=>drive.id===point.driveId).route[point.driveRouteIndex];
+    assert.deepEqual([point.name,point.address,point.lat,point.lng,point.sourceUrl],[source.name,source.address,source.lat,source.lng,source.sourceUrl]);
+  }
+  assert.ok(places.every(place=>!exclusions.some(item=>item.id===(place.driveId||place.publicId||place.sourceId))));
+  for(const status of ['unverified','removed','closed','temporarily_closed']) {
+    const walk=M.normalizeData({},{},{},{walks:[walkPlace('inactive',{status})]})[0];
+    assert.equal(M.availableOn(walk,day),false);
+  }
+});

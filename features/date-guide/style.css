@@ -23,7 +23,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .skip-link:focus { top:12px; }
 
 /* UI icon geometry must never affect Leaflet's SVG route overlays. */
-.brand-mark>svg,.saved-filter>svg,.page-share-button>svg,.home-link>svg,.planner-link>svg,
+.brand-mark>svg,.saved-filter>svg,.page-share-button>svg,.home-link>svg,.planner-link>svg,.nearby-search>svg,
 .search-input>svg,.select-wrap>svg,.reset-button>svg,.reset-filter>svg,
 .category-button>svg,.view-switch button>svg,.save-button>svg,
 .detail-top>span>svg,.detail-top button>svg,.secondary-button>svg,.primary-link>svg,
@@ -75,6 +75,18 @@ main.wrap { padding-top:18px; padding-bottom:max(18px,env(safe-area-inset-bottom
 .reset-button:hover,.search-options .reset-filter:hover { background:#f0f5ee; }
 .search-submit { min-height:36px; margin-right:8px; padding:7px 12px; border-radius:8px; background:var(--green); color:#fff; font-size:13px; font-weight:600; }
 .filter-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 12px; padding:12px 0; }
+.filter-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; min-width:0; max-width:100%; margin-left:auto; }
+.filter-actions .planner-link { margin-left:0; }
+.nearby-search { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:34px; max-width:100%; padding:7px 12px; border:1px solid #bfd6c5; border-radius:999px; color:#2e6949; background:#eef7f0; font-size:12px; font-weight:650; line-height:1.3; white-space:nowrap; }
+.nearby-search>svg { width:15px; height:15px; }
+.nearby-search:hover:not(:disabled) { box-shadow:0 2px 8px #28634622; }
+.nearby-search[aria-pressed=true] { border-color:#2a684a; color:#fff; background:#2a684a; }
+.location-feedback { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; min-width:0; margin:0 0 10px; padding:10px 12px; border:1px solid #dfe7dd; border-radius:9px; color:#526a59; background:#f7faf5; font-size:12px; line-height:1.6; }
+.location-feedback[hidden] { display:none!important; }
+#location-feedback-text { flex:1 1 220px; min-width:0; overflow-wrap:anywhere; }
+.location-feedback-actions { display:flex; align-items:center; flex-wrap:wrap; gap:6px; max-width:100%; }
+.location-feedback-actions button { min-height:32px; padding:6px 10px; border:1px solid #c6d6c9; border-radius:7px; color:var(--green); background:#fff; font-size:12px; line-height:1.4; white-space:nowrap; }
+.location-feedback-actions button:hover { background:var(--green-soft); }
 .category-row { display:flex; align-items:center; flex-wrap:wrap; gap:7px; min-width:0; margin:0; padding:0; }
 .category-button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:34px; padding:7px 12px; border:1px solid #dfe7dd; border-radius:999px; color:#56715e; background:#fff; font-size:13px; font-weight:550; line-height:1.3; white-space:nowrap; transition:background .15s,border-color .15s; }
 .category-button>svg { width:14px; height:14px; }
@@ -107,8 +119,8 @@ main.wrap { padding-top:18px; padding-bottom:max(18px,env(safe-area-inset-bottom
 .map-canvas { flex:1 1 auto; min-height:0; width:100%; height:100%; z-index:0; background:#e9f0ee; }
 .map-note { flex-shrink:0; margin:0; padding:9px 12px; border-top:1px solid var(--line); color:var(--muted); background:#fbfcf8; font-size:11px; line-height:1.5; }
 .results-panel { display:flex; flex-direction:column; }
-.list-toolbar { display:flex; align-items:center; justify-content:space-between; flex-shrink:0; gap:10px; min-height:44px; padding:6px 12px; border-bottom:1px solid #e9eeea; background:linear-gradient(110deg,#f4f8ef,#fbfcf8); }
-.list-toolbar>strong { min-width:0; color:#6b7a70; font-size:13px; font-weight:500; }
+.list-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; flex-shrink:0; gap:6px 10px; min-height:44px; padding:6px 12px; border-bottom:1px solid #e9eeea; background:linear-gradient(110deg,#f4f8ef,#fbfcf8); }
+.list-toolbar>strong { flex:1 1 140px; min-width:0; color:#6b7a70; font-size:13px; font-weight:500; line-height:1.5; white-space:normal; overflow-wrap:anywhere; }
 .sort-wrap { display:flex; flex-shrink:0; align-items:center; min-width:0; }
 .sort-wrap select { max-width:150px; min-height:32px; padding:5px 6px; border:1px solid #cbdccf; border-radius:8px; background:#fff; color:var(--green); font-size:12px; cursor:pointer; }
 .cards { flex:1 1 auto; min-height:0; overflow:auto; scrollbar-width:thin; scrollbar-color:#d1dbd3 transparent; }
@@ -127,6 +139,7 @@ main.wrap { padding-top:18px; padding-bottom:max(18px,env(safe-area-inset-bottom
 .card-body { min-width:0; padding:0; }
 .card-region { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 7px; margin:0 31px 5px 0; color:var(--muted); font-size:12px; line-height:1.5; }
 .card-category { color:var(--category-ink,var(--green)); font-weight:600; }
+.card-distance { display:inline-flex; align-items:center; max-width:100%; padding:1px 6px; border-radius:999px; color:#2d744e; background:#edf6ef; font-size:11px; font-weight:600; line-height:1.5; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .card-title { margin:0 31px 6px 0; font-size:16px; font-weight:700; line-height:1.45; letter-spacing:-.3px; overflow-wrap:anywhere; word-break:keep-all; }
 .card-title button { display:block; width:100%; padding:0; text-align:left; font:inherit; line-height:inherit; overflow-wrap:anywhere; }
 .card-summary { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin:0 0 6px; color:#6b7b70; font-size:14px; line-height:1.5; }
@@ -251,6 +264,9 @@ main.wrap { padding-top:18px; padding-bottom:max(18px,env(safe-area-inset-bottom
   .reset-button,.search-options .reset-filter { width:32px; height:34px; margin:0 2px; }
   .reset-button>svg,.search-options .reset-filter>svg { width:16px; height:16px; }
   .filter-row { padding:6px 0; min-height:44px; gap:6px 8px; }
+  .filter-actions { flex-basis:100%; gap:6px; }
+  .nearby-search { min-height:32px; padding:6px 10px; }
+  .location-feedback { gap:6px 8px; padding:8px 10px; }
   .category-row { gap:5px; }
   .category-button { min-height:32px; padding:6px 9px; gap:5px; font-size:12px; }
   .category-button>svg { width:12px; height:12px; }

@@ -163,6 +163,9 @@
     const stays=Array.isArray(stayJSON)?stayJSON:stayJSON?.stays;
     const walks=Array.isArray(walkJSON)?walkJSON:walkJSON?.walks||walkJSON?.places;
     const guides=Array.isArray(guideJSON)?guideJSON:guideJSON?.places;
+    const drives=Array.isArray(guideJSON?.drives)?guideJSON.drives:[];
+    const excluded=new Set((Array.isArray(guideJSON?.exclusions)?guideJSON.exclusions:[])
+      .map(item=>text(typeof item==='string'?item:item?.id,160)).filter(Boolean));
     const result=[];
     for (const row of Array.isArray(restaurants)?restaurants:[]) {
       const kind=/디저트|카페|커피|베이커리/.test(text(row?.category))?'cafe':'food';
@@ -175,12 +178,38 @@
       const place=normalizePlace(row,'stay'); if(place)result.push(place);
     }
     for (const row of Array.isArray(walks)?walks:[]) {
+      if (excluded.has(text(row?.id,160))) continue;
       const place=normalizePlace(row,'walk'); if(place)result.push(place);
     }
     for (const row of Array.isArray(guides)?guides:[]) {
-      if (!row||!['cafe','unique'].includes(row.category)||!text(row.id,160)) continue;
+      if (!row||!['cafe','unique'].includes(row.category)||!text(row.id,160)||excluded.has(text(row.id,160))) continue;
       const place=normalizePlace(row,row.category);
       if(place)result.push({...place,id:row.category+':guide:'+place.sourceId,publicId:place.sourceId,sourceCollection:'date-guide'});
+    }
+    for (const drive of drives) {
+      const id=text(drive?.id,160),name=text(drive?.name,160),url=safeUrl(drive?.sourceUrl);
+      if (!id||!name||!url||excluded.has(id)||drive.status!=='active'||
+          !Array.isArray(drive.route)||drive.route.length<2||drive.route.length>7) continue;
+      const routeNames=drive.route.map(point=>text(point?.name,160));
+      drive.route.forEach((point,index)=>{
+        const position=coordinates(point),pointUrl=safeUrl(point?.sourceUrl),pointName=text(point?.name,160);
+        if (!pointName||!pointUrl||position.lat===null||position.lat<32||position.lat>40||position.lng<124||position.lng>132) return;
+        const address=text(point.address,250),addressParts=address.split(/\s+/),region=regionName(point.region||drive.region);
+        const city=normalizeCity(point.city,region)||normalizeCity(addressParts.slice(1,3).join(' '),region)||
+          normalizeCity(addressParts[1],region)||normalizeCity(drive.city,region);
+        // A course-level note can describe only one attraction. Never apply it to every waypoint.
+        const courseSchedule=text(drive.scheduleNote,400);
+        const schedule=text(point.scheduleNote,400)||(courseSchedule.startsWith(pointName+' 공식 안내:')?courseSchedule:'');
+        const place=normalizePlace({...point,id:id+':'+index,name:pointName,address,region,city,...position,
+          category:'drive',status:point.status||drive.status,sourceUrl:pointUrl,
+          sourceCheckedAt:point.sourceCheckedAt||drive.sourceCheckedAt,scheduleNote:schedule,
+          summary:text(point.summary,600)||name+'에 소개된 방문지예요.',
+          bookingNote:point.bookingNote||drive.bookingNote,priceNote:point.priceNote||drive.priceNote},'drive');
+        if (place) result.push({...place,id:'drive:guide:'+id+':'+index,sourceCollection:'date-guide',
+          driveId:id,driveName:name,driveSourceUrl:url,driveRouteNames:routeNames.slice(),driveRouteIndex:index,
+          driveRouteNote:text(drive.routeNote,500),driveAccessNote:text(drive.accessNote,400),
+          driveParkingNote:text(drive.parkingNote,400),driveScheduleNote:courseSchedule});
+      });
     }
     const seen=new Set();
     return result.filter(place=>!seen.has(place.id)&&seen.add(place.id));
@@ -189,8 +218,9 @@
     if (!place || !validDate(date)) return false;
     if (/cancel|tentative|postponed|undecided|unconfirmed|closed|inactive|취소|미정|연기/.test(place.status||'')) return false;
     if (/unmapped|undecided|planned|unconfirmed/.test(place.locationStatus||'')) return false;
-    if ((place.kind==='walk'||place.kind==='unique'||place.publicId)&&!safeUrl(place.sourceUrl)) return false;
-    if (place.publicId&&place.status!=='active') return false;
+    if ((place.kind==='walk'||place.kind==='unique'||place.kind==='drive'||place.publicId)&&!safeUrl(place.sourceUrl)) return false;
+    if ((place.publicId||place.kind==='drive')&&place.status!=='active') return false;
+    if (place.kind==='walk'&&place.status&&place.status!=='active') return false;
     if (place.kind==='event') {
       if (/tentative|undecided|unconfirmed|미정|잠정/.test(place.dateStatus||'')) return false;
       if (!(validDate(place.start)&&validDate(place.end)&&place.start<=place.end&&place.start<=date&&date<=place.end)) return false;
@@ -270,6 +300,7 @@
     const radius=Number.isFinite(options.radius)?options.radius:Infinity;
     return (Array.isArray(places)?places:[]).filter(place=>{
       if (!place || !hasCoordinates(place) || excluded.has(place.id)) return false;
+      if (place.kind==='drive'&&options.transport!=='car') return false;
       if (region && region!=='전체' && regionName(place.region)!==region) return false;
       if (!cityMatches(place,city)&&!(place.kind==='walk'&&anchor&&Number.isFinite(radius)&&distanceKm(anchor,place)<=radius)) return false;
       if (options.kind && place.kind!==options.kind) return false;
@@ -334,7 +365,7 @@
   function transportSummary(transport) {
     return transport==='walk'?'가까운 맛집·산책 장소를 묶고, 거리 정보가 있는 산책길도 함께 고려해 걷는 부담을 줄여요.':
       transport==='traffic'?'역·정류장 접근 안내가 있거나, 확인된 역과 가까운 장소를 우선해요. 실제 승하차·환승은 구간별 길찾기에서 확인해 주세요.':
-      '주차 안내가 있는 방문지를 우선하고, 차량으로 이동할 수 있는 넓은 반경에서 코스를 골라요.';
+      '드라이브에 소개된 방문지도 살펴보고, 주차 안내와 이동 범위를 고려해 코스를 골라요.';
   }
   function travelEstimate(from,to,transport) {
     const distance=distanceKm(from,to), mode=transport==='traffic'&&distance!==null&&distance<=.8?'walk':transport;
@@ -371,15 +402,22 @@
       if (parking.length||parkingDestinations.length) choices=parking.length?parking:parkingDestinations;
     }
     const radius=LIMITS[options.transport].radius*(variant.id==='relax'?.7:1);
+    if (variant.id==='relax') {
+      const discoveries=candidates.filter(place=>place.sourceCollection==='date-guide'&&
+        ['unique','drive'].includes(place.kind)&&candidates.some(other=>other.kind==='food'&&
+          distanceKm(place,other)<=Math.min(radius,LIMITS[options.transport].leg)));
+      const scenic=options.transport==='car'?discoveries.filter(place=>place.kind==='drive'):[];
+      if (scenic.length||discoveries.length) choices=scenic.length?scenic:discoveries;
+    }
     // Choose a useful local cluster, never a region's arithmetic centroid across a sea or mountain.
     return choices.map(place=>{
       let count=0;
-      const near={food:0,cafe:0,event:0,walk:0,unique:0},clusterRadius=options.transport==='walk'?Math.min(radius,LIMITS.walk.leg):radius;
+      const near={food:0,cafe:0,event:0,walk:0,unique:0,drive:0},clusterRadius=options.transport==='walk'?Math.min(radius,LIMITS.walk.leg):radius;
       for (const candidate of candidates) {
         const distance=distanceKm(place,candidate);
         if (distance<=clusterRadius) {
           if (Object.hasOwn(near,candidate.kind)) near[candidate.kind]++;
-          count+=(candidate.kind==='walk'||candidate.kind==='unique'?3:candidate.kind==='event'?5:candidate.kind==='cafe'?2:1)*(1-distance/(radius*2));
+          count+=(['walk','unique','drive'].includes(candidate.kind)?3:candidate.kind==='event'?5:candidate.kind==='cafe'?2:1)*(1-distance/(radius*2));
         }
       }
       // Many exhibitions at one venue must not outweigh a walkable meal/café/visit cluster.
@@ -405,6 +443,7 @@
       transportReason:transportReason(place,transport),...travel};
   }
   function visitPreference(place,variant,transport) {
+    if (variant.id==='relax'&&place.sourceCollection==='date-guide'&&['unique','drive'].includes(place.kind)) return place.kind==='drive'&&transport==='car'?-6:-5;
     const firstKind=variant.id==='festival'||transport==='traffic'?'event':'walk';
     return place.kind===firstKind?0:variant.id==='festival'?5:transport==='walk'?3:1;
   }
@@ -422,6 +461,7 @@
   function usedPlace(place,used) { return identityKeys(place).some(key=>used.has(key)); }
   function visitDuration(place,fallback) {
     return place.kind==='walk'?Math.min(90,Math.max(20,positiveNumber(place.suggestedStayMinutes,180)||45)):
+      place.kind==='drive'?Math.min(90,Math.max(20,positiveNumber(place.suggestedStayMinutes,180)||45)):
       place.kind==='unique'?Math.max(30,positiveNumber(place.suggestedStayMinutes,180)||90):
       place.kind==='cafe'?Math.max(30,positiveNumber(place.suggestedStayMinutes,180)||fallback):fallback;
   }
@@ -437,11 +477,12 @@
     const required=dayIndex===0?options.requiredPlace:null;
     const origin=dayIndex>0&&hasCoordinates(options.stay)?options.stay:options.origin;
     const dayStart=Math.max(options.start,dayIndex===options.days-1&&dayIndex>0&&options.stay?options.checkOut:options.start);
-    const candidates=filterCandidates(places,{...options,date,anchor,radius:limit.radius,excludeIds:[...used]}).filter(place=>place.kind!=='stay');
+    const candidates=filterCandidates(places,{...options,date,anchor,radius:limit.radius,excludeIds:[...used]})
+      .filter(place=>place.kind!=='stay'&&!(place.kind==='drive'&&origin&&sameVenue(place,origin)));
     let now=dayStart, previous=origin, totalDistance=0;
     const stops=[];
     const distanceWeight=options.transport==='walk'?1.8:options.transport==='traffic'?.35:.13;
-    const preferredVisit=candidates.filter(place=>['event','walk','unique'].includes(place.kind)).map(place=>({place,
+    const preferredVisit=candidates.filter(place=>['event','walk','unique','drive'].includes(place.kind)).map(place=>({place,
       score:visitPreference(place,variant,options.transport)+transportPreference(place,options.transport)+
         (distanceKm(anchor,place)||0)*distanceWeight+rank(place,options.seed+dayIndex+variant.id)*.1
     })).sort((a,b)=>a.score-b.score)[0]?.place;
@@ -455,7 +496,7 @@
     const missing=new Set();
     for (let slotIndex=0;slotIndex<templates.length;slotIndex++) {
       const template=templates[slotIndex];
-      const matchesSlot=place=>template.kind==='visit'?['event','walk','unique'].includes(place.kind):place.kind===template.kind;
+      const matchesSlot=place=>template.kind==='visit'?['event','walk','unique','drive'].includes(place.kind):place.kind===template.kind;
       const requiredSlot=required&&!usedPlace(required,used)&&matchesSlot(required);
       const eligible=candidates.filter(place=>matchesSlot(place)&&!usedPlace(place,used)&&
         (!requiredSlot||place.id===required.id)&&(!required||place.id===required.id||!sameVenue(place,required))&&
@@ -502,7 +543,7 @@
       now=chosen.time+chosen.duration;
       totalDistance+=distanceKm(previous,chosen.place)||0;previous=chosen.place;
     }
-    if (missing.has('visit')) warnings.push('이 날짜·동선에 맞는 축제·산책·체험 장소가 없어 다른 장소만 담았어요.');
+    if (missing.has('visit')) warnings.push('이 날짜·동선에 맞는 둘러볼 곳이 없어 다른 장소만 담았어요.');
     if (missing.has('food')) warnings.push('이 동선에서 추가로 확인된 식당이 부족해요.');
     if (missing.has('cafe')) warnings.push('이 동선에서 확인된 카페가 없어 비워 두었어요.');
     if (dayIndex<options.days-1) {
@@ -551,7 +592,7 @@
       if (options.budget!=='any') warnings.push('가격이 확인되지 않은 장소가 있어 예산 내 비용을 보장하지 않아요.');
       if (!days.some(day=>day.stops.some(stop=>stop.kind!=='stay'))) warnings.unshift('선택한 날짜·지역·이동 범위에서 코스를 만들 자료가 부족해요. 지역이나 이동수단을 바꿔 보세요.');
       const hasEvent=days.some(day=>day.stops.some(stop=>stop.kind==='event'));
-      return {id:variant.id,title:variant.title,subtitle:variant.id==='festival'&&!hasEvent?'조건에 맞는 행사가 없어 가까운 맛집·카페·산책 장소에서 골랐어요.':variant.subtitle,
+      return {id:variant.id,title:variant.title,subtitle:variant.id==='festival'&&!hasEvent?'조건에 맞는 행사가 없어 가까운 맛집과 데이트 장소에서 골랐어요.':variant.subtitle,
         days,warnings:unique(warnings),anchor:anchor?{lat:anchor.lat,lng:anchor.lng}:null,
         budget:options.budget,budgetVerified:false,timeIsPlanned:true,transport:options.transport,transportSummary:transportSummary(options.transport),
         requiredPlaceId:options.requiredPlaceId};
@@ -594,6 +635,7 @@
     const day=course.days[dayIndex],original=day.stops[stopIndex],previous=day.stops[stopIndex-1]||day.origin,
       next=day.stops[stopIndex+1],limit=LIMITS[options.transport];
     const at=timeMinutes(original.time,NaN),duration=Number(original.duration);
+    if(candidate.kind==='drive'&&options.transport!=='car')return {reason:'드라이브 방문지는 자가용 코스에서 고를 수 있어요.'};
     if (!Number.isFinite(at)||!Number.isFinite(duration)||duration<0) return {reason:'기존 방문 시간을 다시 확인해 주세요.'};
     const window=eventWindow(candidate);
     if (at<options.start||at+duration>options.end||window&&(at<window.open||at+duration>window.close)||

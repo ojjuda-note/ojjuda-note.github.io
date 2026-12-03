@@ -1,0 +1,303 @@
+'use strict';
+// Full-page integration in the real HTML script order. GPS, tiles, clipboard and
+// HTTP are local mocks; location replies remain controllable after cancellation.
+// DOORI_TEST_NODE_MODULES=/path/to/node_modules node tests/date-guide/app.cjs
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+function requireJsdom() {
+  const candidates = ['jsdom',
+    process.env.DOORI_TEST_NODE_MODULES && path.join(process.env.DOORI_TEST_NODE_MODULES,'jsdom'),
+    process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES && path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'jsdom')];
+  for (const candidate of candidates.filter(Boolean)) {
+    try { return require(candidate); } catch (error) { if (error.code !== 'MODULE_NOT_FOUND') throw error; }
+  }
+  throw Error('Set DOORI_TEST_NODE_MODULES to an installed jsdom node_modules directory.');
+}
+const {JSDOM,VirtualConsole} = requireJsdom();
+const ROOT = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__dirname,'../..');
+const HTML = fs.readFileSync(path.join(ROOT,'date/index.html'),'utf8');
+const FILES = ['/features/date-guide/places.json','/features/date-guide/drives.json','/features/doori/walks.json','/features/date-guide/exclusions.json'];
+const published = Object.fromEntries(FILES.map(file => [file,JSON.parse(fs.readFileSync(path.join(ROOT,file.slice(1)),'utf8'))]));
+const SAVED_KEY = 'ojjuda.dateGuide.saved.v1';
+const NOW = Date.parse('2026-12-03T03:00:00Z');
+const ORIGIN = {lat:37.50012345,lng:127.00012345,accuracy:40};
+const plain = value => JSON.parse(JSON.stringify(value));
+const flush = () => new Promise(setImmediate);
+function deferred() { let resolve,reject; const promise = new Promise((yes,no) => {resolve=yes;reject=no;}); return {promise,resolve,reject}; }
+function place(id,extra = {}) {
+  return {id,name:id,category:'cafe',region:'서울',city:'종로구',address:'서울 종로구 테스트길 10',lat:37.501,lng:127.001,
+    summary:'앱 회귀 검증용 가상 장소입니다.',tags:['초록'],indoor:true,reservation:'unknown',
+    sourceUrl:'https://tour.example.test/place/' + id,sourceName:'테스트 공식 자료',sourceCheckedAt:'2026-12-03',status:'active',...extra};
+}
+function fixtureData() {
+  return {
+    [FILES[0]]:{version:1,updatedAt:'2026-12-03',places:[
+      place('cafe-near',{name:'가까운 초록 카페'}),
+      place('cafe-far',{name:'먼 초록 카페',lat:37.6,lng:127.15}),
+      place('unique-mid',{name:'도시 전시관',category:'unique',lat:37.52,lng:127.02}),
+      place('unknown',{name:'좌표 없는 카페',lat:null,lng:null,tags:['좌표 확인 중']}),
+      place('busan',{name:'바다 카페',region:'부산',city:'해운대구',lat:35.16,lng:129.16}),
+      place('cafe-outdoor',{name:'야외 초록 카페',lat:37.503,lng:127.003,indoor:false}),
+      place('excluded',{name:'숨긴 장소'})]},
+    [FILES[1]]:{version:1,updatedAt:'2026-12-03',drives:[place('drive',{name:'근교 드라이브',category:'drive',region:'경기',city:'가평군',
+      lat:35.1,lng:129.1,route:[
+        {name:'첫 방문지',address:'서울 테스트길 20',lat:37.504,lng:127.004,sourceUrl:'https://tour.example.test/first'},
+        {name:'마지막 방문지',address:'강원 테스트길 30',lat:38.02,lng:128.2,sourceUrl:'https://tour.example.test/last'}]})]},
+    [FILES[2]]:{schemaVersion:1,sourceCheckedAt:'2026-12-03',walks:[place('walk-near',{name:'강변 산책',lat:37.502,lng:127.002})]},
+    [FILES[3]]:{exclusions:[{id:'excluded'}]}
+  };
+}
+
+function leafletStub(w) {
+  const maps = [],layers = [];
+  function layer(kind,coordinates,options = {}) {
+    const element = w.document.createElement('div');
+    if (options.icon) { element.className = options.icon.className || ''; element.innerHTML = options.icon.html || ''; }
+    const result = {kind,coordinates:coordinates && plain(coordinates),options,element,handlers:{},removed:false,
+      on(type,listener){this.handlers[type]=listener;return this;},
+      addTo(target){target.addLayer(this);this.target=target;return this;},
+      bindTooltip(value){this.tooltip=value;return this;},getElement(){return element;}};
+    layers.push(result);return result;
+  }
+  const L = {
+    map(container,options) {
+      const map = {container,options,layers:new Set(),fits:[],views:[],invalidations:0,removed:false,
+        addLayer(item){this.layers.add(item);item.removed=false;if(item.element)this.container.append(item.element);},
+        removeLayer(item){this.layers.delete(item);item.removed=true;item.element?.remove();return this;},
+        setView(coordinates,zoom){this.views.push({coordinates:plain(coordinates),zoom});return this;},
+        fitBounds(coordinates,settings){this.fits.push({coordinates:plain(coordinates),settings:plain(settings)});return this;},
+        invalidateSize(){this.invalidations++;return this;},remove(){this.removed=true;}};
+      maps.push(map);return map;
+    },
+    layerGroup() {
+      return {kind:'group',layers:[],map:null,addTo(map){this.map=map;map.addLayer(this);return this;},
+        addLayer(item){this.layers.push(item);item.removed=false;if(item.element)this.map.container.append(item.element);},
+        clearLayers(){this.layers.forEach(item=>{item.removed=true;item.element?.remove();});this.layers=[];},
+        getLayers(){return this.layers;}};
+    },
+    tileLayer(url,options){return layer('tiles',null,{url,...options});},
+    marker(coordinates,options){return layer('place',coordinates,options);},
+    circleMarker(coordinates,options){return layer('position',coordinates,options);},
+    polyline(coordinates,options){return layer('route',coordinates,options);},
+    divIcon(options){return options;}
+  };
+  return {L,maps,layers};
+}
+
+async function harness(t,options = {}) {
+  const errors = [],requests = [],gps = [],permissionQueries = [],clipboard = [],storageWrites = [],historyWrites = [],geoRequests = [];
+  const vc = new VirtualConsole();vc.on('jsdomError',error=>errors.push(error.message));
+  const dom = new JSDOM(HTML.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''),{
+    url:options.url || 'https://ojjuda.kr/date/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc
+  });
+  t.after(()=>{dom.window.close();assert.deepEqual(errors,[],'no browser runtime errors');assert.equal(gps.length,0,'no native GPS API is used');});
+  const w = dom.window,context = dom.getInternalVMContext();
+  let now = NOW,sequence = 0;
+  const timers = new Map();
+  w.Date = class extends Date { constructor(...args){super(...(args.length ? args : [now]));}static now(){return now;} };
+  w.setTimeout = (fn,ms = 0,...args) => {const id=++sequence;timers.set(id,{fn,args,at:now+Number(ms)});return id;};
+  w.clearTimeout = id => timers.delete(id);
+  w.navigator.geolocation = {getCurrentPosition(){gps.push('getCurrentPosition');throw Error('Unexpected real GPS request');}};
+  const permission = new w.EventTarget();permission.state = options.permission || 'granted';
+  if (options.permissions !== false) w.navigator.permissions = {query(settings){permissionQueries.push(settings);return Promise.resolve(permission);}};
+  w.navigator.clipboard = {async writeText(value){clipboard.push(value);}};
+  w.HTMLDialogElement.prototype.showModal = function(){this.open=true;};
+  w.HTMLDialogElement.prototype.close = function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
+  const originalSetItem = w.Storage.prototype.setItem;
+  w.Storage.prototype.setItem = function(key,value){storageWrites.push({storage:this===w.localStorage?'local':'session',key:String(key),value:String(value)});return originalSetItem.call(this,key,value);};
+  const originalReplace = w.history.replaceState.bind(w.history);
+  w.history.replaceState = (state,title,url) => {historyWrites.push(String(url));return originalReplace(state,title,url);};
+  const data = options.published ? published : fixtureData();
+  w.fetch = async (url,init = {}) => {
+    const parsed = new URL(url,w.location.href);requests.push({url:parsed.href,method:init.method||'GET',credentials:init.credentials,body:init.body});
+    assert.ok(FILES.includes(parsed.pathname),'only public fixture JSON may be fetched');
+    assert.equal(parsed.origin,'https://ojjuda.kr');assert.equal(parsed.search,'');assert.equal(init.credentials,'omit');
+    return {ok:true,status:200,json:async()=>plain(data[parsed.pathname])};
+  };
+  const map = leafletStub(w);w.L=map.L;
+  const scripts = [...HTML.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/gi)].map(match=>new URL(match[1],w.location.href).pathname)
+    .filter(file=>file.startsWith('/features/date-guide/'));
+  assert.ok(scripts.indexOf('/features/date-guide/model.js')<scripts.indexOf('/features/date-guide/app.js'));
+  assert.ok(scripts.indexOf('/features/date-guide/location.js')>=0 && scripts.indexOf('/features/date-guide/location.js')<scripts.indexOf('/features/date-guide/app.js'));
+  for (const file of scripts) {
+    vm.runInContext(fs.readFileSync(path.join(ROOT,file.slice(1)),'utf8'),context,{filename:file});
+    if (file.endsWith('/location.js')) {
+      const real = w.OjjudaDateLocation;
+      w.OjjudaDateLocation = {...real,readPosition(settings = {}) {
+        const controlled = deferred();geoRequests.push({...controlled,...settings});return controlled.promise;
+      }};
+    }
+  }
+  async function settle(){await flush();await flush();}
+  await settle();
+  const $ = selector => w.document.querySelector(selector);
+  const all = selector => [...w.document.querySelectorAll(selector)];
+  const click = selector => {const element=$(selector);assert.ok(element,'missing '+selector);element.click();};
+  const set = (id,value) => {const element=$('#'+id);assert.ok(element,id);element.value=value;element.dispatchEvent(new w.Event('change',{bubbles:true}));};
+  const search = value => {$('input#query').value=value;$('form#search-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));};
+  const cards = () => all('#results [data-card]').map(element=>element.dataset.card);
+  const mainMap = () => map.maps.find(item=>item.container.id==='places-map');
+  const userMarkers = () => [...(mainMap()?.layers || [])].filter(item=>item.kind==='position');
+  const markers = () => [...(mainMap()?.layers || [])].find(item=>item.kind==='group')?.getLayers() || [];
+  const position = extra => ({...ORIGIN,checkedAt:now,...extra});
+  async function success(extra = {},request = geoRequests.at(-1)) {assert.ok(request,'a location request exists');request.resolve(position(extra));await settle();}
+  async function failure(code,request = geoRequests.at(-1)) {assert.ok(request,'a location request exists');request.reject(Object.assign(new Error(code),{code}));await settle();}
+  async function locate(extra = {}) {click('#nearby-search');await success(extra);}
+  async function changePermission(state) {permission.state=state;permission.dispatchEvent(new w.Event('change'));await settle();}
+  async function advance(ms) {
+    const target = now+ms;
+    for (;;) {
+      const entry=[...timers].filter(([,timer])=>timer.at<=target).sort((a,b)=>a[1].at-b[1].at)[0];
+      if(!entry)break;now=entry[1].at;timers.delete(entry[0]);entry[1].fn(...entry[1].args);await settle();
+    }
+    now=target;await settle();
+  }
+  assert.equal($('#results').getAttribute('aria-busy'),'false');assert.ok($('#load-error').hidden,'fixtures load successfully');
+  return {w,$,all,click,set,search,cards,settle,position,success,failure,locate,changePermission,advance,
+    geoRequests,requests,permissionQueries,clipboard,storageWrites,historyWrites,map,mainMap,userMarkers,markers,data};
+}
+
+test('published catalogs boot in actual HTML order without requesting any location',async t=>{
+  const h=await harness(t,{published:true});
+  const expected=h.w.OjjudaDateGuide.normalizeCatalog(...FILES.map(file=>h.data[file])).places;
+  assert.ok(expected.length>20);assert.equal(h.cards().length,expected.length);
+  assert.equal(h.requests.length,4);assert.equal(h.geoRequests.length,0);assert.equal(h.permissionQueries.length,0);
+  assert.equal(h.$('#sort').value,'balanced');assert.equal(h.$('#nearby-search').getAttribute('aria-pressed'),'false');
+  assert.equal(h.$('#results-layout').dataset.view,'map');assert.equal(h.map.maps.length,1);
+  assert.equal(h.all('.card-distance').length,0);assert.equal(h.userMarkers().length,0);
+});
+
+test('a location-dependent URL never auto-prompts or restores a visitor coordinate',async t=>{
+  const h=await harness(t,{url:'https://ojjuda.kr/date/?sort=distance&lat=37.50012345&lng=127.00012345'});
+  assert.equal(h.$('#sort').value,'balanced');assert.equal(h.geoRequests.length,0);assert.equal(h.permissionQueries.length,0);
+  assert.equal(h.w.location.search,'');assert.equal(h.w.localStorage.length,0);assert.equal(h.w.sessionStorage.length,0);
+});
+
+test('nearby success binds distance order, badges and map bounds to the same selected position',async t=>{
+  const h=await harness(t),before=h.cards();h.click('#nearby-search');
+  assert.equal(h.geoRequests.length,1);assert.equal(h.geoRequests[0].force,false);
+  assert.deepEqual(h.cards(),before);assert.equal(h.$('#nearby-search').getAttribute('aria-busy'),'true');assert.match(h.$('#nearby-label').textContent,/취소/);
+  await h.success();
+  assert.equal(h.$('#sort').value,'distance');assert.equal(h.$('#nearby-search').getAttribute('aria-pressed'),'true');
+  assert.equal(h.$('#nearby-search').getAttribute('aria-busy'),'false');assert.match(h.$('#list-label').textContent,/가까운순.*직선거리/);
+  assert.deepEqual(h.cards(),['cafe-near','walk-near','cafe-outdoor','drive','unique-mid','cafe-far','busan','unknown']);
+  assert.equal(h.all('.card-distance').length,8);assert.match(h.$('[data-card="drive"] .card-distance').textContent,/출발지까지 약/);
+  assert.equal(h.$('[data-card="unknown"] .card-distance').textContent,'거리 미확인');
+  assert.equal(h.userMarkers().length,1);assert.deepEqual(h.userMarkers()[0].coordinates,[ORIGIN.lat,ORIGIN.lng]);
+  assert.deepEqual(h.markers().find(marker=>marker.options.title==='근교 드라이브').coordinates,[37.504,127.004]);
+  const bounds=h.mainMap().fits.at(-1).coordinates;assert.deepEqual(bounds[0],[ORIGIN.lat,ORIGIN.lng]);assert.ok(bounds.length<=9);
+  assert.equal(h.markers().length,7);assert.match(h.$('#map-note').textContent,/가까운 장소/);
+});
+
+test('nearby preserves category, region, environment, search and saved filters',async t=>{
+  const h=await harness(t);
+  h.click('[data-category="cafe"]');h.set('region','서울');h.set('environment','indoor');h.search('초록');
+  assert.deepEqual(h.cards(),['cafe-near','cafe-far']);
+  h.click('[data-save="cafe-far"]');h.click('#saved-filter');assert.deepEqual(h.cards(),['cafe-far']);
+  await h.locate();assert.deepEqual(h.cards(),['cafe-far']);
+  assert.equal(h.$('#region').value,'서울');assert.equal(h.$('#environment').value,'indoor');assert.equal(h.$('#query').value,'초록');
+  assert.equal(h.$('[data-category="cafe"]').getAttribute('aria-pressed'),'true');assert.equal(h.$('#saved-filter').getAttribute('aria-pressed'),'true');
+  h.click('#saved-filter');await h.settle();assert.deepEqual(h.cards(),['cafe-near','cafe-far']);
+  assert.equal(h.markers().length,2);assert.equal(h.userMarkers().length,1);
+  h.search('일치하지않는이름');await h.settle();assert.equal(h.cards().length,0);assert.equal(h.$('#empty').hidden,false);
+});
+
+for (const [code,message] of [['denied',/권한/],['timeout',/오래/]]) {
+  test(code+' offers retry and region selection, and retry requests a fresh position',async t=>{
+    const h=await harness(t);h.set('sort','distance');assert.equal(h.$('#sort').value,'balanced');
+    await h.failure(code);
+    assert.equal(h.$('#sort').value,'balanced');assert.equal(h.all('.card-distance').length,0);
+    assert.match(h.$('#location-feedback-text').textContent,message);assert.equal(h.$('#location-retry').hidden,false);assert.equal(h.$('#location-region').hidden,false);
+    h.click('#location-region');assert.equal(h.w.document.activeElement,h.$('#region'));
+    h.click('#location-retry');assert.equal(h.geoRequests.at(-1).force,true);assert.equal(h.$('#location-retry').hidden,true);
+    await h.success();assert.equal(h.$('#sort').value,'distance');assert.equal(h.$('#location-feedback').hidden,false);
+  });
+}
+
+test('a cancelled late success cannot overwrite a newer pending location request',async t=>{
+  const h=await harness(t);h.click('#nearby-search');const stale=h.geoRequests[0];
+  h.click('#nearby-search');assert.equal(stale.signal.aborted,true);assert.match(h.$('#location-feedback-text').textContent,/취소/);
+  assert.equal(h.$('#nearby-search').getAttribute('aria-busy'),'false');
+  h.click('#nearby-search');assert.equal(h.geoRequests.length,2);
+  await h.success({lat:35.16,lng:129.16},stale);
+  assert.equal(h.$('#sort').value,'balanced');assert.equal(h.all('.card-distance').length,0);assert.equal(h.$('#nearby-search').getAttribute('aria-busy'),'true');
+  await h.success();assert.equal(h.cards()[0],'cafe-near');assert.deepEqual(h.userMarkers()[0].coordinates,[ORIGIN.lat,ORIGIN.lng]);
+});
+
+test('a cancelled late error cannot clear a newer successful position',async t=>{
+  const h=await harness(t);h.click('#nearby-search');const stale=h.geoRequests[0];h.click('#nearby-search');
+  await h.locate();await h.failure('denied',stale);
+  assert.equal(h.$('#sort').value,'distance');assert.equal(h.userMarkers().length,1);assert.match(h.$('#location-feedback-text').textContent,/직선거리/);
+});
+
+test('ordinary sorting cancels pending nearby work and ignores its late success',async t=>{
+  const h=await harness(t);h.click('#nearby-search');const request=h.geoRequests[0];
+  h.set('sort','name');const order=h.cards();assert.equal(request.signal.aborted,true);
+  await h.success({},request);assert.deepEqual(h.cards(),order);
+  assert.equal(h.$('#sort').value,'name');assert.match(h.$('#list-label').textContent,/이름순/);
+  assert.equal(h.all('.card-distance').length,0);assert.equal(h.userMarkers().length,0);assert.equal(h.$('#location-feedback').hidden,true);
+});
+
+test('reset clears filters and rejects a pending location result without restarting GPS',async t=>{
+  const h=await harness(t);h.set('region','부산');h.search('바다');h.click('#nearby-search');const request=h.geoRequests[0];
+  h.click('#reset');assert.equal(request.signal.aborted,true);assert.equal(h.$('#region').value,'all');assert.equal(h.$('#query').value,'');
+  const order=h.cards();await h.success({lat:35.16,lng:129.16},request);
+  assert.deepEqual(h.cards(),order);assert.equal(h.$('#sort').value,'balanced');assert.equal(h.all('.card-distance').length,0);
+  assert.equal(h.geoRequests.length,1);assert.equal(h.$('#location-feedback').hidden,true);
+});
+
+test('explicit refresh forces a new read even while the previous position is still recent',async t=>{
+  const h=await harness(t);await h.locate();const previous=h.userMarkers()[0];
+  h.click('#nearby-search');assert.equal(h.geoRequests.length,2);assert.equal(h.geoRequests[1].force,true);
+  await h.success({lat:35.16012345,lng:129.16012345});
+  assert.equal(previous.removed,true);assert.equal(h.userMarkers().length,1);assert.equal(h.cards()[0],'busan');
+  assert.deepEqual(h.userMarkers()[0].coordinates,[35.16012345,129.16012345]);
+});
+
+test('permission revocation clears existing location and invalidates an in-flight refresh',async t=>{
+  const h=await harness(t);await h.locate();h.click('#nearby-search');const pending=h.geoRequests.at(-1);
+  await h.changePermission('denied');
+  assert.equal(pending.signal.aborted,true);assert.equal(h.$('#sort').value,'balanced');assert.equal(h.userMarkers().length,0);assert.equal(h.all('.card-distance').length,0);
+  await h.success({lat:35.16,lng:129.16},pending);assert.equal(h.$('#sort').value,'balanced');assert.equal(h.userMarkers().length,0);
+  await h.changePermission('granted');h.click('#nearby-search');assert.equal(h.geoRequests.length,3,'forgotten position must not be reused');
+  await h.success();assert.equal(h.$('#sort').value,'distance');
+});
+
+test('a denied refresh deletes a previously valid position without Permissions API support',async t=>{
+  const h=await harness(t,{permissions:false});await h.locate();h.click('#nearby-search');await h.failure('denied');
+  assert.equal(h.$('#sort').value,'balanced');assert.equal(h.all('.card-distance').length,0);assert.equal(h.userMarkers().length,0);
+  h.click('#location-retry');assert.equal(h.geoRequests.at(-1).force,true);await h.success();assert.equal(h.$('#sort').value,'distance');
+});
+
+test('visitor coordinates stay out of URLs, shared links, storage and public data requests',async t=>{
+  const h=await harness(t);await h.locate();h.click('[data-save="cafe-near"]');h.click('#list-view');h.click('[data-share]');await h.settle();
+  h.click('[data-open="cafe-near"]');h.click('#detail [data-share]');await h.settle();
+  assert.equal(h.clipboard.length,2);assert.equal(new URL(h.clipboard[1]).searchParams.get('spot'),'cafe-near');
+  assert.deepEqual(JSON.parse(h.w.localStorage.getItem(SAVED_KEY)),['cafe-near']);assert.equal(h.w.localStorage.length,1);assert.equal(h.w.sessionStorage.length,0);
+  const outputs=JSON.stringify({url:h.w.location.href,history:h.historyWrites,clipboard:h.clipboard,storage:h.storageWrites,requests:h.requests,
+    planner:h.$('.detail-cta a').href});
+  for(const secret of [String(ORIGIN.lat),String(ORIGIN.lng),String(NOW)])assert.equal(outputs.includes(secret),false,secret+' must stay in memory');
+  for(const url of [h.w.location.href,...h.clipboard])assert.equal(new URL(url).searchParams.has('sort'),false,'distance sort is not restored without consent');
+  assert.ok(h.storageWrites.every(write=>write.storage==='local'&&write.key===SAVED_KEY));assert.equal(h.requests.length,4);
+});
+
+test('expired location removes badges and the map marker without another automatic read',async t=>{
+  const h=await harness(t);await h.locate();await h.advance(h.w.OjjudaDateLocation.MAX_AGE_MS+11);
+  assert.equal(h.$('#sort').value,'balanced');assert.equal(h.all('.card-distance').length,0);assert.equal(h.userMarkers().length,0);
+  assert.equal(h.geoRequests.length,1);assert.match(h.$('#location-feedback-text').textContent,/시간이 지났/);assert.equal(h.$('#location-retry').hidden,false);
+});
+
+test('backgrounding cancels pending work and a cached-page return cannot restore forgotten location',async t=>{
+  const h=await harness(t);h.click('#nearby-search');const pending=h.geoRequests[0];
+  Object.defineProperty(h.w.document,'hidden',{configurable:true,value:true});h.w.document.dispatchEvent(new h.w.Event('visibilitychange'));
+  assert.equal(pending.signal.aborted,true);await h.success({},pending);assert.equal(h.$('#sort').value,'balanced');
+  Object.defineProperty(h.w.document,'hidden',{configurable:true,value:false});await h.locate();
+  h.w.dispatchEvent(new h.w.Event('pagehide'));
+  const show=new h.w.Event('pageshow');Object.defineProperty(show,'persisted',{value:true});h.w.dispatchEvent(show);await h.settle();
+  assert.equal(h.$('#sort').value,'balanced');assert.equal(h.all('.card-distance').length,0);assert.equal(h.userMarkers().length,0);
+  assert.equal(h.geoRequests.length,2);
+});

@@ -16,6 +16,24 @@
   function point(value) {
     return value && typeof value.lat === 'number' && typeof value.lng === 'number' && Number.isFinite(value.lat) && Number.isFinite(value.lng) && value.lat >= 32 && value.lat <= 40 && value.lng >= 123 && value.lng <= 133 ? {lat:value.lat,lng:value.lng} : null;
   }
+  function positionPoint(value) {
+    return value && !Array.isArray(value) && typeof value.lat === 'number' && typeof value.lng === 'number' && Number.isFinite(value.lat) && Number.isFinite(value.lng) && value.lat >= -90 && value.lat <= 90 && value.lng >= -180 && value.lng <= 180 ? {lat:value.lat,lng:value.lng} : null;
+  }
+  function distanceKm(place, position) {
+    const origin = positionPoint(position);
+    const destination = point(place?.category === 'drive' ? Array.isArray(place.route) && place.route[0] : place);
+    if (!origin || !destination) return Infinity;
+    const radians = value => value * Math.PI / 180;
+    const lat = radians(destination.lat - origin.lat), lng = radians(destination.lng - origin.lng);
+    const haversine = Math.sin(lat / 2) ** 2 + Math.cos(radians(origin.lat)) * Math.cos(radians(destination.lat)) * Math.sin(lng / 2) ** 2;
+    const bounded = Math.min(1,Math.max(0,haversine));
+    return 6371.0088 * 2 * Math.atan2(Math.sqrt(bounded),Math.sqrt(1 - bounded));
+  }
+  function formatDistance(km) {
+    if (typeof km !== 'number' || !Number.isFinite(km) || km < 0) return '';
+    const meters = Math.round(km * 1000);
+    return meters < 1000 ? meters + 'm' : km.toFixed(1).replace(/\.0$/,'') + 'km';
+  }
   function date(value) { return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : ''; }
   function normalizeRecord(raw, category, checkedAt) {
     if (!raw || typeof raw !== 'object' || !Object.hasOwn(CATEGORIES, category)) return null;
@@ -111,6 +129,11 @@
     );
     if (filters.sort === 'name') result.sort((a,b) => a.name.localeCompare(b.name,'ko'));
     else if (filters.sort === 'recent') result.sort((a,b) => b.sourceCheckedAt.localeCompare(a.sourceCheckedAt) || a.name.localeCompare(b.name,'ko'));
+    else if (filters.sort === 'distance' && positionPoint(filters.position)) {
+      result = result.map(place => ({place,distance:distanceKm(place,filters.position)}))
+        .sort((a,b) => (a.distance === b.distance ? 0 : a.distance - b.distance) || a.place.name.localeCompare(b.place.name,'ko') || a.place.id.localeCompare(b.place.id,'ko'))
+        .map(item => item.place);
+    }
     else result = balanced(result);
     return result;
   }
@@ -126,5 +149,5 @@
     if (place.category === 'drive') return point(place.route[0]) ? '/doori/?view=date&dateDrive=' + encodeURIComponent(place.id) : '';
     return point(place) ? '/doori/?view=date&dateSpot=' + encodeURIComponent(place.id) : '';
   }
-  return {CATEGORIES,REGIONS,safeUrl,point,normalizeRecord,normalizeCatalog,filterPlaces,crossCatalogMatches,nameKey,addressKey,mapSearchUrl,routeUrl,plannerUrl};
+  return {CATEGORIES,REGIONS,safeUrl,point,distanceKm,formatDistance,normalizeRecord,normalizeCatalog,filterPlaces,crossCatalogMatches,nameKey,addressKey,mapSearchUrl,routeUrl,plannerUrl};
 });
