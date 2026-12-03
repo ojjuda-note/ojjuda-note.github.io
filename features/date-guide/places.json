@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-03",
-  "coverageNote": "17개 시도의 카페와 상설 전시·체험 공간 66곳을 공식 관광·운영기관 자료로 확인했어요. 기존 맛집·축제 등록 장소와 이름·지역·주소를 대조해 겹치는 곳은 제외했어요. 좌표는 공식 관광 안내의 대표 위치이며, 입구나 주차장 위치와 다를 수 있어요. 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
+  "coverageNote": "17개 시도의 카페와 상설 전시·체험 공간 69곳을 공식 관광·운영기관 자료로 확인했어요. 기존 맛집·축제 등록 장소와 이름·지역·주소를 대조해 겹치는 곳은 제외했어요. 좌표는 공식 관광 안내의 대표 위치이며, 입구나 주차장 위치와 다를 수 있어요. 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -3354,6 +3354,181 @@
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=09de7c4f-2f22-4391-986e-a12305402ab3",
         "https://access.visitkorea.or.kr/ms/detail.do?cotId=62bccbd0-9fe1-4289-b442-114fcaab2d12"
       ]
+    },
+    {
+      "id": "date-pungryu-soje-daejeon",
+      "name": "풍류소제",
+      "category": "cafe",
+      "region": "대전",
+      "city": "동구",
+      "address": "대전광역시 동구 수향길 31 (소제동)",
+      "lat": null,
+      "lng": null,
+      "summary": "한옥과 대나무 정원이 어우러진 소제동 카페예요. 큰 창으로 보이는 대나무 풍경과 테라스 정원을 즐기며 커피나 차를 마실 수 있어요.",
+      "tags": [
+        "대나무정원",
+        "한옥",
+        "공간재생"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 확인되지 않았어요. 업주 안내상 반려동물 동반이 가능하며 이용 조건은 방문 전에 문의해 주세요.",
+      "priceNote": "한국수목원정원관리원은 정원 입장료를 무료로 안내해요. 카페 음료·디저트 가격은 매장 메뉴에서 따로 확인해 주세요.",
+      "accessNote": "대전역 인근 소제동에 있는 곳으로 안내돼 있어요. 정확한 보행 경로와 출입구를 방문 전에 확인해 주세요.",
+      "parkingNote": "현재 업주 안내는 매장 주차 불가예요. 차량 방문 시 주변 주차장의 위치와 이용 조건을 따로 확인해 주세요.",
+      "parkingStatus": "unavailable",
+      "parkingSourceUrl": "https://pcmap.place.naver.com/restaurant/1062070976/information",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "scheduleNote": "정원누리 안내상 평일 11:30~20:30, 주말 11:00~20:30이에요. 정기·임시 휴무와 마지막 주문 시간은 매장에 확인해 주세요.",
+      "website": "https://pf.kakao.com/_Bnxkbn",
+      "sourceUrl": "https://garden.koagi.or.kr/cpage/garden/private/Detail.do?garden_id=PVG00171",
+      "sourceName": "한국수목원정원관리원 정원누리",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://garden.koagi.or.kr/cpage/garden/private/Detail.do?garden_id=PVG00171",
+        "method": "official-address-only",
+        "checkedAt": "2026-12-03",
+        "note": "공식 안내로 주소를 확인했으며 지도에 표시할 대표 좌표는 아직 확인하지 못했어요."
+      },
+      "verificationSources": [
+        "https://garden.koagi.or.kr/cpage/garden/private/Detail.do?garden_id=PVG00171",
+        "https://pcmap.place.naver.com/restaurant/1062070976/information",
+        "https://www.daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3871&menuSeq=5935&pageIndex=1"
+      ]
+    },
+    {
+      "id": "date-jeonju-wanpanbon",
+      "name": "완판본문화관",
+      "category": "unique",
+      "region": "전북",
+      "city": "전주시",
+      "address": "전북특별자치도 전주시 완산구 전주천동로 24 (교동)",
+      "lat": 35.811962253498784,
+      "lng": 127.15797966237659,
+      "summary": "목판에 먹을 묻혀 한지에 인쇄하거나 한지 엽서와 옛 책을 직접 만드는 공간이에요. 서로에게 짧은 글을 남길 종이 작품을 만들고 전주의 출판 문화를 함께 살펴볼 수 있어요.",
+      "tags": [
+        "목판인쇄",
+        "한지공예",
+        "옛책만들기",
+        "실내체험"
+      ],
+      "indoor": true,
+      "suggestedStayMinutes": 90,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용시간과 다를 수 있어요.",
+      "reservation": "recommended",
+      "bookingNote": "개인은 목판 인쇄·한지 엽서·옛 책 만들기에 참여할 수 있어요. 둘이 가능한 시작 시간은 063-231-2212~3으로 확인해 주세요. 벽걸이·판각·책 도장은 20명 이상 사전 예약 단체 프로그램이에요.",
+      "priceNote": "관람은 무료이며 체험은 별도예요. 1인 기준 목판 인쇄 4,000원, 한지 엽서 10,000원(엽서·봉투 각 2장), 옛 책 만들기 20,000원으로 운영자가 안내해요.",
+      "scheduleNote": "3~5월·11월 10:00~18:00, 6~10월 10:00~20:00, 12~2월 10:00~17:00예요. 월요일·1월 1일·설날·추석 당일 휴관하며 체험 시작·마감은 방문 전에 확인해 주세요.",
+      "accessNote": "전주향교 맞은편에 있어요. 국립무형유산원 쪽에서는 오목교를 건너 걸어오도록 운영자가 안내해요. 전시 관람과 개인 체험을 함께 계획할 수 있어요.",
+      "parkingStatus": "unknown",
+      "parkingNote": "운영자 오시는 길은 인근 국립무형유산원 무료주차 후 오목교를 건너오는 방법을 안내해요. 문화관 자체 주차 공간과 현장 이용 가능 여부는 별도로 확인해 주세요.",
+      "parkingSourceUrl": "https://www.wanpanbon.kr/sub1/page4.php",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "sourceUrl": "https://www.wanpanbon.kr/sub4/page1.php",
+      "sourceName": "완판본문화관 공식 안내·전주시·한국관광공사",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "website": "https://www.wanpanbon.kr/",
+      "transitAccess": [],
+      "verificationSources": [
+        "https://www.wanpanbon.kr/sub4/page1.php",
+        "https://www.wanpanbon.kr/sub4/page2.php",
+        "https://www.wanpanbon.kr/sub4/page3.php",
+        "https://www.wanpanbon.kr/sub1/page4.php",
+        "https://hanok.jeonju.go.kr/contents/exp4",
+        "https://hanok.jeonju.go.kr/contents/facility",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=74f10ce4-b235-4f75-ae72-06cf19500cd3"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=74f10ce4-b235-4f75-ae72-06cf19500cd3",
+        "method": "official-map",
+        "checkedAt": "2026-12-03",
+        "note": "문화관 대표 위치예요. 인근 주차장에서 보행교를 건너오는 경우 현장의 출입구 안내를 따라 주세요.",
+        "request": {
+          "url": "https://korean.visitkorea.or.kr/call",
+          "method": "POST",
+          "cmd": "TOUR_CONTENT_BODY_DETAIL",
+          "cotId": "74f10ce4-b235-4f75-ae72-06cf19500cd3"
+        },
+        "evidenceFields": [
+          "body.detail.mapY (latitude)",
+          "body.detail.mapX (longitude)",
+          "body.detail.contentStatus=2"
+        ]
+      }
+    },
+    {
+      "id": "date-daejeon-wood-culture",
+      "name": "대전목재문화체험장",
+      "category": "unique",
+      "region": "대전",
+      "city": "중구",
+      "address": "대전광역시 중구 보문산공원로 442",
+      "lat": 36.309770903605,
+      "lng": 127.423841308233,
+      "summary": "성인도 참여하는 목공 초급반에서 나무 소품을 만들 수 있는 보문산의 체험 공간이에요. 월별 만들기 목록에서 마음에 드는 작품을 골라 둘이 함께 작업하는 시간을 준비해 보세요.",
+      "tags": [
+        "목공체험",
+        "만들기",
+        "실내데이트",
+        "보문산"
+      ],
+      "indoor": true,
+      "suggestedStayMinutes": 120,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 수업 시간은 예약한 프로그램을 따라 주세요.",
+      "reservation": "recommended",
+      "bookingNote": "대전시 OK예약서비스에서 목재체험의 날짜·반·작품을 확인해 사전 예약해 주세요. 예약자가 우선이고 현장 접수도 안내돼 있어요. 초급반은 성인 참여가 가능하며 선택 작품과 두 사람의 자리는 042-254-4565~6으로 확인할 수 있어요.",
+      "priceNote": "입장은 무료예요. 1인 체험료는 초급반 1,000원, 중급반 2,000원이며 작품별 재료비가 별도로 추가돼요. 총비용은 월별 프로그램에서 확인하고 현장에서 카드로 결제해 주세요.",
+      "scheduleNote": "3~9월 09:00~18:00, 10~2월 09:00~17:00예요. 월요일과 공휴일 다음 날, 1월 1일, 설·추석 연휴에 휴관해요. 월요일이 공휴일이면 다음 날 쉬며 실제 수업 시간은 예약 일정과 운영 공지를 확인해 주세요.",
+      "accessNote": "802번 보문산 버스종점에서 약 650m·도보 15분으로 운영자가 안내해요. 보문오거리에서는 더 걸어야 하므로 예약 시간에 맞춰 이동 시간을 잡아 주세요. 공구 사용은 현장 강사의 안내를 따라 주세요.",
+      "parkingStatus": "limited",
+      "parkingNote": "대전시 예약시설 소개에 15대 규모 무료주차로 안내돼 있어요. 주차 공간이 적어 만차 여부와 이용 조건을 방문 전에 확인해 주세요.",
+      "parkingSourceUrl": "https://www.daejeon.go.kr/okr2019/expRsvtDtl.do?fcltClsfcCd=&fcltSeq=184&itecd=I100000&menuSeq=8201&rsvtClsfcTpcd=&rsvtSeq=16327&rsvtUseDtlSeq=36504&statCd=002&tabNo=tab2",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "sourceUrl": "https://www.daejeon.go.kr/wood/contentView.do?menuSeq=7292",
+      "sourceName": "대전광역시 대전목재문화체험장·한국관광공사",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "website": "https://www.daejeon.go.kr/wood/index.do",
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "보문산 버스종점",
+          "station": "보문산 버스종점",
+          "lines": [
+            "802"
+          ],
+          "distanceM": 650,
+          "walkMinutes": 15,
+          "note": "운영자 오시는 길의 도보 안내예요. 보문산공원·대전아쿠아리움 방향으로 이동하며 실제 배차는 교통 안내에서 확인해 주세요.",
+          "sourceUrl": "https://www.daejeon.go.kr/wood/contentView.do?menuSeq=7290",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "verificationSources": [
+        "https://www.daejeon.go.kr/wood/contentView.do?menuSeq=7292",
+        "https://www.daejeon.go.kr/wood/contentView.do?menuSeq=7295",
+        "https://www.daejeon.go.kr/wood/contentView.do?menuSeq=7290",
+        "https://daejeon.go.kr/par/ParContentsHtmlView.do?menuSeq=823",
+        "https://www.daejeon.go.kr/okr2019/expRsvtList.do?boardUseYn=N&menuSeq=8201&menuUseYn=N&ntatcDelYn=Y",
+        "https://www.daejeon.go.kr/okr2019/expRsvtDtl.do?fcltClsfcCd=&fcltSeq=184&itecd=I100000&menuSeq=8201&rsvtClsfcTpcd=&rsvtSeq=16327&rsvtUseDtlSeq=36504&statCd=002&tabNo=tab2",
+        "https://www.daejeon.go.kr/wood/board/popupGalleryList.do?boardId=wood_0003&menuSeq=7302",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=935f0319-fb41-419d-89bd-1c05328dd1f7"
+      ],
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=935f0319-fb41-419d-89bd-1c05328dd1f7",
+        "method": "official-map",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내가 표시한 체험장 대표 위치예요. 예약한 목공체험실은 현장의 안내를 따라 찾아가 주세요.",
+        "evidenceFields": [
+          "locationX=36.309770903605 (latitude)",
+          "locationY=127.423841308233 (longitude)",
+          "target markerPosition = kakao.maps.LatLng(locationX, locationY)"
+        ]
+      }
     }
   ]
 }
