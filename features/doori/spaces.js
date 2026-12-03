@@ -65,9 +65,11 @@ function dooriSpaceCard(space) {
     (relation?'<span class="doori-private-tag">나만 보는 분류 · '+esc(relation)+'</span>':'')+'</span><span class="doori-space-arrow" aria-hidden="true">›</span></button>';
 }
 function renderSpacesHome() {
-  const restoring=!remote.user && (typeof dooriAuthLoading!=='undefined' && dooriAuthLoading ||
-    typeof dooriGetSession==='function' && dooriGetSession());
-  dooriRenderDial({loading:!!restoring});
+  const session = dooriGetSession();
+  const ready = !!session && remote.user?.id === session.user;
+  const failed = !ready && (dooriAuthError || session && dooriPollFailures > 0);
+  const loading = !ready && !failed && (dooriAuthLoading || dooriAuthSwitching || session);
+  dooriRenderDial({ready, loading:!!loading, failed:!!failed});
 }
 
 function dooriRoomTool(id,label,action=false,extra='') {

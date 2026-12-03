@@ -6,6 +6,7 @@ button,input{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:
 .wrap{width:min(1200px,calc(100% - 64px));margin:auto}
 .site-topbar{position:sticky;top:0;background:#fdfbf9ef;backdrop-filter:blur(16px);z-index:30;border-bottom:1px solid #ece5ee}
 .topbar-inner{height:74px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.agit-return{display:inline-flex;align-items:center;gap:5px;min-height:44px;min-width:44px;color:#69458e;font-size:14px;font-weight:650;white-space:nowrap}
 .site-mark{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;white-space:nowrap}.site-mark strong{font-weight:900;font-size:17px;letter-spacing:-1px}.mark-flower{font-size:29px;line-height:1;color:#9065bf;margin-right:3px}.mark-divider{color:#c4afd0;font-size:18px;padding:0 3px}
 .top-links{display:flex;gap:24px;align-items:center;color:#756781;font-size:12px;font-weight:700}.top-links a:hover{color:#754caa}.current-link{color:#6f49a4}
 .eyebrow{display:flex;align-items:center;gap:9px;font:800 10px Arial,sans-serif;letter-spacing:1.6px;color:#7954a3}.eyebrow-dot{background:#c378bd;width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 4px #f4e3f3}

@@ -103,6 +103,35 @@ test('a restored shared login starts at the dial before requesting any remembere
   assert.equal(reads.length,1);assert.equal(reads[0].payload.pair_id,null);
   assert(h.$('.doori-dial-page'));assert.equal(h.$('#accountForm'),null);assert.deepEqual(h.errors,[]);
 });
+test('connection count appears only after both the account and its connections are known',async t=>{
+  const room={id:'room-a',partner:{id:'partner',name:'테스트 상대'}};
+  const h=await harness(t,{sessionGate:gate(),stateGate:gate(),rooms:[room]});
+  const heading=()=>h.$('.doori-launcher-toolbar h2').textContent;
+  assert.equal(heading(),'연결');assert.equal(h.$('.doori-launcher-loading').textContent,'연결 확인 중');
+  h.releaseSession();await settle();
+  assert.equal(h.count('state'),1);assert.equal(heading(),'연결');assert.equal(h.$('.doori-dial-add'),null);
+  h.releaseState();await settle();
+  assert.equal(heading(),'연결 1');assert.equal(h.$('.doori-dial-contact').dataset.id,'room-a');
+  h.emit('SIGNED_OUT',null);await settle();
+  assert.equal(heading(),'연결 0');assert.equal(h.$('.doori-dial-contact'),null);assert(h.$('.doori-dial-add'));
+});
+test('a failed first connection read offers a retry, and only a confirmed empty list shows zero',async t=>{
+  const h=await harness(t,{stateGate:gate()});await tick();
+  h.failState({message:'temporary outage'},503);h.releaseState();await settle();
+  assert.equal(h.$('.doori-launcher-toolbar h2').textContent,'연결');
+  assert.match(h.$('.doori-launcher-loading').textContent,/불러오지 못/);assert.equal(h.$('.doori-dial-add'),null);
+  h.failState(null);h.$('.doori-dial-reconnect').click();
+  assert.equal(h.$('.doori-launcher-loading').textContent,'연결 확인 중');
+  await settle();assert.equal(h.count('state'),2);assert.equal(h.$('.doori-launcher-toolbar h2').textContent,'연결 0');
+  assert(h.$('.doori-dial-add'));assert.equal(h.$('#accountForm'),null);assert.deepEqual(h.errors,[]);
+});
+test('retrying a failed account check returns a signed-out visitor to the add action',async t=>{
+  const h=await harness(t,{session:null,authFailure:Error('temporary auth outage')});await settle();
+  assert.equal(h.$('.doori-launcher-toolbar h2').textContent,'연결');assert(h.$('.doori-dial-reconnect'));
+  h.clearAuthFailure();h.$('.doori-dial-reconnect').click();await settle();
+  assert.equal(h.$('.doori-launcher-loading'),null);assert(h.$('.doori-dial-add'));assert.equal(h.count('state'),0);
+  assert.equal(h.$('.doori-launcher-toolbar h2').textContent,'연결 0');assert.deepEqual(h.errors,[]);
+});
 test('former Doori login is migrated only when the shared account is empty',async t=>{
   const h=await harness(t,{session:null,legacy:{user:'legacy-member',instance:'legacy',access:'legacy-access',refresh:'legacy-refresh',expires:Date.now()/1000+3600}});
   await settle();assert.equal(h.run('remote.user.id'),'legacy-member');assert.equal(h.calls.filter(x=>x==='setSession').length,1);
