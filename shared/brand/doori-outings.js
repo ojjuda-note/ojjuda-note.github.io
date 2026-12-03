@@ -3,13 +3,18 @@
   'use strict';
   const sourceIsDoori = new URLSearchParams(location.search).get('source') === 'doori';
   const items = [
-    {id:'restaurants', label:'인증맛집', href:'/games/certified-restaurants/index.html?source=doori', icon:'<path d="M5 3v6m-3-6v4a3 3 0 0 0 6 0V3M5 10v11M18 3c-3 3-4 6-4 10h5V3Zm1 10v8"/>'},
-    {id:'festivals', label:'축제일정', href:'/games/festival-schedule/index.html?source=doori', icon:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 4h2"/>'},
-    {id:'courses', label:'데이트코스', href:'/date/?source=doori', icon:'<circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v3a4 4 0 0 0 4 4h4a4 4 0 0 1 4 3M13 5h4a3 3 0 0 1 0 6h-1M4 18h5"/>'},
-    {id:'auto', label:'자동추천', href:'/doori/?view=date', icon:'<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Zm7-1v4m-2-2h4"/>'}
+    {id:'restaurants', label:'인증맛집', href:'/games/certified-restaurants/index.html?source=doori', caption:'맛있는 발견', cover:'daily-restaurants.webp', tone:3},
+    {id:'festivals', label:'축제일정', href:'/games/festival-schedule/index.html?source=doori', caption:'이번 주 어디 갈까?', cover:'daily-festival.webp', tone:2},
+    {id:'courses', label:'데이트코스', href:'/date/?source=doori', caption:'카페 · 산책 · 드라이브 · 이색 체험', cover:'theme-illustrations/valentine.webp', tone:4, scene:true},
+    {id:'auto', label:'자동추천', href:'/doori/?view=date', caption:'내 일정에 맞는 코스', cover:'daily-itinerary.webp', tone:1}
   ];
   const svg = content => '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">'+content+'</svg>';
-  const arrow = svg('<path d="M5 12h14m-5-5 5 5-5 5"/>');
+
+  function bannerContent({label,caption,cover,scene}) {
+    return `<span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span>
+      <span class="agit-life-art${scene?' agit-life-art--scene':''}"><img src="/features/home/${cover}" alt="" width="${scene?960:600}" height="${scene?640:400}" loading="lazy" decoding="async"></span>
+      <span class="agit-life-title"><strong class="doori-outing-label">${label}</strong><small>${caption}</small></span>`;
+  }
   class OjjudaOutings extends HTMLElement {
     static get observedAttributes() { return ['variant','current','in-doori']; }
     connectedCallback() { this.render(); }
@@ -19,15 +24,14 @@
       const current = this.getAttribute('current');
       const links = items.map(item => {
         const active = !banners && current === item.id;
-        const content = (banners?'<span class="doori-outing-icon">'+svg(item.icon)+'</span>':'')+
-          '<span class="doori-outing-label">'+item.label+'</span>'+
-          (banners?'<span class="doori-outing-arrow">'+arrow+'</span>':'');
-        const classes = 'doori-outing-link'+(active?' is-current':'');
+        const content = banners ? bannerContent(item) : '<span class="doori-outing-label">'+item.label+'</span>';
+        const classes = banners ? 'agit-life-tile agit-life-tile--'+item.tone : 'doori-outing-link'+(active?' is-current':'');
+        const attributes = 'class="'+classes+'"'+(banners?' aria-label="'+item.label+'"':'');
         if (active) return '<span class="'+classes+'" aria-current="page">'+content+'</span>';
-        if (this.hasAttribute('in-doori') && item.id === 'auto') return '<button type="button" class="'+classes+'" data-action="datePlanner">'+content+'</button>';
-        return '<a class="'+classes+'" href="'+item.href+'" target="_top">'+content+'</a>';
+        if (this.hasAttribute('in-doori') && item.id === 'auto') return '<button type="button" '+attributes+' data-action="datePlanner">'+content+'</button>';
+        return '<a '+attributes+' href="'+item.href+'" target="_top">'+content+'</a>';
       }).join('');
-      this.innerHTML = '<nav class="doori-outings '+(banners?'doori-outings-banners':'doori-outings-tabs')+'" aria-label="함께 가볼 곳">'+links+'</nav>';
+      this.innerHTML = '<nav class="doori-outings '+(banners?'doori-outings-banners agit-life-grid':'doori-outings-tabs')+'" aria-label="함께 가볼 곳">'+links+'</nav>';
     }
   }
   if (!customElements.get('ojjuda-outings')) customElements.define('ojjuda-outings', OjjudaOutings);

@@ -230,6 +230,12 @@ test('outing banners open automatic planning without selecting or reading a priv
     await h.signed();
     const nav = h.$('.doori-outings-banners'); assert(nav);
     assert.deepEqual(Array.from(nav.querySelectorAll('.doori-outing-label'),node=>node.textContent),['인증맛집','축제일정','데이트코스','자동추천']);
+    const covers=Array.from(nav.querySelectorAll('.agit-life-art img'),img=>img.getAttribute('src'));
+    assert.deepEqual(covers,[
+      '/features/home/daily-restaurants.webp','/features/home/daily-festival.webp',
+      '/features/home/theme-illustrations/valentine.webp','/features/home/daily-itinerary.webp'
+    ]);
+    assert.equal(nav.querySelectorAll('.agit-life-title small').length,4);
     assert.deepEqual(Array.from(nav.querySelectorAll('a'),node=>new URL(node.href).pathname),['/games/certified-restaurants/index.html','/games/festival-schedule/index.html','/date/']);
     for (const link of nav.querySelectorAll('a')) assert.equal(new URL(link.href).searchParams.get('source'),'doori');
     const before = h.persistent();

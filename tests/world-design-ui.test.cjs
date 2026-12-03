@@ -91,7 +91,7 @@ world=world.slice(0,boot)+`
  assert.deepEqual(await page.locator('[data-act=agit-daily][aria-label*="회원 전용"]').evaluateAll(buttons=>buttons.map(button=>button.dataset.v)),[],'the remaining daily tools open to guests');
  const dailyCovers=page.locator('#agit-daily img, .agit-reading-grid img');
  assert.deepEqual(await dailyCovers.evaluateAll(images=>images.map(image=>image.getAttribute('src'))),
-  ['/features/doori/assets/duo-study.webp',...['fanpages','biorhythm','tarot','saju'].map(id=>'/features/home/daily-'+id+'.webp')]);
+  ['/features/home/theme-illustrations/classic.webp',...['fanpages','biorhythm','tarot','saju'].map(id=>'/features/home/daily-'+id+'.webp')]);
  const readings=page.locator('.agit-reading-grid > a');
  assert.deepEqual(await readings.locator('strong').allTextContents(),['바이오리듬','타로','사주']);
  for(const width of [320,768,390]){
