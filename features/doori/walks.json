@@ -1,0 +1,727 @@
+{
+  "schemaVersion": 1,
+  "status": "partial",
+  "sourceCheckedAt": "2026-12-03",
+  "updatedAt": "2026-12-03",
+  "coverageRegions": [
+    "서울",
+    "부산",
+    "제주"
+  ],
+  "coverageNote": "서울·부산·제주 일부 지역의 산책 장소 16곳을 담았어요.",
+  "planningNote": "권장 체류시간은 코스 편성을 위한 계획값이에요. 실제 걷는 시간이나 완주 시간을 뜻하지 않아요.",
+  "coordinateNote": "각 공식 관광 안내의 대표 위치를 사용해요. 산책길의 실제 도로 경로나 출입구를 모두 표시하는 자료는 아니에요.",
+  "parkingStatusNote": "available은 공식 페이지에 주차장 안내가 있다는 뜻이에요. 실시간 빈자리나 무료 주차를 뜻하지 않아요.",
+  "transitNote": "역·출구·버스번호와 접근 거리·시간은 공식 관광 안내에 있는 정보예요. 현재 운행·환승 경로는 길찾기에서 확인해 주세요.",
+  "walks": [
+    {
+      "id": "official:seoul-dosan",
+      "name": "도산공원",
+      "kind": "walk",
+      "region": "서울",
+      "city": "강남구",
+      "address": "서울특별시 강남구 도산대로45길 20",
+      "lat": 37.5243892574,
+      "lng": 127.0351189671,
+      "category": "park",
+      "summary": "도산 안창호를 기리는 도심 공원이에요. 아담한 산책로를 걸으며 쉬어갈 수 있어요.",
+      "suggestedStayMinutes": 30,
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceUrl": "https://korean.visitseoul.net/attractions/%EB%8F%84%EC%82%B0%EA%B3%B5%EC%9B%90/KOP001789",
+      "sourceName": "서울관광재단 Visit Seoul",
+      "sourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://korean.visitseoul.net/attractions/%EB%8F%84%EC%82%B0%EA%B3%B5%EC%9B%90/KOP001789",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내가 제시한 대표 위치"
+      },
+      "transitAccess": [
+        {
+          "type": "subway",
+          "station": "압구정",
+          "name": "압구정역",
+          "lines": [
+            "3호선"
+          ],
+          "note": "3번 출구 · 공식 안내 거리 882m",
+          "distanceM": 882,
+          "sourceUrl": "https://korean.visitseoul.net/attractions/%EB%8F%84%EC%82%B0%EA%B3%B5%EC%9B%90/KOP001789",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "",
+      "accessNote": "압구정역 3번 출구 · 공식 안내 거리 882m"
+    },
+    {
+      "id": "official:seoul-cheonggye",
+      "name": "청계천 청계광장 부근",
+      "kind": "walk",
+      "region": "서울",
+      "city": "종로구",
+      "address": "서울특별시 종로구 무교로 37",
+      "lat": 37.56941013877752,
+      "lng": 126.97909071538469,
+      "category": "waterfront",
+      "summary": "청계광장 부근에서 물길을 따라 도심 풍경을 보며 걷는 코스예요.",
+      "suggestedStayMinutes": 40,
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceUrl": "https://korean.visitseoul.net/attractions/%EC%B2%AD%EA%B3%84%EC%B2%9C/KOP000034",
+      "sourceName": "서울관광재단 Visit Seoul",
+      "sourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://korean.visitseoul.net/attractions/%EC%B2%AD%EA%B3%84%EC%B2%9C/KOP000034",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내가 제시한 대표 위치"
+      },
+      "transitAccess": [
+        {
+          "type": "subway",
+          "station": "시청",
+          "name": "시청역",
+          "lines": [
+            "1호선",
+            "2호선"
+          ],
+          "note": "4번 출구 · 공식 안내 거리 384m",
+          "distanceM": 384,
+          "sourceUrl": "https://korean.visitseoul.net/attractions/%EC%B2%AD%EA%B3%84%EC%B2%9C/KOP000034",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "",
+      "accessNote": "시청역 4번 출구 · 공식 안내 거리 384m"
+    },
+    {
+      "id": "official:seoul-namsangol",
+      "name": "남산골한옥마을 전통정원",
+      "kind": "walk",
+      "region": "서울",
+      "city": "중구",
+      "address": "서울특별시 중구 퇴계로34길 28",
+      "lat": 37.55837283140702,
+      "lng": 126.99401515881358,
+      "category": "garden",
+      "summary": "한옥과 전통정원의 풍경을 함께 보며 천천히 걷기 좋은 곳이에요.",
+      "suggestedStayMinutes": 45,
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceUrl": "https://korean.visitseoul.net/attractions/%EB%82%A8%EC%82%B0%EA%B3%A8-%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84/KOP000276",
+      "sourceName": "서울관광재단 Visit Seoul",
+      "sourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://korean.visitseoul.net/attractions/%EB%82%A8%EC%82%B0%EA%B3%A8-%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84/KOP000276",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내가 제시한 대표 위치"
+      },
+      "transitAccess": [
+        {
+          "type": "subway",
+          "station": "충무로",
+          "name": "충무로역",
+          "lines": [
+            "3호선",
+            "4호선"
+          ],
+          "note": "4번 출구 · 공식 안내 거리 307m",
+          "distanceM": 307,
+          "sourceUrl": "https://korean.visitseoul.net/attractions/%EB%82%A8%EC%82%B0%EA%B3%A8-%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84/KOP000276",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "전통정원은 상시 개방 안내가 있어요. 전통가옥은 월요일 휴무이며 계절별 관람시간이 달라요.",
+      "accessNote": "충무로역 4번 출구 · 공식 안내 거리 307m"
+    },
+    {
+      "id": "official:seoul-gyeongui",
+      "name": "경의선숲길 연남동 구간",
+      "kind": "walk",
+      "region": "서울",
+      "city": "마포구",
+      "address": "서울특별시 마포구 연남동",
+      "lat": 37.5602505563245,
+      "lng": 126.923765612231,
+      "category": "trail",
+      "summary": "옛 철길을 공원으로 바꾼 숲길이에요. 연남동 구간에서 가볍게 산책하며 쉬어가요.",
+      "suggestedStayMinutes": 40,
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceUrl": "https://korean.visitseoul.net/nature/%EA%B2%BD%EC%9D%98%EC%84%A0-%EC%88%B2%EA%B8%B8/KOP037160",
+      "sourceName": "서울관광재단 Visit Seoul",
+      "sourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://korean.visitseoul.net/nature/%EA%B2%BD%EC%9D%98%EC%84%A0-%EC%88%B2%EA%B8%B8/KOP037160",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내가 제시한 대표 위치"
+      },
+      "transitAccess": [
+        {
+          "type": "subway",
+          "station": "홍대입구",
+          "name": "홍대입구역",
+          "lines": [
+            "2호선",
+            "공항철도",
+            "경의중앙선"
+          ],
+          "note": "3번 출구 · 공식 안내 거리 447m",
+          "distanceM": 447,
+          "sourceUrl": "https://korean.visitseoul.net/nature/%EA%B2%BD%EC%9D%98%EC%84%A0-%EC%88%B2%EA%B8%B8/KOP037160",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "",
+      "accessNote": "홍대입구역 3번 출구 · 공식 안내 거리 447m"
+    },
+    {
+      "id": "official:seoul-forest",
+      "name": "서울숲",
+      "kind": "walk",
+      "region": "서울",
+      "city": "성동구",
+      "address": "서울특별시 성동구 뚝섬로 273",
+      "lat": 37.54429758656194,
+      "lng": 127.03962333207576,
+      "category": "park",
+      "summary": "숲길과 잔디마당이 있는 도심 공원이에요. 정원과 나무를 둘러보며 휴식 시간을 가져요.",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceUrl": "https://korean.visitseoul.net/area/%EC%84%9C%EC%9A%B8%EC%88%B2/KOP001838",
+      "sourceName": "서울관광재단 Visit Seoul",
+      "sourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://korean.visitseoul.net/area/%EC%84%9C%EC%9A%B8%EC%88%B2/KOP001838",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내가 제시한 대표 위치"
+      },
+      "transitAccess": [
+        {
+          "type": "subway",
+          "station": "서울숲",
+          "name": "서울숲역",
+          "lines": [
+            "수인분당선"
+          ],
+          "note": "3·4번 출구 · 공식 안내 거리 242m",
+          "distanceM": 242,
+          "sourceUrl": "https://korean.visitseoul.net/area/%EC%84%9C%EC%9A%B8%EC%88%B2/KOP001838",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "type": "subway",
+          "station": "뚝섬",
+          "name": "뚝섬역",
+          "lines": [
+            "2호선"
+          ],
+          "note": "8번 출구 · 공식 안내 거리 537m",
+          "distanceM": 537,
+          "sourceUrl": "https://korean.visitseoul.net/area/%EC%84%9C%EC%9A%B8%EC%88%B2/KOP001838",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "공원과 생태숲·곤충식물원 등 개별 시설의 개방시간이 달라요.",
+      "accessNote": "서울숲역 3·4번 출구 · 공식 안내 거리 242m / 뚝섬역 8번 출구 · 공식 안내 거리 537m"
+    },
+    {
+      "id": "official:seoul-seonyudo",
+      "name": "선유도공원",
+      "kind": "walk",
+      "region": "서울",
+      "city": "영등포구",
+      "address": "서울특별시 영등포구 선유로 343",
+      "lat": 37.54238449558562,
+      "lng": 126.90181888777212,
+      "category": "park",
+      "summary": "옛 정수장 시설을 살린 생태공원이에요. 정원과 한강 풍경을 보며 걸을 수 있어요.",
+      "suggestedStayMinutes": 45,
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceUrl": "https://korean.visitseoul.net/attractions/%EC%84%A0%EC%9C%A0%EB%8F%84%EA%B3%B5%EC%9B%90/KOP000378",
+      "sourceName": "서울관광재단 Visit Seoul",
+      "sourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://korean.visitseoul.net/attractions/%EC%84%A0%EC%9C%A0%EB%8F%84%EA%B3%B5%EC%9B%90/KOP000378",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내가 제시한 대표 위치"
+      },
+      "transitAccess": [
+        {
+          "type": "subway",
+          "station": "선유도",
+          "name": "선유도역",
+          "lines": [
+            "9호선"
+          ],
+          "note": "2번 출구 · 공식 안내 거리 782m",
+          "distanceM": 782,
+          "sourceUrl": "https://korean.visitseoul.net/attractions/%EC%84%A0%EC%9C%A0%EB%8F%84%EA%B3%B5%EC%9B%90/KOP000378",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "공원은 06:00~24:00로 안내되어 있어요. 전시관 시간과 휴무일은 별도예요.",
+      "accessNote": "선유도역 2번 출구 · 공식 안내 거리 782m"
+    },
+    {
+      "id": "official:busan-haeundae",
+      "name": "해운대해수욕장 해변 산책",
+      "kind": "walk",
+      "region": "부산",
+      "city": "해운대구",
+      "address": "부산광역시 해운대구 해운대해변로 264",
+      "lat": 35.158474,
+      "lng": 129.15987,
+      "category": "waterfront",
+      "summary": "백사장과 바다를 바라보며 해변을 걷는 코스예요. 주변 해운대 구남로와 함께 둘러보기 좋아요.",
+      "suggestedStayMinutes": 40,
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=373",
+      "sourceName": "부산광역시 Visit Busan",
+      "sourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=373",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내가 제시한 대표 위치"
+      },
+      "transitAccess": [
+        {
+          "type": "subway",
+          "station": "해운대",
+          "name": "해운대역",
+          "lines": [
+            "부산 2호선"
+          ],
+          "note": "5번 출구에서 도보 약 15분",
+          "walkMinutes": 15,
+          "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=373",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "type": "bus",
+          "station": "해운대해수욕장",
+          "name": "해운대해수욕장 정류장",
+          "lines": [
+            "139",
+            "307",
+            "1003"
+          ],
+          "note": "해운대해수욕장 하차",
+          "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=373",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 해운대해수욕장 공영주차장이 있어요. 빈자리와 요금은 현장에서 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "해운대역 5번 출구에서 도보 약 15분 / 해운대해수욕장 정류장 해운대해수욕장 하차",
+      "parkingSourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=373",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "official:busan-dongbaek",
+      "name": "동백해안산책로",
+      "kind": "walk",
+      "region": "부산",
+      "city": "해운대구",
+      "address": "부산광역시 해운대구 동백로 99",
+      "lat": 35.151962,
+      "lng": 129.15263,
+      "category": "trail",
+      "summary": "동백섬 둘레의 바닷길과 전망데크를 따라 걷는 산책로예요. 해송과 부산 바다를 함께 볼 수 있어요.",
+      "suggestedStayMinutes": 45,
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=284",
+      "sourceName": "부산광역시 Visit Busan",
+      "sourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=284",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내가 제시한 대표 위치"
+      },
+      "transitAccess": [
+        {
+          "type": "subway",
+          "station": "동백",
+          "name": "동백역",
+          "lines": [
+            "부산 2호선"
+          ],
+          "note": "1번 출구에서 도보 약 20분",
+          "walkMinutes": 20,
+          "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=284",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "type": "bus",
+          "station": "동백섬입구",
+          "name": "동백섬입구 정류장",
+          "lines": [
+            "139",
+            "307",
+            "1003"
+          ],
+          "note": "동백섬입구 하차",
+          "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=284",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 동백공원 공영주차장이 있어요. 빈자리와 요금은 현장에서 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "동백역 1번 출구에서 도보 약 20분 / 동백섬입구 정류장 동백섬입구 하차",
+      "parkingSourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=284",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "pathDistanceKm": 0.95,
+      "pathDistanceSourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=284",
+      "pathDistanceNote": "공식 안내의 산책로 전체 길이예요. 실제로 걷는 구간은 달라질 수 있어요."
+    },
+    {
+      "id": "official:busan-gwangalli",
+      "name": "광안리 해변 테마거리",
+      "kind": "walk",
+      "region": "부산",
+      "city": "수영구",
+      "address": "부산광역시 수영구 광안해변로 219",
+      "lat": 35.15318,
+      "lng": 129.11887,
+      "category": "waterfront",
+      "summary": "광안리 해변을 따라 이어진 산책 공간이에요. 바다와 광안대교를 바라보며 걸을 수 있어요.",
+      "suggestedStayMinutes": 40,
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=377",
+      "sourceName": "부산광역시 Visit Busan",
+      "sourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=377",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내가 제시한 대표 위치"
+      },
+      "transitAccess": [
+        {
+          "type": "subway",
+          "station": "광안",
+          "name": "광안역",
+          "lines": [
+            "부산 2호선"
+          ],
+          "note": "5번 출구에서 도보 약 13분",
+          "walkMinutes": 13,
+          "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=377",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "type": "bus",
+          "station": "광안리해수욕장",
+          "name": "광안리해수욕장 정류장",
+          "lines": [
+            "42",
+            "62"
+          ],
+          "note": "광안리해수욕장 하차",
+          "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=377",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내는 인근 공영주차장 이용을 안내해요. 주차장 위치·빈자리·요금은 방문 전 확인해 주세요.",
+      "scheduleNote": "",
+      "accessNote": "광안역 5번 출구에서 도보 약 13분 / 광안리해수욕장 정류장 광안리해수욕장 하차",
+      "parkingSourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=377",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "official:busan-yongdusan",
+      "name": "용두산공원",
+      "kind": "walk",
+      "region": "부산",
+      "city": "중구",
+      "address": "부산광역시 중구 용두산길 37-55",
+      "lat": 35.100723,
+      "lng": 129.03264,
+      "category": "park",
+      "summary": "남포동 위쪽의 공원으로 꽃시계와 정자를 둘러볼 수 있어요. 공원 진입 구간에는 오르막이 있어요.",
+      "suggestedStayMinutes": 40,
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=368",
+      "sourceName": "부산광역시 Visit Busan",
+      "sourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=368",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내가 제시한 대표 위치"
+      },
+      "transitAccess": [
+        {
+          "type": "subway",
+          "station": "중앙",
+          "name": "중앙역",
+          "lines": [
+            "부산 1호선"
+          ],
+          "note": "1번 출구에서 도보 약 6분",
+          "walkMinutes": 6,
+          "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=368",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "type": "subway",
+          "station": "남포",
+          "name": "남포역",
+          "lines": [
+            "부산 1호선"
+          ],
+          "note": "7번 출구에서 도보 약 7분",
+          "walkMinutes": 7,
+          "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=368",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "type": "bus",
+          "station": "백산기념관",
+          "name": "백산기념관 정류장",
+          "lines": [
+            "126",
+            "15",
+            "186",
+            "81",
+            "86"
+          ],
+          "note": "하차 후 도보 약 6분",
+          "walkMinutes": 6,
+          "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=368",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 용두산공원 유료 공영주차장이 있어요. 빈자리와 요금은 현장에서 확인해 주세요.",
+      "scheduleNote": "공원 관람과 부산타워 입장은 별도예요. 부산타워는 입장료와 운영시간을 확인해 주세요.",
+      "accessNote": "중앙역 1번 출구에서 도보 약 6분 / 남포역 7번 출구에서 도보 약 7분 / 백산기념관 정류장 하차 후 도보 약 6분",
+      "parkingSourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=368",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "official:busan-oncheon",
+      "name": "온천천 산책로",
+      "kind": "walk",
+      "region": "부산",
+      "city": "연제구",
+      "address": "부산광역시 연제구 온천천공원길",
+      "lat": 35.19903,
+      "lng": 129.07968,
+      "category": "waterfront",
+      "summary": "도심을 흐르는 온천천을 따라 이어진 산책로예요. 하천 풍경과 주변 카페거리를 함께 둘러볼 수 있어요.",
+      "suggestedStayMinutes": 40,
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000202002001000&uc_seq=1171",
+      "sourceName": "부산광역시 Visit Busan",
+      "sourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000202002001000&uc_seq=1171",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내가 제시한 대표 위치"
+      },
+      "transitAccess": [
+        {
+          "type": "subway",
+          "station": "교대",
+          "name": "교대역",
+          "lines": [
+            "부산 1호선"
+          ],
+          "note": "6번 출구에서 도보 약 5분",
+          "walkMinutes": 5,
+          "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000202002001000&uc_seq=1171",
+          "sourceCheckedAt": "2026-12-03"
+        },
+        {
+          "type": "bus",
+          "station": "교대역",
+          "name": "교대역 정류장",
+          "lines": [
+            "10",
+            "100-1",
+            "129-1",
+            "189",
+            "31",
+            "43",
+            "506",
+            "77"
+          ],
+          "note": "하차 후 도보 약 5분",
+          "walkMinutes": 5,
+          "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000202002001000&uc_seq=1171",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "",
+      "accessNote": "교대역 6번 출구에서 도보 약 5분 / 교대역 정류장 하차 후 도보 약 5분"
+    },
+    {
+      "id": "official:jeju-yongduam",
+      "name": "용두암 해안 산책",
+      "kind": "walk",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 용두암길 15",
+      "lat": 33.5149624,
+      "lng": 126.5116869,
+      "category": "waterfront",
+      "summary": "용의 머리를 닮은 화산암과 바다를 관람로에서 둘러보는 짧은 산책이에요.",
+      "suggestedStayMinutes": 30,
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500469",
+      "sourceName": "제주관광공사 Visit Jeju",
+      "sourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500469",
+        "method": "official-page-place-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내가 제시한 대표 위치"
+      },
+      "transitAccess": [],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 주차 가능으로 표시되어 있어요. 주차요금과 빈자리는 현장에서 확인해 주세요.",
+      "scheduleNote": "",
+      "parkingSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500469",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "official:jeju-hyeopjae",
+      "name": "협재해수욕장 해변 산책",
+      "kind": "walk",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 한림읍 협재리 2497-1",
+      "lat": 33.3924809,
+      "lng": 126.2389861,
+      "category": "waterfront",
+      "summary": "밝은 모래와 바다 건너 비양도를 바라보는 해변이에요. 해변 주변에서 가볍게 산책해요.",
+      "suggestedStayMinutes": 40,
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500697",
+      "sourceName": "제주관광공사 Visit Jeju",
+      "sourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500697",
+        "method": "official-page-place-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내가 제시한 대표 위치"
+      },
+      "transitAccess": [],
+      "parkingStatus": "available",
+      "parkingNote": "공식 편의시설 안내에 공용주차장이 있어요. 빈자리와 요금은 현장에서 확인해 주세요.",
+      "scheduleNote": "",
+      "parkingSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500697",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "official:jeju-hamdeok",
+      "name": "함덕해수욕장 해변 산책",
+      "kind": "walk",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 조천읍 조함해안로 525",
+      "lat": 33.5427261,
+      "lng": 126.6690893,
+      "category": "waterfront",
+      "summary": "해변과 구름다리 주변을 걸으며 바다를 볼 수 있어요. 해수욕장 옆에는 서우봉 풍경도 이어져요.",
+      "suggestedStayMinutes": 45,
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500693",
+      "sourceName": "제주관광공사 Visit Jeju",
+      "sourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500693",
+        "method": "official-page-place-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내가 제시한 대표 위치"
+      },
+      "transitAccess": [],
+      "parkingStatus": "available",
+      "parkingNote": "공식 편의시설 안내에 공용주차장이 있어요. 빈자리와 요금은 현장에서 확인해 주세요.",
+      "scheduleNote": "",
+      "parkingSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500693",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "official:jeju-sagye",
+      "name": "사계해변",
+      "kind": "walk",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 안덕면 사계리 2147-35",
+      "lat": 33.22811456446537,
+      "lng": 126.3084815391785,
+      "category": "waterfront",
+      "summary": "산방산과 용머리해안 쪽 풍경을 바라보는 해변이에요. 모래와 바위가 이어진 해안을 둘러봐요.",
+      "suggestedStayMinutes": 35,
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500274",
+      "sourceName": "제주관광공사 Visit Jeju",
+      "sourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500274",
+        "method": "official-page-place-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내가 제시한 대표 위치"
+      },
+      "transitAccess": [],
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내는 사계리 해안 체육공원 인근 공용주차장 이용을 안내해요. 빈자리와 요금은 현장에서 확인해 주세요.",
+      "scheduleNote": "",
+      "parkingSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500274",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "official:jeju-handam",
+      "name": "한담해안산책로",
+      "kind": "walk",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 애월읍 곽지리 1359",
+      "lat": 33.45906,
+      "lng": 126.3106,
+      "category": "trail",
+      "summary": "검은 화산암 해안을 따라 구불구불하게 이어진 산책로예요. 파도와 해안 풍경을 가까이에서 볼 수 있어요.",
+      "suggestedStayMinutes": 45,
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020159",
+      "sourceName": "제주관광공사 Visit Jeju",
+      "sourceCheckedAt": "2026-12-03",
+      "coordinateSource": {
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020159",
+        "method": "official-page-place-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내가 제시한 대표 위치"
+      },
+      "transitAccess": [],
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "",
+      "pathDistanceKm": 1.2,
+      "pathDistanceSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020159",
+      "pathDistanceNote": "공식 안내의 산책로 전체 길이예요. 실제로 걷는 구간은 달라질 수 있어요."
+    }
+  ]
+}

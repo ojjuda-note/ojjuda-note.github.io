@@ -18,7 +18,8 @@ function requireJsdom() {
 const {JSDOM, VirtualConsole} = requireJsdom();
 const root = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__dirname, '../..');
 const html = fs.readFileSync(path.join(root, 'doori/index.html'), 'utf8');
-const dataFiles = new Map(['/games/certified-restaurants/restaurants.json', '/games/festival-schedule/events.json', '/features/doori/stays.json']
+const dataFiles = new Map(['/games/certified-restaurants/restaurants.json', '/games/festival-schedule/events.json', '/features/doori/stays.json',
+  '/features/doori/walks.json', '/features/doori/transit-stations.json']
   .map(file => [file, JSON.parse(fs.readFileSync(path.join(root, file.slice(1)), 'utf8'))]));
 const user = {id:'00000000-0000-4000-8000-000000000001', name:'계정QA'};
 const rooms = [
@@ -70,9 +71,10 @@ async function harness(options = {}) {
   }
   w.fetch = async (url, init = {}) => {
     const pathname = new URL(url, w.location.href).pathname, payload = JSON.parse(init.body || '{}');
-    requests.push({pathname, ...payload});
+    requests.push({pathname, credentials:init.credentials, ...payload});
     if (dataFiles.has(pathname)) {
       if (options.dataGate) await options.dataGate.promise;
+      if (options.failDataPaths?.includes(pathname)) return {ok:false,status:503};
       return response(dataFiles.get(pathname));
     }
     if (pathname.endsWith('/design-v4.txt')) return {ok:false};
@@ -102,7 +104,8 @@ async function harness(options = {}) {
   const run = code => vm.runInContext(code, context);
   const scripts = Array.from(html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/gi))
     .map(match => new URL(match[1], w.location.href).pathname).filter(file => file.startsWith('/features/doori/'));
-  for (const file of ['date-model.js','date-map.js','date-storage.js','date-planner.js']) assert(scripts.some(value => value.endsWith('/' + file)));
+  for (const file of ['date-model.js','date-transport.js','date-map.js','date-storage.js','date-planner.js']) assert(scripts.some(value => value.endsWith('/' + file)));
+  assert(scripts.findIndex(file => file.endsWith('/date-transport.js')) < scripts.findIndex(file => file.endsWith('/date-planner.js')));
   assert(scripts.findIndex(file => file.endsWith('/date-planner.js')) < scripts.findIndex(file => file.endsWith('/start.js')));
   for (const file of scripts) {
     vm.runInContext(fs.readFileSync(path.join(root, file.slice(1)), 'utf8'), context, {filename:file});
@@ -208,9 +211,33 @@ function assertOnlyCardChanged(h, before, index) {
           else delete updated.stops[0][key];
         }
       }
+      for (const key of ['travelDistanceKm','walkingDistanceEstimateKm','walkingDistanceIsPartial']) {
+        if (Object.hasOwn(before.days[i], key)) updated[key] = before.days[i][key];
+        else delete updated[key];
+      }
     }
-    assert.deepEqual(updated, before.days[i], 'other days keep every place, time and field except the linked departure and first travel leg');
+    assert.deepEqual(updated, before.days[i], 'other days keep every place, time and field except the linked departure, first travel leg and derived distance totals');
   }
+}
+
+function assertRouteLinks(h, mode, day) {
+  const routeLabels = {walk:'도보 길찾기',traffic:'버스·지하철 노선',car:'자동차 길찾기'};
+  const cards = Array.from(h.w.document.querySelectorAll('.dc-timeline > .dc-stop'));
+  let verifiedLegs = 0;
+  for (let i = 0; i < day.stops.length; i++) {
+    const previous = i ? day.stops[i-1] : day.origin;
+    if (!previous || !h.w.dooriDateModel.hasCoordinates(previous)) continue;
+    const current = day.stops[i], link = cards[i].querySelector('.dc-stop-links a');
+    assert(link, 'each known leg has a navigation link');
+    assert.equal(link.textContent, routeLabels[mode]);
+    const points = [previous,current].map(place => encodeURIComponent(place.name) + ',' + place.lat + ',' + place.lng);
+    assert.equal(link.href, 'https://map.kakao.com/link/by/' + mode + '/' + points.join('/'), 'navigation uses the actual previous/current coordinates');
+    assert.equal(link.target, '_blank'); assert.match(link.rel, /noopener/);
+    assert.match(cards[i].querySelector('.dc-between').textContent, /직선/);
+    verifiedLegs++;
+  }
+  assert.ok(verifiedLegs > 0, 'the fixture contains at least one real navigation leg');
+  if (mode === 'traffic') assert.equal(h.$('.dc-map-caption a'), null, 'transit does not advertise an unsupported multi-stop route');
 }
 
 const cases = [];
@@ -230,6 +257,101 @@ test('single-place replacement keeps other card nodes, times, order, selected co
     const before = captureSwapView(h);
     h.click('[data-date-action="replace-stop"][data-index="0"]'); await flush();
     assertOnlyCardChanged(h, before, 0);
+    h.assertNoErrors();
+  } finally {h.close();}
+});
+
+test('the three transport modes load official local data and produce distinct plans, access guidance and navigation links', async () => {
+  const h = await harness(), signatures = [];
+  try {
+    await h.open();
+    for (const mode of ['walk','traffic','car']) {
+      await h.generate({days:'1',transport:mode});
+      const mounted = h.mounted.at(-1), day = mounted.settings.days[0];
+      assert.equal(mounted.settings.transport, mode);
+      assert.equal(h.modelCreations.at(-1).transport, mode);
+      assert.equal(h.$('.dc-mode-summary').dataset.transport, mode);
+      assert.ok(day.stops.length >= 2, 'the actual data produces a useful day plan');
+      signatures.push(JSON.stringify(day.stops.map(stop => stop.id)));
+      assertRouteLinks(h, mode, day);
+      if (mode === 'walk') {
+        const walks = day.stops.filter(stop => stop.kind === 'walk');
+        assert.ok(walks.length > 0, 'walking mode includes a real documented walking destination');
+        assert.ok(walks.every(stop => /^https:\/\//.test(stop.sourceUrl)));
+        assert.ok(day.walkingDistanceEstimateKm <= 4.5, 'walking distances stay inside the published daily planning limit');
+        assert.match(h.$('.dc-mode-detail').textContent, /보행.*예상/);
+        if(day.walkingDistanceIsPartial)assert.match(h.$('.dc-mode-detail').textContent, /거리 미확인 산책 구간/);
+        assert.ok(Array.from(h.w.document.querySelectorAll('.dc-facts')).some(node => node.textContent.includes('산책')));
+        assert.equal(h.$('.dc-parking'), null);
+      } else if (mode === 'traffic') {
+        const officialAccess = day.stops.flatMap(stop => stop.transitAccess || []).filter(access => access.sourceUrl === dataFiles.get('/features/doori/transit-stations.json').sourceUrl);
+        assert.ok(officialAccess.length > 0, 'the published nationwide station data enriches actual recommended places');
+        assert.ok(officialAccess.every(access => access.lines.length && access.sourceCheckedAt));
+        const visibleAccess = Array.from(h.w.document.querySelectorAll('.dc-access')).map(node => node.textContent).join(' ');
+        assert.ok(officialAccess.some(access => visibleAccess.includes(access.name) && (access.displayLines||access.lines).some(line => visibleAccess.includes(line))), 'a source-backed station and line are shown');
+        assert.match(h.$('.dc-mode-detail').textContent, /승하차.*환승.*카카오맵/);
+        assert.match(h.$('.dc-result-notes').textContent, /2022.*2026/);
+        assert.equal(h.$('.dc-parking'), null);
+      } else {
+        const parking = Array.from(h.w.document.querySelectorAll('.dc-parking'));
+        assert.equal(parking.length, day.stops.length, 'each car stop exposes parking guidance');
+        assert.ok(parking.every(node => Array.from(node.querySelectorAll('a')).some(link => link.textContent === '주변 주차장 찾기' && decodeURIComponent(link.href).includes('주차장'))));
+        day.stops.forEach((stop,index)=>{
+          if(stop.parkingStatus==='unknown'&&!stop.parkingNote)assert.ok(!Array.from(parking[index].querySelectorAll('a')).some(link=>link.textContent==='주차 안내'),'a general venue page is not labeled as verified parking guidance');
+        });
+        assert.match(h.$('.dc-mode-summary').textContent, /주차/);
+      }
+    }
+    assert.equal(new Set(signatures).size, 3, 'changing transport alters actual selected places, not only the label');
+    for (const pathname of dataFiles.keys()) {
+      const requests = h.requests.filter(request => request.pathname === pathname);
+      assert.equal(requests.length, 1, 'published data is loaded once: ' + pathname);
+      assert.equal(requests[0].credentials, 'omit', 'public travel data does not receive account credentials');
+    }
+    h.assertNoErrors();
+  } finally {h.close();}
+});
+
+for (const mode of ['walk','traffic']) test(mode + ' single-place replacement keeps unrelated cards and updates only the necessary route endpoints', async () => {
+  const h = await harness();
+  try {
+    await h.open(); await h.generate({days:'1',transport:mode});
+    const before = captureSwapView(h);
+    h.click('[data-date-action="replace-stop"][data-index="0"]'); await flush();
+    assertOnlyCardChanged(h, before, 0);
+    assertRouteLinks(h, mode, h.mounted.at(-1).settings.days[0]);
+    assert.equal(h.$('.dc-mode-summary').dataset.transport, mode);
+    h.assertNoErrors();
+  } finally {h.close();}
+});
+
+test('changing transport invalidates the plan while preserving its old route mode until regeneration', async () => {
+  const h = await harness();
+  try {
+    await h.open(); await h.generate({days:'1',transport:'traffic'});
+    const before = h.events(), creationCount = h.modelCreations.length;
+    const routes = Array.from(h.w.document.querySelectorAll('.dc-stop-links a'), link => link.href);
+    h.set('transport','walk','input');
+    assert.match(h.$('#dooriDateTransportHint').textContent, /가까운.*산책/);
+    assert.equal(h.$('.dc-mode-summary').dataset.transport, 'traffic', 'the existing plan still accurately identifies its own mode');
+    assert.deepEqual(Array.from(h.w.document.querySelectorAll('.dc-stop-links a'), link => link.href), routes);
+    h.click('[data-date-action="save"]'); h.click('[data-date-action="calendar-file"]'); await flush();
+    assert.deepEqual(h.events(), before); assert.equal(h.blobs.length, 0);
+    assert.equal(h.modelCreations.length, creationCount, 'changing the control alone does not silently regenerate the plan');
+    await h.generate({days:'1',transport:'walk'});
+    assert.equal(h.$('.dc-mode-summary').dataset.transport, 'walk');
+    assertRouteLinks(h, 'walk', h.mounted.at(-1).settings.days[0]);
+    h.assertNoErrors();
+  } finally {h.close();}
+});
+
+test('an unavailable station file leaves clear source guidance and working per-leg transit navigation', async () => {
+  const h = await harness({failDataPaths:['/features/doori/transit-stations.json']});
+  try {
+    await h.open(); await h.generate({days:'1',transport:'traffic'});
+    assert.match(h.$('.dc-result-notes').textContent, /가까운 역 정보를 불러오지 못했어요/);
+    assertRouteLinks(h, 'traffic', h.mounted.at(-1).settings.days[0]);
+    assert.ok(!h.mounted.at(-1).settings.days[0].stops.some(stop => (stop.transitAccess || []).some(access => access.sourceUrl === dataFiles.get('/features/doori/transit-stations.json').sourceUrl)), 'failed public data is not represented as a known station route');
     h.assertNoErrors();
   } finally {h.close();}
 });

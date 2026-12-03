@@ -273,3 +273,138 @@ test('production data supports a coordinate-backed Korean course without duplica
     assert.ok(currentDay.stops.filter(s=>s.kind==='event').every(s=>M.availableOn(s,currentDay.date)));
   }
 });
+
+const walkPlace=(id,extra={})=>({id,name:id,region:'서울',city:'종로구',address:'서울 종로구',lat:37.572,lng:126.98,
+  sourceUrl:'https://example.com/official-park',sourceCheckedAt:day,suggestedStayMinutes:40,...extra});
+const railAccess=(station,line='서울 1호선',distanceKm=.1)=>({type:'subway',station,name:station+'역',lines:[line],distanceKm,
+  sourceUrl:'https://example.com/official-stations',sourceCheckedAt:day});
+
+test('walking and transport metadata retain published evidence without inventing parking availability',()=>{
+  const p=M.normalizeData({restaurants:[restaurant('no-parking-evidence',{accessNote:'주차비 지원 없음',parkingStatus:'available'})]}, {},{},
+    {walks:[walkPlace('park',{pathDistanceKm:.95,parkingStatus:'available',parkingNote:'공영주차장 안내',
+      transitAccess:[{...railAccess('입구'),distanceKm:undefined,distanceM:250,note:'2번 출구'},
+        {...railAccess('unsafe'),sourceUrl:'javascript:alert(1)',lines:[1,null]}]}),walkPlace('unsourced',{sourceUrl:''}),
+      walkPlace('unmapped',{lat:null,lng:null})]});
+  assert.equal(p[0].parkingStatus,'unknown');
+  const park=p.find(place=>place.name==='park');
+  assert.equal(park.kind,'walk');assert.equal(park.suggestedStayMinutes,40);assert.equal(park.pathDistanceKm,.95);
+  assert.equal(park.transitAccess.length,1);
+  assert.equal(park.transitAccess[0].distanceKm,.25);assert.equal(park.transitAccess[0].note,'2번 출구');
+  assert.equal(park.parkingStatus,'available');
+  assert.deepEqual(M.filterCandidates(p,{...options,kind:'walk'}).map(place=>place.name),['park']);
+  assert.equal(M.transitAccess({...park,transitAccess:[{...railAccess('far'),distanceKm:1.2}]}).length,0);
+  assert.equal(M.transitAccess({...park,transitAccess:[{...railAccess('unsafe'),sourceUrl:'javascript:alert(1)'}]}).length,0);
+});
+
+test('walking selects a short local walk and counts published trail length in its daily limit',()=>{
+  const p=M.normalizeData({restaurants:[restaurant('meal'),restaurant('cafe',{category:'디저트',lat:37.573})]}, {},{},
+    {walks:[walkPlace('local',{pathDistanceKm:.8}),walkPlace('too-long',{lat:37.5701,pathDistanceKm:4.6}),
+      walkPlace('far',{lat:37.60,pathDistanceKm:.1})]});
+  const courses=M.createCourses(p,{...options,origin:{lat:37.57,lng:126.98}});
+  for(const course of courses) {
+    const current=course.days[0];
+    assert.ok(current.stops.some(stop=>stop.name==='local'));
+    assert.equal(current.stops.some(stop=>['too-long','far'].includes(stop.name)),false);
+    assert.ok(current.walkingDistanceEstimateKm<=M.LIMITS.walk.dayDistance);
+    assert.ok(current.walkingDistanceEstimateKm>=current.travelDistanceKm*M.LIMITS.walk.factor+.79);
+    assert.equal(current.walkingDistanceIsPartial,false);
+    assert.equal(current.stops.find(stop=>stop.kind==='walk').duration,40);
+    assert.ok(current.stops.every(stop=>stop.travelDistanceKm<=M.LIMITS.walk.leg));
+    assert.equal(current.travelDistanceBasis,'straight-line');
+  }
+  const withoutLength=p.map(place=>place.kind==='walk'&&place.name==='local'?{...place,pathDistanceKm:null}:place);
+  const partial=M.createCourses(withoutLength,{...options,origin:{lat:37.57,lng:126.98}})[0].days[0];
+  assert.equal(partial.walkingDistanceIsPartial,true);
+  assert.ok(partial.warnings.some(note=>note.includes('산책장 안')));
+});
+
+test('a nearby walk can cross a district boundary without admitting distant places',()=>{
+  const p=M.normalizeData({restaurants:[restaurant('meal')]},{},{},{walks:[walkPlace('nearby',{city:'중구'}),walkPlace('far',{city:'중구',lat:37.61})]});
+  const course=M.createCourses(p,{...options,origin:{lat:37.57,lng:126.98}})[0];
+  assert.ok(course.days[0].stops.some(stop=>stop.name==='nearby'));
+  assert.equal(course.days[0].stops.some(stop=>stop.name==='far'),false);
+});
+
+test('walking, transit and driving choose different evidence-backed candidates from the same starting point',()=>{
+  const p=M.normalizeData({restaurants:[
+    restaurant('walk-meal',{lat:37.5701}),
+    restaurant('rail-meal',{lat:37.587,transitAccess:[railAccess('가까운')]}),
+    restaurant('car-meal',{lat:37.62,parkingStatus:'available',parkingNote:'주차장 있음',sourceUrl:'https://example.com/parking'})
+  ]},{});
+  const chosen={};
+  for(const transport of ['walk','traffic','car']) {
+    const course=M.createCourses(p,{...options,transport,origin:{lat:37.57,lng:126.98}})[0];
+    chosen[transport]=course.days[0].stops[0].name;
+    assert.equal(typeof course.transportSummary,'string');
+    assert.ok(course.days[0].stops[0].transportReason);
+    if(transport==='traffic')assert.ok(M.transitAccess(course.days[0].stops[0]).length);
+    if(transport==='car')assert.equal(course.days[0].stops[0].parkingStatus,'available');
+  }
+  assert.deepEqual(chosen,{walk:'walk-meal',traffic:'rail-meal',car:'car-meal'});
+});
+
+test('transit priorities use access distance and never infer a through service from railway facility names',()=>{
+  const p=M.normalizeData({restaurants:[
+    restaurant('meal',{transitAccess:[railAccess('출발','경원선')]}),
+    restaurant('better-access',{category:'디저트',lat:37.575,transitAccess:[railAccess('가까운역','다른 시설노선',.05)]}),
+    restaurant('same-facility-line',{category:'디저트',lat:37.574,transitAccess:[railAccess('먼역','경원선',.65)]})
+  ]},{});
+  const course=M.createCourses(p,{...options,transport:'traffic',origin:{lat:37.57,lng:126.98}})[0];
+  const cafe=course.days[0].stops.find(stop=>stop.kind==='cafe');
+  assert.equal(cafe.name,'better-access');
+  assert.equal(cafe.travelMode,'walk');
+  assert.equal(cafe.travelIsEstimate,true);
+  assert.equal(Object.hasOwn(cafe,'transfers'),false);
+  assert.equal(Object.hasOwn(cafe,'geometry'),false);
+  const renamed=p.map(place=>({...place,transitAccess:place.transitAccess.map(access=>({...access,lines:['경원선']}))}));
+  const changed=M.createCourses(renamed,{...options,transport:'traffic',origin:{lat:37.57,lng:126.98}})[0];
+  assert.deepEqual(changed.days[0].stops.map(stop=>stop.id),course.days[0].stops.map(stop=>stop.id));
+});
+
+test('unknown transit and parking details stay unknown and produce a specific follow-up note',()=>{
+  const p=M.normalizeData({restaurants:[restaurant('unknown',{accessNote:'주차비 지원 없음. 버스킹 공연.'})]},{});
+  for(const transport of ['traffic','car']) {
+    const dayResult=M.createCourses(p,{...options,transport})[0].days[0];
+    assert.equal(dayResult.stops[0].parkingStatus,'unknown');
+    assert.deepEqual(dayResult.stops[0].transitAccess,[]);
+    assert.ok(dayResult.warnings.some(note=>transport==='traffic'?note.includes('접근 정보가 없는'):note.includes('주차 정보가 없는')));
+  }
+});
+
+test('a replacement cannot exceed the walking limit by adding a long published trail',()=>{
+  const oldWalk={...walkPlace('old'),id:'walk:old',kind:'walk',pathDistanceKm:.2,time:'13:15',duration:40,slot:'visit'};
+  const course=fixedCourse([fixedStop('meal','food','12:00',60),oldWalk,fixedStop('cafe','cafe','14:10',45,37.573)]);
+  const replacement={...oldWalk,id:'walk:long',name:'long',pathDistanceKm:4.6};
+  const result=M.replaceStop([],course,{dayIndex:0,stopIndex:1,options,replacement});
+  assert.equal(result.changed,false);assert.equal(result.course,course);assert.match(result.reason,/하루 이동/);
+});
+
+test('one-place replacement preserves the fixed schedule under all three transport modes',()=>{
+  for(const transport of ['walk','traffic','car']) {
+    const course={...fixedCourse([fixedStop('meal','food','12:00',60),fixedStop('coffee','cafe','13:15',45,37.571),
+      fixedStop('last','food','14:15',60,37.572)]),transport};
+    const before=JSON.stringify(course),replacement={...course.days[0].stops[1],id:'new',name:'new',lat:37.5715,
+      transitAccess:[railAccess('근처')],parkingStatus:'available',sourceUrl:'https://example.com/parking'};
+    const result=M.replaceStop([],course,{dayIndex:0,stopIndex:1,options:{...options,transport},replacement});
+    assert.equal(result.changed,true);assert.equal(JSON.stringify(course),before);
+    assert.deepEqual(fixedSchedule(result.course),fixedSchedule(course));
+    assert.equal(result.course.days[0].stops[0],course.days[0].stops[0]);
+    assert.deepEqual(withoutTravel(result.course.days[0].stops[2]),withoutTravel(course.days[0].stops[2]));
+  }
+});
+
+test('published Seoul and Busan data produce local walks and different transport recommendations',()=>{
+  const root=path.resolve(__dirname,'../..'),load=file=>JSON.parse(fs.readFileSync(path.join(root,file)));
+  const T=require('../../features/doori/date-transport.js');
+  const places=T.enrichPlaces(M.normalizeData(load('games/certified-restaurants/restaurants.json'),load('games/festival-schedule/events.json'),
+    load('features/doori/stays.json'),load('features/doori/walks.json')),load('features/doori/transit-stations.json'));
+  for(const region of ['서울','부산']) {
+    const courses=['walk','traffic','car'].map(transport=>M.createCourses(places,{...options,city:'',region,transport})[0]);
+    assert.equal(new Set(courses.map(course=>course.days[0].stops.map(stop=>stop.id).join('|'))).size,3);
+    assert.ok(courses[0].days[0].stops.some(stop=>stop.kind==='walk'));
+    assert.ok(courses[0].days[0].stops.length>=2);
+    assert.ok(courses[0].days[0].walkingDistanceEstimateKm<=4.5);
+    assert.ok(courses[1].days[0].stops.some(stop=>M.transitAccess(stop).length));
+    if(region==='부산')assert.ok(courses[2].days[0].stops.some(stop=>M.parkingStatus(stop)==='available'));
+  }
+});
