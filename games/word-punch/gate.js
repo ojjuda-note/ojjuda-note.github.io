@@ -158,7 +158,7 @@ export function createAccessController({getClient, mount, onState, isVisible = (
 
 function mountRuntime(payload) {
   const frame = document.createElement('iframe');
-  frame.className = 'word-punch-runtime'; frame.title = '말펀치'; frame.hidden = true;
+  frame.className = 'word-punch-runtime'; frame.title = '욕펀치 스트레스 해소'; frame.hidden = true;
   frame.referrerPolicy = 'same-origin'; frame.allow = 'clipboard-write';
   const nonce = crypto.randomUUID(), origin = location.origin;
   let disposed = false, settled = false, resolveReady, rejectReady;
@@ -179,7 +179,7 @@ function mountRuntime(payload) {
   const url = URL.createObjectURL(new Blob([program], {type:'application/javascript'}));
   const policy = "default-src 'none'; script-src blob:; style-src 'unsafe-inline'; img-src https://ojjuda.kr https://ziezbdjofcugznowiuda.supabase.co/storage/v1/object/public/word-punch-images/v10/ data: blob:; font-src https://ojjuda.kr; connect-src 'none'; base-uri https://ojjuda.kr; form-action 'none'; object-src 'none'";
   frame.srcdoc = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
-    + '<meta http-equiv="Content-Security-Policy" content="' + policy + '"><base href="' + ASSET_BASE + '"><title>말펀치</title>'
+    + '<meta http-equiv="Content-Security-Policy" content="' + policy + '"><base href="' + ASSET_BASE + '"><title>욕펀치 스트레스 해소</title>'
     + '<style>' + payload.css + '</style></head><body data-controls="collapsed">' + payload.html
     + '<script src="' + url + '"></script></body></html>';
   window.addEventListener('message', receive); document.body.append(frame);
@@ -198,7 +198,7 @@ if (typeof document !== 'undefined' && document.getElementById('word-punch-gate'
   const gate = document.getElementById('word-punch-gate'), status = document.getElementById('word-punch-status');
   const login = document.getElementById('word-punch-login'), identity = document.getElementById('word-punch-identity');
   const retry = document.getElementById('word-punch-retry');
-  const messages = {checking:'회원 정보를 확인하고 있어요.', loading:'말펀치를 여는 중이에요.',
+  const messages = {checking:'회원 정보를 확인하고 있어요.', loading:'욕펀치를 여는 중이에요.',
     login:'로그인한 뒤 이용할 수 있어요.', underage:'만 19세부터 이용할 수 있어요.',
     blocked:'회원 정보를 확인해 주세요.', unavailable:'확인하지 못했어요. 잠시 후 다시 시도해 주세요.'};
   const access = createAccessController({
