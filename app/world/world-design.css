@@ -109,3 +109,12 @@ button,input,select,textarea{font-family:inherit}button,a{-webkit-tap-highlight-
 :root .topbar.ojjuda-service-header .nn-bell,
 :root .topbar.ojjuda-service-header .ojjuda-service-beta { min-width:44px; min-height:44px; }
 .agit-hero .agit-my-groups { min-height:44px; margin-top:8px; }
+
+/* Keep the account actions in reach when a visitor increases the font size. */
+:root .world-redesign .ojjuda-service-header .ojjuda-service-balance,
+:root .world-redesign .ojjuda-service-header .world-account,
+:root .world-redesign .side .ojjuda-service-beta { min-width:44px; min-height:44px; }
+@media(max-width:899px) {
+  :root .world-redesign .topbar.ojjuda-service-header { flex-wrap:wrap; }
+  :root .world-redesign .topbar .ojjuda-service-actions { margin-inline-start:auto; max-width:100%; }
+}

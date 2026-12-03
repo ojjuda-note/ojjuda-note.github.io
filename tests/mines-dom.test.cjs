@@ -117,7 +117,7 @@ try {
   assert.equal($('#board .boom'),null);assert.equal($('#board .o'),null,'old mine animations cannot reveal a fresh board');
   receive({type:'ojjuda-mines-ranking',rows:[{nick:'<img src=x onerror=alert(1)>',score:12345}]});
   assert.equal($('#minesRanking img'),null);
-  assert.match($('#minesRanking').textContent,/바보 · 127분 35초/);
+  assert.match($('#minesRanking').textContent,/입문 · 127분 35초/);
   assert.ok(messages.every(m=>m.origin==='https://fixture.test'));
   assert.equal(f.saved.best[7],10);
   assert.equal(w.localStorage.getItem('ojjuda.mines.save.v1:guest'),null,'a guest round leaves no saved progress');

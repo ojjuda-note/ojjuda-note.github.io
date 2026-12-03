@@ -788,3 +788,82 @@ for(const mode of ['search','mine','sort'])test('cold '+mode+' replaces the aggr
   assert.equal(d.querySelector('h1').textContent,'주말 여행단');assert.ok(f.calls.some(([action])=>action==='feed'));
  }finally{f.dom.window.close();}
 });
+
+test('failed directory and post searches keep the requested query and offer an inline retry',async()=>{
+ for(const inRoom of [false,true]){
+  const pending=deferred();let attempts=0;
+  const f=fixture({hash:inRoom?'#room='+room:'',respond:(action,p)=>{
+   if(action!==(inRoom?'feed':'home')||p.query!=='찾는이름')return;
+   if(++attempts===1)return pending.promise;
+   return {data:inRoom?[]:{rooms:[],directory:[],invitations:[]}};
+  }});
+  try{
+   await tick();
+   const d=f.w.document,box=d.querySelector(inRoom?'#feed':'#directory'),input=d.querySelector(inRoom?'#search':'#directory-query');
+   const row=inRoom?'[data-post]':'.group-card';
+   assert.ok(box.querySelector(row));
+   input.value='찾는이름';input.form.dispatchEvent(new f.w.Event('submit',{bubbles:true,cancelable:true}));
+   await tick();assert.equal(box.getAttribute('aria-busy'),'true');assert.equal(box.querySelector(row),null);
+   pending.resolve({error:{message:'다시 연결해 주세요.'}});await tick();
+   assert.equal(box.querySelector('[role=alert]').textContent,'다시 연결해 주세요.');assert.equal(box.querySelector(row),null);
+   box.querySelector('[data-action=refresh]').click();await tick();
+   assert.equal(attempts,2);assert.equal(input.value,'찾는이름');assert.equal(box.hasAttribute('aria-busy'),false);
+   assert.match(box.textContent,inRoom?/검색한 글이나 일정이 없어요/:/검색한 그룹이 없어요/);
+  }finally{f.dom.window.close();}
+ }
+});
+
+test('a failed comment page can retry inside its modal without discarding the previous page or draft',async()=>{
+ let attempt=0;
+ const rows=Array.from({length:51},(_,i)=>({id:'comment-'+i,author_id:other,author_name:'테스트',body:'댓글 '+i,created_at:'2026-11-09T10:00:00Z'}));
+ const f=fixture({hash:'#room='+room,respond:(a,p)=>{
+  if(a!=='comments')return;
+  attempt++;
+  if(attempt===1||attempt===3)return {error:{message:'댓글 조회 실패'}};
+  return {data:p.before_id?[rows[50]]:rows};
+ }});
+ try{
+  await tick();const d=f.w.document;d.querySelector('[data-comments]').click();await tick();
+  const dlg=d.querySelector('dialog'),retry=dlg.querySelector('[data-comment-retry]'),status=dlg.querySelector('[data-comment-status]'),draft=dlg.querySelector('textarea');
+  assert.equal(status.textContent,'댓글 조회 실패');assert.equal(retry.hidden,false);
+  draft.value='아직 보내지 않은 댓글';retry.click();await tick();
+  assert.equal(dlg.querySelectorAll('.comment').length,50);assert.equal(retry.hidden,true);
+  dlg.querySelector('#older-comments').click();await tick();
+  assert.equal(dlg.querySelectorAll('.comment').length,50);assert.equal(retry.hidden,false);
+  retry.click();await tick();assert.equal(dlg.querySelectorAll('.comment').length,51);
+  assert.equal(draft.value,'아직 보내지 않은 댓글');assert.equal(status.hidden,true);
+ }finally{f.dom.window.close();}
+});
+
+test('calendar refresh restores the chosen day and month control without stealing focus',async()=>{
+ const wait=deferred();let delay=false;
+ const f=fixture({hash:'#room='+room,respond:a=>a==='calendar'&&delay?wait.promise:undefined});
+ try{
+  await tick();const d=f.w.document;d.querySelector('[data-view=calendar]').click();await tick();
+  let btn=d.querySelector('[data-date="2026-11-08"]');btn.focus();btn.click();await tick();
+  assert.equal(d.activeElement.dataset.date,'2026-11-08');assert.equal(d.activeElement.getAttribute('aria-pressed'),'true');
+  btn=d.querySelector('[data-month="1"]');btn.focus();btn.click();await tick();
+  assert.equal(d.activeElement.dataset.month,'1');
+  delay=true;d.activeElement.click();const search=d.querySelector('#search');search.focus();await tick();
+  wait.resolve({data:[]});await tick();assert.equal(d.activeElement,search);
+ }finally{f.dom.window.close();}
+});
+
+test('member room links survive sign-in while missing rooms reveal only a generic fallback',async()=>{
+ for(const [hash,key] of [['#room='+room,'room'],['#invite='+entry,'invite'],['#room=invalid',null]]){
+  const f=fixture({guest:true,hash});
+  try{
+   await tick();const href=new URL(f.w.document.querySelector('a.back').href);
+   assert.equal(href.searchParams.get('next'),'groups');
+   assert.equal(href.searchParams.get('room'),key==='room'?room:null);
+   assert.equal(href.searchParams.get('invite'),key==='invite'?entry:null);
+   assert.equal(f.calls.length,0);
+  }finally{f.dom.window.close();}
+ }
+ const f=fixture({hash:'#room='+other});
+ try{
+  await tick();assert.equal(f.w.location.hash,'');assert.ok(f.w.document.querySelector('#directory'));
+  assert.match(f.w.document.querySelector('#app [role=status]').textContent,/그룹을 열 수 없어요/);
+  assert.ok(!f.calls.some(([action])=>action==='feed'));
+ }finally{f.dom.window.close();}
+});

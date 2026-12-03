@@ -36,7 +36,7 @@
     places:[], visible:[], pagePlaces:[], page:1, selected:'', loaded:false, position:null
   };
   let requestId = 0, detailGeneration = 0, toastTimer, searchTimer, mainMap, mainLayer, mainLocationMarker, detailMap, leafletPromise, mainMapPromise, lastMapIds = '';
-  let photoIndex = 0;
+  let photoIndex = 0, detailOpener = null;
   const failedPhotos = new Set();
   let lastFilterKey = '';
   let locationController, locationRequest = 0, locationExpiryTimer, locationPermission, permissionWatch;
@@ -126,7 +126,7 @@
   }
   function updateUrl() {
     const query = new URLSearchParams();
-    if (params.get('source') === 'doori') query.set('source','doori');
+    if (params.get('from') === 'together' || params.get('source') === 'doori') query.set('from','together');
     if (embedded) query.set('embedded','1');
     if (state.category !== 'all') query.set('category',state.category);
     if (state.region !== 'all') query.set('region',state.region);
@@ -238,6 +238,19 @@
       '<div class="card-body"><p class="card-region"><span class="card-category">' + label + '</span>' + escape([place.region,place.city].filter(Boolean).join(' · ')) + distanceLabel + '</p><h3 class="card-title"><button type="button" data-open="' + escape(place.id) + '">' + escape(place.name) + '</button></h3><p class="card-summary">' + escape(place.summary) + '</p>' +
       '<div class="tags">' + tags.map(tag => '<span class="tag">' + escape(tag) + '</span>').join('') + '</div><div class="card-footer"><span>' + (place.sourceCheckedAt ? '<time datetime="' + place.sourceCheckedAt + '">' + place.sourceCheckedAt.replaceAll('-','.') + '</time> 확인' : '공식 안내 참고') + '</span><strong>자세히 보기</strong></div></div></article>';
   }
+  function renderSearchMatch() {
+    const visible = state.loaded && state.view === 'map' && Boolean(state.query.trim());
+    $('search-match').hidden = !visible;
+    if (!visible) return;
+    const first = state.visible[0];
+    const open = $('search-match-open'), list = $('search-match-list');
+    $('search-match-empty').hidden = !!first;
+    open.hidden = !first;
+    open.dataset.open = first?.id || '';
+    $('search-match-name').textContent = first?.name || '';
+    list.hidden = state.visible.length < 2;
+    list.textContent = '결과 ' + state.visible.length + '곳 목록 보기';
+  }
   function render() {
     if (state.position && !Geo?.isRecent(state.position)) {
       forgetPosition(); syncControls();
@@ -258,6 +271,7 @@
     $('photo-filter').setAttribute('aria-pressed',String(state.photosOnly));
     $('save-notice').hidden = !state.savedOnly;
     state.visible = M.filterPlaces(state.places,state,saved);
+    renderSearchMatch();
     const filterKey = JSON.stringify([state.category,state.region,state.environment,state.query,state.savedOnly,state.photosOnly,state.sort,state.sort === 'distance' ? state.position : null]);
     if (filterKey !== lastFilterKey) { state.page = 1; lastFilterKey = filterKey; }
     const pages = Math.max(1,Math.ceil(state.visible.length / PAGE_SIZE));
@@ -333,8 +347,9 @@
     } finally { clearTimeout(timeout); if (token === requestId) $('retry').disabled = false; }
   }
   function field(label, value) { return value ? '<dt>' + label + '</dt><dd>' + escape(value) + '</dd>' : ''; }
-  function openDetail(id) {
+  function openDetail(id, opener) {
     const place = state.places.find(p => p.id === id); if (!place) return;
+    if (!$('detail').open) detailOpener = opener || null;
     const generation = ++detailGeneration;
     if ($('photo-viewer').open) $('photo-viewer').close();
     photoIndex = 0;
@@ -362,7 +377,10 @@
     document.body.append($('toast'));
     const id = state.selected; state.selected = ''; updateUrl();
     if (detailMap) { detailMap.remove(); detailMap = null; }
-    [...document.querySelectorAll('[data-open]')].find(button => button.dataset.open === id)?.focus({preventScroll:true});
+    const target = detailOpener?.isConnected && !detailOpener.closest('[hidden]') ? detailOpener :
+      [...document.querySelectorAll('[data-open]')].find(button => button.dataset.open === id && !button.closest('[hidden]'));
+    target?.focus({preventScroll:true});
+    detailOpener = null;
   });
   $('detail').addEventListener('click',event => { if (event.target === $('detail')) closeDetail(); });
   $('photo-viewer').addEventListener('click',event => { if (event.target === $('photo-viewer')) $('photo-viewer').close(); });
@@ -385,7 +403,7 @@
     const fallback = img.nextElementSibling; if (fallback?.classList.contains('photo-unavailable')) fallback.hidden = false;
   },true);
   async function copyLink() {
-    const url = new URL(location.href); url.searchParams.delete('embedded'); url.searchParams.delete('v');
+    const url = new URL(location.href); url.searchParams.delete('embedded'); url.searchParams.delete('v'); url.searchParams.delete('from'); url.searchParams.delete('source');
     try { await navigator.clipboard.writeText(url.href); toast(state.selected ? '장소 링크를 복사했어요.' : '데이트코스 링크를 복사했어요.'); }
     catch (_) { toast('주소창의 링크를 복사해 주세요.'); }
   }
@@ -428,8 +446,17 @@
       places.forEach(place => {
         const coordinate = placePoint(place);
         const marker = L.marker([coordinate.lat,coordinate.lng],{title:place.name,icon:L.divIcon({className:'date-marker category-' + place.category,html:icon(place.category),iconSize:[34,34],iconAnchor:[17,17]})});
-        marker.on('click',() => openDetail(place.id)).addTo(mainLayer);
-        const element = marker.getElement(); if (element) { element.setAttribute('role','button'); element.setAttribute('aria-label',place.name + ' 상세 보기'); }
+        marker.on('click',() => openDetail(place.id, marker.getElement())).addTo(mainLayer);
+        const element = marker.getElement();
+        if (element) {
+          element.setAttribute('role','button'); element.tabIndex = 0;
+          element.setAttribute('aria-label',place.name + ' 상세 보기');
+          element.addEventListener('keydown',event => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault(); event.stopPropagation();
+            if (!event.repeat) openDetail(place.id, element);
+          });
+        }
       });
       if (nearby) {
         mainLocationMarker = L.circleMarker([state.position.lat,state.position.lng],{radius:7,color:'#fff',weight:3,fillColor:'#427fc0',fillOpacity:1}).addTo(mainMap).bindTooltip('내 위치');
@@ -461,14 +488,19 @@
     if (button?.hasAttribute('data-photo-prev')) { changePhoto(-1); return; }
     if (button?.hasAttribute('data-photo-next')) { changePhoto(1); return; }
     if (button && button.dataset.save) { savePlace(button.dataset.save); return; }
-    if (button && button.dataset.open) { openDetail(button.dataset.open); return; }
+    if (button && button.dataset.open) { openDetail(button.dataset.open, button); return; }
     if (button && button.hasAttribute('data-close')) { closeDetail(); return; }
     if (button && button.hasAttribute('data-share')) { copyLink(); return; }
     if (button && button.dataset.category) { state.category = button.dataset.category; render(); return; }
     const article = event.target.closest('[data-card]'); if (article && !event.target.closest('a,button,details')) openDetail(article.dataset.card);
   });
   $('search-form').addEventListener('submit',event => { event.preventDefault(); clearTimeout(searchTimer); state.query = $('query').value.trim(); render(); });
+  $('search-match-list').addEventListener('click',() => {
+    state.view = 'list'; render();
+    $('results').querySelector('[data-open]')?.focus();
+  });
   $('query').addEventListener('input',event => {
+    if ($('query').value.trim() !== state.query) $('search-match').hidden = true;
     if (event.isComposing) return; clearTimeout(searchTimer); searchTimer = setTimeout(() => { state.query = $('query').value.trim(); render(); },180);
   });
   $('query').addEventListener('compositionend',() => { clearTimeout(searchTimer); state.query = $('query').value.trim(); render(); });

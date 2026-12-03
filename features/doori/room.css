@@ -5,14 +5,18 @@ body.doori-room-open[data-page="home"] #app { background: transparent; }
 body.doori-room-open[data-page="home"] #page { padding-top: 18px; }
 body.doori-room-open[data-page="home"] header { background: rgb(248 247 244 / 68%); border-bottom-color: rgb(79 88 67 / 15%); }
 body.doori-room-open[data-page="home"] .nav { background: rgb(248 247 244 / 76%); border-top-color: rgb(79 88 67 / 18%); }
+.doori-agit-return { display:none; }
 header.doori-launcher-header {
-  grid-template-columns: minmax(0, 1fr) 44px;
-  padding-inline: 24px;
-  text-align: left;
-  border-bottom-color: transparent;
+  grid-template-columns:auto minmax(0,1fr) 44px;
+  gap:8px; padding-inline:16px; text-align:center; border-bottom-color:transparent;
 }
-.doori-launcher-header #heading { grid-column: 1; grid-row: 1; }
-.doori-launcher-header #right { grid-column: 2; grid-row: 1; }
+.doori-launcher-header .doori-agit-return {
+  display:inline-flex; align-items:center; justify-content:center; gap:4px; min-height:44px;
+  padding:0 4px; color:var(--ink); font:inherit; font-size:13px; text-decoration:none;
+}
+.doori-agit-return .svg { width:17px; height:17px; }
+.doori-launcher-header #heading { grid-column:2; grid-row:1; }
+.doori-launcher-header #right { grid-column:3; grid-row:1; }
 .doori-launcher-header #left[hidden] { display: none; }
 .doori-wordmark { font-family: var(--font-display, Georgia, serif); font-size: 29px; font-weight: 400; letter-spacing: -.07em; }
 header.doori-space-header { grid-template-columns: 60px minmax(0, 1fr) 44px; gap: 5px; min-height: 72px; padding: 7px 16px; }

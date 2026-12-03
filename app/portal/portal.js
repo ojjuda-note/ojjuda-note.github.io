@@ -2,7 +2,7 @@
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const destinations = { note: '/park/', world: '/world.html', home: '/world.html?tab=home', board: '/world.html?tab=board', my: '/world.html?tab=my', photo: '/photo-ttang.html', byeolcheonji: '/byeolcheonji/', groups: '/groups/', pajang: '/features/pajang/', wordpunch: '/games/word-punch/' };
+  const destinations = { note: '/park/', world: '/world.html', home: '/world.html?tab=home', board: '/world.html?tab=board', my: '/world.html?tab=my', photo: '/photo-ttang.html', byeolcheonji: '/byeolcheonji/', groups: '/groups/', restaurants: '/world.html?game=restaurants', pajang: '/features/pajang/', wordpunch: '/games/word-punch/' };
   // The document linked from the checkbox and the recorded version must agree.
   // Keep the existing terms during the public notice period (Korea time).
   const termsVersion = Date.now() >= Date.parse('2026-11-20T00:00:00+09:00')
@@ -172,15 +172,29 @@
     return clean.toString();
   }
   let bookingReturn = authQuery.get('next') === 'byeolcheonji' ? safeBookingReturn(authQuery) : '';
-  const validReturnCard = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value || '');
+  const validReturnCard = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value || '');
   let returnCard = authQuery.get('next') === 'note' && validReturnCard(authQuery.get('card'))
     ? authQuery.get('card') : null;
-  let groupInvite = authQuery.get('next') === 'groups' && authQuery.getAll('invite').length === 1 && validReturnCard(authQuery.get('invite')) ? authQuery.get('invite') : null;
-  let returnQueryDestination = destinationPath(authQuery.get('next')) ? authQuery.get('next') : null;
+  const singleParam = (params, name) => params.getAll(name).length === 1 ? params.get(name) : null;
+  const groupQuery = singleParam(authQuery, 'next') === 'groups';
+  let groupInvite = groupQuery && validReturnCard(singleParam(authQuery, 'invite')) ? authQuery.get('invite') : null;
+  let groupRoom = groupQuery && !groupInvite && validReturnCard(singleParam(authQuery, 'room')) ? authQuery.get('room') : null;
+  function restaurantParams(params) {
+    const clean = new URLSearchParams(), id = singleParam(params, 'restaurantId');
+    if (id && id.length <= 80 && /^[a-z0-9가-힣]+(?:-[a-z0-9가-힣]+)*$/.test(id)) clean.set('restaurantId', id);
+    if (singleParam(params, 'from') === 'together') clean.set('from', 'together');
+    return clean.toString();
+  }
+  let restaurantReturn = singleParam(authQuery, 'next') === 'restaurants' ? restaurantParams(authQuery) : '';
+  let returnQueryDestination = destinationPath(singleParam(authQuery, 'next')) ? authQuery.get('next') : null;
   // Keep the chosen space when the dialog closes or switches account modes.
   let entryDestination = returnQueryDestination;
   let requestedAuthMode = ['login', 'signup', 'forgot'].includes(authQuery.get('auth'))
     ? authQuery.get('auth') : returnQueryDestination ? 'login' : null;
+
+  const accountEntryMode = requestedAuthMode === 'signup' ? 'signup' : 'login';
+  const fromAgit = singleParam(authQuery, 'from') === 'agit';
+  let portalOpener = null;
 
   function messageFor(error) {
     const text = String(error?.message || error || '').toLowerCase();
@@ -303,7 +317,7 @@
     text('front-art-caption', space.key === 'agit' ? '오늘도 여기서 만나!' : '나를 위한 작은 쉼표.');
     text('account-art-caption', space.key === 'agit' ? '우리 모임의 파티룸' : '당신의 하루에 작은 쉼표.');
     const browse = $('entry-browse');
-    if (browse) browse.href = destinationPath(destination || 'world') + (destination === 'note' ? '?guest=1' : '');
+    if (browse) browse.href = guestDestinationPath(destination || 'world');
     return space;
   }
 
@@ -331,7 +345,7 @@
     if (ageText.textContent !== ageStatement) $('age-check').checked = false;
     ageText.textContent = ageStatement;
     const entrySpace = syncEntryIdentity(guestDestination);
-    $('guest-browse').href = destinationPath(guestDestination) + (guestDestination === 'note' ? '?guest=1' : '');
+    $('guest-browse').href = guestDestinationPath(guestDestination);
     const isSignup = mode === 'signup';
     if (isSignup) {
       prepareSignupFields();
@@ -348,7 +362,9 @@
     form.hidden = false;
     tabs.hidden = isForgot || isReset || isNickname;
     dialog.querySelectorAll('[data-auth-mode]').forEach(button => {
-      button.setAttribute('aria-selected', String(button.dataset.authMode === mode));
+      const selected = button.dataset.authMode === mode;
+      button.setAttribute('aria-selected', String(selected));
+      button.tabIndex = selected ? 0 : -1;
     });
     dialog.querySelectorAll('.signup-only').forEach(field => { field.hidden = !isSignup; });
     $('recovery-identity-slot').hidden = !isForgot;
@@ -420,7 +436,16 @@
 
   function destinationPath(key) {
     if (!Object.hasOwn(destinations, key)) return null;
-    return destinations[key] + (key === 'groups' && groupInvite ? '#invite=' + encodeURIComponent(groupInvite) : key === 'byeolcheonji' && bookingReturn ? '?' + bookingReturn : '');
+    if (key === 'groups' && groupInvite) return destinations.groups + '#invite=' + groupInvite;
+    if (key === 'groups' && groupRoom) return destinations.groups + '#room=' + groupRoom;
+    if (key === 'restaurants' && restaurantReturn) return destinations.restaurants + '&' + restaurantReturn;
+    if (key === 'byeolcheonji' && bookingReturn) return destinations[key] + '?' + bookingReturn;
+    return destinations[key];
+  }
+
+  function guestDestinationPath(key) {
+    if (key === 'restaurants') return '/games/certified-restaurants/' + (restaurantReturn ? '?' + restaurantReturn : '');
+    return destinationPath(key) + (key === 'note' ? '?guest=1' : '');
   }
 
   function authReturnUrl(destination) {
@@ -428,6 +453,8 @@
     if (!destinationPath(destination)) return url;
     url.searchParams.set('next', destination);
     if (destination === 'groups' && groupInvite) url.searchParams.set('invite', groupInvite);
+    else if (destination === 'groups' && groupRoom) url.searchParams.set('room', groupRoom);
+    if (destination === 'restaurants') for (const [key, value] of new URLSearchParams(restaurantReturn)) url.searchParams.set(key, value);
     if (destination === 'note' && returnCard) url.searchParams.set('card', returnCard);
     if (destination === 'byeolcheonji') for (const [key, value] of new URLSearchParams(bookingReturn)) url.searchParams.set(key, value);
     return url;
@@ -446,6 +473,8 @@
         destination, card: destination === 'note' ? returnCard : null,
         booking: destination === 'byeolcheonji' ? bookingReturn : null,
         invite: destination === 'groups' ? groupInvite : null,
+        room: destination === 'groups' ? groupRoom : null,
+        restaurant: destination === 'restaurants' ? restaurantReturn : null,
         email: address.toLowerCase(), expiresAt: Date.now() + 2 * 60 * 60 * 1000
       }));
     } catch { /* The redirect query still carries the chosen destination. */ }
@@ -459,6 +488,8 @@
         if (!returnCard && stored.destination === 'note' && validReturnCard(stored.card)) returnCard = stored.card;
         if (!bookingReturn && stored.destination === 'byeolcheonji' && typeof stored.booking === 'string') bookingReturn = safeBookingReturn(new URLSearchParams(stored.booking));
         if (!groupInvite && stored.destination === 'groups' && validReturnCard(stored.invite)) groupInvite = stored.invite;
+        if (!groupInvite && !groupRoom && stored.destination === 'groups' && validReturnCard(stored.room)) groupRoom = stored.room;
+        if (!restaurantReturn && stored.destination === 'restaurants' && typeof stored.restaurant === 'string') restaurantReturn = restaurantParams(new URLSearchParams(stored.restaurant));
         return stored.destination;
       }
     } catch { /* The session store can be unavailable or empty. */ }
@@ -474,6 +505,8 @@
     returnCard = null;
     bookingReturn = '';
     groupInvite = null;
+    groupRoom = null;
+    restaurantReturn = '';
     try { sessionStorage.removeItem(postConfirmKey); } catch { /* Ignore unavailable storage. */ }
     const url = new URL(location.href);
     if (url.searchParams.has('next')) {
@@ -483,6 +516,8 @@
       url.searchParams.delete('room');
       url.searchParams.delete('guests');
       url.searchParams.delete('invite');
+      if (authQuery.get('next') === 'restaurants') url.searchParams.delete('restaurantId');
+      if (authQuery.get('next') === 'restaurants' || fromAgit) url.searchParams.delete('from');
       history.replaceState(history.state, '', url.pathname + url.search + url.hash);
     }
   }
@@ -904,7 +939,7 @@
   }
 
   document.querySelectorAll('[data-open-auth]').forEach(button => {
-    button.addEventListener('click', () => openAuth(button.dataset.openAuth));
+    button.addEventListener('click', () => { portalOpener = button; openAuth(button.dataset.openAuth); });
   });
   document.querySelectorAll('[data-destination]').forEach(button => {
     button.addEventListener('click', event => {
@@ -912,7 +947,7 @@
       if (!destinationPath(target)) return;
       event.preventDefault();
       if (session?.user) goToDestination(target, false);
-      else openAuth('login', target);
+      else { portalOpener = button; openAuth('login', target); }
     });
   });
   dialog.querySelectorAll('[data-auth-mode]').forEach(button => {
@@ -920,7 +955,41 @@
       if (button.dataset.authMode !== authMode) setAuthMode(button.dataset.authMode);
     });
   });
-  dialog.querySelector('[data-close-dialog]').addEventListener('click', () => dialog.close());
+  tabs.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
+    const buttons = Array.from(tabs.querySelectorAll('[data-auth-mode]'));
+    const current = buttons.indexOf(event.target);
+    if (current < 0 || busy) return;
+    const index = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
+      : (current + (event.key === 'ArrowLeft' ? -1 : 1) + buttons.length) % buttons.length;
+    event.preventDefault();
+    if (buttons[index].dataset.authMode !== authMode) setAuthMode(buttons[index].dataset.authMode);
+    buttons[index].focus();
+  });
+
+  function cancelAuth() {
+    dialog.close();
+    // Only deliberate dismissal returns to the opener. Successful login and
+    // recovery may also close this dialog while choosing their own destination.
+    if (!portalOpener && returnQueryDestination === 'world' && fromAgit) {
+      location.replace('/world.html?tab=hub#agit-entry-' + accountEntryMode);
+      return;
+    }
+    if (!portalOpener && returnQueryDestination === 'restaurants') {
+      location.replace(guestDestinationPath('restaurants'));
+      return;
+    }
+    if (!portalOpener && returnQueryDestination === 'groups' && (groupInvite || groupRoom)) {
+      location.replace(destinationPath('groups'));
+      return;
+    }
+    const trigger = portalOpener || Array.from(document.querySelectorAll('[data-open-auth]'))
+      .find(button => button.dataset.openAuth === accountEntryMode && button.getClientRects().length);
+    trigger?.focus();
+    portalOpener = null;
+  }
+  dialog.querySelector('[data-close-dialog]').addEventListener('click', cancelAuth);
+  dialog.addEventListener('cancel', event => { event.preventDefault(); cancelAuth(); });
   $('park-guardian-verify').addEventListener('click', verifyGuardian);
   form.addEventListener('input', event => {
     if (!parkSignup() || !['signup-birth', 'signup-code', 'park-guardian-code'].includes(event.target.id)) return;
@@ -928,7 +997,7 @@
     feedback.textContent = '';
     syncParkSignup();
   });
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('click', event => { if (event.target === dialog) cancelAuth(); });
   dialog.addEventListener('close', () => {
     // A login can close this dialog and immediately reopen it for a nickname retry.
     if (dialog.open) return;

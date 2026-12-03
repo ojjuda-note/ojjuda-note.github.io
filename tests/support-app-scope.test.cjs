@@ -76,14 +76,54 @@ test('legacy inquiries are an explicit read-only view and returning restores the
   assert.equal(f.doc.querySelector('.note-support-content').dataset.inquiryApp,'park');
 });
 
-test('switching archives asks before discarding an inquiry draft',async t=>{
+test('switching archives preserves an unsent inquiry',async t=>{
   const f=fixture(t);await f.open();
   f.doc.querySelector('#note-inquiry-body').value='아직 보내지 않은 문의';
-  f.w.confirm=()=>false;await f.scope('legacy');
-  assert.equal(f.doc.querySelector('#note-inquiry-body').value,'아직 보내지 않은 문의');
-  assert.equal(f.calls.some(call=>call.args.p_app==='legacy'),false);
-  f.w.confirm=()=>true;await f.scope('legacy');
+  f.w.confirm=()=>assert.fail('switching lists must keep the draft');
+  await f.scope('legacy');
   assert.equal(f.doc.querySelector('#note-inquiry-body'),null);
+  await f.scope('park');
+  assert.equal(f.doc.querySelector('#note-inquiry-body').value,'아직 보내지 않은 문의');
+});
+
+test('inquiry and feedback keep separate drafts and a close can be cancelled',async t=>{
+  const f=fixture(t,{app:'agit'});await f.open();
+  const feedback=()=>f.doc.querySelector('[data-support-view=feedback]').click();
+  const inquiries=async()=>{f.doc.querySelector('[data-support-view=inquiries]').click();await settle();};
+  f.doc.querySelector('#note-inquiry-body').value='문의 초안';
+  feedback();
+  f.doc.querySelector('#support-feedback-body').value='의견 초안';
+  f.doc.querySelector('input[value=idea]').click();
+  await inquiries();
+  assert.equal(f.doc.querySelector('#note-inquiry-body').value,'문의 초안');
+  await f.send('문의 초안');
+  assert.equal(f.doc.querySelector('#note-inquiry-body').value,'');
+  f.w.confirm=()=>false;
+  f.w.OjjudaNoteSupport.close();
+  assert.equal(f.w.OjjudaNoteSupport.isOpen(),true);
+  feedback();
+  assert.equal(f.doc.querySelector('#support-feedback-body').value,'의견 초안');
+  assert.equal(f.doc.querySelector('input[value=idea]').checked,true);
+  assert.equal(f.doc.querySelector('#support-diagnostics-notice').hidden,true);
+  f.w.confirm=()=>true;f.w.OjjudaNoteSupport.close();
+  f.w.OjjudaNoteSupport.openFeedback();
+  assert.equal(f.doc.querySelector('#support-feedback-body').value,'');
+});
+
+test('a changed account never inherits drafts or a pending submit identifier',async t=>{
+  const f=fixture(t,{app:'agit',handle:name=>name==='submit_inquiry'?{error:{message:'offline'}}:undefined});
+  await f.open();await f.send('첫 계정 문의');
+  f.w.OjjudaNoteSupport.openFeedback();
+  f.doc.querySelector('#support-feedback-body').value='첫 계정 의견';
+  await f.open();await f.send('첫 계정 문의');
+  const attempts=()=>f.calls.filter(x=>x.name==='submit_inquiry').map(x=>x.args.p_request_id);
+  assert.equal(attempts()[0],attempts()[1]);
+  f.w.confirm=()=>assert.fail('changing account must clear old drafts without prompting');
+  f.user(id(11));await f.open();
+  assert.equal(f.doc.querySelector('#note-inquiry-body').value,'');
+  f.w.OjjudaNoteSupport.openFeedback();assert.equal(f.doc.querySelector('#support-feedback-body').value,'');
+  await f.open();await f.send('새 문의');
+  assert.notEqual(attempts()[2],attempts()[0]);
 });
 
 test('missing or mixed inquiry app responses fail closed without an unscoped fallback',async t=>{

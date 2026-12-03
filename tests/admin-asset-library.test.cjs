@@ -37,7 +37,7 @@ test('the asset library is routed inside existing protected admin mode', () => {
 test('member daily welcome and per-entry guest benefits have separate paths', () => {
   const source = read('features/home/agit-welcome.js');
   assert.match(source, /if \(!session\.member\) \{ void greetGuest\(session\); return; \}/);
-  assert.match(source, /if \(session\.state\.shownDay === today \|\| storageRead\(GLOBAL_DAY\) === today\) return;/);
-  assert.match(source, /'\/\?auth=signup&next=world'/);
+  assert.match(source, /if \(standalone \|\| session\.state\.shownDay === today \|\| storageRead\(GLOBAL_DAY\) === today\) return;/);
+  assert.match(source, /'\/\?auth=signup&next=world&from=agit'/);
   assert.match(source, /previewOnly \? '관리자 미리보기/);
 });

@@ -85,3 +85,18 @@ body.doori-dial-mode #page { position:relative; min-height:calc(100dvh - 72px); 
 }
 @media (prefers-reduced-motion:reduce) { .doori-launcher-loading-mark { animation:none; } }
 @keyframes doori-launcher-spin { to { transform:rotate(360deg); } }
+
+.doori-dial-page > ojjuda-outings[hidden] { display:none; }
+@media (max-width: 768px) {
+  body.doori-dial-mode.doori-sparse-launcher .doori-launcher-single {
+    flex-direction:row; justify-content:flex-start; min-height:82px; gap:12px; padding:12px 4px; text-align:left;
+  }
+  .doori-launcher-single .doori-launcher-aperture,
+  .doori-launcher-empty .doori-launcher-create-mark { width:48px; height:48px; font-size:22px; }
+  .doori-launcher-single .doori-launcher-single-name { flex:1; min-width:0; font-size:20px; }
+  .doori-launcher-single .doori-launcher-enter { width:40px; height:40px; flex:none; margin:0; }
+  .doori-launcher-empty { min-height:82px; padding:12px 4px; justify-items:stretch; }
+  .doori-launcher-empty .doori-launcher-create {
+    flex-direction:row; justify-content:flex-start; gap:12px; min-height:52px; font-size:17px;
+  }
+}

@@ -106,6 +106,7 @@ svg { display: block; flex-shrink: 0; }
 .map-panel, .results-panel { position: relative; min-width: 0; min-height: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); }
 .results-panel { display: flex; flex-direction: column; outline-offset: -3px; }
 .list-toolbar { display: flex; flex-shrink: 0; align-items: center; justify-content: flex-end; gap: 10px; min-height: 56px; padding: 5px 12px; border-bottom: 1px solid var(--line); background: transparent; }
+.member-directory:not([hidden]) { display: inline-flex; align-items: center; min-height: 44px; margin-right: auto; color: var(--ink); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 .list-toolbar strong { color: var(--muted); font-size: 12px; font-weight: 400; }
 .list-toolbar > span { color: var(--muted); font-size: 11px; line-height: 1.5; }
 .sort-order { flex-shrink: 0; max-width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; color: var(--ink); background: var(--paper); font-size: 13px; cursor: pointer; }

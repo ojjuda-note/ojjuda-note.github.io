@@ -68,7 +68,7 @@ function welcomeFixture(t, navigator = {}) {
       hidden: false,
       documentElement: { classList: { contains: name => classes.has(name) } },
       body: { classList: { contains: () => false }, append: dialog => attached.add(dialog) },
-      querySelector: selector => selector === '#app .shell' ? {} : null,
+      querySelector: selector => ['#app .shell', '.agit-guest-hero'].includes(selector) ? {} : null,
       querySelectorAll: () => [...attached],
       createElement: element
     },
@@ -239,17 +239,55 @@ for (const member of [false, true]) {
     }
   });
 
-  test(`${kind} rechecks Park after the 450ms opening delay`, async t => {
-    const fixture = welcomeFixture(t);
-    fixture.enter(member);
-    await fixture.advance(449);
-    assert.equal(fixture.shown.length, 0);
-    fixture.setPark(true);
-    await fixture.advance(2001);
-    assert.equal(fixture.shown.length, 0);
-    if (member) assertUnshownMember(fixture);
-  });
 }
+
+test('guest invitation is modal in the same turn as the public home', t => {
+  const f = welcomeFixture(t);
+  f.enter(false);
+  assert.equal(f.api.isOpen(), true);
+  assert.equal(f.shown.length, 1);
+});
+
+test('a guest who started using the visible home before identity resolved keeps control', async t => {
+  for (const type of ['pointerdown', 'keydown', 'click']) {
+    const f = welcomeFixture(t);
+    f.scope.dispatchEvent({ type, target: { closest: () => ({}) } });
+    f.api.revoke(); // Auth may invalidate an unresolved identity before entering as a guest.
+    f.enter(false);
+    await f.advance(1500);
+    assert.equal(f.shown.length, 0);
+  }
+});
+
+test('a deferred invitation does not cover an interaction already underway', async t => {
+  const f = welcomeFixture(t);
+  f.scope.document.hidden = true;
+  f.enter(false);
+  f.scope.document.hidden = false;
+  f.scope.dispatchEvent({ type: 'pointerdown', target: { closest: () => ({}) } });
+  await f.advance(2000);
+  assert.equal(f.shown.length, 0);
+});
+
+test('returning from login or signup keeps the guest action available', t => {
+  for (const hash of ['#agit-entry-login', '#agit-entry-signup']) {
+    const f = welcomeFixture(t);
+    f.scope.location = { hash };
+    f.enter(false);
+    assert.equal(f.api.isOpen(), false);
+  }
+});
+
+test('a member greeting rechecks Park after the 450ms opening delay', async t => {
+  const f = welcomeFixture(t);
+  f.enter(true);
+  await f.advance(449);
+  assert.equal(f.shown.length, 0);
+  f.setPark(true);
+  await f.advance(2001);
+  assert.equal(f.shown.length, 0);
+  assertUnshownMember(f);
+});
 
 test('a member lookup completed after entering Park cannot show or consume a greeting', async t => {
   const fixture = welcomeFixture(t);

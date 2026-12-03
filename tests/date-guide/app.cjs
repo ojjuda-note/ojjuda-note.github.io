@@ -437,3 +437,30 @@ test('backgrounding cancels pending work and a cached-page return cannot restore
   assert.equal(h.$('#sort').value,'balanced');assert.equal(h.all('.card-distance').length,0);assert.equal(h.userMarkers().length,0);
   assert.equal(h.geoRequests.length,2);
 });
+
+test('map search opens the named place and returns focus to either keyboard entry point',async t=>{
+  const h=await harness(t,{url:'https://ojjuda.kr/date/?from=together&sort=balanced'});
+  h.search('도시 전시관'); await h.settle();
+  assert.equal(h.$('#search-match').hidden,false);
+  assert.equal(h.$('#search-match-name').textContent,'도시 전시관');
+  assert.equal(h.$('#search-match-list').hidden,true);
+  const result=h.$('#search-match-open'), marker=h.markers()[0].getElement();
+  result.click(); assert.equal(h.$('#detail').open,true);
+  h.$('#detail').close(); await h.settle();
+  assert.equal(h.w.document.activeElement,result);
+  for (const key of ['Enter',' ']) {
+    marker.focus();
+    marker.dispatchEvent(new h.w.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+    assert.equal(h.$('#detail').open,true);
+    assert.equal(new URL(h.w.location.href).searchParams.get('spot'),'unique-mid');
+    h.$('#detail').close(); await h.settle();
+    assert.equal(h.w.document.activeElement,marker);
+  }
+  h.search('초록'); await h.settle(); assert.equal(h.$('#search-match-list').hidden,false);
+  h.click('#search-match-list'); assert.equal(h.$('#results-layout').dataset.view,'list');
+  assert.equal(h.$('#search-match').hidden,true);
+  h.click('#map-view'); h.search('결과없는장소');
+  assert.equal(h.$('#search-match-empty').hidden,false); assert.equal(h.$('#search-match-open').hidden,true);
+  h.click('#reset'); assert.equal(h.$('#search-match').hidden,true);
+  assert.equal(new URL(h.w.location.href).searchParams.get('from'),'together');
+});

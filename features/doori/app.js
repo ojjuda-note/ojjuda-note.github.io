@@ -32,7 +32,22 @@ if (Object.hasOwn(names, history.state?.dooriPage)) current = history.state.door
 history.replaceState({...history.state, dooriPage:current}, '');
 function setPage(p, recordHistory=true) {
   if (!Object.hasOwn(names, p)) return;
-  if (recordHistory && p !== current) history.pushState({...history.state, dooriPage:p}, '');
+  if (recordHistory && p !== current) {
+    const url = new URL(location.href);
+    if (p === 'date') url.searchParams.set('view','date');
+    else if (current === 'date') {
+      if (url.searchParams.get('view') === 'date') url.searchParams.delete('view');
+      url.searchParams.delete('dateSpot');
+      url.searchParams.delete('dateDrive');
+      if (url.hash === '#date') url.hash = '';
+    }
+    const route = {...history.state, dooriPage:p};
+    if (p==='date') route.dooriPlannerFrom=current;
+    else delete route.dooriPlannerFrom;
+    const address=url.pathname + url.search + url.hash;
+    if(recordHistory==='replace') history.replaceState(route,'',address);
+    else history.pushState(route,'',address);
+  }
   current = p;
   render();
   window.scrollTo(0, 0);

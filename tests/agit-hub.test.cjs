@@ -382,7 +382,7 @@ test('a guest can discover the Arcade from the main Agit entrance before creatin
   assert.match(guest,/<nav class="agit-entry-services" aria-label="오쭈다 둘러보기"><button type="button" class="agit-entry-primary" data-act="tab" data-tab="arcade">오락실 둘러보기<\/button>/);
   assert.match(guest,/href="\/park\/">공원/);
   assert.match(guest,/href="\/pajang\/">파장/);
-  assert.match(guest,/href="\/\?auth=signup&next=world">회원가입/);
-  assert.match(guest,/href="\/\?auth=login&next=world">로그인/);
+  assert.match(guest,/href="\/\?auth=signup&next=world&from=agit">회원가입/);
+  assert.match(guest,/href="\/\?auth=login&next=world&from=agit">로그인/);
   assert.doesNotMatch(hub.markup({}, {}, date),/class="agit-entry-primary"/,'keep the member entrance unchanged');
 });
