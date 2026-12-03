@@ -178,6 +178,107 @@
         "sourceLayout": "passed",
         "diffWhitespace": "passed"
       }
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "one-hour-research-batch",
+      "batch": 2,
+      "reviewedAt": "2026-12-03T08:58:15.012557+00:00",
+      "result": "reviewed",
+      "scope": "카페 4곳·산책 3곳·이색 체험 3곳 추가와 기존 명소 3곳 교통 안내 보강",
+      "newPlaces": 7,
+      "newWalks": 3,
+      "newDrives": 0,
+      "updatedPlaces": 3,
+      "addedIds": [
+        "date-millad-coffee-daejeon",
+        "date-theroad101-hadong",
+        "date-gyulkkot-darak-seogwipo",
+        "date-point-coffee-okcheon",
+        "date-songdo-marine-cablecar",
+        "date-haslla-art-world",
+        "date-gimyujeong-railbike",
+        "official:gyeonggi-mulhyanggi",
+        "official:daejeon-jangtaesan",
+        "official:gyeongbuk-hwarang-hill"
+      ],
+      "updatedIds": [
+        "date-national-science-museum",
+        "date-gwangju-museum-art",
+        "date-presidential-archives-sejong"
+      ],
+      "sources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fb5040b0-2c22-47cf-8063-1199b86c32fe",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1a319f8d-c8c0-4397-a611-42a9a6a898e0",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=47b94a1e-e1f6-4fc4-98f6-ed64a4f32441",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5885bd71-6aad-483f-8136-387d175ec0a9",
+        "https://www.busanaircruise.co.kr/info/location",
+        "https://www.museumhaslla.com/introduction",
+        "https://www.railpark.co.kr/course/gimyujeong/schedule",
+        "https://forest.gg.go.kr/forest/10287",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=fe7575c9-64f8-416d-99f8-59c8f14788b3",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bc9ef2ef-1bca-49b8-843c-c6ae1de57771",
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015741",
+        "https://www.busanaircruise.co.kr/info/time?rank=2",
+        "https://www.busanaircruise.co.kr/info/price?rank=1",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=983e127f-9fe4-467b-9f41-dd6926fbe9e4",
+        "https://www.museumhaslla.com/product/haslla_ticket",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=a7b1a83b-e8c8-4c35-926d-46b0d946533e",
+        "https://www.railpark.co.kr/course/gimyujeong/map",
+        "https://www.railpark.co.kr/reserve/guide",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=39930876-ab83-4e37-9a95-480205ccf9bc",
+        "https://access.visitkorea.or.kr/opentour/detail.do?cotId=6eeb5d6d-cfc5-4aec-aa22-970ae479b368",
+        "https://www.science.go.kr/mps/cntnts/1029/moveCntnts.do",
+        "https://www.pa.go.kr/portal/introduce/contact/contact.do",
+        "https://gjartmuse.jeonnam-gwangju.go.kr/co/contentsView.php?pageID=artmuse0112010000",
+        "https://gjartmuse.jeonnam-gwangju.go.kr/co/contentsView.php?lang=kor&pageID=artmuse0901000000"
+      ],
+      "rejectedCandidates": [
+        {
+          "name": "델문도",
+          "reason": "기존 맛집 blue-add-델문도와 같은 지점"
+        },
+        {
+          "name": "국립아시아문화전당",
+          "reason": "기존 축제·전시 장소와 중복"
+        },
+        {
+          "name": "포천아트밸리",
+          "reason": "기존 축제 장소와 중복"
+        },
+        {
+          "name": "활옥동굴",
+          "reason": "휴업 가능성이 있어 공식 재개 확인 전 보류"
+        }
+      ],
+      "notes": [
+        "물향기수목원 입장료는 최신 운영기관 무료 안내를 우선",
+        "송도해상케이블카 주차는 운영기관 유료·이용객 시간제 혜택 안내를 우선",
+        "더로드101 주말 시간 상충은 확정하지 않고 매장 문의로 안내",
+        "김유정레일바이크는 운영기관 회차와 날짜별 예매 확인을 구분",
+        "새 장소는 모두 공식 지도 좌표를 확인하고 임시 파일 경로는 공개 자료에서 제외"
+      ],
+      "visibleTotal": 63,
+      "visibleCounts": {
+        "cafe": 19,
+        "walk": 20,
+        "drive": 8,
+        "unique": 16
+      },
+      "validation": {
+        "catalog": "passed",
+        "crossCatalogExcluded": 2,
+        "dateGuideTests": {
+          "passed": 54,
+          "failed": 0
+        },
+        "plannerModelTests": {
+          "passed": 45,
+          "failed": 0
+        },
+        "sourceLayout": "passed",
+        "diffWhitespace": "passed"
+      }
     }
   ]
 }

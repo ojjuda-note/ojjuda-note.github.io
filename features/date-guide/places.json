@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-03",
-  "coverageNote": "17개 시도의 카페와 상설 전시·체험 공간 28곳을 공식 관광·운영기관 자료로 확인했어요. 기존 맛집·축제 등록 장소와 이름·지역·주소를 대조해 겹치는 곳은 제외했어요. 좌표는 공식 관광 안내의 대표 위치이며, 입구나 주차장 위치와 다를 수 있어요. 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
+  "coverageNote": "17개 시도의 카페와 상설 전시·체험 공간 35곳을 공식 관광·운영기관 자료로 확인했어요. 기존 맛집·축제 등록 장소와 이름·지역·주소를 대조해 겹치는 곳은 제외했어요. 좌표는 공식 관광 안내의 대표 위치이며, 입구나 주차장 위치와 다를 수 있어요. 운영시간·요금·체험 구성은 방문 전 공식 안내를 확인해 주세요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -465,7 +465,7 @@
       "reservation": "walk-in",
       "bookingNote": "기본 관람 외 일부 전시관과 체험은 예약·회차 확인이 필요해요.",
       "priceNote": "기본 관람 무료. 일부 전시관과 체험은 유료예요.",
-      "accessNote": "",
+      "accessNote": "104·121·604·마을5번 버스는 국립중앙과학관 정류장에서 내려요. 정부청사역 3번 출구에서 둔산경찰서 정류장으로 이동해 버스로 환승하는 방법도 공식 안내에 있어요.",
       "parkingNote": "주차 가능, 유료 주차장.",
       "parkingStatus": "available",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=eea09e24-5043-489f-ab6a-7267f405f9e2",
@@ -477,7 +477,24 @@
       "sourceCheckedAt": "2026-12-03",
       "status": "active",
       "verificationSources": [
-        "https://science.go.kr/mps/cntnts/1021/moveCntnts.do"
+        "https://science.go.kr/mps/cntnts/1021/moveCntnts.do",
+        "https://www.science.go.kr/mps/cntnts/1029/moveCntnts.do"
+      ],
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "국립중앙과학관",
+          "station": "국립중앙과학관",
+          "lines": [
+            "104",
+            "121",
+            "604",
+            "마을5"
+          ],
+          "note": "운영기관이 안내하는 하차 정류장이에요. 실제 운행과 환승은 길찾기에서 확인해 주세요.",
+          "sourceUrl": "https://www.science.go.kr/mps/cntnts/1029/moveCntnts.do",
+          "sourceCheckedAt": "2026-12-03"
+        }
       ]
     },
     {
@@ -497,19 +514,37 @@
       ],
       "indoor": true,
       "reservation": "unknown",
-      "bookingNote": "예약 필요 여부는 공식 이용 안내를 확인해 주세요.",
-      "priceNote": "일반 관람 무료. 개별 프로그램 요금은 별도 확인해 주세요.",
-      "accessNote": "",
-      "parkingNote": "주차 가능. 요금과 이용 조건은 현장 안내를 확인해 주세요.",
+      "bookingNote": "20명 이상 단체와 단체 해설은 사전에 연락해 주세요. 개별 프로그램은 공식 예약 안내를 확인해 주세요.",
+      "priceNote": "별도 공지 전까지 일반 관람 무료예요. 일부 특별기획전은 별도 입장료가 있을 수 있어요.",
+      "accessNote": "용봉83·상무64 버스를 타고 광주비엔날레관 정류장에서 내려요. 중외공원입구에서 미술관 안내 표지를 따라갈 수 있어요.",
+      "parkingNote": "운영기관은 비엔날레 주차장 이용을 안내해요. 요금과 이용 조건은 현장에서 확인해 주세요.",
       "parkingStatus": "available",
-      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c9e04149-59b5-48a5-a8da-684592943e4f",
+      "parkingSourceUrl": "https://gjartmuse.jeonnam-gwangju.go.kr/co/contentsView.php?pageID=artmuse0112010000",
       "parkingSourceCheckedAt": "2026-12-03",
-      "scheduleNote": "10:00~18:00. 월요일·1월 1일·설날과 추석 당일 휴관.",
-      "website": "http://artmuse.gwangju.go.kr/",
+      "scheduleNote": "10:00~18:00, 입장 마감 17:30. 월요일·1월 1일·설날과 추석 당일 휴관하며 월요일이 공휴일이어도 휴관해요.",
+      "website": "https://gjartmuse.jeonnam-gwangju.go.kr/",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c9e04149-59b5-48a5-a8da-684592943e4f",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceCheckedAt": "2026-12-03",
-      "status": "active"
+      "status": "active",
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "광주비엔날레관",
+          "station": "광주비엔날레관",
+          "lines": [
+            "용봉83",
+            "상무64"
+          ],
+          "note": "운영기관의 하차 정류장 안내예요. 실제 배차와 보행 경로는 길찾기에서 확인해 주세요.",
+          "sourceUrl": "https://gjartmuse.jeonnam-gwangju.go.kr/co/contentsView.php?pageID=artmuse0112010000",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "verificationSources": [
+        "https://gjartmuse.jeonnam-gwangju.go.kr/co/contentsView.php?pageID=artmuse0112010000",
+        "https://gjartmuse.jeonnam-gwangju.go.kr/co/contentsView.php?lang=kor&pageID=artmuse0901000000"
+      ]
     },
     {
       "id": "date-presidential-archives-sejong",
@@ -530,7 +565,7 @@
       "reservation": "walk-in",
       "bookingNote": "개인 전시 관람은 자유롭게 이용해요. 해설과 어린이체험관은 별도 예약을 확인해 주세요.",
       "priceNote": "전시 관람 무료.",
-      "accessNote": "",
+      "accessNote": "세종터미널 앞 남측환승터미널에서 B0·B2를 타고 정부세종청사남측에서 내려요. 공식 안내는 국립세종도서관 쪽 약 1km, 이어 호수를 따라 약 300m 걷는 경로예요.",
       "parkingNote": "주차 가능. 요금과 이용 조건은 현장 안내를 확인해 주세요.",
       "parkingStatus": "available",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=678bcb57-140d-476c-ab2e-2520f960d449",
@@ -542,7 +577,24 @@
       "sourceCheckedAt": "2026-12-03",
       "status": "active",
       "verificationSources": [
-        "https://www.pa.go.kr/portal/introduce/visit/visitInfo.do"
+        "https://www.pa.go.kr/portal/introduce/visit/visitInfo.do",
+        "https://www.pa.go.kr/portal/introduce/contact/contact.do"
+      ],
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "정부세종청사남측",
+          "station": "정부세종청사남측",
+          "lines": [
+            "B0",
+            "B2"
+          ],
+          "distanceKm": 1.3,
+          "distanceIsStraightLine": false,
+          "note": "공식 안내의 도서관 방향 약 1km와 호수 주변 약 300m 이동 구간을 합친 거리예요.",
+          "sourceUrl": "https://www.pa.go.kr/portal/introduce/contact/contact.do",
+          "sourceCheckedAt": "2026-12-03"
+        }
       ]
     },
     {
@@ -935,6 +987,384 @@
         "note": "공식 관광 안내의 대표 위치예요. 출입구·주차장 위치와 다를 수 있어요.",
         "evidenceNote": "공식 상세페이지가 사용하는 /call 공개 읽기 응답(POST cmd=TOUR_CONTENT_BODY_DETAIL, cotId=529861d0-2aaa-4e41-8c35-ca1b601641f3)의 body.detail.mapY·mapX 대표 위치."
       }
+    },
+    {
+      "id": "date-millad-coffee-daejeon",
+      "name": "밀라드커피로스터즈",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 유성대로1184번길 11-16 (신성동)",
+      "lat": 36.39426365189433,
+      "lng": 127.35286058748281,
+      "summary": "필터 커피와 땅콩을 활용한 음료를 즐기는 신성동 카페예요. 너트커피나 아이스크림을 얹은 커피를 고르며 실내에서 쉬어갈 수 있어요.",
+      "tags": [
+        "필터커피",
+        "너트커피",
+        "실내카페"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "유성구 신성동에 있어요. 구체적인 대중교통 하차 지점과 보행 경로는 지도에서 확인해 주세요.",
+      "parkingNote": "매장 주차가 가능해요. 주차요금과 이용 조건은 방문 전 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "월~토 10:00~22:00, 주문 마감 21:30. 일요일 10:00~18:00, 주문 마감 17:30. 연중무휴.",
+      "website": "http://instagram.com/millard_coffee_roasters",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fb5040b0-2c22-47cf-8063-1199b86c32fe",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fb5040b0-2c22-47cf-8063-1199b86c32fe",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "fb5040b0-2c22-47cf-8063-1199b86c32fe",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fb5040b0-2c22-47cf-8063-1199b86c32fe",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-theroad101-hadong",
+      "name": "더로드101",
+      "category": "cafe",
+      "region": "경남",
+      "city": "하동군",
+      "address": "경상남도 하동군 화개면 화개로 357",
+      "lat": 35.21585246135307,
+      "lng": 127.63759699910383,
+      "summary": "정원과 연못을 갖춘 화개면의 베이커리 카페예요. 실내나 바깥 좌석에서 지리산 풍경과 함께 음료를 즐길 수 있어요.",
+      "tags": [
+        "정원카페",
+        "지리산전망",
+        "베이커리"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "화개면 화개로에 있으며 실내·야외 좌석이 있어요. 계절과 날씨에 맞춰 이용 공간을 골라 주세요.",
+      "parkingNote": "주차 시설이 있어요. 요금과 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "평일 10:00~18:00, 주문 마감 17:30. 주말 시간은 공식 안내의 마감·주문 마감 표기가 서로 달라 매장에 확인해 주세요. 연중무휴 안내.",
+      "website": "https://www.instagram.com/theroad101_hadong/",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1a319f8d-c8c0-4397-a611-42a9a6a898e0",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1a319f8d-c8c0-4397-a611-42a9a6a898e0",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "1a319f8d-c8c0-4397-a611-42a9a6a898e0",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1a319f8d-c8c0-4397-a611-42a9a6a898e0",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-gyulkkot-darak-seogwipo",
+      "name": "카페 귤꽃다락",
+      "category": "cafe",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 이어도로1027번길 34",
+      "lat": 33.2464091392369,
+      "lng": 126.522510762619,
+      "summary": "옛 귤밭 돌창고를 고친 서귀포 카페예요. 수제 청을 활용한 음료와 청귤무스케이크를 맛보며 돌집과 귤밭 풍경을 둘러볼 수 있어요.",
+      "tags": [
+        "돌창고",
+        "귤밭",
+        "청귤디저트"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "본관·별관과 귤밭 공간이 있어요. 귤 따기 체험은 운영하지 않으며 반려동물은 본관에 들어갈 수 없어요.",
+      "parkingNote": "주차가 가능해요. 주차요금과 정확한 주차 구역은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "10:00~18:40, 주문 마감 18:00. 연중무휴.",
+      "website": "http://www.instagram.com/cafe_gyulkkot_darak",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=47b94a1e-e1f6-4fc4-98f6-ed64a4f32441",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=47b94a1e-e1f6-4fc4-98f6-ed64a4f32441",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "47b94a1e-e1f6-4fc4-98f6-ed64a4f32441",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=47b94a1e-e1f6-4fc4-98f6-ed64a4f32441",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "verificationSources": [
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015741"
+      ]
+    },
+    {
+      "id": "date-point-coffee-okcheon",
+      "name": "포인트커피",
+      "category": "cafe",
+      "region": "충북",
+      "city": "옥천군",
+      "address": "충청북도 옥천군 안내면 장계1길 4",
+      "lat": 36.37198227405688,
+      "lng": 127.63362740648823,
+      "summary": "통창 너머 대청호를 바라보는 옥천 카페예요. 아이스크림을 올린 포인트라떼와 베이커리를 고르며 실내나 바깥 좌석에서 쉴 수 있어요.",
+      "tags": [
+        "대청호전망",
+        "야외좌석",
+        "아이스크림라떼"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "좌석 예약 가능 여부는 공식 안내에서 확인되지 않았어요. 방문 전 매장에 문의해 주세요.",
+      "priceNote": "음료·디저트별 가격은 매장 메뉴에서 확인해 주세요.",
+      "accessNote": "옥천군 안내면에 있어요. 카페 앞 주차장과 실내·야외 좌석이 안내되어 있어요.",
+      "parkingNote": "카페 앞 주차장을 이용할 수 있어요. 요금과 이용 조건은 매장에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "10:30~19:30, 주문 마감 19:00. 연중무휴.",
+      "website": "https://www.instagram.com/point_coffeee",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5885bd71-6aad-483f-8136-387d175ec0a9",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5885bd71-6aad-483f-8136-387d175ec0a9",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "5885bd71-6aad-483f-8136-387d175ec0a9",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5885bd71-6aad-483f-8136-387d175ec0a9",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "id": "date-songdo-marine-cablecar",
+      "name": "부산 송도해상케이블카",
+      "category": "unique",
+      "region": "부산",
+      "city": "서구",
+      "address": "부산광역시 서구 송도해변로 171",
+      "summary": "송도해수욕장 위를 건너며 바다와 부산 해안을 함께 보는 케이블카예요. 일반 캐빈과 바닥이 투명한 캐빈을 골라 다른 시선으로 풍경을 즐길 수 있어요.",
+      "tags": [
+        "케이블카",
+        "바다전망",
+        "부산송도"
+      ],
+      "indoor": false,
+      "suggestedStayMinutes": 90,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용시간과 다를 수 있어요.",
+      "sourceUrl": "https://www.busanaircruise.co.kr/info/location",
+      "sourceName": "송도해상케이블카 공식 안내",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "lat": 35.0766411636571,
+      "lng": 129.023396377955,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=983e127f-9fe4-467b-9f41-dd6926fbe9e4",
+        "method": "official-map",
+        "checkedAt": "2026-12-03",
+        "note": "송도베이스테이션 대표 위치예요. 탑승장 입구는 현장 안내를 확인해 주세요.",
+        "request": {
+          "url": "https://korean.visitkorea.or.kr/call",
+          "method": "POST",
+          "cmd": "TOUR_CONTENT_BODY_DETAIL",
+          "cotId": "983e127f-9fe4-467b-9f41-dd6926fbe9e4"
+        }
+      },
+      "reservation": "walk-in",
+      "bookingNote": "현장 발권과 온라인 예매를 안내해요. 캐빈 종류와 편도·왕복을 확인하고 이용권을 선택해 주세요.",
+      "priceNote": "성인 왕복 일반 캐빈 19,000원, 크리스탈 캐빈 24,000원. 할인·상품별 요금은 공식 예매에서 확인해 주세요.",
+      "scheduleNote": "12~2월 09:00~20:00, 3~6월·9~11월 09:00~21:00, 7~8월 09:00~22:00. 발권은 마감 30분 전까지. 연중무휴 안내이나 기상 악화 시 운행이 바뀔 수 있어요.",
+      "accessNote": "부산역에서 17·61번 버스로 송도입구에 내려 걸어갈 수 있어요. 26번은 암남동주민센터 하차 안내가 있어요.",
+      "parkingStatus": "available",
+      "parkingNote": "송도베이스테이션 인근 송림·남항주차장 이용 안내가 있어요. 유료이며 케이블카 이용객 무료 적용 시간과 주차권 확인 방법은 공식 안내를 확인해 주세요.",
+      "parkingSourceUrl": "https://www.busanaircruise.co.kr/info/location",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "website": "https://www.busanaircruise.co.kr/",
+      "verificationSources": [
+        "https://www.busanaircruise.co.kr/info/location",
+        "https://www.busanaircruise.co.kr/info/time?rank=2",
+        "https://www.busanaircruise.co.kr/info/price?rank=1",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=983e127f-9fe4-467b-9f41-dd6926fbe9e4"
+      ],
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "송도입구",
+          "station": "송도입구",
+          "lines": [
+            "17",
+            "61",
+            "161"
+          ],
+          "walkMinutes": 15,
+          "note": "공식 안내의 하차 정류장과 도보 이동 기준이에요. 실제 운행은 길찾기에서 확인해 주세요.",
+          "sourceUrl": "https://www.busanaircruise.co.kr/info/location",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-haslla-art-world",
+      "name": "하슬라아트월드",
+      "category": "unique",
+      "region": "강원",
+      "city": "강릉시",
+      "address": "강원특별자치도 강릉시 강동면 율곡로 1441",
+      "summary": "동해를 바라보는 야외 조각공원과 실내 미술관을 함께 둘러보는 예술 공간이에요. 피노키오와 마리오네트 작품, 자연 속 조각을 보며 취향을 나누기 좋아요.",
+      "tags": [
+        "미술관",
+        "조각공원",
+        "실내외",
+        "바다전망"
+      ],
+      "indoor": false,
+      "suggestedStayMinutes": 90,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용시간과 다를 수 있어요.",
+      "sourceUrl": "https://www.museumhaslla.com/introduction",
+      "sourceName": "하슬라아트월드 공식 안내",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "lat": 37.7064767296551,
+      "lng": 129.010203568499,
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=a7b1a83b-e8c8-4c35-926d-46b0d946533e",
+        "method": "official-map",
+        "checkedAt": "2026-12-03",
+        "note": "미술관 안내 지도의 대표 위치예요. 매표소와 관람 동선은 현장 안내를 확인해 주세요.",
+        "evidenceFields": [
+          "locationX",
+          "locationY"
+        ]
+      },
+      "reservation": "recommended",
+      "bookingNote": "공식 온라인 관람권 예매를 지원해요. 일반권과 통합권의 관람 범위가 다르고 도슨트는 별도 예약을 확인해야 해요.",
+      "priceNote": "공식 일반 관람권 성인 표시 정가 17,000원, 확인일 온라인 판매가 15,000원. 오션스퀘어관은 일반권에 포함되지 않으며 할인·권종은 예매처에서 다시 확인해 주세요.",
+      "scheduleNote": "09:00~18:00, 연중무휴. 운영자는 여유로운 관람을 위해 마감 1시간 전 입장을 권해요.",
+      "accessNote": "113번 버스 하슬라아트월드 정류장에서 도보 약 1분으로 공식 관광 안내에 소개돼 있어요.",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광 안내에 지상 주차장과 장애인 주차구역이 있어요. 일반 주차 요금과 혼잡도는 방문 전에 확인해 주세요.",
+      "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=a7b1a83b-e8c8-4c35-926d-46b0d946533e",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "website": "https://www.museumhaslla.com/",
+      "verificationSources": [
+        "https://www.museumhaslla.com/introduction",
+        "https://www.museumhaslla.com/product/haslla_ticket",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=a7b1a83b-e8c8-4c35-926d-46b0d946533e"
+      ],
+      "transitAccess": [
+        {
+          "type": "bus",
+          "name": "하슬라아트월드",
+          "station": "하슬라아트월드",
+          "lines": [
+            "113"
+          ],
+          "walkMinutes": 1,
+          "note": "공식 관광 안내 기준. 실제 배차·운행은 길찾기에서 확인해 주세요.",
+          "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=a7b1a83b-e8c8-4c35-926d-46b0d946533e",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "date-gimyujeong-railbike",
+      "name": "강촌레일파크 김유정레일바이크",
+      "category": "unique",
+      "region": "강원",
+      "city": "춘천시",
+      "address": "강원특별자치도 춘천시 신동면 김유정로 1383",
+      "summary": "옛 경춘선 철길에서 둘이 페달을 밟으며 터널과 강변 풍경을 지나는 체험이에요. 레일바이크 뒤에는 낭만열차를 타고, 셔틀로 출발지에 돌아오는 코스로 안내돼 있어요.",
+      "tags": [
+        "레일바이크",
+        "야외활동",
+        "기차여행"
+      ],
+      "indoor": false,
+      "suggestedStayMinutes": 120,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용시간과 다를 수 있어요.",
+      "sourceUrl": "https://www.railpark.co.kr/course/gimyujeong/schedule",
+      "sourceName": "강촌레일파크 공식 안내",
+      "sourceCheckedAt": "2026-12-03",
+      "status": "active",
+      "geoApprox": false,
+      "lat": 37.8156578442248,
+      "lng": 127.712128768427,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=39930876-ab83-4e37-9a95-480205ccf9bc",
+        "method": "official-map",
+        "checkedAt": "2026-12-03",
+        "note": "김유정레일바이크 출발 탑승장 대표 위치예요. 지정한 회차와 발권 장소를 확인해 주세요.",
+        "request": {
+          "url": "https://korean.visitkorea.or.kr/call",
+          "method": "POST",
+          "cmd": "TOUR_CONTENT_BODY_DETAIL",
+          "cotId": "39930876-ab83-4e37-9a95-480205ccf9bc"
+        }
+      },
+      "reservation": "recommended",
+      "bookingNote": "날짜·출발 회차를 골라 공식 예매에서 좌석을 확인해 주세요. 코스의 방문 계획시각은 실제 예약시간과 별도로 맞춰야 해요. 휠체어 동행 바이크는 유선 예약과 운영기간을 확인해 주세요.",
+      "priceNote": "2인승 1대 40,000원, 4인승 1대 56,000원. 할인 대상과 최종 결제 금액은 공식 안내를 확인해 주세요.",
+      "scheduleNote": "09:00부터 정해진 회차로 출발해요. 일반 시간표의 마지막 출발은 17:30이며 5~10월 주말·공휴일은 18:30 회차가 안내돼 있어요. 동절기·명절 운행 회차는 날짜별 예약표를 확인해 주세요.",
+      "accessNote": "경춘선 김유정역에서 도보 약 3분으로 안내해요. 코스 종료 뒤 셔틀로 출발지에 돌아오며, 휠체어 이용 시 귀환 교통편을 별도로 확인해 주세요.",
+      "parkingStatus": "available",
+      "parkingNote": "한국관광공사 안내에 주차 가능으로 표시돼 있어요. 요금과 현장 이용 조건은 운영사에서 확인해 주세요.",
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=39930876-ab83-4e37-9a95-480205ccf9bc",
+      "parkingSourceCheckedAt": "2026-12-03",
+      "website": "https://www.railpark.co.kr/",
+      "verificationSources": [
+        "https://www.railpark.co.kr/course/gimyujeong/schedule",
+        "https://www.railpark.co.kr/course/gimyujeong/map",
+        "https://www.railpark.co.kr/reserve/guide",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=39930876-ab83-4e37-9a95-480205ccf9bc",
+        "https://access.visitkorea.or.kr/opentour/detail.do?cotId=6eeb5d6d-cfc5-4aec-aa22-970ae479b368"
+      ],
+      "transitAccess": [
+        {
+          "type": "subway",
+          "name": "김유정역",
+          "station": "김유정",
+          "lines": [
+            "경춘선"
+          ],
+          "walkMinutes": 3,
+          "note": "일반전철 김유정역 하차 후 도보 이동 안내 기준이에요.",
+          "sourceUrl": "https://www.railpark.co.kr/course/gimyujeong/map",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ]
     }
   ]
 }

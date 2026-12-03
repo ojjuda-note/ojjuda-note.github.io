@@ -6,12 +6,15 @@
   "coverageRegions": [
     "서울",
     "부산",
+    "대전",
+    "경기",
     "강원",
     "충남",
     "전남",
+    "경북",
     "제주"
   ],
-  "coverageNote": "서울·부산·강원·충남·전남·제주 일부 지역의 산책 장소 19곳을 담았어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요.",
+  "coverageNote": "서울·부산·대전·경기·강원·충남·전남·경북·제주 일부 지역의 산책 장소 22곳을 담았어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요.",
   "planningNote": "권장 체류시간은 코스 편성을 위한 계획값이에요. 실제 걷는 시간이나 완주 시간을 뜻하지 않아요.",
   "coordinateNote": "각 공식 관광 안내의 대표 위치를 사용해요. 산책길의 실제 도로 경로나 출입구를 모두 표시하는 자료는 아니에요.",
   "parkingStatusNote": "available은 공식 페이지에 주차장 안내가 있다는 뜻이에요. 실시간 빈자리나 무료 주차를 뜻하지 않아요.",
@@ -848,6 +851,139 @@
         "note": "공식 관광 안내의 대표 위치예요. 출입구·주차장 위치와 다를 수 있어요.",
         "evidenceNote": "공식 상세 페이지의 Kakao 지도 locationX/locationY 및 한국관광공사 공개 상세 응답 mapY/mapX를 대조한 대표 위치"
       }
+    },
+    {
+      "kind": "walk",
+      "status": "active",
+      "indoor": false,
+      "reservation": "walk-in",
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceCheckedAt": "2026-12-03",
+      "parkingStatus": "available",
+      "transitAccess": [
+        {
+          "type": "subway",
+          "station": "오산대",
+          "name": "오산대역",
+          "lines": [
+            "1호선"
+          ],
+          "walkMinutes": 5,
+          "note": "2번 출구에서 공식 안내 기준 약 5분",
+          "sourceUrl": "https://forest.gg.go.kr/forest/10287",
+          "sourceCheckedAt": "2026-12-03"
+        }
+      ],
+      "id": "official:gyeonggi-mulhyanggi",
+      "name": "물향기수목원",
+      "region": "경기",
+      "city": "오산시",
+      "address": "경기도 오산시 청학로 211",
+      "category": "park",
+      "summary": "물과 나무를 주제로 한 정원과 숲길을 둘러보는 도심 수목원이에요. 수생식물과 큰 나무가 어우러진 풍경을 천천히 볼 수 있어요.",
+      "suggestedStayMinutes": 60,
+      "sourceUrl": "https://forest.gg.go.kr/forest/10287",
+      "sourceName": "경기도 산림환경연구소",
+      "website": "https://forest.gg.go.kr/forest/10287",
+      "scheduleNote": "3~10월 09:00~18:00, 11~2월 09:00~17:00. 입장은 마감 1시간 전까지예요. 매주 월요일·1월 1일·설날·추석 휴원이며 공휴일과 겹치는 월요일은 다음 날 휴원해요. 방문 전 휴원 공지를 확인해 주세요.",
+      "priceNote": "운영기관 현재 안내 기준 입장료 무료예요. 별도 체험과 주차 요금은 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에 주차장이 있어요. 빈자리와 요금은 현장에서 확인해 주세요.",
+      "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=974f7d98-6090-4ef8-b83a-10c3d161b889",
+      "accessNote": "오산대역 2번 출구에서 공식 안내 기준 도보 약 5분이에요. 실제 보행 시간은 출입구와 이동 속도에 따라 달라져요.",
+      "tags": [
+        "수목원",
+        "습지정원",
+        "지하철산책"
+      ],
+      "lat": 37.167372126738016,
+      "lng": 127.0621968340827,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a63fc20e-3553-476d-8440-fc86715c4a02",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "kind": "walk",
+      "status": "active",
+      "indoor": false,
+      "reservation": "walk-in",
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceCheckedAt": "2026-12-03",
+      "parkingStatus": "available",
+      "transitAccess": [],
+      "id": "official:daejeon-jangtaesan",
+      "name": "장태산자연휴양림",
+      "region": "대전",
+      "city": "서구",
+      "address": "대전광역시 서구 장안로 461",
+      "category": "trail",
+      "summary": "메타세쿼이아 숲 사이 산책길과 생태연못을 둘러보는 숲 휴식 공간이에요. 숲속어드벤처와 출렁다리는 별도 개방시간에 이용해요.",
+      "suggestedStayMinutes": 60,
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=fe7575c9-64f8-416d-99f8-59c8f14788b3",
+      "sourceName": "한국관광공사 열린관광 모두의 여행",
+      "website": "https://www.foresttrip.go.kr/indvz/main.do?hmpgId=ID02030106",
+      "scheduleNote": "연중무휴 안내예요. 숲속어드벤처·출렁다리는 3~6월·9~10월 09:00~18:00, 7~8월 09:00~19:00, 11~2월 09:00~17:00로 안내돼요. 기상·현장 통제는 방문 전 확인해 주세요.",
+      "priceNote": "시설별 이용 요금은 공식 안내를 확인해 주세요.",
+      "parkingNote": "공식 안내에 주차장과 무료 주차가 안내돼 있어요. 실시간 빈자리는 보장되지 않아요.",
+      "accessNote": "숲길과 높은 데크 시설은 서로 다른 구간이에요. 당일 개방 구간에 맞춰 걸어 주세요.",
+      "tags": [
+        "메타세쿼이아",
+        "숲산책",
+        "휴양림"
+      ],
+      "lat": 36.2159112482284,
+      "lng": 127.341257320067,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ee78a56f-8fb0-421e-b714-b20472df9e00",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=fe7575c9-64f8-416d-99f8-59c8f14788b3",
+      "parkingSourceCheckedAt": "2026-12-03"
+    },
+    {
+      "kind": "walk",
+      "status": "active",
+      "indoor": false,
+      "reservation": "walk-in",
+      "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceCheckedAt": "2026-12-03",
+      "parkingStatus": "available",
+      "transitAccess": [],
+      "id": "official:gyeongbuk-hwarang-hill",
+      "name": "화랑의 언덕",
+      "region": "경북",
+      "city": "경주시",
+      "address": "경상북도 경주시 산내면 수의길 601",
+      "category": "trail",
+      "summary": "넓은 잔디 언덕과 저수지 주변을 걷고 쉬는 산책 장소예요. 산 아래 풍경과 초원을 함께 바라보며 피크닉을 즐길 수 있어요.",
+      "suggestedStayMinutes": 60,
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bc9ef2ef-1bca-49b8-843c-c6ae1de57771",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "website": "https://gyeongju.go.kr/tour/page.do?area_uid=132&cmd=2&mnu_uid=2296",
+      "scheduleNote": "09:00~18:00, 연중무휴 안내예요. 방문 전 현장 운영을 확인해 주세요.",
+      "priceNote": "유료 관람 장소예요. 최신 입장료는 공식 안내를 확인해 주세요.",
+      "parkingNote": "공식 안내에 주차장이 있어요. 빈자리와 현장 요금은 확인해 주세요.",
+      "accessNote": "산책과 피크닉은 가능하지만 캠핑·차박은 불가하다고 안내돼요. 명상바위 부근에서는 안전에 유의해 주세요.",
+      "tags": [
+        "초원",
+        "언덕산책",
+        "피크닉"
+      ],
+      "lat": 35.7720435049395,
+      "lng": 129.084323930762,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bc9ef2ef-1bca-49b8-843c-c6ae1de57771",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-03",
+        "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bc9ef2ef-1bca-49b8-843c-c6ae1de57771",
+      "parkingSourceCheckedAt": "2026-12-03"
     }
   ]
 }
