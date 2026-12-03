@@ -31,7 +31,7 @@
   let busy = false, saving = false, outdated = false, epoch = 0, mapController = null, pickerController = null;
   let returnPage = 'home', savedMessage = '', lastError = '', screenStamp = '';
   const stayReplacements = new WeakMap();
-  names.date = '데이트 계획';
+  names.date = '자동추천';
   paths.date = '<path d="M7 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm10 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM7 10v4a3 3 0 0 0 3 3h4M14 5h4m-2-2v4"/>';
 
   function buttonMarkup(action,label,extra='',cls='dc-secondary') {
@@ -172,7 +172,7 @@
   }
   function renderForm() {
     return '<form id="dooriDateForm" class="dc-form">'+
-      '<div class="dc-label-row"><a class="dc-text-link" href="/date/">데이트코스 둘러보기</a></div>'+guideMarkup()+
+      '<div class="dc-label-row"><a class="dc-text-link" href="/date/?source=doori">데이트코스</a></div>'+guideMarkup()+
       '<div class="dc-form-grid"><label>어디에서<select name="region" aria-label="지역">'+regionOptions()+'</select></label>'+
       '<label>동네<select name="city" aria-label="동네">'+citiesMarkup()+'</select></label>'+
       '<label>언제<input name="date" aria-label="데이트 날짜" type="date" required value="'+h(options.date)+'"></label>'+
@@ -290,7 +290,7 @@
     const total = course.days.reduce((n,d)=>n+d.stops.length,0);
     const notes = [...new Set([...sourceWarnings,...(course.warnings||[]),...(day?.warnings||[])])];
     const route = dayRoute(day,course.transport||options.transport);
-    return '<section id="dooriDateResults" class="dc-results'+(outdated?' dc-outdated':'')+'" aria-label="추천 데이트 코스"><div class="dc-section-heading"><div><p class="dc-eyebrow">OUR NEXT DATE</p><h3>우리의 다음 데이트</h3></div><span>'+total+'곳</span></div>'+
+    return '<section id="dooriDateResults" class="dc-results'+(outdated?' dc-outdated':'')+'" aria-label="추천 데이트 코스"><div class="dc-section-heading"><h3>추천 코스</h3><span>'+total+'곳</span></div>'+
       '<div class="dc-course-tabs" role="tablist" aria-label="추천 코스">'+courses.map((c,i)=>'<button type="button" role="tab" aria-selected="'+(chosen===i)+'" data-date-action="course" data-index="'+i+'" class="'+(chosen===i?'is-active':'')+'"><strong>'+h(c.title)+'</strong><small>'+h(c.subtitle||'')+'</small></button>').join('')+'</div>'+
       (course.days.length>1?'<div class="dc-day-tabs" role="group" aria-label="날짜별 동선">'+course.days.map((d,i)=>'<button type="button" data-date-action="day" data-index="'+i+'" aria-pressed="'+(i===activeDay)+'">'+dayLabel(d,i)+'</button>').join('')+'</div>':'')+
       modeSummaryMarkup(course,day)+
@@ -308,7 +308,7 @@
   }
 
   function paintHeader() {
-    $('#heading').textContent='데이트 계획';
+    $('#heading').textContent='자동추천';
     const header=$('#heading').parentElement; header.classList.remove('doori-space-header','doori-launcher-header');
     document.body.dataset.page='date'; document.body.classList.remove('doori-dial-mode');
     $('#left').hidden=false; $('#nav').hidden=false;
@@ -326,7 +326,7 @@
     if (!force && screenStamp===stamp && page.querySelector('#dooriDateForm')) return;
     screenStamp=stamp;
     disposeMap(); page.className='page dc-page';
-    page.innerHTML=renderForm()+resultMarkup();
+    page.innerHTML='<ojjuda-outings current="auto" in-doori></ojjuda-outings>'+renderForm()+resultMarkup();
     bindForm(); void mountMap();
   }
   async function mountMap() {
@@ -556,7 +556,7 @@
     } catch(error) {toast(error.message||'캘린더 파일을 만들지 못했어요.');}
   }
   function entryMarkup() {
-    return '<button class="dc-entry" type="button" data-action="datePlanner"><span class="dc-entry-icon">'+icon('date')+'</span><span><strong>데이트 계획</strong></span><span class="dc-entry-plus" aria-hidden="true">›</span></button>';
+    return '<button class="dc-entry" type="button" data-action="datePlanner"><span class="dc-entry-icon">'+icon('date')+'</span><span><strong>자동추천</strong></span><span class="dc-entry-plus" aria-hidden="true">›</span></button>';
   }
   const baseRender=render;
   render=function(){

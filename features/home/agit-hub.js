@@ -245,8 +245,9 @@
       <section class="agit-life" id="agit-daily" aria-label="일상"><header class="agit-section-head"><div><h2>일상 둘러보기</h2></div></header>
         <div class="agit-life-grid">
           <a class="agit-life-tile agit-life-tile--1" href="/doori/" aria-label="오쭈다 같이">
-            <span class="agit-life-art"><img src="/features/doori/assets/duo-study.webp" alt="" width="1024" height="1536" loading="lazy"></span>
-            <span class="agit-life-title"><strong>오쭈다 같이</strong></span>
+            <span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span>
+            <span class="agit-life-art agit-life-art--scene"><img src="/features/home/theme-illustrations/classic.webp" alt="" width="960" height="640" loading="lazy"></span>
+            <span class="agit-life-title"><strong>오쭈다 같이</strong><small>일기 · 사진 · 일정</small></span>
           </a>
           <a class="agit-life-tile agit-life-tile--4" href="/features/fanpages/index.html" data-act="agit-fan" aria-label="팬페이지"><span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span><span class="agit-life-art"><img src="/features/home/daily-fanpages.webp" alt="" width="600" height="400" loading="lazy"></span><span class="agit-life-title"><strong>팬페이지</strong><small>좋아하는 이야기</small></span></a>
         </div>

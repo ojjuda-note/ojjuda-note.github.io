@@ -4,21 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="theme-color" content="#faf9f5">
+  <meta name="theme-color" content="#f8f7f4">
   <meta name="description" content="미쉐린·블루리본·우체국 추천, 지자체 지정 맛집과 방송에 소개된 식당을 음식 종류와 지역별로 찾아보는 오쭈다 맛집 지도.">
   <title>인증맛집 · 오쭈다</title>
   <link rel="stylesheet" href="./vendor/leaflet.css">
+  <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-outing-banners1">
   <link rel="stylesheet" href="/games/certified-restaurants/restaurant-ratings.css?v=20261106-source-folders1">
   <link rel="stylesheet" href="/games/certified-restaurants/restaurant-comments.css?v=20261109-restaurants-comments1">
-  <link rel="stylesheet" href="./style.css?v=20261204-restaurants-search-result1">
+  <link rel="stylesheet" href="./style.css?v=20261204-doori-outings1">
+  <script src="/shared/brand/doori-outings.js?v=20261204-outing-banners1" defer></script>
   <script src="./vendor/leaflet.js" defer></script>
   <script src="/games/certified-restaurants/restaurant-ratings.js?v=20261106-source-folders1" defer></script>
   <script src="/games/certified-restaurants/restaurant-comments.js?v=20261109-restaurants-comments1" defer></script>
-  <script src="./app.js?v=20261204-restaurants-search-result1" defer></script>
+  <script src="./app.js?v=20261204-doori-outings1" defer></script>
   <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1">
   <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
 </head>
-<body>
+<body class="doori-outing-page">
   <a class="skip-link" href="#results">가게 목록으로 이동</a>
   <header class="site-header">
     <div class="header-inner">
@@ -30,6 +32,7 @@
       </nav>
     </div>
   </header>
+  <ojjuda-outings current="restaurants"></ojjuda-outings>
 
   <main class="app explore wrap">
     <section class="search-area" aria-label="맛집 검색과 필터">
