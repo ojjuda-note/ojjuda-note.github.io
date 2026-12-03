@@ -4763,6 +4763,1390 @@
       "photoPlaces": 119,
       "totalPhotos": 178,
       "cafePhotoPlaces": 33
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "distinctive-cafes-scale-batch2",
+      "reviewedAt": "2026-12-03T12:33:38.244433+00:00",
+      "result": "added",
+      "scope": "전국 카페 확장 후속: 수도권 추가·광주·제주·강원·대전·세종·충북·충남 및 호남 보강",
+      "newPlaces": 171,
+      "updatedPlaces": 1,
+      "addedIds": [
+        "date-kto-906fb58a",
+        "date-kto-96f18419",
+        "date-kto-9a20e19f",
+        "date-kto-a11d1999",
+        "date-kto-a28d1bc0",
+        "date-kto-abd0de94",
+        "date-kto-ae9b1591",
+        "date-kto-b6af06d2",
+        "date-kto-b6bfe5fa",
+        "date-kto-b98ed2a4",
+        "date-kto-b9dbf8ab",
+        "date-kto-beb0e8f7",
+        "date-kto-c6527cec",
+        "date-kto-ccc38c23",
+        "date-kto-d36c9322",
+        "date-kto-de9714da",
+        "date-kto-e54cc819",
+        "date-kto-e7ab06cc",
+        "date-kto-ec61eea8",
+        "date-kto-f30fe346",
+        "date-kto-f8124f2c",
+        "date-kto-fa1d91a5",
+        "date-kto-fb5c2637",
+        "date-kto-fb9cb710",
+        "date-kto-fda2e71d",
+        "date-kto-fdbad502",
+        "date-kto-ff72636c",
+        "date-kto-032ce044",
+        "date-kto-4031551b",
+        "date-kto-72115f2e",
+        "date-kto-09f13830",
+        "date-kto-4635ef75",
+        "date-kto-6b5d4596",
+        "date-kto-0c220eed",
+        "date-kto-ccd54c33",
+        "date-kto-90ee830e",
+        "date-kto-605a9ccb",
+        "date-kto-d17a1765",
+        "date-kto-358b782a",
+        "date-kto-b9272c1a",
+        "date-kto-d9019bb5",
+        "date-kto-30935168",
+        "date-kto-26b721ab",
+        "date-kto-a7ca30c1",
+        "date-kto-456bfd5e",
+        "date-kto-141890a4",
+        "date-kto-1dd2ffc4",
+        "date-kto-5dc2b548",
+        "date-kto-2b59621e",
+        "date-kto-a4b012c7",
+        "date-kto-8d90f99a",
+        "date-kto-a792782f",
+        "date-kto-aa02bca2",
+        "date-kto-355e9a16",
+        "date-kto-c5fe04fa",
+        "date-kto-a27af3f7",
+        "date-kto-5407d8e8",
+        "date-kto-c8477058",
+        "date-kto-38fc43e5",
+        "date-kto-11aa18e9",
+        "date-kto-36be26bf",
+        "date-kto-62f991ca",
+        "date-kto-7b1f09c8",
+        "date-kto-22d52a1a",
+        "date-kto-a979ee85",
+        "date-kto-5066147f",
+        "date-kto-96ae880f",
+        "date-kto-e3ce2ea6",
+        "date-kto-8b0a6dcb",
+        "date-kto-0af59468",
+        "date-kto-2d5820e1",
+        "date-kto-eed51c53",
+        "date-kto-b6237838",
+        "date-kto-ebee1ff7",
+        "date-kto-19b76b8a",
+        "date-kto-2c40522a",
+        "date-kto-01048dea",
+        "date-kto-fc84c0ef",
+        "date-kto-519b5dd0",
+        "date-kto-92ecd9b4",
+        "date-kto-a63653aa",
+        "date-kto-6632f219",
+        "date-kto-f06d8b84",
+        "date-kto-d3bf9fac",
+        "date-kto-8ca6aac0",
+        "date-kto-894fc4ec",
+        "date-kto-572fc68c",
+        "date-kto-2b188bda",
+        "date-kto-8d72494f",
+        "date-kto-55327131",
+        "date-kto-41860a77",
+        "date-kto-7efe2c8e",
+        "date-kto-a8a409e8",
+        "date-kto-3bd57a68",
+        "date-kto-20e107fa",
+        "date-kto-d83c8421",
+        "date-kto-253958bc",
+        "date-kto-7a9f0d03",
+        "date-kto-fa60a5c6",
+        "date-kto-280b2185",
+        "date-kto-e5b2cc85",
+        "date-kto-9ae50b22",
+        "date-kto-05c62d15",
+        "date-kto-323c8f6c",
+        "date-kto-ffaf1e05",
+        "date-kto-754c8876",
+        "date-kto-55e4c41a",
+        "date-kto-5550690a",
+        "date-kto-8632fe8c",
+        "date-kto-4fea8b5e",
+        "date-kto-10a9a1f4",
+        "date-kto-f0a92b06",
+        "date-kto-c8cccb62",
+        "date-kto-29bedd98",
+        "date-kto-969d7213",
+        "date-kto-ef91409e",
+        "date-kto-5eab4d71",
+        "date-kto-0707c83f",
+        "date-kto-e536f0a0",
+        "date-kto-67ab3626",
+        "date-kto-b688938b",
+        "date-kto-f6b96362",
+        "date-kto-e70e18b6",
+        "date-kto-75d9c46c",
+        "date-kto-095a12e0",
+        "date-kto-312deabd",
+        "date-kto-12605f90",
+        "date-kto-dc1f33d8",
+        "date-kto-8bb62140",
+        "date-kto-b3dc0ed6",
+        "date-kto-c9b7a925",
+        "date-kto-15b2eb82",
+        "date-kto-d752fa28",
+        "date-kto-10c1e69e",
+        "date-kto-5449cdce",
+        "date-kto-252954af",
+        "date-kto-7fde684b",
+        "date-kto-a3587881",
+        "date-kto-40728699",
+        "date-kto-86c2e1c8",
+        "date-kto-7dff4bd6",
+        "date-kto-e6757451",
+        "date-kto-090b00c7",
+        "date-kto-873d1113",
+        "date-kto-086dac39",
+        "date-kto-fb0bd2a9",
+        "date-kto-ef4998c9",
+        "date-kto-acf4f9c3",
+        "date-kto-6ff250cc",
+        "date-kto-5b0f3dd7",
+        "date-kto-d4519394",
+        "date-kto-b197c4c7",
+        "date-kto-f26c53e5",
+        "date-kto-2bc041d8",
+        "date-kto-cb087b97",
+        "date-kto-560b3be8",
+        "date-kto-4ac4880e",
+        "date-kto-3ec2e8eb",
+        "date-kto-ec1ffdfe",
+        "date-kto-4fa6e9d9",
+        "date-kto-0dcb10ce",
+        "date-kto-b86881be",
+        "date-kto-b8c75f65",
+        "date-kto-bfdc5163",
+        "date-kto-fe6a82c2",
+        "date-kto-a65b2171",
+        "date-kto-1f4b3051",
+        "date-kto-90821118",
+        "date-kto-5d1f7458",
+        "date-kto-7b39c22e",
+        "date-kto-06353ef8"
+      ],
+      "updatedIds": [
+        "date-kto-a3eb2981"
+      ],
+      "regionCounts": {
+        "경기": 13,
+        "서울": 8,
+        "인천": 7,
+        "광주": 11,
+        "제주": 47,
+        "전남": 8,
+        "전북": 3,
+        "대전": 7,
+        "세종": 8,
+        "충남": 19,
+        "충북": 20,
+        "강원": 20
+      },
+      "sources": [
+        {
+          "id": "date-kto-906fb58a",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=906fb58a-e422-4813-b257-63394f1b0342",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-96f18419",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=96f18419-e9b6-4803-b9e0-f0b1239bf43d",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-9a20e19f",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9a20e19f-9579-4363-acdb-3c2b84a34686",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-a11d1999",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a11d1999-e4e9-463b-a6d0-c65059845434",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-a28d1bc0",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a28d1bc0-6c8c-4bfe-ab6f-f0858721a920",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-abd0de94",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=abd0de94-68f7-4c9d-b704-0829346555f6",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-ae9b1591",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ae9b1591-a50a-4583-9eea-e82e8f77363f",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-b6af06d2",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b6af06d2-25ed-49ff-8caf-8cf57d3fddac",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-b6bfe5fa",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b6bfe5fa-31a0-4dca-9dd2-2b037b41f069",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-b98ed2a4",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b98ed2a4-2ce1-4914-9acd-011ac801ece6",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-b9dbf8ab",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b9dbf8ab-790f-4761-9c75-942bb9d59826",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-beb0e8f7",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=beb0e8f7-fed1-4041-b345-fb1cff787373",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-c6527cec",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c6527cec-e1b5-4d57-af42-9c85220ba62a",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-ccc38c23",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ccc38c23-50c1-47f7-8ddb-c88333e60b48",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-d36c9322",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d36c9322-ee69-4bae-9950-0b49b0c14fd7",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-de9714da",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=de9714da-b658-407c-b30f-6d458138a92b",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-e54cc819",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e54cc819-1679-4638-a0ba-1f575689ff60",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-e7ab06cc",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e7ab06cc-0d2c-4da7-9b37-b52025913430",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-ec61eea8",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ec61eea8-00e5-4cca-a26a-64826c5b96de",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-f30fe346",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f30fe346-9212-48d3-9eb5-a9c23208e5d5",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-f8124f2c",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f8124f2c-b76f-46b3-a2bc-5b11d0547949",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-fa1d91a5",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fa1d91a5-7360-42d4-8555-65ade4d03549",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-fb5c2637",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fb5c2637-c59b-4d86-bd8b-663cc31f1f6a",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-fb9cb710",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fb9cb710-8400-4324-8c16-6cf1ba36a0be",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-fda2e71d",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fda2e71d-a5e3-4d5b-959e-45e556c1fbf0",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-fdbad502",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fdbad502-032e-4530-a585-e994a64e4c20",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-ff72636c",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ff72636c-1917-4f22-a8d9-f92632eb878d",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-032ce044",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=032ce044-f126-4441-bf7a-58a63da9daa9",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-9fdb3420",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9fdb3420-6d7a-4a47-b805-148f98080508",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-b6b73bd8",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b6b73bd8-0cb6-4179-a0ff-78a0cae9e30c",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-64afd2b5",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=64afd2b5-0826-4f21-8e7d-37f254870f2c",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-cc8576f0",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=cc8576f0-7c8d-42a5-a3f1-faa46ad6c831",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-1342eed0",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1342eed0-60df-49e6-bd56-622957109b3d",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-77451d1b",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=77451d1b-6045-41f0-9abc-3ede4410953e",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-52c42771",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=52c42771-3713-4817-a613-4757d19d2234",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-c7402771",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c7402771-bfc5-4d12-a2e1-9ceb51b26993",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-6b9b08d1",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6b9b08d1-4eee-4aa7-a456-97ef953b5064",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-fe7004f5",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fe7004f5-516a-49d7-bca5-d76b295a13a3",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-b6be4631",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b6be4631-9af2-4a23-bb8a-662684f3c15c",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-3fe814c2",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3fe814c2-2629-4083-8e9d-a878748a5762",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-3357e5f3",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3357e5f3-dfd2-4933-a27f-d600029cb50c",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-1855694c",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1855694c-e24c-4421-8056-ed411b0c85bf",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-3f0dc8cb",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3f0dc8cb-d5f2-4e9d-a780-36732797833b",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-b7baa61d",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b7baa61d-9207-4c1a-9aac-0981f5f85553",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-9e6d82ee",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9e6d82ee-be62-484a-adcb-4f9f01fe8b39",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-cbfa790e",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=cbfa790e-c376-452d-b547-b4eddd4e2ad3",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-fe42120c",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fe42120c-15f4-40ab-a817-a37ff0a0ac0b",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-fc0263d4",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fc0263d4-6bb3-4658-83d7-47773966ef07",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-72ce397d",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=72ce397d-c0b3-4100-bb5a-e66f807c31bf",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-da0f783b",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=da0f783b-1e43-4182-b30b-849dd105a02f",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-07797ed6",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=07797ed6-46ab-4689-bf46-c24f05843b45",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-b7aa1b68",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b7aa1b68-2bd8-4036-810e-5e710628ab84",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-01b5e49c",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=01b5e49c-1639-4e0e-8a62-4d05220ee536",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-4f516c50",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4f516c50-825f-4d48-ac41-33997cf2df50",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-c30e4013",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c30e4013-6737-49a7-bfa3-baaf68235568",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-55deaf6a",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=55deaf6a-33aa-47b3-a2cb-d9705dae3fc1",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-be54b46b",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=be54b46b-caad-4709-9ef5-e1d384df26a4",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-4a74b523",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4a74b523-de1c-43a1-905c-39cb8b848626",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-a3eb2981",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a3eb2981-9ac1-4c19-8aac-0ffbc85b6d9a",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-3a1338f3",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3a1338f3-290f-48b1-a5b1-a43530a8dec9",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-505b76a9",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=505b76a9-66e0-4413-87b9-5ba6c22f2331",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-653969a1",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=653969a1-a5be-45c8-aeef-7ee41dbe89e1",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-862a4f2e",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=862a4f2e-128c-41dc-8a19-5617fb797605",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-8fb83600",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8fb83600-98cf-4ca1-983b-f11e2ccb47ca",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-f183898d",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f183898d-029a-4bc4-b3e0-82f9352c5bf5",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-2554c42d",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2554c42d-42c9-4333-9bc3-7477ca4c421f",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-575d6cb4",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=575d6cb4-a5cb-4233-a371-e388adb3406c",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-ab3145af",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ab3145af-a6ce-4596-b06d-67d3cb564a9d",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-99cb2d36",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=99cb2d36-60f4-43f2-9010-f7f5b304ef7b",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-2eb5d7ba",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2eb5d7ba-3cc8-4b7d-bd14-7065d245f73e",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-6283c108",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6283c108-424c-4307-8ba9-a2d01b32562b",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-c6254104",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c6254104-86d6-41bf-8caa-b864cb1d5901",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-d038cced",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d038cced-48b2-414e-ad75-84276333ebd1",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-c757d847",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c757d847-56f9-4a25-b4a1-deda902b1874",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-9d5ebeed",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9d5ebeed-7926-42a2-a7d6-2f1468460085",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-18f4e6dc",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=18f4e6dc-73d9-496f-afcf-f3e6d5755dc3",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-e02a0894",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e02a0894-e6b8-4016-844c-734647f11f8a",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-a9aeeb0b",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a9aeeb0b-d4ea-48f8-8d0d-33d66b6121a2",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-0017dfaf",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0017dfaf-b424-46a9-8b46-088415167daf",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-a96b468b",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a96b468b-9b30-4aa4-8971-c5b83e3ace13",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-866421ab",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=866421ab-29c2-4acb-b7f4-bd6f27650e18",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-73f495ea",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=73f495ea-2413-40df-b7f1-b8100764b762",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-3474e136",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3474e136-da2f-4273-b8e7-4ca3a2e867a0",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-4031551b",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4031551b-63ca-4c6d-8d35-61c098e86cb5",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-72115f2e",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=72115f2e-2b31-4730-ac71-fc96153a1567",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-09f13830",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=09f13830-9448-43e7-b6c5-95a54519eea2",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-4635ef75",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4635ef75-d525-4209-a27b-4e3c38d9e3a4",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-6b5d4596",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6b5d4596-da7a-4377-b724-80eb2f2e05c9",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-0c220eed",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0c220eed-d88d-41a7-85cb-1f7269aeefd6",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-ccd54c33",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ccd54c33-ef7a-4d03-ba45-c9138752d129",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-90ee830e",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=90ee830e-6336-4b86-81d1-b6776d774912",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-605a9ccb",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=605a9ccb-9a55-44aa-b7e3-73d1d0029d94",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-d17a1765",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d17a1765-ac32-4919-b743-2345c7114eb6",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-358b782a",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=358b782a-018a-4f6f-b672-ea0ffeb4de0f",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-b9272c1a",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b9272c1a-0dfa-4655-b227-155053de6b55",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-d9019bb5",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d9019bb5-fb8f-4844-8b48-4d1ca48487bf",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-30935168",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=30935168-2d3d-4c21-a241-213991c972c4",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-26b721ab",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=26b721ab-a5b8-4893-9842-5d6d3aeecd09",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-a7ca30c1",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a7ca30c1-a533-4ad1-aa3d-52c13d3d0511",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-456bfd5e",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=456bfd5e-908e-4397-9223-b00f889cbedc",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-141890a4",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=141890a4-1742-4640-8a43-c4eb3a558d2a",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-1dd2ffc4",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1dd2ffc4-ae7b-4989-a2a9-d7a17d34f4ee",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-5dc2b548",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5dc2b548-8392-4504-93ef-a1585d307003",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-2b59621e",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2b59621e-335c-48d1-8f46-3e85aba8dba1",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-a4b012c7",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a4b012c7-d191-4886-80e5-9c124d5c68f8",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-8d90f99a",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8d90f99a-ae54-4679-bb60-aa9703877016",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-a792782f",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a792782f-50a2-45d0-9b29-d75f6fbe7f41",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-aa02bca2",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=aa02bca2-6314-4756-a75f-251ab11413fa",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-355e9a16",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=355e9a16-de36-4e8b-8a48-53ad1d402f38",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-c5fe04fa",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c5fe04fa-e836-4cb4-a5b0-0d719276e476",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-a27af3f7",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a27af3f7-f08f-4542-8ce2-a80a428a7056",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-5407d8e8",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5407d8e8-60f5-4859-8210-504818908d98",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-c8477058",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c8477058-d6a3-453b-9f72-850922219c2e",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-38fc43e5",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=38fc43e5-b11a-4e8e-b5fb-e451f5e3cf71",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-11aa18e9",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=11aa18e9-4662-4e14-acd4-49cf5000e6e6",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-36be26bf",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=36be26bf-d87b-4fe9-bfc0-b14ea5834428",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-62f991ca",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=62f991ca-d2a5-4ae2-abab-cd236cc16616",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-7b1f09c8",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7b1f09c8-0666-4b14-b99f-fb7e71260e5b",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-22d52a1a",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=22d52a1a-4353-4023-8bf8-8d37d73b70b7",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-a979ee85",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a979ee85-7e02-4541-8fa3-1949516de066",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-5066147f",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5066147f-f393-4d4e-af61-496a57f5a5c7",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-96ae880f",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=96ae880f-b293-4262-9dd7-bae2efe36a6c",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-e3ce2ea6",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e3ce2ea6-9582-4dc1-b525-d15b6bfcfbf4",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-8b0a6dcb",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8b0a6dcb-da93-48b8-961f-5d1a7750496b",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-0af59468",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0af59468-78b0-4b87-ada2-0f7b5e6dae3f",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-2d5820e1",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2d5820e1-03f5-45f9-9e9b-978df06d6047",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-eed51c53",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=eed51c53-bbaf-4e12-a8ba-ebb34cfeb155",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-b6237838",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b6237838-1d0b-427f-9492-13cca041a84e",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-ebee1ff7",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ebee1ff7-0af9-4ff4-acfd-9cd939e25fc8",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-19b76b8a",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=19b76b8a-3a55-469b-8a0d-90c9603fb0bd",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-2c40522a",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2c40522a-db39-42b2-8e7c-04c23a0897be",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-01048dea",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=01048dea-fd55-48ba-8f15-edd3b20bdc80",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-fc84c0ef",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fc84c0ef-37fe-443a-a485-b51e3ef0aabb",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-519b5dd0",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=519b5dd0-99a1-4f58-a730-a03208b8b198",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-92ecd9b4",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=92ecd9b4-84c9-4d2a-99e3-d1fe60509f11",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-a63653aa",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a63653aa-b90b-430a-ba28-cf87287e17c4",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-6632f219",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6632f219-4535-4921-8318-bbcc2641a657",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-f06d8b84",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f06d8b84-afdb-471e-a6be-8a83cf579d45",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-d3bf9fac",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d3bf9fac-e607-4da5-a3fb-7fae651ac421",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-8ca6aac0",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8ca6aac0-6d79-4983-b6e4-54ee0c0a2d8e",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-894fc4ec",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=894fc4ec-0d78-42e9-97dc-49a0310584cc",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-572fc68c",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=572fc68c-0af2-4f33-bad9-5b3a8bf03b04",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-2b188bda",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2b188bda-e968-4468-90af-bf1ff769cd7c",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-8d72494f",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8d72494f-fee7-472b-9398-bdd17acf2377",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-55327131",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=55327131-eca1-4698-bd28-4482de47f19e",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-41860a77",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=41860a77-a7c3-4088-af9d-10f68433dc9f",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-7efe2c8e",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7efe2c8e-a3a7-4533-8c67-2d4636c2590b",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-a8a409e8",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a8a409e8-dd67-41b0-8c3f-2d9af366c0d2",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-3bd57a68",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3bd57a68-afda-41b6-86f5-fc570d85a7c7",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-20e107fa",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=20e107fa-0935-4f47-bd9d-fea116645371",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-d83c8421",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d83c8421-494c-4eeb-aacb-06d8941db575",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-253958bc",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=253958bc-3317-49e4-a88f-bf593992ca5c",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-7a9f0d03",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7a9f0d03-4702-491a-8bba-f2d3019680a2",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-fa60a5c6",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fa60a5c6-a08c-4e28-beac-fec97ecf40af",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-280b2185",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=280b2185-99d4-4498-a6cd-17a680aac078",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-e5b2cc85",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e5b2cc85-f49e-4082-964f-cdd863869a79",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-9ae50b22",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9ae50b22-4688-4e2f-8ed2-2fa58546cb89",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-05c62d15",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=05c62d15-7edb-41e7-b256-512172836b6c",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-323c8f6c",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=323c8f6c-b2c5-48cb-a6e0-34a70ec97e40",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-ffaf1e05",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ffaf1e05-6da8-41da-aa58-7a01e3eee448",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-754c8876",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=754c8876-21f6-48b4-ad4a-b33ace865b8c",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-55e4c41a",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=55e4c41a-70e5-4a4d-8e77-d4843e6c92fd",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-5550690a",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5550690a-c2a8-4626-a40a-8d20a8d947e5",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-8632fe8c",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8632fe8c-b9d7-4b84-a779-044d73a22c74",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-4fea8b5e",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4fea8b5e-076c-489b-b028-3ac85d51928d",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-10a9a1f4",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=10a9a1f4-c3cd-4a5c-91f6-b6f2a40c35fd",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-f0a92b06",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f0a92b06-ac29-409b-ae57-c7284ba8e6e1",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-c8cccb62",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c8cccb62-268e-44b6-b03a-678cde968daf",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-29bedd98",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=29bedd98-1707-438d-a06f-40508e72ea32",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-969d7213",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=969d7213-b600-4c33-807f-8656f50a0e95",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-ef91409e",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ef91409e-74d7-4703-bacf-43a9ac1ae227",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-5eab4d71",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5eab4d71-3a32-4f0c-a8a2-b3350db7ee16",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-0707c83f",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0707c83f-a65e-4101-873e-b1b5cc00ee47",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-e536f0a0",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e536f0a0-07b0-40b9-9cec-e0404a3d5842",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-67ab3626",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=67ab3626-9104-4dfe-acb0-9878e7d2d300",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-b688938b",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b688938b-9645-4463-8ed2-ef0ab1a96069",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-f6b96362",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f6b96362-9c74-45d4-8e41-3f95f37aab7b",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-e70e18b6",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e70e18b6-9374-4c98-8709-07606dbf830c",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-75d9c46c",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=75d9c46c-9cb1-448a-8dda-23f5f847ce43",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-095a12e0",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=095a12e0-b6a0-4b9d-98f9-2d9f961d2f80",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-312deabd",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=312deabd-f614-4ca6-ac6f-98b05412a284",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-12605f90",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12605f90-7f5c-4a0c-9abf-725580bbb13f",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-dc1f33d8",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dc1f33d8-d531-4e84-8cf7-61211add1506",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-8bb62140",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8bb62140-d8a7-4547-b23a-78c32baa897f",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-b3dc0ed6",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b3dc0ed6-8905-4bb1-9ac9-47869fd7837c",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-c9b7a925",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c9b7a925-b87a-4cf0-9084-89c509c80050",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-15b2eb82",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=15b2eb82-c687-496b-be28-e3c930167213",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-d752fa28",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d752fa28-6458-4da3-8d95-7b123edf038f",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-10c1e69e",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=10c1e69e-0b77-4bc1-be6a-6016714d8d7b",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-5449cdce",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5449cdce-318b-4e64-9963-15ec231bcc59",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-252954af",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=252954af-bb17-4295-995a-1ccc33733f93",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-7fde684b",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7fde684b-7465-4d11-b031-0752acfeb6b1",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-a3587881",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a3587881-1b3b-4592-ba33-f885491cec83",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-40728699",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=40728699-984c-4e74-ad80-0a7f464bbcda",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-86c2e1c8",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=86c2e1c8-d7db-4d06-b7c5-fb5b7fa47d94",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-7dff4bd6",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7dff4bd6-3833-4631-941b-15113e9aaeed",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-e6757451",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e6757451-de0d-42f9-b42b-37a7c02a54a5",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-090b00c7",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=090b00c7-d0c5-4297-a039-b2b3ccc56cae",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-873d1113",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=873d1113-2ec5-447d-9c2b-bbb820e0567a",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-086dac39",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=086dac39-f832-4014-b77b-05f750b36011",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-fb0bd2a9",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fb0bd2a9-70c0-41ff-8755-76bfb3f16c30",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-ef4998c9",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ef4998c9-9653-4117-a27b-12a9a2f180d6",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-acf4f9c3",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=acf4f9c3-1861-4e44-a67c-be8496c4c494",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-6ff250cc",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6ff250cc-ce90-40be-987b-89100fd89385",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-5b0f3dd7",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5b0f3dd7-8934-42a5-b5bf-67542ed7145f",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-d4519394",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d4519394-843d-408b-8e77-f03da07041b2",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-b197c4c7",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b197c4c7-3c33-4846-96ec-b35c78c15ff9",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-f26c53e5",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f26c53e5-237a-4b94-a4f6-f59cd036ed4f",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-2bc041d8",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2bc041d8-db8d-48e1-bbff-12dbc5dd723c",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-cb087b97",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=cb087b97-2999-4a80-8ee1-98b271266154",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-560b3be8",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=560b3be8-5ad3-4ec1-85b2-1aa0a8d72bc5",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-4ac4880e",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4ac4880e-ce84-4c71-84fb-74caace84853",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-3ec2e8eb",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3ec2e8eb-2802-4679-8cc3-fd7f90f515ed",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-ec1ffdfe",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ec1ffdfe-056d-45c9-8f4c-ae43ee828913",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-4fa6e9d9",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4fa6e9d9-a071-4c8d-9b96-53eec0ac2093",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-0dcb10ce",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0dcb10ce-6feb-4859-8853-e58c8581b7d4",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-b86881be",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b86881be-a4cc-490c-ae56-347ff508177e",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-b8c75f65",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b8c75f65-eea9-4bb2-b3e4-f5d2f1a3f34d",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-bfdc5163",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bfdc5163-bb36-452a-93c1-b6510e9fb79b",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-fe6a82c2",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fe6a82c2-ca05-45b1-b3a7-9db15b3a0eea",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-a65b2171",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a65b2171-bf99-47db-97ae-ae5f8a27fc3d",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-1f4b3051",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1f4b3051-b317-4071-b648-2bf859a2a407",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-90821118",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=90821118-faf7-4ad1-9254-e2f6cbcaa87f",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-5d1f7458",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5d1f7458-f138-40f4-83ee-6ac85b107ded",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-7b39c22e",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7b39c22e-e134-4281-bd9f-8c19074ef0ba",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "id": "date-kto-06353ef8",
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=06353ef8-ee17-4626-b06d-cdca868a1178",
+          "checkedAt": "2026-12-03"
+        }
+      ],
+      "deferredCandidates": [
+        {
+          "id": "date-kto-bb22357d",
+          "reason": "기존 맛집 커피인터뷰와 동일한 궁동 주소"
+        },
+        {
+          "id": "date-kto-a13f57c8",
+          "reason": "기존 맛집 라포레스타와 동일한 주소(연서면 표기 차이)"
+        },
+        {
+          "id": "date-kto-94e4b869",
+          "reason": "기존 맛집 카페이리정미소와 동일한 이름·주소"
+        },
+        {
+          "id": "date-kto-2f1921ad",
+          "reason": "같은 건물의 기존 라운지46 등과 층·업장 구분을 추가 확인하기 전 보류"
+        }
+      ],
+      "notes": [
+        "1차에 이은 별도 공개 갱신. 공간과 테마가 확인된 장소만 추가하며 동명 지점과 맛집·축제 중복을 대조함.",
+        "원문이 연결한 공식 인스타 계정을 보존하고 재이용 허락이 없는 사진은 복제하지 않음.",
+        "모호한 휴무·주차 설명과 예약·연령·체험 조건을 별도 확인해 반영. 로지커피의 의심스러운 운영시간은 추정하지 않고 확인 안내로 대체.",
+        "최신 공식 등록·운영 안내 확인이며 현장 영업이나 실시간 예약 가능 확인을 뜻하지 않음.",
+        "날쌘카페 제주그림카페점은 제주항공우주박물관 내부 시설. 향후 박물관을 등록할 때 중복 여부를 다시 확인할 것."
+      ],
+      "validation": {
+        "catalog": "passed",
+        "crossCatalog": "passed",
+        "addedCrossCatalogDuplicates": 0,
+        "tests": "65 passed",
+        "sourceLayout": "passed"
+      },
+      "visibleTotal": 870,
+      "visibleCounts": {
+        "cafe": 526,
+        "walk": 182,
+        "drive": 12,
+        "unique": 150
+      },
+      "officialInstagramLinks": 104,
+      "totalCafeInstagramLinks": 316,
+      "addedPhotos": 0,
+      "photoPlaces": 119,
+      "totalPhotos": 178,
+      "cafePhotoPlaces": 33,
+      "independentOverlapReview": {
+        "candidateCount": 372,
+        "baselineVenuesChecked": 3612,
+        "exactDuplicatesRemoved": 3,
+        "sameBuildingHeld": 1,
+        "additionalDuplicatesFound": 0,
+        "note": "카페45는 같은 건물 내 업장 구분 재검증 전 보류. 가까운 별도 점포는 다른 도로명·건물번호를 확인해 유지."
+      }
     }
   ],
   "priorityRechecks": [
