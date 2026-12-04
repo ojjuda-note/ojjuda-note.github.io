@@ -97,6 +97,42 @@ test('settings sections and administrator views retain their visit order',async(
   }finally{f.close();}
 });
 
+test('repeated Back requests consume one visit, then a later Back still works', async()=>{
+  const f=await fixture();try {
+    await f.navigate('arcade');await f.navigate('my');
+    f.navigation.back();f.navigation.back();
+    await f.settle();await f.settle();
+    assert.equal(f.route.tab,'arcade');
+    await f.nativeBack();assert.equal(f.route.tab,'hub');
+  } finally {f.close();}
+});
+
+test('closing Settings blocks a second tap on the exposed link at the same point', async()=>{
+  const f=await fixture();try {
+    const link=f.document.createElement('button');f.document.body.append(link);
+    let opened=0;link.onclick=()=>opened++;
+    const click=(target,x,detail)=>target.dispatchEvent(new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail,clientX:x,clientY:80}));
+    function closeSettings(){
+      const close=f.document.createElement('button');close.dataset.act='navigation-back';
+      f.document.body.append(close);close.onclick=()=>close.remove();click(close,55,1);
+    }
+    closeSettings();click(link,56,1);assert.equal(opened,0);
+    click(link,56,1);assert.equal(opened,1,'only the repeated tap is discarded');
+    closeSettings();click(link,175,1);assert.equal(opened,2,'a tap elsewhere works immediately');
+    closeSettings();click(link,55,0);assert.equal(opened,3,'keyboard activation is unaffected');
+  } finally {f.close();}
+});
+
+test('Back can be tried again when a cross-document traversal was cancelled', async()=>{
+  const f=await fixture({referrer:'https://world.test/before',priorPage:true});try {
+    let requests=0,retry;
+    f.w.history.back=()=>{requests++;};
+    f.w.setTimeout=callback=>{retry=callback;return 0;};
+    f.navigation.back();f.navigation.back();assert.equal(requests,1);
+    retry();f.navigation.back();assert.equal(requests,2);
+  } finally {f.close();}
+});
+
 test('an overlay closes before its route, and repeating open/close does not grow history',async()=>{
   const f=await fixture();try{
     await f.navigate('arcade');await f.show();await f.back();

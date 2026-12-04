@@ -62,12 +62,13 @@
     withdrawalFooter.hidden=layer.hidden||view==='report'||!withdrawalOwner||!onWithdrawal;
     withdrawalButton.disabled=busy;
   }
+  function hasDraft() {
+    rememberDrafts();
+    return Boolean(drafts.inquiry.trim()||drafts.feedback.trim());
+  }
   function close(force=false) {
     if(!layer||layer.hidden||(busy&&force!==true))return false;
-    if(force!==true){
-      rememberDrafts();
-      if((drafts.inquiry.trim()||drafts.feedback.trim())&&!window.confirm('아직 보내지 않은 글이 있어요. 작성한 글을 지우고 닫을까요?'))return false;
-    }
+    if(force!==true&&hasDraft()&&!window.confirm('아직 보내지 않은 글이 있어요. 작성한 글을 지우고 닫을까요?'))return false;
     drafts=null;
     run++;setBusy(false);targetInquiry=null;inquiryScope=app;layer.hidden=true;content.replaceChildren();message.textContent='';
     withdrawalOwner=null;if(withdrawalFooter)withdrawalFooter.hidden=true;
@@ -77,6 +78,9 @@
     const restoreFocus=focus;focus=null;
     if(restoreFocus?.isConnected&&!restoreFocus.closest('[inert]')&&restoreFocus.getClientRects().length)restoreFocus.focus({preventScroll:true});
     return true;
+  }
+  function loginUrl() {
+    return '/?auth=login&next='+source+(source==='world'&&getScreen()==='my'?'&from=agit-settings':'');
   }
   function show(inquiryId, nextView='inquiries') {
     if(busy)return;
@@ -116,7 +120,8 @@
         section.append(summary);
         if(key==='terms'||key==='privacy'){
           const link=el('a',`${title} 보기`,'support-document-link');
-          link.href = '/' + key + '.html' + (source === 'world' ? '' : '?from=' + (source === 'note' ? 'park' : 'pajang'));
+          const from = source === 'world' ? (getScreen()==='my' ? 'my' : 'hub') : source === 'note' ? 'park' : 'pajang';
+          link.href = '/' + key + '.html?from=' + from;
           section.append(link);
         }else if(value)section.append(el('p',value));
         else section.append(el('p',key==='contact_text'
@@ -124,12 +129,12 @@
           : '서로를 존중해 주세요. 신고는 해당 글·카드·프로필의 신고 버튼에서 접수할 수 있어요.'));
         content.append(section);
       }
-      if (source !== 'pajang') {
+      if (source === 'note') {
         const glass=el('a','스마트 글래스 미리보기','support-document-link');
         glass.href='/park/glasses.html';content.append(glass);
       }
       content.append(el('h3','내 문의'),el('p','문의는 본인과 운영팀만 볼 수 있어요.','support-help'));
-      if(!user){const link=el('a','대문에서 로그인','button');link.href='/?auth=login&next='+source;content.append(link);return;}
+      if(!user){const link=el('a','대문에서 로그인','button');link.href=loginUrl();content.append(link);return;}
       const scopes=el('div',undefined,'support-filter');scopes.setAttribute('aria-label','문의 목록');
       for(const [value,label] of [[app,appNames[app]+' 문의'],['legacy','이전 공통 문의']]){
         const control=button(label,()=>changeInquiryScope(value));control.dataset.inquiryScope=value;
@@ -188,7 +193,7 @@
     rememberDrafts();
     const epoch=++run,user=getUserId();setBusy(false);message.textContent='';content.replaceChildren();
     content.append(el('p','고장 난 곳, 불편한 점, 있었으면 하는 기능을 알려주세요. 아지트 운영팀이 확인해요.','support-help'));
-    if(!user){const login=el('a','대문에서 로그인','btn button');login.href='/?auth=login&next='+source;content.append(login);return;}
+    if(!user){const login=el('a','대문에서 로그인','btn button');login.href=loginUrl();content.append(login);return;}
     const form=el('form',undefined,'support-form'),choices=el('fieldset',undefined,'support-choices');
     choices.append(el('legend','의견 종류'));
     for(const [code,label]of[['bug','고장 났어요'],['idea','이런 기능이 있으면 좋겠어요'],['other','기타']]){
@@ -269,6 +274,13 @@
     withdrawalFooter.append(withdrawalDetails);
     panel.append(head,tabs,content,message,withdrawalFooter);layer.append(panel);document.body.append(layer);
     document.addEventListener('click',event=>{if(event.target.closest('[data-note-feedback]')){event.preventDefault();show(null,'feedback');}});
+    panel.addEventListener('click',event=>{
+      const link=event.target.closest('a[href]');
+      if(!link||link.target==='_blank'||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      if(busy||(hasDraft()&&!window.confirm('이동하면 작성 중인 글이 사라질 수 있어요. 이동할까요?'))){
+        event.preventDefault();event.stopPropagation();
+      }
+    },true);
     layer.addEventListener('click',event=>{if(event.target===layer&&!busy)close();});
     layer.addEventListener('keydown',event=>{
       if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close();return;}

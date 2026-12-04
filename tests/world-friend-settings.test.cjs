@@ -116,6 +116,9 @@ async function until(condition) { for (let i=0; i<50; i++) { if(condition())retu
   assert.equal(await t.pendingCount(),2,'incoming badge counts only Agit pending rows');
   const cross=doc.querySelector('#fr-q');cross.value='park-in';cross.dispatchEvent(new w.Event('input',{bubbles:true}));
   doc.querySelector('#fr-search-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+  const firstSearchCount=calls.filter(table=>table==='profiles').length;
+  doc.querySelector('#fr-search-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+  assert.equal(calls.filter(table=>table==='profiles').length,firstSearchCount,'concurrent identical queries share one search');
   await until(()=>doc.querySelector('[data-act="fr-request"][data-uid="park-in"]'));
   click('[data-act="fr-request"][data-uid="park-in"]');await tick();
   assert.match(doc.querySelector('#toast').textContent,/신청한 앱에서 확인/);
@@ -161,7 +164,7 @@ async function until(condition) { for (let i=0; i<50; i++) { if(condition())retu
   group().open=true;await until(()=>t.model.loaded);assert.equal(t.model.friends.length,0);
   t.auth.online=false;t.auth.user=null;t.render();
   assert.equal(group(),null,'guests cannot manage a previous account');
-  assert.deepEqual([...doc.querySelectorAll('[data-guest-account="agit"] a')].map(link=>[link.textContent,link.getAttribute('href')]),[['회원가입','/?auth=signup&next=world'],['로그인','/?auth=login&next=world']]);
+  assert.deepEqual([...doc.querySelectorAll('[data-guest-account="agit"] a')].map(link=>[link.textContent,link.getAttribute('href')]),[['회원가입','/?auth=signup&next=world&from=agit-settings'],['로그인','/?auth=login&next=world&from=agit-settings']]);
   assert.deepEqual(errors,[]);
   console.log('PASS: settings entry, search, request, accept, decline, cancel, confirmed removal, notification route, retry and account isolation');
  } finally { dom.window.close(); }

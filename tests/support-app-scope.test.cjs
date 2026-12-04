@@ -110,6 +110,21 @@ test('inquiry and feedback keep separate drafts and a close can be cancelled',as
   assert.equal(f.doc.querySelector('#support-feedback-body').value,'');
 });
 
+test('drafts can cancel policy navigation and each support desk links only to its own tools', async t=>{
+  const f=fixture(t,{app:'agit'});await f.open();
+  assert.equal(f.doc.querySelector('a[href="/park/glasses.html"]'),null);
+  const policy=f.doc.querySelector('a.support-document-link');
+  const click=()=>policy.dispatchEvent(new f.w.MouseEvent('click',{bubbles:true,cancelable:true}));
+  f.doc.querySelector('#note-inquiry-body').value='아직 보낼 문의';
+  f.w.confirm=()=>false;
+  assert.equal(click(),false);
+  assert.equal(f.doc.querySelector('#note-inquiry-body').value,'아직 보낼 문의');
+  let permitted=false;policy.addEventListener('click',event=>{permitted=!event.defaultPrevented;event.preventDefault();});
+  f.w.confirm=()=>true;click();assert.equal(permitted,true);
+  const park=fixture(t,{app:'park'});await park.open();
+  assert.ok(park.doc.querySelector('a[href="/park/glasses.html"]'));
+});
+
 test('a changed account never inherits drafts or a pending submit identifier',async t=>{
   const f=fixture(t,{app:'agit',handle:name=>name==='submit_inquiry'?{error:{message:'offline'}}:undefined});
   await f.open();await f.send('첫 계정 문의');

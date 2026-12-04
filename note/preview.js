@@ -86,7 +86,7 @@ try {
   if (stored && stored.until > Date.now() && typeof stored.body === 'string' && maskedTextLength(stored.body) <= 200
       && (stored.parent === null || stored.parent === new URL(location.href).searchParams.get('card'))) guestReturn = stored;
 } catch {}
-let initialParkCompose = parkEmbedded && new URL(location.href).searchParams.get('compose') === 'memo';
+let initialParkCompose = location.pathname.startsWith('/park/') && new URL(location.href).searchParams.get('compose') === 'memo';
 window.canCloseParkNote = () => {
   if (busy) { message('저장이 끝날 때까지 기다려 주세요.'); return false; }
   return backdrop.hidden || (!text.value.trim() && !cardPhotoBlob && !eventPhotoBlob) || confirm('작성 중인 카드를 닫고 이동할까요?');
@@ -1715,7 +1715,16 @@ async function positionIfAlreadyGranted() {
 
 }
 function consumeInitialCard() {
-  if (initialParkCompose && authKnown && ready) { initialParkCompose = false; openComposer('memo'); }
+  if (initialParkCompose && authKnown) {
+    initialParkCompose = false;
+    const url = new URL(location.href);
+    url.searchParams.delete('compose');
+    history.replaceState(history.state, '', url);
+    if (!validCardId(initialCardId) && backdrop.hidden) {
+      if (guestReturn?.parent === null) resumeGuestWriting(null);
+      else void openComposer('memo');
+    }
+  }
   if (!initialCardId || !authKnown) return;
   const id = initialCardId; initialCardId = null;
   if (validCardId(id)) openCard(id);
@@ -2166,6 +2175,10 @@ function shareCard(cardId) {
   }
   void prepareImage();
 }
+function selectFeedTab(mode) {
+  if (mode === feedMode && !feed.hidden && management.hidden && backdrop.hidden) return;
+  selectCollection(mode);
+}
 function selectCollection(mode, preserveMessage = false) {
   // Collection tabs do not show the tag field. Clear the tag filter
   // so saved and own cards do not appear empty without an explanation.
@@ -2222,7 +2235,7 @@ function installFeatures() {
   collectionTabs.setAttribute('role', 'group'); collectionTabs.setAttribute('aria-label', '메모함 종류'); collectionTabs.hidden = true;
   for (const [mode, label] of [['saved', '저장한 카드'], ['mine', '내 카드']]) {
     const button = node('button', '', label); button.type = 'button'; button.dataset.collection = mode;
-    button.setAttribute('aria-pressed', 'false'); button.addEventListener('click', () => selectCollection(mode)); collectionTabs.append(button);
+    button.setAttribute('aria-pressed', 'false'); button.addEventListener('click', () => selectFeedTab(mode)); collectionTabs.append(button);
   }
   $('.feed-column').prepend(collectionTabs);
   const sorts = $('.feed-sort-tabs');
@@ -4201,9 +4214,9 @@ document.addEventListener('click', event => {
   const share = event.target.closest('[data-share-card]');
   if (share) { shareCard(share.dataset.shareCard); return; }
   const saved = event.target.closest('[data-show="saved"]');
-  if (saved) { selectCollection('saved'); return; }
+  if (saved) { selectFeedTab('saved'); return; }
   const events = event.target.closest('[data-show="events"]');
-  if (events) { selectCollection('events'); return; }
+  if (events) { selectFeedTab('events'); return; }
   const manage = event.target.closest('[data-manage-card]');
   if (manage) { manageCard(manage.dataset.manageCard); return; }
   const open = event.target.closest('[data-open]');
@@ -4211,7 +4224,7 @@ document.addEventListener('click', event => {
   const compose = event.target.closest('[data-compose]');
   if (compose) { openComposer(compose.dataset.compose, null, compose.dataset.replyTo); return; }
   const show = event.target.closest('[data-show="feed"]');
-  if (show) { show.classList.contains('back-button') ? returnToParentCard() : selectCollection('all'); return; }
+  if (show) { show.classList.contains('back-button') ? returnToParentCard() : selectFeedTab('all'); return; }
   if (event.target.closest('[data-more-feed]')) { loadFeed(true); return; }
   const retryFeed = event.target.closest('[data-retry-feed]');
   if (retryFeed) { retryFeed.remove(); loadFeed(retryFeed.dataset.retryFeed === 'more'); return; }
@@ -4351,8 +4364,8 @@ function receiveAuth(current) {
     if (firstSession || changed) {
       watchLocationPreference(current?.user?.id);
       feedDeferred = validCardId(initialCardId);
-      if (feedDeferred) consumeInitialCard();
-      else void loadFeed();
+      consumeInitialCard();
+      if (!feedDeferred) void loadFeed();
     }
     draftController?.setUser(current?.user?.id);
     loadWorldBalance(current?.user?.id); loadModerator(current?.user?.id); loadNoteState();
