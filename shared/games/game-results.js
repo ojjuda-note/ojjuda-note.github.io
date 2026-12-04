@@ -12,7 +12,7 @@
     ttang: { name: '땅따먹기' }, janggi: { name: '장기' }, chess: { name: '체스' },
     billiards: { name: '당구' }, carom4: { name: '당구 · 4구' },
     carom3: { name: '당구 · 3구' }, pool8: { name: '당구 · 8볼' },
-    matgo: { name: '맞고' }, poker: { name: '포커' }, roulette: { name: '룰렛' },
+    matgo: { name: '맞고' },
     photo_ttang: { name: '포토 땅따먹기' }, archery: { name: '바람의 궁수' }, chacha_rush: { name: '차차 러시!' }
   });
   const TITLES = Object.freeze({ success: '성공', failure: '실패', draw: '무승부', complete: '게임 종료',

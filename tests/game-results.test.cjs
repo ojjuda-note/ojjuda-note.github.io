@@ -20,7 +20,7 @@ function fixture(t, options = {}) {
 }
 test('every game and mode shares a canonical game-only link without private session parameters', t => {
   const { api } = fixture(t);
-  assert.deepEqual(Object.keys(api.games).sort(), ['sacheonseong', 'solitaire', 'mines', 'saetbyeol', 'mole', 'runner', 'stacker', 'breakout', 'spot', 'screw', 'screw_box', 'screw_flat', 'onecard', 'bang', 'tank', 'tour', 'yut', 'ttang', 'janggi', 'chess', 'billiards', 'carom4', 'carom3', 'pool8', 'matgo', 'poker', 'roulette', 'photo_ttang', 'archery', 'chacha_rush'].sort());
+  assert.deepEqual(Object.keys(api.games).sort(), ['sacheonseong', 'solitaire', 'mines', 'saetbyeol', 'mole', 'runner', 'stacker', 'breakout', 'spot', 'screw', 'screw_box', 'screw_flat', 'onecard', 'bang', 'tank', 'tour', 'yut', 'ttang', 'janggi', 'chess', 'billiards', 'carom4', 'carom3', 'pool8', 'matgo', 'photo_ttang', 'archery', 'chacha_rush'].sort());
   for (const game of Object.keys(api.games)) {
     const data = api.shareData({ game, outcome: 'success' });
     assert.equal(data.url, 'https://ojjuda.kr/world.html?game=' + game);
@@ -30,7 +30,7 @@ test('every game and mode shares a canonical game-only link without private sess
   for (const game of ['__proto__', 'constructor', 'unknown', 'spot&room=x']) assert.equal(api.shareData({ game }), null);
   assert.equal(api.shareData({ game: 'stacker', score: 13 }).url, 'https://ojjuda.kr/world.html?game=stacker&challenge=1&score=13');
   assert.equal(api.shareData({ game: 'mole', score: -1 }).url, 'https://ojjuda.kr/world.html?game=mole');
-  assert.equal(api.shareData({ game: 'poker', score: 1000 }).url, 'https://ojjuda.kr/world.html?game=poker');
+  assert.equal(api.shareData({ game: 'poker', score: 1000 }), null);
 });
 test('only one allowlisted game parameter can be requested', t => {
   for (const [query, expected] of [['?game=carom3', 'carom3'], ['?game=spot&game=spot', null], ['?game=admin', null], ['?game=constructor', null]]) {
@@ -183,7 +183,7 @@ test('show keeps a declined action open, preserves disabled gates, and restores 
 });
 test('async actions cannot be double clicked or close a newer result', async t => {
   const { api, w } = fixture(t); let resolve, calls = 0;
-  const first = api.show({ game: 'roulette', outcome: 'complete', actions: [{ id: 'settle', label: '확인', onClick: () => { calls++; return new Promise(done => { resolve = done; }); } }] });
+  const first = api.show({ game: 'matgo', outcome: 'complete', actions: [{ id: 'settle', label: '확인', onClick: () => { calls++; return new Promise(done => { resolve = done; }); } }] });
   const settle = w.document.getElementById('settle'); settle.click(); settle.click(); assert.equal(calls, 1);
   assert.equal(first.card.querySelector('[data-game-result-share]').disabled, false, 'action work does not lock sharing');
   const second = api.show({ game: 'spot', outcome: 'success' }); resolve(); await tick(); assert.ok(second.element.isConnected);
@@ -191,7 +191,7 @@ test('async actions cannot be double clicked or close a newer result', async t =
 });
 test('dismissible false protects a required result action from Escape', t => {
   const { api, w } = fixture(t);
-  const handle = api.show({ game: 'roulette', outcome: 'complete', dismissible: false, share: false });
+  const handle = api.show({ game: 'matgo', outcome: 'complete', dismissible: false, share: false });
   const event = new w.Event('cancel', { cancelable: true }); handle.element.dispatchEvent(event);
   assert.equal(event.defaultPrevented, true); assert.ok(handle.element.isConnected); handle.close();
 });

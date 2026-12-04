@@ -10,7 +10,7 @@
     carom3: '3구 당구', carom4: '4구 당구', pocket: '8볼 당구',
     chacha_rush: '차차 러시', chess: '체스', janggi: '장기', matgo: '맞고',
     mines: '지뢰찾기', mole: '두더지 팡!', photo_ttang: '포토땅따먹기',
-    poker: '세븐포커', roulette: '룰렛', runner: '쭈달리기',
+    runner: '쭈달리기',
     sacheonseong: '사천성', saetbyeol: '새별', screw: '나사 풀기',
     screw_box: '나사 풀기 (박스형)', screw_flat: '나사 풀기 (평면형)',
     solitaire: '솔리테어', spot: '틀린그림 찾기', stacker: '탑 쌓기',

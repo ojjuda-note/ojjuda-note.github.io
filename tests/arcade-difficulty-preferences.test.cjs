@@ -109,15 +109,12 @@ test('Solitaire defaults to normal, saves a selected difficulty before play and 
 
 test('other games retain normal default and existing per-game saved settings',()=>{
   const mines=fs.readFileSync(path.join(root,'games/mines/rules.js'),'utf8');
-  const poker=fs.readFileSync(path.join(root,'games/poker/app.mjs'),'utf8');
   const onecard=fs.readFileSync(path.join(root,'games/onecard/app.mjs'),'utf8');
   const dom=new JSDOM('',{url:'https://ojjuda.kr/games/mines/',runScripts:'outside-only'});
   try{
     const w=dom.window;w.eval(mines);
     assert.equal(w.OjjudaMinesRules.progress(null).d,2,'Mines defaults to its normal/basic preset');
     assert.equal(w.OjjudaMinesRules.progress({d:4}).d,4,'Mines retains the last chosen level');
-    assert.match(poker,/difficulty:'normal'/);
-    assert.match(poker,/record\.difficulty=saved\?\.difficulty==='easy'\?'easy':'normal'/);
     assert.match(onecard,/entryMode='computer'/,'One Card starts on computer play');
   }finally{dom.window.close();}
 });

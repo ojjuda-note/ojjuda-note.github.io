@@ -15,7 +15,7 @@
    ['chacha_rush','차차 러시!','점']
   ]},
   {id:'adult',name:'어른들 플레이',games:[
-   ['matgo','맞고','G'],['poker','세븐포커','G'],['roulette','룰렛','G'],['photo_ttang','포토땅따먹기','장']
+   ['matgo','맞고','G'],['photo_ttang','포토땅따먹기','장']
   ]}
  ];
  const byId = new Map(groups.flatMap(group=>group.games.map(([id,name,unit])=>[id,{name,unit,group:group.id}])));
@@ -64,7 +64,7 @@
  let playStore=params.get('play_store')==='1';
  try{playStore ||= sessionStorage.getItem('ojjuda:play-store:agit:v1')==='1';}catch{}
  const raw=params.get('game');
- let game=!raw||raw==='all'?'all':byId.has(raw)?raw:aliases[raw]||'sacheonseong';
+ let game=!raw||raw==='all'||raw==='poker'||raw==='roulette'?'all':byId.has(raw)?raw:aliases[raw]||'sacheonseong';
  let client=null,request=0,resetTimer=null,lastEndsAt=0,viewerId;
  const memberId=session=>session?.user?.is_anonymous?null:(session?.user?.id||null);
  const scoreFormat=new Intl.NumberFormat('ko-KR');
@@ -322,7 +322,7 @@
       }
       status.textContent='';return;
      }
-     if(!Object.prototype.hasOwnProperty.call(archived.leaders,game)&&['matgo','poker','roulette','photo_ttang'].includes(game)){status.textContent='성인 인증 후 확인할 수 있어요.';return;}
+     if(!Object.prototype.hasOwnProperty.call(archived.leaders,game)&&byId.get(game)?.group==='adult'){status.textContent='성인 인증 후 확인할 수 있어요.';return;}
      const winner=archived.leaders[game];
      if(hasRecord(winner)){
       list.append(row(winner,1));
@@ -359,7 +359,7 @@
  const allChoice=make('option','전체 게임');allChoice.value='all';option.append(allChoice);
  for(const [id,meta] of byId){const choice=document.createElement('option');choice.value=id;choice.textContent=meta.name;option.append(choice);}
  function updatePlayLink(destination){
-  if(playStore||game==='all'||game==='poker'||game==='roulette'){
+  if(playStore||game==='all'){
    playLink.hidden=true;
    playLink.removeAttribute('href');
    return;
@@ -372,6 +372,7 @@
   game=id==='all'||byId.has(id)?id:'all';option.value=game;updatePlayLink(game);
   history.replaceState(history.state,'',gameUrl(game));void load();
  }
+ if(raw&&game==='all'&&raw!=='all')history.replaceState(history.state,'',gameUrl('all'));
  renderOverview();option.value=game;setMonthOptions(null);
  monthPick.addEventListener('change',()=>{
   selectedMonth=monthPick.value===currentMonth?null:monthPick.value;

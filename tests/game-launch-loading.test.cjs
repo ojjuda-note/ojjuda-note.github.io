@@ -130,7 +130,8 @@ test('lazy entry opens the game after assets load and ignores a cancelled reques
 test('age-gated game frames keep the entrance until their async access check finishes', async () => {
   const start = world.indexOf('function Al(');
   const end = world.indexOf('// User-requested exits ask first;', start);
-  for (const game of ['photo_ttang', 'roulette']) {
+  {
+    const game='photo_ttang';
     let assetDone, bridgeDone, loaded = false, started = 0, finished = 0;
     const bridge = new Promise(resolve => {bridgeDone = resolve;});
     const state = {
@@ -143,8 +144,7 @@ test('age-gated game frames keep the entrance until their async access check fin
           isCurrent: () => true, beforeOpen: async () => true,
           cancel: () => {}, finishAfterOpen: async () => {finished++;}
         })},
-        OjjudaPhotoTtangBridge: {open: () => {started++;return bridge;}},
-        OjjudaRouletteBridge: {open: () => {started++;return bridge;}}
+        OjjudaPhotoTtangBridge: {open: () => {started++;return bridge;}}
       },
       D: {online: true, user: {id: 'alice'}},
       g: {tab: 'place', place: {id: 'arcade'}},

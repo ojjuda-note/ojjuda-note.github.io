@@ -10,8 +10,8 @@
     ['byeolcheonji', '별천지 (종료 안내)'], ['carom4', '당구'], ['chacha-rush', '차차 러시'],
     ['chess', '체스'], ['festival', '행사·공연'], ['group', '그룹'],
     ['janggi', '장기'], ['matgo', '맞고'], ['mines', '지뢰찾기'],
-    ['mole', '두더지잡기'], ['photo_ttang', '포토땅따먹기'], ['poker', '포커'],
-    ['recommendations', '추천'], ['restaurants', '맛집'], ['roulette', '룰렛'],
+    ['mole', '두더지잡기'], ['photo_ttang', '포토땅따먹기'],
+    ['recommendations', '추천'], ['restaurants', '맛집'],
     ['runner', '달리기'], ['sacheonseong', '사천성'], ['saetbyeol', '새별'],
     ['screw', '나사 풀기'], ['solitaire', '솔리테어'], ['spot', '틀린그림찾기'],
     ['stacker', '쌓기'], ['tank', '탱크'], ['tour', '오쭈다 투어'], ['ttang', '땅따먹기']
