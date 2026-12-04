@@ -124,7 +124,8 @@ test('visible map location button keeps date sorting while nearby search remains
   assert.equal(f.$('#nearby-search').getAttribute('aria-pressed'), 'false');
   f.click('#nearby-search');
   assert.equal(f.$('#sort').value, 'distance', 'nearby search can reuse the acquired location');
-  assert.equal(f.$('#view-list').getAttribute('aria-pressed'), 'true');
+  assert.equal(f.$('#view-map').getAttribute('aria-pressed'), 'true');
+  assert.equal(f.$('#results-panel').hidden,false);
   assert.equal(f.locationCalls.length, 1);
   f.click('#view-map');
   f.click('#map-locate-direct');
@@ -148,7 +149,8 @@ test('explicit nearby lists the closest 25 eligible events and keeps unknown loc
   assert.equal(f.locationCalls.length, 1, 'reuse the ongoing passive GPS measurement');
   assert.equal(f.$('#view-map').getAttribute('aria-pressed'), 'true', 'stay on the map until a location succeeds');
   f.locationCalls[0].success({coords:{latitude:37.5, longitude:127}});
-  assert.equal(f.query().get('view'), 'list');
+  assert.equal(f.$('#workspace').dataset.view,'map');
+  assert.equal(f.$('#map-panel').hidden,false);
   assert.equal(f.query().get('region'), '서울');
   assert.equal(f.query().get('category'), 'festival');
   assert.equal(f.$('#result-count').textContent, '31');
@@ -167,8 +169,13 @@ test('explicit nearby lists the closest 25 eligible events and keeps unknown loc
   assert.deepEqual(f.order(), local.slice(0,25).map(row=>row.id), 'repeat from page two resets to closest 25');
   assert.equal(f.locationCalls.length, 1);
   f.click('#view-list');
+  assert.equal(f.$('#map-panel').hidden,true);
+  assert.equal(f.$('#nearby-search').getAttribute('aria-pressed'),'true');
+  assert.deepEqual(f.order(), local.slice(0,25).map(row=>row.id));
+  f.click('#nearby-search');
+  const regularFirst = f.order();
   f.click('#next-page');
-  assert.ok(f.order().includes('unknown'), 'ordinary lists keep all eligible records even without coordinates');
+  assert.ok([...regularFirst,...f.order()].includes('unknown'), 'leaving nearby mode restores records without coordinates');
 });
 
 test('empty nearby results retain the filters and offer the ordinary list', async t => {
@@ -177,7 +184,7 @@ test('empty nearby results retain the filters and offer the ordinary list', asyn
   f.click('#nearby-search');
   assert.equal(f.$('#result-count').textContent,'0');
   assert.equal(f.order().length,0);
-  f.click('#event-list [data-view="list"]');
+  f.click('#event-list [data-action="ordinary-results"]');
   assert.equal(f.query().get('region'),'서울');
   assert.deepEqual(f.ids(),['confirmed']);
 });
@@ -218,6 +225,8 @@ test('denied location explains the fallback and offers region selection without 
   assert.match(f.$('#location-feedback-text').textContent, /권한/);
   assert.equal(f.locationCalls.length, 0);
   assert.equal(f.$('#location-region').hidden, false);
+  assert.equal(f.$('#map-panel').hidden,false);
+  assert.deepEqual(f.ids(), ['confirmed','undated-campus','undated-film']);
   assert.equal(f.$('.card-distance'), null);
 });
 
@@ -261,7 +270,7 @@ test('festival map expansion fills its container and can close using Escape', as
 
 test('initial load retains officially planned records with null dates and no map coordinates', async t => {
   const f = await fixture(t);
-  assert.equal(f.$('#results-panel').hidden,true);
+  assert.equal(f.$('#results-panel').hidden,false);
   f.click('#view-list');
   assert.deepEqual(f.ids(), ['confirmed', 'undated-campus', 'undated-film']);
   assert.equal(f.$('#result-count').textContent, '3');
@@ -405,28 +414,21 @@ test('festival, sports and performance top-level chips filter events and retain 
 });
 
 
-test('map search opens its first filtered result above the map and preserves its keyboard return target', async t => {
+test('map search has one filtered list below the map and returns keyboard focus to the event', async t => {
   const f = await fixture(t, { query: '?sort=name&q=축제' });
-  const preview = f.$('#search-match'), open = f.$('#search-match-open');
-  assert.equal(preview.hidden, false);
-  assert.ok(preview.compareDocumentPosition(f.$('#workspace')) & f.window.Node.DOCUMENT_POSITION_FOLLOWING);
-  const matchedId=open.dataset.openEvent, matchedName=f.$('#search-match-name').textContent;
-  assert.equal(f.order().length,0);
-  assert.ok(records.some(row=>row.id===matchedId && row.title===matchedName));
+  const open = f.$('#event-list [data-open-event]');
+  assert.ok(f.$('#map-panel').compareDocumentPosition(open) & f.window.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.equal(f.$('#search-match'),null);
+  assert.deepEqual(f.ids(), ['confirmed','undated-campus']);
+  const matched = records.find(row => row.id === open.dataset.openEvent);
   open.focus(); open.click();
-  assert.equal(f.$('#detail-title').textContent, f.$('#search-match-name').textContent);
+  assert.equal(f.$('#detail-title').textContent, matched.title);
   f.click('[data-action="close-event"]');
   assert.equal(f.window.document.activeElement, open);
-  f.click('#search-match-list');
-  assert.equal(f.order()[0],matchedId);
-  assert.equal(preview.hidden, true);
-  assert.equal(f.window.document.activeElement, f.$('#event-list [data-open-event]'));
-  f.click('#view-map');
   f.change('#region', '부산');
-  assert.equal(f.$('#search-match-empty').hidden, false);
-  assert.equal(open.hidden, true);
-  f.click('#reset');
-  assert.equal(preview.hidden, true);
+  assert.equal(f.order().length,0);
+  assert.ok(f.$('#event-list .empty-state'));
+  assert.equal(f.$('#map-panel').hidden,false);
 });
 
 test('embedded event details keep the arcade as the previous history entry', async t => {
@@ -456,8 +458,7 @@ test('mobile map keeps its full catalog searchable and pages results without hid
   }));
   const f = await fixture(t, {compact:true,query:'?sort=name',eventRecords:entries});
   assert.equal(f.$('#result-count').textContent,'61');
-  assert.equal(f.order().length,0);
-  f.click('#view-list');
+  assert.equal(f.$('#map-panel').hidden,false);
   assert.equal(f.order().length,25);
   const firstPage=f.order();
   f.click('#next-page');
@@ -466,8 +467,13 @@ test('mobile map keeps its full catalog searchable and pages results without hid
   f.click('#next-page');
   assert.equal(f.order().length,11);
   assert.equal(f.$('#next-page').disabled,true);
-  f.click('#view-map');
-  assert.equal(f.order().length,0);
+  const lastPage = f.order();
   f.click('#view-list');
+  assert.equal(f.$('#map-panel').hidden,true);
+  assert.deepEqual(f.order(),lastPage);
+  f.click('#view-map');
+  assert.equal(f.$('#map-panel').hidden,false);
+  assert.deepEqual(f.order(),lastPage);
+  f.click('#prev-page'); f.click('#prev-page');
   assert.deepEqual(f.order(),firstPage);
 });

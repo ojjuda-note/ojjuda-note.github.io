@@ -194,7 +194,14 @@
     if (mapped < total) {
       const button = document.createElement('button');
       button.type = 'button'; button.textContent = '목록 보기';
-      button.addEventListener('click', openList); node.append(button);
+      button.addEventListener('click', () => {
+        const list = node.closest('.outing-workspace')?.querySelector('.outing-results:not([hidden])');
+        if (!list) { openList(); return; }
+        list.tabIndex = -1;
+        list.focus({preventScroll:true});
+        list.scrollIntoView?.({block:'start'});
+      });
+      node.append(button);
     }
   }
 

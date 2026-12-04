@@ -331,7 +331,8 @@ async function nearbyListTests() {
   f.click('#nearby');
   assert.equal(f.$('#workspace').dataset.view, 'map', 'a request alone does not open a nearby list');
   f.calls.locationCallbacks[0].success(position);
-  assert.equal(f.$('#workspace').dataset.view, 'list');
+  assert.equal(f.$('#workspace').dataset.view, 'map', 'nearby choices keep the combined map and list');
+  assert.equal(f.$('#map').dataset.mappedTotal, '29');
   assert.equal(f.$('#sort-order').value, 'distance');
   assert.equal(f.$('#nearby-label').textContent, '거리순');
   assert.equal(f.$('#result-count').dataset.total, '29');
@@ -351,8 +352,11 @@ async function nearbyListTests() {
   f.change('#category', '중식');
   assert.equal(f.$('#result-count').dataset.total, '0');
   assert.deepEqual(f.order(), []);
-  f.click('#show-map');
-  assert.equal(f.$('#result-count').dataset.total, '1', 'ordinary map coverage includes the address-only result');
+  f.click('#show-list');
+  assert.equal(f.$('#result-count').dataset.total, '0', 'view selection keeps the nearby filter');
+  f.click('#nearby');
+  assert.equal(f.$('#workspace').dataset.view, 'list', 'toggling also preserves list-only view');
+  assert.equal(f.$('#result-count').dataset.total, '1', 'ordinary coverage includes the address-only result');
   f.click('#reset'); f.click('#show-list'); f.click('#load-more'); f.click('#show-map'); f.click('#nearby');
   assert.equal(f.$('#list-page-number').textContent, '1 / 2');
   assert.equal(f.$('#result-count').dataset.total, '29');
@@ -388,28 +392,26 @@ async function mapSearchTests() {
   const recommendation = { id: '00000000-0000-4000-8000-000000012345', name: '회원 식당', region: '서울', category: '한식', address: '서울 중구', latitude: 37.5, longitude: 127 };
   const f = fixture({ view: 'map', dataset: { restaurants: places }, memberRecommendations: [recommendation], deferRecommendations: true });
   f.search('회원 식당');
-  assert.equal(f.$('#search-match').hidden, true, 'no stale results before the catalog arrives');
+  assert.equal(f.$('#cards .card-main'), null, 'no stale results before the catalog arrives');
   await until(() => f.calls.recommendationRequests.length === 1);
-  assert.match(f.$('#search-match-empty').textContent, /확인하고/);
+  assert.match(f.$('#cards .empty-state').textContent, /확인하고/);
   f.replyRecommendation(f.calls.recommendationRequests[0]);
-  await until(() => f.$('#search-match-name').textContent === recommendation.name);
-  f.click('#search-match-open');
+  await until(() => f.$('#cards .card-name')?.textContent === recommendation.name);
+  f.click('#cards .card-main');
   assert.equal(f.calls.recommendationNavigation.at(-1).id, recommendation.id);
   f.search('102베이커리');
-  assert.equal(f.$('#search-match-list').hidden, true);
-  f.click('#search-match-open');
+  assert.equal(f.$('#workspace').dataset.view, 'map');
+  f.$('#cards .card-main').focus();
+  f.click('#cards .card-main');
   assert.equal(f.$('#detail-title').textContent, '102베이커리');
   f.click('#close-detail');
   f.search('베이커리');
-  assert.equal(f.$('#search-match-name').textContent, '102베이커리');
-  assert.equal(f.$('#search-match-list').textContent, '전체 2곳 목록 보기');
-  f.click('#search-match-list');
-  assert.equal(f.$('#search-match').hidden, true);
-  assert.equal(f.document.activeElement, f.$('#cards .card-main'));
-  f.click('#show-map'); f.click('#saved-only');
-  assert.equal(f.$('#search-match-open').hidden, true);
-  assert.match(f.$('#search-match-empty').textContent, /없어요/);
-  f.click('#reset'); assert.equal(f.$('#search-match').hidden, true);
+  assert.deepEqual(f.order(), ['bakery-0','bakery-1']);
+  f.click('#saved-only');
+  assert.equal(f.$('#cards .card-main'), null);
+  assert.match(f.$('#cards .empty-state').textContent, /없어요/);
+  f.click('#reset');
+  assert.equal(f.records().length, 3);
   assert.deepEqual(f.errors, []); f.dom.window.close();
 }
 
@@ -431,7 +433,7 @@ async function mapSearchTests() {
   assert.equal(initialMap.calls.map.options.maxZoom, 19, 'street details remain available at higher zoom');
   assert.equal(initialMap.$('#workspace').dataset.view, 'map', 'the first visit matches the festival map-and-list view');
   assert.equal(initialMap.$('#show-map').getAttribute('aria-pressed'), 'true');
-  assert.equal(initialMap.$('#results').hidden,true,'the map and list occupy distinct views');
+  assert.equal(initialMap.$('#results').hidden,false,'the list follows the map on entry');
   assert.equal(initialMap.$('#categories'), null, 'the category chip rows are removed');
   assert.equal(initialMap.$('#category').getAttribute('aria-label'), '음식 종류');
   assert.deepEqual([...initialMap.$('#category').options].map(option => option.value), ['', '한식', '중식', '일식', '양식', '분식', '디저트', '기타']);
@@ -447,8 +449,8 @@ async function mapSearchTests() {
   initialMap.document.dispatchEvent(new initialMap.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   assert.equal(initialMap.$('#map-panel').classList.contains('is-expanded'), false, 'Escape restores the original map size');
   assert.ok(initialMap.$('#result-coverage').classList.contains('outing-map-coverage'), 'coverage is visible below the map');
-  assert.equal(initialMap.$('#results').hidden,true);
-  assert.equal(initialMap.records().length,0,'map mode avoids hidden cards');
+  assert.equal(initialMap.$('#results').hidden,false);
+  assert.equal(initialMap.records().length,25,'map mode renders one actual result page');
   assert.equal(initialMap.window.localStorage.getItem(viewKey), null, 'the default view does not create an explicit preference');
   initialMap.click('#show-list');
   assert.equal(initialMap.calls.map.hasLayer(initialTiles), false, 'list view detaches the tile layer');
@@ -486,8 +488,9 @@ async function mapSearchTests() {
   mobileDefault.click('#show-map'); mobileDefault.change('#region', '제주');
   assert.equal(mobileDefault.$('#workspace').dataset.view,'map','an unlocated filter preserves the selected view');
   mobileDefault.click('#result-coverage button');
-  assert.equal(mobileDefault.$('#workspace').dataset.view,'list');
-  assert.equal(mobileDefault.window.localStorage.getItem(viewKey),'list','opening list from coverage persists that choice');
+  assert.equal(mobileDefault.document.activeElement.id, 'results', 'the coverage shortcut focuses the list already under the map');
+  assert.equal(mobileDefault.$('#workspace').dataset.view,'map');
+  assert.equal(mobileDefault.window.localStorage.getItem(viewKey),'map','jumping to the results keeps the map preference');
   mobileDefault.click('#choose-region');
   assert.equal(mobileDefault.document.activeElement.id, 'region', 'the region shortcut focuses the visible joined search control');
   assert.equal(mobileDefault.$('#filter-options').hidden, false, 'the location shortcut reveals the selected region control');
@@ -513,7 +516,7 @@ async function mapSearchTests() {
   await until(() => actual.calls.tileLoads === 1, 'map entry loads the street map');
   assert.equal(actual.calls.maps, 1, 'the first map entry creates the map');
   assert.equal(Number(actual.$('#map').dataset.mappedTotal), dataset.restaurants.filter(coordinates).length, 'only sourced coordinates receive pins, within one map page');
-  assert.equal(actual.$('.result-shown').hidden, true, 'list pagination counts are hidden in map mode');
+  assert.equal(actual.$('.result-shown').hidden, false, 'the combined view announces its visible result count');
   const missingActual = dataset.restaurants.filter(item => !coordinates(item)).length;
   assert.equal(actual.$('.map-caption'), null, 'the map has no obstructing summary caption');
   if (missingActual) assert.ok(actual.$('#result-coverage').textContent.includes('전체 ' + dataset.restaurants.length + '곳'), 'coordinate gaps remain in accessible coverage metadata even when the pin limit applies');
@@ -849,7 +852,7 @@ async function mapSearchTests() {
   permissionFallback.click('#nearby'); await until(() => !permissionFallback.$('#nearby').disabled, 'manual nearby works without the Permissions API');
   assert.equal(permissionFallback.calls.location, 1);
   assert.deepEqual(permissionFallback.order(), ['near', 'far'], 'manual nearby shows only measured distances without the Permissions API');
-  permissionFallback.click('#show-list'); assert.deepEqual(permissionFallback.order(), ['near', 'far', 'unknown']);
+  permissionFallback.click('#nearby'); assert.deepEqual(permissionFallback.order(), ['near', 'far', 'unknown']);
   permissionFallback.dom.window.close();
 
   // The display-count contract is independent of future additions to the live data.
@@ -920,7 +923,7 @@ async function mapSearchTests() {
   mixedMap.search('지도미확인');
   assert.equal(represented(mixedMap),0,'an unlocated venue never receives a substitute pin');
   mixedMap.click('#result-coverage button');
-  assert.equal(mixedMap.$('#workspace').dataset.view,'list');
+  assert.equal(mixedMap.$('#workspace').dataset.view,'map');
   assert.deepEqual(mixedMap.errors,[]); mixedMap.dom.window.close();
 
   const byName = rows => [...rows].sort((a, b) => a.name.localeCompare(b.name, 'ko') || a.id.localeCompare(b.id)).map(row => row.id);

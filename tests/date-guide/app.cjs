@@ -166,11 +166,11 @@ async function harness(t,options = {}) {
     geoRequests,requests,permissionQueries,clipboard,storageWrites,historyWrites,map,mainMap,userMarkers,markers,data};
 }
 
-test('an explicit balanced catalog boots on the map without mounting hidden cards',async t=>{
+test('an explicit balanced catalog boots with the map and first 25 filtered cards',async t=>{
   const h=await harness(t,{published:true,url:'https://ojjuda.kr/date/?sort=balanced'});
   const expected=h.w.OjjudaDateGuide.normalizeCatalog(...FILES.map(file=>h.data[file])).places;
-  assert.ok(expected.length>25);assert.equal(h.cards().length,0);
-  assert.ok(h.$('#outing-list-panel').hidden);
+  assert.ok(expected.length>25);assert.equal(h.cards().length,25);
+  assert.equal(h.$('#outing-list-panel').hidden,false);
   assert.match(h.$('#result-count').textContent,new RegExp(expected.length.toLocaleString('ko-KR')));
   assert.match(h.$('#page-summary').textContent,/1–25곳/);
   assert.equal(h.requests.length,4);assert.equal(h.geoRequests.length,0);assert.equal(h.permissionQueries.length,0);
@@ -257,7 +257,7 @@ test('detail Back and Forward keep the map and filters and a shared detail can r
   const h=await harness(t,{url:'https://ojjuda.kr/date/?sort=balanced&from=together&region='+encodeURIComponent('서울')});
   h.search('초록');
   const list=h.w.location.href, length=h.w.history.length, map=h.mainMap();
-  h.click('#search-match-open');h.click('#search-match-open');
+  h.click('[data-open="cafe-near"]');h.click('[data-open="cafe-near"]');
   assert.equal(h.w.history.length,length+1);
   const traversal=async direction=>{h.w.history[direction]();await h.advance(10);};
   await traversal('back');
@@ -381,11 +381,16 @@ test('nearby from the map opens 25 distance-ranked results from the entire selec
   assert.equal(h.$('#nearby-label').textContent,'내 주변');
   h.click('#nearby-search');await h.settle();
   const ids=ranked.map(record=>record.id);
-  assert.equal(h.geoRequests.length,1);assert.equal(h.$('#results-layout').dataset.view,'list');
+  assert.equal(h.geoRequests.length,1);assert.equal(h.$('#results-layout').dataset.view,'map');
   assert.equal(h.$('#sort').value,'distance');assert.deepEqual(h.cards(),ids.slice(0,25));
   assert.equal(h.$('#page-summary').textContent,'전체 32곳 중 1–25곳 · 25곳씩 보기');
   assert.equal(h.all('.card-distance').length,25);assert.equal(h.$('#region').value,'서울');
-  h.click('#page-next');assert.deepEqual(h.cards(),ids.slice(25));
+  const map=h.mainMap(), fits=map.fits.length, views=map.views.length, pins=h.markers();
+  h.click('#page-next');await h.settle();assert.deepEqual(h.cards(),ids.slice(25));
+  assert.equal(map.fits.length,fits);assert.equal(map.views.length,views);assert.deepEqual(h.markers(),pins);
+  h.click('#list-view');assert.equal(h.$('#map-panel').hidden,true);assert.deepEqual(h.cards(),ids.slice(25));
+  h.click('#map-view');await h.settle();assert.equal(h.$('#map-panel').hidden,false);
+  assert.deepEqual(h.cards(),ids.slice(25));assert.equal(h.$('#nearby-search').getAttribute('aria-pressed'),'true');
   h.click('#nearby-search');await h.settle();assert.equal(h.geoRequests.length,1);
   assert.deepEqual(h.cards(),ids.slice(0,25));assert.match(h.$('#result-count').textContent,/내 주변/);
   h.click('#nearby-search');assert.equal(h.geoRequests.length,1);
@@ -397,9 +402,9 @@ test('nearby from the map opens 25 distance-ranked results from the entire selec
 test('the nearby list reports zero when none of the filtered places have a known coordinate',async t=>{
   const h=await harness(t,{url:'https://ojjuda.kr/date/?sort=balanced'});
   h.search('좌표 없는 카페');await h.locate();
-  assert.equal(h.$('#results-layout').dataset.view,'list');assert.deepEqual(h.cards(),[]);
+  assert.equal(h.$('#results-layout').dataset.view,'map');assert.deepEqual(h.cards(),[]);
   assert.match(h.$('#empty-title').textContent,/위치가 확인된 장소가 없어요/);
-  h.click('#map-view');h.click('#list-view');assert.deepEqual(h.cards(),['unknown']);
+  h.click('#list-view');assert.deepEqual(h.cards(),[]);h.click('#nearby-search');assert.deepEqual(h.cards(),['unknown']);
   assert.equal(h.$('[data-card="unknown"] .card-distance').textContent,'거리 미확인');
 });
 
@@ -494,7 +499,8 @@ test('retry after an expired position requests a fresh position and opens the ne
 
 test('permission revocation clears existing location and invalidates an in-flight refresh',async t=>{
   const h=await harness(t);await h.locate();
-  h.w.OjjudaOutingPosition={hasContext:()=>true};h.click('#map-view');
+  h.w.OjjudaOutingPosition={hasContext:()=>true};h.click('#map-view');h.click('#nearby-search');
+  assert.equal(h.$('#nearby-search').getAttribute('aria-pressed'),'false');
   h.click('#nearby-search');const pending=h.geoRequests.at(-1);assert.equal(h.geoRequests.length,2);
   await h.changePermission('denied');
   assert.equal(pending.signal.aborted,true);assert.equal(h.$('#sort').value,'balanced');assert.equal(h.userMarkers().length,0);assert.equal(h.all('.card-distance').length,0);
@@ -504,7 +510,7 @@ test('permission revocation clears existing location and invalidates an in-fligh
 });
 
 test('a denied refresh deletes a previously valid position without Permissions API support',async t=>{
-  const h=await harness(t,{permissions:false});await h.locate();h.click('#map-view');
+  const h=await harness(t,{permissions:false});await h.locate();h.click('#map-view');h.click('#nearby-search');
   h.click('#nearby-search');await h.failure('denied');
   assert.equal(h.$('#sort').value,'balanced');assert.equal(h.all('.card-distance').length,0);assert.equal(h.userMarkers().length,0);
   h.click('#location-retry');assert.equal(h.geoRequests.at(-1).force,true);await h.success();assert.equal(h.$('#sort').value,'distance');
@@ -543,10 +549,9 @@ test('backgrounding cancels pending work and a cached-page return cannot restore
 test('map search opens the named place and returns focus to either keyboard entry point',async t=>{
   const h=await harness(t,{url:'https://ojjuda.kr/date/?from=together&sort=balanced'});
   h.search('도시 전시관'); await h.settle();
-  assert.equal(h.$('#search-match').hidden,false);
-  assert.equal(h.$('#search-match-name').textContent,'도시 전시관');
-  assert.equal(h.$('#search-match-list').hidden,true);
-  const result=h.$('#search-match-open'), marker=h.markers()[0].getElement();
+  assert.deepEqual(h.cards(),['unique-mid']);
+  assert.equal(h.$('#places-map').dataset.mappedTotal,'1');
+  const result=h.$('#results [data-open="unique-mid"]'), marker=h.markers()[0].getElement();
   result.click(); assert.equal(h.$('#detail').open,true);
   h.$('#detail').close(); await h.advance(10);
   assert.equal(h.w.document.activeElement,result);
@@ -558,11 +563,10 @@ test('map search opens the named place and returns focus to either keyboard entr
     h.$('#detail').close(); await h.advance(10);
     assert.equal(h.w.document.activeElement,marker);
   }
-  h.search('초록'); await h.settle(); assert.equal(h.$('#search-match-list').hidden,false);
-  h.click('#search-match-list'); assert.equal(h.$('#results-layout').dataset.view,'list');
-  assert.equal(h.$('#search-match').hidden,true);
-  h.click('#map-view'); h.search('결과없는장소');
-  assert.equal(h.$('#search-match-empty').hidden,false); assert.equal(h.$('#search-match-open').hidden,true);
-  h.click('#reset'); assert.equal(h.$('#search-match').hidden,true);
+  h.search('초록'); await h.settle(); const filtered=h.cards();assert.ok(filtered.length>1);
+  h.click('#list-view'); assert.equal(h.$('#results-layout').dataset.view,'list');assert.deepEqual(h.cards(),filtered);
+  h.click('#map-view'); h.search('결과없는장소');await h.settle();
+  assert.equal(h.$('#empty').hidden,false);assert.equal(h.$('#places-map').dataset.mappedTotal,'0');
+  h.click('#reset'); assert.equal(h.$('#empty').hidden,true);
   assert.equal(new URL(h.w.location.href).searchParams.get('from'),'together');
 });

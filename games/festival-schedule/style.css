@@ -52,13 +52,6 @@ button .icon, a .icon { pointer-events: none; }
 main.explore { padding-top: 22px; padding-bottom: 28px; }
 
 /* Search matches keep the latest result shortcut beside the existing filters. */
-.search-match { margin: 8px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--doori-panel, rgb(248 247 244 / 88%)); }
-.search-match button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 10px 14px; border: 0; border-radius: 7px; color: var(--ink); background: transparent; font: inherit; font-size: 15px; line-height: 1.5; text-align: left; cursor: pointer; }
-.search-match button:hover, .search-match button:focus-visible { background: #e9ede4; }
-#search-match-name { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
-.search-match-action { flex-shrink: 0; color: var(--green); font-size: 14px; }
-.search-match .search-match-list { border-top: 1px solid var(--line); border-radius: 0 0 7px 7px; color: var(--green); font-size: 14px; }
-#search-match-empty { margin: 0; padding: 12px 14px; color: var(--muted); font-size: 14px; line-height: 1.6; }
 
 /* Search controls stay grouped, with a full-sized second row on phones. */
 .search-bar { display: flex; align-items: center; min-height: 54px; border: 1px solid var(--line); border-radius: 8px; background: var(--doori-panel, rgb(248 247 244 / 88%)); }

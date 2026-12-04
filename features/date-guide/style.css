@@ -470,11 +470,3 @@ main.wrap { padding-top:18px; padding-bottom:max(18px,env(safe-area-inset-bottom
   .category-button { padding-inline:7px; font-size:11px; }
   .place-card { grid-template-columns:84px minmax(0,1fr); gap:10px; padding-inline:10px; }
 }
-
-.search-match { margin: 8px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--doori-panel); }
-.search-match button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 10px 14px; border: 0; border-radius: 7px; background: transparent; color: var(--ink); font-size: 15px; text-align: left; }
-.search-match button:hover, .search-match button:focus-visible { background: #e9ede4; }
-.search-match button span { flex: none; color: var(--green); font-size: 14px; }
-#search-match-list { border-top: 1px solid var(--line); font-size: 14px; }
-.search-match p { margin: 0; padding: 10px 14px; }
-.search-match [hidden], .search-match[hidden] { display: none; }

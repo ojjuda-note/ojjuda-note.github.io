@@ -221,7 +221,7 @@
     if (!memberRecommendations) return;
     const request = ++recommendationLoad;
     recommendationPending = true;
-    renderSearchMatch();
+    if (!state.loading && !state.loadError && !state.visible.length) renderCards();
     cancelRecommendationRequests();
     try {
       const items = [], seen = new Set();
@@ -354,32 +354,11 @@
     const total = state.visible.length;
     const mapped = Number($('map').dataset.mappedTotal || 0);
     const shown = el('span', 'result-shown sr-only', '현재 ' + state.renderedCount + '곳 표시');
-    shown.hidden = state.view !== 'list';
     $('result-count').dataset.total = String(total);
     $('result-count').replaceChildren(document.createTextNode((nearbyOnly ? '내 주변 맛집' : state.savedOnly ? '저장한 맛집' : (state.region || '전국') + ' 인증맛집') + ' '), el('strong', 'outing-result-total', total.toLocaleString('ko-KR')), shown);
     const coverage = $('result-coverage');
     coverage.hidden = state.view !== 'map';
     if (!coverage.hidden) window.OjjudaOutingPins.coverage(coverage, mapped, total, () => $('show-list').click());
-  }
-  function renderSearchMatch() {
-    const preview = $('search-match');
-    preview.hidden = state.loading || state.loadError || state.view !== 'map' || !state.query.trim() || state.query !== $('search').value;
-    if (preview.hidden) return;
-    const first = state.visible[0];
-    const open = $('search-match-open'), list = $('search-match-list');
-    open.hidden = !first;
-    open.dataset.id = first?.id || '';
-    $('search-match-name').textContent = first?.name || '';
-    const empty = $('search-match-empty');
-    empty.hidden = !!first;
-    if (!first) {
-      const includeRecommendations = memberRecommendations && (!state.guide || state.guide === 'recommended');
-      empty.textContent = includeRecommendations && recommendationPending ? '회원 추천맛집을 확인하고 있어요.'
-        : includeRecommendations && !$('recommendations-error').hidden ? '추천맛집 연결을 확인해 주세요.'
-        : '검색 조건에 맞는 맛집이 없어요.';
-    }
-    list.hidden = state.visible.length < 2;
-    if (!list.hidden) list.textContent = '전체 ' + state.visible.length + '곳 목록 보기';
   }
   function renderCards() {
     const container = $('cards');
@@ -387,10 +366,20 @@
     state.renderedCount = 0;
     const pageCount = Math.ceil(state.visible.length / LIST_PAGE_SIZE);
     listPage = Math.min(listPage, Math.max(0, pageCount - 1));
-    $('list-pages').hidden = state.view !== 'list' || pageCount <= 1;
-    if (state.view !== 'list') { updateResultCount(); return; }
+    $('list-pages').hidden = pageCount <= 1;
     if (!state.visible.length) {
-      const empty = el('div', 'empty-state'); empty.append(el('div', 'empty-symbol', '⌕'), el('h2', '', nearbyOnly ? '거리를 확인할 수 있는 맛집이 없어요' : state.savedOnly ? '저장한 맛집이 없어요' : '조건에 맞는 맛집이 없어요'), el('p', '', nearbyOnly ? '다른 조건이나 전체 맛집 목록을 확인해 주세요.' : state.savedOnly ? '가게의 책갈피를 눌러 모아보세요.' : '다른 음식 종류나 지역으로 찾아보세요.'));
+      const includeMemberResults = memberRecommendations && (!state.guide || state.guide === 'recommended');
+      let title = nearbyOnly ? '거리를 확인할 수 있는 맛집이 없어요' : state.savedOnly ? '저장한 맛집이 없어요' : '조건에 맞는 맛집이 없어요';
+      let message = nearbyOnly ? '다른 조건이나 전체 맛집 목록을 확인해 주세요.' : state.savedOnly ? '가게의 책갈피를 눌러 모아보세요.' : '다른 음식 종류나 지역으로 찾아보세요.';
+      if (includeMemberResults && recommendationPending) {
+        title = '회원 추천맛집을 확인하고 있어요.';
+        message = '';
+      } else if (includeMemberResults && !$('recommendations-error').hidden) {
+        message = '추천맛집 연결을 확인해 주세요.';
+      }
+      const empty = el('div', 'empty-state');
+      empty.append(el('h2', '', title));
+      if (message) empty.append(el('p', '', message));
       const reset = el('button', '', '필터 초기화'); reset.type = 'button'; reset.addEventListener('click', resetFilters); empty.append(reset); container.append(empty); updateResultCount(); return;
     }
     const fragment = document.createDocumentFragment();
@@ -464,7 +453,7 @@
       else message = '내 위치와의 직선거리를 함께 표시해요.';
       setLocationStatus(message, false, true);
     }
-    syncPressed(); renderSearchMatch(); renderCollections(); renderCards(); syncMap(fit);
+    syncPressed(); renderCollections(); renderCards(); syncMap(fit);
     if (state.sortBusy) void finishPopularitySort(request, [...state.visible], fit);
   }
   function mapIsVisible() { return state.view === 'map'; }
@@ -607,20 +596,13 @@
     }
     $('close-detail').focus({ preventScroll: true });
   }
-  function setView(view, persist = false, showNearby = false) {
+  function setView(view, persist = false) {
     if (persist) nearbyListPending = false;
-    const changed = state.view !== view;
-    const refilter = nearbyOnly || showNearby;
-    nearbyOnly = showNearby;
     state.view = view; $('workspace').dataset.view = view;
-    $('results').hidden = view !== 'list';
     $('location-list').hidden = $('choose-region').hidden || view === 'list';
-    renderSearchMatch();
     if (view === 'list') backgroundLayer?.hide();
     $('show-map').setAttribute('aria-pressed', String(view === 'map')); $('show-list').setAttribute('aria-pressed', String(view === 'list'));
     if (persist) { try { localStorage.setItem(VIEW_KEY, view); } catch {} }
-    if (refilter) { render(true); return; }
-    if (changed && !state.loading && !state.loadError) renderCards();
     updateResultCount();
     if (view === 'map' && !state.loading && !state.loadError) syncMap(true);
   }
@@ -1094,12 +1076,14 @@
     nearbyListPending = false;
     state.sort = 'distance';
     listPage = 0;
-    setView('list', true, true);
-    $('show-list').focus({preventScroll:true});
+    nearbyOnly = true;
+    render(true);
+    $('nearby').focus({preventScroll:true});
   }
   function requestLocation({centerMap = false, interactive = true, openList = false} = {}) {
     if (openList && nearbyOnly && listPage === 0) {
-      setView('list', true);
+      nearbyOnly = false;
+      render(true);
       return;
     }
     nearbyListPending = openList;
@@ -1228,11 +1212,6 @@
     ratingEpoch++; sortRequest++;
     recommendationLoad++; cancelRecommendationRequests();
     state.recommended = []; state.restaurants = state.certified;
-    if (memberRecommendations) {
-      $('search-match').hidden = true;
-      $('search-match-name').textContent = '';
-      $('search-match-open').dataset.id = '';
-    }
     document.querySelectorAll('[data-kind="recommended"]').forEach(node => node.remove());
     if (memberRecommendations) placePins?.update(state.visible.filter(item => !item.recommendationId));
     ratingRequests.forEach(pending => { clearTimeout(pending.timer); pending.reject(new Error('화면을 닫았어요.')); });
@@ -1262,21 +1241,14 @@
       } catch { /* The canonical top-level link remains available if messaging fails. */ }
     });
   }
-  document.querySelector('.skip-link').addEventListener('click', () => setView('list', true));
   $('search-form').addEventListener('submit', event => { event.preventDefault(); clearTimeout(searchTimer); state.query = $('search').value; render(true); });
   const search = $('search');
   const queueSearch = event => {
     clearTimeout(searchTimer);
-    if (search.value !== state.query) $('search-match').hidden = true;
     if (!event.isComposing) searchTimer = setTimeout(() => { state.query = search.value; render(true); }, 130);
   };
   search.addEventListener('input', queueSearch);
   search.addEventListener('compositionend', queueSearch);
-  $('search-match-open').addEventListener('click', event => selectRestaurant(event.currentTarget.dataset.id, true));
-  $('search-match-list').addEventListener('click', () => {
-    setView('list', true);
-    $('cards').querySelector('.card-main')?.focus();
-  });
   $('region').addEventListener('change', () => { state.region = $('region').value; render(true); });
   $('sort-order').addEventListener('change', () => {
     const sort = $('sort-order').value;

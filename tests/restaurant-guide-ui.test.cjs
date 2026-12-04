@@ -49,7 +49,7 @@ async function assertMapListLayout(page, width) {
   // Keep the geometry assertions below, but measure only after the map has a canvas.
   await page.waitForFunction(expected => innerWidth === expected && document.querySelector('#map').getBoundingClientRect().height > 0, width);
   assert.equal(await page.locator('#map-panel').isVisible(), true, 'the map remains visible at ' + width);
-  assert.equal(await page.locator('#results').isVisible(), false, 'map mode has no second list at ' + width);
+  assert.equal(await page.locator('#results').isVisible(), true, 'the filtered list is visible below the map at ' + width);
   await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth + 1);
   const layout = await page.evaluate(() => {
     const rect = selector => { const value = document.querySelector(selector).getBoundingClientRect(); return { left: value.left, right: value.right, top: value.top, bottom: value.bottom, width: value.width, height: value.height }; };
@@ -62,6 +62,7 @@ async function assertMapListLayout(page, width) {
       filtersFolded: document.querySelector('#filter-options').hidden
     };
   });
+  assert.ok(layout.list.top >= layout.map.bottom - 1 && Math.abs(layout.list.left - layout.map.left) < 2, 'map and list form one column at ' + width);
   assert.ok(layout.scrollWidth <= width + 1, 'no horizontal page overflow at ' + width);
   layout.controls.forEach(control => assert.ok(control.width > 0 && control.left >= -1 && control.right <= width + 1, control.selector + ' fits within the ' + width + 'px viewport'));
   assert.deepEqual(layout.categoryOptions, ['', '한식', '중식', '일식', '양식', '분식', '디저트', '기타']);
@@ -202,7 +203,7 @@ async function fixture(browser, options = {}) {
     assert.equal(await firstMap.page.locator('#workspace').getAttribute('data-view'), 'map', 'an unconfigured first visit opens the map');
     assert.equal(await firstMap.page.evaluate(key => localStorage.getItem(key), viewKey), null, 'the automatic default is not saved as a user preference');
     assert.equal(await mappedCount(firstMap.page), 2, 'the initial map contains only known locations');
-    assert.equal(await firstMap.page.locator('#results').isVisible(), false);
+    assert.equal(await firstMap.page.locator('#results').isVisible(), true);
     await firstMap.page.locator('#show-list').click();
     assert.deepEqual(await visibleIds(firstMap.page), ids(layoutRows), 'the list includes the restaurant without coordinates');
     await firstMap.page.locator('#show-map').click();
@@ -291,7 +292,7 @@ async function fixture(browser, options = {}) {
     await page.waitForFunction(() => !!document.querySelector('.leaflet-tile-loaded'));
     assert.ok(regular.network.tiles > 0);
     assert.equal(await mappedCount(page), dataset.restaurants.filter(hasCoordinates).length);
-    assert.equal(await page.locator('.result-shown').isVisible(), false, 'list-only counts do not compete with map coverage');
+    assert.equal(await page.locator('.result-shown').textContent(), '현재 25곳 표시', 'map and list share one result count');
     const missingActual = dataset.restaurants.filter(item => !hasCoordinates(item)).length;
     assert.equal(await page.locator('.map-caption').count(), 0, 'the map has no obstructing summary caption');
     if (missingActual) assert.equal(await page.locator('#result-coverage button').isVisible(),true,'unlocated results remain available in the list');
@@ -712,11 +713,16 @@ async function fixture(browser, options = {}) {
     await performance.page.locator('#nearby').click();
     await performance.page.locator('#results').waitFor();
     assert.equal(await performance.page.locator('#list-page-number').textContent(), '1 / 32');
+    assert.equal(await performance.page.locator('#map-panel').isVisible(), true);
     assert.deepEqual(await performance.page.locator('.restaurant-card').evaluateAll(cards => cards.map(card => card.dataset.restaurantId)), many.slice(0,25).map(row => row.id));
+    await performance.page.locator('#load-more').click();
+    assert.equal(await performance.page.locator('.restaurant-card').first().getAttribute('data-restaurant-id'), 'many-25');
+    assert.equal(await mappedCount(performance.page), 800, 'list pagination leaves all matching map locations available');
+    await performance.page.locator('#list-previous').click();
     await performance.page.locator('#nearby').click();
     assert.equal(await performance.page.locator('#nearby').getAttribute('aria-pressed'), 'false');
     await performance.page.locator('#show-map').click();
-    assert.equal(await performance.page.locator('#results').isVisible(), false);
+    assert.equal(await performance.page.locator('#results').isVisible(), true);
     const group=performance.page.locator('.outing-place-pin').filter({has:performance.page.locator('[data-map-count]:not([data-map-count="1"])')}).first();
     await group.click();
     const choices=performance.page.locator('.outing-pin-choices');
@@ -747,7 +753,7 @@ async function fixture(browser, options = {}) {
     assert.equal(await mappedCount(mixedMap.page),305,'all 305 located records are mapped regardless of list pagination');
     assert.equal(await mixedMap.page.locator('.map-caption').count(),0);
     await mixedMap.page.setViewportSize({width:320,height:844});
-    assert.equal(await mixedMap.page.locator('#results').isVisible(),false);
+    assert.equal(await mixedMap.page.locator('#results').isVisible(),true);
     assert.equal(await mixedMap.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     await mixedMap.page.locator('#show-list').click(); await mixedMap.page.locator('#search').fill('지도미확인');
     await mixedMap.page.locator('#search').press('Enter'); await waitForTotal(mixedMap.page,7);

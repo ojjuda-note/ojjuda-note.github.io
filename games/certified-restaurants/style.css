@@ -49,13 +49,6 @@ svg { display: block; flex-shrink: 0; }
 
 /* Search remains one form, with the region and cuisine together on small screens. */
 .search-area { margin: 0 0 18px; }
-.search-match { margin: 12px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
-.search-match button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-width: 0; min-height: 44px; padding: 12px 14px; border: 0; border-radius: inherit; color: var(--ink); background: transparent; font: inherit; font-size: 14px; line-height: 1.6; text-align: left; cursor: pointer; }
-.search-match button:hover, .search-match button:focus-visible { background: var(--light); }
-#search-match-name { min-width: 0; font-weight: 500; overflow-wrap: anywhere; word-break: keep-all; }
-.search-match-action { flex: none; color: var(--green); font-size: 12px; white-space: nowrap; }
-.search-match .search-match-list { border-top: 1px solid var(--line); border-radius: 0 0 7px 7px; color: var(--green); font-size: 13px; }
-#search-match-empty { margin: 0; padding: 12px 14px; color: var(--muted); font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
 .search-bar { display: flex; align-items: center; min-height: 56px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
 .search-bar:focus-within { border-color: #64745a; }
 .search-input { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; padding: 0 16px; }

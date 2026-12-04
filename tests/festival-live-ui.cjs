@@ -229,8 +229,13 @@ async function verifyCard(page, id, name) {
     }, { timeout: 60000 });
     const festivalFrame = arcade.frameLocator('.festival-schedule-dialog[open] iframe');
     assert.equal(await festivalFrame.locator('#map-panel').isVisible(), true);
-    assert.equal(await festivalFrame.locator('[data-event-card]').count(), 0);
+    const count = Number((await festivalFrame.locator('#result-count').innerText()).replaceAll(',',''));
+    assert.equal(await festivalFrame.locator('[data-event-card]').count(), Math.min(count,25));
+    const mapBox = await festivalFrame.locator('#map-panel').boundingBox();
+    const cardsBox = await festivalFrame.locator('#event-list').boundingBox();
+    assert.ok(cardsBox.y >= mapBox.y + mapBox.height - 1, 'event cards follow the entire map');
     await festivalFrame.locator('#view-list').click();
+    assert.equal(await festivalFrame.locator('#map-panel').isVisible(), false);
     const arcadeCount = await festivalFrame.locator('[data-event-card]').count();
     assert(arcadeCount > 0, 'Arcade iframe did not render event cards');
     await festivalFrame.locator('#filter-toggle').click();
