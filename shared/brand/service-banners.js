@@ -20,10 +20,10 @@
     },
     focus: {
       name: '포커스', caption: 'APK 다운로드',
-      href: 'https://github.com/ojjuda-note/ojjuda-note.github.io/releases/download/focus-v0.16.9/OjjudaFocus-Studio-0.16.9.apk',
+      href: 'https://github.com/ojjuda-note/ojjuda-note.github.io/releases/download/focus-v0.16.11/OjjudaFocus-Studio-0.16.11.apk',
       image: '/features/lifetime/focus.webp', width: 260, height: 260,
       label: '포커스, 안드로이드 카메라 앱 APK 다운로드',
-      download: 'OjjudaFocus-Studio-0.16.9.apk'
+      download: 'OjjudaFocus-Studio-0.16.11.apk'
     }
   };
 
