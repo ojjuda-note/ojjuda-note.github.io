@@ -99,7 +99,7 @@ async function screen({url = '/games/drinking/?mode=multi', actor = 'member-a', 
         for (const listener of accessListeners) listener(identityError);
         throw identityError;
       }
-      return {userId: currentActor, age: 25};
+      return {userId: currentActor, age: 25, adultEligible: true};
     }
   };
   if (prepare) prepare(w);

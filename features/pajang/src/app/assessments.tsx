@@ -135,7 +135,7 @@ function Questionnaire({test,person,previous,startWithQuestions=false,onSaved,on
     <div className="assessment-meta"><span>{required.length}문항</span><span>약 {Math.max(2,Math.ceil(required.length/7))}분</span><span>결과는 나만 보기로 저장</span></div>
     {instructions&&<p className="assessment-instructions">{instructions}</p>}
     {test.clinical&&<p className="assessment-private-note">지금의 마음 상태를 살펴보는 검사예요. 전문가의 진단을 대신하지 않아요. 답변과 결과는 본인만 볼 수 있고, 사람을 추천할 때도 사용하지 않아요.</p>}
-    {test.adult&&<p className="assessment-private-note">만 19세 이상 성인이 서로 동의한 관계에서의 취향을 살펴보는 검사예요. 구체적인 성인 취향 문항이 포함돼요. 결과는 행동에 대한 동의나 권유를 뜻하지 않아요.</p>}
+    {test.adult&&<p className="assessment-private-note">서로 동의한 성인 사이의 관계 취향을 살펴보는 검사예요. 구체적인 성인 취향 문항이 포함돼요. 결과는 행동에 대한 동의나 권유를 뜻하지 않아요.</p>}
     {requiresConsent&&<label className="checkrow assessment-consent"><input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)}/><span>선택한 검사 답변과 결과{test.clinical?"(건강정보)":test.sensitiveLabel?"("+test.sensitiveLabel+")":""}를 내 결과 확인을 위해 저장하는 데 동의해요. 삭제하거나 회원탈퇴할 때 지워지며, 동의하지 않아도 다른 파장 기능을 이용할 수 있어요.</span></label>}
     <button type="button" className="primary" disabled={busy||test.enabled===false||requiresConsent&&!consent} onClick={()=>{setError("");setStep(0);}}>검사 시작</button>
     {canSelectType&&<div className="assessment-type-select">

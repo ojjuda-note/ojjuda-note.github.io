@@ -5,7 +5,7 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'photo-community-')),photo=path.j
 fs.copyFileSync(path.join(root,JSON.parse(html.match(/const PHOTOS=(\[[^\n]+\]);/)[1])[0].img.slice(1)),photo);
 const mock=`<script>
 const actor=new URL(location.href).searchParams.get('actor')||'one';
-window.ojjudaSupabase={auth:{getUser:async()=>({data:{user:{id:actor}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:async name=>({data:name==='get_my_member_identity'?{age:19,locked:true}:false}),
+window.ojjudaSupabase={auth:{getUser:async()=>({data:{user:{id:actor}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:async name=>({data:name==='get_my_member_identity'?{age:19,adult_eligible:true,locked:true}:false}),
 storage:{from:()=>({createSignedUrl:async()=>({data:{signedUrl:'/photo.jpg'}})})},
 from:()=>{const filters=[];const q={select(){return q},neq(k,v){filters.push(r=>r[k]!==v);return q},eq(k,v){filters.push(r=>r[k]===v);return q},order(){return q},limit(){return q},then(resolve,reject){return Promise.resolve({data:[{id:'public-photo',owner:'uploader',nick:'사진 올린 친구',image_path:'crop.jpg',full_path:'full.jpg',visibility:'public',status:'approved',mask_rle:'30000,60000,30000',level:1,plays:0,clears:0},{id:'pending-photo',owner:'uploader',visibility:'public',status:'pending'}].filter(r=>r.status==='approved'||r.owner===actor).filter(r=>filters.every(f=>f(r))),error:null}).then(resolve,reject)}};return q;}};
 </script>`;

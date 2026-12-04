@@ -31,14 +31,14 @@ function fixture(t, rpc, getUser = async () => ({data:{user:adult}})) {
 }
 
 test('registered youth denied by the server cannot warm or mount Pajang member content',async t=>{
-  const app=fixture(t,async () => ({error:{code:'42501',message:'파장은 만 19세 이상 회원만 이용할 수 있어요.'}}));
+  const app=fixture(t,async () => ({error:{code:'42501',message:'파장은 성인 회원만 이용할 수 있어요.'}}));
   let warmed=0,rendered=0;
   assert.equal(await app.requireMember('state',()=>warmed++,()=>rendered++),undefined);
   assert.equal(await app.verified(),false);
   assert.equal(warmed,0);
   assert.equal(rendered,0);
   assert.equal(app.w.document.querySelector('#station').hidden,true);
-  assert.match(app.w.document.querySelector('#gate').textContent,/19세/);
+  assert.match(app.w.document.querySelector('#gate').textContent,/19세가 되는 해의 1월 1일/);
 });
 
 test('account and database permission failures do not falsely classify adults as underage',async t=>{

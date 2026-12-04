@@ -1,4 +1,4 @@
-import {client} from './member.mjs?v=20261202-access-recheck1';
+import {client} from './member.mjs?v=20261205-member-age1';
 import '../../note/notifications.js?v=20261201-notification-apps1';
 import '../wallet/ju-charge.js?v=20261204-agit-menu2';
 

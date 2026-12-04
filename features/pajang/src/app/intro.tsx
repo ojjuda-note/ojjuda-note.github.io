@@ -193,7 +193,7 @@ export function IntroFeed({station,active,revision,onToast,onPeople,onProfile,on
           })
           .catch(cause=>setError(message(cause,"더 불러오지 못했어요.")));}}>
       더 보기<I n="chevron" s={16}/></button>}
-    <p className="balance-foot">만 19세 이상 파장 회원만 볼 수 있어요. 자기소개는 언제든 고치거나 지울 수 있어요.</p>
+    <p className="balance-foot">파장 회원만 볼 수 있어요. 자기소개는 언제든 고치거나 지울 수 있어요.</p>
   </section>;
 }
 

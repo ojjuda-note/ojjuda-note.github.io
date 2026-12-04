@@ -489,7 +489,7 @@ test('age-restricted directory and invitation preview explain why joining is dis
   if(a==='home')return {data:{rooms:[],directory:[{id:other,name:'성인 모임',member_count:3,age_policy:'adults',age_eligible:false,age_note:'연령 조건이 맞지 않아요.'}],invitations:[]}};
   if(a==='preview_link')return {data:{room_id:other,group_name:'성인 모임',member:false,age_policy:'adults',age_eligible:false,age_note:'연령 조건이 맞지 않아요.'}};
  }});try{
-  await tick();const d=f.w.document;assert.equal(d.querySelector('[data-request]').disabled,true);assert.equal(d.querySelector('#directory .age-tag').textContent,'만 19세 이상');
+  await tick();const d=f.w.document;assert.equal(d.querySelector('[data-request]').disabled,true);assert.equal(d.querySelector('#directory .age-tag').textContent,'성인 전용');
   assert.equal(d.querySelector('[data-accept-link]').disabled,true);d.querySelector('[data-accept-link]').click();await tick();assert.equal(f.calls.some(([a])=>a==='accept_link'),false);
  }finally{f.dom.window.close();}
 });
@@ -509,7 +509,7 @@ test('owners can edit the age policy along with group settings',async()=>{
 
 
 test('age badges use four explicit color keys and keep readable labels with safe fallbacks',async()=>{
- const rows=[['all','연령 제한 없음'],['adults','만 19세 이상'],['minors','만 14~18세'],['range','만 20~29세'],['adults" onclick="alert(1)','연령 제한 없음']].map(([age_policy,label],i)=>({id:'30000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),name:label,member_count:1,age_policy,min_age:20,max_age:29}));
+ const rows=[['all','연령 제한 없음'],['adults','성인 전용'],['minors','청소년 전용'],['range','만 20~29세'],['adults" onclick="alert(1)','연령 제한 없음']].map(([age_policy,label],i)=>({id:'30000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),name:label,member_count:1,age_policy,min_age:20,max_age:29}));
  const f=fixture({respond:a=>a==='home'?{data:{rooms:[],directory:rows,invitations:[]}}:undefined});try{
   await tick();const badges=[...f.w.document.querySelectorAll('#directory .age-tag')];
   assert.deepEqual(badges.map(b=>b.dataset.agePolicy),['all','adults','minors','range','all']);

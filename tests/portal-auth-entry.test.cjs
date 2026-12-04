@@ -199,10 +199,10 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     const minimumAge = destination === 'pajang' ? 19 : 14;
     const app = setup(`?auth=login&next=${destination}`); await app.flush();
     app.element('signup-tab').listeners.click();
-    assert.equal(app.element('age-check-text').textContent, `만 ${minimumAge}세 이상입니다.`);
+    assert.equal(app.element('age-check-text').textContent, (minimumAge===19 ? '올해 만 19세가 되거나 그보다 나이가 많습니다.' : `만 ${minimumAge}세 이상입니다.`));
     assert.equal(app.element('[data-identity-prefix]').dataset.pajangSignup, String(destination === 'pajang'));
     app.fill(); app.element('age-check').checked = false; await app.submit();
-    assert.equal(app.element('auth-feedback').textContent, `만 ${minimumAge}세 이상인지 확인해 주세요.`);
+    assert.equal(app.element('auth-feedback').textContent, (minimumAge===19 ? '올해 만 19세가 되거나 그보다 나이가 많은지 확인해 주세요.' : `만 ${minimumAge}세 이상인지 확인해 주세요.`));
     assert.equal(app.focused, 'age-check'); assert.equal(app.signups.length, 0);
     app.element('age-check').checked = true;
     app.element('signup-birth').value = String(Number(identity.todayKorea().slice(0, 4)) - 18).slice(2) + '0101';
@@ -212,7 +212,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
       assert.match(app.element('auth-feedback').textContent, /만 19세/);
       assert.equal(app.focused, 'signup-birth');
       app.element('login-tab').listeners.click(); app.element('signup-tab').listeners.click();
-      assert.equal(app.element('age-check-text').textContent, '만 19세 이상입니다.');
+      assert.equal(app.element('age-check-text').textContent, '올해 만 19세가 되거나 그보다 나이가 많습니다.');
       app.fill(); await app.submit(); assert.equal(app.signups.length, 1);
     } else assert.equal(app.signups.length, 1, 'other services retain their existing age boundary');
   }
@@ -222,7 +222,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     await closeDialog(ageSwitch);
     ageSwitch.element(`destination-${destination}`).listeners.click({preventDefault(){}});
     ageSwitch.element('signup-tab').listeners.click();
-    assert.equal(ageSwitch.element('age-check-text').textContent, `만 ${age}세 이상입니다.`);
+    assert.equal(ageSwitch.element('age-check-text').textContent, (age===19 ? '올해 만 19세가 되거나 그보다 나이가 많습니다.' : `만 ${age}세 이상입니다.`));
     assert.equal(ageSwitch.element('age-check').checked, false, 'a changed age statement needs a fresh check');
     assert.equal(ageSwitch.element('[data-identity-prefix]').dataset.pajangSignup, String(age === 19));
   }

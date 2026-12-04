@@ -8,7 +8,7 @@
   const page = document.getElementById('access-page');
   const titles = {login:'오쭈다에 로그인한 뒤 이 화면으로 돌아와 주세요.',
     identity:'내 정보에서 생년월일을 등록한 뒤 다시 확인해 주세요.',
-    underage:'이 페이지는 만 19세부터 이용할 수 있어요.',
+    underage:window.OjjudaMatgoAccess?.eligibilityNotice || '성인 회원만 이용할 수 있어요.',
     unavailable:'회원 정보를 확인할 수 없어요. 연결 상태를 확인한 뒤 다시 시도해 주세요.'};
   let access, ready, approvedUser, authenticatedUser, exposed = false, running = false;
   let checkId = 0, timer, lastTitle, checking = false, failedModule = false, failures = 0;
@@ -135,7 +135,7 @@
       if (ticket !== checkId) return;
       const identity = await access.check();
       if (ticket !== checkId || document.hidden || !navigator.onLine) return;
-      if (!identity?.userId || !Number.isInteger(identity.age) || identity.age < 19 ||
+      if (!identity?.userId || identity.adultEligible !== true ||
           (authenticatedUser !== undefined && authenticatedUser !== identity.userId)) throw Error('identity_mismatch');
       if (approvedUser && approvedUser !== identity.userId) { invalidate('pending');return; }
       authenticatedUser = approvedUser = identity.userId;

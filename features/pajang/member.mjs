@@ -1,3 +1,4 @@
+const ageNotice='한국시간 기준으로 만 19세가 되는 해의 1월 1일부터 파장을 이용할 수 있어요.';
 let verifiedUser;
 export async function sameMember(db) {
   const expected=verifiedUser;
@@ -128,7 +129,7 @@ export async function requireMember(action='entry',onSession,onResult) {
     const db=await client();
     const session=accountData(await db.auth.getSession())?.session;
     if(!session?.user||session.user.is_anonymous){
-      showGate('만 19세 이상 회원만 이용할 수 있어요. 로그인해 주세요.',true);return;
+      showGate(ageNotice+' 로그인해 주세요.',true);return;
     }
     const expected=session.user.id;
     if(typeof action==='function')action=action(expected);
@@ -214,8 +215,8 @@ export async function requireMember(action='entry',onSession,onResult) {
     if(changed)return;
     return result.data;
   }catch(e){
-    if(e.code==='42501' && e.message==='파장은 만 19세 이상 회원만 이용할 수 있어요.'){
-      showGate('파장은 만 19세 이상 회원만 이용할 수 있어요.');
+    if(e.code==='42501' && ['파장은 성인 회원만 이용할 수 있어요.','파장은 만 19세 이상 회원만 이용할 수 있어요.'].includes(e.message)){
+      showGate(ageNotice);
     }else if((e.code==='42501' && ['sign_in_required','회원 로그인이 필요해요.'].includes(e.message)) || ['PGRST301','PGRST303'].includes(e.code)){
       showGate('로그인 정보를 다시 확인해 주세요.',true);
     }else{

@@ -117,14 +117,14 @@
       overlay.classList.add('mp-entry-host');overlay.dataset.mpActive='true';
       overlay.setAttribute('role', 'dialog');
       overlay.setAttribute('aria-modal', 'true');
-      overlay.setAttribute('aria-label', '막고 · 만 19세 이상');
+      overlay.setAttribute('aria-label', '막고 · 성인 회원 전용');
       const phone=matchMedia('(max-width:600px),(pointer:coarse)').matches;
       overlay.style.cssText = 'position:fixed;inset:var(--app-viewport-top,0px) 0 auto;z-index:99999;background:#1c1730;display:flex;flex-direction:column;box-sizing:border-box;height:var(--app-viewport-height,100dvh);padding-top:var(--app-safe-top,env(safe-area-inset-top,0px));padding-bottom:max(var(--app-safe-bottom,env(safe-area-inset-bottom,0px)),'+(phone?'24px':'0px')+')';
       const bar = document.createElement('div');
       bar.id='matgo-loading-bar';
       bar.style.cssText = 'position:absolute;right:8px;top:calc(4px + env(safe-area-inset-top,0px));z-index:1;color:#fff';
       const label = document.createElement('span');
-      label.textContent = '🎴 막고 · 만 19세 이상';
+      label.textContent = '🎴 막고 · 성인 회원 전용';
       label.style.fontSize = '13px';
       const close = document.createElement('button');
       close.type = 'button';
@@ -135,7 +135,7 @@
       bar.append(close);
       frame = document.createElement('iframe');
       // Reopening must fetch current HTML; round rules still come from the server.
-      const params = new URLSearchParams({ v: '20261204-makgo-name1', open: String(Date.now()) });
+      const params = new URLSearchParams({ v: '20261205-adult-year1', open: String(Date.now()) });
       if(/^[A-Fa-f0-9]{8}$/.test(options.inviteCode||''))params.set('friend_code',options.inviteCode);
       if (/^[0-9a-f-]{36}$/i.test(options.roomId || '')) params.set('room_id', options.roomId);
       if (/^[0-9]+$/.test(String(options.roomNo || ''))) params.set('room_no', options.roomNo);

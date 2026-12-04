@@ -486,6 +486,6 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
     {meta?.next!=null&&<button className="secondary history-more" disabled={pending}
       onClick={()=>more.current(meta.next??0)}>
       더 보기<I n="chevron" s={16}/></button>}
-    <p className="balance-foot">만 19세 이상 파장 회원만 볼 수 있어요. 오전·오후에 가치관·심리와 기존 질문이 하나씩 열려요.</p>
+    <p className="balance-foot">파장 회원만 볼 수 있어요. 오전·오후에 가치관·심리와 기존 질문이 하나씩 열려요.</p>
   </section>;
 }

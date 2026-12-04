@@ -42,7 +42,7 @@ async function until(test, message, timeout = 2600) {
         getUser: async () => authError ? { error: { name: 'AuthRetryableFetchError', status: 0 } } : { data: { user: w.D.user } },
         onAuthStateChange: cb => { callback = cb; return { data: { subscription: { unsubscribe() {} } } }; }
       },
-      rpc: async () => { reads++; return identityError ? { error: { message: 'offline' } } : { data: { age, locked: true } }; }
+      rpc: async () => { reads++; return identityError ? { error: { message: 'offline' } } : { data: { age, adult_eligible: age >= 19, locked: true } }; }
     });
     const adultGames = ['matgo','photo_ttang'];
     w.eval(world.slice(start, end));
@@ -90,7 +90,7 @@ async function until(test, message, timeout = 2600) {
         const buttons = [...panel.querySelectorAll('.gbtn')].filter(button => buttonId(button) === id);
         assert.equal(buttons.length, 1, id + ' has exactly one menu entry');
         assert.ok(section.contains(buttons[0]), id + ' belongs only to the adult section');
-        assert.match(buttons[0].getAttribute('aria-label'), /만 19세 이상/);
+        assert.match(buttons[0].getAttribute('aria-label'), /성인 회원 전용/);
       }
     };
     assert.deepEqual(['matgo', ...Object.entries(w._r).filter(([, game]) => game.age >= 19).map(([id]) => id)].sort(), [...adultGames].sort(), 'the adult section covers the ranked 19+ game catalog');

@@ -13,7 +13,7 @@ const host=document.createElement('section');host.id='arcade-test';host.innerHTM
 host.addEventListener('click',e=>{const b=e.target.closest('[data-act="game-open"]');if(b)Ln['game-open'](b.dataset)});
 `+world.slice(world.indexOf('</script>',boot));
 world=world.replace('</head>',`<script>
-window.fixtureAge=19;window.fixtureClient={auth:{getUser:async()=>({data:{user:{id:'adult-member'}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:async name=>({data:name==='get_my_member_identity'?{age:fixtureAge,locked:true}:[]}),from:()=>{const q={select:()=>q,eq:()=>q,order:()=>q,limit:()=>q,then:resolve=>Promise.resolve({data:[],error:null}).then(resolve)};return q;}};
+window.fixtureAge=19;window.fixtureClient={auth:{getUser:async()=>({data:{user:{id:'adult-member'}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:async name=>({data:name==='get_my_member_identity'?{age:fixtureAge,adult_eligible:fixtureAge>=19,locked:true}:[]}),from:()=>{const q={select:()=>q,eq:()=>q,order:()=>q,limit:()=>q,then:resolve=>Promise.resolve({data:[],error:null}).then(resolve)};return q;}};
 </script><script src="/games/matgo/matgo-access.js"></script><script src="/games/photo-ttang/photo-ttang-access.js"></script><script src="/games/ttang/ttang-bridge.js"></script><script src="/shared/games/puzzle-record-queue.js"></script><script src="/games/photo-ttang/photo-ttang-ranking.js"></script><script src="/games/photo-ttang/photo-ttang-bridge.js"></script></head>`);
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,args:['--no-sandbox']});
@@ -26,18 +26,18 @@ window.fixtureAge=19;window.fixtureClient={auth:{getUser:async()=>({data:{user:{
   });
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:8878/fixture');
   const solo=page.locator('#arcade-test [data-arcade-games="solo"]'),multi=page.locator('#arcade-test [data-arcade-games="multi"]'),adult=page.locator('#arcade-test [data-arcade-games="adult"]');
-  assert.equal(await adult.getByRole('button',{name:'포토땅따먹기 · 만 19세 이상',exact:true}).count(),1);
+  assert.equal(await adult.getByRole('button',{name:'포토땅따먹기 · 성인 회원 전용',exact:true}).count(),1);
   assert.equal(await solo.locator('[data-v=photo_ttang]').count(),0,'the photo game appears only in the adult section');
   assert.equal(await solo.getByRole('button',{name:'월드땅따먹기',exact:true}).count(),0);
   assert.equal(await multi.getByRole('button',{name:/^월드땅따먹기/}).count(),1);
-  assert.equal(await multi.getByRole('button',{name:'포토땅따먹기 · 만 19세 이상',exact:true}).count(),0);
+  assert.equal(await multi.getByRole('button',{name:'포토땅따먹기 · 성인 회원 전용',exact:true}).count(),0);
   await page.evaluate(()=>fixtureAge=18);
-  await adult.getByRole('button',{name:'포토땅따먹기 · 만 19세 이상',exact:true}).click();
-  await page.getByText('포토땅따먹기는 만 19세 생일부터 이용할 수 있어요.',{exact:true}).waitFor();
+  await adult.getByRole('button',{name:'포토땅따먹기 · 성인 회원 전용',exact:true}).click();
+  await page.getByText('한국시간으로 만 19세가 되는 해의 1월 1일부터 이용할 수 있어요.',{exact:true}).waitFor();
   assert.equal(await page.locator('#photo-ttang-overlay').count(),0,'World rejects an underage member');
   assert.equal(await page.locator('#arcade-test [data-arcade-adult]').count(),0,'underage checks remove the complete adult section');
   await page.evaluate(async()=>{fixtureAge=19;await OjjudaMatgoAccess.check();document.querySelector('#arcade-test').innerHTML=photoTest.arcade();});
-  await adult.getByRole('button',{name:'포토땅따먹기 · 만 19세 이상',exact:true}).click();
+  await adult.getByRole('button',{name:'포토땅따먹기 · 성인 회원 전용',exact:true}).click();
   await page.locator('#photo-ttang-overlay iframe').waitFor();
   const frame=await (await page.locator('#photo-ttang-overlay iframe').elementHandle()).contentFrame();
   await frame.locator('details:has(#grid)>summary').click();await frame.waitForSelector('#grid .cell');assert.equal(await frame.title(),'오쭈다 포토땅따먹기');

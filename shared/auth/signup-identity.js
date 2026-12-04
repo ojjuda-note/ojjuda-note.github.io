@@ -22,7 +22,11 @@
     const birthDate = `${year}-${birthSix.slice(2, 4)}-${birthSix.slice(4, 6)}`;
     if (birthDate > today) throw fieldError('birth', '미래의 생년월일은 입력할 수 없어요.');
     const age = ageAt(birthDate, today);
-    if (enforceAge && age < minimumAge) throw fieldError('birth', `만 ${minimumAge}세 이상만 가입할 수 있어요.`);
+    if (enforceAge && minimumAge === 19) {
+      if (Number(today.slice(0, 4)) - year < 19) throw fieldError('birth', '만 19세가 되는 해의 1월 1일부터 가입할 수 있어요.');
+    } else if (enforceAge && age < minimumAge) {
+      throw fieldError('birth', `만 ${minimumAge}세 이상만 가입할 수 있어요.`);
+    }
     return { birthDate, gender: ['1', '3'].includes(genderCode) ? 'male' : 'female', age };
   }
   function normalizePhone(value) {
