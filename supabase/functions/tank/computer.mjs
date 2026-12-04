@@ -40,13 +40,16 @@ export function computerCommand(saved,windTime=Math.round(saved.windTime??0)){
  let noise=(saved.seed^Math.imul(saved.shotNo+1,0x9e3779b9)^Math.imul(saved.turn+1,0x85ebca6b))>>>0;
  const random=()=>{noise=(Math.imul(noise,1664525)+1013904223)>>>0;return noise/4294967296;};
  const command={type:'fire',weapon:0,windTime,moves:[]};
- if(random()<COMPUTER_ACCURACY){const best=aimAt(target.x,target.y-6*TANK_SCALE);return {...command,angle:best.angle,power:best.power};}
+ const distance=Math.abs(target.x-t.x);
+ const rangeFactor=Math.max(0,Math.min(1,(distance-96)/840));
+ const accuracy=saved.rangeAccuracy===1 ? .82-.54*rangeFactor : COMPUTER_ACCURACY;
+ if(random()<accuracy){const best=aimAt(target.x,target.y-6*TANK_SCALE);return {...command,angle:best.angle,power:best.power};}
  // Miss close to the opponent instead of throwing angle and power far off.
  // Check real splash, pellets and falling damage to preserve deliberate misses.
  const firstSide=random()<.5?-1:1;
  let safest=null,leastDamage=Infinity;
  for(let attempt=0;attempt<8;attempt++){
-  const side=firstSide*(attempt%2?-1:1),offset=70+Math.floor(attempt/2)*20+random()*15;
+  const side=firstSide*(attempt%2?-1:1),offset=(saved.rangeAccuracy===1?38+32*rangeFactor:70)+Math.floor(attempt/2)*20+random()*15;
   const x=Math.max(8,Math.min(width-8,target.x+side*offset)),best=aimAt(x,ground(x));
   const candidate={...command,angle:best.angle,power:best.power};
   const next=advance(saved,saved.turn,candidate).state;

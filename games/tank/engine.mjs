@@ -24,12 +24,19 @@ const MIRV_CHILD={name:'',r:28.8,dmg:14};
 const STEEL_RAIN_CHILD={name:'강철비 자탄',r:WEAPONS[2].r,dmg:WEAPONS[0].dmg/10,kind:'steelrain-pellet'};
 
 export const TANK_MODELS=Object.freeze({
- needle:{name:'송곳',role:'정밀형',guide:.80,damage:30,armor:0,color:'#909e59',volley:1},
- bastion:{name:'철벽',role:'방어형',guide:.45,damage:20,armor:.40,color:'#707f9b',volley:2},
- thunder:{name:'우레',role:'화력형',guide:.15,damage:45,armor:.20,color:'#bd6649',volley:1}
+ needle:{name:'송곳',role:'정밀형',guide:.80,spread:.026,damage:30,armor:0,color:'#909e59',volley:1},
+ bastion:{name:'철벽',role:'방어형',guide:.45,spread:.058,damage:20,armor:.40,color:'#707f9b',volley:2},
+ thunder:{name:'우레',role:'화력형',guide:.15,spread:.095,damage:45,armor:.20,color:'#bd6649',volley:1}
 });
 export const BATTLEFIELDS=Object.freeze(['desert','beach','city']);
 const modelIds=Object.keys(TANK_MODELS);
+// A fixed sample for each shell keeps replays and retries identical without changing weather or terrain RNG.
+function shellSample(seed,shot,seat,pellet){
+ let bits=(seed^Math.imul(shot,0x9e3779b9)^Math.imul(seat+1,0x85ebca6b)^Math.imul(pellet+1,0x27d4eb2d))>>>0;
+ bits=Math.imul(bits^(bits>>>16),0x21f0aaad);
+ bits=Math.imul(bits^(bits>>>15),0x735a2d97);
+ return ((bits^(bits>>>15))>>>0)/2147483648-1;
+}
 const COLORS=['#e8d9a8','#e07a5f','#7fc8f8','#9ad27a','#c792ea','#f6c177','#f28fad','#6ee7d2','#ffffff','#b8a07e','#ff9f43','#8ea4ff'];
 
 
@@ -208,9 +215,13 @@ function startTurn(i,changeWind=true){
 function fire(){
  const t=tanks[turn],w=WEAPONS[t.w];shotNo++;t.lastAng=t.ang;t.lastPow=t.pow;
  const model=TANK_MODELS[t.model];
+ const rangeSpread=saved.rangeAccuracy===1&&PLAYABLE_WEAPONS.includes(t.w)&&model?.spread;
  const twin=model?.volley===2&&PLAYABLE_WEAPONS.includes(t.w);
  const a=t.ang*Math.PI/180,sp=t.pow*K,p=tip(t),n=twin?2:(w.count||1);
- for(let i=0;i<n;i++){const da=twin?0:(i-(n-1)/2)*.07;shots.push({delay:twin?i*7:0,x:p.x,y:p.y,vx:Math.cos(a+da)*sp,vy:-Math.sin(a+da)*sp,w,age:0,owner:turn,trail:[p.x,p.y],n:shotNo,b:w.kind==='bounce'?3:0,la:t.ang,canHome:w.kind==='homing'&&random()<w.accuracy});}
+ for(let i=0;i<n;i++){
+  const da=twin?0:(i-(n-1)/2)*.07;
+  const deviation=rangeSpread?{originX:p.x,nominalX:p.x,offset:0,slope:rangeSpread*shellSample(weatherSeed,shotNo,turn,i)}:null;
+  shots.push({deviation,delay:twin?i*7:0,x:p.x,y:p.y,vx:Math.cos(a+da)*sp,vy:-Math.sin(a+da)*sp,w,age:0,owner:turn,trail:[p.x,p.y],n:shotNo,b:w.kind==='bounce'?3:0,la:t.ang,canHome:w.kind==='homing'&&random()<w.accuracy});}
  state='fly';
 }
 
@@ -397,7 +408,16 @@ function step(){
   for(let k=0;k<2&&!s.dead&&!s.rolling;k++){
    if(s.bunker){dropBunker(s,h);continue;}
    if(s.homing){home(s,h);continue;}
-   s.vx+=wind*h;s.vy+=G*h;s.x+=s.vx*h;s.y+=s.vy*h;checkHit(s);
+   s.vx+=wind*h;s.vy+=G*h;
+   const dx=s.vx*h,drift=s.deviation;
+   if(drift){
+    drift.nominalX+=dx;
+    const distance=Math.abs(drift.nominalX-drift.originX),excess=Math.max(0,distance-96);
+    // Grow sideways error smoothly beyond close range, using horizontal distance from the muzzle.
+    const offset=drift.slope*excess*excess/(distance+240);
+    s.x+=dx+(offset-drift.offset);drift.offset=offset;
+   }else s.x+=dx;
+   s.y+=s.vy*h;checkHit(s);
   }
   s.age++;s.trail.push(s.x,s.y);
   if(!s.dead&&!s.rolling&&s.w.kind==='mirv'&&s.vy>0){s.dead=true;
@@ -452,7 +472,7 @@ function begin(command){
 }
 function snapshot(){
  if(shots.length||active.size||quake)throw Error('simulation_incomplete');
- return {...(battlefield?{battlefield}:{}),runId,names:saved.names,width:W,seed:rng,weatherSeed,windTime:windTime+frame*1000/60,windIndex,turn,turnOrder:[...turnOrder],round,turnSeed,wind,windMax:WIND_MAX,shotNo,over,
+ return {...(battlefield?{battlefield}:{}),...(saved.rangeAccuracy===1?{rangeAccuracy:1}:{}),runId,names:saved.names,width:W,seed:rng,weatherSeed,windTime:windTime+frame*1000/60,windIndex,turn,turnOrder:[...turnOrder],round,turnSeed,wind,windMax:WIND_MAX,shotNo,over,
   terrain:Array.from({length:GW},(_,x)=>surf(x*CS)/CS),
   tanks:tanks.map(({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,model})=>({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,...(model?{model}:{})}))};
 }
@@ -491,7 +511,7 @@ export function newGame(names,runId,seed,windTime=0,battlefield='random'){
  if(!Array.isArray(names)||names.length<2||names.length>12)throw Error('need_players');
  if(battlefield==='random')battlefield=BATTLEFIELDS[(seed>>>0)%BATTLEFIELDS.length];
  if(battlefield!==null&&!BATTLEFIELDS.includes(battlefield))throw Error('invalid_options');
- return createEngine({names,runId,seed,windTime,battlefield}).snapshot();
+ return createEngine({names,runId,seed,windTime,battlefield,rangeAccuracy:battlefield?1:0}).snapshot();
 }
 export function advance(saved,seat,command){
  if(saved.over)throw Error('room_unavailable');
