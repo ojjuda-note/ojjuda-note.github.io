@@ -47,7 +47,7 @@ const {fixture,ids}=require('./tank-online-fixture.cjs');
   let hits=0,totalDamage=0,furthestLanding=0;
   for(const size of [2,4,12])for(let seed=1;seed<=200;seed++){
    const sample=newGame(Array.from({length:size},(_,i)=>String(i)),'balance',seed*1777,1700000000000+seed*8000);
-   delete sample.rangeAccuracy;delete sample.tankSize; // Previously started matches retain the original size and CPU balance.
+   delete sample.windRules;delete sample.rangeAccuracy;delete sample.tankSize; // Previously started matches retain the original size and CPU balance.
    sample.turn=seed%size;sample.shotNo=seed;
    const before=structuredClone(sample),command=computerCommand(sample),next=observeShot(sample,command);
    assert.equal(next.price,0);assert.equal(command.weapon,0);
@@ -75,6 +75,21 @@ const {fixture,ids}=require('./tank-online-fixture.cjs');
   }
   assert.ok(rangedHits[0]>rangedHits[1]&&rangedHits[1]>rangedHits[2],String(rangedHits));
   console.log('CPU flat-map hits out of 80 at 80/500/950 game pixels:',rangedHits.join('/'));
+  // Compare the same seeded long shots in calm air and in strong winds from both directions.
+  const windHits=[0,0],changed=[0,0];
+  for(let n=1;n<=100;n++){
+   const game=newGame(['A','B'],'wind-reading',n*1777);
+   game.terrain.fill(150);game.tanks.forEach((t,i)=>Object.assign(t,{x:280+i*740,y:300,model:'needle'}));
+   game.wind=0;const calm=computerCommand(game);
+   if(advance(game,0,calm).state.tanks[1].hp<100)windHits[0]++;
+   const sign=n%2?1:-1;game.wind=sign*game.windMax;
+   const command=computerCommand(game);
+   assert.deepEqual(command,computerCommand(createEngine(game).snapshot()),'reconnecting never rerolls a wind estimate');
+   if(command.angle!==calm.angle||command.power!==calm.power)changed[n%2]++;
+   if(advance(game,0,command).state.tanks[1].hp<100)windHits[1]++;
+  }
+  assert.ok(changed.every(count=>count>30),'computers still respond to wind blowing in either direction');
+  assert.ok(windHits[1]<windHits[0]*.8,'strong winds reduce CPU hits at long range: '+windHits);
   // Computer-vs-computer targeting also works at both edges and in strong winds.
   for(const side of [-1,1])for(const wind of [-.038,0,.038]){
    const sample=newGame(['나','컴퓨터 1','컴퓨터 2','탈락'],'near-edge',456789,1700000000000);

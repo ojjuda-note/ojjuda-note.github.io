@@ -376,6 +376,26 @@ for(const direction of [-1,1]){
   prior=drift;
  }
 }
+// Identical launches measure wind drift independently of the tank's own dispersion.
+for(const field of ['desert','beach','city']){
+ const game=createMatch(['self','other'],'strong-wind-flight',881,0,field);
+ assert.equal(game.windRules,2);
+ game.terrain.fill(150);game.tanks.forEach((t,i)=>Object.assign(t,{x:i?1400:400,y:300,model:'needle'}));
+ function flightX(state,wind){
+  const e=createEngine({...state,wind});e.begin({type:'fire',weapon:0,angle:90,power:80,moves:[]});
+  for(let frame=0;frame<200;frame++)e.step();
+  return e.view().shots[0].x;
+ }
+ const older={...game};delete older.windRules;
+ const calm=flightX(game,0);assert.equal(flightX(older,0),calm);
+ for(const level of [-10,-4,3,10]){
+  const wind=level*WIND_MAX/10,drift=flightX(game,wind)-calm;
+  assert.ok(Math.abs(drift-2*(flightX(older,wind)-calm))<1e-7);
+  const saved={...game,wind},shot={type:'fire',weapon:0,angle:65,power:65,moves:[]};
+  const after=advance(saved,0,shot).state;
+  assert.equal(after.windRules,2);assert.deepEqual(advance(createEngine(saved).snapshot(),0,shot).state,after);
+ }
+}
 // Measure actual turn changes too: globally rerolling repeats would distort 70/20/10.
 const turnSampler=createEngine(newGame(['a','b','c'],'wind-distribution',3381)),turnBands=[0,0,0];
 let previousWind=turnSampler.view().wind;
