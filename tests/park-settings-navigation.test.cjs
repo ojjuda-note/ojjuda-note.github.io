@@ -5,11 +5,12 @@ const test = require('node:test');
 const {JSDOM} = require('jsdom');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-async function fixture(member = true, {hosted = false, submitInquiry, mutationLimit = Infinity, standaloneNavigation = false, account = {}, url = 'https://fixture.test/park/?embedded=1'} = {}) {
+async function fixture(member = true, {hosted = false, submitInquiry, mutationLimit = Infinity, standaloneNavigation = false, account = {}, feedResponse, guestDraft, url = 'https://fixture.test/park/?embedded=1'} = {}) {
   const dom = new JSDOM(read('park/index.html'), {
     url, runScripts: 'outside-only', pretendToBeVisual: true
   });
   const w = dom.window;
+  if (guestDraft) w.sessionStorage.setItem('ojjuda.park.compose-login.v1', JSON.stringify(guestDraft));
   const messages = [];
   if (hosted) Object.defineProperty(w, 'parent', {value:{
     location:new URL('https://fixture.test/world.html'),
@@ -67,6 +68,7 @@ async function fixture(member = true, {hosted = false, submitInquiry, mutationLi
     schema:() => ({
       rpc:async(name) => {
         calls.push(name);
+        if (feedResponse && (name === 'list_cards' || name === 'guest_card_feed')) return feedResponse();
         if (name === 'submit_inquiry' && submitInquiry) return submitInquiry();
         return {data:name === 'get_note_state' ? {} : ['get_card','get_my_event'].includes(name)?null:[]};
       },
@@ -98,6 +100,46 @@ async function fixture(member = true, {hosted = false, submitInquiry, mutationLi
     root:() => w.document.querySelector('[data-park-settings-root]'),
     management:() => w.document.querySelector('#management-backdrop')};
 }
+
+test('Park mission opens one composer without waiting for feed and consumes only the compose parameter', async () => {
+ for (const member of [false,true]) {
+  let resolveFeed;
+  const f = await fixture(member,{url:'https://fixture.test/park/?compose=memo&ref=keep',feedResponse:()=>new Promise(resolve=>{resolveFeed=resolve;})});
+  try {
+   await f.settle();
+   const document=f.w.document,editor=document.querySelector('#composer-backdrop'),input=document.querySelector('#compose-text');
+   assert.equal(editor.hidden,false);
+   assert.equal(f.w.location.search,'?ref=keep');
+   input.value='보존할 초안';
+   resolveFeed({data:[]});await f.settle();await f.settle();
+   assert.equal(input.value,'보존할 초안','the feed response cannot start the composer again');
+   const reloaded=await fixture(member,{url:f.w.location.href});
+   try {assert.equal(reloaded.w.document.querySelector('#composer-backdrop').hidden,true);}
+   finally {await reloaded.close();}
+  } finally {await f.close();}
+ }
+});
+test('Park mission restores the logged-in guest draft once', async () => {
+ const f=await fixture(true,{url:'https://fixture.test/park/?compose=memo',
+  guestDraft:{body:'로그인 전에 쓴 카드',parent:null,until:Date.now()+60000}});
+ try{
+  assert.equal(f.w.document.querySelector('#composer-backdrop').hidden,false);
+  assert.equal(f.w.document.querySelector('#compose-text').value,'로그인 전에 쓴 카드');
+  assert.equal(f.w.location.search,'');
+ }finally{await f.close();}
+});
+test('reselecting the visible Park feed does not repeat a pending read',async()=>{
+ for(const member of [false,true]){
+  let resolveFeed;
+  const f=await fixture(member,{url:'https://fixture.test/park/',feedResponse:()=>new Promise(resolve=>{resolveFeed=resolve;})});
+  try{
+   const nav=f.w.document.querySelector('.bottomnav [data-show=feed]'),name=member?'list_cards':'guest_card_feed';
+   assert.equal(f.calls.filter(call=>call===name).length,1);
+   nav.click();nav.click();await f.settle();resolveFeed({data:[]});await f.settle();nav.click();await f.settle();
+   assert.equal(f.calls.filter(call=>call===name).length,1);
+  }finally{await f.close();}
+ }
+});
 
 test('standalone mobile and desktop settings buttons open the canonical settings and service banners', async () => {
   for (const member of [false,true]) {

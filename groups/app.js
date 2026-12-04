@@ -189,13 +189,17 @@ function gate(message=sharedCode()?'로그인 후 초대를 수락해 주세요.
  $('#app').innerHTML=`<section class="hero"><div><h1>그룹</h1></div></section><div class="empty"><strong>${esc(message)}</strong><a href="/?${esc(params.toString())}" class="back">로그인 · 가입 →</a></div>`;
 }
 // Dialogs own a real history entry; Back dismisses them before changing rooms.
-let dialogSequence=0, pendingDialogDismiss=null;
+let dialogSequence=0, pendingDialogDismiss=null, returningToDirectory=false;
 let groupHistoryIndex=Number(history.state?.ojjudaGroupIndex)||0,groupHistoryMaximum=groupHistoryIndex;
 function directoryPath(){return integrated?location.pathname+location.search:location.pathname;}
 function pushGroupState(state,href){groupHistoryMaximum=++groupHistoryIndex;history.pushState({...state,ojjudaGroupIndex:groupHistoryIndex},'',href);}
 const groupDialogs=new Map();
 function groupRouteState(){const state={...(history.state||{})};delete state.ojjudaGroupDialog;return state;}
-function replaceGroupRoute(href){history.replaceState(groupRouteState(),'',href);}
+function replaceGroupRoute(href){
+ const state=groupRouteState();
+ if(!new URL(href,location.href).hash)delete state.ojjudaGroupDirectory;
+ history.replaceState(state,'',href);
+}
 function dialog(title,body){
  const d=document.createElement('dialog'),id=++dialogSequence;d.className='dialog';d.dataset.groupDialog=String(id);d.setAttribute('aria-label',title);d.innerHTML=`<header class="dialog-head"><h2>${esc(title)}</h2><button type="button" data-close aria-label="닫기">✕</button></header><div class="dialog-body">${body}</div>`;
  (integrated?root:document.body).append(d);const prev=root.activeElement;d.showModal();groupDialogs.set(id,d);
@@ -211,12 +215,31 @@ function dialog(title,body){
  });
  return d;
 }
-function route(id=null){
+function returnToDirectory(){
+ if(returningToDirectory)return;
+ const state=history.state,origin=state?.ojjudaGroupDirectory;
+ if(origin?.room===roomId && origin.worldIndex===(state?.ojjudaWorldHistory?.index??null)){
+  // A completed editor may occupy another visit in this same room. Return to
+  // the captured directory, not whichever room entry is immediately before us.
+  const nav=window.navigation;
+  const previous=origin.key && nav?.entries().find(entry=>entry.key===origin.key);
+  const distance=origin.key ? (previous?nav.currentEntry.index-previous.index:0) : groupHistoryIndex-origin.index;
+  if(distance>0){returningToDirectory=true;history.go(-distance);return;}
+ }
+ // Direct room links have no group directory behind them.
+ route(null,true);
+}
+function route(id=null,replace=false){
  uncoverRoom();navigationRun++;if(id!==roomId){query='';queryDraft='';filter='all';}roomId=id;date='';posts=[];
  const href=id?'#room='+id:directoryPath(),entry=history.state?.ojjudaGroupDialog;
  // Completing a dialog replaces that transient screen, without adding a dead Back step.
- if(entry&&!groupDialogs.get(entry)?.open)replaceGroupRoute(href);
- else if(new URL(href,location.href).href!==location.href)pushGroupState(groupRouteState(),href);
+ if(replace || entry&&!groupDialogs.get(entry)?.open)replaceGroupRoute(href);
+ else if(new URL(href,location.href).href!==location.href){
+  const state=groupRouteState();
+  delete state.ojjudaGroupDirectory;
+  if(id && !location.hash)state.ojjudaGroupDirectory={room:id,index:groupHistoryIndex,key:window.navigation?.currentEntry?.key,worldIndex:state.ojjudaWorldHistory?.index??null};
+  pushGroupState(state,href);
+ }
  render();void loadFeed();
 }
 function render(unavailable=false){epoch++;loading=false;directoryLoading=false;const r=currentRoom();renderedRoomId=r?.id||null;
@@ -593,9 +616,9 @@ if(b.dataset.request||b.dataset.cancelRequest){
  else try{await join();}catch(error){if(joining&&error.reason==='password_required')joinWithPassword('그룹 가입',join);else throw error;}
  return;
 }
-if(b.dataset.view){view=b.dataset.view;render();await loadFeed();return;}
-if(b.dataset.filter){filter=b.dataset.filter;render();await loadFeed();return;}
-if(b.dataset.date){date=b.dataset.date;await loadFeed();return;}
+if(b.dataset.view){if(view===b.dataset.view)return;view=b.dataset.view;render();await loadFeed();return;}
+if(b.dataset.filter){if(filter===b.dataset.filter)return;filter=b.dataset.filter;render();await loadFeed();return;}
+if(b.dataset.date){if(date===b.dataset.date)return;date=b.dataset.date;await loadFeed();return;}
 if(b.dataset.month){const [y,m]=month.split('-').map(Number);month=new Date(Date.UTC(y,m-1+Number(b.dataset.month),1)).toISOString().slice(0,7);date='';await loadFeed();return;}
 if(b.dataset.loadMedia){const p=posts.find(p=>p.id===b.dataset.loadMedia);await loadMedia(b.parentElement,p,p.media[+b.dataset.index]);return;}
 if(b.dataset.activity){const p=posts.find(p=>p.id===b.dataset.activity);if(p?.activity){b.disabled=true;await activities.open(p,{dialog,api,esc,failure});}return;}
@@ -603,7 +626,7 @@ if(b.dataset.edit){compose(posts.find(p=>p.id===b.dataset.edit));return;}
 if(b.dataset.delete){const p=posts.find(p=>p.id===b.dataset.delete);confirmAction('이 기록을 삭제할까요?','첨부와 댓글도 함께 삭제돼요.',async()=>{const result=await api('remove',{id:p.id});await removeFiles(result.media.flatMap(f=>[f.path,f.preview_path]));await loadFeed();notify('삭제했어요.');});return;}
 if(b.dataset.comments){b.disabled=true;await comments(posts.find(p=>p.id===b.dataset.comments));return;}
  if(b.dataset.report){const p=posts.find(p=>p.id===b.dataset.report);if(p)reportPost(p);return;}
-switch(b.dataset.action){case 'age-leave':{const r=currentRoom();if(r)confirmAction('그룹을 나갈까요?','다시 가입할 때 연령 조건을 확인해요.',async()=>{await api('leave',{room_id:r.id});await reloadRooms();route();});break;}case 'home':route();break;case 'create':createRoom();break;case 'compose':compose();break;case 'manage':b.disabled=true;await manage();break;case 'share':{const r=currentRoom();if(r&&!r.deleting){b.disabled=true;await shareInvitation(r);}break;}case 'share-page':b.disabled=true;await sharePage(currentRoom());break;case 'refresh':await refresh();break;case 'clear-date':date='';await loadFeed();break;case 'resume-delete':await deleteRoom(currentRoom());break;}
+switch(b.dataset.action){case 'age-leave':{const r=currentRoom();if(r)confirmAction('그룹을 나갈까요?','다시 가입할 때 연령 조건을 확인해요.',async()=>{await api('leave',{room_id:r.id});await reloadRooms();route();});break;}case 'home':returnToDirectory();break;case 'create':createRoom();break;case 'compose':compose();break;case 'manage':b.disabled=true;await manage();break;case 'share':{const r=currentRoom();if(r&&!r.deleting){b.disabled=true;await shareInvitation(r);}break;}case 'share-page':b.disabled=true;await sharePage(currentRoom());break;case 'refresh':await refresh();break;case 'clear-date':date='';await loadFeed();break;case 'resume-delete':await deleteRoom(currentRoom());break;}
 }catch(err){notify(failure(err));}finally{if(b.isConnected)b.disabled=false;}}
 function confirmAction(title,message,fn){const d=dialog(title,`<p class="muted">${esc(message)}</p><p class="error" role="alert"></p><div class="dialog-foot"><button data-no>취소</button><button class="primary" data-yes>확인</button></div>`);d.querySelector('[data-no]').onclick=()=>d.close();d.querySelector('[data-yes]').onclick=async e=>{e.target.disabled=true;try{await fn();d.close();}catch(err){d.querySelector('.error').textContent=failure(err);e.target.disabled=false;}};}
 function reportPost(p){const d=dialog("게시글 신고",`<form><p class="muted">관리자가 글과 첨부, 댓글을 확인해요.</p><label class="field">신고 이유<textarea name="reason" required maxlength="300" placeholder="신고 이유를 적어 주세요."></textarea></label><p class="error" role="alert"></p><div class="dialog-foot"><button class="primary">신고 보내기</button></div></form>`);const f=d.querySelector("form");f.onsubmit=async e=>{e.preventDefault();const button=f.querySelector("button");button.disabled=true;try{await rpc("group_report",{p_entry_id:p.id,p_reason:f.elements.reason.value.trim()});d.close();notify("신고가 접수됐어요.");}catch(err){f.querySelector(".error").textContent=failure(err);button.disabled=false;}};}
@@ -975,6 +998,7 @@ async function initialize(){
  finally{markReady();}
 }
 listen(window,'popstate',event=>{
+ returningToDirectory=false;
  if(!user||!visible())return;
  const index=Number(event.state?.ojjudaGroupIndex)||0,direction=index<groupHistoryIndex?-1:1;groupHistoryIndex=index;
  if(pendingDialogDismiss){
@@ -1041,7 +1065,7 @@ return {
  back(){
   if(headerNotifications?.isOpen()){headerNotifications.close();return true;}
   if(history.state?.ojjudaGroupDialog){history.back();return true;}
-  if(location.hash.startsWith('#room=')){if(groupHistoryIndex>0)history.back();else route();return true;}
+  if(location.hash.startsWith('#room=')){if(groupHistoryIndex>0)history.back();else returnToDirectory();return true;}
   return false;
  },
  destroy(){

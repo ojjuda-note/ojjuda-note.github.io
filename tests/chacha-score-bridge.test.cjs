@@ -33,6 +33,15 @@ function fixture(t,{blockedStorage=false}={}){
     owner:value=>{owner=value;},submit:handler=>{submit=handler;}};
 }
 
+test('repeated game entry keeps the same frame and live round for its owner',async t=>{
+  const f=fixture(t),frame=f.w.document.querySelector('#chacha-rush-overlay iframe');
+  f.start(1);f.open();f.open();
+  assert.equal(f.w.document.querySelector('#chacha-rush-overlay iframe'),frame);
+  assert.equal(f.w.document.querySelectorAll('#chacha-rush-overlay').length,1);
+  f.finish(1,137);await tick();
+  assert.deepEqual(f.calls,[{owner:'member-a',score:137}]);
+});
+
 test('only the active Chacha game can exit to the arcade',t=>{
   const f=fixture(t);
   f.send({action:'exit',nonce:'other-session'});assert.ok(f.w.document.querySelector('iframe'));

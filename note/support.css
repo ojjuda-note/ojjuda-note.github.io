@@ -26,3 +26,5 @@
 .note-support-layer .support-account-toggle[aria-disabled=true]{opacity:.6;cursor:wait}
 .note-support-layer .support-account-footer .button{min-height:44px;margin:8px 0 0;padding:0 8px;border-color:transparent;border-radius:8px;background:transparent;color:var(--ink-2);font-size:13px}
 .note-support-layer .support-account-toggle:focus-visible,.note-support-layer .support-account-footer .button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.note-support-layer .support-policy-reader{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-block:10px}
+.note-support-layer .support-policy-reader iframe{width:100%;height:clamp(240px,52vh,540px);border:1px solid var(--line);border-radius:8px;background:#fff}

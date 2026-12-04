@@ -58,7 +58,8 @@ function fixture(url='https://ojjuda.kr/world.html'){
   const downloads=bannerRow.parentElement.lastElementChild;
   assert.equal(downloads.querySelector('[data-store-app="focus"]').href,'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko');
   assert.equal(downloads.querySelector('.app-store-note a:last-child').href,'https://play.google.com/apps/testing/kr.framenote.camera.studio?hl=ko');
-  assert.deepEqual([...bannerRow.querySelectorAll('.ojjuda-service-banner')].map(link=>link.dataset.service),['park','pajang']);
+  assert.deepEqual([...bannerRow.querySelectorAll('.ojjuda-service-banner')].map(link=>link.dataset.service),['park','pajang','focus']);
+  assert.ok(bannerRow.querySelector('[data-service=focus]').hasAttribute('download'),'the Focus banner downloads the APK');
   const parkBanner=bannerRow.querySelector('[data-service="park"]');
   assert.equal(new URL(parkBanner.href).pathname,'/park/');
   assert.equal(parkBanner.dataset.act,undefined,'Park opens as its own document, not inside World');
@@ -174,7 +175,7 @@ function fixture(url='https://ojjuda.kr/world.html'){
   t.auth.isAdmin=true;t.auth.online=true;t.auth.user={id:'admin-menu-fixture'};t.actions.tab({tab:'my'});
   assert.equal(w.document.querySelectorAll('.sidenav [data-tab]').length,4,'administration is inside settings');
   assert.ok(w.document.querySelector('.my-hub [data-tab=admin]'));
-  assert.deepEqual(Array.from(t.adminTabs.content,x=>x[0]),['cards','messages','pajang-answers','pajang-questions','pajang-chats','groups','photo-stages','drinking-prompts','risk','map','rewards']);
+  assert.deepEqual(Array.from(t.adminTabs.content,x=>x[0]),['cards','messages','pajang-answers','pajang-catalog','pajang-questions','pajang-chats','pajang-characters','groups','photo-stages','drinking-prompts','risk','map','rewards']);
   assert.equal(t.adminTabs.operations.some(x=>x[0]==='quiz'),false);
   t.adminState.area='trash';t.adminState.tab='trash-cards';
   assert.ok(t.adminMarkup().includes('world-admin-trash'),'deleted cards use the unified trash screen');
@@ -215,7 +216,9 @@ function fixture(url='https://ojjuda.kr/world.html'){
   host.querySelector('[data-game=tank] button').click();await tick();assert.deepEqual(opened,['tank']);
   score=10;await w.OjjudaGameRankings.refresh();assert.equal(host.querySelector('[data-game=tank] .board-leader-score').textContent,'10승');
   allowed=false;host.querySelector('[data-game=tank] button').click();await tick();assert.equal(opened.length,1,'stale access cannot launch games');
-  w.OjjudaGameRankings.mount(host,{client,owner:null,rankingsOnly:true});assert.ok(host.textContent.includes('로그인하면 게임 기록을 저장하고 순위에 도전'));
+  w.OjjudaGameRankings.mount(host,{client,owner:null,rankingsOnly:true});
+  assert.match(host.textContent,/로그인하면 오락실 순위를 볼 수 있어요/);
+  assert.ok(host.querySelector('a[href="/?auth=login&next=world"]'));
   w.OjjudaGameRankings.mount(null);
  }finally{dom.window.close();}
  console.log('PASS: four main menus, dedicated Park menus, legacy redirects, initial links, settings, presence, rankings-only requests, game launch, score refresh and access isolation');

@@ -186,6 +186,8 @@
     return clean.toString();
   }
   let restaurantReturn = singleParam(authQuery, 'next') === 'restaurants' ? restaurantParams(authQuery) : '';
+  const agitOpener = singleParam(authQuery, 'from');
+  const fromAgitSettings = agitOpener === 'agit-settings' && singleParam(authQuery, 'next') === 'world';
   let returnQueryDestination = destinationPath(singleParam(authQuery, 'next')) ? authQuery.get('next') : null;
   // Keep the chosen space when the dialog closes or switches account modes.
   let entryDestination = returnQueryDestination;
@@ -193,7 +195,7 @@
     ? authQuery.get('auth') : returnQueryDestination ? 'login' : null;
 
   const accountEntryMode = requestedAuthMode === 'signup' ? 'signup' : 'login';
-  const fromAgit = singleParam(authQuery, 'from') === 'agit';
+  const fromAgit = agitOpener === 'agit' || fromAgitSettings;
   let portalOpener = null;
 
   function messageFor(error) {
@@ -436,6 +438,7 @@
 
   function destinationPath(key) {
     if (!Object.hasOwn(destinations, key)) return null;
+    if (key === 'world' && fromAgitSettings) return '/world.html?tab=my';
     if (key === 'groups' && groupInvite) return destinations.groups + '#invite=' + groupInvite;
     if (key === 'groups' && groupRoom) return destinations.groups + '#room=' + groupRoom;
     if (key === 'restaurants' && restaurantReturn) return destinations.restaurants + '&' + restaurantReturn;
@@ -452,6 +455,7 @@
     const url = new URL('/', location.href);
     if (!destinationPath(destination)) return url;
     url.searchParams.set('next', destination);
+    if (destination === 'world' && fromAgitSettings) url.searchParams.set('from', 'agit-settings');
     if (destination === 'groups' && groupInvite) url.searchParams.set('invite', groupInvite);
     else if (destination === 'groups' && groupRoom) url.searchParams.set('room', groupRoom);
     if (destination === 'restaurants') for (const [key, value] of new URLSearchParams(restaurantReturn)) url.searchParams.set(key, value);
@@ -972,7 +976,8 @@
     // Only deliberate dismissal returns to the opener. Successful login and
     // recovery may also close this dialog while choosing their own destination.
     if (!portalOpener && returnQueryDestination === 'world' && fromAgit) {
-      location.replace('/world.html?tab=hub#agit-entry-' + accountEntryMode);
+      const origin = fromAgitSettings ? '/world.html?tab=my#agit-settings-' : '/world.html?tab=hub#agit-entry-';
+      location.replace(origin + accountEntryMode);
       return;
     }
     if (!portalOpener && returnQueryDestination === 'restaurants') {

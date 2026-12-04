@@ -309,10 +309,9 @@ test('unmarked SPA path and query entries retain their own navigation', () => {
 
 test('every standalone return link points to its intended section', () => {
   const hubPages=[
-    'features/arcade/monthly-ranking.html',
     'features/fanpages/index.html','features/fanpages/artist.html',
     'games/certified-restaurants/index.html',
-    'byeolcheonji/index.html','star/index.html',
+    'byeolcheonji/index.html',
     ...fs.readdirSync(path.join(root,'features/fanpages/idols'))
       .filter(name => name.endsWith('.html'))
       .map(name => `features/fanpages/idols/${name}`)
@@ -322,6 +321,13 @@ test('every standalone return link points to its intended section', () => {
     assert.match(html,/href="\/world\.html\?tab=hub"/,file);
     assert.doesNotMatch(html,/href="\/world\.html\?tab=arcade"/,file);
   }
+  const starEntry=read('star/index.html');
+  const starTarget=new JSDOM(starEntry).window.document.querySelector('body a').href;
+  assert.ok(starTarget.startsWith('https://'));
+  assert.ok(starEntry.includes('location.replace(' + JSON.stringify(starTarget) + ')'));
+  const ranking=new JSDOM(read('features/arcade/monthly-ranking.html')).window.document;
+  assert.equal(ranking.querySelector('[data-section-return]').getAttribute('href'),'/world.html?tab=arcade');
+  assert.ok(ranking.querySelector('script[data-return-to="arcade"]'));
   const groups=new JSDOM(read('groups/index.html')).window.document;
   assert.equal(groups.querySelector('#group-entry').getAttribute('href'),'/world.html?tab=group');
   assert.equal(groups.querySelector('.group-main-nav'),null,'legacy groups entry uses the Agit navigation');
