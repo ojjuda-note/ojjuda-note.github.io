@@ -83,19 +83,19 @@ function renderSpaceHome() {
   const next=upcoming().slice(0,3);
   const recent=[...state.diaries].sort((a,b)=>b.date.localeCompare(a.date))[0];
   const recentPhoto=recent&&recent.photo!==cover?.photo?img(recent.photo,'doori-recent-photo',recent.title):'';
-  page.innerHTML='<section class="doori-room-hero '+(cover?'has-cover':'is-empty')+'">'+
+  page.innerHTML='<section class="doori-room-card doori-room-hero '+(cover?'has-cover':'is-empty')+'">'+
     (cover?'<button class="doori-room-cover" data-page="album" aria-label="사진 앨범 열기">'+img(cover.photo,'',cover.title)+'</button>':'')+
     '<div class="doori-room-identity">'+(!cover?'<div class="doori-room-initials" aria-hidden="true"><span>'+esc(Array.from(ownName).slice(0,1).join(''))+'</span><span>'+esc(Array.from(name).slice(0,1).join(''))+'</span></div>':'')+
     '<h2><span>'+esc(ownName)+'</span><span class="doori-room-amp" aria-hidden="true">·</span><span>'+esc(name)+'</span></h2>'+
     (elapsed!==null?'<div class="doori-room-bottom" aria-label="함께 기록한 지 '+elapsed+'일"><span>D +</span><b>'+elapsed.toLocaleString('ko-KR')+'</b></div>':'')+
-    (motto?'<p class="doori-room-motto">'+esc(motto)+'</p>':'')+'</div></section>'+
-    '<div class="doori-quick-actions"><button data-action="addDiary">'+icon('diary')+'<span>일기 쓰기</span></button><button data-action="addPhoto">'+icon('album')+'<span>사진 추가</span></button></div>'+
-    '<section class="doori-room-section"><div class="doori-section-heading"><h2>다가오는 일정</h2><button data-action="upcomingCalendar">전체 <span aria-hidden="true">›</span></button></div>'+
+    (motto?'<p class="doori-room-motto">'+esc(motto)+'</p>':'')+'</div>'+
+    '<div class="doori-quick-actions"><button data-action="addDiary">'+icon('diary')+'<span>일기 쓰기</span></button><button data-action="addPhoto">'+icon('album')+'<span>사진 추가</span></button></div></section>'+
+    '<section class="doori-room-card doori-room-section"><div class="doori-section-heading"><h2>다가오는 일정</h2><button data-action="upcomingCalendar">전체 <span aria-hidden="true">›</span></button></div>'+
     (next.length?next.map(event=>'<button class="doori-next-event'+(event.automatic?' is-automatic':'')+'" data-action="occasionDate" data-id="'+esc(event.date)+'"><span class="doori-event-date"><small>'+Number(event.date.slice(5,7))+'월</small><strong>'+Number(event.date.slice(8,10))+'</strong></span><span class="doori-event-copy"><strong>'+esc(event.title)+'</strong><small>'+esc(event.automatic?dooriOccasionLabel(event):event.time||event.category||'')+'</small></span><span class="doori-event-distance">'+esc(dday(event.date))+'</span></button>').join(''):
       '<div class="doori-next-empty"><span>예정된 일정 없음</span><button data-action="addEvent" aria-label="일정 추가">'+icon('plus')+'</button></div>')+'</section>'+
-    (recent?'<section class="doori-room-section"><div class="doori-section-heading"><h2>최근 일기</h2><button data-page="diary">전체 <span aria-hidden="true">›</span></button></div><button class="doori-recent-diary" data-action="roomDiary" data-id="'+esc(recent.id)+'">'+recentPhoto+'<span class="doori-recent-copy"><span class="doori-recent-date">'+esc(recent.date.replaceAll('-','.'))+'</span><strong>'+esc(recent.title)+'</strong><span class="doori-recent-text">'+esc(String(recent.text||'').slice(0,140))+'</span></span></button></section>':'')+
-    '<div class="doori-room-tools">'+dooriRoomTool('location','위치')+dooriRoomTool('radio','마음')+dooriRoomTool('wallet','가계부')+dooriRoomTool('datePlanner','자동추천',true,'dc-entry')+'</div>'+
-    (!remote.user?'<p class="doori-spaces-footnote">체험 기록 · 이 기기에 저장</p>':'');
+    (recent?'<section class="doori-room-card doori-room-section"><div class="doori-section-heading"><h2>최근 일기</h2><button data-page="diary">전체 <span aria-hidden="true">›</span></button></div><button class="doori-recent-diary" data-action="roomDiary" data-id="'+esc(recent.id)+'">'+recentPhoto+'<span class="doori-recent-copy"><span class="doori-recent-date">'+esc(recent.date.replaceAll('-','.'))+'</span><strong>'+esc(recent.title)+'</strong><span class="doori-recent-text">'+esc(String(recent.text||'').slice(0,140))+'</span></span></button></section>':'')+
+    '<div class="doori-room-card doori-room-tools">'+dooriRoomTool('location','위치')+dooriRoomTool('radio','마음')+dooriRoomTool('wallet','가계부')+dooriRoomTool('datePlanner','자동추천',true,'dc-entry')+
+    (!remote.user?'<p class="doori-spaces-footnote">체험 기록 · 이 기기에 저장</p>':'')+'</div>';
 }
 function dooriPrivateRelation() {
   if(!remote.pair)return showSpaces();

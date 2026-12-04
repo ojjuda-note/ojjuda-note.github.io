@@ -2,9 +2,9 @@
 body.doori-room-open[data-page="home"] { isolation: isolate; background: var(--canvas); }
 body.doori-room-open[data-page="home"]::before { content: ''; position: fixed; z-index: -1; inset: 0; background: linear-gradient(rgb(248 247 244 / 28%), rgb(248 247 244 / 28%)), url('/features/doori/assets/duo-study.webp') center / cover no-repeat; pointer-events: none; }
 body.doori-room-open[data-page="home"] #app { background: transparent; }
-body.doori-room-open[data-page="home"] #page { padding-top: 18px; }
-body.doori-room-open[data-page="home"] header { background: rgb(248 247 244 / 68%); border-bottom-color: rgb(79 88 67 / 15%); }
-body.doori-room-open[data-page="home"] .nav { background: rgb(248 247 244 / 76%); border-top-color: rgb(79 88 67 / 18%); }
+body.doori-room-open[data-page="home"] #page { padding: 16px clamp(12px, 4vw, 22px) calc(90px + env(safe-area-inset-bottom)); }
+body.doori-room-open[data-page="home"] header { background: var(--canvas); border-bottom-color: var(--line); }
+body.doori-room-open[data-page="home"] .nav { background: var(--canvas); border-top-color: var(--line); }
 .doori-agit-return { display:none; }
 header.doori-launcher-header {
   grid-template-columns:auto minmax(0,1fr) 44px;
@@ -38,8 +38,18 @@ header.doori-space-header { grid-template-columns: 60px minmax(0, 1fr) 44px; gap
 .doori-space-card-copy .doori-private-tag { font-size: 11px; }
 .doori-space-arrow { flex: none; color: var(--muted); font-size: 22px; }
 .doori-spaces-list { display: grid; }
-.doori-room-hero { margin: 0 0 18px; padding: 12px 0; border: 0; border-radius: 0; background: none; color: var(--ink); }
-.doori-room-hero.has-cover { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 14px; }
+.doori-room-card,
+body.doori-room-open[data-page="home"] #page > .paper {
+  margin: 0 0 12px;
+  padding: 16px;
+  border: 1px solid #cfd2c6;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgb(50 55 43 / 6%);
+}
+.doori-room-hero { display: grid; gap: 16px 12px; }
+.doori-room-hero.has-cover { grid-template-columns: 64px minmax(0, 1fr); align-items: center; }
 .doori-room-cover { display: block; width: 64px; height: 64px; padding: 0; overflow: hidden; border-radius: 8px; background: #eeeee8; }
 .doori-room-cover img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; }
 .doori-room-identity { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 10px; min-width: 0; }
@@ -54,34 +64,34 @@ header.doori-space-header { grid-template-columns: 60px minmax(0, 1fr) 44px; gap
 .doori-room-hero.is-empty .doori-room-bottom { grid-column: 3; grid-row: 1; }
 .doori-room-hero.is-empty .doori-room-motto { grid-column: 2 / -1; grid-row: 2; }
 .doori-room-initials { grid-column: 1; grid-row: 1 / 3; display: flex; align-items: center; justify-content: center; align-self: center; margin: 0; }
-.doori-room-initials > span { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 1px solid #cdd1c7; border-radius: 50%; background: rgb(248 247 244 / 90%); color: #626d5c; font-size: 13px; font-weight: 400; }
+.doori-room-initials > span { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 1px solid #cdd1c7; border-radius: 50%; background: var(--rose-wash); color: #626d5c; font-size: 13px; font-weight: 400; }
 .doori-room-initials > span + span { margin-left: -8px; }
-.doori-quick-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 32px; }
-.doori-quick-actions > button { display: flex; justify-content: center; align-items: center; gap: 9px; min-height: 48px; padding: 11px 12px; border: 1px solid #cdd1c7; border-radius: 5px; background: transparent; color: #424e3f; font-size: 13px; font-weight: 500; }
+.doori-quick-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; grid-column: 1 / -1; }
+.doori-quick-actions > button { display: flex; justify-content: center; align-items: center; gap: 9px; min-height: 48px; padding: 11px 12px; border: 1px solid #cdd1c7; border-radius: 8px; background: var(--surface-soft); color: #424e3f; font-size: 13px; font-weight: 500; }
 .doori-quick-actions .svg { width: 18px; height: 18px; }
 .doori-quick-actions > button:first-child { background: #424e3f; border-color: #424e3f; color: #fff; }
 .doori-quick-actions > button:hover { opacity: .8; }
 .doori-quick-actions:empty, .doori-tool-list:empty { display: none; }
-.doori-room-section { margin: 0 0 30px; }
-.doori-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 40px; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
-.doori-section-heading h2 { margin: 0; font-size: 13px; font-weight: 500; letter-spacing: -.03em; }
+.doori-room-section { padding-block: 4px; }
+.doori-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid var(--line); }
+.doori-section-heading h2 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -.03em; }
 .doori-section-heading > button { min-height: 44px; padding: 6px 0 6px 10px; color: var(--muted); font-size: 11px; white-space: nowrap; }
 .doori-section-heading > button span { margin-left: 4px; font-size: 17px; }
-.doori-next-event { display: flex; align-items: center; gap: 19px; width: 100%; min-height: 98px; padding: 19px 1px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; text-align: left; }
-.doori-next-event.is-automatic { min-height: 78px; padding-block: 13px; }
+.doori-next-event { display: flex; align-items: center; gap: 19px; width: 100%; min-height: 72px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; text-align: left; }
+.doori-next-event:last-child { border-bottom: 0; }
 .doori-auto-event { width: 100%; min-height: 68px; text-align: left; font: inherit; }
 .doori-auto-event .dday { flex: none; white-space: nowrap; }
-.doori-event-date { flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 40px; font-variant-numeric: tabular-nums; }
+.doori-event-date { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 44px; min-height: 48px; border-radius: 8px; background: var(--rose-wash); font-variant-numeric: tabular-nums; }
 .doori-event-date small { color: var(--muted); font-size: 10px; }
-.doori-event-date strong { font-size: 29px; font-weight: 400; line-height: 1.15; letter-spacing: -.045em; }
+.doori-event-date strong { font-size: 23px; font-weight: 500; line-height: 1.15; letter-spacing: -.045em; }
 .doori-event-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 7px; }
 .doori-event-copy strong { overflow-wrap: anywhere; font-size: 15px; font-weight: 500; line-height: 1.5; }
 .doori-event-copy small { color: var(--muted); font-size: 11px; }
 .doori-event-distance { flex: none; color: #64705a; font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.doori-next-empty { display: flex; align-items: center; justify-content: space-between; gap: 15px; min-height: 85px; padding: 15px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.doori-next-empty { display: flex; align-items: center; justify-content: space-between; gap: 15px; min-height: 70px; padding: 10px 0; color: var(--muted); font-size: 12px; }
 .doori-next-empty > button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 4px; color: #64705a; }
 .doori-next-empty .svg { width: 19px; height: 19px; }
-.doori-recent-diary { display: block; width: 100%; padding: 19px 0 21px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; text-align: left; }
+.doori-recent-diary { display: block; width: 100%; padding: 14px 0; border: 0; border-radius: 0; background: transparent; text-align: left; }
 .doori-recent-photo { display: block; width: 100%; max-height: 230px; object-fit: cover; margin-bottom: 19px; border-radius: 2px; }
 .doori-recent-copy { display: flex; flex-direction: column; gap: 10px; }
 .doori-recent-date { color: #68735f; font-size: 10px; font-variant-numeric: tabular-nums; letter-spacing: .065em; }
@@ -95,18 +105,18 @@ header.doori-space-header { grid-template-columns: 60px minmax(0, 1fr) 44px; gap
 .doori-tool-copy { flex: 1; min-width: 0; }
 .doori-tool-list .doori-tool-copy strong { color: inherit; font-size: 14px; line-height: 1.5; font-weight: 450; overflow-wrap: anywhere; }
 .doori-tool-chevron { flex: none; font-size: 19px; color: #afb4a6; }
-.doori-room-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; padding: 3px 0 13px; }
-.doori-room-tools .doori-tool-row { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-width: 0; min-height: 83px; margin: 0; padding: 12px 4px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--ink); }
+.doori-room-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 6px; }
+.doori-room-tools .doori-tool-row { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 68px; margin: 0; padding: 8px 2px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--ink); }
 .doori-room-tools .doori-tool-icon { width: 25px; height: 25px; color: #737e66; }
 .doori-room-tools .doori-tool-icon .svg { width: 23px; height: 23px; }
 .doori-room-tools .doori-tool-copy { flex: none; }
-.doori-room-tools .doori-tool-copy strong { display: block; font-size: 11px; line-height: 1.5; font-weight: 450; }
+.doori-room-tools .doori-tool-copy strong { display: block; font-size: 12px; line-height: 1.5; font-weight: 500; }
 .doori-room-tools .doori-tool-chevron { display: none; }
 .doori-more-profile { padding: 11px 0 28px; margin: 0; }
 .doori-more-profile h2 { margin: 0; font-size: 25px; font-weight: 450; line-height: 1.5; letter-spacing: -.055em; overflow-wrap: anywhere; }
 .doori-settings-section { margin: 0 0 32px; }
 .doori-settings-section > h3 { margin: 0 0 12px 2px; font-size: 11px; color: #68735f; font-weight: 400; }
-.doori-spaces-footnote { margin: 20px 0; color: var(--muted); font-size: 11px; line-height: 1.7; text-align: center; }
+.doori-room-tools .doori-spaces-footnote { grid-column: 1 / -1; margin: 0 10px; padding: 8px 0 4px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.7; text-align: center; }
 .doori-space-actions { display: grid; gap: 10px; margin-top: 20px; }
 .doori-space-actions .secondary { width: 100%; }
 .doori-space-danger { margin-top: 24px; border-top: 1px solid var(--line); }
@@ -123,7 +133,7 @@ header.doori-space-header { grid-template-columns: 60px minmax(0, 1fr) 44px; gap
   .doori-space-header #left { width: 54px; }
   .doori-room-hero h2 { font-size: 18px; gap: 5px; }
   .doori-room-identity { gap: 4px 8px; }
-  .doori-room-hero.has-cover { gap: 10px; }
+  .doori-room-hero.has-cover { column-gap: 10px; }
   .doori-next-event { gap: 14px; }
 }
 #dooriCalendarListHeading { scroll-margin-top: calc(80px + env(safe-area-inset-top)); }
