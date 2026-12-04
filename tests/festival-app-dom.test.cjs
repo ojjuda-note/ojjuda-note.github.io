@@ -65,6 +65,10 @@ async function fixture(t, { query = '', saved = [], embedded = false, eventRecor
   };
   // Keep all core date operations in the same realm as the app's fixed Date.
   const context = dom.getInternalVMContext();
+  const sourceScript = window.document.querySelector('script[src^="/shared/brand/outing-data-sources.js?"]');
+  assert.ok(sourceScript, 'festival entry loads the shared data sources');
+  const sourcePath = new URL(sourceScript.src).pathname.slice(1);
+  vm.runInContext(fs.readFileSync(path.resolve(directory, '../..', sourcePath), 'utf8'), context, { filename: sourcePath });
   window.__festivalCore = vm.runInContext(`(() => {\n${core.replace(/^export /gm, '')}\nreturn { ${coreNames.join(', ')} };\n})()`, context);
   const code = app
     .replace(/^import\s*\{([\s\S]*?)\}\s*from\s*['"][^'"]+['"];?/, 'const {$1} = window.__festivalCore;')

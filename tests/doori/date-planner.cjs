@@ -18,7 +18,7 @@ function requireJsdom() {
 const {JSDOM, VirtualConsole} = requireJsdom();
 const root = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__dirname, '../..');
 const html = fs.readFileSync(path.join(root, 'doori/index.html'), 'utf8');
-const dataFiles = new Map(['/games/certified-restaurants/restaurants.json', '/games/festival-schedule/events.json', '/features/doori/stays.json',
+const dataFiles = new Map(['/games/festival-schedule/events.json', '/features/doori/stays.json',
   '/features/doori/walks.json', '/features/doori/transit-stations.json','/features/date-guide/drives.json','/features/date-guide/exclusions.json']
   .map(file => [file, JSON.parse(fs.readFileSync(path.join(root, file.slice(1)), 'utf8'))]));
 const guidePath=path.join(root,'features/date-guide/places.json');
@@ -110,7 +110,7 @@ async function harness(options = {}) {
   };
   const run = code => vm.runInContext(code, context);
   const scripts = Array.from(html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/gi))
-    .map(match => new URL(match[1], w.location.href).pathname).filter(file => file.startsWith('/features/doori/'));
+    .map(match => new URL(match[1], w.location.href).pathname).filter(file => file.startsWith('/features/doori/') || file === '/shared/brand/outing-data-sources.js');
   for (const file of ['date-model.js','date-transport.js','date-map.js','date-storage.js','date-planner.js']) assert(scripts.some(value => value.endsWith('/' + file)));
   assert(scripts.findIndex(file => file.endsWith('/date-transport.js')) < scripts.findIndex(file => file.endsWith('/date-planner.js')));
   assert(scripts.findIndex(file => file.endsWith('/date-planner.js')) < scripts.findIndex(file => file.endsWith('/start.js')));
@@ -123,6 +123,7 @@ async function harness(options = {}) {
         return realModel.createCourses(...args);
       }};
     }
+    if (file.endsWith('/date-member-restaurants.js') && options.memberReader) w.dooriDateMemberRestaurants = {load:options.memberReader};
     if (file.endsWith('/date-map.js')) {
       const realMap = w.dooriDateMap;
       w.dooriDateMap = {...realMap,
@@ -159,6 +160,7 @@ async function harness(options = {}) {
     }
     click('[data-action="datePlanner"]');
     await waitFor(() => $('#dooriDateForm'), 'planner open');
+    await flush();
   }
   async function generate(values = {}) {
     for (const [name, value] of Object.entries({date:'2026-12-05',days:'2',transport:'car',...values})) set(name, value);
@@ -332,8 +334,7 @@ test('the three transport modes load official local data and produce distinct pl
     assert.equal(new Set(signatures).size, 3, 'changing transport alters actual selected places, not only the label');
     for (const pathname of dataFiles.keys()) {
       const requests = h.requests.filter(request => request.pathname === pathname);
-      const discovery=['/features/doori/walks.json','/features/date-guide/places.json','/features/date-guide/drives.json','/features/date-guide/exclusions.json'].includes(pathname);
-      assert.equal(requests.length, discovery?3:1, 'rerolls refresh small date catalogs while keeping large public catalogs cached: ' + pathname);
+      assert.equal(requests.length, outingPaths.includes(pathname)?4:1, 'each generation revalidates public outing sources: ' + pathname);
       assert.equal(requests[0].credentials, 'omit', 'public travel data does not receive account credentials');
     }
     h.assertNoErrors();
@@ -432,7 +433,7 @@ test('an asynchronous generation from space A is discarded after switching to sp
   try {
     await h.signed(0); await h.open(); h.set('date','2026-12-05');
     h.$('#dooriDateForm').dispatchEvent(new h.w.Event('submit', {bubbles:true,cancelable:true}));
-    await waitFor(() => h.requests.some(request => request.pathname.endsWith('/restaurants.json')), 'data load begins');
+    await waitFor(() => h.requests.some(request => request.pathname.endsWith('/planner-catalog.json')), 'data load begins');
     await h.run('dooriOpenSpace(' + JSON.stringify(rooms[1].id) + ')'); gate.resolve(); await flush(); await flush();
     assert.equal(h.run('remote.pair.id'), rooms[1].id); assert.equal(h.$('#dooriDateResults'), null);
     assert.equal(h.events().length, 0); await h.open(); await flush();
@@ -688,11 +689,11 @@ test('late public-place generation cannot populate or save into a different acco
   } finally {gate.resolve();h.close();}
 });
 
-const discoveryPaths=['/features/doori/walks.json','/features/date-guide/places.json','/features/date-guide/drives.json','/features/date-guide/exclusions.json'];
+const outingPaths=['/games/certified-restaurants/planner-catalog.json','/games/festival-schedule/events.json','/features/doori/walks.json','/features/date-guide/places.json','/features/date-guide/drives.json','/features/date-guide/exclusions.json'];
 function discoveryFixture() {
   const point={region:'서울',city:'종로구',address:'서울 종로구 테스트길 1',lat:37.571,lng:126.981,status:'active',sourceUrl:'https://example.com/qa'};
   return {
-    '/games/certified-restaurants/restaurants.json':{restaurants:[1,2].map(index=>({...point,id:'qa-meal-'+index,name:'식사 QA '+index,district:'종로구',category:'한식'}))},
+    '/games/certified-restaurants/planner-catalog.json':{restaurants:[1,2].map(index=>({...point,id:'qa-meal-'+index,name:'식사 QA '+index,district:'종로구',category:'한식'}))},
     '/games/festival-schedule/events.json':{events:[]},'/features/doori/stays.json':{stays:[]},
     '/features/doori/walks.json':{walks:[{...point,id:'qa-walk',name:'산책 QA',suggestedStayMinutes:45}]},
     '/features/doori/transit-stations.json':{stations:[]},
@@ -704,6 +705,71 @@ function discoveryFixture() {
     '/features/date-guide/exclusions.json':{version:1,exclusions:[]}
   };
 }
+
+test('newly published meal, event and date cafe appear when making a course from an already open form', async () => {
+  const data=discoveryFixture();
+  const foodPath=outingPaths[0], eventPath=outingPaths[1], cafePath='/features/date-guide/places.json';
+  const meal=data[foodPath].restaurants[0], cafe=data[cafePath].places[0];
+  data[cafePath].places=[]; data['/features/doori/walks.json'].walks=[]; data['/features/date-guide/drives.json'].drives=[];
+  const h=await harness({dataOverrides:data});
+  try {
+    await h.open();
+    const saved=h.events();
+    for (const edition of ['first','updated']) {
+      data[foodPath].restaurants=[{...meal,id:'meal-'+edition,name:'식사 '+edition}];
+      data[eventPath].events=[{...meal,id:'event-'+edition,title:'행사 '+edition,name:'행사 '+edition,
+        start:'2026-12-05',end:'2026-12-05',address:'서울 종로구 행사길 2'}];
+      data[cafePath].places=[{...cafe,category:'cafe',id:'cafe-'+edition,name:'카페 '+edition,address:'서울 종로구 카페길 3'}];
+      await h.generate({days:'1',transport:'walk'});
+      h.click('[data-date-action="course"][data-index="1"]'); await flush();
+      const stops=h.mounted.at(-1).settings.days[0].stops;
+      for(const kind of ['meal','event','cafe']) assert.ok(stops.some(stop=>stop.sourceId===kind+'-'+edition),kind+' '+edition);
+      assert.deepEqual(h.events(),saved);
+    }
+    h.assertNoErrors();
+  } finally {h.close();}
+});
+
+test('changing region during a member lookup discards the earlier request and enables another generation', async () => {
+  const gate=deferred(), started=deferred(), regions=[];
+  const h=await harness({dataOverrides:discoveryFixture(),memberReader:async ({region})=>{
+    regions.push(region);
+    if (regions.length === 1) { started.resolve(); await gate.promise; }
+    return [];
+  }});
+  try {
+    await h.signed(0); await h.open();
+    h.$('#dooriDateForm').dispatchEvent(new h.w.Event('submit',{bubbles:true,cancelable:true}));
+    await started.promise;
+    h.set('region','부산'); gate.resolve(); await flush();
+    assert.equal(h.modelCreations.length,0); assert.equal(h.$('.dc-create').disabled,false);
+    await h.generate({region:'부산',days:'1',transport:'walk'});
+    assert.deepEqual(regions,['서울','부산']); assert.equal(h.modelCreations.at(-1).region,'부산');
+    h.assertNoErrors();
+  } finally {gate.resolve();h.close();}
+});
+
+test('member restaurant candidates refresh and are discarded when the signed-in room changes', async () => {
+  const data=discoveryFixture(), template=data[outingPaths[0]].restaurants[0];
+  data[outingPaths[0]].restaurants=[];
+  let reads=0;
+  const h=await harness({dataOverrides:data,memberReader:async ({context,isCurrent,region})=>{
+    assert.equal(isCurrent(context),true); assert.equal(region,'서울'); reads++;
+    return context.pairId===rooms[0].id ? [{...template,id:'member-'+reads,name:'회원 맛집 '+reads}] : [];
+  }});
+  try {
+    await h.signed(0);await h.open();
+    for (const expected of [1,2]) {
+      await h.generate({days:'1',transport:'walk'});
+      const stops=h.mounted.at(-1).settings.days[0].stops;
+      assert.ok(stops.some(place=>place.sourceCollection==='member-restaurants'&&place.sourceId==='member-'+expected));
+    }
+    await h.run('dooriOpenSpace('+JSON.stringify(rooms[1].id)+')'); await h.open();
+    await h.generate({days:'1',transport:'walk'});
+    assert.equal(h.mounted.at(-1).settings.days[0].stops.some(place=>place.sourceCollection==='member-restaurants'),false);
+    assert.equal(reads,3);h.assertNoErrors();
+  } finally {h.close();}
+});
 
 test('ordinary generation and reroll use refreshed date places, respect exclusions and preserve saved records',async()=>{
   const overrides=discoveryFixture(),h=await harness({dataOverrides:overrides});
@@ -720,7 +786,7 @@ test('ordinary generation and reroll use refreshed date places, respect exclusio
     assert.ok(day.stops.some(stop=>stop.publicId==='qa-new-experience'));
     assert.equal(day.stops.some(stop=>['qa-cafe','qa-unique'].includes(stop.publicId)),false);
     assert.equal(h.modelCreations.at(-1).seed,1);assert.deepEqual(h.events(),saved,'regeneration does not modify saved dates');
-    for(const pathname of dataFiles.keys())assert.equal(h.requests.filter(request=>request.pathname===pathname).length,discoveryPaths.includes(pathname)?2:1,pathname);
+    for(const pathname of dataFiles.keys())assert.equal(h.requests.filter(request=>request.pathname===pathname).length,outingPaths.includes(pathname)?3:1,pathname);
     const index=day.stops.findIndex(stop=>stop.kind==='cafe'),before=captureSwapView(h),requestCount=h.requests.length;
     h.click('[data-date-action="replace-stop"][data-index="'+index+'"]');await flush();
     assertOnlyCardChanged(h,before,index);assert.equal(h.requests.length,requestCount,'single-place replacement does not fetch catalogs again');
@@ -778,15 +844,15 @@ test('a newly excluded deep-linked place is rejected on reroll without replacing
   } finally {h.close();}
 });
 
-test('catalog TTL refreshes small date files after five minutes and larger source files after thirty minutes',async()=>{
+test('course creation checks every outing source and refreshes supporting logistics after thirty minutes',async()=>{
   const h=await harness({dataOverrides:discoveryFixture()});
   try {
     await h.open();await waitFor(()=>h.$('[name="city"] option[value="종로구"]'),'initial catalog ready');
     const start=h.w.Date.now();h.w.Date.now=()=>start+6*60*1000;
     await h.generate({days:'1',transport:'car'});
-    for(const pathname of dataFiles.keys())assert.equal(h.requests.filter(request=>request.pathname===pathname).length,discoveryPaths.includes(pathname)?2:1,pathname);
+    for(const pathname of dataFiles.keys())assert.equal(h.requests.filter(request=>request.pathname===pathname).length,outingPaths.includes(pathname)?2:1,pathname);
     h.w.Date.now=()=>start+31*60*1000;await h.generate({days:'1',transport:'car'});
-    for(const pathname of dataFiles.keys())assert.equal(h.requests.filter(request=>request.pathname===pathname).length,discoveryPaths.includes(pathname)?3:2,pathname);
+    for(const pathname of dataFiles.keys())assert.equal(h.requests.filter(request=>request.pathname===pathname).length,outingPaths.includes(pathname)?3:2,pathname);
     h.assertNoErrors();
   } finally {h.close();}
 });
@@ -795,7 +861,7 @@ test('a missing or excluded deep link applies its region and required place when
   for(const initialState of ['missing','excluded']) {
     const overrides=discoveryFixture(),target={...plain(guideFixture.places[1]),id:'qa-recovered',name:'다시 확인된 부산 체험 QA',
       region:'부산',city:'해운대구',address:'부산 해운대구 체험길 1',lat:35.16,lng:129.16};
-    overrides['/games/certified-restaurants/restaurants.json'].restaurants.push({...target,id:'qa-busan-meal',name:'부산 식사 QA',district:'해운대구',category:'한식'});
+    overrides['/games/certified-restaurants/planner-catalog.json'].restaurants.push({...target,id:'qa-busan-meal',name:'부산 식사 QA',district:'해운대구',category:'한식'});
     if(initialState==='excluded') {
       overrides['/features/date-guide/places.json'].places.push(target);
       overrides['/features/date-guide/exclusions.json'].exclusions=[{id:target.id}];
@@ -820,6 +886,11 @@ test('a missing or excluded deep link applies its region and required place when
 });
 
 (async () => {
+  const certified = '/games/certified-restaurants/planner-catalog.json';
+  const stagedCatalog = path.join(root, certified.slice(1));
+  const restaurants = fs.existsSync(stagedCatalog) ? JSON.parse(fs.readFileSync(stagedCatalog, 'utf8')) :
+    await require('../../scripts/build-certified-restaurant-catalog.cjs').buildPlannerCatalog();
+  dataFiles.set(certified, restaurants);
   let failures = 0;
   for (const {name, run} of cases) {
     try { await run(); console.log('PASS ' + name); }

@@ -23,7 +23,10 @@
   const defaults = () => ({region:'서울',city:'',date:koreaToday(),days:1,startTime:'12:00',endTime:'20:00',transport:'walk',budget:'any',origin:null,stay:null,seed:0,requiredPlaceId:''});
   let options = defaults(), courses = [], chosen = 0, activeDay = 0, scope = null;
   let places = [], sourceWarnings = [], stayCoverage = '', transitCoverage = '', dataPromise = null, loaded = false;
-  let dataResults = [], dataCheckedAt = 0, guideCheckedAt = 0, catalogRevision = 0, guideRevision = -1;
+  let dataResults = [], dataCheckedAt = 0, outingsCheckedAt = 0, catalogRevision = 0, guideRevision = -1;
+  const publicResponses = new Map();
+  const outingIndices = [0, 1, 3, 5, 6, 7];
+  let coursePlaces = [];
   let drives = [], guideSelection = null, guideError = '', guideStamp = '';
   const entryParams = new URLSearchParams(location.search);
   let guideRequest = entryParams.has('dateSpot') ? {kind:'spot',id:entryParams.get('dateSpot')} :
@@ -47,6 +50,7 @@
   function disposePicker() { pickerController?.destroy(); pickerController = null; }
   function resetContext() {
     epoch++; busy = false; saving = false; outdated = false; options = defaults(); courses = []; chosen = 0; activeDay = 0;
+    coursePlaces = [];
     guideSelection = null; guideError = ''; guideStamp = ''; guideRevision = -1;
     lastError = ''; savedMessage = ''; screenStamp = ''; disposeMap(); disposePicker();
     if (body.querySelector('[data-date-sheet]')) close();
@@ -118,24 +122,40 @@
     }
     return {lat:37.5665,lng:126.978};
   }
-  async function loadData({refreshGuides=false}={}) {
-    const now=Date.now(),refreshAll=!loaded||now-dataCheckedAt>=30*60*1000;
-    if (loaded&&!refreshAll&&!refreshGuides&&now-guideCheckedAt<5*60*1000) return places;
+  async function readPublicCatalog(path, index) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch(path, {credentials:'omit', cache:'no-cache', signal:controller.signal});
+      if (!response.ok) throw Error('자료를 불러오지 못했어요.');
+      const tag = response.headers?.get('ETag');
+      const previous = publicResponses.get(path);
+      if (tag && previous?.tag === tag) return previous.value;
+      const value = await response.json();
+      const key = ['restaurants','events','stays','walks','stations','places','drives','exclusions'][index];
+      if (!Array.isArray(value?.[key]) && !(index < 2 && Array.isArray(value)) && !(index === 3 && Array.isArray(value?.places))) {
+        throw Error('장소 자료의 형식을 확인하지 못했어요.');
+      }
+      if (index === 7 && (value.version !== 1 || !value.exclusions.every(item => item && typeof item.id === 'string' && item.id.trim()))) {
+        throw Error('데이트 제외 목록을 확인하지 못했어요.');
+      }
+      if (tag) publicResponses.set(path, {tag, value});
+      else publicResponses.delete(path);
+      return value;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  async function loadData({forCourse=false}={}) {
+    const now = Date.now(), refreshAll = !loaded || now - dataCheckedAt >= 30*60*1000;
+    if (loaded && !refreshAll && !forCourse && now - outingsCheckedAt < 5*60*1000) return places;
     if (dataPromise) return dataPromise;
     dataPromise = (async()=>{
-      const paths = ['/games/certified-restaurants/restaurants.json','/games/festival-schedule/events.json','/features/doori/stays.json','/features/doori/walks.json','/features/doori/transit-stations.json','/features/date-guide/places.json','/features/date-guide/drives.json','/features/date-guide/exclusions.json'];
-      const indices=refreshAll?paths.map((_,index)=>index):[3,5,6,7];
-      const refreshed = await Promise.allSettled(indices.map(async index=>{
-        const controller = new AbortController(), timer = setTimeout(()=>controller.abort(),15000);
-        try {
-          const response = await fetch(paths[index],{credentials:'omit',cache:'no-cache',signal:controller.signal});
-          if (!response.ok) throw Error('자료를 불러오지 못했어요.');
-          const value=await response.json();
-          if(index===7&&(!value||value.version!==1||!Array.isArray(value.exclusions)||
-            !value.exclusions.every(item=>item&&typeof item.id==='string'&&item.id.trim()))) throw Error('데이트 제외 목록을 확인하지 못했어요.');
-          return value;
-        } finally { clearTimeout(timer); }
-      }));
+      const sources = window.OjjudaOutingSources, guide = sources.dateGuide;
+      const paths = [sources.certifiedRestaurants, sources.festivals, '/features/doori/stays.json', guide.walks,
+        '/features/doori/transit-stations.json', guide.places, guide.drives, guide.exclusions];
+      const indices = refreshAll ? paths.map((_,index)=>index) : outingIndices;
+      const refreshed = await Promise.allSettled(indices.map(index=>readPublicCatalog(paths[index],index)));
       const results=dataResults.slice();indices.forEach((index,offset)=>{results[index]=refreshed[offset];});
       if ([0,1,3,5,6].every(index=>results[index].status==='rejected')) throw Error('데이트 장소 자료를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
       if (guideRequest&&results[7].status==='rejected') throw Error('데이트 장소의 제외 목록을 불러오지 못했어요. 잠시 후 다시 눌러 주세요.');
@@ -147,6 +167,10 @@
       if (guideRequest?.kind==='spot'&&!selectedFound&&(results[5].status==='rejected'||results[3].status==='rejected')) {
         throw Error('고른 장소의 자료를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
       }
+      if (refreshAll) dataCheckedAt = Date.now();
+      outingsCheckedAt = outingIndices.every(index=>results[index].status==='fulfilled') ? Date.now() : 0;
+      const unchanged = loaded && results.every((item,index)=>item.status==='fulfilled' && dataResults[index]?.value===item.value);
+      if (unchanged) return places;
       stayCoverage = typeof values[2].coverageNote === 'string' ? values[2].coverageNote : '';
       transitCoverage = typeof values[4].coverageNote === 'string' ? values[4].coverageNote : '';
       sourceWarnings = results.map((r,i)=>r.status==='rejected'?['맛집 자료를 불러오지 못했어요.','축제 자료를 불러오지 못했어요.','숙소 목록을 불러오지 못했어요. 이름과 위치로 직접 추가할 수 있어요.','산책 장소 자료를 불러오지 못했어요. 가까운 장소를 중심으로 추천해요.','가까운 역 정보를 불러오지 못했어요. 구간별 버스·지하철 길찾기는 이용할 수 있어요.','카페·체험 자료를 불러오지 못했어요.','드라이브 자료를 불러오지 못했어요.','데이트 제외 목록을 확인하지 못해 새 데이트 장소는 이번 추천에서 뺐어요.'][i]:'').filter(Boolean);
@@ -155,8 +179,7 @@
       drives=discoveryReady&&Array.isArray(values[6].drives)?values[6].drives.filter(drive=>drive&&!excluded.has(drive.id)):[];
       const guideData=discoveryReady?{...values[5],drives,exclusions}:{places:[],drives:[]};
       places = transport.enrichPlaces(model.normalizeData(values[0],values[1],values[2],discoveryReady?values[3]:{walks:[]},guideData),values[4]);
-      dataResults=results;if(refreshAll)dataCheckedAt=Date.now();
-      guideCheckedAt=[3,5,6,7].every(index=>results[index].status==='fulfilled')?Date.now():0;
+      dataResults=results;
       loaded = true;catalogRevision++;
       return places;
     })();
@@ -258,7 +281,7 @@
     return '<section class="dc-mode-summary" data-transport="'+mode+'" aria-label="이동수단별 추천 기준"><strong>'+title+'</strong><p>'+h(course.transportSummary||transportHints[mode])+'</p>'+detail+'</section>';
   }
   function stopMarkup(stop,index,day) {
-    const kind = kindLabels[stop.kind] || '장소';
+    const kind = stop.sourceCollection === 'member-restaurants' ? '회원 추천 '+(kindLabels[stop.kind] || '장소') : kindLabels[stop.kind] || '장소';
     const route = stopRoute(stop,index,day);
     const mode=chosenCourse()?.transport||options.transport,hasPrevious=!!previousStop(index,day);
     const routeLabel=hasPrevious?{walk:'도보 길찾기',traffic:'버스·지하철 노선',car:'자동차 길찾기'}[mode]:'지도에서 보기';
@@ -381,7 +404,16 @@
         const field=page.querySelector('#dooriDateStayField');
         field.hidden=options.days<2;field.innerHTML=stayFieldMarkup();
       }
-      if(JSON.stringify(previous)!==JSON.stringify(options) && courses.length) {
+      if (JSON.stringify(previous) === JSON.stringify(options)) return;
+      if (busy) {
+        epoch++;
+        busy = false;
+        const submit = form.querySelector('.dc-create');
+        submit.disabled = false;
+        submit.textContent = courses.length ? '조건에 맞춰 다시 만들기' : '데이트 코스 만들기';
+        setStatus('조건이 바뀌었어요. 새 조건으로 코스를 만들어 주세요.');
+      }
+      if(courses.length) {
         outdated=true;
         const status=page.querySelector('#dooriDateStatus');
         status.textContent='조건이 바뀌었어요. 다시 만들기를 눌러 코스에 반영해 주세요.';
@@ -401,11 +433,29 @@
     const submit=page.querySelector('.dc-create');if(submit){submit.disabled=true;submit.textContent='코스를 만들고 있어요…';}
     setStatus('이동수단에 맞는 장소와 동선을 찾고 있어요.');
     try {
-      await loadData({refreshGuides:reroll});
+      await loadData({forCourse:true});
       if(!currentContext(ctx,ticket))return;
       applyGuideRequest();
       if(guideError)throw Error(guideError);
-      courses=model.createCourses(places,options); chosen=0;activeDay=0;outdated=false;
+      let memberPlaces = [], memberWarning = '';
+      if (ctx.userId) {
+        try {
+          const rows = await window.dooriDateMemberRestaurants.load({context:ctx, isCurrent:storage.isCurrent, region:options.region});
+          if (!currentContext(ctx,ticket)) return;
+          if (rows.length) {
+            const members = model.normalizeData(rows, []).map(place=>({...place, sourceCollection:'member-restaurants'}));
+            memberPlaces = transport.enrichPlaces(members, dataResults[4]?.value);
+          }
+        } catch {
+          memberWarning = '회원 추천 맛집을 불러오지 못해 이번 코스에서 제외했어요.';
+        }
+      }
+      if (!currentContext(ctx,ticket)) return;
+      const candidates = memberPlaces.length ? places.concat(memberPlaces) : places;
+      const nextCourses = model.createCourses(candidates, options);
+      if (memberWarning) nextCourses.forEach(course=>course.warnings.push(memberWarning));
+      coursePlaces = candidates;
+      courses=nextCourses; chosen=0;activeDay=0;outdated=false;
       busy=false;lastError='';paintPlanner(true);
       page.querySelector('#dooriDateResults')?.scrollIntoView({behavior:'smooth',block:'start'});
     } catch(error) {
@@ -445,7 +495,7 @@
       await loadData();if(!storage.isCurrent(ctx)||!panel.isConnected||replacement&&!replacementCurrent(replacement))return;
       const center=validPoint(replacement?.stop)?replacement.stop:centerPoint();
       const candidates=places.filter(p=>p.kind==='stay'&&validPoint(p)&&model.distanceKm(center,p)<=35&&p.id!==replacement?.stop.id)
-        .filter(p=>!replacement||model.replaceStop(places,replacement.course,{dayIndex:replacement.dayIndex,stopIndex:replacement.stopIndex,options,
+        .filter(p=>!replacement||model.replaceStop(coursePlaces,replacement.course,{dayIndex:replacement.dayIndex,stopIndex:replacement.stopIndex,options,
           replacement:{...p,checkin:replacement.stop.checkin||replacement.stop.checkIn||'15:00',checkout:replacement.stop.checkout||replacement.stop.checkOut||'11:00'}}).changed)
         .sort((a,b)=>model.distanceKm(center,a)-model.distanceKm(center,b)).slice(0,20);
       const query=[options.region,options.city,'숙소'].filter(Boolean).join(' ');
@@ -532,7 +582,7 @@
   }
   function applyReplacement(replacement,place=null,closeSheet=false) {
     if(!replacementCurrent(replacement)){toast('코스가 바뀌었어요. 바꿀 장소를 다시 골라 주세요.');return false;}
-    const result=model.replaceStop(places,replacement.course,{dayIndex:replacement.dayIndex,stopIndex:replacement.stopIndex,options,...(place?{replacement:place}:{})});
+    const result=model.replaceStop(coursePlaces,replacement.course,{dayIndex:replacement.dayIndex,stopIndex:replacement.stopIndex,options,...(place?{replacement:place}:{})});
     if(!result.changed){toast(result.reason||'이 동선에 맞는 다른 장소가 아직 없어요.');return false;}
     if(closeSheet)close();
     const originalTop=page.querySelector('#dc-stop-'+activeDay+'-'+replacement.stopIndex)?.getBoundingClientRect().top;
@@ -554,7 +604,7 @@
         !chosenCourse() || !dooriDialSpaces().some(space=>space.id===id && !space.archived_at)) return;
     // This is the only room change which may carry a draft, and only within the same login.
     const operation=spaceSave={owner:scope,id};
-    const draft={options,courses,chosen,activeDay};
+    const draft={options,courses,chosen,activeDay,coursePlaces};
     try {
       const opened=await selectSpace(id);
       if (spaceSave!==operation) return;
@@ -563,7 +613,7 @@
       if (spaceSave!==operation || current!=='date' || next.userId!==operation.owner.userId ||
           next.instance!==operation.owner.instance || (next.pairId && next.pairId!==id)) return;
       scope=next;
-      ({options,courses,chosen,activeDay}=draft);
+      ({options,courses,chosen,activeDay,coursePlaces}=draft);
       spaceSave=null;
       if (!opened || next.pairId!==id || remote.pair?.id!==id || remote.pair.archived_at) {
         savedMessage='이 공간에 저장하지 못했어요. 코스를 유지했으니 다른 공간을 고르거나 다시 시도해 주세요.';
