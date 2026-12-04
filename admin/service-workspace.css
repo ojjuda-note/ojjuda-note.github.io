@@ -1,6 +1,6 @@
 .service-admin .main { max-width:1240px; margin:20px auto 60px; }
 .service-admin #workspace { display:grid; grid-template-columns:minmax(216px,264px) minmax(0,1fr); gap:20px; align-items:start; }
-.service-admin #workspace[hidden] { display:none; }
+.admin-entry #workspace[hidden] { display:none; }
 .service-admin #service-menu { min-width:0; position:sticky; top:12px; }
 .service-admin .adm-workspace { min-width:0; padding:clamp(14px,2vw,22px); border:1px solid var(--line); border-radius:14px; background:var(--surface); overflow-wrap:anywhere; }
 .service-admin .adm-workspace button:not(.adm-queue-row,.adm-stat),.service-admin .btn { min-height:44px; padding:6px 12px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); font:inherit; }
