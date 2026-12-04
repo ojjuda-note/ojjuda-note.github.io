@@ -288,3 +288,37 @@ test('non-common notifications, inquiry access and read receipts stay in their o
     }
   });
 });
+
+test('only delivered coupons enrich the matching recipient’s Agit message, including previously read notices', async t => {
+  const {db, member, viewer, peer, outsider} = await createFixture();
+  t.after(() => db.close());
+  await db.exec(migration('_notification_app_isolation.sql'));
+  await db.exec(`
+    create table ojjuda_rewards_internal.awards(id uuid primary key, recipient_id uuid, status text, delivery_channel text);
+    create table ojjuda_rewards_internal.coupon_deliveries(award_id uuid, message_id uuid unique, title text, expires_on date, storage_path text);
+    create function ojjuda_rewards_internal.coupon_read_allowed(text) returns boolean language sql as $$select $1='fixture'$$;
+  `);
+  const [message, ordinary, award] = [801,802,803].map(id);
+  for (const mid of [message, ordinary]) await db.query(`insert into ojjuda_note_internal.friend_messages
+    (id, app, sender_id, recipient_id, body, request_id) values ($1,'agit',$2,$3,'상품권 안내',$1)`, [mid,peer,viewer]);
+  await db.query("insert into ojjuda_rewards_internal.awards values ($1,$2,'sent','private_message')", [award,viewer]);
+  await db.query("insert into ojjuda_rewards_internal.coupon_deliveries values ($1,$2,'상품권','2099-01-01','fixture')", [award,message]);
+  await db.exec(migration('_reward_coupon_notifications.sql'));
+  const inbox = async (who, app) => (await member(who,'select public.list_app_notifications($1::text,100,null,null) as value',[app])).items;
+  const eventId='world:message:'+message;
+  await member(viewer,'select public.mark_app_notifications_read_state($1,$2,null,null) as value',['agit',[eventId]]);
+  const list=await inbox(viewer,'agit'),gift=list.find(row=>row.id===eventId);
+  assert.ok(gift.read_at);
+  const filtered=(who,app)=>member(who,'select public.list_app_notifications($1,1,null,null,true) as value',[app]);
+  const coupons=await filtered(viewer,'agit');
+  assert.equal(coupons.has_coupon_notifications,true);
+  assert.deepEqual(coupons.items.map(row=>row.id),[eventId]);
+  assert.equal((await filtered(outsider,'agit')).has_coupon_notifications,false);
+  await assert.rejects(()=>filtered(viewer,'park'),/scope/);
+  assert.deepEqual(gift.coupon,{id:award,title:'상품권',expires_on:'2099-01-01'});
+  assert.equal(list.find(row=>row.target_id===ordinary).coupon,undefined);
+  for (const [who,app] of [[outsider,'agit'],[peer,'agit'],[viewer,'park'],[viewer,'pajang']])
+    assert.ok((await inbox(who,app)).every(row=>!row.coupon));
+  await db.exec("update ojjuda_rewards_internal.coupon_deliveries set storage_path='denied'");
+  assert.ok((await inbox(viewer,'agit')).every(row=>!row.coupon));
+});
