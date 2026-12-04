@@ -48,7 +48,17 @@ class Groove:
     rubato: float = 0.012
 
 
+# Keep the pulse from the first bar. Each band has its own bass line, guitar
+# or keyboard rhythm and kick placement underneath the two-and-four backbeat.
+PARTY_GROOVES = {
+    'party_disco': Groove('Rr.fr.fa','.x.x.X.x','K.K.K.K.','..S...S.','hHhHhHhH',(36,39,42),rubato=.002),
+    'party_funk': Groove('R..rf.ta','.X.x..X.','K..kK..k','..S..sS.','H.hHh.Hh',(36,38,42),.035,.004),
+    'party_pop': Groove('R.rfR.fa','X..xX.x.','K...Kk..','..S...S.','HhHhHhHh',(36,38,42),rubato=.004),
+    'party_breaks': Groove('R..r.f.a','X..x..X.','K..k.K.k','..S.s.S.','Hh.hH.hh',(36,40,42),.015,.003),
+}
+
 GROOVES = {
+    **PARTY_GROOVES,
     'garden': Groove('R...f...','L..H.M..','........','........','........',(36,37,76),swing=.025,rubato=.031),
     'waltz': Groove('R.....','..x.x.','......','......','......',(36,38,51),rubato=.034),
     'noir': Groove('R.....a.','..X..x..','K.......','......s.','..h...h.',(36,37,51),.085,.025),
@@ -124,6 +134,7 @@ def scale_pitch(degree, tonic, scale):
 def sequence(key, score):
     tonic, scale = TONICS[score.tonic], MODES[score.mode]
     groove = GROOVES[score.groove]
+    party = score.groove in PARTY_GROOVES
     rng = random.Random(key)
     charts = [line.split() for line in score.chords.split(' / ')]
     themes = [line.split() for line in score.phrases.split(' / ')]
@@ -176,7 +187,7 @@ def sequence(key, score):
                         add(at(i+1)+.025,.47*beat,1,nearest(shape[bar%len(shape)],68),55+swell//3)
                 if repeat and bar==2:
                     add(at(width-2),beat*.93,1,nearest(shape[-1],73),55)
-            sparse = section_index==0 or (section==2 and bar==0)
+            sparse = not party and (section_index==0 or (section==2 and bar==0))
             for i,mark in enumerate(groove.bass):
                 if mark=='.' or (sparse and i>0 and mark not in 'f'): continue
                 base=nearest(root,42)
@@ -202,14 +213,21 @@ def sequence(key, score):
                     add(at(0)+.10,beat*(score.beats-.35),4,pitch,47+swell//3)
             if score.groove=='drift' and bar in (1,3):
                 add(at(width-3)+.13,1.35*beat,1,nearest(shape[-1],74),53)
+            drum_levels = (90,80,58) if party else (79,64,51)
             for row,(pattern,drum) in enumerate(zip((groove.low,groove.back,groove.high),groove.kit)):
                 if row==2 and sparse: continue
                 for i,ch in enumerate(pattern):
                     if ch=='.': continue
                     if row==1 and sparse and i%4: continue
-                    strength=(79,64,51)[row] + (6 if ch.isupper() else -5)+swell//2
+                    strength=drum_levels[row] + (6 if ch.isupper() else -5)+swell//2
                     add(at(i)+rng.uniform(0,.012),.12,9,drum,strength)
-            if section!=0 and bar==3 and groove.high.strip('.') and groove.back.strip('.'):
+            if party and bar==3:
+                # The opening hook gets one offbeat pickup. Later sections
+                # answer it with a snare roll or three descending toms.
+                pickups = (((3,46),), ((1,groove.kit[1]),(3,groove.kit[1])), ((1,50),(2,47),(3,45)))
+                for step, drum in pickups[section]:
+                    add(at(width-2)+step*beat/4,.08,9,drum,60+step*5+swell//3)
+            elif not party and section!=0 and bar==3 and groove.high.strip('.') and groove.back.strip('.'):
                 for i in (width-2,width-1):
                     add(at(i)+.012,.09,9,groove.kit[1] if i==width-1 else groove.kit[2],51+(i%2)*8)
             clock+=beat*score.beats
@@ -251,7 +269,7 @@ class Synth:
         kit = 40 if score.groove in ('brush','noir','watercolor') else 0
         if self.lib.fluid_synth_program_select(self.synth,9,sf,128,kit)<0:
             raise ValueError(f'Missing percussion kit {kit}')
-        self.lib.fluid_synth_cc(self.synth,9,7,85)
+        self.lib.fluid_synth_cc(self.synth,9,7,100 if score.groove in PARTY_GROOVES else 85)
 
     def render(self, events, duration):
         frames=round(duration*RATE)

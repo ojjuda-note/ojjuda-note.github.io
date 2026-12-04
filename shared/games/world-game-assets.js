@@ -1,28 +1,28 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261204-makgo-name1'
+ const revision='20261205-party-drums1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
   onecard:'2.8.5',
-  croc:'1.9.1',
-  liar:'1.11.1',
-  king:'1.16.1',
-  minority:'1.15.1',
-  mission:'1.11.1',
-  bottle:'1.9.1',
-  bomb:'1.11.1',
-  stopwatch:'1.9.1',
-  truth:'1.17.1',
-  initial:'1.10.1',
-  fingers:'1.14.1',
-  imagevote:'1.14.1',
-  secretcount:'1.6.1',
-  updown:'1.9.1',
-  partyroulette:'1.10.1',
-  drinking:'1.30.1',
-  shapematch:'1.7.1',
+  croc:'1.10.0',
+  liar:'1.12.0',
+  king:'1.17.0',
+  minority:'1.16.0',
+  mission:'1.12.0',
+  bottle:'1.10.0',
+  bomb:'1.12.0',
+  stopwatch:'1.10.0',
+  truth:'1.18.0',
+  initial:'1.11.0',
+  fingers:'1.15.0',
+  imagevote:'1.15.0',
+  secretcount:'1.7.0',
+  updown:'1.10.0',
+  partyroulette:'1.11.0',
+  drinking:'1.31.0',
+  shapematch:'1.8.0',
   tarot:'1.12.4',
   saju:'2.17.4',
   group:'1.2.3',
