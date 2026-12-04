@@ -32,6 +32,42 @@ for(const [model,profile] of Object.entries(TANK_MODELS)){
  const alternate=game.tanks[0].model==='needle'?'bastion':'needle';
  assert.throws(()=>createEngine(game).begin({type:'fire',model:alternate,weapon:0,angle:55,power:40,moves:[]}),/invalid_move/);
 }
+// Measure actual impact positions on a flat map, before terrain deformation.
+{
+ const game=createMatch(['A','B'],'range',77,0,'beach');
+ game.wind=0;game.terrain.fill(150);
+ function landing({power,model,side=1,weapon=0,seed=77,classic=false}){
+  const g={...game,weatherSeed:seed,tanks:game.tanks.map(t=>({...t}))};
+  if(classic)delete g.rangeAccuracy;
+  Object.assign(g.tanks[0],{x:side===1?200:g.width-200,y:300,model});
+  Object.assign(g.tanks[1],{x:side===1?25:g.width-25,y:300});
+  const e=createEngine(g);e.begin({type:'fire',angle:side===1?45:135,power,weapon,moves:[]});
+  for(let frame=0;frame<3000&&!e.view().booms.length;frame++)e.step();
+  return e.view().booms[0].x;
+ }
+ for(const side of [1,-1])for(const weapon of [0,6]){
+  const baseline=[18,50,77].map(power=>landing({power,model:'needle',side,weapon,classic:true}));
+  const errors=[];
+  for(const model of ['needle','bastion','thunder']){
+   const deviations=baseline.map(()=>0);let left=false,right=false;
+   for(let seed=0;seed<12;seed++)for(const [index,power] of [18,50,77].entries()){
+    const delta=landing({power,model,side,weapon,seed})-baseline[index];
+    deviations[index]+=Math.abs(delta);
+    if(index===2){left||=delta<0;right||=delta>0;}
+   }
+   assert.ok(deviations[0]<1e-7 && deviations[1]>0 && deviations[2]>2*deviations[1],model+' near/mid/far');
+   assert.ok(left&&right,'long shots can miss on either side');
+   errors.push(deviations[2]);
+  }
+  assert.ok(errors[0]<errors[1] && errors[1]<errors[2],'long-range grouping follows the model');
+ }
+ const command={type:'fire',angle:43,power:73,weapon:6,moves:[],model:'bastion'};
+ const replay=advance(game,0,command);
+ assert.deepEqual(advance(createEngine(game).snapshot(),0,command),replay);
+ assert.equal(replay.state.rangeAccuracy,1);
+ const older={...game};delete older.rangeAccuracy;
+ assert.equal(advance(older,0,command).state.rangeAccuracy,undefined);
+}
 function harmlessTurn(game){
  const t=game.tanks[game.turn];
  return advance(game,game.turn,{type:'fire',weapon:10,angle:t.lastAng??t.ang,power:t.lastPow??t.pow,moves:[]}).state;

@@ -47,6 +47,7 @@ const {fixture,ids}=require('./tank-online-fixture.cjs');
   let hits=0,totalDamage=0,furthestLanding=0;
   for(const size of [2,4,12])for(let seed=1;seed<=200;seed++){
    const sample=newGame(Array.from({length:size},(_,i)=>String(i)),'balance',seed*1777,1700000000000+seed*8000);
+   delete sample.rangeAccuracy; // Previously started matches retain the original CPU balance.
    sample.turn=seed%size;sample.shotNo=seed;
    const before=structuredClone(sample),command=computerCommand(sample),next=observeShot(sample,command);
    assert.equal(next.price,0);assert.equal(command.weapon,0);
@@ -59,6 +60,21 @@ const {fixture,ids}=require('./tank-online-fixture.cjs');
   }
   assert.ok(hits>=170&&hits<=290,`CPU hit rate should stay near 40%: ${hits}/600`);
   assert.ok(totalDamage/600<22,'computer average damage should stay proportional to 40% accuracy');
+  // Compare real hits from identical flat ground across three distances with the same seeds.
+  const rangedHits=[];
+  for(const distance of [80,500,950]){
+   let count=0;
+   for(let seed=1;seed<=80;seed++){
+    const sample=newGame(['A','B'],'cpu-range',seed*1777,0,'desert');
+    sample.wind=0;sample.terrain.fill(150);
+    sample.tanks.forEach((t,i)=>Object.assign(t,{x:180+i*distance,y:300,model:'bastion'}));
+    const next=observeShot(sample,computerCommand(sample));
+    if(next.state.tanks[1].hp<100)count++;
+   }
+   rangedHits.push(count);
+  }
+  assert.ok(rangedHits[0]>rangedHits[1]&&rangedHits[1]>rangedHits[2],String(rangedHits));
+  console.log('CPU flat-map hits out of 80 at 80/500/950 game pixels:',rangedHits.join('/'));
   // Computer-vs-computer targeting also works at both edges and in strong winds.
   for(const side of [-1,1])for(const wind of [-.038,0,.038]){
    const sample=newGame(['나','컴퓨터 1','컴퓨터 2','탈락'],'near-edge',456789,1700000000000);
