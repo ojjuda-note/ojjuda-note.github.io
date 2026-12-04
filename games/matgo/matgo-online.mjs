@@ -5,7 +5,7 @@ import {cardSVG as baseCardSVG,backSVG} from './matgo-art.mjs?v=20261106-source-
 import {createWallet,invokeMatgo} from './matgo-wallet.mjs?v=20261120-service-actions1';
 import {openMatgoSolo} from './matgo-start.mjs?v=20261120-service-actions1';
 import {createOnlineMotion} from './matgo-online-motion.mjs?v=20261117-matgo-double-speed';
-import {createOnlineSound} from './matgo-online-sound.mjs?v=20261120-service-actions1';
+import {createOnlineSound} from './matgo-online-sound.mjs?v=20261204-agit-menu2';
 import {cpuPortraitHTML} from './matgo-opponent.mjs?v=20261106-source-folders3';
 import {createVentControls} from './matgo-deck-tools.mjs?v=20261106-source-folders3';
 const cardSVG=c=>baseCardSVG(c).replace('<svg',`<svg data-face="${Number(c.id)}"`);

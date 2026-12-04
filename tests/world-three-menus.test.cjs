@@ -58,7 +58,8 @@ function fixture(url='https://ojjuda.kr/world.html'){
   const downloads=bannerRow.parentElement.lastElementChild;
   assert.equal(downloads.querySelector('[data-store-app="focus"]').href,'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko');
   assert.equal(downloads.querySelector('.app-store-note a:last-child').href,'https://play.google.com/apps/testing/kr.framenote.camera.studio?hl=ko');
-  assert.deepEqual([...bannerRow.querySelectorAll('.ojjuda-service-banner')].map(link=>link.dataset.service),['park','pajang']);
+  assert.deepEqual([...bannerRow.querySelectorAll('.ojjuda-service-banner')].map(link=>link.dataset.service),['park','pajang','focus']);
+  assert.ok(bannerRow.querySelector('[data-service=focus]').hasAttribute('download'),'the Focus banner downloads the APK');
   const parkBanner=bannerRow.querySelector('[data-service="park"]');
   assert.equal(new URL(parkBanner.href).pathname,'/park/');
   assert.equal(parkBanner.dataset.act,undefined,'Park opens as its own document, not inside World');

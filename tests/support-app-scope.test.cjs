@@ -110,17 +110,30 @@ test('inquiry and feedback keep separate drafts and a close can be cancelled',as
   assert.equal(f.doc.querySelector('#support-feedback-body').value,'');
 });
 
-test('drafts can cancel policy navigation and each support desk links only to its own tools', async t=>{
+test('read real policies while retaining private drafts, including with popups blocked', async t=>{
   const f=fixture(t,{app:'agit'});await f.open();
   assert.equal(f.doc.querySelector('a[href="/park/glasses.html"]'),null);
-  const policy=f.doc.querySelector('a.support-document-link');
-  const click=()=>policy.dispatchEvent(new f.w.MouseEvent('click',{bubbles:true,cancelable:true}));
-  f.doc.querySelector('#note-inquiry-body').value='아직 보낼 문의';
-  f.w.confirm=()=>false;
-  assert.equal(click(),false);
-  assert.equal(f.doc.querySelector('#note-inquiry-body').value,'아직 보낼 문의');
-  let permitted=false;policy.addEventListener('click',event=>{permitted=!event.defaultPrevented;event.preventDefault();});
-  f.w.confirm=()=>true;click();assert.equal(permitted,true);
+  f.w.confirm=()=>assert.fail('reading a policy does not discard a draft');
+  f.w.open=()=>assert.fail('reading in the support window needs no popup');
+  for(const mode of ['inquiry','feedback']){
+    if(mode==='feedback')f.w.OjjudaNoteSupport.openFeedback();
+    const selector=mode==='inquiry'?'#note-inquiry-body':'#support-feedback-body';
+    f.doc.querySelector(selector).value='작성 중인 글';
+    if(mode==='feedback')await f.open();
+    const [terms,privacy]=f.doc.querySelectorAll('[data-support-policy]');
+    terms.click();terms.click();
+    assert.equal(f.doc.querySelectorAll('.support-policy-reader iframe').length,1);
+    privacy.click();
+    assert.equal(f.doc.querySelectorAll('.support-policy-reader iframe').length,1);
+    const reader=f.doc.querySelector('.support-policy-reader');
+    assert.match(reader.querySelector('iframe').src,/privacy\.html\?from=hub$/);
+    assert.equal(reader.querySelector('a').target,'_blank');
+    reader.querySelector('button').click();
+    assert.equal(f.doc.querySelector('.support-policy-reader'),null);
+    assert.equal(f.doc.activeElement,f.doc.querySelector(selector));
+    assert.equal(f.doc.querySelector(selector).value,'작성 중인 글');
+    f.doc.querySelector(selector).value='';
+  }
   const park=fixture(t,{app:'park'});await park.open();
   assert.ok(park.doc.querySelector('a[href="/park/glasses.html"]'));
 });

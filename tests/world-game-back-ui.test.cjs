@@ -8,7 +8,7 @@ const origin = 'https://back.test';
 function fixtureScript(file) {
   const source=read(file);
   if(file!=='app/world/world-navigation.js')return source;
-  const marker='let current = null, bouncing = false, requested = false, scrollTimer = null, pendingEntry = false;';
+  const marker='pendingEntry = false;';
   assert.ok(source.includes(marker),'navigation diagnostics must match the tested source');
   return source.replace(marker,()=>marker+`
       const navigationTrace=[];

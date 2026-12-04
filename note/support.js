@@ -66,8 +66,46 @@
     rememberDrafts();
     return Boolean(drafts.inquiry.trim()||drafts.feedback.trim());
   }
+  function closePolicyReader() {
+    const reader=content.querySelector('.support-policy-reader');
+    if(!reader)return false;
+    reader.remove();
+    if(!drafts?.inquiry.trim()&&drafts?.feedback.trim()){
+      view='feedback';renderView();
+    }
+    const field=content.querySelector(view==='feedback'?'#support-feedback-body':'#note-inquiry-body');
+    (field||panel.querySelector('button')).focus();
+    return true;
+  }
+  function readPolicy(link) {
+    let reader=content.querySelector('.support-policy-reader');
+    if(reader?.previousElementSibling===link){reader.querySelector('button').focus();return;}
+    reader?.remove();
+    reader=el('section',undefined,'support-policy-reader');
+    const title=link.dataset.supportPolicy;
+    reader.setAttribute('aria-label',title);
+    const back=button('작성 화면으로 돌아가기',closePolicyReader);
+    const full=el('a','새 탭에서 읽기','support-document-link');
+    full.href=link.href;full.target='_blank';full.rel='noopener noreferrer';
+    const frame=el('iframe');frame.title=title+' 전문';frame.setAttribute('sandbox','allow-same-origin');
+    frame.addEventListener('load',()=>{
+      const doc=frame.contentDocument;
+      if(!doc)return;
+      const returnLink=doc.querySelector('main > [data-section-return]');
+      if(returnLink){
+        returnLink.textContent='작성 화면으로 돌아가기';
+        returnLink.addEventListener('click',event=>{event.preventDefault();closePolicyReader();});
+      }
+      doc.addEventListener('keydown',event=>{
+        if(event.key==='Escape'){event.preventDefault();closePolicyReader();}
+      });
+    });
+    frame.src=link.href;
+    reader.append(back,full,frame);link.after(reader);back.focus();
+  }
   function close(force=false) {
     if(!layer||layer.hidden||(busy&&force!==true))return false;
+    if(force!==true&&closePolicyReader())return false;
     if(force!==true&&hasDraft()&&!window.confirm('아직 보내지 않은 글이 있어요. 작성한 글을 지우고 닫을까요?'))return false;
     drafts=null;
     run++;setBusy(false);targetInquiry=null;inquiryScope=app;layer.hidden=true;content.replaceChildren();message.textContent='';
@@ -121,6 +159,7 @@
         if(key==='terms'||key==='privacy'){
           const link=el('a',`${title} 보기`,'support-document-link');
           const from = source === 'world' ? (getScreen()==='my' ? 'my' : 'hub') : source === 'note' ? 'park' : 'pajang';
+          link.dataset.supportPolicy=title;
           link.href = '/' + key + '.html?from=' + from;
           section.append(link);
         }else if(value)section.append(el('p',value));
@@ -277,7 +316,12 @@
     panel.addEventListener('click',event=>{
       const link=event.target.closest('a[href]');
       if(!link||link.target==='_blank'||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-      if(busy||(hasDraft()&&!window.confirm('이동하면 작성 중인 글이 사라질 수 있어요. 이동할까요?'))){
+      if(busy){event.preventDefault();event.stopPropagation();return;}
+      if(!hasDraft())return;
+      if(link.dataset.supportPolicy){
+        event.preventDefault();event.stopPropagation();readPolicy(link);return;
+      }
+      if(!window.confirm('이동하면 작성 중인 글이 사라질 수 있어요. 이동할까요?')){
         event.preventDefault();event.stopPropagation();
       }
     },true);
