@@ -8,40 +8,53 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 .agit-hub button{touch-action:manipulation}
 .agit-hub button:focus-visible,.agit-hub a:focus-visible{outline:3px solid var(--accent-ink,#245a48);outline-offset:3px}
 
-/* Illustrated welcome with one obvious daily game. */
-.agit-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);grid-template-areas:"story visual" "pick visual";grid-template-rows:1fr auto;min-height:371px;overflow:hidden;border:1px solid var(--line,#d8e7dd);border-radius:30px;background:radial-gradient(ellipse at 20% 8%,color-mix(in srgb,var(--surface,#fff) 75%,transparent) 0,transparent 45%),linear-gradient(113deg,var(--surface-2,#f3f8f4) 0%,var(--accent-soft,#e5f1e8) 65%,color-mix(in srgb,var(--accent-soft,#e5f1e8) 85%,var(--accent,#245a48)) 100%);box-shadow:0 14px 35px color-mix(in srgb,var(--accent) 8%,transparent)}
-.agit-hero::before{content:"";position:absolute;top:-180px;right:-80px;width:450px;height:450px;border:1px solid color-mix(in srgb,var(--surface,#fff) 46%,transparent);border-radius:50%;box-shadow:0 0 0 60px color-mix(in srgb,var(--surface,#fff) 13%,transparent),0 0 0 125px color-mix(in srgb,var(--surface,#fff) 10%,transparent);pointer-events:none}
-.agit-hero-story{grid-area:story;position:relative;z-index:2;min-width:0;padding:47px 0 14px 43px}
-.agit-hero-eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--accent-ink,#245a48);font-size:12px;font-weight:750;letter-spacing:-.01em}
-.agit-hero-eyebrow span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface,#fff);color:var(--accent-ink,#245a48);font-size:14px}
-.agit-hero-eyebrow strong{margin-left:5px;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--surface,#fff) 66%,transparent);color:var(--accent-ink,#245a48);font-size:10px;font-weight:800;white-space:nowrap}
-.agit-hero-story h1{margin:19px 0 13px;color:var(--ink,#223a30);font-size:clamp(39px,4.35vw,58px);font-weight:850;letter-spacing:-.078em;line-height:1.12;word-break:keep-all}
-.agit-hero-story h1{-webkit-text-stroke:.8px color-mix(in srgb,var(--surface,#fff) 88%,transparent);paint-order:stroke fill}
-.agit-hero-story p{-webkit-text-stroke:.45px color-mix(in srgb,var(--surface,#fff) 80%,transparent);paint-order:stroke fill}
-.agit-hero-story h1 em{color:var(--accent-ink,#245a48);font-style:normal;white-space:nowrap}
-.agit-hero-story p{margin:0;color:var(--ink-2,#62756a);font-size:15px;font-weight:550;letter-spacing:-.025em}
-/* Thin white marker strokes hug each wrapped text line. */
-.agit-hero-story .agit-hero-highlight{padding:0 .04em;border-radius:.04em;background:linear-gradient(180deg,transparent 64%,color-mix(in srgb,var(--surface,#fff) 78%,transparent) 64%,color-mix(in srgb,var(--surface,#fff) 78%,transparent) 84%,transparent 84%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.agit-hero-story .agit-hero-highlight--copy{padding:0 .055em;background:linear-gradient(180deg,transparent 64%,color-mix(in srgb,var(--surface,#fff) 78%,transparent) 64%,color-mix(in srgb,var(--surface,#fff) 78%,transparent) 84%,transparent 84%)}
-.agit-hero-visual{grid-area:visual;position:relative;display:grid;align-items:end;justify-items:center;min-width:0;min-height:0;pointer-events:none}
-.agit-hero-visual img{position:relative;z-index:1;display:block;width:min(118%,660px);max-width:none;max-height:390px;height:auto;object-fit:contain;object-position:bottom center;filter:drop-shadow(0 20px 18px color-mix(in srgb,var(--accent) 9%,transparent));transform:translate(4px,12px)}
-.agit-hero-halo{position:absolute;inset:12% 6% 0;border-radius:50%;background:color-mix(in srgb,var(--surface,#fff) 36%,transparent);filter:blur(16px)}
-.agit-hero-pick{grid-area:pick;position:relative;z-index:3;display:grid;gap:7px;align-self:end;min-width:0;margin:10px 0 38px 43px;padding:13px 15px;border:1px solid color-mix(in srgb,var(--surface,#fff) 90%,transparent);border-radius:19px;background:color-mix(in srgb,var(--surface,#fff) 91%,transparent);box-shadow:0 9px 25px color-mix(in srgb,var(--accent) 11%,transparent);backdrop-filter:blur(10px)}
-.agit-pick-top{display:flex;align-items:center;gap:10px;color:var(--accent-ink,#245a48);font-size:11px;font-weight:800}
-.agit-pick-top span{font-size:11px;font-weight:600;color:var(--ink-2,#62756a)}
-.agit-pick-body{display:flex;align-items:center;gap:11px;min-width:0}
-.agit-pick-art{display:grid;place-items:center;flex:none;width:50px;height:50px;border-radius:14px;background:var(--accent-soft,#e5f1e8)}
-.agit-pick-art img{display:block;width:46px;height:46px;object-fit:contain}
-.agit-pick-foot{display:flex;align-items:center;justify-content:space-between;flex:1;gap:10px;min-width:0}
-.agit-pick-foot strong{font-size:17px;font-weight:800;letter-spacing:-.04em;line-height:1.35;word-break:keep-all}
-.agit-play-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:none;min-height:41px;padding:0 15px;border:0;border-radius:12px;background:var(--agit-accent);color:var(--on-accent,#fff);font-size:12px;font-weight:750;white-space:nowrap;cursor:pointer;transition:background .18s,transform .18s}
-.agit-play-button:hover{background:color-mix(in srgb,var(--accent,#245a48) 85%,var(--ink,#223a30));transform:translateY(-2px)}
-.agit-play-button span{font-size:16px;font-weight:500}
+/* The seasonal illustration has its own column, even when the greeting wraps. */
+.agit-hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr);
+  grid-template-areas: "story visual" "pick pick"; align-items: center; overflow: hidden;
+  background: color-mix(in srgb, var(--surface) 87%, var(--hero-bg));
+  border: 1px solid var(--agit-line); border-radius: 18px;
+}
+.agit-hero-story { grid-area: story; min-width: 0; padding: clamp(18px, 4vw, 44px); }
+.agit-hero-eyebrow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; color: var(--agit-muted); font-size: 13px; line-height: 1.45; font-weight: 550; }
+.agit-hero-eyebrow strong { color: var(--accent-ink); font-weight: 650; }
+.agit-hero-story h1 {
+  margin: 16px 0 9px; color: var(--agit-ink); font: 600 clamp(30px, 4vw, 49px)/1.22 "Noto Serif KR", "Noto Serif CJK KR", serif;
+  letter-spacing: -.055em; word-break: keep-all; text-wrap: balance; overflow-wrap: anywhere;
+}
+.agit-hero-story h1 em { color: var(--accent-ink); font-style: normal; }
+.agit-hero-story p { margin: 0; max-width: 34ch; color: var(--agit-muted); font-size: 15px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; }
+.agit-hero-story .agit-hero-highlight{padding:0 .04em; background: linear-gradient(transparent 79%, color-mix(in srgb, var(--surface) 85%, transparent) 79% 90%, transparent 90%); -webkit-box-decoration-break:clone; box-decoration-break:clone;}
+.agit-hero-visual { grid-area: visual; min-width: 0; align-self: center; padding: 16px clamp(8px, 3vw, 36px); }
+.agit-hero-visual img { display: block; margin: auto; width: 100%; height: auto; max-height: 320px; object-fit: contain; }
+.agit-hero .agit-my-groups { border-color: var(--agit-line); color: var(--accent-ink); background: var(--surface); box-shadow: none; }
+.agit-hero-pick {
+  grid-area: pick; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
+  padding: 12px clamp(16px, 3vw, 32px); border-top: 1px solid var(--agit-line); background: var(--surface);
+}
+.agit-pick-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; color: var(--agit-ink); font-size: 14px; font-weight: 700; }
+.agit-pick-top span { font-size: 12px; font-weight: 500; color: var(--agit-muted); }
+.agit-pick-body { display: flex; flex: 1 1 230px; align-items: center; gap: 10px; min-width: 0; }
+.agit-pick-art { flex: none; }
+.agit-pick-art img { display: block; width: 38px; height: 38px; object-fit: contain; }
+.agit-pick-foot { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.agit-pick-foot strong { font-size: 16px; line-height: 1.4; letter-spacing: -.035em; word-break: keep-all; }
+.agit-play-button {
+  flex: none; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 9px;
+  background: var(--agit-accent); color: var(--on-accent); font-size: 14px; font-weight: 650; cursor: pointer;
+}
+.agit-play-button:hover { background: var(--accent-hover); }
+@media (max-width: 620px) {
+  .agit-hero { grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr); }
+  .agit-hero-story { padding: 18px 0 18px 18px; }
+  .agit-hero-story h1 { margin-top: 10px; font-size: clamp(27px, 6vw, 35px); }
+  .agit-hero-visual { padding: 8px 5px; }
+}
 
 /* The visit ritual makes yesterday and tomorrow visible. */
-.agit-checkin{display:grid;grid-template-columns:minmax(185px,.95fr) minmax(0,1.2fr) minmax(128px,.45fr);align-items:center;gap:21px;margin-top:18px;padding:20px 23px;border:1px solid var(--line,#d8e7dd);border-radius:24px;background:var(--surface,#fff);box-shadow:0 5px 24px color-mix(in srgb,var(--accent) 6%,transparent)}
+.agit-checkin{display:grid; grid-template-columns:minmax(165px,.85fr) minmax(0,1.3fr) minmax(128px,.45fr); align-items:center; gap:20px; margin-top:18px; padding:18px 20px; border:1px solid var(--agit-line); border-radius:16px; background:var(--surface);}
 .agit-checkin-label{display:flex;align-items:center;gap:12px;min-width:0}
-.agit-checkin-symbol{display:grid;place-items:center;flex:none;width:47px;height:47px;border-radius:16px;background:var(--accent-soft,#e5f1e8);color:var(--accent-ink,#245a48);font-size:25px}
+
 .agit-checkin-label>div{display:grid;gap:3px;min-width:0}
 .agit-checkin-label h2{margin:0;color:var(--agit-ink);font-size:18px;font-weight:800;letter-spacing:-.045em;line-height:1.3;white-space:nowrap}
 .agit-checkin-label small{color:var(--ink-2,#62756a);font-size:12px;font-weight:550;line-height:1.3}
@@ -49,7 +62,7 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 .agit-stamp-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .agit-stamp-day{display:grid;justify-items:center;gap:5px;min-width:0;color:var(--ink-2,#62756a)}
 .agit-stamp-day>span,.agit-stamp-day small{font-size:11px;font-weight:650;line-height:1}
-.agit-stamp-day strong{display:grid;place-items:center;width:min(38px,100%);aspect-ratio:1;border:1px dashed var(--line,#d8e7dd);border-radius:12px;background:var(--surface-2,#f3f8f4);color:color-mix(in srgb,var(--ink-2,#62756a) 55%,var(--surface,#fff));font-size:19px;line-height:1}
+.agit-stamp-day strong{display:grid; place-items:center; width:min(36px,100%); aspect-ratio:1; border:1px solid var(--agit-line); border-radius:50%; background:var(--surface-2); color:var(--agit-muted); font-size:17px; line-height:1;}
 .agit-stamp-day.is-upcoming{opacity:1}
 .agit-stamp-day.is-upcoming strong{background:var(--surface-2,#f3f8f4)}
 .agit-stamp-day.is-today{color:var(--accent-ink,#245a48)}
@@ -57,8 +70,8 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 .agit-stamp-day.is-stamped strong{border:2px solid color-mix(in srgb,var(--accent,#245a48) 65%,var(--line,#d8e7dd));background:var(--accent-soft,#e5f1e8);color:var(--accent-ink,#245a48);font-weight:850}
 .agit-stamp-day.is-today.is-stamped strong{animation:agit-stamp-pop .32s ease-out}
 @keyframes agit-stamp-pop{0%{transform:scale(.72) rotate(-8deg)}75%{transform:scale(1.14) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
-.agit-stamp-button{display:inline-flex;align-items:center;justify-content:center;min-height:45px;width:100%;padding:9px 12px;border:0;border-radius:14px;background:var(--accent,#245a48);color:var(--on-accent,#fff);font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;transition:transform .18s,background .18s}
-.agit-stamp-button:hover:not(:disabled){background:color-mix(in srgb,var(--accent,#245a48) 85%,var(--ink,#223a30));transform:translateY(-2px)}
+.agit-stamp-button{display:inline-flex; align-items:center; justify-content:center; min-height:44px; width:100%; padding:8px 12px; border:1px solid var(--agit-line); border-radius:9px; background:var(--surface-2); color:var(--accent-ink); font-size:14px; font-weight:650; cursor:pointer;}
+.agit-stamp-button:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}
 .agit-stamp-button:disabled{background:var(--accent-soft,#e5f1e8);color:var(--ink-2,#62756a);cursor:default}
 
 /* One horizontal icon dock keeps all five daily actions in view. */
@@ -66,8 +79,8 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 .agit-life .agit-section-head{margin-bottom:8px}
 .agit-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 3px 16px}
 .agit-section-kicker{display:block;margin-bottom:3px;color:var(--accent-ink,#245a48);font-size:12px;font-weight:650}
-.agit-section-head h2{margin:0;color:var(--agit-ink);font-size:27px;font-weight:850;letter-spacing:-.065em;line-height:1.28}
-.agit-quests{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;min-width:0;margin-top:12px;padding:12px 10px 10px;border:1px solid var(--agit-line);border-radius:20px;background:linear-gradient(125deg,var(--surface,#fff),color-mix(in srgb,var(--accent-soft,#e5f1e8) 38%,var(--surface,#fff)));box-shadow:0 4px 14px color-mix(in srgb,var(--accent,#245a48) 5%,transparent)}
+.agit-section-head h2{margin:0;color:var(--agit-ink);font-size:25px;font-weight:700;letter-spacing:-.045em;line-height:1.28}
+.agit-quests{display:grid; grid-template-columns:minmax(0,1fr); gap:12px; min-width:0; margin-top:14px; padding:16px 12px 12px; border:1px solid var(--agit-line); border-radius:16px; background:var(--surface);}
 .agit-quest-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:0 4px}
 .agit-quest-head h2{margin:0;color:var(--agit-ink);font-size:15px;font-weight:800;letter-spacing:-.05em;line-height:1.25;white-space:nowrap}
 .agit-quest-summary{display:flex;align-items:center;gap:6px;flex:none}
@@ -84,13 +97,13 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 .agit-quest-card--5{--quest-tone:#a96883}
 .agit-quest-card:hover{background:color-mix(in srgb,var(--quest-tone) 5%,transparent)}
 .agit-hub .agit-quest-card:focus-visible{outline:2px solid var(--accent-ink,#245a48);outline-offset:2px}
-.agit-quest-orb{position:relative;display:grid;place-items:center;flex:none;width:40px;height:40px;border:1px solid color-mix(in srgb,var(--quest-tone) 23%,transparent);border-radius:14px;background:linear-gradient(145deg,color-mix(in srgb,var(--quest-tone) 16%,var(--surface,#fff)),color-mix(in srgb,var(--quest-tone) 6%,var(--surface,#fff)));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--surface,#fff) 90%,transparent),0 3px 5px color-mix(in srgb,var(--quest-tone) 10%,transparent);transition:transform .18s,box-shadow .18s}
-.agit-quest-icon{display:block;width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 1px 1px color-mix(in srgb,var(--quest-tone) 14%,transparent))}
-.agit-quest-card:hover .agit-quest-orb{transform:translateY(-2px);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--surface,#fff) 90%,transparent),0 5px 8px color-mix(in srgb,var(--quest-tone) 15%,transparent)}
+.agit-quest-orb{position:relative; display:grid; place-items:center; flex:none; width:40px; height:40px; border:1px solid transparent; border-radius:11px; background:var(--surface-2);}
+.agit-quest-icon{display:block; width:32px; height:32px; object-fit:contain;}
+.agit-quest-card:hover .agit-quest-orb{background:var(--accent-soft);}
 .agit-quest-card:active .agit-quest-orb{transform:scale(.94)}
-.agit-quest-card.is-done .agit-quest-orb{border-color:color-mix(in srgb,var(--quest-tone) 55%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--quest-tone) 25%,var(--surface,#fff)),color-mix(in srgb,var(--quest-tone) 12%,var(--surface,#fff)))}
-.agit-quest-name{min-width:0;max-width:100%;color:var(--agit-muted);font-size:11px;font-weight:650;letter-spacing:-.035em;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
-.agit-quest-check{position:absolute;right:-4px;bottom:-3px;display:grid;place-items:center;width:16px;height:16px;border:2px solid var(--surface,#fff);border-radius:50%;background:color-mix(in srgb,var(--quest-tone) 85%,#1b2430);color:#fff;font-size:9px;font-weight:850;line-height:1}
+.agit-quest-card.is-done .agit-quest-orb{background:var(--accent-soft); border-color:var(--accent);}
+.agit-quest-name{min-width:0; max-width:100%; color:var(--agit-ink); font-size:12px; font-weight:600; letter-spacing:-.025em; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere;}
+.agit-quest-check{position:absolute; right:-3px; bottom:-2px; display:grid; place-items:center; width:17px; height:17px; border:2px solid var(--surface); border-radius:50%; background:var(--accent-ink); color:var(--surface); font-size:10px; font-weight:750;}
 
 .agit-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:29px;padding:17px 3px 0;border-top:1px solid var(--line,#d8e7dd);color:var(--ink-2,#62756a);font-size:12px}
 .agit-footer button{display:inline-flex;align-items:center;gap:8px;padding:8px 0 8px 10px;border:0;background:transparent;color:var(--accent-ink,#245a48);font-size:12px;font-weight:700}
@@ -128,12 +141,6 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 @media(max-width:390px){.agit-baseball-slot{width:57px;height:60px}.agit-baseball-key{min-height:44px}.agit-baseball-chip{font-size:10px;padding:5px 8px}}
 
 @media(max-width:1050px){
- .agit-hero{grid-template-columns:minmax(0,1fr) minmax(220px,.72fr);grid-template-areas:"story visual" "pick pick";min-height:0}
- .agit-hero-story{padding:27px 0 11px 29px}
- .agit-hero-story h1{font-size:clamp(32px,4.4vw,48px);margin:13px 0}
- .agit-hero-visual{align-self:center;max-height:245px}
- .agit-hero-visual img{width:110%;max-height:265px;transform:translate(-3px,10px)}
- .agit-hero-pick{margin:4px 26px 27px;max-width:none}
  .agit-checkin{grid-template-columns:minmax(0,1fr) auto;gap:15px}
  .agit-checkin-label{grid-column:1;grid-row:1}
  .agit-stamp-button{grid-column:2;grid-row:1;min-width:138px}
@@ -141,39 +148,17 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 }
 @media(max-width:740px){
  .agit-hub{padding:0 0 28px}
- .agit-hero{grid-template-columns:minmax(0,1fr) minmax(125px,.72fr);gap:0;border-radius:25px}
- .agit-hero-story{padding:21px 0 8px 21px}
- .agit-hero-eyebrow{font-size:10px;gap:5px}
- .agit-hero-eyebrow span{width:20px;height:20px;font-size:11px}
- .agit-hero-eyebrow strong{padding:3px 6px;font-size:9px}
- .agit-hero-story h1{font-size:clamp(29px,7.7vw,39px);margin:13px 0 9px;line-height:1.13}
- .agit-hero-story h1 em{white-space:normal}
- .agit-hero-story p{font-size:12px;line-height:1.4}
- .agit-hero-visual{align-self:center;height:170px;max-height:none}
- .agit-hero-visual img{width:105%;max-height:200px;transform:translate(2px,5px)}
- .agit-hero-pick{gap:6px;margin:3px 14px 16px;padding:11px 12px;border-radius:16px}
- .agit-pick-body{gap:9px}
- .agit-pick-art{width:43px;height:43px;border-radius:12px}
- .agit-pick-art img{width:40px;height:40px}
- .agit-pick-foot strong{font-size:15px}
- .agit-play-button{min-height:38px;padding:0 11px;border-radius:10px;font-size:11px;gap:6px}
- .agit-checkin{gap:12px;margin-top:12px;padding:15px;border-radius:20px}
- .agit-checkin-symbol{width:38px;height:38px;border-radius:13px;font-size:21px}
+ .agit-checkin{gap:12px;margin-top:12px;padding:16px;border-radius:16px}
+
  .agit-checkin-label h2{font-size:16px}
- .agit-checkin-label small{font-size:11px}
- .agit-stamp-button{min-width:118px;min-height:40px;font-size:11px;padding:8px}
+ .agit-checkin-label small{font-size:13px}
+ .agit-stamp-button{min-width:118px}
  .agit-stamp-days{gap:4px}
- .agit-stamp-day strong{width:min(35px,100%);border-radius:10px}
+ .agit-stamp-day strong{width:min(35px,100%)}
  .agit-life{margin-top:20px}
  .agit-section-head h2{font-size:24px}
 }
 @media(max-width:390px){
- .agit-hero{grid-template-columns:minmax(0,1fr) minmax(110px,.65fr)}
- .agit-hero-story{padding-left:16px}
- .agit-hero-story h1{font-size:28px}
- .agit-hero-visual img{width:165%;transform:translate(-15px,13px)}
- .agit-hero-pick{margin-inline:10px}
- .agit-pick-foot strong{font-size:14px}
  .agit-checkin{grid-template-columns:1fr}
  .agit-checkin-label{grid-column:1;grid-row:1}
  .agit-stamp-days{grid-column:1;grid-row:2}
@@ -181,31 +166,6 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
  .agit-stamp-days{gap:2px}
 }
 @media(prefers-reduced-motion:reduce){.agit-play-button,.agit-stamp-button,.agit-quest-card,.agit-quest-orb{transition:none}.agit-stamp-day.is-today.is-stamped strong{animation:none}.agit-quest-card:hover .agit-quest-orb,.agit-quest-card:active .agit-quest-orb{transform:none}}
-
-/* Responsive hero: keep the story clear of the illustration at every width. */
-@media(min-width:511px) and (max-width:740px){
- .agit-hero-story{padding:24px 0 8px 22px}
- .agit-hero-story h1{font-size:clamp(29px,5.4vw,37px);letter-spacing:-.06em;line-height:1.16;text-wrap:balance}
- .agit-hero-story p{max-width:100%;word-break:keep-all;text-wrap:pretty}
- .agit-hero-visual{justify-items:end;overflow:hidden}
- .agit-hero-visual img{width:100%;max-width:100%;max-height:170px;transform:none}
-}
-@media(max-width:510px){
- .agit-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"story" "visual" "pick";grid-template-rows:auto auto auto}
- .agit-hero-story{padding:clamp(17px,4vw,23px) clamp(15px,4vw,21px) 0}
- .agit-hero-eyebrow{display:flex;flex-wrap:wrap;gap:5px 7px;line-height:1.4}
- .agit-hero-eyebrow strong{margin-left:0}
- .agit-hero-story h1{margin:12px 0 8px;font-size:clamp(27px,7vw,35px);letter-spacing:-.06em;line-height:1.17;word-break:keep-all;text-wrap:balance}
- .agit-hero-story h1 em{white-space:normal}
- .agit-hero-story p{font-size:clamp(12px,2.6vw,14px);line-height:1.5;letter-spacing:-.015em;word-break:keep-all;text-wrap:pretty}
- .agit-hero-story .agit-hero-highlight{padding:0 .035em;background:linear-gradient(180deg,transparent 64%,color-mix(in srgb,var(--surface,#fff) 78%,transparent) 64%,color-mix(in srgb,var(--surface,#fff) 78%,transparent) 84%,transparent 84%)}
- .agit-hero-story .agit-hero-highlight--copy{padding:0 .04em;background:linear-gradient(180deg,transparent 64%,color-mix(in srgb,var(--surface,#fff) 78%,transparent) 64%,color-mix(in srgb,var(--surface,#fff) 78%,transparent) 84%,transparent 84%)}
- .agit-hero-visual{align-self:stretch;align-items:center;justify-items:center;max-height:none;height:clamp(118px,27vw,140px);padding:0 8px}
- .agit-hero-halo{inset:12% 22% 8%}
- .agit-hero-visual img{width:auto;max-width:85%;height:clamp(118px,27vw,140px);max-height:clamp(118px,27vw,140px);object-fit:contain;transform:none}
- .agit-hero-pick{margin:4px 12px 15px}
-}
-@media(max-width:740px){.agit-hero-story h1,.agit-hero-story p{-webkit-text-stroke:0}}
 
 /* Small phones place the visit button below the seven stamps. */
 @media(max-width:540px){
@@ -249,7 +209,7 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 
 .agit-reading-grid {
   grid-column:1/-1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:clamp(6px,2vw,14px); margin-top:clamp(18px,3vw,30px);
+  gap:clamp(6px,2vw,14px); margin-top:14px;
 }
 .agit-reading-card {
   display:flex; flex-direction:column; min-width:0; overflow:hidden;
@@ -258,10 +218,10 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 }
 .agit-reading-card:hover { border-color:var(--agit-accent); }
 .agit-reading-card img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; }
-.agit-reading-copy { display:grid; gap:3px; padding:8px 3px 9px; }
+.agit-reading-copy { display:grid; gap:5px; padding:10px 4px 12px; }
 .agit-reading-copy strong { font-size:clamp(14px,2vw,18px); line-height:1.3; letter-spacing:-.045em; }
 .agit-reading-copy small { display:flex; flex-wrap:wrap; justify-content:center; gap:0 6px;
-  color:var(--ink-2,#62756a); font-size:clamp(11px,1.5vw,13px); line-height:1.45; }
+  color:var(--ink-2,#62756a); font-size:clamp(12px,1.5vw,14px); line-height:1.5; }
 .agit-reading-copy small span { white-space:nowrap; }
 @media(max-width:519px) {
   .agit-reading-copy small { flex-direction:column; }
@@ -272,9 +232,6 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 }
 
 
-/* The restrained palette keeps the same contrast in dark mode. */
-
-/* Green theme details follow the system dark palette without changing artwork. */
 
 .agit-pajang-dialog {position:fixed;box-sizing:border-box;padding:0;margin:auto;border:1px solid var(--line);border-radius:22px;width:min(570px,calc(100vw - 24px));max-width:none;height:min(760px,91dvh);max-height:94dvh;overflow:hidden;background:var(--bg);color:var(--ink);box-shadow:0 18px 72px color-mix(in srgb,var(--ink) 22%,transparent)}
 .agit-pajang-dialog::backdrop {background:color-mix(in srgb,var(--ink) 64%,transparent)}
@@ -293,3 +250,13 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 .agit-storeroom strong { font-size:clamp(16px,2vw,20px); line-height:1.4; letter-spacing:-.04em; }
 .agit-storeroom span { margin-left:auto; color:var(--agit-accent); font-size:20px; }
 .agit-storeroom:hover { border-color:var(--agit-accent); }
+
+/* Daily destinations share a reading edge with the three smaller guides. */
+.agit-hub .agit-life-grid { gap:10px; }
+.agit-hub .agit-life-tile { border-color:var(--agit-line); background:var(--surface); box-shadow:none; }
+.agit-hub .agit-life-title strong { color:var(--agit-ink); font-weight:700; }
+.agit-hub .agit-life-title small { color:var(--agit-muted); font-size:13px; }
+.agit-hub .agit-life-tile-arrow { border:0; background:transparent; color:var(--accent-ink); }
+@media(min-width:740px) {
+  .agit-hub .agit-life-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+}

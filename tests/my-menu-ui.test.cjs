@@ -227,10 +227,10 @@ async function worldFixture(context, mobile, errors) {
   const guestAccount = page.locator('.ojjuda-settings-group[aria-label="내 계정"] [data-guest-account="agit"]');
   assert.equal(await guestAccount.count(), 1, 'guests receive one account entry in the existing account section');
   assert.deepEqual(await guestAccount.locator('a').allTextContents(), ['회원가입', '로그인']);
-  for (const [name, href] of [['회원가입', '/?auth=signup&next=world'], ['로그인', '/?auth=login&next=world']]) {
+  for (const [name, href] of [['회원가입', '/?auth=signup&next=world&from=agit-settings'], ['로그인', '/?auth=login&next=world&from=agit-settings']]) {
     const entry = guestAccount.getByRole('link', { name, exact: true });
     assert.equal(await entry.isVisible(), true);
-    assert.equal(await entry.getAttribute('href'), href, `${name} returns to Agit after authentication`);
+    assert.equal(await entry.getAttribute('href'), href, `${name} returns to Agit settings after authentication`);
   }
   assert.equal(await page.locator('[data-act="account-login"], [data-my-group="profile"], [data-my-group="friends"], [data-my-group="privacy"]').count(), 0,
     'guest account buttons replace the small login row and member-only account sections');

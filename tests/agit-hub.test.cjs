@@ -174,7 +174,7 @@ test('real visits and all five missions persist independently of game preview',a
     context.refreshAgitHub();
     assert.equal(activeHub.kstDate(),'2026-11-14');
     assert.match(host.outerHTML,/aria-valuemax="5" aria-valuenow="0"/,'the five missions reset at the next Korean midnight');
-    assert.match(host.outerHTML,/data-act="agit-stamp">도장 콕 찍기 ✦/);
+    assert.match(host.outerHTML,/data-act="agit-stamp">도장 콕 찍기<\/button>/);
     for(const mission of missionIds)assert.equal(activeHub.isComplete(model.settings,mission,'2026-11-14'),false);
     assert.deepEqual([...model.settings.agitHub.completed[today]].sort(),[...missionIds].sort(),'the new day keeps yesterday’s completed history');
   }

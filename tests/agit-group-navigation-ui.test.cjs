@@ -246,11 +246,12 @@ for (const store of [false,true]) test('group switches in the same document by s
         await page.waitForURL('**/doori/');
         await page.getByRole('link',{name:'데이트코스',exact:true}).click();
         await page.waitForURL(url=>url.pathname==='/date/');
+        await page.locator('.leaflet-container').waitFor();
         const filter=page.locator('#query');
         await filter.fill('서울');
         await filter.press('Enter');
         await page.waitForFunction(()=>new URLSearchParams(location.search).get('q')==='서울');
-        const filtered=page.url(),planner=page.locator('a.planner-link');
+        const filtered=page.url(),planner=page.getByRole('link',{name:'자동추천',exact:true});
         if(input==='tap')await planner.tap();else await planner.press('Enter');
         await page.waitForURL('**/doori/?view=date');
         await page.goBack();assert.equal(page.url(),filtered);
