@@ -19,9 +19,9 @@
   let memberAge = null, memberId = null, authUserId = null, checkedAt = 0;
   const listeners = new Set();
   const messages = {
-    login: '맞고는 로그인한 만 19세 이상 회원만 이용할 수 있어요.',
+    login: '막고는 로그인한 만 19세 이상 회원만 이용할 수 있어요.',
     identity: '내 정보에서 생년월일을 등록한 뒤 다시 입장해 주세요.',
-    underage: '맞고는 만 19세 생일부터 이용할 수 있어요.',
+    underage: '막고는 만 19세 생일부터 이용할 수 있어요.',
     unavailable: '나이를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.'
   };
   function reject(code) {

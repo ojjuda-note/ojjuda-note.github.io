@@ -8,7 +8,7 @@
  const names={
   onecard:'원카드',bang:'뱅',tank:'탱크게임',tour:'오쭈다 마블',yut:'윷놀이',ttang:'월드땅따먹기',janggi:'장기',chess:'체스',billiards:'당구',
   solitaire:'솔리테어',sacheonseong:'사천성',mines:'지뢰찾기',saetbyeol:'샛별 키우기',mole:'두더지 잡기',runner:'쭈 달리기',stacker:'탑 쌓기',breakout:'벽돌깨기',screw_box:'나사 풀기 · 박스',screw_flat:'나사 풀기 · 평면',spot:'틀린그림 찾기',archery:'바람의 궁수',chacha_rush:'차차 러시!',
-  matgo:'맞고',poker:'세븐포커',roulette:'룰렛',photo_ttang:'포토땅따먹기',
+  matgo:'막고',poker:'세븐포커',roulette:'룰렛',photo_ttang:'포토땅따먹기',
   carom4:'당구 · 4구',carom3:'당구 · 3쿠션',pool8:'포켓볼'
  };
  const states={awaiting_provider:'발송업체 연결 대기',awaiting_coupon:'지급 대기',ready:'발송 대기',sending:'발송 확인 중',sent:'지급 완료',blocked:'지급 제외',failed:'실패',unknown:'업체 확인 필요',admin_excluded:'지급 제외 계정',admin_phone_excluded:'지정 번호 제외',not_a_member:'비회원 미지급',unconfirmed_member:'가입 인증 미완료',banned:'이용 제한',missing_phone:'전화번호 확인 필요',recipient_blocked:'차단 상태 확인 필요'};

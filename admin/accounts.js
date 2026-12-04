@@ -14,7 +14,7 @@
     stacker:'탑 쌓기', chacha_rush:'차차 러시', ttang:'월드땅따먹기',
     mines:'지뢰찾기', spot:'틀린그림 찾기', tour:'오쭈다 투어',
     solitaire:'솔리테어', snake:'스네이크', archery:'바람의 궁수',
-    matgo:'맞고', poker:'세븐포커', roulette:'룰렛', bang:'뱅!', tank:'탱크게임'
+    matgo:'막고', poker:'세븐포커', roulette:'룰렛', bang:'뱅!', tank:'탱크게임'
   };
   const activityTitle = (kind, raw) => !raw ? '' : kind === 'game'
     ? (/^sacheonseong_\d+$/.test(raw) ? '사천성' : gameTitles[raw] || raw)

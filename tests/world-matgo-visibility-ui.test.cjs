@@ -67,10 +67,10 @@ g.tab='my';H();
     await button.waitFor();
     assert.equal(await button.count(), 1);
     assert.equal(await page.locator('#pmsg,#plog').count(),0,'age-gate refresh does not restore public chat');
-    assert.equal(await page.evaluate(() => matgoTest.rankings().matgo.name), '맞고', 'ranking includes newly eligible game');
+    assert.equal(await page.evaluate(() => matgoTest.rankings().matgo.name), '막고', 'ranking includes newly eligible game');
     await button.click();
     await page.locator('#matgo-overlay iframe').waitFor();
-    await page.getByRole('button', { name: '맞고 닫기', exact: true }).click();
+    await page.getByRole('button', { name: '막고 닫기', exact: true }).click();
 
     // Legacy-member entry prompt uses the same save hook, without re-login.
     await page.evaluate(() => {

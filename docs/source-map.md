@@ -21,7 +21,7 @@
 | 별빛 사주팔자 | `games/starlit-saju/` | 브라우저 내 원국·세운·월운 계산, `saju_reading_buy_v2` / `saju_reading_status_v2`로 평생운·연간운·월별운 각각 10쭈 이용 확인. 출생 정보 원문은 저장하지 않음 |
 | 바람의 궁수 | `games/forest-archer/` | `game-action` |
 | 나사 풀기 | `games/screw/` | `flat-drill-clear* (운영 보정 도구)` |
-| 맞고 | `games/matgo/` | `matgo` |
+| 막고 | `games/matgo/` | `matgo` |
 | 원카드 | `games/onecard/` | `onecard` Edge Function + 비공개 `ojjuda_onecard_internal` 방·결과 저장소. 파스텔 캠핑장 배경과 방향 바꾸기 8장을 포함한 4색 전용 카드 58장, 항상 5명. `orbit.mjs` 큼직한 아이보리 빛띠 두 개가 현재 진행 방향을 따라 플레이어 바깥 둘레를 도는 모션(위치를 유지해 반전, 화면 숨김·메뉴·동작 줄이기 시 정지). `hand.mjs` 손패 가로 드래그·숫자순/색상순 정렬, `campsite-pastel.webp`·`campsite-pastel-portrait.webp` 가로·세로 전용 정적 장면. 로그인 컴퓨터 대전·온라인 대전의 월 최고 연승을 공통 게임순위에 연결. 비로그인·기존 로컬 저장은 연습. 함께하는 플레이·공통 대전방·3D 그림 `assets/design/games/onecard.webp`·`guide.html#game-onecard` 사용법 연동 |
 | 탱크 | `games/tank/` | `tank` |
 | 뱅 | `games/bang/` | `bang` |
@@ -58,7 +58,7 @@
 - 기존 공개 HTML 주소와 회원·게임 기록·업로드 파일의 위치는 유지합니다. CSS·JS 참조와 테스트·워크플로 경로는 새 위치를 사용합니다.
 - `supabase/migrations/`는 이력을 재실행할 수 있도록 파일명과 순서를 유지합니다.
 - 서버 함수는 Supabase 배포 규칙에 맞게 함수명별 폴더를 유지합니다. 서로 다른 게임의 권한이나 서버 상태를 합치지 않습니다.
-- 맞고의 `engine-v*.mjs`, `verify-v*.mjs`는 진행 중이던 이전 게임 정산에 사용하므로 보존합니다.
+- 막고의 `engine-v*.mjs`, `verify-v*.mjs`는 진행 중이던 이전 게임 정산에 사용하므로 보존합니다.
 - 운영에만 있던 `matgo-release-transfer`의 현재 소스를 복원했습니다. 이전 작업 완료 후 410을 반환하는 비활성 응답이며 재가동하지 않습니다.
 
 ## 검사

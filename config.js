@@ -38,6 +38,6 @@ window.OJJUDA_CONFIG = {
 (() => {
   if (typeof document === 'undefined' || !['ojjuda.kr', 'www.ojjuda.kr'].includes(location.hostname.toLowerCase())) return;
   const activityScript = document.createElement('script');
-  activityScript.src = '/shared/activity/member-navigation.js?v=20261121-pajang-visits1';
+  activityScript.src = '/shared/activity/member-navigation.js?v=20261204-makgo-name1';
   document.head.append(activityScript);
 })();

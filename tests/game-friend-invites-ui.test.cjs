@@ -54,7 +54,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await page.evaluate(()=>{clockSkew=0;receive('reject','matgo')});await page.locator('[data-answer=decline]').click();
  assert.equal(await page.evaluate(()=>calls.filter(c=>c.p_action==='decline'&&c.p_id==='reject').length),1);
  await page.evaluate(()=>{replies=[{id:'out-1',recipient_name:'초록친구',kind:'matgo',status:'declined'}];signal('sender')});
- await page.locator('[data-answer=ack]').waitFor();assert.match(await page.locator('.game-friend-popup').innerText(),/초록친구님이 맞고 초대를 거절했어요/);
+ await page.locator('[data-answer=ack]').waitFor();assert.match(await page.locator('.game-friend-popup').innerText(),/초록친구님이 막고 초대를 거절했어요/);
  assert.equal(await page.locator('.game-friend-popup').getAttribute('role'),'alertdialog');
  await page.evaluate(()=>{signal('sender');signal('sender')});assert.equal(await page.locator('.game-friend-popup').count(),1);
  await page.locator('[data-answer=ack]').click();await page.evaluate(()=>signal('sender'));
