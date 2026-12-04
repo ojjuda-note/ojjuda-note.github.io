@@ -108,6 +108,7 @@ button:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
 .wcard{text-align:left;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
 .wcard b{font-weight:400;font-size:17px;display:flex;justify-content:space-between;gap:6px}
 .wcard small{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.3}
+#defenseSection h2{margin:12px 0 4px}#defenseSection p{color:var(--muted);font:14px/1.45 system-ui;margin:7px 0}#defenseGrid .wcard:disabled{opacity:.62}
 .wcard.sel{border-color:var(--fire);box-shadow:inset 0 0 0 1px var(--fire)}
 #mapSetup{margin:8px 0}#mapSetup select{width:100%;min-height:42px}
 .loadout-name{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05}
@@ -177,7 +178,7 @@ body:not(.in-match) #controls{display:none}
 <div id="controls">
 <div id="netHud" hidden><span id="netTurn"></span><span id="netCoins"></span><button id="soloSpeed" type="button" hidden aria-label="혼자 하기 속도 1배, 누르면 2배">속도 ×1</button><button id="surrender">항복</button></div>
 <div id="left" class="pnl">
-  <button id="wpn" class="btn" aria-label="포탄 선택"><span class="loadout-name"><small id="modelName">전차 · 포탄</small><span id="wName">일반탄</span></span><span id="wAmmo">∞</span></button>
+  <button id="wpn" class="btn" aria-label="포탄과 방어 아이템 선택"><span class="loadout-name"><small id="modelName">전차 · 포탄</small><span id="wName">일반탄</span></span><span id="wAmmo">∞</span></button>
   <div class="mv"><button id="mvL" class="btn" aria-label="왼쪽으로 이동">◀</button><button id="mvR" class="btn" aria-label="오른쪽으로 이동">▶</button></div>
   <div class="fuel">연료<div class="bar"><i id="fuelI"></i></div></div>
 </div>
@@ -223,7 +224,7 @@ body:not(.in-match) #controls{display:none}
   <div id="waitingRoom" hidden><h2 id="waitingTitle"></h2><div id="waitingCodeRow" class="waiting-code"><strong id="waitingCode"></strong><button id="copyCode" class="ge-secondary" type="button">복사</button></div><p id="waitingCount"></p><div id="waitingNames"></div><p id="waitingHint">방장이 시작하면 모두 함께 전투에 들어가요.</p><button id="inviteFriends" class="ge-secondary" type="button">친구 초대</button><div class="tank-room-actions"><button id="leaveRoom" class="ge-secondary" type="button">방 나가기</button><button id="startMatch" class="ge-primary" type="button">전투 시작</button></div></div>
   <button id="exitEntry" class="ge-secondary" type="button">오락실로</button>
   <p id="netMessage" class="ge-hint" role="status">오쭈다 로그인 확인 중…</p>
-  <details class="ge-more"><summary>게임 방법 · 순위 · 탄 가격</summary><button type="button" class="ge-secondary" data-practice-replay>튜토리얼</button><p>순위는 이긴 상대 수 → 같은 상대 수에서의 이번 달 최고 연승 → 먼저 달성한 순이에요. 한 번 지면 상대 수에 관계없이 현재 연승은 0부터 다시 세지만, 이번 달 최고 연승은 남아요. 예를 들어 11명 상대 1연승은 4명 상대 10연승보다 높아요. 유료탄으로 이겨도 똑같이 인정돼요.</p><p>휴대폰을 가로·세로 어느 방향으로 들어도 플레이할 수 있어요. 바람은 0~3이 70%, 4~7이 20%, 8~10이 10% 확률로 매 차례 바뀌고, 그 차례의 조준과 비행 중에는 유지돼요. 높이 쏠수록 바람에 오래 밀려요. 컴퓨터도 바람 세기를 어림잡아 쏴요. 각도기를 누르거나 끌어서 각도를 맞추고, ◀ / ▶ 버튼으로 포신을 왼쪽 / 오른쪽으로 0.5도씩 기울여요. 파워는 − / + 버튼으로 1씩 조절하거나 위쪽 막대를 눌러 맞춰요. 각도·파워 버튼을 길게 누르면 계속 조절되고, 손을 떼면 멈춰요. 맞춘 뒤 발사를 눌러요. 마지막 발사 각도와 힘은 내 차례가 돌아오거나 이어하기를 해도 그대로 유지돼요. 왼쪽 아래 이동 화살표로 탱크를 움직이고 화면을 밀어 전장을 볼 수 있어요.</p><p>공격 포탄이나 폭발이 맨바닥까지 닿으면 지진이 나요. 바닥에 남은 얇은 흙을 뚫었을 때도 발생해요. 높은 땅이 무너지고 구덩이가 메워져 전장 전체가 평평해져요. 떨어지는 탱크에는 착지할 때 낙하 피해가 들어가요. 지진은 한 번 발사할 때 한 번만 발생해요.</p><table aria-label="포탄 발사 1회 가격"><tbody><tr><th scope="row">무료</th><td>일반탄</td></tr><tr><th scope="row">1쭈</th><td>선택한 전차의 전용탄</td></tr></tbody></table><p>전투 시작 전에 송곳, 철벽, 우레 중 한 대를 고르세요. 전투 중에는 포탄만 바꿀 수 있어요. 새 경기에서는 세 전차가 모두 3배 커져요. 전차 크기와 피격 범위는 모두 같아요. 가까이서 쏘면 탄이 모이고, 멀리 쏠수록 좌우로 퍼져요. 먼 거리에서는 송곳이 가장 정확하고 우레가 가장 많이 퍼져요. 송곳은 집중탄, 철벽은 방벽탄, 우레는 파쇄탄을 써요. 전용탄은 발사할 때만 1쭈를 쓰고, 다음 차례에는 일반탄으로 돌아와요. 같은 기기에서는 로그인한 계정의 쭈를 함께 써요. 컴퓨터는 일반탄을 사용해요.</p><p>같은 기기는 2~12명이 시간 제한 없이 번갈아 조작해요. 온라인은 2~12명이 각자의 기기로 참여해요. 살아 있는 탱크가 한 번씩 쏘면 다음 라운드의 발사 순서가 무작위로 섞여요. 차례를 3번 연속 놓치면 탈락하고 관전할 수 있어요. 혼자 하기는 속도 ×1 / ×2 / ×4 / ×8을 선택할 수 있고, 내 탱크가 파괴되면 종료돼요.</p></details>
+  <details class="ge-more"><summary>게임 방법 · 순위 · 탄 가격</summary><button type="button" class="ge-secondary" data-practice-replay>튜토리얼</button><p>순위는 이긴 상대 수 → 같은 상대 수에서의 이번 달 최고 연승 → 먼저 달성한 순이에요. 한 번 지면 상대 수에 관계없이 현재 연승은 0부터 다시 세지만, 이번 달 최고 연승은 남아요. 예를 들어 11명 상대 1연승은 4명 상대 10연승보다 높아요. 유료탄으로 이겨도 똑같이 인정돼요.</p><p>휴대폰을 가로·세로 어느 방향으로 들어도 플레이할 수 있어요. 바람은 0~3이 70%, 4~7이 20%, 8~10이 10% 확률로 매 차례 바뀌고, 그 차례의 조준과 비행 중에는 유지돼요. 높이 쏠수록 바람에 오래 밀려요. 컴퓨터도 바람 세기를 어림잡아 쏴요. 각도기를 누르거나 끌어서 각도를 맞추고, ◀ / ▶ 버튼으로 포신을 왼쪽 / 오른쪽으로 0.5도씩 기울여요. 파워는 − / + 버튼으로 1씩 조절하거나 위쪽 막대를 눌러 맞춰요. 각도·파워 버튼을 길게 누르면 계속 조절되고, 손을 떼면 멈춰요. 맞춘 뒤 발사를 눌러요. 마지막 발사 각도와 힘은 내 차례가 돌아오거나 이어하기를 해도 그대로 유지돼요. 왼쪽 아래 이동 화살표로 탱크를 움직이고 화면을 밀어 전장을 볼 수 있어요.</p><p>공격 포탄이나 폭발이 맨바닥까지 닿으면 지진이 나요. 바닥에 남은 얇은 흙을 뚫었을 때도 발생해요. 높은 땅이 무너지고 구덩이가 메워져 전장 전체가 평평해져요. 떨어지는 탱크에는 착지할 때 낙하 피해가 들어가요. 지진은 한 번 발사할 때 한 번만 발생해요.</p><table aria-label="포탄 발사 1회 가격"><tbody><tr><th scope="row">무료</th><td>일반탄</td></tr><tr><th scope="row">1쭈</th><td>선택한 전차의 전용탄</td></tr></tbody></table><p>핵탄은 내 에너지가 1~9일 때만 나타나며 발사당 5쭈예요. 방어 아이템은 종류별로 한 경기 한 번씩 무료예요. 내 차례에 고르고 발사하면 장착되고, 적 포탄을 한 번 막으면 소모돼요.</p><p>전투 시작 전에 송곳, 철벽, 우레 중 한 대를 고르세요. 전투 중에는 포탄만 바꿀 수 있어요. 새 경기에서는 세 전차가 모두 3배 커져요. 전차 크기와 피격 범위는 모두 같아요. 가까이서 쏘면 탄이 모이고, 멀리 쏠수록 좌우로 퍼져요. 먼 거리에서는 송곳이 가장 정확하고 우레가 가장 많이 퍼져요. 송곳은 집중탄, 철벽은 방벽탄, 우레는 파쇄탄을 써요. 전용탄은 발사할 때만 1쭈를 쓰고, 다음 차례에는 일반탄으로 돌아와요. 같은 기기에서는 로그인한 계정의 쭈를 함께 써요. 컴퓨터는 일반탄을 사용해요.</p><p>같은 기기는 2~12명이 시간 제한 없이 번갈아 조작해요. 온라인은 2~12명이 각자의 기기로 참여해요. 살아 있는 탱크가 한 번씩 쏘면 다음 라운드의 발사 순서가 무작위로 섞여요. 차례를 3번 연속 놓치면 탈락하고 관전할 수 있어요. 혼자 하기는 속도 ×1 / ×2 / ×4 / ×8을 선택할 수 있고, 내 탱크가 파괴되면 종료돼요.</p></details>
  </section>
 </main>
 <div id="netNotice" role="status"></div>
@@ -234,7 +235,8 @@ body:not(.in-match) #controls{display:none}
 </div>
 </div>
 <div id="picker" class="ov hidden">
-  <div class="sheet"><h2>포탄</h2><div class="wgrid" id="wgrid"></div><button id="pClose" class="btn">닫기</button></div>
+  <div class="sheet"><h2>포탄</h2><div class="wgrid" id="wgrid"></div>
+  <section id="defenseSection" hidden><p id="nuclearHint"></p><h2>방어 아이템</h2><p id="defenseHint">종류별 1회 무료예요. 하나를 고르고 발사하면 다음 적 포탄에 대비해요.</p><div class="wgrid" id="defenseGrid"></div></section><button id="pClose" class="btn">닫기</button></div>
 </div>
 
 <script>
@@ -761,6 +763,7 @@ function drawTank(t,i){
   ctx.save();ctx.translate(t.x,t.y);ctx.scale(TS,TS);
   if(t.hp<=0){ctx.fillStyle='#2a2630';rr(-13,-5,26,6,3);ctx.fillStyle='#3a3540';ctx.beginPath();ctx.arc(0,-5,6,Math.PI,0);ctx.fill();ctx.restore();return;}
   ctx.drawImage(tankSprite(t),-21,-31,42,37);
+  if(t.defense){ctx.strokeStyle=window.TankOnline.defenses[t.defense].color;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-6,19,16,0,0,Math.PI*2);ctx.stroke();}
   if(t.shield>0){ctx.strokeStyle='#83d8ff';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(0,-6,16,13,0,0,Math.PI*2);ctx.stroke();}
   ctx.restore();
   if(i===turn&&['aim','cpu','cpuAim','cpuDrive'].includes(state)){const bob=Math.sin(frame*0.12)*2.5;
@@ -813,7 +816,8 @@ function syncUI(){
     :'발사';
   if(!t)return;
   const model=window.TankOnline?.models?.[t.model];
-  $('modelName').textContent=model?model.name+' · 포탄':'포탄';
+  const equipment=window.TankOnline?.defenses?.[t.pendingDefense||t.defense];
+  $('modelName').textContent=equipment?equipment.name+(t.pendingDefense?' 선택':' 장착'):model?model.name+(tankRenderEngine?.view().equipment===1?' · 포탄/방어':' · 포탄'):'포탄';
   const selected=window.TankOnline?.round(t.w,t.model)??WEAPONS[t.w],price=selected.price;$('wName').textContent=selected.name;$('wAmmo').textContent=price?price+'쭈/발':'무료';
   document.documentElement.style.setProperty('--cur',t.color);
   const ownSeat=window.TankOnline?.seat?.()??-1;
@@ -936,6 +940,22 @@ addEventListener('keyup',e=>{
   if(e.key==='ArrowLeft'||e.key==='ArrowRight')moveDir=0;
 });
 
+function showDefenses(t){
+ const enabled=tankRenderEngine?.view().equipment===1;
+ $('defenseSection').hidden=!enabled;
+ if(!enabled)return;
+ $('nuclearHint').textContent='핵탄 · 내 에너지 1~9일 때만 사용 · 발사당 5쭈';
+ const items=window.TankOnline.defenses,grid=$('defenseGrid');grid.replaceChildren();
+ $('defenseHint').textContent=t.defense?items[t.defense].name+' 장착 중 · 발동하면 다른 아이템을 쓸 수 있어요.':'종류별 1회 무료예요. 하나를 고르고 발사하면 장착돼요. 다시 누르면 선택을 취소해요.';
+ for(const [id,item] of Object.entries(items)){
+  const b=document.createElement('button'),used=t.usedDefense?.includes(id),selected=t.pendingDefense===id;
+  b.type='button';b.className='wcard'+(selected?' sel':'');b.dataset.defense=id;
+  b.disabled=!!t.defense||!!used;b.setAttribute('aria-pressed',String(selected||t.defense===id));
+  const status=t.defense===id?'장착 중':used?'사용함':selected?'선택됨':'무료';
+  b.innerHTML='<b><span>'+item.name+'</span><span>'+status+'</span></b><small>'+item.desc+'</small>';
+  b.onclick=()=>{t.pendingDefense=selected?undefined:id;closePicker();syncUI();};grid.appendChild(b);
+ }
+}
 function openPicker(){
   if(state!=='aim'||!window.TankOnline?.canAim())return;
   resetAimInput();
@@ -944,7 +964,7 @@ function openPicker(){
     const w=window.TankOnline.round(i,t.model),b=document.createElement('button');b.className='wcard'+(i===t.w?' sel':'');b.dataset.weapon=String(i);b.disabled=w.price>0&&w.price>window.TankOnline.balance();
     b.innerHTML='<b><span>'+w.name+'</span><span>'+(w.price?w.price+'쭈/발':'무료')+'</span></b><small>'+w.desc+'</small>';
     b.onclick=()=>{t.w=i;if(w.price===0)t.basicWeapon=i;closePicker();syncUI();};g.appendChild(b);});
-  pickerOpen=true;moveDir=0;$('picker').classList.remove('hidden');
+  showDefenses(t);pickerOpen=true;moveDir=0;$('picker').classList.remove('hidden');
 }
 function closePicker(){pickerOpen=false;$('picker').classList.add('hidden');}
 wpnB.addEventListener('click',openPicker);
@@ -1061,7 +1081,7 @@ window.TankView={
   if(state!=='aim'||pickerOpen||!window.TankOnline?.canAim())return;
   if(moveDir&&record(moveDir))engine.move(moveDir);
  },
- input(){const t=tanks[turn];return {weapon:t.w,basicWeapon:t.basicWeapon,angle:t.ang,power:t.pow};},
+ input(){const t=tanks[turn];return {...(t.pendingDefense?{defense:t.pendingDefense}:{}),weapon:t.w,basicWeapon:t.basicWeapon,angle:t.ang,power:t.pow};},
  resetInput(){resetAimInput();closePicker();syncUI();},
  finishAnimation(engine){tankHistory.push(...engine.view().paths);},
  hasEffects:()=>tankBursts.length>0||!!(tankQuakeFX&&tankQuakeFX.t<tankQuakeFX.D),
@@ -1096,6 +1116,6 @@ function loop(ts){
 }
 requestAnimationFrame(loop);
 </script>
-<script type="module" src="./online.mjs?v=20261204-tank-wind2"></script>
+<script type="module" src="./online.mjs?v=20261204-tank-defense1"></script>
 </body>
 </html>

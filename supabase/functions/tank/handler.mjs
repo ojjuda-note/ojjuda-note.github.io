@@ -1,8 +1,8 @@
-import {newGame,advance,validateCommand,PLAYABLE_WEAPONS,TANK_MODELS} from './engine.mjs';
+import {newGame,advance,validateCommand,PLAYABLE_WEAPONS,NUCLEAR,DEFENSE_ITEMS,TANK_MODELS} from './engine.mjs';
 import {computerCommand} from './computer.mjs';
 const origins=new Set(['https://ojjuda.kr','https://www.ojjuda.kr','https://ojjuda-note.github.io']);
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-const errors=new Set(['not_signed_in','banned','room_in_progress','room_rate_limit','room_full','room_not_found','room_unavailable','room_already_started','not_room_owner','need_players','state_conflict','not_your_turn','invalid_move','invalid_options','invalid_request','coins','wallet_unavailable','already_eliminated','choose_models','model_locked']);
+const errors=new Set(['not_signed_in','banned','room_in_progress','room_rate_limit','room_full','room_not_found','room_unavailable','room_already_started','not_room_owner','need_players','state_conflict','not_your_turn','invalid_move','invalid_options','invalid_request','coins','wallet_unavailable','already_eliminated','choose_models','model_locked','nuclear_locked','defense_unavailable']);
 const actions=new Set(['list','mine','create','join','read','start','fire','cpu','surrender','leave','choose_model']);
 function view({room:r,seat,coins}){
  if(!r)return null;
@@ -66,7 +66,7 @@ export function createHandler({env,fetchImpl=fetch,seed=()=>crypto.getRandomValu
    if(['start','fire','cpu','surrender'].includes(body.action)){
     result=await rpc('read',{p_room:body.room_id});
     if(!result.room.requests.includes(body.request_id)){
-     if(body.action==='fire'&&!PLAYABLE_WEAPONS.includes(body.command.weapon))throw Error('invalid_move');
+     if(body.action==='fire'&&!PLAYABLE_WEAPONS.includes(body.command.weapon)&&!(result.room.state?.equipment===1&&body.command.weapon===NUCLEAR))throw Error('invalid_move');
      result=await catchUp(result);
      if(body.version!==result.room.version)throw Error('state_conflict');
      let next,event={type:body.action,actor:result.seat,fromVersion:body.version};
@@ -85,7 +85,12 @@ export function createHandler({env,fetchImpl=fetch,seed=()=>crypto.getRandomValu
       next={state:newGame(names,result.room.id,seed(),Date.now(),body.battlefield??'random',models),price:0};
      }else if(body.action==='cpu'){
       if(result.room.mode!=='solo'||result.room.status!=='active'||result.room.state.turn===result.seat)throw Error('not_your_turn');
-      const command=computerCommand(result.room.state,Date.now());
+      const state=result.room.state,tank=state.tanks[state.turn];
+      const command=computerCommand(state,Date.now());
+      if(state.equipment===1&&tank.hp<80&&!tank.defense){
+       const remaining=Object.keys(DEFENSE_ITEMS).filter(item=>!tank.usedDefense?.includes(item));
+       if(remaining.length)command.defense=remaining[(state.shotNo+state.turn)%remaining.length];
+      }
       next=advance(result.room.state,result.room.state.turn,command);
       event={type:'fire',actor:result.room.state.turn,fromVersion:body.version,computer:true,command};
      }else{
@@ -93,7 +98,7 @@ export function createHandler({env,fetchImpl=fetch,seed=()=>crypto.getRandomValu
       // Ignore all client state, cost, weapon metadata and command.type fields.
       const seat=result.room.mode==='local'?result.room.state.turn:result.seat;
       if(body.action==='fire'&&body.command.model!==undefined&&body.command.model!==result.room.state.tanks[seat]?.model)throw Error('model_locked');
-      const command=body.action==='surrender'?{type:'surrender'}:{type:'fire',weapon:body.command.weapon,basicWeapon:0,angle:body.command.angle,power:body.command.power,moves:body.command.moves,windTime:Date.now()};
+      const command=body.action==='surrender'?{type:'surrender'}:{type:'fire',weapon:body.command.weapon,basicWeapon:0,angle:body.command.angle,power:body.command.power,moves:body.command.moves,...(body.command.defense!==undefined?{defense:body.command.defense}:{}),windTime:Date.now()};
       next=advance(result.room.state,seat,command);event.actor=seat;event.command=command;
      }
      if(result.room.mode==='solo'&&next.state.tanks[0].hp<=0)next.state.over=true;

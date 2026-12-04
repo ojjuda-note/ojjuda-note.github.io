@@ -9,7 +9,7 @@ export const WEAPONS=[
   {name:'굴러탄',price:2,desc:'비탈을 굴러 적을 노려요. 일반탄보다 강한 기본 피해 42',ammo:Infinity,r:28.8,dmg:42,kind:'roll'},
   {name:'굴착탄',price:1,desc:'일반탄과 같은 폭으로 3배 깊게 파요. 직접 피해는 적고 낙하를 노려요',ammo:Infinity,r:28.8,dmg:12,kind:'dig',craterScaleY:3},
   {name:'흙폭탄',price:1,desc:'핵탄 범위의 60%에 흙더미를 쌓아요. 직접 피해는 없어요',ammo:Infinity,r:120,dmg:0,kind:'dirt'},
-  {name:'핵탄',price:5,desc:'넓은 범위의 대형 폭발. 정중앙은 한 방에 파괴',ammo:Infinity,r:200,dmg:130},
+  {name:'핵탄',price:5,desc:'넓은 범위에서 큰 폭발을 일으켜요.',ammo:Infinity,r:200,dmg:130},
   {name:'관통탄',price:3,desc:'땅을 뚫고 들어가 터지고, 그 자리에서 두 번 더 튀어나가 터져요',ammo:Infinity,r:28.8,dmg:26,kind:'pierce',pen:30,stage:0},
   {name:'치료탄',price:1,desc:'일반탄 두 배 범위의 모든 생존 탱크 에너지 +25 (최대 100). 땅은 파이지 않아요',ammo:Infinity,r:57.6,dmg:0,kind:'heal',heal:25},
   {name:'이사탄',price:1,desc:'포탄이 떨어진 자리로 내 탱크가 이동해요. 탱크와 지형에 피해가 없어요',ammo:Infinity,r:21.6,dmg:0,kind:'teleport'},
@@ -17,8 +17,15 @@ export const WEAPONS=[
   {name:'벙커버스터',price:3,desc:'탄착점으로 미사일이 수직 낙하해 땅속을 깊고 넓게 파요',ammo:Infinity,r:86.4,dmg:34,kind:'bunker',depth:140,shaft:8},
   {name:'강철비',price:0,desc:'정점에서 10발이 넓게 퍼져요. 한 발 위력은 일반탄의 10분의 1, 폭발 범위는 산탄과 같아요',ammo:Infinity,r:16.8,dmg:3.4,kind:'steelrain',pellets:10}
 ];
-// Keep historical IDs for saved shots and replays. New turns use these two rounds.
+// The regular loadout stays compact. New matches can unlock the emergency round.
 export const PLAYABLE_WEAPONS=Object.freeze([0,6]);
+export const NUCLEAR=8;
+export const canUseNuclear=(hp)=>Number.isFinite(hp)&&hp>0&&hp<10;
+export const DEFENSE_ITEMS=Object.freeze({
+ deflect:{name:'편향장',desc:'가까이 날아오는 적 포탄 한 발의 방향을 위쪽으로 꺾어요.',color:'#78eada'},
+ reflect:{name:'반사 장갑',desc:'탱크에 직접 맞은 적 포탄 한 발을 되튕겨요.',color:'#9ab9ff'},
+ cushion:{name:'충격 흡수판',desc:'다음 적 포탄의 폭발 피해를 절반으로 줄여요.',color:'#ffca78'}
+});
 const PIERCE=[WEAPONS[9],{name:'',r:28.8,dmg:20,kind:'pierce',pen:24,stage:1},{name:'',r:28.8,dmg:12,kind:'pierce',pen:18,stage:2}];
 const MIRV_CHILD={name:'',r:28.8,dmg:14};
 const STEEL_RAIN_CHILD={name:'강철비 자탄',r:WEAPONS[2].r,dmg:WEAPONS[0].dmg/10,kind:'steelrain-pellet'};
@@ -234,7 +241,8 @@ function fire(){
  shotNo++;t.lastAng=t.ang;t.lastPow=t.pow;
  const model=TANK_MODELS[t.model];
  const spreadMultiplier=saved.rangeAccuracy===2?2.5:saved.rangeAccuracy===1?1:0;
- const rangeSpread=PLAYABLE_WEAPONS.includes(t.w)&&model?model.spread*spreadMultiplier*(w.spreadFactor??1):0;
+ const rangedRound=PLAYABLE_WEAPONS.includes(t.w)||(saved.equipment===1&&t.w===NUCLEAR);
+ const rangeSpread=rangedRound&&model?model.spread*spreadMultiplier*(w.spreadFactor??1):0;
  const twin=model?.volley===2&&PLAYABLE_WEAPONS.includes(t.w);
  const a=t.ang*Math.PI/180,sp=t.pow*K,p=tip(t),n=twin?2:(w.count||1);
  for(let i=0;i<n;i++){
@@ -252,6 +260,26 @@ function explodeOutside(s){
   s.dead=true;
 }
 
+function intercept(s,t,i,dist){
+  if(i===(s.sourceSeat??s.owner)||!t.defense)return false;
+  const dx=s.x-t.x,dy=s.y-(t.y-6*TS);
+  if(t.defense==='deflect'){
+    if(dist>38*TS||dx*s.vx+dy*s.vy>=0)return false;
+    for(let f=.2;f<1;f+=.2)if(solid(s.x-dx*f,s.y-dy*f))return false;
+    const speed=Math.max(3,Math.hypot(s.vx,s.vy));
+    const side=Math.abs(s.vx)>.7?Math.sign(s.vx):Math.sign(dx)||1;
+    s.vx=side*speed*.76;s.vy=-speed*.65;
+  }else if(t.defense==='reflect'){
+    if(dist>=12*TS)return false;
+    const backward=-Math.sign(s.vx)||Math.sign(dx)||1;
+    s.vx=backward*Math.max(2.4,Math.abs(s.vx)*.9);s.vy=-Math.max(2.6,Math.abs(s.vy)*.8);
+    s.sourceSeat=i;
+    s.x=t.x+backward*(12*TS+1);s.y=Math.min(s.y,t.y-9*TS);
+  }else return false;
+  floats.push({x:t.x,y:t.y-labelOffset,txt:DEFENSE_ITEMS[t.defense].name+' 발동',t:0});
+  delete t.defense;s.deviation=null;s.ignoreSeat=i;
+  return true;
+}
 function checkHit(s){
   if(s.y>MH+40){explodeOutside(s);return;}
   if(s.x<0||s.x>W){
@@ -261,8 +289,14 @@ function checkHit(s){
     return;
   }
   touchBedrock(s);
-  for(let i=0;i<tanks.length;i++){const t=tanks[i];if(t.hp<=0)continue;if(i===s.owner&&s.age<24)continue;
-    if(Math.hypot(s.x-t.x,s.y-(t.y-6*TS))<12*TS){
+  for(let i=0;i<tanks.length;i++){const t=tanks[i];if(t.hp<=0)continue;if(i===(s.sourceSeat??s.owner)&&s.age<24)continue;
+    const distance=Math.hypot(s.x-t.x,s.y-(t.y-6*TS));
+    if(s.ignoreSeat===i){
+      if(distance<13*TS)continue;
+      delete s.ignoreSeat;
+    }
+    if(t.defense&&intercept(s,t,i,distance))return;
+    if(distance<12*TS){
       if(large&&(s.w===WEAPONS[0]||s.w===roundFor(6,tanks[s.owner]?.model,loadout)))s.directTarget=t;
       impact(s);return;
     }}
@@ -355,7 +389,7 @@ function burstSteelRain(s){
 }
 
 function explode(x,y,w,s,outside=false){
- const r=w.r,bm={x,y,r,t:0,D:Math.round(Math.min(150,50+r*.8)),w,cr:0,hit:new Set(),owner:s?.owner,directTarget:s?.directTarget,outside};
+ const r=w.r,bm={x,y,r,t:0,D:Math.round(Math.min(150,50+r*.8)),w,cr:0,hit:new Set(),owner:s?.owner,sourceSeat:s?.sourceSeat??s?.owner,directTarget:s?.directTarget,outside};
  // Open the crater before another pellet checks terrain, even in this same frame.
  if(w.kind==='scatter'||w.kind==='steelrain-pellet'||w.kind==='dig')carve(x,y,r,w.craterScaleY??1);
  // An off-map teleport has no valid destination; piercing stops at the boundary.
@@ -390,8 +424,13 @@ function growBoom(b){
     if(d<b.r+8&&d<=cr+8){b.hit.add(t);
       const f=1-Math.max(0,d-5)/(b.r+8),falloff=Math.pow(f,b.w.damageFalloff??1);
       const attacker=TANK_MODELS[tanks[b.owner]?.model],defender=TANK_MODELS[t.model];
-      const power=attacker?attacker.damage/34/attacker.volley:1;
-      const dmg=absorbShield(t,Math.max(1,Math.round(b.w.dmg*power*falloff*(1-(defender?.armor??0)))));
+      const power=attacker&&!(saved.equipment===1&&b.w===WEAPONS[NUCLEAR])?attacker.damage/34/attacker.volley:1;
+      let damage=Math.max(1,Math.round(b.w.dmg*power*falloff*(1-(defender?.armor??0))));
+      if(t.defense==='cushion'&&b.sourceSeat!==undefined&&tanks[b.sourceSeat]!==t){
+       damage=Math.ceil(damage/2);delete t.defense;
+       floats.push({x:t.x,y:t.y-labelOffset-12,txt:'충격 흡수',t:0});
+      }
+      const dmg=absorbShield(t,damage);
       t.hp=Math.max(0,t.hp-dmg);t.hitT=30;floats.push({x:t.x,y:t.y-labelOffset,txt:'-'+dmg,t:0});syncUI();}}
 }
 
@@ -489,7 +528,12 @@ function begin(command){
   if(loadout===1||!battlefield||t.lastAng!==undefined||!Object.hasOwn(TANK_MODELS,command.model))throw Error('invalid_move');
   t.model=command.model;
  }
+ if(command.defense!==undefined&&(saved.equipment!==1||t.defense||t.usedDefense?.includes(command.defense)))throw Error('defense_unavailable');
  for(const dir of command.moves)move(dir);
+ if(saved.equipment===1&&command.weapon===NUCLEAR&&!canUseNuclear(t.hp))throw Error('nuclear_locked');
+ if(command.defense!==undefined&&t.hp>0){
+  t.defense=command.defense;t.usedDefense=[...(t.usedDefense??[]),command.defense];
+ }
  t.ang=command.angle;t.pow=command.power;t.w=command.weapon;
  if(command.basicWeapon!==undefined)t.basicWeapon=command.basicWeapon;
  if(isBasicWeapon(t.w))t.basicWeapon=t.w;
@@ -499,9 +543,9 @@ function begin(command){
 }
 function snapshot(){
  if(shots.length||active.size||quake)throw Error('simulation_incomplete');
- return {...(battlefield?{battlefield}:{}),...([1,2].includes(saved.rangeAccuracy)?{rangeAccuracy:saved.rangeAccuracy}:{}),...(large?{tankSize:3}:{}),...(saved.windRules===2?{windRules:2}:{}),...(loadout===1?{loadout}:{}),runId,names:saved.names,width:W,seed:rng,weatherSeed,windTime:windTime+frame*1000/60,windIndex,turn,turnOrder:[...turnOrder],round,turnSeed,wind,windMax:WIND_MAX,shotNo,over,
+ return {...(battlefield?{battlefield}:{}),...([1,2].includes(saved.rangeAccuracy)?{rangeAccuracy:saved.rangeAccuracy}:{}),...(large?{tankSize:3}:{}),...(saved.windRules===2?{windRules:2}:{}),...(saved.equipment===1?{equipment:1}:{}),...(loadout===1?{loadout}:{}),runId,names:saved.names,width:W,seed:rng,weatherSeed,windTime:windTime+frame*1000/60,windIndex,turn,turnOrder:[...turnOrder],round,turnSeed,wind,windMax:WIND_MAX,shotNo,over,
   terrain:Array.from({length:GW},(_,x)=>surf(x*CS)/CS),
-  tanks:tanks.map(({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,model,shield})=>({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,...(model?{model}:{}),...(shield>0?{shield}:{})}))};
+  tanks:tanks.map(({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,model,shield,defense,usedDefense})=>({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,...(model?{model}:{}),...(shield>0?{shield}:{}),...(defense?{defense}:{}),...(usedDefense?.length?{usedDefense:[...usedDefense]}:{})}))};
 }
 if(saved.terrain){
  if(saved.terrain.length!==GW)throw Error('invalid_state');
@@ -526,10 +570,11 @@ return {step,move,begin,snapshot,
  setWindTime(time){if(state==='aim'&&Number.isFinite(time)){windTime=time;frame=0;}},
  surrender(seat){if(!tanks[seat]||tanks[seat].hp<=0)throw Error('already_eliminated');tanks[seat].hp=0;turnOrder=turnOrder.filter(i=>i!==seat);if(seat===turn||tanks.filter(t=>t.hp>0).length<=1)finishTurn();},
  skip(){if(over)return;tanks[turn].misses=(saved.tanks?.[turn]?.misses||0)+1;if(tanks[turn].misses>=3)tanks[turn].hp=0;finishTurn();},
- view:()=>({battlefield,loadout,W,H,VW,MH,PL,FLOOR,FR,GW,GH,K,TS,WINDMAX,wind,ground,mask,tanks,turn,turnOrder,round,state,shots,booms,bits,floats,paths,shotNo,frame,dirty,over,quake})};
+ view:()=>({battlefield,loadout,equipment:saved.equipment,W,H,VW,MH,PL,FLOOR,FR,GW,GH,K,TS,WINDMAX,wind,ground,mask,tanks,turn,turnOrder,round,state,shots,booms,bits,floats,paths,shotNo,frame,dirty,over,quake})};
 }
 export function validateCommand(c){
  if(!c||!Number.isInteger(c.weapon)||c.weapon<0||c.weapon>=WEAPONS.length||!Number.isFinite(c.angle)||c.angle<0||c.angle>180||!Number.isFinite(c.power)||c.power<5||c.power>100||!Array.isArray(c.moves)||c.moves.length>250||c.moves.some(x=>x!==-1&&x!==1))throw Error('invalid_move');
+ if(c.defense!==undefined&&(typeof c.defense!=='string'||!Object.hasOwn(DEFENSE_ITEMS,c.defense)))throw Error('invalid_move');
  if(c.model!==undefined&&(typeof c.model!=='string'||!Object.hasOwn(TANK_MODELS,c.model)))throw Error('invalid_move');
  if(c.windTime!==undefined&&(!Number.isSafeInteger(c.windTime)||c.windTime<0))throw Error('invalid_move');
  if(c.basicWeapon!==undefined&&!isBasicWeapon(c.basicWeapon))throw Error('invalid_move');
@@ -539,7 +584,7 @@ export function newGame(names,runId,seed,windTime=0,battlefield='random',models=
  if(battlefield==='random')battlefield=BATTLEFIELDS[(seed>>>0)%BATTLEFIELDS.length];
  if(battlefield!==null&&!BATTLEFIELDS.includes(battlefield))throw Error('invalid_options');
  if(!Array.isArray(models)||models.length>names.length||models.some(m=>!Object.hasOwn(TANK_MODELS,m)))throw Error('invalid_options');
- const game=createEngine({names,runId,seed,windTime,battlefield,windRules:battlefield?2:0,rangeAccuracy:battlefield?2:0,tankSize:battlefield?3:1,loadout:battlefield?1:0}).snapshot();
+ const game=createEngine({names,runId,seed,windTime,battlefield,equipment:battlefield?1:0,windRules:battlefield?2:0,rangeAccuracy:battlefield?2:0,tankSize:battlefield?3:1,loadout:battlefield?1:0}).snapshot();
  models.forEach((model,i)=>{game.tanks[i].model=model;});
  return game;
 }
