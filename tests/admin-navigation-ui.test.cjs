@@ -184,6 +184,10 @@ async function checkServiceLayout(context) {
     let acceptDialogs = false, dialogCount = 0;
     page.on('pageerror', error => errors.push(error.message));
     page.on('dialog', dialog => { dialogCount++; return acceptDialogs ? dialog.accept() : dialog.dismiss(); });
+    async function openDirectory() {
+      const toggle=page.locator('[data-admin-directory]');
+      if(await toggle.isVisible() && await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
+    }
     const loaded = () => page.waitForFunction(() => window.worldTest?.auth.online);
     const current = () => page.evaluate(() => ({ area: worldTest.admin.area, tab: worldTest.admin.tab }));
     const area = id => page.evaluate(id => worldTest.actions['adm-area']({v:id}), id);
@@ -218,9 +222,20 @@ async function checkServiceLayout(context) {
         await tab('pajang-chats');await mounted('pajang-chats');assert.equal(await page.evaluate(()=>fixture.options['pajang-chats'].view),'chats');
       }
     }
-    assert.equal(await page.locator('[data-admin-folder]').count(),6,'all category folders are visible without expansion');
+    const directory=page.locator('[data-admin-directory]');
+    assert.equal(await directory.getAttribute('aria-expanded'),'false');
+    assert.ok(await page.locator('.adm-queue').isVisible());
+    assert.ok((await page.locator('.adm-queue').boundingBox()).y<500,'priority work is on the first mobile screen');
+    await openDirectory();
+    await page.getByLabel('기능 찾기').fill('없는업무');
+    assert.ok(await page.getByRole('status').filter({hasText:'일치하는 관리 기능이 없어요.'}).isVisible());
+    await page.keyboard.press('Escape');
+    assert.equal(await directory.getAttribute('aria-expanded'),'false');
+    assert.ok(await directory.evaluate(el=>el===document.activeElement));
+    assert.equal(await page.locator('[data-admin-folder]').count(),6);
     assert.equal(await page.locator('.adm-navigation').evaluate(node => node.scrollWidth <= node.clientWidth), true,
       'file folders fit the mobile width');
+    await openDirectory();
     await page.locator('[data-admin-folder="all"]').click();
     assert.equal(await page.locator('.adm-menu-group:not([hidden])').count(),5);
     await page.getByLabel('기능 찾기').fill('포토땅');
@@ -292,6 +307,7 @@ async function checkServiceLayout(context) {
     assert.equal(await page.evaluate(() => fixture.controllers.accounts.destroyed), true);
     for (const width of [320, 390, 1280]) {
       await page.setViewportSize({ width, height: 844 });
+      await openDirectory();
       await page.locator('[data-admin-folder="all"]').click();
       assert.equal(await page.locator('[data-admin-folder]').evaluateAll(buttons => buttons.every(button => button.getBoundingClientRect().height >= 44)),true,
         'all folder tabs are large enough to tap');
@@ -328,6 +344,7 @@ async function checkServiceLayout(context) {
     assert.equal(await page.evaluate(() => fixture.options.note.initialTab), 'spam');
     assert.equal(await page.locator('[data-act="adm-content-kind"], [data-act="adm-chatlim"]').count(), 0, 'spam prevention only exposes current card rules');
     await tab('activity');
+    await openDirectory();
     await page.locator('[data-admin-folder="system"]').click();
     const selectedTab = await page.locator('.adm-navigation').evaluate(bar => {
       const active = bar.querySelector('[aria-current="page"]');
@@ -343,6 +360,7 @@ async function checkServiceLayout(context) {
     await page.locator('[data-act="adm-limit"]').click();
     assert.equal(await page.locator('#adm-limit').inputValue(), '0', 'zero daily charges stays zero after saving');
     // Paid fortune records must be reachable from the visible member menu and own their host lifecycle.
+    await openDirectory();
     await page.locator('[data-admin-folder="members"]').click();
     await page.locator('.adm-menu-group[data-group="members"] .adm-menu-link[data-area="payment"][data-v="fortune-purchases"]').click();
     await mounted('fortune-purchases');
@@ -362,6 +380,7 @@ async function checkServiceLayout(context) {
     assert.equal(await page.evaluate(() => fixture.controllers['fortune-purchases'] !== previousFortuneController), true);
     await area('content');
     assert.deepEqual(await page.locator('.adm-menu-group[data-group="content"] .adm-menu-link').allTextContents(), ['쪽지 관리','그룹 관리','포토땅따먹기','술게임 질문·단어 관리','자료 모아보기']);
+    await openDirectory();
     await page.locator('.adm-menu-group[data-group="content"] .adm-menu-link[data-area="content"][data-v="drinking-prompts"]').click();
     await mounted('drinking-prompts');
     assert.deepEqual(await current(), { area: 'content', tab: 'drinking-prompts' });
@@ -372,8 +391,10 @@ async function checkServiceLayout(context) {
     await tab('cards');
     assert.equal(await page.evaluate(() => previousDrinkingController.destroyed), true, 'leaving prompt review releases its controller');
     assert.equal(await page.evaluate(() => fixture.options['drinking-prompts'].isCurrent()), false, 'detached prompt review cannot consume stale results');
+    await openDirectory();
     await page.locator('[data-admin-folder="members"]').click();
-    assert.equal(await page.getByRole('link',{name:'상품권 등록'}).getAttribute('href'),'/admin/rewards.html?from=park');
+    const rewardLink=new URL(await page.getByRole('link',{name:'상품권 등록'}).getAttribute('href'),page.url());
+    assert.equal(rewardLink.pathname,'/admin/rewards.html');assert.equal(rewardLink.searchParams.get('from'),'park');
     await tab('messages'); await assertRefreshPreservesHost('messages');
     for (const id of ['cards','risk','map']) { await tab(id); assert.equal(await page.evaluate(() => fixture.options.note.initialTab), id); }
     await area('support'); await tab('note-users'); assert.equal(await page.evaluate(() => fixture.options.note.initialTab), 'users');

@@ -199,8 +199,20 @@
   function toggleDirectory(button,open) {
     directoryOpen=open;
     button.setAttribute('aria-expanded',String(open));
-    if(open) button.closest('.adm-navigation').querySelector('[data-admin-search]').focus({preventScroll:true});
-    else button.focus({preventScroll:true});
+    button.focus({preventScroll:true});
+  }
+  function finishSelection() {
+    directoryOpen=false;
+    const button=global.document.querySelector?.('[data-admin-directory]');
+    if(!button)return;
+    button.setAttribute('aria-expanded','false');
+    global.requestAnimationFrame?.(()=>{
+      const workspace=global.document.querySelector('.adm-shell .adm-workspace');
+      if(!workspace)return;
+      workspace.tabIndex=-1;
+      workspace.focus({preventScroll:true});
+      if(workspace.getBoundingClientRect().top<0 || workspace.getBoundingClientRect().top>global.innerHeight*.7) workspace.scrollIntoView({block:'start'});
+    });
   }
   global.document.addEventListener('click',event=>{
     const button=event.target.closest?.('[data-admin-directory]');
@@ -212,6 +224,6 @@
     if(!button || !directoryOpen || !button.getClientRects().length)return;
     event.preventDefault();event.stopPropagation();toggleDirectory(button,false);
   });
-  global.OjjudaAdminNavigation={GROUPS,render,renderOverview,filter,selectFolder,updateCounts,togglePin,replaceNav,activeGroup,
+  global.OjjudaAdminNavigation={GROUPS,render,renderOverview,finishSelection,filter,selectFolder,updateCounts,togglePin,replaceNav,activeGroup,
     resetQuery(){query='';lastLocation='';folderSelection=null;directoryOpen=false;}};
 })(window);

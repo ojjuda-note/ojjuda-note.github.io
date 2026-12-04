@@ -65,9 +65,9 @@ export function renderCommon({client, container, rpc, mutate, isCurrent, service
   async function overview(panel) {
     const [account, notes, logs] = await Promise.all([rpc('admin_overview'), read(client.schema('ojjuda_note').rpc('admin_overview')), rpc('admin_log_list', {p_limit:20})]);
     const counts = {...account, reports_open:Number(account.reports_open || 0) + Number(notes?.open_reports || 0)};
-    for (const [key,label,target] of [['users','이용 계정','users'],['users_today','오늘 가입','users'],['reports_open','미처리 신고','reports'],['feedback_open','새 의견','feedback'],['errors_24h','24시간 오류','errors'],['charges_today','오늘 충전 횟수','settings'],['banned','정지 계정','suspended']]) {
-      panel.append(button(label + ' ' + Number(counts[key] || 0).toLocaleString('ko-KR'), () => choose(target)));
-    }
+    const dashboard = element('div');
+    dashboard.innerHTML = window.OjjudaAdminNavigation.renderOverview(counts);
+    panel.append(dashboard);
     if (service==='pajang') {
       panel.append(element('h3','답변에서 첫 대화까지'));
       try {

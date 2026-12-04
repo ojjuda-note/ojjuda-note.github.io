@@ -24,14 +24,14 @@
   "/note/operations.css?v=20261021-admin1",
   "/note/admin.css?v=20261121-admin-media1",
   "/park/fonts.css?v=20261120-nanum-myeongjo1"
- ],loaded=new Map();
+ ],loaded=new Map(),readyScripts=new Set();
  let pending=null;
  function resource(url,style){
   if(loaded.has(url))return loaded.get(url);
   const promise=new Promise((resolve,reject)=>{
    const node=document.createElement(style?'link':'script');
    if(style){node.rel='stylesheet';node.href=url;}else{node.src=url;node.async=false;}
-   node.onload=()=>resolve();node.onerror=()=>{if(style&&node.sheet){resolve();return;}loaded.delete(url);node.remove();reject(Error('admin_asset_unavailable: '+url));};
+   node.onload=()=>{if(!style)readyScripts.add(url);resolve();};node.onerror=()=>{if(style&&node.sheet){resolve();return;}loaded.delete(url);node.remove();reject(Error('admin_asset_unavailable: '+url));};
    document.head.append(node);
   });loaded.set(url,promise);return promise;
  }
@@ -39,16 +39,22 @@
   cards:['/note/admin'],risk:['/note/admin'],map:['/note/admin'],notice:['/note/admin'],spam:['/note/admin'],'note-users':['/note/admin'],
   reports:['/note/operations','/note/admin'],feedback:['/note/operations'],'pajang-questions':['/note/operations'],
   'pajang-answers':['/admin/pajang-moderation'],'pajang-chats':['/admin/pajang-moderation'],
+  overview:['/admin/member-identity'],groups:['/admin/groups'],messages:['/admin/friend-messages'],
+  'fortune-purchases':['/admin/fortune-purchases'],'photo-stages':['/admin/photo-stages'],'drinking-prompts':['/admin/drinking-prompts'],
   users:['/admin/accounts','/admin/member-identity'],suspended:['/admin/accounts'],referrals:['/admin/accounts'],
   visitors:['/admin/visitors','/admin/visitors-charts'],activity:['/admin/activity'],connections:['/admin/connections'],assets:['/admin/asset-library']
  };
- window.OjjudaAdminAssets={ready:false,async loadWorkspace(tab){
+ function loadTab(tab){
   const stems=tab.startsWith('trash-')?['/admin/trash']:(workspaceModules[tab]||[]);
   const required=url=>stems.some(stem=>url.startsWith(stem+'.'));
   const css=styles.filter(required);
   if(stems.includes('/note/admin'))css.push('/park/fonts.css?v=20261120-nanum-myeongjo1');
   for(const url of css)void resource(url,true).catch(()=>{});
-  const [workspace]=await Promise.all([import('/admin/service-workspace.mjs?v=20261201-one-am-rankings4'),...scripts.filter(required).map(url=>resource(url,false))]);
+  const missing=scripts.filter(url=>required(url)&&!readyScripts.has(url));
+  return missing.length?Promise.all(missing.map(url=>resource(url,false))):null;
+ }
+ window.OjjudaAdminAssets={ready:false,loadTab,async loadWorkspace(tab){
+  const [workspace]=await Promise.all([import('/admin/service-workspace.mjs?v=20261204-admin-console1'),loadTab(tab)]);
   return workspace;
  },async mountAssessments(options){
   const [{mountAssessments}]=await Promise.all([
