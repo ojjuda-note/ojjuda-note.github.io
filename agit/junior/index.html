@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#245a48">
+  <title>모임 둘러보기 · 오쭈다 아지트</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/agit/junior/page.css?v=20261205-1">
+  <script src="/shared/vendor/supabase-js/2.117.2/supabase.js" defer></script>
+  <script src="/config.js?v=20261205-agit-junior1" defer></script>
+  <script src="/agit/junior/page.js?v=20261205-1" defer></script>
+</head>
+<body>
+  <header><img src="/favicon.svg" width="32" height="32" alt=""><strong>오쭈다 아지트</strong></header>
+  <main>
+    <h1>모임 둘러보기</h1>
+    <p>전체 연령 모임의 소개를 읽어 보세요. 보고 싶지 않은 모임은 숨기거나 신고할 수 있어요.</p>
+    <p role="status" id="status">계정을 확인하고 있어요.</p>
+    <button type="button" id="retry" hidden>다시 불러오기</button>
+    <ul id="groups" aria-label="전체 연령 모임"></ul>
+    <section id="account" hidden>
+      <h2>내 계정</h2>
+      <a href="/agit/guardian/">보호자 안내와 동의 철회 방법</a>
+      <details><summary>만 14세 이후 일반 회원 전환</summary>
+        <p>만 14세 생일부터 일반 아지트 기능을 이용할 수 있어요. 전환하려면 공통 약관을 읽고 동의해 주세요.</p>
+        <label><input id="upgrade-consent" type="checkbox">만 14세 이상이며 <a href="/terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="/privacy.html" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다.</label>
+        <button id="upgrade" type="button">일반 회원으로 전환</button>
+      </details>
+      <div class="controls"><button id="logout" type="button">로그아웃</button><button id="delete" type="button">회원 탈퇴</button></div>
+    </section>
+  </main>
+  <dialog id="report"><form method="dialog">
+    <h2>모임 신고</h2><p>어떤 점이 걱정되나요? 신고하면 운영자가 확인하고 내 목록에서도 숨겨져요.</p>
+    <label for="reason">신고 이유</label>
+    <select id="reason"><option value="unsafe">위험하거나 부적절한 내용</option><option value="personal_info">개인정보가 보임</option><option value="other">그 밖의 이유</option></select>
+    <div class="controls"><button value="cancel">취소</button><button value="report">신고하기</button></div>
+  </form></dialog>
+  <dialog id="delete-dialog"><form method="dialog">
+    <h2>아지트 계정을 탈퇴할까요?</h2><p>탈퇴하면 이 계정으로 로그인할 수 없어요. <a href="/privacy.html" target="_blank" rel="noopener">개인정보 보관·삭제 안내</a></p>
+    <div class="controls"><button value="cancel">취소</button><button value="delete">탈퇴하기</button></div>
+  </form></dialog>
+</body>
+</html>

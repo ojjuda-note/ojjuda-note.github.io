@@ -165,6 +165,7 @@ async function authorizePosition(db,accountId,{park=parkSurface(),weather=false,
     return;
   }
   const user=await verifyAccount(db,accountId);
+  if(user.app_metadata?.agit_guardian_account===true||user.role==='agit_junior')throw failure('disabled');
   const junior=user.app_metadata?.park_guardian_account===true||user.role==='park_junior';
   if(junior&&(weather||!park))throw failure('disabled');
   if(park||junior){

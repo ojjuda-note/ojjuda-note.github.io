@@ -112,6 +112,10 @@ test('foreground GPS is shared across home, an iframe and a fresh page, and neve
     session={user:{id:'other',app_metadata:{park_guardian_account:true}}};authCallback('SIGNED_IN',session);
     await settle();await assert.rejects(page.OjjudaOutingPosition.read({interactive:true}),{code:'disabled'});
     assert.equal(reads.length,2,'disabling location or switching to a restricted account cannot trigger a device request');
+    session={user:{id:'agit-child',role:'agit_junior'}};authCallback('SIGNED_IN',session);
+    await settle();await assert.rejects(page.OjjudaOutingPosition.read({interactive:true}),{code:'disabled'});
+    assert.equal(reads.length,2,'Agit child accounts never request device location');
+
     session=null;authCallback('SIGNED_OUT',session);await new Promise(resolve=>setTimeout(resolve,5));
     assert.equal(storage.has('ojjuda:outing-location-session'),false);
   }finally{closeHome();closeDirectory?.();}

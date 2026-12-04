@@ -35,34 +35,47 @@
   const submit = $('auth-submit');
   let referral;
   let verifiedGuardian = null, guardianCheck = 0;
-  let enrollmentOpen = false, enrollmentStatus;
-  function loadEnrollmentStatus() {
-    if (!client || enrollmentStatus) return;
-    enrollmentStatus = Promise.resolve().then(() => client.rpc('park_guardian_signup_open'))
-      .then(({ data, error }) => { enrollmentOpen = !error && data === true; })
-      .catch(() => { enrollmentOpen = false; })
-      .finally(() => {
-        if (parkSignup()) {
-          const group = $('signup-identity-slot').querySelector('[data-identity-prefix]');
-          if (group) group.dataset.parkSignup = String(enrollmentOpen);
-          syncParkSignup();
-          const code = $('signup-code');
-          if (code?.value && $('signup-birth')?.value && typeof window.Event === 'function')
-            code.dispatchEvent(new window.Event('input', { bubbles: true }));
+  const enrollments = new Map();
+  function guardianService() {
+    if (authMode !== 'signup') return null;
+    const destination = pendingDestination || entryDestination || returnQueryDestination || 'world';
+    if (destination === 'note') return 'park';
+    if (['world', 'home', 'board', 'my', 'groups'].includes(destination)) return 'agit';
+    return null;
+  }
+  function enrollmentOpen(service = guardianService()) {
+    return enrollments.get(service)?.open === true;
+  }
+  function loadEnrollmentStatus(service) {
+    const previous = enrollments.get(service);
+    if (!client || previous?.open || (previous && Date.now() - previous.checkedAt < 60000)) return;
+    const status = { open: false, checkedAt: Date.now() };
+    enrollments.set(service, status);
+    Promise.resolve().then(() => client.rpc(service + '_guardian_signup_open'))
+      .then(({ data, error }) => {
+        if (error) throw error;
+        status.open = data === true;
+      }).catch(() => { status.open = false; }).finally(() => {
+        if (guardianService() !== service) return;
+        const group = $('signup-identity-slot').querySelector('[data-identity-prefix]');
+        if (group) group.dataset.guardianSignup = String(status.open);
+        syncGuardianSignup();
+        const code = $('signup-code');
+        if (status.open && code?.value && $('signup-birth')?.value && typeof window.Event === 'function') {
+          try {
+            if (signupBirth().age < 14) code.dispatchEvent(new window.Event('input', { bubbles: true }));
+          } catch { /* Incomplete dates still wait for the next edit. */ }
         }
       });
-  }
-  function parkSignup() {
-    return authMode === 'signup' && (pendingDestination || entryDestination || returnQueryDestination) === 'note';
   }
   function signupMinimumAge() {
     return (pendingDestination || entryDestination || returnQueryDestination) === 'pajang' ? 19 : 14;
   }
-  function parkBirth() {
-    return window.OjjudaIdentity.parseBirth($('signup-birth').value.trim(), $('signup-code').value.trim(), undefined, true, enrollmentOpen ? 12 : 14);
+  function signupBirth() {
+    return window.OjjudaIdentity.parseBirth($('signup-birth').value.trim(), $('signup-code').value.trim(), undefined, true, enrollmentOpen() ? 12 : 14);
   }
   function guardianMatches(birth) {
-    return verifiedGuardian?.birth === birth && verifiedGuardian.code === $('park-guardian-code').value.trim().toLowerCase();
+    return verifiedGuardian?.service === guardianService() && verifiedGuardian?.birth === birth && verifiedGuardian.code === $('park-guardian-code').value.trim().toLowerCase();
   }
   function resetGuardian() {
     guardianCheck++;
@@ -74,10 +87,23 @@
     if (active) referral ??= window.OjjudaSignupReferral?.mount($('signup-referral-slot'), client);
     referral?.setActive(active);
   }
-  function syncParkSignup() {
-    if (!parkSignup() || !window.OjjudaIdentity?.fields) return;
+  function syncGuardianSignup() {
+    const service = guardianService();
+    if (!service || !window.OjjudaIdentity?.fields) return;
     let birth;
-    try { birth = parkBirth(); } catch { /* Show only the birth fields until the date is valid. */ }
+    try { birth = signupBirth(); } catch { /* Show only the birth fields until the date is valid. */ }
+    if ($('agit-enrollment-notice')) {
+      $('agit-enrollment-notice').hidden = service !== 'agit';
+      $('agit-enrollment-message').textContent = enrollmentOpen(service)
+        ? '아지트는 만 12세부터 가입할 수 있어요. 만 12~13세는 법정대리인의 동의가 필요해요.'
+        : '만 12~13세 아지트 가입은 2027년 1월 5일 0시(한국 시간)부터 보호자 동의 후 시작할 예정이에요. 접수 전에는 보호자 정보를 보내지 마세요.';
+    }
+    if ($('guardian-safety-hint')) {
+      $('guardian-safety-hint').textContent = service === 'park'
+        ? '공개 카드와 답글은 누구나 볼 수 있어요. 집 주소, 학교, 전화번호는 올리지 마세요.'
+        : '보호자와 함께 가입하면 아지트에서 전체 연령 모임의 소개를 읽을 수 있어요.';
+      $('guardian-notice-link').href = '/' + service + '/guardian/';
+    }
     const junior = birth && birth.age < 14;
     const ready = Boolean(birth && (!junior || guardianMatches(birth.birthDate)));
     $('park-guardian-panel').hidden = !junior;
@@ -88,12 +114,14 @@
     $('policy-check').closest('.consent-field').hidden = !ready;
     $('signup-referral-slot').hidden = !birth || junior;
     enableReferral(Boolean(birth && !junior));
+    if (service === 'agit' && birth && !junior) window.OjjudaGrowthAttribution?.startSignup();
     submit.hidden = !ready;
   }
   async function verifyGuardian() {
-    if (!client || !parkSignup() || !enrollmentOpen) return;
+    const service = guardianService();
+    if (!client || !service || !enrollmentOpen(service)) return;
     let birth;
-    try { birth = parkBirth(); } catch { return; }
+    try { birth = signupBirth(); } catch { return; }
     if (birth.age >= 14) return;
     resetGuardian();
     const code = $('park-guardian-code').value.trim().toLowerCase();
@@ -107,16 +135,16 @@
     $('park-guardian-verify').disabled = true;
     status.textContent = '코드를 확인하고 있어요.';
     try {
-      const { data, error } = await client.rpc('park_guardian_code_valid', { p_code: code });
-      if (request !== guardianCheck || !dialog.open || !parkSignup()) return;
+      const { data, error } = await client.rpc(service + '_guardian_code_valid', { p_code: code });
+      if (request !== guardianCheck || !dialog.open || guardianService() !== service) return;
       if (error) throw error;
       if (data !== true) {
         status.textContent = '코드를 다시 확인해 주세요. 만료됐거나 이미 사용했다면 보호자가 새 코드를 요청할 수 있어요.';
         return;
       }
-      verifiedGuardian = { code, birth: birth.birthDate };
+      verifiedGuardian = { code, service, birth: birth.birthDate };
       status.textContent = '확인했어요. 보호자가 신청한 이메일로 가입해 주세요.';
-      syncParkSignup();
+      syncGuardianSignup();
       email.focus();
     } catch {
       if (request === guardianCheck) status.textContent = '코드를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.';
@@ -131,10 +159,11 @@
     }
     const group = slot.querySelector('[data-identity-prefix]');
     if (group) {
-      group.dataset.parkSignup = String(parkSignup() && enrollmentOpen);
+      group.dataset.guardianSignup = String(enrollmentOpen());
       group.dataset.pajangSignup = String(signupMinimumAge() === 19);
     }
-    if (parkSignup()) { loadEnrollmentStatus(); syncParkSignup(); }
+    const service = guardianService();
+    if (service) { loadEnrollmentStatus(service); syncGuardianSignup(); }
     else enableReferral(true);
   }
   const forgot = $('forgot-trigger');
@@ -330,6 +359,7 @@
     resetGuardian();
     $('park-guardian-code').value = '';
     $('park-guardian-panel').hidden = true;
+    if ($('agit-enrollment-notice')) $('agit-enrollment-notice').hidden = true;
     $('age-check-label').hidden = false;
     submit.hidden = false;
     $('guest-browse').hidden = mode !== 'login';
@@ -351,7 +381,7 @@
     const isSignup = mode === 'signup';
     if (isSignup) {
       prepareSignupFields();
-      if (!parkSignup()) window.OjjudaGrowthAttribution?.startSignup();
+      if (!guardianService()) window.OjjudaGrowthAttribution?.startSignup();
     }
     else referral?.setActive(false);
     const isForgot = mode === 'forgot';
@@ -386,7 +416,7 @@
     $('password-confirm-label').textContent = isReset ? '새 비밀번호 확인' : '비밀번호 확인';
     password.autocomplete = isSignup || isReset ? 'new-password' : 'current-password';
     $('auth-title').textContent = isForgot ? '비밀번호 찾기' : isReset ? '새 비밀번호 설정' : isNickname ? '닉네임 정하기' : '오쭈다 ' + entrySpace.name;
-    $('auth-intro').textContent = isSignup ? (parkSignup() ? '생년월일을 입력해 가입 방법을 확인해 주세요.' : guestDestination === 'pajang' ? '만 19세 이상 회원만 파장을 이용할 수 있어요.' : '오쭈다 계정 하나로 함께해요.')
+    $('auth-intro').textContent = isSignup ? (guardianService() ? '생년월일을 입력해 가입 방법을 확인해 주세요.' : guestDestination === 'pajang' ? '만 19세 이상 회원만 파장을 이용할 수 있어요.' : '오쭈다 계정 하나로 함께해요.')
       : isForgot ? '등록된 이메일·전화번호·생년월일·성별을 모두 입력해 주세요.'
         : isReset ? '새 비밀번호를 입력하고, 확인 칸에 한 번 더 입력해 주세요.'
           : isNickname ? '공원에서 사용할 닉네임을 정해 주세요.'
@@ -398,7 +428,7 @@
     if (isSignup && window.OjjudaIdentity?.fields) {
       $('signup-phone').closest('.field').hidden = false;
       $('signup-identity-slot').querySelector('.identity-hint').hidden = false;
-      syncParkSignup();
+      syncGuardianSignup();
     }
   }
 
@@ -417,7 +447,7 @@
       return;
     }
     submit.disabled = busy || (['signup', 'forgot'].includes(mode) && !window.OjjudaIdentity);
-    (parkSignup() ? $('signup-birth') : mode === 'nickname' ? nickname : mode === 'reset' ? password : email)?.focus({ preventScroll: true });
+    (guardianService() ? $('signup-birth') : mode === 'nickname' ? nickname : mode === 'reset' ? password : email)?.focus({ preventScroll: true });
   }
 
   function showState(title, body, buttonText = '로그인 화면으로') {
@@ -527,6 +557,11 @@
   }
 
   function goToDestination(key, replace = true) {
+    if (session?.user?.app_metadata?.agit_guardian_account === true || session?.user?.role === 'agit_junior') {
+      clearReturnDestination();
+      location[replace ? 'replace' : 'assign']('/agit/junior/');
+      return;
+    }
     if (session?.user?.app_metadata?.park_guardian_account === true || session?.user?.role === 'park_junior') {
       const card = key === 'note' ? returnCard : null;
       clearReturnDestination();
@@ -705,7 +740,7 @@
       identityVersion++;
       pendingIdentity = null;
       adminLink.hidden = true;
-      if (newId) void checkAdmin(newId, identityVersion);
+      if (newId && next.user.role !== 'agit_junior' && next.user.app_metadata?.agit_guardian_account !== true) void checkAdmin(newId, identityVersion);
     }
     renderAccount();
     if (window.OjjudaIdentity?.fields) {
@@ -729,9 +764,10 @@
     const address = email.value.trim();
     const secret = password.value;
     let guardianCode = null;
-    if (parkSignup()) {
+    const service = guardianService();
+    if (service) {
       try {
-        const birth = parkBirth();
+        const birth = signupBirth();
         if (birth.age < 14) {
           if (!guardianMatches(birth.birthDate)) {
             feedback.textContent = '보호자가 받은 가입 코드를 먼저 확인해 주세요.';
@@ -797,7 +833,7 @@
     if (authMode === 'signup') {
       prepareSignupFields();
       try {
-        signupIdentity = window.OjjudaIdentity.read(form, 'signup', true, parkSignup() ? 12 : signupMinimumAge());
+        signupIdentity = window.OjjudaIdentity.read(form, 'signup', true, enrollmentOpen(service) ? 12 : signupMinimumAge());
         if (!guardianCode) {
           if(window.OjjudaInvite?.pending()&&!referral)throw Error('추천인 입력 화면을 불러오지 못했어요. 새로고침한 뒤 다시 가입해 주세요.');
           signupReferrer = referral?.read() || null;
@@ -859,12 +895,12 @@
           options: {
             data: {
               nickname: name,
-              terms_version: guardianCode ? 'park-guardian-v1' : termsVersion,
+              terms_version: guardianCode ? service + '-guardian-v1' : termsVersion,
               agreed_at: new Date().toISOString(),
               birth_yymmdd: signupIdentity.birthSix,
               gender_code: signupIdentity.genderCode,
               phone_number: signupIdentity.phone,
-              ...(guardianCode ? { park_signup: true, park_guardian_code: guardianCode } : { age_14_or_older: true }),
+              ...(guardianCode ? { [service + '_signup']: true, [service + '_guardian_code']: guardianCode } : { age_14_or_older: true }),
               ...campaignMetadata,
               ...(signupReferrer?.code ? {referrer_code:signupReferrer.code}
                 : signupReferrer ? { referrer_id: signupReferrer.id, referrer_nickname: signupReferrer.nickname } : {})
@@ -885,7 +921,8 @@
           applySession(data.session);
           pendingDestination = null;
           dialog.close();
-          if (guardianCode) location.replace('/park/' + (returnCard ? '?card=' + encodeURIComponent(returnCard) : ''));
+          if (guardianCode && service === 'agit') location.replace('/agit/junior/');
+          else if (guardianCode) location.replace('/park/' + (returnCard ? '?card=' + encodeURIComponent(returnCard) : ''));
           else goToDestination(destination);
         } else {
           rememberAfterEmail(destination, address);
@@ -928,7 +965,7 @@
       if (authMode === 'direct-reset' && !/invalid_recovery_password|recovery_password_mismatch/.test(error.message || '')) setAuthMode('forgot', messageFor(error));
       else if (guardianCode && /database error|guardian/i.test(error?.message || '')) {
         resetGuardian();
-        syncParkSignup();
+        syncGuardianSignup();
         feedback.textContent = '가입 정보를 확인해 주세요. 보호자가 신청한 이메일과 생년월일, 사용하지 않은 코드가 필요해요.';
         $('park-guardian-code').focus();
       } else feedback.textContent = messageFor(error);
@@ -997,10 +1034,10 @@
   dialog.addEventListener('cancel', event => { event.preventDefault(); cancelAuth(); });
   $('park-guardian-verify').addEventListener('click', verifyGuardian);
   form.addEventListener('input', event => {
-    if (!parkSignup() || !['signup-birth', 'signup-code', 'park-guardian-code'].includes(event.target.id)) return;
+    if (!guardianService() || !['signup-birth', 'signup-code', 'park-guardian-code'].includes(event.target.id)) return;
     resetGuardian();
     feedback.textContent = '';
-    syncParkSignup();
+    syncGuardianSignup();
   });
   dialog.addEventListener('click', event => { if (event.target === dialog) cancelAuth(); });
   dialog.addEventListener('close', () => {

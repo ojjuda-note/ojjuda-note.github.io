@@ -107,6 +107,11 @@
     pagination.append(previous, pageLabel, next); pagination.hidden = true;
     section.append(heading, intro);
     if (!withdrawn && !referrals && !suspended) {
+      if (!service || service === 'agit') {
+        const agitConsent = el('a', '아지트 보호자 동의 관리');
+        agitConsent.href = '/admin/agit-guardian/';
+        section.append(agitConsent);
+      }
       if (service !== 'pajang') {
         const consentLink = el('a', '공원 보호자 동의 관리');
         consentLink.href = '/admin/park-guardian/';

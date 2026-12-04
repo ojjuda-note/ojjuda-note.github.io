@@ -99,6 +99,8 @@ const searchTitle = '오쭈다 아지트 | 우리 모임의 파티룸';
     await page.locator('[data-close-dialog]').click();
     await page.locator('#account-actions:not([hidden])').waitFor();
     await page.locator('#account-actions [data-open-auth="signup"]').click();
+    await page.locator('#signup-birth').fill('000101');
+    await page.locator('#signup-code').fill('3');
     const signupNickname = await page.locator('#nickname').inputValue();
     assert.ok(signupNickname.length > 0 && signupNickname.length <= 12, 'signup automatically provides a valid-length nickname');
     assert.equal(await page.locator('#nickname').evaluate(el => el.readOnly), false, 'the automatic nickname can be changed during signup');
