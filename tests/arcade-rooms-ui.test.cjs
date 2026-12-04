@@ -43,7 +43,7 @@ world=world.replace('</head>','<script src="/shared/games/game-entry.js" defer><
       fixtureChannels.push(ch);return ch;
     }
     const client={auth:{getUser:async()=>({data:{user:{id:fixtureActor}}}),getSession:async()=>({data:{session:{access_token:fixtureActor,user:{id:fixtureActor}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
-      rpc:(name,params)=>name==='arcade_room_service'?roomFixture('arcade',fixtureActor,params):Promise.resolve({data:{age:minor?11:36,locked:true}}),
+      rpc:(name,params)=>name==='arcade_room_service'?roomFixture('arcade',fixtureActor,params):Promise.resolve({data:{age:minor?11:36,adult_eligible:!minor,locked:true}}),
       functions:{invoke:(_,{body})=>roomFixture('matgo',fixtureActor,body)},channel,removeChannel(){},
       from(table){const p={table,eq:[],in:[],single:false};const q={select(){return q},eq(k,v){p.eq.push([k,v]);return q},in(k,v){p.in.push([k,v]);return q},gt(){return q},order(){return q},limit(){return q},or(){return q},maybeSingle(){p.single=true;return q},then(resolve,reject){return roomFixture('from',fixtureActor,p).then(resolve,reject)}};return q;}};
     window.fixtureClient=client;window.supabase={createClient:()=>client};

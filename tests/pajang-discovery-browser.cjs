@@ -466,7 +466,7 @@ function clientFixture(hash) {
           window.memberCalls.push(p.p_action);
           if(['join','participate','answer','edit-answer'].includes(p.p_action))
             window.answerWrites.push({action:p.p_action,...structuredClone(p.p_data)});
-          if(['entry','state'].includes(p.p_action) && mode==='denied')return Promise.resolve({error:{code:'42501'}});
+          if(['entry','state'].includes(p.p_action) && mode==='denied')return Promise.resolve({error:{code:'42501',message:'파장은 성인 회원만 이용할 수 있어요.'}});
           if(p.p_action==='state'&&!entry.joined)return Promise.resolve({error:{code:'42501',message:'먼저 파장에 참여해 주세요.'}});
           if(p.p_action==='entry')return Promise.resolve({data:entry});
           if(p.p_action==='radar-enable'||p.p_action==='radar-disable'){
@@ -1443,7 +1443,7 @@ async function checkNavigation(page){
     for(const mode of ['guest','denied']){
       await page.evaluate(m=>{sessionStorage.fixtureMode=m;},mode);
       await page.goto(origin+project+'station.html');
-      await page.locator('#gate p').filter({hasText:'만 19세 이상 회원'}).waitFor();
+      await page.locator('#gate p').filter({hasText:'19세가 되는 해의 1월 1일'}).waitFor();
       assert.equal(await nav.count(),0,'guests and denied accounts cannot mount adult navigation');
       assert.equal(await page.locator('.flight-scene').count(),0);
       await expectHeaderClean();

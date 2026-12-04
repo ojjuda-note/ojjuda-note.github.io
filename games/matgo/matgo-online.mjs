@@ -2,17 +2,17 @@ import {shuffledFloorSlots,floorStackIds} from './matgo-table-flip.mjs?v=2026110
 import {CARDS,isPi,piVal,score} from './matgo-engine.mjs?v=20261112-matgo-gold-tiers';
 import {floorLayout,heldPairMonths,piClaimMessage,positionGoStopPrompt} from './matgo-view.mjs?v=20261106-source-folders3';
 import {cardSVG as baseCardSVG,backSVG} from './matgo-art.mjs?v=20261106-source-folders3';
-import {createWallet,invokeMatgo} from './matgo-wallet.mjs?v=20261204-makgo-name1';
-import {openMatgoSolo} from './matgo-start.mjs?v=20261204-makgo-name1';
+import {createWallet,invokeMatgo} from './matgo-wallet.mjs?v=20261205-adult-year1';
+import {openMatgoSolo} from './matgo-start.mjs?v=20261205-adult-year1';
 import {createOnlineMotion} from './matgo-online-motion.mjs?v=20261117-matgo-double-speed';
-import {createOnlineSound} from './matgo-online-sound.mjs?v=20261204-makgo-name1';
+import {createOnlineSound} from './matgo-online-sound.mjs?v=20261205-adult-year1';
 import {cpuPortraitHTML} from './matgo-opponent.mjs?v=20261106-source-folders3';
 import {createVentControls} from './matgo-deck-tools.mjs?v=20261106-source-folders3';
 const cardSVG=c=>baseCardSVG(c).replace('<svg',`<svg data-face="${Number(c.id)}"`);
 const $=s=>document.querySelector(s),access=window.OjjudaMatgoAccess;
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number=v=>Number(v||0).toLocaleString(),signed=v=>(v>=0?'+':'')+number(v);
-const messages={client_update_required:'막고가 업데이트됐어요. 새로고침한 뒤 다시 시작해 주세요.',stake_offer_pending:'판돈 선택을 확인한 뒤 다시 시작해 주세요.',adult_required:'막고는 만 19세 이상만 이용할 수 있어요.',member_identity_required:'생년월일을 등록한 뒤 입장해 주세요.',not_signed_in:'다시 로그인해 주세요.',banned:'이용이 제한된 계정이에요.',gold_empty:'골드를 충전한 뒤 시작해 주세요.',room_not_found:'방 코드를 다시 확인해 주세요.',room_unavailable:'이미 시작하거나 종료된 방이에요.',match_in_progress:'진행 중인 대결을 먼저 마쳐 주세요.',state_conflict:'차례가 바뀌었어요. 현재 판을 다시 확인할게요.',not_your_turn:'상대 차례이거나 자동 진행 중이에요.'};
+const messages={client_update_required:'막고가 업데이트됐어요. 새로고침한 뒤 다시 시작해 주세요.',stake_offer_pending:'판돈 선택을 확인한 뒤 다시 시작해 주세요.',adult_required:'막고는 성인 회원만 이용할 수 있어요.',member_identity_required:'생년월일을 등록한 뒤 입장해 주세요.',not_signed_in:'다시 로그인해 주세요.',banned:'이용이 제한된 계정이에요.',gold_empty:'골드를 충전한 뒤 시작해 주세요.',room_not_found:'방 코드를 다시 확인해 주세요.',room_unavailable:'이미 시작하거나 종료된 방이에요.',match_in_progress:'진행 중인 대결을 먼저 마쳐 주세요.',state_conflict:'차례가 바뀌었어요. 현재 판을 다시 확인할게요.',not_your_turn:'상대 차례이거나 자동 진행 중이에요.'};
 let wallet,room=null,cursor=0,busy=false,polling=false,closed=false,pendingMove=null,viewKey='',promptKey='',pollTimer,accessTimer,tickTimer,token=null,clockOffset=0;
 let dialog=null,dialogKey='',eventTimer,eventQueue=[],showingEvent=false;
 let friendInviteId=null,retiringRoom=null,retireLeave=false,entryPending=true,releaseAccess=()=>{};
@@ -120,7 +120,7 @@ function showNextEvent(){
 }
 async function accept(next){
   if(closed)return;
-  if(next.status==='cancelled'&&next.reason==='solo'){closed=true;cancelPresentation();location.replace('./matgo.html?v=20261204-makgo-name1&open='+Date.now());return;}
+  if(next.status==='cancelled'&&next.reason==='solo'){closed=true;cancelPresentation();location.replace('./matgo.html?v=20261205-adult-year1&open='+Date.now());return;}
   if(room&&room.id===next.id&&next.version<room.version)return;
   const previous=room,changed=room?.id!==next.id||room?.round!==next.round;
   if(!changed&&next.version===room.version&&JSON.stringify(next.gold)===JSON.stringify(room.gold)){clockOffset=(next.serverTime||Date.now())-Date.now();tick();return;}

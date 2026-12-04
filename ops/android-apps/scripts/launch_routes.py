@@ -60,4 +60,6 @@ def direct_entry(app, original):
             {"src": route["icons"] + "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
         ],
     })
+    if app == "pajang":
+        web_manifest["description"] = "질문과 대화로 인연을 만나는 오쭈다 파장. 한국시간 기준 만 19세가 되는 해의 1월 1일부터 이용할 수 있어요."
     return strings, web_manifest

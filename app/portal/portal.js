@@ -364,7 +364,9 @@
     submit.hidden = false;
     $('guest-browse').hidden = mode !== 'login';
     const guestDestination = pendingDestination || entryDestination || returnQueryDestination || 'world';
-    const ageStatement = `만 ${signupMinimumAge()}세 이상입니다.`;
+    const yearRule = signupMinimumAge() === 19;
+    const ageStatement = yearRule ? '올해 만 19세가 되거나 그보다 나이가 많습니다.' : `만 ${signupMinimumAge()}세 이상입니다.`;
+    const pajangAgeNotice = '파장은 한국 시간으로 만 19세가 되는 해의 1월 1일부터 이용할 수 있어요.';
     let ageText = $('age-check-text');
     if (!ageText) {
       // An older cached entrance has plain label text. Keep its native input.
@@ -416,11 +418,11 @@
     $('password-confirm-label').textContent = isReset ? '새 비밀번호 확인' : '비밀번호 확인';
     password.autocomplete = isSignup || isReset ? 'new-password' : 'current-password';
     $('auth-title').textContent = isForgot ? '비밀번호 찾기' : isReset ? '새 비밀번호 설정' : isNickname ? '닉네임 정하기' : '오쭈다 ' + entrySpace.name;
-    $('auth-intro').textContent = isSignup ? (guardianService() ? '생년월일을 입력해 가입 방법을 확인해 주세요.' : guestDestination === 'pajang' ? '만 19세 이상 회원만 파장을 이용할 수 있어요.' : '오쭈다 계정 하나로 함께해요.')
+    $('auth-intro').textContent = isSignup ? (guardianService() ? '생년월일을 입력해 가입 방법을 확인해 주세요.' : guestDestination === 'pajang' ? pajangAgeNotice : '오쭈다 계정 하나로 함께해요.')
       : isForgot ? '등록된 이메일·전화번호·생년월일·성별을 모두 입력해 주세요.'
         : isReset ? '새 비밀번호를 입력하고, 확인 칸에 한 번 더 입력해 주세요.'
           : isNickname ? '공원에서 사용할 닉네임을 정해 주세요.'
-          : guestDestination === 'pajang' ? '만 19세 이상 회원만 이용할 수 있어요.' : '오쭈다 계정으로 함께해요.';
+          : guestDestination === 'pajang' ? pajangAgeNotice : '오쭈다 계정으로 함께해요.';
     submit.firstChild.textContent = isSignup ? '회원가입 ' : isForgot ? '회원정보 확인 ' : isReset ? '확인 ' : isNickname ? '공원 시작하기 ' : '로그인 ';
     feedback.textContent = notice;
     if ((isSignup || isForgot) && !window.OjjudaIdentity?.fields) feedback.textContent = '회원정보 입력 화면을 불러오지 못했어요. 다시 시도해 주세요.';
@@ -844,7 +846,8 @@
         return;
       }
       if (!guardianCode && !$('age-check').checked) {
-        feedback.textContent = `만 ${signupMinimumAge()}세 이상인지 확인해 주세요.`;
+        feedback.textContent = signupMinimumAge() === 19
+          ? '올해 만 19세가 되거나 그보다 나이가 많은지 확인해 주세요.' : `만 ${signupMinimumAge()}세 이상인지 확인해 주세요.`;
         $('age-check').focus();
         return;
       }

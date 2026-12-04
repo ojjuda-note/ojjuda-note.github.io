@@ -10,7 +10,7 @@ const root=path.join(__dirname,'..');
   context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
   await context.exposeBinding('onlineFixture',async(_,kind,body)=>{
    if(kind==='user')return{data:{user:{id:actor}}};
-   if(kind==='identity')return{data:{age,locked:true}};
+   if(kind==='identity')return{data:{age,adult_eligible:age>=19,locked:true}};
    if(kind==='arcade')return f.roomRpc(actor,body);
    const data=await f.call(actor,body);if(data.room)last.set(actor,data.room);if(data.error)failures.push({actor,body,error:data.error});return{data};
   });

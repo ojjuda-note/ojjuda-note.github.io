@@ -26,15 +26,15 @@
    if(client)access.configure(client);
    const member=await access.check();
    if(attempt!==generation||!authorized())return;
-   if(!owner||member.userId!==owner)throw Error('포토땅따먹기는 로그인한 만 19세 이상 회원만 이용할 수 있어요.');
+   if(!owner||member.userId!==owner)throw Error('포토땅따먹기는 로그인한 성인 회원만 이용할 수 있어요.');
    previousFocus=document.activeElement;bridge.client=client;bridge.nick=nick;
    overlay=document.createElement('section');overlay.id='photo-ttang-overlay';
-   overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','포토땅따먹기 · 만 19세 이상');
+   overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','포토땅따먹기 · 성인 회원 전용');
    overlay.style.cssText='position:fixed;inset:0;z-index:99999;height:100dvh;display:flex;flex-direction:column;background:#1c1730;padding-top:env(safe-area-inset-top,0px)';
    const bar=document.createElement('header');bar.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 12px;flex:none;background:#1c1730;color:#fff;font-size:12px';
    const title=document.createElement('span');title.textContent='포토땅따먹기 · 솔로 · 19+';
    const done=document.createElement('button');done.type='button';done.className='arcade-return';done.textContent='← 오쭈다 오락실';done.onclick=close;
-   frame=document.createElement('iframe');frame.title='포토땅따먹기';frame.src='/games/photo-ttang.html?v=20261204-agit-menu2';frame.allow='vibrate; web-share; clipboard-write';frame.style.cssText='width:100%;flex:1;min-height:0;border:0';
+   frame=document.createElement('iframe');frame.title='포토땅따먹기';frame.src='/games/photo-ttang.html?v=20261205-adult-year1';frame.allow='vibrate; web-share; clipboard-write';frame.style.cssText='width:100%;flex:1;min-height:0;border:0';
    const rank=document.createElement('button');rank.type='button';rank.disabled=true;rank.textContent='이번 달 완료 사진 수로 순위 집계';rank.style.cssText='font:inherit;color:inherit;background:none;border:0';
    rankDispose=window.OjjudaPhotoRanking?.bind({frame,client,owner,authorized:()=>authorized()&&access.allowed(),status:rank});
    bar.append(done,title,rank);overlay.append(bar,frame);document.body.append(overlay);document.body.classList.add('gaming','photo-ttang-open');done.focus();

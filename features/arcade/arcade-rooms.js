@@ -13,7 +13,7 @@
     room_unavailable: '이미 닫혔거나 참여할 수 없는 방이에요.', room_in_progress: '참여 중인 방이 있어요. 내 방의 새 게임을 누르거나 대기를 취소해 주세요.',
     match_in_progress: '진행 중인 막고를 먼저 마무리해 주세요.', room_rate_limit: '방을 너무 빠르게 만들었어요. 잠시 후 다시 시도해 주세요.',
     room_already_started: '상대가 참여해 대전이 시작됐어요. 나가려면 내 방의 새 게임을 눌러 주세요.',
-    adult_required: '이 게임은 생년월일을 등록한 만 19세 이상 회원만 이용할 수 있어요.',
+    adult_required: '이 게임은 생년월일을 등록한 성인 회원만 이용할 수 있어요.',
     gold_empty: '막고 골드를 먼저 충전해 주세요.', not_room_owner: '방장만 대기를 취소할 수 있어요.'
   };
   function message(error) {

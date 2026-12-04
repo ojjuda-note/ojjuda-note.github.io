@@ -1,4 +1,4 @@
-/* Matgo uses the immutable member birth date and Korea-time age from the server.
+/* Matgo uses the immutable member birth date and adult eligibility from the server.
  * This is a registered-birth-date restriction, not identity-provider verification.
  */
 (function (root) {
@@ -18,10 +18,11 @@
   let client = null, subscription = null, pending = null, revision = 0;
   let memberAge = null, memberId = null, authUserId = null, checkedAt = 0;
   const listeners = new Set();
+  const eligibilityNotice = '한국시간으로 만 19세가 되는 해의 1월 1일부터 이용할 수 있어요.';
   const messages = {
-    login: '막고는 로그인한 만 19세 이상 회원만 이용할 수 있어요.',
+    login: '막고는 로그인한 성인 회원만 이용할 수 있어요.',
     identity: '내 정보에서 생년월일을 등록한 뒤 다시 입장해 주세요.',
-    underage: '막고는 만 19세 생일부터 이용할 수 있어요.',
+    underage: eligibilityNotice,
     unavailable: '나이를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.'
   };
   function reject(code) {
@@ -92,13 +93,14 @@
         if (result.error) throw reject('unavailable');
         if (!result.data) throw reject('identity');
         if (result.data.locked !== true || !Number.isInteger(result.data.age) || result.data.age < 0 || result.data.age > 150) throw reject('unavailable');
-        if (result.data.age < 19) throw reject('underage');
+        if (typeof result.data.adult_eligible !== 'boolean') throw reject('unavailable');
+        if (!result.data.adult_eligible) throw reject('underage');
         if (attempt !== revision) throw reject('login');
         memberId = userId;
         memberAge = result.data.age;
         root.document?.documentElement?.setAttribute('data-ojjuda-adult','true');
         checkedAt = Date.now();
-        return { userId, age: memberAge };
+        return { userId, age: memberAge, adultEligible: true };
       } catch (error) {
         const code = Object.hasOwn(messages, error?.code) ? error.code : 'unavailable';
         // A response for an old account must not revoke a newer account's result.
@@ -115,7 +117,8 @@
     return check();
   }
   root.OjjudaMatgoAccess = Object.freeze({
-    configure, check, refresh, allowed, visible: (minimumAge = 19) => !!memberId && memberAge >= minimumAge, getClient,
+    configure, check, refresh, allowed, eligibilityNotice, getClient,
+    visible: (minimumAge = 19) => !!memberId && (minimumAge === 19 || memberAge >= minimumAge),
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); }
   });
 })(window);

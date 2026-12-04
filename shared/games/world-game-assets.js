@@ -1,31 +1,31 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261205-party-drums1'
+ const revision='20261205-adult-year1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
   onecard:'2.8.5',
-  croc:'1.10.0',
-  liar:'1.12.0',
-  king:'1.17.0',
-  minority:'1.16.0',
-  mission:'1.12.0',
-  bottle:'1.10.0',
-  bomb:'1.12.0',
-  stopwatch:'1.10.0',
-  truth:'1.18.0',
-  initial:'1.11.0',
-  fingers:'1.15.0',
-  imagevote:'1.15.0',
-  secretcount:'1.7.0',
-  updown:'1.10.0',
-  partyroulette:'1.11.0',
-  drinking:'1.31.0',
-  shapematch:'1.8.0',
+  croc:'1.10.1',
+  liar:'1.12.1',
+  king:'1.17.1',
+  minority:'1.16.1',
+  mission:'1.12.1',
+  bottle:'1.10.1',
+  bomb:'1.12.1',
+  stopwatch:'1.10.1',
+  truth:'1.18.1',
+  initial:'1.11.1',
+  fingers:'1.15.1',
+  imagevote:'1.15.1',
+  secretcount:'1.7.1',
+  updown:'1.10.1',
+  partyroulette:'1.11.1',
+  drinking:'1.31.1',
+  shapematch:'1.8.1',
   tarot:'1.12.4',
   saju:'2.17.4',
-  group:'1.2.3',
+  group:'1.2.4',
   chacha_rush:'1.5.3',
   byeolcheonji:'1.0.5',
   festival:'1.6.17',
@@ -41,7 +41,7 @@
   yut:'1.22.3',
   tour:'1.10.2',
   ttang:'1.11.2',
-  photo_ttang:'1.10.3',
+  photo_ttang:'1.10.4',
   mole:'1.14.1',
   runner:'3.8.4',
   stacker:'1.10.4',
@@ -51,7 +51,7 @@
   janggi:'1.21.3',
   chess:'1.9.4',
   billiards:'1.9.4',
-  matgo:'1.11.2'
+  matgo:'1.11.3'
  });
  const moleRanking='/games/mole/ranking.js?v=20261117-arcade-score-repair1';
  const controls=['/shared/games/game-controls.css?v=20261109-unified-multiplayer-ui2','/shared/games/game-controls.js?v=20261106-source-folders1'];
@@ -78,7 +78,7 @@
   tour:[session,'/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/ojjuda-tour/world-tour-game.js?v=20261204-agit-menu2'],
   spot:['/shared/games/puzzle-record-queue.js?v=20261201-one-am-rankings1','/games/spot-difference/world-spot-game.css?v=20261106-source-folders1','/games/spot-difference/world-spot-game.js?v=20261204-agit-menu2'],
   ttang:['/games/ttang/ttang-bridge.js?v=20261204-agit-menu2'],
-  photo_ttang:['/shared/games/puzzle-record-queue.js?v=20261201-one-am-rankings1','/games/photo-ttang/photo-ttang-access.js?v=20261204-makgo-name1','/games/photo-ttang/photo-ttang-ranking.js?v=20261117-arcade-score-repair1','/games/photo-ttang/photo-ttang-bridge.js?v=20261204-agit-menu2'],
+  photo_ttang:['/shared/games/puzzle-record-queue.js?v=20261201-one-am-rankings1','/games/photo-ttang/photo-ttang-access.js?v=20261204-makgo-name1','/games/photo-ttang/photo-ttang-ranking.js?v=20261117-arcade-score-repair1','/games/photo-ttang/photo-ttang-bridge.js?v=20261205-adult-year1'],
   mole:[moleRanking,...controls,'/games/mole/mole-game.css?v=20261108-mole-grids1','/games/mole/mole-game.js?v=20261129-mole-motion1'],
   runner:[...controls,'/games/runner/runner-game.css?v=20261110-runner-seahorse-v3-1','/games/runner/runner-game.js?v=20261127-ensemble1'],
   breakout:[...controls,'/games/breakout/breakout-game.css?v=20261106-source-folders1','/games/breakout/breakout-game.js?v=20261129-guest-trial1'],

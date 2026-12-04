@@ -11,7 +11,7 @@
   const messages = {
     login:'오쭈다에 로그인한 뒤 이 창에서 다시 확인해 주세요.',
     identity:'내 정보에서 생년월일을 등록한 뒤 다시 확인해 주세요.',
-    underage:'만 19세부터 이용할 수 있어요.',
+    underage:window.OjjudaMatgoAccess?.eligibilityNotice || '성인 회원만 이용할 수 있어요.',
     unavailable:'회원 정보를 확인할 수 없어요. 연결 상태를 확인한 뒤 다시 시도해 주세요.'
   };
   let setup, lastNonce, version = 0, approved = false, member;
@@ -49,7 +49,7 @@
       if (!setup) setup = prepare().catch(err => { setup = null; throw err; });
       const identity = await (await setup).check();
       if (current !== version) return;
-      if (!navigator.onLine || !identity?.userId || !Number.isInteger(identity.age) || identity.age < 19) throw Error('unavailable');
+      if (!navigator.onLine || !identity?.userId || identity.adultEligible !== true) throw Error('unavailable');
       if (member && member !== identity.userId) {
         member = identity.userId;
         invalidate('unavailable');return;

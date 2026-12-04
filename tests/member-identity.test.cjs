@@ -21,6 +21,15 @@ assert.equal(identity.ageAt('2000-02-29', '2025-02-28'), 24);
 assert.equal(identity.ageAt('2000-02-29', '2025-03-01'), 25);
 assert.equal(identity.todayKorea(new Date('2026-09-28T14:59:59Z')), '2026-09-28');
 assert.equal(identity.todayKorea(new Date('2026-09-28T15:00:00Z')), today);
+// Keep exact ages for profiles and junior enrollment; only the adult gate changes.
+const adultSignup = (birth, iso) => identity.parseBirth(birth, '3', identity.todayKorea(new Date(iso)), true, 19);
+assert.equal(adultSignup('071231','2026-12-05T00:00:00Z').age, 18);
+assert.throws(() => adultSignup('081231','2026-12-31T14:59:59.999Z'), /만 19세/);
+assert.equal(adultSignup('081231','2026-12-31T15:00:00Z').age, 18);
+assert.throws(() => adultSignup('091231','2027-12-31T14:59:59.999Z'), /1월 1일/);
+assert.equal(adultSignup('091231','2027-12-31T15:00:00Z').age, 18);
+assert.equal(adultSignup('080229','2027-01-04T15:00:00Z').age, 18);
+assert.throws(() => identity.parseBirth('131231', '3', '2027-01-05', true, 14), /만 14세/);
 assert.equal(identity.normalizePhone('+82 10-1234-5678'), '01012345678');
 for (const value of ['010123', 'abc01012345678', '010123456789', '+8201012345678']) assert.throws(() => identity.normalizePhone(value));
 let onInput;
@@ -31,7 +40,7 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../shared/auth/signup-id
   Date:class extends Date {constructor(...args){super(...(args.length?args:['2026-09-29T03:00:00Z']));}},Intl
 });
 const refresh = () => onInput({target:{type:'text',closest:()=>group}});
-refresh(); assert.equal(fields.result.dataset.invalid,'true'); assert.match(fields.result.textContent,/만 19세/);
+refresh(); assert.equal(fields.result.dataset.invalid,'false'); assert.match(fields.result.textContent,/만 18세/);
 fields.birth.value='070929';refresh();assert.equal(fields.result.dataset.invalid,'false');assert.match(fields.result.textContent,/만 19세/);
 group.dataset.pajangSignup='false';fields.birth.value='120929';refresh();assert.equal(fields.result.dataset.invalid,'false');
 fields.birth.value='120930';refresh();assert.equal(fields.result.dataset.invalid,'true');assert.match(fields.result.textContent,/만 14세/);

@@ -272,6 +272,6 @@ export function PickDaySlide({station,day,active,onPeople,onProfile,onBalanceSig
     </div>:null}
     {page?.next!=null?<button type="button" className="secondary history-more" disabled={pending||moreBusy}
       onClick={()=>loadMore.current()}>더 보기<I n="chevron" s={16}/></button>:null}
-    <p className="balance-foot">만 19세 이상 파장 회원만 볼 수 있어요. 지난 질문은 최근 1년까지 남아 있어요.</p>
+    <p className="balance-foot">파장 회원만 볼 수 있어요. 지난 질문은 최근 1년까지 남아 있어요.</p>
   </section>;
 }
