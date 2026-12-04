@@ -126,3 +126,5 @@ header.doori-space-header { grid-template-columns: 60px minmax(0, 1fr) 44px; gap
   .doori-room-hero.has-cover { gap: 10px; }
   .doori-next-event { gap: 14px; }
 }
+#dooriCalendarListHeading { scroll-margin-top: calc(80px + env(safe-area-inset-top)); }
+#dooriCalendarScope { width: auto; max-width: 50%; min-height: 44px; margin: 0; padding: 6px 10px; font: inherit; font-size: 13px; }

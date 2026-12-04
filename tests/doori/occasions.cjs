@@ -160,15 +160,17 @@ test('home, header and calendar show read-only occasions without state, storage,
     assert.equal(h.$('.doori-next-event strong').textContent, String(Number(h.today.slice(8))));
     assert.equal(h.$('.doori-event-copy strong').textContent,'우리 100일');
     h.$('#right').click();
-    const rows=h.$('#dooriUpcomingEvents').querySelectorAll('.doori-auto-event');assert.equal(rows.length,3);
-    assert.equal(h.$('#dooriUpcomingEvents [data-action="editEvent"],#dooriUpcomingEvents [data-action="delEvent"],#dooriUpcomingEvents [data-action="completeEvent"],#dooriUpcomingEvents [data-action="calendarExport"]'),null);
+    assert.equal(h.run('current'),'calendar');assert(h.$('#sheet').hidden);
+    assert.equal(h.$('#dooriCalendarScope').value,'upcoming');
+    const rows=h.$('#dooriCalendarList').querySelectorAll('.doori-auto-event');assert.equal(rows.length,3);
+    assert.equal(h.$('#dooriCalendarList [data-action="editEvent"],#dooriCalendarList [data-action="delEvent"],#dooriCalendarList [data-action="completeEvent"],#dooriCalendarList [data-action="calendarExport"]'),null);
     const date=rows[0].dataset.id;rows[0].click();await base.flush();
-    assert.equal(h.run('current'),'calendar');assert.equal(h.run('selected'),date);assert.equal(h.run('selectedOnly'),true);
+    assert.equal(h.run('current'),'calendar');assert.equal(h.run('selected'),date);assert.equal(h.$('#dooriCalendarScope').value,'day');
     assert.equal(h.$('.calendar [aria-pressed="true"]').dataset.id,date);
     assert(h.$('#page .doori-auto-event'));assert.deepEqual(h.stored(),baseline);
     assert.equal(h.deviceCalls.length,devices);
     assert(!h.requests.some(request=>['save','delete','heart','send','notify'].includes(request.action)));
-    assert.equal(h.run('v4Upcoming().length'),0,'the existing authored-event alert source excludes automatic occasions');h.assertNoErrors();
+    assert.equal(h.run('upcomingByDate().length'),0,'the existing authored-event alert source excludes automatic occasions');h.assertNoErrors();
   } finally {h.close();}
 });
 
@@ -180,12 +182,34 @@ test('authored upcoming and annual repeats keep priority while the calendar also
     await h.signed();await h.select(base.room.id);
     const authored=plain(h.run('upcoming()'));assert.equal(authored.length,1);assert.equal(authored[0].title,'직접 만든 약속');assert.equal(authored[0].date,h.today);
     assert.equal(h.$('#page').querySelectorAll('.doori-next-event').length,1);assert.equal(h.$('.doori-next-event.is-automatic'),null);
-    h.run("setPage('calendar');selectedOnly=true;render()");await base.flush();
+    h.run("setPage('calendar');calendarScope='day';render()");await base.flush();
     const entries=[...h.$('#page').querySelectorAll('.entry .grow b')].map(element=>element.textContent);
     assert.equal(entries[0],'직접 만든 약속');assert(entries.includes('우리 100일'));
     const writtenBefore=h.run('JSON.stringify(state.events)');
     h.$('[data-action="viewEvent"]').click();assert(h.$('#sheetbody [data-action="editEvent"]'));assert(h.$('#sheetbody [data-action="calendarExport"]'));
     assert.equal(h.run('JSON.stringify(state.events)'),writtenBefore);h.assertNoErrors();
+  } finally {h.close();}
+});
+
+test('authored previews open their exact date and room controls share one settings page', async()=>{
+  const h=await fixture();
+  try {
+    const future=addDays(h.today,50);
+    h.records(base.room.id,[...settings(h.today),eventRecord({title:'함께 걷기',date:future,category:'약속',done:false})]);
+    await h.signed();await h.select(base.room.id);
+    const baseline=h.stored();
+    h.$('.doori-next-event').click();
+    assert.equal(h.run('current'),'calendar');assert.equal(h.$('#dooriCalendarScope').value,'day');
+    assert.equal(h.$('.calendar [aria-pressed="true"]').dataset.id,future);
+    assert.match(h.$('#dooriCalendarList').textContent,/함께 걷기/);
+    h.$('#nav [data-page="more"]').click();
+    for(const action of ['profile','privateRelation','unpair'])assert.equal(h.w.document.querySelectorAll('#page [data-action="'+action+'"]').length,1);
+    assert.equal(h.$('#page [data-action="manageSpace"],#page [data-action="datePlanner"],#page [data-action="cycleRecords"]'),null);
+    assert(h.$('details.doori-space-danger [data-action="unpair"]'));
+    h.$('#nav [data-page="home"]').click();h.$('[data-action="upcomingCalendar"]').click();
+    assert(h.$('#sheet').hidden);assert.equal(h.$('#dooriCalendarScope').value,'upcoming');
+    h.$('#dooriCalendarList [data-action="viewEvent"]').click();assert.match(h.$('#sheetbody').textContent,/함께 걷기/);
+    assert.deepEqual(h.stored(),baseline);h.assertNoErrors();
   } finally {h.close();}
 });
 
