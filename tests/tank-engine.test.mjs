@@ -427,10 +427,10 @@ for(const direction of [-1,1]){
  assert.throws(()=>createEngine(blocked).begin({...cmd,defense:'reflect'}),/defense_unavailable/);
  blocked.tanks[0].defense='reflect';
  assert.throws(()=>createEngine(blocked).begin({...cmd,defense:'deflect'}),/defense_unavailable/);
- for(const hp of [100,10,9,1,0]){
+ for(const hp of [100,20,19,10,9,1,0]){
   const test=structuredClone(sample);test.tanks[0].hp=hp;
   const e=createEngine(test),nuke={...cmd,weapon:8};
-  if(hp===1||hp===9){assert.equal(e.begin(nuke),5);assert.equal(e.view().shots.length,1);}
+  if([1,9,10,19].includes(hp)){assert.equal(e.begin(nuke),5);assert.equal(e.view().shots.length,1);}
   else assert.throws(()=>e.begin(nuke),/nuclear_locked/);
  }
 }

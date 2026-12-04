@@ -220,7 +220,7 @@ const wait=async fn=>{for(let i=0;i<600;i++){if(await fn())return;await new Prom
   guards()[1].click();assert.equal(a.TankView.input().defense,'reflect');
   get(a,'wpn').click();guards()[1].click();assert.equal(a.TankView.input().defense,undefined);
   get(a,'wpn').click();const guardTank=a.eval('tanks[turn]'),originalHp=guardTank.hp;
-  for(const [hp,unlocked] of [[10,false],[9,true],[1,true]]){
+  for(const [hp,unlocked] of [[20,false],[19,true],[10,true],[9,true],[1,true]]){
    guardTank.hp=hp;get(a,'pClose').click();get(a,'wpn').click();
    assert.equal(!!get(a,'wgrid').querySelector('[data-weapon="8"]'),unlocked);
   }
@@ -391,6 +391,39 @@ const wait=async fn=>{for(let i=0;i<600;i++){if(await fn())return;await new Prom
   assert.equal(packUI.TankView.input().angle,43);assert.equal(packUI.TankView.input().power,62);
   get(packUI,'wpn').click();assert.equal(weaponCard(packUI,8),null);
   assert.equal(get(packUI,'energyPack').disabled,true);assert.match(get(packUI,'energyHint').textContent,/사용 완료/);
+  // Both seats replay the same paid nuclear shot from its muzzle before it starts moving.
+  const gunner=ids[10],observer=ids[11];
+  let chargeRoom=(await f.create(gunner,2)).room;
+  chargeRoom=(await f.join(observer,chargeRoom)).room;
+  chargeRoom=(await f.start(gunner,chargeRoom)).room;
+  await f.db.query("update ojjuda_tank_internal.rooms set state=jsonb_set(state,'{tanks,0,hp}','19') where id=$1",[chargeRoom.id]);
+  const firing=await client(gunner,true),chargeObserverUI=await client(observer,true);
+  await wait(()=>firing.TankOnline.canAim());firing.TankOnline.tick();
+  const sounds=new Map();
+  for(const ui of [firing,chargeObserverUI]){
+   sounds.set(ui,[]);ui.TankView.sound=name=>sounds.get(ui).push(name);
+  }
+  get(firing,'wpn').click();weaponCard(firing,8).click();firing.eval('setAngle(133);setPower(55)');
+  get(firing,'fire').click();get(firing,'fire').click();
+  await wait(()=>firing.eval('state')==='charge');
+  chargeObserverUI.dispatchEvent(new chargeObserverUI.Event('online'));
+  await wait(()=>chargeObserverUI.eval('state')==='charge');
+  for(const ui of [firing,chargeObserverUI]){
+   assert.equal(ui.TankOnline.canAim(),false);
+   assert.match(get(ui,'netTurn').textContent,/기 모으는 중/);
+   ui.eval('draw()');
+   const radius=ui.radialGradients.at(-1)[5];
+   for(let i=0;i<59;i++)ui.TankOnline.tick();
+   ui.eval('draw()');
+   assert.ok(ui.radialGradients.at(-1)[5]>radius,'the glow grows towards release');
+   assert.equal(ui.eval('shots.length'),0);assert.equal(ui.eval('tankRenderEngine.view().frame'),0);
+   assert.deepEqual(sounds.get(ui),[]);
+   ui.TankOnline.tick();
+   assert.deepEqual(sounds.get(ui),['fire']);assert.match(get(ui,'netTurn').textContent,/핵탄 비행 중/);
+   assert.equal(ui.eval('shots.length===1&&shots[0].x===tip(tanks[turn]).x&&shots[0].y===tip(tanks[turn]).y'),true);
+   ui.TankOnline.tick();assert.equal(ui.eval('tankRenderEngine.view().frame'),1);
+  }
+  assert.equal(firing.TankOnline.balance(),95);assert.equal(chargeObserverUI.TankOnline.balance(),100);
   // A resumed legacy selection falls back without spending any coins.
   const returning=ids[7];
   let previous=(await f.call(returning,{action:'create',request_id:require('node:crypto').randomUUID(),options:{mode:'local',capacity:2,title:'이어하기'}})).room;

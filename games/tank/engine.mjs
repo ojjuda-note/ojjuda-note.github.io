@@ -21,7 +21,7 @@ export const WEAPONS=[
 export const PLAYABLE_WEAPONS=Object.freeze([0,6]);
 export const NUCLEAR=8;
 export const ENERGY_PACK=Object.freeze({price:2,amount:25});
-export const canUseNuclear=(hp)=>Number.isFinite(hp)&&hp>0&&hp<10;
+export const canUseNuclear=(hp)=>Number.isFinite(hp)&&hp>0&&hp<20;
 export const DEFENSE_ITEMS=Object.freeze({
  deflect:{name:'편향장',desc:'가까이 날아오는 적 포탄 한 발의 방향을 위쪽으로 꺾어요.',color:'#78eada'},
  reflect:{name:'반사 장갑',desc:'탱크에 직접 맞은 적 포탄 한 발을 되튕겨요.',color:'#9ab9ff'},
