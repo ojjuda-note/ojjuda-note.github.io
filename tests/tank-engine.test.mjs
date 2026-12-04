@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {newGame as createMatch,TANK_MODELS,createEngine,advance,WEAPONS,windAt,WIND_MAX,TANK_SCALE} from '../games/tank/engine.mjs';
+import {newGame as createMatch,TANK_MODELS,createEngine,advance,WEAPONS,windAt,WIND_MAX,TANK_SCALE,roundFor} from '../games/tank/engine.mjs';
 // Keep the historic physics fixtures on the recorded classic rules.
 const newGame=(names,id,seed,time=0)=>createMatch(names,id,seed,time,null);
 for(const field of ['desert','beach','city']){
@@ -26,15 +26,17 @@ for(const [model,profile] of Object.entries(TANK_MODELS)){
  }
 }
 {
- const game=createMatch(['A','B'],'lock',19);
+ const game=createMatch(['A','B'],'lock',19,0,'city',['thunder','needle']);
  const e=createEngine(game);e.begin({type:'fire',model:'thunder',weapon:6,angle:55,power:40,moves:[]});assert.equal(e.view().tanks[0].model,'thunder');
+ assert.equal(game.tanks[1].model,'needle');
+ assert.throws(()=>createEngine(game).begin({type:'fire',model:'bastion',weapon:6,angle:50,power:20,moves:[]}),/invalid_move/);
  game.tanks[0].lastAng=40;
  const alternate=game.tanks[0].model==='needle'?'bastion':'needle';
  assert.throws(()=>createEngine(game).begin({type:'fire',model:alternate,weapon:0,angle:55,power:40,moves:[]}),/invalid_move/);
 }
 // Measure actual impact positions on a flat map, before terrain deformation.
 {
- const game=createMatch(['A','B'],'range',77,0,'beach');
+ const game=createMatch(['A','B'],'range',77,0,'beach',['bastion','needle']);
  game.wind=0;game.terrain.fill(150);
  function landing({power,model,side=1,weapon=0,seed=77,classic=false,accuracy=2}){
   const g={...game,rangeAccuracy:accuracy,weatherSeed:seed,tanks:game.tanks.map(t=>({...t}))};
@@ -73,6 +75,25 @@ for(const [model,profile] of Object.entries(TANK_MODELS)){
  assert.equal(advance(priorRules,0,command).state.rangeAccuracy,1);
  const older={...game};delete older.rangeAccuracy;
  assert.equal(advance(older,0,command).state.rangeAccuracy,undefined);
+}
+{
+ const game=createMatch(['A','B'],'shield',23,0,'desert',['bastion','needle']);game.terrain.fill(150);game.wind=0;
+ game.tanks.forEach((t,i)=>Object.assign(t,{x:200+900*i,y:300}));
+ const shot={type:'fire',weapon:6,angle:20,power:45,moves:[]},guard=advance(game,0,shot).state;
+ assert.equal(guard.tanks[0].shield,12);assert.equal(createEngine(guard).snapshot().tanks[0].shield,12);
+ const hit=createEngine(guard);hit.begin({...shot,weapon:0});
+ const v=hit.view(),target=v.tanks[0];Object.assign(v.shots[0],{x:target.x,y:target.y-6*v.TS,vx:0,vy:0});hit.step();
+ assert.equal(target.shield,0);assert.equal(target.hp,94,'12 points absorb the armored 18-point hit');
+ const expire=createEngine(guard);for(let i=0;i<3&&expire.view().turn!==0;i++)expire.skip();
+ assert.equal(expire.view().tanks[0].shield,undefined);
+ const expected={needle:'집중탄',bastion:'방벽탄',thunder:'파쇄탄'};
+ for(const [model,name] of Object.entries(expected)){
+  game.tanks[0].model=model;const e=createEngine(game);assert.equal(e.begin(shot),1);
+  assert.equal(e.view().shots[0].w.name,name);assert.equal(roundFor(6,model,1).name,name);
+  assert.equal(roundFor(6,model,undefined).name,'굴착탄');
+ }
+ const focus=roundFor(6,'needle',1),breach=roundFor(6,'thunder',1);
+ assert.equal(focus.spreadFactor,1/3);assert.equal(breach.r/WEAPONS[0].r,1.5);assert.equal(breach.craterScaleY,2);
 }
 function harmlessTurn(game){
  const t=game.tanks[game.turn];
