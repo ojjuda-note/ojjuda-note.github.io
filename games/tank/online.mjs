@@ -1,15 +1,17 @@
-import {createEngine,WEAPONS,PLAYABLE_WEAPONS,TANK_MODELS,roundFor,DEFENSE_ITEMS,canUseNuclear,NUCLEAR,ENERGY_PACK} from './engine.mjs?v=20261204-tank-energy1';
+import {createEngine,WEAPONS,PLAYABLE_WEAPONS,TANK_MODELS,roundFor,DEFENSE_ITEMS,canUseNuclear,NUCLEAR,ENERGY_PACK} from './engine.mjs?v=20261204-tank-charge1';
 const $=id=>document.getElementById(id),view=window.TankView;
 const pending=new Map(),origin=location.origin;
 let ready=false,available=false,current=null,engine=null,busy=false,uncertain=false,animation=false,moves=[],timer=0,polling=false,offset=0,coins=0,noticeTimer=0,epoch=0,selectedMode='solo',cpuTimer=0,cpuVersion='';
 let restoreCheck=true,resumeOnEntry=false,eliminationRoom=null,eliminationPopup=null;
 const SOLO_SPEEDS=[1,2,4,8];
+const NUCLEAR_CHARGE_FRAMES=60;
+let chargeFrames=0;
 let soloSpeed=1;
 try{const saved=Number(localStorage.getItem('ojjuda.tank.solo.speed'));if(SOLO_SPEEDS.includes(saved))soloSpeed=saved;}catch{}
 const playbackSpeed=()=>current?.mode==='solo'?soloSpeed:1;
 const messages={invalid_move:'선택한 전차의 일반탄 또는 전용탄을 골라 주세요.',not_signed_in:'오쭈다에 로그인한 뒤 이용해 주세요.',banned:'지금은 대전방을 이용할 수 없어요.',room_in_progress:'참여 중인 방을 먼저 마무리해 주세요.',room_rate_limit:'잠시 후 방을 다시 만들어 주세요.',room_full:'방 인원이 꽉 찼어요.',room_not_found:'방 번호를 확인해 주세요.',room_unavailable:'이미 닫힌 방이에요.',room_already_started:'이미 전투가 시작됐어요.',not_room_owner:'방장만 시작할 수 있어요.',need_players:'두 명 이상 모이면 시작할 수 있어요.',state_conflict:'다른 기기에서 진행됐어요. 최신 화면으로 맞추고 있어요.',not_your_turn:'내 차례에 발사해 주세요.',coins:'쭈가 부족해요. 무료 기본탄을 선택할 수 있어요.',wallet_unavailable:'쭈 잔액을 확인하지 못했어요.',already_eliminated:'이미 탈락해 관전 중이에요.',unavailable:'연결이 원활하지 않아요. 다시 연결하고 있어요.'};
 messages.energy_full='에너지가 이미 가득 찼어요.';messages.repair_used='이번 차례에는 이미 회복했어요.';
-messages.nuclear_locked='핵탄은 내 에너지가 1~9일 때만 쓸 수 있어요.';messages.defense_unavailable='이미 사용했거나 장착 중인 방어 아이템이 있어요.';
+messages.nuclear_locked='핵탄은 내 에너지가 1~19%일 때만 쓸 수 있어요.';messages.defense_unavailable='이미 사용했거나 장착 중인 방어 아이템이 있어요.';
 messages.choose_models='참가자 모두가 전차를 고르면 시작할 수 있어요.';messages.model_locked='전투가 시작되어 전차가 고정됐어요.';
 messages.admin_preview='관리자 체험 중에는 탱크게임을 시작할 수 없어요. 관리자 체험을 끈 뒤 다시 들어와 주세요.';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -104,6 +106,7 @@ function lobby(){
  }
 }
 function flightLabel(){
+ if(chargeFrames)return '핵탄 기 모으는 중';
  if(engine?.view().quake)return '지진 · 지형 붕괴 중';
  const weapon=roundFor(current?.event?.command?.weapon,current?.game?.tanks[current?.event?.actor]?.model,current?.game?.loadout);
  if(weapon?.kind==='steelrain'){
@@ -156,13 +159,22 @@ function accept(result,animate=true){
  if(next&&current?.id===next.id&&next.version<current.version)return;
  if(next){offset=next.serverTime-Date.now();selectedMode=next.mode||'online';}
  if(next&&current?.id===next.id&&next.version===current.version){current=next;render();return;}
- const prior=current;current=next;moves=[];uncertain=false;view.resetInput();
+ const prior=current;current=next;moves=[];uncertain=false;chargeFrames=0;view.resetInput();
  if(!next?.game){resumeOnEntry=false;engine=null;animation=false;view.resetHistory();render();return;}
  const replay=animate&&!resumeOnEntry&&!document.hidden&&!animation&&prior?.id===next.id&&prior.game&&next.event?.type==='fire'&&next.event.fromVersion===prior.version&&next.game.shotNo>prior.game.shotNo;
  if(prior?.id!==next.id)view.resetHistory();
- if(replay){engine=createEngine(prior.game);engine.begin(next.event.command);animation=true;view.sound('fire');view.notify(roundFor(next.event.command.weapon,next.game.tanks[next.event.actor]?.model,next.game.loadout).name+' 발사');}
+ if(replay){
+  engine=createEngine(prior.game);engine.begin(next.event.command);animation=true;
+  if(next.event.command.weapon===NUCLEAR&&engine.view().shots.length)chargeFrames=NUCLEAR_CHARGE_FRAMES;
+  else announceLaunch();
+ }
  else{engine=createEngine(next.game);animation=false;}
  view.use(engine,canAim());render();
+}
+function announceLaunch(){
+ const {command,actor}=current.event;
+ view.sound('fire');
+ view.notify(roundFor(command.weapon,current.game.tanks[actor]?.model,current.game.loadout).name+' 발사');
 }
 async function list(revision){
  const result=await request({action:'list'});if(revision!==epoch||current||selectedMode!=='online')return;
@@ -228,13 +240,17 @@ async function repair(){
  notify('에너지 +'+current.event.amount+' · 현재 '+tank.hp+'%');
 }
 window.TankOnline={repair,energyPack:ENERGY_PACK,models:TANK_MODELS,round:(id,model)=>roundFor(id,model,current?.game?.loadout),defenses:DEFENSE_ITEMS,
+ get chargeProgress(){return chargeFrames?1-chargeFrames/NUCLEAR_CHARGE_FRAMES:null;},
  get playableWeapons(){
   const state=engine?.view();
   return state?.equipment===1&&canUseNuclear(state.tanks[state.turn]?.hp)?[...PLAYABLE_WEAPONS,NUCLEAR]:PLAYABLE_WEAPONS;
  },hasGame:()=>!!engine,seat:playerSeat,canAim,balance:()=>coins,fire,
  tick(){
   if(!engine||resumeOnEntry)return;
-  if(animation){
+  if(chargeFrames){
+   // Hold the replay at the muzzle for one second, even at a faster solo speed.
+   if(--chargeFrames===0)announceLaunch();
+  }else if(animation){
    for(let i=0;i<playbackSpeed()&&animation;i++){
     engine.step();
     if(!['fly','settle'].includes(engine.view().state)){
@@ -319,7 +335,7 @@ addEventListener('message',e=>{
 });
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){clearTimeout(timer);view.resetInput();queueComputer();return;}
- if(animation&&current?.game){animation=false;engine=createEngine(current.game);view.use(engine,false);}
+ if(animation&&current?.game){animation=false;chargeFrames=0;engine=createEngine(current.game);view.use(engine,false);}
  uncertain=true;void refresh();
 });
 addEventListener('online',()=>void refresh());
