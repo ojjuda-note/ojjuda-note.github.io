@@ -12,3 +12,4 @@
 .restaurant-guide-header .agit-home-link img{display:block;width:24px;height:24px}
 .restaurant-guide-header .agit-home-link strong{font-weight:600}
 .restaurant-guide-header .agit-home-link:focus-visible{outline:2px solid #5d7352;outline-offset:1px}
+.restaurant-guide-dialog > .restaurant-guide-header[hidden] { display: none; }

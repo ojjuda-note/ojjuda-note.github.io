@@ -159,32 +159,14 @@ svg { display: block; flex-shrink: 0; }
 .nearby-button[aria-pressed=true] { background: var(--light); border-color: var(--green); }
 body.map-is-expanded { overflow: hidden; }
 .map-panel.is-expanded { position: fixed; inset: 0; width: 100%; height: 100dvh !important; z-index: 9999; border: 0; border-radius: 0 !important; }
-.map-panel.is-expanded #map { flex: 1 1 auto; min-height: 0; height: auto !important; }
 .map-panel.is-expanded .nearby-button { top: calc(12px + env(safe-area-inset-top)); }
 .map-panel.is-expanded .map-expand { top: calc(64px + env(safe-area-inset-top)); }
-.map-panel.is-expanded .leaflet-top { top: env(safe-area-inset-top); }
-.map-pagination { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; flex-shrink: 0; min-height: 52px; padding: 4px 8px; border-top: 1px solid var(--line); background: var(--paper); }
-.map-pagination button { min-height: 44px; padding: 8px 9px; border-radius: 4px; color: var(--green); font-size: 12px; font-weight: 500; white-space: nowrap; }
-.map-pagination span { color: var(--muted); text-align: center; font-size: 11px; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .map-panel.is-expanded .map-pagination { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
 .map-loading { display: flex; align-items: center; justify-content: center; height: 100%; padding: 30px; color: var(--muted); font-size: 13px; text-align: center; }
 .map-message { position: relative; z-index: 450; display: flex; align-items: center; flex: none; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--paper); color: var(--muted); font-size: 12px; line-height: 1.6; }
 .map-message span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .map-message button { flex: none; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; color: var(--green); font-size: 12px; white-space: nowrap; }
 .leaflet-container { font-family: inherit !important; }
-.leaflet-control-zoom { margin-top: 12px !important; margin-right: 12px !important; border: 1px solid #b8c0ae !important; border-radius: 5px !important; overflow: hidden; box-shadow: none !important; }
-.leaflet-control-zoom a { width: 44px !important; height: 44px !important; line-height: 44px !important; background: var(--paper) !important; color: var(--green) !important; font-size: 22px !important; }
-.leaflet-control-zoom a:focus-visible { outline-offset: -3px; }
-.leaflet-control-attribution { padding: 3px 6px !important; color: var(--muted) !important; background: rgb(248 247 244 / 94%) !important; font-size: 10px !important; }
-.leaflet-control-attribution a { color: var(--green) !important; }
-.restaurant-pin, .user-pin { border: 0; background: transparent; }
-.restaurant-pin .pin-core { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--paper); border-radius: 50% 50% 50% 5px; color: #fff; background: var(--green); transform: rotate(-45deg); }
-.restaurant-pin .pin-core span { font-size: 11px; font-weight: 600; transform: rotate(45deg); }
-.restaurant-pin.is-recommendation .pin-core { background: #52694b; }
-.restaurant-pin.is-selected .pin-core { background: #272a26; scale: 1.15; }
-.restaurant-pin:focus-visible { outline: none; }
-.restaurant-pin:focus-visible .pin-core { outline: 3px solid #aab996; outline-offset: 2px; }
-.user-pin span { display: block; width: 18px; height: 18px; border: 3px solid #fff; border-radius: 50%; background: #37697b; outline: 5px solid rgb(55 105 123 / 18%); }
 .leaflet-tooltip { padding: 8px 11px !important; border-color: var(--line) !important; border-radius: 4px !important; color: var(--ink) !important; background: var(--paper) !important; box-shadow: none !important; font-size: 12px !important; }
 
 .page-footer { padding: 20px 1px 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
@@ -291,7 +273,6 @@ body.map-is-expanded { overflow: hidden; }
   .card-name { font-size: 18px; }.card-kicker { margin-bottom: 7px; }.card-menu { margin-bottom: 8px; }
   .list-section-title { padding-inline: 16px; }
   .map-message { gap: 8px; font-size: 11px; }
-  .map-pagination { padding-inline: 6px; }.map-pagination button { padding-inline: 7px; font-size: 11px; }
   .page-footer { padding-top: 18px; font-size: 11px; }
   .detail-dialog { width: calc(100% - 24px); max-height: 94dvh; }
   .detail-cover { padding: 24px 20px 22px; }.detail-title-row h2 { font-size: 25px; }

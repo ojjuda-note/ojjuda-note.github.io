@@ -9,15 +9,19 @@
   <meta property="og:title" content="오쭈다 데이트코스">
   <link rel="canonical" href="https://ojjuda.kr/date/">
   <link rel="icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/shared/brand/outing-map-pins.css?v=20261204-outing-map1">
+  <script src="/shared/brand/outing-map-pins.js?v=20261204-outing-map1" defer></script>
+  <script src="/shared/brand/outing-map.js?v=20261204-outing-map1" defer></script>
   <script src="/shared/location/outing-position.js?v=20261204-outing-ui2" defer></script>
   <script src="/shared/brand/outing-data-sources.js?v=20261204-catalog1" defer></script>
-  <script src="/shared/brand/doori-outings.js?v=20261204-agit-menu2" defer></script>
-  <link rel="stylesheet" href="/features/date-guide/style.css?v=20261204-agit-menu2">
-  <script src="/features/date-guide/model.js?v=1.4" defer></script>
+  <script src="/shared/brand/doori-outings.js?v=20261204-outing-map1" defer></script>
+  <link rel="stylesheet" href="/features/date-guide/style.css?v=20261204-outing-map1">
+  <script src="/features/date-guide/model.js?v=20261204-outing-map1" defer></script>
   <script src="/features/date-guide/location.js?v=20261204-outing-ui2" defer></script>
-  <script src="/features/date-guide/app.js?v=20261204-agit-menu2" defer></script>
-  <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-outing-ui2">
+  <script src="/features/date-guide/app.js?v=20261204-outing-map1" defer></script>
+  <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-outing-map1">
   <script src="/shared/brand/outing-search.js?v=20261204-outing-ui2" defer></script>
+  <link rel="stylesheet" href="/shared/brand/outing-map.css?v=20261204-outing-map1">
 </head>
 <body class="doori-outing-page outing-directory">
   <a class="skip-link" href="#explore">장소 목록으로 이동</a>
@@ -66,20 +70,16 @@
       <p class="save-notice" id="save-notice" hidden>저장한 곳은 이 브라우저에 보관돼요.</p>
       <div class="results-toolbar"><div><h2 id="result-count" aria-live="polite" tabindex="-1">장소를 찾고 있어요</h2><p class="page-summary" id="page-summary"></p></div><div class="view-switch" role="group" aria-label="보기 방식"><button id="map-view" type="button" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 4 4-1 6 2 4-1v12l-4 1-6-2-4 1V4Zm4-1v12m6-10v12"></path></svg>지도</button><button id="list-view" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10M3 5h.01M3 10h.01M3 15h.01"></path></svg>목록</button></div></div>
       <div class="load-error" id="load-error" role="alert" hidden><p id="load-error-text"></p><button id="retry" type="button">다시 불러오기</button></div>
-      <div class="results-layout map-layout" id="results-layout" data-view="map">
-        <section class="map-panel" id="map-panel" aria-label="데이트 장소 지도"><div class="map-canvas" id="places-map"><p class="loading">지도를 준비하고 있어요…</p></div><p class="map-note" id="map-note">공식 자료에 좌표가 있는 장소를 표시해요.</p></section>
-        <section class="results-panel" aria-label="검색된 데이트 장소">
-          <div class="list-toolbar"><strong id="list-label">가까운 곳을 찾고 있어요</strong><label class="sort-wrap"><span class="sr-only">정렬</span><select id="sort"><option value="distance">가까운순</option><option value="balanced">골고루 보기</option><option value="recent">최근 확인순</option><option value="name">이름순</option></select></label></div>
-          <div class="cards" id="results" aria-busy="true"><p class="loading">데이트 장소를 준비하고 있어요…</p></div>
+      <div class="results-layout map-layout outing-workspace" id="results-layout" data-view="map">
+        <section class="map-panel" id="map-panel" aria-label="데이트 장소 지도"><div class="map-canvas" id="places-map"><p class="loading">지도를 준비하고 있어요…</p></div><p class="outing-map-coverage" id="map-note">공식 자료에 좌표가 있는 장소를 표시해요.</p></section>
+        <section id="outing-list-panel" class="results-panel outing-results" hidden aria-label="검색된 데이트 장소">
+          <div class="list-toolbar outing-sort"><strong id="list-label">가까운 곳을 찾고 있어요</strong><label class="sort-wrap"><span class="sr-only">정렬</span><select id="sort"><option value="distance">가까운순</option><option value="balanced">골고루 보기</option><option value="recent">최근 확인순</option><option value="name">이름순</option></select></label></div>
+          <div class="cards outing-cards" id="results" aria-busy="true"><p class="loading">데이트 장소를 준비하고 있어요…</p></div>
           <div class="empty-state" id="empty" hidden><h3 id="empty-title">조건에 맞는 곳이 아직 없어요</h3><p id="empty-copy">다른 지역이나 종류로 찾아보세요. 새로운 곳을 차근차근 모으고 있어요.</p><button type="button" id="empty-reset">전체 장소 보기</button></div>
-          <nav class="pagination" id="pagination" aria-label="데이트 장소 페이지" hidden><button id="page-prev" type="button" aria-label="이전 30곳" disabled>← 이전</button><span id="page-status" role="status">1 / 1 페이지</span><button id="page-next" type="button" aria-label="다음 30곳">다음 →</button></nav>
+          <nav class="pagination outing-pages" id="pagination" aria-label="데이트 장소 페이지" hidden><button id="page-prev" type="button" aria-label="이전 페이지" disabled>이전</button><span id="page-status" role="status">1 / 1</span><button id="page-next" type="button" aria-label="다음 페이지">다음</button></nav>
         </section>
       </div>
-      <footer class="site-footer">
-        <div class="data-note"><span>매일 공식 안내를 점검합니다</span><span class="freshness" id="freshness">장소 정보를 불러오고 있어요</span></div>
-        <details><summary>데이트코스 자료 안내</summary><p>카페·공원·관광명소·드라이브와 동물원·놀이공원·아쿠아리움 등 함께 가기 좋은 곳을 모아요. 운영시간과 이용 조건은 방문 전 공식 안내를 확인해 주세요. 사진별 출처와 이용 조건을 표시하며, 저장한 곳은 현재 브라우저에 보관돼요.</p></details>
-        <nav aria-label="함께 둘러보기"><a href="/world.html?game=restaurants" data-outing-destination="restaurants" target="_top">인증맛집</a><a href="/games/festival-schedule/index.html" data-outing-destination="festivals" target="_top">축제일정</a><a href="/doori/" target="_top">오쭈다 같이</a></nav>
-      </footer>
+      <footer class="outing-data"><details><summary>자료 안내</summary><p>카페·공원·관광명소·드라이브와 동물원·놀이공원·아쿠아리움 등 함께 가기 좋은 곳을 모아요. 운영시간과 이용 조건은 방문 전 공식 안내를 확인해 주세요. 사진별 출처와 이용 조건을 표시하며, 저장한 곳은 현재 브라우저에 보관돼요.</p><div class="data-note"><span>매일 공식 안내를 점검합니다</span><span class="freshness" id="freshness">장소 정보를 불러오고 있어요</span></div><nav aria-label="함께 둘러보기"><a href="/world.html?game=restaurants" data-outing-destination="restaurants" target="_top">인증맛집</a><a href="/games/festival-schedule/index.html" data-outing-destination="festivals" target="_top">축제일정</a><a href="/doori/" target="_top">오쭈다 같이</a></nav></details></footer>
   </main>
   <dialog class="detail-dialog" id="detail" aria-labelledby="detail-title"><div id="detail-content"></div></dialog>
   <dialog class="photo-viewer" id="photo-viewer" aria-labelledby="photo-title"><header class="photo-viewer-header"><h2 id="photo-title">장소 사진</h2><button type="button" data-photo-close aria-label="사진 크게 보기 닫기">닫기 ×</button></header><div id="photo-content"></div></dialog>

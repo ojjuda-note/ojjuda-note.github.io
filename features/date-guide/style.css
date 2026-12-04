@@ -191,10 +191,10 @@ main.wrap { padding-top:18px; padding-bottom:max(18px,env(safe-area-inset-bottom
 .date-marker { display:grid!important; place-items:center; width:34px!important; height:34px!important; border:2px solid #ffffff!important; border-radius:50%; background:var(--category-ink,var(--green)); color:#ffffff; box-shadow:none; font-size:13px; font-weight:600; }
 .date-marker>svg { width:19px; height:19px; }
 .leaflet-container { font-family:inherit!important; }
-.leaflet-control-zoom { border:1px solid #dedfd8!important; border-radius:8px!important; overflow:hidden; box-shadow:none; }
-.leaflet-control-zoom a { width:34px!important; height:34px!important; line-height:34px!important; color:#424e3f!important; background:#ffffff!important; font-size:21px!important; }
-.leaflet-control-attribution { padding:3px 6px!important; background:#ffffffed!important; color:#424e3f!important; font-size:10px!important; }
-.leaflet-control-attribution a { color:#424e3f!important; }
+.detail-map .leaflet-control-zoom { border:1px solid #dedfd8!important; border-radius:8px!important; overflow:hidden; box-shadow:none; }
+.detail-map .leaflet-control-zoom a { width:34px!important; height:34px!important; line-height:34px!important; color:#424e3f!important; background:#ffffff!important; font-size:21px!important; }
+.detail-map .leaflet-control-attribution { padding:3px 6px!important; background:#ffffffed!important; color:#424e3f!important; font-size:10px!important; }
+.detail-map .leaflet-control-attribution a { color:#424e3f!important; }
 .leaflet-popup-content a { display:block; margin-top:6px; color:var(--green); font-size:13px; }
 .date-pin-choices { display:grid; gap:2px; max-height:min(200px,35vh); overflow-y:auto; }
 .date-pin-choices strong { padding:4px 8px; color:var(--ink); }
@@ -355,8 +355,8 @@ main.wrap { padding-top:18px; padding-bottom:max(18px,env(safe-area-inset-bottom
   .loading,.empty-state { min-height:190px; padding:28px 18px; }
   .empty-state h3 { font-size:15px; }
   .empty-state p { font-size:13px; }
-  .leaflet-control-zoom a { width:32px!important; height:32px!important; line-height:32px!important; }
-  .leaflet-control-attribution { font-size:9px!important; }
+  .detail-map .leaflet-control-zoom a { width:32px!important; height:32px!important; line-height:32px!important; }
+  .detail-map .leaflet-control-attribution { font-size:9px!important; }
   .site-footer { gap:6px 12px; padding-top:11px; font-size:11px; }
   .site-footer p,.freshness,.site-footer nav { font-size:11px; }
   .detail-dialog { width:calc(100% - 20px); max-height:93dvh; border-radius:8px; }

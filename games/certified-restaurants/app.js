@@ -16,8 +16,8 @@
   const LOCATION_CHOICE_KEY = 'ojjuda-certified-restaurants-location-v1';
   const VIEW_KEY = 'ojjuda-certified-restaurants-view-v1';
   const LOCATION_MAX_AGE_MS = 300000;
-  const LIST_PAGE_SIZE = 50, MAP_PAGE_SIZE = 50;
-  const MAP_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  const LIST_PAGE_SIZE = 24;
+  let listPage = 0, previousListFilters;
   const entryParams = new URLSearchParams(location.search);
   const embedded = entryParams.get('embedded') === '1' && window.parent !== window;
   const fromTogether = entryParams.get('from') === 'together' || entryParams.get('source') === 'doori';
@@ -49,9 +49,12 @@
   const mobile = window.matchMedia('(max-width: 760px)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const initialSort = ['distance', 'name', 'recent', ...(memberRatings ? ['popular'] : [])].includes(entryParams.get('sort')) ? entryParams.get('sort') : '';
-  const state = { restaurants: [], certified: [], recommended: [], collections: [], visible: [], renderedCount: 0, mapPage: 0, category: '', guide: entryParams.get('guide') === 'broadcast' ? 'broadcast' : '', region: '', query: '', savedOnly: false, saved: new Set(), selected: '', position: null, view: 'map', sort: initialSort || 'distance', sortChosen: !!initialSort, sortBusy: false, sortError: false, loading: true, loadError: false };
-  let map = null, backgroundLayer = null, backgroundTimer = null, markers = new Map(), userMarker = null, searchTimer = null, storageWarned = false, loadController = null, locationRequest = 0;
+  const state = { restaurants: [], certified: [], recommended: [], collections: [], visible: [], renderedCount: 0, category: '', guide: entryParams.get('guide') === 'broadcast' ? 'broadcast' : '', region: '', query: '', savedOnly: false, saved: new Set(), selected: '', position: null, view: 'map', sort: initialSort || 'distance', sortChosen: !!initialSort, sortBusy: false, sortError: false, loading: true, loadError: false };
+  let map = null, backgroundLayer = null, placePins = null, userMarker = null, searchTimer = null, storageWarned = false, loadController = null, locationRequest = 0;
   let locationExpiryTimer = null, locationPermission = null;
+  const mapControls = window.OjjudaOutingMap.controls({
+    canvas:$('map'), getMap:()=>map, locate:()=>requestLocation(true,true,true), retry:()=>map ? backgroundLayer.show(true) : ensureMap() && syncMap(true)
+  });
   const bookmarkSvg = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 3h10v14l-5-3-5 3V3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 
   function el(tag, className, text) {
@@ -174,7 +177,7 @@
   }
   function sourceDate(value) { return /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(value || '') ? value : ''; }
   function dateLabel(value) { return validDate(value) ? value.replaceAll('-', '.') : '미표기'; }
-  function hasCoordinates(item) { return typeof item.lat === 'number' && typeof item.lng === 'number' && Number.isFinite(item.lat) && Number.isFinite(item.lng) && Math.abs(item.lat) <= 90 && Math.abs(item.lng) <= 180; }
+  function hasCoordinates(item) { return window.OjjudaOutingPins.hasPoint(item); }
   function normalizeBroadcasts(value) {
     if (!Array.isArray(value)) return [];
     return value.filter(row => row && text(row.program) && safeHttps(row.sourceUrl)).map(row => ({
@@ -271,6 +274,7 @@
   }
   function saveButton(item, detail = false) {
     const button = el('button', 'save-button' + (detail ? ' detail-save' : ''));
+    if (!detail) button.classList.add('outing-card-save');
     button.type = 'button'; button.innerHTML = bookmarkSvg; button.dataset.saveId = item.id;
     button.addEventListener('click', event => { event.stopPropagation(); toggleSaved(item.id); });
     updateSaveButton(button, item);
@@ -330,6 +334,7 @@
     if (state.sort === 'recent' && state.visible.some(item => !item.sourceRegisteredAt)) description = '등록일 미확인은 뒤에 표시해요.';
     $('sort-description').textContent = description;
     $('sort-description').hidden = !description;
+    $('sort-description').classList.toggle('sr-only', !state.sortBusy && !state.sortError);
     $('sort-description').classList.toggle('is-error', state.sortError);
     $('retry-sort').hidden = !state.sortError;
     $('cards').setAttribute('aria-busy', String(state.sortBusy));
@@ -343,18 +348,15 @@
   }
   function updateResultCount() {
     if (state.loading || state.loadError) return;
-    const total = state.visible.length, located = state.visible.filter(hasCoordinates).length;
-    const mapped = state.visible.filter(item => markers.has(item.id)).length;
+    const total = state.visible.length;
+    const mapped = Number($('map').dataset.mappedTotal || 0);
     const shown = el('span', 'result-shown sr-only', '현재 ' + state.renderedCount + '곳 표시');
     shown.hidden = state.view !== 'list';
     $('result-count').dataset.total = String(total);
-    $('result-count').replaceChildren(document.createTextNode('등록 '), el('strong', '', String(total)), document.createTextNode('곳'), shown);
-    const coverage = state.view === 'map'
-      ? '지도 표시 ' + mapped + (located > mapped ? ' / ' + located : '') + '곳'
-      : '지도 가능 ' + located + '곳';
-    $('result-coverage').textContent = coverage + (total > located ? ' · 위치 확인 중 ' + (total - located) + '곳' : '');
-    $('result-coverage').title = state.view === 'map' ? '위치 확인 ' + located + '곳 중 지도 ' + mapped + '곳 표시' : '위치가 확인되어 지도에 표시할 수 있는 식당 ' + located + '곳';
-    $('result-coverage').hidden = false;
+    $('result-count').replaceChildren(document.createTextNode((state.savedOnly ? '저장한 맛집' : (state.region || '전국') + ' 인증맛집') + ' '), el('strong', '', total.toLocaleString('ko-KR')), shown);
+    const coverage = $('result-coverage');
+    coverage.hidden = state.view !== 'map';
+    if (!coverage.hidden) window.OjjudaOutingPins.coverage(coverage, mapped, total, () => $('show-list').click());
   }
   function renderSearchMatch() {
     const preview = $('search-match');
@@ -376,28 +378,32 @@
     list.hidden = state.visible.length < 2;
     if (!list.hidden) list.textContent = '전체 ' + state.visible.length + '곳 목록 보기';
   }
-  function renderCards(append = false) {
+  function renderCards() {
     const container = $('cards');
-    if (!append) { container.replaceChildren(); state.renderedCount = 0; }
-    $('load-more').hidden = true;
+    container.replaceChildren();
+    state.renderedCount = 0;
+    const pageCount = Math.ceil(state.visible.length / LIST_PAGE_SIZE);
+    listPage = Math.min(listPage, Math.max(0, pageCount - 1));
+    $('list-pages').hidden = state.view !== 'list' || pageCount <= 1;
+    if (state.view !== 'list') { updateResultCount(); return; }
     if (!state.visible.length) {
       const empty = el('div', 'empty-state'); empty.append(el('div', 'empty-symbol', '⌕'), el('h2', '', state.savedOnly ? '저장한 맛집이 없어요' : '조건에 맞는 맛집이 없어요'), el('p', '', state.savedOnly ? '가게의 책갈피를 눌러 모아보세요.' : '다른 음식 종류나 지역으로 찾아보세요.'));
       const reset = el('button', '', '필터 초기화'); reset.type = 'button'; reset.addEventListener('click', resetFilters); empty.append(reset); container.append(empty); updateResultCount(); return;
     }
     const fragment = document.createDocumentFragment();
-    const start = state.renderedCount, end = Math.min(start + LIST_PAGE_SIZE, state.visible.length);
+    const start = listPage * LIST_PAGE_SIZE, end = Math.min(start + LIST_PAGE_SIZE, state.visible.length);
     const firstUnknown = state.sort === 'distance' && state.position ? state.visible.findIndex(item => !hasCoordinates(item)) : -1;
     const firstUndated = state.sort === 'recent' ? state.visible.findIndex(item => !item.sourceRegisteredAt) : -1;
     state.visible.slice(start, end).forEach((item, offset) => {
       if (start + offset === firstUnknown) fragment.append(el('h2', 'list-section-title', '거리 정보 없는 식당 · 전국 목록'));
       if (start + offset === firstUndated) fragment.append(el('h2', 'list-section-title', '자료 등록일 미확인'));
-      const card = el('article', 'restaurant-card'); card.dataset.restaurantId = item.id; card.dataset.cuisine = item.category; card.dataset.kind = item.ratingKind; card.classList.toggle('is-selected', state.selected === item.id);
-      const main = el('button', 'card-main'); main.type = 'button'; main.setAttribute('aria-label', item.name + ' 상세 정보');
-      const kicker = el('p', 'card-kicker'); kicker.append(el('span', 'card-category', item.category), el('span', '', [item.region, item.district].filter(Boolean).join(' · ')));
+      const card = el('article', 'restaurant-card outing-card'); card.dataset.restaurantId = item.id; card.dataset.cuisine = item.category; card.dataset.kind = item.ratingKind; card.classList.toggle('is-selected', state.selected === item.id);
+      const main = el('button', 'card-main outing-card-main'); main.type = 'button'; main.setAttribute('aria-label', item.name + ' 상세 정보');
+      const kicker = el('p', 'card-kicker outing-card-meta'); kicker.append(el('span', 'card-category', item.category), el('span', '', [item.region, item.district].filter(Boolean).join(' · ')));
       const distance = distanceKm(item); if (distance !== null) kicker.append(el('span', 'distance', '직선 ' + distanceLabel(distance)));
       else if (state.position) kicker.append(el('span', 'distance-unknown', '거리 미확인'));
-      main.append(kicker, el('h2', 'card-name', item.name));
-      if (item.menu.length) main.append(el('p', 'card-menu', item.menu.slice(0, 2).join(' · ')));
+      main.append(kicker, el('h2', 'card-name outing-card-name', item.name));
+      if (item.menu.length) main.append(el('p', 'card-menu outing-card-info', item.menu.slice(0, 2).join(' · ')));
       if (state.sort === 'recent' && item.sourceRegisteredAt) main.append(el('p', 'card-registered', (item.recommendationId ? '추천 등록 ' : '자료 등록 ') + dateLabel(item.sourceRegisteredAt)));
       const badges = el('div', 'guide-badges'); item.guides.forEach(g => badges.append(badge(g, false)));
       appendBroadcastBadges(badges, item.broadcasts);
@@ -407,9 +413,10 @@
       main.addEventListener('click', () => selectRestaurant(item.id, true)); card.append(main, saveButton(item)); fragment.append(card);
     });
     container.append(fragment);
-    state.renderedCount = end;
-    $('load-more').hidden = end >= state.visible.length;
-    $('load-more').textContent = '더 보기 · ' + end + ' / ' + state.visible.length + '곳';
+    state.renderedCount = end - start;
+    $('list-previous').disabled = listPage === 0;
+    $('load-more').disabled = listPage + 1 >= pageCount;
+    $('list-page-number').textContent = (listPage + 1) + ' / ' + pageCount;
     updateResultCount();
     void loadCardRatings(state.visible.slice(start, end));
   }
@@ -433,112 +440,41 @@
   }
   function render(fit = true) {
     if (state.loading || state.loadError) return;
-    if (fit) state.mapPage = 0;
+    const listFilters = JSON.stringify([state.region,state.category,state.guide,state.query,state.savedOnly,state.sort]);
+    if (listFilters !== previousListFilters) { listPage = 0; previousListFilters = listFilters; }
     state.visible = filteredRestaurants();
     const request = ++sortRequest;
     state.sortBusy = state.sort === 'popular' && memberRatings && state.visible.some(item => !ratingCache.has(item.id));
     state.sortError = false;
     if (state.selected && !state.visible.some(item => item.id === state.selected)) state.selected = '';
     const locatedCount = state.visible.filter(hasCoordinates).length;
-    if (state.position) setLocationStatus(locatedCount ? state.sort === 'distance' ? '가까운 순 · 거리 미확인 식당은 뒤에 표시' : '내 위치와의 직선거리를 함께 표시해요.' : '이 조건의 식당은 거리 정보가 없어 맛집 목록으로 표시해요.', false, true);
-    if (mobile.matches && !state.visible.some(hasCoordinates)) setView('list');
+    if (state.position) setLocationStatus(locatedCount ? state.sort === 'distance' ? '가까운 순 · 거리 미확인 식당은 뒤에 표시' : '내 위치와의 직선거리를 함께 표시해요.' : '이 조건의 식당은 위치가 확인되지 않았어요. 목록에서 주소를 확인해 주세요.', false, true);
     syncPressed(); renderSearchMatch(); renderCollections(); renderCards(); syncMap(fit);
     if (state.sortBusy) void finishPopularitySort(request, [...state.visible], fit);
   }
-  function pinIcon(number, selected, recommended = false) {
-    return window.L.divIcon({ className: 'restaurant-pin' + (recommended ? ' is-recommendation' : '') + (selected ? ' is-selected' : ''), html: '<div class="pin-core"><span>' + String(number) + '</span></div>', iconSize: [30, 37], iconAnchor: [15, 34], tooltipAnchor: [0, -30] });
-  }
   function mapIsVisible() { return state.view === 'map'; }
-  function showMapMessage(message, retry = true) { $('map-message-text').textContent = message; $('map-message').hidden = false; $('retry-map').hidden = !retry; }
-  function startMapBackgroundTimer() {
-    clearTimeout(backgroundTimer);
-    backgroundTimer = setTimeout(() => {
-      if (mapIsVisible() && backgroundLayer && map.hasLayer(backgroundLayer)) showMapMessage('지도 연결이 지연되고 있어요.');
-    }, 18000);
-  }
-  function loadMapBackground(retry = false) {
-    if (backgroundLayer) {
-      if (!map.hasLayer(backgroundLayer)) { startMapBackgroundTimer(); backgroundLayer.addTo(map); }
-      else if (retry) { startMapBackgroundTimer(); backgroundLayer.redraw(); }
-      return;
-    }
-    const activeTiles = new Set(), failedTiles = new Set();
-    const forgetTile = ({ tile }) => {
-      activeTiles.delete(tile);
-      if (failedTiles.delete(tile) && !failedTiles.size) $('map-message').hidden = true;
-    };
-    const layer = window.L.tileLayer(MAP_TILE_URL, {
-      maxZoom: 19, noWrap: true, keepBuffer: 1,
-      updateWhenIdle: true, updateWhenZooming: false,
-      referrerPolicy: 'strict-origin-when-cross-origin',
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
-    });
-    backgroundLayer = layer;
-    startMapBackgroundTimer();
-    layer.on({
-      loading: startMapBackgroundTimer,
-      tileloadstart({ tile }) { activeTiles.add(tile); },
-      tileload({ tile }) { failedTiles.delete(tile); },
-      tileerror({ tile }) { if (activeTiles.has(tile)) failedTiles.add(tile); },
-      tileunload: forgetTile,
-      tileabort: forgetTile,
-      load() {
-        clearTimeout(backgroundTimer);
-        if (failedTiles.size) showMapMessage('지도 일부를 불러오지 못했어요.');
-        else $('map-message').hidden = true;
-      },
-      remove() { clearTimeout(backgroundTimer); activeTiles.clear(); failedTiles.clear(); }
-    }).addTo(map);
-  }
   function ensureMap() {
     if (map) return true;
     if (!mapIsVisible()) return false;
-    if (!window.L) { $('map').replaceChildren(el('div', 'map-loading', '가게 정보에서 네이버·카카오맵을 열 수 있어요.')); showMapMessage('지도를 불러오지 못했어요.'); return false; }
+    if (!window.L) { $('map').replaceChildren(el('div', 'map-loading', '가게 정보에서 네이버·카카오맵을 열 수 있어요.')); mapControls.message('지도를 불러오지 못했어요.'); return false; }
     $('map').replaceChildren();
-    map = window.L.map('map', { zoomControl: false, attributionControl: true, scrollWheelZoom: false, maxBounds: [[30, 120], [41, 136]], minZoom: 5, maxZoom: 19, preferCanvas: true }).setView([36.2, 127.8], 7);
-    window.L.control.zoom({ position: 'topright' }).addTo(map);
+    map = window.OjjudaOutingMap.create(window.L, 'map');
+    backgroundLayer = window.OjjudaOutingMap.background(window.L,map,mapControls.message);
     return true;
-  }
-  function currentMapPage() {
-    const allLocated = state.visible.filter(hasCoordinates);
-    state.mapPage = Math.max(0, Math.min(state.mapPage, Math.ceil(allLocated.length / MAP_PAGE_SIZE) - 1));
-    const start = state.mapPage * MAP_PAGE_SIZE, end = Math.min(start + MAP_PAGE_SIZE, allLocated.length);
-    return { allLocated, start, end, located: allLocated.slice(start, end) };
-  }
-  function changeMapPage(direction) {
-    if (state.loading || state.loadError || !mapIsVisible()) return;
-    const { allLocated } = currentMapPage();
-    const next = Math.max(0, Math.min(state.mapPage + direction, Math.ceil(allLocated.length / MAP_PAGE_SIZE) - 1));
-    if (next === state.mapPage) return;
-    state.mapPage = next;
-    state.selected = '';
-    document.querySelectorAll('[data-restaurant-id].is-selected').forEach(card => card.classList.remove('is-selected'));
-    syncMap(true);
   }
   function syncMap(fit) {
     if (!mapIsVisible()) return;
-    if (!ensureMap()) { $('map-pagination').hidden = true; updateResultCount(); return; }
-    const { allLocated, start, end, located } = currentMapPage();
-    $('map-pagination').hidden = allLocated.length <= MAP_PAGE_SIZE;
-    $('map-prev').disabled = start === 0;
-    $('map-next').disabled = end >= allLocated.length;
-    $('map-next').textContent = end < allLocated.length ? '더 보기 · ' + Math.min(MAP_PAGE_SIZE, allLocated.length - end) + '곳' : '마지막';
-    $('map-page-status').textContent = located.length ? (start + 1) + '–' + end + ' / ' + allLocated.length + '곳' : '0곳';
-    const ids = new Set(located.map(item => item.id));
-    markers.forEach((marker, id) => { if (!ids.has(id)) { marker.remove(); markers.delete(id); } });
-    located.forEach((item, index) => {
-      let marker = markers.get(item.id);
-      if (!marker) {
-        marker = window.L.marker([item.lat, item.lng], { icon: pinIcon(index + 1, state.selected === item.id, !!item.recommendationId), keyboard: true, title: item.name, alt: item.name });
-        const tooltip = el('div', '', item.name + (item.recommendationId ? ' · 회원 추천' : ''));
-        if (item.broadcasts.length) { const badges = el('div', 'guide-badges'); appendBroadcastBadges(badges, item.broadcasts); tooltip.append(badges); }
-        marker.bindTooltip(tooltip, { direction: 'top' });
-        marker.on('click', () => selectRestaurant(item.id, true)); marker.addTo(map); markers.set(item.id, marker);
-      } else { marker.setIcon(pinIcon(index + 1, state.selected === item.id, !!item.recommendationId)); marker.setLatLng([item.lat, item.lng]); }
-      marker.setZIndexOffset(state.selected === item.id ? 1000 : 0);
+    if (!ensureMap()) { updateResultCount(); return; }
+    const located = state.visible.filter(hasCoordinates);
+    if (!placePins) placePins = window.OjjudaOutingPins.create({
+      map, container:$('map'),
+      describe:item => ({id:item.id, title:item.name, lat:item.lat, lng:item.lng,
+        detail:[item.region, item.district, item.category, item.recommendationId ? '회원 추천' : item.broadcasts.map(row => '방송 · ' + row.program).join(', ')].filter(Boolean).join(' · ')}),
+      open:id => selectRestaurant(id, true)
     });
+    placePins.update(located, state.selected);
     if (state.position) {
-      if (!userMarker) userMarker = window.L.marker([state.position.lat, state.position.lng], { icon: window.L.divIcon({ className: 'user-pin', html: '<span></span>', iconSize: [18, 18], iconAnchor: [9, 9] }), title: '내 위치', alt: '내 위치' }).bindTooltip('내 위치').addTo(map);
+      if (!userMarker) userMarker = window.OjjudaOutingPins.locationMarker(map, state.position);
       else userMarker.setLatLng([state.position.lat, state.position.lng]);
     }
     updateResultCount();
@@ -546,21 +482,21 @@
       if (!mapIsVisible()) return;
       map.invalidateSize({ animate: false });
       if (fit) {
-        if (located.length === 1) map.setView([located[0].lat, located[0].lng], 16, { animate: false });
-        else if (located.length > 1) map.fitBounds(located.map(item => [item.lat, item.lng]), { paddingTopLeft: [35, 35], paddingBottomRight: [35, 35], maxZoom: 16, animate: false });
+        const filtered=state.region||state.query||state.savedOnly||state.category||state.guide;
+        if (filtered) {
+          const points=located.map(item=>[item.lat,item.lng]);
+          if (!window.OjjudaOutingMap.fitResults(map,points)) window.OjjudaOutingMap.fitNational(map);
+        } else if (state.position && state.sort==='distance') map.setView([state.position.lat,state.position.lng],10,{animate:false});
+        else window.OjjudaOutingMap.fitNational(map);
       }
-      loadMapBackground();
+      backgroundLayer.show();
     });
   }
   function selectRestaurant(id, openDetail) {
     const item = state.restaurants.find(r => r.id === id); if (!item) return;
     state.selected = id;
     document.querySelectorAll('[data-restaurant-id]').forEach(card => card.classList.toggle('is-selected', card.dataset.restaurantId === id));
-    const locatedIndex = state.visible.filter(hasCoordinates).findIndex(restaurant => restaurant.id === id);
-    if (locatedIndex >= 0) state.mapPage = Math.floor(locatedIndex / MAP_PAGE_SIZE);
     if (mapIsVisible() && hasCoordinates(item)) syncMap(false);
-    const { located } = currentMapPage();
-    located.forEach((restaurant, index) => { const marker = markers.get(restaurant.id); if (marker) { marker.setIcon(pinIcon(index + 1, restaurant.id === id, !!restaurant.recommendationId)); marker.setZIndexOffset(restaurant.id === id ? 1000 : 0); } });
     if (map && hasCoordinates(item) && mapIsVisible()) { map.setView([item.lat, item.lng], Math.max(map.getZoom(), 16), { animate: !reducedMotion.matches }); }
     if (openDetail) showDetail(item);
   }
@@ -656,25 +592,17 @@
     $('close-detail').focus({ preventScroll: true });
   }
   function setView(view, persist = false) {
+    const changed = state.view !== view;
     state.view = view; $('workspace').dataset.view = view;
+    $('results').hidden = view !== 'list';
+    if (changed && !state.loading && !state.loadError) renderCards();
     $('location-list').hidden = $('choose-region').hidden || view === 'list';
     renderSearchMatch();
-    if (view === 'list' && backgroundLayer) backgroundLayer.remove();
+    if (view === 'list') backgroundLayer?.hide();
     $('show-map').setAttribute('aria-pressed', String(view === 'map')); $('show-list').setAttribute('aria-pressed', String(view === 'list'));
     if (persist) { try { localStorage.setItem(VIEW_KEY, view); } catch {} }
     updateResultCount();
     if (view === 'map' && !state.loading && !state.loadError) syncMap(true);
-  }
-  function toggleMapExpansion() {
-    const expanded = $('map-panel').classList.toggle('is-expanded');
-    document.body.classList.toggle('map-is-expanded', expanded);
-    $('map-expand').setAttribute('aria-pressed', String(expanded));
-    $('map-expand').setAttribute('aria-label', expanded ? '지도 작게 보기' : '지도 크게 보기');
-    $('map-expand-label').textContent = expanded ? '지도 작게 보기' : '지도 크게 보기';
-    $('map-expand').querySelector('svg').innerHTML = expanded
-      ? '<path d="M4 4l12 12M16 4 4 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'
-      : '<path d="M7 2H2v5m11-5h5v5M2 13v5h5m11-5v5h-5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>';
-    requestAnimationFrame(() => { if (map) map.invalidateSize({ animate: false }); if (mapIsVisible()) syncMap(false); });
   }
   function resetFilters() {
     clearTimeout(searchTimer); state.category = ''; state.guide = ''; state.region = ''; state.query = ''; state.savedOnly = false; state.selected = '';
@@ -1068,7 +996,7 @@
     if (loadController) loadController.abort(); loadController = new AbortController();
     const controller = loadController; state.loading = true; state.loadError = false;
     const requestOptions = { signal: controller.signal, cache: revalidate ? 'no-cache' : 'default' };
-    $('load-more').hidden = true;
+    $('list-pages').hidden = true;
     $('result-count').textContent = '맛집을 불러오는 중…';
     $('result-coverage').hidden = true;
     const loading = el('div', 'loading-state'); loading.append(el('span', 'loading-ring'), el('p', '', '확인된 맛집을 불러오고 있어요.')); $('cards').replaceChildren(loading);
@@ -1081,7 +1009,7 @@
       combineRestaurantSources();
       const localCount = state.certified.filter(item => item.guides.some(g => g.provider === 'local-guide')).length;
       const blueCount = state.certified.filter(item => item.guides.some(g => g.provider === 'blue-ribbon')).length;
-      const mappedCount = state.certified.filter(item => typeof item.lat === 'number' && typeof item.lng === 'number' && Number.isFinite(item.lat) && Number.isFinite(item.lng)).length;
+      const mappedCount = state.certified.filter(hasCoordinates).length;
       const coverageNote = (catalog.coverageNote || '').replace(/블루리본 선정·공동선정·수록 이력 \d+곳/, '블루리본 선정·공동선정·수록 이력 ' + blueCount + '곳').replace(/지자체 지정·선정·공식 소개 \d+곳/, '지자체 지정·선정·공식 소개 ' + localCount + '곳').replace(/중복 제외 \d+곳/, '중복 제외 ' + state.certified.length + '곳').replace(/\d+곳은 지도에 표시할 수 있고/, mappedCount + '곳은 지도에 표시할 수 있고');
       $('coverage').textContent = text(coverageNote, 400) || '공식 출처로 확인한 일부 식당부터 제공합니다.';
       $('updated').textContent = catalog.updatedAt ? '자료 갱신 ' + dateLabel(catalog.updatedAt) : '';
@@ -1140,7 +1068,7 @@
       directLocationRequest = false;
     });
   }
-  function requestLocation(centerMap = false, interactive = true) {
+  function requestLocation(centerMap = false, interactive = true, centerOnly = false) {
     directLocationRequest = interactive;
     const shared = window.OjjudaOutingPosition;
     if (!navigator.geolocation && !shared?.hasContext()) { if (interactive) setLocationStatus('위치를 사용할 수 없어요.'); return; }
@@ -1167,12 +1095,12 @@
         if (settled || request !== locationRequest) return;
         if (locationPermission?.state === 'denied') { failed({ code: 1 }); return; }
         const point = { lat: position.coords?.latitude, lng: position.coords?.longitude, checkedAt: Number.isFinite(position.timestamp) ? position.timestamp : Date.now() };
-        if (!hasCoordinates(point) || !hasRecentPosition(point)) { failed({ code: 2 }); return; }
+        if (!Number.isFinite(point.lat) || Math.abs(point.lat) > 90 || !Number.isFinite(point.lng) || Math.abs(point.lng) > 180 || !hasRecentPosition(point)) { failed({ code: 2 }); return; }
         settled = true; directLocationRequest = false; clearTimeout(preparedTimer);
         state.position = point; saveLocationChoice('enabled'); setLocationStatus(''); finishLocationRequest();
         clearTimeout(locationExpiryTimer);
         locationExpiryTimer = setTimeout(() => clearPosition('위치를 확인한 지 5분이 지났어요. 내 위치를 눌러 다시 확인해 주세요.'), Math.max(1, LOCATION_MAX_AGE_MS - (Date.now() - point.checkedAt)));
-        if (!state.sortChosen) state.sort = 'distance';
+        if (!centerOnly && !state.sortChosen) state.sort = 'distance';
         render(true);
         if (centerMap && map && mapIsVisible()) requestAnimationFrame(() => { if (request === locationRequest && mapIsVisible()) map.setView([point.lat, point.lng], 14, { animate: !reducedMotion.matches }); });
     };
@@ -1238,8 +1166,7 @@
   });
   readSaved(); setView(readView()); syncSortControls(); finishLocationRequest();
   $('guide-recommended').hidden = !memberRecommendations;
-  if (embedded) $('back-link').hidden = true;
-  else { $('member-directory').href = memberUrl(); $('member-directory').hidden = false; }
+  if (!embedded) { $('member-directory').href = memberUrl(); $('member-directory').hidden = false; }
   if (fromTogether) {
     const link = $('recommendations-link');
     const url = new URL(link.href);
@@ -1262,7 +1189,7 @@
       $('search-match-open').dataset.id = '';
     }
     document.querySelectorAll('[data-kind="recommended"]').forEach(node => node.remove());
-    markers.forEach((marker, id) => { if (id.startsWith('recommended-')) { marker.remove(); markers.delete(id); } });
+    if (memberRecommendations) placePins?.update(state.visible.filter(item => !item.recommendationId));
     ratingRequests.forEach(pending => { clearTimeout(pending.timer); pending.reject(new Error('화면을 닫았어요.')); });
     ratingRequests.clear(); ratingCache.clear(); ratingVersions.clear(); ratingLoads.clear();
   });
@@ -1319,27 +1246,24 @@
   $('saved-only').addEventListener('click', () => { state.savedOnly = !state.savedOnly; render(true); });
   $('location-list').addEventListener('click', () => { setView('list', true); $('show-list').focus(); });
   $('choose-region').addEventListener('click', () => $('region').focus({ preventScroll: false }));
-  $('load-more').addEventListener('click', () => renderCards(true));
-  $('map-prev').addEventListener('click', () => changeMapPage(-1));
-  $('map-next').addEventListener('click', () => changeMapPage(1));
+  function changeListPage(step) {
+    listPage = Math.max(0, listPage + step);
+    renderCards();
+    $('cards').querySelector('.card-main')?.focus();
+  }
+  $('list-previous').addEventListener('click', () => changeListPage(-1));
+  $('load-more').addEventListener('click', () => changeListPage(1));
   $('reset').addEventListener('click', resetFilters);
   $('nearby').addEventListener('click', () => { state.sort = 'distance'; state.sortChosen = true; render(true); requestLocation(true); });
-  $('map-expand').addEventListener('click', toggleMapExpansion);
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && $('map-panel').classList.contains('is-expanded') && !$('detail').open) {
-      event.preventDefault(); toggleMapExpansion();
-    }
-  });
   $('show-map').addEventListener('click', () => setView('map', true)); $('show-list').addEventListener('click', () => setView('list', true));
   $('close-detail').addEventListener('click', () => $('detail').close());
   $('detail').addEventListener('click', event => { if (event.target === $('detail')) { const rect = $('detail').getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) $('detail').close(); } });
-  $('retry-map').addEventListener('click', () => { $('map-message').hidden = true; if (map) loadMapBackground(true); else location.reload(); });
   const resize = () => { if (mapIsVisible()) syncMap(false); };
   if (mobile.addEventListener) mobile.addEventListener('change', resize); else mobile.addListener(resize);
   window.addEventListener('storage', event => { if (event.key === STORAGE_KEY) { readSaved(); render(false); if ($('detail').open && state.selected) { const item = state.restaurants.find(r => r.id === state.selected); if (item) document.querySelectorAll('[data-save-id]').forEach(button => { if (button.dataset.saveId === item.id) updateSaveButton(button, item); }); } } });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && state.position && !hasRecentPosition(state.position)) clearPosition('위치 정보가 오래되었어요. 내 위치를 눌러 다시 확인해 주세요.');
   });
-  window.addEventListener('pagehide', () => { locationRequest++; clearTimeout(locationExpiryTimer); clearTimeout(searchTimer); clearTimeout(backgroundTimer); });
+  window.addEventListener('pagehide', () => { locationRequest++; clearTimeout(locationExpiryTimer); clearTimeout(searchTimer); backgroundLayer?.stop(); });
   loadData(); void locateOnEntry();
 })();

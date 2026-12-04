@@ -54,10 +54,10 @@
     const id = text(raw.id, 120), name = text(raw.name, 120), sourceUrl = safeUrl(raw.sourceUrl);
     if (!id || !name || !sourceUrl || (raw.status && raw.status !== 'active') || raw.excludeFromDateGuide === true) return null;
     const coordinate = point(raw);
-    const route = category === 'drive' && Array.isArray(raw.route) ? raw.route.filter(stop => stop && typeof stop === 'object').slice(0, 7).map(stop => ({name:text(stop.name,120),address:text(stop.address,250),...point(stop),sourceUrl:safeUrl(stop.sourceUrl)})).filter(stop => stop.name) : [];
+    const route = category === 'drive' && Array.isArray(raw.route) ? raw.route.filter(stop => stop && typeof stop === 'object').slice(0, 7).map(stop => ({name:text(stop.name,120),address:text(stop.address,250),...point(stop),...(stop.geoApprox === true ? {geoApprox:true} : {}),sourceUrl:safeUrl(stop.sourceUrl)})).filter(stop => stop.name) : [];
     return {
       id, name, category, region:REGIONS.includes(raw.region) ? raw.region : '', city:text(raw.city || raw.district, 80), address:text(raw.address, 250),
-      lat:coordinate ? coordinate.lat : null, lng:coordinate ? coordinate.lng : null,
+      lat:coordinate ? coordinate.lat : null, lng:coordinate ? coordinate.lng : null, ...(raw.geoApprox === true ? {geoApprox:true} : {}),
       summary:text(raw.summary, 700), tags:Array.isArray(raw.tags) ? [...new Set(raw.tags.map(tag => text(tag,30)).filter(Boolean))].slice(0,8) : [],
       indoor:category === 'walk' || category === 'drive' ? false : typeof raw.indoor === 'boolean' ? raw.indoor : null,
       reservation:['required','recommended','walk-in','unknown'].includes(raw.reservation) ? raw.reservation : 'unknown',

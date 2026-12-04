@@ -10,3 +10,4 @@
 .festival-schedule-dialog>.tour-game-header .agit-home-link img{display:block;width:24px;height:24px}
 .festival-schedule-dialog>.tour-game-header .agit-home-link strong{font-weight:600}
 .festival-schedule-dialog>.tour-game-header .agit-home-link:focus-visible{outline:2px solid #5d7352;outline-offset:1px}
+.festival-schedule-dialog > .tour-game-header[hidden] { display: none; }

@@ -70,6 +70,8 @@ async function fixture(t, { compact = false, query = '', saved = [], embedded = 
   assert.ok(sourceScript, 'festival entry loads the shared data sources');
   const sourcePath = new URL(sourceScript.src).pathname.slice(1);
   vm.runInContext(fs.readFileSync(path.resolve(directory, '../..', sourcePath), 'utf8'), context, { filename: sourcePath });
+  vm.runInContext(fs.readFileSync(path.resolve(directory, '../../shared/brand/outing-map-pins.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.resolve(directory, '../../shared/brand/outing-map.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.resolve(directory, '../../shared/brand/outing-search.js'), 'utf8'), context);
   window.__festivalCore = vm.runInContext(`(() => {\n${core.replace(/^export /gm, '')}\nreturn { ${coreNames.join(', ')} };\n})()`, context);
   const code = app
@@ -98,6 +100,7 @@ test('nearby is the default for sports and festivals and an explicit date sort s
     permission: 'granted', geolocation: { latitude: 36.35, longitude: 127.38 }
   });
   assert.equal(f.locationCalls.length, 1, 'the first view starts one location request');
+  f.click('#view-list');
   const order = [...f.window.document.querySelectorAll('#event-list [data-event-card]')].map(node => node.dataset.eventCard);
   assert.deepEqual(order, ['daejeon-sport', 'seoul-festival', 'distant-festival']);
   assert.match(f.$('[data-event-card="daejeon-sport"] .card-distance').textContent, /내 위치에서 1\.1km/);
@@ -113,15 +116,14 @@ test('nearby is the default for sports and festivals and an explicit date sort s
 test('visible map location button keeps date sorting while nearby search remains optional', async t => {
   const f = await fixture(t, { query: '?sort=date', geolocation: { latitude: 36.35, longitude: 127.38 } });
   assert.equal(f.locationCalls.length, 0, 'an explicit date route does not request location automatically');
-  assert.match(f.$('#map-locate-direct').textContent, /내 위치/);
-  assert.match(f.$('#map-locate').textContent, /내 위치/);
+  assert.match(f.$('#map-locate-direct').getAttribute('aria-label'), /내 위치/);
   f.click('#map-locate-direct');
   assert.equal(f.$('#sort').value, 'date', 'moving the map to my location does not change search order');
   assert.equal(f.$('#nearby-search').getAttribute('aria-pressed'), 'false');
   f.click('#nearby-search');
   assert.equal(f.$('#sort').value, 'distance', 'nearby search can reuse the acquired location');
-  f.click('#map-locate');
-  assert.equal(f.$('#sort').value, 'distance', 'location control in map settings remains available');
+  f.click('#map-locate-direct');
+  assert.equal(f.$('#sort').value, 'distance', 'the location control remains available in distance order');
 });
 
 test('automatic nearby keeps the chosen region and ignores a late result after another sort', async t => {
@@ -167,6 +169,7 @@ test('an authorized prepared home-screen position avoids a duplicate GPS request
 
 test('permission revocation and five-minute expiry remove previously displayed distances', async t => {
   const f = await fixture(t, { permission: 'granted', geolocation: { latitude: 37.5665, longitude: 126.978 } });
+  f.click('#view-list');
   assert.ok(f.$('.card-distance'));
   f.permissionState.state = 'denied';
   f.permissionState.dispatchEvent(new f.window.Event('change'));
@@ -174,6 +177,7 @@ test('permission revocation and five-minute expiry remove previously displayed d
   assert.equal(f.$('#nearby-search').getAttribute('aria-pressed'), 'false');
   assert.equal(f.$('#location-feedback').hidden, true);
   const expired = await fixture(t, { permission: 'granted', geolocation: { latitude: 37.5665, longitude: 126.978 } });
+  expired.click('#view-list');
   expired.window.Date.now = () => Date.parse('2026-11-03T03:05:01Z');
   expired.window.document.dispatchEvent(new expired.window.Event('visibilitychange'));
   assert.equal(expired.$('.card-distance'), null);
@@ -191,6 +195,8 @@ test('festival map expansion fills its container and can close using Escape', as
 
 test('initial load retains officially planned records with null dates and no map coordinates', async t => {
   const f = await fixture(t);
+  assert.equal(f.$('#results-panel').hidden,true);
+  f.click('#view-list');
   assert.deepEqual(f.ids(), ['confirmed', 'undated-campus', 'undated-film']);
   assert.equal(f.$('#result-count').textContent, '3');
   assert.match(f.$('[data-event-card="undated-film"]').textContent, /2026년 12월 예정 · 날짜 미정/);
@@ -198,8 +204,11 @@ test('initial load retains officially planned records with null dates and no map
   assert.doesNotMatch(f.$('#event-list').textContent, /Invalid Date|undefined|NaN/);
   assert.equal(f.$('#planning-bar').hidden, false);
   assert.match(f.$('#undecided-toggle').textContent, /2개/);
-  assert.equal(f.$('#location-note').hidden, false);
-  assert.match(f.$('#location-note').textContent, /지도 위치 확인 전 2개/);
+  f.click('#view-map');
+  assert.match(f.$('#map-coverage').textContent, /지도 표시 0 \/ 전체 3/, 'an unavailable map must not claim to display eligible venues');
+  assert.equal(f.$('#map-message').hidden, false);
+  f.$('#map-coverage button').click();
+  assert.equal(f.$('#event-list').querySelectorAll('.event-card').length, 3);
 });
 
 test('both the undecided shortcut and period selector show only undated records', async t => {
@@ -215,6 +224,7 @@ test('both the undecided shortcut and period selector show only undated records'
   assert.equal(reloaded.$('#workspace').dataset.view, 'map');
   f.click('#undecided-toggle');
   assert.equal(f.$('#period').value, 'upcoming');
+  f.click('#view-list');
   assert.ok(f.ids().includes('confirmed'));
   f.change('#period', 'undecided');
   f.click('[data-category="performance"]');
@@ -223,6 +233,7 @@ test('both the undecided shortcut and period selector show only undated records'
 
 test('undated detail shows the official date note and disables calendar export and unknown-location links', async t => {
   const f = await fixture(t);
+  f.click('#view-list');
   f.click('[data-open-event="undated-film"]');
   assert.equal(f.$('#event-dialog').open, true);
   assert.match(f.$('#event-detail').textContent, /2026년 12월 예정 · 날짜 미정/);
@@ -238,6 +249,7 @@ test('undated detail shows the official date note and disables calendar export a
 
 test('bookmarks persist undated records and the saved view includes them', async t => {
   const f = await fixture(t);
+  f.click('#view-list');
   f.click('[data-save-event="undated-film"]');
   assert.deepEqual(JSON.parse(f.window.localStorage.getItem(savedKey)), ['undated-film']);
   f.change('#period', 'month');
@@ -290,6 +302,7 @@ test('undecided deep links normalize calendar to list and history restores saved
 
 test('visitor size filter and sorting are shareable and excluded from sports', async t => {
  const f=await fixture(t);
+ f.click('#view-list');
  f.click('[data-category="festival"]');
  assert.equal(f.$('#scale-filter').hidden,false);
  f.change('#scale','unknown');
@@ -312,6 +325,7 @@ test('visitor size filter and sorting are shareable and excluded from sports', a
 });
 test('festival, sports and performance top-level chips filter events and retain a shareable route', async t => {
   const f = await fixture(t);
+  f.click('#view-list');
   f.click('[data-category="festival"]');
   assert.deepEqual(f.ids(), ['confirmed', 'undated-campus']);
   assert.equal(f.query().get('category'), 'festival');
@@ -330,13 +344,15 @@ test('map search opens its first filtered result above the map and preserves its
   const preview = f.$('#search-match'), open = f.$('#search-match-open');
   assert.equal(preview.hidden, false);
   assert.ok(preview.compareDocumentPosition(f.$('#workspace')) & f.window.Node.DOCUMENT_POSITION_FOLLOWING);
-  assert.equal(open.dataset.openEvent, f.order()[0]);
-  assert.equal(f.$('#search-match-name').textContent, f.$('#event-list .card-title').textContent);
+  const matchedId=open.dataset.openEvent, matchedName=f.$('#search-match-name').textContent;
+  assert.equal(f.order().length,0);
+  assert.ok(records.some(row=>row.id===matchedId && row.title===matchedName));
   open.focus(); open.click();
   assert.equal(f.$('#detail-title').textContent, f.$('#search-match-name').textContent);
   f.click('[data-action="close-event"]');
   assert.equal(f.window.document.activeElement, open);
   f.click('#search-match-list');
+  assert.equal(f.order()[0],matchedId);
   assert.equal(preview.hidden, true);
   assert.equal(f.window.document.activeElement, f.$('#event-list [data-open-event]'));
   f.click('#view-map');
@@ -350,6 +366,7 @@ test('map search opens its first filtered result above the map and preserves its
 test('embedded event details keep the arcade as the previous history entry', async t => {
   for (const embedded of [true, false]) {
     const f = await fixture(t, { embedded });
+    f.click('#view-list');
     const before = f.window.history.length;
     f.click('[data-open-event="confirmed"]');
     assert.equal(f.query().get('event'), 'confirmed');
@@ -374,7 +391,7 @@ test('mobile map keeps its full catalog searchable and pages results without hid
   const f = await fixture(t, {compact:true,query:'?sort=name',eventRecords:entries});
   assert.equal(f.$('#result-count').textContent,'61');
   assert.equal(f.order().length,0);
-  f.click('#map-list-link');
+  f.click('#view-list');
   assert.equal(f.order().length,24);
   const firstPage=f.order();
   f.click('#next-page');
@@ -385,6 +402,6 @@ test('mobile map keeps its full catalog searchable and pages results without hid
   assert.equal(f.$('#next-page').disabled,true);
   f.click('#view-map');
   assert.equal(f.order().length,0);
-  f.click('#map-list-link');
+  f.click('#view-list');
   assert.deepEqual(f.order(),firstPage);
 });

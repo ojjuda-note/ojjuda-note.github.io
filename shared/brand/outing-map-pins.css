@@ -1,0 +1,22 @@
+.outing-directory .outing-place-pin { background: transparent; border: 0; color: white; }
+.outing-directory .outing-pin-face { box-sizing:border-box; display:flex; align-items:center; justify-content:center; width:30px; height:30px; margin:7px; border:2px solid #fff; border-radius:50%; background:#344a3b; color:white; box-shadow:0 1px 5px #25362c52; font:600 13px/1 system-ui,sans-serif; font-variant-numeric:tabular-nums; }
+.outing-directory .outing-pin-face i { width:7px; height:7px; border:2px solid currentColor; border-radius:50%; }
+.outing-directory .outing-place-pin.is-group .outing-pin-face { width:36px; height:36px; margin:4px; }
+.outing-directory .outing-place-pin.is-approximate .outing-pin-face { border-style:dashed; }
+.outing-directory .outing-place-pin.is-selected .outing-pin-face,
+.outing-directory .outing-place-pin:focus-visible .outing-pin-face { outline:2px solid #25362c; outline-offset:1px; }
+.outing-directory .outing-pin-popup .leaflet-popup-content-wrapper { border-radius:10px; }
+.outing-directory .outing-pin-popup .leaflet-popup-content { margin:15px 14px 12px; }
+.outing-directory .outing-pin-choices { color:#25362c; font-family:system-ui,sans-serif; }
+.outing-directory .outing-pin-choices > strong { display:block; padding:0 16px 8px 0; font-size:14px; }
+.outing-directory .outing-pin-options { max-height:min(165px,29vh); overflow:auto; overscroll-behavior:contain; }
+.outing-directory .outing-pin-options button { box-sizing:border-box; display:grid; gap:2px; text-align:start; border:0; border-top:1px solid #dbdfd6; border-radius:0; width:100%; min-height:44px; padding:6px 3px; background:transparent; color:inherit; font:600 13px/1.4 system-ui,sans-serif; cursor:pointer; }
+.outing-directory .outing-pin-options small { font-weight:400; color:#536255; }
+.outing-directory .outing-pin-pages { display:flex; align-items:center; justify-content:space-between; margin-top:4px; border-top:1px solid #dbdfd6; font-size:12px; }
+.outing-directory .outing-pin-pages button { min-height:40px; border:0; padding:3px 7px; background:transparent; color:inherit; cursor:pointer; }
+.outing-directory .outing-pin-pages button:disabled { opacity:.4; }
+
+.outing-directory .outing-user-location { border:0; background:transparent; }
+.outing-directory .outing-user-location span { display:block; width:100%; height:100%; box-sizing:border-box; border:3px solid white; background:#4276a6; border-radius:50%; box-shadow:0 0 0 5px rgb(66 118 166 / 18%); }
+.outing-directory .outing-map-coverage { box-sizing:border-box; display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; margin:0; padding:8px 12px; color:#526056; background:#f7f7f1; border:0; font:400 12px/1.5 system-ui,sans-serif; }
+.outing-directory .outing-map-coverage button { margin-inline-start:auto; padding:3px 6px; border:0; background:transparent; color:#354b3a; text-decoration:underline; font:inherit; cursor:pointer; }
