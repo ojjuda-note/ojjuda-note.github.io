@@ -10,18 +10,18 @@
   <link rel="canonical" href="https://ojjuda.kr/date/">
   <link rel="icon" href="/icon-192.png">
   <link rel="stylesheet" href="/shared/brand/outing-map-pins.css?v=20261204-nearby25">
-  <script src="/shared/brand/outing-map-pins.js?v=20261204-nearby25" defer></script>
+  <script src="/shared/brand/outing-map-pins.js?v=20261204-maplist1" defer></script>
   <script src="/shared/brand/outing-map.js?v=20261204-outing-map1" defer></script>
   <script src="/shared/location/outing-position.js?v=20261204-outing-ui2" defer></script>
   <script src="/shared/brand/outing-data-sources.js?v=20261204-catalog1" defer></script>
   <script src="/shared/brand/doori-outings.js?v=20261204-outing-map1" defer></script>
-  <link rel="stylesheet" href="/features/date-guide/style.css?v=20261204-outing-map1">
+  <link rel="stylesheet" href="/features/date-guide/style.css?v=20261204-maplist1">
   <script src="/features/date-guide/model.js?v=20261204-outing-map1" defer></script>
   <script src="/features/date-guide/location.js?v=20261204-outing-ui2" defer></script>
-  <script src="/features/date-guide/app.js?v=20261204-nearby25" defer></script>
-  <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-outing-map2">
+  <script src="/features/date-guide/app.js?v=20261204-maplist1" defer></script>
+  <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-maplist1">
   <script src="/shared/brand/outing-search.js?v=20261204-outing-ui2" defer></script>
-  <link rel="stylesheet" href="/shared/brand/outing-map.css?v=20261204-outing-map1">
+  <link rel="stylesheet" href="/shared/brand/outing-map.css?v=20261204-maplist1">
 </head>
 <body class="doori-outing-page outing-directory">
   <a class="skip-link" href="#explore">장소 목록으로 이동</a>
@@ -56,12 +56,6 @@
         </div>
       </section>
     </form>
-      <section id="search-match" class="search-match" aria-label="지도 검색 결과" hidden>
-        <p id="search-match-empty" role="status" hidden>검색 조건에 맞는 장소가 없어요.</p>
-        <button id="search-match-open" type="button" hidden><strong id="search-match-name"></strong><span>상세 보기</span></button>
-        <button id="search-match-list" type="button" hidden></button>
-      </section>
-
       <div class="photo-notice" id="photo-notice" role="status" hidden><span id="photo-notice-text"></span><button type="button" id="photo-show-all">사진 없는 곳도 보기</button></div>
       <div class="location-feedback" id="location-feedback" role="status" hidden>
         <span id="location-feedback-text"></span>
@@ -72,7 +66,7 @@
       <div class="load-error" id="load-error" role="alert" hidden><p id="load-error-text"></p><button id="retry" type="button">다시 불러오기</button></div>
       <div class="results-layout map-layout outing-workspace" id="results-layout" data-view="map">
         <section class="map-panel" id="map-panel" aria-label="데이트 장소 지도"><div class="map-canvas" id="places-map"><p class="loading">지도를 준비하고 있어요…</p></div><p class="outing-map-coverage" id="map-note">공식 자료에 좌표가 있는 장소를 표시해요.</p></section>
-        <section id="outing-list-panel" class="results-panel outing-results" hidden aria-label="검색된 데이트 장소">
+        <section id="outing-list-panel" class="results-panel outing-results" tabindex="-1" aria-label="검색된 데이트 장소">
           <div class="list-toolbar outing-sort"><strong id="list-label">가까운 곳을 찾고 있어요</strong><label class="outing-sort-control"><select id="sort" aria-label="목록 정렬"><option value="distance">가까운순</option><option value="balanced">골고루 보기</option><option value="recent">최근 확인순</option><option value="name">이름순</option></select></label></div>
           <div class="cards outing-cards" id="results" aria-busy="true"><p class="loading">데이트 장소를 준비하고 있어요…</p></div>
           <div class="empty-state" id="empty" hidden><h3 id="empty-title">조건에 맞는 곳이 아직 없어요</h3><p id="empty-copy">다른 지역이나 종류로 찾아보세요. 새로운 곳을 차근차근 모으고 있어요.</p><button type="button" id="empty-reset">전체 장소 보기</button></div>

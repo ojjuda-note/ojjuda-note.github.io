@@ -40,7 +40,7 @@
   const initialFilters = filtersFrom(params);
   const state = {
     ...initialFilters, sort:initialFilters.preferredSort,
-    places:[], visible:[], pagePlaces:[], page:1, selected:'', loaded:false, position:null, nearbyOnly:false
+    places:[], visible:[], page:1, selected:'', loaded:false, position:null, nearbyOnly:false
   };
   let requestId = 0, detailGeneration = 0, toastTimer, searchTimer, mainMap, placePins, mainLocationMarker, detailMap, leafletPromise, mainMapPromise, lastMapIds = '';
   let background;
@@ -131,7 +131,7 @@
       if (!Geo.isRecent(position)) throw Object.assign(new Error('invalid position'),{code:'invalid'});
       state.position = position;
       if (intent !== 'map') { state.sort = 'distance'; state.preferredSort = 'distance'; }
-      if (intent === 'nearby') { state.view = 'list'; state.page = 1; state.nearbyOnly = true; }
+      if (intent === 'nearby') { state.page = 1; state.nearbyOnly = true; }
       if (intent === 'sort') state.nearbyOnly = false;
       clearTimeout(locationExpiryTimer);
       locationExpiryTimer = setTimeout(() => clearPosition('위치를 확인한 지 시간이 지났어요. 다시 찾기를 눌러 주세요.'),Math.max(1,Geo.MAX_AGE_MS - (Date.now() - position.checkedAt) + 10));
@@ -271,18 +271,18 @@
       '<strong class="card-title outing-card-name">' + escape(place.name) + '</strong><span class="card-summary outing-card-info">' + escape(place.summary) + '</span></button></div>' +
       (place.photos.length ? cardMedia(place) : '') + '<button type="button" class="save-button outing-card-save" data-save="' + escape(place.id) + '" aria-pressed="' + isSaved + '" aria-label="' + escape(place.name + (isSaved ? ' 저장 해제' : ' 저장')) + '">' + icon('bookmark') + '</button></article>';
   }
-  function renderSearchMatch() {
-    const visible = state.loaded && state.view === 'map' && Boolean(state.query.trim());
-    $('search-match').hidden = !visible;
-    if (!visible) return;
-    const first = state.visible[0];
-    const open = $('search-match-open'), list = $('search-match-list');
-    $('search-match-empty').hidden = !!first;
-    open.hidden = !first;
-    open.dataset.open = first?.id || '';
-    $('search-match-name').textContent = first?.name || '';
-    list.hidden = state.visible.length < 2;
-    list.textContent = '결과 ' + state.visible.length + '곳 목록 보기';
+  function renderPage() {
+    const pages = Math.max(1,Math.ceil(state.visible.length / PAGE_SIZE));
+    state.page = Math.min(Math.max(1,state.page),pages);
+    const start = (state.page - 1) * PAGE_SIZE;
+    const pagePlaces = state.visible.slice(start,start + PAGE_SIZE);
+    $('page-summary').textContent = state.visible.length ? '전체 ' + state.visible.length + '곳 중 ' + (start + 1) + '–' + (start + pagePlaces.length) + '곳 · ' + PAGE_SIZE + '곳씩 보기' : '';
+    $('pagination').hidden = pages <= 1;
+    $('page-status').textContent = state.page + ' / ' + pages;
+    $('page-prev').disabled = state.page <= 1;
+    $('page-next').disabled = state.page >= pages;
+    $('results').innerHTML = pagePlaces.map(card).join('');
+    $('results').setAttribute('aria-busy','false');
   }
   function render(syncUrl = true) {
     if (state.position && !Geo?.isRecent(state.position)) {
@@ -305,13 +305,8 @@
     $('photo-filter').setAttribute('aria-pressed',String(state.photosOnly));
     $('save-notice').hidden = !state.savedOnly;
     state.visible = M.filterPlaces(catalog,state,saved);
-    renderSearchMatch();
     const filterKey = JSON.stringify([state.category,state.region,state.environment,state.query,state.savedOnly,state.photosOnly,state.nearbyOnly,state.sort,state.sort === 'distance' && state.position ? [state.position.lat,state.position.lng] : null]);
     if (filterKey !== lastFilterKey) { state.page = 1; lastFilterKey = filterKey; }
-    const pages = Math.max(1,Math.ceil(state.visible.length / PAGE_SIZE));
-    state.page = Math.min(Math.max(1,state.page),pages);
-    const start = (state.page - 1) * PAGE_SIZE;
-    state.pagePlaces = state.visible.slice(start,start + PAGE_SIZE);
     const categoryLabel = state.category === 'all' ? '데이트코스' : M.CATEGORIES[state.category];
     $('result-count').innerHTML = (state.nearbyOnly ? '내 주변 ' + categoryLabel : state.savedOnly ? '저장한 곳' : escape(state.region === 'all' ? '전국' : state.region) + ' ' + categoryLabel) +
       (state.photosOnly ? ' · 사진 있는 곳 ' : ' ') + '<strong class="outing-result-total">' + state.visible.length.toLocaleString('ko-KR') + '</strong>';
@@ -321,15 +316,7 @@
     $('list-label').textContent = state.sort === 'distance' && !Geo?.isRecent(state.position) ?
       (locationController ? '위치 확인 중 · 잠시 골고루 보여드려요' : '위치를 확인하면 가까운순으로 보여드려요') :
       {balanced:'골고루 모았어요',recent:'최근 확인한 곳부터',name:'이름순으로 모았어요',distance:'내 위치에서 가까운순 · 직선거리'}[state.sort];
-    $('page-summary').textContent = state.visible.length ? '전체 ' + state.visible.length + '곳 중 ' + (start + 1) + '–' + (start + state.pagePlaces.length) + '곳 · ' + PAGE_SIZE + '곳씩 보기' : '';
-    $('pagination').hidden = pages <= 1;
-    $('page-status').textContent = state.page + ' / ' + pages;
-    $('page-prev').disabled = state.page <= 1;
-    $('page-next').disabled = state.page >= pages;
-    const showList = state.view === 'list';
-    $('outing-list-panel').hidden = !showList;
-    $('results').innerHTML = showList ? state.pagePlaces.map(card).join('') : '';
-    $('results').setAttribute('aria-busy','false');
+    renderPage();
     $('empty').hidden = state.visible.length > 0 || !state.loaded;
     $('empty-title').textContent = state.savedOnly && !savedCount ? '아직 저장한 곳이 없어요' : state.nearbyOnly ? '현재 조건에 위치가 확인된 장소가 없어요' : '조건에 맞는 곳이 아직 없어요';
     $('empty-copy').textContent = state.savedOnly && !savedCount ? '마음에 드는 장소의 책갈피를 눌러 모아두세요.' : '다른 지역이나 종류로 찾아보세요. 새로운 곳을 차근차근 모으고 있어요.';
@@ -348,12 +335,11 @@
   }
   function changePage(step) {
     cancelResultNavigation();
-    const pages = Math.max(1,Math.ceil(state.visible.length / PAGE_SIZE));
-    state.page = Math.min(pages,Math.max(1,state.page + step));
-    render();
+    state.page += step;
+    renderPage();
     $('results').scrollTop = 0;
-    if (state.view === 'list') $('result-count').scrollIntoView?.({block:'start'});
-    $('result-count').focus({preventScroll:true});
+    $('outing-list-panel').scrollIntoView?.({block:'start'});
+    $('outing-list-panel').focus({preventScroll:true});
   }
   async function load() {
     const token = ++requestId, controller = new AbortController();
@@ -559,12 +545,8 @@
     const article = event.target.closest('[data-card]'); if (article && !event.target.closest('a,button,details')) openDetail(article.dataset.card);
   });
   $('search-form').addEventListener('submit',event => { event.preventDefault(); clearTimeout(searchTimer); selectResults({query:$('query').value.trim()}); });
-  $('search-match-list').addEventListener('click',() => {
-    selectResults({view:'list'});
-    $('results').querySelector('[data-open]')?.focus();
-  });
   $('query').addEventListener('input',event => {
-    if ($('query').value.trim() !== state.query) { cancelResultNavigation(); $('search-match').hidden = true; }
+    if ($('query').value.trim() !== state.query) cancelResultNavigation();
     if (event.isComposing) return; clearTimeout(searchTimer); searchTimer = setTimeout(() => { selectResults({query:$('query').value.trim()}); },180);
   });
   $('query').addEventListener('compositionend',() => { clearTimeout(searchTimer); selectResults({query:$('query').value.trim()}); });
@@ -576,8 +558,8 @@
   });
   $('nearby-search').addEventListener('click',() => {
     if (state.nearbyOnly && Geo?.isRecent(state.position)) {
-      if (state.page === 1) selectResults({view:'list'});
-      else { state.page = 1; render(); }
+      if (state.page === 1) selectResults({});
+      else { state.page = 1; renderPage(); }
       return;
     }
     locateUser({intent:'nearby'});
@@ -589,7 +571,9 @@
   $('photo-show-all').addEventListener('click',() => { selectResults({photosOnly:false}); });
   $('page-prev').addEventListener('click',() => changePage(-1));
   $('page-next').addEventListener('click',() => changePage(1));
-  $('list-view').addEventListener('click',() => { selectResults({view:'list'}); }); $('map-view').addEventListener('click',() => { selectResults({view:'map'}); });
+  for (const view of ['list','map']) $(view+'-view').addEventListener('click',() => {
+    cancelResultNavigation(); state.view = view; render();
+  });
   $('reset').addEventListener('click',resetFilters); $('empty-reset').addEventListener('click',resetFilters); $('retry').addEventListener('click',load);
   window.addEventListener('storage',event => {
     if (event.key !== STORAGE_KEY) return;

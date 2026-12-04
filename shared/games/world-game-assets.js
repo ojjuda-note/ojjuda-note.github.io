@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261204-nearby25'
+ const revision='20261204-maplist1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -29,8 +29,8 @@
   group:'1.2.3',
   chacha_rush:'1.5.3',
   byeolcheonji:'1.0.5',
-  festival:'1.6.16',
-  restaurants:'1.13.20',
+  festival:'1.6.17',
+  restaurants:'1.13.21',
   recommendations:'1.7.2',
   archery:'3.8.6',
   bang:'1.16.3',
@@ -66,8 +66,8 @@
  const groups={
   group:[],
   byeolcheonji:[],
-  festival:['/games/festival-schedule/world-festival-schedule.css?v=20261204-outing-map1','/games/festival-schedule/world-festival-schedule.js?v=20261204-nearby25'],
-  restaurants:[...restaurantRatings,...restaurantComments,...restaurantLocation,'/games/certified-restaurants/world-restaurant-guide.css?v=20261204-outing-map1','/games/certified-restaurants/world-restaurant-guide.js?v=20261204-nearby25','/games/certified-restaurants/recommended-restaurants.css?v=20261106-source-folders1',recommendedRestaurantScript],
+  festival:['/games/festival-schedule/world-festival-schedule.css?v=20261204-outing-map1','/games/festival-schedule/world-festival-schedule.js?v=20261204-maplist1'],
+  restaurants:[...restaurantRatings,...restaurantComments,...restaurantLocation,'/games/certified-restaurants/world-restaurant-guide.css?v=20261204-outing-map1','/games/certified-restaurants/world-restaurant-guide.js?v=20261204-maplist1','/games/certified-restaurants/recommended-restaurants.css?v=20261106-source-folders1',recommendedRestaurantScript],
   recommendations:[...restaurantRatings,...restaurantComments,...restaurantLocation,'/games/certified-restaurants/recommended-restaurants.css?v=20261106-source-folders1',recommendedRestaurantScript],
   archery:['/shared/games/world-tour-game.css?v=20261106-source-folders1','/games/forest-archer/world-archery-game.css?v=20261128-wildlife1','/games/forest-archer/world-archery-game.js?v=20261129-guest-trial1'],
   bang:[session,'/shared/games/world-tour-game.css?v=20261106-source-folders1','/games/bang/world-bang-game.js?v=20261203-arcade-mobile-layout1'],

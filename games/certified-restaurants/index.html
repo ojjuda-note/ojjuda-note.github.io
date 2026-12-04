@@ -10,21 +10,21 @@
   <link rel="stylesheet" href="./vendor/leaflet.css">
   <link rel="stylesheet" href="/games/certified-restaurants/restaurant-ratings.css?v=20261106-source-folders1">
   <link rel="stylesheet" href="/games/certified-restaurants/restaurant-comments.css?v=20261109-restaurants-comments1">
-  <link rel="stylesheet" href="./style.css?v=20261204-nearby25">
+  <link rel="stylesheet" href="./style.css?v=20261204-maplist1">
   <link rel="stylesheet" href="/shared/brand/outing-map-pins.css?v=20261204-nearby25">
-  <script src="/shared/brand/outing-map-pins.js?v=20261204-nearby25" defer></script>
+  <script src="/shared/brand/outing-map-pins.js?v=20261204-maplist1" defer></script>
   <script src="/shared/brand/outing-map.js?v=20261204-outing-map1" defer></script>
   <script src="/shared/location/outing-position.js?v=20261204-outing-ui2" defer></script>
   <script src="/shared/brand/doori-outings.js?v=20261204-outing-map1" defer></script>
   <script src="./vendor/leaflet.js" defer></script>
   <script src="/games/certified-restaurants/restaurant-ratings.js?v=20261106-source-folders1" defer></script>
   <script src="/games/certified-restaurants/restaurant-comments.js?v=20261204.2" defer></script>
-  <script src="./app.js?v=20261204-nearby25" defer></script>
+  <script src="./app.js?v=20261204-maplist1" defer></script>
   <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1">
   <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
-  <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-outing-map2">
+  <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-maplist1">
   <script src="/shared/brand/outing-search.js?v=20261204-outing-ui2" defer></script>
-  <link rel="stylesheet" href="/shared/brand/outing-map.css?v=20261204-outing-map1">
+  <link rel="stylesheet" href="/shared/brand/outing-map.css?v=20261204-maplist1">
 </head>
 <body class="doori-outing-page outing-directory">
   <a class="skip-link" href="#results">가게 목록으로 이동</a>
@@ -71,11 +71,6 @@
         </section>
       </form>
 
-      <section id="search-match" class="search-match" aria-label="지도 검색 결과" hidden>
-        <p id="search-match-empty" role="status" hidden>검색 조건에 맞는 맛집이 없어요.</p>
-        <button id="search-match-open" type="button" hidden><span id="search-match-name"></span><span class="search-match-action">상세 보기</span></button>
-        <button id="search-match-list" class="search-match-list" type="button" hidden></button>
-      </section>
       <div id="location-bar" class="location-bar" hidden><p id="location-status" role="status"></p><button id="choose-region" data-choose-outing-region type="button" hidden>지역 선택</button><button id="location-list" type="button" hidden>목록 보기</button></div>
 
     </section>
@@ -97,7 +92,7 @@
 
         <p id="result-coverage" class="outing-map-coverage" hidden></p>
       </div>
-      <div id="results" class="results-panel outing-results" hidden tabindex="-1" aria-label="선정 식당 목록">
+      <div id="results" class="results-panel outing-results" tabindex="-1" aria-label="선정 식당 목록">
         <div class="list-toolbar outing-sort">
           <strong id="list-label">위치 확인 전 · 이름순</strong>
           <label class="outing-sort-control"><select id="sort-order" class="sort-order" aria-label="목록 정렬" aria-describedby="sort-description">

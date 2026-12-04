@@ -93,7 +93,6 @@ let updatedAt = '';
 let currentEventId = '';
 let filteredEvents = [];
 const eventsPerPage = 25;
-const narrowScreen = window.matchMedia?.('(max-width: 800px)');
 let listPage = 0;
 let nearbyListOnly = false;
 let map;
@@ -146,11 +145,10 @@ function writeRoute({ push = false } = {}) {
   }
 }
 function updateState(changes, { fit = false } = {}) {
-  listPage = 0;
-  if ('view' in changes || 'sort' in changes) {
-    nearbyListOnly = false;
-    if (pendingLocationIntent?.kind === 'nearby') cancelLocationRequest(false);
-  }
+  const sameResults = Object.keys(changes).length === 1 && ['map','list'].includes(changes.view) && state.view !== 'calendar';
+  if (!sameResults) listPage = 0;
+  if ('sort' in changes || ('view' in changes && !sameResults)) nearbyListOnly = false;
+  if (('view' in changes || 'sort' in changes) && pendingLocationIntent?.kind === 'nearby') cancelLocationRequest(false);
   state = { ...state, ...changes };
   if (state.category !== 'festival') {
     state.scale = 'all';
@@ -222,7 +220,6 @@ function syncControls() {
   $('map-panel').hidden = state.view !== 'map';
   if (state.view === 'map') background?.show(); else background?.hide();
   $('calendar-panel').hidden = state.view !== 'calendar';
-  $('results-panel').hidden = state.view === 'map';
   $('selection-bar').hidden = !state.selectedDate;
   $('selected-date-label').textContent = state.selectedDate ? `${dateLabel(state.selectedDate)} 열리는 행사` : '';
   if (map && state.view === 'map') requestAnimationFrame(() => map.invalidateSize({ pan: false }));
@@ -241,7 +238,7 @@ function distanceKm(event, position = state.position) {
 function formatDistance(km) { return km < 10 ? `${km.toFixed(1)}km` : `${Math.round(km).toLocaleString('ko-KR')}km`; }
 function getVisibleEvents() {
   let result = filterEvents(events, { ...state, saved }, today);
-  if (nearbyListOnly && state.view === 'list') result = result.filter(window.OjjudaOutingPins.hasPoint);
+  if (nearbyListOnly) result = result.filter(window.OjjudaOutingPins.hasPoint);
   if (state.view === 'calendar') {
     const month = monthRange(state.month);
     result = result.filter(event => overlaps(event, month.start, month.end));
@@ -283,7 +280,6 @@ function render() {
   $('checked-at').textContent = (updatedAt || '').slice(0, 10).replaceAll('-', '.') || '확인 중';
   $('data-status').hidden = !dataLoadError;
   $('data-status').textContent = dataLoadError ? '최신 자료 연결 실패 · 이전에 불러온 자료를 표시 중' : '';
-  renderSearchMatch();
   renderList();
   if (state.view === 'calendar') renderCalendar();
   if (state.view === 'map') renderMapMarkers();
@@ -352,27 +348,11 @@ function cardMarkup(event) {
     <button class="card-save outing-card-save ${isSaved ? 'saved' : ''}" data-save-event="${escapeHTML(event.id)}" aria-pressed="${isSaved}" aria-label="${escapeHTML(event.title)} ${isSaved ? '관심 행사에서 해제' : '관심 행사로 저장'}">${icon('bookmark')}</button>
   </article>`;
 }
-function renderSearchMatch() {
-  const preview = $('search-match');
-  preview.hidden = state.view !== 'map' || !state.query.trim();
-  if (preview.hidden) return;
-  const first = filteredEvents[0];
-  const open = $('search-match-open'), list = $('search-match-list');
-  open.hidden = !first;
-  open.dataset.openEvent = first?.id || '';
-  $('search-match-name').textContent = first?.title || '';
-  $('search-match-empty').hidden = !!first;
-  list.hidden = filteredEvents.length < 2;
-  if (!list.hidden) list.textContent = `전체 ${filteredEvents.length}건 목록 보기`;
-}
 function renderList() {
   const list = $('event-list');
   const pageCount = Math.ceil(filteredEvents.length / eventsPerPage);
   listPage = Math.max(0, Math.min(listPage, pageCount - 1));
-  const showList = state.view !== 'map';
-  $('list-pages').hidden = !showList || pageCount <= 1;
-  list.hidden = !showList;
-  if (!showList) { list.replaceChildren(); return; }
+  $('list-pages').hidden = pageCount <= 1;
   if (filteredEvents.length) {
     const start = listPage * eventsPerPage;
     list.innerHTML = filteredEvents.slice(start, start + eventsPerPage).map(cardMarkup).join('');
@@ -382,7 +362,7 @@ function renderList() {
     return;
   }
   if (nearbyListOnly) {
-    list.innerHTML = '<div class="empty-state"><h3>조건에 맞는 주변 행사가 없어요</h3><button data-view="list">일반 목록 보기</button></div>';
+    list.innerHTML = '<div class="empty-state"><h3>조건에 맞는 주변 행사가 없어요</h3><button data-action="ordinary-results">일반 목록 보기</button></div>';
     return;
   }
   const archive = state.period !== 'undecided' && state.region === 'all' && (state.category === 'campus' || /대학|캠퍼스|학교/.test(state.query)) && events.some(event => event.category === 'campus' && hasEventDates(event) && event.end < today);
@@ -603,10 +583,6 @@ function bindInteractions() {
       resetFilters();
     });
   }
-  $('search-match-list').addEventListener('click', () => {
-    updateState({ view: 'list' });
-    $('event-list').querySelector('[data-open-event]')?.focus();
-  });
   $('reset').addEventListener('click', resetFilters);
   $('saved-toggle').addEventListener('click', () => {
     if (state.savedOnly) { resetFilters(); return; }
@@ -663,6 +639,7 @@ function bindInteractions() {
       case 'about': showAbout(); break;
       case 'close-about': closeAbout(); break;
       case 'close-event': closeEvent(); break;
+      case 'ordinary-results': updateState({ sort:'date' }); break;
       case 'clear-date': updateState({ selectedDate: '' }); break;
       case 'campus-archive': showCampusArchive(); break;
       case 'reset-filters': resetFilters(); break;
@@ -687,9 +664,6 @@ function bindInteractions() {
   }
   $('prev-page').addEventListener('click', () => changePage(-1));
   $('next-page').addEventListener('click', () => changePage(1));
-  narrowScreen?.addEventListener('change', () => {
-    if (hasLoadedData) { renderLocationNote(); renderList(); }
-  });
   window.addEventListener('storage', event => {
     if (event.key === SAVE_KEY) { saved = readSaved(); render(); if (currentEventId) renderDetail(eventById.get(currentEventId)); }
   });
@@ -698,10 +672,10 @@ function bindInteractions() {
     setLocationFeedback('');
     restoringRoute = true;
     const route = readRoute();
-    // A detail-only history step keeps the visible nearby page and its current GPS fix.
-    const sameNearbyList = nearbyListOnly && hasRecentPosition(state.position) &&
+    // Returning from a detail keeps the current page, keyboard focus target and map camera.
+    const sameResults = (!state.position || hasRecentPosition(state.position)) &&
       Object.keys(route).every(key => key === 'position' || route[key] === state[key]);
-    if (!sameNearbyList) {
+    if (!sameResults) {
       state = route;
       nearbyListOnly = false;
       listPage = 0;
@@ -710,8 +684,10 @@ function bindInteractions() {
     const id = new URLSearchParams(location.search).get('event');
     if (id && eventById.has(id)) openEvent(id, { fromRoute: true }); else closeEvent({ fromRoute: true });
     restoringRoute = false;
-    requestMapFit();
-    if (!sameNearbyList && state.sort === 'distance') void locateOnEntry();
+    if (!sameResults) {
+      requestMapFit();
+      if (state.sort === 'distance') void locateOnEntry();
+    }
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
@@ -893,7 +869,7 @@ function locateUser(kind = 'map') {
     if (intent.kind !== 'map') state.sort = 'distance';
     if (intent.kind === 'nearby') {
       nearbyListOnly = true;
-      state.view = 'list';
+      if (state.view === 'calendar') state.view = 'list';
       listPage = 0;
     }
     syncControls(); render(); writeRoute();
@@ -997,9 +973,6 @@ function locateUser(kind = 'map') {
   } else requestDevicePosition();
 }
 function renderDataError() {
-  $('results-panel').hidden = false;
-  $('event-list').hidden = false;
-  $('map-list-link').hidden = true;
   $('list-pages').hidden = true;
   $('event-list').innerHTML = '<div class="empty-state"><span class="empty-symbol">' + icon('info') + '</span><h3>일정을 불러오지 못했어요</h3><p>인터넷 연결을 확인하고 다시 시도해 주세요.</p><button data-action="retry-load">다시 불러오기</button></div>';
   $('result-count').textContent = '—';

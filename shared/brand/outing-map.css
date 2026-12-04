@@ -2,7 +2,7 @@ body.outing-directory .outing-map-viewport {
   position:relative;
   isolation:isolate;
   width:100%;
-  height:clamp(370px,64svh,620px);
+  height:calc(clamp(370px, 64svh, 620px) * 2 / 3);
   overflow:hidden;
   background:#d8e6e9;
 }

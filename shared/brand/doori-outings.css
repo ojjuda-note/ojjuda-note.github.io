@@ -176,7 +176,7 @@ body.outing-directory main.wrap { padding-top: 20px; }
   .outing-directory .results-toolbar .outing-result-heading:is(#result-count,#results-heading) { font-size: 16px; }
 }
 
-/* A map is a single canvas. Opening the list replaces the canvas at the same location. */
+/* Place the results immediately after the map in normal document flow. */
 .outing-directory .outing-workspace[data-view] {
   display: block; width: 100%; min-height: 0; height: auto; max-height: none; margin: 0;
 }
@@ -191,6 +191,8 @@ body.outing-directory main.wrap { padding-top: 20px; }
   display: block; min-width: 0; width: 100%; max-height: none; margin: 0; padding: 0;
   border: 1px solid var(--outing-stroke); border-radius: 12px; background: rgb(251 250 246 / 94%); overflow: hidden;
 }
+.outing-directory .outing-workspace[data-view=map] > .outing-results { margin-top: 10px; }
+body.outing-directory.map-is-expanded .outing-workspace > .outing-results { display: none; }
 .outing-directory .outing-workspace[data-view=calendar] .calendar-panel { height: auto; min-height: 320px; margin-bottom: 12px; }
 .outing-directory .outing-results .outing-sort {
   display: flex; align-items: center; justify-content: space-between; min-height: 47px; padding: 1px 16px; gap: 10px;

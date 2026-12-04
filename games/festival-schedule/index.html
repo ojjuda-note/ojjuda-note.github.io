@@ -10,20 +10,20 @@
   <title>축제일정 · 전국 축제 지도와 캘린더</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/vendor/leaflet.css">
-  <link rel="stylesheet" href="./style.css?v=20261204-nearby25">
+  <link rel="stylesheet" href="./style.css?v=20261204-maplist1">
   <link rel="stylesheet" href="/shared/brand/outing-map-pins.css?v=20261204-nearby25">
-  <script src="/shared/brand/outing-map-pins.js?v=20261204-nearby25" defer></script>
+  <script src="/shared/brand/outing-map-pins.js?v=20261204-maplist1" defer></script>
   <script src="/shared/brand/outing-map.js?v=20261204-outing-map1" defer></script>
   <script src="/shared/location/outing-position.js?v=20261204-outing-ui2" defer></script>
   <script src="/shared/brand/outing-data-sources.js?v=20261204-catalog1" defer></script>
   <script src="/shared/brand/doori-outings.js?v=20261204-outing-map1" defer></script>
   <script src="./assets/vendor/leaflet.js" defer></script>
-  <script src="./app.js?v=20261204-nearby25" type="module"></script>
+  <script src="./app.js?v=20261204-maplist1" type="module"></script>
   <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1">
   <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
-  <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-outing-map2">
+  <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-maplist1">
   <script src="/shared/brand/outing-search.js?v=20261204-outing-ui2" defer></script>
-  <link rel="stylesheet" href="/shared/brand/outing-map.css?v=20261204-outing-map1">
+  <link rel="stylesheet" href="/shared/brand/outing-map.css?v=20261204-maplist1">
 </head>
 <body class="doori-outing-page outing-directory">
 <a class="skip-link" href="#explore">행사 목록으로 건너뛰기</a>
@@ -72,12 +72,6 @@
       </div>
     </section>
   </div>
-  <section id="search-match" class="search-match" aria-label="지도 검색 결과" hidden>
-    <p id="search-match-empty" role="status" hidden>검색 조건에 맞는 행사가 없어요.</p>
-    <button id="search-match-open" type="button" hidden><span id="search-match-name"></span><span class="search-match-action">상세 보기</span></button>
-    <button id="search-match-list" class="search-match-list" type="button" hidden></button>
-  </section>
-
   <div id="location-feedback" class="location-feedback" hidden>
     <span id="location-feedback-text" role="status" aria-live="polite"></span>
     <div class="location-feedback-actions"><button id="location-region" data-choose-outing-region type="button" hidden>지역 선택</button><button id="location-results" type="button" hidden>가까운 행사 목록</button><a id="location-open-browser" href="./index.html" target="_blank" rel="noopener noreferrer" hidden>브라우저에서 열기</a></div>
@@ -103,7 +97,7 @@
       <div id="calendar-grid" class="calendar-grid" role="group" aria-label="날짜별 행사"></div>
       <p class="calendar-help">날짜를 누르면 그날의 행사를 볼 수 있어요.</p>
     </section>
-    <aside id="results-panel" class="results-panel outing-results" hidden aria-label="검색된 행사">
+    <aside id="results-panel" class="results-panel outing-results" aria-label="검색된 행사">
       <div class="list-toolbar outing-sort"><strong id="list-label">위치 확인 전 · 일정순</strong><label class="outing-sort-control"><select id="sort" aria-label="목록 정렬"><option value="distance">가까운순</option><option value="date">일정순</option><option value="region">지역순</option><option value="name">이름순</option><option value="scale_desc">규모 큰 순</option><option value="scale_asc">규모 작은 순</option></select></label></div>
       <div id="location-note" class="location-note" hidden></div>
       <div id="event-list" class="event-list outing-cards" aria-live="polite"><div class="loading-state"><div class="loading-ring"></div><p>행사를 불러오고 있어요.</p></div></div>
