@@ -7,7 +7,7 @@
     '/groups/composer.css?v=20261129-group-photos1',
     '/features/groups/appearance.css?v=20261204-group-search1',
     '/shared/share/page-share.css?v=20261123-park-share1',
-    '/groups/navigation.css?v=20261126-group-password1'
+    '/groups/navigation.css?v=20261204-agit-design1'
   ];
   let host, owner, board, loading;
   const active = () => !!host && !host.hidden;

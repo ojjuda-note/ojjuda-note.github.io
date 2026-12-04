@@ -71,7 +71,7 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 .agit-stamp-day.is-today.is-stamped strong{animation:agit-stamp-pop .32s ease-out}
 @keyframes agit-stamp-pop{0%{transform:scale(.72) rotate(-8deg)}75%{transform:scale(1.14) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
 .agit-stamp-button{display:inline-flex; align-items:center; justify-content:center; min-height:44px; width:100%; padding:8px 12px; border:1px solid var(--agit-line); border-radius:9px; background:var(--surface-2); color:var(--accent-ink); font-size:14px; font-weight:650; cursor:pointer;}
-.agit-stamp-button:hover:not(:disabled){background:color-mix(in srgb,var(--accent,#245a48) 85%,var(--ink,#223a30));transform:translateY(-2px)}
+.agit-stamp-button:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}
 .agit-stamp-button:disabled{background:var(--accent-soft,#e5f1e8);color:var(--ink-2,#62756a);cursor:default}
 
 /* One horizontal icon dock keeps all five daily actions in view. */
@@ -148,11 +148,11 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 }
 @media(max-width:740px){
  .agit-hub{padding:0 0 28px}
- .agit-checkin{gap:12px;margin-top:12px;padding:15px;border-radius:20px}
+ .agit-checkin{gap:12px;margin-top:12px;padding:16px;border-radius:16px}
 
  .agit-checkin-label h2{font-size:16px}
- .agit-checkin-label small{font-size:11px}
- .agit-stamp-button{min-width:118px;min-height:40px;font-size:11px;padding:8px}
+ .agit-checkin-label small{font-size:13px}
+ .agit-stamp-button{min-width:118px}
  .agit-stamp-days{gap:4px}
  .agit-stamp-day strong{width:min(35px,100%)}
  .agit-life{margin-top:20px}
