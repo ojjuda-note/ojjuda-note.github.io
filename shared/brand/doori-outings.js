@@ -46,16 +46,39 @@
     }
     const back = document.querySelector('.site-header .doori-outings-return');
     if (!back) return;
-    if (window.self !== window.top) { back.hidden = true; return; }
-    if (!fromTogether) return;
-    back.href = '/doori/';
-    back.setAttribute('aria-label','같이로 돌아가기');
-    back.textContent = '← 같이';
+    if (fromTogether) {
+      back.href = '/doori/';
+      back.setAttribute('aria-label','같이로 돌아가기');
+      back.textContent = '← 같이';
+    }
     const brand = document.querySelector('.site-header a.brand');
     if (brand) {
       const url = new URL(brand.href,location.href);
-      if (url.origin === location.origin) { url.searchParams.set('from','together'); brand.href = url.pathname + url.search + url.hash; }
+      if (url.origin === location.origin) {
+        if (fromTogether) url.searchParams.set('from','together');
+        if (originParams.get('embedded') === '1' && window.self !== window.top) url.searchParams.set('embedded','1');
+        brand.href = url.pathname + url.search + url.hash;
+      }
     }
+    // Once the directory is usable, its own back link takes over from the
+    // loading header. The host still handles returning to the same Agit screen.
+    const host = window.frameElement?.closest('.restaurant-guide-dialog, .festival-schedule-dialog');
+    const header = host?.querySelector(':scope > header');
+    const hostBack = header?.querySelector('button');
+    if (!hostBack || originParams.get('embedded') !== '1') return;
+    back.addEventListener('click',event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      hostBack.click();
+    });
+    function useDirectoryHeader() {
+      const hadFocus = header.contains(host.ownerDocument.activeElement);
+      header.hidden = true;
+      if (hadFocus) back.focus({preventScroll:true});
+    }
+    useDirectoryHeader();
+    window.addEventListener('pageshow',useDirectoryHeader);
+    window.addEventListener('pagehide',() => { header.hidden = false; });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', connectReturnLink, {once:true});
   else connectReturnLink();

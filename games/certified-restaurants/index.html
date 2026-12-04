@@ -10,17 +10,21 @@
   <link rel="stylesheet" href="./vendor/leaflet.css">
   <link rel="stylesheet" href="/games/certified-restaurants/restaurant-ratings.css?v=20261106-source-folders1">
   <link rel="stylesheet" href="/games/certified-restaurants/restaurant-comments.css?v=20261109-restaurants-comments1">
-  <link rel="stylesheet" href="./style.css?v=20261204-outing-ui2">
+  <link rel="stylesheet" href="./style.css?v=20261204-outing-map1">
+  <link rel="stylesheet" href="/shared/brand/outing-map-pins.css?v=20261204-outing-map1">
+  <script src="/shared/brand/outing-map-pins.js?v=20261204-outing-map1" defer></script>
+  <script src="/shared/brand/outing-map.js?v=20261204-outing-map1" defer></script>
   <script src="/shared/location/outing-position.js?v=20261204-outing-ui2" defer></script>
-  <script src="/shared/brand/doori-outings.js?v=20261204-agit-menu2" defer></script>
+  <script src="/shared/brand/doori-outings.js?v=20261204-outing-map1" defer></script>
   <script src="./vendor/leaflet.js" defer></script>
   <script src="/games/certified-restaurants/restaurant-ratings.js?v=20261106-source-folders1" defer></script>
   <script src="/games/certified-restaurants/restaurant-comments.js?v=20261204.2" defer></script>
-  <script src="./app.js?v=20261204-outing-ui2" defer></script>
+  <script src="./app.js?v=20261204-outing-map1" defer></script>
   <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1">
   <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
-  <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-outing-ui2">
+  <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-outing-map1">
   <script src="/shared/brand/outing-search.js?v=20261204-outing-ui2" defer></script>
+  <link rel="stylesheet" href="/shared/brand/outing-map.css?v=20261204-outing-map1">
 </head>
 <body class="doori-outing-page outing-directory">
   <a class="skip-link" href="#results">가게 목록으로 이동</a>
@@ -59,6 +63,8 @@
             <button type="button" class="guide-filter" data-guide="broadcast" aria-pressed="false"><span class="guide-dot broadcast-dot" aria-hidden="true"></span>방송</button>
           </div>
           <div class="outing-filter-footer">
+          <a id="member-directory" class="member-directory" href="/world.html?game=restaurants" target="_top" hidden>회원용 지도 열기</a>
+
             <a id="recommendations-link" class="member-menu-link" href="/world.html?game=restaurants&amp;restaurantView=recommendations" target="_top"><span class="member-menu-title">추천맛집</span><span class="member-menu-arrow" aria-hidden="true">→</span></a>
             <button type="button" id="reset" class="outing-reset">초기화</button>
           </div>
@@ -80,28 +86,20 @@
 
         <div class="view-switch" role="group" aria-label="보기 방식"><button id="show-map" type="button" aria-pressed="true"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m3 4 4-1 6 2 4-1v12l-4 1-6-2-4 1V4Zm4-1v12m6-10v12" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>지도</button><button id="show-list" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10M3 5h.01M3 10h.01M3 15h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>목록</button></div>
       </div>
-      <p id="result-coverage" class="result-coverage sr-only" aria-live="polite" hidden></p>
     </div>
 
     <p id="broadcast-note" class="broadcast-note" hidden>방송에 소개된 식당을 모았어요. 프로그램과 방영 정보는 가게 정보에서 확인할 수 있어요.</p>
     <p id="status" class="status" role="status" hidden></p>
     <div id="recommendations-error" class="status is-error" role="status" hidden>추천맛집을 불러오지 못했어요. <button id="retry-recommendations" type="button">다시 불러오기</button></div>
-    <section id="workspace" class="workspace" data-view="map" aria-label="맛집 지도와 목록">
+    <section id="workspace" class="workspace outing-workspace" data-view="map" aria-label="맛집 지도와 목록">
       <div id="map-panel" class="map-panel">
         <div id="map" role="region" aria-label="선정 식당 지도"><div class="map-loading">지도를 준비하고 있어요.</div></div>
 
-        <button id="map-expand" class="map-expand" type="button" aria-pressed="false" aria-label="지도 크게 보기"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7 2H2v5m11-5h5v5M2 13v5h5m11-5v5h-5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span id="map-expand-label">지도 크게 보기</span></button>
-        <div id="map-message" class="map-message" hidden><span id="map-message-text"></span><button id="retry-map" type="button">다시 불러오기</button></div>
-        <nav id="map-pagination" class="map-pagination" aria-label="지도 맛집 넘기기" hidden>
-          <button id="map-prev" type="button" aria-controls="map" disabled>이전 50곳</button>
-          <span id="map-page-status" role="status" aria-live="polite"></span>
-          <button id="map-next" type="button" aria-controls="map">더 보기 · 50곳</button>
-        </nav>
       </div>
-      <div id="results" class="results-panel" tabindex="-1" aria-label="선정 식당 목록">
-        <div class="list-toolbar">
-          <a id="member-directory" class="member-directory" href="/world.html?game=restaurants" target="_top" hidden>회원용 지도 열기</a>
-          <strong id="list-label" class="sr-only">위치 확인 전 · 이름순</strong>
+      <p id="result-coverage" class="outing-map-coverage" hidden></p>
+      <div id="results" class="results-panel outing-results" hidden tabindex="-1" aria-label="선정 식당 목록">
+        <div class="list-toolbar outing-sort">
+          <strong id="list-label">위치 확인 전 · 이름순</strong>
           <select id="sort-order" class="sort-order" aria-label="목록 정렬" aria-describedby="sort-description">
             <option value="distance" selected>가까운순</option>
             <option value="name">이름순</option>
@@ -111,12 +109,12 @@
         </div>
         <p id="sort-description" class="sort-description" role="status" hidden></p>
         <button id="retry-sort" class="retry-sort" type="button" hidden>별점 다시 불러오기</button>
-        <div id="cards" class="cards"><div class="loading-state"><span class="loading-ring" aria-hidden="true"></span><p>확인된 맛집을 불러오고 있어요.</p></div></div>
-        <button id="load-more" class="load-more" type="button" hidden>더 보기</button>
+        <div id="cards" class="cards outing-cards"><div class="loading-state"><span class="loading-ring" aria-hidden="true"></span><p>확인된 맛집을 불러오고 있어요.</p></div></div>
+        <nav class="outing-pages" id="list-pages" aria-label="맛집 목록 페이지" hidden><button id="list-previous" type="button" disabled>이전</button><span id="list-page-number" role="status"></span><button id="load-more" type="button">다음</button></nav>
       </div>
     </section>
 
-    <footer class="page-footer data-note"><details><summary>자료 안내</summary><p id="coverage">공식 출처로 확인한 일부 식당부터 제공합니다.</p><p><span id="updated"></span> · 선정·발행 연도와 출처는 가게 정보에서 확인할 수 있어요.</p><section id="collections" class="collection-links" aria-label="공식 전체 지도" hidden></section><div id="collection-sources"></div><p>지도: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></p></details></footer>
+    <footer class="outing-data"><details><summary>자료 안내</summary><p id="coverage">공식 출처로 확인한 일부 식당부터 제공합니다.</p><p><span id="updated"></span> · 선정·발행 연도와 출처는 가게 정보에서 확인할 수 있어요.</p><section id="collections" class="collection-links" aria-label="공식 전체 지도" hidden></section><div id="collection-sources"></div><p>지도: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></p></details></footer>
   </main>
 
   <dialog id="detail" class="detail-dialog" aria-labelledby="detail-title"><div class="detail-shell"><button id="close-detail" class="close-detail" type="button" aria-label="가게 정보 닫기">×</button><div id="detail-content"></div></div></dialog>

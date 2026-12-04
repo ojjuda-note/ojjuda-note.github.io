@@ -64,8 +64,8 @@ function leafletStub(w) {
     if (options.icon) { element.className = options.icon.className || ''; element.innerHTML = options.icon.html || ''; }
     const result = {kind,coordinates:coordinates && plain(coordinates),options,element,handlers:{},removed:false,
       on(type,listener){this.handlers[type]=listener;return this;},
-      addTo(target){target.addLayer(this);this.target=target;return this;},
-      bindTooltip(value){this.tooltip=value;return this;},getElement(){return element;}};
+      addTo(target){target.addLayer(this);this.target=target;return this;},remove(){this.target?.removeLayer(this);return this;},
+      bindTooltip(value){this.tooltip=value;return this;},getElement(){return element;},bindPopup(make){this.makePopup=make;return this;},openPopup(){this.target.container.append(this.makePopup());return this;}};
     layers.push(result);return result;
   }
   const L = {
@@ -73,7 +73,7 @@ function leafletStub(w) {
       const map = {container,options,layers:new Set(),fits:[],views:[],invalidations:0,removed:false,
         addLayer(item){this.layers.add(item);item.removed=false;if(item.element)this.container.append(item.element);},
         removeLayer(item){this.layers.delete(item);item.removed=true;item.element?.remove();return this;},
-        setView(coordinates,zoom){this.views.push({coordinates:plain(coordinates),zoom});return this;},
+        on(){return this;},getZoom(){return this.views.at(-1)?.zoom || 7;},getBounds(){return {pad(){return this;},contains(){return true;}};},setView(coordinates,zoom){this.views.push({coordinates:plain(coordinates),zoom});return this;},
         fitBounds(coordinates,settings){this.fits.push({coordinates:plain(coordinates),settings:plain(settings)});return this;},
         invalidateSize(){this.invalidations++;return this;},remove(){this.removed=true;}};
       maps.push(map);return map;
@@ -97,7 +97,7 @@ async function harness(t,options = {}) {
   const errors = [],requests = [],gps = [],permissionQueries = [],clipboard = [],storageWrites = [],historyWrites = [],geoRequests = [];
   const vc = new VirtualConsole();vc.on('jsdomError',error=>errors.push(error.message));
   const dom = new JSDOM(HTML.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''),{
-    url:options.url || 'https://ojjuda.kr/date/?sort=balanced',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc
+    url:options.url || 'https://ojjuda.kr/date/?sort=balanced&view=list',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc
   });
   t.after(()=>{dom.window.close();assert.deepEqual(errors,[],'no browser runtime errors');assert.equal(gps.length,0,'no native GPS API is used');});
   const w = dom.window,context = dom.getInternalVMContext();
@@ -125,7 +125,7 @@ async function harness(t,options = {}) {
   };
   const map = leafletStub(w);w.L=map.L;
   const scripts = [...HTML.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/gi)].map(match=>new URL(match[1],w.location.href).pathname)
-    .filter(file=>['/shared/brand/outing-data-sources.js','/shared/brand/outing-search.js','/shared/brand/doori-outings.js'].includes(file) || file.startsWith('/features/date-guide/'));
+    .filter(file=>['/shared/brand/outing-data-sources.js','/shared/brand/outing-map.js','/shared/brand/outing-map-pins.js','/shared/brand/outing-search.js','/shared/brand/doori-outings.js'].includes(file) || file.startsWith('/features/date-guide/'));
   assert.ok(scripts.indexOf('/features/date-guide/model.js')<scripts.indexOf('/features/date-guide/app.js'));
   assert.ok(scripts.indexOf('/features/date-guide/location.js')>=0 && scripts.indexOf('/features/date-guide/location.js')<scripts.indexOf('/features/date-guide/app.js'));
   for (const file of scripts) {
@@ -146,8 +146,8 @@ async function harness(t,options = {}) {
   const search = value => {$('input#query').value=value;$('form#search-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));};
   const cards = () => all('#results [data-card]').map(element=>element.dataset.card);
   const mainMap = () => map.maps.find(item=>item.container.id==='places-map');
-  const userMarkers = () => [...(mainMap()?.layers || [])].filter(item=>item.kind==='position');
-  const markers = () => [...(mainMap()?.layers || [])].find(item=>item.kind==='group')?.getLayers() || [];
+  const userMarkers = () => [...(mainMap()?.layers || [])].filter(item=>item.options?.icon?.className==='outing-user-location');
+  const markers = () => [...(mainMap()?.layers || [])].filter(item=>item.options?.icon?.className?.includes('outing-place-pin'));
   const position = extra => ({...ORIGIN,checkedAt:now,...extra});
   async function success(extra = {},request = geoRequests.at(-1)) {assert.ok(request,'a location request exists');request.resolve(position(extra));await settle();}
   async function failure(code,request = geoRequests.at(-1)) {assert.ok(request,'a location request exists');request.reject(Object.assign(new Error(code),{code}));await settle();}
@@ -166,12 +166,13 @@ async function harness(t,options = {}) {
     geoRequests,requests,permissionQueries,clipboard,storageWrites,historyWrites,map,mainMap,userMarkers,markers,data};
 }
 
-test('an explicit balanced catalog boots with only the first 30 cards and map markers',async t=>{
-  const h=await harness(t,{published:true});
+test('an explicit balanced catalog boots on the map without mounting hidden cards',async t=>{
+  const h=await harness(t,{published:true,url:'https://ojjuda.kr/date/?sort=balanced'});
   const expected=h.w.OjjudaDateGuide.normalizeCatalog(...FILES.map(file=>h.data[file])).places;
-  assert.ok(expected.length>30);assert.equal(h.cards().length,30);assert.equal(h.markers().length,30);
-  assert.match(h.$('#result-count').textContent,new RegExp(String(expected.length)));
-  assert.match(h.$('#page-summary').textContent,/1–30곳/);
+  assert.ok(expected.length>24);assert.equal(h.cards().length,0);
+  assert.ok(h.$('#outing-list-panel').hidden);
+  assert.match(h.$('#result-count').textContent,new RegExp(expected.length.toLocaleString('ko-KR')));
+  assert.match(h.$('#page-summary').textContent,/1–24곳/);
   assert.equal(h.requests.length,4);assert.equal(h.geoRequests.length,0);assert.equal(h.permissionQueries.length,0);
   assert.equal(h.$('#sort').value,'balanced');assert.equal(h.$('#nearby-search').getAttribute('aria-pressed'),'false');
   assert.equal(h.$('#results-layout').dataset.view,'map');assert.equal(h.map.maps.length,1);
@@ -184,8 +185,8 @@ test('a fresh visit starts nearby discovery and orders the first page with the c
   assert.equal(h.$('#nearby-search').getAttribute('aria-busy'),'true');
   assert.equal(h.all('.card-distance').length,0);assert.match(h.$('#list-label').textContent,/위치 확인 중/);
   assert.equal(h.$('#photo-filter').getAttribute('aria-pressed'),'false');
-  await h.success();assert.equal(h.cards()[0],'cafe-near');
-  assert.equal(h.$('#sort').value,'distance');assert.equal(h.userMarkers().length,1);
+  await h.success();h.click('#list-view');assert.equal(h.cards()[0],'cafe-near');
+  h.click('#map-view');await h.settle();assert.equal(h.$('#sort').value,'distance');assert.equal(h.userMarkers().length,1);
 });
 
 test('automatic nearby failure quietly preserves nationwide fallback results',async t=>{
@@ -202,20 +203,21 @@ test('choosing a different sort cancels automatic nearby discovery and survives 
   assert.equal(h.$('#sort').value,'name');assert.match(h.w.location.search,/sort=name/);
 });
 
-test('pages keep cards and map in sync, retain every place and restart when filters change',async t=>{
+test('pages retain every place and restart when filters change',async t=>{
   const data=fixtureData();
   data[FILES[0]].places=Array.from({length:65},(_,i)=>place('page-'+String(i+1).padStart(2,'0'),{lat:37.5+i/1000,photos:[photo(i+1)]}));
   data[FILES[1]].drives=[];data[FILES[2]].walks=[];data[FILES[3]].exclusions=[];
   const h=await harness(t,{data});
-  const first=h.cards();assert.equal(first.length,30);assert.equal(h.all('#results img').length,30);
-  assert.equal(h.markers().length,30);assert.equal(h.$('#page-prev').disabled,true);
+  const first=h.cards();assert.equal(first.length,24);assert.equal(h.all('#results img').length,24);
+  assert.equal(h.markers().length,0);assert.equal(h.$('#page-prev').disabled,true);
   h.click('#page-next');await h.settle();const second=h.cards();
-  assert.equal(second.length,30);assert.equal(second.some(id=>first.includes(id)),false);
-  assert.deepEqual(h.markers().map(marker=>marker.options.title),second);assert.match(h.$('#page-summary').textContent,/31–60곳/);
+  assert.equal(second.length,24);assert.equal(second.some(id=>first.includes(id)),false);
+  assert.match(h.$('#page-summary').textContent,/25–48곳/);
   h.click('#page-next');await h.settle();const third=h.cards();
-  assert.equal(third.length,5);assert.equal(h.markers().length,5);assert.equal(h.$('#page-next').disabled,true);
+  assert.equal(third.length,17);assert.equal(h.$('#page-next').disabled,true);
   assert.equal(new Set([...first,...second,...third]).size,65);assert.match(h.$('#page-status').textContent,/3 \/ 3/);
   h.click('#page-prev');assert.deepEqual(h.cards(),second);
+  h.click('#map-view');await h.settle();assert.equal(h.$('#places-map').dataset.mappedTotal,'65');
   h.click('#list-view');assert.deepEqual(h.cards(),second);
   h.set('region','서울');assert.deepEqual(h.cards(),first);assert.match(h.$('#page-status').textContent,/1 \/ 3/);
   h.search('일치하지않는장소');assert.equal(h.cards().length,0);assert.equal(h.$('#pagination').hidden,true);
@@ -255,7 +257,7 @@ test('detail Back and Forward keep the map and filters and a shared detail can r
   const h=await harness(t,{url:'https://ojjuda.kr/date/?sort=balanced&from=together&region='+encodeURIComponent('서울')});
   h.search('초록');
   const list=h.w.location.href, length=h.w.history.length, map=h.mainMap();
-  h.click('[data-open="cafe-near"]');h.click('[data-open="cafe-near"]');
+  h.click('#search-match-open');h.click('#search-match-open');
   assert.equal(h.w.history.length,length+1);
   const traversal=async direction=>{h.w.history[direction]();await h.advance(10);};
   await traversal('back');
@@ -288,7 +290,7 @@ test('missing and failed images keep a useful source link and never replace anot
   const h=await harness(t);
   h.click('[data-open="cafe-far"]');
   assert.equal(h.all('#detail-photos img').length,0);
-  const search=new URL(h.$('[data-card="cafe-far"] .photo-search-link').href);
+  const search=new URL(h.$('#detail-photos a:last-child').href);
   assert.equal(search.searchParams.get('where'),'image');assert.equal(search.searchParams.get('query'),'서울 종로구 먼 초록 카페');
   assert.equal(h.$('#detail-photos a:last-child').href,search.href);
   assert.equal(h.$('#detail-photos a').href,h.data[FILES[0]].places[1].sourceUrl);
@@ -309,15 +311,18 @@ test('a verified Instagram page opens from photo guidance without posing as an e
   data[FILES[0]].places[1].website='https://www.instagram.com/verified_cafe/';
   data[FILES[0]].places[3].website='https://instagram.com.example.test/unrelated/';
   const h=await harness(t,{data});
-  const instagram=h.$('[data-card="cafe-far"] .photo-source-link');
+  h.click('[data-open="cafe-far"]');
+  const instagram=h.$('#detail-photos a');
   assert.equal(instagram.href,'https://www.instagram.com/verified_cafe/');
   assert.match(instagram.textContent,/인스타에서 사진 보기/);
-  h.click('[data-open="cafe-far"]');
   assert.equal(h.$('#detail-photos a').href,instagram.href);
   assert.equal(h.all('#detail-photos img').length,0);
   assert.equal(h.$('#detail .detail-source a').href,data[FILES[0]].places[1].sourceUrl);
   h.click('#detail [data-close]');
-  assert.equal(h.$('[data-card="unknown"] .photo-source-link').href,data[FILES[0]].places[3].sourceUrl);
+  h.click('[data-open="unknown"]');
+  await h.advance(10);
+  assert.equal(h.$('#detail-photos a').href,data[FILES[0]].places[3].sourceUrl);
+  h.click('#detail [data-close]');
   h.click('#photo-filter');
   assert.deepEqual(h.cards(),['cafe-near']);
 });
@@ -343,7 +348,7 @@ test('a distance URL acquires the current visitor location and ignores coordinat
   const h=await harness(t,{url:'https://ojjuda.kr/date/?sort=distance&lat=37.50012345&lng=127.00012345'});
   assert.equal(h.$('#sort').value,'distance');assert.equal(h.geoRequests.length,1);
   assert.equal(h.w.location.search,'');assert.equal(h.w.localStorage.length,0);assert.equal(h.w.sessionStorage.length,0);
-  await h.success({lat:35.16,lng:129.16});assert.equal(h.cards()[0],'busan');
+  await h.success({lat:35.16,lng:129.16});h.click('#list-view');assert.equal(h.cards()[0],'busan');
 });
 
 test('nearby success binds distance order, badges and map bounds to the same selected position',async t=>{
@@ -356,10 +361,10 @@ test('nearby success binds distance order, badges and map bounds to the same sel
   assert.deepEqual(h.cards(),['cafe-near','walk-near','cafe-outdoor','drive','unique-mid','cafe-far','busan','unknown']);
   assert.equal(h.all('.card-distance').length,8);assert.match(h.$('[data-card="drive"] .card-distance').textContent,/출발지까지 약/);
   assert.equal(h.$('[data-card="unknown"] .card-distance').textContent,'거리 미확인');
-  assert.equal(h.userMarkers().length,1);assert.deepEqual(h.userMarkers()[0].coordinates,[ORIGIN.lat,ORIGIN.lng]);
-  assert.deepEqual(h.markers().find(marker=>marker.options.title==='근교 드라이브').coordinates,[37.504,127.004]);
-  const bounds=h.mainMap().fits.at(-1).coordinates;assert.deepEqual(bounds[0],[ORIGIN.lat,ORIGIN.lng]);assert.ok(bounds.length<=9);
-  assert.equal(h.markers().length,7);assert.match(h.$('#map-note').textContent,/가까운 장소/);
+  h.click('#map-view');await h.settle();assert.equal(h.userMarkers().length,1);assert.deepEqual(h.userMarkers()[0].coordinates,[ORIGIN.lat,ORIGIN.lng]);
+  assert.equal(h.$('#places-map').dataset.mappedTotal,'7');
+  const nearView=h.mainMap().views.at(-1);assert.deepEqual(nearView.coordinates,[ORIGIN.lat,ORIGIN.lng]);assert.equal(nearView.zoom,10);
+  assert.match(h.$('#map-note').textContent,/드라이브는 출발지/);
 });
 
 test('nearby preserves category, region, environment, search and saved filters',async t=>{
@@ -371,7 +376,7 @@ test('nearby preserves category, region, environment, search and saved filters',
   assert.equal(h.$('#region').value,'서울');assert.equal(h.$('#environment').value,'indoor');assert.equal(h.$('#query').value,'초록');
   assert.equal(h.$('[data-category="cafe"]').getAttribute('aria-pressed'),'true');assert.equal(h.$('#saved-filter').getAttribute('aria-pressed'),'true');
   h.click('#saved-filter');await h.settle();assert.deepEqual(h.cards(),['cafe-near','cafe-far']);
-  assert.equal(h.markers().length,2);assert.equal(h.userMarkers().length,1);
+  h.click('#map-view');await h.settle();assert.equal(h.$('#places-map').dataset.mappedTotal,'2');assert.equal(h.userMarkers().length,1);h.click('#list-view');
   h.search('일치하지않는이름');await h.settle();assert.equal(h.cards().length,0);assert.equal(h.$('#empty').hidden,false);
 });
 
@@ -394,13 +399,13 @@ test('a cancelled late success cannot overwrite a newer pending location request
   h.click('#nearby-search');assert.equal(h.geoRequests.length,2);
   await h.success({lat:35.16,lng:129.16},stale);
   assert.equal(h.$('#sort').value,'balanced');assert.equal(h.all('.card-distance').length,0);assert.equal(h.$('#nearby-search').getAttribute('aria-busy'),'true');
-  await h.success();assert.equal(h.cards()[0],'cafe-near');assert.deepEqual(h.userMarkers()[0].coordinates,[ORIGIN.lat,ORIGIN.lng]);
+  await h.success();assert.equal(h.cards()[0],'cafe-near');h.click('#map-view');await h.settle();assert.deepEqual(h.userMarkers()[0].coordinates,[ORIGIN.lat,ORIGIN.lng]);
 });
 
 test('a cancelled late error cannot clear a newer successful position',async t=>{
   const h=await harness(t);h.click('#nearby-search');const stale=h.geoRequests[0];h.click('#nearby-search');
   await h.locate();await h.failure('denied',stale);
-  assert.equal(h.$('#sort').value,'distance');assert.equal(h.userMarkers().length,1);assert.match(h.$('#list-label').textContent,/직선거리/);
+  h.click('#map-view');await h.settle();assert.equal(h.$('#sort').value,'distance');assert.equal(h.userMarkers().length,1);assert.match(h.$('#list-label').textContent,/직선거리/);
 });
 
 test('ordinary sorting cancels pending nearby work and ignores its late success',async t=>{
@@ -420,11 +425,11 @@ test('reset clears filters and rejects a pending location result without restart
 });
 
 test('explicit refresh forces a new read even while the previous position is still recent',async t=>{
-  const h=await harness(t);await h.locate();const previous=h.userMarkers()[0];
+  const h=await harness(t);await h.locate();h.click('#map-view');await h.settle();const previous=h.userMarkers()[0];
   h.click('#nearby-search');assert.equal(h.geoRequests.length,2);assert.equal(h.geoRequests[1].force,true);
   await h.success({lat:35.16012345,lng:129.16012345});
-  assert.equal(previous.removed,true);assert.equal(h.userMarkers().length,1);assert.equal(h.cards()[0],'busan');
-  assert.deepEqual(h.userMarkers()[0].coordinates,[35.16012345,129.16012345]);
+  assert.equal(previous.removed,true);assert.equal(h.userMarkers().length,1);
+  assert.deepEqual(h.userMarkers()[0].coordinates,[35.16012345,129.16012345]);h.click('#list-view');assert.equal(h.cards()[0],'busan');
 });
 
 test('permission revocation clears existing location and invalidates an in-flight refresh',async t=>{

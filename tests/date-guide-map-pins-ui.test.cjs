@@ -22,22 +22,31 @@ test('overlapping date pins allow either place to be picked by touch or keyboard
     return route.fulfill({status:404,body:''});
   });
   await page.goto('https://map.test/date/?sort=balanced');
-  const pins = page.locator('.date-marker[role=button]');
-  await pins.nth(1).waitFor();
+  const pin = page.getByRole('button',{name:'이 주변 2곳 목록 열기'});
+  const choices = page.getByRole('region',{name:'이 주변 장소 선택'});
+  await pin.waitFor();
+  assert.equal(await page.locator('#places-map').getAttribute('data-mapped-total'),'2');
   for (const name of names) {
-    // Physically touch the shared center; a click targeted at a named DOM
-    // element would miss the obscured marker or bypass Leaflet hit testing.
-    await pins.first().scrollIntoViewIfNeeded();
-    const rect = await pins.first().boundingBox();
+    // Use physical hit testing on the shared marker.
+    await pin.scrollIntoViewIfNeeded();
+    const rect = await pin.boundingBox();
     await page.touchscreen.tap(rect.x + rect.width / 2,rect.y + rect.height / 2);
-    const choices = page.getByRole('group',{name:'겹친 장소 선택'});
-    await choices.getByRole('button',{name,exact:true}).click();
+    await choices.getByRole('button',{name:new RegExp('^'+name)}).tap();
     assert.equal(await page.locator('#detail-title').innerText(),name);
     await page.getByRole('button',{name:'상세 닫기'}).click();
     await page.locator('#detail[open]').waitFor({state:'hidden'});
     await page.waitForURL(url => !url.searchParams.has('spot'));
   }
-  await page.locator('.date-marker[title="산책 입구"]').press('Enter');
+  await pin.press('Enter');
+  const options = choices.locator('[data-place-id]');
+  await page.waitForFunction(() => document.activeElement?.matches('.outing-pin-options button:first-child'));
+  await page.keyboard.press('Tab');
+  assert.equal(await options.nth(1).evaluate(button => button === document.activeElement),true);
+  const selected = await options.nth(1).locator('span').innerText();
+  await page.keyboard.press('Enter');
   await page.locator('#detail[open]').waitFor();
-  assert.equal(await page.locator('#detail-title').innerText(),names[0]);
+  assert.equal(await page.locator('#detail-title').innerText(),selected);
+  await page.goBack();
+  await page.locator('#detail[open]').waitFor({state:'hidden'});
+  await page.waitForFunction(() => document.activeElement?.matches('.outing-place-pin'));
 });

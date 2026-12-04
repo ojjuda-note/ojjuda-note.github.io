@@ -11,7 +11,7 @@ const snapshotDir = '/tmp/festival-live-ui';
 fs.mkdirSync(snapshotDir, { recursive: true });
 
 async function waitLoaded(page) {
-  await page.waitForFunction(() => /^[0-9]+$/.test(
+  await page.waitForFunction(() => /^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(
     document.getElementById('result-count')?.textContent?.trim() || ''
   ), { timeout: 55000 });
 }
@@ -225,9 +225,12 @@ async function verifyCard(page, id, name) {
     await arcade.waitForFunction(() => {
       const frame = document.querySelector('.festival-schedule-dialog[open] iframe');
       const text = frame?.contentDocument?.getElementById('result-count')?.textContent?.trim() || '';
-      return /^[0-9]+$/.test(text);
+      return /^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(text);
     }, { timeout: 60000 });
     const festivalFrame = arcade.frameLocator('.festival-schedule-dialog[open] iframe');
+    assert.equal(await festivalFrame.locator('#map-panel').isVisible(), true);
+    assert.equal(await festivalFrame.locator('[data-event-card]').count(), 0);
+    await festivalFrame.locator('#view-list').click();
     const arcadeCount = await festivalFrame.locator('[data-event-card]').count();
     assert(arcadeCount > 0, 'Arcade iframe did not render event cards');
     await festivalFrame.locator('#filter-toggle').click();

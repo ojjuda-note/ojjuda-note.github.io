@@ -145,30 +145,13 @@ body.map-is-expanded { overflow: hidden; }
 .map-message { position: absolute; z-index: 480; left: 12px; right: 12px; bottom: 83px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 5px; background: #f8f7f4f5; color: var(--muted); font-size: 13px; line-height: 1.6; }
 
 /* Map-specific colors continue to distinguish categories and geography. */
-.leaflet-control-zoom { margin-top: 12px !important; margin-right: 12px !important; border: 1px solid var(--line) !important; border-radius: 5px !important; overflow: hidden; box-shadow: none !important; }
-.leaflet-control-zoom a { width: 44px !important; height: 44px !important; line-height: 44px !important; font-size: 23px !important; color: var(--green) !important; background: #f8f7f4f5 !important; border-bottom-color: var(--line) !important; }
-.leaflet-control-attribution { background: #f8f7f4e8 !important; padding: 3px 6px !important; color: var(--muted) !important; font-size: 10px !important; }
-.leaflet-control-attribution a { color: var(--green) !important; }
 .province-label { color: #65725e; font-size: 12px; font-weight: 500; white-space: nowrap; text-align: center; pointer-events: none; }
 .island-label { color: #74816d; font-size: 11px; white-space: nowrap; text-align: center; }
-.festival-marker { border: 0 !important; background: none !important; }
-.festival-marker::before { content: ''; position: absolute; inset: -5px; }
-.pin-bubble { position: relative; display: flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 8px; border: 2px solid #f8f7f4; border-radius: 50%; background: var(--marker); color: white; font-size: 12px; font-weight: 650; transition: transform .15s; }
-.pin-bubble::after { content: ''; position: absolute; z-index: -1; left: calc(50% - 4px); bottom: -3px; width: 8px; height: 8px; border-radius: 1px; background: var(--marker); transform: rotate(45deg); }
-.pin-bubble .icon { width: 16px; height: 16px; }
-.festival-marker:hover .pin-bubble { transform: translateY(-2px); }
-.festival-marker:focus-visible .pin-bubble { outline: 2px solid var(--green); outline-offset: 2px; }
 .marker-mixed { background: var(--green); }
 .leaflet-popup-content-wrapper { max-width: calc(100vw - 40px); border: 1px solid var(--line); border-radius: 7px; background: #f8f7f4; color: var(--ink); box-shadow: none; }
 .leaflet-popup-tip { background: #f8f7f4; box-shadow: none; }
 .leaflet-popup-content { max-width: calc(100vw - 70px); max-height: 290px; overflow: auto; margin: 14px 16px; font-family: inherit; scrollbar-width: thin; overscroll-behavior: contain; overflow-wrap: anywhere; }
 .leaflet-container a.leaflet-popup-close-button { width: 44px; height: 44px; padding: 10px; color: var(--muted); font-size: 24px; }
-.popup-heading { margin: 0 30px 5px 0; color: var(--muted); font-size: 13px; }
-.popup-event { display: block; width: 100%; min-width: 0; min-height: 44px; padding: 12px 0; border-bottom: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
-.popup-event:last-child { border-bottom: 0; }
-.popup-event strong { display: block; margin-bottom: 5px; color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.6; }
-.popup-event span { font-size: 13px; line-height: 1.6; color: var(--muted); }
-.popup-event:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Event rows keep dates, place and distance at a consistent reading size. */
 .results-panel { display: flex; flex-direction: column; }
@@ -348,7 +331,6 @@ dialog::backdrop { background: rgb(39 42 38 / 40%); backdrop-filter: blur(4px); 
   .map-buttons { right: 10px; top: 110px; }
   .map-options { left: 10px; bottom: 25px; }
   .map-message { left: 10px; right: 10px; bottom: 79px; }
-  .leaflet-control-zoom { margin-top: 10px !important; margin-right: 10px !important; }
   .results-panel { overflow: visible; max-height: none; }
   .event-list { flex: none; overflow: visible; max-height: none; }
   .event-card { padding: 18px 16px; }

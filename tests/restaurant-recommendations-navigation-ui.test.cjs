@@ -31,7 +31,8 @@ test('370px nested member view preserves directory state and half-point ratings 
    if(url.origin!==origin){escaped.push(url.href);return route.abort();}
    if(url.pathname==='/fixture.html')return route.fulfill({contentType:'text/html',body:shell});
    if(url.pathname==='/games/certified-restaurants/index.html')directoryLoads++;
-   if(!url.pathname.startsWith('/games/certified-restaurants/')&&!['/games/certified-restaurants/world-restaurant-guide.css','/games/certified-restaurants/recommended-restaurants.css','/games/certified-restaurants/restaurant-ratings.js','/games/certified-restaurants/restaurant-ratings.css','/games/certified-restaurants/restaurant-location-picker.js','/games/certified-restaurants/restaurant-location-picker.css'].includes(url.pathname))return route.abort();
+   const allowed=['/games/certified-restaurants/','/shared/','/games/festival-schedule/assets/','/features/doori/assets/'];
+   if(!allowed.some(prefix=>url.pathname.startsWith(prefix)))return route.abort();
    const file=path.resolve(root,'.'+url.pathname);
    if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.abort();
    return route.fulfill({path:file});
@@ -39,17 +40,20 @@ test('370px nested member view preserves directory state and half-point ratings 
   const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
   await page.goto(origin+'/fixture.html');await page.locator('#open').click();
   const directory=page.frameLocator('.restaurant-guide-dialog iframe');
+  await directory.locator('#show-list').click();
   await directory.locator('#cards .card-main').first().waitFor();
+  await directory.locator('#filter-toggle').click();
   assert.equal(new URL(await page.locator('.restaurant-guide-dialog iframe').getAttribute('src'),origin).searchParams.get('member-ratings'),'1','authenticated ratings are explicitly enabled on the actual directory frame');
-  assert.equal(await directory.locator('#back-link').isVisible(),false);
+  assert.equal(await directory.locator('#back-link').isVisible(),true);
+  assert.equal(await page.locator('.restaurant-guide-header').isVisible(),false,'the embedded directory supplies the only visible header');
   assert.equal(await directory.locator('#recommendations-link').getAttribute('href'),'/world.html?game=restaurants&restaurantView=recommendations');
   for(const width of [320,370]){
    await page.setViewportSize({width,height:740});
    const fit=await directory.locator('#recommendations-link').evaluate(link=>{const r=link.getBoundingClientRect();return{page:document.documentElement.scrollWidth<=innerWidth+1,link:r.left>=0&&r.right<=innerWidth+1,text:link.scrollWidth<=link.clientWidth+1};});
    assert.deepEqual(fit,{page:true,link:true,text:true},'the directory member entry fits '+width+'px without clipping');
-   assert.equal(await page.locator('.restaurant-guide-header').evaluate(header=>{const r=header.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&header.scrollWidth<=header.clientWidth+1;}),true);
+   assert.equal(await directory.locator('.site-header').evaluate(header=>header.scrollWidth<=innerWidth+1),true);
   }
-  await directory.locator('#category').selectOption('한식');await directory.locator('#filter-toggle').click();
+  await directory.locator('#category').selectOption('한식');
   await directory.locator('#region').selectOption('서울');await directory.locator('#search').fill('서울');await directory.locator('#search').press('Enter');
   await directory.locator('body').evaluate(()=>scrollTo(0,180));
   const snapshot=()=>directory.locator('body').evaluate(()=>({query:document.querySelector('#search').value,region:document.querySelector('#region').value,
@@ -152,13 +156,13 @@ test('the Together return wins over the world overlay history entry', async t =>
    if(url.pathname==='/world.html')return route.fulfill({contentType:'text/html; charset=utf-8',body:worldMarkup});
    if(url.pathname.endsWith('.js'))return route.fulfill({contentType:'text/javascript; charset=utf-8',body:read(url.pathname.slice(1))});
    if(url.searchParams.get('source')==='doori')return route.fulfill({contentType:'text/html; charset=utf-8',body:'<script src="/games/certified-restaurants/app.js"></script>'});
-   return route.fulfill({contentType:'text/html; charset=utf-8',body:'<p>맛집 상세</p>'});
+   return route.fulfill({contentType:'text/html; charset=utf-8',body:'<header class="site-header"><a class="doori-outings-return" href="/world.html?tab=hub" target="_top">아지트</a></header><script defer src="/shared/brand/doori-outings.js"></script>'});
  });
  await page.goto(origin+'/doori/');
  await page.getByText('같이 인증맛집').click();
  await page.getByRole('button',{name:'인증맛집',exact:true}).click();
  await page.waitForFunction(()=>history.state?.ojjudaWorldHistory?.overlay);
- await page.getByRole('button',{name:'같이로 돌아가기'}).click();
+ await page.frameLocator('.restaurant-guide-dialog iframe').getByRole('link',{name:'같이로 돌아가기'}).click();
  await page.waitForURL(origin+'/doori/',{timeout:3500});
  await page.getByText('같이 인증맛집').waitFor();
  const legacyTarget=page.waitForRequest(request=>{

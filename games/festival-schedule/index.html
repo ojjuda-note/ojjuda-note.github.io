@@ -10,16 +10,20 @@
   <title>축제일정 · 전국 축제 지도와 캘린더</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/vendor/leaflet.css">
-  <link rel="stylesheet" href="./style.css?v=20261204-outing-ui2">
+  <link rel="stylesheet" href="./style.css?v=20261204-outing-map1">
+  <link rel="stylesheet" href="/shared/brand/outing-map-pins.css?v=20261204-outing-map1">
+  <script src="/shared/brand/outing-map-pins.js?v=20261204-outing-map1" defer></script>
+  <script src="/shared/brand/outing-map.js?v=20261204-outing-map1" defer></script>
   <script src="/shared/location/outing-position.js?v=20261204-outing-ui2" defer></script>
   <script src="/shared/brand/outing-data-sources.js?v=20261204-catalog1" defer></script>
-  <script src="/shared/brand/doori-outings.js?v=20261204-agit-menu2" defer></script>
+  <script src="/shared/brand/doori-outings.js?v=20261204-outing-map1" defer></script>
   <script src="./assets/vendor/leaflet.js" defer></script>
-  <script src="./app.js?v=20261204-outing-ui2" type="module"></script>
+  <script src="./app.js?v=20261204-outing-map1" type="module"></script>
   <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1">
   <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
-  <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-outing-ui2">
+  <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-outing-map1">
   <script src="/shared/brand/outing-search.js?v=20261204-outing-ui2" defer></script>
+  <link rel="stylesheet" href="/shared/brand/outing-map.css?v=20261204-outing-map1">
 </head>
 <body class="doori-outing-page outing-directory">
 <a class="skip-link" href="#explore">행사 목록으로 건너뛰기</a>
@@ -62,6 +66,8 @@
         <span id="planning-note"></span><button id="undecided-toggle" data-action="undecided-events" aria-pressed="false"></button>
       </div>
       <div class="outing-filter-footer">
+      <button id="view-calendar" class="outing-calendar" aria-controls="calendar-panel" data-view="calendar" aria-pressed="false"><span class="icon" data-icon="calendar"></span>캘린더로 보기</button>
+
         <button type="button" id="reset" class="outing-reset">초기화</button>
       </div>
     </section>
@@ -80,26 +86,15 @@
     <h2 id="results-heading">전국 행사 <span id="result-count">…</span></h2>
     <div class="view-tabs" role="group" aria-label="보기 방식">
       <button id="view-map" class="active" data-view="map" aria-pressed="true"><span class="icon" data-icon="map"></span>지도</button>
-      <button id="view-calendar" data-view="calendar" aria-pressed="false"><span class="icon" data-icon="calendar"></span>캘린더</button>
       <button id="view-list" data-view="list" aria-pressed="false"><span class="icon" data-icon="list"></span>목록</button>
     </div>
   </div>
 
   <div id="selection-bar" class="selection-bar" hidden><span id="selected-date-label"></span><button data-action="clear-date">선택 해제 ×</button></div>
 
-  <div id="workspace" class="workspace" data-view="map">
+  <div id="workspace" class="workspace outing-workspace" data-view="map">
     <section id="map-panel" class="map-panel" aria-label="전국 행사 지도">
       <div id="festival-map"></div>
-      <button id="map-expand" class="map-expand" type="button" aria-pressed="false" aria-label="지도 크게 보기"><span class="icon" data-icon="expand"></span><span id="map-expand-label">지도 크게 보기</span></button>
-      <div class="map-buttons">
-        <button id="map-locate-direct" type="button" title="내 위치로 이동" aria-label="내 위치로 이동"><span class="icon" data-icon="locate"></span><span>내 위치</span></button>
-        <button id="map-fit" type="button" title="전국 지도 보기" aria-label="전국 지도 보기"><span class="icon" data-icon="reset"></span><span>전국</span></button>
-      </div>
-      <details class="map-options"><summary><span class="icon" data-icon="layers"></span>지도 설정</summary><div class="map-options-menu">
-        <button id="map-locate" class="map-option"><span class="icon" data-icon="locate"></span><span>내 위치</span></button>
-        <button id="map-style" class="map-option" aria-pressed="false"><span class="icon" data-icon="layers"></span><span>상세 지도</span></button>
-      </div></details>
-      <div id="map-message" class="map-message" role="status" hidden></div>
     </section>
     <section id="calendar-panel" class="calendar-panel" aria-label="행사 캘린더" hidden>
       <div class="calendar-toolbar"><div class="month-title"><h3 id="calendar-month"></h3></div><div class="month-controls"><button id="calendar-today">이번 달</button><button id="month-prev" aria-label="이전 달"><span class="icon" data-icon="chevron-left"></span></button><button id="month-next" aria-label="다음 달"><span class="icon" data-icon="chevron-right"></span></button></div></div>
@@ -107,19 +102,18 @@
       <div id="calendar-grid" class="calendar-grid" role="group" aria-label="날짜별 행사"></div>
       <p class="calendar-help">날짜를 누르면 그날의 행사를 볼 수 있어요.</p>
     </section>
-    <aside id="results-panel" class="results-panel" aria-label="검색된 행사">
-      <div class="list-toolbar"><strong id="list-label">위치 확인 전 · 일정순</strong><label><select id="sort" aria-label="정렬 기준"><option value="distance">가까운순</option><option value="date">일정순</option><option value="region">지역순</option><option value="name">이름순</option><option value="scale_desc">규모 큰 순</option><option value="scale_asc">규모 작은 순</option></select></label></div>
+    <aside id="results-panel" class="results-panel outing-results" hidden aria-label="검색된 행사">
+      <div class="list-toolbar outing-sort"><strong id="list-label">위치 확인 전 · 일정순</strong><label><select id="sort" aria-label="정렬 기준"><option value="distance">가까운순</option><option value="date">일정순</option><option value="region">지역순</option><option value="name">이름순</option><option value="scale_desc">규모 큰 순</option><option value="scale_asc">규모 작은 순</option></select></label></div>
       <div id="location-note" class="location-note" hidden></div>
-      <div id="event-list" class="event-list" aria-live="polite"><div class="loading-state"><div class="loading-ring"></div><p>행사를 불러오고 있어요.</p></div></div>
-      <button id="map-list-link" class="list-page-link" type="button" data-action="show-event-list" hidden>전체 목록 보기</button>
-      <nav id="list-pages" class="festival-list-pages" aria-label="행사 목록 페이지" hidden><button id="prev-page" type="button">이전</button><span id="list-page-number"></span><button id="next-page" type="button">다음</button></nav>
+      <div id="event-list" class="event-list outing-cards" aria-live="polite"><div class="loading-state"><div class="loading-ring"></div><p>행사를 불러오고 있어요.</p></div></div>
+      <nav id="list-pages" class="festival-list-pages outing-pages" aria-label="행사 목록 페이지" hidden><button id="prev-page" type="button">이전</button><span id="list-page-number" role="status"></span><button id="next-page" type="button">다음</button></nav>
     </aside>
   </div>
-  <p id="map-coverage" class="map-coverage" hidden></p>
-  <footer class="data-note"><button class="outing-info" type="button" data-action="about">이용 안내</button><span>매일 공식 일정을 점검합니다</span><span>자료 업데이트 <strong id="checked-at">확인 중</strong></span><span id="data-status" role="status" hidden></span></footer>
+  <p id="map-coverage" class="outing-map-coverage" hidden></p>
+  <footer class="outing-data"><details><summary>자료 안내</summary><div class="data-note"><button class="outing-info" type="button" data-action="about">이용 안내</button><span>매일 공식 일정을 점검합니다</span><span>자료 업데이트 <strong id="checked-at">확인 중</strong></span><span id="data-status" role="status" hidden></span></div></details></footer>
 </main>
 <dialog id="event-dialog" class="event-dialog"><div id="event-detail"></div></dialog>
-<dialog id="about-dialog" class="about-dialog"><button class="dialog-close" data-action="close-about" aria-label="이용 안내 닫기">×</button><h2>이용 안내</h2><p>축제일정은 축제·스포츠·공연/전시를 함께 찾아보는 페이지예요. 세팍타크로·스쿼시 등 비인기 종목 대회와 음악회·연주회도 포함해요.</p><div class="about-section"><h3>어떤 정보를 모으나요?</h3><p>관광기관, 지자체, 대학, 행사 주최 측이 공개한 공식 안내에서 일정과 장소를 확인합니다. 각 행사 상세 화면에 출처와 확인 날짜를 표시해요. 전국 모든 행사를 담은 목록은 아니며, 매일 공식 자료를 점검해 확인된 변경을 반영합니다. 자료 업데이트 날짜는 자료가 마지막으로 바뀐 날이며, 각 행사의 확인 날짜와 다를 수 있어요.</p></div><div class="about-section"><h3>규모를 어떻게 정하나요?</h3><p>축제 탭의 규모 필터와 규모순 정렬은 공식 발표된 행사 전체 방문객 수로 작동해요. ‘공식 예상’은 주최 측의 해당 회차 예상치, ‘이전 방문객’은 지난 회차 실제 인원으로 올해 예상치가 아니에요. 공연·스포츠 관람석 규모와 섞지 않으며, 통계가 확인되지 않으면 규모 미확인으로 둡니다.</p></div><div class="about-section"><h3>날짜가 아직 미정이라면?</h3><p>공식 개최 계획은 있지만 날짜가 발표되지 않은 행사는 ‘일정 미정’으로 모아 보여줘요. 알려진 예정 시기만 표시하며, 날짜가 발표되기 전에는 주말·월별·기간 검색과 캘린더 날짜 칸에 넣지 않습니다. 장소가 미정이거나 계획 단계이면 상세 안내를 확인해 주세요. 확인된 좌표가 없으면 지도 핀은 표시하지 않지만 지역별 전체 목록에서 확인할 수 있어요. 장소가 확정됐으면 상세 화면에서 지도 검색도 가능해요.</p></div><div class="about-section"><h3>방문하기 전 확인해 주세요</h3><p>취소·연기, 요금, 출입 조건은 바뀔 수 있어요. 대학축제는 외부인 입장이 제한될 수 있습니다. 지도는 대표 행사장 부근을 표시하며, 정확한 입구와 세부 장소는 공식 안내를 확인해 주세요.</p></div><div class="about-section"><h3>저장과 캘린더</h3><p>관심 행사는 현재 브라우저에 저장됩니다. ‘캘린더에 추가’로 내려받는 일정 파일은 휴대폰이나 PC 캘린더에서 열 수 있어요. 변경된 일정이 자동으로 동기화되지는 않습니다.</p></div><div class="about-source"><p>지도: 통계청 행정구역 자료 · <a href="https://github.com/southkorea/southkorea-maps" target="_blank" rel="noopener noreferrer">southkorea-maps</a><br>상세 지도: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p></div><button class="primary-button" data-action="close-about">확인</button></dialog>
+<dialog id="about-dialog" class="about-dialog"><button class="dialog-close" data-action="close-about" aria-label="이용 안내 닫기">×</button><h2>이용 안내</h2><p>축제일정은 축제·스포츠·공연/전시를 함께 찾아보는 페이지예요. 세팍타크로·스쿼시 등 비인기 종목 대회와 음악회·연주회도 포함해요.</p><div class="about-section"><h3>어떤 정보를 모으나요?</h3><p>관광기관, 지자체, 대학, 행사 주최 측이 공개한 공식 안내에서 일정과 장소를 확인합니다. 각 행사 상세 화면에 출처와 확인 날짜를 표시해요. 전국 모든 행사를 담은 목록은 아니며, 매일 공식 자료를 점검해 확인된 변경을 반영합니다. 자료 업데이트 날짜는 자료가 마지막으로 바뀐 날이며, 각 행사의 확인 날짜와 다를 수 있어요.</p></div><div class="about-section"><h3>규모를 어떻게 정하나요?</h3><p>축제 탭의 규모 필터와 규모순 정렬은 공식 발표된 행사 전체 방문객 수로 작동해요. ‘공식 예상’은 주최 측의 해당 회차 예상치, ‘이전 방문객’은 지난 회차 실제 인원으로 올해 예상치가 아니에요. 공연·스포츠 관람석 규모와 섞지 않으며, 통계가 확인되지 않으면 규모 미확인으로 둡니다.</p></div><div class="about-section"><h3>날짜가 아직 미정이라면?</h3><p>공식 개최 계획은 있지만 날짜가 발표되지 않은 행사는 ‘일정 미정’으로 모아 보여줘요. 알려진 예정 시기만 표시하며, 날짜가 발표되기 전에는 주말·월별·기간 검색과 캘린더 날짜 칸에 넣지 않습니다. 장소가 미정이거나 계획 단계이면 상세 안내를 확인해 주세요. 확인된 좌표가 없으면 지도 핀은 표시하지 않지만 지역별 전체 목록에서 확인할 수 있어요. 장소가 확정됐으면 상세 화면에서 지도 검색도 가능해요.</p></div><div class="about-section"><h3>방문하기 전 확인해 주세요</h3><p>취소·연기, 요금, 출입 조건은 바뀔 수 있어요. 대학축제는 외부인 입장이 제한될 수 있습니다. 지도는 대표 행사장 부근을 표시하며, 정확한 입구와 세부 장소는 공식 안내를 확인해 주세요.</p></div><div class="about-section"><h3>저장과 캘린더</h3><p>관심 행사는 현재 브라우저에 저장됩니다. ‘캘린더에 추가’로 내려받는 일정 파일은 휴대폰이나 PC 캘린더에서 열 수 있어요. 변경된 일정이 자동으로 동기화되지는 않습니다.</p></div><div class="about-source"><p>지도: 도로 타일을 불러오지 못했을 때 표시하는 경계도는 통계청 2018년 자료입니다. <a href="https://github.com/southkorea/southkorea-maps" target="_blank" rel="noopener noreferrer">southkorea-maps</a><br>도로 지도: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p></div><button class="primary-button" data-action="close-about">확인</button></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <noscript><div class="noscript">지도와 캘린더를 사용하려면 브라우저의 JavaScript를 켜 주세요.</div></noscript>
 </body>
