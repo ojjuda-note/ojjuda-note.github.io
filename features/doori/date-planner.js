@@ -613,10 +613,7 @@
     syncContext();
     if(current==='date'){paintPlanner();return;}
     disposeMap();screenStamp='';baseRender();
-    if((['calendar','more'].includes(current)||current==='home'&&dooriRoomIsOpen())&&!dooriArchiveOpen()&&!page.querySelector('.dc-entry')) {
-      const anchor=current==='home'?page.querySelector('.doori-room-hero'):null;
-      if(anchor)anchor.insertAdjacentHTML('afterend',entryMarkup());else page.insertAdjacentHTML('beforeend',entryMarkup());
-    }
+    if(current==='calendar'&&!dooriArchiveOpen())page.insertAdjacentHTML('beforeend',entryMarkup());
   };
   const baseReset=dooriResetSpaceView;
   dooriResetSpaceView=function(...args){const result=baseReset(...args);resetContext();return result;};

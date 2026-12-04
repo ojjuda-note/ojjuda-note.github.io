@@ -95,13 +95,14 @@ function dooriLoadOccasionHolidays() {
       dooriOccasionHolidays=(Array.isArray(calendar.datedEvents)?calendar.datedEvents:[]).filter(event=>
         ['seollal','chuseok'].includes(event?.theme) && event.sourceId==='kasi-lunar' && dooriOccasionDay(event.eventDate)!==null);
       if(dooriOccasionHolidays.length && dooriOccasionRoomOpen()) {
-        const focused=document.activeElement,owner=page.contains(focused)?page:document.getElementById('dooriUpcomingEvents');
-        const restore=owner?.contains(focused) && focused.dataset.action?{action:focused.dataset.action,id:focused.dataset.id}:null;
+        const focused=document.activeElement;
+        const restore=page.contains(focused)?{id:focused.id,action:focused.dataset.action,record:focused.dataset.id}:null;
         if(['home','calendar'].includes(current))render();
-        const list=document.getElementById('dooriUpcomingEvents');
-        if(list && !sheet.hidden)list.innerHTML=upcoming().map(event=>eventRow(event,true)).join('')||'<p>예정된 일정이 없어요.</p>';
-        if(restore)Array.from((owner===page?page:list)?.querySelectorAll('[data-action]')||[])
-          .find(control=>control.dataset.action===restore.action && control.dataset.id===restore.id)?.focus({preventScroll:true});
+        if(restore && sheet.hidden) {
+          const control=restore.id?document.getElementById(restore.id):restore.action?Array.from(page.querySelectorAll('[data-action]'))
+            .find(node=>node.dataset.action===restore.action && node.dataset.id===restore.record):null;
+          if(control && page.contains(control))control.focus({preventScroll:true});
+        }
       }
       return true;
     } catch {
@@ -135,7 +136,7 @@ function dooriOccasionRow(event) {
 if(typeof actions!=='undefined') {
   actions.occasionDate=date=>{
     if(!dooriOccasionRoomOpen()||dooriOccasionDay(date)===null||!canDismissSheet())return;
-    close();selected=date;calDate=parse(date.slice(0,7)+'-01');selectedOnly=true;eventFilter='전체';setPage('calendar');
+    close();selected=date;calDate=parse(date.slice(0,7)+'-01');calendarScope='day';eventFilter='전체';showCalendarList();
   };
   if(typeof dooriArchiveReadActions!=='undefined')dooriArchiveReadActions.add('occasionDate');
 }
