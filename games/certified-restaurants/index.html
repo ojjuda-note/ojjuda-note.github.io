@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./vendor/leaflet.css">
   <link rel="stylesheet" href="/games/certified-restaurants/restaurant-ratings.css?v=20261106-source-folders1">
   <link rel="stylesheet" href="/games/certified-restaurants/restaurant-comments.css?v=20261109-restaurants-comments1">
-  <link rel="stylesheet" href="./style.css?v=20261204-outing-map1">
+  <link rel="stylesheet" href="./style.css?v=20261204-outing-map2">
   <link rel="stylesheet" href="/shared/brand/outing-map-pins.css?v=20261204-outing-map1">
   <script src="/shared/brand/outing-map-pins.js?v=20261204-outing-map1" defer></script>
   <script src="/shared/brand/outing-map.js?v=20261204-outing-map1" defer></script>
@@ -19,10 +19,10 @@
   <script src="./vendor/leaflet.js" defer></script>
   <script src="/games/certified-restaurants/restaurant-ratings.js?v=20261106-source-folders1" defer></script>
   <script src="/games/certified-restaurants/restaurant-comments.js?v=20261204.2" defer></script>
-  <script src="./app.js?v=20261204-outing-map1" defer></script>
+  <script src="./app.js?v=20261204-outing-map2" defer></script>
   <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1">
   <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
-  <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-outing-map1">
+  <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-outing-map2">
   <script src="/shared/brand/outing-search.js?v=20261204-outing-ui2" defer></script>
   <link rel="stylesheet" href="/shared/brand/outing-map.css?v=20261204-outing-map1">
 </head>
@@ -81,7 +81,7 @@
     </section>
     <p id="filter-summary" class="filter-summary sr-only" hidden></p>
     <div class="results-toolbar">
-      <h2 id="result-count" class="result-count" aria-live="polite">맛집을 불러오는 중…</h2>
+      <h2 id="result-count" class="result-count outing-result-heading" aria-live="polite">맛집을 불러오는 중…</h2>
       <div class="results-actions">
 
         <div class="view-switch" role="group" aria-label="보기 방식"><button id="show-map" type="button" aria-pressed="true"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m3 4 4-1 6 2 4-1v12l-4 1-6-2-4 1V4Zm4-1v12m6-10v12" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>지도</button><button id="show-list" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10M3 5h.01M3 10h.01M3 15h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>목록</button></div>
@@ -95,17 +95,17 @@
       <div id="map-panel" class="map-panel">
         <div id="map" role="region" aria-label="선정 식당 지도"><div class="map-loading">지도를 준비하고 있어요.</div></div>
 
+        <p id="result-coverage" class="outing-map-coverage" hidden></p>
       </div>
-      <p id="result-coverage" class="outing-map-coverage" hidden></p>
       <div id="results" class="results-panel outing-results" hidden tabindex="-1" aria-label="선정 식당 목록">
         <div class="list-toolbar outing-sort">
           <strong id="list-label">위치 확인 전 · 이름순</strong>
-          <select id="sort-order" class="sort-order" aria-label="목록 정렬" aria-describedby="sort-description">
+          <label class="outing-sort-control"><select id="sort-order" class="sort-order" aria-label="목록 정렬" aria-describedby="sort-description">
             <option value="distance" selected>가까운순</option>
             <option value="name">이름순</option>
             <option id="sort-popular" value="popular" disabled>인기순 · 회원 전용</option>
             <option value="recent">최근순</option>
-          </select>
+          </select></label>
         </div>
         <p id="sort-description" class="sort-description" role="status" hidden></p>
         <button id="retry-sort" class="retry-sort" type="button" hidden>별점 다시 불러오기</button>

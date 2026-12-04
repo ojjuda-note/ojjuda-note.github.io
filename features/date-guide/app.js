@@ -296,7 +296,7 @@
     state.pagePlaces = state.visible.slice(start,start + PAGE_SIZE);
     const categoryLabel = state.category === 'all' ? '데이트코스' : M.CATEGORIES[state.category];
     $('result-count').innerHTML = (state.savedOnly ? '저장한 곳' : escape(state.region === 'all' ? '전국' : state.region) + ' ' + categoryLabel) +
-      (state.photosOnly ? ' · 사진 있는 곳 ' : ' ') + '<b>' + state.visible.length.toLocaleString('ko-KR') + '</b>';
+      (state.photosOnly ? ' · 사진 있는 곳 ' : ' ') + '<strong class="outing-result-total">' + state.visible.length.toLocaleString('ko-KR') + '</strong>';
     const withoutPhotoFilter = pool.filter(place => state.category === 'all' || place.category === state.category).length;
     $('photo-notice').hidden = !state.photosOnly;
     $('photo-notice-text').textContent = categoryLabel + ' 전체 ' + withoutPhotoFilter + '곳 중 사진이 있는 ' + state.visible.length + '곳을 보고 있어요.';
