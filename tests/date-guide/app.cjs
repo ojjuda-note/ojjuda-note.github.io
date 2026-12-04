@@ -125,7 +125,7 @@ async function harness(t,options = {}) {
   };
   const map = leafletStub(w);w.L=map.L;
   const scripts = [...HTML.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/gi)].map(match=>new URL(match[1],w.location.href).pathname)
-    .filter(file=>file.startsWith('/features/date-guide/'));
+    .filter(file=>file === '/shared/brand/outing-data-sources.js' || file.startsWith('/features/date-guide/'));
   assert.ok(scripts.indexOf('/features/date-guide/model.js')<scripts.indexOf('/features/date-guide/app.js'));
   assert.ok(scripts.indexOf('/features/date-guide/location.js')>=0 && scripts.indexOf('/features/date-guide/location.js')<scripts.indexOf('/features/date-guide/app.js'));
   for (const file of scripts) {

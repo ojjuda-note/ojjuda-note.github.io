@@ -16,6 +16,7 @@ on:
       - '!_config.yml'
       - 'scripts/build-fanpage-hub.mjs'
       - 'scripts/build-agit-shell.mjs'
+      - 'scripts/build-certified-restaurant-catalog.cjs'
       - 'scripts/stage-play-store-scope.mjs'
       - 'scripts/build-park-backgrounds.py'
       - 'scripts/build-park-ink-washes.py'
@@ -77,6 +78,7 @@ jobs:
             "$GITHUB_WORKSPACE/" "$site/"
           node scripts/sync-section-versions.mjs "$site"
           node scripts/build-short-links.mjs "$site"
+          node scripts/build-certified-restaurant-catalog.cjs --output "$site/games/certified-restaurants/planner-catalog.json"
           touch "$site/.nojekyll"
           for required in CNAME index.html world.html park/index.html note/index.html sw.js config.js version.json note/vendor/mediabunny-1.66.2.mjs note/vendor/mediabunny-aac-encoder-1.66.2.mjs note/vendor/tus-js-client-4.3.1.mjs; do
             if [[ ! -s "$site/$required" ]]; then

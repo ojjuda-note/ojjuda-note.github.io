@@ -6,7 +6,7 @@ import {
 
 const $ = (id) => document.getElementById(id);
 const SAVE_KEY = 'ojjuda.festival.saved.v1';
-const DATA_URL = new URL('./events.json', import.meta.url);
+const DATA_URL = new URL(globalThis.OjjudaOutingSources.festivals, import.meta.url);
 const MAP_URL = new URL('./assets/korea-provinces.json', import.meta.url);
 const NATIONAL_BOUNDS = [[33.0, 124.7], [38.65, 131.95]];
 const VIEW_MODES = ['map', 'calendar', 'list'];

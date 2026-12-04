@@ -324,7 +324,8 @@
     if (!state.loaded) $('result-count').textContent = '장소를 찾고 있어요';
     $('load-error').hidden = true; $('retry').disabled = true; $('results').setAttribute('aria-busy','true');
     try {
-      const files = ['/features/date-guide/places.json','/features/date-guide/drives.json','/features/doori/walks.json','/features/date-guide/exclusions.json'];
+      const {places, drives, walks, exclusions} = globalThis.OjjudaOutingSources.dateGuide;
+      const files = [places, drives, walks, exclusions];
       const values = await Promise.all(files.map(async url => {
         const response = await fetch(url,{credentials:'omit',cache:'no-cache',signal:controller.signal});
         if (!response.ok) throw new Error('HTTP ' + response.status);
