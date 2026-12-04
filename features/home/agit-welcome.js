@@ -377,9 +377,7 @@
     dialog.setAttribute('aria-describedby', 'agit-welcome-copy');
     dialog.innerHTML = '<div class="agit-welcome-card">' +
       '<button type="button" class="agit-welcome-close" aria-label="인사 닫기">×</button>' +
-      '<div class="agit-welcome-orbit" aria-hidden="true"><span>✦</span><span>✿</span><span>✧</span></div>' +
-      '<div class="agit-welcome-heart" aria-hidden="true">💗</div>' +
-      '<span class="agit-welcome-eyebrow">OJJUDA AGIT · 오늘의 인사</span>' +
+      '<span class="agit-welcome-eyebrow">오늘의 인사</span>' +
       '<h2 id="agit-welcome-title"></h2><p id="agit-welcome-copy"></p>' +
       '<div class="agit-welcome-actions"><button type="button" class="agit-welcome-okay">오늘도 즐겁게 시작하기</button>' +
       '<button type="button" class="agit-welcome-next"></button></div>' +
@@ -415,18 +413,19 @@
     dialog.setAttribute('aria-describedby', 'agit-welcome-copy');
     dialog.innerHTML = '<div class="agit-welcome-card">' +
       '<button type="button" class="agit-welcome-close" aria-label="가입 안내 닫기">×</button>' +
-      '<div class="agit-join-scene" aria-hidden="true"><span class="agit-join-seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 3h12l4 4v14H4zM15 3v5h5M8 14q4 5 8 0"/></svg></span></div>' +
-      '<span class="agit-welcome-eyebrow">OJJUDA · AGIT</span>' +
+      '<div class="agit-join-scene" aria-hidden="true"><img width="960" height="640" alt=""></div>' +
       '<h2 id="agit-welcome-title">우리 모임의 파티룸에 어서 와요!</h2>' +
       '<p id="agit-welcome-copy">“이번에 새로 왔어요!” 그룹에서 인사하고, 친구들과 모임 사진을 나눠요.</p>' +
       '<details class="agit-join-more"><summary>회원 혜택 보기 <span aria-hidden="true">＋</span></summary><ul class="agit-join-benefits">' +
-      '<li><span aria-hidden="true">01</span><span>공원 글을 <b>캘리그라피</b>로 꾸미기</span></li>' +
-      '<li><span aria-hidden="true">02</span><span>매일 방문 도장 찍기</span></li>' +
+      '<li><span>공원 글을 <b>캘리그라피</b>로 꾸미기</span></li>' +
+      '<li><span>매일 방문 도장 찍기</span></li>' +
       '</ul></details><div class="agit-welcome-actions">' +
       '<button type="button" class="agit-welcome-okay">무료로 가입하기</button>' +
       '<button type="button" class="agit-welcome-login">로그인</button>' +
       '<button type="button" class="agit-welcome-next">' + (previewOnly ? '미리보기 닫기' : '일단 구경할게요') + '</button></div>' +
       (note ? '<small class="agit-welcome-note">' + note + '</small>' : '') + '</div>';
+    const theme = root.OjjudaAgitHub?.themeFor()?.key || 'classic';
+    dialog.querySelector('.agit-join-scene img').src = '/features/home/theme-illustrations/' + theme + '.webp?v=20261110-themes3';
     dialog.querySelector('.agit-welcome-close').addEventListener('click', close);
     dialog.querySelector('.agit-welcome-next').addEventListener('click', close);
     dialog.querySelector('.agit-welcome-login').addEventListener('click', () => {
