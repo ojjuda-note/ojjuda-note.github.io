@@ -43,7 +43,7 @@ const {fixture,ids}=require('./tank-online-fixture.cjs');
   assert.equal((await db.query('select count(*)::integer n from ojjuda_note_internal.spend_requests')).rows[0].n,1);
   assert.equal((await move(a,before,command())).error,'state_conflict');
   // Retired rounds fail without changing the turn or the wallet.
-  for(const id of [1,2,3,4,5,7,8,9,10,11,12,13,14]){
+  for(const id of [1,2,3,4,5,7,9,10,11,12,13,14]){
    assert.equal((await move(guest,room,command(id))).error,'invalid_move');
   }
   await db.query('update public.user_private set coins=0 where user_id=$1',[guest]);
@@ -68,6 +68,22 @@ const {fixture,ids}=require('./tank-online-fixture.cjs');
   if(timedOut.game.turn===1)assert.equal(wins.length,0,'an AI-assisted survivor cannot receive a ranked win');
   else{assert.equal(wins.length,1);assert.equal(wins[0].user_id,guest,'only the authoritative surviving human receives a win');}
   assert.ok(!JSON.stringify(room).includes(a));assert.ok(!JSON.stringify(room).includes('requests'));
+  // The server owns energy, item inventory, and the price even if the client spoofs them.
+  let rescue=ok(await call(c,{action:'create',request_id:randomUUID(),options:{mode:'local',title:'방어 아이템 검사',capacity:2}}));
+  rescue=ok(await start(c,rescue));
+  const setHP=(seat,hp)=>db.query("update ojjuda_tank_internal.rooms set state=jsonb_set(state,array['tanks',$2,'hp'],to_jsonb($3::integer)) where id=$1",[rescue.id,String(seat),hp]);
+  await setHP(0,10);
+  const nuclear={...command(8),angle:0,power:100,hp:1,price:0,defense:'cushion'};
+  assert.equal((await move(c,rescue,nuclear)).error,'nuclear_locked');
+  assert.equal((await move(c,rescue,{...command(),defense:'made-up'})).error,'bad_request');
+  const waiting=ok(await call(c,{action:'read',room_id:rescue.id}));assert.equal(waiting.version,rescue.version);
+  assert.equal(waiting.game.tanks[0].usedDefense,undefined);
+  await setHP(0,9);const nonce=randomUUID();
+  const fired=ok(await move(c,rescue,nuclear,nonce)),repeat=ok(await move(c,rescue,nuclear,nonce));
+  assert.equal(fired.coins,waiting.coins-5);assert.equal(repeat.coins,fired.coins);
+  assert.equal(fired.version,repeat.version);assert.equal(fired.event.command.defense,'cushion');
+  assert.deepEqual(fired.game.tanks[0].usedDefense,['cushion']);
+  await call(c,{action:'leave',room_id:rescue.id});
   // Full 12-person admission, membership and reconnect; a 13th cannot enter.
   let large=ok(await create(a,12));for(const id of ids.slice(1,12))large=ok(await join(id,large));
   assert.equal(large.names.length,12);assert.equal((await join(ids[12],large)).error,'room_full');

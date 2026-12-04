@@ -215,6 +215,16 @@ const wait=async fn=>{for(let i=0;i<600;i++){if(await fn())return;await new Prom
   assert.equal(JSON.stringify(b.TankView.input()),watching,'spectators cannot edit the current player\'s aim');
   get(a,'wpn').click();const cards=get(a,'wgrid').children;assert.deepEqual(Array.from(cards,c=>Number(c.dataset.weapon)),[0,6]);
   assert.match(cards[0].textContent,/일반탄.*무료/);assert.match(cards[1].textContent,/파쇄탄.*1쭈/);
+  const guards=()=>Array.from(get(a,'defenseGrid').querySelectorAll('button'));
+  assert.deepEqual(guards().map(b=>b.dataset.defense),['deflect','reflect','cushion']);
+  guards()[1].click();assert.equal(a.TankView.input().defense,'reflect');
+  get(a,'wpn').click();guards()[1].click();assert.equal(a.TankView.input().defense,undefined);
+  get(a,'wpn').click();const guardTank=a.eval('tanks[turn]'),originalHp=guardTank.hp;
+  for(const [hp,unlocked] of [[10,false],[9,true],[1,true]]){
+   guardTank.hp=hp;get(a,'pClose').click();get(a,'wpn').click();
+   assert.equal(!!get(a,'wgrid').querySelector('[data-weapon="8"]'),unlocked);
+  }
+  guardTank.hp=originalHp;get(a,'pClose').click();get(a,'wpn').click();
   const inPicker=JSON.stringify(a.TankView.input());pointer('pointerdown',48,3,41,'prot');pointer('pointerdown',254,14,41,'power');pointer('pointerdown',10,10,41,'angleLeft');get(a,'powerDown').click();
   assert.equal(JSON.stringify(a.TankView.input()),inPicker,'the weapon picker blocks hidden aim controls');
   weaponCard(a,6).click();key('prot','Home');get(a,'angleLeft').click();get(a,'angleLeft').click();get(a,'angleLeft').click();

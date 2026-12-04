@@ -376,6 +376,51 @@ for(const direction of [-1,1]){
   prior=drift;
  }
 }
+// Defensive equipment travels with the tank and reacts to the actual incoming projectile.
+{
+ const sample=createMatch(['A','B'],'equipment',13,0,'city',['needle','needle']);
+ sample.terrain.fill(150);sample.wind=0;
+ sample.tanks.forEach((t,i)=>Object.assign(t,{x:300+i*500,y:300,vy:0}));
+ const cmd={type:'fire',weapon:0,angle:165,power:65,moves:[]};
+ const equipped=advance(sample,0,{...cmd,defense:'reflect'}).state;
+ assert.equal(equipped.tanks[0].defense,'reflect');
+ assert.deepEqual(createEngine(equipped).snapshot().tanks[0].usedDefense,['reflect']);
+ for(const defense of ['deflect','reflect','cushion']){
+  const e=createEngine(sample),t=e.view().tanks[1];t.defense=defense;t.usedDefense=[defense];e.begin(cmd);
+  const shot=e.view().shots[0],center=t.y-6*e.view().TS;
+  Object.assign(shot,{x:t.x-(defense==='deflect'?45:6),y:center,vx:6,vy:1,deviation:null});
+  e.step();
+  if(defense==='deflect'){assert.ok(shot.vx>0&&shot.vy<0);assert.equal(t.hp,100);}
+  if(defense==='reflect'){assert.ok(shot.vx<0&&shot.vy<0);assert.equal(t.hp,100);}
+  if(defense==='cushion')assert.equal(t.hp,85,'one incoming 30-damage hit is halved');
+  assert.equal(t.defense,undefined);assert.deepEqual(t.usedDefense,[defense]);
+ }
+ // A reflected shell can immediately hit its original shooter with the original shell power.
+ {
+  const e=createEngine(sample),[source,guard]=e.view().tanks;guard.defense='reflect';source.defense='cushion';
+  e.begin(cmd);const shot=e.view().shots[0],dy=6*e.view().TS;
+  Object.assign(shot,{x:guard.x-6,y:guard.y-dy,vx:6,vy:0,deviation:null});e.step();
+  Object.assign(shot,{x:source.x+5,y:source.y-dy});e.step();
+  assert.equal(source.hp,85);assert.equal(source.defense,undefined);assert.equal(guard.hp,100);
+ }
+ function splash(defense){
+  const e=createEngine(sample),target=e.view().tanks[1];target.defense=defense;e.begin(cmd);
+  Object.assign(e.view().shots[0],{x:target.x+20,y:target.y,vx:0,vy:0,deviation:null});
+  for(let i=0;i<100&&target.hp===100;i++)e.step();
+  return 100-target.hp;
+ }
+ const splashDamage=splash(undefined);assert.ok(splashDamage>0);assert.equal(splash('cushion'),Math.ceil(splashDamage/2));
+ const blocked=structuredClone(sample);blocked.tanks[0].usedDefense=['reflect'];
+ assert.throws(()=>createEngine(blocked).begin({...cmd,defense:'reflect'}),/defense_unavailable/);
+ blocked.tanks[0].defense='reflect';
+ assert.throws(()=>createEngine(blocked).begin({...cmd,defense:'deflect'}),/defense_unavailable/);
+ for(const hp of [100,10,9,1,0]){
+  const test=structuredClone(sample);test.tanks[0].hp=hp;
+  const e=createEngine(test),nuke={...cmd,weapon:8};
+  if(hp===1||hp===9){assert.equal(e.begin(nuke),5);assert.equal(e.view().shots.length,1);}
+  else assert.throws(()=>e.begin(nuke),/nuclear_locked/);
+ }
+}
 // Identical launches measure wind drift independently of the tank's own dispersion.
 for(const field of ['desert','beach','city']){
  const game=createMatch(['self','other'],'strong-wind-flight',881,0,field);
