@@ -41,7 +41,7 @@
 .agit-entry-primary:hover { background: var(--accent-hover); }
 .agit-entry-secondary:hover { background: var(--accent-soft); border-color: var(--accent); }
 .agit-entry-account { display: flex; align-items: center; gap: 20px; margin-top: 5px; }
-.agit-entry-account a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); font-size: 14px; font-weight: 650; text-underline-offset: 4px; }
+.agit-entry-account a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; color: var(--accent-ink); font-size: 14px; font-weight: 650; text-underline-offset: 4px; }
 .agit-entry-note { grid-area: note; margin: 2px 0 0; font-size: 13px; line-height: 1.55; }
 @media (max-width: 619px) {
   .agit-hero.agit-guest-hero {
