@@ -22,10 +22,17 @@ export const PLAYABLE_WEAPONS=Object.freeze([0,6]);
 export const NUCLEAR=8;
 export const ENERGY_PACK=Object.freeze({price:2,amount:25});
 export const canUseNuclear=(hp)=>Number.isFinite(hp)&&hp>0&&hp<20;
+export const ARMOR_BARRIER=Object.freeze({rx:16,ry:13,lineWidth:1.3,color:'#83d8ff'});
+export function shellRadius(w){
+ if(w===WEAPONS[NUCLEAR]||w.name==='핵탄')return 6;
+ if(w.kind==='steelrain')return 4;
+ if(w.kind==='steelrain-pellet')return 2.2;
+ return w.kind==='homing'||w.r>60?3.6:2.6;
+}
 export const DEFENSE_ITEMS=Object.freeze({
- deflect:{name:'편향장',desc:'가까이 날아오는 적 포탄 한 발의 방향을 위쪽으로 꺾어요.',color:'#78eada'},
- reflect:{name:'반사 장갑',desc:'탱크에 직접 맞은 적 포탄 한 발을 되튕겨요.',color:'#9ab9ff'},
- cushion:{name:'충격 흡수판',desc:'다음 적 포탄의 폭발 피해를 절반으로 줄여요.',color:'#ffca78'}
+ deflect:{name:'편향장',desc:'방어막에 닿은 적 포탄 한 발을 부드럽게 위로 휘게 해요.',color:'#78eada',rx:38,ry:38,lineWidth:2},
+ reflect:{name:'반사 장갑',desc:'방어막에 닿은 적 포탄 한 발을 되튕겨요.',color:'#9ab9ff',rx:19,ry:16,lineWidth:2},
+ cushion:{name:'충격 흡수판',desc:'다음 적 포탄의 폭발 피해를 절반으로 줄여요.',color:'#ffca78',rx:19,ry:16,lineWidth:2}
 });
 const PIERCE=[WEAPONS[9],{name:'',r:28.8,dmg:20,kind:'pierce',pen:24,stage:1},{name:'',r:28.8,dmg:12,kind:'pierce',pen:18,stage:2}];
 const MIRV_CHILD={name:'',r:28.8,dmg:14};
@@ -38,7 +45,7 @@ export const TANK_MODELS=Object.freeze({
 });
 const SPECIAL_ROUNDS=Object.freeze({
  needle:{name:'집중탄',price:1,desc:'좌우 오차가 3분의 1로 줄어요. 좁은 범위에 피해를 줘요.',r:22,dmg:30,spreadFactor:1/3,color:'#6ddac0'},
- bastion:{name:'방벽탄',price:1,desc:'약한 두 발을 쏘고 다음 내 차례까지 피해를 12 막아요.',r:24,dmg:17,shield:12,color:'#8ac8ff'},
+ bastion:{name:'방벽탄',price:1,desc:'약한 두 발을 쏘고 방벽을 펼쳐요. 포탄 피해를 한 번 최대 12 막으면 사라져요.',r:24,dmg:17,shield:12,color:'#8ac8ff'},
  thunder:{name:'파쇄탄',price:1,desc:'일반탄보다 1.5배 넓고 깊게 파요. 직격 위력은 낮아요.',r:43.2,dmg:24,kind:'dig',craterScaleY:2,color:'#ff9668'}
 });
 export function roundFor(weapon,model,loadout){
@@ -261,27 +268,62 @@ function explodeOutside(s){
   s.dead=true;
 }
 
-function intercept(s,t,i,dist){
-  if(i===(s.sourceSeat??s.owner)||!t.defense)return false;
-  const dx=s.x-t.x,dy=s.y-(t.y-6*TS);
-  if(t.defense==='deflect'){
-    if(dist>38*TS||dx*s.vx+dy*s.vy>=0)return false;
-    for(let f=.2;f<1;f+=.2)if(solid(s.x-dx*f,s.y-dy*f))return false;
-    const speed=Math.max(3,Math.hypot(s.vx,s.vy));
-    const side=Math.abs(s.vx)>.7?Math.sign(s.vx):Math.sign(dx)||1;
-    s.vx=side*speed*.76;s.vy=-speed*.65;
-  }else if(t.defense==='reflect'){
-    if(dist>=12*TS)return false;
-    const backward=-Math.sign(s.vx)||Math.sign(dx)||1;
-    s.vx=backward*Math.max(2.4,Math.abs(s.vx)*.9);s.vy=-Math.max(2.6,Math.abs(s.vy)*.8);
-    s.sourceSeat=i;
-    s.x=t.x+backward*(12*TS+1);s.y=Math.min(s.y,t.y-9*TS);
-  }else return false;
-  floats.push({x:t.x,y:t.y-labelOffset,txt:DEFENSE_ITEMS[t.defense].name+' 발동',t:0});
-  delete t.defense;s.deviation=null;s.ignoreSeat=i;
-  return true;
+function touchesBarrier(s,t,shape,fromX,fromY){
+  const padding=shellRadius(s.w)+shape.lineWidth*TS/2;
+  const rx=shape.rx*TS+padding,ry=shape.ry*TS+padding;
+  const x=(fromX-t.x)/rx,y=(fromY-t.y+6*TS)/ry;
+  const dx=(s.x-fromX)/rx,dy=(s.y-fromY)/ry,length2=dx*dx+dy*dy;
+  const along=length2?clamp(-(x*dx+y*dy)/length2,0,1):0;
+  return (x+along*dx)**2+(y+along*dy)**2<=1;
 }
-function checkHit(s){
+function consumeItem(t){
+  floats.push({x:t.x,y:t.y-labelOffset,txt:DEFENSE_ITEMS[t.defense].name+' 소모',t:0});
+  delete t.defense;
+}
+function projectileGuard(s,seat){
+  s.guards??=new Map();
+  if(!s.guards.has(seat))s.guards.set(seat,{});
+  return s.guards.get(seat);
+}
+function intercept(s,t,i,fromX,fromY){
+  if(i===(s.sourceSeat??s.owner))return false;
+  const item=DEFENSE_ITEMS[t.defense];
+  if(item&&touchesBarrier(s,t,item,fromX,fromY)){
+    const dx=s.x-t.x,dy=s.y-(t.y-6*TS);
+    if(t.defense==='cushion'){
+      if(s.w.dmg>0){projectileGuard(s,i).cushion=true;consumeItem(t);}
+    }else{
+      if(t.defense==='deflect'){
+        if((fromX-t.x)*s.vx+(fromY-t.y+6*TS)*s.vy>=0)return false;
+        for(let f=.2;f<1;f+=.2)if(solid(s.x-dx*f,s.y-dy*f))return false;
+        const side=Math.abs(s.vx)>.7?Math.sign(s.vx):Math.sign(dx)||1;
+        const pitch=Math.atan2(s.vy,side*s.vx),target=Math.min(-.83,Math.max(-Math.PI/2,pitch-.3));
+        s.bend={progress:0,turn:side*(target-pitch)};
+      }else{
+        const backward=-Math.sign(s.vx)||Math.sign(dx)||1;
+        s.vx=backward*Math.max(2.4,Math.abs(s.vx)*.9);s.vy=-Math.max(2.6,Math.abs(s.vy)*.8);
+        s.sourceSeat=i;s.bend=null;
+      }
+      consumeItem(t);s.deviation=null;s.ignoreSeat=i;s.clearRadius=item.rx*TS+7;
+      return true;
+    }
+  }
+  if(t.shield>0&&s.w.dmg>0&&touchesBarrier(s,t,ARMOR_BARRIER,fromX,fromY)){
+    projectileGuard(s,i).armor=t.shield;t.shield=0;
+    floats.push({x:t.x,y:t.y-labelOffset-12,txt:'방벽 소모',t:0});
+  }
+  return false;
+}
+function bendFlight(s,h){
+  const bend=s.bend,p=bend.progress;
+  const next=Math.min(1,p+Math.hypot(s.vx,s.vy)*h/(25*TS));
+  // Integrate an eased rotation along the travelled arc without changing speed.
+  const angle=bend.turn*(Math.cos(Math.PI*p)-Math.cos(Math.PI*next))/2;
+  const c=Math.cos(angle),n=Math.sin(angle),vx=s.vx;
+  s.vx=vx*c-s.vy*n;s.vy=vx*n+s.vy*c;
+  bend.progress=next;if(next===1)s.bend=null;
+}
+function checkHit(s,fromX,fromY){
   if(s.y>MH+40){explodeOutside(s);return;}
   if(s.x<0||s.x>W){
     // Invisible flat ground continues each edge at its current surface height.
@@ -293,10 +335,10 @@ function checkHit(s){
   for(let i=0;i<tanks.length;i++){const t=tanks[i];if(t.hp<=0)continue;if(i===(s.sourceSeat??s.owner)&&s.age<24)continue;
     const distance=Math.hypot(s.x-t.x,s.y-(t.y-6*TS));
     if(s.ignoreSeat===i){
-      if(distance<13*TS)continue;
+      if(distance<=s.clearRadius)continue;
       delete s.ignoreSeat;
     }
-    if(t.defense&&intercept(s,t,i,distance))return;
+    if((t.defense||t.shield>0)&&intercept(s,t,i,fromX,fromY))return;
     if(distance<12*TS){
       if(large&&(s.w===WEAPONS[0]||s.w===roundFor(6,tanks[s.owner]?.model,loadout)))s.directTarget=t;
       impact(s);return;
@@ -390,7 +432,7 @@ function burstSteelRain(s){
 }
 
 function explode(x,y,w,s,outside=false){
- const r=w.r,bm={x,y,r,t:0,D:Math.round(Math.min(150,50+r*.8)),w,cr:0,hit:new Set(),owner:s?.owner,sourceSeat:s?.sourceSeat??s?.owner,directTarget:s?.directTarget,outside};
+ const r=w.r,bm={x,y,r,t:0,D:Math.round(Math.min(150,50+r*.8)),w,cr:0,hit:new Set(),owner:s?.owner,sourceSeat:s?.sourceSeat??s?.owner,directTarget:s?.directTarget,guards:s?.guards,outside};
  // Open the crater before another pellet checks terrain, even in this same frame.
  if(w.kind==='scatter'||w.kind==='steelrain-pellet'||w.kind==='dig')carve(x,y,r,w.craterScaleY??1);
  // An off-map teleport has no valid destination; piercing stops at the boundary.
@@ -420,24 +462,24 @@ function growBoom(b){
   if(b.dirt){if(cr>b.cr){fillCircle(b.x,b.y,cr);b.cr=cr;}return;}
   if(cr>b.cr){if(b.w.kind!=='scatter'&&b.w.kind!=='steelrain-pellet'&&b.w.kind!=='dig')carve(b.x,b.y,cr,b.w.craterScaleY??1);b.cr=cr;}
   blastBedrock(b,cr);
-  if(b.w.dmg>0)for(const t of tanks){if(t.hp<=0||b.hit.has(t))continue;
+  if(b.w.dmg>0)for(const [seat,t] of tanks.entries()){if(t.hp<=0||b.hit.has(t))continue;
     const d=t===b.directTarget?0:Math.hypot(t.x-b.x,(t.y-(large?6*TS:4))-b.y);
     if(d<b.r+8&&d<=cr+8){b.hit.add(t);
       const f=1-Math.max(0,d-5)/(b.r+8),falloff=Math.pow(f,b.w.damageFalloff??1);
       const attacker=TANK_MODELS[tanks[b.owner]?.model],defender=TANK_MODELS[t.model];
       const power=attacker&&!(saved.equipment===1&&b.w===WEAPONS[NUCLEAR])?attacker.damage/34/attacker.volley:1;
       let damage=Math.max(1,Math.round(b.w.dmg*power*falloff*(1-(defender?.armor??0))));
-      if(t.defense==='cushion'&&b.sourceSeat!==undefined&&tanks[b.sourceSeat]!==t){
-       damage=Math.ceil(damage/2);delete t.defense;
-       floats.push({x:t.x,y:t.y-labelOffset-12,txt:'충격 흡수',t:0});
+      const guard=b.guards?.get(seat);
+      if((guard?.cushion||t.defense==='cushion')&&b.sourceSeat!==undefined&&tanks[b.sourceSeat]!==t){
+       damage=Math.ceil(damage/2);if(t.defense==='cushion')consumeItem(t);
       }
-      const dmg=absorbShield(t,damage);
+      const dmg=guard?.armor?Math.max(0,damage-guard.armor):absorbShield(t,damage,true);
       t.hp=Math.max(0,t.hp-dmg);t.hitT=30;floats.push({x:t.x,y:t.y-labelOffset,txt:'-'+dmg,t:0});syncUI();}}
 }
 
-function absorbShield(t,damage){
+function absorbShield(t,damage,shellHit=false){
  const absorbed=Math.min(t.shield||0,damage);
- if(absorbed){t.shield-=absorbed;floats.push({x:t.x,y:t.y-labelOffset-12,txt:'방벽 '+absorbed,t:0});}
+ if(absorbed){t.shield=shellHit?0:t.shield-absorbed;floats.push({x:t.x,y:t.y-labelOffset-12,txt:shellHit?'방벽 소모':'방벽 '+absorbed,t:0});}
  return damage-absorbed;
 }
 function land(t){if(t.vy>5&&t.hp>0){const d=absorbShield(t,Math.round(Math.round((t.vy-5)*4)*5*(1-(TANK_MODELS[t.model]?.armor??0))));t.hp=Math.max(0,t.hp-d);t.hitT=30;floats.push({x:t.x,y:t.y-labelOffset,txt:'낙하 -'+d,t:0});syncUI();}t.vy=0;}
@@ -475,7 +517,9 @@ function step(){
   for(let k=0;k<2&&!s.dead&&!s.rolling;k++){
    if(s.bunker){dropBunker(s,h);continue;}
    if(s.homing){home(s,h);continue;}
+   const fromX=s.x,fromY=s.y;
    s.vx+=windPush(saved,wind)*h;s.vy+=G*h;
+   if(s.bend)bendFlight(s,h);
    const dx=s.vx*h,drift=s.deviation;
    if(drift){
     drift.nominalX+=dx;
@@ -484,7 +528,7 @@ function step(){
     const offset=drift.slope*excess*excess/(distance+240);
     s.x+=dx+(offset-drift.offset);drift.offset=offset;
    }else s.x+=dx;
-   s.y+=s.vy*h;checkHit(s);
+   s.y+=s.vy*h;checkHit(s,fromX,fromY);
   }
   s.age++;s.trail.push(s.x,s.y);
   if(!s.dead&&!s.rolling&&s.w.kind==='mirv'&&s.vy>0){s.dead=true;
