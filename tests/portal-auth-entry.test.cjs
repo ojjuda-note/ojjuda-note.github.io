@@ -27,7 +27,7 @@ for (const path of ['/?auth=login', '/?auth=signup&next=world', '/?auth=forgot',
 }
 
 // Exercise the real controller with a fake Auth service: no accounts or emails are created.
-function setup(query, { user = null, confirmed = false, sessionError = false, sessionResponse = null, userResponse = null, signInResponse = null, signupResponse = null, nicknameResponse = null, noteResponse = null, profileResponse = null, recoveryResponse = null, recoveryError = null, recoveryVerified = true, resetError = null, now = Date.now(), invitation = false, referralValue, referralVerify = null } = {}) {
+function setup(query, { user = null, confirmed = false, sessionError = false, sessionResponse = null, userResponse = null, signInResponse = null, signupResponse = null, guardianResponse = null, nicknameResponse = null, noteResponse = null, profileResponse = null, recoveryResponse = null, recoveryError = null, recoveryVerified = true, resetError = null, now = Date.now(), invitation = false, referralValue, referralVerify = null } = {}) {
   let clock = now;
   let taskId = 0;
   let serviceUser = user;
@@ -95,6 +95,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
       return profileResponse ? profileResponse(this.owner,serviceUser) : {data:{id:serviceUser?.id,nickname:savedNickname || serviceUser?.user_metadata?.nickname || '보리'}};
     } }; },
     async rpc(name, args) {
+      if (guardianResponse && /_guardian_(?:signup_open|code_valid)$/.test(name)) return guardianResponse(name, args);
       if (name === 'mask_banned') { nicknameChecks.push(args.t);return nicknameResponse ? nicknameResponse(args.t) : { data: args.t }; }
       if (name === 'ensure_member_for_note') {
         noteWrites.push(args.p_nickname);
@@ -317,7 +318,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     assert.equal(app.element('nickname').readOnly, false, 'the automatic nickname remains editable');
     assert.equal(app.element('nickname').tabIndex, 0);
     assert.equal(app.element('nickname-auto-help').hidden, false);
-    assert.equal(app.focused, destination === 'note' ? 'signup-birth' : 'email', 'signup starts with the first editable field');
+    assert.equal(app.focused, destination === 'pajang' ? 'email' : 'signup-birth', 'signup starts with the first editable field');
     assert.equal(app.element('auth-dialog').open, true);
     assert.equal(app.element('signup-tab').attributes['aria-selected'], 'true');
     entryIdentity(app, destination);
@@ -350,9 +351,9 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   }
   const corrected = setup('?auth=signup'); await corrected.flush();
   for (const [field, value, message] of [
+    ['signup-birth', '000101', /생년월일/], ['signup-code', '3', /성별/],
     ['email', 'signup-fixture@ojjuda.kr', /^이메일을 입력해 주세요\.$/], ['password', 'test-password', /비밀번호/],
-    ['password-confirm', 'test-password', /비밀번호 확인/], ['signup-birth', '000101', /생년월일/],
-    ['signup-code', '3', /성별/], ['signup-phone', '010-2345-6789', /전화번호/],
+    ['password-confirm', 'test-password', /비밀번호 확인/], ['signup-phone', '010-2345-6789', /전화번호/],
     ['age-check', true, /14세/], ['policy-check', true, /이용약관/]
   ]) {
     corrected.element('auth-submit').focus();
@@ -543,6 +544,55 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
       assert.deepEqual(junior.navigations,[expected],'a Park-only account returns directly to its permitted service');
       assert.equal(junior.noteWrites.length,0,'the junior entry skips shared member enrollment');
     }
+  }
+  for (const designation of [{ role:'agit_junior' }, { app_metadata:{ agit_guardian_account:true } }]) {
+    for (const destination of ['world', 'groups', 'note', 'pajang']) {
+      const restored = setup('?auth=login&next=' + destination, { user:{ ...reader, ...designation } });
+      await restored.flush();
+      assert.deepEqual(restored.navigations, ['/agit/junior/']);
+      assert.equal(restored.noteWrites.length, 0);
+    }
+  }
+  for (const open of [false, true]) {
+    const requested = [], code = 'a'.repeat(64);
+    const app = setup('?auth=signup&next=groups', {
+      guardianResponse: (name, args) => {
+        requested.push(name);
+        return { data:name === 'agit_guardian_signup_open' ? open : name === 'agit_guardian_code_valid' && args.p_code === code };
+      }
+    });
+    await app.flush();
+    app.fill();
+    const today = identity.todayKorea();
+    const born = years => String(Number(today.slice(0,4)) - years).slice(2) + today.slice(5).replace('-', '');
+    app.element('signup-birth').value = born(11);
+    await app.submit();
+    assert.equal(app.signups.length, 0);
+    app.element('signup-birth').value = born(12);
+    app.element('auth-form').listeners.input({ target:{ id:'signup-birth' } });
+    assert.equal(app.element('agit-enrollment-notice').hidden, false);
+    assert.equal(app.element('guardian-notice-link').href, '/agit/guardian/');
+    assert.equal(app.element('signup-phone:.field').hidden, true);
+    await app.submit();
+    assert.equal(app.signups.length, 0);
+    assert.deepEqual(requested,['agit_guardian_signup_open']);
+    if (!open) {
+      assert.equal(app.element('park-guardian-panel').hidden, true);
+      assert.match(app.element('agit-enrollment-message').textContent, /2027년 1월 5일/);
+      continue;
+    }
+    assert.equal(app.element('park-guardian-panel').hidden, false);
+    app.element('park-guardian-code').value = code;
+    await app.element('park-guardian-verify').listeners.click();
+    assert.equal(app.element('signup-phone:.field').hidden, false);
+    app.element('age-check').checked = false;
+    await app.submit();
+    assert.equal(app.signups.length,1);
+    const metadata=app.signups[0].options.data;
+    assert.equal(metadata.terms_version,'agit-guardian-v1');
+    assert.equal(metadata.agit_signup,true); assert.equal(metadata.agit_guardian_code,code);
+    assert.equal('age_14_or_older' in metadata,false); assert.equal('park_signup' in metadata,false);
+    assert.deepEqual(requested,['agit_guardian_signup_open','agit_guardian_code_valid']);
   }
   const pajangConfirmed = setup('?code=confirmation'); await pajangConfirmed.flush();
   pajangConfirmed.storage.set('ojjuda_post_confirm_destination', JSON.stringify({

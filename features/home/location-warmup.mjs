@@ -1,4 +1,4 @@
-import '../../shared/location/location.js?v=20261204-outing-ui2';
+import '../../shared/location/location.js?v=20261205-agit-junior1';
 
 const MAX_AGE = 120000, REFRESH = 60000, CONTINUITY = 'ojjuda:outing-location-session';
 function valid(fix) {
@@ -67,7 +67,8 @@ export function warmLocationOnAgit(db,{surface=window,service=globalThis.OjjudaL
     if(disposed)return;
     const user=session?.user;
     const next=user&&!user.is_anonymous?user.id:'';
-    const restricted=user?.app_metadata?.park_guardian_account===true||user?.role==='park_junior';
+    const restricted=user?.app_metadata?.park_guardian_account===true||user?.role==='park_junior'
+      ||user?.app_metadata?.agit_guardian_account===true||user?.role==='agit_junior';
     // A restored tab must drop the continuity flag as soon as it sees a logout.
     try{if(next)surface.sessionStorage.setItem(CONTINUITY,'1');else surface.sessionStorage.removeItem(CONTINUITY);}catch{}
     const wasKnown=identityKnown;identityKnown=true;

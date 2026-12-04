@@ -84,7 +84,7 @@
     const birth = group.querySelector(`#${prefix}-birth`).value, code = group.querySelector(`#${prefix}-code`).value;
     if (!birth || !code) { output.textContent = ''; return; }
     try {
-      const minimumAge = group.dataset.pajangSignup === 'true' ? 19 : group.dataset.parkSignup === 'true' ? 12 : MIN_AGE;
+      const minimumAge = group.dataset.pajangSignup === 'true' ? 19 : (group.dataset.guardianSignup === 'true' || group.dataset.parkSignup === 'true') ? 12 : MIN_AGE;
       const info = parseBirth(birth, code, todayKorea(), group.dataset.existingMember !== 'true', minimumAge);
       output.textContent = `${info.birthDate.replaceAll('-', '.')} · 만 ${info.age}세 · ${info.gender === 'male' ? '남성' : '여성'}`;
       output.dataset.invalid = 'false';

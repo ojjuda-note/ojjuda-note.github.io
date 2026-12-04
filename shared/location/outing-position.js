@@ -44,10 +44,10 @@
     if(!ready)ready=(async()=>{
       if(!parent.OjjudaGetClient){
         if(!parent.supabase?.createClient)await loadScript(parent,'/shared/vendor/supabase-js/2.117.2/supabase.js');
-        await loadScript(parent,'/config.js?v=20261121-pajang-visits1');
+        await loadScript(parent,'/config.js?v=20261205-agit-junior1');
       }
-      if(!parent.OjjudaLocation)await loadScript(parent,'/shared/location/location.js?v=20261204-outing-ui2');
-      const api=await import('/features/home/location-warmup.mjs?v=20261204-outing-ui2');
+      if(!parent.OjjudaLocation)await loadScript(parent,'/shared/location/location.js?v=20261205-agit-junior1');
+      const api=await import('/features/home/location-warmup.mjs?v=20261205-agit-junior1');
       return api.startOutingLocation(parent);
     })().catch(error=>{ready=null;throw error;});
     return ready;
