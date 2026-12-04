@@ -5,7 +5,7 @@
 
   const doc = root.document;
   const ASSETS = '/games/festival-schedule/assets/vendor/';
-  const COLORS = ['#bc586d', '#447f87', '#7b65a2'];
+  const COLORS = ['#bc586d', '#447f87', '#7b65a2', '#96652d', '#53764e', '#3e6898', '#97516f'];
   const DEFAULT_CENTER = [36.35, 127.85];
   const mounts = new WeakMap();
   let leafletLoading = null;
@@ -192,7 +192,7 @@
     }
     function updateDays(nextDays) {
       if (!operation.valid()) return;
-      days = Array.isArray(nextDays) ? Array.from(nextDays.slice(0, 3)) : [];
+      days = Array.isArray(nextDays) ? Array.from(nextDays.slice(0, 7)) : [];
       const previousActive = active, retained = new Set();
       active = Math.min(active, Math.max(0, days.length - 1));
       days.forEach(function (day, dayIndex) {

@@ -133,3 +133,28 @@ test('long multi-day trips for pedestrians return to the chosen real terminal an
     assert.equal(course.days[2].origin.name,course.days[1].stops.at(-1).name);
   }
 });
+
+test('a seven-day itinerary selects visits using the forecast of each day through the last day',()=>{
+  const conditions=['fair','rain','snow','fair','rain','fair','snow'];
+  const dates=conditions.map((_,i)=>model.addDays(base.date,i));
+  const forecastDays=conditions.map((condition,i)=>weather(condition,{date:dates[i]}));
+  const events=dates.map((date,i)=>({...row('outdoor'+i,'공원 야외축제 '+i,{indoor:false}),title:'공원 야외축제 '+i,start:date,end:date}));
+  const restaurants=Array.from({length:20},(_,i)=>row('meal'+i,'식당 '+i,{category:'한식'}));
+  const venues=dates.map((_,i)=>row('art'+i,'실내 미술관 '+i,{category:'unique',indoor:true}));
+  const places=model.normalizeData({restaurants},{events},{},{},{places:venues});
+  const courses=model.createCourses(places,{...base,theme:'festival',days:7,forecastDays});
+  const course=courses.find(c=>c.theme==='festival');
+  assert.ok(course);
+  assert.deepEqual(course.days.map(day=>day.date),dates);
+  for(const [i,day] of course.days.entries()){
+    assert.equal(day.forecast.condition,conditions[i]);
+    assert.ok(day.stops.length);
+    assert.equal(day.stops.some(stop=>stop.kind==='event'),conditions[i]==='fair',day.date);
+  }
+  const W=require('../../features/doori/date-weather.js');
+  const outdoor=places.find(p=>p.sourceId==='outdoor6');
+  const local={...weather('unknown'),date:dates[6]};
+  assert.ok(!model.filterCandidates([outdoor],{...base,date:dates[6],forecastDays,
+    areaForecasts:{[W.keyForPlace(outdoor)]:[local]}}).length);
+  assert.equal(model.createCourses(places,{...base,days:8})[0].days.length,7);
+});

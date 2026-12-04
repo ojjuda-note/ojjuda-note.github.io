@@ -29,7 +29,7 @@
     return p.toString();
   }
   function windowFor(options) {
-    const n=Math.min(3,Math.max(1,Math.trunc(Number(options.days)||1)));
+    const n=Math.min(7,Math.max(1,Math.trunc(Number(options.days)||1)));
     if(!/^\d{4}-\d\d-\d\d$/.test(options.date))return [];
     const midnight=Date.parse(options.date+'T00:00:00+09:00'),start=minutes(options.startTime),end=minutes(options.endTime);
     if(!Number.isFinite(midnight)||ymd(midnight)!==options.date||!(end>start))return [];
@@ -52,7 +52,7 @@
     let samples=[];
     if(window.date>=today && window.end>now && hoursValid && Array.isArray(data?.hours)) {
       // Include bracketing values within a one-hour interval (three on extended short-term forecasts).
-      const onDay=data.hours.filter(h=>Number.isFinite(h.at)&&Number.isFinite(h.temp)&&Number.isInteger(h.pty));
+      const onDay=data.hours.filter(h=>Number.isFinite(h.at)&&ymd(h.at)===window.date&&Number.isFinite(h.temp)&&Number.isInteger(h.pty));
       const lower=Math.max(window.start,now);
       const relevant=onDay.filter(h=>h.at>=lower && h.at<window.end);
       const near=onDay.filter(h=>h.at<lower && lower-h.at<HOUR);
@@ -148,9 +148,9 @@
       return {sourceName,sourceUrl,alertSourceUrl,locationLabel:data?.locationLabel||'',days:windows.map(d=>describeDay(d,data,now()))};
     }
     async function verifyRouteAreas(courses, options={}, {signal}={}) {
-      const cells=new Map(),areas={},unchecked=new Set(), windows=windowFor(options), t=now();
+      const cells=new Map(),dailyPriority=new Map(),areas={},unchecked=new Set(), windows=windowFor(options), t=now();
       // Remote conditions matter most for outdoor attractions and activities. Keep one representative for each weather cell.
-      for(const course of Array.isArray(courses)?courses:[])for(const day of course?.days||[]) {
+      for(const course of Array.isArray(courses)?courses:[])for(const [dayIndex,day] of (course?.days||[]).entries()) {
         const visits=(day.stops||[]).filter(p=>p.kind!=='stay'&&keyForPlace(p));
         for(let i=0;i<visits.length;i++){
           const p=visits[i], key=keyForPlace(p);
@@ -158,14 +158,19 @@
           const priority=highRisk&&p.indoor!==true?0:['walk','drive'].includes(p.kind)||p.indoor===false?1:
             p.kind==='event'||p.kind==='unique'?2:i===0?3:4;
           if(!cells.has(key)||priority<cells.get(key).priority)cells.set(key,{point:p,priority});
+          if(!dailyPriority.has(dayIndex)||priority<dailyPriority.get(dayIndex).priority)dailyPriority.set(dayIndex,{key,priority});
         }
       }
       const entries=[...cells].sort((a,b)=>a[1].priority-b[1].priority);
       if(signal?.aborted||!windows.some(w=>w.end>t&&w.start<t+10*DAY))return {areas,uncheckedKeys:entries.map(([k])=>k)};
-      const selected=entries.slice(0,12);entries.slice(12).forEach(([k])=>unchecked.add(k));
+      // Check one representative area per itinerary day before spending the remaining requests.
+      const firstKeys=[...new Set([...dailyPriority.values()].map(item=>item.key))];
+      const orderedKeys=[...new Set([...firstKeys,...entries.map(([key])=>key)])];
+      const selected=orderedKeys.slice(0,12).map(key=>[key,cells.get(key)]);
+      orderedKeys.slice(12).forEach(key=>unchecked.add(key));
       const timerSignal=new AbortController(), cancel=()=>timerSignal.abort();
       signal?.addEventListener('abort',cancel,{once:true});
-      const limit=setTimeout(cancel,7600);let index=0;
+      const limit=setTimeout(cancel,firstKeys.length>4?14800:7600);let index=0;
       async function worker(){
         while(index<selected.length){
           const [k,{point}]=selected[index++];

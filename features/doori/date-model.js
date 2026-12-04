@@ -10,6 +10,7 @@
   root.dooriDateModel = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (themes,arrivals,weather,guide) {
   'use strict';
+  const MAX_TRIP_DAYS = 7;
   const REGIONS = {
     '서울특별시':'서울', '서울시':'서울', '부산광역시':'부산', '대구광역시':'대구',
     '인천광역시':'인천', '광주광역시':'광주', '대전광역시':'대전', '울산광역시':'울산',
@@ -318,7 +319,7 @@
     if (!validDate(date)) throw Error('데이트 날짜를 다시 선택해 주세요.');
     const start=timeMinutes(options.startTime,720), end=timeMinutes(options.endTime,1200);
     if (end<=start || end-start<60) throw Error('데이트 시간은 같은 날 1시간 이상으로 선택해 주세요.');
-    const days=Math.max(1,Math.min(3,Math.trunc(Number(options.days)||1)));
+    const days=Math.max(1,Math.min(MAX_TRIP_DAYS,Math.trunc(Number(options.days)||1)));
     const transport=Object.hasOwn(LIMITS,options.transport)?options.transport:'walk';
     let stay=null;
     if (days>1&&options.stay?.name) {
@@ -345,14 +346,17 @@
       checkOut:timeMinutes(options.checkOut||options.checkout||stay?.checkOut||stay?.checkout,660)};
   }
   function forecastFor(options,date,place) {
+    const regional=Array.isArray(options.forecastDays)?options.forecastDays.find(day=>day?.date===date&&safeUrl(day.sourceUrl)):null;
     if (place&&options.areaForecasts) {
       const area=options.areaForecasts[weather().keyForPlace(place)];
       const local=area?.find(day=>day.date===date&&safeUrl(day.sourceUrl));
-      if (local) return local;
-      // A newly chosen outdoor attraction in an unchecked district needs its own forecast.
-      if (options.regionalDates.has(date)) return {date,condition:'unknown',unverifiedArea:true};
+      if (local && (local.condition!=='unknown'||indoorOnly(local))) return local;
+      // Keep known adverse regional weather when a stop lacks its own forecast for this date.
+      if (indoorOnly(regional)) return regional;
+      if (options.regionalDates?.has(date)) return {date,condition:'unknown',unverifiedArea:true};
+      return regional || local || null;
     }
-    return Array.isArray(options.forecastDays)?options.forecastDays.find(day=>day?.date===date&&safeUrl(day.sourceUrl))||null:null;
+    return regional || null;
   }
   function indoorOnly(forecast) {
     return !!forecast&&(forecast.severeCold===true||forecast.severeWeather===true||['severe','caution'].includes(forecast.outdoorRisk)||
@@ -1026,6 +1030,6 @@
     }
     return {course,changed:false,reason:'기존 방문시간과 동선에 맞는 다른 장소가 아직 없어요. 기존 코스를 유지했어요.'};
   }
-  return Object.freeze({THEMES:themes.THEMES,ACTIVITY_OPTIONS:themes.ACTIVITY_OPTIONS,styleAdvice:themes.styleAdvice,arrivalHubs,suggestedThemes,normalizeData,createCourses,replaceStop,filterCandidates,availableOn,
+  return Object.freeze({MAX_TRIP_DAYS,THEMES:themes.THEMES,ACTIVITY_OPTIONS:themes.ACTIVITY_OPTIONS,styleAdvice:themes.styleAdvice,arrivalHubs,suggestedThemes,normalizeData,createCourses,replaceStop,filterCandidates,availableOn,
     distanceKm,addDays,validDate,safeUrl,hasCoordinates,regionName,normalizeCity,timeMinutes,timeText,travelEstimate,transitAccess,parkingStatus,LIMITS});
 });

@@ -99,7 +99,7 @@
 .dc-course-tabs button.is-active{border-color:var(--rose);background:var(--rose-wash);box-shadow:none}
 .dc-course-tabs strong{display:block;font-size:14px;line-height:1.5;word-break:keep-all}
 .dc-course-tabs small{display:block;font-size:12px;line-height:1.5;color:var(--muted);margin-top:4px}
-.dc-day-tabs{display:flex;gap:7px;margin-bottom:12px;overflow:auto}
+.dc-day-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
 .dc-day-tabs button{border:1px solid var(--line);font-size:14px;border-radius:8px;min-height:40px;white-space:nowrap;padding:8px 12px;background:var(--surface-soft)}
 .dc-day-tabs button[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:white}
 
