@@ -1,4 +1,4 @@
-// Bounded, deterministic aiming. Computer turns use only the three free weapons.
+// Bounded, deterministic aiming. Computer turns use only the free standard round.
 import {advance,mapWidth,currentWind,TANK_SCALE} from './engine.mjs';
 export const COMPUTER_ACCURACY=.4;
 export function computerCommand(saved,windTime=Math.round(saved.windTime??0)){
@@ -39,7 +39,7 @@ export function computerCommand(saved,windTime=Math.round(saved.windTime??0)){
  // The seeded roll stays stable on retries and never ramps up with later turns.
  let noise=(saved.seed^Math.imul(saved.shotNo+1,0x9e3779b9)^Math.imul(saved.turn+1,0x85ebca6b))>>>0;
  const random=()=>{noise=(Math.imul(noise,1664525)+1013904223)>>>0;return noise/4294967296;};
- const command={type:'fire',weapon:saved.shotNo%5===0?2:saved.shotNo%3===0?0:1,windTime,moves:[]};
+ const command={type:'fire',weapon:0,windTime,moves:[]};
  if(random()<COMPUTER_ACCURACY){const best=aimAt(target.x,target.y-6*TANK_SCALE);return {...command,angle:best.angle,power:best.power};}
  // Miss close to the opponent instead of throwing angle and power far off.
  // Check real splash, pellets and falling damage to preserve deliberate misses.
