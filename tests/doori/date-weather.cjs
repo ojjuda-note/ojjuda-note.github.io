@@ -96,3 +96,29 @@ test('route verification deduplicates across plans, prioritises risky stops, bou
  await f.api.verifyRouteAreas(courses,windowOptions);assert.equal(f.calls.length,12);
  const later=await f.api.verifyRouteAreas(courses,{...windowOptions,date:'2027-01-10'});assert.equal(Object.keys(later.areas).length,0);assert.equal(f.calls.length,12);
 });
+
+test('a week combines hourly and medium-range forecasts by Korean date without filling a missing day',async()=>{
+  const dates=Array.from({length:7},(_,i)=>'2026-12-'+String(5+i).padStart(2,'0'));
+  const short=dates.slice(0,3).flatMap((date,i)=>hours(date,[12,13,14,15].map(h=>[h,12,i===1?1:0])));
+  const periods=[
+    {date:dates[3],part:'오후',weather:'눈',min:-3,max:2},
+    {date:dates[4],part:'오후',weather:'맑음',min:5,max:15},
+    {date:dates[6],part:'종일',weather:'비',min:6,max:10}
+  ];
+  const c=client(response(short,{periods,mediumIssuedAt:new Date(t-H).toISOString()}));
+  const {days}=await c.api.getForecast({...windowOptions,days:7});
+  assert.deepEqual(days.map(day=>day.date),dates);
+  assert.deepEqual(days.map(day=>day.condition),['fair','rain','fair','snow','fair','unknown','rain']);
+  assert.deepEqual(days.slice(3).map(day=>day.precision),['half-day','half-day',undefined,'daily']);
+  assert.equal(c.calls.length,1);
+});
+
+test('route verification includes sites from the last day when the first day has many weather cells',async()=>{
+  const site=i=>({name:'야외 놀이공원',kind:'unique',indoor:false,lat:36+i*.052,lng:127,region:'충북'});
+  const sites=Array.from({length:19},(_,i)=>site(i));
+  const days=[{stops:sites.slice(0,13)},...sites.slice(13).map(p=>({stops:[p]}))];
+  const f=client(response(hours(d,[[12,10],[13,10],[14,10],[15,10]])));
+  const result=await f.api.verifyRouteAreas([{days}],{...windowOptions,days:7});
+  for(const day of days) assert.ok(result.areas[W.keyForPlace(day.stops[0])]);
+  assert.equal(f.calls.length,12);
+});

@@ -229,7 +229,7 @@
       '<div class="dc-form-grid"><label>어디에서<select name="region" aria-label="지역">'+regionOptions()+'</select></label>'+
       '<label>동네<select name="city" aria-label="동네">'+citiesMarkup()+'</select></label>'+
       '<label>언제<input name="date" aria-label="데이트 날짜" type="date" required value="'+h(options.date)+'"></label>'+
-      '<label>얼마나<select name="days" aria-label="여행 기간">'+[[1,'당일'],[2,'1박 2일'],[3,'2박 3일']].map(([n,t])=>'<option value="'+n+'"'+(n===options.days?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+
+      '<label>얼마나<select name="days" aria-label="여행 기간">'+Array.from({length:model.MAX_TRIP_DAYS},(_,i)=>i+1).map(n=>'<option value="'+n+'"'+(n===options.days?' selected':'')+'>'+(n===1?'당일':(n-1)+'박 '+n+'일')+'</option>').join('')+'</select></label>'+
       '<label>만나는 시간<input type="time" name="startTime" value="'+h(options.startTime)+'" required aria-describedby="dooriDateStatus"></label>'+
       '<label>데이트 테마<select name="theme"><option value="auto">추천에 맡기기</option>'+model.THEMES.map(theme=>'<option value="'+h(theme.id)+'"'+(options.theme===theme.id?' selected':'')+'>'+h(theme.title)+'</option>').join('')+'</select></label></div>'+
       '<div class="dc-transport" role="group" aria-label="이동수단">'+Object.entries(transportLabels).map(([id,t])=>'<label><input type="radio" name="transport" value="'+id+'"'+(options.transport===id?' checked':'')+'><span>'+t+'</span></label>').join('')+'</div>'+
@@ -562,7 +562,7 @@
     if(busy||saving)return;
     syncContext();
     if(!useStored)options=readForm();
-    if(!model.validDate(options.date)||![1,2,3].includes(options.days))return setStatus('날짜와 여행 기간을 확인해 주세요.');
+    if(!model.validDate(options.date)||!Number.isInteger(options.days)||options.days<1||options.days>model.MAX_TRIP_DAYS)return setStatus('날짜와 여행 기간을 확인해 주세요.');
     if(!/^\d{2}:\d{2}$/.test(options.startTime)){
       setStatus('몇 시에 만날지 골라 주세요.');page.querySelector('[name="startTime"]')?.focus();return;
     }
@@ -595,7 +595,7 @@
       }
       if (!currentContext(ctx,ticket)) return;
       const candidates = memberPlaces.length ? places.concat(memberPlaces) : places;
-      setStatus('만나는 시간의 날씨와 이동 순서를 확인하고 있어요.');
+      setStatus('날짜별 날씨와 이동 순서를 확인하고 있어요.');
       const forecastDays=await forecastForMeeting(request.signal);
       if(!currentContext(ctx,ticket))return;
       const planningOptions={...options,forecastDays};
