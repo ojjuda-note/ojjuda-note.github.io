@@ -320,7 +320,7 @@ window.OjjudaMoleRound ??= (() => {
 })();
 // End shared mole round.
 </script>
-<script src="/shared/games/world-game-assets.js?v=20261204-maplist1" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20261204-storeroom-cleanup1" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261107-game-lifecycle1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
 <script src="/shared/games/game-challenges.js?v=20261110-admin-record-free1" defer></script>
@@ -342,7 +342,7 @@ window.OjjudaMoleRound ??= (() => {
 <script src="/app/world/world-pull-refresh.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/shared/brand/destination-banners.css?v=20261204-outing-banners1">
 <link rel="stylesheet" href="/features/home/agit-hub.css?v=20261204-agit-design1">
-<script src="/features/home/agit-hub.js?v=20261204-agit-design1" defer></script>
+<script src="/features/home/agit-hub.js?v=20261204-storeroom-cleanup1" defer></script>
 <script type="module" src="/features/home/location-warmup.mjs?v=20261204-outing-ui2"></script>
 <link rel="stylesheet" href="/features/home/agit-welcome.css?v=20261204-agit-design1">
 <link rel="stylesheet" href="/features/home/entry-design.css?v=20261204-agit-design1">
@@ -4566,7 +4566,7 @@ sr['agit-visit']=function(){
  if(!isAgitMember())return;
  const target=window.OjjudaAgitHub?.visitTarget();if(!target)return;
  if(target.id==='apps'){
-  ct('<h2>앱 방문</h2><p>오쭈다 같이에 들어가거나 잡동사니에서 앱 하나를 열면 오늘 미션이 완료돼요.</p><div class="agit-invite-options"><a class="btn pri" href="/doori/">오쭈다 같이</a><a class="btn" href="/storeroom/?v=20261204-app-visits1">잡동사니</a><button class="btn ghost" data-act="close">닫기</button></div>','앱 방문');
+  ct('<h2>앱 방문</h2><p>오쭈다 같이에 들어가거나 잡동사니에서 앱 하나를 열면 오늘 미션이 완료돼요.</p><div class="agit-invite-options"><a class="btn pri" href="/doori/">오쭈다 같이</a><a class="btn" href="/storeroom/?v=20261204-storeroom-cleanup1">잡동사니</a><button class="btn ghost" data-act="close">닫기</button></div>','앱 방문');
   return;
  }
  if(target.id==='fanpages'){navigateAgitPage('/features/fanpages/index.html',markAgitPageVisit('fanpages'));return;}
