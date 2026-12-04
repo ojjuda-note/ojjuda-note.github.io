@@ -84,12 +84,32 @@ const {fixture,ids}=require('./tank-online-fixture.cjs');
   assert.equal(fired.version,repeat.version);assert.equal(fired.event.command.defense,'cushion');
   assert.deepEqual(fired.game.tanks[0].usedDefense,['cushion']);
   await call(c,{action:'leave',room_id:rescue.id});
+  const [buyer,opponent]=ids.slice(10,12);
+  let packRoom=ok(await create(buyer,2));packRoom=ok(await join(opponent,packRoom));packRoom=ok(await start(buyer,packRoom));
+  const buy=(actor,r,key=randomUUID(),moves=[])=>call(actor,{action:'repair',room_id:r.id,version:r.version,request_id:key,moves,hp:100,price:0});
+  assert.equal((await buy(opponent,packRoom)).error,'not_your_turn');
+  assert.equal((await buy(buyer,packRoom)).error,'energy_full');
+  await db.query("update ojjuda_tank_internal.rooms set state=jsonb_set(state,'{tanks,0,hp}','9') where id=$1",[packRoom.id]);
+  await db.query('update public.user_private set coins=1 where user_id=$1',[buyer]);
+  assert.equal((await buy(buyer,packRoom)).error,'coins');
+  assert.equal(ok(await call(buyer,{action:'read',room_id:packRoom.id})).game.tanks[0].hp,9);
+  await db.query('update public.user_private set coins=2 where user_id=$1',[buyer]);
+  const transaction=randomUUID(),orders=await Promise.all([buy(buyer,packRoom,transaction,[1]),buy(buyer,packRoom,transaction,[1])]);
+  const paid=ok(orders[0]);assert.deepEqual(ok(orders[1]).game,paid.game);
+  assert.equal(paid.coins,0);assert.equal(paid.game.tanks[0].hp,34);assert.equal(paid.game.tanks[0].repaired,true);
+  assert.equal(paid.game.turn,packRoom.game.turn);assert.equal(paid.game.shotNo,packRoom.game.shotNo);
+  assert.equal(paid.game.wind,packRoom.game.wind);assert.equal(paid.deadline,packRoom.deadline);
+  assert.equal((await buy(buyer,paid)).error,'repair_used');assert.equal((await move(buyer,paid,command(8))).error,'nuclear_locked');
+  assert.equal((await db.query("select count(*)::integer n from ojjuda_note_internal.spend_requests where request_id=$1 and coins=2 and kind='tank_energy'",[transaction])).rows[0].n,1);
+  const shotAfterRepair=ok(await move(buyer,paid,{weapon:0,angle:0,power:100,moves:[]}));
+  if(shotAfterRepair.status==='active')ok(await call(opponent,{action:'surrender',room_id:packRoom.id,version:shotAfterRepair.version,request_id:randomUUID()}));
   // Full 12-person admission, membership and reconnect; a 13th cannot enter.
   let large=ok(await create(a,12));for(const id of ids.slice(1,12))large=ok(await join(id,large));
   assert.equal(large.names.length,12);assert.equal((await join(ids[12],large)).error,'room_full');
   ok(await call(a,{action:'leave',room_id:large.id}));large=ok(await call(b,{action:'read',room_id:large.id}));assert.equal(large.hostSeat,0);assert.equal(large.seat,0);
   large=ok(await start(b,large));for(const id of ids.slice(1,12))assert.deepEqual(ok(await call(id,{action:'read',room_id:large.id})).game,large.game);
   for(const role of ['anon','authenticated']){
+   await assert.rejects(()=>db.transaction(async tx=>{await tx.exec('set local role '+role);await tx.query("select public.tank_energy_service($1,'repair',$2,0,$3,'{}')",[a,large.id,randomUUID()]);}),/permission denied/);
    await assert.rejects(()=>db.transaction(async tx=>{await tx.exec('set local role '+role);await tx.query("select public.tank_online_service($1,'mine')",[a]);}),/permission denied/);
    await assert.rejects(()=>db.transaction(async tx=>{await tx.exec('set local role '+role);await tx.query('select * from ojjuda_tank_internal.rooms');}),/permission denied/);
   }

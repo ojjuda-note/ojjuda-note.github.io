@@ -20,6 +20,7 @@ export const WEAPONS=[
 // The regular loadout stays compact. New matches can unlock the emergency round.
 export const PLAYABLE_WEAPONS=Object.freeze([0,6]);
 export const NUCLEAR=8;
+export const ENERGY_PACK=Object.freeze({price:2,amount:25});
 export const canUseNuclear=(hp)=>Number.isFinite(hp)&&hp>0&&hp<10;
 export const DEFENSE_ITEMS=Object.freeze({
  deflect:{name:'편향장',desc:'가까이 날아오는 적 포탄 한 발의 방향을 위쪽으로 꺾어요.',color:'#78eada'},
@@ -233,7 +234,7 @@ function startTurn(i,changeWind=true){
   const band=windBand(wind);
   while(wind===previous||windBand(wind)!==band)wind=windAt(weatherSeed,++windIndex*2800);
  }
- turn=i;const t=tanks[i];delete t.shield;t.fuel=FUEL;t.ang=t.lastAng??90;t.pow=t.lastPow??5;t.w=t.basicWeapon;state='aim';
+ turn=i;const t=tanks[i];delete t.shield;delete t.repaired;t.fuel=FUEL;t.ang=t.lastAng??90;t.pow=t.lastPow??5;t.w=t.basicWeapon;state='aim';
 }
 function fire(){
  const t=tanks[turn],w=roundFor(t.w,t.model,loadout);
@@ -545,7 +546,7 @@ function snapshot(){
  if(shots.length||active.size||quake)throw Error('simulation_incomplete');
  return {...(battlefield?{battlefield}:{}),...([1,2].includes(saved.rangeAccuracy)?{rangeAccuracy:saved.rangeAccuracy}:{}),...(large?{tankSize:3}:{}),...(saved.windRules===2?{windRules:2}:{}),...(saved.equipment===1?{equipment:1}:{}),...(loadout===1?{loadout}:{}),runId,names:saved.names,width:W,seed:rng,weatherSeed,windTime:windTime+frame*1000/60,windIndex,turn,turnOrder:[...turnOrder],round,turnSeed,wind,windMax:WIND_MAX,shotNo,over,
   terrain:Array.from({length:GW},(_,x)=>surf(x*CS)/CS),
-  tanks:tanks.map(({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,model,shield,defense,usedDefense})=>({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,...(model?{model}:{}),...(shield>0?{shield}:{}),...(defense?{defense}:{}),...(usedDefense?.length?{usedDefense:[...usedDefense]}:{})}))};
+  tanks:tanks.map(({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,model,shield,defense,usedDefense,repaired})=>({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,...(model?{model}:{}),...(shield>0?{shield}:{}),...(defense?{defense}:{}),...(usedDefense?.length?{usedDefense:[...usedDefense]}:{}),...(repaired?{repaired:true}:{})}))};
 }
 if(saved.terrain){
  if(saved.terrain.length!==GW)throw Error('invalid_state');
@@ -571,6 +572,29 @@ return {step,move,begin,snapshot,
  surrender(seat){if(!tanks[seat]||tanks[seat].hp<=0)throw Error('already_eliminated');tanks[seat].hp=0;turnOrder=turnOrder.filter(i=>i!==seat);if(seat===turn||tanks.filter(t=>t.hp>0).length<=1)finishTurn();},
  skip(){if(over)return;tanks[turn].misses=(saved.tanks?.[turn]?.misses||0)+1;if(tanks[turn].misses>=3)tanks[turn].hp=0;finishTurn();},
  view:()=>({battlefield,loadout,equipment:saved.equipment,W,H,VW,MH,PL,FLOOR,FR,GW,GH,K,TS,WINDMAX,wind,ground,mask,tanks,turn,turnOrder,round,state,shots,booms,bits,floats,paths,shotNo,frame,dirty,over,quake})};
+}
+// Movement is normally submitted with the shot. Commit it with an immediate repair instead.
+export function simulateRepair(saved,seat,moves){
+ if(saved.over||saved.equipment!==1)throw Error('room_unavailable');
+ if(seat!==saved.turn)throw Error('not_your_turn');
+ if(!Array.isArray(moves)||moves.length>250||moves.some(dir=>dir!==1&&dir!==-1))throw Error('invalid_move');
+ const previous=saved.tanks[seat];
+ if(previous.repaired)throw Error('repair_used');
+ if(previous.hp<=0)throw Error('already_eliminated');
+ const engine=createEngine(saved);
+ for(const dir of moves)engine.move(dir);
+ const live=engine.view().tanks,t=live[seat],before=t.hp;
+ if(before<=0)throw Error('already_eliminated');
+ if(before>=100)throw Error('energy_full');
+ t.hp=Math.min(100,before+ENERGY_PACK.amount);
+ const tanks=saved.tanks.map((old,i)=>{
+  const {x,y,vy,hp,fuel,shield}=live[i];
+  const updated={...old,x,y,vy,hp,fuel};
+  if(shield>0)updated.shield=shield;else delete updated.shield;
+  if(i===seat)updated.repaired=true;
+  return updated;
+ });
+ return {tanks,before};
 }
 export function validateCommand(c){
  if(!c||!Number.isInteger(c.weapon)||c.weapon<0||c.weapon>=WEAPONS.length||!Number.isFinite(c.angle)||c.angle<0||c.angle>180||!Number.isFinite(c.power)||c.power<5||c.power>100||!Array.isArray(c.moves)||c.moves.length>250||c.moves.some(x=>x!==-1&&x!==1))throw Error('invalid_move');

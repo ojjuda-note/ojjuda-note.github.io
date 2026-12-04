@@ -377,6 +377,20 @@ const wait=async fn=>{for(let i=0;i<600;i++){if(await fn())return;await new Prom
   local.TankOnline.tick();assert.equal(local.eval('tanks.length'),3,'play again keeps the local player count');
   chooseSurrender(local);await wait(()=>!local.document.body.classList.contains('in-match'));
   assert.equal(get(local,'localSetup').hidden,false);assert.equal(get(local,'startLocal').disabled,false);
+  const packActor=ids[12];
+  let packRoom=(await f.call(packActor,{action:'create',request_id:require('node:crypto').randomUUID(),options:{mode:'local',capacity:2,title:'에너지 검사'}})).room;
+  packRoom=(await f.start(packActor,packRoom)).room;
+  await f.db.query("update ojjuda_tank_internal.rooms set state=jsonb_set(state,'{tanks,0,hp}','8') where id=$1",[packRoom.id]);
+  const packUI=await client(packActor,true);packUI.TankOnline.tick();
+  get(packUI,'wpn').click();weaponCard(packUI,8).click();
+  packUI.eval('setAngle(43);setPower(62)');get(packUI,'wpn').click();
+  assert.match(get(packUI,'energyPack').textContent,/2쭈.*8% → 33%/);
+  get(packUI,'energyPack').click();get(packUI,'energyPack').click();
+  await wait(()=>packUI.TankOnline.canAim()&&packUI.eval('tanks[turn].hp')===33);
+  assert.equal(packUI.TankOnline.balance(),98);assert.equal(packUI.TankView.input().weapon,0);
+  assert.equal(packUI.TankView.input().angle,43);assert.equal(packUI.TankView.input().power,62);
+  get(packUI,'wpn').click();assert.equal(weaponCard(packUI,8),null);
+  assert.equal(get(packUI,'energyPack').disabled,true);assert.match(get(packUI,'energyHint').textContent,/사용 완료/);
   // A resumed legacy selection falls back without spending any coins.
   const returning=ids[7];
   let previous=(await f.call(returning,{action:'create',request_id:require('node:crypto').randomUUID(),options:{mode:'local',capacity:2,title:'이어하기'}})).room;

@@ -1,9 +1,9 @@
-import {newGame,advance,validateCommand,PLAYABLE_WEAPONS,NUCLEAR,DEFENSE_ITEMS,TANK_MODELS} from './engine.mjs';
+import {newGame,advance,simulateRepair,validateCommand,PLAYABLE_WEAPONS,NUCLEAR,DEFENSE_ITEMS,TANK_MODELS} from './engine.mjs';
 import {computerCommand} from './computer.mjs';
 const origins=new Set(['https://ojjuda.kr','https://www.ojjuda.kr','https://ojjuda-note.github.io']);
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-const errors=new Set(['not_signed_in','banned','room_in_progress','room_rate_limit','room_full','room_not_found','room_unavailable','room_already_started','not_room_owner','need_players','state_conflict','not_your_turn','invalid_move','invalid_options','invalid_request','coins','wallet_unavailable','already_eliminated','choose_models','model_locked','nuclear_locked','defense_unavailable']);
-const actions=new Set(['list','mine','create','join','read','start','fire','cpu','surrender','leave','choose_model']);
+const errors=new Set(['not_signed_in','banned','room_in_progress','room_rate_limit','room_full','room_not_found','room_unavailable','room_already_started','not_room_owner','need_players','state_conflict','not_your_turn','invalid_move','invalid_options','invalid_request','coins','wallet_unavailable','already_eliminated','choose_models','model_locked','nuclear_locked','defense_unavailable','repair_used','energy_full']);
+const actions=new Set(['list','mine','create','join','read','start','fire','cpu','surrender','leave','choose_model','repair']);
 function view({room:r,seat,coins}){
  if(!r)return null;
  const computerSeats=r.computer_seats||[],label=(name,i)=>computerSeats.includes(i)?name+' (컴퓨터)':name;
@@ -34,9 +34,9 @@ export function createHandler({env,fetchImpl=fetch,seed=()=>crypto.getRandomValu
    const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length;}
    body=JSON.parse(new TextDecoder().decode(bytes));
    if(!actions.has(body.action))throw Error();
-   if(['read','start','fire','cpu','surrender','leave','choose_model'].includes(body.action)&&!uuid.test(body.room_id))throw Error();
-   if(['create','start','fire','cpu','surrender'].includes(body.action)&&!uuid.test(body.request_id))throw Error();
-   if(['start','fire','cpu','surrender','choose_model'].includes(body.action)&&(!Number.isInteger(body.version)||body.version<0))throw Error();
+   if(['read','start','fire','cpu','surrender','leave','choose_model','repair'].includes(body.action)&&!uuid.test(body.room_id))throw Error();
+   if(['create','start','fire','cpu','surrender','repair'].includes(body.action)&&!uuid.test(body.request_id))throw Error();
+   if(['start','fire','cpu','surrender','choose_model','repair'].includes(body.action)&&(!Number.isInteger(body.version)||body.version<0))throw Error();
    if(body.action==='join'&&(typeof body.code!=='string'||!/^[a-f0-9]{8}$/i.test(body.code)))throw Error();
    if(body.action==='fire')validateCommand(body.command);
    if(body.model!=null&&(!Object.hasOwn(TANK_MODELS,body.model)||typeof body.model!=='string'))throw Error();
@@ -51,7 +51,7 @@ export function createHandler({env,fetchImpl=fetch,seed=()=>crypto.getRandomValu
    if(!auth.ok)return reply({error:'not_signed_in'},401);
    const user=await auth.json();if(!uuid.test(user.id)||user.is_anonymous)return reply({error:'not_signed_in'},401);
    const rpc=async(action,values={})=>{
-    const endpoint=['create','join','choose_model'].includes(action)?'tank_lobby_service':'tank_online_service';
+    const endpoint=action==='repair'?'tank_energy_service':['create','join','choose_model'].includes(action)?'tank_lobby_service':'tank_online_service';
     const response=await get('/rest/v1/rpc/'+endpoint,{method:'POST',headers:{apikey:service,Authorization:`Bearer ${service}`,'Content-Type':'application/json'},body:JSON.stringify({p_actor:user.id,p_action:action,...values})});
     const data=await response.json();if(!response.ok)throw Error(errors.has(data.message)?data.message:'unavailable');return data;
    };
@@ -63,14 +63,19 @@ export function createHandler({env,fetchImpl=fetch,seed=()=>crypto.getRandomValu
     catch(e){if(e.message!=='state_conflict'&&e.message!=='room_unavailable')throw e;return rpc('read',{p_room:result.room.id});}
    };
    let result;
-   if(['start','fire','cpu','surrender'].includes(body.action)){
+   if(['start','fire','cpu','surrender','repair'].includes(body.action)){
     result=await rpc('read',{p_room:body.room_id});
     if(!result.room.requests.includes(body.request_id)){
      if(body.action==='fire'&&!PLAYABLE_WEAPONS.includes(body.command.weapon)&&!(result.room.state?.equipment===1&&body.command.weapon===NUCLEAR))throw Error('invalid_move');
      result=await catchUp(result);
      if(body.version!==result.room.version)throw Error('state_conflict');
      let next,event={type:body.action,actor:result.seat,fromVersion:body.version};
-     if(body.action==='start'){
+     if(body.action==='repair'){
+      if(result.room.status!=='active')throw Error('room_unavailable');
+      const seat=result.room.mode==='local'?result.room.state.turn:result.seat;
+      const repair=simulateRepair(result.room.state,seat,body.moves??[]);
+      result=await rpc('repair',{p_room:body.room_id,p_expected:body.version,p_request:body.request_id,p_next:repair});
+     }else if(body.action==='start'){
       if(result.room.host_id!==user.id||result.room.status!=='waiting')throw Error('not_room_owner');
       const names=result.room.mode==='local'?Array.from({length:result.room.capacity},(_,i)=>`플레이어 ${i+1}`):result.room.mode==='solo'?[result.room.names[0],...Array.from({length:result.room.capacity-1},(_,i)=>`컴퓨터 ${i+1}`)]:result.room.names;
       let models;
@@ -101,8 +106,10 @@ export function createHandler({env,fetchImpl=fetch,seed=()=>crypto.getRandomValu
       const command=body.action==='surrender'?{type:'surrender'}:{type:'fire',weapon:body.command.weapon,basicWeapon:0,angle:body.command.angle,power:body.command.power,moves:body.command.moves,...(body.command.defense!==undefined?{defense:body.command.defense}:{}),windTime:Date.now()};
       next=advance(result.room.state,seat,command);event.actor=seat;event.command=command;
      }
-     if(result.room.mode==='solo'&&next.state.tanks[0].hp<=0)next.state.over=true;
-     result=await rpc(body.action==='start'?'start':'commit',{p_room:body.room_id,p_expected:body.version,p_request:body.request_id,p_next:{...next,event}});
+     if(next){
+      if(result.room.mode==='solo'&&next.state.tanks[0].hp<=0)next.state.over=true;
+      result=await rpc(body.action==='start'?'start':'commit',{p_room:body.room_id,p_expected:body.version,p_request:body.request_id,p_next:{...next,event}});
+     }
     }
    }else result=await rpc(body.action,{p_room:body.room_id??null,p_code:body.code??null,p_request:body.request_id??null,p_expected:body.version??null,p_options:{...(body.action==='create'?body.options:{}),model:body.model===undefined?'needle':body.model}});
    result=await catchUp(result);
