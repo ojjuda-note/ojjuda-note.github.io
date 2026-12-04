@@ -20,7 +20,7 @@ const names = rows => rows.map(item => item.name).sort();
 const waitForTotal = (page, count) => page.waitForFunction(expected => Number(document.querySelector('#result-count').dataset.total) === expected, count);
 async function waitForCount(page, count) { await waitForTotal(page, count); while (await page.locator('#cards [data-restaurant-id]').count() < count) await page.locator('#load-more').click(); }
 async function openFilters(page) { if (await page.locator('#filter-toggle').getAttribute('aria-expanded') !== 'true') await page.locator('#filter-toggle').click(); }
-async function resetFilters(page) { await page.locator('#reset').click(); }
+async function resetFilters(page) { await openFilters(page); await page.locator('#reset').click(); }
 
 async function assertMapListLayout(page, width) {
   await page.setViewportSize({ width, height: 900 });
@@ -36,7 +36,7 @@ async function assertMapListLayout(page, width) {
       map: rect('#map-panel'), mapCanvas: rect('#map'), list: rect('#results'),
       pager: { ...rect('#map-pagination'), visible: document.querySelector('#map-pagination').getClientRects().length > 0 },
       pagerControls: ['#map-prev', '#map-page-status', '#map-next'].map(selector => ({ selector, ...rect(selector) })),
-      controls: ['#search-form', '#region', '#nearby', '#reset', '#saved-only', '#recommendations-link', '#category', '#filter-toggle', '#result-count', '.view-switch'].map(selector => ({ selector, ...rect(selector) })),
+      controls: ['#search', '#nearby', '#saved-only', '#filter-toggle', '#result-count', '.view-switch'].map(selector => ({ selector, ...rect(selector) })),
       category: rect('#category'), region: rect('#region'), nearby: rect('#nearby'),
       categoryOptions: [...document.querySelector('#category').options].map(option => option.value),
       scrollWidth: document.documentElement.scrollWidth, viewport: innerWidth, viewportHeight: innerHeight, scrollY,
@@ -46,8 +46,12 @@ async function assertMapListLayout(page, width) {
   assert.ok(layout.scrollWidth <= width + 1, 'no horizontal page overflow at ' + width);
   layout.controls.forEach(control => assert.ok(control.width > 0 && control.left >= -1 && control.right <= width + 1, control.selector + ' fits within the ' + width + 'px viewport'));
   assert.deepEqual(layout.categoryOptions, ['', '한식', '중식', '일식', '양식', '분식', '디저트', '기타']);
-  assert.ok(Math.abs(layout.category.top - layout.region.top) <= 2 && layout.category.left >= layout.region.right - 1, 'category selection stays beside the region at ' + width);
-  assert.ok(layout.nearby.left >= layout.mapCanvas.left && layout.nearby.left <= layout.mapCanvas.left + 24 && layout.nearby.top >= layout.mapCanvas.top && layout.nearby.top <= layout.mapCanvas.top + 24, 'my location stays at the map top-left at ' + width);
+  if (!layout.filtersFolded) {
+    for (const select of [layout.region,layout.category]) assert.ok(select.width > 0 && select.left >= 0 && select.right <= width + 1, 'expanded filter fits at ' + width);
+    assert.ok(Math.abs(layout.category.top - layout.region.top) <= 2 && layout.category.left >= layout.region.right - 1);
+  }
+  const query = layout.controls.find(control => control.selector === '#search');
+  assert.ok(Math.abs(layout.nearby.top-query.top) <= 2 && layout.nearby.left >= query.right - 1, 'nearby shares the search row at ' + width + JSON.stringify({near:layout.nearby, query}));
   if (layout.pager.visible) {
     assert.ok(layout.pager.height > 0 && layout.pager.left >= layout.map.left - 1 && layout.pager.right <= layout.map.right + 1 && layout.pager.bottom <= layout.map.bottom + 1, 'the visible pager stays inside the map panel at ' + width);
     assert.ok(Math.abs(layout.mapCanvas.bottom - layout.pager.top) <= 1, 'the pager follows the map canvas without covering it or leaving a gap at ' + width);
@@ -103,6 +107,8 @@ async function fixture(browser, options = {}) {
       return route.fulfill({ status: fail ? 503 : 200, contentType: fail ? 'text/plain' : 'image/svg+xml', body: fail ? 'Fixture tile unavailable' : tileImage });
     }
     if (url.origin !== origin) { network.escaped.push(url.href); return route.abort(); }
+    // Run each scenario against its own catalog fixtures, including source-load recovery.
+    if (url.pathname.endsWith('/directory-catalog.json')) return route.fulfill({ status: 404, body: '' });
     if (options.noMap && url.pathname.endsWith('/vendor/leaflet.js')) return route.fulfill({ contentType: 'application/javascript', body: '' });
     if (/\/official-[^/]+\.json$/.test(url.pathname)) {
       // Keep synthetic scenarios scoped to their supplied base catalog.
@@ -156,7 +162,8 @@ async function fixture(browser, options = {}) {
       return route.fulfill({ status: options.failOnce && network.data === 1 ? 503 : 200, contentType: 'application/json', body: JSON.stringify(records) });
     }
     const filename = path.resolve(root, '.' + decodeURIComponent(url.pathname));
-    if (!filename.startsWith(directory + path.sep) || !fs.existsSync(filename) || !fs.statSync(filename).isFile()) return route.abort();
+    const localAsset = filename.startsWith(directory + path.sep) || filename.startsWith(path.join(root, 'shared') + path.sep) || url.pathname === '/features/doori/assets/duo-study.webp';
+    if (!localAsset || !fs.existsSync(filename) || !fs.statSync(filename).isFile()) return route.abort();
     return route.fulfill({ path: filename });
   });
   const page = await context.newPage(), errors = [];
@@ -206,8 +213,17 @@ async function fixture(browser, options = {}) {
     assert.match(await osmAttribution.textContent(), /OpenStreetMap/);
     assert.equal(await firstMap.page.locator('.leaflet-tile').first().getAttribute('referrerpolicy'), 'strict-origin-when-cross-origin');
     assert.equal(await firstMap.page.locator('#filter-options').isVisible(), false);
-    for (const selector of ['#region', '#category', '#nearby', '#reset', '#saved-only', '#recommendations-link']) assert.equal(await firstMap.page.locator(selector).isVisible(), true, selector + ' is available without opening the guide filter');
-    assert.equal(await firstMap.page.locator('#recommendations-link').evaluate(link => link.previousElementSibling?.id === 'search-form' && !link.closest('header')), true, 'recommendations follow the search form');
+    for (const selector of ['#search', '#nearby', '#saved-only', '#filter-toggle']) assert.equal(await firstMap.page.locator(selector).isVisible(), true);
+    for (const selector of ['#region', '#category', '#reset', '#recommendations-link']) assert.equal(await firstMap.page.locator(selector).isVisible(), false);
+    await firstMap.page.locator('#filter-toggle').focus();
+    await firstMap.page.keyboard.press('Enter');
+    assert.equal(await firstMap.page.locator('#region').isVisible(), true);
+    await firstMap.page.locator('#region').focus();
+    await firstMap.page.keyboard.press('Escape');
+    assert.equal(await firstMap.page.locator('#category').isVisible(), false);
+    assert.equal(await firstMap.page.locator('#filter-toggle').evaluate(node => node === document.activeElement), true);
+    await openFilters(firstMap.page);
+    assert.ok(await firstMap.page.locator('#recommendations-link').evaluate(link => !!link.closest('#filter-options')));
     assert.equal(await firstMap.page.locator('#recommendations-link').getAttribute('href'), '/world.html?game=restaurants&restaurantView=recommendations');
     assert.equal(await firstMap.page.locator('#recommendations-link').getAttribute('target'), '_top', 'the standalone action preserves the canonical nested destination');
     for (const width of [1280, 768, 370, 320]) await assertMapListLayout(firstMap.page, width);
@@ -229,6 +245,7 @@ async function fixture(browser, options = {}) {
     await firstMap.page.reload(); await waitForTotal(firstMap.page, layoutRows.length);
     assert.equal(await firstMap.page.locator('#workspace').getAttribute('data-view'), 'map', 'an explicitly chosen map view survives reload');
     await assertMapListLayout(firstMap.page, 370);
+    await openFilters(firstMap.page);
     await firstMap.page.locator('#region').selectOption('제주'); await waitForTotal(firstMap.page, 1);
     assert.equal(await firstMap.page.locator('#workspace').getAttribute('data-view'), 'list', 'unlocated phone results fall back to their useful address list');
     assert.equal(await firstMap.page.evaluate(key => localStorage.getItem(key), viewKey), 'map', 'automatic no-coordinate fallback does not overwrite the chosen map view');
@@ -253,16 +270,16 @@ async function fixture(browser, options = {}) {
     assert.equal(await page.locator('#categories').count(), 0);
     assert.deepEqual(await page.locator('#category').evaluate(select => [...select.options].map(option => option.value)), ['', '한식', '중식', '일식', '양식', '분식', '디저트', '기타']);
     assert.equal(await page.evaluate(() => window.fixtureLocationRequests), 0, 'a known denied permission is not requested again on entry');
-    assert.equal(await page.locator('#nearby').isVisible(), false, 'my location is hidden with the unused map in list view');
-    assert.equal(await page.locator('#nearby').evaluate(button => !!button.closest('#map-panel')), true);
-    assert.equal(await page.locator('#nearby-label').textContent(), '내 위치');
+    assert.equal(await page.locator('#nearby').isVisible(), true, 'nearby is available on the list as well as the map');
+    assert.ok(await page.locator('#nearby').evaluate(button => !!button.closest('.outing-search-line')));
+    assert.equal(await page.locator('#nearby-label').textContent(), '내 주변');
     assert.equal(await page.locator('#filter-options #nearby').count(), 0);
     assert.equal(await page.locator('#workspace').getAttribute('data-view'), 'list', 'an explicitly saved list preference is honored');
     assert.equal(await page.locator('#results').isVisible(), true);
     assert.equal(await page.locator('#map-panel').isVisible(), false);
     assert.equal(await page.locator('#filter-options').isVisible(), false);
     assert.equal(await page.locator('#filter-toggle').getAttribute('aria-expanded'), 'false');
-    assert.equal(await page.locator('#region').isVisible(), true, 'region selection stays outside the folded guide filters');
+    assert.equal(await page.locator('#region').isVisible(), false, 'region selection shares the folded filters');
     assert.equal(await page.locator('#saved-only').isVisible(), true, 'saved restaurants are directly available from the header');
     assert.equal(regular.network.tiles, 0, 'list entry does not request unused map tiles');
     assert.equal(await page.locator('#map.leaflet-container').count(), 0, 'entry does not initialize an unused map');
@@ -290,8 +307,8 @@ async function fixture(browser, options = {}) {
     const compactCard = page.locator('[data-restaurant-id="' + combined.id + '"]');
     assert.equal(await compactCard.locator('.card-address,.coord-note').count(), 0, 'details are not repeated on every compact card');
     assert.doesNotMatch(await compactCard.locator('.guide-badges').textContent(), /20\d{2}/, 'edition dates are shown in the detail');
-    await page.locator('#category').selectOption(combined.category);
     await openFilters(page);
+    await page.locator('#category').selectOption(combined.category);
     await page.locator('#region').selectOption(combined.region);
     await page.locator('[data-guide="michelin"]').click();
     const intersection = dataset.restaurants.filter(item => item.category === combined.category && item.region === combined.region && item.guides.some(guide => guide.provider === 'michelin'));
@@ -344,7 +361,7 @@ async function fixture(browser, options = {}) {
 
     // An explicit retry of location permission keeps browsing usable after denial.
     await page.locator('#sort-order').selectOption('distance');
-    await page.waitForFunction(() => document.querySelector('#location-status').textContent.includes('허용되지'));
+    await page.waitForFunction(() => /허용되지|권한|꺼져/.test(document.querySelector('#location-status').textContent));
     assert.equal(await page.evaluate(() => window.fixtureLocationRequests), 0, 'known denial provides a region fallback without another device request');
     assert.equal(await page.locator('#nearby').isDisabled(), false);
     await waitForCount(page, dataset.restaurants.length);
@@ -362,6 +379,7 @@ async function fixture(browser, options = {}) {
       assert.equal(await page.locator('#results').isVisible(), true);
       assert.equal(await page.locator('#map-panel').isVisible(), false);
       if (width <= 760) {
+        await openFilters(page);
         assert.equal(await page.locator('#category').evaluate(select => { const rect = select.getBoundingClientRect(); return select.options.length === 8 && rect.left >= 0 && rect.right <= innerWidth + 1; }), true, 'all cuisines remain selectable without a horizontal chip row');
       }
       await page.locator('#show-map').click();
@@ -616,11 +634,15 @@ async function fixture(browser, options = {}) {
 
     const firstVisit = await fixture(browser, { dataset: nearbyData, permission: 'prompt' });
     await waitForCount(firstVisit.page, 3);
+    assert.equal(await firstVisit.page.evaluate(() => window.fixtureLocationRequests), 0, 'visitors who have not decided can browse without a permission prompt');
+    assert.equal(await firstVisit.page.locator('#location-bar').isVisible(), false);
+    await firstVisit.page.locator('#nearby').click();
     await firstVisit.page.waitForFunction(() => window.fixtureLocationRequests === 1 && !document.querySelector('#nearby').disabled);
     assert.equal(await firstVisit.page.evaluate(() => localStorage.getItem('ojjuda-certified-restaurants-location-v1')), 'denied');
     await firstVisit.page.reload(); await waitForCount(firstVisit.page, 3);
-    assert.equal(await firstVisit.page.evaluate(() => window.fixtureLocationRequests), 0, 'reentry does not repeat a declined automatic prompt');
-    assert.equal(await firstVisit.page.locator('#region').isVisible(), true, 'region remains directly selectable without routine location instructions');
+    assert.equal(await firstVisit.page.evaluate(() => window.fixtureLocationRequests), 0, 'reentry does not repeat the declined prompt');
+    await openFilters(firstVisit.page);
+    assert.equal(await firstVisit.page.locator('#region').isVisible(), true, 'manual region selection is available after a denied request');
     await firstVisit.page.locator('#sort-order').selectOption('distance');
     await firstVisit.page.waitForFunction(() => window.fixtureLocationRequests === 1 && !document.querySelector('#nearby').disabled);
     assert.deepEqual(firstVisit.errors, []); await firstVisit.context.close();
@@ -637,6 +659,7 @@ async function fixture(browser, options = {}) {
     await coverage.page.locator('#show-map').click();
     await coverage.page.waitForFunction(() => document.querySelectorAll('.restaurant-pin').length === 4);
     assert.equal(await coverage.page.locator('#result-coverage').textContent(), '지도 표시 4곳 · 위치 확인 중 8곳');
+    await openFilters(coverage.page);
     await coverage.page.locator('#category').selectOption('한식'); await waitForTotal(coverage.page, 6);
     assert.equal(await coverage.page.locator('.restaurant-pin').count(), 2);
     assert.equal(await coverage.page.locator('#result-coverage').textContent(), '지도 표시 2곳 · 위치 확인 중 4곳');

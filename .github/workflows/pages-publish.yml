@@ -78,7 +78,7 @@ jobs:
             "$GITHUB_WORKSPACE/" "$site/"
           node scripts/sync-section-versions.mjs "$site"
           node scripts/build-short-links.mjs "$site"
-          node scripts/build-certified-restaurant-catalog.cjs --output "$site/games/certified-restaurants/planner-catalog.json"
+          node scripts/build-certified-restaurant-catalog.cjs --output "$site/games/certified-restaurants/planner-catalog.json" --directory-output "$site/games/certified-restaurants/directory-catalog.json"
           touch "$site/.nojekyll"
           for required in CNAME index.html world.html park/index.html note/index.html sw.js config.js version.json note/vendor/mediabunny-1.66.2.mjs note/vendor/mediabunny-aac-encoder-1.66.2.mjs note/vendor/tus-js-client-4.3.1.mjs; do
             if [[ ! -s "$site/$required" ]]; then

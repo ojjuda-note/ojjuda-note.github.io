@@ -10,16 +10,18 @@
   <title>축제일정 · 전국 축제 지도와 캘린더</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/vendor/leaflet.css">
-  <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204.2">
-  <link rel="stylesheet" href="./style.css?v=20261204-catalog1">
+  <link rel="stylesheet" href="./style.css?v=20261204-outing-ui2">
+  <script src="/shared/location/outing-position.js?v=20261204-outing-ui2" defer></script>
   <script src="/shared/brand/outing-data-sources.js?v=20261204-catalog1" defer></script>
   <script src="/shared/brand/doori-outings.js?v=20261204.2" defer></script>
   <script src="./assets/vendor/leaflet.js" defer></script>
-  <script src="./app.js?v=20261204-catalog1" type="module"></script>
+  <script src="./app.js?v=20261204-outing-ui2" type="module"></script>
   <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1">
   <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
+  <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-outing-ui2">
+  <script src="/shared/brand/outing-search.js?v=20261204-outing-ui2" defer></script>
 </head>
-<body class="doori-outing-page">
+<body class="doori-outing-page outing-directory">
 <a class="skip-link" href="#explore">행사 목록으로 건너뛰기</a>
 <header class="site-header">
   <div class="header-inner">
@@ -28,44 +30,51 @@
     <div class="header-actions">
       <button type="button" class="page-share-button" data-share-page="festival" aria-label="축제일정 페이지 공유"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4m-6.6 7 6.6 4"/></svg><span>공유</span></button>
       <button id="saved-toggle" class="saved-toggle" aria-label="저장한 행사" aria-pressed="false"><span class="icon" data-icon="bookmark"></span><span>저장한 행사</span><span id="saved-count" hidden>0</span></button>
-      <button class="about-button" data-action="about" aria-label="이용 안내"><span class="icon" data-icon="info"></span></button>
     </div>
   </div>
 </header>
 <ojjuda-outings current="festivals"></ojjuda-outings>
 <main class="explore wrap" id="explore" aria-label="축제 검색">
-  <div class="search-bar">
-    <label class="search-input"><span class="icon" data-icon="search"></span><input id="search" type="search" placeholder="행사명 또는 지역 검색" aria-label="행사명, 지역, 장소 검색" autocomplete="off"></label>
-    <label class="select-wrap"><span class="icon" data-icon="pin"></span><select id="region" aria-label="지역 선택"><option value="all">전국</option></select><span class="select-chevron" aria-hidden="true">⌄</span></label>
-    <label class="select-wrap period-wrap"><span class="icon" data-icon="calendar"></span><select id="period" aria-label="기간 선택"><option value="upcoming">진행 중 · 예정</option><option value="weekend">이번 주말</option><option value="month">이번 달</option><option value="undecided">일정 미정</option><option value="all">지난 행사 포함</option><option value="custom">기간 직접 선택</option></select><span class="select-chevron" aria-hidden="true">⌄</span></label>
-    <button id="reset" class="reset-button" title="검색 조건 초기화" aria-label="검색 조건 초기화"><span class="icon" data-icon="reset"></span></button>
+  <div role="search" class="outing-search-form">
+    <div class="outing-search-line">
+      <label class="search-input"><span class="icon" data-icon="search"></span><input id="search" type="search" placeholder="행사명 또는 지역 검색" aria-label="행사명, 지역, 장소 검색" autocomplete="off"></label>
+      <button id="nearby-search" class="outing-near" type="button" aria-pressed="false" aria-describedby="location-feedback-text"><span class="icon" data-icon="locate"></span><span id="nearby-search-label">내 주변</span></button>
+      <button id="filter-toggle" class="outing-filter-button" type="button" aria-controls="filter-options" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7h8m4 0h6M3 17h3m4 0h11"/><circle cx="13" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span id="filter-label">필터</span></button>
+    </div>
+    <section id="filter-options" class="outing-filter-panel" aria-label="검색 필터" hidden>
+      <div class="outing-filter-fields">
+        <label class="select-wrap"><span class="icon" data-icon="pin"></span><select id="region" aria-label="지역 선택"><option value="all">전국</option></select><span class="select-chevron" aria-hidden="true">⌄</span></label>
+        <label class="select-wrap period-wrap"><span class="icon" data-icon="calendar"></span><select id="period" aria-label="기간 선택"><option value="upcoming">진행 중 · 예정</option><option value="weekend">이번 주말</option><option value="month">이번 달</option><option value="undecided">일정 미정</option><option value="all">지난 행사 포함</option><option value="custom">기간 직접 선택</option></select><span class="select-chevron" aria-hidden="true">⌄</span></label>
+      </div>
+      <div id="custom-dates" class="custom-dates" hidden>
+        <label>시작일 <input type="date" id="date-from"></label>
+        <span>—</span><label>종료일 <input type="date" id="date-to"></label>
+        <span id="date-error" role="status"></span>
+      </div>
+      <div class="categories" role="group" aria-label="행사 종류">
+        <button class="category-chip active" data-category="all">전체</button>
+        <button class="category-chip" data-category="festival">축제</button>
+        <button class="category-chip" data-category="sports">스포츠</button>
+        <button class="category-chip" data-category="performance">공연/전시</button>
+      </div>
+      <label id="scale-filter" class="scale-filter" hidden>방문객 규모 <select id="scale" aria-label="축제 규모 필터"> <option value="all">전체 규모</option><option value="under10k">1만 명 미만</option> <option value="10kto50k">1만~5만 명</option><option value="50kto200k">5만~20만 명</option> <option value="200kto1m">20만~100만 명</option><option value="over1m">100만 명 이상</option> <option value="unknown">규모 미확인</option> </select> </label>
+      <div id="planning-bar" class="planning-bar" hidden>
+        <span id="planning-note"></span><button id="undecided-toggle" data-action="undecided-events" aria-pressed="false"></button>
+      </div>
+      <div class="outing-filter-footer">
+        <button type="button" id="reset" class="outing-reset">초기화</button>
+      </div>
+    </section>
   </div>
   <section id="search-match" class="search-match" aria-label="지도 검색 결과" hidden>
     <p id="search-match-empty" role="status" hidden>검색 조건에 맞는 행사가 없어요.</p>
     <button id="search-match-open" type="button" hidden><span id="search-match-name"></span><span class="search-match-action">상세 보기</span></button>
     <button id="search-match-list" class="search-match-list" type="button" hidden></button>
   </section>
-  <div id="custom-dates" class="custom-dates" hidden><label>시작일 <input type="date" id="date-from"></label><span>—</span><label>종료일 <input type="date" id="date-to"></label><span id="date-error" role="status"></span></div>
-  <div class="filter-row">
-    <div class="categories" role="group" aria-label="행사 종류">
-      <button class="category-chip active" data-category="all">전체</button>
-      <button class="category-chip" data-category="festival">축제</button>
-      <button class="category-chip" data-category="sports">스포츠</button>
-      <button class="category-chip" data-category="performance">공연/전시</button>
-    </div>
-    <label id="scale-filter" class="scale-filter" hidden>방문객 규모
-      <select id="scale" aria-label="축제 규모 필터">
-        <option value="all">전체 규모</option><option value="under10k">1만 명 미만</option>
-        <option value="10kto50k">1만~5만 명</option><option value="50kto200k">5만~20만 명</option>
-        <option value="200kto1m">20만~100만 명</option><option value="over1m">100만 명 이상</option>
-        <option value="unknown">규모 미확인</option>
-      </select>
-    </label>
-    <button id="nearby-search" class="nearby-search" type="button" aria-pressed="false" aria-describedby="location-feedback-text"><span class="icon" data-icon="locate"></span><span id="nearby-search-label">내 주변 행사 찾기</span></button>
-  </div>
+
   <div id="location-feedback" class="location-feedback" hidden>
     <span id="location-feedback-text" role="status" aria-live="polite"></span>
-    <div class="location-feedback-actions"><button id="location-region" type="button" hidden>지역 선택</button><button id="location-results" type="button" hidden>가까운 행사 목록</button><a id="location-open-browser" href="./index.html" target="_blank" rel="noopener noreferrer" hidden>브라우저에서 열기</a></div>
+    <div class="location-feedback-actions"><button id="location-region" data-choose-outing-region type="button" hidden>지역 선택</button><button id="location-results" type="button" hidden>가까운 행사 목록</button><a id="location-open-browser" href="./index.html" target="_blank" rel="noopener noreferrer" hidden>브라우저에서 열기</a></div>
   </div>
   <div class="results-toolbar">
     <h2 id="results-heading">전국 행사 <span id="result-count">…</span></h2>
@@ -75,9 +84,9 @@
       <button id="view-list" data-view="list" aria-pressed="false"><span class="icon" data-icon="list"></span>목록</button>
     </div>
   </div>
-  <p id="map-coverage" class="map-coverage" hidden></p>
+
   <div id="selection-bar" class="selection-bar" hidden><span id="selected-date-label"></span><button data-action="clear-date">선택 해제 ×</button></div>
-  <div id="planning-bar" class="planning-bar" hidden><span id="planning-note"></span><button id="undecided-toggle" data-action="undecided-events" aria-pressed="false"></button></div>
+
   <div id="workspace" class="workspace" data-view="map">
     <section id="map-panel" class="map-panel" aria-label="전국 행사 지도">
       <div id="festival-map"></div>
@@ -102,9 +111,12 @@
       <div class="list-toolbar"><strong id="list-label">위치 확인 전 · 일정순</strong><label><select id="sort" aria-label="정렬 기준"><option value="distance">가까운순</option><option value="date">일정순</option><option value="region">지역순</option><option value="name">이름순</option><option value="scale_desc">규모 큰 순</option><option value="scale_asc">규모 작은 순</option></select></label></div>
       <div id="location-note" class="location-note" hidden></div>
       <div id="event-list" class="event-list" aria-live="polite"><div class="loading-state"><div class="loading-ring"></div><p>행사를 불러오고 있어요.</p></div></div>
+      <button id="map-list-link" class="list-page-link" type="button" data-action="show-event-list" hidden>전체 목록 보기</button>
+      <nav id="list-pages" class="festival-list-pages" aria-label="행사 목록 페이지" hidden><button id="prev-page" type="button">이전</button><span id="list-page-number"></span><button id="next-page" type="button">다음</button></nav>
     </aside>
   </div>
-  <footer class="data-note"><span>매일 공식 일정을 점검합니다</span><span>자료 업데이트 <strong id="checked-at">확인 중</strong></span><span id="data-status" role="status" hidden></span></footer>
+  <p id="map-coverage" class="map-coverage" hidden></p>
+  <footer class="data-note"><button class="outing-info" type="button" data-action="about">이용 안내</button><span>매일 공식 일정을 점검합니다</span><span>자료 업데이트 <strong id="checked-at">확인 중</strong></span><span id="data-status" role="status" hidden></span></footer>
 </main>
 <dialog id="event-dialog" class="event-dialog"><div id="event-detail"></div></dialog>
 <dialog id="about-dialog" class="about-dialog"><button class="dialog-close" data-action="close-about" aria-label="이용 안내 닫기">×</button><h2>이용 안내</h2><p>축제일정은 축제·스포츠·공연/전시를 함께 찾아보는 페이지예요. 세팍타크로·스쿼시 등 비인기 종목 대회와 음악회·연주회도 포함해요.</p><div class="about-section"><h3>어떤 정보를 모으나요?</h3><p>관광기관, 지자체, 대학, 행사 주최 측이 공개한 공식 안내에서 일정과 장소를 확인합니다. 각 행사 상세 화면에 출처와 확인 날짜를 표시해요. 전국 모든 행사를 담은 목록은 아니며, 매일 공식 자료를 점검해 확인된 변경을 반영합니다. 자료 업데이트 날짜는 자료가 마지막으로 바뀐 날이며, 각 행사의 확인 날짜와 다를 수 있어요.</p></div><div class="about-section"><h3>규모를 어떻게 정하나요?</h3><p>축제 탭의 규모 필터와 규모순 정렬은 공식 발표된 행사 전체 방문객 수로 작동해요. ‘공식 예상’은 주최 측의 해당 회차 예상치, ‘이전 방문객’은 지난 회차 실제 인원으로 올해 예상치가 아니에요. 공연·스포츠 관람석 규모와 섞지 않으며, 통계가 확인되지 않으면 규모 미확인으로 둡니다.</p></div><div class="about-section"><h3>날짜가 아직 미정이라면?</h3><p>공식 개최 계획은 있지만 날짜가 발표되지 않은 행사는 ‘일정 미정’으로 모아 보여줘요. 알려진 예정 시기만 표시하며, 날짜가 발표되기 전에는 주말·월별·기간 검색과 캘린더 날짜 칸에 넣지 않습니다. 장소가 미정이거나 계획 단계이면 상세 안내를 확인해 주세요. 확인된 좌표가 없으면 지도 핀은 표시하지 않지만 지역별 전체 목록에서 확인할 수 있어요. 장소가 확정됐으면 상세 화면에서 지도 검색도 가능해요.</p></div><div class="about-section"><h3>방문하기 전 확인해 주세요</h3><p>취소·연기, 요금, 출입 조건은 바뀔 수 있어요. 대학축제는 외부인 입장이 제한될 수 있습니다. 지도는 대표 행사장 부근을 표시하며, 정확한 입구와 세부 장소는 공식 안내를 확인해 주세요.</p></div><div class="about-section"><h3>저장과 캘린더</h3><p>관심 행사는 현재 브라우저에 저장됩니다. ‘캘린더에 추가’로 내려받는 일정 파일은 휴대폰이나 PC 캘린더에서 열 수 있어요. 변경된 일정이 자동으로 동기화되지는 않습니다.</p></div><div class="about-source"><p>지도: 통계청 행정구역 자료 · <a href="https://github.com/southkorea/southkorea-maps" target="_blank" rel="noopener noreferrer">southkorea-maps</a><br>상세 지도: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p></div><button class="primary-button" data-action="close-about">확인</button></dialog>

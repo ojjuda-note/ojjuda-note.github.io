@@ -50,7 +50,7 @@
     const active = state.sort === 'distance' && !!Geo?.isRecent(state.position);
     $('nearby-search').setAttribute('aria-pressed',String(active));
     $('nearby-search').setAttribute('aria-busy',String(!!locationController));
-    $('nearby-label').textContent = locationController ? '위치 확인 중 · 취소' : active ? '내 위치 다시 확인' : '내 주변 찾기';
+    $('nearby-label').textContent = locationController ? '확인 중' : active ? '거리순' : '내 주변';
   }
   function setLocationFeedback(message, retry = false) {
     $('location-feedback').hidden = !message;
@@ -68,7 +68,7 @@
   }
   function clearPosition(message) {
     forgetPosition(); syncControls(); render();
-    setLocationFeedback(message,true);
+    setLocationFeedback(message,!!message);
   }
   function cancelLocation(announce = false) {
     locationRequest++;
@@ -79,39 +79,40 @@
       setLocationFeedback('위치 확인을 취소했어요. 다시 찾거나 지역을 선택해 주세요.',true);
     }
   }
+  let directLocationRequest = false;
   function watchLocationPermission() {
     if (permissionWatch || !navigator.permissions?.query) return;
     permissionWatch = Promise.resolve().then(() => navigator.permissions.query({name:'geolocation'})).then(permission => {
       locationPermission = permission;
       permission.addEventListener?.('change',() => {
         if (permission.state === 'granted') return;
-        cancelLocation();
-        clearPosition('위치 권한이 꺼져 있어요. 권한을 허용하거나 지역을 선택해 주세요.');
+        const show = directLocationRequest && !!locationController;
+        cancelLocation();clearPosition(show ? '위치 권한이 꺼져 있어요.' : '');
       });
     }).catch(() => {});
   }
-  async function locateUser({force = false} = {}) {
+  async function locateUser({force = false,interactive = true} = {}) {
     if (locationController) { cancelLocation(true); return; }
     if (!Geo) { forgetPosition(); syncControls(); render(); setLocationFeedback('위치 기능을 불러오지 못했어요. 새로고침하거나 지역을 선택해 주세요.',true); return; }
     state.preferredSort = 'distance';
     const controller = new AbortController(), token = ++locationRequest;
-    locationController = controller;
+    locationController = controller;directLocationRequest = interactive;
     syncLocationControls();
-    setLocationFeedback('현재 위치를 확인하고 있어요. 위치 권한 안내가 나오면 허용해 주세요.');
+    setLocationFeedback('');
     watchLocationPermission();
     try {
-      const position = !force && Geo.isRecent(state.position) && locationPermission?.state === 'granted' ? state.position :
-        await Geo.readPosition({signal:controller.signal,force});
+      const position = !window.OjjudaOutingPosition?.hasContext() && !force && Geo.isRecent(state.position) && locationPermission?.state === 'granted' ? state.position :
+        await Geo.readPosition({signal:controller.signal,force,interactive});
       if (token !== locationRequest || controller.signal.aborted) return;
       if (!Geo.isRecent(position)) throw Object.assign(new Error('invalid position'),{code:'invalid'});
       state.position = position; state.sort = 'distance';
       clearTimeout(locationExpiryTimer);
       locationExpiryTimer = setTimeout(() => clearPosition('위치를 확인한 지 시간이 지났어요. 다시 찾기를 눌러 주세요.'),Math.max(1,Geo.MAX_AGE_MS - (Date.now() - position.checkedAt) + 10));
       syncControls(); render();
-      setLocationFeedback('선택한 조건에서 가까운순으로 정렬했어요. 직선거리이며 드라이브는 출발지 기준이에요.' + (position.accuracy > 1000 ? ' 기기가 제공한 대략적인 위치를 사용했어요.' : ''));
+      setLocationFeedback(position.accuracy > 1000 ? '대략적인 위치 기준이에요.' : '');
     } catch (error) {
       if (token !== locationRequest || controller.signal.aborted || error?.code === 'cancelled') return;
-      if (error?.code === 'denied' || !Geo.isRecent(state.position)) forgetPosition();
+      if (['denied','disabled'].includes(error?.code) || !Geo.isRecent(state.position)) forgetPosition();
       syncControls(); render();
       const messages = {
         denied:'위치 권한이 꺼져 있어요. 휴대폰의 앱 또는 브라우저 위치 권한을 허용하거나 지역을 선택해 주세요.',
@@ -119,7 +120,7 @@
         invalid:'최근 위치를 확인하지 못했어요. 다시 찾거나 지역을 선택해 주세요.',
         unavailable:'현재 위치를 사용할 수 없어요. 휴대폰 위치 설정을 확인하거나 지역을 선택해 주세요.'
       };
-      setLocationFeedback(messages[error?.code] || messages.unavailable,true);
+      setLocationFeedback(interactive ? window.OjjudaOutingPosition?.message(error) || messages[error?.code] || messages.unavailable : '',interactive);
     } finally {
       if (token === locationRequest) { locationController = null; syncLocationControls(); }
     }
@@ -173,7 +174,8 @@
     const src = failedPhotos.has(preferred) ? alternate : preferred;
     const retry = alternate !== src && !failedPhotos.has(alternate) ? ' data-photo-retry="' + escape(alternate) + '"' : '';
     const failed = failedPhotos.has(src);
-    return '<img data-place-photo="' + role + '"' + retry + ' src="' + escape(src) + '" alt="' + escape(photo.alt || place.name + ' 사진') + '" loading="' + (role === 'card' ? 'lazy' : 'eager') + '" decoding="async" referrerpolicy="no-referrer"' + (role === 'card' ? ' width="240" height="180"' : '') + (failed ? ' hidden' : '') + '><span class="photo-unavailable"' + (failed ? '' : ' hidden') + '>사진을 불러오지 못했어요.<br>아래 출처에서 볼 수 있어요.</span>';
+    const fallback = role === 'card' ? '미리보기 없음' : '사진을 불러오지 못했어요.<br>아래 출처에서 볼 수 있어요.';
+    return '<img data-place-photo="' + role + '"' + retry + ' src="' + escape(src) + '" alt="' + escape(photo.alt || place.name + ' 사진') + '" loading="' + (role === 'card' ? 'lazy' : 'eager') + '" decoding="async" referrerpolicy="no-referrer"' + (role === 'card' ? ' width="240" height="180"' : '') + (failed ? ' hidden' : '') + '><span class="photo-unavailable"' + (failed ? '' : ' hidden') + '>' + fallback + '</span>';
   }
   function officialPhotoSource(place) {
     const instagram = [place.website,...place.verificationSources].find(value => {
@@ -530,7 +532,21 @@
     else if (state.position && !Geo?.isRecent(state.position)) clearPosition('위치를 다시 확인하거나 지역을 선택해 주세요.');
   });
   window.addEventListener('pagehide',() => { cancelLocation(); forgetPosition(); });
-  window.addEventListener('pageshow',event => { if (event.persisted) { syncControls(); render(); } });
+  window.addEventListener('pageshow',event => { if (event.persisted) { syncControls(); render(); if (state.preferredSort === 'distance') void locateUser({interactive:false}); } });
+  let resumeSharedLocation=false;
+  window.OjjudaOutingPosition?.subscribe((point,reason)=>{
+    if(reason==='account')cancelLocation();
+    if(!point){if(state.position){resumeSharedLocation=true;clearPosition('');}return;}
+    if(resumeSharedLocation&&!state.position&&!locationController&&state.preferredSort==='distance'&&!document.hidden){
+      resumeSharedLocation=false;void locateUser({interactive:false});return;
+    }
+    if(state.position&&state.preferredSort==='distance'&&Geo?.isRecent(point)&&!document.hidden){
+      const moved = state.position.lat !== point.lat || state.position.lng !== point.lng;
+      state.position=point; clearTimeout(locationExpiryTimer);
+      locationExpiryTimer=setTimeout(()=>clearPosition('위치를 다시 확인해 주세요.'),Math.max(1,Geo.MAX_AGE_MS-(Date.now()-point.checkedAt)));
+      if(moved){syncControls();render();}
+    }
+  });
   syncControls(); load();
-  if (state.preferredSort === 'distance') locateUser();
+  if (state.preferredSort === 'distance') locateUser({interactive:false});
 })();

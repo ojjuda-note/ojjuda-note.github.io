@@ -128,7 +128,7 @@ body.map-is-expanded { overflow: hidden; }
 .map-panel.is-expanded { position: fixed; inset: 0; width: 100%; height: 100dvh !important; z-index: 9999; border: 0; border-radius: 0 !important; }
 .map-panel.is-expanded .leaflet-popup-content { max-height: min(370px, calc(100dvh - 170px)); }
 .map-buttons { position: absolute; right: 12px; top: 112px; z-index: 450; display: flex; flex-direction: column; gap: 6px; }
-.map-buttons button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 80px; min-height: 44px; padding: 8px; border: 1px solid var(--line); border-radius: 5px; background: #f8f7f4f5; color: var(--green); font-size: 13px; font-weight: 550; }
+.map-buttons button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: max-content; min-width: 80px; white-space: nowrap; min-height: 44px; padding: 8px; border: 1px solid var(--line); border-radius: 5px; background: #f8f7f4f5; color: var(--green); font-size: 13px; font-weight: 550; }
 .map-buttons button:hover { background: #e9ede4; }
 .map-buttons button:disabled { opacity: .6; cursor: wait; }
 .map-buttons .icon { width: 18px; height: 18px; }
@@ -176,6 +176,10 @@ body.map-is-expanded { overflow: hidden; }
 .list-toolbar > strong { min-width: 0; color: var(--muted); font-size: 13px; font-weight: 500; line-height: 1.5; }
 .list-toolbar select { min-height: 44px; max-width: 135px; padding: 8px 0 8px 6px; border: 0; background: transparent; color: var(--green); font-size: 14px; cursor: pointer; }
 .event-list { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: #bfc7b6 transparent; }
+.festival-list-pages { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 5px 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.festival-list-pages button, .list-page-link { min-width: 44px; min-height: 44px; color: var(--green); }
+.festival-list-pages button:disabled { opacity: .45; }
+.list-page-link { width: 100%; border-top: 1px solid var(--line); }
 .event-card { position: relative; display: block; padding: 20px 18px; border-bottom: 1px solid var(--line); transition: background-color .15s; }
 .event-card:last-child { border-bottom: 0; }
 .event-card:hover { background: rgb(232 237 225 / 55%); }

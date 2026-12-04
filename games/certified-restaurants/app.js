@@ -9,7 +9,7 @@
   const SOURCE_REGISTRATIONS = Object.freeze({ 'https://www.daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=2211': '2022-10-24' });
   // The build reads the same checked public records and never initializes the member UI.
   if (typeof window === 'undefined' && typeof module === 'object' && module.exports) {
-    module.exports = { loadPublicCatalog };
+    module.exports = { loadPublicCatalog, loadDirectoryCatalog };
     return;
   }
   const STORAGE_KEY = 'ojjuda-certified-restaurants-saved-v1';
@@ -419,7 +419,6 @@
     $('saved-only').setAttribute('aria-pressed', String(state.savedOnly));
     const active = [state.region, state.guide === 'recommended' ? '회원 추천' : state.guide === 'broadcast' ? '방송' : state.guide === 'post-office' ? '우체국 추천' : PROVIDERS[state.guide], state.savedOnly ? '저장한 곳' : ''].filter(Boolean);
     $('filter-summary').textContent = active.join(' · '); $('filter-summary').hidden = !active.length;
-    $('filter-label').textContent = '가이드' + (state.guide ? ' 1' : '');
     $('broadcast-note').hidden = state.guide !== 'broadcast';
     syncSortControls();
   }
@@ -1047,6 +1046,24 @@
     return { restaurants, collections: data.collections, coverageNote: data.coverageNote,
       inputCount: combined.length, updatedAt: newestDate };
   }
+  async function loadDirectoryCatalog(fetch, requestOptions = {}) {
+    try {
+      const response = await fetch('./directory-catalog.json', { ...requestOptions, cache: 'no-cache' });
+      if (!response.ok) throw Error('Directory catalog unavailable');
+      const catalog = await response.json();
+      if (catalog?.version !== 1 || !Array.isArray(catalog.restaurants) ||
+          !Array.isArray(catalog.collections) || !Number.isInteger(catalog.inputCount) ||
+          catalog.inputCount < catalog.restaurants.length) throw Error('Invalid directory catalog');
+      const restaurants = catalog.restaurants.map(normalize);
+      if (restaurants.some(item => !item)) throw Error('Invalid restaurant record');
+      // Shape and fields match loadPublicCatalog. Ratings, recommendations and user saves stay separate.
+      return { restaurants, collections: catalog.collections, updatedAt: catalog.updatedAt,
+        inputCount: catalog.inputCount, coverageNote: catalog.coverageNote };
+    } catch (error) {
+      if (requestOptions.signal?.aborted) throw error;
+      return loadPublicCatalog(fetch, requestOptions);
+    }
+  }
   async function loadData(revalidate = false) {
     if (loadController) loadController.abort(); loadController = new AbortController();
     const controller = loadController; state.loading = true; state.loadError = false;
@@ -1057,7 +1074,7 @@
     const loading = el('div', 'loading-state'); loading.append(el('span', 'loading-ring'), el('p', '', '확인된 맛집을 불러오고 있어요.')); $('cards').replaceChildren(loading);
     const timeout = setTimeout(() => controller.abort(), 18000);
     try {
-      const catalog = await loadPublicCatalog(fetch, requestOptions);
+      const catalog = await loadDirectoryCatalog(fetch, requestOptions);
       if (controller !== loadController) return;
       state.certified = catalog.restaurants;
       state.collections = Array.isArray(catalog.collections) ? catalog.collections.filter(collection => collection && Object.hasOwn(PROVIDERS, collection.provider) && text(collection.title) && safeHttps(collection.url)).map(collection => ({ provider: collection.provider, title: text(collection.title, 160), url: safeHttps(collection.url), sourceUrl: safeHttps(collection.sourceUrl), sourceName: text(collection.sourceName, 160), note: text(collection.note, 400) })) : [];
@@ -1092,19 +1109,13 @@
     $('choose-region').hidden = !chooseRegion;
     $('location-list').hidden = !chooseRegion || state.view === 'list';
   }
-  function readLocationChoice() {
-    for (const name of ['localStorage', 'sessionStorage']) {
-      try { const value = window[name].getItem(LOCATION_CHOICE_KEY); if (['asked', 'denied', 'enabled'].includes(value)) return value; } catch {}
-    }
-    return '';
-  }
   function saveLocationChoice(value) {
     // Store only the prompt choice; never store the user's coordinates.
     for (const name of ['localStorage', 'sessionStorage']) { try { window[name].setItem(LOCATION_CHOICE_KEY, value); return; } catch {} }
   }
   function finishLocationRequest() {
     $('nearby').disabled = false; $('nearby').removeAttribute('aria-busy');
-    $('nearby').setAttribute('aria-pressed', String(!!state.position)); $('nearby-label').textContent = '내 위치';
+    $('nearby').setAttribute('aria-pressed', String(!!state.position)); $('nearby-label').textContent = state.position ? '거리순' : '내 주변';
   }
   function hasRecentPosition(point) {
     const age = Date.now() - point?.checkedAt;
@@ -1117,6 +1128,7 @@
     finishLocationRequest(); render(true);
     if (message) setLocationStatus(message);
   }
+  let directLocationRequest = false;
   function watchLocationPermission(permission) {
     if (!permission || permission === locationPermission) return;
     locationPermission = permission;
@@ -1124,11 +1136,14 @@
       if (permission.state === 'granted') return;
       locationRequest++;
       if (permission.state === 'denied') saveLocationChoice('denied');
-      clearPosition('위치 권한이 꺼져 있어요. 지역을 선택하거나 내 위치로 다시 확인해 주세요.');
+      clearPosition();setLocationStatus(directLocationRequest ? '위치 권한이 꺼져 있어요.' : '');
+      directLocationRequest = false;
     });
   }
-  function requestLocation(centerMap = false) {
-    if (!navigator.geolocation) { setLocationStatus('위치를 사용할 수 없어요. 지역을 선택해 맛집을 찾아보세요.'); return; }
+  function requestLocation(centerMap = false, interactive = true) {
+    directLocationRequest = interactive;
+    const shared = window.OjjudaOutingPosition;
+    if (!navigator.geolocation && !shared?.hasContext()) { if (interactive) setLocationStatus('위치를 사용할 수 없어요.'); return; }
     if (!locationPermission && navigator.permissions?.query) {
       Promise.resolve().then(() => navigator.permissions.query({ name: 'geolocation' })).then(watchLocationPermission).catch(() => {});
     }
@@ -1139,21 +1154,22 @@
     setLocationStatus('내 위치를 확인하고 있어요.', false, true);
     const failed = error => {
       if (settled || request !== locationRequest) return;
-      settled = true; clearTimeout(preparedTimer);
-      if (error?.code === 1) {
+      settled = true; directLocationRequest = false; clearTimeout(preparedTimer);
+      if (error?.code === 1 || error?.code === 'denied') {
         saveLocationChoice('denied'); clearPosition();
       }
-      else if (state.position && !hasRecentPosition(state.position)) clearPosition();
+      else if (error?.code === 'disabled' || (state.position && !hasRecentPosition(state.position))) clearPosition();
       finishLocationRequest(); render(true);
-      setLocationStatus(state.position ? '위치를 갱신하지 못해 이전 위치 기준으로 표시해요.' : error?.code === 1 ? '위치 사용이 허용되지 않았어요. 지역을 선택해 맛집을 찾아보세요.' : '위치를 확인하지 못했어요. 지역을 선택하거나 내 위치를 다시 눌러 주세요.');
+      if (!interactive) { setLocationStatus(''); return; }
+      setLocationStatus(state.position ? '최근 위치 기준이에요.' : shared?.message(error) || (error?.code === 1 ? '위치 권한이 꺼져 있어요.' : '위치를 확인하지 못했어요. 다시 시도해 주세요.'));
     };
     const applyPosition = position => {
         if (settled || request !== locationRequest) return;
         if (locationPermission?.state === 'denied') { failed({ code: 1 }); return; }
         const point = { lat: position.coords?.latitude, lng: position.coords?.longitude, checkedAt: Number.isFinite(position.timestamp) ? position.timestamp : Date.now() };
         if (!hasCoordinates(point) || !hasRecentPosition(point)) { failed({ code: 2 }); return; }
-        settled = true; clearTimeout(preparedTimer);
-        state.position = point; saveLocationChoice('enabled'); finishLocationRequest();
+        settled = true; directLocationRequest = false; clearTimeout(preparedTimer);
+        state.position = point; saveLocationChoice('enabled'); setLocationStatus(''); finishLocationRequest();
         clearTimeout(locationExpiryTimer);
         locationExpiryTimer = setTimeout(() => clearPosition('위치를 확인한 지 5분이 지났어요. 내 위치를 눌러 다시 확인해 주세요.'), Math.max(1, LOCATION_MAX_AGE_MS - (Date.now() - point.checkedAt)));
         if (!state.sortChosen) state.sort = 'distance';
@@ -1167,6 +1183,14 @@
       try { navigator.geolocation.getCurrentPosition(applyPosition, failed, { enableHighAccuracy: false, timeout: 12000, maximumAge: 120000 }); }
       catch { failed({ code: 2 }); }
     };
+    if (shared?.hasContext()) {
+      shared.read({interactive}).then(position => {
+        if (position) applyPosition(position);
+        else if (interactive || locationPermission?.state === 'granted') requestDevicePosition();
+        else failed({code:'prompt'});
+      }, failed);
+      return;
+    }
     let prepared = null;
     try {
       if (window.parent !== window && window.parent.location.origin === location.origin) prepared = window.parent.OjjudaFestivalLocation?.readPreparedPosition?.() || null;
@@ -1194,13 +1218,25 @@
       }
     } catch {}
     if (requestBeforeCheck !== locationRequest || state.sort !== 'distance') return;
-    if (permission === 'denied') { saveLocationChoice('denied'); clearPosition('위치 사용이 꺼져 있어요. 지역을 선택해 주세요.'); return; }
-    const choice = readLocationChoice();
-    if (permission === 'granted' || !choice || choice === 'enabled') requestLocation();
-    else setLocationStatus('내 위치를 누르면 가까운 맛집을 보여드려요. 지역을 선택해도 좋아요.');
+    if (permission === 'denied') { saveLocationChoice('denied'); if (state.position) clearPosition(); setLocationStatus(''); return; }
+    if (window.OjjudaOutingPosition?.hasContext() || permission === 'granted') requestLocation(false, false);
   }
 
-  readSaved(); setView(readView()); syncSortControls();
+  let resumeSharedLocation = false;
+  window.OjjudaOutingPosition?.subscribe((point, reason) => {
+    if (reason === 'account') { locationRequest++; finishLocationRequest(); }
+    if (!point) { if (state.position) { resumeSharedLocation = true; clearPosition(); } return; }
+    if (resumeSharedLocation && !state.position && state.sort === 'distance' && !document.hidden) {
+      resumeSharedLocation = false; void locateOnEntry(); return;
+    }
+    if (!state.position || document.hidden || state.sort !== 'distance' || !hasRecentPosition(point)) return;
+    const moved = state.position.lat !== point.lat || state.position.lng !== point.lng;
+    state.position = point;
+    clearTimeout(locationExpiryTimer);
+    locationExpiryTimer = setTimeout(() => clearPosition('위치를 다시 확인해 주세요.'), Math.max(1, LOCATION_MAX_AGE_MS - (Date.now() - point.checkedAt)));
+    if (moved) render(true);
+  });
+  readSaved(); setView(readView()); syncSortControls(); finishLocationRequest();
   $('guide-recommended').hidden = !memberRecommendations;
   if (embedded) $('back-link').hidden = true;
   else { $('member-directory').href = memberUrl(); $('member-directory').hidden = false; }
@@ -1211,6 +1247,8 @@
   }
   $('detail').addEventListener('close', () => { disposeRatingEditor(); disposeCommentEditor(); });
   window.addEventListener('pagehide', () => {
+    locationRequest++; clearTimeout(locationExpiryTimer);
+    if (state.position) clearPosition(); else finishLocationRequest();
     disposeRatingEditor();
     disposeCommentEditor();
     commentRequests.forEach(pending => { clearTimeout(pending.timer); pending.reject(new Error('화면을 닫았어요.')); });
@@ -1279,7 +1317,6 @@
   $('category').addEventListener('change', () => { state.category = CATEGORIES.includes($('category').value) ? $('category').value : ''; render(true); });
   $('guides').addEventListener('click', event => { const button = event.target.closest('[data-guide]'); if (!button) return; state.guide = button.dataset.guide; render(true); });
   $('saved-only').addEventListener('click', () => { state.savedOnly = !state.savedOnly; render(true); });
-  $('filter-toggle').addEventListener('click', () => { const open = $('filter-options').hidden; $('filter-options').hidden = !open; $('filter-toggle').setAttribute('aria-expanded', String(open)); });
   $('location-list').addEventListener('click', () => { setView('list', true); $('show-list').focus(); });
   $('choose-region').addEventListener('click', () => $('region').focus({ preventScroll: false }));
   $('load-more').addEventListener('click', () => renderCards(true));

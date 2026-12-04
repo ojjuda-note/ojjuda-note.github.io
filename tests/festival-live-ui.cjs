@@ -156,6 +156,7 @@ async function verifyCard(page, id, name) {
     console.log('PASS standalone: three festival events actually displayed');
 
     await page.locator('#search').fill('');
+    await page.locator('#filter-toggle').click();
     await page.locator('#period').selectOption('all');
     await page.locator('[data-category="sports"]').click();
     await page.waitForFunction(() => document.querySelector('#result-count')?.textContent?.trim() !== '…');
@@ -229,6 +230,7 @@ async function verifyCard(page, id, name) {
     const festivalFrame = arcade.frameLocator('.festival-schedule-dialog[open] iframe');
     const arcadeCount = await festivalFrame.locator('[data-event-card]').count();
     assert(arcadeCount > 0, 'Arcade iframe did not render event cards');
+    await festivalFrame.locator('#filter-toggle').click();
     await festivalFrame.locator('#period').selectOption('all');
     await festivalFrame.locator('[data-category="festival"]').click();
     await festivalFrame.locator('#search').fill('성남 HIP:FESTA');

@@ -184,3 +184,15 @@ test('a revoked permission cannot accept a previously pending prepared or native
   const device = fixture(),reading = device.read(),denied = assert.rejects(reading,{code:'denied'});await settle();
   device.status.state='denied';device.success();await denied;assert.equal(device.timers.size,0);
 });
+
+test('automatic entry requires a grant, while a managed account refusal never falls back to the device',async()=>{
+  for(const permission of ['prompt',null]){
+    const f=fixture({permission});
+    await assert.rejects(f.read({interactive:false}),{code:'prompt'});
+    assert.equal(f.requests.length,0);
+  }
+  const f=fixture({permission:'granted'});
+  f.surface.OjjudaOutingPosition={hasContext:()=>true,read:async()=>{throw Object.assign(Error('disabled'),{code:'disabled'});}};
+  await assert.rejects(f.read(),{code:'disabled'});
+  assert.equal(f.requests.length,0);
+});
