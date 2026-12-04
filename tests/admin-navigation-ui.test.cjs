@@ -118,16 +118,18 @@ world = world.slice(0, boot) + `(${fixtureBoot.toString()})();\n` + world.slice(
 // Open the independent service pages with a local, empty administrator account.
 async function checkServiceLayout(context) {
   const page = await context.newPage();
+  let access = 'guest';
   await page.route('**/config.js?*', route => route.fulfill({
     contentType: 'text/javascript', body: "window.OJJUDA_CONFIG={supabaseUrl:'https://fixture.test',supabaseKey:'fixture'};"
   }));
   await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@*', route => route.fulfill({
     contentType: 'text/javascript', body: `
       const user = {id:'11111111-1111-4111-8111-111111111111'};
+      const access = ${JSON.stringify(access)};
       window.supabase = {createClient: () => ({
-        auth: {getUser: async () => ({data:{user}}), getSession: async () => ({data:{session:{user}}}),
+        auth: {getUser: async () => ({data:{user:access === 'guest' ? null : user}}), getSession: async () => ({data:{session:{user}}}),
           onAuthStateChange: () => ({data:{subscription:{unsubscribe(){}}}})},
-        from: () => ({select: () => ({eq: () => ({maybeSingle: async () => ({data:{user_id:user.id}})})})}),
+        from: () => ({select: () => ({eq: () => ({maybeSingle: async () => ({data:access === 'admin' ? {user_id:user.id} : null})})})}),
         schema() { return this; },
         rpc: async name => ({data: name === 'is_note_moderator' ? true :
           name === 'admin_pajang_answers_with_choices' ? {items:[],total_count:0} : []})
@@ -135,6 +137,13 @@ async function checkServiceLayout(context) {
     `
   }));
   try {
+    for (const [role, message] of [['guest', '#auth-required'], ['member', '#no-permission']]) {
+      access = role;
+      await page.goto('https://fixture.test/admin/index.html');
+      await page.locator(message).waitFor();
+      assert.ok(await page.locator('#workspace').isHidden(), role + ' sees only the entry message');
+    }
+    access = 'admin';
     for (const [service, tab, content] of [['park','cards','.na-embedded'], ['pajang','pajang-answers','.apm-panel']]) {
       await page.goto('https://fixture.test/admin/index.html?from=' + service + '&admin=' + tab);
       await page.locator('#admin-panel ' + content).waitFor();
