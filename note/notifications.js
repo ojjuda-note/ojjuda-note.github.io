@@ -79,6 +79,8 @@
     const toolbar = el('div', undefined, 'nn-toolbar'), summary = el('p', '', 'nn-summary');
     const readAll = button('모두 읽음', () => void markRead(null)); readAll.id = 'note-notifications-read-all';
     const reload = button('새로고침', () => void loadPage()); const toolbarActions=el('div',undefined,'nn-toolbar-actions'); toolbarActions.append(reload,readAll); toolbar.append(summary,toolbarActions);
+    const walletLink = el('a', '상품권 보관함 열기', 'button');
+    walletLink.href = window.OjjudaPlayScope?.urlFor('/gift.html') || '/gift.html';
     const couponFilter = button('상품권만 보기', () => {
       if (loading || saving || (!hasCoupons && !couponOnly)) return;
       couponOnly = !couponOnly;
@@ -179,8 +181,13 @@
         if (!couponFilter.isConnected) toolbarActions.prepend(couponFilter);
       } else couponFilter.remove();
       title.textContent = couponOnly ? '받은 상품권 알림' : '알림';
-      if (couponOnly) readAll.remove();
-      else if (!readAll.isConnected) toolbarActions.append(readAll);
+      if (couponOnly) {
+        readAll.remove();
+        if (!walletLink.isConnected) toolbarActions.append(walletLink);
+      } else {
+        walletLink.remove();
+        if (!readAll.isConnected) toolbarActions.append(readAll);
+      }
       summary.hidden = !identity || loading || Boolean(loadError);
       reload.disabled=!identity||loading||saving;
       readAll.disabled = !identity || !unread || loading || saving || (!snapshotAt && !retentionItems.some(item => !item.read_at));
