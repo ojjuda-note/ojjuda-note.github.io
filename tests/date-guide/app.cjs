@@ -125,7 +125,7 @@ async function harness(t,options = {}) {
   };
   const map = leafletStub(w);w.L=map.L;
   const scripts = [...HTML.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/gi)].map(match=>new URL(match[1],w.location.href).pathname)
-    .filter(file=>file === '/shared/brand/outing-data-sources.js' || file.startsWith('/features/date-guide/'));
+    .filter(file=>['/shared/brand/outing-data-sources.js','/shared/brand/outing-search.js'].includes(file) || file.startsWith('/features/date-guide/'));
   assert.ok(scripts.indexOf('/features/date-guide/model.js')<scripts.indexOf('/features/date-guide/app.js'));
   assert.ok(scripts.indexOf('/features/date-guide/location.js')>=0 && scripts.indexOf('/features/date-guide/location.js')<scripts.indexOf('/features/date-guide/app.js'));
   for (const file of scripts) {
@@ -188,10 +188,10 @@ test('a fresh visit starts nearby discovery and orders the first page with the c
   assert.equal(h.$('#sort').value,'distance');assert.equal(h.userMarkers().length,1);
 });
 
-test('default nearby failure offers a region without claiming that fallback results are nearby',async t=>{
+test('automatic nearby failure quietly preserves nationwide fallback results',async t=>{
   const h=await harness(t,{url:'https://ojjuda.kr/date/'});await h.failure('denied');
   assert.equal(h.$('#sort').value,'balanced');assert.equal(h.all('.card-distance').length,0);
-  assert.equal(h.$('#location-region').hidden,false);assert.equal(h.$('#location-retry').hidden,false);
+  assert.equal(h.$('#location-feedback').hidden,true);assert.equal(h.$('#location-retry').hidden,true);
   assert.match(h.$('#list-label').textContent,/골고루/);assert.equal(h.w.location.search,'');
 });
 
@@ -316,7 +316,7 @@ test('a distance URL acquires the current visitor location and ignores coordinat
 test('nearby success binds distance order, badges and map bounds to the same selected position',async t=>{
   const h=await harness(t),before=h.cards();h.click('#nearby-search');
   assert.equal(h.geoRequests.length,1);assert.equal(h.geoRequests[0].force,false);
-  assert.deepEqual(h.cards(),before);assert.equal(h.$('#nearby-search').getAttribute('aria-busy'),'true');assert.match(h.$('#nearby-label').textContent,/취소/);
+  assert.deepEqual(h.cards(),before);assert.equal(h.$('#nearby-search').getAttribute('aria-busy'),'true');assert.equal(h.$('#nearby-label').textContent,'확인 중');
   await h.success();
   assert.equal(h.$('#sort').value,'distance');assert.equal(h.$('#nearby-search').getAttribute('aria-pressed'),'true');
   assert.equal(h.$('#nearby-search').getAttribute('aria-busy'),'false');assert.match(h.$('#list-label').textContent,/가까운순.*직선거리/);
@@ -350,7 +350,7 @@ for (const [code,message] of [['denied',/권한/],['timeout',/오래/]]) {
     assert.match(h.$('#location-feedback-text').textContent,message);assert.equal(h.$('#location-retry').hidden,false);assert.equal(h.$('#location-region').hidden,false);
     h.click('#location-region');assert.equal(h.w.document.activeElement,h.$('#region'));
     h.click('#location-retry');assert.equal(h.geoRequests.at(-1).force,true);assert.equal(h.$('#location-retry').hidden,true);
-    await h.success();assert.equal(h.$('#sort').value,'distance');assert.equal(h.$('#location-feedback').hidden,false);
+    await h.success();assert.equal(h.$('#sort').value,'distance');assert.equal(h.$('#location-feedback').hidden,true);
   });
 }
 
@@ -367,7 +367,7 @@ test('a cancelled late success cannot overwrite a newer pending location request
 test('a cancelled late error cannot clear a newer successful position',async t=>{
   const h=await harness(t);h.click('#nearby-search');const stale=h.geoRequests[0];h.click('#nearby-search');
   await h.locate();await h.failure('denied',stale);
-  assert.equal(h.$('#sort').value,'distance');assert.equal(h.userMarkers().length,1);assert.match(h.$('#location-feedback-text').textContent,/직선거리/);
+  assert.equal(h.$('#sort').value,'distance');assert.equal(h.userMarkers().length,1);assert.match(h.$('#list-label').textContent,/직선거리/);
 });
 
 test('ordinary sorting cancels pending nearby work and ignores its late success',async t=>{
@@ -435,7 +435,8 @@ test('backgrounding cancels pending work and a cached-page return cannot restore
   h.w.dispatchEvent(new h.w.Event('pagehide'));
   const show=new h.w.Event('pageshow');Object.defineProperty(show,'persisted',{value:true});h.w.dispatchEvent(show);await h.settle();
   assert.equal(h.$('#sort').value,'balanced');assert.equal(h.all('.card-distance').length,0);assert.equal(h.userMarkers().length,0);
-  assert.equal(h.geoRequests.length,2);
+  assert.equal(h.geoRequests.length,3);assert.equal(h.geoRequests[2].interactive,false);
+  await h.success({lat:35.16,lng:129.16});assert.equal(h.cards()[0],'busan','returning uses a newly authorized result');
 });
 
 test('map search opens the named place and returns focus to either keyboard entry point',async t=>{

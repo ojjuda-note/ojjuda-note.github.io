@@ -25,7 +25,7 @@ const records = [
   { ...common, id: 'ended', title: '지난 축제', category: 'local', start: '2026-10-01', end: '2026-10-03' }
 ];
 
-async function fixture(t, { query = '', saved = [], embedded = false, eventRecords = records, geolocation = null, deferLocation = false, permission = null, preparedPosition = null } = {}) {
+async function fixture(t, { compact = false, query = '', saved = [], embedded = false, eventRecords = records, geolocation = null, deferLocation = false, permission = null, preparedPosition = null } = {}) {
   const errors = [], virtualConsole = new VirtualConsole();
   virtualConsole.on('jsdomError', error => errors.push(error.message));
   virtualConsole.on('warn', (...messages) => errors.push(messages.join(' ')));
@@ -35,6 +35,7 @@ async function fixture(t, { query = '', saved = [], embedded = false, eventRecor
   });
   if (embedded) dom.reconfigure({ windowTop: {} });
   const { window } = dom;
+  if (compact) window.matchMedia = () => ({matches:true, addEventListener() {}});
   t.after(() => { window.close(); assert.deepEqual(errors, [], 'no runtime errors or failed data loads'); });
   const NativeDate = window.Date;
   window.Date = class FixedDate extends NativeDate {
@@ -69,6 +70,7 @@ async function fixture(t, { query = '', saved = [], embedded = false, eventRecor
   assert.ok(sourceScript, 'festival entry loads the shared data sources');
   const sourcePath = new URL(sourceScript.src).pathname.slice(1);
   vm.runInContext(fs.readFileSync(path.resolve(directory, '../..', sourcePath), 'utf8'), context, { filename: sourcePath });
+  vm.runInContext(fs.readFileSync(path.resolve(directory, '../../shared/brand/outing-search.js'), 'utf8'), context);
   window.__festivalCore = vm.runInContext(`(() => {\n${core.replace(/^export /gm, '')}\nreturn { ${coreNames.join(', ')} };\n})()`, context);
   const code = app
     .replace(/^import\s*\{([\s\S]*?)\}\s*from\s*['"][^'"]+['"];?/, 'const {$1} = window.__festivalCore;')
@@ -93,7 +95,7 @@ test('nearby is the default for sports and festivals and an explicit date sort s
       scheduled('daejeon-sport', '대전 경기', 'sport', 36.36, 127.38, '2026-11-08'),
       scheduled('distant-festival', '먼 축제', 'local', 35.16, 126.85, '2026-11-06')
     ],
-    geolocation: { latitude: 36.35, longitude: 127.38 }
+    permission: 'granted', geolocation: { latitude: 36.35, longitude: 127.38 }
   });
   assert.equal(f.locationCalls.length, 1, 'the first view starts one location request');
   const order = [...f.window.document.querySelectorAll('#event-list [data-event-card]')].map(node => node.dataset.eventCard);
@@ -144,7 +146,10 @@ test('denied location explains the fallback and offers region selection without 
   assert.equal(f.locationCalls.length, 0);
   assert.equal(f.$('#sort').value, 'distance');
   assert.match(f.$('#list-label').textContent, /위치 확인 전 · 일정순/);
-  assert.match(f.$('#location-feedback-text').textContent, /지역.*권한/);
+  assert.equal(f.$('#location-feedback').hidden, true, 'automatic denial leaves the map in place');
+  f.click('#nearby-search');
+  assert.match(f.$('#location-feedback-text').textContent, /권한/);
+  assert.equal(f.locationCalls.length, 0);
   assert.equal(f.$('#location-region').hidden, false);
   assert.equal(f.$('.card-distance'), null);
 });
@@ -167,7 +172,7 @@ test('permission revocation and five-minute expiry remove previously displayed d
   f.permissionState.dispatchEvent(new f.window.Event('change'));
   assert.equal(f.$('.card-distance'), null);
   assert.equal(f.$('#nearby-search').getAttribute('aria-pressed'), 'false');
-  assert.equal(f.$('#location-region').hidden, false);
+  assert.equal(f.$('#location-feedback').hidden, true);
   const expired = await fixture(t, { permission: 'granted', geolocation: { latitude: 37.5665, longitude: 126.978 } });
   expired.window.Date.now = () => Date.parse('2026-11-03T03:05:01Z');
   expired.window.document.dispatchEvent(new expired.window.Event('visibilitychange'));
@@ -360,4 +365,26 @@ test('daily source checks and the data modification date are described separatel
   assert.equal(document.querySelector('#checked-at').textContent, '확인 중');
   assert.match(document.querySelector('#about-dialog').textContent, /자료가 마지막으로 바뀐 날/);
   assert.doesNotMatch(document.querySelector('#about-dialog').textContent, /오전 6시/);
+});
+
+test('mobile map keeps its full catalog searchable and pages results without hidden cards', async t => {
+  const entries = Array.from({length:61}, (_,i) => ({
+    ...records[0], id:'event-'+i, title:'행사 '+String(i).padStart(2,'0')
+  }));
+  const f = await fixture(t, {compact:true,query:'?sort=name',eventRecords:entries});
+  assert.equal(f.$('#result-count').textContent,'61');
+  assert.equal(f.order().length,0);
+  f.click('#map-list-link');
+  assert.equal(f.order().length,24);
+  const firstPage=f.order();
+  f.click('#next-page');
+  assert.equal(f.order().length,24);
+  assert.ok(f.order().every(id=>!firstPage.includes(id)));
+  f.click('#next-page');
+  assert.equal(f.order().length,13);
+  assert.equal(f.$('#next-page').disabled,true);
+  f.click('#view-map');
+  assert.equal(f.order().length,0);
+  f.click('#map-list-link');
+  assert.deepEqual(f.order(),firstPage);
 });

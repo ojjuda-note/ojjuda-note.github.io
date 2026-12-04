@@ -73,6 +73,7 @@ function fixture(query = '') {
     const url = new URL(requested, window.location.href);
     assert.equal(url.origin, window.location.origin);
     const filename = path.basename(url.pathname);
+    if (filename === 'directory-catalog.json') return { ok: false, status: 404 };
     const data = filename === 'restaurants.json' ? { restaurants: structuredClone(rows), updatedAt: '2026-11-11' } : JSON.parse(fs.readFileSync(path.join(directory, filename), 'utf8'));
     if (filename === 'official-gyeongnam-slot44.json') data.restaurants = []; // Isolate fixture rows from real sidebar broadcast records.
     if (['official-chungnam-slot25.json', 'official-chungnam-slot52.json'].includes(filename)) data.restaurants = data.restaurants.filter(row => !row.broadcasts?.length);
@@ -90,6 +91,7 @@ function fixture(query = '') {
       return { handlers: {}, on(value) { this.handlers = value; return this; }, addTo(map) { this.map = map; map.layers.add(this); queueMicrotask(() => this.handlers.load?.()); return this; }, remove() { this.map.layers.delete(this); this.handlers.remove?.(); }, redraw() { queueMicrotask(() => this.handlers.load?.()); } };
     }
   };
+  window.eval(fs.readFileSync(path.resolve(directory, '../../shared/brand/outing-search.js'), 'utf8'));
   window.eval(code);
   const $ = selector => document.querySelector(selector);
   return { dom, window, document, $, errors, markers,

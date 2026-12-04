@@ -8,6 +8,7 @@ const { normalizeData } = require('../features/doori/date-model.js');
 const directory = path.resolve(__dirname, '../games/certified-restaurants');
 const directoryUrl = pathToFileURL(directory + path.sep);
 const defaultOutput = path.join(directory, 'planner-catalog.json');
+const defaultDirectoryOutput = path.join(directory, 'directory-catalog.json');
 
 // Resolve the same versioned relative URLs that the certified restaurant page requests.
 function readLocalAsset(resource) {
@@ -29,33 +30,48 @@ function compactPlace(place) {
   return row;
 }
 
-async function buildPlannerCatalog() {
-  // Use the enriched public source after the page's own verification and identity checks.
+async function buildDirectoryCatalog() {
+  // Apply source checks, coordinate repairs, and deduplication before publishing either file.
   const catalog = await loadPublicCatalog(readLocalAsset, {}, source => source);
+  return { version: 1, ...catalog };
+}
+
+async function buildPlannerCatalog(directoryCatalog) {
+  const catalog = directoryCatalog || await buildDirectoryCatalog();
   return { updatedAt: catalog.updatedAt, restaurants: normalizeData(catalog.restaurants).map(compactPlace) };
+}
+
+async function writeCatalog(output, catalog) {
+  if (!output) return;
+  await fs.mkdir(path.dirname(output), { recursive: true });
+  const temporary = output + '.' + process.pid + '.tmp';
+  try {
+    const { restaurants, ...metadata } = catalog;
+    const rows = restaurants.map(row => JSON.stringify(row)).join(',\n');
+    const json = JSON.stringify(metadata).slice(0,-1) + ',"restaurants":[\n' + rows + '\n]}\n';
+    await fs.writeFile(temporary, json);
+    await fs.rename(temporary, output);
+  } finally {
+    await fs.rm(temporary, { force: true });
+  }
 }
 
 if (require.main === module) {
   (async () => {
     const args = process.argv.slice(2);
-    if (args.length && (args.length !== 2 || args[0] !== '--output')) {
-      throw new Error('Usage: node scripts/build-certified-restaurant-catalog.cjs [--output path]');
+    let plannerOutput = args.length ? null : defaultOutput;
+    let directoryOutput = args.length ? null : defaultDirectoryOutput;
+    for (let i = 0; i < args.length; i += 2) {
+      if (!['--output', '--directory-output'].includes(args[i]) || !args[i+1] || args[i+1].startsWith('--'))
+        throw Error('Usage: node scripts/build-certified-restaurant-catalog.cjs [--output path] [--directory-output path]');
+      if (args[i] === '--output') plannerOutput = path.resolve(args[i+1]);
+      else directoryOutput = path.resolve(args[i+1]);
     }
-    const output = args[1] ? path.resolve(args[1]) : defaultOutput;
-    const catalog = await buildPlannerCatalog();
-    await fs.mkdir(path.dirname(output), { recursive: true });
-    const temporary = output + '.' + process.pid + '.tmp';
-    try {
-      // A row per line keeps later catalog changes reviewable without pretty-print overhead.
-      const rows = catalog.restaurants.map(row => JSON.stringify(row)).join(',\n');
-      const json = '{"updatedAt":' + JSON.stringify(catalog.updatedAt) + ',"restaurants":[\n' + rows + '\n]}\n';
-      await fs.writeFile(temporary, json);
-      await fs.rename(temporary, output);
-    } finally {
-      await fs.rm(temporary, { force: true });
-    }
-    console.log('Certified restaurant planner catalog: ' + catalog.restaurants.length + ' places');
+    const directoryCatalog = await buildDirectoryCatalog();
+    if (directoryOutput) await writeCatalog(directoryOutput, directoryCatalog);
+    if (plannerOutput) await writeCatalog(plannerOutput, await buildPlannerCatalog(directoryCatalog));
+    console.log('Certified restaurant catalogs: ' + directoryCatalog.restaurants.length + ' places');
   })().catch(error => { console.error(error); process.exitCode = 1; });
 }
 
-module.exports = { buildPlannerCatalog, readLocalAsset };
+module.exports = { buildPlannerCatalog, buildDirectoryCatalog, readLocalAsset };

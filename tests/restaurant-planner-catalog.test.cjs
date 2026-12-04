@@ -1,9 +1,9 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { loadPublicCatalog } = require('../games/certified-restaurants/app.js');
+const { loadPublicCatalog, loadDirectoryCatalog } = require('../games/certified-restaurants/app.js');
 const { normalizeData } = require('../features/doori/date-model.js');
-const { buildPlannerCatalog, readLocalAsset } = require('../scripts/build-certified-restaurant-catalog.cjs');
+const { buildPlannerCatalog, buildDirectoryCatalog, readLocalAsset } = require('../scripts/build-certified-restaurant-catalog.cjs');
 
 test('the planner receives every checked public restaurant, including verified location repairs', async () => {
   const [checked, enriched, snapshot] = await Promise.all([
@@ -23,4 +23,23 @@ test('the planner receives every checked public restaurant, including verified l
   assert.deepEqual([restaurant.lat, restaurant.lng], [repaired.lat, repaired.lng]);
   assert.equal(restaurant.name, baseAnmok.name);
   assert.match(restaurant.sourceUrl, /^https:\/\/guide\.michelin\.com\//);
+});
+
+test('the directory uses one publication with identical public records and can fall back to source files', async () => {
+  const snapshot = await buildDirectoryCatalog();
+  let count = 0;
+  const overview = await loadDirectoryCatalog(async (url, options) => {
+    count++;
+    assert.equal(url, './directory-catalog.json');
+    assert.equal(options.cache, 'no-cache');
+    return { ok:true, json:async () => snapshot };
+  });
+  assert.equal(count, 1);
+  const requests=[];
+  const fallback = await loadDirectoryCatalog(async resource => {
+    requests.push(resource);
+    return resource === './directory-catalog.json' ? { ok:false } : readLocalAsset(resource);
+  });
+  assert.ok(requests.length > 2);
+  assert.deepEqual(overview, fallback, 'every displayed record, coordinate, citation, collection and coverage field is identical');
 });

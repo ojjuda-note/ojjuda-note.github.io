@@ -156,6 +156,7 @@ function fixture(options = {}) {
   window.fetch = async (requested, init = {}) => {
     const url = new URL(requested, window.location.href);
     assert.equal(url.origin, window.location.origin, 'restaurant data requests stay local');
+    if (url.pathname.endsWith('/directory-catalog.json')) return {ok:false, status:404};
     if (/\/(?:official-[^/]+|restaurants)\.json$/.test(url.pathname)) calls.catalogRequests.push({url, cache: init.cache});
     if (/\/official-[^/]+\.json$/.test(url.pathname)) {
       if (url.pathname.endsWith('/official-chungnam-slot70.json')) {
@@ -263,6 +264,7 @@ function fixture(options = {}) {
     }
   };
   if (options.noMap) delete window.L;
+  window.eval(fs.readFileSync(path.resolve(directory, '../../shared/brand/outing-search.js'), 'utf8'));
   window.eval(code);
   const $ = selector => document.querySelector(selector);
   return { dom, window, document, $, calls, errors, replyRating, replyRecommendation, parent, permissionState, preparedDeadlines, backgroundDeadlines, expireMapTimeout() { assert.equal(backgroundDeadlines.size, 1, 'exactly one map deadline is active'); const [id, handler] = backgroundDeadlines.entries().next().value; backgroundDeadlines.delete(id); handler(); }, recoverTiles() { tileFailures = 'none'; tilesStalled = false; }, records: () => [...document.querySelectorAll('#cards [data-restaurant-id]')].map(node => node.dataset.restaurantId).sort(), order: () => [...document.querySelectorAll('#cards [data-restaurant-id]')].map(node => node.dataset.restaurantId), all() { let page = 0; while (!$('#load-more').hidden && page++ < 1000) $('#load-more').click(); }, click(selector) { const node = $(selector); assert.ok(node, selector + ' exists'); node.click(); }, filters() { if ($('#filter-options').hidden) $('#filter-toggle').click(); }, change(selector, value) { $(selector).value = value; $(selector).dispatchEvent(new window.Event('change', { bubbles: true })); }, search(value) { $('#search').value = value; $('#search-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })); } };
@@ -354,10 +356,10 @@ async function mapSearchTests() {
   assert.deepEqual([...initialMap.$('#category').options].map(option => option.value), ['', '한식', '중식', '일식', '양식', '분식', '디저트', '기타']);
   assert.equal(initialMap.$('#category').closest('#search-form'), initialMap.$('#search-form'), 'the category select sits with the regional search controls');
   assert.equal(initialMap.document.querySelectorAll('#recommendations-link').length, 1, 'there is one recommendation entry');
-  assert.equal(initialMap.$('#search-form').nextElementSibling, initialMap.$('#recommendations-link'), 'recommendations immediately follow the search form');
+  assert.ok(initialMap.$('#filter-options').contains(initialMap.$('#recommendations-link')), 'member-recommended restaurants remain accessible inside the filter panel');
   assert.equal(initialMap.$('#recommendations-link').closest('header'), null, 'the recommendation entry is not duplicated in the header');
-  assert.equal(initialMap.$('#nearby').closest('#map-panel'), initialMap.$('#map-panel'), 'my location belongs to the map');
-  assert.equal(initialMap.$('#nearby-label').textContent, '내 위치');
+  assert.ok(initialMap.$('.outing-search-line').contains(initialMap.$('#nearby')), 'nearby is available next to the query, including in list view');
+  assert.equal(initialMap.$('#nearby-label').textContent, '내 주변');
   initialMap.click('#map-expand');
   assert.equal(initialMap.$('#map-panel').classList.contains('is-expanded'), true, 'the restaurant map expands over the search and results');
   assert.equal(initialMap.$('#map-expand').getAttribute('aria-label'), '지도 작게 보기');
@@ -405,7 +407,7 @@ async function mapSearchTests() {
   assert.equal(mobileDefault.window.localStorage.getItem(viewKey), 'map', 'the automatic no-location fallback preserves the explicit preference for the next visit');
   mobileDefault.click('#choose-region');
   assert.equal(mobileDefault.document.activeElement.id, 'region', 'the region shortcut focuses the visible joined search control');
-  assert.equal(mobileDefault.$('#filter-options').hidden, true, 'region selection does not open unrelated guide filters');
+  assert.equal(mobileDefault.$('#filter-options').hidden, false, 'the location shortcut reveals the selected region control');
   assert.deepEqual(mobileDefault.errors, []); mobileDefault.dom.window.close();
 
   const actual = fixture();
@@ -482,7 +484,7 @@ async function mapSearchTests() {
   actual.change('#sort-order', 'distance'); await until(() => !actual.$('#nearby').disabled, 'denied location resolves');
   actual.all();
   assert.equal(actual.calls.location, 0, 'known denied permission does not ask for a GPS position again');
-  assert.match(actual.$('#location-status').textContent, /허용되지/);
+  assert.match(actual.$('#location-status').textContent, /권한/);
   assert.equal(actual.records().length, dataset.restaurants.length);
   actual.click('#choose-region'); assert.equal(actual.document.activeElement.id, 'region', 'denial provides a direct region-selection path');
   assert.deepEqual(actual.errors, []); actual.dom.window.close();
@@ -699,7 +701,7 @@ async function mapSearchTests() {
   prepared.permissionState.state = 'denied';
   prepared.permissionState.dispatchEvent(new prepared.window.Event('change'));
   assert.equal(prepared.$('.distance'), null, 'revoking permission removes location-derived distances');
-  assert.equal(prepared.$('#choose-region').hidden, false);
+  assert.equal(prepared.$('#location-bar').hidden, true);
   assert.match(prepared.$('#list-label').textContent, /위치 확인 전/);
   prepared.dom.window.close();
   const granted = fixture({ dataset: nearbyData, permission: 'granted', locationChoice: 'denied', position: { lat: 37.5665, lng: 126.978 } });
@@ -729,9 +731,12 @@ async function mapSearchTests() {
 
   const firstVisit = fixture({ dataset: nearbyData, permission: 'prompt', view: 'map', query: 'restaurantId=near&from=together' });
   await ready(firstVisit, 3);
-  await until(() => firstVisit.calls.location === 1 && !firstVisit.$('#nearby').disabled, 'a first visit makes one browser location request');
+  assert.equal(firstVisit.calls.location, 0, 'a first visit never prompts without a tap');
+  assert.equal(firstVisit.$('#location-bar').hidden, true);
+  firstVisit.click('#nearby');
+  await until(() => firstVisit.calls.location === 1 && !firstVisit.$('#nearby').disabled, 'a tap makes one browser location request');
   const deniedChoice = firstVisit.window.localStorage.getItem(locationKey);
-  assert.equal(deniedChoice, 'denied'); assert.match(firstVisit.$('#location-status').textContent, /허용되지.*지역을 선택/);
+  assert.equal(deniedChoice, 'denied'); assert.match(firstVisit.$('#location-status').textContent, /권한/);
   assert.equal(firstVisit.$('#detail').open, true);
   assert.equal(firstVisit.$('#detail-title').textContent, near.name);
   const authLink = new URL(firstVisit.$('.rating-login-link').href);
@@ -752,7 +757,9 @@ async function mapSearchTests() {
   laterVisit.change('#sort-order', 'distance'); await until(() => laterVisit.calls.location === 1 && !laterVisit.$('#nearby').disabled, 'an explicit nearby retry remains available');
   laterVisit.dom.window.close();
   const permissionFallback = fixture({ dataset: nearbyData, noPermissionApi: true, locationChoice: 'enabled', position: { lat: 37.5665, lng: 126.978 } });
-  await ready(permissionFallback, 3); assert.equal(permissionFallback.calls.location, 1, 'previously enabled nearby works without the Permissions API');
+  await ready(permissionFallback, 3); assert.equal(permissionFallback.calls.location, 0, 'automatic nearby requires a confirmed browser grant');
+  permissionFallback.click('#nearby'); await until(() => !permissionFallback.$('#nearby').disabled, 'manual nearby works without the Permissions API');
+  assert.equal(permissionFallback.calls.location, 1);
   assert.deepEqual(permissionFallback.order(), ['near', 'far', 'unknown']); permissionFallback.dom.window.close();
 
   // The display-count contract is independent of future additions to the live data.

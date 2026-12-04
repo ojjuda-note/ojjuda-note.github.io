@@ -25,7 +25,7 @@
     } catch (_) { return null; }
   }
   function isRecent(position) { return validPosition(position) !== null; }
-  function readPosition({signal,surface = root,force = false} = {}) {
+  function readPosition({signal,surface = root,force = false,interactive = true} = {}) {
     return new Promise((resolve,reject) => {
       const later = surface?.setTimeout?.bind(surface) || setTimeout;
       const clear = surface?.clearTimeout?.bind(surface) || clearTimeout;
@@ -69,6 +69,17 @@
       }
       function requestPrepared() {
         if (settled) return;
+        const shared = surface?.OjjudaOutingPosition;
+        if (shared?.hasContext()) {
+          shared.read({signal,interactive,force}).then(fix=>{
+            if(settled)return;
+            if(!fix){if(force||interactive||permission?.state==='granted')requestDevice();else finish(null,'prompt');return;}
+            const point=validPosition({lat:fix.coords.latitude,lng:fix.coords.longitude,accuracy:fix.coords.accuracy,checkedAt:fix.timestamp},now());
+            finish(point,point?null:'invalid');
+          },failure=>{if(!settled)finish(null,failure?.code||'unavailable');});
+          return;
+        }
+        if (!interactive && permission?.state !== 'granted') { finish(null,'prompt'); return; }
         if (force === true) { requestDevice(); return; }
         let bridge = null;
         try {

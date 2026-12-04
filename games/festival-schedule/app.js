@@ -94,6 +94,9 @@ let eventById = new Map();
 let updatedAt = '';
 let currentEventId = '';
 let filteredEvents = [];
+const eventsPerPage = 24;
+const narrowScreen = window.matchMedia?.('(max-width: 800px)');
+let listPage = 0;
 let map;
 let markerLayer;
 let provinceLayer;
@@ -102,7 +105,6 @@ let tileLayer;
 let locationMarker;
 let locating = false;
 let cancelLocationRequest = null;
-let locationFailed = false;
 let locationExpiryTimer, locationPermission, locationEntryRequest = 0;
 const LOCATION_FEEDBACK_MS = 4000;
 const LOCATION_TIMEOUT_MS = 12000;
@@ -147,6 +149,7 @@ function writeRoute({ push = false } = {}) {
   }
 }
 function updateState(changes, { fit = false } = {}) {
+  listPage = 0;
   state = { ...state, ...changes };
   if (state.category !== 'festival') {
     state.scale = 'all';
@@ -202,7 +205,7 @@ function syncControls() {
   });
   $('saved-toggle').setAttribute('aria-pressed', String(state.savedOnly));
   $('nearby-search').setAttribute('aria-pressed', String(state.sort === 'distance' && !!state.position));
-  $('nearby-search-label').textContent = locating ? '위치 확인 중 · 취소' : state.sort === 'distance' && state.position ? '내 주변 거리순 해제' : locationFailed ? '내 주변 다시 찾기' : '내 주변 행사 찾기';
+  $('nearby-search-label').textContent = locating ? '확인 중' : state.sort === 'distance' && state.position ? '거리순' : '내 주변';
   for (const id of ['nearby-search', 'map-locate', 'map-locate-direct']) {
     const button = $(id);
     button.setAttribute('aria-busy', String(locating));
@@ -302,7 +305,7 @@ function renderLocationNote() {
     ? `<button type="button" data-region-list="${escapeHTML(localRegion)}">내 지역 ${escapeHTML(localRegion)} 전체 보기</button>` : '';
   const regionButtons = mapView && state.region === 'all' ? regions.map(region =>
     `<button type="button" data-region-list="${escapeHTML(region)}">${escapeHTML(region)} 미표시 ${counts.get(region)}개</button>`).join('') : '';
-  note.innerHTML = `${missing.length ? (mapView ? `<span>지도 위치 확인 전 ${missing.length}개는 목록에서 확인할 수 있어요.</span>` : `<span>거리 미확인 ${missing.length}개도 함께 표시해요.</span>`) : ''}<div class="location-shortcuts">${mapView && missing.length ? '<button type="button" data-action="show-event-list">전체 목록 보기</button>' : ''}${localButton}${regionButtons}</div>`;
+  note.innerHTML = `${missing.length ? (mapView ? `<span>지도 위치 확인 전 ${missing.length}개는 목록에서 확인할 수 있어요.</span>` : `<span>거리 미확인 ${missing.length}개도 함께 표시해요.</span>`) : ''}<div class="location-shortcuts">${mapView && missing.length && !narrowScreen?.matches ? '<button type="button" data-action="show-event-list">전체 목록 보기</button>' : ''}${localButton}${regionButtons}</div>`;
 }
 function compactDateRange(event) {
   if (isDateUndecided(event)) return event.dateNote;
@@ -357,8 +360,25 @@ function renderSearchMatch() {
   if (!list.hidden) list.textContent = `전체 ${filteredEvents.length}건 목록 보기`;
 }
 function renderList() {
+  const list = $('event-list');
+  const panelCovered = state.view === 'map' && $('map-panel').classList.contains('is-expanded');
+  const mapOnly = state.view === 'map' && narrowScreen?.matches && filteredEvents.length > 0;
+  const pageCount = Math.ceil(filteredEvents.length / eventsPerPage);
+  listPage = Math.max(0, Math.min(listPage, pageCount - 1));
+  $('list-pages').hidden = panelCovered || mapOnly || pageCount <= 1;
+  $('map-list-link').hidden = panelCovered || !mapOnly;
+  list.hidden = Boolean(panelCovered || mapOnly);
+  if (list.hidden) {
+    list.replaceChildren();
+    if (mapOnly) $('map-list-link').textContent = `전체 ${filteredEvents.length}개 목록 보기`;
+    return;
+  }
   if (filteredEvents.length) {
-    $('event-list').innerHTML = filteredEvents.map(cardMarkup).join('');
+    const start = listPage * eventsPerPage;
+    list.innerHTML = filteredEvents.slice(start, start + eventsPerPage).map(cardMarkup).join('');
+    $('prev-page').disabled = listPage === 0;
+    $('next-page').disabled = listPage + 1 >= pageCount;
+    $('list-page-number').textContent = `${listPage + 1} / ${pageCount}`;
     return;
   }
   const archive = state.period !== 'undecided' && state.region === 'all' && (state.category === 'campus' || /대학|캠퍼스|학교/.test(state.query)) && events.some(event => event.category === 'campus' && hasEventDates(event) && event.end < today);
@@ -521,7 +541,6 @@ async function shareEvent(id) {
 }
 function resetFilters() {
   if (cancelLocationRequest) cancelLocationRequest(false);
-  locationFailed = false;
   setLocationFeedback('');
   updateState({ query: '', category: 'all', region: 'all', period: 'upcoming', from: '', to: '', selectedDate: '', savedOnly: false, sort: 'distance', scale: 'all', month: today.slice(0, 7) }, { fit: true });
   if (!state.position) void locateOnEntry();
@@ -556,7 +575,6 @@ function bindInteractions() {
   $('region').addEventListener('change', () => {
     const region = $('region').value;
     if (cancelLocationRequest) cancelLocationRequest(false);
-    locationFailed = false;
     setLocationFeedback('');
     updateState({ region, selectedDate: '' }, { fit: true });
     if (state.sort === 'distance' && !state.position) void locateOnEntry();
@@ -570,7 +588,6 @@ function bindInteractions() {
       return;
     }
     if (cancelLocationRequest) cancelLocationRequest(false);
-    locationFailed = false;
     setLocationFeedback('');
     updateState({ sort, ...(sort.startsWith('scale_') ? { category: 'festival' } : {}) }, { fit: sort.startsWith('scale_') });
   });
@@ -603,14 +620,12 @@ function bindInteractions() {
   $('nearby-search').addEventListener('click', () => {
     if (cancelLocationRequest) { cancelLocationRequest(); return; }
     if (state.sort === 'distance' && state.position) {
-      locationFailed = false;
       setLocationFeedback('');
       updateState({ sort: 'date' });
     } else locateUser({ sortByDistance: true, allRegions: true });
   });
   $('location-region').addEventListener('click', () => {
     if (cancelLocationRequest) cancelLocationRequest(false);
-    locationFailed = false;
     setLocationFeedback('');
     const region = $('region');
     region.focus({ preventScroll: true });
@@ -664,15 +679,26 @@ function bindInteractions() {
   $('event-dialog').addEventListener('click', event => { if (event.target === $('event-dialog')) closeEvent(); });
   $('about-dialog').addEventListener('cancel', event => { event.preventDefault(); closeAbout(); });
   $('about-dialog').addEventListener('click', event => { if (event.target === $('about-dialog')) closeAbout(); });
+  function changePage(step) {
+    listPage += step;
+    renderList();
+    $('event-list').scrollTop = 0;
+    $('event-list').querySelector('[data-open-event]')?.focus();
+  }
+  $('prev-page').addEventListener('click', () => changePage(-1));
+  $('next-page').addEventListener('click', () => changePage(1));
+  narrowScreen?.addEventListener('change', () => {
+    if (hasLoadedData) { renderLocationNote(); renderList(); }
+  });
   window.addEventListener('storage', event => {
     if (event.key === SAVE_KEY) { saved = readSaved(); render(); if (currentEventId) renderDetail(eventById.get(currentEventId)); }
   });
   window.addEventListener('popstate', () => {
     if (cancelLocationRequest) cancelLocationRequest(false);
-    locationFailed = false;
     setLocationFeedback('');
     restoringRoute = true;
     state = readRoute();
+    listPage = 0;
     syncControls(); render();
     const id = new URLSearchParams(location.search).get('event');
     if (id && eventById.has(id)) openEvent(id, { fromRoute: true }); else closeEvent({ fromRoute: true });
@@ -686,7 +712,22 @@ function bindInteractions() {
     if (today !== todayKST()) { today = todayKST(); render(); }
     if (!loading && (!hasLoadedData || Date.now() - lastLoadedAt >= DATA_REFRESH_MS)) void loadEvents();
   });
-  window.addEventListener('pagehide', () => { locationEntryRequest++; if (cancelLocationRequest) cancelLocationRequest(false); clearTimeout(locationExpiryTimer); });
+  let resumeSharedLocation = false;
+  window.OjjudaOutingPosition?.subscribe((point, reason) => {
+    if (reason === 'account') { locationEntryRequest++; cancelLocationRequest?.(false); }
+    if (!point) { if (state.position) { resumeSharedLocation = true; clearPosition(); } return; }
+    if (resumeSharedLocation && !state.position && !locating && state.sort === 'distance' && !document.hidden) {
+      resumeSharedLocation = false; void locateOnEntry(); return;
+    }
+    if (!state.position || document.hidden || state.sort !== 'distance' || !hasRecentPosition(point)) return;
+    if (point.lat < 30.5 || point.lat > 41 || point.lng < 121 || point.lng > 135.5) { clearPosition(); return; }
+    const moved = state.position.lat !== point.lat || state.position.lng !== point.lng;
+    state.position = { ...point, region:moved ? regionAtPosition(point.lat, point.lng) : state.position.region };
+    clearTimeout(locationExpiryTimer);
+    locationExpiryTimer = setTimeout(() => clearPosition('위치를 다시 확인해 주세요.'), Math.max(1, LOCATION_MAX_AGE_MS - (Date.now() - point.checkedAt)));
+    if (moved) { locationMarker?.setLatLng?.([point.lat,point.lng]); render(); }
+  });
+  window.addEventListener('pagehide', () => { locationEntryRequest++; if (cancelLocationRequest) cancelLocationRequest(false); if (state.position) clearPosition(); clearTimeout(locationExpiryTimer); });
   window.addEventListener('pageshow', event => {
     if (!event.persisted) return;
     if (state.position && !hasRecentPosition(state.position)) clearPosition('위치 정보가 오래되었어요. 다시 위치를 확인해 주세요.');
@@ -810,6 +851,7 @@ function toggleMapExpansion() {
   document.body.classList.toggle('map-is-expanded', expanded);
   $('map-expand').setAttribute('aria-pressed', String(expanded));
   $('map-expand').setAttribute('aria-label', expanded ? '지도 작게 보기' : '지도 크게 보기');
+  if (hasLoadedData) renderList();
   $('map-expand-label').textContent = expanded ? '지도 작게 보기' : '지도 크게 보기';
   $('map-expand').querySelector('.icon').innerHTML = svg(expanded ? 'close' : 'expand');
   if (map) requestAnimationFrame(() => map.invalidateSize({ pan: false }));
@@ -952,6 +994,7 @@ function clearPosition(message) {
   syncControls(); render();
   if (message) setLocationFeedback(message, { fallback: true });
 }
+let directLocationRequest = false;
 async function readLocationPermission() {
   if (locationPermission) return locationPermission.state;
   if (!navigator.permissions?.query) return '';
@@ -961,8 +1004,9 @@ async function readLocationPermission() {
       locationPermission = permission;
       permission.addEventListener?.('change', () => {
         if (permission.state === 'granted') return;
+        const show = directLocationRequest;
         if (cancelLocationRequest) cancelLocationRequest(false);
-        clearPosition('위치 권한이 꺼져 있어요. 권한을 허용하거나 지역을 선택해 주세요.');
+        clearPosition();setLocationFeedback(show ? '위치 권한이 꺼져 있어요.' : '', {fallback:show});
       });
     }
     return permission.state;
@@ -973,24 +1017,22 @@ async function locateOnEntry() {
   const request = ++locationEntryRequest;
   const permission = await readLocationPermission();
   if (request !== locationEntryRequest || state.sort !== 'distance' || locating) return;
-  if (permission === 'denied') {
-    clearPosition('위치 사용이 꺼져 있어요. 지역을 선택하거나 위치 권한을 허용해 주세요.');
-    return;
+  if (permission !== 'granted' && (!window.OjjudaOutingPosition?.hasContext() || permission === 'denied')) {
+    if (state.position) clearPosition();
+    setLocationFeedback(''); return;
   }
-  locateUser({ sortByDistance: true });
+  locateUser({ sortByDistance: true, interactive: false });
 }
-function locateUser({ sortByDistance = false, allRegions = false } = {}) {
+function locateUser({ sortByDistance = false, allRegions = false, interactive = true } = {}) {
   if (cancelLocationRequest) { cancelLocationRequest(); return; }
   void readLocationPermission();
   function fail(message) {
-    locationFailed = true;
     // Do not present an expired or unconfirmed location as the current one.
     if (state.position && !hasRecentPosition(state.position)) clearPosition();
     syncControls();
     render();
     writeRoute();
-    setLocationFeedback(message, { fallback: true });
-    toast(message);
+    setLocationFeedback(interactive ? message : '', { fallback: interactive });
   }
   function applyPosition({ lat, lng, checkedAt, accuracy }) {
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 30.5 || lat > 41 || lng < 121 || lng > 135.5 || !hasRecentPosition({ checkedAt })) {
@@ -999,7 +1041,6 @@ function locateUser({ sortByDistance = false, allRegions = false } = {}) {
     }
     let region = '';
     try { region = regionAtPosition(lat, lng); } catch { /* Region lookup is optional for distance sorting. */ }
-    locationFailed = false;
     state.position = { lat, lng, checkedAt, region, accuracy };
     clearTimeout(locationExpiryTimer);
     locationExpiryTimer = setTimeout(() => clearPosition('위치 정보를 확인한 지 5분이 지났어요. 내 주변 찾기로 다시 확인해 주세요.'), Math.max(1, LOCATION_MAX_AGE_MS - (Date.now() - checkedAt)));
@@ -1017,12 +1058,13 @@ function locateUser({ sortByDistance = false, allRegions = false } = {}) {
         }
       } catch { /* A map rendering error must not prevent the results list from being usable. */ }
     }
-    const message = sortByDistance ? '위치 확인 완료 · 확인된 행사부터 가까운 순으로 정렬했어요.' : '지도에 사용할 내 위치를 확인했어요.';
-    setLocationFeedback(message, { results: sortByDistance && state.view !== 'list' });
-    toast(message);
+    setLocationFeedback('');
   }
   // Only reuse a recent position from this open page; do not store or send it.
-  if (hasRecentPosition(state.position) && locationPermission?.state !== 'denied') {
+  const shared = window.OjjudaOutingPosition;
+  const managed = shared?.hasContext();
+  if (locationPermission?.state === 'denied') { if (state.position) clearPosition(); fail('위치 권한이 꺼져 있어요.'); return; }
+  if (!managed && hasRecentPosition(state.position) && locationPermission?.state !== 'denied') {
     applyPosition(state.position);
     return;
   }
@@ -1030,16 +1072,14 @@ function locateUser({ sortByDistance = false, allRegions = false } = {}) {
   // instead of starting a second request. The position stays in this page's memory.
   let prepared = null;
   try {
-    if (window.parent !== window && window.parent.location.origin === location.origin) {
+    if (!managed && window.parent !== window && window.parent.location.origin === location.origin) {
       prepared = window.parent.OjjudaFestivalLocation?.readPreparedPosition?.() || null;
     }
   } catch { /* The independent page or another origin has no access to a prepared fix. */ }
-  if (!prepared && !navigator.geolocation) { fail('이 앱에서는 위치를 사용할 수 없어요. 브라우저에서 열거나 지역을 선택해 주세요.'); return; }
-  locating = true;
-  locationFailed = false;
-  setLocationFeedback('현재 위치를 확인하고 있어요. 위치 권한 안내가 나오면 허용해 주세요.');
+  if (!managed && !prepared && !navigator.geolocation) { fail('이 앱에서는 위치를 사용할 수 없어요. 브라우저에서 열거나 지역을 선택해 주세요.'); return; }
+  locating = true; directLocationRequest = interactive;
+  setLocationFeedback('');
   syncControls();
-  toast('현재 위치를 확인하고 있어요.');
   let settled = false;
   let feedbackTimer, permissionTimer;
   function finish(position, message, cancelled = false, announce = true) {
@@ -1048,12 +1088,11 @@ function locateUser({ sortByDistance = false, allRegions = false } = {}) {
     clearTimeout(feedbackTimer);
     clearTimeout(permissionTimer);
     cancelLocationRequest = null;
-    locating = false;
+    locating = false; directLocationRequest = false;
     syncControls();
     if (cancelled) {
       if (announce) {
-        setLocationFeedback('위치 확인을 취소했어요. 다시 누르거나 지역을 선택해 주세요.', { fallback: true });
-        toast('위치 확인을 취소했어요.');
+        setLocationFeedback('위치 확인을 취소했어요.');
       }
       return;
     }
@@ -1065,9 +1104,9 @@ function locateUser({ sortByDistance = false, allRegions = false } = {}) {
   // 4 seconds is a progress hint, not a deadline: the browser may still be asking for permission.
   cancelLocationRequest = (announce = true) => finish(null, '', true, announce);
   feedbackTimer = setTimeout(() => {
-    if (!settled) setLocationFeedback('위치 확인 중이에요. 위치 권한을 허용하거나 다시 눌러 취소할 수 있어요.', { fallback: true });
+    if (!settled && interactive) setLocationFeedback('위치 확인 중이에요.');
   }, LOCATION_FEEDBACK_MS);
-  permissionTimer = setTimeout(() => finish(null, '위치 응답이 없어요. 휴대폰 위치 설정과 앱 위치 권한을 확인한 뒤 다시 눌러 주세요.'), LOCATION_PERMISSION_LIMIT_MS);
+  permissionTimer = setTimeout(() => finish(null, '위치 확인 시간이 초과됐어요. 다시 시도해 주세요.'), LOCATION_PERMISSION_LIMIT_MS);
   function requestDevicePosition() {
     if (settled) return;
     try {
@@ -1076,7 +1115,7 @@ function locateUser({ sortByDistance = false, allRegions = false } = {}) {
         error => {
           if (settled) return;
           if (error?.code === 1) clearPosition();
-          finish(null, error?.code === 1 ? '위치 권한이 꺼져 있어요. 휴대폰 설정에서 앱 또는 브라우저 위치 권한을 허용해 주세요.' : error?.code === 3 ? '위치 확인 시간이 길어졌어요. 다시 누르거나 지역을 선택해 주세요.' : '현재 위치를 받지 못했어요. 휴대폰 위치 기능을 확인해 주세요.');
+          finish(null, error?.code === 1 ? '위치 권한이 꺼져 있어요.' : error?.code === 3 ? '위치 확인 시간이 초과됐어요. 다시 시도해 주세요.' : '현재 위치를 받지 못했어요. 다시 시도해 주세요.');
         },
         { enableHighAccuracy: false, timeout: LOCATION_TIMEOUT_MS, maximumAge: LOCATION_MAX_AGE_MS }
       );
@@ -1084,7 +1123,18 @@ function locateUser({ sortByDistance = false, allRegions = false } = {}) {
       finish(null, '현재 위치를 사용할 수 없어요. 브라우저에서 열거나 지역을 선택해 주세요.');
     }
   }
-  if (prepared) {
+  if (managed) {
+    shared.read({interactive}).then(position => {
+      if (settled) return;
+      if (position) finish(position);
+      else if (interactive || locationPermission?.state === 'granted') requestDevicePosition();
+      else finish(null, shared.message({code:'prompt'}));
+    }, error => {
+      if (settled) return;
+      if (state.position && ['disabled','denied'].includes(error?.code)) clearPosition();
+      finish(null, shared.message(error));
+    });
+  } else if (prepared) {
     Promise.resolve(prepared).then(position => {
       if (settled) return;
       const age = Date.now() - position?.capturedAt;
@@ -1097,6 +1147,9 @@ function locateUser({ sortByDistance = false, allRegions = false } = {}) {
   } else requestDevicePosition();
 }
 function renderDataError() {
+  $('event-list').hidden = false;
+  $('map-list-link').hidden = true;
+  $('list-pages').hidden = true;
   $('event-list').innerHTML = '<div class="empty-state"><span class="empty-symbol">' + icon('info') + '</span><h3>일정을 불러오지 못했어요</h3><p>인터넷 연결을 확인하고 다시 시도해 주세요.</p><button data-action="retry-load">다시 불러오기</button></div>';
   $('result-count').textContent = '—';
   $('map-coverage').hidden = true;
