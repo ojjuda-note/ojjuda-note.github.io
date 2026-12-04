@@ -84,6 +84,10 @@ for(const [model,profile] of Object.entries(TANK_MODELS)){
  const hit=createEngine(guard);hit.begin({...shot,weapon:0});
  const v=hit.view(),target=v.tanks[0];Object.assign(v.shots[0],{x:target.x,y:target.y-6*v.TS,vx:0,vy:0});hit.step();
  assert.equal(target.shield,0);assert.equal(target.hp,94,'12 points absorb the armored 18-point hit');
+ const weak=createEngine(guard);weak.begin({...shot,weapon:0});
+ const wv=weak.view(),covered=wv.tanks[0],pellet=wv.shots[0];
+ Object.assign(pellet,{x:covered.x,y:covered.y-6*wv.TS-13*wv.TS-2,vx:1,vy:0,deviation:null,w:{...pellet.w,dmg:4}});
+ weak.step();assert.equal(covered.hp,100);assert.equal(covered.shield,0,'a weak grazing shot uses the whole barrier');
  const expire=createEngine(guard);for(let i=0;i<3&&expire.view().turn!==0;i++)expire.skip();
  assert.equal(expire.view().tanks[0].shield,undefined);
  const expected={needle:'집중탄',bastion:'방벽탄',thunder:'파쇄탄'};
@@ -403,10 +407,34 @@ for(const direction of [-1,1]){
   const shot=e.view().shots[0],center=t.y-6*e.view().TS;
   Object.assign(shot,{x:t.x-(defense==='deflect'?45:6),y:center,vx:6,vy:1,deviation:null});
   e.step();
-  if(defense==='deflect'){assert.ok(shot.vx>0&&shot.vy<0);assert.equal(t.hp,100);}
+  if(defense==='deflect'){assert.ok(shot.vx>0&&shot.vy>0&&shot.bend,'the incoming tangent is retained at first contact');assert.equal(t.hp,100);}
   if(defense==='reflect'){assert.ok(shot.vx<0&&shot.vy<0);assert.equal(t.hp,100);}
   if(defense==='cushion')assert.equal(t.hp,85,'one incoming 30-damage hit is halved');
   assert.equal(t.defense,undefined);assert.deepEqual(t.usedDefense,[defense]);
+ }
+ // A near-tangent path hits the painted rim before the shell reaches the hull.
+ for(const side of [-1,1]){
+  const e=createEngine(sample),guard=e.view().tanks[1],scale=e.view().TS;
+  guard.defense='reflect';e.begin(cmd);const s=e.view().shots[0];
+  Object.assign(s,{x:guard.x-side*2,y:guard.y-6*scale-16*scale-2,vx:side*5,vy:0,deviation:null});
+  e.step();assert.equal(guard.defense,undefined);assert.ok(s.vx*side<0);
+ }
+ for(const incoming of [-6,6]){
+  const e=createEngine(sample),guard=e.view().tanks[1],scale=e.view().TS;
+  guard.defense='deflect';e.begin(cmd);const s=e.view().shots[0],side=Math.sign(incoming);
+  Object.assign(s,{x:guard.x-side*38*scale,y:guard.y-6*scale-3,vx:incoming,vy:1,deviation:null});
+  const headings=[Math.atan2(s.vy,side*s.vx)];
+  e.step();assert.ok(s.bend);assert.equal(guard.defense,undefined);
+  while(s.bend&&headings.length<90){headings.push(Math.atan2(s.vy,side*s.vx));e.step();}
+  assert.ok(headings.length>6&&headings.length<90);assert.ok(s.vy<0&&side*s.vx>0);
+  assert.ok(headings.slice(1).every((a,i)=>Math.abs(a-headings[i])<.2),'no single frame makes a sharp corner');
+  assert.ok(s.trail.length>=2*headings.length);assert.equal(guard.hp,100);
+ }
+ {
+  const e=createEngine(sample),guard=e.view().tanks[1],scale=e.view().TS;
+  guard.defense='reflect';e.begin(cmd);const s=e.view().shots[0];
+  Object.assign(s,{x:guard.x,y:guard.y-6*scale-16*scale-6,vx:4,vy:0,deviation:null});
+  e.step();assert.equal(guard.defense,'reflect','a shell clearly outside the ring does not use it');
  }
  // A reflected shell can immediately hit its original shooter with the original shell power.
  {

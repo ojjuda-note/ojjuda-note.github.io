@@ -424,6 +424,32 @@ const wait=async fn=>{for(let i=0;i<600;i++){if(await fn())return;await new Prom
    ui.TankOnline.tick();assert.equal(ui.eval('tankRenderEngine.view().frame'),1);
   }
   assert.equal(firing.TankOnline.balance(),95);assert.equal(chargeObserverUI.TankOnline.balance(),100);
+  const shieldShooter=ids[4],shieldOwner=ids[6];
+  let shieldRoom=(await f.create(shieldShooter,2)).room;
+  shieldRoom=(await f.join(shieldOwner,shieldRoom)).room;
+  shieldRoom=(await f.start(shieldShooter,shieldRoom)).room;
+  const flat=shieldRoom.game;flat.terrain.fill(150);flat.wind=0;
+  flat.tanks.forEach((t,i)=>Object.assign(t,{x:300+150*i,y:300}));
+  Object.assign(flat.tanks[1],{defense:'deflect',usedDefense:['deflect']});
+  await f.db.query('update ojjuda_tank_internal.rooms set state=$2::jsonb where id=$1',[shieldRoom.id,JSON.stringify(flat)]);
+  const attackerUI=await client(shieldShooter,true),defenderUI=await client(shieldOwner,true);
+  await wait(()=>attackerUI.TankOnline.canAim());attackerUI.TankOnline.tick();
+  attackerUI.eval('setAngle(0);setPower(85)');get(attackerUI,'fire').click();
+  await wait(()=>attackerUI.eval('state')==='fly');
+  defenderUI.dispatchEvent(new defenderUI.Event('online'));await wait(()=>defenderUI.eval('state')==='fly');
+  const curves=[];
+  for(const ui of [attackerUI,defenderUI]){
+   const drawsRing=()=>{ui.canvasEllipses.length=0;ui.eval('drawTank(tanks[1],1)');return ui.canvasEllipses.some(args=>args[2]===38&&args[3]===38);};
+   assert.ok(drawsRing());
+   for(let i=0;i<140&&ui.eval('tanks[1].defense');i++)ui.TankOnline.tick();
+   assert.equal(drawsRing(),false);assert.ok(ui.eval('shots[0]?.bend'));
+   for(let i=0;i<15;i++)ui.TankOnline.tick();
+   curves.push(ui.eval('JSON.stringify(shots[0].trail)'));
+  }
+  assert.equal(curves[0],curves[1],'both screens trace the same curved path');
+  const settled=(await f.call(shieldOwner,{action:'read',room_id:shieldRoom.id})).room;
+  assert.equal(settled.game.tanks[1].defense,undefined);
+  assert.deepEqual(settled.game.tanks[1].usedDefense,['deflect']);
   // A resumed legacy selection falls back without spending any coins.
   const returning=ids[7];
   let previous=(await f.call(returning,{action:'create',request_id:require('node:crypto').randomUUID(),options:{mode:'local',capacity:2,title:'이어하기'}})).room;
