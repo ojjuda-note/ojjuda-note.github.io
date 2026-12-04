@@ -353,7 +353,7 @@
     const shown = el('span', 'result-shown sr-only', '현재 ' + state.renderedCount + '곳 표시');
     shown.hidden = state.view !== 'list';
     $('result-count').dataset.total = String(total);
-    $('result-count').replaceChildren(document.createTextNode((state.savedOnly ? '저장한 맛집' : (state.region || '전국') + ' 인증맛집') + ' '), el('strong', '', total.toLocaleString('ko-KR')), shown);
+    $('result-count').replaceChildren(document.createTextNode((state.savedOnly ? '저장한 맛집' : (state.region || '전국') + ' 인증맛집') + ' '), el('strong', 'outing-result-total', total.toLocaleString('ko-KR')), shown);
     const coverage = $('result-coverage');
     coverage.hidden = state.view !== 'map';
     if (!coverage.hidden) window.OjjudaOutingPins.coverage(coverage, mapped, total, () => $('show-list').click());
