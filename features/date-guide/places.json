@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-05",
-  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 871곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
+  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 874곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -55877,6 +55877,122 @@
           "sourceCheckedAt": "2026-12-04"
         }
       ]
+    },
+    {
+      "id": "date-arcade-funcity-coexmall",
+      "name": "펀시티 스타필드 코엑스몰점",
+      "category": "unique",
+      "region": "서울",
+      "city": "강남구",
+      "address": "서울특별시 강남구 영동대로 513 스타필드 코엑스몰 지하 2층",
+      "lat": 37.51159,
+      "lng": 127.059489,
+      "summary": "지하 2층 오락실에서 둘이 아케이드 게임을 즐길 수 있어요.",
+      "tags": [
+        "오락실",
+        "아케이드게임"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "지도는 스타필드 건물 위치를 표시해요. 매장은 지하 2층에 있어요.",
+      "parkingNote": "",
+      "scheduleNote": "10:30~22:00",
+      "website": "https://www.starfield.co.kr/coexmall/tenant/tenantDetail/TN201807161729488550.do",
+      "sourceUrl": "https://www.starfield.co.kr/coexmall/tenant/tenantDetail/TN201807161729488550.do",
+      "sourceName": "스타필드 공식 매장 안내",
+      "sourceCheckedAt": "2026-12-05",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://www.starfield.co.kr/coexmall/about/directions.do",
+        "method": "official-map",
+        "checkedAt": "2026-12-05",
+        "note": "건물 대표 위치. 오시는 길의 GeoCoordinates."
+      },
+      "verificationSources": [
+        "https://www.starfield.co.kr/coexmall/tenant/tenantDetail/TN201807161729488550.do",
+        "https://www.starfield.co.kr/coexmall/about/directions.do"
+      ]
+    },
+    {
+      "id": "date-arcade-funcity-goyang",
+      "name": "펀시티 스타필드 고양점",
+      "category": "unique",
+      "region": "경기",
+      "city": "고양시 덕양구",
+      "address": "경기도 고양시 덕양구 고양대로 1955 스타필드 고양 2층",
+      "lat": 37.64700780714769,
+      "lng": 126.89473870252122,
+      "summary": "농구 게임으로 점수 대결을 하거나 공을 던지는 카니발 게임을 함께 즐길 수 있어요.",
+      "tags": [
+        "오락실",
+        "아케이드게임"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "지도는 스타필드 건물 위치를 표시해요. 매장은 2층에 있어요.",
+      "parkingNote": "",
+      "scheduleNote": "10:00~22:00",
+      "website": "https://www.starfield.co.kr/goyang/tenant/tenantDetail/TN201707171919498154.do",
+      "sourceUrl": "https://www.starfield.co.kr/goyang/entertainment/funCity.do",
+      "sourceName": "스타필드 공식 매장 안내",
+      "sourceCheckedAt": "2026-12-05",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://www.starfield.co.kr/goyang/about/directions.do",
+        "method": "official-map",
+        "checkedAt": "2026-12-05",
+        "note": "건물 대표 위치. 오시는 길의 지도 마커."
+      },
+      "verificationSources": [
+        "https://www.starfield.co.kr/goyang/entertainment/funCity.do",
+        "https://www.starfield.co.kr/goyang/tenant/tenantDetail/TN201707171919498154.do",
+        "https://www.starfield.co.kr/goyang/about/directions.do"
+      ],
+      "photoPageUrl": "https://www.starfield.co.kr/goyang/entertainment/funCity.do"
+    },
+    {
+      "id": "date-arcade-funcity-suwon",
+      "name": "펀시티 스타필드 수원점",
+      "category": "unique",
+      "region": "경기",
+      "city": "수원시 장안구",
+      "address": "경기도 수원시 장안구 수성로 175 스타필드 수원 5층",
+      "lat": 37.2874554100448,
+      "lng": 126.99151933193208,
+      "summary": "실내 오락실에서 농구 게임을 즐기고, 세 개 레인이 있는 볼링장에서 한 게임 칠 수 있어요.",
+      "tags": [
+        "오락실",
+        "아케이드게임",
+        "볼링"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "지도는 스타필드 건물 위치를 표시해요. 매장은 5층에 있어요.",
+      "parkingNote": "",
+      "scheduleNote": "10:00~22:00",
+      "website": "https://www.starfield.co.kr/suwon/tenant/tenantDetail/TN202401141557477827.do",
+      "sourceUrl": "https://www.starfield.co.kr/suwon/entertainment/funCity.do",
+      "sourceName": "스타필드 공식 매장 안내",
+      "sourceCheckedAt": "2026-12-05",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://www.starfield.co.kr/suwon/about/directions.do",
+        "method": "official-map",
+        "checkedAt": "2026-12-05",
+        "note": "건물 대표 위치. 오시는 길의 지도 마커."
+      },
+      "verificationSources": [
+        "https://www.starfield.co.kr/suwon/entertainment/funCity.do",
+        "https://www.starfield.co.kr/suwon/tenant/tenantDetail/TN202401141557477827.do",
+        "https://www.starfield.co.kr/suwon/about/directions.do"
+      ],
+      "photoPageUrl": "https://www.starfield.co.kr/suwon/entertainment/funCity.do"
     }
   ]
 }

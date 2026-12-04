@@ -211,7 +211,7 @@
   }
   function activitiesMarkup() {
     const fields=model.ACTIVITY_OPTIONS.map(({id,title})=>'<label>'+h(title)+'<select name="activity-'+h(id)+'"><option value="any">상관없어요</option><option value="like"'+(options.likes.includes(id)?' selected':'')+'>좋아요</option><option value="avoid"'+(options.avoids.includes(id)?' selected':'')+'>피하고 싶어요</option></select></label>');
-    return '<details class="dc-details dc-activities"><summary>어떤 활동을 좋아하세요? <small id="dooriDateActivitySummary">'+h(activitySummary())+'</small></summary><div class="dc-form-grid">'+fields.join('')+'</div></details>';
+    return '<details class="dc-details dc-activities" id="date-activities"><summary>좋아하거나 피하고 싶은 활동 <small id="dooriDateActivitySummary">'+h(activitySummary())+'</small></summary><div class="dc-form-grid">'+fields.join('')+'</div></details>';
   }
   function readForm() {
     const form = page.querySelector('#dooriDateForm');
@@ -450,8 +450,22 @@
     const stamp = JSON.stringify(scope);
     if (!force && screenStamp===stamp && page.querySelector('#dooriDateForm')) return;
     screenStamp=stamp;
+    const checklist=page.querySelector('#date-activities');
+    const openFromLink=location.hash==='#date-activities' && entryParams.get('view')==='date';
+    const keepOpen=openFromLink || checklist?.open;
+    const previousFocus=checklist?.contains(document.activeElement) ? document.activeElement : null;
     disposeMap(); page.className='page dc-page';
     page.innerHTML='<ojjuda-outings current="auto" in-doori></ojjuda-outings>'+renderForm()+resultMarkup();
+    if(keepOpen){
+      const activities=page.querySelector('#date-activities');
+      activities.open=true;
+      const control=page.querySelector('#dooriDateForm').elements.namedItem(previousFocus?.name||'');
+      if(openFromLink){
+        history.replaceState(history.state,'',location.pathname+location.search);
+        activities.querySelector('summary').focus();
+        activities.scrollIntoView({block:'start'});
+      } else if(previousFocus) (control||activities.querySelector('summary')).focus({preventScroll:true});
+    }
     bindForm(); void mountMap();
   }
   async function mountMap() {

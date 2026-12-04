@@ -512,6 +512,27 @@ test('rapid calendar export creates one file and can be repeated deliberately',a
   } finally { h.close(); }
 });
 
+test('the date directory opens the activity checklist and keeps the selection while places load',async()=>{
+  const directory=fs.readFileSync(path.join(root,'date/index.html'),'utf8');
+  const href=JSDOM.fragment(directory).querySelector('a[href$="#date-activities"]').getAttribute('href');
+  const gate=deferred(),h=await harness({url:new URL(href,'https://ojjuda.kr').href,dataGate:gate});
+  try{
+    assert.equal(h.$('#date-activities').open,true);
+    h.$('[name="activity-arcade"]').focus();
+    h.set('activity-arcade','like');
+    h.set('activity-skiing','avoid');
+    const original=h.$('#date-activities');
+    gate.resolve();
+    await waitFor(()=>h.$('#date-activities')!==original,'catalog update');
+    assert.equal(h.$('#date-activities').open,true);
+    assert.equal(h.w.document.activeElement.name,'activity-arcade');
+    assert.equal(h.$('[name="activity-arcade"]').value,'like');
+    assert.equal(h.$('[name="activity-skiing"]').value,'avoid');
+    assert.equal(h.w.location.hash,'');
+    h.assertNoErrors();
+  }finally{gate.resolve();h.close();}
+});
+
 test('direct planner entry returns to a reloadable home URL and keeps unrelated parameters',async()=>{
   const h=await harness({url:'https://ojjuda.kr/doori/?view=date&dateSpot=example&other=keep#date'});
   try{
