@@ -9,8 +9,8 @@
   <meta property="og:title" content="오쭈다 데이트코스">
   <link rel="canonical" href="https://ojjuda.kr/date/">
   <link rel="icon" href="/icon-192.png">
-  <link rel="stylesheet" href="/shared/brand/outing-map-pins.css?v=20261204-outing-map1">
-  <script src="/shared/brand/outing-map-pins.js?v=20261204-outing-map1" defer></script>
+  <link rel="stylesheet" href="/shared/brand/outing-map-pins.css?v=20261204-nearby25">
+  <script src="/shared/brand/outing-map-pins.js?v=20261204-nearby25" defer></script>
   <script src="/shared/brand/outing-map.js?v=20261204-outing-map1" defer></script>
   <script src="/shared/location/outing-position.js?v=20261204-outing-ui2" defer></script>
   <script src="/shared/brand/outing-data-sources.js?v=20261204-catalog1" defer></script>
@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="/features/date-guide/style.css?v=20261204-outing-map1">
   <script src="/features/date-guide/model.js?v=20261204-outing-map1" defer></script>
   <script src="/features/date-guide/location.js?v=20261204-outing-ui2" defer></script>
-  <script src="/features/date-guide/app.js?v=20261204-outing-map2" defer></script>
+  <script src="/features/date-guide/app.js?v=20261204-nearby25" defer></script>
   <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-outing-map2">
   <script src="/shared/brand/outing-search.js?v=20261204-outing-ui2" defer></script>
   <link rel="stylesheet" href="/shared/brand/outing-map.css?v=20261204-outing-map1">
@@ -40,7 +40,7 @@
     <form id="search-form" role="search" class="outing-search-form">
       <div class="outing-search-line">
         <label class="search-input"><span class="sr-only">장소, 지역, 분위기 검색</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><input id="query" type="search" placeholder="장소, 지역, 분위기 검색" maxlength="200" autocomplete="off"></label>
-        <button class="outing-near" id="nearby-search" type="button" aria-pressed="false" aria-describedby="location-feedback-text"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle><path d="M12 2v4m0 12v4M2 12h4m12 0h4"></path></svg><span id="nearby-label">내 주변</span></button>
+        <button class="outing-near" aria-label="내 주변 데이트코스 목록" title="내 주변 데이트코스 목록" id="nearby-search" type="button" aria-pressed="false" aria-describedby="location-feedback-text"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle><path d="M12 2v4m0 12v4M2 12h4m12 0h4"></path></svg><span id="nearby-label">내 주변</span></button>
         <button id="filter-toggle" class="outing-filter-button" type="button" aria-controls="filter-options" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7h8m4 0h6M3 17h3m4 0h11"/><circle cx="13" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span id="filter-label">필터</span></button>
       </div>
       <section id="filter-options" class="outing-filter-panel" aria-label="검색 필터" hidden>

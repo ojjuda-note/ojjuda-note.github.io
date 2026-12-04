@@ -104,9 +104,11 @@ test('nearby is the default for sports and festivals and an explicit date sort s
   const order = [...f.window.document.querySelectorAll('#event-list [data-event-card]')].map(node => node.dataset.eventCard);
   assert.deepEqual(order, ['daejeon-sport', 'seoul-festival', 'distant-festival']);
   assert.match(f.$('[data-event-card="daejeon-sport"] .card-distance').textContent, /내 위치에서 1\.1km/);
-  assert.equal(f.$('#nearby-search').getAttribute('aria-pressed'), 'true');
+  assert.equal(f.$('#nearby-search').getAttribute('aria-pressed'), 'false', 'passive sorting leaves nearby list as an explicit action');
   assert.match(f.$('#list-label').textContent, /직선거리/);
   assert.equal(f.query().has('sort'), false, 'coordinates are not stored in shareable URLs');
+  f.click('#nearby-search');
+  assert.equal(f.$('#nearby-search').getAttribute('aria-pressed'), 'true');
   f.click('#nearby-search');
   assert.equal(f.$('#sort').value, 'date');
   assert.equal(f.$('#nearby-search').getAttribute('aria-pressed'), 'false');
@@ -122,8 +124,71 @@ test('visible map location button keeps date sorting while nearby search remains
   assert.equal(f.$('#nearby-search').getAttribute('aria-pressed'), 'false');
   f.click('#nearby-search');
   assert.equal(f.$('#sort').value, 'distance', 'nearby search can reuse the acquired location');
+  assert.equal(f.$('#view-list').getAttribute('aria-pressed'), 'true');
+  assert.equal(f.locationCalls.length, 1);
+  f.click('#view-map');
   f.click('#map-locate-direct');
   assert.equal(f.$('#sort').value, 'distance', 'the location control remains available in distance order');
+});
+
+test('explicit nearby lists the closest 25 eligible events and keeps unknown locations in the ordinary list', async t => {
+  const local = Array.from({length:31}, (_, i) => ({
+    ...records[0], id:'near-' + i, title:'테스트 축제 ' + i, lat:37.5 + i * .004, lng:127
+  }));
+  const first = local[0];
+  const others = [
+    {...first, id:'unknown', lat:null, lng:null},
+    {...first, id:'other-region', region:'경기'},
+    {...first, id:'other-category', category:'sport'},
+    {...first, id:'past', start:'2026-10-01', end:'2026-10-03'}
+  ];
+  const f = await fixture(t, {query:'?region=서울&category=festival', compact:true,
+    eventRecords:[...others,...[...local].reverse()], permission:'granted', deferLocation:true});
+  f.click('#nearby-search');
+  assert.equal(f.locationCalls.length, 1, 'reuse the ongoing passive GPS measurement');
+  assert.equal(f.$('#view-map').getAttribute('aria-pressed'), 'true', 'stay on the map until a location succeeds');
+  f.locationCalls[0].success({coords:{latitude:37.5, longitude:127}});
+  assert.equal(f.query().get('view'), 'list');
+  assert.equal(f.query().get('region'), '서울');
+  assert.equal(f.query().get('category'), 'festival');
+  assert.equal(f.$('#result-count').textContent, '31');
+  assert.deepEqual(f.order(), local.slice(0,25).map(row=>row.id));
+  f.click('#next-page');
+  assert.deepEqual(f.order(), local.slice(25).map(row=>row.id));
+  const nearbyUrl = f.window.location.href;
+  f.click('#event-list [data-open-event]');
+  assert.equal(f.$('#event-dialog').open,true);
+  f.window.history.replaceState({},'',nearbyUrl);
+  f.window.dispatchEvent(new f.window.PopStateEvent('popstate'));
+  assert.equal(f.$('#event-dialog').open,false);
+  assert.deepEqual(f.order(),local.slice(25).map(row=>row.id),'Back restores the same nearby page');
+  assert.equal(f.$('#nearby-search').getAttribute('aria-pressed'),'true');
+  f.click('#nearby-search');
+  assert.deepEqual(f.order(), local.slice(0,25).map(row=>row.id), 'repeat from page two resets to closest 25');
+  assert.equal(f.locationCalls.length, 1);
+  f.click('#view-list');
+  f.click('#next-page');
+  assert.ok(f.order().includes('unknown'), 'ordinary lists keep all eligible records even without coordinates');
+});
+
+test('empty nearby results retain the filters and offer the ordinary list', async t => {
+  const f = await fixture(t, {query:'?sort=name&region=서울', geolocation:{latitude:37.5,longitude:127},
+    eventRecords:[{...records[0],lat:null,lng:null}]});
+  f.click('#nearby-search');
+  assert.equal(f.$('#result-count').textContent,'0');
+  assert.equal(f.order().length,0);
+  f.click('#event-list [data-view="list"]');
+  assert.equal(f.query().get('region'),'서울');
+  assert.deepEqual(f.ids(),['confirmed']);
+});
+
+test('late nearby position does not reopen the list after choosing the calendar', async t => {
+  const f = await fixture(t, {query:'?sort=date', deferLocation:true});
+  f.click('#nearby-search');
+  f.click('#view-calendar');
+  f.locationCalls[0].success({coords:{latitude:37.5,longitude:127}});
+  assert.equal(f.$('#view-calendar').getAttribute('aria-pressed'),'true');
+  assert.equal(f.$('#sort').value,'date');
 });
 
 test('automatic nearby keeps the chosen region and ignores a late result after another sort', async t => {
@@ -162,7 +227,8 @@ test('an authorized prepared home-screen position avoids a duplicate GPS request
     preparedPosition: { latitude: 37.5665, longitude: 126.978, accuracy: 30, capturedAt: Date.parse('2026-11-03T03:00:00Z') }
   });
   assert.equal(f.locationCalls.length, 0);
-  assert.equal(f.$('#nearby-search').getAttribute('aria-pressed'), 'true');
+  assert.equal(f.$('#nearby-search-label').textContent, '내 주변');
+  assert.equal(f.$('#view-map').getAttribute('aria-pressed'), 'true');
   assert.match(f.$('#list-label').textContent, /직선거리/);
   assert.equal(f.window.localStorage.length, 1, 'only the existing saved-place key is stored');
 });
@@ -392,13 +458,13 @@ test('mobile map keeps its full catalog searchable and pages results without hid
   assert.equal(f.$('#result-count').textContent,'61');
   assert.equal(f.order().length,0);
   f.click('#view-list');
-  assert.equal(f.order().length,24);
+  assert.equal(f.order().length,25);
   const firstPage=f.order();
   f.click('#next-page');
-  assert.equal(f.order().length,24);
+  assert.equal(f.order().length,25);
   assert.ok(f.order().every(id=>!firstPage.includes(id)));
   f.click('#next-page');
-  assert.equal(f.order().length,13);
+  assert.equal(f.order().length,11);
   assert.equal(f.$('#next-page').disabled,true);
   f.click('#view-map');
   assert.equal(f.order().length,0);

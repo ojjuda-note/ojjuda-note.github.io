@@ -5,11 +5,13 @@
 .outing-directory .outing-place-pin.is-approximate .outing-pin-face { border-style:dashed; }
 .outing-directory .outing-place-pin.is-selected .outing-pin-face,
 .outing-directory .outing-place-pin:focus-visible .outing-pin-face { outline:2px solid #25362c; outline-offset:1px; }
+.outing-directory .outing-map-viewport { container-type:size; }
 .outing-directory .outing-pin-popup .leaflet-popup-content-wrapper { border-radius:10px; }
-.outing-directory .outing-pin-popup .leaflet-popup-content { margin:15px 14px 12px; }
+.outing-directory .outing-pin-popup .leaflet-popup-content { margin:15px 14px 12px; max-width:calc(100cqw - 110px); }
+.outing-directory .outing-pin-popup .leaflet-popup-close-button { display:grid; place-items:center; width:44px; height:44px; }
 .outing-directory .outing-pin-choices { color:#25362c; font-family:system-ui,sans-serif; }
-.outing-directory .outing-pin-choices > strong { display:block; padding:0 16px 8px 0; font-size:14px; }
-.outing-directory .outing-pin-options { max-height:min(165px,29vh); overflow:auto; overscroll-behavior:contain; }
+.outing-directory .outing-pin-choices > strong { display:block; padding:0 32px 8px 0; font-size:14px; }
+.outing-directory .outing-pin-options { max-height:min(165px,29vh,max(44px,calc(100cqh - 275px))); overflow:auto; overscroll-behavior:contain; }
 .outing-directory .outing-pin-options button { box-sizing:border-box; display:grid; gap:2px; text-align:start; border:0; border-top:1px solid #dbdfd6; border-radius:0; width:100%; min-height:44px; padding:6px 3px; background:transparent; color:inherit; font:600 13px/1.4 system-ui,sans-serif; cursor:pointer; }
 .outing-directory .outing-pin-options small { font-weight:400; color:#536255; }
 .outing-directory .outing-pin-pages { display:flex; align-items:center; justify-content:space-between; margin-top:4px; border-top:1px solid #dbdfd6; font-size:12px; }

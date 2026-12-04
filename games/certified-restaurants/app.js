@@ -16,7 +16,7 @@
   const LOCATION_CHOICE_KEY = 'ojjuda-certified-restaurants-location-v1';
   const VIEW_KEY = 'ojjuda-certified-restaurants-view-v1';
   const LOCATION_MAX_AGE_MS = 300000;
-  const LIST_PAGE_SIZE = 24;
+  const LIST_PAGE_SIZE = 25;
   let listPage = 0, previousListFilters;
   const entryParams = new URLSearchParams(location.search);
   const embedded = entryParams.get('embedded') === '1' && window.parent !== window;
@@ -49,11 +49,12 @@
   const mobile = window.matchMedia('(max-width: 760px)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const initialSort = ['distance', 'name', 'recent', ...(memberRatings ? ['popular'] : [])].includes(entryParams.get('sort')) ? entryParams.get('sort') : '';
-  const state = { restaurants: [], certified: [], recommended: [], collections: [], visible: [], renderedCount: 0, category: '', guide: entryParams.get('guide') === 'broadcast' ? 'broadcast' : '', region: '', query: '', savedOnly: false, saved: new Set(), selected: '', position: null, view: 'map', sort: initialSort || 'distance', sortChosen: !!initialSort, sortBusy: false, sortError: false, loading: true, loadError: false };
+  const state = { restaurants: [], certified: [], recommended: [], collections: [], visible: [], renderedCount: 0, category: '', guide: entryParams.get('guide') === 'broadcast' ? 'broadcast' : '', region: '', query: '', savedOnly: false, saved: new Set(), selected: '', position: null, view: 'map', sort: initialSort || 'distance', sortBusy: false, sortError: false, loading: true, loadError: false };
   let map = null, backgroundLayer = null, placePins = null, userMarker = null, searchTimer = null, storageWarned = false, loadController = null, locationRequest = 0;
   let locationExpiryTimer = null, locationPermission = null;
+  let nearbyListPending = false, nearbyOnly = false;
   const mapControls = window.OjjudaOutingMap.controls({
-    canvas:$('map'), getMap:()=>map, locate:()=>requestLocation(true,true,true), retry:()=>map ? backgroundLayer.show(true) : ensureMap() && syncMap(true)
+    canvas:$('map'), getMap:()=>map, locate:()=>requestLocation({centerMap:true}), retry:()=>map ? backgroundLayer.show(true) : ensureMap() && syncMap(true)
   });
   const bookmarkSvg = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 3h10v14l-5-3-5 3V3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 
@@ -300,6 +301,7 @@
   function filteredRestaurants() {
     const words = searchKey(state.query).trim().split(/\s+/).filter(Boolean);
     const items = state.restaurants.filter(item => {
+      if (nearbyOnly && (!state.position || !hasCoordinates(item))) return false;
       if (state.category && item.category !== state.category) return false;
       if (state.region && item.region !== state.region) return false;
       if (state.savedOnly && !state.saved.has(item.id)) return false;
@@ -310,8 +312,9 @@
       return words.every(word => item.searchText.includes(word));
     });
     const popularityReady = state.sort === 'popular' && memberRatings && items.every(item => ratingCache.has(item.id));
+    const distances = state.sort === 'distance' && state.position ? new Map(items.map(item => [item.id, distanceKm(item) ?? Infinity])) : null;
     return items.sort((a, b) => {
-      if (state.sort === 'distance' && state.position) { const distance = (distanceKm(a) ?? Infinity) - (distanceKm(b) ?? Infinity); if (Number.isFinite(distance) && distance !== 0) return distance; if (distanceKm(a) === null && distanceKm(b) !== null) return 1; if (distanceKm(b) === null && distanceKm(a) !== null) return -1; }
+      if (distances && distances.get(a.id) !== distances.get(b.id)) return distances.get(a.id) - distances.get(b.id);
       if (state.sort === 'recent') { const recent = b.registrationTime - a.registrationTime; if (recent) return recent; }
       if (popularityReady) {
         const left = ratingCache.get(a.id), right = ratingCache.get(b.id);
@@ -353,7 +356,7 @@
     const shown = el('span', 'result-shown sr-only', '현재 ' + state.renderedCount + '곳 표시');
     shown.hidden = state.view !== 'list';
     $('result-count').dataset.total = String(total);
-    $('result-count').replaceChildren(document.createTextNode((state.savedOnly ? '저장한 맛집' : (state.region || '전국') + ' 인증맛집') + ' '), el('strong', 'outing-result-total', total.toLocaleString('ko-KR')), shown);
+    $('result-count').replaceChildren(document.createTextNode((nearbyOnly ? '내 주변 맛집' : state.savedOnly ? '저장한 맛집' : (state.region || '전국') + ' 인증맛집') + ' '), el('strong', 'outing-result-total', total.toLocaleString('ko-KR')), shown);
     const coverage = $('result-coverage');
     coverage.hidden = state.view !== 'map';
     if (!coverage.hidden) window.OjjudaOutingPins.coverage(coverage, mapped, total, () => $('show-list').click());
@@ -387,7 +390,7 @@
     $('list-pages').hidden = state.view !== 'list' || pageCount <= 1;
     if (state.view !== 'list') { updateResultCount(); return; }
     if (!state.visible.length) {
-      const empty = el('div', 'empty-state'); empty.append(el('div', 'empty-symbol', '⌕'), el('h2', '', state.savedOnly ? '저장한 맛집이 없어요' : '조건에 맞는 맛집이 없어요'), el('p', '', state.savedOnly ? '가게의 책갈피를 눌러 모아보세요.' : '다른 음식 종류나 지역으로 찾아보세요.'));
+      const empty = el('div', 'empty-state'); empty.append(el('div', 'empty-symbol', '⌕'), el('h2', '', nearbyOnly ? '거리를 확인할 수 있는 맛집이 없어요' : state.savedOnly ? '저장한 맛집이 없어요' : '조건에 맞는 맛집이 없어요'), el('p', '', nearbyOnly ? '다른 조건이나 전체 맛집 목록을 확인해 주세요.' : state.savedOnly ? '가게의 책갈피를 눌러 모아보세요.' : '다른 음식 종류나 지역으로 찾아보세요.'));
       const reset = el('button', '', '필터 초기화'); reset.type = 'button'; reset.addEventListener('click', resetFilters); empty.append(reset); container.append(empty); updateResultCount(); return;
     }
     const fragment = document.createDocumentFragment();
@@ -421,6 +424,8 @@
     void loadCardRatings(state.visible.slice(start, end));
   }
   function syncPressed() {
+    $('nearby').setAttribute('aria-pressed', String(nearbyOnly));
+    if (!$('nearby').hasAttribute('aria-busy')) $('nearby-label').textContent = nearbyOnly ? '거리순' : '내 주변';
     $('category').value = state.category;
     $('guides').querySelectorAll('[data-guide]').forEach(button => { const active = button.dataset.guide === state.guide; button.classList.toggle('is-active', active); button.setAttribute('aria-pressed', String(active)); });
     $('saved-only').setAttribute('aria-pressed', String(state.savedOnly));
@@ -440,15 +445,25 @@
   }
   function render(fit = true) {
     if (state.loading || state.loadError) return;
-    const listFilters = JSON.stringify([state.region,state.category,state.guide,state.query,state.savedOnly,state.sort]);
-    if (listFilters !== previousListFilters) { listPage = 0; previousListFilters = listFilters; }
+    const listFilters = JSON.stringify([state.region,state.category,state.guide,state.query,state.savedOnly,state.sort,nearbyOnly]);
+    if (listFilters !== previousListFilters) {
+      if (previousListFilters !== undefined) nearbyListPending = false;
+      listPage = 0;
+      previousListFilters = listFilters;
+    }
     state.visible = filteredRestaurants();
     const request = ++sortRequest;
     state.sortBusy = state.sort === 'popular' && memberRatings && state.visible.some(item => !ratingCache.has(item.id));
     state.sortError = false;
     if (state.selected && !state.visible.some(item => item.id === state.selected)) state.selected = '';
-    const locatedCount = state.visible.filter(hasCoordinates).length;
-    if (state.position) setLocationStatus(locatedCount ? state.sort === 'distance' ? '가까운 순 · 거리 미확인 식당은 뒤에 표시' : '내 위치와의 직선거리를 함께 표시해요.' : '이 조건의 식당은 위치가 확인되지 않았어요. 목록에서 주소를 확인해 주세요.', false, true);
+    if (state.position) {
+      let message;
+      if (!state.visible.some(hasCoordinates)) message = '이 조건의 식당은 위치가 확인되지 않았어요. 목록에서 주소를 확인해 주세요.';
+      else if (nearbyOnly) message = '내 위치에서 가까운 맛집부터 표시해요.';
+      else if (state.sort === 'distance') message = '가까운 순 · 거리 미확인 식당은 뒤에 표시';
+      else message = '내 위치와의 직선거리를 함께 표시해요.';
+      setLocationStatus(message, false, true);
+    }
     syncPressed(); renderSearchMatch(); renderCollections(); renderCards(); syncMap(fit);
     if (state.sortBusy) void finishPopularitySort(request, [...state.visible], fit);
   }
@@ -493,6 +508,7 @@
     });
   }
   function selectRestaurant(id, openDetail) {
+    nearbyListPending = false;
     const item = state.restaurants.find(r => r.id === id); if (!item) return;
     state.selected = id;
     document.querySelectorAll('[data-restaurant-id]').forEach(card => card.classList.toggle('is-selected', card.dataset.restaurantId === id));
@@ -591,20 +607,25 @@
     }
     $('close-detail').focus({ preventScroll: true });
   }
-  function setView(view, persist = false) {
+  function setView(view, persist = false, showNearby = false) {
+    if (persist) nearbyListPending = false;
     const changed = state.view !== view;
+    const refilter = nearbyOnly || showNearby;
+    nearbyOnly = showNearby;
     state.view = view; $('workspace').dataset.view = view;
     $('results').hidden = view !== 'list';
-    if (changed && !state.loading && !state.loadError) renderCards();
     $('location-list').hidden = $('choose-region').hidden || view === 'list';
     renderSearchMatch();
     if (view === 'list') backgroundLayer?.hide();
     $('show-map').setAttribute('aria-pressed', String(view === 'map')); $('show-list').setAttribute('aria-pressed', String(view === 'list'));
     if (persist) { try { localStorage.setItem(VIEW_KEY, view); } catch {} }
+    if (refilter) { render(true); return; }
+    if (changed && !state.loading && !state.loadError) renderCards();
     updateResultCount();
     if (view === 'map' && !state.loading && !state.loadError) syncMap(true);
   }
   function resetFilters() {
+    nearbyListPending = false; nearbyOnly = false;
     clearTimeout(searchTimer); state.category = ''; state.guide = ''; state.region = ''; state.query = ''; state.savedOnly = false; state.selected = '';
     $('search').value = ''; $('region').value = '';
     announce(''); render(true);
@@ -1043,13 +1064,14 @@
   }
   function finishLocationRequest() {
     $('nearby').disabled = false; $('nearby').removeAttribute('aria-busy');
-    $('nearby').setAttribute('aria-pressed', String(!!state.position)); $('nearby-label').textContent = state.position ? '거리순' : '내 주변';
+    $('nearby-label').textContent = nearbyOnly ? '거리순' : '내 주변';
   }
   function hasRecentPosition(point) {
     const age = Date.now() - point?.checkedAt;
     return !!point && Number.isFinite(age) && age >= 0 && age < LOCATION_MAX_AGE_MS;
   }
   function clearPosition(message) {
+    nearbyListPending = false; nearbyOnly = false;
     clearTimeout(locationExpiryTimer);
     state.position = null;
     if (userMarker) { userMarker.remove(); userMarker = null; }
@@ -1068,27 +1090,50 @@
       directLocationRequest = false;
     });
   }
-  function requestLocation(centerMap = false, interactive = true, centerOnly = false) {
+  function showNearbyResults() {
+    nearbyListPending = false;
+    state.sort = 'distance';
+    listPage = 0;
+    setView('list', true, true);
+    $('show-list').focus({preventScroll:true});
+  }
+  function requestLocation({centerMap = false, interactive = true, openList = false} = {}) {
+    if (openList && nearbyOnly && listPage === 0) {
+      setView('list', true);
+      return;
+    }
+    nearbyListPending = openList;
+    if (openList && hasRecentPosition(state.position) && (!locationPermission || locationPermission.state === 'granted')) {
+      showNearbyResults();
+      return;
+    }
+    if (openList && locationPermission?.state === 'granted' && $('nearby').hasAttribute('aria-busy')) {
+      directLocationRequest = true;
+      $('nearby').disabled = true;
+      return;
+    }
     directLocationRequest = interactive;
     const shared = window.OjjudaOutingPosition;
-    if (!navigator.geolocation && !shared?.hasContext()) { if (interactive) setLocationStatus('위치를 사용할 수 없어요.'); return; }
+    if (!navigator.geolocation && !shared?.hasContext()) { nearbyListPending = false; if (interactive) setLocationStatus('위치를 사용할 수 없어요.'); return; }
     if (!locationPermission && navigator.permissions?.query) {
       Promise.resolve().then(() => navigator.permissions.query({ name: 'geolocation' })).then(watchLocationPermission).catch(() => {});
     }
     const request = ++locationRequest;
     let settled = false, locationStage = 'prepared', preparedTimer;
     saveLocationChoice('asked');
-    $('nearby').disabled = true; $('nearby').setAttribute('aria-busy', 'true'); $('nearby-label').textContent = '확인 중';
+    $('nearby').disabled = interactive; $('nearby').setAttribute('aria-busy', 'true'); $('nearby-label').textContent = interactive ? '확인 중' : '내 주변';
     setLocationStatus('내 위치를 확인하고 있어요.', false, true);
     const failed = error => {
       if (settled || request !== locationRequest) return;
+      const reportFailure = interactive || nearbyListPending;
+      nearbyListPending = false;
       settled = true; directLocationRequest = false; clearTimeout(preparedTimer);
       if (error?.code === 1 || error?.code === 'denied') {
         saveLocationChoice('denied'); clearPosition();
       }
       else if (error?.code === 'disabled' || (state.position && !hasRecentPosition(state.position))) clearPosition();
       finishLocationRequest(); render(true);
-      if (!interactive) { setLocationStatus(''); return; }
+      if (!reportFailure) { setLocationStatus(''); return; }
       setLocationStatus(state.position ? '최근 위치 기준이에요.' : shared?.message(error) || (error?.code === 1 ? '위치 권한이 꺼져 있어요.' : '위치를 확인하지 못했어요. 다시 시도해 주세요.'));
     };
     const applyPosition = position => {
@@ -1100,8 +1145,8 @@
         state.position = point; saveLocationChoice('enabled'); setLocationStatus(''); finishLocationRequest();
         clearTimeout(locationExpiryTimer);
         locationExpiryTimer = setTimeout(() => clearPosition('위치를 확인한 지 5분이 지났어요. 내 위치를 눌러 다시 확인해 주세요.'), Math.max(1, LOCATION_MAX_AGE_MS - (Date.now() - point.checkedAt)));
-        if (!centerOnly && !state.sortChosen) state.sort = 'distance';
-        render(true);
+        if (nearbyListPending) { showNearbyResults(); return; }
+        render(!centerMap);
         if (centerMap && map && mapIsVisible()) requestAnimationFrame(() => { if (request === locationRequest && mapIsVisible()) map.setView([point.lat, point.lng], 14, { animate: !reducedMotion.matches }); });
     };
     const requestDevicePosition = () => {
@@ -1147,7 +1192,7 @@
     } catch {}
     if (requestBeforeCheck !== locationRequest || state.sort !== 'distance') return;
     if (permission === 'denied') { saveLocationChoice('denied'); if (state.position) clearPosition(); setLocationStatus(''); return; }
-    if (window.OjjudaOutingPosition?.hasContext() || permission === 'granted') requestLocation(false, false);
+    if (window.OjjudaOutingPosition?.hasContext() || permission === 'granted') requestLocation({interactive:false});
   }
 
   let resumeSharedLocation = false;
@@ -1236,7 +1281,8 @@
   $('sort-order').addEventListener('change', () => {
     const sort = $('sort-order').value;
     if (!['distance', 'name', 'popular', 'recent'].includes(sort) || (sort === 'popular' && !memberRatings)) { syncSortControls(); return; }
-    state.sort = sort; state.sortChosen = true; render(true);
+    nearbyListPending = false; nearbyOnly = false;
+    state.sort = sort; render(true);
     if (sort === 'distance' && !state.position) requestLocation();
   });
   $('retry-sort').addEventListener('click', () => render(true));
@@ -1247,6 +1293,7 @@
   $('location-list').addEventListener('click', () => { setView('list', true); $('show-list').focus(); });
   $('choose-region').addEventListener('click', () => $('region').focus({ preventScroll: false }));
   function changeListPage(step) {
+    nearbyListPending = false;
     listPage = Math.max(0, listPage + step);
     renderCards();
     $('cards').querySelector('.card-main')?.focus();
@@ -1254,7 +1301,7 @@
   $('list-previous').addEventListener('click', () => changeListPage(-1));
   $('load-more').addEventListener('click', () => changeListPage(1));
   $('reset').addEventListener('click', resetFilters);
-  $('nearby').addEventListener('click', () => { state.sort = 'distance'; state.sortChosen = true; render(true); requestLocation(true); });
+  $('nearby').addEventListener('click', () => requestLocation({openList:true}));
   $('show-map').addEventListener('click', () => setView('map', true)); $('show-list').addEventListener('click', () => setView('list', true));
   $('close-detail').addEventListener('click', () => $('detail').close());
   $('detail').addEventListener('click', event => { if (event.target === $('detail')) { const rect = $('detail').getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) $('detail').close(); } });

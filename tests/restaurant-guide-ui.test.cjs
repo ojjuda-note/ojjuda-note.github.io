@@ -18,7 +18,7 @@ async function visitListPages(page, targetId) {
   return page.evaluate(id => {
     const prev = document.getElementById('list-previous'), next = document.getElementById('load-more');
     const total = Number(document.getElementById('result-count').dataset.total);
-    const pages = Math.ceil(total / 24);
+    const pages = Math.ceil(total / 25);
     while (!prev.disabled && !prev.closest('nav').hidden) prev.click();
     const ids = [];
     for (let index = 0; index < pages; index++) {
@@ -39,7 +39,7 @@ async function mappedCount(page) {
   return value === null ? 0 : Number(value);
 }
 const waitForTotal = (page, count) => page.waitForFunction(expected => Number(document.querySelector('#result-count').dataset.total) === expected, count);
-async function waitForCount(page, count) { await waitForTotal(page,count); assert.equal(await page.locator('#cards [data-restaurant-id]').count(),Math.min(24,count)); }
+async function waitForCount(page, count) { await waitForTotal(page,count); assert.equal(await page.locator('#cards [data-restaurant-id]').count(),Math.min(25,count)); }
 async function openFilters(page) { if (await page.locator('#filter-toggle').getAttribute('aria-expanded') !== 'true') await page.locator('#filter-toggle').click(); }
 async function resetFilters(page) { await openFilters(page); await page.locator('#reset').click(); }
 
@@ -263,10 +263,10 @@ async function fixture(browser, options = {}) {
     const regular = await fixture(browser, { denyLocation: true });
     const { page } = regular;
     await waitForTotal(page, dataset.restaurants.length);
-    assert.equal(await page.locator('#cards [data-restaurant-id]').count(), Math.min(24, dataset.restaurants.length), 'first render is a bounded batch');
-    assert.equal(await page.locator('.result-shown').textContent(), '현재 ' + Math.min(24, dataset.restaurants.length) + '곳 표시');
+    assert.equal(await page.locator('#cards [data-restaurant-id]').count(), Math.min(25, dataset.restaurants.length), 'first render is a bounded batch');
+    assert.equal(await page.locator('.result-shown').textContent(), '현재 ' + Math.min(25, dataset.restaurants.length) + '곳 표시');
     await waitForCount(page, dataset.restaurants.length);
-    assert.equal(await page.locator('.result-shown').textContent(), '현재 24곳 표시', 'toolbar count describes the visible page');
+    assert.equal(await page.locator('.result-shown').textContent(), '현재 25곳 표시', 'toolbar count describes the visible page');
     assert.deepEqual(await visibleIds(page), ids(dataset.restaurants), 'every real dataset record appears once');
     assert.equal(await page.locator('#back-link').isVisible(), true, 'a standalone directory URL provides its own return button even with an old embedded flag');
     assert.equal(await page.locator('#back-link').getAttribute('href'), '/world.html?tab=hub');
@@ -627,7 +627,7 @@ async function fixture(browser, options = {}) {
     const nearbyData = { restaurants: [unknown, far, near] };
     const granted = await fixture(browser, { dataset: nearbyData, permission: 'granted', position: { lat: 37.5665, lng: 126.978 } });
     await waitForCount(granted.page, 3);
-    await granted.page.waitForFunction(() => document.querySelector('#nearby').getAttribute('aria-pressed') === 'true');
+    await granted.page.waitForFunction(() => !!document.querySelector('.distance'));
     assert.equal(await granted.page.evaluate(() => window.fixtureLocationRequests), 1, 'existing browser permission locates immediately on entry');
     assert.deepEqual(await granted.page.locator('[data-restaurant-id]').evaluateAll(nodes => nodes.map(node => node.dataset.restaurantId)), ['near', 'far', 'unknown']);
     assert.equal(await granted.page.locator('[data-restaurant-id=unknown] .distance').count(), 0);
@@ -642,7 +642,7 @@ async function fixture(browser, options = {}) {
     await openFilters(granted.page); await granted.page.locator('#region').selectOption('제주');
     await waitForCount(granted.page, 1); assert.match(await granted.page.locator('#location-status').textContent(), /위치가 확인되지 않았어요/);
     await resetFilters(granted.page); await waitForCount(granted.page, 3);
-    assert.equal(await granted.page.locator('#nearby').getAttribute('aria-pressed'), 'true', 'filter reset keeps location mode');
+    assert.equal(await granted.page.locator('.distance').count(), 2, 'filter reset keeps genuine distances');
     assert.deepEqual(granted.errors, []); await granted.context.close();
 
     const firstVisit = await fixture(browser, { dataset: nearbyData, permission: 'prompt' });
@@ -688,27 +688,34 @@ async function fixture(browser, options = {}) {
     const many = Array.from({ length: 800 }, (_, index) => ({ ...structuredClone(near), id: 'many-' + index, name: '성능확인' + String(index).padStart(4, '0'), lat: 37.5665 + index / 10000, lng: 126.978 }));
     const performance = await fixture(browser, { dataset: { restaurants: many }, permission: 'granted', position: { lat: 37.5665, lng: 126.978 } });
     await waitForTotal(performance.page, many.length);
-    await performance.page.waitForFunction(() => document.querySelector('#nearby').getAttribute('aria-pressed') === 'true');
-    assert.equal(await performance.page.locator('.restaurant-card').count(), 24);
-    assert.equal(await performance.page.locator('.result-shown').textContent(), '현재 24곳 표시');
+    await performance.page.waitForFunction(() => !!document.querySelector('.distance'));
+    assert.equal(await performance.page.locator('.restaurant-card').count(), 25);
+    assert.equal(await performance.page.locator('.result-shown').textContent(), '현재 25곳 표시');
     assert.equal(await performance.page.locator('#result-coverage').isVisible(), false, 'coverage appears only in map view');
     assert.equal(performance.network.tiles, 0, 'nearby entry does not force map loading');
     await performance.page.evaluate(() => { window.fixtureFirstCard = document.querySelector('.restaurant-card'); });
     await performance.page.locator('#load-more').click();
-    assert.equal(await performance.page.locator('.restaurant-card').count(), 24);
-    assert.equal(await performance.page.locator('.result-shown').textContent(), '현재 24곳 표시');
+    assert.equal(await performance.page.locator('.restaurant-card').count(), 25);
+    assert.equal(await performance.page.locator('.result-shown').textContent(), '현재 25곳 표시');
     assert.equal(await performance.page.evaluate(() => window.fixtureFirstCard === document.querySelector('.restaurant-card')), false, 'only the selected page is mounted');
     await performance.page.locator('#search').fill('성능확인000'); await performance.page.locator('#search').press('Enter');
     await waitForTotal(performance.page, 10); assert.equal(await performance.page.locator('.restaurant-card').count(), 10);
     assert.equal(await performance.page.locator('.result-shown').textContent(), '현재 10곳 표시');
     assert.equal(await performance.page.locator('#load-more').isVisible(), false);
-    await resetFilters(performance.page); assert.equal(await performance.page.locator('.restaurant-card').count(), 24);
-    assert.equal(await performance.page.locator('.result-shown').textContent(), '현재 24곳 표시');
+    await resetFilters(performance.page); assert.equal(await performance.page.locator('.restaurant-card').count(), 25);
+    assert.equal(await performance.page.locator('.result-shown').textContent(), '현재 25곳 표시');
     await showCard(performance.page,'many-699');
-    assert.equal(await performance.page.locator('.restaurant-card').count(),24,'later pages stay bounded');
+    assert.equal(await performance.page.locator('.restaurant-card').count(),25,'later pages stay bounded');
     await performance.page.locator('#show-map').click();
     await performance.page.waitForFunction(() => !!document.querySelector('.leaflet-tile-loaded'));
     assert.equal(await mappedCount(performance.page), 800, 'every located search result participates immediately');
+    await performance.page.locator('#nearby').click();
+    await performance.page.locator('#results').waitFor();
+    assert.equal(await performance.page.locator('#list-page-number').textContent(), '1 / 32');
+    assert.deepEqual(await performance.page.locator('.restaurant-card').evaluateAll(cards => cards.map(card => card.dataset.restaurantId)), many.slice(0,25).map(row => row.id));
+    await performance.page.locator('#nearby').click();
+    assert.equal(await performance.page.locator('#nearby').getAttribute('aria-pressed'), 'false');
+    await performance.page.locator('#show-map').click();
     assert.equal(await performance.page.locator('#results').isVisible(), false);
     const group=performance.page.locator('.outing-place-pin').filter({has:performance.page.locator('[data-map-count]:not([data-map-count="1"])')}).first();
     await group.click();
@@ -726,6 +733,7 @@ async function fixture(browser, options = {}) {
     await performance.page.locator('[data-restaurant-id="many-650"] .card-main').click();
     assert.equal(await performance.page.locator('#detail-title').textContent(), many[650].name);
     await performance.page.locator('#close-detail').click(); await performance.page.locator('#show-map').click();
+    await performance.page.locator('.leaflet-tile-pane > .leaflet-layer').waitFor({state:'attached'});
     assert.equal(await mappedCount(performance.page),800,'a list selection never discards other locations');
     assert.equal(await performance.page.locator('.leaflet-tile-pane > .leaflet-layer').count(), 1);
     assert.deepEqual(performance.network.escaped, []); assert.deepEqual(performance.errors, []); await performance.context.close();

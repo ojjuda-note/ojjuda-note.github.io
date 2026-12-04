@@ -10,15 +10,15 @@
   <title>축제일정 · 전국 축제 지도와 캘린더</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/vendor/leaflet.css">
-  <link rel="stylesheet" href="./style.css?v=20261204-outing-map2">
-  <link rel="stylesheet" href="/shared/brand/outing-map-pins.css?v=20261204-outing-map1">
-  <script src="/shared/brand/outing-map-pins.js?v=20261204-outing-map1" defer></script>
+  <link rel="stylesheet" href="./style.css?v=20261204-nearby25">
+  <link rel="stylesheet" href="/shared/brand/outing-map-pins.css?v=20261204-nearby25">
+  <script src="/shared/brand/outing-map-pins.js?v=20261204-nearby25" defer></script>
   <script src="/shared/brand/outing-map.js?v=20261204-outing-map1" defer></script>
   <script src="/shared/location/outing-position.js?v=20261204-outing-ui2" defer></script>
   <script src="/shared/brand/outing-data-sources.js?v=20261204-catalog1" defer></script>
   <script src="/shared/brand/doori-outings.js?v=20261204-outing-map1" defer></script>
   <script src="./assets/vendor/leaflet.js" defer></script>
-  <script src="./app.js?v=20261204-outing-map2" type="module"></script>
+  <script src="./app.js?v=20261204-nearby25" type="module"></script>
   <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1">
   <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
   <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-outing-map2">
@@ -42,7 +42,7 @@
   <div role="search" class="outing-search-form">
     <div class="outing-search-line">
       <label class="search-input"><span class="icon" data-icon="search"></span><input id="search" type="search" placeholder="행사명 또는 지역 검색" aria-label="행사명, 지역, 장소 검색" autocomplete="off"></label>
-      <button id="nearby-search" class="outing-near" type="button" aria-pressed="false" aria-describedby="location-feedback-text"><span class="icon" data-icon="locate"></span><span id="nearby-search-label">내 주변</span></button>
+      <button id="nearby-search" class="outing-near" aria-label="내 주변 축제 목록" title="내 주변 축제 목록" type="button" aria-pressed="false" aria-describedby="location-feedback-text"><span class="icon" data-icon="locate"></span><span id="nearby-search-label">내 주변</span></button>
       <button id="filter-toggle" class="outing-filter-button" type="button" aria-controls="filter-options" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7h8m4 0h6M3 17h3m4 0h11"/><circle cx="13" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span id="filter-label">필터</span></button>
     </div>
     <section id="filter-options" class="outing-filter-panel" aria-label="검색 필터" hidden>
