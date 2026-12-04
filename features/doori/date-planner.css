@@ -42,11 +42,15 @@
 .dc-transport input:focus-visible+span{outline:3px solid var(--rose);outline-offset:1px}
 
 .dc-location-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0 2px}
+#dooriDateArrivalField:not(:empty) { margin-top:14px; }
+.dc-range-row { align-items:end; margin-top:9px; }
+.dc-range-row .dc-location-row { flex-direction:column; align-items:flex-end; gap:2px; }
 .dc-location-row>span{font-size:12px;color:var(--muted);text-align:right;max-width:160px;line-height:1.5}
 .dc-text-button{padding:8px 2px;min-height:40px;color:var(--rose);font-weight:500;font-size:14px;text-align:left}
 .dc-text-button .svg{width:17px;height:17px;margin-right:3px}
 .dc-details{border-top:1px solid var(--line);margin:12px 0 16px;padding-top:12px}
 .dc-details summary{font-size:14px;color:var(--ink);cursor:pointer;min-height:30px;font-weight:500}
+.dc-activities summary small { font-size:12px; color:var(--muted); margin-left:4px; }
 .dc-details[open] summary{margin-bottom:10px}
 .dc-details>.dc-form-grid{margin-bottom:13px}
 .dc-note{font-size:14px!important;line-height:1.65;color:var(--muted);margin:10px 0!important}
@@ -83,7 +87,14 @@
 .dc-section-heading .dc-section-heading h3{font-size:22px;font-weight:550;letter-spacing:-.045em;margin:0}
 .dc-section-heading>span{padding:5px 9px;border-radius:8px;background:var(--rose-wash);color:var(--rose-deep);font-size:13px;font-weight:550}
 
-.dc-course-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:16px}
+.dc-course-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px;margin-bottom:16px}
+.dc-course-advice{margin:12px 0 16px;padding:14px 0;border-block:1px solid var(--line)}
+.dc-course-advice dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:9px 14px;margin:0;line-height:1.55;font-size:14px;overflow-wrap:anywhere}
+.dc-course-advice dt{margin:0;color:var(--muted);font-weight:500}
+.dc-course-advice dd,.dc-forecast,.dc-forecast p{margin:0}
+.dc-forecast small{display:block;color:var(--muted);font-size:12px}
+.dc-forecast .dc-alert{font-weight:600}
+.dc-theme-fallback{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.5}
 .dc-course-tabs button{text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:12px 10px;min-width:0}
 .dc-course-tabs button.is-active{border-color:var(--rose);background:var(--rose-wash);box-shadow:none}
 .dc-course-tabs strong{display:block;font-size:14px;line-height:1.5;word-break:keep-all}
@@ -106,6 +117,7 @@
 .dc-map-caption .dc-text-link{font-size:13px;padding:2px;min-height:25px}
 .dc-map-error{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:22px;font-size:14px;line-height:1.6}
 .dc-map-error p{font-size:14px}
+.dc-map .dc-endpoint-pin { outline:1px solid #425e4f; }
 .dc-map .leaflet-popup-content{line-height:1.6;color:var(--ink)}
 .dc-map .leaflet-popup-content button{font-size:14px;min-height:40px}
 
@@ -120,6 +132,13 @@
 .dc-stop-number[data-stay]{background:var(--sage)}
 .dc-stop-rail time{font-size:12px;font-variant-numeric:tabular-nums;font-weight:550;color:var(--muted)}
 .dc-stop-copy{min-width:0;flex:1}
+.dc-place-photo { margin:11px 0; }
+.dc-place-photo>a { display:block; }
+.dc-place-photo img { display:block; width:100%; height:clamp(110px,36vw,155px); object-fit:contain; background:var(--paper,#f5f3ee); }
+.dc-place-photo figcaption { margin-top:5px; color:var(--muted); font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
+.dc-place-photo figcaption .dc-text-link { min-height:0; font-size:inherit; }
+.dc-place-photo figcaption details { display:inline-block; margin-left:5px; }
+.dc-place-photo figcaption summary { cursor:pointer; }
 .dc-stop-kind{font-size:12px;color:var(--rose);display:flex;align-items:center;gap:7px;line-height:1.4}
 .dc-stop-kind span{font-size:11px;padding:2px 5px;border-radius:5px;background:var(--surface-soft);color:var(--muted)}
 .dc-place-name{font-size:18px;font-weight:550;line-height:1.45;text-align:left;padding:5px 0 0;letter-spacing:-.04em;overflow-wrap:anywhere}

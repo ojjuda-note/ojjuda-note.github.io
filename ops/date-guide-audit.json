@@ -34,6 +34,127 @@
   "reviewQueue": [],
   "history": [
     {
+      "id": "date-activities-20261205",
+      "date": "2026-12-05",
+      "region": "전국",
+      "summary": "실내 스포츠·물놀이·게임 체험과 겨울 스키·썰매장의 활동 구역, 시설 좌표, 실제 사진별 출처와 이용 조건을 확인했어요.",
+      "addedPlaceIds": [
+        "date-bowling-2670789",
+        "date-bowling-3036783",
+        "date-waterpark-kto-2648177",
+        "date-waterpark-kto-2717632",
+        "date-waterpark-kto-126714",
+        "date-waterpark-kto-129185",
+        "date-winter-kto-131301",
+        "date-winter-kto-131300",
+        "date-winter-kto-131634",
+        "date-winter-kto-131123",
+        "date-winter-kto-250475",
+        "date-winter-kto-2774550",
+        "date-winter-kto-131702",
+        "date-winter-kto-2761652",
+        "date-kto-663785",
+        "date-kto-130978",
+        "date-kto-131297",
+        "date-kto-131607",
+        "date-kto-3060926",
+        "date-kto-1019616",
+        "date-kto-131978",
+        "date-kto-131838",
+        "date-kto-2553644",
+        "date-kto-3035091",
+        "date-kto-3007677",
+        "date-kto-3013742",
+        "date-kto-452707",
+        "date-kto-131323",
+        "date-kto-665164",
+        "date-kto-250478",
+        "date-kto-3008742",
+        "date-kto-131516",
+        "date-kto-3060292",
+        "date-kto-3080317",
+        "date-kto-3000553",
+        "date-kto-2782086",
+        "date-kto-3022703",
+        "date-kto-3036804",
+        "date-kto-3060196",
+        "date-kto-3060820",
+        "date-kto-3070289",
+        "date-kto-3080260",
+        "date-kto-3081489",
+        "date-kto-3000404",
+        "date-kto-2999377",
+        "date-kto-3018110",
+        "date-kto-3018148",
+        "date-kto-3072663",
+        "date-kto-3483675",
+        "date-kto-3008372",
+        "date-kto-3544248",
+        "date-kto-2559938",
+        "date-kto-4153922",
+        "date-kto-4153759",
+        "date-kto-4154672"
+      ],
+      "verifiedPhotoCount": 113,
+      "sources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2670789&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3036783&langDiv=KOR",
+        "https://aquafield.co.kr/usage.html",
+        "https://www.starfield.co.kr/anseong/entertainment/aquafield.do",
+        "https://www.hanwharesort.co.kr/irsweb/resort3/tpark/tp_guide.do?tp_cd=0100",
+        "https://www.kumhoresort.co.kr/aquana/?khr=A1110",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131301&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131300&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131634&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131123&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=250475&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2774550&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131702&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2761652&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=663785&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130978&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131297&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131607&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060926&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1019616&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131978&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131838&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2553644&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3035091&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3007677&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3013742&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=452707&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131323&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=665164&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=250478&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3008742&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131516&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060292&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3080317&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3000553&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2782086&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3022703&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3036804&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060196&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060820&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3070289&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3080260&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3081489&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3000404&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2999377&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3018110&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3018148&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3072663&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3483675&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3008372&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3544248&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2559938&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4153922&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4153759&langDiv=KOR",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4154672&langDiv=KOR"
+      ]
+    },
+    {
       "date": "2026-12-03",
       "kind": "initial-curation",
       "result": "reviewed",
@@ -6940,6 +7061,157 @@
           "caption": "서울_엘씨디씨 서울(LCDC SEOUL) (6)",
           "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/25/3505625_image2_1.jpg",
           "license": "공공누리 제3유형"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "fishing-and-hiking-date-courses",
+      "scope": "정식 낚시시설과 두 사람이 걸을 수 있는 등산로. 공식 관광·방문 정보, 대표 위치와 사진을 확인.",
+      "newVisiblePlaces": 11,
+      "newFishingVenues": 5,
+      "newHikingTrails": 6,
+      "addedPhotos": 22,
+      "verification": "관광공사 관광콘텐츠랩 com/getImage.do의 장소 ID와 파일별 공공누리 1·3유형, 제공자, 원제목을 대조하고 원본 이미지를 열어 확인. 공식 이용 정보에서 실내외·장비 대여·입장 또는 코스 소요시간의 근거를 확인했다. 등산 지도는 출발지와 대표 지점을 구분했다.",
+      "places": [
+        {
+          "id": "date-fishing-kto-2768197",
+          "name": "인천락실내바다낚시터",
+          "sources": [
+            "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2768197&langDiv=KOR",
+            "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609144401927",
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d9e64523-1ae1-4c35-a2c6-818af43ff926"
+          ],
+          "photoIds": [
+            "4098828",
+            "4098826"
+          ]
+        },
+        {
+          "id": "date-fishing-kto-2782505",
+          "name": "대부도바다낚시터",
+          "sources": [
+            "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2782505&langDiv=KOR",
+            "https://cafe.daum.net/deabudosee"
+          ],
+          "photoIds": [
+            "2785937",
+            "2785938"
+          ]
+        },
+        {
+          "id": "date-fishing-kto-2778200",
+          "name": "당사해양낚시공원",
+          "sources": [
+            "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2778200&langDiv=KOR",
+            "https://www.bukgu.ulsan.kr/lay1/S1T203C2168/contents.do",
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dad01614-b5f3-4b4a-b64a-81d8995394f9"
+          ],
+          "photoIds": [
+            "3537291",
+            "3537290"
+          ]
+        },
+        {
+          "id": "date-fishing-kto-1984255",
+          "name": "정남진해양낚시공원",
+          "sources": [
+            "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1984255&langDiv=KOR",
+            "https://www.seantour.kr/newseantour/fhlg/trrsrt/trrsrtDetail.do?tourNttSn=TRSRT0000000452"
+          ],
+          "photoIds": [
+            "2661628",
+            "2661622"
+          ]
+        },
+        {
+          "id": "date-fishing-kto-2784199",
+          "name": "비토해양낚시공원",
+          "sources": [
+            "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2784199&langDiv=KOR",
+            "https://access.visitkorea.or.kr/ms/detail.do?cotId=8eccd436-3df7-47b8-9fcc-17ca0756ec77"
+          ],
+          "photoIds": [
+            "3532132",
+            "3532128"
+          ]
+        },
+        {
+          "id": "kto:hike-129552",
+          "name": "아차산 고구려정·해맞이광장 산행",
+          "sources": [
+            "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129552&langDiv=KOR",
+            "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=742972&langDiv=KOR",
+            "https://mediahub.seoul.go.kr/archives/2019700",
+            "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=b5d13325-933a-4cce-914a-a6f0612337ce"
+          ],
+          "photoIds": [
+            "3499242",
+            "3499241"
+          ]
+        },
+        {
+          "id": "kto:hike-3036140",
+          "name": "수리산 수암봉 등산로",
+          "sources": [
+            "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3036140&langDiv=KOR",
+            "https://www.ansan.go.kr/tourinfo/common/cntnts/selectContents.do?cntnts_id=C0001985",
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=eaa7362f-d106-4f29-96cf-ef0fcde3f254"
+          ],
+          "photoIds": [
+            "3036139",
+            "3036136"
+          ]
+        },
+        {
+          "id": "kto:hike-128290",
+          "name": "황령산 봉수대 산행",
+          "sources": [
+            "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128290&langDiv=KOR",
+            "https://www.visitbusan.net/index.do?menuCd=DOM_000000201013001000&uc_seq=2551",
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=52c22f66-eb3d-4a16-8455-692697868b3b"
+          ],
+          "photoIds": [
+            "2732752",
+            "2732753"
+          ]
+        },
+        {
+          "id": "kto:hike-125964",
+          "name": "청주 상당산성 성곽 등산로",
+          "sources": [
+            "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=125964&langDiv=KOR",
+            "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=669d595d-754a-4ba3-8cc2-8b2b638ca186"
+          ],
+          "photoIds": [
+            "3504253",
+            "3504237"
+          ]
+        },
+        {
+          "id": "kto:hike-572973",
+          "name": "새별오름 능선 등산로",
+          "sources": [
+            "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=572973&langDiv=KOR",
+            "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500309"
+          ],
+          "photoIds": [
+            "4088626",
+            "4088625"
+          ]
+        },
+        {
+          "id": "kto:hike-572960",
+          "name": "용눈이오름 분화구 등산로",
+          "sources": [
+            "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=572960&langDiv=KOR",
+            "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500466",
+            "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=0736598b-c7c6-4602-b3d2-84aa9d1dab4d"
+          ],
+          "photoIds": [
+            "2610187",
+            "2610185"
+          ]
         }
       ]
     }

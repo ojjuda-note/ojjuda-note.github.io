@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-04",
-  "coverageNote": "전국 17개 시도의 카페·식물원·박물관·전시관·공방 등 상설 데이트 장소 811곳을 담았어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요. 운영시간·요금·체험 예약은 각 장소의 공식 안내를 확인해 주세요.",
+  "updatedAt": "2026-12-05",
+  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 871곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -519,6 +519,32 @@
       "verificationSources": [
         "https://access.visitkorea.or.kr/food/detail.do?cotId=0a814f72-1493-4f49-bae2-8a6c3474ccef",
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=68e63072-8762-44a4-8f22-4eed8999cadc"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/73/2728573_image2_1.jpg",
+          "title": "충주호 악어섬",
+          "alt": "게으른악어의 악어 모양 전망 공간과 충주호 (2021-05 촬영)",
+          "credit": "한국관광공사 송재근",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchPhotoDetail?contentId=QJIDta&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩 사진",
+          "sourceCheckedAt": "2026-12-04",
+          "takenAt": "2021-05"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/74/2728574_image2_1.jpg",
+          "title": "충주호 악어섬",
+          "alt": "게으른악어 야외 테이블에서 바라본 충주호 (2021-05 촬영)",
+          "credit": "한국관광공사 송재근",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchPhotoDetail?contentId=QJIDua&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩 사진",
+          "sourceCheckedAt": "2026-12-04",
+          "takenAt": "2021-05"
+        }
       ]
     },
     {
@@ -10166,7 +10192,33 @@
       },
       "statusNote": "2026년 12월 3일 임시휴관. 12월 4일 운영 공지를 다시 확인한 뒤 공개 목록에 반영해요.",
       "statusSourceUrl": "http://www.oceanrailbike.com",
-      "statusSourceCheckedAt": "2026-12-03"
+      "statusSourceCheckedAt": "2026-12-03",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/43/2474443_image2_1.jpg",
+          "title": "삼척 해양레일바이크",
+          "alt": "삼척 해양레일바이크 승차장에 나란히 선 레일바이크 (2016-12 촬영)",
+          "credit": "한국관광공사 이범수",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchPhotoDetail?contentId=8r2rpa&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩 사진",
+          "sourceCheckedAt": "2026-12-04",
+          "takenAt": "2016-12"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/61/1132661_image2_1.jpg",
+          "title": "삼척 해양레일바이크",
+          "alt": "삼척 해양레일바이크 코스의 조명 터널 (2010-10 촬영)",
+          "credit": "한국관광공사 김지호",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchPhotoDetail?contentId=7TXBCa&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩 사진",
+          "sourceCheckedAt": "2026-12-04",
+          "takenAt": "2010-10"
+        }
+      ]
     },
     {
       "id": "date-unique-c8664819",
@@ -51498,6 +51550,4333 @@
       ],
       "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2380834&langDiv=KOR",
       "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-fishing-kto-2768197",
+      "name": "인천락실내바다낚시터",
+      "category": "unique",
+      "region": "인천",
+      "city": "검단구",
+      "address": "인천광역시 검단구 한서로 36-10 (백석동)",
+      "lat": 37.5806272,
+      "lng": 126.6585525,
+      "summary": "실내 수조 둘레의 좌대에 앉아 낚싯대를 드리워요. 낚싯대와 미끼를 현장에서 구할 수 있어 처음 낚시하는 두 사람도 장비 없이 갈 수 있어요.",
+      "tags": [
+        "낚시",
+        "실내",
+        "실내낚시",
+        "좌대",
+        "장비대여"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "인천관광공사 안내상 월요일 휴무예요. 운영자 032-563-7949에서 두 사람의 이용 시간과 대여 가능 여부를 확인하세요.",
+      "priceNote": "이용권과 장비·미끼 비용을 함께 확인하세요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "관광공사 안내에 주차장이 있어요. 빈자리와 이용 조건은 현장에서 확인하세요.",
+      "website": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609144401927",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2768197&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2768197&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "2768197",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "공식 관광자료에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2768197&langDiv=KOR",
+        "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609144401927",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d9e64523-1ae1-4c35-a2c6-818af43ff926"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/28/4098828_image2_1.jpg",
+          "title": "인천_인천락실내바다낚시터 (7).jpg",
+          "alt": "인천락실내바다낚시터 · 좌대가 늘어선 실내 낚시 수조",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2768197&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/26/4098826_image2_1.jpg",
+          "title": "인천_인천락실내바다낚시터 (5).jpg",
+          "alt": "인천락실내바다낚시터 · 낚싯대와 미끼를 고르는 매장",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2768197&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2768197&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04",
+      "scheduleNote": "매주 월요일 휴무."
+    },
+    {
+      "id": "date-fishing-kto-2782505",
+      "name": "대부도바다낚시터",
+      "category": "unique",
+      "region": "경기",
+      "city": "안산시",
+      "address": "경기도 안산시 단원구 대부북동 1870-71",
+      "lat": 37.2778828,
+      "lng": 126.5517712,
+      "summary": "시화방조제 남쪽 대부도의 바닷물 낚시터예요. 물가에 나란히 자리를 잡고 낚시할 수 있고 돔 전용 구역도 있어요.",
+      "tags": [
+        "낚시",
+        "실외",
+        "바다낚시",
+        "좌대",
+        "대부도"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "방문할 날의 이용 가능 구역과 방갈로 예약은 운영자 0507-1389-4130에 확인하세요.",
+      "priceNote": "구역과 이용 시간에 따라 적용되는 요금을 접수 전에 확인하세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "출발 전에 주차 위치와 이용 조건을 확인하세요.",
+      "website": "https://cafe.daum.net/deabudosee",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2782505&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2782505&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "2782505",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "공식 관광자료에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2782505&langDiv=KOR",
+        "https://cafe.daum.net/deabudosee"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/37/2785937_image2_1.jpg",
+          "title": "대부도바다낚시터_06",
+          "alt": "대부도바다낚시터 · 물가의 낚싯대와 낚시하는 사람들",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2782505&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/38/2785938_image2_1.jpg",
+          "title": "대부도바다낚시터_05",
+          "alt": "대부도바다낚시터 · 물가를 따라 늘어선 낚시 자리",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2782505&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-fishing-kto-2778200",
+      "name": "당사해양낚시공원",
+      "category": "unique",
+      "region": "울산",
+      "city": "북구",
+      "address": "울산광역시 북구 용바위1길 58",
+      "lat": 35.5808,
+      "lng": 129.456,
+      "summary": "당사어촌계가 운영하는 바다낚시 공원이에요. 다리를 건너 해상 데크에서 낚시하고, 나란히 앉아 수평선을 바라볼 수 있어요.",
+      "tags": [
+        "낚시",
+        "실외",
+        "바다낚시",
+        "낚시데크",
+        "장비대여"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "구청 안내상 매월 첫째·셋째 월요일에 쉬어요. 기상에 따라 낚시 시간이 달라 052-282-1116에서 당일 입장과 장비 대여를 확인하세요.",
+      "priceNote": "일반 관람과 낚시 이용 요금이 달라요. 낚싯대 대여와 미끼는 별도예요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "관광공사 안내에 주차장이 있어요. 빈자리와 이용 조건은 현장에서 확인하세요.",
+      "website": "https://www.bukgu.ulsan.kr/lay1/S1T203C2168/contents.do",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2778200&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2778200&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "2778200",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "공식 관광자료에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2778200&langDiv=KOR",
+        "https://www.bukgu.ulsan.kr/lay1/S1T203C2168/contents.do",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dad01614-b5f3-4b4a-b64a-81d8995394f9"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/91/3537291_image2_1.jpg",
+          "title": "울산_당사해양낚시공원 (4)",
+          "alt": "당사해양낚시공원 · 바다 쪽으로 열린 낚시 데크",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2778200&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/90/3537290_image2_1.jpg",
+          "title": "울산_당사해양낚시공원 (3)",
+          "alt": "당사해양낚시공원 · 해상 데크로 이어지는 다리",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2778200&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2778200&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04",
+      "scheduleNote": "매월 첫째·셋째 월요일 휴무. 낚시객 이용 시간은 당일 기상과 현장 운영에 따라 달라져요.",
+      "closedWeekdays": [
+        {
+          "day": 1,
+          "weeks": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "date-fishing-kto-1984255",
+      "name": "정남진해양낚시공원",
+      "category": "unique",
+      "region": "전남",
+      "city": "장흥군",
+      "address": "전남광주통합특별시 장흥군 회진면 해양낚시길 137",
+      "lat": 34.4702568,
+      "lng": 126.9769229,
+      "summary": "득량만 앞바다로 뻗은 다리를 건너 물 위에 뜬 잔교에서 낚시해요. 원형 낚시터와 육상 휴게 공간 사이에서 쉬어 갈 수 있어요.",
+      "tags": [
+        "낚시",
+        "실외",
+        "바다낚시",
+        "낚시잔교",
+        "득량만"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "회진면 관리소 061-867-0555에서 당일 이용 구역, 장비 준비와 두 사람의 접수 방법을 확인하세요.",
+      "priceNote": "낚시 구역별 이용료와 장비 비용은 방문 전 관리소에 확인하세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "출발 전에 주차 위치와 이용 조건을 확인하세요.",
+      "website": "https://www.seantour.kr/newseantour/fhlg/trrsrt/trrsrtDetail.do?tourNttSn=TRSRT0000000452",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1984255&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1984255&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "1984255",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "공식 관광자료에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1984255&langDiv=KOR",
+        "https://www.seantour.kr/newseantour/fhlg/trrsrt/trrsrtDetail.do?tourNttSn=TRSRT0000000452"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/28/2661628_image2_1.jpg",
+          "title": "정남진해양낚시공원_5",
+          "alt": "정남진해양낚시공원 · 바다에 떠 있는 원형 낚시 잔교",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1984255&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/22/2661622_image2_1.jpg",
+          "title": "정남진해양낚시공원_1",
+          "alt": "정남진해양낚시공원 · 육지에서 이어지는 다리와 쉼터",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1984255&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-fishing-kto-2784199",
+      "name": "비토해양낚시공원",
+      "category": "unique",
+      "region": "경남",
+      "city": "사천시",
+      "address": "경상남도 사천시 서포면 별학길 49",
+      "lat": 34.9622768,
+      "lng": 127.9721169,
+      "summary": "비토섬에서 보행교를 건너면 물 위에 뜬 낚시 잔교에 닿아요. 한 사람은 낚시하고 다른 사람은 보행 데크를 둘러볼 수도 있어요.",
+      "tags": [
+        "낚시",
+        "실외",
+        "바다낚시",
+        "낚시잔교",
+        "비토섬"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "비토어촌계 관리소 055-853-8859에서 당일 낚시 가능 시간과 장비 준비를 확인하세요. 혼합 밑밥은 사용할 수 없어요.",
+      "priceNote": "산책만 하는 관람객과 낚시 이용객의 요금이 달라요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "관광공사 안내에 주차장이 있어요. 빈자리와 이용 조건은 현장에서 확인하세요.",
+      "website": "https://access.visitkorea.or.kr/ms/detail.do?cotId=8eccd436-3df7-47b8-9fcc-17ca0756ec77",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2784199&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2784199&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "2784199",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "공식 관광자료에 등록된 장소의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2784199&langDiv=KOR",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=8eccd436-3df7-47b8-9fcc-17ca0756ec77"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/32/3532132_image2_1.jpg",
+          "title": "사천_비토해양낚시공원 (5)",
+          "alt": "비토해양낚시공원 · 바다 위 낚시터로 향하는 보행교",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2784199&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/28/3532128_image2_1.jpg",
+          "title": "사천_비토해양낚시공원 (1)",
+          "alt": "비토해양낚시공원 · 육지와 이어진 나무 데크",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2784199&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2784199&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-bowling-2670789",
+      "category": "unique",
+      "name": "슈팅볼링클럽 스타필드고양점",
+      "region": "경기",
+      "city": "고양시 덕양구",
+      "address": "경기도 고양시 덕양구 고양대로 1955 (동산동) 3층",
+      "lat": 37.6469770595,
+      "lng": 126.8947780078,
+      "summary": "스타필드 고양 3층에서 두 사람이 8개 실내 레인 중 한 곳을 골라 한 게임을 즐길 수 있어요. 같은 건물 안에서 식사도 이어갈 수 있어요.",
+      "tags": [
+        "볼링",
+        "볼링장",
+        "실내 스포츠"
+      ],
+      "indoor": true,
+      "status": "active",
+      "reservation": "unknown",
+      "bookingNote": "레인 이용과 대기는 방문 전 매장에 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingNote": "",
+      "scheduleNote": "평일 12:00~21:00, 주말 11:00~21:30.",
+      "suggestedStayMinutes": 75,
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2670789&langDiv=KOR",
+      "website": "https://www.starfield.co.kr/goyang/tenant/categoryInfo.do?cate1seq=CT201707171936558264",
+      "sourceCheckedAt": "2026-12-05",
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2670789&langDiv=KOR",
+        "https://www.starfield.co.kr/goyang/tenant/categoryInfo.do?cate1seq=CT201707171936558264"
+      ],
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2670789&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-05",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "2670789",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ]
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/00/3554200_image2_1.jpg",
+          "title": "고양_슈팅볼링클럽 스타필드고양점 (3)",
+          "alt": "슈팅볼링클럽 스타필드고양점 · 실내 볼링 레인과 대기 좌석",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2670789&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-05"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/98/3554198_image2_1.jpg",
+          "title": "고양_슈팅볼링클럽 스타필드고양점 (1)",
+          "alt": "슈팅볼링클럽 스타필드고양점 · 스타필드 안 슈팅볼링클럽 입구",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2670789&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "date-bowling-3036783",
+      "category": "unique",
+      "name": "정석볼링365 & 정석락볼링장",
+      "region": "충남",
+      "city": "천안시 서북구",
+      "address": "충청남도 천안시 서북구 검은들1길 26 (불당동) SKY타워빌딩 7층, 8층",
+      "lat": 36.8118909357,
+      "lng": 127.1106267588,
+      "summary": "불당동에서 일반 볼링과 락볼링 중 분위기를 골라 보세요. 7층은 일반 볼링, 8층은 조명과 음악이 있는 야간 락볼링이에요.",
+      "tags": [
+        "볼링",
+        "볼링장",
+        "실내 스포츠"
+      ],
+      "indoor": true,
+      "status": "active",
+      "reservation": "unknown",
+      "bookingNote": "레인 이용과 대기는 방문 전 매장에 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingNote": "",
+      "scheduleNote": "7층 평일 10:00~01:00, 주말 09:00~01:00. 8층 월~목 18:00~02:00, 금~토 18:00~03:00.",
+      "suggestedStayMinutes": 75,
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3036783&langDiv=KOR",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=320b205e-bcb3-430e-9b3c-791d81aef4b9",
+      "sourceCheckedAt": "2026-12-05",
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3036783&langDiv=KOR",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=320b205e-bcb3-430e-9b3c-791d81aef4b9"
+      ],
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3036783&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-05",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3036783",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ]
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/74/3036774_image2_1.jpg",
+          "title": "정석볼링365 & 정석락볼링장 (6)",
+          "alt": "정석볼링365 & 정석락볼링장 · 정석락볼링장 레인",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3036783&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-05"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/75/3036775_image2_1.jpg",
+          "title": "정석볼링365 & 정석락볼링장 (8)",
+          "alt": "정석볼링365 & 정석락볼링장 · 볼링장 내부와 점수 화면",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3036783&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "date-waterpark-kto-2648177",
+      "name": "아쿠아필드 하남 실내 워터파크",
+      "category": "unique",
+      "region": "경기",
+      "city": "하남시",
+      "address": "경기도 하남시 미사대로 750 (신장동) 스타필드 하남 3층",
+      "lat": 37.5454364935,
+      "lng": 127.2237404426,
+      "summary": "스타필드 하남 3층에서 둘이 물길을 따라 걷고 창가에서 쉬는 코스예요. 실내 워터파크만 둘러봐요.",
+      "tags": [
+        "워터파크",
+        "실내 워터파크",
+        "실내존",
+        "실내유수풀"
+      ],
+      "indoor": true,
+      "suggestedStayMinutes": 90,
+      "reservation": "unknown",
+      "bookingNote": "방문일 입장권과 이용 가능한 시설은 운영사 안내에서 확인해 주세요.",
+      "priceNote": "워터파크 입장권이 필요해요. 날짜별 요금과 대여료는 운영사 요금표에서 확인해 주세요.",
+      "scheduleNote": "실내 워터파크 10:00~19:00. 슬라이드는 별도 시간표로 운영해요.",
+      "accessNote": "스타필드 하남 3층 아쿠아필드에서 입장해요.",
+      "parkingStatus": "available",
+      "parkingNote": "시설 주차장을 이용할 수 있어요. 주차 요금과 혼잡 여부는 방문 전에 확인해 주세요.",
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2648177&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04",
+      "website": "https://aquafield.co.kr/usage.html",
+      "sourceUrl": "https://aquafield.co.kr/usage.html",
+      "sourceName": "아쿠아필드",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2648177&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "2648177",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "관광콘텐츠랩에 게시된 시설 대표 위치예요. 건물 안 풀의 개별 위치는 현장 안내를 확인해 주세요."
+      },
+      "verificationSources": [
+        "https://aquafield.co.kr/usage.html",
+        "https://www.starfield.co.kr/hanam/about/operatingHour.do",
+        "https://www.starfield.co.kr/hanam/entertainment/aquafield.do",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2648177&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/24/3500224_image2_1.png",
+          "title": "하남_아쿠아필드 하남 (4)",
+          "alt": "아쿠아필드 하남 실내 워터파크 · 창가의 선베드와 실내 풀",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2648177&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/22/3500222_image2_1.png",
+          "title": "하남_아쿠아필드 하남 (2)",
+          "alt": "아쿠아필드 하남 실내 워터파크 · 실내에서 굽어지는 물길",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2648177&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/25/3500225_image2_1.png",
+          "title": "하남_아쿠아필드 하남 (5)",
+          "alt": "아쿠아필드 하남 실내 워터파크 · 슬라이드가 보이는 실내 물놀이 구역",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2648177&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-waterpark-kto-2717632",
+      "name": "아쿠아필드 안성 실내 워터파크",
+      "category": "unique",
+      "region": "경기",
+      "city": "안성시",
+      "address": "경기도 안성시 공도읍 서동대로 3930-39",
+      "lat": 36.9946333542,
+      "lng": 127.1472489805,
+      "summary": "스타필드 안성 3층에서 패밀리풀을 함께 헤엄치고 피쉬풀의 물고기를 관찰해요. 실내 구역만 이용하는 일정이에요.",
+      "tags": [
+        "워터파크",
+        "실내 워터파크",
+        "실내존",
+        "피쉬풀"
+      ],
+      "indoor": true,
+      "suggestedStayMinutes": 90,
+      "reservation": "unknown",
+      "bookingNote": "방문일 입장권과 이용 가능한 시설은 운영사 안내에서 확인해 주세요.",
+      "priceNote": "워터파크 입장권이 필요해요. 날짜별 요금과 대여료는 운영사 요금표에서 확인해 주세요.",
+      "scheduleNote": "실내 워터파크 10:00~19:00. 시설별 운영과 입장 마감은 방문일 안내를 확인해 주세요.",
+      "accessNote": "스타필드 안성 3층 아쿠아필드로 이동해요.",
+      "parkingStatus": "available",
+      "parkingNote": "시설 주차장을 이용할 수 있어요. 주차 요금과 혼잡 여부는 방문 전에 확인해 주세요.",
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2717632&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04",
+      "website": "https://www.starfield.co.kr/anseong/entertainment/aquafield.do",
+      "sourceUrl": "https://www.starfield.co.kr/anseong/entertainment/aquafield.do",
+      "sourceName": "스타필드 안성",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2717632&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "2717632",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "관광콘텐츠랩에 게시된 시설 대표 위치예요. 건물 안 풀의 개별 위치는 현장 안내를 확인해 주세요."
+      },
+      "verificationSources": [
+        "https://www.starfield.co.kr/anseong/entertainment/aquafield.do",
+        "https://aquafield.co.kr/usage.html",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2717632&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/33/3500233_image2_1.png",
+          "title": "안성_아쿠아필드 안성 (3)",
+          "alt": "아쿠아필드 안성 실내 워터파크 · 창가를 따라 이어지는 실내 풀",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2717632&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/31/3500231_image2_1.png",
+          "title": "안성_아쿠아필드 안성 (1)",
+          "alt": "아쿠아필드 안성 실내 워터파크 · 실내 물놀이장 전경",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2717632&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/32/3500232_image2_1.png",
+          "title": "안성_아쿠아필드 안성 (2)",
+          "alt": "아쿠아필드 안성 실내 워터파크 · 천장 아래의 풀과 물놀이 시설",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2717632&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-waterpark-kto-126714",
+      "name": "설악 워터피아 실내존",
+      "category": "unique",
+      "region": "강원",
+      "city": "속초시",
+      "address": "강원특별자치도 속초시 미시령로2983번길 111 (장사동)",
+      "lat": 38.210142055,
+      "lng": 128.5287069408,
+      "summary": "따뜻한 온천수를 쓰는 설악 워터피아에서 실내 파도풀 샤크블루와 유수풀을 함께 즐겨요. 지붕 아래 물놀이 구역만 이용하는 일정이에요.",
+      "tags": [
+        "워터파크",
+        "실내 워터파크",
+        "실내존",
+        "실내파도풀"
+      ],
+      "indoor": true,
+      "suggestedStayMinutes": 90,
+      "reservation": "unknown",
+      "bookingNote": "방문일 입장권과 이용 가능한 시설은 운영사 안내에서 확인해 주세요.",
+      "priceNote": "워터파크 입장권이 필요해요. 날짜별 요금과 대여료는 운영사 요금표에서 확인해 주세요.",
+      "scheduleNote": "실내 주간 코스 10:00~17:00. 시즌·정비 일정에 따라 이용할 수 있는 풀이 달라요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "시설 주차장을 이용할 수 있어요. 주차 요금과 혼잡 여부는 방문 전에 확인해 주세요.",
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126714&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04",
+      "website": "https://www.hanwharesort.co.kr/irsweb/resort3/tpark/tp_guide.do?tp_cd=0100",
+      "sourceUrl": "https://www.hanwharesort.co.kr/irsweb/resort3/tpark/tp_guide.do?tp_cd=0100",
+      "sourceName": "한화리조트 설악 워터피아",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126714&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "126714",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "관광콘텐츠랩에 게시된 시설 대표 위치예요. 건물 안 풀의 개별 위치는 현장 안내를 확인해 주세요."
+      },
+      "verificationSources": [
+        "https://www.hanwharesort.co.kr/irsweb/resort3/tpark/tp_guide.do?tp_cd=0100",
+        "https://www.hanwharesort.co.kr/irsweb/resort3/tpark/tp_pay.do?tp_cd=0100",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126714&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/68/3588768_image2_1.JPG",
+          "title": "속초_한화리조트 설악 워터피아 (8)",
+          "alt": "설악 워터피아 실내존 · 돔 지붕 아래의 실내 풀",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126714&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/60/3588760_image2_1.jpg",
+          "title": "속초_한화리조트 설악 워터피아 (18)",
+          "alt": "설악 워터피아 실내존 · 높은 천장이 덮인 물놀이장",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126714&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/72/3588772_image2_1.JPG",
+          "title": "속초_한화리조트 설악 워터피아 (12)",
+          "alt": "설악 워터피아 실내존 · 실내 물놀이 시설",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126714&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-waterpark-kto-129185",
+      "name": "화순아쿠아나 실내 워터파크",
+      "category": "unique",
+      "region": "전남",
+      "city": "화순군",
+      "address": "화순군 백아면 옥리길 14-21",
+      "lat": 35.1637544923,
+      "lng": 127.0841538615,
+      "summary": "화순스파리조트 안에서 실내 물놀이장과 아쿠아풀을 오가며 쉬어 가요. 수영복을 입고 실내 구역만 이용하는 코스예요.",
+      "tags": [
+        "워터파크",
+        "실내 워터파크",
+        "실내존",
+        "실내아쿠아풀"
+      ],
+      "indoor": true,
+      "suggestedStayMinutes": 90,
+      "reservation": "unknown",
+      "bookingNote": "방문일 입장권과 이용 가능한 시설은 운영사 안내에서 확인해 주세요.",
+      "priceNote": "워터파크 입장권이 필요해요. 날짜별 요금과 대여료는 운영사 요금표에서 확인해 주세요.",
+      "scheduleNote": "공통 이용 시간 10:00~18:00. 주말과 여름 성수기에는 입장·마감 시간이 달라요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "시설 주차장을 이용할 수 있어요. 주차 요금과 혼잡 여부는 방문 전에 확인해 주세요.",
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129185&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04",
+      "website": "https://www.kumhoresort.co.kr/aquana/?khr=A1110",
+      "sourceUrl": "https://www.kumhoresort.co.kr/aquana/?khr=A1110",
+      "sourceName": "금호리조트 화순아쿠아나",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129185&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "129185",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "관광콘텐츠랩에 게시된 시설 대표 위치예요. 건물 안 풀의 개별 위치는 현장 안내를 확인해 주세요."
+      },
+      "verificationSources": [
+        "https://www.kumhoresort.co.kr/aquana/?khr=A1110",
+        "https://www.kumhoresort.co.kr/aquana/?khr=A1210",
+        "https://www.kumhoresort.co.kr/aquana/?khr=A1310",
+        "https://www.kumhoresort.co.kr/resort/?khr=B1510",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129185&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/33/3397833_image2_1.JPG",
+          "title": "화순_금호리조트 화순아쿠아나 (3)",
+          "alt": "화순아쿠아나 실내 워터파크 · 유리 천장이 있는 실내 아쿠아풀",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129185&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/32/3397832_image2_1.JPG",
+          "title": "화순_금호리조트 화순아쿠아나 (2)",
+          "alt": "화순아쿠아나 실내 워터파크 · 실내 물놀이장과 미끄럼틀",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129185&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-winter-kto-131301",
+      "name": "비발디파크 스키장",
+      "category": "unique",
+      "region": "강원",
+      "city": "홍천군",
+      "address": "강원특별자치도 홍천군 서면 한치골길 262",
+      "lat": 37.6523356,
+      "lng": 127.6873333,
+      "summary": "초급 발라드에서 연습하거나 난이도에 맞는 슬로프를 골라 스키와 보드를 탈 수 있어요.",
+      "tags": [
+        "스키",
+        "스키장",
+        "스노보드",
+        "실외"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "리프트와 장비 대여 요금은 이용 시간과 권종에 따라 달라요.",
+      "accessNote": "",
+      "scheduleNote": "주간 운영은 09:00~17:30이에요. 2026년 12월 3일부터 10일까지는 발라드와 테크노를 열고, 오후 5시 반부터 7시까지 정설한 뒤 밤 11시까지 운영해요. 야간 운영과 개방 코스는 날짜별로 확인하세요.",
+      "website": "https://www.sonohotelsresorts.com/skiboard/info",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131301&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "parkingStatus": "available",
+      "parkingNote": "당일 이용객은 소노펠리체 야외 대형주차장이나 오션월드 주차장을 이용하세요.",
+      "parkingSourceUrl": "https://www.sonohotelsresorts.com/skiboard/info",
+      "parkingSourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131301&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "131301",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사에 등록된 활동 시설의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131301&langDiv=KOR",
+        "https://www.sonohotelsresorts.com/skiboard/info",
+        "https://www.sonohotelsresorts.com/complex_vp/notice/detail/227699"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/25/4178025_image2_1.jpg",
+          "title": "홍천_비발디파크 스키장 (2).jpg",
+          "alt": "비발디파크 스키장 · 눈 덮인 슬로프를 따라 오르는 리프트",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131301&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/26/4178026_image2_1.jpg",
+          "title": "홍천_비발디파크 스키장 (3).jpg",
+          "alt": "비발디파크 스키장 · 파란 하늘 아래 펼쳐진 스키 슬로프",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131301&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "seasonal": true,
+      "operatingPeriods": [
+        {
+          "start": "2026-11-27",
+          "end": "2027-03-01",
+          "sourceUrl": "https://www.sonohotelsresorts.com/skiboard/info"
+        }
+      ],
+      "suggestedStayMinutes": 180
+    },
+    {
+      "id": "date-winter-kto-131300",
+      "name": "휘닉스 평창 스노우파크 스키장",
+      "category": "unique",
+      "region": "강원",
+      "city": "평창군",
+      "address": "강원특별자치도 평창군 봉평면 태기로 174",
+      "lat": 37.5825421,
+      "lng": 128.3267407,
+      "summary": "호크와 스패로우 등 여러 슬로프에서 스키와 보드를 타요. 정상에서 내려오는 코스와 초급 코스는 개방일이 달라요.",
+      "tags": [
+        "스키",
+        "스키장",
+        "스노보드",
+        "실외"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "리프트권과 장비 대여권은 따로 선택할 수 있어요.",
+      "accessNote": "",
+      "scheduleNote": "2026년 11월 22일부터 슬로프를 차례로 열어요. 이용일의 개방 슬로프와 리프트, 정설시간을 확인하세요.",
+      "website": "https://www.phoenixhnr.co.kr/page/customer/notice/14515",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131300&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131300&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "131300",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사에 등록된 활동 시설의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131300&langDiv=KOR",
+        "https://www.phoenixhnr.co.kr/page/customer/notice/14515",
+        "https://m.phoenixhnr.co.kr/page/pyeongchang/board/package/16204"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/58/1770458_image2_1.jpg",
+          "title": "휘닉스파크스키장",
+          "alt": "휘닉스 평창 스노우파크 스키장 · 산 사이로 뻗은 슬로프와 스키를 타는 사람들",
+          "credit": "한국관광공사 김지호",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchPhotoDetail?contentId=aF4MZa&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "takenAt": "2012-12"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/90/1770390_image2_1.jpg",
+          "title": "휘닉스파크스키장",
+          "alt": "휘닉스 평창 스노우파크 스키장 · 휘닉스파크 설면에서 회전하는 스키어",
+          "credit": "한국관광공사 김지호",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchPhotoDetail?contentId=aF4M2a&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04",
+          "takenAt": "2012-12"
+        }
+      ],
+      "seasonal": true,
+      "operatingPeriods": [
+        {
+          "start": "2026-11-22",
+          "end": "2027-03-01",
+          "sourceUrl": "https://m.phoenixhnr.co.kr/page/pyeongchang/board/package/16204"
+        }
+      ],
+      "suggestedStayMinutes": 180
+    },
+    {
+      "id": "date-winter-kto-131634",
+      "name": "모나용평 스키장",
+      "category": "unique",
+      "region": "강원",
+      "city": "평창군",
+      "address": "강원특별자치도 평창군 대관령면 올림픽로 715",
+      "lat": 37.6509445,
+      "lng": 128.7055568,
+      "summary": "발왕산 자락에서 리프트를 타고 올라가 능선 사이로 이어지는 슬로프를 내려와요.",
+      "tags": [
+        "스키",
+        "스키장",
+        "스노보드",
+        "실외"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "리프트권과 장비 대여 요금은 운영처에서 확인하세요.",
+      "accessNote": "",
+      "scheduleNote": "26/27 시즌 개장을 공지했어요. 운영처의 당일 슬로프·리프트 현황에서 열려 있는 코스를 확인하세요.",
+      "website": "https://www.yongpyong.co.kr/kor/skiNboard/slope/openStatusBoard.do",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131634&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "parkingStatus": "available",
+      "parkingNote": "관광공사 안내에 주차 공간이 있어요.",
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131634&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131634&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "131634",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사에 등록된 활동 시설의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131634&langDiv=KOR",
+        "https://www.yongpyong.co.kr/kor/skiNboard/slope/openStatusBoard.do",
+        "https://www.yongpyong.co.kr/kor/guide/notice/read.do?noticeId=1701"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/22/4064122_image2_1.jpg",
+          "title": "평창_모나용평 스키장 (8).jpg",
+          "alt": "모나용평 스키장 · 숲을 사이에 두고 갈라지는 스키 슬로프",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131634&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/21/4064121_image2_1.jpg",
+          "title": "평창_모나용평 스키장 (7).jpg",
+          "alt": "모나용평 스키장 · 눈 덮인 산을 오르는 체어리프트",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131634&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "seasonal": true,
+      "operatingPeriods": [],
+      "suggestedStayMinutes": 180
+    },
+    {
+      "id": "date-winter-kto-131123",
+      "name": "무주덕유산리조트 스키장",
+      "category": "unique",
+      "region": "전북",
+      "city": "무주군",
+      "address": "전북특별자치도 무주군 설천면 만선로 185",
+      "lat": 35.8790366,
+      "lng": 127.7443586,
+      "summary": "덕유산 기슭의 만선·설천 구역에서 난이도에 맞는 설면을 골라 스키를 타요.",
+      "tags": [
+        "스키",
+        "스키장",
+        "스노보드",
+        "실외"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "리프트권과 장비 대여 요금은 이용 시간에 따라 달라요.",
+      "accessNote": "",
+      "scheduleNote": "겨울 슬로프와 리프트는 적설량에 따라 개방해요. 무주리조트 현장 소식에서 운영 중인 코스와 시간을 확인하세요.",
+      "website": "https://mdysresort.com/guide/iframe_muju_news_resort.asp",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131123&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "parkingStatus": "available",
+      "parkingNote": "관광공사 안내에 주차 공간이 있어요.",
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131123&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131123&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "131123",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사에 등록된 활동 시설의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131123&langDiv=KOR",
+        "https://mdysresort.com/guide/iframe_muju_news_resort.asp",
+        "https://www.mdysresort.com/ski/buy_season_pass04.asp"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/49/4064149_image2_1.jpg",
+          "title": "무주_무주덕유산리조트 스키장 (8).jpg",
+          "alt": "무주덕유산리조트 스키장 · 산 사이로 난 슬로프를 이용하는 스키어들",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131123&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/48/4064148_image2_1.jpg",
+          "title": "무주_무주덕유산리조트 스키장 (7).jpg",
+          "alt": "무주덕유산리조트 스키장 · 설면 위로 지나가는 체어리프트",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131123&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "seasonal": true,
+      "operatingPeriods": [],
+      "suggestedStayMinutes": 180
+    },
+    {
+      "id": "date-winter-kto-250475",
+      "name": "비발디파크 스노위랜드 눈썰매장",
+      "category": "unique",
+      "region": "강원",
+      "city": "홍천군",
+      "address": "강원특별자치도 홍천군 서면 한치골길 262",
+      "lat": 37.6437,
+      "lng": 127.6947,
+      "summary": "곤돌라로 올라가는 겨울 눈놀이장에 여러 종류의 눈썰매 코스가 있어요.",
+      "tags": [
+        "눈썰매",
+        "썰매장",
+        "실외"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "이용일과 권종에 따라 요금이 달라요. 운영사는 2026년 12월 10일까지 무료 입장을 안내했어요.",
+      "accessNote": "",
+      "scheduleNote": "2026년 12월 3일부터 10일까지 스노위 레이싱·미니·키즈·뉴키즈를 09:00~18:00 운영해요. 이후에는 날짜별 개방 코스와 마감시간을 확인하세요.",
+      "website": "https://www.sonohotelsresorts.com/snowyland/info",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=250475&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "parkingStatus": "available",
+      "parkingNote": "당일 이용객은 소노펠리체 야외 대형주차장이나 오션월드 주차장을 이용하세요.",
+      "parkingSourceUrl": "https://www.sonohotelsresorts.com/snowyland/info",
+      "parkingSourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=250475&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "250475",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사에 등록된 활동 시설의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=250475&langDiv=KOR",
+        "https://www.sonohotelsresorts.com/snowyland/info",
+        "https://www.sonohotelsresorts.com/complex_vp/notice/detail/227699"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/74/3043274_image2_1.jpg",
+          "title": "대명 비발디파크 스노위랜드 (2)",
+          "alt": "비발디파크 스노위랜드 눈썰매장 · 스노위랜드 간판이 있는 이용시설 입구",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=250475&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/85/3043285_image2_1.jpg",
+          "title": "대명 비발디파크 스노위랜드 (13)",
+          "alt": "비발디파크 스노위랜드 눈썰매장 · 현장에 설치된 눈썰매장 배치 안내도",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=250475&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "seasonal": true,
+      "operatingPeriods": [
+        {
+          "start": "2026-11-27",
+          "end": "2027-03-01",
+          "sourceUrl": "https://www.sonohotelsresorts.com/snowyland/info"
+        }
+      ],
+      "suggestedStayMinutes": 90
+    },
+    {
+      "id": "date-winter-kto-2774550",
+      "name": "알펜시아 슬라이딩파크 눈썰매장",
+      "category": "unique",
+      "region": "강원",
+      "city": "평창군",
+      "address": "강원특별자치도 평창군 대관령면 솔봉로 325",
+      "lat": 37.6592542,
+      "lng": 128.6840107,
+      "summary": "초급 스키 슬로프 오른편에 있는 전용 눈썰매 코스를 따라 내려와요. 한 번씩 타거나 여러 회차를 묶어 이용할 수 있어요.",
+      "tags": [
+        "눈썰매",
+        "썰매장",
+        "실외"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "눈썰매 회차권은 운영처 요금표에서 확인하세요.",
+      "accessNote": "",
+      "scheduleNote": "2026년 12월 4일부터 이용권을 운영해요. 10:00~17:30, 발권은 오후 5시까지예요. 12월 6일부터 9일까지는 기온 상승으로 운영이 어려울 수 있어요.",
+      "website": "https://www.alpensia.com/ski/sled.do",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2774550&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "parkingStatus": "available",
+      "parkingNote": "관광공사 안내에 주차 공간이 있어요.",
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2774550&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2774550&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "2774550",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사에 등록된 활동 시설의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2774550&langDiv=KOR",
+        "https://www.alpensia.com/ski/sled.do",
+        "https://www.alpensia.com/Event-Package/PackageDtl.do?packageSeq=1484"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/48/4171748_image2_1.jpg",
+          "title": "평창_알펜시아슬라이딩파크 (7).jpg",
+          "alt": "알펜시아 슬라이딩파크 눈썰매장 · 겨울 눈이 깔린 알펜시아 썰매 슬로프",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2774550&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/44/4171744_image2_1.jpg",
+          "title": "평창_알펜시아슬라이딩파크 (3).jpg",
+          "alt": "알펜시아 슬라이딩파크 눈썰매장 · 눈썰매 슬로프 옆 노란색 운영 건물",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2774550&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "seasonal": true,
+      "operatingPeriods": [
+        {
+          "start": "2026-12-04",
+          "end": "2026-12-05",
+          "sourceUrl": "https://www.alpensia.com/Event-Package/PackageDtl.do?packageSeq=1484"
+        },
+        {
+          "start": "2026-12-10",
+          "end": "2027-02-28",
+          "sourceUrl": "https://www.alpensia.com/Event-Package/PackageDtl.do?packageSeq=1484"
+        }
+      ],
+      "suggestedStayMinutes": 90
+    },
+    {
+      "id": "date-winter-kto-131702",
+      "name": "경주월드 스노우파크 눈썰매장",
+      "category": "unique",
+      "region": "경북",
+      "city": "경주시",
+      "address": "경상북도 경주시 보문로 544 (천군동)",
+      "lat": 35.836156,
+      "lng": 129.2838159,
+      "summary": "성인용 요툰헤임과 리프트로 올라가는 바나헤임 등에서 눈썰매를 타요. 코스별 탑승 조건이 달라요.",
+      "tags": [
+        "눈썰매",
+        "썰매장",
+        "실외"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "경주월드 입장권과 스노우파크 이용 조건을 공식 요금 안내에서 확인하세요.",
+      "accessNote": "",
+      "scheduleNote": "경주월드는 26/27 시즌을 12월 말에 열 예정이에요. 정확한 개장일과 코스별 운영 여부는 홈페이지에서 확인하세요.",
+      "website": "https://www.gjw.co.kr/DrValley/contents.php?cmsNo=KD0400",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131702&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131702&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "131702",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사에 등록된 활동 시설의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131702&langDiv=KOR",
+        "https://www.gjw.co.kr/DrValley/contents.php?cmsNo=KD0400",
+        "https://www.gjw.co.kr/Contents/contents.php"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/74/3550074_image2_1.jpg",
+          "title": "경주_경주월드 스노우파크 (6)",
+          "alt": "경주월드 스노우파크 눈썰매장 · 눈썰매를 타고 나란히 내려오는 슬로프",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131702&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/69/3550069_image2_1.jpg",
+          "title": "경주_경주월드 스노우파크 (1)",
+          "alt": "경주월드 스노우파크 눈썰매장 · 출발 지점으로 옮겨지는 튜브썰매",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131702&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "seasonal": true,
+      "operatingPeriods": [],
+      "suggestedStayMinutes": 90
+    },
+    {
+      "id": "date-winter-kto-2761652",
+      "name": "단양 사계절썰매장",
+      "category": "unique",
+      "region": "충북",
+      "city": "단양군",
+      "address": "충청북도 단양군 단양읍 삼봉로 421-59",
+      "lat": 36.9871649,
+      "lng": 128.3554912,
+      "summary": "여섯 레인으로 나뉜 78m 슬로프를 내려오는 야외 썰매장이에요. 계절마다 이용할 수 있어요.",
+      "tags": [
+        "사계절썰매",
+        "썰매장",
+        "실외"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "성인과 어린이 요금이 달라요. 방문일의 이용료를 확인하세요.",
+      "accessNote": "",
+      "scheduleNote": "10:00~17:30 운영해요. 한국관광공사는 월요일 휴무로 안내해요. 낮 12시부터 1시까지, 오후 3시부터 3시 20분까지는 쉬어요.",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a7147fb3-006e-4178-884f-2906cc62412e",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2761652&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "parkingStatus": "available",
+      "parkingNote": "관광공사 안내에 주차 공간이 있어요.",
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2761652&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2761652&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "2761652",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사에 등록된 활동 시설의 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2761652&langDiv=KOR",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a7147fb3-006e-4178-884f-2906cc62412e",
+        "https://tour.chungbuk.go.kr/www/selectTourCntnts.do?key=60&searchMainSe=ATTR&tourNo=1167"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/41/4081441_image2_1.jpg",
+          "title": "단양_단양 사계절썰매장 (1).jpg",
+          "alt": "단양 사계절썰매장 · 아래에서 바라본 사계절썰매장 슬로프",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2761652&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/38/4081438_image2_1.jpg",
+          "title": "단양_단양 사계절썰매장 (6).jpg",
+          "alt": "단양 사계절썰매장 · 지붕 아래 나란히 있는 썰매 출발 레인",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2761652&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "suggestedStayMinutes": 90
+    },
+    {
+      "id": "date-kto-663785",
+      "name": "서울광장 스케이트장",
+      "category": "unique",
+      "region": "서울",
+      "city": "중구",
+      "address": "서울특별시 중구 을지로 12 시청광장지하쇼핑센터",
+      "lat": 37.5654470617,
+      "lng": 126.9787797829,
+      "summary": "서울시청 앞 광장이 겨울 동안 야외 빙판으로 바뀌어요. 스케이트 대여소와 쉬어 갈 공간도 있어요.",
+      "tags": [
+        "스케이트",
+        "야외스케이트장",
+        "겨울",
+        "실외",
+        "스케이트장"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://plaza.seoul.go.kr/archives/18954?listPage=1",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=663785&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=663785&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "663785",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=663785&langDiv=KOR",
+        "https://plaza.seoul.go.kr/archives/18954?listPage=1"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/99/3043799_image2_1.jpg",
+          "title": "서울광장 스케이트장(5)",
+          "alt": "서울광장 스케이트장 · 서울시청 앞 야외 빙판의 야경",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=663785&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/10/1199610_image2_1.jpg",
+          "title": "서울광장 스케이트장",
+          "alt": "서울광장 스케이트장 · 광장 빙판에서 스케이트를 타는 모습",
+          "credit": "한국관광공사 이범수",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchPhotoDetail?contentId=9Y59Va&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "seasonal": true,
+      "operatingPeriods": [
+        {
+          "start": "2026-12-18",
+          "end": "2027-02-09",
+          "sourceUrl": "https://plaza.seoul.go.kr/archives/18954?listPage=1"
+        }
+      ],
+      "scheduleNote": "서울시가 안내한 운영 기간은 2026년 12월 18일부터 2027년 2월 9일까지예요."
+    },
+    {
+      "id": "date-kto-130978",
+      "name": "목동아이스링크",
+      "category": "unique",
+      "region": "서울",
+      "city": "양천구",
+      "address": "서울특별시 양천구 안양천로 939 (목동)",
+      "lat": 37.529279044,
+      "lng": 126.8804587869,
+      "summary": "목동운동장 안에서 스케이트를 탈 수 있어요. 경기나 행사가 열리는 날에는 일반에 개방하는 링크가 달라질 수 있어요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.mdicerink.com/mdicerink/guide/guide_01.html",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130978&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130978&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "130978",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130978&langDiv=KOR",
+        "https://www.mdicerink.com/mdicerink/guide/guide_01.html"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/08/3486308_image2_1.jpg",
+          "title": "서울 _목동아이스링크(실내) (3)",
+          "alt": "목동아이스링크 · 실내 링크",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130978&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/09/3486309_image2_1.jpg",
+          "title": "서울 _목동아이스링크(실내) (4)",
+          "alt": "목동아이스링크 · 목동빙상장 외관",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130978&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-131297",
+      "name": "롯데월드 아이스링크",
+      "category": "unique",
+      "region": "서울",
+      "city": "송파구",
+      "address": "서울특별시 송파구 올림픽로 240 (잠실동)",
+      "lat": 37.5123289178,
+      "lng": 127.0976165811,
+      "summary": "잠실 롯데월드 지하 3층에 있어요. 유리돔에서 빛이 들어오는 실내 빙판을 돌며 위층의 놀이공원도 볼 수 있어요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://adventure.lotteworld.com/icerink",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131297&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131297&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "131297",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131297&langDiv=KOR",
+        "https://adventure.lotteworld.com/icerink"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/88/3584588_image2_1.jpg",
+          "title": "서울_롯데월드 아이스링크 (1)",
+          "alt": "롯데월드 아이스링크 · 롯데월드 어드벤처 아래 빙판",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131297&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/91/3584591_image2_1.jpg",
+          "title": "서울_롯데월드 아이스링크 (4)",
+          "alt": "롯데월드 아이스링크 · 스케이트를 타는 사람들",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131297&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-131607",
+      "name": "광운대학교 아이스링크",
+      "category": "unique",
+      "region": "서울",
+      "city": "노원구",
+      "address": "서울특별시 노원구 광운로 21 (월계동)",
+      "lat": 37.6203,
+      "lng": 127.0572,
+      "summary": "광운대 캠퍼스의 국제 규격 아이스링크예요. 일반 개장 시간에 스케이트를 타거나 강습을 받을 수 있어요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "http://icerink.kw.ac.kr",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131607&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131607&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "131607",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131607&langDiv=KOR",
+        "http://icerink.kw.ac.kr"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/13/4102513_image2_1.jpg",
+          "title": "서울_광운대학교 아이스링크 (3).jpg",
+          "alt": "광운대학교 아이스링크 · 스케이트를 타는 사람들",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131607&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/21/4102521_image2_1.jpg",
+          "title": "서울_광운대학교 아이스링크 (7).jpg",
+          "alt": "광운대학교 아이스링크 · 링크 전경",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131607&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3060926",
+      "name": "롤퀸롤러장",
+      "category": "unique",
+      "region": "서울",
+      "city": "성북구",
+      "address": "서울특별시 성북구 동소문로20나길 47 (동선동1가)",
+      "lat": 37.59305439929153,
+      "lng": 127.01913450481314,
+      "summary": "성신여대입구역 근처에서 롤러스케이트를 빌려 탈 수 있어요. 트랙 안쪽에 손잡이가 있어 처음 타는 사람도 연습하기 좋아요.",
+      "tags": [
+        "롤러스케이트",
+        "실내롤러장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060926&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060926&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3060926",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060926&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/27/3053627_image2_1.jpg",
+          "title": "롤퀸롤러장 (10)",
+          "alt": "롤퀸롤러장 · 조명이 켜진 실내 롤러장",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060926&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/35/3053635_image2_1.jpg",
+          "title": "롤퀸롤러장 (18)",
+          "alt": "롤퀸롤러장 · 입구 간판",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060926&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-1019616",
+      "name": "센텀시티 아이스링크",
+      "category": "unique",
+      "region": "부산",
+      "city": "해운대구",
+      "address": "부산광역시 해운대구 센텀남대로 35",
+      "lat": 35.1681,
+      "lng": 129.1292,
+      "summary": "신세계 센텀시티 4층의 실내 아이스링크예요. 낮에는 자연광이 들고 둘레에서 스케이트 타는 모습도 구경할 수 있어요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "http://www.shinsegae.com",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1019616&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1019616&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "1019616",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1019616&langDiv=KOR",
+        "http://www.shinsegae.com"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/44/1020244_image2_1.jpg",
+          "title": "센텀시티 아이스링크_3",
+          "alt": "센텀시티 아이스링크 · 백화점 안 빙판",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1019616&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/51/1020251_image2_1.jpg",
+          "title": "센텀시티 아이스링크_6",
+          "alt": "센텀시티 아이스링크 · 조명이 켜진 링크",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1019616&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-131978",
+      "name": "안양도시공사 빙상장",
+      "category": "unique",
+      "region": "경기",
+      "city": "안양시",
+      "address": "경기도 안양시 동안구 평촌대로 389 (비산동)",
+      "lat": 37.4055981663,
+      "lng": 126.949444454,
+      "summary": "안양종합운동장에 있는 실내 빙상장에서 스케이트를 탈 수 있어요. 이용할 때는 헬멧과 장갑을 착용해야 해요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.auc.or.kr",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131978&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131978&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "131978",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131978&langDiv=KOR",
+        "https://www.auc.or.kr"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/62/3577762_image2_1.jpg",
+          "title": "안양_안양도시공사 빙상장 (3)",
+          "alt": "안양도시공사 빙상장 · 링크 중앙",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131978&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/66/3577766_image2_1.jpg",
+          "title": "안양_안양도시공사 빙상장 (7)",
+          "alt": "안양도시공사 빙상장 · 관람석에서 내려다본 빙판",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131978&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-131838",
+      "name": "이월드 83타워 아이스링크",
+      "category": "unique",
+      "region": "대구",
+      "city": "달서구",
+      "address": "대구광역시 달서구 두류공원로 200 (두류동)",
+      "lat": 35.8548544528,
+      "lng": 128.564820494,
+      "summary": "두류공원 옆 83타워 2층에 있는 실내 링크예요. 스케이트를 타고 나서 같은 타워의 식당이나 카페에 들르기도 좋아요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://eworld.kr/tower",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131838&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131838&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "131838",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131838&langDiv=KOR",
+        "https://eworld.kr/tower"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/29/3512529_image2_1.jpg",
+          "title": "대구_이월드 83타워 아이스링크 (2)",
+          "alt": "이월드 83타워 아이스링크 · 83타워 실내 링크",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131838&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/30/3512530_image2_1.jpg",
+          "title": "대구_이월드 83타워 아이스링크 (3)",
+          "alt": "이월드 83타워 아이스링크 · 링크 대기 공간",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131838&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-2553644",
+      "name": "강릉실내빙상장",
+      "category": "unique",
+      "region": "강원",
+      "city": "강릉시",
+      "address": "강원특별자치도 강릉시 종합운동장길 32 (교동)",
+      "lat": 37.7737218000347,
+      "lng": 128.892557251088,
+      "summary": "강릉컬링센터에 일반 이용객이 스케이트를 탈 수 있는 실내 빙상장이 있어요. 현장에서 스케이트 장비도 대여해요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2553644&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2553644&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "2553644",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2553644&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/34/3494734_image2_1.jpg",
+          "title": "강릉_강릉아이스링크 (2)",
+          "alt": "강릉실내빙상장 · 실내 스케이트장",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2553644&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/29/3494729_image2_1.jpg",
+          "title": "강릉_강릉아이스링크 (4)",
+          "alt": "강릉실내빙상장 · 강릉컬링센터 건물",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2553644&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3035091",
+      "name": "청주실내빙상장",
+      "category": "unique",
+      "region": "충북",
+      "city": "청주시",
+      "address": "충청북도 청주시 청원구 밀레니엄1로 45 (사천동)",
+      "lat": 36.680076201295186,
+      "lng": 127.47766369312208,
+      "summary": "청주 사천동의 공공 빙상장이에요. 지상 1층 링크에서 스케이트를 타고 2층 관람석에서 쉴 수 있어요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.cjuc.or.kr/home",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3035091&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3035091&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3035091",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3035091&langDiv=KOR",
+        "https://www.cjuc.or.kr/home"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/76/3035076_image2_1.jpg",
+          "title": "충북_청주_청주실내빙상장(10)",
+          "alt": "청주실내빙상장 · 실내 빙판에서 스케이트를 타는 모습",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3035091&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/90/3035090_image2_1.jpg",
+          "title": "충북_청주_청주실내빙상장(9)",
+          "alt": "청주실내빙상장 · 일반 개장 중인 빙판",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3035091&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3007677",
+      "name": "춘천송암레포츠타운빙상장",
+      "category": "unique",
+      "region": "강원",
+      "city": "춘천시",
+      "address": "강원특별자치도 춘천시 스포츠타운길 113 춘천의암빙상장",
+      "lat": 37.853759156368305,
+      "lng": 127.68706073676384,
+      "summary": "춘천 송암스포츠타운의 실내 링크예요. 평창 동계올림픽 선수들이 연습했던 빙판을 일반 개장 때 이용할 수 있어요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.cuc.or.kr/iceRink.do",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3007677&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3007677&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3007677",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3007677&langDiv=KOR",
+        "https://www.cuc.or.kr/iceRink.do"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/76/3007676_image2_1.jpg",
+          "title": "춘천송암레포츠타운빙상장20",
+          "alt": "춘천송암레포츠타운빙상장 · 송암레포츠타운 빙판",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3007677&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/60/3007660_image2_1.jpg",
+          "title": "춘천송암레포츠타운빙상장4",
+          "alt": "춘천송암레포츠타운빙상장 · 빙상장 입구",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3007677&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3013742",
+      "name": "남양주별내빙상장",
+      "category": "unique",
+      "region": "경기",
+      "city": "남양주시",
+      "address": "경기도 남양주시 덕송3로 76 (별내동)",
+      "lat": 37.673674918462254,
+      "lng": 127.11258621875471,
+      "summary": "남양주 별내동의 실내 빙상장이에요. 건물 2층에 링크와 대여소가 함께 있어 둘이 스케이트를 빌려 탈 수 있어요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.ncuc.or.kr",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3013742&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3013742&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3013742",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3013742&langDiv=KOR",
+        "https://www.ncuc.or.kr"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/24/3013324_image2_1.jpg",
+          "title": "남양주별내빙상장 (3)",
+          "alt": "남양주별내빙상장 · 일반 개장 중인 빙상장",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3013742&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/35/3013335_image2_1.jpg",
+          "title": "남양주별내빙상장 (14)",
+          "alt": "남양주별내빙상장 · 실내 빙판",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3013742&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-452707",
+      "name": "의정부실내빙상장",
+      "category": "unique",
+      "region": "경기",
+      "city": "의정부시",
+      "address": "경기도 의정부시 체육로 136 (녹양동)",
+      "lat": 37.75986809418624,
+      "lng": 127.02322897727805,
+      "summary": "의정부종합운동장 옆의 실내 빙상장이에요. 쇼트트랙과 피겨 경기가 열리는 링크를 일반 개장 때 이용할 수 있어요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.eticket.or.kr/index.asp",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=452707&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=452707&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "452707",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=452707&langDiv=KOR",
+        "https://www.eticket.or.kr/index.asp"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/69/3500269_image2_1.jpeg",
+          "title": "의정부_의정부실내빙상장 (7)",
+          "alt": "의정부실내빙상장 · 실내 링크와 관람석",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=452707&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/64/3500264_image2_1.jpeg",
+          "title": "의정부_의정부실내빙상장 (2)",
+          "alt": "의정부실내빙상장 · 빙상장 입구",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=452707&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-131323",
+      "name": "분당올림픽스포츠센터 아이스링크",
+      "category": "unique",
+      "region": "경기",
+      "city": "성남시",
+      "address": "경기도 성남시 분당구 중앙공원로 35 (서현동)",
+      "lat": 37.3808695396,
+      "lng": 127.1286641187,
+      "summary": "분당올림픽스포츠센터 안의 실내 빙상장이에요. 서현동에서 국제 규격 링크를 따라 스케이트를 탈 수 있어요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.ksponco.or.kr/sports",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131323&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131323&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "131323",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131323&langDiv=KOR",
+        "https://www.ksponco.or.kr/sports"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/37/3062537_image2_1.jpg",
+          "title": "분당올림픽스포츠센터 아이스링크 (16)",
+          "alt": "분당올림픽스포츠센터 아이스링크 · 빙판 위의 스케이터",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131323&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/36/3062536_image2_1.jpg",
+          "title": "분당올림픽스포츠센터 아이스링크 (6)",
+          "alt": "분당올림픽스포츠센터 아이스링크 · 분당 실내 링크",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131323&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-665164",
+      "name": "탄천종합운동장 빙상장",
+      "category": "unique",
+      "region": "경기",
+      "city": "성남시",
+      "address": "경기도 성남시 분당구 탄천로 215 (야탑동)",
+      "lat": 37.409982,
+      "lng": 127.119495,
+      "summary": "성남 탄천종합운동장 안에서 스케이트를 탈 수 있어요. 실내 링크에 대여소와 탈의실이 함께 있어요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://spo.isdc.co.kr",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=665164&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=665164&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "665164",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=665164&langDiv=KOR",
+        "https://spo.isdc.co.kr"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/38/3490538_image2_1.jpeg",
+          "title": "성남_탄천종합운동장 빙상장 (2)",
+          "alt": "탄천종합운동장 빙상장 · 탄천종합운동장 빙상장",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=665164&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/37/3490537_image2_1.jpeg",
+          "title": "성남_탄천종합운동장 빙상장 (1)",
+          "alt": "탄천종합운동장 빙상장 · 매표소",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=665164&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-250478",
+      "name": "금오랜드 아이스링크장",
+      "category": "unique",
+      "region": "경북",
+      "city": "구미시",
+      "address": "경상북도 구미시 금오산로 339 (남통동)",
+      "lat": 36.1133043256,
+      "lng": 128.3155848689,
+      "summary": "구미 금오산 아래 금오랜드에 있는 실내 링크예요. 자유 스케이트와 강습을 운영해요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "http://gumoland.com",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=250478&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=250478&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "250478",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=250478&langDiv=KOR",
+        "http://gumoland.com"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/31/3572931_image2_1.jpg",
+          "title": "구미_금오랜드 실내아이스링크장 (4)",
+          "alt": "금오랜드 아이스링크장 · 금오랜드 실내 빙판",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=250478&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/35/3572935_image2_1.jpg",
+          "title": "구미_금오랜드 실내아이스링크장 (6)",
+          "alt": "금오랜드 아이스링크장 · 빙판과 천장 전경",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=250478&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3008742",
+      "name": "아르떼수성랜드 아이스링크",
+      "category": "unique",
+      "region": "대구",
+      "city": "수성구",
+      "address": "대구광역시 수성구 용학로 35-5 (상동)",
+      "lat": 35.8266822922,
+      "lng": 128.6133212967,
+      "summary": "대구 수성못 옆 놀이공원 안의 실내 아이스링크예요. 스케이트를 탄 뒤 수성못 주변을 걸을 수도 있어요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://suseongland.co.kr/ice_rink",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3008742&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3008742&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3008742",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3008742&langDiv=KOR",
+        "https://suseongland.co.kr/ice_rink"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/12/4177612_image2_1.jpg",
+          "title": "대구_수성구_아르떼수성랜드 아이스링크 (3).jpg",
+          "alt": "아르떼수성랜드 아이스링크 · 수성랜드 실내 링크",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3008742&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/11/4177611_image2_1.jpg",
+          "title": "대구_수성구_아르떼수성랜드 아이스링크 (2).jpg",
+          "alt": "아르떼수성랜드 아이스링크 · 링크 가장자리",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3008742&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-131516",
+      "name": "광주실내빙상장",
+      "category": "unique",
+      "region": "광주",
+      "city": "서구",
+      "address": "전남광주통합특별시 서구 금화로 278 (풍암동)",
+      "lat": 35.1365406619,
+      "lng": 126.8781549427,
+      "summary": "염주종합체육관의 실내 빙상장이에요. 일일 입장으로 스케이트를 대여해 자유 스케이팅을 할 수 있어요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.gmcc.co.kr",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131516&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131516&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "131516",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131516&langDiv=KOR",
+        "https://www.gmcc.co.kr"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/60/3496360_image2_1.jpg",
+          "title": "광주_서구_광주실내빙상장 (5)",
+          "alt": "광주실내빙상장 · 링크 가장자리",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131516&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/65/3496365_image2_1.jpg",
+          "title": "광주_서구_광주실내빙상장 (10)",
+          "alt": "광주실내빙상장 · 광주실내빙상장 외관",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131516&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3060292",
+      "name": "부산 남구빙상장",
+      "category": "unique",
+      "region": "부산",
+      "city": "남구",
+      "address": "부산광역시 남구 백운포로 106 (용호동)",
+      "lat": 35.104157562532,
+      "lng": 129.11007792430888,
+      "summary": "부산 용호동 백운포체육공원의 실내 빙상장이에요. 국제 규격 링크에서 스케이트를 타고 건물 안 카페에서 쉴 수 있어요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.bnfmc.or.kr",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060292&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060292&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3060292",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060292&langDiv=KOR",
+        "https://www.bnfmc.or.kr"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/91/3060291_image2_1.JPG",
+          "title": "부산 남구 실내빙상장 (12)",
+          "alt": "부산 남구빙상장 · 남구빙상장 실내 전경",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060292&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/83/3060283_image2_1.JPG",
+          "title": "부산 남구 실내빙상장 (4)",
+          "alt": "부산 남구빙상장 · 빙판 위 스케이트화",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060292&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3080317",
+      "name": "부산실내빙상장",
+      "category": "unique",
+      "region": "부산",
+      "city": "북구",
+      "address": "부산광역시 북구 금곡대로46번길 50 (덕천동)",
+      "lat": 35.213439224,
+      "lng": 129.0057519347,
+      "summary": "부산 덕천동에서 하루 이용권으로 스케이트를 탈 수 있는 실내 링크예요. 정규 강습도 운영해요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "http://icerink.busan.kr/html",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3080317&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3080317&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3080317",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3080317&langDiv=KOR",
+        "http://icerink.busan.kr/html"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/14/3080314_image2_1.JPG",
+          "title": "부산북구실내빙상장 (4)",
+          "alt": "부산실내빙상장 · 빙상장 전경",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3080317&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/12/3080312_image2_1.JPG",
+          "title": "부산북구실내빙상장 (2)",
+          "alt": "부산실내빙상장 · 일반 개장 중인 실내 링크",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3080317&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3000553",
+      "name": "부영국제빙상장",
+      "category": "unique",
+      "region": "전남",
+      "city": "광양시",
+      "address": "전남광주통합특별시 광양시 순광로 482-8 ㈜부영스포츠타운",
+      "lat": 34.9621781847,
+      "lng": 127.5702106609,
+      "summary": "광양의 국제 규격 실내 빙상장이에요. 빙상 체험과 아이스하키 훈련이 함께 열려 일반 이용 가능 회차를 먼저 확인하면 좋아요.",
+      "tags": [
+        "스케이트",
+        "아이스링크",
+        "실내빙상장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.topicerink.com",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3000553&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3000553&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3000553",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3000553&langDiv=KOR",
+        "https://www.topicerink.com"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/41/3000541_image2_1.jpg",
+          "title": "전남_광양_부영국제빙상장 (12)",
+          "alt": "부영국제빙상장 · 부영국제빙상장 외관",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3000553&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/36/3000536_image2_1.jpg",
+          "title": "전남_광양_부영국제빙상장 (7)",
+          "alt": "부영국제빙상장 · 스케이트 대여 공간",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3000553&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-2782086",
+      "name": "롤링팝 롤러스케이트장",
+      "category": "unique",
+      "region": "경기",
+      "city": "하남시",
+      "address": "경기도 하남시 미사강변중앙로170번길 10 (망월동)",
+      "lat": 37.5614174654,
+      "lng": 127.191851399,
+      "summary": "하남 미사에서 롤러스케이트를 타고 쉬어 갈 수 있는 실내 놀이 공간이에요. 스케이트 대여소와 스낵바를 함께 운영해요.",
+      "tags": [
+        "롤러스케이트",
+        "실내롤러장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2782086&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2782086&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "2782086",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2782086&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/91/2782391_image2_1.jpg",
+          "title": "롤링팝롤러스케이트장_대표사진",
+          "alt": "롤링팝 롤러스케이트장 · 실내 롤러장",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2782086&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/88/2782388_image2_1.jpg",
+          "title": "롤링팝롤러스케이트장_스케이트화",
+          "alt": "롤링팝 롤러스케이트장 · 대여용 롤러스케이트",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2782086&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3022703",
+      "name": "고고랜드롤러스케이트장 일산 본점",
+      "category": "unique",
+      "region": "경기",
+      "city": "고양시",
+      "address": "경기도 고양시 일산서구 일현로 97-11 (탄현동, 일산 위브더제니스) 1동 지하2층",
+      "lat": 37.694203,
+      "lng": 126.76362,
+      "summary": "일산 탄현역 근처에서 롤러스케이트와 보호대를 빌려 탈 수 있어요. 초보자가 연습할 수 있는 구역도 나뉘어 있어요.",
+      "tags": [
+        "롤러스케이트",
+        "실내롤러장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://blog.naver.com/east78s",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3022703&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3022703&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3022703",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3022703&langDiv=KOR",
+        "https://blog.naver.com/east78s"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/01/3022701_image2_1.jpg",
+          "title": "고고랜드롤러스케이트장 일산본점 (15)",
+          "alt": "고고랜드롤러스케이트장 일산 본점 · 일산 실내 롤러 트랙",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3022703&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/88/3022688_image2_1.jpg",
+          "title": "고고랜드롤러스케이트장 일산본점 (2)",
+          "alt": "고고랜드롤러스케이트장 일산 본점 · 대여용 롤러스케이트",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3022703&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3036804",
+      "name": "롤킹롤러스케이트장",
+      "category": "unique",
+      "region": "충남",
+      "city": "천안시",
+      "address": "충청남도 천안시 서북구 한들3로 8 (백석동) 3층",
+      "lat": 36.82417676923764,
+      "lng": 127.1240555497742,
+      "summary": "천안 백석동에서 음악과 조명을 즐기며 롤러스케이트를 탈 수 있어요. 처음 타는 사람을 위한 보조기도 대여해요.",
+      "tags": [
+        "롤러스케이트",
+        "실내롤러장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.instagram.com/rollking_bs",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3036804&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3036804&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3036804",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3036804&langDiv=KOR",
+        "https://www.instagram.com/rollking_bs"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/98/3036798_image2_1.jpg",
+          "title": "롤킹롤러스케이트장 (15)",
+          "alt": "롤킹롤러스케이트장 · 조명이 켜진 롤러 트랙",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3036804&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/95/3036795_image2_1.jpg",
+          "title": "롤킹롤러스케이트장 (11)",
+          "alt": "롤킹롤러스케이트장 · 롤러장 내부",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3036804&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3060196",
+      "name": "스카이롤러파크",
+      "category": "unique",
+      "region": "부산",
+      "city": "기장군",
+      "address": "부산광역시 기장군 정관읍 정관중앙로 45 12층",
+      "lat": 35.32119130482397,
+      "lng": 129.1782791808084,
+      "summary": "부산 정관신도시 영화관과 같은 건물에 있는 실내 롤러장이에요. 손목과 무릎 보호대, 헬멧을 갖추고 있어요.",
+      "tags": [
+        "롤러스케이트",
+        "실내롤러장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.instagram.com/skyrollerpark_",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060196&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060196&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3060196",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060196&langDiv=KOR",
+        "https://www.instagram.com/skyrollerpark_"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/88/3060188_image2_1.JPG",
+          "title": "스카이롤러파크 (21)",
+          "alt": "스카이롤러파크 · 정관 실내 롤러장",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060196&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/92/3060192_image2_1.JPG",
+          "title": "스카이롤러파크 (4)",
+          "alt": "스카이롤러파크 · 롤러장 대여 공간",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060196&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3060820",
+      "name": "몽키몽키롤러장",
+      "category": "unique",
+      "region": "부산",
+      "city": "강서구",
+      "address": "부산광역시 강서구 명지국제1로 56-1 (명지동) 9층",
+      "lat": 35.09368530634735,
+      "lng": 128.9053722275591,
+      "summary": "명지국제신도시의 실내 롤러장이에요. 롤러스케이트를 탄 뒤 쉬는 공간에서 간식을 먹거나 인형뽑기를 할 수 있어요.",
+      "tags": [
+        "롤러스케이트",
+        "실내롤러장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.instagram.com/monkeymonkey_rollerclub",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060820&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060820&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3060820",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060820&langDiv=KOR",
+        "https://www.instagram.com/monkeymonkey_rollerclub"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/12/3060812_image2_1.JPG",
+          "title": "몽키몽키롤러장 (6)",
+          "alt": "몽키몽키롤러장 · 명지 실내 롤러장",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060820&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/14/3060814_image2_1.JPG",
+          "title": "몽키몽키롤러장 (8)",
+          "alt": "몽키몽키롤러장 · 장비 대여소",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3060820&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3070289",
+      "name": "골든힐롤러장",
+      "category": "unique",
+      "region": "경남",
+      "city": "창원시",
+      "address": "경상남도 창원시 성산구 충혼로 53 (대원동)",
+      "lat": 35.23013249743122,
+      "lng": 128.65915407536605,
+      "summary": "창원 대원동의 실내 롤러장이에요. 넓은 트랙 외에 처음 타는 사람이 따로 연습할 수 있는 공간도 있어요.",
+      "tags": [
+        "롤러스케이트",
+        "실내롤러장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3070289&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3070289&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3070289",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3070289&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/61/3070261_image2_1.JPG",
+          "title": "골든힐롤러장 (19)",
+          "alt": "골든힐롤러장 · 실내 트랙에서 롤러를 타는 모습",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3070289&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/50/3070250_image2_1.JPG",
+          "title": "골든힐롤러장 (8)",
+          "alt": "골든힐롤러장 · 장비 대여 공간",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3070289&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3080260",
+      "name": "롤러스타 롤러스케이트장",
+      "category": "unique",
+      "region": "인천",
+      "city": "연수구",
+      "address": "인천광역시 연수구 벚꽃로 106 (청학동) 7층",
+      "lat": 37.4176801317,
+      "lng": 126.6772320723,
+      "summary": "연수역 근처 건물 7층에 있는 실내 롤러장이에요. 초보자용 안쪽 코스와 중상급자용 바깥 코스가 나뉘어 있어요.",
+      "tags": [
+        "롤러스케이트",
+        "실내롤러장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.instagram.com/rollerstar_incheon",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3080260&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3080260&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3080260",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3080260&langDiv=KOR",
+        "https://www.instagram.com/rollerstar_incheon"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/67/4098867_image2_1.jpg",
+          "title": "인천_롤러스타 롤러스케이트장 (6).jpg",
+          "alt": "롤러스타 롤러스케이트장 · 연수동 실내 롤러 트랙",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3080260&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/64/4098864_image2_1.jpg",
+          "title": "인천_롤러스타 롤러스케이트장 (3).jpg",
+          "alt": "롤러스타 롤러스케이트장 · 롤러장 안쪽",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3080260&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3081489",
+      "name": "청춘 롤러스케이트",
+      "category": "unique",
+      "region": "경기",
+      "city": "김포시",
+      "address": "경기도 김포시 김포한강9로 80 (구래동)",
+      "lat": 37.64412333534461,
+      "lng": 126.62605326812097,
+      "summary": "김포 구래동에서 음악을 들으며 롤러스케이트를 탈 수 있어요. 이용권에는 롤러스케이트와 보호대 대여가 포함돼요.",
+      "tags": [
+        "롤러스케이트",
+        "실내롤러장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3081489&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3081489&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3081489",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3081489&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/95/3081495_image2_1.JPG",
+          "title": "N00378_경기_김포_청춘롤러스케이트 (2)",
+          "alt": "청춘 롤러스케이트 · 조명이 켜진 김포 실내 롤러장",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3081489&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/93/3081493_image2_1.JPG",
+          "title": "N00378_경기_김포_청춘롤러스케이트 (7)",
+          "alt": "청춘 롤러스케이트 · 롤러장 안쪽",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3081489&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3000404",
+      "name": "국제롤러스케이트",
+      "category": "unique",
+      "region": "광주",
+      "city": "광산구",
+      "address": "전남광주통합특별시 광산구 고봉로 53 4층",
+      "lat": 35.1819769879,
+      "lng": 126.8012671414,
+      "summary": "광주 하남3지구의 실내 롤러장이에요. 조명이 켜진 트랙을 음악에 맞춰 돌고 스낵 코너에서 쉴 수 있어요.",
+      "tags": [
+        "롤러스케이트",
+        "실내롤러장",
+        "실내",
+        "스케이트장"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.instagram.com/roller_holic",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3000404&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3000404&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3000404",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3000404&langDiv=KOR",
+        "https://www.instagram.com/roller_holic"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/02/3000402_image2_1.jpg",
+          "title": "광주_광산_국제롤러스케이트 (1)",
+          "alt": "국제롤러스케이트 · 광산구 실내 롤러장",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3000404&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/93/3000393_image2_1.jpg",
+          "title": "광주_광산_국제롤러스케이트 (3)",
+          "alt": "국제롤러스케이트 · 대여용 장비",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3000404&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-2999377",
+      "name": "수완인라인롤러경기장",
+      "category": "unique",
+      "region": "광주",
+      "city": "광산구",
+      "address": "전남광주통합특별시 광산구 장덕로96번길 15",
+      "lat": 35.1948513677,
+      "lng": 126.820132161,
+      "summary": "광주 수완지구의 야외 인라인 경기장이에요. 대회가 없는 날에는 시민에게도 개방해요.",
+      "tags": [
+        "스케이트",
+        "인라인스케이트",
+        "야외트랙",
+        "실외",
+        "스케이트장"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2999377&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2999377&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "2999377",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2999377&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/13/2999113_image2_1.jpg",
+          "title": "광주_광산_수완인라인롤러경기장 (1)",
+          "alt": "수완인라인롤러경기장 · 야외 인라인 트랙",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2999377&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/15/2999115_image2_1.jpg",
+          "title": "광주_광산_수완인라인롤러경기장 (3)",
+          "alt": "수완인라인롤러경기장 · 필드와 경기 트랙",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2999377&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3018110",
+      "name": "안양인라인롤러경기장",
+      "category": "unique",
+      "region": "경기",
+      "city": "안양시",
+      "address": "경기도 안양시 동안구 평촌대로 429 (비산동)",
+      "lat": 37.4098037475462,
+      "lng": 126.94912726116,
+      "summary": "안양 비산체육공원 인근의 야외 인라인 경기장이에요. 개인 장비를 준비하면 경사진 뱅크 트랙을 이용할 수 있어요.",
+      "tags": [
+        "스케이트",
+        "인라인스케이트",
+        "야외트랙",
+        "실외",
+        "스케이트장"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "개인 장비와 보호대 이용 조건을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "http://www.absc.or.kr",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3018110&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3018110&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3018110",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3018110&langDiv=KOR",
+        "http://www.absc.or.kr"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/92/3003492_image2_1.jpg",
+          "title": "안양인라인롤러경기장 (9)",
+          "alt": "안양인라인롤러경기장 · 야외 인라인 트랙",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3018110&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/96/3003196_image2_1.jpg",
+          "title": "안양인라인롤러경기장 (11)",
+          "alt": "안양인라인롤러경기장 · 경기장 관람석",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3018110&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3018148",
+      "name": "평촌미관광장 인라인스케이트장",
+      "category": "unique",
+      "region": "경기",
+      "city": "안양시",
+      "address": "경기도 안양시 동안구 시민대로 지하238 (관양동)",
+      "lat": 37.392296121403376,
+      "lng": 126.95803535525381,
+      "summary": "안양시청 앞 광장의 우레탄 바닥에서 인라인스케이트를 탈 수 있어요. 광장 주변에 벤치와 음수대도 있어요.",
+      "tags": [
+        "스케이트",
+        "인라인스케이트",
+        "야외트랙",
+        "실외",
+        "스케이트장"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.anyang.go.kr",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3018148&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3018148&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3018148",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3018148&langDiv=KOR",
+        "https://www.anyang.go.kr"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/09/3003409_image2_1.jpg",
+          "title": "평촌인라인스케이트장 (19)",
+          "alt": "평촌미관광장 인라인스케이트장 · 광장 야외 인라인장",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3018148&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/96/3003496_image2_1.jpg",
+          "title": "평촌인라인스케이트장 (6)",
+          "alt": "평촌미관광장 인라인스케이트장 · 평촌미관광장 트랙",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3018148&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3072663",
+      "name": "문수인라인롤러스케이트장",
+      "category": "unique",
+      "region": "울산",
+      "city": "울주군",
+      "address": "울산광역시 울주군 청량읍 문죽리 1307-9",
+      "lat": 35.532933,
+      "lng": 129.256157,
+      "summary": "울산 문수체육공원의 야외 인라인 경기장이에요. 스피드 트랙과 로드 트랙을 갖췄고, 브레이크가 달린 피트니스 인라인은 이용이 제한돼요.",
+      "tags": [
+        "스케이트",
+        "인라인스케이트",
+        "야외트랙",
+        "실외",
+        "스케이트장"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "개인 장비와 보호대 이용 조건을 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.uic.or.kr",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3072663&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3072663&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3072663",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3072663&langDiv=KOR",
+        "https://www.uic.or.kr"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/84/3055384_image2_1.jpg",
+          "title": "문수인라인롤러스케이트장 (4)",
+          "alt": "문수인라인롤러스케이트장 · 문수 인라인 트랙",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3072663&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/88/3055388_image2_1.jpg",
+          "title": "문수인라인롤러스케이트장 (8)",
+          "alt": "문수인라인롤러스케이트장 · 야외 경기장 전경",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3072663&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3483675",
+      "name": "넷마블게임박물관",
+      "category": "unique",
+      "region": "서울",
+      "city": "구로구",
+      "address": "서울특별시 구로구 디지털로26길 38 (구로동) 3층",
+      "lat": 37.479847665803874,
+      "lng": 126.8953184356021,
+      "summary": "구로 넷마블게임박물관의 플레이 컬렉션에서 고전 아케이드게임을 즐길 수 있어요. 콘솔과 PC 게임도 직접 해 볼 수 있어요.",
+      "tags": [
+        "아케이드게임",
+        "레트로게임",
+        "게임체험",
+        "실내",
+        "오락실"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://netmarblegamemuseum.org/ko",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3483675&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3483675&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3483675",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3483675&langDiv=KOR",
+        "https://netmarblegamemuseum.org/ko"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/34/3484734_image2_1.jpg",
+          "title": "넷마블게임박물관 (10)",
+          "alt": "넷마블게임박물관 · 게임 체험 공간",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3483675&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/30/3484730_image2_1.jpg",
+          "title": "넷마블게임박물관 (6)",
+          "alt": "넷마블게임박물관 · 고전 게임 조작기",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3483675&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "scheduleNote": "월요일과 1월 1일, 설·추석 전날 및 당일은 휴관해요."
+    },
+    {
+      "id": "date-kto-3008372",
+      "name": "아스카 게임박물관",
+      "category": "unique",
+      "region": "경기",
+      "city": "파주시",
+      "address": "경기도 파주시 탄현면 헤이리마을길 59-101",
+      "lat": 37.79163072347319,
+      "lng": 126.69558299387964,
+      "summary": "헤이리 예술마을에서 옛 아케이드게임을 즐길 수 있어요. 리듬게임 펌프와 수집한 게임 소프트웨어도 만날 수 있어요.",
+      "tags": [
+        "아케이드게임",
+        "레트로게임",
+        "게임체험",
+        "실내",
+        "오락실"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3008372&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3008372&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3008372",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3008372&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/55/3003155_image2_1.jpg",
+          "title": "아스카 게임박물관 (16)",
+          "alt": "아스카 게임박물관 · 아케이드 게임기",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3008372&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/56/3003156_image2_1.jpg",
+          "title": "아스카 게임박물관 (17)",
+          "alt": "아스카 게임박물관 · 레트로 게임기 체험 공간",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3008372&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-3544248",
+      "name": "추억보물섬",
+      "category": "unique",
+      "region": "부산",
+      "city": "중구",
+      "address": "부산광역시 중구 중구로23번길 9 (부평동1가) 3층",
+      "lat": 35.09985500360154,
+      "lng": 129.02737439644028,
+      "summary": "부산 부평동의 복고 전시 공간에서 테트리스와 메탈슬러그 같은 고전 아케이드게임을 즐길 수 있어요. 옛 교복을 입어 보는 체험도 있어요.",
+      "tags": [
+        "아케이드게임",
+        "레트로게임",
+        "게임체험",
+        "실내",
+        "오락실"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.instagram.com/bomulsum_in_busan",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3544248&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3544248&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "3544248",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3544248&langDiv=KOR",
+        "https://www.instagram.com/bomulsum_in_busan",
+        "https://www.korea.kr/news/weekendView.do?newsId=148938936"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/75/3544175_image2_1.jpg",
+          "title": "부산_추억보물섬 (5)",
+          "alt": "추억보물섬 · 추억의 오락기와 전시품",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3544248&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/94/3544194_image2_1.jpg",
+          "title": "부산_추억보물섬 (24)",
+          "alt": "추억보물섬 · 옛 전자제품 진열",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3544248&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-2559938",
+      "name": "브이알존 코엑스",
+      "category": "unique",
+      "region": "서울",
+      "city": "강남구",
+      "address": "서울특별시 강남구 봉은사로 524 (삼성동) 지하1층",
+      "lat": 37.51294233543568,
+      "lng": 127.05713349560591,
+      "summary": "코엑스몰 지하의 VR 게임센터예요. 가상현실 헤드셋을 쓰고 슈팅 게임을 하거나 놀이기구 시뮬레이터를 탈 수 있어요.",
+      "tags": [
+        "아케이드게임",
+        "VR게임",
+        "게임센터",
+        "실내"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "관광공사 안내에 주차 가능으로 표시돼 있어요.",
+      "website": "",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2559938&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2559938&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "2559938",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2559938&langDiv=KOR"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/80/3494680_image2_1.jpg",
+          "title": "서울_브이알존 코엑스 직영점 (1)",
+          "alt": "브이알존 코엑스 · VR 게임 기기",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2559938&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/83/3494683_image2_1.jpg",
+          "title": "서울_브이알존 코엑스 직영점 (4)",
+          "alt": "브이알존 코엑스 · 가상현실 게임 부스",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2559938&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ],
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2559938&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-04"
+    },
+    {
+      "id": "date-kto-4153922",
+      "name": "런닝맨 인사동점",
+      "category": "unique",
+      "region": "서울",
+      "city": "종로구",
+      "address": "서울특별시 종로구 인사동길 12 (인사동) 대일빌딩 지하1층",
+      "lat": 37.5718961548,
+      "lng": 126.9872305589,
+      "summary": "인사동 대일빌딩 지하에서 런닝맨의 참가자가 되어 움직임과 순발력을 겨루는 실내 미션게임을 해요.",
+      "tags": [
+        "미션게임",
+        "실내체험",
+        "게임체험",
+        "실내"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "http://www.running-man.co.kr/main",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4153922&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4153922&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "4153922",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4153922&langDiv=KOR",
+        "http://www.running-man.co.kr/main"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/40/4153940_image2_1.jpg",
+          "title": "서울_런닝맨 인사동점 (4).jpg",
+          "alt": "런닝맨 인사동점 · 미션 게임 기기",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4153922&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/35/4153935_image2_1.jpg",
+          "title": "서울_런닝맨 인사동점 (2).jpg",
+          "alt": "런닝맨 인사동점 · 실내 미션 공간",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4153922&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-4153759",
+      "name": "런닝맨 강릉점",
+      "category": "unique",
+      "region": "강원",
+      "city": "강릉시",
+      "address": "강원특별자치도 강릉시 창해로 307 (강문동) 세인트존스호텔 파인동 2층",
+      "lat": 37.7912800222,
+      "lng": 128.9209319237,
+      "summary": "강릉 강문동에서 둘이 직접 몸을 움직이며 여러 미션에 도전할 수 있어요. 실내에 화면과 조작 장치를 갖춘 게임이 마련돼 있어요.",
+      "tags": [
+        "미션게임",
+        "실내체험",
+        "게임체험",
+        "실내"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "http://www.running-man.co.kr/main",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4153759&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4153759&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "4153759",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4153759&langDiv=KOR",
+        "http://www.running-man.co.kr/main"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/05/3592405_image2_1.jpg",
+          "title": "강릉_런닝맨 강릉점 (4)",
+          "alt": "런닝맨 강릉점 · 강릉점 체험 게임기",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4153759&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/09/3592409_image2_1.jpg",
+          "title": "강릉_런닝맨 강릉점 (8)",
+          "alt": "런닝맨 강릉점 · 화면으로 진행하는 미션",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4153759&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-4154672",
+      "name": "런닝맨 부산점",
+      "category": "unique",
+      "region": "부산",
+      "city": "부산진구",
+      "address": "부산광역시 부산진구 중앙대로 672 (부전동) 삼정타워 10층",
+      "lat": 35.1529239696,
+      "lng": 129.0596049051,
+      "summary": "부산 서면에서 체력과 순발력을 쓰는 런닝맨 미션게임을 해 볼 수 있어요. 실내의 여러 게임 부스를 옮겨 다니며 도전해요.",
+      "tags": [
+        "미션게임",
+        "실내체험",
+        "게임체험",
+        "실내"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "http://www.running-man.co.kr",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4154672&langDiv=KOR",
+      "sourceName": "한국관광공사 관광콘텐츠랩",
+      "sourceCheckedAt": "2026-12-04",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4154672&langDiv=KOR",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-04",
+        "endpoint": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+        "contentId": "4154672",
+        "responseFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord"
+        ],
+        "note": "한국관광공사가 제공한 장소 대표 좌표예요."
+      },
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4154672&langDiv=KOR",
+        "http://www.running-man.co.kr"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/74/4154674_image2_1.jpg",
+          "title": "부산_런닝맨 부산점 (1).jpg",
+          "alt": "런닝맨 부산점 · 부산점 실내 미션장",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4154672&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/77/4154677_image2_1.jpg",
+          "title": "부산_런닝맨 부산점 (4).jpg",
+          "alt": "런닝맨 부산점 · 부산점 게임 부스",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4154672&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-04"
+        }
+      ]
     }
   ]
 }
