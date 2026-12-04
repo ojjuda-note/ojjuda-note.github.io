@@ -231,7 +231,8 @@
         /^\d{4}-\d{2}-\d{2}$/.test(coupon.expires_on) ? coupon : null;
     }
     function rowFor(item) {
-      const row = el('li', undefined, `nn-item${item.read_at ? '' : ' nn-unread'}`); row.dataset.notificationId = item.id; row.tabIndex = -1;
+      const historical = item.coupon_history === true && !!receivedCoupon(item);
+      const row = el('li', undefined, `nn-item${item.read_at || historical ? '' : ' nn-unread'}`); row.dataset.notificationId = item.id; row.tabIndex = -1;
       const retention = item.kind === 'retention';
       const gift = item.kind === 'visit_gift';
       const coupon = receivedCoupon(item);
@@ -258,6 +259,7 @@
         state.textContent = item.claimed ? '지급 완료' : '받기 전';
       }
       if (coupon) source.textContent = '받은 상품권';
+      if (historical) state.textContent = '이전 지급';
       meta.append(source, state, time);
       if (retention) {
         const due = new Date(item.archive_due_at);
@@ -282,7 +284,7 @@
         const openButton = button(coupon ? '상품권 보기' : world ? ({guestbook:'방명록 보기',friends:'친구 보기',media:'사진·댓글 보기',message:'쪽지 읽기'}[item.target_type]||'보기') : item.kind === 'inquiry_reply' ? '답변 보기' : '카드 보기', () => void openItem(item)); openButton.dataset.notificationOpen = item.id; actions.append(openButton);
       }
       if (retention && typeof onKeepCard === 'function') actions.append(button('10 ZU로 영구보관', () => void keepCard(item)));
-      if (!gift && !item.read_at) { const readButton = button('읽음 표시', () => void (retention ? markRetentionRead(item) : markRead([item.id]))); readButton.dataset.notificationRead = item.id; actions.append(readButton); }
+      if (!gift && !historical && !item.read_at) { const readButton = button('읽음 표시', () => void (retention ? markRetentionRead(item) : markRead([item.id]))); readButton.dataset.notificationRead = item.id; actions.append(readButton); }
       row.append(meta, actions); return row;
     }
     function render(retryMore = false, firstNewId = null) {
@@ -470,7 +472,7 @@
       if (currentView(run, user, view)) status.textContent = refreshed ? '읽음으로 표시했어요.' : '목록을 다시 불러오지 못했어요.';
     }
     async function markSeenOnNavigate(item) {
-      if (item.read_at) return;
+      if (item.read_at || (item.coupon_history === true && receivedCoupon(item))) return;
       const run = identityRun, user = identity;
       try {
         if(item.kind==='retention'){
