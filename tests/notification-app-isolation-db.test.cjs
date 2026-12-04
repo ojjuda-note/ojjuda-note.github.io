@@ -330,6 +330,20 @@ test('only delivered coupons enrich the matching recipient’s Agit message, inc
   const history=await filtered(outsider,'agit');
   assert.equal(history.unread_count,regular.unread_count);
   assert.deepEqual(history.items.map(row=>[row.coupon.id,row.coupon_history,row.origin_app]),[[oldAward,true,'agit']]);
+  // The same recipient can have identical coupons in both generations of inbox.
+  // Use the exact same timestamp to exercise the ID tie breaker on a page boundary.
+  const secondMessage=id(806),secondAward=id(807);
+  await db.query(`insert into ojjuda_note_internal.friend_messages(id,app,sender_id,recipient_id,body,request_id,created_at)
+    select $1,'agit',$2,$3,'다른 상품권',$1,delivered_at from ojjuda_rewards_internal.coupon_deliveries where award_id=$4`,
+    [secondMessage,peer,outsider,oldAward]);
+  await db.query("insert into ojjuda_rewards_internal.awards values($1,$2,'sent','private_message')",[secondAward,outsider]);
+  await db.query("insert into ojjuda_rewards_internal.coupon_deliveries values ($1,$2,'이전 상품권','2098-02-01','fixture')",[secondAward,secondMessage]);
+  const first=await filtered(outsider,'agit');
+  assert.ok(first.has_more);
+  const after=await member(outsider,"select public.list_app_notifications('agit',1,$1,$2,true) as value",
+    [first.next_cursor.created_at,first.next_cursor.id]);
+  assert.equal(after.has_more,false);
+  assert.deepEqual([first.items[0].coupon.id,after.items[0].coupon.id].sort(),[oldAward,secondAward].sort());
   await db.query("insert into public.blocks(blocker,blocked) values($1,$2)",[outsider,peer]);
   assert.equal((await filtered(outsider,'agit')).has_coupon_notifications,false);
   await db.exec("update ojjuda_rewards_internal.coupon_deliveries set storage_path='denied'");

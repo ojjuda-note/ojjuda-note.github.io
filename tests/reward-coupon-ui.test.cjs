@@ -22,7 +22,7 @@ async function pageFor(t,route,options={}){
   if(name==='/notifications-fixture')return request.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><div data-notifications-slot></div><script src="/note/notifications.js"></script>'});
   if(name==='/message-fixture')return request.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><body><script src="/features/friends/friend-messages.js"></script></body>'});
   if(name==='/admin/reward-coupon-reader.js')return request.fulfill({contentType:'application/javascript',body:'window.OjjudaCouponReader={async read(){return {code:"TESTCOUPON1234",expires:"2099-01-01",warnings:[]};}};'});
-  const allowed=['/note/notifications.js','/gift.html','/features/rewards/reward-coupon.css','/features/rewards/reward-coupon.js','/admin/rewards.html','/admin/rewards.js','/admin/rewards.css','/admin/style.css','/admin/reward-coupon-parser.js','/admin/reward-coupon-batch.js','/admin/reward-coupon-manager.js','/features/friends/friend-messages.js'];
+  const allowed=['/note/notifications.js','/gift.html','/features/rewards/reward-coupon.css','/shared/navigation/section-back.js','/features/rewards/reward-coupon.js','/admin/rewards.html','/admin/rewards.js','/admin/rewards.css','/admin/style.css','/admin/reward-coupon-parser.js','/admin/reward-coupon-batch.js','/admin/reward-coupon-manager.js','/features/friends/friend-messages.js'];
   if(!allowed.includes(name))return request.fulfill({status:404,body:''});
   const type=name.endsWith('.html')?'text/html':name.endsWith('.css')?'text/css':'application/javascript';
   return request.fulfill({contentType:type,body:await fs.readFile(path.join(ROOT,name))});
@@ -30,15 +30,29 @@ async function pageFor(t,route,options={}){
  await page.addInitScript(({owner,award,peer,options})=>{
   const state=window.couponTest={user:owner,award,peer,uploads:[],calls:[],delivered:false,failOnce:!!options.failOnce,denied:!!options.denied,holdDownload:!!options.holdDownload,authCallback:()=>{}};
   state.switchUser=id=>{state.user=id;state.authCallback(id?'SIGNED_IN':'SIGNED_OUT',id?{user:{id}}:null);};
+  const wallet=Array.from({length:options.walletSize||0},(_,i)=>{
+    const id=i===0?award:'a0000000-0000-4000-8000-'+String(i).padStart(12,'0');
+    return {id:'world:message:'+id,origin_app:'agit',kind:'world_message',source:'world',target_type:'message',target_id:id,
+      created_at:'2026-11-30T12:00:00Z',coupon_history:i%2===1,coupon:{id,title:'같은 편의점 상품권',expires_on:'2099-01-01'}};
+  });
+  state.imageIds=[];state.cursors=[];state.downloads=[];
   const pending={id:award,nickname:'당첨자',month_start:'2026-10-01',game:'tank',amount:5000,blocked_reason:null};
   const client={auth:{getUser:async()=>({data:{user:state.user?{id:state.user}:null}}),onAuthStateChange:callback=>{state.authCallback=callback;return {data:{subscription:{unsubscribe(){}}}};}},
    schema(){return this;},
-   storage:{from:()=>({upload:async(name,file)=>{state.uploads.push({name,size:file.size});return {data:{path:name}};},download:async()=>{
+   storage:{from:()=>({upload:async(name,file)=>{state.uploads.push({name,size:file.size});return {data:{path:name}};},download:async(path)=>{
+    state.downloads.push(path);
     if(state.holdDownload)await new Promise(resolve=>{state.releaseDownload=resolve;});
     const canvas=document.createElement('canvas');canvas.width=canvas.height=1;return {data:await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))};
    }})},
    rpc:async(name,args)=>{
     if(name==='app_notification_summary')return {data:{app:'agit',notifications:1,retention:0}};
+    if(name==='list_app_notifications' && options.walletSize!=null && args.p_coupon_only){
+     if(options.holdList)await new Promise(resolve=>{state.releaseList=resolve;});
+     state.cursors.push(args.p_before_id);
+     const start=args.p_before_id?wallet.findIndex(item=>item.id===args.p_before_id)+1:0;
+     const items=wallet.slice(start,start+args.p_limit),last=items.at(-1),has_more=start+items.length<wallet.length;
+     return {data:{app:'agit',items,has_more,next_cursor:has_more?{id:last.id,created_at:last.created_at}:null}};
+    }
     if(name==='list_app_notifications')return {data:{app:'agit',has_coupon_notifications:true,as_of:'2026-10-22T01:00:01Z',has_more:false,unread_count:1,items:[
      {id:'world:message:'+peer,origin_app:'agit',source:'world',kind:'world_message',target_type:'message',target_id:peer,created_at:'2026-10-22T01:00:00Z',coupon:{id:award,title:'테스트 상품',expires_on:'2099-01-01'}},
      {id:'world:message:'+owner,origin_app:'agit',source:'world',kind:'world_message',target_type:'message',target_id:owner,created_at:'2026-10-21T01:00:00Z',read_at:'2026-10-21T02:00:00Z'}
@@ -49,6 +63,11 @@ async function pageFor(t,route,options={}){
      state.calls.push(args);await new Promise(resolve=>setTimeout(resolve,70));
      if(state.failOnce){state.failOnce=false;return {error:{message:'temporary network error'}};}
      state.delivered=true;return {data:{ok:true,message_id:'test-message'}};
+    }
+    if(name==='my_reward_coupon' && options.walletSize!=null){
+     state.imageIds.push(args.p_award);
+     const item=wallet.find(row=>row.coupon.id===args.p_award);
+     return item?{data:{...item.coupon,storage_path:'private/'+item.coupon.id+'.png'}}:{error:{message:'denied'}};
     }
     if(name==='my_reward_coupon')return state.denied?{error:{message:'coupon_unavailable'}}:{data:{title:'테스트 상품',expires_on:'2099-01-01',storage_path:'private/test.png'}};
     if(name==='friend_message_thread')return {data:{app:args.p_app,peer_id:peer,nickname:'관리자',can_send:false,items:[
@@ -127,6 +146,7 @@ test('Recipient opens the coupon directly from a bell notification and enlarges 
  await coupon.waitFor();
  assert.equal(await page.getByRole('button',{name:'쪽지 읽기'}).count(),0);
  assert.equal(await page.getByRole('button',{name:'모두 읽음'}).count(),0);
+ assert.equal(await page.getByRole('link',{name:'상품권 보관함 열기'}).getAttribute('href'),'/gift.html');
  await coupon.getByRole('button',{name:'상품권 보기'}).click();
  await page.waitForURL('**/gift.html?id='+AWARD);
  await page.locator('#gift-content').waitFor();
@@ -136,4 +156,45 @@ test('Recipient opens the coupon directly from a bell notification and enlarges 
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.getByRole('button',{name:'원래 크기'}).click();
  assert.ok(await view.evaluate(el=>el.scrollWidth===el.clientWidth));
+});
+
+test('A recipient can browse every same-name coupon across pages and change the displayed barcode', async t=>{
+ const page=await pageFor(t,'/gift.html',{walletSize:105});
+ await page.setViewportSize({width:320,height:700});
+ await page.getByText('전체 상품권 105장').waitFor();
+ assert.equal(await page.locator('#gift-items a').count(),105);
+ assert.deepEqual(await page.evaluate(()=>couponTest.imageIds),[]);
+ assert.equal(await page.evaluate(()=>couponTest.cursors.length),2);
+ const links=page.locator('#gift-items a'),last=await links.last().getAttribute('data-id');
+ await links.nth(103).click();
+ await page.locator('#gift-content').waitFor();
+ assert.equal(await page.locator('#gift-position').textContent(),'104 / 105장');
+ await page.getByRole('button',{name:'다음 상품권'}).click();
+ await page.waitForFunction(id=>document.querySelector('#gift-download').download.includes(id),last);
+ assert.equal(await page.evaluate(()=>couponTest.downloads.at(-1)),'private/'+last+'.png');
+ assert.equal(await page.locator('#gift-position').textContent(),'105 / 105장');
+ assert.equal(await page.locator('#gift-next').isDisabled(),true);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.getByRole('button',{name:'이전 상품권'}).click();
+ await page.locator('#gift-list-title').click();
+ await links.first().click();
+ await page.waitForFunction(id=>document.querySelector('#gift-download').download.includes(id),AWARD);
+ assert.equal(await page.locator('#gift-position').textContent(),'1 / 105장');
+ assert.equal(await page.locator('#gift-prev').isDisabled(),true);
+ await page.goBack();
+ await page.waitForFunction(()=>!new URL(location.href).searchParams.has('id') && document.querySelector('#gift-list').open);
+ assert.equal(await page.locator('#gift-content').isHidden(),true);
+});
+test('Late wallet results cannot show a previous account’s coupons',async t=>{
+ const page=await pageFor(t,'/gift.html?id='+AWARD,{walletSize:3,holdList:true});
+ await page.locator('#gift-content').waitFor();
+ await page.evaluate(()=>{couponTest.switchUser(null);couponTest.releaseList();});
+ await page.waitForFunction(()=>document.querySelector('#gift-status').textContent.includes('로그인이 바뀌었어요'));
+ assert.equal(await page.locator('#gift-items li').count(),0);
+ assert.equal(await page.locator('#gift-content').isHidden(),true);
+});
+test('The empty wallet asks for no barcode',async t=>{
+ const page=await pageFor(t,'/gift.html',{walletSize:0});
+ await page.getByText('아직 받은 상품권이 없어요.').waitFor();
+ assert.deepEqual(await page.evaluate(()=>couponTest.imageIds),[]);
 });

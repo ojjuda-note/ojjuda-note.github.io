@@ -7,16 +7,29 @@
   <meta name="robots" content="noindex,nofollow">
   <title>받은 상품권 · 오쭈다</title>
   <link rel="icon" href="/favicon.svg">
-  <link rel="stylesheet" href="/features/rewards/reward-coupon.css?v=20261205-received-coupon1">
+  <link rel="stylesheet" href="/features/rewards/reward-coupon.css?v=20261205-coupon-wallet1">
   <script src="/config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
-  <script src="/features/rewards/reward-coupon.js?v=20261205-received-coupon1" defer></script>
+  <script src="/features/rewards/reward-coupon.js?v=20261205-coupon-wallet1" defer></script>
   <script src="/shared/navigation/section-back.js?v=20261119-history1" data-return-to="my" defer></script>
 </head>
 <body>
   <main class="gift-main">
     <a class="gift-back" href="/world.html?tab=my" data-section-return><span data-section-return-label>설정으로 돌아가기</span></a>
     <h1>받은 상품권</h1>
+    <section id="gift-wallet" aria-label="내 상품권 목록" hidden>
+      <details id="gift-list" open>
+        <summary id="gift-list-title">전체 상품권</summary>
+        <ol id="gift-items"></ol>
+      </details>
+      <nav id="gift-pager" aria-label="상품권 이동" hidden>
+        <button type="button" id="gift-prev">이전 상품권</button>
+        <span id="gift-position" role="status"></span>
+        <button type="button" id="gift-next">다음 상품권</button>
+      </nav>
+    </section>
+    <p id="gift-list-status" role="status"></p>
+    <button id="gift-list-retry" type="button" hidden>목록 다시 불러오기</button>
     <p id="gift-status" role="status" aria-live="polite">상품권을 확인하고 있어요.</p>
     <section id="gift-content" aria-labelledby="gift-title" hidden>
       <h2 id="gift-title"></h2>
