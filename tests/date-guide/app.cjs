@@ -169,10 +169,10 @@ async function harness(t,options = {}) {
 test('an explicit balanced catalog boots on the map without mounting hidden cards',async t=>{
   const h=await harness(t,{published:true,url:'https://ojjuda.kr/date/?sort=balanced'});
   const expected=h.w.OjjudaDateGuide.normalizeCatalog(...FILES.map(file=>h.data[file])).places;
-  assert.ok(expected.length>24);assert.equal(h.cards().length,0);
+  assert.ok(expected.length>25);assert.equal(h.cards().length,0);
   assert.ok(h.$('#outing-list-panel').hidden);
   assert.match(h.$('#result-count').textContent,new RegExp(expected.length.toLocaleString('ko-KR')));
-  assert.match(h.$('#page-summary').textContent,/1–24곳/);
+  assert.match(h.$('#page-summary').textContent,/1–25곳/);
   assert.equal(h.requests.length,4);assert.equal(h.geoRequests.length,0);assert.equal(h.permissionQueries.length,0);
   assert.equal(h.$('#sort').value,'balanced');assert.equal(h.$('#nearby-search').getAttribute('aria-pressed'),'false');
   assert.equal(h.$('#results-layout').dataset.view,'map');assert.equal(h.map.maps.length,1);
@@ -208,13 +208,13 @@ test('pages retain every place and restart when filters change',async t=>{
   data[FILES[0]].places=Array.from({length:65},(_,i)=>place('page-'+String(i+1).padStart(2,'0'),{lat:37.5+i/1000,photos:[photo(i+1)]}));
   data[FILES[1]].drives=[];data[FILES[2]].walks=[];data[FILES[3]].exclusions=[];
   const h=await harness(t,{data});
-  const first=h.cards();assert.equal(first.length,24);assert.equal(h.all('#results img').length,24);
+  const first=h.cards();assert.equal(first.length,25);assert.equal(h.all('#results img').length,25);
   assert.equal(h.markers().length,0);assert.equal(h.$('#page-prev').disabled,true);
   h.click('#page-next');await h.settle();const second=h.cards();
-  assert.equal(second.length,24);assert.equal(second.some(id=>first.includes(id)),false);
-  assert.match(h.$('#page-summary').textContent,/25–48곳/);
+  assert.equal(second.length,25);assert.equal(second.some(id=>first.includes(id)),false);
+  assert.match(h.$('#page-summary').textContent,/26–50곳/);
   h.click('#page-next');await h.settle();const third=h.cards();
-  assert.equal(third.length,17);assert.equal(h.$('#page-next').disabled,true);
+  assert.equal(third.length,15);assert.equal(h.$('#page-next').disabled,true);
   assert.equal(new Set([...first,...second,...third]).size,65);assert.match(h.$('#page-status').textContent,/3 \/ 3/);
   h.click('#page-prev');assert.deepEqual(h.cards(),second);
   h.click('#map-view');await h.settle();assert.equal(h.$('#places-map').dataset.mappedTotal,'65');
@@ -358,13 +358,72 @@ test('nearby success binds distance order, badges and map bounds to the same sel
   await h.success();
   assert.equal(h.$('#sort').value,'distance');assert.equal(h.$('#nearby-search').getAttribute('aria-pressed'),'true');
   assert.equal(h.$('#nearby-search').getAttribute('aria-busy'),'false');assert.match(h.$('#list-label').textContent,/가까운순.*직선거리/);
-  assert.deepEqual(h.cards(),['cafe-near','walk-near','cafe-outdoor','drive','unique-mid','cafe-far','busan','unknown']);
-  assert.equal(h.all('.card-distance').length,8);assert.match(h.$('[data-card="drive"] .card-distance').textContent,/출발지까지 약/);
-  assert.equal(h.$('[data-card="unknown"] .card-distance').textContent,'거리 미확인');
+  assert.deepEqual(h.cards(),['cafe-near','walk-near','cafe-outdoor','drive','unique-mid','cafe-far','busan']);
+  assert.equal(h.all('.card-distance').length,7);assert.match(h.$('[data-card="drive"] .card-distance').textContent,/출발지까지 약/);
+  assert.equal(h.$('#page-summary').textContent,'전체 7곳 중 1–7곳 · 25곳씩 보기');
   h.click('#map-view');await h.settle();assert.equal(h.userMarkers().length,1);assert.deepEqual(h.userMarkers()[0].coordinates,[ORIGIN.lat,ORIGIN.lng]);
   assert.equal(h.$('#places-map').dataset.mappedTotal,'7');
   const nearView=h.mainMap().views.at(-1);assert.deepEqual(nearView.coordinates,[ORIGIN.lat,ORIGIN.lng]);assert.equal(nearView.zoom,10);
   assert.match(h.$('#map-note').textContent,/드라이브는 출발지/);
+});
+
+test('nearby from the map opens 25 distance-ranked results from the entire selection and reuses the granted fix',async t=>{
+  const data=fixtureData();
+  const ranked=Array.from({length:32},(_,i)=>place('point-'+String(i+1).padStart(2,'0'),{lat:ORIGIN.lat+(i+1)/1000,lng:ORIGIN.lng}));
+  data[FILES[0]].places=[...ranked].reverse().concat([
+    place('unknown',{lat:null,lng:null}),
+    place('outside-the-filter',{region:'부산',lat:ORIGIN.lat,lng:ORIGIN.lng})
+  ]);
+  data[FILES[1]].drives=[];data[FILES[2]].walks=[];data[FILES[3]].exclusions=[];
+  const h=await harness(t,{data,url:'https://ojjuda.kr/date/?region='+encodeURIComponent('서울')});
+  // Passive discovery may confirm a fix while the visitor remains on the map.
+  await h.success();assert.equal(h.$('#results-layout').dataset.view,'map');
+  assert.equal(h.$('#nearby-label').textContent,'내 주변');
+  h.click('#nearby-search');await h.settle();
+  const ids=ranked.map(record=>record.id);
+  assert.equal(h.geoRequests.length,1);assert.equal(h.$('#results-layout').dataset.view,'list');
+  assert.equal(h.$('#sort').value,'distance');assert.deepEqual(h.cards(),ids.slice(0,25));
+  assert.equal(h.$('#page-summary').textContent,'전체 32곳 중 1–25곳 · 25곳씩 보기');
+  assert.equal(h.all('.card-distance').length,25);assert.equal(h.$('#region').value,'서울');
+  h.click('#page-next');assert.deepEqual(h.cards(),ids.slice(25));
+  h.click('#nearby-search');await h.settle();assert.equal(h.geoRequests.length,1);
+  assert.deepEqual(h.cards(),ids.slice(0,25));assert.match(h.$('#result-count').textContent,/내 주변/);
+  h.click('#nearby-search');assert.equal(h.geoRequests.length,1);
+  assert.equal(h.$('#nearby-search').getAttribute('aria-pressed'),'false');
+  h.click('#page-next');assert.ok(h.cards().includes('unknown'));
+  h.click('#map-view');await h.settle();assert.equal(h.$('#places-map').dataset.mappedTotal,'32');
+});
+
+test('the nearby list reports zero when none of the filtered places have a known coordinate',async t=>{
+  const h=await harness(t,{url:'https://ojjuda.kr/date/?sort=balanced'});
+  h.search('좌표 없는 카페');await h.locate();
+  assert.equal(h.$('#results-layout').dataset.view,'list');assert.deepEqual(h.cards(),[]);
+  assert.match(h.$('#empty-title').textContent,/위치가 확인된 장소가 없어요/);
+  h.click('#map-view');h.click('#list-view');assert.deepEqual(h.cards(),['unknown']);
+  assert.equal(h.$('[data-card="unknown"] .card-distance').textContent,'거리 미확인');
+});
+
+test('changing the view or a filter supersedes a pending nearby request, including one started during passive discovery',async t=>{
+  const h=await harness(t,{url:'https://ojjuda.kr/date/'});
+  const passive=h.geoRequests[0];h.click('#nearby-search');
+  const nearby=h.geoRequests.at(-1);
+  assert.equal(passive.signal.aborted,true);assert.equal(nearby.interactive,true);
+  h.set('region','부산');assert.equal(nearby.signal.aborted,true);
+  await h.success({},passive);await h.success({},nearby);assert.equal(h.$('#results-layout').dataset.view,'map');
+  assert.equal(h.$('#region').value,'부산');assert.equal(h.userMarkers().length,0);
+  h.click('#nearby-search');const stale=h.geoRequests.at(-1);
+  h.click('#list-view');h.click('#map-view');assert.equal(stale.signal.aborted,true);
+  await h.success({},stale);assert.equal(h.$('#results-layout').dataset.view,'map');
+  assert.equal(h.userMarkers().length,0);
+});
+
+test('the map location control only centers the map while preserving the selected ordering and filters',async t=>{
+  const h=await harness(t,{url:'https://ojjuda.kr/date/?sort=name&region='+encodeURIComponent('서울')});
+  h.click('#map-locate-direct');await h.success();
+  assert.equal(h.$('#results-layout').dataset.view,'map');assert.equal(h.$('#sort').value,'name');
+  assert.equal(h.$('#region').value,'서울');assert.equal(h.userMarkers().length,1);
+  assert.deepEqual(h.mainMap().views.at(-1).coordinates,[ORIGIN.lat,ORIGIN.lng]);
+  assert.equal(h.mainMap().views.at(-1).zoom,14);
 });
 
 test('nearby preserves category, region, environment, search and saved filters',async t=>{
@@ -424,16 +483,19 @@ test('reset clears filters and rejects a pending location result without restart
   assert.equal(h.geoRequests.length,1);assert.equal(h.$('#location-feedback').hidden,true);
 });
 
-test('explicit refresh forces a new read even while the previous position is still recent',async t=>{
-  const h=await harness(t);await h.locate();h.click('#map-view');await h.settle();const previous=h.userMarkers()[0];
-  h.click('#nearby-search');assert.equal(h.geoRequests.length,2);assert.equal(h.geoRequests[1].force,true);
-  await h.success({lat:35.16012345,lng:129.16012345});
-  assert.equal(previous.removed,true);assert.equal(h.userMarkers().length,1);
-  assert.deepEqual(h.userMarkers()[0].coordinates,[35.16012345,129.16012345]);h.click('#list-view');assert.equal(h.cards()[0],'busan');
+test('retry after an expired position requests a fresh position and opens the nearby list',async t=>{
+  const h=await harness(t);await h.locate();
+  await h.advance(h.w.OjjudaDateLocation.MAX_AGE_MS+11);assert.equal(h.$('#location-retry').hidden,false);
+  h.click('#location-retry');assert.equal(h.geoRequests.length,2);assert.equal(h.geoRequests[1].force,true);
+  await h.success({lat:35.16012345,lng:129.16012345});assert.equal(h.cards()[0],'busan');
+  h.click('#map-view');await h.settle();assert.equal(h.userMarkers().length,1);
+  assert.deepEqual(h.userMarkers()[0].coordinates,[35.16012345,129.16012345]);
 });
 
 test('permission revocation clears existing location and invalidates an in-flight refresh',async t=>{
-  const h=await harness(t);await h.locate();h.click('#nearby-search');const pending=h.geoRequests.at(-1);
+  const h=await harness(t);await h.locate();
+  h.w.OjjudaOutingPosition={hasContext:()=>true};h.click('#map-view');
+  h.click('#nearby-search');const pending=h.geoRequests.at(-1);assert.equal(h.geoRequests.length,2);
   await h.changePermission('denied');
   assert.equal(pending.signal.aborted,true);assert.equal(h.$('#sort').value,'balanced');assert.equal(h.userMarkers().length,0);assert.equal(h.all('.card-distance').length,0);
   await h.success({lat:35.16,lng:129.16},pending);assert.equal(h.$('#sort').value,'balanced');assert.equal(h.userMarkers().length,0);
@@ -442,7 +504,8 @@ test('permission revocation clears existing location and invalidates an in-fligh
 });
 
 test('a denied refresh deletes a previously valid position without Permissions API support',async t=>{
-  const h=await harness(t,{permissions:false});await h.locate();h.click('#nearby-search');await h.failure('denied');
+  const h=await harness(t,{permissions:false});await h.locate();h.click('#map-view');
+  h.click('#nearby-search');await h.failure('denied');
   assert.equal(h.$('#sort').value,'balanced');assert.equal(h.all('.card-distance').length,0);assert.equal(h.userMarkers().length,0);
   h.click('#location-retry');assert.equal(h.geoRequests.at(-1).force,true);await h.success();assert.equal(h.$('#sort').value,'distance');
 });

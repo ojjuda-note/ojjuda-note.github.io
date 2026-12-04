@@ -3,7 +3,7 @@
   'use strict';
 
   const radius = 44;
-  const pageSize = 12;
+  const pageSize = 25;
 
   function hasPoint(point) {
     return !!point && Number.isFinite(point.lat) && Number.isFinite(point.lng) &&
@@ -92,7 +92,7 @@
       }
       list.scrollTop = 0;
       previous.disabled = page === 0; next.disabled = start + pageSize >= items.length;
-      status.textContent = (page + 1) + ' / ' + Math.ceil(items.length / pageSize);
+      status.textContent = (start + 1) + '–' + Math.min(start + pageSize, items.length) + ' / ' + items.length + '곳';
     }
     draw();
     return panel;
@@ -120,7 +120,11 @@
       const element = () => marker.getElement();
       const choose = item => { map.closePopup?.(); element()?.focus({preventScroll:true}); open(item.id, element()); };
       if (count > 1) {
-        marker.bindPopup(() => choices(group.items, choose), {className:'outing-pin-popup', minWidth:190, maxWidth:265, autoPanPadding:[18,22]});
+        marker.bindPopup(() => choices(group.items, choose), {
+          className:'outing-pin-popup', minWidth:190, maxWidth:265,
+          // Leave space for expand, zoom and the location buttons around the canvas.
+          autoPanPaddingTopLeft:[8,62], autoPanPaddingBottomRight:[64,82]
+        });
         marker.on('popupopen', event => {
           event.popup.getElement()?.querySelector('.outing-pin-options button')?.focus({preventScroll:true});
         });
