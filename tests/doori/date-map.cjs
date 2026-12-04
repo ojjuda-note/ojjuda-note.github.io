@@ -181,6 +181,18 @@ async function updateDaysTest() {
     assert.equal(map.zoom, 12);
     assert.equal(map.moves.length, moveCount, 'updates never fit, pan, zoom, or auto-pan');
 
+    const hub = {name:'공식 도착역', lat:37.55, lng:126.96};
+    controller.updateDays([{origin:hub,stops:[a,b],returnHub:{...hub,time:'17:40'}}]);
+    const liveMarkers=Array.from(map.layers).filter(layer=>layer.kind==='marker');
+    assert.equal(liveMarkers.length,3,'one shared round-trip marker for the same station');
+    const station=liveMarkers.find(marker=>marker.options.title==='출발·귀환 · 공식 도착역');
+    assert.ok(station);assert.match(station.popup.querySelector('a').href,/link\/to\//);
+    station.handlers.click();assert.deepEqual(clicks,[[1,1]],'a station is not a numbered stop');
+    const before=map.moves.length, next={...b,lat:b.lat+.002};
+    controller.updateDays([{origin:hub,stops:[a,next],returnHub:hub}]);
+    assert.equal(station.removed,0);assert.equal(map.moves.length,before);
+    const latest=[...map.layers].find(layer=>layer.kind==='line');
+    assert.deepEqual(latest.points,[[hub.lat,hub.lng],[a.lat,a.lng],[next.lat,next.lng],[hub.lat,hub.lng]]);
     const markerCount = state.markers.length;
     element.remove();
     controller.updateDays([{stops: [a, b]}]); controller.focus(0, 0); controller.showDay(0);

@@ -216,6 +216,7 @@
     return '<img data-place-photo="' + role + '"' + retry + ' src="' + escape(src) + '" alt="' + escape(photo.alt || place.name + ' 사진') + '" loading="' + (role === 'card' ? 'lazy' : 'eager') + '" decoding="async" referrerpolicy="no-referrer"' + (role === 'card' ? ' width="240" height="180"' : '') + (failed ? ' hidden' : '') + '><span class="photo-unavailable"' + (failed ? '' : ' hidden') + '>' + fallback + '</span>';
   }
   function officialPhotoSource(place) {
+    if (place.photoPageUrl) return {url:place.photoPageUrl,label:'공식 사진 보기',description:'시설에서 공개한 실제 장소 사진을 볼 수 있어요.'};
     const instagram = [place.website,...place.verificationSources].find(value => {
       try { return ['instagram.com','www.instagram.com','m.instagram.com'].includes(new URL(value).hostname); } catch (_) { return false; }
     });

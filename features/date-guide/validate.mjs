@@ -79,7 +79,7 @@ export function inspectData(data = {}, {checkedAt = todayInSeoul()} = {}) {
       }
       if (!model.REGIONS.includes(row.region)) fail(`${where}.region`,'expected one of the 17 short region names');
       coordinates(row,where); url(row,'sourceUrl',where); date(row.sourceCheckedAt, `${where}.sourceCheckedAt`);
-      for (const key of ['website','parkingSourceUrl','pathDistanceSourceUrl']) url(row,key,where,false);
+      for (const key of ['website','photoPageUrl','parkingSourceUrl','pathDistanceSourceUrl']) url(row,key,where,false);
       if (name === 'walks') {
         if (row.kind !== 'walk') fail(`${where}.kind`,'expected walk');
         // The shared walking data retains its park/garden/trail subtype.
@@ -99,6 +99,24 @@ export function inspectData(data = {}, {checkedAt = todayInSeoul()} = {}) {
           fail(`${where}.tags`,'expected short, nonempty text tags');
         for (const key of ['bookingNote','priceNote','accessNote','parkingNote']) string(row,key,where,{empty:true});
       }
+      if (has(row,'seasonal') && typeof row.seasonal !== 'boolean') fail(where+'.seasonal','expected true or false');
+      if (has(row,'operatingPeriods')) {
+        if (!Array.isArray(row.operatingPeriods)) fail(where+'.operatingPeriods','expected sourced date intervals');
+        else for (const period of row.operatingPeriods) {
+          if (!isObject(period) || !validDate(period.start) || !validDate(period.end) || period.start > period.end)
+            fail(where+'.operatingPeriods','expected an ordered pair of dates');
+          else url(period,'sourceUrl',where+'.operatingPeriods');
+        }
+      }
+      if (has(row,'operatingMonths')) {
+        if (!Array.isArray(row.operatingMonths) || row.operatingMonths.some(n=>!Number.isInteger(n)||n<1||n>12))
+          fail(where+'.operatingMonths','expected calendar months');
+        url(row,'seasonSourceUrl',where);
+      }
+      if (has(row,'closedWeekdays') && (!Array.isArray(row.closedWeekdays) || row.closedWeekdays.some(rule=>
+        !Number.isInteger(rule?.day)||rule.day<0||rule.day>6||!Array.isArray(rule.weeks)||
+        !rule.weeks.length||rule.weeks.some(n=>!Number.isInteger(n)||n<1||n>5))))
+        fail(where+'.closedWeekdays','expected weekday and weeks of the month');
       if (has(row,'scheduleNote')) string(row,'scheduleNote',where,{empty:true});
       if (has(row,'photos')) {
         if (!Array.isArray(row.photos) || row.photos.length > 8) fail(`${where}.photos`,'expected up to 8 verified photos');

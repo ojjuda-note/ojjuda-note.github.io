@@ -82,22 +82,22 @@
     return leafletLoading;
   }
 
-  function pinIcon(L, label, color) {
+  function pinIcon(L, label, color, endpoint = false) {
     const pin = doc.createElement('span');
-    pin.className = 'doori-date-map-pin'; pin.textContent = String(label);
+    pin.className = endpoint ? 'doori-date-map-pin dc-endpoint-pin' : 'doori-date-map-pin'; pin.textContent = String(label);
     Object.assign(pin.style, {
       display: 'flex', alignItems: 'center', justifyContent: 'center', width: '34px', height: '34px',
       borderRadius: '50%', background: color, border: '3px solid white', color: 'white', fontWeight: '800',
-      fontSize: '15px', boxSizing: 'border-box', boxShadow: '0 2px 9px #332c3940'
+      fontSize: endpoint ? '12px' : '15px', boxSizing: 'border-box', boxShadow: '0 2px 9px #332c3940'
     });
     return L.divIcon({className: 'doori-date-map-marker', html: pin, iconSize: [34, 34], iconAnchor: [17, 17], popupAnchor: [0, -18]});
   }
-  function popupFor(stop, index) {
+  function popupFor(stop, titleText, endpoint) {
     const wrap = doc.createElement('div'), title = doc.createElement('strong'), link = doc.createElement('a');
-    title.textContent = (index + 1) + '. ' + nameOf(stop); wrap.append(title);
+    title.textContent = titleText; wrap.append(title);
     const place = placeOf(stop), address = text(place && place.address, 200);
     if (address) { const line = doc.createElement('p'); line.textContent = address; wrap.append(line); }
-    link.textContent = '카카오맵에서 보기'; link.href = searchUrl(stop);
+    link.textContent = '카카오맵에서 보기'; link.href = endpoint ? routeUrl([stop]) : searchUrl(stop);
     link.target = '_blank'; link.rel = 'noopener noreferrer'; link.style.display = 'block';
     link.style.marginTop = '8px'; wrap.append(link);
     return wrap;
@@ -202,13 +202,21 @@
           if (segment.length > 1) segments.push(segment);
           segment = [];
         }
-        stops.forEach(function (stop, stopIndex) {
+        const visits = stops.map((stop, index) => ({stop, index}));
+        const start = stops.length && pointOf(day.origin), end = stops.length && pointOf(day.returnHub);
+        const roundTrip = start && end && start.lat === end.lat && start.lng === end.lng;
+        if (start) visits.unshift({stop: day.origin, endpoint: roundTrip ? '왕복' : '출발'});
+        if (end) visits.push({stop: day.returnHub, endpoint: '귀환', pinAtStart: roundTrip});
+        visits.forEach(function ({stop, index: stopIndex, endpoint, pinAtStart}) {
           const point = pointOf(stop);
           if (!point) { geometry.push(null); finishSegment(); return; }
-          const latlng = [point.lat, point.lng], key = dayIndex + ':' + stopIndex;
-          geometry.push(latlng); points.push(latlng); segment.push(latlng); retained.add(key);
-          const name = nameOf(stop), title = (stopIndex + 1) + '. ' + name;
-          const contentKey = JSON.stringify([name, text(placeOf(stop).address, 200), searchUrl(stop)]);
+          const latlng = [point.lat, point.lng], key = dayIndex + ':' + (endpoint || stopIndex);
+          geometry.push(latlng); points.push(latlng); segment.push(latlng);
+          if (pinAtStart) return;
+          retained.add(key);
+          const name = nameOf(stop);
+          const title = endpoint ? (endpoint === '왕복' ? '출발·귀환' : endpoint) + ' · ' + name : (stopIndex + 1) + '. ' + name;
+          const contentKey = JSON.stringify([title, text(placeOf(stop).address, 200), endpoint ? routeUrl([stop]) : searchUrl(stop)]);
           let entry = markers.get(key);
           if (entry) {
             const moved = entry.point[0] !== point.lat || entry.point[1] !== point.lng;
@@ -217,7 +225,7 @@
               entry.marker.closePopup();
               if (moved) entry.marker.setLatLng(latlng);
               if (entry.contentKey !== contentKey) {
-                entry.marker.setPopupContent(popupFor(stop, stopIndex));
+                entry.marker.setPopupContent(popupFor(stop, title, endpoint));
                 entry.marker.options.title = title; entry.marker.options.alt = name;
                 const icon = entry.marker.getElement();
                 if (icon) { icon.title = title; icon.setAttribute('aria-label', title); }
@@ -226,13 +234,13 @@
             }
           } else {
             const marker = L.marker(latlng, {
-              icon: pinIcon(L, stopIndex + 1, COLORS[dayIndex % COLORS.length]),
+              icon: pinIcon(L, endpoint || stopIndex + 1, endpoint ? '#425e4f' : COLORS[dayIndex % COLORS.length], !!endpoint),
               title: title, alt: name, keyboard: true
-            }).bindPopup(popupFor(stop, stopIndex)).addTo(map);
+            }).bindPopup(popupFor(stop, title, endpoint)).addTo(map);
             marker.on('click', function () {
               if (!operation.valid()) return;
               if (active !== dayIndex) showDay(dayIndex);
-              if (typeof options.onStopClick === 'function') options.onStopClick(dayIndex, stopIndex);
+              if (!endpoint && typeof options.onStopClick === 'function') options.onStopClick(dayIndex, stopIndex);
             });
             entry = {marker: marker, dayIndex: dayIndex, point: latlng, contentKey: contentKey};
             markers.set(key, entry); styleMarker(entry);

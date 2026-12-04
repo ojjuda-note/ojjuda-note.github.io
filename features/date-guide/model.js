@@ -62,7 +62,7 @@
       indoor:category === 'walk' || category === 'drive' ? false : typeof raw.indoor === 'boolean' ? raw.indoor : null,
       reservation:['required','recommended','walk-in','unknown'].includes(raw.reservation) ? raw.reservation : 'unknown',
       bookingNote:text(raw.bookingNote), scheduleNote:text(raw.scheduleNote), priceNote:text(raw.priceNote), accessNote:text(raw.accessNote), parkingNote:text(raw.parkingNote),
-      website:safeUrl(raw.website), sourceUrl, sourceName:text(raw.sourceName,120), sourceCheckedAt:date(raw.sourceCheckedAt) || date(checkedAt),
+      website:safeUrl(raw.website), photoPageUrl:safeUrl(raw.photoPageUrl), sourceUrl, sourceName:text(raw.sourceName,120), sourceCheckedAt:date(raw.sourceCheckedAt) || date(checkedAt),
       photos:normalizePhotos(raw.photos),
       verificationSources:Array.isArray(raw.verificationSources) ? [...new Set(raw.verificationSources.map(safeUrl).filter(Boolean))].slice(0,6) : [],
       route, routeNote:text(raw.routeNote), coordinateNote:text(raw.coordinateNote || (raw.coordinateSource && raw.coordinateSource.note)),
