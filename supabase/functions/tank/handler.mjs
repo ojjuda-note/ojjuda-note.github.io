@@ -1,4 +1,4 @@
-import {newGame,advance,validateCommand} from './engine.mjs';
+import {newGame,advance,validateCommand,PLAYABLE_WEAPONS} from './engine.mjs';
 import {computerCommand} from './computer.mjs';
 const origins=new Set(['https://ojjuda.kr','https://www.ojjuda.kr','https://ojjuda-note.github.io']);
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -62,13 +62,14 @@ export function createHandler({env,fetchImpl=fetch,seed=()=>crypto.getRandomValu
    if(['start','fire','cpu','surrender'].includes(body.action)){
     result=await rpc('read',{p_room:body.room_id});
     if(!result.room.requests.includes(body.request_id)){
+     if(body.action==='fire'&&!PLAYABLE_WEAPONS.includes(body.command.weapon))throw Error('invalid_move');
      result=await catchUp(result);
      if(body.version!==result.room.version)throw Error('state_conflict');
      let next,event={type:body.action,actor:result.seat,fromVersion:body.version};
      if(body.action==='start'){
       if(result.room.host_id!==user.id||result.room.status!=='waiting')throw Error('not_room_owner');
       const names=result.room.mode==='local'?Array.from({length:result.room.capacity},(_,i)=>`플레이어 ${i+1}`):result.room.mode==='solo'?[result.room.names[0],...Array.from({length:result.room.capacity-1},(_,i)=>`컴퓨터 ${i+1}`)]:result.room.names;
-      next={state:newGame(names,result.room.id,seed(),Date.now()),price:0};
+      next={state:newGame(names,result.room.id,seed(),Date.now(),body.battlefield??'random'),price:0};
      }else if(body.action==='cpu'){
       if(result.room.mode!=='solo'||result.room.status!=='active'||result.room.state.turn===result.seat)throw Error('not_your_turn');
       const command=computerCommand(result.room.state,Date.now());
@@ -77,7 +78,7 @@ export function createHandler({env,fetchImpl=fetch,seed=()=>crypto.getRandomValu
      }else{
       if(result.room.status!=='active')throw Error('room_unavailable');
       // Ignore all client state, cost, weapon metadata and command.type fields.
-      const command=body.action==='surrender'?{type:'surrender'}:{type:'fire',weapon:body.command.weapon,basicWeapon:body.command.basicWeapon,angle:body.command.angle,power:body.command.power,moves:body.command.moves,windTime:Date.now()};
+      const command=body.action==='surrender'?{type:'surrender'}:{type:'fire',weapon:body.command.weapon,basicWeapon:0,...(body.command.model!==undefined?{model:body.command.model}:{}),angle:body.command.angle,power:body.command.power,moves:body.command.moves,windTime:Date.now()};
       const seat=result.room.mode==='local'?result.room.state.turn:result.seat;
       next=advance(result.room.state,seat,command);event.actor=seat;event.command=command;
      }

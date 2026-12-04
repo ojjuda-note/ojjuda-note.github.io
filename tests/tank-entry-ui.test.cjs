@@ -92,6 +92,7 @@ window.tankEntryFixture={completed:[],coins:()=>$.coins};
     await page.locator('.tank-game-dialog').waitFor({state:'detached'});
    }
    await frame.locator('#startSolo:not([disabled])').waitFor();await entry();
+   const field=mode==='online'?'city':viewport.width===390?'beach':'desert';
    async function start(){if(mode==='online'){
     await frame.locator('#onlineMode').click();
     await frame.locator('#roomTitle').fill('로컬 테스트 대전');
@@ -100,15 +101,26 @@ window.tankEntryFixture={completed:[],coins:()=>$.coins};
     const mine=await service.call(actor,{action:'mine'});assert.equal(mine.status,200);
     const joined=await service.join(friend,mine.room);assert.equal(joined.status,200);
     await frame.locator('#startMatch:not([disabled])').waitFor();
+    await frame.locator('#battlefield').selectOption(field);
     await frame.locator('#startMatch').click();
    }else{
     if(mode==='local')await frame.locator('#localMode').click();
     if(mode==='local')await frame.locator('#localPlayers').selectOption('2');
     else assert.equal(await frame.locator('#soloOpponents').inputValue(),'3','the reported default three-computer setup is preserved');
+    await frame.locator('#battlefield').selectOption(field);
     await frame.locator(mode==='local'?'#startLocal':'#startSolo').click();
    }}
    await start();
    await playing();
+   await child().waitForFunction(id=>mapId===id&&backdrops.get(id)?.naturalWidth>0,field);
+   assert.equal((await service.call(actor,{action:'mine'})).room.game.battlefield,field);
+   await frame.locator('#wpn').click();assert.equal(await frame.locator('.model-card').count(),3);
+   for(const model of ['needle','bastion','thunder']){
+    const card=frame.locator('[data-model="'+model+'"]');await card.click();
+    assert.equal(await card.getAttribute('aria-pressed'),'true');
+    assert.equal(await child().evaluate(()=>TankView.input().model),model);
+   }
+   await frame.locator('#pClose').click();
    assert.equal(await page.evaluate(()=>tankEntryFixture.coins()),100,'the real World wallet callback accepts the service response');
    const previous=(await service.call(actor,{action:'mine'})).room.id;
    await close();await card.click();

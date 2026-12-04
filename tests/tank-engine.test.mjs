@@ -1,6 +1,37 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {newGame,createEngine,advance,WEAPONS,windAt,WIND_MAX,TANK_SCALE} from '../games/tank/engine.mjs';
+import {newGame as createMatch,TANK_MODELS,createEngine,advance,WEAPONS,windAt,WIND_MAX,TANK_SCALE} from '../games/tank/engine.mjs';
+// Keep the historic physics fixtures on the recorded classic rules.
+const newGame=(names,id,seed,time=0)=>createMatch(names,id,seed,time,null);
+for(const field of ['desert','beach','city']){
+ const game=createMatch(['A','B','C'],'map-'+field,17,0,field);
+ assert.equal(game.battlefield,field);assert.equal(new Set(game.tanks.map(t=>t.model)).size,3);
+ assert.deepEqual(createEngine(game).snapshot(),game);
+}
+assert.equal(createMatch(['a','b'],'auto',17).battlefield,'city');
+assert.throws(()=>createMatch(['a','b'],'invalid',17,0,'unknown'),/invalid_options/);
+for(const [model,profile] of Object.entries(TANK_MODELS)){
+ for(const defender of Object.keys(TANK_MODELS)){
+  const game=createMatch(['a','b'],'roles',1,0,'desert');
+  game.terrain.fill(150);game.wind=0;
+  Object.assign(game.tanks[0],{x:640,y:300,model});
+  Object.assign(game.tanks[1],{x:656,y:300,model:defender});
+  const e=createEngine(game);e.begin({type:'fire',weapon:0,model,angle:0,power:5,moves:[]});
+  assert.equal(e.view().shots.length,profile.volley);
+  // Isolate direct impact at the center of each blast from terrain and falling damage.
+  const v=e.view();for(const shot of v.shots){shot.delay=0;shot.x=v.tanks[1].x;shot.y=v.tanks[1].y-4;shot.vx=0;shot.vy=0;}
+  e.step();const hp=e.view().tanks[1].hp;
+  const perShot=Math.round(profile.damage/profile.volley*(1-TANK_MODELS[defender].armor));
+  assert.equal(100-hp,perShot*profile.volley,model+' vs '+defender);
+ }
+}
+{
+ const game=createMatch(['A','B'],'lock',19);
+ const e=createEngine(game);e.begin({type:'fire',model:'thunder',weapon:6,angle:55,power:40,moves:[]});assert.equal(e.view().tanks[0].model,'thunder');
+ game.tanks[0].lastAng=40;
+ const alternate=game.tanks[0].model==='needle'?'bastion':'needle';
+ assert.throws(()=>createEngine(game).begin({type:'fire',model:alternate,weapon:0,angle:55,power:40,moves:[]}),/invalid_move/);
+}
 function harmlessTurn(game){
  const t=game.tanks[game.turn];
  return advance(game,game.turn,{type:'fire',weapon:10,angle:t.lastAng??t.ang,power:t.lastPow??t.pow,moves:[]}).state;

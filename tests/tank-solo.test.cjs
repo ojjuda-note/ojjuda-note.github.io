@@ -16,13 +16,13 @@ const {fixture,ids}=require('./tank-online-fixture.cjs');
   assert.equal((await cpu(room)).error,'not_your_turn');
   await f.db.query("update ojjuda_tank_internal.rooms set deadline=clock_timestamp()-interval '1 hour' where id=$1",[room.id]);
   assert.equal((await f.call(ids[0],{action:'read',room_id:room.id})).room.version,room.version);
-  const paid={weapon:3,angle:0,power:50,moves:[]},requestId=randomUUID();
-  const shot=await f.move(ids[0],room,paid,requestId);assert.equal(shot.ok,true);assert.equal(shot.coins,98);
-  assert.equal((await f.move(ids[0],room,paid,requestId)).coins,98);room=shot.room;
+  const paid={weapon:6,angle:0,power:50,moves:[]},requestId=randomUUID();
+  const shot=await f.move(ids[0],room,paid,requestId);assert.equal(shot.ok,true);assert.equal(shot.coins,99);
+  assert.equal((await f.move(ids[0],room,paid,requestId)).coins,99);room=shot.room;
   for(let i=0;i<room.capacity*2&&room.status==='active'&&room.game.turn!==0;i++){
    const old=room,id=randomUUID(),next=await cpu(old,id);assert.equal(next.ok,true,JSON.stringify(next));
-   assert.equal(next.coins,98);assert.equal(next.room.event.computer,true);assert.ok(next.room.event.command.weapon<3);
-   const repeated=await cpu(old,id);assert.equal(repeated.room.version,next.room.version);assert.equal(repeated.coins,98);
+   assert.equal(next.coins,99);assert.equal(next.room.event.computer,true);assert.equal(next.room.event.command.weapon,0);
+   const repeated=await cpu(old,id);assert.equal(repeated.room.version,next.room.version);assert.equal(repeated.coins,99);
    room=next.room;
   }
   assert.equal(room.game.turn,0);
@@ -49,7 +49,7 @@ const {fixture,ids}=require('./tank-online-fixture.cjs');
    const sample=newGame(Array.from({length:size},(_,i)=>String(i)),'balance',seed*1777,1700000000000+seed*8000);
    sample.turn=seed%size;sample.shotNo=seed;
    const before=structuredClone(sample),command=computerCommand(sample),next=observeShot(sample,command);
-   assert.equal(next.price,0);assert.ok(command.weapon<3);
+   assert.equal(next.price,0);assert.equal(command.weapon,0);
    assert.deepEqual(sample,before,'aim previews must not change the saved battle');
    if(seed===1)assert.deepEqual(computerCommand(sample),command,'retrying does not reroll accuracy');
    const damage=sample.tanks.reduce((sum,t,i)=>sum+(i===sample.turn?0:t.hp-next.state.tanks[i].hp),0);
@@ -81,7 +81,7 @@ const {fixture,ids}=require('./tank-online-fixture.cjs');
   room=(await f.call(ids[0],{action:'create',request_id:randomUUID(),options:{mode:'solo',capacity:12,title:'최대 인원'}})).room;
   room=(await f.start(ids[0],room)).room;assert.equal(room.game.tanks.length,12);
   const ended=await f.call(ids[0],{action:'surrender',room_id:room.id,version:room.version,request_id:randomUUID()});
-  assert.equal(ended.room.status,'finished');assert.equal(ended.room.game.tanks[0].hp,0);assert.equal(ended.coins,98);
+  assert.equal(ended.room.status,'finished');assert.equal(ended.room.game.tanks[0].hp,0);assert.equal(ended.coins,99);
   console.log(`PASS: CPU hit rate ${hits}/600 (${(hits/6).toFixed(2)}%), furthest nearby landing ${furthestLanding.toFixed(1)}, computer targets at both edges and strong winds, solo privacy, 1–11 opponents, no timer, CPU authority, replay-safe billing, automatic turn cycle, defeat, leave and computer duel (${turns} turns)`);
  }finally{await f.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

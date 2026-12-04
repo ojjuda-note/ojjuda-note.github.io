@@ -109,6 +109,16 @@ button:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
 .wcard b{font-weight:400;font-size:17px;display:flex;justify-content:space-between;gap:6px}
 .wcard small{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.3}
 .wcard.sel{border-color:var(--fire);box-shadow:inset 0 0 0 1px var(--fire)}
+#mapSetup{margin:8px 0}#mapSetup select{width:100%;min-height:42px}
+.loadout-name{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05}
+.loadout-name small{font:600 11px/1.2 system-ui;color:#594d3d}
+#modelSection{margin-bottom:12px}.sheet h2{font:700 17px/1.2 system-ui;margin:0 0 7px}
+#modelHint{margin:0 0 8px;font:14px/1.4 system-ui;color:var(--muted)}
+#modelGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.model-card{display:grid;justify-items:center;gap:4px;min-width:0;padding:6px 3px;border:1px solid var(--line);border-radius:8px;background:#f8f3e8;color:#27292d;font:600 14px/1.25 system-ui;cursor:pointer}
+.model-card[aria-pressed="true"]{border:2px solid #73532e;background:#efe1c9}
+.model-card:disabled{cursor:default}.model-card canvas{width:min(100%,100px);height:auto}
+.model-card small{font:12px/1.4 system-ui;color:#49413b;text-align:center}
 #pClose{width:100%;height:42px;font-size:17px}
 @media (max-height:380px){.angle-step{width:32px}#prot{width:84px;height:48px}#fire{width:50px;height:50px;font-size:12px}.mv button,#wpn{height:34px}.pl{padding:3px 10px 5px}.pl .nm{font-size:14px}#wind b{font-size:16px}}
 #stage{display:grid;place-items:center}
@@ -167,7 +177,7 @@ body:not(.in-match) #controls{display:none}
 <div id="controls">
 <div id="netHud" hidden><span id="netTurn"></span><span id="netCoins"></span><button id="soloSpeed" type="button" hidden aria-label="혼자 하기 속도 1배, 누르면 2배">속도 ×1</button><button id="surrender">항복</button></div>
 <div id="left" class="pnl">
-  <button id="wpn" class="btn"><span id="wName">일반탄</span><span id="wAmmo">∞</span></button>
+  <button id="wpn" class="btn" aria-label="전차와 포탄 선택"><span class="loadout-name"><small id="modelName">전차 · 포탄</small><span id="wName">일반탄</span></span><span id="wAmmo">∞</span></button>
   <div class="mv"><button id="mvL" class="btn" aria-label="왼쪽으로 이동">◀</button><button id="mvR" class="btn" aria-label="오른쪽으로 이동">▶</button></div>
   <div class="fuel">연료<div class="bar"><i id="fuelI"></i></div></div>
 </div>
@@ -198,6 +208,7 @@ body:not(.in-match) #controls{display:none}
    <button id="newMatch" class="ge-secondary" type="button">새 게임</button>
    <p id="resumeHint" class="ge-hint"></p>
   </div>
+  <div id="mapSetup"><label class="ge-label" for="battlefield">전장</label><select id="battlefield"><option value="random">무작위 전장</option><option value="desert">사막 · 붉은 협곡</option><option value="beach">해변 · 등대 해안</option><option value="city">시가전 · 해 질 녘 도심</option></select></div>
   <div id="entryHome">
    <div class="seg ge-play-modes" role="group" aria-label="게임 모드"><button type="button" id="soloMode" class="on" aria-pressed="true">혼자 하기</button><button type="button" id="localMode" aria-pressed="false">같은 기기</button><button type="button" id="onlineMode" aria-pressed="false">온라인 대전</button></div>
    <div id="soloSetup"><label class="ge-label" for="soloOpponents">컴퓨터 상대</label><select id="soloOpponents"><option value="1">컴퓨터 1명</option><option value="2">컴퓨터 2명</option><option value="3" selected>컴퓨터 3명</option><option value="4">컴퓨터 4명</option><option value="5">컴퓨터 5명</option><option value="6">컴퓨터 6명</option><option value="7">컴퓨터 7명</option><option value="8">컴퓨터 8명</option><option value="9">컴퓨터 9명</option><option value="10">컴퓨터 10명</option><option value="11">컴퓨터 11명</option></select><button id="startSolo" class="ge-primary" type="button" disabled>혼자 시작하기</button><span class="ge-hint">나 1명 + 컴퓨터 · 시간 제한 없이 즐겨요</span></div>
@@ -211,7 +222,7 @@ body:not(.in-match) #controls{display:none}
   <div id="waitingRoom" hidden><h2 id="waitingTitle"></h2><div id="waitingCodeRow" class="waiting-code"><strong id="waitingCode"></strong><button id="copyCode" class="ge-secondary" type="button">복사</button></div><p id="waitingCount"></p><div id="waitingNames"></div><p id="waitingHint">방장이 시작하면 모두 함께 전투에 들어가요.</p><button id="inviteFriends" class="ge-secondary" type="button">친구 초대</button><div class="tank-room-actions"><button id="leaveRoom" class="ge-secondary" type="button">방 나가기</button><button id="startMatch" class="ge-primary" type="button">전투 시작</button></div></div>
   <button id="exitEntry" class="ge-secondary" type="button">오락실로</button>
   <p id="netMessage" class="ge-hint" role="status">오쭈다 로그인 확인 중…</p>
-  <details class="ge-more"><summary>게임 방법 · 순위 · 탄 가격</summary><button type="button" class="ge-secondary" data-practice-replay>튜토리얼</button><p>순위는 이긴 상대 수 → 같은 상대 수에서의 이번 달 최고 연승 → 먼저 달성한 순이에요. 한 번 지면 상대 수에 관계없이 현재 연승은 0부터 다시 세지만, 이번 달 최고 연승은 남아요. 예를 들어 11명 상대 1연승은 4명 상대 10연승보다 높아요. 유료탄으로 이겨도 똑같이 인정돼요.</p><p>휴대폰을 가로·세로 어느 방향으로 들어도 플레이할 수 있어요. 바람은 0~3이 70%, 4~7이 20%, 8~10이 10% 확률로 매 차례 바뀌고, 그 차례의 조준과 비행 중에는 유지돼요. 각도기를 누르거나 끌어서 각도를 맞추고, ◀ / ▶ 버튼으로 포신을 왼쪽 / 오른쪽으로 0.5도씩 기울여요. 파워는 − / + 버튼으로 1씩 조절하거나 위쪽 막대를 눌러 맞춰요. 각도·파워 버튼을 길게 누르면 계속 조절되고, 손을 떼면 멈춰요. 맞춘 뒤 발사를 눌러요. 마지막 발사 각도와 힘은 내 차례가 돌아오거나 이어하기를 해도 그대로 유지돼요. 왼쪽 아래 이동 화살표로 탱크를 움직이고 화면을 밀어 전장을 볼 수 있어요.</p><p>공격 포탄이나 폭발이 맨바닥까지 닿으면 지진이 나요. 바닥에 남은 얇은 흙을 뚫었을 때도 발생해요. 높은 땅이 무너지고 구덩이가 메워져 전장 전체가 평평해져요. 떨어지는 탱크에는 착지할 때 낙하 피해가 들어가요. 지진은 한 번 발사할 때 한 번만 발생해요.</p><table aria-label="포탄 발사 1회 가격"><tbody><tr><th scope="row">무료</th><td>일반탄 · 대형탄 · 산탄 · 강철비</td></tr><tr><th scope="row">1쭈</th><td>통통탄 · 굴착탄 · 흙폭탄 · 치료탄 · 이사탄</td></tr><tr><th scope="row">2쭈</th><td>분열탄 · 굴러탄</td></tr><tr><th scope="row">3쭈</th><td>관통탄 · 유도탄 · 벙커버스터</td></tr><tr><th scope="row">5쭈</th><td>핵탄</td></tr></tbody></table><p>선택한 무료 기본탄은 직접 바꾸기 전까지 내 차례에 계속 이어져요. 특수탄을 쓴 뒤에는 선택해 둔 기본탄으로 돌아와요. 특수탄은 발사할 때마다 차감돼요. 선택만 하면 차감되지 않아요. 같은 기기에서는 모든 플레이어가 로그인한 계정의 쭈를 함께 써요. 컴퓨터는 무료 기본탄만 사용해요.</p><p>같은 기기는 2~12명이 시간 제한 없이 번갈아 조작해요. 온라인은 2~12명이 각자의 기기로 참여해요. 살아 있는 탱크가 한 번씩 쏘면 다음 라운드의 발사 순서가 무작위로 섞여요. 차례를 3번 연속 놓치면 탈락하고 관전할 수 있어요. 혼자 하기는 속도 ×1 / ×2 / ×4 / ×8을 선택할 수 있고, 내 탱크가 파괴되면 종료돼요.</p></details>
+  <details class="ge-more"><summary>게임 방법 · 순위 · 탄 가격</summary><button type="button" class="ge-secondary" data-practice-replay>튜토리얼</button><p>순위는 이긴 상대 수 → 같은 상대 수에서의 이번 달 최고 연승 → 먼저 달성한 순이에요. 한 번 지면 상대 수에 관계없이 현재 연승은 0부터 다시 세지만, 이번 달 최고 연승은 남아요. 예를 들어 11명 상대 1연승은 4명 상대 10연승보다 높아요. 유료탄으로 이겨도 똑같이 인정돼요.</p><p>휴대폰을 가로·세로 어느 방향으로 들어도 플레이할 수 있어요. 바람은 0~3이 70%, 4~7이 20%, 8~10이 10% 확률로 매 차례 바뀌고, 그 차례의 조준과 비행 중에는 유지돼요. 각도기를 누르거나 끌어서 각도를 맞추고, ◀ / ▶ 버튼으로 포신을 왼쪽 / 오른쪽으로 0.5도씩 기울여요. 파워는 − / + 버튼으로 1씩 조절하거나 위쪽 막대를 눌러 맞춰요. 각도·파워 버튼을 길게 누르면 계속 조절되고, 손을 떼면 멈춰요. 맞춘 뒤 발사를 눌러요. 마지막 발사 각도와 힘은 내 차례가 돌아오거나 이어하기를 해도 그대로 유지돼요. 왼쪽 아래 이동 화살표로 탱크를 움직이고 화면을 밀어 전장을 볼 수 있어요.</p><p>공격 포탄이나 폭발이 맨바닥까지 닿으면 지진이 나요. 바닥에 남은 얇은 흙을 뚫었을 때도 발생해요. 높은 땅이 무너지고 구덩이가 메워져 전장 전체가 평평해져요. 떨어지는 탱크에는 착지할 때 낙하 피해가 들어가요. 지진은 한 번 발사할 때 한 번만 발생해요.</p><table aria-label="포탄 발사 1회 가격"><tbody><tr><th scope="row">무료</th><td>일반탄</td></tr><tr><th scope="row">1쭈</th><td>굴착탄</td></tr></tbody></table><p>첫 이동이나 첫 발사 전에 전차·포탄 버튼에서 송곳, 철벽, 우레 중 한 대를 고르세요. 전차 크기와 피격 범위는 모두 같아요. 일반탄으로 상대 전차를 직접 맞히거나 굴착탄으로 발밑을 깊게 팔 수 있어요. 굴착탄은 발사할 때만 1쭈를 쓰고, 다음 차례에는 일반탄으로 돌아와요. 같은 기기에서는 로그인한 계정의 쭈를 함께 써요. 컴퓨터는 일반탄을 사용해요.</p><p>같은 기기는 2~12명이 시간 제한 없이 번갈아 조작해요. 온라인은 2~12명이 각자의 기기로 참여해요. 살아 있는 탱크가 한 번씩 쏘면 다음 라운드의 발사 순서가 무작위로 섞여요. 차례를 3번 연속 놓치면 탈락하고 관전할 수 있어요. 혼자 하기는 속도 ×1 / ×2 / ×4 / ×8을 선택할 수 있고, 내 탱크가 파괴되면 종료돼요.</p></details>
  </section>
 </main>
 <div id="netNotice" role="status"></div>
@@ -222,7 +233,7 @@ body:not(.in-match) #controls{display:none}
 </div>
 </div>
 <div id="picker" class="ov hidden">
-  <div class="sheet"><div class="wgrid" id="wgrid"></div><button id="pClose" class="btn">닫기</button></div>
+  <div class="sheet"><section id="modelSection" hidden><h2 id="modelHeading">전차 선택</h2><p id="modelHint"></p><div id="modelGrid"></div></section><h2>포탄</h2><div class="wgrid" id="wgrid"></div><button id="pClose" class="btn">닫기</button></div>
 </div>
 
 <script>
@@ -269,6 +280,26 @@ let windBase=0,windTarget=0,gustT=0,motes=[];
 for(let i=0;i<30;i++)motes.push({x:Math.random(),y:Math.random(),l:Math.random()*0.6+0.4});
 let ground=new Float32Array(801),far=[],stars=[],FLOOR=1e9,FR=0,MH=600,EXTRA=0,PL=300,camY=0;
 const CS=2;let GW=0,GH=0,mask=new Uint8Array(1),noise=new Int8Array(1),active=new Set(),tDirty=true;
+const scenery={
+ desert:{name:'사막',sky:'#c88762',surface:[251,190,98],top:[164,91,48],bottom:[96,52,38]},
+ beach:{name:'해변',sky:'#469ed1',surface:[255,230,162],top:[195,156,99],bottom:[111,88,70]},
+ city:{name:'시가전',sky:'#5a6590',surface:[164,172,185],top:[98,101,116],bottom:[53,55,70]}
+};
+let mapId='desert';
+const backdrops=new Map();
+function drawBackdrop(){
+  const theme=scenery[mapId];
+  let image=backdrops.get(mapId);
+  if(!image){image=new Image();image.src='./scenery/'+mapId+'.webp';backdrops.set(mapId,image);}
+  ctx.fillStyle=theme.sky;ctx.fillRect(-20,-20,VW+40,H+40);
+  if(!image.naturalWidth)return;
+  // Anchor the horizon to the battlefield and pan the distant layer more slowly than the ground.
+  const height=Math.max(265,PL*.98),width=Math.max(VW+32,height*image.naturalWidth/image.naturalHeight);
+  const offset=clamp(camX/Math.max(1,W-VW),0,1)*(width-VW);
+  const y=Math.max(-height*.14,Math.min(0,-camY*.16));
+  ctx.drawImage(image,-offset,y,width,height);
+  ctx.drawImage(image,0,image.naturalHeight-1,image.naturalWidth,1,-offset,y+height-.5,width,Math.max(1,H-y-height+21));
+}
 const tc=document.createElement('canvas'),tctx=tc.getContext('2d');let timg=null,rowCol=[];
 let tanks=[],turn=0,wind=0,mode='cpu',state='menu',moveDir=0,pickerOpen=false;
 let shots=[],booms=[],bits=[],floats=[],paths=[],shotNo=0,shake=0,settleT=0,frame=0;
@@ -327,7 +358,7 @@ function shiftMask(dc){
 function prepTerrainCanvas(){
   tc.width=GW;tc.height=GH;timg=tctx.createImageData(GW,GH);
   noise=new Int8Array(GW*GH);for(let i=0;i<noise.length;i++)noise[i]=(Math.random()*14-7)|0;
-  rowCol=[];const top=[85,100,58],bot=[60,72,40],lo=H*0.4;
+  rowCol=[];const {top,bottom:bot}=scenery[mapId],lo=H*0.4;
   for(let cy=0;cy<GH;cy++){const k=clamp((cy*CS-lo)/(MH-lo),0,1);rowCol.push(top.map((c,j)=>Math.round(c+(bot[j]-c)*k)));}
   tDirty=true;
 }
@@ -336,11 +367,11 @@ const solid=(x,y)=>x>=0&&x<=W&&cellSolid(Math.floor(x/CS),Math.floor(y/CS));
 function below(x,y){const cx=clamp(Math.floor(x/CS),0,GW-1);let cy=Math.max(0,Math.floor(y/CS));while(cy<FR&&!cellSolid(cx,cy))cy++;return cy*CS;}
 const surf=x=>below(x,0);
 function paintTerrain(){
-  const d=timg.data;
+  const d=timg.data,edge=scenery[mapId].surface;
   for(let cy=0;cy<GH;cy++){const rc=rowCol[cy];for(let cx=0;cx<GW;cx++){const i=cy*GW+cx,o=i*4;
     if(!cellSolid(cx,cy)){d[o+3]=0;continue;}
     const n=noise[i];
-    if(!cellSolid(cx,cy-1)){d[o]=169;d[o+1]=182;d[o+2]=96;}
+    if(!cellSolid(cx,cy-1)){d[o]=edge[0];d[o+1]=edge[1];d[o+2]=edge[2];}
     else{d[o]=rc[0]+n;d[o+1]=rc[1]+n;d[o+2]=rc[2]+n;}
     d[o+3]=255;}}
   tctx.putImageData(timg,0,0);tDirty=false;
@@ -483,8 +514,7 @@ function cpuMove(){
 }
 function cpuAim(){
   const t=tanks[turn],tg=pickTarget(t),dir=tg&&tg.x<t.x?-1:1;if(!tg){state='fly';return;}
-  const avail=WEAPONS.map((w,i)=>i).filter(i=>t.ammo[i]>0&&WEAPONS[i].kind!=='dirt'&&i!==6);
-  t.w=Math.random()<0.55?avail[Math.floor(Math.random()*avail.length)]:0;
+  t.w=0;
   let best=null;
   for(let ang=12;ang<=80;ang+=1.5)for(let pow=22;pow<=100;pow+=1.5){
     const A=dir>0?ang:180-ang,r=simulate(t,A,pow,tg),c=r.hit?0:(r.out?1e4:Math.abs(r.x-tg.x));
@@ -536,12 +566,12 @@ function resolve(){
 /* ---------- draw ---------- */
 function aimPreview(t){
   if(!t||t.hp<=0)return [];
-  const key=[turn,t.x,t.y,t.ang,t.pow,t.w,K,TS,tankRenderDirty,...tanks.map(o=>[o.x,o.y,o.hp].join(':'))].join(',');
+  const key=[turn,t.x,t.y,t.ang,t.pow,t.w,t.model,K,TS,tankRenderDirty,...tanks.map(o=>[o.x,o.y,o.hp].join(':'))].join(',');
   if(tankAimPreview?.engine===tankRenderEngine&&tankAimPreview.key===key)return tankAimPreview.points;
   const p=tip(t),a=t.ang*Math.PI/180,h=SLOW/2,points=[],trace=[{...p,frame:0,distance:0}];
   let x=p.x,y=p.y,vx=Math.cos(a)*t.pow*K,vy=-Math.sin(a)*t.pow*K,distance=0,apex=trace[0];
   // Trace the central ballistic arc with gravity; only real shots feel wind.
-  // Show all of the ascent, then only one third of the descending arc length.
+  // New vehicles show their own fraction of the path. Classic saves keep the ascent and a third of the descent.
   // Cache unchanged aim; drawing never advances the game or rerolls a weapon.
   for(let frame=0;frame<=12000;frame++){
     let hit=false,substeps=0;
@@ -562,7 +592,8 @@ function aimPreview(t){
     if(y<apex.y)apex=point;
     if(hit)break;
   }
-  const limit=apex.distance+(distance-apex.distance)/3,spacing=Math.max(8,limit/160);
+  const model=window.TankOnline?.models?.[t.model];
+  const limit=model?distance*model.guide:apex.distance+(distance-apex.distance)/3,spacing=Math.max(8,limit/160);
   let lastDot=0;
   for(let i=1;i<trace.length&&limit>0;i++){
     const point=trace[i];
@@ -582,21 +613,13 @@ function draw(){
   ctx.save();
   const quakeMotion=tankQuakeFX&&!reduceMotion?Math.max(0,1-tankQuakeFX.t/40):0;
   if(shake&&!quakeMotion)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
-  const sky=ctx.createLinearGradient(0,0,0,H);
-  sky.addColorStop(0,'#1b1d4a');sky.addColorStop(.55,'#56407a');sky.addColorStop(1,'#e48a5a');
-  ctx.fillStyle=sky;ctx.fillRect(-20,-20,W+40,H+40);
-  for(const s of stars){ctx.globalAlpha=0.35+0.35*Math.sin(frame*0.03+s.p);ctx.fillStyle='#fff';ctx.fillRect(s.x,s.y,s.s,s.s);}
-  ctx.globalAlpha=0.9;ctx.fillStyle='#f6b26b';ctx.beginPath();ctx.arc(VW*0.62,H*0.5,VW*0.07,0,Math.PI*2);ctx.fill();
-  const ws=wind/WINDMAX;ctx.strokeStyle='#ffffff';ctx.lineWidth=1;
-  for(const m of motes){const x=m.x*VW,y=m.y*H*0.6;ctx.globalAlpha=0.12+Math.abs(ws)*0.2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-ws*16*m.l-1,y);ctx.stroke();}
-  ctx.globalAlpha=1;ctx.save();ctx.translate(-camX*0.4,-camY*0.6);ctx.fillStyle='#3b2d58';ctx.beginPath();ctx.moveTo(0,MH+20);
-  far.forEach((y,i)=>ctx.lineTo(i*10,y));ctx.lineTo(W,MH+20);ctx.closePath();ctx.fill();ctx.restore();
+  drawBackdrop();
   ctx.translate(-camX,-camY);
   if(quakeMotion)ctx.translate(Math.sin(tankQuakeFX.t*2.3)*7*quakeMotion,Math.cos(tankQuakeFX.t*2.9)*3.5*quakeMotion);
   if(tDirty&&timg)paintTerrain();
   {const sx=clamp(Math.floor(camX/CS)-6,0,GW-1),sw=Math.min(GW-sx,Math.ceil(VW/CS)+14);
     ctx.imageSmoothingEnabled=false;ctx.drawImage(tc,sx,0,sw,GH,sx*CS,0,sw*CS,GH*CS);ctx.imageSmoothingEnabled=true;}
-  ctx.fillStyle='rgb(60,72,40)';ctx.fillRect(-20,GH*CS-1,W+40,H+40);
+  ctx.fillStyle='rgb('+scenery[mapId].bottom.join(',')+')';ctx.fillRect(-20,GH*CS-1,W+40,H+40);
   drawQuakeEffects();
 
   const lastOf={};paths.forEach(p=>lastOf[p.o]=Math.max(lastOf[p.o]??-1,p.n));
@@ -605,14 +628,14 @@ function draw(){
     for(let k=0;k<p.pts.length;k+=2)k?ctx.lineTo(p.pts[k],p.pts[k+1]):ctx.moveTo(p.pts[k],p.pts[k+1]);ctx.stroke();}
   ctx.setLineDash([]);ctx.globalAlpha=1;
 
-  tanks.forEach((t,i)=>drawTank(t,i));
+  tanks.forEach((t,i)=>{if(t.x>=camX-24&&t.x<=camX+VW+24)drawTank(t,i);});
 
   if(state==='aim'||state==='cpuAim'){
     ctx.fillStyle='#fff6dc';
     for(const p of aimPreview(tanks[turn])){ctx.globalAlpha=.85-.65*p.progress;ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,Math.PI*2);ctx.fill();}
     ctx.globalAlpha=1;}
 
-  for(const s of shots)drawShell(s);
+  for(const s of shots)if(!s.delay)drawShell(s);
 
   for(const b of booms){const cr=Math.max(1,b.cr),a=b.t<=b.D?1:Math.max(0,1-(b.t-b.D)/22);
     // Keep the real impact position; the canvas clips the part beyond the view.
@@ -677,15 +700,65 @@ function drawShell(s){
   ctx.restore();
 }
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);ctx.fill();}
+// The three silhouettes share one track footprint and one gun pivot.
+function paintTank(c,model,angle,team,flash=false){
+  const armor=flash?'#fff':(window.TankOnline?.models?.[model]?.color||'#909e59');
+  const line='#23282a',metal='#aeb5ad';
+  function plate(points,fill){
+    c.beginPath();c.moveTo(points[0][0],points[0][1]);
+    for(const [x,y] of points.slice(1))c.lineTo(x,y);
+    c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=line;c.lineWidth=.7;c.stroke();
+  }
+  const a=angle*Math.PI/180;
+  c.save();c.scale(angle>90?-1:1,1);
+  plate([[-13.5,-5],[12,-5],[13.5,-2],[10,2.5],[-10,2.5],[-13.5,-.5]],'#303638');
+  for(const x of [-9,-4.5,0,4.5,9]){
+    c.fillStyle='#697170';c.beginPath();c.arc(x,-1.2,1.7,0,Math.PI*2);c.fill();
+    c.fillStyle=line;c.fillRect(x-.6,-1.8,1.2,1.2);
+  }
+  plate([[-13,-5.5],[-10,-9],[8,-9],[13,-6],[12,-3],[-12,-3]],armor);
+  c.fillStyle=team;c.fillRect(-8,-7.2,4,1.6);
+  if(model==='bastion'){
+    plate([[-8,-8],[-8,-14],[4,-15],[8,-12],[8,-8]],armor);
+    c.fillStyle=metal;c.fillRect(-5,-13,5,.8);
+  }else if(model==='thunder'){
+    plate([[-8,-8],[-7,-14.5],[0,-15],[5,-11],[5,-8]],armor);
+    c.fillStyle=line;c.fillRect(-5,-12,3,1.5);
+  }else{
+    plate([[-8,-8],[-5,-12],[2,-13],[8,-10],[6,-8]],armor);
+    c.fillStyle=line;c.fillRect(-4,-15,4,2.5);c.fillStyle='#b4e1d8';c.fillRect(-1.7,-14.5,1,.8);
+  }
+  c.restore();c.save();c.translate(0,-9);c.rotate(-a);
+  if(model==='bastion'){
+    for(const y of [-1.8,.8]){c.fillStyle=line;c.fillRect(2,y,16,1.8);c.fillStyle=metal;c.fillRect(4,y,13,.6);}
+  }else if(model==='thunder'){
+    plate([[1,-2.5],[14,-2.1],[17.8,-2.8],[17.8,2.8],[14,2.1],[1,2.5]],armor);
+    c.fillStyle=line;c.fillRect(15.6,-2.3,1,4.6);
+  }else{
+    c.fillStyle=line;c.fillRect(1,-1.1,17,2.2);c.fillStyle=metal;c.fillRect(2,-1,14,.65);
+  }
+  c.restore();
+}
+// Each vehicle reuses one small sprite until its appearance changes.
+const tankSprites=new WeakMap();
+function tankSprite(t){
+  const flash=t.hitT>0&&t.hitT%6<3;
+  let sprite=tankSprites.get(t);
+  if(!sprite){
+    const canvas=document.createElement('canvas');canvas.width=84;canvas.height=74;
+    sprite={canvas,pen:canvas.getContext('2d')};tankSprites.set(t,sprite);
+  }
+  if(sprite.angle!==t.ang||sprite.model!==t.model||sprite.team!==t.color||sprite.flash!==flash){
+    const pen=sprite.pen;pen.setTransform(2,0,0,2,42,62);pen.clearRect(-21,-31,42,37);
+    paintTank(pen,t.model||'needle',t.ang,t.color,flash);
+    sprite.angle=t.ang;sprite.model=t.model;sprite.team=t.color;sprite.flash=flash;
+  }
+  return sprite.canvas;
+}
 function drawTank(t,i){
   ctx.save();ctx.translate(t.x,t.y);ctx.scale(TS,TS);
   if(t.hp<=0){ctx.fillStyle='#2a2630';rr(-13,-5,26,6,3);ctx.fillStyle='#3a3540';ctx.beginPath();ctx.arc(0,-5,6,Math.PI,0);ctx.fill();ctx.restore();return;}
-  const flash=t.hitT>0&&t.hitT%6<3,col=flash?'#ffffff':t.color,a=t.ang*Math.PI/180;
-  ctx.strokeStyle=col;ctx.lineWidth=3.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(Math.cos(a)*18,-9-Math.sin(a)*18);ctx.stroke();
-  ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,-7,7.5,Math.PI,0);ctx.fill();
-  rr(-12,-8,24,6,2);
-  ctx.fillStyle='#24222e';rr(-13.5,-3,27,6,3);
-  ctx.fillStyle='#5a5566';const off=(t.x*1.2)%6;for(let k=-9;k<=9;k+=6){ctx.beginPath();ctx.arc(k+off*0,0,1.4,0,Math.PI*2);ctx.fill();}
+  ctx.drawImage(tankSprite(t),-21,-31,42,37);
   if(i===turn&&['aim','cpu','cpuAim','cpuDrive'].includes(state)){const bob=Math.sin(frame*0.12)*2.5;
     ctx.fillStyle=t.color;ctx.beginPath();ctx.moveTo(0,-32+bob);ctx.lineTo(-7,-41+bob);ctx.lineTo(7,-41+bob);ctx.closePath();ctx.fill();}
   ctx.restore();
@@ -735,6 +808,8 @@ function syncUI(){
   fireB.innerHTML=!can?(['watch','cpu','cpuAim','cpuFire','cpuDrive'].includes(state)?'상대<br>차례':state==='fly'||state==='settle'?'비행 중':'발사')
     :'발사';
   if(!t)return;
+  const model=window.TankOnline?.models?.[t.model];
+  $('modelName').textContent=model?model.name+' · 포탄':'포탄';
   const price=WEAPONS[t.w].price;$('wName').textContent=WEAPONS[t.w].name;$('wAmmo').textContent=price?price+'쭈/발':'무료';
   document.documentElement.style.setProperty('--cur',t.color);
   const ownSeat=window.TankOnline?.seat?.()??-1;
@@ -861,7 +936,26 @@ function openPicker(){
   if(state!=='aim'||!window.TankOnline?.canAim())return;
   resetAimInput();
   const t=tanks[turn],g=$('wgrid');g.innerHTML='';
-  WEAPONS.map((w,i)=>({w,i})).sort((a,b)=>a.w.price-b.w.price||a.i-b.i).forEach(({w,i})=>{const b=document.createElement('button');b.className='wcard'+(i===t.w?' sel':'');b.dataset.weapon=String(i);b.disabled=w.price>0&&w.price>window.TankOnline.balance();
+  const section=$('modelSection');section.hidden=!t.model;
+  if(t.model){
+    const editable=t.lastAng===undefined&&window.TankOnline.canChooseModel();
+    $('modelHint').textContent=editable?'첫 이동이나 발사 전에 전차를 고르세요.':'이번 경기의 전차가 정해졌어요.';
+    const grid=$('modelGrid');grid.replaceChildren();
+    for(const [id,m] of Object.entries(window.TankOnline.models)){
+      const card=document.createElement('button');card.type='button';card.className='model-card';
+      card.dataset.model=id;card.disabled=!editable;card.setAttribute('aria-pressed',String(t.model===id));
+      const art=document.createElement('canvas');art.width=120;art.height=52;art.setAttribute('aria-hidden','true');
+      const pen=art.getContext('2d');pen.translate(59,42);pen.scale(2.3,2.3);paintTank(pen,id,10,t.color);
+      const name=document.createElement('b');name.textContent=m.name+' · '+m.role;
+      const stats=document.createElement('small');stats.textContent='조준선 '+Math.round(m.guide*100)+'% · 위력 '+m.damage+' · 방어 '+Math.round(m.armor*100)+'%';
+      card.append(art,name,stats);grid.append(card);
+      card.onclick=()=>{if(t.lastAng!==undefined||!window.TankOnline.canChooseModel())return;
+        t.model=id;for(const button of grid.children)button.setAttribute('aria-pressed',String(button===card));
+        syncUI();};
+    }
+  }
+  window.TankOnline.playableWeapons.forEach(i=>{
+    const w=WEAPONS[i],b=document.createElement('button');b.className='wcard'+(i===t.w?' sel':'');b.dataset.weapon=String(i);b.disabled=w.price>0&&w.price>window.TankOnline.balance();
     b.innerHTML='<b><span>'+w.name+'</span><span>'+(w.price?w.price+'쭈/발':'무료')+'</span></b><small>'+w.desc+'</small>';
     b.onclick=()=>{t.w=i;if(w.price===0)t.basicWeapon=i;closePicker();syncUI();};g.appendChild(b);});
   pickerOpen=true;moveDir=0;$('picker').classList.remove('hidden');
@@ -947,6 +1041,8 @@ window.TankView={
  use(engine,canAim){
   const v=engine.view(),changed=tankRenderEngine!==engine,oldState=state;
   ({W,MH,PL,FLOOR,FR,GW,GH,K,TS,WINDMAX,wind,ground,mask,tanks,turn,shots,booms,bits,floats,shotNo}=v);
+  mapId=v.battlefield||'desert';
+  if(changed)cv.setAttribute('aria-label',scenery[mapId].name+' 전장');
   tanks.forEach((t,i)=>{if(t.hp<=0&&tankHP?.[i]>0)tankDestroyed(t,i);});
   tankHP=tanks.map(t=>t.hp);
   if(v.quake){
@@ -957,6 +1053,11 @@ window.TankView={
   tankQuake=v.quake;
   booms=[...v.booms,...tankBursts];bits=[...v.bits,...tankDebris];
   state=['fly','settle'].includes(v.state)?v.state:v.over?'end':canAim?'aim':'watch';
+  if(state==='aim'){
+   const active=tanks[turn];
+   active.basicWeapon=0;
+   if(!window.TankOnline.playableWeapons.includes(active.w))active.w=0;
+  }
   if(state==='end'&&oldState!=='end'&&parent!==window)parent.postMessage({source:'ojjuda-tank',type:'finished'},location.origin);
   paths=[...tankHistory,...v.paths];
   if(changed){tankRenderEngine=engine;prepTerrainCanvas();tankRenderDirty=-1;buildRoster();this.resize();
@@ -970,7 +1071,7 @@ window.TankView={
   if(state!=='aim'||pickerOpen||!window.TankOnline?.canAim())return;
   if(moveDir&&record(moveDir))engine.move(moveDir);
  },
- input(){const t=tanks[turn];return {weapon:t.w,basicWeapon:t.basicWeapon,angle:t.ang,power:t.pow};},
+ input(){const t=tanks[turn];return {weapon:t.w,basicWeapon:t.basicWeapon,...(t.model?{model:t.model}:{}),angle:t.ang,power:t.pow};},
  resetInput(){resetAimInput();closePicker();syncUI();},
  finishAnimation(engine){tankHistory.push(...engine.view().paths);},
  hasEffects:()=>tankBursts.length>0||!!(tankQuakeFX&&tankQuakeFX.t<tankQuakeFX.D),
@@ -1005,6 +1106,6 @@ function loop(ts){
 }
 requestAnimationFrame(loop);
 </script>
-<script type="module" src="./online.mjs?v=20261202-tank-ammo-copy1"></script>
+<script type="module" src="./online.mjs?v=20261204-tank-battlefields1"></script>
 </body>
 </html>
