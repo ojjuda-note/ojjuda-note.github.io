@@ -390,8 +390,10 @@
       let lastCloseTap = null;
       document.addEventListener('click', event => {
         const previous = lastCloseTap;
-        lastCloseTap = null;
-        if (!event.detail || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        if (!event.detail || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+          lastCloseTap = null;
+          return;
+        }
         const now = performance.now();
         if (previous && !previous.button.isConnected && now - previous.time < 400 &&
           Math.hypot(event.clientX - previous.x, event.clientY - previous.y) <= 12) {
@@ -400,7 +402,7 @@
           return;
         }
         const button = event.target.closest?.('[data-act="navigation-back"]');
-        if (button) lastCloseTap = {button, time:now, x:event.clientX, y:event.clientY};
+        lastCloseTap = button ? {button, time:now, x:event.clientX, y:event.clientY} : null;
       }, true);
       // DOM changes only concern the parent overlays. Park's iframe records
       // card/detail routes itself, avoiding a second Back for the same action.

@@ -196,7 +196,7 @@
   }
   function renderForm() {
     return '<form id="dooriDateForm" class="dc-form">'+
-      '<div class="dc-label-row"><a class="dc-text-link" href="/date/?source=doori">데이트코스</a></div>'+guideMarkup()+
+      guideMarkup()+
       '<div class="dc-form-grid"><label>어디에서<select name="region" aria-label="지역">'+regionOptions()+'</select></label>'+
       '<label>동네<select name="city" aria-label="동네">'+citiesMarkup()+'</select></label>'+
       '<label>언제<input name="date" aria-label="데이트 날짜" type="date" required value="'+h(options.date)+'"></label>'+
@@ -644,12 +644,16 @@
     } catch(error) {if(storage.isCurrent(ctx))savedMessage=error.message||'저장하지 못했어요.';}
     finally {if(storage.isCurrent(ctx)){saving=false;if(current==='date')paintPlanner(true);}}
   }
+  let lastExportedCourse = null, lastExportAt = -Infinity;
   function downloadCalendar() {
     const course=chosenCourse();if(!course)return;
     if(page.querySelector('.dc-outdated'))return toast('바뀐 조건으로 다시 만든 뒤 내려받아 주세요.');
+    const timestamp = performance.now();
+    if (course === lastExportedCourse && timestamp - lastExportAt < 900) return;
     try {
       const blob=new Blob([storage.exportCalendar(course)],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
       a.href=url;a.download='doori-date-'+options.date+'.ics';a.hidden=true;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+      lastExportedCourse=course;lastExportAt=timestamp;
     } catch(error) {toast(error.message||'캘린더 파일을 만들지 못했어요.');}
   }
   function entryMarkup() {

@@ -110,14 +110,14 @@ test('repeated Back requests consume one visit, then a later Back still works', 
 test('closing Settings blocks a second tap on the exposed link at the same point', async()=>{
   const f=await fixture();try {
     const link=f.document.createElement('button');f.document.body.append(link);
-    let opened=0;link.onclick=()=>opened++;
+    let opened=0,now=1000;link.onclick=()=>opened++;f.w.performance.now=()=>now;
     const click=(target,x,detail)=>target.dispatchEvent(new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail,clientX:x,clientY:80}));
     function closeSettings(){
       const close=f.document.createElement('button');close.dataset.act='navigation-back';
       f.document.body.append(close);close.onclick=()=>close.remove();click(close,55,1);
     }
-    closeSettings();click(link,56,1);assert.equal(opened,0);
-    click(link,56,1);assert.equal(opened,1,'only the repeated tap is discarded');
+    closeSettings();click(link,56,1);click(link,56,1);assert.equal(opened,0);
+    now+=450;click(link,56,1);assert.equal(opened,1,'a fresh tap at the same point works');
     closeSettings();click(link,175,1);assert.equal(opened,2,'a tap elsewhere works immediately');
     closeSettings();click(link,55,0);assert.equal(opened,3,'keyboard activation is unaffected');
   } finally {f.close();}

@@ -252,6 +252,55 @@ function renderFanCatalog() {
     restartTimer();
   }
 
+  const fanHubPath = new URL('./index.html', location.href).pathname;
+  const fanDetailPath = new URL('./artist.html', location.href).pathname;
+  const hubReturnKey = 'ojjuda-fanpages-return';
+  function fanPageKind(value) {
+    if (!value) return '';
+    let url;
+    try { url = new URL(value, location.href); } catch { return ''; }
+    if (url.origin !== location.origin) return '';
+    if (url.pathname === fanHubPath || url.pathname + 'index.html' === fanHubPath) return 'hub';
+    return url.pathname === fanDetailPath ? 'artist' : '';
+  }
+
+  let returningToFanList = false;
+  function returnToFanList(event) {
+    const link = event.target.closest?.('a[href]');
+    if (!link || fanPageKind(link.href) !== 'hub' || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (link.target && link.target !== '_self')) return;
+    event.preventDefault();
+    if (returningToFanList) return;
+    returningToFanList = true;
+    // The real list visit can precede several artist pages or in-page section jumps.
+    const nav = window.navigation;
+    if (nav?.entries && nav.currentEntry) {
+      const entries = nav.entries();
+      for (let i = nav.currentEntry.index - 1; i >= 0; i--) {
+        const kind = fanPageKind(entries[i]?.url);
+        if (kind === 'hub') {
+          history.go(i - nav.currentEntry.index);
+          return;
+        }
+        if (kind !== 'artist') break;
+      }
+    } else if (fanPageKind(document.referrer) && !history.state?.ojjudaSectionBack && history.length > 1) {
+      // Older browsers expose the referrer, but not a list of history entries.
+      try {
+        if (sessionStorage.getItem(hubReturnKey) === 'visited') {
+          sessionStorage.setItem(hubReturnKey, 'returning');
+          history.back();
+          return;
+        }
+      } catch { /* Storage can be blocked. A direct Back still works from the list. */ }
+      if (fanPageKind(document.referrer) === 'hub' && !location.hash) {
+        history.back();
+        return;
+      }
+    }
+    location.replace(link.href);
+  }
+
   function initHub() {
     const rankSource = $('#popularity-source');
     if (rankSource && popularity.weekStart && popularity.asOf && popularity.source) {
@@ -267,7 +316,36 @@ function renderFanCatalog() {
     const search = $('#artist-search');
     const buttons = [...document.querySelectorAll('[data-category]')];
     const updateSavedNotice = savedNotice(grid, 'beforebegin');
-    let filter = 'all';
+    const savedView = history.state?.fanHubView;
+    if (!window.navigation?.entries) {
+      const finishReturn = () => {
+        try { sessionStorage.removeItem(hubReturnKey); } catch { /* Optional fallback. */ }
+      };
+      window.addEventListener('pageshow', finishReturn);
+      finishReturn();
+    }
+    let filter = buttons.some(button => button.dataset.category === savedView?.filter) ? savedView.filter : 'all';
+    if (typeof savedView?.query === 'string') search.value = savedView.query;
+    function setCategory(category) {
+      filter = category;
+      for (const button of buttons) {
+        const selected = button.dataset.category === category;
+        button.classList.toggle('is-active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      }
+    }
+    setCategory(filter);
+    document.addEventListener('click', event => {
+      const link = event.target.closest?.('a[href]');
+      if (!link || fanPageKind(link.href) !== 'artist' || event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const artist = grid.contains(link) ? new URL(link.href).searchParams.get('group') : null;
+      const view = { filter, query:search.value, scrollY:window.scrollY, artist };
+      try { history.replaceState({...history.state, fanHubView:view}, ''); } catch { /* Native history still works. */ }
+      if (!window.navigation?.entries) {
+        try { sessionStorage.setItem(hubReturnKey, 'visited'); } catch { /* Optional fallback. */ }
+      }
+    });
     $('#artist-total').textContent = String(artists.length).padStart(2, '0');
     function render() {
       const focused = document.activeElement;
@@ -286,12 +364,12 @@ function renderFanCatalog() {
         return `${raw.name} ${raw.korean} ${raw.fan}`.toLocaleLowerCase().includes(query);
       });
       grid.innerHTML = items.map((item, index) => `<article class="artist-tile ${item.theme?.night ? 'is-night' : ''}" style="--artist-accent:${item.accent};--artist-light:${item.light};--artist-dark:${item.dark}">
-        <a class="tile-cover" href="${groupUrl(item.id)}" aria-label="${item.korean} 팬페이지 열기">
+        <div class="tile-art" aria-hidden="true">
           ${imageHtml(item.image, `${item.korean} 그룹 사진`, 'tile-photo')}
           <span class="tile-number">${String(artists.indexOf(item) + 1).padStart(2, '0')} / FAN SPACE</span>
           <span class="tile-sticker">${item.shape}</span>
-        </a>
-        <div class="tile-bottom"><a href="${groupUrl(item.id)}"><small>${item.fan}</small><strong>${item.name}</strong><span>${item.korean}</span></a><button type="button" class="tile-save ${saved.has(item.id) ? 'is-saved' : ''}" data-save="${item.id}" aria-label="${item.korean} 관심 ${saved.has(item.id) ? '취소' : '등록'}" aria-pressed="${saved.has(item.id)}">${saved.has(item.id) ? '♥' : '♡'}</button></div>
+        </div>
+        <div class="tile-bottom"><a class="tile-cover" href="${groupUrl(item.id)}" aria-label="${item.korean} 팬페이지 열기"><small>${item.fan}</small><strong>${item.name}</strong><span>${item.korean}</span></a><button type="button" class="tile-save ${saved.has(item.id) ? 'is-saved' : ''}" data-save="${item.id}" aria-label="${item.korean} 관심 ${saved.has(item.id) ? '취소' : '등록'}" aria-pressed="${saved.has(item.id)}">${saved.has(item.id) ? '♥' : '♡'}</button></div>
       </article>`).join('');
       $('#filter-count').textContent = `${items.length} / ${artists.length}`;
       $('#empty-content').hidden = items.length > 0;
@@ -317,13 +395,18 @@ function renderFanCatalog() {
       }
     }
     buttons.forEach((button) => button.addEventListener('click', () => {
-      filter = button.dataset.category;
-      buttons.forEach((other) => { other.classList.toggle('is-active', other === button); other.setAttribute('aria-pressed', String(other === button)); });
+      setCategory(button.dataset.category);
       render();
     }));
     search.addEventListener('input', render);
     watchSavedState(render);
     render();
+    if (savedView) requestAnimationFrame(() => {
+      const link = [...grid.querySelectorAll('.tile-cover')].find(item =>
+        new URL(item.href).searchParams.get('group') === savedView.artist);
+      link?.focus({preventScroll:true});
+      if (Number.isFinite(savedView.scrollY)) window.scrollTo(0, savedView.scrollY);
+    });
   }
 
   function initPhotoViewer(root, artist) {
@@ -510,6 +593,28 @@ function renderFanCatalog() {
   }
 
   function initArtist() {
+    document.addEventListener('click', returnToFanList);
+    window.addEventListener('pageshow', () => { returningToFanList = false; });
+    if (!window.navigation?.entries) {
+      let stepTimer;
+      const resumeReturn = () => {
+        clearTimeout(stepTimer);
+        stepTimer = setTimeout(() => {
+          try {
+            if (sessionStorage.getItem(hubReturnKey) !== 'returning') return;
+            if (fanPageKind(document.referrer) && !history.state?.ojjudaSectionBack && history.length > 1) {
+              history.back();
+            } else {
+              sessionStorage.removeItem(hubReturnKey);
+              location.replace(fanHubPath);
+            }
+          } catch { /* Direct entry never needs to traverse another site. */ }
+        }, 0);
+      };
+      window.addEventListener('popstate', resumeReturn);
+      window.addEventListener('pageshow', resumeReturn);
+      resumeReturn();
+    }
     const id = new URLSearchParams(location.search).get('group');
     const artist = artists.find((item) => item.id === id);
     const root = $('#artist-root');

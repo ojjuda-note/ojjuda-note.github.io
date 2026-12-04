@@ -131,6 +131,7 @@
     }
   }
   function updateUrl(method = 'replaceState') {
+    if (returningToList) return;
     const query = new URLSearchParams();
     if (params.get('from') === 'together' || params.get('source') === 'doori') query.set('from','together');
     if (embedded) query.set('embedded','1');
@@ -262,7 +263,7 @@
     list.hidden = state.visible.length < 2;
     list.textContent = '결과 ' + state.visible.length + '곳 목록 보기';
   }
-  function render() {
+  function render(syncUrl = true) {
     if (state.position && !Geo?.isRecent(state.position)) {
       forgetPosition(); syncControls();
       setLocationFeedback('위치를 확인한 지 시간이 지났어요. 다시 찾기를 눌러 주세요.',true);
@@ -313,7 +314,7 @@
     $('map-panel').hidden = state.view !== 'map';
     $('map-view').setAttribute('aria-pressed',String(state.view === 'map')); $('list-view').setAttribute('aria-pressed',String(state.view === 'list'));
     syncLocationControls();
-    updateUrl();
+    if (syncUrl) updateUrl();
     if (state.view === 'map') showMainMap();
   }
   function resetFilters() {
@@ -403,7 +404,7 @@
     }
     if (id) openDetail(id,null,'replaceState');
     else if ($('detail').open) closeDetail();
-    if (changed) render();
+    if (changed) render(false);
     const queued = nextDetail;
     nextDetail = null;
     if (!id && queued) openDetail(queued.id,queued.opener);

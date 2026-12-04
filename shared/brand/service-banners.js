@@ -14,7 +14,7 @@
       label: '공원, 일상 이야기 둘러보기'
     },
     pajang: {
-      name: '파장', caption: '19+ 소개팅', href: '/features/pajang/',
+      name: '파장', caption: '19+ 소개팅', href: '/pajang/',
       image: '/features/home/pajang-signal-3d-20261119.webp',
       label: '파장, 19세 이상 회원 소개팅, 오늘의 질문 보기'
     },
