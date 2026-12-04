@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {newGame as createMatch,TANK_MODELS,createEngine,advance,WEAPONS,windAt,WIND_MAX,TANK_SCALE,roundFor} from '../games/tank/engine.mjs';
+import {newGame as createMatch,TANK_MODELS,createEngine,advance,simulateRepair,WEAPONS,windAt,WIND_MAX,TANK_SCALE,roundFor} from '../games/tank/engine.mjs';
 // Keep the historic physics fixtures on the recorded classic rules.
 const newGame=(names,id,seed,time=0)=>createMatch(names,id,seed,time,null);
 for(const field of ['desert','beach','city']){
@@ -375,6 +375,19 @@ for(const direction of [-1,1]){
   if(level===10)assert.ok(drift>46&&drift<47,'even the strongest wind has half the previous drift');
   prior=drift;
  }
+}
+{
+ const saved=createMatch(['A','B'],'energy',13);saved.tanks[0].hp=90;
+ const result=simulateRepair(saved,0,[]);
+ assert.equal(result.tanks[0].hp,100);assert.equal(result.before,90);assert.equal(saved.tanks[0].hp,90);
+ const restored={...saved,tanks:result.tanks};
+ assert.equal(createEngine(restored).snapshot().tanks[0].repaired,true);
+ assert.throws(()=>simulateRepair(restored,0,[]),/repair_used/);
+ assert.throws(()=>simulateRepair(saved,1,[]),/not_your_turn/);
+ const engine=createEngine(restored);engine.skip();
+ while(engine.view().turn!==0&&!engine.view().over)engine.skip();
+ assert.equal(engine.view().tanks[0].repaired,undefined);
+ saved.tanks[0].hp=0;assert.throws(()=>simulateRepair(saved,0,[]),/already_eliminated/);
 }
 // Defensive equipment travels with the tank and reacts to the actual incoming projectile.
 {
