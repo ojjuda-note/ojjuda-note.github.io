@@ -27,7 +27,7 @@
  if(!option||!period||!status||!list||!overview||!mine||!mineRow||!refresh)return;
  const overviewRows=new Map();
  const params=new URL(location.href).searchParams;
- const playLink=$('#ranking-play'),monthPick=$('#ranking-month'),leadersTitle=$('#leaders-title'),rankTitle=$('#ranking-title'),rankEyebrow=$('#ranking-eyebrow');
+ const playLink=$('#ranking-play'),monthPick=$('#ranking-month'),leadersTitle=$('#leaders-title'),rankTitle=$('#ranking-title');
  const validMonth=value=>typeof value==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(value);
  const monthKey=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,7);
  const initialMonth=params.get('month');let selectedMonth=validMonth(initialMonth)&&initialMonth!==monthKey()?initialMonth:null;
@@ -53,8 +53,7 @@
  }
  function setHeading(){
   const all=game==='all';
-  rankTitle.textContent=selectedMonth?'지난 월간 게임 순위 🏆':'이번 달 게임 순위 🏆';
-  rankEyebrow.textContent=selectedMonth?'MONTHLY ARCHIVE':all?'MONTHLY LEADERS':'MONTHLY TOP 10';
+  rankTitle.textContent=selectedMonth?'지난 게임 순위':'이번 달 게임 순위';
   leadersTitle.textContent=all?'게임별 1위':selectedMonth?'월간 1위':'현재 1~10위';
   list.setAttribute('aria-label',selectedMonth?'해당 월 1위':'이달 상위 10명');
   overview.setAttribute('aria-label','전체 게임 1위');
@@ -184,6 +183,7 @@
   if(target.detail.textContent)target.link.title=byId.get(id).name+' · '+target.detail.textContent;
  }
  function clearContent(){
+  overview.classList.remove('is-guest');
   list.replaceChildren();mine.hidden=true;mineRow.replaceChildren();
   for(const target of overviewRows.values()){
    target.nickname.textContent='불러오는 중…';target.nickname.className='first-name';
@@ -288,6 +288,7 @@
    if(session.error)throw session.error;
    viewerId=memberId(session.data.session);
    if(!viewerId){
+    overview.classList.add('is-guest');
     setPeriod();
     for(const entry of gameIds)paintOverview(entry,null,'member');
     status.textContent='오락실 순위는 로그인 후 볼 수 있어요.';

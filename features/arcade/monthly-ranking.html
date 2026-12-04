@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://ojjuda.kr/features/arcade/monthly-ranking.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/app/world/world-themes.css?v=20261119-auto-theme1">
-<link rel="stylesheet" href="./monthly-ranking.css?v=20261201-unified-rankings2">
+<link rel="stylesheet" href="./monthly-ranking.css?v=20261204-rank-layout1">
 <script src="/app/world/world-themes.js?v=20261130-partyroom1" defer></script>
 <script src="/config.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" defer></script>
@@ -19,29 +19,30 @@
 <script src="/games/mole/ranking.js?v=20261117-arcade-score-repair1" defer></script>
 <script src="/shared/games/score-format.js?v=20261117-saetbyeol-growth1" defer></script>
 <script src="/shared/games/ranking-details.js?v=20261122-janggi-priority1" defer></script>
-<script src="./monthly-ranking.js?v=20261204-ranking-status1" defer></script>
+<script src="./monthly-ranking.js?v=20261204-rank-layout1" defer></script>
 <script src="/shared/navigation/section-back.js?v=20261119-history1" data-return-to="arcade" defer></script></head>
 <body>
-<header class="topbar"><a class="home" data-section-return href="/world.html?tab=arcade"><span aria-hidden="true">←</span> <span data-section-return-label>오락실로 돌아가기</span></a><strong>오쭈다 아지트</strong><span>월간 게임 순위</span></header>
+<header class="topbar"><a class="home" data-section-return href="/world.html?tab=arcade"><span aria-hidden="true">←</span> <span data-section-return-label>오락실로 돌아가기</span></a><strong>오쭈다 아지트</strong></header>
 <main>
   <section class="intro" aria-labelledby="ranking-title">
-    <div class="eyebrow" id="ranking-eyebrow">MONTHLY TOP 10</div>
     <div class="ranking-title-row">
-      <h1 id="ranking-title">이번 달 게임 순위 <span aria-hidden="true">🏆</span></h1>
+      <h1 id="ranking-title">이번 달 게임 순위</h1>
       <a id="ranking-play" hidden>게임 바로가기 <span aria-hidden="true">›</span></a>
     </div>
-    <label class="chooser" for="ranking-game">게임 선택 <select id="ranking-game" aria-label="순위를 볼 게임"></select></label>
-    <label class="chooser" for="ranking-month">월 선택 <select id="ranking-month" aria-label="순위를 볼 월" disabled></select></label>
+    <div class="filters">
+      <label class="chooser" for="ranking-game">게임 선택 <select id="ranking-game" aria-label="순위를 볼 게임"></select></label>
+      <label class="chooser" for="ranking-month">월 선택 <select id="ranking-month" aria-label="순위를 볼 월" disabled></select></label>
+    </div>
     <p id="ranking-period" class="period" aria-live="polite">순위를 준비하고 있어요…</p>
   </section>
   <section class="board" aria-labelledby="leaders-title">
-    <div class="section-head"><div><span class="eyebrow">LEADERBOARD</span><h2 id="leaders-title">현재 1~10위</h2></div><button id="ranking-refresh" type="button">새로고침</button></div>
+    <div class="section-head"><h2 id="leaders-title">현재 1~10위</h2><button id="ranking-refresh" type="button">새로고침</button></div>
     <p id="ranking-status" class="status" role="status" aria-live="polite">기록을 불러오는 중…</p>
     <div id="ranking-overview" class="ranking-overview" aria-label="전체 게임 1위" hidden></div>
     <ol id="ranking-leaders" class="rank-list" aria-label="이달 상위 10명"></ol>
   </section>
   <section id="ranking-mine" class="my-rank" aria-labelledby="mine-title" hidden>
-    <span class="eyebrow">MY RANK</span><h2 id="mine-title">10위 밖의 내 기록</h2>
+    <h2 id="mine-title">10위 밖의 내 기록</h2>
     <div id="ranking-mine-row"></div>
   </section>
 </main>
