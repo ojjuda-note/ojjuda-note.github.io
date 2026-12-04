@@ -8,7 +8,7 @@
   const gameTitles = Object.freeze({
     archery: '바람의 궁수', bang: '뱅!', billiards: '당구', breakout: '벽돌깨기',
     carom3: '3구 당구', carom4: '4구 당구', pocket: '8볼 당구',
-    chacha_rush: '차차 러시', chess: '체스', janggi: '장기', matgo: '맞고',
+    chacha_rush: '차차 러시', chess: '체스', janggi: '장기', matgo: '막고',
     mines: '지뢰찾기', mole: '두더지 팡!', photo_ttang: '포토땅따먹기',
     runner: '쭈달리기',
     sacheonseong: '사천성', saetbyeol: '새별', screw: '나사 풀기',

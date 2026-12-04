@@ -15,7 +15,7 @@
    ['chacha_rush','차차 러시!','점']
   ]},
   {id:'adult',name:'어른들 플레이',games:[
-   ['matgo','맞고','G'],['photo_ttang','포토땅따먹기','장']
+   ['matgo','막고','G'],['photo_ttang','포토땅따먹기','장']
   ]}
  ];
  const byId = new Map(groups.flatMap(group=>group.games.map(([id,name,unit])=>[id,{name,unit,group:group.id}])));
