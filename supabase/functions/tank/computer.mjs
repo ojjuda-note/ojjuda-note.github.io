@@ -1,5 +1,5 @@
 // Bounded, deterministic aiming. Computer turns use only the free standard round.
-import {advance,mapWidth,currentWind,TANK_SCALE} from './engine.mjs';
+import {advance,mapWidth,currentWind,tankScaleFor} from './engine.mjs';
 export const COMPUTER_ACCURACY=.4;
 export function computerCommand(saved,windTime=Math.round(saved.windTime??0)){
  const tanks=saved.tanks,t=tanks[saved.turn];
@@ -8,15 +8,15 @@ export function computerCommand(saved,windTime=Math.round(saved.windTime??0)){
  if(!target)throw Error('invalid_move');
  const width=mapWidth(saved),k=Math.sqrt(width*1.15*.15)/100,dir=target.x>t.x?1:-1;
  const ground=x=>saved.terrain[Math.max(0,Math.min(saved.terrain.length-1,Math.floor(x/2)))]*2;
- const wind=currentWind(saved);
+ const wind=currentWind(saved),scale=tankScaleFor(saved);
  function landing(angle,power){
   const rad=angle*Math.PI/180,cos=Math.cos(rad),sin=Math.sin(rad);
-  const x0=t.x+cos*18*TANK_SCALE,y0=t.y-9*TANK_SCALE-sin*18*TANK_SCALE,vx=cos*power*k,vy=-sin*power*k,h=.175;
+  const x0=t.x+cos*18*scale,y0=t.y-9*scale-sin*18*scale,vx=cos*power*k,vy=-sin*power*k,h=.175;
   // Four physics substeps per sample; the discrete acceleration matches the engine.
   for(let n=4;n<=3200;n+=4){
    const acceleration=h*h*n*(n+1)/2,x=x0+vx*n*h+wind*acceleration,y=y0+vy*n*h+.15*acceleration;
    if(y>760)return {x,y};
-   if(y>=ground(x)||tanks.some((other,i)=>other.hp>0&&(i!==saved.turn||n>=48)&&Math.hypot(x-other.x,y-(other.y-6*TANK_SCALE))<12*TANK_SCALE))return {x,y};
+   if(y>=ground(x)||tanks.some((other,i)=>other.hp>0&&(i!==saved.turn||n>=48)&&Math.hypot(x-other.x,y-(other.y-6*scale))<12*scale))return {x,y};
   }
   return null;
  }
@@ -42,14 +42,16 @@ export function computerCommand(saved,windTime=Math.round(saved.windTime??0)){
  const command={type:'fire',weapon:0,windTime,moves:[]};
  const distance=Math.abs(target.x-t.x);
  const rangeFactor=Math.max(0,Math.min(1,(distance-96)/840));
- const accuracy=saved.rangeAccuracy===1 ? .82-.54*rangeFactor : COMPUTER_ACCURACY;
- if(random()<accuracy){const best=aimAt(target.x,target.y-6*TANK_SCALE);return {...command,angle:best.angle,power:best.power};}
+ let accuracy=COMPUTER_ACCURACY;
+ if(saved.rangeAccuracy===1)accuracy=.82-.54*rangeFactor;
+ if(saved.rangeAccuracy===2)accuracy=.68-.49*rangeFactor;
+ if(random()<accuracy){const best=aimAt(target.x,target.y-6*scale);return {...command,angle:best.angle,power:best.power};}
  // Miss close to the opponent instead of throwing angle and power far off.
  // Check real splash, pellets and falling damage to preserve deliberate misses.
  const firstSide=random()<.5?-1:1;
  let safest=null,leastDamage=Infinity;
  for(let attempt=0;attempt<8;attempt++){
-  const side=firstSide*(attempt%2?-1:1),offset=(saved.rangeAccuracy===1?38+32*rangeFactor:70)+Math.floor(attempt/2)*20+random()*15;
+  const side=firstSide*(attempt%2?-1:1),offset=(saved.rangeAccuracy?38+32*rangeFactor:70)+Math.floor(attempt/2)*20+random()*15;
   const x=Math.max(8,Math.min(width-8,target.x+side*offset)),best=aimAt(x,ground(x));
   const candidate={...command,angle:best.angle,power:best.power};
   const next=advance(saved,saved.turn,candidate).state;

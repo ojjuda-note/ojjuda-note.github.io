@@ -66,7 +66,7 @@ const wait=async fn=>{for(let i=0;i<600;i++){if(await fn())return;await new Prom
   assert.equal(get(b,'rotate'),null,'portrait play has no blocking rotate-phone overlay');
   assert.equal(a.eval('W'),1600);assert.equal(b.eval('W'),1600,'both sessions use the smaller battlefield');
   a.eval('draw()');assert.equal(a.eval('TS'),a.eval('tankRenderEngine.view().TS'));
-  assert.ok(a.canvasScales.some(([x,y])=>x===.5175&&y===.5175),'tank rendering uses the enlarged physics scale');
+  assert.ok(a.canvasScales.some(([x,y])=>x===.5175*3&&y===x),'tank rendering uses the enlarged physics scale');
   assert.deepEqual(Array.from(a.eval('WEAPONS.map(w=>w.r)')),[28.8,50.4,16.8,28.8,28.8,28.8,28.8,120,200,28.8,57.6,21.6,28.8,86.4,16.8],'the picker metadata agrees with enlarged weapon radii');
   assert.equal(a.orientationLocks.length,0);
   assert.equal(a.orientationUnlocks,0,'embedded games leave the host orientation unchanged');

@@ -47,7 +47,7 @@ const {fixture,ids}=require('./tank-online-fixture.cjs');
   let hits=0,totalDamage=0,furthestLanding=0;
   for(const size of [2,4,12])for(let seed=1;seed<=200;seed++){
    const sample=newGame(Array.from({length:size},(_,i)=>String(i)),'balance',seed*1777,1700000000000+seed*8000);
-   delete sample.rangeAccuracy; // Previously started matches retain the original CPU balance.
+   delete sample.rangeAccuracy;delete sample.tankSize; // Previously started matches retain the original size and CPU balance.
    sample.turn=seed%size;sample.shotNo=seed;
    const before=structuredClone(sample),command=computerCommand(sample),next=observeShot(sample,command);
    assert.equal(next.price,0);assert.equal(command.weapon,0);
