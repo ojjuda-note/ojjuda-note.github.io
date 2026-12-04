@@ -78,6 +78,8 @@ export function currentWind(saved){
  const priorMax=Number.isFinite(saved.windMax)&&saved.windMax>0?saved.windMax:.038;
  return clamp(saved.wind*(WIND_MAX/priorMax),-WIND_MAX,WIND_MAX);
 }
+// Stored weather and the HUD share a fixed scale. Matches select how far that wind pushes a shell.
+export const windPush=(saved,wind)=>saved.windRules===2?2*wind:wind;
 export function createEngine(saved){
  const battlefield=BATTLEFIELDS.includes(saved.battlefield)?saved.battlefield:null;
  const TS=tankScaleFor(saved),large=saved.tankSize===3,loadout=saved.loadout;
@@ -433,7 +435,7 @@ function step(){
   for(let k=0;k<2&&!s.dead&&!s.rolling;k++){
    if(s.bunker){dropBunker(s,h);continue;}
    if(s.homing){home(s,h);continue;}
-   s.vx+=wind*h;s.vy+=G*h;
+   s.vx+=windPush(saved,wind)*h;s.vy+=G*h;
    const dx=s.vx*h,drift=s.deviation;
    if(drift){
     drift.nominalX+=dx;
@@ -497,7 +499,7 @@ function begin(command){
 }
 function snapshot(){
  if(shots.length||active.size||quake)throw Error('simulation_incomplete');
- return {...(battlefield?{battlefield}:{}),...([1,2].includes(saved.rangeAccuracy)?{rangeAccuracy:saved.rangeAccuracy}:{}),...(large?{tankSize:3}:{}),...(loadout===1?{loadout}:{}),runId,names:saved.names,width:W,seed:rng,weatherSeed,windTime:windTime+frame*1000/60,windIndex,turn,turnOrder:[...turnOrder],round,turnSeed,wind,windMax:WIND_MAX,shotNo,over,
+ return {...(battlefield?{battlefield}:{}),...([1,2].includes(saved.rangeAccuracy)?{rangeAccuracy:saved.rangeAccuracy}:{}),...(large?{tankSize:3}:{}),...(saved.windRules===2?{windRules:2}:{}),...(loadout===1?{loadout}:{}),runId,names:saved.names,width:W,seed:rng,weatherSeed,windTime:windTime+frame*1000/60,windIndex,turn,turnOrder:[...turnOrder],round,turnSeed,wind,windMax:WIND_MAX,shotNo,over,
   terrain:Array.from({length:GW},(_,x)=>surf(x*CS)/CS),
   tanks:tanks.map(({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,model,shield})=>({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,...(model?{model}:{}),...(shield>0?{shield}:{})}))};
 }
@@ -537,7 +539,7 @@ export function newGame(names,runId,seed,windTime=0,battlefield='random',models=
  if(battlefield==='random')battlefield=BATTLEFIELDS[(seed>>>0)%BATTLEFIELDS.length];
  if(battlefield!==null&&!BATTLEFIELDS.includes(battlefield))throw Error('invalid_options');
  if(!Array.isArray(models)||models.length>names.length||models.some(m=>!Object.hasOwn(TANK_MODELS,m)))throw Error('invalid_options');
- const game=createEngine({names,runId,seed,windTime,battlefield,rangeAccuracy:battlefield?2:0,tankSize:battlefield?3:1,loadout:battlefield?1:0}).snapshot();
+ const game=createEngine({names,runId,seed,windTime,battlefield,windRules:battlefield?2:0,rangeAccuracy:battlefield?2:0,tankSize:battlefield?3:1,loadout:battlefield?1:0}).snapshot();
  models.forEach((model,i)=>{game.tanks[i].model=model;});
  return game;
 }
