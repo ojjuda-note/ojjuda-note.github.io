@@ -23,16 +23,21 @@
   let saved = new Set();
   try { const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); if (Array.isArray(value)) saved = new Set(value.filter(id => typeof id === 'string' && id.length <= 120).slice(0,500)); } catch (_) {}
   const params = new URLSearchParams(location.search);
-  const initialSort = ['balanced','distance','name','recent'].includes(params.get('sort')) ? params.get('sort') : 'distance';
   const embedded = params.get('embedded') === '1' && window.self !== window.top;
   document.documentElement.dataset.embedded = String(embedded);
   if (embedded) document.querySelector('.brand').href = '/date/?embedded=1';
+  function filtersFrom(query) {
+    return {
+      category:Object.hasOwn(M.CATEGORIES,query.get('category')) ? query.get('category') : 'all',
+      region:M.REGIONS.includes(query.get('region')) ? query.get('region') : 'all',
+      environment:['indoor','outdoor'].includes(query.get('environment')) ? query.get('environment') : 'all',
+      query:(query.get('q') || '').slice(0,200), savedOnly:query.get('saved') === '1', photosOnly:query.get('photos') === '1',
+      view:query.get('view') === 'list' ? 'list' : 'map', preferredSort:['balanced','distance','name','recent'].includes(query.get('sort')) ? query.get('sort') : 'distance'
+    };
+  }
+  const initialFilters = filtersFrom(params);
   const state = {
-    category:Object.hasOwn(M.CATEGORIES,params.get('category')) ? params.get('category') : 'all',
-    region:M.REGIONS.includes(params.get('region')) ? params.get('region') : 'all',
-    environment:['indoor','outdoor'].includes(params.get('environment')) ? params.get('environment') : 'all',
-    query:(params.get('q') || '').slice(0,200), savedOnly:params.get('saved') === '1', photosOnly:params.get('photos') === '1',
-    view:params.get('view') === 'list' ? 'list' : 'map', sort:initialSort, preferredSort:initialSort,
+    ...initialFilters, sort:initialFilters.preferredSort,
     places:[], visible:[], pagePlaces:[], page:1, selected:'', loaded:false, position:null
   };
   let requestId = 0, detailGeneration = 0, toastTimer, searchTimer, mainMap, mainLayer, mainLocationMarker, detailMap, leafletPromise, mainMapPromise, lastMapIds = '';
@@ -40,7 +45,7 @@
   const failedPhotos = new Set();
   let lastFilterKey = '';
   let locationController, locationRequest = 0, locationExpiryTimer, locationPermission, permissionWatch;
-  const initialSpot = params.get('spot');
+  let pendingSpot = params.get('spot'), returningToList = false, nextDetail = null;
   $('region').insertAdjacentHTML('beforeend',M.REGIONS.map(region => '<option value="' + region + '">' + region + '</option>').join(''));
   function syncControls() {
     $('query').value = state.query; $('region').value = state.region; $('environment').value = state.environment; $('sort').value = state.sort;
@@ -125,7 +130,7 @@
       if (token === locationRequest) { locationController = null; syncLocationControls(); }
     }
   }
-  function updateUrl() {
+  function updateUrl(method = 'replaceState') {
     const query = new URLSearchParams();
     if (params.get('from') === 'together' || params.get('source') === 'doori') query.set('from','together');
     if (embedded) query.set('embedded','1');
@@ -138,8 +143,12 @@
     if (state.view === 'list') query.set('view','list');
     // Keep an explicit ordering choice, never a visitor's coordinate.
     if (state.preferredSort !== 'distance') query.set('sort',state.preferredSort);
-    if (state.selected) query.set('spot',state.selected);
-    history.replaceState(null,'',location.pathname + (query.size ? '?' + query.toString() : '') + location.hash);
+    const spot = state.selected || pendingSpot;
+    if (spot) query.set('spot',spot);
+    const route = {...history.state};
+    if (state.selected) route.dateGuideDetail = state.selected;
+    else if (!pendingSpot) delete route.dateGuideDetail;
+    history[method](route,'',location.pathname + (query.size ? '?' + query.toString() : '') + location.hash);
   }
   function toast(message) {
     const host = $('detail').open ? $('detail') : document.body;
@@ -338,9 +347,13 @@
       const regions = new Set(state.places.map(place => place.region));
       $('freshness').textContent = regions.size + '개 지역 · ' + state.places.length + '곳' + (catalog.lastUpdated ? ' · 최근 확인 ' + catalog.lastUpdated.replaceAll('-','.') : '');
       render();
-      if (initialSpot && !state.selected) {
-        if (state.places.some(place => place.id === initialSpot)) openDetail(initialSpot);
-        else toast('이 장소는 현재 목록에 없어요. 다른 곳을 둘러보세요.');
+      if (pendingSpot) {
+        const id = pendingSpot;
+        pendingSpot = null;
+        const restored = history.state?.dateGuideDetail === id;
+        if (!restored) updateUrl();
+        if (state.places.some(place => place.id === id)) openDetail(id,null,restored ? 'replaceState' : 'pushState');
+        else { updateUrl(); toast('이 장소는 현재 목록에 없어요. 다른 곳을 둘러보세요.'); }
       }
     } catch (_) {
       if (token !== requestId) return;
@@ -350,14 +363,16 @@
     } finally { clearTimeout(timeout); if (token === requestId) $('retry').disabled = false; }
   }
   function field(label, value) { return value ? '<dt>' + label + '</dt><dd>' + escape(value) + '</dd>' : ''; }
-  function openDetail(id, opener) {
+  function openDetail(id, opener, method = 'pushState') {
+    if (returningToList) { nextDetail = {id,opener}; return; }
+    if (state.selected === id && $('detail').open) return;
     const place = state.places.find(p => p.id === id); if (!place) return;
     if (!$('detail').open) detailOpener = opener || null;
     const generation = ++detailGeneration;
     if ($('photo-viewer').open) $('photo-viewer').close();
     photoIndex = 0;
     if (detailMap) { detailMap.remove(); detailMap = null; }
-    state.selected = id; updateUrl();
+    state.selected = id; updateUrl(method);
     const planner = M.plannerUrl(place), drive = place.category === 'drive';
     const mapLink = drive ? M.routeUrl(place.route,'car') : M.routeUrl([place]);
     const locationLink = drive ? M.routeUrl([place.route[0]]) || M.mapSearchUrl(place.route[0] || place) : mapLink || M.mapSearchUrl(place);
@@ -374,11 +389,36 @@
     if (drive) showDetailMap(place,generation);
   }
   function closeDetail() { $('detail').close(); }
+  window.addEventListener('popstate',() => {
+    returningToList = false;
+    const query = new URLSearchParams(location.search);
+    const id = query.get('spot');
+    if (!state.loaded) { pendingSpot = id; return; }
+    const filters = filtersFrom(query);
+    const changed = Object.keys(filters).some(key => filters[key] !== state[key]);
+    if (changed) {
+      if (filters.preferredSort !== state.preferredSort) state.sort = filters.preferredSort;
+      Object.assign(state, filters);
+      syncControls();
+    }
+    if (id) openDetail(id,null,'replaceState');
+    else if ($('detail').open) closeDetail();
+    if (changed) render();
+    const queued = nextDetail;
+    nextDetail = null;
+    if (!id && queued) openDetail(queued.id,queued.opener);
+  });
   $('detail').addEventListener('close',() => {
+    if ($('detail').open) return;
     if ($('photo-viewer').open) $('photo-viewer').close();
     detailGeneration++;
     document.body.append($('toast'));
-    const id = state.selected; state.selected = ''; updateUrl();
+    const id = state.selected;
+    state.selected = '';
+    if (id && history.state?.dateGuideDetail === id) {
+      returningToList = true;
+      history.back();
+    } else updateUrl();
     if (detailMap) { detailMap.remove(); detailMap = null; }
     const target = detailOpener?.isConnected && !detailOpener.closest('[hidden]') ? detailOpener :
       [...document.querySelectorAll('[data-open]')].find(button => button.dataset.open === id && !button.closest('[hidden]'));
@@ -429,6 +469,46 @@
     layer.on('tileerror',() => { if (note && note.isConnected) note.textContent = '배경지도를 일부 불러오지 못했어요. 장소 상세의 지도 링크를 이용해 주세요.'; });
     layer.addTo(map);
   }
+  function selectMapPlace(place, marker, event, pins) {
+    const opener = marker.getElement();
+    const pointer = event.originalEvent;
+    const matches = pointer && Number.isFinite(pointer.clientX) && Number.isFinite(pointer.clientY)
+      ? pins.filter(pin => {
+          const rect = pin.marker.getElement()?.getBoundingClientRect();
+          return rect && pointer.clientX >= rect.left && pointer.clientX <= rect.right &&
+            pointer.clientY >= rect.top && pointer.clientY <= rect.bottom;
+        }) : [];
+    if (matches.length < 2) {
+      openDetail(place.id, opener);
+      return;
+    }
+
+    const menu = document.createElement('div');
+    menu.className = 'date-pin-choices';
+    menu.setAttribute('role','group');
+    menu.setAttribute('aria-label','겹친 장소 선택');
+    const title = document.createElement('strong');
+    title.textContent = '이 위치의 장소 ' + matches.length + '곳';
+    menu.append(title);
+    const popup = L.popup({maxWidth:240}).setLatLng(marker.getLatLng()).setContent(menu);
+    for (const match of matches) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = match.place.name;
+      button.addEventListener('click',() => {
+        popup.remove();
+        openDetail(match.place.id, match.marker.getElement());
+      });
+      menu.append(button);
+    }
+    popup.on('remove',() => {
+      const restoreFocus = menu.contains(document.activeElement);
+      menu.remove();
+      if (restoreFocus && opener?.isConnected) opener.focus({preventScroll:true});
+    });
+    popup.openOn(mainMap);
+    menu.querySelector('button').focus({preventScroll:true});
+  }
   async function showMainMap() {
     if (!mainMap && !mainMapPromise) mainMapPromise = loadLeaflet().then(() => {
       $('places-map').replaceChildren();
@@ -443,13 +523,15 @@
       const places = state.pagePlaces.filter(placePoint), ids = places.map(place => place.id).join('|') + (nearby ? ':' + state.position.lat + ',' + state.position.lng : '');
       $('map-note').textContent = '이번 페이지 ' + places.length + '곳 표시 · 드라이브는 출발지를 표시해요.' + (places.length < state.pagePlaces.length ? ' 좌표를 확인 중인 장소는 목록에서 볼 수 있어요.' : '');
       if (ids === lastMapIds && mainLayer.getLayers().length) return;
-      lastMapIds = ids; mainLayer.clearLayers();
+      lastMapIds = ids; mainMap.closePopup?.(); mainLayer.clearLayers();
       if (mainLocationMarker) mainMap.removeLayer(mainLocationMarker);
       mainLocationMarker = null;
+      const pins = [];
       places.forEach(place => {
         const coordinate = placePoint(place);
         const marker = L.marker([coordinate.lat,coordinate.lng],{title:place.name,icon:L.divIcon({className:'date-marker category-' + place.category,html:icon(place.category),iconSize:[34,34],iconAnchor:[17,17]})});
-        marker.on('click',() => openDetail(place.id, marker.getElement())).addTo(mainLayer);
+        pins.push({place,marker});
+        marker.on('click',event => selectMapPlace(place,marker,event,pins)).addTo(mainLayer);
         const element = marker.getElement();
         if (element) {
           element.setAttribute('role','button'); element.tabIndex = 0;

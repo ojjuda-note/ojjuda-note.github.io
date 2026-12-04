@@ -196,6 +196,10 @@ main.wrap { padding-top:18px; padding-bottom:max(18px,env(safe-area-inset-bottom
 .leaflet-control-attribution { padding:3px 6px!important; background:#ffffffed!important; color:#424e3f!important; font-size:10px!important; }
 .leaflet-control-attribution a { color:#424e3f!important; }
 .leaflet-popup-content a { display:block; margin-top:6px; color:var(--green); font-size:13px; }
+.date-pin-choices { display:grid; gap:2px; max-height:min(200px,35vh); overflow-y:auto; }
+.date-pin-choices strong { padding:4px 8px; color:var(--ink); }
+.date-pin-choices button { min-height:44px; padding:6px 8px; text-align:left; color:var(--green); background:var(--surface,#fff); border:0; border-radius:4px; cursor:pointer; }
+.date-pin-choices button:hover,.date-pin-choices button:focus-visible { background:var(--light,#edf3ef); }
 .leaflet-tooltip { border-radius:6px!important; border-color:var(--line)!important; color:var(--ink)!important; font-family:inherit; font-size:12px!important; }
 
 /* Compact source footer and related services. */
