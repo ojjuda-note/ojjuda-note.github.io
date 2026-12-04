@@ -5,7 +5,7 @@
   const HOSTS = new Set(['ojjuda.kr','www.ojjuda.kr','ojjuda.com','www.ojjuda.com','ojjuda-note.github.io']);
   const GAMES = new Set(['chacha_rush','solitaire','archery','sacheonseong','mines','saetbyeol',
     'mole','runner','stacker','breakout','spot','screw','bang','tank','tour','ttang',
-    'janggi','chess','billiards','matgo','poker','roulette','photo_ttang']);
+    'janggi','chess','billiards','matgo','photo_ttang']);
   const FEATURES = new Set(['agit','arcade','park','pajang','settings','portal','group','fanpages',
     'restaurants','festival','tarot','saju','biorhythm','game_other',...[...GAMES].map(game => 'game_' + game)]);
   const FORTUNE_PAGES = Object.freeze({

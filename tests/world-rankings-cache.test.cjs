@@ -7,8 +7,8 @@ const source = fs.readFileSync(process.env.OJJUDA_RANKINGS_JS || path.join(__dir
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const games = { tank: { name: '탱크게임', unit: '연승' }, chess: { name: '체스', unit: '연승' } };
 const adultGames = {
-  matgo: { name: '맞고', unit: 'G' }, poker: { name: '세븐포커', unit: 'G' },
-  roulette: { name: '룰렛', unit: 'G' }, photo_ttang: { name: '포토땅따먹기', unit: '장' }
+  matgo: { name: '맞고', unit: 'G' },
+  photo_ttang: { name: '포토땅따먹기', unit: '장' }
 };
 
 function fixture(t, options = {}) {
@@ -123,8 +123,8 @@ test('one shared pager traverses solo, multi and adult pages and retains records
   const f = fixture(t);
   const catalog = {
     runner: { name: '쭈 달리기', unit: '점' }, tank: games.tank, matgo: adultGames.matgo,
-    mines: { name: '지뢰찾기', unit: '점' }, chess: games.chess, poker: adultGames.poker,
-    screw_box: { name: '나사풀기 · 박스형', unit: '점' }, tour: { name: '마블', unit: '연승' }, roulette: adultGames.roulette,
+    mines: { name: '지뢰찾기', unit: '점' }, chess: games.chess,
+    screw_box: { name: '나사풀기 · 박스형', unit: '점' }, tour: { name: '마블', unit: '연승' },
     screw_flat: { name: '나사풀기 · 평면형', unit: '점' }, billiards: { name: '당구', unit: '연승' }, photo_ttang: adultGames.photo_ttang
   };
   const expected = { solo: ['runner', 'mines', 'screw_box', 'screw_flat'], multi: ['tank', 'chess', 'tour', 'billiards'], adult: Object.keys(adultGames) };
@@ -152,7 +152,7 @@ test('one shared pager traverses solo, multi and adult pages and retains records
         }
       } else {
         const cardPages = [...group(key).querySelectorAll('.board-rank-page')];
-        assert.deepEqual(cardPages.map(page => [...page.querySelectorAll('[data-game]')].map(row => row.dataset.game)), [ids.slice(0, 3), ids.slice(3)], key + ' never fills the last page with repeated games');
+        assert.deepEqual(cardPages.map(page => [...page.querySelectorAll('[data-game]')].map(row => row.dataset.game)), [ids.slice(0, 3), ids.slice(3)].filter(page=>page.length), key + ' never fills the last page with repeated games');
       }
     }
     const rows = [...f.host().querySelectorAll('[data-game]')].map(row => row.dataset.game);
@@ -167,7 +167,7 @@ test('one shared pager traverses solo, multi and adult pages and retains records
   assert.equal(f.category(), 'solo');
   for (const key of Object.keys(expected)) {
     const cardPages = [...group(key).querySelectorAll('.board-rank-page')];
-    assert.equal(cardPages.length, 2); assert.deepEqual(cardPages.map(page => page.querySelectorAll('[data-game]').length), [3, 1]);
+    assert.deepEqual(cardPages.map(page => page.querySelectorAll('[data-game]').length), key==='adult'?[2]:[3,1]);
   }
   const controls = () => f.host().querySelector('.board-rank-carousel-controls');
   const counter = () => controls().querySelector('.board-rank-position').textContent;
@@ -179,21 +179,20 @@ test('one shared pager traverses solo, multi and adult pages and retains records
     assert.ok(controls().querySelector('[aria-label="다음 게임 순위"]'));
   };
   assertSharedControls();
-  const traversal = Object.entries(expected).flatMap(([key, ids]) => [0, 1].map(page => ({ key, page, ids: ids.slice(page * 3, page * 3 + 3) })));
+  const traversal = Object.entries(expected).flatMap(([key, ids]) => Array.from({length:Math.ceil(ids.length/3)},(_,page)=>({key,page,ids:ids.slice(page*3,page*3+3)})));
   const seen = [];
   for (const [index, entry] of traversal.entries()) {
     assert.equal(f.category(), entry.key); assert.equal(group(entry.key).dataset.rankPage, String(entry.page));
-    assert.equal(counter(), `${index + 1} / 6`, 'the one counter includes every page across all categories');
+    assert.equal(counter(), `${index + 1} / 5`, 'the one counter includes every page across all categories');
     const visible = [...group(entry.key).querySelectorAll('.board-rank-page[aria-hidden=false] [data-game]')].map(row => row.dataset.game);
     assert.deepEqual(visible, entry.ids); seen.push(...visible); checkGroups(); f.next();
   }
   assert.deepEqual(seen, Object.values(expected).flat(), 'manual next visits every game once in category order');
-  assert.equal(f.category(), 'solo'); assert.equal(group('solo').dataset.rankPage, '0'); assert.equal(counter(), '1 / 6');
-  f.previous(); assert.equal(f.category(), 'adult'); assert.equal(group('adult').dataset.rankPage, '1'); assert.equal(counter(), '6 / 6');
-  f.previous(); assert.equal(group('adult').dataset.rankPage, '0');
-  f.previous(); assert.equal(f.category(), 'multi'); assert.equal(group('multi').dataset.rankPage, '1'); assert.equal(counter(), '4 / 6');
+  assert.equal(f.category(), 'solo'); assert.equal(group('solo').dataset.rankPage, '0'); assert.equal(counter(), '1 / 5');
+  f.previous(); assert.equal(f.category(), 'adult'); assert.equal(group('adult').dataset.rankPage, '0'); assert.equal(counter(), '5 / 5');
+  f.previous(); assert.equal(f.category(), 'multi'); assert.equal(group('multi').dataset.rankPage, '1'); assert.equal(counter(), '4 / 5');
   f.next(); assert.equal(f.category(), 'adult'); assert.equal(group('adult').dataset.rankPage, '0');
-  f.next(); assert.equal(group('adult').dataset.rankPage, '1'); checkGroups();
+  checkGroups();
   for (const key of Object.keys(expected)) {
     const cardPages = [...group(key).querySelectorAll('.board-rank-page')], selected = Number(group(key).dataset.rankPage);
     assert.equal(group(key).querySelector('.board-rank-track').style.transform, `translateX(-${selected * 100}%)`);
@@ -208,7 +207,7 @@ test('one shared pager traverses solo, multi and adult pages and retains records
   assert.equal(f.requests.length, 2, 'a saved record refreshes the combined catalog once');
   assert.equal(f.category(), 'solo', 'a saved record selects its game category');
   assert.deepEqual(pages(), { ...beforeSavedRecord, solo: '0' }, 'record focus changes only the recorded game category');
-  f.selectPage('adult', 1);
+  f.selectCategory('adult');
   const currentPages = pages();
   const historyButton = f.host().querySelector('.board-rank-history-open'); historyButton.click();
   await f.historyReply(2, { leaders: records });
@@ -216,20 +215,20 @@ test('one shared pager traverses solo, multi and adult pages and retains records
   checkGroups(); assertSharedControls();
   assert.equal(f.category(), 'adult', 'opening monthly history keeps the selected category');
   assert.deepEqual(pages(), { solo: '0', multi: '0', adult: '0' }, 'history starts each category on its first page');
-  assert.equal(counter(), '5 / 6');
+  assert.equal(counter(), '5 / 5');
   f.selectCategory('solo');
   const archivedRows = new Map([...f.host().querySelectorAll('[data-game]')].map(row => [row.dataset.game, row]));
   const archivedSeen = [];
   for (const [index, entry] of traversal.entries()) {
     assert.equal(f.category(), entry.key); assert.equal(group(entry.key).dataset.rankPage, String(entry.page));
-    assert.equal(counter(), `${index + 1} / 6`); checkGroups();
+    assert.equal(counter(), `${index + 1} / 5`); checkGroups();
     for (const row of group(entry.key).querySelectorAll('[data-game]:not([hidden])')) {
       archivedSeen.push(row.dataset.game); assert.equal(row, archivedRows.get(row.dataset.game), 'history paging keeps the original row');
     }
     f.next();
   }
   assert.deepEqual(archivedSeen, Object.values(expected).flat(), 'monthly next visits every game exactly once');
-  f.previous(); assert.equal(f.category(), 'adult'); assert.equal(group('adult').dataset.rankPage, '1'); assert.equal(counter(), '6 / 6');
+  f.previous(); assert.equal(f.category(), 'adult'); assert.equal(group('adult').dataset.rankPage, '0'); assert.equal(counter(), '5 / 5');
   f.selectPage('multi', 1); checkGroups();
   const historyPages = pages();
   f.advance(6000); f.fireTimers(); await tick();
@@ -274,14 +273,14 @@ test('swipes and arrow keys follow every game page and ignore vertical, short or
     f.swipe(-120); assert.deepEqual(position(), ['multi', '0'], 'the next swipe crosses the category boundary');
     f.swipe(120); assert.deepEqual(position(), ['solo', '1'], 'reverse swipe opens the previous category last page');
     f.swipe(120); assert.deepEqual(position(), ['solo', '0']);
-    f.swipe(120); assert.deepEqual(position(), ['adult', '1'], 'reverse swipe wraps into the final adult page');
+    f.swipe(120); assert.deepEqual(position(), ['adult', '0'], 'reverse swipe wraps into the final adult page');
     const before = position();
     for (const [dx, dy] of [[8, 120], [-70, 130], [-10, 0]]) {
       f.swipe(dx, dy); assert.deepEqual(position(), before, 'vertical scrolling and taps do not change the ranking page');
     }
     f.swipe(-120, 0, { cancel: true }); assert.deepEqual(position(), before, 'a canceled gesture does not turn a page');
     const viewport = f.host().querySelector('.board-rank-groups');
-    for (const [key, expected] of [['ArrowRight', ['solo', '0']], ['ArrowLeft', ['adult', '1']]]) {
+    for (const [key, expected] of [['ArrowRight', ['solo', '0']], ['ArrowLeft', ['adult', '0']]]) {
       const event = new f.w.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
       viewport.dispatchEvent(event); assert.deepEqual(position(), expected, 'keyboard and swipe use the same ordered pages');
       assert.equal(event.defaultPrevented, true, 'handled horizontal arrows do not also scroll the document');
@@ -357,7 +356,7 @@ test('automatic traversal respects reading, pointer, visibility and gameplay pau
   assert.equal(f.requests.length, 1, 'automatic paging makes no ranking requests');
 });
 
-test('automatic traversal visits all twenty-one games once across categories at 3, 6 and 9 capacity; monthly history stays manual', async t => {
+test('automatic traversal visits all ranked games once across categories at 3, 6 and 9 capacity; monthly history stays manual', async t => {
   const expected = {
     solo: ['sacheonseong', 'saetbyeol', 'mines', 'screw_box', 'screw_flat', 'spot', 'mole', 'runner', 'stacker', 'breakout'],
     multi: ['bang', 'tank', 'tour', 'billiards', 'janggi', 'chess', 'ttang'], adult: Object.keys(adultGames)
@@ -379,7 +378,7 @@ test('automatic traversal visits all twenty-one games once across categories at 
       assert.deepEqual(active, expectedPage.games, 'the next automatic page never skips or repeats a game'); seen.push(...active);
       f.advance(5280); f.fireTimers(); await tick();
     }
-    assert.deepEqual(seen, ids); assert.equal(new Set(seen).size, 21);
+    assert.deepEqual(seen, ids); assert.equal(new Set(seen).size, ids.length);
     assert.equal(f.category(), 'solo'); assert.equal(group('solo').dataset.rankPage, '0', 'the final category wraps to the first page of the first category');
     assert.equal(f.requests.length, 1, 'a full automatic cycle has no additional RPCs');
     if (capacity === 3) {
@@ -489,8 +488,8 @@ test('ranking widths retain 3, 6 or 9 capacity and show each game once per cycle
         assert.deepEqual([...seen].sort(), [...categoryIds].sort(), 'a complete cycle shows every game exactly once at width ' + width);
         assert.equal(new Set(seen).size, seen.length, 'later pages never repeat an earlier game');
         const all = [...f.host().querySelectorAll('[data-game]')].map(row => row.dataset.game);
-        assert.equal(new Set(all).size, 21);
-        assert.equal(all.length, 21, 'both responsive views retain one unique row per game');
+        assert.equal(new Set(all).size, Object.keys(catalog).length);
+        assert.equal(all.length, Object.keys(catalog).length, 'both responsive views retain one unique row per game');
       }
       assert.equal(f.requests.length, requestCount, 'resizing and paging do not reread the rankings');
       f.selectCategory('solo');

@@ -243,7 +243,7 @@ test('closing an unplayed inline game never consumes the guest round',()=>{
 });
 test('all public game links use their existing entry functions and cannot select a locked stage',()=>{
  const calls=[],c=vm.createContext({window:{openMatgo:()=>calls.push(['matgo'])},Al:(...args)=>calls.push(['arcade',...args]),xn:id=>calls.push(['billiards',id]),vn:id=>calls.push(['board',id])});vm.runInContext(routes,c);
- const arcade=['sacheonseong','mines','saetbyeol','mole','runner','stacker','breakout','spot','screw','bang','tank','tour','ttang','poker','roulette','photo_ttang','archery','festival'];
+ const arcade=['sacheonseong','mines','saetbyeol','mole','runner','stacker','breakout','spot','screw','bang','tank','tour','ttang','photo_ttang','archery','festival'];
  for(const id of arcade){c.openWorldGameLink(id);assert.deepEqual(calls.at(-1),['arcade',id]);}
  c.openWorldGameLink('restaurants');assert.equal(calls.at(-1)[0],'arcade');assert.equal(calls.at(-1)[1],'restaurants');assert.equal(Object.keys(calls.at(-1)[2]).length,0);
  c.openWorldGameLink('recommendations');assert.equal(calls.at(-1)[1],'restaurants');assert.equal(calls.at(-1)[2].openRecommendations,true,'legacy recommendation links open the directory and its member child');

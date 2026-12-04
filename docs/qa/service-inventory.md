@@ -124,8 +124,6 @@
 | 마블 | [games/ojjuda-tour/index.html](../../games/ojjuda-tour/index.html) |
 | 원카드 | [games/onecard/index.html](../../games/onecard/index.html) |
 | 포토땅따먹기 | [games/photo-ttang.html](../../games/photo-ttang.html) |
-| 세븐포커 | [games/poker/index.html](../../games/poker/index.html) |
-| 룰렛 | [games/roulette/index.html](../../games/roulette/index.html) |
 | 쭈달리기 | [games/runner/index.html](../../games/runner/index.html) |
 | 사천성 | [games/sacheonseong/index.html](../../games/sacheonseong/index.html) |
 | 샛별키우기 | [games/saetbyeol/index.html](../../games/saetbyeol/index.html) |

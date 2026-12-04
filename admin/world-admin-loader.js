@@ -9,7 +9,7 @@
   "/admin/activity.js?v=20261201-question-delete1","/admin/photo-stages.js?v=20261006-photo1",
   "/admin/drinking-prompts.js?v=20261114-drinking-plus3001",
   "/admin/fortune-purchases.js?v=20261113-biorhythm-paid1",
-  "/admin/groups.js?v=20261107-group-mod2","/admin/asset-library.js?v=20261124-service1",
+  "/admin/groups.js?v=20261107-group-mod2","/admin/asset-library.js?v=20261204-arcade-retirement1",
   "/note/operations.js?v=20261119-question-admin1",
   "/note/admin.js?v=20261126-five-tags"
  ],styles=[

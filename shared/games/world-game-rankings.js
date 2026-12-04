@@ -10,13 +10,13 @@ const validMonth=month=>typeof month==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(
 const monthName=month=>Number(month.slice(0,4))+'년 '+Number(month.slice(5,7))+'월';
 const rankGroups=[{id:'solo',name:'혼자하는 플레이'},{id:'multi',name:'함께하는 플레이'},{id:'adult',name:'어른들 플레이'}];
 const multiGames=new Set(['onecard','bang','tank','tour','yut','ttang','janggi','chess','billiards']);
-const adultGames=new Set(['matgo','poker','roulette','photo_ttang']);
+const adultGames=new Set(['matgo','photo_ttang']);
 const rankGroupFor=id=>adultGames.has(id)?'adult':multiGames.has(id)?'multi':'solo';
 const groupedEntries=entries=>rankGroups.map(group=>({...group,entries:entries.filter(([id])=>rankGroupFor(id)===group.id)})).filter(group=>group.entries.length);
 const streakCondition='해당 월에 연속으로 이긴 횟수 중 가장 높은 기록으로 정해요.';
 const boardCondition='회원 대결 → 어려움 → 보통 → 쉬움 순으로 우선하고, 같은 조건에서는 해당 월 최고 연승으로 정해요.';
 const scoreCondition='해당 월에 기록한 가장 높은 점수로 정해요.';
-const goldMetric=id=>id==='roulette'?'한 판 최대 당첨 골드':'한 판 최대 획득 골드(순이익)';
+const goldMetric='한 판 최대 획득 골드(순이익)';
 const rankingConditions={
  onecard:'로그인한 컴퓨터 대전과 온라인 대전의 월 최고 연승으로 정해요. 비로그인·이전 버전 이어하기는 연습이며, 끝나기 전에 나간 판은 내 기록에 넣지 않아요.',
  archery:'통과한 단계가 높은 순, 같은 단계에서는 해당 월 최고 점수, 점수도 같으면 먼저 달성한 순으로 정해요. 이벤트 사격 기록은 제외돼요.',
@@ -36,8 +36,6 @@ const rankingConditions={
  ttang:streakCondition,mole:'구멍 수가 많은 6×6 → 5×5 → 4×4 → 3×3 순으로 우선하고, 같은 크기는 해당 월 최고 점수순으로 정해요.',runner:scoreCondition,
  stacker:'해당 월에 가장 높이 쌓은 층수로 정해요.',breakout:scoreCondition,
  matgo:'해당 월 한 판에서 실제로 늘어난 골드의 최댓값으로 정해요.',
- poker:'해당 월 한 판에서 실제로 늘어난 골드의 최댓값으로 정해요.',
- roulette:'해당 월 한 판에서 받은 당첨 골드의 최댓값으로 정해요.',
  photo_ttang:'해당 월에 완료한 서로 다른 사진의 장수로 정해요. 같은 사진은 한 번만 세요.'
 };
 const readKey=(kind,month,ids)=>JSON.stringify([kind,month,[...ids].sort()]);
@@ -183,7 +181,7 @@ function labelGame(target,game,detail=''){
 function makeRow(id,game,token,playable=true,openState=null){
  const row=el('tr','','board-leader');row.dataset.game=id;
  const period=playable?'이번 달':'해당 월';
- const name=el('th','','board-leader-game');name.scope='row';name.title=game.name+(game.rankingBasis==='stage_score'?' · 최고 통과 단계 → 같은 단계 최고 점수 → 먼저 달성한 순':game.rankingBasis==='stage_time'?' · 최고 완료 단계 → 가장 짧은 완료 시간 → 먼저 달성한 순':game.rankingBasis==='opponents_streak'?' · 이긴 상대 수 → '+period+' 최고 연승 → 먼저 달성한 순':['picture_clears','photo_clears'].includes(game.rankingBasis)?' · '+period+' 완료한 그림 장수':game.rankingBasis==='best_round_gain'?' · '+period+' '+goldMetric(id):id==='janggi'?' · '+rankingConditions.janggi:game.rankingBasis==='difficulty_streak'?' · 회원대결, 어려움, 보통, 쉬움 순 · 같은 난이도는 '+period+' 최고 연승순':game.rankingBasis==='difficulty_time'?' · 난이도 → 완료 시간 → 먼저 달성한 순':game.rankingBasis==='mole_grid_score'?' · 6×6 → 5×5 → 4×4 → 3×3 순 · 같은 크기는 최고 점수순':game.rankingBasis==='current_streak'?' · '+period+' 최고 연승 기준':'');
+ const name=el('th','','board-leader-game');name.scope='row';name.title=game.name+(game.rankingBasis==='stage_score'?' · 최고 통과 단계 → 같은 단계 최고 점수 → 먼저 달성한 순':game.rankingBasis==='stage_time'?' · 최고 완료 단계 → 가장 짧은 완료 시간 → 먼저 달성한 순':game.rankingBasis==='opponents_streak'?' · 이긴 상대 수 → '+period+' 최고 연승 → 먼저 달성한 순':['picture_clears','photo_clears'].includes(game.rankingBasis)?' · '+period+' 완료한 그림 장수':game.rankingBasis==='best_round_gain'?' · '+period+' '+goldMetric:id==='janggi'?' · '+rankingConditions.janggi:game.rankingBasis==='difficulty_streak'?' · 회원대결, 어려움, 보통, 쉬움 순 · 같은 난이도는 '+period+' 최고 연승순':game.rankingBasis==='difficulty_time'?' · 난이도 → 완료 시간 → 먼저 달성한 순':game.rankingBasis==='mole_grid_score'?' · 6×6 → 5×5 → 4×4 → 3×3 순 · 같은 크기는 최고 점수순':game.rankingBasis==='current_streak'?' · '+period+' 최고 연승 기준':'');
  labelGame(name,game);
  if(playable&&!game.maintenance&&typeof onOpenGame==='function'){
   const opening=openState||{busy:false,buttons:new Set()};
@@ -208,7 +206,7 @@ function paintRecord(target,id,game,top,period='이번 달'){
   nick.replaceChildren(el('span',period==='이번 달'?'이번 달 기록 없음':'기록 없음','board-leader-empty'));return;
  }
  nick.textContent=top.nick||'익명';
- nick.title=period+(['picture_clears','photo_clears'].includes(game.rankingBasis)?' 완료 장수 1등 · ':game.rankingBasis==='best_round_gain'?' '+goldMetric(id)+' 1등 · ':['current_streak','difficulty_streak','opponents_streak'].includes(game.rankingBasis)?' 최고 연승 1등 · ':' 1등 · ')+(top.nick||'익명');
+ nick.title=period+(['picture_clears','photo_clears'].includes(game.rankingBasis)?' 완료 장수 1등 · ':game.rankingBasis==='best_round_gain'?' '+goldMetric+' 1등 · ':['current_streak','difficulty_streak','opponents_streak'].includes(game.rankingBasis)?' 최고 연승 1등 · ':' 1등 · ')+(top.nick||'익명');
  let points=top.score,value=Number(top.score).toLocaleString('ko-KR')+game.unit,detail='';
  if(game.rankingBasis==='mole_grid_score'){
   const record=window.OjjudaMoleRanking?.rankingRecord(top.score);
@@ -633,11 +631,11 @@ void home();
   // Existing access checks notify revocation immediately. Successful checks
   // sync through the World refresh hook; unchanged catalogs need no new read.
   if(typeof getGames==='function'&&typeof matgoAccess?.subscribe==='function')releaseAccess=matgoAccess.subscribe(()=>{void syncCatalog();});
-  if((!games.matgo||!games.poker||!games.roulette||!games.photo_ttang)&&typeof matgoAccess?.check==='function'){
+  if((!games.matgo||!games.photo_ttang)&&typeof matgoAccess?.check==='function'){
    void matgoAccess.check().then(member=>{
     if(!active()||member?.userId!==owner||!matgoAccess.visible())return;
     if(typeof getGames==='function'){void syncCatalog();return;}
-    games={...games,matgo:{name:'맞고',unit:'G',rankingBasis:'best_round_gain'},poker:{name:'세븐포커',unit:'G',rankingBasis:'best_round_gain'},roulette:{name:'룰렛',unit:'G',rankingBasis:'best_round_gain'},photo_ttang:{name:'포토땅따먹기',unit:'장',rankingBasis:'photo_clears'}};
+    games={...games,matgo:{name:'맞고',unit:'G',rankingBasis:'best_round_gain'},photo_ttang:{name:'포토땅따먹기',unit:'장',rankingBasis:'photo_clears'}};
     void home();
    }).catch(()=>{});
   }

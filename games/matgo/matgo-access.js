@@ -35,7 +35,6 @@
     memberAge = null;
     checkedAt = 0;
     root.document?.documentElement?.removeAttribute('data-ojjuda-adult');
-    root.document?.documentElement?.removeAttribute('data-ojjuda-poker');
     root.document?.querySelectorAll('[data-arcade-adult],[data-act="matgo-open"],.board-comics').forEach(button => button.remove());
     for (const listener of listeners) { try { listener(reject(code)); } catch (_) {} }
   }
@@ -97,8 +96,6 @@
         if (attempt !== revision) throw reject('login');
         memberId = userId;
         memberAge = result.data.age;
-        if(memberAge>=19)root.document?.documentElement?.setAttribute('data-ojjuda-poker','true');
-        else root.document?.documentElement?.removeAttribute('data-ojjuda-poker');
         root.document?.documentElement?.setAttribute('data-ojjuda-adult','true');
         checkedAt = Date.now();
         return { userId, age: memberAge };
