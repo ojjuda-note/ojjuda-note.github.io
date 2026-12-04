@@ -1,4 +1,4 @@
-import {createEngine,WEAPONS,PLAYABLE_WEAPONS,TANK_MODELS} from './engine.mjs?v=20261204-tank-size3';
+import {createEngine,WEAPONS,PLAYABLE_WEAPONS,TANK_MODELS,roundFor} from './engine.mjs?v=20261204-tank-loadout1';
 const $=id=>document.getElementById(id),view=window.TankView;
 const pending=new Map(),origin=location.origin;
 let ready=false,available=false,current=null,engine=null,busy=false,uncertain=false,animation=false,moves=[],timer=0,polling=false,offset=0,coins=0,noticeTimer=0,epoch=0,selectedMode='solo',cpuTimer=0,cpuVersion='';
@@ -7,7 +7,8 @@ const SOLO_SPEEDS=[1,2,4,8];
 let soloSpeed=1;
 try{const saved=Number(localStorage.getItem('ojjuda.tank.solo.speed'));if(SOLO_SPEEDS.includes(saved))soloSpeed=saved;}catch{}
 const playbackSpeed=()=>current?.mode==='solo'?soloSpeed:1;
-const messages={invalid_move:'현재 사용할 수 있는 포탄은 일반탄과 굴착탄이에요. 게임을 다시 열어 주세요.',not_signed_in:'오쭈다에 로그인한 뒤 이용해 주세요.',banned:'지금은 대전방을 이용할 수 없어요.',room_in_progress:'참여 중인 방을 먼저 마무리해 주세요.',room_rate_limit:'잠시 후 방을 다시 만들어 주세요.',room_full:'방 인원이 꽉 찼어요.',room_not_found:'방 번호를 확인해 주세요.',room_unavailable:'이미 닫힌 방이에요.',room_already_started:'이미 전투가 시작됐어요.',not_room_owner:'방장만 시작할 수 있어요.',need_players:'두 명 이상 모이면 시작할 수 있어요.',state_conflict:'다른 기기에서 진행됐어요. 최신 화면으로 맞추고 있어요.',not_your_turn:'내 차례에 발사해 주세요.',coins:'쭈가 부족해요. 무료 기본탄을 선택할 수 있어요.',wallet_unavailable:'쭈 잔액을 확인하지 못했어요.',already_eliminated:'이미 탈락해 관전 중이에요.',unavailable:'연결이 원활하지 않아요. 다시 연결하고 있어요.'};
+const messages={invalid_move:'선택한 전차의 일반탄 또는 전용탄을 골라 주세요.',not_signed_in:'오쭈다에 로그인한 뒤 이용해 주세요.',banned:'지금은 대전방을 이용할 수 없어요.',room_in_progress:'참여 중인 방을 먼저 마무리해 주세요.',room_rate_limit:'잠시 후 방을 다시 만들어 주세요.',room_full:'방 인원이 꽉 찼어요.',room_not_found:'방 번호를 확인해 주세요.',room_unavailable:'이미 닫힌 방이에요.',room_already_started:'이미 전투가 시작됐어요.',not_room_owner:'방장만 시작할 수 있어요.',need_players:'두 명 이상 모이면 시작할 수 있어요.',state_conflict:'다른 기기에서 진행됐어요. 최신 화면으로 맞추고 있어요.',not_your_turn:'내 차례에 발사해 주세요.',coins:'쭈가 부족해요. 무료 기본탄을 선택할 수 있어요.',wallet_unavailable:'쭈 잔액을 확인하지 못했어요.',already_eliminated:'이미 탈락해 관전 중이에요.',unavailable:'연결이 원활하지 않아요. 다시 연결하고 있어요.'};
+messages.choose_models='참가자 모두가 전차를 고르면 시작할 수 있어요.';messages.model_locked='전투가 시작되어 전차가 고정됐어요.';
 messages.admin_preview='관리자 체험 중에는 탱크게임을 시작할 수 없어요. 관리자 체험을 끈 뒤 다시 들어와 주세요.';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function notify(text){$('netMessage').textContent=text;$('netNotice').textContent=current?.game&&!resumeOnEntry?text:'';clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{$('netNotice').textContent='';},6000);}
@@ -33,7 +34,43 @@ function chooseMode(mode){
  lobby();
  if(mode==='online'&&!current)void refresh();
 }
+const modelIds=Object.keys(TANK_MODELS),localModels=Array.from({length:12},(_,i)=>modelIds[i%3]);
+let myModel='needle',localSeat=0;
+function privateModels(mode,count){return mode==='local'?localModels.slice(0,count):[myModel];}
+function modelSetup(){
+ const setup=$('modelSection'),waiting=current?.status==='waiting',local=selectedMode==='local';
+ setup.hidden=!!current&&!waiting;if(setup.hidden)return;
+ const count=local?(waiting?current.capacity:Number($('localPlayers').value)):1,seat=$('modelSeat');
+ $('seatChoice').hidden=!local;localSeat=Math.min(localSeat,count-1);
+ if(local&&seat.children.length!==count){
+  seat.replaceChildren();for(let i=0;i<count;i++){const option=document.createElement('option');option.value=String(i);option.textContent='플레이어 '+(i+1);seat.append(option);}
+ }
+ if(local)seat.value=String(localSeat);
+ const onlineRoom=waiting&&current.mode==='online';
+ const selected=onlineRoom?current.lobbyModels?.[current.seat]:local?localModels[localSeat]:myModel;
+ const grid=$('modelGrid');
+ if(!grid.children.length)for(const [id,m] of Object.entries(TANK_MODELS)){
+  const card=document.createElement('button');card.type='button';card.className='model-card';card.dataset.model=id;
+  const canvas=document.createElement('canvas');canvas.width=120;canvas.height=52;canvas.setAttribute('aria-hidden','true');view.paintModel?.(canvas,id,m.color);
+  const label=document.createElement('b');label.textContent=m.name+' · '+m.role;
+  const info=document.createElement('small');info.textContent=roundFor(6,id,1).name+' · 1쭈';
+  card.append(canvas,label,info);grid.append(card);
+ }
+ for(const card of grid.children){card.disabled=busy||uncertain;card.setAttribute('aria-pressed',String(card.dataset.model===selected));}
+ const m=TANK_MODELS[selected],round=m&&roundFor(6,selected,1);
+ $('modelHint').textContent=m?'조준선 '+Math.round(m.guide*100)+'% · 위력 '+m.damage+' · 방어 '+Math.round(m.armor*100)+'% · '+round.name+' — '+round.desc:'이번 경기에 사용할 전차를 선택해 주세요.';
+}
+$('modelGrid').onclick=e=>{
+ const id=e.target.closest('[data-model]')?.dataset.model;if(!Object.hasOwn(TANK_MODELS,id)||busy||uncertain)return;
+ if(current?.status==='waiting'&&current.mode==='online'){void perform({action:'choose_model',room_id:current.id,model:id,version:current.version});return;}
+ if(current&&current.status!=='waiting')return;
+ if(selectedMode==='local')localModels[localSeat]=id;else myModel=id;
+ modelSetup();
+};
+$('modelSeat').onchange=e=>{localSeat=Number(e.target.value);modelSetup();};
+$('localPlayers').onchange=modelSetup;
 function lobby(){
+ modelSetup();
  clearTimeout(cpuTimer);cpuTimer=0;cpuVersion='';
  for(const id of ['solo','local','online']){$(id+'Mode').classList.toggle('on',id===selectedMode);$(id+'Mode').setAttribute('aria-pressed',String(id===selectedMode));}
  $('entryCopy').innerHTML=selectedMode==='solo'?'바람을 읽고, 각도를 맞춰 한 발!<br>컴퓨터와 가볍게 한 판 즐겨요.':selectedMode==='local'?'한 기기로 둘러앉아 한 판!<br>차례대로 번갈아 조작해요 · 2~12명':'바람을 읽고, 각도를 맞춰 한 발!<br>각자의 기기에서 함께해요 · 2~12명';
@@ -57,16 +94,16 @@ function lobby(){
   const solo=current.mode==='solo',local=current.mode==='local',privateMatch=solo||local;
   $('waitingTitle').textContent=current.title;$('waitingCode').textContent=current.code;$('waitingCount').textContent=`${current.names.length} / ${current.capacity}명`;
   $('waitingCodeRow').hidden=privateMatch;$('waitingCount').textContent=local?`${current.capacity}명이 같은 기기에서 대전`:solo?`나 1명 + 컴퓨터 ${current.capacity-1}명`:$('waitingCount').textContent;
-  $('waitingHint').textContent=local?'준비됐어요. 차례대로 번갈아 조작해 주세요.':solo?'준비됐어요. 혼자 시작해 보세요.':'방장이 시작하면 모두 함께 전투에 들어가요.';
+  $('waitingHint').textContent=!privateMatch&&current.lobbyModels?.some(m=>!m)?'전차 선택을 마치면 방장이 전투를 시작할 수 있어요.':local?'준비됐어요. 차례대로 번갈아 조작해 주세요.':solo?'준비됐어요. 혼자 시작해 보세요.':'방장이 시작하면 모두 함께 전투에 들어가요.';
   const names=local?Array.from({length:current.capacity},(_,i)=>`플레이어 ${i+1}`):current.names;
-  $('waitingNames').innerHTML=names.map((name,i)=>`<span class="seatBadge${!local&&i===current.seat?' me':''}">${esc(name)}${!local&&i===current.hostSeat?' · 방장':''}${!local&&i===current.seat?' · 나':''}</span>`).join('');
+  $('waitingNames').innerHTML=names.map((name,i)=>`<span class="seatBadge${!local&&i===current.seat?' me':''}">${esc(name)}${!privateMatch?' · '+(TANK_MODELS[current.lobbyModels?.[i]]?.name||'선택 중'):''}${!local&&i===current.hostSeat?' · 방장':''}${!local&&i===current.seat?' · 나':''}</span>`).join('');
   $('inviteFriends').hidden=privateMatch||current.seat!==current.hostSeat;$('inviteFriends').disabled=busy||current.names.length>=current.capacity;
-  $('startMatch').hidden=current.seat!==current.hostSeat;$('startMatch').disabled=busy||(!privateMatch&&current.names.length<2);
+  $('startMatch').hidden=current.seat!==current.hostSeat;$('startMatch').disabled=busy||(!privateMatch&&(current.names.length<2||current.lobbyModels?.some(m=>!m)));
  }
 }
 function flightLabel(){
  if(engine?.view().quake)return '지진 · 지형 붕괴 중';
- const weapon=WEAPONS[current?.event?.command?.weapon];
+ const weapon=roundFor(current?.event?.command?.weapon,current?.game?.tanks[current?.event?.actor]?.model,current?.game?.loadout);
  if(weapon?.kind==='steelrain'){
   const v=engine?.view();
   if(v?.shots.some(s=>s.w.kind==='steelrain'))return '강철비 비행 중';
@@ -121,7 +158,7 @@ function accept(result,animate=true){
  if(!next?.game){resumeOnEntry=false;engine=null;animation=false;view.resetHistory();render();return;}
  const replay=animate&&!resumeOnEntry&&!document.hidden&&!animation&&prior?.id===next.id&&prior.game&&next.event?.type==='fire'&&next.event.fromVersion===prior.version&&next.game.shotNo>prior.game.shotNo;
  if(prior?.id!==next.id)view.resetHistory();
- if(replay){engine=createEngine(prior.game);engine.begin(next.event.command);animation=true;view.sound('fire');view.notify(WEAPONS[next.event.command.weapon].name+' 발사');}
+ if(replay){engine=createEngine(prior.game);engine.begin(next.event.command);animation=true;view.sound('fire');view.notify(roundFor(next.event.command.weapon,next.game.tanks[next.event.actor]?.model,next.game.loadout).name+' 발사');}
  else{engine=createEngine(next.game);animation=false;}
  view.use(engine,canAim());render();
 }
@@ -152,7 +189,7 @@ async function refresh(){
    }
   }
   if(revision!==epoch)return;
-  if(!$('netNotice').textContent)$('netMessage').textContent=current?.status==='waiting'?(current.mode==='solo'?'준비되면 전투를 시작하세요.':'방 번호를 알려 주고 친구를 기다려 주세요.'):current?'':`보유 ${coins}쭈 · 일반탄 무료 · 굴착탄 1쭈`;
+  if(!$('netNotice').textContent)$('netMessage').textContent=current?.status==='waiting'?(current.mode==='solo'?'준비되면 전투를 시작하세요.':'방 번호를 알려 주고 친구를 기다려 주세요.'):current?'':`보유 ${coins}쭈 · 일반탄 무료 · 전용탄 1쭈`;
  }catch(e){
   if(revision!==epoch)return;
   if(['room_not_found','room_unavailable'].includes(e.message)){accept({room:null});}
@@ -175,7 +212,7 @@ async function fire(){
  const body={action:'fire',room_id:current.id,version:current.version,request_id:crypto.randomUUID(),command:{...view.input(),moves:[...moves]}};
  await perform(body);
 }
-window.TankOnline={models:TANK_MODELS,canChooseModel:()=>canAim()&&!moves.length,playableWeapons:PLAYABLE_WEAPONS,hasGame:()=>!!engine,seat:playerSeat,canAim,balance:()=>coins,fire,
+window.TankOnline={models:TANK_MODELS,round:(id,model)=>roundFor(id,model,current?.game?.loadout),playableWeapons:PLAYABLE_WEAPONS,hasGame:()=>!!engine,seat:playerSeat,canAim,balance:()=>coins,fire,
  tick(){
   if(!engine||resumeOnEntry)return;
   if(animation){
@@ -213,7 +250,7 @@ async function startPrivate(mode){
  void view.fullscreen();
  const capacity=mode==='local'?Number($('localPlayers').value):Number($('soloOpponents').value)+1;
  const created=await perform({action:'create',request_id:crypto.randomUUID(),options:{mode,title:mode==='local'?'같은 기기에서 탱크 한 판':'컴퓨터와 탱크 한 판',capacity}});
- if(created?.room?.status==='waiting')await perform({action:'start',battlefield:$('battlefield').value,room_id:created.room.id,version:created.room.version,request_id:crypto.randomUUID()});
+ if(created?.room?.status==='waiting')await perform({action:'start',models:privateModels(mode,capacity),battlefield:$('battlefield').value,room_id:created.room.id,version:created.room.version,request_id:crypto.randomUUID()});
 }
 $('soloMode').onclick=()=>chooseMode('solo');$('localMode').onclick=()=>chooseMode('local');$('onlineMode').onclick=()=>chooseMode('online');$('startSolo').onclick=()=>startPrivate('solo');$('startLocal').onclick=()=>startPrivate('local');
 $('resumeMatch').onclick=()=>{if(!current?.game||busy||uncertain)return;resumeOnEntry=false;void view.fullscreen();render();};
@@ -224,11 +261,11 @@ $('newMatch').onclick=async()=>{
  if(current.mode==='local')$('localPlayers').value=String(current.capacity);
  await perform({action:'leave',room_id:current.id});
 };
-$('createRoom').onsubmit=e=>{e.preventDefault();void perform({action:'create',request_id:crypto.randomUUID(),options:{title:$('roomTitle').value.trim(),capacity:Number($('roomCapacity').value)}});};
-$('joinRoom').onsubmit=e=>{e.preventDefault();void perform({action:'join',code:$('roomCode').value.trim().toUpperCase()});};
-$('rooms').onclick=e=>{const b=e.target.closest('[data-code]');if(b&&!b.disabled)void perform({action:'join',code:b.dataset.code});};
+$('createRoom').onsubmit=e=>{e.preventDefault();void perform({action:'create',model:myModel,request_id:crypto.randomUUID(),options:{title:$('roomTitle').value.trim(),capacity:Number($('roomCapacity').value)}});};
+$('joinRoom').onsubmit=e=>{e.preventDefault();void perform({action:'join',model:myModel,code:$('roomCode').value.trim().toUpperCase()});};
+$('rooms').onclick=e=>{const b=e.target.closest('[data-code]');if(b&&!b.disabled)void perform({action:'join',model:myModel,code:b.dataset.code});};
 $('refreshRooms').onclick=()=>{if(!busy&&!polling)void refresh();};
-$('startMatch').onclick=async()=>{if(!current||busy)return;void view.fullscreen();await perform({action:'start',battlefield:$('battlefield').value,room_id:current.id,version:current.version,request_id:crypto.randomUUID()});};
+$('startMatch').onclick=async()=>{if(!current||busy)return;void view.fullscreen();await perform({action:'start',...(current.mode==='online'?{}:{models:privateModels(current.mode,current.capacity)}),battlefield:$('battlefield').value,room_id:current.id,version:current.version,request_id:crypto.randomUUID()});};
 $('leaveRoom').onclick=()=>current&&!busy&&perform({action:'leave',room_id:current.id});
 $('inviteFriends').onclick=async()=>{
  if(busy||current?.status!=='waiting'||current.mode!=='online'||current.seat!==current.hostSeat)return;
@@ -244,7 +281,7 @@ $('surrender').onclick=async()=>{
  const confirmed=await (window.OjjudaGameResults?.confirmExit?.(message,{exitLabel:online?'항복하고 관전':'나가기'})??confirm(message));
  if(confirmed&&!busy&&current?.id===id&&current.status==='active')void perform({action:online?'surrender':'leave',room_id:id,version:current.version,request_id:crypto.randomUUID()});
 };
-$('bAgain').onclick=async()=>{if(!current||busy)return;const mode=current.mode;if(mode==='solo')$('soloOpponents').value=String(current.capacity-1);if(mode==='local')$('localPlayers').value=String(current.capacity);const left=await perform({action:'leave',room_id:current.id});if(left&&mode!=='online')await startPrivate(mode);};
+$('bAgain').onclick=async()=>{if(!current||busy)return;const mode=current.mode;if(mode==='solo')$('soloOpponents').value=String(current.capacity-1);if(mode==='local')$('localPlayers').value=String(current.capacity);await perform({action:'leave',room_id:current.id});};
 const exit=()=>parent.postMessage({source:'ojjuda-tank',type:'exit'},origin);
 $('bMenu').onclick=()=>current&&current.mode!=='online'&&!busy?perform({action:'leave',room_id:current.id}):exit();$('exitEntry').onclick=exit;
 addEventListener('message',e=>{
@@ -256,7 +293,7 @@ addEventListener('message',e=>{
  }else if(m.type==='tank-init'&&!ready){
   ready=true;available=m.available===true;
   if(available){
-   if(typeof m.joinCode==='string'&&/^[A-F0-9]{8}$/.test(m.joinCode)){selectedMode='online';void perform({action:'join',code:m.joinCode});}
+   if(typeof m.joinCode==='string'&&/^[A-F0-9]{8}$/.test(m.joinCode)){selectedMode='online';void perform({action:'join',model:null,code:m.joinCode});}
    else void refresh();
   }else{notify(messages.not_signed_in);lobby();}
  }
