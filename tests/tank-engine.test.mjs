@@ -36,8 +36,8 @@ for(const [model,profile] of Object.entries(TANK_MODELS)){
 {
  const game=createMatch(['A','B'],'range',77,0,'beach');
  game.wind=0;game.terrain.fill(150);
- function landing({power,model,side=1,weapon=0,seed=77,classic=false}){
-  const g={...game,weatherSeed:seed,tanks:game.tanks.map(t=>({...t}))};
+ function landing({power,model,side=1,weapon=0,seed=77,classic=false,accuracy=2}){
+  const g={...game,rangeAccuracy:accuracy,weatherSeed:seed,tanks:game.tanks.map(t=>({...t}))};
   if(classic)delete g.rangeAccuracy;
   Object.assign(g.tanks[0],{x:side===1?200:g.width-200,y:300,model});
   Object.assign(g.tanks[1],{x:side===1?25:g.width-25,y:300});
@@ -53,7 +53,11 @@ for(const [model,profile] of Object.entries(TANK_MODELS)){
    for(let seed=0;seed<12;seed++)for(const [index,power] of [18,50,77].entries()){
     const delta=landing({power,model,side,weapon,seed})-baseline[index];
     deviations[index]+=Math.abs(delta);
-    if(index===2){left||=delta<0;right||=delta>0;}
+    if(index===2){
+     left||=delta<0;right||=delta>0;
+     const previous=landing({power,model,side,weapon,seed,accuracy:1})-baseline[index];
+     assert.ok(Math.abs(delta-previous*2.5)<1e-7,'distant shots spread 2.5 times farther at the same tank size');
+    }
    }
    assert.ok(deviations[0]<1e-7 && deviations[1]>0 && deviations[2]>2*deviations[1],model+' near/mid/far');
    assert.ok(left&&right,'long shots can miss on either side');
@@ -64,7 +68,9 @@ for(const [model,profile] of Object.entries(TANK_MODELS)){
  const command={type:'fire',angle:43,power:73,weapon:6,moves:[],model:'bastion'};
  const replay=advance(game,0,command);
  assert.deepEqual(advance(createEngine(game).snapshot(),0,command),replay);
- assert.equal(replay.state.rangeAccuracy,1);
+ assert.equal(replay.state.rangeAccuracy,2);
+ const priorRules={...game,rangeAccuracy:1};delete priorRules.tankSize;
+ assert.equal(advance(priorRules,0,command).state.rangeAccuracy,1);
  const older={...game};delete older.rangeAccuracy;
  assert.equal(advance(older,0,command).state.rangeAccuracy,undefined);
 }
@@ -85,7 +91,7 @@ assert.equal(WEAPONS[8].r,200,'nuclear shells restore their original large blast
 const originalRadii=[24,42,14,24,24,24,24,100,200,24,48,18,24];
 WEAPONS.slice(0,originalRadii.length).forEach((w,i)=>assert.ok(Math.abs(w.r-originalRadii[i]*(i===8?1:1.2))<1e-10,'all non-nuclear radii increase by 20%'));
 assert.deepEqual(WEAPONS.slice(0,13).map(w=>w.dmg),[34,24,11,14,34,42,12,0,130,26,0,0,34],'balanced paid damage keeps the free and homing damage unchanged');
-assert.ok(Math.abs(TANK_SCALE/.45-1.15)<1e-10,'tanks are 15% larger');
+assert.equal(TANK_SCALE,.5175*3,'current tanks are three times the previous size');
 // Bedrock halves the map's relief, conserves soil, and still damages sufficiently long falls.
 for(const size of [3,12]){
  const game=newGame(Array.from({length:size},(_,i)=>String(i)),'bedrock-quake',881);
@@ -291,14 +297,26 @@ assert.equal(balancedImpact(8,20).damage,100,'restore the original close-range n
 assert.ok(balancedImpact(8,100).damage>=95&&balancedImpact(8,150).damage>60,'restore nuclear damage and falling at the outer blast');
 const splitImpact=balancedImpact(3);assert.equal(splitImpact.bursts.length,5);assert.ok(splitImpact.bursts.every(b=>b.w.dmg===14&&b.r===WEAPONS[0].r));
 assert.ok(splitImpact.damage>=24,'paid split fire gains useful concentrated damage');
-const collisionGame=newGame(['self','target','far'],'larger-tanks',881);collisionGame.wind=0;collisionGame.terrain.fill(150);
+const collisionGame=createMatch(['self','target','far'],'larger-tanks',881);collisionGame.wind=0;collisionGame.terrain.fill(150);
 collisionGame.tanks.forEach((t,i)=>Object.assign(t,{x:[300,900,1400][i],y:300,vy:0}));
-for(const [offset,hit] of [[5.8,true],[6.5,false]]){
- const e=createEngine(collisionGame);e.begin({type:'fire',weapon:0,angle:45,power:55,moves:[]});
+for(const [offset,hit] of [[12*TANK_SCALE-.2,true],[12*TANK_SCALE+.2,false]]){
+ const e=createEngine(collisionGame);assert.equal(e.view().TS,TANK_SCALE);e.begin({type:'fire',weapon:0,angle:45,power:55,moves:[]});
  const s=e.view().shots[0],tip=18*TANK_SCALE/Math.sqrt(2);
  assert.ok(Math.abs(s.x-(300+tip))<1e-10);assert.ok(Math.abs(s.y-(300-9*TANK_SCALE-tip))<1e-10,'the shell starts at the enlarged barrel tip');
  Object.assign(s,{x:900+offset,y:300-6*TANK_SCALE,vx:0,vy:-.15*.35/2,age:99});e.step();
  assert.equal(e.view().booms.length,hit?1:0,'the hit boundary grows with the visible tank');
+}
+{
+ const previous={...collisionGame};delete previous.tankSize;
+ assert.equal(createEngine(previous).view().TS,.5175,'saved games retain their original geometry');
+ for(const model of Object.keys(TANK_MODELS)){
+  const e=createEngine(collisionGame);Object.assign(e.view().tanks[0],{model});
+  e.begin({type:'fire',angle:180,weapon:0,power:24,moves:[]});
+  assert.equal(e.view().shots[0].x,300-18*TANK_SCALE);
+  assert.equal(e.view().shots[0].y,300-9*TANK_SCALE);
+ }
+ const atEdge=createEngine(collisionGame);atEdge.view().tanks[0].x=Math.ceil(13.5*TANK_SCALE);
+ assert.equal(atEdge.move(-1),false,'enlarged tracks stay inside the map');
 }
 const gusts=Array.from({length:100000},(_,i)=>windAt(123456+i%17,1700000000000+i*2800+(i%2800)));
 const strengths=gusts.map(w=>Math.round(Math.abs(w)/WIND_MAX*10));
