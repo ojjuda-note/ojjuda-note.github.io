@@ -122,10 +122,10 @@
 <!-- 서버 연결 정보 (같은 폴더의 config.js). 없으면 체험 모드로 실행돼요 -->
 <script src="/shared/vendor/supabase-js/2.117.2/supabase.js" defer></script>
 <script src="config.js?v=20261121-pajang-visits1" defer></script>
-<link rel="stylesheet" href="/admin/navigation.css?v=20261119-service-admin1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/admin/navigation.css?v=20261204-admin-console1" media="print" onload="this.media='all'">
 <script src="/admin/service-scope.js?v=20261202-park-audit1" defer></script>
-<script src="/admin/navigation.js?v=20261201-one-am-rankings4" defer></script>
-<script src="/admin/world-admin-loader.js?v=20261201-one-am-rankings4" defer></script>
+<script src="/admin/navigation.js?v=20261204-admin-console1" defer></script>
+<script src="/admin/world-admin-loader.js?v=20261204-admin-console1" defer></script>
 <link rel="stylesheet" href="/features/friends/friend-messages.css?v=20261201-message-apps1" media="print" onload="this.media='all'">
 <script src="/features/friends/friend-messages.js?v=20261202-park-audit1" defer></script>
 <link rel="stylesheet" href="/games/janggi/janggi-levels.css?v=20261129-steady-board1" media="print" onload="this.media='all'">
@@ -502,7 +502,7 @@ window.OjjudaMoleRound ??= (() => {
 <link rel="stylesheet" href="/features/account/settings-list.css?v=20261204-agit-design1">
 <link rel="stylesheet" href="/shared/brand/service-banners.css?v=20261125-settings-banners2">
 <script src="/shared/brand/service-banners.js?v=20261204-agit-menu2" defer></script>
-<link rel="stylesheet" href="/admin/shell.css?v=20261111-asset-library1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/admin/shell.css?v=20261204-admin-console1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/shared/brand/service-notice.css?v=20261126-group-menu1">
 <script src="/shared/brand/service-notice.js?v=20261126-group-menu1" defer></script>
 <script src="/shared/location/location.js?v=20261204-outing-ui2" defer></script>
@@ -714,7 +714,7 @@ function Ia(result,request){if(request.owner&&worldRewardCurrent(request)&&reque
  if(!current())return false;
  D.walletReady=true;D.walletLegacy=false;return true;
 }
-var l0=async(request=worldRewardRequest())=>request.owner&&worldRewardCurrent(request)?Ia(await ja("daily_checkin"),request):{ok:false,reason:"wallet_unavailable"};var Yr=(t,e,o)=>Kt(t,e,o).slice(t.length),adminAreas=[["account","계정"],["content","콘텐츠"],["trash","휴지통"],["support","신고·문의"],["payment","ZU"],["operations","운영"],["library","자료실"]],adminTabsByArea={account:[["overview","요약"],["visitors","방문 통계"],["users","가입자"],["suspended","정지 계정"],["referrals","추천인"]],content:[["cards","카드"],["messages","쪽지 관리"],["pajang-answers","파장 답변 관리"],["pajang-catalog","질문 목록"],["pajang-questions","질문 제안"],["pajang-chats","파장 채팅 관리"],["pajang-characters","캐릭터 도감"],["groups","그룹 관리"],["photo-stages","포토땅따먹기"],["drinking-prompts","술게임 질문·단어 관리"],["risk","위험 신호"],["map","위치 지도"]],trash:[["trash-all","전체"],["trash-accounts","탈퇴 계정"],["trash-cards","삭제한 카드"],["trash-messages","삭제한 쪽지"],["trash-other","기타 보관"]],support:[["reports","신고"],["feedback","문의·의견"],["note-users","카드 이용 제한"]],payment:[["settings","첫 방문·무료 충전"],["users","사용자별 ZU"],["fortune-purchases","운세·리듬 구매내역"]],operations:[["notice","공지"],["spam","도배 방지"],["words","금칙어"],["connections","운영 연결"],["errors","오류"],["activity","작업 기록"]],library:[["assets","자료 모아보기"]]},adminAreaForTab=t=>t==="assets"?"library":t.startsWith("trash-")?"trash":["overview","visitors","users","suspended","referrals"].includes(t)?"account":["reports","note-reports","feedback","note-inquiries","note-users"].includes(t)?"support":["notice","spam","connections","errors","words","activity","note-actions"].includes(t)?"operations":["settings","fortune-purchases"].includes(t)?"payment":"content",Ku={guestbook:"방명록",chat:"동네 대화",user:"사람",media_comment:"사진 댓글",diary:"다이어리",intro:"소개글"},Xu={abuse:"욕설·비방",sexual:"음란·불쾌",spam:"스팸·광고",impersonation:"사칭",other:"기타"},Ju={bug:"고장",idea:"아이디어",other:"기타"},L={thumbs:{},tab:"cards",area:"content",noteTab:"cards",reportSource:"world",rst:"open",fst:"open",q:"",cache:{},loading:null},bt=()=>{};function h0(t){bt=t}
+var l0=async(request=worldRewardRequest())=>request.owner&&worldRewardCurrent(request)?Ia(await ja("daily_checkin"),request):{ok:false,reason:"wallet_unavailable"};var Yr=(t,e,o)=>Kt(t,e,o).slice(t.length),adminAreas=[["account","계정"],["content","콘텐츠"],["trash","휴지통"],["support","신고·문의"],["payment","ZU"],["operations","운영"],["library","자료실"]],adminTabsByArea={account:[["overview","요약"],["visitors","방문 통계"],["users","가입자"],["suspended","정지 계정"],["referrals","추천인"]],content:[["cards","카드"],["messages","쪽지 관리"],["pajang-answers","파장 답변 관리"],["pajang-catalog","질문 목록"],["pajang-assessments","성향검사"],["pajang-questions","질문 제안"],["pajang-chats","파장 채팅 관리"],["pajang-characters","캐릭터 도감"],["groups","그룹 관리"],["photo-stages","포토땅따먹기"],["drinking-prompts","술게임 질문·단어 관리"],["risk","위험 신호"],["map","위치 지도"]],trash:[["trash-all","전체"],["trash-accounts","탈퇴 계정"],["trash-cards","삭제한 카드"],["trash-messages","삭제한 쪽지"],["trash-other","기타 보관"]],support:[["reports","신고"],["feedback","문의·의견"],["note-users","카드 이용 제한"]],payment:[["settings","첫 방문·무료 충전"],["users","사용자별 ZU"],["fortune-purchases","운세·리듬 구매내역"]],operations:[["notice","공지"],["spam","도배 방지"],["words","금칙어"],["connections","운영 연결"],["errors","오류"],["activity","작업 기록"]],library:[["assets","자료 모아보기"]]},adminAreaForTab=t=>t==="assets"?"library":t.startsWith("trash-")?"trash":["overview","visitors","users","suspended","referrals"].includes(t)?"account":["reports","note-reports","feedback","note-inquiries","note-users"].includes(t)?"support":["notice","spam","connections","errors","words","activity","note-actions"].includes(t)?"operations":["settings","fortune-purchases"].includes(t)?"payment":"content",Ku={guestbook:"방명록",chat:"동네 대화",user:"사람",media_comment:"사진 댓글",diary:"다이어리",intro:"소개글"},Xu={abuse:"욕설·비방",sexual:"음란·불쾌",spam:"스팸·광고",impersonation:"사칭",other:"기타"},Ju={bug:"고장",idea:"아이디어",other:"기타"},L={thumbs:{},tab:"cards",area:"content",noteTab:"cards",reportSource:"world",rst:"open",fst:"open",q:"",cache:{},loading:null},bt=()=>{};function h0(t){bt=t}
 // Remember only navigation, never authorization or administrator data.
 var adminRetiredTabs={archive:"trash-cards",withdrawn:"trash-accounts","note-archive":"trash-cards",trash:"trash-all",events:"cards","note-events":"cards",chats:"messages",posts:"cards","house-content":"cards",review:"cards",quiz:"overview"};
 adminTabsByArea.content.push(["rewards","상품권 등록"]);
@@ -850,7 +850,14 @@ function y0(){
  if(!scope.some(([id])=>id===L.tab))L.tab=scope[0][0];
  ensureAdminMenuSummary();
  const serviceLabel=adminServiceLabel(),services=window.OjjudaAdminScope?.services||{agit:{label:"아지트"}};
- let t='<section class="head-row adm-header"><div class="adm-title-row"><span class="adm-eyebrow">오쭈다 운영센터</span><h2 class="h2">'+w(serviceLabel)+' 관리자모드</h2><p class="adm-header-description">공통 운영은 세 관리자모드에 함께 적용돼요.</p><nav class="adm-service-switch" aria-label="관리할 서비스">'+Object.entries(services).map(([id,service])=>`<button type="button" data-act="adm-service" data-v="${id}" aria-pressed="${id===worldAdminService}">${w(service.label)}</button>`).join('')+'</nav></div><nav class="adm-site-links" aria-label="관리 도구"><button class="btn sm" type="button" data-act="adm-exit">'+w(serviceLabel)+'로 돌아가기</button>'+'<button class="btn sm" type="button" data-act="adm-back">← 뒤로</button>'+(noteAdminActive()||["activity","fortune-purchases","drinking-prompts","pajang-answers","pajang-questions","pajang-chats","pajang-characters"].includes(L.tab)?'':'<button class="btn sm" data-act="adm-refresh">새로고침</button>')+'</nav></section>';
+ const showRefresh=!noteAdminActive()&&!["activity","fortune-purchases","drinking-prompts","pajang-answers","pajang-questions","pajang-chats","pajang-characters"].includes(L.tab);
+ let t=`<header class="adm-header">
+  <h2 class="h2">${w(serviceLabel)} 관리자모드</h2>
+  <nav class="adm-site-links" aria-label="관리 도구"><button type="button" data-act="adm-back">← 뒤로</button>
+    ${showRefresh?'<button type="button" data-act="adm-refresh">새로고침</button>':''}
+    <button type="button" data-act="adm-exit">${w(serviceLabel)}로 돌아가기</button></nav>
+  <nav class="adm-service-switch" aria-label="관리할 서비스">${Object.entries(services).map(([id,service])=>`<button type="button" data-act="adm-service" data-v="${id}" aria-pressed="${id===worldAdminService}">${w(service.label)}</button>`).join('')}</nav>
+ </header>`;
  t+=window.OjjudaAdminNavigation?.render({service:worldAdminService,area:L.area,tab:L.tab,summary:L.cache.overview&&!L.cache.overview.error?L.cache.overview:adminMenuSummary.data})||
   (wr("adm-area",adminAreas.filter(([area])=>adminTabsByArea[area]?.some(([tab])=>adminScopeAllows(tab))),L.area).replace('class="seg"','class="seg adm-areas"')+wr("adm-tab",scope.filter(([id])=>id!=="rewards"),L.tab).replace('class="seg"','class="seg adm-tabs"'));
  if(noteAdminActive()){L.noteTab=adminNoteTab();return t+'<div class="world-note-admin" id="world-note-admin"></div>'}
@@ -864,6 +871,7 @@ function y0(){
  if(L.area==="payment"&&L.tab==="fortune-purchases")return t+'<div id="world-admin-fortune-purchases"></div>';
 
  if(L.area==="trash")return t+'<div id="world-admin-trash"></div>';
+ if(L.area==="content"&&L.tab==="pajang-assessments")return t+'<div id="world-admin-pajang-assessments"></div>';
  if(L.area==="content"&&L.tab==="pajang-catalog")return t+'<div id="world-admin-pajang-catalog"></div>';
  if(L.area==="content"&&L.tab==="pajang-characters")return t+'<div id="world-admin-pajang-characters"></div>';
  if(L.area==="content"&&["pajang-answers","pajang-chats"].includes(L.tab))return t+'<div id="world-admin-pajang"></div>';
@@ -872,7 +880,7 @@ function y0(){
  if(L.area==="content"&&L.tab==="drinking-prompts")return t+'<div id="world-admin-drinking-prompts"></div>';
  if(L.area==="content"&&L.tab==="photo-stages")return t+'<div id="world-admin-photo-stages"></div>';
 
- syncAdminContentFilters();th();let e=L.cache[Zr()];if(adminDataTab()!=="settings"&&!e)return t+'<div class="empty">불러오는 중이에요</div>';let i=e;if(e&&e.error)return t+`<div class="box"><p>불러오지 못했어요. 새로고침해 주세요.</p><p class="note">${w(e.error)}</p></div>`;if(adminDataTab()==="overview"){let s=[["users","이용 계정","users"],["users_today","오늘 가입","users"],["reports_open","처리 안 한 신고","reports"],["feedback_open","새 의견","feedback"],["errors_24h","24시간 오류","errors"],["charges_today","오늘 충전 횟수",""],["banned","정지 계정","suspended"]];return t+`<div class="adm-stats">${s.map(([c,d,p])=>`<button class="adm-stat" ${p?(["users","users_today"].includes(c)?`data-act="adm-members" data-filter="${c==="users_today"?"today":c==="banned"?"banned":"all"}"`:`data-act="adm-tab" data-v="${p}"`):"disabled"}><span class="adm-n">${Number(e[c]||0).toLocaleString()}</span><span class="adm-l">${d}</span></button>`).join("")}</div>`+ph()}if(adminDataTab()==="users")return t+=`<form id="adm-user-form" class="row" style="flex-wrap:nowrap;margin-bottom:12px"><input class="inp" id="adm-q" placeholder="닉네임이나 이메일 (비우면 최근 가입자)" value="${w(L.q)}" autocomplete="off"><button class="btn pri" type="submit">찾기</button></form>`,e.length?t+e.map(s=>`<div class="adm-card"><div class="row" style="justify-content:space-between"><div><b>${w(s.nickname)}</b>${s.is_admin?' <span class="vis">관리자</span>':""}${Ki(s.banned_until)?` <span class="vis warn-tag">정지 중 ~${Pe(s.banned_until)}</span>`:""}<div class="note">${w(s.email||"")} · ${Number(s.coins||0).toLocaleString()} ZU</div><div class="note adm-dates">가입 ${Pe(s.created_at)}<span>마지막 방문 ${rh(s)}</span>${"last_active"in s?`<span>마지막 활동 ${oh(s)}</span>`:""}</div></div>
+ syncAdminContentFilters();th();let e=L.cache[Zr()];if(adminDataTab()!=="settings"&&!e)return t+'<div class="empty">불러오는 중이에요</div>';let i=e;if(e&&e.error)return t+`<div class="box"><p>불러오지 못했어요. 새로고침해 주세요.</p><p class="note">${w(e.error)}</p></div>`;if(adminDataTab()==="overview"){return t+(window.OjjudaAdminNavigation?.renderOverview(e)||'<p role="status">관리 화면을 불러오지 못했어요. 페이지를 새로고침해 주세요.</p>')+ph()}if(adminDataTab()==="users")return t+=`<form id="adm-user-form" class="row" style="flex-wrap:nowrap;margin-bottom:12px"><input class="inp" id="adm-q" placeholder="닉네임이나 이메일 (비우면 최근 가입자)" value="${w(L.q)}" autocomplete="off"><button class="btn pri" type="submit">찾기</button></form>`,e.length?t+e.map(s=>`<div class="adm-card"><div class="row" style="justify-content:space-between"><div><b>${w(s.nickname)}</b>${s.is_admin?' <span class="vis">관리자</span>':""}${Ki(s.banned_until)?` <span class="vis warn-tag">정지 중 ~${Pe(s.banned_until)}</span>`:""}<div class="note">${w(s.email||"")} · ${Number(s.coins||0).toLocaleString()} ZU</div><div class="note adm-dates">가입 ${Pe(s.created_at)}<span>마지막 방문 ${rh(s)}</span>${"last_active"in s?`<span>마지막 활동 ${oh(s)}</span>`:""}</div></div>
       <span class="acts">${L.area!=="account"||s.is_admin?"":`${Ki(s.banned_until)?`<button class="btn sm" data-act="adm-ban" data-uid="${s.id}" data-days="0" data-name="${w(s.nickname)}">정지 해제</button>`:`<button class="btn sm" data-act="adm-ban" data-uid="${s.id}" data-days="7" data-name="${w(s.nickname)}">7일 정지</button><button class="btn sm ghost" data-act="adm-ban" data-uid="${s.id}" data-days="30" data-name="${w(s.nickname)}">30일</button>`}${s.banned_until==="infinity"?"":`<button class="btn sm ghost danger" data-act="adm-ban" data-uid="${s.id}" data-days="-1" data-name="${w(s.nickname)}">영구정지</button>`}`}</span></div>
       <div class="row adm-power">${ch(s)}</div></div>`).join(""):t+'<div class="empty">찾은 사람이 없어요</div>';if(adminDataTab()==="errors")return e.length?t+e.map(s=>`<div class="adm-card"><div class="meta"><span>${Pe(s.created_at)}</span><b>${w(s.nickname||"")}</b><span>${w(s.screen||"")} · ${w(s.app_version||"")}</span></div>
       <p style="margin:6px 0;word-break:break-word"><b>${w(s.message)}</b></p>${s.stack?`<details><summary class="note">자세히</summary><pre class="adm-pre">${w(s.stack)}</pre></details>`:""}<p class="note ell" style="margin:4px 0 0">${w(s.user_agent||"")}</p></div>`).join(""):t+'<div class="empty">오류 기록이 없어요 🎉</div>';if(adminDataTab()==="words"){let s={profanity:"욕설",sexual:"음란",drugs:"마약",etc:"기타"},c=i.words||[],d=new Set(i.off||[]),p=L.bcat||"profanity",f=Io[p]||[],m=Object.values(Io).flat().filter(h=>d.has(h)).length;t+=`<div class="set" style="max-width:none"><h3>검사해 보기</h3><p class="note" style="margin:0 0 8px">문장을 넣으면 ❤️❤️로 바뀌는 부분을 확인할 수 있어요. 띄어쓰기·숫자·기호를 섞어도 적용돼요.</p>
@@ -910,7 +918,7 @@ async function Oa(t,e,o){adminMutationPending++;t&&(t.disabled=!0);try{await e()
  Wt(button,async()=>{await mt("admin_set_first_visit_ju",{p_amount:amount});wt.first_visit_ju=amount;input.defaultValue=String(amount);},"첫 방문 선물을 "+amount.toLocaleString("ko-KR")+"쭈로 저장했어요");
 },"adm-limit"(t,e){let o=Math.max(0,Math.min(100,parseInt(z("#adm-limit").value,10)||0));Wt(e,async()=>{await U.setConfig("beta_charge_daily_limit",o),wt.beta_charge_daily_limit=o},`하루 ${o}번으로 바꿨어요`)}};document.addEventListener("change",t=>{if(t.target&&t.target.id==="adm-free"){let e=t.target.checked;Wt(null,async()=>{await U.setConfig("beta_free_charge",e),wt.beta_free_charge=e},e?"무료 충전을 켰어요":"무료 충전을 껐어요")}});document.addEventListener("submit",t=>{t.target.id==="adm-user-form"&&(t.preventDefault(),L.q=z("#adm-q").value.trim(),bt())});var F0="ojjuda-samsung-dark-tip",Is=()=>/SamsungBrowser/i.test(navigator.userAgent),fh=()=>!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);function Os(){return`<b>색이 이상하게 보이나요?</b> 삼성 인터넷의 다크 모드가 오쭈다 아지트의 색을 바꾸고 있어요.
   아래 메뉴 <b>≡</b> → <b>설정</b> → <b>실험실</b>(Labs) → <b>웹사이트 다크 테마 사용</b>을 켜주세요.
-  메뉴 이름은 버전마다 조금 다를 수 있어요. 안 보이면 메뉴의 <b>다크 모드</b>를 꺼도 돼요.`}function k0(t){if(!Is()||!t&&!fh())return;try{if(!t&&localStorage.getItem(F0))return}catch{}if(document.getElementById("browser-tip"))return;let e=document.createElement("div");e.id="browser-tip",e.setAttribute("role","note"),e.innerHTML=`<p>${Os()}</p><button type="button" class="btn sm pri" id="browser-tip-ok">알겠어요</button>`,document.body.appendChild(e),document.getElementById("browser-tip-ok").addEventListener("click",()=>{try{localStorage.setItem(F0,"1")}catch{}e.remove()})}var Go="0.78.22-beta";
+  메뉴 이름은 버전마다 조금 다를 수 있어요. 안 보이면 메뉴의 <b>다크 모드</b>를 꺼도 돼요.`}function k0(t){if(!Is()||!t&&!fh())return;try{if(!t&&localStorage.getItem(F0))return}catch{}if(document.getElementById("browser-tip"))return;let e=document.createElement("div");e.id="browser-tip",e.setAttribute("role","note"),e.innerHTML=`<p>${Os()}</p><button type="button" class="btn sm pri" id="browser-tip-ok">알겠어요</button>`,document.body.appendChild(e),document.getElementById("browser-tip-ok").addEventListener("click",()=>{try{localStorage.setItem(F0,"1")}catch{}e.remove()})}var Go="0.79.0-beta";
 const sectionReleases={
   hub:{name:'아지트',version:Go,manifest:'/version.json'},
   arcade:{name:'오락실',version:'1.7.12',manifest:'/features/arcade/version.json'},
@@ -3103,13 +3111,23 @@ function sectionUpdateMarkup(){
 }
 function Zg(){let t=sectionUpdateMarkup();if(t+=worldNoticeMarkup(),t+='<div data-game-friend-invite-slot></div>',$.bannedUntil&&new Date($.bannedUntil)>new Date){let e=new Date($.bannedUntil);t+=`<div class="notice-bar ban">운영 정책에 따라 ${e.getMonth()+1}월 ${e.getDate()}일 ${e.getHours()}시까지 방명록, 소개글, 댓글, 동네 대화, 친구 신청이 제한돼요.</div>`}return t}function Uf(t){if(t==="my")return'<span class="badge" data-notification-badge hidden aria-hidden="true"></span>';return t==="friends"&&D.online&&P.incoming.length?`<span class="badge">${P.incoming.length}</span>`:""}function Jg(){let t={};return document.querySelectorAll("[data-keep]").forEach(e=>{t[e.dataset.keep]=[e.scrollLeft,e.scrollTop]}),t}function tb(t){for(let e in t){let o=document.querySelector(`[data-keep="${e}"]`);o&&(o.scrollLeft=t[e][0],o.scrollTop=t[e][1])}}var worldAdminLoading=null;
 function ensureWorldAdminAssets(){
- const loader=window.OjjudaAdminAssets;
- if(!loader||loader.ready||worldAdminLoading)return;
- worldAdminLoading=loader.load().then(()=>{if(g.tab==="admin"&&D.isAdmin&&!["pajang-characters","pajang-catalog"].includes(L.tab))H();}).catch(()=>{
-  if(g.tab!=="admin"||!D.isAdmin)return;
-  const host=document.querySelector('#world-admin-review,#world-note-admin,#world-admin-visitors,#world-admin-accounts,#world-admin-activity,#world-admin-fortune-purchases,#world-admin-messages,#world-admin-house-content,#world-admin-photo-stages,#world-admin-drinking-prompts,#world-admin-groups,#world-admin-asset-library,#world-connections,#world-operations');
-  if(host){host.textContent="관리 화면을 불러오지 못했어요. ";const retry=document.createElement('button');retry.type='button';retry.className='btn sm';retry.textContent='다시 시도';retry.onclick=()=>ensureWorldAdminAssets();host.append(retry);}
- }).finally(()=>{worldAdminLoading=null;});
+ const loader=window.OjjudaAdminAssets,tab=L.tab,owner=D.user?.id;
+ if(!loader||!owner||!D.isAdmin)return;
+ if(worldAdminLoading?.tab===tab && worldAdminLoading.owner===owner)return;
+ const pending=loader.loadTab(tab);
+ if(!pending){worldAdminLoading=null;return;}
+ const request=worldAdminLoading={tab,owner};
+ const current=()=>worldAdminLoading===request && g.tab==="admin" && D.isAdmin && D.user?.id===owner && L.tab===tab;
+ pending.then(()=>{
+  if(current()){worldAdminLoading=null;H();}
+ }).catch(()=>{
+  if(!current())return;
+  worldAdminLoading=null;
+  const host=document.querySelector('.adm-workspace [id^="world-admin-"],#world-note-admin,#world-connections,#world-operations');
+  if(!host)return;
+  host.textContent="관리 화면을 불러오지 못했어요. ";
+  const retry=document.createElement('button');retry.type='button';retry.className='btn sm';retry.textContent='다시 시도';retry.onclick=()=>ensureWorldAdminAssets();host.append(retry);
+ }).finally(()=>{if(worldAdminLoading===request)worldAdminLoading=null;});
 }
 var mountedOperationsContainer=null,operationsController=null;
 function mountOperations(){
@@ -3161,7 +3179,7 @@ function adminCoinAction(record){
 }
 function mountAdminModule(){
  const eligible=g.tab==="admin"&&D.online&&D.isAdmin&&D.user?.id;
- const name=eligible&&(L.area==="account"&&L.tab==="visitors"?"visitors":((L.area==="account"&&["users","suspended","withdrawn","referrals"].includes(L.tab))||(L.area==="payment"&&L.tab==="users"))?"accounts":L.area==="operations"&&L.tab==="activity"?"activity":L.area==="payment"&&L.tab==="fortune-purchases"?"fortune-purchases":L.area==="content"&&L.tab==="drinking-prompts"?"drinking-prompts":L.area==="content"&&L.tab==="photo-stages"?"photo-stages":L.area==="content"&&L.tab==="messages"?"messages":L.area==="content"&&["pajang-characters","pajang-catalog"].includes(L.tab)&&worldAdminService==="pajang"?L.tab:L.area==="content"&&["pajang-answers","pajang-chats"].includes(L.tab)?"pajang":L.area==="content"&&L.tab==="groups"?"groups":L.area==="library"&&L.tab==="assets"?"asset-library":L.area==="trash"?"trash":null);
+ const name=eligible&&(L.area==="account"&&L.tab==="visitors"?"visitors":((L.area==="account"&&["users","suspended","withdrawn","referrals"].includes(L.tab))||(L.area==="payment"&&L.tab==="users"))?"accounts":L.area==="operations"&&L.tab==="activity"?"activity":L.area==="payment"&&L.tab==="fortune-purchases"?"fortune-purchases":L.area==="content"&&L.tab==="drinking-prompts"?"drinking-prompts":L.area==="content"&&L.tab==="photo-stages"?"photo-stages":L.area==="content"&&L.tab==="messages"?"messages":L.area==="content"&&["pajang-characters","pajang-catalog","pajang-assessments"].includes(L.tab)&&worldAdminService==="pajang"?L.tab:L.area==="content"&&["pajang-answers","pajang-chats"].includes(L.tab)?"pajang":L.area==="content"&&L.tab==="groups"?"groups":L.area==="library"&&L.tab==="assets"?"asset-library":L.area==="trash"?"trash":null);
  const host=name&&z("#world-admin-"+name),key=name&&D.user.id+":"+L.area+":"+L.tab;
  if(host&&host===adminModuleHost&&key===adminModuleKey)return;
  const previous=key===adminModuleKey&&!L.accountReset?adminModuleController?.getState?.():null;
@@ -3170,12 +3188,14 @@ function mountAdminModule(){
  if(!host)return;
  const user=D.user.id,opts={container:host,client:S,getAdminId:()=>D.isAdmin?D.user?.id:null,isCurrent:()=>host===adminModuleHost&&host.isConnected&&g.tab==="admin"&&D.isAdmin&&D.user?.id===user,onChanged:()=>{js();L.log=void 0}};
  try{
-  if(name==="pajang-catalog"){
-   host.textContent="질문 목록을 불러오는 중이에요.";
-   window.OjjudaAdminAssets.mountQuestionCatalog(opts).then(controller=>{
+  if(name==="pajang-catalog"||name==="pajang-assessments"){
+   const assessments=name==="pajang-assessments";
+   host.textContent=assessments?"성향검사를 불러오는 중이에요.":"질문 목록을 불러오는 중이에요.";
+   const loader=window.OjjudaAdminAssets;
+   (assessments?loader.mountAssessments(opts):loader.mountQuestionCatalog(opts)).then(controller=>{
     if(opts.isCurrent())adminModuleController=controller;
     else controller?.destroy?.();
-   }).catch(()=>{if(opts.isCurrent())host.textContent="질문 목록을 불러오지 못했어요. 새로고침해 주세요."});
+   }).catch(()=>{if(opts.isCurrent())host.textContent="관리 화면을 불러오지 못했어요. 새로고침해 주세요."});
    return;
   }
   if(name==="pajang-characters"){
@@ -3276,7 +3296,7 @@ function H(){
  const profileFocus=worldProfileFocus();
  worldProfileValues();ensureSharedSupport();ensureSharedNotifications();
  let t=Jg();gd();let e=g.tab;
- if(e==="admin"&&D.isAdmin&&!["pajang-characters","pajang-catalog"].includes(L.tab))ensureWorldAdminAssets();
+ if(e==="admin"&&D.isAdmin&&!["pajang-characters","pajang-catalog","pajang-assessments"].includes(L.tab))ensureWorldAdminAssets();
  if(e!=="admin"||!noteAdminActive())window.OjjudaNoteAdmin?.unmount?.(),mountedWorldNoteContainer=null;
  if(g.placeT){clearInterval(g.placeT);g.placeT=null;}
  if(e!=="place"&&g.place){if(g.place.live)void Vs();g.place=null;}
@@ -3928,6 +3948,8 @@ sr["adm-service"]=input=>{const scope=window.OjjudaAdminScope;if(scope?.valid(in
 sr["adm-open"]=(input)=>{
  const area=input.area,tab=input.v;
  if(!adminScopeAllows(tab)||!adminTabsByArea[area]?.some(([id])=>id===tab))return;
+ window.OjjudaAdminNavigation?.finishSelection?.();
+ if(L.area===area&&L.tab===tab)return;
  L.area=area;L.tab=tab;syncAdminContentFilters();bt();
 };
 sr["adm-pin"]=(input)=>{

@@ -1,24 +1,21 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" class="admin-entry">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#f0679a">
+  <meta name="theme-color" content="#f4f6f7">
   <title>관리자 모드 | 오쭈다</title>
   <link rel="icon" href="/favicon.svg?v=20261022-agit-logo2" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261022-agit-logo2">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=20261004-home2">
   <script src="/config.js?v=20261113-biorhythm-paid1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
   <script src="service-scope.js?v=20261202-park-audit1" defer></script>
-  <link rel="stylesheet" href="navigation.css?v=20261120-organization1">
-  <link rel="stylesheet" href="service-workspace.css?v=20261125-admin-layout1">
-  <script src="navigation.js?v=20261201-one-am-rankings4" defer></script>
-  <script src="world-admin-loader.js?v=20261201-one-am-rankings4" defer></script>
+  <link rel="stylesheet" href="navigation.css?v=20261204-admin-console1">
+  <link rel="stylesheet" href="service-workspace.css?v=20261204-admin-console1">
+  <script src="navigation.js?v=20261204-admin-console1" defer></script>
+  <script src="world-admin-loader.js?v=20261204-admin-console1" defer></script>
   <script src="/shared/content/word-mask.js?v=20261121-repeat1" defer></script>
   <script src="/note/support.js?v=20261204-agit-menu2" defer></script>
   <script src="app.js?v=20261201-assessments1" defer></script>
@@ -30,12 +27,12 @@
   <div class="shell">
     <header class="topbar">
       <a class="brand" href="/" aria-label="오쭈다 홈"><img class="brand-icon" src="/favicon.svg?v=20261022-agit-logo2" alt="" width="30" height="30" aria-hidden="true">오쭈다</a>
-      <nav id="service-links" aria-label="서비스 이동"><a href="/world.html">미니홈피</a><a href="/note/">익명카드</a></nav>
+      <nav id="service-links" aria-label="서비스 이동"><a href="/world.html?tab=hub">아지트로 돌아가기</a></nav>
     </header>
     <main id="main" class="main">
       <h1>관리자 모드</h1>
       <div class="box" id="status" role="status" aria-live="polite">운영 권한을 확인하고 있어요.</div>
-      <div class="box" id="auth-required" hidden><h2>로그인이 필요해요</h2><p>대문에서 로그인한 뒤 다시 열어 주세요.</p><a class="action" href="/">대문으로 가기</a></div>
+      <div class="box" id="auth-required" hidden><h2>로그인이 필요해요</h2><p>관리자로 등록된 계정으로 로그인한 뒤 이 화면을 다시 열어 주세요.</p><a class="action" href="/?auth=login&amp;next=world">로그인하기</a></div>
       <div class="box" id="no-permission" hidden><h2>운영 권한이 없어요</h2><p>아지트 관리자로 지정된 계정에서 사용할 수 있어요.</p><a class="action" href="/">대문으로 가기</a></div>
       <div class="box" id="error" hidden><h2>권한을 확인하지 못했어요</h2><p>잠시 후 다시 시도해 주세요.</p><button class="action" id="retry" type="button">다시 확인</button></div>
       <section id="workspace" class="adm-shell" hidden><div id="service-menu"></div><div id="admin-panel" class="adm-workspace"></div></section>

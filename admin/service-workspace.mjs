@@ -1,4 +1,4 @@
-import { renderCommon, memberActions } from './service-workspace-common.mjs?v=20261129-answer-conversion1';
+import { renderCommon, memberActions } from './service-workspace-common.mjs?v=20261204-admin-console1';
 
 const noteTabs = { cards:'cards', risk:'risk', map:'map', notice:'settings', spam:'spam', 'note-users':'users' };
 
@@ -52,12 +52,13 @@ export function mountWorkspace({client, service, tab, owner, getAdminId}) {
   function closeDialog() {
     dialog.close(); modal.replaceChildren();
   }
-  function choose(target, targetArea) {
+  function choose(target, targetArea, filter) {
     if (!scope.allows(service, target)) return;
     const url = new URL('/admin/', location.origin);
     url.searchParams.set('from', service);
     url.searchParams.set('admin', target);
     if (targetArea) url.searchParams.set('area', targetArea);
+    if (target==='users' && filter==='today') url.searchParams.set('filter', filter);
     location.assign(url.pathname + url.search);
   }
   function click(event) {
@@ -65,6 +66,7 @@ export function mountWorkspace({client, service, tab, owner, getAdminId}) {
     if (!button || !current()) return;
     const {act, area, v, uid, days, name} = button.dataset;
     if (act === 'adm-open') choose(v, area);
+    if (act === 'adm-members') choose('users','account',button.dataset.filter);
     if (act === 'adm-folder') nav.selectFolder(button);
     if (act === 'adm-pin' && nav.togglePin(area, v)) nav.replaceNav(navigation, area + ':' + v);
     if (act === 'close' && dialog.open) closeDialog();
@@ -106,7 +108,7 @@ export function mountWorkspace({client, service, tab, owner, getAdminId}) {
     if (tab === 'pajang-answers' || tab === 'pajang-chats') return window.OjjudaAdminPajang.mount({...options, view:tab === 'pajang-chats' ? 'chats' : 'answers'});
     if (tab.startsWith('trash-')) return window.OjjudaAdminTrash.mount({...options, category:tab.slice(6)});
     if (['users','suspended','referrals'].includes(tab)) return window.OjjudaAdminAccounts.mount({...options, service,
-      view:tab === 'users' ? 'members' : tab, renderActions:record => tab === 'suspended' ? '' : memberActions(common, record)});
+      view:tab === 'users' ? 'members' : tab, initialFilter:new URL(location.href).searchParams.get('filter'), renderActions:record => tab === 'suspended' ? '' : memberActions(common, record)});
     if (tab === 'visitors') return window.OjjudaAdminVisitors.mount(options);
     if (tab === 'activity') return window.OjjudaAdminActivity.mount({...options, initialSource:service === 'park' ? 'park' : 'world'});
     if (tab === 'connections') return window.OjjudaConnections.mount(options);
