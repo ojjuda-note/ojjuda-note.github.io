@@ -40,7 +40,7 @@ async function fixture(t,{preview=false,existing=null,handler=null}={}){
   openedFrame.contentWindow.postMessage=data=>{responses.push(structuredClone(data));queueMicrotask(()=>w.dispatchEvent(new w.MessageEvent('message',{origin:w.location.origin,source:parent,data})));};
   w.TankView={resetInput(){},resetHistory(){},refresh(){},use(){},hasEffects:()=>false,fullscreen:async()=>{},input:()=>({weapon:0,basicWeapon:0,angle:90,power:5})};
   w.tankEngine=engine;
-  w.eval(read('games/tank/online.mjs').replace(/^import[^\n]+\n/,'const {createEngine,WEAPONS,PLAYABLE_WEAPONS,TANK_MODELS,roundFor,DEFENSE_ITEMS,canUseNuclear,NUCLEAR,ENERGY_PACK}=window.tankEngine;\n'));
+  w.eval(read('games/tank/online.mjs').replace(/^import[^\n]+\n/,'const {createEngine,WEAPONS,PLAYABLE_WEAPONS,TANK_MODELS,roundFor,DEFENSE_ITEMS,ARMOR_BARRIER,shellRadius,canUseNuclear,NUCLEAR,ENERGY_PACK}=window.tankEngine;\n'));
   await flush();return receipt;
  };
  t.after(()=>{allowed=false;bridge.close();for(const w of children)w.close();p.close();});

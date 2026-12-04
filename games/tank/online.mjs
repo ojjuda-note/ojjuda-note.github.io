@@ -1,4 +1,4 @@
-import {createEngine,WEAPONS,PLAYABLE_WEAPONS,TANK_MODELS,roundFor,DEFENSE_ITEMS,canUseNuclear,NUCLEAR,ENERGY_PACK} from './engine.mjs?v=20261204-tank-charge1';
+import {createEngine,WEAPONS,PLAYABLE_WEAPONS,TANK_MODELS,roundFor,DEFENSE_ITEMS,ARMOR_BARRIER,shellRadius,canUseNuclear,NUCLEAR,ENERGY_PACK} from './engine.mjs?v=20261204-tank-shields2';
 const $=id=>document.getElementById(id),view=window.TankView;
 const pending=new Map(),origin=location.origin;
 let ready=false,available=false,current=null,engine=null,busy=false,uncertain=false,animation=false,moves=[],timer=0,polling=false,offset=0,coins=0,noticeTimer=0,epoch=0,selectedMode='solo',cpuTimer=0,cpuVersion='';
@@ -239,7 +239,7 @@ async function repair(){
  tank.pendingDefense=aim.defense;view.use(engine,canAim());view.refresh();
  notify('에너지 +'+current.event.amount+' · 현재 '+tank.hp+'%');
 }
-window.TankOnline={repair,energyPack:ENERGY_PACK,models:TANK_MODELS,round:(id,model)=>roundFor(id,model,current?.game?.loadout),defenses:DEFENSE_ITEMS,
+window.TankOnline={repair,energyPack:ENERGY_PACK,models:TANK_MODELS,round:(id,model)=>roundFor(id,model,current?.game?.loadout),defenses:DEFENSE_ITEMS,armorBarrier:ARMOR_BARRIER,shellRadius,
  get chargeProgress(){return chargeFrames?1-chargeFrames/NUCLEAR_CHARGE_FRAMES:null;},
  get playableWeapons(){
   const state=engine?.view();
