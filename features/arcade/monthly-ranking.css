@@ -15,7 +15,7 @@ a,button,select { touch-action:manipulation; }
 [hidden] { display:none!important; }
 .topbar {
   display:flex; align-items:center; justify-content:space-between; gap:12px;
-  padding:4px max(16px,env(safe-area-inset-left)) 4px max(16px,env(safe-area-inset-right));
+  padding:4px max(16px,env(safe-area-inset-right)) 4px max(16px,env(safe-area-inset-left));
   border-bottom:1px solid var(--line,#d9e1e5); background:var(--surface,#fff);
 }
 .home,#ranking-play,.ranking-account-actions a,#ranking-refresh {
@@ -37,7 +37,7 @@ main.is-overview { width:min(100%,940px); }
 .ranking-title-row { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
 .ranking-title-row::before {
   content:""; flex:none; width:44px; height:42px;
-  background-image:var(--hero-art); background-position:center; background-repeat:no-repeat; background-size:contain;
+  background-image:var(--hero-art); background-position:94% 62%; background-repeat:no-repeat; background-size:220% auto;
 }
 #ranking-play { color:var(--accent-ink,#476d82); margin-inline-start:auto; padding-inline:6px; }
 .filters { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; margin-top:16px; }
@@ -99,9 +99,9 @@ main.is-overview { width:min(100%,940px); }
   .rank-entry:hover,#ranking-refresh:not(:disabled):hover { background:var(--surface-2,#f1f5f6); }
   .home:hover,#ranking-play:hover,.ranking-account-actions a:hover { text-decoration:underline; }
 }
-@media (max-width:370px) {
+@media (max-width:439px) {
   .filters { grid-template-columns:1fr; gap:8px; }
-  .chooser { grid-template-columns:auto minmax(0,1fr); align-items:center; gap:10px; }
+  .chooser { grid-template-columns:4.2em minmax(0,1fr); align-items:center; gap:10px; }
 }
 @media (min-width:800px) {
   .ranking-overview { grid-template-columns:repeat(2,minmax(0,1fr)); }
