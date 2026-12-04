@@ -34,6 +34,16 @@
   "reviewQueue": [],
   "history": [
     {
+      "date": "2026-12-05",
+      "kind": "arcade-date-venues",
+      "addedPlaceIds": [
+        "date-arcade-funcity-coexmall",
+        "date-arcade-funcity-goyang",
+        "date-arcade-funcity-suwon"
+      ],
+      "summary": "스타필드 공식 안내에서 세 지점의 실제 오락실, 주소·층·운영시간과 건물 대표 위치를 확인했다. 수원점에는 볼링도 반영했다."
+    },
+    {
       "id": "date-activities-20261205",
       "date": "2026-12-05",
       "region": "전국",
