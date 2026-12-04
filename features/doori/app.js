@@ -43,6 +43,7 @@ function setPage(p, recordHistory=true) {
       if (url.hash === '#date') url.hash = '';
     }
     const route = {...history.state, dooriPage:p};
+    delete route.dooriSettingsRoom;
     if (p==='date') route.dooriPlannerFrom=current;
     else delete route.dooriPlannerFrom;
     const address=url.pathname + url.search + url.hash;
@@ -77,7 +78,7 @@ function render() {
   // Auth restoration may finish before the deferred room UI has loaded.
   if (typeof renderDooriPage === 'function') renderDooriPage();
 }
-let sheetTrigger, sheetInitialValues = '', sheetContext = null;
+let sheetTrigger, sheetInitialValues = '', sheetContext = null, settingsEditorRoom = null;
 function sheetFormValues() {
   return JSON.stringify(Array.from(body.querySelectorAll('form input, form textarea, form select'))
     .map(input => [input.name, input.value, input.checked]));
@@ -104,7 +105,9 @@ function openSheet(title, content) {
   sheetInitialValues = sheetFormValues();
   (body.querySelector('input:not([type=file]),textarea,select') || body.querySelector('button') || body).focus();
 }
-function close() {
+function close(fromHistory = false) {
+  const consumeEditor = settingsEditorRoom && history.state?.dooriSettingsRoom === settingsEditorRoom;
+  settingsEditorRoom = null;
   sheet.hidden = true;
   body.innerHTML = '';
   $('#app').inert = false;
@@ -112,16 +115,20 @@ function close() {
   if (sheetTrigger?.isConnected) sheetTrigger.focus();
   sheetTrigger = null;
   sheetInitialValues = '';
+  if (consumeEditor && !fromHistory) history.back();
 }
 window.addEventListener('popstate', event => {
   const nextPage = event.state?.dooriPage;
   if (!Object.hasOwn(names, nextPage)) return;
   if (!canDismissSheet()) {
-    history.pushState({...history.state, dooriPage:current}, '');
+    const route = {...history.state, dooriPage:current};
+    if (settingsEditorRoom) route.dooriSettingsRoom = settingsEditorRoom;
+    history.pushState(route, '');
     return;
   }
-  close();
-  setPage(nextPage, false);
+  close(true);
+  if (nextPage !== current) setPage(nextPage, false);
+  if (nextPage === 'more' && event.state?.dooriSettingsRoom && event.state.dooriSettingsRoom === remote.pair?.id) actions.profile();
 });
 window.addEventListener('beforeunload', event => {
   if (!hasUnsavedSheetChanges()) return;
@@ -422,7 +429,21 @@ function visiblePoints() {
   return l.points.filter(p => Date.now()/1000 - p.updated < 120);
 }
 function locView(){let l=remote.snap.location;let ps=visiblePoints();let a=ps.find(x=>x.user_id===remote.user.id),b=ps.find(x=>x.user_id===remote.pair.partner.id);function item(p,name,w){return '<div class="entry"><div class="grow"><b>'+esc(name)+'</b><span class="small">'+(p?'갱신 '+new Date(p.updated*1000).toLocaleTimeString('ko-KR')+' · 정확도 약 '+Math.round(p.accuracy)+'m':'공유 대기 중')+'</span></div>'+(p?'<button class="secondary" data-action="pointMap" data-id="'+w+'">지도 보기</button>':'')+'</div>'}let dist='';if(a&&b){let rad=x=>x*Math.PI/180,h=Math.sin(rad(b.lat-a.lat)/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(rad(b.lng-a.lng)/2)**2;dist=(6371*2*Math.asin(Math.min(1,Math.sqrt(h)))).toFixed(2)+'km'}page.innerHTML='<section class="paper"><h2>둘의 위치 확인</h2><p>'+(l.mine&&l.theirs?'서로 위치 공유 중 ♡':l.mine?'상대가 위치 공유를 켜기를 기다리고 있어요':'위치 공유 꺼짐')+'</p>'+item(a,state.profile.me,'me')+item(b,state.profile.partner,'partner')+(dist?'<p><b>직선 거리 '+dist+'</b></p>':'')+button(l.mine?'stopShare':'startShare',l.mine?'위치 공유 끄기':'위치 공유 켜기')+'<p class="privacy">화면을 닫거나 다른 앱으로 이동하면 공유를 중지합니다. 연결이 끊겨도 2분 뒤 표시되지 않으며 이동 경로는 저장하지 않습니다.</p></section>'}
-const oldProfile=actions.profile;actions.profile=()=>{if(!remote.user)return oldProfile();if(!remote.pair)return account();form('공간 설정',field('me','내 이름 (모든 공간에 적용)',state.profile.me,'text','maxlength="16"')+field('start','함께 기록하기 시작한 날',state.profile.start,'date','max="'+today+'"')+field('motto','둘만의 한마디',state.profile.motto,'text','maxlength="60"'),v=>Object.assign(state.profile,v))};
+const oldProfile=actions.profile;
+actions.profile=()=>{
+  if (!remote.user) return oldProfile();
+  if (!remote.pair) return account();
+  if (current === 'more') {
+    if (settingsEditorRoom === remote.pair.id && !sheet.hidden) return;
+    settingsEditorRoom = remote.pair.id;
+    if (history.state?.dooriSettingsRoom !== settingsEditorRoom) {
+      history.pushState({...history.state, dooriPage:current, dooriSettingsRoom:settingsEditorRoom}, '');
+    }
+  }
+  form('공간 설정',field('me','내 이름 (모든 공간에 적용)',state.profile.me,'text','maxlength="16"')+
+    field('start','함께 기록하기 시작한 날',state.profile.start,'date','max="'+today+'"')+
+    field('motto','둘만의 한마디',state.profile.motto,'text','maxlength="60"'),v=>Object.assign(state.profile,v));
+};
 const oldReset=actions.reset;actions.reset=()=>{if(!remote.user)oldReset()};actions.account=account;
 actions.invite=async()=>{if(remote.busy)return;remote.busy=true;try{let x=await api('invite',{});$('#inviteResult').innerHTML='<p class="privacy">초대 코드 · 15분 유효</p><input id="inviteCode" readonly value="'+esc(x.code)+'"><button class="secondary" data-action="copyInvite">복사하기</button>'}catch(e){toast(e.message)}finally{remote.busy=false}};
 actions.copyInvite=async()=>{try{await navigator.clipboard.writeText($('#inviteCode').value);toast('복사했어요')}catch{$('#inviteCode').select();toast('선택한 코드를 복사해 주세요.')}};

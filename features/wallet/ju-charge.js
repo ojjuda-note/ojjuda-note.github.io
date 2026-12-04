@@ -13,7 +13,7 @@
   ].map(Object.freeze));
   const number = value => value.toLocaleString('ko-KR');
   const total = pack => pack.coins + (pack.bonus || 0);
-  let options = {}, dialog, opener, selected = packages[0], balanceRun = 0;
+  let options = {}, dialog, opener, selected = packages[0], balanceRun = 0, pendingBalance = null;
   let installedClient = null, subscription = null, state = null, busy = false;
 
   function select(pack) {
@@ -40,14 +40,17 @@
 
   async function refreshBalance() {
     if (!dialog?.open) return;
-    const run = ++balanceRun;
     const userId = options.getUserId?.();
+    if (pendingBalance?.run === balanceRun && pendingBalance.userId === userId) return;
+    const run = ++balanceRun;
     const balance = dialog.querySelector('[data-ju-balance]');
     const login = dialog.querySelector('[data-ju-login]');
     const remaining = dialog.querySelector('[data-ju-remaining]');
     state = null;
     login.hidden = !!userId;
-    login.href = `/?auth=login&next=${['note','pajang'].includes(options.source) ? options.source : 'world'}`;
+    const destination = ['note','pajang'].includes(options.source) ? options.source : 'world';
+    const fromSettings = destination === 'world' && new URLSearchParams(location.search).get('tab') === 'my';
+    login.href = '/?auth=login&next=' + destination + (fromSettings ? '&from=agit-settings' : '');
     balance.textContent = userId ? '확인 중' : '로그인 후 확인';
     remaining.textContent = userId ? '남은 횟수 확인 중' : '로그인 후 남은 횟수를 확인할 수 있어요';
     updateButton();
@@ -55,6 +58,7 @@
       if (userId) balance.textContent = '확인할 수 없어요';
       return;
     }
+    pendingBalance = {run, userId};
     try {
       const { data, error } = await options.client.rpc('beta_charge_status');
       if (run !== balanceRun || !dialog.open || options.getUserId?.() !== userId) return;
@@ -76,6 +80,8 @@
         remaining.textContent = '연결을 확인한 뒤 새로고침해 주세요';
         updateButton();
       }
+    } finally {
+      if (pendingBalance?.run === run) pendingBalance = null;
     }
   }
 

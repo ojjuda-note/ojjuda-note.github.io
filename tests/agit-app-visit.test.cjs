@@ -23,8 +23,11 @@ test('Together and each web app drawer record arrival on the destination, includ
   const links=[...shelf.matchAll(/class="drawer [^"]+" href="(\/[^"]+)"/g)].map(m=>m[1].split('?')[0]);
   assert.ok(links.length>=5);
   assert.doesNotMatch(shelf,/app-visit\.js|오쭈다 둘이/);
+  const published=JSON.parse(read('shared/navigation/short-links.json')).routes.filter(route=>route.publishEntry);
+  assert.ok(links.includes('/pajang/'));
   for(const url of ['/doori/',...links]){
-    const html=read(url.slice(1)+'index.html');
+    const source=published.find(route=>'/'+route.slug+'/'===url)?.target || url;
+    const html=read(source.slice(1)+'index.html');
     assert.equal(html.split('/'+script+'?').length,2,url);
     if(url==='/star/')assert.ok(html.indexOf(script)<html.indexOf('location.replace'));
   }

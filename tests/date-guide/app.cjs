@@ -125,7 +125,7 @@ async function harness(t,options = {}) {
   };
   const map = leafletStub(w);w.L=map.L;
   const scripts = [...HTML.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/gi)].map(match=>new URL(match[1],w.location.href).pathname)
-    .filter(file=>['/shared/brand/outing-data-sources.js','/shared/brand/outing-search.js'].includes(file) || file.startsWith('/features/date-guide/'));
+    .filter(file=>['/shared/brand/outing-data-sources.js','/shared/brand/outing-search.js','/shared/brand/doori-outings.js'].includes(file) || file.startsWith('/features/date-guide/'));
   assert.ok(scripts.indexOf('/features/date-guide/model.js')<scripts.indexOf('/features/date-guide/app.js'));
   assert.ok(scripts.indexOf('/features/date-guide/location.js')>=0 && scripts.indexOf('/features/date-guide/location.js')<scripts.indexOf('/features/date-guide/app.js'));
   for (const file of scripts) {
@@ -251,6 +251,39 @@ test('place photos retain attribution, enlarge, cycle by keyboard and return to 
   h.click('#detail [data-save]');assert.equal(h.$('#detail-photos img').src,photo(1).url);
 });
 
+test('detail Back and Forward keep the map and filters and a shared detail can return to its list',async t=>{
+  const h=await harness(t,{url:'https://ojjuda.kr/date/?sort=balanced&from=together&region='+encodeURIComponent('서울')});
+  h.search('초록');
+  const list=h.w.location.href, length=h.w.history.length, map=h.mainMap();
+  h.click('[data-open="cafe-near"]');h.click('[data-open="cafe-near"]');
+  assert.equal(h.w.history.length,length+1);
+  const traversal=async direction=>{h.w.history[direction]();await h.advance(10);};
+  await traversal('back');
+  assert.equal(h.$('#detail').open,false);assert.equal(h.w.location.href,list);
+  assert.equal(h.$('#query').value,'초록');assert.equal(h.mainMap(),map);
+  h.search('전시관');
+  const editedList=h.w.location.href;
+  await traversal('forward');assert.equal(h.$('#detail').open,true);assert.equal(h.$('#query').value,'초록');
+  h.click('#detail [data-close]');await h.advance(10);
+  assert.equal(h.w.location.href,editedList);assert.equal(h.$('#query').value,'전시관');
+  const direct=await harness(t,{url:list+'&spot=cafe-near'});
+  assert.equal(direct.$('#detail').open,true);
+  direct.w.history.back();await direct.advance(10);
+  assert.equal(direct.$('#detail').open,false);assert.equal(direct.w.location.href,list);
+});
+
+test('footer and top navigation use identical restaurant and festival destinations',async t=>{
+  for (const origin of ['', '?from=together', '?source=doori']) {
+    const h=await harness(t,{url:'https://ojjuda.kr/date/'+origin});
+    for(const [id,label] of [['restaurants','인증맛집'],['festivals','축제일정']]){
+      const top=h.all('.doori-outing-link').find(link=>link.textContent===label);
+      const footer=h.$('footer a[data-outing-destination="'+id+'"]');
+      assert.equal(footer.href,top.href);
+      assert.equal(new URL(footer.href).searchParams.get('from'),origin?'together':null);
+    }
+  }
+});
+
 test('missing and failed images keep a useful source link and never replace another place photo',async t=>{
   const h=await harness(t);
   h.click('[data-open="cafe-far"]');
@@ -259,7 +292,7 @@ test('missing and failed images keep a useful source link and never replace anot
   assert.equal(search.searchParams.get('where'),'image');assert.equal(search.searchParams.get('query'),'서울 종로구 먼 초록 카페');
   assert.equal(h.$('#detail-photos a:last-child').href,search.href);
   assert.equal(h.$('#detail-photos a').href,h.data[FILES[0]].places[1].sourceUrl);
-  h.click('#detail [data-close]');h.click('[data-open="cafe-near"]');
+  h.click('#detail [data-close]');await h.advance(10);h.click('[data-open="cafe-near"]');
   const card=h.$('[data-card="cafe-near"] img');card.dispatchEvent(new h.w.Event('error'));
   assert.equal(card.src,photo(1).url);assert.equal(card.hidden,false);
   const img=h.$('#detail-photos img');assert.equal(img.src,photo(1).url);
@@ -268,7 +301,7 @@ test('missing and failed images keep a useful source link and never replace anot
   assert.equal(h.$('#detail-photos .photo-credit a').href,photo(1).sourceUrl);
   h.click('#detail-photos [data-photo-next]');assert.equal(h.$('#detail-photos img').hidden,false);
   h.click('[data-photo-expand]');h.click('[data-photo-close]');h.click('#detail [data-close]');
-  h.click('[data-open="cafe-near"]');assert.equal(h.$('#detail-photos img').hidden,true);
+  h.click('[data-open="cafe-near"]');await h.advance(10);assert.equal(h.$('#detail-photos img').hidden,true);
 });
 
 test('a verified Instagram page opens from photo guidance without posing as an embedded photo',async t=>{
@@ -447,14 +480,14 @@ test('map search opens the named place and returns focus to either keyboard entr
   assert.equal(h.$('#search-match-list').hidden,true);
   const result=h.$('#search-match-open'), marker=h.markers()[0].getElement();
   result.click(); assert.equal(h.$('#detail').open,true);
-  h.$('#detail').close(); await h.settle();
+  h.$('#detail').close(); await h.advance(10);
   assert.equal(h.w.document.activeElement,result);
   for (const key of ['Enter',' ']) {
     marker.focus();
     marker.dispatchEvent(new h.w.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
     assert.equal(h.$('#detail').open,true);
     assert.equal(new URL(h.w.location.href).searchParams.get('spot'),'unique-mid');
-    h.$('#detail').close(); await h.settle();
+    h.$('#detail').close(); await h.advance(10);
     assert.equal(h.w.document.activeElement,marker);
   }
   h.search('초록'); await h.settle(); assert.equal(h.$('#search-match-list').hidden,false);

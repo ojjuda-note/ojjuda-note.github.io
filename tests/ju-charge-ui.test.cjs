@@ -63,10 +63,13 @@ async function fixture(context, source, rpc) {
   try {
     for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 640 }]) {
       const context = await browser.newContext({ viewport });
-      let used = 0, coins = 70, enabled = true, fail = false, writes = 0;
+      let used = 0, coins = 70, enabled = true, fail = false, writes = 0, balanceReads = 0;
       const rpc = async (name, args) => {
         if (fail) return { error: { message: 'offline' } };
-        if (name === 'beta_charge_status') return { data: { ok: true, enabled, coins, used, limit: 5, left: Math.max(5-used,0) } };
+        if (name === 'beta_charge_status') {
+          balanceReads++;
+          return { data: { ok: true, enabled, coins, used, limit: 5, left: Math.max(5-used,0) } };
+        }
         assert.equal(name, 'beta_charge');
         assert.deepEqual(Object.keys(args), ['pack'], 'the client never submits a price, credit amount or user ID');
         ++writes;
@@ -101,6 +104,10 @@ async function fixture(context, source, rpc) {
         assert.equal(await dialog.locator('[data-ju-pack]').count(), 6);
         assert.match(await dialog.locator('#ju-charge-description').innerText(), /쭈\(ZU\)/);
         assert.equal(await dialog.locator('[data-ju-balance]').innerText(), coins.toLocaleString('ko-KR') + '쭈');
+        const readsBefore=balanceReads;
+        await dialog.locator('.ju-charge-refresh').evaluate(button=>{button.click();button.click();});
+        await page.waitForFunction(()=>!document.querySelector('.ju-charge-checkout').disabled);
+        assert.equal(balanceReads-readsBefore,1,'refresh shares the pending balance lookup');
         assert.equal(await dialog.evaluate(node => getComputedStyle(node).backgroundColor), await page.evaluate(() => { const probe = document.createElement('div'); probe.style.backgroundColor = 'var(--surface)'; document.body.append(probe); const color = getComputedStyle(probe).backgroundColor; probe.remove(); return color; }));
         for (const [won, count, bonus] of packages) {
           const pack = dialog.locator(`[data-ju-pack="p${won}"]`);

@@ -285,6 +285,29 @@ test('add opens member search and keeps reusable invitation links without connec
   } finally { h.close(); }
 });
 
+test('Back from room settings closes only its editor, respects a draft, and Forward reopens it', async () => {
+  const h=await harness({spaces:[room]});
+  try {
+    await h.signed(true);h.$('#nav [data-page="more"]').click();
+    const wait=()=>new Promise(resolve=>h.w.addEventListener('popstate',resolve,{once:true}));
+    const before=h.w.history.length;
+    h.$('[data-action="profile"]').click();h.$('[data-action="profile"]').click();
+    assert.equal(h.w.history.length,before+1);
+    const field=h.$('#f_motto');field.value='보존할 초안';
+    h.w.confirm=()=>false;
+    let movement=wait();h.w.history.back();await movement;
+    assert.equal(h.$('#sheet').hidden,false);assert.equal(field.value,'보존할 초안');
+    h.w.confirm=()=>true;
+    movement=wait();h.w.history.back();await movement;
+    assert.equal(h.$('#sheet').hidden,true);assert.equal(h.run('current'),'more');
+    movement=wait();h.w.history.forward();await movement;
+    assert.equal(h.$('#sheet').hidden,false);assert.notEqual(h.$('#f_motto').value,'보존할 초안');
+    movement=wait();h.$('#sheet [data-action="close"]').click();await movement;
+    assert.equal(h.run('current'),'more');
+    movement=wait();h.w.history.back();await movement;assert.equal(h.run('current'),'home');
+  } finally {h.close();}
+});
+
 test('selecting a person loads only that room and settings returns to a record-free dial', async () => {
   const other = {id:'10000000-0000-4000-8000-000000000003', partner:{id:'00000000-0000-4000-8000-000000000003',name:'다른상대QA'}, diaryTitle:'다른사람일기QA'};
   const h = await harness({spaces:[room,other]});

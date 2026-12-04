@@ -10,7 +10,7 @@ const data = ['photo-manifest.js', 'artists.js', 'artists-extra.js', 'profiles.j
 const behavior = read('fan.js');
 const savedKey = 'ojjuda-fanpages-saved-v1';
 
-function page(kind = 'artist', { saved = [], blockedRead = false, blockedWrite = false } = {}) {
+function page(kind = 'artist', { saved = [], blockedRead = false, blockedWrite = false, hubView } = {}) {
   const html = kind === 'hub' ? 'index.html' : 'artist.html';
   const dom = new JSDOM(read(html), {
     url: `https://ojjuda.test/features/fanpages/${html}${kind === 'artist' ? '?group=bts' : ''}`,
@@ -18,6 +18,7 @@ function page(kind = 'artist', { saved = [], blockedRead = false, blockedWrite =
     pretendToBeVisual: true
   });
   const { window } = dom;
+  if (hubView) window.history.replaceState({fanHubView:hubView}, '');
   window.matchMedia = () => ({ matches: true });
   const originalGet = window.Storage.prototype.getItem;
   const originalSet = window.Storage.prototype.setItem;
@@ -225,4 +226,30 @@ test('unrelated storage changes do not replace a focused card or change its stat
     assert.equal(f.document.activeElement, button);
     assert.equal(button.getAttribute('aria-pressed'), 'false');
   } finally { f.close(); }
+});
+
+
+test('the returned list restores the selected category and search and offers one link per artist card', t => {
+  const f=page('hub',{hubView:{filter:'girl',query:'아이브',artist:'ive',scrollY:24}});
+  t.after(f.close);
+  const cards=f.document.querySelectorAll('.artist-tile');
+  assert.equal(cards.length,1);
+  assert.equal(cards[0].querySelectorAll('a[href]').length,1);
+  assert.equal(cards[0].querySelector('.tile-cover').href.endsWith('group=ive'),true);
+  assert.equal(cards[0].querySelectorAll('button[data-save]').length,1);
+  assert.equal(f.document.querySelector('#artist-search').value,'아이브');
+  assert.equal(f.document.querySelector('[data-category="girl"]').getAttribute('aria-pressed'),'true');
+});
+
+test('Up traverses the visited list even after a detail link and an in-page section jump', t => {
+  const f=page('artist');
+  t.after(f.close);
+  const paths=['/world.html','/features/fanpages/','/features/fanpages/artist.html?group=ive',
+    '/features/fanpages/artist.html?group=bts','/features/fanpages/artist.html?group=bts#photos'];
+  f.window.navigation={currentEntry:{index:4},entries:()=>paths.map(path=>({url:new URL(path,f.window.location).href}))};
+  const steps=[];
+  f.window.history.go=delta=>steps.push(delta);
+  f.document.querySelector('.breadcrumb a').click();
+  f.document.querySelector('.breadcrumb a').click();
+  assert.deepEqual(steps,[-3]);
 });

@@ -38,7 +38,7 @@
         import('/groups/activities.js?v=20261126-theme1'),
         import('/groups/composer.js?v=20261126-theme1'),
         import('/shared/art/cozy-scenes.js?v=20261118-cozy100-1'),
-        import('/groups/app.js?v=20261204-group-recovery1')
+        import('/groups/app.js?v=20261204-agit-menu2')
       ]);
       if (host === element) board = window.OjjudaGroups.mount(root,{onlyMine:element.hasAttribute('data-open-mine'), entry});
     } catch {

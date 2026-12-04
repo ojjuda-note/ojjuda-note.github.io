@@ -183,6 +183,11 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     await closeDialog(app);
     assert.deepEqual(app.navigations, ['/world.html?tab=hub#agit-entry-' + originMode]);
   }
+  for (const originMode of ['login', 'signup']) {
+    const settings = setup(`?auth=${originMode}&next=world&from=agit-settings`); await settings.flush();
+    await closeDialog(settings);
+    assert.deepEqual(settings.navigations, ['/world.html?tab=my#agit-settings-' + originMode]);
+  }
   const localDialog = setup('?auth=login&next=world');
   await localDialog.flush(); await closeDialog(localDialog);
   assert.deepEqual(localDialog.navigations, []);
@@ -525,6 +530,9 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   await existing.flush();
   assert.deepEqual(existing.navigations, ['/world.html']);
   assert.equal(existing.element('auth-dialog').open, false);
+  const returningToSettings = setup('?auth=login&next=world&from=agit-settings', { user: { id: 'existing', email: 'member@example.invalid' } });
+  await returningToSettings.flush();
+  assert.deepEqual(returningToSettings.navigations, ['/world.html?tab=my']);
 
   const cardId = '00000000-0000-4000-8000-000000000010';
   const reader = { id: 'reader', email: 'reader@example.invalid' };

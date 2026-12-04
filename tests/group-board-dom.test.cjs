@@ -215,6 +215,27 @@ test('main requests and cancels admission without reading private content; guest
   }finally{f.dom.window.close();}
   const g=fixture({guest:true});try{await tick();assert.match(g.w.document.body.textContent,/로그인/);assert.equal(g.calls.length,0);}finally{g.dom.window.close();}
 });
+test('room list control consumes its directory visit and direct links stay inside Groups',async()=>{
+ for(const direct of [false,true]){
+  const f=fixture(direct?{hash:'#room='+room}:{});try{
+   await tick();const d=f.w.document;
+   if(!direct){d.querySelector('[data-room]').click();await tick();}
+   const length=f.w.history.length, home=d.querySelector('[data-action=home]');
+   home.click();home.click();await tick();await tick();
+   assert.ok(d.querySelector('#directory-query'));
+   assert.equal(f.w.location.hash,'');assert.equal(f.w.history.length,length);
+   if(!direct){f.w.history.forward();await tick();await tick();assert.equal(f.w.location.hash,'#room='+room);}
+  }finally{f.dom.window.close();}
+ }
+});
+test('pressing the active group view keeps the same feed and issues no new read',async()=>{
+ const f=fixture({hash:'#room='+room});try{
+  await tick();const d=f.w.document,button=d.querySelector('[data-view=list]'),reads=()=>f.calls.filter(([action])=>action==='feed').length,before=reads();
+  button.click();await tick();button.click();await tick();
+  assert.equal(button,d.querySelector('[data-view=list]'));assert.equal(reads(),before);
+  d.querySelector('[data-view=calendar]').click();await tick();assert.equal(d.querySelector('[data-view=calendar]').getAttribute('aria-pressed'),'true');
+ }finally{f.dom.window.close();}
+});
 test('search survives room return and refresh; browser back restores directory',async()=>{
   const f=fixture();try{
     await tick();const d=f.w.document,search=d.querySelector('#directory-query');search.value='주말';search.dispatchEvent(new f.w.Event('input'));search.form.dispatchEvent(new f.w.Event('submit',{bubbles:true,cancelable:true}));await tick();
@@ -737,7 +758,8 @@ test('automatic group artwork stays the same in the directory, room, rename and 
   card.querySelector('[data-room]').click();await tick();
   const check=()=>{const hero=d.querySelector('.group-room-hero');assert.equal(hero.dataset.groupTheme,theme);assert.equal(hero.querySelector('.group-artwork').getAttribute('src'),src);};
   check();d.querySelector('[data-action=manage]').click();await tick();const rename=d.querySelector('#rename-form');rename.elements.name.value='이름을 바꾼 모임';rename.dispatchEvent(new f.w.Event('submit',{bubbles:true,cancelable:true}));await tick();check();
-  d.querySelector('[data-action=home]').click();await tick();assert.equal(d.querySelector('[data-group]').dataset.groupTheme,theme);
+  rename.closest('dialog').querySelector('[data-close]').click();await f.settleDialogs();
+  d.querySelector('[data-action=home]').click();await tick();await tick();assert.equal(d.querySelector('[data-group]').dataset.groupTheme,theme);
  }finally{f.dom.window.close();}
  const fresh=fixture();try{
   await tick();const cards=fresh.w.document.querySelectorAll('[data-group]');

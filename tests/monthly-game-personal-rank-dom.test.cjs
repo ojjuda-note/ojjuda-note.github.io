@@ -234,7 +234,7 @@ test('Chacha Rush keeps the game-first popup and closes like other arcade games'
  assert.equal(portal.open(),true);
  window.document.querySelector('section[role="dialog"] button').click();
  assert.equal(window.document.querySelector('section[role="dialog"]'),null,'close button uses the same lifecycle');
- assert.match(read('shared/games/chacha-rush-portal.js'),/location\.assign\('\/features\/arcade\/monthly-ranking\.html\?game=chacha_rush'\)/,'ranking stays available through the authenticated game bridge');
+ assert.match(read('shared/games/chacha-rush-portal.js'),/location\.replace\('\/features\/arcade\/monthly-ranking\.html\?game=chacha_rush'\)/,'ranking stays available through the authenticated game bridge');
 });
 
 test('standalone games and shared scripts point to the shipped monthly viewer',()=>{

@@ -110,7 +110,7 @@ async function harness(options = {}) {
   };
   const run = code => vm.runInContext(code, context);
   const scripts = Array.from(html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/gi))
-    .map(match => new URL(match[1], w.location.href).pathname).filter(file => file.startsWith('/features/doori/') || file === '/shared/brand/outing-data-sources.js');
+    .map(match => new URL(match[1], w.location.href).pathname).filter(file => file.startsWith('/features/doori/') || ['/shared/brand/outing-data-sources.js','/shared/brand/doori-outings.js'].includes(file));
   for (const file of ['date-model.js','date-transport.js','date-map.js','date-storage.js','date-planner.js']) assert(scripts.some(value => value.endsWith('/' + file)));
   assert(scripts.findIndex(file => file.endsWith('/date-transport.js')) < scripts.findIndex(file => file.endsWith('/date-planner.js')));
   assert(scripts.findIndex(file => file.endsWith('/date-planner.js')) < scripts.findIndex(file => file.endsWith('/start.js')));
@@ -495,6 +495,19 @@ test('leaving the planner or switching identity during a slow explicit destinati
   }
 });
 
+test('rapid calendar export creates one file and can be repeated deliberately',async()=>{
+  const h=await harness();
+  try {
+    await h.open(); await h.generate({days:'1'});
+    let time=1000;
+    Object.defineProperty(h.w.performance,'now',{value:()=>time,configurable:true});
+    h.click('[data-date-action="calendar-file"]'); h.click('[data-date-action="calendar-file"]');
+    assert.equal(h.downloads.length,1);
+    time+=1100; h.click('[data-date-action="calendar-file"]');
+    assert.equal(h.downloads.length,2);
+  } finally { h.close(); }
+});
+
 test('direct planner entry returns to a reloadable home URL and keeps unrelated parameters',async()=>{
   const h=await harness({url:'https://ojjuda.kr/doori/?view=date&dateSpot=example&other=keep#date'});
   try{
@@ -598,7 +611,8 @@ for(const [id,name] of [['qa-cafe','직접 고른 카페 QA'],['qa-unique','직�
   const h=await harness({url:'https://ojjuda.kr/doori/?view=date&dateSpot='+id,dataOverrides:guideOverrides});
   try {
     await waitFor(()=>h.$('#dooriDateGuideSelection')?.textContent.includes(name),'public selection loaded');
-    assert.equal(h.$('#dooriDateForm a[href="/date/?source=doori"]').textContent,'데이트코스');
+    assert.equal(h.w.document.querySelectorAll('#page a[href^="/date/"]').length,1);
+    assert.equal(h.$('#page a[href^="/date/"]').textContent,'데이트코스');
     await h.generate({days:'1'});
     for(let i=0;i<3;i++) {
       h.click('[data-date-action="course"][data-index="'+i+'"]');await flush();

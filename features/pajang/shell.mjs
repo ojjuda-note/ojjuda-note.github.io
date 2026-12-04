@@ -1,9 +1,19 @@
+// Tapping the current public home should not add another copy to Back.
+document.querySelector('a.ojjuda-service-home[href="/pajang/"]')?.addEventListener('click', event => {
+  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (!/^\/(?:features\/)?pajang\/(?:index\.html)?$/.test(location.pathname) || location.hash) return;
+  if ([...new URLSearchParams(location.search).keys()].some(key => key !== 'play_store')) return;
+  event.preventDefault();
+  if (location.pathname !== '/pajang/') history.replaceState(history.state, '', '/pajang/' + location.search);
+  window.scrollTo(0, 0);
+});
+
 // Keep notifications and charging out of the member entry's critical module
 // graph. A first tap still loads them immediately and replays that one tap.
 let toolbarLoad=null, toolbarReady=false, earlyControl=null;
 function prepareToolbar(){
   if(toolbarLoad)return toolbarLoad;
-  toolbarLoad=import('./account-toolbar.mjs?v=20261204-ju-labels1')
+  toolbarLoad=import('./account-toolbar.mjs?v=20261204-agit-menu2')
     .then(({installPajangToolbar})=>{
       installPajangToolbar();
       toolbarReady=true;
