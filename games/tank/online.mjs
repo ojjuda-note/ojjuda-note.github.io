@@ -35,6 +35,28 @@ async function request(body){
   catch(e){if(e.message!=='unavailable'||attempt||(document.hidden&&['mine','read','list'].includes(body.action)))throw e;}
  }
 }
+let rankRequest=0;
+async function showRanking(){
+ const dialog=$('tankRanking'),rows=$('tankRankRows'),status=$('tankRankStatus'),id=++rankRequest;
+ if(!dialog.open)dialog.showModal();
+ rows.replaceChildren();status.textContent='순위를 불러오는 중이에요.';
+ try{
+  const {ranking}=await request({action:'ranking'});
+  if(id!==rankRequest||!dialog.open)return;
+  const leaders=ranking.leaders.map((record,i)=>({...record,rank:i+1}));
+  if(ranking.mine?.rank>10)leaders.push(ranking.mine);
+  for(const record of leaders){
+   const row=document.createElement('li'),place=document.createElement('span'),name=document.createElement('strong'),score=document.createElement('small');
+   place.textContent=record.rank+'위';name.textContent=record.nick+(record.me?' (나)':'');
+   score.textContent=record.opponents+'명 상대 · '+record.score+'연승';
+   row.append(place,name,score);rows.append(row);
+  }
+  status.textContent=leaders.length?'':'이번 달 개인전 승리 기록이 아직 없어요.';
+ }catch(e){
+  if(id===rankRequest&&dialog.open)status.textContent=e.message==='not_signed_in'?'로그인하면 순위를 볼 수 있어요.':'순위를 불러오지 못했어요. 잠시 후 다시 열어 주세요.';
+ }
+}
+$('rankEntry').onclick=$('rankResult').onclick=showRanking;
 function playerSeat(){return current?.mode==='local'?(engine?.view().turn??current.game?.turn??0):current?.seat??-1;}
 function canAim(){const seat=playerSeat();return !!(!resumeOnEntry&&current?.status==='active'&&engine&&!animation&&!busy&&!uncertain&&seat===current.game.turn&&!current.computerSeats?.includes(seat)&&engine.view().tanks[seat]?.hp>0&&(current.mode!=='online'||Date.parse(current.deadline)>Date.now()+offset));}
 function chooseMode(mode){
