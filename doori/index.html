@@ -7,11 +7,103 @@
 <script src="/shared/brand/doori-outings.js?v=20261204-outing-map1" defer></script>
 <link rel="stylesheet" href="/features/doori/theme.css?v=20261204-editorial2">
 <link rel="stylesheet" href="/features/doori/cycle.css?v=20261204-editorial2">
-<link rel="stylesheet" href="/features/doori/date-planner.css?v=20261205-week1">
+<link rel="stylesheet" href="/features/doori/date-planner.css?v=20261206-manners1">
 <link rel="stylesheet" href="/features/doori/dial.css?v=20261204-plan-return1">
 <link rel="stylesheet" href="/features/doori/location-map.css?v=20261204-editorial2">
 <link rel="stylesheet" href="/features/doori/location.css?v=20261205-agit-install1"><link rel="stylesheet" href="/features/doori/room.css?v=20261204-room-cards1"><script src="/features/home/app-visit.js?v=20261204-app-visits1" defer></script>
-</head><body><div id="app"><header><a class="doori-agit-return" href="/world.html?tab=hub" aria-label="아지트로 돌아가기"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>아지트</a><button class="icon-btn" id="left" aria-label="메뉴"></button><h1 id="heading">오쭈다 같이</h1><button class="icon-btn" id="right" aria-label="알림"></button></header><main class="page" id="page"></main><nav class="nav" id="nav" aria-label="하단 메뉴"></nav></div><div class="sheet" id="sheet" hidden><section class="sheet-body" id="sheetbody" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1"></section></div><div class="toast" id="toast" hidden role="status"></div><input id="photoInput" type="file" accept="image/*" hidden multiple><script src="/shared/brand/service-banners.js?v=20261205-focus-01626" defer></script><script src="/shared/vendor/supabase-js/2.117.2/supabase.js" defer></script><script src="/config.js?v=20261205-agit-junior1" defer></script><script src="/features/doori/app.js?v=20261204-agit-menu2" defer></script><script src="/features/doori/connect.js?v=20261204-gachi1" defer></script><script src="/features/doori/shared.js?v=20261205-location-first-fix" defer></script>
+</head><body><div id="app"><header><a class="doori-agit-return" href="/world.html?tab=hub" aria-label="아지트로 돌아가기"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>아지트</a><button class="icon-btn" id="left" aria-label="메뉴"></button><h1 id="heading">오쭈다 같이</h1><button type="button" id="dateMannersOpen" aria-haspopup="dialog" aria-controls="dateManners">매너 가이드</button><button class="icon-btn" id="right" aria-label="알림"></button></header><main class="page" id="page"></main><nav class="nav" id="nav" aria-label="하단 메뉴"></nav></div><div class="sheet" id="sheet" hidden><section class="sheet-body" id="sheetbody" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1"></section></div>
+<dialog id="dateManners" aria-labelledby="dateMannersTitle">
+  <div class="dc-manners-heading">
+    <h2 id="dateMannersTitle">매너 가이드</h2>
+    <button type="button" id="dateMannersClose" autofocus>닫기</button>
+  </div>
+  <div class="dc-manners-list">
+    <details>
+      <summary>약속·첫 만남 <small>장소 정하기, 지각, 일정 변경</small></summary>
+      <dl>
+        <dt>만나는 지점을 하나로 정해요</dt><dd>큰 역이나 축제장은 입구가 여럿이에요. 출구 번호나 가게 이름을 지도와 함께 보내고, 둘 다 찾기 쉬운지 확인해요.</dd>
+        <dt>늦을 때는 도착 시간을 알려요</dt><dd>늦을 것 같으면 약속 시간 전에 먼저 연락해요. 상대가 기다릴지, 먼저 들어갈지 고를 수 있도록 예상 시간을 말해요.</dd>
+        <dt>코스를 바꿀 때는 함께 골라요</dt><dd>비가 오거나 한 사람이 지쳤다면 쉬는 시간도 일정에 넣어요. 취소나 예약 변경이 필요하면 제안한 사람이 연락을 맡아도 좋아요.</dd>
+      </dl>
+      <p class="dc-manners-example">“10분쯤 늦을 것 같아. 미안해. 추운데 먼저 카페에 들어가 있을래?”</p>
+    </details>
+    <details>
+      <summary>식사·카페 <small>메뉴, 함께 먹는 음식, 식사 속도</small></summary>
+      <dl>
+        <dt>주문 전에 물어봐요</dt><dd>못 먹는 재료나 알레르기, 매운맛 취향을 먼저 물어봐요. 피해야 할 재료가 있다면 메뉴 설명을 함께 보거나 직원에게 확인해요.</dd>
+        <dt>함께 먹는 음식은 덜어서 먹어요</dt><dd>집게나 덜개를 쓰고, 소스나 양념은 붓기 전에 물어봐요. 마지막 한 조각도 먹고 싶은지 먼저 건네요.</dd>
+        <dt>식사 속도는 각자 편하게 맞춰요</dt><dd>뜨거운 음식이 먼저 나오면 먼저 먹으라고 권해요. 상대가 아직 먹는 중이라면 빈 접시를 치워 달라고 재촉하지 않아요.</dd>
+        <dt>직원에게 요청할 때도 여유를 둬요</dt><dd>직원이 다른 테이블의 주문을 받는 중이라면 잠깐 기다려요. 주문이 다르게 나왔을 때는 어떤 메뉴를 부탁했는지 차분하게 확인해요.</dd>
+        <dt>술과 디저트는 선택할 수 있게 해요</dt><dd>술을 사양하면 이유를 캐묻거나 잔을 채우지 않아요. 카페로 옮길 때도 한 잔 더 할지, 잠깐 걸을지 함께 정해요.</dd>
+      </dl>
+      <p class="dc-manners-example">“나는 소스를 찍어 먹는 게 좋은데, 따로 달라고 할까?”</p>
+    </details>
+    <details>
+      <summary>대화·휴대폰 <small>경청, 사적인 질문, 급한 연락</small></summary>
+      <dl>
+        <dt>상대의 이야기에서 한 번 더 물어요</dt><dd>내 경험을 바로 꺼내기 전에 상대가 재미있었다는 부분을 짚어봐요. 조언이 떠올라도 먼저 듣고 싶은지 물으면 편해요.</dd>
+        <dt>답하기 어려운 질문은 넘겨요</dt><dd>가족, 수입, 지난 연애 같은 이야기는 친밀도에 따라 부담스러울 수 있어요. 답을 망설이면 자연스럽게 다른 화제로 옮겨요.</dd>
+        <dt>휴대폰을 볼 때는 한마디 건네요</dt><dd>급한 연락은 잠시 양해를 구하고 짧게 마쳐요. 돌아오면 끊겼던 이야기를 이어가요.</dd>
+      </dl>
+      <p class="dc-manners-example">“급한 연락 하나만 답하고 올게. 아까 여행에서 본 풍경 이야기 더 듣고 싶어.”</p>
+    </details>
+    <details>
+      <summary>계산·선물 <small>예산, 나눠 내기, 예약비</small></summary>
+      <dl>
+        <dt>가격은 예약하기 전에 확인해요</dt><dd>코스 요리나 체험권은 1인 가격을 먼저 공유해요. 부담되면 편하게 다른 곳을 고를 수 있도록 가격대가 다른 후보도 함께 봐요.</dd>
+        <dt>계산 방법은 두 사람이 정해요</dt><dd>각자 내기, 나눠 내기, 한 사람이 대접하기 중 편한 방식을 물어요. 먼저 결제했다면 할인까지 반영한 실제 금액을 알려줘요.</dd>
+        <dt>선물에는 답례 조건을 붙이지 않아요</dt><dd>비싼 선물이나 갑작스러운 이벤트는 부담이 될 수 있어요. 사양하면 그 뜻을 받아들이고, 함께 예약한 일정의 취소 비용은 따로 상의해요.</dd>
+      </dl>
+      <p class="dc-manners-example">“여기는 1인 4만 원이야. 여기랑 지난번 국숫집 중에 어디가 더 끌려?”</p>
+    </details>
+    <details>
+      <summary>걷기·대중교통·드라이브 <small>걸음 속도, 좌석, 차 안에서</small></summary>
+      <dl>
+        <dt>편하게 갈 수 있는 길을 골라요</dt><dd>계단과 긴 환승이 있는지 살피고, 엘리베이터나 중간에 앉을 곳이 필요한지 물어요. 먼저 멀리 앞서가기보다 나란히 걷기 편한 속도를 찾아요.</dd>
+        <dt>함께 타는 공간을 나눠 써요</dt><dd>버스와 지하철에서는 내리는 사람이 먼저 지나가게 비켜요. 붐비면 배낭을 앞으로 메고 통화와 영상 소리를 줄여요.</dd>
+        <dt>차 안의 취향도 물어봐요</dt><dd>음악 소리, 창문, 에어컨은 서로 편한지 확인해요. 동승자가 길이나 주차장을 찾아주면 운전자는 운전에 집중할 수 있어요.</dd>
+      </dl>
+      <p class="dc-manners-example">“다음 장소까지 20분쯤 걸려. 걸어갈까, 조금 쉬었다 버스를 탈까?”</p>
+    </details>
+    <details>
+      <summary>전시·축제·체험 <small>관람, 줄 서기, 낯선 활동</small></summary>
+      <dl>
+        <dt>다른 사람의 시야를 비워 둬요</dt><dd>작품 앞에서는 옆으로 한 걸음 물러나 같이 볼 공간을 남겨요. 촬영과 플래시 허용 여부는 전시실마다 안내를 확인해요.</dd>
+        <dt>붐비는 곳은 다시 만날 지점을 정해요</dt><dd>축제나 공연에서는 줄에 합류할 때 운영 안내를 따라요. 사진을 찍거나 일행을 찾느라 통로를 막지 않도록 옆으로 비켜요.</dd>
+        <dt>처음 해보는 활동은 속도를 맞춰요</dt><dd>볼링 점수나 스케이트 실력으로 놀리지 않아요. 등산이나 낚시처럼 시간이 긴 활동은 쉬거나 먼저 돌아갈 선택도 함께 정해요.</dd>
+      </dl>
+      <p class="dc-manners-example">“스케이트 처음이면 천천히 한 바퀴만 돌아볼까? 구경만 해도 좋아.”</p>
+    </details>
+    <details>
+      <summary>사진·SNS·스킨십 <small>촬영, 게시, 서로의 경계</small></summary>
+      <dl>
+        <dt>찍기와 올리기는 따로 물어요</dt><dd>함께 사진을 찍었어도 게시, 얼굴 공개, 계정 태그, 실시간 위치 공유는 각각 확인해요. 다른 손님이 알아볼 수 있게 나온 사진은 자르거나 다른 컷을 골라요.</dd>
+        <dt>마음이 바뀌면 다시 맞춰요</dt><dd>사진을 내리거나 태그를 빼 달라는 요청은 빠르게 반영해요. 둘이 나눈 대화나 메시지 화면을 다른 사람에게 보여줄 때도 먼저 물어요.</dd>
+        <dt>스킨십은 그때의 의사를 확인해요</dt><dd>손을 잡거나 가까이 앉고 싶다면 가볍게 물어요. 대답을 망설이거나 몸을 뒤로 빼면 멈추고 편한 거리를 둬요.</dd>
+      </dl>
+      <p class="dc-manners-example">“이 사진은 우리끼리 간직할까? 올리고 싶은 사진이 있으면 같이 고르자.”</p>
+    </details>
+    <details>
+      <summary>숙박·여행 <small>방 선택, 생활 습관, 자유 시간</small></summary>
+      <dl>
+        <dt>숙소는 두 사람이 편한 조건으로 예약해요</dt><dd>방과 침대를 어떻게 쓸지, 비용과 취소 기한은 어떤지 결제 전에 확인해요. 각자 방을 쓰고 싶다는 선택도 존중해요.</dd>
+        <dt>생활 리듬을 미리 이야기해요</dt><dd>기상 시간, 알람, 샤워 순서, 방 온도를 가볍게 맞춰요. 상대의 가방이나 충전기 같은 개인 물건은 허락을 받고 사용해요.</dd>
+        <dt>여러 날 여행에는 따로 쉴 시간도 둬요</dt><dd>한 사람이 먼저 쉬고 싶다면 다음에 만날 시각과 장소만 정해요. 일정을 줄이는 것도 둘이 상의해서 정할 수 있어요.</dd>
+      </dl>
+      <p class="dc-manners-example">“내일 아침은 각자 편하게 쉬고, 열한 시에 로비에서 만날까?”</p>
+    </details>
+    <details>
+      <summary>헤어질 때·다음 연락 <small>귀가, 인사, 다음 약속</small></summary>
+      <dl>
+        <dt>돌아갈 시간을 함께 살펴요</dt><dd>마지막 주문이나 추가 코스를 정하기 전에 막차와 다음 날 일정을 확인해요. 더 머무르기 어렵다는 말은 그대로 받아들여요.</dd>
+        <dt>배웅은 원하는 만큼만 해요</dt><dd>혼자 가는 게 편한지, 역까지 함께 걸을지 물어요. 집 주소나 도착 인증을 요구하지 않아요.</dd>
+        <dt>감사는 구체적으로 전해요</dt><dd>함께해서 좋았던 순간을 한 가지 짚어 인사해요. 다음 약속을 제안했다면 상대가 생각하고 답할 시간을 줘요.</dd>
+      </dl>
+      <p class="dc-manners-example">“오늘 같이 고른 전시가 좋았어. 다음에도 보고 싶으면 편할 때 알려줘.”</p>
+    </details>
+  </div>
+</dialog>
+<div class="toast" id="toast" hidden role="status"></div><input id="photoInput" type="file" accept="image/*" hidden multiple><script src="/shared/brand/service-banners.js?v=20261205-focus-01626" defer></script><script src="/shared/vendor/supabase-js/2.117.2/supabase.js" defer></script><script src="/config.js?v=20261205-agit-junior1" defer></script><script src="/features/doori/app.js?v=20261204-agit-menu2" defer></script><script src="/features/doori/connect.js?v=20261204-gachi1" defer></script><script src="/features/doori/shared.js?v=20261205-location-first-fix" defer></script>
 <script src="/shared/location/location.js?v=20261205-agit-junior1" defer></script>
 <script src="/shared/location/outing-position.js?v=20261205-agit-junior1" defer></script>
 <script type="module" src="/features/home/location-warmup.mjs?v=20261205-agit-junior1"></script>
@@ -23,7 +115,8 @@
 <script src="/features/doori/cycle-model.js?v=1.0" defer></script>
 <script src="/features/doori/cycle-api.js?v=1.0-archive1" defer></script>
 <script src="/features/doori/cycle-ui.js?v=20261204-editorial2" defer></script>
-<script src="/features/doori/push.js?v=20261204-gachi1" defer></script><script src="/features/doori/local-backup.js?v=20261204-gachi1" defer></script><script src="/features/doori/date-arrival-hubs.js?v=20261205-date-theme1" defer></script><script src="/features/doori/date-arrivals.js?v=20261205-date-theme1" defer></script><script src="/features/date-guide/model.js?v=20261205-date-activities" defer></script><script src="/features/doori/date-themes.js?v=20261205-date-theme1" defer></script><script src="/features/doori/date-model.js?v=20261205-week1" defer></script><script src="/features/doori/date-transport.js?v=1.0" defer></script><script src="/features/doori/date-map.js?v=20261205-week1" defer></script><script src="/features/doori/date-storage.js?v=20261204-gachi1" defer></script><script src="/features/doori/date-member-restaurants.js?v=20261204-catalog1" defer></script><script src="/features/doori/date-weather.js?v=20261205-week1" defer></script><script src="/features/doori/date-ranker.js?v=20261205-date-theme1" defer></script><script src="/features/doori/date-planner.js?v=20261205-week1" defer></script><script src="/features/doori/location-map.js?v=20261205-location-first-fix" defer></script>
+<script src="/features/doori/push.js?v=20261204-gachi1" defer></script><script src="/features/doori/local-backup.js?v=20261204-gachi1" defer></script><script src="/features/doori/date-arrival-hubs.js?v=20261205-date-theme1" defer></script><script src="/features/doori/date-arrivals.js?v=20261205-date-theme1" defer></script><script src="/features/date-guide/model.js?v=20261205-date-activities" defer></script><script src="/features/doori/date-themes.js?v=20261205-date-theme1" defer></script><script src="/features/doori/date-model.js?v=20261205-week1" defer></script><script src="/features/doori/date-transport.js?v=1.0" defer></script><script src="/features/doori/date-map.js?v=20261205-week1" defer></script><script src="/features/doori/date-storage.js?v=20261204-gachi1" defer></script><script src="/features/doori/date-member-restaurants.js?v=20261204-catalog1" defer></script><script src="/features/doori/date-weather.js?v=20261205-week1" defer></script><script src="/features/doori/date-ranker.js?v=20261205-date-theme1" defer></script><script src="/features/doori/date-planner.js?v=20261205-week1" defer></script>
+<script src="/features/doori/date-manners.js?v=20261206-manners1" defer></script><script src="/features/doori/location-map.js?v=20261205-location-first-fix" defer></script>
 <script src="/features/doori/location.js?v=20261205-agit-install1" defer></script>
 <script src="/features/doori/location-background.js?v=20261205-agit-install1" defer></script>
 <script src="/features/doori/start.js?v=6.0" defer></script></body></html>

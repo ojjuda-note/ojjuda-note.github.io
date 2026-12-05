@@ -278,3 +278,44 @@
   .dc-stop article { padding:15px 10px; gap:9px; }
   .dc-place-name { font-size:17px; }
 }
+
+/* Keep the guide within reach while the planner scrolls. */
+#dateMannersOpen { display:none; }
+body[data-page="date"] #app > header { grid-template-columns:44px minmax(0,1fr) auto 44px; }
+body[data-page="date"] #dateMannersOpen {
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+  margin-inline:4px; padding:0 12px; border-radius:7px; background:var(--rose-wash);
+  color:var(--rose-deep); font-size:14px; font-weight:600;
+}
+#dateManners {
+  position:fixed; inset:0; width:min(420px,100%); max-width:100%; height:100dvh; max-height:100%;
+  margin:0 0 0 auto; padding:0; border:0; border-inline-start:1px solid var(--line);
+  background:var(--surface); color:var(--ink);
+}
+#dateManners[open] { display:flex; flex-direction:column; }
+#dateManners::backdrop { background:rgb(22 31 24 / 40%); }
+html:has(#dateManners[open]) { overflow:hidden; }
+.dc-manners-heading {
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex:none;
+  border-bottom:1px solid var(--line); padding:calc(14px + env(safe-area-inset-top)) 22px 14px;
+}
+.dc-manners-heading h2 { margin:0; color:var(--ink); font-size:21px; font-weight:650; }
+#dateMannersClose { min-height:44px; min-width:44px; padding:4px 8px; color:var(--rose-deep); }
+.dc-manners-list { min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 22px calc(22px + env(safe-area-inset-bottom)); }
+.dc-manners-list details { border-bottom:1px solid var(--line); }
+.dc-manners-list summary { position:relative; display:block; cursor:pointer; padding:15px 26px 15px 0; font-size:16px; font-weight:650; }
+.dc-manners-list summary::-webkit-details-marker { display:none; }
+.dc-manners-list summary::after { content:''; position:absolute; right:5px; top:25px; width:7px; height:7px; border:solid var(--muted); border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
+.dc-manners-list details[open] summary::after { top:29px; transform:rotate(225deg); }
+.dc-manners-list summary small { display:block; color:var(--muted); font-size:13px; font-weight:400; margin-top:2px; }
+.dc-manners-list dl { margin:0; }
+.dc-manners-list dt { font-size:15px; font-weight:650; margin-top:13px; }
+.dc-manners-list dt:first-child { margin-top:0; }
+.dc-manners-list dd { margin:3px 0 0; font-size:15px; line-height:1.75; overflow-wrap:anywhere; }
+.dc-manners-example { margin:16px 0 20px; padding:10px 14px; background:var(--rose-wash); border-inline-start:3px solid var(--sage); border-radius:2px; line-height:1.7; }
+#dateManners :focus-visible, #dateMannersOpen:focus-visible { outline:2px solid var(--focus); outline-offset:-2px; }
+@media (max-width:600px) {
+  #dateManners { inset:auto 0 0; margin:auto auto 0; width:100%; max-width:560px; height:auto; max-height:88dvh; border:0; border-radius:18px 18px 0 0; }
+  .dc-manners-heading { padding:12px 20px; }
+  .dc-manners-list { padding-inline:20px; }
+}
