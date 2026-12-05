@@ -382,7 +382,7 @@ test('a replacement cannot exceed the walking limit by adding a long published t
 test('one-place replacement preserves the fixed schedule under all three transport modes',()=>{
   for(const transport of ['walk','traffic','car']) {
     const course={...fixedCourse([fixedStop('meal','food','12:00',60),fixedStop('coffee','cafe','13:15',45,37.571),
-      fixedStop('last','food','14:15',60,37.572)]),transport};
+      fixedStop('last','food','14:25',60,37.572)]),transport};
     const before=JSON.stringify(course),replacement={...course.days[0].stops[1],id:'new',name:'new',lat:37.5715,
       transitAccess:[railAccess('근처')],parkingStatus:'available',sourceUrl:'https://example.com/parking'};
     const result=M.replaceStop([],course,{dayIndex:0,stopIndex:1,options:{...options,transport},replacement});
@@ -641,7 +641,7 @@ test('a drive point replacement changes one place while preserving visits, lodgi
   const points=M.normalizeData({},{},{},{},{drives:[driveGuide('scenic')]});
   const visit={...points[0],slot:'visit',time:'14:00',duration:45,timeIsPlanned:true,durationIsPlanned:true};
   const course={...fixedCourse([fixedStop('lunch','food','12:00',60),visit,
-    fixedStop('cafe','cafe','15:00',45),fixedStop('hotel','stay','19:00',0)]),transport:'car'};
+    fixedStop('cafe','cafe','15:15',45),fixedStop('hotel','stay','19:00',0)]),transport:'car'};
   const before=JSON.stringify(course),result=M.replaceStop(points,course,{dayIndex:0,stopIndex:1,options:{...options,transport:'car'}});
   assert.equal(result.changed,true);assert.equal(JSON.stringify(course),before);
   assert.deepEqual(fixedSchedule(result.course),fixedSchedule(course));
