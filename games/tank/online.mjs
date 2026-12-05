@@ -1,4 +1,4 @@
-import {createEngine,WEAPONS,PLAYABLE_WEAPONS,TANK_MODELS,roundFor,DEFENSE_ITEMS,ARMOR_BARRIER,shellRadius,canUseNuclear,NUCLEAR,ENERGY_PACK} from './engine.mjs?v=20261205-tank-balance1';
+import {createEngine,WEAPONS,PLAYABLE_WEAPONS,TANK_MODELS,roundFor,DEFENSE_ITEMS,ARMOR_BARRIER,shellRadius,canUseNuclear,NUCLEAR,ENERGY_PACK} from './engine.mjs?v=20261205-tank-infantry1';
 const $=id=>document.getElementById(id),view=window.TankView;
 const pending=new Map(),origin=location.origin;
 let ready=false,available=false,current=null,engine=null,busy=false,uncertain=false,animation=false,moves=[],timer=0,polling=false,offset=0,coins=0,noticeTimer=0,epoch=0,selectedMode='solo',cpuTimer=0,cpuVersion='';
@@ -107,7 +107,9 @@ function lobby(){
 }
 function flightLabel(){
  if(chargeFrames)return '핵탄 기 모으는 중';
- if(engine?.view().quake)return '지진 · 지형 붕괴 중';
+ const v=engine?.view();
+ if(v?.state==='settle'&&v.soldiers?.length)return '보병 자동 전투';
+ if(v?.quake)return '지진 · 지형 붕괴 중';
  const weapon=roundFor(current?.event?.command?.weapon,current?.game?.tanks[current?.event?.actor]?.model,current?.game?.loadout);
  if(weapon?.kind==='steelrain'){
   const v=engine?.view();
@@ -161,7 +163,7 @@ function accept(result,animate=true){
  if(next&&current?.id===next.id&&next.version===current.version){current=next;render();return;}
  const prior=current;current=next;moves=[];uncertain=false;chargeFrames=0;view.resetInput();
  if(!next?.game){resumeOnEntry=false;engine=null;animation=false;view.resetHistory();render();return;}
- const replay=animate&&!resumeOnEntry&&!document.hidden&&!animation&&prior?.id===next.id&&prior.game&&next.event?.type==='fire'&&next.event.fromVersion===prior.version&&next.game.shotNo>prior.game.shotNo;
+ const replay=animate&&!resumeOnEntry&&!document.hidden&&!animation&&prior?.id===next.id&&prior.game&&next.event?.type==='fire'&&next.event.fromVersion===prior.version&&(next.game.shotNo>prior.game.shotNo||(prior.game.soldiers&&next.event.command.moves?.length&&next.game.tanks[prior.game.turn].hp===0));
  if(prior?.id!==next.id)view.resetHistory();
  if(replay){
   engine=createEngine(prior.game);engine.begin(next.event.command);animation=true;

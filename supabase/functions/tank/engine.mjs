@@ -74,6 +74,7 @@ const PREVIOUS_TANK_SCALE=.5175;
 export const TANK_SCALE=PREVIOUS_TANK_SCALE*3;
 export const tankScaleFor=saved=>saved.tankSize===3?TANK_SCALE:PREVIOUS_TANK_SCALE;
 const G=.15,SLOW=.35,FUEL=150,CS=2;
+const INFANTRY_METRE=8,RIFLE_INTERVAL=60;
 const isBasicWeapon=w=>Number.isInteger(w)&&WEAPONS[w]?.price===0;
 export const WIND_MAX=.019;
 const windBand=wind=>{const strength=Math.round(Math.abs(wind)/WIND_MAX*10);return strength<=3?0:strength<=7?1:2;};
@@ -120,6 +121,7 @@ export function createEngine(saved){
  let turnSeed=Number.isInteger(saved.turnSeed)?saved.turnSeed>>>0:((saved.weatherSeed??saved.seed)^0x6d2b79f5)>>>0;
  let shotNo=saved.shotNo||0,settleT=0,frame=0,dirty=0,over=!!saved.over,runId=saved.runId;
  let quake=null,quaked=false;
+ let soldiers=saved.soldiers?.map(s=>({...s})),rifleShots=[],finalFrames=0,finalExchange=0;
  const prepTerrainCanvas=()=>{dirty++;},syncUI=()=>{},sfx=()=>{};
 
 function genWorld(){
@@ -469,6 +471,11 @@ function growBoom(b){
   if(b.dirt){if(cr>b.cr){fillCircle(b.x,b.y,cr);b.cr=cr;}return;}
   if(cr>b.cr){if(b.w.kind!=='scatter'&&b.w.kind!=='steelrain-pellet'&&b.w.kind!=='dig')carve(b.x,b.y,cr,b.w.craterScaleY??1);b.cr=cr;}
   blastBedrock(b,cr);
+  if(b.w.dmg>0&&soldiers)for(const s of soldiers){
+   if(s.hp>0&&!s.exit&&!b.hit.has(s)&&Math.hypot(s.x-b.x,s.y-6-b.y)<=cr){
+    b.hit.add(s);s.hp=0;
+   }
+  }
   if(b.w.dmg>0)for(const [seat,t] of tanks.entries()){if(t.hp<=0||b.hit.has(t))continue;
     const d=t===b.directTarget?0:Math.hypot(t.x-b.x,(t.y-(large?6*TS:4))-b.y);
     if(d<b.r+8&&d<=cr+8){b.hit.add(t);
@@ -481,7 +488,7 @@ function growBoom(b){
        damage=Math.ceil(damage/2);if(t.defense==='cushion')consumeItem(t);
       }
       const dmg=guard?.armor?Math.max(0,damage-guard.armor):absorbShield(t,damage,true);
-      t.hp=Math.max(0,t.hp-dmg);t.hitT=30;floats.push({x:t.x,y:t.y-labelOffset,txt:'-'+dmg,t:0});syncUI();}}
+      damageTank(t,dmg);t.hitT=30;floats.push({x:t.x,y:t.y-labelOffset,txt:'-'+dmg,t:0});syncUI();}}
 }
 
 function absorbShield(t,damage,shellHit=false){
@@ -489,7 +496,7 @@ function absorbShield(t,damage,shellHit=false){
  if(absorbed){t.shield=shellHit?0:t.shield-absorbed;floats.push({x:t.x,y:t.y-labelOffset-12,txt:shellHit?'방벽 소모':'방벽 '+absorbed,t:0});}
  return damage-absorbed;
 }
-function land(t){if(t.vy>5&&t.hp>0){const d=absorbShield(t,Math.round(Math.round((t.vy-5)*4)*5*(1-(models[t.model]?.armor??0))));t.hp=Math.max(0,t.hp-d);t.hitT=30;floats.push({x:t.x,y:t.y-labelOffset,txt:'낙하 -'+d,t:0});syncUI();}t.vy=0;}
+function land(t){if(t.vy>5&&t.hp>0){const d=absorbShield(t,Math.round(Math.round((t.vy-5)*4)*5*(1-(models[t.model]?.armor??0))));damageTank(t,d);t.hitT=30;floats.push({x:t.x,y:t.y-labelOffset,txt:'낙하 -'+d,t:0});syncUI();}t.vy=0;}
 
 function drive(t,dir){
   if(t.fuel<=0||t.vy>0.6)return false;
@@ -506,6 +513,116 @@ function drive(t,dir){
   return true;
 }
 
+
+function damageTank(t,amount){
+ if(t.hp<=0)return;
+ t.hp=Math.max(0,t.hp-amount);
+ if(soldiers&&t.hp===0)t.crewPending=true;
+}
+
+function releaseCrews(){
+ if(!soldiers)return;
+ for(const [seat,t] of tanks.entries()){
+  if(!t.crewPending)continue;
+  delete t.crewPending;
+  for(const dir of [-1,1]){
+   const x=clamp(t.x+dir*(trackMargin+1),1,W-1);
+   const soldier={seat,x,y:t.y,dir,hp:3,exit:14,cooldown:0,phase:0,pose:'walk'};
+   soldiers.push(soldier);
+   for(const blast of booms)blast.hit?.add(soldier);
+  }
+ }
+}
+
+// Feet follow the current terrain, including newly carved cliff faces. Scale: 8 world pixels/m.
+function march(s,dir,travel){
+ const nx=clamp(s.x+dir*travel,1,W-1),floor=surf(nx);
+ const rise=s.y-floor,grade=(surf(nx-dir*4)-surf(nx+dir*4))/8;
+ const climbing=s.pose==='climb'||s.pose==='mantle';
+ if(rise>3){
+  s.y-=Math.min(rise,1.15);
+  s.pose=rise>7?'climb':'mantle';
+ }else{
+  s.x=nx;s.y+=clamp(floor-s.y,-3,2.4);
+  if(climbing&&rise>0)s.pose='mantle';
+  else if(grade>.9)s.pose='scramble';
+  else if(grade>.28)s.pose='uphill';
+  else s.pose='walk';
+ }
+ s.dir=dir;s.phase=(s.phase+.23)%(2*Math.PI);
+}
+
+function infantryTarget(s){
+ let best=null,score=Infinity;
+ function consider(unit,seat,hull){
+  if(unit.hp<=0||seat===s.seat)return;
+  const side=Math.sign(s.x-unit.x)||-s.dir;
+  const x=hull?unit.x+side*trackMargin:unit.x;
+  const dx=x-s.x,dy=unit.y-s.y,d=Math.hypot(dx,dy);
+  // Prefer an opposing soldier met on the way to a tank.
+  const priority=!hull&&d<=INFANTRY_METRE*2?d-100:d;
+  if(priority<score){score=priority;best={unit,hull,x,y:unit.y,d,side};}
+ }
+ for(const other of soldiers)consider(other,other.seat,false);
+ tanks.forEach((t,i)=>consider(t,i,true));
+ return best;
+}
+
+function canShoot(s,target){
+ if(target.d>INFANTRY_METRE)return false;
+ for(const part of [.25,.5,.75]){
+  if(solid(s.x+(target.x-s.x)*part,s.y-7+(target.y-s.y)*part))return false;
+ }
+ return true;
+}
+
+function stepInfantry(){
+ releaseCrews();
+ if(rifleShots.length)rifleShots=rifleShots.filter(shot=>--shot.life>0);
+ if(!soldiers?.length)return;
+ const hits=new Map();
+ // Decide together, then move and apply all hits. A simultaneous duel can eliminate both.
+ soldiers=soldiers.filter(s=>s.hp>0);
+ const orders=soldiers.map(s=>s.exit?null:infantryTarget(s));
+ for(const [i,s] of soldiers.entries()){
+  if(s.cooldown>0)s.cooldown--;
+  if(s.exit){s.exit--;march(s,s.dir,.95);continue;}
+  const target=orders[i];
+  if(!target){s.pose='idle';s.y+=clamp(surf(s.x)-s.y,-1.15,2.4);continue;}
+  const gap=(s.x-target.x)*target.side;
+  if(target.hull&&gap<INFANTRY_METRE-1.4){
+   const stop=clamp(target.x+target.side*INFANTRY_METRE,1,W-1);
+   if(Math.abs(stop-s.x)>.1){march(s,Math.sign(stop-s.x),Math.min(1.35,Math.abs(stop-s.x)));continue;}
+  }
+  const dx=target.x-s.x,dir=Math.sign(dx)||s.dir;
+  if(surf(s.x)>s.y+2||!canShoot(s,target)){
+   const travel=Math.min(1.35,Math.abs(dx));
+   march(s,dir,travel);continue;
+  }
+  s.dir=dir;s.pose='fire';
+  if(s.cooldown)continue;
+  s.cooldown=RIFLE_INTERVAL;
+  rifleShots.push({x:s.x,y:s.y-7,tx:target.x,ty:target.y-7,dir,life:8});
+  const damage=target.hull?Math.round(2*(1-(models[target.unit.model]?.armor??0))):1;
+  hits.set(target.unit,(hits.get(target.unit)||0)+damage);
+ }
+ for(const [unit,amount] of hits){
+  if(tanks.includes(unit)){damageTank(unit,absorbShield(unit,amount));unit.hitT=12;}
+  else unit.hp=Math.max(0,unit.hp-amount);
+ }
+ soldiers=soldiers.filter(s=>s.hp>0);
+ releaseCrews();
+}
+
+// Give the last crew time to reach the remaining tank and exchange fire before the result.
+function infantryStillFighting(){
+ if(!soldiers?.length)return false;
+ const live=tanks.filter(t=>t.hp>0);
+ if(live.length>1)return false;
+ if(!soldiers.some(s=>infantryTarget(s)))return false;
+ if(!finalExchange&&rifleShots.length)finalExchange=RIFLE_INTERVAL*2+8;
+ return ++finalFrames<=2400&&(!finalExchange||--finalExchange>0);
+}
 
 function gravity(){
  let falling=false;
@@ -554,8 +671,9 @@ function step(){
   if(quake&&!active.size)collapseQuake();
  }
  const falling=gravity();
- if(state==='fly'&&!shots.length&&booms.every(b=>b.t>=b.D)&&!falling&&!active.size&&!quake){state='settle';settleT=12;}
- if(state==='settle'&&--settleT<=0)finishTurn();
+ if(state==='fly'||state==='settle')stepInfantry();
+ if(state==='fly'&&!shots.length&&booms.every(b=>b.t>=b.D)&&!falling&&!active.size&&!quake){state='settle';settleT=soldiers?.length?120:12;}
+ if(state==='settle'&&--settleT<=0&&!infantryStillFighting())finishTurn();
  if(tDirty){dirty++;tDirty=false;}
 }
 function finishTurn(){
@@ -590,14 +708,16 @@ function begin(command){
  if(command.basicWeapon!==undefined)t.basicWeapon=command.basicWeapon;
  if(isBasicWeapon(t.w))t.basicWeapon=t.w;
  const price=t.hp>0?roundFor(t.w,t.model,loadout).price:0;
- if(t.hp>0)fire();else finishTurn();
+ if(t.hp>0)fire();
+ else if(t.crewPending){releaseCrews();state='settle';settleT=120;}
+ else finishTurn();
  return price;
 }
 function snapshot(){
  if(shots.length||active.size||quake)throw Error('simulation_incomplete');
- return {...(battlefield?{battlefield}:{}),...(saved.modelBalance===2?{modelBalance:2}:{}),...([1,2].includes(saved.rangeAccuracy)?{rangeAccuracy:saved.rangeAccuracy}:{}),...(large?{tankSize:3}:{}),...(saved.windRules===2?{windRules:2}:{}),...(saved.equipment===1?{equipment:1}:{}),...(loadout===1?{loadout}:{}),runId,names:saved.names,width:W,seed:rng,weatherSeed,windTime:windTime+frame*1000/60,windIndex,turn,turnOrder:[...turnOrder],round,turnSeed,wind,windMax:WIND_MAX,shotNo,over,
+ return {...(soldiers?{soldiers:soldiers.map(s=>({...s}))}:{}),...(battlefield?{battlefield}:{}),...(saved.modelBalance===2?{modelBalance:2}:{}),...([1,2].includes(saved.rangeAccuracy)?{rangeAccuracy:saved.rangeAccuracy}:{}),...(large?{tankSize:3}:{}),...(saved.windRules===2?{windRules:2}:{}),...(saved.equipment===1?{equipment:1}:{}),...(loadout===1?{loadout}:{}),runId,names:saved.names,width:W,seed:rng,weatherSeed,windTime:windTime+frame*1000/60,windIndex,turn,turnOrder:[...turnOrder],round,turnSeed,wind,windMax:WIND_MAX,shotNo,over,
   terrain:Array.from({length:GW},(_,x)=>surf(x*CS)/CS),
-  tanks:tanks.map(({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,model,shield,defense,usedDefense,repaired})=>({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,...(model?{model}:{}),...(shield>0?{shield}:{}),...(defense?{defense}:{}),...(usedDefense?.length?{usedDefense:[...usedDefense]}:{}),...(repaired?{repaired:true}:{})}))};
+  tanks:tanks.map(({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,model,shield,defense,usedDefense,repaired,crewPending})=>({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,...(crewPending?{crewPending:true}:{}),...(model?{model}:{}),...(shield>0?{shield}:{}),...(defense?{defense}:{}),...(usedDefense?.length?{usedDefense:[...usedDefense]}:{}),...(repaired?{repaired:true}:{})}))};
 }
 if(saved.terrain){
  if(saved.terrain.length!==GW)throw Error('invalid_state');
@@ -622,7 +742,7 @@ return {step,move,begin,snapshot,
  setWindTime(time){if(state==='aim'&&Number.isFinite(time)){windTime=time;frame=0;}},
  surrender(seat){if(!tanks[seat]||tanks[seat].hp<=0)throw Error('already_eliminated');tanks[seat].hp=0;turnOrder=turnOrder.filter(i=>i!==seat);if(seat===turn||tanks.filter(t=>t.hp>0).length<=1)finishTurn();},
  skip(){if(over)return;tanks[turn].misses=(saved.tanks?.[turn]?.misses||0)+1;if(tanks[turn].misses>=3)tanks[turn].hp=0;finishTurn();},
- view:()=>({battlefield,loadout,equipment:saved.equipment,W,H,VW,MH,PL,FLOOR,FR,GW,GH,K,TS,WINDMAX,wind,ground,mask,tanks,turn,turnOrder,round,state,shots,booms,bits,floats,paths,shotNo,frame,dirty,over,quake})};
+ view:()=>({soldiers,rifleShots,battlefield,loadout,equipment:saved.equipment,W,H,VW,MH,PL,FLOOR,FR,GW,GH,K,TS,WINDMAX,wind,ground,mask,tanks,turn,turnOrder,round,state,shots,booms,bits,floats,paths,shotNo,frame,dirty,over,quake})};
 }
 // Movement is normally submitted with the shot. Commit it with an immediate repair instead.
 export function simulateRepair(saved,seat,moves){
@@ -641,6 +761,7 @@ export function simulateRepair(saved,seat,moves){
  const tanks=saved.tanks.map((old,i)=>{
   const {x,y,vy,hp,fuel,shield}=live[i];
   const updated={...old,x,y,vy,hp,fuel};
+  if(live[i].crewPending)updated.crewPending=true;
   if(shield>0)updated.shield=shield;else delete updated.shield;
   if(i===seat)updated.repaired=true;
   return updated;
@@ -659,7 +780,7 @@ export function newGame(names,runId,seed,windTime=0,battlefield='random',models=
  if(battlefield==='random')battlefield=BATTLEFIELDS[(seed>>>0)%BATTLEFIELDS.length];
  if(battlefield!==null&&!BATTLEFIELDS.includes(battlefield))throw Error('invalid_options');
  if(!Array.isArray(models)||models.length>names.length||models.some(m=>!Object.hasOwn(TANK_MODELS,m)))throw Error('invalid_options');
- const game=createEngine({names,runId,seed,windTime,battlefield,modelBalance:battlefield?2:0,equipment:battlefield?1:0,windRules:battlefield?2:0,rangeAccuracy:battlefield?2:0,tankSize:battlefield?3:1,loadout:battlefield?1:0}).snapshot();
+ const game=createEngine({names,runId,seed,windTime,battlefield,...(battlefield?{soldiers:[]}:{}),modelBalance:battlefield?2:0,equipment:battlefield?1:0,windRules:battlefield?2:0,rangeAccuracy:battlefield?2:0,tankSize:battlefield?3:1,loadout:battlefield?1:0}).snapshot();
  models.forEach((model,i)=>{game.tanks[i].model=model;});
  return game;
 }
