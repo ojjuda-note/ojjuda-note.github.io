@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ziezbdjofcugznowiuda.supabase.co wss://ziezbdjofcugznowiuda.supabase.co; object-src 'none'; base-uri 'none'">
+<title>포커스 보정 검토 | 오쭈다 관리자</title>
+<link rel="stylesheet" href="/policies/policy.css"><link rel="stylesheet" href="review.css?v=1">
+<script defer src="/shared/vendor/supabase-js/2.117.2/supabase.js"></script><script defer src="/config.js"></script><script defer src="review.js?v=1"></script>
+</head><body><main>
+<a class="top" href="/admin/?from=agit">관리자 홈</a>
+<article class="card"><h1>포커스 보정 검토</h1>
+<p>직접 보정한 전후 사진과 조절값을 비교해 주세요. 승인하면 조절값이 공동 AI 보정에 반영됩니다.</p>
+<p id="status" role="status" aria-live="polite">관리자 권한을 확인하고 있어요.</p>
+<a id="login" href="/?auth=login&amp;next=world" hidden>관리자로 로그인하기</a>
+<button type="button" id="retry" hidden>다시 불러오기</button>
+<section id="panel" hidden>
+<label for="queue">검토할 사진</label>
+<div class="tools"><select id="queue"></select><button id="refresh" type="button">새로고침</button></div>
+<section id="comparison" hidden aria-label="보정 비교">
+<div class="pair">
+<figure><figcaption>보정 전</figcaption><img id="before" alt="수동 보정 전 사진"></figure>
+<figure><figcaption>보정 후</figcaption><img id="after" alt="수동 보정 후 사진"></figure>
+</div>
+<h2>변경한 항목</h2><dl id="settings"></dl>
+<div class="actions"><button id="approve" type="button">승인하고 학습에 반영</button><button id="reject" type="button">반려</button></div>
+</section>
+</section></article></main></body></html>

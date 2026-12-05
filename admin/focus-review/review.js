@@ -1,0 +1,120 @@
+(async () => {
+  'use strict';
+  const el = id => document.getElementById(id);
+  const labels = {
+    eye_size:'눈 크기', eye_spacing:'눈 간격', nose_width:'코 너비', lip_size:'입술 크기', jaw_width:'턱선',
+    skin_tone:'피부톤', face_size:'얼굴 크기', shoulder_width:'어깨너비', chest_size:'가슴 볼륨',
+    waist_width:'허리', hip_width:'골반', leg_width:'다리 굵기', leg_length:'다리 길이'
+  };
+  const scenes = {face:'얼굴', body:'체형', mixed:'얼굴·체형'};
+  const dates = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  let client, chosen, epoch = 0, member = null, busy = false;
+  const say = value => { el('status').textContent = value; };
+  function clearPhoto() {
+    ++epoch;
+    chosen = null;
+    el('comparison').hidden = true;
+    el('before').removeAttribute('src');
+    el('after').removeAttribute('src');
+    el('settings').replaceChildren();
+  }
+  function lock(value) {
+    busy = value;
+    for (const id of ['queue','refresh','approve','reject']) el(id).disabled = value;
+  }
+  function showError(text) { say(text); el('retry').hidden = false; }
+  async function rpc(method,args = {}) {
+    const {data,error} = await client.rpc('focus_detail_'+method,args);
+    if (error) throw error;
+    return data;
+  }
+  async function display(id, note = '') {
+    clearPhoto();
+    const version = epoch;
+    if (!id) {say(note || '검토할 사진이 없어요.'); return;}
+    say((note ? note+' ' : '')+'비교 사진을 불러오고 있어요.');
+    try {
+      const item = await rpc('preview',{p_request:id});
+      if (epoch !== version) return;
+      for (const [key,value] of Object.entries(item.settings)) {
+        if (!value || !Object.hasOwn(labels,key)) continue;
+        const dt = document.createElement('dt'), dd = document.createElement('dd');
+        dt.textContent = labels[key]; dd.textContent = value > 0 ? '+'+value : String(value);
+        el('settings').append(dt,dd);
+      }
+      el('before').src = 'data:image/jpeg;base64,'+item.before;
+      el('after').src = 'data:image/jpeg;base64,'+item.photo;
+      await Promise.all([el('before').decode(),el('after').decode()]);
+      if (version !== epoch) return;
+      chosen = id;
+      el('comparison').hidden = false;
+      say((note ? note+' ' : '')+'두 사진과 변경한 항목을 확인해 주세요.');
+    } catch {
+      if (version !== epoch) return;
+      clearPhoto(); showError('비교 사진을 열 수 없어요. 목록을 새로 불러와 주세요.');
+    }
+  }
+  async function load(note = '') {
+    clearPhoto();
+    const version = epoch;
+    el('retry').hidden = true;
+    say(note || '검토할 사진을 불러오고 있어요.');
+    try {
+      const rows = await rpc('queue');
+      if (epoch !== version) return;
+      const choices = rows.map((row,i) => new Option((i+1)+'. '+scenes[row.scene]+' · '+dates.format(new Date(row.created_at)),row.id));
+      el('queue').replaceChildren(...choices);
+      await display(rows[0]?.id,note && !rows.length ? note+' 검토할 사진이 없어요.' : note);
+    } catch {
+      if (version === epoch) showError('검토 목록을 불러오지 못했어요. 다시 시도해 주세요.');
+    }
+  }
+  function signedOut() {
+    clearPhoto(); el('queue').replaceChildren(); el('panel').hidden = true;
+    el('login').hidden = false; el('retry').hidden = true;
+    say('관리자 계정으로 로그인해 주세요.');
+  }
+  async function check() {
+    clearPhoto(); el('panel').hidden = true; el('login').hidden = true; el('retry').hidden = true;
+    const version = epoch;
+    try {
+      const {data,error} = await client.rpc('is_admin');
+      if (version !== epoch) return;
+      if (error) throw error;
+      if (data !== true) {signedOut(); return;}
+      el('panel').hidden = false;
+      await load();
+    } catch {
+      if (version === epoch) showError('관리자 권한을 확인하지 못했어요. 다시 시도해 주세요.');
+    }
+  }
+  async function decide(action) {
+    if (busy || !chosen) return;
+    const id = chosen, version = epoch;
+    lock(true);
+    try {
+      const result = await rpc('decide',{p_request:id,p_action:action});
+      if (version !== epoch) return;
+      await load(result.status==='approved' ? '승인한 조절값을 학습에 반영했어요.' : '반려했어요.');
+    } catch {
+      if (version === epoch) await load('처리 결과를 확인할 수 없어 목록을 다시 불러왔어요.');
+    } finally {lock(false);}
+  }
+  el('retry').onclick = () => client ? check() : location.reload();
+  el('refresh').onclick = () => load();
+  el('queue').onchange = () => display(el('queue').value);
+  el('approve').onclick = () => decide('approve');
+  el('reject').onclick = () => decide('reject');
+  window.addEventListener('pagehide',clearPhoto);
+  window.addEventListener('pageshow',e => { if (e.persisted && client) check(); });
+  try {
+    client = await window.OjjudaGetClient();
+    client.auth.onAuthStateChange((event,session) => {
+      const next = session?.user?.id || null;
+      if (event==='SIGNED_OUT') {member=null;signedOut();return;}
+      if (event==='INITIAL_SESSION') {member=next;return;}
+      if (next!==member) {member=next;clearPhoto();el('panel').hidden=true;setTimeout(check,0);}
+    });
+    await check();
+  } catch {showError('관리 화면에 연결하지 못했어요. 다시 시도해 주세요.');}
+})();
