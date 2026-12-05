@@ -153,6 +153,13 @@ export function createEngine(saved){
  let quake=null,quaked=false;
  const prepTerrainCanvas=()=>{dirty++;},syncUI=()=>{},sfx=()=>{};
 
+function shuffleSpawns(positions){
+ for(let i=positions.length-1;i>0;i--){
+  const j=Math.floor(random()*(i+1));
+  [positions[i],positions[j]]=[positions[j],positions[i]];
+ }
+}
+
 function genWorld(){
   const waves=[];
   const lo=Math.min(H*0.38,PL-60),span=PL-lo;
@@ -710,12 +717,19 @@ if(saved.terrain){
 }else{
  genWorld();const slots=[];
  for(let i=0;i<NT;i++)slots.push(Math.round(clamp(W*(i+.5)/NT+(random()-.5)*W/NT*.4,spawnMargin,W-spawnMargin)));
- // Teammates deploy on the same side. Individual games keep their shuffled positions.
+ // Each adjacent pair contains both teams. Randomize the order in each pair
+ // and the tank assigned to each team's positions independently.
  if(saved.teamBattle){
-  const middle=Math.ceil(NT/2),left=slots.slice(0,middle),right=slots.slice(middle).reverse();
-  const used=[0,0];
-  for(let i=0;i<NT;i++){const side=sideOf(i);slots[i]=(side===0?left:right)[used[side]++];}
- }else for(let i=slots.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
+  const positions=[[],[]];
+  for(let i=0;i+1<NT;i+=2){
+   const first=random()<.5?0:1;
+   positions[first].push(slots[i]);
+   positions[1-first].push(slots[i+1]);
+  }
+  if(NT%2)positions[sideOf(NT-1)].push(slots[NT-1]);
+  for(const side of positions)shuffleSpawns(side);
+  for(let i=0;i<NT;i++)slots[i]=positions[sideOf(i)].pop();
+ }else shuffleSpawns(slots);
  for(const x of slots)flatten(x,large?trackMargin:10);buildMask();
  tanks=saved.names.map((name,i)=>mkTank(slots[i],i,name,false));startTurn(0,false);
 }
