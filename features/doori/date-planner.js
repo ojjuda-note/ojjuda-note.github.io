@@ -396,6 +396,21 @@
       '<div class="dc-stop-links">'+link(route,routeLabel)+link(stop.website||stop.sourceUrl,stop.kind==='stay'?'숙소 정보':'안내 보기')+(stop.photoPageUrl&&!stop.photo?link(stop.photoPageUrl,'공식 사진 보기'):'')+guideDetailLink(stop)+
       buttonMarkup('replace-stop','다른 곳으로','data-index="'+index+'"','dc-text-button')+'</div></div></article></li>';
   }
+  const exhaustedMessage='같은 조건에서 새로 추천할 코스를 찾지 못했어요.';
+  function widerProposal(settings) {
+    if (settings.city) return {label:settings.region+' 전체에서 찾기',changes:{city:'',arrivalHubId:''}};
+    if (settings.range==='short'||settings.range==='long'&&settings.transport!=='car') return {label:'이동 범위를 넓혀 찾기',changes:{range:'auto',arrivalHubId:''}};
+    if (settings.transport==='car'&&settings.range!=='long') return {label:'자가용 이동 범위를 넓혀 찾기',changes:{range:'long'}};
+    if (settings.transport==='walk') return {label:'대중교통으로 더 넓게 찾기',changes:{transport:'traffic',arrivalHubId:''}};
+    return null;
+  }
+  function alternativeMarkup() {
+    const wider=widerProposal(options);
+    const themeLabel=options.theme==='auto'?'전시·공연 중심으로 다시 찾기':'다른 테마도 함께 찾기';
+    return '<section id="dooriDateAlternatives" class="dc-stay-nudge" aria-label="다른 추천 조건">'+
+      '<strong>조건을 조금 바꿔 다른 코스를 찾아볼까요?</strong><div class="dc-two-buttons">'+
+      (wider?buttonMarkup('wider-course',h(wider.label)):'')+buttonMarkup('other-theme',themeLabel)+'</div></section>';
+  }
   function resultMarkup() {
     const course = chosenCourse();
     if (!course) return '';
@@ -407,6 +422,7 @@
     return '<section id="dooriDateResults" class="dc-results'+(outdated?' dc-outdated':'')+'" aria-label="추천 데이트 코스"><div class="dc-section-heading"><h3>추천 코스</h3><span>'+total+'곳</span></div>'+
       '<div class="dc-course-tabs" role="tablist" aria-label="추천 코스">'+courses.map((c,i)=>'<button type="button" role="tab" aria-selected="'+(chosen===i)+'" data-date-action="course" data-index="'+i+'" class="'+(chosen===i?'is-active':'')+'"><strong>'+h(c.title)+'</strong>'+(c.subtitle?'<small>'+h(c.subtitle)+'</small>':'')+'</button>').join('')+'</div>'+
       '<div id="dooriDateThemeNote">'+themeFallbackMarkup(course)+'</div>'+
+      ((lastError===exhaustedMessage||!total)&&!busy?alternativeMarkup():'')+
       (course.days.length>1?'<div class="dc-day-tabs" role="group" aria-label="날짜별 동선">'+course.days.map((d,i)=>'<button type="button" data-date-action="day" data-index="'+i+'" aria-pressed="'+(i===activeDay)+'">'+dayLabel(d,i)+'</button>').join('')+'</div>':'')+
       courseAdviceMarkup(course,day)+modeSummaryMarkup(course,day)+
       (stops.length?'<div class="dc-map-card"><div id="dooriDateMap" class="dc-map" aria-label="데이트 장소 지도"><p class="dc-map-loading" role="status">지도를 불러오고 있어요.</p></div><div class="dc-map-caption"><span><i></i> 점선은 방문 순서예요.</span>'+link(route,'전체 길찾기')+'</div></div>':'')+
@@ -564,10 +580,12 @@
   function coursePlaceIds(course) {
     return new Set(course.days.flatMap(day=>day.stops.filter(stop=>stop.kind!=='stay').map(stop=>stop.id)));
   }
-  async function generate(useStored=false) {
+  async function generate(useStored=false,changes=null) {
     if(busy||saving)return;
     syncContext();
     if(!useStored)options=readForm();
+    const originalOptions=options;
+    if(changes)options={...options,...changes};
     if(!model.validDate(options.date)||!Number.isInteger(options.days)||options.days<1||options.days>model.MAX_TRIP_DAYS)return setStatus('날짜와 여행 기간을 확인해 주세요.');
     if(!/^\d{2}:\d{2}$/.test(options.startTime)){
       setStatus('몇 시에 만날지 골라 주세요.');page.querySelector('[name="startTime"]')?.focus();return;
@@ -606,7 +624,7 @@
       const forecastDays=await forecastForMeeting(request.signal);
       if(!currentContext(ctx,ticket))return;
       const conditions=JSON.stringify({...options,seed:0});
-      const previousPlaces=conditions===shownConditions?shownPlaces:new Set();
+      const previousPlaces=(changes||conditions===shownConditions)?shownPlaces:new Set();
       const planningOptions={...options,forecastDays,previousStopIds:[...previousPlaces],diversitySeed:Math.trunc(Math.random()*0x100000000)};
       planningOptions.themeScores=await rankForMeeting(candidates,planningOptions,request.signal);
       if(!currentContext(ctx,ticket))return;
@@ -623,7 +641,7 @@
       }
       if (previousPlaces.size) {
         nextCourses=nextCourses.filter(course=>[...coursePlaceIds(course)].some(id=>!previousPlaces.has(id)));
-        if (!nextCourses.length) throw Error('같은 조건에서 새로 추천할 코스를 찾지 못했어요. 동네나 이동 범위를 넓혀 다시 만들어 보세요.');
+        if (!nextCourses.length) throw Error(exhaustedMessage);
       }
       for(const course of nextCourses){
         course.requestedTheme=options.theme;course.meetingTime=options.startTime;
@@ -638,7 +656,11 @@
       busy=false;lastError='';paintPlanner(true);
       page.querySelector('#dooriDateResults')?.scrollIntoView({behavior:'smooth',block:'start'});
     } catch(error) {
-      if(currentContext(ctx,ticket)){busy=false;lastError=error.message;paintPlanner(true);}
+      if(currentContext(ctx,ticket)){
+        if(changes)options=originalOptions;
+        busy=false;lastError=error.message;paintPlanner(true);
+        if(lastError===exhaustedMessage) page.querySelector('#dooriDateAlternatives')?.scrollIntoView({block:'nearest'});
+      }
     } finally {if(planningRequest===request)planningRequest=null;if(ticket===epoch)busy=false;}
   }
   function setStatus(message) {
@@ -772,7 +794,13 @@
     const seen=history.get(slot)||new Set();
     const result=model.replaceStop(coursePlaces,replacement.course,{dayIndex:replacement.dayIndex,stopIndex:replacement.stopIndex,options:courseOptions||options,
       excludeReplacementIds:[...seen],...(place?{replacement:place}:{})});
-    if(!result.changed){toast(result.reason||'이 동선에 맞는 다른 장소가 아직 없어요.');return false;}
+    if(!result.changed){
+      toast(result.reason||'이 동선에 맞는 다른 장소가 아직 없어요.');
+      if(!place&&!page.querySelector('#dooriDateAlternatives')){
+        page.querySelector('#dc-stop-'+replacement.dayIndex+'-'+replacement.stopIndex)?.insertAdjacentHTML('beforeend',alternativeMarkup());
+      }
+      return false;
+    }
     if(closeSheet)close();
     const originalTop=page.querySelector('#dc-stop-'+activeDay+'-'+replacement.stopIndex)?.getBoundingClientRect().top;
     if(replacement.stop.id===options.requiredPlaceId) {
@@ -889,7 +917,12 @@
     const target=event.target.closest('[data-date-action]');if(!target||target.disabled)return;
     const action=target.dataset.dateAction,index=Number(target.dataset.index);
     if(busy && ['clear-guide','remove-stay'].includes(action)){planningRequest?.abort();epoch++;busy=false;}
-    if(action==='nearby')void nearby();
+    if(action==='wider-course'){
+      const proposal=widerProposal(readForm());
+      if(proposal)void generate(false,proposal.changes);
+    }
+    else if(action==='other-theme')void generate(false,{theme:readForm().theme==='auto'?'art':'auto'});
+    else if(action==='nearby')void nearby();
     else if(action==='clear-guide'){options=readForm();clearGuideRequest();lastError='';outdated=!!courses.length;paintPlanner(true);}
     else if(action==='course'){chosen=index;activeDay=0;savedMessage='';paintPlanner(true);}
     else if(action==='day'){activeDay=index;paintPlanner(true);}
