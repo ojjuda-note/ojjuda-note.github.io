@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05",
-  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 874곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
+  "updatedAt": "2026-12-06",
+  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 875곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -10156,7 +10156,7 @@
       "reservation": "recommended",
       "bookingNote": "공식 사이트에서 궁촌·용화 출발역과 2인승·4인승을 골라 예매해요. 매월 1일 10시에 다음 달 예약이 열려요.",
       "priceNote": "요금과 할인 조건은 방문일의 공식 안내에서 확인해 주세요.",
-      "scheduleNote": "출발 회차 09:00·10:30·13:00·14:30·16:00. 정기휴관 외 교육·총회로 일부 회차가 쉬므로 공식 월별 휴관표를 확인해 주세요. 2026년 12월 3일 임시휴관 안내가 있어요.",
+      "scheduleNote": "기본 출발 09:00·10:30·13:00·14:30·16:00. 12월 9·23·24일과 2027년 1월 13·27일은 휴관하고, 12월 18일은 4·5회차를 운행하지 않아요.",
       "accessNote": "",
       "parkingStatus": "available",
       "parkingNote": "공식 관광정보의 주차 안내: 가능",
@@ -10164,14 +10164,15 @@
       "parkingSourceCheckedAt": "2026-12-03",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1c8e2a0e-6e57-4e02-ae01-de2523b2d926",
       "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-03",
-      "status": "temporarily_closed",
+      "sourceCheckedAt": "2026-12-06",
+      "status": "active",
       "geoApprox": false,
       "website": "http://www.oceanrailbike.com",
       "transitAccess": [],
       "verificationSources": [
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1c8e2a0e-6e57-4e02-ae01-de2523b2d926",
-        "https://oceanrailbike.com/main/main.do"
+        "https://oceanrailbike.com/main/main.do",
+        "https://oceanrailbike.com/fxbbs/f_view.do?i_code=notice&i_id=41"
       ],
       "coordinateSource": {
         "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1c8e2a0e-6e57-4e02-ae01-de2523b2d926",
@@ -10190,9 +10191,9 @@
           "body.detail.contentStatus=2"
         ]
       },
-      "statusNote": "2026년 12월 3일 임시휴관. 12월 4일 운영 공지를 다시 확인한 뒤 공개 목록에 반영해요.",
-      "statusSourceUrl": "http://www.oceanrailbike.com",
-      "statusSourceCheckedAt": "2026-12-03",
+      "statusNote": "12월 3일 하루 휴관이 끝났어요. 운영기관이 공지한 다음 휴관일과 부분 운휴 회차를 확인해 주세요.",
+      "statusSourceUrl": "https://oceanrailbike.com/fxbbs/f_view.do?i_code=notice&i_id=41",
+      "statusSourceCheckedAt": "2026-12-06",
       "photos": [
         {
           "url": "https://tong.visitkorea.or.kr/cms/resource_photo/43/2474443_image2_1.jpg",
@@ -55993,6 +55994,60 @@
         "https://www.starfield.co.kr/suwon/about/directions.do"
       ],
       "photoPageUrl": "https://www.starfield.co.kr/suwon/entertainment/funCity.do"
+    },
+    {
+      "id": "date-seoul-our-folk-song-museum",
+      "name": "서울우리소리박물관",
+      "category": "unique",
+      "region": "서울",
+      "city": "종로구",
+      "address": "서울특별시 종로구 율곡로 96",
+      "lat": 37.577105,
+      "lng": 126.989697,
+      "geoApprox": false,
+      "coordinateSource": {
+        "url": "https://museum.seoul.go.kr/www/intro/annexIntro/sekm/sekm1.jsp?sso=ok",
+        "method": "official-map",
+        "checkedAt": "2026-12-06",
+        "note": "서울역사박물관 분관 안내 지도의 박물관 표시 위치예요."
+      },
+      "summary": "창덕궁 돈화문 맞은편에서 각 지역의 민요를 함께 듣고, 일하거나 놀 때 부르던 노래를 상설전시에서 만날 수 있어요.",
+      "tags": [
+        "박물관",
+        "민요",
+        "음악"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "단체 해설과 교육 프로그램은 별도 신청 안내를 확인해 주세요.",
+      "priceNote": "무료",
+      "scheduleNote": "화~일요일 09:00~18:00, 입장 마감 17:30. 매주 월요일과 1월 1일 휴관해요.",
+      "closedWeekdays": [
+        {
+          "day": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "accessNote": "창덕궁 돈화문 맞은편에 있어요.",
+      "parkingStatus": "unavailable",
+      "parkingNote": "박물관 전용 주차장이 없어 인근 주차장을 이용해야 해요.",
+      "parkingSourceUrl": "https://museum.seoul.go.kr/www/intro/annexIntro/sekm/sekm1.jsp?sso=ok",
+      "parkingSourceCheckedAt": "2026-12-06",
+      "sourceUrl": "https://museum.seoul.go.kr/www/intro/annexIntro/sekm/sekm1.jsp?sso=ok",
+      "sourceName": "서울역사박물관 · 서울우리소리박물관 관람안내",
+      "sourceCheckedAt": "2026-12-06",
+      "status": "active",
+      "website": "https://museum.seoul.go.kr/sekm/front/main.do",
+      "verificationSources": [
+        "https://museum.seoul.go.kr/sekm/front/use/see.do?locale=KO"
+      ],
+      "photos": []
     }
   ]
 }
