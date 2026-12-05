@@ -22,8 +22,8 @@
     "경남",
     "제주"
   ],
-  "nextRegionIndex": 0,
-  "lastReviewDate": "2026-12-03",
+  "nextRegionIndex": 1,
+  "lastReviewDate": "2026-12-06",
   "schedule": {
     "title": "오쭈다 데이트 갱신",
     "timezone": "Asia/Seoul",
@@ -33,6 +33,24 @@
   },
   "reviewQueue": [],
   "history": [
+    {
+      "date": "2026-12-06",
+      "kind": "scheduled-regional-review",
+      "region": "서울",
+      "scope": "종로구 상설 체험 신규 조사 및 기한이 지난 삼척 임시휴관 재확인",
+      "addedPlaceIds": [
+        "date-seoul-our-folk-song-museum"
+      ],
+      "updatedPlaceIds": [
+        "date-unique-1c8e2a0e"
+      ],
+      "sources": [
+        "https://museum.seoul.go.kr/www/intro/annexIntro/sekm/sekm1.jsp?sso=ok",
+        "https://museum.seoul.go.kr/sekm/front/use/see.do?locale=KO",
+        "https://oceanrailbike.com/fxbbs/f_view.do?i_code=notice&i_id=41"
+      ],
+      "nextRegion": "부산"
+    },
     {
       "date": "2026-12-05",
       "kind": "arcade-date-venues",
@@ -7226,13 +7244,5 @@
       ]
     }
   ],
-  "priorityRechecks": [
-    {
-      "id": "date-unique-1c8e2a0e",
-      "name": "삼척 해양레일바이크",
-      "dueDate": "2026-12-04",
-      "reason": "2026-12-03 공식 임시휴관. 재개 안내 확인 후 status active 복원.",
-      "sourceUrl": "http://www.oceanrailbike.com"
-    }
-  ]
+  "priorityRechecks": []
 }
