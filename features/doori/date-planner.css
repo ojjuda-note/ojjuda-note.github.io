@@ -313,6 +313,7 @@ html:has(#dateManners[open]) { overflow:hidden; }
 .dc-manners-list dt:first-child { margin-top:0; }
 .dc-manners-list dd { margin:3px 0 0; font-size:15px; line-height:1.75; overflow-wrap:anywhere; }
 .dc-manners-scene { margin:0 0 18px; overflow:hidden; border:1px solid var(--line); border-radius:10px; background:var(--rose-wash); }
+.dc-manners-list dl + .dc-manners-scene { margin-top:16px; }
 .dc-manners-scene img { display:block; width:100%; height:auto; }
 .dc-manners-scene img[hidden] { display:none; }
 .dc-manners-image-fallback { padding:14px; background:var(--surface); }
