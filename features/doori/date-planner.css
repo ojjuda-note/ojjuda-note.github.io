@@ -314,6 +314,11 @@ html:has(#dateManners[open]) { overflow:hidden; }
 .dc-manners-list dd { margin:3px 0 0; font-size:15px; line-height:1.75; overflow-wrap:anywhere; }
 .dc-manners-scene { margin:0 0 18px; overflow:hidden; border:1px solid var(--line); border-radius:10px; background:var(--rose-wash); }
 .dc-manners-scene img { display:block; width:100%; height:auto; }
+.dc-manners-scene img[hidden] { display:none; }
+.dc-manners-image-fallback { padding:14px; background:var(--surface); }
+.dc-manners-image-fallback p { margin:0 0 6px; line-height:1.6; overflow-wrap:anywhere; }
+.dc-manners-image-fallback [role="status"] { font-size:13px; color:var(--muted); }
+.dc-manners-image-fallback button { min-height:44px; padding:4px 12px; border:1px solid var(--line); border-radius:7px; color:var(--rose-deep); }
 .dc-manners-scene figcaption { padding:10px 14px 12px; font-size:15px; line-height:1.65; word-break:keep-all; overflow-wrap:anywhere; }
 .dc-manners-source { margin:16px 0 0; font-size:13px; line-height:1.65; color:var(--muted); }
 .dc-manners-source a { color:var(--rose-deep); text-decoration:underline; text-underline-offset:2px; }
