@@ -390,6 +390,11 @@ const wait=async fn=>{for(let i=0;i<600;i++){if(await fn())return;await new Prom
   assert.equal(packUI.TankOnline.balance(),98);assert.equal(packUI.TankView.input().weapon,0);
   assert.equal(packUI.TankView.input().angle,43);assert.equal(packUI.TankView.input().power,62);
   get(packUI,'wpn').click();assert.equal(weaponCard(packUI,8),null);
+  const straightCard=weaponCard(packUI,3);assert.match(straightCard.textContent,/관통탄.*2쭈/);
+  straightCard.click();packUI.eval('setAngle(0)');
+  assert.equal(packUI.TankOnline.balance(),98,'choosing a round does not charge');
+  assert.ok(packUI.eval('aimPreview(tanks[turn]).every(p=>Math.abs(p.y-tip(tanks[turn]).y)<1e-8)'));
+  get(packUI,'wpn').click();
   assert.equal(get(packUI,'energyPack').disabled,true);assert.match(get(packUI,'energyHint').textContent,/사용 완료/);
   // Both seats replay the same paid nuclear shot from its muzzle before it starts moving.
   const gunner=ids[10],observer=ids[11];

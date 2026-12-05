@@ -45,6 +45,49 @@ for(const [model,profile] of Object.entries(TANK_MODELS)){
  assert.deepEqual(createEngine(old).snapshot(),game);
  assert.deepEqual(advance(old,0,shot),advance(game,0,shot));
 }
+// A straight shot ignores wind and shields, crosses earth and damages every intersected tank once.
+{
+ const game=createMatch(['A','B','C','D'],'straight',77,0,'desert',['bastion','needle','thunder','bastion']);
+ game.terrain.fill(150);game.wind=WIND_MAX;
+ game.terrain.fill(95,160,230); // A tall wall blocks the entire shot path.
+ game.tanks.forEach((t,i)=>Object.assign(t,{x:[90,620,830,1150][i],y:300,hp:i?100:40}));
+ const cmd={type:'fire',weapon:3,angle:0,power:95,moves:[]};
+ Object.assign(game.tanks[1],{defense:'reflect'});Object.assign(game.tanks[2],{shield:12});
+ // Last tank stands on a different elevation.
+ game.terrain.fill(175,540,640);game.tanks[3].y=350;
+ for(const hp of [0,41,100]){
+  const denied=structuredClone(game);denied.tanks[0].hp=hp;
+  assert.throws(()=>advance(denied,0,cmd),/piercing_locked/);
+ }
+ for(const angle of [0,14,90,166,180]){
+  const s=structuredClone(game);if(angle>90)s.tanks[0].x=1450;
+  s.wind=angle%2?WIND_MAX:-WIND_MAX;
+  const e=createEngine(s);
+  assert.equal(e.begin({...cmd,angle}),2);
+  const shot=e.view().shots[0],start={x:shot.x,y:shot.y};
+  assert.equal(e.view().shots.length,1);assert.equal(shot.w.name,'관통탄');
+  const rad=angle*Math.PI/180;
+  while(e.view().shots.length){
+   e.step();
+   assert.ok(Math.abs((shot.x-start.x)*Math.sin(rad)+(shot.y-start.y)*Math.cos(rad))<1e-7);
+   assert.equal(e.view().booms.length,0);
+  }
+  assert.ok(Math.min(Math.abs(shot.x),Math.abs(shot.x-s.width),Math.abs(shot.y))<1e-7);
+ }
+ const result=advance(game,0,cmd);assert.equal(result.price,2);
+ assert.deepEqual(result.state.tanks.map(t=>t.hp),[40,85,85,100]);
+ assert.deepEqual(result.state.terrain.slice(160,230),game.terrain.slice(160,230));
+ assert.ok(result.state.tunnels.length>0);
+ const restored=createEngine(JSON.parse(JSON.stringify(result.state))),v=restored.view();
+ const index=(x,y)=>Math.floor(y/2)*v.GW+Math.floor(x/2);
+ assert.equal(v.mask[index(400,286)],0);assert.equal(v.mask[index(400,272)],1);
+ assert.equal(v.mask[index(400,304)],1);
+ assert.deepEqual(restored.snapshot().tunnels,result.state.tunnels);
+ const poor=structuredClone(game);poor.tanks[0].hp=1;
+ assert.equal(advance(poor,0,{...cmd,angle:90}).price,2);
+ assert.equal(roundFor(3,'bastion',undefined).name,'분열탄');
+}
+
 // Measure actual impact positions on a flat map, before terrain deformation.
 {
  const game=createMatch(['A','B'],'range',77,0,'beach',['bastion','needle']);

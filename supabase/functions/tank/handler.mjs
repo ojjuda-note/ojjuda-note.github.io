@@ -1,8 +1,8 @@
-import {newGame,advance,simulateRepair,validateCommand,PLAYABLE_WEAPONS,NUCLEAR,DEFENSE_ITEMS,TANK_MODELS} from './engine.mjs';
+import {newGame,advance,simulateRepair,validateCommand,PLAYABLE_WEAPONS,NUCLEAR,STRAIGHT_PIERCE,DEFENSE_ITEMS,TANK_MODELS} from './engine.mjs';
 import {computerCommand} from './computer.mjs';
 const origins=new Set(['https://ojjuda.kr','https://www.ojjuda.kr','https://ojjuda-note.github.io']);
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-const errors=new Set(['not_signed_in','banned','room_in_progress','room_rate_limit','room_full','room_not_found','room_unavailable','room_already_started','not_room_owner','need_players','state_conflict','not_your_turn','invalid_move','invalid_options','invalid_request','coins','wallet_unavailable','already_eliminated','choose_models','model_locked','nuclear_locked','defense_unavailable','repair_used','energy_full']);
+const errors=new Set(['not_signed_in','banned','room_in_progress','room_rate_limit','room_full','room_not_found','room_unavailable','room_already_started','not_room_owner','need_players','state_conflict','not_your_turn','invalid_move','invalid_options','invalid_request','coins','wallet_unavailable','already_eliminated','choose_models','model_locked','nuclear_locked','piercing_locked','defense_unavailable','repair_used','energy_full']);
 const actions=new Set(['list','mine','create','join','read','start','fire','cpu','surrender','leave','choose_model','repair']);
 function view({room:r,seat,coins}){
  if(!r)return null;
@@ -71,7 +71,11 @@ export function createHandler({env,fetchImpl=fetch,seed=()=>crypto.getRandomValu
    if(['start','fire','cpu','surrender','repair'].includes(body.action)){
     result=await rpc('read',{p_room:body.room_id});
     if(!result.room.requests.includes(body.request_id)){
-     if(body.action==='fire'&&!PLAYABLE_WEAPONS.includes(body.command.weapon)&&!(result.room.state?.equipment===1&&body.command.weapon===NUCLEAR))throw Error('invalid_move');
+     if(body.action==='fire'){
+      const id=body.command.weapon,state=result.room.state;
+      const emergency=state?.equipment===1&&(id===NUCLEAR||(id===STRAIGHT_PIERCE&&state.loadout===1));
+      if(!PLAYABLE_WEAPONS.includes(id)&&!emergency)throw Error('invalid_move');
+     }
      result=await catchUp(result);
      if(body.version!==result.room.version)throw Error('state_conflict');
      let next,event={type:body.action,actor:result.seat,fromVersion:body.version};

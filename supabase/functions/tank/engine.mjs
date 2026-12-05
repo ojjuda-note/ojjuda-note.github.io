@@ -20,6 +20,16 @@ export const WEAPONS=[
 // The regular loadout stays compact. New matches can unlock the emergency round.
 export const PLAYABLE_WEAPONS=Object.freeze([0,6]);
 export const NUCLEAR=8;
+// The compact loadout reuses the ledger's two-coin slot; old replays keep their split shell.
+export const STRAIGHT_PIERCE=3;
+const STRAIGHT_ROUND=Object.freeze({name:'관통탄',price:2,desc:'맵 끝까지 직진해 흙과 방어막을 뚫고, 맞은 탱크마다 피해 15를 줘요.',kind:'straight',r:5,dmg:15,color:'#8ff6ff'});
+const STRAIGHT_HITBOX=Object.freeze({rx:11.5,ry:6,lineWidth:0});
+export const canUsePiercing=hp=>Number.isFinite(hp)&&hp>0&&hp<=40;
+export function straightRange(x,y,dx,dy,width,height){
+ const horizontal=Math.abs(dx)<1e-10?Infinity:((dx>0?width:0)-x)/dx;
+ const vertical=Math.abs(dy)<1e-10?Infinity:((dy>0?height:0)-y)/dy;
+ return Math.max(0,Math.min(horizontal,vertical));
+}
 export const ENERGY_PACK=Object.freeze({price:2,amount:25});
 export const canUseNuclear=(hp)=>Number.isFinite(hp)&&hp>0&&hp<20;
 export const ARMOR_BARRIER=Object.freeze({rx:16,ry:13,lineWidth:1.3,color:'#83d8ff'});
@@ -55,6 +65,7 @@ const SPECIAL_ROUNDS=Object.freeze({
  thunder:{name:'파쇄탄',price:1,desc:'일반탄보다 1.5배 넓고 깊게 파요. 직격 위력은 낮아요.',r:43.2,dmg:24,kind:'dig',craterScaleY:2,color:'#ff9668'}
 });
 export function roundFor(weapon,model,loadout){
+ if(weapon===STRAIGHT_PIERCE&&loadout===1)return STRAIGHT_ROUND;
  return weapon===6&&loadout===1&&Object.hasOwn(SPECIAL_ROUNDS,model)?SPECIAL_ROUNDS[model]:WEAPONS[weapon];
 }
 export const BATTLEFIELDS=Object.freeze(['desert','beach','city']);
@@ -115,6 +126,7 @@ export function createEngine(saved){
  let K=Math.sqrt(W*1.15*G)/100,WINDMAX=WIND_MAX,windTime=saved.windTime??0,weatherSeed=saved.weatherSeed??saved.seed;
  let windIndex=saved.windIndex??Math.floor(windTime/2800),wind=currentWind(saved);
  let ground=new Float32Array(W+1),mask=new Uint8Array(GW*GH),active=new Set(),tDirty=true;
+ const tunnelColumns=new Set();
  let far=[],stars=[],tanks=[],turn=saved.turn??0,state='aim',shots=[],booms=[],bits=[],floats=[],paths=[];
  let turnOrder=[],round=Number.isSafeInteger(saved.round)&&saved.round>0?saved.round:1;
  let turnSeed=Number.isInteger(saved.turnSeed)?saved.turnSeed>>>0:((saved.weatherSeed??saved.seed)^0x6d2b79f5)>>>0;
@@ -254,6 +266,12 @@ function fire(){
  const t=tanks[turn],w=roundFor(t.w,t.model,loadout);
  if(w.shield)t.shield=w.shield;
  shotNo++;t.lastAng=t.ang;t.lastPow=t.pow;
+ if(w===STRAIGHT_ROUND){
+  const p=tip(t),a=t.ang*Math.PI/180,dx=Math.cos(a),dy=-Math.sin(a),speed=12+t.pow*.14;
+  shots.push({x:p.x,y:p.y,vx:dx*speed,vy:dy*speed,w,age:0,owner:turn,trail:[p.x,p.y],n:shotNo,
+   speed,remaining:straightRange(p.x,p.y,dx,dy,W,MH),hitSeats:new Set()});
+  state='fly';return;
+ }
  const model=models[t.model];
  const spreadMultiplier=saved.rangeAccuracy===2?2.5:saved.rangeAccuracy===1?1:0;
  const rangedRound=PLAYABLE_WEAPONS.includes(t.w)||(saved.equipment===1&&t.w===NUCLEAR);
@@ -330,6 +348,63 @@ function bendFlight(s,h){
   s.vx=vx*c-s.vy*n;s.vy=vx*n+s.vy*c;
   bend.progress=next;if(next===1)s.bend=null;
 }
+// Remove only the strip swept by this shot; a later blast can still collapse the roof.
+function drillSegment(x,y,nx,ny,r){
+ const dx=nx-x,dy=ny-y,length2=dx*dx+dy*dy;
+ const left=Math.max(0,Math.floor((Math.min(x,nx)-r)/CS)),right=Math.min(GW-1,Math.floor((Math.max(x,nx)+r)/CS));
+ const top=Math.max(0,Math.floor((Math.min(y,ny)-r)/CS)),bottom=Math.min(FR-1,Math.floor((Math.max(y,ny)+r)/CS));
+ for(let cy=top;cy<=bottom;cy++)for(let cx=left;cx<=right;cx++){
+  const index=cy*GW+cx;if(!mask[index])continue;
+  const px=(cx+.5)*CS-x,py=(cy+.5)*CS-y;
+  const along=length2?clamp((px*dx+py*dy)/length2,0,1):0;
+  if((px-dx*along)**2+(py-dy*along)**2<=r*r){
+   mask[index]=0;tunnelColumns.add(cx);tDirty=true;
+  }
+ }
+}
+function stepStraight(s){
+ const fromX=s.x,fromY=s.y,travel=Math.min(s.remaining,s.speed);
+ s.x+=s.vx*travel/s.speed;s.y+=s.vy*travel/s.speed;s.remaining-=travel;
+ drillSegment(fromX,fromY,s.x,s.y,s.w.r);
+ for(const [seat,t] of tanks.entries()){
+  if(seat===s.owner||t.hp<=0||s.hitSeats.has(seat))continue;
+  if(!touchesBarrier(s,t,STRAIGHT_HITBOX,fromX,fromY))continue;
+  s.hitSeats.add(seat);t.hp=Math.max(0,t.hp-s.w.dmg);t.hitT=30;
+  floats.push({x:t.x,y:t.y-labelOffset,txt:'-'+s.w.dmg,t:0});syncUI();
+ }
+ s.age++;s.trail.push(s.x,s.y);
+ if(s.remaining<=0){s.dead=true;paths.push({pts:s.trail,c:tanks[s.owner].color,o:s.owner,n:s.n});}
+}
+
+// Surface heights alone cannot reproduce a tunnel. Each occupied row stores a trimmed bit mask.
+function saveTunnels(terrain){
+ const rows=[];
+ for(const cx of tunnelColumns)for(let cy=terrain[cx]+1;cy<FR;cy++){
+  if(mask[cy*GW+cx])continue;
+  const row=rows[cy]??=new Uint8Array(Math.ceil(GW/8));
+  row[cx>>3]|=1<<(cx&7);
+ }
+ const result=[];
+ rows.forEach((row,cy)=>{
+  const first=row.findIndex(byte=>byte!==0);
+  let end=row.length;while(!row[end-1])end--;
+  const hex=Array.from(row.subarray(first,end),byte=>byte.toString(16).padStart(2,'0')).join('');
+  result.push([cy,first,hex]);
+ });
+ return result;
+}
+function restoreTunnels(rows){
+ for(const [cy,first,hex] of rows){
+  for(let i=0;i<hex.length;i+=2){
+   const byte=parseInt(hex.slice(i,i+2),16),start=(first+i/2)*8;
+   for(let bit=0;bit<8;bit++)if(byte&(1<<bit)){
+    const cx=start+bit;
+    mask[cy*GW+cx]=0;tunnelColumns.add(cx);
+   }
+  }
+ }
+}
+
 function checkHit(s,fromX,fromY){
   if(s.y>MH+40){explodeOutside(s);return;}
   if(s.x<0||s.x>W){
@@ -519,6 +594,7 @@ function step(){
  for(const s of shots.slice()){
   if(s.dead)continue;
   if(s.delay>0){s.delay--;continue;}
+  if(s.w===STRAIGHT_ROUND){stepStraight(s);continue;}
   if(s.rolling){roll(s);if(s.dead)paths.push({pts:s.trail,c:tanks[s.owner].color,o:s.owner,n:s.n});continue;}
   const h=SLOW/2;
   for(let k=0;k<2&&!s.dead&&!s.rolling;k++){
@@ -582,6 +658,7 @@ function begin(command){
  }
  if(command.defense!==undefined&&(saved.equipment!==1||t.defense||t.usedDefense?.includes(command.defense)))throw Error('defense_unavailable');
  for(const dir of command.moves)move(dir);
+ if(loadout===1&&command.weapon===STRAIGHT_PIERCE&&(saved.equipment!==1||!canUsePiercing(t.hp)))throw Error('piercing_locked');
  if(saved.equipment===1&&command.weapon===NUCLEAR&&!canUseNuclear(t.hp))throw Error('nuclear_locked');
  if(command.defense!==undefined&&t.hp>0){
   t.defense=command.defense;t.usedDefense=[...(t.usedDefense??[]),command.defense];
@@ -595,13 +672,16 @@ function begin(command){
 }
 function snapshot(){
  if(shots.length||active.size||quake)throw Error('simulation_incomplete');
+ const terrain=Array.from({length:GW},(_,x)=>surf(x*CS)/CS);
+ const tunnels=tunnelColumns.size?saveTunnels(terrain):[];
  return {...(battlefield?{battlefield}:{}),...(saved.modelBalance===2?{modelBalance:2}:{}),...([1,2].includes(saved.rangeAccuracy)?{rangeAccuracy:saved.rangeAccuracy}:{}),...(large?{tankSize:3}:{}),...(saved.windRules===2?{windRules:2}:{}),...(saved.equipment===1?{equipment:1}:{}),...(loadout===1?{loadout}:{}),runId,names:saved.names,width:W,seed:rng,weatherSeed,windTime:windTime+frame*1000/60,windIndex,turn,turnOrder:[...turnOrder],round,turnSeed,wind,windMax:WIND_MAX,shotNo,over,
-  terrain:Array.from({length:GW},(_,x)=>surf(x*CS)/CS),
+  terrain,...(tunnels.length?{tunnels}:{}),
   tanks:tanks.map(({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,model,shield,defense,usedDefense,repaired})=>({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,...(model?{model}:{}),...(shield>0?{shield}:{}),...(defense?{defense}:{}),...(usedDefense?.length?{usedDefense:[...usedDefense]}:{}),...(repaired?{repaired:true}:{})}))};
 }
 if(saved.terrain){
  if(saved.terrain.length!==GW)throw Error('invalid_state');
  for(let cx=0;cx<GW;cx++)for(let cy=saved.terrain[cx];cy<GH;cy++)mask[cy*GW+cx]=1;
+ if(saved.tunnels)restoreTunnels(saved.tunnels);
  tanks=saved.tanks.map(t=>({...t,basicWeapon:isBasicWeapon(t.basicWeapon)?t.basicWeapon:isBasicWeapon(t.w)?t.w:0,ammo:WEAPONS.map(()=>Infinity),cpu:false,hitT:0}));
  // Older saved turns reset the gauges; recover the current player's recorded shot.
  if(!over){const t=tanks[turn];t.ang=t.lastAng??t.ang;t.pow=t.lastPow??t.pow;}
