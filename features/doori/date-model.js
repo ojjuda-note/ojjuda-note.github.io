@@ -650,7 +650,7 @@
         const diversification=rank(place,options.seed+'|'+variant.id+'|'+date+'|'+slotIndex)*(options.transport==='walk'?.15:variant.id==='relax'?.3:.6);
         const preference=(variant.theme&&themes.matches(place,variant.theme)?-12:0)-
           (options.likes.some(id=>themes.matchActivity(place,id))?5:0);
-        const repeated=options.earlierStops?.has(place.id)?1.5:0;
+        const repeated=(options.previousStopIds?.has(place.id)?12:0)+(options.earlierStops?.has(place.id)?1.5:0);
         const radiusBias=options.themed?(distanceKm(anchor,place)||0)*distanceWeight*.25:0;
         return {place,score:distance*distanceWeight+destinationBias+diversification+preference+repeated+radiusBias+mobilityWeight*transportPreference(place,options.transport)+
           (template.kind==='visit'?visitPreference(place,variant,options.transport):0)};
@@ -820,6 +820,7 @@
   }
   function createCourses(places,rawOptions={}) {
     const options=normalizedOptions(rawOptions);
+    options.previousStopIds=new Set(rawOptions.previousStopIds||[]);
     const all=Array.isArray(places)?places:[];
     if (options.requiredPlaceId) {
       const required=all.find(place=>place?.id===options.requiredPlaceId);
