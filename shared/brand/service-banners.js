@@ -19,11 +19,10 @@
       label: '파장, 성인 회원 소개팅, 오늘의 질문 보기'
     },
     focus: {
-      name: '포커스', caption: 'Google Play에서 설치',
-      href: 'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio',
+      name: '포커스', caption: '촬영·AI 사진 편집',
+      href: '/focus/',
       image: '/features/lifetime/focus.webp', width: 260, height: 260,
-      label: '오쭈다 포커스, Google Play에서 설치',
-      testing: 'https://play.google.com/apps/testing/kr.framenote.camera.studio'
+      label: '오쭈다 포커스 열기'
     }
   };
 
@@ -45,10 +44,7 @@
         link.href = service.href;
         link.target = '_top';
         link.setAttribute('aria-label', service.label);
-        if (service.testing) {
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-        }
+        if (id === 'focus') link.setAttribute('data-focus-entry', '');
         if (id === 'pajang') link.setAttribute('data-pajang-launch', '');
         const copy = document.createElement('span');
         copy.className = 'ojjuda-service-banner-copy';
@@ -71,21 +67,6 @@
         art.decoding = 'async';
         link.append(copy, art);
         nav.append(link);
-        if (service.testing) {
-          const editor = document.createElement('a');
-          editor.className = 'focus-test-link';
-          editor.href = '/focus/edit/';
-          editor.target = '_top';
-          editor.textContent = '포커스 사진 편집 열기';
-          nav.append(editor);
-          const testing = document.createElement('a');
-          testing.className = 'focus-test-link';
-          testing.href = service.testing;
-          testing.target = '_blank';
-          testing.rel = 'noopener noreferrer';
-          testing.textContent = '등록된 Google 계정으로 포커스 테스트 참여';
-          nav.append(testing);
-        }
       }
       this.replaceChildren(nav);
     }
