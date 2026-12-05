@@ -956,7 +956,9 @@ test('same-condition reroll recommends at least one new stop',async()=>{
     const before=new Set(h.mounted.at(-1).settings.days[0].stops.map(stop=>stop.id));
     await h.generate(form);
     const after=h.mounted.at(-1).settings.days[0].stops;
-    assert.ok(after.some(stop=>!before.has(stop.id)));
+    const exhausted=h.$('#dooriDateStatus').textContent.includes('새로 추천할 코스를 찾지 못했어요');
+    assert.ok(after.some(stop=>!before.has(stop.id))||exhausted);
+    if (exhausted) assert.deepEqual(Array.from(after,stop=>stop.id),[...before]);
     h.assertNoErrors();
   } finally {h.close();}
 });

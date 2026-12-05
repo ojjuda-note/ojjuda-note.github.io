@@ -157,6 +157,16 @@ function fixedCourse(stops,otherDays=[]) {
 const fixedSchedule=course=>course.days.map(d=>({date:d.date,stops:d.stops.map(s=>({time:s.time,duration:s.duration,slot:s.slot}))}));
 const withoutTravel=stop=>Object.fromEntries(Object.entries(stop).filter(([key])=>!key.startsWith('travel')));
 
+test('automatic replacement skips alternatives already shown in the same slot',()=>{
+  const coffee=fixedStop('coffee','cafe','13:00',45);
+  const first=fixedStop('first','cafe','13:00',45,37.5702);
+  const second=fixedStop('second','cafe','13:00',45,37.5703);
+  const course=fixedCourse([coffee]),settings={dayIndex:0,stopIndex:0,options};
+  const next=M.replaceStop([first,second],course,{...settings,excludeReplacementIds:['first']});
+  assert.equal(next.course.days[0].stops[0].id,'second');
+  const exhausted=M.replaceStop([first,second],next.course,{...settings,excludeReplacementIds:['first','coffee']});
+  assert.equal(exhausted.changed,false);
+});
 test('a farther replacement is rejected instead of pushing the selected and following visits later',()=>{
   const course=fixedCourse([
     fixedStop('lunch','food','12:00',60),fixedStop('coffee','cafe','13:05',45,37.571),fixedStop('later','food','14:00',60,37.572)

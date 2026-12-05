@@ -35,6 +35,8 @@
   let returnPage = 'home', savedMessage = '', lastError = '', screenStamp = '';
   let spaceSave = null, planningRequest = null;
   const stayReplacements = new WeakMap();
+  const replacementHistory = new WeakMap();
+  let shownPlaces = new Set(), shownConditions = '';
   names.date = '자동추천';
   paths.date = '<path d="M7 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm10 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM7 10v4a3 3 0 0 0 3 3h4M14 5h4m-2-2v4"/>';
 
@@ -52,6 +54,7 @@
     planningRequest?.abort();
     epoch++; busy = false; saving = false; outdated = false; options = defaults(); courses = []; chosen = 0; activeDay = 0;
     coursePlaces = []; courseOptions = null;
+    shownPlaces = new Set(); shownConditions = '';
     guideSelection = null; guideError = ''; guideStamp = ''; guideRevision = -1;
     lastError = ''; savedMessage = ''; screenStamp = ''; disposeMap(); disposePicker();
     if (body.querySelector('[data-date-sheet]')) close();
@@ -574,7 +577,7 @@
       const end=page.querySelector('[name="endTime"]');if(end){end.closest('details').open=true;end.focus();}return;
     }
     const reroll=courses.length>0&&!useStored;
-    const previousPlaces=reroll?courses.map(coursePlaceIds):[];
+
     if(reroll)options={...options,seed:(Number(options.seed)||0)+1};
     const ctx=scope,ticket=++epoch,request=new AbortController();planningRequest=request;busy=true;lastError='';savedMessage='';
     const submit=page.querySelector('.dc-create');if(submit){submit.disabled=true;submit.textContent='코스를 만들고 있어요…';}
@@ -602,7 +605,9 @@
       setStatus('날짜별 날씨와 이동 순서를 확인하고 있어요.');
       const forecastDays=await forecastForMeeting(request.signal);
       if(!currentContext(ctx,ticket))return;
-      const planningOptions={...options,forecastDays,previousStopIds:[...new Set(previousPlaces.flatMap(ids=>[...ids]))]};
+      const conditions=JSON.stringify({...options,seed:0});
+      const previousPlaces=conditions===shownConditions?shownPlaces:new Set();
+      const planningOptions={...options,forecastDays,previousStopIds:[...previousPlaces],diversitySeed:Math.trunc(Math.random()*0x100000000)};
       planningOptions.themeScores=await rankForMeeting(candidates,planningOptions,request.signal);
       if(!currentContext(ctx,ticket))return;
       let nextCourses=model.createCourses(candidates,planningOptions);
@@ -616,11 +621,8 @@
           nextCourses=model.createCourses(candidates,planningOptions);
         }
       }
-      if (reroll) {
-        nextCourses=nextCourses.filter(course=>{
-          const places=coursePlaceIds(course);
-          return places.size>0&&previousPlaces.every(previous=>[...places].some(id=>!previous.has(id)));
-        });
+      if (previousPlaces.size) {
+        nextCourses=nextCourses.filter(course=>[...coursePlaceIds(course)].some(id=>!previousPlaces.has(id)));
         if (!nextCourses.length) throw Error('같은 조건에서 새로 추천할 코스를 찾지 못했어요. 동네나 이동 범위를 넓혀 다시 만들어 보세요.');
       }
       for(const course of nextCourses){
@@ -629,6 +631,9 @@
       }
       if (memberWarning) nextCourses.forEach(course=>course.warnings.push(memberWarning));
       coursePlaces = candidates;courseOptions=planningOptions;
+      shownConditions=conditions;
+      shownPlaces=new Set(previousPlaces);
+      for (const course of nextCourses) for (const id of coursePlaceIds(course)) shownPlaces.add(id);
       courses=nextCourses; chosen=Math.max(0,courses.findIndex(course=>course.theme===options.theme));activeDay=0;outdated=false;
       busy=false;lastError='';paintPlanner(true);
       page.querySelector('#dooriDateResults')?.scrollIntoView({behavior:'smooth',block:'start'});
@@ -762,13 +767,22 @@
   }
   function applyReplacement(replacement,place=null,closeSheet=false) {
     if(!replacementCurrent(replacement)){toast('코스가 바뀌었어요. 바꿀 장소를 다시 골라 주세요.');return false;}
-    const result=model.replaceStop(coursePlaces,replacement.course,{dayIndex:replacement.dayIndex,stopIndex:replacement.stopIndex,options:courseOptions||options,...(place?{replacement:place}:{})});
+    const history=replacementHistory.get(replacement.course)||new Map();
+    const slot=replacement.dayIndex+':'+replacement.stopIndex;
+    const seen=history.get(slot)||new Set();
+    const result=model.replaceStop(coursePlaces,replacement.course,{dayIndex:replacement.dayIndex,stopIndex:replacement.stopIndex,options:courseOptions||options,
+      excludeReplacementIds:[...seen],...(place?{replacement:place}:{})});
     if(!result.changed){toast(result.reason||'이 동선에 맞는 다른 장소가 아직 없어요.');return false;}
     if(closeSheet)close();
     const originalTop=page.querySelector('#dc-stop-'+activeDay+'-'+replacement.stopIndex)?.getBoundingClientRect().top;
     if(replacement.stop.id===options.requiredPlaceId) {
       clearGuideRequest(false);page.querySelector('#dooriDateGuideSelection')?.remove();
     }
+    const nextStop=result.course.days[replacement.dayIndex].stops[replacement.stopIndex];
+    seen.add(replacement.stop.id);
+    history.set(slot,seen);
+    replacementHistory.set(result.course,history);
+    if (nextStop.kind!=='stay') shownPlaces.add(nextStop.id);
     courses[chosen]=result.course;savedMessage='';refreshChangedStop(replacement.stopIndex,originalTop);
     toast('이 장소만 바꿨어요.');return true;
   }
