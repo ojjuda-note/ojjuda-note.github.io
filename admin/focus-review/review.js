@@ -8,11 +8,13 @@
   };
   const scenes = {face:'얼굴', body:'체형', mixed:'얼굴·체형'};
   const dates = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
-  let client, chosen, epoch = 0, member = null, busy = false;
+  let client, chosen, epoch = 0, member = null, busy = false, readable = false;
   const say = value => { el('status').textContent = value; };
   function clearPhoto() {
     ++epoch;
     chosen = null;
+    readable = false;
+    el('approve').disabled = true;
     el('comparison').hidden = true;
     el('before').removeAttribute('src');
     el('after').removeAttribute('src');
@@ -20,7 +22,8 @@
   }
   function lock(value) {
     busy = value;
-    for (const id of ['queue','refresh','approve','reject']) el(id).disabled = value;
+    for (const id of ['queue','refresh','reject']) el(id).disabled = value;
+    el('approve').disabled = value || !readable;
   }
   function showError(text) { say(text); el('retry').hidden = false; }
   async function rpc(method,args = {}) {
@@ -44,9 +47,19 @@
       }
       el('before').src = 'data:image/jpeg;base64,'+item.before;
       el('after').src = 'data:image/jpeg;base64,'+item.photo;
-      await Promise.all([el('before').decode(),el('after').decode()]);
+      try {
+        await Promise.all([el('before').decode(),el('after').decode()]);
+      } catch {
+        if (version !== epoch) return;
+        chosen = id;
+        el('comparison').hidden = false;
+        showError('비교 사진을 표시할 수 없어요. 새로고침하거나 이 요청을 반려해 주세요.');
+        return;
+      }
       if (version !== epoch) return;
       chosen = id;
+      readable = true;
+      el('approve').disabled = busy;
       el('comparison').hidden = false;
       say((note ? note+' ' : '')+'두 사진과 변경한 항목을 확인해 주세요.');
     } catch {
@@ -89,7 +102,7 @@
     }
   }
   async function decide(action) {
-    if (busy || !chosen) return;
+    if (busy || !chosen || (action==='approve' && !readable)) return;
     const id = chosen, version = epoch;
     lock(true);
     try {
