@@ -1,75 +1,13 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111411"><meta name="description" content="오쭈다 포커스에서 사진을 열고 색감과 구도를 다듬어 사본으로 저장하세요.">
-<link rel="canonical" href="https://ojjuda.kr/focus/"><link rel="icon" href="/features/lifetime/focus.webp">
-<link rel="preload" href="/assets/game-media/photo-16-preview-17d1fe7b8701.jpg" as="image">
-<link rel="stylesheet" href="/features/focus/studio.css?v=20261206-2"><title>포커스 · 오쭈다</title>
-</head><body>
-<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="i-back" viewBox="0 0 24 24"><path d='m14 6-6 6 6 6'/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx='5' cy='12' r='1'/><circle cx='12' cy='12' r='1'/><circle cx='19' cy='12' r='1'/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d='M12 5v14M5 12h14'/></symbol><symbol id="i-photo" viewBox="0 0 24 24"><rect x='3' y='4' width='18' height='16' rx='3'/><circle cx='9' cy='9' r='1.5'/><path d='m4 17 5-5 4 3 3-4 5 5'/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d='M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3'/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d='m9 4-6 6 6 5M4 10h10a6 6 0 0 1 0 12'/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d='m15 4 6 6-6 5m5-5H10a6 6 0 0 0 0 12'/></symbol><symbol id="i-split" viewBox="0 0 24 24"><rect x='3' y='4' width='18' height='16' rx='3'/><path d='M12 3v18m-6-5 3-3m-3-2 3-3'/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d='M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4'/></symbol><symbol id="i-leftRight" viewBox="0 0 24 24"><path d='m8 8-4 4 4 4m8-8 4 4-4 4'/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d='m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z'/></symbol><symbol id="i-adjust" viewBox="0 0 24 24"><path d='M4 7h6m4 0h6M4 17h9m4 0h3'/><circle cx='12' cy='7' r='2'/><circle cx='15' cy='17' r='2'/></symbol><symbol id="i-crop" viewBox="0 0 24 24"><path d='M6 3v12a3 3 0 0 0 3 3h12M3 6h12a3 3 0 0 1 3 3v12'/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d='M5 12h14m-6-6 6 6-6 6'/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d='M3 7h4l2-3h6l2 3h4v13H3Z'/><circle cx='12' cy='13' r='4'/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d='m5 12 4 4L19 6'/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d='M12 14V3m-4 4 4-4 4 4M7 10H4v11h16V10h-3'/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d='M4 10a8 8 0 1 1 .6 6M4 4v6h6'/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x='7' y='2' width='10' height='20' rx='2'/><path d='M11 18h2'/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d='m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5'/></symbol></svg>
-<header class="top"><div class="bar">
-<a class="back iconKey" aria-label="잡동사니 창고로" href="/storeroom/"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-back"/></svg></a>
-<div class="brand" aria-label="오쭈다 포커스"><img src="/features/lifetime/focus.webp" width="32" height="32" alt=""><b>Focus</b></div>
-<div class="topEnd"><a class="native" id="native" hidden href="https://play.google.com/store/apps/details?id=kr.framenote.camera.studio"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-phone"/></svg> 앱으로 열기</a>
-<details class="more"><summary class="iconKey" aria-label="포커스 메뉴"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-more"/></svg></summary><div class="menu">
-<a href="https://play.google.com/store/apps/details?id=kr.framenote.camera.studio">Google Play에서 설치</a>
-<a href="https://play.google.com/apps/testing/kr.framenote.camera.studio">Android 테스트 참여</a>
-<a href="/features/focus/privacy.html">개인정보 처리방침</a><a href="/features/focus/model-notices.txt">오픈소스 라이선스</a></div></details></div>
-</div></header>
-<main id="local"><div id="studioView"><div class="heading"><div><h1>사진 편집</h1></div>
-<div class="actions"><button id="open" class="open"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-plus"/></svg> 사진 열기</button><button id="save" class="save" disabled><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-save"/></svg> 저장</button></div></div>
-<div class="workspace">
-<section class="viewer" aria-label="편집할 사진">
-<div class="stage" id="stage" data-fit="cover">
-<img id="poster" src="/assets/game-media/photo-16-preview-17d1fe7b8701.jpg" alt="바닷가 창가의 인물 예시 사진" fetchpriority="high">
-<canvas id="preview" hidden aria-label="현재 편집 결과"></canvas>
-<div class="stageTop"><span id="sourceTag">예시 사진</span><button class="glass" id="fit" title="전체 사진 보기" aria-label="전체 사진 보기" aria-pressed="false"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-fit"/></svg></button></div>
-<div id="divider" hidden><small class="originalLabel">원본</small><small class="editLabel">편집본</small><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-leftRight"/></svg></span><input id="wipe" type="range" min="0" max="100" value="50" aria-label="전후 비교 위치"></div>
-<div class="stageBottom"><span class="photoTitle" id="photoTitle">바닷가의 오후</span><button type="button" class="compare" id="compare" aria-pressed="false"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-split"/></svg> 전후 비교</button></div>
-</div>
-<div class="filmstrip"><div class="thumbs" id="library" aria-label="작업할 사진 선택"></div>
-<div class="navtools"><button id="undo" class="iconKey" aria-label="되돌리기" title="되돌리기" disabled><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-undo"/></svg></button><button id="redo" class="iconKey" aria-label="다시하기" title="다시하기" disabled><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-redo"/></svg></button></div></div>
-</section>
-<section class="inspector" aria-label="편집 도구">
-<div class="tabs" role="tablist" aria-label="편집 항목">
-<button role="tab" id="styles-tab" aria-selected="true" aria-controls="styles"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-layers"/></svg> 스타일</button>
-<button role="tab" id="adjust-tab" aria-selected="false" aria-controls="adjust" tabindex="-1"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-adjust"/></svg> 조정</button>
-<button role="tab" id="crop-tab" aria-selected="false" aria-controls="crop" tabindex="-1"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-crop"/></svg> 자르기</button><button role="tab" id="erase-tab" aria-selected="false" aria-controls="erase" tabindex="-1"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-spark"/></svg> AI 지우개</button></div>
-<div class="panel" id="styles" role="tabpanel" aria-labelledby="styles-tab">
-<div class="panelHead"><h2>스타일</h2><span id="styleName">감성 필름</span></div>
-<div id="presets" class="presets" aria-label="스타일 선택"></div>
-<div id="intensity"></div>
-<details id="colorCopy" class="colorCopy"><summary><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-photo"/></svg> <span>다른 사진의 색감 가져오기</span><span class="twirl">⌄</span></summary><div class="refPane"><button id="reference" class="plain">참고 사진 선택</button><button id="clearRef" class="plain" hidden>해제</button><span id="refName"></span></div></details>
-</div>
-<div class="panel" id="adjust" role="tabpanel" aria-labelledby="adjust-tab" hidden>
-<div class="panelHead"><h2>빛과 색</h2><button class="plain" id="resetAdjust"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-reset"/></svg> 초기화</button></div><div id="adjustments"></div></div>
-<div class="panel" id="crop" role="tabpanel" aria-labelledby="crop-tab" hidden>
-<div class="panelHead"><h2>사진 비율</h2></div><div class="ratios" id="ratios"></div><div id="framing"></div></div>
-<div class="panel" id="erase" role="tabpanel" aria-labelledby="erase-tab" hidden>
-<div class="panelHead"><h2>AI 지우개</h2></div>
-<p class="brushHelp">지울 사람이나 물건, 그림자를 사진 위에 칠하세요.</p><div id="brushSettings"></div>
-<div class="repairActions"><button id="unpaint" class="plain" disabled>붓질 되돌리기</button><button id="repair" class="save" disabled>선택 영역 복원</button></div>
-<p id="repairInfo" role="status">처음 사용할 때 편집 모델을 기기에 내려받습니다.</p></div>
-</section></div>
-<div class="foot"><span id="sizeInfo"></span><span>기기 내 편집 · 원본 유지</span></div>
-</div>
-<section id="albumView" hidden>
-<div class="heading"><h1 id="albumTitle">갤러리</h1><button id="importGallery" class="open">사진 불러오기</button></div>
-<div class="albumFilters" id="albumFilters"><button data-filter="all" aria-pressed="true">전체</button><button data-filter="favorites" aria-pressed="false">즐겨찾기</button></div>
-<div id="albumGrid" class="albumGrid"></div>
-</section>
-<p role="status" id="status"></p>
-<nav id="sections" aria-label="포커스 하단 메뉴">
-<button id="capture"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg>촬영</button>
-<button data-section="gallery"><svg class="icon" aria-hidden="true"><use href="#i-photo"/></svg>갤러리</button>
-<button data-section="studio" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-adjust"/></svg>AI 편집</button>
-<button data-section="works"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>내 작업</button>
-</nav>
-<input type="file" id="captureFile" accept="image/*" capture="environment" hidden>
-<dialog id="export"><div class="dialogHead"><h2>편집본 저장</h2><button id="closeExport" class="iconKey" aria-label="닫기">×</button></div>
-<div class="exportPhoto"><img id="exportImage" alt="저장할 편집본"></div><p id="exportInfo"></p>
-<button class="save wide" id="download"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-save"/></svg> 사진 저장</button><button class="open wide" id="share" hidden><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-share"/></svg> 공유</button><p id="exportStatus" role="status"></p></dialog>
-<input type="file" id="files" accept="image/*" multiple hidden><input type="file" id="refFile" accept="image/*" hidden>
-<noscript>사진을 편집하려면 브라우저에서 자바스크립트를 켜 주세요. <a href="https://play.google.com/store/apps/details?id=kr.framenote.camera.studio">포커스 앱 설치</a></noscript>
-</main><script src="/features/focus/entry.js?v=20261206-2" defer></script><script type="module" src="/features/focus/studio.mjs?v=20261206-2"></script></body></html>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://play.google.com/store/apps/details?id=kr.framenote.camera.studio">
+  <title>오쭈다 포커스 앱</title>
+  <script>location.replace("https://play.google.com/store/apps/details?id=kr.framenote.camera.studio");</script>
+  <meta http-equiv="refresh" content="0;url=https://play.google.com/store/apps/details?id=kr.framenote.camera.studio">
+</head>
+<body><a href="https://play.google.com/store/apps/details?id=kr.framenote.camera.studio">Google Play에서 포커스 열기</a></body>
+</html>
