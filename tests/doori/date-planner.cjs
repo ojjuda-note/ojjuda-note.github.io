@@ -262,6 +262,31 @@ function assertRouteLinks(h, mode, day) {
 
 const cases = [];
 function test(name, run) { cases.push({name, run}); }
+test('each manners topic has a distinct scene and a failed image can be retried independently', async () => {
+  const h = await harness();
+  try {
+    const scenes = Array.from(h.w.document.querySelectorAll('#dateManners details figure'));
+    const images = scenes.map(scene => scene.querySelector('img'));
+    assert.equal(new Set(images.map(image => image.src)).size, scenes.length);
+    assert(images.every(image => image.alt.trim() && image.width > 0 && image.height > 0));
+    const scene = scenes[0], image = images[0], caption = scene.querySelector('figcaption').textContent;
+    image.dispatchEvent(new h.w.Event('error'));
+    const retry = scene.querySelector('button');
+    assert.equal(scene.querySelector('.dc-manners-image-description').textContent, image.alt);
+    assert.equal(image.hidden, true);
+    retry.click();
+    assert(new URL(image.src).searchParams.has('retry'));
+    image.dispatchEvent(new h.w.Event('error'));
+    assert.equal(scene.querySelectorAll('button').length, 1);
+    retry.click();
+    image.dispatchEvent(new h.w.Event('load'));
+    assert.equal(image.hidden, false);
+    assert.equal(scene.querySelector('button'), null);
+    assert.equal(scene.querySelector('figcaption').textContent, caption);
+    assert(images.every(other => !other.hidden));
+    h.assertNoErrors();
+  } finally { h.close(); }
+});
 test('clicking a planner condition preserves the form and reading position', async () => {
   const h=await harness();
   try {
