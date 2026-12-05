@@ -140,6 +140,8 @@
     if (previous) previous.destroy();
     let disposed = false, map = null, tiles = null, observer = null, frame = null, notice = null;
     let tileErrors = 0, data = normalize(options);
+    let viewportMoved = false, fittingArrivals = false;
+    const framedPeople = new Set();
     const markers = new Map(), circles = new Map(), lines = new Map();
     function valid() { return !disposed && element.isConnected && mounts.get(element) === controller; }
     function message(value) {
@@ -203,6 +205,7 @@
       tiles.on('tileerror', function () { tileErrors++; refreshMessage(); });
       tiles.on('tileload', function () { if (tileErrors) { tileErrors = 0; refreshMessage(); } });
       tiles.addTo(map); map.setView(KOREA, 7);
+      map.on('movestart', function () { if (!fittingArrivals) viewportMoved = true; });
       if (typeof root.ResizeObserver === 'function') { observer = new root.ResizeObserver(resize); observer.observe(element); }
       root.addEventListener('resize', resize);
     } catch (error) { destroy(); throw new Error('지도를 열지 못했어요. 잠시 후 다시 열어 주세요.'); }
@@ -289,7 +292,13 @@
       });
       removeMissing(markers, keepMarkers); removeMissing(circles, keepCircles); removeMissing(lines, keepLines);
       refreshMessage(); resize();
-      // Ordinary updates never reset the user's pan, zoom or selected viewport.
+      const located = data.people.filter(person => person.current || data.mode === 'today' && person.sections.length);
+      if (!located.length) framedPeople.clear();
+      if (!viewportMoved && located.some(person => !framedPeople.has(person.id))) {
+        fittingArrivals = true;
+        try { fit(); } finally { fittingArrivals = false; }
+        located.forEach(person => framedPeople.add(person.id));
+      }
     }
     function visiblePoints(person) {
       const points = person.current ? [[person.current.lat, person.current.lng]] : [];
@@ -316,7 +325,7 @@
       if (entry) entry.layer.openPopup();
     }
     Object.assign(controller, {update: update, fit: fit, focus: focus});
-    update(options); fit();
+    update(options);
     return controller;
   }
   root.dooriLocationMap = Object.freeze({mount: mount});

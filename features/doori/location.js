@@ -145,7 +145,8 @@ function dooriUpdateLocationPage() {
     dooriStartingLocation ? '위치 공유를 켜고 있어요…' :
     data.background_mine ? '앱에서 백그라운드 공유 중 · 10분 간격' :
     data.mine && data.theirs && dooriLocationShared() ? '서로 위치 공유 중 · 10분마다 갱신' :
-    data.mine ? '내 공유 켜짐 · 상대의 공유를 기다리고 있어요.' : '위치 공유 꺼짐';
+    data.mine ? '내 공유 켜짐 · 상대의 공유를 기다리고 있어요.' :
+    data.theirs ? '상대가 공유를 켰어요. 내 위치 공유도 켜면 서로 볼 수 있어요.' : '위치 공유 꺼짐';
   set('#dooriLocationStatus',status);
   root.querySelector('#dooriLocationShare').hidden = !!(data.mine || dooriStartingLocation);
   root.querySelector('#dooriLocationShare').disabled = !!dooriStartingLocation;
@@ -164,7 +165,8 @@ function dooriUpdateLocationPage() {
     button.setAttribute('aria-label',person.name+' 위치로 지도 이동');
     set('[data-location-update="'+index+'"]',person.current ?
       '마지막 갱신 '+dooriLocationTime(person.current.updated)+' · 정확도 약 '+Math.round(person.current.accuracy)+'m' :
-      data.mine && data.theirs ? '다음 위치 갱신을 기다리고 있어요.' : '두 사람 모두 공유를 켜면 보여요.');
+      dooriLocationShared() ? (index === 1 ? '상대 기기에서 새 위치를 보내면 표시돼요.' : '내 위치를 확인하고 있어요. 휴대폰의 정확한 위치 권한을 확인해 주세요.') :
+      '두 사람 모두 공유를 켜면 보여요.');
     const trail = person.trail;
     set('[data-location-trail="'+index+'"]',dooriLocationMode !== 'today' ? '' :
       trail.length ? '오늘 '+trail.length+'개 지점 · '+dooriLocationTime(trail[0].updated)+'–'+dooriLocationTime(trail[trail.length-1].updated) : '오늘 기록된 지점 없음');
