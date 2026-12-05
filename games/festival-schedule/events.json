@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-03",
+  "updatedAt": "2026-12-06",
   "events": [
     {
       "id": "gongju-gunbam-2026",
@@ -13913,7 +13913,7 @@
       ]
     },
     {
-      "sourceCheckedAt": "2026-11-08",
+      "sourceCheckedAt": "2026-12-06",
       "status": "scheduled",
       "geoApprox": true,
       "lat": 35.1691,
@@ -13932,7 +13932,7 @@
       "summary": "부산광역시·KNN·대한육상연맹이 주최하는 부산 교량을 달리는 마라톤으로 풀코스(42.195km)와 로드레이스(10km)를 운영합니다.",
       "scheduleNote": "12/6(일) 개최 / 집결장소 벡스코 제1전시장 / 출발 시각·코스별 세부 운영은 주최 측 안내 확인",
       "priceNote": "선수 참가비는 대회 공식 참가요강 확인 / 일반 관람료는 별도 공식 안내 확인",
-      "accessNote": "선착순 참가 접수와 추가접수 공지 별도 확인. 주최 측 안내의 12,000명은 선수 참가정원이며 관람객 수가 아닙니다.",
+      "accessNote": "12월 6일 05:00~13:30 구간별 순차 교통 통제가 있어요. 구간별 우회로는 부산시 공지를 확인해 주세요. 참가 정원은 관람객 수와 별개예요.",
       "sourceUrl": "https://busanmarathon.com/",
       "sourceName": "부산브릿지마라톤 공식 대회 홈페이지",
       "tags": [
@@ -13940,6 +13940,9 @@
         "로드레이스",
         "스포츠",
         "부산"
+      ],
+      "verificationSources": [
+        "https://www.busan.go.kr/nbnews/1766353"
       ]
     },
     {
@@ -26130,16 +26133,19 @@
       "geoApprox": false,
       "locationStatus": "unmapped",
       "summary": "한국춤 공연과 체험·전시를 만나는 축제.",
-      "scheduleNote": "프로그램별 운영시간 확인",
+      "scheduleNote": "12월 7일 14시 대학생 전통춤, 19시 개막공연. 8일 17시 창작춤 공연. 천우각 광장 체험은 이틀 모두 11시~17시 30분이에요.",
       "priceNote": "무료",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceUrl": "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cntntsNm=%EC%84%9C%EC%9A%B8%ED%95%9C%EA%B5%AD%EC%B6%A4%ED%8E%98%EC%8A%A4%ED%8B%B0%EB%B2%8C&fstvlCntntsId=688a3c80-7d7b-44f0-94f9-bc35d8da095c",
-      "sourceCheckedAt": "2026-12-02",
+      "sourceCheckedAt": "2026-12-06",
       "status": "scheduled",
       "tags": [
         "전통춤",
         "공연",
         "축제"
+      ],
+      "verificationSources": [
+        "https://news.seoul.go.kr/culture/archives/535460"
       ]
     },
     {
@@ -26957,6 +26963,36 @@
       "tags": [
         "인라인",
         "롤러"
+      ]
+    },
+    {
+      "id": "seoul-separated-families-webtoon-exhibit-202612",
+      "title": "이산가족, 우리 가족이자 이웃입니다 · 웹툰 전시",
+      "category": "expo",
+      "section": "performance",
+      "start": "2026-12-07",
+      "end": "2026-12-30",
+      "region": "서울",
+      "city": "중구",
+      "venue": "서울특별시청 신청사 1층 로비",
+      "address": "서울특별시 중구 세종대로 110",
+      "lat": 37.5666263,
+      "lng": 126.9783924,
+      "geoApprox": true,
+      "summary": "이산가족의 실제 사연을 이숨 작가가 그린 웹툰으로 만나요.",
+      "scheduleNote": "12월 7일부터 30일까지. 일별 관람시간은 공식 안내를 확인해 주세요.",
+      "priceNote": "무료",
+      "sourceName": "서울특별시 행정국 대외협력과",
+      "sourceUrl": "https://news.seoul.go.kr/gov/archives/582230",
+      "verificationSources": [
+        "https://www.seoul.go.kr/seoul/map.do"
+      ],
+      "sourceCheckedAt": "2026-12-06",
+      "status": "scheduled",
+      "tags": [
+        "웹툰",
+        "전시",
+        "이산가족"
       ]
     }
   ]
