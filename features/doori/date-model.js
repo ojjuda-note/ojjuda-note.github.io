@@ -377,7 +377,7 @@
     if (place.kind==='event'&&/광장|마당|운동장|일원|야외무대|주차장|해수욕장|공원|앞마당/.test(place.venue||'')) return false;
     if (place.kind==='walk') return false;
     if (place.kind==='food'||place.kind==='cafe') return !/푸드트럭|포장마차|야시장|피크닉/.test(label);
-    return /박물관|미술관|전시관|전시실|실내|공연장|극장|콘서트홀|수족관|아쿠아리움/.test(label);
+    return /박물관|미술관|과학관|전시관|전시실|실내|공연장|극장|콘서트홀|수족관|아쿠아리움/.test(label);
   }
   function themeVisit(place,id,at) {
     return !!id&&themes.matches(place,id)&&(id!=='night'||at>=1020);
@@ -565,6 +565,11 @@
   }
   function usedPlace(place,used) { return identityKeys(place).some(key=>used.has(key)); }
   function activityDuration(place) {
+    if (['unique','drive'].includes(place.kind)) {
+      const name = place.name || '';
+      if (/과학관|과학박물관/.test(name)) return Math.max(150, place.suggestedStayMinutes || 0);
+      if (/아쿠아리움|수족관/.test(name)) return Math.max(120, place.suggestedStayMinutes || 0);
+    }
     if (themes.matchActivity(place,'hiking')) return Math.max(60,place.walkMinutes||0,place.suggestedStayMinutes||0);
     if (['fishing','skiing','sledding','waterpark','skating','bowling','arcade'].some(id=>themes.matchActivity(place,id)))
       return Math.max(30,place.suggestedStayMinutes||90);
