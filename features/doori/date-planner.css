@@ -315,6 +315,8 @@ html:has(#dateManners[open]) { overflow:hidden; }
 .dc-manners-scene { margin:0 0 18px; overflow:hidden; border:1px solid var(--line); border-radius:10px; background:var(--rose-wash); }
 .dc-manners-scene img { display:block; width:100%; height:auto; }
 .dc-manners-scene figcaption { padding:10px 14px 12px; font-size:15px; line-height:1.65; word-break:keep-all; overflow-wrap:anywhere; }
+.dc-manners-source { margin:16px 0 0; font-size:13px; line-height:1.65; color:var(--muted); }
+.dc-manners-source a { color:var(--rose-deep); text-decoration:underline; text-underline-offset:2px; }
 .dc-manners-list details[open] { padding-bottom:18px; }
 #dateManners :focus-visible, #dateMannersOpen:focus-visible { outline:2px solid var(--focus); outline-offset:-2px; }
 @media (max-width:600px) {
