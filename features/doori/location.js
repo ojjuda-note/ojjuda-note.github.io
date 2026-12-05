@@ -147,11 +147,14 @@ function dooriUpdateLocationPage() {
     data.mine && data.theirs && dooriLocationShared() ? '서로 위치 공유 중 · 10분마다 갱신' :
     data.mine ? '내 공유 켜짐 · 상대의 공유를 기다리고 있어요.' :
     data.theirs ? '상대가 공유를 켰어요. 내 위치 공유도 켜면 서로 볼 수 있어요.' : '위치 공유 꺼짐';
+  const appAvailable = typeof dooriCanOpenLocationApp === 'function' && dooriCanOpenLocationApp();
+  const preferApp = appAvailable && !dooriLocationAppFallback;
   set('#dooriLocationStatus',status);
   root.querySelector('#dooriLocationShare').hidden = !!(data.mine || dooriStartingLocation);
   root.querySelector('#dooriLocationShare').disabled = !!dooriStartingLocation;
   root.querySelector('#dooriLocationStop').hidden = !(data.mine || dooriStartingLocation);
-  root.querySelector('#dooriLocationBackgroundStart').hidden = !Object.hasOwn(data,'background_mine');
+  root.querySelector('#dooriLocationBackgroundStart').hidden = !appAvailable || data.background_mine || (!data.mine && preferApp);
+  root.querySelector('#dooriLocationWebShare').hidden = !preferApp || !!data.mine;
   root.querySelector('#dooriLocationClear').disabled = dooriLocationClearPending;
   root.querySelector('#dooriLocationClear').textContent = dooriLocationClearPending ? '지우는 중…' : '내 오늘 동선 지우기';
   root.querySelectorAll('[data-location-mode]').forEach(button => {
@@ -181,8 +184,13 @@ function dooriUpdateLocationPage() {
       people.some(person => person.trail.length) ? '10분마다 측정한 지점을 이은 선이에요. 지점 사이의 실제 이동 경로와는 다를 수 있어요.' : '새 위치가 기록되면 오늘 동선이 여기에 나타나요.');
   set('#dooriLocationTodayStatus',todayStatus);
   root.querySelector('#dooriLocationTodayStatus').hidden = dooriLocationMode !== 'today';
-  set('#dooriLocationNext',data.background_mine ? '화면을 꺼도 앱에서 수집해요. 휴대폰의 공유 알림에서도 끌 수 있어요.' : dooriLease && dooriNextLocationAt ? '다음 위치 확인 '+dooriLocationTime(dooriNextLocationAt/1000) : '공유를 켜면 지금 한 번, 이후 10분마다 확인해요.');
-  set('#dooriLocationBackground',data.background_mine ? '백그라운드 공유는 오늘 자정에 끝나요. 절전 상태나 위치 신호에 따라 갱신이 늦어질 수 있어요.' : '웹에서는 화면을 닫거나 다른 앱으로 이동하면 공유가 멈춰요. 화면이 꺼져도 수집하려면 백그라운드 위치 기능이 있는 아지트 안드로이드 앱 업데이트가 필요해요.');
+  set('#dooriLocationNext',data.background_mine ? '한국 시간 자정에 끝나요. 앱 알림에서도 끌 수 있어요.' :
+    dooriLease && dooriNextLocationAt ? '다음 위치 확인 '+dooriLocationTime(dooriNextLocationAt/1000) : '공유 중에는 약 10분마다 위치를 확인해요.');
+  const partner = remote.pair.partner.name || '상대방';
+  set('#dooriLocationBackground',data.background_mine ? '화면을 꺼도 오늘 자정까지 공유해요.' :
+    data.mine ? '이 화면을 벗어나면 내 위치 공유가 멈춰요.' :
+    preferApp ? partner+'님과 위치·오늘 동선을 공유해요. 앱에서 시작하면 화면을 꺼도 자정까지 이어져요.' :
+    (appAvailable && dooriLocationAppFallback ? '앱이 열리지 않았어요. ' : '')+partner+'님과 이 화면을 보는 동안만 위치·오늘 동선을 공유해요.');
   dooriLocationMapController?.update({people,mode:dooriLocationMode});
   clearTimeout(dooriLocationExpiryTimer);
   const expiration = Math.min(Number(data.shared_until) || Infinity,Date.parse(dooriLocationDay()+'T15:00:00Z')/1000);
@@ -200,17 +208,23 @@ function dooriRenderLocationPage() {
   if (!$('#dooriLocationPage')) {
     page.innerHTML = '<section class="doori-location-page" id="dooriLocationPage">'+
       '<div class="doori-location-heading"><div><p class="doori-location-eyebrow">둘이 함께 보는 지도</p><h2>위치와 오늘 동선</h2></div><span class="doori-location-cadence">10분 간격</span></div>'+
+      '<div class="doori-location-controls"><p id="dooriLocationStatus" class="doori-location-status" role="status"></p>'+
+      '<button class="pink" type="button" id="dooriLocationShare">위치 공유</button><button class="secondary" type="button" id="dooriLocationStop" hidden>공유 끄기</button>'+
+      '<p id="dooriLocationBackground" class="small"></p></div>'+
       '<div class="tabs doori-location-tabs" role="tablist" aria-label="지도 보기 방식"><button class="tab on" type="button" role="tab" aria-selected="true" aria-controls="dooriLocationMap" data-location-mode="live">최근 위치</button><button class="tab" type="button" role="tab" aria-selected="false" aria-controls="dooriLocationMap" data-location-mode="today">오늘 동선</button></div>'+
-      '<p id="dooriLocationStatus" class="doori-location-status" role="status"></p>'+
       '<div id="dooriLocationMap" role="region" aria-label="두 사람의 위치와 오늘 동선 지도" tabindex="0"></div>'+
       '<div class="doori-location-map-tools"><button class="secondary" type="button" id="dooriLocationFit">둘 다 보기</button><button class="secondary" type="button" id="dooriLocationRefresh">지도 새로고침</button></div>'+
       '<p id="dooriLocationTodayStatus" class="doori-location-note" hidden></p>'+
       '<div class="doori-location-people">'+[0,1].map(index=>'<button class="doori-location-person" type="button" data-location-person="'+index+'"><span class="doori-location-dot '+(index?'partner':'')+'" aria-hidden="true"></span><span><strong data-location-name="'+index+'"></strong><small data-location-update="'+index+'"></small><small data-location-trail="'+index+'"></small></span></button>').join('')+'</div>'+
       '<p id="dooriLocationDistance" class="doori-location-distance"></p>'+
-      '<section class="paper doori-location-sharing"><h3>내 위치·동선 공유</h3><p id="dooriLocationNext" class="small"></p><div class="doori-location-actions"><button class="pink" type="button" id="dooriLocationShare">위치·오늘 동선 공유 켜기</button><button class="secondary" type="button" id="dooriLocationStop" hidden>공유 끄기</button><button class="secondary" type="button" id="dooriLocationBackgroundStart">앱에서 백그라운드 공유</button><button class="secondary" type="button" id="dooriLocationClear">내 오늘 동선 지우기</button></div>'+ 
-      '<p class="privacy">이 공간의 두 사람에게만 보여요. 오늘 동선은 한국 시간 자정이 지나면 삭제돼요. 공유를 끄면 서로의 위치와 동선이 숨겨져요.</p>'+ 
-      '<p class="doori-location-background" id="dooriLocationBackground">웹에서는 화면을 닫거나 다른 앱으로 이동하면 공유가 멈춰요. 화면이 꺼져도 수집하려면 백그라운드 위치 기능이 있는 앱 업데이트가 필요해요.</p></section></section>';
-    $('#dooriLocationShare').onclick = () => void startShare();
+      '<details class="paper doori-location-sharing"><summary>공유 설정</summary><p id="dooriLocationNext" class="small"></p>'+
+      '<div class="doori-location-actions"><button class="secondary" type="button" id="dooriLocationWebShare" hidden>이 화면에서만 공유</button><button class="secondary" type="button" id="dooriLocationBackgroundStart" hidden>앱에서 화면을 꺼도 공유</button><button class="secondary" type="button" id="dooriLocationClear">내 오늘 동선 지우기</button></div>'+
+      '<p class="privacy">두 사람 모두 켜야 서로 볼 수 있어요. 오늘 동선은 한국 시간 자정에 지워져요.</p></details></section>';
+    $('#dooriLocationShare').onclick = () => {
+      if (typeof dooriCanOpenLocationApp === 'function' && dooriCanOpenLocationApp() && !dooriLocationAppFallback) void dooriStartBackgroundLocation();
+      else void startShare();
+    };
+    $('#dooriLocationWebShare').onclick = () => void startShare();
     $('#dooriLocationStop').onclick = () => void stopShare();
     $('#dooriLocationBackgroundStart').onclick = () => typeof dooriStartBackgroundLocation === 'function' && dooriStartBackgroundLocation();
     $('#dooriLocationClear').onclick = () => void dooriClearTodayLocation();
@@ -255,6 +269,6 @@ renderLocation = function() { return remote.pair && !remote.pair.archived_at ? d
 locView = function() { if (dooriLocationOpen()) dooriRenderLocationPage(); };
 names.location = '위치·동선';
 actions.locationHelp = function() {
-  openSheet('위치·오늘 동선 공유','<p>이 공간의 두 사람 모두 켜면 최근 위치를 지도에서 보고, 10분마다 측정한 지점을 이어 오늘 동선을 확인해요.</p><p>갱신 시각과 정확도를 함께 표시해요. 측정 사이에 지나간 길은 알 수 없어 동선과 실제 이동 경로가 다를 수 있어요.</p><p>공유는 언제든 끌 수 있고 내 오늘 동선도 지울 수 있어요. 한국 시간 자정이 지나면 이전 날 동선이 삭제돼요.</p><p>웹에서는 화면을 닫거나 다른 앱으로 이동하면 멈춰요. 백그라운드 수집은 지원 앱 업데이트가 필요해요.</p>');
+  openSheet('위치 공유 안내','<p>두 사람 모두 ‘위치 공유’를 켜면 서로의 최근 위치와 오늘 동선이 보여요.</p><p>안드로이드 앱에서 시작하면 화면을 꺼도 한국 시간 자정까지 공유해요. 웹에서는 이 화면을 보는 동안만 공유해요.</p>');
 };
 window.addEventListener('pagehide',dooriClearLocationView);

@@ -62,7 +62,7 @@ function fakeLeaflet(w){
 async function harness(options={}){
   const errors=[],requests=[],confirmations=[],deviceCalls=[],intervals=[],gates=new Map(),failures=new Map(),watchers=new Map(),fixes=[];
   const virtualConsole=new VirtualConsole();virtualConsole.on('jsdomError',error=>errors.push(error.message));
-  const dom=new JSDOM(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''),{url:'https://ojjuda.kr/doori/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole});
+  const dom=new JSDOM(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''),{url:options.url||'https://ojjuda.kr/doori/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole});
   const w=dom.window,context=dom.getInternalVMContext();let hidden=false,consent=true,actor=user,leaseSerial=0,version=0,clock=Date.now();
   class Clock extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
   Object.assign(w,{structuredClone,TextEncoder,AbortSignal,scrollTo(){},matchMedia:()=>({matches:false,addEventListener(){}}),
@@ -458,46 +458,61 @@ test('location updates and today refreshes do not refetch full room records or r
   }finally{h.close();}
 });
 
-test('opening background setup on desktop neither issues a handoff nor requests GPS',async()=>{
-  const h=await harness();
-  try{
-    await h.signed();await openLocation(h);assert.equal(h.$('#dooriLocationBackgroundStart').hidden,false);await click(h,'#dooriLocationBackgroundStart');
-    assert(h.$('#dooriBackgroundPrepare'));assert.equal(h.count('background:issue'),0);
-    await click(h,'#dooriBackgroundPrepare');
-    assert.equal(h.count('background:issue'),0);assert.equal(h.deviceCalls.length,0);assert.equal(h.count('location:location:on'),0);
-    assert.match(h.$('#dooriBackgroundMessage').textContent,/안드로이드/);h.assertNoErrors();
-  }finally{h.close();}
-});
+for(const options of [{},{android:true,backgroundSupported:false},{android:true,url:'https://ojjuda.kr/doori/?background=update'}]) {
+  test('the primary control uses foreground consent when an app handoff is unavailable '+JSON.stringify(options),async()=>{
+    const h=await harness(options);
+    try{
+      await h.signed();await openLocation(h);
+      assert.equal(h.count('background:issue'),0);assert.equal(h.deviceCalls.length,0);
+      assert.match(h.$('#dooriLocationBackground').textContent,/화면을 보는 동안/);
+      if(options.url)assert(!h.w.location.href.includes('background='));
+      else assert(h.$('#dooriLocationBackgroundStart').hidden);
+      h.consent(false);await click(h,'#dooriLocationShare');
+      assert.equal(h.confirmations.length,1);assert.equal(h.deviceCalls.length,0);assert.equal(h.count('background:issue'),0);
+      h.consent(true);await start(h);assert.equal(h.fixes.length,1);h.assertNoErrors();
+    }finally{h.close();}
+  });
+}
 
-test('a backend without background capability hides its app button and never issues a handoff or GPS request',async()=>{
-  const h=await harness({android:true,backgroundSupported:false});
-  try{
-    await h.signed();await openLocation(h);await showToday(h);
-    assert.equal(h.run('Object.hasOwn(remote.snap.location,"background_mine")'),false);
-    const button=h.$('#dooriLocationBackgroundStart');assert(button);assert.equal(button.hidden,true);
-    assert.equal(button.getClientRects().length,0);assert.equal(h.$('#dooriBackgroundPrepare'),null);
-    assert.equal(h.count('background:issue'),0);assert.equal(h.deviceCalls.length,0);assert.equal(h.count('location:location:on'),0);
-    h.assertNoErrors();
-  }finally{h.close();}
-});
+for(const active of [true,false]){
+  test('one Android share button offers the native confirmation, with a real link if activation expires '+active,async()=>{
+    const h=await harness({android:true});
+    try{
+      Object.defineProperty(h.w.navigator,'userActivation',{value:{isActive:active}});
+      let launches=0;
+      h.w.document.addEventListener('click',event=>{
+        if(event.target.id==='dooriBackgroundOpen'){event.preventDefault();launches++;}
+      });
+      await h.signed();await openLocation(h);
+      assert.equal(h.count('background:issue'),0);assert.equal(h.$('#dooriLocationBackgroundStart').hidden,true);
+      assert.match(h.$('#dooriLocationBackground').textContent,/상대A QA.*화면을 꺼도.*자정/);
+      h.hold('background:issue');
+      h.$('#dooriLocationShare').click();h.$('#dooriLocationShare').click();await settle();
+      assert.equal(h.count('background:issue'),1);h.release('background:issue');await settle();
+      assert.equal(h.requests.find(r=>r.key==='background:issue').payload.pair_id,rooms[0].id);
+      const link=h.$('#dooriBackgroundOpen');assert(link && !link.hidden);
+      assert.equal(link.getAttribute('href'),'intent://doori-location/share?code='+handoffCode+'#Intent;scheme=ojjuda;package=kr.ojjuda.agit;S.browser_fallback_url='+encodeURIComponent('https://ojjuda.kr/doori/?background=update')+';end');
+      assert(!/qa-access|qa-refresh|access_token|refresh_token/.test(link.href));
+      assert.equal(launches,active?1:0);
+      if(!active){link.click();assert.equal(launches,1);}
+      assert.equal(h.deviceCalls.length,0);assert.equal(h.count('location:location:on'),0);
+      const stored=Array.from({length:h.w.localStorage.length},(_,index)=>h.w.localStorage.getItem(h.w.localStorage.key(index))).join('');
+      assert(!stored.includes(handoffCode));h.hide();assert.equal(h.run('dooriBackgroundHandoff'),null);
+      h.show();assert.equal(h.$('#dooriBackgroundSetup'),null);h.assertNoErrors();
+    }finally{h.close();}
+  });
+}
 
-test('Android prepares a single short-lived intent only after consent without passing account tokens or starting GPS',async()=>{
+test('switching to foreground during the Android handoff requires web consent and cancels the pending launch',async()=>{
   const h=await harness({android:true});
   try{
-    await h.signed();await openLocation(h);await click(h,'#dooriLocationBackgroundStart');
-    assert.equal(h.count('background:issue'),0);assert.equal(h.$('#dooriBackgroundOpen'),null);
-    const before=h.w.location.href;h.hold('background:issue');
-    h.$('#dooriBackgroundPrepare').click();h.$('#dooriBackgroundPrepare').click();await settle();
-    assert.equal(h.count('background:issue'),1);h.release('background:issue');await settle();
-    assert.equal(h.requests.find(request=>request.key==='background:issue').payload.pair_id,rooms[0].id);
-    const link=h.$('#dooriBackgroundOpen');assert(link);
-    assert.equal(link.getAttribute('href'),'intent://doori-location/share?code='+handoffCode+'#Intent;scheme=ojjuda;package=kr.ojjuda.agit;S.browser_fallback_url='+encodeURIComponent('https://ojjuda.kr/doori/?background=update')+';end');
-    assert(!/qa-access|qa-refresh|access_token|refresh_token/.test(link.href));
-    assert.equal(h.w.location.href,before,'a separate user action must open the native app');
-    assert.equal(h.deviceCalls.length,0);assert.equal(h.count('location:location:on'),0);assert.equal(h.count('location:location:point'),0);
-    assert.equal(h.run('dooriBackgroundHandoff.expires'),h.now()/1000+90);
-    const stored=Array.from({length:h.w.localStorage.length},(_,index)=>h.w.localStorage.getItem(h.w.localStorage.key(index))).join('');
-    assert(!stored.includes(handoffCode));h.assertNoErrors();
+    await h.signed();await openLocation(h);h.hold('background:issue');
+    await click(h,'#dooriLocationShare');h.consent(false);await click(h,'#dooriBackgroundWeb');
+    h.release('background:issue');await settle();
+    assert.equal(h.$('#dooriBackgroundOpen'),null);assert.equal(h.fixes.length,0);assert.equal(h.confirmations.length,1);
+    h.consent(true);await click(h,'#dooriLocationWebShare');assert.equal(h.fixes.length,1);
+    assert.equal(h.$('#dooriLocationStop').hidden,false);assert.equal(h.$('#dooriLocationBackgroundStart').hidden,false);
+    await click(h,'#dooriLocationStop');assert.equal(h.$('#dooriLocationShare').hidden,false);h.assertNoErrors();
   }finally{h.close();}
 });
 
@@ -505,8 +520,8 @@ for(const boundary of ['room','close','account','hidden','logout']){
   test('a late background handoff cannot survive '+boundary+' context changes',async()=>{
     const h=await harness({android:true});
     try{
-      await h.signed();await openLocation(h);await click(h,'#dooriLocationBackgroundStart');
-      h.hold('background:issue');h.$('#dooriBackgroundPrepare').click();await settle();assert.equal(h.count('background:issue'),1);
+      await h.signed();await openLocation(h);
+      h.hold('background:issue');h.$('#dooriLocationShare').click();await settle();assert.equal(h.count('background:issue'),1);
       if(boundary==='room')await h.run('selectSpace('+JSON.stringify(rooms[1].id)+')');
       else if(boundary==='close')h.run('close()');
       else if(boundary==='account')await h.signed(null,other,'QA-OTHER-SESSION');
@@ -523,12 +538,11 @@ for(const boundary of ['room','close','account','hidden','logout']){
 test('an expired native handoff cannot be opened and can be prepared again with explicit consent',async()=>{
   const h=await harness({android:true});
   try{
-    await h.signed();await openLocation(h);await click(h,'#dooriLocationBackgroundStart');await click(h,'#dooriBackgroundPrepare');
+    await h.signed();await openLocation(h);await click(h,'#dooriLocationShare');
     const link=h.$('#dooriBackgroundOpen');assert(link?.href);h.advance(90001);
     const event=new h.w.MouseEvent('click',{cancelable:true});link.onclick(event);
     assert.equal(event.defaultPrevented,true);assert.equal(link.getAttribute('href'),null);assert.equal(h.run('dooriBackgroundHandoff'),null);
-    await click(h,'#dooriBackgroundRetry');assert(h.$('#dooriBackgroundPrepare'));assert.equal(h.count('background:issue'),1);
-    await click(h,'#dooriBackgroundPrepare');assert.equal(h.count('background:issue'),2);assert(h.$('#dooriBackgroundOpen')?.getAttribute('href'));
+    await click(h,'#dooriBackgroundRetry');assert.equal(h.count('background:issue'),2);assert(h.$('#dooriBackgroundOpen')?.getAttribute('href'));
     assert.equal(h.deviceCalls.length,0);h.assertNoErrors();
   }finally{h.close();}
 });
@@ -543,9 +557,9 @@ test('malformed or expired native handoff replies never become external app link
     const h=await harness({android:true});
     try{
       await h.signed();await openLocation(h);h.backgroundOverride(result);
-      await click(h,'#dooriLocationBackgroundStart');await click(h,'#dooriBackgroundPrepare');
-      assert.equal(h.run('dooriBackgroundHandoff'),null);assert.equal(h.$('#dooriBackgroundOpen'),null);
-      assert.equal(h.$('#dooriBackgroundPrepare').disabled,false);assert.equal(h.deviceCalls.length,0);h.assertNoErrors();
+      await click(h,'#dooriLocationShare');
+      assert.equal(h.run('dooriBackgroundHandoff'),null);assert.equal(h.$('#dooriBackgroundOpen').getAttribute('href'),null);
+      assert.equal(h.$('#dooriBackgroundRetry').hidden,false);assert.equal(h.deviceCalls.length,0);h.assertNoErrors();
     }finally{h.close();}
   }
 });
