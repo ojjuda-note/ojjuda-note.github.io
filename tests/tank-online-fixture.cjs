@@ -28,6 +28,7 @@ async function fixture({handoff=true}={}){
  await db.exec(fs.readFileSync(path.join(migrations,fs.readdirSync(migrations).find(f=>f.endsWith('_tank_lobby_models.sql'))),'utf8'));
  await db.exec(fs.readFileSync(path.join(migrations,fs.readdirSync(migrations).find(f=>f.endsWith('_tank_energy_pack.sql'))),'utf8'));
  if(handoff)await db.exec(fs.readFileSync(path.join(migrations,fs.readdirSync(migrations).find(f=>f.endsWith('_tank_two_teams.sql'))),'utf8'));
+ if(handoff)await db.exec(fs.readFileSync(path.join(migrations,fs.readdirSync(migrations).find(f=>f.endsWith('_tank_team_choices.sql'))),'utf8'));
  const {createHandler}=await import(path.join(root,'supabase/functions/tank/handler.mjs'));
  let roll=[],holdDeadlines=false;
  const fetchImpl=async(url,options)=>{
@@ -36,7 +37,7 @@ async function fixture({handoff=true}={}){
    const u=(await db.query('select * from auth.users where id=$1',[ids.includes(id)?id:null])).rows[0];
    return new Response(JSON.stringify(u||{}),{status:u?200:401});
   }
-  const endpoint=url.split('/').pop();if(!['tank_online_service','tank_lobby_service','tank_energy_service'].includes(endpoint))throw Error('unexpected endpoint');
+  const endpoint=url.split('/').pop();if(!['tank_online_service','tank_lobby_service','tank_team_service','tank_energy_service'].includes(endpoint))throw Error('unexpected endpoint');
   const v=JSON.parse(options.body);
   try{
    const result=await db.transaction(async tx=>{
