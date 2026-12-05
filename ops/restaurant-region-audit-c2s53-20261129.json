@@ -68,5 +68,27 @@
   ],
   "nextSlot": 53,
   "nextRegion": "전북특별자치도 군산시",
-  "note": "이 기록은 작업 브랜치의 조사/준비 기록이며 운영 진도를 변경하지 않는다. 다음 실행은 동일 브랜치/PR을 재사용해 통합 후 검사하고, 완료 후 2/54로 이동."
+  "note": "이 기록은 작업 브랜치의 조사/준비 기록이며 운영 진도를 변경하지 않는다. 다음 실행은 동일 브랜치/PR을 재사용해 통합 후 검사하고, 완료 후 2/54로 이동.",
+  "runReviews": [
+    {
+      "checkedAtKST": "2026-12-06",
+      "cycle": 2,
+      "slot": 53,
+      "main": "223d4b4fcee40f2b7d06f6deea19538bea704714",
+      "source": "https://www.gunsan.go.kr/tour/m2554",
+      "reviewed": [
+        "군산아나고 · 강변로 1, 2동(금암동)",
+        "이레식당 · 성산면 철새로 31"
+      ],
+      "duplicateReview": "운영 로더가 읽는 본 목록 및 추가 자료 61개의 restaurants 배열에서 상호·후보 ID·대상 도로명/건물 표기를 대조했다. 같은 두 업소는 발견되지 않았다.",
+      "deployedAdditions": 0,
+      "deployedCorrections": 0,
+      "pending": 2,
+      "lastMergedSlot": 52,
+      "lastMergedPR": 1430,
+      "next": "전북 군산 2/53",
+      "publication": "기존 #1638 초안은 병합 불가 상태다. 맛집 지도 검사는 성공했지만 전체 회귀 검사 46189564577은 실패했다. 광주 #1501도 보류 중이다.",
+      "mapCheck": "후보의 위경도와 현재 영업 상태는 미확인."
+    }
+  ]
 }
