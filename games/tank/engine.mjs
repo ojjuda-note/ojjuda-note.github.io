@@ -39,10 +39,16 @@ const MIRV_CHILD={name:'',r:28.8,dmg:14};
 const STEEL_RAIN_CHILD={name:'강철비 자탄',r:WEAPONS[2].r,dmg:WEAPONS[0].dmg/10,kind:'steelrain-pellet'};
 
 export const TANK_MODELS=Object.freeze({
- needle:{name:'송곳',role:'정밀형',guide:.80,spread:.026,damage:30,armor:0,color:'#909e59',volley:1},
- bastion:{name:'철벽',role:'방어형',guide:.45,spread:.058,damage:20,armor:.40,color:'#707f9b',volley:2},
+ needle:{name:'송곳',role:'정밀형',guide:.80,spread:.026,damage:20,armor:.20,color:'#909e59',volley:1},
+ bastion:{name:'철벽',role:'방어형',guide:.45,spread:.058,damage:30,armor:.40,color:'#707f9b',volley:2},
  thunder:{name:'우레',role:'화력형',guide:.15,spread:.095,damage:45,armor:.20,color:'#bd6649',volley:1}
 });
+// Saved matches replay with the damage and armor used when their room opened.
+const priorTankModels={
+ ...TANK_MODELS,
+ needle:{...TANK_MODELS.needle,damage:30,armor:0},
+ bastion:{...TANK_MODELS.bastion,damage:20}
+};
 const SPECIAL_ROUNDS=Object.freeze({
  needle:{name:'집중탄',price:1,desc:'좌우 오차가 3분의 1로 줄어요. 좁은 범위에 피해를 줘요.',r:22,dmg:30,spreadFactor:1/3,color:'#6ddac0'},
  bastion:{name:'방벽탄',price:1,desc:'약한 두 발을 쏘고 방벽을 펼쳐요. 포탄 피해를 한 번 최대 12 막으면 사라져요.',r:24,dmg:17,shield:12,color:'#8ac8ff'},
@@ -97,6 +103,7 @@ export function currentWind(saved){
 export const windPush=(saved,wind)=>saved.windRules===2?2*wind:wind;
 export function createEngine(saved){
  const battlefield=BATTLEFIELDS.includes(saved.battlefield)?saved.battlefield:null;
+ const models=saved.modelBalance===2?TANK_MODELS:priorTankModels;
  const TS=tankScaleFor(saved),large=saved.tankSize===3,loadout=saved.loadout;
  const trackMargin=large?Math.ceil(13.5*TS):6;
  const labelOffset=Math.max(24,30*TS+4);
@@ -247,7 +254,7 @@ function fire(){
  const t=tanks[turn],w=roundFor(t.w,t.model,loadout);
  if(w.shield)t.shield=w.shield;
  shotNo++;t.lastAng=t.ang;t.lastPow=t.pow;
- const model=TANK_MODELS[t.model];
+ const model=models[t.model];
  const spreadMultiplier=saved.rangeAccuracy===2?2.5:saved.rangeAccuracy===1?1:0;
  const rangedRound=PLAYABLE_WEAPONS.includes(t.w)||(saved.equipment===1&&t.w===NUCLEAR);
  const rangeSpread=rangedRound&&model?model.spread*spreadMultiplier*(w.spreadFactor??1):0;
@@ -466,7 +473,7 @@ function growBoom(b){
     const d=t===b.directTarget?0:Math.hypot(t.x-b.x,(t.y-(large?6*TS:4))-b.y);
     if(d<b.r+8&&d<=cr+8){b.hit.add(t);
       const f=1-Math.max(0,d-5)/(b.r+8),falloff=Math.pow(f,b.w.damageFalloff??1);
-      const attacker=TANK_MODELS[tanks[b.owner]?.model],defender=TANK_MODELS[t.model];
+      const attacker=models[tanks[b.owner]?.model],defender=models[t.model];
       const power=attacker&&!(saved.equipment===1&&b.w===WEAPONS[NUCLEAR])?attacker.damage/34/attacker.volley:1;
       let damage=Math.max(1,Math.round(b.w.dmg*power*falloff*(1-(defender?.armor??0))));
       const guard=b.guards?.get(seat);
@@ -482,7 +489,7 @@ function absorbShield(t,damage,shellHit=false){
  if(absorbed){t.shield=shellHit?0:t.shield-absorbed;floats.push({x:t.x,y:t.y-labelOffset-12,txt:shellHit?'방벽 소모':'방벽 '+absorbed,t:0});}
  return damage-absorbed;
 }
-function land(t){if(t.vy>5&&t.hp>0){const d=absorbShield(t,Math.round(Math.round((t.vy-5)*4)*5*(1-(TANK_MODELS[t.model]?.armor??0))));t.hp=Math.max(0,t.hp-d);t.hitT=30;floats.push({x:t.x,y:t.y-labelOffset,txt:'낙하 -'+d,t:0});syncUI();}t.vy=0;}
+function land(t){if(t.vy>5&&t.hp>0){const d=absorbShield(t,Math.round(Math.round((t.vy-5)*4)*5*(1-(models[t.model]?.armor??0))));t.hp=Math.max(0,t.hp-d);t.hitT=30;floats.push({x:t.x,y:t.y-labelOffset,txt:'낙하 -'+d,t:0});syncUI();}t.vy=0;}
 
 function drive(t,dir){
   if(t.fuel<=0||t.vy>0.6)return false;
@@ -588,7 +595,7 @@ function begin(command){
 }
 function snapshot(){
  if(shots.length||active.size||quake)throw Error('simulation_incomplete');
- return {...(battlefield?{battlefield}:{}),...([1,2].includes(saved.rangeAccuracy)?{rangeAccuracy:saved.rangeAccuracy}:{}),...(large?{tankSize:3}:{}),...(saved.windRules===2?{windRules:2}:{}),...(saved.equipment===1?{equipment:1}:{}),...(loadout===1?{loadout}:{}),runId,names:saved.names,width:W,seed:rng,weatherSeed,windTime:windTime+frame*1000/60,windIndex,turn,turnOrder:[...turnOrder],round,turnSeed,wind,windMax:WIND_MAX,shotNo,over,
+ return {...(battlefield?{battlefield}:{}),...(saved.modelBalance===2?{modelBalance:2}:{}),...([1,2].includes(saved.rangeAccuracy)?{rangeAccuracy:saved.rangeAccuracy}:{}),...(large?{tankSize:3}:{}),...(saved.windRules===2?{windRules:2}:{}),...(saved.equipment===1?{equipment:1}:{}),...(loadout===1?{loadout}:{}),runId,names:saved.names,width:W,seed:rng,weatherSeed,windTime:windTime+frame*1000/60,windIndex,turn,turnOrder:[...turnOrder],round,turnSeed,wind,windMax:WIND_MAX,shotNo,over,
   terrain:Array.from({length:GW},(_,x)=>surf(x*CS)/CS),
   tanks:tanks.map(({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,model,shield,defense,usedDefense,repaired})=>({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,...(model?{model}:{}),...(shield>0?{shield}:{}),...(defense?{defense}:{}),...(usedDefense?.length?{usedDefense:[...usedDefense]}:{}),...(repaired?{repaired:true}:{})}))};
 }
@@ -652,7 +659,7 @@ export function newGame(names,runId,seed,windTime=0,battlefield='random',models=
  if(battlefield==='random')battlefield=BATTLEFIELDS[(seed>>>0)%BATTLEFIELDS.length];
  if(battlefield!==null&&!BATTLEFIELDS.includes(battlefield))throw Error('invalid_options');
  if(!Array.isArray(models)||models.length>names.length||models.some(m=>!Object.hasOwn(TANK_MODELS,m)))throw Error('invalid_options');
- const game=createEngine({names,runId,seed,windTime,battlefield,equipment:battlefield?1:0,windRules:battlefield?2:0,rangeAccuracy:battlefield?2:0,tankSize:battlefield?3:1,loadout:battlefield?1:0}).snapshot();
+ const game=createEngine({names,runId,seed,windTime,battlefield,modelBalance:battlefield?2:0,equipment:battlefield?1:0,windRules:battlefield?2:0,rangeAccuracy:battlefield?2:0,tankSize:battlefield?3:1,loadout:battlefield?1:0}).snapshot();
  models.forEach((model,i)=>{game.tanks[i].model=model;});
  return game;
 }

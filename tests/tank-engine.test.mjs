@@ -10,6 +10,7 @@ for(const field of ['desert','beach','city']){
 }
 assert.equal(createMatch(['a','b'],'auto',17).battlefield,'city');
 assert.throws(()=>createMatch(['a','b'],'invalid',17,0,'unknown'),/invalid_options/);
+assert.deepEqual(['needle','bastion','thunder'].map(id=>[TANK_MODELS[id].damage,TANK_MODELS[id].armor]),[[20,.20],[30,.40],[45,.20]]);
 for(const [model,profile] of Object.entries(TANK_MODELS)){
  for(const defender of Object.keys(TANK_MODELS)){
   const game=createMatch(['a','b'],'roles',1,0,'desert');
@@ -83,7 +84,12 @@ for(const [model,profile] of Object.entries(TANK_MODELS)){
  assert.equal(guard.tanks[0].shield,12);assert.equal(createEngine(guard).snapshot().tanks[0].shield,12);
  const hit=createEngine(guard);hit.begin({...shot,weapon:0});
  const v=hit.view(),target=v.tanks[0];Object.assign(v.shots[0],{x:target.x,y:target.y-6*v.TS,vx:0,vy:0});hit.step();
- assert.equal(target.shield,0);assert.equal(target.hp,94,'12 points absorb the armored 18-point hit');
+ assert.equal(target.shield,0);assert.equal(target.hp,100,'the barrier absorbs the new armored 12-point hit');
+ const legacy={...guard};delete legacy.modelBalance;
+ const oldHit=createEngine(legacy);assert.equal(oldHit.snapshot().modelBalance,undefined);
+ oldHit.begin({...shot,weapon:0});
+ const ov=oldHit.view(),oldTarget=ov.tanks[0];Object.assign(ov.shots[0],{x:oldTarget.x,y:oldTarget.y-6*ov.TS,vx:0,vy:0});oldHit.step();
+ assert.equal(oldTarget.hp,94,'an existing room retains its original 18-point hit before the barrier');
  const weak=createEngine(guard);weak.begin({...shot,weapon:0});
  const wv=weak.view(),covered=wv.tanks[0],pellet=wv.shots[0];
  Object.assign(pellet,{x:covered.x,y:covered.y-6*wv.TS-13*wv.TS-2,vx:1,vy:0,deviation:null,w:{...pellet.w,dmg:4}});
@@ -409,7 +415,7 @@ for(const direction of [-1,1]){
   e.step();
   if(defense==='deflect'){assert.ok(shot.vx>0&&shot.vy>0&&shot.bend,'the incoming tangent is retained at first contact');assert.equal(t.hp,100);}
   if(defense==='reflect'){assert.ok(shot.vx<0&&shot.vy<0);assert.equal(t.hp,100);}
-  if(defense==='cushion')assert.equal(t.hp,85,'one incoming 30-damage hit is halved');
+  if(defense==='cushion')assert.equal(t.hp,92,'one incoming armored 16-point hit is halved');
   assert.equal(t.defense,undefined);assert.deepEqual(t.usedDefense,[defense]);
  }
  // A near-tangent path hits the painted rim before the shell reaches the hull.
@@ -442,7 +448,7 @@ for(const direction of [-1,1]){
   e.begin(cmd);const shot=e.view().shots[0],dy=6*e.view().TS;
   Object.assign(shot,{x:guard.x-6,y:guard.y-dy,vx:6,vy:0,deviation:null});e.step();
   Object.assign(shot,{x:source.x+5,y:source.y-dy});e.step();
-  assert.equal(source.hp,85);assert.equal(source.defense,undefined);assert.equal(guard.hp,100);
+  assert.equal(source.hp,92);assert.equal(source.defense,undefined);assert.equal(guard.hp,100);
  }
  function splash(defense){
   const e=createEngine(sample),target=e.view().tanks[1];target.defense=defense;e.begin(cmd);
