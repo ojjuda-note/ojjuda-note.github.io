@@ -28,6 +28,9 @@
 .doori-location-controls .doori-location-status, .doori-location-controls .small { margin: 0; }
 .doori-location-controls .small { grid-column: 1 / -1; }
 .doori-location-controls button { min-height: 44px; }
+.doori-install-links { display: grid; gap: 6px; margin: 8px 0; }
+.doori-install-links > a { display: grid; min-height: 44px; place-items: center; }
+.doori-install-links small { line-height: 1.6; }
 #dooriBackgroundSetup { display: grid; gap: 10px; }
 #dooriBackgroundSetup [hidden] { display: none !important; }
 .doori-location-page [hidden] { display: none !important; }

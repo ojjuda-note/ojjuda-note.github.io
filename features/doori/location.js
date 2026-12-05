@@ -148,13 +148,13 @@ function dooriUpdateLocationPage() {
     data.mine ? '내 공유 켜짐 · 상대의 공유를 기다리고 있어요.' :
     data.theirs ? '상대가 공유를 켰어요. 내 위치 공유도 켜면 서로 볼 수 있어요.' : '위치 공유 꺼짐';
   const appAvailable = typeof dooriCanOpenLocationApp === 'function' && dooriCanOpenLocationApp();
-  const preferApp = appAvailable && !dooriLocationAppFallback;
   set('#dooriLocationStatus',status);
   root.querySelector('#dooriLocationShare').hidden = !!(data.mine || dooriStartingLocation);
   root.querySelector('#dooriLocationShare').disabled = !!dooriStartingLocation;
   root.querySelector('#dooriLocationStop').hidden = !(data.mine || dooriStartingLocation);
-  root.querySelector('#dooriLocationBackgroundStart').hidden = !appAvailable || data.background_mine || (!data.mine && preferApp);
-  root.querySelector('#dooriLocationWebShare').hidden = !preferApp || !!data.mine;
+  root.querySelector('#dooriLocationBackgroundStart').hidden = !appAvailable || data.background_mine || !data.mine;
+  root.querySelector('#dooriLocationInstall').hidden = !/Android/i.test(navigator.userAgent);
+  root.querySelector('#dooriLocationWebShare').hidden = !appAvailable || !!data.mine;
   root.querySelector('#dooriLocationClear').disabled = dooriLocationClearPending;
   root.querySelector('#dooriLocationClear').textContent = dooriLocationClearPending ? '지우는 중…' : '내 오늘 동선 지우기';
   root.querySelectorAll('[data-location-mode]').forEach(button => {
@@ -189,8 +189,8 @@ function dooriUpdateLocationPage() {
   const partner = remote.pair.partner.name || '상대방';
   set('#dooriLocationBackground',data.background_mine ? '화면을 꺼도 오늘 자정까지 공유해요.' :
     data.mine ? '이 화면을 벗어나면 내 위치 공유가 멈춰요.' :
-    preferApp ? partner+'님과 위치·오늘 동선을 공유해요. 앱에서 시작하면 화면을 꺼도 자정까지 이어져요.' :
-    (appAvailable && dooriLocationAppFallback ? '앱이 열리지 않았어요. ' : '')+partner+'님과 이 화면을 보는 동안만 위치·오늘 동선을 공유해요.');
+    appAvailable ? partner+'님과 위치·오늘 동선을 공유해요. 앱에서 시작하면 화면을 꺼도 자정까지 이어져요.' :
+    partner+'님과 이 화면을 보는 동안만 위치·오늘 동선을 공유해요.');
   dooriLocationMapController?.update({people,mode:dooriLocationMode});
   clearTimeout(dooriLocationExpiryTimer);
   const expiration = Math.min(Number(data.shared_until) || Infinity,Date.parse(dooriLocationDay()+'T15:00:00Z')/1000);
@@ -219,9 +219,10 @@ function dooriRenderLocationPage() {
       '<p id="dooriLocationDistance" class="doori-location-distance"></p>'+
       '<details class="paper doori-location-sharing"><summary>공유 설정</summary><p id="dooriLocationNext" class="small"></p>'+
       '<div class="doori-location-actions"><button class="secondary" type="button" id="dooriLocationWebShare" hidden>이 화면에서만 공유</button><button class="secondary" type="button" id="dooriLocationBackgroundStart" hidden>앱에서 화면을 꺼도 공유</button><button class="secondary" type="button" id="dooriLocationClear">내 오늘 동선 지우기</button></div>'+
+      '<div id="dooriLocationInstall" hidden>'+(typeof dooriLocationInstallLinks === 'function' ? dooriLocationInstallLinks() : '')+'</div>'+
       '<p class="privacy">두 사람 모두 켜야 서로 볼 수 있어요. 오늘 동선은 한국 시간 자정에 지워져요.</p></details></section>';
     $('#dooriLocationShare').onclick = () => {
-      if (typeof dooriCanOpenLocationApp === 'function' && dooriCanOpenLocationApp() && !dooriLocationAppFallback) void dooriStartBackgroundLocation();
+      if (typeof dooriCanOpenLocationApp === 'function' && dooriCanOpenLocationApp()) void dooriStartBackgroundLocation();
       else void startShare();
     };
     $('#dooriLocationWebShare').onclick = () => void startShare();
