@@ -632,6 +632,7 @@
       const legs=variant.drivePair.map((point,i)=>({kind:'visit',slot:'visit',pointId:point.id,duration:45,min:dayStart}));
       templates.splice(index,1,...legs);
     }
+    const cafeTravelLimit=options.transport==='walk'?20:30;
     const missing=new Set();
     for (let slotIndex=0;slotIndex<templates.length;slotIndex++) {
       const template=templates[slotIndex];
@@ -655,6 +656,7 @@
       let chosen=null;
       for (const {place} of ranked) {
         const travel=previous?travelEstimate(previous,place,options.transport):{travelDistanceKm:0,travelEstimateMinutes:0,travelIsEstimate:true};
+        if (template.kind==='cafe'&&!requiredSlot&&travel.travelEstimateMinutes>cafeTravelLimit) continue;
         const window=eventWindow(place);
         const duration=visitDuration(place,template.duration);
         const weatherBuffer=previous&&indoorOnly(forecastFor(options,date,place))?10:0;
@@ -691,7 +693,7 @@
     }
     if (missing.has('visit')) warnings.push('이 날짜·동선에 맞는 둘러볼 곳이 없어 다른 장소만 담았어요.');
     if (missing.has('food')) warnings.push('이 동선에서 추가로 확인된 식당이 부족해요.');
-    if (missing.has('cafe')) warnings.push('이 동선에서 확인된 카페가 없어 비워 두었어요.');
+    if (missing.has('cafe')) warnings.push('이동 시간과 일정이 맞는 카페가 없어 비워 두었어요.');
     if (dayIndex<options.days-1) {
       if (options.stay) {
         const travel=previous&&hasCoordinates(options.stay)?travelEstimate(previous,options.stay,options.transport):{travelDistanceKm:null,travelEstimateMinutes:null,travelIsEstimate:true};

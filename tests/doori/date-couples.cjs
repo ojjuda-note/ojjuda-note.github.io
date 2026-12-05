@@ -64,6 +64,7 @@ for (let i=0; i<50; i++) {
           const estimate=model.travelEstimate(previous,stop,options.transport).travelEstimateMinutes;
           assert.equal(stop.travelEstimateMinutes,estimate);
           assert.ok(at>=model.timeMinutes(previous.time,NaN)+previous.duration+estimate);
+          if (stop.kind==='cafe') assert.ok(estimate<=(options.transport==='walk'?20:30));
           stats.legs++;
         }
         previous=stop;
