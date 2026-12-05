@@ -13,7 +13,7 @@ function view({room:r,seat,coins}){
   const {soldiers,...state}=game;
   game={...state,tanks:state.tanks.map(({crewPending,...tank})=>tank)};
  }
- return {id:r.id,code:r.code,title:r.title,capacity:r.capacity,mode:r.mode||'online',names:r.names,seat,
+ return {id:r.id,code:r.code,title:r.title,capacity:r.capacity,teamBattle:r.team_battle===true,mode:r.mode||'online',names:r.names,seat,
   hostSeat:r.members.indexOf(r.host_id),status:r.status,version:r.version,deadline:r.deadline,
   lobbyModels:r.status==='waiting'&&r.mode==='online'?r.members.map(id=>r.lobby_models?.[id]??null):undefined,serverTime:Date.now(),game,event:r.last_event,computerSeats,rankExcluded:r.rank_excluded||[],coins};
 }
@@ -48,6 +48,7 @@ export function createHandler({env,fetchImpl=fetch,seed=()=>crypto.getRandomValu
    if(body.action==='choose_model'&&body.model==null)throw Error();
    if(body.models!==undefined&&(!Array.isArray(body.models)||body.models.length>12||body.models.some(m=>typeof m!=='string'||!Object.hasOwn(TANK_MODELS,m))))throw Error();
    if(body.action==='create'&&(!body.options||!Number.isInteger(body.options.capacity)||body.options.capacity<2||body.options.capacity>12||typeof body.options.title!=='string'||!body.options.title.trim()||[...body.options.title.trim()].length>40))throw Error();
+   if(body.action==='create'&&body.options.teamBattle!==undefined&&typeof body.options.teamBattle!=='boolean')throw Error();
    if(body.action==='create'&&!['online','solo','local'].includes(body.options.mode??'online'))throw Error();
   }catch{return reply({error:'bad_request'},400);}
   const get=(path,options)=>fetchImpl(url+path,{signal:AbortSignal.timeout(12000),...options});
@@ -96,7 +97,7 @@ export function createHandler({env,fetchImpl=fetch,seed=()=>crypto.getRandomValu
        models=body.models??[];
        if(body.models!==undefined&&models.length!==(result.room.mode==='solo'?1:names.length))throw Error('invalid_options');
       }
-      next={state:newGame(names,result.room.id,seed(),Date.now(),body.battlefield??'random',models),price:0};
+      next={state:newGame(names,result.room.id,seed(),Date.now(),body.battlefield??'random',models,result.room.team_battle===true),price:0};
      }else if(body.action==='cpu'){
       if(result.room.mode!=='solo'||result.room.status!=='active'||result.room.state.turn===result.seat)throw Error('not_your_turn');
       const state=result.room.state,tank=state.tanks[state.turn];
@@ -116,7 +117,7 @@ export function createHandler({env,fetchImpl=fetch,seed=()=>crypto.getRandomValu
       next=advance(result.room.state,seat,command);event.actor=seat;event.command=command;
      }
      if(next){
-      if(result.room.mode==='solo'&&next.state.tanks[0].hp<=0)next.state.over=true;
+      if(result.room.mode==='solo'&&!next.state.teamBattle&&next.state.tanks[0].hp<=0)next.state.over=true;
       result=await rpc(body.action==='start'?'start':'commit',{p_room:body.room_id,p_expected:body.version,p_request:body.request_id,p_next:{...next,event}});
      }
     }

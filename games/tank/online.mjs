@@ -1,4 +1,4 @@
-import {createEngine,WEAPONS,PLAYABLE_WEAPONS,TANK_MODELS,roundFor,DEFENSE_ITEMS,ARMOR_BARRIER,shellRadius,canUseNuclear,NUCLEAR,STRAIGHT_PIERCE,canUsePiercing,straightRange,ENERGY_PACK} from './engine.mjs?v=20261205-tank-soil1';
+import {createEngine,teamOf,TEAM_NAMES,WEAPONS,PLAYABLE_WEAPONS,TANK_MODELS,roundFor,DEFENSE_ITEMS,ARMOR_BARRIER,shellRadius,canUseNuclear,NUCLEAR,STRAIGHT_PIERCE,canUsePiercing,straightRange,ENERGY_PACK} from './engine.mjs?v=20261205-tank-teams1';
 const $=id=>document.getElementById(id),view=window.TankView;
 const pending=new Map(),origin=location.origin;
 let ready=false,available=false,current=null,engine=null,busy=false,uncertain=false,animation=false,moves=[],timer=0,polling=false,offset=0,coins=0,noticeTimer=0,epoch=0,selectedMode='solo',cpuTimer=0,cpuVersion='';
@@ -75,9 +75,27 @@ $('modelGrid').onclick=e=>{
  modelSetup();
 };
 $('modelSeat').onchange=e=>{localSeat=Number(e.target.value);modelSetup();};
-$('localPlayers').onchange=modelSetup;
+const teamLabel=seat=>TEAM_NAMES[teamOf(seat)];
+const wantsTeams=()=>$('battleRules').value==='teams';
+function teamPreview(){
+ const hint=$('teamPreview');
+ hint.hidden=!wantsTeams();
+ if(hint.hidden)return;
+ const solo=selectedMode==='solo',local=selectedMode==='local';
+ const count=solo?Number($('soloOpponents').value)+1:Number($(local?'localPlayers':'roomCapacity').value);
+ const seats=Array.from({length:count},(_,i)=>i);
+ const name=i=>solo?(i===0?'나':'컴퓨터 '+i):'플레이어 '+(i+1);
+ hint.replaceChildren(...TEAM_NAMES.map((label,team)=>{
+  const side=seats.filter(i=>teamOf(i)===team),row=document.createElement('div');
+  row.className='teamLine side'+team;
+  row.textContent=label+' · '+(solo||local?side.map(name).join(', '):'최대 '+side.length+'명');
+  return row;
+ }));
+}
+$('battleRules').onchange=$('soloOpponents').onchange=$('roomCapacity').onchange=teamPreview;
+$('localPlayers').onchange=()=>{modelSetup();teamPreview();};
 function lobby(){
- modelSetup();
+ modelSetup();teamPreview();
  clearTimeout(cpuTimer);cpuTimer=0;cpuVersion='';
  for(const id of ['solo','local','online']){$(id+'Mode').classList.toggle('on',id===selectedMode);$(id+'Mode').setAttribute('aria-pressed',String(id===selectedMode));}
  $('entryCopy').innerHTML=selectedMode==='solo'?'바람을 읽고, 각도를 맞춰 한 발!<br>컴퓨터와 가볍게 한 판 즐겨요.':selectedMode==='local'?'한 기기로 둘러앉아 한 판!<br>차례대로 번갈아 조작해요 · 2~12명':'바람을 읽고, 각도를 맞춰 한 발!<br>각자의 기기에서 함께해요 · 2~12명';
@@ -99,11 +117,11 @@ function lobby(){
  $('soloMode').disabled=$('localMode').disabled=$('onlineMode').disabled=busy;
  if(current?.status==='waiting'){
   const solo=current.mode==='solo',local=current.mode==='local',privateMatch=solo||local;
-  $('waitingTitle').textContent=current.title;$('waitingCode').textContent=current.code;$('waitingCount').textContent=`${current.names.length} / ${current.capacity}명`;
+  $('waitingTitle').textContent=(current.teamBattle?'두 팀전 · ':'')+current.title;$('waitingCode').textContent=current.code;$('waitingCount').textContent=`${current.names.length} / ${current.capacity}명`;
   $('waitingCodeRow').hidden=privateMatch;$('waitingCount').textContent=local?`${current.capacity}명이 같은 기기에서 대전`:solo?`나 1명 + 컴퓨터 ${current.capacity-1}명`:$('waitingCount').textContent;
   $('waitingHint').textContent=!privateMatch&&current.lobbyModels?.some(m=>!m)?'전차 선택을 마치면 방장이 전투를 시작할 수 있어요.':local?'준비됐어요. 차례대로 번갈아 조작해 주세요.':solo?'준비됐어요. 혼자 시작해 보세요.':'방장이 시작하면 모두 함께 전투에 들어가요.';
-  const names=local?Array.from({length:current.capacity},(_,i)=>`플레이어 ${i+1}`):current.names;
-  $('waitingNames').innerHTML=names.map((name,i)=>`<span class="seatBadge${!local&&i===current.seat?' me':''}">${esc(name)}${!privateMatch?' · '+(TANK_MODELS[current.lobbyModels?.[i]]?.name||'선택 중'):''}${!local&&i===current.hostSeat?' · 방장':''}${!local&&i===current.seat?' · 나':''}</span>`).join('');
+  const names=local?Array.from({length:current.capacity},(_,i)=>`플레이어 ${i+1}`):solo?[current.names[0],...Array.from({length:current.capacity-1},(_,i)=>`컴퓨터 ${i+1}`)]:current.names;
+  $('waitingNames').innerHTML=names.map((name,i)=>`<span class="seatBadge${current.teamBattle?' side'+teamOf(i):''}${!local&&i===current.seat?' me':''}">${current.teamBattle?teamLabel(i)+' · ':''}${esc(name)}${!privateMatch?' · '+(TANK_MODELS[current.lobbyModels?.[i]]?.name||'선택 중'):''}${!local&&i===current.hostSeat?' · 방장':''}${!local&&i===current.seat?' · 나':''}</span>`).join('');
   $('inviteFriends').hidden=privateMatch||current.seat!==current.hostSeat;$('inviteFriends').disabled=busy||current.names.length>=current.capacity;
   $('startMatch').hidden=current.seat!==current.hostSeat;$('startMatch').disabled=busy||(!privateMatch&&(current.names.length<2||current.lobbyModels?.some(m=>!m)));
  }
@@ -131,16 +149,23 @@ function render(){
  $('soloSpeed').hidden=!solo;$('soloSpeed').textContent='속도 ×'+soloSpeed;
  $('soloSpeed').setAttribute('aria-label',`혼자 하기 속도 ${soloSpeed}배, 누르면 ${SOLO_SPEEDS[(SOLO_SPEEDS.indexOf(soloSpeed)+1)%SOLO_SPEEDS.length]}배`);
  const alive=local?current.game.tanks.some(t=>t.hp>0):current.game.tanks[current.seat]?.hp>0,remaining=Math.max(0,Math.ceil((Date.parse(current.deadline)-Date.now()-offset)/1000));
- $('netTurn').textContent=animation?flightLabel():current.status==='finished'?'전투 종료':!alive?'탈락 · 관전 중':`${current.game.names[current.game.turn]}${!local&&current.game.turn===current.seat?' (나)':''} 차례${local?' · 번갈아 조작해 주세요':solo?'':' · '+remaining+'초'}`;
+ const teams=current.game.teamBattle;
+ const survivors=current.game.tanks.flatMap((t,i)=>t.hp>0?[i]:[]);
+ $('teamScore').hidden=!teams;
+ if(teams)$('teamScore').textContent=TEAM_NAMES.map((name,team)=>name+' '+survivors.filter(i=>teamOf(i)===team).length).join(' · ');
+ $('netTurn').textContent=animation?flightLabel():current.status==='finished'?'전투 종료':!alive?'탈락 · 관전 중':`${teams?teamLabel(current.game.turn)+' · ':''}${current.game.names[current.game.turn]}${!local&&current.game.turn===current.seat?' (나)':''} 차례${local?' · 번갈아 조작해 주세요':solo?'':' · '+remaining+'초'}`;
  $('surrender').textContent=privateMatch?'그만하기':'항복';$('surrender').hidden=!alive||current.status!=='active';$('surrender').disabled=busy||animation;
  $('bAgain').title=privateMatch?'다시 하기':'대기실로';$('bMenu').title=privateMatch?'처음 화면으로':'게임 목록';
  if(current.status==='finished'&&!animation&&!view.hasEffects()){
   eliminationPopup?.close();eliminationPopup=null;
-  const winner=current.game.tanks.find(t=>t.hp>0),outcome=!winner?'draw':local?'success':alive?'success':'failure';
-  window.showTankResult(outcome,winner?`남은 체력 ${winner.hp}`:'동시 탈락',`tank:${current.id}`);
+  const winner=survivors[0];
+  const won=local||(teams?teamOf(current.seat)===teamOf(winner):alive);
+  const outcome=winner===undefined?'draw':won?'success':'failure';
+  const metric=winner===undefined?'동시 탈락':teams?teamLabel(winner)+' 승리 · '+survivors.length+'대 생존':`남은 체력 ${current.game.tanks[winner].hp}`;
+  window.showTankResult(outcome,metric,`tank:${current.id}`);
  }else{
   $('over').classList.add('hidden');
-  if(!local&&!alive&&current.status==='active'&&!animation&&!view.hasEffects()&&eliminationRoom!==current.id){
+  if(!teams&&!local&&!alive&&current.status==='active'&&!animation&&!view.hasEffects()&&eliminationRoom!==current.id){
    eliminationRoom=current.id;
    eliminationPopup=window.OjjudaGameResults.show({game:'tank',outcome:'failure',key:`tank-out:${current.id}`,metric:'내 탱크 탈락',dismissible:true,actions:[{label:'나가기',onClick:()=>{exit();return false;}},{label:'계속하기',autofocus:true,onClick:()=>{eliminationPopup=null;}}]});
   }
@@ -160,7 +185,7 @@ function accept(result,animate=true){
  const next=result.room;
  if(next&&Number.isInteger(next.coins))coins=next.coins;
  if(next&&current?.id===next.id&&next.version<current.version)return;
- if(next){offset=next.serverTime-Date.now();selectedMode=next.mode||'online';}
+ if(next){$('battleRules').value=next.teamBattle?'teams':'individual';offset=next.serverTime-Date.now();selectedMode=next.mode||'online';}
  if(next&&current?.id===next.id&&next.version===current.version){current=next;render();return;}
  const prior=current;current=next;moves=[];uncertain=false;chargeFrames=0;view.resetInput();
  if(!next?.game){resumeOnEntry=false;engine=null;animation=false;view.resetHistory();render();return;}
@@ -182,7 +207,7 @@ function announceLaunch(){
 async function list(revision){
  const result=await request({action:'list'});if(revision!==epoch||current||selectedMode!=='online')return;
  if(Number.isInteger(result.coins))coins=result.coins;
- $('rooms').innerHTML=result.rooms?.length?result.rooms.map(r=>`<div class="roomRow"><div class="roomInfo">${esc(r.title)}<small>${esc(r.code)} · ${r.players}/${r.capacity}명</small></div><button class="ge-secondary" data-code="${esc(r.code)}"${r.players>=r.capacity?' disabled':''}>참여</button></div>`).join(''):'<p>아직 열린 방이 없어요. 첫 방을 만들어 보세요.</p>';
+ $('rooms').innerHTML=result.rooms?.length?result.rooms.map(r=>`<div class="roomRow"><div class="roomInfo">${esc(r.title)}<small>${r.teamBattle?'두 팀전':'개인전'} · ${esc(r.code)} · ${r.players}/${r.capacity}명</small></div><button class="ge-secondary" data-code="${esc(r.code)}"${r.players>=r.capacity?' disabled':''}>참여</button></div>`).join(''):'<p>아직 열린 방이 없어요. 첫 방을 만들어 보세요.</p>';
 }
 // Returning to a hidden game fetches the current server state immediately.
 function schedule(){clearTimeout(timer);if(ready&&available&&!document.hidden)timer=setTimeout(refresh,current?2000:6000);}
@@ -291,7 +316,7 @@ async function startPrivate(mode){
  if(busy||!available)return;
  void view.fullscreen();
  const capacity=mode==='local'?Number($('localPlayers').value):Number($('soloOpponents').value)+1;
- const created=await perform({action:'create',request_id:crypto.randomUUID(),options:{mode,title:mode==='local'?'같은 기기에서 탱크 한 판':'컴퓨터와 탱크 한 판',capacity}});
+ const created=await perform({action:'create',request_id:crypto.randomUUID(),options:{mode,teamBattle:wantsTeams(),title:mode==='local'?'같은 기기에서 탱크 한 판':'컴퓨터와 탱크 한 판',capacity}});
  if(created?.room?.status==='waiting')await perform({action:'start',models:privateModels(mode,capacity),battlefield:$('battlefield').value,room_id:created.room.id,version:created.room.version,request_id:crypto.randomUUID()});
 }
 $('soloMode').onclick=()=>chooseMode('solo');$('localMode').onclick=()=>chooseMode('local');$('onlineMode').onclick=()=>chooseMode('online');$('startSolo').onclick=()=>startPrivate('solo');$('startLocal').onclick=()=>startPrivate('local');
@@ -303,7 +328,7 @@ $('newMatch').onclick=async()=>{
  if(current.mode==='local')$('localPlayers').value=String(current.capacity);
  await perform({action:'leave',room_id:current.id});
 };
-$('createRoom').onsubmit=e=>{e.preventDefault();void perform({action:'create',model:myModel,request_id:crypto.randomUUID(),options:{title:$('roomTitle').value.trim(),capacity:Number($('roomCapacity').value)}});};
+$('createRoom').onsubmit=e=>{e.preventDefault();void perform({action:'create',model:myModel,request_id:crypto.randomUUID(),options:{teamBattle:wantsTeams(),title:$('roomTitle').value.trim(),capacity:Number($('roomCapacity').value)}});};
 $('joinRoom').onsubmit=e=>{e.preventDefault();void perform({action:'join',model:myModel,code:$('roomCode').value.trim().toUpperCase()});};
 $('rooms').onclick=e=>{const b=e.target.closest('[data-code]');if(b&&!b.disabled)void perform({action:'join',model:myModel,code:b.dataset.code});};
 $('refreshRooms').onclick=()=>{if(!busy&&!polling)void refresh();};
