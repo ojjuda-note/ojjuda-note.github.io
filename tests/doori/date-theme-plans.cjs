@@ -158,3 +158,16 @@ test('a seven-day itinerary selects visits using the forecast of each day throug
     areaForecasts:{[W.keyForPlace(outdoor)]:[local]}}).length);
   assert.equal(model.createCourses(places,{...base,days:8})[0].days.length,7);
 });
+
+test('a single requested theme can offer separate walkable neighbourhood routes',()=>{
+  const restaurants=[],places=[];
+  for(const [i,lng] of [126.975,127.01,127.05].entries()){
+    restaurants.push(row('meal'+i,'한식당 '+i,{lng,category:'한식'}));
+    places.push(row('art'+i,'동네 미술관 '+i,{lng,category:'unique',indoor:true}));
+  }
+  const local=model.normalizeData({restaurants},{},{},{},{places});
+  const routes=model.createCourses(local,{...base,theme:'art',startTime:'10:00',endTime:'15:00'});
+  assert.equal(routes.length,3);
+  assert.equal(new Set(routes.flatMap(course=>ids(course).filter(id=>id.startsWith('art')))).size,3);
+  for(const course of routes) assert.equal(new Set(ids(course).map(id=>id.slice(-1))).size,1);
+});

@@ -473,12 +473,12 @@
       travelDistanceBasis:'straight-line',travelMode:mode};
   }
   function rank(place,seed) { return hash(place.id+'|'+seed)/4294967296; }
-  function chooseAnchor(candidates,options,variant) {
-    if (options.arrivalHub) return options.arrivalHub;
-    if (options.requiredPlace) return options.requiredPlace;
-    if (options.stay && hasCoordinates(options.stay)) return options.stay;
-    if (options.origin) return options.origin;
-    if (!candidates.length) return null;
+  function chooseAnchors(candidates,options,variant,limit=1) {
+    if (options.arrivalHub) return [options.arrivalHub];
+    if (options.requiredPlace) return [options.requiredPlace];
+    if (options.stay && hasCoordinates(options.stay)) return [options.stay];
+    if (options.origin) return [options.origin];
+    if (!candidates.length) return [null];
     const events=candidates.filter(place=>place.kind==='event');
     const foods=candidates.filter(place=>place.kind==='food');
     const walks=candidates.filter(place=>place.kind==='walk');
@@ -511,18 +511,19 @@
       const cells=new Map(),size=options.transport==='walk'?.006:.025;
       for (const place of choices) {
         const cell=Math.floor(place.lat/size)+'/'+Math.floor(place.lng/size);
-        const pick=rank(place,options.seed+variant.id);
+        const pick=rank(place,(options.diversitySeed??options.seed)+variant.id)+(options.previousStopIds.has(place.id)?1:0);
         if (!cells.has(cell)||pick<cells.get(cell).pick) cells.set(cell,{place,pick});
       }
       choices=[...cells.values()].sort((a,b)=>a.pick-b.pick).slice(0,40).map(item=>item.place);
     }
     // Choose a useful local cluster, never a region's arithmetic centroid across a sea or mountain.
-    return choices.map(place=>{
-      let count=0;
+    const ranked=choices.map(place=>{
+      let count=0,freshNearby=0;
       const near={food:0,cafe:0,event:0,walk:0,unique:0,drive:0},clusterRadius=options.transport==='walk'?Math.min(radius,LIMITS.walk.leg):radius;
       for (const candidate of candidates) {
         const distance=distanceKm(place,candidate);
         if (distance<=clusterRadius) {
+          if(options.previousStopIds.size&&!options.previousStopIds.has(candidate.id)) freshNearby++;
           if (Object.hasOwn(near,candidate.kind)) near[candidate.kind]++;
           count+=(['walk','unique','drive'].includes(candidate.kind)?3:candidate.kind==='event'?5:candidate.kind==='cafe'?2:1)*(1-distance/(radius*2));
         }
@@ -530,8 +531,15 @@
       // Many exhibitions at one venue must not outweigh a walkable meal/café/visit cluster.
       if (options.transport==='walk') count=(near.food?20:0)+(near.cafe?8:0)+(near.walk?6:0)+(near.event?3:0)+
         (near.unique?4:0)+Math.min(near.food,4)+Math.min(near.cafe,3)+Math.min(near.walk,2)+Math.min(near.event,2)+Math.min(near.unique,2);
-      return {place,score:count+rank(place,options.seed+variant.id)*2};
-    }).sort((a,b)=>b.score-a.score)[0].place;
+      const novelty=options.previousStopIds.size?Math.min(freshNearby,6)+(options.previousStopIds.has(place.id)?0:4):0;
+      return {place,score:count+novelty+rank(place,(options.diversitySeed??options.seed)+variant.id)*2};
+    }).sort((a,b)=>b.score-a.score);
+    const anchors=[];
+    for(const {place} of ranked){
+      if(anchors.every(other=>distanceKm(other,place)>=Math.min(2,radius/2))) anchors.push(place);
+      if(anchors.length===limit) break;
+    }
+    return anchors;
   }
   function knownWalkDistance(stops) {
     return stops.reduce((sum,place)=>sum+(place.kind==='walk'?positiveNumber(place.pathDistanceKm,50)||0:0),0);
@@ -651,7 +659,7 @@
           (options.previousStopIds?.size?2:options.transport==='walk'?.15:variant.id==='relax'?.3:.6);
         const preference=(variant.theme&&themes.matches(place,variant.theme)?-12:0)-
           (options.likes.some(id=>themes.matchActivity(place,id))?5:0);
-        const repeated=(options.previousStopIds?.has(place.id)?12:0)+(options.earlierStops?.has(place.id)?1.5:0);
+        const repeated=options.previousStopIds?.has(place.id)?12:0;
         const radiusBias=options.themed?(distanceKm(anchor,place)||0)*distanceWeight*.25:0;
         return {place,score:distance*distanceWeight+destinationBias+diversification+preference+repeated+radiusBias+mobilityWeight*transportPreference(place,options.transport)+
           (template.kind==='visit'?visitPreference(place,variant,options.transport):0)};
@@ -788,7 +796,7 @@
     }
     return rankThemes([...candidates],options).map(theme=>theme.id);
   }
-  function itineraryScore(day,theme,required,earlierStops,start) {
+  function itineraryScore(day,theme,required,start) {
     const visits=day.stops.filter(stop=>stop.kind!=='stay');
     if (required&&!visits.some(stop=>stop.id===required.id)) return -Infinity;
     const first=visits[0];
@@ -799,7 +807,7 @@
         const wait=at-timeMinutes(previous.time,0)-previous.duration-travel;
         score-=Math.max(0,wait-20)*.12;
       }
-      score+=5+(themeVisit(stop,theme,at)?20:0)-(earlierStops?.has(stop.id)?1.5:0)-travel*.10;
+      score+=5+(themeVisit(stop,theme,at)?20:0)-travel*.10;
       previous=stop;
     }
     if(theme==='drive'&&day.driveSegment) score+=80;
@@ -847,8 +855,7 @@
       else if(options.arrivalHubId) throw Error('선택한 도착역·터미널을 이 지역에서 확인할 수 없어요. 도착지를 다시 골라 주세요.');
       else options.missingArrivalHub=true;
     }
-    const build=variant=>{
-      const anchor=chooseAnchor(initial,options,variant);
+    const build=(variant,anchor)=>{
       const used=new Set();let lastVisit=null;
       const days=allDates.map((date,index)=>{
         const candidates=daysAvailable[index];
@@ -860,7 +867,7 @@
         const variants=pairs.length?pairs.map(drivePair=>({...variant,drivePair})):[variant];
         const alternatives=variants.flatMap(v=>[false,true].map(first=>buildDay(candidates,dayOptions,v,date,dayAnchor,new Set(used),index,first)));
         const required=index===0?options.requiredPlace:null;
-        const best=alternatives.sort((a,b)=>itineraryScore(b,variant.theme,required,options.earlierStops,options.start)-itineraryScore(a,variant.theme,required,options.earlierStops,options.start))[0];
+        const best=alternatives.sort((a,b)=>itineraryScore(b,variant.theme,required,options.start)-itineraryScore(a,variant.theme,required,options.start))[0];
         for(const stop of best.stops) if (stop.kind!=='stay') {
           lastVisit=stop;
           for(const key of identityKeys(stop)) used.add(key);
@@ -882,24 +889,57 @@
         budget:options.budget,budgetVerified:false,timeIsPlanned:true,transport:options.transport,transportSummary:transportSummary(options.transport),
         requiredPlaceId:options.requiredPlaceId,likes:options.likes,avoids:options.avoids,pace:options.pace,range:options.range,arrivalHub:options.arrivalHub||null};
     };
-    if (!options.themed) return VARIANTS.map(build);
-    const planned=[],themesToTry=rankThemes(initial,options),earlierStops=new Set(),itineraries=new Set();
-    options.earlierStops=earlierStops;
-    for (const theme of themesToTry) {
-      const slot=VARIANTS[planned.length];
-      const prepared=build({...slot,theme:theme.id});
-      if (!prepared) continue;
-      const candidate=describeCourse(prepared,theme.id);
-      if (!candidate.theme) continue;
-      const signature=candidate.days.map(day=>day.stops.map(stop=>stop.id).join('|')).join('/');
-      if (itineraries.has(signature)) continue;
-      itineraries.add(signature);
-      planned.push(candidate);
-      for(const day of candidate.days) for(const stop of day.stops) earlierStops.add(stop.id);
-      if (planned.length===VARIANTS.length) break;
+    if (!options.themed) return VARIANTS.map(variant=>build(variant,chooseAnchors(initial,options,variant)[0]));
+    const themeOrder=rankThemes(initial,options);
+    const routesByPlaces=new Map();
+    for(const [priority,theme] of themeOrder.entries()){
+      // Expand the search when the top themes cannot produce enough usable routes.
+      if(priority>=5 && routesByPlaces.size>=6) break;
+      const variant={...VARIANTS[priority%VARIANTS.length],theme:theme.id};
+      for(const anchor of chooseAnchors(initial,options,variant,3)){
+        const built=build(variant,anchor);
+        if(!built) continue;
+        const course=describeCourse(built,theme.id);
+        if(!course.theme) continue;
+        const visits=course.days.flatMap(day=>day.stops.filter(stop=>stop.kind!=='stay'));
+        const ids=new Set(visits.map(stop=>stop.id));
+        const signature=JSON.stringify([...ids].sort());
+        const fresh=visits.filter(stop=>!options.previousStopIds.has(stop.id)).length;
+        if(!fresh && options.previousStopIds.size) continue;
+        const dailyQuality=course.days.reduce((sum,day)=>sum+
+          itineraryScore(day,theme.id,null,options.start)-(day.returnHub?.travelEstimateMinutes||0)*.10-
+          (day.stops.some(stop=>stop.kind!=='stay')?0:24),0)/course.days.length;
+        const affinity=options.themeScores?.[theme.id]||0;
+        const score=dailyQuality+affinity*8-priority*3+
+          (options.previousStopIds.size?16*fresh/ids.size:0);
+        const previous=routesByPlaces.get(signature);
+        const requested=course.theme===options.theme;
+        if(!previous || (requested!==previous.requested?requested:score>previous.score))
+          routesByPlaces.set(signature,{course,ids,score,requested});
+      }
     }
-    // Sparse areas may support just one idea. Never invent a different theme for the same date.
-    if (!planned.length) planned.push(describeCourse(build(VARIANTS[0]),''));
+    const pool=[...routesByPlaces.values()];
+    const planned=[],selectedIds=new Set(),selectedThemes=new Set();
+    while(pool.length && planned.length<VARIANTS.length){
+      const value=item=>{
+        let overlap=0;
+        for(const id of item.ids) if(selectedIds.has(id)) overlap++;
+        return item.score-28*overlap/item.ids.size-(selectedThemes.has(item.course.theme)?12:0)+
+          (!planned.length&&item.course.theme===options.theme?10000:0);
+      };
+      let best=0;
+      for(let i=1;i<pool.length;i++) if(value(pool[i])>value(pool[best])) best=i;
+      const {course,ids}=pool.splice(best,1)[0];
+      if(planned.length && [...ids].every(id=>selectedIds.has(id))) continue;
+      course.id=VARIANTS[planned.length].id;
+      planned.push(course);
+      selectedThemes.add(course.theme);
+      for(const id of ids) selectedIds.add(id);
+    }
+    if(!planned.length){
+      const variant=VARIANTS[0];
+      planned.push(describeCourse(build(variant,chooseAnchors(initial,options,variant)[0]),''));
+    }
     return planned;
   }
   function samePlace(a,b) {

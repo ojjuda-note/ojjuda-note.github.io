@@ -664,7 +664,9 @@ for(const [id,name] of [['qa-cafe','직접 고른 카페 QA'],['qa-unique','직�
     assert.equal(h.w.document.querySelectorAll('#page a[href^="/date/"]').length,1);
     assert.equal(h.$('#page a[href^="/date/"]').textContent,'데이트코스');
     await h.generate({days:'1'});
-    for(let i=0;i<3;i++) {
+    const previews=h.w.document.querySelectorAll('.dc-comparison [role="tab"]');
+    assert.ok(previews.length>0);
+    for(let i=0;i<previews.length;i++) {
       h.click('[data-date-action="course"][data-index="'+i+'"]');await flush();
       const stops=h.mounted.at(-1).settings.days[0].stops;
       assert.equal(stops.filter(stop=>stop.name===name).length,1);
@@ -814,7 +816,8 @@ test('meeting time is required before weather or ranking, and the generated advi
     assert.equal(h.$('[name="activity-hiking"]').value,'avoid');assert.equal(h.$('[name="activity-cafe"]').value,'like');
     assert.equal(requests.length,1);assert.equal(requests[0].startTime,'13:30');
     assert.equal(rankings.length,1);assert.equal(rankings[0].theme,'cafe');
-    assert.deepEqual(Object.keys(rankings[0]).sort(),['availableThemes','budget','conditions','endTime','pace','startTime','theme','transport']);
+    assert.deepEqual(Object.keys(rankings[0]).sort(),['availableThemes','budget','conditions','endTime','likedActivities','pace','startTime','theme','transport']);
+    assert.deepEqual(rankings[0].likedActivities,['cafe']);
     assert.equal(h.modelCreations.at(-1).themeScores.cafe,.9);assert.equal(h.modelCreations.at(-1).range,'short');
     const result=h.$('.dc-course-advice');assert.match(result.textContent,/13:30/);assert.match(result.textContent,/맑음 · 18°C/);
     assert.match(result.textContent,/드레스코드/);assert.match(result.textContent,/직선 합계 약/);assert.equal(result.querySelector('.dc-forecast a').href,'https://www.weather.go.kr/');
@@ -953,7 +956,13 @@ test('same-condition reroll recommends at least one new stop',async()=>{
     await h.open();
     const form={days:'1',transport:'walk',theme:'auto'};
     await h.generate(form);
-    const before=new Set(h.mounted.at(-1).settings.days[0].stops.map(stop=>stop.id));
+    const firstDay=h.mounted.at(-1).settings.days[0];
+    const card=h.$('.dc-comparison [aria-selected="true"]');
+    assert.ok(card.querySelector('strong').textContent.includes(firstDay.stops[0].name));
+    assert.match(card.textContent,/체류 .+ · 이동 약/);
+    assert.equal(h.$('.dc-search-conditions').open,false);
+    assert.ok(h.$('#dooriDateResults [data-date-action="new-course"]'));
+    const before=new Set(firstDay.stops.map(stop=>stop.id));
     await h.generate(form);
     const after=h.mounted.at(-1).settings.days[0].stops;
     const exhausted=h.$('#dooriDateStatus').textContent.includes('새로 추천할 코스를 찾지 못했어요');
@@ -970,7 +979,7 @@ test('a sparse course offers a one-click wider search',async()=>{
     const form={days:'1',transport:'walk',theme:'auto',city:'종로구'};
     for (let i=0;i<6&&!h.$('[data-date-action="wider-course"]');i++) await h.generate(form);
     assert.match(h.$('[data-date-action="wider-course"]').textContent,/서울 전체/);
-    assert.ok(h.$('[data-date-action="other-theme"]'));
+    assert.ok(h.$('[data-date-action="other-theme"][data-theme]')||h.$('[data-date-action="adjust-date"]'));
     const count=h.modelCreations.length;
     h.click('[data-date-action="wider-course"]');
     await waitFor(()=>h.modelCreations.length>count,'wider course generation');
