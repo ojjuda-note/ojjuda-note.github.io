@@ -54,3 +54,14 @@ h1 {
   .drawer:hover { background:#40382f; }
   .drawer:hover .drawer-label,.back:hover { text-decoration:underline; text-underline-offset:4px; }
 }
+
+.drawers .focus-test-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline: clamp(16px,3vw,26px);
+  color: #f0d099;
+  font-size: .875rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
