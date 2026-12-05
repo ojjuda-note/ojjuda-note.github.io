@@ -1,4 +1,4 @@
-import {createEngine,WEAPONS,PLAYABLE_WEAPONS,TANK_MODELS,roundFor,DEFENSE_ITEMS,ARMOR_BARRIER,shellRadius,canUseNuclear,NUCLEAR,ENERGY_PACK} from './engine.mjs?v=20261204-tank-shields2';
+import {createEngine,WEAPONS,PLAYABLE_WEAPONS,TANK_MODELS,roundFor,DEFENSE_ITEMS,ARMOR_BARRIER,shellRadius,canUseNuclear,NUCLEAR,ENERGY_PACK} from './engine.mjs?v=20261205-tank-balance1';
 const $=id=>document.getElementById(id),view=window.TankView;
 const pending=new Map(),origin=location.origin;
 let ready=false,available=false,current=null,engine=null,busy=false,uncertain=false,animation=false,moves=[],timer=0,polling=false,offset=0,coins=0,noticeTimer=0,epoch=0,selectedMode='solo',cpuTimer=0,cpuVersion='';
@@ -62,7 +62,7 @@ function modelSetup(){
  }
  for(const card of grid.children){card.disabled=busy||uncertain;card.setAttribute('aria-pressed',String(card.dataset.model===selected));}
  const m=TANK_MODELS[selected],round=m&&roundFor(6,selected,1);
- $('modelHint').textContent=m?'조준선 '+Math.round(m.guide*100)+'% · 위력 '+m.damage+' · 방어 '+Math.round(m.armor*100)+'% · '+round.name+' — '+round.desc:'이번 경기에 사용할 전차를 선택해 주세요.';
+ $('modelHint').textContent=m?'조준선 '+Math.round(m.guide*100)+'% · 일반탄 '+(m.volley===1?m.damage:(m.damage/m.volley)+'씩 '+m.volley+'발')+' · 피해 감소 '+Math.round(m.armor*100)+'% · '+round.name+' — '+round.desc:'이번 경기에 사용할 전차를 선택해 주세요.';
 }
 $('modelGrid').onclick=e=>{
  const id=e.target.closest('[data-model]')?.dataset.model;if(!Object.hasOwn(TANK_MODELS,id)||busy||uncertain)return;
