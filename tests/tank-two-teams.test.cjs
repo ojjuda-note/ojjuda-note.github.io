@@ -5,12 +5,18 @@ const {fixture,ids}=require('./tank-online-fixture.cjs');
 (async()=>{
  const {newGame,createEngine,advance,teamOf,planTeams}=await import('../games/tank/engine.mjs');
  const {computerCommand}=await import('../supabase/functions/tank/computer.mjs');
+ function mixedOrder(game){
+  const seats=game.tanks.map((_,i)=>i).sort((a,b)=>game.tanks[a].x-game.tanks[b].x);
+  assert.equal(new Set(game.tanks.map(t=>t.x)).size,seats.length);
+  for(let i=0;i<seats.length;i+=2)assert.notEqual(game.teams[seats[i]],game.teams[seats[i+1]]);
+  return seats;
+ }
  for(let count=2;count<=12;count+=2){
   const names=Array.from({length:count},(_,i)=>String(i));
   const game=newGame(names,'teams',45,0,'city',[],true);
   const blue=game.tanks.filter((_,i)=>teamOf(i)===0),red=game.tanks.filter((_,i)=>teamOf(i)===1);
   assert.ok(blue.length-red.length<=1);
-  assert.ok(Math.max(...blue.map(t=>t.x))<Math.min(...red.map(t=>t.x)));
+  mixedOrder(game);
   assert.equal(new Set(blue.map(t=>t.color)).size,1);
   assert.notEqual(blue[0].color,red[0].color);
   assert.deepEqual(createEngine(game).snapshot(),game);
@@ -26,7 +32,17 @@ const {fixture,ids}=require('./tank-online-fixture.cjs');
  assert.throws(()=>newGame(['a','b','c'],'odd',1,0,'city',[],true),/invalid_options/);
  const custom=newGame(['a','b','c','cpu'],'custom',1,0,'city',[],true,[1,1,0,0]);
  assert.deepEqual(custom.turnOrder,[0,2,1,3]);
- assert.ok(Math.min(...custom.tanks.slice(0,2).map(t=>t.x))>Math.max(...custom.tanks.slice(2).map(t=>t.x)));
+ const orders=new Set(),leftTeams=new Set();
+ for(let seed=0;seed<24;seed++){
+  const game=newGame(custom.names,'custom',seed,0,'random',[],true,custom.teams);
+  const seats=mixedOrder(game);
+  leftTeams.add(game.teams[seats[0]]);orders.add(seats.join(','));
+  assert.deepEqual(game,newGame(custom.names,'custom',seed,0,'random',[],true,custom.teams));
+ }
+ assert.equal(leftTeams.size,2);assert.ok(orders.size>4);
+ const oldPositions=structuredClone(custom);
+ oldPositions.tanks.forEach((t,i)=>{t.x=100+i*140;});
+ assert.deepEqual(createEngine(oldPositions).snapshot().tanks,oldPositions.tanks);
  assert.equal(custom.tanks[0].color,custom.tanks[1].color);
  assert.deepEqual(createEngine(custom).snapshot().teams,[1,1,0,0]);
  const shot=structuredClone(custom);shot.terrain.fill(150);
@@ -97,7 +113,7 @@ const {fixture,ids}=require('./tank-online-fixture.cjs');
   room=(await select(ids[11],room,0)).room;
   assert.deepEqual((await f.call(host,{action:'read',room_id:room.id})).room.teamPicks,[1,1,0]);
   room=(await f.start(host,room)).room;
-  assert.deepEqual(room.game.teams,[1,1,0,0]);assert.deepEqual(room.computerSeats,[3]);
+  assert.deepEqual(room.game.teams,[1,1,0,0]);assert.deepEqual(room.computerSeats,[3]);mixedOrder(room.game);
   assert.equal(room.game.names[3],'컴퓨터 1');
   assert.equal((await select(host,room,0)).error,'room_unavailable');
   assert.equal((await cmd(host,room,'cpu')).error,'not_your_turn');
@@ -118,7 +134,7 @@ const {fixture,ids}=require('./tank-online-fixture.cjs');
   assert.deepEqual(single.game.teams,[1,0]);assert.deepEqual(single.computerSeats,[1]);
   let local=await createTeam(ids[12],'local',3);
   local=(await f.call(ids[12],{action:'start',room_id:local.id,version:local.version,request_id:randomUUID(),teams:[0,0,0]})).room;
-  assert.deepEqual(local.game.teams,[0,0,0,1,1,1]);assert.deepEqual(local.computerSeats,[3,4,5]);
+  assert.deepEqual(local.game.teams,[0,0,0,1,1,1]);assert.deepEqual(local.computerSeats,[3,4,5]);mixedOrder(local.game);
   local=(await f.move(ids[12],local,{weapon:0,angle:45,power:5,moves:[]})).room;
   assert.equal(local.game.turn,3);
   assert.equal((await f.move(ids[12],local,{weapon:0,angle:45,power:5,moves:[]})).error,'not_your_turn');
