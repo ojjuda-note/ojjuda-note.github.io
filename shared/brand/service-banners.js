@@ -72,6 +72,12 @@
         link.append(copy, art);
         nav.append(link);
         if (service.testing) {
+          const editor = document.createElement('a');
+          editor.className = 'focus-test-link';
+          editor.href = '/focus/edit/';
+          editor.target = '_top';
+          editor.textContent = '포커스 사진 편집 열기';
+          nav.append(editor);
           const testing = document.createElement('a');
           testing.className = 'focus-test-link';
           testing.href = service.testing;
