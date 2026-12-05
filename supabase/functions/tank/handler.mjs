@@ -7,7 +7,12 @@ const actions=new Set(['list','mine','create','join','read','start','fire','cpu'
 function view({room:r,seat,coins}){
  if(!r)return null;
  const computerSeats=r.computer_seats||[],label=(name,i)=>computerSeats.includes(i)?name+' (컴퓨터)':name;
- const game=r.state&&computerSeats.length?{...r.state,names:r.state.names.map(label),tanks:r.state.tanks.map((tank,i)=>({...tank,name:label(tank.name,i)}))}:r.state;
+ let game=r.state&&computerSeats.length?{...r.state,names:r.state.names.map(label),tanks:r.state.tanks.map((tank,i)=>({...tank,name:label(tank.name,i)}))}:r.state;
+ // A cached 1.18.0 client enables infantry whenever the room contains a soldiers array.
+ if(game&&Object.hasOwn(game,'soldiers')){
+  const {soldiers,...state}=game;
+  game={...state,tanks:state.tanks.map(({crewPending,...tank})=>tank)};
+ }
  return {id:r.id,code:r.code,title:r.title,capacity:r.capacity,mode:r.mode||'online',names:r.names,seat,
   hostSeat:r.members.indexOf(r.host_id),status:r.status,version:r.version,deadline:r.deadline,
   lobbyModels:r.status==='waiting'&&r.mode==='online'?r.members.map(id=>r.lobby_models?.[id]??null):undefined,serverTime:Date.now(),game,event:r.last_event,computerSeats,rankExcluded:r.rank_excluded||[],coins};

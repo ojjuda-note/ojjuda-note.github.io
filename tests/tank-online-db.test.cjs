@@ -24,6 +24,9 @@ const {fixture,ids}=require('./tank-online-fixture.cjs');
   room=ok(await start(a,room));assert.deepEqual(room.game.tanks.map(t=>t.model),['needle','bastion']);
   assert.equal((await call(guest,{action:'choose_model',model:'thunder',version:room.version,room_id:room.id})).error,'room_unavailable');
   assert.equal((await move(a,room,{...command(6),model:'thunder'})).error,'model_locked');
+  // A previously active room may contain armed infantry beside a tank. Cached clients must also see a tank-only game.
+  const oldSoldiers=[{seat:1,x:room.game.tanks[0].x,y:room.game.tanks[0].y,dir:1,hp:3,exit:0,cooldown:0,phase:0,pose:'fire'}];
+  await db.query("update ojjuda_tank_internal.rooms set state=jsonb_set(jsonb_set(state,'{soldiers}',$2::jsonb),'{tanks,1,crewPending}','true') where id=$1",[room.id,JSON.stringify(oldSoldiers)]);
   assert.deepEqual(ok(await call(guest,{action:'read',room_id:room.id})).game,room.game);
   assert.equal((await move(guest,room,command())).error,'not_your_turn');
   assert.equal((await move(a,room,{...command(),moves:Array(251).fill(1)})).error,'bad_request');
