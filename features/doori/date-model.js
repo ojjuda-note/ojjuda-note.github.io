@@ -466,7 +466,9 @@
       return values.length?Math.min(...values):0;
     };
     const accessWalking=mode==='traffic'?(accessDistance(from)+accessDistance(to))*LIMITS.walk.factor:0;
-    const minutes=distance<.04?0:Math.ceil((distance*limit.factor/limit.kmh*60+limit.overhead+accessWalking/LIMITS.walk.kmh*60)/5)*5;
+    const parkingAllowance={available:10,limited:20,unknown:15,unavailable:25};
+    const overhead=mode==='car'?parkingAllowance[parkingStatus(to)]:limit.overhead;
+    const minutes=distance<.04?0:Math.ceil((distance*limit.factor/limit.kmh*60+overhead+accessWalking/LIMITS.walk.kmh*60)/5)*5;
     return {travelDistanceKm:Math.round(distance*100)/100,travelEstimateMinutes:minutes,travelIsEstimate:true,
       travelDistanceBasis:'straight-line',travelMode:mode};
   }
@@ -713,6 +715,7 @@
     const metrics=dayMetrics(result,options.transport);
     if (metrics.walkingDistanceIsPartial) warnings.push('산책장 안의 길이가 확인되지 않은 곳은 보행거리 합계에서 빠져 있어요. 실제 보행거리는 더 길 수 있어요.');
     if (options.transport==='traffic'&&stops.some(stop=>!transitAccess(stop).length)) warnings.push('역·정류장 접근 정보가 없는 장소가 있어요. 구간별 실제 버스·지하철 길찾기를 확인해 주세요.');
+    if (options.transport==='car'&&stops.some(stop=>['limited','unavailable'].includes(parkingStatus(stop)))) warnings.push('주차가 제한되거나 불가능한 장소가 있어요. 주변 주차장과 도보 이동을 확인해 주세요.');
     if (options.transport==='car'&&stops.some(stop=>parkingStatus(stop)==='unknown')) warnings.push('주차 정보가 없는 장소가 있어요. 방문 전 주차장 위치·요금·만차 여부를 확인해 주세요.');
     return {...result,warnings:unique(warnings),...metrics};
   }
