@@ -123,6 +123,7 @@ button:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
 #pClose{width:100%;height:42px;font-size:17px}
 @media (max-height:380px){.angle-step{width:32px}#prot{width:84px;height:48px}#fire{width:50px;height:50px;font-size:12px}.mv button,#wpn{height:34px}.pl{padding:3px 10px 5px}.pl .nm{font-size:14px}#wind b{font-size:16px}}
 #stage{display:grid;place-items:center}
+#teamPreview{margin:6px 0 12px;text-align:left}.teamLine{padding:3px 8px;margin:3px 0}.teamLine,.seatBadge.side0,.seatBadge.side1{border-inline-start:4px solid var(--team)}.side0{--team:#2383d1}.side1{--team:#d65553}#teamScore{white-space:nowrap;font-weight:700}
 #netHud{position:fixed;left:12px;bottom:92px;display:flex;gap:10px;align-items:center;color:#fff;font-size:13px;text-shadow:0 1px 3px #000}#netHud[hidden]{display:none}#netHud button{font:inherit;background:#24203ec9;color:#e5d9ef;border:1px solid #ffffff40;border-radius:8px;padding:6px 10px;touch-action:manipulation}#netNotice{position:fixed;top:23%;left:50%;transform:translateX(-50%);max-width:85%;color:#ffe3b0;background:#211d38d9;border-radius:10px;padding:6px 12px;font-size:14px;z-index:15;pointer-events:none}#netNotice:empty{display:none}.chip small{grid-column:1;grid-row:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}.ov[hidden],[hidden]{display:none!important}.lobby button,.lobby summary{touch-action:manipulation}#netTurn{max-width:280px}.roomRow .roomInfo{min-width:0;overflow-wrap:anywhere}
 @media(max-height:420px){#netHud{bottom:80px;font-size:12px}}
 #controls{display:contents}
@@ -176,7 +177,7 @@ body:not(.in-match) #controls{display:none}
 <div id="banner"></div>
 
 <div id="controls">
-<div id="netHud" hidden><span id="netTurn"></span><span id="netCoins"></span><button id="soloSpeed" type="button" hidden aria-label="혼자 하기 속도 1배, 누르면 2배">속도 ×1</button><button id="surrender">항복</button></div>
+<div id="netHud" hidden><span id="teamScore" hidden></span><span id="netTurn"></span><span id="netCoins"></span><button id="soloSpeed" type="button" hidden aria-label="혼자 하기 속도 1배, 누르면 2배">속도 ×1</button><button id="surrender">항복</button></div>
 <div id="left" class="pnl">
   <button id="wpn" class="btn" aria-label="포탄과 방어 아이템 선택"><span class="loadout-name"><small id="modelName">전차 · 포탄</small><span id="wName">일반탄</span></span><span id="wAmmo">∞</span></button>
   <div class="mv"><button id="mvL" class="btn" aria-label="왼쪽으로 이동">◀</button><button id="mvR" class="btn" aria-label="오른쪽으로 이동">▶</button></div>
@@ -213,7 +214,9 @@ body:not(.in-match) #controls{display:none}
   <div id="mapSetup"><label class="ge-label" for="battlefield">전장</label><select id="battlefield"><option value="random">무작위 전장</option><option value="desert">사막 · 붉은 협곡</option><option value="beach">해변 · 등대 해안</option><option value="city">시가전 · 해 질 녘 도심</option></select></div>
   <div id="entryHome">
    <div class="seg ge-play-modes" role="group" aria-label="게임 모드"><button type="button" id="soloMode" class="on" aria-pressed="true">혼자 하기</button><button type="button" id="localMode" aria-pressed="false">같은 기기</button><button type="button" id="onlineMode" aria-pressed="false">온라인 대전</button></div>
-   <div id="soloSetup"><label class="ge-label" for="soloOpponents">컴퓨터 상대</label><select id="soloOpponents"><option value="1">컴퓨터 1명</option><option value="2">컴퓨터 2명</option><option value="3" selected>컴퓨터 3명</option><option value="4">컴퓨터 4명</option><option value="5">컴퓨터 5명</option><option value="6">컴퓨터 6명</option><option value="7">컴퓨터 7명</option><option value="8">컴퓨터 8명</option><option value="9">컴퓨터 9명</option><option value="10">컴퓨터 10명</option><option value="11">컴퓨터 11명</option></select><button id="startSolo" class="ge-primary" type="button" disabled>혼자 시작하기</button><span class="ge-hint">나 1명 + 컴퓨터 · 시간 제한 없이 즐겨요</span></div>
+   <label class="ge-label" for="battleRules">대전 방식</label><select id="battleRules"><option value="individual">개인전</option><option value="teams">두 팀전 · 청팀 대 홍팀</option></select>
+   <div id="teamPreview" aria-live="polite" hidden></div>
+   <div id="soloSetup"><label class="ge-label" for="soloOpponents">컴퓨터 수</label><select id="soloOpponents"><option value="1">컴퓨터 1명</option><option value="2">컴퓨터 2명</option><option value="3" selected>컴퓨터 3명</option><option value="4">컴퓨터 4명</option><option value="5">컴퓨터 5명</option><option value="6">컴퓨터 6명</option><option value="7">컴퓨터 7명</option><option value="8">컴퓨터 8명</option><option value="9">컴퓨터 9명</option><option value="10">컴퓨터 10명</option><option value="11">컴퓨터 11명</option></select><button id="startSolo" class="ge-primary" type="button" disabled>혼자 시작하기</button><span class="ge-hint">나 1명 + 컴퓨터 · 시간 제한 없이 즐겨요</span></div>
    <div id="localSetup" hidden><label class="ge-label" for="localPlayers">함께할 인원</label><select id="localPlayers"><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option><option value="6">6명</option><option value="7">7명</option><option value="8">8명</option><option value="9">9명</option><option value="10">10명</option><option value="11">11명</option><option value="12">12명</option></select><button id="startLocal" class="ge-primary" type="button" disabled>함께 시작하기</button><span class="ge-hint">한 기기에서 번갈아 조작해요.<br>유료탄은 로그인한 계정의 쭈에서 차감돼요.</span></div>
    <div id="lobbyHome" hidden>
     <form id="createRoom"><label class="ge-label" for="roomTitle">방 제목</label><input id="roomTitle" maxlength="40" value="탱크 한 판 같이 해요" required><label class="ge-label" for="roomCapacity">최대 인원</label><select id="roomCapacity"><option value="2">2명</option><option value="3">3명</option><option value="4" selected>4명</option><option value="5">5명</option><option value="6">6명</option><option value="7">7명</option><option value="8">8명</option><option value="9">9명</option><option value="10">10명</option><option value="11">11명</option><option value="12">12명</option></select><button class="ge-primary" type="submit">방 만들기</button></form>
@@ -224,7 +227,7 @@ body:not(.in-match) #controls{display:none}
   <div id="waitingRoom" hidden><h2 id="waitingTitle"></h2><div id="waitingCodeRow" class="waiting-code"><strong id="waitingCode"></strong><button id="copyCode" class="ge-secondary" type="button">복사</button></div><p id="waitingCount"></p><div id="waitingNames"></div><p id="waitingHint">방장이 시작하면 모두 함께 전투에 들어가요.</p><button id="inviteFriends" class="ge-secondary" type="button">친구 초대</button><div class="tank-room-actions"><button id="leaveRoom" class="ge-secondary" type="button">방 나가기</button><button id="startMatch" class="ge-primary" type="button">전투 시작</button></div></div>
   <button id="exitEntry" class="ge-secondary" type="button">오락실로</button>
   <p id="netMessage" class="ge-hint" role="status">오쭈다 로그인 확인 중…</p>
-  <details class="ge-more"><summary>게임 방법 · 순위 · 탄 가격</summary><button type="button" class="ge-secondary" data-practice-replay>튜토리얼</button><p>순위는 이긴 상대 수 → 같은 상대 수에서의 이번 달 최고 연승 → 먼저 달성한 순이에요. 한 번 지면 상대 수에 관계없이 현재 연승은 0부터 다시 세지만, 이번 달 최고 연승은 남아요. 예를 들어 11명 상대 1연승은 4명 상대 10연승보다 높아요. 유료탄으로 이겨도 똑같이 인정돼요.</p><p>휴대폰을 가로·세로 어느 방향으로 들어도 플레이할 수 있어요. 바람은 0~3이 70%, 4~7이 20%, 8~10이 10% 확률로 매 차례 바뀌고, 그 차례의 조준과 비행 중에는 유지돼요. 높이 쏠수록 바람에 오래 밀려요. 컴퓨터도 바람 세기를 어림잡아 쏴요. 각도기를 누르거나 끌어서 각도를 맞추고, ◀ / ▶ 버튼으로 포신을 왼쪽 / 오른쪽으로 0.5도씩 기울여요. 파워는 − / + 버튼으로 1씩 조절하거나 위쪽 막대를 눌러 맞춰요. 각도·파워 버튼을 길게 누르면 계속 조절되고, 손을 떼면 멈춰요. 맞춘 뒤 발사를 눌러요. 마지막 발사 각도와 힘은 내 차례가 돌아오거나 이어하기를 해도 그대로 유지돼요. 왼쪽 아래 이동 화살표로 탱크를 움직이고 화면을 밀어 전장을 볼 수 있어요.</p><p>공격 포탄이나 폭발이 맨바닥까지 닿으면 지진이 나요. 바닥에 남은 얇은 흙을 뚫었을 때도 발생해요. 높은 땅이 무너지고 구덩이가 메워져 전장 전체가 평평해져요. 떨어지는 탱크에는 착지할 때 낙하 피해가 들어가요. 지진은 한 번 발사할 때 한 번만 발생해요.</p><table aria-label="포탄 발사 1회 가격"><tbody><tr><th scope="row">무료</th><td>일반탄</td></tr><tr><th scope="row">1쭈</th><td>선택한 전차의 전용탄</td></tr><tr><th scope="row">2쭈</th><td>관통탄 · 에너지 40% 이하</td></tr></tbody></table><p>관통탄은 흙을 뚫고 맵 끝까지 직진하며 직격한 탱크마다 에너지 15를 깎아요. 탄이 지나가면 위에 남은 흙이 아래로 떨어져요. 핵탄은 내 에너지가 1~19%일 때만 나타나며 발사당 5쭈예요. 발사를 누르면 포구에 1초 동안 기를 모은 뒤 자동으로 쏴요. 에너지 채우기는 내 차례에 2쭈로 최대 25를 즉시 회복해요. 차례마다 한 번 쓸 수 있고, 회복 후에도 발사할 수 있어요. 방어 아이템은 종류별로 한 경기 한 번씩 무료예요. 내 차례에 고르고 발사하면 장착되고, 적 포탄을 한 번 막으면 소모돼요.</p><p>전투 시작 전에 송곳, 철벽, 우레 중 한 대를 고르세요. 전투 중에는 포탄만 바꿀 수 있어요. 새 경기에서는 세 전차가 모두 3배 커져요. 전차 크기와 피격 범위는 모두 같아요. 가까이서 쏘면 탄이 모이고, 멀리 쏠수록 좌우로 퍼져요. 먼 거리에서는 송곳이 가장 정확하고 우레가 가장 많이 퍼져요. 송곳은 집중탄, 철벽은 방벽탄, 우레는 파쇄탄을 써요. 전용탄은 발사할 때만 1쭈를 쓰고, 다음 차례에는 일반탄으로 돌아와요. 같은 기기에서는 로그인한 계정의 쭈를 함께 써요. 컴퓨터는 일반탄을 사용해요.</p><p>같은 기기는 2~12명이 시간 제한 없이 번갈아 조작해요. 온라인은 2~12명이 각자의 기기로 참여해요. 살아 있는 탱크가 한 번씩 쏘면 다음 라운드의 발사 순서가 무작위로 섞여요. 차례를 3번 연속 놓치면 탈락하고 관전할 수 있어요. 혼자 하기는 속도 ×1 / ×2 / ×4 / ×8을 선택할 수 있고, 내 탱크가 파괴되면 종료돼요.</p></details>
+  <details class="ge-more"><summary>게임 방법 · 순위 · 탄 가격</summary><button type="button" class="ge-secondary" data-practice-replay>튜토리얼</button><p>순위는 이긴 상대 수 → 같은 상대 수에서의 이번 달 최고 연승 → 먼저 달성한 순이에요. 한 번 지면 상대 수에 관계없이 현재 연승은 0부터 다시 세지만, 이번 달 최고 연승은 남아요. 예를 들어 11명 상대 1연승은 4명 상대 10연승보다 높아요. 유료탄으로 이겨도 똑같이 인정돼요.</p><p>휴대폰을 가로·세로 어느 방향으로 들어도 플레이할 수 있어요. 바람은 0~3이 70%, 4~7이 20%, 8~10이 10% 확률로 매 차례 바뀌고, 그 차례의 조준과 비행 중에는 유지돼요. 높이 쏠수록 바람에 오래 밀려요. 컴퓨터도 바람 세기를 어림잡아 쏴요. 각도기를 누르거나 끌어서 각도를 맞추고, ◀ / ▶ 버튼으로 포신을 왼쪽 / 오른쪽으로 0.5도씩 기울여요. 파워는 − / + 버튼으로 1씩 조절하거나 위쪽 막대를 눌러 맞춰요. 각도·파워 버튼을 길게 누르면 계속 조절되고, 손을 떼면 멈춰요. 맞춘 뒤 발사를 눌러요. 마지막 발사 각도와 힘은 내 차례가 돌아오거나 이어하기를 해도 그대로 유지돼요. 왼쪽 아래 이동 화살표로 탱크를 움직이고 화면을 밀어 전장을 볼 수 있어요.</p><p>공격 포탄이나 폭발이 맨바닥까지 닿으면 지진이 나요. 바닥에 남은 얇은 흙을 뚫었을 때도 발생해요. 높은 땅이 무너지고 구덩이가 메워져 전장 전체가 평평해져요. 떨어지는 탱크에는 착지할 때 낙하 피해가 들어가요. 지진은 한 번 발사할 때 한 번만 발생해요.</p><table aria-label="포탄 발사 1회 가격"><tbody><tr><th scope="row">무료</th><td>일반탄</td></tr><tr><th scope="row">1쭈</th><td>선택한 전차의 전용탄</td></tr><tr><th scope="row">2쭈</th><td>관통탄 · 에너지 40% 이하</td></tr></tbody></table><p>관통탄은 흙을 뚫고 맵 끝까지 직진하며 직격한 탱크마다 에너지 15를 깎아요. 탄이 지나가면 위에 남은 흙이 아래로 떨어져요. 핵탄은 내 에너지가 1~19%일 때만 나타나며 발사당 5쭈예요. 발사를 누르면 포구에 1초 동안 기를 모은 뒤 자동으로 쏴요. 에너지 채우기는 내 차례에 2쭈로 최대 25를 즉시 회복해요. 차례마다 한 번 쓸 수 있고, 회복 후에도 발사할 수 있어요. 방어 아이템은 종류별로 한 경기 한 번씩 무료예요. 내 차례에 고르고 발사하면 장착되고, 적 포탄을 한 번 막으면 소모돼요.</p><p>전투 시작 전에 송곳, 철벽, 우레 중 한 대를 고르세요. 전투 중에는 포탄만 바꿀 수 있어요. 새 경기에서는 세 전차가 모두 3배 커져요. 전차 크기와 피격 범위는 모두 같아요. 가까이서 쏘면 탄이 모이고, 멀리 쏠수록 좌우로 퍼져요. 먼 거리에서는 송곳이 가장 정확하고 우레가 가장 많이 퍼져요. 송곳은 집중탄, 철벽은 방벽탄, 우레는 파쇄탄을 써요. 전용탄은 발사할 때만 1쭈를 쓰고, 다음 차례에는 일반탄으로 돌아와요. 같은 기기에서는 로그인한 계정의 쭈를 함께 써요. 컴퓨터는 일반탄을 사용해요.</p><p>같은 기기는 2~12명이 시간 제한 없이 번갈아 조작해요. 온라인은 2~12명이 각자의 기기로 참여해요. 살아 있는 탱크가 한 번씩 쏘면 다음 라운드의 발사 순서가 무작위로 섞여요. 차례를 3번 연속 놓치면 탈락하고 관전할 수 있어요. 혼자 하기는 속도 ×1 / ×2 / ×4 / ×8을 선택할 수 있고, 개인전에서는 내 탱크가 파괴되면 종료돼요. 두 팀전은 청팀과 홍팀으로 나눠 싸워요. 아군 포탄은 동료 전차를 통과하고, 땅이 무너지면 낙하 피해를 입을 수 있어요. 상대 전차를 모두 쓰러뜨리면 우리 팀 전체가 승리해요. 두 팀전은 개인 순위에 반영되지 않아요.</p></details>
  </section>
 </main>
 <div id="netNotice" role="status"></div>
@@ -791,6 +794,10 @@ function drawTank(t,i){
   ctx.save();ctx.translate(t.x,t.y);ctx.scale(TS,TS);
   if(t.hp<=0){ctx.fillStyle='#2a2630';rr(-13,-5,26,6,3);ctx.fillStyle='#3a3540';ctx.beginPath();ctx.arc(0,-5,6,Math.PI,0);ctx.fill();ctx.restore();return;}
   ctx.drawImage(tankSprite(t),-21,-31,42,37);
+  if(renderTeams){
+    ctx.font='bold 7px system-ui';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#18212b';
+    const label=i%2?'홍':'청';ctx.strokeText(label,0,-21);ctx.fillStyle=t.color;ctx.fillText(label,0,-21);
+  }
   if(t.defense)drawBarrier(window.TankOnline.defenses[t.defense]);
   if(t.shield>0)drawBarrier(window.TankOnline.armorBarrier);
   ctx.restore();
@@ -843,7 +850,7 @@ function syncUI(){
   powerSlider.setAttribute('aria-disabled',String(!adjust));powerSlider.tabIndex=adjust?0:-1;
   if(state==='wait')fireB.disabled=true;
   lB.disabled=rB.disabled=!can||!t||t.fuel<=0;
-  fireB.innerHTML=!can?(['watch','cpu','cpuAim','cpuFire','cpuDrive'].includes(state)?'상대<br>차례':state==='fly'||state==='settle'?'비행 중':'발사')
+  fireB.innerHTML=!can?(['watch','cpu','cpuAim','cpuFire','cpuDrive'].includes(state)?(renderTeams?'대기 중':'상대<br>차례'):state==='fly'||state==='settle'?'비행 중':'발사')
     :'발사';
   if(!t)return;
   const model=window.TankOnline?.models?.[t.model];
@@ -1027,7 +1034,7 @@ function sfx(type,r=26){try{
 }catch(e){}}
 
 
-let tankRenderEngine=null,tankRenderDirty=-1,tankHistory=[],tankAimPreview=null;
+let renderTeams=false,tankRenderEngine=null,tankRenderDirty=-1,tankHistory=[],tankAimPreview=null;
 let tankHP=null,tankDeaths=new Set(),tankBursts=[],tankDebris=[],tankQuake=null,tankQuakeFX=null;
 function startQuakeEffects(quake){
  if(reduceMotion)return;
@@ -1087,7 +1094,7 @@ window.TankView={
  use(engine,canAim){
   const v=engine.view(),changed=tankRenderEngine!==engine,oldState=state;
   ({W,MH,PL,FLOOR,FR,GW,GH,K,TS,WINDMAX,wind,ground,mask,tanks,turn,shots,booms,bits,floats,shotNo}=v);
-  mapId=v.battlefield||'desert';
+  mapId=v.battlefield||'desert';renderTeams=v.teamBattle;
   if(changed)cv.setAttribute('aria-label',scenery[mapId].name+' 전장');
   tanks.forEach((t,i)=>{if(t.hp<=0&&tankHP?.[i]>0)tankDestroyed(t,i);});
   tankHP=tanks.map(t=>t.hp);
@@ -1109,7 +1116,7 @@ window.TankView={
   paths=[...tankHistory,...v.paths];
   if(changed){tankRenderEngine=engine;prepTerrainCanvas();tankRenderDirty=-1;buildRoster();this.resize();
    if(!pan){camManual=false;camX=clamp(tanks[turn].x-VW/2,0,Math.max(0,W-VW));camY=0;}
-   tanks.forEach((t,i)=>{t.chip.title=t.name;const label=document.createElement('small');label.textContent=t.name+(i===window.TankOnline?.seat?.()?' (나)':'');t.chip.prepend(label);});
+   tanks.forEach((t,i)=>{t.chip.title=t.name;const label=document.createElement('small');label.textContent=(v.teamBattle?(i%2?'홍팀':'청팀')+' · ':'')+t.name+(i===window.TankOnline?.seat?.()?' (나)':'');t.chip.prepend(label);});
    resetAimInput();closePicker();}
   if(tankRenderDirty!==v.dirty){tDirty=true;tankRenderDirty=v.dirty;}
   if(changed||oldState!==state||frame%10===0)syncUI();
@@ -1153,6 +1160,6 @@ function loop(ts){
 }
 requestAnimationFrame(loop);
 </script>
-<script type="module" src="./online.mjs?v=20261205-tank-soil1"></script>
+<script type="module" src="./online.mjs?v=20261205-tank-teams1"></script>
 </body>
 </html>

@@ -112,6 +112,10 @@ export function currentWind(saved){
 }
 // Stored weather and the HUD share a fixed scale. Matches select how far that wind pushes a shell.
 export const windPush=(saved,wind)=>saved.windRules===2?2*wind:wind;
+export const TEAM_NAMES=Object.freeze(['청팀','홍팀']);
+const TEAM_COLORS=['#63bbff','#ff817c'];
+export const teamOf=seat=>seat%2;
+export const allied=(game,a,b)=>game.teamBattle===true&&a!==b&&teamOf(a)===teamOf(b);
 export function createEngine(saved){
  const battlefield=BATTLEFIELDS.includes(saved.battlefield)?saved.battlefield:null;
  const models=saved.modelBalance===2?TANK_MODELS:priorTankModels;
@@ -241,7 +245,7 @@ function carve(x,y,r,vertical=1){circleCells(x,y,r,0,vertical);}
 
 function fillCircle(x,y,r){circleCells(x,y,r,1);}
 
-function mkTank(x,i,name,cpu){return{x,y:surf(x),vy:0,color:COLORS[i],ang:90,pow:5,name,hp:100,ammo:WEAPONS.map(w=>w.ammo),w:0,basicWeapon:0,cpu,hitT:0,fuel:FUEL,...(battlefield?{model:modelIds[(i+(saved.seed>>>0)%3)%3]}:{})};}
+function mkTank(x,i,name,cpu){return{x,y:surf(x),vy:0,color:saved.teamBattle?TEAM_COLORS[teamOf(i)]:COLORS[i],ang:90,pow:5,name,hp:100,ammo:WEAPONS.map(w=>w.ammo),w:0,basicWeapon:0,cpu,hitT:0,fuel:FUEL,...(battlefield?{model:modelIds[(i+(saved.seed>>>0)%3)%3]}:{})};}
 
 function shuffleTurns(){
  turnOrder=tanks.flatMap((t,i)=>t.hp>0?[i]:[]);
@@ -249,6 +253,15 @@ function shuffleTurns(){
   turnSeed=(Math.imul(turnSeed,1664525)+1013904223)>>>0;
   const j=Math.floor(turnSeed/4294967296*(i+1));
   [turnOrder[i],turnOrder[j]]=[turnOrder[j],turnOrder[i]];
+ }
+ if(saved.teamBattle){
+  const sides=[turnOrder.filter(i=>teamOf(i)===0),turnOrder.filter(i=>teamOf(i)===1)];
+  let side=1-teamOf(turn);
+  turnOrder=[];
+  while(sides[0].length||sides[1].length){
+   if(sides[side].length)turnOrder.push(sides[side].pop());
+   side=1-side;
+  }
  }
  round++;
 }
@@ -371,7 +384,7 @@ function stepStraight(s){
  s.x+=s.vx*travel/s.speed;s.y+=s.vy*travel/s.speed;s.remaining-=travel;
  drillSegment(fromX,fromY,s.x,s.y,s.w.r);
  for(const [seat,t] of tanks.entries()){
-  if(seat===s.owner||t.hp<=0||s.hitSeats.has(seat))continue;
+  if(seat===s.owner||allied(saved,s.owner,seat)||t.hp<=0||s.hitSeats.has(seat))continue;
   if(!touchesBarrier(s,t,STRAIGHT_HITBOX,fromX,fromY))continue;
   s.hitSeats.add(seat);t.hp=Math.max(0,t.hp-s.w.dmg);t.hitT=30;
   floats.push({x:t.x,y:t.y-labelOffset,txt:'-'+s.w.dmg,t:0});syncUI();
@@ -402,7 +415,7 @@ function checkHit(s,fromX,fromY){
     return;
   }
   touchBedrock(s);
-  for(let i=0;i<tanks.length;i++){const t=tanks[i];if(t.hp<=0)continue;if(i===(s.sourceSeat??s.owner)&&s.age<24)continue;
+  for(let i=0;i<tanks.length;i++){const t=tanks[i];if(t.hp<=0||allied(saved,s.sourceSeat??s.owner,i))continue;if(i===(s.sourceSeat??s.owner)&&s.age<24)continue;
     const distance=Math.hypot(s.x-t.x,s.y-(t.y-6*TS));
     if(s.ignoreSeat===i){
       if(distance<=s.clearRadius)continue;
@@ -428,7 +441,7 @@ function impact(s){
   if(s.canHome&&s.x>=0&&s.x<=W){
     let target=-1,nearest=WEAPONS[8].r;
     for(let i=0;i<tanks.length;i++){
-      const t=tanks[i];if(i===s.owner||t.hp<=0)continue;
+      const t=tanks[i];if(i===s.owner||allied(saved,s.sourceSeat??s.owner,i)||t.hp<=0)continue;
       const d=Math.hypot(t.x-s.x,t.y-4-s.y);
       if(d<=nearest&&(target<0||d<nearest)){target=i;nearest=d;}
     }
@@ -532,7 +545,7 @@ function growBoom(b){
   if(b.dirt){if(cr>b.cr){fillCircle(b.x,b.y,cr);b.cr=cr;}return;}
   if(cr>b.cr){if(b.w.kind!=='scatter'&&b.w.kind!=='steelrain-pellet'&&b.w.kind!=='dig')carve(b.x,b.y,cr,b.w.craterScaleY??1);b.cr=cr;}
   blastBedrock(b,cr);
-  if(b.w.dmg>0)for(const [seat,t] of tanks.entries()){if(t.hp<=0||b.hit.has(t))continue;
+  if(b.w.dmg>0)for(const [seat,t] of tanks.entries()){if(t.hp<=0||allied(saved,b.sourceSeat,seat)||b.hit.has(t))continue;
     const d=t===b.directTarget?0:Math.hypot(t.x-b.x,(t.y-(large?6*TS:4))-b.y);
     if(d<b.r+8&&d<=cr+8){b.hit.add(t);
       const f=1-Math.max(0,d-5)/(b.r+8),falloff=Math.pow(f,b.w.damageFalloff??1);
@@ -626,9 +639,13 @@ function step(){
  if(state==='settle'&&--settleT<=0)finishTurn();
  if(tDirty){dirty++;tDirty=false;}
 }
+function battleOver(){
+ const survivors=tanks.flatMap((tank,i)=>tank.hp>0?[i]:[]);
+ return saved.teamBattle?new Set(survivors.map(teamOf)).size<=1:survivors.length<=1;
+}
 function finishTurn(){
  turnOrder=turnOrder.filter(i=>i!==turn&&tanks[i].hp>0);
- const alive=tanks.filter(t=>t.hp>0);over=alive.length<=1;
+ over=battleOver();
  if(over){state='end';return;}
  if(!turnOrder.length)shuffleTurns();
  startTurn(turnOrder[0]);
@@ -665,7 +682,7 @@ function begin(command){
 function snapshot(){
  if(shots.length||active.size||quake||(drilledSoil.size&&!inheritedTunnels))throw Error('simulation_incomplete');
  const terrain=Array.from({length:GW},(_,x)=>surf(x*CS)/CS);
- return {...(battlefield?{battlefield}:{}),...(saved.modelBalance===2?{modelBalance:2}:{}),...([1,2].includes(saved.rangeAccuracy)?{rangeAccuracy:saved.rangeAccuracy}:{}),...(large?{tankSize:3}:{}),...(saved.windRules===2?{windRules:2}:{}),...(saved.equipment===1?{equipment:1}:{}),...(loadout===1?{loadout}:{}),runId,names:saved.names,width:W,seed:rng,weatherSeed,windTime:windTime+frame*1000/60,windIndex,turn,turnOrder:[...turnOrder],round,turnSeed,wind,windMax:WIND_MAX,shotNo,over,
+ return {...(saved.teamBattle?{teamBattle:true}:{}),...(battlefield?{battlefield}:{}),...(saved.modelBalance===2?{modelBalance:2}:{}),...([1,2].includes(saved.rangeAccuracy)?{rangeAccuracy:saved.rangeAccuracy}:{}),...(large?{tankSize:3}:{}),...(saved.windRules===2?{windRules:2}:{}),...(saved.equipment===1?{equipment:1}:{}),...(loadout===1?{loadout}:{}),runId,names:saved.names,width:W,seed:rng,weatherSeed,windTime:windTime+frame*1000/60,windIndex,turn,turnOrder:[...turnOrder],round,turnSeed,wind,windMax:WIND_MAX,shotNo,over,
   terrain,...(inheritedTunnels?.length?{tunnels:inheritedTunnels.map(row=>row.slice())}:{}),
   tanks:tanks.map(({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,model,shield,defense,usedDefense,repaired})=>({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,...(model?{model}:{}),...(shield>0?{shield}:{}),...(defense?{defense}:{}),...(usedDefense?.length?{usedDefense:[...usedDefense]}:{}),...(repaired?{repaired:true}:{})}))};
 }
@@ -679,7 +696,11 @@ if(saved.terrain){
 }else{
  genWorld();const slots=[];
  for(let i=0;i<NT;i++)slots.push(Math.round(clamp(W*(i+.5)/NT+(random()-.5)*W/NT*.4,spawnMargin,W-spawnMargin)));
- for(let i=slots.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
+ // Teammates deploy on the same side. Individual games keep their shuffled positions.
+ if(saved.teamBattle){
+  const middle=Math.ceil(NT/2),left=slots.slice(0,middle),right=slots.slice(middle).reverse();
+  for(let i=0;i<NT;i++)slots[i]=(teamOf(i)===0?left:right)[Math.floor(i/2)];
+ }else for(let i=slots.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
  for(const x of slots)flatten(x,large?trackMargin:10);buildMask();
  tanks=saved.names.map((name,i)=>mkTank(slots[i],i,name,false));startTurn(0,false);
 }
@@ -691,9 +712,9 @@ if(over)state='end';
 return {step,move,begin,snapshot,
  // Retain clock metadata for older clients without changing the turn's weather.
  setWindTime(time){if(state==='aim'&&Number.isFinite(time)){windTime=time;frame=0;}},
- surrender(seat){if(!tanks[seat]||tanks[seat].hp<=0)throw Error('already_eliminated');tanks[seat].hp=0;turnOrder=turnOrder.filter(i=>i!==seat);if(seat===turn||tanks.filter(t=>t.hp>0).length<=1)finishTurn();},
+ surrender(seat){if(!tanks[seat]||tanks[seat].hp<=0)throw Error('already_eliminated');tanks[seat].hp=0;turnOrder=turnOrder.filter(i=>i!==seat);if(seat===turn||battleOver())finishTurn();},
  skip(){if(over)return;tanks[turn].misses=(saved.tanks?.[turn]?.misses||0)+1;if(tanks[turn].misses>=3)tanks[turn].hp=0;finishTurn();},
- view:()=>({battlefield,loadout,equipment:saved.equipment,W,H,VW,MH,PL,FLOOR,FR,GW,GH,K,TS,WINDMAX,wind,ground,mask,tanks,turn,turnOrder,round,state,shots,booms,bits,floats,paths,shotNo,frame,dirty,over,quake})};
+ view:()=>({battlefield,teamBattle:saved.teamBattle===true,loadout,equipment:saved.equipment,W,H,VW,MH,PL,FLOOR,FR,GW,GH,K,TS,WINDMAX,wind,ground,mask,tanks,turn,turnOrder,round,state,shots,booms,bits,floats,paths,shotNo,frame,dirty,over,quake})};
 }
 // Movement is normally submitted with the shot. Commit it with an immediate repair instead.
 export function simulateRepair(saved,seat,moves){
@@ -725,12 +746,12 @@ export function validateCommand(c){
  if(c.windTime!==undefined&&(!Number.isSafeInteger(c.windTime)||c.windTime<0))throw Error('invalid_move');
  if(c.basicWeapon!==undefined&&!isBasicWeapon(c.basicWeapon))throw Error('invalid_move');
 }
-export function newGame(names,runId,seed,windTime=0,battlefield='random',models=[]){
+export function newGame(names,runId,seed,windTime=0,battlefield='random',models=[],teamBattle=false){
  if(!Array.isArray(names)||names.length<2||names.length>12)throw Error('need_players');
  if(battlefield==='random')battlefield=BATTLEFIELDS[(seed>>>0)%BATTLEFIELDS.length];
  if(battlefield!==null&&!BATTLEFIELDS.includes(battlefield))throw Error('invalid_options');
  if(!Array.isArray(models)||models.length>names.length||models.some(m=>!Object.hasOwn(TANK_MODELS,m)))throw Error('invalid_options');
- const game=createEngine({names,runId,seed,windTime,battlefield,modelBalance:battlefield?2:0,equipment:battlefield?1:0,windRules:battlefield?2:0,rangeAccuracy:battlefield?2:0,tankSize:battlefield?3:1,loadout:battlefield?1:0}).snapshot();
+ const game=createEngine({names,runId,seed,windTime,battlefield,teamBattle,modelBalance:battlefield?2:0,equipment:battlefield?1:0,windRules:battlefield?2:0,rangeAccuracy:battlefield?2:0,tankSize:battlefield?3:1,loadout:battlefield?1:0}).snapshot();
  models.forEach((model,i)=>{game.tanks[i].model=model;});
  return game;
 }

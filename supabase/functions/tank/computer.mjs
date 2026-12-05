@@ -1,5 +1,5 @@
 // Bounded, deterministic aiming. Computer turns use only the free standard round.
-import {advance,mapWidth,currentWind,tankScaleFor,windPush,WIND_MAX} from './engine.mjs';
+import {allied,advance,mapWidth,currentWind,tankScaleFor,windPush,WIND_MAX} from './engine.mjs';
 export const COMPUTER_ACCURACY=.4;
 // Each CPU reads the direction but only estimates a fraction of the strength for its turn.
 function estimatedWeather(saved){
@@ -14,7 +14,7 @@ function estimatedWeather(saved){
 export function computerCommand(saved,windTime=Math.round(saved.windTime??0)){
  const tanks=saved.tanks,t=tanks[saved.turn];
  if(!t||t.hp<=0)throw Error('invalid_move');
- const target=tanks.filter((other,i)=>i!==saved.turn&&other.hp>0).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x))[0];
+ const target=tanks.filter((other,i)=>i!==saved.turn&&!allied(saved,saved.turn,i)&&other.hp>0).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x))[0];
  if(!target)throw Error('invalid_move');
  const width=mapWidth(saved),k=Math.sqrt(width*1.15*.15)/100,dir=target.x>t.x?1:-1;
  const ground=x=>saved.terrain[Math.max(0,Math.min(saved.terrain.length-1,Math.floor(x/2)))]*2;
@@ -26,7 +26,7 @@ export function computerCommand(saved,windTime=Math.round(saved.windTime??0)){
   for(let n=4;n<=3200;n+=4){
    const acceleration=h*h*n*(n+1)/2,x=x0+vx*n*h+wind*acceleration,y=y0+vy*n*h+.15*acceleration;
    if(y>760)return {x,y};
-   if(y>=ground(x)||tanks.some((other,i)=>other.hp>0&&(i!==saved.turn||n>=48)&&Math.hypot(x-other.x,y-(other.y-6*scale))<12*scale))return {x,y};
+   if(y>=ground(x)||tanks.some((other,i)=>other.hp>0&&!allied(saved,saved.turn,i)&&(i!==saved.turn||n>=48)&&Math.hypot(x-other.x,y-(other.y-6*scale))<12*scale))return {x,y};
   }
   return null;
  }
