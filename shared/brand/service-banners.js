@@ -20,9 +20,9 @@
     },
     focus: {
       name: '포커스', caption: '촬영·AI 사진 편집',
-      href: '/focus/',
+      href: 'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio',
       image: '/features/lifetime/focus.webp', width: 260, height: 260,
-      label: '오쭈다 포커스 열기'
+      label: '오쭈다 포커스 앱 열기'
     }
   };
 
