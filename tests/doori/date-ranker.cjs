@@ -84,6 +84,17 @@ test('browser projects only allowed profile fields and caches complete successfu
   assert.deepEqual(JSON.parse(init.body),{...options,conditions:['rain']});
   assert.deepEqual(await client.rank(input),result);assert.equal(sent.length,1);
 });
+test('selected activities reach inference and distinct interests use distinct cached queries',async()=>{
+  const {handle,calls}=await setup();
+  const client=createClient({key:()=>key,request:(url,init)=>handle(new Request(url,init))});
+  await client.rank({...options,likedActivities:['bowling','art','not-a-supported-activity']});
+  await client.rank({...options,likedActivities:['hiking']});
+  assert.equal(calls.length,2);
+  assert.match(calls[0],/Favorite date activities: bowling, museums and art exhibitions/);
+  assert.doesNotMatch(calls[0],/not-a-supported/);
+  assert.match(calls[1],/Favorite date activities: hiking mountain trails/);
+});
+
 test('server and browser rank the two outdoor themes and only return available candidates',async()=>{
   const {packed}=await snapshot, {createHandler}=await core;
   const handle=createHandler({publicKeys:[key],embed:async text=>{

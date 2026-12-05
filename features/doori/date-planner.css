@@ -330,3 +330,15 @@ html:has(#dateManners[open]) { overflow:hidden; }
   .dc-manners-heading { padding:12px 20px; }
   .dc-manners-list { padding-inline:20px; }
 }
+
+.dc-search-conditions {margin:0 0 20px;border-block:1px solid var(--line)}
+.dc-search-conditions>summary {padding:13px 2px;cursor:pointer;font-weight:650}
+.dc-search-conditions>summary small {font-weight:400;color:var(--muted);margin-inline-start:8px}
+.dc-search-conditions[open]>.dc-form {margin-top:12px}
+.dc-new-course {margin:0 0 12px;width:100%}
+.dc-comparison {display:grid;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px}
+.dc-comparison button {display:grid;align-content:start;gap:4px;background:var(--surface);padding:11px 13px;border-radius:9px}
+.dc-comparison button.is-active {border-inline-start:4px solid var(--sage);padding-inline-start:10px}
+.dc-comparison .dc-preview-theme {font-weight:650;color:var(--sage)}
+.dc-comparison small {margin:0}
+.dc-comparison strong {line-height:1.45;overflow-wrap:anywhere}

@@ -7,6 +7,7 @@
   'use strict';
   const endpoint='https://ziezbdjofcugznowiuda.supabase.co/functions/v1/date-theme-ranker';
   const themes=['luxury','dynamic','fishing','hiking','healing','art','craft','night','drive','foodie','cafe','festival'];
+  const activities=['fishing','hiking','rides','bowling','arcade','skating','skiing','sledding','waterpark','craft','art','walk','drive','cafe','foodie','night','festival'];
   const forecasts=['fair','rain','snow','cold','hot','unknown'];
   const clock=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
   function bodyFor(input) {
@@ -18,7 +19,8 @@
     const conditions=forecasts.filter(flag=>input.conditions.includes(flag));
     const availableThemes=themes.filter(id=>input.availableThemes.includes(id));
     if(!availableThemes.length) return null;
-    return {theme:input.theme,transport:input.transport,pace:input.pace,budget:input.budget,
+    const likedActivities=activities.filter(id=>Array.isArray(input.likedActivities)&&input.likedActivities.includes(id));
+    return {...(likedActivities.length?{likedActivities}:{}),theme:input.theme,transport:input.transport,pace:input.pace,budget:input.budget,
       startTime:input.startTime,endTime:input.endTime,conditions:conditions.length?conditions:['unknown'],availableThemes};
   }
   function createClient({request=(...args)=>root.fetch(...args),key=()=>root.OJJUDA_CONFIG?.supabaseKey||

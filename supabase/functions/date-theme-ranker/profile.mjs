@@ -28,7 +28,14 @@ const weatherPhrases = {
   unknown:''
 };
 const conditionIds = Object.keys(weatherPhrases);
-const fields = ['theme','transport','pace','budget','startTime','endTime','conditions','availableThemes'];
+const activityNames = {
+  fishing:'fishing', hiking:'hiking mountain trails', rides:'amusement park rides',
+  bowling:'bowling', arcade:'arcade games', skating:'ice skating', skiing:'skiing',
+  sledding:'sledding', waterpark:'water parks', craft:'hands-on craft workshops',
+  art:'museums and art exhibitions', walk:'gentle walks', drive:'scenic drives',
+  cafe:'relaxed cafes', foodie:'exploring local restaurants', night:'night views', festival:'festivals'
+};
+const fields = ['likedActivities','theme','transport','pace','budget','startTime','endTime','conditions','availableThemes'];
 function minutes(value) {
   if (typeof value !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) return NaN;
   return Number(value.slice(0,2))*60+Number(value.slice(3));
@@ -41,6 +48,10 @@ export function readProfile(input) {
       Object.keys(input).some(key=>!fields.includes(key))) return null;
   const {theme,transport,pace,budget,conditions,availableThemes}=input;
   const ids=Object.keys(descriptions);
+  const likes=input.likedActivities??[];
+  if(!Array.isArray(likes)||likes.length>Object.keys(activityNames).length||
+      !likes.every(id=>typeof id==='string'&&Object.hasOwn(activityNames,id))) return null;
+  const liked=Object.keys(activityNames).filter(id=>likes.includes(id)).map(id=>activityNames[id]);
   const start=minutes(input.startTime), end=minutes(input.endTime);
   if (!(theme==='auto'||ids.includes(theme)) || !Object.hasOwn(transportPhrases,transport) || typeof transport!=='string' ||
       !['normal','slow'].includes(pace) || !Object.hasOwn(budgetPhrases,budget) || typeof budget!=='string' ||
@@ -54,6 +65,7 @@ export function readProfile(input) {
   const duration=end-start<=150?'A short outing for one or two nearby stops.':
     end-start>=360?'A long outing with several stops.':'Several hours together.';
   const phrases=[
+    ...(liked.length?['Favorite date activities: '+liked.join(', ')+'.']:[]),
     ...(theme==='auto'?[]:[descriptions[theme]]), ...weather.map(k=>weatherPhrases[k]), when,endPhrase,duration,
     pace==='slow'?'A peaceful, unhurried date for conversation and sitting down between stops.':'', transportPhrases[transport],budgetPhrases[budget]
   ];
