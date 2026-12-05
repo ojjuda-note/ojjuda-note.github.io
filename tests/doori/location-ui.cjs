@@ -127,7 +127,10 @@ async function harness(options={}){
         else if(payload.mode==='off'){if(!payload.lease||payload.lease===data.lease){data.mine=false;data.history_mine=false;data.points=[];data.lease=null;version++;}}
         else if(payload.mode==='point'){
           const point={user_id:user.id,lat:payload.lat,lng:payload.lng,accuracy:payload.accuracy,updated:payload.sampled_at/1000};
-          data.points=[point,{user_id:room.partner.id,...sample(37.50223,127.02223,{updated:clock/1000})}];data.shared_until=clock/1000+900;version++;
+          if (!data.theirs) data.points=[];
+          else if (options.partnerFixOnUpload===false) data.points=[...data.points.filter(p=>p.user_id!==user.id),point];
+          else data.points=[point,{user_id:room.partner.id,...sample(37.50223,127.02223,{updated:clock/1000})}];
+          data.shared_until=clock/1000+900;version++;
         }else throw Error('Unexpected location mode '+payload.mode);
         result={location:locationFor(payload.pair_id),...(payload.mode==='on'?{lease:data.lease}:{})};
       }else throw Error('Unexpected location action '+body.action);
@@ -175,6 +178,8 @@ async function harness(options={}){
   return {dom,w,run,$,requests,deviceCalls,confirmations,intervals,watchers,fixes,maps,database,signed,hold,release,count,activeLayers,
     consent(value){consent=value;},todayOverride(value){todayOverride=value;},backgroundOverride(value){backgroundOverride=value;},
     advance(ms){clock+=ms;},now(){return clock;},
+    partnerJoins(){const data=database.get(rooms[0].id);data.theirs=true;data.points=[];data.shared_until=clock/1000+900;version++;},
+    partnerSendsFix(){database.get(rooms[0].id).points.push({user_id:rooms[0].partner.id,...sample(35.1,129,{updated:clock/1000})});version++;},
     hide(){hidden=true;w.document.dispatchEvent(new w.Event('visibilitychange'));},show(){hidden=false;w.document.dispatchEvent(new w.Event('visibilitychange'));},
     emit(point=sample(37.50123,127.02123,{updated:clock/1000})){const fix=fixes.at(-1)||[...watchers.values()].at(-1);assert(fix,'an explicit location request exists');fix.success({coords:{latitude:point.lat,longitude:point.lng,accuracy:point.accuracy},timestamp:point.updated*1000});},
     deny(){(fixes.at(-1)||[...watchers.values()].at(-1))?.failure({code:1,message:'permission denied'});},
@@ -243,6 +248,50 @@ test('location collection waits ten minutes between fresh single fixes and never
     h.emit(sample(37.50143,127.02143,{updated:h.now()/1000}));await settle();
     assert.equal(h.requests.filter(request=>request.key==='location:location:point').at(-1).payload.sampled_at,h.now());
     assert.equal(h.deviceCalls.filter(call=>call.kind==='watch').length,0);h.assertNoErrors();
+  }finally{h.close();}
+});
+
+test('the first sharer takes a fresh fix when the partner joins, without waiting ten minutes',async()=>{
+  const h=await harness({partnerSharing:false,partnerFixOnUpload:false});
+  try{
+    await h.signed();await openLocation(h);await start(h);h.emit();await settle();
+    assert.equal(exactLayers(h).length,0);
+    h.advance(30000);h.partnerJoins();await h.run('poll()');
+    for(const timer of h.intervals.filter(timer=>timer.active&&timer.delay<=30000))await timer.fn();
+    assert.equal(h.fixes.length,2);assert.equal(h.count('location:location:point'),1,'no replay of the pre-consent sample');
+    h.emit();await settle();assert.equal(h.activeLayers('marker').length,1);
+    assert.equal(h.requests.filter(r=>r.key==='location:location:point').at(-1).payload.sampled_at,h.now());
+    h.advance(6500);h.partnerSendsFix();await h.run('poll()');await settle();
+    assert.equal(h.activeLayers('marker').length,2);assert.equal(h.fixes.length,2);
+    assert.equal(h.maps.maps.at(-1).moves.at(-1).kind,'fitBounds');
+  }finally{h.close();}
+});
+
+test('temporary GPS failure and a coarse first fix are retried, with a bounded delay',async()=>{
+  const h=await harness();
+  try{
+    await h.signed();await openLocation(h);await start(h);
+    h.fixes.at(-1).failure({code:3});await settle();
+    assert.equal(h.count('location:location:off'),0);
+    h.advance(60000);h.run('dooriCollectLocation()');assert.equal(h.fixes.length,2);
+    h.emit(sample(37.5,127,{accuracy:1000,updated:h.now()/1000}));await settle();
+    h.run('dooriCollectLocation()');assert.equal(h.fixes.length,2);assert.equal(h.count('location:location:point'),0);
+    h.advance(60000);h.run('dooriCollectLocation()');h.emit();await settle();
+    assert.equal(h.activeLayers('marker').length,2);h.assertNoErrors();
+  }finally{h.close();}
+});
+
+test('repeated upload failures stop foreground GPS after three retries',async()=>{
+  const h=await harness();
+  try{
+    await h.signed();await openLocation(h);await start(h);
+    h.fail('location:location:point',[503,503,503,503]);
+    for(let attempt=0;attempt<4;attempt++){
+      if(attempt){h.advance(60000);h.run('dooriCollectLocation()');}
+      h.emit();await settle();
+    }
+    assert.equal(h.count('location:location:off'),1);assert.equal(h.run('dooriLease'),null);
+    h.advance(60000);h.run('dooriCollectLocation()');assert.equal(h.fixes.length,4);
   }finally{h.close();}
 });
 

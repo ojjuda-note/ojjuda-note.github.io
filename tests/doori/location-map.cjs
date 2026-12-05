@@ -34,8 +34,9 @@ function fakeLeaflet(w) {
   const L = {
     map(element, options) {
       const map = {element, options, layers: new Set(), moves: [], removed: 0, sizes: 0,
-        setView(coords, zoom) { this.center = Array.from(coords); this.zoom = zoom; this.moves.push('setView'); return this; },
-        fitBounds(coords, options) { this.center = Array.from(coords[0]); this.zoom = options.maxZoom; this.moves.push('fitBounds'); return this; },
+        handlers: {}, on(type, callback) { this.handlers[type] = callback; return this; },
+        setView(coords, zoom) { this.handlers.movestart?.(); this.center = Array.from(coords); this.zoom = zoom; this.moves.push('setView'); return this; },
+        fitBounds(coords, options) { this.handlers.movestart?.(); this.center = Array.from(coords[0]); this.zoom = options.maxZoom; this.moves.push('fitBounds'); return this; },
         getZoom() { return this.zoom; },
         invalidateSize(options) { this.sizes++; assert.equal(options.pan, false); },
         off() {},
@@ -107,6 +108,23 @@ test('empty live map has no invented markers, shares pinned assets and accessibl
     assert.deepEqual(h.calls, []); assert.equal(h.w.localStorage.length, 0);
     controller.destroy(); assert.equal(map.removed, 1);
   } finally { h.close(); }
+});
+
+test('late first and partner markers enter the viewport unless the viewer already moved it', async () => {
+  for (const manual of [false, true]) {
+    const h = harness();
+    try {
+      const controller = await h.api.mount(h.element, {people: [], mode: 'live'}), map = h.state.maps[0];
+      const a = person('a', point(37.5, 127)), b = person('b', point(35.1, 129));
+      controller.update({people: [a], mode: 'live'}); assert.deepEqual(map.center, [37.5, 127]);
+      if (manual) map.setView([36, 128], 12);
+      const moves = map.moves.length;
+      controller.update({people: [a, b], mode: 'live'});
+      assert.equal(map.moves.length, moves + (manual ? 0 : 1));
+      if (manual) assert.deepEqual(map.center, [36, 128]); else assert.equal(map.moves.at(-1), 'fitBounds');
+      controller.destroy();
+    } finally { h.close(); }
+  }
 });
 
 test('real people keep distinct markers and accuracy circles, safe names and KST timestamps', async () => {

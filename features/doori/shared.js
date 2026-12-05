@@ -7,6 +7,7 @@ const dooriSelectionKey = 'doori.space.selection.v1';
 const dooriSpacesRoute = '/rest/v1/rpc/doori_spaces';
 const dooriLocationRoute = '/rest/v1/rpc/doori_location';
 const dooriLocationInterval = 10 * 60 * 1000;
+const dooriLocationRetryInterval = 60000;
 remote.enabled = /^https:\/\//.test(dooriService) && !dooriPublicKey.startsWith('__');
 let dooriMemory = null;
 let dooriStorageWorks = true;
@@ -395,6 +396,8 @@ let dooriPendingPoint = null;
 let dooriLastPointTimestamp = 0;
 let dooriLocationFixPending = false;
 let dooriNextLocationAt = 0;
+let dooriNextFirstFixAt = 0;
+let dooriLocationFailures = 0;
 function dooriEndWatch() {
   // A status request started before a stop/hide must not restore old locations.
   dooriRevision++;
@@ -405,6 +408,8 @@ function dooriEndWatch() {
   dooriLastPointTimestamp = 0;
   dooriLocationFixPending = false;
   dooriNextLocationAt = 0;
+  dooriNextFirstFixAt = 0;
+  dooriLocationFailures = 0;
   clearLoc();
   if (typeof dooriClearLocationView === 'function') dooriClearLocationView();
 }
@@ -429,16 +434,25 @@ stopShare = async function() {
   if (dooriSameContext(context) && current === 'location') render();
 };
 function dooriQueuePoint(position, generation) {
-  if (generation !== dooriLocationEpoch || document.hidden || !dooriLease) return;
-  if (!Number.isFinite(position.timestamp) || Date.now()-position.timestamp > 90000 || position.timestamp > Date.now()+5000 || position.timestamp <= dooriLastPointTimestamp) return;
+  if (generation !== dooriLocationEpoch || document.hidden || !dooriLease) return false;
+  if (!Number.isFinite(position.timestamp) || Date.now()-position.timestamp > 90000 || position.timestamp > Date.now()+5000 || position.timestamp <= dooriLastPointTimestamp) return false;
   if (!position.coords || !Number.isFinite(position.coords.latitude) || !Number.isFinite(position.coords.longitude) ||
       !Number.isFinite(position.coords.accuracy) || position.coords.latitude < -90 || position.coords.latitude > 90 ||
-      position.coords.longitude < -180 || position.coords.longitude > 180 || position.coords.accuracy < 0) return;
+      position.coords.longitude < -180 || position.coords.longitude > 180 || position.coords.accuracy < 0 || position.coords.accuracy > 150) return false;
   dooriLastPointTimestamp = position.timestamp;
   dooriPendingPoint = {
     lat:position.coords.latitude,lng:position.coords.longitude,accuracy:position.coords.accuracy,sampled_at:Math.floor(position.timestamp)
   };
   void sendPoint();
+  return true;
+}
+function dooriRetryLocation() {
+  if (++dooriLocationFailures > 3) {
+    void stopShare();
+    toast('위치를 공유하지 못했어요. 정확한 위치 권한과 인터넷 연결을 확인한 뒤 다시 켜 주세요.');
+    return;
+  }
+  dooriNextFirstFixAt = dooriNextLocationAt = Date.now() + dooriLocationRetryInterval;
 }
 sendPoint = async function() {
   if (dooriPointInFlight || !dooriPendingPoint || !dooriLease || document.hidden) return;
@@ -448,30 +462,42 @@ sendPoint = async function() {
   try {
     const result = await api('location',{pair_id:remote.pair.id,mode:'point',lease:dooriLease,...point});
     if (generation === dooriLocationEpoch && remote.snap && result.location) {
+      dooriRevision++;
+      dooriLocationFailures = 0;
       remote.snap.location = result.location;
       if (current === 'location' && sheet.hidden) render();
     }
   } catch(e) {
-    if (generation === dooriLocationEpoch) { await stopShare(); toast(e.message); }
+    if (generation !== dooriLocationEpoch) return;
+    if (e.status === 0 || e.status >= 500) dooriRetryLocation();
+    else { await stopShare(); toast(e.message); }
   } finally {
     dooriPointInFlight = false;
     if (dooriPendingPoint) void sendPoint();
   }
 };
 function dooriCollectLocation(generation = dooriLocationEpoch) {
-  if (generation !== dooriLocationEpoch || document.hidden || !dooriLease || dooriLocationFixPending) return;
-  if (dooriNextLocationAt && Date.now() < dooriNextLocationAt) return;
+  if (generation !== dooriLocationEpoch || document.hidden || !dooriLease || dooriLocationFixPending || dooriPointInFlight) return;
+  const location = remote.snap?.location, now = Date.now();
+  if (!location?.mine) return;
+  const shared = location.theirs && location.shared_until > now / 1000;
+  // The server discards fixes taken before the second person's consent.
+  const missingFirstFix = shared && !location.points?.some(point => point.user_id === remote.user?.id);
+  if (now < dooriNextLocationAt && !(missingFirstFix && now >= dooriNextFirstFixAt)) return;
   dooriLocationFixPending = true;
-  dooriNextLocationAt = Date.now() + dooriLocationInterval;
+  dooriNextLocationAt = now + dooriLocationInterval;
+  dooriNextFirstFixAt = shared ? now + dooriLocationRetryInterval : 0;
   const finish = () => { if (generation === dooriLocationEpoch) dooriLocationFixPending = false; };
   navigator.geolocation.getCurrentPosition(position => {
     finish();
-    dooriQueuePoint(position,generation);
+    if (generation === dooriLocationEpoch && !dooriQueuePoint(position,generation)) dooriRetryLocation();
   }, error => {
     finish();
     if (generation !== dooriLocationEpoch) return;
-    void stopShare();
-    toast(error?.code === 1 ? '위치 권한을 허용해야 공유할 수 있어요.' : '이번 위치를 확인하지 못해 공유를 멈췄어요. 기기 위치 설정을 확인해 주세요.');
+    if (error?.code === 1) {
+      void stopShare();
+      toast('위치 권한을 허용해야 공유할 수 있어요.');
+    } else dooriRetryLocation();
   }, {enableHighAccuracy:true,maximumAge:0,timeout:30000});
 }
 startShare = async function() {
@@ -488,15 +514,21 @@ startShare = async function() {
       await dooriOff(pairId,result.lease,true);
       return;
     }
+    dooriRevision++;
     dooriLease = result.lease;
     remote.snap.location = result.location;
     dooriNextLocationAt = 0;
     dooriCollectLocation(generation);
-    remote.timer = setInterval(() => dooriCollectLocation(generation),dooriLocationInterval);
+    remote.timer = setInterval(() => dooriCollectLocation(generation),10000);
     if (current === 'location') render();
   } catch(e) {
     if (generation === dooriLocationEpoch) { if (dooriLease) await stopShare(); toast(e.message); }
-  } finally { if (dooriStartingLocation === generation) dooriStartingLocation = null; }
+  } finally {
+    if (dooriStartingLocation === generation) {
+      dooriStartingLocation = null;
+      if (current === 'location') render();
+    }
+  }
 };
 actions.startShare = startShare;
 actions.stopShare = stopShare;
