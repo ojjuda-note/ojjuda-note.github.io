@@ -647,7 +647,8 @@
         const distance=distanceKm(previous||anchor,place)||0;
         const destinationBias=preferredVisit&&template.kind==='food'&&(!options.themed||!usedPlace(preferredVisit,used))?
           (distanceKm(place,preferredVisit)||0)*(options.themed?distanceWeight*.7:options.transport==='walk'?.7:.2):0;
-        const diversification=rank(place,options.seed+'|'+variant.id+'|'+date+'|'+slotIndex)*(options.transport==='walk'?.15:variant.id==='relax'?.3:.6);
+        const diversification=rank(place,(options.diversitySeed??options.seed)+'|'+variant.id+'|'+date+'|'+slotIndex)*
+          (options.previousStopIds?.size?2:options.transport==='walk'?.15:variant.id==='relax'?.3:.6);
         const preference=(variant.theme&&themes.matches(place,variant.theme)?-12:0)-
           (options.likes.some(id=>themes.matchActivity(place,id))?5:0);
         const repeated=(options.previousStopIds?.has(place.id)?12:0)+(options.earlierStops?.has(place.id)?1.5:0);
@@ -821,6 +822,7 @@
   function createCourses(places,rawOptions={}) {
     const options=normalizedOptions(rawOptions);
     options.previousStopIds=new Set(rawOptions.previousStopIds||[]);
+    options.diversitySeed=rawOptions.diversitySeed;
     const all=Array.isArray(places)?places:[];
     if (options.requiredPlaceId) {
       const required=all.find(place=>place?.id===options.requiredPlaceId);
@@ -1005,7 +1007,7 @@
       days:course.days.map((item,index)=>index===dayIndex?nextDay:index===dayIndex+1&&followingDay?followingDay:item)};
     return {course:Object.hasOwn(course,'theme')?describeCourse(updated,course.theme):updated};
   }
-  function replaceStop(places,course,{dayIndex,stopIndex,options:rawOptions={},replacement:explicit}={}) {
+  function replaceStop(places,course,{dayIndex,stopIndex,options:rawOptions={},replacement:explicit,excludeReplacementIds=[]}={}) {
     const original=course?.days?.[dayIndex]?.stops?.[stopIndex];
     if (!original||!Number.isInteger(dayIndex)||!Number.isInteger(stopIndex)) return {course,changed:false,reason:'바꿀 장소를 다시 선택해 주세요.'};
     let options;
@@ -1030,7 +1032,7 @@
       const weight=options.transport==='walk'?1.8:options.transport==='traffic'?.35:.13;
       const score=place=>((distanceKm(previous||original,place)||0)+(distanceKm(place,next||original)||0))*weight+
         transportPreference(place,options.transport)-(course.theme&&themes.matches(place,course.theme)?8:0)-(options.likes.some(id=>themes.matchActivity(place,id))?5:0);
-      candidates=filterCandidates(places,{...options,date:day.date,kind:original.kind,anchor,radius:limit.radius,excludeIds:excluded})
+      candidates=filterCandidates(places,{...options,date:day.date,kind:original.kind,anchor,radius:limit.radius,excludeIds:[...excluded,...excludeReplacementIds]})
         .filter(place=>original.kind==='stay'||!usedPlace(place,used))
         .sort((a,b)=>score(a)-score(b));
     }
@@ -1039,7 +1041,7 @@
       if (result.course) return {course:result.course,changed:true,reason:''};
       if (explicitRequest) return {course,changed:false,reason:result.reason};
     }
-    return {course,changed:false,reason:'기존 방문시간과 동선에 맞는 다른 장소가 아직 없어요. 기존 코스를 유지했어요.'};
+    return {course,changed:false,reason:'아직 보지 않은 후보 중 기존 시간과 동선에 맞는 다른 장소가 없어요.'};
   }
   return Object.freeze({MAX_TRIP_DAYS,THEMES:themes.THEMES,ACTIVITY_OPTIONS:themes.ACTIVITY_OPTIONS,styleAdvice:themes.styleAdvice,arrivalHubs,suggestedThemes,normalizeData,createCourses,replaceStop,filterCandidates,availableOn,
     distanceKm,addDays,validDate,safeUrl,hasCoordinates,regionName,normalizeCity,timeMinutes,timeText,travelEstimate,transitAccess,parkingStatus,LIMITS});
