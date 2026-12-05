@@ -558,6 +558,9 @@
       return ranking?.scores||null;
     } catch {return null;}
   }
+  function coursePlaceIds(course) {
+    return new Set(course.days.flatMap(day=>day.stops.filter(stop=>stop.kind!=='stay').map(stop=>stop.id)));
+  }
   async function generate(useStored=false) {
     if(busy||saving)return;
     syncContext();
@@ -571,6 +574,7 @@
       const end=page.querySelector('[name="endTime"]');if(end){end.closest('details').open=true;end.focus();}return;
     }
     const reroll=courses.length>0&&!useStored;
+    const previousPlaces=reroll?courses.map(coursePlaceIds):[];
     if(reroll)options={...options,seed:(Number(options.seed)||0)+1};
     const ctx=scope,ticket=++epoch,request=new AbortController();planningRequest=request;busy=true;lastError='';savedMessage='';
     const submit=page.querySelector('.dc-create');if(submit){submit.disabled=true;submit.textContent='코스를 만들고 있어요…';}
@@ -598,7 +602,7 @@
       setStatus('날짜별 날씨와 이동 순서를 확인하고 있어요.');
       const forecastDays=await forecastForMeeting(request.signal);
       if(!currentContext(ctx,ticket))return;
-      const planningOptions={...options,forecastDays};
+      const planningOptions={...options,forecastDays,previousStopIds:[...new Set(previousPlaces.flatMap(ids=>[...ids]))]};
       planningOptions.themeScores=await rankForMeeting(candidates,planningOptions,request.signal);
       if(!currentContext(ctx,ticket))return;
       let nextCourses=model.createCourses(candidates,planningOptions);
@@ -611,6 +615,13 @@
           planningOptions.areaForecasts=verified.areas || {};
           nextCourses=model.createCourses(candidates,planningOptions);
         }
+      }
+      if (reroll) {
+        nextCourses=nextCourses.filter(course=>{
+          const places=coursePlaceIds(course);
+          return places.size>0&&previousPlaces.every(previous=>[...places].some(id=>!previous.has(id)));
+        });
+        if (!nextCourses.length) throw Error('같은 조건에서 새로 추천할 코스를 찾지 못했어요. 동네나 이동 범위를 넓혀 다시 만들어 보세요.');
       }
       for(const course of nextCourses){
         course.requestedTheme=options.theme;course.meetingTime=options.startTime;

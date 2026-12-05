@@ -947,6 +947,20 @@ test('member restaurant candidates refresh and are discarded when the signed-in 
   } finally {h.close();}
 });
 
+test('same-condition reroll recommends at least one new stop',async()=>{
+  const h=await harness({dataOverrides:discoveryFixture()});
+  try {
+    await h.open();
+    const form={days:'1',transport:'walk',theme:'auto'};
+    await h.generate(form);
+    const before=new Set(h.mounted.at(-1).settings.days[0].stops.map(stop=>stop.id));
+    await h.generate(form);
+    const after=h.mounted.at(-1).settings.days[0].stops;
+    assert.ok(after.some(stop=>!before.has(stop.id)));
+    h.assertNoErrors();
+  } finally {h.close();}
+});
+
 test('ordinary generation and reroll use refreshed date places, respect exclusions and preserve saved records',async()=>{
   const overrides=discoveryFixture();
   overrides['/features/date-guide/places.json'].places.find(place=>place.id==='qa-unique').tags=['도자기 공방'];
