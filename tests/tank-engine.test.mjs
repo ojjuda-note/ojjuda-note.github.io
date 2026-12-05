@@ -35,76 +35,16 @@ for(const [model,profile] of Object.entries(TANK_MODELS)){
  const alternate=game.tanks[0].model==='needle'?'bastion':'needle';
  assert.throws(()=>createEngine(game).begin({type:'fire',model:alternate,weapon:0,angle:55,power:40,moves:[]}),/invalid_move/);
 }
-// Crews move and fire in fixed simulation ticks, with no infantry input in the turn command.
+// A turn resumed from the infantry release resolves identically to a tank-only turn.
 {
- const cmd={type:'fire',weapon:0,angle:90,power:90,moves:[]};
- function flat(){
-  const g=createMatch(['A','B','C'],'crews',31,0,'desert',['needle','thunder','bastion']);
-  g.terrain.fill(150);g.wind=0;
-  g.tanks.forEach((t,i)=>Object.assign(t,{x:[100,750,1350][i],y:300,vy:0}));
-  return g;
- }
- const soldier=(seat,x,dir)=>({seat,x,y:300,dir,hp:3,exit:0,cooldown:0,pose:'walk',phase:0});
- function hitSecondTank(g){
-  const e=createEngine(g);e.begin(cmd);
-  const v=e.view(),t=v.tanks[1];
-  Object.assign(v.shots[0],{x:t.x,y:t.y-6*v.TS,vx:0,vy:0});e.step();
-  return e;
- }
- const g=flat();g.tanks[1].hp=1;
- const e=hitSecondTank(g),wreck=e.view().tanks[1];
- assert.equal(wreck.hp,0);assert.equal(e.view().soldiers.length,2);
- const [left,right]=e.view().soldiers;
- assert.ok(left.x<wreck.x&&right.x>wreck.x&&left.dir===-1&&right.dir===1);
- while(['fly','settle'].includes(e.view().state))e.step();
- const next=e.snapshot();assert.equal(next.soldiers.length,2);
- assert.ok(next.soldiers.every(s=>s.exit===0&&s.seat===1));
- assert.deepEqual(createEngine(next).snapshot().soldiers,next.soldiers);
- const restored=createEngine(next).snapshot();
- assert.deepEqual(advance(restored,restored.turn,cmd),advance(next,next.turn,cmd));
- const old={...g};delete old.soldiers;
- assert.equal(hitSecondTank(old).view().soldiers,undefined);
- assert.equal(advance(g,1,{type:'surrender'}).state.soldiers.length,0);
-
- // Enemy infantry meeting in either iteration order exchange three simultaneous shots at one-second intervals.
- for(const reversed of [false,true]){
-  const encounter=flat();encounter.soldiers=[soldier(0,500,1),soldier(1,518,-1)];
-  if(reversed)encounter.soldiers.reverse();
-  const duel=createEngine(encounter);duel.begin(cmd);const volleys=[];
-  for(let tick=1;tick<=180;tick++){
-   duel.step();const shots=duel.view().rifleShots.filter(r=>r.life===8);
-   if(shots.length){assert.equal(shots.length,2);volleys.push(tick);}
-  }
-  assert.equal(duel.view().soldiers.length,0);
-  assert.equal(volleys.length,3);assert.deepEqual([volleys[1]-volleys[0],volleys[2]-volleys[1]],[60,60]);
- }
- // The same autonomous route in both directions crosses a ramp, steep ground and a vertical ledge.
- for(const dir of [-1,1]){
-  const march=flat(),start=dir===1?320:1100;
-  const at=d=>start+d*dir;
-  for(let i=0;i<march.terrain.length;i++){
-   const d=(i*2-start)*dir;
-   const rise=Math.max(0,Math.min(18,(d-16)*.5))+Math.max(0,Math.min(24,(d-52)*1.5))+(d>=92?36:0);
-   march.terrain[i]=Math.round((300-rise)/2);
-  }
-  march.soldiers=[soldier(1,start,dir)];march.tanks[1].hp=0;
-  const target=march.tanks[2];target.x=at(175);target.y=march.terrain[Math.floor(target.x/2)]*2;
-  march.tanks[0].x=at(-250);march.tanks[0].y=300;
-  const engine=createEngine(march);engine.begin(cmd);
-  const poses=new Set(),volleys=[];
-  for(let tick=1;tick<=500;tick++){
-   engine.step();const v=engine.view(),s=v.soldiers[0];poses.add(s.pose);
-   if(v.rifleShots.some(r=>r.life===8)){
-    volleys.push(tick);const gap=Math.abs(v.tanks[2].x-s.x)-Math.ceil(13.5*v.TS);
-    assert.ok(gap>=6.6&&gap<=8.01,'tank fire starts one game metre from the hull');
-   }
-   if(volleys.length===2)break;
-  }
-  for(const pose of ['walk','uphill','scramble','climb','mantle','fire'])assert.ok(poses.has(pose),dir+' '+pose);
-  assert.equal(volleys[1]-volleys[0],60);assert.equal(engine.view().tanks[2].hp,98);
- }
+ const game=createMatch(['A','B'],'tank-only',23,0,'desert',['bastion','needle']);
+ const old=structuredClone(game),target=old.tanks[0];
+ old.soldiers=[{seat:1,x:target.x+25,y:target.y,dir:-1,hp:3,exit:0,cooldown:0,phase:0,pose:'fire'}];
+ old.tanks[1].crewPending=true;
+ const shot={type:'fire',weapon:0,angle:65,power:48,moves:[]};
+ assert.deepEqual(createEngine(old).snapshot(),game);
+ assert.deepEqual(advance(old,0,shot),advance(game,0,shot));
 }
-
 // Measure actual impact positions on a flat map, before terrain deformation.
 {
  const game=createMatch(['A','B'],'range',77,0,'beach',['bastion','needle']);
