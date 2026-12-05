@@ -4,7 +4,7 @@
   const embedded = /; wv\)|Version\/4\.0 Chrome\//.test(agent);
   if (!android || !/Chrome\//.test(agent) || embedded) return;
 
-  const listing = 'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio';
+  const listing = 'https://play.google.com/apps/testing/kr.framenote.camera.studio';
   const app = 'intent://gallery#Intent;scheme=ojjudafocus;package=kr.framenote.camera.studio;' +
     'S.browser_fallback_url=' + encodeURIComponent(listing) + ';end';
 
