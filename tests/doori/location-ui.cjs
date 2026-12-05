@@ -458,7 +458,7 @@ test('location updates and today refreshes do not refetch full room records or r
   }finally{h.close();}
 });
 
-for(const options of [{},{android:true,backgroundSupported:false},{android:true,url:'https://ojjuda.kr/doori/?background=update'}]) {
+for(const options of [{},{android:true,backgroundSupported:false},{url:'https://ojjuda.kr/doori/?background=update'}]) {
   test('the primary control uses foreground consent when an app handoff is unavailable '+JSON.stringify(options),async()=>{
     const h=await harness(options);
     try{
@@ -491,7 +491,7 @@ for(const active of [true,false]){
       assert.equal(h.count('background:issue'),1);h.release('background:issue');await settle();
       assert.equal(h.requests.find(r=>r.key==='background:issue').payload.pair_id,rooms[0].id);
       const link=h.$('#dooriBackgroundOpen');assert(link && !link.hidden);
-      assert.equal(link.getAttribute('href'),'intent://doori-location/share?code='+handoffCode+'#Intent;scheme=ojjuda;package=kr.ojjuda.agit;S.browser_fallback_url='+encodeURIComponent('https://ojjuda.kr/doori/?background=update')+';end');
+      assert.equal(link.getAttribute('href'),'intent://doori-location/share?code='+handoffCode+'#Intent;scheme=ojjuda;package=kr.ojjuda.agit;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/apps/testing/kr.ojjuda.agit?hl=ko')+';end');
       assert(!/qa-access|qa-refresh|access_token|refresh_token/.test(link.href));
       assert.equal(launches,active?1:0);
       if(!active){link.click();assert.equal(launches,1);}
@@ -502,6 +502,27 @@ for(const active of [true,false]){
     }finally{h.close();}
   });
 }
+
+test('Android offers the official test enrollment and store without issuing a GPS or sharing request',async()=>{
+  const h=await harness({android:true});
+  try{
+    await h.signed();await openLocation(h);
+    const testing='https://play.google.com/apps/testing/kr.ojjuda.agit?hl=ko';
+    const store='https://play.google.com/store/apps/details?id=kr.ojjuda.agit&hl=ko';
+    const install=h.$('#dooriLocationInstall');assert(!install.hidden);
+    const settingsLinks=Array.from(install.querySelectorAll('a'));
+    assert.deepEqual(settingsLinks.map(link=>link.href),[testing,store]);
+    assert(settingsLinks.every(link=>link.relList.contains('noreferrer')));
+    assert.equal(h.count('background:issue'),0);assert.equal(h.deviceCalls.length,0);
+    h.hold('background:issue');await click(h,'#dooriLocationShare');
+    const links=h.$('#dooriBackgroundSetup .doori-install-links').querySelectorAll('a');
+    assert.deepEqual(Array.from(links,link=>link.href),[testing,store]);
+    links[0].addEventListener('click',event=>event.preventDefault());links[0].click();
+    h.release('background:issue');await settle();
+    assert.equal(h.run('dooriBackgroundHandoff'),null);assert.equal(h.$('#dooriBackgroundOpen').getAttribute('href'),null);
+    assert.equal(h.count('location:location:on'),0);h.assertNoErrors();
+  }finally{h.close();}
+});
 
 test('switching to foreground during the Android handoff requires web consent and cancels the pending launch',async()=>{
   const h=await harness({android:true});
