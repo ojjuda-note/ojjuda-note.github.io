@@ -4,7 +4,11 @@
   const labels = {
     eye_size:'눈 크기', eye_spacing:'눈 간격', nose_width:'코 너비', lip_size:'입술 크기', jaw_width:'턱선',
     skin_tone:'피부톤', face_size:'얼굴 크기', shoulder_width:'어깨너비', chest_size:'가슴 볼륨',
-    waist_width:'허리', hip_width:'골반', leg_width:'다리 굵기', leg_length:'다리 길이'
+    waist_width:'허리', hip_width:'골반', leg_width:'다리 굵기', leg_length:'다리 길이',
+    eye_tilt:'눈꼬리 각도', nose_length:'코 길이', mouth_width:'입 너비', mouth_corners:'입꼬리',
+    chin_length:'턱 길이', skin_warmth:'피부 온기', lip_vibrance:'입술 생기', under_eye_light:'눈 밑 밝기',
+    upper_arm_width:'위팔 굵기', forearm_width:'아래팔 굵기', thigh_width:'허벅지 굵기',
+    calf_width:'종아리 굵기', shoulder_slope:'어깨 기울기'
   };
   const scenes = {face:'얼굴', body:'체형', mixed:'얼굴·체형'};
   const dates = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
