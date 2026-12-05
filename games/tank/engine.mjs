@@ -126,7 +126,8 @@ export function createEngine(saved){
  let K=Math.sqrt(W*1.15*G)/100,WINDMAX=WIND_MAX,windTime=saved.windTime??0,weatherSeed=saved.weatherSeed??saved.seed;
  let windIndex=saved.windIndex??Math.floor(windTime/2800),wind=currentWind(saved);
  let ground=new Float32Array(W+1),mask=new Uint8Array(GW*GH),active=new Set(),tDirty=true;
- const tunnelColumns=new Set();
+ const drilledSoil=new Set();
+ let inheritedTunnels=saved.tunnels;
  let far=[],stars=[],tanks=[],turn=saved.turn??0,state='aim',shots=[],booms=[],bits=[],floats=[],paths=[];
  let turnOrder=[],round=Number.isSafeInteger(saved.round)&&saved.round>0?saved.round:1;
  let turnSeed=Number.isInteger(saved.turnSeed)?saved.turnSeed>>>0:((saved.weatherSeed??saved.seed)^0x6d2b79f5)>>>0;
@@ -160,12 +161,14 @@ const surf=x=>below(x,0);
 
 function wake(x0,x1){for(let cx=Math.max(0,Math.floor(x0/CS));cx<=Math.min(GW-1,Math.floor(x1/CS));cx++)active.add(cx);tDirty=true;}
 
-function settleSand(){
-  if(!active.size)return;const done=[];
-  for(const cx of active){let moved=false;
-    for(let p=0;p<3;p++)for(let cy=FR-2;cy>=0;cy--){const i=cy*GW+cx;if(mask[i]&&!mask[i+GW]){mask[i+GW]=1;mask[i]=0;moved=true;}}
-    if(moved)tDirty=true;else done.push(cx);}
-  for(const c of done)active.delete(c);
+function settleSand(columns=active,passes=3,projectile=null){
+  for(const cx of columns){
+    // Start the fall behind the projectile, after the cutter clears this column.
+    if(projectile&&Math.abs((cx+.5)*CS-projectile.x)<=projectile.w.r+CS)continue;
+    let moved=false;
+    for(let p=0;p<passes;p++)for(let cy=FR-2;cy>=0;cy--){const i=cy*GW+cx;if(mask[i]&&!mask[i+GW]){mask[i+GW]=1;mask[i]=0;moved=true;}}
+    if(moved)tDirty=true;else columns.delete(cx);
+  }
 }
 
 function startQuake(x){
@@ -263,6 +266,7 @@ function startTurn(i,changeWind=true){
  turn=i;const t=tanks[i];delete t.shield;delete t.repaired;t.fuel=FUEL;t.ang=t.lastAng??90;t.pow=t.lastPow??5;t.w=t.basicWeapon;state='aim';
 }
 function fire(){
+ inheritedTunnels=undefined;
  const t=tanks[turn],w=roundFor(t.w,t.model,loadout);
  if(w.shield)t.shield=w.shield;
  shotNo++;t.lastAng=t.ang;t.lastPow=t.pow;
@@ -348,7 +352,7 @@ function bendFlight(s,h){
   s.vx=vx*c-s.vy*n;s.vy=vx*n+s.vy*c;
   bend.progress=next;if(next===1)s.bend=null;
 }
-// Remove only the strip swept by this shot; a later blast can still collapse the roof.
+// Register every cut column so unsupported soil starts falling behind the shot.
 function drillSegment(x,y,nx,ny,r){
  const dx=nx-x,dy=ny-y,length2=dx*dx+dy*dy;
  const left=Math.max(0,Math.floor((Math.min(x,nx)-r)/CS)),right=Math.min(GW-1,Math.floor((Math.max(x,nx)+r)/CS));
@@ -358,7 +362,7 @@ function drillSegment(x,y,nx,ny,r){
   const px=(cx+.5)*CS-x,py=(cy+.5)*CS-y;
   const along=length2?clamp((px*dx+py*dy)/length2,0,1):0;
   if((px-dx*along)**2+(py-dy*along)**2<=r*r){
-   mask[index]=0;tunnelColumns.add(cx);tDirty=true;
+   mask[index]=0;drilledSoil.add(cx);tDirty=true;
   }
  }
 }
@@ -376,30 +380,14 @@ function stepStraight(s){
  if(s.remaining<=0){s.dead=true;paths.push({pts:s.trail,c:tanks[s.owner].color,o:s.owner,n:s.n});}
 }
 
-// Surface heights alone cannot reproduce a tunnel. Each occupied row stores a trimmed bit mask.
-function saveTunnels(terrain){
- const rows=[];
- for(const cx of tunnelColumns)for(let cy=terrain[cx]+1;cy<FR;cy++){
-  if(mask[cy*GW+cx])continue;
-  const row=rows[cy]??=new Uint8Array(Math.ceil(GW/8));
-  row[cx>>3]|=1<<(cx&7);
- }
- const result=[];
- rows.forEach((row,cy)=>{
-  const first=row.findIndex(byte=>byte!==0);
-  let end=row.length;while(!row[end-1])end--;
-  const hex=Array.from(row.subarray(first,end),byte=>byte.toString(16).padStart(2,'0')).join('');
-  result.push([cy,first,hex]);
- });
- return result;
-}
+// Decode tunnels from 1.19.0 saves so they settle during the next shot.
 function restoreTunnels(rows){
  for(const [cy,first,hex] of rows){
   for(let i=0;i<hex.length;i+=2){
    const byte=parseInt(hex.slice(i,i+2),16),start=(first+i/2)*8;
    for(let bit=0;bit<8;bit++)if(byte&(1<<bit)){
     const cx=start+bit;
-    mask[cy*GW+cx]=0;tunnelColumns.add(cx);
+    mask[cy*GW+cx]=0;drilledSoil.add(cx);
    }
   }
  }
@@ -625,12 +613,16 @@ function step(){
  for(const f of floats){f.t++;f.y-=.45;}floats=floats.filter(f=>f.t<70);
  for(const p of bits){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life--;}
  bits=bits.filter(p=>p.life>0);
+ if(drilledSoil.size&&!inheritedTunnels&&frame%3===0){
+  const piercer=shots.find(s=>s.w===STRAIGHT_ROUND);
+  settleSand(drilledSoil,1,piercer);
+ }
  if(!shots.length&&booms.every(b=>b.t>=b.D)){
   settleSand();
-  if(quake&&!active.size)collapseQuake();
+  if(quake&&!active.size&&!drilledSoil.size)collapseQuake();
  }
  const falling=gravity();
- if(state==='fly'&&!shots.length&&booms.every(b=>b.t>=b.D)&&!falling&&!active.size&&!quake){state='settle';settleT=12;}
+ if(state==='fly'&&!shots.length&&booms.every(b=>b.t>=b.D)&&!falling&&!active.size&&!drilledSoil.size&&!quake){state='settle';settleT=12;}
  if(state==='settle'&&--settleT<=0)finishTurn();
  if(tDirty){dirty++;tDirty=false;}
 }
@@ -671,11 +663,10 @@ function begin(command){
  return price;
 }
 function snapshot(){
- if(shots.length||active.size||quake)throw Error('simulation_incomplete');
+ if(shots.length||active.size||quake||(drilledSoil.size&&!inheritedTunnels))throw Error('simulation_incomplete');
  const terrain=Array.from({length:GW},(_,x)=>surf(x*CS)/CS);
- const tunnels=tunnelColumns.size?saveTunnels(terrain):[];
  return {...(battlefield?{battlefield}:{}),...(saved.modelBalance===2?{modelBalance:2}:{}),...([1,2].includes(saved.rangeAccuracy)?{rangeAccuracy:saved.rangeAccuracy}:{}),...(large?{tankSize:3}:{}),...(saved.windRules===2?{windRules:2}:{}),...(saved.equipment===1?{equipment:1}:{}),...(loadout===1?{loadout}:{}),runId,names:saved.names,width:W,seed:rng,weatherSeed,windTime:windTime+frame*1000/60,windIndex,turn,turnOrder:[...turnOrder],round,turnSeed,wind,windMax:WIND_MAX,shotNo,over,
-  terrain,...(tunnels.length?{tunnels}:{}),
+  terrain,...(inheritedTunnels?.length?{tunnels:inheritedTunnels.map(row=>row.slice())}:{}),
   tanks:tanks.map(({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,model,shield,defense,usedDefense,repaired})=>({x,y,vy,color,ang,pow,name,hp,w,basicWeapon,fuel,lastAng,lastPow,...(model?{model}:{}),...(shield>0?{shield}:{}),...(defense?{defense}:{}),...(usedDefense?.length?{usedDefense:[...usedDefense]}:{}),...(repaired?{repaired:true}:{})}))};
 }
 if(saved.terrain){

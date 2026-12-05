@@ -76,13 +76,40 @@ for(const [model,profile] of Object.entries(TANK_MODELS)){
  }
  const result=advance(game,0,cmd);assert.equal(result.price,2);
  assert.deepEqual(result.state.tanks.map(t=>t.hp),[40,85,85,100]);
- assert.deepEqual(result.state.terrain.slice(160,230),game.terrain.slice(160,230));
- assert.ok(result.state.tunnels.length>0);
+ // Five removed cells lower the wall by ten pixels. The roof falls during flight.
+ assert.equal(result.state.terrain[200],100);
+ assert.equal(result.state.tunnels,undefined);
  const restored=createEngine(JSON.parse(JSON.stringify(result.state))),v=restored.view();
- const index=(x,y)=>Math.floor(y/2)*v.GW+Math.floor(x/2);
- assert.equal(v.mask[index(400,286)],0);assert.equal(v.mask[index(400,272)],1);
- assert.equal(v.mask[index(400,304)],1);
- assert.deepEqual(restored.snapshot().tunnels,result.state.tunnels);
+ for(let cy=0;cy<v.FR;cy++)assert.equal(v.mask[cy*v.GW+200],Number(cy>=100));
+ assert.deepEqual(restored.snapshot().terrain,result.state.terrain);
+ for(const side of [1,-1]){
+  const wall=structuredClone(game);
+  if(side<0)wall.tanks[0].x=790;
+  Object.assign(wall.tanks[3],{x:400,y:190});
+  const aim={...cmd,angle:side>0?0:180};
+  const e=createEngine(wall);e.begin(aim);
+  const heights=new Set();let fellWhileFlying=false,opened=false,closed=false;
+  while(['fly','settle'].includes(e.view().state)){
+   e.step();const scene=e.view(),cx=200;
+   let top=95;while(!scene.mask[top*scene.GW+cx])top++;
+   const gap=scene.mask[143*scene.GW+cx]===0;
+   if(gap)opened=true;
+   if(opened&&!gap)closed=true;
+   heights.add(top);
+   if(scene.shots.length&&top>95&&scene.tanks[3].y>190)fellWhileFlying=true;
+  }
+  assert.ok(opened&&closed&&fellWhileFlying);
+  assert.deepEqual([...heights],[95,96,97,98,99,100]);
+  assert.equal(e.snapshot().tanks[3].y,200);
+  assert.deepEqual(advance(wall,0,aim).state.terrain,e.snapshot().terrain);
+ }
+ // 1.19.0 rooms keep the previous turn intact on opening, then resolve buried voids on the next shot.
+ const oldWall=structuredClone(game);
+ oldWall.tunnels=Array.from({length:5},(_,i)=>[141+i,25,'01']);
+ assert.deepEqual(createEngine(oldWall).snapshot().tunnels,oldWall.tunnels);
+ const resumed=advance(oldWall,0,{...cmd,weapon:0,angle:180,power:80}).state;
+ assert.equal(resumed.tunnels,undefined);assert.equal(resumed.terrain[200],100);
+ assert.equal(resumed.terrain[201],95);
  const poor=structuredClone(game);poor.tanks[0].hp=1;
  assert.equal(advance(poor,0,{...cmd,angle:90}).price,2);
  assert.equal(roundFor(3,'bastion',undefined).name,'분열탄');
