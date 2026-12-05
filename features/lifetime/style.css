@@ -202,3 +202,16 @@ dialog .preferences,dialog input,dialog select{border-color:#c9c0d0}
 .save-feedback:not(:empty){margin:7px 1px;font-size:.88rem;color:#e6dff2}
 .form-body section:first-child{margin-top:0}
 @media(max-width:380px){.service-banners{gap:6px}.service-banner{min-height:74px;padding:9px}.service-banner img{height:51px}.service-banner.focus img{height:auto}}
+
+.service-banners .focus-test-link {
+  grid-column: 1 / -1;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 4px;
+  color: inherit;
+  font-size: .875rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}

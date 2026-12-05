@@ -19,11 +19,11 @@
       label: '파장, 성인 회원 소개팅, 오늘의 질문 보기'
     },
     focus: {
-      name: '포커스', caption: 'APK 다운로드',
-      href: 'https://github.com/ojjuda-note/ojjuda-note.github.io/releases/download/focus-v0.16.26/OjjudaFocus-Studio-0.16.26.apk',
+      name: '포커스', caption: 'Google Play에서 설치',
+      href: 'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio',
       image: '/features/lifetime/focus.webp', width: 260, height: 260,
-      label: '포커스, 안드로이드 카메라 앱 APK 다운로드',
-      download: 'OjjudaFocus-Studio-0.16.26.apk'
+      label: '오쭈다 포커스, Google Play에서 설치',
+      testing: 'https://play.google.com/apps/testing/kr.framenote.camera.studio'
     }
   };
 
@@ -45,7 +45,10 @@
         link.href = service.href;
         link.target = '_top';
         link.setAttribute('aria-label', service.label);
-        if (service.download) link.download = service.download;
+        if (service.testing) {
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+        }
         if (id === 'pajang') link.setAttribute('data-pajang-launch', '');
         const copy = document.createElement('span');
         copy.className = 'ojjuda-service-banner-copy';
@@ -68,6 +71,15 @@
         art.decoding = 'async';
         link.append(copy, art);
         nav.append(link);
+        if (service.testing) {
+          const testing = document.createElement('a');
+          testing.className = 'focus-test-link';
+          testing.href = service.testing;
+          testing.target = '_blank';
+          testing.rel = 'noopener noreferrer';
+          testing.textContent = '등록된 Google 계정으로 포커스 테스트 참여';
+          nav.append(testing);
+        }
       }
       this.replaceChildren(nav);
     }
