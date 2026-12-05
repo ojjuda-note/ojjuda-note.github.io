@@ -51,7 +51,7 @@ async function showRanking(){
    score.textContent=record.opponents+'명 상대 · '+record.score+'연승';
    row.append(place,name,score);rows.append(row);
   }
-  status.textContent=leaders.length?'':'이번 달 개인전 승리 기록이 아직 없어요.';
+  status.textContent=leaders.length?'':'이번 달 승리 기록이 아직 없어요.';
  }catch(e){
   if(id===rankRequest&&dialog.open)status.textContent=e.message==='not_signed_in'?'로그인하면 순위를 볼 수 있어요.':'순위를 불러오지 못했어요. 잠시 후 다시 열어 주세요.';
  }
