@@ -963,6 +963,22 @@ test('same-condition reroll recommends at least one new stop',async()=>{
   } finally {h.close();}
 });
 
+test('a sparse course offers a one-click wider search',async()=>{
+  const h=await harness({dataOverrides:discoveryFixture()});
+  try {
+    await h.open();
+    const form={days:'1',transport:'walk',theme:'auto',city:'종로구'};
+    for (let i=0;i<6&&!h.$('[data-date-action="wider-course"]');i++) await h.generate(form);
+    assert.match(h.$('[data-date-action="wider-course"]').textContent,/서울 전체/);
+    assert.ok(h.$('[data-date-action="other-theme"]'));
+    const count=h.modelCreations.length;
+    h.click('[data-date-action="wider-course"]');
+    await waitFor(()=>h.modelCreations.length>count,'wider course generation');
+    assert.equal(h.modelCreations.at(-1).city,'');
+    assert.equal(h.modelCreations.at(-1).transport,'walk');
+  } finally {h.close();}
+});
+
 test('ordinary generation and reroll use refreshed date places, respect exclusions and preserve saved records',async()=>{
   const overrides=discoveryFixture();
   overrides['/features/date-guide/places.json'].places.find(place=>place.id==='qa-unique').tags=['도자기 공방'];
