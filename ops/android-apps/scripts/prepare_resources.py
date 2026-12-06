@@ -125,6 +125,7 @@ def simple_manifest(app):
     return '''<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 ''' + location + '''  <queries><intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent></queries>
   <application android:name="${applicationId}.Application" android:allowBackup="true"
       android:extractNativeLibs="false" android:supportsRtl="true"
@@ -180,7 +181,7 @@ def seasonal_manifest(app):
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-''' + (AGIT_LOCATION_PERMISSIONS if app == 'agit' else '') + '''  <queries><intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent></queries>
+''' + (AGIT_LOCATION_PERMISSIONS if app == 'agit' else '  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n') + '''  <queries><intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent></queries>
   <application android:name="${applicationId}.Application" android:allowBackup="true"
       android:extractNativeLibs="false" android:supportsRtl="true"
       android:icon="@mipmap/icon_summer" android:label="@string/appName"
@@ -274,6 +275,7 @@ def prepare():
             spec = NEW_APPS[app]
             colors, booleans, integers = spec['colors'], spec['booleans'], spec['integers']
             origins = ('https://ojjuda.kr',)
+        booleans = {**booleans, 'enableNotification': True}
         res = OUTPUT / app / 'res'
         write(OUTPUT / app / 'AndroidManifest.xml', flavor_manifest(app))
         strings, web_manifest = direct_entry(app, baseline)

@@ -65,7 +65,7 @@ NEW_APPS = {
             "navigationDividerColorDark": "#ff183b40",
         },
         "booleans": {
-            "enableNotification": False,
+            "enableNotification": True,
             "enableSiteSettingsShortcut": True,
         },
         "integers": {"splashScreenFadeOutDuration": 200},
@@ -84,7 +84,7 @@ NEW_APPS = {
             "navigationDividerColorDark": "#ff000000",
         },
         "booleans": {
-            "enableNotification": False,
+            "enableNotification": True,
             "enableSiteSettingsShortcut": True,
         },
         "integers": {"splashScreenFadeOutDuration": 200},
