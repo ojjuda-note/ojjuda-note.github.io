@@ -10,6 +10,21 @@
 | 오쭈다 공원 | `kr.ojjuda.park` | `park` |
 | 오쭈다 파장 | `kr.ojjuda.pajang` | `pajang` |
 
+## 2026-12-06 추가한 새 제품
+
+원본 AAB가 없는 새 앱 두 개를 같은 프로젝트에 추가했습니다. `baselines/`를 쓰지 않고 `scripts/launch_routes.py`의 `NEW_APPS`에 이름·설명·색을 정의하며, 계절 아이콘 전환 없이 기본 아이콘 하나만 씁니다.
+
+| 앱 | applicationId | flavor | 시작 주소 | 아이콘 원본 |
+|---|---|---|---|---|
+| 오쭈다 수명시계 | `kr.ojjuda.lifetime` | `lifetime` | `https://ojjuda.kr/lifetime/` | `brand/app-icons/seasonal/lifetime/default.png` |
+| 오쭈다 별보기 | `kr.ojjuda.star` | `star` | `https://ojjuda.kr/star/` | `brand/app-icons/seasonal/star/default.png` |
+
+- 두 앱의 컴포넌트 Manifest는 `scripts/prepare_resources.py`가 flavor별로 완전한 형태로 만듭니다. 공용 Manifest는 빈 `<application />`만 두고, 아지트·공원·파장은 이전과 같은 8개 alias·계절 서비스를 flavor Manifest에서 그대로 받습니다.
+- 계절 아이콘을 바꾸는 `kr.ojjuda.shell` 클래스는 `app/src/seasonalShell/java`로 옮겨 아지트·공원·파장에서만 컴파일합니다. 수명시계·별보기에는 계절 서비스·부팅 수신기·달력 자료가 들어가지 않습니다.
+- 새 앱의 versionCode/versionName은 기존 세 앱과 분리해 `newAppVersionCode`(기본 1)·`newAppVersionName`(기본 `1.0.0`)으로 정합니다.
+- 별보기 앱은 위치를 쓰므로 `ACCESS_COARSE_LOCATION`·`ACCESS_FINE_LOCATION`을 선언합니다. 사이트가 요청할 때만 브라우저가 사용자에게 묻습니다.
+- 웹 쪽 매니페스트는 `star/manifest.webmanifest`, `lifetime/manifest.webmanifest`이며 아이콘은 각 폴더의 `icon-192.png`·`icon-512.png`·`icon-maskable-512.png`입니다.
+
 `baselines/*.json`에는 실제 원본에서 읽은 버전·시작 주소·Manifest ID·색상·기능 설정과 원본 SHA-256을 기록합니다. 해당 파일이 없거나 패키지가 맞지 않으면 빌드를 중단합니다. 원본 소스가 복원됐다고 표현하지 않습니다.
 
 ## 앱 실행 대문 제거 후보 (2026-11-22)

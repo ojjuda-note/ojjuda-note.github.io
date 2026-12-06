@@ -1,21 +1,107 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#080d19">
-  <meta name="referrer" content="no-referrer">
-  <title>오쭈다 별보기</title>
-  <script src="/features/home/app-visit.js?v=20261204-app-visits1"></script>
-  <script>location.replace("https://byeolmaru-sky-atlas.mj830417686850.chatgpt.site/");</script>
-  <noscript><meta http-equiv="refresh" content="0;url=https://byeolmaru-sky-atlas.mj830417686850.chatgpt.site/"></noscript>
-  <style>
-    :root { color-scheme: dark; }
-    body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #080d19; font: 600 1rem system-ui, sans-serif; }
-    a { color: #d9eaff; padding: .8rem 1.2rem; border: 1px solid #536681; border-radius: 1rem; text-decoration: none; }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e16"><title>오쭈다 별보기</title>
+<meta name="description" content="현재 위치와 휴대폰 방향을 따라 움직이는 실시간 별지도입니다.">
+<link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" data-skin="map" href="./style.css">
+<link rel="stylesheet" data-skin="stories" href="./reading.css" media="not all"><link rel="stylesheet" href="./orbit.css">
+<link rel="stylesheet" data-skin="depth" href="./depth.css" media="not all">
 </head>
 <body>
-  <a href="https://byeolmaru-sky-atlas.mj830417686850.chatgpt.site/">오쭈다 별보기 열기</a>
-</body>
-</html>
+<div id="map-screen">
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2.5 5v13c3-1 6.5-1 9.5 1 3-2 6.5-2 9.5-1V5c-2.5-1-6.5-1-9.5 1Zm0 0v13"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+<symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+<symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.7 5.3L8 16l2.7-5.3Z"/></symbol>
+<symbol id="i-satellite" viewBox="0 0 24 24"><g transform="rotate(-33 12 12)"><rect x="9" y="8" width="6" height="8" rx="1.3"/><path d="M2 9h5v6H2zm15 0h5v6h-5zM7 12h2m6 0h2m-5-7v3"/></g></symbol>
+<symbol id="i-planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.2"/><path d="M5.8 10.7c-3.3 2-4.8 4.1-4.2 5.4.8 1.9 6.2 1.3 12.1-1.3s10-6.1 9.1-8c-.6-1.2-3.2-1.3-6.2-.5"/></symbol>
+<symbol id="i-galaxy" viewBox="0 0 24 24"><g transform="rotate(-35 12 12)"><ellipse cx="12" cy="12" rx="10" ry="4"/><path d="M2 12c3-2 8-3 11-2 4 1 2 4-2 4-2 0-3-1-2-2s4-1 6 0"/></g></symbol>
+<symbol id="i-findstars" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.1"/><path d="m16 16 5 5M6.5 11.5l3.2-4 3.9 2.9" /><circle cx="6.5" cy="11.5" r=".5"/><circle cx="9.7" cy="7.5" r=".5"/><circle cx="13.6" cy="10.4" r=".5"/></symbol>
+<symbol id="i-pattern" viewBox="0 0 24 24"><path d="m5 16 5-10 8 5-4 7"/><circle cx="4.5" cy="17" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="19" cy="10" r="2"/><circle cx="14" cy="19" r="2"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3 12h18M5 7.2h14m-14 9.6h14"/></symbol>
+<symbol id="i-name" viewBox="0 0 24 24"><path d="M4 18 9 5l5 13M6 14h6m3-3c4-2 5 0 5 2v5m0-4c-6-2-7 5-1 3"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.3"/><path d="m3.8 17 5.3-5.4 3.4 3.2 3-3.1 5.3 5.4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6c0 5-3 7-6 7-2.5 0-4.3-1-6-3l-4.5-5a1.6 1.6 0 0 1 2.3-2.2Z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3Z"/></symbol>
+</svg>
+<main class="sky-app" aria-label="오쭈다 별보기 밤하늘 지도">
+<section class="chart" aria-label="현재 하늘의 별과 행성, 인공위성">
+<div class="viewport" id="view"><canvas id="space" aria-hidden="true"></canvas><canvas id="chart" tabindex="0" aria-label="하늘 지도. 방향키로 이동하고 천체를 누르면 자세히 볼 수 있습니다."></canvas>
+<button type="button" id="moonOnMap" class="moon-hit" hidden aria-label="달 확대" aria-haspopup="dialog"></button>
+<canvas id="meteors" aria-hidden="true"></canvas><div id="targetGuide" aria-hidden="true" hidden><i class="target-pin"></i><span class="target-label"></span></div>
+<header class="sky-head"><div class="sky-brand"><span class="brand-emblem"><img src="./assets/mark.svg" alt=""></span><div><h1>오쭈다 별보기</h1><div class="sky-meta"><span id="place">서울 기준</span><span class="sky-sep">·</span><time id="clock">--:--</time><span class="sr-only" id="coords">37.57° N 126.98° E</span></div></div></div>
+<div class="actions"><button id="locate" title="내 위치 사용"><svg><use href="#i-locate"/></svg><span>내 위치</span></button><button id="track" class="accent" aria-pressed="false"><svg><use href="#i-compass"/></svg><span>방향 연동</span></button><button id="expand" class="icon-only" aria-label="전체 화면" aria-pressed="false"><svg><use href="#i-expand"/></svg></button></div></header>
+<nav class="explore-nav" aria-label="하늘 더 보기"><a href="./stories.html"><svg aria-hidden="true"><use href="#i-book"/></svg>별 이야기</a><span class="star-styles" role="radiogroup" aria-label="별 표현"><label><input type="radio" name="star-style" value="simple" autocomplete="off"><span>단순 별</span></label><label><input type="radio" name="star-style" value="realistic" autocomplete="off" checked><span>리얼리티 별</span></label></span><button type="button" id="shareSky"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8.5 10.5 7-4m-7 7 7 4"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/></svg><span aria-live="polite">공유하기</span></button><button type="button" class="music-toggle" id="guitarMusic" aria-label="기타 배경음악" title="기타 배경음악 켜기" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.6V6.4l11-2.5v11.3M9 9.4l11-2.5"/><ellipse cx="6.5" cy="18" rx="2.5" ry="2"/><ellipse cx="17.5" cy="15.7" rx="2.5" ry="2"/><path class="music-slash" d="m3 3 18 18"/></svg></button></nav>
+<div class="ground-mask"><nav id="groundBanners" class="ground-links" inert aria-label="오쭈다 서비스">
+<a class="service-agit" href="https://ojjuda.kr/world.html?tab=hub" target="_blank" rel="noopener"><img class="service-art" src="./assets/services/agit.webp" alt="" width="48" height="48"><span class="service-copy"><strong>아지트</strong><span class="service-description">그룹 모임과 미니게임</span><span class="service-short">모임·미니게임</span></span></a>
+<a class="service-park" href="https://ojjuda.kr/park/" target="_blank" rel="noopener"><img class="service-art" src="./assets/services/park.webp" alt="" width="48" height="48"><span class="service-copy"><strong>공원</strong><span class="service-description">익명 카드로 일상 나누기</span><span class="service-short">익명 일상 카드</span></span></a>
+<a class="service-pajang" href="https://ojjuda.kr/pajang/" target="_blank" rel="noopener"><img class="service-art" src="./assets/services/pajang.webp" alt="" width="48" height="48"><span class="service-copy"><strong>파장 <em>19+</em></strong><span class="service-description">답변으로 찾는 취향 소개팅</span><span class="service-short">취향 소개팅</span></span></a>
+<a class="service-focus" href="https://ojjuda.kr/guide.html#focus" target="_blank" rel="noopener"><span class="service-art focus-art" aria-hidden="true"><i></i></span><span class="service-copy"><strong>포커스</strong><span class="service-description">구도가 맞으면 자동 촬영</span><span class="service-short">자동 촬영 카메라</span></span></a>
+</nav></div>
+<div class="away-sign" id="awaySign" role="status" hidden><span id="awayBody"></span><strong>지금 출장중</strong></div>
+<div class="zoom"><button id="zoomIn" aria-label="확대"><svg><use href="#i-plus"/></svg></button><output id="zoomLevel" aria-label="확대 배율">1×</output><button id="zoomOut" aria-label="축소"><svg><use href="#i-minus"/></svg></button></div>
+<div id="object" class="object" hidden><div class="story-head"><b id="objectName"></b><button id="centerObject" aria-label="선택한 위치로 다시 이동" title="위치 다시 보기"><svg><use href="#i-locate"/></svg></button><button aria-label="별 정보 닫기" id="closeObject"><svg><use href="#i-close"/></svg></button></div><span id="objectDetails"></span><p id="objectStory"></p><button type="button" class="story-photo" id="objectMoonZoom" aria-haspopup="dialog" hidden>달 확대</button> <button id="objectPhoto" class="story-photo"><svg><use href="#i-photo"/></svg>실제 사진</button> <a class="story-photo" id="storyLink" href="./stories.html" hidden>이야기 자세히</a> <a id="relatedStory" class="story-photo" href="./stories.html" hidden>별자리 이야기</a></div>
+<div class="az-widget" aria-hidden="true"><div class="az-num"><span id="bearingLabel">남쪽 하늘</span> <span id="angle">180°</span></div><canvas id="ruler"></canvas></div>
+<div id="toast" role="status" hidden></div>
+</div>
+<nav class="mapbar" aria-label="별지도 도구"><div class="layers">
+<button type="button" id="planetPicker" aria-label="달·행성 찾기" class="layer planet-tool" aria-haspopup="dialog" disabled><svg aria-hidden="true"><use href="#i-planet"/></svg>달·행성</button>
+<button type="button" id="satellitePicker" class="layer" aria-haspopup="dialog" aria-controls="satelliteFinder" disabled><svg aria-hidden="true"><use href="#i-satellite"/></svg>인공위성</button>
+<button type="button" id="picker" aria-label="별자리 찾기" class="layer" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-findstars"/></svg>별자리</button>
+<button type="button" id="milkyWayPicker" class="layer" aria-label="은하수 찾기" aria-pressed="false" disabled><svg aria-hidden="true"><use href="#i-galaxy"/></svg>은하수</button>
+<button type="button" id="openMapTools" class="layer" aria-haspopup="dialog" aria-controls="mapTools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><circle cx="4" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="20" cy="12" r="1.5"/></svg>더보기</button>
+</div></nav>
+<span class="sr-only" id="hint"></span>
+</section></main>
+<dialog id="mapTools" aria-labelledby="mapToolsTitle">
+<div class="dialog-head"><h2 id="mapToolsTitle">더보기</h2><form method="dialog"><button aria-label="더보기 닫기"><svg aria-hidden="true"><use href="#i-close"/></svg></button></form></div>
+<h3>지도 표시</h3><div class="tool-options">
+<button type="button" id="lines" class="layer on" aria-pressed="true"><svg aria-hidden="true"><use href="#i-pattern"/></svg>별자리선</button>
+<button type="button" id="grid" class="layer" aria-pressed="false"><svg aria-hidden="true"><use href="#i-grid"/></svg>격자</button>
+</div><div class="tool-links">
+<button type="button" id="photoButton" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-photo"/></svg>실제 사진</button>
+<button type="button" id="help" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-info"/></svg>사용법과 자료 출처</button>
+</div></dialog>
+<dialog id="shareLink" aria-labelledby="shareTitle">
+  <form method="dialog"><div class="dialog-head"><h2 id="shareTitle">별보기 링크</h2><button type="submit" aria-label="닫기"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <input aria-label="공유 링크" type="url" readonly value="https://ojjuda.kr/star/"></form>
+</dialog>
+<dialog id="lunarView" aria-labelledby="lunarTitle">
+<div class="lunar-heading"><h2 id="lunarTitle">달</h2><button type="button" id="closeMoon" aria-label="달 확대 닫기" autofocus><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div id="lunarAway" class="away-sign" role="status" hidden><strong id="lunarAwayLabel"></strong><small id="lunarAwayRise"></small></div>
+<canvas id="lunarDisc" aria-label="현재 위치에서 본 달의 위상과 표면" role="img"></canvas>
+</dialog>
+<dialog id="satelliteFinder" aria-labelledby="satelliteTitle">
+<div class="dialog-head"><h2 id="satelliteTitle">인공위성 찾기</h2><button type="button" id="closeSatellites" aria-label="위성 목록 닫기"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<label class="satellite-switch"><span>지도에 위성 표시</span><input id="satelliteLayer" type="checkbox" role="switch" checked></label>
+<p id="satelliteStatus" role="status"></p><button type="button" class="story-photo" id="retrySatellites" hidden>다시 불러오기</button>
+<small id="satelliteExtra" hidden></small>
+<input type="search" id="satelliteSearch" aria-label="위성 이름 또는 NORAD 번호 검색" placeholder="위성 이름 또는 NORAD 번호" autocomplete="off">
+<div class="satellite-filter"><div role="group" aria-label="위성 목록 범위"><button type="button" id="satelliteSkyTab" aria-pressed="true">내 하늘</button><button type="button" id="satelliteAllTab" aria-pressed="false">전체</button></div><span id="satelliteMatches"></span></div>
+<div id="satelliteList"></div><p id="satelliteEmpty" hidden></p>
+<div id="satellitePages" hidden><button type="button" id="satellitePrevious">이전</button><span id="satellitePageNumber"></span><button type="button" id="satelliteNext">다음</button></div>
+</dialog>
+<dialog id="planetFinder" aria-labelledby="planetTitle"><div class="dialog-head"><h2 id="planetTitle">달·행성 찾기</h2><button id="closePlanets" aria-label="행성 목록 닫기"><svg><use href="#i-close"/></svg></button></div><div id="planetList" class="planet-list"><div class="planet-card moon-card">
+<label for="showMoon" class="moon-choice"><input type="checkbox" id="showMoon" aria-label="지도에 달 표시" autocomplete="off"><canvas id="moonThumb" aria-hidden="true" width="80" height="80"></canvas><span class="planet-copy"><b>달</b><small id="moonPosition"></small><small id="moonRise" hidden></small></span></label>
+<button type="button" id="findMoon" class="moon-detail-button" aria-haspopup="dialog">달 확대</button>
+</div></div></dialog>
+<dialog id="finder" aria-labelledby="findTitle"><div class="dialog-head"><h2 id="findTitle">지금 뜬 별자리 <span id="count" class="count"></span></h2><button id="closeFinder" aria-label="닫기"><svg><use href="#i-close"/></svg></button></div><div id="cards" class="cards"></div></dialog>
+<dialog id="photo" aria-labelledby="photoTitle"><div class="dialog-head"><h2 id="photoTitle">관측 사진</h2><button id="closePhoto" aria-label="사진 닫기"><svg><use href="#i-close"/></svg></button></div><div class="photo-frame"><img id="observation" alt="" hidden><span id="photoCenter" aria-hidden="true" hidden></span><div class="photo-state"><span id="photoStatus" role="status"></span><button id="retryPhoto" hidden>다시 보기</button></div></div><div class="photo-foot"><div><span class="archive-label" id="photoEpoch">과거 관측 사진</span><span id="photoCredit"></span><small id="photoArea"></small></div><button id="photoMode" aria-pressed="false">더 가까이</button></div><div class="photo-location"><canvas id="photoLocator" role="img"></canvas><div><b id="photoRegion"></b><span id="photoBearing"></span><small id="photoCoords"></small><button id="photoLocate">지도에서 보기</button></div></div></dialog>
+<dialog id="dialog"><div class="dialog-head"><h2>별지도 사용법</h2><button id="closeDialog" aria-label="닫기"><svg><use href="#i-close"/></svg></button></div>
+<p>휴대폰을 하늘로 향하고 <b>방향 연동</b>을 켜세요. 별자리를 누르면 이야기와 관측 사진을 볼 수 있어요.</p><p>지도는 현재 위치와 시각을 기준으로 계산합니다. 넓은 지도에서는 달의 모양을 알아보기 쉽게 키워 표시해요. 사진은 과거에 촬영한 관측 자료입니다.</p><p>반짝이는 별표는 선택한 천체의 위치예요. 지평선 아래에 있는 천체도 별표로 방향을 확인할 수 있어요.</p><p>별똥별은 밤하늘에 맞춰 그린 모의 경로예요. 유성우가 시작되어 보이는 방향에서 바깥쪽으로 지나가요.</p><p>민트색 점은 인공위성의 예상 위치예요. 대표 위성은 위성 모양으로 표시해요. 지도에 표시되어도 낮이거나 위성이 지구 그림자에 있으면 눈으로 보기 어려워요.</p><button id="meteorPreview" class="story-photo">별똥별 미리보기</button><div class="credits"><a href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noopener">은하수 사진 · ESO/S. Brunier</a> · <a href="https://www.imo.net/files/meteor-shower/cal2026.pdf" target="_blank" rel="noopener">국제유성기구 유성우 달력</a> · <a href="https://heasarc.gsfc.nasa.gov/w3browse/all/tycho2.html" target="_blank" rel="noopener">NASA HEASARC</a> · <a href="./assets/credits.txt" target="_blank" rel="noopener">자료 출처</a></div></dialog>
+</div>
+<script type="module" src="./navigation.js"></script>
+<script src="/features/home/app-visit.js?v=20261204-app-visits1" defer></script>
+</body></html>

@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from prepare_resources import PROJECT, app_links_manifest, manifest
+from prepare_resources import PROJECT, flavor_manifest, main_manifest
 
 ANDROID = '{http://schemas.android.com/apk/res/android}'
 PACKAGE = 'kr.ojjuda.agit.location.'
@@ -17,17 +17,26 @@ class TestLocationManifest(unittest.TestCase):
     def test_only_agit_adds_location_permissions(self):
         expected = {'ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'FOREGROUND_SERVICE',
                     'FOREGROUND_SERVICE_LOCATION', 'POST_NOTIFICATIONS', 'WAKE_LOCK'}
-        for app in ('agit', 'park', 'pajang'):
-            root = ET.fromstring(app_links_manifest(app))
+        # Only a running foreground sampler needs these; a page may still ask the browser
+        # for the device position, which is why 별보기 declares the two location permissions.
+        sharing_only = {'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_LOCATION',
+                        'POST_NOTIFICATIONS', 'WAKE_LOCK'}
+        for app in ('agit', 'park', 'pajang', 'lifetime', 'star'):
+            root = ET.fromstring(flavor_manifest(app))
             permissions = {p.get(ANDROID + 'name').removeprefix('android.permission.')
                            for p in root.findall('uses-permission')}
-            self.assertEqual(permissions, expected if app == 'agit' else set())
-        common = ET.fromstring(manifest())
-        self.assertEqual({p.get(ANDROID + 'name') for p in common.findall('uses-permission')},
-                         {'android.permission.INTERNET', 'android.permission.RECEIVE_BOOT_COMPLETED'})
+            if app == 'agit':
+                self.assertTrue(expected <= permissions, permissions)
+            else:
+                self.assertEqual(permissions & sharing_only, set(), app)
+            self.assertEqual('ACCESS_FINE_LOCATION' in permissions, app in ('agit', 'star'), app)
+        # The shared manifest keeps no permissions or components of its own.
+        common = ET.fromstring(main_manifest())
+        self.assertEqual(common.findall('uses-permission'), [])
+        self.assertIsNotNone(common.find('application'))
 
     def test_only_visible_consent_is_exported_and_sampler_is_private(self):
-        app = ET.fromstring(app_links_manifest('agit')).find('application')
+        app = ET.fromstring(flavor_manifest('agit')).find('application')
         activity = app.find("activity[@" + ANDROID + "name='" + PACKAGE + "LocationSharingActivity']")
         self.assertEqual(activity.get(ANDROID + 'exported'), 'true')
         route = activity.find('intent-filter/data')
@@ -41,8 +50,8 @@ class TestLocationManifest(unittest.TestCase):
         self.assertEqual(receiver.findall('intent-filter'), [], 'No boot/implicit restart of location collection')
 
     def test_other_flavors_have_no_location_components(self):
-        for app in ('park', 'pajang'):
-            xml = ET.fromstring(app_links_manifest(app))
+        for app in ('park', 'pajang', 'lifetime', 'star'):
+            xml = ET.fromstring(flavor_manifest(app))
             self.assertFalse(any(PACKAGE in element.get(ANDROID + 'name', '') for element in xml.iter()))
 
     def test_real_policy_rejects_untrusted_entries_and_expired_or_stale_samples(self):

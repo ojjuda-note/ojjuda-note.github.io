@@ -1,7 +1,11 @@
-"""Reviewed direct start routes for the three rebuilt Android TWA variants.
+"""Reviewed direct start routes for the rebuilt Android TWA variants.
 
 Original AAB metadata in baselines/ stays immutable. A signed app update is
 required before an already installed native app can use these new URLs.
+
+`lifetime` and `star` are new products with no original AAB, so their native
+strings and web manifest are defined here instead of being read from a
+baseline.
 """
 from copy import deepcopy
 from urllib.parse import urlparse
@@ -29,20 +33,126 @@ LAUNCH_ROUTES = {
         "scope": "/features/pajang/",
         "icons": "/features/pajang/assets/",
     },
+    "lifetime": {
+        "start": "/lifetime/",
+        "manifest": "/lifetime/manifest.webmanifest",
+        "id": "/lifetime/",
+        "scope": "/lifetime/",
+        "icons": "/lifetime/",
+    },
+    "star": {
+        "start": "/star/",
+        "manifest": "/star/manifest.webmanifest",
+        "id": "/star/",
+        "scope": "/star/",
+        "icons": "/star/",
+    },
 }
+
+# New products: no original upload exists, so these values are the source of truth.
+NEW_APPS = {
+    "lifetime": {
+        "name": "오쭈다 수명시계",
+        "short_name": "수명시계",
+        "description": "내 인생을 하루로 보면 지금은 몇 시일까요? 생일과 생활 조건으로 남은 시간을 가늠해 보는 수명시계입니다.",
+        "colors": {
+            "backgroundColor": "#fff2f5f4",
+            "colorPrimary": "#ff24665e",
+            "colorPrimaryDark": "#ff183b40",
+            "navigationColor": "#fff2f5f4",
+            "navigationColorDark": "#ff183b40",
+            "navigationDividerColor": "#ffd6e2df",
+            "navigationDividerColorDark": "#ff183b40",
+        },
+        "booleans": {
+            "enableNotification": False,
+            "enableSiteSettingsShortcut": True,
+        },
+        "integers": {"splashScreenFadeOutDuration": 200},
+    },
+    "star": {
+        "name": "오쭈다 별보기",
+        "short_name": "별보기",
+        "description": "현재 위치와 휴대폰 방향을 따라 움직이는 실시간 별지도와 별 이야기를 담았습니다.",
+        "colors": {
+            "backgroundColor": "#ff0a0e16",
+            "colorPrimary": "#ff0a0e16",
+            "colorPrimaryDark": "#ff000000",
+            "navigationColor": "#ff0a0e16",
+            "navigationColorDark": "#ff000000",
+            "navigationDividerColor": "#ff000000",
+            "navigationDividerColorDark": "#ff000000",
+        },
+        "booleans": {
+            "enableNotification": False,
+            "enableSiteSettingsShortcut": True,
+        },
+        "integers": {"splashScreenFadeOutDuration": 200},
+    },
+}
+
+
+def native_strings(app):
+    """Return the TWA meta-data strings for an app, from a baseline or the new-app spec."""
+    if app not in LAUNCH_ROUTES:
+        raise ValueError("Unknown app: " + str(app))
+    route = LAUNCH_ROUTES[app]
+    start = urlparse(WEB_ORIGIN + route["start"])
+    if (start.scheme != "https" or start.netloc != "ojjuda.kr"
+            or start.fragment or not start.path.startswith(route["scope"])):
+        raise ValueError("Untrusted start route for " + app)
+    if app in NEW_APPS:
+        spec = NEW_APPS[app]
+        strings = {
+            "appName": spec["name"],
+            "launcherName": spec["name"],
+            "launchUrl": WEB_ORIGIN + route["start"],
+            "hostName": "ojjuda.kr",
+            "webManifestUrl": WEB_ORIGIN + route["manifest"],
+            "generatorApp": "ojjuda-twa",
+            "providerAuthority": "kr.ojjuda." + app + ".fileprovider",
+            "fallbackType": "customtabs",
+            "orientation": "default",
+            "assetStatements": "",
+        }
+        manifest = app_manifest(app)
+        return strings, manifest
+    return None, None
+
+
+def app_manifest(app):
+    route = LAUNCH_ROUTES[app]
+    spec = NEW_APPS[app]
+    return {
+        "id": route["id"],
+        "name": spec["name"],
+        "short_name": spec["short_name"],
+        "lang": "ko",
+        "description": spec["description"],
+        "start_url": route["start"],
+        "scope": route["scope"],
+        "display": "standalone",
+        "orientation": "any",
+        "background_color": spec["colors"]["backgroundColor"][3:],
+        "theme_color": spec["colors"]["colorPrimary"][3:],
+        "icons": [
+            {"src": route["icons"] + "icon-192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": route["icons"] + "icon-512.png", "sizes": "512x512", "type": "image/png"},
+            {"src": route["icons"] + "icon-maskable-512.png", "sizes": "512x512",
+             "type": "image/png", "purpose": "maskable"},
+        ],
+    }
 
 
 def direct_entry(app, original):
     """Return safe native strings and bundled web manifest without rewriting a baseline."""
     if app not in LAUNCH_ROUTES:
         raise ValueError("Unknown app: " + str(app))
+    if original is None:
+        return native_strings(app)
     if original.get("package") != "kr.ojjuda." + app:
         raise ValueError("Verified application ID does not match " + app)
     route = LAUNCH_ROUTES[app]
-    start = urlparse(WEB_ORIGIN + route["start"])
-    if (start.scheme != "https" or start.netloc != "ojjuda.kr"
-            or start.fragment or not start.path.startswith(route["scope"])):
-        raise ValueError("Untrusted start route for " + app)
     strings = dict(original["strings"])
     strings.update({
         "launchUrl": WEB_ORIGIN + route["start"],
@@ -60,6 +170,4 @@ def direct_entry(app, original):
             {"src": route["icons"] + "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
         ],
     })
-    if app == "pajang":
-        web_manifest["description"] = "질문과 대화로 인연을 만나는 오쭈다 파장. 한국시간 기준 만 19세가 되는 해의 1월 1일부터 이용할 수 있어요."
     return strings, web_manifest
