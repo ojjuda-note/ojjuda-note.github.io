@@ -2866,7 +2866,7 @@ function syncComposerTools() {
   const style = currentStyle();
   composerTools.sync({
     guest: isGuestComposer(), disabled: busy || draftLoading,
-    locationRequired: !editingId && (kind === 'event' ? !validEventPosition() : !writingPosition),
+    locationRequired: !editingId && kind === 'event' && !validEventPosition(),
     selected: {
       photo: !!(selectedPhotoKey || cardPhotoBlob || cardPhotoEditPath || eventPhotoPreviewUrl || eventCurrentPhotoUrl),
       font: style.font !== 'default' || style.size !== 'normal' || (style.shopFont && style.shopFont !== 'none'),
@@ -2969,8 +2969,6 @@ function updateComposer() {
   else if (kind === 'event' && !validEventBody(text.value)) composeMessage.textContent = '이벤트 내용을 입력해 주세요.';
   else if (!values) composeMessage.textContent = previewTags.length > MAX_CARD_TAGS ? '태그는 최대 5개까지 달 수 있어요.' : '태그의 길이와 중복을 확인해 주세요';
   else if (kind === 'comment' && replyDueChecking) composeMessage.textContent = '상위 카드 공개 종료일 확인 중';
-  else if (kind !== 'event' && !editingId && !writingPosition) composeMessage.textContent = composerTools
-    ? '아래 위치 아이콘을 눌러 위치를 켜 주세요.' : '위치를 켜고 확인한 뒤 등록할 수 있어요.';
   else if (kind === 'event' && !editingId && !validEventPosition()) composeMessage.textContent = '지도에서 이벤트 중심을 정해 주세요.';
   else if (kind === 'event' && eventPhotoPreparing) composeMessage.textContent = '사진을 준비하는 중이에요.';
   else if (cardPhotoPreparing) composeMessage.textContent = cardMediaProgress || '첨부 파일을 준비하는 중이에요.';
@@ -2981,7 +2979,6 @@ function updateComposer() {
       : '';
   submit.disabled = busy || draftLoading || replyDueChecking || eventPhotoPreparing || cardPhotoPreparing || !!eventPhotoError || !client || !ready || !session?.user || !canWrite() || !text.value.trim()
     || maskedTextLength(text.value) > 200 || !values
-    || (kind !== 'event' && !editingId && !writingPosition)
     || (kind === 'event' && (!validEventBody(text.value)
       || (!editingId && (!validEventPosition() || !validEventOptions()))));
 }
@@ -3095,7 +3092,7 @@ async function openComposer(mode, card = null, replyTo = null, pending = null) {
   $('input[name="photo-choice"][value="plain"]').checked = true;
   updateFeaturedPhoto();
   $('#card-location-consent').hidden = guest || kind === 'event' || !!editingId;
-  setCardLocationSwitch(false, '카드를 등록하려면 위치를 켜 주세요. 정확한 좌표는 비공개로 저장돼요.');
+  setCardLocationSwitch(false, '위치를 켜면 주변 거리가 표시돼요. 정확한 좌표는 비공개로 저장돼요.');
   $('#note-event-fields').hidden = kind !== 'event' || !!editingId;
   $('#event-radius').value = '1'; $('#event-hours').value = '1';
   $('#event-location-status').textContent = '지도를 누르거나 Tab으로 지도에 초점을 맞춘 뒤 방향키로 이동하고 아래 버튼으로 중심을 선택해 주세요. 지정한 위치와 범위는 다른 사람에게 보입니다.';
@@ -3225,7 +3222,7 @@ function closeComposer(saveDraft = true) {
   backdrop.hidden = true; writingPosition = null; eventPosition = null; locationRun++; composerMapFetchRun++;
   cardPhotoEditPath = null;
   clearEventPhoto(); clearCardPhoto();
-  setCardLocationSwitch(false, '카드를 등록하려면 위치를 켜 주세요. 정확한 좌표는 비공개로 저장돼요.');
+  setCardLocationSwitch(false, '위치를 켜면 주변 거리가 표시돼요. 정확한 좌표는 비공개로 저장돼요.');
   clearTimeout(composerMapTimer); eventMap?.destroy(); eventMap = null; lockPage(false);
   if (focusBefore?.isConnected) focusBefore.focus({ preventScroll: true });
 }
@@ -3468,8 +3465,8 @@ async function publishCard() {
     } else {
       data = await noteRpc(cardPhotoUploadPath ? 'publish_card_with_photo' : 'publish_card', { p_request_id: publishRequestId, p_body: body, p_tags: values,
         p_background_key: previewBackgroundKey,
-        p_identity_mode: identityMode, p_style: currentStyle(), p_lat: writingPosition?.latitude,
-        p_lon: writingPosition?.longitude, p_parent_id: publishParent,
+        p_identity_mode: identityMode, p_style: currentStyle(), p_lat: writingPosition?.latitude ?? null,
+        p_lon: writingPosition?.longitude ?? null, p_parent_id: publishParent,
         ...(cardPhotoUploadPath ? { p_photo_path: cardPhotoUploadPath } : {}) });
     }
     if (data?.ok === false) throw Object.assign(new Error(data.reason === 'coins'
