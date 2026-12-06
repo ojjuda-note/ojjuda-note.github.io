@@ -36,11 +36,13 @@
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif; }
         .card {
           width: 100%;
-          max-width: 400px;
+          max-width: 420px;
+          max-height: 90vh;
+          overflow-y: auto;
           background: #ffffff;
           color: #1e293b;
           border-radius: 20px;
-          padding: 22px 20px 18px;
+          padding: 20px 18px 16px;
           box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
           position: relative;
           animation: ojjudaPopIn 0.2s ease-out;
@@ -70,9 +72,76 @@
           border-radius: 8px;
         }
         .x-btn:hover { background: #f1f5f9; color: #0f172a; }
-        h2 { margin: 0 0 8px; font-size: 19px; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
-        .desc { margin: 0 0 14px; font-size: 14px; line-height: 1.55; color: #475569; }
+        h2 { margin: 0 0 6px; font-size: 18px; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
+        .desc { margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; color: #475569; }
         .desc strong { color: #0f172a; font-weight: 700; }
+        .app-banners {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+          margin-bottom: 12px;
+        }
+        .app-banner {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 8px 11px;
+          border-radius: 12px;
+          text-decoration: none;
+          border: 1px solid #e2e8f0;
+          background: #f8fafc;
+          transition: transform 0.12s, border-color 0.12s;
+        }
+        .app-banner:hover { transform: translateY(-1px); border-color: #c4b5fd; }
+        .app-banner.is-current { border-color: #8b5cf6; background: #f5f3ff; }
+        .ab-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+        .ab-icon {
+          width: 30px;
+          height: 30px;
+          border-radius: 9px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 16px;
+          flex-shrink: 0;
+        }
+        .ab-agit { background: #ede9fe; }
+        .ab-park { background: #dcfce7; }
+        .ab-pajang { background: #fce7f3; }
+        .ab-star { background: #e0e7ff; }
+        .ab-lifetime { background: #fef3c7; }
+        .ab-text { min-width: 0; }
+        .ab-name {
+          display: flex;
+          align-items: center;
+          gap: 5px;
+          font-size: 13px;
+          font-weight: 700;
+          color: #0f172a;
+          line-height: 1.25;
+        }
+        .ab-tag {
+          font-size: 10px;
+          font-weight: 700;
+          color: #6d28d9;
+          background: #ede9fe;
+          padding: 1px 6px;
+          border-radius: 999px;
+        }
+        .ab-sub {
+          font-size: 11.5px;
+          color: #64748b;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .ab-go {
+          font-size: 11.5px;
+          font-weight: 700;
+          color: #6d28d9;
+          flex-shrink: 0;
+        }
         .form { display: flex; flex-direction: column; gap: 10px; }
         .input {
           width: 100%;
@@ -155,6 +224,58 @@
         <h2 id="ojjuda-pop-title">오쭈다 앱 14일 테스터를 찾아요</h2>
         <div id="pop-main">
           <p class="desc">플레이스토어 정식 출시를 위해 테스터를 모집 중이에요.<br>앱 설치 후 <strong>14일 유지 완료 시 스타벅스 아메리카노 기프티콘</strong>을 보내드려요!</p>
+          <div class="app-banners" aria-label="오쭈다 앱 목록">
+            <a class="app-banner${path === '/' || path.includes('world.html') ? ' is-current' : ''}" href="https://ojjuda.kr/world.html" target="_blank" rel="noopener">
+              <div class="ab-left">
+                <span class="ab-icon ab-agit">🏠</span>
+                <div class="ab-text">
+                  <div class="ab-name">오쭈다 아지트${path === '/' || path.includes('world.html') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
+                  <div class="ab-sub">나의 방 · 일기 · 추억 공간</div>
+                </div>
+              </div>
+              <span class="ab-go">보기 ›</span>
+            </a>
+            <a class="app-banner${path.startsWith('/park') ? ' is-current' : ''}" href="https://ojjuda.kr/park/" target="_blank" rel="noopener">
+              <div class="ab-left">
+                <span class="ab-icon ab-park">🌳</span>
+                <div class="ab-text">
+                  <div class="ab-name">오쭈다 공원${path.startsWith('/park') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
+                  <div class="ab-sub">익명 고민 나눔 · 동네 이야기</div>
+                </div>
+              </div>
+              <span class="ab-go">보기 ›</span>
+            </a>
+            <a class="app-banner${path.includes('pajang') ? ' is-current' : ''}" href="https://ojjuda.kr/pajang/" target="_blank" rel="noopener">
+              <div class="ab-left">
+                <span class="ab-icon ab-pajang">💘</span>
+                <div class="ab-text">
+                  <div class="ab-name">오쭈다 파장${path.includes('pajang') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
+                  <div class="ab-sub">가짜 사람 없는 무료 소개팅</div>
+                </div>
+              </div>
+              <span class="ab-go">보기 ›</span>
+            </a>
+            <a class="app-banner${path.startsWith('/star') ? ' is-current' : ''}" href="https://ojjuda.kr/star/" target="_blank" rel="noopener">
+              <div class="ab-left">
+                <span class="ab-icon ab-star">🌌</span>
+                <div class="ab-text">
+                  <div class="ab-name">오쭈다 별보기${path.startsWith('/star') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
+                  <div class="ab-sub">밤하늘 별자리 · 천체 관측</div>
+                </div>
+              </div>
+              <span class="ab-go">보기 ›</span>
+            </a>
+            <a class="app-banner${path.startsWith('/lifetime') ? ' is-current' : ''}" href="https://ojjuda.kr/lifetime/" target="_blank" rel="noopener">
+              <div class="ab-left">
+                <span class="ab-icon ab-lifetime">⏳</span>
+                <div class="ab-text">
+                  <div class="ab-name">오쭈다 수명시계${path.startsWith('/lifetime') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
+                  <div class="ab-sub">남은 시간의 가치를 돌아보는 시계</div>
+                </div>
+              </div>
+              <span class="ab-go">보기 ›</span>
+            </a>
+          </div>
           <form class="form" id="pop-form" novalidate>
             <input type="email" class="input" id="pop-email" placeholder="Google Play 계정 (예: name@gmail.com)" autocomplete="email" required>
             <p class="hint">스토어에 로그인된 Google 계정 이메일을 남기시면 확인 후 곧바로 테스터 권한을 열어 드려요.</p>
@@ -168,6 +289,7 @@
           <div class="links">
             <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.pajang" target="_blank" rel="noopener">파장 참여</a>
             <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.park" target="_blank" rel="noopener">공원 참여</a>
+            <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.star" target="_blank" rel="noopener">별보기 참여</a>
             <a class="app-link" href="https://play.google.com/apps/testing/kr.framenote.camera.studio" target="_blank" rel="noopener">포커스 참여</a>
           </div>
         </div>
