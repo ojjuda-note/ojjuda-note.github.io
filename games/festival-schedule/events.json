@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-06",
+  "updatedAt": "2026-12-07",
   "events": [
     {
       "id": "gongju-gunbam-2026",
@@ -18254,11 +18254,11 @@
     },
     {
       "id": "busan-gwangbok-street-festa-20261205",
-      "title": "2026 광복로 스트릿 페스타(12월 5일)",
+      "title": "2026 광복로 스트릿 페스타 & 발코니 뮤직쇼(12월 12일)",
       "category": "local",
       "section": "festival",
-      "start": "2026-12-05",
-      "end": "2026-12-05",
+      "start": "2026-12-12",
+      "end": "2026-12-12",
       "region": "부산",
       "city": "중구",
       "venue": "광복로 차 없는 거리",
@@ -18267,13 +18267,13 @@
       "lat": null,
       "lng": null,
       "geoApprox": false,
-      "summary": "광복로 차 없는 거리에서 거리공연, 퍼레이드, 스팟 공연, 체험행사, 플리마켓이 펼쳐지는 거리 문화축제입니다. 발코니 뮤직쇼와 별도 운영하는 스트릿 페스타 회차입니다.",
-      "scheduleNote": "2026년 12월 5일(토) 16:00~20:00. 발코니 뮤직쇼의 다른 개최일과 구분합니다.",
-      "priceNote": "공식 안내 확인",
+      "summary": "광복로 거리 공연, 퍼레이드, 체험, 플리마켓과 발코니 라이브 공연이 함께 열리는 행사입니다.",
+      "scheduleNote": "기존 12/5 안내에서 부산관광공사 최신 안내상 12/12 15:00~22:00로 변경. 문체부 안내에는 16:00~21:00로 표기되어 있어 세부 시간은 최신 주최 측 안내 확인. 12/19 공연은 별도 회차.",
+      "priceNote": "무료(일부 체험 유료)",
       "accessNote": "별도 예약·입장 조건은 주최 측의 최신 공지 확인",
-      "sourceUrl": "https://www.visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6111&menuCd=DOM_000000204012000000",
+      "sourceUrl": "https://www.visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6524&menuCd=DOM_000000204012000000",
       "sourceName": "부산광역시·부산관광공사 비짓부산",
-      "sourceCheckedAt": "2026-11-09",
+      "sourceCheckedAt": "2026-12-07",
       "tags": [
         "거리축제",
         "퍼레이드",
@@ -18281,7 +18281,12 @@
         "플리마켓",
         "체험"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=5&pSeq=13470",
+        "https://visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6482&menuCd=DOM_000000204019000000",
+        "https://www.visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6111&menuCd=DOM_000000204012000000"
+      ]
     },
     {
       "id": "busan-haeundae-light-festival-202627",
@@ -27108,6 +27113,227 @@
         "클래식",
         "오케스트라",
         "연말공연"
+      ]
+    },
+    {
+      "category": "local",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "sourceCheckedAt": "2026-12-07",
+      "status": "scheduled",
+      "id": "gangneung-local-food-popup-2026",
+      "title": "2026 강릉 로컬 푸드 팝업스토어",
+      "section": "festival",
+      "start": "2026-12-01",
+      "end": "2026-12-27",
+      "region": "강원",
+      "city": "강릉시",
+      "venue": "성남동 공영주차장",
+      "address": "강원특별자치도 강릉시 성남동 109-1",
+      "summary": "강릉 특산물을 활용한 겨울 먹거리를 판매하는 팝업 행사입니다. 난방 시설을 갖춘 취식 공간을 운영합니다.",
+      "scheduleNote": "매일 11:00~21:00",
+      "priceNote": "입장 무료 / 메뉴 3,000~25,000원",
+      "accessNote": "전 연령. 행사장 내부 주차 불가.",
+      "sourceUrl": "https://localfoodfesta.kr/",
+      "sourceName": "강릉문화재단 행사 공식 홈페이지",
+      "verificationSources": [
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1597131"
+      ],
+      "tags": [
+        "먹거리",
+        "겨울",
+        "팝업"
+      ]
+    },
+    {
+      "category": "local",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "sourceCheckedAt": "2026-12-07",
+      "status": "scheduled",
+      "id": "seoul-chumchum5-together-20261211",
+      "title": "서진주 선무용단 정기공연 〈춤춤5: Together〉",
+      "section": "performance",
+      "start": "2026-12-11",
+      "end": "2026-12-12",
+      "region": "서울",
+      "city": "중구",
+      "venue": "서울남산국악당 크라운해태홀",
+      "address": "서울특별시 중구 퇴계로34길 28",
+      "summary": "전통춤과 동시대적 표현을 함께 선보이는 서진주 선무용단의 정기공연입니다.",
+      "scheduleNote": "12/11 19:30, 12/12 17:00 / 약 90분",
+      "priceNote": "전석 50,000원",
+      "accessNote": "예매 및 관람 조건은 공식 예매처 확인.",
+      "sourceUrl": "https://www.culture.go.kr/localperform/amateur/perform/view.do?menuNo=400013&pblprfrSn=4883",
+      "sourceName": "문화포털 지역공연 ON",
+      "verificationSources": [
+        "https://nol.yanolja.com/ticket/products/26016973"
+      ],
+      "tags": [
+        "전통춤",
+        "무용",
+        "공연"
+      ]
+    },
+    {
+      "category": "local",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "sourceCheckedAt": "2026-12-07",
+      "status": "scheduled",
+      "id": "busan-gwangbokro-balcony-music-20261219",
+      "title": "광복로 발코니 뮤직쇼(12월 19일)",
+      "section": "performance",
+      "start": "2026-12-19",
+      "end": "2026-12-19",
+      "region": "부산",
+      "city": "중구",
+      "venue": "광복로 차 없는 거리",
+      "address": "부산광역시 중구 광복로 일원",
+      "summary": "광복로 발코니와 퍼레이드카 무대에서 열리는 라이브 공연입니다.",
+      "scheduleNote": "부산관광공사 최신 안내 17:00~20:00. 세부 공연 시간은 주최 측 확인.",
+      "priceNote": "공식 안내 확인",
+      "sourceUrl": "https://www.visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6524&menuCd=DOM_000000204012000000",
+      "sourceName": "부산광역시·부산관광공사 비짓부산",
+      "tags": [
+        "거리공연",
+        "콘서트",
+        "겨울"
+      ]
+    },
+    {
+      "category": "local",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "sourceCheckedAt": "2026-12-07",
+      "status": "scheduled",
+      "section": "performance",
+      "region": "울산",
+      "city": "남구",
+      "address": "울산광역시 남구 번영로 200",
+      "sourceName": "울산광역시 공식 문화 안내",
+      "id": "ulsan-dance-sowon-20261211",
+      "title": "울산시립무용단 〈소원 춤터〉",
+      "start": "2026-12-11",
+      "end": "2026-12-11",
+      "venue": "울산문화예술회관 소공연장",
+      "summary": "울산시립무용단의 무용 공연입니다.",
+      "scheduleNote": "19:30",
+      "priceNote": "전석 5,000원",
+      "sourceUrl": "https://webzine.ulsan.go.kr/contents/view.do?bbsId=BBSMSTR_000000000180&nttId=16136",
+      "verificationSources": [
+        "https://www.ulsan.go.kr/ucac/art/",
+        "https://www.ulsan.go.kr/ucac/art/page.do?mnu_code=mnu005006"
+      ],
+      "tags": [
+        "무용",
+        "공연"
+      ]
+    },
+    {
+      "category": "local",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "sourceCheckedAt": "2026-12-07",
+      "status": "scheduled",
+      "section": "performance",
+      "region": "울산",
+      "city": "남구",
+      "address": "울산광역시 남구 번영로 200",
+      "sourceName": "울산문화예술회관",
+      "id": "ulsan-musical-jump-20261212",
+      "title": "2026 넌버벌 퍼포먼스 뮤지컬 〈점프〉 울산",
+      "start": "2026-12-12",
+      "end": "2026-12-13",
+      "venue": "울산문화예술회관 대공연장",
+      "summary": "대사 없이 움직임과 연기를 중심으로 진행되는 넌버벌 공연입니다.",
+      "scheduleNote": "12/12 15:00·19:00, 12/13 14:00 / 80분(휴식 없음)",
+      "priceNote": "R석 66,000원 / S석 44,000원 / 시야방해석 33,000원",
+      "accessNote": "36개월 이상 관람 가능.",
+      "sourceUrl": "https://www.ulsan.go.kr/ucac/art/page.do?cmd=2&mnu_code=mnu001002&per_edate=2026-12-31&per_sdate=2026-01-01&per_sn=539",
+      "verificationSources": [
+        "https://webzine.ulsan.go.kr/contents/view.do?bbsId=BBSMSTR_000000000180&nttId=16136",
+        "https://www.ulsan.go.kr/ucac/art/page.do?mnu_code=mnu005006"
+      ],
+      "tags": [
+        "뮤지컬",
+        "공연"
+      ]
+    },
+    {
+      "category": "local",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "sourceCheckedAt": "2026-12-07",
+      "status": "scheduled",
+      "section": "performance",
+      "region": "울산",
+      "city": "남구",
+      "address": "울산광역시 남구 번영로 200",
+      "sourceName": "울산광역시 공식 문화 안내",
+      "id": "ulsan-orchestra-ode-to-joy-20261218",
+      "title": "울산시립교향악단 송년음악회 〈환희의 송가〉",
+      "start": "2026-12-18",
+      "end": "2026-12-18",
+      "venue": "울산문화예술회관 대공연장",
+      "summary": "울산시립교향악단의 연말 클래식 음악회입니다.",
+      "scheduleNote": "19:30",
+      "priceNote": "R석 20,000원 / S석 15,000원 / A석 10,000원",
+      "sourceUrl": "https://webzine.ulsan.go.kr/contents/view.do?bbsId=BBSMSTR_000000000180&nttId=16136",
+      "verificationSources": [
+        "https://www.ulsan.go.kr/ucac/art/",
+        "https://www.ulsan.go.kr/ucac/art/page.do?mnu_code=mnu005006"
+      ],
+      "tags": [
+        "클래식",
+        "송년",
+        "음악회"
+      ]
+    },
+    {
+      "category": "sport",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "sourceCheckedAt": "2026-12-07",
+      "status": "scheduled",
+      "id": "pyeongchang-ksia-fis-alpine-20261228",
+      "title": "2026 KSIA President's Cup FIS 알파인 스키 대회(남·여)",
+      "section": "sports",
+      "sportType": "알파인 스키",
+      "start": "2026-12-28",
+      "end": "2026-12-29",
+      "region": "강원",
+      "city": "평창군",
+      "venue": "알펜시아 리조트",
+      "address": "",
+      "summary": "국제스키연맹 일정에 등재된 남녀 알파인 스키 회전 종목 대회입니다.",
+      "scheduleNote": "12/28~29 남녀 회전 경기 / 세부 시작 시간 공식 안내 확인",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "일반 관람 여부 및 입장 조건은 주최 측 확인.",
+      "sourceUrl": "https://g1.sports.or.kr/schedule/month.do?searchMonth=12&searchYear=2026",
+      "sourceName": "대한체육회 스포츠지원포털 공식 체육일정",
+      "verificationSources": [
+        "https://www.fis-ski.com/DB/alpine-skiing/calendar-results.html",
+        "https://onlinepubblico.fisi.org/competizione/58939"
+      ],
+      "tags": [
+        "동계스포츠",
+        "스키",
+        "국제대회"
       ]
     }
   ]
