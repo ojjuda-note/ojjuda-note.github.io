@@ -33,8 +33,8 @@ android {
                 applicationId = "kr.ojjuda.$app"
                 if (app in simpleApps) {
                     // New products start their own version line at 1.0.0.
-                    versionCode = providers.gradleProperty("newAppVersionCode").orElse("2").get().toInt()
-                    versionName = providers.gradleProperty("newAppVersionName").orElse("1.0.0").get()
+                    versionCode = providers.gradleProperty("newAppVersionCode").orElse("3").get().toInt()
+                    versionName = providers.gradleProperty("newAppVersionName").orElse("1.0.1").get()
                 }
             }
         }
