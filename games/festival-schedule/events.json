@@ -2520,16 +2520,19 @@
       "summary": "핀수영 생활체육 선수들이 참가하는 대한체육회장배 전국대회입니다.",
       "scheduleNote": "경기별 시작 시간은 협회·주최 측 공식 안내 확인",
       "priceNote": "관람료·선수 참가비는 주최 측 공식 안내 확인",
-      "accessNote": "대회 참가자 모집과 일반 관람 가능 여부는 별도입니다. 관람·입장 제한과 참가 접수는 해당 종목 협회 공지를 확인하세요.",
+      "accessNote": "참가 신청은 10/22 15:00 마감. 2026년 선수등록 승인 등 협회 참가 자격 충족 필요. 일반 관람 가능 여부 및 입장 조건은 주최 측 확인.",
       "sourceUrl": "https://g1.sports.or.kr/schedule/month.do?searchMonth=11&searchYear=2026",
       "sourceName": "대한체육회 스포츠지원포털 공식 체육일정",
-      "sourceCheckedAt": "2026-11-05",
+      "sourceCheckedAt": "2026-12-06",
       "tags": [
         "핀수영",
         "스포츠",
         "전국대회"
       ],
-      "status": "scheduled"
+      "status": "scheduled",
+      "verificationSources": [
+        "https://kua.or.kr/community/notices/2100"
+      ]
     },
     {
       "category": "local",
@@ -10873,8 +10876,10 @@
       "accessNote": "일반 관람 및 경기별 입장권 예매·좌석·출입 조건은 홈구단 공식 발표 확인. 예매 가능 상태를 추정하지 않습니다.",
       "sourceUrl": "https://www.kleague.com/news_view.do?orderBy=seq&seq=96653&viewOption=album",
       "sourceName": "한국프로축구연맹 K리그 공식 파이널라운드 일정 발표",
-      "sourceCheckedAt": "2026-11-08",
-      "verificationSources": [],
+      "sourceCheckedAt": "2026-12-06",
+      "verificationSources": [
+        "https://portal.kleague.com/view/schedule/list.do"
+      ],
       "tags": [
         "K리그1",
         "프로축구",
@@ -10905,8 +10910,10 @@
       "accessNote": "일반 관람 및 경기별 입장권 예매·좌석·출입 조건은 홈구단 공식 발표 확인. 예매 가능 상태를 추정하지 않습니다.",
       "sourceUrl": "https://www.kleague.com/news_view.do?orderBy=seq&seq=96653&viewOption=album",
       "sourceName": "한국프로축구연맹 K리그 공식 파이널라운드 일정 발표",
-      "sourceCheckedAt": "2026-11-08",
-      "verificationSources": [],
+      "sourceCheckedAt": "2026-12-06",
+      "verificationSources": [
+        "https://portal.kleague.com/view/schedule/list.do"
+      ],
       "tags": [
         "K리그1",
         "프로축구",
@@ -10937,8 +10944,10 @@
       "accessNote": "일반 관람 및 경기별 입장권 예매·좌석·출입 조건은 홈구단 공식 발표 확인. 예매 가능 상태를 추정하지 않습니다.",
       "sourceUrl": "https://www.kleague.com/news_view.do?orderBy=seq&seq=96653&viewOption=album",
       "sourceName": "한국프로축구연맹 K리그 공식 파이널라운드 일정 발표",
-      "sourceCheckedAt": "2026-11-08",
-      "verificationSources": [],
+      "sourceCheckedAt": "2026-12-06",
+      "verificationSources": [
+        "https://portal.kleague.com/view/schedule/list.do"
+      ],
       "tags": [
         "K리그1",
         "프로축구",
@@ -23582,7 +23591,7 @@
       "lng": null,
       "locationStatus": "unmapped",
       "status": "scheduled",
-      "sourceCheckedAt": "2026-11-20",
+      "sourceCheckedAt": "2026-12-06",
       "id": "jeju-bookation-week-2026",
       "title": "제주 북케이션 위크 2026",
       "category": "expo",
@@ -23592,7 +23601,7 @@
       "region": "제주",
       "city": "서귀포시",
       "venue": "제주국제컨벤션센터(ICC JEJU) 2센터",
-      "address": "제주특별자치도 서귀포시 중문관광로 224",
+      "address": "제주특별자치도 서귀포시 중문관광로 191",
       "summary": "제주 지역 출판사·책방·작가가 모여 책과 독서를 매개로 교류하는 북페어·도서문화 전시입니다.",
       "scheduleNote": "12/12~13 10:00~17:00.",
       "priceNote": "입장료·체험 요금 공식 안내 확인",
@@ -23603,6 +23612,10 @@
         "도서",
         "북페어",
         "전시"
+      ],
+      "verificationSources": [
+        "https://www.iccjeju.co.kr/guide/02.php",
+        "https://www.visitjeju.net/kr/festival/view?contentsid=CNTS_300000000015288"
       ]
     },
     {
@@ -23611,7 +23624,7 @@
       "lng": null,
       "locationStatus": "unmapped",
       "status": "scheduled",
-      "sourceCheckedAt": "2026-11-20",
+      "sourceCheckedAt": "2026-12-06",
       "id": "jeju-santa-watsuda-2026",
       "title": "2026 산타왔수다 크리스마스 페어",
       "category": "expo",
@@ -23621,7 +23634,7 @@
       "region": "제주",
       "city": "서귀포시",
       "venue": "제주국제컨벤션센터(ICC JEJU) 2센터",
-      "address": "제주특별자치도 서귀포시 중문관광로 224",
+      "address": "제주특별자치도 서귀포시 중문관광로 191",
       "summary": "식음료·디저트·선물용품과 교육·체험, 생활상품을 선보이는 크리스마스 시즌 전시입니다.",
       "scheduleNote": "12/12~13 10:00~17:00.",
       "priceNote": "입장료 및 프로그램별 요금 공식 안내 확인",
@@ -23632,6 +23645,10 @@
         "크리스마스",
         "전시",
         "마켓"
+      ],
+      "verificationSources": [
+        "https://www.iccjeju.co.kr/guide/02.php",
+        "https://www.visitjeju.net/kr/festival/view?contentsid=CNTS_300000000015288"
       ]
     },
     {
@@ -24990,22 +25007,25 @@
       "region": "광주",
       "city": "남구",
       "venue": "양림동·양림오거리 일원",
-      "address": "",
+      "address": "광주 남구 양림동 52-2 (양림오거리)",
       "lat": null,
       "lng": null,
       "geoApprox": false,
       "locationStatus": "unmapped",
       "summary": "성탄 조형물과 경관조명, 포토존을 운영하는 겨울 행사입니다. 성탄절에는 별도 공연·체험 행사가 열립니다.",
-      "scheduleNote": "11/28 17:30 트리 점화식(지난 일정). 조명은 1월 중순까지, 성탄 행사 12/24~25. 일별 운영시간은 공식 안내 확인.",
+      "scheduleNote": "11/28 17:30 트리 점화식(지난 일정). 조명은 1월 중순까지, 성탄 행사 12/24 17:00 축하공연·퍼레이드, 12/25 11:00 콘서트 등. 일별 조명 시간은 공식 안내 확인.",
       "priceNote": "공식 안내 확인",
       "sourceUrl": "https://visityangnim.kr/양림역사문화마을-소개/공연-축제/크리스마스-축제/",
       "sourceName": "양림역사문화마을 공식 행사 안내",
-      "sourceCheckedAt": "2026-11-29",
+      "sourceCheckedAt": "2026-12-06",
       "status": "scheduled",
       "tags": [
         "크리스마스",
         "빛축제",
         "양림동"
+      ],
+      "verificationSources": [
+        "https://www.cct.go.kr/index.php?cate=005001&currentPage=1&num=95317&type=view"
       ]
     },
     {
@@ -25596,7 +25616,7 @@
       "region": "제주",
       "city": "서귀포시",
       "venue": "제주국제컨벤션센터(ICC JEJU) 2센터",
-      "address": "제주특별자치도 서귀포시 중문관광로 224",
+      "address": "제주특별자치도 서귀포시 중문관광로 191",
       "summary": "ICC JEJU 윈터페스타의 세 전시 중 하나로 새해 목표를 주제로 한 소규모 팝업 전시입니다.",
       "scheduleNote": "12월 12~13일 10:00~17:00(윈터페스타 운영시간).",
       "priceNote": "공식 안내 확인",
@@ -25604,7 +25624,9 @@
       "sourceUrl": "https://www.jejuchristmasfair.com/pages/sub04_1.php",
       "sourceName": "제주국제컨벤션센터",
       "verificationSources": [
-        "https://www.jejuchristmasfair.com/pages/sub01_1.php"
+        "https://www.jejuchristmasfair.com/pages/sub01_1.php",
+        "https://www.iccjeju.co.kr/guide/02.php",
+        "https://www.visitjeju.net/kr/festival/view?contentsid=CNTS_300000000015288"
       ],
       "tags": [
         "전시",
@@ -25615,7 +25637,7 @@
       "geoApprox": false,
       "locationStatus": "unmapped",
       "status": "scheduled",
-      "sourceCheckedAt": "2026-12-02"
+      "sourceCheckedAt": "2026-12-06"
     },
     {
       "id": "yeongwol-super-turtle-rabbit-20261205",
@@ -26993,6 +27015,99 @@
         "웹툰",
         "전시",
         "이산가족"
+      ]
+    },
+    {
+      "id": "seoul-gangnameyes-media-winter-festa-2026",
+      "title": "2026 강남아이즈 미디어 윈터페스타",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-03",
+      "end": "2026-12-27",
+      "region": "서울",
+      "city": "강남구",
+      "venue": "삼성역 5·6번 출구 앞 광장·무역센터 일대",
+      "address": "서울 강남구 삼성역 5·6번 출구 일대",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "대형 전광판 미디어아트쇼, 버스킹, 브랜드 행사 및 겨울 먹거리를 즐기는 도심 축제입니다.",
+      "scheduleNote": "12:00~22:00 / 미디어아트쇼 하루 14회, 12/24 사일런트 디제잉 파티. 공연별 시간은 공식 안내 확인.",
+      "priceNote": "무료 / 먹거리·상품 등 개별 구매 비용 별도",
+      "sourceUrl": "https://gangnam.go.kr/board/B_000031/1075661/view.do?mid=ID01_0313",
+      "sourceName": "강남구청",
+      "sourceCheckedAt": "2026-12-06",
+      "verificationSources": [
+        "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=2&pSeq=13577"
+      ],
+      "status": "scheduled",
+      "tags": [
+        "빛축제",
+        "미디어아트",
+        "크리스마스"
+      ]
+    },
+    {
+      "id": "iksan-hamra-tteokbokki-festival-2026",
+      "title": "2026 함라떡볶이 마을축제",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-05",
+      "end": "2026-12-06",
+      "region": "전북",
+      "city": "익산시",
+      "venue": "함라두레마당",
+      "address": "전북특별자치도 익산시 함라면 함라로 275",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "지역 쌀로 만든 떡볶이와 공연, 체험, 먹거리 및 농산물 판매를 함께 즐기는 마을축제입니다.",
+      "scheduleNote": "양일 11:00~16:00",
+      "priceNote": "공식 안내 확인",
+      "sourceUrl": "https://www.jbto.or.kr/ebom/index.htm?bmode=view&code=1796176255&ebom=1736989773",
+      "sourceName": "전북특별자치도 관광마케팅종합지원센터",
+      "sourceCheckedAt": "2026-12-06",
+      "verificationSources": [
+        "https://www.jb0479.or.kr/board/view.php?bbsId=program&nttId=9620&pageId=sub0503"
+      ],
+      "status": "scheduled",
+      "tags": [
+        "떡볶이",
+        "먹거리",
+        "마을축제"
+      ]
+    },
+    {
+      "id": "sejong-youth-orchestra-winter-harmony-20261212",
+      "title": "세종시립청소년교향악단 제8회 정기연주회 〈윈터 하모니, 온(ON:溫)〉",
+      "category": "local",
+      "section": "performance",
+      "start": "2026-12-12",
+      "end": "2026-12-12",
+      "region": "세종",
+      "city": "세종시",
+      "venue": "세종예술의전당 대공연장",
+      "address": "세종특별자치시 국립박물관로 21",
+      "lat": 36.48656,
+      "lng": 127.26692,
+      "geoApprox": true,
+      "summary": "세종시립청소년교향악단과 성악·어린이합창단이 함께하는 연말 정기연주회입니다.",
+      "scheduleNote": "17:00 / 약 100분(중간 휴식 15분 포함)",
+      "priceNote": "전석 무료",
+      "accessNote": "8세 이상 관람 / 사전 예매 및 잔여석은 공식 공연 안내 확인.",
+      "sourceUrl": "https://www.sjac.or.kr/base/nrr/performance/read?menuLevel=2&menuNo=76&performanceNo=747",
+      "sourceName": "세종예술의전당",
+      "sourceCheckedAt": "2026-12-06",
+      "verificationSources": [
+        "https://www.mcst.go.kr/site/s_culture/culture/cultureView.jsp?pRo=340&pSeq=79179"
+      ],
+      "status": "scheduled",
+      "tags": [
+        "클래식",
+        "오케스트라",
+        "연말공연"
       ]
     }
   ]
