@@ -128,7 +128,7 @@ test('World tabs remove previous-screen parameters while retaining their own anc
  const f=await fixture();try {
   const w=f.w;
   const route=tab=>new URL(w.worldRouteUrl({tab}));
-  for(const hash of ['#agit-storeroom','#agit-daily','#agit-entry-login']){
+  for(const hash of ['#agit-daily','#agit-missions','#agit-entry-login']){
    w.history.replaceState(w.history.state,'','/world.html?tab=hub'+hash);
    assert.equal(route('hub').hash,hash);
    for(const tab of ['group','arcade','my'])assert.equal(route(tab).hash,'');

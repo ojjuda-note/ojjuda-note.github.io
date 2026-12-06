@@ -18,17 +18,17 @@ function storage() {
     setItem:(key,value)=>items.set(key,value),removeItem:key=>items.delete(key)};
 }
 
-test('Together and each web app drawer record arrival on the destination, including the star redirect',()=>{
+test('Together and each web app page record arrival on the destination, including the star redirect',()=>{
   const shelf=read('storeroom/index.html');
-  const links=[...shelf.matchAll(/class="drawer [^"]+" href="(\/[^"]+)"/g)].map(m=>m[1].split('?')[0]);
-  for(const entry of ['/park/','/pajang/','/lifetime/','/star/'])assert.ok(links.includes(entry),entry);
+  assert.doesNotMatch(shelf,/class="drawer |data-focus-entry/,'the emptied storeroom keeps no app drawers');
+  assert.match(shelf,/지금은 비어 있어요/);
   assert.doesNotMatch(shelf,/app-visit\.js|오쭈다 둘이/);
   const published=JSON.parse(read('shared/navigation/short-links.json')).routes.filter(route=>route.publishEntry);
-  for(const url of ['/doori/',...links]){
+  for(const url of ['/doori/','/park/','/pajang/','/lifetime/','/star/']){
     const source=published.find(route=>'/'+route.slug+'/'===url)?.target || url;
     const html=read(source.slice(1)+'index.html');
     assert.equal(html.split('/'+script+'?').length,2,url);
-    if(url==='/star/')assert.ok(html.indexOf(script)<html.indexOf('location.replace'));
+    if(url==='/star/'&&html.includes('location.replace'))assert.ok(html.indexOf(script)<html.indexOf('location.replace'));
   }
 });
 

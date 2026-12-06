@@ -240,17 +240,6 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 .agit-pajang-toolbar button {width:36px;height:36px;border:0;border-radius:50%;background:var(--surface-2);color:var(--ink);font:22px/1 system-ui,sans-serif;cursor:pointer}
 .agit-pajang-dialog iframe {display:block;width:100%;flex:1;min-height:0;border:0;background:var(--bg)}
 
-.agit-storeroom {
-  grid-column:1/-1; display:flex; align-items:center; gap:clamp(12px,3vw,22px); min-width:0;
-  min-height:64px; margin-top:16px; padding-right:clamp(14px,3vw,24px); overflow:hidden;
-  color:var(--agit-ink); background:var(--surface,#fff); border:1px solid var(--agit-line);
-  border-radius:14px; text-decoration:none;
-}
-.agit-storeroom img { display:block; width:clamp(84px,24%,148px); height:72px; object-fit:cover; }
-.agit-storeroom strong { font-size:clamp(16px,2vw,20px); line-height:1.4; letter-spacing:-.04em; }
-.agit-storeroom span { margin-left:auto; color:var(--agit-accent); font-size:20px; }
-.agit-storeroom:hover { border-color:var(--agit-accent); }
-
 /* Daily destinations share a reading edge with the three smaller guides. */
 .agit-hub .agit-life-grid { gap:10px; }
 .agit-hub .agit-life-tile { border-color:var(--agit-line); background:var(--surface); box-shadow:none; }
