@@ -114,7 +114,8 @@ for(const entry of ['station.html','index.html']){
     const nav=cascade(page,page.document.querySelector('.station-nav'),width);
     const link=cascade(page,page.document.querySelector('.station-nav a'),width);
     const content=cascade(page,page.document.querySelector('.station-content'),width);
-    assert.equal(nav('grid-template-columns'),'repeat(5,minmax(0,1fr))','five member tabs share one row and a later shared rule must not win');
+    assert.equal(nav('grid-template-columns'),'none','a later shared three-column rule must not win');
+    assert.equal(nav('grid-auto-columns'),'minmax(0,1fr)','each destination gets one equal track whatever their number');
     assert.equal(nav('grid-auto-flow'),'column');assert.equal(nav('grid-template-rows'),'auto');
     assert.equal(nav('position'),'fixed');assert.equal(nav('top'),'auto');assert.equal(nav('bottom'),'0');
     assert.equal(nav('left'),'50%');assert.equal(nav('right'),'auto');assert.equal(nav('transform'),'translateX(-50%)');
