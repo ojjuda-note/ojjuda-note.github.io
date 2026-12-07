@@ -6,9 +6,9 @@
   "archiveBlob": "20089f20fd9d0269519f04a17d7bdf451c0f6ed6",
   "cycle": 2,
   "slot": 53,
-  "checkedAtKST": "2026-11-29",
-  "status": "source_verified_staged_unmerged",
-  "baseMain": "ec09d69a945a1a10790dd6f876f69a40de541d05",
+  "checkedAtKST": "2026-12-08",
+  "status": "integrated_on_pr_pending_required_ci_and_live_verification",
+  "baseMain": "d293e7100816a869acd6087a564d82674803b01a",
   "lastMergedCycle": 2,
   "lastMergedSlot": 52,
   "lastMergedPR": 1430,
@@ -49,10 +49,7 @@
   },
   "deploymentVerified": false,
   "blockers": [
-    "실행 환경 DNS 접근 제한 및 승인된 원격 PC 오프라인으로 대용량 sources.json을 직접 안전하게 수정하고 Node/DOM/지도/카탈로그 검사를 실행할 수 없음. AGENTS.md에 따라 큰 JSON 도구 인자 전송 및 전체 덮어쓰기 금지.",
-    "후보 sidecar는 미연결 상태. 출처/집계·app.js·전용 캐시/버전 동기화, 최신 main 재대조 및 필수 CI, Pages, 단독·임베드 운영 화면 검증 전 병합 금지.",
-    "천안 #1430은 Pages package/deploy 성공, 단독 URL 웹 조회 실패 및 임베드 JS 렌더링 미확인. 실제 화면 완료로 표시하지 않음.",
-    "광주 #1501은 여전히 미병합·mergeable=false, 맛집 전용 검사 성공이나 공통 회귀 #45075967658 실패. 2/53에 합치거나 먼저 병합하지 않음."
+    "필수 CI 및 정상 병합, Pages 성공·단독/임베드 실화면 확인 대기."
   ],
   "carryOver": [
     {
@@ -68,7 +65,7 @@
   ],
   "nextSlot": 53,
   "nextRegion": "전북특별자치도 군산시",
-  "note": "이 기록은 작업 브랜치의 조사/준비 기록이며 운영 진도를 변경하지 않는다. 다음 실행은 동일 브랜치/PR을 재사용해 통합 후 검사하고, 완료 후 2/54로 이동.",
+  "note": "후보 2곳의 로더·출처 집계·인증맛집 캐시/버전을 기존 PR #1638에서 연결. 운영 배포가 확인될 때까지 신규 배포 0, 마지막 병합 2/52 유지.",
   "runReviews": [
     {
       "checkedAtKST": "2026-12-06",
@@ -154,6 +151,74 @@
       "nextSlot": 53,
       "nextRegion": "전북특별자치도 군산시",
       "deploymentVerified": false
+    },
+    {
+      "checkedAtKST": "2026-12-08",
+      "cycle": 2,
+      "slot": 53,
+      "main": "d293e7100816a869acd6087a564d82674803b01a",
+      "source": "https://www.gunsan.go.kr/tour/m2554",
+      "reviewed": [
+        {
+          "id": "local-jeonbuk-c2s53-gunsan-anago",
+          "name": "군산아나고",
+          "address": "전북특별자치도 군산시 강변로 1, 2동(금암동)"
+        },
+        {
+          "id": "local-jeonbuk-c2s53-gunsan-ire-sikdang",
+          "name": "이레식당",
+          "address": "전북특별자치도 군산시 성산면 철새로 31"
+        }
+      ],
+      "publication": "기존 #1638 앱 로더·출처 집계·전용 캐시/게임 버전 1.13.22 통합, 필수 CI·병합·Pages·실화면 미확인.",
+      "projectedCoverage": {
+        "uniqueRestaurants": 3802,
+        "providerCounts": {
+          "michelin": 237,
+          "blue-ribbon": 531,
+          "local-guide": 3040,
+          "post-office": 240
+        },
+        "coordinatesAvailable": 1137,
+        "coordinatesMissing": 2665,
+        "regionalCounts": {
+          "서울": 368,
+          "부산": 387,
+          "충북": 274,
+          "충남": 140,
+          "울산": 42,
+          "경남": 364,
+          "강원": 138,
+          "전북": 225,
+          "경기": 458,
+          "인천": 344,
+          "제주": 122,
+          "대구": 145,
+          "전남": 252,
+          "세종": 100,
+          "대전": 123,
+          "경북": 233,
+          "광주": 87
+        },
+        "categoryCounts": {
+          "한식": 2361,
+          "중식": 159,
+          "일식": 159,
+          "기타": 570,
+          "양식": 234,
+          "분식": 48,
+          "디저트": 271
+        },
+        "broadcastRestaurants": 37,
+        "broadcastOnlyRestaurants": 31
+      },
+      "additions": 0,
+      "modifications": 0,
+      "pendingAdditions": 2,
+      "gwangjuPending": 1,
+      "deploymentVerified": false,
+      "nextSlot": 53,
+      "nextRegion": "전북특별자치도 군산시"
     }
   ]
 }
