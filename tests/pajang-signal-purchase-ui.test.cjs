@@ -353,7 +353,7 @@ for(const freeRemaining of [1,2,3])test(`My Pajang explicitly purchases with ${f
   assert.equal(f.state.wallet.remaining,freeRemaining+5);
   assert.deepEqual(f.state.events,[{userId:'member-one',coins:119}]);
   assert.equal(f.state.calls.filter(call=>call.name==='pajang_member'&&call.args.p_action==='signal').length,0);
-  w.document.querySelector('nav [aria-label="파동"]').click();
+  w.document.querySelector('nav [aria-label="오늘"]').click();
   await wait(()=>w.document.querySelector('.budget b')?.textContent===`${freeRemaining+5}개`);
   assert.match(w.document.querySelector('.signal-budget small').textContent,new RegExp(`무료 ${freeRemaining}.*구매 5`));
 });

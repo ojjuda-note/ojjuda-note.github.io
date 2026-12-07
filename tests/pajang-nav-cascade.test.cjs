@@ -71,7 +71,7 @@ function loadPage(entry){
   }
   document.body.classList.add('pj3');
   const station=document.getElementById('station');station.hidden=false;
-  station.innerHTML='<div class="station-layout"><nav class="station-nav"><a aria-current="page"><span class="station-nav-icon"><svg></svg></span><span>파동</span></a><a>울림</a><a>주파수</a><a>내파장</a></nav><main class="wrap station-content" id="station-content"></main></div>';
+  station.innerHTML='<div class="station-layout"><nav class="station-nav"><a aria-current="page"><span class="station-nav-icon"><svg></svg></span><span>오늘</span></a><a>검사</a><a>울림</a><a>주파수</a><a>내파장</a></nav><main class="wrap station-content" id="station-content"></main></div>';
   const files=[...document.querySelectorAll('link[rel="stylesheet"]')].map(link=>new URL(link.href,document.baseURI))
     .filter(url=>url.origin==='https://pajang.test').map(url=>url.pathname.slice(1));
   assert.ok(files.indexOf('shared/brand/service-header.css')>files.indexOf('features/pajang/member-v3.css'),
@@ -114,7 +114,7 @@ for(const entry of ['station.html','index.html']){
     const nav=cascade(page,page.document.querySelector('.station-nav'),width);
     const link=cascade(page,page.document.querySelector('.station-nav a'),width);
     const content=cascade(page,page.document.querySelector('.station-content'),width);
-    assert.equal(nav('grid-template-columns'),'repeat(4,minmax(0,1fr))','a later shared three-column rule must not win');
+    assert.equal(nav('grid-template-columns'),'repeat(5,minmax(0,1fr))','five member tabs share one row and a later shared rule must not win');
     assert.equal(nav('grid-auto-flow'),'column');assert.equal(nav('grid-template-rows'),'auto');
     assert.equal(nav('position'),'fixed');assert.equal(nav('top'),'auto');assert.equal(nav('bottom'),'0');
     assert.equal(nav('left'),'50%');assert.equal(nav('right'),'auto');assert.equal(nav('transform'),'translateX(-50%)');

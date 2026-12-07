@@ -78,7 +78,9 @@ async function fixture(t,{intro=null,maskBody=body=>body}={}){
   w.stationState=state;w.OjjudaGetClient=async()=>db;w.eval(await program());
   t.after(()=>{w.unmountStationApp();w.close();});
   const select=selector=>w.document.querySelector(selector);
-  const openIntro=async()=>{await wait(()=>select('.assessment-intro'));
+  const openIntro=async()=>{
+    [...w.document.querySelectorAll('.station-nav a')].find(node=>node.textContent==='검사').click();
+    await wait(()=>select('.assessment-intro'));
     select('.assessment-intro').open=true;await turn();};
   const type=(field,value)=>{
     const setter=Object.getOwnPropertyDescriptor(w.HTMLTextAreaElement.prototype,'value').set;
@@ -90,7 +92,10 @@ async function fixture(t,{intro=null,maskBody=body=>body}={}){
     mine:()=>intros.get(state.me.id)??null,setHandler:value=>{handler=value;},
     async switchMember(id,body){
       w.unmountStationApp();state.me={...state.me,id};intros.set(id,body?{body}:null);
-      w.stationState=state;w.mountStationApp();await wait(()=>select('.balance-hero'));
+      w.stationState=state;w.mountStationApp();
+      await wait(()=>select('.station-nav a'));
+      [...w.document.querySelectorAll('.station-nav a')].find(node=>node.textContent==='오늘').click();
+      await wait(()=>select('.balance-hero'));
     }};
 }
 
@@ -99,9 +104,9 @@ test('today opens the assessment hub directly and preserves the existing introdu
   const f=await fixture(t,{intro:{body,updatedAt:'2026-11-30T00:00:00+00:00'}});
   await f.openIntro();
   assert.equal(f.select('.feed-tabs'),null);
-  assert.equal(f.select('.today-page').hidden,false);
-  assert.equal(f.select('.today-page .today-pager'),null);
-  assert.equal(f.introCalls('pajang_assessments').length,1,'private state loads in the today hub');
+  assert.equal(f.select('.assessments-page').hidden,false,'the 검사 page holds the introduction');
+  assert.equal(f.select('.assessments-page .today-pager'),null);
+  assert.equal(f.introCalls('pajang_assessments').length,1,'private state loads in the 검사 hub');
   assert.equal(f.select('.assessment-intro summary').textContent,'짧은 소개 수정');
   assert.equal(f.select('#assessment-intro-body').value,body);
   assert.deepEqual(f.introCalls('pajang_assessments')[0].args,{});

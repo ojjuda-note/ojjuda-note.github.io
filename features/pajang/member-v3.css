@@ -81,7 +81,7 @@
    stronger scope, including the safe-area space reserved by the content. */
 .pj3 #station .station-layout > .station-nav {
   position:fixed; left:50%; right:auto; bottom:0; top:auto; transform:translateX(-50%);
-  width:min(430px,100%); display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  width:min(430px,100%); display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
   grid-auto-flow:column; grid-template-rows:auto;
   gap:4px; padding:6px max(10px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
   border:0; border-top:1px solid var(--pj-line); background:color-mix(in srgb,var(--pj-paper) 94%,transparent);
@@ -2128,4 +2128,51 @@
   .pj3 .balance-hero .pajang-answer-card {padding:13px}
   .pj3 .listperson {padding:13px 13px 12px 17px}
   .pj3 .pager-tabs button {padding:0 9px; font-size:12.5px}
+}
+
+/* ---- 검사: 성향검사만 한 페이지에 ---- */
+.pj3 .assessments-page {padding:0 0 8px}
+.pj3 .assessments-page > .assessment-hub {padding:6px 0 0}
+
+/* ---- 상대 프로필: 그 사람이 지금까지 남긴 답변 ---- */
+/* 접힌 한 줄로 두어 프로필의 신호 버튼을 밀지 않고, 열면 날짜·질문·답변이
+   한 줄씩 쌓인다. 서버에 새 조회가 아직 없으면 이 줄 자체가 나타나지 않는다. */
+.pj3 .peer-answers {margin:14px 0 0; border:1px solid var(--pj-line); border-radius:16px; background:var(--pj-card)}
+.pj3 .peer-answers > summary {
+  display:flex; align-items:center; gap:8px; min-height:50px; padding:0 14px;
+  color:var(--pj-sub); font:500 13px/1.4 var(--sans); letter-spacing:-.01em;
+  list-style:none; cursor:pointer;
+}
+.pj3 .peer-answers > summary::-webkit-details-marker {display:none}
+.pj3 .peer-answers > summary b {color:var(--pj-ink); font-weight:600; font-variant-numeric:tabular-nums}
+.pj3 .peer-answers > summary svg {margin-left:auto; color:var(--pj-faint); transition:transform .16s ease}
+.pj3 .peer-answers[open] > summary svg {transform:rotate(180deg)}
+.pj3 .peer-answer-list {margin:0; padding:0 14px; list-style:none}
+.pj3 .peer-answer {padding:12px 0; border-top:1px solid var(--pj-line)}
+.pj3 .peer-answer-meta {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px;
+  color:var(--pj-faint); font:600 11px/1.4 var(--sans); letter-spacing:.01em;
+}
+.pj3 .peer-answer-meta time {color:var(--pj-sub); font-variant-numeric:tabular-nums}
+.pj3 .peer-answer-tag {padding:1px 6px; border:1px solid var(--pj-line); border-radius:4px; color:var(--pj-sub); font-weight:500}
+.pj3 .peer-answer-question {
+  margin:3px 0 0; color:var(--pj-sub); font:500 12.5px/1.55 var(--sans);
+  letter-spacing:-.01em; word-break:keep-all;
+}
+.pj3 .peer-answer-body {
+  margin:4px 0 0; color:var(--pj-ink); font:400 14px/1.62 var(--sans);
+  letter-spacing:-.02em; white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.pj3 .peer-answer-choice {display:flex; align-items:center; gap:7px; margin:5px 0 0; color:var(--pj-ink); font:500 14px/1.5 var(--sans)}
+.pj3 .peer-answer-choice b {
+  flex:none; display:grid; place-items:center; width:20px; height:20px; border-radius:6px;
+  background:var(--pj-tint); color:var(--pj-accent-ink); font:600 11px/1 var(--sans);
+}
+.pj3 .peer-answer-reason {margin:5px 0 0; color:var(--pj-sub); font:400 12.5px/1.6 var(--sans)}
+.pj3 .peer-answer-quiet {margin:5px 0 0; color:var(--pj-faint); font:400 12.5px/1.6 var(--sans)}
+.pj3 .peer-answers > .peer-answers-more {
+  display:flex; align-items:center; justify-content:center; gap:4px;
+  width:calc(100% - 28px); min-height:44px; margin:4px 14px 14px;
+  border:1px solid var(--pj-line2); border-radius:12px; background:transparent;
+  color:var(--pj-sub); font:500 12.5px/1.4 var(--sans);
 }

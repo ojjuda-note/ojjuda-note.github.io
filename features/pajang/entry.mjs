@@ -55,7 +55,7 @@ function enterMain(destination = main, savedStation) {
     v3.rel='stylesheet';
     v3.dataset.pajangStationStyle='member';
     v3.onerror=()=>{v3.dataset.pajangStyleError='true';};
-    v3.href='/features/pajang/member-v3.css?v=20261207-clarity1';
+    v3.href='/features/pajang/member-v3.css?v=20261208-5tabs1';
     const v3Anchor=document.querySelector('link[href*="entry-design.css"]');
     if(v3Anchor)v3Anchor.after(v3);else document.head.append(v3);
     document.body.classList.add('pj3');

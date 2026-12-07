@@ -50,22 +50,22 @@ async function unchanged(f,options){
   return events;
 }
 
-for(const mode of ['pointer','touch'])test(`${mode} drags visit all four destinations in both directions with one history entry and no wrapping`,async t=>{
+for(const mode of ['pointer','touch'])test(`${mode} drags visit all five destinations in both directions with one history entry and no wrapping`,async t=>{
   const f=await fixture(t,{pointerEvents:mode==='pointer'});
   await unchanged(f,{mode,dx:100});
-  for(const label of ['울림','주파수','내파장']){
+  for(const label of ['검사','울림','주파수','내파장']){
     const before=pageIndex(f),previous=current(f);
     gesture(f,{mode,onMove:()=>assert.equal(current(f),previous,'movement alone does not navigate')});
     await arrived(f,label);
     assert.equal(pageIndex(f),before+1,'one completed gesture creates one page visit');
   }
   await unchanged(f,{mode,dx:-100});
-  for(const label of ['주파수','울림','파동']){
+  for(const label of ['주파수','울림','검사','오늘']){
     const before=pageIndex(f);gesture(f,{mode,dx:100});await arrived(f,label);
     assert.equal(pageIndex(f),before+1);
   }
-  f.w.history.back();await arrived(f,'울림');
-  f.w.history.forward();await arrived(f,'파동');
+  f.w.history.back();await arrived(f,'검사');
+  f.w.history.forward();await arrived(f,'오늘');
 });
 
 test('short, vertical, cancelled and secondary gestures preserve the page and leave the next gesture usable',async t=>{
@@ -80,13 +80,13 @@ test('short, vertical, cancelled and secondary gestures preserve the page and le
   await unchanged(f,{extra:{isPrimary:false}});
   await unchanged(f,{extra:{ctrlKey:true}});
   await unchanged(f,{extra:{pointerType:'touch'}}); // Native touch is handled once by touch events.
-  gesture(f,{dx:-64});await arrived(f,'울림');
+  gesture(f,{dx:-64});await arrived(f,'검사');
   const before=pageIndex(f);
   pointer(f,main(f),'pointerdown',200,100);
   pointer(f,main(f),'pointermove',100,100);
   f.w.dispatchEvent(new f.w.Event('blur'));
   pointer(f,main(f),'pointerup',100,100);
-  await tick();assert.equal(current(f),'울림');assert.equal(pageIndex(f),before);
+  await tick();assert.equal(current(f),'검사');assert.equal(pageIndex(f),before);
   cleanMotion(layout(f),main(f));
 });
 
@@ -104,13 +104,13 @@ for(const mode of ['pointer','touch'])test(`${mode} movement follows the gesture
   const first=translation();assert.ok(first<0,'the content follows the leftward finger movement');
   dispatch(f,surface,prefix+'move',120,100);
   assert.ok(translation()<first,'a longer drag visibly moves farther in the same direction');
-  assert.equal(current(f),'파동');assert.equal(pageIndex(f),index);
+  assert.equal(current(f),'오늘');assert.equal(pageIndex(f),index);
   assert.equal(host.style.transform,'');assert.equal(footer.style.transform,'','the fixed footer is not translated with the page');
   dispatch(f,surface,prefix+(mode==='touch'?'end':'up'),120,100);
   assert.equal(host.dataset.swipePhase,'outgoing');
   assert.match(surface.style.transition,/transform/);
-  assert.equal(current(f),'파동','the outgoing page finishes its transition before navigation');
-  await wait(()=>current(f)==='울림');
+  assert.equal(current(f),'오늘','the outgoing page finishes its transition before navigation');
+  await wait(()=>current(f)==='검사');
   await wait(()=>host.dataset.swipePhase==='incoming');
   assert.equal(surface.dataset.swipeMotion,'incoming');
   dispatch(f,surface,prefix+(mode==='touch'?'end':'up'),120,100);
@@ -127,7 +127,7 @@ test('external navigation and unmount cancel a pending transition without delaye
   await new Promise(resolve=>setTimeout(resolve,400));
   assert.equal(current(f),'내파장');assert.equal(pageIndex(f),index+1,'only the explicit destination is added');
   cleanMotion(layout(f),main(f));
-  await go(f,'파동');
+  await go(f,'오늘');
   const host=layout(f),surface=main(f),href=f.w.location.href,before=pageIndex(f);
   gesture(f);assert.equal(host.dataset.swipePhase,'outgoing');
   f.w.unmountStationApp();
@@ -142,7 +142,7 @@ test('reduced motion is read for each gesture and keeps navigation usable withou
   f.w.matchMedia=query=>{queries.push(query);return {matches:reduce};};
   const before=pageIndex(f);
   gesture(f,{mode:'touch',onMove:()=>assert.equal(main(f).style.transform,'')});
-  await arrived(f,'울림');
+  await arrived(f,'검사');
   assert.equal(pageIndex(f),before+1);cleanMotion(layout(f),main(f));
   assert.ok(queries.includes('(prefers-reduced-motion: reduce)'));
   reduce=false;
@@ -151,13 +151,16 @@ test('reduced motion is read for each gesture and keeps navigation usable withou
   f.w.dispatchEvent(new f.w.Event('blur'));
   cleanMotion(layout(f),main(f));
   pointer(f,main(f),'pointerup',100,100);
-  await tick();assert.equal(pageIndex(f),before+1);assert.equal(current(f),'울림');
+  await tick();assert.equal(pageIndex(f),before+1);assert.equal(current(f),'검사');
 });
 
 test('editing and sliders stay protected while touch drags on choices and buttons preserve taps and suppress generated clicks',async t=>{
   const f=await fixture(t,{pointerEvents:true,question:{id:7,kind:'question',q:['입력 중인 질문'],answers:['먼저 이야기를 들어요.']}});
   const doc=f.w.document;
-  await wait(()=>doc.querySelector('#today-answer-body')&&doc.querySelector('.assessment-card button'));
+  await wait(()=>doc.querySelector('#today-answer-body'));
+  await go(f,'검사');
+  await wait(()=>doc.querySelector('.assessments-page .assessment-card button'));
+  await go(f,'오늘');
   const slider=doc.createElement('input');slider.type='range';main(f).append(slider);
   const customSlider=doc.createElement('div');customSlider.setAttribute('role','slider');main(f).append(customSlider);
   for(const target of [doc.querySelector('#today-answer-body'),doc.querySelector('.pajang-option input'),slider,customSlider]){
@@ -173,14 +176,14 @@ test('editing and sliders stay protected while touch drags on choices and button
   gesture(f,{target:nav});
   const click=new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1});
   nav.dispatchEvent(click);
-  await arrived(f,'울림');
+  await arrived(f,'검사');
   assert.equal(click.defaultPrevented,true,'the post-drag click must not jump back to the link below it');
   assert.equal(pageIndex(f),before+1);
   // A new intentional pointer press clears suppression and keeps links usable.
   pointer(f,nav,'pointerdown',100,100);pointer(f,nav,'pointerup',100,100);
   nav.dispatchEvent(new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
-  await arrived(f,'파동');
-  const action=doc.querySelector('.assessment-card button'),choice=doc.querySelector('.pajang-option');
+  await arrived(f,'오늘');
+  const action=doc.querySelector('.assessments-page .assessment-card button'),choice=doc.querySelector('.pajang-option');
   const genericButton=doc.createElement('button');genericButton.type='button';genericButton.textContent='일반 화면 버튼';main(f).append(genericButton);
   let buttonClicks=0;genericButton.addEventListener('click',()=>{buttonClicks++;});
   const link=doc.createElement('a');link.href='#harmony';link.textContent='링크';main(f).append(link);
@@ -191,18 +194,19 @@ test('editing and sliders stay protected while touch drags on choices and button
     gesture(f,{target,mode:'touch',dx:-64});
     const generated=new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1});
     target.dispatchEvent(generated);
-    await arrived(f,'울림');
+    await arrived(f,'검사');
     assert.equal(pageIndex(f),index+1);assert.equal(generated.defaultPrevented,true);
     assert.equal(buttonClicks,0,'dragging a generic button does not activate it');
     assert.equal(choice.querySelector('input').checked,false,'dragging a choice does not select it');
     assert.equal(linkClicks,0,'dragging a link does not activate it');
-    await go(f,'파동');
+    await go(f,'오늘');
   }
+  await go(f,'검사');
   for(const target of [choice,link,genericButton,action]){
     const index=pageIndex(f),tap=gesture(f,{target,mode:'touch',dx:3,dy:2});
     assert.equal(tap.move.defaultPrevented,false);assert.equal(tap.end.defaultPrevented,false);
     target.dispatchEvent(new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
-    await tick();assert.equal(pageIndex(f),index);assert.equal(current(f),'파동');
+    await tick();assert.equal(pageIndex(f),index);assert.equal(current(f),'검사');
   }
   assert.equal(choice.querySelector('input').checked,true,'a normal choice tap still selects its answer');
   assert.equal(linkClicks,1,'a normal link tap still reaches its handler');
@@ -229,6 +233,7 @@ test('the harmony deck and date strip consume their own horizontal gestures with
 
 test('assessment category swipes consume card gestures while the footer still switches the main destination',async t=>{
   const f=await fixture(t,{pointerEvents:true}),doc=f.w.document;
+  await go(f,'검사');
   await wait(()=>doc.querySelector('.assessment-category-browser .assessment-card button'));
   const browser=doc.querySelector('.assessment-category-browser');
   assert.equal(browser.getAttribute('data-main-swipe'),'off');
@@ -236,7 +241,7 @@ test('assessment category swipes consume card gestures while the footer still sw
   const action=browser.querySelector('.assessment-card button'),before=pageIndex(f),href=f.w.location.href;
   assert.equal(selected(),'성격');
   gesture(f,{target:action,mode:'touch',onMove:()=>{
-    assert.equal(current(f),'파동');cleanMotion(layout(f),main(f));
+    assert.equal(current(f),'검사');cleanMotion(layout(f),main(f));
     assert.notEqual(browser.querySelector('.assessment-category-panel').style.transform,'');
   }});
   const generated=new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1});action.dispatchEvent(generated);
@@ -244,11 +249,11 @@ test('assessment category swipes consume card gestures while the footer still sw
   await wait(()=>selected()==='관계');
   await wait(()=>!browser.hasAttribute('data-swipe-phase'));
   assert.deepEqual([...browser.querySelectorAll('.assessment-card h3')].map(node=>node.textContent),['사랑 주고받기','용서와 화해']);
-  assert.equal(current(f),'파동');assert.equal(pageIndex(f),before);assert.equal(f.w.location.href,href);
+  assert.equal(current(f),'검사');assert.equal(pageIndex(f),before);assert.equal(f.w.location.href,href);
   assert.equal(doc.querySelector('.assessment-introduction'),null);
   gesture(f,{target:doc.querySelector('.station-nav'),mode:'touch'});await arrived(f,'울림');
   assert.equal(pageIndex(f),before+1);
-  gesture(f,{target:doc.querySelector('.station-nav'),mode:'touch',dx:100});await arrived(f,'파동');
+  gesture(f,{target:doc.querySelector('.station-nav'),mode:'touch',dx:100});await arrived(f,'검사');
   assert.equal(selected(),'관계','the selected category survives leaving and returning to the main page');
   cleanMotion(layout(f),main(f));
 });
@@ -288,13 +293,15 @@ test('open dialogs, radar and chat prevent main-menu swipes',async t=>{
   assert.equal(new URL(chat.w.location.href).searchParams.get('chat'),peer.id);
 });
 
-test('swiping away and back retains the unsent question and the unfinished assessment',async t=>{
+test('an open questionnaire holds the page against swipes and keeps its answers across the menu',async t=>{
   const f=await fixture(t,{pointerEvents:true,question:{id:7,kind:'question',q:['작성 중 질문'],answers:[]}});
   const w=f.w,doc=w.document;
-  await wait(()=>doc.querySelector('#today-answer-body')&&doc.querySelector('.assessment-card'));
+  await wait(()=>doc.querySelector('#today-answer-body'));
   const draft=doc.querySelector('#today-answer-body');
   Object.getOwnPropertyDescriptor(w.HTMLTextAreaElement.prototype,'value').set.call(draft,'저장 전 초안');
   draft.dispatchEvent(new w.Event('input',{bubbles:true}));
+  await go(f,'검사');
+  await wait(()=>doc.querySelector('.assessments-page .assessment-card'));
   [...doc.querySelectorAll('.assessment-card')].find(card=>card.querySelector('h3').textContent==='빅파이브 성격').querySelector('button').click();
   await wait(()=>doc.querySelector('.assessment-introduction'));
   button(doc.querySelector('.assessment-introduction'),'검사 시작').click();
@@ -304,9 +311,13 @@ test('swiping away and back retains the unsent question and the unfinished asses
   button(doc.querySelector('.assessment-questionnaire'),'다음').click();
   await wait(()=>doc.querySelector('.assessment-progress span').textContent.startsWith('2 /'));
   const question=doc.querySelector('#assessment-question-title').textContent;
-  gesture(f);await arrived(f,'울림');
-  gesture(f,{mode:'touch',dx:100});await arrived(f,'파동');
+  // A questionnaire in progress is not a page to swipe away from mid-answer.
+  await unchanged(f);await unchanged(f,{mode:'touch'});
+  assert.equal(current(f),'검사');
+  await go(f,'울림');
+  await go(f,'오늘');
   assert.equal(doc.querySelector('#today-answer-body'),draft);assert.equal(draft.value,'저장 전 초안');
+  await go(f,'검사');
   assert.equal(doc.querySelector('#assessment-question-title').textContent,question);
   button(doc.querySelector('.assessment-questionnaire'),'이전').click();
   await wait(()=>doc.querySelector('.assessment-progress span').textContent.startsWith('1 /'));

@@ -118,7 +118,7 @@ const readBoxes = () => {
 
 async function readPageBoxes(page){
   const menu=page.getByRole('navigation',{name:'파장 메뉴'});
-  await menu.getByRole('link',{name:'파동',exact:true}).click();
+  await menu.getByRole('link',{name:'오늘',exact:true}).click();
   await page.locator('.today-page:not([hidden]) .balance-hero h1').waitFor();
   const today=await page.evaluate(readBoxes);
   await menu.getByRole('link',{name:'울림',exact:true}).click();

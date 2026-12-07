@@ -118,7 +118,7 @@ async function checkSignalPurchaseLayout(page,dir) {
   assert.equal(await page.evaluate(()=>window.signalPurchaseCalls.length),0,'opening and selecting a pack with free signals never buys automatically');
   await prepaid.getByRole('button',{name:'닫기',exact:true}).click();await prepaid.waitFor({state:'detached'});
   await page.getByRole('heading',{name:'내파장',exact:true}).waitFor();
-  await menu.getByRole('link',{name:'파동',exact:true}).click();
+  await menu.getByRole('link',{name:'오늘',exact:true}).click();
   await page.locator('.balance-hero h1').waitFor();
   await page.evaluate(()=>window.setSignalQuota(0));
   await page.getByRole('button',{name:'신호 더하기',exact:true}).click();
@@ -614,7 +614,7 @@ async function checkNavigation(page){
   await page.goForward();await editor.waitFor();
   await editor.getByRole('button',{name:'닫기',exact:true}).click();
   await editor.waitFor({state:'detached'});
-  await choose('파동');
+  await choose('오늘');
   await page.getByRole('button',{name:'내 주변',exact:true}).click();
   await heading('주변 레이더').waitFor();
   await page.locator('.scope-person').filter({hasText:'라'}).click();
@@ -911,7 +911,7 @@ async function checkNavigation(page){
     assert.equal(await editor.getByLabel('내 이야기').inputValue(),'같이 산책하고 따뜻한 차를 마셔요.');
     await editor.getByRole('button',{name:'닫기'}).click();
     await nav.waitFor();assert.equal(await nav.getByRole('link').count(),4);
-    assert.deepEqual(await nav.getByRole('link').allTextContents(),['파동','울림','주파수','내파장']);
+    assert.deepEqual(await nav.getByRole('link').allTextContents(),['오늘','검사','울림','주파수','내파장']);
     await expectHeaderClean();
     const capture=async name=>{
       await page.waitForTimeout(210);
@@ -1560,7 +1560,7 @@ async function checkNavigation(page){
     await selectMenu('내파장');
     await page.evaluate(()=>window.locationSuccess({coords:{latitude:37.5665,longitude:126.978,accuracy:30}}));
     assert.equal(await page.evaluate(()=>window.geoWrites.length),0,'leaving the radar cannot enable sharing');
-    await selectMenu('파동');await page.getByRole('button',{name:'내 주변',exact:true}).click();
+    await selectMenu('오늘');await page.getByRole('button',{name:'내 주변',exact:true}).click();
     await page.evaluate(()=>{window.locationMode='recover';window.locationSaveError=true;});
     await locationSwitch.click();
     await page.getByRole('status').filter({hasText:'위치 설정 저장에 실패했어요. 다시 시도해 주세요.'}).waitFor();
@@ -1628,7 +1628,7 @@ async function checkNavigation(page){
       if(scenario==='member-cold'){
         await page.evaluate(()=>{window.holdLocationSave=true;window.finishEntryLocation();});
         await page.waitForFunction(()=>!!window.finishLocationSave);
-        await selectMenu('파동');await revise.click();
+        await selectMenu('오늘');await revise.click();
         await editor.getByLabel('내 이야기').fill('늦은 위치 응답 뒤에도 남아야 할 답변');
         await editor.getByRole('button',{name:'수정 저장하기'}).click();await editor.waitFor({state:'detached'});
         await page.evaluate(()=>window.finishLocationSave());

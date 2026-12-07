@@ -35,7 +35,7 @@ test('harmony owns one deck and keeps today writing outside its pages',async t=>
 
   f.w.document.querySelector('.pager-step[aria-label="이전 장"]').click();
   await wait(()=>memberTab.getAttribute('aria-selected')==='true');
-  [...f.w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='파동').click();
+  [...f.w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='오늘').click();
   await wait(()=>f.w.document.querySelector('.today-page')?.hidden===false);
   assert.ok(f.w.document.querySelector('.today-page .balance-hero'));
   assert.equal(harmony.hidden,true);
@@ -65,11 +65,15 @@ test('a member who has not answered today keeps every page open',async t=>{
   const day=f.w.document.querySelector('#today-slide-2026-11-29');
   await wait(()=>day.querySelectorAll('.answercard').length===1);
 
-  [...f.w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='파동').click();
-  await wait(()=>f.w.document.querySelector('.today-page')?.hidden===false&&f.w.document.querySelector('.assessment-card'));
+  [...f.w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='오늘').click();
+  await wait(()=>f.w.document.querySelector('.today-page')?.hidden===false);
   assert.ok(f.w.document.querySelector('.balance-hero .balance-choice'),'the choices are ready to answer');
   assert.equal(f.w.document.querySelector('.harmony-page').hidden,true);
   assert.equal(f.state.me.body,undefined);
+  [...f.w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='검사').click();
+  await wait(()=>f.w.document.querySelectorAll('.assessments-page .assessment-card').length>0,
+    'the assessment hub opens from its own tab');
+  assert.equal(f.w.document.querySelector('.today-page').hidden,true);
 });
 
 test('a past day page shows its own question, tally and answers without a second swipe track',async t=>{

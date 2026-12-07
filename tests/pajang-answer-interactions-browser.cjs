@@ -140,7 +140,7 @@ async function fits(page,dialog,width){
     await navigation().getByRole('link',{name:'울림',exact:true}).click();assert.equal(await own().locator('.answer-like').getAttribute('aria-pressed'),'false');
 
     checkpoint='past-empty-question';
-    await navigation().getByRole('link',{name:'파동',exact:true}).click();
+    await navigation().getByRole('link',{name:'오늘',exact:true}).click();
     await page.getByRole('button',{name:'지난 질문',exact:true}).click();await pastList().locator('li').nth(2).waitFor();
     const unanswered=pastList().locator('li').filter({hasText:emptyQuestion});assert.equal(await unanswered.getByRole('button',{name:'답변하기',exact:true}).count(),1);
     await page.screenshot({path:path.join(artifacts,'past-questions-390.png'),animations:'disabled'});
@@ -186,7 +186,7 @@ async function fits(page,dialog,width){
     await navigation().getByRole('link',{name:'울림',exact:true}).click();
     if(await page.locator('#selected-question').textContent()!==emptyQuestion)await page.getByRole('button',{name:'이전 질문',exact:true}).click();
     await page.locator('#answers').getByText('산책하고 혼자 책을 읽으며 쉬어요.',{exact:true}).waitFor();
-    await navigation().getByRole('link',{name:'파동',exact:true}).click();
+    await navigation().getByRole('link',{name:'오늘',exact:true}).click();
     await page.getByRole('button',{name:'지난 질문',exact:true}).click();await pastList().locator('li').filter({hasText:emptyQuestion}).getByRole('button',{name:'답변 수정',exact:true}).waitFor();
     await pastList().getByRole('button',{name:'닫기',exact:true}).click();await pastList().waitFor({state:'hidden'});
 

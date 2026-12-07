@@ -1,4 +1,4 @@
-export const stationSwipeOrder=Object.freeze(['today','harmony','inbox','profile']);
+export const stationSwipeOrder=Object.freeze(['today','assessments','harmony','inbox','profile']);
 export const stationSwipeThreshold=64;
 export const horizontalSwipeTimings=Object.freeze({outgoing:140,incoming:200,snapback:160});
 const intentDistance=12,axisRatio=1.4;
@@ -257,7 +257,7 @@ export function attachHorizontalSwipe(root,{
 }
 
 export function attachStationSwipe(root,{getTab,onNavigate,isBlocked=()=>false}){
-  const labels={today:'파동',harmony:'울림',inbox:'주파수',profile:'내파장'};
+  const labels={today:'오늘',assessments:'검사',harmony:'울림',inbox:'주파수',profile:'내파장'};
   return attachHorizontalSwipe(root,{
     order:stationSwipeOrder,getValue:getTab,onNavigate,isBlocked,scope:'main',
     getSurface:()=>root.querySelector('.station-content'),getLabel:value=>labels[value]??value,

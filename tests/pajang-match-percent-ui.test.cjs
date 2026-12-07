@@ -115,12 +115,14 @@ test('the answer feed retains its percentage and compatibility sort without visi
 
 test('the assessment entry exposes all ten source-backed tests in the appropriate categories',async t=>{
   const f=await fixture(t);
-  const panel=()=>f.w.document.querySelector('.today-page');
+  [...f.w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='검사').click();
+  const panel=()=>f.w.document.querySelector('.assessments-page');
   const titles=()=>[...panel().querySelectorAll('.assessment-card h3')].map(item=>item.textContent);
   const category=label=>[...panel().querySelectorAll('.assessment-categories button')]
     .find(button=>button.textContent===label);
-  await wait(()=>panel().hidden===false&&titles().length===2);
-  assert.equal(f.w.document.querySelector('#feed-tab-intro'),null,'today opens the assessment hub directly');
+  await wait(()=>panel()?.hidden===false&&titles().length===2);
+  assert.equal(f.w.document.querySelector('.today-page').hidden,true,'성향검사 has its own destination');
+  assert.equal(f.w.document.querySelector('#feed-tab-intro'),null,'the 검사 page opens the assessment hub directly');
   assert.deepEqual([...panel().querySelectorAll('.assessment-categories button')].map(button=>button.textContent.replace(/ \d+$/,'')),
     ['성격','관계','감정','성인 취향','마음 건강','내 결과']);
   assert.deepEqual(titles(),['16유형 성격검사','빅파이브 성격']);

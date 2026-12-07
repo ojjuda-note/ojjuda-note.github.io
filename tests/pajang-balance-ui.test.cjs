@@ -117,7 +117,7 @@ async function fixture(t,{day='2026-11-30',remaining=2,feed,error}={}){
     await wait(()=>w.document.querySelector('#answers'));
   };
   const chosen=async index=>{
-    [...w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='파동').click();
+    [...w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='오늘').click();
     await wait(()=>!w.document.querySelector('.today-page').hidden);
 const button=choices()[index];assert.ok(button,'choice '+index+' should render');button.click();return wait(()=>w.document.querySelector('.balance-results'))};
   return {w,q,choices,cards,mineCards,chosen,openFeed,calls,state,tally,unknown,question,

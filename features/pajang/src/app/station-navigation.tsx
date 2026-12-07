@@ -8,14 +8,15 @@ declare global {
 }
 
 export const destinations=[
-  {id:"today",label:"파동",icon:"wave"},
+  {id:"today",label:"오늘",icon:"wave"},
+  {id:"assessments",label:"검사",icon:"assessment"},
   {id:"harmony",label:"울림",icon:"signal"},
   {id:"inbox",label:"주파수",icon:"chat"},
   {id:"profile",label:"내파장",icon:"user"},
 ] as const;
 export type Tab=typeof destinations[number]["id"]|"radar"|"chat";
 export type Route={tab:Tab;thread:string};
-export type RouteAnchor=""|"answers"|"assessments";
+export type RouteAnchor=""|"answers";
 
 export function readRoute():Route {
   const params=new URLSearchParams(location.search);
@@ -23,7 +24,8 @@ export function readRoute():Route {
   if(thread)return {tab:"chat",thread};
   const hash=location.hash.slice(1);
   if(hash==="harmony"||hash==="answers")return {tab:"harmony",thread:""};
-  if(hash==="today"||hash==="assessments")return {tab:"today",thread:""};
+  if(hash==="assessments")return {tab:"assessments",thread:""};
+  if(hash==="today")return {tab:"today",thread:""};
   if(hash==="inbox")return {tab:"inbox",thread:""};
   if(hash==="account"||hash==="profile")return {tab:"profile",thread:""};
   if(params.get("tab")==="radar")return {tab:"radar",thread:""};
@@ -36,9 +38,9 @@ export function readRoute():Route {
 export function routeHref(tab:Tab,thread="",anchor:RouteAnchor=""){
   const url=new URL(location.href);
   for(const key of ["tab","view","chat"])url.searchParams.delete(key);
-  if(tab!=="today"&&tab!=="harmony")url.searchParams.set("tab",tab);
+  if(tab!=="today"&&tab!=="harmony"&&tab!=="assessments")url.searchParams.set("tab",tab);
   if(tab==="chat"&&thread)url.searchParams.set("chat",thread);
-  url.hash=anchor||(tab==="harmony"?"harmony":"");
+  url.hash=anchor||(tab==="harmony"?"harmony":tab==="assessments"?"assessments":"");
   return url.pathname+url.search+url.hash;
 }
 

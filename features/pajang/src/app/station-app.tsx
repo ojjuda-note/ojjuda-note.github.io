@@ -27,6 +27,7 @@ import {AnswerLike,AnswerLikesProvider} from "./answer-likes";
 import {PastAnswerForm,PastQuestions,type PastQuestion} from "./past-questions";
 import {ProfileForm,PublicProfilePreferences} from "./public-profile";
 import {SignalPurchaseForm} from "./signal-purchase";
+import PeerAnswers from "./peer-answers";
 import {type SignalCounts,type SignalWallet} from "../lib/signal-wallet";
 
 import {StationNavigation,readRoute,routeHref,type Tab,type RouteAnchor} from "./station-navigation";
@@ -89,13 +90,13 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   const [route,setRoute]=useState(readRoute);
   const {tab,thread}=route;
   const [visitedToday,setVisitedToday]=useState(tab==="today");
+  const [visitedAssessments,setVisitedAssessments]=useState(tab==="assessments");
   const [visitedHarmony,setVisitedHarmony]=useState(tab==="harmony");
   const swipeHost=useRef<HTMLDivElement|null>(null);
   const swipeState=useRef({tab,blocked:false,go:(next:Tab)=>{}});
   const scrollPositions=useRef(new Map<string,number>());
   const routeKey=tab+"/"+thread;
   const currentRoute=useRef(routeKey);
-  const scrollTarget=useRef<"assessments"|"restore">(location.hash==="#assessments"?"assessments":"restore");
   const navigationId=useRef(0),refreshInFlight=useRef(false),threadRead=useRef<AbortController|null>(null);
   const navigation=useRef<ReturnType<typeof createStationHistory>|null>(null);
   const restoredScroll=useRef<number|null>(null);
@@ -105,7 +106,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   const historyEditDirty=useRef(false);
   const currentPeer=useRef(thread);
   currentPeer.current=thread;
-  const [pendingModal,setModal]=useState<Modal|null>(null),[inbox,setInbox]=useState("received");
+  const [pendingModal,setModal]=useState<Modal|null>(null),[inbox,setInbox]=useState<"received"|"sent"|"chat">("received");
   const [feedSide,setFeedSide]=useState<Side>("all");
   const [feedRevision,setFeedRevision]=useState(0);
   const [balancePeople,setBalancePeople]=useState<BalancePerson[]>([]);
@@ -213,7 +214,10 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     if(!node)return;
     return attachStationSwipe(node,{
       getTab:()=>swipeState.current.tab,
-      isBlocked:()=>swipeState.current.blocked||lock.current||historyEditDirty.current,
+      // The assessment hub keeps its own questionnaire state, so an open test is
+      // read from the page at gesture time instead of a stale render value.
+      isBlocked:()=>swipeState.current.blocked||lock.current||historyEditDirty.current
+        ||Boolean(node.querySelector(".assessment-questionnaire")),
       onNavigate:(next:Tab)=>swipeState.current.go(next)
     });
   },[s.authenticated,me?.id]);
@@ -291,10 +295,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   },[s]);
   useLayoutEffect(()=>{
     currentRoute.current=routeKey;
-    if(scrollTarget.current==="assessments" && tab==="today"){
-      document.getElementById("assessments")?.scrollIntoView({block:"start"});
-    }
-    else window.scrollTo(0,restoredScroll.current??scrollPositions.current.get(routeKey)??0);
+    window.scrollTo(0,restoredScroll.current??scrollPositions.current.get(routeKey)??0);
     restoredScroll.current=null;
   },[route]);
   useEffect(()=>{
@@ -304,9 +305,9 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       navigationId.current++;
       scrollPositions.current.set(currentRoute.current,window.scrollY);
       const next=readRoute();
-      scrollTarget.current=cause==="route"&&location.hash==="#assessments"?"assessments":"restore";
       restoredScroll.current=Number.isFinite(scroll)?scroll:null;
       if(next.tab==="today")setVisitedToday(true);
+      if(next.tab==="assessments")setVisitedAssessments(true);
       if(next.tab==="harmony"){
         setVisitedHarmony(true);
         if(location.hash==="#answers"&&cause==="route"){
@@ -347,11 +348,11 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     if(navigation.current?.visit(href,replace))return;
     navigationId.current++;
     scrollPositions.current.set(currentRoute.current,window.scrollY);
-    scrollTarget.current=anchor==="assessments"?"assessments":"restore";
     if(href!==location.pathname+location.search+location.hash){
       if(replace)history.replaceState(history.state,"",href);else history.pushState(history.state,"",href);
     }
     if(next==="today")setVisitedToday(true);
+    if(next==="assessments")setVisitedAssessments(true);
     if(next==="harmony")setVisitedHarmony(true);
     setModal(null);setError("");setRoute({tab:next,thread:peer});
   }
@@ -417,8 +418,9 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     serverRevision.current++;liveRef.current=next;setLive(next);
   }
   function go(t:Tab){navigate(t);}
-  function startChat(p:string){navigate("chat",p);}
+  function startChat(p:string){setInbox("chat");navigate("chat",p);}
   function goBack(fallback:Tab){
+    if(fallback==="inbox")setInbox("chat");
     if(navigation.current)navigation.current.back(routeHref(fallback));
     else navigate(fallback,"","",true);
   }
@@ -561,7 +563,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   }
   const waiting=incoming.filter(p=>!signalsWith(s,p.id).match);
   const signalCount=waiting.length;
-  const shownSignals=inbox==="received"?waiting:sent;
+  const shownSignals=inbox==="received"?waiting:inbox==="sent"?sent:[];
   async function deliver(peerId:string,note:string,answer?:DiscoveryAnswer,balance?:{choice:number;reason:string},intro?:{body:string;at?:string},match?:{text?:string;assessment?:boolean}){
     if(match){
       const origin=navigationId.current;
@@ -702,7 +704,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   function goAnswers(){
     goSlide(1);navigate("harmony");
   }
-  function goAssessments(){navigate("today","","assessments");}
+  function goAssessments(){navigate("assessments");}
   function goMatches(){
     goSlide(0);navigate("harmony");
   }
@@ -711,7 +713,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     <StationNavigation tab={tab} onGo={go} pending={signalCount}/>
     <main className="wrap station-content" id="station-content">
     {(net||threadError)&&<div className="notice" role="status">{net||threadError}<button onClick={()=>{void refresh();if(thread)void readThread(thread);}}>다시 연결</button></div>}
-    {tab==="radar"&&<><button className="return-today" onClick={()=>go("today")}><I n="back" s={15}/>파동</button><NearbyRadar station={s} sample={false} autoLocation={autoLocation} onLocationChange={cancelAutoLocation} onProfile={openNearbyProfile} onJoin={()=>location.assign("./")} onSettings={async (cell,accountId)=>Boolean(await act(cell?"radar-enable":"radar-disable",cell?{...cell,consent:true,shareBearing:true,accountId,locationVersion:s.locationVersion}:{accountId,locationVersion:s.locationVersion},true))}/></>}
+    {tab==="radar"&&<><button className="return-today" onClick={()=>go("today")}><I n="back" s={15}/>오늘</button><NearbyRadar station={s} sample={false} autoLocation={autoLocation} onLocationChange={cancelAutoLocation} onProfile={openNearbyProfile} onJoin={()=>location.assign("./")} onSettings={async (cell,accountId)=>Boolean(await act(cell?"radar-enable":"radar-disable",cell?{...cell,consent:true,shareBearing:true,accountId,locationVersion:s.locationVersion}:{accountId,locationVersion:s.locationVersion},true))}/></>}
     {visitedToday&&<div className="today-page" hidden={tab!=="today"}>
       <BalanceHero station={s} active={tab==="today"} onToast={setToast}
         onAnswer={async (body,previousBody)=>Boolean(await act(previousBody===undefined?"answer":"edit-answer",{
@@ -724,22 +726,11 @@ export default function StationApp({initialStation}:{initialStation:Station}){
         onVoted={choice=>{setFeedRevision(value=>value+1);if(choice===null)setFeedSide("all");}}
         onSetup={()=>open({kind:"setup"})}
         onShowSide={side=>{setFeedSide(side);goAnswers();}}/>
-      <div className="today-columns">
-        <div className="today-feed-col">
-          <section className="today-assessments" id="assessments" aria-label="성향검사">
-            <AssessmentHub key={me?.id??"guest"} station={s} active={tab==="today"} revision={feedRevision}
-              onToast={setToast} onChanged={()=>setFeedRevision(value=>value+1)} onMatches={goMatches}/>
-          </section>
-        </div>
-        <aside className="today-rail">
-          <section className="rail-paper"><div className="rail-title"><h2>주파수</h2><I n="chat" s={23}/></div>
-            <p>{waiting.length?waiting[0].name+"님이 신호를 보냈어요.":matches.length?"이야기를 이어 갈 대화가 있어요.":"받은 신호와 대화를 모아 봐요."}</p>
-            <button onClick={()=>go("inbox")}>주파수 열기<I n="arrow" s={16}/></button>
-          </section>
-          <button className="rail-near" onClick={()=>go("radar")}><strong>내 주변</strong><span>가까운 곳에서 남긴 답변</span><b>레이더 보기<I n="arrow" s={16}/></b><i aria-hidden="true"/></button>
-        </aside>
-      </div>
     </div>}
+    {visitedAssessments&&<section className="innerpage assessments-page" hidden={tab!=="assessments"} aria-label="성향검사">
+      <AssessmentHub key={me?.id??"guest"} station={s} active={tab==="assessments"} revision={feedRevision}
+        onToast={setToast} onChanged={()=>setFeedRevision(value=>value+1)} onMatches={goMatches}/>
+    </section>}
     {visitedHarmony&&<section className="harmony-page" id="harmony" hidden={tab!=="harmony"} aria-labelledby="harmony-heading">
       <div className="harmony-heading"><h1 id="harmony-heading">울림</h1></div>
       <div className="today-feed-col">
@@ -830,15 +821,18 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     </section>}
     {tab==="inbox"&&<section className="innerpage inbox-page">
       <div className="channel-heading"><h1>주파수</h1></div>
-      <div className="seg">{(["received","sent"] as const).map(key=><button key={key} aria-pressed={inbox===key} className={inbox===key?"on":""} onClick={()=>setInbox(key)}>{key==="received"?"받은 신호 "+waiting.length:"보낸 신호 "+sent.length}</button>)}</div>
-      {shownSignals.length?<div className="listbox">{shownSignals.map(p=><ListPerson key={p.id} p={p} station={s} busy={busy} onProfile={()=>open({kind:"person",peer:p.id})} onAction={()=>inbox==="received"?void deliver(p.id,""):signal(p)} type={inbox==="received"?"received":"sent"}/>)}</div>:
-        <Blank icon="letter" title={inbox==="received"?"아직 받은 신호가 없어요":"아직 보낸 신호가 없어요"}
-          body={inbox==="received"?"마음이 닿은 답변에 신호를 보내면 여기에 모여요.":"답변을 둘러보고 마음이 닿은 사람에게 신호를 보내 보세요."}
-          button="답변 둘러보기" onClick={goAnswers}/>}
+      <div className="seg" aria-label="주파수 목록">{([["received","받은 신호",waiting.length],["sent","보낸 신호",sent.length],["chat","대화",matches.length]] as const).map(([key,label,count])=><button key={key} aria-pressed={inbox===key} className={inbox===key?"on":""} onClick={()=>setInbox(key)}>{label+" "+count}</button>)}</div>
+      {inbox==="chat"
+        ? (matches.length?<div className="listbox">{matches.map(p=><ListPerson key={p.id} p={p} station={s} busy={busy} onProfile={()=>open({kind:"person",peer:p.id})} onAction={()=>startChat(p.id)} type="chat"/>)}</div>
+          :<Blank icon="chat" title="아직 이어지는 대화가 없어요" body="두 사람의 신호가 닿으면 이곳에서 대화를 이어 갈 수 있어요."
+            button="받은 신호 보기" onClick={()=>setInbox("received")}/>)
+        : shownSignals.length?<div className="listbox">{shownSignals.map(p=><ListPerson key={p.id} p={p} station={s} busy={busy} onProfile={()=>open({kind:"person",peer:p.id})} onAction={()=>inbox==="received"?void deliver(p.id,""):signal(p)} type={inbox==="received"?"received":"sent"}/>)}</div>:
+          <Blank icon="letter" title={inbox==="received"?"아직 받은 신호가 없어요":"아직 보낸 신호가 없어요"}
+            body={inbox==="received"?"마음이 닿은 답변에 신호를 보내면 여기에 모여요.":"답변을 둘러보고 마음이 닿은 사람에게 신호를 보내 보세요."}
+            button="답변 둘러보기" onClick={goAnswers}/>}
       {inbox==="received"&&waiting.length>0&&<small className="accept-note">수락하면 신호 1개를 써요 · 남은 {available}개{!!s.paidRemaining&&` (무료 ${s.freeRemaining??0} · 구매 ${s.paidRemaining})`}</small>}
+      {inbox==="sent"&&sent.length>0&&<small className="accept-note">상대가 신호를 보내면 대화가 열려요.</small>}
       {error&&!modal&&<p className="error" role="alert">{error}</p>}
-      <h2 className="inbox-chats">이어지는 대화</h2>
-      {matches.length?<div className="listbox">{matches.map(p=><ListPerson key={p.id} p={p} station={s} busy={busy} onProfile={()=>open({kind:"person",peer:p.id})} onAction={()=>startChat(p.id)} type="chat"/>)}</div>:shownSignals.length?<p className="empty-line">두 사람의 신호가 닿으면 이곳에서 대화를 이어 갈 수 있어요.</p>:null}
     </section>}
     {tab==="chat"&&active&&validThread&&<section className="innerpage" key={thread}>
       <ChatExchange key={active.id} peer={active.id} owner={me?.id||""} name={active.name} region={active.region} avatarId={active.avatarId} lastMessage={lastMsg}>
@@ -930,7 +924,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     {modal.kind==="result"&&peer&&<div className="result"><span className="resultart"><CharacterPortrait id={peer.avatarId} gender={peer.gender} large/><i><I n={signalsWith(s,peer.id).match?"wave":"signal"}/></i></span><h2>{signalsWith(s,peer.id).match?"서로의 신호가 닿았어요":"신호를 보냈어요"}</h2><p className="sub">{signalsWith(s,peer.id).match?peer.name+"님도 당신에게 신호를 보냈어요. 이제 첫인사를 건네보세요.":peer.name+"님도 신호를 보내면 대화방이 열려요."}</p><button className="primary wide" onClick={()=>signalsWith(s,peer.id).match?startChat(peer.id):(setInbox("sent"),go("inbox"))}>{signalsWith(s,peer.id).match?"대화 시작하기":"보낸 신호 보기"}<I n="arrow" s={17}/></button></div>}
     {modal.kind==="person"&&peer&&me&&<>
       <PublicProfilePreferences key={me.id+peer.id} viewer={me.id} person={peer.id} avatarId={peer.avatarId} fullBodyPreview>
-        <h2>{peer.name}</h2><p className="sub">{introDetails(peer)}</p><PeerAssessments key={me.id+peer.id} viewer={me.id} person={peer.id} revision={feedRevision}/>{modal.intro?<div className="questionbox"><small>자기소개</small>{modal.intro.body}</div>:null}{peer.body&&!modal.balance&&!modal.intro&&<div className="questionbox"><small>{row?.question||themeText}</small>{peer.body}</div>}{modal.balance&&<div className="questionbox"><small>{(modal.balance.day??s.day).replaceAll("-",".")} 모두의 선택</small>{modal.balance.reason||"한 줄 속마음은 남기지 않았어요."}</div>}{row&&<AnswerLike answer={row}/>}
+        <h2>{peer.name}</h2><p className="sub">{introDetails(peer)}</p><PeerAnswers key={peer.id} person={peer.id}/><PeerAssessments key={me.id+peer.id} viewer={me.id} person={peer.id} revision={feedRevision}/>{modal.intro?<div className="questionbox"><small>자기소개</small>{modal.intro.body}</div>:null}{peer.body&&!modal.balance&&!modal.intro&&<div className="questionbox"><small>{row?.question||themeText}</small>{peer.body}</div>}{modal.balance&&<div className="questionbox"><small>{(modal.balance.day??s.day).replaceAll("-",".")} 모두의 선택</small>{modal.balance.reason||"한 줄 속마음은 남기지 않았어요."}</div>}{row&&<AnswerLike answer={row}/>}
       </PublicProfilePreferences>
       {modal.balance?.signalable===false&&!((row?.sent&&row?.received)||signalsWith(s,peer.id).match)&&
         <p className="sub deck-signal-note">그날 질문에 답하면 신호를 보낼 수 있어요.</p>}

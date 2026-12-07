@@ -96,9 +96,16 @@ function fixture(t,url='https://ojjuda.test/features/pajang/station.html',{admin
   return {w,errors,calls,authListeners,signOut,messages:state.messages,finishInquiry:()=>finishInquiry(),byText,until,click,menu:label=>click('nav a',label),modal:()=>w.document.querySelector('dialog[open]')};
 }
 
+// 주파수는 받은 신호 · 보낸 신호 · 대화를 한 번에 한 목록만 보여 준다.
+const chatList=async f=>{
+  const button=[...f.w.document.querySelectorAll('.seg button')].find(node=>node.textContent.trim().startsWith('대화'));
+  assert.ok(button,'대화 목록 버튼');button.click();
+  await f.until(()=>f.w.document.querySelector('.listperson'));
+};
+
 test('the React app closes its popup first and restores real tabs, including button-close and Forward',async t=>{
   const f=fixture(t),{w}=f;
-  await f.until(()=>f.byText('nav a','파동'));
+  await f.until(()=>f.byText('nav a','오늘'));
   await f.menu('주파수');await f.menu('내파장');
   await f.click('.account-settings button .ojjuda-settings-label','사용법');
   await f.until(()=>f.modal());
@@ -145,7 +152,7 @@ test('own portrait and matched chat reuse selected outfits with a fresh scene on
   assert.match(portrait.style.backgroundImage,/avatars-male-20261126-26\.webp/);
 
   w.Math.random=()=>0;
-  await f.menu('주파수');
+  await f.menu('주파수');await chatList(f);
   assert.match(doc.querySelector('.listperson .pj-character-portrait').style.backgroundImage,/avatars-20261126-26\.webp/);
   await f.click('button','대화 열기');
   const scenery=()=>doc.querySelector('.pj-chat-scenery');
@@ -163,7 +170,7 @@ test('own portrait and matched chat reuse selected outfits with a fresh scene on
   doc.dispatchEvent(new w.Event('visibilitychange'));
   await f.until(()=>f.byText('.bubbleline p','테스트 답장'));
   assert.equal(backdrop(),firstScene,'a message refresh keeps the room background');
-  await f.menu('주파수');
+  await f.menu('주파수');await chatList(f);
   await f.click('button','대화 열기');
   await f.until(backdrop);
   assert.notEqual(backdrop(),firstScene,'reopening the same room draws another scene');
@@ -180,7 +187,7 @@ for(const [name,outfits,sheet] of [
     await f.until(()=>f.byText('nav a','내파장'));
     await f.menu('내파장');
     const own=doc.querySelector('.account-heading [role="img"]');
-    await f.menu('주파수');
+    await f.menu('주파수');await chatList(f);
     const peer=doc.querySelector('.listperson .pj-character-portrait');
     await f.click('button','대화 열기');
     await f.until(()=>doc.querySelector('.pj-chat-scenery'));
@@ -236,9 +243,9 @@ test('members who hide gender wear the neutral tree on every public surface',asy
     assert.ok(full,'the neutral full-height costume is rendered on the '+side+' side');
     assert.match(full.style.backgroundImage,/tree/i);
   }
-  await f.menu('주파수');treePortrait('.listperson');
+  await f.menu('주파수');await chatList(f);treePortrait('.listperson');
   await f.menu('내파장');treePortrait('.account-heading');
-  await f.menu('파동');await f.click('button','내 주변');
+  await f.menu('오늘');await f.click('button','내 주변');
   await f.until(()=>doc.querySelector('.scope-person'));
   treePortrait('.scope-self');
   const marker=doc.querySelector('.scope-person[aria-label^="라온"]');
@@ -265,7 +272,7 @@ test('a directly opened chat replaces itself with its list and legal pages stay 
 test('administrator access stays tied to the current account through popup and tab history',async t=>{
   const f=fixture(t,undefined,{admin:true}),{w}=f;
   const adminEntry=()=>w.document.querySelector('.account-settings a[href="/admin/?from=pajang&admin=pajang-answers"]');
-  await f.until(()=>f.byText('nav a','파동')&&w.document.querySelector('.balance-hero'));
+  await f.until(()=>f.byText('nav a','오늘')&&w.document.querySelector('.balance-hero'));
   // Likes watch the member for the lifetime of the app. Settings must add and
   // dispose its own permission watcher without replacing or leaking that one.
   const memberListeners=new Set(f.authListeners);
@@ -285,7 +292,7 @@ test('administrator access stays tied to the current account through popup and t
   assert.equal(f.calls.filter(call=>call.name==='is_admin').length,checks);
   assert.deepEqual(f.authListeners,new Set([...memberListeners,firstPermissionListener]),'popup history neither replaces nor duplicates auth watchers');
 
-  await f.menu('파동');await f.until(()=>permissionListeners().length===0);
+  await f.menu('오늘');await f.until(()=>permissionListeners().length===0);
   assert.deepEqual(f.authListeners,memberListeners,'leaving settings disposes only its administrator watcher');
   w.history.back();await f.until(adminEntry);
   assert.equal(new URL(w.location.href).searchParams.get('tab'),'profile');
@@ -296,7 +303,7 @@ test('administrator access stays tied to the current account through popup and t
   assert.equal(f.calls.filter(call=>call.name==='is_admin').length,checks+1,'restored settings check the live account again');
   f.signOut();await f.until(()=>!adminEntry());
   assert.deepEqual(f.authListeners,new Set([restoredPermissionListener]),'sign-out invalidates and disposes the likes account watcher');
-  await f.menu('파동');await f.until(()=>f.authListeners.size===0);
+  await f.menu('오늘');await f.until(()=>f.authListeners.size===0);
   assert.deepEqual(f.errors,[]);
 });
 
@@ -335,7 +342,7 @@ test('individual radar markers preserve person selection through popup Back and 
 test('support closes before the visited tab and withdrawal replaces it without resurrecting private support',async t=>{
   const f=fixture(t),{w}=f;
   const support=()=>w.document.querySelector('.note-support-layer:not([hidden])');
-  await f.until(()=>f.byText('nav a','파동'));await f.menu('주파수');await f.menu('내파장');
+  await f.until(()=>f.byText('nav a','오늘'));await f.menu('주파수');await f.menu('내파장');
   assert.equal(f.byText('.account-settings button .ojjuda-settings-label','회원 탈퇴'),undefined);
   await f.click('.account-settings button .ojjuda-settings-label','문의·의견');
   await f.until(()=>w.document.querySelector('#note-inquiry-body'));
@@ -366,7 +373,7 @@ test('support closes before the visited tab and withdrawal replaces it without r
 
 test('Back during an inquiry send preserves its form and exact history entry until the request finishes',async t=>{
   const f=fixture(t),{w}=f;
-  await f.until(()=>f.byText('nav a','파동'));await f.menu('내파장');
+  await f.until(()=>f.byText('nav a','오늘'));await f.menu('내파장');
   await f.click('.account-settings button .ojjuda-settings-label','문의·의견');
   await f.until(()=>w.document.querySelector('#note-inquiry-body'));
   const field=w.document.querySelector('#note-inquiry-body'),state=structuredClone(w.history.state),length=w.history.length;
@@ -386,8 +393,8 @@ test('Back during an inquiry send preserves its form and exact history entry unt
 
 test('question suggestions use one popup entry and pending submission keeps the form until confirmed',async t=>{
   const f=fixture(t),{w}=f;
-  await f.until(()=>f.byText('nav a','파동'));
-  await f.menu('주파수');await f.menu('파동');
+  await f.until(()=>f.byText('nav a','오늘'));
+  await f.menu('주파수');await f.menu('오늘');
   await f.until(()=>!w.document.querySelector('.question-suggest').disabled);
   await f.click('button','이 질문 어때요?');await f.until(()=>f.modal());
   const length=w.history.length;
