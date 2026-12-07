@@ -2,105 +2,131 @@ const assert=require('node:assert/strict');
 const test=require('node:test');
 const {wait,fixture}=require('./pajang-today-fixture.cjs');
 
-// Today owns the question and assessments. The separate harmony destination
-// owns one deck of recommendations, current windows and past days.
-test('harmony owns one deck and keeps today writing outside its pages',async t=>{
+// 울림은 두 탭이다: 어울리는 사람, 질문 답변. 질문 답변은 한 번에 한 질문의
+// 답변만 보여 주고, 지난 질문으로 가는 길은 질문 선택 단추 하나뿐이다.
+const openAnswers=async f=>{
+  f.tabs()[1].click();
+  await wait(()=>f.tabs()[1].getAttribute('aria-selected')==='true');
+};
+const openPicker=async f=>{
+  f.picker().click();
+  await wait(()=>f.w.document.querySelector('.answer-picker'));
+};
+const closed=async f=>wait(()=>!f.w.document.querySelector('dialog[open]'),'the sheet closes');
+const board=f=>f.w.document.querySelector('.answer-board');
+
+test('울림 is two tabs and keeps one question board on screen',async t=>{
   const f=await fixture(t,{hash:'#harmony'});
   await wait(()=>f.cards().length===2);
-  await wait(()=>f.tabs().length===4,'the deck adds one page per past day');
-  assert.equal(f.slides().length,4);
-
-  const [memberTab,todayTab,yesterdayTab,questionDayTab]=f.tabs();
-  assert.equal(memberTab.textContent,'어울리는 사람');
-  assert.equal(todayTab.textContent,'오늘 오후');
-  assert.equal(yesterdayTab.textContent,'어제');
-  assert.match(questionDayTab.textContent,/^11\.28 \(/);
-  assert.equal(memberTab.getAttribute('aria-selected'),'true');
+  assert.deepEqual(f.tabs().map(tab=>tab.textContent),['어울리는 사람','질문 답변']);
+  assert.equal(f.tabs()[0].getAttribute('aria-selected'),'true');
 
   const harmony=f.w.document.querySelector('.harmony-page');
   assert.equal(harmony.hidden,false);
   assert.equal(harmony.querySelector('.balance-hero'),null,'writing stays on today');
-  assert.equal(f.w.document.querySelector('.feed-tabs'),null,'retired top-level tabs are removed');
-  assert.equal(f.w.document.querySelectorAll('.today-pager').length,1,'one swipe track for the deck');
-  assert.equal(f.w.document.querySelector('.pager-step[aria-label="이전 장"]').disabled,true);
+  assert.equal(f.w.document.querySelector('#harmony-panel-people').hidden,false);
+  assert.equal(f.w.document.querySelector('#harmony-panel-answers').hidden,true);
+  // The long strip of date chips, the calendar picker and the arrow bar are gone.
+  assert.equal(f.w.document.querySelector('.today-pager, .pager-tabs, .pager-step, .pager-date-picker, .pager-more'),null);
+  assert.equal(f.w.document.querySelector('.feed-tabs'),null);
 
-  todayTab.click();
-  await wait(()=>todayTab.getAttribute('aria-selected')==='true');
-  assert.equal(f.w.document.querySelector('.pager-step[aria-label="이전 장"]').disabled,false);
-  const answers=f.w.document.querySelector('#today-slide-today #answers');
-  assert.ok(answers,'오늘 오후 is its own page under the tabs');
-  await wait(()=>f.w.document.querySelectorAll('#today-slide-today .choicecard').length===3);
-  assert.ok(f.w.document.querySelector('#today-slide-today .cardgrid .choicecard.mycard'),
-    'my own choice leads the board on my page');
+  await openAnswers(f);
+  assert.equal(new URL(f.w.location.href).hash,'#answers');
+  assert.equal(f.w.document.querySelector('#harmony-panel-people').hidden,true);
+  assert.equal(f.w.document.querySelectorAll('.answer-board > *').length,1,'one board at a time');
+  await wait(()=>f.w.document.querySelector('.answer-board .cardgrid .choicecard'));
+  assert.ok(f.w.document.querySelector('.answer-board .cardgrid .choicecard.mycard'),
+    'my own choice leads the board');
+  assert.match(f.picker().textContent,/오늘 오후/);
+  assert.match(f.picker().textContent,/질문 고르기/);
 
-  f.w.document.querySelector('.pager-step[aria-label="이전 장"]').click();
-  await wait(()=>memberTab.getAttribute('aria-selected')==='true');
   [...f.w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='오늘').click();
   await wait(()=>f.w.document.querySelector('.today-page')?.hidden===false);
   assert.ok(f.w.document.querySelector('.today-page .balance-hero'));
-  assert.equal(harmony.hidden,true);
+  assert.equal(f.w.document.querySelector('.harmony-page').hidden,true);
   assert.equal(f.w.document.querySelector('.today-page .today-pager'),null);
 });
 
-// Midnight with today's question still unanswered must not lock a single page:
-// every past day stays readable and the today question and assessment hub open.
-test('a member who has not answered today keeps every page open',async t=>{
-  const f=await fixture(t,{hash:'#harmony',quiet:true});
-  await wait(()=>f.cards().length===2);
-  await wait(()=>f.tabs().length===4);
+test('the picker names each 오전·오후 question and turns the board',async t=>{
+  const f=await fixture(t,{hash:'#answers'});
+  await wait(()=>f.w.document.querySelector('.answer-board .choicecard'));
+  await openPicker(f);
+  const groups=[...f.w.document.querySelectorAll('.answer-picker-group')];
+  assert.deepEqual(groups.map(group=>group.querySelector('.answer-picker-day').textContent),
+    ['오늘','어제','11.28 (토)']);
+  assert.match(groups[0].textContent,/오늘의 질문/,'today names the question it is showing');
+  assert.match(groups[1].textContent,/오전/);
+  assert.match(groups[2].textContent,/연인과 다툰 날/,'a past day names its question');
+  const now=f.w.document.querySelector('.answer-option.now');
+  assert.equal(now.dataset.day,'2026-11-30');
+  assert.match(now.textContent,/보는 중/);
 
+  f.w.document.querySelector('[data-day="2026-11-29"]').click();
+  await closed(f);
+  assert.match(f.picker().textContent,/어제 오전/);
+  const past=board(f);
+  assert.ok(past,'the day keeps one board');
+  await wait(()=>past.querySelector('.answercard'));
+  assert.match(past.querySelector('.feed-question b').textContent,/지난 밸런스/);
+  assert.equal(f.w.document.querySelectorAll('.answer-board').length,1,'one page track is not kept behind the board');
+
+  await openPicker(f);
+  assert.equal(f.w.document.querySelector('.answer-option.now').dataset.day,'2026-11-29');
+  // Back closes the sheet and leaves the given answer in place.
+  f.w.history.back();
+  await closed(f);
+  assert.equal(new URL(f.w.location.href).hash,'#answers');
+  assert.match(f.picker().textContent,/어제 오전/);
+});
+
+// Midnight with today's question still unanswered must not lock the page: the
+// empty board explains itself and every past question stays one tap away.
+test('a member who has not answered today keeps every question open',async t=>{
+  const f=await fixture(t,{hash:'#answers',quiet:true});
+  await wait(()=>f.w.document.querySelector('.answer-board .deck-empty'));
   assert.equal(f.state.me.body,undefined,'the fixture member has not answered today');
-  assert.equal(f.slides().length,4);
-
-  f.tabs()[1].click();
-  await wait(()=>f.tabs()[1].getAttribute('aria-selected')==='true');
-  await wait(()=>f.w.document.querySelector('#today-slide-today .deck-empty'));
-  const quiet=f.w.document.querySelector('#today-slide-today .deck-empty');
-  assert.ok(quiet,'an empty today is explained instead of left blank');
+  const quiet=board(f).querySelector('.deck-empty');
   assert.doesNotMatch(quiet.textContent,/답해야|잠겼|볼 수 없/);
   assert.equal(quiet.querySelectorAll('button').length,2,'the empty day points to the question and the past days');
 
   quiet.querySelectorAll('button')[1].click();
-  await wait(()=>f.tabs()[2].getAttribute('aria-selected')==='true','지난 질문 보기 turns to a past day');
-  const day=f.w.document.querySelector('#today-slide-2026-11-29');
+  await wait(()=>f.w.document.querySelector('.answer-picker'));
+  assert.ok(f.w.document.querySelector('[data-day="2026-11-29"]'),'past questions are listed');
+  f.w.document.querySelector('[data-day="2026-11-29"]').click();
+  await closed(f);
+  const day=board(f);
   await wait(()=>day.querySelectorAll('.answercard').length===1);
+  assert.match(day.querySelector('.feed-question b').textContent,/지난 밸런스/);
 
   [...f.w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='오늘').click();
   await wait(()=>f.w.document.querySelector('.today-page')?.hidden===false);
   assert.ok(f.w.document.querySelector('.balance-hero .balance-choice'),'the choices are ready to answer');
   assert.equal(f.w.document.querySelector('.harmony-page').hidden,true);
   assert.equal(f.state.me.body,undefined);
-  [...f.w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='검사').click();
-  await wait(()=>f.w.document.querySelectorAll('.assessments-page .assessment-card').length>0,
-    'the assessment hub opens from its own tab');
-  assert.equal(f.w.document.querySelector('.today-page').hidden,true);
 });
 
-test('a past day page shows its own question, tally and answers without a second swipe track',async t=>{
-  const f=await fixture(t,{hash:'#harmony'});
-  await wait(()=>f.cards().length===2);
-  await wait(()=>f.tabs().length===4);
-  f.tabs()[2].click();
-  await wait(()=>f.tabs()[2].getAttribute('aria-selected')==='true');
-  const day=f.w.document.querySelector('#today-slide-2026-11-29');
-  assert.ok(day,'yesterday has its own page');
+test('a past question shows its own tally and answers without a second swipe track',async t=>{
+  const f=await fixture(t,{hash:'#answers'});
+  await wait(()=>f.w.document.querySelector('.answer-board .choicecard'));
+  await openPicker(f);
+  f.w.document.querySelector('[data-day="2026-11-29"]').click();
+  await closed(f);
+  const day=board(f);
   await wait(()=>day.querySelectorAll('.answercard').length===1);
-  // A past day is drawn with the same pieces as 오늘 오전·오후: the pastel question
+  // A past question is drawn with the same pieces as today: the pastel question
   // card, its tag, and the choice rows with their percentages.
   assert.match(day.querySelector('.feed-question-meta').textContent,/2026\.11\.29/);
   assert.match(day.querySelector('.feed-question-tag').textContent,/오전 질문|오후 질문/);
-  assert.match(day.querySelector('.feed-question b').textContent,/지난 밸런스/);
   assert.match(day.querySelector('.deck-results').textContent,/67%/,'the day keeps its own percentages');
   const card=day.querySelector('.answercard');
   assert.match(card.querySelector('.person strong').textContent,/은하/);
   assert.match(card.querySelector('.choice-badge').textContent,/^B/);
-  assert.equal(day.querySelectorAll('.today-pager, .balance-deck-track').length,0,
-    'a day page never nests another horizontal swipe track');
-  assert.equal(f.w.document.querySelectorAll('.today-pager').length,1,'one page track for the whole deck');
+  assert.equal(f.w.document.querySelectorAll('.today-pager, .balance-deck-track').length,0);
 
-  f.tabs()[3].click();
-  await wait(()=>f.tabs()[3].getAttribute('aria-selected')==='true');
-  const older=f.w.document.querySelector('#today-slide-2026-11-28');
+  await openPicker(f);
+  f.w.document.querySelector('[data-day="2026-11-28"]').click();
+  await closed(f);
+  const older=board(f);
   await wait(()=>older.querySelectorAll('.answercard').length===1);
   assert.match(older.querySelector('.feed-question b').textContent,/연인과 다툰 날/);
   assert.match(older.querySelector('.feed-question-tag').textContent,/오후 질문/,'the card names the window it reads');
@@ -109,41 +135,42 @@ test('a past day page shows its own question, tally and answers without a second
   assert.match(older.querySelector('.own-mark').textContent,/내 답변/);
 });
 
-// The deck used to stop after a handful of days. Older days are a request, not
-// a wall: the strip carries a quiet way back, and each day is read only when
-// its page is opened.
-test('the deck reaches older days on request without reading them in advance',async t=>{
+// The list used to stop after a handful of days. Older questions are a request,
+// not a wall: the sheet carries a quiet way back, and a day is read only when
+// its answer is actually chosen.
+test('the picker reaches older days on request without reading them in advance',async t=>{
   const back=(days)=>{
     const out=[];
     for(let index=0;index<days;index++){
       const day=new Date(Date.parse('2026-11-30T00:00:00Z')-index*86400000).toISOString().slice(0,10);
       out.push({day,kind:'balance',questionIndex:(index%4)+1,answers:1,
         choices:[{index:0,count:1},{index:1,count:0},{index:2,count:0},{index:3,count:0}],
-        questions:[],mine:{choice:0}});
+        questions:[],windows:[{slot:'pm',kind:'balance',questionIndex:(index%4)+1,
+          question:'질문 '+day,count:1,mine:{choice:0}}],mine:{choice:0}});
     }
     return out;
   };
-  const f=await fixture(t,{hash:'#harmony',pickDays:back(30)});
-  await wait(()=>f.tabs().length===9,'the first page carries a week of past days');
+  const f=await fixture(t,{hash:'#answers',pickDays:back(30)});
+  await wait(()=>f.w.document.querySelector('.answer-board'),'the answers board opens');
+  await openPicker(f);
+  const groups=()=>[...f.w.document.querySelectorAll('.answer-picker-group')];
+  await wait(()=>groups().length===8,'the sheet starts with the newest few days');
   const pickCalls=()=>f.calls.filter(call=>call.name==='pajang_pick_days');
-  assert.equal(pickCalls().at(-1).args.p_days,8,'the deck starts with the newest few days');
-  const more=f.w.document.querySelector('.pager-tabs .pager-more');
+  assert.equal(pickCalls().at(-1).args.p_days,8);
+  const more=f.w.document.querySelector('.answer-more');
   assert.ok(more,'a quiet way back is offered');
-  assert.equal(f.w.document.querySelectorAll('.pager-tabs [role="tab"]').length,f.tabs().length,
-    'the way back is not a day tab');
-  assert.equal(f.calls.filter(call=>call.name==='pajang_pick_day').length,0,
-    'no past day is read before its page opens');
   more.click();
   await wait(()=>pickCalls().at(-1).args.p_days===28,'asking again reaches further back');
-  await wait(()=>f.tabs().length===29);
+  await wait(()=>groups().length===28);
   assert.equal(f.calls.filter(call=>call.name==='pajang_pick_day').length,0,
-    'the new pages stay unread until opened');
-  f.w.document.querySelector('.pager-tabs .pager-more').click();
+    'no past question is read before it is chosen');
+  f.w.document.querySelectorAll('.answer-more').length&&f.w.document.querySelector('.answer-more').click();
   await wait(()=>pickCalls().at(-1).args.p_days===48);
-  await wait(()=>f.tabs().length===31,'every day that still holds answers is reachable');
-  await wait(()=>f.w.document.querySelector('.pager-tabs .pager-more')===null,'the end of the deck drops the link');
-  f.tabs().at(-1).click();
-  await wait(()=>f.calls.some(call=>call.name==='pajang_pick_day'),'opening a day reads just that day');
+  await wait(()=>f.w.document.querySelector('.answer-more')===null,'the end of the list drops the link');
+  const options=[...f.w.document.querySelectorAll('.answer-option')];
+  options.at(-1).click();
+  await closed(f);
+  await wait(()=>f.calls.some(call=>call.name==='pajang_pick_day'),'choosing a day reads just that day');
   assert.equal(f.calls.filter(call=>call.name==='pajang_pick_day').length,1);
 });
 
@@ -169,7 +196,7 @@ for(const scenario of [
   const own={id:'pajang-me',name:'보리',region:'서울특별시',interest:'book',avatarId:101,
     sent:false,received:false,at:Date.parse(day+'T01:00:00Z'),own:true,
     kind:'balance',slot:'am',choice:scenario.choice,reason:'그날의 선택'};
-  const f=await fixture(t,{hash:'#harmony',day:'2026-12-02',pickDays:[listed],
+  const f=await fixture(t,{hash:'#answers',day:'2026-12-02',pickDays:[listed],
     rpc(name,args){
       if(name!=='pajang_pick_day')return;
       assert.equal(args.p_day,day);
@@ -177,9 +204,12 @@ for(const scenario of [
         choices:tally(scenario.counts),windows:[balance,morning,afternoon],questions:[],
         total:1,offset:0,next:null,items:[own]},error:null};
     }});
-  await wait(()=>f.w.document.getElementById('today-slide-tab-'+day));
-  f.w.document.getElementById('today-slide-tab-'+day).click();
-  const slide=f.w.document.getElementById('today-slide-'+day);
+  await openPicker(f);
+  await wait(()=>f.w.document.querySelector('[data-day="'+day+'"]'));
+  [...f.w.document.querySelectorAll('[data-day="'+day+'"]')]
+    .find(option=>option.textContent.includes('나이가 들면')).click();
+  await closed(f);
+  const slide=board(f);
   await wait(()=>slide.querySelector('.answercard.mycard'));
   const cards=[...slide.querySelectorAll('.pick-day-questions > .feed-question')];
   assert.equal(cards.length,3,'both historic morning question kinds and the afternoon remain');
@@ -208,22 +238,25 @@ for(const scenario of [
     sent:false,received:false,at:Date.parse(day+'T01:00:00Z'),own:true,
     kind:'question',slot:'am',question:window.question,body:'잠깐 쉬면서 마음을 정리해요.'};
   const items=[own,...(scenario.others?[{...own,id:'pajang-peer',name:'단비',own:false,
-    body:'산책하고 돌아와서 다시 해봐요.'}]:[])];
+    body:'산책하고 돌아와서 다시 해봐요.'}]:[])]; 
   const listed={day,kind:'question',questionIndex:null,answers:scenario.others,questions:[],choices:[],
     windows:[{...window,count:scenario.others,mine:{answered:true}}],mine:{answered:true}};
-  const f=await fixture(t,{hash:'#harmony',day:'2026-12-02',slot:'pm',
+  const f=await fixture(t,{hash:'#answers',day:'2026-12-02',slot:'pm',
     question:{id:1,kind:'balance',q:['오늘 오후 선택 질문']},pickDays:scenario.today?[]:[listed],
     rpc(name,args){
       if(name!=='pajang_pick_day')return;
-      assert.equal(args.p_day,day);assert.equal(args.p_slot,scenario.today?'am':null);
+      assert.equal(args.p_day,day);assert.equal(args.p_slot,'am');
       return {data:{day,today:'2026-12-02',kind:'question',questionIndex:null,choices:[],
         windows:[{...window,...(scenario.detailCount==null?{}:{count:scenario.detailCount})}],questions:[],
         total:items.length,offset:0,next:null,items},error:null};
     }});
-  const key=scenario.today?'today-other':day;
-  await wait(()=>f.w.document.getElementById('today-slide-tab-'+key));
-  f.w.document.getElementById('today-slide-tab-'+key).click();
-  const slide=f.w.document.getElementById('today-slide-'+key);
+  await openPicker(f);
+  // 오늘 오전 is the earlier window of the day the state already stands on.
+  const selector='[data-day="'+day+'"][data-slot="am"]';
+  await wait(()=>f.w.document.querySelector(selector));
+  f.w.document.querySelector(selector).click();
+  await closed(f);
+  const slide=board(f);
   await wait(()=>slide.querySelectorAll('.answercard').length===items.length);
   assert.equal(slide.querySelectorAll('.answercard.mycard').length,1);
   assert.equal(slide.querySelector('.feed-question-meta').textContent,

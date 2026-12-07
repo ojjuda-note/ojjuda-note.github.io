@@ -25,6 +25,7 @@ import {ReportForm,type ReportTarget} from "./report-form";
 import {AnswerEditForm,type AnswerEditTarget} from "./answer-edit";
 import {AnswerLike,AnswerLikesProvider} from "./answer-likes";
 import {PastAnswerForm,PastQuestions,type PastQuestion} from "./past-questions";
+import {AnswerPicker,type AnswerGroup,type AnswerOption} from "./answer-picker";
 import {ProfileForm,PublicProfilePreferences} from "./public-profile";
 import {SignalPurchaseForm} from "./signal-purchase";
 import PeerAnswers from "./peer-answers";
@@ -33,7 +34,7 @@ import {type SignalCounts,type SignalWallet} from "../lib/signal-wallet";
 import {StationNavigation,readRoute,routeHref,type Tab,type RouteAnchor} from "./station-navigation";
 import {createStationHistory} from "../lib/navigation.mjs";
 import {attachStationSwipe} from "../lib/station-swipe.mjs";
-type Modal = {kind:"answer"|"historyAnswer"|"pastQuestions"|"pastAnswer"|"pastBalance"|"suggestion"|"signal"|"buySignals"|"result"|"setup"|"edit"|"channels"|"help"|"block"|"delete"|"person"|"privateProfile"|"privatePhotos"|"answers"|"logout"|"withdraw"|"report";reportTarget?:ReportTarget;peer?:string;period?:string;originalBody?:string;questionId?:number;answer?:DiscoveryAnswer;editTarget?:AnswerEditTarget;pastQuestion?:PastQuestion;pastOwner?:string;balanceTarget?:BalancePastTarget;focusTastes?:boolean;balance?:{choice:number;reason:string;day?:string;signalable?:boolean};intro?:{body:string;at?:string};match?:{text?:string;assessment?:boolean}};
+type Modal = {kind:"answer"|"historyAnswer"|"pastQuestions"|"pastAnswer"|"pastBalance"|"questionPicker"|"suggestion"|"signal"|"buySignals"|"result"|"setup"|"channels"|"help"|"block"|"delete"|"person"|"answers"|"logout"|"withdraw"|"report";reportTarget?:ReportTarget;peer?:string;period?:string;originalBody?:string;questionId?:number;answer?:DiscoveryAnswer;editTarget?:AnswerEditTarget;pastQuestion?:PastQuestion;pastOwner?:string;balanceTarget?:BalancePastTarget;balance?:{choice:number;reason:string;day?:string;signalable?:boolean};intro?:{body:string;at?:string};match?:{text?:string;assessment?:boolean}};
 const fmtClock=(at:number)=>new Intl.DateTimeFormat("ko-KR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Seoul"}).format(new Date(at));
 async function request<T,>(url:string,init?:RequestInit):Promise<T>{
   const params=init?.body?JSON.parse(String(init.body)):{};
@@ -92,6 +93,10 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   const [visitedToday,setVisitedToday]=useState(tab==="today");
   const [visitedAssessments,setVisitedAssessments]=useState(tab==="assessments");
   const [visitedHarmony,setVisitedHarmony]=useState(tab==="harmony");
+  // 울림은 두 장이다. 어울리는 사람(추천)과 질문 답변(한 번에 한 질문).
+  const [harmonyView,setHarmonyView]=useState<"people"|"answers">(location.hash==="#answers"?"answers":"people");
+  const [answerView,setAnswerView]=useState<{day:string;slot:"am"|"pm"}>({day:initialStation.day,slot:initialStation.slot});
+  const answerDay=useRef(initialStation.day);
   const swipeHost=useRef<HTMLDivElement|null>(null);
   const swipeState=useRef({tab,blocked:false,go:(next:Tab)=>{}});
   const scrollPositions=useRef(new Map<string,number>());
@@ -120,10 +125,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   const [pickDaysError,setPickDaysError]=useState("");
   const [pickDaysLoading,setPickDaysLoading]=useState(false);
   const [pickDaysRevision,setPickDaysRevision]=useState(0);
-  const [requestedDay,setRequestedDay]=useState<string|null>(null);
-  const [todaySlide,setTodaySlide]=useState(location.hash==="#answers"?1:0);
-  const pagerRef=useRef<HTMLDivElement|null>(null);
-  const pagerTabsRef=useRef<HTMLDivElement|null>(null);
+  const [pendingDay,setPendingDay]=useState<string|null>(null);
   const [messages,setMessages]=useState<Message[]>([]),[draft,setDraft]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[toast,setToast]=useState(initialStation.locationNotice||""),[net,setNet]=useState("");
   const [historyRevision,setHistoryRevision]=useState(0);
   const lock=useRef(false),serverRevision=useRef(0),bottom=useRef<HTMLDivElement>(null);
@@ -310,9 +312,9 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       if(next.tab==="assessments")setVisitedAssessments(true);
       if(next.tab==="harmony"){
         setVisitedHarmony(true);
-        if(location.hash==="#answers"&&cause==="route"){
-          setRequestedDay(null);setTodaySlide(1);
-        }
+        // A restored dialog keeps the page it was opened from; a route or a
+        // traversal follows the address it lands on.
+        if(cause!=="modal")setHarmonyView(location.hash==="#answers"?"answers":"people");
       }
       setModal(dialog);setError("");setRoute(next);
     },{
@@ -353,7 +355,10 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     }
     if(next==="today")setVisitedToday(true);
     if(next==="assessments")setVisitedAssessments(true);
-    if(next==="harmony")setVisitedHarmony(true);
+    if(next==="harmony"){
+      setVisitedHarmony(true);
+      setHarmonyView(anchor==="answers"?"answers":"people");
+    }
     setModal(null);setError("");setRoute({tab:next,thread:peer});
   }
   useEffect(()=>{
@@ -623,92 +628,143 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     }
     if(currentPeer.current===peerId){followChat.current=true;void readThread(peerId,true);}
   }
-  // Harmony keeps its selected board when another destination is opened.
+  // 울림의 두 장. '어울리는 사람'은 추천 목록이고, '질문 답변'은 고른 질문 하나의
+  // 답변만 보여 준다. 지난 질문으로 가는 길은 질문 선택 단추 하나뿐이다.
   const pastDays=pickDays.filter(item=>item.day!==s.day);
-  const pastDayExists=pastDays.length>0;
   // Two windows open a day. The top sheet asks the one that is open now; after
   // noon the morning window is still readable behind it.
   const windowIsBalance=s.question?.kind!=="question";
   const otherKind:"balance"|"question"|null=s.slot==="pm"&&s.question?.kind?(windowIsBalance?"question":"balance"):null;
-  const pastStart=otherKind?3:2;
-  const pagerTabs:[string,string][]=[["match","어울리는 사람"],["today","오늘 "+slotLabel(s.slot)],
-    ...(otherKind?[["today-other","오늘 오전"] as [string,string]]:[]),
-    ...pastDays.map(item=>[item.day,dayLabel(item.day,s.day)] as [string,string])];
+  const otherSlot:"am"|"pm"=s.slot==="am"?"pm":"am";
+  const todayCard=pickDays.find(item=>item.day===s.day);
   const yearStart=new Date(Date.parse(s.day+"T00:00:00Z")-364*86400000).toISOString().slice(0,10);
   const firstPickDay=pickFirstDay>yearStart?pickFirstDay:yearStart;
-  const selectedDay=requestedDay??(todaySlide===0?"":todaySlide<pastStart?s.day:pastDays[todaySlide-pastStart]?.day??"");
-  function goSlide(index:number){
-    const next=Math.max(0,Math.min(pagerTabs.length-1,index));
-    setRequestedDay(null);
-    setTodaySlide(next);
-    const node=pagerRef.current;
-    if(tab==="harmony"&&node?.clientWidth)node.scrollTo({left:node.clientWidth*next,behavior:"smooth"});
+  const viewingToday=answerView.day===s.day;
+  const pickerLabel=(viewingToday?"오늘":dayLabel(answerView.day,s.day))+" "+slotLabel(answerView.slot);
+  // A day lists the windows it actually holds, so each 오전·오후 row in the sheet
+  // names the question behind it instead of only its date.
+  function windowsOf(item:PickDay):PickWindow[]{
+    if(item.windows?.length)return item.windows;
+    return (item.questions??[]).map(question=>({slot:question.slot,
+      kind:(item.kind==="question"?"question":"balance") as "balance"|"question",
+      questionIndex:null,question:question.question}));
   }
-  function onPagerScroll(){
-    const node=pagerRef.current;
-    if(tab!=="harmony"||!node||!node.clientWidth)return;
-    const index=Math.round(node.scrollLeft/node.clientWidth);
-    if(index!==todaySlide){setRequestedDay(null);setTodaySlide(index);}
+  const windowCount=(slot:"am"|"pm")=>todayCard?.windows?.find(item=>item.slot===slot)?.count??null;
+  const answerGroups:AnswerGroup[]=[];
+  if(s.question){
+    answerGroups.push({day:s.day,label:"오늘",options:[{key:"today/"+s.slot,day:s.day,slot:s.slot,
+      kind:windowIsBalance?"balance":"question",title:s.question.q[0]??"",
+      count:windowCount(s.slot),own:Boolean(me?.body)}]});
   }
-  function chooseDay(day:string){
+  if(otherKind&&answerGroups.length){
+    answerGroups[0].options.push({key:"today/"+otherSlot,day:s.day,slot:otherSlot,kind:otherKind,
+      title:todayCard?.windows?.find(item=>item.slot===otherSlot)?.question??"",
+      count:windowCount(otherSlot),own:false});
+  }
+  for(const item of pastDays){
+    const options:AnswerOption[]=windowsOf(item).map((window,index)=>({
+      key:item.day+"/"+window.slot+"/"+window.kind+"/"+index,day:item.day,slot:window.slot,
+      title:window.question||"",kind:window.kind,count:window.count??null,
+      own:Boolean(window.mine?.answered||window.mine?.choice!=null)
+    }));
+    if(options.length)answerGroups.push({day:item.day,label:dayLabel(item.day,s.day),options});
+  }
+  function selectHarmony(view:"people"|"answers"){
+    setHarmonyView(view);
+    // The sub-tab belongs to the page it is on, so the address follows it with
+    // no extra Back step between 어울리는 사람 and 질문 답변.
+    const href=routeHref("harmony","",view==="answers"?"answers":"");
+    if(href===location.pathname+location.search+location.hash)return;
+    if(!navigation.current?.visit(href,true))history.replaceState(history.state,"",href);
+  }
+  function chooseAnswer(day:string,slot:"am"|"pm"){
+    setPendingDay(null);
+    setAnswerView({day,slot});dismiss();
+  }
+  function chooseAnswerDay(day:string){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<firstPickDay||day>s.day)return;
-    if(day===s.day){setRequestedDay(null);goSlide(1);return;}
-    const found=pastDays.findIndex(item=>item.day===day);
-    if(found>=0){setRequestedDay(null);goSlide(found+pastStart);return;}
+    if(day===s.day){setAnswerView({day:s.day,slot:s.slot});dismiss();return;}
+    const found=pastDays.find(item=>item.day===day);
+    if(found){setAnswerView({day,slot:windowsOf(found)[0]?.slot??"pm"});dismiss();return;}
+    // The date list grows only as far as this date needs. The answer arrives in
+    // the effect below, after the list knows whether that day holds anything.
     const days=Math.floor((Date.parse(s.day+"T00:00:00Z")-Date.parse(day+"T00:00:00Z"))/86400000)+1;
-    setPickDaysLoading(true);setRequestedDay(day);setPickDaysWant(value=>Math.max(value,Math.min(365,days)));
+    setPickDaysLoading(true);setPendingDay(day);
+    setPickDaysWant(value=>Math.max(value,Math.min(365,days)));
     setPickDaysRevision(value=>value+1);
   }
   useEffect(()=>{
-    if(!requestedDay||pickDaysLoading||pickDaysError)return;
-    const found=pastDays.findIndex(item=>item.day===requestedDay);
-    if(found>=0){goSlide(found+pastStart);setRequestedDay(null);}
-    else{setToast("선택한 날짜의 질문을 찾지 못했어요.");setRequestedDay(null);}
-  },[requestedDay,pickDays,pickDaysLoading,pickDaysError,pastStart]);
-  useLayoutEffect(()=>{
-    if(tab!=="harmony")return;
-    const node=pagerTabsRef.current;
-    const selected=node?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-    if(!node?.clientWidth||!selected)return;
-    const left=selected.getBoundingClientRect().left-node.getBoundingClientRect().left+node.scrollLeft;
-    if(left<node.scrollLeft)node.scrollTo({left,behavior:"smooth"});
-    else if(left+selected.offsetWidth>node.scrollLeft+node.clientWidth)
-      node.scrollTo({left:left+selected.offsetWidth-node.clientWidth,behavior:"smooth"});
-  },[todaySlide,pagerTabs.length,tab]);
-  useLayoutEffect(()=>{
-    // Hidden tracks have no width. Position the retained slide after revealing
-    // the page, including the first visit from a result or assessment link.
-    const node=pagerRef.current;
-    if(tab==="harmony"&&node?.clientWidth)
-      node.scrollTo({left:node.clientWidth*todaySlide,behavior:"instant"});
-  },[tab,visitedHarmony]);
-  // The deck is one horizontal track of boards of different lengths. Left to
-  // itself it takes the height of the longest board, so a shorter board (the
-  // activity list early in the day, a quiet past day) ends in a long empty page.
-  // The board being read now sets the height, and each board's resize brings it
-  // along, so the box around the deck ends where its paper does.
+    if(!pendingDay||pickDaysLoading||pickDaysError)return;
+    const found=pastDays.find(item=>item.day===pendingDay);
+    if(found)setAnswerView({day:found.day,slot:windowsOf(found)[0]?.slot??"pm"});
+    else setToast("선택한 날짜의 질문을 찾지 못했어요.");
+    dismiss();setPendingDay(null);
+  },[pendingDay,pickDays,pickDaysLoading,pickDaysError]);
   useEffect(()=>{
-    const node=pagerRef.current;
-    if(tab!=="harmony"||!node||typeof ResizeObserver==="undefined") return;
-    const fit=()=>{
-      const slide=node.children[todaySlide] as HTMLElement|undefined;
-      if(!slide) return;
-      const height=Math.round(slide.getBoundingClientRect().height);
-      if(height>0&&Math.abs(node.getBoundingClientRect().height-height)>1) node.style.height=height+"px";
-    };
-    fit();
-    const observer=new ResizeObserver(fit);
-    Array.from(node.children).forEach(child=>observer.observe(child));
-    return ()=>observer.disconnect();
-  },[todaySlide,tab,pagerTabs.length]);
+    // A new day starts on its own question instead of this time yesterday.
+    if(answerDay.current===s.day)return;
+    answerDay.current=s.day;
+    setAnswerView({day:s.day,slot:s.slot});setPendingDay(null);
+  },[s.day]);
+  // One question, one board. 
+  function answerBoard(){
+    const active=tab==="harmony"&&harmonyView==="answers";
+    if(answerView.day!==s.day){
+      const item=pastDays.find(candidate=>candidate.day===answerView.day);
+      if(!item)return <div className="empty deck-empty"><span className="emptyicon" aria-hidden="true"><I n="clock" s={22}/></span>
+        <h3>그날의 질문을 불러오지 못했어요</h3><p>질문 고르기에서 다른 날짜를 골라 주세요.</p>
+        <button className="secondary" type="button" onClick={()=>setAnswerView({day:s.day,slot:s.slot})}>오늘 질문 보기<I n="arrow" s={16}/></button></div>;
+      return <PickDaySlide station={s} day={item} slot={answerView.slot} active={active}
+        onPeople={rows=>setBalancePeople(rows.map(row=>({...row,choice:row.choice??undefined,reason:row.reason??""})))}
+        onProfile={(row,day)=>(row.kind??day.kind)==="balance"
+          ?open({kind:"person",peer:row.id,balance:{choice:row.choice??0,reason:row.reason??"",day:day.day,signalable:day.mine?.choice!=null}})
+          :open({kind:"person",peer:row.id,answer:deckAnswer(row,day)})}
+        onBalanceSignal={(row,day)=>(row.kind??day.kind)==="question"
+          ?open({kind:"signal",peer:row.id,answer:deckAnswer(row,day)})
+          :openBalanceSignal({...row,day:day.day,signalable:day.mine?.choice!=null})}
+        onChat={startChat}/>;
+    }
+    const guide=(kind:"today"|"past")=>{if(kind==="past")open({kind:"questionPicker"});else go("today");};
+    if(answerView.slot!==s.slot&&otherKind){
+      return otherKind==="balance"
+        ? <BalanceFeed station={s} active={active} revision={feedRevision} side={feedSide} onSide={setFeedSide} slot={otherSlot}
+            onToast={setToast} onPeople={setBalancePeople}
+            onProfile={item=>open({kind:"person",peer:item.id,balance:{choice:item.choice,reason:item.reason}})}
+            onSignal={item=>openBalanceSignal(item)} onChat={startChat} onGuide={guide}/>
+        : <PickDaySlide station={s} slot={otherSlot}
+            day={{day:s.day,kind:"question",questionIndex:null,answers:0,choices:[],questions:[],mine:{}}}
+            active={active}
+            onPeople={rows=>setBalancePeople(rows.map(row=>({...row,choice:row.choice??undefined,reason:row.reason??""})))}
+            onProfile={(row,day)=>open({kind:"person",peer:row.id,answer:deckAnswer(row,day)})}
+            onBalanceSignal={(row,day)=>open({kind:"signal",peer:row.id,answer:deckAnswer(row,day)})}
+            onChat={startChat}
+            onAnswerWindow={(day,window)=>answerPastQuestion({day:day.day,slot:window.slot,
+              question:window.question,kind:"question",answered:false})}/>;
+    }
+    return windowIsBalance
+      ? <BalanceFeed station={s} active={active} revision={feedRevision} side={feedSide} onSide={setFeedSide} slot={s.slot}
+          onToast={setToast} onPeople={setBalancePeople}
+          onProfile={item=>open({kind:"person",peer:item.id,balance:{choice:item.choice,reason:item.reason}})}
+          onSignal={item=>openBalanceSignal(item)} onChat={startChat} onGuide={guide}/>
+      : <PickDaySlide station={s} slot={s.slot}
+          day={{day:s.day,kind:"question",questionIndex:null,answers:0,choices:[],questions:[],mine:{}}}
+          active={active}
+          onPeople={rows=>setBalancePeople(rows.map(row=>({...row,choice:row.choice??undefined,reason:row.reason??""})))}
+          onProfile={(row,day)=>open({kind:"person",peer:row.id,answer:deckAnswer(row,day)})}
+          onBalanceSignal={(row,day)=>open({kind:"signal",peer:row.id,answer:deckAnswer(row,day)})}
+          onChat={startChat}/>;
+  }
   function goAnswers(){
-    goSlide(1);navigate("harmony");
+    setAnswerView({day:s.day,slot:s.slot});
+    if(tab!=="harmony"){navigate("harmony","","answers");return;}
+    selectHarmony("answers");
   }
   function goAssessments(){navigate("assessments");}
   function goMatches(){
-    goSlide(0);navigate("harmony");
+    if(tab!=="harmony"){navigate("harmony");return;}
+    selectHarmony("people");
   }
-  const modalTitle=modal?({answer:answerTitle,historyAnswer:"답변 수정",pastQuestions:"지난 질문",pastAnswer:"지난 질문에 답변하기",pastBalance:"지난 선택 질문",suggestion:"이 질문 어때요?",signal:"신호 보내기",buySignals:"추가 신호 구매",result:"신호 상태",setup:"회원 프로필 만들기",edit:"내 프로필 수정",channels:"채널 선택",help:"파장 이용 안내",block:"프로필 차단",report:"신고하기",delete:"파장 기록 삭제",person:"상대 프로필",privateProfile:"내 프로필 수정",privatePhotos:"교환용 사진",answers:"내가 남긴 답변",logout:"로그아웃",withdraw:"오쭈다 회원탈퇴"}[modal.kind]):"";
+  const modalTitle=modal?({answer:answerTitle,historyAnswer:"답변 수정",pastQuestions:"지난 질문",pastAnswer:"지난 질문에 답변하기",pastBalance:"지난 선택 질문",questionPicker:"질문 고르기",suggestion:"이 질문 어때요?",signal:"신호 보내기",buySignals:"추가 신호 구매",result:"신호 상태",setup:"회원 프로필 만들기",channels:"채널 선택",help:"파장 이용 안내",block:"프로필 차단",report:"신고하기",delete:"파장 기록 삭제",person:"상대 프로필",answers:"내가 남긴 답변",logout:"로그아웃",withdraw:"오쭈다 회원탈퇴"}[modal.kind]):"";
   return <AnswerLikesProvider key={s.authenticated?me?.id:"guest"} owner={me?.id??""}><div className="station-layout" ref={swipeHost}>
     <StationNavigation tab={tab} onGo={go} pending={signalCount}/>
     <main className="wrap station-content" id="station-content">
@@ -733,90 +789,35 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     </section>}
     {visitedHarmony&&<section className="harmony-page" id="harmony" hidden={tab!=="harmony"} aria-labelledby="harmony-heading">
       <div className="harmony-heading"><h1 id="harmony-heading">울림</h1></div>
-      <div className="today-feed-col">
-          <div className="feed-panel" id="feed-panel-balance">
-            <nav className="today-pager-bar" aria-label="울림 장 넘기기">
-              <div className="pager-tabs" role="tablist" aria-label="질문 날짜" ref={pagerTabsRef}>
-                {pagerTabs.map(([key,label],index)=>
-                  <button key={key} type="button" role="tab" aria-selected={todaySlide===index}
-                    id={"today-slide-tab-"+key} aria-controls={"today-slide-"+key}
-                    tabIndex={todaySlide===index?0:-1} onKeyDown={event=>moveTab(event,goSlide)}
-                    onClick={()=>goSlide(index)}>{label}</button>)}
-                {!pickDaysEnd?<button type="button" className="pager-more"
-                  onClick={()=>setPickDaysWant(value=>Math.min(365,value+20))}>지난 날 더 보기</button>:null}
-              </div>
-              <div className="pager-tools">
-                <label className="pager-date-picker"><I n="clock" s={15}/><span className="pager-date-label">{selectedDay?selectedDay.replaceAll("-","."):"지난 질문"}</span>
-                  <input type="date" aria-label="질문 날짜 선택" min={firstPickDay} max={s.day} value={selectedDay}
-                    onChange={event=>chooseDay(event.target.value)}/>
-                </label>
-                <div className="pager-steps" role="group" aria-label="장 넘기기">
-                  <button type="button" className="pager-step" aria-label="이전 장" disabled={todaySlide===0}
-                    onClick={()=>goSlide(todaySlide-1)}><I n="back" s={15}/></button>
-                  <button type="button" className="pager-step" aria-label="다음 장" disabled={todaySlide>=pagerTabs.length-1}
-                    onClick={()=>goSlide(todaySlide+1)}><I n="right" s={15}/></button>
-                </div>
-                {requestedDay&&pickDaysLoading?<span className="pager-date-loading" role="status">불러오는 중</span>:null}
-              </div>
-            </nav>
-            {pickDaysError?<p className="notice" role="alert">{pickDaysError}
-              <button type="button" onClick={()=>setPickDaysRevision(value=>value+1)}>다시 시도</button></p>:null}
-            <div className="today-pager" id="today-deck" ref={pagerRef} onScroll={onPagerScroll}>
-            <section className="today-slide" id="today-slide-match" role="tabpanel" aria-labelledby="today-slide-tab-match">
-              <MatchPeopleFeed station={s} active={tab==="harmony"&&todaySlide===0} revision={feedRevision}
-                onPeople={setMatchPeople}
-                onChanged={()=>setFeedRevision(value=>value+1)}
-                onProfile={item=>open({kind:"person",peer:item.id,match:{text:item.activity?.text??"",assessment:item.activity?.kind==="assessment"}})}
-                onSignal={openMatchSignal} onChat={startChat} onNext={()=>goSlide(1)} onAssessments={goAssessments}/>
-            </section>
-            <section className="today-slide" id="today-slide-today" role="tabpanel" aria-labelledby="today-slide-tab-today">
-              {windowIsBalance?<BalanceFeed station={s} active={tab==="harmony"&&todaySlide===1} revision={feedRevision}
-                side={feedSide} onSide={setFeedSide} slot={s.slot}
-                onToast={setToast} onPeople={setBalancePeople}
-                onProfile={item=>open({kind:"person",peer:item.id,balance:{choice:item.choice,reason:item.reason}})}
-                onSignal={item=>openBalanceSignal(item)} onChat={startChat}
-                onGuide={kind=>{if(kind==="past"){if(pastDayExists)goSlide(pastStart);}else{go("today");}}}/>
-              :<PickDaySlide station={s} slot={s.slot}
-                day={{day:s.day,kind:"question",questionIndex:null,answers:0,choices:[],questions:[],mine:{}}}
-                active={tab==="harmony"&&todaySlide===1}
-                onPeople={rows=>setBalancePeople(rows.map(row=>({...row,choice:row.choice??undefined,reason:row.reason??""})))}
-                onProfile={(row,day)=>open({kind:"person",peer:row.id,answer:deckAnswer(row,day)})}
-                onBalanceSignal={(row,day)=>open({kind:"signal",peer:row.id,answer:deckAnswer(row,day)})}
-                onChat={startChat}/>}
-            </section>
-            {otherKind?<section className="today-slide" id="today-slide-today-other" role="tabpanel" aria-labelledby="today-slide-tab-today-other">
-              {otherKind==="balance"?<BalanceFeed station={s} active={tab==="harmony"&&todaySlide===2} revision={feedRevision}
-                side={feedSide} onSide={setFeedSide} slot="am"
-                onToast={setToast} onPeople={setBalancePeople}
-                onProfile={item=>open({kind:"person",peer:item.id,balance:{choice:item.choice,reason:item.reason}})}
-                onSignal={item=>openBalanceSignal(item)} onChat={startChat}/>
-              :<PickDaySlide station={s} slot="am"
-                day={{day:s.day,kind:"question",questionIndex:null,answers:0,choices:[],questions:[],mine:{}}}
-                active={tab==="harmony"&&todaySlide===2}
-                onPeople={rows=>setBalancePeople(rows.map(row=>({...row,choice:row.choice??undefined,reason:row.reason??""})))}
-                onProfile={(row,day)=>open({kind:"person",peer:row.id,answer:deckAnswer(row,day)})}
-                onBalanceSignal={(row,day)=>open({kind:"signal",peer:row.id,answer:deckAnswer(row,day)})}
-                onChat={startChat}
-                onAnswerWindow={(day,window)=>answerPastQuestion({day:day.day,slot:window.slot,
-                  question:window.question,kind:"question",answered:false})}/>}
-            </section>:null}
-            {pastDays.map((item,index)=>
-              <section key={item.day} className="today-slide" id={"today-slide-"+item.day}
-                role="tabpanel" aria-labelledby={"today-slide-tab-"+item.day}>
-                <PickDaySlide station={s} day={item} active={tab==="harmony"&&todaySlide===index+pastStart}
-                  onPeople={rows=>setBalancePeople(rows.map(row=>({...row,choice:row.choice??undefined,
-                    reason:row.reason??""})))}
-                  onProfile={(row,day)=>(row.kind??day.kind)==="balance"
-                    ?open({kind:"person",peer:row.id,balance:{choice:row.choice??0,reason:row.reason??"",
-                      day:day.day,signalable:day.mine?.choice!=null}})
-                    :open({kind:"person",peer:row.id,answer:deckAnswer(row,day)})}
-                  onBalanceSignal={(row,day)=>(row.kind??day.kind)==="question"
-                    ?open({kind:"signal",peer:row.id,answer:deckAnswer(row,day)})
-                    :openBalanceSignal({...row,day:day.day,signalable:day.mine?.choice!=null})}
-                  onChat={startChat}/>
-              </section>)}
-            </div>
-          </div>
+      <div className="seg harmony-seg" role="tablist" aria-label="울림 보기">
+        {([["people","어울리는 사람"],["answers","질문 답변"]] as const).map(([key,label])=>
+          <button key={key} type="button" role="tab" id={"harmony-tab-"+key} aria-controls={"harmony-panel-"+key}
+            aria-selected={harmonyView===key} tabIndex={harmonyView===key?0:-1} className={harmonyView===key?"on":""}
+            onKeyDown={event=>moveTab(event,index=>selectHarmony(index===0?"people":"answers"))}
+            onClick={()=>selectHarmony(key)}>{label}</button>)}
+      </div>
+      <div className="harmony-panel" role="tabpanel" id="harmony-panel-people" aria-labelledby="harmony-tab-people"
+        hidden={harmonyView!=="people"}>
+        <MatchPeopleFeed station={s} active={tab==="harmony"&&harmonyView==="people"} revision={feedRevision}
+          onPeople={setMatchPeople}
+          onChanged={()=>setFeedRevision(value=>value+1)}
+          onProfile={item=>open({kind:"person",peer:item.id,match:{text:item.activity?.text??"",assessment:item.activity?.kind==="assessment"}})}
+          onSignal={openMatchSignal} onChat={startChat} onNext={goAnswers} onAssessments={goAssessments}/>
+      </div>
+      <div className="harmony-panel" role="tabpanel" id="harmony-panel-answers" aria-labelledby="harmony-tab-answers"
+        hidden={harmonyView!=="answers"}>
+        <div className="answer-bar">
+          <button type="button" className="question-picker" aria-haspopup="dialog"
+            onClick={()=>open({kind:"questionPicker"})}>
+            <I n="clock" s={15}/>
+            <span className="question-picker-label">{pickerLabel}</span>
+            <span className="question-picker-note">질문 고르기</span>
+            <I n="chevron" s={14}/>
+          </button>
+        </div>
+        {pickDaysError?<p className="notice" role="alert">{pickDaysError}
+          <button type="button" onClick={()=>setPickDaysRevision(value=>value+1)}>다시 시도</button></p>:null}
+        <div className="answer-board" key={answerView.day+"/"+answerView.slot}>{answerBoard()}</div>
       </div>
     </section>}
     {tab==="inbox"&&<section className="innerpage inbox-page">
@@ -868,9 +869,25 @@ export default function StationApp({initialStation}:{initialStation:Station}){
 
     {tab==="profile"&&<section className="station-account innerpage">
       <div className="channel-heading account-heading"><h1 aria-label="내파장">{me&&<CharacterPortrait id={me.avatarId} gender={me.gender}/>} 내파장</h1></div>
-      <div className="ojjuda-settings">
-          {me?<AccountSettings profileId={me.id} onOpen={kind=>open({kind})}/>:
-        <Blank icon="user" title="파장에 참여해 주세요" body="오쭈다 회원 정보로 시작할 수 있어요." button="참여하기" onClick={()=>void enterMember()}/>}</div></section>}
+      {/* 내파장에 들어오면 프로필 수정과 교환용 사진이 한 번 더 누르지 않아도 바로 펼쳐진다. */}
+      {me?<div className="ojjuda-settings">
+        <section className="profile-inline profile-inline-photos" aria-labelledby="profile-photos-title">
+          <h2 id="profile-photos-title">교환용 사진</h2>
+          <MyExchangePhotos/>
+        </section>
+        <section className="profile-inline profile-inline-editor" aria-labelledby="profile-edit-title">
+          <h2 id="profile-edit-title">내 프로필 수정</h2>
+          <ExchangeProfileEditor key={me.id} profileId={me.id} onSaved={saved=>{
+            const current=liveRef.current;if(current.me?.id!==saved.person)return;
+            const next={...current,me:{...current.me,name:saved.name,region:saved.region,interest:saved.interest,
+              gender:saved.showGender?(saved.gender??saved.avatarCollection):null,avatarId:saved.showGender?saved.avatar.id:hiddenCharacterId}};
+            serverRevision.current++;liveRef.current=next;setLive(next);setHistoryRevision(n=>n+1);
+            setToast("프로필을 저장했어요.");void refresh();
+          }}/>
+        </section>
+        <AccountSettings profileId={me.id} onOpen={kind=>open({kind})}/>
+      </div>:
+      <div className="ojjuda-settings"><Blank icon="user" title="파장에 참여해 주세요" body="오쭈다 회원 정보로 시작할 수 있어요." button="참여하기" onClick={()=>void enterMember()}/></div>}</section>}
     </main>{toast&&<div role="status" className="toast">{toast}</div>}
   {modal&&<Dialog key={modal.kind} close={close} title={modalTitle} busy={busy}>
     {modal.kind==="report"&&me&&modal.reportTarget&&<ReportForm key={me.id+modal.reportTarget.kind+modal.reportTarget.peer+(modal.reportTarget.messageId??"")} profileId={me.id} target={modal.reportTarget} onBusyChange={accountBusy}/>}
@@ -883,6 +900,10 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     {modal.kind==="answers"&&me&&<MyAnswers key={me.id+period} owner={me.id} answered={Boolean(me.body)} revision={historyRevision}
       onEdit={answer=>editOwnAnswer({...answer,owner:me.id},true)} onWrite={()=>open({kind:"answer"})}/>}
     {modal.kind==="pastQuestions"&&me&&<PastQuestions key={me.id} owner={me.id} revision={historyRevision} onChoose={question=>answerPastQuestion(question,true)}/>}
+    {modal.kind==="questionPicker"&&<AnswerPicker groups={answerGroups} day={answerView.day} slot={answerView.slot}
+      onChoose={chooseAnswer} onMore={()=>setPickDaysWant(value=>Math.min(365,value+20))}
+      hasMore={!pickDaysEnd} busy={pickDaysLoading} loading={pendingDay!==null&&pickDaysLoading}
+      firstDay={firstPickDay} lastDay={s.day} onDate={chooseAnswerDay}/>}
     {modal.kind==="pastBalance"&&modal.balanceTarget&&modal.pastOwner&&<PastBalanceForm
       key={modal.pastOwner+"/"+modal.balanceTarget.day+"/"+modal.balanceTarget.slot}
       target={modal.balanceTarget} onBusyChange={accountBusy}
@@ -959,14 +980,6 @@ export default function StationApp({initialStation}:{initialStation:Station}){
         {(modal.intro?.body||modal.balance||peer.body)&&<button type="button" className="textbtn" onClick={reportAnswer}>이 답변 신고</button>}
         <button className="textbtn" onClick={()=>open({kind:"block",peer:peer.id,answer:row})}>이 프로필 차단</button>
       </div></>}
-    {(modal.kind==="edit"||modal.kind==="privateProfile")&&me&&<ExchangeProfileEditor key={me.id} profileId={me.id} focusTastes={modal.focusTastes} onSaved={saved=>{
-      const current=liveRef.current;if(current.me?.id!==saved.person)return;
-      const next={...current,me:{...current.me,name:saved.name,region:saved.region,interest:saved.interest,
-        gender:saved.showGender?(saved.gender??saved.avatarCollection):null,avatarId:saved.showGender?saved.avatar.id:hiddenCharacterId}};
-      serverRevision.current++;liveRef.current=next;setLive(next);setHistoryRevision(n=>n+1);
-      close();setToast("프로필을 저장했어요.");void refresh();
-    }}/>}
-    {modal.kind==="privatePhotos"&&<><h2>교환용 사진</h2><p className="sub">사진은 최대 10장까지 선택해 등록할 수 있어요. 사진을 교환한 상대에게는 나중에 추가한 사진도 보여요. 대화방에서 언제든 공유를 끝낼 수 있어요.</p><MyExchangePhotos/></>}
     {modal.kind==="setup"&&<><h2>회원 프로필 만들기</h2><p className="sub">닉네임과 활동 지역, 원하는 인연을 정해 주세요.</p><ProfileForm key="new" person={null} isNew busy={busy} onSave={async b=>{if(await act("participate",b,true)){go("profile");setToast("프로필을 저장했어요.");}}}/></>}
     {modal.kind==="block"&&peer&&<><span className="modalicon"><I n="shield"/></span><h2>{peer.name}님을 차단할까요?</h2><p className="sub">서로의 답변과 신호, 대화가 목록에서 사라져요. 이후 메시지도 보낼 수 없어요.</p><button className="primary wide" disabled={busy} onClick={async()=>{if(await act("block",{peer:peer.id})){go("today");setToast("프로필을 차단했어요.");}}}>차단하기</button><button className="textbtn" onClick={close}>취소</button></>}
     {modal.kind==="delete"&&<><h2>파장 기록을 삭제할까요?</h2><p className="sub">파장 프로필과 답변, 검사 응답·결과, 신호·대화·교환용 사진을 삭제해요. 삭제한 내용은 복구할 수 없으며, 오쭈다 계정은 유지돼요.</p><button className="primary wide" disabled={busy} onClick={async()=>{if(await act("delete",{})){location.replace("./");}}}>파장 기록 삭제</button><button className="textbtn" onClick={close}>취소</button></>}

@@ -6,7 +6,7 @@ import {openPajangSupport,closePajangSupport} from "../lib/account-support.mjs";
 import {client} from "../../member.mjs";
 
 export type AccountAction="logout"|"withdraw";
-export type AccountSettingsAction=AccountAction|"edit"|"privateProfile"|"privatePhotos"|"answers"|"buySignals"|"help"|"delete";
+export type AccountSettingsAction=AccountAction|"answers"|"buySignals"|"help"|"delete";
 
 export function AccountSettings({profileId,onOpen}:{profileId:string;onOpen:(action:AccountSettingsAction)=>void}){
   const [admin,setAdmin]=useState({owner:"",allowed:false});
@@ -46,13 +46,6 @@ export function AccountSettings({profileId,onOpen}:{profileId:string;onOpen:(act
     <span className="ojjuda-settings-label">{label}</span><span className="ojjuda-settings-arrow" aria-hidden="true">›</span>
   </button>;
   return <section className="ojjuda-settings account-settings" aria-label="파장 설정">
-    <section className="ojjuda-settings-group" aria-labelledby="account-profile-title">
-      <h2 className="ojjuda-settings-heading" id="account-profile-title">내 계정</h2>
-      <div className="ojjuda-settings-list">
-        {row("edit","내 프로필 수정")}
-        {row("privatePhotos","교환용 사진 관리")}
-      </div>
-    </section>
     <section className="ojjuda-settings-group" aria-labelledby="account-activity-title">
       <h2 className="ojjuda-settings-heading" id="account-activity-title">내 활동</h2>
       <div className="ojjuda-settings-list">

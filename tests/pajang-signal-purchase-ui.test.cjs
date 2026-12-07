@@ -117,8 +117,8 @@ async function fixture(t,{wallet={},purchase,mode='form',remaining}={}){
   const f={w,state,form,submit,select,purchases,alert,receipt,
     async openFeed(){
       w.document.querySelector('nav [aria-label="울림"]').click();
-      await wait(()=>w.document.querySelector('#today-slide-tab-today'));
-      w.document.querySelector('#today-slide-tab-today').click();
+      await wait(()=>w.document.querySelector('#harmony-tab-answers'));
+      w.document.querySelector('#harmony-tab-answers').click();
       await wait(()=>w.document.querySelector('#answers .sendlink'));
     },
     async reopen(){w.unmountSignals();w.mountSignals();await wait(()=>form()?.getAttribute('aria-busy')==='false');},

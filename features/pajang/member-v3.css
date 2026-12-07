@@ -586,7 +586,8 @@
 .pj3 .choice em {background:var(--pj-tint); color:var(--pj-accent-ink); border-radius:4px}
 .pj3 .resultart i {background:var(--pj-accent-strong); border:2px solid var(--pj-paper); color:#fff}
 .pj3 .resultart .avatar {border:1px solid var(--pj-line); background:var(--pj-warm)}
-.pj3 dialog.dialog .pj-portrait-open {width:min(100%,200px); margin:2px auto 10px}
+.pj3 dialog.dialog .pj-portrait-open {width:88px; margin:0 auto 8px}
+.pj3 dialog.dialog .pj-portrait-open .pj-character-preview {background:var(--pj-warm)}
 .pj3 dialog.dialog .pj-character-preview {background:var(--pj-warm); box-shadow:inset 0 0 0 1px var(--pj-line)}
 .pj3 dialog.dialog .pj-portrait-open + h2 {text-align:center; font:500 20px/1.4 var(--serif)}
 .pj3 dialog.dialog > .public-preference-summary, .pj3 dialog.dialog .public-preference-summary {border:0; padding:0}
@@ -884,7 +885,7 @@
 }
 
 /* ---------- harmony: recommendations and answers ---------- */
-.pj3 .harmony-page {min-width:0}
+.pj3 .harmony-page {min-width:0; scroll-margin-top:76px}
 .pj3 .harmony-heading {
   margin:8px 2px 20px; color:var(--pj-ink);
   font:700 27px/1.3 var(--sans); letter-spacing:-.04em;
@@ -893,8 +894,6 @@
 .pj3 .today-assessments {min-width:0; margin:10px 0 0; scroll-margin-top:80px}
 .pj3 .today-assessments > .assessment-hub {padding:16px 0 0}
 .pj3 .today-feed-col {min-width:0}
-.pj3 #feed-panel-balance #answers .sectiontitle {display:none}
-.pj3 #feed-panel-balance #answers {margin-top:2px}
 
 /* My own introduction: a quiet card with 수정·삭제 under it. */
 .pj3 #intros {margin:0; padding:0 0 20px; min-width:0}
@@ -1048,60 +1047,6 @@
 }
 .pj3 #matches .answercard .sendlink.issent {color:var(--pj-sub)}
 
-/* ---------- harmony: boards and dates ---------- */
-.pj3 .today-pager-bar {display:grid; gap:10px; margin:0 0 16px; padding:4px 0 12px; border-bottom:1px solid var(--pj-line2)}
-.pj3 .pager-tabs {
-  display:flex; align-items:stretch; gap:4px; min-width:0; padding:4px;
-  border:1px solid var(--pj-line2); border-radius:15px; background:var(--pj-card);
-  overflow-x:auto; scrollbar-width:none; scroll-padding-inline:4px;
-}
-.pj3 .pager-tabs::-webkit-scrollbar {display:none}
-.pj3 .pager-tabs button {
-  flex:1 0 auto; min-height:42px; padding:0 12px; border:0; border-radius:11px;
-  background:transparent; color:var(--pj-sub); font:550 12.5px/1.4 var(--sans);
-  letter-spacing:-.02em; white-space:nowrap;
-}
-.pj3 .pager-tabs button[aria-selected=true] {background:var(--pj-accent-ink); color:#FFFFFF; font-weight:700}
-.pj3 .pager-tabs button:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:-2px}
-.pj3 .pager-tabs button[aria-selected=true]:focus-visible {outline-color:#FFFFFF; outline-offset:-3px}
-.pj3 .pager-tabs .pager-more {
-  padding:0 8px 0 10px; color:var(--pj-faint); font:500 12px/1.4 var(--sans);
-  border-left:1px solid var(--pj-line); border-radius:0; margin-left:2px;
-}
-.pj3 .pager-tabs .pager-more:hover {color:var(--pj-accent-ink)}
-.pj3 .pager-tools {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; min-width:0}
-.pj3 .pager-steps {display:flex; flex:none; gap:2px; padding:2px; border:1px solid var(--pj-line2); border-radius:12px; background:var(--pj-card)}
-.pj3 .pager-step {flex:none; display:grid; place-items:center; width:40px; height:40px; border:0; border-radius:9px; background:transparent; color:var(--pj-accent-ink)}
-.pj3 .pager-step + .pager-step {border-left:1px solid var(--pj-line)}
-.pj3 .pager-step:disabled {opacity:.3}
-.pj3 .pager-date-picker {
-  position:relative; display:inline-flex; align-items:center; justify-content:center; gap:7px;
-  flex:0 1 auto; min-width:0; min-height:44px; max-width:100%; margin:0; padding:0 12px;
-  border:1px solid var(--pj-line2); border-radius:12px; background:var(--pj-card); color:var(--pj-sub);
-  font:550 12px/1.4 var(--sans); white-space:nowrap; cursor:pointer;
-}
-.pj3 .pager-date-picker svg {flex:none; color:var(--pj-accent-ink)}
-.pj3 .pager-date-label {min-width:0; overflow:hidden; text-overflow:ellipsis}
-.pj3 .pager-date-picker input[type=date] {
-  position:absolute; inset:0; width:100%; height:100%; min-width:0; padding:0; margin:0;
-  border:0; opacity:0; font:500 16px/1.3 var(--sans); cursor:pointer;
-}
-.pj3 .pager-date-picker input[type=date]::-webkit-calendar-picker-indicator {position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; cursor:pointer}
-.pj3 .pager-date-picker:focus-within {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
-.pj3 .pager-date-picker:has(input:focus-visible) {min-width:150px}
-.pj3 .pager-date-picker input[type=date]:focus-visible {opacity:1; padding:0 6px; border-radius:11px; background:var(--pj-card); color:var(--pj-ink); outline:0}
-.pj3 .pager-date-loading {order:3; flex:1 0 100%; color:var(--pj-sub); font:500 11px/1.4 var(--sans)}
-.pj3 .today-pager {
-  display:flex; align-items:flex-start; overflow-x:auto; overflow-y:hidden;
-  overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none;
-  -webkit-overflow-scrolling:touch;
-}
-.pj3 .today-pager::-webkit-scrollbar {display:none}
-.pj3 .today-slide {flex:0 0 100%; min-width:0; scroll-snap-align:start; scroll-snap-stop:always}
-/* The deck sits under the unchanged hero, so it may never raise a second
-   scrollbar or a nested swipe track of its own. */
-.pj3 #feed-panel-balance {min-width:0}
-.pj3 #today-deck {min-width:0}
 .pj3 .deck-empty {
   display:grid; justify-items:center; gap:6px; margin-top:10px; padding:26px 18px 22px;
   border:1px solid var(--pj-line); border-radius:18px; background:var(--pj-card); text-align:center;
@@ -1137,7 +1082,6 @@
 .pj3 #matches .answer-gender:has(input:focus-visible) {outline:2px dashed var(--pj-ink); outline-offset:-3px; border-radius:12px}
 
 @media(max-width:480px) {
-  .pj3 .pager-tabs button {padding:0 10px; font-size:12px}
   .pj3 .match-badge {font-size:11px; padding:4px 8px}
 }
 
@@ -1525,7 +1469,6 @@
 .pj3 .balance-read {background:#F3EFFE; color:#5F4A93}
 
 /* Filters retain a quiet rose mark beside the filled date tabs. */
-.pj3 .pager-step:hover:not(:disabled) {background:var(--pj-tint)}
 .pj3 .seg button.on {border-bottom-color:var(--pj-accent)}
 .pj3 #station .chips button,
 .pj3 #station .balance-sides.chips button {
@@ -1907,8 +1850,6 @@
 /* 성향검사: 영어 킥커와 큰 제목을 걷고, 검사 종류는 밑줄 탭으로 */
 .pj3 .today-assessments {margin:14px 0 0}
 /* 오늘 화면의 검사 묶음과 울림의 장 넘김 판은 종이 위에 바로 앉는다. */
-.pj3 .today-page .today-feed-col,
-.pj3 .harmony-page .today-feed-col {padding:0; border:0; border-radius:0; background:transparent}
 .pj3 .today-assessments > .assessment-hub {padding:0}
 .pj3 .assessment-hub {padding:0}
 .pj3 .assessment-eyebrow {display:none}
@@ -1955,41 +1896,6 @@
 .pj3 .assessment-find:hover {background:var(--pj-warm)}
 .pj3 .assessment-private-note {margin:0 0 12px; padding:12px 14px; border-radius:14px; font-size:12px; line-height:1.7; background:var(--pj-warm); border-color:var(--pj-line)}
 
-/* ---- 울림: 탭은 밑줄 글자, 날짜와 넘기기는 한 줄, 카드는 흰 종이 한 장 ---- */
-.pj3 .harmony-heading {margin:2px 2px 12px; font:700 20px/1.4 var(--sans); letter-spacing:-.03em}
-.pj3 .today-feed-col {padding:14px 12px 12px; border-radius:24px}
-.pj3 .feed-panel {border:0; background:transparent}
-.pj3 .today-pager-bar {gap:8px; margin:0 0 10px; padding:0; border-bottom:0}
-.pj3 .pager-tabs {
-  gap:0; padding:0; border:0; border-bottom:1px solid var(--pj-line); border-radius:0; background:transparent;
-  scroll-padding-inline:0;
-}
-.pj3 .pager-tabs button {
-  flex:0 0 auto; min-height:44px; padding:0 11px; border:0; border-bottom:2px solid transparent; border-radius:0;
-  background:transparent; color:var(--pj-sub); font:500 13px/1.4 var(--sans); letter-spacing:-.02em;
-}
-.pj3 .pager-tabs button:first-child {padding-left:2px}
-.pj3 .pager-tabs button[aria-selected=true] {
-  background:var(--pj-paper); color:var(--pj-ink); border-bottom-color:var(--pj-ink); font-weight:700;
-}
-.pj3 .pager-tabs button[aria-selected=true]:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:-2px}
-.pj3 .pager-tabs .pager-more {
-  min-height:44px; padding:0 4px 0 10px; margin-left:2px; border-left:0;
-  color:var(--pj-faint); font:500 12px/1.4 var(--sans);
-}
-.pj3 .pager-tools {padding:0; gap:10px}
-.pj3 .pager-date-picker {
-  min-height:44px; padding:0 4px; border:0; border-radius:8px; background:transparent;
-  color:var(--pj-sub); font:500 12.5px/1.4 var(--sans); gap:5px;
-}
-.pj3 .pager-date-picker svg {width:14px; height:14px; color:var(--pj-faint)}
-.pj3 .pager-steps {gap:2px; padding:0; border:0; border-radius:0; background:transparent}
-.pj3 .pager-step {width:44px; height:44px; border-radius:999px; color:var(--pj-sub)}
-.pj3 .pager-step + .pager-step {border-left:0}
-.pj3 .pager-step:hover:not(:disabled) {background:var(--pj-card); color:var(--pj-ink)}
-.pj3 .pager-date-loading {font-size:11.5px; color:var(--pj-faint)}
-/* '어울리는 사람' 장에는 날짜가 쓰이지 않으니 날짜·넘기기는 그 장에서만 숨긴다. */
-.pj3 .today-pager-bar:has(#today-slide-tab-match[aria-selected=true]) .pager-tools {display:none}
 
 /* 카드 한 장에 이름·설명·답변·행동 하나 */
 .pj3 #answers .answercard, .pj3 #matches .answercard, .pj3 #intros .answercard {
@@ -2010,7 +1916,7 @@
 .pj3 .chips button.sel {background:var(--pj-tint); border-color:var(--pj-accent); color:var(--pj-accent-ink); font-weight:700}
 .pj3 .chips button:first-child {padding-left:13px}
 /* 장 머리의 질문 되짚기는 한 장의 얇은 카드 */
-.pj3 #today-slide-today .question-recap, .pj3 .pick-question, .pj3 .deck-question {border-radius:18px; padding:14px 15px}
+.pj3 .question-recap, .pj3 .pick-question, .pj3 .deck-question {border-radius:18px; padding:14px 15px}
 .pj3 #answers .cardgrid, .pj3 #matches .cardgrid {gap:10px}
 .pj3 #answers .sendlink, .pj3 #matches .answercard .sendlink {
   width:auto; flex:none; margin-left:auto; min-height:44px; padding:0 16px;
@@ -2130,7 +2036,6 @@
   .pj3 .balance-hero .pajang-question-card {padding:20px 18px 22px}
   .pj3 .balance-hero .pajang-answer-card {padding:13px}
   .pj3 .listperson {padding:13px 13px 12px 17px}
-  .pj3 .pager-tabs button {padding:0 9px; font-size:12.5px}
 }
 
 /* ---- 검사: 성향검사만 한 페이지에 ---- */
@@ -2179,3 +2084,81 @@
   border:1px solid var(--pj-line2); border-radius:12px; background:transparent;
   color:var(--pj-sub); font:500 12.5px/1.4 var(--sans);
 }
+
+/* ---- 울림: 두 장(어울리는 사람 · 질문 답변)과 질문 고르기 ---- */
+.pj3 .harmony-heading {margin:2px 2px 10px; font:700 20px/1.4 var(--sans); letter-spacing:-.03em}
+.pj3 .harmony-seg {margin:0 2px 12px; gap:18px}
+.pj3 .harmony-seg button {padding:0; color:var(--pj-sub); font:500 14px/1.4 var(--sans); letter-spacing:-.01em}
+.pj3 .harmony-seg button[aria-selected=true] {
+  color:var(--pj-ink); border-bottom-color:var(--pj-ink); border-bottom-width:2px; font-weight:700;
+}
+.pj3 .harmony-seg button:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:-2px}
+.pj3 .harmony-panel {min-width:0}
+.pj3 .answer-bar {display:flex; align-items:center; margin:0 0 10px}
+.pj3 .question-picker {
+  display:inline-flex; align-items:center; gap:6px; max-width:100%; min-height:44px;
+  padding:0 12px; border:1px solid var(--pj-line2); border-radius:12px;
+  background:var(--pj-card); color:var(--pj-ink); font:600 13px/1.4 var(--sans); letter-spacing:-.02em;
+}
+.pj3 .question-picker svg {flex:none; color:var(--pj-faint)}
+.pj3 .question-picker .question-picker-label,
+.pj3 .question-picker .question-picker-note {white-space:nowrap}
+.pj3 .question-picker .question-picker-note {color:var(--pj-faint); font-weight:500}
+.pj3 .question-picker:hover:not(:disabled) {background:var(--pj-warm)}
+.pj3 .question-picker:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:-2px}
+.pj3 .answer-board {min-width:0}
+
+/* 질문 고르기 시트: 날짜 · 오전/오후 · 실제 질문 문장을 한 줄에 */
+.pj3 .answer-picker {display:grid; gap:16px}
+.pj3 .answer-picker-group {display:grid; gap:6px}
+.pj3 .answer-picker-day {margin:0 0 2px; color:var(--pj-faint); font:600 11.5px/1.5 var(--sans); letter-spacing:.02em}
+.pj3 .answer-option {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px;
+  width:100%; min-height:56px; padding:10px 12px; border:1px solid var(--pj-line);
+  border-radius:14px; background:var(--pj-card); text-align:left;
+}
+.pj3 .answer-option:hover {background:var(--pj-warm); border-color:var(--pj-line2)}
+.pj3 .answer-option.now {border-color:var(--pj-accent-strong); background:var(--pj-warm)}
+.pj3 .answer-option:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:-2px}
+.pj3 .answer-option-slot {
+  display:grid; place-items:center; min-width:38px; padding:3px 7px; border-radius:8px;
+  background:var(--pj-tint); color:var(--pj-accent-ink); font:600 11.5px/1.5 var(--sans);
+}
+.pj3 .answer-option-text {min-width:0}
+.pj3 .answer-option-text strong {
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  color:var(--pj-ink); font:500 13.5px/1.5 var(--sans); letter-spacing:-.02em; word-break:keep-all;
+}
+.pj3 .answer-option-text small {display:block; margin-top:3px; color:var(--pj-faint); font:500 11.5px/1.4 var(--sans)}
+.pj3 .answer-option-now {color:var(--pj-accent-ink); font:600 11.5px/1.4 var(--sans); white-space:nowrap}
+.pj3 .answer-option > svg {color:var(--pj-faint)}
+.pj3 .answer-more {display:inline-flex; align-items:center; justify-content:center; gap:4px; margin:12px 0 0}
+.pj3 .answer-date {display:grid; gap:6px; margin-top:14px; padding-top:14px; border-top:1px solid var(--pj-line)}
+.pj3 .answer-date > span {color:var(--pj-sub); font:500 12px/1.4 var(--sans)}
+.pj3 .answer-date input {
+  width:100%; min-height:44px; padding:0 12px; border:1px solid var(--pj-line2);
+  border-radius:12px; background:var(--pj-card); color:var(--pj-ink); font:500 14px/1.4 var(--sans);
+}
+.pj3 .answer-picker-loading {margin:8px 0 0; color:var(--pj-faint); font:500 12px/1.5 var(--sans)}
+
+/* ---- 내파장: 프로필 수정과 교환용 사진을 한 번 더 누르지 않고 바로 ---- */
+.pj3 .station-account .ojjuda-settings > .profile-inline {display:grid; gap:8px; min-width:0}
+.pj3 .station-account .profile-inline > h2 {
+  margin:0 2px; color:var(--pj-sub); font:600 12px/1.5 var(--sans); letter-spacing:.01em;
+}
+.pj3 .profile-inline-photos {
+  display:grid; gap:8px; min-width:0; padding:14px;
+  border:1px solid var(--pj-line); border-radius:18px; background:var(--pj-card);
+}
+.pj3 .profile-inline-photos > h2 {margin:0}
+.pj3 .profile-inline-photos .exchange-photos {display:grid; gap:4px}
+.pj3 .profile-inline-photos .exchange-photos p {margin:0; color:var(--pj-sub); font-size:12.5px; line-height:1.6}
+.pj3 .profile-inline-photos .exchange-photos ul {grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:8px 0 0}
+.pj3 .profile-inline-photos .exchange-photos li {border-radius:12px}
+.pj3 .profile-inline-photos .exchange-photos .photo-picker {
+  display:inline-flex; align-items:center; gap:5px; min-height:40px; padding:0 13px; margin-top:2px;
+  border:1px solid var(--pj-line2); border-radius:999px; background:var(--pj-warm);
+  color:var(--pj-accent-ink); font:600 12.5px/1.4 var(--sans);
+}
+.pj3 .profile-inline-photos .exchange-photos > p[role=status]:empty {display:none}
+.pj3 .profile-inline-editor .profileform {gap:16px}

@@ -603,8 +603,10 @@ async function checkNavigation(page){
   await heading('내파장').waitFor();
   await page.goBack();await heading('주파수').waitFor();
   await page.goForward();await heading('내파장').waitFor();
-  await settings.getByRole('button',{name:'내 프로필 수정',exact:true}).click();
-  const editor=page.getByRole('dialog',{name:'내 프로필 수정'});
+  // 내파장 keeps its editor in the page, so another list dialog proves the
+  // dialog entry and Back order.
+  await settings.getByRole('button',{name:'내가 남긴 답변',exact:true}).click();
+  const editor=page.getByRole('dialog',{name:'내가 남긴 답변',exact:true});
   await editor.waitFor();
   await editor.getByRole('button',{name:'닫기',exact:true}).click();
   await editor.waitFor({state:'detached'});
@@ -1297,10 +1299,9 @@ async function checkNavigation(page){
     await page.evaluate(()=>{sessionStorage.fixtureMode='member';});
     await page.goto(origin+project+'station.html?tab=profile');await settings.waitFor();
     console.log('PASS profile-only Agit button, integrated account menus, nickname/consent confirmation, safe cancellation and local logout');
-    await page.getByRole('button',{name:'내 프로필 수정'}).click();
-    const dialog=page.getByRole('dialog');await dialog.waitFor();await capture('profile-editor');
+    const dialog=accountPage.locator('.profile-inline-editor');
+    await dialog.locator('.unified-profile-editor').waitFor();await capture('profile-editor');
     assert.equal(await dialog.getByRole('link',{name:'아지트로',exact:true}).count(),0);
-    await dialog.getByRole('button',{name:'닫기'}).click();
     await page.evaluate(()=>{sessionStorage.fixtureMode='admin';});
     await page.goto(origin+project+'station.html?tab=profile');
     const adminEntry=settings.getByRole('link',{name:'파장 관리자모드',exact:true});

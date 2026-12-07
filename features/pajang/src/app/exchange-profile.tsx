@@ -185,8 +185,7 @@ export function ExchangeProfileEditor({profileId,focusTastes=false,onSaved}:{pro
     } finally {saving.current=false;if(mounted.current)setBusy(false);}
   }
   const gender=profileGender(profile?.gender);
-  return <><h2>내 프로필 수정</h2>
-    {error&&!profileReady&&<p className="error" role="alert">{error} <button className="quiet" onClick={()=>setRetry(n=>n+1)}>다시 시도</button></p>}
+  return <>{error&&!profileReady&&<p className="error" role="alert">{error} <button className="quiet" onClick={()=>setRetry(n=>n+1)}>다시 시도</button></p>}
     {!profileReady&&!error&&<p className="sub" role="status">회원정보와 취향을 확인하고 있어요.</p>}
     {profileReady&&profile&&<form className="profileform exchange-editor unified-profile-editor" onSubmit={save} onInvalidCapture={event=>{
       event.preventDefault();

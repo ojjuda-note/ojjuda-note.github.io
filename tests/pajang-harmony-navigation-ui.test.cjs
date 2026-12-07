@@ -45,16 +45,17 @@ test('검사 opens one page that holds only the assessment hub',async t=>{
   assert.equal(f.w.document.querySelector('.harmony-page'),null,'untouched destinations stay unmounted');
 });
 
-for(const [hash,slide] of [['#harmony','match'],['#answers','today']]){
-  test(`${hash} opens its harmony page directly and survives a fresh app mount`,async t=>{
+for(const [hash,view] of [['#harmony','people'],['#answers','answers']]){
+  test(`${hash} opens its harmony tab directly and survives a fresh app mount`,async t=>{
     const f=await fixture(t,{hash});
-    await wait(()=>f.w.document.getElementById('today-slide-tab-'+slide)?.getAttribute('aria-selected')==='true');
+    await wait(()=>f.w.document.getElementById('harmony-tab-'+view)?.getAttribute('aria-selected')==='true');
     assert.equal(current(f),'울림');
     assert.equal(f.w.document.querySelector('.harmony-page').hidden,false);
+    assert.equal(f.w.document.querySelector('#harmony-panel-'+view).hidden,false);
     assert.equal(f.w.document.querySelector('.harmony-page .balance-hero'),null);
     const href=f.w.location.href,length=f.w.history.length;
     f.w.unmountStationApp();f.w.mountStationApp();
-    await wait(()=>current(f)==='울림'&&f.w.document.getElementById('today-slide-tab-'+slide)?.getAttribute('aria-selected')==='true');
+    await wait(()=>current(f)==='울림'&&f.w.document.getElementById('harmony-tab-'+view)?.getAttribute('aria-selected')==='true');
     assert.equal(f.w.location.href,href);assert.equal(f.w.history.length,length,'reloading does not add a phantom page');
   });
 }
@@ -94,7 +95,7 @@ test('hash aliases keep direct links to each destination usable',async t=>{
   }
 });
 
-test('question draft, unfinished assessment and selected past day survive menu and history navigation',async t=>{
+test('question draft, unfinished assessment and selected past question survive menu and history navigation',async t=>{
   const f=await fixture(t,{question:{id:7,kind:'question',q:['오늘의 질문'],answers:[]}});
   const w=f.w,doc=w.document;
   await wait(()=>doc.querySelector('#today-answer-body'));
@@ -113,9 +114,15 @@ test('question draft, unfinished assessment and selected past day survive menu a
   await wait(()=>doc.querySelector('.assessment-progress span').textContent.startsWith('2 /'));
   const secondQuestion=doc.querySelector('#assessment-question-title').textContent;
   await go(f,'울림');
-  await wait(()=>doc.getElementById('today-slide-tab-2026-11-29'));
-  doc.getElementById('today-slide-tab-2026-11-29').click();
-  await wait(()=>doc.querySelector('#today-slide-2026-11-29 .answercard'));
+  await wait(()=>f.picker());
+  f.tabs()[1].click();
+  await wait(()=>f.tabs()[1].getAttribute('aria-selected')==='true');
+  f.picker().click();
+  await wait(()=>doc.querySelector('.answer-picker'));
+  await wait(()=>doc.querySelector('[data-day="2026-11-29"]'));
+  doc.querySelector('[data-day="2026-11-29"]').click();
+  await wait(()=>doc.querySelector('.answer-board .answercard'));
+  await wait(()=>!doc.querySelector('dialog[open]'));
   await go(f,'오늘');
   assert.equal(doc.querySelector('#today-answer-body'),draft,'the editor is kept mounted');
   assert.equal(draft.value,'아직 보내지 않은 오늘의 초안');
@@ -123,7 +130,8 @@ test('question draft, unfinished assessment and selected past day survive menu a
   assert.equal(doc.querySelector('.assessments-page').hidden,true);
   assert.equal(doc.querySelector('.harmony-page').hidden,true);
   w.history.back();await wait(()=>current(f)==='울림');
-  assert.equal(doc.getElementById('today-slide-tab-2026-11-29').getAttribute('aria-selected'),'true');
+  assert.equal(f.tabs()[1].getAttribute('aria-selected'),'true');
+  assert.match(doc.querySelector('.answer-board .feed-question b').textContent,/지난 밸런스/);
   w.history.forward();await wait(()=>current(f)==='오늘');
   await go(f,'검사');
   button(doc.querySelector('.assessment-questionnaire'),'이전').click();

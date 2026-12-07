@@ -109,7 +109,7 @@ const readBoxes = () => {
     question:box('.balance-hero .letter-copy'),
     menu:box('.balance-hero .today-actions'),
     assessments:box('.today-page .today-feed-col'),
-    answers:box('.harmony-page .today-feed-col'),
+    answers:box('.harmony-page .answer-board'),
     card:box('#answers .marginless, #answers .answercard'),
     client:document.documentElement.clientWidth,
     scroll:document.documentElement.scrollWidth,
@@ -193,9 +193,9 @@ async function run(){
     await page.locator('.balance-choice').first().click();
     await page.locator('.balance-results').waitFor();
     await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'울림',exact:true}).click();
-    await page.locator('#today-slide-tab-today').click();
+    await page.getByRole('tab',{name:'질문 답변',exact:true}).click();
     await page.locator('.harmony-page #answers .cardgrid').waitFor();
-    assert.equal(await page.locator('.harmony-page .today-feed-col #today-deck').count(),1);
+    assert.equal(await page.locator('.harmony-page .answer-board').count(),1,'질문 답변 holds one board');
     assert.equal(await page.getByRole('heading',{name:'울림',exact:true}).count(),1);
     await page.waitForTimeout(500);
 
@@ -249,13 +249,13 @@ async function run(){
       const plain=await page.evaluate(async name=>{
         const root=document.documentElement;root.dataset.worldTheme=name;delete root.dataset.worldWeather;
         await new Promise(done=>requestAnimationFrame(done));
-        return getComputedStyle(document.querySelector('.harmony-page .today-feed-col')).backgroundColor;
+        return getComputedStyle(document.querySelector('.harmony-page .answer-board')).backgroundColor;
       },season);
       for(const weather of ['rain','snow']){
         const wet=await page.evaluate(async ([name,kind])=>{
           const root=document.documentElement;root.dataset.worldTheme=name;root.dataset.worldWeather=kind;
           await new Promise(done=>requestAnimationFrame(done));
-          return getComputedStyle(document.querySelector('.harmony-page .today-feed-col')).backgroundColor;
+          return getComputedStyle(document.querySelector('.harmony-page .answer-board')).backgroundColor;
         },[season,weather]);
         assert.notEqual(wet,plain,weather+' repaints the answers box in '+season);
       }
@@ -266,18 +266,17 @@ async function run(){
 
     // ----- the box never ends in an empty page under a shorter board -----
     await page.evaluate(()=>{const root=document.documentElement;root.dataset.worldTheme='classic';delete root.dataset.worldWeather;});
-    for(const tab of ['match','today']){
-      await page.locator('#today-slide-tab-'+tab).click();
+    for(const tab of ['어울리는 사람','질문 답변']){
+      await page.getByRole('tab',{name:tab,exact:true}).click();
       await page.waitForTimeout(650);
-      const fit=await page.evaluate(name=>{
-        const deck=document.getElementById('today-deck');
-        const slide=document.getElementById('today-slide-'+name);
-        const box=document.querySelector('.harmony-page .today-feed-col').getBoundingClientRect();
-        return {deck:Math.round(deck.getBoundingClientRect().height),slide:Math.round(slide.getBoundingClientRect().height),
-          box:Math.round(box.height),gap:Math.round(box.bottom-deck.getBoundingClientRect().bottom)};
+      const fit=await page.evaluate(label=>{
+        const board=document.querySelector('.harmony-panel:not([hidden]) .answer-board, .harmony-panel:not([hidden]) #matches');
+        const panel=document.querySelector('.harmony-panel:not([hidden])').getBoundingClientRect();
+        return {label,boards:document.querySelectorAll('.harmony-panel:not([hidden]) .answer-board, .harmony-panel:not([hidden]) #matches').length,
+          height:board?Math.round(board.getBoundingClientRect().height):0,panel:Math.round(panel.height)};
       },tab);
-      assert.ok(Math.abs(fit.deck-fit.slide)<=2,'the deck takes the height of the '+tab+' board: '+JSON.stringify(fit));
-      assert.ok(fit.gap>=0&&fit.gap<=34,'the answers box closes right under the '+tab+' board: '+JSON.stringify(fit));
+      assert.equal(fit.boards,1,'only the chosen board is on screen: '+JSON.stringify(fit));
+      assert.ok(fit.height>0,'the '+tab+' board paints its content: '+JSON.stringify(fit));
     }
 
     // ----- 750px and 1280px keep the same three blocks -----

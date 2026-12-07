@@ -194,9 +194,9 @@ async function assertNoOverflow(page,label) {
 async function openProfile(page,{ready=true}={}) {
   await page.waitForFunction(()=>!history.state?.pajangNavigation?.modal);
   await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'내파장',exact:true}).click();
-  await page.getByRole('button',{name:'내 프로필 수정',exact:true}).click();
-  const dialog=page.getByRole('dialog',{name:'내 프로필 수정',exact:true});
-  await dialog.waitFor();
+  // 내파장 opens its editor in place: no dialog, no second tap.
+  const dialog=page.locator('.profile-inline-editor');
+  await dialog.locator('.unified-profile-editor').waitFor();
   const save=dialog.getByRole('button',{name:'프로필 저장',exact:true});
   if(ready){
     await save.waitFor();
@@ -206,8 +206,10 @@ async function openProfile(page,{ready=true}={}) {
 }
 
 async function closeProfile(page,dialog) {
-  await dialog.getByRole('button',{name:'닫기',exact:true}).click();
-  await dialog.waitFor({state:'hidden'});
+  if(await dialog.getByRole('button',{name:'닫기',exact:true}).count()){
+    await dialog.getByRole('button',{name:'닫기',exact:true}).click();
+    await dialog.waitFor({state:'hidden'});
+  }
   await page.waitForFunction(()=>!history.state?.pajangNavigation?.modal);
 }
 
@@ -496,7 +498,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
         return text.left+text.width/2;
       });
       assert.ok(Math.abs(textCenter-(circle.x+circle.width/2))<=1,'nickname text is centered beneath the circle');
-      assert.ok(Math.abs(circle.width-Math.min(name.width,200))<=1,'public profile portraits fit a 200px circle');
+      assert.ok(Math.abs(circle.width-88)<=1,'public profile portraits stay compact at 88px');
       assert.ok(Math.abs(circle.width-circle.height)<=1,'the portrait remains circular at both screen widths');
       assert.ok(Math.abs(art.height-circle.height*.86)<=1,'the body scales with the circle');
       assert.ok(Math.abs(circle.x+circle.width/2-(name.x+name.width/2))<=1,'the circle is centered across the dialog content');
@@ -529,7 +531,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
     await checkDetail(ownViewer.locator('.pj-character-figure.full'),101,'full');
     await ownViewer.getByRole('button',{name:'닫기',exact:true}).click();
     const settings=page.locator('.station-account');
-    const onlyButton=()=>settings.getByRole('button',{name:'내 프로필 수정',exact:true});
+    const onlyButton=()=>page.locator('.profile-inline-editor .unified-profile-editor');
     assert.equal(await settings.getByRole('button',{name:'공개 프로필 수정'}).count(),0);
     assert.equal(await settings.getByRole('button',{name:'교환용 프로필·취향 수정'}).count(),0);
     assert.equal(await form.dialog.locator('.unified-public-profile').count(),1);
@@ -544,7 +546,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
       const box=await form.dialog.boundingBox();
       assert.ok(box&&box.x>=-1&&box.x+box.width<=width+1,'unified profile editor fits '+width);
       const stage=await form.dialog.locator('.pj-avatar-stage').boundingBox();
-      assert.ok(Math.abs(stage.height-844*.24)<=1,'the profile editor uses its original 24svh preview');
+      assert.ok(stage.height>=100&&stage.height<=132,'the character preview keeps a compact strip');
       const actions=await form.dialog.locator('.pj-avatar-actions').boundingBox();
       assert.ok(actions.y>=box.y&&actions.y+actions.height<=box.y+box.height,'both picker buttons fit below the preview');
       await form.dialog.screenshot({path:path.join(artifacts,'unified-profile-'+width+'.png'),animations:'disabled'});
@@ -626,7 +628,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
     assert.deepEqual(await page.evaluate(()=>window.preferenceFixture.record().preferences.relationship_intents),['conversation','friendship']);
     assert.equal(await settings.getByRole('region',{name:'공개 프로필',exact:true}).count(),0,
       'settings does not add an extra profile summary card');
-    assert.equal(await onlyButton().count(),1,'settings has exactly one profile editor link');
+    assert.equal(await onlyButton().count(),1,'내파장 holds exactly one profile editor');
     await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'울림',exact:true}).click();
     assert.match(await ownPortrait.getAttribute('aria-label'),/나무/,'a stale feed row cannot reveal the hidden outfit');
     assert.equal(await ownPortrait.getAttribute('data-gender-tone'),null);

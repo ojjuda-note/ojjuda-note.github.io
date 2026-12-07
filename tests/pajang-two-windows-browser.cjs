@@ -169,11 +169,16 @@ async function run(){
     await page.screenshot({path:path.join(downloads,'pajang-ampm-feed-390.png'),animations:'disabled'});
 
     // 4. The deck lists today's two windows.
-    await page.goto(address+'?window=question');
-    await page.locator('.today-pager-bar .pager-tabs button[role="tab"]').first().waitFor();
-    const tabs=await page.locator('.today-pager-bar .pager-tabs button[role="tab"]').allTextContents();
-    assert.deepEqual(tabs.slice(0,3),['활동 회원(궁합순)','오늘 오후','오늘 오전'],'both of today\'s windows are pages: '+tabs.join(','));
-    await page.locator('.today-pager-bar .pager-tabs button[role="tab"]').nth(2).click();
+    await page.goto(address+'?window=question#answers');
+    await page.locator('.harmony-seg [role="tab"]').first().waitFor();
+    const tabs=await page.locator('.harmony-seg [role="tab"]').allTextContents();
+    assert.deepEqual(tabs,['어울리는 사람','질문 답변'],'울림 is two pages: '+tabs.join(','));
+    // Both of today’s windows are one tap away in the question picker.
+    await page.locator('.question-picker').click();
+    await page.locator('.answer-picker').waitFor();
+    const windows=await page.locator('.answer-picker-group').first().locator('.answer-option-slot').allTextContents();
+    assert.deepEqual(windows,['오후','오전'],'both of today’s windows are listed: '+windows.join(','));
+    await page.locator('.answer-picker [data-slot="am"]').click();
     await page.waitForTimeout(120);
     await page.screenshot({path:path.join(downloads,'pajang-ampm-deck-390.png'),animations:'disabled'});
     await noOverflow(page,'deck at 390px');

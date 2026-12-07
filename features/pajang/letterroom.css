@@ -390,7 +390,7 @@ footer,.footerbrand {color:var(--ink-2)}
 
 /* The profile displays one finished avatar. Pose variants share each catalog card. */
 .pj-avatar{--avatar-line:#ccdce3;--avatar-ink:#304c5e;min-width:0;margin:0 0 14px;color:var(--avatar-ink)}
-.pj-avatar-stage{grid-template-columns:minmax(0,1fr);container-type:size;position:relative;isolation:isolate;display:grid;place-items:center;height:clamp(156px,24svh,215px);overflow:hidden;border-radius:14px;background:#f4f7f8}
+.pj-avatar-stage{grid-template-columns:minmax(0,1fr);container-type:size;position:relative;isolation:isolate;display:grid;place-items:center;height:clamp(100px,13svh,132px);overflow:hidden;border-radius:14px;background:#f4f7f8}
 .pj-avatar-backdrop{position:absolute;z-index:-1;inset:-16px;background-position:center;background-size:cover;filter:blur(7px)}
 .pj-character-figure{display:block;aspect-ratio:312/492;background-size:400% 200%;background-repeat:no-repeat;flex:none}
 .pj-avatar-stage>.pj-character-figure{height:min(95cqh,calc(98cqw / var(--pj-ratio)));align-self:end}
@@ -412,7 +412,7 @@ footer,.footerbrand {color:var(--ink-2)}
 .account-heading h1:has(.pj-character-portrait){display:flex;align-items:center;gap:10px}
 .pj-character-preview{box-sizing:border-box;display:grid;place-items:center;width:100%;aspect-ratio:1;margin-inline:auto;overflow:hidden;border-radius:50%;background:var(--surface-2,#f2eeeb);box-shadow:inset 0 0 0 1px var(--line,#d7dfe0)}
 .pj-character-preview[data-gender-tone]{box-shadow:inset 0 0 0 3px var(--pajang-gender-tone)}
-.pj-portrait-open{width:min(100%,200px);margin-inline:auto}
+.pj-portrait-open{width:88px;margin-inline:auto}
 .pj-character-preview-art{display:block;height:86%;background-repeat:no-repeat}
 .dialog .pj-portrait-open + h2{padding-right:0;text-align:center}
 .pj-character-portrait{background-color:var(--surface-2,#f2eeeb);background-repeat:no-repeat}

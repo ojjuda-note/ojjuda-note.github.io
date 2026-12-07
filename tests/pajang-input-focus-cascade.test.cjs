@@ -15,7 +15,8 @@ const dom=new JSDOM(read('features/pajang/station.html'),{url:'https://pajang.te
 const doc=dom.window.document;doc.body.classList.add('pj3');
 const station=doc.querySelector('#station');station.hidden=false;
 station.innerHTML=`<div class="station-layout"><main class="station-content wrap">
-  <div class="pager-tabs"><button aria-selected="true">오늘</button><button aria-selected="false">어제</button></div>
+  <div class="seg harmony-seg" role="tablist"><button type="button" role="tab" aria-selected="true" class="on">어울리는 사람</button><button type="button" role="tab" aria-selected="false">질문 답변</button></div>
+  <div class="answer-bar"><button type="button" class="question-picker" aria-haspopup="dialog">오늘 오후 질문 고르기</button></div>
   <section class="balance-hero"><div class="letter-copy"><div class="pajang-answer-card">
     <div class="pajang-written"><textarea id="today-answer-body"></textarea></div>
     <form class="balance-reason"><textarea id="balance-reason"></textarea></form>
@@ -116,10 +117,16 @@ function visibleRing(node,width){
 }
 
 for(const width of [320,360,430]){
-  test('selected date tab has visible keyboard focus at '+width+'px',()=>{
-    const tab=doc.querySelector('.pager-tabs [aria-selected=true]');tab.focus();
-    assert.equal(doc.activeElement,tab);visibleRing(tab,width);
-    assert.ok(parseFloat(value(tab,'outline-offset',width))<0,'the focus ring stays inside the scroll track');
+  test('selected harmony tab has a keyboard focus ring at '+width+'px',()=>{
+    const tab=doc.querySelector('.harmony-seg [aria-selected=true]');tab.focus();
+    assert.equal(doc.activeElement,tab);
+    assert.ok(parseFloat(value(tab,'outline-width',width))>=2,'keyboard focus has a substantial outline');
+    assert.notEqual(value(tab,'outline-style',width),'none');
+    assert.ok(parseFloat(value(tab,'outline-offset',width))<0,'the focus ring stays inside the tab row');
+  });
+  test('the question picker has visible keyboard focus at '+width+'px',()=>{
+    const button=doc.querySelector('.question-picker');button.focus();
+    assert.equal(doc.activeElement,button);visibleRing(button,width);
   });
   test('question and reason editors keep the mobile input size and keyboard focus at '+width+'px',()=>{
     for(const id of ['today-answer-body','balance-reason','past-balance-reason']){

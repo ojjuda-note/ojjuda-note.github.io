@@ -112,8 +112,9 @@ async function fixture(t,{day='2026-11-30',remaining=2,feed,error}={}){
   const mineCards=()=>[...w.document.querySelectorAll('#answers .mycard')];
   const openFeed=async()=>{
     [...w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='울림').click();
-    await wait(()=>w.document.getElementById('today-slide-tab-today'));
-    w.document.getElementById('today-slide-tab-today').click();
+    await wait(()=>w.document.getElementById('harmony-tab-answers'));
+    w.document.getElementById('harmony-tab-answers').click();
+    await wait(()=>w.document.querySelector('#harmony-panel-answers')?.hidden===false);
     await wait(()=>w.document.querySelector('#answers'));
   };
   const chosen=async index=>{
