@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-08",
   "events": [
     {
       "id": "gongju-gunbam-2026",
@@ -25072,7 +25072,7 @@
       "region": "전북",
       "city": "진안군",
       "venue": "마이산 북부 마이농촌테마공원",
-      "address": "",
+      "address": "전북특별자치도 진안군 진안읍 단양리 778",
       "lat": null,
       "lng": null,
       "geoApprox": false,
@@ -25082,10 +25082,11 @@
       "priceNote": "무료(개별 체험 조건은 주최 측 확인)",
       "sourceUrl": "https://www.jinan.go.kr/board/view.jinan?boardId=BBS_0000026&dataSid=217596&paging=ok&startPage=1",
       "sourceName": "진안군청 관광과",
-      "sourceCheckedAt": "2026-11-29",
+      "sourceCheckedAt": "2026-12-08",
       "status": "scheduled",
       "verificationSources": [
-        "https://www.jbct.or.kr/portal/site/menu/MENU_000000000000376?id=4224&region=jinan"
+        "https://www.jbct.or.kr/portal/site/menu/MENU_000000000000376?id=4224&region=jinan",
+        "https://www.jbct.or.kr/portal/site/menu/MENU_000000000000376?id=4224&page=6"
       ],
       "tags": [
         "겨울",
@@ -27334,6 +27335,193 @@
         "동계스포츠",
         "스키",
         "국제대회"
+      ]
+    },
+    {
+      "id": "daegu-gugak223-yearend-20261210",
+      "title": "대구시립국악단 제223회 정기연주회 〈노을의 향〉",
+      "category": "local",
+      "section": "performance",
+      "start": "2026-12-10",
+      "end": "2026-12-10",
+      "region": "대구",
+      "city": "달서구",
+      "venue": "대구문화예술회관 팔공홀",
+      "address": "대구광역시 달서구 공원순환로 201",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "대구시립국악단 송년 정기연주회입니다.",
+      "scheduleNote": "19:30 / 약 90분",
+      "priceNote": "전석 10,000원",
+      "sourceUrl": "https://www.mcst.go.kr/site/s_culture/culture/cultureView.jsp?pSeq=78295",
+      "sourceName": "문화체육관광부",
+      "sourceCheckedAt": "2026-12-08",
+      "status": "scheduled",
+      "tags": [
+        "국악",
+        "송년",
+        "음악회"
+      ],
+      "accessNote": "만 7세 이상 관람",
+      "verificationSources": [
+        "https://www.culture.go.kr/portal/cltInfo/oneCltInfo/oneCltInfoView.do?menuNo=200010&pblprfrSn=407946",
+        "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=89035"
+      ]
+    },
+    {
+      "id": "daegu-youth-choir134-20261212",
+      "title": "대구시립소년소녀합창단 제134회 정기연주회 〈Happy Ending〉",
+      "category": "local",
+      "section": "performance",
+      "start": "2026-12-12",
+      "end": "2026-12-12",
+      "region": "대구",
+      "city": "달서구",
+      "venue": "대구문화예술회관 팔공홀",
+      "address": "대구광역시 달서구 공원순환로 201",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "대구시립소년소녀합창단의 정기 합창 공연입니다.",
+      "scheduleNote": "17:00",
+      "priceNote": "전석 5,000원",
+      "sourceUrl": "https://www.mcst.go.kr/site/s_culture/culture/cultureView.jsp?pSeq=78303",
+      "sourceName": "문화체육관광부",
+      "sourceCheckedAt": "2026-12-08",
+      "status": "scheduled",
+      "tags": [
+        "합창",
+        "음악회"
+      ],
+      "verificationSources": [
+        "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=89035"
+      ]
+    },
+    {
+      "id": "daegu-dsac-rock-yearend-20261212",
+      "title": "2026 송년 콘서트 〈국카스텐×더베인〉",
+      "category": "local",
+      "section": "performance",
+      "start": "2026-12-12",
+      "end": "2026-12-12",
+      "region": "대구",
+      "city": "달서구",
+      "venue": "달서아트센터 청룡홀",
+      "address": "대구광역시 달서구 문화회관길 160",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "국카스텐과 더베인이 출연하는 달서아트센터 기획 록 콘서트입니다.",
+      "scheduleNote": "17:00",
+      "priceNote": "R석 80,000원 / S석 60,000원",
+      "sourceUrl": "https://www.dsac.or.kr/main/site/ticket/page1_1.do?prepage=%2Fmain%2Fsite%2Fticket%2Fpage1_1.do&proc_type=view&tidx=3362&v_archive=",
+      "sourceName": "달서아트센터",
+      "sourceCheckedAt": "2026-12-08",
+      "status": "scheduled",
+      "tags": [
+        "록",
+        "콘서트",
+        "송년"
+      ],
+      "accessNote": "초등학생 이상 관람",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=e1671dac-4908-44ef-b572-1cc9f005d1a5"
+      ]
+    },
+    {
+      "id": "daegu-dsac-playlist-winter-20261219",
+      "title": "Playlist : Untitled, 겨울",
+      "category": "local",
+      "section": "performance",
+      "start": "2026-12-19",
+      "end": "2026-12-19",
+      "region": "대구",
+      "city": "달서구",
+      "venue": "달서아트센터 청룡홀",
+      "address": "대구광역시 달서구 문화회관길 160",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "달서아트센터 사계절 기획공연의 겨울 회차입니다.",
+      "scheduleNote": "14:00 / 17:00",
+      "priceNote": "전석 30,000원",
+      "sourceUrl": "https://www.dsac.or.kr/main/site/ticket/page1_1.do?proc_type=view&tidx=3396",
+      "sourceName": "달서아트센터",
+      "sourceCheckedAt": "2026-12-08",
+      "status": "scheduled",
+      "tags": [
+        "공연",
+        "겨울"
+      ],
+      "accessNote": "중학생 이상 관람",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=e1671dac-4908-44ef-b572-1cc9f005d1a5"
+      ]
+    },
+    {
+      "id": "daegu-dsac-fragmented-narrative-2026",
+      "title": "파편화된 서사",
+      "category": "expo",
+      "section": "performance",
+      "start": "2026-12-01",
+      "end": "2026-12-23",
+      "region": "대구",
+      "city": "달서구",
+      "venue": "달서아트센터 달서갤러리",
+      "address": "대구광역시 달서구 문화회관길 160",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "달서문화재단 달서아트센터 기획 전시입니다.",
+      "scheduleNote": "10:00~18:00 / 일요일·공휴일 휴관",
+      "priceNote": "무료",
+      "sourceUrl": "https://www.dsac.or.kr/main/site/ticket/page2_1.do?proc_type=view&tidx=3389",
+      "sourceName": "달서아트센터",
+      "sourceCheckedAt": "2026-12-08",
+      "status": "scheduled",
+      "tags": [
+        "전시",
+        "미술",
+        "무료"
+      ],
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=e1671dac-4908-44ef-b572-1cc9f005d1a5"
+      ]
+    },
+    {
+      "id": "cheonan-dance-generations-20261212",
+      "title": "천안, 춤으로 물들다: 세대를 잇고, 시간을 피우다",
+      "category": "local",
+      "section": "performance",
+      "start": "2026-12-12",
+      "end": "2026-12-12",
+      "region": "충남",
+      "city": "천안시",
+      "venue": "천안예술의전당 대공연장",
+      "address": "",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "천안예술의전당에서 열리는 무용 공연입니다.",
+      "scheduleNote": "17:00",
+      "priceNote": "사전예약 20,000원",
+      "sourceUrl": "https://www.mcst.go.kr/site/s_culture/culture/cultureView.jsp?pSeq=79039",
+      "sourceName": "문화체육관광부",
+      "sourceCheckedAt": "2026-12-08",
+      "status": "scheduled",
+      "tags": [
+        "무용",
+        "공연"
+      ],
+      "verificationSources": [
+        "https://cnc.cacf.or.kr/main/html/sub02/0202.html"
       ]
     }
   ]
