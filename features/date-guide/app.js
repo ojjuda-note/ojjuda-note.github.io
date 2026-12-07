@@ -342,7 +342,15 @@
     $('outing-list-panel').scrollIntoView?.({block:'start'});
     $('outing-list-panel').focus({preventScroll:true});
   }
+  const CATALOG_REFRESH_MS = 5 * 60 * 1000;
+  let catalogCheckedAt = 0, catalogLoading = false, catalogSignature = '';
+  function refreshCatalog() {
+    if (!document.hidden && !catalogLoading && !$('detail').open &&
+        Date.now() - catalogCheckedAt >= CATALOG_REFRESH_MS) void load();
+  }
   async function load() {
+    if (catalogLoading) return;
+    catalogLoading = true;
     const token = ++requestId, controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(),20000);
     if (!state.loaded) $('result-count').textContent = '장소를 찾고 있어요';
@@ -356,7 +364,15 @@
         return response.json();
       }));
       if (token !== requestId) return;
-      const catalog = M.normalizeCatalog(...values); state.places = catalog.places; state.loaded = true;
+      const catalog = M.normalizeCatalog(...values);
+      const signature = JSON.stringify(catalog);
+      catalogCheckedAt = Date.now();
+      if (state.loaded && signature === catalogSignature) {
+        $('results').setAttribute('aria-busy','false');
+        return;
+      }
+      catalogSignature = signature;
+      state.places = catalog.places; state.loaded = true;
       const regions = new Set(state.places.map(place => place.region));
       $('freshness').textContent = regions.size + '개 지역 · ' + state.places.length + '곳' + (catalog.lastUpdated ? ' · 최근 확인 ' + catalog.lastUpdated.replaceAll('-','.') : '');
       render();
@@ -373,7 +389,7 @@
       $('load-error-text').textContent = '장소 정보를 불러오지 못했어요. 연결을 확인하고 다시 눌러 주세요.';
       $('load-error').hidden = false; $('results').setAttribute('aria-busy','false');
       if (!state.loaded) { $('results').innerHTML = ''; $('result-count').textContent = '잠시 후 다시 찾아주세요'; $('freshness').textContent = '공식 안내로 확인한 데이트 장소'; }
-    } finally { clearTimeout(timeout); if (token === requestId) $('retry').disabled = false; }
+    } finally { clearTimeout(timeout); catalogLoading = false; if (token === requestId) $('retry').disabled = false; }
   }
   function field(label, value) { return value ? '<dt>' + label + '</dt><dd>' + escape(value) + '</dd>' : ''; }
   function openDetail(id, opener, method = 'pushState') {
@@ -581,11 +597,14 @@
     try { const value = JSON.parse(event.newValue || '[]'); if (Array.isArray(value)) { saved = new Set(value.filter(id => typeof id === 'string' && id.length <= 120).slice(0,500)); render(); if (state.selected) { const label = $('detail-save-label'), button = $('detail-content').querySelector('[data-save]'), place = state.places.find(p => p.id === state.selected); if (label) label.textContent = saved.has(state.selected) ? '저장했어요' : '저장하기'; if (button && place) { button.setAttribute('aria-pressed',String(saved.has(state.selected))); button.setAttribute('aria-label',place.name + (saved.has(state.selected) ? ' 저장 해제' : ' 저장')); } } } } catch (_) {}
   });
   document.addEventListener('visibilitychange',() => {
+    if (!document.hidden) refreshCatalog();
     if (document.hidden && locationController) { cancelLocation(); setLocationFeedback('위치 확인이 멈췄어요. 다시 찾기를 눌러 주세요.',true); }
     else if (state.position && !Geo?.isRecent(state.position)) clearPosition('위치를 다시 확인하거나 지역을 선택해 주세요.');
   });
   window.addEventListener('pagehide',() => { cancelLocation(); forgetPosition(); });
-  window.addEventListener('pageshow',event => { if (event.persisted) { syncControls(); render(); if (state.preferredSort === 'distance') void locateUser({intent:'passive'}); } });
+  window.addEventListener('pageshow',event => { if (event.persisted) { syncControls(); render(); refreshCatalog(); if (state.preferredSort === 'distance') void locateUser({intent:'passive'}); } });
+  window.setInterval(refreshCatalog,CATALOG_REFRESH_MS);
+  $('detail').addEventListener('close',refreshCatalog);
   let resumeSharedLocation=false;
   window.OjjudaOutingPosition?.subscribe((point,reason)=>{
     if(reason==='account')cancelLocation();
