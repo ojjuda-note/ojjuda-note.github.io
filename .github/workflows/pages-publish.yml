@@ -78,7 +78,6 @@ jobs:
             "$GITHUB_WORKSPACE/" "$site/"
           node scripts/sync-section-versions.mjs "$site"
           node scripts/build-short-links.mjs "$site"
-          node scripts/build-certified-restaurant-catalog.cjs --output "$site/games/certified-restaurants/planner-catalog.json" --directory-output "$site/games/certified-restaurants/directory-catalog.json"
           touch "$site/.nojekyll"
           for required in CNAME index.html world.html park/index.html note/index.html sw.js config.js version.json note/vendor/mediabunny-1.66.2.mjs note/vendor/mediabunny-aac-encoder-1.66.2.mjs note/vendor/tus-js-client-4.3.1.mjs; do
             if [[ ! -s "$site/$required" ]]; then
@@ -93,6 +92,28 @@ jobs:
           echo 'Public site size and file count:'
           du -sh "$site"
           find "$site" -type f | wc -l
+      # Reuse only the generated catalogs, never the staged HTML or complete site.
+      # Every catalog input change invalidates the exact key; no fallback to stale data.
+      - name: Restore generated restaurant catalogs
+        id: restaurant-catalogs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/ojjuda-public/games/certified-restaurants/planner-catalog.json
+            ${{ runner.temp }}/ojjuda-public/games/certified-restaurants/directory-catalog.json
+          key: restaurant-catalogs-v1-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('games/certified-restaurants/app.js', 'games/certified-restaurants/*.json', 'features/doori/*.js', 'features/date-guide/*.js', 'scripts/build-certified-restaurant-catalog.cjs') }}
+      - name: Build fresh restaurant catalogs when inputs change
+        shell: bash
+        env:
+          CATALOG_CACHE_HIT: ${{ steps.restaurant-catalogs.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          directory="$RUNNER_TEMP/ojjuda-public/games/certified-restaurants"
+          if [[ "$CATALOG_CACHE_HIT" != 'true' || ! -s "$directory/planner-catalog.json" || ! -s "$directory/directory-catalog.json" ]]; then
+            node scripts/build-certified-restaurant-catalog.cjs --output "$directory/planner-catalog.json" --directory-output "$directory/directory-catalog.json"
+          else
+            echo 'Reusing exact-input restaurant catalogs'
+          fi
       - name: Build the read-only Pajang administrator character gallery
         run: |
           npm --prefix features/pajang ci --ignore-scripts --no-audit --no-fund
@@ -179,8 +200,11 @@ jobs:
         run: |
           set -euo pipefail
           if ! command -v magick >/dev/null && ! command -v convert >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends imagemagick
+            # Hosted runners usually have current package indexes. Refresh only if needed.
+            if ! sudo apt-get install -y --no-install-recommends imagemagick; then
+              sudo apt-get update -qq
+              sudo apt-get install -y --no-install-recommends imagemagick
+            fi
           fi
           node --test tests/app-icon-calendar.test.mjs tests/seasonal-app-icons-build.test.mjs
           node ops/build-seasonal-app-icons.mjs "$RUNNER_TEMP/ojjuda-public"
@@ -236,6 +260,8 @@ jobs:
           name: github-pages
           path: ${{ runner.temp }}/artifact.tar
           retention-days: 1
+          # Large media assets are already compressed; favor faster artifact packaging.
+          compression-level: 1
           if-no-files-found: error
 
   deploy:
