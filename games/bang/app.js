@@ -9,6 +9,8 @@ import {CHARACTER_GUIDES} from './character-guides.js?v=20261030-bang-characters
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function progressStorage(){return globalThis.window?.parent?.OjjudaGuestAccess?.progressStorage?.() ?? localStorage;}
 const SAVE='ojjuda-bang-practice-v1';
 let soloLobby=true,currentHint=null,currentHintContext=null,hintBusy=false;
 const hintPurchase=createHintPurchase({storage:()=>localStorage,request:body=>online.request(body)});
@@ -26,11 +28,11 @@ let settings={count:5,role:'random',character:'random'},saved=null;
 let tutorial=null,tutorialOrigin=null,tutorialDone=false,tutorialFocusStep=-1,practicePreview=null;
 try{tutorialDone=localStorage.getItem('bang-tutorial-complete')==='1';}catch{}
 // A new visit starts a new practice round; sound, speed and purchases are separate.
-try{localStorage.removeItem(SAVE);sound=localStorage.getItem('bang-sound')==='1';fast=localStorage.getItem('bang-fast')==='1';}catch{}
+try{progressStorage().removeItem(SAVE);sound=localStorage.getItem('bang-sound')==='1';fast=localStorage.getItem('bang-fast')==='1';}catch{}
 
 function toast(text){$('#toast').textContent=text;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2600);}
-function save(){if(tutorial||online.playing)return;try{localStorage.setItem(SAVE,JSON.stringify(game.s));saved=game.s;}catch{toast('이 브라우저에서는 자동 저장을 사용할 수 없어요.');}}
-function clearPractice(){saved=null;try{localStorage.removeItem(SAVE);}catch{}}
+function save(){if(tutorial||online.playing)return;try{progressStorage().setItem(SAVE,JSON.stringify(game.s));saved=game.s;}catch{toast('이 브라우저에서는 자동 저장을 사용할 수 없어요.');}}
+function clearPractice(){saved=null;try{progressStorage().removeItem(SAVE);}catch{}}
 let audioCtx,audioNoise;
 function sfx(kind='tap'){
  if(!sound)return;
@@ -58,7 +60,12 @@ function sfx(kind='tap'){
  }catch{}
 }
 function mutate(fn){const before=game.s.serial;const ok=fn();if(ok===false){toast('지금은 사용할 수 없어요.');return;}if(game.s.serial!==before)sfx(game.s.visual?.kind==='damage'?'shot':'tap');save();render();}
-function header(){return `<header class="topbar ${page==='game'?'in-game':''}"><button class="brand" data-action="${tutorial?'tutorial-exit':'home'}" aria-label="뱅 살롱 홈"><img src="assets/logo.png" alt="BANG!"><span>SALOON</span></button><nav class="nav" aria-label="게임 메뉴"><button type="button" data-arcade-music-toggle data-compact class="iconbtn" aria-label="배경음악 켜기·끄기">♫</button>${tutorial?'<span class="practice-label">연습 테이블</span><button class="textbtn" data-action="catalog">카드 안내</button><button class="textbtn" data-action="characterCatalog">캐릭터 안내</button>':'<span class="small-meta">THE WILD WEST CARD GAME</span>'}<button class="iconbtn" data-action="sound" aria-label="${sound?'소리 끄기':'소리 켜기'}" title="${sound?'소리 끄기':'소리 켜기'}">${sound?'♪':'♩'}</button>${tutorial?'<button class="textbtn" data-action="tutorial-restart">처음부터</button><button class="textbtn" data-action="tutorial-exit">나가기</button>':`${page==='game'&&!online.playing?`<button class="textbtn" data-action="speed" aria-label="진행 속도 변경">${fast?'빠르게':'보통 속도'}</button><span class="practice-label">연습 · 순위 제외</span>`:(online.playing?`<span class="practice-label">${online.room.mode==='solo'?'컴퓨터 대전 · 순위 반영':'방 '+online.room.code}</span>`:'<button class="textbtn tutorial-nav" data-action="tutorial-start">따라 배우기</button>')}<button class="textbtn" data-action="rules">게임 방법</button>${page==='game'?`<button class="textbtn" data-action="new">${online.playing?'대전 나가기':'새 게임'}</button>`:''}`}</nav></header>`;}
+function header(){
+ const music='<button type="button" data-arcade-music-toggle data-compact class="iconbtn" aria-label="배경음악 켜기·끄기">♫</button>';
+ const actions=`${tutorial?'<span class="practice-label">연습 테이블</span><button class="textbtn" data-action="catalog">카드 안내</button><button class="textbtn" data-action="characterCatalog">캐릭터 안내</button>':'<span class="small-meta">THE WILD WEST CARD GAME</span>'}<button class="iconbtn" data-action="sound" aria-label="${sound?'소리 끄기':'소리 켜기'}" title="${sound?'소리 끄기':'소리 켜기'}">${page==='game'?'효과음 '+(sound?'켬':'끔'):(sound?'♪':'♩')}</button>${tutorial?'<button class="textbtn" data-action="tutorial-restart">처음부터</button><button class="textbtn" data-action="tutorial-exit">나가기</button>':`${page==='game'&&!online.playing?`<button class="textbtn" data-action="speed" aria-label="진행 속도 변경">${fast?'빠르게':'보통 속도'}</button><span class="practice-label">연습 · 순위 제외</span>`:(online.playing?`<span class="practice-label">${online.room.mode==='solo'?'컴퓨터 대전 · 순위 반영':'방 '+online.room.code}</span>`:'<button class="textbtn tutorial-nav" data-action="tutorial-start">따라 배우기</button>')}<button class="textbtn" data-action="rules">게임 방법</button>${page==='game'?`<button class="textbtn" data-action="new">${online.playing?'대전 나가기':'새 게임'}</button>`:''}`}`;
+ const menu=page==='game'?`<details class="header-menu"><summary class="textbtn">메뉴</summary><div class="header-menu-panel" role="group" aria-label="게임 메뉴">${actions}</div></details>`:actions;
+ return `<header class="topbar ${page==='game'?'in-game':''}"><button class="brand" data-action="${tutorial?'tutorial-exit':'home'}" aria-label="뱅 살롱 홈"><img src="assets/logo.png" alt="BANG!"><span>SALOON</span></button><nav class="nav" aria-label="게임 메뉴">${music}${menu}</nav></header>`;
+}
 function credits(){return `<footer class="credits">비공식 팬 게임 · BANG!® &amp; 카드 그림 © daVinci Editrice S.r.l.<br><a href="https://bang.dvgiochi.com/cardslist.php?id=1&lang=en" target="_blank" rel="noopener">공식 카드 자료</a> · 그림 Alessandro Pierangelini · 게임 Emiliano Sciarra</footer>`;}
 function lobby(){
  if(online.room?.status==='waiting')return `${header()}${online.waiting()}`;
@@ -198,7 +205,7 @@ function paintTutorial(){
  // Only the current exercise action is enabled. Exit and restart remain available.
  document.querySelectorAll('#app button, #overlay button').forEach(button=>{
   const action=button.dataset.action;
-  if(!['sound','tutorial-exit','tutorial-restart','tutorial-back','card','catalog','catalogCard','characterCatalog','characterGuide','ownCharacter','guidePrevious','guideNext','previewClose','zoom','close','equipmentInfo','discardTop'].includes(action)&&!tutorial.accepts(action,button.dataset.value)){button.disabled=true;button.classList.add('training-muted');}
+  if(!button.hasAttribute('data-arcade-music-toggle')&&!['sound','tutorial-exit','tutorial-restart','tutorial-back','card','catalog','catalogCard','characterCatalog','characterGuide','ownCharacter','guidePrevious','guideNext','previewClose','zoom','close','equipmentInfo','discardTop'].includes(action)&&!tutorial.accepts(action,button.dataset.value)){button.disabled=true;button.classList.add('training-muted');}
  });
  const target=tutorial.focus()?document.querySelector(tutorial.focus()):null;
  if(target)target.classList.add('tutorial-focus');
@@ -245,6 +252,8 @@ function render(){
  document.body.classList.toggle('game-screen',page==='game');
  document.body.classList.toggle('lobby-screen',page==='lobby');
  const handScroll=$('.hand')?.scrollLeft||0;
+ const headerMenu=$('.header-menu'),menuOpen=headerMenu?.open;
+ const menuFocus=headerMenu?.contains(document.activeElement)?document.activeElement.dataset.action||'summary':null;
  if(page==='game'){
   if(selected&&!selectedCard()){selected=null;targeting=false;}
   if(targeting&&selectedCard()&&game.canPlay(me(),selectedCard()))targeting=false;
@@ -257,6 +266,11 @@ function render(){
  }
  $('#app').innerHTML=page==='lobby'?lobby():renderGame();
  if($('.hand'))$('.hand').scrollLeft=handScroll;
+ const nextMenu=$('.header-menu');
+ if(menuOpen&&nextMenu&&!modal){
+  nextMenu.open=true;
+  if(menuFocus)(menuFocus==='summary'?nextMenu.querySelector('summary'):[...nextMenu.querySelectorAll('[data-action]')].find(button=>button.dataset.action===menuFocus))?.focus({preventScroll:true});
+ }
  renderOverlay();paintTutorial();paintHint();schedule();if(online.busy||hintBusy)document.querySelectorAll('[data-action]').forEach(b=>{if(['card','use','player','end','discard','respond','take','choose','saveBeer','giveup','drawDeck','drawDiscard','drawSteal','stealHand','stealEquip','sidConfirm','online-start','online-create','online-join','start','online-surrender'].includes(b.dataset.action))b.disabled=true;});
 }
 function paintHint(){
@@ -299,7 +313,11 @@ async function buyHint(){
 }
 
 document.addEventListener('click',e=>{
+ const openMenu=$('.header-menu[open]');
+ if(openMenu&&!openMenu.contains(e.target))openMenu.open=false;
  const b=e.target.closest('[data-action]');if(!b||b.disabled)return;
+ const actionMenu=b.closest('.header-menu');
+ if(actionMenu){actionMenu.open=false;actionMenu.querySelector('summary')?.focus({preventScroll:true});}
  let action=b.dataset.action;const value=b.dataset.value,n=Number(value);
  if(action==='hint'&&!tutorial){
   void buyHint();
@@ -416,6 +434,8 @@ $('#overlay').addEventListener('pointerup',e=>{
  e.preventDefault();moveGuide(dx<0?1:-1);
 });
 document.addEventListener('keydown',e=>{
+ const openMenu=$('.header-menu[open]');
+ if(e.key==='Escape'&&openMenu){e.preventDefault();openMenu.open=false;openMenu.querySelector('summary')?.focus({preventScroll:true});return;}
  if(guideKeys().length&&['ArrowLeft','ArrowRight'].includes(e.key)&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();moveGuide(e.key==='ArrowRight'?1:-1);return;}
  if(tutorial&&e.key==='Escape'&&!modal){e.preventDefault();leaveTutorial();return;}
  if(e.key==='Escape'&&modal){if(guideOpen())tutorialFocusStep=-1;modal=null;sidSelected=[];render();}

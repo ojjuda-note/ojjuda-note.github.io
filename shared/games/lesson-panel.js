@@ -185,7 +185,7 @@
     let referenceUsed=false;
     body.addEventListener('click',advancedBeforeLoad,{once:true});
     steps.addEventListener('click',advancedBeforeLoad,{once:true});
-    const catalog=options.party?'/games/drinking/rehearsals.mjs?v=20261127-coach1':'/shared/games/rounds/arcade.mjs?v=20261127-coach1';
+    const catalog=options.party?'/games/drinking/rehearsals.mjs?v=20261127-coach1':'/shared/games/rounds/arcade.mjs?v=20261129-mole-garden1';
     Promise.all([import('/shared/games/rounds/coach.mjs?v=20261127-coach1'),import(catalog)]).then(([controls,collection])=>{
       if(!header.isConnected||!collection.rounds[lesson.id])return;
       const switcher=el('nav','practice-views');switcher.setAttribute('aria-label','튜토리얼 보기');

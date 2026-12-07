@@ -7,7 +7,7 @@
     '/world.html', '/note/', '/note/index.html', '/games/screw/screw3d.js', '/shared/media/photo-protection.js', '/shared/diagnostics/diagnostics.js',
     '/note/preview.js', '/note/navigation.js', '/note/support.js', '/note/operations.js', '/note/admin.js',
     '/note/notifications.js', '/note/drafts.js', '/note/feed-swipe.js', '/note/map.js',
-    '/note/notice-ticker.js', '/note/pull-refresh.js', '/admin/connections.js'
+    '/note/pull-refresh.js', '/admin/connections.js'
   ]);
   const operations = new Set([
     'list_app_notifications', 'app_notification_unread_count', 'app_notification_summary', 'mark_app_notifications_read',

@@ -20,9 +20,9 @@ function fixture(t) {
   const body = doc.querySelector('#body');
   const names = ['나', '별 친구', '달 친구', '해 친구', '물 친구', '차단한 친구', '새 친구', '50%_친구', '다른 사람'];
   const profiles = names.map((nickname, index) => ({id: id(index + 1), nickname, bio: '반가워요'}));
-  const friendship = (n, from, to, status) => ({id: id(n), requester: id(from), addressee: id(to), status});
+  const friendship = (n, from, to, status, app='park') => ({id: id(n), requester: id(from), addressee: id(to), status, app});
   const friendships = [
-    friendship(21, 1, 2, 'accepted'), friendship(22, 3, 1, 'pending'), friendship(23, 4, 1, 'pending'),
+    friendship(21, 1, 2, 'accepted', 'agit'), friendship(22, 3, 1, 'pending'), friendship(23, 4, 1, 'pending'),
     friendship(24, 1, 5, 'pending'), friendship(25, 6, 1, 'accepted'), friendship(26, 2, 9, 'pending')
   ];
   const data = {profiles, friendships, blocks: [{blocker: owner, blocked: id(6)}]};
@@ -56,6 +56,7 @@ function fixture(t) {
             }
             if (action === 'insert') {
               const {requester, addressee} = args.payload;
+              assert.equal(args.payload.app,'park');
               const exists = friendships.some(row => [row.requester, row.addressee].includes(requester) &&
                 [row.requester, row.addressee].includes(addressee));
               if (exists) return resolve({error: {code: '23505'}});
@@ -70,10 +71,11 @@ function fixture(t) {
     },
     async rpc(name, args) {
       calls.push({name, ...args});
-      if (name === 'friend_message_thread') return {data: {peer_id: args.p_peer,
-        nickname: profiles.find(p => p.id === args.p_peer).nickname, items: [], can_send: true}};
+      if (name === 'friend_message_thread') { assert.equal(args.p_app,'park'); return {data: {app:args.p_app,peer_id: args.p_peer,
+        nickname: profiles.find(p => p.id === args.p_peer).nickname, items: [], can_send: true, has_legacy:false}}; }
       assert.equal(name, 'accept_friend');
-      const request = friendships.find(row => row.id === args.req_id && row.addressee === w.session.user.id);
+      assert.equal(args.p_app,'park');
+      const request = friendships.find(row => row.id === args.req_id && row.addressee === w.session.user.id && row.app===args.p_app);
       assert.equal(request.status, 'pending');
       request.status = 'accepted';
       return {data: null};
@@ -132,6 +134,7 @@ test('공원 안에서 받은 신청, 보낸 신청, 친구 삭제와 쪽지를 
   assert.ok(dialog.open);
   assert.equal(dialog.querySelector('h2').textContent, '별 친구님과의 쪽지');
   assert.equal(calls.find(c => c.name === 'friend_message_thread').p_peer, id(2));
+  assert.equal(calls.find(c => c.name === 'friend_message_thread').p_app, 'park');
   button(dialog, '닫기').click();
   assert.ok(!dialog.open);
   button(row('달 친구'), '수락').click();
@@ -170,9 +173,11 @@ test('검색에서 차단, 중복 신청, 서버 쪽 중복, 특수문자를 처
   search('%_'); await tick();
   assert.equal(calls.filter(c => c.pattern).at(-1).pattern, '%\\%\\_%');
   assert.ok(row('50%_친구', result));
-  friendships.push({id: id(31), requester: id(8), addressee: owner, status: 'pending'});
+  friendships.push({id: id(31), requester: id(8), addressee: owner, status: 'pending',app:'park'});
   button(row('50%_친구', result), '친구 신청').click(); await tick();
-  assert.ok(button(row('50%_친구', result), '수락'));
+  assert.ok(button(row('50%_친구', result), '친구 신청'));
+  assert.match(w.managementMessage.textContent,/신청한 앱에서 확인/);
+  assert.equal(friendships.filter(row=>[row.requester,row.addressee].includes(id(8))).length,1);
   search('나'); await tick();
   assert.match(body.querySelector(result).textContent, /검색 결과가 없어요/);
   assert.ok(!w.managementBusy);
@@ -212,4 +217,43 @@ test('차단 목록 조회에 실패하면 친구 조회를 다시 시도할 수
   assert.match(body.textContent, /로그인/);
   w.session = {user: {id: owner, is_anonymous: true}}; await open();
   assert.equal(calls.length, reads);
+});
+
+test('다른 앱의 대기 신청은 숨기고 이미 수락된 친구는 함께 표시한다',async t=>{
+  const f=fixture(t);
+  f.friendships.push(
+    {id:id(41),requester:owner,addressee:id(7),status:'pending',app:'agit'},
+    {id:id(42),requester:id(8),addressee:owner,status:'pending',app:'legacy'},
+    {id:id(43),requester:owner,addressee:id(9),status:'accepted',app:'legacy'}
+  );
+  await f.open();
+  assert.equal(f.row('새 친구'),undefined);assert.equal(f.row('50%_친구'),undefined);
+  assert.ok(f.row('별 친구'),'아지트에서 수락된 친구를 유지한다');
+  assert.ok(f.row('다른 사람'),'이전 공통 친구를 유지한다');
+  assert.match(f.body.textContent,/친구 2명/);
+  f.search('새 친구');await tick();
+  f.button(f.row('새 친구','[aria-live]'),'친구 신청').click();await tick();
+  assert.match(f.w.managementMessage.textContent,/신청한 앱에서 확인/);
+  assert.equal(f.friendships.filter(row=>[row.requester,row.addressee].includes(id(7))).length,1);
+  assert.equal(f.friendships.find(row=>row.id===id(41)).app,'agit');
+});
+
+test('공원의 실시간 친구 알림은 같은 앱과 현재 계정의 행만 받는다',async t=>{
+  const f=fixture(t),events=[],messages=[];let refreshes=0;
+  Object.defineProperty(f.doc,'hidden',{get:()=>false});
+  f.w.notificationController={refresh(){refreshes++;}};f.w.flashMessage=value=>messages.push(value);
+  f.w.client.removeChannel=()=>Promise.resolve();
+  f.w.client.channel=()=>{const channel={on(_type,filter,callback){events.push({filter,callback});return channel;},subscribe(){return channel;}};return channel;};
+  f.w.eval(read('park/account-settings.js'));
+  for(const app of ['agit','legacy',undefined]){
+    events[0].callback({new:{app,addressee:owner,status:'pending'}});
+    events[1].callback({new:{app,requester:owner,status:'accepted'}});
+  }
+  assert.equal(refreshes,0);assert.deepEqual(messages,[]);
+  events[0].callback({new:{app:'park',addressee:owner,status:'pending'}});
+  events[1].callback({new:{app:'park',requester:owner,status:'accepted'}});
+  assert.equal(refreshes,2);assert.equal(messages.length,2);
+  f.w.session={user:{id:id(9)}};f.w.OjjudaParkAccount.syncIdentity();
+  events[0].callback({new:{app:'park',addressee:owner,status:'pending'}});
+  assert.equal(refreshes,2);
 });

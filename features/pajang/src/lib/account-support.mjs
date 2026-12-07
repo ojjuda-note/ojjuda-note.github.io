@@ -24,7 +24,7 @@ function loadStyle(href) {
 
 function prepareStyles() {
   if(!styles)styles=Promise.all([
-    loadStyle('/note/support.css?v=20261119-support-layout1'),
+    loadStyle('/note/support.css?v=20261204-agit-menu2'),
     loadStyle('/features/pajang/support.css?v=20261119-withdrawal-disclosure1')
   ]).catch(error=>{styles=null;throw error;});
   return styles;
@@ -60,7 +60,7 @@ function connect(db,userId) {
     if(currentContext?.userId&&currentContext.userId!==connection.userId)currentContext.invalidated=true;
   });
   window.OjjudaNoteSupport.install({
-    client:db,getUserId:()=>connection.userId,source:'pajang',getScreen:()=>'profile',
+    app:'pajang',client:db,getUserId:()=>connection.userId,source:'pajang',getScreen:()=>'profile',
     onWithdrawal:openWithdrawal
   });
   const layer=document.querySelector('.note-support-layer');

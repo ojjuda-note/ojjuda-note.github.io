@@ -13,7 +13,7 @@ function fixture(){
  const dom=new JSDOM('<!doctype html><main id="app"></main><div id="toast"></div>',{url:'https://group-history.test/before',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window;
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
  w.HTMLDialogElement.prototype.close=function(){if(!this.open)return;this.open=false;w.setTimeout(()=>this.dispatchEvent(new w.Event('close')),0);};
- w.history.pushState({retained:'yes'},'','/groups/');w.eval(source);
+ w.history.pushState({retained:'yes'},'','/world.html?tab=group');w.eval(source);
  const tick=()=>new Promise(resolve=>w.setTimeout(resolve,0));
  const settle=async()=>{
   await tick();await tick();await tick();
@@ -38,7 +38,7 @@ test('group popup Back and explicit Close return to the same page without leavin
  for(const manual of [false,true]){
   const f=fixture();try{
    const d=f.api.dialog('팝업','내용');if(manual)d.close();else f.w.history.back();await f.settle();
-   assert.equal(f.dialog(),null);assert.equal(f.w.location.pathname,'/groups/');
+   assert.equal(f.dialog(),null);assert.equal(f.w.location.pathname,'/world.html');assert.equal(f.w.location.search,'?tab=group');
    await f.go(-1);assert.equal(f.w.location.pathname,'/before');
   }finally{f.close();}
  }
@@ -57,7 +57,7 @@ test('Back keeps a dirty group composer until discard is confirmed',async()=>{
   assert.equal(f.w.document.querySelectorAll('dialog[open]').length,1);
   assert.equal(f.w.document.querySelector('textarea').value,'남겨 둘 글');
   await f.go(-1);f.w.document.querySelector('[data-yes]').click();await f.settle();
-  assert.equal(f.dialog(),null);assert.equal(f.w.location.pathname,'/groups/');
+  assert.equal(f.dialog(),null);assert.equal(f.w.location.pathname,'/world.html');assert.equal(f.w.location.search,'?tab=group');
   await f.go(-1);assert.equal(f.w.location.pathname,'/before');
  }finally{f.close();}
 });

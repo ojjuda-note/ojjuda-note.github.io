@@ -23,7 +23,7 @@ const pageHtml = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><me
 <style>:root{--surface:#fff;--surface-2:#f4f6f5;--line:#dce5de;--ink:#26382d;--ink-2:#68796e;--accent:#245a48;--accent-ink:#245a48;--accent-soft:#e7eee4;--font-b:'Noto Sans KR',sans-serif}body{margin:0;padding:18px;background:#f7f8f4;font-family:'Noto Sans KR',sans-serif}</style>
 <link rel="stylesheet" href="/admin/asset-library.css"><link rel="stylesheet" href="/features/home/agit-welcome.css">
 <script src="/app/world/world-themes.js"></script><script src="/features/home/agit-welcome.js"></script><script src="/admin/asset-library.js"></script>
-</head><body class="world-redesign"><div id="app"><div class="shell"></div></div><main id="library"></main>
+</head><body class="world-redesign"><div id="app"><div class="shell"><section class="agit-guest-hero"></section></div></div><main id="library"></main>
 <script>window.testController=window.OjjudaAdminAssetLibrary.mount({container:document.getElementById('library'),getAdminId:()=> 'synthetic-admin',isCurrent:()=>true});</script></body></html>`;
 
 (async () => {
@@ -74,7 +74,9 @@ const pageHtml = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><me
     await page.locator('[data-library-search]').fill('');
     await page.locator('[data-library-results] [data-library-open="popup-join-benefits"]').click();
     await page.locator('dialog.agit-join-dialog[open]').waitFor();
-    assert.match(await page.locator('.agit-join-benefits').textContent(), /5천원 상품권/);
+    const benefits = await page.locator('.agit-join-benefits').textContent();
+    assert.match(benefits, /매일 방문 도장/);
+    assert.doesNotMatch(benefits, /상품권/);
     await page.locator('.agit-welcome-next').click();
 
     await page.evaluate(() => OjjudaAgitWelcome.enter({member:false,isCurrent:()=>true}));

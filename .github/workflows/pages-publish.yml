@@ -15,6 +15,9 @@ on:
       - '!.gitignore'
       - '!_config.yml'
       - 'scripts/build-fanpage-hub.mjs'
+      - 'scripts/build-agit-shell.mjs'
+      - 'scripts/build-certified-restaurant-catalog.cjs'
+      - 'scripts/stage-play-store-scope.mjs'
       - 'scripts/build-park-backgrounds.py'
       - 'scripts/build-park-ink-washes.py'
       - 'scripts/arcade-score/**'
@@ -23,27 +26,6 @@ on:
       - 'scripts/pajang-art/**'
       - 'ops/pajang-art/masters/**'
       - 'ops/build-seasonal-app-icons.mjs'
-  pull_request:
-    paths:
-      - '.github/workflows/pages-publish.yml'
-      - 'note/vendor/**'
-      - 'scripts/build-fanpage-hub.mjs'
-      - 'tests/fanpage-hub-transfer.cjs'
-      - 'scripts/arcade-score/**'
-      - 'scripts/build-short-links.mjs'
-      - 'scripts/build-pajang-character-detail.py'
-      - 'scripts/pajang-art/**'
-      - 'ops/pajang-art/masters/**'
-      - 'shared/navigation/short-link.js'
-      - 'shared/navigation/short-links.json'
-      - 'tests/short-links.test.mjs'
-      - 'sitemap.html'
-      - 'ops/build-seasonal-app-icons.mjs'
-      - 'brand/app-icons/seasonal/**'
-      - 'shared/app-icons/**'
-      - 'shared/pwa/**'
-      - 'tests/app-icon-calendar.test.mjs'
-      - 'tests/seasonal-app-icons-build.test.mjs'
   schedule:
     # 00:00 Asia/Seoul. GitHub may start scheduled jobs after the requested minute.
     - cron: '0 15 * * *'
@@ -96,6 +78,7 @@ jobs:
             "$GITHUB_WORKSPACE/" "$site/"
           node scripts/sync-section-versions.mjs "$site"
           node scripts/build-short-links.mjs "$site"
+          node scripts/build-certified-restaurant-catalog.cjs --output "$site/games/certified-restaurants/planner-catalog.json" --directory-output "$site/games/certified-restaurants/directory-catalog.json"
           touch "$site/.nojekyll"
           for required in CNAME index.html world.html park/index.html note/index.html sw.js config.js version.json note/vendor/mediabunny-1.66.2.mjs note/vendor/mediabunny-aac-encoder-1.66.2.mjs note/vendor/tus-js-client-4.3.1.mjs; do
             if [[ ! -s "$site/$required" ]]; then
@@ -201,6 +184,8 @@ jobs:
           fi
           node --test tests/app-icon-calendar.test.mjs tests/seasonal-app-icons-build.test.mjs
           node ops/build-seasonal-app-icons.mjs "$RUNNER_TEMP/ojjuda-public"
+      - name: Package Agit startup assets
+        run: node scripts/build-agit-shell.mjs "$RUNNER_TEMP/ojjuda-public"
       - name: Compare cold mobile hub and detail navigation
         if: github.event_name == 'pull_request'
         run: |
@@ -223,6 +208,8 @@ jobs:
         run: rsync -a "$RUNNER_TEMP/pajang-character-art/" "$RUNNER_TEMP/ojjuda-public/features/pajang/assets/"
       - name: Build responsive Park card backgrounds
         run: python scripts/build-park-backgrounds.py "$RUNNER_TEMP/ojjuda-public"
+      - name: Preserve the Play community scope in every public HTML entry
+        run: node scripts/stage-play-store-scope.mjs "$RUNNER_TEMP/ojjuda-public"
       - name: Package Pages with Android domain association
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         shell: bash

@@ -27,7 +27,7 @@ for (const path of ['/?auth=login', '/?auth=signup&next=world', '/?auth=forgot',
 }
 
 // Exercise the real controller with a fake Auth service: no accounts or emails are created.
-function setup(query, { user = null, confirmed = false, sessionError = false, sessionResponse = null, userResponse = null, signInResponse = null, signupResponse = null, nicknameResponse = null, noteResponse = null, profileResponse = null, recoveryResponse = null, recoveryError = null, recoveryVerified = true, resetError = null, now = Date.now(), invitation = false, referralValue, referralVerify = null } = {}) {
+function setup(query, { user = null, confirmed = false, sessionError = false, sessionResponse = null, userResponse = null, signInResponse = null, signupResponse = null, guardianResponse = null, nicknameResponse = null, noteResponse = null, profileResponse = null, recoveryResponse = null, recoveryError = null, recoveryVerified = true, resetError = null, now = Date.now(), invitation = false, referralValue, referralVerify = null } = {}) {
   let clock = now;
   let taskId = 0;
   let serviceUser = user;
@@ -38,7 +38,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   const element = key => {
     if (!elements.has(key)) elements.set(key, {
       hidden: false, disabled: false, readOnly: false, tabIndex: 0, value: '', checked: false, textContent: '',
-      firstChild: { textContent: '' }, dataset: {}, attributes: {}, listeners: {}, open: false,
+      getClientRects() { return this.hidden ? [] : [{}]; }, firstChild: { textContent: '' }, dataset: {}, attributes: {}, listeners: {}, open: false,
       addEventListener(name, callback) { this.listeners[name] = callback; },
       setAttribute(name, value) { this.attributes[name] = value; },
       hasChildNodes() { return Boolean(this.innerHTML); },
@@ -95,6 +95,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
       return profileResponse ? profileResponse(this.owner,serviceUser) : {data:{id:serviceUser?.id,nickname:savedNickname || serviceUser?.user_metadata?.nickname || '보리'}};
     } }; },
     async rpc(name, args) {
+      if (guardianResponse && /_guardian_(?:signup_open|code_valid)$/.test(name)) return guardianResponse(name, args);
       if (name === 'mask_banned') { nicknameChecks.push(args.t);return nicknameResponse ? nicknameResponse(args.t) : { data: args.t }; }
       if (name === 'ensure_member_for_note') {
         noteWrites.push(args.p_nickname);
@@ -176,6 +177,57 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     await app.flush();
     assert.equal(app.element('auth-dialog').open, false);
   };
+  for (const originMode of ['login', 'signup']) {
+    const app = setup(`?auth=${originMode}&next=world&from=agit`); await app.flush();
+    const other = originMode === 'login' ? 'signup' : 'login';
+    app.element(other + '-tab').listeners.click();
+    await closeDialog(app);
+    assert.deepEqual(app.navigations, ['/world.html?tab=hub#agit-entry-' + originMode]);
+  }
+  for (const originMode of ['login', 'signup']) {
+    const settings = setup(`?auth=${originMode}&next=world&from=agit-settings`); await settings.flush();
+    await closeDialog(settings);
+    assert.deepEqual(settings.navigations, ['/world.html?tab=my#agit-settings-' + originMode]);
+  }
+  const localDialog = setup('?auth=login&next=world');
+  await localDialog.flush(); await closeDialog(localDialog);
+  assert.deepEqual(localDialog.navigations, []);
+  assert.equal(localDialog.focused, 'header-login');
+  localDialog.element('header-signup').listeners.click(); await closeDialog(localDialog);
+  assert.equal(localDialog.focused, 'header-signup');
+  for (const destination of ['pajang', 'world', 'note']) {
+    const minimumAge = destination === 'pajang' ? 19 : 14;
+    const app = setup(`?auth=login&next=${destination}`); await app.flush();
+    app.element('signup-tab').listeners.click();
+    assert.equal(app.element('age-check-text').textContent, (minimumAge===19 ? '올해 만 19세가 되거나 그보다 나이가 많습니다.' : `만 ${minimumAge}세 이상입니다.`));
+    assert.equal(app.element('[data-identity-prefix]').dataset.pajangSignup, String(destination === 'pajang'));
+    app.fill(); app.element('age-check').checked = false; await app.submit();
+    assert.equal(app.element('auth-feedback').textContent, (minimumAge===19 ? '올해 만 19세가 되거나 그보다 나이가 많은지 확인해 주세요.' : `만 ${minimumAge}세 이상인지 확인해 주세요.`));
+    assert.equal(app.focused, 'age-check'); assert.equal(app.signups.length, 0);
+    app.element('age-check').checked = true;
+    app.element('signup-birth').value = String(Number(identity.todayKorea().slice(0, 4)) - 18).slice(2) + '0101';
+    await app.submit();
+    if (destination === 'pajang') {
+      assert.equal(app.signups.length, 0, 'Pajang rejects an 18-year-old before shared Auth signup');
+      assert.match(app.element('auth-feedback').textContent, /만 19세/);
+      assert.equal(app.focused, 'signup-birth');
+      app.element('login-tab').listeners.click(); app.element('signup-tab').listeners.click();
+      assert.equal(app.element('age-check-text').textContent, '올해 만 19세가 되거나 그보다 나이가 많습니다.');
+      app.fill(); await app.submit(); assert.equal(app.signups.length, 1);
+    } else assert.equal(app.signups.length, 1, 'other services retain their existing age boundary');
+  }
+  const ageSwitch = setup('?auth=signup&next=world'); await ageSwitch.flush();
+  for (const [destination, age] of [['pajang',19], ['world',14], ['pajang',19]]) {
+    ageSwitch.element('age-check').checked = true;
+    await closeDialog(ageSwitch);
+    ageSwitch.element(`destination-${destination}`).listeners.click({preventDefault(){}});
+    ageSwitch.element('signup-tab').listeners.click();
+    assert.equal(ageSwitch.element('age-check-text').textContent, (age===19 ? '올해 만 19세가 되거나 그보다 나이가 많습니다.' : `만 ${age}세 이상입니다.`));
+    assert.equal(ageSwitch.element('age-check').checked, false, 'a changed age statement needs a fresh check');
+    assert.equal(ageSwitch.element('[data-identity-prefix]').dataset.pajangSignup, String(age === 19));
+  }
+  assert.match(entrance, /<label id="age-check-label"><input id="age-check" type="checkbox">\s*<span id="age-check-text">만 14세 이상입니다\.<\/span><\/label>/,
+    'the native checkbox name comes from the same visible age statement');
   for (const [destination, route] of loginRoutes) {
     const direct = setup(`?auth=login&next=${destination}`); await direct.flush();
     entryIdentity(direct, destination);
@@ -266,7 +318,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     assert.equal(app.element('nickname').readOnly, false, 'the automatic nickname remains editable');
     assert.equal(app.element('nickname').tabIndex, 0);
     assert.equal(app.element('nickname-auto-help').hidden, false);
-    assert.equal(app.focused, destination === 'note' ? 'signup-birth' : 'email', 'signup starts with the first editable field');
+    assert.equal(app.focused, destination === 'pajang' ? 'email' : 'signup-birth', 'signup starts with the first editable field');
     assert.equal(app.element('auth-dialog').open, true);
     assert.equal(app.element('signup-tab').attributes['aria-selected'], 'true');
     entryIdentity(app, destination);
@@ -299,9 +351,9 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   }
   const corrected = setup('?auth=signup'); await corrected.flush();
   for (const [field, value, message] of [
+    ['signup-birth', '000101', /생년월일/], ['signup-code', '3', /성별/],
     ['email', 'signup-fixture@ojjuda.kr', /^이메일을 입력해 주세요\.$/], ['password', 'test-password', /비밀번호/],
-    ['password-confirm', 'test-password', /비밀번호 확인/], ['signup-birth', '000101', /생년월일/],
-    ['signup-code', '3', /성별/], ['signup-phone', '010-2345-6789', /전화번호/],
+    ['password-confirm', 'test-password', /비밀번호 확인/], ['signup-phone', '010-2345-6789', /전화번호/],
     ['age-check', true, /14세/], ['policy-check', true, /이용약관/]
   ]) {
     corrected.element('auth-submit').focus();
@@ -479,6 +531,9 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   await existing.flush();
   assert.deepEqual(existing.navigations, ['/world.html']);
   assert.equal(existing.element('auth-dialog').open, false);
+  const returningToSettings = setup('?auth=login&next=world&from=agit-settings', { user: { id: 'existing', email: 'member@example.invalid' } });
+  await returningToSettings.flush();
+  assert.deepEqual(returningToSettings.navigations, ['/world.html?tab=my']);
 
   const cardId = '00000000-0000-4000-8000-000000000010';
   const reader = { id: 'reader', email: 'reader@example.invalid' };
@@ -489,6 +544,55 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
       assert.deepEqual(junior.navigations,[expected],'a Park-only account returns directly to its permitted service');
       assert.equal(junior.noteWrites.length,0,'the junior entry skips shared member enrollment');
     }
+  }
+  for (const designation of [{ role:'agit_junior' }, { app_metadata:{ agit_guardian_account:true } }]) {
+    for (const destination of ['world', 'groups', 'note', 'pajang']) {
+      const restored = setup('?auth=login&next=' + destination, { user:{ ...reader, ...designation } });
+      await restored.flush();
+      assert.deepEqual(restored.navigations, ['/agit/junior/']);
+      assert.equal(restored.noteWrites.length, 0);
+    }
+  }
+  for (const open of [false, true]) {
+    const requested = [], code = 'a'.repeat(64);
+    const app = setup('?auth=signup&next=groups', {
+      guardianResponse: (name, args) => {
+        requested.push(name);
+        return { data:name === 'agit_guardian_signup_open' ? open : name === 'agit_guardian_code_valid' && args.p_code === code };
+      }
+    });
+    await app.flush();
+    app.fill();
+    const today = identity.todayKorea();
+    const born = years => String(Number(today.slice(0,4)) - years).slice(2) + today.slice(5).replace('-', '');
+    app.element('signup-birth').value = born(11);
+    await app.submit();
+    assert.equal(app.signups.length, 0);
+    app.element('signup-birth').value = born(12);
+    app.element('auth-form').listeners.input({ target:{ id:'signup-birth' } });
+    assert.equal(app.element('agit-enrollment-notice').hidden, false);
+    assert.equal(app.element('guardian-notice-link').href, '/agit/guardian/');
+    assert.equal(app.element('signup-phone:.field').hidden, true);
+    await app.submit();
+    assert.equal(app.signups.length, 0);
+    assert.deepEqual(requested,['agit_guardian_signup_open']);
+    if (!open) {
+      assert.equal(app.element('park-guardian-panel').hidden, true);
+      assert.match(app.element('agit-enrollment-message').textContent, /2027년 1월 5일/);
+      continue;
+    }
+    assert.equal(app.element('park-guardian-panel').hidden, false);
+    app.element('park-guardian-code').value = code;
+    await app.element('park-guardian-verify').listeners.click();
+    assert.equal(app.element('signup-phone:.field').hidden, false);
+    app.element('age-check').checked = false;
+    await app.submit();
+    assert.equal(app.signups.length,1);
+    const metadata=app.signups[0].options.data;
+    assert.equal(metadata.terms_version,'agit-guardian-v1');
+    assert.equal(metadata.agit_signup,true); assert.equal(metadata.agit_guardian_code,code);
+    assert.equal('age_14_or_older' in metadata,false); assert.equal('park_signup' in metadata,false);
+    assert.deepEqual(requested,['agit_guardian_signup_open','agit_guardian_code_valid']);
   }
   const pajangConfirmed = setup('?code=confirmation'); await pajangConfirmed.flush();
   pajangConfirmed.storage.set('ojjuda_post_confirm_destination', JSON.stringify({
@@ -541,6 +645,36 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   const groupConfirmed=setup('?code=confirmation');await groupConfirmed.flush();groupConfirmed.storage.set('ojjuda_post_confirm_destination',JSON.stringify({destination:'groups',invite:groupCode,email:reader.email,expiresAt:Date.now()+60000}));
   await groupConfirmed.emit('SIGNED_IN',{user:reader});assert.deepEqual(groupConfirmed.navigations,[groupPath]);
   for(const bad of ['https://evil.invalid/','invalid&invite='+groupCode]){const app=setup('?auth=login&next=groups&invite='+bad,{user:reader});await app.flush();assert.deepEqual(app.navigations,['/groups/']);}
+
+  const roomCode = '20000000-0000-4000-8000-000000000002';
+  for (const [query, memberPath, publicPath] of [
+    ['next=groups&room=' + roomCode, '/groups/#room=' + roomCode, '/groups/#room=' + roomCode],
+    ['next=restaurants&restaurantId=cafe-1&from=together', '/world.html?game=restaurants&restaurantId=cafe-1&from=together', '/games/certified-restaurants/?restaurantId=cafe-1&from=together']
+  ]) {
+    const login = setup('?auth=login&' + query); await login.flush(); await signIn(login);
+    assert.deepEqual(login.navigations, [memberPath]);
+    const cancel = setup('?auth=login&' + query); await cancel.flush(); await closeDialog(cancel);
+    assert.deepEqual(cancel.navigations, [publicPath]);
+    const signup = setup('?auth=signup&' + query); await signup.flush(); signup.fill(); await signup.submit();
+    assert.equal(signup.signups[0].options.emailRedirectTo, 'https://ojjuda.kr/?' + query);
+    const callback = setup('?code=fixture-code'); await callback.flush();
+    callback.storage.set('ojjuda_post_confirm_destination', signup.storage.get('ojjuda_post_confirm_destination'));
+    await callback.emit('SIGNED_IN', {user: {...reader, email:signup.signups[0].email}});
+    assert.deepEqual(callback.navigations, [memberPath]);
+  }
+  for (const [params, expected] of [
+    ['groups&invite=' + groupCode + '&room=' + roomCode, groupPath],
+    ['groups&room=' + roomCode + '&room=' + groupCode, '/groups/'],
+    ['groups&room=bad-id', '/groups/'],
+    ['restaurants&restaurantId=../escape&from=other', '/world.html?game=restaurants'],
+    ['restaurants&restaurantId=first&restaurantId=second', '/world.html?game=restaurants'],
+    ['restaurants&restaurantId=cafe-1&from=together&from=other', '/world.html?game=restaurants&restaurantId=cafe-1'],
+    ['restaurants&restaurantId=' + 'a'.repeat(81), '/world.html?game=restaurants'],
+    ['world&room=' + roomCode + '&restaurantId=cafe-1&from=together', '/world.html']
+  ]) {
+    const app = setup('?auth=login&next=' + params, {user:reader}); await app.flush();
+    assert.deepEqual(app.navigations, [expected]);
+  }
 
   const bookingQuery = 'date=2026-12-24&room=7618700&guests=4';
   const bookingMember = setup('?auth=login&next=byeolcheonji&' + bookingQuery, { user: reader });

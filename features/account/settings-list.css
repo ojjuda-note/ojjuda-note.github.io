@@ -149,19 +149,25 @@
   max-width: 750px;
   margin-inline: auto;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: var(--surface);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .world-settings-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--line);
+  padding: 2px 0 16px;
 }
-.world-settings-header h2 { margin: 0; color: var(--ink); font-size: 20px; line-height: 1.4; font-weight: 600; }
+.world-settings-header h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(24px, 3vw, 30px);
+  line-height: 1.35;
+  font-weight: 680;
+  letter-spacing: -.035em;
+}
 .world-settings-close {
   display: grid;
   place-items: center;
@@ -173,11 +179,34 @@
   border-radius: 12px;
   background: var(--surface);
   color: var(--ink);
-  font: 400 27px/1 system-ui, sans-serif;
+  font: 400 25px/1 system-ui, sans-serif;
   cursor: pointer;
 }
 .world-settings-close:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
-.world-settings-page > .ojjuda-settings { padding: 20px; }
+.world-settings-page > .ojjuda-settings { gap: 14px; }
+.world-settings-page .ojjuda-settings-group {
+  padding: 18px 20px 6px;
+  border: 1px solid var(--settings-line);
+  border-radius: 16px;
+  background: var(--settings-surface);
+}
+.world-settings-page .ojjuda-settings-heading {
+  margin: 0 0 6px;
+  color: var(--settings-accent);
+  font-weight: 700;
+  font-size: 14px;
+}
+.world-settings-page .ojjuda-settings-list { padding-inline: 1px; border: 0; border-radius: 0; }
+.world-settings-page .ojjuda-settings-row {
+  min-height: 49px;
+  padding: 12px 3px;
+  font-size: 15px;
+}
+.world-settings-page .ojjuda-settings-arrow { margin-inline-end: 4px; }
+.world-settings-page .ojjuda-guest-account { padding: 2px 0 10px; border: 0; border-radius: 0; background: transparent; }
+.world-settings-page .ojjuda-guest-account-actions { gap: 8px; }
+.world-settings-page .ojjuda-settings .ojjuda-guest-account-actions > a { min-height: 50px; border-radius: 10px; padding: 8px 12px; font-size: 16px; }
+.world-settings-page .ojjuda-settings-body { padding-inline: 4px; }
 .world-settings-page .ojjuda-settings-body .set { margin: 10px 0 0; padding: 0; border: 0; background: transparent; }
 .world-settings-page .ojjuda-settings-body .set h3 { font-size: 14px; }
 .world-settings-page .ojjuda-settings-label .badge { margin-left: 6px; }
@@ -189,6 +218,6 @@
 :is(.ojjuda-settings, .park-settings) .app-store-action:focus-visible { outline: 3px solid var(--settings-accent, var(--accent-ink)); outline-offset: 3px; }
 :is(.ojjuda-settings, .park-settings) .app-store-note { margin: 8px 0 0; color: var(--settings-muted, var(--ink-2)); font-size: 11px; line-height: 1.5; word-break: keep-all; }
 @media (max-width: 600px) {
-  .world-settings-header { padding: 12px 14px; }
-  .world-settings-page > .ojjuda-settings { padding: 16px 14px; }
+  .world-settings-header { padding-bottom: 12px; }
+  .world-settings-page .ojjuda-settings-group { padding: 15px 16px 4px; }
 }

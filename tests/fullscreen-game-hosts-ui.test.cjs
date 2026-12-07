@@ -184,7 +184,9 @@ async function resize(page, size, shortened=false) {
       await checkpoint(page,'stacker result');
       await fullscreen(page,'#gov > .gbox','inline result');
       await safeControl(page,'#gov .ghead [data-g=close]');
-      await safeControl(page,'#gscreen [data-g=start]');
+      // The fixture plays signed out, so the result's primary control is the login
+      // link; a member would get the "새 판 시작" button in the same place.
+      await safeControl(page,'#gscreen [data-game-result-action="primary"]');
       // Scrolling a long result must not move an overlay over the toolbar.
       await safeControl(page,'#gov .ghead [data-g=close]');
       await page.locator('#gov .ghead [data-g=close]').click();
@@ -208,7 +210,7 @@ async function resize(page, size, shortened=false) {
       assert.equal(entranceColor.backdrop,'rgb(246, 247, 240)',kind+' board entry uses the warm backdrop');
       assert.equal(entranceColor.toolbar,'rgb(102, 116, 103)',kind+' game toolbar uses the common muted ink');
       assert.notEqual(entranceColor.accent,'#7560b5',kind+' no longer inherits the purple multiplayer accent');
-      const start=page.locator('[data-entry-panel=computer] [data-act=bd-start]');await start.scrollIntoViewIfNeeded();await start.click();
+      const start=page.locator('[data-entry-panel=computer] [data-act=bd-start]:not([data-hints])');await start.scrollIntoViewIfNeeded();await start.click();
       await page.locator('#bd-root .bd-svg').waitFor();
       const sameBoard=await page.evaluate(()=>{window.savedBoard=fullscreenFixture.boardState();return JSON.stringify(savedBoard.s);});
       for(const size of viewports){

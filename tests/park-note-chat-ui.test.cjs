@@ -90,7 +90,8 @@ OjjudaDecorations.install({getUserId:()=>session?.user?.id,client:{auth:{onAuthS
 window.populateParkFixture=()=>{feed.hidden=false;detail.hidden=true;document.getElementById('connection-status').hidden=true;
  document.getElementById('feed-list').replaceChildren(...Array.from({length:9},(_,i)=>cardElement({id:'00000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),kind:'memo',body:'공원에서 나누는 오늘의 이야기 '+(i+1),tags:['일상'],background_key:'plain',created_at:new Date().toISOString()})));
 };`;
-const park=read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace('<head>','<head><script>document.documentElement.dataset.parkEmbedded="true"</script>').replace('</body>',()=>'<script>'+['app/world/world-themes.js','park/route.js','shared/viewport/mobile-viewport.js','shared/brand/service-banners.js','features/wallet/ju-decorations.js','note/feed-swipe.js','note/composer-tools.js','note/preview.js','note/navigation.js'].map(read).join('\n')+'\n'+identity+'\n'+read('park/integration.js')+'</script></body>');
+// This fixture preloads the optional composer controller, so preload its matching stylesheet too.
+const park=read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace('<head>','<head><script>document.documentElement.dataset.parkEmbedded="true"</script>').replace('</head>','<link rel="stylesheet" href="/note/composer-tools.css"></head>').replace('</body>',()=>'<script>'+['app/world/world-themes.js','park/route.js','shared/viewport/mobile-viewport.js','shared/brand/service-banners.js','features/wallet/ju-decorations.js','note/feed-swipe.js','note/composer-tools.js','note/preview.js','note/navigation.js'].map(read).join('\n')+'\n'+identity+'\n'+read('park/integration.js')+'</script></body>');
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
  try{
@@ -129,7 +130,7 @@ const park=read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi
  assert.equal(await frame.locator('#card-photo-file,#event-photo-file,#compose-effect,#compose-box-transparency').count(),4,'all photo and styling controls migrated');
  assert.equal(await frame.locator('[data-sort]').count()>2,true,'latest, popular and nearby sorting migrated');
  assert.equal(await frame.locator('#note-account-menu #event-start').count(),0,'retired event shortcut is absent from the Park menu');
- assert.equal(await frame.locator('#note-change-nickname,#note-change-password,#note-logout').count(),3,'account tools remain available');
+ assert.equal(await frame.locator('#note-change-nickname,#note-change-password,#note-logout').count(),0,'retired account shortcuts no longer duplicate Park settings');
  assert.equal(await frame.locator('#note-delete-account').count(),0,'withdrawal is available through support, not the legacy account menu');
  assert.equal(await frame.locator('[data-collection]').count()>=2,true,'saved and owned cards migrated');
  await page.evaluate(()=>{parkFixture.repaint();parkFixture.render();});
@@ -308,10 +309,11 @@ const park=read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi
   else await page.locator(`.bottomnav [data-park-action="${action}"]`).click();
   await frame.waitForFunction(mode=>typeof feedMode!=='undefined'&&feedMode===mode,action);
   assert.equal(await frame.locator('#feed').isVisible(),true,action+': Park action opens its real collection');
-  assert.equal(await frame.locator('#note-my-screen').isVisible(),false,action+': collection does not expose a second app menu');
+  assert.equal(await frame.locator('#note-my-screen').count(),0,action+': collection has no obsolete second app menu');
  }
  await frame.evaluate(()=>OjjudaParkFull.navigate('menu'));
  await frame.locator('[data-park-settings-root]').waitFor();
+ assert.equal(await frame.locator('[data-park-settings="nickname"],[data-park-settings="password"],[data-park-settings="logout"]').count(),3,'account tools remain available in the one Park settings screen');
  assert.equal(await iframe.isVisible(),true,'the legacy child menu action now opens Park settings in place');
  await page.locator('.bottomnav [data-park-action="settings"][aria-current="page"]').waitFor();
  await page.evaluate(()=>parkFixture.close());
@@ -325,7 +327,7 @@ const park=read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi
  // A slow inquiry submission must retain its iframe when World navigation is used.
  await frame.addScriptTag({content:read('note/support.js')});
  await frame.evaluate(()=>{
-   OjjudaNoteSupport.install({getUserId:()=>session.user.id,client:{
+   OjjudaNoteSupport.install({app:'park',getUserId:()=>session.user.id,client:{
      auth:{onAuthStateChange(){}},schema:()=>({rpc:async name=>{
        if(name==='submit_inquiry')return new Promise(resolve=>window.finishInquiry=()=>resolve({error:{message:'offline'}}));
        return {data:name==='get_note_state'?{}:[]};
@@ -358,7 +360,7 @@ const park=read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi
  });
  await frame.waitForFunction(()=>history.state?.ojjudaParkRoute?.view==='charge');
  const chargeIndex=await frame.evaluate(()=>history.state.ojjudaParkRoute.index);
- await frame.getByRole('button',{name:'10 ZU 무료 충전',exact:true}).click();
+ await frame.getByRole('button',{name:'10쭈 무료 충전',exact:true}).click();
  await frame.waitForFunction(()=>typeof finishCharge==='function');
  await frame.getByRole('button',{name:'충전창 닫기',exact:true}).click();
  await frame.waitForFunction(index=>!OjjudaCharge.isOpen()&&history.state?.ojjudaParkRoute?.index===index-1&&history.state.ojjudaParkRoute.view!=='charge',chargeIndex);

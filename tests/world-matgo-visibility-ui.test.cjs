@@ -19,7 +19,7 @@ S={auth:{getUser:async()=>({data:{user:D.online?D.user:null}}),
   if(window.saveError)return {error:{message:'offline'}};
   if(name==='complete_my_member_identity'){
    const info=window.OjjudaIdentity.parseBirth(params.p_birth_six,params.p_gender_code,undefined,false);
-   window.memberRecord={birth_date:info.birthDate,gender:info.gender,age:info.age,locked:true,phone_number:params.p_phone};
+   window.memberRecord={birth_date:info.birthDate,gender:info.gender,age:info.age,adult_eligible:info.age>=19,locked:true,phone_number:params.p_phone};
   }else if(name==='update_my_phone_number')window.memberRecord.phone_number=params.p_phone;
   return {data:window.memberRecord};
  }};
@@ -67,10 +67,10 @@ g.tab='my';H();
     await button.waitFor();
     assert.equal(await button.count(), 1);
     assert.equal(await page.locator('#pmsg,#plog').count(),0,'age-gate refresh does not restore public chat');
-    assert.equal(await page.evaluate(() => matgoTest.rankings().matgo.name), '맞고', 'ranking includes newly eligible game');
+    assert.equal(await page.evaluate(() => matgoTest.rankings().matgo.name), '막고', 'ranking includes newly eligible game');
     await button.click();
     await page.locator('#matgo-overlay iframe').waitFor();
-    await page.getByRole('button', { name: '맞고 닫기', exact: true }).click();
+    await page.getByRole('button', { name: '막고 닫기', exact: true }).click();
 
     // Legacy-member entry prompt uses the same save hook, without re-login.
     await page.evaluate(() => {
@@ -90,7 +90,7 @@ g.tab='my';H();
       matgoTest.actions.tab({ tab: 'my' });
       matgoTest.switchUser('changed-member', null);
       await OjjudaMatgoAccess.check().catch(() => {});
-      window.memberRecord={birth_date:'1990-01-01',gender:'male',phone_number:'01012345678',age:36,locked:true};
+      window.memberRecord={birth_date:'1990-01-01',gender:'male',phone_number:'01012345678',age:36,adult_eligible:true,locked:true};
       matgoTest.actions['enter-place']({ id: 'arcade' });
     });
     await button.waitFor();
@@ -108,7 +108,7 @@ g.tab='my';H();
 
     // A successful save is required, and the server age restriction remains.
     await page.evaluate(async () => {
-      matgoTest.switchUser('minor-member', {age:18,locked:true});
+      matgoTest.switchUser('minor-member', {age:18,adult_eligible:false,locked:true});
       await OjjudaMatgoAccess.check().catch(() => {});
     });
     assert.equal(await button.count(), 0);

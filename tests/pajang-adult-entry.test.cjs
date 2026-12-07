@@ -16,27 +16,53 @@ function fixture(t, rpc, getUser = async () => ({data:{user:adult}})) {
   const w = dom.window;
   const db = {
     auth:{
-      getSession: async () => ({data:{session:{user:adult}}}),
+      getSession: async () => ({data:{session:{user:adult,access_token:'member-fixture-token'}}}),
       getUser,
       onAuthStateChange: () => ({data:{subscription:{unsubscribe(){}}}})
     },
-    rpc
+    rpc,
+    from:()=>({select(){return this;},eq(){return this;},maybeSingle(){return this;},
+      setHeader:async()=>({data:{id:adult.id}})})
   };
   w.OjjudaGetClient = async () => db;
-  const {sameMember,requireMember} = vm.runInContext(
-    source.replace(/^export /gm,'') + '\n;({sameMember,requireMember})', dom.getInternalVMContext());
-  return {w,db,requireMember,verified:() => sameMember(db)};
+  const {sameMember,requireMember,call} = vm.runInContext(
+    source.replace(/^export /gm,'') + '\n;({sameMember,requireMember,call})', dom.getInternalVMContext());
+  return {w,db,requireMember,call,verified:() => sameMember(db)};
 }
 
 test('registered youth denied by the server cannot warm or mount Pajang member content',async t=>{
-  const app=fixture(t,async () => ({error:{code:'42501',message:'파장은 만 19세 이상 회원만 이용할 수 있어요.'}}));
+  const app=fixture(t,async () => ({error:{code:'42501',message:'파장은 성인 회원만 이용할 수 있어요.'}}));
   let warmed=0,rendered=0;
   assert.equal(await app.requireMember('state',()=>warmed++,()=>rendered++),undefined);
   assert.equal(await app.verified(),false);
   assert.equal(warmed,0);
   assert.equal(rendered,0);
   assert.equal(app.w.document.querySelector('#station').hidden,true);
-  assert.match(app.w.document.querySelector('#gate').textContent,/19세/);
+  assert.match(app.w.document.querySelector('#gate').textContent,/19세가 되는 해의 1월 1일/);
+});
+
+test('account and database permission failures do not falsely classify adults as underage',async t=>{
+  for(const message of ['member_unavailable','permission denied for schema pajang_private','permission denied for function member_payload']){
+    const app=fixture(t,async()=>({error:{code:'42501',message}}));
+    let warmed=0,rendered=0;
+    assert.equal(await app.requireMember('state',()=>warmed++,()=>rendered++),undefined);
+    assert.equal(await app.verified(),false);
+    assert.equal(warmed,0);assert.equal(rendered,0);
+    const gate=app.w.document.querySelector('#gate');
+    assert.doesNotMatch(gate.textContent,/19세|이 계정은 파장을 이용할 수 없어요/);
+    assert.doesNotMatch(gate.textContent,/pajang_private|member_payload|member_unavailable/);
+    assert.match(gate.textContent,/회원 정보.*확인하지 못/);
+    assert.equal(app.w.document.querySelector('#station').hidden,true);
+  }
+});
+
+test('a server sign-in failure offers authentication without an age rejection',async t=>{
+  const app=fixture(t,async()=>({error:{code:'42501',message:'sign_in_required'}}));
+  assert.equal(await app.requireMember('state'),undefined);
+  const gate=app.w.document.querySelector('#gate');
+  assert.ok(gate.querySelector('[data-guest-account]'));
+  assert.match(gate.textContent,/로그인/);assert.doesNotMatch(gate.textContent,/19세/);
+  assert.equal(await app.verified(),false);
 });
 
 test('adult data waits for the same server-confirmed identity, including on a deep link',async t=>{
@@ -89,5 +115,48 @@ test('temporary account lookup failures do not present the signed-out entrance',
     assert.equal(gate.querySelector('[data-guest-account]'), null);
     assert.match(gate.textContent, /다시/);
     assert.equal(app.w.document.querySelector('#station').hidden, true);
+  }
+});
+
+test('participation pins the verified account token if Auth changes as the request is created',async t=>{
+  let session={access_token:'first-account-fixture-token',user:adult};
+  const writes=[];
+  const app=fixture(t,(_name,args)=>{
+    if(args.p_action!=='participate')return Promise.resolve(accepted);
+    const headers={};
+    session={access_token:'other-account-fixture-token',user:{id:'other-account'}};
+    return {setHeader(key,value){headers[key]=value;return this;},then(resolve,reject){
+      writes.push({headers,...args});
+      return Promise.resolve({data:{authenticated:true,me:{id:'first-profile'}}}).then(resolve,reject);
+    }};
+  });
+  app.db.auth.getSession=async()=>({data:{session}});
+  await app.requireMember('entry');
+  const profile={name:'회원',consent:true};
+  const saved=await app.call('participate',profile);
+  assert.equal(writes.length,1);
+  assert.equal(writes[0].headers.Authorization,'Bearer first-account-fixture-token');
+  assert.equal(writes[0].p_data,profile);
+  assert.equal(saved.me.id,'first-profile');
+  assert.equal(await app.verified(),false,'the old response cannot enter the new account screen');
+});
+
+test('participation refuses an account switch while obtaining the client or session',async t=>{
+  for(const boundary of ['client','session']){
+    let resolve,writes=0,session={access_token:'verified-fixture-token',user:adult};
+    const app=fixture(t,(_name,args)=>{
+      if(args.p_action==='participate')writes++;
+      return Promise.resolve(accepted);
+    });
+    app.db.auth.getSession=async()=>({data:{session}});
+    await app.requireMember('entry');
+    if(boundary==='client')app.w.OjjudaGetClient=()=>new Promise(done=>{resolve=done;});
+    else app.db.auth.getSession=()=>new Promise(done=>{resolve=done;});
+    const pending=app.call('participate',{consent:true});
+    await new Promise(done=>setImmediate(done));
+    session={access_token:'changed-fixture-token',user:{id:'other-account'}};
+    resolve(boundary==='client'?app.db:{data:{session}});
+    await assert.rejects(pending,{code:'account_changed'});
+    assert.equal(writes,0);
   }
 });

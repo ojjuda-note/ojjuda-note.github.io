@@ -191,11 +191,12 @@
     "matgo-release-transfer",
     "member-recovery",
     "park-video",
-    "poker",
     "tank"
   ],
   "generatedAssets": {
     "admin/pajang-characters.mjs": "features/pajang/src/app/admin-characters.tsx",
+    "games/certified-restaurants/directory-catalog.json": "scripts/build-certified-restaurant-catalog.cjs",
+    "games/certified-restaurants/planner-catalog.json": "scripts/build-certified-restaurant-catalog.cjs",
     "note/vendor/garu-ko-0.14.0/dist/browser.js": "note/vendor/build.mjs",
     "park/even-g2.bundle.mjs": "note/vendor/build.mjs",
     "note/vendor/mediabunny-1.66.2.mjs": "note/vendor/build.mjs",

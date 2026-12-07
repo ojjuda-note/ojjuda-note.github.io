@@ -1,18 +1,20 @@
 /* Original storybook artwork and the flat puzzle's local picture collection. */
 (function () {
   'use strict';
+  function progressStorage(){return globalThis.window?.OjjudaGuestAccess?.progressStorage?.() ?? localStorage;}
+
   const COLLECTION_KEY='ojjuda-screw-flat-pictures-v1';
   const Catalog=typeof module!=='undefined'&&module.exports?require('../../shared/art/cozy-scenes.js'):window.OjjudaCozyArt;
   const {PICTURES}=Catalog;
   const CACHE_LIMIT=12;
   const images=new Map();
   function readCollection(){
-    try{const saved=JSON.parse(localStorage.getItem(COLLECTION_KEY)||'[]');return new Set(Array.isArray(saved)?saved.filter(id=>PICTURES.some(p=>p.id===id)):[]);}
+    try{const saved=JSON.parse(progressStorage().getItem(COLLECTION_KEY)||'[]');return new Set(Array.isArray(saved)?saved.filter(id=>PICTURES.some(p=>p.id===id)):[]);}
     catch(_){return new Set();}
   }
   function collect(index,current){
     const collection=new Set([...readCollection(),...current,PICTURES[index].id]);
-    try{localStorage.setItem(COLLECTION_KEY,JSON.stringify([...collection]));}catch(_){/* Keep this session usable if storage is unavailable. */}
+    try{progressStorage().setItem(COLLECTION_KEY,JSON.stringify([...collection]));}catch(_){/* Keep this session usable if storage is unavailable. */}
     return collection;
   }
   function preload(index,retry=false){

@@ -34,6 +34,8 @@ assert.ok(restaurantRevision,'restaurant cache revision is present');
 // The unchanged map app has its own cache revision, independent of other game releases.
 assert.match(read('games/certified-restaurants/index.html'), /src=["']\.\/app\.js\?v=\d{8}-[a-z0-9-]+["']/, 'map app retains a versioned script URL');
 // The unchanged base dataset keeps its own cache when a sidecar updates the app.
-assert.match(read('games/certified-restaurants/app.js'), /fetch\('\.\/restaurants\.json\?v=\d{8}-restaurants-[a-z0-9-]+'\s*,\s*\{[^}]*cache:\s*'no-cache'/, 'base restaurant data uses an independently versioned, revalidated fetch');
+const restaurantApp = read('games/certified-restaurants/app.js');
+assert.match(restaurantApp, /fetch\('\.\/restaurants\.json\?v=\d{8}-restaurants-[a-z0-9-]+'\s*,\s*requestOptions\)/, 'base restaurant data retains its own version and receives the shared request options');
+assert.match(restaurantApp, /cache:\s*revalidate\s*\?\s*'no-cache'\s*:\s*'default'/, 'an explicit refresh revalidates those files');
 assert.ok(read('games/certified-restaurants/world-restaurant-guide.js').includes('index.html?v='+restaurantRevision));
 console.log('2순환16회차 2곳 좌표·집계·리비전 검증 통과');

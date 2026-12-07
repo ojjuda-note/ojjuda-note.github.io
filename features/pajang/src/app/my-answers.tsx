@@ -3,7 +3,7 @@ import type {Slot} from "../lib/station";
 import {I} from "./icons";
 import {AnswerLike,useAnswerLikes} from "./answer-likes";
 
-export type MyAnswer={day:string;slot:Slot;question:string;body:string;liked?:boolean;likeCount?:number};
+export type MyAnswer={day:string;slot:Slot;question:string;body:string;liked?:boolean;likeCount?:number;samples?:string[]|null};
 
 function MyAnswerCard({answer,owner,onEdit}:{answer:MyAnswer;owner:string;onEdit:(answer:MyAnswer)=>void}){
   return <article><time dateTime={answer.day}>{answer.day.replaceAll("-",".")} · {answer.slot==="am"?"오전":"오후"}</time>

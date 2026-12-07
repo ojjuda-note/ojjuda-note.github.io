@@ -17,6 +17,8 @@ async function fixture({migrate=true}={}){
   await db.exec(read('20261012024936_marble_online_rooms.sql'));
   await db.exec('alter table ojjuda_marble_internal.rooms add column public_lobby boolean default false');
   for(const name of ['20261021004126_poker_online_rooms.sql','20261021015125_poker_wallet_ranking_lobby.sql','20261022105411_poker_faster_turns.sql','20261029033602_bang_multiplayer_streaks.sql','20261029072338_bang_solo_streaks.sql','20261029162439_bang_paid_hints_random_roles.sql'])await db.exec(read(name));
+  // Poker here is schema only (rooms, wallets, ranking capture); its online service
+  // and edge handler were retired, so no handler is registered for it below.
   // Use the actual current settlement trigger and ranking query, not a wallet-
   // balance stub. Unrelated games' setup/backfill are intentionally omitted.
   const criteria=read('20261022121120_game_ranking_criteria.sql');
@@ -34,7 +36,11 @@ async function fixture({migrate=true}={}){
   await db.exec(latestPoker.slice(0,latestPoker.indexOf('$$;')+3));
   if(migrate)await db.exec(read(fs.readdirSync(dir).find(name=>name.endsWith('_fresh_multiplayer_entries.sql'))));
   const handlers={};
-  for(const kind of ['marble','poker']){
+  // Poker (and Roulette) arcade play was retired: the edge handlers are gone and
+  // 20261204142142_remove_retired_arcade_gameplay.sql drops their service RPCs.
+  // Their tables stay in the migration history above because the ranking capture
+  // triggers and stored records still read them.
+  for(const kind of ['marble']){
    const {createHandler}=await import(path.join(root,'supabase/functions',kind,'handler.mjs'));
    handlers[kind]=createHandler({env:key=>({SUPABASE_URL:'https://fixture.invalid',SUPABASE_ANON_KEY:'public',SUPABASE_SERVICE_ROLE_KEY:'server'})[key],random:()=>.42,fetchImpl:async(url,options)=>{
     if(url.endsWith('/auth/v1/user')){const actor=options.headers.authorization.slice(7);return Response.json({id:actor,is_anonymous:false},{status:ids.includes(actor)?200:401});}

@@ -5,13 +5,53 @@
  if(!config?.supabaseUrl||!config?.supabaseKey||!window.supabase?.createClient){status.textContent='설정을 불러오지 못했어요.';return;}
  if(!window.OjjudaCouponManager||!window.OjjudaCouponBatch||!window.OjjudaCouponReader||!window.OjjudaCouponParser){status.textContent='상품권 등록 화면을 불러오지 못했어요. 새로고침해 주세요.';return;}
  const client=window.supabase.createClient(config.supabaseUrl,config.supabaseKey);
- const names={billiards:'당구',tank:'탱크게임',saetbyeol:'샛별키우기',mines:'지뢰찾기',tour:'오쭈다 마블',screw_box:'나사풀기 · 박스형',screw_flat:'나사풀기 · 평면형',spot:'틀린그림찾기',ttang:'월드땅따먹기',mole:'두더지잡기',runner:'달리기',stacker:'쌓기',breakout:'벽돌깨기',matgo:'맞고',poker:'세븐포커',photo_ttang:'포토땅따먹기',carom4:'당구 · 4구',carom3:'당구 · 3쿠션',pool8:'포켓볼',janggi:'장기',chess:'체스'};
- const states={awaiting_provider:'발송업체 연결 대기',awaiting_coupon:'지급 대기',ready:'발송 대기',sending:'발송 확인 중',sent:'지급 완료',blocked:'지급 제외',failed:'실패',unknown:'업체 확인 필요',admin_excluded:'관리자 제외',admin_phone_excluded:'관리자 번호 제외',not_a_member:'비회원 미지급',unconfirmed_member:'가입 인증 미완료',banned:'이용 제한',missing_phone:'전화번호 확인 필요',recipient_blocked:'차단 상태 확인 필요'};
+ const names={
+  onecard:'원카드',bang:'뱅',tank:'탱크게임',tour:'오쭈다 마블',yut:'윷놀이',ttang:'월드땅따먹기',janggi:'장기',chess:'체스',billiards:'당구',
+  solitaire:'솔리테어',sacheonseong:'사천성',mines:'지뢰찾기',saetbyeol:'샛별 키우기',mole:'두더지 잡기',runner:'쭈 달리기',stacker:'탑 쌓기',breakout:'벽돌깨기',screw_box:'나사 풀기 · 박스',screw_flat:'나사 풀기 · 평면',spot:'틀린그림 찾기',archery:'바람의 궁수',chacha_rush:'차차 러시!',
+  matgo:'막고',poker:'세븐포커',roulette:'룰렛',photo_ttang:'포토땅따먹기',
+  carom4:'당구 · 4구',carom3:'당구 · 3쿠션',pool8:'포켓볼'
+ };
+ const states={awaiting_provider:'발송업체 연결 대기',awaiting_coupon:'지급 대기',ready:'발송 대기',sending:'발송 확인 중',sent:'지급 완료',blocked:'지급 제외',failed:'실패',unknown:'업체 확인 필요',admin_excluded:'지급 제외 계정',admin_phone_excluded:'지정 번호 제외',not_a_member:'비회원 미지급',unconfirmed_member:'가입 인증 미완료',banned:'이용 제한',missing_phone:'전화번호 확인 필요',recipient_blocked:'차단 상태 확인 필요'};
  let run=0,activeOwner=null,loading=false;
  const el=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);return node;};
  const money=value=>Number(value||0).toLocaleString('ko-KR')+'원';
  const date=value=>value?new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'}).format(new Date(value)):'—';
- const game=value=>{if(!value)return '—';const match=value.match(/^(.*)_(easy|normal|hard|online)$/);return match?(names[match[1]]||match[1])+' · '+({easy:'쉬움',normal:'보통',hard:'어려움',online:'회원대결'}[match[2]]):names[value]||value;};
+ const gameParts=value=>{
+  const key=typeof value==='string'?value:'',match=key.match(/^(.*)_(easy|normal|hard|online|hard_exact|pro|master|grandmaster)$/);
+  if(match)return {id:match[1],difficulty:match[2]};
+  if(window.OjjudaSacheonseongRanking?.isGame(key))return {id:'sacheonseong',stage:Number(key.slice('sacheonseong_'.length))};
+  return {id:key};
+ };
+ const game=value=>{
+  if(!value)return '—';const {id,difficulty,stage}=gameParts(value);
+  const level={easy:'쉬움',normal:'보통',hard:id==='janggi'?'과거 고난도 · 어려움급':'어려움',online:'회원대결',hard_exact:'어려움',pro:'프로',master:'마스터',grandmaster:'그랜드마스터'}[difficulty];
+  return (names[id]||id)+(level?' · '+level:stage?' · '+stage+'단계':'');
+ };
+ const recordScore=record=>{
+  const raw=record.score;if(raw==null||(typeof raw==='string'&&!raw.trim()))return '—';
+  const score=Number(raw),{id,stage}=gameParts(record.game);
+  if(!Number.isFinite(score)||score<0)return '—';
+  if(id==='solitaire'||id==='mines'){
+   const result=(id==='solitaire'?window.OjjudaSolitaireRules:window.OjjudaMinesRules)?.record(score);
+   return result?[result.name,result.time].filter(Boolean).join(' · '):'—';
+  }
+  if(id==='sacheonseong'){
+   const time=window.OjjudaSacheonseongRanking?.format(score);if(!time||time==='—')return '—';
+   const selectedStage=Number(record.stage??stage);
+   return (Number.isInteger(selectedStage)&&selectedStage>0?selectedStage+'단계 · ':'')+time;
+  }
+  if(id==='mole'){
+   const result=window.OjjudaMoleRanking?.rankingRecord(score);if(!result)return '—';
+   return (score>0?result.grid+'×'+result.grid+' · ':'')+result.points.toLocaleString('ko-KR')+'점';
+  }
+  if(!Object.hasOwn(names,id))return '—';
+  const unit=['onecard','bang','tank','tour','yut','ttang','janggi','chess','billiards','carom4','carom3','pool8'].includes(id)?'연승':
+   ['matgo','poker','roulette'].includes(id)?'G':['spot','photo_ttang'].includes(id)?'장':id==='stacker'?'층':'점';
+  try{
+   const value=BigInt(raw).toLocaleString('ko-KR')+unit,selectedStage=Number(record.stage);
+   return id==='archery'&&Number.isInteger(selectedStage)&&selectedStage>0?selectedStage+'단계 · '+value:value;
+  }catch{return '—';}
+ };
  function table(host,headers,rows,empty='아직 기록이 없어요.'){
   host.replaceChildren();if(!rows.length){host.append(Object.assign(el('p',empty),{className:'reward-empty'}));return;}
   const wrap=el('div'),table=el('table'),head=el('thead'),tr=el('tr'),body=el('tbody');wrap.className='reward-table-wrap';table.className='reward-table';
@@ -46,7 +86,7 @@
    activeOwner=account.data.user.id;
    const result=await client.rpc('admin_reward_summary');if(ticket!==run)return false;
    if(result.error)throw result.error;const d=result.data,p=d.policy;
-   const fields=[['추천 조건',`가입 후 ${p.observation_days}일 경과 + 첫 ${p.observation_days}일 중 ${p.active_days_required}일 이상 이용`],['추천 보상',`${p.referral_group_size}명마다 ${p.gift_label} 반복 지급`],['전체 한도',`${p.referral_member_limit}명 · ${money(p.referral_member_limit/p.referral_group_size*p.referral_amount)}`],['월말 보상','순위표의 각 게임·난이도 항목 1위에게 '+p.gift_label],['지급 제외',`관리자 계정 및 지정 번호 ${d.excluded_numbers}개`]];
+   const fields=[['추천 조건',`가입 후 ${p.observation_days}일 경과 + 첫 ${p.observation_days}일 중 ${p.active_days_required}일 이상 이용`],['추천 보상',`${p.referral_group_size}명마다 ${p.gift_label} 반복 지급`],['전체 한도',`${p.referral_member_limit}명 · ${money(p.referral_member_limit/p.referral_group_size*p.referral_amount)}`],['월말 보상','게임별 월간 1위에게 '+p.gift_label],['지급 제외',`관리자·별도 제외 계정 및 지정 번호 ${d.excluded_numbers}개`]];
    $('policy').replaceChildren(...fields.flatMap(([a,b])=>[el('dt',a),el('dd',b)]));
    $('delivery').textContent='월말 선물은 직접 구매한 기프티콘을 아래에서 등록하면 당첨자의 쪽지로 발송됩니다. 추천 보상은 '+(p.provider_status==='connected'&&p.dispatch_enabled?'발송업체에 연결되어 있습니다.':'발송업체 연결 대기 중입니다.');
    coupons.setData(d,activeOwner);
@@ -55,7 +95,7 @@
    $('meter').value=d.qualified_members;
    table($('referrers'),['추천인','활동 인정','보상으로 집계'],d.referrers.map(x=>[x.nickname,x.qualified_members+'명',x.allocated_members+'명']));
    table($('awards'),['대상','종류','금액','상태','등록'],d.awards.map(x=>[x.nickname||'탈퇴 회원',x.kind==='referral'?'추천 10명':game(x.game),money(x.amount),states[x.status]||x.status,date(x.created_at)]));
-   table($('monthly'),['월','게임','1위','기록','지급 상태'],d.monthly_results.map(x=>[x.month_start.slice(0,7),game(x.game),x.winner_label||'탈퇴 회원',Number(x.score).toLocaleString('ko-KR'),states[x.reason]||x.reason]));
+   table($('monthly'),['월','게임','1위','기록','지급 상태'],d.monthly_results.map(x=>[x.month_start.slice(0,7),game(x.game),x.winner_label||'탈퇴 회원',recordScore(x),states[x.reason]||x.reason]));
    content.hidden=false;status.textContent='최신 기록을 확인했어요.';return true;
   }catch(error){if(ticket===run){const denied=/not_admin|permission denied/.test(String(error.message));if(denied){activeOwner=null;coupons.reset();content.hidden=true;}status.textContent=denied?'관리자만 볼 수 있어요.':'기록을 불러오지 못했어요. 다시 확인해 주세요.';}return false;}
   finally{if(ticket===run){loading=false;refresh.disabled=coupons.isSending();}}

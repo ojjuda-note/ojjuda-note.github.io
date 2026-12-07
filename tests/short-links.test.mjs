@@ -72,6 +72,7 @@ test('generated entry pages preserve canonical destinations and work without scr
       const file = path.join(directory, url.pathname, url.pathname.endsWith('/') ? 'index.html' : '');
       fs.mkdirSync(path.dirname(file), {recursive:true});
       fs.writeFileSync(file, route.publishEntry ? read('features/pajang/index.html') : '<!doctype html><title>Destination fixture</title>');
+      for (const name of route.redirectFiles ?? []) fs.writeFileSync(path.join(path.dirname(file), name), '<!doctype html><title>Member destination fixture</title>');
     }
     assert.equal(buildShortLinks(directory, catalog), routes.size);
     assert.equal(buildShortLinks(directory, catalog), routes.size, 'repeat builds are safe');
@@ -98,6 +99,13 @@ test('generated entry pages preserve canonical destinations and work without scr
     for (const slug of ['../escape', 'a/b', 'UPPER']) assert.throws(() => buildShortLinks(directory, {routes:[{slug,target:'/sitemap.html'}]}), /Invalid/);
     assert.throws(() => buildShortLinks(directory, {routes:[{slug:'unsafe',target:'//example.org/'}]}), /Unsafe/);
     assert.throws(() => buildShortLinks(directory, {routes:[{slug:'missing',target:'/not-a-real-page.html'}]}), /Missing/);
+    const entryRoute={slug:'pajang',target:'/features/pajang/',publishEntry:true};
+    for (const file of ['../station.html','index.html','//outside.html','missing.html']) {
+      assert.throws(() => buildShortLinks(directory,{routes:[{...entryRoute,redirectFiles:[file]}]}), /Invalid entry redirect|Missing entry redirect/);
+    }
+    fs.writeFileSync(path.join(directory,'pajang/station.html'),'Existing member page');
+    assert.throws(() => buildShortLinks(directory,{routes:[{...entryRoute,redirectFiles:['station.html']}]}), /replace an existing page/);
+    assert.equal(fs.readFileSync(path.join(directory,'pajang/station.html'),'utf8'),'Existing member page');
   } finally { fs.rmSync(directory, {recursive:true, force:true}); }
 });
 

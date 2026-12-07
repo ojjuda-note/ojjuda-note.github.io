@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-function mount(root=document){
+function mount(root=document,options={}){
 const integrated=root!==document, visible=()=>!integrated||!root.host.hidden;
 const lifetime=new AbortController();
 const listen=(target,type,fn)=>target.addEventListener(type,fn,{signal:lifetime.signal});
@@ -13,8 +13,8 @@ const Age=(() => {
  const modes = [['all','전체'],['adults','성인전용'],['minors','성인불가'],['range','나이대 설정']];
  const validAge = (value, fallback) => Number.isInteger(Number(value)) && Number(value)>=14 && Number(value)<=150 ? Number(value) : fallback;
  function label(room = {}) {
-  if (room.age_policy === 'adults') return '만 19세 이상';
-  if (room.age_policy === 'minors') return '만 14~18세';
+  if (room.age_policy === 'adults') return '성인 전용';
+  if (room.age_policy === 'minors') return '청소년 전용';
   if (room.age_policy === 'range') return `만 ${validAge(room.min_age,14)}~${validAge(room.max_age,150)}세`;
   return '연령 제한 없음';
  }
@@ -23,7 +23,7 @@ const Age=(() => {
  function note(room = {}) { return room.age_eligible === false ? `<p class="hint age-note" role="status">${escape(room.age_note || '이 그룹의 연령 조건에 맞지 않아 이용할 수 없어요.')}</p>` : ''; }
  function fields(room = {}, editing = false) {
   const mode = policy(room), lo = validAge(room.min_age,20), hi = validAge(room.max_age,29);
-  return `<fieldset class="age-settings" data-age-policy="${mode}"><legend>참여 연령</legend><label class="field">연령 조건<select name="age_policy">${modes.map(([v,t])=>`<option value="${v}" ${v===mode?'selected':''}>${t}</option>`).join('')}</select></label><p class="age-preview" data-age-preview role="status" aria-live="polite" aria-atomic="true">${badge(room)}</p><div data-age-range ${mode==='range'?'':'hidden'}><label class="field">나이대 빠른 선택<select data-age-preset><option value="">직접 입력</option>${[['14-18','청소년 · 만 14~18세'],['20-29','20대'],['30-39','30대'],['40-49','40대'],['50-59','50대'],['60-69','60대'],['70-150','70세 이상']].map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label><div class="two"><label class="field">최소 나이<input name="min_age" type="number" min="14" max="150" step="1" inputmode="numeric" value="${lo}" ${mode==='range'?'required':'disabled'}></label><label class="field">최대 나이<input name="max_age" type="number" min="14" max="150" step="1" inputmode="numeric" value="${hi}" ${mode==='range'?'required':'disabled'}></label></div></div><p class="hint">성인전용: 만 19세 이상 · 성인불가: 만 14~18세.<br>한국 시간 기준, 가입 시 입력한 생년월일로 판단해요. 본인인증된 정보는 아니에요. 방장도 같은 조건을 충족해야 해요.${editing?'<br>기존 그룹원이 새 조건에 맞지 않으면 변경할 수 없어요.':''}</p></fieldset>`;
+  return `<fieldset class="age-settings" data-age-policy="${mode}"><legend>참여 연령</legend><label class="field">연령 조건<select name="age_policy">${modes.map(([v,t])=>`<option value="${v}" ${v===mode?'selected':''}>${t}</option>`).join('')}</select></label><p class="age-preview" data-age-preview role="status" aria-live="polite" aria-atomic="true">${badge(room)}</p><div data-age-range ${mode==='range'?'':'hidden'}><label class="field">나이대 빠른 선택<select data-age-preset><option value="">직접 입력</option>${[['14-18','만 14~18세'],['20-29','20대'],['30-39','30대'],['40-49','40대'],['50-59','50대'],['60-69','60대'],['70-150','70세 이상']].map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label><div class="two"><label class="field">최소 나이<input name="min_age" type="number" min="14" max="150" step="1" inputmode="numeric" value="${lo}" ${mode==='range'?'required':'disabled'}></label><label class="field">최대 나이<input name="max_age" type="number" min="14" max="150" step="1" inputmode="numeric" value="${hi}" ${mode==='range'?'required':'disabled'}></label></div></div><p class="hint">만 19세가 되는 해의 1월 1일부터 성인 전용 그룹에 참여할 수 있어요. 청소년 전용 그룹은 만 14세 생일부터 이 기준에 이르기 전까지 이용할 수 있어요. <a href="/terms.html#adult-year">연령 기준 안내</a><br>한국 시간 기준, 가입 시 입력한 생년월일로 판단해요. 본인인증된 정보는 아니에요. 방장도 같은 조건을 충족해야 해요.${editing?'<br>기존 그룹원이 새 조건에 맞지 않으면 변경할 수 없어요.':''}</p></fieldset>`;
  }
  function bind(form) {
   if (!form?.elements.age_policy) return;
@@ -67,10 +67,18 @@ const $=s=>root.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'
 const uuid=()=>{if(crypto.randomUUID)return crypto.randomUUID();const a=crypto.getRandomValues(new Uint8Array(16));a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;return [...a].map((b,i)=>([4,6,8,10].includes(i)?'-':'')+b.toString(16).padStart(2,'0')).join('');};
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const sharedCode=()=>{const code=new URLSearchParams(location.hash.slice(1)).get('invite');return UUID.test(code||'')?code:null;};
+function linkedRoom(){
+ const match=location.hash.match(/^#room=([^&]+)$/);
+ return match&&UUID.test(match[1])?match[1].toLowerCase():null;
+}
 const bucket='group-media', types={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/avif':'avif','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','video/x-m4v':'m4v'};
+const ATTACHMENT_LIMIT=10;
 const dayOf=v=>new Date(v).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}), today=()=>dayOf(Date.now());
-const dateText=(v,all=false)=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short',...(all?{}:{hour:'2-digit',minute:'2-digit'})}).format(new Date(v));
-let client,user,rooms=[],posts=[],directory=[],directoryQuery='',directoryDraft='',directorySort='activity',onlyMine=false,directoryHasMore=false,roomId=null,view='list',filter='all',query='',queryDraft='',date='',month=today().slice(0,7),more=false,epoch=0,loading=false,observer,toastTimer,authEpoch=0,navigationRun=0,directoryLoading=false,refreshRequest=null,mutationRun=0,mutating=0,invitationRun=0;
+const dateOptions={timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short'};
+const dayFormat=new Intl.DateTimeFormat('ko-KR',dateOptions);
+const timeFormat=new Intl.DateTimeFormat('ko-KR',{...dateOptions,hour:'2-digit',minute:'2-digit'});
+const dateText=(v,all=false)=>(all?dayFormat:timeFormat).format(new Date(v));
+let client,user,rooms=[],posts=[],directory=[],directoryQuery='',directoryDraft='',directorySort='activity',onlyMine=options.onlyMine===true,directoryHasMore=false,roomId=null,view='list',filter='all',query='',queryDraft='',date='',month=today().slice(0,7),more=false,epoch=0,loading=false,observer,toastTimer,authEpoch=0,navigationRun=0,directoryLoading=false,refreshRequest=null,mutationRun=0,mutating=0,invitationRun=0;
 const reads=new Map(),signatures=new WeakMap();let renderedRoomId=null;
 const mediaCache=new Map(),mediaPending=new Map(),mediaQueue=[];
 let mediaBytes=0,mediaActive=0,mediaGeneration=0;
@@ -116,14 +124,19 @@ function clearMedia(purge=false){
  for(const job of mediaQueue.splice(0))job.reject(Error('사진 화면이 바뀌었어요.'));
  mediaPending.clear();
 }
+function cacheMedia(path,blob){
+ const cached=cachedMedia(path);if(cached)return cached;
+ const url=URL.createObjectURL(blob),bytes=blob.size||0;
+ mediaCache.set(path,{url,bytes});mediaBytes+=bytes;trimMediaCache(path);
+ return url;
+}
 function pumpMedia(){
  while(mediaActive<MEDIA_PARALLEL&&mediaQueue.length){
   const job=mediaQueue.shift();mediaActive++;
   Promise.resolve().then(()=>client.storage.from(bucket).download(job.path)).then(({data,error})=>{
    if(error)throw error;
    if(job.generation!==mediaGeneration||job.owner!==user?.id)throw Error('사진 요청이 만료됐어요.');
-   const url=URL.createObjectURL(data),bytes=Number(data?.size)||0;
-   mediaCache.set(job.path,{url,bytes});mediaBytes+=bytes;trimMediaCache(job.path);job.resolve(url);
+   job.resolve(cacheMedia(job.path,data));
   }).catch(job.reject).finally(()=>{
    mediaActive--;
    if(mediaPending.get(job.path)===job)mediaPending.delete(job.path);
@@ -141,7 +154,7 @@ function requestMedia(path,priority=1){
  return job.promise;
 }
 async function makePreview(file){
- if(!file?.type?.startsWith('image/'))return null;
+ if(!file?.type?.startsWith('image/')||file.size<=48*1024)return null;
  let source,sourceUrl;
  try{
   if(typeof createImageBitmap==='function')source=await createImageBitmap(file);
@@ -156,7 +169,7 @@ async function makePreview(file){
   }
   const width=source.width||source.naturalWidth,height=source.height||source.naturalHeight;
   if(!width||!height)return null;
-  const scale=Math.min(1,960/Math.max(width,height));
+  const scale=Math.min(1,768/Math.max(width,height));
   if(scale===1&&file.size<160*1024)return null;
   const canvas=document.createElement('canvas');
   canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
@@ -168,15 +181,25 @@ async function makePreview(file){
  }catch{return null;}
  finally{source?.close?.();if(sourceUrl)URL.revokeObjectURL(sourceUrl);}
 }
-function gate(message=sharedCode()?'로그인 후 초대를 수락해 주세요.':'로그인하고 우리만의 그룹을 만들어 보세요.') {uncoverRoom();epoch++;discardRoomContent();$('#app').innerHTML=`<section class="hero"><div><h1>그룹</h1></div></section><div class="empty"><strong>${esc(message)}</strong><a href="/?auth=login&amp;next=groups${sharedCode()?'&amp;invite='+encodeURIComponent(sharedCode()):''}" class="back">로그인 · 가입 →</a></div>`;}
+function gate(message=sharedCode()?'로그인 후 초대를 수락해 주세요.':'로그인하고 우리 모임의 파티룸을 열어 보세요. 그룹을 만들거나 가입할 수 있어요.') {
+ if(integrated)root.host.removeAttribute('data-group-room');
+ uncoverRoom();epoch++;discardRoomContent();
+ const params=new URLSearchParams({auth:'login',next:'groups'}),invite=sharedCode(),room=linkedRoom();
+ if(invite)params.set('invite',invite);else if(room)params.set('room',room);
+ $('#app').innerHTML=`<section class="hero"><div><h1>그룹</h1></div></section><div class="empty"><strong>${esc(message)}</strong><a href="/?${esc(params.toString())}" class="back">로그인 · 가입 →</a></div>`;
+}
 // Dialogs own a real history entry; Back dismisses them before changing rooms.
-let dialogSequence=0, pendingDialogDismiss=null;
+let dialogSequence=0, pendingDialogDismiss=null, returningToDirectory=false, directoryReturnTimer=null;
 let groupHistoryIndex=Number(history.state?.ojjudaGroupIndex)||0,groupHistoryMaximum=groupHistoryIndex;
 function directoryPath(){return integrated?location.pathname+location.search:location.pathname;}
 function pushGroupState(state,href){groupHistoryMaximum=++groupHistoryIndex;history.pushState({...state,ojjudaGroupIndex:groupHistoryIndex},'',href);}
 const groupDialogs=new Map();
 function groupRouteState(){const state={...(history.state||{})};delete state.ojjudaGroupDialog;return state;}
-function replaceGroupRoute(href){history.replaceState(groupRouteState(),'',href);}
+function replaceGroupRoute(href){
+ const state=groupRouteState();
+ if(!new URL(href,location.href).hash)delete state.ojjudaGroupDirectory;
+ history.replaceState(state,'',href);
+}
 function dialog(title,body){
  const d=document.createElement('dialog'),id=++dialogSequence;d.className='dialog';d.dataset.groupDialog=String(id);d.setAttribute('aria-label',title);d.innerHTML=`<header class="dialog-head"><h2>${esc(title)}</h2><button type="button" data-close aria-label="닫기">✕</button></header><div class="dialog-body">${body}</div>`;
  (integrated?root:document.body).append(d);const prev=root.activeElement;d.showModal();groupDialogs.set(id,d);
@@ -192,22 +215,56 @@ function dialog(title,body){
  });
  return d;
 }
-function route(id=null){
+// A room is part of the group list only while this visit still owns the same
+// Agit history entry. After another tab is visited the world navigation records
+// a new entry, and stepping Back from there leaves the group for that tab.
+function directoryBehindRoom(){
+ const state=history.state,origin=state?.ojjudaGroupDirectory;
+ return !!origin && origin.room===roomId && origin.worldIndex===(state?.ojjudaWorldHistory?.index??null);
+}
+function returnToDirectory(){
+ if(returningToDirectory)return;
+ const state=history.state,origin=state?.ojjudaGroupDirectory;
+ if(directoryBehindRoom()){
+  // A completed editor may occupy another visit in this same room. Return to
+  // the captured directory, not whichever room entry is immediately before us.
+  const nav=window.navigation;
+  const previous=origin.key && nav?.entries().find(entry=>entry.key===origin.key);
+  const distance=origin.key ? (previous?nav.currentEntry.index-previous.index:0) : groupHistoryIndex-origin.index;
+  if(distance>0){
+   returningToDirectory=true;
+   // A cancelled traversal (a cross-document Back, for one) never fires
+   // popstate; release the lock so the list button keeps working.
+   clearTimeout(directoryReturnTimer);
+   directoryReturnTimer=setTimeout(()=>{returningToDirectory=false;},1200);
+   history.go(-distance);return;
+  }
+ }
+ // Direct room links and visits that left the group have no directory behind them.
+ route(null,true);
+}
+function route(id=null,replace=false){
  uncoverRoom();navigationRun++;if(id!==roomId){query='';queryDraft='';filter='all';}roomId=id;date='';posts=[];
  const href=id?'#room='+id:directoryPath(),entry=history.state?.ojjudaGroupDialog;
  // Completing a dialog replaces that transient screen, without adding a dead Back step.
- if(entry&&!groupDialogs.get(entry)?.open)replaceGroupRoute(href);
- else if(new URL(href,location.href).href!==location.href)pushGroupState(groupRouteState(),href);
+ if(replace || entry&&!groupDialogs.get(entry)?.open)replaceGroupRoute(href);
+ else if(new URL(href,location.href).href!==location.href){
+  const state=groupRouteState();
+  delete state.ojjudaGroupDirectory;
+  if(id && !location.hash)state.ojjudaGroupDirectory={room:id,index:groupHistoryIndex,key:window.navigation?.currentEntry?.key,worldIndex:state.ojjudaWorldHistory?.index??null};
+  pushGroupState(state,href);
+ }
  render();void loadFeed();
 }
-function render(){epoch++;loading=false;directoryLoading=false;const r=currentRoom();renderedRoomId=r?.id||null;
+function render(unavailable=false){epoch++;loading=false;directoryLoading=false;const r=currentRoom();renderedRoomId=r?.id||null;
+ if(integrated)root.host.toggleAttribute('data-group-room',!!r);
  if(r?.password_confirmation_required||r?.age_eligible===false)discardRoomContent();else clearMedia();
-$('#app').innerHTML=`<section class="hero${r?' group-room-hero':' group-directory-hero'}" ${r?GroupAppearance.attributes(r):''}>${r?GroupAppearance.artwork(r,true):''}<div class="hero-top"><h1>${esc(r?.name||'그룹')}</h1>${r?'':`<button type="button" class="mine-toggle" data-action="mine" aria-pressed="${onlyMine}" aria-label="${onlyMine?'전체 그룹 보기':'내 그룹만 보기'}">${onlyMine?'전체 그룹':'내 그룹'}</button>`}</div><div class="actions">${r?'<button data-action="home" aria-label="그룹 목록으로">← <span class="room-wide-label">그룹 </span>목록</button>':'<button class="primary" data-action="create">＋ 그룹 만들기</button>'}<button type="button" class="page-share" data-action="share-page" aria-label="${r?'그룹 페이지 공유':'그룹 목록 페이지 공유'}">${r?'↗ <span class="room-wide-label">페이지 </span>공유':'↗ 공유'}</button></div></section>
-${!r?`<section class="toolbar directory-toolbar"><form class="group-search-form" data-group-search="directory" role="search"><input type="search" id="directory-query" maxlength="100" enterkeyhint="search" value="${esc(directoryDraft)}" placeholder="그룹 이름 검색" aria-label="그룹 이름 검색"><button type="submit" class="group-search-button" aria-label="그룹 검색" title="검색">${searchIcon}</button></form><div class="directory-sort" role="group" aria-label="그룹 정렬">${[['activity','최근활동'],['members','회원수'],['created','최근생성']].map(([key,label])=>`<button type="button" data-sort="${key}" class="${directorySort===key?'active':''}" aria-pressed="${directorySort===key}">${label}</button>`).join('')}</div></section><section id="group-invitations" class="feed" hidden></section><section id="directory" class="feed" aria-label="그룹 목록" aria-live="polite"><p class="empty">불러오는 중…</p></section><button class="more" id="directory-more" hidden>더 보기</button>`:
-`<div class="room-context"><p class="muted">${r.description?'<span class="room-desc" title="'+esc(r.description)+'">'+esc(r.description)+'</span><span class="room-sep"> · </span>':''}<span class="room-count">${r.member_count}명</span> ${Age.badge(r)}</p><div class="actions">${r.deleting||r.age_eligible===false||r.password_confirmation_required?'':'<button data-action="share">초대 공유</button>'}${(r.age_eligible!==false&&!r.password_confirmation_required)||r.owner_id===user.id?`<button data-action="manage">${r.owner_id===user.id?'그룹 관리':'그룹원'}</button>`:''}</div></div>
+$('#app').innerHTML=`<section class="hero${r?' group-room-hero':' group-directory-hero'}" ${r?GroupAppearance.attributes(r):''}>${r?GroupAppearance.artwork(r,true):''}<div class="hero-top"><h1>${esc(r?.name||'그룹')}</h1>${r?'':`<button type="button" class="mine-toggle" data-action="mine" aria-pressed="${onlyMine}" aria-label="${onlyMine?'전체 그룹 보기':'내 그룹만 보기'}">${onlyMine?'전체 그룹':'내 그룹'}</button>`}</div><div class="actions">${r?'<button data-action="home" aria-label="그룹 목록으로">← <span class="room-wide-label">그룹 </span>목록</button>':'<button class="primary" data-action="create">＋ 그룹 만들기</button>'}<button type="button" class="page-share" data-action="share-page" aria-label="${r?'그룹원용 링크 공유':'그룹 목록 공유'}">${r?'그룹원용 링크':'목록 공유'}</button></div></section>
+${!r?`<section class="toolbar directory-toolbar"><form class="group-search-form" data-group-search="directory" role="search"><input type="search" id="directory-query" maxlength="100" enterkeyhint="search" value="${esc(directoryDraft)}" placeholder="그룹 이름 검색" aria-label="그룹 이름 검색"><button type="submit" class="group-search-button" aria-label="그룹 검색" title="검색">${searchIcon}</button></form><div class="directory-sort" role="group" aria-label="그룹 정렬">${[['activity','최근활동'],['members','회원수'],['created','최근생성']].map(([key,label])=>`<button type="button" data-sort="${key}" class="${directorySort===key?'active':''}" aria-pressed="${directorySort===key}">${label}</button>`).join('')}</div></section>${unavailable?'<p class="hint" role="status">이 그룹을 열 수 없어요. 목록에서 참여 중인 그룹을 확인해 주세요.</p>':''}<section id="group-invitations" class="feed" hidden></section><section id="directory" class="feed" aria-label="그룹 목록" aria-live="polite"><p class="empty">불러오는 중…</p></section><button class="more" id="directory-more" hidden>더 보기</button>`:
+`<div class="room-context"><p class="muted">${r.description?'<span class="room-desc" title="'+esc(r.description)+'">'+esc(r.description)+'</span><span class="room-sep"> · </span>':''}<span class="room-count">${r.member_count}명</span> ${Age.badge(r)}</p><div class="actions">${r.deleting||r.age_eligible===false||r.password_confirmation_required?'':'<button data-action="share">가입 초대 링크</button>'}${(r.age_eligible!==false&&!r.password_confirmation_required)||r.owner_id===user.id?`<button data-action="manage">${r.owner_id===user.id?'그룹 관리':'그룹원'}</button>`:''}</div></div>
 ${r.password_confirmation_required&&r.age_eligible!==false?`<form class="group-access-form" data-unlock-room>${passwordField('그룹 비밀번호','current-password',true)}<p class="error" role="alert"></p><button class="primary" type="submit">비밀번호 확인</button></form>`:r.deleting?`<div class="empty"><strong>그룹 삭제를 마무리해 주세요.</strong><button data-action="resume-delete" class="danger">삭제 계속하기</button></div>`:r.age_eligible===false?`<div class="empty">${Age.note(r)}${r.owner_id===user.id?'<p>그룹 관리에서 연령 조건을 변경하거나 그룹을 삭제할 수 있어요.</p>':'<button data-action="age-leave" class="danger">그룹 나가기</button>'}</div>`:
 `<div class="toolbar"><div class="view" aria-label="보기 방식"><button data-view="list" class="${view==='list'?'active':''}" aria-pressed="${view==='list'}">목록</button><button data-view="calendar" class="${view==='calendar'?'active':''}" aria-pressed="${view==='calendar'}">캘린더</button></div><form class="group-search-form" data-group-search="posts" role="search"><input type="search" id="search" maxlength="100" enterkeyhint="search" value="${esc(queryDraft)}" placeholder="글 · 장소 · 계획 검색" aria-label="게시글과 일정 검색"><button type="submit" class="group-search-button" aria-label="게시글과 일정 검색" title="검색">${searchIcon}</button></form><button data-action="refresh" aria-label="새로고침">↻</button></div>
-<div class="filter-row">${[['all','전체'],['post','글 · 사진 · 동영상'],['event','계획']].map(([id,label])=>`<button class="filter ${filter===id?'active':''}" data-filter="${id}">${label}</button>`).join('')}</div><div id="calendar" ${view==='calendar'?'':'hidden'}></div><div class="result-heading"><span id="result-caption">최근 올린 순서</span><button class="quiet" data-action="clear-date" ${date?'':'hidden'}>날짜 선택 해제</button></div><section id="feed" class="feed" aria-live="polite"></section><button id="load-more" class="more" hidden>더 보기</button><button class="fab" data-action="compose">＋ 올리기</button>`}`}`;
+<div class="filter-row">${[['all','전체'],['post','글 · 사진 · 동영상'],['event','계획']].map(([id,label])=>`<button class="filter ${filter===id?'active':''}" data-filter="${id}">${label}</button>`).join('')}<button type="button" class="primary group-compose" data-action="compose">＋ 올리기</button></div><div id="calendar" ${view==='calendar'?'':'hidden'}></div><div class="result-heading"><span id="result-caption">최근 올린 순서</span><button class="quiet" data-action="clear-date" ${date?'':'hidden'}>날짜 선택 해제</button></div><section id="feed" class="feed" aria-live="polite"></section><button id="load-more" class="more" hidden>더 보기</button>`}`}`;
 $('#app').onclick=handleClick;
 const unlockForm=$('[data-unlock-room]');
 if(unlockForm)bindPasswordForm(unlockForm,async password=>{
@@ -280,7 +337,7 @@ async function refresh({quiet=false}={}){
   if(!roomId){if(!$('#directory'))render();await loadHome({preserve:quiet});return;}
   await reloadRooms();if(run!==navigationRun)return;
   if(renderedRoomId!==roomId||prior!==JSON.stringify(currentRoom())||!$('#feed')&&!$('[data-unlock-room]')){render();await loadFeed();}
-  else if(!quiet||posts.length<=40&&![...root.querySelectorAll('video')].some(v=>!v.paused&&!v.ended))await loadFeed(false,{quiet:true});
+  else if(!quiet||posts.length<=40&&![...root.querySelectorAll('video')].some(v=>!v.paused&&!v.ended))await loadFeed(false,{quiet});
  }catch(e){notify(failure(e));}})();
  const holder={run,mutation,promise:request};refreshRequest=holder;try{await request;}finally{if(refreshRequest===holder)refreshRequest=null;}
 }
@@ -295,7 +352,7 @@ function drawDirectory(){
  const rows=[...deleting,...directory];
  const signature=JSON.stringify([onlyMine,directoryQuery,directorySort,...rows]);
  if(signatures.get(box)!==signature){
-  box.innerHTML=directoryCards(rows)||`<div class="empty">${onlyMine?(search?'내 그룹에서 검색 결과가 없어요.':'아직 가입한 그룹이 없어요.'):(search?'검색한 그룹이 없어요.':'첫 그룹을 만들어 보세요.')}</div>`;
+  box.innerHTML=directoryCards(rows)||`<div class="empty">${onlyMine?(search?'내 그룹에서 검색 결과가 없어요.':'아직 가입한 그룹이 없어요.'):(search?'검색한 그룹이 없어요.':'첫 그룹을 만들어 보세요.')}${onlyMine&&search?'<button type="button" data-action="search-all">전체 그룹에서 다시 찾기</button>':''}</div>`;
   signatures.set(box,signature);
  }
  $('#directory-more').hidden=!directoryHasMore;
@@ -308,12 +365,31 @@ function paintDirectory(data,append=false){
  directoryHasMore=data.length>40;
  drawDirectory();
 }
+function beginResults(box,scope,moreButton){
+ box.setAttribute('aria-busy','true');
+ const key=JSON.stringify(scope);
+ if(box.dataset.scope===key)return false;
+ box.dataset.scope=key;
+ signatures.delete(box);
+ box.innerHTML='<p class="empty" role="status">불러오는 중…</p>';
+ moreButton.hidden=true;
+ return true;
+}
+function readError(error){
+ return `<div class="empty"><p class="error" role="alert">${esc(failure(error))}</p><button type="button" data-action="refresh">다시 불러오기</button></div>`;
+}
 async function loadHome({preserve=false}={}){
  const box=$('#directory');if(!box)return;const ticket=++epoch,q=directoryQuery,sort=directorySort,mine=onlyMine,run=mutationRun;directoryLoading=true;$('#directory-more').disabled=true;
+ if(beginResults(box,[q,sort,mine],$('#directory-more'))){directory=[];directoryHasMore=false;}
  try{const data=await rpc('group_home_sorted',{p_query:q,p_sort:sort,p_mine:mine},true);if(ticket!==epoch||run!==mutationRun||!box.isConnected)return;
   rooms=data.rooms;if(!preserve||directory.length<=40)paintDirectory(data.directory);else drawDirectory();paintInvitations(data.invitations);
- }catch(e){if(ticket===epoch&&box.isConnected){if(!signatures.has(box))box.innerHTML=`<p class="error">${esc(failure(e))}</p><button data-action="refresh">다시 불러오기</button>`;else notify(failure(e));}}
- finally{if(ticket===epoch){directoryLoading=false;if($('#directory-more'))$('#directory-more').disabled=false;}}
+ }catch(e){
+  if(ticket!==epoch||!box.isConnected)return;
+  if(!preserve||!signatures.has(box)){
+   signatures.delete(box);directory=[];directoryHasMore=false;$('#directory-more').hidden=true;
+   box.innerHTML=readError(e);
+  }else notify(failure(e));
+ }finally{if(ticket===epoch){box.removeAttribute('aria-busy');directoryLoading=false;if($('#directory-more'))$('#directory-more').disabled=false;}}
 }
 async function loadDirectory(append=false){
  const box=$('#directory');if(!box||append&&directoryLoading)return;const ticket=++epoch,q=directoryQuery,run=mutationRun;directoryLoading=true;$('#directory-more').disabled=true;
@@ -323,20 +399,46 @@ async function loadDirectory(append=false){
 }
 async function loadFeed(append=false,{quiet=false}={}){
  const box=$('#feed');if(!box||!roomId||append&&loading)return;const ticket=++epoch,run=mutationRun;loading=true;const last=append?posts.at(-1):null;$('#load-more').disabled=true;
- if(!append&&!box.children.length)box.innerHTML='<p class="empty">불러오는 중…</p>';
+ if(!append&&beginResults(box,[roomId,filter,query,date,view,view==='calendar'?month:null],$('#load-more'))){
+  posts=[];more=false;clearMedia();
+  $('#result-caption').textContent='';
+ }
  try{
   const payload={room_id:roomId,filter,query,date,before:last?.created_at,before_id:last?.id};
   const [data,days]=await Promise.all([api('feed',payload),view==='calendar'&&!append?api('calendar',{room_id:roomId,filter,query,month:month+'-01'}):null]);
   if(ticket!==epoch||run!==mutationRun||!box.isConnected)return;
+  const firstPage=!append&&!signatures.has(box)&&view==='list'&&!navigator.connection?.saveData;
   more=data.length>40;const incoming=data.slice(0,40),next=append?[...new Map([...posts,...incoming].map(p=>[p.id,p])).values()]:incoming;
   if(append){const ids=new Set(posts.map(p=>p.id));box.insertAdjacentHTML('beforeend',incoming.filter(p=>!ids.has(p.id)).map(postCard).join(''));}
-  else if(signatures.get(box)!==JSON.stringify(next)+(next.length?'':date?'dated':'all')){clearMedia();box.innerHTML=next.map(postCard).join('')||`<div class="empty"><strong>${date?'이 날짜의 기록이 없어요.':'아직 올라온 기록이 없어요.'}</strong></div>`;}
-  posts=next;signatures.set(box,JSON.stringify(posts)+(posts.length?'':date?'dated':'all'));if(days)renderCalendar(days);$('#load-more').hidden=!more;
-  $('#result-caption').textContent=date?`${date.replaceAll('-','.')}의 기록 · 최근 올린 순서`:'최근 올린 순서';$('[data-action=clear-date]').hidden=!date;observeMedia();
- }catch(e){if(ticket===epoch&&box.isConnected){if(e?.code==='42501'){clearMedia(true);posts=[];if($('#calendar'))$('#calendar').replaceChildren();signatures.delete(box);box.innerHTML=`<div class="empty"><p class="error">${esc(failure(e))}</p><button data-action="refresh">다시 불러오기</button></div>`;}else if(!quiet&&!signatures.has(box)){box.innerHTML=`<div class="empty"><p class="error">${esc(failure(e))}</p><button data-action="refresh">다시 불러오기</button></div>`;}else notify(failure(e));}}
- finally{if(ticket===epoch){loading=false;if($('#load-more'))$('#load-more').disabled=false;}}
+  else if(signatures.get(box)!==JSON.stringify(next)+(next.length?'':query?'search':date?'dated':'all')){clearMedia();box.innerHTML=next.map(postCard).join('')||`<div class="empty"><strong>${query?'검색한 글이나 일정이 없어요.':date?'이 날짜의 기록이 없어요.':'아직 올라온 기록이 없어요.'}</strong></div>`;}
+  posts=next;signatures.set(box,JSON.stringify(posts)+(posts.length?'':query?'search':date?'dated':'all'));if(days)renderCalendar(days);$('#load-more').hidden=!more;
+  $('#result-caption').textContent=date?`${date.replaceAll('-','.')}의 기록 · 최근 올린 순서`:'최근 올린 순서';$('[data-action=clear-date]').hidden=!date;
+  if(firstPage&&next[0]){
+   // The leading thumbnails can start before the browser delivers intersections.
+   const slots=box.firstElementChild.querySelectorAll('.media-slot');
+   for(const slot of Array.from(slots).slice(0,2)){
+    const file=next[0].media[Number(slot.dataset.mediaIndex)];
+    if(file?.preview_path&&file.mime.startsWith('image/'))void loadMedia(slot,next[0],file,0);
+   }
+  }
+  observeMedia();
+ }catch(e){
+  if(ticket!==epoch||!box.isConnected)return;
+  if(e?.code==='42501'){clearMedia(true);posts=[];signatures.delete(box);}
+  if(!signatures.has(box)||!append&&!quiet){
+   signatures.delete(box);posts=[];more=false;
+   $('#calendar')?.replaceChildren();
+   $('#load-more').hidden=true;
+   box.innerHTML=readError(e);
+  }else notify(failure(e));
+ }finally{if(ticket===epoch){box.removeAttribute('aria-busy');loading=false;if($('#load-more'))$('#load-more').disabled=false;}}
 }
-function renderCalendar(days){const [y,m]=month.split('-').map(Number),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),box=$('#calendar');box.innerHTML=`<section class="calendar"><header class="calendar-head"><button data-month="-1" aria-label="이전 달">‹</button><h2>${y}년 ${m}월</h2><button data-month="1" aria-label="다음 달">›</button></header><div class="calendar-grid">${['일','월','화','수','목','금','토'].map(x=>`<span class="weekday">${x}</span>`).join('')}${'<span></span>'.repeat(first)}${days.map(d=>`<button class="day ${d.day===today()?'today':''} ${d.day===date?'selected':''} ${d.events?'has-event':''}" data-date="${d.day}" aria-label="${d.day}, 기록 ${d.count}개, 일정 ${d.events}개" aria-pressed="${date===d.day}">${Number(d.day.slice(-2))}${d.count?`<span>${d.events?'일정 '+d.events+'개':'기록 '+d.count+'개'}</span>`:''}</button>`).join('')}</div></section>`;}
+function renderCalendar(days){const [y,m]=month.split('-').map(Number),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),box=$('#calendar');
+ const focused=box.contains(root.activeElement)?root.activeElement:null;
+ box.innerHTML=`<section class="calendar"><header class="calendar-head"><button data-month="-1" aria-label="이전 달">‹</button><h2>${y}년 ${m}월</h2><button data-month="1" aria-label="다음 달">›</button></header><div class="calendar-grid">${['일','월','화','수','목','금','토'].map(x=>`<span class="weekday">${x}</span>`).join('')}${'<span></span>'.repeat(first)}${days.map(d=>`<button class="day ${d.day===today()?'today':''} ${d.day===date?'selected':''} ${d.events?'has-event':''}" data-date="${d.day}" aria-label="${d.day}, 기록 ${d.count}개, 일정 ${d.events}개" aria-pressed="${date===d.day}">${Number(d.day.slice(-2))}${d.count?`<span>${d.events?'일정 '+d.events+'개':'기록 '+d.count+'개'}</span>`:''}</button>`).join('')}</div></section>`;
+ if(focused?.dataset.date)box.querySelector(`[data-date="${focused.dataset.date}"]`)?.focus({preventScroll:true});
+ else if(focused?.dataset.month)box.querySelector(`[data-month="${focused.dataset.month}"]`)?.focus({preventScroll:true});
+}
 function postCard(p){
  const activity=p.activity && activities?.labels[p.activity.kind];
  const action=activity && (p.activity.kind==='poll'?'투표 참여 · 결과 보기':p.activity_result?'결과 보기':p.activity.kind==='wheel'?'돌림판 돌리기':'사다리 타기');
@@ -506,6 +608,7 @@ if(b.dataset.acceptInvite||b.dataset.declineInvite){
  else try{await respond();}catch(error){if(accepted&&error.reason==='password_required')joinWithPassword('그룹 초대 수락',respond);else throw error;}
  return;
 }
+if(b.dataset.action==='search-all'){root.querySelector('.mine-toggle')?.click();return;}
 if(b.dataset.action==='mine'){onlyMine=!onlyMine;epoch++;directoryLoading=false;b.textContent=onlyMine?'전체 그룹':'내 그룹';b.setAttribute('aria-pressed',String(onlyMine));b.setAttribute('aria-label',onlyMine?'전체 그룹 보기':'내 그룹만 보기');directory=[];directoryHasMore=false;const box=$('#directory');signatures.delete(box);box.innerHTML='<p class="empty">불러오는 중…</p>';await loadHome();return;}
  if(b.dataset.sort){
   if(!['activity','members','created'].includes(b.dataset.sort)||directorySort===b.dataset.sort)return;
@@ -527,9 +630,9 @@ if(b.dataset.request||b.dataset.cancelRequest){
  else try{await join();}catch(error){if(joining&&error.reason==='password_required')joinWithPassword('그룹 가입',join);else throw error;}
  return;
 }
-if(b.dataset.view){view=b.dataset.view;render();await loadFeed();return;}
-if(b.dataset.filter){filter=b.dataset.filter;render();await loadFeed();return;}
-if(b.dataset.date){date=b.dataset.date;await loadFeed();return;}
+if(b.dataset.view){if(view===b.dataset.view)return;view=b.dataset.view;render();await loadFeed();return;}
+if(b.dataset.filter){if(filter===b.dataset.filter)return;filter=b.dataset.filter;render();await loadFeed();return;}
+if(b.dataset.date){if(date===b.dataset.date)return;date=b.dataset.date;await loadFeed();return;}
 if(b.dataset.month){const [y,m]=month.split('-').map(Number);month=new Date(Date.UTC(y,m-1+Number(b.dataset.month),1)).toISOString().slice(0,7);date='';await loadFeed();return;}
 if(b.dataset.loadMedia){const p=posts.find(p=>p.id===b.dataset.loadMedia);await loadMedia(b.parentElement,p,p.media[+b.dataset.index]);return;}
 if(b.dataset.activity){const p=posts.find(p=>p.id===b.dataset.activity);if(p?.activity){b.disabled=true;await activities.open(p,{dialog,api,esc,failure});}return;}
@@ -537,7 +640,7 @@ if(b.dataset.edit){compose(posts.find(p=>p.id===b.dataset.edit));return;}
 if(b.dataset.delete){const p=posts.find(p=>p.id===b.dataset.delete);confirmAction('이 기록을 삭제할까요?','첨부와 댓글도 함께 삭제돼요.',async()=>{const result=await api('remove',{id:p.id});await removeFiles(result.media.flatMap(f=>[f.path,f.preview_path]));await loadFeed();notify('삭제했어요.');});return;}
 if(b.dataset.comments){b.disabled=true;await comments(posts.find(p=>p.id===b.dataset.comments));return;}
  if(b.dataset.report){const p=posts.find(p=>p.id===b.dataset.report);if(p)reportPost(p);return;}
-switch(b.dataset.action){case 'age-leave':{const r=currentRoom();if(r)confirmAction('그룹을 나갈까요?','다시 가입할 때 연령 조건을 확인해요.',async()=>{await api('leave',{room_id:r.id});await reloadRooms();route();});break;}case 'home':route();break;case 'create':createRoom();break;case 'compose':compose();break;case 'manage':b.disabled=true;await manage();break;case 'share':{const r=currentRoom();if(r&&!r.deleting){b.disabled=true;await shareInvitation(r);}break;}case 'share-page':b.disabled=true;await sharePage(currentRoom());break;case 'refresh':await refresh();break;case 'clear-date':date='';await loadFeed();break;case 'resume-delete':await deleteRoom(currentRoom());break;}
+switch(b.dataset.action){case 'age-leave':{const r=currentRoom();if(r)confirmAction('그룹을 나갈까요?','다시 가입할 때 연령 조건을 확인해요.',async()=>{await api('leave',{room_id:r.id});await reloadRooms();route();});break;}case 'home':returnToDirectory();break;case 'create':createRoom();break;case 'compose':compose();break;case 'manage':b.disabled=true;await manage();break;case 'share':{const r=currentRoom();if(r&&!r.deleting){b.disabled=true;await shareInvitation(r);}break;}case 'share-page':b.disabled=true;await sharePage(currentRoom());break;case 'refresh':await refresh();break;case 'clear-date':date='';await loadFeed();break;case 'resume-delete':await deleteRoom(currentRoom());break;}
 }catch(err){notify(failure(err));}finally{if(b.isConnected)b.disabled=false;}}
 function confirmAction(title,message,fn){const d=dialog(title,`<p class="muted">${esc(message)}</p><p class="error" role="alert"></p><div class="dialog-foot"><button data-no>취소</button><button class="primary" data-yes>확인</button></div>`);d.querySelector('[data-no]').onclick=()=>d.close();d.querySelector('[data-yes]').onclick=async e=>{e.target.disabled=true;try{await fn();d.close();}catch(err){d.querySelector('.error').textContent=failure(err);e.target.disabled=false;}};}
 function reportPost(p){const d=dialog("게시글 신고",`<form><p class="muted">관리자가 글과 첨부, 댓글을 확인해요.</p><label class="field">신고 이유<textarea name="reason" required maxlength="300" placeholder="신고 이유를 적어 주세요."></textarea></label><p class="error" role="alert"></p><div class="dialog-foot"><button class="primary">신고 보내기</button></div></form>`);const f=d.querySelector("form");f.onsubmit=async e=>{e.preventDefault();const button=f.querySelector("button");button.disabled=true;try{await rpc("group_report",{p_entry_id:p.id,p_reason:f.elements.reason.value.trim()});d.close();notify("신고가 접수됐어요.");}catch(err){f.querySelector(".error").textContent=failure(err);button.disabled=false;}};}
@@ -603,19 +706,19 @@ await load();}
 async function sharePage(r){
  const url=location.origin+'/groups/'+(r?'#room='+encodeURIComponent(r.id):'');
  const title=r?r.name+' · 오쭈다 그룹':'그룹 · 오쭈다 아지트';
- const message=r?r.name+' 그룹 페이지예요. 그룹원만 내용을 볼 수 있어요.':'오쭈다 아지트의 그룹 목록이에요.';
+ const message=r?r.name+' 그룹에서 만나요! 게시물은 그룹원만 볼 수 있어요.':'같은 취향의 친구들이 모이는 곳! 아지트에서 우리 모임을 찾아봐요.';
  if(navigator.share){try{await navigator.share({title,text:message,url});return;}catch(e){if(e?.name==='AbortError')return;}}
  try{await navigator.clipboard.writeText(url);notify(r?'페이지 링크를 복사했어요. 그룹원만 볼 수 있어요.':'페이지 링크를 복사했어요.');}
  catch{const d=dialog('페이지 공유','<p class="muted">링크를 길게 눌러 복사해 주세요.'+(r?' 그룹원만 볼 수 있어요.':'')+'</p><input id="page-share-link" readonly aria-label="페이지 링크">');const input=d.querySelector('#page-share-link');input.value=url;input.focus();input.select();}
 }
-async function shareInvitation(r){const owner=r.owner_id===user.id,d=dialog('초대 공유',`<p id="share-status" class="muted">링크를 준비하고 있어요…</p><input id="invite-link" readonly aria-label="초대 링크" hidden><p class="error" role="alert"></p><div class="actions"><button data-share-link class="primary" disabled>다른 앱으로 공유</button><button data-copy-link disabled>링크 복사</button>${owner?'<button data-renew-link disabled>링크 변경</button>':''}</div>`);let link='',name=r.name;
+async function shareInvitation(r){const owner=r.owner_id===user.id,d=dialog('가입 초대 링크',`<p id="share-status" class="muted">링크를 준비하고 있어요…</p><input id="invite-link" readonly aria-label="초대 링크" hidden><p class="error" role="alert"></p><div class="actions"><button data-share-link class="primary" disabled>다른 앱으로 공유</button><button data-copy-link disabled>링크 복사</button>${owner?'<button data-renew-link disabled>링크 변경</button>':''}</div>`);let link='',name=r.name;
 const prepare=async rotate=>{const data=await invitationApi('link',{room_id:r.id,rotate});link=location.origin+'/groups/#invite='+encodeURIComponent(data.code);name=data.group_name;d.querySelector('#invite-link').value=link;d.querySelector('#invite-link').hidden=false;d.querySelector('#share-status').textContent='링크에서 수락하면 가입';d.querySelectorAll('.actions button').forEach(b=>b.disabled=false);};
 const copy=async()=>{try{await navigator.clipboard.writeText(link);notify('초대 링크를 복사했어요.');}catch{const input=d.querySelector('#invite-link');input.focus();input.select();d.querySelector('#share-status').textContent='링크를 길게 눌러 복사해 주세요.';}};
 d.querySelector('[data-copy-link]').onclick=copy;
-d.querySelector('[data-share-link]').onclick=async()=>{if(!navigator.share){await copy();return;}try{await navigator.share({title:name+' · 오쭈다 그룹 초대',text:name+' 그룹에 초대해요.',url:link});}catch(e){if(e.name!=='AbortError')await copy();}};
+d.querySelector('[data-share-link]').onclick=async()=>{if(!navigator.share){await copy();return;}try{await navigator.share({title:name+' · 오쭈다 그룹 초대',text:name+' 그룹으로 놀러 와요! 모임 사진도 나누고 다음 약속도 같이 정해요.',url:link});}catch(e){if(e.name!=='AbortError')await copy();}};
 d.querySelector('[data-renew-link]')?.addEventListener('click',()=>confirmAction('초대 링크를 바꿀까요?','기존 링크는 사용할 수 없어요.',async()=>{await prepare(true);notify('초대 링크를 변경했어요.');}));
 try{await prepare(false);}catch(e){d.querySelector('.error').textContent=failure(e);d.querySelector('#share-status').textContent='링크를 불러오지 못했어요.';}}
-async function manage(){const run=navigationRun,r=currentRoom();if(!r)return;const owner=r.owner_id===user.id;const [members,requests]=await Promise.all([api('members',{room_id:r.id}),owner?api('requests',{room_id:r.id}):[]]);if(run!==navigationRun||currentRoom()?.id!==r.id||currentRoom().password_confirmation_required||(!owner&&currentRoom().age_eligible===false)||!visible()||accessStatus)return;const d=dialog('그룹 관리',`${owner?`<form id="rename-form"><label class="field">그룹 이름<input name="name" required maxlength="60" value="${esc(r.name)}"></label><br><label class="field">소개<textarea name="description" maxlength="300">${esc(r.description)}</textarea></label>${Age.fields(r,true)}${!r.join_mode||r.join_mode==='legacy'?`<label class="check"><input type="checkbox" name="auto_join" value="true" ${r.auto_join?'checked':''}> 자동 가입 허용</label><p class="hint">켜면 회원이 가입 버튼을 눌렀을 때 승인 없이 바로 가입해요. 끄면 방장 승인이 필요해요.</p>`:''}<div class="dialog-foot"><button>그룹 설정 저장</button></div></form><form class="group-access-form" data-password-settings>${passwordField(r.password_required?'새 그룹 비밀번호':'그룹 비밀번호','new-password',true)}<p class="error" role="alert"></p><div class="actions"><button type="submit">${r.password_required?'비밀번호 변경':'비밀번호 설정'}</button>${r.password_required?'<button type="button" data-remove-password>비밀번호 해제</button>':''}</div></form><div class="actions"><button data-invite>회원 초대</button><button data-share>초대 공유</button></div><section><h3>가입 신청 <span class="metadata">${requests.length}명</span></h3>${requests.map(m=>`<div class="member"><span>${esc(m.nickname)}</span><button data-approve="${m.user_id}" class="primary">승인</button><button data-reject="${m.user_id}">거절</button></div>`).join('')||'<p class="muted">대기 중인 신청이 없어요.</p>'}</section>`:''}<section><h3>그룹원 ${members.length}명</h3>${members.map(m=>`<div class="member"><span>${esc(m.nickname)}${m.user_id===r.owner_id?' · 방장':''}${m.user_id===user.id?' · 나':''}</span>${owner&&m.user_id!==user.id?`<button data-transfer="${m.user_id}">방장 위임</button><button data-kick="${m.user_id}" class="danger">추방</button>`:''}</div>`).join('')}</section><p class="error" role="alert"></p><div class="dialog-foot">${owner?'<button class="danger" data-delete-room>그룹 삭제</button>':'<button class="danger" data-leave>그룹 나가기</button>'}</div>`);
+async function manage(){const run=navigationRun,r=currentRoom();if(!r)return;const owner=r.owner_id===user.id;const [members,requests]=await Promise.all([api('members',{room_id:r.id}),owner?api('requests',{room_id:r.id}):[]]);if(run!==navigationRun||currentRoom()?.id!==r.id||currentRoom().password_confirmation_required||(!owner&&currentRoom().age_eligible===false)||!visible()||accessStatus)return;const d=dialog(owner?'그룹 관리':'그룹원',`${owner?`<form id="rename-form"><label class="field">그룹 이름<input name="name" required maxlength="60" value="${esc(r.name)}"></label><br><label class="field">소개<textarea name="description" maxlength="300">${esc(r.description)}</textarea></label>${Age.fields(r,true)}${!r.join_mode||r.join_mode==='legacy'?`<label class="check"><input type="checkbox" name="auto_join" value="true" ${r.auto_join?'checked':''}> 자동 가입 허용</label><p class="hint">켜면 회원이 가입 버튼을 눌렀을 때 승인 없이 바로 가입해요. 끄면 방장 승인이 필요해요.</p>`:''}<div class="dialog-foot"><button>그룹 설정 저장</button></div></form><form class="group-access-form" data-password-settings>${passwordField(r.password_required?'새 그룹 비밀번호':'그룹 비밀번호','new-password',true)}<p class="error" role="alert"></p><div class="actions"><button type="submit">${r.password_required?'비밀번호 변경':'비밀번호 설정'}</button>${r.password_required?'<button type="button" data-remove-password>비밀번호 해제</button>':''}</div></form><div class="actions"><button data-invite>닉네임으로 회원 초대</button><button data-share>가입 초대 링크</button></div><section><h3>가입 신청 <span class="metadata">${requests.length}명</span></h3>${requests.map(m=>`<div class="member"><span>${esc(m.nickname)}</span><button data-approve="${m.user_id}" class="primary">승인</button><button data-reject="${m.user_id}">거절</button></div>`).join('')||'<p class="muted">대기 중인 신청이 없어요.</p>'}</section>`:''}<section><h3>그룹원 ${members.length}명</h3>${members.map(m=>`<div class="member"><span>${esc(m.nickname)}${m.user_id===r.owner_id?' · 방장':''}${m.user_id===user.id?' · 나':''}</span>${owner&&m.user_id!==user.id?`<button data-transfer="${m.user_id}">방장 위임</button><button data-kick="${m.user_id}" class="danger">추방</button>`:''}</div>`).join('')}</section><p class="error" role="alert"></p><div class="dialog-foot">${owner?'<button class="danger" data-delete-room>그룹 삭제</button>':'<button class="danger" data-leave>그룹 나가기</button>'}</div>`);
 Age.bind(d.querySelector('#rename-form'));
 const report=err=>d.querySelector(':scope > .dialog-body > .error').textContent=failure(err);
 const passwordSettings=d.querySelector('[data-password-settings]');
@@ -638,14 +741,33 @@ else if(act==='leave')confirmAction('그룹을 나갈까요?','다시 들어올 
 else{await perform();}}catch(err){report(err);}finally{controls.forEach(x=>{if(x.isConnected)x.disabled=false;});}});}
 async function deleteRoom(r){const d=dialog('그룹 삭제 중',`<p role="status">첨부 파일을 정리하고 있어요…</p><p class="error"></p>`);try{await api('delete_room',{room_id:r.id});for(;;){const paths=await api('deletion_files',{room_id:r.id});if(!paths.length)break;const {error}=await client.storage.from(bucket).remove(paths);if(error)throw error;}await api('finish_delete',{room_id:r.id});d.close();roomId=null;replaceGroupRoute(directoryPath());await refresh();notify('그룹을 삭제했어요.');}catch(e){d.querySelector('.error').textContent='삭제가 중단됐어요. 그룹의 ‘삭제 계속하기’로 다시 진행해 주세요. '+failure(e);await refresh();throw e;}}
 async function removeFiles(paths){const files=[...new Set(paths.filter(Boolean))];if(!files.length)return;const {error}=await client.storage.from(bucket).remove(files);clearMedia(true);if(error)notify('기록은 저장됐지만 일부 이전 첨부 정리가 지연됐어요.');}
-function compose(existing){const available=activeRooms();if(!available.length){createRoom();return;}let saved=existing?.media?.map(x=>({...x}))||[],files=[],previewUrls=[],busy=false,entryId=existing?.id||uuid(),uploaded=[],published=false;
+async function uploadGroupFile(path,blob,owner,onProgress){
+ const {data,error}=await client.auth.getSession();
+ const session=data?.session;
+ if(error||!session?.access_token||session.user?.id!==owner||user?.id!==owner)throw Error('로그인을 확인하고 다시 올려 주세요.');
+ const config=window.OJJUDA_CONFIG;
+ await new Promise((resolve,reject)=>{
+  const xhr=new XMLHttpRequest();
+  xhr.upload.onprogress=event=>onProgress(Math.min(event.loaded,blob.size));
+  xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(Error('파일을 올리지 못했어요. 다시 시도해 주세요.'));
+  xhr.onerror=xhr.onabort=xhr.ontimeout=()=>reject(Error('파일 전송이 끊겼어요. 연결을 확인해 주세요.'));
+  xhr.open('POST',config.supabaseUrl+'/storage/v1/object/'+bucket+'/'+path);
+  xhr.setRequestHeader('apikey',config.supabaseKey);
+  xhr.setRequestHeader('Authorization','Bearer '+session.access_token);
+  xhr.setRequestHeader('Content-Type',blob.type);
+  xhr.setRequestHeader('Cache-Control','max-age=0');
+  xhr.setRequestHeader('x-upsert','false');
+  xhr.send(blob);
+ });
+}
+function compose(existing){const available=activeRooms();if(!available.length){createRoom();return;}let saved=existing?.media?.map(x=>({...x}))||[],files=[],previewUrls=new Map(),busy=false,entryId=existing?.id||uuid(),uploaded=[],published=false;
 const activity=existing?.activity, initialKind=activity?.kind||existing?.kind||'post';
 const planKind=initialKind==='trip'?'trip':'event';
 const kinds=[['post','글 · 사진 · 동영상'],[planKind,'계획'],...Object.entries(activities?.labels||{}).filter(([key])=>!existing||key===activity?.kind)];
 const fixedRoom=existing?available.find(r=>r.id===existing.room_id):available.length===1?available[0]:null;
 const picker=!existing&&activities?`<fieldset class="kind-picker"><legend>종류</legend><div>${kinds.map(([v,t])=>`<button type="button" data-kind-choice="${v}" aria-pressed="${v===initialKind}">${v==='post'?'글·사진·영상':t}</button>`).join('')}</div></fieldset>`:'';
 const dt=v=>v?new Date(new Date(v).getTime()+9*3600000).toISOString().slice(0,16):today()+'T12:00';
-const d=dialog(existing?'기록 수정':'우리 그룹에 올리기',`<form id="composer"><label class="field composer-room ${fixedRoom?'fixed-room':''}">그룹 ${fixedRoom?`<strong>${esc(fixedRoom.name)}</strong>`:''}<select name="room_id" ${existing?'disabled':''}>${available.map(r=>`<option value="${r.id}" ${r.id===(existing?.room_id||roomId)?'selected':''}>${esc(r.name)}</option>`).join('')}</select></label>${picker}<div class="two" data-kind-fields><label class="field" ${picker?'hidden':''}>종류<select name="kind" ${activity?'disabled':''}>${kinds.map(([v,t])=>`<option value="${v}" ${initialKind===v?'selected':''}>${t}</option>`).join('')}</select></label><label class="field"><span data-title-label>제목</span><input name="title" maxlength="120" value="${esc(existing?.title)}" placeholder="제목"></label></div>${activities?.editor(activity,esc)||''}<section id="schedule-fields" hidden><br><label class="check"><input type="checkbox" name="all_day" ${existing?.all_day?'checked':''}> 종일 일정</label><br><div class="two"><label class="field">시작<input name="starts_at" type="datetime-local" value="${dt(existing?.starts_at)}"></label><label class="field">종료<input name="ends_at" type="datetime-local" value="${dt(existing?.ends_at)}"></label></div><br><label class="field">장소<input name="location" maxlength="200" value="${esc(existing?.location)}" placeholder="장소"></label><p class="hint">한국 시간 기준</p></section><details class="composer-extras" open><summary hidden>설명 · 사진 · 동영상 추가</summary><label class="field"><span data-body-label>내용</span><textarea name="body" maxlength="10000" placeholder="내용을 입력하세요.">${esc(existing?.body)}</textarea></label><br><label class="file-picker">＋ 사진 · 동영상 함께 선택<input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime,video/x-m4v" multiple></label><p class="hint">첨부 10개 · 50MB/개 · 총 200MB</p><div class="attachment-list" id="attachments"></div></details><p class="error" role="alert"></p><p id="upload-status" class="muted" role="status"></p><div class="dialog-foot"><button type="submit" class="primary">${existing?'저장하기':'올리기'}</button></div></form>`),form=d.querySelector('form');
+const d=dialog(existing?'기록 수정':'우리 그룹에 올리기',`<form id="composer" method="post"><label class="field composer-room ${fixedRoom?'fixed-room':''}">그룹 ${fixedRoom?`<strong>${esc(fixedRoom.name)}</strong>`:''}<select name="room_id" ${existing?'disabled':''}>${available.map(r=>`<option value="${r.id}" ${r.id===(existing?.room_id||roomId)?'selected':''}>${esc(r.name)}</option>`).join('')}</select></label>${picker}<div class="two" data-kind-fields><label class="field" ${picker?'hidden':''}>종류<select name="kind" ${activity?'disabled':''}>${kinds.map(([v,t])=>`<option value="${v}" ${initialKind===v?'selected':''}>${t}</option>`).join('')}</select></label><label class="field"><span data-title-label>제목</span><input name="title" maxlength="120" value="${esc(existing?.title)}" placeholder="제목"></label></div>${activities?.editor(activity,esc)||''}<section id="schedule-fields" hidden><br><label class="check"><input type="checkbox" name="all_day" ${existing?.all_day?'checked':''}> 종일 일정</label><br><div class="two"><label class="field">시작<input name="starts_at" type="datetime-local" value="${dt(existing?.starts_at)}"></label><label class="field">종료<input name="ends_at" type="datetime-local" value="${dt(existing?.ends_at)}"></label></div><br><label class="field">장소<input name="location" maxlength="200" value="${esc(existing?.location)}" placeholder="장소"></label><p class="hint">한국 시간 기준</p></section><details class="composer-extras" open><summary hidden>설명 · 사진 · 동영상 추가</summary><label class="field"><span data-body-label>내용</span><textarea name="body" maxlength="10000" placeholder="내용을 입력하세요.">${esc(existing?.body)}</textarea></label><br><label class="file-picker">＋ 사진 · 동영상 함께 선택<input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime,video/x-m4v" multiple></label><p class="hint">첨부 10개 · 50MB/개 · 총 200MB</p><div class="attachment-list" id="attachments"></div></details><p class="error" role="alert"></p><p id="upload-status" class="muted" role="status"></p><div class="dialog-foot"><button type="submit" class="primary">${existing?'저장하기':'올리기'}</button></div></form>`),form=d.querySelector('form');
 activities?.bindEditor(form,esc,api);
 const writer=window.OjjudaGroupComposer?.install(d,form);
 function schedule(){const kind=form.elements.kind.value,on=kind==='event'||kind==='trip';activities?.syncEditor(form,kind);d.querySelector('#schedule-fields').hidden=!on;form.elements.title.required=on||!!activities?.labels[kind];for(const name of ['starts_at','ends_at']){const el=form.elements[name],value=el.value;el.type=form.elements.all_day.checked?'date':'datetime-local';el.value=form.elements.all_day.checked?value.slice(0,10):(value.includes('T')?value:value+'T12:00');el.required=on;}writer?.sync();}
@@ -667,15 +789,52 @@ form.addEventListener('click',e=>{
  form.elements.kind.value=b.dataset.kindChoice;form.elements.kind.dispatchEvent(new Event('change',{bubbles:true}));
 });
 form.elements.kind.onchange=selectKind;form.elements.all_day.onchange=schedule;selectKind();
-function attachments(){for(const url of previewUrls)URL.revokeObjectURL(url);previewUrls=[];const all=[...saved,...files];d.querySelector('#attachments').innerHTML=all.map((f,i)=>{let preview='';if(f instanceof File){const url=URL.createObjectURL(f);previewUrls.push(url);preview=f.type.startsWith('image/')?`<img src="${url}" alt="">`:'<span aria-hidden="true">▶</span>';}return `<div class="attachment">${preview}<span>${esc(f.name)}</span><button type="button" data-remove-file="${i}" aria-label="${esc(f.name)} 첨부 제거">✕</button></div>`;}).join('');writer?.sync();}
-d.querySelector('#files').onchange=e=>{const incoming=[...e.target.files];e.target.value='';const all=[...saved,...files,...incoming];if(all.length>10||all.reduce((s,f)=>s+f.size,0)>209715200||incoming.some(f=>!types[f.type]||f.size>52428800||f.size===0)){form.querySelector('.error').textContent='사진·동영상은 10개, 파일당 50MB, 전체 200MB 이내로 선택해 주세요.';return;}form.querySelector('.error').textContent='';files.push(...incoming);attachments();};
+function attachments(){
+ for(const [file,url] of previewUrls){
+  if(!files.includes(file)){URL.revokeObjectURL(url);previewUrls.delete(file);}
+ }
+ d.querySelector('#attachments').innerHTML=[...saved,...files].map((file,index)=>{
+  const name=esc(file.name),pending=index>=saved.length;
+  let preview='';
+  if(pending&&file.type.startsWith('image/')){
+   let url=previewUrls.get(file);
+   if(!url){url=URL.createObjectURL(file);previewUrls.set(file,url);}
+   preview=`<img src="${url}" alt="" decoding="async" loading="lazy">`;
+  }else if(pending){preview='<span aria-hidden="true">▶</span>';}
+  const progress=pending?`<div class="file-progress" hidden><progress max="100" value="0" aria-label="${name} 업로드"></progress><small></small></div>`:'';
+  return `<div class="attachment">${preview}<div class="attachment-info"><span>${name}</span>${progress}</div><button type="button" data-remove-file="${index}" aria-label="${name} 첨부 제거">✕</button></div>`;
+ }).join('');
+ writer?.sync();
+}
+const pickerInput=d.querySelector('#files');
+function showAttachmentLimit(){
+ const alert=dialog('첨부는 최대 10개예요','<p>사진과 동영상은 한 글에 10개까지 올릴 수 있어요. 다른 파일을 넣으려면 선택한 파일을 하나 빼 주세요.</p><div class="dialog-foot"><button type="button" class="primary" data-ok>확인</button></div>');
+ alert.querySelector('[data-ok]').onclick=()=>alert.close();
+ alert.addEventListener('close',()=>{if(d.open)writer?.open('photo');},{once:true});
+}
+pickerInput.onclick=e=>{
+ if(saved.length+files.length>=ATTACHMENT_LIMIT){e.preventDefault();showAttachmentLimit();}
+};
+pickerInput.onchange=e=>{
+ const incoming=Array.from(e.target.files);e.target.value='';
+ const remaining=ATTACHMENT_LIMIT-saved.length-files.length,accepted=incoming.slice(0,remaining);
+ const error=form.querySelector('.error');
+ const total=[...saved,...files,...accepted].reduce((sum,file)=>sum+file.size,0);
+ if(accepted.some(file=>!types[file.type]||!file.size||file.size>52428800)||total>209715200){
+  error.textContent='지원하는 사진·동영상을 파일당 50MB, 전체 200MB 이내로 선택해 주세요.';
+ }else{
+  error.textContent='';
+  if(accepted.length){files.push(...accepted);attachments();}
+ }
+ if(incoming.length>remaining)showAttachmentLimit();
+};
 d.addEventListener('click',e=>{const b=e.target.closest('[data-remove-file]');if(!b||busy)return;const i=+b.dataset.removeFile;if(i<saved.length)saved.splice(i,1);else files.splice(i-saved.length,1);attachments();});attachments();
 const draftSnapshot=()=>JSON.stringify({fields:[...new FormData(form)],media:saved.map(f=>f.path),files:files.map(f=>[f.name,f.size,f.lastModified])}),initialDraft=draftSnapshot();
 const dirty=()=>draftSnapshot()!==initialDraft;
 d.requestDismiss=()=>{if(busy)return;if(writer?.close(true))return;if(dirty())confirmAction('작성 중인 내용을 지울까요?','',()=>d.close());else d.close();};
 const protectUnload=e=>{if(d.isConnected&&(busy||dirty())){e.preventDefault();e.returnValue='';}};
 window.addEventListener('beforeunload',protectUnload);
-d.addEventListener('cancel',e=>{e.preventDefault();d.requestDismiss();});d.querySelector('[data-close]').onclick=d.requestDismiss;d.addEventListener('close',()=>{window.removeEventListener('beforeunload',protectUnload);for(const url of previewUrls)URL.revokeObjectURL(url);});
+d.addEventListener('cancel',e=>{e.preventDefault();d.requestDismiss();});d.querySelector('[data-close]').onclick=d.requestDismiss;d.addEventListener('close',()=>{window.removeEventListener('beforeunload',protectUnload);for(const url of previewUrls.values())URL.revokeObjectURL(url);});
 form.onsubmit=async e=>{e.preventDefault();if(busy)return;const fields=Object.fromEntries(new FormData(form));fields.room_id=existing?.room_id||fields.room_id;fields.all_day=form.elements.all_day.checked;fields.id=entryId;fields.updated_at=existing?.updated_at;fields.media=[...saved];
 const kind=form.elements.kind.value;
 if(activities?.labels[kind]){
@@ -685,35 +844,95 @@ if(activities?.labels[kind]){
 }
 delete fields.activity_name;delete fields.activity_option;
 if(fields.kind==='event'||fields.kind==='trip'){fields.starts_at=fields.starts_at+(fields.all_day?'T00:00:00+09:00':':00+09:00');fields.ends_at=fields.ends_at+(fields.all_day?'T23:59:59+09:00':':00+09:00');if(Date.parse(fields.ends_at)<Date.parse(fields.starts_at)){form.querySelector('.error').textContent='종료 날짜는 시작 날짜 이후로 정해 주세요.';return;}}else{fields.starts_at=null;fields.ends_at=null;fields.location='';fields.all_day=false;}
-if(!fields.title.trim()&&!fields.body.trim()&&!saved.length&&!files.length){form.querySelector('.error').textContent='글을 쓰거나 사진·동영상을 선택해 주세요.';return;}busy=true;form.querySelector('.error').textContent='';form.querySelectorAll('button,input,textarea,select').forEach(el=>el.disabled=true);uploaded=[];
+if(!fields.title.trim()&&!fields.body.trim()&&!saved.length&&!files.length){form.querySelector('.error').textContent='글을 쓰거나 사진·동영상을 선택해 주세요.';return;}busy=true;
+if(files.length){writer?.open('photo',false);form.querySelector('.composer-extras').open=true;}
+form.querySelector('.error').textContent='';form.querySelectorAll('button,input,textarea,select').forEach(el=>el.disabled=true);uploaded=[];
+const rows=Array.from(d.querySelectorAll('.file-progress'));
+function setProgress(index,percent,label){
+ const row=rows[index];row.hidden=false;
+ row.querySelector('progress').value=percent;
+ row.querySelector('small').textContent=label;
+}
 try{
- for(let i=0;i<files.length;i++){
-  const file=files[i],base=`${user.id}/${fields.room_id}/${entryId}/${uuid()}`,path=`${base}.${types[file.type]}`;
-  d.querySelector('#upload-status').textContent=`첨부 ${i+1}/${files.length} 미리보기 준비 중…`;
-  const preview=await makePreview(file);
-  if(preview){
-   const thumbPath=`${base}.thumb.webp`;
-   const {error:thumbError}=await client.storage.from(bucket).upload(thumbPath,preview,{contentType:'image/webp',upsert:false,cacheControl:'0'});
-   if(!thumbError)uploaded.push(thumbPath);
+ const owner=user.id,generation=mediaGeneration,media=Array(files.length),localPreviews=new Map();
+ let next=0,completed=0,firstError,prepare=Promise.resolve();
+ rows.forEach((_,i)=>setProgress(i,0,'대기 중'));
+ const status=d.querySelector('#upload-status');
+ if(files.length)status.textContent=`첨부 0 / ${files.length}개 완료`;
+ async function worker(){
+  while(!firstError&&next<files.length){
+   const index=next++,file=files[index],base=`${owner}/${fields.room_id}/${entryId}/${uuid()}`,path=`${base}.${types[file.type]}`;
+   try{
+    setProgress(index,0,'준비 중');
+    // Decode one full-size photo at a time while another file is transferring.
+    prepare=prepare.then(()=>makePreview(file));
+    const preview=await prepare;
+    let previewBytes=preview?.size||0;
+    const progress=loaded=>{
+     const pct=Math.min(99,Math.floor(100*loaded/(file.size+previewBytes)));
+     setProgress(index,pct,pct+'%');
+    };
+    if(preview){
+     const thumbPath=base+'.thumb.webp';
+     try{
+      await uploadGroupFile(thumbPath,preview,owner,progress);
+      uploaded.push(thumbPath);localPreviews.set(thumbPath,preview);
+     }catch{previewBytes=0;}
+    }
+    await uploadGroupFile(path,file,owner,loaded=>progress(previewBytes+loaded));
+    uploaded.push(path);media[index]={path,name:file.name};
+    if(!previewBytes&&file.type.startsWith('image/')&&file.size<=160*1024)localPreviews.set(path,file);
+    setProgress(index,100,'100% · 완료');
+    status.textContent=`첨부 ${++completed} / ${files.length}개 완료`;
+   }catch(error){firstError??=error;setProgress(index,0,'전송 실패');}
   }
-  d.querySelector('#upload-status').textContent=`첨부 ${i+1}/${files.length} 원본 올리는 중…`;
-  const {error}=await client.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false,cacheControl:'0'});
-  if(error)throw error;
-  uploaded.push(path);fields.media.push({path,name:file.name});
  }
+ await Promise.all(Array.from({length:Math.min(2,files.length)},worker));
+ if(firstError)throw firstError;
+ if(user?.id!==owner||!d.isConnected)throw Error('그룹 이용 상태가 바뀌었어요.');
+ fields.media.push(...media);
  d.querySelector('#upload-status').textContent='기록을 저장하고 있어요…';
  const result=await api('save',fields);published=true;
  const retained=new Set(result.media.flatMap(f=>[f.path,f.preview_path].filter(Boolean)));
  await removeFiles(uploaded.filter(path=>!retained.has(path)));
  if(existing)await removeFiles(existing.media.filter(x=>!saved.some(f=>f.path===x.path)).flatMap(f=>[f.path,f.preview_path]));
+ if(user?.id===owner&&generation===mediaGeneration){
+  for(const [path,blob] of localPreviews)if(retained.has(path))cacheMedia(path,blob);
+ }
  d.close();roomId=fields.room_id;date='';query='';filter='all';replaceGroupRoute('#room='+roomId);await refresh();notify(existing?'수정했어요.':'그룹에 올렸어요.');
 }
-catch(err){if(!published)await removeFiles(uploaded);form.querySelector('.error').textContent=failure(err);d.querySelector('#upload-status').textContent='';}
+catch(err){
+ if(!published){
+  await removeFiles(uploaded);
+  rows.forEach((row,index)=>{if(row.querySelector('small').textContent!=='전송 실패')setProgress(index,0,'다시 올리기 대기');});
+ }
+ form.querySelector('.error').textContent=failure(err);d.querySelector('#upload-status').textContent='';
+}
 finally{busy=false;form.querySelectorAll('button,input,textarea,select').forEach(el=>el.disabled=false);if(existing)form.elements.room_id.disabled=true;if(activity)form.elements.kind.disabled=true;schedule();}};
 }
-async function comments(p){const d=dialog('댓글',`<div id="comment-list"></div><button id="older-comments" hidden>이전 댓글 더 보기</button><form><label class="field">댓글 남기기<textarea name="body" required maxlength="2000" placeholder="댓글을 입력하세요."></textarea></label><p class="error" role="alert"></p><div class="dialog-foot"><button class="primary">등록</button></div></form>`);let rows=[],requestId=uuid(),listRun=0,appendBusy=false;
-async function load(append=false){if(append&&appendBusy)return;const ticket=++listRun;appendBusy=true;d.querySelector('#older-comments').disabled=true;try{const last=append?rows.at(-1):null,data=await api('comments',{id:p.id,before:last?.created_at,before_id:last?.id});if(!d.isConnected||ticket!==listRun)return;rows=append?[...new Map([...rows,...data.slice(0,50)].map(c=>[c.id,c])).values()]:data.slice(0,50);d.querySelector('#comment-list').innerHTML=rows.map(c=>`<div class="comment"><div><b class="author">${esc(c.author_name)}</b><p>${esc(c.body)}</p><time>${dateText(c.created_at)}</time></div>${c.author_id===user.id?`<button class="danger" data-delete-comment="${c.id}">삭제</button>`:''}</div>`).join('')||'<p class="muted">첫 댓글을 남겨 보세요.</p>';d.querySelector('#older-comments').hidden=data.length<=50;}finally{if(ticket===listRun){appendBusy=false;d.querySelector('#older-comments').disabled=false;}}}
-d.querySelector('#older-comments').onclick=()=>load(true).catch(e=>notify(failure(e)));d.addEventListener('click',async e=>{const b=e.target.closest('[data-delete-comment]');if(!b)return;b.disabled=true;try{await api('delete_comment',{comment_id:b.dataset.deleteComment});await load();}catch(err){notify(failure(err));b.disabled=false;}});
+async function comments(p){
+ const d=dialog('댓글',`<div id="comment-list"></div><p data-comment-status role="status"></p><button type="button" data-comment-retry hidden>댓글 다시 불러오기</button><button id="older-comments" hidden>이전 댓글 더 보기</button><form><label class="field">댓글 남기기<textarea name="body" required maxlength="2000" placeholder="댓글을 입력하세요."></textarea></label><p class="error" role="alert"></p><div class="dialog-foot"><button class="primary">등록</button></div></form>`);
+ const list=d.querySelector('#comment-list'),status=d.querySelector('[data-comment-status]'),retry=d.querySelector('[data-comment-retry]'),older=d.querySelector('#older-comments');
+ let rows=[],requestId=uuid(),listRun=0,appendBusy=false;
+ async function load(append=false){
+  if(append&&appendBusy)return;
+  const ticket=++listRun;appendBusy=true;older.disabled=true;retry.hidden=true;
+  status.hidden=false;status.textContent='댓글을 불러오고 있어요…';
+  try{
+   const last=append?rows.at(-1):null,data=await api('comments',{id:p.id,before:last?.created_at,before_id:last?.id});
+   if(!d.isConnected||ticket!==listRun)return;
+   rows=append?[...new Map([...rows,...data.slice(0,50)].map(c=>[c.id,c])).values()]:data.slice(0,50);
+   list.innerHTML=rows.map(c=>`<div class="comment"><div><b class="author">${esc(c.author_name)}</b><p>${esc(c.body)}</p><time>${dateText(c.created_at)}</time></div>${c.author_id===user.id?`<button class="danger" data-delete-comment="${c.id}">삭제</button>`:''}</div>`).join('')||'<p class="muted">첫 댓글을 남겨 보세요.</p>';
+   older.hidden=data.length<=50;status.hidden=true;
+  }catch(error){
+   if(!d.isConnected||ticket!==listRun)return;
+   if(error?.code==='42501'){rows=[];list.replaceChildren();}
+   older.hidden=true;status.textContent=failure(error);retry.hidden=false;
+   retry.onclick=()=>load(append&&rows.length>0);
+  }finally{if(ticket===listRun){appendBusy=false;older.disabled=false;}}
+ }
+ older.onclick=()=>load(true);
+ d.addEventListener('click',async e=>{const b=e.target.closest('[data-delete-comment]');if(!b)return;b.disabled=true;try{await api('delete_comment',{comment_id:b.dataset.deleteComment});await load();}catch(err){notify(failure(err));b.disabled=false;}});
 d.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');if(b.disabled)return;b.disabled=true;try{await api('comment',{id:p.id,comment_id:requestId,body:f.elements.body.value});requestId=uuid();f.reset();await load();}catch(err){f.querySelector('.error').textContent=failure(err);}finally{b.disabled=false;}};d.addEventListener('close',()=>loadFeed());await load();}
 let headerNotifications, noticeValue = '', noticeRequest = 0;
 const noticeHost = $('#group-service-notice');
@@ -756,8 +975,10 @@ async function openNotificationRoom(id){
    }
 async function initialize(){
  try{
-  client=window.OjjudaGetClient?await window.OjjudaGetClient():
-   window.supabase.createClient(window.OJJUDA_CONFIG.supabaseUrl,window.OJJUDA_CONFIG.supabaseKey);
+  const entry=await options.entry;
+  if(entry?.error)throw entry.error;
+  client=entry?.client||(window.OjjudaGetClient?await window.OjjudaGetClient():
+   window.supabase.createClient(window.OJJUDA_CONFIG.supabaseUrl,window.OJJUDA_CONFIG.supabaseKey));
   if(lifetime.signal.aborted)return;
   const ticket=++authEpoch;
   const listener=client.auth.onAuthStateChange((event,session)=>{
@@ -768,25 +989,30 @@ async function initialize(){
   });
   authSubscription=listener?.data?.subscription;
   if(!integrated)headerNotifications=window.OjjudaNotifications?.install({
-   client,getUserId:()=>user?.id||null,
+   app:'agit',client,getUserId:()=>user?.id||null,
    onOpenCard:id=>openServicePage('/park/?card='+encodeURIComponent(id)),
    onKeepCard:(id,kind)=>openServicePage('/park/?card='+encodeURIComponent(id)+'&keep='+encodeURIComponent(kind)),
    onOpenInquiry:id=>openServicePage('/world.html?tab=my&inquiry='+encodeURIComponent(id)),
    onOpenWorld:(type,id)=>openServicePage('/world.html?notice='+encodeURIComponent(type)+'&target='+encodeURIComponent(id)),
    onOpenGroup:openNotificationRoom
   });
-  const {data,error}=await client.auth.getUser();
+  const {data,error}=entry?.identity||await client.auth.getUser();
+  // An account may have changed while the group assets were downloading.
+  const session=entry?await client.auth.getSession():null;
   if(ticket!==authEpoch)return;
-  if(error||!data.user||data.user.is_anonymous){gate();return;}
+  if(error||!data?.user||data.user.is_anonymous||
+     entry&&(entry.account!==data.user.id||session.error||session.data?.session?.user?.id!==entry.account)){gate();return;}
   user=data.user;void headerNotifications?.refresh();void refreshGroupNotice();
-  const match=location.hash.match(/^#room=([a-f0-9-]{36})$/);
-  roomId=match?.[1]||null;
+  const target=linkedRoom();
+  roomId=target;
   if(roomId)await reloadRooms();
-  render();if(roomId)await loadFeed();await showSharedInvitation();
+  if(ticket!==authEpoch)return;
+  render(!!target&&!roomId);if(roomId)await loadFeed();await showSharedInvitation();
  }catch(e){if(!lifetime.signal.aborted)gate(failure(e));}
  finally{markReady();}
 }
 listen(window,'popstate',event=>{
+ returningToDirectory=false;clearTimeout(directoryReturnTimer);
  if(!user||!visible())return;
  const index=Number(event.state?.ojjudaGroupIndex)||0,direction=index<groupHistoryIndex?-1:1;groupHistoryIndex=index;
  if(pendingDialogDismiss){
@@ -808,11 +1034,12 @@ listen(window,'popstate',event=>{
   if(direction>0&&index<groupHistoryMaximum){history.forward();return;}
   replaceGroupRoute(location.href);
  }
- const match=location.hash.match(/^#room=([a-f0-9-]{36})$/),nextRoom=rooms.some(r=>r.id===match?.[1])?match[1]:null;
+ const target=linkedRoom(),nextRoom=rooms.some(r=>r.id===target)?target:null;
+ if(target&&!nextRoom)replaceGroupRoute(directoryPath());
  // Dismissing a dialog returns to the existing room and its focused opener.
  // Rebuilding that same feed would discard the live DOM and reading position.
- if(nextRoom===roomId)return;
- navigationRun++;roomId=nextRoom;date='';render();void loadFeed();void showSharedInvitation();
+ if(nextRoom===roomId&&(!target||nextRoom))return;
+ navigationRun++;roomId=nextRoom;date='';render(!!target&&!nextRoom);void loadFeed();void showSharedInvitation();
 });
 listen(document,'visibilitychange',()=>{
  if(!visible()||!user)return;
@@ -838,16 +1065,32 @@ return {
  suspend(){coverRoom();},
  resume(){if(accessStatus)void checkRoomAccess();},
  roomHash:()=>user&&currentRoom()?'#room='+roomId:'',
+ async openMine(){
+  await ready;
+  if(!user||!visible()||lifetime.signal.aborted||onlyMine&&!roomId&&!directoryQuery&&!directoryDraft)return;
+  onlyMine=true;directoryQuery=directoryDraft='';directory=[];directoryHasMore=false;route();
+ },
  async openRoom(id){await ready;if(user&&visible()&&!lifetime.signal.aborted)await openNotificationRoom(id);},
  invite(){
   const room=currentRoom();
   if(!room||!user||room.deleting||room.age_eligible===false||room.password_confirmation_required)return false;
   void shareInvitation(room);return true;
  },
+ returnHome(){
+  if(!user||!visible()||lifetime.signal.aborted||!location.hash.startsWith('#room='))return false;
+  returnToDirectory();
+  return true;
+ },
  back(){
   if(headerNotifications?.isOpen()){headerNotifications.close();return true;}
   if(history.state?.ojjudaGroupDialog){history.back();return true;}
-  if(location.hash.startsWith('#room=')){if(groupHistoryIndex>0)history.back();else route();return true;}
+  if(location.hash.startsWith('#room=')){
+   // Step through history only when this room was opened from the group list of
+   // the same visit; otherwise Back would land on the tab visited in between.
+   if(directoryBehindRoom()&&groupHistoryIndex>0)returnToDirectory();
+   else route(null,true);
+   return true;
+  }
   return false;
  },
  destroy(){

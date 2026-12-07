@@ -8,29 +8,39 @@ declare global {
 }
 
 export const destinations=[
-  {id:"today",label:"오늘",icon:"letter"},
-  {id:"inbox",label:"마음함",icon:"heart"},
-  {id:"profile",label:"내 파장",icon:"user"},
+  {id:"today",label:"오늘",icon:"wave"},
+  {id:"assessments",label:"검사",icon:"assessment"},
+  {id:"harmony",label:"울림",icon:"signal"},
+  {id:"inbox",label:"주파수",icon:"chat"},
+  {id:"profile",label:"내파장",icon:"user"},
 ] as const;
 export type Tab=typeof destinations[number]["id"]|"radar"|"chat";
 export type Route={tab:Tab;thread:string};
+export type RouteAnchor=""|"answers";
 
 export function readRoute():Route {
   const params=new URLSearchParams(location.search);
   const thread=params.get("chat")||"";
   if(thread)return {tab:"chat",thread};
+  const hash=location.hash.slice(1);
+  if(hash==="harmony"||hash==="answers")return {tab:"harmony",thread:""};
+  if(hash==="assessments")return {tab:"assessments",thread:""};
+  if(hash==="today")return {tab:"today",thread:""};
+  if(hash==="inbox")return {tab:"inbox",thread:""};
+  if(hash==="account"||hash==="profile")return {tab:"profile",thread:""};
   if(params.get("tab")==="radar")return {tab:"radar",thread:""};
   if(params.get("tab")==="chat")return {tab:"inbox",thread:""};
+  if(params.get("tab")==="account")return {tab:"profile",thread:""};
   const tab=destinations.find(item=>item.id===params.get("tab"))?.id;
   return {tab:tab??(params.get("view")==="radar"?"radar":"today"),thread:""};
 }
 
-export function routeHref(tab:Tab,thread="",answers=false){
+export function routeHref(tab:Tab,thread="",anchor:RouteAnchor=""){
   const url=new URL(location.href);
   for(const key of ["tab","view","chat"])url.searchParams.delete(key);
-  if(tab!=="today")url.searchParams.set("tab",tab);
+  if(tab!=="today"&&tab!=="harmony"&&tab!=="assessments")url.searchParams.set("tab",tab);
   if(tab==="chat"&&thread)url.searchParams.set("chat",thread);
-  url.hash=answers?"answers":"";
+  url.hash=anchor||(tab==="harmony"?"harmony":tab==="assessments"?"assessments":"");
   return url.pathname+url.search+url.hash;
 }
 

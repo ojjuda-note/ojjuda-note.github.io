@@ -10,7 +10,7 @@
  const validRequestId=id=>typeof id==='string'&&/^[a-zA-Z0-9-]{1,80}$/.test(id);
  let active=null;
  window.OjjudaRestaurantGuide={
-  open({owner=null,authorized=()=>true,recommendations=null,openRecommendations=false}={}){
+  open({owner=null,authorized=()=>true,recommendations=null,openRecommendations=false,restaurantId=null,fromTogether=false}={}){
    const allowed=()=>{try{return authorized()===true;}catch{return false;}};
    if(!allowed())return false;
    if(active){
@@ -25,7 +25,12 @@
    const dialog=document.createElement('dialog');
    dialog.className='restaurant-guide-dialog';
    dialog.setAttribute('aria-label','인증맛집 · 일상');
-   dialog.innerHTML='<header class="restaurant-guide-header"><a class="agit-home-link" href="/world.html" aria-label="오쭈다 아지트 홈으로 이동"><img src="/favicon.svg?v=20261022-agit-logo2" alt="" width="24" height="24"><span>오쭈다 <strong>아지트</strong></span></a><span>인증맛집 <small>일상</small></span><button type="button" aria-label="아지트로 돌아가기">← 아지트</button></header><p class="restaurant-guide-message" role="status" hidden></p><iframe title="인증맛집 · 가이드 선정과 방송 출연 지도" allow="geolocation; clipboard-write; web-share"></iframe>';
+   dialog.innerHTML='<header class="restaurant-guide-header"><button type="button" aria-label="아지트로 돌아가기">← 아지트</button><span>인증맛집 <small>일상</small></span><a class="agit-home-link" href="/world.html" aria-label="오쭈다 아지트 홈으로 이동"><img src="/favicon.svg?v=20261022-agit-logo2" alt="" width="24" height="24"><span>오쭈다 <strong>아지트</strong></span></a></header><p class="restaurant-guide-message" role="status" hidden></p><iframe title="인증맛집 · 가이드 선정과 방송 출연 지도" allow="geolocation; clipboard-write; web-share"></iframe>';
+   const returnButton=dialog.querySelector('header button');
+   if(fromTogether){
+    returnButton.textContent='← 같이';
+    returnButton.setAttribute('aria-label','같이로 돌아가기');
+   }
    const frame=dialog.querySelector('iframe');
    const hasMemberMenu=typeof recommendations?.open==='function';
    const ratings=recommendations?.ratings;
@@ -34,7 +39,7 @@
    const hasComments=typeof comments?.list==='function'&&typeof comments?.save==='function'&&typeof comments?.remove==='function';
    const hasMemberData=!!owner&&typeof recommendations?.getMapPage==='function';
    const ratingRequests=new Set(),commentRequests=new Set(),mapRequests=new Set();
-   frame.src='/games/certified-restaurants/index.html?v=20261111-restaurants-broadcast1&embedded=1'+(hasMemberMenu?'&member-menu=1':'')+(hasRatings?'&member-ratings=1':'')+(hasComments?'&member-comments=1':'')+(owner&&hasComments?'&can-comment=1':'')+(hasMemberData?'&member-recommendations=1':'');
+   frame.src='/games/certified-restaurants/index.html?v=20261204-maplist1&embedded=1'+(fromTogether?'&from=together':'')+(validRatingId(restaurantId)?'&restaurantId='+encodeURIComponent(restaurantId):'')+(hasMemberMenu?'&member-menu=1':'')+(hasRatings?'&member-ratings=1':'')+(hasComments?'&member-comments=1':'')+(owner&&hasComments?'&can-comment=1':'')+(hasMemberData?'&member-recommendations=1':'');
    const status=dialog.querySelector('.restaurant-guide-message');
    let disposed=false,closing=null,authTimer=null,unsubscribeChanges=null,childWasOpen=false;
    const current=()=>!disposed&&active?.dialog===dialog&&allowed();
@@ -66,6 +71,12 @@
      if(disposed)return true;
      if(!allowed())return close(true);
      if(value===false||childOpen())return false;
+     if(fromTogether){
+      // Removing the overlay on World schedules history.back() and can cancel this exit.
+      window.addEventListener('pagehide',finish,{once:true});
+      location.replace('/doori/');
+      return true;
+     }
      return finish();
     };
     if(result?.then){
@@ -149,12 +160,12 @@
    active={dialog,owner,current,close,back,childOpen,openRecommendations:showRecommendations};
    frame.addEventListener('load',loaded);
    window.addEventListener('message',receive);
-   dialog.querySelector('header button').addEventListener('click',()=>close());
+   returnButton.addEventListener('click',()=>close());
    dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
    if(hasMemberData&&typeof recommendations.subscribeChanges==='function')unsubscribeChanges=recommendations.subscribeChanges(mapChanged);
    authTimer=setInterval(()=>{if(disposed)return;if(!allowed()){close(true);return;}const childIsOpen=childOpen();if(childWasOpen&&!childIsOpen)mapChanged();childWasOpen=childIsOpen;},750);
    document.body.append(dialog);document.body.classList.add('gaming');
-   dialog.showModal();dialog.querySelector('.agit-home-link').focus({preventScroll:true});
+   dialog.showModal();(fromTogether?returnButton:dialog.querySelector('.agit-home-link')).focus({preventScroll:true});
    if(openRecommendations)return showRecommendations();
    return true;
   },

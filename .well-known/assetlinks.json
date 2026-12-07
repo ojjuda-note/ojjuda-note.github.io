@@ -5,6 +5,64 @@
     ],
     "target": {
       "namespace": "android_app",
+      "package_name": "kr.ojjuda.lifetime",
+      "sha256_cert_fingerprints": [
+        "78:55:57:B9:A6:AC:2B:E9:CD:6A:AD:CC:41:8C:FF:84:6B:DD:C4:9E:7F:66:CB:AB:11:EB:1B:46:24:51:89:3F",
+        "20:39:76:D0:0F:6D:6A:C3:36:33:FF:01:D3:C4:C3:03:32:DA:5A:E2:E8:46:11:01:1F:00:C5:15:43:F5:0F:B3"
+      ]
+    },
+    "relation_extensions": {
+      "delegate_permission/common.handle_all_urls": {
+        "dynamic_app_link_components": [
+          {
+            "/": "/lifetime"
+          },
+          {
+            "/": "/lifetime/*"
+          },
+          {
+            "/": "*",
+            "exclude": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kr.ojjuda.star",
+      "sha256_cert_fingerprints": [
+        "E6:C0:EC:67:D8:15:4E:FD:AF:3D:81:4E:EE:3D:27:06:03:50:6F:D4:B3:A2:23:38:8B:1F:EB:15:10:10:E1:85",
+        "CC:85:62:A9:35:5C:15:3F:54:EE:62:7E:F7:04:3E:2B:56:00:73:FF:03:A5:67:C5:7E:63:F8:73:21:79:45:79"
+      ]
+    },
+    "relation_extensions": {
+      "delegate_permission/common.handle_all_urls": {
+        "dynamic_app_link_components": [
+          {
+            "/": "/star"
+          },
+          {
+            "/": "/star/*"
+          },
+          {
+            "/": "*",
+            "exclude": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
       "package_name": "kr.ojjuda.agit",
       "sha256_cert_fingerprints": [
         "99:24:73:40:5B:48:1B:CA:D0:B9:88:32:F1:1C:81:E4:12:57:79:A1:91:B1:1F:9E:A0:FA:5E:B4:22:54:B9:33",
@@ -58,6 +116,22 @@
             "?": {
               "place": "park"
             },
+            "exclude": true
+          },
+          {
+            "/": "/lifetime",
+            "exclude": true
+          },
+          {
+            "/": "/lifetime/*",
+            "exclude": true
+          },
+          {
+            "/": "/star",
+            "exclude": true
+          },
+          {
+            "/": "/star/*",
             "exclude": true
           },
           {

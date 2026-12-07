@@ -1,0 +1,18 @@
+Apparel campaign references (campaign.bin and campaign-study.tsv)
+
+SkirtBag, Ivana Barač, CC0 1.0. The original Instagram contact sheet contains six
+views of a single collection. We separated its panels to measure composition and
+compute one average scene vector. All six belong to the same training source.
+https://www.instagram.com/p/CNkOVqVJc97/
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Hoodie collection in black and tan, Diana Ramirez Perez / Spacehoes LLC,
+CC BY-SA 4.0. Two photographs from the same Instagram post were encoded as
+back-of-garment and fabric-detail exemplars. They are not independent test images.
+https://www.instagram.com/p/CbiKpFZlx3z/
+https://creativecommons.org/licenses/by-sa/4.0/
+
+The transformed visual descriptors and fitted reference bank in campaign.bin
+are distributed under Creative Commons Attribution-ShareAlike 4.0 International.
+Full photo credits, original download URLs and checksums are in campaign-study.tsv.
+No source photographs are included in the app. No endorsement is implied.

@@ -26,7 +26,7 @@ const adminPreview=()=>window.parent!==window&&window.parent.OjjudaAdminPreview?
 let externalPaused=false, runId=crypto.randomUUID(), completion=null, stopWinAnimation=null;
 let state=createGame(preferredDraw()), history=[], elapsed=0, started=false, selected=null, locked=false, winPlaying=false, lastTick=Date.now(), ignoreClickUntil=0, lastTap=null, pointer=null, toastTimer, saveWorking=true;
 try {
-  const saved=JSON.parse(localStorage.getItem(KEY));
+  const saved=recordOwner==='guest'?null:JSON.parse(localStorage.getItem(KEY));
   if(saved?.version===1 && validateState(saved.state)) {
     state=saved.state;
     if(typeof saved.runId==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(saved.runId))runId=saved.runId;
@@ -39,7 +39,7 @@ try {
 restoreWastePackets([...history,state]);
 
 function save(){
-  if(adminPreview())return;
+  if(adminPreview()||recordOwner==='guest')return;
   try {localStorage.setItem(KEY,JSON.stringify({version:1,state,history,elapsed,started,runId,completion}));saveWorking=true;}
   catch {saveWorking=false;}
   if(!saveWorking)$('#new-game').title='이 브라우저에서는 저장할 수 없어요';

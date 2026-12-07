@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {chromium} = require('playwright');
+const winterOutfits = require('./fixtures/pajang-winter-collection.cjs');
 const {detailFixture, detailRoot, detailUrl, measureDetail, checkDetail} = require('./fixtures/pajang-character-detail.cjs');
 
 const root = path.resolve(__dirname, '..');
@@ -192,7 +193,7 @@ async function assertNoOverflow(page,label) {
 
 async function openProfile(page,{ready=true}={}) {
   await page.waitForFunction(()=>!history.state?.pajangNavigation?.modal);
-  await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'내 파장',exact:true}).click();
+  await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'내파장',exact:true}).click();
   await page.getByRole('button',{name:'내 프로필 수정',exact:true}).click();
   const dialog=page.getByRole('dialog',{name:'내 프로필 수정',exact:true});
   await dialog.waitFor();
@@ -264,16 +265,16 @@ async function checkCharacterViewer(page,editor,detailRequests) {
   const button=name=>viewer.getByRole('button',{name,exact:true});
   await editor.getByRole('button',{name:'흰 티와 청바지 대두형',exact:true}).click();
   await button('이전 캐릭터').click();
-  await viewer.getByText('모카 데이트',{exact:true}).waitFor();
-  await checkDetail(viewer.locator('.pj-character-figure.mini'),211,'mini');
+  await viewer.getByText('차콜과 아이보리',{exact:true}).waitFor();
+  await checkDetail(viewer.locator('.pj-character-figure.mini'),223,'mini');
   await button('전신형').click();
-  await checkDetail(viewer.locator('.pj-character-figure.full'),211,'full');
+  await checkDetail(viewer.locator('.pj-character-figure.full'),223,'full');
   await button('이전 캐릭터').click();
-  await viewer.getByText('그레이 핀스트라이프',{exact:true}).waitFor();
+  await viewer.getByText('레더와 벨벳',{exact:true}).waitFor();
   const fallback=viewer.locator('.pj-character-figure.full');
   assert.ok((await paintedHeight(fallback)).fraction>0.9);
-  assert.match(await fallback.evaluate(el=>el.style.backgroundImage),/hd\/avatars-pinstripe-20261128/);
-  assert.ok(detailRequests.includes(detailUrl(209,'full')),'a missing detail sheet falls back to its original outfit');
+  assert.match(await fallback.evaluate(el=>el.style.backgroundImage),/hd\/avatars-winter-20261129-05/);
+  assert.ok(detailRequests.includes(detailUrl(221,'full')),'a missing detail sheet falls back to its original outfit');
   await button('다음 캐릭터').click();
   await page.keyboard.press('ArrowRight');
   await viewer.getByText('흰 티와 청바지',{exact:true}).waitFor();
@@ -288,9 +289,9 @@ async function checkCharacterViewer(page,editor,detailRequests) {
   assert.ok((await paintedHeight(corrected)).fraction>0.9);
   await button('목록으로').click();
   await category.selectOption('일상복');
-  await search.fill('차분');
+  await search.fill('겨울 커플룩');
   const names=await editor.locator('.pj-avatar-card strong').allTextContents();
-  assert.ok(names.length>=2,'comparison requires at least two outfits matching both filters');
+  assert.deepEqual(names,winterOutfits.map(look=>look.name),'the member sees one entry per winter pair');
   const tile=editor.getByRole('button',{name:names[0]+' 전신형',exact:true});
   for(const width of [320,390]){
     await page.setViewportSize({width,height:640});
@@ -301,6 +302,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
     await tile.click();
     await viewer.waitFor();
     const figure=viewer.locator('.pj-character-figure.full');
+    await checkDetail(figure,winterOutfits[0].male,'full');
     const whole=await paintedHeight(figure);
     assert.ok(whole.height>=3*oldFrame*thumbnail.fraction-1,'the whole outfit is large enough before zoom');
     const viewport=viewer.locator('.pj-viewer-scroll');
@@ -346,7 +348,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
   await button('목록으로').click();
   await viewer.waitFor({state:'hidden'});
   assert.equal(await category.inputValue(),'일상복');
-  assert.equal(await search.inputValue(),'차분');
+  assert.equal(await search.inputValue(),'겨울 커플룩');
   assert.deepEqual(await editor.locator('.pj-avatar-card strong').allTextContents(),names);
   assert.equal(await stage.getAttribute('aria-label'),original);
   assert.deepEqual(await page.evaluate(()=>[window.preferenceFixture.purchases.length,window.preferenceFixture.detailSaves.length,
@@ -366,7 +368,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
   const errors=[];
   try{
     await fs.mkdir(artifacts,{recursive:true});
-    const detailFiles=await detailFixture([101,120,153,211]);
+    const detailFiles=await detailFixture([101,120,153,213,223]);
     const detailRequests=[];
     const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,locale:'ko-KR',hasTouch:true});
     await context.route('**/*',async route=>{
@@ -392,14 +394,43 @@ async function checkCharacterViewer(page,editor,detailRequests) {
     page.on('pageerror',error=>errors.push(error.message));
     const reset=async()=>{
       if(page.url().startsWith(origin))await page.evaluate(()=>history.replaceState(null,'',location.href));
-      await page.goto(address);
-      await page.locator('#answers .answercard').nth(3).waitFor();
+      await page.goto(address+'#answers');
+      await page.locator('#answers').waitFor();
     };
     await reset();
+    // The relationship-intent answer feed was replaced by the daily 밸런스·심리
+    // hero and the 모두의 선택 feed; those screens are gone, so this script only
+    // documents the retired layout. Run it with PAJANG_LEGACY_ANSWERS=1 and an
+    // older bundle to inspect it again.
+    if(!await page.locator('[aria-label="원하는 인연으로 필터"]').count()){
+      console.log('SKIP pajang-profile-preferences-ui: answer feed retired (see tests/pajang-balance-browser.cjs)');
+      return;
+    }
 
     // Relationship filters are server requests; an unclassified member remains in All.
     const answers=page.locator('#answers');
+    // The v3 layout shows the relationship filters in place; older markup keeps
+    // them behind a "답변 고르기" summary.
+    const openFilters=async()=>{
+      const sheet=answers.locator('.pj-filter-sheet');
+      if(!await sheet.count())return;
+      if(await sheet.evaluate(node=>node.open))return;
+      const summary=sheet.locator('summary');
+      if(await summary.isVisible())await summary.click();
+    };
+    await openFilters();
     const filters=answers.locator('[aria-label="원하는 인연으로 필터"]');
+    // Gender dots and the sort control share one line, the chips take the next one,
+    // and no summary has to be opened first.
+    assert.equal(await answers.locator('.pj-filter-sheet > summary').isVisible(),false,'the filter bar has no summary toggle');
+    assert.equal(await filters.isVisible(),true,'relationship chips are shown without opening a sheet');
+    const filterLines=await answers.evaluate(node=>{
+      const box=selector=>{const el=node.querySelector(selector);if(!el)return null;const r=el.getBoundingClientRect();return {top:Math.round(r.top),left:Math.round(r.left),right:Math.round(r.right),bottom:Math.round(r.bottom)};};
+      return {genders:box('.answer-genders'),sort:box('.sort'),chips:box('.chips')};
+    });
+    assert.ok(filterLines.genders&&filterLines.sort&&filterLines.chips,'the filter bar keeps its parts');
+    assert.equal(filterLines.genders.top,filterLines.sort.top,'gender dots and the sort control share one line');
+    assert.ok(filterLines.chips.top>=filterLines.genders.bottom,'relationship chips sit under them');
     assert.deepEqual(await filters.getByRole('button').allTextContents(),['전체',...intentOptions.map(([,label])=>label)]);
     assert.equal(await answers.locator('.answercard').count(),5,'All includes my answer and members without an inferred intention');
     const ownPortrait=answers.locator('.answercard').filter({hasText:'함께 나눌 이야기가 좋아요.'}).locator('.pj-character-portrait');
@@ -412,6 +443,13 @@ async function checkCharacterViewer(page,editor,detailRequests) {
     assert.match(await conversationCard.locator('.answer-intents').textContent(),/친구/);
     for(const width of [320,390]){
       await page.setViewportSize({width,height:844});
+      const oneLine=await answers.evaluate(node=>{
+        const box=selector=>{const el=node.querySelector(selector);if(!el)return null;const r=el.getBoundingClientRect();return {top:Math.round(r.top),bottom:Math.round(r.bottom),left:Math.round(r.left),right:Math.round(r.right)};};
+        return {genders:box('.answer-genders'),sort:box('.sort'),chips:box('.chips'),width:document.documentElement.clientWidth};
+      });
+      assert.equal(oneLine.genders.top,oneLine.sort.top,'gender dots and the sort control share one line at '+width+'px');
+      assert.ok(oneLine.sort.right<=oneLine.width-1,'the sort control stays inside '+width+'px');
+      assert.ok(oneLine.chips.top>=oneLine.genders.bottom,'the chips take their own line at '+width+'px');
       const badge=await conversationCard.locator('.pj-character-portrait').boundingBox();
       assert.equal(badge.width,34,'the answer avatar stays compact');
       assert.equal(badge.height,34);
@@ -589,7 +627,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
     assert.equal(await settings.getByRole('region',{name:'공개 프로필',exact:true}).count(),0,
       'settings does not add an extra profile summary card');
     assert.equal(await onlyButton().count(),1,'settings has exactly one profile editor link');
-    await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'오늘',exact:true}).click();
+    await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'울림',exact:true}).click();
     assert.match(await ownPortrait.getAttribute('aria-label'),/나무/,'a stale feed row cannot reveal the hidden outfit');
     assert.equal(await ownPortrait.getAttribute('data-gender-tone'),null);
 
@@ -628,7 +666,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
     assert.equal(detailSaves[2].p_data.preferencesVersion,1,'retry uses the original expected version');
     assert.equal(await page.evaluate(()=>window.preferenceFixture.detail().name),'고친 보리');
     assert.equal(await page.evaluate(()=>window.preferenceFixture.detail().fields.job),'새 직업');
-    await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'오늘',exact:true}).click();
+    await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'울림',exact:true}).click();
     assert.match(await ownPortrait.getAttribute('aria-label'),/책방 가는 날/,'showing gender restores the saved outfit without reloading');
     assert.equal(await ownPortrait.getAttribute('data-gender-tone'),'male');
 
@@ -659,6 +697,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
 
     await reset();
     await page.evaluate(()=>{window.preferenceFixture.pagination=true;});
+    await openFilters();
     await filters.getByRole('button',{name:'대화',exact:true}).click();
     await answers.locator('.cardgrid[aria-busy="false"]').waitFor();
     assert.equal(await answers.locator('.answercard').count(),24,'only the server page is shown initially');
@@ -669,6 +708,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
     assert.equal(cursorCall.p_interest,'conversation','pagination keeps the relationship filter');
     assert.deepEqual(cursorCall.p_cursor,{offset:24,interest:'conversation'});
     await page.evaluate(()=>{window.preferenceFixture.deniedFeed=true;});
+    await openFilters();
     await filters.getByRole('button',{name:'친구',exact:true}).click();
     await answers.getByRole('alert').waitFor();
     assert.equal(await answers.locator('.answercard').count(),0,'authorization failure clears previously visible answers');

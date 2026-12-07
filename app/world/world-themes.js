@@ -4,11 +4,11 @@
 (()=>{'use strict';
 const STORAGE='ojjuda-world-theme-v1',DAY=86400000,KST=9*3600000;
 const catalog={
- classic:{name:'기본',headline:['오늘도','잘 왔어!'],copy:'오쭈다에서 잠깐 쉬다가, 한 판 놀다 가요.',period:'언제나'},
- spring:{name:'봄',headline:['우리 사이에','봄이 왔어.'],copy:'꽃처럼 피어나는 안부, 오쭈다에서 나눠요.',period:'3–5월'},
- summer:{name:'여름',headline:['여름엔','쉬어 가도 돼.'],copy:'무더운 하루에도 오쭈다는 작은 그늘이 돼요.',period:'6–8월'},
- autumn:{name:'가을',headline:['오늘은','여유 한 잔.'],copy:'오쭈다에서 가을빛 안부를 천천히 나눠요.',period:'9–11월'},
- winter:{name:'겨울',headline:['추울수록','가까이.'],copy:'오쭈다의 작은 온기가 하루를 데워요.',period:'12–2월'},
+ classic:{name:'기본',headline:['오늘도','여기서 만나!'],copy:'오쭈다에서 잠깐 쉬다가, 한 판 놀다 가요.',agitCopy:'모이면 신나고, 놀수록 가까워지는 우리.',period:'언제나'},
+ spring:{name:'봄',headline:['우리 사이에','봄이 왔어.'],copy:'꽃처럼 피어나는 안부, 오쭈다에서 나눠요.',agitCopy:'첫 모임 사진 한 장, 우리 그룹에 올려 볼까요?',period:'3–5월'},
+ summer:{name:'여름',headline:['이번 여름,','어디서 모일까?'],copy:'무더운 하루에도 오쭈다는 작은 그늘이 돼요.',agitCopy:'바다 한 표, 계곡 한 표! 우리 모임 투표로 정해요.',period:'6–8월'},
+ autumn:{name:'가을',headline:['우리 모임,','가을 소풍 갈까?'],copy:'오쭈다에서 가을빛 안부를 천천히 나눠요.',agitCopy:'같이 가고 싶은 곳을 그룹에 올려 봐요.',period:'9–11월'},
+ winter:{name:'겨울',headline:['추울수록','가까이.'],copy:'오쭈다의 작은 온기가 하루를 데워요.',agitCopy:'다 같이 찍은 사진을 보며 그날 웃던 이야기를 나눠요.',period:'12–2월'},
  newyear:{name:'새해',headline:['새해도','우리답게.'],copy:'새로운 시작, 오쭈다에서 첫 안부를 나눠요.',period:'1월 1일',date:'01-01'},
  seollal:{name:'설날',headline:['복 많이','나누는 날.'],copy:'설날의 따뜻한 인사, 오쭈다에도 가득.',period:'음력 1월 1일 전후 3일'},
  valentine:{name:'발렌타인데이',headline:['오늘은','더 다정하게.'],copy:'초콜릿보다 오래 남을 마음, 오쭈다에서.',period:'2월 14일',date:'02-14'},

@@ -1,0 +1,4 @@
+[data-ju-frame=profile_flower]{border-radius:50%;outline:3px solid #da9eaf;outline-offset:3px;box-shadow:0 0 0 8px #ffe5eb,0 0 22px #e9b4d4!important}
+[data-ju-frame=profile_mint]{border-radius:50%;outline:3px solid #79b8a9;outline-offset:3px;box-shadow:0 0 0 8px #e2f7ec,0 0 20px #a5d5c3!important}
+[data-ju-nickname=nickname_star]{text-shadow:0 0 12px #e6bb6c;color:#946427!important}[data-ju-nickname=nickname_star]::after{content:' ✦';font-size:.8em;color:#bb8e3c}
+html[data-ju-game=game_night] .gbox,html[data-ju-game=game_night] .ghead,html[data-ju-game=game_night] .spot-game-header{background:radial-gradient(ellipse at top,#464573,#16192f)!important;color:#fff4d8}html[data-ju-game=game_night] #gcv{outline:3px solid #b1a0d3;box-shadow:0 0 30px #7672b5}

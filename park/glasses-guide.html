@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101618">
+  <meta name="description" content="이븐리얼리티 G2와 로키드 AI 글라스에서 오쭈다 공원 카드를 읽는 방법을 확인하세요.">
+  <title>스마트 글라스 | 오쭈다 공원</title>
+  <link rel="canonical" href="https://ojjuda.kr/park/glasses-guide.html">
+  <link rel="stylesheet" href="/note/glasses.css?v=20261125-even-settings1">
+  <style>
+    main { max-width: 38rem; margin: auto; padding: 1.5rem; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+    h1 { margin: 1.2rem 0 .4rem; font-size: clamp(1.6rem, 5vw, 2rem); }
+    h2 { margin: 0 0 .8rem; font-size: 1.3rem; }
+    h3 { margin: 1.3rem 0 .3rem; font-size: 1rem; }
+    p { margin: 0 0 .9rem; }
+    a { color: #b9f9bc; text-underline-offset: .2em; }
+    nav { display: flex; gap: .75rem; flex-wrap: wrap; margin: 1.3rem 0 2rem; }
+    nav a { padding: .65rem .9rem; border: 1px solid #486055; border-radius: .65rem; text-decoration: none; }
+    section { margin: 1.5rem 0; padding: 1.4rem; border: 1px solid #405747; border-radius: 1rem; scroll-margin-top: 1rem; }
+    ol { padding-left: 1.4rem; }
+    li { margin-bottom: .65rem; }
+    details { max-width: none; margin: 1.3rem 0 0; text-align: left; }
+    details p { margin-top: .7rem; text-align: left; }
+    .downloads { margin: .7rem 0 0; }
+    .preview-link { display: inline-block; margin: .5rem 0; }
+    .source { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #405747; }
+    @media (max-width: 400px) { main { padding: 1rem; } section { padding: 1rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back-link" href="/park/?view=settings">← 공원 설정</a>
+    <h1>스마트 글라스</h1>
+    <p>안경에서 가까운 공원 카드와 답카드를 읽어요.<br>사용하는 안경을 골라 시작해 보세요.</p>
+    <nav aria-label="안경 선택">
+      <a href="#even-g2">이븐리얼리티 G2</a>
+      <a href="#rokid">로키드 AI 글라스 1</a>
+    </nav>
+
+    <section id="even-g2" aria-labelledby="even-title">
+      <h2 id="even-title">이븐리얼리티 G2</h2>
+      <h3>안경에서 열기</h3>
+      <p>휴대폰의 Even 앱 홈에서 <strong>오쭈다 공원</strong> 카드를 누르세요.</p>
+      <h3>베타 설치·업데이트</h3>
+      <p>초대를 수락한 계정으로 Even Hub → 프로필 → 내 플러그인 → <strong>베타</strong>에서 오쭈다 공원을 선택하세요.</p>
+      <nav class="downloads" aria-label="Even Realities 앱 다운로드">
+        <a href="https://play.google.com/store/apps/details?id=com.even.sg">Google Play</a>
+        <a href="https://apps.apple.com/kr/app/even-realities/id6747017725">App Store</a>
+      </nav>
+      <a class="preview-link" href="/park/glasses.html">휴대폰에서 카드 미리보기 →</a>
+    </section>
+
+    <section id="rokid" aria-labelledby="rokid-title">
+      <h2 id="rokid-title">로키드 AI 글라스 1</h2>
+      <h3>안경에서 열기</h3>
+      <p>처음에는 Hi Rokid와 같은 계정으로 공원을 등록하고 동기화해 주세요.</p>
+      <ol>
+        <li><a href="https://aiui-global.rokid.com/">Rokid AIUI Studio</a>에 로그인한 뒤 <strong>Import from GitHub</strong>에서 <a href="https://github.com/ojjuda-note/ojjuda-note.github.io/tree/main/note/rokid-agent">공원 프로젝트</a>를 가져오세요.</li>
+        <li>Studio의 <strong>Build &amp; Review → Package AIX</strong>를 누르세요.</li>
+        <li>휴대폰 Hi Rokid 앱에서 <strong>설정 → 개발자 → 안경 리소스 패키지 업데이트</strong>를 누르세요.</li>
+      </ol>
+      <p>동기화가 끝나면 안경에 <strong>“Hi Rokid, 오쭈다 공원 열어 줘”</strong>라고 말해 보세요.</p>
+      <h3>카드 읽기</h3>
+      <p>안경 다리를 앞뒤로 쓸어 항목을 옮기고 한 번 탭해 카드와 답카드를 여세요. 뒤로 가면 읽던 화면으로 돌아옵니다.</p>
+      <details>
+        <summary>개발자용 설치 파일</summary>
+        <p>컴퓨터와 안경을 USB로 연결해 설치할 때 사용해요.</p>
+        <a href="/park/rokid/ojjuda-park.aix" download="ojjuda-park.aix">공원 AIX 파일 받기</a>
+        · <a href="https://open.rokid.com/aiui/tutorials/delivery/install-an-aix-on-glasses?lang=en-US&amp;version=latest">USB 설치 방법</a>
+      </details>
+    </section>
+
+    <details class="source">
+      <summary>도시 경계 출처</summary>
+      <p>본 데이터는 통계청 통계지리정보서비스(<a href="https://sgis.kostat.go.kr">SGIS</a>)에서 공공누리 제1유형으로 개방한 행정동 경계를 가공한 것이며(가공: <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>으로 배포됩니다. 공원은 2026년 10월 경계를 시·군 단위로 합치고 단순화했습니다.</p>
+    </details>
+  </main>
+</body>
+</html>

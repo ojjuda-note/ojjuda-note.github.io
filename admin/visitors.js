@@ -19,7 +19,7 @@
     game_breakout:'벽돌깨기',game_spot:'틀린그림찾기',game_screw:'나사 풀기',
     game_bang:'뱅',game_tank:'탱크게임',game_tour:'오쭈다 투어',
     game_ttang:'땅따먹기',game_janggi:'장기',game_chess:'체스',
-    game_billiards:'당구',game_matgo:'맞고',game_poker:'포커',
+    game_billiards:'당구',game_matgo:'막고',game_poker:'포커',
     game_roulette:'룰렛',game_photo_ttang:'포토땅따먹기',game_other:'기타 게임'
   });
   const guestBoardLabels = Object.freeze({park:'공원 카드',group:'그룹',fanpages:'팬페이지',restaurants:'인증맛집'});

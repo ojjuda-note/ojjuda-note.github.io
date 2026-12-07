@@ -18,10 +18,20 @@ function greeting(history, other = {}) {
   return hello.chooseGreeting(history.state, history.info, context(history.today, other));
 }
 
+test('monthly achievements switch at Korea 01:00 while midnight stays in the previous month', () => {
+  assert.equal(hello.monthForRanking('2026-11-30T23:59:59.999+09:00'), '2026-11');
+  assert.equal(hello.monthForRanking('2026-12-01T00:00:00.000+09:00'), '2026-11');
+  assert.equal(hello.monthForRanking('2026-12-01T00:59:59.999+09:00'), '2026-11');
+  assert.equal(hello.monthForRanking('2026-12-01T01:00:00.000+09:00'), '2026-12');
+  assert.equal(hello.monthForRanking('2027-01-01T00:59:59.999+09:00'), '2026-12');
+  assert.equal(hello.monthForRanking('2027-01-01T01:00:00.000+09:00'), '2027-01');
+});
+
 const welcomeSource = fs.readFileSync(path.join(__dirname, '../features/home/agit-welcome.js'), 'utf8');
 function welcomeFixture(t, navigator = {}) {
   let now = Date.parse('2026-11-19T00:00:00Z'), timerId = 0;
   const timers = new Map(), storage = new Map(), classes = new Set(), attached = new Set();
+  const windowListeners = new Map();
   const shown = [], settings = {};
   class ClockDate extends Date {
     constructor(...args) { super(...(args.length ? args : [now])); }
@@ -47,11 +57,18 @@ function welcomeFixture(t, navigator = {}) {
   const scope = vm.createContext({
     Date: ClockDate,
     navigator,
+    addEventListener(type, callback) {
+      if (!windowListeners.has(type)) windowListeners.set(type, []);
+      windowListeners.get(type).push(callback);
+    },
+    dispatchEvent(event) {
+      for (const callback of windowListeners.get(event.type) || []) callback(event);
+    },
     document: {
       hidden: false,
       documentElement: { classList: { contains: name => classes.has(name) } },
       body: { classList: { contains: () => false }, append: dialog => attached.add(dialog) },
-      querySelector: selector => selector === '#app .shell' ? {} : null,
+      querySelector: selector => ['#app .shell', '.agit-guest-hero'].includes(selector) ? {} : null,
       querySelectorAll: () => [...attached],
       createElement: element
     },
@@ -120,6 +137,86 @@ test('signed-out standalone Agit still shows its public invitation', async t => 
   assert.equal(f.shown.length, 1, 'public invitation is preserved for guests');
 });
 
+for (const type of ['new_record', 'rank_overtaken']) {
+  test(`Play entry keeps a saved ${type} event without showing a game greeting or loading rankings`, async t => {
+    const f = welcomeFixture(t);
+    f.scope.OjjudaPlayScope = { active: true };
+    const event = { id: type + ':matgo:2026-11-19', type, game: 'matgo', day: '2026-11-19' };
+    f.settings.agitWelcome = hello.cleanState({
+      pending: [event], championMonth: '2026-11', champions: { matgo: { score: 100 } }
+    });
+    const calls = [];
+    f.enter(true, { client: { async rpc(name) { calls.push(name); return { data: null, error: null }; } } });
+    await f.advance(2000);
+    assert.equal(f.shown.length, 1, 'the normal community greeting still opens');
+    assert.equal(f.shown[0].querySelector('.agit-welcome-next').textContent, '공원 산책하기 ↗');
+    assert.doesNotMatch(f.shown[0].querySelector('#agit-welcome-title').textContent, /순위|기록/);
+    assert.deepEqual(calls, ['get_my_member_identity']);
+    assert.equal(f.settings.agitWelcome.pending[0].id, event.id, 'Play does not discard ordinary web game history');
+    assert.equal(f.settings.agitWelcome.consumed.includes(event.id), false);
+  });
+}
+
+test('Play popup previews cannot reopen game greetings while community previews remain usable', t => {
+  const f = welcomeFixture(t);
+  f.scope.document.documentElement.dataset = { playStoreAgit: 'true' };
+  assert.equal(f.api.preview('rank_overtaken-1'), false);
+  assert.equal(f.api.preview('new_record-1'), false);
+  assert.equal(f.shown.length, 0);
+  assert.equal(f.api.preview('first-1'), true);
+  assert.equal(f.shown.length, 1);
+});
+
+test('restoring an open web game greeting into Play closes it without closing a community greeting', t => {
+  const f = welcomeFixture(t);
+  assert.equal(f.api.preview('rank_overtaken-1'), true);
+  f.scope.OjjudaPlayScope = { active: true };
+  f.scope.dispatchEvent({ type: 'pageshow' });
+  assert.equal(f.api.isOpen(), false);
+  assert.equal(f.shown[0].open, false);
+  assert.equal(f.api.preview('first-1'), true);
+  f.scope.dispatchEvent({ type: 'pageshow' });
+  assert.equal(f.api.isOpen(), true);
+});
+
+test('a welcome ranking response received after entering Play preserves existing game history', async t => {
+  const f = welcomeFixture(t);
+  f.settings.agitWelcome = hello.cleanState({ championMonth: '2026-11', champions: { matgo: { score: 100 } } });
+  let finishRanking;
+  f.enter(true, { client: { rpc(name) {
+    if (name === 'get_my_member_identity') return Promise.resolve({ data: null, error: null });
+    assert.equal(name, 'community_game_monthly_leaders');
+    return new Promise(resolve => { finishRanking = resolve; });
+  } } });
+  await f.advance(1);
+  assert.equal(typeof finishRanking, 'function');
+  f.scope.OjjudaPlayScope = { active: true };
+  finishRanking({ data: { matgo: { score: 101, me: false } }, error: null });
+  await f.advance(2000);
+  assert.equal(f.settings.agitWelcome.champions.matgo.score, 100);
+  assert.equal(f.settings.agitWelcome.pending.length, 0);
+  assert.equal(f.shown[0].querySelector('.agit-welcome-next').textContent, '공원 산책하기 ↗');
+});
+
+test('game-record responses received after entering Play cannot add or consume game history', async t => {
+  const f = welcomeFixture(t);
+  f.scope.matchMedia = query => ({ matches: query === '(display-mode: standalone)' });
+  f.settings.agitWelcome = hello.cleanState({
+    recordMonth: '2026-11', records: { matgo: { score: 100 } },
+    championMonth: '2026-11', champions: { matgo: { score: 100 } }
+  });
+  const responses = new Map();
+  f.enter(true, { client: { rpc(name) { return new Promise(resolve => { responses.set(name, resolve); }); } } });
+  f.scope.dispatchEvent({ type: 'ojjuda:game-record-saved', detail: { game: 'matgo', owner: 'member-a' } });
+  f.scope.OjjudaPlayScope = { active: true };
+  responses.get('community_game_monthly_ranking')({ data: [{ score: 101, me: true }], error: null });
+  responses.get('community_game_monthly_leaders')({ data: { matgo: { score: 102, me: false } }, error: null });
+  await f.advance(1);
+  assert.equal(f.settings.agitWelcome.champions.matgo.score, 100);
+  assert.equal(f.settings.agitWelcome.records.matgo.score, 100);
+  assert.equal(f.settings.agitWelcome.pending.length, 0);
+});
+
 for (const member of [false, true]) {
   const kind = member ? 'member greeting' : 'guest signup prompt';
   test(`${kind} waits during direct Park entry and appears after returning to Agit`, async t => {
@@ -142,17 +239,55 @@ for (const member of [false, true]) {
     }
   });
 
-  test(`${kind} rechecks Park after the 450ms opening delay`, async t => {
-    const fixture = welcomeFixture(t);
-    fixture.enter(member);
-    await fixture.advance(449);
-    assert.equal(fixture.shown.length, 0);
-    fixture.setPark(true);
-    await fixture.advance(2001);
-    assert.equal(fixture.shown.length, 0);
-    if (member) assertUnshownMember(fixture);
-  });
 }
+
+test('guest invitation is modal in the same turn as the public home', t => {
+  const f = welcomeFixture(t);
+  f.enter(false);
+  assert.equal(f.api.isOpen(), true);
+  assert.equal(f.shown.length, 1);
+});
+
+test('a guest who started using the visible home before identity resolved keeps control', async t => {
+  for (const type of ['pointerdown', 'keydown', 'click']) {
+    const f = welcomeFixture(t);
+    f.scope.dispatchEvent({ type, target: { closest: () => ({}) } });
+    f.api.revoke(); // Auth may invalidate an unresolved identity before entering as a guest.
+    f.enter(false);
+    await f.advance(1500);
+    assert.equal(f.shown.length, 0);
+  }
+});
+
+test('a deferred invitation does not cover an interaction already underway', async t => {
+  const f = welcomeFixture(t);
+  f.scope.document.hidden = true;
+  f.enter(false);
+  f.scope.document.hidden = false;
+  f.scope.dispatchEvent({ type: 'pointerdown', target: { closest: () => ({}) } });
+  await f.advance(2000);
+  assert.equal(f.shown.length, 0);
+});
+
+test('returning from login or signup keeps the guest action available', t => {
+  for (const hash of ['#agit-entry-login', '#agit-entry-signup']) {
+    const f = welcomeFixture(t);
+    f.scope.location = { hash };
+    f.enter(false);
+    assert.equal(f.api.isOpen(), false);
+  }
+});
+
+test('a member greeting rechecks Park after the 450ms opening delay', async t => {
+  const f = welcomeFixture(t);
+  f.enter(true);
+  await f.advance(449);
+  assert.equal(f.shown.length, 0);
+  f.setPark(true);
+  await f.advance(2001);
+  assert.equal(f.shown.length, 0);
+  assertUnshownMember(f);
+});
 
 test('a member lookup completed after entering Park cannot show or consume a greeting', async t => {
   const fixture = welcomeFixture(t);
@@ -194,6 +329,15 @@ test('a member waiting for the daily Web Lock rechecks Park before drawing', asy
   assertUnshownMember(fixture);
 });
 
+test('member greeting appears in the home copy without a modal or focus change',async t=>{
+  const f=welcomeFixture(t),messages=[];let atHome=false;
+  f.enter(true,{greetingVisible:()=>atHome,showGreeting:(greeting,day)=>{messages.push([greeting.title,day]);return true;}});
+  await f.advance(1000);assert.equal(messages.length,0);
+  atHome=true;await f.advance(1500);
+  assert.equal(messages.length,1);assert.equal(messages[0][1],'2026-11-19');
+  assert.equal(f.settings.agitWelcome.shownDay,'2026-11-19');assert.equal(f.api.isOpen(),false);
+});
+
 test('World rendering closes an already open Agit popup only when entering Park', async t => {
   const fixture = welcomeFixture(t);
   fixture.enter(false);
@@ -201,7 +345,7 @@ test('World rendering closes an already open Agit popup only when entering Park'
   assert.equal(fixture.api.isOpen(), true, 'Agit still opens the signup prompt after its delay');
 
   const world = fs.readFileSync(path.join(__dirname, '../world.html'), 'utf8');
-  const start = world.indexOf('function H(){'), end = world.indexOf('function ni(', start);
+  const start = world.indexOf('function H(){'), end = world.indexOf('function In(', start);
   assert.ok(start >= 0 && end > start, 'the actual World render function is available');
   // Stop at the release renderer: only the popup lifecycle at the render entrance is under test.
   const stopRendering = new Error('release renderer reached');

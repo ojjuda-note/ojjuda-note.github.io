@@ -138,3 +138,16 @@ ojjuda-service-banners {
   .ojjuda-service-banners .ojjuda-service-banner { transition: none; }
   .ojjuda-service-banners .ojjuda-service-banner:hover { transform: none; }
 }
+
+.ojjuda-service-banners .focus-test-link {
+  grid-column: 1 / -1;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 4px;
+  font-size: .875rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}

@@ -57,7 +57,7 @@ async function browserSession(browser, {db, actor, viewport = {width:390,height:
   }, {actor,players:localPlayers});
   await context.exposeBinding('__fixtureRpc', async (_source, {name,args}) => {
     calls.push({name,args});
-    if (name === 'get_my_member_identity') return {data:{age:25,locked:true},error:null};
+    if (name === 'get_my_member_identity') return {data:{age:25,adult_eligible:true,locked:true},error:null};
     try {
       const data = rpc ? await rpc(name,args) : await db.publicRpc(actor,name,rpcArgs(name,args));
       return {data,error:null};

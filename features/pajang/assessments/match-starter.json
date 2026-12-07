@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "relationship_goal",
+      "text": "어떤 만남을 바라나요?",
+      "options": [
+        {"id": "friendship", "text": "친구로 편하게 지내고 싶어요."},
+        {"id": "dating", "text": "연애를 시작하고 싶어요."},
+        {"id": "marriage", "text": "결혼까지 생각할 사람을 만나고 싶어요."}
+      ]
+    },
+    {
+      "id": "contact_frequency",
+      "text": "연락은 어느 정도가 편한가요?",
+      "options": [
+        {"id": "often", "text": "자주 안부를 나누는 게 좋아요."},
+        {"id": "daily", "text": "하루에 한 번은 이야기하고 싶어요."},
+        {"id": "relaxed", "text": "각자 여유가 있을 때 연락하고 싶어요."}
+      ]
+    },
+    {
+      "id": "reply_pace",
+      "text": "답장은 언제 하는 게 편한가요?",
+      "options": [
+        {"id": "soon", "text": "가능하면 바로 답하고 싶어요."},
+        {"id": "after_work", "text": "하던 일을 마친 뒤 답하고 싶어요."},
+        {"id": "when_free", "text": "충분히 여유가 생겼을 때 답하고 싶어요."}
+      ]
+    },
+    {
+      "id": "planning",
+      "text": "함께 만날 약속은 어떻게 정하고 싶나요?",
+      "options": [
+        {"id": "planned", "text": "시간과 장소를 미리 정하고 싶어요."},
+        {"id": "outline", "text": "큰 일정만 정하고 나머지는 편하게 정해요."},
+        {"id": "spontaneous", "text": "그때그때 마음이 가는 대로 정하고 싶어요."}
+      ]
+    },
+    {
+      "id": "conflict_talk",
+      "text": "서로 서운한 일이 생기면 어떻게 풀고 싶나요?",
+      "options": [
+        {"id": "now", "text": "바로 이야기하며 풀고 싶어요."},
+        {"id": "after_pause", "text": "잠깐 진정한 뒤 이야기하고 싶어요."},
+        {"id": "after_thought", "text": "충분히 생각을 정리한 뒤 이야기하고 싶어요."}
+      ]
+    },
+    {
+      "id": "alone_time",
+      "text": "함께 있는 시간과 혼자 있는 시간, 어느 쪽이 편한가요?",
+      "options": [
+        {"id": "together", "text": "함께 보내는 시간이 많은 게 좋아요."},
+        {"id": "balanced", "text": "함께 있는 시간과 혼자 있는 시간이 비슷하면 좋아요."},
+        {"id": "independent", "text": "혼자 쉬는 시간이 충분히 필요해요."}
+      ]
+    },
+    {
+      "id": "daily_rhythm",
+      "text": "주로 언제 활동하는 편인가요?",
+      "options": [
+        {"id": "early", "text": "일찍 일어나고 일찍 쉬는 편이에요."},
+        {"id": "regular", "text": "아침에 일어나 낮과 저녁에 활동해요."},
+        {"id": "late", "text": "늦게 일어나 밤에 활동하는 편이에요."}
+      ]
+    },
+    {
+      "id": "weekend_style",
+      "text": "쉬는 날에는 어떻게 보내고 싶나요?",
+      "options": [
+        {"id": "home", "text": "집에서 편하게 쉬고 싶어요."},
+        {"id": "outside", "text": "밖에 나가 새로운 일을 하고 싶어요."},
+        {"id": "mixed", "text": "집에서 쉬는 날과 나가는 날을 고르게 보내고 싶어요."}
+      ]
+    }
+  ]
+}

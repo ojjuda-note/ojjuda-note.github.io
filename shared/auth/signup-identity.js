@@ -22,7 +22,11 @@
     const birthDate = `${year}-${birthSix.slice(2, 4)}-${birthSix.slice(4, 6)}`;
     if (birthDate > today) throw fieldError('birth', '미래의 생년월일은 입력할 수 없어요.');
     const age = ageAt(birthDate, today);
-    if (enforceAge && age < minimumAge) throw fieldError('birth', `만 ${minimumAge}세 이상만 가입할 수 있어요.`);
+    if (enforceAge && minimumAge === 19) {
+      if (Number(today.slice(0, 4)) - year < 19) throw fieldError('birth', '만 19세가 되는 해의 1월 1일부터 가입할 수 있어요.');
+    } else if (enforceAge && age < minimumAge) {
+      throw fieldError('birth', `만 ${minimumAge}세 이상만 가입할 수 있어요.`);
+    }
     return { birthDate, gender: ['1', '3'].includes(genderCode) ? 'male' : 'female', age };
   }
   function normalizePhone(value) {
@@ -84,7 +88,8 @@
     const birth = group.querySelector(`#${prefix}-birth`).value, code = group.querySelector(`#${prefix}-code`).value;
     if (!birth || !code) { output.textContent = ''; return; }
     try {
-      const info = parseBirth(birth, code, todayKorea(), group.dataset.existingMember !== 'true', group.dataset.parkSignup === 'true' ? 12 : MIN_AGE);
+      const minimumAge = group.dataset.pajangSignup === 'true' ? 19 : (group.dataset.guardianSignup === 'true' || group.dataset.parkSignup === 'true') ? 12 : MIN_AGE;
+      const info = parseBirth(birth, code, todayKorea(), group.dataset.existingMember !== 'true', minimumAge);
       output.textContent = `${info.birthDate.replaceAll('-', '.')} · 만 ${info.age}세 · ${info.gender === 'male' ? '남성' : '여성'}`;
       output.dataset.invalid = 'false';
     } catch (error) { output.textContent = error.message; output.dataset.invalid = 'true'; }

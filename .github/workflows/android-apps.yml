@@ -1,12 +1,7 @@
 name: Build unsigned Android apps
 
 on:
-  pull_request:
-    paths:
-      - 'ops/android-apps/**'
-      - 'brand/app-icons/seasonal/**'
-      - 'shared/app-icons/calendar.json'
-      - '.github/workflows/android-apps.yml'
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
   workflow_dispatch:
     inputs:
       version_code:

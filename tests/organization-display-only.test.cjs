@@ -6,10 +6,15 @@ const path=require('node:path');
 const base=path.resolve(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(base,file),'utf8');
 
-test('organization chart remains visible in each service',()=>{
- for(const [file,from] of [['world.html','agit'],['park/index.html','park'],['park/integration.js','park'],['features/pajang/entry-design.mjs','pajang'],['features/pajang/src/app/account-settings.tsx','pajang']]){
-  assert.ok(read(file).includes('/features/organization/?from='+from),file);
+test('Agit and Park omit internal organization while Pajang and administration retain their pages',()=>{
+ const world=read('world.html');
+ assert.ok(world.includes('/guide.html?from=my'));
+ assert.ok(!world.includes('/features/organization/?from=agit'));
+ assert.ok(!world.includes('ojjuda-creator-entry'));
+ for(const file of ['park/index.html','park/integration.js']){
+  assert.ok(!read(file).includes('/features/organization/?from=park'),file+' preserves the current Park cleanup');
  }
+ assert.ok(read('features/pajang/src/app/account-settings.tsx').includes('/features/organization/?from=pajang'));
  const page=read('features/organization/index.html');
  assert.ok(page.includes('page.js?'));
  assert.ok(page.includes('chart.js?'));

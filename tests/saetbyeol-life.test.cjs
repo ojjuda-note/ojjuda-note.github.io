@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {game}=require('./saetbyeol-fixture.cjs');
+const {game,owner}=require('./saetbyeol-fixture.cjs');
 
 const legacyComplete=levels=>Object.fromEntries(levels.filter(u=>u.r<5).map(u=>[u.id,u.mx]));
 
@@ -31,7 +31,7 @@ test('old completed save keeps every upgrade and enters life through the same st
   assert.equal(f.state.ended,true);
   assert.equal(x.$('#treeCount').textContent.includes('/ 1200'),true);
   assert.equal(x.$('#overlay').classList.contains('on'),true);
-  const saved=JSON.parse(x.w.localStorage.getItem('ojjuda.saetbyeol.save.v1:guest'));
+  const saved=JSON.parse(x.w.localStorage.getItem('ojjuda.saetbyeol.save.v1:'+owner));
   assert.equal(saved.stage,5);
   assert.equal(saved.lv.h0a,5);
 });
@@ -103,7 +103,7 @@ test('players intentionally choose sunlight, water, wind or balanced species',t=
       assert.equal(x.$('#geneActions').hidden,true);
       assert.match(x.$('#lifeStatus').textContent,new RegExp(f.life.kinds[kind].name));
       f.save();
-      const saved=JSON.parse(x.w.localStorage.getItem('ojjuda.saetbyeol.save.v1:guest'));
+      const saved=JSON.parse(x.w.localStorage.getItem('ojjuda.saetbyeol.save.v1:'+owner));
       assert.equal(saved.geneType,kind);
     }finally{x.dom.window.close();}
   }
@@ -143,7 +143,7 @@ test('existing growth across all chapters is counted once and feeding after the 
   const food=f.run.nodes.at(-1);
   f.kill(food);f.kill(food);f.save();x.tick(600);
   assert.equal(x.messages.filter(m=>m.data.type==='ojjuda-game-result').at(-1).data.score,166781);
-  const raw=JSON.parse(x.w.localStorage.getItem('ojjuda.saetbyeol.save.v1:guest'));
+  const raw=JSON.parse(x.w.localStorage.getItem('ojjuda.saetbyeol.save.v1:'+owner));
   const reopened=game({saved:raw});t.after(()=>reopened.dom.window.close());
   assert.equal(reopened.$('#starProgress').title,'166,781점');
 });

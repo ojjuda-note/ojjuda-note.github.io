@@ -121,6 +121,39 @@
       "nextRegion": "전북특별자치도 군산시",
       "deploymentVerified": false,
       "gwangjuPending": 1
+    },
+    {
+      "checkedAtKST": "2026-12-08",
+      "cycle": 2,
+      "slot": 53,
+      "main": "d293e7100816a869acd6087a564d82674803b01a",
+      "mainPagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/47914860798",
+      "mainPagesStatus": "success",
+      "source": "https://www.gunsan.go.kr/tour/m2554",
+      "reviewed": [
+        "군산아나고 · 강변로 1, 2동(금암동)",
+        "이레식당 · 성산면 철새로 31"
+      ],
+      "duplicateReview": "공식 52·53번과 기존 후보 파일의 상호·주소·ID 및 지정 이력 대조. 기존 12/06~07 대조 기록 보존. 오늘 전체 sidecar 독립 재대조 미완료.",
+      "lastMergedSlot": 52,
+      "lastMergedPR": 1430,
+      "lastMergedPagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/46094188216",
+      "lastLivePageVerified": false,
+      "mainAuditActiveSlot": 51,
+      "additions": 0,
+      "modifications": 0,
+      "pendingAdditions": 2,
+      "gwangjuPending": 1,
+      "publication": "기존 #1638 작업을 최신 main 트리 기준으로 재정렬 준비. 기존 HEAD에는 PR workflow 및 상태 없음. 광주 #1501 공통 회귀 실패. 최신 main Pages 성공은 군산 배포 의미 아님.",
+      "livePageReview": "단독 URL 조회 실패, 임베드 초기 준비 화면만 확인.",
+      "blockers": [
+        "원격 DT 오프라인, 실행 환경 GitHub DNS 실패",
+        "출처·집계·로더·캐시 통합 및 실화면 검증 미완료",
+        "수동 워크플로 트리거·추가 자동검사 미실행"
+      ],
+      "nextSlot": 53,
+      "nextRegion": "전북특별자치도 군산시",
+      "deploymentVerified": false
     }
   ]
 }

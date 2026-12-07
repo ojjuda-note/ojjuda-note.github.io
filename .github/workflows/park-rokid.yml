@@ -1,22 +1,8 @@
 name: Package Park for Rokid Glasses
 
 on:
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
   workflow_dispatch:
-  push:
-    branches: [main, build/park-rokid-1.0.1]
-    paths:
-      - 'note/rokid-agent/**'
-      - 'tests/park-rokid.test.cjs'
-      - 'tests/park-glasses-speed.test.cjs'
-      - 'park/rokid-glasses.html'
-      - '.github/workflows/park-rokid.yml'
-  pull_request:
-    paths:
-      - 'note/rokid-agent/**'
-      - 'tests/park-rokid.test.cjs'
-      - 'tests/park-glasses-speed.test.cjs'
-      - 'park/rokid-glasses.html'
-      - '.github/workflows/park-rokid.yml'
 
 permissions:
   contents: read

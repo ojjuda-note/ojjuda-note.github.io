@@ -215,6 +215,27 @@ test('main requests and cancels admission without reading private content; guest
   }finally{f.dom.window.close();}
   const g=fixture({guest:true});try{await tick();assert.match(g.w.document.body.textContent,/로그인/);assert.equal(g.calls.length,0);}finally{g.dom.window.close();}
 });
+test('room list control consumes its directory visit and direct links stay inside Groups',async()=>{
+ for(const direct of [false,true]){
+  const f=fixture(direct?{hash:'#room='+room}:{});try{
+   await tick();const d=f.w.document;
+   if(!direct){d.querySelector('[data-room]').click();await tick();}
+   const length=f.w.history.length, home=d.querySelector('[data-action=home]');
+   home.click();home.click();await tick();await tick();
+   assert.ok(d.querySelector('#directory-query'));
+   assert.equal(f.w.location.hash,'');assert.equal(f.w.history.length,length);
+   if(!direct){f.w.history.forward();await tick();await tick();assert.equal(f.w.location.hash,'#room='+room);}
+  }finally{f.dom.window.close();}
+ }
+});
+test('pressing the active group view keeps the same feed and issues no new read',async()=>{
+ const f=fixture({hash:'#room='+room});try{
+  await tick();const d=f.w.document,button=d.querySelector('[data-view=list]'),reads=()=>f.calls.filter(([action])=>action==='feed').length,before=reads();
+  button.click();await tick();button.click();await tick();
+  assert.equal(button,d.querySelector('[data-view=list]'));assert.equal(reads(),before);
+  d.querySelector('[data-view=calendar]').click();await tick();assert.equal(d.querySelector('[data-view=calendar]').getAttribute('aria-pressed'),'true');
+ }finally{f.dom.window.close();}
+});
 test('search survives room return and refresh; browser back restores directory',async()=>{
   const f=fixture();try{
     await tick();const d=f.w.document,search=d.querySelector('#directory-query');search.value='주말';search.dispatchEvent(new f.w.Event('input'));search.form.dispatchEvent(new f.w.Event('submit',{bubbles:true,cancelable:true}));await tick();
@@ -468,7 +489,7 @@ test('age-restricted directory and invitation preview explain why joining is dis
   if(a==='home')return {data:{rooms:[],directory:[{id:other,name:'성인 모임',member_count:3,age_policy:'adults',age_eligible:false,age_note:'연령 조건이 맞지 않아요.'}],invitations:[]}};
   if(a==='preview_link')return {data:{room_id:other,group_name:'성인 모임',member:false,age_policy:'adults',age_eligible:false,age_note:'연령 조건이 맞지 않아요.'}};
  }});try{
-  await tick();const d=f.w.document;assert.equal(d.querySelector('[data-request]').disabled,true);assert.equal(d.querySelector('#directory .age-tag').textContent,'만 19세 이상');
+  await tick();const d=f.w.document;assert.equal(d.querySelector('[data-request]').disabled,true);assert.equal(d.querySelector('#directory .age-tag').textContent,'성인 전용');
   assert.equal(d.querySelector('[data-accept-link]').disabled,true);d.querySelector('[data-accept-link]').click();await tick();assert.equal(f.calls.some(([a])=>a==='accept_link'),false);
  }finally{f.dom.window.close();}
 });
@@ -488,7 +509,7 @@ test('owners can edit the age policy along with group settings',async()=>{
 
 
 test('age badges use four explicit color keys and keep readable labels with safe fallbacks',async()=>{
- const rows=[['all','연령 제한 없음'],['adults','만 19세 이상'],['minors','만 14~18세'],['range','만 20~29세'],['adults" onclick="alert(1)','연령 제한 없음']].map(([age_policy,label],i)=>({id:'30000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),name:label,member_count:1,age_policy,min_age:20,max_age:29}));
+ const rows=[['all','연령 제한 없음'],['adults','성인 전용'],['minors','청소년 전용'],['range','만 20~29세'],['adults" onclick="alert(1)','연령 제한 없음']].map(([age_policy,label],i)=>({id:'30000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),name:label,member_count:1,age_policy,min_age:20,max_age:29}));
  const f=fixture({respond:a=>a==='home'?{data:{rooms:[],directory:rows,invitations:[]}}:undefined});try{
   await tick();const badges=[...f.w.document.querySelectorAll('#directory .age-tag')];
   assert.deepEqual(badges.map(b=>b.dataset.agePolicy),['all','adults','minors','range','all']);
@@ -737,7 +758,8 @@ test('automatic group artwork stays the same in the directory, room, rename and 
   card.querySelector('[data-room]').click();await tick();
   const check=()=>{const hero=d.querySelector('.group-room-hero');assert.equal(hero.dataset.groupTheme,theme);assert.equal(hero.querySelector('.group-artwork').getAttribute('src'),src);};
   check();d.querySelector('[data-action=manage]').click();await tick();const rename=d.querySelector('#rename-form');rename.elements.name.value='이름을 바꾼 모임';rename.dispatchEvent(new f.w.Event('submit',{bubbles:true,cancelable:true}));await tick();check();
-  d.querySelector('[data-action=home]').click();await tick();assert.equal(d.querySelector('[data-group]').dataset.groupTheme,theme);
+  rename.closest('dialog').querySelector('[data-close]').click();await f.settleDialogs();
+  d.querySelector('[data-action=home]').click();await tick();await tick();assert.equal(d.querySelector('[data-group]').dataset.groupTheme,theme);
  }finally{f.dom.window.close();}
  const fresh=fixture();try{
   await tick();const cards=fresh.w.document.querySelectorAll('[data-group]');
@@ -786,5 +808,84 @@ for(const mode of ['search','mine','sort'])test('cold '+mode+' replaces the aggr
   assert.match(d.querySelector('#group-invitations').textContent,/보존된 초대/);
   d.querySelector('[data-room="'+room+'"]').click();await tick();
   assert.equal(d.querySelector('h1').textContent,'주말 여행단');assert.ok(f.calls.some(([action])=>action==='feed'));
+ }finally{f.dom.window.close();}
+});
+
+test('failed directory and post searches keep the requested query and offer an inline retry',async()=>{
+ for(const inRoom of [false,true]){
+  const pending=deferred();let attempts=0;
+  const f=fixture({hash:inRoom?'#room='+room:'',respond:(action,p)=>{
+   if(action!==(inRoom?'feed':'home')||p.query!=='찾는이름')return;
+   if(++attempts===1)return pending.promise;
+   return {data:inRoom?[]:{rooms:[],directory:[],invitations:[]}};
+  }});
+  try{
+   await tick();
+   const d=f.w.document,box=d.querySelector(inRoom?'#feed':'#directory'),input=d.querySelector(inRoom?'#search':'#directory-query');
+   const row=inRoom?'[data-post]':'.group-card';
+   assert.ok(box.querySelector(row));
+   input.value='찾는이름';input.form.dispatchEvent(new f.w.Event('submit',{bubbles:true,cancelable:true}));
+   await tick();assert.equal(box.getAttribute('aria-busy'),'true');assert.equal(box.querySelector(row),null);
+   pending.resolve({error:{message:'다시 연결해 주세요.'}});await tick();
+   assert.equal(box.querySelector('[role=alert]').textContent,'다시 연결해 주세요.');assert.equal(box.querySelector(row),null);
+   box.querySelector('[data-action=refresh]').click();await tick();
+   assert.equal(attempts,2);assert.equal(input.value,'찾는이름');assert.equal(box.hasAttribute('aria-busy'),false);
+   assert.match(box.textContent,inRoom?/검색한 글이나 일정이 없어요/:/검색한 그룹이 없어요/);
+  }finally{f.dom.window.close();}
+ }
+});
+
+test('a failed comment page can retry inside its modal without discarding the previous page or draft',async()=>{
+ let attempt=0;
+ const rows=Array.from({length:51},(_,i)=>({id:'comment-'+i,author_id:other,author_name:'테스트',body:'댓글 '+i,created_at:'2026-11-09T10:00:00Z'}));
+ const f=fixture({hash:'#room='+room,respond:(a,p)=>{
+  if(a!=='comments')return;
+  attempt++;
+  if(attempt===1||attempt===3)return {error:{message:'댓글 조회 실패'}};
+  return {data:p.before_id?[rows[50]]:rows};
+ }});
+ try{
+  await tick();const d=f.w.document;d.querySelector('[data-comments]').click();await tick();
+  const dlg=d.querySelector('dialog'),retry=dlg.querySelector('[data-comment-retry]'),status=dlg.querySelector('[data-comment-status]'),draft=dlg.querySelector('textarea');
+  assert.equal(status.textContent,'댓글 조회 실패');assert.equal(retry.hidden,false);
+  draft.value='아직 보내지 않은 댓글';retry.click();await tick();
+  assert.equal(dlg.querySelectorAll('.comment').length,50);assert.equal(retry.hidden,true);
+  dlg.querySelector('#older-comments').click();await tick();
+  assert.equal(dlg.querySelectorAll('.comment').length,50);assert.equal(retry.hidden,false);
+  retry.click();await tick();assert.equal(dlg.querySelectorAll('.comment').length,51);
+  assert.equal(draft.value,'아직 보내지 않은 댓글');assert.equal(status.hidden,true);
+ }finally{f.dom.window.close();}
+});
+
+test('calendar refresh restores the chosen day and month control without stealing focus',async()=>{
+ const wait=deferred();let delay=false;
+ const f=fixture({hash:'#room='+room,respond:a=>a==='calendar'&&delay?wait.promise:undefined});
+ try{
+  await tick();const d=f.w.document;d.querySelector('[data-view=calendar]').click();await tick();
+  let btn=d.querySelector('[data-date="2026-11-08"]');btn.focus();btn.click();await tick();
+  assert.equal(d.activeElement.dataset.date,'2026-11-08');assert.equal(d.activeElement.getAttribute('aria-pressed'),'true');
+  btn=d.querySelector('[data-month="1"]');btn.focus();btn.click();await tick();
+  assert.equal(d.activeElement.dataset.month,'1');
+  delay=true;d.activeElement.click();const search=d.querySelector('#search');search.focus();await tick();
+  wait.resolve({data:[]});await tick();assert.equal(d.activeElement,search);
+ }finally{f.dom.window.close();}
+});
+
+test('member room links survive sign-in while missing rooms reveal only a generic fallback',async()=>{
+ for(const [hash,key] of [['#room='+room,'room'],['#invite='+entry,'invite'],['#room=invalid',null]]){
+  const f=fixture({guest:true,hash});
+  try{
+   await tick();const href=new URL(f.w.document.querySelector('a.back').href);
+   assert.equal(href.searchParams.get('next'),'groups');
+   assert.equal(href.searchParams.get('room'),key==='room'?room:null);
+   assert.equal(href.searchParams.get('invite'),key==='invite'?entry:null);
+   assert.equal(f.calls.length,0);
+  }finally{f.dom.window.close();}
+ }
+ const f=fixture({hash:'#room='+other});
+ try{
+  await tick();assert.equal(f.w.location.hash,'');assert.ok(f.w.document.querySelector('#directory'));
+  assert.match(f.w.document.querySelector('#app [role=status]').textContent,/그룹을 열 수 없어요/);
+  assert.ok(!f.calls.some(([action])=>action==='feed'));
  }finally{f.dom.window.close();}
 });

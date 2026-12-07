@@ -1,0 +1,460 @@
+package kr.framenote.camera;
+
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.PointF;
+import android.graphics.RectF;
+import android.os.Looper;
+import com.google.android.gms.tasks.Tasks;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.face.Face;
+import com.google.mlkit.vision.face.FaceContour;
+import com.google.mlkit.vision.face.FaceDetection;
+import com.google.mlkit.vision.face.FaceDetector;
+import com.google.mlkit.vision.face.FaceDetectorOptions;
+import com.google.mlkit.vision.face.FaceLandmark;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** Local portrait finish in the actual still. Only measured landmarks and contours are eligible. */
+final class NaturalFaceFinish {
+    static final int AUTO=0,MASCULINE=1,FEMININE=2;
+    // Exposure-relative targets from documented Korean portraits and the owner's guides, equally weighted.
+    // tools/fit_portrait_finish.py measures contrast, never absolute skin colours or facial proportions.
+    private static final float REFERENCE_EYE_CONTRAST=.5005f, REFERENCE_LIP_CONTRAST=.1561f;
+    private static final float REFERENCE_CHEEK_IMBALANCE=.1170f;
+    private static final PointF[] NONE=new PointF[0];
+    private static final FaceDetectorOptions GROUP=new FaceDetectorOptions.Builder()
+            .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE)
+            .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL).setMinFaceSize(.035f).build();
+    private static final FaceDetectorOptions DETAILS=new FaceDetectorOptions.Builder()
+            .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE)
+            .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL)
+            .setContourMode(FaceDetectorOptions.CONTOUR_MODE_ALL).setMinFaceSize(.16f).build();
+
+    static final class Features {
+        final RectF bounds;
+        final PointF[] outline,leftEye,rightEye,nose,lips;
+        final PointF leftCheek,rightCheek;
+        final float yaw,pitch,roll;
+        float downX,downY;
+
+        Features(RectF bounds,PointF[] outline,PointF[] leftEye,PointF[] rightEye,PointF[] nose,PointF[] lips,
+                 PointF leftCheek,PointF rightCheek,float yaw,float pitch,float roll){
+            this.bounds=new RectF(bounds);
+            RectF region=new RectF(bounds);
+            float margin=.09f*Math.min(bounds.width(),bounds.height());
+            region.inset(-margin,-margin);
+            this.outline=points(outline,region);this.leftEye=points(leftEye,region);
+            this.rightEye=points(rightEye,region);this.nose=points(nose,region);this.lips=points(lips,region);
+            this.leftCheek=inside(leftCheek,region)?leftCheek:null;
+            this.rightCheek=inside(rightCheek,region)?rightCheek:null;
+            this.yaw=yaw;this.pitch=pitch;this.roll=roll;
+            downX=(float)-Math.sin(Math.toRadians(roll));downY=(float)Math.cos(Math.toRadians(roll));
+        }
+        private static PointF[] points(PointF[] sequence,RectF region){
+            return sequence!=null&&valid(sequence,region)?sequence:NONE;
+        }
+        boolean hasMeasurements(){
+            return outline.length>0||leftEye.length>0||rightEye.length>0||nose.length>0||lips.length>0
+                    ||leftCheek!=null||rightCheek!=null;
+        }
+        Features map(Matrix m){
+            RectF box=new RectF(bounds);m.mapRect(box);
+            Features f=new Features(box,mapped(outline,m),mapped(leftEye,m),mapped(rightEye,m),mapped(nose,m),
+                    mapped(lips,m),mapPoint(leftCheek,m),mapPoint(rightCheek,m),yaw,pitch,roll);
+            float[] axis={downX,downY};m.mapVectors(axis);
+            float length=(float)Math.hypot(axis[0],axis[1]);
+            if(length>0){f.downX=axis[0]/length;f.downY=axis[1]/length;}
+            return f;
+        }
+    }
+    private static PointF mapPoint(PointF p,Matrix m){
+        if(p==null)return null;
+        float[] xy={p.x,p.y};m.mapPoints(xy);return new PointF(xy[0],xy[1]);
+    }
+    private static PointF[] mapped(PointF[] pts,Matrix m){
+        PointF[] out=new PointF[pts.length];
+        for(int i=0;i<pts.length;i++)out[i]=mapPoint(pts[i],m);
+        return out;
+    }
+    private static PointF[] landmark(Face f,int... ids){
+        List<PointF> pts=new ArrayList<>(ids.length);
+        for(int id:ids){FaceLandmark mark=f.getLandmark(id);if(mark!=null)pts.add(mark.getPosition());}
+        return pts.toArray(NONE);
+    }
+    private static PointF first(PointF[] pts){return pts.length==0?null:pts[0];}
+    private static PointF[] contour(Face f,int id,PointF[] fallback){
+        FaceContour c=f.getContour(id);
+        return c!=null&&!c.getPoints().isEmpty()?c.getPoints().toArray(NONE):fallback;
+    }
+    private static PointF[] join(PointF[] a,PointF[] b){
+        PointF[] out=new PointF[a.length+b.length];System.arraycopy(a,0,out,0,a.length);
+        System.arraycopy(b,0,out,a.length,b.length);return out;
+    }
+    private static PointF[] eye(Face face,int contour,int landmark){
+        PointF[] measured=landmark(face,landmark);
+        // A frontal contour can recover a weak landmark. In profile require a measured eye
+        // on that side as well, so an occluded eye never receives a guessed contour finish.
+        return measured.length==0&&Math.abs(face.getHeadEulerAngleY())>26?NONE:contour(face,contour,measured);
+    }
+    private static Features features(Face f){
+        PointF[] nose=join(contour(f,FaceContour.NOSE_BRIDGE,NONE),contour(f,FaceContour.NOSE_BOTTOM,NONE));
+        PointF[] lips=join(contour(f,FaceContour.UPPER_LIP_TOP,NONE),contour(f,FaceContour.LOWER_LIP_BOTTOM,NONE));
+        return new Features(new RectF(f.getBoundingBox()),contour(f,FaceContour.FACE,NONE),
+                eye(f,FaceContour.LEFT_EYE,FaceLandmark.LEFT_EYE),
+                eye(f,FaceContour.RIGHT_EYE,FaceLandmark.RIGHT_EYE),
+                nose.length==0?landmark(f,FaceLandmark.NOSE_BASE):nose,
+                lips.length==0?landmark(f,FaceLandmark.MOUTH_LEFT,FaceLandmark.MOUTH_BOTTOM,FaceLandmark.MOUTH_RIGHT):lips,
+                first(contour(f,FaceContour.LEFT_CHEEK,landmark(f,FaceLandmark.LEFT_CHEEK))),
+                first(contour(f,FaceContour.RIGHT_CHEEK,landmark(f,FaceLandmark.RIGHT_CHEEK))),
+                f.getHeadEulerAngleY(),f.getHeadEulerAngleX(),f.getHeadEulerAngleZ());
+    }
+    static final class Plan {
+        final int width,height;
+        final List<Features> faces;
+        final int style;
+        Plan(int w,int h,List<Features> faces){this(w,h,faces,AUTO);}
+        Plan(int w,int h,List<Features> faces,int style){width=w;height=h;this.faces=faces;this.style=style;}
+        boolean hasFaces(){return !faces.isEmpty();}
+        boolean applyTo(Bitmap image,int degrees,boolean mirrored){
+            if(!hasFaces()||!image.isMutable())return false;
+            int w=image.getWidth(),h=image.getHeight();
+            Matrix upright=new Matrix();upright.setRotate(degrees);
+            RectF extent=new RectF(0,0,w,h);upright.mapRect(extent);upright.postTranslate(-extent.left,-extent.top);
+            if(mirrored)upright.postScale(-1,1,extent.width()*.5f,extent.height()*.5f);
+            upright.postScale(width/extent.width(),height/extent.height());
+            Matrix back=new Matrix();if(!upright.invert(back))return false;
+            boolean changed=false;
+            // Every measured face can use the inexpensive landmarks. Only the largest ones
+            // incur another detector call for detailed contours and small/partially hidden features.
+            FaceDetector details=null;
+            try{
+                try{if(Looper.myLooper()!=Looper.getMainLooper())details=FaceDetection.getClient(DETAILS);}catch(RuntimeException|LinkageError ignored){}
+                int refined=0;
+                for(Features original:faces){
+                    Features measured=original;
+                    if(details!=null&&refined++<8){
+                        try{measured=refine(image,original,upright,details);}
+                        catch(InterruptedException interrupted){Thread.currentThread().interrupt();break;}
+                        catch(Exception|LinkageError unavailable){/* Keep the measured coarse landmarks. */}
+                    }
+                    changed|=NaturalFaceFinish.apply(image,measured.map(back),style);
+                }
+            }finally{if(details!=null)details.close();}
+            return changed;
+        }
+    }
+    static Plan detect(Bitmap image){return detect(image,AUTO);}
+    static Plan detect(Bitmap image,int style){return detect(image,style,false);}
+    static Plan detect(Bitmap image,int style,boolean portraitExpected){
+        int w=image.getWidth(),h=image.getHeight();
+        List<Features> faces=new ArrayList<>();
+        if(Math.min(w,h)<32||Looper.myLooper()==Looper.getMainLooper())return new Plan(w,h,faces,style);
+        float scale=Math.min(1,1280f/Math.max(w,h));
+        Bitmap small=scale==1?image:Bitmap.createScaledBitmap(image,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),true);
+        try(FaceDetector search=FaceDetection.getClient(GROUP)){
+            List<Face> found=Tasks.await(search.process(InputImage.fromBitmap(small,0)));
+            if(found.isEmpty()&&dim(small)){
+                // Only the detection input is lifted. The photograph keeps its original exposure.
+                Bitmap lifted=Bitmap.createBitmap(small.getWidth(),small.getHeight(),Bitmap.Config.ARGB_8888);
+                try{
+                    Paint paint=new Paint();paint.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(
+                            new float[]{1.20f,0,0,0,18,0,1.20f,0,0,18,0,0,1.20f,0,18,0,0,0,1,0})));
+                    new Canvas(lifted).drawBitmap(small,0,0,paint);
+                    found=Tasks.await(search.process(InputImage.fromBitmap(lifted,0)));
+                }finally{lifted.recycle();}
+            }
+            Matrix restore=new Matrix();restore.setScale(w/(float)small.getWidth(),h/(float)small.getHeight());
+            addFaces(faces,found,restore);
+            if(faces.isEmpty()&&portraitExpected&&Math.min(small.getWidth(),small.getHeight())>=180){
+                // A soft or distant person can disappear in a whole-frame detector resize.
+                // Retry overlapping left/right windows only for a likely portrait.
+                int fullW=small.getWidth(),fullH=small.getHeight();
+                int cropW=Math.round(fullW*.68f),cropH=Math.round(fullH*.82f),y=(fullH-cropH)/2;
+                for(int x:new int[]{0,fullW-cropW}){
+                    Bitmap crop=Bitmap.createBitmap(small,x,y,cropW,cropH);
+                    try{
+                        Matrix back=new Matrix();back.setTranslate(x,y);back.postConcat(restore);
+                        addFaces(faces,Tasks.await(search.process(InputImage.fromBitmap(crop,0))),back);
+                    }finally{crop.recycle();}
+                }
+            }
+            Collections.sort(faces,(a,b)->Float.compare(b.bounds.width(),a.bounds.width()));
+        }catch(InterruptedException e){Thread.currentThread().interrupt();}
+        catch(Exception|LinkageError unavailable){/* The original remains usable without the local detector. */}
+        finally{if(small!=image)small.recycle();}
+        return new Plan(w,h,faces,style);
+    }
+    private static void addFaces(List<Features> faces,List<Face> found,Matrix restore){
+        for(Face f:found){
+            if(f.getBoundingBox().width()<22||f.getBoundingBox().height()<24)continue;
+            Features candidate=features(f).map(restore);
+            boolean duplicate=false;
+            for(Features prior:faces)if(overlap(prior.bounds,candidate.bounds)>.52f){duplicate=true;break;}
+            if(!duplicate)faces.add(candidate);
+        }
+    }
+    private static boolean dim(Bitmap small){
+        int sum=0;
+        for(int y=0;y<8;y++)for(int x=0;x<8;x++)sum+=luma(small.getPixel((2*x+1)*small.getWidth()/16,(2*y+1)*small.getHeight()/16));
+        return sum>64*4&&sum<64*91;
+    }
+    private static float overlap(RectF a,RectF b){
+        float area=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+        return area/Math.max(1,a.width()*a.height()+b.width()*b.height()-area);
+    }
+    private static Features refine(Bitmap image,Features coarse,Matrix upright,FaceDetector details)throws Exception{
+        RectF region=new RectF(coarse.bounds);region.inset(-region.width()*.24f,-region.height()*.20f);
+        float scale=440f/Math.max(region.width(),region.height());int w=Math.max(1,Math.round(region.width()*scale)),h=Math.max(1,Math.round(region.height()*scale));
+        Matrix crop=new Matrix(upright);crop.postTranslate(-region.left,-region.top);crop.postScale(scale,scale);
+        Bitmap view=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+        try{
+            Canvas canvas=new Canvas(view);canvas.concat(crop);
+            canvas.drawBitmap(image,null,new RectF(0,0,image.getWidth(),image.getHeight()),new Paint(Paint.FILTER_BITMAP_FLAG));
+            List<Face> found=Tasks.await(details.process(InputImage.fromBitmap(view,0)));
+            Matrix toScene=new Matrix();toScene.setScale(1/scale,1/scale);toScene.postTranslate(region.left,region.top);
+            Features best=null;float match=.41f;
+            for(Face f:found){
+                Features local=features(f).map(toScene);float agree=overlap(local.bounds,coarse.bounds);
+                if(agree>match){match=agree;best=local;}
+            }
+            if(best==null)return coarse;
+            return new Features(coarse.bounds,best.outline,
+                    better(best.leftEye,coarse.leftEye),better(best.rightEye,coarse.rightEye),
+                    better(best.nose,coarse.nose),better(best.lips,coarse.lips),
+                    best.leftCheek!=null?best.leftCheek:coarse.leftCheek,best.rightCheek!=null?best.rightCheek:coarse.rightCheek,
+                    coarse.yaw,coarse.pitch,coarse.roll);
+        }finally{view.recycle();}
+    }
+    private static PointF[] better(PointF[] detailed,PointF[] coarse){return detailed.length>=coarse.length?detailed:coarse;}
+
+    private static int luma(int c){return (54*((c>>16)&255)+183*((c>>8)&255)+19*(c&255)+128)>>8;}
+    private static float clamp(float v,float lo,float hi){return Math.max(lo,Math.min(hi,v));}
+    private static float fade(float a,float b,float x){
+        float t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);
+    }
+    private static boolean inside(PointF p,RectF box){return p!=null&&Float.isFinite(p.x)&&Float.isFinite(p.y)&&box.contains(p.x,p.y);}
+    private static boolean valid(PointF[] chain,RectF region){
+        if(chain.length==0||chain.length>96)return false;
+        for(PointF p:chain)if(!inside(p,region))return false;
+        return true;
+    }
+    private static float distance(float x,float y,PointF[] chain,boolean closed){
+        float best=Float.POSITIVE_INFINITY;
+        int n=chain.length;
+        for(int i=0;i<n;i++){
+            PointF a=chain[i],b=chain[i==n-1?(closed?0:i):i+1];
+            float dx=b.x-a.x,dy=b.y-a.y;
+            float t=clamp(((x-a.x)*dx+(y-a.y)*dy)/Math.max(.0001f,dx*dx+dy*dy),0,1);
+            float q=x-a.x-t*dx,r=y-a.y-t*dy;best=Math.min(best,q*q+r*r);
+        }
+        return (float)Math.sqrt(best);
+    }
+    private static boolean inPolygon(float x,float y,PointF[] polygon){
+        boolean in=false;int j=polygon.length-1;
+        for(int i=0;i<polygon.length;i++){
+            PointF p=polygon[i],q=polygon[j];
+            if((p.y>y)!=(q.y>y)&&x<(q.x-p.x)*(y-p.y)/(q.y-p.y)+p.x)in=!in;
+            j=i;
+        }
+        return in;
+    }
+    private static float feature(float x,float y,PointF[] path,boolean closed,float size){
+        if(path.length==0)return 0;
+        float width=path.length==1?.060f:.045f;
+        float d=distance(x,y,path,closed&&path.length>=5)/size;
+        return (1-fade(width*.25f,width*1.65f,d))*(path.length<3?.67f:1);
+    }
+    private static float cheek(float x,float y,PointF cheek,float size){
+        if(cheek==null)return 0;
+        float dx=(x-cheek.x)/size,dy=(y-cheek.y)/size;
+        return 1-fade(.045f,.185f,(float)Math.hypot(dx,dy));
+    }
+    static boolean apply(Bitmap image,Features face){return apply(image,face,AUTO);}
+    static boolean apply(Bitmap image,Features face,int style){
+        if(image==null||face==null||!image.isMutable()||image.getConfig()!=Bitmap.Config.ARGB_8888)return false;
+        RectF b=face.bounds;
+        if(!Float.isFinite(b.left)||!Float.isFinite(b.top)||!Float.isFinite(b.right)||!Float.isFinite(b.bottom)
+                ||!Float.isFinite(face.yaw)||!Float.isFinite(face.pitch)||!Float.isFinite(face.roll))return false;
+        float size=Math.min(b.width(),b.height());
+        if(size<24||Math.abs(face.yaw)>68||Math.abs(face.pitch)>53)return false;
+        RectF area=new RectF(b);area.inset(-size*.09f,-size*.09f);
+        if(!area.intersect(0,0,image.getWidth(),image.getHeight()))return false;
+        PointF[] outline=face.outline.length>=12&&valid(face.outline,area)?face.outline:NONE;
+        PointF[] le=valid(face.leftEye,area)?face.leftEye:NONE,re=valid(face.rightEye,area)?face.rightEye:NONE;
+        PointF[] nose=valid(face.nose,area)?face.nose:NONE,lips=valid(face.lips,area)?face.lips:NONE;
+        PointF lc=inside(face.leftCheek,area)?face.leftCheek:null,rc=inside(face.rightCheek,area)?face.rightCheek:null;
+        if(inside(lc,area)&&inside(rc,area)&&PointF.length(lc.x-rc.x,lc.y-rc.y)<size*.15f){lc=null;rc=null;}
+        if(le.length+re.length+nose.length+lips.length==0&&lc==null&&rc==null&&outline.length==0)return false;
+        int left=(int)Math.floor(area.left),top=(int)Math.floor(area.top),right=(int)Math.ceil(area.right),bottom=(int)Math.ceil(area.bottom);
+        int w=right-left,h=bottom-top;
+        float confidence=(1-.65f*fade(26,68,Math.abs(face.yaw)))*(1-.55f*fade(23,53,Math.abs(face.pitch)));
+        float gridScale=Math.min(1,112f/Math.max(w,h));
+        int gw=Math.max(2,Math.round(w*gridScale)),gh=Math.max(2,Math.round(h*gridScale));
+        // Style is a selected finish. Automatic texture and contrast are measured on this face alone.
+        float texture=style==MASCULINE||style==FEMININE?.5f:sourceTexture(image,size,lc,rc);
+        float skinGain=style==MASCULINE?.105f:style==FEMININE?.245f:.214f-.09f*texture;
+        float eyeGain=style==MASCULINE?.226f:style==FEMININE?.312f:.285f-.065f*texture;
+        float noseGain=style==MASCULINE?.273f:style==FEMININE?.146f:.223f-.05f*texture;
+        float lipGain=style==MASCULINE?.161f:style==FEMININE?.284f:.245f-.045f*texture;
+        float jawGain=style==MASCULINE?.265f:style==FEMININE?.136f:.218f-.055f*texture;
+        int radius=Math.max(1,Math.min(6,Math.round(size*.005f)));
+        int refA=swatch(image,lc,radius),refB=swatch(image,rc,radius);
+        float meanCheek=refA==0?luma(refB):refB==0?luma(refA):(luma(refA)+luma(refB))*.5f;
+        float leftGain=eyeGain*referenceDetail(image,le,meanCheek,REFERENCE_EYE_CONTRAST);
+        float rightGain=eyeGain*referenceDetail(image,re,meanCheek,REFERENCE_EYE_CONTRAST);
+        lipGain*=referenceDetail(image,lips,meanCheek,REFERENCE_LIP_CONTRAST);
+
+        // Soften unusually uneven side-light only on measured cheek tissue. Preserve lighting direction.
+        float cheekDifference=luma(refA)-luma(refB);
+        float imbalance=Math.abs(cheekDifference)/(meanCheek+24f);
+        float shadowLift=refA!=0&&refB!=0?2f*fade(REFERENCE_CHEEK_IMBALANCE,.38f,imbalance):0;
+        PointF shadowCheek=cheekDifference<0?lc:rc;
+        float[] lifts=shadowLift>.05f?new float[gw*gh]:null;
+        float[] masks=new float[gw*gh];boolean any=false;
+        for(int j=0;j<gh;j++)for(int i=0;i<gw;i++){
+            float x=left+i*w/(float)(gw-1),y=top+j*h/(float)(gh-1);
+            if(!b.contains(x,y)||outline.length>0&&!inPolygon(x,y,outline))continue;
+            float strength=Math.max(Math.max(leftGain*feature(x,y,le,true,size),rightGain*feature(x,y,re,true,size)),
+                    Math.max(noseGain*feature(x,y,nose,false,size),lipGain*feature(x,y,lips,false,size)));
+            if(outline.length>0){
+                float depth=distance(x,y,outline,true)/size;
+                float below=((x-b.centerX())*face.downX+(y-b.centerY())*face.downY)/size;
+                // Inner jaw contrast follows the measured chin contour and tapers out before the silhouette.
+                float jaw=fade(.04f,.23f,below)*fade(.008f,.038f,depth)*(1-fade(.052f,.115f,depth));
+                strength=Math.max(strength,jawGain*jaw);
+                strength*=fade(.004f,.024f,depth);
+            }
+            float skin=skinGain*Math.max(cheek(x,y,lc,size),cheek(x,y,rc,size));
+            float value=(strength>=skin*.65f?strength:-skin)*confidence;
+            masks[j*gw+i]=value;any|=Math.abs(value)>.015f;
+            if(lifts!=null)lifts[j*gw+i]=shadowLift*cheek(x,y,shadowCheek,size)*confidence;
+        }
+        if(!any)return false;
+        return finishPixels(image,b,left,top,w,h,size,masks,lifts,gw,gh,refA,refB);
+    }
+    private static float referenceDetail(Bitmap image,PointF[] contour,float cheekLuma,float target){
+        if(contour.length<3||cheekLuma<16||cheekLuma>236)return 1;
+        float cx=0,cy=0;
+        int[] values=new int[contour.length+1];
+        for(int i=0;i<contour.length;i++){
+            PointF p=contour[i];cx+=p.x;cy+=p.y;
+            values[i]=pointLuma(image,p.x,p.y);
+        }
+        values[contour.length]=pointLuma(image,cx/contour.length,cy/contour.length);
+        java.util.Arrays.sort(values);
+        float measured=(cheekLuma-values[values.length/4])/(cheekLuma+24f);
+        return 1.06f+.29f*clamp((target-measured)/target,-1f,1f);
+    }
+    private static int pointLuma(Bitmap image,float x,float y){
+        return luma(image.getPixel(Math.max(0,Math.min(image.getWidth()-1,Math.round(x))),
+                Math.max(0,Math.min(image.getHeight()-1,Math.round(y)))));
+    }
+    private static float sourceTexture(Bitmap image,float size,PointF left,PointF right){
+        int step=Math.max(1,Math.round(size*.018f)),near=Math.max(1,Math.min(6,Math.round(size*.005f)));
+        float residual=0,contrast=0;int n=0;
+        for(PointF p:new PointF[]{left,right})if(p!=null){
+            int midX=Math.round(p.x),midY=Math.round(p.y);
+            for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){
+                int x=midX+i*step,y=midY+j*step;
+                if(x<near||y<near||x+near>=image.getWidth()||y+near>=image.getHeight())continue;
+                int center=luma(image.getPixel(x,y)),a=luma(image.getPixel(x-near,y)),b=luma(image.getPixel(x+near,y));
+                int c=luma(image.getPixel(x,y-near)),d=luma(image.getPixel(x,y+near));
+                residual+=Math.min(22,Math.abs(center-(a+b+c+d)*.25f));
+                contrast+=Math.min(45,Math.max(Math.abs(a-b),Math.abs(c-d)));n++;
+            }
+        }
+        return n==0?.5f:.67f*fade(1.3f,11,residual/n)+.33f*fade(4,26,contrast/n);
+    }
+    private static int swatch(Bitmap image,PointF p,int radius){
+        if(p==null)return 0;
+        int x=Math.round(p.x),y=Math.round(p.y),r=0,g=0,b=0;
+        for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++){
+            int c=image.getPixel(Math.max(0,Math.min(image.getWidth()-1,x+dx*radius)),Math.max(0,Math.min(image.getHeight()-1,y+dy*radius)));
+            r+=c>>16&255;g+=c>>8&255;b+=c&255;
+        }
+        return 0xff000000|(r/9<<16)|(g/9<<8)|b/9;
+    }
+    private static int chromaDistance(int rgb,int reference){
+        if(reference==0)return 255;
+        int dg=(rgb>>8&255)-(reference>>8&255);
+        int dr=(rgb>>16&255)-(reference>>16&255)-dg,db=(rgb&255)-(reference&255)-dg;
+        return Math.max(Math.abs(dr),Math.abs(db));
+    }
+    private static boolean finishPixels(Bitmap image,RectF bounds,int left,int top,int w,int h,float size,float[] mask,float[] lifts,int gw,int gh,int refA,int refB){
+        int near=Math.max(1,Math.min(6,Math.round(size*.005f))),far=Math.max(near+2,Math.min(20,Math.round(size*.019f)));
+        if(w<2*far+1||h<2*far+1)return false;
+        final int strip=32, halo=PortraitFinishGuard.HALO;
+        int[] src=new int[w*(strip+2*(far+halo))],dst=new int[w*strip],previous=new int[w*(far+halo)];
+        byte[] shifts=new byte[w*(strip+2*halo)],limited=new byte[w*(strip+2*(halo-1))];
+        boolean changed=false;
+        for(int y=far;y<h-far;y+=strip){
+            int rows=Math.min(strip,h-far-y);
+            // Three overlapping rows keep the constraint at each strip boundary identical to the interior.
+            int above=Math.min(halo,y-far), below=Math.min(halo,h-far-y-rows);
+            int center=far+above;
+            image.getPixels(src,0,w,left,top+y-center,w,rows+2*far+above+below);
+            if(above!=0)System.arraycopy(previous,0,src,0,(far+above)*w);
+            if(below!=0)System.arraycopy(src,(rows-halo+above)*w,previous,0,(far+halo)*w);
+            System.arraycopy(src,center*w,dst,0,rows*w);
+            java.util.Arrays.fill(shifts,(byte)0);
+            boolean proposed=false;
+            for(int j=-above;j<rows+below;j++){
+                float fy=(y+j)*(gh-1f)/h;int iy=(int)fy;fy-=iy;
+                int y0=iy*gw,y1=(iy+1)*gw;
+                if(top+y+j+.5f<bounds.top||top+y+j+.5f>=bounds.bottom)continue;
+                for(int x=Math.max(far,(int)Math.ceil(bounds.left-left-.5f));x<w-far&&left+x+.5f<bounds.right;x++){
+                    float fx=x*(gw-1f)/w;int ix=(int)fx;fx-=ix;
+                    float a=mask[y0+ix]+fx*(mask[y0+ix+1]-mask[y0+ix]);
+                    float b=mask[y1+ix]+fx*(mask[y1+ix+1]-mask[y1+ix]);
+                    float strength=a+fy*(b-a);
+                    float lift=0;
+                    if(lifts!=null){
+                        float upper=lifts[y0+ix]+fx*(lifts[y0+ix+1]-lifts[y0+ix]);
+                        float lower=lifts[y1+ix]+fx*(lifts[y1+ix+1]-lifts[y1+ix]);
+                        lift=upper+fy*(lower-upper);
+                    }
+                    if(Math.abs(strength)<.018f&&lift<.5f)continue;
+                    int k=(j+center)*w+x,c=src[k],lum=luma(c);
+                    if(lum<13||lum>242)continue;
+                    int n1=luma(src[k-near]),n2=luma(src[k+near]),n3=luma(src[k-near*w]),n4=luma(src[k+near*w]);
+                    int f1=luma(src[k-far]),f2=luma(src[k+far]),f3=luma(src[k-far*w]),f4=luma(src[k+far*w]);
+                    float inner=(2*lum+n1+n2+n3+n4)/6f,outer=(f1+f2+f3+f4)*.25f;
+                    float microDetail=lum-(n1+n2+n3+n4)*.25f;
+                    float texture=Math.abs(microDetail);
+                    float tonal=fade(13,51,lum)*(1-fade(202,242,lum));
+                    float protect=(1-fade(5,24,texture))*(1-fade(36,90,Math.abs(outer-inner)));
+                    if(strength<0||lift>0){
+                        int color=Math.min(chromaDistance(c,refA),chromaDistance(c,refB));
+                        float skin=(1-fade(11,36,color))*(1-fade(15,28,Math.abs(inner-outer)));
+                        if(strength<0)strength*=skin;
+                        lift*=skin;
+                    }
+                    float local=(inner-outer)*strength;
+                    if(strength<0){
+                        // Bound the softer cheek texture to mid-amplitude detail; retain pores,
+                        // hard freckles and strong edges such as eyeglasses and facial hair.
+                        float moderate=fade(1,3,texture)*(1-fade(9,18,texture));
+                        float edge=Math.max(Math.abs(n1-n2),Math.abs(n3-n4));
+                        local+=1.25f*strength*microDetail*moderate*(1-fade(12,32,edge));
+                    }
+                    int shift=Math.round(clamp((local+lift)*protect*tonal,-3,3));
+                    if(shift==0)continue;
+                    int red=c>>16&255,green=c>>8&255,blue=c&255;
+                    shift=Math.max(-Math.min(red,Math.min(green,blue)),Math.min(shift,255-Math.max(red,Math.max(green,blue))));
+                    if(shift!=0){shifts[(j+halo)*w+x]=(byte)shift;proposed=true;}
+                }
+            }
+            if(proposed && PortraitFinishGuard.apply(src,center*w,shifts,limited,w,rows,dst)){
+                image.setPixels(dst,0,w,left,top+y,w,rows);changed=true;
+            }
+        }
+        return changed;
+    }
+}

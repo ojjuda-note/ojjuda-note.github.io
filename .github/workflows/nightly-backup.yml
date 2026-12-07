@@ -10,11 +10,6 @@ on:
         description: 'Run backup only for a manual retry'
         type: boolean
         default: false
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/nightly-backup.yml'
-
 permissions:
   contents: read
 
@@ -25,7 +20,8 @@ concurrency:
 jobs:
   checks:
     name: Error and dependency security checks
-    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.backup_only }}
+    # Scheduled backups run without the old automatic regression test job.
+    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.backup_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

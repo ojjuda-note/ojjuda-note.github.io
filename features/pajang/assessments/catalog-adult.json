@@ -1,0 +1,461 @@
+[
+  {
+    "id": "smcl_48",
+    "version": 1,
+    "title": "SM 성향검사",
+    "category": "성인 관계 취향",
+    "description": "성인 간 합의된 관계에서 주도하는 역할과 받는 역할의 즐거움을 각각 살펴보는 SMCL 연구척도입니다.",
+    "sensitive": true,
+    "clinical": false,
+    "adult": true,
+    "sensitiveLabel": "성생활·성인 취향 정보",
+    "source": {
+      "name": "Sadomasochism Checklist (SMCL) · Roland Weierstall & Gilda Giebel (2017)",
+      "url": "https://link.springer.com/article/10.1007/s10508-016-0789-0",
+      "license": "CC BY 4.0 · 저작자표시 · 상업적 이용 및 번역 허용",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "translationNote": "원저자: Roland Weierstall, Gilda Giebel. Archives of Sexual Behavior 46, 735–745 (2017), DOI 10.1007/s10508-016-0789-0. © The Author(s) 2016, CC BY 4.0. 부록 1·2(논문 743·744쪽, PDF 9·10쪽)의 48개 영문 문항을 원문 오탈자까지 original에 보존했습니다. 한국어는 파장이 뜻에 맞게 번역했으며 검증된 한국어 표준화판이 아닙니다. 원척도의 즐거움(pleasure gain) 응답 0–4만 사용하고, 경험 여부(prior experience) 열은 수집하거나 합산하지 않습니다. 중간 응답 1·2·3은 원문처럼 숫자로만 표시합니다. 성인·합의·위험 안내와 회원 간 교차 역할 비교는 파장이 추가한 설명과 기능이며 원저자의 보증이나 검증된 궁합을 뜻하지 않습니다."
+    },
+    "instructions": "만 19세 이상 성인 간 합의된 관계를 전제로 답해 주세요. 각 문항의 활동이 현재 나의 성적 즐거움과 얼마나 관련되는지 0(전혀 없음)부터 4(매우 큼)까지 골라 주세요. 구체적인 성인 활동과 위험한 행위에 관한 문항이 포함됩니다. 점수는 동의나 활동 권유를 뜻하지 않으며, 불편하면 언제든 중단할 수 있습니다.",
+    "timeframe": "현재의 관점에서 느끼는 즐거움",
+    "scale": {
+      "min": 0,
+      "max": 4,
+      "labels": [
+        "0 · 전혀 없음",
+        "1",
+        "2",
+        "3",
+        "4 · 매우 큼"
+      ]
+    },
+    "questions": [
+      {
+        "id": "submission_01",
+        "text": "성적 놀이 중 파트너에게 손톱으로 긁히거나, 꼬집히거나, 물리는 것.",
+        "original": "Being clawed, pinched or bitten by your partner during sexual play."
+      },
+      {
+        "id": "submission_02",
+        "text": "파트너가 가볍게 때리는 것으로 자극을 받는 것.",
+        "original": "Being stimulated by your partner with light beatings."
+      },
+      {
+        "id": "submission_03",
+        "text": "파트너로부터 거칠거나 강한 방식의 성교를 받는 것.",
+        "original": "Receiving rough or hart sexual intercourse with your partner."
+      },
+      {
+        "id": "submission_04",
+        "text": "파트너에게 엉덩이를 맞는 것.",
+        "original": "Getting spanked by your partner."
+      },
+      {
+        "id": "submission_05",
+        "text": "파트너가 왁스나 낙인을 이용해 나에게 고통을 주는 것.",
+        "original": "Being tormented by your partner using wax or branding."
+      },
+      {
+        "id": "submission_06",
+        "text": "클램프, 추, 집게 등 고통을 주는 장치가 내 몸에 사용되는 것.",
+        "original": "Getting clamps, weights, clips or other devices that cause pain used on your body"
+      },
+      {
+        "id": "submission_07",
+        "text": "파트너에게 채찍이나 패들로 맞거나 매질을 당하는 것.",
+        "original": "Getting whipped, paddled or flogged by your partner."
+      },
+      {
+        "id": "submission_08",
+        "text": "파트너가 내 성기에 극심한 고통을 가하는 것.",
+        "original": "Having your genitals tortured by your partner."
+      },
+      {
+        "id": "submission_09",
+        "text": "고통을 주는 플러그나 다른 도구가 내 몸 안에 들어오는 것.",
+        "original": "Getting plugs or other toys put into your body that cause pain."
+      },
+      {
+        "id": "submission_10",
+        "text": "파트너를 기쁘게 하는 방법에 관해 파트너의 명령을 받는 것.",
+        "original": "Receiving commands of your partner on how to please her/him."
+      },
+      {
+        "id": "submission_11",
+        "text": "구속과 규율을 다루는 역할극에서 복종하는 역할을 맡는 것.",
+        "original": "Having the submissive role in bondage and discipline role play."
+      },
+      {
+        "id": "submission_12",
+        "text": "파트너가 내 눈을 가리는 것.",
+        "original": "Being blindfolded by your partner."
+      },
+      {
+        "id": "submission_13",
+        "text": "파트너에게 말로 모욕당하는 것.",
+        "original": "Being verbally humiliated by your partner."
+      },
+      {
+        "id": "submission_14",
+        "text": "전적으로 자신을 맡기기 위해 파트너에게 사슬, 밧줄, 벨트 등으로 묶이는 것.",
+        "original": "Getting tied up by your partner with chains, ropes, belts etc. for total devotion."
+      },
+      {
+        "id": "submission_15",
+        "text": "복종하는 사람을 가두기 위해 파트너가 나를 우리나 지하실에 넣는 것.",
+        "original": "Being placed by your partner into a cage or cellar for confinement of the submissive."
+      },
+      {
+        "id": "submission_16",
+        "text": "내 의사에 반해 파트너를 기쁘게 하도록 강요당하는 것.",
+        "original": "Being forced by your partner to please her/him against your will."
+      },
+      {
+        "id": "submission_17",
+        "text": "파트너가 다른 사람들과 함께 나를 모욕하는 것.",
+        "original": "Being humiliated by your partner together with others."
+      },
+      {
+        "id": "submission_18",
+        "text": "파트너가 다른 사람들에게 나를 복종하는 사람으로 드러내 보이는 것.",
+        "original": "Being displayed as subordinate to thers by your partner."
+      },
+      {
+        "id": "submission_19",
+        "text": "파트너의 정액이나 질 분비물을 삼키도록 강요당하는 것.",
+        "original": "Being forced by your partner to swallow her/his sperm/vaginal secretion."
+      },
+      {
+        "id": "submission_20",
+        "text": "파트너가 내 몸에 소변을 보는 것.",
+        "original": "Having your partner urinate on you."
+      },
+      {
+        "id": "submission_21",
+        "text": "파트너에게 대변이나 토사물을 섭취하도록 강요당하는 것.",
+        "original": "Being forced by your partner to ingest feces or vomit."
+      },
+      {
+        "id": "submission_22",
+        "text": "파트너가 얼굴에 앉거나, 질식시키거나, 도구를 사용하는 등의 방식으로 내 호흡을 통제하는 것.",
+        "original": "Having your breath controlled by your partner, e.g. by facesitting, smothering or toys."
+      },
+      {
+        "id": "submission_23",
+        "text": "파트너에게 목이 졸리거나 질식되는 것.",
+        "original": "Being strangled of suffocated by your partner."
+      },
+      {
+        "id": "submission_24",
+        "text": "파트너에 의해 의식을 잃게 되는 것(예: 봉지 사용).",
+        "original": "Being made unconscious by your partner, e.g. by using a bag."
+      },
+      {
+        "id": "dominance_01",
+        "text": "성적 놀이 중 파트너를 손톱으로 긁거나, 꼬집거나, 무는 것.",
+        "original": "Clawing, pinching or biting your partner during sexual play."
+      },
+      {
+        "id": "dominance_02",
+        "text": "파트너를 가볍게 때려 자극하는 것.",
+        "original": "Stimulating your partner with light beatings."
+      },
+      {
+        "id": "dominance_03",
+        "text": "파트너와 거칠거나 강한 방식의 성교를 하는 것.",
+        "original": "Having rough or hart sexual intercourse with your partner."
+      },
+      {
+        "id": "dominance_04",
+        "text": "파트너의 엉덩이를 때리는 것.",
+        "original": "Spanking your partner."
+      },
+      {
+        "id": "dominance_05",
+        "text": "왁스나 낙인을 이용해 파트너에게 고통을 주는 것.",
+        "original": "Torment your partner using wax or branding"
+      },
+      {
+        "id": "dominance_06",
+        "text": "파트너의 몸에 클램프, 추, 집게 등 고통을 주는 장치를 사용하는 것.",
+        "original": "Using clamps, weights, clips or other devices that cause pain on your partner's body"
+      },
+      {
+        "id": "dominance_07",
+        "text": "파트너를 채찍이나 패들로 때리거나 매질하는 것.",
+        "original": "Whipping, paddling or flogging your partner."
+      },
+      {
+        "id": "dominance_08",
+        "text": "파트너의 성기에 극심한 고통을 가하는 것.",
+        "original": "Torturing your partner's genitals."
+      },
+      {
+        "id": "dominance_09",
+        "text": "파트너의 몸 안에 고통을 주는 플러그나 다른 도구를 넣는 것.",
+        "original": "Putting plugs or other toys into your partner's body that cause pain to her/him."
+      },
+      {
+        "id": "dominance_10",
+        "text": "나를 기쁘게 하는 방법에 관해 파트너에게 명령하는 것.",
+        "original": "Giving your partner commands how to please you."
+      },
+      {
+        "id": "dominance_11",
+        "text": "구속과 규율을 다루는 역할극에서 지배하는 역할을 맡는 것.",
+        "original": "Having the dominant role in bondage and discipline role play."
+      },
+      {
+        "id": "dominance_12",
+        "text": "파트너의 눈을 가리는 것.",
+        "original": "Blindfolding your partner."
+      },
+      {
+        "id": "dominance_13",
+        "text": "말로 파트너를 모욕하는 것.",
+        "original": "Verbally humiliating your partner."
+      },
+      {
+        "id": "dominance_14",
+        "text": "파트너가 전적으로 자신을 맡기도록 사슬, 밧줄, 벨트 등으로 묶는 것.",
+        "original": "Tying up your partner with chains, ropes, belts etc. for total devotion."
+      },
+      {
+        "id": "dominance_15",
+        "text": "복종하는 사람을 가두기 위해 파트너를 우리나 지하실에 넣는 것.",
+        "original": "Placing your partner into a cage or cellar for confinement of the submissive."
+      },
+      {
+        "id": "dominance_16",
+        "text": "파트너의 의사에 반해 나를 기쁘게 하도록 강요하는 것.",
+        "original": "Forcing your partner to please you against her/his will."
+      },
+      {
+        "id": "dominance_17",
+        "text": "다른 사람들과 함께 파트너를 모욕하는 것.",
+        "original": "Humiliating your partner with others."
+      },
+      {
+        "id": "dominance_18",
+        "text": "다른 사람들에게 파트너를 복종하는 사람으로 드러내 보이는 것.",
+        "original": "Display your partner to others as submissive."
+      },
+      {
+        "id": "dominance_19",
+        "text": "파트너에게 나의 정액이나 질 분비물을 삼키도록 강요하는 것.",
+        "original": "Forcing your partner to swallow your sperm/vaginal secretion."
+      },
+      {
+        "id": "dominance_20",
+        "text": "파트너의 몸에 소변을 보는 것.",
+        "original": "Urinating on your partner."
+      },
+      {
+        "id": "dominance_21",
+        "text": "파트너에게 대변이나 토사물을 섭취하도록 강요하는 것.",
+        "original": "Forcing your partner to ingest feces or vomit."
+      },
+      {
+        "id": "dominance_22",
+        "text": "파트너의 얼굴에 앉거나, 질식시키거나, 도구를 사용하는 등의 방식으로 파트너의 호흡을 통제하는 것.",
+        "original": "Controlling your partner's breath, e.g. by facesitting, smothering or toys."
+      },
+      {
+        "id": "dominance_23",
+        "text": "파트너의 목을 조르거나 질식시키는 것.",
+        "original": "Strangling or suffocating your partner."
+      },
+      {
+        "id": "dominance_24",
+        "text": "파트너가 의식을 잃도록 하는 것(예: 봉지 사용).",
+        "original": "Making your partner become unconscious, e.g. by using a bag."
+      }
+    ],
+    "dimensions": [
+      {
+        "id": "dominance",
+        "label": "주도 역할의 즐거움",
+        "lowLabel": "관련된 즐거움 적음",
+        "highLabel": "관련된 즐거움 많음",
+        "lowDescription": "낮은 점수는 이 척도의 SM 활동을 주도하는 역할에서 느끼는 즐거움을 적게 표현한 응답입니다.",
+        "highDescription": "높은 점수는 이 척도의 SM 활동을 주도하는 역할에서 느끼는 즐거움을 많이 표현한 응답입니다. 일반적인 성격이나 실제 행동을 확정하지 않습니다.",
+        "method": "sum",
+        "items": [
+          {
+            "id": "dominance_01"
+          },
+          {
+            "id": "dominance_02"
+          },
+          {
+            "id": "dominance_03"
+          },
+          {
+            "id": "dominance_04"
+          },
+          {
+            "id": "dominance_05"
+          },
+          {
+            "id": "dominance_06"
+          },
+          {
+            "id": "dominance_07"
+          },
+          {
+            "id": "dominance_08"
+          },
+          {
+            "id": "dominance_09"
+          },
+          {
+            "id": "dominance_10"
+          },
+          {
+            "id": "dominance_11"
+          },
+          {
+            "id": "dominance_12"
+          },
+          {
+            "id": "dominance_13"
+          },
+          {
+            "id": "dominance_14"
+          },
+          {
+            "id": "dominance_15"
+          },
+          {
+            "id": "dominance_16"
+          },
+          {
+            "id": "dominance_17"
+          },
+          {
+            "id": "dominance_18"
+          },
+          {
+            "id": "dominance_19"
+          },
+          {
+            "id": "dominance_20"
+          },
+          {
+            "id": "dominance_21"
+          },
+          {
+            "id": "dominance_22"
+          },
+          {
+            "id": "dominance_23"
+          },
+          {
+            "id": "dominance_24"
+          }
+        ]
+      },
+      {
+        "id": "submission",
+        "label": "받는 역할의 즐거움",
+        "lowLabel": "관련된 즐거움 적음",
+        "highLabel": "관련된 즐거움 많음",
+        "lowDescription": "낮은 점수는 이 척도의 SM 활동을 받는 역할에서 느끼는 즐거움을 적게 표현한 응답입니다.",
+        "highDescription": "높은 점수는 이 척도의 SM 활동을 받는 역할에서 느끼는 즐거움을 많이 표현한 응답입니다. 일반적인 성격이나 실제 행동을 확정하지 않습니다.",
+        "method": "sum",
+        "items": [
+          {
+            "id": "submission_01"
+          },
+          {
+            "id": "submission_02"
+          },
+          {
+            "id": "submission_03"
+          },
+          {
+            "id": "submission_04"
+          },
+          {
+            "id": "submission_05"
+          },
+          {
+            "id": "submission_06"
+          },
+          {
+            "id": "submission_07"
+          },
+          {
+            "id": "submission_08"
+          },
+          {
+            "id": "submission_09"
+          },
+          {
+            "id": "submission_10"
+          },
+          {
+            "id": "submission_11"
+          },
+          {
+            "id": "submission_12"
+          },
+          {
+            "id": "submission_13"
+          },
+          {
+            "id": "submission_14"
+          },
+          {
+            "id": "submission_15"
+          },
+          {
+            "id": "submission_16"
+          },
+          {
+            "id": "submission_17"
+          },
+          {
+            "id": "submission_18"
+          },
+          {
+            "id": "submission_19"
+          },
+          {
+            "id": "submission_20"
+          },
+          {
+            "id": "submission_21"
+          },
+          {
+            "id": "submission_22"
+          },
+          {
+            "id": "submission_23"
+          },
+          {
+            "id": "submission_24"
+          }
+        ]
+      }
+    ],
+    "interpretation": {
+      "bands": [],
+      "note": "두 점수는 각 역할의 24문항을 합산한 0–96점입니다. 원논문이 권하는 즐거움 총점만 제공하며, 경험 점수나 세부 영역 점수는 계산하지 않습니다. 점수로 고정된 유형·질환을 판정하거나 인구 백분위·관계 성공률을 추정하지 않습니다. 모든 활동에는 당사자의 구체적이고 지속적인 동의가 필요합니다. 서로 공개한 결과의 교차 역할 비교는 파장의 별도 참고 계산이며 원척도의 검증된 궁합이 아닙니다.",
+      "sourceUrl": "https://link.springer.com/article/10.1007/s10508-016-0789-0"
+    },
+    "matching": {
+      "mode": "reciprocal",
+      "pairs": [
+        {
+          "mine": "dominance",
+          "peer": "submission"
+        },
+        {
+          "mine": "submission",
+          "peer": "dominance"
+        }
+      ]
+    }
+  }
+]

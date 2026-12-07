@@ -6,7 +6,7 @@ fs.copyFileSync(path.join(root,JSON.parse(html.match(/const PHOTOS=(\[[^\n]+\]);
 const invalid=path.join(dir,'broken.jpg');fs.writeFileSync(invalid,'not an image');
 const mock=`<script>
 window.savedPhotos=[];window.photoUploads=[];
-window.ojjudaSupabase={auth:{getUser:async()=>({data:{user:{id:'11111111-1111-4111-8111-111111111111'}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:async name=>({data:name==='get_my_member_identity'?{age:19,locked:true}:false}),
+window.ojjudaSupabase={auth:{getUser:async()=>({data:{user:{id:'11111111-1111-4111-8111-111111111111'}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:async name=>({data:name==='get_my_member_identity'?{age:19,adult_eligible:true,locked:true}:false}),
  storage:{from:()=>({upload:async(name,blob,options)=>{photoUploads.push({name,size:blob.size,type:blob.type,options});return{error:null}},createSignedUrl:async p=>({data:{signedUrl:p}})})},
  from:()=>{const q={select(){return q},neq(){return q},eq(){return q},order(){return q},limit(){return q},then(resolve,reject){return Promise.resolve({data:[],error:null}).then(resolve,reject)},insert:async row=>{if(window.failPhotoSave)return{error:new Error('등록 재시도 확인')};savedPhotos.push(row);return{error:null}}};return q;}};
 </script>`;

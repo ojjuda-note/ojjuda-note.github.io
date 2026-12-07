@@ -22,7 +22,7 @@ function roundFixture({id='runner',leaders=[[{score:100}],[{score:100}]],receipt
   worldArcadeRound:async(key,score,round,onSettled,ready)=>{await ready;if(round.owner!==owner)return {ok:false,reason:'owner_changed'};return context.tf(key,score);},
   tf:async(key,score)=>{saved.push({key,score});return save?save():receipt;}
  });
- vm.runInContext(stages+'\n'+rounds,context);
+ vm.runInContext(world.match(/function isAgitMember\(\)\{[^\n]+/)[0]+'\n'+stages+'\n'+rounds,context);
  return {context,cards,saved,events,game,owner:value=>{owner=value;context.D.user={id:value};},day:value=>{day=value;}};
 }
 for(const [name,before,score,after,outcome,gap] of [
@@ -61,14 +61,16 @@ test('stacker keeps floors as its comparison unit and challenge completion runs 
  assert.match(f.cards.at(-1).metric,/8층 · 이번 달 1등과 4층 차이/);
  assert.deepEqual(f.events,[['start','stacker'],['complete','stacker',8]]);
 });
-test('guest records use the same monthly board and confirm the winning guest token',async()=>{
- const f=roundFixture({id:'mole',guest:true}),queries=[],rows=[[{score:8,me:false}],[{score:9,me:true}]];
+for(const id of ['mole','runner','stacker'])test(id+': successful guest result shows a login hint without a ranking error',async()=>{
+ const f=roundFixture({id,guest:true}),queries=[],rows=[[{score:8,me:false}],[{score:9,me:true}]];
  f.context.D.online=false;f.context.D.user=null;f.context.window.OjjudaGuestScores={ranking:async(game,period)=>{queries.push({game,period});return rows.shift();}};
  await f.context._2();await f.context.S2(9);
- assert.equal(f.cards.at(-1).outcome,'record');assert.deepEqual(queries,[{game:'mole',period:'month'},{game:'mole',period:'month'}]);
+ assert.equal(f.cards.at(-1).outcome,'score');assert.deepEqual(queries,[]);
+ assert.doesNotMatch(f.cards.at(-1).extra,/순위|못했/);assert.match(f.cards.at(-1).encouragement,/로그인/);
 });
 test('ranking month follows the same 01:00 Korea reset as the main leaderboard',()=>{
- const f=roundFixture();assert.equal(f.context.arcadeRankingMonth(Date.parse('2026-11-30T15:59:59Z')),'2026-11');assert.equal(f.context.arcadeRankingMonth(Date.parse('2026-11-30T16:00:00Z')),'2026-12');
+ const rankingMonth=vm.runInNewContext(world.match(/function arcadeRankingMonth\([^\n]+/)[0]+';arcadeRankingMonth',{Date});
+ assert.equal(rankingMonth(Date.parse('2026-11-30T15:00:00Z')),'2026-11');assert.equal(rankingMonth(Date.parse('2026-11-30T15:59:59Z')),'2026-11');assert.equal(rankingMonth(Date.parse('2026-11-30T16:00:00Z')),'2026-12');
 });
 test('a successfully read empty board is not reported as a network failure after a zero-score run',async()=>{
  const f=roundFixture({leaders:[[],[]]});await f.context._2();await f.context.S2(0);assert.equal(f.cards.at(-1).outcome,'score');assert.doesNotMatch(f.cards.at(-1).extra,/못했|실패/);assert.match(f.cards.at(-1).encouragement,/첫 기록/);
@@ -241,7 +243,7 @@ test('closing an unplayed inline game never consumes the guest round',()=>{
 });
 test('all public game links use their existing entry functions and cannot select a locked stage',()=>{
  const calls=[],c=vm.createContext({window:{openMatgo:()=>calls.push(['matgo'])},Al:(...args)=>calls.push(['arcade',...args]),xn:id=>calls.push(['billiards',id]),vn:id=>calls.push(['board',id])});vm.runInContext(routes,c);
- const arcade=['sacheonseong','mines','saetbyeol','mole','runner','stacker','breakout','spot','screw','bang','tank','tour','ttang','poker','roulette','photo_ttang','archery','festival'];
+ const arcade=['sacheonseong','mines','saetbyeol','mole','runner','stacker','breakout','spot','screw','bang','tank','tour','ttang','photo_ttang','archery','festival'];
  for(const id of arcade){c.openWorldGameLink(id);assert.deepEqual(calls.at(-1),['arcade',id]);}
  c.openWorldGameLink('restaurants');assert.equal(calls.at(-1)[0],'arcade');assert.equal(calls.at(-1)[1],'restaurants');assert.equal(Object.keys(calls.at(-1)[2]).length,0);
  c.openWorldGameLink('recommendations');assert.equal(calls.at(-1)[1],'restaurants');assert.equal(calls.at(-1)[2].openRecommendations,true,'legacy recommendation links open the directory and its member child');

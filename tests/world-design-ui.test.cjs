@@ -47,7 +47,7 @@ world=world.slice(0,boot)+`
  // the complete game ranking page, which owns the tables and paging behavior.
  const rankEntry=page.locator('.arcade-ranking-entry');
  assert.equal(await rankEntry.count(),1,'the Arcade has one compact ranking link');
- assert.equal(await rankEntry.getAttribute('href'),'/features/arcade/all-rankings.html');
+ assert.match(await rankEntry.getAttribute('href'),/^\/features\/arcade\/monthly-ranking\.html(?:\?v=[\w-]+)?$/);
  assert.match(await rankEntry.textContent(),/게임순위/);
  assert.equal(await page.locator('.board-leaders,.board-rank-controls').count(),0,'the old embedded ranking carousel is absent');
  for(const width of [320,390,768,900,1280]){
@@ -85,13 +85,13 @@ world=world.slice(0,boot)+`
  await page.locator('.bottomnav [data-tab=hub]').click();
  assert.equal(await page.evaluate(()=>designFixture.state.tab),'hub');
  assert.equal(await page.locator('.bottomnav [aria-current=page]').getAttribute('data-tab'),'hub','the Agit click selects its own destination');
- assert.deepEqual(await page.locator('[data-act=agit-daily]').evaluateAll(buttons=>buttons.map(button=>({id:button.dataset.v,images:button.querySelectorAll('img').length}))),[{id:'restaurants',images:1},{id:'festival',images:1}],'Hub preserves the current daily card order and covers');
+ assert.deepEqual(await page.locator('#agit-daily .agit-life-grid > a').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),['/doori/','/features/fanpages/index.html']);
  assert.equal(await page.locator('#agit-daily h2').innerText(),'일상 둘러보기');
  assert.equal(await page.locator('#agit-daily a[href="/features/fanpages/index.html"]').count(),1,'Fanpage is visible in the daily tools');
  assert.deepEqual(await page.locator('[data-act=agit-daily][aria-label*="회원 전용"]').evaluateAll(buttons=>buttons.map(button=>button.dataset.v)),[],'the remaining daily tools open to guests');
  const dailyCovers=page.locator('#agit-daily img, .agit-reading-grid img');
  assert.deepEqual(await dailyCovers.evaluateAll(images=>images.map(image=>image.getAttribute('src'))),
-  ['fanpages','restaurants','festival','biorhythm','tarot','saju'].map(id=>'/features/home/daily-'+id+'.webp'));
+  ['/features/home/theme-illustrations/classic.webp',...['fanpages','biorhythm','tarot','saju'].map(id=>'/features/home/daily-'+id+'.webp')]);
  const readings=page.locator('.agit-reading-grid > a');
  assert.deepEqual(await readings.locator('strong').allTextContents(),['바이오리듬','타로','사주']);
  for(const width of [320,768,390]){
@@ -107,7 +107,7 @@ world=world.slice(0,boot)+`
  const serviceBanners=page.locator('ojjuda-service-banners[current="agit"]');
  await serviceBanners.locator('.ojjuda-service-banner').first().waitFor();
  assert.equal(await serviceBanners.evaluate(node=>node.parentElement.lastElementChild===node.nextElementSibling && !!node.nextElementSibling?.querySelector('.app-store-downloads')),true,'downloads are last after the banners in Settings');
- assert.deepEqual(await serviceBanners.locator('.ojjuda-service-banner').evaluateAll(links=>links.map(link=>link.dataset.service)),['park','pajang']);
+ assert.deepEqual(await serviceBanners.locator('.ojjuda-service-banner').evaluateAll(links=>links.map(link=>link.dataset.service)),['park','pajang','focus']);
  for(const width of [320,390,750]){
   await page.setViewportSize({width,height:850});
   const boxes=await serviceBanners.locator('.ojjuda-service-banner').evaluateAll(links=>links.map(link=>{

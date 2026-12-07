@@ -43,7 +43,7 @@
           copy.append(section);
           continue;
         }
-      } else if (line.startsWith('맞고 타짜')) label = '✨ 기존 게임 개선';
+      } else if (/^(?:맞고|막고) 타짜/.test(line)) label = '✨ 기존 게임 개선';
       else if (line.startsWith('일상에는')) {
         label = '🌷 일상 소식';
         detail = line.slice('일상에는'.length).trim();
@@ -55,13 +55,18 @@
     return copy;
   }
   let instance;
+  const validApp=app=>['agit','park','pajang'].includes(app);
+  const scopeError=error=>error?.message==='notification_app_mismatch'||/notification_app_required|invalid_notification_app/.test(error?.message||'');
+  const scopeMessage='알림 연결을 확인하지 못했어요. 새로고침한 뒤 다시 시도해 주세요.';
 
-  function install({ app = 'agit', client, getUserId = () => null, refreshClosedBadge = true, onOpenCard, onOpenInquiry, onKeepCard, onOpenWorld, canOpenWorldTarget = () => true, allowInviteNavigation = true, onGiftClaimed, onOpenGroup = id => location.assign('/groups/#room=' + encodeURIComponent(id)) } = {}) {
-    if (instance || !client?.schema || !client?.auth) return instance;
+  function install({ app, client, getUserId = () => null, refreshClosedBadge = true, onOpenCard, onOpenInquiry, onKeepCard, onOpenWorld, canOpenWorldTarget = () => true, allowInviteNavigation = true, onGiftClaimed, onOpenGroup = id => location.assign('/groups/#room=' + encodeURIComponent(id)) } = {}) {
+    if (!validApp(app)) return;
+    if (instance) return instance.app===app?instance:undefined;
+    if (!client?.schema || !client?.auth) return;
     let identity = getUserId() || null, identityRun = 0, viewRun = 0, listRun = 0, countRun = 0;
     let items = [], retentionItems = [], cursor = null, snapshotAt = null, hasMore = false;
     let notificationUnread = 0, retentionUnread = 0, unread = 0, loading = false, saving = false, loadError = '';
-    let browsingHistory = false;
+    let browsingHistory = false, couponOnly = false, hasCoupons = false;
     let readRefreshPending = false, readRefreshQueued = false;
     let countRequest = null, lastRefresh = 0, priorFocus = null, priorOverflow = '', inertState = [];
     const trigger = button('알림', () => open(), 'btn nn-trigger'); trigger.id = 'note-notifications';
@@ -74,14 +79,30 @@
     const toolbar = el('div', undefined, 'nn-toolbar'), summary = el('p', '', 'nn-summary');
     const readAll = button('모두 읽음', () => void markRead(null)); readAll.id = 'note-notifications-read-all';
     const reload = button('새로고침', () => void loadPage()); const toolbarActions=el('div',undefined,'nn-toolbar-actions'); toolbarActions.append(reload,readAll); toolbar.append(summary,toolbarActions);
+    const walletLink = el('a', '상품권 보관함 열기', 'button');
+    walletLink.href = window.OjjudaPlayScope?.urlFor('/gift.html') || '/gift.html';
+    const couponFilter = button('상품권만 보기', () => {
+      if (loading || saving || (!hasCoupons && !couponOnly)) return;
+      couponOnly = !couponOnly;
+      items = []; cursor = snapshotAt = null; hasMore = browsingHistory = false;
+      rows.replaceChildren(); footer.replaceChildren(); body.scrollTop = 0;
+      void loadPage();
+    });
     const body = el('div', undefined, 'nn-body'), rows = el('ul', undefined, 'nn-list'); rows.id = 'note-notification-list'; rows.setAttribute('aria-label', '내 알림');
     const footer = el('div', undefined, 'nn-pagination'); footer.tabIndex = -1;
     const status = el('p', '', 'nn-status'); status.id = 'note-notification-status'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); status.setAttribute('aria-atomic', 'true');
     body.append(rows, footer); panel.append(heading, toolbar, body, status); layer.append(panel); document.body.append(layer);
     attach();
 
-    const appRpcs={list_notifications:'list_app_notifications',notification_unread_count:'app_notification_unread_count',notification_summary:'app_notification_summary',mark_notifications_read:'mark_app_notifications_read'};
-    async function rpc(name, args = {}) { const { data, error } = await (appRpcs[name] ? client.rpc(appRpcs[name],{...args,p_app:app}) : client.schema('ojjuda_note').rpc(name,args)); if (error) throw error; return data; }
+    const appRpcs={list_notifications:'list_app_notifications',notification_unread_count:'app_notification_unread_count',notification_summary:'app_notification_summary',mark_notifications_read:'mark_app_notifications_read_state'};
+    async function rpc(name, args = {}) {
+      const { data, error } = await (appRpcs[name] ? client.rpc(appRpcs[name],{...args,p_app:app}) : client.schema('ojjuda_note').rpc(name,args));
+      if (error) throw error;
+      if (['list_notifications','notification_summary','mark_notifications_read'].includes(name)&&data?.app!==app) throw Error('notification_app_mismatch');
+      if (name==='list_notifications'&&Array.isArray(data.items)&&data.items.some(item=>!item||![app,'common'].includes(item.origin_app))) throw Error('notification_app_mismatch');
+      if (name==='mark_notifications_read'&&(!validCount(data.changed)||typeof data.shared!=='boolean')) throw Error('invalid_read_receipt');
+      return data;
+    }
     const validCount=value=>Number.isSafeInteger(value)&&value>=0;
     const missingSummary=error=>['PGRST202','42883'].includes(error?.code)
       && /\b(?:public\.)?app_notification_summary\b/.test(String(error.message||''));
@@ -124,13 +145,14 @@
       lastRefresh = 0;
       scheduleReadRefresh();
     }
-    function announceRead(run,user) {
+    function announceRead(run,user,shared=false) {
       if (!current(run,user)) return;
       invalidateRead();
-      channel?.postMessage({type:'read',user});
+      channel?.postMessage({type:'read',user,app,shared:shared===true});
     }
     if (channel) channel.onmessage = event => {
-      if (event.data?.type === 'read' && event.data.user === userNow()) invalidateRead();
+      if (event.data?.type === 'read' && event.data.user === userNow() &&
+          validApp(event.data.app) && (event.data.app === app || event.data.shared === true)) invalidateRead();
     };
     document.addEventListener('click',event=>{if(event.target.closest('[data-notifications-open]')){event.preventDefault();open();}});
     const userNow = () => getUserId() || null;
@@ -153,6 +175,20 @@
       updateControls();
     }
     function updateControls() {
+      couponFilter.disabled = loading || saving;
+      couponFilter.textContent = couponOnly ? '전체 알림 보기' : '상품권만 보기';
+      if (app === 'agit' && identity && (hasCoupons || couponOnly)) {
+        if (!couponFilter.isConnected) toolbarActions.prepend(couponFilter);
+      } else couponFilter.remove();
+      title.textContent = couponOnly ? '받은 상품권 알림' : '알림';
+      if (couponOnly) {
+        readAll.remove();
+        if (!walletLink.isConnected) toolbarActions.append(walletLink);
+      } else {
+        walletLink.remove();
+        if (!readAll.isConnected) toolbarActions.append(readAll);
+      }
+      summary.hidden = !identity || loading || Boolean(loadError);
       reload.disabled=!identity||loading||saving;
       readAll.disabled = !identity || !unread || loading || saving || (!snapshotAt && !retentionItems.some(item => !item.read_at));
       for (const control of rows.querySelectorAll('button')) control.disabled = loading || saving;
@@ -161,6 +197,7 @@
       if (!loading && !saving) scheduleReadRefresh();
     }
     function clearView() {
+      couponOnly = hasCoupons = false;
       viewRun++; listRun++; loading = false; saving = false; items = []; retentionItems = [];
       cursor = null; snapshotAt = null; hasMore = false; browsingHistory = false; loadError = '';
       rows.replaceChildren(); footer.replaceChildren(); status.textContent = ''; updateControls();
@@ -193,10 +230,19 @@
       && Number.isFinite(Date.parse(item.created_at)) && Number.isFinite(Date.parse(item.archive_due_at));
     const noticeItems = () => [...items, ...retentionItems].sort((a, b) =>
       Date.parse(b.created_at) - Date.parse(a.created_at) || String(b.id).localeCompare(String(a.id)));
+    function receivedCoupon(item) {
+      if (app !== 'agit' || item.origin_app !== 'agit' || item.source !== 'world' ||
+          item.kind !== 'world_message' || item.target_type !== 'message' || !canOpenWorldTarget('message')) return null;
+      const coupon = item.coupon;
+      return coupon && UUID.test(coupon.id) && typeof coupon.title === 'string' && coupon.title.trim() &&
+        /^\d{4}-\d{2}-\d{2}$/.test(coupon.expires_on) ? coupon : null;
+    }
     function rowFor(item) {
-      const row = el('li', undefined, `nn-item${item.read_at ? '' : ' nn-unread'}`); row.dataset.notificationId = item.id; row.tabIndex = -1;
+      const historical = item.coupon_history === true && !!receivedCoupon(item);
+      const row = el('li', undefined, `nn-item${item.read_at || historical ? '' : ' nn-unread'}`); row.dataset.notificationId = item.id; row.tabIndex = -1;
       const retention = item.kind === 'retention';
       const gift = item.kind === 'visit_gift';
+      const coupon = receivedCoupon(item);
       const update = ['daily_update','broadcast_update'].includes(item.kind)
         && typeof item.summary === 'string' && item.summary.length <= 200;
       const cardAction = app === 'park' && (retention || ['reply','like'].includes(item.kind))
@@ -206,7 +252,7 @@
         : item.kind === 'drinking_invite' ? `${item.sender_name || '친구'}님이 ‘${item.room_title || '술게임방'}’에 초대했어요.`
         : item.kind === 'group_invite' && item.group_name ? `${item.sender_name || '방장'}님이 ‘${item.group_name}’ 그룹에 초대했어요.` : COPY[item.kind];
       const text = update ? updateCopy(item.kind, item.summary) : cardAction
-        ? button(message, () => void openItem(item), 'nn-copy nn-card-link') : el('p', message, 'nn-copy');
+        ? button(message, () => void openItem(item), 'nn-copy nn-card-link') : el('p', coupon ? coupon.title : message, 'nn-copy');
       const meta = el('div', undefined, 'nn-meta'), source = el('span',item.source==='updates'?'오쭈다':item.kind==='drinking_invite'?'술게임':item.kind==='group_invite'?'그룹':item.kind==='inquiry_reply'?'문의':item.source==='world'?(item.kind==='world_message'?'쪽지':'친구'):'익명카드','nn-source'), state = el('span', item.read_at ? '읽음' : '안 읽음');
       const time = el('time'); const created = new Date(item.created_at);
       if (Number.isFinite(created.getTime())) { time.dateTime = created.toISOString(); time.textContent = created.toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
@@ -219,11 +265,15 @@
         text.textContent = parts.join(' + ') + (item.claimed ? '. 총 ' + amount + '쭈를 받았어요.' : '. 확인을 누르면 총 ' + amount + '쭈를 받아요.');
         state.textContent = item.claimed ? '지급 완료' : '받기 전';
       }
+      if (coupon) source.textContent = '받은 상품권';
+      if (historical) state.textContent = '이전 지급';
       meta.append(source, state, time);
       if (retention) {
         const due = new Date(item.archive_due_at);
         meta.append(el('span', `공개 종료 ${due.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })}`));
         row.append(text, el('p', (item.body || '내용 없는 카드').slice(0, 100), 'nn-retention-preview'));
+      } else if (coupon) {
+        row.append(text, el('p', '사용기한 ' + coupon.expires_on, 'nn-summary'));
       } else row.append(text);
       const actions = el('div', undefined, 'nn-actions');
       if (gift && !item.claimed) actions.append(button('확인', () => void claimGift(item)));
@@ -238,10 +288,10 @@
       const target = world ? item.target_id : item.kind === 'inquiry_reply' ? item.inquiry_id : item.card_id;
       const action = world ? onOpenWorld : item.kind === 'inquiry_reply' ? onOpenInquiry : onOpenCard;
       if ((world ? validNoticeId(target)&&['guestbook','friends','media','message'].includes(item.target_type)&&canOpenWorldTarget(item.target_type) : UUID.test(target || '')) && typeof action === 'function') {
-        const openButton = button(world ? ({guestbook:'방명록 보기',friends:'친구 보기',media:'사진·댓글 보기',message:'쪽지 읽기'}[item.target_type]||'보기') : item.kind === 'inquiry_reply' ? '답변 보기' : '카드 보기', () => void openItem(item)); openButton.dataset.notificationOpen = item.id; actions.append(openButton);
+        const openButton = button(coupon ? '상품권 보기' : world ? ({guestbook:'방명록 보기',friends:'친구 보기',media:'사진·댓글 보기',message:'쪽지 읽기'}[item.target_type]||'보기') : item.kind === 'inquiry_reply' ? '답변 보기' : '카드 보기', () => void openItem(item)); openButton.dataset.notificationOpen = item.id; actions.append(openButton);
       }
       if (retention && typeof onKeepCard === 'function') actions.append(button('10 ZU로 영구보관', () => void keepCard(item)));
-      if (!gift && !item.read_at) { const readButton = button('읽음 표시', () => void (retention ? markRetentionRead(item) : markRead([item.id]))); readButton.dataset.notificationRead = item.id; actions.append(readButton); }
+      if (!gift && !historical && !item.read_at) { const readButton = button('읽음 표시', () => void (retention ? markRetentionRead(item) : markRead([item.id]))); readButton.dataset.notificationRead = item.id; actions.append(readButton); }
       row.append(meta, actions); return row;
     }
     function render(retryMore = false, firstNewId = null) {
@@ -251,7 +301,7 @@
       if (!retryMore) {
         const visible = noticeItems();
         rows.replaceChildren(...visible.map(rowFor));
-        if (!visible.length) showEmpty(loadError?'알림을 불러오지 못했어요.':'아직 받은 알림이 없어요.');
+        if (!visible.length) showEmpty(loadError?'알림을 불러오지 못했어요.':couponOnly?'받은 상품권 알림이 없어요.':'아직 받은 알림이 없어요.');
       }
       footer.replaceChildren();
       if (!retryMore && hasMore && cursor) { const more = button('알림 더 보기', () => void loadPage(true)); more.id = 'note-notifications-more'; footer.append(more); }
@@ -278,7 +328,7 @@
       } else readRefreshPending = false;
       loading = true; countRun++; status.textContent = '알림을 불러오는 중이에요.';
       updateControls(); keepFocus();
-      const requests = [rpc('list_notifications', { p_limit: 30,
+      const requests = [rpc('list_notifications', { p_limit: 30, ...(couponOnly ? {p_coupon_only:true} : {}),
         p_before_created_at: after?.created_at || null, p_before_id: after?.id || null })];
       if (!more && app === 'park') requests.push(rpc('list_retention_alerts'));
       const results = await Promise.allSettled(requests);
@@ -288,10 +338,13 @@
         return loadPage();
       }
       const normal = results[0], retention = results[1];
+      const wrongApp=normal.status==='rejected'&&scopeError(normal.reason);
       let generalOk = false, retentionOk = more || app !== 'park', firstNewId;
+      if(wrongApp){hasCoupons=false;items=[];cursor=null;snapshotAt=null;hasMore=false;browsingHistory=false;setUnread(0,retentionUnread);}
       if (normal.status === 'fulfilled' && normal.value && Array.isArray(normal.value.items)) {
         const data = normal.value;
-        const incoming = data.items.filter(item => item && validNoticeId(item.id) && Object.hasOwn(COPY, item.kind) && Number.isFinite(Date.parse(item.created_at)));
+        hasCoupons = app === 'agit' && data.has_coupon_notifications === true;
+        const incoming = data.items.filter(item => item && (!couponOnly || receivedCoupon(item)) && validNoticeId(item.id) && Object.hasOwn(COPY, item.kind) && Number.isFinite(Date.parse(item.created_at)));
         const merged = new Map((more ? items : []).map(item => [item.id, item]));
         if (more) firstNewId = incoming.find(item => !merged.has(item.id))?.id;
         for (const item of incoming) merged.set(item.id, item);
@@ -312,7 +365,7 @@
       loadError = !generalOk && !retentionOk ? '알림을 불러오지 못했어요.'
         : !generalOk ? '일반 알림을 불러오지 못했어요.'
           : !retentionOk ? '삭제 예정 카드 목록을 불러오지 못했어요.' : '';
-      status.textContent = loadError ? `${loadError} 다시 시도해 주세요.` : '';
+      status.textContent = wrongApp ? scopeMessage : loadError ? `${loadError} 다시 시도해 주세요.` : '';
       if (generalOk || (!more && retentionOk)) lastRefresh = Date.now();
       render(more && !generalOk, firstNewId);
       return !loadError;
@@ -336,6 +389,10 @@
             }
             return;
           } catch (error) {
+            if(scopeError(error)){
+              if(current(run,user)&&request===countRun){clearView();setUnread(0,0);status.textContent=scopeMessage;}
+              return;
+            }
             // Older deployments may not have the summary RPC yet. Other errors
             // retain the last good counts and must not multiply failed requests.
             if (!missingSummary(error)) return;
@@ -376,7 +433,8 @@
         p_ids: ids, p_expected_created_at: expected, p_before: ids ? null : snapshotAt }));
       for (const item of pendingRetention) requests.push(rpc('mark_retention_alert_read', { p_id: item.id }));
       const results = await Promise.allSettled(requests);
-      if(results.some(result=>result.status==='fulfilled'))announceRead(run,user);
+      const changed=results.filter(result=>result.status==='fulfilled'&&(!result.value?.app||result.value.changed>0));
+      if(changed.length)announceRead(run,user,changed.some(result=>result.value?.shared===true));
       if (!currentView(run, user, view)) return;
       saving = false; updateControls();
       const failed = results.some(result => result.status === 'rejected');
@@ -395,7 +453,7 @@
         const {data,error} = await client.rpc('claim_visit_gift', {p_member:user});
         if (error || !Number.isSafeInteger(data?.amount) || data.amount <= 0) throw error || Error('invalid_receipt');
         if (!current(run,user)) return;
-        announceRead(run,user); onGiftClaimed?.(user);
+        announceRead(run,user,data.replayed!==true); onGiftClaimed?.(user);
         if (!currentView(run,user,view)) return;
         item.claimed = true; item.read_at ||= new Date().toISOString();
         saving = false; render(); await loadPage();
@@ -421,12 +479,15 @@
       if (currentView(run, user, view)) status.textContent = refreshed ? '읽음으로 표시했어요.' : '목록을 다시 불러오지 못했어요.';
     }
     async function markSeenOnNavigate(item) {
-      if (item.read_at) return;
+      if (item.read_at || (item.coupon_history === true && receivedCoupon(item))) return;
       const run = identityRun, user = identity;
       try {
-        if(item.kind==='retention') await rpc('mark_retention_alert_read',{p_id:item.id});
-        else await rpc('mark_notifications_read',{p_ids:[item.id],p_expected_created_at:item.created_at,p_before:null});
-        announceRead(run,user);
+        if(item.kind==='retention'){
+          await rpc('mark_retention_alert_read',{p_id:item.id});announceRead(run,user);
+        }else{
+          const result=await rpc('mark_notifications_read',{p_ids:[item.id],p_expected_created_at:item.created_at,p_before:null});
+          if(result.changed>0)announceRead(run,user,result.shared===true);
+        }
       } catch { /* The destination still checks access; an unsuccessful read stays unread. */ }
     }
     async function openItem(item) {
@@ -442,8 +503,16 @@
       }
       saving=true;updateControls();keepFocus();await markSeenOnNavigate(item);
       if(!currentView(run,user,view))return;
-      saving=false;close();
-      if(world)action(item.target_type,target);else action(target);
+      saving=false;
+      const coupon = receivedCoupon(item);
+      if (coupon) {
+        updateControls();
+        const path = '/gift.html?id=' + coupon.id;
+        location.assign(window.OjjudaPlayScope?.urlFor(path) || path);
+      } else {
+        close();
+        if(world)action(item.target_type,target);else action(target);
+      }
     }
     async function respondInvite(item, action) {
       if (saving || loading || !identity || identity !== userNow() || !items.some(value => value.id === item.id && ['group_invite','drinking_invite'].includes(value.kind))) return;
@@ -496,7 +565,7 @@
       if (!currentView(run,user,view)) return;
       if (app === 'park' && ['reply','like','retention'].includes(item.kind)) {
         void markSeenOnNavigate(item);
-        close(); action(target); return;
+        close(); onKeepCard(item.card_id,item.originalKind); return;
       }
       saving=true;updateControls();keepFocus();await markSeenOnNavigate(item);
       if(!currentView(run,user,view))return;
@@ -535,7 +604,11 @@
       if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
     });
-    window.addEventListener('ojjuda:messages-read', () => announceRead(identityRun, userNow()));
+    window.addEventListener('ojjuda:messages-read', event => {
+      const messageApp=event.detail?.app;
+      if(messageApp!==app)return;
+      announceRead(identityRun,userNow());
+    });
     const resume=()=>{if(!pageAway&&document.visibilityState==='visible')void refresh({force:false});};
     window.addEventListener('focus',resume);
     document.addEventListener('visibilitychange',()=>{syncPolling();resume();});
@@ -551,7 +624,7 @@
       }
     });
     setUnread(0); trigger.setAttribute('aria-expanded', 'false');
-    instance = Object.freeze({ open, close, refresh, attach, isOpen:()=>!layer.hidden });
+    instance = Object.freeze({ app, open, close, refresh, attach, isOpen:()=>!layer.hidden });
     syncPolling();
     setTimeout(resume,0);
     return instance;

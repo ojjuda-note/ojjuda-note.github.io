@@ -4,6 +4,8 @@ const path = require('node:path');
 const test = require('node:test');
 const {JSDOM} = require('jsdom');
 
+const winterOutfits = require('./fixtures/pajang-winter-collection.cjs');
+
 const pajang = path.resolve(__dirname, '../features/pajang');
 const {build} = createRequire(path.join(pajang, 'package.json'))('esbuild');
 const copy = value => JSON.parse(JSON.stringify(value));
@@ -66,7 +68,7 @@ async function fixture(t, {fields = {}, profile = {}, save, read, ready = true} 
   const state = {
     calls: [],
     successes: 0,
-    profile: {ownedCharacters:[2,3,102,103,205,207,209,211],characterCoins:20,fields: copy(fields), age: 35, gender: '남성', showAge: false, showGender: false,
+    profile: {ownedCharacters:[2,3,102,103,205,207,209,211,223],characterCoins:20,fields: copy(fields), age: 35, gender: '남성', showAge: false, showGender: false,
       person: profileId, name:'보리', region:'서울특별시', interest: 'book', preferences: emptyPreferences(), preferencesVersion: 3, ...profile},
   };
   window.profileId = profileId;
@@ -236,13 +238,13 @@ test('fractional height saves, accepts the numeric server response, and survives
 });
 
 test('editing profile fields trims text, deletes cleared values, and preserves visibility choices', async t => {
-  const f = await fixture(t, {fields: {job: '이전 직업', hobbies: '지울 취미', bio: '이전 소개'}});
+  const f = await fixture(t, {fields: {job: '이전 직업', hobbies: '지울 취미', bio: '이전 소개', mbti: 'INTJ'}});
+  assert.equal([...f.form().querySelectorAll('label')].some(label=>label.textContent.trim().startsWith('MBTI')), false);
   await f.set('결혼 이력', '돌싱');
   await f.set('직업', '  책방지기 ! ? , ~ - * @ .  ');
   await f.set('사는 지역 시·도', '경기도');
   await f.set('시·군', '수원시');
   await f.set('키 (cm)', '180');
-  await f.set('MBTI', 'INTJ');
   await f.set('혈액형', 'AB');
   await f.set('특기', '  글쓰기와 사진  ');
   await f.set('취미', '   ');
@@ -256,7 +258,7 @@ test('editing profile fields trims text, deletes cleared values, and preserves v
   const payload = f.saves()[0].p_data;
   assert.deepEqual({...payload.fields, height: Number(payload.fields.height)}, {
     relationship: '돌싱', job: '책방지기 ! ? , ~ - * @ .', region: '경기도 수원시', height: 180,
-    mbti: 'INTJ', bloodType: 'AB', skills: '글쓰기와 사진', drinking: '가끔 마셔요',
+    bloodType: 'AB', skills: '글쓰기와 사진', drinking: '가끔 마셔요',
     smoking: '피우지 않아요', bio: '반가워요!\n함께 산책해요.',
   });
   assert.equal(payload.showAge, true);
@@ -270,7 +272,9 @@ test('editing profile fields trims text, deletes cleared values, and preserves v
 });
 
 test('religion can be entered, edited, cleared, reopened, and displayed in the shared profile', async t => {
-  const f = await fixture(t, {fields: {job: '책방지기', bio: '그대로 남길 소개'}});
+  const f = await fixture(t, {fields: {job: '책방지기', bio: '그대로 남길 소개', mbti: 'INFP'}});
+  assert.deepEqual(await f.showPeer(), {직업: '책방지기', 자기소개: '그대로 남길 소개'});
+  await f.reopen();
   assert.equal(f.control('나의 신앙 (선택)').type, 'text');
   assert.equal(f.control('나의 신앙 (선택)').required, false);
   assert.equal(f.control('나의 신앙 (선택)').value, '');
@@ -391,7 +395,7 @@ test('two submits while saving send one RPC and report success once', async t =>
   assert.equal(f.saves().length, 1);
 });
 
-test('the female catalog has 105 outfits with the short variant on the left and a separate backdrop', async t => {
+test('the female catalog has 111 outfits with the short variant on the left and a separate backdrop', async t => {
   const f = await fixture(t,{profile:{gender:'여성',showGender:true,avatarCollection:'female'}});
   const avatar = () => f.form().querySelector('[aria-label="내 캐릭터"]');
   const stage = () => avatar().querySelector('[role="img"]');
@@ -402,7 +406,7 @@ test('the female catalog has 105 outfits with the short variant on the left and 
   await turn();
   assert.ok(!f.button('남자'));
   const picker = avatar().querySelector(".pj-avatar-picker");
-  assert.equal(picker.querySelector("option:checked").textContent, "전체 (105종)");
+  assert.equal(picker.querySelector("option:checked").textContent, "전체 (111종)");
   assert.equal(picker.querySelector(".pj-avatar-pages + .pj-avatar-grid"), picker.querySelector(".pj-avatar-grid"));
   const names = new Set();
   for (let page = 1; page <= 14; page++) {
@@ -413,6 +417,11 @@ test('the female catalog has 105 outfits with the short variant on the left and 
       const name = pair.parentElement.querySelector('strong').textContent;
       for (const button of buttons) {
         const image = button.querySelector('.pj-character-figure').style.backgroundImage;
+        const winter = winterOutfits.find(look => look.name === name);
+        if (winter) {
+          assert.ok(image.includes('/' + winter.sheet));
+          continue;
+        }
         const expected = name === '갤러리 산책' && button.textContent === '전신형'
           ? /\/avatar-204-full-20261129\.webp/ : /\/avatars-(?:20261125-\d{2}|20261126-26|city-walk-20261127|pinstripe-20261128|mocha-20261128)\.webp/;
         assert.match(image, expected);
@@ -425,8 +434,11 @@ test('the female catalog has 105 outfits with the short variant on the left and 
   assert.equal(picker.querySelector(".pj-avatar-pages span").textContent, "1 / 14");
   f.button('이전').click(); await turn();
   assert.equal(picker.querySelector(".pj-avatar-pages span").textContent, "14 / 14");
-  assert.equal(names.size, 105);
-  for(const name of ['정류장의 오후','갤러리 산책','도시의 산책','그레이 핀스트라이프','모카 데이트'])assert.ok(names.has(name));
+  assert.equal(names.size, 111);
+  for(const name of ['정류장의 오후','갤러리 산책','도시의 산책','그레이 핀스트라이프','모카 데이트',...winterOutfits.map(look => look.name)])assert.ok(names.has(name));
+  await f.set('캐릭터 검색', '겨울 커플룩');
+  assert.deepEqual([...avatar().querySelectorAll('.pj-avatar-card strong')].map(node => node.textContent),
+    winterOutfits.map(look => look.name));
   await f.set('캐릭터 검색', '책방 가는 날');
   assert.equal(avatar().querySelectorAll('.pj-avatar-pair').length,0,'search cannot reach the other catalog');
   await f.set('캐릭터 검색', '회색 후디');
@@ -453,7 +465,7 @@ test('the female catalog has 105 outfits with the short variant on the left and 
   assert.equal(avatar().querySelectorAll('.pj-character-figure').length, 1);
 });
 
-test('105 male outfits reuse every existing backdrop and reopen on the saved pair', async t => {
+test('111 male outfits reuse every existing backdrop and reopen on the saved pair', async t => {
   const f = await fixture(t,{profile:{gender:'남성',showGender:true,avatarCollection:'male'}});
   const region = () => f.form().querySelector('[aria-label="내 캐릭터"]');
   const stage = () => region().querySelector('[role="img"]');
@@ -481,7 +493,8 @@ test('105 male outfits reuse every existing backdrop and reopen on the saved pai
   await f.set('캐릭터 검색','');
   assert.equal(frameHeight('mini'), frameHeight('full'), 'the male art already contains its intended height ratio');
 
-  const pairedAssets={'도시의 산책':'avatars-city-walk-20261127.webp','그레이 핀스트라이프':'avatars-pinstripe-20261128.webp','모카 데이트':'avatars-mocha-20261128.webp'};
+  const pairedAssets={'도시의 산책':'avatars-city-walk-20261127.webp','그레이 핀스트라이프':'avatars-pinstripe-20261128.webp','모카 데이트':'avatars-mocha-20261128.webp',
+    ...Object.fromEntries(winterOutfits.map(look => [look.name, look.sheet]))};
   const looks = [];
   const sprites = new Set();
   for (let page = 0; page < 14; page++) {
@@ -500,15 +513,15 @@ test('105 male outfits reuse every existing backdrop and reopen on the saved pai
     }
     if (page < 13) await click('다음');
   }
-  assert.equal(looks.length, 105);
-  assert.equal(new Set(looks).size, 105);
-  assert.equal(sprites.size, 210);
+  assert.equal(looks.length, 111);
+  assert.equal(new Set(looks).size, 111);
+  assert.equal(sprites.size, 222);
 
   const lastShort = looks.at(-1) + ' 대두형';
   await click(lastShort);
   await click('이 모습 선택');
   assert.equal(region().querySelectorAll('.pj-character-figure').length, 1);
-  assert.ok(stage().querySelector('.pj-character-figure').style.backgroundImage.includes('avatars-mocha-20261128.webp'));
+  assert.ok(stage().querySelector('.pj-character-figure').style.backgroundImage.includes(winterOutfits.at(-1).sheet));
   assert.ok(stage().getAttribute('aria-label').includes(chosenBackground));
   await click('배경 선택');
   assert.deepEqual(backgrounds(), sharedBackgrounds);
@@ -524,8 +537,8 @@ test('105 male outfits reuse every existing backdrop and reopen on the saved pai
   await click('다음');
   assert.equal(region().querySelector('.pj-avatar-pages span').textContent,'1 / 14');
   assert.ok(!f.button('여자'));
-  assert.deepEqual(f.saves()[0].p_data.avatar, {id:211,form:'mini',bg:8});
-  assert.ok(f.state.calls.every(call => call.p_data.avatarCatalog === 5));
+  assert.deepEqual(f.saves()[0].p_data.avatar, {id:223,form:'mini',bg:8});
+  assert.ok(f.state.calls.every(call => call.p_data.avatarCatalog === 6));
 });
 
 test('an older profile read uses the registered gender and preserves the original avatar for conflict detection',async t=>{

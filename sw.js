@@ -71,3 +71,48 @@ self.addEventListener('fetch', (event) => {
   // games and auth callbacks keep their existing handling.
   event.respondWith(fetch(request, { cache: 'no-cache' }).catch(connectionNotice));
 });
+
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = { body: event.data ? event.data.text() : '' };
+  }
+  const title = payload.title || '오쭈다';
+  const body = payload.body || '새 알림이 도착했어요.';
+  const url = payload.url || 'https://ojjuda.kr/';
+  const icon = payload.icon || 'https://ojjuda.kr/app-icons/agit-192.png';
+  const tag = payload.tag || 'ojjuda-notification';
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon,
+      badge: icon,
+      tag,
+      renotify: true,
+      data: { url },
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = event.notification?.data?.url || 'https://ojjuda.kr/';
+  event.waitUntil((async () => {
+    const windowClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windowClients) {
+      try {
+        const clientUrl = new URL(client.url);
+        const destUrl = new URL(targetUrl);
+        if (clientUrl.origin === destUrl.origin && clientUrl.pathname.startsWith(destUrl.pathname)) {
+          if ('focus' in client) return client.focus();
+        }
+      } catch { /* ignore invalid url */ }
+    }
+    if (self.clients.openWindow) {
+      return self.clients.openWindow(targetUrl);
+    }
+  })());
+});

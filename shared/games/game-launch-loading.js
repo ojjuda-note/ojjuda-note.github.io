@@ -18,9 +18,7 @@
     tour:['마블','🎲','주사위에 행운을 담는 중!'],
     ttang:['월드땅따먹기','🌍','새로운 땅을 펼치는 중!'],
     photo_ttang:['포토땅따먹기','📸','사진 카드를 고르는 중!'],
-    poker:['세븐포커','♠️','카드를 섞고 테이블을 차리는 중!'],
-    roulette:['룰렛','🎡','행운의 바퀴를 돌리는 중!'],
-    matgo:['맞고','🎴','화투패를 예쁘게 펼치는 중!'],
+    matgo:['막고','🎴','화투패를 예쁘게 펼치는 중!'],
     chess:['체스','♟️','말들이 제자리를 찾아가는 중!'],
     janggi:['장기','🐴','장기판을 반듯하게 펴는 중!'],
     billiards:['당구','🎱','당구공을 반짝반짝 닦는 중!'],
@@ -106,7 +104,7 @@
         if (closed) return;
         await frame();
         if (closed) return;
-        const iframe = document.querySelector('.arcade-game-view[open] iframe,.tour-game-dialog[open] iframe,.roulette-game-dialog[open] iframe,#ttang-overlay iframe,#photo-ttang-overlay iframe');
+        const iframe = document.querySelector('.arcade-game-view[open] iframe,.tour-game-dialog[open] iframe,#ttang-overlay iframe,#photo-ttang-overlay iframe');
         if (iframe) {
           let ready = false;
           try {ready = iframe.contentDocument?.readyState === 'complete' && iframe.contentDocument?.URL !== 'about:blank';} catch {}

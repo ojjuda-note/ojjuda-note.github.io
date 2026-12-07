@@ -4,9 +4,9 @@
   <url><loc>https://ojjuda.kr/park/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://ojjuda.kr/world.html</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://ojjuda.kr/photo-ttang.html</loc></url>
-  <url><loc>https://ojjuda.kr/guide.html</loc><lastmod>2026-11-26</lastmod></url>
-  <url><loc>https://ojjuda.kr/features/organization/</loc><lastmod>2026-11-26</lastmod></url>
-  <url><loc>https://ojjuda.kr/sitemap.html</loc><lastmod>2026-11-26</lastmod></url>
+  <url><loc>https://ojjuda.kr/guide.html</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://ojjuda.kr/features/organization/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://ojjuda.kr/sitemap.html</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://ojjuda.kr/features/guide/creator.html</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://ojjuda.kr/pajang/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://ojjuda.kr/features/guide/park.html</loc><lastmod>2026-11-25</lastmod></url>
@@ -28,6 +28,7 @@
   <url><loc>https://ojjuda.kr/games/breakout/index.html</loc></url>
   <url><loc>https://ojjuda.kr/games/spot-difference/index.html</loc></url>
   <url><loc>https://ojjuda.kr/games/screw/index.html</loc></url>
+  <url><loc>https://ojjuda.kr/games/onecard/index.html</loc></url>
   <url><loc>https://ojjuda.kr/games/bang/index.html</loc></url>
   <url><loc>https://ojjuda.kr/games/tank/index.html</loc></url>
   <url><loc>https://ojjuda.kr/games/ojjuda-tour/index.html</loc></url>
@@ -72,4 +73,6 @@
   <url><loc>https://ojjuda.kr/features/fanpages/idols/nctwish.html</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://ojjuda.kr/features/fanpages/idols/andteam.html</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://ojjuda.kr/games/starlit-saju/compatibility.html</loc><lastmod>2026-11-13</lastmod></url>
+  <url><loc>https://ojjuda.kr/lifetime/</loc></url>
+  <url><loc>https://ojjuda.kr/park/glasses-guide.html</loc><lastmod>2026-12-01</lastmod></url>
 </urlset>

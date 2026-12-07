@@ -7,17 +7,20 @@ const SESSION_LIFETIME_MS = 6 * 60 * 60 * 1000;
 
 export function installChachaRushPortal({ currentOwner, submitScore, onSaved, onNotice, onReturn }) {
   const sessions = new Map();
-  let activeClose = null;
+  let active = null;
 
   function open() {
-    activeClose?.();
-    const nonce = crypto.randomUUID();
+    if (window.OjjudaGuestAccess?.canPlay() === false) return false;
     const owner = currentOwner();
+    if (active && active.owner === owner) return true;
+    active?.close();
+    const nonce = crypto.randomUUID();
     const fragment = new URLSearchParams({ ojjuda_run: nonce, ojjuda_origin: location.origin });
 
     // Keep the game inside Ojjuda so cross-origin popup isolation cannot sever
     // the score channel. The child is sandboxed and never sees member tokens.
     const overlay = document.createElement('section');
+    overlay.id = 'chacha-rush-overlay';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-label', '차차 러시 게임');
     overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;background:#edf2e3;';
@@ -56,11 +59,11 @@ export function installChachaRushPortal({ currentOwner, submitScore, onSaved, on
       window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('pagehide', onPageHide);
       sessions.delete(nonce);
-      if (activeClose === closeGame) activeClose = null;
+      if (active?.close === closeGame) active = null;
       if (previousFocus?.isConnected) previousFocus.focus?.({ preventScroll: true });
     };
     close.addEventListener('click', () => { closeGame(); onReturn?.(); });
-    activeClose = closeGame;
+    active = { owner, close: closeGame };
     document.body.style.overflow = 'hidden';
     document.body.append(overlay);
     window.OjjudaArcadeMusic?.mount("chacha_rush",overlay);
@@ -95,17 +98,18 @@ export function installChachaRushPortal({ currentOwner, submitScore, onSaved, on
       return;
     }
     if (data.action === 'exit') {
-      activeClose?.();
+      active?.close();
       onReturn?.();
       return;
     }
     if (data.action === 'ranking') {
-      activeClose?.();
-      location.assign('/features/arcade/monthly-ranking.html?game=chacha_rush');
+      // Replace the game's history entry; pagehide releases the frame after navigation.
+      location.replace('/features/arcade/monthly-ranking.html?game=chacha_rush');
       return;
     }
     if (data.action === 'start') {
       if (!Number.isSafeInteger(data.round) || data.round <= session.round) return;
+      if (window.OjjudaGuestAccess?.canPlay() === false) return;
       session.round = data.round;
       session.startedAt = Date.now();
       session.finished = false;
@@ -113,6 +117,7 @@ export function installChachaRushPortal({ currentOwner, submitScore, onSaved, on
     }
     if (data.action !== 'finish' || data.round !== session.round || session.finished) return;
     session.finished = true;
+    if (session.startedAt && !session.owner && !currentOwner()) window.OjjudaGuestAccess?.finished();
     const round = session.round, owner = session.owner, nonce = data.nonce;
     const current = () => sessions.get(nonce) === session && session.round === round &&
       session.owner === owner && currentOwner() === owner;

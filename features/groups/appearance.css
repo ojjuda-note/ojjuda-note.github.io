@@ -45,6 +45,8 @@
  .hero.group-room-hero {
    display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"back title share";
    align-items:center; gap:6px; min-height:58px; padding:6px 8px; margin-bottom:6px; border-radius:14px;
+   /* Keep the way back to the list on screen while a long feed is read. */
+   position:sticky; top:0; z-index:3; box-shadow:0 6px 16px #263e3321;
  }
  .group-room-hero .group-artwork {width:32%}
  .group-room-hero .hero-top {grid-area:title; width:auto}
@@ -52,9 +54,14 @@
  .group-room-hero .actions {display:contents}
  .group-room-hero .actions [data-action="home"] {grid-area:back}
  .group-room-hero .actions .page-share {grid-area:share}
- .hero.group-room-hero .actions button[data-action="home"], .hero.group-room-hero .actions .page-share {
+ .hero.group-room-hero .actions .page-share {
    min-height:40px; padding:5px 8px; margin:0; font-size:12px; white-space:nowrap;
  }
+ .hero.group-room-hero .actions button[data-action="home"] {
+   min-height:44px; min-width:44px; padding:6px 13px; margin:0; font-size:14px; font-weight:750; white-space:nowrap;
+   color:#fff; background:var(--room-accent); border-color:var(--room-accent); box-shadow:0 3px 12px #263e332e;
+ }
+ .hero.group-room-hero .actions button[data-action="home"]:active {transform:translateY(1px)}
  .group-room-hero .room-wide-label {display:none}
 
  .group-room-hero + .room-context {
@@ -86,7 +93,6 @@
  .room-context + .toolbar .group-search-button svg {width:18px; height:18px}
  .room-context ~ .filter-row {margin:6px 0; gap:4px}
  .room-context ~ .result-heading {margin:4px auto 6px}
- .room-context ~ .fab {min-height:44px; padding:8px 16px; font-size:14px}
 }
 @media(forced-colors:active){.group-artwork{display:none}.group-card,.hero.group-room-hero{border:1px solid CanvasText}.group-card .group-status{border:1px solid CanvasText}}
 
@@ -105,3 +111,5 @@
 .directory-toolbar .group-search-button svg {width:18px; height:18px}
 .directory-toolbar .directory-sort {order:1; flex-wrap:nowrap; gap:3px}
 .directory-sort button {min-height:36px; padding:5px 7px; font-size:12px; white-space:nowrap}
+
+.filter-row .group-compose {margin-inline-start:auto;min-height:44px;white-space:nowrap}

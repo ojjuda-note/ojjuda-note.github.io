@@ -15,7 +15,8 @@
     admin: ['park','pajang'].includes(from) ? '/admin/?from=' + from : '/world.html?admin=overview'
   };
   const section = script?.dataset.returnTo === 'admin' ? 'admin' : Object.hasOwn(destinations, from) ? from : script?.dataset.returnTo;
-  const destination = destinations[section] || destinations.hub;
+  const rawDestination = destinations[section] || destinations.hub;
+  const destination = window.OjjudaPlayScope?.urlFor(rawDestination) || rawDestination;
   const labels = { hub: '아지트로', arcade: '오락실로', park: '공원으로', my: '설정으로', pajang: '내 파장으로', admin: '관리자 모드로' };
   const serviceDocument = from === 'park' || from === 'pajang';
   const sharedPage = /^\/(?:terms\.html|privacy\.html|delete-account\.html|child-safety\.html|guide\.html|features\/guide\/creator\.html|policies\/(?:pajang-revision|2026-09-29\/(?:terms|privacy))\.html)$/;

@@ -173,10 +173,14 @@ test('a valid zero Pajang count stays visible, but absent or invalid data never 
 });
 
 test('both published Pajang pages load the updated optional measurement module and config', () => {
+  const shells=[];
   for (const file of ['index.html', 'station.html']) {
     const html = read('features/pajang/' + file);
-    assert.match(html, /shell\.mjs\?v=20261127-service-fixes1/);
+    const shell=html.match(/src="(\.\/shell\.mjs\?v=[\w.-]+)"/);
+    assert.ok(shell,'the optional shell must have a cache version');
+    shells.push(shell[1]);
     assert.match(html, /\/config\.js\?v=20261121-pajang-visits1/);
   }
-  assert.match(read('features/pajang/shell.mjs'), /import\('\.\/usage\.mjs\?v=20261127-service-fixes1'\)/);
+  assert.equal(shells[0],shells[1],'both entrances must load the same shell release');
+  assert.match(read('features/pajang/shell.mjs'), /import\('\.\/usage\.mjs\?v=20261205-member-age1'\)/);
 });

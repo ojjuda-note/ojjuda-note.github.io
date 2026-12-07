@@ -1,155 +1,237 @@
-/* The public invitation follows the calendar/weather palette; member screens keep their own layout. */
+/* Public entrance, v3 — warm pastel tone: a cream-lavender ground, one white
+   invitation sheet with 26px corners, plum ink and rose · lavender · butter ·
+   mint points used only on small marks. Member screens keep their own layout;
+   the tokens below are shared so every Pajang screen reads the same. */
+:root:not([data-theme="dark"]) body {background:#FDF8FF}
+/* the world theme paints the document itself; the Pajang ground covers it */
+:root:not([data-theme=dark])[data-world-theme] {background-color:#FDF8FF}
+/* The shared guest-account block reads these names; on Pajang they are the rose. */
+#gate {
+  --accent:#B3527B; --accent-ink:#A3436C; --accent-soft:#FDEFF6; --accent-hover:#A3436C;
+  --surface:#FFFFFF; --surface-2:#FDF4F9; --line:#F4EAF6; --on-accent:#fff;
+  --ink:#3B2C40; --ink-2:#514354; --muted:#6C5B73;
+}
+#gate .pajang-nickname-recovery {display:grid;gap:12px;margin-top:20px;text-align:left}
+#gate .pajang-nickname-recovery label {display:grid;gap:7px;font-size:14px;font-weight:700}
+#gate .pajang-nickname-recovery input {box-sizing:border-box;min-width:0;width:100%;min-height:46px;padding:10px 12px;border:1px solid #D8C9DA;border-radius:12px;background:var(--surface);color:var(--ink);font:inherit}
+#gate .pajang-nickname-recovery p {margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+#gate .pajang-nickname-recovery button {min-height:46px;padding:11px 16px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font:700 14px/1.5 var(--sans,system-ui);cursor:pointer}
+#gate .pajang-nickname-recovery button:disabled {opacity:.6;cursor:default}
+#gate .pajang-nickname-recovery input:focus-visible,#gate .pajang-nickname-recovery button:focus-visible {outline:3px solid var(--accent-ink);outline-offset:3px}
+:root {
+  /* The entrance marks its question rows by turn (slate · sage · clay · amber),
+     so the four inks are the four pastels: rose, lavender, sky, butter. */
+  --pajang-point-slate:#B04A76; --pajang-point-sage:#6F57A5;
+  --pajang-point-clay:#2F6C8C; --pajang-point-amber:#8A6A2F;
+  --pajang-point-mint:#3F7A63; --pajang-point-sky:#2F6C8C; --pajang-point-peach:#8A6A2F;
+}
 #gate:has(>.pajang-invitation) {
-  width:min(750px,calc(100% - 40px));max-width:none;
-  margin:clamp(24px,5vh,44px) auto 32px;padding:0;
-  border:0;border-radius:0;background:transparent;text-align:left;
+  --pj-paper:#FDF8FF; --pj-card:#FFFFFF;
+  --pj-ink:#3B2C40; --pj-body:#514354; --pj-sub:#6C5B73; --pj-faint:#715E77;
+  --pj-line:#F4EAF6; --pj-line2:#EBDFF0; --pj-warm:#FDF4F9;
+  --pj-accent:#E87DA5; --pj-accent-strong:#B3527B; --pj-accent-ink:#A3436C; --pj-tint:#FDEFF6;
+  --pj-rose:#F4A7C3; --pj-lavender:#BFAEE8; --pj-sky:#A9CFE8; --pj-mint:#A8DCC6; --pj-peach:#F5C4A8;
+  --pj-butter:#F2D9A0;
+  width:min(430px,calc(100% - 28px)); max-width:none;
+  margin:clamp(16px,4vh,30px) auto 36px; padding:0;
+  border:0; border-radius:0; background:transparent; text-align:left;
+  color:var(--pj-body);
+}
+:root[data-theme=dark] #gate:has(>.pajang-invitation) {
+  --pj-paper:var(--surface); --pj-card:var(--surface-2);
+  --pj-ink:var(--ink); --pj-body:var(--ink-2); --pj-sub:var(--ink-2);
+  --pj-faint:var(--pj-sub);
+  --pj-line:var(--line); --pj-line2:var(--line); --pj-warm:var(--surface-2);
+  --pj-accent:color-mix(in srgb,#E87DA5 72%,#2B2130);
+  --pj-accent-ink:color-mix(in srgb,#A3436C 62%,#2B2130);
 }
 .pajang-invitation {
-  position:relative;isolation:isolate;overflow:hidden;
-  border:1px solid var(--line);border-radius:28px;
-  background:var(--surface);
-  box-shadow:0 20px 60px -30px color-mix(in srgb,var(--accent) 24%,transparent);
+  position:relative; overflow:hidden;
+  border:1px solid var(--pj-line); border-radius:26px; background:var(--pj-card);
 }
-.pajang-invitation-opening {
-  display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);align-items:center;
-  min-height:355px;padding:40px 36px 34px;gap:4px;
-  background:radial-gradient(ellipse at 82% 28%,var(--hero-bg),transparent 72%),var(--surface);
+.pajang-entry-hero {
+  padding:30px 24px 26px; border-bottom:1px solid var(--pj-line);
+  background:var(--pj-warm); border-radius:26px 26px 0 0;
 }
-.pajang-invitation-copy {position:relative;z-index:2;min-width:0}
 .pajang-entry-eyebrow {
-  display:flex;align-items:center;gap:9px;margin-bottom:23px;
-  color:var(--accent-ink);font:650 11px/1.5 var(--sans,system-ui,sans-serif);letter-spacing:.035em;
+  display:flex; align-items:center; gap:8px; margin:0 0 18px;
+  color:var(--pj-sub); font:600 10.5px/1.5 var(--sans,system-ui,sans-serif); letter-spacing:.12em;
 }
-.pajang-entry-eyebrow::before {content:"";width:24px;height:1px;background:currentColor}
+.pajang-entry-eyebrow::before {content:""; width:20px; height:1px; background:var(--pajang-point-sage)}
 #gate .pajang-entry-title {
-  margin:0;color:var(--pajang-heading);font:500 clamp(33px,4.9vw,47px)/1.45 var(--serif,serif);
-  letter-spacing:-.045em;word-break:keep-all;
+  margin:0; color:var(--pj-ink);
+  font:500 clamp(28px,7.6vw,33px)/1.44 var(--serif,"Noto Serif KR","Nanum Myeongjo",serif);
+  letter-spacing:-.035em; word-break:keep-all;
 }
-.pajang-entry-title span {color:var(--accent-ink)}
-#gate .pajang-entry-lead {
-  margin:20px 0 0;color:var(--ink-2);font-size:14px;line-height:1.75;letter-spacing:-.025em;
+#gate .pajang-entry-title span {color:var(--pj-accent-ink)}
+#gate .pajang-entry-lead {margin:14px 0 0; color:var(--pj-body); font-size:13.5px; line-height:1.75; letter-spacing:-.02em}
+#gate .pajang-entry-sub {margin:6px 0 0; color:var(--pj-sub); font-size:12.5px; line-height:1.7; letter-spacing:-.02em}
+#gate .pajang-entry-start {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; min-height:52px; margin-top:24px; padding:0 18px;
+  border:1px solid var(--pj-accent-strong); border-radius:16px; background:var(--pj-accent-strong);
+  color:#fff; font:700 16px/1.4 var(--sans,system-ui,sans-serif); letter-spacing:-.01em; cursor:pointer;
 }
-.pajang-invitation-art {
-  --pajang-ripple-ink:color-mix(in srgb,var(--accent-ink) 46%,transparent);
-  --pajang-ripple-light:color-mix(in srgb,var(--surface) 88%,transparent);
-  position:relative;min-width:0;aspect-ratio:1;isolation:isolate;pointer-events:none;
-}
-.pajang-invitation-season {
-  position:absolute;inset:-7% -13% 24% -8%;border-radius:48%;
-  background:var(--hero-art) center/cover no-repeat;
-  opacity:.5;mask-image:radial-gradient(ellipse 54% 55% at 50% 48%,#000 38%,transparent 94%);
-}
-/* A broad, soft water plane replaces the old outlined oval. Its reflections
-   borrow the active calendar/weather artwork and palette, including at night. */
-.pajang-invitation-water {
-  position:absolute;z-index:1;inset:48% -23% -8%;overflow:hidden;
-  border-radius:50%;
-  background:radial-gradient(ellipse at 52% 34%,color-mix(in srgb,var(--surface) 78%,transparent),transparent 59%),
-    linear-gradient(180deg,transparent,color-mix(in srgb,var(--accent-soft) 80%,var(--surface)) 25%,
-      color-mix(in srgb,var(--accent) 15%,var(--hero-bg)) 72%,transparent);
-  mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 52%,transparent 100%);
-}
-.pajang-invitation-water::before {
-  content:"";position:absolute;inset:-35% 0 10%;
-  background:var(--hero-art) center 65%/cover no-repeat;
-  transform:scaleY(-1);filter:blur(5px);opacity:.16;
-  mask-image:linear-gradient(transparent,#000 38%,transparent 90%);
-}
-.pajang-invitation-water::after {
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(90deg,transparent,var(--pajang-ripple-light),transparent) 30% 27%/40% 1px no-repeat,
-    linear-gradient(90deg,transparent,var(--pajang-ripple-light),transparent) 76% 64%/26% 1px no-repeat,
-    linear-gradient(90deg,transparent,var(--pajang-ripple-light),transparent) 40% 85%/52% 1px no-repeat;
-  opacity:.72;
-}
-.pajang-water-ripples {position:absolute;inset:0}
-.pajang-water-ring {
-  position:absolute;left:50%;top:40%;display:block;width:43%;height:25%;
-  border:1px solid var(--pajang-ripple-ink);border-top-color:color-mix(in srgb,var(--accent) 18%,transparent);
-  border-radius:50%;box-shadow:0 1px 0 var(--pajang-ripple-light),inset 0 -1px 0 var(--pajang-ripple-light);
-  transform:translate(-50%,-50%);opacity:.78;
-  animation:pajang-water-spread 8s ease-out infinite;
-}
-.pajang-water-ring:nth-child(2) {width:64%;height:42%;opacity:.66;animation-delay:-2s}
-.pajang-water-ring:nth-child(3) {width:85%;height:61%;opacity:.52;animation-delay:-4s}
-.pajang-water-ring:nth-child(4) {width:106%;height:82%;opacity:.4;animation-delay:-6s}
-.pajang-envelope,.pajang-letter-reflection {
-  position:absolute;left:13%;right:10%;bottom:26%;height:44%;
-  border:1px solid color-mix(in srgb,var(--accent) 25%,var(--surface));border-radius:8px;
-  background:color-mix(in srgb,var(--accent-soft) 83%,var(--surface));
-}
-.pajang-envelope {
-  z-index:3;transform-origin:50% 100%;
-  transform:perspective(650px) rotateX(28deg) rotateZ(-10deg);
-  box-shadow:0 12px 14px -9px color-mix(in srgb,var(--ink) 28%,transparent),
-    0 24px 24px -20px color-mix(in srgb,var(--accent-ink) 24%,transparent);
-  animation:pajang-letter-float 7s ease-in-out infinite;
-}
-.pajang-letter-reflection {
-  z-index:2;transform-origin:50% 100%;transform:scaleY(-.36) rotate(-10deg);
-  filter:blur(1.3px);opacity:.2;
-  mask-image:linear-gradient(to top,#000,transparent 88%);
-}
-@keyframes pajang-water-spread {
-  0% {transform:translate(-50%,-50%) scale(.9);opacity:.22}
-  24% {opacity:.76}
-  100% {transform:translate(-50%,-50%) scale(1.08);opacity:.22}
-}
-@keyframes pajang-letter-float {
-  0%,100% {transform:perspective(650px) translateY(0) rotateX(28deg) rotateZ(-10deg)}
-  50% {transform:perspective(650px) translateY(-4px) rotateX(30deg) rotateZ(-9deg)}
-}
-.pajang-invitation-paper {
-  position:absolute;left:8%;right:8%;height:134%;bottom:17%;padding:18% 14%;
-  border:1px solid var(--line);border-radius:4px;
-  background:linear-gradient(135deg,var(--surface),var(--surface-2));
-  box-shadow:0 -3px 15px color-mix(in srgb,var(--ink) 5%,transparent);
-}
-.pajang-invitation-paper::before {
-  content:"";position:absolute;inset:9px;border:1px solid var(--line);border-radius:2px;opacity:.65;
-}
-.pajang-paper-mark {display:block;margin-bottom:19%;color:var(--accent-ink);font:600 clamp(18px,2.7vw,27px)/1 var(--serif,serif);letter-spacing:-.06em}
-.pajang-paper-line {display:block;width:82%;height:1px;margin:11% 0;background:var(--line)}
-.pajang-paper-line:last-child {width:48%}
-.pajang-envelope-fold {
-  position:absolute;inset:-1px;border:1px solid color-mix(in srgb,var(--accent) 21%,var(--surface));border-radius:8px;
-  background:linear-gradient(155deg,var(--surface-2),var(--accent-soft));
-  clip-path:polygon(0 0,50% 48%,100% 0,100% 100%,0 100%);
-}
-.pajang-envelope-fold::after {
-  content:"";position:absolute;inset:0;border-radius:8px;
-  background:linear-gradient(165deg,var(--surface),var(--hero-bg));
-  clip-path:polygon(0 100%,50% 38%,100% 100%);
-}
-.pajang-letter-seal {
-  position:absolute;left:calc(50% - 17px);top:38%;display:grid;place-items:center;
-  width:34px;height:34px;border:3px double color-mix(in srgb,var(--accent) 55%,var(--surface));
-  border-radius:50%;background:var(--accent);color:var(--on-accent);font:15px/1 serif;
-  box-shadow:0 3px 5px color-mix(in srgb,var(--ink) 12%,transparent);
-}
-.pajang-invitation-footer {
-  position:relative;z-index:2;padding:25px 36px 24px;border-top:1px solid var(--line);
-  background:color-mix(in srgb,var(--surface) 87%,var(--hero-bg));
-}
-.pajang-invitation-footer>.ojjuda-guest-account {padding:0;border:0;border-radius:0;background:transparent}
-.pajang-invitation-footer .ojjuda-guest-account-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#gate .pajang-invitation-footer .ojjuda-guest-account-actions>a {
-  display:flex;align-items:center;justify-content:center;min-width:0;min-height:64px;
-  padding:13px 15px;border:1px solid var(--accent);border-radius:14px;
-  font:700 18px/1.4 var(--sans,system-ui,sans-serif);text-decoration:none;text-align:center;
-}
-#gate .pajang-invitation-footer a.ojjuda-guest-account-signup {background:var(--accent);color:var(--on-accent)}
-#gate .pajang-invitation-footer a.ojjuda-guest-account-login {background:var(--surface);color:var(--accent-ink)}
-#gate .pajang-invitation-footer .ojjuda-guest-account-actions>a:focus-visible {outline:3px solid var(--accent-ink);outline-offset:4px}
-#gate .pajang-entry-access {margin:14px 0 0;color:var(--ink-2);font-size:11px;line-height:1.7;text-align:center}
-.pajang-public-settings {margin-top:18px;text-align:left}
-#gate .pajang-public-settings a.ojjuda-settings-row {display:flex;color:var(--settings-ink);font-weight:500}
+#gate .pajang-entry-start i {font-style:normal; font-size:14px; transition:transform .16s ease}
+#gate .pajang-entry-start:disabled {opacity:.6; cursor:default}
+#gate .pajang-entry-start:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:3px}
+#gate .pajang-entry-micro {margin:10px 0 0; color:var(--pj-faint); font-size:11px; text-align:center; letter-spacing:-.01em}
 @media(hover:hover) {
-  #gate .pajang-invitation-footer a.ojjuda-guest-account-signup:hover {background:var(--accent-hover);border-color:var(--accent-hover)}
-  #gate .pajang-invitation-footer a.ojjuda-guest-account-login:hover {background:var(--accent-soft)}
+  #gate .pajang-entry-start:hover:not(:disabled) {background:var(--pj-accent-ink); border-color:var(--pj-accent-ink)}
+  #gate .pajang-entry-start:hover:not(:disabled) i {transform:translateX(3px)}
 }
 
-/* A signed-in first visit keeps the real question and existing participation form. */
+/* The shared wordmark and its two actions take the same rose on Pajang pages
+   (the shared sheet loads later, so the extra class carries the weight). */
+.pajang-mast .ojjuda-service-brand .ojjuda-service-logo.ojjuda-theme-logo {color:#E87DA5}
+.pajang-mast .ojjuda-service-brand .ojjuda-service-word {color:#3B2C40}
+.pajang-mast .ojjuda-service-brand .ojjuda-service-name {color:#7E6F84}
+.pajang-mast .ojjuda-service-brand .ojjuda-service-beta.ojjuda-service-beta {
+  min-width:0; min-height:0; padding:2px 7px; border:1px solid #FBE0EC; border-radius:999px;
+  background:#FDEFF6; color:#B04A76; font:600 9px/1.5 var(--sans,system-ui,sans-serif); letter-spacing:.02em;
+}
+.pajang-mast .ojjuda-service-actions .ojjuda-service-invite.ojjuda-service-invite {
+  min-width:0; min-height:34px; padding:4px 11px; border:1px solid #FBE0EC; border-radius:999px;
+  background:#FDEFF6; color:#B04A76; font:600 12px/1.2 var(--sans,system-ui,sans-serif);
+}
+.pajang-mast .ojjuda-service-actions .nn-bell {color:#7E6F84}
+.pajang-mast .ojjuda-service-actions .ojjuda-service-balance {border-color:#F0DCE9; background:#FFFFFF; color:#3B2C40}
+
+/* Today's question: the same prompt and sample answers a member answers. */
+.pajang-entry-questions {padding:20px 24px 22px; border-bottom:1px solid var(--pj-line)}
+.pajang-entry-section-head {display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:10px}
+.pajang-entry-section-head h2,
+.pajang-entry-section-note,
+.pajang-entry-taste-tag {
+  margin:0; color:var(--pj-faint); font:600 10.5px/1.5 var(--sans,system-ui,sans-serif); letter-spacing:.1em;
+}
+.pajang-entry-section-note {letter-spacing:0; font-weight:500; text-align:right}
+.pajang-entry-question-list {list-style:none; margin:0; padding:0}
+#gate .pajang-entry-question {
+  display:grid; grid-template-columns:minmax(0,1fr) 14px; align-items:center; gap:10px;
+  width:100%; min-height:56px; padding:13px 0; border:0; border-top:1px solid var(--pj-line);
+  background:none; text-align:left; color:inherit; cursor:pointer;
+}
+.pajang-entry-question-list li:last-child .pajang-entry-question {border-bottom:1px solid var(--pj-line)}
+.pajang-entry-question-body {display:block; min-width:0}
+.pajang-entry-question-label {
+  display:flex; align-items:center; gap:6px; margin-bottom:5px;
+  color:var(--pj-accent-ink); font:600 10px/1.4 var(--sans,system-ui,sans-serif); letter-spacing:.08em;
+}
+.pajang-entry-question-label::before {content:""; width:4px; height:4px; border-radius:50%; background:currentColor}
+.pajang-entry-question[data-point="sage"] .pajang-entry-question-label {color:var(--pajang-point-sage)}
+.pajang-entry-question[data-point="clay"] .pajang-entry-question-label {color:var(--pajang-point-clay)}
+.pajang-entry-question[data-point="amber"] .pajang-entry-question-label {color:var(--pajang-point-amber)}
+#gate .pajang-entry-question-body b {
+  display:block; color:var(--pj-ink); font:500 14px/1.55 var(--sans,system-ui,sans-serif);
+  letter-spacing:-.015em; overflow-wrap:anywhere;
+}
+#gate .pajang-entry-question-body em {display:block; margin-top:4px; color:var(--pj-faint); font-style:normal; font-size:10.5px; line-height:1.6}
+#gate .pajang-entry-question>i {color:var(--pj-faint); font-style:normal; font-size:13px; text-align:right}
+#gate .pajang-entry-question[data-open] .pajang-entry-question-body b {color:var(--pj-accent-ink)}
+#gate .pajang-entry-question:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:2px; border-radius:4px}
+@media(hover:hover) {
+  #gate .pajang-entry-question:hover .pajang-entry-question-body b {color:var(--pj-accent-ink)}
+  #gate .pajang-entry-question:hover>i {color:var(--pj-accent-ink)}
+}
+
+/* One-tap taste: pick a sample answer, see the answer card, then the account
+   buttons that already exist in the footer take over. Nothing is stored. */
+.pajang-entry-taste {padding:20px 24px 22px; border-bottom:1px solid var(--pj-line); background:var(--pj-card)}
+.pajang-entry-taste .pajang-entry-section-head {margin-bottom:6px}
+.pajang-entry-taste-tag {display:flex; align-items:center; gap:6px; color:var(--pj-accent-ink)}
+.pajang-entry-taste-tag::before {content:""; width:4px; height:4px; border-radius:50%; background:currentColor}
+.pajang-entry-taste-tag[data-point="sage"] {color:var(--pajang-point-sage)}
+.pajang-entry-taste-tag[data-point="clay"] {color:var(--pajang-point-clay)}
+.pajang-entry-taste-tag[data-point="amber"] {color:var(--pajang-point-amber)}
+#gate .pajang-entry-close {
+  min-width:44px; min-height:44px; margin:-10px -10px -10px 0; padding:0 10px;
+  border:0; border-radius:8px; background:none; color:var(--pj-sub);
+  font:500 11px/1 var(--sans,system-ui,sans-serif); cursor:pointer;
+}
+#gate .pajang-entry-close:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:1px}
+#gate .pajang-entry-taste-question {
+  margin:4px 0 0; color:var(--pj-ink);
+  font:500 16.5px/1.6 var(--serif,"Noto Serif KR","Nanum Myeongjo",serif); letter-spacing:-.02em;
+}
+#gate .pajang-entry-taste-hint {margin:8px 0 0; color:var(--pj-faint); font-size:11px; line-height:1.6}
+.pajang-entry-taste-choices {display:grid; gap:8px; margin-top:15px}
+#gate .pajang-entry-taste-choices > :nth-child(1) {background:#FFF2F7; border-color:#FBDCE9}
+#gate .pajang-entry-taste-choices > :nth-child(2) {background:#F7F3FE; border-color:#E7DDFC}
+#gate .pajang-entry-taste-choices > :nth-child(3) {background:#F1F8FD; border-color:#DCEDF9}
+#gate .pajang-entry-taste-choices > :nth-child(4) {background:#F1FAF6; border-color:#D9F0E4}
+#gate .pajang-entry-choice {
+  min-height:44px; padding:11px 13px; border:1px solid var(--pj-line2); border-radius:14px;
+  background:var(--pj-card); color:var(--pj-body);
+  font:500 13px/1.6 var(--sans,system-ui,sans-serif); letter-spacing:-.01em; text-align:left; cursor:pointer;
+  overflow-wrap:anywhere;
+}
+#gate .pajang-entry-choice[aria-pressed="true"] {
+  border-color:var(--pj-accent); background:#FFF2F7; outline:1px solid var(--pj-accent); outline-offset:-1px;
+}
+#gate .pajang-entry-choice:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:2px}
+@media(hover:hover) {
+  #gate .pajang-entry-choice:hover {border-color:var(--pj-line2)}
+}
+.pajang-entry-preview {margin-top:16px}
+#gate .pajang-entry-preview-label {margin:0 0 8px; color:var(--pj-faint); font-size:10.5px; letter-spacing:.06em}
+.pajang-entry-preview-card {padding:16px; border:1px solid var(--pj-line); border-radius:20px; background:var(--pj-card)}
+.pajang-entry-preview-top {display:flex; align-items:center; gap:10px}
+.pajang-entry-preview-face {
+  display:grid; place-items:center; width:38px; height:38px; flex:0 0 auto;
+  border:1px solid var(--pj-line2); border-radius:50%; background:var(--pj-warm);
+  color:var(--pj-sub); font:600 11px/1 var(--sans,system-ui,sans-serif);
+}
+.pajang-entry-preview-id {display:block; min-width:0}
+.pajang-entry-preview-id b {display:block; color:var(--pj-ink); font:600 13.5px/1.4 var(--sans,system-ui,sans-serif); letter-spacing:-.01em}
+.pajang-entry-preview-id small {display:block; margin-top:2px; color:var(--pj-faint); font-size:10.5px}
+#gate .pajang-entry-preview-quote {
+  margin:12px 0 0; padding-left:12px; border-left:2px solid var(--pajang-point-sage);
+  color:var(--pj-body); font-size:12.5px; line-height:1.7; letter-spacing:-.01em; overflow-wrap:anywhere;
+}
+#gate .pajang-entry-preview-question {margin:10px 0 0; color:var(--pj-faint); font-size:10.5px; line-height:1.6}
+#gate .pajang-entry-preview-note {margin:8px 0 0; color:var(--pj-faint); font-size:10.5px; line-height:1.6}
+#gate .pajang-entry-cta {
+  display:flex; align-items:center; justify-content:center; width:100%; min-height:48px;
+  margin-top:13px; padding:0 14px; border:1px solid var(--pj-line2); border-radius:16px;
+  background:transparent; color:var(--pj-accent-ink);
+  font:600 14px/1.4 var(--sans,system-ui,sans-serif); letter-spacing:-.01em; cursor:pointer;
+}
+#gate .pajang-entry-cta:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:3px}
+@media(hover:hover) {
+  #gate .pajang-entry-cta:hover {border-color:var(--pj-accent); background:var(--pj-warm)}
+}
+#gate .pajang-entry-cta-note {margin:8px 0 0; color:var(--pj-faint); font-size:10.5px; line-height:1.6; text-align:center}
+
+.pajang-invitation-footer {
+  position:relative; padding:20px 24px 22px; background:var(--pj-paper);
+}
+.pajang-invitation-footer>.ojjuda-guest-account {padding:0; border:0; border-radius:0; background:transparent}
+.pajang-invitation-footer .ojjuda-guest-account-actions {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+#gate .pajang-invitation-footer .ojjuda-guest-account-actions>a {
+  display:flex; align-items:center; justify-content:center; min-width:0; min-height:52px;
+  padding:12px 14px; border:1px solid var(--pj-accent-strong); border-radius:16px;
+  font:700 16px/1.4 var(--sans,system-ui,sans-serif); letter-spacing:-.01em; text-decoration:none; text-align:center;
+}
+#gate .pajang-invitation-footer a.ojjuda-guest-account-signup {background:var(--pj-accent-strong); color:#fff}
+#gate .pajang-invitation-footer a.ojjuda-guest-account-login {background:var(--pj-card); border-color:var(--pj-line2); color:var(--pj-accent-ink)}
+#gate .pajang-invitation-footer .ojjuda-guest-account-actions>a:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:3px}
+#gate .pajang-entry-access {margin:12px 0 0; color:var(--pj-faint); font-size:10.5px; line-height:1.7; text-align:center}
+.pajang-public-settings {margin-top:14px; text-align:left}
+#gate .pajang-public-settings a.ojjuda-settings-row {display:flex; color:var(--settings-ink); font-weight:500}
+@media(hover:hover) {
+  #gate .pajang-invitation-footer a.ojjuda-guest-account-signup:hover {background:var(--pj-accent-ink); border-color:var(--pj-accent-ink)}
+  #gate .pajang-invitation-footer a.ojjuda-guest-account-login:hover {background:var(--pj-warm)}
+}
+@media(max-width:380px) {
+  .pajang-entry-hero {padding:26px 20px 22px}
+  .pajang-entry-questions,.pajang-entry-taste {padding-left:20px; padding-right:20px}
+  .pajang-invitation-footer {padding-left:20px; padding-right:20px}
+  #gate .pajang-entry-title {font-size:clamp(26px,8.4vw,30px)}
+  .pajang-entry-taste-choices {gap:7px}
+}
+
+/* A signed-in first visit collects the public profile and consent. */
 #welcome {width:min(750px,calc(100% - 40px));max-width:none;margin:26px auto 36px;padding:0}
 #welcome .entry-intro {min-height:220px;padding:24px 28px;border-radius:16px;background:var(--hero-bg)}
 #welcome .entry-intro::before {
@@ -161,29 +243,17 @@
 #welcome .entry-slot {display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;letter-spacing:0}
 #welcome .entry-slot::before {content:"";width:22px;height:1px;background:currentColor}
 #welcome .actions {
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:6px;
   margin:12px 0 14px;padding:0;border:0;border-radius:0;background:transparent;
 }
-#welcome .actions>button {min-width:0;min-height:44px;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:500;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
-#welcome .actions #write {background:var(--accent);color:var(--on-accent);font-weight:600}
-#welcome .actions #browse {margin:0;border:0;background:transparent;color:var(--accent-ink)}
-#welcome .actions>button:focus-visible {outline:2px solid var(--accent-ink);outline-offset:3px}
-#welcome .actions :is(form,output,small) {grid-column:1/-1}
 #welcome .actions output:empty {display:none}
 #welcome .actions form {margin:0;padding:0;border:0;background:transparent}
-#welcome .actions button[type=submit] {min-height:44px;padding:10px 14px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:600}
-#welcome .actions .cancel-form {min-height:44px}
-#welcome .actions small {margin:2px 0 0;font-size:11px;line-height:1.7}
-#welcome .actions input:not([type=checkbox]),#welcome .actions select,#welcome .actions textarea {font-size:16px;border-radius:10px;padding:10px 12px}
+#welcome .actions button[type=submit] {min-width:0;min-height:44px;padding:10px 14px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:600;white-space:normal;overflow-wrap:anywhere}
+#welcome .actions button[type=submit]:focus-visible {outline:2px solid var(--accent-ink);outline-offset:3px}
+#welcome .actions input:not([type=checkbox]),#welcome .actions select {font-size:16px;border-radius:10px;padding:10px 12px}
 #welcome .actions .consent {line-height:1.75}
-#welcome .actions details {margin-top:14px}
-#welcome .actions summary {padding:8px 0;color:var(--accent-ink);font-size:13px;cursor:pointer}
-#welcome .sample-radar {padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
-#welcome .sample-radar>summary {display:list-item;min-height:44px;padding:12px 0;border-radius:8px;font-size:13px;font-weight:500;line-height:20px;color:var(--ink-2)}
-#welcome .sample-radar>summary:focus-visible {outline:2px solid var(--accent-ink);outline-offset:2px}
 @media(hover:hover) {
-  #welcome .actions #write:hover:not(:disabled) {background:var(--accent-hover,var(--accent-ink))}
-  #welcome .actions #browse:hover:not(:disabled) {background:transparent;text-decoration:underline;text-underline-offset:4px}
+  #welcome .actions button[type=submit]:hover:not(:disabled) {background:var(--accent-hover,var(--accent-ink))}
 }
 :root[data-theme=dark] .pajang-invitation-art {
   --pajang-ripple-ink:color-mix(in srgb,var(--accent-ink) 54%,transparent);
@@ -194,7 +264,7 @@
 :root[data-theme=dark] #welcome .entry-intro::before {opacity:.6}
 @media(max-width:600px) {
   #gate:has(>.pajang-invitation) {width:calc(100% - 32px);margin:20px auto 28px}
-  .pajang-invitation {border-radius:24px}
+  .pajang-invitation {border-radius:26px}
   .pajang-invitation-opening {grid-template-columns:minmax(0,1fr);min-height:0;padding:29px 26px 18px;gap:0}
   .pajang-entry-eyebrow {margin-bottom:16px;font-size:10px}
   #gate .pajang-entry-title {font-size:clamp(32px,8.9vw,43px);line-height:1.36}
@@ -226,38 +296,33 @@
   .pajang-envelope,.pajang-water-ring {animation:none}
 }
 
-/* Verified app entry: keep the answer, not another illustrated entrance. */
+/* Installed apps keep the profile introduction compact and readable. */
 @media (display-mode: standalone), (display-mode: minimal-ui) {
   #welcome[data-member-entry="direct"] { margin-block:12px 20px; }
   #welcome[data-member-entry="direct"] .entry-intro {
     min-height:0;padding:6px 0 0;border:0;border-radius:0;
     background:transparent;box-shadow:none;
   }
-  #welcome[data-member-entry="direct"] .entry-intro::before,
-  #welcome[data-member-entry="direct"] .entry-scene,
-  #welcome[data-member-entry="direct"] .entry-intro .intro,
-  #welcome[data-member-entry="direct"] .sample-radar,
-  #welcome[data-member-entry="direct"] .cancel-form { display:none!important; }
+  #welcome[data-member-entry="direct"] .entry-intro::before { display:none!important; }
   #welcome[data-member-entry="direct"] .entry-intro h1 {
     max-width:none;margin:6px 0;font-size:clamp(19px,4.6vw,25px);line-height:1.4;
   }
   #welcome[data-member-entry="direct"] .actions { margin:12px 0 0; }
 }
 
-/* One question, two ways to answer, shared by the entry page and member dialog. */
+/* Member questions share their choice and written-answer controls. */
 .pajang-answer-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
 .pajang-answer-split:has(.pajang-choices[hidden]){grid-template-columns:1fr}
 .pajang-choices{margin:0;padding:0;border:0;min-width:0}
 .pajang-choices legend,.pajang-written>label{display:block;padding:0;margin:0 0 8px;font-size:15px;font-weight:700}
 .pajang-written{display:flex;flex-direction:column;min-width:0}
-#welcome .pajang-written textarea,.dialog .pajang-written textarea{flex:1;width:100%;min-height:5em;margin:0}
-.pajang-choices .pajang-option,#welcome .actions .pajang-option{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:500 14px/1.45 var(--sans,system-ui,sans-serif);overflow-wrap:anywhere;cursor:pointer}
+.dialog .pajang-written textarea{flex:1;width:100%;min-height:5em;margin:0}
+.pajang-choices .pajang-option{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:500 14px/1.45 var(--sans,system-ui,sans-serif);overflow-wrap:anywhere;cursor:pointer}
 .pajang-option:last-child{margin-bottom:0}
-.pajang-choices .pajang-option:has(:checked),#welcome .actions .pajang-option:has(:checked){border-color:var(--accent);background:var(--accent-soft)}
-#welcome .actions .pajang-option input,.dialog .pajang-option input{width:16px;height:16px;min-height:0;margin:0;padding:0;flex:none;accent-color:var(--accent)}
-.answer-length{align-self:flex-end;color:var(--ink-2);font-size:12px}
+.pajang-choices .pajang-option:has(:checked){border-color:var(--accent);background:var(--accent-soft)}
+.dialog .pajang-option input{width:16px;height:16px;min-height:0;margin:0;padding:0;flex:none;accent-color:var(--accent)}
 #welcome .actions button[type=submit]:disabled{opacity:.55;cursor:default}
-@media(max-width:500px){.pajang-answer-split{gap:8px}.pajang-choices .pajang-option,#welcome .actions .pajang-option{gap:5px;padding:8px}}
+@media(max-width:500px){.pajang-answer-split{gap:8px}.pajang-choices .pajang-option{gap:5px;padding:8px}}
 
 .pajang-screen-reader{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;border:0!important}
 [data-gender-tone="male"],.answer-gender.male{--pajang-gender-tone:#5591c7}
@@ -280,3 +345,83 @@
 #answers .answer-gender[data-lit=true] span{outline:2px solid var(--ink,#34363b);outline-offset:3px}
 #answers .answer-gender:has(input:focus-visible){outline:2px dashed var(--ink,#34363b);outline-offset:-3px;border-radius:9px}
 @media(forced-colors:active){#answers .answer-gender span{forced-color-adjust:none}#answers .answer-gender[data-lit=true] span{outline-color:CanvasText}}
+
+/* ============================================================================
+   2026-12-07 · 첫 화면 정돈
+   한 화면에 한 가지 중심: 제목 → 한 줄 설명 → 하나의 큰 버튼.
+   질문 목록은 얇은 구분선 위에 제목과 한 줄 안내만 남기고, 가입/로그인은
+   큰 버튼 하나와 조용한 글자 링크 하나로 나눈다.
+   ========================================================================== */
+
+#gate:has(>.pajang-invitation) {margin:clamp(10px,3vh,22px) auto 28px; width:min(430px,calc(100% - 24px))}
+.pajang-invitation {border-radius:22px}
+.pajang-entry-hero {padding:26px 22px 22px; border-radius:22px 22px 0 0}
+.pajang-entry-eyebrow {margin:0 0 14px; font:600 10.5px/1.5 var(--sans,system-ui,sans-serif); letter-spacing:.1em; color:var(--pj-sub)}
+.pajang-entry-eyebrow::before {width:16px}
+#gate .pajang-entry-title {
+  font:500 clamp(27px,7.2vw,32px)/1.42 var(--serif,"Noto Serif KR","Nanum Myeongjo",serif);
+  letter-spacing:-.03em;
+}
+#gate .pajang-entry-lead {margin:12px 0 0; font-size:13px; line-height:1.7; color:var(--pj-body)}
+#gate .pajang-entry-sub {display:none}
+#gate .pajang-entry-start {min-height:50px; margin-top:20px; border-radius:14px; font:700 15.5px/1.4 var(--sans,system-ui,sans-serif)}
+#gate .pajang-entry-micro {margin:9px 0 0; font-size:11px; color:var(--pj-faint)}
+
+/* 질문 목록: 상자 대신 구분선, 설명은 한 번만 */
+.pajang-entry-questions {padding:16px 22px 12px}
+.pajang-entry-section-head {margin:0 0 2px; align-items:center}
+.pajang-entry-section-head h2 {font:700 14px/1.5 var(--sans,system-ui,sans-serif); color:var(--pj-ink); letter-spacing:-.01em}
+.pajang-entry-section-note {display:none}
+#gate .pajang-entry-question {
+  gap:10px; padding:14px 0; border-radius:0; border-bottom:1px solid var(--pj-line);
+  background:transparent;
+}
+.pajang-entry-question-list li:last-child .pajang-entry-question {border-bottom:0}
+.pajang-entry-question-label {font:600 11px/1.5 var(--sans,system-ui,sans-serif); letter-spacing:0}
+.pajang-entry-question-label::before {width:3px; height:3px}
+#gate .pajang-entry-question-body b {margin-top:5px; font:600 15px/1.6 var(--sans,system-ui,sans-serif); letter-spacing:-.02em; color:var(--pj-ink)}
+#gate .pajang-entry-question-body em {margin-top:3px; font-size:11px; color:var(--pj-faint)}
+#gate .pajang-entry-question>i {color:var(--pj-line2); font-size:16px; align-self:center}
+
+/* 마무리: 가입 하나만 큰 버튼, 로그인은 조용한 글자 링크 */
+.pajang-invitation-footer {padding:18px 22px 20px}
+.pajang-invitation-footer .ojjuda-guest-account-actions {grid-template-columns:minmax(0,1fr); gap:0; justify-items:stretch}
+#gate .pajang-invitation-footer .ojjuda-guest-account-actions>a {min-height:50px; border-radius:14px; font:700 15.5px/1.4 var(--sans,system-ui,sans-serif)}
+#gate .pajang-invitation-footer a.ojjuda-guest-account-login {
+  min-height:44px; margin-top:2px; border:0; background:transparent;
+  color:var(--pj-sub); font:500 13px/1.4 var(--sans,system-ui,sans-serif); text-decoration:underline; text-underline-offset:4px;
+}
+#gate .pajang-invitation-footer a.ojjuda-guest-account-login:hover {background:transparent; color:var(--pj-accent-ink)}
+#gate .pajang-entry-access {margin:12px 0 0; font-size:11px; line-height:1.7; color:var(--pj-faint)}
+.pajang-public-settings {margin-top:12px}
+.pajang-public-settings .ojjuda-settings-list {border:0; background:transparent}
+.pajang-public-settings .ojjuda-settings-details>.ojjuda-settings-row {
+  justify-content:center; min-height:44px; border:0; background:transparent;
+  color:var(--pj-faint); font:500 12px/1.4 var(--sans,system-ui,sans-serif);
+}
+.pajang-public-settings .ojjuda-settings-arrow {display:none}
+
+@media(max-width:380px) {
+  #gate:has(>.pajang-invitation) {width:calc(100% - 20px)}
+  .pajang-entry-hero {padding:24px 18px 20px}
+  .pajang-entry-questions {padding:14px 18px 10px}
+  .pajang-invitation-footer {padding:16px 18px 18px}
+  #gate .pajang-entry-title {font-size:clamp(25px,7.4vw,29px)}
+}
+
+/* 맛보기를 열면 질문 목록은 접고, 그 자리에서 질문 하나만 보여 준다. */
+.pajang-invitation:has(> .pajang-entry-questions + .pajang-entry-taste:not([hidden])) > .pajang-entry-questions {display:none}
+.pajang-invitation:has(.pajang-entry-taste:not([hidden])) .pajang-invitation-footer .ojjuda-guest-account {display:none}
+.pajang-entry-taste {padding:18px 22px 20px; border-bottom:0}
+.pajang-entry-taste .pajang-entry-section-head {margin-bottom:2px}
+#gate .pajang-entry-taste-question {margin:8px 0 0; font:600 16px/1.6 var(--sans,system-ui,sans-serif); letter-spacing:-.02em; color:var(--pj-ink)}
+#gate .pajang-entry-taste-hint {margin:6px 0 0; font-size:11.5px; color:var(--pj-faint)}
+.pajang-entry-taste-choices {margin-top:12px; gap:7px}
+#gate .pajang-entry-choice {min-height:46px; border-radius:12px; padding:0 14px; font:500 14px/1.45 var(--sans,system-ui,sans-serif)}
+.pajang-entry-preview {margin-top:14px}
+.pajang-entry-preview-card {border-radius:14px}
+#gate .pajang-entry-cta {
+  min-height:50px; margin-top:14px; border:1px solid var(--pj-accent-strong); border-radius:14px;
+  background:var(--pj-accent-strong); color:#fff; font:700 15px/1.4 var(--sans,system-ui,sans-serif);
+}
+@media(hover:hover) {#gate .pajang-entry-cta:hover {background:var(--pj-accent-ink); border-color:var(--pj-accent-ink)}}

@@ -8,28 +8,29 @@ function fixtureBoot(){
  const A='00000000-0000-4000-8000-000000000001',B='00000000-0000-4000-8000-000000000002',C='00000000-0000-4000-8000-000000000003';
  const id=n=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0'),authListeners=[];
  const state=window.messageFixture={A,B,C,calls:[],seen:new Set(),requests:new Map(),offlineAfterSend:false,blocked:false,pause:false,pending:null,items:[
-  {id:id(1),sender_id:B,recipient_id:A,body:'오늘도 반가워! 같이 게임할까?',created_at:'2026-10-20T10:01:00Z'},
-  {id:id(2),sender_id:A,recipient_id:B,body:'좋아! 잠깐만 기다려 줘.',created_at:'2026-10-20T10:02:00Z'}
- ],async account(next){D.user=next?{id:next}:null;D.isAdmin=next===A;for(const cb of authListeners)cb('SIGNED_IN',next?{user:{id:next}}:null);},admin(){D.isAdmin=true;g.tab='admin';L.area='content';L.tab='messages';H();},back:()=>worldNavigation.back(),open:()=>worldFriendMessages.open(B),render:H};
- const notes=()=>state.items.filter(m=>m.recipient_id===D.user?.id).map(m=>({id:'world:message:'+m.id,kind:'world_message',source:'world',target_type:'message',target_id:m.id,created_at:m.created_at,read_at:state.seen.has(m.id)?m.created_at:null}));
+  {id:id(1),app:'agit',sender_id:B,recipient_id:A,body:'오늘도 반가워! 같이 게임할까?',created_at:'2026-10-20T10:01:00Z'},
+  {id:id(2),app:'agit',sender_id:A,recipient_id:B,body:'좋아! 잠깐만 기다려 줘.',created_at:'2026-10-20T10:02:00Z'}
+ ],legacyItems:[{id:id(9),app:'legacy',sender_id:B,recipient_id:A,body:'이전에 공통으로 보관한 쪽지',created_at:'2026-10-01T10:01:00Z'}],async account(next){D.user=next?{id:next}:null;D.isAdmin=next===A;for(const cb of authListeners)cb('SIGNED_IN',next?{user:{id:next}}:null);},admin(){D.isAdmin=true;g.tab='admin';L.area='content';L.tab='messages';H();},back:()=>worldNavigation.back(),open:()=>worldFriendMessages.open(B),render:H};
+ const notes=()=>state.items.filter(m=>m.recipient_id===D.user?.id).map(m=>({id:'world:message:'+m.id,kind:'world_message',source:'world',origin_app:'agit',target_type:'message',target_id:m.id,created_at:m.created_at,read_at:state.seen.has(m.id)?m.created_at:null}));
  S={schema(){return this;},auth:{onAuthStateChange(cb){authListeners.push(cb);return {data:{subscription:{unsubscribe(){const index=authListeners.indexOf(cb);if(index>=0)authListeners.splice(index,1);}}}};}},async rpc(name,args={}){
   state.calls.push({name,args});
-  if(name==='app_notification_summary')return {data:{notifications:notes().filter(m=>!m.read_at).length,retention:0}};
+  if(['friend_message_thread','friend_message_target','send_friend_message'].includes(name)&&!(args.p_app==='agit'||name==='friend_message_thread'&&args.p_app==='legacy'))throw Error('Message request must remain in Agit or its read-only legacy archive');
+  if(name==='app_notification_summary')return {data:{app:args.p_app,notifications:notes().filter(m=>!m.read_at).length,retention:0}};
   if(name==='app_notification_unread_count')return {data:notes().filter(m=>!m.read_at).length};
   if(name==='list_retention_alerts')return {data:[]};
-  if(name==='list_app_notifications')return {data:{items:notes(),unread_count:notes().filter(m=>!m.read_at).length,has_more:false,next_cursor:null,as_of:new Date().toISOString()}};
-  if(name==='mark_app_notifications_read'){for(const id of args.p_ids||notes().map(m=>m.id))state.seen.add(id.replace('world:message:',''));return {data:1};}
-  if(name==='friend_message_target')return {data:{peer_id:B,message_id:args.p_id}};
+  if(name==='list_app_notifications')return {data:{app:args.p_app,items:notes(),unread_count:notes().filter(m=>!m.read_at).length,has_more:false,next_cursor:null,as_of:new Date().toISOString()}};
+  if(name==='mark_app_notifications_read_state'){for(const id of args.p_ids||notes().map(m=>m.id))state.seen.add(id.replace('world:message:',''));return {data:{app:args.p_app,changed:1,shared:false}};}
+  if(name==='friend_message_target')return {data:{app:args.p_app,peer_id:B,message_id:args.p_id}};
   if(name==='friend_message_thread'){
    if(state.blocked)return {error:{code:'42501',message:'friend_message_unavailable'}};
    for(const m of state.items)if(m.recipient_id===D.user?.id)state.seen.add(m.id);
-   return {data:{peer_id:args.p_peer,nickname:'초록산책',can_send:true,items:state.items.slice(),has_more:false,next_cursor:null}};
+   return {data:{app:args.p_app,peer_id:args.p_peer,nickname:'초록산책',can_send:true,has_legacy:true,items:(args.p_app==='legacy'?state.legacyItems:state.items).slice(),has_more:false,next_cursor:null}};
   }
   if(name==='send_friend_message'){
    if(state.pause)return new Promise(resolve=>state.pending=resolve);
-   if(!state.requests.has(args.p_request)){const m={id:id(20+state.items.length),sender_id:D.user.id,recipient_id:args.p_recipient,body:args.p_body.replace('ㅅㅂ','❤️❤️'),created_at:'2026-10-20T10:03:00Z'};state.requests.set(args.p_request,m);state.items.push(m);}
+   if(!state.requests.has(args.p_request)){const m={id:id(20+state.items.length),app:args.p_app,sender_id:D.user.id,recipient_id:args.p_recipient,body:args.p_body.replace('ㅅㅂ','❤️❤️'),created_at:'2026-10-20T10:03:00Z'};state.requests.set(args.p_request,m);state.items.push(m);}
    if(state.offlineAfterSend){state.offlineAfterSend=false;return {error:{message:'synthetic connection lost'}};}
-   return {data:{ok:true,id:state.requests.get(args.p_request).id}};
+   return {data:{app:args.p_app,ok:true,id:state.requests.get(args.p_request).id}};
   }
   if(name==='admin_trash_friend_message'){state.removed=args.p_id;return {data:{ok:true,deleted:1}};}
   if(name==='admin_friend_messages'){
@@ -45,7 +46,7 @@ function fixtureBoot(){
  gm(()=>sr.tab({tab:'arcade'}));H();
 }
 world=world.slice(0,boot)+'('+fixtureBoot.toString()+')();\n'+world.slice(world.indexOf('</script>',boot));
-(async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox']});try{
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--no-sandbox']});try{
  const context=await browser.newContext({viewport:{width:390,height:850}});
  await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin!=='https://messages.test')return route.abort();if(u.pathname==='/world.html')return route.fulfill({contentType:'text/html',body:world});const f=path.join(root,u.pathname);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return route.abort();return route.fulfill({path:f});});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',dialog=>dialog.accept());
@@ -60,6 +61,15 @@ world=world.slice(0,boot)+'('+fixtureBoot.toString()+')();\n'+world.slice(world.
  await page.locator('[data-friend-message]').click();await page.waitForFunction(()=>document.querySelector('.fm-list').textContent.includes('오늘도 반가워'));
  assert.equal(await page.locator('.fm-dialog').getByText('초록산책님과의 쪽지').isVisible(),true);
  assert.equal(await page.locator('.fm-dialog').getByText('관리자',{exact:false}).count(),0,'no extra administrator notice in the composer');
+ await page.setViewportSize({width:320,height:700});await page.locator('.fm-archive').click();
+ await page.waitForFunction(()=>document.querySelector('.fm-list').textContent.includes('이전에 공통으로 보관한 쪽지'));
+ assert.equal(await page.locator('.fm-form').isVisible(),false,'legacy messages have no reply composer');
+ assert.equal(await page.locator('.fm-body').count(),1,'legacy and current-app messages are never merged');
+ assert.equal(await page.locator('.fm-dialog').evaluate(dialog=>dialog.scrollWidth<=dialog.clientWidth+1),true,'archive controls fit a narrow phone');
+ await page.screenshot({path:path.join(proof,'friend-notes-legacy-mobile.png')});
+ await page.locator('.fm-archive').click();await page.waitForFunction(()=>document.querySelector('.fm-list').textContent.includes('오늘도 반가워'));
+ assert.equal(await page.locator('.fm-form').isVisible(),true);assert.equal(await page.locator('.fm-dialog').getByText('이전에 공통으로 보관한 쪽지',{exact:true}).count(),0);
+ await page.setViewportSize({width:390,height:850});
  await page.locator('.fm-input').fill('작성 중인 쪽지');await page.evaluate(()=>messageFixture.render());assert.equal(await page.locator('.fm-input').inputValue(),'작성 중인 쪽지','app redraw preserves the draft');
  await page.locator('.fm-input').fill('이따가 같이 해요!');await page.locator('.fm-send').click();await page.waitForFunction(()=>document.querySelector('.fm-status').textContent==='쪽지를 보냈어요.');assert.equal(await page.locator('.fm-body').last().textContent(),'이따가 같이 해요!');
  assert.equal(await page.locator('.fm-input').inputValue(),'');

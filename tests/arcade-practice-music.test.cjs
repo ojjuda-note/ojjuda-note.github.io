@@ -31,7 +31,9 @@ test('practice does not launch or save a game until the user continues, and eith
     assert.equal(launches,1);assert.equal(practice.show('sacheonseong',{onContinue:next}),false);
     assert.ok(practice.show('sacheonseong',{replay:true}));
     doc.querySelector('.ap-skip').click();assert.equal(launches,1);
-    assert.equal(practice.show('archery'),false);
+    assert.equal(practice.show('archery'),false, 'a visit to the range keeps its own entry flow');
+    assert.ok(practice.show('archery',{replay:true}), 'the lobby tutorial can open the archery lesson');
+    assert.equal(doc.querySelector('.ap-title').textContent,'바람의 궁수');
   } finally {dom.window.close();}
 });
 test('skip persists per game even before the first practice action',()=>{
@@ -64,7 +66,7 @@ test('each game and rule variant has three reachable exercises with private retr
  try{
   const ids=source('shared/games/arcade-music.js').match(/const games = new Set\('([^']+)'/)[1].split(' ');
   w.eval(source('games/drinking/game-guides.js'));
-  for(const id of [...ids,'screw_flat','carom3','pool8']){
+  for(const id of [...ids,'archery','screw_flat','carom3','pool8']){
    const variants=w.DrinkingGameGuides[id]?[false,true]:[null];
    for(const local of variants){
     const spec=local===null?practice.info(id):{id,name:id,goal:w.DrinkingGameGuides[id].goal,

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const validTime = value => Number.isSafeInteger(value) && value > 0 && value <= 2147483647;
-  const names = ['바보','초보','기본','하급','중급','고급','천재','외계인'];
+  const names = ['입문','초보','기본','하급','중급','고급','천재','외계인'];
   const base = 90000, stride = 250000000;
   function score(difficulty, seconds) {
     if (!Number.isInteger(difficulty) || difficulty < 0 || difficulty >= names.length ||

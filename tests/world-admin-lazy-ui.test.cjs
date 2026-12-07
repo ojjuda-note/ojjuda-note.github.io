@@ -18,6 +18,10 @@ function fixtureBoot() {
     D.isAdmin = true; g.tab = 'admin'; worldAdminService = 'pajang';
     L.area = 'content'; L.tab = 'pajang-characters'; H();
   };
+  fixture.assessments = () => {
+    D.isAdmin=true; g.tab='admin'; worldAdminService='pajang';
+    L.area='content'; L.tab='pajang-assessments'; H();
+  };
   fixture.leave = () => { D.isAdmin = false; g.tab = 'my'; H(); };
   D.online = true; D.user = {id:'synthetic-member'}; D.isAdmin = false; g.tab = 'my'; H();
 }
@@ -53,6 +57,11 @@ const operations = `
         requests.push(pathname);
         if (pathname === '/world.html') return route.fulfill({contentType:'text/html', body:world});
         if (pathname === '/admin/world-admin-loader.js') return route.fulfill({contentType:'text/javascript', body:read('admin/world-admin-loader.js')});
+        if (pathname === '/admin/pajang-assessments.mjs') return route.fulfill({contentType:'text/javascript',body:`
+          export function mountAssessments({container}){
+            container.textContent='assessment menu ready';
+            return {destroy(){worldAdminFixture.destroys.push('assessments')}};
+          }`});
         if (pathname === '/admin/pajang-characters.mjs') {
           await delayedGallery;
           return route.fulfill({contentType:'text/javascript', body:`
@@ -94,6 +103,10 @@ const operations = `
         await page.locator('#world-admin-pajang-characters').getByText('character gallery ready').waitFor();
         await page.evaluate(() => worldAdminFixture.leave());
         assert.deepEqual(await page.evaluate(() => worldAdminFixture.destroys),['characters']);
+        await page.evaluate(() => worldAdminFixture.assessments());
+        await page.locator('#world-admin-pajang-assessments').getByText('assessment menu ready').waitFor();
+        await page.evaluate(() => worldAdminFixture.leave());
+        assert.deepEqual(await page.evaluate(() => worldAdminFixture.destroys), ['characters','assessments']);
         const before = await page.evaluate(() => worldAdminFixture.renders);
         hold = new Promise(resolve => { release = resolve; });
         await page.evaluate(() => worldAdminFixture.open());
@@ -108,6 +121,9 @@ const operations = `
         assert.ok(await page.evaluate(before => worldAdminFixture.renders > before + 1, before), 'successful loading rerenders the real World shell');
         assert.deepEqual(await page.evaluate(() => worldAdminFixture.mounts), ['characters','reports']);
         assert.equal(count('operations.js'), failFirst ? 2 : 1, 'retry requests only the failed script');
+        for(const unrelated of ['accounts','groups','asset-library','visitors']) {
+          assert.ok(!requests.includes('/admin/'+unrelated+'.js'),'report review never loads '+unrelated);
+        }
         assert.equal(count('operations.css'), 1, 'styles load once with the administrator tools');
         await page.evaluate(() => worldAdminFixture.open('feedback'));
         await page.locator('#world-operations').getByText('support module ready', {exact:true}).waitFor();

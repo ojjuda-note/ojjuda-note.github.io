@@ -3,6 +3,13 @@ import assert from 'node:assert/strict';
 import { ENGINE_VERSION, SUITS, RANKS, makeDeck, cardInfo, createGame, applyAction, legalCards, isPlayable, projectState, chooseBotAction, removePlayer, canDeclare } from '../games/onecard/engine.mjs';
 
 const players = count => Array.from({ length: count }, (_, index) => ({ id: `p${index}`, name: `친구 ${index + 1}`, bot: index > 0 }));
+function seededRandom(seed) {
+  let value = seed >>> 0;
+  return () => {
+    value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
+    return value / 4294967296;
+  };
+}
 const legacyDeck = SUITS.flatMap(suit => RANKS.map(rank => `${suit}-${rank}`)).concat('X-B', 'X-R');
 const fullCards = state => [...state.deck, ...state.discard, ...state.players.flatMap(player => player.hand)];
 function conserved(state, expected = 58) {
@@ -30,7 +37,7 @@ function move(state, cardId, extras = {}) {
 }
 
 test('58-card deck, valid setup and a visible neutral opening for 2–5 players', () => {
-  assert.equal(ENGINE_VERSION, '1.4.0');
+  assert.equal(ENGINE_VERSION, '1.4.1');
   assert.equal(makeDeck().length, 58);
   assert.equal(new Set(makeDeck()).size, 58);
   assert.deepEqual(makeDeck().slice(0, 54), legacyDeck, 'every original identity and its deck order stays intact');
@@ -89,12 +96,13 @@ test('saved 54-card rounds restore, recycle and finish without introducing new c
   const original = table(hands, { top: opening, deck: cards.slice(35), engineVersion: '1.3.0', direction: -1 });
   const serialized = JSON.stringify(original);
   let state = JSON.parse(serialized), turns = 0;
+  const random = seededRandom(54077);
   conserved(state, 54);
   assert.equal(projectState(state, 'p0').direction, -1);
   while (state.status === 'playing') {
     assert.ok(++turns < 1500, 'a restored round still reaches its result');
     const actor = state.players[state.turn].id;
-    state = applyAction(state, actor, chooseBotAction(projectState(state, actor), actor));
+    state = applyAction(state, actor, chooseBotAction(projectState(state, actor), actor, { random }));
     conserved(state, 54);
     assert.ok(fullCards(state).every(id => legacySet.has(id)));
   }
@@ -443,14 +451,15 @@ test('departure returns cards, retains attack, skips inactive seats, and last su
 
 test('bot decisions depend on public information, never hidden card identities or deck order', () => {
   const state = createGame({ players: players(5), seed: 992 });
-  const action = chooseBotAction(state, 'p0');
-  assert.deepEqual(action, chooseBotAction(projectState(state, 'p0'), 'p0'));
+  const options = { random: () => 0.25 };
+  const action = chooseBotAction(state, 'p0', options);
+  assert.deepEqual(action, chooseBotAction(projectState(state, 'p0'), 'p0', options));
   state.players.slice(1).forEach(player => player.hand.reverse());
   state.deck.reverse();
-  assert.deepEqual(chooseBotAction(state, 'p0'), action);
+  assert.deepEqual(chooseBotAction(state, 'p0', options), action);
   const other = state.players[1].hand;
   [other[0], state.deck[0]] = [state.deck[0], other[0]];
-  assert.deepEqual(chooseBotAction(state, 'p0'), action);
+  assert.deepEqual(chooseBotAction(state, 'p0', options), action);
   assert.equal(chooseBotAction(state, 'p1'), null);
 });
 
@@ -458,11 +467,12 @@ test('240 complete solo/multiplayer simulations preserve cards and terminate wit
   let totalTurns = 0, maxTurns = 0;
   for (const count of [2, 3, 4, 5]) for (let seed = 1; seed <= 60; seed++) {
     let state = createGame({ players: players(count), seed: seed + count * 10000 });
+    const random = seededRandom(seed + count * 100000);
     let turns = 0;
     while (state.status === 'playing') {
       assert.ok(++turns <= 1500, `${count}-player game ${seed} did not finish`);
       const id = state.players[state.turn].id;
-      const action = chooseBotAction(projectState(state, id), id);
+      const action = chooseBotAction(projectState(state, id), id, { random });
       assert.ok(action);
       state = applyAction(state, id, action);
       conserved(state);

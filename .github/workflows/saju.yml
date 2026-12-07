@@ -1,22 +1,8 @@
 name: Saju readings and billing
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'games/starlit-saju/**'
-      - 'shared/games/admin-preview.js'
-      - 'supabase/migrations/*saju*'
-      - 'tests/saju-*'
-      - 'tests/package*.json'
-      - '.github/workflows/saju.yml'
-  pull_request:
-    paths:
-      - 'games/starlit-saju/**'
-      - 'shared/games/admin-preview.js'
-      - 'supabase/migrations/*saju*'
-      - 'tests/saju-*'
-      - 'tests/package*.json'
-      - '.github/workflows/saju.yml'
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
+  workflow_dispatch:
+
 permissions:
   contents: read
 concurrency:

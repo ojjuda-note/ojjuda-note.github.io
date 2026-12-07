@@ -60,7 +60,7 @@ function locate(geo,{signal,precise,timeout,fresh}) {
   });
 }
 
-async function measurePosition({signal,onProgress,fresh=false,preciseTimeout=20000,automatic=false},authorize) {
+async function measurePosition({signal,onProgress,fresh=false,preciseTimeout=20000,automatic=false,lowPowerOnly=false},authorize) {
   if(!navigator.geolocation||globalThis.isSecureContext===false)throw failure('unsupported');
   async function beforeGPS(){
     await authorize();
@@ -76,7 +76,7 @@ async function measurePosition({signal,onProgress,fresh=false,preciseTimeout=200
   try {
     return await locate(navigator.geolocation,{signal,precise:false,timeout:4000,fresh});
   }catch(error){
-    if(error.name==='AbortError'||error.code==='denied'||error.code==='disabled')throw error;
+    if(lowPowerOnly||error.name==='AbortError'||error.code==='denied'||error.code==='disabled')throw error;
   }
   await beforeGPS();
   onProgress?.('더 정확한 위치를 확인하고 있어요.');
@@ -165,6 +165,7 @@ async function authorizePosition(db,accountId,{park=parkSurface(),weather=false,
     return;
   }
   const user=await verifyAccount(db,accountId);
+  if(user.app_metadata?.agit_guardian_account===true||user.role==='agit_junior')throw failure('disabled');
   const junior=user.app_metadata?.park_guardian_account===true||user.role==='park_junior';
   if(junior&&(weather||!park))throw failure('disabled');
   if(park||junior){
@@ -258,7 +259,7 @@ async function cachedPosition(accountId,coarseCache){
   if(freshPosition(value))return {...value};
   clearPosition(accountId);return null;
 }
-async function readPosition({db,accountId,allowDisabled=false,coarseCache=false,cache=true,park=parkSurface(),...options}={}){
+async function readPosition({db,accountId,allowDisabled=false,coarseCache=false,cache=true,notifyWeatherOnRead=true,park=parkSurface(),...options}={}){
   const authorize=signal=>authorizePosition(db,accountId,{park,signal});
   if(park&&!accountId)throw failure('account');
   if(db&&accountId){
@@ -272,7 +273,7 @@ async function readPosition({db,accountId,allowDisabled=false,coarseCache=false,
       const permission=await authorize(options.signal);
       if(options.signal?.aborted)throw options.signal.reason;
       if(!allowDisabled&&preferences.get(accountId)?.enabled===false)throw failure('disabled');
-      if(!permission?.junior&&preferences.get(accountId)?.enabled!==false)notifyWeather(cached);
+      if(notifyWeatherOnRead&&!permission?.junior&&preferences.get(accountId)?.enabled!==false)notifyWeather(cached);
       return cached;
     }
   }
@@ -290,10 +291,10 @@ async function readPosition({db,accountId,allowDisabled=false,coarseCache=false,
     const permission=await authorize(controller.signal);
     if(controller.signal.aborted)throw controller.signal.reason;
     if(cache)rememberPosition(accountId,position);
-    if(!permission?.junior&&preferences.get(accountId)?.enabled!==false)notifyWeather(position);
+    if(notifyWeatherOnRead&&!permission?.junior&&preferences.get(accountId)?.enabled!==false)notifyWeather(position);
     return position;
   }catch(error){
-    if(error?.code==='denied'||error?.code==='disabled')notifyWeather(null,accountId);
+    if(notifyWeatherOnRead&&(error?.code==='denied'||error?.code==='disabled'))notifyWeather(null,accountId);
     throw error;
   }finally{
     if(featureReads.get(accountId)===measured)featureReads.delete(accountId);

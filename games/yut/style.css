@@ -23,15 +23,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   --paper:#f7f5ed;--ink:#243e34;--secondary-ink:#53655b;--seam:#d9dcd0;
   --jade:#365c49;color-scheme:light;color:var(--ink);
   height:100vh;height:100dvh;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:var(--paper)}
-.rail{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:calc(5px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 5px max(18px,env(safe-area-inset-left));background:var(--paper);border-bottom:1px solid var(--seam)}
+.rail{position:relative;z-index:1;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:calc(5px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 5px max(18px,env(safe-area-inset-left));background:var(--paper);border-bottom:1px solid var(--seam)}
+.rail-actions{justify-self:end;display:flex;align-items:center;gap:2px;white-space:nowrap}
+.rail-actions .rail-btn{flex:none}
 .rail h1{display:flex;align-items:center;gap:7px;margin:0;font:720 clamp(19px,1.8vw,26px)/1.25 var(--sans);letter-spacing:-.045em;color:var(--ink)}
 .moon-mark{display:inline-block;width:.67em;height:.67em;border-radius:50%;box-shadow:inset .22em -.05em 0 #9a7745;transform:rotate(-18deg)}
 .rail-btn{justify-self:start;display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:7px;min-height:42px;padding:0 10px;background:transparent;color:var(--secondary-ink);font-size:14px;font-weight:680;text-decoration:none}
 .rail-btn:hover{background:#e7e9dd}.rail-btn.back i{width:9px;height:9px;border:solid var(--jade);border-width:0 0 1.8px 1.8px;transform:rotate(45deg)}
 #settings{justify-self:end}
 .menu-mark{height:12px;width:15px;position:relative;background:linear-gradient(90deg,var(--jade) 75%,transparent 75%) 0 50%/100% 1.5px no-repeat;border-top:1.5px solid var(--jade);border-bottom:1.5px solid var(--jade)}
-.scene{position:relative;min-width:0;min-height:0;overflow:hidden;background:#e6e5d9}
-.reserve{position:relative;z-index:1;background:#eeeee4;border-top:1px solid var(--seam);border-bottom:1px solid var(--seam);color:var(--ink)}
+.scene{position:relative;grid-row:2;min-width:0;min-height:0;overflow:hidden;background:#e6e5d9}
+.reserve{position:relative;grid-row:3;z-index:1;background:#eeeee4;border-top:1px solid var(--seam);border-bottom:1px solid var(--seam);color:var(--ink)}
 .reserve-inner{display:flex;align-items:center;gap:clamp(6px,1.5vw,14px);max-width:700px;min-height:50px;padding:2px max(7px,env(safe-area-inset-right)) 2px max(7px,env(safe-area-inset-left));margin:auto}
 .reserve-caption{flex:none;line-height:1.3}
 .reserve-caption h2{font:750 clamp(15px,1.6vw,19px)/1.3 var(--sans);margin:0}
@@ -49,7 +51,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 #board{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 #board.choosing{cursor:grab;touch-action:none}
 #board.dragging{cursor:grabbing}
-.station{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-content:start;gap:12px;padding:16px max(18px,env(safe-area-inset-right)) max(15px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:var(--paper);border-top:1px solid var(--seam)}
+.station{grid-row:4;min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-content:start;gap:12px;padding:16px max(18px,env(safe-area-inset-right)) max(15px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:var(--paper);border-top:1px solid var(--seam)}
 .station>div{width:100%;max-width:600px;justify-self:center;min-width:0}
 .turn-info{min-width:0}.turn-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #team-title{background:none;border:0;padding:0;display:inline-flex;align-items:center;gap:9px;font-size:clamp(19px,2.15vw,26px);line-height:1.2;font-weight:800;letter-spacing:-.04em;text-align:left;color:var(--ink)}
@@ -137,13 +139,14 @@ dialog .primary{width:100%}#dialog-body>.secondary{margin:4px 3px 0 0}
 .event-guide{display:grid;gap:8px;margin:14px 0}.event-card{border-bottom:1px solid var(--line);padding-bottom:8px}
 .event-card strong{margin-left:7px;font-size:15px}.event-card p{margin:3px 0}.event-card small{color:#b6d7c8}
 @media(aspect-ratio < 6/5){
-  /* A stable control strip leaves the remaining visible height for the board. */
-  .tabletop{grid-template-rows:auto minmax(0,1fr) auto calc(clamp(166px,22dvh,190px) + env(safe-area-inset-bottom))}
+  /* Keep the board readable when browser bars shorten a portrait screen.
+     Extra controls scroll below it instead of shrinking the playing surface. */
+  .tabletop{height:auto;min-height:100vh;min-height:100dvh;grid-template-rows:auto minmax(108vw,1fr) auto calc(clamp(166px,22dvh,190px) + env(safe-area-inset-bottom))}
   .station{grid-template-rows:auto minmax(0,1fr) auto;gap:5px;padding-block:6px max(7px,env(safe-area-inset-bottom));border-top:0}
   #move-tools{gap:3px}
 }
 @media(min-width:560px) and (aspect-ratio < 6/5){
-  .tabletop{grid-template-rows:auto minmax(0,1fr) auto calc(128px + env(safe-area-inset-bottom))}
+  .tabletop{grid-template-rows:auto minmax(108vw,1fr) auto calc(128px + env(safe-area-inset-bottom))}
   .station{
     grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:minmax(0,1fr) auto;
     grid-template-areas:"turn tools" "turn action";align-items:center;gap:4px clamp(12px,2vw,28px);

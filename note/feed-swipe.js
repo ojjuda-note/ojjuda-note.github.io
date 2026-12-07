@@ -9,7 +9,6 @@
     let gesture = null, ghost = null, peek = null, animation = null;
     let finishTimer = 0, suppressClickUntil = 0, scrollShift = 0;
     const visible = () => enabled() && !root.hidden && !tabs.hidden
-      && !document.body.classList.contains('note-my-open')
       && document.body.style.overflow !== 'hidden'
       && !root.matches('.note-pull-active, .note-pull-refreshing')
       && !document.querySelector('.dialog-backdrop:not([hidden]), .nn-backdrop:not([hidden])');

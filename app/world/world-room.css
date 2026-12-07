@@ -1,3 +1,105 @@
 .bottomnav{grid-template-columns:repeat(3,minmax(0,1fr))}
-.arcade-home{display:grid;gap:12px;min-width:0}.arcade-home .visit-banner{margin:0}.arcade-home .board-leaders{margin:0}.arcade-home #ppanel{position:static;min-width:0;border:1px solid var(--line);border-radius:22px;background:var(--surface);overflow:hidden}
-@media(max-width:620px){.arcade-home .visit-banner{flex-wrap:wrap;gap:8px}}
+
+.arcade-home {
+  --arcade-paper: color-mix(in srgb, var(--surface, white) 85%, #f4edde);
+  --arcade-edge: color-mix(in srgb, var(--ink, #302d29) 15%, var(--arcade-paper));
+  --arcade-caption: color-mix(in srgb, var(--ink, #302d29) 76%, var(--arcade-paper));
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+:root[data-theme=dark] .arcade-home {
+  --arcade-paper: color-mix(in srgb, var(--surface) 88%, #25221d);
+}
+.arcade-home .visit-banner, .arcade-home .board-leaders { margin: 0; }
+.arcade-home #ppanel { position: static; min-width: 0; }
+
+/* The catalogue is one panel. The illustrations supply each tile's colour. */
+.world-redesign .arcade-home .arcade-card,
+.world-redesign .arcade-home .arcade-social {
+  padding: clamp(14px, 2vw, 28px);
+  border: 1px solid var(--arcade-edge);
+  border-radius: 18px;
+  background: var(--arcade-paper);
+}
+.arcade-home .game-section-heading .world-eyebrow,
+.arcade-home .arcade-social > .world-eyebrow { display: none; }
+.arcade-home .game-section-heading { margin-bottom: 14px; }
+.arcade-home .game-section-heading h2, .arcade-home .arcade-rooms-head h3 {
+  margin: 0;
+  font: 700 clamp(18px, 2vw, 22px)/1.35 var(--font-b, sans-serif);
+  letter-spacing: -.035em;
+}
+.arcade-home .game-section-heading > span {
+  font-size: 13px;
+  color: var(--arcade-caption);
+}
+.world-redesign .arcade-home .game-section-heading > .btn.sm,
+.arcade-home .arcade-status .visit-banner .btn,
+.arcade-home .arcade-rooms-head > .btn { min-height: 44px; font-size: 13px; }
+
+.world-redesign .arcade-home .arcade-card [data-arcade-games] .gbtn {
+  background: var(--arcade-paper);
+  border: 1px solid var(--arcade-edge);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.world-redesign .arcade-home .gbtn > span:last-child {
+  padding: 9px 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 700 15px/1.4 var(--font-b, sans-serif);
+  letter-spacing: -.025em;
+  text-align: center;
+}
+.world-redesign .arcade-home .gbtn .ge { border: 0; }
+.world-redesign .arcade-home .gbtn:not(:disabled):hover {
+  border-color: var(--accent-ink);
+  box-shadow: none;
+  transform: none;
+}
+.world-redesign .arcade-home .gbtn:focus-visible {
+  outline: 3px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+.world-redesign .arcade-home .gbtn small:not(.game-maintenance-badge,.game-test-badge) {
+  color: var(--arcade-caption);
+  font-size: 12px !important; /* Player counts have an inline size. */
+}
+.arcade-home .arcade-social .arcade-rooms-head p { font-size: 13px; color: var(--arcade-caption); }
+.arcade-home .arcade-social .arcade-room-filters :is(select,.inp) { min-height: 44px; font-size: 14px; }
+.arcade-home .arcade-room-empty { word-break: keep-all; text-wrap: balance; }
+.arcade-home .arcade-room-retry { min-height: 44px; font-size: 13px; }
+
+/* This optional install notice only accompanies the Arcade in the World shell. */
+.world-redesign .main > .pwa-install-banner:has(~ .arcade-home) {
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 3px 0 3px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.world-redesign .main > .pwa-install-banner:has(~ .arcade-home) .pwa-banner-copy strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.world-redesign .main > .pwa-install-banner:has(~ .arcade-home) .pwa-install-button {
+  min-height: 44px;
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--accent-ink);
+}
+.world-redesign .main > .pwa-install-banner:has(~ .arcade-home) .pwa-banner-dismiss {
+  width: 44px;
+  height: 44px;
+}
+
+@media (max-width: 620px) {
+  .arcade-home .visit-banner { flex-wrap: wrap; gap: 8px; }
+  .arcade-home { gap: 12px; }
+  .world-redesign .arcade-home .arcade-card { padding: 12px 10px 14px; }
+  .world-redesign .arcade-home .gbtn > span:last-child { padding: 8px 3px; font-size: 14px; }
+  .world-redesign .main > .pwa-install-banner:has(~ .arcade-home) .pwa-banner-copy span { display: none; }
+}

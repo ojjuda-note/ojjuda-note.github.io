@@ -10,7 +10,12 @@ html=html.slice(0,boot)+`window.entryTest={open:Al,link:openWorldGameLink,rank:o
 try{fs.mkdirSync('/tmp/game-entry-proof',{recursive:true});
  for(const viewport of [{width:390,height:844},{width:320,height:568},{width:1280,height:900}]){
  const page=await browser.newPage({viewport,reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.hostname!=='fixture.test')return route.abort();if(u.pathname==='/world.html')return route.fulfill({body:html,contentType:'text/html'});if(u.pathname==='/config.js')return route.fulfill({body:'window.OJJUDA_CONFIG={};',contentType:'text/javascript'});const file=path.resolve(root,'.'+u.pathname);return file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.abort();});
+ // The tester-recruitment modal covers every page for 24 hours by design; the fixture opts out of it.
+ await page.addInitScript(()=>{try{sessionStorage.setItem('ojjuda:tester-popup:session-closed','1');}catch{}});
+ await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.hostname!=='fixture.test')return route.abort();if(u.pathname==='/world.html')return route.fulfill({body:html,contentType:'text/html'});if(u.pathname==='/config.js')return route.fulfill({body:'window.OJJUDA_CONFIG={};',contentType:'text/javascript'});const file=path.resolve(root,'.'+u.pathname);if(!(file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()))return route.abort();
+ // A direct link to an embedded game is forwarded to /world.html?game=… on purpose; the return-link checks need the embedded page itself.
+ if(u.pathname.endsWith('/index.html')){let body=fs.readFileSync(file,'utf8');if(body.includes('data-arcade-embed='))return route.fulfill({body:body.replace(/\sdata-arcade-embed="[^"]*"/g,''),contentType:'text/html'});}
+ return route.fulfill({path:file});});
  await page.goto('https://fixture.test/world.html');await page.waitForFunction(()=>window.entryTest);
  await page.evaluate(()=>entryTest.arcade());
  const screwCard=page.locator('[data-act="game-open"][data-v="screw"]');
@@ -76,7 +81,7 @@ try{fs.mkdirSync('/tmp/game-entry-proof',{recursive:true});
  }
  if(viewport.width===390)await page.screenshot({path:'/tmp/game-entry-proof/'+id+'.png'});
  console.log('Starting computer game:',viewport.width,id);
- await page.locator('[data-entry-panel=computer] [data-act='+(/^(chess|janggi)$/.test(id)?'bd-start':'bl-start')+']').click();
+ await page.locator('[data-entry-panel=computer] [data-act='+(/^(chess|janggi)$/.test(id)?'bd-start':'bl-start')+']:not([data-hints])').click();
  await page.locator(/^(chess|janggi)$/.test(id)?'#bd-root':'#bl-cv').waitFor();
  if(id==='janggi')assert.equal(await page.evaluate(()=>entryTest.boardMe()),'h','red Han choice controls the player side');
  assert.equal(await page.locator('.ge-board-entry').count(),0,id+': starts directly from the entry');

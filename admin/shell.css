@@ -1,16 +1,28 @@
-/* A calm, readable administrator workspace across desktop and mobile. */
-.world-redesign .adm-header{
- display:flex;align-items:center;justify-content:space-between;gap:20px;
- padding:24px 28px;margin-bottom:18px;border:1px solid var(--line);border-radius:22px;
- background:linear-gradient(120deg,var(--surface),color-mix(in srgb,var(--accent-soft) 66%,var(--surface)));
- box-shadow:0 7px 26px color-mix(in srgb,var(--ink) 5%,transparent);
+/* Administrator task header, workspace panels and account tools. */
+.world-redesign .adm-header {
+ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px 14px;
+ padding:0 0 12px; margin:0; border-bottom:1px solid var(--line); min-width:0;
 }
-.world-redesign .adm-title-row{display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:1;min-width:0}
-.world-redesign .adm-eyebrow{display:inline-flex;align-items:center;min-height:25px;padding:2px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-size:11px;font-weight:800;letter-spacing:.01em}
-.world-redesign .adm-title-row .h2{margin:4px 0 0;font-size:clamp(24px,3vw,31px);letter-spacing:-.04em}
-.world-redesign .adm-header-description{margin:3px 0 0;color:var(--ink-2);font-size:13px;line-height:1.6}
-.world-redesign .adm-site-links{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto;max-width:none}
-.world-redesign .adm-site-links .btn{min-height:42px;padding-inline:14px;border-radius:11px;font-size:12px;font-weight:700;background:var(--surface)}
+.world-redesign .adm-header .h2 { margin:0; color:var(--ink); font:750 clamp(22px,3vw,30px)/1.35 var(--font-b); letter-spacing:-.045em; }
+.adm-header .adm-site-links,.adm-header .adm-service-switch { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+.adm-header .adm-site-links { justify-content:flex-end; }
+.adm-header .adm-site-links button,.adm-header .adm-service-switch button {
+ min-width:44px; min-height:44px; padding:7px 12px; border:0; border-radius:7px; font:650 14px/1.4 var(--font-b); cursor:pointer;
+ background:transparent; color:var(--ink-2);
+}
+.adm-header .adm-service-switch {
+ grid-column:1/-1; justify-self:start; gap:2px; padding:3px; background:var(--surface); border:1px solid var(--line); border-radius:10px;
+}
+.adm-header .adm-service-switch button { min-width:66px; }
+.adm-header .adm-service-switch [aria-pressed=true] { background:var(--accent-ink); color:var(--on-accent,#fff); }
+.adm-header .adm-site-links button:hover { color:var(--accent-ink); text-decoration:underline; }
+@media(max-width:640px) {
+ .world-redesign .adm-header { grid-template-columns:minmax(0,1fr); gap:2px; padding-bottom:8px; }
+ .adm-header .adm-site-links { justify-content:flex-start; gap:0; }
+ .adm-header .adm-site-links button { padding-inline:7px; }
+ .adm-header .adm-service-switch { width:100%; }
+ .adm-header .adm-service-switch button { flex:1; min-width:0; }
+}
 .world-redesign .seg.adm-areas{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:stretch;gap:7px;width:100%;max-width:none!important;padding:8px;margin:0 0 12px;border:1px solid var(--line);border-radius:17px;background:var(--surface)}
 .world-redesign .seg.adm-areas button,.world-redesign .seg.adm-areas .adm-manuscript-link{display:flex;align-items:center;justify-content:center;min-width:0;min-height:48px;padding:8px 6px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--ink-2);font:700 13px/1.3 var(--font-b);text-align:center;text-decoration:none;word-break:keep-all;white-space:normal;transition:background-color .15s,border-color .15s}
 .world-redesign .seg.adm-areas button:hover,.world-redesign .seg.adm-areas .adm-manuscript-link:hover{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
@@ -20,11 +32,7 @@
 .world-redesign .seg.adm-tabs button,.world-redesign .seg.adm-tabs .adm-tab-link{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:max-content;min-height:46px;padding:10px 14px;border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;background:transparent;color:var(--ink-2);font:700 13px/1.4 var(--font-b);text-decoration:none;white-space:nowrap}
 .world-redesign .seg.adm-tabs button:hover,.world-redesign .seg.adm-tabs .adm-tab-link:hover{background:var(--surface-2);color:var(--ink)}
 .world-redesign .seg.adm-tabs button.on{background:var(--accent-soft);color:var(--accent-ink);border-bottom-color:var(--accent);box-shadow:none}
-.world-redesign .adm-stat,.world-redesign .adm-card,.world-redesign .adm-logs,.world-redesign .acct-card{border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 3px 14px color-mix(in srgb,var(--ink) 3%,transparent)}
-.world-redesign .adm-stat:hover,.world-redesign .acct-card:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
-.world-redesign .adm-stat{min-height:118px;padding:18px;text-align:left}
-.world-redesign .adm-stat .adm-n{font-weight:800;font-variant-numeric:tabular-nums}
-.world-redesign .adm-stat .adm-l{font-size:12px;color:var(--ink-2)}
+.world-redesign .adm-card,.world-redesign .adm-logs,.world-redesign .acct-card{border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:none}
 .world-redesign .adm-logs{padding:10px}
 .world-redesign .adm-log{padding:10px 12px;border-radius:9px;background:var(--surface-2);line-height:1.6}
 .world-redesign .adm-card{padding:18px}
@@ -49,15 +57,11 @@
 .world-redesign .adm-coin-modal .note{margin:8px 0 0;line-height:1.6}
 @media(max-width:850px){.world-redesign .seg.adm-areas{grid-template-columns:repeat(4,minmax(0,1fr))}.world-redesign .acct-list{grid-template-columns:1fr}}
 @media(max-width:540px){
- .world-redesign .adm-header{display:block;padding:20px 18px;border-radius:17px}
- .world-redesign .adm-site-links{justify-content:flex-start;flex-wrap:wrap;margin-top:15px}
- .world-redesign .adm-title-row .h2{font-size:25px}
  .world-redesign .seg.adm-areas{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px;border-radius:14px}
  .world-redesign .seg.adm-areas button,.world-redesign .seg.adm-areas .adm-manuscript-link{min-height:46px;font-size:12px;padding:8px 4px}
  .world-redesign .seg.adm-tabs{margin-bottom:17px}
  .world-redesign .seg.adm-tabs button,.world-redesign .seg.adm-tabs .adm-tab-link{font-size:12px;padding:9px 12px}
  .world-redesign .acct-card{padding:16px}
- .world-redesign .adm-stat{min-height:104px;padding:14px}
  .world-redesign .adm-wallet-current{align-items:flex-start;flex-direction:column;gap:3px}
 }
 @media(prefers-reduced-motion:reduce){.world-redesign .seg.adm-areas button,.world-redesign .seg.adm-areas .adm-manuscript-link{transition:none}}

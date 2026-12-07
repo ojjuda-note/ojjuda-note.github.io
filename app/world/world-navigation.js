@@ -152,7 +152,7 @@
       const clone = value => JSON.parse(JSON.stringify(value));
       const saved = valid(history.state?.[marker]) ? history.state[marker] : null;
       const session = saved?.session || Date.now().toString(36) + Math.random().toString(36).slice(2);
-      let current = null, bouncing = false, requested = false, scrollTimer = null, pendingEntry = false;
+      let current = null, bouncing = false, requested = false, backRetryTimer = null, scrollTimer = null, pendingEntry = false;
       const scroll = () => ({x:window.scrollX || 0,y:window.scrollY || 0});
       const hrefFor = value => options.routeUrl?.(value) || location.href;
       const state = entry => ({...(history.state || {}),
@@ -236,6 +236,9 @@
       function traverseBack() {
         if (returning || bouncing || departing) return true;
         requested = true;
+        // A cancelled cross-document traversal may never emit popstate or pagehide.
+        clearTimeout(backRetryTimer);
+        backRetryTimer = setTimeout(() => { requested = false; }, 1000);
         history.back();
         return true;
       }
@@ -277,7 +280,7 @@
         return true;
       }
       const back = () => {
-        if (departing || returning || bouncing) return true;
+        if (departing || returning || bouncing || requested) return true;
         initialize();
         pendingEntry=false;
         if(returning)return true;
@@ -325,7 +328,7 @@
       window.addEventListener('popstate', event => {
         if (departing) return;
         const target = event?.state?.[marker] || history.state?.[marker];
-        if (!valid(target) || target.session !== session) return;
+        if (!valid(target) || target.session !== session) { requested = false; return; }
         if (bouncing) { bouncing = false; current = target; sync(); return; }
         const from = current, programmatic = returning, approved = requested;
         returning = requested = pendingEntry = false;
@@ -381,6 +384,25 @@
       }, {passive:true});
       document.addEventListener('toggle', event => {
         if (event.target.matches?.('.my-hub details[data-my-group]')) sync();
+      }, true);
+      // A second tap on the Settings close button can land on the control
+      // revealed beneath it. Leave other positions and keyboard clicks alone.
+      let lastCloseTap = null;
+      document.addEventListener('click', event => {
+        const previous = lastCloseTap;
+        if (!event.detail || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+          lastCloseTap = null;
+          return;
+        }
+        const now = performance.now();
+        if (previous && !previous.button.isConnected && now - previous.time < 400 &&
+          Math.hypot(event.clientX - previous.x, event.clientY - previous.y) <= 12) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          return;
+        }
+        const button = event.target.closest?.('[data-act="navigation-back"]');
+        lastCloseTap = button ? {button, time:now, x:event.clientX, y:event.clientY} : null;
       }, true);
       // DOM changes only concern the parent overlays. Park's iframe records
       // card/detail routes itself, avoiding a second Back for the same action.
@@ -438,7 +460,7 @@
         }
       }, true);
       document.addEventListener('click', event => {
-        const button = event.target.closest?.('.ghead [data-g="close"],[data-bl="close"],[data-bd="close"],.tour-game-header button,.roulette-game-dialog>header button,.spot-game-header button,#matgo-overlay [aria-label="맞고 닫기"],#ttang-overlay [aria-label="월드땅따먹기 닫기"],#photo-ttang-overlay .arcade-return');
+        const button = event.target.closest?.('.ghead [data-g="close"],[data-bl="close"],[data-bd="close"],.tour-game-header button,.spot-game-header button,#matgo-overlay [aria-label="막고 닫기"],#ttang-overlay [aria-label="월드땅따먹기 닫기"],#photo-ttang-overlay .arcade-return');
         if (button && options.playingGame?.()?.contains(button) && requestGameExit()) {
           event.preventDefault(); event.stopImmediatePropagation();
         }

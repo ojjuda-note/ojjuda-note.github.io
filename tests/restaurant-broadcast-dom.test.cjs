@@ -73,23 +73,27 @@ function fixture(query = '') {
     const url = new URL(requested, window.location.href);
     assert.equal(url.origin, window.location.origin);
     const filename = path.basename(url.pathname);
+    if (filename === 'directory-catalog.json') return { ok: false, status: 404 };
     const data = filename === 'restaurants.json' ? { restaurants: structuredClone(rows), updatedAt: '2026-11-11' } : JSON.parse(fs.readFileSync(path.join(directory, filename), 'utf8'));
     if (filename === 'official-gyeongnam-slot44.json') data.restaurants = []; // Isolate fixture rows from real sidebar broadcast records.
     if (['official-chungnam-slot25.json', 'official-chungnam-slot52.json'].includes(filename)) data.restaurants = data.restaurants.filter(row => !row.broadcasts?.length);
     return { ok: true, json: async () => data };
   };
   window.L = {
-    map() { return { layers: new Set(), zoom: 7, setView(point, zoom) { this.zoom = zoom; return this; }, getZoom() { return this.zoom; }, fitBounds() {}, invalidateSize() {}, hasLayer(layer) { return this.layers.has(layer); } }; },
+    map() { return { layers: new Set(), removeLayer(layer){layer.remove();},zoom: 7, setView(point, zoom) { this.zoom = zoom; return this; }, on() {return this;}, getBounds() {return {pad(){return this;},contains(){return true;}};}, getZoom() { return this.zoom; }, fitBounds() {}, invalidateSize() {}, hasLayer(layer) { return this.layers.has(layer); } }; },
     control: { zoom() { return { addTo() {} }; } },
     divIcon(value) { return value; },
     marker(point, options) {
-      const marker = { point, options, tooltip: null, bindTooltip(node) { this.tooltip = node; return this; }, on() { return this; }, addTo() { markers.add(this); return this; }, remove() { markers.delete(this); }, setIcon() {}, setLatLng(value) { this.point = value; }, setZIndexOffset() {} };
+      const marker = { point, options, getElement(){return document.createElement('div');},bindPopup(){return this;},tooltip: null, bindTooltip(node) { this.tooltip = node; return this; }, on() { return this; }, addTo() { markers.add(this); return this; }, remove() { markers.delete(this); }, setIcon() {}, setLatLng(value) { this.point = value; }, setZIndexOffset() {} };
       return marker;
     },
     tileLayer() {
       return { handlers: {}, on(value) { this.handlers = value; return this; }, addTo(map) { this.map = map; map.layers.add(this); queueMicrotask(() => this.handlers.load?.()); return this; }, remove() { this.map.layers.delete(this); this.handlers.remove?.(); }, redraw() { queueMicrotask(() => this.handlers.load?.()); } };
     }
   };
+  window.eval(fs.readFileSync(path.resolve(directory, '../../shared/brand/outing-map-pins.js'), 'utf8'));
+  window.eval(fs.readFileSync(path.resolve(directory, '../../shared/brand/outing-map.js'), 'utf8'));
+  window.eval(fs.readFileSync(path.resolve(directory, '../../shared/brand/outing-search.js'), 'utf8'));
   window.eval(code);
   const $ = selector => document.querySelector(selector);
   return { dom, window, document, $, errors, markers,

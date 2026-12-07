@@ -11,19 +11,20 @@
   <link rel="stylesheet" href="/shared/games/multiplayer-entry.css?v=20261109-unified-multiplayer-ui2">
   <link rel="stylesheet" href="/features/arcade/arcade-rooms.css?v=20261120-service-actions2">
   <link rel="stylesheet" href="/shared/games/game-results.css?v=20261120-service-actions1">
-  <link rel="stylesheet" href="./style.css?v=20261120-service-actions1">
+  <link rel="stylesheet" href="./style.css?v=20261203-arcade-mobile-layout1">
   <link rel="preload" as="image" href="./campsite-pastel.webp?v=20261120-onecard8" media="(min-width: 521px), (max-height: 560px)">
   <link rel="preload" as="image" href="./campsite-pastel-portrait.webp?v=20261120-onecard8" media="(max-width: 520px) and (min-height: 561px)">
   <script defer src="/config.js"></script>
+  <script defer src="/shared/auth/guest-access.js?v=20261204-onecard-account1"></script>
   <script defer src="/shared/games/game-entry.js?v=20261107-observer-guard1"></script>
-  <script defer src="/features/arcade/arcade-rooms.js?v=20261120-service-actions1"></script>
-  <script type="module" src="./app.mjs?v=20261120-service-actions1"></script>
+  <script defer src="/features/arcade/arcade-rooms.js?v=20261205-adult-year1"></script>
+  <script type="module" src="./app.mjs?v=20261204-onecard-account1"></script>
 <script src="/shared/analytics/growth-attribution.js?v=20261121-campaign1" defer></script>
 <script defer src="/shared/games/arcade-music.js?v=20261127-ensemble1" data-game="onecard"></script>
 <link rel="stylesheet" href="/shared/games/arcade-practice.css?v=20261127-coach1">
 <script defer src="/shared/games/lesson-panel.js?v=20261127-coach1"></script>
 <script defer src="/shared/games/tutorial-visits.js?v=20261127-tutorial-once1"></script>
-<script defer src="/shared/games/arcade-practice.js?v=20261127-tutorial-once1" data-game="onecard"></script>
+<script defer src="/shared/games/arcade-practice.js?v=20261204-agit-menu2" data-game="onecard"></script>
 </head>
 <body class="onecard-page" data-mp-entry="true">
 <header class="mp-entry-bar"><a id="entry-arcade-back" class="mp-entry-back arcade-return" href="/world.html?tab=arcade">← 오쭈다 오락실</a><span>오쭈다 오락실</span></header>
@@ -38,7 +39,7 @@
     <div class="entry-controls">
       <div class="seg" role="group" aria-label="대결 방식"><button id="solo-mode" type="button" class="on" data-entry-mode="computer" aria-pressed="true">컴퓨터 대전</button><button id="online-open" type="button" data-entry-mode="opponent" aria-pressed="false">온라인 대전</button></div>
       <div data-entry-panel="computer">
-        <p id="solo-ranking-note" class="ge-hint" role="status">나 + 컴퓨터 4명 · 로그인하면 연승을 기록해요.</p>
+        <p id="solo-ranking-note" class="ge-hint" role="status">컴퓨터 4명과 대전해요.</p>
         <button id="solo-start" class="ge-primary" type="button">혼자 하기</button>
         <button id="resume-solo" class="ge-secondary" type="button" hidden>이전 연습 이어하기</button>
         <button id="practice-start" class="ge-secondary" type="button" hidden>연습으로 시작 · 순위 제외</button>
@@ -48,6 +49,7 @@
         <a id="login-link" class="ge-secondary" href="/?auth=login&amp;next=world" hidden>오쭈다 로그인하기</a>
         <p id="online-account-note" class="ge-hint" role="status">빈자리는 컴퓨터가 채워요.</p>
       </div>
+      <a id="entry-ranking" class="ge-secondary" href="/features/arcade/monthly-ranking.html?game=onecard">🏆 월간 순위 보기</a>
       <button id="entry-rules" class="ge-secondary entry-rules" type="button" aria-haspopup="dialog">게임 방법</button>
     </div>
   </section>

@@ -17,7 +17,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
  assert.equal(games.tour.unit,'연승');assert.equal(games.tank.unit,'연승');
  assert.equal(Object.keys(games).filter(id=>id==='onecard').length,1);
  assert.equal(games.onecard.unit,'연승');assert.equal(games.onecard.rankingBasis,'current_streak');
- assert.equal(games.matgo.rankingBasis,'best_round_gain');assert.equal(games.poker.rankingBasis,'best_round_gain');
+ assert.equal(games.matgo.rankingBasis,'best_round_gain');assert.equal(games.poker,undefined);assert.equal(games.roulette,undefined);
  const rows={solitaire:{nick:'카드친구',score:299999880},archery:{nick:'궁수친구',score:45,stage:17},sacheonseong:{nick:'사천성친구',score:1999994000,stage:3},mines:{nick:'먼저 달성',score:69940},chacha_rush:{nick:'차차친구',score:42},billiards:{nick:'당구친구',score:3,difficulty:'hard',variant:'pool8'},
   janggi:{nick:'장기친구',score:2,difficulty:'normal'},chess:{nick:'<img onerror=alert(1)>',score:7,difficulty:'online'},
   onecard:{nick:'원카드친구',score:4},bang:{nick:'뱅친구',score:5},tour:{nick:'마블친구',score:4},yut:{nick:'윷친구',score:2},tank:{nick:'탱크친구',score:2,opponents:11},ttang:{nick:'땅친구',score:3},spot:{nick:'그림친구',score:12},matgo:{nick:'맞고친구',score:44800},poker:{nick:'포커친구',score:13062},roulette:{nick:'룰렛친구',score:29700},photo_ttang:{nick:'사진친구',score:4}};
@@ -25,11 +25,11 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
  const reads=[],opened=[];
  w.OjjudaGameRankings.mount(host,{owner:'member',client:{rpc:async(name,args)=>{reads.push({name,args});return {data:name==='community_game_monthly_history'?{month:args.p_month?.slice(0,7)||'2026-10',currentMonth:'2026-10',closed:!!args.p_month,months:[{month:'2026-10'},{month:'2026-09'}],leaders:rows}:rows};}},games,onOpenGame:id=>opened.push(id)});
  await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
- const categories={solo:['solitaire','archery','sacheonseong','saetbyeol','mines','chacha_rush','screw_box','screw_flat','spot','mole','runner','stacker','breakout'],multi:['onecard','bang','tank','tour','yut','billiards','janggi','chess','ttang'],adult:['matgo','poker','roulette','photo_ttang']};
+ const categories={solo:['solitaire','archery','sacheonseong','saetbyeol','mines','chacha_rush','screw_box','screw_flat','spot','mole','runner','stacker','breakout'],multi:['onecard','bang','tank','tour','yut','billiards','janggi','chess','ttang'],adult:['matgo','photo_ttang']};
  const historyPages={
   solo:[['solitaire','archery','sacheonseong'],['saetbyeol','mines','chacha_rush'],['screw_box','screw_flat','spot'],['mole','runner','stacker'],['breakout']],
   multi:[['onecard','bang','tank'],['tour','yut','billiards'],['janggi','chess','ttang']],
-  adult:[['matgo','poker','roulette'],['photo_ttang']]
+  adult:[['matgo','photo_ttang']]
  };
  const groupIds=key=>[...host.querySelectorAll(`[data-rank-group=${key}] [data-game]`)].map(item=>item.dataset.game);
  const category=()=>host.querySelector('.board-rank-groups').dataset.rankCategory;
@@ -96,10 +96,9 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
  assert.equal(value('onecard'),'4연승');
  assert.equal(value('janggi'),'2연승');assert.equal(value('chess'),'7연승');assert.match(row('chess').textContent,/회원대결/);
  assert.equal(value('ttang'),'3연승');assert.equal(value('spot'),'12장');assert.match(row('tank').textContent,/11명 상대/);assert.equal(value('tour'),'4연승');assert.equal(value('yut'),'2연승');assert.equal(value('tank'),'2연승');
- assert.equal(value('matgo'),'44.8KG');assert.equal(value('poker'),'13.1KG');assert.equal(value('roulette'),'29.7KG');assert.equal(value('photo_ttang'),'4장');
- assert.equal(row('poker').querySelector('.board-leader-score').title,'13,062G');
- for(const id of ['matgo','poker'])assert.match(row(id).querySelector('th').title,/한 판 최대 획득 골드\(순이익\)/);
- assert.match(row('roulette').querySelector('th').title,/한 판 최대 당첨 골드/);
+ assert.equal(value('matgo'),'44.8KG');assert.equal(value('photo_ttang'),'4장');
+ assert.equal(row('matgo').querySelector('.board-leader-score').title,'44,800G');
+ assert.match(row('matgo').querySelector('th').title,/한 판 최대 획득 골드\(순이익\)/);
  assert.equal(host.querySelectorAll('img').length,0,'nicknames remain text');
  for(const score of [0,'0',-1,'-1',NaN,Infinity,'Infinity']){
   rows.billiards.score=score;await w.OjjudaGameRankings.refresh();
@@ -120,8 +119,8 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
  assert.equal(value('solitaire'),'2분 0초');assert.match(row('solitaire').textContent,/보통/);assert.equal(value('mines'),'1분 0초');assert.match(row('mines').textContent,/고급/);
  assert.equal(value('billiards'),'3연승');assert.match(row('billiards').textContent,/포켓볼 · 어려움/);
  assert.match(row('chess').textContent,/회원대결/);assert.match(row('tank').textContent,/11명 상대/);
- assert.equal(value('matgo'),'44.8KG');assert.equal(value('poker'),'13.1KG');assert.equal(value('spot'),'12장');
- assert.match(row('poker').querySelector('.board-leader-nick').title,/2026년 9월/);
+ assert.equal(value('matgo'),'44.8KG');assert.equal(value('spot'),'12장');
+ assert.match(row('matgo').querySelector('.board-leader-nick').title,/2026년 9월/);
  assert.equal(host.querySelectorAll('img').length,0,'historical nicknames remain text');
  const historyRows=new Map(Object.keys(games).map(id=>[id,{node:row(id),text:row(id).textContent}])),readsBeforePaging=reads.length;
  for(const [key,pages]of Object.entries(historyPages)){
@@ -154,7 +153,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
  const timeRules=w.OjjudaSacheonseongRanking;delete w.OjjudaSacheonseongRanking;
  await w.OjjudaGameRankings.refresh();
  assert.equal(value('sacheonseong'),'—','a missing time formatter never exposes the encoded score or breaks other rankings');
- assert.equal(value('archery'),'45점');assert.equal(value('solitaire'),'2분 0초');assert.equal(value('poker'),'13.1KG');
+ assert.equal(value('archery'),'45점');assert.equal(value('solitaire'),'2분 0초');
  assert.equal(row('sacheonseong').querySelector('.board-game-difficulty'),null);
  w.OjjudaSacheonseongRanking=timeRules;await w.OjjudaGameRankings.refresh();
  assert.equal(value('sacheonseong'),'01:00.00','a later successful load restores the time on refresh');

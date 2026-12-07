@@ -185,6 +185,7 @@ export function filterEvents(events, options = {}, fallbackToday) {
   }
   if (selectedDate && range && (selectedDate < range.start || selectedDate > range.end)) return [];
   const normalized = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase('ko-KR');
+  const compact = value => value.replace(/[\s·ㆍ・,\-–—_]/gu, '');
   const terms = normalized(query).trim().split(/\s+/).filter(Boolean);
   const savedIds = saved instanceof Set ? saved : new Set(Array.isArray(saved) ? saved : []);
   const result = events.filter(event => {
@@ -199,11 +200,13 @@ export function filterEvents(events, options = {}, fallbackToday) {
     if (!undecided && range && !overlaps(event, range.start, range.end)) return false;
     if (selectedDate && !overlaps(event, selectedDate, selectedDate)) return false;
     if (terms.length) {
-      const text = normalized([
+      const fields = [
         event.title, event.region, event.city, event.venue, event.address,
         event.summary, event.dateNote, CATEGORIES[event.category]?.label, SECTIONS[sectionOf(event)], event.sportType, ...(event.tags || [])
-      ].join(' '));
-      if (!terms.every(term => text.includes(term))) return false;
+      ].map(normalized);
+      const text = fields.join(' ');
+      const compactFields = fields.map(compact);
+      if (!terms.every(term => text.includes(term) || (compact(term) && compactFields.some(field => field.includes(compact(term)))))) return false;
     }
     return true;
   });

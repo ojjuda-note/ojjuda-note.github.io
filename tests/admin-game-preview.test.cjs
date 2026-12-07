@@ -170,7 +170,7 @@ test('individual game progress and replay saves are isolated from admin preview'
     ['games/ojjuda-tour/world-tour-game.js','if(adminPreview()){'],
     ['games/ttang/ttang-bridge.js','if(adminPreview()){'],
     ['games/tank/world-tank-game.js','admin_preview'],
-    ['games/matgo/matgo-bridge.js','관리자 체험 중에는 승패가 저장되는 맞고'],
+    ['games/matgo/matgo-bridge.js','관리자 체험 중에는 승패가 저장되는 막고'],
     ['shared/games/game-challenges.js','if (adminPreview() || !supported(game)']
   ];
   for(const [file,guard] of guarded)assert.ok(read(file).includes(guard),file+' has a preview guard');

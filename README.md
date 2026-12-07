@@ -16,6 +16,8 @@
 
 메인 및 기존 게임 진입 HTML 주소는 유지합니다. `config.js`와 서비스 워커 `sw.js`만 최상위 실행 파일로 둡니다.
 
+로컬에서 정적 서버를 실행하기 전에 `node scripts/build-certified-restaurant-catalog.cjs`로 인증맛집 화면과 자동추천에 사용할 맛집 목록을 생성합니다.
+
 ```sh
 node scripts/check-source-layout.mjs
 npm --prefix tests ci --ignore-scripts

@@ -4,6 +4,10 @@ const path=require('node:path');
 const test=require('node:test');
 const {JSDOM,VirtualConsole}=require('jsdom');
 const root=path.resolve(__dirname,'..');
+const program=require('../features/pajang/node_modules/esbuild').buildSync({
+  entryPoints:[path.join(root,'features/pajang/src/main.tsx')],bundle:true,write:false,
+  format:'iife',platform:'browser',jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'}
+}).outputFiles[0].text;
 // JSDOM does not load styles here. Preload the actual helper URLs so changing
 // a cache key cannot leave support waiting for a stylesheet load event forever.
 const supportSource=fs.readFileSync(path.join(root,'features/pajang/src/lib/account-support.mjs'),'utf8');
@@ -21,6 +25,7 @@ function fixture(t,url='https://ojjuda.test/features/pajang/station.html',{admin
   const w=dom.window;
   t.after(()=>dom.window.close());
   w.scrollTo=(_x,y)=>{w.scrollY=y;w.dispatchEvent(new w.Event('scroll'));};
+  w.HTMLElement.prototype.scrollTo=function(){};
   w.HTMLElement.prototype.scrollIntoView=function(){};
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
   w.HTMLDialogElement.prototype.close=function(){this.open=false;};
@@ -53,7 +58,7 @@ function fixture(t,url='https://ojjuda.test/features/pajang/station.html',{admin
     const call={name,params,headers:{}};calls.push(call);
     let result;
     if(name==='get_note_state')result=Promise.resolve({data:{}});
-    else if(name==='list_my_inquiries')result=Promise.resolve({data:[]});
+    else if(name==='list_my_inquiries'){assert.equal(params.p_app,'pajang');result=Promise.resolve({data:[]});}
     else if(name==='submit_inquiry')result=new Promise(resolve=>{finishInquiry=()=>resolve({data:params.p_request_id});});
     else throw Error('Unexpected support operation '+name);
     result.setHeader=(key,value)=>{call.headers[key]=value;return result;};
@@ -63,13 +68,24 @@ function fixture(t,url='https://ojjuda.test/features/pajang/station.html',{admin
     calls.push({name,params});let data;
     if(name==='pajang_member')data=params.p_action==='thread'?state.messages:state;
     else if(name==='pajang_discovery_feed')data={items:[row],nextCursor:null,total:1,remaining:3};
+    else if(name==='pajang_balance_day')data={day:state.day,questionIndex:346,today:state.day,mine:{},
+      total:1,skipped:0,choices:[{index:0,count:1},{index:1,count:0}],same:{count:0,items:[]},
+      other:{count:1,items:[{...peer,choice:1,reason:'',sent:true,received:true}]},remaining:3};
+    else if(name==='pajang_balance_feed')data={day:state.day,questionIndex:346,mine:{},
+      items:[{...peer,choice:0,reason:'함께 걸어요.',sent:true,received:true,at:'2026-11-19T09:00:00.000+00:00'}],
+      total:1,next:null,remaining:3};
+    else if(name==='pajang_balance_signal'){state.remaining-=1;data={sent:true,match:true,remaining:state.remaining};}
+    else if(name==='pajang_assessments')data={person:me.id,catalog:[],results:[],intro:null};
+    else if(name==='pajang_assessment_matches')data={items:[],total:0,next:null};
+    else if(name==='pajang_assessment_peer')data={person:params.p_peer,intro:null,match:null,results:[],comparison:[]};
+    else if(name==='pajang_pick_days')data={today:state.day,firstDay:state.day,items:[]};
     else if(name==='pajang_exchange')data={myCount:0,peerCount:0,eligible:false,profile:'none',photos:'none'};
     else if(name==='is_admin')data=admin;
     else throw Error('Unexpected member operation '+name);
     const result=Promise.resolve({data:structuredClone(data)});result.abortSignal=()=>result;return result;
   }};
   w.OjjudaGetClient=async()=>db;
-  w.eval(fs.readFileSync(path.join(__dirname,'../features/pajang/assets/station.js'),'utf8'));
+  w.eval(program);
   const byText=(selector,text)=>[...w.document.querySelectorAll(selector)].find(el=>el.textContent.trim()===text);
   async function until(check){
     for(let i=0;i<100;i++){if(check())return;await new Promise(resolve=>setTimeout(resolve,10));}
@@ -80,10 +96,17 @@ function fixture(t,url='https://ojjuda.test/features/pajang/station.html',{admin
   return {w,errors,calls,authListeners,signOut,messages:state.messages,finishInquiry:()=>finishInquiry(),byText,until,click,menu:label=>click('nav a',label),modal:()=>w.document.querySelector('dialog[open]')};
 }
 
+// 주파수는 받은 신호 · 보낸 신호 · 대화를 한 번에 한 목록만 보여 준다.
+const chatList=async f=>{
+  const button=[...f.w.document.querySelectorAll('.seg button')].find(node=>node.textContent.trim().startsWith('대화'));
+  assert.ok(button,'대화 목록 버튼');button.click();
+  await f.until(()=>f.w.document.querySelector('.listperson'));
+};
+
 test('the React app closes its popup first and restores real tabs, including button-close and Forward',async t=>{
   const f=fixture(t),{w}=f;
   await f.until(()=>f.byText('nav a','오늘'));
-  await f.menu('마음함');await f.menu('내 파장');
+  await f.menu('주파수');await f.menu('내파장');
   await f.click('.account-settings button .ojjuda-settings-label','사용법');
   await f.until(()=>f.modal());
   w.history.back();await f.until(()=>!f.modal());
@@ -101,7 +124,7 @@ test('the React app closes its popup first and restores real tabs, including but
 });
 
 test('opening a chat from a feed profile returns to that feed instead of a fixed list or closed popup',async t=>{
-  const f=fixture(t),{w}=f;
+  const f=fixture(t,'https://ojjuda.test/features/pajang/station.html#answers'),{w}=f;
   await f.until(()=>f.byText('#answers .person strong','라온'));
   assert.match(w.document.querySelector('#answers .person .pj-character-portrait').style.backgroundImage,/avatars-20261125-03\.webp/);
   await f.click('#answers .person strong','라온');await f.until(()=>f.modal());
@@ -122,14 +145,14 @@ test('opening a chat from a feed profile returns to that feed instead of a fixed
 
 test('own portrait and matched chat reuse selected outfits with a fresh scene on each entry', async t => {
   const f=fixture(t,undefined,{outfits:[205,202]}), {w}=f, doc=w.document;
-  await f.until(()=>f.byText('nav a','내 파장'));
-  await f.menu('내 파장');
+  await f.until(()=>f.byText('nav a','내파장'));
+  await f.menu('내파장');
   const portrait=doc.querySelector('.account-heading [role="img"]');
   assert.equal(portrait.dataset.genderTone,'male');
   assert.match(portrait.style.backgroundImage,/avatars-male-20261126-26\.webp/);
 
   w.Math.random=()=>0;
-  await f.menu('마음함');
+  await f.menu('주파수');await chatList(f);
   assert.match(doc.querySelector('.listperson .pj-character-portrait').style.backgroundImage,/avatars-20261126-26\.webp/);
   await f.click('button','대화 열기');
   const scenery=()=>doc.querySelector('.pj-chat-scenery');
@@ -147,7 +170,7 @@ test('own portrait and matched chat reuse selected outfits with a fresh scene on
   doc.dispatchEvent(new w.Event('visibilitychange'));
   await f.until(()=>f.byText('.bubbleline p','테스트 답장'));
   assert.equal(backdrop(),firstScene,'a message refresh keeps the room background');
-  await f.menu('마음함');
+  await f.menu('주파수');await chatList(f);
   await f.click('button','대화 열기');
   await f.until(backdrop);
   assert.notEqual(backdrop(),firstScene,'reopening the same room draws another scene');
@@ -161,10 +184,10 @@ for(const [name,outfits,sheet] of [
 ]){
   test(name+' displays the correct atlas cell for each member in portraits and chat',async t=>{
     const f=fixture(t,undefined,{outfits}), doc=f.w.document;
-    await f.until(()=>f.byText('nav a','내 파장'));
-    await f.menu('내 파장');
+    await f.until(()=>f.byText('nav a','내파장'));
+    await f.menu('내파장');
     const own=doc.querySelector('.account-heading [role="img"]');
-    await f.menu('마음함');
+    await f.menu('주파수');await chatList(f);
     const peer=doc.querySelector('.listperson .pj-character-portrait');
     await f.click('button','대화 열기');
     await f.until(()=>doc.querySelector('.pj-chat-scenery'));
@@ -181,10 +204,10 @@ for(const [name,outfits,sheet] of [
 
 test('outgoing signal and its result show the same member portrait',async t=>{
   const f=fixture(t),{w}=f;
-  await f.until(()=>f.byText('nav a','마음함'));
+  await f.until(()=>f.byText('nav a','주파수'));
   w.pajangState.signals=[{src:'me',dst:'peer'}];
   w.document.dispatchEvent(new w.Event('visibilitychange'));
-  await f.menu('마음함');await f.click('button','보낸 신호 1');
+  await f.menu('주파수');await f.click('button','보낸 신호 1');
   await f.until(()=>f.byText('button','상태 보기'));
   const listPortrait=w.document.querySelector('.listperson .pj-character-portrait');
   assert.match(listPortrait.style.backgroundImage,/avatars-20261125-03\.webp/);
@@ -197,7 +220,7 @@ test('outgoing signal and its result show the same member portrait',async t=>{
 });
 
 test('members who hide gender wear the neutral tree on every public surface',async t=>{
-  const f=fixture(t,undefined,{radar:true,hidden:true}),doc=f.w.document;
+  const f=fixture(t,'https://ojjuda.test/features/pajang/station.html#answers',{radar:true,hidden:true}),doc=f.w.document;
   function treePortrait(scope){
     const portrait=doc.querySelector(scope+' .pj-character-portrait');
     assert.ok(portrait,scope+' has a portrait');
@@ -220,8 +243,8 @@ test('members who hide gender wear the neutral tree on every public surface',asy
     assert.ok(full,'the neutral full-height costume is rendered on the '+side+' side');
     assert.match(full.style.backgroundImage,/tree/i);
   }
-  await f.menu('마음함');treePortrait('.listperson');
-  await f.menu('내 파장');treePortrait('.account-heading');
+  await f.menu('주파수');await chatList(f);treePortrait('.listperson');
+  await f.menu('내파장');treePortrait('.account-heading');
   await f.menu('오늘');await f.click('button','내 주변');
   await f.until(()=>doc.querySelector('.scope-person'));
   treePortrait('.scope-self');
@@ -238,7 +261,7 @@ test('a directly opened chat replaces itself with its list and legal pages stay 
   await f.until(()=>new URL(w.location.href).searchParams.get('tab')==='inbox');
   assert.equal(w.history.length,1);
   w.eval(fs.readFileSync(path.join(root,'shared/brand/service-banners.js'),'utf8'));
-  await f.menu('내 파장');
+  await f.menu('내파장');
   const agitLinks=[...w.document.querySelectorAll('a[href]')].filter(link=>new URL(link.href).pathname==='/world.html');
   assert.equal(agitLinks.length,1);
   assert.ok(agitLinks[0].matches('ojjuda-service-banners[current="pajang"] [data-service="agit"]'));
@@ -249,13 +272,13 @@ test('a directly opened chat replaces itself with its list and legal pages stay 
 test('administrator access stays tied to the current account through popup and tab history',async t=>{
   const f=fixture(t,undefined,{admin:true}),{w}=f;
   const adminEntry=()=>w.document.querySelector('.account-settings a[href="/admin/?from=pajang&admin=pajang-answers"]');
-  await f.until(()=>f.byText('nav a','오늘')&&w.document.querySelector('.answer-like')?.disabled===false);
+  await f.until(()=>f.byText('nav a','오늘')&&w.document.querySelector('.balance-hero'));
   // Likes watch the member for the lifetime of the app. Settings must add and
   // dispose its own permission watcher without replacing or leaking that one.
   const memberListeners=new Set(f.authListeners);
   assert.equal(memberListeners.size,1,'the mounted member app owns one likes account watcher');
   const permissionListeners=()=>[...f.authListeners].filter(listener=>!memberListeners.has(listener));
-  await f.menu('내 파장');await f.until(adminEntry);
+  await f.menu('내파장');await f.until(adminEntry);
   assert.equal(adminEntry().target,'_top');
   assert.equal(permissionListeners().length,1,'settings adds exactly one administrator watcher');
   const firstPermissionListener=permissionListeners()[0];
@@ -279,7 +302,6 @@ test('administrator access stays tied to the current account through popup and t
   assert.deepEqual(f.authListeners,new Set([...memberListeners,restoredPermissionListener]));
   assert.equal(f.calls.filter(call=>call.name==='is_admin').length,checks+1,'restored settings check the live account again');
   f.signOut();await f.until(()=>!adminEntry());
-  await f.until(()=>w.document.querySelector('.answer-like')?.disabled===true);
   assert.deepEqual(f.authListeners,new Set([restoredPermissionListener]),'sign-out invalidates and disposes the likes account watcher');
   await f.menu('오늘');await f.until(()=>f.authListeners.size===0);
   assert.deepEqual(f.errors,[]);
@@ -320,7 +342,7 @@ test('individual radar markers preserve person selection through popup Back and 
 test('support closes before the visited tab and withdrawal replaces it without resurrecting private support',async t=>{
   const f=fixture(t),{w}=f;
   const support=()=>w.document.querySelector('.note-support-layer:not([hidden])');
-  await f.until(()=>f.byText('nav a','오늘'));await f.menu('마음함');await f.menu('내 파장');
+  await f.until(()=>f.byText('nav a','오늘'));await f.menu('주파수');await f.menu('내파장');
   assert.equal(f.byText('.account-settings button .ojjuda-settings-label','회원 탈퇴'),undefined);
   await f.click('.account-settings button .ojjuda-settings-label','문의·의견');
   await f.until(()=>w.document.querySelector('#note-inquiry-body'));
@@ -351,7 +373,7 @@ test('support closes before the visited tab and withdrawal replaces it without r
 
 test('Back during an inquiry send preserves its form and exact history entry until the request finishes',async t=>{
   const f=fixture(t),{w}=f;
-  await f.until(()=>f.byText('nav a','오늘'));await f.menu('내 파장');
+  await f.until(()=>f.byText('nav a','오늘'));await f.menu('내파장');
   await f.click('.account-settings button .ojjuda-settings-label','문의·의견');
   await f.until(()=>w.document.querySelector('#note-inquiry-body'));
   const field=w.document.querySelector('#note-inquiry-body'),state=structuredClone(w.history.state),length=w.history.length;
@@ -372,7 +394,7 @@ test('Back during an inquiry send preserves its form and exact history entry unt
 test('question suggestions use one popup entry and pending submission keeps the form until confirmed',async t=>{
   const f=fixture(t),{w}=f;
   await f.until(()=>f.byText('nav a','오늘'));
-  await f.menu('마음함');await f.menu('오늘');
+  await f.menu('주파수');await f.menu('오늘');
   await f.until(()=>!w.document.querySelector('.question-suggest').disabled);
   await f.click('button','이 질문 어때요?');await f.until(()=>f.modal());
   const length=w.history.length;

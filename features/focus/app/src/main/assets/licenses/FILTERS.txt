@@ -1,0 +1,17 @@
+Open filter presets in Ojjuda Focus
+
+Fabric.js, tag v5.3.0, dist/fabric.js
+https://github.com/fabricjs/fabric.js/blob/v5.3.0/dist/fabric.js
+Upstream Git blob: 9b7bf655d2adf68275e984a604288c5cb4ecb74a
+Brownie, Vintage, Kodachrome, Technicolor, Polaroid, Sepia.
+See FABRICJS.txt for the upstream copyright and MIT license.
+
+Instagram.css v0.1.4 by Yan Zhu, dist/instagram.css
+https://github.com/picturepan2/instagram.css/blob/master/dist/instagram.css
+Upstream Git blob: c462bfb2fcf95b14cef87a0c003258b9b6ec6dc1
+1977, Brannan, Dogpatch, Inkwell, Lark, Lo-Fi, Moon, Reyes, Skyline, Willow.
+See INSTAGRAM-CSS.txt for the upstream copyright and MIT license.
+
+Ojjuda Focus adapts these color recipes to fixed Android RGB matrices and blends
+them with the original to suit photography. Source recipes and blend strengths
+are recorded in OpenFilterPresets.java. No remote filter content is loaded.

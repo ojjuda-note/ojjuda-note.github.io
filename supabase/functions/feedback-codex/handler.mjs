@@ -24,7 +24,7 @@ const DIAGNOSTIC_PATHS = new Set([
   ...['list_app_notifications', 'app_notification_unread_count', 'mark_app_notifications_read'].map(name => '/rest/v1/rpc/' + name),
   '/world.html', '/note/', '/note/index.html', '/games/screw/screw3d.js', '/shared/media/photo-protection.js', '/shared/diagnostics/diagnostics.js',
   '/note/preview.js', '/note/navigation.js', '/note/support.js', '/note/operations.js', '/note/admin.js',
-  '/note/notifications.js', '/note/drafts.js', '/note/feed-swipe.js', '/note/map.js', '/note/notice-ticker.js',
+  '/note/notifications.js', '/note/drafts.js', '/note/feed-swipe.js', '/note/map.js',
   '/note/pull-refresh.js', '/admin/connections.js',
   ...['get_note_state', 'list_cards', 'get_card', 'publish_card', 'publish_card_with_photo', 'archive_my_card',
     'replace_card_photo', 'set_card_style', 'list_event_map', 'list_my_events', 'get_my_event', 'publish_event',

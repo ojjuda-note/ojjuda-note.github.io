@@ -8,7 +8,7 @@ const origin = 'https://back.test';
 function fixtureScript(file) {
   const source=read(file);
   if(file!=='app/world/world-navigation.js')return source;
-  const marker='let current = null, bouncing = false, requested = false, scrollTimer = null, pendingEntry = false;';
+  const marker='pendingEntry = false;';
   assert.ok(source.includes(marker),'navigation diagnostics must match the tested source');
   return source.replace(marker,()=>marker+`
       const navigationTrace=[];
@@ -94,6 +94,7 @@ window.childReady=true;
       await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin !== origin) return route.abort();
+        if (url.pathname === '/shared/games/chacha-rush-portal.js') return route.fulfill({contentType:'text/javascript',body:read('shared/games/chacha-rush-portal.js')});
         if (url.pathname === '/world.html') return route.fulfill({contentType:'text/html',body:world});
         if (url.pathname.startsWith('/games/')) return route.fulfill({contentType:'text/html',body:child});
         if (url.pathname === '/outside.html') return route.fulfill({contentType:'text/html',body:'<h1>Previous page</h1>'});
@@ -155,6 +156,22 @@ window.childReady=true;
         if(game==='billiards')await page.getByRole('button',{name:'오락실로 나가기',exact:true}).click();
         if(['festival','restaurants'].includes(game))await main();else await arcade(game);
       }
+
+      // Both callers can reach the lazy import before the first frame mounts.
+      await page.evaluate(async()=>{
+        backFixture.actions.tab({tab:'arcade'});
+        const records=[];
+        const observer=new MutationObserver(changes=>records.push(...changes));
+        observer.observe(document.body,{childList:true});
+        await Promise.all([backFixture.link('chacha_rush'),backFixture.link('chacha_rush')]);
+        records.push(...observer.takeRecords());observer.disconnect();
+        window.chachaMounts=records.flatMap(record=>[...record.addedNodes]).filter(node=>node.id==='chacha-rush-overlay').length;
+      });
+      assert.equal(await page.evaluate(()=>window.chachaMounts),1);
+      await page.locator('#chacha-rush-overlay iframe').waitFor();
+      await page.waitForFunction(()=>history.state?.ojjudaWorldHistory?.overlay===true);
+      await back();await arcade();
+      assert.equal(await page.locator('#chacha-rush-overlay').count(),0,'Back closes the racing frame before leaving Arcade');
 
       // Both public directories have a visible return and support the same browser/native Back.
       for(const game of ['festival','restaurants']){

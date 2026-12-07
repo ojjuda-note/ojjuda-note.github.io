@@ -10,6 +10,11 @@ val prepareSeasonalResources by tasks.registering(Exec::class) {
     outputs.dir(layout.buildDirectory.dir("generated/seasonal"))
 }
 
+// agit, park and pajang switch a seasonal launcher icon; lifetime and star are plain TWAs.
+val seasonalApps = listOf("agit", "park", "pajang")
+val simpleApps = listOf("lifetime", "star")
+val appFlavors = seasonalApps + simpleApps
+
 android {
     namespace = "kr.ojjuda.shell"
     compileSdk = 36
@@ -22,18 +27,27 @@ android {
     }
     flavorDimensions += "app"
     productFlavors {
-        listOf("agit", "park", "pajang").forEach { app ->
+        appFlavors.forEach { app ->
             create(app) {
                 dimension = "app"
                 applicationId = "kr.ojjuda.$app"
+                if (app in simpleApps) {
+                    // New products start their own version line at 1.0.0.
+                    versionCode = providers.gradleProperty("newAppVersionCode").orElse("3").get().toInt()
+                    versionName = providers.gradleProperty("newAppVersionName").orElse("1.0.1").get()
+                }
             }
         }
     }
     sourceSets {
         getByName("main").manifest.srcFile(layout.buildDirectory.file("generated/seasonal/main/AndroidManifest.xml"))
-        listOf("agit", "park", "pajang").forEach { app ->
+        appFlavors.forEach { app ->
             getByName(app).manifest.srcFile(layout.buildDirectory.file("generated/seasonal/$app/AndroidManifest.xml"))
             getByName(app).res.srcDir(layout.buildDirectory.dir("generated/seasonal/$app/res"))
+        }
+        // The seasonal launcher-icon machinery is compiled only for agit, park and pajang.
+        seasonalApps.forEach { app ->
+            getByName(app).java.srcDir("src/seasonalShell/java")
         }
     }
     compileOptions {
@@ -53,6 +67,15 @@ android {
 // Never generate a debug keystore as a side effect of building this reconstruction.
 androidComponents { beforeVariants(selector().withBuildType("debug")) { it.enable = false } }
 tasks.named("preBuild").configure { dependsOn(prepareSeasonalResources) }
+// The repository workflow file is owned by the Google account connection, which cannot be
+// edited from this session. Until the proposed `ci/android-apps-5products.proposed.yml.txt`
+// replaces it, building or linting the last existing flavor also builds the two new products.
+listOf("bundlePajangRelease" to listOf("bundleLifetimeRelease", "bundleStarRelease"),
+       "lintPajangRelease" to listOf("lintLifetimeRelease", "lintStarRelease")).forEach { (owner, extra) ->
+    tasks.matching { it.name == owner }.configureEach {
+        dependsOn(extra.map { ":app:$it" })
+    }
+}
 dependencies {
     implementation(project(":core"))
     implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.7.4")

@@ -1,23 +1,8 @@
 name: Restaurant recommendation map smoke checks
 
 on:
-  pull_request:
-    paths:
-      - 'games/certified-restaurants/**'
-      - 'tests/restaurant-*.cjs'
-      - 'tests/recommended-restaurants-*.cjs'
-      - 'ops/restaurant-region-audit*.json'
-      - 'shared/games/world-game-assets.js'
-      - '.github/workflows/restaurant-map-smoke.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'games/certified-restaurants/**'
-      - 'tests/restaurant-*.cjs'
-      - 'tests/recommended-restaurants-*.cjs'
-      - 'ops/restaurant-region-audit*.json'
-      - 'shared/games/world-game-assets.js'
-      - '.github/workflows/restaurant-map-smoke.yml'
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
+  workflow_dispatch:
 
 permissions:
   contents: read

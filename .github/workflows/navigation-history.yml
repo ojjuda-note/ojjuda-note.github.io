@@ -1,39 +1,8 @@
 name: Navigation history regression
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'world.html'
-      - 'app/world/world-navigation.js'
-      - 'app/portal/portal.js'
-      - 'shared/navigation/**'
-      - 'park/**'
-      - 'note/navigation.js'
-      - 'note/preview.js'
-      - 'groups/**'
-      - 'features/pajang/**'
-      - 'features/guide/**'
-      - 'features/fanpages/fan.js'
-      - 'tests/*navigation*'
-      - 'tests/public-dialog-navigation.test.cjs'
-      - '.github/workflows/navigation-history.yml'
-  pull_request:
-    paths:
-      - 'world.html'
-      - 'app/world/world-navigation.js'
-      - 'app/portal/portal.js'
-      - 'shared/navigation/**'
-      - 'park/**'
-      - 'note/navigation.js'
-      - 'note/preview.js'
-      - 'groups/**'
-      - 'features/pajang/**'
-      - 'features/guide/**'
-      - 'features/fanpages/fan.js'
-      - 'tests/*navigation*'
-      - 'tests/public-dialog-navigation.test.cjs'
-      - '.github/workflows/navigation-history.yml'
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
   workflow_dispatch:
+
 permissions:
   contents: read
 jobs:
@@ -52,7 +21,7 @@ jobs:
       - run: npm --prefix features/pajang run build
       - name: Verify history state, authentication return and embedded screens
         run: |
-          node --test tests/section-back-navigation.test.cjs tests/public-dialog-navigation.test.cjs tests/world-navigation-departure.test.cjs tests/admin-back-navigation.test.cjs tests/park-settings-navigation.test.cjs tests/park-frame-cache.test.cjs tests/admin-service-scope.test.cjs tests/group-navigation-history.test.cjs tests/pajang-navigation.test.mjs tests/pajang-navigation-dom.test.cjs tests/pajang-account.test.mjs
+          node --test tests/section-back-navigation.test.cjs tests/public-dialog-navigation.test.cjs tests/world-navigation-departure.test.cjs tests/admin-back-navigation.test.cjs tests/park-settings-navigation.test.cjs tests/park-frame-cache.test.cjs tests/admin-service-scope.test.cjs tests/group-navigation-history.test.cjs tests/pajang-navigation.test.mjs tests/pajang-navigation-dom.test.cjs tests/pajang-harmony-navigation-ui.test.cjs tests/pajang-station-swipe-ui.test.cjs tests/pajang-assessment-swipe-ui.test.cjs tests/pajang-nav-cascade.test.cjs tests/pajang-input-focus-cascade.test.cjs tests/pajang-account.test.mjs
           node --test tests/group-invitations-db.test.cjs
           node tests/portal-auth-entry.test.cjs
           node --test tests/service-document-return.test.cjs

@@ -67,6 +67,16 @@ test('a Park-only account is rejected even when its editable metadata claims oth
   }
 });
 
+test('an Agit junior membership grants no access to this service', async () => {
+  for (const marker of [{role:'agit_junior'}, {app_metadata:{agit_guardian_account:true}}]) {
+    await assert.rejects(() => verifyIdentity(request({Authorization: `Bearer ${jwt()}`}), {
+      authUrl:'https://auth.example', key:'fixture', fetcher:async () => Response.json({
+        id:A, is_anonymous:false, ...marker, user_metadata:{role:'authenticated',agit_guardian_account:false}
+      })
+    }), {status:403, code:'agit_service_only'});
+  }
+});
+
 test('device capability is independent of Authorization and only canonical 256-bit tokens are accepted', () => {
   const capability = randomBytes(32).toString('base64url');
   const hash = deviceHash(request({ 'X-Device-Token': capability, Authorization: `Bearer ${jwt()}` }));

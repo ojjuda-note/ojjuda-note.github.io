@@ -24,6 +24,11 @@ async function fixture({handoff=true}={}){
  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261018141945_tank_steel_rain.sql'),'utf8'));
  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261018163208_tank_nuclear_restore_price.sql'),'utf8'));
  if(handoff)await require('./game-handoff-migration.cjs')(db,'tank');
+ const migrations=path.join(root,'supabase/migrations');
+ await db.exec(fs.readFileSync(path.join(migrations,fs.readdirSync(migrations).find(f=>f.endsWith('_tank_lobby_models.sql'))),'utf8'));
+ await db.exec(fs.readFileSync(path.join(migrations,fs.readdirSync(migrations).find(f=>f.endsWith('_tank_energy_pack.sql'))),'utf8'));
+ if(handoff)await db.exec(fs.readFileSync(path.join(migrations,fs.readdirSync(migrations).find(f=>f.endsWith('_tank_two_teams.sql'))),'utf8'));
+ if(handoff)await db.exec(fs.readFileSync(path.join(migrations,fs.readdirSync(migrations).find(f=>f.endsWith('_tank_team_choices.sql'))),'utf8'));
  const {createHandler}=await import(path.join(root,'supabase/functions/tank/handler.mjs'));
  let roll=[],holdDeadlines=false;
  const fetchImpl=async(url,options)=>{
@@ -32,7 +37,7 @@ async function fixture({handoff=true}={}){
    const u=(await db.query('select * from auth.users where id=$1',[ids.includes(id)?id:null])).rows[0];
    return new Response(JSON.stringify(u||{}),{status:u?200:401});
   }
-  if(!url.endsWith('/rest/v1/rpc/tank_online_service'))throw Error('unexpected endpoint');
+  const endpoint=url.split('/').pop();if(!['tank_online_service','tank_lobby_service','tank_team_service','tank_energy_service'].includes(endpoint))throw Error('unexpected endpoint');
   const v=JSON.parse(options.body);
   try{
    const result=await db.transaction(async tx=>{
@@ -40,7 +45,8 @@ async function fixture({handoff=true}={}){
     // Timeout-specific tests leave this off and exercise the real 45-second rule.
     if(holdDeadlines)await tx.exec("update ojjuda_tank_internal.rooms set deadline=clock_timestamp()+interval '45 seconds' where status='active'");
     await tx.exec('set local role service_role');
-    return tx.query('select public.tank_online_service($1,$2,$3,$4,$5,$6,$7::jsonb,$8::jsonb) as data',[v.p_actor,v.p_action,v.p_room??null,v.p_code??null,v.p_request??null,v.p_expected??null,JSON.stringify(v.p_options??{}),v.p_next===undefined?null:JSON.stringify(v.p_next)]);
+    if(endpoint==='tank_energy_service')return tx.query('select public.tank_energy_service($1,$2,$3,$4,$5,$6::jsonb) as data',[v.p_actor,v.p_action,v.p_room,v.p_expected,v.p_request,JSON.stringify(v.p_next)]);
+    return tx.query('select public.'+endpoint+'($1,$2,$3,$4,$5,$6,$7::jsonb,$8::jsonb) as data',[v.p_actor,v.p_action,v.p_room??null,v.p_code??null,v.p_request??null,v.p_expected??null,JSON.stringify(v.p_options??{}),v.p_next===undefined?null:JSON.stringify(v.p_next)]);
    });
    return new Response(JSON.stringify(result.rows[0].data));
   }catch(e){return new Response(JSON.stringify({message:e.message}),{status:400});}

@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const games = { onecard: ['▦', '원카드'], yut: ['♧', '윷놀이'], drinking: ['🍻', '술게임'], bang: ['🤠', '뱅!'], tank: ['🪖', '탱크게임'], tour: ['🌏', '마블'], ttang: ['🟣', '월드땅따먹기'], janggi: ['🀄', '장기'], chess: ['♟️', '체스'], carom4: ['🎱', '4구'], carom3: ['🎯', '3구'], pool8: ['🎱', '포켓볼'], matgo: ['🎴', '맞고'] };
+  const games = { onecard: ['▦', '원카드'], yut: ['♧', '윷놀이'], drinking: ['🍻', '술게임'], bang: ['🤠', '뱅!'], tank: ['🪖', '탱크게임'], tour: ['🌏', '마블'], ttang: ['🟣', '월드땅따먹기'], janggi: ['🀄', '장기'], chess: ['♟️', '체스'], carom4: ['🎱', '4구'], carom3: ['🎯', '3구'], pool8: ['🎱', '포켓볼'], matgo: ['🎴', '막고'] };
   const drinkingKinds = new Set(['drinking','croc','liar','king','minority','mission','bottle','bomb','stopwatch','truth','initial','fingers','imagevote','updown']);
   const nativeGames = new Set(['onecard','yut','bang','tank','tour','ttang']);
   const drinkingLink = (shortcut = false) => `<a class="btn pri" data-drinking-hub${shortcut ? ' data-drinking-shortcut' : ''} href="/games/drinking/?mode=multi">술게임 입장</a>`;
@@ -11,10 +11,10 @@
     not_signed_in: '로그인한 회원만 대전방을 이용할 수 있어요.', banned: '지금은 대전방을 이용할 수 없어요.',
     invalid_password: '비밀번호는 4~32자로 정해 주세요.', invalid_title: '방 제목을 1~40자로 입력해 주세요.', room_full: '다른 사람이 먼저 참여했어요. 다른 방을 골라 주세요.',
     room_unavailable: '이미 닫혔거나 참여할 수 없는 방이에요.', room_in_progress: '참여 중인 방이 있어요. 내 방의 새 게임을 누르거나 대기를 취소해 주세요.',
-    match_in_progress: '진행 중인 맞고를 먼저 마무리해 주세요.', room_rate_limit: '방을 너무 빠르게 만들었어요. 잠시 후 다시 시도해 주세요.',
+    match_in_progress: '진행 중인 막고를 먼저 마무리해 주세요.', room_rate_limit: '방을 너무 빠르게 만들었어요. 잠시 후 다시 시도해 주세요.',
     room_already_started: '상대가 참여해 대전이 시작됐어요. 나가려면 내 방의 새 게임을 눌러 주세요.',
-    adult_required: '이 게임은 생년월일을 등록한 만 19세 이상 회원만 이용할 수 있어요.',
-    gold_empty: '맞고 골드를 먼저 충전해 주세요.', not_room_owner: '방장만 대기를 취소할 수 있어요.'
+    adult_required: '이 게임은 생년월일을 등록한 성인 회원만 이용할 수 있어요.',
+    gold_empty: '막고 골드를 먼저 충전해 주세요.', not_room_owner: '방장만 대기를 취소할 수 있어요.'
   };
   function message(error) {
     const code = Object.keys(errors).find(key => String(error?.message || error?.code || '').includes(key));
@@ -35,7 +35,7 @@
     const current = id => !disposed && id && options.getUserId() === id;
     const drinkingAllowed = () => Boolean(current(owner) && options.matgoAllowed?.() === true);
     const offline = () => window.navigator.onLine === false;
-    const paused = () => offline() || document.hidden || document.body.classList.contains('gaming') || document.body.classList.contains('matgo-open') || !!document.querySelector('#gov,#matgo-overlay,#ttang-overlay,.tour-game-dialog,.roulette-game-dialog,#bd-root');
+    const paused = () => offline() || document.hidden || document.body.classList.contains('gaming') || document.body.classList.contains('matgo-open') || !!document.querySelector('#gov,#matgo-overlay,#ttang-overlay,.tour-game-dialog,#bd-root');
     const needsUpdates = () => !disposed && owner && !paused() && (root?.isConnected || mine?.status === 'waiting' || mine?.status === 'playing');
     // Detect an opponent promptly; casual lobby browsing needs fewer server reads.
     const pollInterval = () => mine?.status === 'waiting' || mine?.status === 'playing' ? ACTIVE_POLL_MS : IDLE_POLL_MS;

@@ -10,11 +10,9 @@ html[data-park-embedded] body .shell { display: block; min-height: 0; grid-templ
 html[data-park-embedded] body .shell > .side,
 html[data-park-embedded] body .shell > .col > .mobile-top,
 html[data-park-embedded] body .shell .bottomnav,
-html[data-park-embedded] body .shell .write-fab,
-html[data-park-embedded] body #note-my-screen { display: none !important; }
+html[data-park-embedded] body .shell .write-fab { display: none !important; }
 html[data-park-embedded] body .shell > .col { min-width: 0; margin: 0; }
 html[data-park-embedded] body .shell > .col > .main { width: min(100%, 1120px); margin: 0 auto; padding: 12px 14px 72px; }
-html[data-park-embedded] body.note-my-open .main > :not(.note-my-screen):not([hidden]) { display: block !important; }
 html body .back-button { margin-top: 4px; }
 .park-settings { display: grid; gap: 18px; }
 .park-settings-group > h3 { margin: 0 0 8px; color: var(--ink-2); font: 600 12px var(--font-b); }

@@ -5,11 +5,12 @@ const test = require('node:test');
 const {JSDOM} = require('jsdom');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-async function fixture(member = true, {hosted = false, submitInquiry, mutationLimit = Infinity, standaloneNavigation = false, account = {}} = {}) {
+async function fixture(member = true, {hosted = false, submitInquiry, mutationLimit = Infinity, standaloneNavigation = false, account = {}, feedResponse, guestDraft, url = 'https://fixture.test/park/?embedded=1'} = {}) {
   const dom = new JSDOM(read('park/index.html'), {
-    url: 'https://fixture.test/park/?embedded=1', runScripts: 'outside-only', pretendToBeVisual: true
+    url, runScripts: 'outside-only', pretendToBeVisual: true
   });
   const w = dom.window;
+  if (guestDraft) w.sessionStorage.setItem('ojjuda.park.compose-login.v1', JSON.stringify(guestDraft));
   const messages = [];
   if (hosted) Object.defineProperty(w, 'parent', {value:{
     location:new URL('https://fixture.test/world.html'),
@@ -67,6 +68,7 @@ async function fixture(member = true, {hosted = false, submitInquiry, mutationLi
     schema:() => ({
       rpc:async(name) => {
         calls.push(name);
+        if (feedResponse && (name === 'list_cards' || name === 'guest_card_feed')) return feedResponse();
         if (name === 'submit_inquiry' && submitInquiry) return submitInquiry();
         return {data:name === 'get_note_state' ? {} : ['get_card','get_my_event'].includes(name)?null:[]};
       },
@@ -99,17 +101,58 @@ async function fixture(member = true, {hosted = false, submitInquiry, mutationLi
     management:() => w.document.querySelector('#management-backdrop')};
 }
 
-test('standalone mobile and desktop settings buttons open the canonical settings and both banners', async () => {
+test('Park mission opens one composer without waiting for feed and consumes only the compose parameter', async () => {
+ for (const member of [false,true]) {
+  let resolveFeed;
+  const f = await fixture(member,{url:'https://fixture.test/park/?compose=memo&ref=keep',feedResponse:()=>new Promise(resolve=>{resolveFeed=resolve;})});
+  try {
+   await f.settle();
+   const document=f.w.document,editor=document.querySelector('#composer-backdrop'),input=document.querySelector('#compose-text');
+   assert.equal(editor.hidden,false);
+   assert.equal(f.w.location.search,'?ref=keep');
+   input.value='보존할 초안';
+   resolveFeed({data:[]});await f.settle();await f.settle();
+   assert.equal(input.value,'보존할 초안','the feed response cannot start the composer again');
+   const reloaded=await fixture(member,{url:f.w.location.href});
+   try {assert.equal(reloaded.w.document.querySelector('#composer-backdrop').hidden,true);}
+   finally {await reloaded.close();}
+  } finally {await f.close();}
+ }
+});
+test('Park mission restores the logged-in guest draft once', async () => {
+ const f=await fixture(true,{url:'https://fixture.test/park/?compose=memo',
+  guestDraft:{body:'로그인 전에 쓴 카드',parent:null,until:Date.now()+60000}});
+ try{
+  assert.equal(f.w.document.querySelector('#composer-backdrop').hidden,false);
+  assert.equal(f.w.document.querySelector('#compose-text').value,'로그인 전에 쓴 카드');
+  assert.equal(f.w.location.search,'');
+ }finally{await f.close();}
+});
+test('reselecting the visible Park feed does not repeat a pending read',async()=>{
+ for(const member of [false,true]){
+  let resolveFeed;
+  const f=await fixture(member,{url:'https://fixture.test/park/',feedResponse:()=>new Promise(resolve=>{resolveFeed=resolve;})});
+  try{
+   const nav=f.w.document.querySelector('.bottomnav [data-show=feed]'),name=member?'list_cards':'guest_card_feed';
+   assert.equal(f.calls.filter(call=>call===name).length,1);
+   nav.click();nav.click();await f.settle();resolveFeed({data:[]});await f.settle();nav.click();await f.settle();
+   assert.equal(f.calls.filter(call=>call===name).length,1);
+  }finally{await f.close();}
+ }
+});
+
+test('standalone mobile and desktop settings buttons open the canonical settings and service banners', async () => {
   for (const member of [false,true]) {
     const f = await fixture(member,{standaloneNavigation:true});
     try {
       for (const button of f.w.document.querySelectorAll('[data-note-my]')) {
         button.click(); await f.settle();
         assert.ok(f.root(),'actual navigation opens canonical settings');
-        assert.equal(f.w.document.getElementById('note-my-screen').hidden,true,'legacy dashboard is not displayed');
+        assert.equal(f.w.document.getElementById('note-my-screen'),null,'legacy dashboard is removed');
+        assert.equal(f.w.document.getElementById('note-account-menu'),null,'there is no second account menu');
         assert.equal(f.root().lastElementChild.getAttribute('aria-label'),'앱 다운로드');
-        assert.equal(f.root().lastElementChild.previousElementSibling.querySelectorAll('.ojjuda-service-banner').length,2);
-        assert.deepEqual([...f.root().querySelectorAll('.ojjuda-service-banner')].map(link=>link.dataset.service),['agit','pajang']);
+        assert.equal(f.root().lastElementChild.previousElementSibling.querySelectorAll('.ojjuda-service-banner').length,3);
+        assert.deepEqual([...f.root().querySelectorAll('.ojjuda-service-banner')].map(link=>link.dataset.service),['agit','pajang','focus']);
         assert.ok(f.root().querySelector('.ojjuda-settings-group .ojjuda-settings-list .ojjuda-settings-row'));
         assert.deepEqual([...f.root().querySelectorAll('.ojjuda-settings-heading')].map(el=>el.textContent),
           ['내 정보','이용 설정','활동·도움','앱 다운로드']);
@@ -121,8 +164,8 @@ test('standalone mobile and desktop settings buttons open the canonical settings
         }
         assert.ok(f.setting('charge'));
         assert.deepEqual([...f.root().querySelectorAll('[data-store-app]')].map(el=>el.dataset.storeApp),['agit','pajang','park','focus']);
-        assert.equal(f.setting('app-focus').href,'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko');
-        assert.equal(f.setting('test-focus').href,'https://play.google.com/apps/testing/kr.framenote.camera.studio?hl=ko');
+        assert.equal(f.setting('store-focus').href,'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko');
+        assert.equal(f.setting('app-focus').href,'https://play.google.com/apps/testing/kr.framenote.camera.studio?hl=ko');
         await f.back();
         assert.equal(f.management().hidden,true);
       }
@@ -136,15 +179,17 @@ test('guests can open Park settings, read policies and reach login', async () =>
     assert.equal(f.api.navigate('settings'),true);
     assert.ok(f.root());
     assert.equal(f.root().lastElementChild.getAttribute('aria-label'),'앱 다운로드');
-    assert.deepEqual([...f.root().querySelectorAll('.ojjuda-service-banner')].map(link=>link.dataset.service),['agit','pajang']);
+    assert.deepEqual([...f.root().querySelectorAll('.ojjuda-service-banner')].map(link=>link.dataset.service),['agit','pajang','focus']);
     assert.equal(f.api.navigationAction(),'settings');
     assert.ok(f.setting('login'),'guest settings have a login entry');
     assert.equal(f.setting('world'),null,'the service banner is the only Agit entry');
     assert.ok(f.setting('terms'));
     assert.ok(f.setting('privacy'));
-    assert.equal(f.setting('organization').getAttribute('href'),'/features/organization/?from=park');
-    assert.equal(f.setting('organization').getAttribute('target'),'_top');
-    assert.match(f.setting('organization').closest('details').querySelector('summary').textContent,/도움말/);
+    assert.equal(f.setting('organization'),null);
+    assert.equal(f.setting('guide').getAttribute('href'),'/guide.html?from=park#park');
+    assert.equal(f.setting('glasses').getAttribute('href'),'/park/glasses-guide.html');
+    assert.equal(f.setting('even-g2'),null);
+    assert.equal(f.setting('rokid-glasses'),null);
     assert.equal(f.setting('logout'),null);
     assert.equal(f.setting('delete-account'),null);
     f.setting('support').click(); await f.settle();
@@ -650,4 +695,25 @@ test('Park-only junior members see their permitted account and blocking tools', 
     f.api.navigate('friends');
     assert.ok(f.root());
   } finally { await f.close(); }
+});
+
+
+test('legacy My bookmarks and hosted history open the current settings without a second dashboard', async () => {
+  for (const hosted of [false,true]) {
+    const f = await fixture(true,{hosted,url:'https://fixture.test/park/?noteTab=my'});
+    try {
+      assert.ok(f.root(),'the old settings query opens the current settings');
+      assert.equal(f.w.document.getElementById('note-my-screen'),null);
+      f.api.navigate('saved'); await f.settle();
+      const route=f.api.navigationSnapshot();
+      assert.equal(f.api.restoreNavigation({...route,my:true,view:null}),true); await f.settle();
+      assert.ok(f.root(),'cached My history restores the current settings in either host');
+      assert.equal(f.api.navigationAction(),'settings');
+      assert.equal(f.api.navigationSnapshot().my,false);
+      assert.equal(f.api.navigationSnapshot().mode,'saved','restoring settings preserves the saved-card collection');
+      await f.changeUser({user:{id:'park-member-b'}});
+      f.api.restoreNavigation({...route,my:true,view:null}); await f.settle();
+      assert.equal(f.root(),null,'old-account history cannot restore private settings');
+    } finally {await f.close();}
+  }
 });

@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
-const {game}=require('./saetbyeol-fixture.cjs');
+const {game,owner}=require('./saetbyeol-fixture.cjs');
 
 const cards=w=>[...w.document.querySelectorAll('#chapterGrid button[data-chapter]')];
 const lifeLevels=(fixture,stage,count=200)=>Object.fromEntries(fixture.upgrades.filter(u=>u.r===stage).slice(0,count).map(u=>[u.id,1]));
@@ -58,7 +58,7 @@ test('each life boss unlocks only the next chapter; replay and reload preserve a
     assert.equal(f.state.maxStage,6,'visiting a previous chapter does not revoke its successor');
     const oldNode=f.upgrades.find(u=>u.r===5);
     assert.equal(f.state.lv[oldNode.id],oldNode.mx);
-    const raw=JSON.parse(w.localStorage.getItem('ojjuda.saetbyeol.save.v1:guest'));
+    const raw=JSON.parse(w.localStorage.getItem('ojjuda.saetbyeol.save.v1:'+owner));
     assert.equal(raw.stage,5);assert.equal(raw.maxStage,6);
     const restored=game({saved:raw});
     try{
@@ -103,7 +103,7 @@ test('returning to chapter one keeps evolved creatures and the last ending unloc
     assert.equal(f.state.stage,4);assert.equal(f.state.maxStage,9);
     assert.equal(f.state.geneType,'light');assert.equal(f.state.lifeEnded,true);
     assert.notEqual($('#bossBtn').textContent,'생명의 별 다시 보기','the final ending belongs only to chapter six');
-    f.save();const raw=JSON.parse(w.localStorage.getItem('ojjuda.saetbyeol.save.v1:guest'));
+    f.save();const raw=JSON.parse(w.localStorage.getItem('ojjuda.saetbyeol.save.v1:'+owner));
     const restored=game({saved:raw});
     try{
       assert.equal(restored.w.fixture.state.maxStage,9);

@@ -1,0 +1,16 @@
+FrameNote processes camera frames on device. The models are redistributed with their upstream licenses.
+MoveNet SinglePose Lightning by Google, ONNX conversion by Xenova. Apache License 2.0. https://huggingface.co/Xenova/movenet-singlepose-lightning/tree/ed0f314bb7356fd1dbf1e4f52c2d40791bf6534f
+MediaPipe Selfie Segmentation by Google, ONNX conversion by onnx-community. Apache License 2.0. https://huggingface.co/onnx-community/mediapipe_selfie_segmentation/tree/be49485c8e027524be38591817fc5cd31bd9d00e
+TinyCLIP by Microsoft and collaborators, ONNX conversion by onnx-community. MIT license. The vision subgraph was extracted and text prompts were embedded for scene guidance. https://huggingface.co/onnx-community/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M-ONNX/tree/9463a9c508a344c837ffefe9d724f3827bf2dc79
+ONNX Runtime Android 1.22.0. MIT license. https://onnxruntime.ai/
+
+Google MediaPipe Gesture Recognizer, canned gestures, float16 model bundle v1.
+https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task
+https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer
+Google ML Kit Face Detection 16.1.7 uses the bundled on-device face model.
+https://developers.google.com/ml-kit/vision/face-detection/android
+
+MoveNet SinglePose Lightning TFLite float16 v4, by Google (Apache License 2.0).
+https://www.kaggle.com/models/google/movenet/tfLite/singlepose-lightning-tflite-float16/1
+SHA-256: 0fac2226112d0371903ca86e3853cec24ef603a0b2f96f589b180f0ebdd135ab
+Google LiteRT 1.4.2 and Java Native Access 5.18.1 notices are included in this directory.

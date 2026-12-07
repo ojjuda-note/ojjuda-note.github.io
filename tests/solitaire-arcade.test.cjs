@@ -168,7 +168,7 @@ test('failed card images retain a readable face, retry finitely, and recover aft
   dom.window.close();
 });
 
-test('guest client accepts solitaire and uses the same run ID for save and monthly ranking',async()=>{
+test('guest solitaire saves the round without requesting member rankings',async()=>{
   const dom=new JSDOM('',{url:'https://ojjuda.kr/',runScripts:'outside-only'}),w=dom.window,calls=[];
   w.OJJUDA_CONFIG={supabaseUrl:'https://project.example',supabaseKey:'public-key'};
   w.supabase={createClient:()=>({rpc:(name,args)=>{calls.push({name,args});return{abortSignal:async()=>({data:name==='guest_game_ranking'?[]:{ok:true},error:null})};}})};
@@ -176,6 +176,6 @@ test('guest client accepts solitaire and uses the same run ID for save and month
   const runId='10000000-0000-4000-8000-000000000004';
   assert.equal((await w.OjjudaGuestScores.submit('solitaire',299999880,runId)).ok,true);
   assert.equal(calls[0].args.p_game,'solitaire');assert.equal(calls[0].args.p_request_id,runId);
-  await w.OjjudaGuestScores.ranking('solitaire','month');assert.equal(calls[1].args.p_period,'month');
+  assert.equal((await w.OjjudaGuestScores.ranking('solitaire','month')).length,0);assert.equal(calls.length,1);
   dom.window.close();
 });

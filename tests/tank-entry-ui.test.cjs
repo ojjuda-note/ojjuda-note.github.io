@@ -92,23 +92,35 @@ window.tankEntryFixture={completed:[],coins:()=>$.coins};
     await page.locator('.tank-game-dialog').waitFor({state:'detached'});
    }
    await frame.locator('#startSolo:not([disabled])').waitFor();await entry();
+   const field=mode==='online'?'city':viewport.width===390?'beach':'desert';
    async function start(){if(mode==='online'){
     await frame.locator('#onlineMode').click();
+    await frame.locator('[data-model="thunder"]').click();
     await frame.locator('#roomTitle').fill('로컬 테스트 대전');
     await frame.locator('#createRoom button[type="submit"]').click();
     await frame.locator('#waitingRoom').waitFor();
     const mine=await service.call(actor,{action:'mine'});assert.equal(mine.status,200);
     const joined=await service.join(friend,mine.room);assert.equal(joined.status,200);
     await frame.locator('#startMatch:not([disabled])').waitFor();
+    await frame.locator('#battlefield').selectOption(field);
     await frame.locator('#startMatch').click();
    }else{
     if(mode==='local')await frame.locator('#localMode').click();
     if(mode==='local')await frame.locator('#localPlayers').selectOption('2');
     else assert.equal(await frame.locator('#soloOpponents').inputValue(),'3','the reported default three-computer setup is preserved');
+    await frame.locator('#battlefield').selectOption(field);
+    await frame.locator('[data-model="thunder"]').click();
     await frame.locator(mode==='local'?'#startLocal':'#startSolo').click();
    }}
    await start();
    await playing();
+   await child().waitForFunction(id=>mapId===id&&backdrops.get(id)?.naturalWidth>0,field);
+   assert.equal((await service.call(actor,{action:'mine'})).room.game.battlefield,field);
+   await frame.locator('#wpn').click();assert.equal(await frame.locator('#picker .model-card').count(),0);
+   assert.equal(await frame.locator('#wgrid .wcard').count(),2);
+   assert.equal((await service.call(actor,{action:'mine'})).room.game.tanks[0].model,'thunder');
+   assert.match(await frame.locator('#wgrid').innerText(),/파쇄탄/);
+   await frame.locator('#pClose').click();
    assert.equal(await page.evaluate(()=>tankEntryFixture.coins()),100,'the real World wallet callback accepts the service response');
    const previous=(await service.call(actor,{action:'mine'})).room.id;
    await close();await card.click();

@@ -75,7 +75,21 @@ async function fixture(t,{wallet={},purchase,mode='form',remaining}={}){
         state.calls.push({name,args:clone(args??{}),headers:clone(headers)});
         if(name==='pajang_signal_wallet')return state.walletError?{error:{message:'wallet read failed'}}:{data:clone(state.wallet),error:null};
         if(name==='pajang_signal_purchase')return (await purchase?.(args,state,signal))??state.defaultPurchase(args);
+        if(name==='pajang_assessments')return {data:{catalog:[],results:[],intro:null}};
+        if(name==='pajang_assessment_matches')return {data:{items:[],total:0,next:null}};
+        if(name==='pajang_pick_days')return {data:{today:w.signalState.day,firstDay:w.signalState.day,items:[],next:null}};
         if(name==='pajang_discovery_feed')return {data:{items:[{...peer,peer:peer.id,day:'2026-11-19',slot:'am',at:1,question:'오늘은 무엇을 하고 싶나요?',own:false,sent:false,received:false}],nextCursor:null,total:1,remaining:w.signalState.remaining}};
+        if(name==='pajang_balance_day')return {data:{day:'2026-11-19',questionIndex:323,today:'2026-11-19',mine:{},
+          total:1,skipped:0,choices:[{index:0,count:1},{index:1,count:0}],
+          same:{count:0,items:[]},other:{count:1,items:[{...peer,choice:1,reason:'',sent:false,received:false}]},
+          remaining:w.signalState.remaining},error:null};
+        if(name==='pajang_balance_feed')return {data:{day:'2026-11-19',questionIndex:323,mine:{},
+          items:[{...peer,choice:0,reason:'같이 걷고 싶어요.',sent:false,received:false,at:'2026-11-19T09:00:00.000+00:00'}],
+          total:1,next:null,remaining:w.signalState.remaining},error:null};
+        if(name==='pajang_balance_signal'){
+          w.signalState.remaining--;w.signalState.signals.push({src:me.id,dst:args.p_peer,day:'2026-11-19',note:'',at:1});
+          return {data:{sent:true,match:false,remaining:w.signalState.remaining},error:null};
+        }
         if(name==='pajang_member'){
           if(args.p_action==='signal'){
             w.signalState.remaining--;w.signalState.signals.push({src:me.id,dst:args.p_data.peer,day:'2026-11-19',note:args.p_data.note,at:1});
@@ -101,10 +115,16 @@ async function fixture(t,{wallet={},purchase,mode='form',remaining}={}){
   const alert=()=>w.document.querySelector('[role="alert"]');
   const select=async id=>{const radio=w.document.querySelector(`input[name="signal-pack"][value="${id}"]`);assert.ok(radio,'offer should be selectable');radio.click();await turn();};
   const f={w,state,form,submit,select,purchases,alert,receipt,
+    async openFeed(){
+      w.document.querySelector('nav [aria-label="울림"]').click();
+      await wait(()=>w.document.querySelector('#today-slide-tab-today'));
+      w.document.querySelector('#today-slide-tab-today').click();
+      await wait(()=>w.document.querySelector('#answers .sendlink'));
+    },
     async reopen(){w.unmountSignals();w.mountSignals();await wait(()=>form()?.getAttribute('aria-busy')==='false');},
     balance(userId,coins){w.dispatchEvent(new w.CustomEvent('pajang:balance',{detail:{userId,coins}}));},
     buy:()=>form()?.querySelector('button[type="submit"]')};
-  await wait(()=>mode==='form'?form()?.getAttribute('aria-busy')==='false':w.document.querySelector('#answers .sendlink'));
+  await wait(()=>mode==='form'?form()?.getAttribute('aria-busy')==='false':w.document.querySelector('.balance-hero h1'));
   return f;
 }
 
@@ -267,6 +287,7 @@ test('free signals restored before purchase are preserved in the confirmed quota
 
 test('the exhausted feed enters purchasing and returns to the signal editor without sending',async t=>{
   const f=await fixture(t,{mode:'station'});
+  await f.openFeed();
   assert.equal(f.w.document.querySelector('#answers .sendlink').disabled,false);
   f.w.document.querySelector('#answers .sendlink').click();await wait(()=>f.form()?.getAttribute('aria-busy')==='false');
   await f.select('signal_3');f.submit();await wait(()=>f.w.document.querySelector('dialog textarea'));
@@ -281,7 +302,7 @@ for(const freeRemaining of [0,3])test(`My Pajang opens and closes signal purchas
   const {w}=f;
   const entry=()=>[...w.document.querySelectorAll('.account-settings button')].find(button=>
     button.querySelector('.ojjuda-settings-label')?.textContent==='신호 구매');
-  w.document.querySelector('nav [aria-label="내 파장"]').click();await wait(entry);
+  w.document.querySelector('nav [aria-label="내파장"]').click();await wait(entry);
   assert.equal(entry().disabled,false,'the account menu remains available before free signals run out');
   assert.equal(entry().nextElementSibling,w.document.querySelector('.account-settings [data-ju-charge-open]'),
     'signal purchasing appears directly above coin top-up');
@@ -314,7 +335,7 @@ for(const freeRemaining of [1,2,3])test(`My Pajang explicitly purchases with ${f
   const {w}=f;
   const entry=()=>[...w.document.querySelectorAll('.account-settings button')].find(button=>
     button.querySelector('.ojjuda-settings-label')?.textContent==='신호 구매');
-  w.document.querySelector('nav [aria-label="내 파장"]').click();await wait(entry);
+  w.document.querySelector('nav [aria-label="내파장"]').click();await wait(entry);
   entry().click();await wait(()=>f.form()?.getAttribute('aria-busy')==='false');
   assert.equal(f.buy().disabled,true);
   await f.select('signal_3');
@@ -350,6 +371,7 @@ test('a completed purchase cannot charge again while the history close is still 
 
 test('disabled production offers preserve the original exhausted feed without purchase notices',async t=>{
   const f=await fixture(t,{mode:'station',wallet:{purchasingEnabled:false,offers:[]}});
+  await f.openFeed();
   assert.equal(f.w.document.querySelector('#answers .sendlink').disabled,true);
   assert.equal(f.w.document.querySelector('.signal-buy'),null);assert.equal(f.form(),null);
   assert.doesNotMatch(f.w.document.body.textContent,/구매 준비|10쭈|29쭈|48쭈/);
@@ -357,6 +379,7 @@ test('disabled production offers preserve the original exhausted feed without pu
 
 test('a signal note survives a quota refresh and purchasing before the user sends it',async t=>{
   const f=await fixture(t,{mode:'station',remaining:1});
+  await f.openFeed();
   f.w.document.querySelector('#answers .sendlink').click();await wait(()=>f.w.document.querySelector('dialog textarea'));
   const input=f.w.document.querySelector('dialog textarea');
   Object.getOwnPropertyDescriptor(f.w.HTMLTextAreaElement.prototype,'value').set.call(input,'함께 산책하고 싶어요.');
@@ -371,6 +394,7 @@ test('a signal note survives a quota refresh and purchasing before the user send
 
 test('the common top-up stacks over a purchase, preserving its package and note through Back and close',async t=>{
   const f=await fixture(t,{mode:'station-toolbar',remaining:1,wallet:{coins:4}});
+  await f.openFeed();
   f.w.document.querySelector('#answers .sendlink').click();await wait(()=>f.w.document.querySelector('dialog textarea'));
   const input=f.w.document.querySelector('dialog textarea');
   Object.getOwnPropertyDescriptor(f.w.HTMLTextAreaElement.prototype,'value').set.call(input,'산책 이야기를 나눠요.');

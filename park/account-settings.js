@@ -5,7 +5,7 @@
   const memberId = () => session?.user && !session.user.is_anonymous && !parkJunior() ? session.user.id : null;
   const allowAlerts = () => session?.user?.user_metadata?.park_friend_alerts !== false;
   const messages = () => inbox ||= window.OjjudaFriendMessages?.install({
-    client, getUserId: memberId
+    app: 'park', client, getUserId: memberId
   });
 
   function syncIdentity() {
@@ -24,9 +24,9 @@
     }
     channel = next;
     next.on('postgres_changes', {event:'INSERT',schema:'public',table:'friendships',filter:'addressee=eq.' + id}, ({new: row}) => {
-      if (row?.addressee === id && row.status === 'pending') notify('새 친구 신청이 도착했어요.');
+      if (row?.app === 'park' && row.addressee === id && row.status === 'pending') notify('새 친구 신청이 도착했어요.');
     }).on('postgres_changes', {event:'UPDATE',schema:'public',table:'friendships',filter:'requester=eq.' + id}, ({new: row}) => {
-      if (row?.requester === id && row.status === 'accepted') notify('친구 신청이 수락됐어요.');
+      if (row?.app === 'park' && row.requester === id && row.status === 'accepted') notify('친구 신청이 수락됐어요.');
     }).subscribe();
   }
 

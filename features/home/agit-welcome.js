@@ -12,6 +12,13 @@
   const MAX_PENDING = 12;
   let active = null;
   let openDialog = null;
+  let openGameGreeting = false;
+  let guestInvitationFinished = false;
+
+  function communityOnly() {
+    return root.OjjudaPlayScope?.active === true ||
+      root.document?.documentElement?.dataset?.playStoreAgit === 'true';
+  }
 
   function koreaDay(now = new Date()) {
     return new Date(new Date(now).getTime() + KST).toISOString().slice(0, 10);
@@ -176,13 +183,13 @@
     return variants[hash(seed) % variants.length];
   }
   const greetings = {
-    first: [['처음 오셨군요! 정말 반가워요 🌷', '오쭈다는 한 판 놀다가 마음 편히 쉬어 가는 놀이터예요. 천천히 둘러보세요.']],
-    return: [['또 와주셨네요! 기다리고 있었어요 💗', '어제보다 더 편한 놀이터가 되었으면 좋겠어요. 오늘은 무엇을 하고 싶으세요?']],
+    first: [['우리 모임의 파티룸에 어서 와요!', '그룹에서 반갑게 첫인사를 건네 보세요. “다들 어떻게 모이게 됐어요?”']],
+    return: [['또 와주셨네요! 기다리고 있었어요 💗', '오늘은 우리 그룹에 어떤 이야기가 올라왔을까요?']],
     five: [['5일 연속, 멋진 만남이에요! ✨', '하루하루 함께해 주셔서 고마워요. 오늘도 마음 가는 만큼만 놀다 가세요.']],
     seven: [['일주일을 함께했어요! 🎉', '오쭈다에 따뜻한 발자국을 남겨 주셨네요. 앞으로도 반갑게 맞이할게요.']],
     thirty: [['한 달 동안 함께했네요! 🎊', '오쭈다에 쌓인 하루하루가 소중해요. 늘 편하게 들러 주세요.']],
     month: [['우리 벌써 한 달째 만나요! 🌼', '자주 오든 가끔 오든, 오쭈다는 언제나 반갑게 맞이할게요.']],
-    week: [['오쭈다와 일주일째예요! 💕', '어느새 익숙한 놀이터가 되어 가나요? 오늘도 즐겁게 지내요.']],
+    week: [['오쭈다와 일주일째예요! 💕', '아지트에 들른 지도 벌써 일주일. 오늘도 반가운 얼굴을 만나 봐요.']],
     away: [
       ['오랜만이에요! 잘 지내셨어요? 🌿', '오지 못했던 날은 신경 쓰지 마세요. 오늘 다시 만난 것만으로도 기뻐요.'],
       ['다시 만나니 더 반가워요 💛', '바쁜 날들 잘 보내셨나요? 잠시 쉬어 갈 자리는 늘 여기 있어요.']
@@ -279,8 +286,8 @@
         condition: holidayNames[holiday] + ' 당일 (설날·추석은 연휴 포함)', group: '명절', title, body, variant: 1 });
     }
     rows.unshift({ id: 'join-benefits', type: 'join', name: '비회원 가입 혜택',
-      condition: '비회원이 새로 접속할 때마다', group: '가입', title: '여기, 같이 놀래요? 💗',
-      body: '추천인·월간 1등 상품권, 공원 카드 꾸미기, 방문 도장 등 회원 혜택을 소개해요.', variant: 1 });
+      condition: '비회원이 새로 접속할 때마다', group: '가입', title: '우리 모임의 파티룸에 어서 와요!',
+      body: '공원 카드 꾸미기와 방문 도장 등 회원 혜택을 소개해요.', variant: 1 });
     return rows;
   }
   function greetingFor(type, context) {
@@ -294,7 +301,7 @@
     const today = context.today, seed = context.seed || 'guest';
     const common = { today, seed, nickname: context.nickname };
     if (context.birthMonthDay === today.slice(5)) return greetingFor('birthday', common);
-    const pending = state.pending.filter(event => !state.consumed.includes(event.id) &&
+    const pending = context.communityOnly ? [] : state.pending.filter(event => !state.consumed.includes(event.id) &&
       dayNumber(today) - dayNumber(event.day) >= 0 && dayNumber(today) - dayNumber(event.day) <= 14);
     pending.sort((a, b) => Number(b.type === 'rank_overtaken') - Number(a.type === 'rank_overtaken'));
     if (pending.length) return greetingFor(pending[0].type, { ...common, game: pending[0].game, eventId: pending[0].id });
@@ -359,8 +366,10 @@
     if (openDialog?.open) openDialog.close();
     else openDialog?.remove();
     openDialog = null;
+    openGameGreeting = false;
   }
   function draw(greeting, session, previewOnly = false) {
+    if (communityOnly() && ['rank_overtaken', 'new_record'].includes(greeting.type)) return false;
     if (openDialog || typeof document.createElement('dialog').showModal !== 'function') return false;
     const dialog = document.createElement('dialog');
     dialog.className = 'agit-welcome-dialog';
@@ -368,9 +377,7 @@
     dialog.setAttribute('aria-describedby', 'agit-welcome-copy');
     dialog.innerHTML = '<div class="agit-welcome-card">' +
       '<button type="button" class="agit-welcome-close" aria-label="인사 닫기">×</button>' +
-      '<div class="agit-welcome-orbit" aria-hidden="true"><span>✦</span><span>✿</span><span>✧</span></div>' +
-      '<div class="agit-welcome-heart" aria-hidden="true">💗</div>' +
-      '<span class="agit-welcome-eyebrow">OJJUDA AGIT · 오늘의 인사</span>' +
+      '<span class="agit-welcome-eyebrow">오늘의 인사</span>' +
       '<h2 id="agit-welcome-title"></h2><p id="agit-welcome-copy"></p>' +
       '<div class="agit-welcome-actions"><button type="button" class="agit-welcome-okay">오늘도 즐겁게 시작하기</button>' +
       '<button type="button" class="agit-welcome-next"></button></div>' +
@@ -383,49 +390,53 @@
     next.textContent = previewOnly ? '미리보기 닫기' : destination === 'arcade' ? '오락실 가기 ↗' : '공원 산책하기 ↗';
     dialog.querySelector('.agit-welcome-close').addEventListener('click', close);
     dialog.querySelector('.agit-welcome-okay').addEventListener('click', close);
-    next.addEventListener('click', () => { close(); if (!previewOnly && isCurrent(session)) session.navigate?.(destination); });
+    next.addEventListener('click', () => {
+      close();
+      if (!previewOnly && isCurrent(session) && !(communityOnly() && destination === 'arcade')) session.navigate?.(destination);
+    });
     if (previewOnly) dialog.querySelector('.agit-welcome-note').textContent = '관리자 미리보기 · 방문 횟수에는 영향을 주지 않아요.';
     dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
-    dialog.addEventListener('close', () => { dialog.remove(); if (openDialog === dialog) openDialog = null; });
+    dialog.addEventListener('close', () => { dialog.remove(); if (openDialog === dialog) { openDialog = null; openGameGreeting = false; } });
     document.body.append(dialog);
     try { dialog.showModal(); } catch { dialog.remove(); return false; }
     openDialog = dialog;
+    openGameGreeting = ['rank_overtaken', 'new_record'].includes(greeting.type);
     dialog.querySelector('.agit-welcome-okay').focus({ preventScroll: true });
     return true;
   }
   function drawJoin(session, previewOnly = false) {
     if (openDialog || typeof document.createElement('dialog').showModal !== 'function') return false;
+    const note = previewOnly ? '관리자 미리보기 · 실제 가입이나 방문 기록에는 영향을 주지 않아요.' : '';
     const dialog = document.createElement('dialog');
     dialog.className = 'agit-welcome-dialog agit-join-dialog';
     dialog.setAttribute('aria-labelledby', 'agit-welcome-title');
     dialog.setAttribute('aria-describedby', 'agit-welcome-copy');
     dialog.innerHTML = '<div class="agit-welcome-card">' +
       '<button type="button" class="agit-welcome-close" aria-label="가입 안내 닫기">×</button>' +
-      '<div class="agit-join-scene" aria-hidden="true"><span class="agit-join-seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 3h12l4 4v14H4zM15 3v5h5M8 14q4 5 8 0"/></svg></span></div>' +
-      '<span class="agit-welcome-eyebrow">OJJUDA · AGIT</span>' +
-      '<h2 id="agit-welcome-title">어서 와요, 아지트에.</h2>' +
-      '<p id="agit-welcome-copy">가볍게 놀고, 다정하게 나눠요.</p>' +
+      '<div class="agit-join-scene" aria-hidden="true"><img width="960" height="640" alt=""></div>' +
+      '<h2 id="agit-welcome-title">우리 모임의 파티룸에 어서 와요!</h2>' +
+      '<p id="agit-welcome-copy">“이번에 새로 왔어요!” 그룹에서 인사하고, 친구들과 모임 사진을 나눠요.</p>' +
       '<details class="agit-join-more"><summary>회원 혜택 보기 <span aria-hidden="true">＋</span></summary><ul class="agit-join-benefits">' +
-      '<li><span aria-hidden="true">01</span><span>초대한 친구 10명이 가입 후 14일 중 7일 방문하면 <b>5천원 상품권</b></span></li>' +
-      '<li><span aria-hidden="true">02</span><span>게임별 월간 1등에게도 <b>5천원 상품권</b></span></li>' +
-      '<li><span aria-hidden="true">03</span><span>공원 글을 <b>캘리그라피</b>로 꾸미기</span></li>' +
-      '<li><span aria-hidden="true">04</span><span>매일 도장 찍고 내 게임 기록 남기기</span></li>' +
+      '<li><span>공원 글을 <b>캘리그라피</b>로 꾸미기</span></li>' +
+      '<li><span>매일 방문 도장 찍기</span></li>' +
       '</ul></details><div class="agit-welcome-actions">' +
       '<button type="button" class="agit-welcome-okay">무료로 가입하기</button>' +
       '<button type="button" class="agit-welcome-login">로그인</button>' +
       '<button type="button" class="agit-welcome-next">' + (previewOnly ? '미리보기 닫기' : '일단 구경할게요') + '</button></div>' +
-      '<small class="agit-welcome-note">' + (previewOnly ? '관리자 미리보기 · 실제 가입이나 방문 기록에는 영향을 주지 않아요.' : '상품권은 참여 조건 확인 후 지급돼요.') + '</small></div>';
+      (note ? '<small class="agit-welcome-note">' + note + '</small>' : '') + '</div>';
+    const theme = root.OjjudaAgitHub?.themeFor()?.key || 'classic';
+    dialog.querySelector('.agit-join-scene img').src = '/features/home/theme-illustrations/' + theme + '.webp?v=20261110-themes3';
     dialog.querySelector('.agit-welcome-close').addEventListener('click', close);
     dialog.querySelector('.agit-welcome-next').addEventListener('click', close);
     dialog.querySelector('.agit-welcome-login').addEventListener('click', () => {
-      if (!previewOnly && isCurrent(session)) { root.location.assign('/?auth=login&next=world'); return; }
+      if (!previewOnly && isCurrent(session)) { root.location.assign('/?auth=login&next=world&from=agit'); return; }
       close();
     });
     dialog.querySelector('.agit-welcome-okay').addEventListener('click', () => {
       if (!previewOnly && isCurrent(session)) {
         // Keep the overlay open until departure: closing it triggers World Back
         // and can cancel the navigation before the signup page has loaded.
-        root.location.assign('/?auth=signup&next=world');
+        root.location.assign('/?auth=signup&next=world&from=agit');
         return;
       }
       close();
@@ -449,7 +460,8 @@
       if (!isCurrent(session) || today !== koreaDay() || blocked()) return false;
       const latest = cleanState(readLocal(session.owner));
       if (latest.shownDay === today || session.state.shownDay === today || storageRead(GLOBAL_DAY) === today) return false;
-      if (!draw(greeting, session)) return false;
+      if (communityOnly() && ['rank_overtaken', 'new_record'].includes(greeting.type)) return false;
+      if (!(session.showGreeting ? session.showGreeting(greeting, today) : draw(greeting, session))) return false;
       session.state.shownDay = today;
       session.state.shownType = greeting.type;
       if (['five', 'seven', 'thirty'].includes(greeting.type)) {
@@ -479,11 +491,11 @@
       } catch {} // Birthdays are optional; no identity is stored in the browser.
       if (!isCurrent(session)) return;
       const month = monthForRanking();
-      const ids = session.state.championMonth === month ? Object.keys(session.state.champions) : [];
+      const ids = !communityOnly() && session.state.championMonth === month ? Object.keys(session.state.champions) : [];
       if (ids.length) {
         try {
           const result = await client.rpc('community_game_monthly_leaders', { p_games: ids });
-          if (isCurrent(session) && !result.error && observeLeaders(session.state, result.data, month, today)) persist(session);
+          if (isCurrent(session) && !communityOnly() && !result.error && observeLeaders(session.state, result.data, month, today)) persist(session);
         } catch {}
       }
     }
@@ -492,13 +504,13 @@
     const greeting = selectGreeting(session.state, info, {
       today, seed: session.owner, nickname: session.nickname, birthMonthDay,
       events, holidayName: root.OjjudaThemes?.catalog?.[events[0]]?.name,
-      hour: koreaHour()
+      hour: koreaHour(), communityOnly: communityOnly()
     });
     // Other account dialogs and launched games take precedence over the hello.
     for (let attempts = 0; attempts < 180 && isCurrent(session); attempts++) {
-      if (!document.hidden && !blocked()) {
+      if (!document.hidden && (!session.greetingVisible || session.greetingVisible()) && !blocked()) {
         await new Promise(resolve => setTimeout(resolve, 450));
-        if (!blocked() && isCurrent(session)) {
+        if (!blocked() && isCurrent(session) && (!session.greetingVisible || session.greetingVisible())) {
           await claimAndShow(session, greeting, today);
           return;
         }
@@ -506,12 +518,22 @@
       await new Promise(resolve => setTimeout(resolve, 500));
     }
   }
+  function respectGuestAction(event) {
+    // The shell can accept a tap before the asynchronous identity check calls
+    // enter(). A real action on the guest home takes precedence over a prompt.
+    if (guestInvitationFinished || active?.member || !event.target?.closest?.('#app .shell')) return;
+    if (document.querySelector('.agit-guest-hero')) guestInvitationFinished = true;
+  }
   async function greetGuest(session) {
-    for (let attempts = 0; attempts < 180 && isCurrent(session); attempts++) {
-      if (!blocked()) {
-        await new Promise(resolve => setTimeout(resolve, 450));
-        if (!blocked() && isCurrent(session)) { drawJoin(session); return; }
+    // Cancelling sign-in returns focus to the chosen action on the public home.
+    if (['#agit-entry-login', '#agit-entry-signup'].includes(root.location?.hash)) return;
+    for (let attempts = 0; attempts < 180 && isCurrent(session) && !guestInvitationFinished; attempts++) {
+      if (document.querySelector('.agit-guest-hero') && !blocked()) {
+        guestInvitationFinished = true;
+        drawJoin(session);
+        return;
       }
+      // A direct Park/game entry, a hidden tab or an existing dialog has priority.
       await new Promise(resolve => setTimeout(resolve, 500));
     }
   }
@@ -523,7 +545,7 @@
       owner, member: owner !== 'guest', client: options.client,
       settings: options.member ? options.settings : null,
       save: options.save, navigate: options.navigate, isCurrent: options.isCurrent || (() => true),
-      nickname: options.nickname || ''
+      nickname: options.nickname || '', showGreeting: options.showGreeting, greetingVisible: options.greetingVisible
     };
     active = session;
     // Guests see benefits on each new page entry; member greetings stay once/day.
@@ -546,9 +568,11 @@
   }
   function revoke() {
     close();
+    if (active?.member) guestInvitationFinished = false;
     active = null;
   }
   async function onGameRecord(event) {
+    if (communityOnly()) return;
     const session = active, detail = event.detail || {};
     const game = detail.game, client = session?.client;
     if (!session?.member || !client || !VALID_GAME.test(game || '') ||
@@ -559,7 +583,7 @@
         client.rpc('community_game_monthly_ranking', { p_game: game }),
         client.rpc('community_game_monthly_leaders', { p_games: [game] })
       ]);
-      if (!isCurrent(session)) return;
+      if (!isCurrent(session) || communityOnly()) return;
       let changed = false;
       if (!personal.error) changed = observePersonalRecord(session.state, game, personal.data, month, today) || changed;
       if (!leaders.error) changed = observeLeaders(session.state, leaders.data, month, today) || changed;
@@ -567,14 +591,21 @@
     } catch {}
   }
   function onLeadersLoaded(event) {
+    if (communityOnly()) return;
     const session = active, detail = event.detail || {};
     if (!session?.member || detail.owner !== session.owner || !isCurrent(session)) return;
     const month = detail.month;
     if (!/^\d{4}-\d{2}$/.test(month || '')) return;
     if (observeLeaders(session.state, detail.leaders, month, koreaDay())) persist(session);
   }
+  root.addEventListener?.('pointerdown', respectGuestAction, true);
+  root.addEventListener?.('keydown', respectGuestAction, true);
+  root.addEventListener?.('click', respectGuestAction, true);
   root.addEventListener?.('ojjuda:game-record-saved', event => { void onGameRecord(event); });
   root.addEventListener?.('ojjuda:leaders-loaded', onLeadersLoaded);
+  root.addEventListener?.('pageshow', () => {
+    if (communityOnly() && openGameGreeting) close();
+  });
   root.OjjudaAgitWelcome = { enter, revoke, close, isOpen: () => !!openDialog, koreaDay, koreaHour,
     cleanState, mergeStates, visit, chooseGreeting: selectGreeting, observeLeaders, observePersonalRecord,
     addPending, monthForRanking, isBlocked: blocked, previewCatalog, preview };

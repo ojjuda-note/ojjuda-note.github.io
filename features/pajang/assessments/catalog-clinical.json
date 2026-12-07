@@ -1,0 +1,306 @@
+[
+  {
+    "version": 1,
+    "category": "마음 건강",
+    "sensitive": true,
+    "clinical": true,
+    "instructions": "지난 2주 동안, 다음의 문제로 얼마나 자주 괴로웠습니까? 상자에 표시해주십시오.",
+    "timeframe": "지난 2주 동안",
+    "id": "phq9",
+    "title": "우울 증상 점검 · PHQ-9",
+    "description": "최근 2주의 우울 증상을 살펴보는 9문항 선별검사예요. 생활 어려움을 묻는 선택 문항은 점수에 더하지 않아요.",
+    "source": {
+      "name": "Patient Health Questionnaire-9 (PHQ-9) · Spitzer, Williams, Kroenke 및 동료 / Pfizer · INfORM 한국어판",
+      "url": "https://inform-iadr.com/wp-content/uploads/2024/03/DC-TMD-Korean-Assessment-Instruments_2019_10_27.pdf#page=50",
+      "license": "Public domain. No permission is required to reproduce, translate, display or distribute.",
+      "licenseUrl": "https://www.phqscreeners.com/images/sites/g/files/g10016261/f/201412/instructions.pdf#page=8",
+      "translationNote": "정진우(Jin-Woo Chung)·박지운(Ji-Woon Park), 서울대학교 치의학대학원 구강내과·진단학교실 번역. INfORM 승인 2019-10-27, Consortium version 12May2013. 원문 PDF 50쪽의 문항·응답 선택지·보충문항을 사용하고 줄바꿈만 정리했습니다. 해당 한국어 페이지에도 복제·번역·표시·배포에 별도 허가가 필요하지 않다고 명시되어 있습니다. 점수 구간의 한국어 표기는 원문 영문 기준의 설명이며, 이 한국어판의 별도 규준을 뜻하지 않습니다."
+    },
+    "scale": {
+      "min": 0,
+      "max": 3,
+      "labels": [
+        "전혀 아니다",
+        "며칠",
+        "날들의 반 이상",
+        "거의 매일"
+      ]
+    },
+    "questions": [
+      {
+        "id": "q1",
+        "text": "무엇인가를 하는데 있어 즐거움이나 흥미가 거의 없음"
+      },
+      {
+        "id": "q2",
+        "text": "기분이 슬프거나 우울하거나, 희망이 없음"
+      },
+      {
+        "id": "q3",
+        "text": "잠들기 또는 잠자는 상태를 유지하기 어렵거나, 너무 많이 잔다."
+      },
+      {
+        "id": "q4",
+        "text": "피곤하거나 에너지가 별로 없다."
+      },
+      {
+        "id": "q5",
+        "text": "식욕이 떨어지거나 과식한다"
+      },
+      {
+        "id": "q6",
+        "text": "스스로에 대하여 좋지 않게 생각되거나 자신이 실패자라는 생각이 들거나 자신이나 가족을 실망시켰다는 생각이 든다."
+      },
+      {
+        "id": "q7",
+        "text": "예를 들어 신문을 읽거나 텔레비전을 보는 것과 같은 일에 집중하는 것이 어렵다."
+      },
+      {
+        "id": "q8",
+        "text": "다른 사람들이 알아차릴 정도로 느리게 움직이거나 말한다. 혹은 반대로 가만히 있지 못하고 평상 시 보다 더 많이 움직인다."
+      },
+      {
+        "id": "q9",
+        "text": "자신이 죽어버리거나 스스로를 다치게 하는 것이 낫다고 생각한다."
+      },
+      {
+        "id": "difficulty",
+        "text": "어떠한 문제라도 체크하였다면, 이러한 문제들이 당신이 일하거나, 집안일 하거나, 다른 사람과 어울릴 때 얼마나 어렵게 하였습니까?",
+        "required": false,
+        "scale": {
+          "min": 0,
+          "max": 3,
+          "labels": [
+            "전혀 어렵지 않다.",
+            "다소 어렵다.",
+            "매우 어렵다.",
+            "극히 심하게 어렵다."
+          ]
+        }
+      }
+    ],
+    "dimensions": [
+      {
+        "id": "depression",
+        "label": "우울 증상",
+        "lowLabel": "보고한 증상이 적음",
+        "highLabel": "보고한 증상이 많음",
+        "method": "sum",
+        "items": [
+          {
+            "id": "q1"
+          },
+          {
+            "id": "q2"
+          },
+          {
+            "id": "q3"
+          },
+          {
+            "id": "q4"
+          },
+          {
+            "id": "q5"
+          },
+          {
+            "id": "q6"
+          },
+          {
+            "id": "q7"
+          },
+          {
+            "id": "q8"
+          },
+          {
+            "id": "q9"
+          }
+        ]
+      }
+    ],
+    "interpretation": {
+      "bands": [
+        {
+          "min": 0,
+          "max": 4,
+          "label": "없음~최소",
+          "description": "PHQ-9의 없음~최소 수준(0~4점) 구간입니다. 이 점수만으로 우울증이 없다고 판단할 수는 없어요.",
+          "dimension": "depression"
+        },
+        {
+          "min": 5,
+          "max": 9,
+          "label": "경도",
+          "description": "PHQ-9의 경도 우울 증상(5~9점) 구간입니다. 증상의 변화와 일상에 미치는 영향을 살펴보세요.",
+          "dimension": "depression"
+        },
+        {
+          "min": 10,
+          "max": 14,
+          "label": "중등도",
+          "description": "PHQ-9의 중등도 우울 증상(10~14점) 구간입니다. 정신건강 전문가와 상담하여 상태를 더 자세히 확인하는 것이 권장돼요.",
+          "dimension": "depression"
+        },
+        {
+          "min": 15,
+          "max": 19,
+          "label": "중등도~중증",
+          "description": "PHQ-9의 중등도~중증 우울 증상(15~19점) 구간입니다. 정신건강 전문가와 상담하여 평가와 도움을 받아보세요.",
+          "dimension": "depression"
+        },
+        {
+          "min": 20,
+          "max": 27,
+          "label": "중증",
+          "description": "PHQ-9의 중증 우울 증상(20~27점) 구간입니다. 빠른 시일 안에 정신건강 전문가에게 상태를 평가받는 것이 중요해요.",
+          "dimension": "depression"
+        }
+      ],
+      "note": "최근 2주의 응답을 더한 선별검사 결과이며 우울증 진단이 아닙니다. 증상의 원인과 치료 필요 여부는 전문가의 평가로 확인해야 해요. 점수가 낮아도 일상이 어렵거나 힘든 상태가 이어지면 도움을 받아보세요. 마지막 생활 어려움 문항은 총점에 포함하지 않습니다. 9번에 1점 이상으로 응답하면 총점과 관계없이 별도의 도움 안내를 표시합니다.",
+      "sourceUrl": "https://www.phqscreeners.com/images/sites/g/files/g10016261/f/201412/instructions.pdf#page=7"
+    },
+    "safety": {
+      "questionId": "q9",
+      "minValue": 1,
+      "action": "self_harm_support"
+    }
+  },
+  {
+    "version": 1,
+    "category": "마음 건강",
+    "sensitive": true,
+    "clinical": true,
+    "instructions": "지난 2주 동안, 다음의 문제로 얼마나 자주 괴로웠습니까? 상자에 표시해주십시오.",
+    "timeframe": "지난 2주 동안",
+    "id": "gad7",
+    "title": "불안 증상 점검 · GAD-7",
+    "description": "최근 2주의 불안 증상을 살펴보는 7문항 선별검사예요. 생활 어려움을 묻는 선택 문항은 점수에 더하지 않아요.",
+    "source": {
+      "name": "Generalized Anxiety Disorder-7 (GAD-7) · Spitzer, Williams, Kroenke 및 동료 / Pfizer · INfORM 한국어판",
+      "url": "https://inform-iadr.com/wp-content/uploads/2024/03/DC-TMD-Korean-Assessment-Instruments_2019_10_27.pdf#page=52",
+      "license": "Public domain. No permission is required to reproduce, translate, display or distribute.",
+      "licenseUrl": "https://www.phqscreeners.com/images/sites/g/files/g10016261/f/201412/instructions.pdf#page=8",
+      "translationNote": "정진우(Jin-Woo Chung)·박지운(Ji-Woon Park), 서울대학교 치의학대학원 구강내과·진단학교실 번역. INfORM 승인 2019-10-27, Consortium version 12May2013. 원문 PDF 52쪽의 문항·응답 선택지·보충문항을 사용하고 줄바꿈만 정리했습니다. 해당 한국어 페이지에도 복제·번역·표시·배포에 별도 허가가 필요하지 않다고 명시되어 있습니다. 점수 구간의 한국어 표기는 원문 영문 기준의 설명이며, 이 한국어판의 별도 규준을 뜻하지 않습니다."
+    },
+    "scale": {
+      "min": 0,
+      "max": 3,
+      "labels": [
+        "전혀 아니다",
+        "며칠",
+        "반 이상의 날",
+        "거의 매일"
+      ]
+    },
+    "questions": [
+      {
+        "id": "q1",
+        "text": "긴장되거나, 불안하거나, 초조함"
+      },
+      {
+        "id": "q2",
+        "text": "걱정을 조절하거나 멈출 수 없음"
+      },
+      {
+        "id": "q3",
+        "text": "다양한 일에 관하여 너무 많이 걱정함"
+      },
+      {
+        "id": "q4",
+        "text": "긴장을 푸는 것이 어려움"
+      },
+      {
+        "id": "q5",
+        "text": "안절부절 못해서 가만히 앉아 있기 힘듦"
+      },
+      {
+        "id": "q6",
+        "text": "쉽게 짜증이 나거나 화가 남."
+      },
+      {
+        "id": "q7",
+        "text": "무언가 안 좋은 일이 일어날 것 같아 두려움"
+      },
+      {
+        "id": "difficulty",
+        "text": "어떠한 문제라도 체크했다면, 이러한 문제들이 당신이 일하거나, 집안일 하거나, 다른 사람과 어울릴 때 얼마나 어려움을 줍니까?",
+        "required": false,
+        "scale": {
+          "min": 0,
+          "max": 3,
+          "labels": [
+            "전혀 어렵지 않다.",
+            "다소 어렵다.",
+            "매우 어렵다.",
+            "극히 심하게 어렵다."
+          ]
+        }
+      }
+    ],
+    "dimensions": [
+      {
+        "id": "anxiety",
+        "label": "불안 증상",
+        "lowLabel": "보고한 증상이 적음",
+        "highLabel": "보고한 증상이 많음",
+        "method": "sum",
+        "items": [
+          {
+            "id": "q1"
+          },
+          {
+            "id": "q2"
+          },
+          {
+            "id": "q3"
+          },
+          {
+            "id": "q4"
+          },
+          {
+            "id": "q5"
+          },
+          {
+            "id": "q6"
+          },
+          {
+            "id": "q7"
+          }
+        ]
+      }
+    ],
+    "interpretation": {
+      "bands": [
+        {
+          "min": 0,
+          "max": 4,
+          "label": "경도 기준 미만",
+          "description": "GAD-7의 경도 불안 증상 기준인 5점보다 낮은 구간입니다. 이 점수만으로 불안장애가 없다고 판단할 수는 없어요.",
+          "dimension": "anxiety"
+        },
+        {
+          "min": 5,
+          "max": 9,
+          "label": "경도",
+          "description": "GAD-7의 경도 불안 증상(5~9점) 구간입니다. 증상의 변화와 일상에 미치는 영향을 살펴보세요.",
+          "dimension": "anxiety"
+        },
+        {
+          "min": 10,
+          "max": 14,
+          "label": "중등도",
+          "description": "GAD-7의 중등도 불안 증상(10~14점) 구간입니다. 10점 이상은 전문가의 추가 평가가 권장되는 범위예요.",
+          "dimension": "anxiety"
+        },
+        {
+          "min": 15,
+          "max": 21,
+          "label": "중증",
+          "description": "GAD-7의 중증 불안 증상(15~21점) 구간입니다. 정신건강 전문가와 상담하여 평가와 도움을 받아보세요.",
+          "dimension": "anxiety"
+        }
+      ],
+      "note": "최근 2주의 응답을 더한 선별검사 결과이며 불안장애 진단이 아닙니다. 증상의 원인과 치료 필요 여부는 전문가의 평가로 확인해야 해요. 점수가 낮아도 일상이 어렵거나 힘든 상태가 이어지면 도움을 받아보세요. 마지막 생활 어려움 문항은 총점에 포함하지 않습니다.",
+      "sourceUrl": "https://www.phqscreeners.com/images/sites/g/files/g10016261/f/201412/instructions.pdf#page=6"
+    }
+  }
+]

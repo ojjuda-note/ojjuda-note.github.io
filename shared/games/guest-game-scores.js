@@ -53,10 +53,7 @@
     if (result?.ok) window.dispatchEvent(new CustomEvent('ojjuda:game-record-saved',{detail:{guest:true}}));
     return result || {ok:false};
   }
-  async function ranking(game, period = 'day') {
-    if (game !== 'sacheonseong' && !games.has(game)) return [];
-    return await rpc('guest_game_ranking',{p_game:game,p_period:period,p_guest_token:token()}) || [];
-  }
+  async function ranking() { return []; }
   window.OjjudaGuestScores = Object.freeze({submit,submitScrewBox,ranking,
     roundIdentity:()=>adminPreview()?null:'guest:'+token().slice(0,24),
     submitArcadeRound:args=>adminPreview()?previewReceipt():rpc('submit_arcade_round',{...args,p_guest_token:token(),p_expected_owner:null}),

@@ -313,9 +313,8 @@
 }
 
 .letter-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.past-questions-open,.question-answer-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;color:var(--dark);font-size:13px;font-weight:500;border-radius:8px}
+.past-questions-open{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;color:var(--dark);font-size:13px;font-weight:500;border-radius:8px}
 .past-questions-open{padding:0 8px;border:0;background:transparent;white-space:nowrap}
-.question-answer-link{margin-top:4px;padding:0 10px;border:0;background:transparent;font-size:13px;min-height:44px}
 .answer-like-wrap{min-width:0;max-width:100%}
 .answer-like{display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;min-width:44px;min-height:44px;padding:7px 3px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:13px;line-height:1.5;white-space:nowrap}
 .answer-like b{font:inherit;font-weight:500;font-variant-numeric:tabular-nums}

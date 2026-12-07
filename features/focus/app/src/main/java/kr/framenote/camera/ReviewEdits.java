@@ -1,0 +1,204 @@
+package kr.framenote.camera;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.ColorMatrix;
+import android.net.Uri;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.UUID;
+
+/** A bounded, evictable cache of camera JPEGs for non-destructive review. */
+final class ReviewEdits {
+    private static final long BUDGET=96L*1024*1024;
+    private static final int MAX_JPEG=40*1024*1024,MAX_PHOTOS=24,OLD_FORMAT=0x46524332,GEOMETRY_FORMAT=0x46524333,FORMAT=0x46524334;
+    private final File entry;
+    private final int direction;
+    private final boolean rewrite;
+    private final float halfNoise;
+    private final int nativeEdge;
+    private final float[] halfMatrix,gains;
+    private final AutoToneCurve halfCurve;
+    private final ReviewGeometry geometry;
+    private final Portrait[] faces;
+
+    private static File file(Context context,Uri uri){
+        String name=UUID.nameUUIDFromBytes(uri.toString().getBytes(StandardCharsets.UTF_8))+".edit";
+        return new File(new File(context.getCacheDir(),"photo-review"),name);
+    }
+
+    static void remember(Context context,Uri uri,byte[] jpeg,int orientation,boolean rewrite,float[] matrix,
+                         AutoToneCurve curve,Portrait[] faces,float[] gains,ReviewGeometry geometry)throws IOException{
+        remember(context,uri,jpeg,orientation,rewrite,matrix,curve,faces,gains,geometry,0);
+    }
+    static void remember(Context context,Uri uri,byte[] jpeg,int orientation,boolean rewrite,float[] matrix,
+                         AutoToneCurve curve,Portrait[] faces,float[] gains,ReviewGeometry geometry,float noise)throws IOException{
+        if(jpeg.length>MAX_JPEG)return;
+        File entry=file(context,uri),directory=entry.getParentFile();
+        if(!directory.isDirectory()&&!directory.mkdirs()&&!directory.isDirectory())throw new IOException("Review cache");
+        File temp=File.createTempFile("capture-", ".part", directory);
+        try{
+            try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(temp)))){
+                out.writeInt(FORMAT);out.writeByte(orientation);out.writeBoolean(rewrite);
+                out.writeBoolean(matrix!=null);
+                if(matrix!=null){
+                    float[] identity=new ColorMatrix().getArray();
+                    for(int i=0;i<20;i++)out.writeFloat((matrix[i]+identity[i])*.5f);
+                }
+                out.writeBoolean(curve!=null&&curve.changes);
+                if(curve!=null&&curve.changes)curve.writeHalf(out);
+                int count=gains==null||faces==null?0:Math.min(64,Math.min(gains.length,faces.length));
+                out.writeByte(count);
+                for(int i=0;i<count;i++){
+                    out.writeFloat(faces[i].x);out.writeFloat(faces[i].y);out.writeFloat(faces[i].radius);
+                    out.writeFloat(gains[i]*.5f);
+                }
+                out.writeBoolean(geometry!=null);if(geometry!=null)geometry.write(out);
+                out.writeFloat(noise*.5f);
+                if(noise>0){
+                    BitmapFactory.Options size=bounds(jpeg);
+                    out.writeInt(Math.max(size.outWidth,size.outHeight));
+                }
+                out.writeInt(jpeg.length);out.write(jpeg);
+            }
+            Files.move(temp.toPath(),entry.toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);
+            trim(directory);
+        }finally{temp.delete();}
+    }
+
+    private static synchronized void trim(File directory){
+        File[] files=directory.listFiles();
+        if(files==null)return;
+        Arrays.sort(files,Comparator.comparingLong(File::lastModified).reversed());
+        long bytes=0;int count=0;
+        for(File item:files){
+            if(item.getName().endsWith(".part")){
+                if(System.currentTimeMillis()-item.lastModified()>86400000L)item.delete();
+                continue;
+            }
+            bytes+=item.length();
+            if(++count>MAX_PHOTOS||bytes>BUDGET)item.delete();
+        }
+    }
+
+    private ReviewEdits(File entry,DataInputStream in)throws IOException{
+        int format=in.readInt();
+        if(format!=FORMAT && format!=GEOMETRY_FORMAT && format!=OLD_FORMAT)throw new IOException("Review format");
+        this.entry=entry;direction=in.readUnsignedByte();rewrite=in.readBoolean();
+        if(direction<1||direction>8)throw new IOException("Review orientation");
+        if(in.readBoolean()){
+            halfMatrix=new float[20];for(int i=0;i<20;i++)halfMatrix[i]=in.readFloat();
+        }else halfMatrix=null;
+        halfCurve=in.readBoolean()?new AutoToneCurve(in):null;
+        int count=in.readUnsignedByte();
+        if(count>64)throw new IOException("Review faces");
+        faces=new Portrait[count];gains=new float[count];
+        for(int i=0;i<count;i++){
+            faces[i]=new Portrait(in.readFloat(),in.readFloat(),in.readFloat(),1,false);
+            gains[i]=in.readFloat();
+        }
+        geometry=in.readBoolean()?ReviewGeometry.read(in,format!=OLD_FORMAT):null;
+        halfNoise=format==FORMAT?in.readFloat():0;
+        if(!(halfNoise>=0&&halfNoise<=1))throw new IOException("Invalid noise strength");
+        nativeEdge=halfNoise>0?in.readInt():0;
+        if(halfNoise>0&&nativeEdge<1)throw new IOException("Invalid photo size");
+    }
+
+    static void published(Context c,Uri privateUri,Uri galleryUri){
+        File pending=file(c,privateUri);
+        if(!pending.isFile())return;
+        try{Files.move(pending.toPath(),file(c,galleryUri).toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
+        catch(IOException problem){android.util.Log.w("OjjudaFocus","Comparison cache unavailable",problem);}
+    }
+
+    static ReviewEdits find(Context c,Uri uri)throws IOException{
+        File entry=file(c,uri);
+        if(!entry.isFile())return null;
+        try(DataInputStream in=stream(entry)){return new ReviewEdits(entry,in);}
+    }
+
+    private static DataInputStream stream(File entry)throws IOException{
+        return new DataInputStream(new BufferedInputStream(new FileInputStream(entry)));
+    }
+
+    // Open a fresh descriptor on every action. Eviction between review and save is recoverable.
+    private byte[] jpeg()throws IOException{
+        try(DataInputStream in=stream(entry)){
+            new ReviewEdits(entry,in);
+            int length=in.readInt();
+            if(length<2||length>MAX_JPEG||length>entry.length())throw new IOException("Review size");
+            byte[] jpeg=new byte[length];in.readFully(jpeg);return jpeg;
+        }
+    }
+
+    boolean hasHalf(){
+        if(halfNoise>0||geometry!=null||halfMatrix!=null||halfCurve!=null&&halfCurve.changes)return true;
+        for(float gain:gains)if(gain>0)return true;
+        return false;
+    }
+
+    Bitmap preview()throws IOException{
+        byte[] jpeg=jpeg();
+        BitmapFactory.Options options=bounds(jpeg);
+        options.inJustDecodeBounds=false;
+        options.inSampleSize=1;
+        while(Math.max(options.outWidth,options.outHeight)/(options.inSampleSize*2)>=Photo.REVIEW_EDGE)options.inSampleSize*=2;
+        Bitmap decoded=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length,options);
+        if(decoded==null)throw new IOException("Original preview");
+        try{return Photo.reviewBitmap(decoded,Photo.rotationDegrees(direction),Photo.isReflected(direction));}
+        finally{decoded.recycle();}
+    }
+
+    Bitmap previewHalf(Bitmap upright){
+        boolean changeColor=halfMatrix!=null||halfCurve!=null&&halfCurve.changes;
+        if(!changeColor&&halfNoise==0&&geometry!=null)return geometry.preview(upright,Photo.isReflected(direction),faces,gains);
+        Bitmap edited=upright.copy(Bitmap.Config.ARGB_8888,true);
+        if(halfNoise>0){
+            float scale=(float)Math.max(edited.getWidth(),edited.getHeight())/nativeEdge;
+            ShadowChroma.apply(edited,halfNoise*Guide.clamp(2*scale-1,0,1));
+        }
+        if(changeColor){
+            int width=edited.getWidth(),height=edited.getHeight();
+            int[] row=new int[width];
+            for(int y=0;y<height;y++){
+                edited.getPixels(row,0,width,0,y,width,1);
+                for(int x=0;x<width;x++)row[x]=Photo.tonePixel(row[x],halfMatrix,halfCurve);
+                edited.setPixels(row,0,width,0,y,width,1);
+            }
+        }
+        if(geometry!=null){
+            try{return geometry.preview(edited,Photo.isReflected(direction),faces,gains);}
+            finally{edited.recycle();}
+        }
+        for(int i=0;i<faces.length;i++)faces[i].fillShadows(edited,gains[i]);
+        return edited;
+    }
+
+    private static BitmapFactory.Options bounds(byte[] jpeg)throws IOException{
+        BitmapFactory.Options options=new BitmapFactory.Options();options.inJustDecodeBounds=true;
+        BitmapFactory.decodeByteArray(jpeg,0,jpeg.length,options);
+        if(options.outWidth<=0||options.outHeight<=0)throw new IOException("Original image");
+        return options;
+    }
+
+    Uri saveCopy(Context context,boolean half)throws Exception{
+        byte[] jpeg=jpeg();
+        JpegSource source=new JpegSource(jpeg);
+        if(half&&hasHalf()){
+            BitmapFactory.Options size=bounds(jpeg);
+            NativePhoto.Edited edited=NativePhoto.edit(jpeg,source,size.outColorSpace,Photo.rotationDegrees(direction),
+                    Photo.isReflected(direction),halfMatrix,halfCurve,faces,gains,rewrite,direction,geometry,null,null,halfNoise);
+            if(edited==null)throw new IOException("Unable to retain native photo format");
+            try{return Photo.publish(context,null,edited.jpeg,"_은은하게");}
+            finally{edited.review.recycle();}
+        }
+        byte[] output=rewrite?source.oriented(direction):jpeg;
+        if(output==null)throw new IOException("Original orientation");
+        return Photo.publish(context,null,output,"_원본");
+    }
+}

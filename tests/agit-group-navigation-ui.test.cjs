@@ -27,12 +27,17 @@ for (const store of [false,true]) test('group switches in the same document by s
     const touch = await page.context().newCDPSession(page);
     await page.addInitScript(room => {
       const user = {id:'10000000-0000-4000-8000-000000000002'};
+      window.groupCalls = {users:0, homes:[]};
+      window.groupSession = {user};
       window.supabase = {createClient:() => ({
-        auth:{getUser:async()=>({data:{user}}),getSession:async()=>({data:{session:{user}}}),onAuthStateChange(){}},
+        auth:{getUser:async()=>{window.groupCalls.users++;return {data:{user}};},getSession:async()=>({data:{session:window.groupSession}}),onAuthStateChange(){}},
         from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{value:'공지'}})})})}),
         schema:()=>({rpc:async()=>({data:[]})}),
-        rpc:async(name,args) => ({data:name==='group_home_sorted' ? {rooms:[room],directory:[room],invitations:[]} :
-          args?.p_action==='rooms'?[room]:args?.p_action==='preview_link'?{group_name:room.name}:[]})
+        rpc:async(name,args) => {
+          if(name==='group_home_sorted')window.groupCalls.homes.push(args.p_mine);
+          return {data:name==='group_home_sorted' ? {rooms:[room],directory:[room],invitations:[]} :
+            args?.p_action==='rooms'?[room]:args?.p_action==='preview_link'?{group_name:room.name}:[]};
+        }
       })};
       window.OjjudaGetClient=async()=>window.ojjudaSupabase ||= window.supabase.createClient();
     }, group);
@@ -43,11 +48,11 @@ for (const store of [false,true]) test('group switches in the same document by s
         // Render the real screen and install the production gesture handlers without starting account bootstrap.
         let html = fs.readFileSync(path.join(root,'world.html'),'utf8')
           .replace(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/script>/g,(tag,src) =>
-            /app\/world\/world-(?:group-tab|navigation|themes)\.js|shared\/viewport\/mobile-viewport\.js|shared\/pwa\/app-identity\.js|features\/home\/agit-hub\.js/.test(src) ? tag : '')
+            /app\/world\/world-(?:group-tab|navigation|themes)\.js|shared\/viewport\/mobile-viewport\.js|shared\/pwa\/(?:app-identity|play-store-scope)\.js|features\/home\/agit-hub\.js/.test(src) ? tag : '')
           .replace('import { screw3d as screwGame } from "./games/screw/screw3d.js";','const screwGame={};');
         const boot = html.indexOf('j1(()=>H());gm(');
         assert.ok(boot > 0);
-        html = html.slice(0,boot) + '$.coins=127;window.revokeGroupAccount=()=>invalidateWorldAuth();gm();sr.tab({tab:new URL(location.href).searchParams.get("tab")||"hub"});' + html.slice(html.indexOf('</script>',boot));
+        html = html.slice(0,boot) + '$.coins=127;window.setTestMember=()=>{D.online=true;D.user={id:"10000000-0000-4000-8000-000000000002"};D.parkGuest=false;};window.revokeGroupAccount=()=>invalidateWorldAuth();gm();sr.tab({tab:new URL(location.href).searchParams.get("tab")||"hub"});' + html.slice(html.indexOf('</script>',boot));
         return route.fulfill({contentType:'text/html', body:html});
       }
       const file = path.join(root,url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname);
@@ -135,25 +140,30 @@ for (const store of [false,true]) test('group switches in the same document by s
     assert.equal(new URL(page.url()).searchParams.get('tab'),'group');
     await groups.locator('dialog[open] [data-close]').click();
     await page.waitForFunction(()=>!document.getElementById('world-group-tab').shadowRoot.querySelector('dialog[open]') && !history.state?.ojjudaGroupDialog);
+    const nextTab=store?'my':'arcade';
+    const adjacent=page.locator('.bottomnav [data-tab='+nextTab+']');
+    const adjacentSelected=page.locator('.bottomnav [data-tab='+nextTab+'][aria-current]');
     await slideGroups(-155);
-    await page.locator('.bottomnav [data-tab=arcade][aria-current]').waitFor();
-    assert.equal(await page.locator('.arcade-ranking-entry').isVisible(),true);
+    await adjacentSelected.waitFor();
+    assert.equal(await page.locator('.arcade-ranking-entry').isVisible(),!store);
     assert.equal(await page.locator('[data-arcade-games=solo]').count(),store?0:1);
-    await checkWallet();
+    if(!store)await checkWallet();
     await page.goBack();
     await card.waitFor();
     assert.equal(await groups.locator('[data-sort=members]').getAttribute('aria-pressed'),'true');
-    await page.locator('.bottomnav [data-tab=arcade]').tap();
-    await page.locator('.bottomnav [data-tab=arcade][aria-current]').waitFor();
+    await adjacent.tap();
+    await adjacentSelected.waitFor();
     await page.goBack();
     await card.waitFor();
     await page.goForward();
-    await page.locator('.bottomnav [data-tab=arcade][aria-current]').waitFor();
-    await slideWorld('arcade',-155);
-    await page.locator('.bottomnav [data-tab=my][aria-current]').waitFor();
-    await slideWorld('my',155);
-    await page.locator('.bottomnav [data-tab=arcade][aria-current]').waitFor();
-    await slideWorld('arcade',155);
+    await adjacentSelected.waitFor();
+    if(!store){
+      await slideWorld('arcade',-155);
+      await page.locator('.bottomnav [data-tab=my][aria-current]').waitFor();
+      await slideWorld('my',155);
+      await adjacentSelected.waitFor();
+    }
+    await slideWorld(nextTab,155);
     await card.waitFor();
     const blank=await groups.boundingBox();
     await swipe(touch,100,blank.y+blank.height-18,155);
@@ -161,10 +171,10 @@ for (const store of [false,true]) test('group switches in the same document by s
     assert.equal(await page.evaluate(()=>window.testDocument===document),true);
     assert.equal(await groupRequests(),firstLoad);
     await page.goto(origin + '/groups/');
-    await page.waitForURL('**tab=group');
+    await page.waitForURL(url=>url.pathname==='/world.html'&&url.searchParams.get('tab')==='group');
     await card.waitFor();
-    await page.locator('.bottomnav [data-tab=arcade]').tap();
-    await page.locator('.arcade-ranking-entry').waitFor();
+    await adjacent.tap();
+    await adjacentSelected.waitFor();
     await page.evaluate(()=>window.revokeGroupAccount());
     assert.equal(await groups.count(),0,'sign-out clears a hidden private group board');
     await page.goto(origin+'/groups/?ref='+group.id+'#room='+group.id);
@@ -172,14 +182,103 @@ for (const store of [false,true]) test('group switches in the same document by s
     assert.equal(new URL(page.url()).pathname,'/world.html');
     assert.equal(new URL(page.url()).searchParams.get('ref'),group.id);
     assert.equal(new URL(page.url()).hash,'#room='+group.id);
-    await page.locator('.bottomnav [data-tab=arcade]').tap();
+    assert.equal(await page.locator('.topbar [data-share-page=groups]').isVisible(),false,'the room has a single invitation entry');
+    await groups.getByRole('button',{name:'그룹원용 링크 공유'}).waitFor();
+    await groups.getByRole('button',{name:'가입 초대 링크',exact:true}).waitFor();
+    for(const [width,height] of [[674,468],[390,844]]){
+      await page.setViewportSize({width,height});
+      const searchButton=groups.locator('[data-group-search="posts"] button[type=submit]');
+      await searchButton.scrollIntoViewIfNeeded();
+      await groups.locator('#search').fill('요리');
+      await searchButton.tap();
+      assert.equal(await groups.locator('dialog[open]').count(),0,'the center of the search button stays usable');
+      await groups.getByText('검색한 글이나 일정이 없어요.').waitFor();
+      await groups.locator('[data-action=compose]').tap();
+      await groups.locator('dialog[open] #composer').waitFor();
+      await groups.locator('dialog[open] [data-close]').tap();
+      await page.waitForFunction(()=>!document.querySelector('#world-group-tab').shadowRoot.querySelector('dialog[open]'));
+    }
+    await adjacent.tap();
     assert.equal(new URL(page.url()).hash,'');
     await page.locator('.bottomnav [data-tab=group]').tap();
     await groups.locator('.group-room-hero').waitFor();
     assert.equal(new URL(page.url()).hash,'#room='+group.id);
+    // The group menu is already selected: tapping it again leaves the room.
+    await page.locator('.bottomnav [data-tab=group]').tap();
+    await groups.locator('.group-directory-hero').waitFor();
+    assert.equal(new URL(page.url()).hash,'');
+    // A room opened from the list keeps its way back after another tab visit.
+    await groups.locator('[data-room]').first().tap();
+    await groups.locator('.group-room-hero').waitFor();
+    assert.equal(new URL(page.url()).hash,'#room='+group.id);
+    await page.locator('.bottomnav [data-tab=hub]').tap();
+    await page.locator('.bottomnav [data-tab=group]').tap();
+    await groups.locator('.group-room-hero').waitFor();
+    assert.equal(new URL(page.url()).hash,'#room='+group.id);
+    await groups.getByRole('button',{name:'그룹 목록으로'}).tap();
+    await groups.locator('.group-directory-hero').waitFor();
+    assert.equal(new URL(page.url()).hash,'','the list button never drops to the tab visited between');
+    assert.equal(new URL(page.url()).searchParams.get('tab'),'group');
     await page.goto(origin+'/groups/#invite='+group.id);
     await groups.getByRole('dialog',{name:'그룹 초대'}).waitFor();
     assert.equal(new URL(page.url()).pathname,'/world.html');
+    if(!store){
+      await page.goto(origin+'/world.html?tab=hub');
+      await page.evaluate(()=>window.setTestMember());
+      await page.locator('.bottomnav [data-tab=hub]').tap();
+      const invite=page.getByRole('button',{name:'친구 초대',exact:true});
+      await invite.tap();
+      await page.getByRole('dialog',{name:'친구 초대'}).getByRole('button',{name:'아지트 링크 공유'}).waitFor();
+      await page.getByRole('button',{name:'닉네임으로 친구 신청'}).tap();
+      assert.equal(await page.locator('[data-my-group=friends]').evaluate(el=>el.open),true);
+      await page.locator('.bottomnav [data-tab=hub]').tap();
+      const openColdMine=async(switchAccount)=>{
+        let release;
+        const assets=new Promise(resolve=>{release=resolve;});
+        const waitForAssets=async route=>{await assets;await route.fallback();};
+        await page.route('**/groups/app.js*',waitForAssets);
+        try{
+          await page.getByRole('button',{name:'내 그룹 바로가기'}).tap();
+          await groups.getByText('내 그룹을 불러오고 있어요…').waitFor();
+          await page.waitForFunction(()=>window.groupCalls.users===1);
+          assert.deepEqual(await page.evaluate(()=>window.groupCalls.homes),[],'no private read before the board checks the current session');
+          if(switchAccount)await page.evaluate(()=>{window.groupSession=null;});
+        }finally{release();}
+        if(switchAccount){
+          await groups.getByRole('link',{name:/로그인 · 가입/}).waitFor();
+          assert.deepEqual(await page.evaluate(()=>window.groupCalls.homes),[],'no private content after the session is cleared during loading');
+        }else{
+          await groups.locator('.mine-toggle[aria-pressed="true"]').waitFor();
+          await groups.getByRole('heading',{name:group.name}).waitFor();
+          assert.deepEqual(await page.evaluate(()=>window.groupCalls),{users:1,homes:[true]},'one verified member check and one filtered directory read');
+        }
+        await page.unroute('**/groups/app.js*',waitForAssets);
+      };
+      await openColdMine(false);
+      await page.locator('.bottomnav [data-tab=hub]').tap();
+      for(const input of ['tap','keyboard']){
+        const together=page.getByRole('link',{name:'오쭈다 같이',exact:true});
+        if(input==='tap')await together.tap();else await together.press('Enter');
+        await page.waitForURL('**/doori/');
+        await page.getByRole('link',{name:'데이트코스',exact:true}).click();
+        await page.waitForURL(url=>url.pathname==='/date/');
+        await page.locator('.leaflet-container').waitFor();
+        const filter=page.locator('#query');
+        await filter.fill('서울');
+        await filter.press('Enter');
+        await page.waitForFunction(()=>new URLSearchParams(location.search).get('q')==='서울');
+        const filtered=page.url(),planner=page.getByRole('link',{name:'자동추천',exact:true});
+        if(input==='tap')await planner.tap();else await planner.press('Enter');
+        await page.waitForURL('**/doori/?view=date');
+        await page.goBack();assert.equal(page.url(),filtered);
+        await page.goBack();await page.waitForURL('**/doori/');
+        await page.goBack();await together.waitFor();
+      }
+      await page.goto(origin+'/world.html?tab=hub');
+      await page.evaluate(()=>window.setTestMember());
+      await page.locator('.bottomnav [data-tab=hub]').tap();
+      await openColdMine(true);
+    }
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 });

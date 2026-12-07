@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="canonical" href="https://ojjuda.kr/lifetime/">
+<link rel="manifest" href="/lifetime/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/lifetime/icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f2f5f4">
 <title>수명시계</title>
@@ -11,8 +13,8 @@
 <meta property="og:description" content="내 인생을 하루로 보면 지금은 몇 시일까요?">
 <meta property="og:url" content="https://ojjuda.kr/lifetime/">
 <link rel="stylesheet" href="/shared/share/page-share.css?v=6123ec516">
-<script defer src="/shared/share/page-share.js?v=3b563446c"></script>
-<link rel="stylesheet" href="/features/lifetime/style.css?v=2cb0c237a">
+<script defer src="/shared/share/page-share.js?v=20261130-partyroom1"></script>
+<link rel="stylesheet" href="/features/lifetime/style.css?v=20261206-focus-play">
 <script defer src="/features/lifetime/population.js?v=5f56da251"></script>
 <script defer src="/features/lifetime/research.js?v=5bc04de35"></script>
 <script defer src="/features/lifetime/estimate.js?v=ac4ec5200"></script>
@@ -21,6 +23,7 @@
 <script defer src="/features/lifetime/clock-scenery.js?v=f8560ee27"></script>
 <script defer src="/features/lifetime/clock-display.js?v=41e64a48f"></script>
 <script defer src="/features/lifetime/clock.js?v=e18988df6"></script>
+<script src="/features/home/app-visit.js?v=20261204-app-visits1" defer></script>
 </head>
 <body>
 <main>
@@ -135,7 +138,7 @@
   </details>
   <nav class="service-banners" aria-label="오쭈다 서비스">
     <a class="service-banner agit" href="https://ojjuda.kr/world.html?tab=hub" target="_self">
-      <span><strong>아지트</strong><small>모임·게임</small></span>
+      <span><strong>아지트</strong><small>모임의 파티룸</small></span>
       <img src="/features/lifetime/agit.webp" width="310" height="207" loading="lazy" decoding="async" alt="">
     </a>
     <a class="service-banner park" href="https://ojjuda.kr/park/" target="_self">
@@ -143,15 +146,18 @@
       <img src="/features/lifetime/park.webp" width="260" height="260" loading="lazy" decoding="async" alt="">
     </a>
     <a class="service-banner pajang" href="https://ojjuda.kr/pajang/" target="_self">
-      <span><strong>파장</strong><small>19+ 소개팅</small></span>
+      <span><strong>파장</strong><small>성인 회원 소개팅</small></span>
       <img src="/features/lifetime/pajang.webp" width="260" height="260" loading="lazy" decoding="async" alt="">
     </a>
-    <a class="service-banner focus" href="https://github.com/ojjuda-note/ojjuda-note.github.io/releases/download/focus-v0.15.15/OjjudaFocus-Studio-0.15.15.apk" target="_self" download="OjjudaFocus-Studio-0.15.15.apk">
-      <span><strong>포커스</strong><small>APK 다운로드</small></span>
+    <a class="service-banner focus" href="https://play.google.com/apps/testing/kr.framenote.camera.studio" data-focus-entry>
+      <span><strong>포커스</strong><small>촬영·AI 사진 편집</small></span>
       <img src="/features/lifetime/focus.webp" width="260" height="260" loading="lazy" decoding="async" alt="">
     </a>
   </nav>
   <noscript>초 단위 시계를 보려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
 </main>
+<script src="/features/focus/entry.js?v=20261206-focus-app-39" defer></script>
+<script src="/features/home/tester-popup.js?v=20261206-1" defer></script>
+<script src="/shared/pwa/push-notifications.js?v=20261206-1" defer></script>
 </body>
 </html>

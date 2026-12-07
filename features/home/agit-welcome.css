@@ -1,167 +1,29 @@
-/* The daily greeting follows the shared seasonal, weather and holiday palette. */
 dialog.agit-welcome-dialog {
-  box-sizing: border-box;
-  width: min(440px, calc(100vw - 28px));
-  max-width: 440px;
-  max-height: min(90dvh, 740px);
-  margin: auto;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 29px;
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 28px 90px rgba(0, 0, 0, .26);
-  font-family: 'Noto Sans KR', sans-serif;
-  overflow: auto;
-  overscroll-behavior: contain;
+  box-sizing: border-box; width: min(420px, calc(100vw - 28px)); max-width: none;
+  max-height: min(90dvh, 740px); margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain;
+  border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink);
+  box-shadow: 0 16px 58px rgb(24 28 30 / .19); font-family: var(--font-b, sans-serif);
 }
-dialog.agit-welcome-dialog::backdrop {
-  background: rgba(0, 0, 0, .52);
-  backdrop-filter: blur(6px);
-}
-.agit-welcome-card {
-  position: relative;
-  isolation: isolate;
-  padding: 42px 29px 27px;
-  text-align: center;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 50% 8%, color-mix(in srgb, var(--hero-bg) 95%, transparent), transparent 48%),
-    radial-gradient(ellipse at 0% 70%, color-mix(in srgb, var(--accent-soft) 55%, transparent), transparent 48%),
-    linear-gradient(155deg, var(--surface) 0%, var(--bg) 100%);
-}
-.agit-welcome-card::before,
-.agit-welcome-card::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  width: 175px;
-  height: 175px;
-  border: 1px solid color-mix(in srgb, var(--accent) 27%, transparent);
-  border-radius: 50%;
-  pointer-events: none;
-}
-.agit-welcome-card::before { top: -89px; left: -63px; }
-.agit-welcome-card::after { right: -105px; bottom: 95px; }
+.agit-welcome-dialog::backdrop { background: rgb(27 31 33 / .44); }
+.agit-welcome-card { position: relative; padding: 32px 24px 22px; text-align: start; }
 .agit-welcome-close {
-  position: absolute;
-  z-index: 2;
-  top: 15px;
-  right: 16px;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
-  color: var(--ink-2);
-  font-size: 27px;
-  font-weight: 400;
-  cursor: pointer;
+  position: absolute; z-index: 1; inset: 9px 9px auto auto; display: grid; place-items: center;
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--surface); color: var(--ink); font-size: 23px; line-height: 1; cursor: pointer;
 }
-.agit-welcome-orbit {
-  position: absolute;
-  inset: 22px 24px auto;
-  display: flex;
-  justify-content: space-between;
-  color: var(--accent);
-  font-size: 24px;
-  pointer-events: none;
-  user-select: none;
-}
-.agit-welcome-orbit span:nth-child(2) { margin-top: 47px; color: var(--accent-ink); font-size: 18px; }
-.agit-welcome-orbit span:nth-child(3) { margin-top: 82px; font-size: 18px; }
-.agit-welcome-heart {
-  display: grid;
-  place-items: center;
-  width: 92px;
-  height: 92px;
-  margin: 0 auto 17px;
-  border: 3px solid color-mix(in srgb, var(--surface) 95%, transparent);
-  border-radius: 32px;
-  background: linear-gradient(140deg, var(--surface), var(--accent-soft));
-  box-shadow: 0 10px 25px color-mix(in srgb, var(--accent) 16%, transparent);
-  font-size: 47px;
-  transform: rotate(-7deg);
-  animation: agit-welcome-pop .62s cubic-bezier(.2, 1.4, .4, 1) both;
-}
-.agit-welcome-eyebrow {
-  display: inline-block;
-  color: var(--accent-ink);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .17em;
-}
+.agit-welcome-eyebrow { color: var(--accent-ink); font-size: 13px; font-weight: 700; }
 #agit-welcome-title {
-  margin: 13px auto 12px;
-  color: var(--ink);
-  font-size: clamp(19px, 5vw, 24px);
-  font-weight: 800;
-  line-height: 1.45;
-  letter-spacing: -.055em;
-  overflow-wrap: anywhere;
-  word-break: keep-all;
+  margin: 18px 0 10px; color: var(--ink);
+  font: 600 clamp(22px, 5.6vw, 28px)/1.32 "Noto Serif KR", "Noto Serif CJK KR", serif;
+  letter-spacing: -.045em; word-break: keep-all; overflow-wrap: anywhere;
 }
-#agit-welcome-copy {
-  max-width: 33ch;
-  min-height: 3.6em;
-  margin: 0 auto 24px;
-  color: var(--ink-2);
-  font-size: 14px;
-  line-height: 1.85;
-  word-break: keep-all;
-}
-.agit-welcome-actions { display: grid; gap: 10px; }
+#agit-welcome-copy { margin: 0 0 22px; color: var(--ink-2); font-size: 15px; line-height: 1.65; word-break: keep-all; }
+.agit-welcome-actions { display: grid; gap: 6px; }
 .agit-welcome-actions button {
-  width: 100%;
-  min-height: 48px;
-  padding: 11px 16px;
-  border-radius: 15px;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform .18s ease, background-color .18s ease;
+  width: 100%; min-height: 46px; padding: 9px 12px; border-radius: 9px;
+  font: 650 15px/1.4 var(--font-b, sans-serif); cursor: pointer;
 }
-.agit-welcome-actions button:active { transform: scale(.985); }
-.agit-welcome-okay {
-  border: 1px solid var(--accent);
-  background: linear-gradient(110deg, var(--accent), var(--accent-ink));
-  color: var(--on-accent);
-  box-shadow: 0 7px 18px color-mix(in srgb, var(--accent) 20%, transparent);
-}
-.agit-welcome-next {
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
-  color: var(--accent-ink);
-}
-.agit-welcome-actions button:focus-visible,
-.agit-welcome-close:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
-.agit-welcome-note {
-  display: block;
-  margin-top: 17px;
-  color: var(--ink-2);
-  font-size: 11px;
-}
-.agit-join-dialog .agit-welcome-card { padding-top: 34px; }
-.agit-join-dialog .agit-welcome-heart { width: 74px; height: 74px; margin-bottom: 12px; border-radius: 25px; font-size: 38px; }
-.agit-join-dialog #agit-welcome-title { margin-top: 8px; }
-.agit-join-dialog #agit-welcome-copy { min-height: 0; margin-bottom: 17px; }
-.agit-join-benefits { display: grid; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; text-align: left; }
-.agit-join-benefits li { display: flex; align-items: center; gap: 11px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 13px; background: color-mix(in srgb, var(--surface) 78%, transparent); color: var(--ink-2); font-size: 12.5px; line-height: 1.6; word-break: keep-all; }
-.agit-join-benefits li > span:first-child { flex: none; font-size: 22px; line-height: 1; }
-.agit-join-benefits b { color: var(--accent-ink); font-weight: 800; }
-@keyframes agit-welcome-pop {
-  from { opacity: 0; transform: translateY(14px) rotate(-13deg) scale(.78); }
-  to { opacity: 1; transform: translateY(0) rotate(-7deg) scale(1); }
-}
-@media (max-width: 380px) {
-  .agit-welcome-card { padding: 37px 18px 23px; }
-  .agit-welcome-heart { width: 78px; height: 78px; font-size: 39px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .agit-welcome-heart { animation: none; }
-  .agit-welcome-actions button { transition: none; }
-}
+.agit-welcome-okay { border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
+.agit-welcome-login, .agit-welcome-next { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.agit-welcome-dialog :is(button, summary):focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+.agit-welcome-note { display: block; margin-top: 12px; color: var(--ink-2); font-size: 13px; line-height: 1.5; }
