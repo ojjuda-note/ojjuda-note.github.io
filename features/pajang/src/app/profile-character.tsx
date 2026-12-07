@@ -212,13 +212,16 @@ export function ProfileCharacter({avatar,collection,showGender,onChange,disabled
     setGroup("전체");setQuery("");setPage(Math.floor((byId.get(avatar.id)?.slot??0)/pageSize));setPanel("character");
   }
   return <section aria-label="내 캐릭터" className="pj-avatar">
-    <ZoomableFigure id={previewId} form={avatar.form} label={characterName(previewId)} className="pj-stage-open"><div className="pj-avatar-stage" role="img" aria-label={characterName(previewId)+" "+formName(avatar.form)+" · 배경 "+backgrounds[avatar.bg]}>
-      {avatar.bg>0&&<span className="pj-avatar-backdrop" style={{backgroundImage:'url("'+backgroundUrl(avatar.bg)+'")'}}/>}
-      <Figure id={previewId} form={avatar.form}/>
-    </div></ZoomableFigure>
-    <div className="pj-avatar-actions">
-      <button ref={bgButton} type="button" disabled={disabled} aria-expanded={panel==="background"} aria-controls={id+"-bg"} onClick={()=>{setPending(null);setPanel(panel==="background"?null:"background");}}>배경 선택</button>
-      <button ref={charButton} type="button" disabled={disabled||!collection} aria-expanded={panel==="character"} aria-controls={id+"-character"} aria-describedby={collection?undefined:id+"-collection-note"} onClick={openCharacter}>캐릭터 선택</button>
+    {/* 미리보기는 왼쪽의 작은 카드로, 배경·캐릭터 선택은 그 오른쪽에 두 단으로 쌓는다. */}
+    <div className="pj-avatar-row">
+      <ZoomableFigure id={previewId} form={avatar.form} label={characterName(previewId)} className="pj-stage-open"><div className="pj-avatar-stage" role="img" aria-label={characterName(previewId)+" "+formName(avatar.form)+" · 배경 "+backgrounds[avatar.bg]}>
+        {avatar.bg>0&&<span className="pj-avatar-backdrop" style={{backgroundImage:'url("'+backgroundUrl(avatar.bg)+'")'}}/>}
+        <Figure id={previewId} form={avatar.form}/>
+      </div></ZoomableFigure>
+      <div className="pj-avatar-actions">
+        <button ref={bgButton} type="button" disabled={disabled} aria-expanded={panel==="background"} aria-controls={id+"-bg"} onClick={()=>{setPending(null);setPanel(panel==="background"?null:"background");}}>배경 선택</button>
+        <button ref={charButton} type="button" disabled={disabled||!collection} aria-expanded={panel==="character"} aria-controls={id+"-character"} aria-describedby={collection?undefined:id+"-collection-note"} onClick={openCharacter}>캐릭터 선택</button>
+      </div>
     </div>
     {!collection&&<small id={id+"-collection-note"}>가입 성별을 확인해야 캐릭터를 선택할 수 있어요.</small>}
     {panel==="background"&&<div id={id+"-bg"} className="pj-avatar-scenes" aria-label="배경 목록">
