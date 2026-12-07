@@ -94,7 +94,7 @@ test('password membership in the group tab, incoming invitations and owner contr
     for(const value of ['','새 암호']){
       await owner.locator('[data-action=create]').click();const create=owner.locator('#room-form');
       await create.locator('[name=name]').fill('새 방');await create.locator('[name=password]').fill(value);
-      await create.locator('button').click();await create.waitFor({state:'detached'});
+      await create.locator('.dialog-foot button').click();await create.waitFor({state:'detached'});
     }
     assert.deepEqual(await owner.evaluate(()=>fixture.created.map(x=>x.password)),['','새 암호']);
     await owner.locator('[data-room]').click();await owner.locator('[data-action=manage]').click();

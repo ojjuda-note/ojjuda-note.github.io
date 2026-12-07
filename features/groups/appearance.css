@@ -24,6 +24,37 @@
 .group-card-footer button{display:inline-flex;justify-content:center;align-items:center;gap:14px;min-height:42px;padding:9px 14px;font-size:13px;border-radius:12px;white-space:nowrap}
 .group-card-footer button.primary{background:var(--room-accent);border-color:var(--room-accent)}
 .group-card .age-note{margin:8px 0 0}
+/* An owner-chosen cover photo fills the same slot edge to edge. The card keeps
+   the room's paper colours underneath, so a slow or failed download still shows
+   a complete card instead of an empty box. */
+.group-card[data-cover]{--room-cover:#263e33;--room-paper:#fffdf8;--room-accent:#38574b;--room-border:#dfe4d9}
+.group-card[data-cover] .group-card-cover:after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#16241c2b,#16241cc9)}
+.group-card[data-cover] .group-artwork{width:100%;right:0;object-position:center;opacity:0;transition:opacity .25s ease;-webkit-mask-image:none;mask-image:none}
+.group-card[data-cover][data-cover-ready] .group-artwork{opacity:1}
+.group-card[data-cover] .group-card-heading{width:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:118px;padding:12px 18px 10px;color:#fff;z-index:1}
+.group-card[data-cover] .group-status{align-self:flex-start}
+.group-card[data-cover] .group-status{background:#ffffff2e;border-color:#ffffff70;color:#fff}
+.hero.group-room-hero[data-cover]{--room-cover:#263e33;--room-paper:#fffdf8;--room-accent:#38574b;--room-border:#dfe4d9;border-color:#0000002e}
+.hero.group-room-hero[data-cover]:after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#121d1633,#121d16d9)}
+.hero.group-room-hero[data-cover] .group-artwork{width:100%;right:0;object-position:center 45%;opacity:0;transition:opacity .25s ease;-webkit-mask-image:none;mask-image:none}
+.hero.group-room-hero[data-cover][data-cover-ready] .group-artwork{opacity:1}
+.hero.group-room-hero[data-cover] h1{color:#fff;text-shadow:0 2px 10px #0b130f8c}
+.hero.group-room-hero[data-cover] .hero-top,.hero.group-room-hero[data-cover] .actions{position:relative;z-index:1}
+/* On phones the action row becomes display:contents, so its buttons are the
+   grid items that must stay above the photo and its scrim. */
+.hero.group-room-hero[data-cover] .actions button{position:relative;z-index:1}
+/* Cover picker in the create and group settings screens. */
+.cover-settings{margin:0;padding:14px;border:1px solid #c8d5cc;border-radius:14px;min-width:0}
+.cover-settings legend{padding:0 6px;font-weight:700}
+.cover-preview{position:relative;display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#edf1e7;color:#67776c;font-size:12px;line-height:1.55;text-align:center;padding:10px}
+.cover-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover-settings .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.cover-pick{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 14px;border:1px dashed #a5b49e;border-radius:12px;background:var(--room-paper,#fffef9);font-size:13px;font-weight:600;cursor:pointer}
+.cover-pick:focus-within{outline:3px solid #d49a43;outline-offset:3px}
+.cover-pick input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.cover-settings [data-cover-status]{margin-top:8px}
+.cover-settings[data-busy] .cover-pick{opacity:.6;pointer-events:none}
+#room-form .cover-settings{margin:6px 0 14px}
 .hero.group-room-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;gap:12px;min-height:136px;padding:16px 21px 14px;margin-bottom:16px;border:1px solid var(--room-border);border-radius:24px;background:var(--room-cover)}
 .group-room-hero .group-artwork{width:48%;object-position:center 32%;-webkit-mask-image:linear-gradient(to right,transparent,#000 50%);mask-image:linear-gradient(to right,transparent,#000 50%)}
 .group-room-hero .hero-top{width:64%;flex:1;align-items:center}
@@ -33,6 +64,8 @@
 .group-room-hero .actions .page-share{margin-left:auto}
 @media(min-width:1100px){.group-card-cover{min-height:90px}.group-card-heading{padding-top:14px}.group-card h3{font-size:20px}}
 @media(max-width:600px){
+ .group-card[data-cover] .group-card-heading{min-height:96px;padding:10px 14px 8px}
+ .group-card[data-cover] .group-card-cover{min-height:96px}
  #directory{grid-template-columns:minmax(0,1fr);gap:12px}
  .directory-toolbar{margin-top:14px;margin-bottom:18px;padding:10px}
  .group-card.post{border-radius:16px}
@@ -94,7 +127,7 @@
  .room-context ~ .filter-row {margin:6px 0; gap:4px}
  .room-context ~ .result-heading {margin:4px auto 6px}
 }
-@media(forced-colors:active){.group-artwork{display:none}.group-card,.hero.group-room-hero{border:1px solid CanvasText}.group-card .group-status{border:1px solid CanvasText}}
+@media(forced-colors:active){.group-artwork{display:none}[data-cover]:after{display:none}.group-card[data-cover] .group-card-heading,.hero.group-room-hero[data-cover] h1{color:CanvasText}.group-card,.hero.group-room-hero{border:1px solid CanvasText}.group-card .group-status{border:1px solid CanvasText}}
 
 #app:has(> .group-directory-hero) {padding-top:10px}
 .group-directory-hero {flex-direction:row; align-items:center; gap:6px; margin:0 0 6px}

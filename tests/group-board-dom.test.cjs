@@ -12,7 +12,7 @@ function fixture({empty=false,guest=false,member=false,publicGroups=true,hash=''
   let pendingInvite=invited;
   let list=empty?[]:[{id:room,name:'주말 여행단',description:'우리의 다음 여행',owner_id:member?other:id,member_count:2,created_at:'2026-11-01T00:00:00Z',deleting}],saved,requested=false;
   w.supabase={createClient:()=>({auth:{getUser:async()=>({data:{user:guest?null:{id}}}),onAuthStateChange:()=>{}},storage:{from:()=>({upload:async()=>({}),remove:async()=>({})})},rpc:async(name,args)=>{
-    let {p_action:a,p_payload:p}=args;if(name==='group_home_sorted'){a='home';p={query:args.p_query,sort:args.p_sort,mine:args.p_mine};}
+    let {p_action:a,p_payload:p}=args;if(name==='group_home_sorted'){a='home';p={query:args.p_query,sort:args.p_sort,mine:args.p_mine};}if(name==='group_covers'){a='covers';p={ids:args.p_room_ids};}
     calls.push([a,p]);const response=respond?.(a,p,name);if(response!==undefined)return response;let data=[];
     if(name==='group_invitation'){
       if(a==='search')data=[{user_id:other,nickname:'수빈',invited:false}];
@@ -328,7 +328,7 @@ test('failed invitation declines preserve age restrictions and can be retried',a
 test('home uses one request and simultaneous refreshes share their work',async()=>{
   const pending=deferred();let homeCalls=0;
   const f=fixture({respond:a=>{if(a==='home'&&++homeCalls>1)return pending.promise;}});try{
-    await tick();assert.deepEqual(f.calls.map(([a])=>a),['home']);
+    await tick();assert.deepEqual(f.calls.map(([a])=>a).filter(a=>a!=='covers'),['home'],'one directory read; covers are looked up separately');
     f.w.document.dispatchEvent(new f.w.Event('visibilitychange'));f.w.document.dispatchEvent(new f.w.Event('visibilitychange'));await tick();
     assert.equal(homeCalls,2,'overlapping background refreshes make one request');
     pending.resolve({data:{rooms:[],directory:[],invitations:[]}});await tick();
