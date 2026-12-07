@@ -1,0 +1,8 @@
+LiteIE curve predictor
+Guangrui Bai, Hailong Yan, Wenhai Liu, Yahui Deng and Erbao Dong
+https://github.com/mubaisam/LiteIE/tree/67addb2f9e42db5de15eddb4783ab2a5e1b75b45
+https://doi.org/10.1016/j.eswa.2025.129125
+Upstream designates the project Apache-2.0 in its README. See APACHE-2.0.txt.
+Ojjuda Focus converts the checkpoint to a 32 x 32 LiteRT curve predictor and
+uses its shadow estimates to select a bounded tone adjustment. The released
+checkpoint differs slightly from the version evaluated in the paper.

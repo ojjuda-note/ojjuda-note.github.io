@@ -1,0 +1,171 @@
+package kr.framenote.camera;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Rect;
+import java.io.IOException;
+
+/** Conservative suggestions, evaluated locally on the editor's worker thread. */
+final class StudioAuto {
+    private static final String NO_TARGET="자동으로 지울 대상이 뚜렷하지 않아요. 원본을 유지했어요";
+
+    static final class NoChange extends IOException {
+        NoChange(String message){super(message);}
+    }
+
+    static Bitmap enhance(Bitmap photo,int amount) throws NoChange {
+        return enhance(photo,amount,false);
+    }
+
+    // A freshly created cleanup result can be toned in place to keep large photos within budget.
+    static Bitmap enhance(Bitmap photo,int amount,boolean inPlace) throws NoChange {
+        StudioEffects.check();
+        AutoToneCurve curve=new AutoToneCurve(ReferenceLook.sample(photo));
+        int strength=Math.round(Math.max(0,Math.min(100,amount))*2.55f);
+        if(!curve.changes || strength==0)throw new NoChange("지금 밝기와 색감이 자연스러워요. 원본을 유지했어요");
+        Bitmap result=inPlace?photo:photo.copy(Bitmap.Config.ARGB_8888,true);
+        int[] row=new int[photo.getWidth()];
+        boolean changed=false;
+        try {
+            for(int y=0;y<photo.getHeight();y++){
+                StudioEffects.check();
+                photo.getPixels(row,0,row.length,0,y,row.length,1);
+                for(int x=0;x<row.length;x++){
+                    int original=row[x];
+                    row[x]=StudioEffects.blend(original,curve.apply(original),strength);
+                    changed|=row[x]!=original;
+                }
+                result.setPixels(row,0,row.length,0,y,row.length,1);
+            }
+            if(!changed)throw new NoChange("현재 강도에서 밝기와 색감이 그대로예요");
+            return result;
+        }catch(RuntimeException|NoChange|OutOfMemoryError e){if(result!=photo)result.recycle();throw e;}
+    }
+
+    static Bitmap clean(Context context,Bitmap photo,int amount)throws Exception {
+        StudioEffects.check();
+        if(amount<=0)throw new NoChange("지우기 강도가 0이에요. 원본을 유지했어요");
+        if(featureless(photo))throw new NoChange(NO_TARGET);
+        try(Vision.Mask segmenter=new Vision.Mask(context)){
+            Bitmap silhouettes=segmenter.cleanupMatte(photo),target=null;
+            try {
+                StudioEffects.check();
+                target=targets(photo,silhouettes);
+                StudioEffects.check();
+                if(target==null)throw new NoChange(NO_TARGET);
+                Bitmap out=StudioInpaint.render(context,photo,target,silhouettes);
+                try {
+                    StudioEffects.check();
+                    if(amount<100){
+                        Paint blend=new Paint();
+                        blend.setAlpha(255-Math.round(amount*2.55f));
+                        new Canvas(out).drawBitmap(photo,null,new Rect(0,0,out.getWidth(),out.getHeight()),blend);
+                    }
+                    return out;
+                }catch(RuntimeException|OutOfMemoryError e){out.recycle();throw e;}
+            }finally{
+                if(target!=null)target.recycle();
+                if(silhouettes!=null)silhouettes.recycle();
+            }
+        }
+    }
+
+    /** Returns null instead of selecting something merely because the user opened this tool. */
+    static Bitmap targets(Bitmap photo,Bitmap silhouettes)throws IOException {
+        Bitmap people=silhouettes==null?null:StudioPeople.backgroundTargets(silhouettes);
+        Bitmap specks=specks(photo,silhouettes);
+        if(specks==null)return people;
+        if(people==null)return specks;
+        Bitmap combined=people.copy(Bitmap.Config.ARGB_8888,true);
+        new Canvas(combined).drawBitmap(specks,null,new Rect(0,0,combined.getWidth(),combined.getHeight()),
+                new Paint(Paint.FILTER_BITMAP_FLAG));
+        people.recycle();
+        specks.recycle();
+        return combined;
+    }
+
+    private static boolean featureless(Bitmap photo){
+        float scale=Math.min(1f,256f/Math.max(photo.getWidth(),photo.getHeight()));
+        int[] sample=pixels(photo,Math.max(1,Math.round(photo.getWidth()*scale)),
+                Math.max(1,Math.round(photo.getHeight()*scale)));
+        for(int color:sample)if(distance(sample[0],color)>6)return false;
+        return true;
+    }
+
+    // Look for isolated dark blemishes on a smooth, bright surface near the picture's edge.
+    // Texture, lettering, clusters, bright lights and anything near a person remain untouched.
+    private static Bitmap specks(Bitmap photo,Bitmap silhouettes){
+        float scale=Math.min(1f,224f/Math.max(photo.getWidth(),photo.getHeight()));
+        int w=Math.max(1,Math.round(photo.getWidth()*scale)),h=Math.max(1,Math.round(photo.getHeight()*scale));
+        int radius=Math.max(3,Math.min(w,h)/28);
+        if(w<22 || h<22)return null;
+        int[] rgb=pixels(photo,w,h);
+        int[] alpha=silhouettes==null?null:pixels(silhouettes,w,h);
+        boolean[] anomaly=new boolean[w*h];
+        for(int y=radius;y<h-radius;y++){
+            StudioEffects.check();
+            for(int x=radius;x<w-radius;x++){
+                if(x>w*.24f && x<w*.76f && y>h*.18f && y<h*.82f)continue;
+                int i=y*w+x;
+                if(alpha!=null && Color.alpha(alpha[i])>8)continue;
+                int north=rgb[i-radius*w],south=rgb[i+radius*w],west=rgb[i-radius],east=rgb[i+radius];
+                if(distance(north,south)>22 || distance(north,west)>22 || distance(north,east)>22)continue;
+                int light=StudioEffects.luma(north);
+                anomaly[i]=light>=88 && light-StudioEffects.luma(rgb[i])>=48;
+            }
+        }
+        int[] ink=new int[w*h],queue=new int[w*h];
+        int candidates=0;
+        for(int i=0;i<anomaly.length;i++){
+            if(!anomaly[i])continue;
+            int end=1;queue[0]=i;anomaly[i]=false;
+            Rect box=new Rect(i%w,i/w,i%w+1,i/w+1);
+            for(int k=0;k<end;k++){
+                int pos=queue[k],x=pos%w,y=pos/w;
+                box.union(x,y,x+1,y+1);
+                for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++){
+                    int nx=x+dx,ny=y+dy;
+                    if(nx<0||nx>=w||ny<0||ny>=h)continue;
+                    int next=ny*w+nx;
+                    if(anomaly[next]){anomaly[next]=false;queue[end++]=next;}
+                }
+            }
+            int lo=Math.min(box.width(),box.height()),hi=Math.max(box.width(),box.height());
+            if(end<3 || hi>radius || hi>2*lo || end<.56f*box.width()*box.height())continue;
+            Rect rim=new Rect(box);rim.inset(-radius,-radius);
+            if(rim.left<0||rim.top<0||rim.right>w||rim.bottom>h)continue;
+            // A second check around the whole component rejects parts of a word or patterned tile.
+            int ambient=rgb[rim.top*w+rim.left];boolean clear=true;
+            for(int y=rim.top;y<rim.bottom && clear;y++)for(int x=rim.left;x<rim.right;x++){
+                int pos=y*w+x;
+                if(alpha!=null && Color.alpha(alpha[pos])>8){clear=false;break;}
+                if(x>=box.left-1 && x<=box.right && y>=box.top-1 && y<=box.bottom)continue;
+                if(distance(ambient,rgb[pos])>25){clear=false;break;}
+            }
+            if(!clear)continue;
+            if(++candidates>5)return null;
+            for(int k=0;k<end;k++){
+                int pos=queue[k];
+                for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++)ink[pos+dy*w+dx]=Color.WHITE;
+            }
+        }
+        if(candidates==0)return null;
+        return Bitmap.createBitmap(ink,w,h,Bitmap.Config.ARGB_8888);
+    }
+
+    private static int distance(int a,int b){
+        return Math.max(Math.abs(Color.red(a)-Color.red(b)),
+                Math.max(Math.abs(Color.green(a)-Color.green(b)),Math.abs(Color.blue(a)-Color.blue(b))));
+    }
+
+    private static int[] pixels(Bitmap source,int w,int h){
+        Bitmap scaled=Bitmap.createScaledBitmap(source,w,h,true);
+        int[] result=new int[w*h];
+        scaled.getPixels(result,0,w,0,0,w,h);
+        if(scaled!=source)scaled.recycle();
+        return result;
+    }
+}

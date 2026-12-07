@@ -1,0 +1,14 @@
+The venue classifier was trained using licensed Wikimedia Commons photographs listed in
+venue-study.tsv and photo-study.tsv, and soft class targets computed from Places365-ResNet18.
+The mobile app uses the resulting linear classifier on the existing TinyCLIP embedding.
+No Places365 photos or original Places365 model weights are bundled.
+
+Places365 pretrained CNN models are provided under Creative Commons Attribution.
+Bolei Zhou, Agata Lapedriza, Aditya Khosla, Aude Oliva and Antonio Torralba.
+Places: A 10 Million Image Database for Scene Recognition. IEEE TPAMI, 2017.
+https://github.com/CSAILVision/places365
+https://creativecommons.org/licenses/by/4.0/
+
+LiteRT conversion of the ResNet18 teacher by the LiteRT Community, distributed under MIT:
+https://huggingface.co/litert-community/Places365-ResNet18-LiteRT/tree/84c7567db15cf832bbeae925a0e53ddc3df9008a
+FP16 teacher SHA-256: 8eb6c7ee5ec21be435d6d11f24bd68e13199bb457ff4c01fb07bde213f289d39.
