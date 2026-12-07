@@ -162,8 +162,9 @@ function requestMedia(path,priority=1){
 }
 // One small read supplies the covers of every row a list already shows. A cover
 // lookup never blocks a list or a room: failures simply keep the illustration.
-let coverRun=0;
+let coverRun=0,coversUnavailable=false;
 async function loadCovers(ids){
+ if(coversUnavailable)return false;
  const missing=[...new Set((ids||[]).filter(id=>id&&!groupCovers.has(id)))].slice(0,120);
  if(!missing.length)return false;
  const run=++coverRun;
@@ -172,7 +173,12 @@ async function loadCovers(ids){
   if(run!==coverRun||!data||typeof data!=='object'||Array.isArray(data))return false;
   for(const id of missing)groupCovers.set(id,coverPathOf(data[id]));
   return true;
- }catch{return false;}
+ }catch(error){
+  // A deployment without the cover read keeps every group on its illustration
+  // instead of repeating the same failing request on each list load.
+  if(error?.code==='PGRST202'||error?.code==='42883'||/could not find the function/i.test(error?.message||''))coversUnavailable=true;
+  return false;
+ }
 }
 // Cover bytes stay in the same private bucket and cache as every other picture.
 async function ensureCovers(rows,ticket){
