@@ -46,8 +46,20 @@
 /* Cover picker in the create and group settings screens. */
 .cover-settings{margin:0;padding:14px;border:1px solid #c8d5cc;border-radius:14px;min-width:0}
 .cover-settings legend{padding:0 6px;font-weight:700}
-.cover-preview{position:relative;display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#edf1e7;color:#67776c;font-size:12px;line-height:1.55;text-align:center;padding:10px}
+.cover-preview{position:relative;display:grid;place-items:center;aspect-ratio:3.2/1;min-height:84px;overflow:hidden;border-radius:12px;background:#edf1e7;color:#67776c;font-size:12px;line-height:1.55;text-align:center;padding:10px}
 .cover-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* The frame the owner drags inside has the shape the group card and the room
+   banner give a cover, so what feels right here is what the group shows. */
+.cover-crop{margin-top:2px}
+.cover-crop-frame{position:relative;aspect-ratio:3.2/1;min-height:84px;overflow:hidden;border-radius:12px;background:#263e33;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.cover-crop-frame[data-dragging]{cursor:grabbing}
+.cover-crop-frame img{position:absolute;left:0;top:0;max-width:none;pointer-events:none;-webkit-user-drag:none}
+.cover-zoom{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;font-weight:700;color:var(--muted,#67776c)}
+.cover-zoom input[type=range]{flex:1;min-width:0;border:0;padding:0;background:transparent;accent-color:var(--green,#38574b)}
+.cover-crop-actions{display:flex;gap:8px;margin-top:10px}
+.cover-crop-actions button{flex:1;min-width:0;min-height:42px;padding:8px 10px;font-size:13px;white-space:nowrap}
+.cover-crop-actions [data-cover-apply]{border-color:var(--green,#38574b);background:var(--green,#38574b);color:#fff}
+.cover-settings[data-busy] .cover-crop-actions button{opacity:.6}
 .cover-settings .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .cover-pick{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 14px;border:1px dashed #a5b49e;border-radius:12px;background:var(--room-paper,#fffef9);font-size:13px;font-weight:600;cursor:pointer}
 .cover-pick:focus-within{outline:3px solid #d49a43;outline-offset:3px}

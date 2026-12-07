@@ -754,18 +754,24 @@ function joinWithPassword(title,join){
  bindPasswordForm(d.querySelector('form'),password=>join(password,d));
  d.querySelector('input').focus();
 }
+const COVER_RATIO=3.2,COVER_WIDTH=1280,COVER_HEIGHT=400;
 function coverField(room){
  const has=!!roomCover(room);
- return `<fieldset class="cover-settings" data-cover-editor><legend>대표사진</legend><div class="cover-preview" data-cover-preview><span>아직 넣지 않았어요. 지금은 어울리는 그림이 자동으로 올라가요.</span></div><div class="actions"><label class="cover-pick">＋ 대표사진 고르기<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" data-cover-input></label><button type="button" data-cover-clear ${has?'':'hidden'}>대표사진 빼기</button></div><p class="hint" data-cover-status role="status">${has?'지금은 그룹 대표사진을 쓰고 있어요.':'넣지 않으면 어울리는 그림이 자동으로 올라가요.'}</p><p class="error" role="alert" data-cover-error></p></fieldset>`;
+ return `<fieldset class="cover-settings" data-cover-editor><legend>대표사진</legend><div class="cover-preview" data-cover-preview><span>아직 넣지 않았어요. 지금은 어울리는 그림이 자동으로 올라가요.</span></div><div class="cover-crop" data-cover-crop hidden><div class="cover-crop-frame" data-cover-frame role="img" tabindex="0" aria-label="대표사진에서 보여 줄 위치"><img alt="" draggable="false" data-cover-crop-image></div><label class="cover-zoom">확대<input type="range" min="100" max="300" step="1" value="100" data-cover-zoom aria-label="대표사진 확대"></label><p class="hint">사진을 끌어서 보여 줄 곳을 맞추고, 확대를 조절해 보세요. 그룹 카드와 그룹 방 위쪽에 이 가로 모양 그대로 보여요.</p><div class="cover-crop-actions"><button type="button" data-cover-cancel>취소</button><button type="button" class="primary" data-cover-apply>이 위치로 올리기</button></div></div><div class="actions" data-cover-actions><label class="cover-pick">＋ 대표사진 고르기<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" data-cover-input></label><button type="button" data-cover-clear ${has?'':'hidden'}>대표사진 빼기</button></div><p class="hint" data-cover-status role="status">${has?'지금은 그룹 대표사진을 쓰고 있어요.':'넣지 않으면 어울리는 그림이 자동으로 올라가요.'}</p><p class="error" role="alert" data-cover-error></p></fieldset>`;
 }
 // One editor for both screens: the create dialog holds the chosen file until the
-// group exists, the owner's settings screen saves it right away.
+// group exists, the owner's settings screen saves it right away. A picked photo
+// first opens a framed crop so the owner chooses which part the card shows.
 function installCoverField(d,{room,save}={}){
  const box=d.querySelector('[data-cover-editor]');
- if(!box)return {file:()=>null,busy:()=>false};
+ if(!box)return {file:()=>null,busy:()=>false,apply:async()=>null,stop(){}};
  const input=box.querySelector('[data-cover-input]'),preview=box.querySelector('[data-cover-preview]'),
-  clear=box.querySelector('[data-cover-clear]'),note=box.querySelector('[data-cover-status]'),error=box.querySelector('[data-cover-error]');
- let picked=null,url=null,busy=false;
+  actions=box.querySelector('[data-cover-actions]'),cropBox=box.querySelector('[data-cover-crop]'),
+  frame=box.querySelector('[data-cover-frame]'),cropImage=box.querySelector('[data-cover-crop-image]'),
+  zoom=box.querySelector('[data-cover-zoom]'),applyButton=box.querySelector('[data-cover-apply]'),
+  cancelButton=box.querySelector('[data-cover-cancel]'),clear=box.querySelector('[data-cover-clear]'),
+  note=box.querySelector('[data-cover-status]'),error=box.querySelector('[data-cover-error]');
+ let picked=null,url=null,busy=false,crop=null,drag=null;
  const paint=src=>{
   preview.replaceChildren();
   if(src){const img=document.createElement('img');img.alt='대표사진 미리보기';img.decoding='async';img.src=src;preview.append(img);}
@@ -773,6 +779,7 @@ function installCoverField(d,{room,save}={}){
   clear.hidden=!src;
  };
  const showSaved=async()=>{
+  if(crop)return;
   const path=roomCover(room);
   if(path){try{return paint(await requestMedia(path,0));}catch{ /* keep the plain preview */ }}
   paint(picked?url:null);
@@ -787,25 +794,148 @@ function installCoverField(d,{room,save}={}){
   }catch(err){error.textContent=failure(err);await showSaved();}
   finally{busy=false;delete box.dataset.busy;}
  }
+ // The frame on screen has the same shape as the card and the room banner, and
+ // the crop keeps that shape in the uploaded file, so the tap that felt right
+ // is the one the group actually shows on every phone.
+ const frameSize=()=>{
+  const rect=frame.getBoundingClientRect?.()||{},width=rect.width||frame.clientWidth||320;
+  return {width,height:rect.height||frame.clientHeight||Math.round(width/COVER_RATIO)};
+ };
+ const place=()=>{cropImage.style.width=crop.width+'px';cropImage.style.height=crop.height+'px';cropImage.style.left=crop.x+'px';cropImage.style.top=crop.y+'px';};
+ const scale=()=>{
+  crop.frame=frameSize();
+  const factor=Math.max(1,Math.min(3,Number(zoom.value)/100||1));
+  crop.fit=Math.max(crop.frame.width/crop.source.width,crop.frame.height/crop.source.height);
+  crop.width=crop.source.width*crop.fit*factor;
+  crop.height=crop.source.height*crop.fit*factor;
+ };
+ const clamp=()=>{
+  crop.x=Math.min(0,Math.max(crop.frame.width-crop.width,crop.x));
+  crop.y=Math.min(0,Math.max(crop.frame.height-crop.height,crop.y));
+ };
+ function closeCrop(){
+  if(!crop)return;
+  if(crop.url)URL.revokeObjectURL(crop.url);
+  crop.source?.close?.();
+  crop=null;drag=null;
+  cropImage.removeAttribute('src');cropImage.style.width=cropImage.style.height=cropImage.style.left=cropImage.style.top='';
+  cropBox.hidden=true;preview.hidden=false;actions.hidden=false;delete frame.dataset.dragging;
+ }
+ async function useFile(file){
+  if(url)URL.revokeObjectURL(url);
+  picked=file;url=URL.createObjectURL(file);paint(url);
+  note.textContent=save?'대표사진을 저장하고 있어요…':'그룹을 만들면 이 사진이 대표사진으로 올라가요.';
+  if(save)await commit();
+ }
+ async function openCrop(file){
+  closeCrop();error.textContent='';
+  const next=URL.createObjectURL(file),source=await coverSource(file,next);
+  if(!source||!source.width||!source.height){URL.revokeObjectURL(next);await useFile(file);return;}
+  crop={file,url:next,source,frame:{width:0,height:0},fit:1,width:0,height:0,x:0,y:0};
+  cropImage.src=crop.url;zoom.value='100';
+  preview.hidden=true;actions.hidden=true;cropBox.hidden=false;note.textContent='보여 줄 위치를 맞춘 뒤 ‘이 위치로 올리기’를 눌러 주세요.';
+  scale();
+  crop.x=(crop.frame.width-crop.width)/2;crop.y=(crop.frame.height-crop.height)/2;
+  clamp();place();frame.scrollIntoView?.({block:'nearest'});
+ }
+ async function cut(state){
+  const canvas=document.createElement('canvas');
+  canvas.width=COVER_WIDTH;canvas.height=COVER_HEIGHT;
+  const context=canvas.getContext('2d');
+  if(!context)return null;
+  const ratioX=state.source.width/state.width,ratioY=state.source.height/state.height;
+  const width=state.frame.width*ratioX,height=state.frame.height*ratioY;
+  context.drawImage(state.source,-state.x*ratioX,-state.y*ratioY,width,height,0,0,COVER_WIDTH,COVER_HEIGHT);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.86));
+  canvas.width=canvas.height=0;
+  if(!blob||!blob.size)return null;
+  return typeof File==='function'?new File([blob],'대표사진.webp',{type:'image/webp'}):blob;
+ }
+ // Also runs when the create form is submitted with the frame still open, so
+ // the framing the owner sees is the one that gets saved.
+ async function apply(){
+  if(!crop)return picked;
+  const state=crop;let file=null;
+  applyButton.disabled=true;
+  try{file=await cut(state);}catch{file=null;}
+  finally{applyButton.disabled=false;}
+  const chosen=file||state.file;
+  closeCrop();
+  await useFile(chosen);
+  return picked;
+ }
+ applyButton.onclick=()=>{if(!busy)void apply();};
+ cancelButton.onclick=()=>{
+  if(busy)return;
+  closeCrop();error.textContent='';
+  note.textContent=roomCover(room)?'지금은 그룹 대표사진을 쓰고 있어요.':(picked?'그룹을 만들면 이 사진이 대표사진으로 올라가요.':'넣지 않으면 어울리는 그림이 자동으로 올라가요.');
+  void showSaved();
+ };
+ zoom.oninput=()=>{
+  if(!crop)return;
+  const aroundX=(crop.frame.width/2-crop.x)/(crop.width||1),aroundY=(crop.frame.height/2-crop.y)/(crop.height||1);
+  scale();
+  crop.x=crop.frame.width/2-aroundX*crop.width;crop.y=crop.frame.height/2-aroundY*crop.height;
+  clamp();place();
+ };
+ frame.addEventListener('pointerdown',event=>{
+  if(!crop||busy)return;
+  drag={id:event.pointerId,left:event.clientX,top:event.clientY,x:crop.x,y:crop.y};
+  frame.dataset.dragging='1';
+  try{frame.setPointerCapture(event.pointerId);}catch{ /* no capture support */ }
+  event.preventDefault();
+ });
+ frame.addEventListener('pointermove',event=>{
+  if(!crop||!drag||drag.id!==event.pointerId)return;
+  crop.x=drag.x+event.clientX-drag.left;crop.y=drag.y+event.clientY-drag.top;
+  clamp();place();event.preventDefault();
+ });
+ const release=event=>{
+  if(!drag||(event&&drag.id!==event.pointerId))return;
+  drag=null;delete frame.dataset.dragging;
+ };
+ frame.addEventListener('pointerup',release);
+ frame.addEventListener('pointercancel',release);
+ frame.addEventListener('keydown',event=>{
+  const step=event.shiftKey?30:10,moves={ArrowLeft:[step,0],ArrowRight:[-step,0],ArrowUp:[0,step],ArrowDown:[0,-step]};
+  const move=moves[event.key];
+  if(!crop||!move)return;
+  crop.x+=move[0];crop.y+=move[1];clamp();place();event.preventDefault();
+ });
  void showSaved();
  input.onchange=async event=>{
   const file=event.target.files?.[0];event.target.value='';
   if(!file||busy)return;error.textContent='';
   if(!COVER_PICK.test(file.type)||!file.size||file.size>12*1024*1024){error.textContent='JPG·PNG·WEBP·AVIF 사진을 12MB 이내로 골라 주세요.';return;}
-  if(url)URL.revokeObjectURL(url);
-  picked=file;url=URL.createObjectURL(file);paint(url);
-  note.textContent=save?'대표사진을 저장하고 있어요…':'그룹을 만들면 이 사진이 대표사진으로 올라가요.';
-  if(save)await commit();
+  await openCrop(file);
  };
  clear.onclick=async()=>{
   if(busy)return;
+  closeCrop();
   if(url){URL.revokeObjectURL(url);url=null;}
   picked=null;error.textContent='';
   paint(null);note.textContent='넣지 않으면 어울리는 그림이 자동으로 올라가요.';
   if(save)await commit();
  };
- const stop=()=>{if(url){URL.revokeObjectURL(url);url=null;}};
- return {file:()=>picked,busy:()=>busy,stop};
+ const stop=()=>{closeCrop();if(url){URL.revokeObjectURL(url);url=null;}};
+ return {file:()=>picked,busy:()=>busy,apply,stop};
+}
+// Size is read once so the drag maths and the canvas cut use the same pixels.
+// Browsers without either route fall back to using the photo as it is.
+async function coverSource(file,url){
+ try{
+  if(typeof createImageBitmap==='function'){
+   const bitmap=await createImageBitmap(file);
+   if(bitmap?.width&&bitmap?.height)return bitmap;
+   bitmap?.close?.();
+  }
+ }catch{ /* try the image element below */ }
+ try{
+  const image=new Image();
+  image.src=url;
+  if(image.decode)await image.decode();
+  return {width:image.naturalWidth,height:image.naturalHeight};
+ }catch{return null;}
 }
 // Covers are downscaled once on the phone and uploaded as their own object so a
 // large camera photo never travels or renders at full size.
@@ -849,8 +979,9 @@ function createRoom(){
   if(btn.disabled)return;btn.disabled=true;
   let coverFailed=false;
   try{
+   // A photo still open in the crop frame is cut here, before the group exists.
+   const picked=await cover.apply();
    const created=await api('create_room',{...Object.fromEntries(new FormData(form)),id:requestId});
-   const picked=cover.file();
    if(picked&&created?.id){
     let path=null;
     try{
