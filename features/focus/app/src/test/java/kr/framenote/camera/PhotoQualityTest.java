@@ -5,6 +5,36 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class PhotoQualityTest {
+    @Test public void mutedDaylightSeparatesColoursAndRecoversTheSameSavedRecipe() throws java.io.IOException {
+        int[] chart = new int[256];
+        for (int i=0;i<chart.length;i++) {
+            int v=60+i/2;
+            chart[i]=i%2==0 ? 0xff000000 | v<<16 | (v+22)<<8 | v+44
+                    : 0xff000000 | v<<16 | (v+44)<<8 | v+10;
+        }
+        AutoToneCurve curve = new AutoToneCurve(chart, false);
+        int blue=0xff788ea4, green=0xff78a482;
+        assertTrue(curve.changes);
+        assertTrue((curve.apply(blue)&255)-((curve.apply(blue)>>16)&255)>=49);
+        assertTrue(((curve.apply(green)>>8)&255)-((curve.apply(green)>>16)&255)>=49);
+        for(int value:new int[]{0xff976f57,0xff694833,0xffd2ac91,0xff888888,0xff7af928,
+                0xff001832,0xffc6e5ff,0xffffffff}){
+            int result=curve.apply(value);
+            // The existing highlight shoulder may change brightness, but not the colour.
+            int delta=(result&255)-(value&255);
+            assertEquals(delta,((result>>8)&255)-((value>>8)&255));
+            assertEquals(delta,((result>>16)&255)-((value>>16)&255));
+        }
+
+        java.io.ByteArrayOutputStream data=new java.io.ByteArrayOutputStream();
+        curve.write(new java.io.DataOutputStream(data),1f);
+        AutoToneCurve recovered=new AutoToneCurve(new java.io.DataInputStream(
+                new java.io.ByteArrayInputStream(data.toByteArray())));
+        int[] strip=chart.clone();
+        assertTrue(recovered.applyStrip(strip,strip.length));
+        for(int i=0;i<chart.length;i++)assertEquals(curve.apply(chart[i]),strip[i]);
+    }
+
     @Test public void liftingShadowsKeepsNearSaturatedColorsDistinct() {
         int[] sample = new int[100];
         Arrays.fill(sample, 0, 65, 0xff404040);
