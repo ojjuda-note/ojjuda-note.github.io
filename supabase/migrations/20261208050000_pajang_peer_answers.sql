@@ -56,15 +56,18 @@ begin
   with rows as (
     select a.day,a.slot,'question'::text as kind,a.question_prompt as question,
       '{}'::text[] as choices,null::integer as choice,''::text as reason,
-      coalesce(a.body,'') as body,a.at
+      coalesce(a.body,'') as body,a.at as written_at
     from pajang_private.visible_answers a
     where a.person=p_peer and a.question_prompt is not null
       and a.day between floor_day and today
       and pajang_private.answer_is_visible(a.day,a.slot,a.archived,today,active.slot,
         a.publication_window_days,a.at)
     union all
+    -- An answer keeps milliseconds; a choice keeps when it was made. Both are
+    -- read as milliseconds so one list can hold either row.
     select v.day,v.slot,'balance'::text,coalesce(c.prompt,''),
-      coalesce(c.choices,'{}'::text[]),v.choice,coalesce(v.reason,''),'',v.at
+      coalesce(c.choices,'{}'::text[]),v.choice,coalesce(v.reason,''),'',
+      floor(extract(epoch from v.at)*1000)::bigint
     from pajang_private.balance_votes v
     left join pajang_private.balance_catalog c on c.question_index=v.question_index
     where v.member=p_peer and not v.skipped
@@ -74,7 +77,7 @@ begin
     select r.day,r.slot,r.kind,
       jsonb_build_object('day',r.day,'slot',r.slot,'kind',r.kind,
         'question',r.question,'choices',to_jsonb(r.choices),'choice',r.choice,
-        'reason',r.reason,'body',r.body,'at',floor(extract(epoch from r.at)*1000)::bigint) as item
+        'reason',r.reason,'body',r.body,'at',r.written_at) as item
     from rows r
     order by r.day desc,r.slot desc,r.kind
     limit p_limit offset p_offset
