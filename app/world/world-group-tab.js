@@ -3,11 +3,11 @@
   'use strict';
   const styles = [
     '/shared/viewport/mobile-viewport.css?v=20261106-source-folders1',
-    '/groups/style.css?v=20261123-search-submit1',
+    '/groups/style.css?v=20261208-groupclean1',
     '/groups/composer.css?v=20261129-group-photos1',
-    '/features/groups/appearance.css?v=20261208-group-cover1',
+    '/features/groups/appearance.css?v=20261208-groupclean1',
     '/shared/share/page-share.css?v=20261123-park-share1',
-    '/groups/navigation.css?v=20261204-agit-design1'
+    '/groups/navigation.css?v=20261208-groupclean1'
   ];
   let host, owner, board, loading;
   const active = () => !!host && !host.hidden;
@@ -38,7 +38,7 @@
         import('/groups/activities.js?v=20261126-theme1'),
         import('/groups/composer.js?v=20261126-theme1'),
         import('/shared/art/cozy-scenes.js?v=20261118-cozy100-1'),
-        import('/groups/app.js?v=20261208-group-cover1')
+        import('/groups/app.js?v=20261208-groupclean1')
       ]);
       if (host === element) board = window.OjjudaGroups.mount(root,{onlyMine:element.hasAttribute('data-open-mine'), entry});
     } catch {

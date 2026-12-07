@@ -62,11 +62,6 @@
  .room-context .room-sep,.room-context .room-count{flex-shrink:0;white-space:nowrap}
  .room-context .actions{width:auto;flex:0 0 auto;justify-content:flex-end;gap:5px}
  .room-context .actions button{flex:0 0 auto;min-height:36px;padding:7px 9px;font-size:12px}
- .room-context+.toolbar{padding:10px;gap:7px;border-radius:16px}
- .room-context+.toolbar .view button,.room-context+.toolbar [data-action="refresh"]{min-height:36px;padding:7px 11px;font-size:13px}
- .room-context+.toolbar input[type="search"]{min-height:40px;padding:10px 12px;font-size:16px}
- .room-context~.filter-row{gap:6px;margin:11px 0 16px}
- .room-context~.filter-row .filter{min-height:34px;padding:6px 11px;font-size:12px}
 }
 
 /* Separate page sharing from member invitations without crowding mobile actions. */
@@ -389,7 +384,6 @@
 }
 .toolbar .group-search-form .group-search-button:hover{background:#deebdc}
 .group-search-form .group-search-button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.room-context+.toolbar .group-search-form input[type=search]{min-height:52px;padding:12px 63px 12px 14px}
 @media(max-width:600px){.toolbar .group-search-form{flex:1 1 100%;width:100%;min-width:0;order:2}}
 
 /* Group directory sorting */
