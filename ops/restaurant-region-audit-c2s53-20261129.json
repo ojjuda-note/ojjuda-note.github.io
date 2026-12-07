@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "baseAuditPath": "ops/restaurant-region-audit.json",
+  "baseAuditBlob": "845ca94029501aa8ad19df4921ee6b3663f9b0e3",
+  "archivePath": "ops/restaurant-region-audit-archive-through-c2s42.json",
+  "archiveBlob": "20089f20fd9d0269519f04a17d7bdf451c0f6ed6",
+  "cycle": 2,
+  "slot": 53,
+  "checkedAtKST": "2026-12-08",
+  "status": "integrated_on_pr_pending_required_ci_and_live_verification",
+  "baseMain": "d293e7100816a869acd6087a564d82674803b01a",
+  "lastMergedCycle": 2,
+  "lastMergedSlot": 52,
+  "lastMergedPR": 1430,
+  "lastMergedCommit": "d6e25809a9073ca355ddc07f4ef33449bf8bcd8f",
+  "lastPagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/46094188216",
+  "lastPagesStatus": "success",
+  "lastLivePageVerified": false,
+  "priorCheonanDataVerifiedInMain": [
+    "broadcast-chungnam-c2s52-cheonan-gc-bread",
+    "broadcast-chungnam-c2s52-cheonan-hakhwa-hodugwaja",
+    "local-chungnam-slot25-cheonan-meokgeori-sundae"
+  ],
+  "sourceUrls": [
+    "https://www.gunsan.go.kr/tour/m2554"
+  ],
+  "scope": "군산시 2026년 모범음식점 명단 52·53번의 지정 근거, 상호 및 주소 재확인. 본 목록 3,119건과 app.js에서 불러오는 61개 공식 sidecar의 식당 배열에서 후보 ID·상호·주소 문자열 대조. 전북 관련 미병합 #749, #750, #751 및 광주 #1501의 변경도 대조. 군산 전체 또는 전북 전수조사 아님.",
+  "candidateDataPath": "games/certified-restaurants/official-jeonbuk-slot53.json",
+  "candidateIds": [
+    "local-jeonbuk-c2s53-gunsan-anago",
+    "local-jeonbuk-c2s53-gunsan-ire-sikdang"
+  ],
+  "candidateCount": 2,
+  "additions": 0,
+  "modifications": 0,
+  "pendingAdditions": 2,
+  "pagesPublishedAdditions": 0,
+  "pagesPublishedModifications": 0,
+  "locationCoordinatesAdded": 0,
+  "livePageVerified": false,
+  "coverageBefore": {
+    "uniqueRestaurants": 3800,
+    "jeonbuk": 223
+  },
+  "projectedCoverageIfIntegrated": {
+    "uniqueRestaurants": 3802,
+    "jeonbuk": 225,
+    "coordinatesMissing": 2665
+  },
+  "deploymentVerified": false,
+  "blockers": [
+    "필수 CI 및 정상 병합, Pages 성공·단독/임베드 실화면 확인 대기."
+  ],
+  "carryOver": [
+    {
+      "slot": 54,
+      "region": "광주",
+      "pr": 1501,
+      "status": "open_conflict_regression_failure"
+    },
+    {
+      "slot": 55,
+      "region": "경북"
+    }
+  ],
+  "nextSlot": 53,
+  "nextRegion": "전북특별자치도 군산시",
+  "note": "후보 2곳의 로더·출처 집계·인증맛집 캐시/버전을 기존 PR #1638에서 연결. 운영 배포가 확인될 때까지 신규 배포 0, 마지막 병합 2/52 유지.",
+  "runReviews": [
+    {
+      "checkedAtKST": "2026-12-06",
+      "cycle": 2,
+      "slot": 53,
+      "main": "223d4b4fcee40f2b7d06f6deea19538bea704714",
+      "source": "https://www.gunsan.go.kr/tour/m2554",
+      "reviewed": [
+        "군산아나고 · 강변로 1, 2동(금암동)",
+        "이레식당 · 성산면 철새로 31"
+      ],
+      "duplicateReview": "운영 로더가 읽는 본 목록 및 추가 자료 61개의 restaurants 배열에서 상호·후보 ID·대상 도로명/건물 표기를 대조했다. 같은 두 업소는 발견되지 않았다.",
+      "deployedAdditions": 0,
+      "deployedCorrections": 0,
+      "pending": 2,
+      "lastMergedSlot": 52,
+      "lastMergedPR": 1430,
+      "next": "전북 군산 2/53",
+      "publication": "기존 #1638 초안은 병합 불가 상태다. 맛집 지도 검사는 성공했지만 전체 회귀 검사 46189564577은 실패했다. 광주 #1501도 보류 중이다.",
+      "mapCheck": "후보의 위경도와 현재 영업 상태는 미확인."
+    },
+    {
+      "checkedAtKST": "2026-12-07",
+      "cycle": 2,
+      "slot": 53,
+      "main": "e661b03e94795d0fcf92173a2720d4543904865e",
+      "mainPagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/47695199953",
+      "mainPagesStatus": "success",
+      "source": "https://www.gunsan.go.kr/tour/m2554",
+      "reviewed": [
+        "군산아나고 · 강변로 1, 2동(금암동)",
+        "이레식당 · 성산면 철새로 31"
+      ],
+      "duplicateReview": "최신 main 원본 3119행 및 전북 slot30 15행에서 상호/ID/도로명 주소 재대조 결과 일치 없음. 12/06 전체 sidecar 대조 기록은 보존하되 오늘 61개 전체 독립 재대조는 하지 못함. 충남 slot52 및 slot25에서 천안 기존 3개 ID 보존 확인.",
+      "lastMergedSlot": 52,
+      "lastMergedPR": 1430,
+      "lastMergedPagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/46094188216",
+      "lastLivePageVerified": false,
+      "additions": 0,
+      "modifications": 0,
+      "pendingAdditions": 2,
+      "publication": "기존 #1638 draft, 최신 main과 324커밋 차이 및 HEAD d80524bf…에 PR workflow/status 없음. mergeable 조회값이 일치하지 않음(false/true); 필수 검사 충족 확인 불가. #1501 mergeable=false, 회귀 검사 45075967658 실패. main Pages 성공은 후보 배포 의미 아님.",
+      "livePageReview": "단독 URL 웹 조회 불가, 임베드 아지트 준비 화면만 확인. 식당 목록과 검색 실화면 검증 미완료.",
+      "blockers": [
+        "DT 오프라인, 실행 환경 GitHub DNS 실패",
+        "출처 대형 파일 안전한 직접 수정 및 로더/집계/캐시 통합 미완료",
+        "별도 자동검사·수동 워크플로 트리거 미실행"
+      ],
+      "nextSlot": 53,
+      "nextRegion": "전북특별자치도 군산시",
+      "deploymentVerified": false,
+      "gwangjuPending": 1
+    },
+    {
+      "checkedAtKST": "2026-12-08",
+      "cycle": 2,
+      "slot": 53,
+      "main": "d293e7100816a869acd6087a564d82674803b01a",
+      "mainPagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/47914860798",
+      "mainPagesStatus": "success",
+      "source": "https://www.gunsan.go.kr/tour/m2554",
+      "reviewed": [
+        "군산아나고 · 강변로 1, 2동(금암동)",
+        "이레식당 · 성산면 철새로 31"
+      ],
+      "duplicateReview": "공식 52·53번과 기존 후보 파일의 상호·주소·ID 및 지정 이력 대조. 기존 12/06~07 대조 기록 보존. 오늘 전체 sidecar 독립 재대조 미완료.",
+      "lastMergedSlot": 52,
+      "lastMergedPR": 1430,
+      "lastMergedPagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/46094188216",
+      "lastLivePageVerified": false,
+      "mainAuditActiveSlot": 51,
+      "additions": 0,
+      "modifications": 0,
+      "pendingAdditions": 2,
+      "gwangjuPending": 1,
+      "publication": "기존 #1638 작업을 최신 main 트리 기준으로 재정렬 준비. 기존 HEAD에는 PR workflow 및 상태 없음. 광주 #1501 공통 회귀 실패. 최신 main Pages 성공은 군산 배포 의미 아님.",
+      "livePageReview": "단독 URL 조회 실패, 임베드 초기 준비 화면만 확인.",
+      "blockers": [
+        "원격 DT 오프라인, 실행 환경 GitHub DNS 실패",
+        "출처·집계·로더·캐시 통합 및 실화면 검증 미완료",
+        "수동 워크플로 트리거·추가 자동검사 미실행"
+      ],
+      "nextSlot": 53,
+      "nextRegion": "전북특별자치도 군산시",
+      "deploymentVerified": false
+    },
+    {
+      "checkedAtKST": "2026-12-08",
+      "cycle": 2,
+      "slot": 53,
+      "main": "d293e7100816a869acd6087a564d82674803b01a",
+      "source": "https://www.gunsan.go.kr/tour/m2554",
+      "reviewed": [
+        {
+          "id": "local-jeonbuk-c2s53-gunsan-anago",
+          "name": "군산아나고",
+          "address": "전북특별자치도 군산시 강변로 1, 2동(금암동)"
+        },
+        {
+          "id": "local-jeonbuk-c2s53-gunsan-ire-sikdang",
+          "name": "이레식당",
+          "address": "전북특별자치도 군산시 성산면 철새로 31"
+        }
+      ],
+      "publication": "기존 #1638 앱 로더·출처 집계·전용 캐시/게임 버전 1.13.22 통합, 필수 CI·병합·Pages·실화면 미확인.",
+      "projectedCoverage": {
+        "uniqueRestaurants": 3802,
+        "providerCounts": {
+          "michelin": 237,
+          "blue-ribbon": 531,
+          "local-guide": 3040,
+          "post-office": 240
+        },
+        "coordinatesAvailable": 1137,
+        "coordinatesMissing": 2665,
+        "regionalCounts": {
+          "서울": 368,
+          "부산": 387,
+          "충북": 274,
+          "충남": 140,
+          "울산": 42,
+          "경남": 364,
+          "강원": 138,
+          "전북": 225,
+          "경기": 458,
+          "인천": 344,
+          "제주": 122,
+          "대구": 145,
+          "전남": 252,
+          "세종": 100,
+          "대전": 123,
+          "경북": 233,
+          "광주": 87
+        },
+        "categoryCounts": {
+          "한식": 2361,
+          "중식": 159,
+          "일식": 159,
+          "기타": 570,
+          "양식": 234,
+          "분식": 48,
+          "디저트": 271
+        },
+        "broadcastRestaurants": 37,
+        "broadcastOnlyRestaurants": 31
+      },
+      "additions": 0,
+      "modifications": 0,
+      "pendingAdditions": 2,
+      "gwangjuPending": 1,
+      "deploymentVerified": false,
+      "nextSlot": 53,
+      "nextRegion": "전북특별자치도 군산시"
+    }
+  ]
+}
