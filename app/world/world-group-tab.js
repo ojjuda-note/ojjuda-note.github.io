@@ -5,7 +5,7 @@
     '/shared/viewport/mobile-viewport.css?v=20261106-source-folders1',
     '/groups/style.css?v=20261123-search-submit1',
     '/groups/composer.css?v=20261129-group-photos1',
-    '/features/groups/appearance.css?v=20261204-group-search1',
+    '/features/groups/appearance.css?v=20261208-group-back1',
     '/shared/share/page-share.css?v=20261123-park-share1',
     '/groups/navigation.css?v=20261204-agit-design1'
   ];
@@ -38,7 +38,7 @@
         import('/groups/activities.js?v=20261126-theme1'),
         import('/groups/composer.js?v=20261126-theme1'),
         import('/shared/art/cozy-scenes.js?v=20261118-cozy100-1'),
-        import('/groups/app.js?v=20261205-adult-year1')
+        import('/groups/app.js?v=20261208-group-back1')
       ]);
       if (host === element) board = window.OjjudaGroups.mount(root,{onlyMine:element.hasAttribute('data-open-mine'), entry});
     } catch {
@@ -94,6 +94,8 @@
       await loading;
       if (element === host && active()) await board?.openRoom(id);
     },
+    // Tapping the current group menu again leaves an opened room for the list.
+    returnHome() { return active() && board?.returnHome?.() === true; },
     back() { return active() && board?.back() === true; }
   });
 })();

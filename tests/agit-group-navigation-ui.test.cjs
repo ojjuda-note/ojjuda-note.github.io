@@ -203,6 +203,22 @@ for (const store of [false,true]) test('group switches in the same document by s
     await page.locator('.bottomnav [data-tab=group]').tap();
     await groups.locator('.group-room-hero').waitFor();
     assert.equal(new URL(page.url()).hash,'#room='+group.id);
+    // The group menu is already selected: tapping it again leaves the room.
+    await page.locator('.bottomnav [data-tab=group]').tap();
+    await groups.locator('.group-directory-hero').waitFor();
+    assert.equal(new URL(page.url()).hash,'');
+    // A room opened from the list keeps its way back after another tab visit.
+    await groups.locator('[data-room]').first().tap();
+    await groups.locator('.group-room-hero').waitFor();
+    assert.equal(new URL(page.url()).hash,'#room='+group.id);
+    await page.locator('.bottomnav [data-tab=hub]').tap();
+    await page.locator('.bottomnav [data-tab=group]').tap();
+    await groups.locator('.group-room-hero').waitFor();
+    assert.equal(new URL(page.url()).hash,'#room='+group.id);
+    await groups.getByRole('button',{name:'그룹 목록으로'}).tap();
+    await groups.locator('.group-directory-hero').waitFor();
+    assert.equal(new URL(page.url()).hash,'','the list button never drops to the tab visited between');
+    assert.equal(new URL(page.url()).searchParams.get('tab'),'group');
     await page.goto(origin+'/groups/#invite='+group.id);
     await groups.getByRole('dialog',{name:'그룹 초대'}).waitFor();
     assert.equal(new URL(page.url()).pathname,'/world.html');

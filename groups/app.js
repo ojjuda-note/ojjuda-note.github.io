@@ -189,7 +189,7 @@ function gate(message=sharedCode()?'로그인 후 초대를 수락해 주세요.
  $('#app').innerHTML=`<section class="hero"><div><h1>그룹</h1></div></section><div class="empty"><strong>${esc(message)}</strong><a href="/?${esc(params.toString())}" class="back">로그인 · 가입 →</a></div>`;
 }
 // Dialogs own a real history entry; Back dismisses them before changing rooms.
-let dialogSequence=0, pendingDialogDismiss=null, returningToDirectory=false;
+let dialogSequence=0, pendingDialogDismiss=null, returningToDirectory=false, directoryReturnTimer=null;
 let groupHistoryIndex=Number(history.state?.ojjudaGroupIndex)||0,groupHistoryMaximum=groupHistoryIndex;
 function directoryPath(){return integrated?location.pathname+location.search:location.pathname;}
 function pushGroupState(state,href){groupHistoryMaximum=++groupHistoryIndex;history.pushState({...state,ojjudaGroupIndex:groupHistoryIndex},'',href);}
@@ -215,18 +215,32 @@ function dialog(title,body){
  });
  return d;
 }
+// A room is part of the group list only while this visit still owns the same
+// Agit history entry. After another tab is visited the world navigation records
+// a new entry, and stepping Back from there leaves the group for that tab.
+function directoryBehindRoom(){
+ const state=history.state,origin=state?.ojjudaGroupDirectory;
+ return !!origin && origin.room===roomId && origin.worldIndex===(state?.ojjudaWorldHistory?.index??null);
+}
 function returnToDirectory(){
  if(returningToDirectory)return;
  const state=history.state,origin=state?.ojjudaGroupDirectory;
- if(origin?.room===roomId && origin.worldIndex===(state?.ojjudaWorldHistory?.index??null)){
+ if(directoryBehindRoom()){
   // A completed editor may occupy another visit in this same room. Return to
   // the captured directory, not whichever room entry is immediately before us.
   const nav=window.navigation;
   const previous=origin.key && nav?.entries().find(entry=>entry.key===origin.key);
   const distance=origin.key ? (previous?nav.currentEntry.index-previous.index:0) : groupHistoryIndex-origin.index;
-  if(distance>0){returningToDirectory=true;history.go(-distance);return;}
+  if(distance>0){
+   returningToDirectory=true;
+   // A cancelled traversal (a cross-document Back, for one) never fires
+   // popstate; release the lock so the list button keeps working.
+   clearTimeout(directoryReturnTimer);
+   directoryReturnTimer=setTimeout(()=>{returningToDirectory=false;},1200);
+   history.go(-distance);return;
+  }
  }
- // Direct room links have no group directory behind them.
+ // Direct room links and visits that left the group have no directory behind them.
  route(null,true);
 }
 function route(id=null,replace=false){
@@ -998,7 +1012,7 @@ async function initialize(){
  finally{markReady();}
 }
 listen(window,'popstate',event=>{
- returningToDirectory=false;
+ returningToDirectory=false;clearTimeout(directoryReturnTimer);
  if(!user||!visible())return;
  const index=Number(event.state?.ojjudaGroupIndex)||0,direction=index<groupHistoryIndex?-1:1;groupHistoryIndex=index;
  if(pendingDialogDismiss){
@@ -1062,10 +1076,21 @@ return {
   if(!room||!user||room.deleting||room.age_eligible===false||room.password_confirmation_required)return false;
   void shareInvitation(room);return true;
  },
+ returnHome(){
+  if(!user||!visible()||lifetime.signal.aborted||!location.hash.startsWith('#room='))return false;
+  returnToDirectory();
+  return true;
+ },
  back(){
   if(headerNotifications?.isOpen()){headerNotifications.close();return true;}
   if(history.state?.ojjudaGroupDialog){history.back();return true;}
-  if(location.hash.startsWith('#room=')){if(groupHistoryIndex>0)history.back();else returnToDirectory();return true;}
+  if(location.hash.startsWith('#room=')){
+   // Step through history only when this room was opened from the group list of
+   // the same visit; otherwise Back would land on the tab visited in between.
+   if(directoryBehindRoom()&&groupHistoryIndex>0)returnToDirectory();
+   else route(null,true);
+   return true;
+  }
   return false;
  },
  destroy(){
