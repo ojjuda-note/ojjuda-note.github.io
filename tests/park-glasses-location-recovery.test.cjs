@@ -37,7 +37,7 @@ function scheduler(base) {
   };
 }
 
-async function setup({user='guest',steps=[locate],installed=false,recentRows=recent,nearbyRows=cards}={}) {
+async function setup({user='guest',steps=[locate],installed=false,bridge=true,recentRows=recent,nearbyRows=cards}={}) {
   const elements=new Map(), window=new EventTarget();
   const get=id=>{
     if(!elements.has(id))elements.set(id,Object.assign(new EventTarget(),{parentElement:{},textContent:'',focus(){},hidden:false}));
@@ -71,7 +71,7 @@ async function setup({user='guest',steps=[locate],installed=false,recentRows=rec
   window.OjjudaLocation={preference:async()=>({enabled:true}),authorizePosition:async()=>({}),
     readGuestPosition:nextFix,readPosition:nextFix,observe(){return ()=>{};},
     weatherGrid:()=>({nx:92,ny:131}),weatherCell:()=>({nx:92,ny:131})};
-  window.OjjudaEvenG2={readPhonePosition:nextFix};
+  window.OjjudaEvenG2=bridge?{readPhonePosition:nextFix}:undefined;
   const ctx={window,document,location:{href:'https://ojjuda.kr/park/glasses.html'},URL,URLSearchParams,Date:Clock,
     navigator:{permissions:{query:async()=>perm}},Intl,AbortController,CustomEvent,
     setInterval:()=>1,clearInterval(){},setTimeout:sched.setTimeout,clearTimeout:sched.clearTimeout,
@@ -128,6 +128,15 @@ test('denied permission still stops location for good and offers the manual butt
   assert.equal(stats.reads,1,'a denial is not retried');
   assert.ok(!calls.some(c=>c.params.p_sort==='nearby'));
   assert.equal(hud.getView().card.body,'공개 원글');
+});
+
+test('a packaged app without a working glasses bridge stops instead of retrying forever',async()=>{
+  const {get,stats,advance}=await setup({installed:true,bridge:false});
+  assert.equal(stats.reads,0);
+  assert.match(get('glass-status').textContent,/안경 연결을 확인/);
+  assert.equal(get('glass-locate').textContent,'현재 위치 확인');
+  await advance(60000);
+  assert.equal(stats.reads,0);
 });
 
 test('the glasses bridge retries a transient phone GPS failure',async()=>{

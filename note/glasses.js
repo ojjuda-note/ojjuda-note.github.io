@@ -326,6 +326,8 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
     return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
   }
   async function nativeFix() {
+    if (typeof window.OjjudaEvenG2?.readPhonePosition !== 'function')
+      throw Object.assign(Error('안경 연결을 확인한 뒤 다시 시도해 주세요.'),{code:'unsupported'});
     try {
       return await withTimeout(window.OjjudaEvenG2.readPhonePosition(), 20000);
     } catch (error) {
