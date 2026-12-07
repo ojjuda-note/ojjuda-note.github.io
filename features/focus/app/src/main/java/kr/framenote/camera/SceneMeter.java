@@ -51,6 +51,7 @@ final class SceneMeter {
 
     static Reading measure(int[] pixels,int width,int height) {
         int count=0, clipped=0, vivid=0, colorful=0, midtones=0, warm=0;
+        int[] mutedHues=new int[3];
         int[] redHistogram=new int[33], blueHistogram=new int[33];
         int[] tileVotes=new int[16]; int neutrals=0, darkNeutral=0, lightNeutral=0;
         int lightSum=0,chromaSum=0,white=0,black=0;
@@ -65,6 +66,7 @@ final class SceneMeter {
             if(high>=251 && range>=42 && low<205)clipped++;
             if(lum<45||lum>220)continue;
             midtones++; if(range>105)vivid++; if(range>26)colorful++;
+            if(range>=18 && range<=72)mutedHues[high==r?0:high==g?1:2]++;
             if(r-g>15 && r-b>30)warm++;
             if(g<55 || range>g*.15f || range>24)continue;
             int rg=Math.max(-16,Math.min(16,Math.round((r-g)*100f/g)));
@@ -86,6 +88,16 @@ final class SceneMeter {
         int n=Math.max(1,count),meanLight=Math.round(lightSum/(float)n),meanChroma=Math.round(chromaSum/(float)n);
         boolean ordinary=count>0&&meanLight>=63&&meanLight<=193&&white*20<count&&black*5<count
                 &&clipped*30<count&&midtones*2>=count;
+        if(ordinary && warm*4<midtones && vivid*50<midtones && clipped*100<count){
+            int families=0,muted=0;
+            for(int votes:mutedHues){
+                if(votes*12>midtones)families++;
+                muted+=votes;
+            }
+            // A mix of subdued colours can take a lift. One-colour walls and skin keep their hue.
+            if(families>=2 && muted*2>midtones)
+                saturation=Math.max(saturation, Math.round(7f*muted/midtones));
+        }
         return new Reading(clipped/(float)n,red,blue,saturation,0,meanLight,meanChroma,ordinary);
     }
 

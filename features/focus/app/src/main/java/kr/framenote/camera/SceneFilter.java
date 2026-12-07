@@ -5,12 +5,13 @@ import android.graphics.ColorMatrixColorFilter;
 
 /** Low-strength color choices for the existing metered preview; no additional inference. */
 enum SceneFilter {
-    PORTRAIT(CameraFilter.PEACH,.42f),
+    PORTRAIT(CameraFilter.PEACH,.52f),
     SOFT_DAY(CameraFilter.LARK,.25f),
     WARM_FOOD(CameraFilter.GOLDEN,.42f),
     FRESH_COLOR(CameraFilter.FRESH,.48f),
     CITY(CameraFilter.SKYLINE,.27f),
-    NIGHT(CameraFilter.CINEMA,.23f);
+    NIGHT(CameraFilter.CINEMA,.23f),
+    OVERCAST_CITY(CameraFilter.WARM_FILM,.76f);
 
     final CameraFilter preset;
     private final float strength;
@@ -32,8 +33,9 @@ enum SceneFilter {
 
     static SceneFilter recommend(Vision.Result r){
         Guide.Light l=r.light;
-        if(l==null||!l.samplesAvailable||l.almostBlack()||l.mean<.12f||l.mean>.8f
+        if(l==null||!l.samplesAvailable||l.almostBlack()||l.fireworkSky||l.mean<.12f||l.mean>.8f
                 ||l.clipped>.045f||l.hot>.19f||l.chroma>.33f||l.faceBlown>.08f
+                ||l.meter!=null&&l.meter.clippedColor>.035f
                 ||r.advice!=null&&r.advice.id==14)return null;
         boolean person=r.p!=null&&r.p.person||r.target!=null||r.group!=null&&!r.group.faces.isEmpty();
         if(l.venue!=null)return null;
@@ -54,7 +56,11 @@ enum SceneFilter {
         }
         if(l.subjectFrame==null)return null;
         switch(l.subjectFrame.style){
-            case CITY:return CITY;
+            case CITY:
+                if(l.meter!=null && l.meter.ordinaryLight && l.meter.meanChroma>=8
+                        && l.meter.meanChroma<=34 && l.warm<.10f && l.hot<.08f)
+                    return OVERCAST_CITY;
+                return CITY;
             case SEA:case RIVER:case CREEK:return FRESH_COLOR;
             case MOUNTAIN:case WOODS:case FIELD:return SOFT_DAY;
             default:return null;

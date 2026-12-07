@@ -11,7 +11,8 @@ final class AutoToneCurve {
         boolean changed=false, hasMix=false;
         for(int i=0;i<256;i++){
             delta[i]=input.readByte();
-            chromaMix[i]=input.readUnsignedByte();
+            // Earlier recipes only wrote desaturation (0..23). Negative values add vibrance.
+            chromaMix[i]=input.readByte();
             changed|=delta[i]!=0||chromaMix[i]!=0;
             hasMix|=chromaMix[i]!=0;
         }
@@ -56,15 +57,22 @@ final class AutoToneCurve {
         float shoulder = 7 * day * smooth(181, 219, high) * smooth(18, 45, color90)
                 * smooth(42, 78, high - mid);
         float mix = 23 * day * smooth(93, 147, color95);
+        // Muted daylight needs separation between existing colours. A flat wall, a night
+        // scene, or a photograph with an already vivid palette has little to gain.
+        float vibrance = 42 * day * smooth(15, 36, color90) * (1 - smooth(64, 110, color95))
+                * smooth(26, 68, high - low) * (1 - smooth(175, 212, mid));
+        boolean hasMix = false;
         for (int y = 0; y < delta.length; y++) {
             float darkWindow = smooth(5, 54, y) * (1 - smooth(86, 193, y));
             float contrast = -5 * smooth(9, 43, y) * (1 - smooth(65, 139, y))
                     + 3 * smooth(120, 175, y) * (1 - smooth(191, 235, y));
             float white = smooth(158, 213, y) * (1 - smooth(232, 255, y));
             delta[y] = Math.round(11 * shadows * darkWindow + haze * contrast - shoulder * white);
-            chromaMix[y] = Math.round(mix * smooth(98, 185, y));
+            float mutedBand = smooth(8, 32, y) * (1 - smooth(65, 105, y));
+            chromaMix[y] = Math.round(mix * smooth(98, 185, y) - vibrance * mutedBand);
+            hasMix |= chromaMix[y] != 0;
         }
-        hasChromaMix = chromaMix[255] != 0; // The generated mix rises monotonically with saturation.
+        hasChromaMix = hasMix;
         // A few colourful specks alone should not force a new JPEG encoding.
         int changed = 0, minimum = Math.max(1, pixels.length / 250);
         for (int pixel : pixels) {
@@ -80,9 +88,15 @@ final class AutoToneCurve {
         int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255;
         int hi = Math.max(r, Math.max(g, b)), lo = Math.min(r, Math.min(g, b));
         int mix = chromaMix[hi - lo];
+        if (mix < 0) {
+            // Fade the boost on skin and other warm subjects, and at the gamut limits.
+            int warm = Math.min(32, Math.max(0, Math.min((r-g)*2, (g-b)*4)));
+            int room = Math.min(32, Math.min(lo, 255-hi));
+            mix = mix * (32-warm) * room / 1024;
+        }
         if (mix == 0 && adjustment == 0) return rgb;
         if (mix != 0) {
-            // A small blend towards the same luminance keeps the original hue and texture.
+            // Scaling the distance from luminance preserves hue.
             r += ((y - r) * mix + 128) >> 8;
             g += ((y - g) * mix + 128) >> 8;
             b += ((y - b) * mix + 128) >> 8;
