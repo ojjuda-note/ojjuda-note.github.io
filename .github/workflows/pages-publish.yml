@@ -206,8 +206,16 @@ jobs:
           python scripts/build-pajang-character-detail.py --output "$RUNNER_TEMP/pajang-character-art/detail-20261129" --atlases "$RUNNER_TEMP/pajang-character-art"
       - name: Stage previews and density-matched Pajang sprite sheets
         run: rsync -a "$RUNNER_TEMP/pajang-character-art/" "$RUNNER_TEMP/ojjuda-public/features/pajang/assets/"
+      # Reuse only generated Park images, not HTML or the whole public site.
+      # A source image, renderer or runtime change invalidates this exact cache.
+      - name: Restore generated Park card backgrounds
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/ojjuda-park-backgrounds
+          key: park-backgrounds-v1-${{ runner.os }}-${{ runner.arch }}-py312-pillow11.3.0-${{ hashFiles('scripts/build-park-backgrounds.py', 'scripts/build-park-ink-washes.py', 'note/assets/*.jpg') }}
       - name: Build responsive Park card backgrounds
-        run: python scripts/build-park-backgrounds.py "$RUNNER_TEMP/ojjuda-public"
+        run: python scripts/build-park-backgrounds.py "$RUNNER_TEMP/ojjuda-public" --cache-dir "$RUNNER_TEMP/ojjuda-park-backgrounds"
       - name: Preserve the Play community scope in every public HTML entry
         run: node scripts/stage-play-store-scope.mjs "$RUNNER_TEMP/ojjuda-public"
       - name: Package Pages with Android domain association
