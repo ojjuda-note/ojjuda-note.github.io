@@ -55,7 +55,7 @@ function enterMain(destination = main, savedStation) {
     v3.rel='stylesheet';
     v3.dataset.pajangStationStyle='member';
     v3.onerror=()=>{v3.dataset.pajangStyleError='true';};
-    v3.href='/features/pajang/member-v3.css?v=20261202-audit-fixes1';
+    v3.href='/features/pajang/member-v3.css?v=20261207-clarity1';
     const v3Anchor=document.querySelector('link[href*="entry-design.css"]');
     if(v3Anchor)v3Anchor.after(v3);else document.head.append(v3);
     document.body.classList.add('pj3');
@@ -207,7 +207,7 @@ if (entry) {
 } else {
   enhanceGuestGate();
   // 비로그인 첫 화면: 지금 올라온 질문과 맛보기만 보여 준다. 회원 경로는 이 모듈을 받지 않는다.
-  import('./public-landing.mjs?v=20261130-pajang-v3-color1')
+  import('./public-landing.mjs?v=20261207-clarity1')
     .then(({startPublicLanding}) => startPublicLanding())
     .catch(() => {});
 }

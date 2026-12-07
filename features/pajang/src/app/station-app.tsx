@@ -81,7 +81,7 @@ function ListPerson({p,type,station,busy,onProfile,onAction}:{
   onProfile:()=>void;onAction:()=>void;
 }){
     const v=signalsWith(station,p.id);const sig=type==="received"?v.incoming:v.outgoing;
-    return <div className="listperson"><button className="person" onClick={onProfile}><CharacterPortrait id={p.avatarId} gender={p.gender}/><span><strong>{p.name}</strong><small>{introDetails(p)}</small></span></button><p>{type==="chat"?"서로의 신호가 닿았어요.":sig?.note||(v.match?"서로의 신호가 닿았어요.":type==="received"?"신호를 보내왔어요.":"상대의 신호를 기다리고 있어요.")}</p><button className="secondary small" disabled={busy||(!station.remaining&&type==="received"&&!station.purchasingEnabled)} onClick={onAction}>{v.match?"대화 열기":type==="sent"?"상태 보기":"수락하고 대화하기"}<I n="right" s={15}/></button></div>;
+    return <div className="listperson"><button className="person" onClick={onProfile}><CharacterPortrait id={p.avatarId} gender={p.gender}/><span><strong>{p.name}</strong><small>{introDetails(p)}</small></span></button><p>{type==="chat"?"서로의 신호가 닿았어요.":sig?.note||(v.match?"서로의 신호가 닿았어요.":type==="received"?"신호를 보내왔어요.":"상대의 신호를 기다리고 있어요.")}</p><button className="secondary small" data-kind={type} disabled={busy||(!station.remaining&&type==="received"&&!station.purchasingEnabled)} onClick={onAction}>{v.match?"대화 열기":type==="sent"?"상태 보기":"수락하고 대화하기"}<I n="right" s={15}/></button></div>;
   }
 
 export default function StationApp({initialStation}:{initialStation:Station}){
@@ -832,11 +832,13 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       <div className="channel-heading"><h1>주파수</h1></div>
       <div className="seg">{(["received","sent"] as const).map(key=><button key={key} aria-pressed={inbox===key} className={inbox===key?"on":""} onClick={()=>setInbox(key)}>{key==="received"?"받은 신호 "+waiting.length:"보낸 신호 "+sent.length}</button>)}</div>
       {shownSignals.length?<div className="listbox">{shownSignals.map(p=><ListPerson key={p.id} p={p} station={s} busy={busy} onProfile={()=>open({kind:"person",peer:p.id})} onAction={()=>inbox==="received"?void deliver(p.id,""):signal(p)} type={inbox==="received"?"received":"sent"}/>)}</div>:
-        <Blank icon="letter" title={inbox==="received"?"아직 받은 신호가 없어요":"아직 보낸 신호가 없어요"} body="" button="답변 둘러보기" onClick={goAnswers}/>}
-      {inbox==="received"&&waiting.length>0&&<small className="accept-note">수락할 때 신호 1개를 사용해요. 남은 신호 {available}개{!!s.paidRemaining&&` (무료 ${s.freeRemaining??0} · 구매 ${s.paidRemaining})`}</small>}
+        <Blank icon="letter" title={inbox==="received"?"아직 받은 신호가 없어요":"아직 보낸 신호가 없어요"}
+          body={inbox==="received"?"마음이 닿은 답변에 신호를 보내면 여기에 모여요.":"답변을 둘러보고 마음이 닿은 사람에게 신호를 보내 보세요."}
+          button="답변 둘러보기" onClick={goAnswers}/>}
+      {inbox==="received"&&waiting.length>0&&<small className="accept-note">수락하면 신호 1개를 써요 · 남은 {available}개{!!s.paidRemaining&&` (무료 ${s.freeRemaining??0} · 구매 ${s.paidRemaining})`}</small>}
       {error&&!modal&&<p className="error" role="alert">{error}</p>}
       <h2 className="inbox-chats">이어지는 대화</h2>
-      {matches.length?<div className="listbox">{matches.map(p=><ListPerson key={p.id} p={p} station={s} busy={busy} onProfile={()=>open({kind:"person",peer:p.id})} onAction={()=>startChat(p.id)} type="chat"/>)}</div>:<Blank icon="chat" title="아직 열린 대화가 없어요" body="서로 신호를 보내면 여기서 대화를 이어 갈 수 있어요."/>}
+      {matches.length?<div className="listbox">{matches.map(p=><ListPerson key={p.id} p={p} station={s} busy={busy} onProfile={()=>open({kind:"person",peer:p.id})} onAction={()=>startChat(p.id)} type="chat"/>)}</div>:shownSignals.length?<p className="empty-line">두 사람의 신호가 닿으면 이곳에서 대화를 이어 갈 수 있어요.</p>:null}
     </section>}
     {tab==="chat"&&active&&validThread&&<section className="innerpage" key={thread}>
       <ChatExchange key={active.id} peer={active.id} owner={me?.id||""} name={active.name} region={active.region} avatarId={active.avatarId} lastMessage={lastMsg}>
@@ -871,7 +873,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     </section>}
 
     {tab==="profile"&&<section className="station-account innerpage">
-      <div className="channel-heading account-heading"><h1 aria-label="내파장">{me&&<CharacterPortrait id={me.avatarId} gender={me.gender}/>} 내파장</h1><button type="button" className="account-settings-close" aria-label="설정 닫기" onClick={()=>goBack("today")}><I n="close"/></button></div>
+      <div className="channel-heading account-heading"><h1 aria-label="내파장">{me&&<CharacterPortrait id={me.avatarId} gender={me.gender}/>} 내파장</h1></div>
       <div className="ojjuda-settings">
           {me?<AccountSettings profileId={me.id} onOpen={kind=>open({kind})}/>:
         <Blank icon="user" title="파장에 참여해 주세요" body="오쭈다 회원 정보로 시작할 수 있어요." button="참여하기" onClick={()=>void enterMember()}/>}</div></section>}

@@ -345,3 +345,83 @@
 #answers .answer-gender[data-lit=true] span{outline:2px solid var(--ink,#34363b);outline-offset:3px}
 #answers .answer-gender:has(input:focus-visible){outline:2px dashed var(--ink,#34363b);outline-offset:-3px;border-radius:9px}
 @media(forced-colors:active){#answers .answer-gender span{forced-color-adjust:none}#answers .answer-gender[data-lit=true] span{outline-color:CanvasText}}
+
+/* ============================================================================
+   2026-12-07 · 첫 화면 정돈
+   한 화면에 한 가지 중심: 제목 → 한 줄 설명 → 하나의 큰 버튼.
+   질문 목록은 얇은 구분선 위에 제목과 한 줄 안내만 남기고, 가입/로그인은
+   큰 버튼 하나와 조용한 글자 링크 하나로 나눈다.
+   ========================================================================== */
+
+#gate:has(>.pajang-invitation) {margin:clamp(10px,3vh,22px) auto 28px; width:min(430px,calc(100% - 24px))}
+.pajang-invitation {border-radius:22px}
+.pajang-entry-hero {padding:26px 22px 22px; border-radius:22px 22px 0 0}
+.pajang-entry-eyebrow {margin:0 0 14px; font:600 10.5px/1.5 var(--sans,system-ui,sans-serif); letter-spacing:.1em; color:var(--pj-sub)}
+.pajang-entry-eyebrow::before {width:16px}
+#gate .pajang-entry-title {
+  font:500 clamp(27px,7.2vw,32px)/1.42 var(--serif,"Noto Serif KR","Nanum Myeongjo",serif);
+  letter-spacing:-.03em;
+}
+#gate .pajang-entry-lead {margin:12px 0 0; font-size:13px; line-height:1.7; color:var(--pj-body)}
+#gate .pajang-entry-sub {display:none}
+#gate .pajang-entry-start {min-height:50px; margin-top:20px; border-radius:14px; font:700 15.5px/1.4 var(--sans,system-ui,sans-serif)}
+#gate .pajang-entry-micro {margin:9px 0 0; font-size:11px; color:var(--pj-faint)}
+
+/* 질문 목록: 상자 대신 구분선, 설명은 한 번만 */
+.pajang-entry-questions {padding:16px 22px 12px}
+.pajang-entry-section-head {margin:0 0 2px; align-items:center}
+.pajang-entry-section-head h2 {font:700 14px/1.5 var(--sans,system-ui,sans-serif); color:var(--pj-ink); letter-spacing:-.01em}
+.pajang-entry-section-note {display:none}
+#gate .pajang-entry-question {
+  gap:10px; padding:14px 0; border-radius:0; border-bottom:1px solid var(--pj-line);
+  background:transparent;
+}
+.pajang-entry-question-list li:last-child .pajang-entry-question {border-bottom:0}
+.pajang-entry-question-label {font:600 11px/1.5 var(--sans,system-ui,sans-serif); letter-spacing:0}
+.pajang-entry-question-label::before {width:3px; height:3px}
+#gate .pajang-entry-question-body b {margin-top:5px; font:600 15px/1.6 var(--sans,system-ui,sans-serif); letter-spacing:-.02em; color:var(--pj-ink)}
+#gate .pajang-entry-question-body em {margin-top:3px; font-size:11px; color:var(--pj-faint)}
+#gate .pajang-entry-question>i {color:var(--pj-line2); font-size:16px; align-self:center}
+
+/* 마무리: 가입 하나만 큰 버튼, 로그인은 조용한 글자 링크 */
+.pajang-invitation-footer {padding:18px 22px 20px}
+.pajang-invitation-footer .ojjuda-guest-account-actions {grid-template-columns:minmax(0,1fr); gap:0; justify-items:stretch}
+#gate .pajang-invitation-footer .ojjuda-guest-account-actions>a {min-height:50px; border-radius:14px; font:700 15.5px/1.4 var(--sans,system-ui,sans-serif)}
+#gate .pajang-invitation-footer a.ojjuda-guest-account-login {
+  min-height:44px; margin-top:2px; border:0; background:transparent;
+  color:var(--pj-sub); font:500 13px/1.4 var(--sans,system-ui,sans-serif); text-decoration:underline; text-underline-offset:4px;
+}
+#gate .pajang-invitation-footer a.ojjuda-guest-account-login:hover {background:transparent; color:var(--pj-accent-ink)}
+#gate .pajang-entry-access {margin:12px 0 0; font-size:11px; line-height:1.7; color:var(--pj-faint)}
+.pajang-public-settings {margin-top:12px}
+.pajang-public-settings .ojjuda-settings-list {border:0; background:transparent}
+.pajang-public-settings .ojjuda-settings-details>.ojjuda-settings-row {
+  justify-content:center; min-height:44px; border:0; background:transparent;
+  color:var(--pj-faint); font:500 12px/1.4 var(--sans,system-ui,sans-serif);
+}
+.pajang-public-settings .ojjuda-settings-arrow {display:none}
+
+@media(max-width:380px) {
+  #gate:has(>.pajang-invitation) {width:calc(100% - 20px)}
+  .pajang-entry-hero {padding:24px 18px 20px}
+  .pajang-entry-questions {padding:14px 18px 10px}
+  .pajang-invitation-footer {padding:16px 18px 18px}
+  #gate .pajang-entry-title {font-size:clamp(25px,7.4vw,29px)}
+}
+
+/* 맛보기를 열면 질문 목록은 접고, 그 자리에서 질문 하나만 보여 준다. */
+.pajang-invitation:has(> .pajang-entry-questions + .pajang-entry-taste:not([hidden])) > .pajang-entry-questions {display:none}
+.pajang-invitation:has(.pajang-entry-taste:not([hidden])) .pajang-invitation-footer .ojjuda-guest-account {display:none}
+.pajang-entry-taste {padding:18px 22px 20px; border-bottom:0}
+.pajang-entry-taste .pajang-entry-section-head {margin-bottom:2px}
+#gate .pajang-entry-taste-question {margin:8px 0 0; font:600 16px/1.6 var(--sans,system-ui,sans-serif); letter-spacing:-.02em; color:var(--pj-ink)}
+#gate .pajang-entry-taste-hint {margin:6px 0 0; font-size:11.5px; color:var(--pj-faint)}
+.pajang-entry-taste-choices {margin-top:12px; gap:7px}
+#gate .pajang-entry-choice {min-height:46px; border-radius:12px; padding:0 14px; font:500 14px/1.45 var(--sans,system-ui,sans-serif)}
+.pajang-entry-preview {margin-top:14px}
+.pajang-entry-preview-card {border-radius:14px}
+#gate .pajang-entry-cta {
+  min-height:50px; margin-top:14px; border:1px solid var(--pj-accent-strong); border-radius:14px;
+  background:var(--pj-accent-strong); color:#fff; font:700 15px/1.4 var(--sans,system-ui,sans-serif);
+}
+@media(hover:hover) {#gate .pajang-entry-cta:hover {background:var(--pj-accent-ink); border-color:var(--pj-accent-ink)}}

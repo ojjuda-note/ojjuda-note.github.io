@@ -1230,6 +1230,19 @@
   display:inline-flex; align-items:center; justify-content:center; gap:4px}
 .pj3 .deck-signal-note {margin:10px 0 0; text-align:center}
 
+/* 짧은 소개: 접힌 한 줄, 열면 조용한 편집 상자 */
+.pj3 .assessment-intro {margin:16px 0 0; padding:0; border-top:1px solid var(--pj-line)}
+.pj3 .assessment-intro summary {
+  display:flex; align-items:center; justify-content:space-between; min-height:52px; padding:0 2px;
+  color:var(--pj-sub); font:500 13.5px/1.4 var(--sans); list-style:none; cursor:pointer;
+}
+.pj3 .assessment-intro summary::-webkit-details-marker {display:none}
+.pj3 .assessment-intro summary::after {content:"›"; color:var(--pj-faint); font-size:16px; transition:transform .16s ease}
+.pj3 .assessment-intro[open] summary::after {transform:rotate(90deg)}
+.pj3 .assessment-intro p {margin:0 0 10px; color:var(--pj-faint); font:400 12px/1.6 var(--sans)}
+.pj3 .assessment-intro textarea {margin-top:6px; border-color:var(--pj-line2); border-radius:12px}
+.pj3 .assessment-intro .secondary {margin-top:8px}
+
 @media(max-width:359px) {
   .pj3 .deck-question {font-size:14.5px}
   .pj3 .deck-tally-legend {font-size:11px}
@@ -1322,10 +1335,23 @@
 }
 .pj3 .balance-hero .today-actions > button svg {width:14px; height:14px; stroke-width:1.6; flex:none;
   color:color-mix(in srgb,var(--pj3-box-accent) 72%,#FFFFFF)}
-.pj3 .balance-hero .today-actions > button + button {box-shadow:inset 1px 0 0 var(--pj3-box-menu-line)}
+.pj3 .balance-hero .today-actions > button + button {box-shadow:none}
 .pj3 .balance-hero .today-actions > button:hover:not(:disabled) {background:var(--pj-card); color:var(--pj-ink)}
 .pj3 .balance-hero .today-actions > button:disabled {color:var(--pj-faint)}
 .pj3 .balance-hero .today-actions > button:focus-visible {outline:2px solid var(--pj-accent); outline-offset:-2px}
+/* 짧은 소개: 접힌 한 줄, 열면 조용한 편집 상자 */
+.pj3 .assessment-intro {margin:16px 0 0; padding:0; border-top:1px solid var(--pj-line)}
+.pj3 .assessment-intro summary {
+  display:flex; align-items:center; justify-content:space-between; min-height:52px; padding:0 2px;
+  color:var(--pj-sub); font:500 13.5px/1.4 var(--sans); list-style:none; cursor:pointer;
+}
+.pj3 .assessment-intro summary::-webkit-details-marker {display:none}
+.pj3 .assessment-intro summary::after {content:"›"; color:var(--pj-faint); font-size:16px; transition:transform .16s ease}
+.pj3 .assessment-intro[open] summary::after {transform:rotate(90deg)}
+.pj3 .assessment-intro p {margin:0 0 10px; color:var(--pj-faint); font:400 12px/1.6 var(--sans)}
+.pj3 .assessment-intro textarea {margin-top:6px; border-color:var(--pj-line2); border-radius:12px}
+.pj3 .assessment-intro .secondary {margin-top:8px}
+
 @media(max-width:359px) {
   .pj3 .balance-hero .today-actions > button {gap:4px; padding:0 4px; letter-spacing:-.045em}
   .pj3 .balance-hero .today-actions > button svg {width:13px; height:13px}
@@ -1680,6 +1706,19 @@
 .pj3 .deck-results .balance-label {font-size:12.5px}
 .pj3 .deck-results .balance-bar {height:6px; margin-top:5px}
 .pj3 .deck-results .balance-row small {margin-top:3px; font-size:10px}
+/* 짧은 소개: 접힌 한 줄, 열면 조용한 편집 상자 */
+.pj3 .assessment-intro {margin:16px 0 0; padding:0; border-top:1px solid var(--pj-line)}
+.pj3 .assessment-intro summary {
+  display:flex; align-items:center; justify-content:space-between; min-height:52px; padding:0 2px;
+  color:var(--pj-sub); font:500 13.5px/1.4 var(--sans); list-style:none; cursor:pointer;
+}
+.pj3 .assessment-intro summary::-webkit-details-marker {display:none}
+.pj3 .assessment-intro summary::after {content:"›"; color:var(--pj-faint); font-size:16px; transition:transform .16s ease}
+.pj3 .assessment-intro[open] summary::after {transform:rotate(90deg)}
+.pj3 .assessment-intro p {margin:0 0 10px; color:var(--pj-faint); font:400 12px/1.6 var(--sans)}
+.pj3 .assessment-intro textarea {margin-top:6px; border-color:var(--pj-line2); border-radius:12px}
+.pj3 .assessment-intro .secondary {margin-top:8px}
+
 @media(max-width:359px) {.pj3 .feed-question-meta {font-size:10.5px}}
 
 /* 화면 제목은 질문 문장(세리프)과 구분해 모두 같은 산세리프 굵기로 쓴다. */
@@ -1796,3 +1835,297 @@
 .pj3 .pajang-report textarea {display:block; width:100%; padding:12px; border:1px solid var(--pj-line); border-radius:10px; font:inherit; font-size:16px; background:var(--pj-card); color:var(--pj-ink); resize:vertical}
 .pj3 .pajang-report-limit {margin:10px 0 18px; font-size:13px}
 .pj3 .pajang-report .error {margin:12px 0}
+
+/* ============================================================================
+   2026-12-07 · 화면 정돈 (clarity pass)
+   색으로 설명하지 않고, 한 화면에 하나의 중심과 하나의 버튼만 남긴다.
+   겹친 상자(틴트 박스 안의 흰 카드)를 걷고, 제목·본문·보조 글자의 크기 차이로
+   읽는 순서를 만든다. 파스텔 5색은 선택지·성별 바·작은 표시에만 남긴다.
+   ========================================================================== */
+
+/* ---- 공통: 여백과 글자 층 ---- */
+.pj3 .station-layout {padding:0 18px}
+.pj3 .channel-heading {margin:2px 0 16px; padding:0 2px}
+.pj3 .channel-heading h1, .pj3 .pagetitle h1, .pj3 .nearby-heading h1 {
+  font:700 20px/1.4 var(--sans); letter-spacing:-.03em; color:var(--pj-ink);
+}
+.pj3 .inbox-chats {margin:30px 2px 10px; font:700 16px/1.4 var(--sans); color:var(--pj-ink); letter-spacing:-.02em}
+.pj3 .empty-line {margin:0; padding:10px 2px 4px; color:var(--pj-sub); font:400 13px/1.65 var(--sans); letter-spacing:-.01em}
+.pj3 .balance-skiprow {justify-content:flex-start}
+.pj3 .balance-skiprow .textbtn {color:var(--pj-faint); font-weight:500; text-decoration:none}
+
+/* ---- 바닥 탭: 지금 있는 곳만 색이 살아 있고, 나머지는 조용히 물러난다 ---- */
+.pj3 #station .station-layout > .station-nav {
+  background:color-mix(in srgb,var(--pj-card) 92%,transparent); border-top:1px solid var(--pj-line);
+}
+.pj3 #station .station-layout > .station-nav a {color:var(--pj-faint); letter-spacing:-.01em}
+.pj3 #station .station-layout > .station-nav a svg {width:21px; height:21px; stroke-width:1.6}
+.pj3 #station .station-layout > .station-nav a[aria-current=page] {color:var(--pj-accent-ink); font-weight:700}
+.pj3 #station .station-layout > .station-nav a[aria-current=page] svg {stroke-width:1.9}
+.pj3 .station-nav-icon {width:44px; height:27px}
+.pj3 #station .station-layout > .station-nav a[aria-current=page] .station-nav-icon {background:var(--pj-tint); color:var(--pj-accent-ink)}
+.pj3 .station-nav-icon i {top:1px; right:10px; width:5px; height:5px}
+
+/* ---- 오늘: 질문 한 장, 답 한 장, 조용한 바로가기 ---- */
+.pj3 .balance-hero .pajang-question-card {
+  min-height:0; padding:24px 22px 26px; border-radius:24px;
+  box-shadow:none;
+}
+.pj3 .balance-hero .letter-date {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px 8px; margin:0 0 16px;
+}
+.pj3 .balance-hero .letter-date::before {display:none}
+.pj3 .balance-hero .letter-date-name {color:var(--pj-sub); font:700 11px/1.4 var(--sans); letter-spacing:.06em}
+.pj3 .balance-hero .letter-date time {color:var(--pj-faint); font:500 11px/1.5 var(--sans); letter-spacing:.02em}
+.pj3 .balance-hero .signal-budget {margin-left:auto; gap:6px}
+.pj3 .balance-hero .budget {color:var(--pj-sub); font:500 11.5px/1.4 var(--sans); gap:4px}
+.pj3 .balance-hero .budget b {font-weight:700}
+.pj3 .balance-hero .letter-copy h1, .pj3 .balance-hero .pajang-question-card h1 {
+  margin:0; color:var(--pj-ink);
+  font:600 21px/1.5 var(--sans); letter-spacing:-.035em; text-wrap:balance;
+}
+.pj3 .balance-hero .pajang-answer-card {
+  padding:16px; border:1px solid var(--pj-line); border-radius:24px; box-shadow:none;
+}
+.pj3 .balance-hero .balance-choices {gap:8px}
+.pj3 .balance-hero .balance-choice {min-height:56px; padding:13px 16px; border-radius:16px; font:500 15px/1.45 var(--sans)}
+
+/* 바로가기 세 칸: 색을 걷고 같은 높이의 글자 메뉴 하나로 */
+.pj3 .balance-hero .today-actions {padding:3px; border-radius:16px}
+.pj3 .balance-hero .today-actions > button:nth-child(n) {
+  min-height:46px; border:0; border-radius:0; background:transparent;
+  color:var(--pj-sub); font:500 12px/1.35 var(--sans); letter-spacing:-.02em;
+}
+.pj3 .balance-hero .today-actions > button:nth-child(n) svg {width:15px; height:15px; color:var(--pj-faint)}
+.pj3 .balance-hero .today-actions > button:nth-child(n):hover:not(:disabled) {background:var(--pj-card); color:var(--pj-ink)}
+.pj3 .balance-hero .today-actions > button:nth-child(n):hover:not(:disabled) svg {color:var(--pj-accent-ink)}
+.pj3 .balance-hero .today-actions > button + button {box-shadow:none}
+
+/* 성향검사: 영어 킥커와 큰 제목을 걷고, 검사 종류는 밑줄 탭으로 */
+.pj3 .today-assessments {margin:14px 0 0}
+/* 오늘 화면의 검사 묶음과 울림의 장 넘김 판은 종이 위에 바로 앉는다. */
+.pj3 .today-page .today-feed-col,
+.pj3 .harmony-page .today-feed-col {padding:0; border:0; border-radius:0; background:transparent}
+.pj3 .today-assessments > .assessment-hub {padding:0}
+.pj3 .assessment-hub {padding:0}
+.pj3 .assessment-eyebrow {display:none}
+.pj3 .assessment-hub-heading {margin:0 0 10px; padding:2px 4px; gap:12px}
+.pj3 .assessment-hub-heading h2 {margin:0; font:700 16px/1.4 var(--sans); letter-spacing:-.02em; color:var(--pj-ink)}
+.pj3 .assessment-hub-symbol {
+  width:32px; height:32px; border:0; background:var(--pj-tint); color:var(--pj-accent-ink);
+}
+.pj3 .assessment-hub-symbol svg {width:18px; height:18px}
+.pj3 .assessment-category-browser .assessment-categories {
+  display:flex; flex-wrap:nowrap; gap:2px; margin:0 0 12px; padding:0 4px;
+  border-bottom:1px solid var(--pj-line); overflow-x:auto; scrollbar-width:none;
+}
+.pj3 .assessment-categories::-webkit-scrollbar {display:none}
+.pj3 .assessment-categories button {
+  flex:0 0 auto; min-height:44px; padding:0 12px; border:0; border-bottom:2px solid transparent;
+  border-radius:0; background:transparent; color:var(--pj-sub);
+  font:500 13px/1.4 var(--sans); letter-spacing:-.02em;
+}
+.pj3 .assessment-categories button[aria-pressed=true] {
+  color:var(--pj-ink); background:transparent; box-shadow:none; border-bottom-color:var(--pj-ink); font-weight:700;
+}
+.pj3 .assessment-category-controls {display:none}
+.pj3 .assessment-category-viewport {overflow:visible}
+.pj3 .assessment-grid {gap:10px}
+.pj3 .assessment-card {
+  border:1px solid var(--pj-line); border-radius:18px; box-shadow:none; background:var(--pj-card);
+}
+.pj3 .assessment-card:hover {transform:none; box-shadow:none}
+.pj3 .assessment-card-body {padding:14px 15px 14px}
+.pj3 .assessment-card-top {min-height:0}
+.pj3 .assessment-category-label {color:var(--pj-faint); font:600 10.5px/1.5 var(--sans); letter-spacing:.04em}
+.pj3 .assessment-card h3 {margin:4px 0 6px; font:600 15px/1.45 var(--sans); letter-spacing:-.02em; color:var(--pj-ink)}
+.pj3 .assessment-card-meta {margin-bottom:12px; color:var(--pj-faint); font:500 11.5px/1.5 var(--sans)}
+.pj3 .assessment-card .primary, .pj3 .assessment-card .secondary {
+  min-height:44px; padding:9px 12px; border:1px solid var(--pj-line2); border-radius:12px;
+  background:transparent; color:var(--pj-accent-ink); font:600 13px/1.3 var(--sans);
+}
+.pj3 .assessment-card .primary:hover, .pj3 .assessment-card .secondary:hover {background:var(--pj-warm)}
+.pj3 .assessment-find {
+  min-height:46px; margin:16px 0 0; border:1px solid var(--pj-line2)!important; border-radius:14px!important;
+  background:var(--pj-card); color:var(--pj-accent-ink); font:600 14px/1.3 var(--sans);
+}
+.pj3 .assessment-find:hover {background:var(--pj-warm)}
+.pj3 .assessment-private-note {margin:0 0 12px; padding:12px 14px; border-radius:14px; font-size:12px; line-height:1.7; background:var(--pj-warm); border-color:var(--pj-line)}
+
+/* ---- 울림: 탭은 밑줄 글자, 날짜와 넘기기는 한 줄, 카드는 흰 종이 한 장 ---- */
+.pj3 .harmony-heading {margin:2px 2px 12px; font:700 20px/1.4 var(--sans); letter-spacing:-.03em}
+.pj3 .today-feed-col {padding:14px 12px 12px; border-radius:24px}
+.pj3 .feed-panel {border:0; background:transparent}
+.pj3 .today-pager-bar {gap:8px; margin:0 0 10px; padding:0; border-bottom:0}
+.pj3 .pager-tabs {
+  gap:0; padding:0; border:0; border-bottom:1px solid var(--pj-line); border-radius:0; background:transparent;
+  scroll-padding-inline:0;
+}
+.pj3 .pager-tabs button {
+  flex:0 0 auto; min-height:44px; padding:0 11px; border:0; border-bottom:2px solid transparent; border-radius:0;
+  background:transparent; color:var(--pj-sub); font:500 13px/1.4 var(--sans); letter-spacing:-.02em;
+}
+.pj3 .pager-tabs button:first-child {padding-left:2px}
+.pj3 .pager-tabs button[aria-selected=true] {
+  background:var(--pj-paper); color:var(--pj-ink); border-bottom-color:var(--pj-ink); font-weight:700;
+}
+.pj3 .pager-tabs button[aria-selected=true]:focus-visible {outline:2px solid var(--pj-accent-ink); outline-offset:-2px}
+.pj3 .pager-tabs .pager-more {
+  min-height:44px; padding:0 4px 0 10px; margin-left:2px; border-left:0;
+  color:var(--pj-faint); font:500 12px/1.4 var(--sans);
+}
+.pj3 .pager-tools {padding:0; gap:10px}
+.pj3 .pager-date-picker {
+  min-height:44px; padding:0 4px; border:0; border-radius:8px; background:transparent;
+  color:var(--pj-sub); font:500 12.5px/1.4 var(--sans); gap:5px;
+}
+.pj3 .pager-date-picker svg {width:14px; height:14px; color:var(--pj-faint)}
+.pj3 .pager-steps {gap:2px; padding:0; border:0; border-radius:0; background:transparent}
+.pj3 .pager-step {width:44px; height:44px; border-radius:999px; color:var(--pj-sub)}
+.pj3 .pager-step + .pager-step {border-left:0}
+.pj3 .pager-step:hover:not(:disabled) {background:var(--pj-card); color:var(--pj-ink)}
+.pj3 .pager-date-loading {font-size:11.5px; color:var(--pj-faint)}
+/* '어울리는 사람' 장에는 날짜가 쓰이지 않으니 날짜·넘기기는 그 장에서만 숨긴다. */
+.pj3 .today-pager-bar:has(#today-slide-tab-match[aria-selected=true]) .pager-tools {display:none}
+
+/* 카드 한 장에 이름·설명·답변·행동 하나 */
+.pj3 #answers .answercard, .pj3 #matches .answercard, .pj3 #intros .answercard {
+  padding:15px 15px 12px; border:1px solid var(--pj-line); border-radius:18px; background:var(--pj-card);
+}
+
+.pj3 #matches .match-head {margin:0 0 2px}
+.pj3 .match-head .history-heading h2, .pj3 #answers .history-heading h2 {
+  font:700 15px/1.4 var(--sans); letter-spacing:-.02em; color:var(--pj-ink); margin:2px 0 6px;
+}
+.pj3 #answers .pj-filter-row, .pj3 #matches .pj-filter-row {padding:0; margin:2px 0 10px}
+/* 필터 칩은 작은 테두리 알약 하나로 */
+.pj3 .chips.balance-sides, .pj3 .chips {gap:6px; margin:8px 0}
+.pj3 .chips button {
+  min-height:44px; padding:0 14px; border:1px solid var(--pj-line2); border-radius:999px;
+  background:var(--pj-card); color:var(--pj-sub); font:500 12.5px/1.3 var(--sans);
+}
+.pj3 .chips button.sel {background:var(--pj-tint); border-color:var(--pj-accent); color:var(--pj-accent-ink); font-weight:700}
+.pj3 .chips button:first-child {padding-left:13px}
+/* 장 머리의 질문 되짚기는 한 장의 얇은 카드 */
+.pj3 #today-slide-today .question-recap, .pj3 .pick-question, .pj3 .deck-question {border-radius:18px; padding:14px 15px}
+.pj3 #answers .cardgrid, .pj3 #matches .cardgrid {gap:10px}
+.pj3 #answers .sendlink, .pj3 #matches .answercard .sendlink {
+  width:auto; flex:none; margin-left:auto; min-height:44px; padding:0 16px;
+  border:1px solid var(--pj-accent-strong); border-radius:999px;
+  background:var(--pj-accent-strong); color:#fff; font:600 12.5px/1.3 var(--sans);
+}
+.pj3 #answers .sendlink.issent, .pj3 #matches .answercard .sendlink.issent {
+  border-color:var(--pj-line2); background:transparent; color:var(--pj-sub);
+}
+.pj3 #answers .sendlink:disabled, .pj3 #matches .answercard .sendlink:disabled {opacity:.45}
+.pj3 .answer-foot {gap:8px}
+.pj3 .sort select {color:var(--pj-sub); font:500 13px/1.4 var(--sans)}
+.pj3 .match-head {margin:0}
+.pj3 #matches .answercard .answer-foot {margin-top:12px; padding-top:10px; border-top:1px solid var(--pj-line)}
+.pj3 #matches .match-when {color:var(--pj-faint); font-size:11.5px}
+.pj3 .match-next {
+  display:flex; align-items:center; justify-content:center; gap:4px; width:100%; min-height:44px; margin:12px 0 0;
+  color:var(--pj-sub); font:500 13px/1.4 var(--sans); text-decoration:none;
+}
+.pj3 #matches, .pj3 #answers {padding-top:2px; padding-bottom:10px}
+.pj3 .match-starter {margin:0 0 12px}
+.pj3 .today-feed .feed-question {margin:0 0 10px}
+.pj3 .history-more {margin:12px auto 0; min-height:42px; border-radius:999px; border:1px solid var(--pj-line2); background:var(--pj-card); color:var(--pj-sub); font-size:12.5px}
+
+/* 빈 상태: 아이콘 하나, 한 줄, 버튼 하나 */
+.pj3 .empty, .pj3 .deck-empty {
+  display:grid; justify-items:center; gap:8px; padding:44px 20px 40px;
+  border:0; border-radius:0; background:transparent; text-align:center;
+}
+.pj3 .emptyicon, .pj3 .deck-empty .emptyicon {
+  display:grid; place-items:center; width:52px; height:52px; margin:0 0 2px;
+  border-radius:50%; background:var(--pj-tint); color:var(--pj-accent-ink); font-size:0;
+}
+.pj3 .emptyicon svg, .pj3 .deck-empty .emptyicon svg {width:24px; height:24px}
+.pj3 .empty h3, .pj3 .deck-empty h3 {font:600 16px/1.45 var(--sans); letter-spacing:-.02em; color:var(--pj-ink)}
+.pj3 .empty p, .pj3 .deck-empty p {max-width:24em; color:var(--pj-sub); font:400 13px/1.65 var(--sans); letter-spacing:-.01em}
+.pj3 .empty .secondary, .pj3 .deck-empty-actions .secondary {
+  width:auto; min-height:46px; margin-top:10px; padding:0 20px; gap:5px;
+  border:1px solid var(--pj-accent-strong); border-radius:999px; background:var(--pj-accent-strong);
+  color:#fff; font:600 13.5px/1.3 var(--sans);
+}
+.pj3 .empty .secondary:hover, .pj3 .deck-empty-actions .secondary:hover {background:var(--pj-accent-ink); border-color:var(--pj-accent-ink)}
+.pj3 .deck-empty-actions .textbtn {color:var(--pj-sub); font-size:12.5px}
+.pj3 .assessment-empty-start {margin-top:10px}
+
+/* ---- 주파수: 목록은 종이 위의 카드, 행동은 한 개만 또렷하게 ---- */
+.pj3 .seg {margin:0 0 14px; gap:20px; border-bottom:1px solid var(--pj-line)}
+.pj3 .seg button {min-height:44px; padding:0; color:var(--pj-sub); font:500 14px/1.4 var(--sans); letter-spacing:-.01em}
+.pj3 .seg button.on {color:var(--pj-ink); border-bottom-color:var(--pj-ink); border-bottom-width:2px; font-weight:700}
+.pj3 .inbox-page .listbox {display:grid; gap:10px; padding:0; border:0; border-radius:0; background:transparent}
+.pj3 .listperson {
+  gap:2px 10px; padding:15px 15px 13px 19px; border:1px solid var(--pj-line); border-radius:18px;
+  background:var(--pj-card); box-shadow:none;
+}
+.pj3 .listperson + .listperson {border-top:1px solid var(--pj-line)}
+.pj3 .listperson::before {width:5px; border-radius:18px 0 0 18px}
+.pj3 .listperson .person {gap:11px; padding:0}
+.pj3 .listperson .person .avatar {width:42px; height:42px}
+.pj3 .listperson .person strong {font:600 15.5px/1.4 var(--sans); letter-spacing:-.02em}
+.pj3 .listperson .person small {font:400 12px/1.45 var(--sans); color:var(--pj-sub)}
+.pj3 .listperson > p {margin:8px 0 2px; color:var(--pj-body); font:400 13.5px/1.6 var(--sans); letter-spacing:-.01em}
+.pj3 .listperson .secondary.small {
+  flex:none; width:auto; min-height:44px; margin:10px 0 0 auto; padding:0 14px; border-radius:999px;
+  font:600 12.5px/1.3 var(--sans); letter-spacing:-.01em;
+}
+.pj3 .listperson .secondary.small svg {width:13px; height:13px}
+.pj3 .listperson .secondary.small[data-kind=received],
+.pj3 .listperson .secondary.small[data-kind=chat] {
+  border:1px solid var(--pj-accent-strong); background:var(--pj-accent-strong); color:#fff;
+}
+.pj3 .listperson .secondary.small[data-kind=received]:hover,
+.pj3 .listperson .secondary.small[data-kind=chat]:hover {background:var(--pj-accent-ink); border-color:var(--pj-accent-ink)}
+.pj3 .listperson .secondary.small[data-kind=sent] {
+  border:1px solid var(--pj-line2); background:transparent; color:var(--pj-sub); font-weight:500;
+}
+.pj3 .inbox-page .accept-note {margin:10px 2px 0; color:var(--pj-faint); font:400 11.5px/1.5 var(--sans)}
+
+/* ---- 내파장: 묶음 상자 없이 제목 + 흰 목록 한 장 ---- */
+.pj3 .station-account .ojjuda-settings {gap:0}
+.pj3 .station-account .ojjuda-settings-group {
+  padding:0; border:0; border-radius:0; background:transparent; gap:0;
+}
+.pj3 .station-account .ojjuda-settings-heading {
+  margin:24px 0 8px 2px; padding:0; color:var(--pj-faint);
+  font:600 12px/1.4 var(--sans); letter-spacing:.02em;
+}
+.pj3 .station-account .ojjuda-settings-group:first-child .ojjuda-settings-heading {margin-top:6px}
+.pj3 .station-account .ojjuda-settings-list {
+  border:1px solid var(--pj-line); border-radius:18px; background:var(--pj-card); overflow:hidden;
+}
+.pj3 .station-account .ojjuda-settings-list > * + * {border-top:1px solid var(--pj-line)}
+.pj3 .station-account .ojjuda-settings-row {
+  min-height:54px; padding:0 16px; color:var(--pj-ink); font:500 15px/1.4 var(--sans); letter-spacing:-.01em;
+}
+.pj3 .station-account .ojjuda-settings-row:hover {background:var(--pj-warm)}
+.pj3 .station-account .ojjuda-settings-arrow {color:var(--pj-line2); font-size:16px}
+.pj3 .station-account .ojjuda-settings-danger {color:#A8414F}
+.pj3 .station-account:has(.ojjuda-settings) .account-heading {margin:2px 2px 10px; padding:0}
+.pj3 .station-account:has(.ojjuda-settings) .account-heading h1 {gap:10px; font:700 20px/1.4 var(--sans); letter-spacing:-.03em}
+.pj3 .station-account .account-heading .pj-character-portrait {width:36px; height:36px}
+
+/* 짧은 소개: 접힌 한 줄, 열면 조용한 편집 상자 */
+.pj3 .assessment-intro {margin:16px 0 0; padding:0; border-top:1px solid var(--pj-line)}
+.pj3 .assessment-intro summary {
+  display:flex; align-items:center; justify-content:space-between; min-height:52px; padding:0 2px;
+  color:var(--pj-sub); font:500 13.5px/1.4 var(--sans); list-style:none; cursor:pointer;
+}
+.pj3 .assessment-intro summary::-webkit-details-marker {display:none}
+.pj3 .assessment-intro summary::after {content:"›"; color:var(--pj-faint); font-size:16px; transition:transform .16s ease}
+.pj3 .assessment-intro[open] summary::after {transform:rotate(90deg)}
+.pj3 .assessment-intro p {margin:0 0 10px; color:var(--pj-faint); font:400 12px/1.6 var(--sans)}
+.pj3 .assessment-intro textarea {margin-top:6px; border-color:var(--pj-line2); border-radius:12px}
+.pj3 .assessment-intro .secondary {margin-top:8px}
+
+@media(max-width:359px) {
+  .pj3 .station-layout {padding:0 14px}
+  .pj3 .balance-hero .pajang-question-card {padding:20px 18px 22px}
+  .pj3 .balance-hero .pajang-answer-card {padding:13px}
+  .pj3 .listperson {padding:13px 13px 12px 17px}
+  .pj3 .pager-tabs button {padding:0 9px; font-size:12.5px}
+}

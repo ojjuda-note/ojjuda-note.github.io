@@ -151,6 +151,7 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
     {!pending&&!items.length&&!error?<div className="empty">
       <span className="emptyicon" aria-hidden="true"><I n="wave" s={22}/></span>
       <h3>아직 추천할 회원이 없어요</h3>
+      <p>성향검사를 하면 잘 맞는 사람부터 차례로 보여 드려요.</p>
       {onAssessments&&<button type="button" className="secondary assessment-empty-start" onClick={onAssessments}>성향검사 시작하기</button>}
     </div>:null}
     {meta?.next!=null&&<button type="button" className="secondary history-more" disabled={pending}

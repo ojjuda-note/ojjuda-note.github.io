@@ -206,9 +206,8 @@ export async function startPublicLanding() {
     const prompt = document.createElement('b');
     prompt.textContent = row.prompt;
     const meta = document.createElement('em');
-    meta.textContent = row.answers.length
-      ? `예시 답변 ${row.answers.length}개 · 답하면 모두의 답변에 올라가요`
-      : '답하면 모두의 답변에 올라가요';
+    meta.textContent = row.answers.length ? `예시 답변 ${row.answers.length}개` : '';
+    if (!meta.textContent) meta.hidden = true;
     body.append(label, prompt, meta);
     const arrow = document.createElement('i');
     arrow.setAttribute('aria-hidden', 'true');
