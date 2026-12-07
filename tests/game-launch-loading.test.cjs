@@ -112,6 +112,7 @@ test('lazy entry opens the game after assets load and ignores a cancelled reques
       g: {tab: 'place', place: {id: 'arcade'}},
       worldGameAssetRequest: 0,
       worldGameEntryGate: () => true,
+      worldPlayFeatureAllowed: () => true,
       markAgitPageVisit: () => null,
       M: () => assert.fail('no error toast expected')
     };
@@ -150,6 +151,7 @@ test('age-gated game frames keep the entrance until their async access check fin
       g: {tab: 'place', place: {id: 'arcade'}},
       $: {me: {nick: 'alice'}, coins: 0}, S: {}, qf: () => {},
       worldGameAssetRequest: 0, worldGameEntryGate: () => true,
+      worldPlayFeatureAllowed: () => true,
       M: () => assert.fail('unexpected error')
     };
     vm.runInNewContext(world.slice(start, end), state);
