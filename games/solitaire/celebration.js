@@ -1,5 +1,5 @@
 import {SUITS} from './engine.js?v=5';
-import {cardAsset,CARD_RATIO} from './cards.js?v=20261209-solitaire-center1';
+import {cardAsset,CARD_RATIO} from './cards.js?v=20261209-solitaire-pastel35';
 
 export function playWinAnimation(onComplete,{onRestart,onExit}={}){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){onComplete();return ()=>{};}
