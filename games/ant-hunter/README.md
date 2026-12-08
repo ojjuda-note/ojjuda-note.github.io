@@ -7,8 +7,10 @@
 - 입구: `/games/ant-hunter/index.html` (오락실 카드 `ant`, `world.html` → `OjjudaAntGame.open`)
 - 화면: `style.css`, `src/main.mjs` — 캔버스·HUD·강화/도감/시즌/설정 패널
 - 시뮬레이션(화면 없음): `src/world.mjs`, `src/balance.mjs` — 브라우저와 Node가 같은 규칙을 씁니다
-- 그림: `art/` — `images`로 만든 반실사 스튜디오 렌더. `*-body.png`는 다리를 지운 몸통으로,
-  `src/art.mjs`가 관절 다리 6개와 더듬이를 6프레임 걸음으로 구워 씁니다
+- 그림: `art/` — `images`로 만든 스튜디오 렌더. `*-body.png`는 머리·가슴·배만 남긴 몸통이고,
+  `src/art.mjs`가 가슴에서만 나오는 다리 6개와 머리에 붙는 더듬이 2개를 6프레임 걸음으로 구워 씁니다.
+  바닥은 사진 대신 그려서(연한 나무 결) 개미가 배경에 묻히지 않게 했습니다.
+- 입구(대문): 오락실 공용 `shared/games/game-entry.css`의 `.game-entry` 카드를 그대로 씁니다. 검색 `?v=`는 `game-release.json`과 함께 올립니다.
 - 소리: `src/audio.mjs` — Web Audio로 만든 도구별 효과음과 배경 음악
 - 저장: 이 기기의 `localStorage` (`ojjuda:ant-hunter:v1:<계정>`), 계정별 분리
 
