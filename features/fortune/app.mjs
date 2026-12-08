@@ -17,7 +17,8 @@ import {
   renderItemCharmSvg,
   renderZodiacMedallionSvg,
   renderConstellationSvg,
-} from './visuals.mjs?v=20261208-fortune9';
+} from './visuals.mjs?v=20261208-fortune11';
+import { FortunePayment, PRICE } from './payment.mjs?v=20261208-fortune11';
 
 const PREFS_KEY = 'ojjuda-daily-fortune-prefs-v1';
 
@@ -57,9 +58,64 @@ const els = {
   quoteText: document.getElementById('quote-text'),
   copyBtn: document.getElementById('copy-fortune'),
   toast: document.getElementById('status-toast'),
+  openBtn: document.getElementById('open-fortune-btn'),
+  offerText: document.getElementById('fortune-offer'),
+  walletBalance: document.getElementById('wallet-balance'),
+  payStatus: document.getElementById('payment-status'),
+  loginLink: document.getElementById('login-link'),
   stepTabs: [...document.querySelectorAll('.step-tab')],
   pages: [...document.querySelectorAll('.stage-card[data-page]')],
 };
+
+const payState = {
+  ready: false,
+  entitled: false,
+  busy: false,
+  expectedCharge: PRICE,
+};
+
+const billing = new FortunePayment({
+  onAccountChange: () => { refreshPaymentStatus(); },
+  onBalance: coins => {
+    els.walletBalance.textContent = Number.isSafeInteger(coins) ? `보유 ${coins.toLocaleString('ko-KR')} ZU` : '';
+  },
+});
+
+async function refreshPaymentStatus() {
+  payState.busy = true;
+  updatePayUi();
+  try {
+    const res = await billing.status(todayInSeoul());
+    payState.ready = true;
+    payState.entitled = Boolean(res.entitlement);
+    payState.expectedCharge = payState.entitled ? 0 : PRICE;
+    els.loginLink.hidden = true;
+    els.payStatus.textContent = payState.entitled
+      ? '오늘의 운세 이용권을 사용 중이에요. 24시간 동안 자유롭게 볼 수 있어요.'
+      : '하루 10 ZU로 오늘의 운세를 24시간 동안 모두 볼 수 있어요.';
+  } catch (err) {
+    payState.ready = false;
+    payState.entitled = false;
+    payState.expectedCharge = PRICE;
+    const needLogin = err.code === 'not_signed_in' || err.code === 'member_required';
+    els.loginLink.hidden = !needLogin;
+    els.payStatus.textContent = err.message;
+  } finally {
+    payState.busy = false;
+    updatePayUi();
+  }
+}
+
+function updatePayUi() {
+  if (!els.openBtn) return;
+  els.offerText.textContent = payState.entitled ? '이용 중 · 0 ZU' : `${PRICE} ZU · 하루 이용권`;
+  els.openBtn.disabled = payState.busy || !payState.ready;
+  els.openBtn.textContent = payState.busy
+    ? '확인 중…'
+    : payState.entitled
+      ? '이어서 보기 · 0 ZU →'
+      : `${PRICE} ZU로 운세 보기 →`;
+}
 
 const state = {
   step: 1,
@@ -114,7 +170,12 @@ function formatKoreanDate(iso) {
 const STEP_SLOT_WIDTH = 116;
 
 function setStep(nextStep, { scrollTop = true } = {}) {
-  const stepNum = Math.min(8, Math.max(1, Number(nextStep) || 1));
+  const requested = Math.min(8, Math.max(1, Number(nextStep) || 1));
+  if (requested > 1 && !payState.entitled) {
+    showToast('10 ZU 이용권을 연 뒤 볼 수 있어요');
+    return;
+  }
+  const stepNum = requested;
   state.step = stepNum;
   for (const tab of els.stepTabs) {
     tab.setAttribute('aria-selected', String(Number(tab.dataset.step) === stepNum));
@@ -291,6 +352,32 @@ function renderFortune() {
 }
 
 function bindEvents() {
+  if (els.openBtn) {
+    els.openBtn.addEventListener('click', async () => {
+      if (payState.busy) return;
+      if (payState.entitled) {
+        setStep(2);
+        return;
+      }
+      payState.busy = true;
+      updatePayUi();
+      try {
+        await billing.buy(todayInSeoul(), { expectedCharge: payState.expectedCharge });
+        payState.entitled = true;
+        payState.expectedCharge = 0;
+        els.payStatus.textContent = '10 ZU를 사용했어요. 24시간 동안 자유롭게 볼 수 있어요.';
+        setStep(2);
+      } catch (err) {
+        showToast(err.message);
+        els.payStatus.textContent = err.message;
+        await refreshPaymentStatus();
+      } finally {
+        payState.busy = false;
+        updatePayUi();
+      }
+    });
+  }
+
   for (const tab of els.stepTabs) {
     tab.addEventListener('click', () => setStep(tab.dataset.step));
   }
@@ -452,3 +539,4 @@ loadPrefs();
 bindEvents();
 renderFortune();
 setStep(1);
+refreshPaymentStatus();

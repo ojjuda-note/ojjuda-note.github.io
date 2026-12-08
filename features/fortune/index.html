@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#090c1d">
   <title>오늘의 운세 · 오쭈다</title>
   <meta name="description" content="생년월일, 띠, 별자리로 보는 오늘의 운세">
-  <link rel="stylesheet" href="./style.css?v=20261208-fortune10">
+  <link rel="stylesheet" href="./style.css?v=20261208-fortune11">
   <script src="/shared/navigation/section-back.js?v=20261119-history1" data-return-to="hub" defer></script>
-  <script type="module" src="./app.mjs?v=20261208-fortune10"></script>
+  <script type="module" src="./app.mjs?v=20261208-fortune11"></script>
 </head>
 <body>
   <div class="wrap">
@@ -89,8 +89,17 @@
             </div>
           </div>
 
+          <div class="fortune-pay-bar">
+            <div class="fortune-pay-meta">
+              <strong id="fortune-offer">10 ZU · 하루 이용권</strong>
+              <span id="wallet-balance"></span>
+            </div>
+            <p id="payment-status" class="fortune-pay-status">로그인과 보유한 ZU를 확인하고 있어요…</p>
+            <a id="login-link" class="fortune-login-link" href="/world.html?tab=hub" hidden>아지트에서 로그인·ZU 확인하기 →</a>
+          </div>
+
           <div class="stage-footer is-end">
-            <button type="button" class="nav-btn is-primary" data-go="2">운세 보기 →</button>
+            <button type="button" class="nav-btn is-primary" id="open-fortune-btn" disabled>10 ZU로 운세 보기 →</button>
           </div>
         </div>
       </section>

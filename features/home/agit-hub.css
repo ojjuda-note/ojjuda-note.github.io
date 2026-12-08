@@ -209,16 +209,16 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 
 .agit-reading-grid {
   grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:clamp(8px,2vw,14px); margin-top:14px;
+  gap:clamp(8px,2vw,14px); margin-top:14px; align-items:stretch;
 }
 .agit-reading-card {
-  display:flex; flex-direction:column; min-width:0; overflow:hidden;
+  display:flex; flex-direction:column; min-width:0; height:100%; overflow:hidden;
   border:1px solid var(--agit-line); border-radius:15px; background:var(--surface,#fff);
   color:var(--agit-ink); text-align:center; text-decoration:none;
 }
 .agit-reading-card:hover { border-color:var(--agit-accent); }
 .agit-reading-card img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; }
-.agit-reading-copy { display:grid; gap:5px; padding:10px 4px 12px; }
+.agit-reading-copy { display:grid; gap:5px; padding:12px 8px 14px; }
 .agit-reading-copy strong { font-size:clamp(14px,2vw,18px); line-height:1.3; letter-spacing:-.045em; }
 .agit-reading-copy small { display:flex; flex-wrap:wrap; justify-content:center; gap:0 6px;
   color:var(--ink-2,#62756a); font-size:clamp(12px,1.5vw,14px); line-height:1.5; }
@@ -227,8 +227,7 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
   .agit-reading-copy small { flex-direction:column; }
 }
 @media(min-width:740px) {
-  .agit-reading-card { display:grid; grid-template-columns:44% minmax(0,1fr); align-items:center; }
-  .agit-reading-copy { padding:10px 6px; }
+  .agit-reading-grid { gap:16px; }
 }
 
 

@@ -290,6 +290,17 @@ h1,h2,h3,p{margin:0}
 }
 .nav-btn.is-primary:hover{filter:brightness(1.06)}
 
+.fortune-pay-bar{
+  display:grid;gap:6px;padding:12px 14px;border-radius:16px;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);
+}
+.fortune-pay-meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px}
+.fortune-pay-meta strong{color:var(--gold)}
+.fortune-pay-meta span{color:var(--muted);font-size:12px;font-weight:600}
+.fortune-pay-status{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+.fortune-login-link{color:var(--gold);font-size:12px;font-weight:700;text-decoration:none}
+.fortune-login-link:hover{text-decoration:underline}
+
 .status-toast{
   position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
   background:#221c44;border:1px solid rgba(244,213,141,.45);color:var(--ink);
