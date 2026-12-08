@@ -15,6 +15,6 @@
     <use xlink:href="#VSQ" height="32" width="32" x="-114.4" y="-156"/>
     <use xlink:href="#SSQ" height="26.769" width="26.769" x="-111.784" y="-119"/>
   </g>
-  <path d="M0-91C-18-64-90-22-90 15c0 23 17 40 40 40 18 0 32-6 42-13-2 14-8 25-20 38h56C16 72 10 58 8 42c10 7 24 13 42 23 23 0 40-17 40-40C90-22 18-64 0-91Z" fill="#29383e"/>
+  <path d="M0-91C-18-64-90-22-90 15c0 23 17 40 40 40 18 0 32-6 42-13Q-12 64-28 80H28Q12 64 8 42c10 7 24 13 42 13 23 0 40-17 40-40C90-22 18-64 0-91Z" fill="#29383e"/>
   <text x="0" y="18" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="82" font-weight="700" fill="#fff8e8">Q</text>
 </svg>
