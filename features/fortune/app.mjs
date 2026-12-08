@@ -7,12 +7,12 @@ import {
   getZodiacByBirth,
   getStarSignByBirth,
   buildDailyFortune,
-} from './engine.mjs?v=20261208-fortune2';
+} from './engine.mjs?v=20261208-fortune3';
 
 const PREFS_KEY = 'ojjuda-daily-fortune-prefs-v1';
 
 const els = {
-  dateLabel: document.getElementById('current-date-label'),
+  dateTexts: [...document.querySelectorAll('[data-date-text]')],
   birthInput: document.getElementById('birth-date'),
   targetInput: document.getElementById('target-date'),
   clearBirthBtn: document.getElementById('clear-birth'),
@@ -83,13 +83,13 @@ function showToast(msg) {
   clearTimeout(showToast.timer);
   showToast.timer = setTimeout(() => {
     els.toast.textContent = '';
-  }, 2400);
+  }, 2000);
 }
 
 function formatKoreanDate(iso) {
   const [y, m, d] = iso.split('-').map(Number);
   const weekday = ['일', '월', '화', '수', '목', '금', '토'][new Date(`${iso}T00:00:00Z`).getUTCDay()];
-  return `${y}년 ${m}월 ${d}일 (${weekday})`;
+  return `${y}.${m}.${d} (${weekday})`;
 }
 
 function setStep(nextStep) {
@@ -121,13 +121,16 @@ function renderChips() {
 function renderFortune() {
   const fortune = buildDailyFortune(state);
   const isToday = fortune.date === todayInSeoul();
+  const dateText = formatKoreanDate(fortune.date);
 
   els.birthInput.value = state.birthDate;
   els.targetInput.value = fortune.date;
   els.clearBirthBtn.hidden = !state.birthDate;
-
-  els.dateLabel.textContent = `${formatKoreanDate(fortune.date)}${isToday ? ' · 오늘' : ''}`;
   els.todayBtn.classList.toggle('is-active', isToday);
+
+  for (const node of els.dateTexts) {
+    node.textContent = dateText;
+  }
 
   const badgesHtml = `
     <span class="pill">${fortune.zodiac.emoji} ${fortune.zodiac.name}</span>
@@ -136,7 +139,7 @@ function renderFortune() {
   els.p2Badges.innerHTML = badgesHtml;
   els.p3Badges.innerHTML = badgesHtml;
 
-  els.overallScore.innerHTML = `<strong>${fortune.scores.overall}</strong><span>점 / 100</span>`;
+  els.overallScore.innerHTML = `<strong>${fortune.scores.overall}</strong><span>점</span>`;
   els.headline.textContent = fortune.headline;
 
   const categories = [
@@ -147,7 +150,7 @@ function renderFortune() {
   ];
   els.scoreBars.innerHTML = categories.map(c => `
     <div class="score-item">
-      <div class="score-item-head"><span>${c.label}</span><span>${c.value}점</span></div>
+      <div class="score-item-head"><span>${c.label}</span><span>${c.value}</span></div>
       <div class="score-track"><div class="score-fill" style="width:${c.value}%"></div></div>
     </div>
   `).join('');
@@ -157,53 +160,45 @@ function renderFortune() {
     <article class="lucky-card">
       <span class="lucky-label">행운의 숫자</span>
       <div class="lucky-value">${numbers[0]} · ${numbers[1]}</div>
-      <p class="lucky-note">선택이나 순서가 고민될 때 참고해 보세요.</p>
     </article>
     <article class="lucky-card">
       <span class="lucky-label">행운의 방향</span>
       <div class="lucky-value"><span class="dir-badge" aria-hidden="true">${direction.arrow}</span>${direction.name}</div>
-      <p class="lucky-note">${direction.tip}</p>
     </article>
     <article class="lucky-card">
       <span class="lucky-label">행운의 색</span>
       <div class="lucky-value"><span class="color-swatch" style="background:${color.hex};color:${color.hex}" aria-hidden="true"></span>${color.name}</div>
-      <p class="lucky-note">${color.note}</p>
     </article>
     <article class="lucky-card">
-      <span class="lucky-label">추천 시간대</span>
+      <span class="lucky-label">추천 시간</span>
       <div class="lucky-value" style="font-size:17px">${time}</div>
-      <p class="lucky-note">중요한 연락이나 일정을 잡기 좋아요.</p>
     </article>
     <article class="lucky-card is-wide">
       <span class="lucky-label">행운의 아이템</span>
-      <div class="lucky-value" style="font-size:17px">${item}</div>
-      <p class="lucky-note">가볍게 곁에 두면 오늘 하루 기분 전환에 도움이 돼요.</p>
+      <div class="lucky-value" style="font-size:18px">${item}</div>
     </article>
   `;
 
-  els.zodiacMeta.textContent = `STEP 4 · ${fortune.zodiac.branch}`;
-  els.zodiacTitle.textContent = `${fortune.zodiac.emoji} ${fortune.zodiac.name} 오늘의 운세`;
+  els.zodiacMeta.textContent = `${dateText} · ${fortune.zodiac.branch}`;
+  els.zodiacTitle.textContent = `${fortune.zodiac.emoji} ${fortune.zodiac.name}`;
   els.zodiacBody.textContent = fortune.zodiacReading.summary;
   els.zodiacYears.innerHTML = fortune.zodiacReading.yearHints.map(item => `
     <div class="year-row"><strong>${item.year}년생</strong><span>${item.note}</span></div>
   `).join('');
 
-  els.starMeta.textContent = `STEP 5 · ${fortune.star.range} (${fortune.star.element})`;
-  els.starTitle.textContent = `${fortune.star.symbol} ${fortune.star.name} 오늘의 운세`;
+  els.starMeta.textContent = `${dateText} · ${fortune.star.range}`;
+  els.starTitle.textContent = `${fortune.star.symbol} ${fortune.star.name}`;
   els.starBody.textContent = fortune.starReading.summary;
   els.starMatch.innerHTML = `<span>오늘 잘 맞는 별자리</span><strong>${fortune.starReading.matchStar.symbol} ${fortune.starReading.matchStar.name}</strong>`;
 
   els.quoteText.textContent = `“${fortune.quote}”`;
   els.copyBtn.dataset.copyText = [
-    `[오쭈다 오늘의 운세] ${formatKoreanDate(fortune.date)}`,
-    `${fortune.zodiac.emoji} ${fortune.zodiac.name} · ${fortune.star.symbol} ${fortune.star.name} (총운 ${fortune.scores.overall}점)`,
+    `[오쭈다 오늘의 운세] ${dateText}`,
+    `${fortune.zodiac.emoji} ${fortune.zodiac.name} · ${fortune.star.symbol} ${fortune.star.name} (${fortune.scores.overall}점)`,
     fortune.headline,
-    `• 행운의 숫자: ${numbers.join(', ')}`,
-    `• 행운의 방향: ${direction.name}`,
-    `• 행운의 색: ${color.name}`,
-    `• 행운의 아이템: ${item}`,
-    `• 띠별 운세: ${fortune.zodiacReading.summary}`,
-    `• 별자리 운세: ${fortune.starReading.summary}`,
+    `• 숫자 ${numbers.join(', ')} · 방향 ${direction.name} · 색 ${color.name} · ${item}`,
+    `• 띠별: ${fortune.zodiacReading.summary}`,
+    `• 별자리: ${fortune.starReading.summary}`,
   ].join('\n');
 
   renderChips();
@@ -226,7 +221,6 @@ function bindEvents() {
       state.starSignId = getStarSignByBirth(val).id;
       savePrefs();
       renderFortune();
-      showToast('생일에 맞춰 띠와 별자리를 골랐어요.');
     } else if (!val) {
       state.birthDate = '';
       savePrefs();
@@ -280,9 +274,9 @@ function bindEvents() {
     const text = els.copyBtn.dataset.copyText || '';
     try {
       await navigator.clipboard.writeText(text);
-      showToast('오늘의 운세를 복사했어요.');
+      showToast('복사했어요');
     } catch {
-      showToast('복사하지 못했어요. 화면에서 직접 선택해 주세요.');
+      showToast('복사하지 못했어요');
     }
   });
 }
