@@ -101,4 +101,21 @@ public class StudioAutoTest {
             assertEquals(Color.rgb(52,64,82),frame.getPixel(16,65));
         } finally { frame.recycle();half.recycle(); }
     }
+
+    @Test public void cheekFillPreservesFineLuminanceTexture() {
+        Bitmap frame = image(Color.rgb(55,65,80));
+        android.graphics.RectF face = new android.graphics.RectF(36,12,124,112);
+        for (int y=12;y<112;y++) for (int x=36;x<124;x++) {
+            int shade = ((x+y)%2==0) ? 4 : -4;
+            frame.setPixel(x,y,Color.rgb(152+shade,114+shade,97+shade));
+        }
+        try {
+            int before = Portrait.luminance(frame.getPixel(72,68));
+            int contrast = before-Portrait.luminance(frame.getPixel(73,68));
+            assertTrue(PortraitComplexion.apply(frame,face,null,null,0,1,1f));
+            int after = Portrait.luminance(frame.getPixel(72,68));
+            assertTrue(after >= before+20);
+            assertEquals(contrast,after-Portrait.luminance(frame.getPixel(73,68)),1);
+        } finally { frame.recycle(); }
+    }
 }
