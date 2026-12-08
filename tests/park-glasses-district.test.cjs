@@ -140,4 +140,10 @@ test('the G2 page shows the city, the 구·동 and the weather without overlappi
   assert.ok(Array.from(line).filter(char=>char.codePointAt(0)>=128).length<=26,'the shortened name fits the box width');
   // Without a district the box keeps the city and the weather only.
   assert.equal(g2Page({...view,district:''}).textObject.find(box=>box.containerName==='weather').content,'김천시\n2°C · 맑음');
+  // The merged line of an opened card is shortened as one line, not per part.
+  const wide=g2Page({...view,district:'종로구 종로1·2·3·4가동 종로5·6가동 '.repeat(2).trim(),
+    reader:{title:'답카드 1/1',body:'답',distance:'1km 이내'}});
+  const merged=wide.textObject.find(box=>box.containerName==='weather').content;
+  assert.match(merged,/…$/);
+  assert.ok(Array.from(merged).filter(char=>char.codePointAt(0)>=128).length<=26,'the merged line stays on one line of the box');
 });

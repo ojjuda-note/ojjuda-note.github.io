@@ -19,8 +19,7 @@ function fit(text, units = 26) {
   return text;
 }
 function placeOf(view) {
-  const city = fit(view.city ?? '', 20), district = fit(view.district ?? '', 26);
-  return {city, district, weather:fit(view.weatherText ?? view.weather ?? '', 26)};
+  return {city:view.city ?? '', district:view.district ?? '', weather:view.weatherText ?? view.weather ?? ''};
 }
 
 export function g2Page(view) {
@@ -28,9 +27,9 @@ export function g2Page(view) {
   const cards = view.cards;
   const place = placeOf(view);
   // Reader mode keeps the one weather line under the left column, with the
-  // 구·읍·면·동 in front of the temperature.
-  const merged = view.reader ? [place.district || place.city, place.weather].filter(Boolean).join(' · ') :
-    [place.city, place.district, place.weather].filter(Boolean).join('\n');
+  // 구·읍·면·동 in front of the temperature; the opened card fills the rest.
+  const merged = view.reader ? fit([place.district || place.city, place.weather].filter(Boolean).join(' · ')) :
+    [fit(place.city,20), fit(place.district), fit(place.weather)].filter(Boolean).join('\n');
   const fields = [
     box(1,'clock',12,6,426,32,view.clockText ?? view.time),
     box(2,'battery',454,6,118,32,(view.battery ?? '—') + '%' + (view.charging ? ' ⚡' : '')),
@@ -57,7 +56,7 @@ function simplePage(view) {
   const place = placeOf(view);
   const lines = view.reader ? [clock, view.reader.title, view.reader.body, view.reader.distance] :
     [clock, ...view.cards.map((card,i) => [(i === 0 ? '▶ ' : '') + card.oneLine,card.distance].filter(Boolean).join('  ')),
-      [place.city, place.district].filter(Boolean).join(' '), place.weather, (view.speed ?? '—') + ' km/h'];
+      [fit(place.city,20), fit(place.district)].filter(Boolean).join(' '), fit(place.weather), (view.speed ?? '—') + ' km/h'];
   const content = view.paused ? ' ' : lines.filter(Boolean).join('\n').slice(0,750);
   return {containerTotalNum:1,textObject:[box(1,'park',8,8,560,272,content || '오쭈다 공원',1)]};
 }
