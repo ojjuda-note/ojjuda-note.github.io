@@ -1,15 +1,15 @@
 @charset "UTF-8";
 :root{
   color-scheme:dark;
-  --bg:#090c1d;
-  --bg-2:#161130;
-  --glass:rgba(255,255,255,.055);
-  --glass-2:rgba(255,255,255,.09);
-  --border:rgba(255,255,255,.13);
-  --ink:#f7f4ff;
-  --muted:#b7b0cf;
-  --gold:#f3d48c;
-  --lilac:#cbb8f8;
+  --bg:#1c1742;
+  --bg-2:#2c205c;
+  --glass:rgba(255,255,255,.12);
+  --glass-2:rgba(255,255,255,.19);
+  --border:rgba(255,255,255,.24);
+  --ink:#ffffff;
+  --muted:#dcd4f5;
+  --gold:#ffe49e;
+  --lilac:#e2d4ff;
   --serif:Georgia,"Noto Serif KR",serif;
   font-family:"Noto Sans KR",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
@@ -17,10 +17,10 @@
 html,body{margin:0;min-height:100%}
 body{
   background:
-    radial-gradient(880px 520px at 12% -8%, rgba(154,116,232,.28), transparent 62%),
-    radial-gradient(760px 500px at 92% 8%, rgba(92,165,222,.18), transparent 58%),
-    radial-gradient(680px 460px at 50% 105%, rgba(196,120,180,.16), transparent 65%),
-    linear-gradient(165deg, var(--bg) 0%, var(--bg-2) 56%, #0c1528 100%);
+    radial-gradient(900px 540px at 12% -6%, rgba(196,158,255,.42), transparent 62%),
+    radial-gradient(780px 520px at 90% 10%, rgba(120,196,255,.30), transparent 58%),
+    radial-gradient(720px 500px at 50% 102%, rgba(236,154,214,.26), transparent 65%),
+    linear-gradient(160deg, var(--bg) 0%, var(--bg-2) 55%, #1d2d58 100%);
   color:var(--ink);
   font-size:15px;
   line-height:1.65;
@@ -71,13 +71,13 @@ h1,h2,h3,p{margin:0}
 }
 
 .stage-card{
-  background:linear-gradient(180deg, rgba(24,26,56,.88), rgba(13,15,36,.92));
-  backdrop-filter:blur(24px);
-  -webkit-backdrop-filter:blur(24px);
-  border:1px solid rgba(243,212,140,.24);
+  background:linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,.09));
+  backdrop-filter:blur(26px);
+  -webkit-backdrop-filter:blur(26px);
+  border:1px solid rgba(255,255,255,.26);
   border-radius:26px;
   overflow:hidden;
-  box-shadow:0 28px 70px rgba(4,5,16,.62), inset 0 1px 0 rgba(255,255,255,.14);
+  box-shadow:0 24px 60px rgba(15,10,45,.42), inset 0 1px 0 rgba(255,255,255,.28);
   animation:fadeSlide .24s ease;
 }
 @keyframes fadeSlide{
@@ -93,7 +93,7 @@ h1,h2,h3,p{margin:0}
 }
 .art-banner::after{
   content:"";position:absolute;inset:0;
-  background:linear-gradient(180deg, rgba(9,12,29,.08) 0%, rgba(13,12,34,.45) 62%, rgba(16,14,38,.96) 100%);
+  background:linear-gradient(180deg, rgba(28,23,66,.05) 0%, rgba(36,28,78,.38) 65%, rgba(48,38,94,.82) 100%);
 }
 .art-overlay{
   position:absolute;left:24px;right:24px;bottom:18px;z-index:2;
@@ -121,7 +121,7 @@ h1,h2,h3,p{margin:0}
 .input-inline{display:flex;gap:8px;align-items:center}
 .field input[type="date"]{
   width:100%;height:44px;padding:8px 12px;border-radius:12px;
-  border:1px solid rgba(255,255,255,.16);background:rgba(9,11,26,.55);color:var(--ink);font-size:14px;
+  border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:var(--ink);font-size:14px;
 }
 .ghost-btn{
   padding:7px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.16);
@@ -146,23 +146,23 @@ h1,h2,h3,p{margin:0}
 .focus-hero{
   display:flex;align-items:center;gap:24px;
   padding:26px 24px;border-radius:20px;
-  background:linear-gradient(135deg, rgba(255,255,255,.06), rgba(243,212,140,.04));
-  border:1px solid rgba(243,212,140,.2);
+  background:linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,228,158,.10));
+  border:1px solid rgba(255,255,255,.28);
 }
 .focus-stack{display:grid;gap:14px}
 .focus-item-card{
   display:flex;align-items:center;justify-content:space-between;gap:18px;
   padding:22px 24px;border-radius:20px;
-  background:linear-gradient(135deg, rgba(255,255,255,.06), rgba(203,184,248,.04));
-  border:1px solid rgba(255,255,255,.14);
+  background:linear-gradient(135deg, rgba(255,255,255,.17), rgba(226,212,255,.10));
+  border:1px solid rgba(255,255,255,.26);
 }
 .focus-item-meta{display:grid;gap:6px}
 .focus-item-desc{font-size:13px;color:var(--muted);line-height:1.55}
 .focus-center{
   display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;
   padding:32px 24px;border-radius:22px;
-  background:radial-gradient(circle at 50% 35%, rgba(243,212,140,.12), rgba(255,255,255,.03) 70%);
-  border:1px solid rgba(243,212,140,.22);
+  background:radial-gradient(circle at 50% 35%, rgba(255,228,158,.18), rgba(255,255,255,.12) 70%);
+  border:1px solid rgba(255,255,255,.28);
 }
 .visual-gauge{width:132px;height:132px;flex:none}
 .visual-compass,.visual-orb,.visual-constellation{width:112px;height:112px;flex:none}
@@ -173,7 +173,7 @@ h1,h2,h3,p{margin:0}
 .lucky-visual-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .reading-visual-box{
   display:flex;align-items:center;gap:18px;
-  padding:18px 20px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);
+  padding:20px 22px;border-radius:18px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.26);
 }
 .reading-visual-box .reading-lead{
   padding:0;border:0;background:transparent;
@@ -185,7 +185,7 @@ h1,h2,h3,p{margin:0}
 
 .score-bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .score-item{
-  padding:13px 15px;border-radius:15px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);
+  padding:14px 16px;border-radius:15px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.24);
 }
 .score-item-head{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:8px}
 .score-item-head span:last-child{color:var(--gold)}
@@ -211,15 +211,15 @@ h1,h2,h3,p{margin:0}
   padding:18px 20px;border-radius:17px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);
 }
 .year-list{
-  display:grid;gap:8px;padding:15px 18px;border-radius:16px;
-  background:rgba(9,11,26,.42);border:1px solid rgba(255,255,255,.1);
+  display:grid;gap:8px;padding:16px 18px;border-radius:16px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
 }
 .year-row{display:flex;gap:12px;font-size:13px;line-height:1.6}
 .year-row strong{flex:none;color:var(--gold);min-width:56px}
 
 .match-box{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:15px 18px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);
+  padding:15px 18px;border-radius:16px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.24);
   font-size:13px;color:var(--muted);
 }
 .match-box strong{color:var(--gold);font-size:16px}
