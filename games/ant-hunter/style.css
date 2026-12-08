@@ -120,7 +120,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a08;color:var(--pa
 .dock button.alert .badge{background:linear-gradient(180deg,#f3c260,#d68f24);color:#2a1a07}
 
 /* --------------------------------------------------------------- sheet -- */
-.sheet{position:absolute;z-index:12;left:0;right:0;bottom:0;top:0;display:flex;flex-direction:column;
+.sheet{position:absolute;z-index:30;left:0;right:0;bottom:0;top:0;display:flex;flex-direction:column;
   background:#141009;background-image:radial-gradient(120% 60% at 50% 0%,#241a11,#120e09 72%);
   animation:sheet-in .22s ease-out}
 @keyframes sheet-in{from{transform:translateY(22px);opacity:.4}to{transform:none;opacity:1}}
