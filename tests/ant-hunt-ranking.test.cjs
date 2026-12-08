@@ -28,6 +28,7 @@ assert.match(migration, /notify pgrst,'reload schema'/);
 assert.match(world, /ant:\{name:"개미 사냥",emoji:"🐜",unit:"마리"/);
 assert.match(world, /if\(t==="ant"\)\{[\s\S]*?onRanking:\(\)=>worldMonthlyRanking\("ant"\)[\s\S]*?onScore:\(score,runId,finishedAt\)=>worldArcadeRound\("ant",score,\{owner,id:runId,finishedAt\}\)/);
 assert.match(world, /ttang:_r\.ttang,ant:_r\.ant,mole:_r\.mole/, 'ant remains in the ranked catalog');
+assert.match(world, /'archery','festival','ant'\]\.includes\(id\)/, 'the ranking page short link opens ant');
 
 // 3. 시작 대문(game-entry)의 순위 영역과 결과의 기록 상태.
 assert.match(entry, /<section class="ant-ladder" id="ant-ladder"/);

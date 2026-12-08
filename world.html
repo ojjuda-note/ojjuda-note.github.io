@@ -4019,7 +4019,7 @@ function openWorldGameLink(id,options={}){
  if(['janggi','chess'].includes(id))return vn(id);
  if(id==='matgo')return window.openMatgo?.();
  if(id==='screw_box'||id==='screw_flat')return Al('screw',{screwMode:id==='screw_flat'?'flat':'box'});
- if(['sacheonseong','solitaire','mines','saetbyeol','mole','runner','stacker','breakout','spot','screw','bang','tank','tour','ttang','photo_ttang','archery','festival'].includes(id))return Al(id);
+ if(['sacheonseong','solitaire','mines','saetbyeol','mole','runner','stacker','breakout','spot','screw','bang','tank','tour','ttang','photo_ttang','archery','festival','ant'].includes(id))return Al(id);
 }
 // Park links use the same account controls and preferences as the Agit settings page.
 function openLinkedAccountSetting(url){
