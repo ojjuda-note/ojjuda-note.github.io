@@ -152,7 +152,7 @@ async function worldFixture(context, mobile, errors) {
   assert.equal(await page.locator('[data-notifications-slot]').count(), 0,
     'World menu omits the oversized notification shortcut');
   assert.deepEqual(await page.locator('.world-settings-page .ojjuda-settings-heading').allTextContents(),
-    ['내 계정', '이용 설정', '이용 안내', '계정 관리', '앱 다운로드'], 'settings retain the Park-style section order');
+    ['내 계정', '이용 설정', '이용 안내', '계정 관리'], 'settings retain the Park-style section order');
   assert.equal(await page.locator('.world-settings-header h2').textContent(), '아지트 설정');
   assert.equal(await page.getByRole('button', { name: '설정 닫기', exact: true }).getAttribute('data-act'), 'navigation-back',
     'closing settings returns to the actual previous screen');
@@ -337,7 +337,7 @@ async function noteFixture(context, mobile, errors) {
   await page.waitForFunction(() => session?.user?.id === 'fixture-member' && ready);
   await openSettings();
   assert.deepEqual(await settings.locator('.ojjuda-settings-heading').allTextContents(),
-    ['내 정보','이용 설정','활동·도움','앱 다운로드']);
+    ['내 정보','이용 설정','활동·도움']);
   assert.equal(await settings.locator('[data-park-settings="admin"]').count(),0,'ordinary members have no administrator action');
   assert.equal(await settings.locator('details[open]').count(),0,'Park settings start closed');
   const account = settings.locator('details').filter({has:page.locator('[data-park-settings="nickname"]')});
