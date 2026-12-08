@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#090c1d">
   <title>오늘의 운세 · 오쭈다</title>
   <meta name="description" content="생년월일, 띠, 별자리로 보는 오늘의 운세">
-  <link rel="stylesheet" href="./style.css?v=20261208-fortune7">
+  <link rel="stylesheet" href="./style.css?v=20261208-fortune9">
   <script src="/shared/navigation/section-back.js?v=20261119-history1" data-return-to="hub" defer></script>
-  <script type="module" src="./app.mjs?v=20261208-fortune8"></script>
+  <script type="module" src="./app.mjs?v=20261208-fortune9"></script>
 </head>
 <body>
   <div class="wrap">
@@ -59,14 +59,25 @@
             </div>
           </div>
 
-          <div class="picker-block">
-            <span class="picker-label">띠</span>
-            <div id="zodiac-chips" class="chip-grid" role="group" aria-label="띠 선택"></div>
-          </div>
-
-          <div class="picker-block">
-            <span class="picker-label">별자리</span>
-            <div id="star-chips" class="chip-grid" role="group" aria-label="별자리 선택"></div>
+          <div class="roulette-pair">
+            <div class="wheel-box">
+              <span class="picker-label">띠</span>
+              <button type="button" class="wheel-step" data-wheel-step="zodiac:-1" aria-label="이전 띠">▲</button>
+              <div class="wheel-stage">
+                <div class="wheel-focus-bar" aria-hidden="true"></div>
+                <div id="zodiac-chips" class="wheel-window" role="listbox" aria-label="띠 선택"></div>
+              </div>
+              <button type="button" class="wheel-step" data-wheel-step="zodiac:1" aria-label="다음 띠">▼</button>
+            </div>
+            <div class="wheel-box">
+              <span class="picker-label">별자리</span>
+              <button type="button" class="wheel-step" data-wheel-step="star:-1" aria-label="이전 별자리">▲</button>
+              <div class="wheel-stage">
+                <div class="wheel-focus-bar" aria-hidden="true"></div>
+                <div id="star-chips" class="wheel-window" role="listbox" aria-label="별자리 선택"></div>
+              </div>
+              <button type="button" class="wheel-step" data-wheel-step="star:1" aria-label="다음 별자리">▼</button>
+            </div>
           </div>
 
           <div class="stage-footer is-end">

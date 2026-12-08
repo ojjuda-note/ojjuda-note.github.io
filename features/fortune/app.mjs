@@ -7,7 +7,7 @@ import {
   getZodiacByBirth,
   getStarSignByBirth,
   buildDailyFortune,
-} from './engine.mjs?v=20261208-fortune6';
+} from './engine.mjs?v=20261208-fortune9';
 import {
   renderOverallGaugeSvg,
   renderCompassSvg,
@@ -17,7 +17,7 @@ import {
   renderItemCharmSvg,
   renderZodiacMedallionSvg,
   renderConstellationSvg,
-} from './visuals.mjs?v=20261208-fortune6';
+} from './visuals.mjs?v=20261208-fortune9';
 
 const PREFS_KEY = 'ojjuda-daily-fortune-prefs-v1';
 
@@ -121,18 +121,45 @@ function setStep(nextStep) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function renderChips() {
-  els.zodiacGrid.innerHTML = ZODIAC_ANIMALS.map(z => `
-    <button type="button" class="chip-btn" data-zodiac="${z.id}" aria-pressed="${z.id === state.zodiacId}">
-      <span aria-hidden="true">${z.emoji}</span><span>${z.name}</span>
-    </button>
-  `).join('');
+const WHEEL_ITEM_HEIGHT = 52;
 
-  els.starGrid.innerHTML = STAR_SIGNS.map(s => `
-    <button type="button" class="chip-btn" data-star="${s.id}" aria-pressed="${s.id === state.starSignId}">
-      <span aria-hidden="true">${s.symbol}</span><span>${s.name}</span>
-    </button>
-  `).join('');
+function buildWheelDom(container, items, attrName) {
+  container.innerHTML = [
+    '<div class="wheel-pad" aria-hidden="true"></div>',
+    ...items.map(item => `
+      <button type="button" class="wheel-item" role="option" data-${attrName}="${item.id}" aria-selected="false">
+        <span aria-hidden="true">${item.emoji || item.symbol}</span><span>${item.name}</span>
+      </button>
+    `),
+    '<div class="wheel-pad" aria-hidden="true"></div>',
+  ].join('');
+}
+
+function syncWheelHighlight(container, items, selectedId, attrName, scrollBehavior = 'auto') {
+  const idx = Math.max(0, items.findIndex(x => x.id === selectedId));
+  for (const btn of container.querySelectorAll('.wheel-item')) {
+    const active = btn.dataset[attrName] === selectedId;
+    btn.classList.toggle('is-selected', active);
+    btn.setAttribute('aria-selected', String(active));
+  }
+  const targetTop = idx * WHEEL_ITEM_HEIGHT;
+  if (Math.abs(container.scrollTop - targetTop) > 2) {
+    container.dataset.programmatic = '1';
+    container.scrollTo({ top: targetTop, behavior: scrollBehavior });
+    clearTimeout(container._progTimer);
+    container._progTimer = setTimeout(() => { delete container.dataset.programmatic; }, 320);
+  }
+}
+
+let wheelsReady = false;
+function renderChips() {
+  if (!wheelsReady) {
+    buildWheelDom(els.zodiacGrid, ZODIAC_ANIMALS, 'zodiac');
+    buildWheelDom(els.starGrid, STAR_SIGNS, 'star');
+    wheelsReady = true;
+  }
+  syncWheelHighlight(els.zodiacGrid, ZODIAC_ANIMALS, state.zodiacId, 'zodiac', 'smooth');
+  syncWheelHighlight(els.starGrid, STAR_SIGNS, state.starSignId, 'star', 'smooth');
 }
 
 function renderFortune() {
@@ -298,18 +325,48 @@ function bindEvents() {
     renderFortune();
   });
 
-  els.zodiacGrid.addEventListener('click', event => {
-    const btn = event.target.closest('[data-zodiac]');
-    if (!btn) return;
-    state.zodiacId = btn.dataset.zodiac;
-    savePrefs();
-    renderFortune();
-  });
+  function bindWheel(container, items, getId, setId, attrName) {
+    let scrollTimer = null;
+    container.addEventListener('scroll', () => {
+      if (container.dataset.programmatic === '1') return;
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        const idx = Math.max(0, Math.min(items.length - 1, Math.round(container.scrollTop / WHEEL_ITEM_HEIGHT)));
+        const nextId = items[idx].id;
+        if (nextId !== getId()) {
+          setId(nextId);
+          savePrefs();
+          renderFortune();
+        }
+      }, 90);
+    }, { passive: true });
 
-  els.starGrid.addEventListener('click', event => {
-    const btn = event.target.closest('[data-star]');
-    if (!btn) return;
-    state.starSignId = btn.dataset.star;
+    container.addEventListener('click', event => {
+      const btn = event.target.closest(`[data-${attrName}]`);
+      if (!btn) return;
+      setId(btn.dataset[attrName]);
+      savePrefs();
+      renderFortune();
+    });
+  }
+
+  bindWheel(els.zodiacGrid, ZODIAC_ANIMALS, () => state.zodiacId, v => { state.zodiacId = v; }, 'zodiac');
+  bindWheel(els.starGrid, STAR_SIGNS, () => state.starSignId, v => { state.starSignId = v; }, 'star');
+
+  document.addEventListener('click', event => {
+    const stepBtn = event.target.closest('[data-wheel-step]');
+    if (!stepBtn) return;
+    const [kind, deltaStr] = stepBtn.dataset.wheelStep.split(':');
+    const delta = Number(deltaStr) || 0;
+    if (kind === 'zodiac') {
+      const cur = ZODIAC_ANIMALS.findIndex(z => z.id === state.zodiacId);
+      const next = (cur + delta + ZODIAC_ANIMALS.length) % ZODIAC_ANIMALS.length;
+      state.zodiacId = ZODIAC_ANIMALS[next].id;
+    } else {
+      const cur = STAR_SIGNS.findIndex(s => s.id === state.starSignId);
+      const next = (cur + delta + STAR_SIGNS.length) % STAR_SIGNS.length;
+      state.starSignId = STAR_SIGNS[next].id;
+    }
     savePrefs();
     renderFortune();
   });
