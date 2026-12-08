@@ -23,6 +23,24 @@
       href: 'https://play.google.com/apps/testing/kr.framenote.camera.studio',
       image: '/features/lifetime/focus.webp', width: 260, height: 260,
       label: '오쭈다 포커스 앱 열기'
+    },
+    star: {
+      name: '별보기', caption: '밤하늘 별자리',
+      href: '/star/',
+      image: '/star/icon-192.png', width: 192, height: 192,
+      label: '별보기, 실시간 밤하늘 보기'
+    },
+    lifetime: {
+      name: '수명시계', caption: '인생 하루 시계',
+      href: '/lifetime/',
+      image: '/lifetime/icon-192.png', width: 192, height: 192,
+      label: '수명시계, 내 인생 시계 보기'
+    },
+    fortune: {
+      name: '오늘의 운세', caption: '하루 흐름·행운',
+      href: '/features/fortune/',
+      image: '/features/home/daily-fortune.webp', width: 768, height: 768,
+      label: '오늘의 운세 보기'
     }
   };
 

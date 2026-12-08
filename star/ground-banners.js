@@ -30,23 +30,24 @@ function largestGroundSlot(x, span, view, controls) {
  return {x,top:bestTop,width:span,height:bestHeight};
 }
 
-export function bannerLayout(view, controls) {
- const {width}=view, gap=6;
+export function bannerLayout(view, controls, count = 6) {
+ const {width}=view, gap=5;
  const mobile=width<700;
- const span=Math.min(width-20,mobile?510:740);
+ const span=Math.min(width-20,mobile?510:780);
  const slots=[largestGroundSlot((width-span)/2,span,view,controls)];
  if(width>=840){
-  const sideWidth=Math.min(356,Math.max(272,(width-740)/2-20));
+  const sideWidth=Math.min(356,Math.max(272,(width-780)/2-20));
   for(const x of [12,width-sideWidth-12])slots.push(largestGroundSlot(x,sideWidth,view,controls));
  }
  let best=null;
  for(const slot of slots){
-  const columns=slot.width<560?2:4, rows=4/columns;
+  const columns=slot.width<460?2:slot.width<680?3:Math.min(count,6), rows=Math.ceil(count/columns);
   const available=(slot.height-(rows-1)*gap)/rows;
-  if(available<14)continue;
-  // Keep the grid stable as the horizon moves. At small sizes shrink the
-  // entire composition so lettering and illustrations keep their proportions.
-  const rowHeight=Math.min(rows===2?106:84, Math.max(52,available*.9));
+  if(available<12)continue;
+  // Keep the grid compact and stable as the horizon moves. At small sizes shrink
+  // the entire composition so lettering and illustrations keep their proportions.
+  const maxRow=rows>=3?46:rows===2?50:54;
+  const rowHeight=Math.min(maxRow, Math.max(36,available*.9));
   const gridHeight=rows*rowHeight+(rows-1)*gap;
   const size=Math.min(1,slot.height*.96/gridHeight);
   const opacity=Math.min(1,Math.max(0,(size-.37)/.42));
@@ -61,6 +62,7 @@ export function bannerLayout(view, controls) {
 
 export function groundBanners(view, strip, controls, redraw) {
  const mask=strip.parentElement;
+ const count=Math.max(1,strip.children.length);
  let blockers=[],previous='';
  const measure=()=>{
   const bounds=view.getBoundingClientRect();
@@ -73,7 +75,7 @@ export function groundBanners(view, strip, controls, redraw) {
  document.fonts?.ready.then(measure);
  measure();
  return (width,height,scale,camera,ceiling,clear)=>{
-  const box=clear?bannerLayout({width,height,scale,camera,ceiling},blockers):null;
+  const box=clear?bannerLayout({width,height,scale,camera,ceiling},blockers,count):null;
   const key=box?[width,height,box.slot.x,box.slot.top,box.slot.width,box.slot.height].join(','):'hidden';
   if(key===previous)return;
   previous=key;
