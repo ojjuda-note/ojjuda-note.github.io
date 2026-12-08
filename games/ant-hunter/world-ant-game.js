@@ -11,7 +11,7 @@
       const dialog = document.createElement('dialog');
       dialog.className = 'tour-game-dialog ant-game-dialog';
       dialog.setAttribute('aria-label', '개미 사냥');
-      dialog.innerHTML = '<header class="tour-game-header"><button type="button" class="arcade-return">← 오쭈다 오락실</button><span>개미 사냥 · 시즌 1</span></header><iframe title="개미 사냥" src="/games/ant-hunter/index.html?v=20261209-ant5" allow="autoplay; fullscreen"></iframe>';
+      dialog.innerHTML = '<header class="tour-game-header"><button type="button" class="arcade-return">← 오쭈다 오락실</button><span>개미 사냥 · 시즌 1</span></header><iframe title="개미 사냥" src="/games/ant-hunter/index.html?v=20261209-ant6" allow="autoplay; fullscreen"></iframe>';
       const frame = dialog.querySelector('iframe');
       let ready = false;
       let closed = false;

@@ -21,10 +21,11 @@ const el = {
   canvas: $('arena'), hud: $('hud'), gold: $('hud-gold').querySelector('b'), timer: $('hud-timer'),
   kills: $('hud-kills').querySelector('b'), combo: $('combo'), comboN: $('combo').querySelector('b'),
   toast: $('toast'), bossBar: $('boss-bar'), bossFill: $('boss-fill'), bossHp: $('boss-hp'),
-  start: $('start'), result: $('result'), sheet: $('sheet'), sheetTitle: $('sheet-title'), sheetBody: $('sheet-body'),
+  entry: $('entry'), start: $('start'), result: $('result'), sheet: $('sheet'),
+  sheetTitle: $('sheet-title'), sheetBody: $('sheet-body'),
   weaponChip: $('weapon-chip'), weaponIcon: $('weapon-icon'), weaponName: $('weapon-name'), weaponDps: $('weapon-dps'),
-  dockUpgrade: $('dock-upgrade'), dockCodex: $('dock-codex'), dockSeason: $('dock-season'),
-  startArt: $('start-art'), factTime: $('fact-time'), factConcurrent: $('fact-concurrent'),
+  dockUpgrade: $('dock-upgrade'), dockCodex: $('dock-codex'),
+  entryGold: $('entry-gold'), factTime: $('fact-time'), factConcurrent: $('fact-concurrent'),
   factWeapon: $('fact-weapon'), startRecord: $('start-record'), btnBoss: $('btn-boss'),
   resultEyebrow: $('result-eyebrow'), resultTitle: $('result-title'), resultKills: $('result-kills'),
   resultGold: $('result-gold'), resultCombo: $('result-combo'), resultNote: $('result-note'),
@@ -38,8 +39,11 @@ const state = {
   world: null, mode: 'hunt', running: false, paused: false, sheet: null,
   aim: null, active: false, pointerDown: false, last: 0, clock: 0, dpr: 1,
   anims: [], toastTimer: null, comboPop: 0, startedAt: 0, seenAchievements: new Set(),
-  width: 390, height: 700, ready: false, guestUsed: false,
+  width: 390, height: 700, ready: false, guestUsed: false, upgradeTab: 'gear',
 };
+
+/* The strike point sits above the finger so the aim ring and tool stay visible. */
+const TOUCH_LIFT = { mouse: 0, pen: 46, touch: 62 };
 
 /* ------------------------------------------------------------------ setup -- */
 
@@ -92,11 +96,11 @@ function attackFor(tier, tracks, huntLevel, cdFactor = 1) {
 
 function refreshDock() {
   const p = state.profile;
-  el.dockUpgrade.textContent = fmt(p.gold) + ' ZU';
-  el.dockUpgrade.parentElement.classList.toggle('alert', canBuyAnything());
+  const canBuy = canBuyAnything();
+  el.dockUpgrade.hidden = !canBuy;
+  el.dockUpgrade.parentElement.classList.toggle('alert', canBuy);
   const known = Object.keys(p.codex).length;
   el.dockCodex.textContent = `${Math.min(known, SPECIES.length)}/${SPECIES.length}`;
-  el.dockSeason.textContent = p.seasons.ants.cleared ? '시즌 1 완료' : '시즌 1';
 }
 
 function canBuyAnything() {
@@ -118,14 +122,14 @@ function refreshStart() {
   el.factTime.textContent = `${runSeconds(p.huntLevel)}초`;
   el.factConcurrent.textContent = `${concurrentTarget(p.huntLevel, stageIndexFor(p.killsSeason))}마리`;
   el.factWeapon.textContent = WEAPONS[p.weaponTier - 1].name;
-  el.startArt.style.backgroundImage = "url('/assets/design/games/ant.webp?v=20261209-ant1')";
+  el.entryGold.textContent = `${fmt(p.gold)} G`;
   const best = p.bestRun;
   el.startRecord.textContent = best.kills
-    ? `가장 잘한 사냥 ${fmt(best.kills)}마리 · ${fmt(best.gold)} ZU · 최고 연속 ${fmt(best.combo)} · 시즌 누적 ${fmt(p.killsSeason)}마리`
-    : '첫 사냥을 시작해 보세요. 도구는 자동으로 계속 공격합니다.';
+    ? `최고 기록 ${fmt(best.kills)}마리 · ${fmt(best.gold)} G · 시즌 누적 ${fmt(p.killsSeason)}마리 · 최고 연속 ${fmt(best.combo)}`
+    : '첫 사냥이에요. 도구는 자동으로 계속 공격합니다.';
   el.btnBoss.hidden = p.killsSeason < QUEEN_UNLOCK;
-  el.btnBoss.textContent = `여왕개미 도전 · ${fmt(queenHp(p.huntLevel))} 체력`;
-  el.weaponIcon.src = `/games/ant-hunter/art/w${String(p.weaponTier).padStart(2, '0')}-${WEAPONS[p.weaponTier - 1].id}.png?v=20261209-ant1`;
+  el.btnBoss.textContent = `여왕개미 도전 · 체력 ${fmt(queenHp(p.huntLevel))}`;
+  el.weaponIcon.src = `/games/ant-hunter/art/w${String(p.weaponTier).padStart(2, '0')}-${WEAPONS[p.weaponTier - 1].id}.png?v=20261209-ant6`;
   el.weaponName.textContent = WEAPONS[p.weaponTier - 1].name;
   el.weaponDps.textContent = `초당 ${dpsOf(atk, atk.mode === 'multi' ? atk.picks : 1).toFixed(1)}`;
   refreshDock();
@@ -156,7 +160,7 @@ function startRun(mode = 'hunt') {
   state.running = true;
   state.paused = false;
   state.startedAt = state.clock;
-  el.start.hidden = true;
+  el.entry.hidden = true;
   el.result.hidden = true;
   closeSheet(true);
   el.hud.dataset.idle = 'false';
@@ -245,7 +249,7 @@ function showResult(result) {
   el.resultEyebrow.textContent = result.mode === 'boss' ? '여왕개미 도전' : '사냥 결과';
   el.resultTitle.textContent = clear ? '여왕개미를 몰아냈어요!' : fail ? '여왕개미가 버텼어요' : '사냥을 마쳤어요';
   el.resultKills.textContent = fmt(result.kills);
-  el.resultGold.textContent = `${fmt(result.gold)} ZU`;
+  el.resultGold.textContent = `${fmt(result.gold)} G`;
   el.resultCombo.textContent = fmt(result.combo);
   const p = state.profile;
   if (clear) {
@@ -430,8 +434,13 @@ function frame(now) {
 
 function pointerPos(event) {
   const rect = el.canvas.getBoundingClientRect();
-  return { x: (event.clientX - rect.left) * (state.width / rect.width),
-    y: (event.clientY - rect.top) * (state.height / rect.height) };
+  const sx = state.width / rect.width, sy = state.height / rect.height;
+  const lift = TOUCH_LIFT[event.pointerType] ?? 0;
+  // Touch aims above the fingertip and always stays inside the play area under the HUD.
+  return {
+    x: clamp((event.clientX - rect.left) * sx, 8, state.width - 8),
+    y: clamp((event.clientY - rect.top) * sy - lift, 8, state.height - 8),
+  };
 }
 
 function bindInput() {
@@ -466,7 +475,7 @@ function openSheet(name) {
   state.sheet = name;
   el.sheet.hidden = false;
   if (state.running) state.paused = true;
-  el.sheetTitle.textContent = { upgrade: '강화', codex: '도감과 업적', season: '시즌', settings: '설정', help: '놀이 방법', pause: '잠시 멈춤' }[name] || '도감';
+  el.sheetTitle.textContent = { upgrade: '강화', codex: '도감과 업적', season: '시즌', settings: '설정', pause: '잠시 멈춤' }[name] || '도감';
   renderSheet();
   el.sheetBody.scrollTop = 0;
   audio.play('ui');
@@ -483,80 +492,7 @@ function closeSheet(silent = false) {
 function renderSheet() {
   const p = state.profile;
   const name = state.sheet;
-  if (name === 'upgrade') {
-    const atk = attackFor(p.weaponTier, p.tracks, p.huntLevel);
-    const helperAtk = i => p.helpers[i] ? attackFor(p.helpers[i].tier, p.helpers[i], p.huntLevel, HELPER.cdFactor[i]) : null;
-    const rows = [];
-    rows.push(`<p class="sheet-note">지금 <b>${fmt(p.gold)} ZU</b>가 있어요. 강화는 사냥 중에도 바로 적용됩니다.</p>`);
-
-    rows.push('<section class="sheet-section"><h3>사냥 레벨</h3>');
-    rows.push(row({
-      thumb: '', title: `사냥 레벨 ${p.huntLevel}`, sub: `사냥 시간 ${runSeconds(p.huntLevel)}초 · 동시 ${concurrentTarget(p.huntLevel, stageIndexFor(p.killsSeason))}마리 · 공속 +${((p.huntLevel - 1) * 1.5).toFixed(1)}%`,
-      action: buyButton(p.huntLevel < HUNT.max ? huntCost(p.huntLevel + 1) : null, p.gold, p.huntLevel < HUNT.max, 'upgrade:hunt'),
-      progress: p.huntLevel / HUNT.max,
-    }));
-    rows.push('</section>');
-
-    rows.push('<section class="sheet-section"><h3>무기</h3>');
-    const cur = WEAPONS[p.weaponTier - 1];
-    rows.push(row({
-      thumb: weaponSrc(p.weaponTier), title: `${cur.name} · ${p.weaponTier}단계`,
-      sub: `${cur.tip} · 초당 ${dpsOf(atk, atk.mode === 'multi' ? atk.picks : 1).toFixed(1)}`,
-      action: p.weaponTier < WEAPONS.length ? buyButton(weaponCost(p.weaponTier + 1), p.gold, true, 'upgrade:weapon') : '<span class="buy max">최고 단계</span>',
-      progress: p.weaponTier / WEAPONS.length,
-    }));
-    if (p.weaponTier < WEAPONS.length) {
-      const next = WEAPONS[p.weaponTier];
-      rows.push(row({ thumb: weaponSrc(p.weaponTier + 1), title: `다음 · ${next.name}`, sub: next.tip, action: '', progress: 0, muted: true }));
-    }
-    rows.push('</section>');
-
-    rows.push('<section class="sheet-section"><h3>강화</h3>');
-    for (const key of ['power', 'speed', 'range']) {
-      const t = TRACKS[key];
-      const lv = p.tracks[key];
-      const value = key === 'power' ? `+${(lv * t.step * 100).toFixed(0)}% 피해`
-        : key === 'speed' ? `+${(lv * t.step * 100).toFixed(0)}% 공격 속도` : `+${(lv * t.step * 100).toFixed(0)}% 범위`;
-      rows.push(row({
-        thumb: '', title: `${t.name} ${lv}`, sub: value,
-        action: lv < t.max ? buyButton(trackCost(key, lv + 1), p.gold, true, `upgrade:track:${key}`) : '<span class="buy max">최대</span>',
-        progress: lv / t.max,
-      }));
-    }
-    rows.push('</section>');
-
-    rows.push('<section class="sheet-section"><h3>조수</h3>');
-    for (let i = p.helpers.length; i < 2; i += 1) {
-      rows.push(row({
-        thumb: `/games/ant-hunter/art/helper${i + 1}.png?v=20261209-ant1`,
-        title: `${i + 1}번 조수 고용`,
-        sub: i === 0 ? '플레이어 처음 공격 속도의 절반으로 바늘부터 시작해요.' : '두 번째 조수는 조금 더 빠르게 시작해요.',
-        action: buyButton(HELPER.hireCost[i], p.gold, true, `upgrade:helper:${i}`), progress: 0,
-      }));
-    }
-    p.helpers.forEach((helper, i) => {
-      const hAtk = helperAtk(i);
-      rows.push(row({
-        thumb: weaponSrc(helper.tier), title: `${i + 1}번 조수 · ${WEAPONS[helper.tier - 1].name}`,
-        sub: `초당 ${dpsOf(hAtk, hAtk.mode === 'multi' ? hAtk.picks : 1).toFixed(1)} · 공격력 ${helper.power} · 공속 ${helper.speed} · 범위 ${helper.range}`,
-        action: helper.tier < WEAPONS.length ? buyButton(Math.round(weaponCost(helper.tier + 1) * HELPER.weaponFactor), p.gold, true, `upgrade:helperWeapon:${i}`) : '<span class="buy max">최고</span>',
-        progress: helper.tier / WEAPONS.length,
-      }));
-      for (const key of ['power', 'speed', 'range']) {
-        const cost = Math.round(trackCost(key, helper[key] + 1) * HELPER.costFactor);
-        rows.push(row({
-          thumb: '', title: `${i + 1}번 조수 · ${TRACKS[key].name} ${helper[key]}`,
-          sub: `다음 강화 ${fmt(cost)} ZU`,
-          action: helper[key] < TRACKS[key].max ? buyButton(cost, p.gold, true, `upgrade:helperTrack:${i}:${key}`) : '<span class="buy max">최대</span>',
-          progress: helper[key] / TRACKS[key].max, compact: true,
-        }));
-      }
-    });
-    rows.push('</section>');
-    el.sheetBody.innerHTML = rows.join('');
-    bindBuy();
-    return;
-  }
+  if (name === 'upgrade') { renderUpgradeSheet(p); return; }
 
   if (name === 'codex') {
     const html = [];
@@ -567,20 +503,20 @@ function renderSheet() {
       const seen = i <= unlockedIndex || p.codex[spec.id];
       const count = p.codex[spec.id] || 0;
       html.push(`<div class="dex ${seen ? '' : 'unknown'}">
-        <img src="/games/ant-hunter/art/ant${i + 1}.png?v=20261209-ant1" alt="">
+        <img src="/games/ant-hunter/art/ant${i + 1}.png?v=20261209-ant6" alt="">
         <div class="dex-wrap">
           <b>${seen ? spec.name : '아직 모르는 개미'}</b>
           <small>${seen ? spec.note : '시즌 누적 마리가 쌓이면 모습을 드러내요.'}</small>
-          ${seen ? `<div class="stat-line"><span>체력 ${spec.hp}</span><span>${spec.gold} ZU</span></div>` : ''}
+          ${seen ? `<div class="stat-line"><span>체력 ${spec.hp}</span><span>${spec.gold} G</span></div>` : ''}
           <div class="count">${count ? fmt(count) + '마리' : ''}</div>
         </div></div>`);
     });
     const queenSeen = p.codex.queen || p.killsSeason >= QUEEN_UNLOCK;
     html.push(`<div class="dex ${queenSeen ? '' : 'unknown'}">
-      <img src="/games/ant-hunter/art/queen.png?v=20261209-ant1" alt="">
+      <img src="/games/ant-hunter/art/queen.png?v=20261209-ant6" alt="">
       <div class="dex-wrap"><b>${queenSeen ? QUEEN.name : '아직 모르는 보스'}</b>
       <small>${queenSeen ? QUEEN.note : '시즌 누적 15만 마리를 넘기면 나타나요.'}</small>
-      ${queenSeen ? `<div class="stat-line"><span>보스</span><span>${QUEEN.gold} ZU</span></div>` : ''}
+      ${queenSeen ? `<div class="stat-line"><span>보스</span><span>${QUEEN.gold} G</span></div>` : ''}
       <div class="count">${p.bossWins ? p.bossWins + '번 퇴치' : ''}</div></div></div>`);
     html.push('</div></section>');
     html.push('<section class="sheet-section"><h3>도구 12단계</h3><div class="weapon-list">');
@@ -660,27 +596,6 @@ function renderSheet() {
     return;
   }
 
-  if (name === 'help') {
-    el.sheetBody.innerHTML = `
-      <p class="sheet-note">개미 사냥은 손을 계속 대고 있지 않아도 됩니다.</p>
-      <div class="sheet-section"><h3>공격</h3>
-        <div class="row"><div class="body"><b>누르면 그 자리를 계속 공격</b>
-        <small>화면을 한 번 누르면 그 자리에 도구가 계속 내려꽂혀요. 다른 곳을 누르면 공격 위치가 옮겨갑니다. 누른 채로 끌면 위치를 따라와요.</small></div></div>
-      </div>
-      <div class="sheet-section"><h3>성장</h3>
-        <div class="row"><div class="body"><b>사냥 레벨</b><small>사냥 시간과 동시에 나오는 개미 수, 공격 속도가 함께 늘어요.</small></div></div>
-        <div class="row"><div class="body"><b>무기 12단계</b><small>바늘 → 포크 → 수저 → 주걱 → 파리채 → 운동화 → 스프레이 → 화염방사기 → 레이저 → 청소기.</small></div></div>
-        <div class="row"><div class="body"><b>조수</b><small>두 명까지 고용해요. 조수는 스스로 몰린 곳을 찾아 공격합니다.</small></div></div>
-      </div>
-      <div class="sheet-section"><h3>장애물</h3>
-        <div class="row"><div class="body"><b>숨는 개미</b><small>돌·나뭇잎·상자 아래에 숨은 개미는 맞지 않아요. 장애물을 때려 치우면 다시 드러납니다. 음식물에는 개미가 모이고, 구멍은 계속 개미를 내보냅니다.</small></div></div>
-      </div>
-      <div class="sheet-section"><h3>여왕개미</h3>
-        <div class="row"><div class="body"><b>시즌 보스</b><small>시즌 누적 15만 마리를 넘기면 도전할 수 있어요. 100초 안에 여왕을 쓰러뜨리면 시즌 1 완료입니다.</small></div></div>
-      </div>`;
-    return;
-  }
-
   if (name === 'pause') {
     el.sheetBody.innerHTML = `
       <p class="sheet-note">사냥을 잠시 멈췄어요.</p>
@@ -698,7 +613,124 @@ function renderSheet() {
 
 function weaponSrc(tier) {
   const w = WEAPONS[tier - 1];
-  return `/games/ant-hunter/art/w${String(tier).padStart(2, '0')}-${w.id}.png?v=20261209-ant1`;
+  return `/games/ant-hunter/art/w${String(tier).padStart(2, '0')}-${w.id}.png?v=20261209-ant6`;
+}
+
+/* The upgrade sheet shows one thing at a time: weapons and abilities, or the helpers. */
+function renderUpgradeSheet(p) {
+  const tab = state.upgradeTab === 'helpers' ? 'helpers' : 'gear';
+  const atk = attackFor(p.weaponTier, p.tracks, p.huntLevel);
+  const html = [];
+  html.push(`<div class="sheet-gold"><span>보유</span><b>${fmt(p.gold)} G</b></div>`);
+  html.push(`<div class="seg-tabs" role="tablist">
+    <button type="button" role="tab" data-tab="gear" class="${tab === 'gear' ? 'on' : ''}" aria-selected="${tab === 'gear'}">무기 · 능력</button>
+    <button type="button" role="tab" data-tab="helpers" class="${tab === 'helpers' ? 'on' : ''}" aria-selected="${tab === 'helpers'}">조수 ${p.helpers.length}/2</button>
+  </div>`);
+
+  if (tab === 'gear') {
+    html.push('<section class="sheet-section"><h3>사냥 레벨</h3>');
+    html.push(upRow({
+      title: `사냥 레벨 ${p.huntLevel}`,
+      value: `${runSeconds(p.huntLevel)}초`,
+      note: p.huntLevel < HUNT.max
+        ? `사냥 시간 ${runSeconds(p.huntLevel + 1)}초 · 동시 ${concurrentTarget(p.huntLevel + 1, stageIndexFor(p.killsSeason))}마리`
+        : '최고 레벨이에요',
+      action: buyButton(p.huntLevel < HUNT.max ? huntCost(p.huntLevel + 1) : null, p.gold, p.huntLevel < HUNT.max, 'upgrade:hunt'),
+      progress: p.huntLevel / HUNT.max,
+    }));
+    html.push('</section>');
+
+    const cur = WEAPONS[p.weaponTier - 1];
+    const next = p.weaponTier < WEAPONS.length ? WEAPONS[p.weaponTier] : null;
+    html.push('<section class="sheet-section"><h3>무기</h3>');
+    html.push(upRow({
+      thumb: weaponSrc(p.weaponTier),
+      title: `${cur.name} · ${p.weaponTier}단계`,
+      value: `초당 ${dpsOf(atk, atk.mode === 'multi' ? atk.picks : 1).toFixed(1)}`,
+      note: next ? `다음 ${next.name}` : '마지막 도구예요',
+      action: next ? buyButton(weaponCost(p.weaponTier + 1), p.gold, true, 'upgrade:weapon') : '<span class="buy max">최고</span>',
+      progress: p.weaponTier / WEAPONS.length,
+    }));
+    html.push('</section>');
+
+    html.push('<section class="sheet-section"><h3>능력</h3>');
+    for (const key of ['power', 'speed', 'range']) {
+      const t = TRACKS[key];
+      const lv = p.tracks[key];
+      const pct = v => `+${(v * t.step * 100).toFixed(0)}%`;
+      html.push(upRow({
+        title: t.name,
+        value: `Lv.${lv} ${pct(lv)}`,
+        note: lv < t.max ? `다음 Lv.${lv + 1} ${pct(lv + 1)}` : '최대',
+        action: lv < t.max ? buyButton(trackCost(key, lv + 1), p.gold, true, `upgrade:track:${key}`) : '<span class="buy max">최대</span>',
+        progress: lv / t.max,
+      }));
+    }
+    html.push('</section>');
+  } else {
+    html.push('<section class="sheet-section"><h3>조수</h3>');
+    if (!p.helpers.length) html.push('<p class="sheet-note">조수는 스스로 몰린 곳을 찾아 공격하고, 사냥 중에 고용해도 바로 합류해요.</p>');
+    p.helpers.forEach((helper, i) => {
+      const w = WEAPONS[helper.tier - 1];
+      const nextW = helper.tier < WEAPONS.length ? WEAPONS[helper.tier] : null;
+      const hAtk = attackFor(helper.tier, helper, p.huntLevel, HELPER.cdFactor[i]);
+      html.push(`<div class="helper-head"><b>${i + 1}번 조수 · ${w.name}</b><em>초당 ${dpsOf(hAtk, hAtk.mode === 'multi' ? hAtk.picks : 1).toFixed(1)}</em></div>`);
+      html.push(upRow({
+        thumb: weaponSrc(helper.tier),
+        title: nextW ? `무기 → ${nextW.name}` : '무기 최고 단계',
+        value: `${helper.tier}단계`,
+        note: nextW ? '조수 무기도 따로 올려요' : '더 올릴 무기가 없어요',
+        action: nextW ? buyButton(Math.round(weaponCost(helper.tier + 1) * HELPER.weaponFactor), p.gold, true, `upgrade:helperWeapon:${i}`) : '<span class="buy max">최고</span>',
+        progress: helper.tier / WEAPONS.length,
+      }));
+      html.push('<div class="mini-grid">');
+      for (const key of ['power', 'speed', 'range']) {
+        const lv = helper[key];
+        html.push(miniCard({
+          label: TRACKS[key].name,
+          value: `+${(lv * TRACKS[key].step * 100).toFixed(0)}%`,
+          cost: lv < TRACKS[key].max ? Math.round(trackCost(key, lv + 1) * HELPER.costFactor) : null,
+          gold: p.gold,
+          action: `upgrade:helperTrack:${i}:${key}`,
+        }));
+      }
+      html.push('</div>');
+    });
+    for (let i = p.helpers.length; i < 2; i += 1) {
+      html.push(upRow({
+        thumb: `/games/ant-hunter/art/helper${i + 1}.png?v=20261209-ant6`,
+        title: `${i + 1}번 조수 고용`,
+        value: `${fmt(HELPER.hireCost[i])} G`,
+        note: i === 0 ? '내 공격 속도의 절반으로 시작해요' : '두 번째 조수는 조금 더 빨라요',
+        action: buyButton(HELPER.hireCost[i], p.gold, true, `upgrade:helper:${i}`),
+        progress: 0,
+      }));
+    }
+    html.push('</section>');
+  }
+  el.sheetBody.innerHTML = html.join('');
+  bindBuy();
+  el.sheetBody.querySelectorAll('[data-tab]').forEach(button => {
+    button.addEventListener('click', () => { state.upgradeTab = button.dataset.tab; renderSheet(); });
+  });
+}
+
+function upRow({ thumb, title, value, note, action, progress = 0 }) {
+  return `<div class="up-row">
+    ${thumb ? `<span class="thumb"><img src="${thumb}" alt=""></span>` : ''}
+    <div class="up-main">
+      <div class="up-line"><b>${title}</b><em>${value}</em></div>
+      ${note ? `<small>${note}</small>` : ''}
+      ${progress ? `<div class="track"><i style="width:${Math.min(100, progress * 100)}%"></i></div>` : ''}
+    </div>${action || ''}</div>`;
+}
+
+function miniCard({ label, value, cost, gold, action }) {
+  const maxed = cost === null;
+  const can = !maxed && gold >= cost;
+  return `<div class="mini"><span>${label}</span><b>${value}</b>${maxed
+    ? '<button type="button" disabled class="max">최대</button>'
+    : `<button type="button" data-buy="${action}" ${can ? '' : 'disabled'}>${fmt(cost)} G</button>`}</div>`;
 }
 
 function row({ thumb, title, sub, action, progress = 0, muted = false, compact = false }) {
@@ -712,7 +744,7 @@ function row({ thumb, title, sub, action, progress = 0, muted = false, compact =
 function buyButton(cost, gold, enabled, action) {
   if (cost === null) return '<span class="buy max">최대</span>';
   const can = enabled && gold >= cost;
-  return `<button class="buy" data-buy="${action}" ${can ? '' : 'disabled'}>${fmt(cost)} ZU</button>`;
+  return `<button class="buy" data-buy="${action}" ${can ? '' : 'disabled'}>${fmt(cost)} G</button>`;
 }
 
 function switchRow(key, title, sub, on) {
@@ -783,10 +815,9 @@ function bindUi() {
   $('btn-again').addEventListener('click', () => startRun(state.mode === 'boss' && state.profile.bossWins === 0 ? 'boss' : 'hunt'));
   $('btn-upgrade-first').addEventListener('click', () => openSheet('upgrade'));
   $('btn-upgrade-again').addEventListener('click', () => openSheet('upgrade'));
-  $('btn-help').addEventListener('click', () => openSheet('help'));
   $('btn-result-close').addEventListener('click', () => {
     el.result.hidden = true;
-    el.start.hidden = false;
+    el.entry.hidden = false;
     state.world = null;
     refreshStart();
   });

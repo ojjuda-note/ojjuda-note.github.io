@@ -6,10 +6,22 @@
 import { SPECIES, OBSTACLES, WEAPONS } from './balance.mjs';
 
 const BASE = '/games/ant-hunter/art';
-const VER = '20261209-ant1';
+const VER = '20261209-ant6';
 const url = name => `${BASE}/${name}.png?v=${VER}`;
 
 const ANT_FILES = ['ant1', 'ant2', 'ant3', 'ant4', 'ant5'];
+const ANT_KEYS = ['ant1', 'ant2', 'ant3', 'ant4', 'ant5', 'queen'];
+/* Where the body render's segments sit, as a fraction of its height measured
+   from the head front (0) to the abdomen tip (1). The three leg pairs and the
+   two antennae attach at these anchors, so every leg grows from the thorax. */
+const RIG = {
+  ant1: { hip: [0.44, 0.505, 0.57], head: 0.075, hipX: 0.050 },
+  ant2: { hip: [0.35, 0.425, 0.50], head: 0.07, hipX: 0.055 },
+  ant3: { hip: [0.34, 0.415, 0.49], head: 0.07, hipX: 0.055 },
+  ant4: { hip: [0.38, 0.45, 0.52], head: 0.08, hipX: 0.055 },
+  ant5: { hip: [0.34, 0.415, 0.49], head: 0.065, hipX: 0.055 },
+  queen: { hip: [0.26, 0.335, 0.41], head: 0.05, hipX: 0.045 },
+};
 const WEAPON_FILES = WEAPONS.map(w => `w${String(w.tier).padStart(2, '0')}-${w.id}`);
 const OBSTACLE_FILES = { rock: 'o-rock', leaf: 'o-leaf', crate: 'o-crate', crumb: 'o-crumb', hole: 'o-hole' };
 
@@ -17,7 +29,6 @@ export const art = {
   ready: false, images: {}, antFrames: [], queenFrames: [], deadFrames: [], queenDead: null,
   floor: null, floorSoil: null, helper: [], weapons: {},
 };
-
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -37,13 +48,8 @@ export async function loadArt() {
   Object.entries(OBSTACLE_FILES).forEach(([k, f]) => key('obstacle-' + k, url(f)));
   key('helper1', url('helper1'));
   key('helper2', url('helper2'));
-  key('floor', `${BASE}/floor-wood.webp?v=${VER}`);
-  key('floor-soil', `${BASE}/floor-soil.webp?v=${VER}`);
-  key('cover', `/assets/design/games/ant.webp?v=${VER}`);
   await Promise.all(jobs);
 
-  art.floor = art.images.floor || null;
-  art.floorSoil = art.images['floor-soil'] || null;
   art.helper = [art.images.helper1, art.images.helper2].filter(Boolean);
   WEAPONS.forEach((w, i) => {
     const img = art.images[WEAPON_FILES[i]];
@@ -57,7 +63,7 @@ export async function loadArt() {
     art.deadFrames[i] = built.dead;
   });
   if (art.images.queenbody) {
-    const built = buildFrames(art.images.queenbody, 5, 144);
+    const built = buildFrames(art.images.queenbody, 5, 168);
     art.queenFrames = built.walk;
     art.queenDead = built.dead;
   }
@@ -106,8 +112,9 @@ function joint(ctx, x, y, r, dark, light) {
 
 /*
  * Bakes one ant into six gait frames plus a tipped-over frame.
- * The source studio render is the leg-free body; three jointed legs grow out
- * of each side of the thorax and step in an alternating tripod.
+ * The studio render supplies head, thorax and abdomen; the jointed legs all
+ * grow out of the thorax (front pair forward, middle pair sideways, rear pair
+ * back over the abdomen) and the two antennae come out of the head front.
  */
 function buildFrames(img, species, size = 112) {
   const walk = [];
@@ -116,6 +123,7 @@ function buildFrames(img, species, size = 112) {
   const bw = img.width * scale, bh = img.height * scale;
   const colors = LEG_COLORS[species % LEG_COLORS.length];
   const unit = size / 112;
+  const rig = RIG[ANT_KEYS[species]] || RIG.ant1;
 
   for (let f = 0; f < 6; f += 1) {
     const canvas = document.createElement('canvas');
@@ -123,19 +131,13 @@ function buildFrames(img, species, size = 112) {
     const ctx = canvas.getContext('2d');
     ctx.translate(size / 2, size / 2);
     const phase = (f / 6) * Math.PI * 2;
-    ctx.save();
-    ctx.translate(0, bh * 0.5);
-    drawLegs(ctx, phase, size, colors, species, false, unit);
-    ctx.restore();
+    drawLegs(ctx, phase, size, colors, species, false, unit, rig, bh);
     ctx.save();
     ctx.rotate(Math.sin(phase * 2) * 0.02);
     ctx.drawImage(img, -bw / 2, -bh / 2, bw, bh);
     ctx.restore();
-    ctx.save();
-    ctx.translate(0, bh * 0.5);
-    drawAntennae(ctx, phase, size, colors, unit);
-    ctx.restore();
-    walk.push(canvas);
+    drawAntennae(ctx, phase, size, colors, unit, rig, bh);
+    walk.push(stylizeFrame(canvas, size));
   }
 
   const dead = document.createElement('canvas');
@@ -144,65 +146,95 @@ function buildFrames(img, species, size = 112) {
   dctx.translate(size / 2, size / 2);
   dctx.save();
   dctx.rotate(Math.PI * 0.94);
-  dctx.translate(0, bh * 0.5);
-  drawLegs(dctx, 0, size, colors, species, true, unit);
+  drawLegs(dctx, 0, size, colors, species, true, unit, rig, bh);
   dctx.restore();
   dctx.globalAlpha = 0.95;
   dctx.drawImage(img, -bw / 2, -bh / 2, bw, bh);
   dctx.globalAlpha = 1;
-  return { walk, dead };
+  return { walk, dead: stylizeFrame(dead, size) };
+}
+
+/* A cream halo outside a dark rim keeps each ant readable on any floor. Baked
+   once per frame, so nothing is added to the per-frame draw cost. */
+function stylizeFrame(src, size) {
+  const out = document.createElement('canvas');
+  out.width = out.height = size;
+  const ctx = out.getContext('2d');
+  ctx.save();
+  ctx.shadowColor = 'rgba(255,247,229,.55)';
+  ctx.shadowBlur = size * 0.045;
+  ctx.drawImage(src, 0, 0);
+  ctx.restore();
+  ctx.save();
+  ctx.shadowColor = 'rgba(26,14,7,.95)';
+  ctx.shadowBlur = size * 0.022;
+  ctx.drawImage(src, 0, 0);
+  ctx.restore();
+  ctx.drawImage(src, 0, 0);
+  return out;
 }
 
 /* origin sits at the middle of the thorax */
-function drawLegs(ctx, phase, size, colors, species, curled, unit) {
+function drawLegs(ctx, phase, size, colors, species, curled, unit, rig, bh) {
   const [dark, light, mid] = colors;
-  const hipY = [-size * 0.088, -size * 0.022, size * 0.042];
-  const angle = [-0.78, 0.06, 0.86];
-  const femur = size * 0.125, tibia = size * 0.145, tarsus = size * 0.055;
-  const thick = Math.max(1.5, 4.2 * unit) * (curled ? 0.9 : 1);
+  const top = -bh / 2;
+  /* front pair reaches forward, middle pair straight out, rear pair back */
+  const angles = [-0.55, 0.14, 0.78];
+  const femur = size * 0.092, tibia = size * 0.118, tarsus = size * 0.048;
+  const thick = Math.max(1.6, 4.0 * unit) * (curled ? 0.9 : 1);
   for (let side = -1; side <= 1; side += 2) {
     for (let i = 0; i < 3; i += 1) {
+      const hipX = side * size * rig.hipX;
+      const hipY = top + rig.hip[i] * bh;
       const tripod = i === 1 ? Math.PI : 0;
-      const step = curled ? 0 : Math.sin(phase + tripod + (side > 0 ? Math.PI : 0));
-      const lift = curled ? 0 : Math.max(0, Math.cos(phase + tripod + (side > 0 ? Math.PI : 0)));
-      const a = angle[i] + step * 0.16;
-      const hipX = side * size * 0.032;
-      const hipYY = hipY[i];
+      const walkPhase = phase + tripod + (side > 0 ? Math.PI : 0);
+      const step = curled ? 0 : Math.sin(walkPhase);
+      const lift = curled ? 0 : Math.max(0, Math.cos(walkPhase));
+      const a = angles[i] + step * 0.13;
       const kx = hipX + side * Math.cos(a) * femur;
-      const ky = hipYY + Math.sin(a) * femur - lift * femur * 0.16;
-      const a2 = a + 0.72 + step * 0.1;
+      const ky = hipY + Math.sin(a) * femur - lift * femur * 0.16;
+      const a2 = a + 0.46;
       const tx = kx + side * Math.cos(a2) * tibia;
-      const ty = ky + Math.sin(a2) * tibia * 0.9 - lift * tibia * 0.1;
-      const a3 = a2 + 0.42;
+      const ty = ky + Math.sin(a2) * tibia - lift * tibia * 0.12;
+      const a3 = a2 + 0.44;
       const fx = tx + side * Math.cos(a3) * tarsus;
-      const fy = ty + Math.sin(a3) * tarsus * 0.8;
-      limb(ctx, hipX, hipYY, kx, ky, thick * 0.72, thick * 0.5, dark, light, mid);
-      limb(ctx, kx, ky, tx, ty, thick * 0.5, thick * 0.32, dark, light, mid);
-      limb(ctx, tx, ty, fx, fy, thick * 0.3, thick * 0.14, dark, light, mid);
-      joint(ctx, kx, ky, thick * 0.44, dark, light);
+      const fy = ty + Math.sin(a3) * tarsus;
+      limb(ctx, hipX, hipY, kx, ky, thick * 0.74, thick * 0.52, dark, light, mid);
+      limb(ctx, kx, ky, tx, ty, thick * 0.52, thick * 0.34, dark, light, mid);
+      limb(ctx, tx, ty, fx, fy, thick * 0.32, thick * 0.14, dark, light, mid);
+      joint(ctx, kx, ky, thick * 0.46, dark, light);
       joint(ctx, tx, ty, thick * 0.3, dark, light);
     }
   }
 }
 
-function drawAntennae(ctx, phase, size, colors, unit) {
+/* Two antennae only, from the front of the head, bent at the scape joint. */
+function drawAntennae(ctx, phase, size, colors, unit, rig, bh) {
   const [dark, light, mid] = colors;
-  const thick = Math.max(1.1, 2.5 * unit);
-  const top = -size * 0.375;
+  const thick = Math.max(1, 1.5 * unit);
+  const baseY = -bh / 2 + rig.head * bh;
   for (let side = -1; side <= 1; side += 2) {
-    const sway = Math.sin(phase + (side > 0 ? 1.1 : 0)) * 0.22;
-    const x0 = side * size * 0.014, y0 = top + size * 0.03;
-    const x1 = x0 + side * size * 0.055 * (0.8 + sway * 0.5), y1 = y0 - size * 0.075;
-    const x2 = x1 + side * size * 0.075 * (0.7 + sway), y2 = y1 - size * 0.06;
+    const sway = Math.sin(phase + (side > 0 ? 1.1 : 0)) * 0.16;
+    const x0 = side * size * 0.026, y0 = baseY;
+    const a1 = -1.12 + sway * 0.25;
+    const x1 = x0 + side * Math.cos(a1) * size * 0.085;
+    const y1 = y0 + Math.sin(a1) * size * 0.085;
+    const a2 = -1.42 + sway;
+    const x2 = x1 + side * Math.cos(a2) * size * 0.08;
+    const y2 = y1 + Math.sin(a2) * size * 0.08;
     limb(ctx, x0, y0, x1, y1, thick, thick * 0.72, dark, light, mid);
-    limb(ctx, x1, y1, x2, y2, thick * 0.7, thick * 0.34, dark, light, mid);
+    limb(ctx, x1, y1, x2, y2, thick * 0.7, thick * 0.32, dark, light, mid);
     joint(ctx, x1, y1, thick * 0.6, dark, light);
   }
 }
 
 /* --------------------------------------------------------------- drawing -- */
 
-/* The floor is baked once per size: a full-screen texture plus its vignette. */
+/*
+ * The floor is baked once per size. It is drawn, not photographed: a quiet
+ * warm deck with soft plank seams, so nothing in the texture competes with
+ * the ants for attention.
+ */
 export function buildFloor(w, h) {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const canvas = document.createElement('canvas');
@@ -210,20 +242,44 @@ export function buildFloor(w, h) {
   canvas.height = Math.max(1, Math.round(h * dpr));
   const ctx = canvas.getContext('2d');
   ctx.scale(dpr, dpr);
-  const img = art.floor;
-  if (img) {
-    const scale = Math.max(w / img.width, h / img.height) * 1.12;
-    const dw = img.width * scale, dh = img.height * scale;
-    ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-  } else {
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#6a5238'); g.addColorStop(1, '#3c2c1e');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  let seed = 0x9e3779b9;
+  const rand = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const base = ctx.createLinearGradient(0, 0, 0, h);
+  base.addColorStop(0, '#f5e9d3');
+  base.addColorStop(1, '#e8d8bd');
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, w, h);
+  let y = -24;
+  while (y < h) {
+    const ph = 62 + rand() * 34;
+    const shade = (rand() - 0.5) * 0.07;
+    ctx.fillStyle = shade > 0 ? `rgba(255,250,236,${shade})` : `rgba(122,90,58,${-shade})`;
+    ctx.fillRect(0, y, w, ph);
+    ctx.fillStyle = 'rgba(151,119,84,.20)';
+    ctx.fillRect(0, y + ph - 1.5, w, 1.5);
+    ctx.fillStyle = 'rgba(255,251,240,.55)';
+    ctx.fillRect(0, y + ph, w, 1);
+    y += ph;
   }
-  const vig = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.25, w / 2, h / 2, Math.max(w, h) * 0.8);
+  for (let i = 0; i < (w * h) / 1100; i += 1) {
+    ctx.fillStyle = `rgba(140,105,70,${0.03 + rand() * 0.05})`;
+    ctx.beginPath();
+    ctx.arc(rand() * w, rand() * h, 0.5 + rand() * 1.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const light = ctx.createRadialGradient(w / 2, h * 0.2, 0, w / 2, h * 0.2, Math.max(w, h) * 1.05);
+  light.addColorStop(0, 'rgba(255,251,238,.6)');
+  light.addColorStop(0.62, 'rgba(255,247,228,.12)');
+  light.addColorStop(1, 'rgba(255,244,220,0)');
+  ctx.fillStyle = light;
+  ctx.fillRect(0, 0, w, h);
+  const vig = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.34, w / 2, h / 2, Math.max(w, h) * 0.9);
   vig.addColorStop(0, 'rgba(0,0,0,0)');
-  vig.addColorStop(0.7, 'rgba(24,14,8,.26)');
-  vig.addColorStop(1, 'rgba(14,8,5,.7)');
+  vig.addColorStop(0.72, 'rgba(72,48,28,.07)');
+  vig.addColorStop(1, 'rgba(58,38,22,.2)');
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, w, h);
   art.floorCache = canvas;
@@ -267,8 +323,8 @@ export function drawAnt(ctx, ant, time) {
   if (!frame) return;
   ctx.save();
   ctx.translate(ant.x, ant.y);
-  if (!dying) drawShadow(ctx, 0, size * 0.16, size * 0.52, ant.hidden ? 0.18 : 0.36);
-  ctx.globalAlpha = ant.hidden ? 0.24 : 1;
+  if (!dying) drawShadow(ctx, 0, size * 0.18, size * 0.5, ant.hidden ? 0.16 : 0.42);
+  ctx.globalAlpha = ant.hidden ? 0.26 : 1;
   if (dying) {
     const p = Math.min(1, ant.dieT / 0.85);
     ctx.globalAlpha = (1 - p) * 0.95;
@@ -441,14 +497,17 @@ export function drawAim(ctx, aim, radius, time) {
   const pulse = 1 + Math.sin(time * 6) * 0.05;
   ctx.save();
   ctx.translate(aim.x, aim.y);
-  ctx.strokeStyle = 'rgba(255,214,140,.5)';
+  ctx.strokeStyle = 'rgba(255,255,255,.72)';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.arc(0, 0, radius * 0.3 * pulse, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,206,120,.5)';
   ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.arc(0, 0, radius * 0.28 * pulse, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,214,140,.22)';
-  ctx.beginPath(); ctx.arc(0, 0, radius * 0.52, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, radius * 0.54, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.85)';
+  ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.moveTo(-7, 0); ctx.lineTo(-2, 0); ctx.moveTo(2, 0); ctx.lineTo(7, 0);
-  ctx.moveTo(0, -7); ctx.lineTo(0, -2); ctx.moveTo(0, 2); ctx.lineTo(0, 7);
+  ctx.moveTo(-8, 0); ctx.lineTo(-3, 0); ctx.moveTo(3, 0); ctx.lineTo(8, 0);
+  ctx.moveTo(0, -8); ctx.lineTo(0, -3); ctx.moveTo(0, 3); ctx.lineTo(0, 8);
   ctx.stroke();
   ctx.restore();
 }

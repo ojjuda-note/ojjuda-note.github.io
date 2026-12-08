@@ -8,20 +8,20 @@ export const ARENA = Object.freeze({ width: 390, height: 780 });
 
 /* Species of season 1. `size` is the drawn body length in arena pixels. */
 export const SPECIES = Object.freeze([
-  { id: 'ant1', name: '꼬마개미', size: 18, hp: 3, speed: 54, gold: 2, radius: 0.4,
+  { id: 'ant1', name: '꼬마개미', size: 23, hp: 3, speed: 54, gold: 2, radius: 0.4,
     note: '돌 틈에서 가장 먼저 나오는 작은 일개미. 바늘 두세 번이면 쓰러져요.' },
-  { id: 'ant2', name: '붉은개미', size: 25, hp: 9, speed: 58, gold: 5, radius: 0.4,
+  { id: 'ant2', name: '붉은개미', size: 31, hp: 9, speed: 58, gold: 5, radius: 0.4,
     note: '붉은 갑각이 빠른 일개미. 초소형보다 두 배 넘게 단단해요.' },
-  { id: 'ant3', name: '검은개미', size: 33, hp: 22, speed: 47, gold: 12, radius: 0.4,
+  { id: 'ant3', name: '검은개미', size: 41, hp: 22, speed: 47, gold: 12, radius: 0.4,
     note: '큰 턱을 앞세운 검은 일개미. 물리기 전에 먼저 치세요.' },
-  { id: 'ant4', name: '털보개미', size: 43, hp: 48, speed: 42, gold: 24, radius: 0.4,
+  { id: 'ant4', name: '털보개미', size: 53, hp: 48, speed: 42, gold: 24, radius: 0.4,
     note: '온몸에 뻣뻣한 털이 난 큰 개미. 잘 죽지 않아요.' },
-  { id: 'ant5', name: '장수개미', size: 55, hp: 96, speed: 36, gold: 44, radius: 0.4,
+  { id: 'ant5', name: '장수개미', size: 66, hp: 96, speed: 36, gold: 44, radius: 0.4,
     note: '갑옷 같은 껍질을 두른 거대 일개미. 탄탄한 무기가 필요해요.' },
 ]);
 
 export const QUEEN = Object.freeze({
-  id: 'queen', name: '여왕개미', size: 78, speed: 26, gold: 900, radius: 0.36,
+  id: 'queen', name: '여왕개미', size: 92, speed: 26, gold: 900, radius: 0.36,
   note: '굵은 배에 알을 품은 여왕. 일개미 떼를 데리고 나옵니다.',
 });
 
