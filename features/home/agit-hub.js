@@ -253,10 +253,14 @@
           <a class="agit-life-tile agit-life-tile--4" href="/features/fanpages/index.html" data-act="agit-fan" aria-label="팬페이지"><span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span><span class="agit-life-art"><img src="/features/home/daily-fanpages.webp" alt="" width="600" height="400" loading="lazy"></span><span class="agit-life-title"><strong>팬페이지</strong><small>좋아하는 이야기</small></span></a>
         </div>
       </section>
-      <nav class="agit-reading-grid" aria-label="바이오리듬">
+      <nav class="agit-reading-grid" aria-label="바이오리듬과 오늘의 운세">
         <a class="agit-reading-card agit-biorhythm-banner" href="/features/biorhythm/" aria-label="바이오리듬">
           <img src="/features/home/daily-biorhythm.webp" width="600" height="400" alt="" loading="lazy">
           <span class="agit-reading-copy"><strong>바이오리듬</strong><small><span>5 ZU</span><span>24시간</span></small></span>
+        </a>
+        <a class="agit-reading-card agit-fortune-banner" href="/features/fortune/" aria-label="오늘의 운세">
+          <img src="/features/home/daily-fortune.webp" width="600" height="400" alt="" loading="lazy">
+          <span class="agit-reading-copy"><strong>오늘의 운세</strong><small><span>무료</span><span>띠·별자리·행운</span></small></span>
         </a>
       </nav>
       <footer class="agit-footer"><span>오쭈다 아지트</span><button type="button" data-act="feedback-open">의견 보내기 <span aria-hidden="true">→</span></button></footer>
