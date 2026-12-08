@@ -16,7 +16,7 @@ const promotions = read('features/arcade/arcade-promotions.js'), monthly = read(
 for (const target of ['ojjuda_guest_internal.score_limit(text)', 'ojjuda_guest_internal.submit_arcade_round(text,integer,uuid,timestamptz,text,uuid)',
   'ojjuda_ranking_internal.catalog()', 'game_scores_game_check'])
   assert.ok(migration.includes(target), target + ' stays the patched object');
-assert.match(migration, /WHEN ''ant'' THEN 200000/);
+assert.match(migration, /WHEN p_game=''ant'' THEN 200000/);
 assert.match(migration, /''solitaire'',''ant''\)/);
 assert.match(migration, /''mines'',''ant''/);
 assert.match(migration, /''ant''::text, ''mines''::text/, 'the score table accepts the new game id');

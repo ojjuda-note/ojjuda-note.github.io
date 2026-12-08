@@ -11,11 +11,12 @@ declare
 begin
   -- 1) 개인 최고 점수 게임의 점수 상한(이 값이 있으면 일간·월간 점수판 대상이다).
   --    한 판 155초에 도달 가능한 처치 수보다 넉넉하고, 비정상 값은 잘라 낸다.
+  --    운영 DB의 score_limit은 검색 CASE(`WHEN p_game='spot' THEN 6`) 형태라 그 표기를 따른다.
   definition:=pg_get_functiondef('ojjuda_guest_internal.score_limit(text)'::regprocedure);
   if position('''ant''' in definition)=0 then
     updated:=regexp_replace(definition,
-      '(when[[:space:]]+''spot''[[:space:]]+then[[:space:]]+6)',
-      'WHEN ''ant'' THEN 200000 \1','i');
+      '(when[[:space:]]+p_game[[:space:]]*=[[:space:]]*''spot''[[:space:]]+then[[:space:]]+6)',
+      'WHEN p_game=''ant'' THEN 200000 \1','i');
     if updated=definition then raise exception 'Expected score limit anchor missing'; end if;
     execute updated;
   end if;
