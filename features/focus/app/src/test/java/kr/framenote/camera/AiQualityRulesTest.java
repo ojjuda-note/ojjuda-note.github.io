@@ -2,9 +2,9 @@ package kr.framenote.camera;
 import org.junit.Test;
 import static org.junit.Assert.*;
 public class AiQualityRulesTest {
-    @Test public void backgroundReplacementRequiresASecondPhoto(){
-        assertTrue(AiQualityRules.needsReference("background"));
-        assertFalse(AiQualityRules.needsReference("cutout"));
+    @Test public void onlyColorTransferRequiresASecondPhoto(){
+        assertTrue(AiQualityRules.needsReference("tone"));
+        assertFalse(AiQualityRules.needsReference("auto"));
     }
     @Test public void rejectTinyCorruptOrOversizedImages(){
         assertFalse(AiQualityRules.output(AiQualityRules.MAX_OUTPUT_BYTES+1L,1024,1024));

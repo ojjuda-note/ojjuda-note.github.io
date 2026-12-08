@@ -16,40 +16,34 @@ enum CameraFilter {
     CINEMA(108,"시네마",.78f,1.12f,.975f,1.012f,1.045f,-2),
     FADED(109,"빈티지",.68f,.86f,1.035f,1,.93f,5),
     MONO(110,"흑백",0,1.09f,1,1,1,0),
-    COCOA(111,"코코아",Family.FILM,OpenFilterPresets.COCOA),
-    PAPER(112,"바랜 인화지",Family.FILM,OpenFilterPresets.PAPER),
-    SLIDE(113,"슬라이드 필름",Family.FILM,OpenFilterPresets.SLIDE),
-    COLOR_CINEMA(114,"컬러 시네마",Family.FILM,OpenFilterPresets.COLOR_CINEMA),
-    INSTANT(115,"즉석사진",Family.FILM,OpenFilterPresets.INSTANT),
-    SEPIA(116,"세피아",Family.FILM,OpenFilterPresets.SEPIA),
-    RETRO77(117,"레트로 77",Family.MOOD,OpenFilterPresets.RETRO77),
-    BRANNAN(118,"브래넌",Family.MOOD,OpenFilterPresets.BRANNAN),
-    URBAN(119,"어반 대비",Family.MOOD,OpenFilterPresets.URBAN),
-    INK(120,"잉크 흑백",Family.MOOD,OpenFilterPresets.INK),
-    LARK(121,"맑은 아침",Family.MOOD,OpenFilterPresets.LARK),
-    LOFI(122,"로파이",Family.MOOD,OpenFilterPresets.LOFI),
-    MOON(123,"문라이트",Family.MOOD,OpenFilterPresets.MOON),
-    REYES(124,"소프트 베이지",Family.MOOD,OpenFilterPresets.REYES),
-    SKYLINE(125,"스카이라인",Family.MOOD,OpenFilterPresets.SKYLINE),
-    WILLOW(126,"실버톤",Family.MOOD,OpenFilterPresets.WILLOW);
+    COCOA(111,"코코아",OpenFilterPresets.COCOA),
+    PAPER(112,"바랜 인화지",OpenFilterPresets.PAPER),
+    SLIDE(113,"슬라이드 필름",OpenFilterPresets.SLIDE),
+    COLOR_CINEMA(114,"컬러 시네마",OpenFilterPresets.COLOR_CINEMA),
+    INSTANT(115,"즉석사진",OpenFilterPresets.INSTANT),
+    SEPIA(116,"세피아",OpenFilterPresets.SEPIA),
+    RETRO77(117,"레트로 77",OpenFilterPresets.RETRO77),
+    BRANNAN(118,"브래넌",OpenFilterPresets.BRANNAN),
+    URBAN(119,"어반 대비",OpenFilterPresets.URBAN),
+    INK(120,"잉크 흑백",OpenFilterPresets.INK),
+    LARK(121,"맑은 아침",OpenFilterPresets.LARK),
+    LOFI(122,"로파이",OpenFilterPresets.LOFI),
+    MOON(123,"문라이트",OpenFilterPresets.MOON),
+    REYES(124,"소프트 베이지",OpenFilterPresets.REYES),
+    SKYLINE(125,"스카이라인",OpenFilterPresets.SKYLINE),
+    WILLOW(126,"실버톤",OpenFilterPresets.WILLOW);
 
-    enum Family {
-        BASIC("기본"), FILM("필름"), MOOD("무드");
-        final String label;
-        Family(String label){this.label=label;}
-    }
+    // Keep the old keys decodable for saved edits and scene-based automatic color.
+    static final java.util.List<CameraFilter> MANUAL = java.util.Collections.unmodifiableList(
+            java.util.Arrays.asList(ORIGINAL, DAYLIGHT, WARM_FILM, QUIET, MONO));
 
-    final Family family;
     final int key;
     final String title;
     private final float[] profile;
     private ColorMatrixColorFilter cachedColor;
     private static final CameraFilter[] choices=values();
     CameraFilter(int key,String title,float... adjustments){
-        this(key,title,Family.BASIC,adjustments);
-    }
-    CameraFilter(int key,String title,Family family,float[] profile){
-        this.key=key;this.title=title;this.family=family;this.profile=profile;
+        this.key=key;this.title=title;this.profile=adjustments;
     }
     synchronized ColorMatrixColorFilter color(){
         if(this==ORIGINAL||cachedColor!=null)return cachedColor;

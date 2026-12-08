@@ -35,7 +35,13 @@ public class StudioSuggestionTest {
     private Bitmap corrected(Bitmap photo,int amount)throws Exception{
         Bitmap target=StudioAuto.targets(photo,null);
         assertNotNull(target);
-        try{return StudioRepair.repair(photo,target);}finally{target.recycle();}
+        Bitmap result=photo.copy(Bitmap.Config.ARGB_8888,true);
+        int background=photo.getPixel(134,59);
+        for(int y=0;y<target.getHeight();y++)for(int x=0;x<target.getWidth();x++){
+            if(Color.alpha(target.getPixel(x,y))>0)result.setPixel(x,y,background);
+        }
+        target.recycle();
+        return result;
     }
     private Bitmap decode(StudioEffects.Suggestion suggestion){
         return BitmapFactory.decodeByteArray(suggestion.bytes,0,suggestion.bytes.length);
