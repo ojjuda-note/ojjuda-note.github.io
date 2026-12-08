@@ -6,7 +6,7 @@
 import { SPECIES, OBSTACLES, WEAPONS } from './balance.mjs';
 
 const BASE = '/games/ant-hunter/art';
-const VER = '20261209-ant6';
+const VER = '20261209-ant7';
 const url = name => `${BASE}/${name}.png?v=${VER}`;
 
 const ANT_FILES = ['ant1', 'ant2', 'ant3', 'ant4', 'ant5'];
@@ -15,12 +15,12 @@ const ANT_KEYS = ['ant1', 'ant2', 'ant3', 'ant4', 'ant5', 'queen'];
    from the head front (0) to the abdomen tip (1). The three leg pairs and the
    two antennae attach at these anchors, so every leg grows from the thorax. */
 const RIG = {
-  ant1: { hip: [0.44, 0.505, 0.57], head: 0.075, hipX: 0.050 },
-  ant2: { hip: [0.35, 0.425, 0.50], head: 0.07, hipX: 0.055 },
-  ant3: { hip: [0.34, 0.415, 0.49], head: 0.07, hipX: 0.055 },
-  ant4: { hip: [0.38, 0.45, 0.52], head: 0.08, hipX: 0.055 },
-  ant5: { hip: [0.34, 0.415, 0.49], head: 0.065, hipX: 0.055 },
-  queen: { hip: [0.26, 0.335, 0.41], head: 0.05, hipX: 0.045 },
+  ant1: { hip: [0.40, 0.465, 0.53], head: 0.075, hipX: 0.050 },
+  ant2: { hip: [0.33, 0.395, 0.46], head: 0.07, hipX: 0.055 },
+  ant3: { hip: [0.32, 0.385, 0.45], head: 0.07, hipX: 0.055 },
+  ant4: { hip: [0.355, 0.42, 0.485], head: 0.08, hipX: 0.055 },
+  ant5: { hip: [0.32, 0.385, 0.45], head: 0.065, hipX: 0.055 },
+  queen: { hip: [0.245, 0.31, 0.375], head: 0.05, hipX: 0.045 },
 };
 const WEAPON_FILES = WEAPONS.map(w => `w${String(w.tier).padStart(2, '0')}-${w.id}`);
 const OBSTACLE_FILES = { rock: 'o-rock', leaf: 'o-leaf', crate: 'o-crate', crumb: 'o-crumb', hole: 'o-hole' };
@@ -179,9 +179,9 @@ function drawLegs(ctx, phase, size, colors, species, curled, unit, rig, bh) {
   const [dark, light, mid] = colors;
   const top = -bh / 2;
   /* front pair reaches forward, middle pair straight out, rear pair back */
-  const angles = [-0.55, 0.14, 0.78];
-  const femur = size * 0.092, tibia = size * 0.118, tarsus = size * 0.048;
-  const thick = Math.max(1.6, 4.0 * unit) * (curled ? 0.9 : 1);
+  const angles = [-0.36, 0.16, 0.72];
+  const femur = size * 0.086, tibia = size * 0.106, tarsus = size * 0.046;
+  const thick = Math.max(1.7, 4.4 * unit) * (curled ? 0.9 : 1);
   for (let side = -1; side <= 1; side += 2) {
     for (let i = 0; i < 3; i += 1) {
       const hipX = side * size * rig.hipX;
@@ -211,17 +211,17 @@ function drawLegs(ctx, phase, size, colors, species, curled, unit, rig, bh) {
 /* Two antennae only, from the front of the head, bent at the scape joint. */
 function drawAntennae(ctx, phase, size, colors, unit, rig, bh) {
   const [dark, light, mid] = colors;
-  const thick = Math.max(1, 1.5 * unit);
+  const thick = Math.max(1.1, 1.9 * unit);
   const baseY = -bh / 2 + rig.head * bh;
   for (let side = -1; side <= 1; side += 2) {
-    const sway = Math.sin(phase + (side > 0 ? 1.1 : 0)) * 0.16;
+    const sway = Math.sin(phase + (side > 0 ? 1.1 : 0)) * 0.14;
     const x0 = side * size * 0.026, y0 = baseY;
-    const a1 = -1.12 + sway * 0.25;
-    const x1 = x0 + side * Math.cos(a1) * size * 0.085;
-    const y1 = y0 + Math.sin(a1) * size * 0.085;
-    const a2 = -1.42 + sway;
-    const x2 = x1 + side * Math.cos(a2) * size * 0.08;
-    const y2 = y1 + Math.sin(a2) * size * 0.08;
+    const a1 = -0.95 + sway * 0.25;
+    const x1 = x0 + side * Math.cos(a1) * size * 0.078;
+    const y1 = y0 + Math.sin(a1) * size * 0.078;
+    const a2 = -1.5 + sway;
+    const x2 = x1 + side * Math.cos(a2) * size * 0.075;
+    const y2 = y1 + Math.sin(a2) * size * 0.075;
     limb(ctx, x0, y0, x1, y1, thick, thick * 0.72, dark, light, mid);
     limb(ctx, x1, y1, x2, y2, thick * 0.7, thick * 0.32, dark, light, mid);
     joint(ctx, x1, y1, thick * 0.6, dark, light);
@@ -323,7 +323,7 @@ export function drawAnt(ctx, ant, time) {
   if (!frame) return;
   ctx.save();
   ctx.translate(ant.x, ant.y);
-  if (!dying) drawShadow(ctx, 0, size * 0.18, size * 0.5, ant.hidden ? 0.16 : 0.42);
+  if (!dying) drawShadow(ctx, 0, size * 0.17, size * 0.42, ant.hidden ? 0.14 : 0.34);
   ctx.globalAlpha = ant.hidden ? 0.26 : 1;
   if (dying) {
     const p = Math.min(1, ant.dieT / 0.85);
