@@ -202,8 +202,8 @@ public final class DetailEditActivity extends Activity {
         });
         actions.addView(save,new LinearLayout.LayoutParams(0,-1,1));
         remember=button("이 정도로 기억",()->{
-            if(PersonalRetouch.remember(CommunityLearning.preferences(this),target,DetailLook.combine(baseline(),values)))
-                Toast.makeText(this,"이 기기에 기억했어요. 다음 인물 사진부터 적용해요.",Toast.LENGTH_SHORT).show();
+            if(PersonalRetouch.remember(CommunityLearning.preferences(this),target,manualChanges(),base))
+                Toast.makeText(this,"직접 조절한 값을 기억했어요. 피부 밝기와 온기는 비슷한 조명에서 적용해요.",Toast.LENGTH_SHORT).show();
         });
         toolPanel.addView(remember,-1,dp(48));
         send=button("검토용 사진 다시 보내기",this::retryQueue);
@@ -388,7 +388,7 @@ public final class DetailEditActivity extends Activity {
         placement.setText(placing?"위치 조절 완료":"위치·범위");placement.setEnabled(ready);
         compare.setText(comparing?"보정 후 보기":"보정 전 보기");compare.setEnabled(ready);
         reset.setEnabled(ready&&(edited()||hasManualTarget()));
-        remember.setEnabled(ready&&edited());
+        remember.setEnabled(ready&&DetailLook.any(manualChanges()));
         save.setText(saved==null?"복사본 저장":"갤러리에 저장됨");
         save.setEnabled(ready&&saved==null&&edited());style(save,save.isEnabled());
         send.setVisibility(retry&&DetailReviewClient.allowed(this)?View.VISIBLE:View.GONE);send.setEnabled(ready);

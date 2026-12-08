@@ -220,7 +220,7 @@ public class DetailEditorFlowTest {
                 android.content.SharedPreferences prefs=CommunityLearning.preferences(app);
                 assertFalse(PersonalRetouch.remembered(prefs));assertFalse(DetailReviewClient.hasChoice(app));
                 text(page,"이 정도로 기억").performClick();
-                assertEquals(75,PersonalRetouch.snapshot(prefs)[tone]);
+                assertEquals(75,PersonalRetouch.snapshot(prefs).values[tone]);
                 assertTrue(gallery.rows.isEmpty());assertFalse(DetailReviewClient.hasChoice(app));
                 assertArrayEquals(bytes,Files.readAllBytes(file.toPath()));
                 File[] queued=new File(app.getNoBackupFilesDir(),"detail-review").listFiles();

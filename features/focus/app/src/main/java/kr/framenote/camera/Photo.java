@@ -228,7 +228,7 @@ final class Photo {
     }
     static Saved finishCapture(Context context,CameraJpeg capture,int style,Guide.Light light,int id,Vision.Mask v,
                                boolean blur,boolean selfieFace,Portrait[] fills,Vision stillVision,
-                               ReferenceLook reference,SceneFilter sceneFilter,EditDraft draft,int[] personalRetouch)throws Exception{
+                               ReferenceLook reference,SceneFilter sceneFilter,EditDraft draft,PersonalRetouch personalRetouch)throws Exception{
         CameraFilter chosen=CameraFilter.fromKey(style);
         if(chosen!=null){
             // A shot keeps its chosen effect even if a reference or a scene preset changes during saving.
@@ -302,7 +302,7 @@ final class Photo {
                 ApprovedDetailModel.cached(CommunityLearning.preferences(context),System.currentTimeMillis(),samples);
         if(style==0 && naturalFace && id!=14 && !Food.mode(id) && sceneFilter!=SceneFilter.NIGHT)
             learnedValues=PortraitLightBalance.apply(original,facePlan,samples,learnedValues);
-        learnedValues=PersonalRetouch.forScene(learnedValues,personalRetouch,style,id);
+        learnedValues=PersonalRetouch.forScene(learnedValues,personalRetouch,style,id,samples);
         ApprovedDetailModel learned=ApprovedDetailModel.forPhoto(learnedValues,facePlan,original,stillVision);
         // A colour-only edit can keep the camera's EXIF and JPEG dimensions in its original coordinates.
         boolean nativeNoise=noise>0&&geometry==null&&!(blur&&v!=null)

@@ -27,22 +27,22 @@ public class PersonalRetouchTest {
         int[] automatic=settings(5,8);
         assertNull(PersonalRetouch.snapshot(prefs));
         DetailedRetouch.Target face=DetailedRetouch.Target.empty().at(TONE,.3f,.5f,.2f);
-        assertFalse(PersonalRetouch.remember(prefs,DetailedRetouch.Target.empty(),settings(44,-31)));
-        assertTrue(PersonalRetouch.remember(prefs,face,settings(44,-31)));
-        int[] firstShot=PersonalRetouch.snapshot(prefs);
-        assertArrayEquals(settings(44,0),firstShot);
-        assertArrayEquals(settings(44,8),PersonalRetouch.forScene(automatic,firstShot,0,0));
+        assertFalse(PersonalRetouch.remember(prefs,DetailedRetouch.Target.empty(),settings(44,-31),null));
+        assertTrue(PersonalRetouch.remember(prefs,face,settings(44,-31),null));
+        PersonalRetouch firstShot=PersonalRetouch.snapshot(prefs);
+        assertArrayEquals(settings(44,0),firstShot.values);
+        assertArrayEquals(settings(44,8),PersonalRetouch.forScene(automatic,firstShot,0,0,null));
         assertArrayEquals(settings(5,8),automatic);
         DetailedRetouch.Target both=face.at(WAIST,.6f,.1f,.1f);
-        assertTrue(PersonalRetouch.remember(prefs,both,settings(-13,32)));
-        assertArrayEquals(settings(-13,32),PersonalRetouch.snapshot(prefs));
+        assertTrue(PersonalRetouch.remember(prefs,both,settings(-13,32),null));
+        assertArrayEquals(settings(-13,32),PersonalRetouch.snapshot(prefs).values);
         prefs.edit().putBoolean("naturalFace",false).apply();
-        assertArrayEquals(settings(0,32),PersonalRetouch.snapshot(prefs));
+        assertArrayEquals(settings(0,32),PersonalRetouch.snapshot(prefs).values);
         prefs.edit().putBoolean("naturalProportions",false).apply();
         assertNull(PersonalRetouch.snapshot(prefs));
         PersonalRetouch.reset(prefs);
         assertFalse(PersonalRetouch.remembered(prefs));
-        assertArrayEquals(settings(44,0),firstShot);
+        assertArrayEquals(settings(44,0),firstShot.values);
     }
 
     private static NaturalFaceFinish.Plan facePlan(){
@@ -72,8 +72,8 @@ public class PersonalRetouchTest {
         assertTrue(image.compress(Bitmap.CompressFormat.JPEG,98,bytes));image.recycle();
         byte[] jpeg=bytes.toByteArray();
         DetailedRetouch.Target target=DetailedRetouch.Target.from(facePlan(),null);
-        assertTrue(PersonalRetouch.remember(personal,target,settings(75,0)));
-        int[] shutter=PersonalRetouch.snapshot(personal);PersonalRetouch.reset(personal);
+        assertTrue(PersonalRetouch.remember(personal,target,settings(75,0),null));
+        PersonalRetouch shutter=PersonalRetouch.snapshot(personal);PersonalRetouch.reset(personal);
         Photo.Saved defaultPhoto=Photo.save(app,jpeg,0,0,null,-1,null,false,false,false,null);
         Photo.Saved captured=Photo.finishCapture(app,new Photo.CameraJpeg(jpeg,0,false),0,null,-1,null,false,false,
                 null,null,null,null,null,shutter);
@@ -91,12 +91,12 @@ public class PersonalRetouchTest {
     @Test public void savedStrengthChangesOnlyMeasuredPixelsOfTheNextAutomaticPortrait(){
         NaturalFaceFinish.Plan plan=facePlan();
         DetailedRetouch.Target editor=DetailedRetouch.Target.empty().at(TONE,.89f,.1f,.08f);
-        assertTrue(PersonalRetouch.remember(prefs,editor,settings(70,0)));
-        int[] remembered=PersonalRetouch.snapshot(prefs);
+        assertTrue(PersonalRetouch.remember(prefs,editor,settings(70,0),null));
+        PersonalRetouch remembered=PersonalRetouch.snapshot(prefs);
         for(int[] combination:new int[][]{{0,Food.AUTO},{0,14},{1,0}})
-            assertNull(PersonalRetouch.forScene(null,remembered,combination[0],combination[1]));
+            assertNull(PersonalRetouch.forScene(null,remembered,combination[0],combination[1],null));
         Bitmap image=Bitmap.createBitmap(182,207,Bitmap.Config.ARGB_8888);image.eraseColor(Color.rgb(166,112,90));
-        int[] selected=PersonalRetouch.forScene(null,remembered,0,-1);
+        int[] selected=PersonalRetouch.forScene(null,remembered,0,-1,null);
         assertNull(ApprovedDetailModel.forPhoto(selected,null,image,null));
         ApprovedDetailModel proposal=ApprovedDetailModel.forPhoto(selected,plan,image,null);
         assertNotNull(proposal);
@@ -106,7 +106,31 @@ public class PersonalRetouchTest {
         assertTrue(Color.red(output.getPixel(x,y))>Color.red(image.getPixel(x,y)));
         assertEquals(image.getPixel(162,20),output.getPixel(162,20));
         PersonalRetouch.reset(prefs);
-        assertNull(PersonalRetouch.forScene(null,PersonalRetouch.snapshot(prefs),0,0));
+        assertNull(PersonalRetouch.forScene(null,PersonalRetouch.snapshot(prefs),0,0,null));
         output.recycle();image.recycle();
+    }
+
+    @Test public void toneFollowsSimilarLightAndSurvivesDeferredDevelopment() throws Exception {
+        Context app=RuntimeEnvironment.getApplication();
+        int warmth=DetailControl.SKIN_WARMTH.ordinal();
+        DetailedRetouch.Target target=DetailedRetouch.Target.empty().at(TONE,.3f,.5f,.1f)
+                .at(warmth,.5f,.5f,.1f).at(WAIST,.4f,.7f,.1f);
+        int[] choices=settings(65,-10);choices[warmth]=-18;
+        Bitmap source=Bitmap.createBitmap(64,64,Bitmap.Config.ARGB_8888);
+        java.io.File file=java.io.File.createTempFile("lighting",".recipe",app.getCacheDir());
+        try {
+            source.eraseColor(Color.rgb(155,140,130));
+            assertTrue(PersonalRetouch.remember(prefs,target,choices,source));
+            MainActivity.Shot shot=new MainActivity.Shot();shot.personalRetouch=PersonalRetouch.snapshot(prefs);
+            new PendingPhotoRecipe(app,shot).write(file);
+            PersonalRetouch.reset(prefs);
+            PersonalRetouch recovered=new PendingPhotoRecipe(file).shot.personalRetouch;
+            source.eraseColor(Color.rgb(160,145,135));
+            assertArrayEquals(choices,PersonalRetouch.forScene(null,recovered,0,-1,ReferenceLook.sample(source)));
+            for(int other:new int[]{Color.rgb(65,50,40), Color.rgb(125,140,155)}){
+                source.eraseColor(other);
+                assertArrayEquals(settings(4,-10),PersonalRetouch.forScene(settings(4,0),recovered,0,-1,ReferenceLook.sample(source)));
+            }
+        } finally { file.delete();source.recycle(); }
     }
 }

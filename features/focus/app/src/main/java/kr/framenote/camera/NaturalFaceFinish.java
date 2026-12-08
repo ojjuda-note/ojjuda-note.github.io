@@ -337,7 +337,7 @@ final class NaturalFaceFinish {
             if(lifts!=null)lifts[j*gw+i]=shadowLift*cheek(x,y,shadowCheek,size)*confidence;
         }
         if(!any)return false;
-        return finishPixels(image,b,left,top,w,h,size,masks,lifts,gw,gh,refA,refB);
+        return finishPixels(image,b,left,top,w,h,size,masks,lifts,gw,gh,refA,refB,style==AUTO?2:3);
     }
     private static float referenceDetail(Bitmap image,PointF[] contour,float cheekLuma,float target){
         if(contour.length<3||cheekLuma<16||cheekLuma>236)return 1;
@@ -387,7 +387,7 @@ final class NaturalFaceFinish {
         int dr=(rgb>>16&255)-(reference>>16&255)-dg,db=(rgb&255)-(reference&255)-dg;
         return Math.max(Math.abs(dr),Math.abs(db));
     }
-    private static boolean finishPixels(Bitmap image,RectF bounds,int left,int top,int w,int h,float size,float[] mask,float[] lifts,int gw,int gh,int refA,int refB){
+    private static boolean finishPixels(Bitmap image,RectF bounds,int left,int top,int w,int h,float size,float[] mask,float[] lifts,int gw,int gh,int refA,int refB,int detailLimit){
         int near=Math.max(1,Math.min(6,Math.round(size*.005f))),far=Math.max(near+2,Math.min(20,Math.round(size*.019f)));
         if(w<2*far+1||h<2*far+1)return false;
         final int strip=32, halo=PortraitFinishGuard.HALO;
@@ -444,7 +444,7 @@ final class NaturalFaceFinish {
                         float edge=Math.max(Math.abs(n1-n2),Math.abs(n3-n4));
                         local+=1.25f*strength*microDetail*moderate*(1-fade(12,32,edge));
                     }
-                    int shift=Math.round(clamp((local+lift)*protect*tonal,-3,3));
+                    int shift=Math.round(clamp((local+lift)*protect*tonal,-detailLimit,detailLimit));
                     if(shift==0)continue;
                     int red=c>>16&255,green=c>>8&255,blue=c&255;
                     shift=Math.max(-Math.min(red,Math.min(green,blue)),Math.min(shift,255-Math.max(red,Math.max(green,blue))));

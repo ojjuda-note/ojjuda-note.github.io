@@ -54,12 +54,15 @@ final class AutoToneCurve {
         // A bright, coloured daylight scene can take a softer shoulder. Keep white points
         // and low-key photographs intact. Neutral monochrome images keep their own rendering.
         float day = smooth(53, 100, mid);
+        // A dark jacket or backdrop can dominate a well-lit portrait. Look for a
+        // substantial brighter subject before separating the colours in such a frame.
+        float colorLight = Math.max(day, .95f * smooth(33, 58, mid) * smooth(117, 160, high));
         float shoulder = 7 * day * smooth(181, 219, high) * smooth(18, 45, color90)
                 * smooth(42, 78, high - mid);
         float mix = 23 * day * smooth(93, 147, color95);
         // Muted daylight needs separation between existing colours. A flat wall, a night
         // scene, or a photograph with an already vivid palette has little to gain.
-        float vibrance = 42 * day * smooth(15, 36, color90) * (1 - smooth(64, 110, color95))
+        float vibrance = 92 * colorLight * smooth(15, 36, color90) * (1 - smooth(81, 132, percentile(chroma, pixels.length, .75f)))
                 * smooth(26, 68, high - low) * (1 - smooth(175, 212, mid));
         boolean hasMix = false;
         for (int y = 0; y < delta.length; y++) {
@@ -68,7 +71,7 @@ final class AutoToneCurve {
                     + 3 * smooth(120, 175, y) * (1 - smooth(191, 235, y));
             float white = smooth(158, 213, y) * (1 - smooth(232, 255, y));
             delta[y] = Math.round(11 * shadows * darkWindow + haze * contrast - shoulder * white);
-            float mutedBand = smooth(8, 32, y) * (1 - smooth(65, 105, y));
+            float mutedBand = smooth(10, 34, y) * (1 - smooth(74, 122, y));
             chromaMix[y] = Math.round(mix * smooth(98, 185, y) - vibrance * mutedBand);
             hasMix |= chromaMix[y] != 0;
         }
@@ -93,6 +96,7 @@ final class AutoToneCurve {
             int warm = Math.min(32, Math.max(0, Math.min((r-g)*2, (g-b)*4)));
             int room = Math.min(32, Math.min(lo, 255-hi));
             mix = mix * (32-warm) * room / 1024;
+            mix = Math.max(mix, -256 * Math.min(lo, 255-hi) / Math.max(1, hi-lo));
         }
         if (mix == 0 && adjustment == 0) return rgb;
         if (mix != 0) {
