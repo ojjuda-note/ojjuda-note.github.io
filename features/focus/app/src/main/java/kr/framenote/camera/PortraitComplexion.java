@@ -63,7 +63,7 @@ final class PortraitComplexion {
         if(left==0 && right==0)return false;
         float cheekLight=left==0?Portrait.luminance(right):right==0?Portrait.luminance(left):
                 .5f*(Portrait.luminance(left)+Portrait.luminance(right));
-        float fill=30f*(1-.78f*smooth(128,206,cheekLight));
+        float fill=28f*(1-.80f*smooth(116,201,cheekLight));
 
         // Estimate the local base tone at a face-relative scale, before changing any pixels.
         // Neighbours across hair, eyes and strong contours contribute little or nothing.
@@ -102,7 +102,7 @@ final class PortraitComplexion {
                 float difference=Math.abs(mean-lum);
                 // Strong spots and outlines retain their contrast. Quiet patches receive a
                 // little of the local colour and luminance, with most fine texture retained.
-                float blend=.36f*(1-smooth(9,27,difference));
+                float blend=.26f*(1-smooth(9,27,difference));
                 float lift=fill*smooth(24,76,lum)*(1-smooth(183,242,lum))*(1-smooth(28,58,difference));
                 int adjusted=p&0xff000000;
                 for(int shift=0;shift<=16;shift+=8){

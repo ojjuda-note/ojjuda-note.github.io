@@ -67,10 +67,10 @@ final class AutoToneCurve {
         // Broad bright midtones and saturated scenery distinguish it from a night exposure.
         float brightStage = (1 - smooth(20, 45, percentile(histogram, pixels.length, .05f)))
                 * smooth(157, 194, mid) * smooth(214, 240, high) * smooth(86, 124, color90);
-        float subjectLift = correctExposure ? Math.max(34f * indoor, 17f * brightStage) : 0;
+        float subjectLift = correctExposure ? Math.max(28f * indoor, 17f * brightStage) : 0;
         // Give shaded and middle values a broad lift in photographs with actual colour and
         // tonal range. Let it fall away towards bright whites, deep blacks and night scenes.
-        float daylightFill = correctExposure ? 32f * smooth(28, 58, mid) * smooth(82, 120, high)
+        float daylightFill = correctExposure ? 27f * smooth(28, 58, mid) * smooth(82, 120, high)
                 * smooth(24, 63, high-low) * smooth(12, 39, color90) * (1 - smooth(161, 226, mid)) : 0;
         float shoulder = 7 * day * smooth(181, 219, high) * smooth(18, 45, color90)
                 * smooth(42, 78, high - mid);
@@ -136,8 +136,9 @@ final class AutoToneCurve {
 
     private static int adjusted(int rgb, int r, int g, int b, int adjustment, int room) {
         // Ease into the channel limit so neighbouring shades stay distinct at either end.
-        if (room < 32) {
-            int amount = (Math.abs(adjustment) * room + 16) >> 5;
+        int shoulder = Math.max(32, 2 * Math.abs(adjustment));
+        if (room < shoulder) {
+            int amount = (Math.abs(adjustment) * room + shoulder / 2) / shoulder;
             adjustment = adjustment < 0 ? -amount : amount;
         }
         return (rgb & 0xff000000) | ((r + adjustment) << 16) | ((g + adjustment) << 8) | (b + adjustment);
