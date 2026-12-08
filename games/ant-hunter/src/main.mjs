@@ -129,7 +129,7 @@ function refreshStart() {
     : '첫 사냥이에요. 도구는 자동으로 계속 공격합니다.';
   el.btnBoss.hidden = p.killsSeason < QUEEN_UNLOCK;
   el.btnBoss.textContent = `여왕개미 도전 · 체력 ${fmt(queenHp(p.huntLevel))}`;
-  el.weaponIcon.src = `/games/ant-hunter/art/w${String(p.weaponTier).padStart(2, '0')}-${WEAPONS[p.weaponTier - 1].id}.png?v=20261209-ant10`;
+  el.weaponIcon.src = `/games/ant-hunter/art/w${String(p.weaponTier).padStart(2, '0')}-${WEAPONS[p.weaponTier - 1].id}.png?v=20261209-ant11`;
   el.weaponName.textContent = WEAPONS[p.weaponTier - 1].name;
   el.weaponDps.textContent = `초당 ${dpsOf(atk, atk.mode === 'multi' ? atk.picks : 1).toFixed(1)}`;
   refreshDock();
@@ -503,7 +503,7 @@ function renderSheet() {
       const seen = i <= unlockedIndex || p.codex[spec.id];
       const count = p.codex[spec.id] || 0;
       html.push(`<div class="dex ${seen ? '' : 'unknown'}">
-        <img src="/games/ant-hunter/art/ant${i + 1}.png?v=20261209-ant10" alt="">
+        <img src="/games/ant-hunter/art/ant${i + 1}.png?v=20261209-ant11" alt="">
         <div class="dex-wrap">
           <b>${seen ? spec.name : '아직 모르는 개미'}</b>
           <small>${seen ? spec.note : '시즌 누적 마리가 쌓이면 모습을 드러내요.'}</small>
@@ -513,7 +513,7 @@ function renderSheet() {
     });
     const queenSeen = p.codex.queen || p.killsSeason >= QUEEN_UNLOCK;
     html.push(`<div class="dex ${queenSeen ? '' : 'unknown'}">
-      <img src="/games/ant-hunter/art/queen.png?v=20261209-ant10" alt="">
+      <img src="/games/ant-hunter/art/queen.png?v=20261209-ant11" alt="">
       <div class="dex-wrap"><b>${queenSeen ? QUEEN.name : '아직 모르는 보스'}</b>
       <small>${queenSeen ? QUEEN.note : '시즌 누적 15만 마리를 넘기면 나타나요.'}</small>
       ${queenSeen ? `<div class="stat-line"><span>보스</span><span>${QUEEN.gold} G</span></div>` : ''}
@@ -613,7 +613,7 @@ function renderSheet() {
 
 function weaponSrc(tier) {
   const w = WEAPONS[tier - 1];
-  return `/games/ant-hunter/art/w${String(tier).padStart(2, '0')}-${w.id}.png?v=20261209-ant10`;
+  return `/games/ant-hunter/art/w${String(tier).padStart(2, '0')}-${w.id}.png?v=20261209-ant11`;
 }
 
 /* The upgrade sheet shows one thing at a time: weapons and abilities, or the helpers. */
@@ -698,7 +698,7 @@ function renderUpgradeSheet(p) {
     });
     for (let i = p.helpers.length; i < 2; i += 1) {
       html.push(upRow({
-        thumb: `/games/ant-hunter/art/helper${i + 1}.png?v=20261209-ant10`,
+        thumb: `/games/ant-hunter/art/helper${i + 1}.png?v=20261209-ant11`,
         title: `${i + 1}번 조수 고용`,
         value: '미고용',
         note: i === 0 ? '내 공격 속도의 절반으로 시작해요' : '두 번째 조수는 조금 더 빨라요',

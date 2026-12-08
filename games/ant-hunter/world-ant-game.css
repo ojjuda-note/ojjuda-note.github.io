@@ -1,6 +1,7 @@
-/* 개미 사냥 entry inside the arcade: the shared game dialog, tuned warmer. */
-.ant-game-dialog{background:#17110c;border-color:#4a3826}
-.ant-game-dialog::backdrop{background:#120b0799}
-.ant-game-dialog .tour-game-header{background:linear-gradient(180deg,#2a1e14,#1b130d);color:#ffe8c4;border-bottom:1px solid #4a3826}
-.ant-game-dialog .tour-game-header .arcade-return{color:#ffd58a}
-.ant-game-dialog iframe{background:#17110c}
+/* 개미 사냥 entry inside the arcade: the shared game dialog and its quiet
+   light shell, so the entrance looks like every other arcade game. */
+.ant-game-dialog{background:#f6f7f0;border-color:#e6ebe2}
+.ant-game-dialog::backdrop{background:#20172a99}
+.ant-game-dialog .tour-game-header{background:#f6f7f0;color:#667467;border-bottom:1px solid #e6ebe2}
+.ant-game-dialog .tour-game-header .arcade-return{color:#2a644e}
+.ant-game-dialog iframe{background:#f6f7f0}
