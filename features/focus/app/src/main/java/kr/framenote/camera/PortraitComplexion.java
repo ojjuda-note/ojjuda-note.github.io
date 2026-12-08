@@ -9,6 +9,8 @@ import android.graphics.RectF;
 
 /** Local fill light and edge-aware skin tone adjustment inside a measured face. */
 final class PortraitComplexion {
+    private static final int[] GUIDE_OFFSETS = {-5, -2, 0, 2, 5};
+
     private PortraitComplexion() {}
 
     private static float smooth(float a,float b,float value){
@@ -70,7 +72,7 @@ final class PortraitComplexion {
         int[] base=new int[w*h];
         for(int y=0;y<h;y++)for(int x=0;x<w;x++){
             int k=y*w+x,p=guide[k],lum=Portrait.luminance(p),r=0,g=0,b=0,total=0;
-            for(int j=-4;j<=4;j+=2)for(int i=-4;i<=4;i+=2){
+            for(int j : GUIDE_OFFSETS)for(int i : GUIDE_OFFSETS){
                 int q=guide[Math.max(0,Math.min(h-1,y+j))*w+Math.max(0,Math.min(w-1,x+i))];
                 int weight=Math.max(0,32-Math.abs(Portrait.luminance(q)-lum)-colorGap(p,q)/2);
                 r+=weight*(q>>16&255);g+=weight*(q>>8&255);b+=weight*(q&255);total+=weight;
@@ -108,7 +110,8 @@ final class PortraitComplexion {
                 // and taper it at strong edges so eyelashes and point highlights gain no halo.
                 float relief = Math.max(-4f,Math.min(4f,(lum - mean)*.24f))
                         * smooth(4f,9f,difference) * (1-smooth(14f,30f,difference));
-                float contour = Math.max(-5f,Math.min(3f,(mean-cheekLight)*.14f));
+                float toneOffset = mean - cheekLight;
+                float contour = Math.max(-5f,Math.min(3f,toneOffset*.14f)) * smooth(5f,15f,Math.abs(toneOffset));
                 lift = Math.max(0,lift + contour) + relief;
                 int adjusted=p&0xff000000;
                 for(int shift=0;shift<=16;shift+=8){
