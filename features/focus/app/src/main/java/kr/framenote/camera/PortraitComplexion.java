@@ -63,7 +63,7 @@ final class PortraitComplexion {
         if(left==0 && right==0)return false;
         float cheekLight=left==0?Portrait.luminance(right):right==0?Portrait.luminance(left):
                 .5f*(Portrait.luminance(left)+Portrait.luminance(right));
-        float fill=28f*(1-.80f*smooth(116,201,cheekLight));
+        float fill=24f*(1-.80f*smooth(116,201,cheekLight));
 
         // Estimate the local base tone at a face-relative scale, before changing any pixels.
         // Neighbours across hair, eyes and strong contours contribute little or nothing.
@@ -100,15 +100,22 @@ final class PortraitComplexion {
                 int a=base[y0*w+x0],b=base[y0*w+x1],c=base[y1*w+x0],d=base[y1*w+x1];
                 float mean=interpolate(Portrait.luminance(a),Portrait.luminance(b),Portrait.luminance(c),Portrait.luminance(d),tx,ty);
                 float difference=Math.abs(mean-lum);
-                // Strong spots and outlines retain their contrast. Quiet patches receive a
-                // little of the local colour and luminance, with most fine texture retained.
+                // Correct chroma separately from luminance. Use the local base for fill
+                // so adjacent pores receive the same illumination and keep their contrast.
                 float blend=.26f*(1-smooth(9,27,difference));
-                float lift=fill*smooth(24,76,lum)*(1-smooth(183,242,lum))*(1-smooth(28,58,difference));
+                float lift=fill*smooth(24,76,mean)*(1-smooth(183,242,mean))*(1-smooth(28,58,difference));
+                // Keep the gentle modelling of lit and shaded skin. Bound the adjustment
+                // and taper it at strong edges so eyelashes and point highlights gain no halo.
+                float relief = Math.max(-4f,Math.min(4f,(lum - mean)*.24f))
+                        * smooth(4f,9f,difference) * (1-smooth(14f,30f,difference));
+                float contour = Math.max(-5f,Math.min(3f,(mean-cheekLight)*.14f));
+                lift = Math.max(0,lift + contour) + relief;
                 int adjusted=p&0xff000000;
                 for(int shift=0;shift<=16;shift+=8){
                     int value=p>>shift&255;
                     float nearby=interpolate(a>>shift&255,b>>shift&255,c>>shift&255,d>>shift&255,tx,ty);
-                    int channel=Math.round(value+weight*(blend*(nearby-value)+lift*Math.min(1,(255-value)/35f)));
+                    float chromaCorrection = (nearby - mean) - (value - lum);
+                    int channel=Math.round(value+weight*(blend*chromaCorrection+lift*Math.min(1,(255-value)/35f)));
                     adjusted|=Math.max(0,Math.min(255,channel))<<shift;
                 }
                 changed|=p!=adjusted;output[x]=adjusted;

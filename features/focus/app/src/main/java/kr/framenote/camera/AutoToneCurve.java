@@ -85,7 +85,8 @@ final class AutoToneCurve {
             float contrast = -5 * smooth(9, 43, y) * (1 - smooth(65, 139, y))
                     + 3 * smooth(120, 175, y) * (1 - smooth(191, 235, y));
             float white = smooth(158, 213, y) * (1 - smooth(232, 255, y));
-            float midtone = smooth(4, 65, y) * (1 - smooth(140, 245, y));
+            // Keep the shadow toe anchored and carry midtone separation further into lit skin.
+            float midtone = smooth(16, 95, y) * (1 - smooth(165, 250, y));
             float exposure = Math.max(11 * shadows * darkWindow, Math.max(subjectLift, daylightFill) * midtone);
             delta[y] = Math.round(exposure + haze * contrast - shoulder * white);
             float mutedBand = smooth(10, 34, y) * (1 - smooth(74, 122, y));

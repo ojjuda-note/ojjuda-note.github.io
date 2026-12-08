@@ -67,7 +67,7 @@ public class StudioSuggestionTest {
         StudioEffects.Suggestion options=StudioEffects.suggest(RuntimeEnvironment.getApplication(),input,100,(photo,strength)->{throw new UnsatisfiedLinkError();});
         assertTrue(options.tone);assertFalse(options.clean);
         Bitmap expected=StudioAuto.enhance(RuntimeEnvironment.getApplication(),input,100);
-        ByteArrayOutputStream bytes=new ByteArrayOutputStream();expected.compress(Bitmap.CompressFormat.JPEG,96,bytes);
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();expected.compress(Bitmap.CompressFormat.JPEG,99,bytes);
         assertArrayEquals(bytes.toByteArray(),options.bytes);
     }
     @Test public void balancedPhotoCanReceiveOnlyCleanup()throws Exception{

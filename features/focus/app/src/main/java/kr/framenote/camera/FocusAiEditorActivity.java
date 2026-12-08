@@ -474,7 +474,7 @@ public final class FocusAiEditorActivity extends Activity {
                             if(Thread.currentThread().isInterrupted())break;
                             try{
                                 byte[] image=provider==null
-                                        ?StudioEffects.render(app,tool,photo,second,power,region,strokes,mask,high?3072:1600)
+                                        ?StudioEffects.render(app,tool,photo,second,power,region,strokes,mask,high?StudioEffects.OUTPUT_EDGE:1600)
                                         :StudioExternalEdit.render(app,provider,key,prompt,photo,tool.secondImage?second:null);
                                 AiPhotoFiles.publish(app,image,tool.id);stored++;
                             }catch(StudioAuto.NoChange e){unchanged++;}

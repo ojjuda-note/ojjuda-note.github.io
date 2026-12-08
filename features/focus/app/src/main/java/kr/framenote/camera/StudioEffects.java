@@ -8,9 +8,28 @@ import java.util.concurrent.CancellationException;
 
 /** Full output is generated from the selected photo, independent of preview size. */
 final class StudioEffects {
-    static final int OUTPUT_EDGE=3072;
+    static final int OUTPUT_EDGE=4096;
+    private static final int STANDARD_EDGE=3072;
     static byte[] render(Context ctx,AiEditOperation op,Uri first,Uri second,int amount,String scope,
                          Bitmap strokes,Bitmap protectedMask,int edge) throws Exception {
+        if(edge>STANDARD_EDGE){
+            Runtime runtime=Runtime.getRuntime();
+            long available=runtime.maxMemory()-(runtime.totalMemory()-runtime.freeMemory());
+            // Full-frame auto uses two full-size bitmaps. Leave room for the decoder,
+            // native face model, JPEG and the editor's already-visible preview.
+            if(op.id.equals("auto") && "전체".equals(scope) && available>=192L*1024*1024){
+                try {
+                    return renderAtSize(ctx,op,first,second,amount,scope,strokes,protectedMask,
+                            Math.min(edge,OUTPUT_EDGE));
+                } catch(OutOfMemoryError limitedMemory){ check(); }
+            }
+            edge=STANDARD_EDGE;
+        }
+        return renderAtSize(ctx,op,first,second,amount,scope,strokes,protectedMask,edge);
+    }
+
+    private static byte[] renderAtSize(Context ctx,AiEditOperation op,Uri first,Uri second,int amount,
+                                       String scope,Bitmap strokes,Bitmap protectedMask,int edge)throws Exception{
         if(op.id.equals("suggest"))return suggest(ctx,first,amount,edge).bytes;
         Bitmap photo=AiPhotoFiles.decode(ctx,op.secondImage?second:first,edge), ref=null, output=null;
         try {
@@ -37,7 +56,7 @@ final class StudioEffects {
                     applyMask(photo,output,mask,scope.equals("배경"));
                 }finally{if(mask!=null && mask!=strokes)mask.recycle();}
             }
-            return jpeg(output);
+            return jpeg(output, op.id.equals("auto") || op.id.equals("selfie"));
         }finally{if(output!=null&&output!=photo)output.recycle();photo.recycle();if(ref!=null)ref.recycle();}
     }
     static final class Suggestion {
@@ -51,7 +70,7 @@ final class StudioEffects {
     }
 
     static Suggestion suggest(Context context,Uri source,int amount)throws Exception {
-        return suggest(context,source,amount,OUTPUT_EDGE);
+        return suggest(context,source,amount,STANDARD_EDGE);
     }
     private static Suggestion suggest(Context context,Uri source,int amount,int edge)throws Exception{
         check();
@@ -106,7 +125,7 @@ final class StudioEffects {
                 }
             }
             check();
-            byte[] bytes=jpeg(result);
+            byte[] bytes=jpeg(result, toned);
             check();
             return new Suggestion(bytes,toned,cleaned);
         }finally{
@@ -114,9 +133,14 @@ final class StudioEffects {
         }
     }
 
-    private static byte[] jpeg(Bitmap image)throws IOException{
+    private static byte[] jpeg(Bitmap image, boolean preserveTexture)throws IOException{
         ByteArrayOutputStream bytes=new ByteArrayOutputStream();
-        if(!image.compress(Bitmap.CompressFormat.JPEG,96,bytes))throw new IOException("결과를 저장할 수 없어요");
+        if(!image.compress(Bitmap.CompressFormat.JPEG,preserveTexture ? 99 : 96,bytes))
+            throw new IOException("결과를 저장할 수 없어요");
+        if(preserveTexture && bytes.size()>AiQualityRules.MAX_OUTPUT_BYTES){
+            bytes.reset();
+            if(!image.compress(Bitmap.CompressFormat.JPEG,96,bytes))throw new IOException("결과를 저장할 수 없어요");
+        }
         return bytes.toByteArray();
     }
 
