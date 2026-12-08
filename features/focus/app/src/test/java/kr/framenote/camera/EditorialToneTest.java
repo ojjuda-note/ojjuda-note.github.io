@@ -42,7 +42,7 @@ public class EditorialToneTest {
         EditDraft draft=EditDraft.create(ctx);
         Bitmap source=Bitmap.createBitmap(pixels,width,height,Bitmap.Config.ARGB_8888);
         try{
-            Bitmap gallery=StudioAuto.enhance(source,100);
+            Bitmap gallery=StudioAuto.enhance(ctx,source,100);
             try{
                 int sky=gallery.getPixel(140,24),before=source.getPixel(140,24);
                 assertEquals(pixels[24*width+140],before);
