@@ -89,7 +89,8 @@ dialog::backdrop {background:#040712a8;backdrop-filter:blur(3px)}
 .ground-links .service-pajang {--tint:#937980}
 .ground-links .service-focus {--tint:#698397}
 .ground-links .service-lifetime {--tint:#7e749b}
-.ground-links .service-arcade {--tint:#9c7a60}
+/* Five cards in two columns leave a single empty cell; the last one fills the row. */
+.ground-links[data-columns="2"] a:last-child {grid-column:span 2}
 .ground-links .service-art {
   flex:none;width:clamp(22px,calc(var(--card-height) * .58),30px);height:clamp(22px,calc(var(--card-height) * .58),30px);
   object-fit:contain;border-radius:6px;filter:saturate(.72) brightness(.9);

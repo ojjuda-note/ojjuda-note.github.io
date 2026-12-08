@@ -86,6 +86,7 @@ export function groundBanners(view, strip, controls, redraw) {
    mask.style.clipPath='inset('+slot.top+'px '+(width-slot.x-slot.width)+'px '+(height-slot.top-slot.height)+'px '+slot.x+'px)';
    strip.style.width=slot.width+'px';
    strip.style.setProperty('--columns',box.columns);
+   strip.dataset.columns=String(box.columns);
    strip.style.setProperty('--card-height',box.rowHeight.toFixed(2)+'px');
    strip.style.setProperty('--banner-x',x.toFixed(2)+'px');
    strip.style.setProperty('--banner-y',y.toFixed(2)+'px');
