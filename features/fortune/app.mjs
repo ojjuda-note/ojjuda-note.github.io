@@ -7,7 +7,15 @@ import {
   getZodiacByBirth,
   getStarSignByBirth,
   buildDailyFortune,
-} from './engine.mjs?v=20261208-fortune3';
+} from './engine.mjs?v=20261208-fortune4';
+import {
+  renderOverallGaugeSvg,
+  renderCompassSvg,
+  renderColorOrbSvg,
+  renderNumbersSvg,
+  renderZodiacMedallionSvg,
+  renderConstellationSvg,
+} from './visuals.mjs?v=20261208-fortune4';
 
 const PREFS_KEY = 'ojjuda-daily-fortune-prefs-v1';
 
@@ -29,10 +37,12 @@ const els = {
   luckyGrid: document.getElementById('lucky-grid'),
   zodiacTitle: document.getElementById('zodiac-card-title'),
   zodiacMeta: document.getElementById('zodiac-card-meta'),
+  zodiacVisual: document.getElementById('zodiac-visual'),
   zodiacBody: document.getElementById('zodiac-card-body'),
   zodiacYears: document.getElementById('zodiac-year-list'),
   starTitle: document.getElementById('star-card-title'),
   starMeta: document.getElementById('star-card-meta'),
+  starVisual: document.getElementById('star-visual'),
   starBody: document.getElementById('star-card-body'),
   starMatch: document.getElementById('star-match'),
   quoteText: document.getElementById('quote-text'),
@@ -139,7 +149,7 @@ function renderFortune() {
   els.p2Badges.innerHTML = badgesHtml;
   els.p3Badges.innerHTML = badgesHtml;
 
-  els.overallScore.innerHTML = `<strong>${fortune.scores.overall}</strong><span>점</span>`;
+  els.overallScore.innerHTML = renderOverallGaugeSvg(fortune.scores.overall);
   els.headline.textContent = fortune.headline;
 
   const categories = [
@@ -158,29 +168,45 @@ function renderFortune() {
   const { numbers, direction, color, item, time } = fortune.lucky;
   els.luckyGrid.innerHTML = `
     <article class="lucky-card">
-      <span class="lucky-label">행운의 숫자</span>
-      <div class="lucky-value">${numbers[0]} · ${numbers[1]}</div>
+      <div class="lucky-visual-row">
+        <div>
+          <span class="lucky-label">행운의 숫자</span>
+          <div class="lucky-value">${numbers[0]} · ${numbers[1]}</div>
+        </div>
+        ${renderNumbersSvg(numbers)}
+      </div>
     </article>
     <article class="lucky-card">
-      <span class="lucky-label">행운의 방향</span>
-      <div class="lucky-value"><span class="dir-badge" aria-hidden="true">${direction.arrow}</span>${direction.name}</div>
+      <div class="lucky-visual-row">
+        <div>
+          <span class="lucky-label">행운의 방향</span>
+          <div class="lucky-value">${direction.name}</div>
+        </div>
+        ${renderCompassSvg(direction.name)}
+      </div>
     </article>
     <article class="lucky-card">
-      <span class="lucky-label">행운의 색</span>
-      <div class="lucky-value"><span class="color-swatch" style="background:${color.hex};color:${color.hex}" aria-hidden="true"></span>${color.name}</div>
+      <div class="lucky-visual-row">
+        <div>
+          <span class="lucky-label">행운의 색</span>
+          <div class="lucky-value">${color.name}</div>
+        </div>
+        ${renderColorOrbSvg(color.hex)}
+      </div>
     </article>
     <article class="lucky-card">
       <span class="lucky-label">추천 시간</span>
-      <div class="lucky-value" style="font-size:17px">${time}</div>
+      <div class="lucky-value" style="font-size:17px">⏳ ${time}</div>
     </article>
     <article class="lucky-card is-wide">
       <span class="lucky-label">행운의 아이템</span>
-      <div class="lucky-value" style="font-size:18px">${item}</div>
+      <div class="lucky-value" style="font-size:18px">✨ ${item}</div>
     </article>
   `;
 
   els.zodiacMeta.textContent = `${dateText} · ${fortune.zodiac.branch}`;
   els.zodiacTitle.textContent = `${fortune.zodiac.emoji} ${fortune.zodiac.name}`;
+  els.zodiacVisual.innerHTML = renderZodiacMedallionSvg(fortune.zodiac);
   els.zodiacBody.textContent = fortune.zodiacReading.summary;
   els.zodiacYears.innerHTML = fortune.zodiacReading.yearHints.map(item => `
     <div class="year-row"><strong>${item.year}년생</strong><span>${item.note}</span></div>
@@ -188,6 +214,7 @@ function renderFortune() {
 
   els.starMeta.textContent = `${dateText} · ${fortune.star.range}`;
   els.starTitle.textContent = `${fortune.star.symbol} ${fortune.star.name}`;
+  els.starVisual.innerHTML = renderConstellationSvg(fortune.star);
   els.starBody.textContent = fortune.starReading.summary;
   els.starMatch.innerHTML = `<span>오늘 잘 맞는 별자리</span><strong>${fortune.starReading.matchStar.symbol} ${fortune.starReading.matchStar.name}</strong>`;
 

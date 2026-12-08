@@ -139,9 +139,21 @@ h1,h2,h3,p{margin:0}
 }
 
 .score-hero{
-  display:flex;align-items:center;gap:20px;
-  padding:18px 20px;border-radius:18px;
+  display:flex;align-items:center;gap:22px;
+  padding:20px 22px;border-radius:18px;
   background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);
+}
+.visual-gauge{width:108px;height:108px;flex:none}
+.visual-compass,.visual-orb,.visual-constellation{width:86px;height:86px;flex:none}
+.visual-numbers{width:110px;height:70px;flex:none}
+.visual-medallion{width:104px;height:104px;flex:none}
+.lucky-visual-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.reading-visual-box{
+  display:flex;align-items:center;gap:18px;
+  padding:18px 20px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);
+}
+.reading-visual-box .reading-lead{
+  padding:0;border:0;background:transparent;
 }
 .score-num{display:flex;align-items:baseline;gap:4px;color:var(--gold);flex:none}
 .score-num strong{font-size:44px;line-height:1;letter-spacing:-.05em}

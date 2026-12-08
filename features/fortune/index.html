@@ -14,9 +14,9 @@
   <meta property="og:description" content="오늘의 총운, 행운 포인트, 띠별·별자리 운세.">
   <meta property="og:url" content="https://ojjuda.kr/features/fortune/">
   <meta property="og:image" content="https://ojjuda.kr/features/home/daily-fortune.webp">
-  <link rel="stylesheet" href="./style.css?v=20261208-fortune3">
+  <link rel="stylesheet" href="./style.css?v=20261208-fortune4">
   <script src="/shared/navigation/section-back.js?v=20261119-history1" data-return-to="hub" defer></script>
-  <script type="module" src="./app.mjs?v=20261208-fortune3"></script>
+  <script type="module" src="./app.mjs?v=20261208-fortune4"></script>
 </head>
 <body>
   <header class="site-header wrap">
@@ -133,7 +133,10 @@
         </div>
       </div>
       <div class="card-body">
-        <p id="zodiac-card-body" class="reading-lead"></p>
+        <div class="reading-visual-box">
+          <div id="zodiac-visual"></div>
+          <p id="zodiac-card-body" class="reading-lead"></p>
+        </div>
         <div id="zodiac-year-list" class="year-list"></div>
       </div>
       <div class="stage-footer">
@@ -154,7 +157,10 @@
         </div>
       </div>
       <div class="card-body">
-        <p id="star-card-body" class="reading-lead"></p>
+        <div class="reading-visual-box">
+          <div id="star-visual"></div>
+          <p id="star-card-body" class="reading-lead"></p>
+        </div>
         <div id="star-match" class="match-box"></div>
         <div class="quote-panel">
           <p id="quote-text" class="quote-text"></p>
