@@ -217,6 +217,7 @@ export function newProfile(owner = 'guest') {
     kills: 0, killsSeason: 0, bossWins: 0, goldenKills: 0,
     bestRun: { kills: 0, gold: 0, combo: 0 },
     bestCombo: 0,
+    monthly: { key: '', kills: 0 },
     codex: {},
     achievements: {},
     seasons: { ants: { kills: 0, cleared: false, bestBoss: null } },

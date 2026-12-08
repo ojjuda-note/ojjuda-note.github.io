@@ -8,7 +8,7 @@
    ['janggi','장기','연승'],['chess','체스','연승'],['billiards','당구','연승']
   ]},
   {id:'solo',name:'혼자 하는 플레이',games:[
-   ['solitaire','솔리테어',''],['sacheonseong','사천성',''],['mines','지뢰찾기',''],
+   ['solitaire','솔리테어',''],['sacheonseong','사천성',''],['mines','지뢰찾기',''],['ant','개미 사냥','마리'],
    ['saetbyeol','샛별 키우기','점'],['mole','두더지 잡기','점'],['runner','쭈 달리기','점'],
    ['stacker','탑 쌓기','층'],['breakout','벽돌깨기','점'],['screw_box','나사 풀기 · 박스','점'],
    ['screw_flat','나사 풀기 · 평면','점'],['spot','틀린그림 찾기','장'],['archery','바람의 궁수','점'],

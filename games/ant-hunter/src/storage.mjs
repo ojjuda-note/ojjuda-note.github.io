@@ -27,6 +27,10 @@ function sanitize(raw, owner) {
   out.bossWins = num(raw.bossWins, 0, 1e9, 0);
   out.goldenKills = num(raw.goldenKills, 0, 1e9, 0);
   out.bestCombo = num(raw.bestCombo, 0, 1e9, 0);
+  out.monthly = {
+    key: typeof raw.monthly?.key === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(raw.monthly.key) ? raw.monthly.key : '',
+    kills: num(raw.monthly?.kills, 0, 1e9, 0),
+  };
   out.bestRun = {
     kills: num(raw.bestRun?.kills, 0, 1e9, 0),
     gold: num(raw.bestRun?.gold, 0, 1e12, 0),

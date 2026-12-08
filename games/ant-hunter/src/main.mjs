@@ -16,6 +16,11 @@ const $ = id => document.getElementById(id);
 const fmt = n => Math.round(n).toLocaleString('ko-KR');
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const TOOL_SFX = ['needle', 'fork', 'fork', 'fork', 'spoon', 'slam', 'slam', 'stomp', 'spray', 'flame', 'laser', 'vacuum'];
+/* 월간 게임순위는 매월 1일 01:00(한국 시간)에 새로 시작해요. */
+const rankingMonth = (now = Date.now()) => new Date(now + 8 * 60 * 60 * 1000).toISOString().slice(0, 7);
+const monthLabel = key => `${Number(key.slice(0, 4))}년 ${Number(key.slice(5, 7))}월`;
+const newRunId = () => (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : null);
+const SUBMIT_TIMEOUT = 12000;
 
 const el = {
   canvas: $('arena'), hud: $('hud'), gold: $('hud-gold').querySelector('b'), timer: $('hud-timer'),
@@ -29,6 +34,8 @@ const el = {
   factWeapon: $('fact-weapon'), startRecord: $('start-record'), btnBoss: $('btn-boss'),
   resultEyebrow: $('result-eyebrow'), resultTitle: $('result-title'), resultKills: $('result-kills'),
   resultGold: $('result-gold'), resultCombo: $('result-combo'), resultNote: $('result-note'),
+  resultRank: $('result-rank'), ladder: $('ant-ladder'), ladderMonth: $('ant-ladder-month'),
+  ladderMe: $('ant-ladder-me'), ladderList: $('ant-ladder-list'),
 };
 
 const audio = createAudio();
@@ -40,6 +47,7 @@ const state = {
   aim: null, active: false, pointerDown: false, last: 0, clock: 0, dpr: 1,
   anims: [], toastTimer: null, comboPop: 0, startedAt: 0, seenAchievements: new Set(),
   width: 390, height: 700, ready: false, guestUsed: false, upgradeTab: 'gear',
+  pending: null, retryTimer: 0, ranking: { allowed: false, rows: [] },
 };
 
 /* The strike point sits above the finger so the aim ring and tool stay visible. */
@@ -127,6 +135,7 @@ function refreshStart() {
   el.startRecord.textContent = best.kills
     ? `최고 기록 ${fmt(best.kills)}마리 · ${fmt(best.gold)} G · 시즌 누적 ${fmt(p.killsSeason)}마리 · 최고 연속 ${fmt(best.combo)}`
     : '첫 사냥이에요. 도구는 자동으로 계속 공격합니다.';
+  if (el.ladderMonth) el.ladderMonth.textContent = monthLabel(rankingMonth());
   el.btnBoss.hidden = p.killsSeason < QUEEN_UNLOCK;
   el.btnBoss.textContent = `여왕개미 도전 · 체력 ${fmt(queenHp(p.huntLevel))}`;
   el.weaponIcon.src = `/games/ant-hunter/art/w${String(p.weaponTier).padStart(2, '0')}-${WEAPONS[p.weaponTier - 1].id}.png?v=20261209-ant11`;
@@ -162,6 +171,7 @@ function startRun(mode = 'hunt') {
   state.startedAt = state.clock;
   el.entry.hidden = true;
   el.result.hidden = true;
+  setResultRank('');
   closeSheet(true);
   el.hud.dataset.idle = 'false';
   el.weaponChip.hidden = false;
@@ -206,9 +216,11 @@ function endRun() {
   if (result.kills > p.bestRun.kills) p.bestRun = { kills: result.kills, gold: result.gold, combo: result.combo };
   else if (result.gold > p.bestRun.gold) p.bestRun.gold = result.gold;
   checkAchievements();
+  rememberMonthly(Math.round(result.kills));
   persist();
   showResult(result);
   refreshStart();
+  submitRun({ runId: newRunId(), kills: Math.round(result.kills), finishedAt: Date.now() });
   if (!state.embedded && !p.owner) post({ type: 'ojjuda-game-finished', demo: false });
 }
 
@@ -265,6 +277,95 @@ function showResult(result) {
   el.result.hidden = false;
   el.hud.dataset.idle = 'true';
   el.weaponChip.hidden = true;
+}
+
+/* ------------------------------------------------------- monthly ranking -- */
+
+function monthlyBest() {
+  const p = state.profile;
+  if (!p.monthly || p.monthly.key !== rankingMonth()) return 0;
+  return Number(p.monthly.kills) || 0;
+}
+
+function rememberMonthly(kills) {
+  const p = state.profile, key = rankingMonth();
+  p.monthly = p.monthly && p.monthly.key === key
+    ? { key, kills: Math.max(Number(p.monthly.kills) || 0, kills) }
+    : { key, kills };
+}
+
+function setResultRank(text) {
+  if (el.resultRank) el.resultRank.textContent = text;
+}
+
+/* 한 판 점수는 그 판에서 쫓아낸 개미 수예요. 이번 달 최고 기록으로 순위를 정해요. */
+function paintLadder(rows) {
+  if (!el.ladderMonth) return;
+  el.ladderMonth.textContent = monthLabel(rankingMonth());
+  el.ladderList.replaceChildren();
+  const list = Array.isArray(rows) ? rows.filter(row => row && row.score != null) : [];
+  if (!state.ranking.allowed) {
+    el.ladderMe.textContent = '로그인하면 이번 달 순위와 내 순위를 볼 수 있어요.';
+    return;
+  }
+  const mine = list.find(row => row.me === true);
+  const best = monthlyBest();
+  if (mine) el.ladderMe.textContent = `내 순위 ${list.indexOf(mine) + 1}위 · ${fmt(Number(mine.score))}마리`;
+  else if (best > 0) el.ladderMe.textContent = `이번 달 내 최고 ${fmt(best)}마리 · 10위 안에 들면 여기에 내 순위가 보여요.`;
+  else if (list.length) el.ladderMe.textContent = `이번 달 1위 ${fmt(Number(list[0].score))}마리 · 한 판을 마치면 내 기록도 올라가요.`;
+  else el.ladderMe.textContent = '이번 달 첫 기록을 남겨 보세요.';
+  for (const [index, row] of list.slice(0, 3).entries()) {
+    const li = document.createElement('li');
+    const place = document.createElement('span');
+    place.className = 'place'; place.textContent = `${index + 1}위`;
+    const who = document.createElement('span');
+    who.className = 'who'; who.textContent = String(row.nick || '손님').slice(0, 14);
+    if (row.me === true) {
+      li.classList.add('is-me');
+      const tag = document.createElement('em'); tag.textContent = '나'; who.append(tag);
+    }
+    const count = document.createElement('span');
+    count.className = 'ant-count'; count.textContent = `${fmt(Number(row.score))}마리`;
+    li.append(place, who, count);
+    el.ladderList.append(li);
+  }
+}
+
+function requestLadder() {
+  if (!el.ladderMe) return;
+  if (!state.embedded) {
+    el.ladderList.replaceChildren();
+    el.ladderMe.textContent = '오락실에서 열면 이번 달 순위와 내 순위가 보여요.';
+    return;
+  }
+  if (!state.ranking.allowed) { paintLadder(state.ranking.rows); return; }
+  el.ladderMe.textContent = '순위를 불러오는 중…';
+  post({ type: 'ojjuda-game-ranking' });
+}
+
+function submitRun(run) {
+  if (!state.embedded || !run || !(run.kills > 0) || !run.runId || !state.ready) return;
+  state.pending = run;
+  setResultRank('게임순위 등록 중…');
+  post({ type: 'ojjuda-game-result', runId: run.runId, score: Math.round(run.kills), completed: true,
+    finishedAt: new Date(run.finishedAt).toISOString() });
+  clearTimeout(state.retryTimer);
+  state.retryTimer = setTimeout(() => {
+    if (state.pending?.runId !== run.runId) return;
+    state.pending = null;
+    setResultRank('게임순위 등록을 다시 시도해 주세요.');
+  }, SUBMIT_TIMEOUT);
+}
+
+function settleSubmit(ok) {
+  clearTimeout(state.retryTimer);
+  state.pending = null;
+  if (ok) {
+    setResultRank(`게임순위 등록 완료 · 이번 달 내 최고 ${fmt(monthlyBest())}마리`);
+    if (state.ranking.allowed) requestLadder();
+  } else {
+    setResultRank('게임순위 등록을 다시 시도해 주세요.');
+  }
 }
 
 /* ---------------------------------------------------------------- events -- */
@@ -819,7 +920,9 @@ function bindUi() {
     el.result.hidden = true;
     el.entry.hidden = false;
     state.world = null;
+    setResultRank('');
     refreshStart();
+    requestLadder();
   });
   el.btnBoss.addEventListener('click', () => startRun('boss'));
   $('btn-pause').addEventListener('click', () => {
@@ -860,13 +963,33 @@ function bindUi() {
 function receive(event) {
   if (event.origin !== location.origin && event.origin !== 'null') return;
   const message = event.data;
-  if (message?.source !== 'ojjuda-world' || message.type !== 'ojjuda-ant-init') return;
-  const owner = typeof message.owner === 'string' && message.owner !== 'guest' ? message.owner : null;
-  state.owner = owner || 'guest';
-  if (!state.running) {
-    state.profile = loadProfile(state.owner);
-    applySettings();
-    refreshStart();
+  if (message?.source !== 'ojjuda-world') return;
+  if (message.type === 'ojjuda-ant-init') {
+    const owner = typeof message.owner === 'string' && message.owner !== 'guest' ? message.owner : null;
+    state.owner = owner || 'guest';
+    state.ranking.allowed = message.ranking === true;
+    if (!state.running) {
+      state.profile = loadProfile(state.owner);
+      applySettings();
+      refreshStart();
+    }
+    requestLadder();
+    return;
+  }
+  if (message.type === 'ojjuda-ant-record') {
+    if (!state.pending || state.pending.runId !== message.runId) return;
+    settleSubmit(message.ok === true);
+    return;
+  }
+  if (message.type === 'ojjuda-ant-ranking') {
+    if (!state.ranking.allowed) return;
+    if (message.error) {
+      el.ladderList.replaceChildren();
+      el.ladderMe.textContent = '순위를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.';
+      return;
+    }
+    state.ranking.rows = Array.isArray(message.rows) ? message.rows : [];
+    paintLadder(state.ranking.rows);
   }
 }
 
@@ -879,6 +1002,10 @@ async function boot() {
   applySettings();
   refreshStart();
   state.ready = true;
+  if (!state.embedded) {
+    el.ladderMe.textContent = '오락실에서 열면 이번 달 순위와 내 순위가 보여요.';
+    el.ladderList.hidden = true;
+  }
   post({ type: 'ojjuda-game-ready' });
   requestAnimationFrame(frame);
   if (state.embedded) window.addEventListener('message', receive);

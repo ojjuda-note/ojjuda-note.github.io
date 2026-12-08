@@ -37,6 +37,25 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a08;color:var(--pa
 .entry-facts li{padding:7px 4px;border:1px solid #e3eadf;border-radius:10px;background:#f3f7ef;text-align:center}
 .entry-facts span{display:block;font-size:10px;color:#7c8a7c;line-height:1.3}
 .entry-facts b{display:block;margin-top:2px;font-size:12px;color:#2a644e;font-weight:700;line-height:1.3}
+/* 이번 달 게임순위 — 대문에서 바로 보이는 짧은 순위판 */
+.ant-ladder{margin:14px 0 0;padding:10px 12px 8px;border:1px solid #e3eadf;border-radius:14px;background:#f3f7ef;text-align:left}
+.ant-ladder-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ant-ladder-head b{font-size:12px;color:#2a644e;font-weight:700;letter-spacing:-.01em}
+.ant-ladder-head span{font-size:10.5px;color:#7c8a7c;font-variant-numeric:tabular-nums}
+.ant-ladder-me{margin:4px 0 0;font-size:11px;line-height:1.5;color:#5c7a68;min-height:1.5em}
+.ant-ladder-list{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:2px}
+.ant-ladder-list:empty{display:none}
+.ant-ladder-list li{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:baseline;gap:6px;padding:2px 0;font-size:11.5px;color:#3c564a}
+.ant-ladder-list li.is-me{color:#2a644e;font-weight:700}
+.ant-ladder-list .place{font-size:10px;font-weight:700;color:#8b9a8b;font-variant-numeric:tabular-nums}
+.ant-ladder-list .who{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ant-ladder-list .who em{font-style:normal;margin-left:4px;padding:0 4px;border-radius:5px;background:#dff0e2;color:#2f6b45;font-size:9.5px;font-weight:700}
+.ant-ladder-list .ant-count{font-variant-numeric:tabular-nums;font-weight:700;color:#2a644e;font-size:11px}
+.ant-ladder-link{display:flex;align-items:center;justify-content:center;min-height:38px;margin:6px -4px -2px;padding:6px 4px 0;border-top:1px solid #e3eadf;color:#2a644e;font-size:11px;font-weight:700;text-decoration:none}
+.ant-ladder-link:hover{background:#ecf3e8;border-radius:0 0 10px 10px}
+.ant-ladder-link:focus-visible{outline:3px solid #2a644e;outline-offset:-3px}
+.result-rank{margin:0 0 10px;font-size:11.5px;line-height:1.5;color:#ffd479;min-height:1em;font-variant-numeric:tabular-nums}
+.result-rank:empty{display:none}
 
 /* ---------------------------------------------------------------- HUD -- */
 .hud[data-idle="true"]{opacity:0;pointer-events:none;transition:opacity .2s}
