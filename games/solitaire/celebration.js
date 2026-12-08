@@ -1,7 +1,7 @@
 import {SUITS} from './engine.js?v=5';
-import {cardAsset,CARD_RATIO} from './cards.js?v=20261209-solitaire-pastel35';
+import {cardAsset,CARD_RATIO} from './cards.js?v=20261209-solitaire-picker1';
 
-export function playWinAnimation(onComplete,{onRestart,onExit}={}){
+export function playWinAnimation(onComplete,{onRestart,onExit,design}={}){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){onComplete();return ()=>{};}
   const layer=document.createElement('div');layer.className='win-celebration';
   layer.innerHTML='<canvas aria-hidden="true"></canvas><div class="win-banner" role="status"><strong>멋지게 완성했어요!</strong><div class="win-actions"><button type="button" data-result>결과 보기</button><div class="win-navigation">'+(onExit?'<button type="button" data-exit>나가기</button>':'')+(onRestart?'<button type="button" data-restart>계속하기</button>':'')+'</div></div></div>';
@@ -54,7 +54,7 @@ export function playWinAnimation(onComplete,{onRestart,onExit}={}){
   Promise.all(SUITS.flatMap(suit=>Array.from({length:13},(_,i)=>new Promise(resolve=>{
     const image=new Image(),card={suit,rank:i+1};
     image.onload=()=>resolve(image);image.onerror=()=>resolve(null);
-    image.src=cardAsset(card);
+    image.src=cardAsset(card, design);
   })))).then(images=>{if(done)return;if(images.some(x=>!x)){finish();return;}sprites=images;raf=requestAnimationFrame(frame);}).catch(()=>finish());
   return stop;
 }

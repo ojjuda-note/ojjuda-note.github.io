@@ -19,20 +19,36 @@ const PIPS = {
   10: [[-52, -105], [52, -105], [0, -70], [-52, -35], [52, -35], [-52, 35], [52, 35], [0, 70], [-52, 105], [52, 105]],
 };
 const BACK='<g transform="translate(57.882353 105.882353) scale(.242647059)"><path fill="#245A48" d="M100 0H354Q369 0 381 12L499 130Q512 143 512 165V428Q512 512 428 512H84Q0 512 0 428V100Q0 0 100 0Z"/><path fill="#FFF" d="M346 37Q346 22 358 31L476 149Q485 161 470 161H395Q346 161 346 112Z"/><path d="M108 290Q256 420 404 290" fill="none" stroke="#FFF" stroke-width="60" stroke-linecap="round"/></g>';
-export function cardFallback(card){
-  const back=!card?.up&&!card?.rank,suit=SUITS[card?.suit]||'',rank=Number(card?.rank),label={1:'A',11:'J',12:'Q',13:'K'}[rank]||String(rank),color=['hearts','diamonds'].includes(card?.suit)?'#b23745':'#111';
-  const corner=`<text x="14" y="37" font-size="34">${label}</text><text x="17" y="62" font-size="25">${suit}</text>`;
-  let watermark = '';
-  if (!back && CENTERS[card.suit]) {
-    const {path, ink, size, wide, baseline, wideBaseline} = CENTERS[card.suit];
-    const fontSize = rank === 10 ? wide : size;
-    const y = rank === 10 ? wideBaseline : baseline;
-    watermark = `<g opacity=".35" transform="translate(120 168)"><path d="${path}" fill="${ink}"/><text y="${y}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${fontSize}" font-weight="700" fill="#fff8e8">${label}</text></g>`;
-  }
-  const foreground = rank > 10
+export function cardFallback(card, design = 'pastel') {
+  const frame = '<rect x=".5" y=".5" width="239" height="335" rx="12" fill="#fff" stroke="#c8cec8"/>';
+  const svg = '<svg class="card-fallback" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 336" aria-hidden="true" focusable="false">';
+  if (!CENTERS[card?.suit] || !card.rank) return svg + frame + BACK + '</svg>';
+
+  const rank = Number(card.rank);
+  const label = {1:'A', 11:'J', 12:'Q', 13:'K'}[rank] || String(rank);
+  const suit = SUITS[card.suit];
+  const red = card.suit === 'hearts' || card.suit === 'diamonds';
+  const color = red ? '#b23745' : '#111';
+  const corner = `<text x="14" y="37" font-size="34">${label}</text><text x="17" y="62" font-size="25">${suit}</text>`;
+  const {path, ink, size, wide, baseline, wideBaseline} = CENTERS[card.suit];
+  const prominent = design === 'centered' || design === 'pattern';
+  const markColor = prominent ? (red ? '#99394b' : '#29383e') : ink;
+  const mark = `<g opacity="${prominent ? 1 : .35}" transform="translate(120 168)"><path d="${path}" fill="${markColor}"/><text y="${rank === 10 ? wideBaseline : baseline}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${rank === 10 ? wide : size}" font-weight="700" fill="#fff8e8">${label}</text></g>`;
+
+  let positions = PIPS[rank] || [];
+  if (design === 'pattern' && rank > 10) positions = PIPS[4];
+  if (design === 'pattern' && rank === 1) positions = [[0, -104]];
+  const pips = positions.map(([x, y]) =>
+    `<text transform="translate(${120+x} ${168+y})${y>0?' rotate(180)':''}" text-anchor="middle" dominant-baseline="central" font-size="68">${suit}</text>`
+  ).join('');
+  const original = rank > 10
     ? `<rect x="46" y="69" width="148" height="198" rx="8" fill="none" stroke="currentColor"/><text x="120" y="166" text-anchor="middle" font-size="94">${label}</text><text x="120" y="231" text-anchor="middle" font-size="66">${suit}</text>`
-    : (PIPS[rank] || []).map(([x, y]) =>
-        `<text transform="translate(${120+x} ${168+y})${y>0?' rotate(180)':''}" text-anchor="middle" dominant-baseline="central" font-size="68">${suit}</text>`
-      ).join('');
-  return `<svg class="card-fallback" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 336" aria-hidden="true" focusable="false"><rect x=".5" y=".5" width="239" height="335" rx="12" fill="#fff" stroke="#c8cec8"/>${back?BACK:`<g fill="${color}" color="${color}" font-family="Georgia,Times New Roman,serif">${watermark}${foreground}${corner}<g transform="rotate(180 120 168)">${corner}</g></g>`}</svg>`;
+    : pips;
+  const faces = {
+    classic: original,
+    centered: mark,
+    pastel: mark + original,
+    pattern: `<g opacity=".35" fill="${ink}">${pips}</g>` + mark
+  };
+  return svg + frame + `<g fill="${color}" color="${color}" font-family="Georgia,Times New Roman,serif">${faces[design] || faces.pastel}${corner}<g transform="rotate(180 120 168)">${corner}</g></g></svg>`;
 }

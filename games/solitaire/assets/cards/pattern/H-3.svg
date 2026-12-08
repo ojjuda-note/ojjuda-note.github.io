@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="card" face="3H" height="3.5in" preserveAspectRatio="none" viewBox="-120 -168 240 336" width="2.5in">
+  <defs>
+    <symbol id="SH3" viewBox="-600 -600 1200 1200" preserveAspectRatio="xMinYMid">
+      <path d="M0 -300C0 -400 100 -500 200 -500C300 -500 400 -400 400 -250C400 0 0 400 0 500C0 400 -400 0 -400 -250C-400 -400 -300 -500 -200 -500C-100 -500 0 -400 -0 -300Z" fill="#b23745"/>
+    </symbol>
+    <symbol id="VH3" viewBox="-500 -500 1000 1000" preserveAspectRatio="xMinYMid">
+      <path d="M-250 -320L-250 -460L200 -460L-110 -80C-100 -90 -50 -120 0 -120C200 -120 250 0 250 150C250 350 170 460 -30 460C-230 460 -260 300 -260 300" stroke="#b23745" stroke-width="80" stroke-linecap="square" stroke-miterlimit="1.5" fill="none"/>
+    </symbol>
+    <symbol id="pastel-pip" viewBox="-600 -600 1200 1200" preserveAspectRatio="xMinYMid">
+      <path d="M0 -300C0 -400 100 -500 200 -500C300 -500 400 -400 400 -250C400 0 0 400 0 500C0 400 -400 0 -400 -250C-400 -400 -300 -500 -200 -500C-100 -500 0 -400 -0 -300Z" fill="#D45286"/>
+    </symbol>
+  </defs>
+  <rect width="239" height="335" x="-119.5" y="-167.5" rx="12" ry="12" fill="white" stroke="black"/>
+  <g opacity=".35">
+    <use xlink:href="#pastel-pip" height="70" width="70" x="-35" y="-135.501"/>
+    <use xlink:href="#pastel-pip" height="70" width="70" x="-35" y="-35"/>
+    <g transform="rotate(180)">
+      <use xlink:href="#pastel-pip" height="70" width="70" x="-35" y="-135.501"/>
+    </g>
+  </g>
+  <use xlink:href="#VH3" height="32" width="32" x="-114.4" y="-156"/>
+  <use xlink:href="#SH3" height="26.769" width="26.769" x="-111.784" y="-119"/>
+  <g transform="rotate(180)">
+    <use xlink:href="#VH3" height="32" width="32" x="-114.4" y="-156"/>
+    <use xlink:href="#SH3" height="26.769" width="26.769" x="-111.784" y="-119"/>
+  </g>
+  <path d="M0 84C-18 68-90 19-90-28c0-26 18-44 42-44 22 0 38 12 48 30 10-18 26-30 48-30 24 0 42 18 42 44C90 19 18 68 0 84Z" fill="#99394b"/>
+  <text x="0" y="26" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="88" font-weight="700" fill="#fff8e8">3</text>
+</svg>

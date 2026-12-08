@@ -5,8 +5,10 @@ License: CC0 1.0 Universal Public Domain Dedication
 https://creativecommons.org/publicdomain/zero/1.0/
 
 The corner artwork and 5:7 proportions are preserved on all 52 cards.
-The original pips and court illustrations are layered over a central suit and rank
-at 35% opacity, pink for hearts and diamonds and light green for clubs and spades.
+The default faces layer the classic artwork over a central suit at 35% opacity.
+The classic/ deck uses the original pips and court illustrations. The centered/
+deck uses a single large suit and rank. The pattern/ deck puts small translucent
+pink or light-green pips behind the large suit and rank.
 Bright red fills and strokes are changed to muted wine red (#b23745).
 The custom card back uses one original Ojjuda smile-note icon on a plain white card.
 Brand icon source: https://raw.githubusercontent.com/ojjuda-note/ojjuda-note.github.io/main/favicon.svg
