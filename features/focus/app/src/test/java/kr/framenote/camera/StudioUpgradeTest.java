@@ -31,8 +31,11 @@ public class StudioUpgradeTest {
     private static void rect(Bitmap b,int x,int y,int w,int h,int color){Paint p=new Paint();p.setColor(color);new Canvas(b).drawRect(x,y,x+w,y+h,p);}
     private static Bitmap fixture(){
         Bitmap b=image(128,96,Color.BLACK);
-        for(int y=0;y<b.getHeight();y++)for(int x=0;x<b.getWidth();x++)
-            b.setPixel(x,y,Color.rgb(12+x/4,16+y/4,18+(x+y)/8));return b;
+        for(int y=0;y<b.getHeight();y++)for(int x=0;x<b.getWidth();x++){
+            int light=x>=3*b.getWidth()/4?205+y%25:22+x%61+y%13;
+            b.setPixel(x,y,Color.rgb(light,light,light));
+        }
+        return b;
     }
     @Test public void editorOffersOnlySupportedTools(){
         Set<String> ids=new HashSet<>();
@@ -92,7 +95,7 @@ public class StudioUpgradeTest {
             FocusAiEditorActivity a=screen.get();idle(a);
             TextView save=ReflectionHelpers.getField(a,"save");
             assertEquals("Preview must not publish a copy",0,g.inserts);
-            assertNotNull(ReflectionHelpers.getField(a,"result"));
+            assertNotNull(((TextView)ReflectionHelpers.getField(a,"status")).getText().toString(),ReflectionHelpers.getField(a,"result"));
             assertTrue(save.isEnabled());save.performClick();idle(a);
             assertEquals(2,g.inserts);assertEquals(2,g.completed);
             assertEquals(2,StudioWork.list(app).stream().filter(j->j.has("output")).count());
