@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#090c1d">
   <title>오늘의 운세 · 오쭈다</title>
   <meta name="description" content="생년월일, 띠, 별자리로 보는 오늘의 운세">
-  <link rel="stylesheet" href="./style.css?v=20261208-fortune9">
+  <link rel="stylesheet" href="./style.css?v=20261208-fortune10">
   <script src="/shared/navigation/section-back.js?v=20261119-history1" data-return-to="hub" defer></script>
-  <script type="module" src="./app.mjs?v=20261208-fortune9"></script>
+  <script type="module" src="./app.mjs?v=20261208-fortune10"></script>
 </head>
 <body>
   <div class="wrap">
@@ -21,16 +21,25 @@
       </div>
     </header>
 
-    <main>
-      <nav class="step-tabs" role="tablist" aria-label="운세 보기">
-        <button class="step-tab" role="tab" type="button" data-step="1" aria-selected="true">1. 선택</button>
-        <button class="step-tab" role="tab" type="button" data-step="2" aria-selected="false">2. 총운</button>
-        <button class="step-tab" role="tab" type="button" data-step="3" aria-selected="false">3. 흐름</button>
-        <button class="step-tab" role="tab" type="button" data-step="4" aria-selected="false">4. 숫자·색</button>
-        <button class="step-tab" role="tab" type="button" data-step="5" aria-selected="false">5. 방향·시간</button>
-        <button class="step-tab" role="tab" type="button" data-step="6" aria-selected="false">6. 아이템</button>
-        <button class="step-tab" role="tab" type="button" data-step="7" aria-selected="false">7. 띠별</button>
-        <button class="step-tab" role="tab" type="button" data-step="8" aria-selected="false">8. 별자리</button>
+    <main id="swipe-stage">
+      <nav class="step-slot-bar" aria-label="운세 보기">
+        <button type="button" class="step-arrow" data-step-arrow="-1" aria-label="이전 단계">◀</button>
+        <div class="step-slot-stage">
+          <div class="step-slot-focus" aria-hidden="true"></div>
+          <div class="step-tabs" role="tablist">
+            <span class="step-slot-pad" aria-hidden="true"></span>
+            <button class="step-tab" role="tab" type="button" data-step="1" aria-selected="true">선택</button>
+            <button class="step-tab" role="tab" type="button" data-step="2" aria-selected="false">총운</button>
+            <button class="step-tab" role="tab" type="button" data-step="3" aria-selected="false">흐름</button>
+            <button class="step-tab" role="tab" type="button" data-step="4" aria-selected="false">숫자·색</button>
+            <button class="step-tab" role="tab" type="button" data-step="5" aria-selected="false">방향·시간</button>
+            <button class="step-tab" role="tab" type="button" data-step="6" aria-selected="false">아이템</button>
+            <button class="step-tab" role="tab" type="button" data-step="7" aria-selected="false">띠별</button>
+            <button class="step-tab" role="tab" type="button" data-step="8" aria-selected="false">별자리</button>
+            <span class="step-slot-pad" aria-hidden="true"></span>
+          </div>
+        </div>
+        <button type="button" class="step-arrow" data-step-arrow="1" aria-label="다음 단계">▶</button>
       </nav>
 
       <!-- 1. 선택 -->

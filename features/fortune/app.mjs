@@ -22,6 +22,8 @@ import {
 const PREFS_KEY = 'ojjuda-daily-fortune-prefs-v1';
 
 const els = {
+  swipeStage: document.getElementById('swipe-stage'),
+  stepTabsBox: document.querySelector('.step-tabs'),
   dateTexts: [...document.querySelectorAll('[data-date-text]')],
   birthInput: document.getElementById('birth-date'),
   targetInput: document.getElementById('target-date'),
@@ -109,7 +111,9 @@ function formatKoreanDate(iso) {
   return `${y}.${m}.${d} (${weekday})`;
 }
 
-function setStep(nextStep) {
+const STEP_SLOT_WIDTH = 116;
+
+function setStep(nextStep, { scrollTop = true } = {}) {
   const stepNum = Math.min(8, Math.max(1, Number(nextStep) || 1));
   state.step = stepNum;
   for (const tab of els.stepTabs) {
@@ -118,7 +122,18 @@ function setStep(nextStep) {
   for (const page of els.pages) {
     page.hidden = Number(page.dataset.page) !== stepNum;
   }
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (els.stepTabsBox) {
+    const targetLeft = (stepNum - 1) * STEP_SLOT_WIDTH;
+    if (Math.abs(els.stepTabsBox.scrollLeft - targetLeft) > 2) {
+      els.stepTabsBox.dataset.programmatic = '1';
+      els.stepTabsBox.scrollTo({ left: targetLeft, behavior: 'smooth' });
+      clearTimeout(els.stepTabsBox._progTimer);
+      els.stepTabsBox._progTimer = setTimeout(() => { delete els.stepTabsBox.dataset.programmatic; }, 320);
+    }
+  }
+  if (scrollTop) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }
 
 const WHEEL_ITEM_HEIGHT = 52;
@@ -280,9 +295,60 @@ function bindEvents() {
     tab.addEventListener('click', () => setStep(tab.dataset.step));
   }
   document.addEventListener('click', event => {
+    const arrowBtn = event.target.closest('[data-step-arrow]');
+    if (arrowBtn) {
+      const delta = Number(arrowBtn.dataset.stepArrow) || 0;
+      const next = ((state.step - 1 + delta + 8) % 8) + 1;
+      setStep(next, { scrollTop: false });
+      return;
+    }
     const goBtn = event.target.closest('[data-go]');
     if (goBtn) setStep(goBtn.dataset.go);
   });
+
+  if (els.stepTabsBox) {
+    let tabScrollTimer = null;
+    els.stepTabsBox.addEventListener('scroll', () => {
+      if (els.stepTabsBox.dataset.programmatic === '1') return;
+      clearTimeout(tabScrollTimer);
+      tabScrollTimer = setTimeout(() => {
+        const idx = Math.max(0, Math.min(7, Math.round(els.stepTabsBox.scrollLeft / STEP_SLOT_WIDTH)));
+        const nextStep = idx + 1;
+        if (nextStep !== state.step) {
+          setStep(nextStep, { scrollTop: false });
+        }
+      }, 90);
+    }, { passive: true });
+  }
+
+  if (els.swipeStage) {
+    let sx = 0;
+    let sy = 0;
+    let tracking = false;
+    els.swipeStage.addEventListener('touchstart', e => {
+      if (e.touches.length !== 1) return;
+      if (e.target.closest('.step-slot-bar, input, select, textarea')) return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      tracking = true;
+    }, { passive: true });
+
+    els.swipeStage.addEventListener('touchend', e => {
+      if (!tracking) return;
+      tracking = false;
+      const t = e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - sx;
+      const dy = t.clientY - sy;
+      if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        if (dx < 0 && state.step < 8) {
+          setStep(state.step + 1);
+        } else if (dx > 0 && state.step > 1) {
+          setStep(state.step - 1);
+        }
+      }
+    }, { passive: true });
+  }
 
   els.birthInput.addEventListener('change', () => {
     const val = els.birthInput.value;
