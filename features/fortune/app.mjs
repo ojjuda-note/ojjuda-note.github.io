@@ -110,7 +110,7 @@ function formatKoreanDate(iso) {
 }
 
 function setStep(nextStep) {
-  const stepNum = Math.min(5, Math.max(1, Number(nextStep) || 1));
+  const stepNum = Math.min(8, Math.max(1, Number(nextStep) || 1));
   state.step = stepNum;
   for (const tab of els.stepTabs) {
     tab.setAttribute('aria-selected', String(Number(tab.dataset.step) === stepNum));
