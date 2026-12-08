@@ -3,135 +3,178 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f7f5f0">
+  <meta name="theme-color" content="#0c0f22">
   <title>오늘의 운세 · 오쭈다</title>
-  <meta name="description" content="띠별 운세, 별자리 운세, 행운의 숫자·방향·색·아이템까지 무료로 가볍게 확인하는 오늘의 운세.">
+  <meta name="description" content="몽환적인 밤하늘과 함께 한 장씩 넘겨 보는 오늘의 운세. 띠별·별자리 운세, 행운의 숫자·방향·색까지 무료로 확인해 보세요.">
   <link rel="canonical" href="https://ojjuda.kr/features/fortune/">
   <link rel="icon" href="/favicon.svg?v=20261022-agit-logo2" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="오쭈다 아지트">
   <meta property="og:title" content="오늘의 운세 · 오쭈다">
-  <meta property="og:description" content="띠별·별자리 운세와 오늘의 행운 포인트를 무료로 살펴보세요.">
+  <meta property="og:description" content="띠별·별자리 운세와 오늘의 행운 포인트를 한 장씩 가볍게 살펴보세요.">
   <meta property="og:url" content="https://ojjuda.kr/features/fortune/">
-  <meta property="og:image" content="https://ojjuda.kr/brand/og-agit-20261022.png">
-  <link rel="stylesheet" href="./style.css?v=20261208-fortune1">
+  <meta property="og:image" content="https://ojjuda.kr/features/home/daily-fortune.webp">
+  <link rel="stylesheet" href="./style.css?v=20261208-fortune2">
   <script src="/shared/navigation/section-back.js?v=20261119-history1" data-return-to="hub" defer></script>
-  <script type="module" src="./app.mjs?v=20261208-fortune1"></script>
+  <script type="module" src="./app.mjs?v=20261208-fortune2"></script>
 </head>
 <body>
-  <a class="skip-link" href="#fortune-controls">운세 선택으로 바로가기</a>
   <header class="site-header wrap">
     <a class="back-link" href="/world.html?tab=hub" aria-label="아지트로 돌아가기"><span aria-hidden="true">←</span> 아지트</a>
-    <span class="brand"><span class="brand-symbol" aria-hidden="true">오</span><span>오쭈다 <small>오늘의 운세</small></span></span>
+    <span class="brand"><span class="brand-dot" aria-hidden="true">✦</span><span>오쭈다 · 오늘의 운세</span></span>
   </header>
 
   <main class="wrap">
-    <div class="intro-layout">
-      <section class="intro" aria-labelledby="page-title">
-        <p class="eyebrow"><span></span> 매일 가볍게 여는 운세</p>
-        <h1 id="page-title">오늘 나를 돕는<br><em>작은 행운</em>은?</h1>
-        <p class="intro-copy">생일을 넣거나 띠·별자리를 고르면 오늘의 총운부터 띠별 운세, 별자리 운세, 행운의 숫자·방향·색까지 한눈에 볼 수 있어요.</p>
-        <div class="intro-tags" aria-label="포함된 운세 항목">
-          <span>띠별 운세</span>
-          <span>별자리 운세</span>
-          <span>행운의 숫자</span>
-          <span>행운의 방향</span>
-          <span>행운의 색</span>
-          <span>행운 아이템</span>
-        </div>
-        <p class="intro-note">생일·띠·별자리를 바탕으로 한 재미용 운세예요. 가볍게 하루의 기분을 살펴보는 참고용으로 즐겨 주세요.</p>
-      </section>
+    <div class="top-bar">
+      <div id="current-date-label" class="date-pill">오늘의 운세</div>
+      <div class="date-nav" aria-label="날짜 이동">
+        <button id="prev-day" type="button">← 어제</button>
+        <button id="today-btn" class="is-active" type="button">오늘</button>
+        <button id="next-day" type="button">내일 →</button>
+      </div>
+    </div>
 
-      <section id="fortune-controls" class="input-panel" aria-labelledby="controls-title">
-        <div class="panel-topline">
-          <span class="eyebrow">DAILY FORTUNE</span>
-          <span class="free-badge">무료 · 바로 확인</span>
-        </div>
-        <h2 id="controls-title">내 띠·별자리 고르기</h2>
-        <p class="panel-description">생일을 입력하면 자동으로 맞춰지고, 아래에서 직접 눌러 바꿀 수도 있어요.</p>
+    <nav class="step-tabs" role="tablist" aria-label="운세 보기 순서">
+      <button type="button" class="step-tab" data-step="1" role="tab" aria-selected="true"><strong>1</strong><span>선택</span></button>
+      <button type="button" class="step-tab" data-step="2" role="tab" aria-selected="false"><strong>2</strong><span>총운</span></button>
+      <button type="button" class="step-tab" data-step="3" role="tab" aria-selected="false"><strong>3</strong><span>행운</span></button>
+      <button type="button" class="step-tab" data-step="4" role="tab" aria-selected="false"><strong>4</strong><span>띠별</span></button>
+      <button type="button" class="step-tab" data-step="5" role="tab" aria-selected="false"><strong>5</strong><span>별자리</span></button>
+    </nav>
 
+    <!-- PAGE 1: 생일 · 띠 · 별자리 선택 -->
+    <section class="stage-card" data-page="1" aria-labelledby="p1-title">
+      <div class="art-banner">
+        <img src="./art-hero.webp" alt="" width="800" height="520">
+        <div class="art-overlay">
+          <div>
+            <div class="art-eyebrow">STEP 1 · SELECTION</div>
+            <h1 id="p1-title" class="art-title">오늘 나를 비추는 작은 행운</h1>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
         <div class="field-grid">
-          <label class="field" for="birth-date">
-            <span>생년월일 <small>양력 · 선택</small><button id="clear-birth" class="text-button" type="button" hidden>지우기</button></span>
+          <div class="field">
+            <label for="birth-date"><span>생년월일 (양력·선택)</span><button id="clear-birth" class="text-btn" type="button" hidden>지우기</button></label>
             <input id="birth-date" type="date" min="1920-01-01" max="2025-12-31">
-          </label>
-          <label class="field" for="target-date">
-            <span>살펴볼 날짜 <small>한국시간</small></span>
+          </div>
+          <div class="field">
+            <label for="target-date"><span>살펴볼 날짜 (한국시간)</span></label>
             <input id="target-date" type="date" min="2020-01-01" max="2035-12-31">
-          </label>
+          </div>
         </div>
 
-        <div class="picker-group">
-          <div class="picker-label"><span>띠 선택</span><span>12지신</span></div>
+        <div class="picker-block">
+          <div class="picker-head"><span>띠 선택</span><span>12지신</span></div>
           <div id="zodiac-chips" class="chip-grid" role="group" aria-label="띠 선택"></div>
         </div>
 
-        <div class="picker-group">
-          <div class="picker-label"><span>별자리 선택</span><span>12별자리</span></div>
+        <div class="picker-block">
+          <div class="picker-head"><span>별자리 선택</span><span>12별자리</span></div>
           <div id="star-chips" class="chip-grid" role="group" aria-label="별자리 선택"></div>
         </div>
-      </section>
-    </div>
-
-    <section class="results" aria-labelledby="result-title">
-      <div class="result-header">
-        <div>
-          <p class="eyebrow"><span></span> TODAY'S READING</p>
-          <h2 id="result-title">오늘의 운세</h2>
-          <p id="result-sub" class="result-sub">한국시간 오늘 기준 · 무료</p>
-        </div>
-        <div class="date-navigation" aria-label="날짜 이동">
-          <button id="prev-day" type="button">← 어제</button>
-          <button id="today-btn" class="is-today" type="button">오늘</button>
-          <button id="next-day" type="button">내일 →</button>
-        </div>
       </div>
-
-      <div class="summary-banner">
-        <div class="summary-top">
-          <div id="identity-badges" class="summary-badges"></div>
-          <div id="overall-score" class="overall-score"></div>
-        </div>
-        <p id="fortune-headline" class="summary-headline"></p>
-        <div id="score-bars" class="score-bars"></div>
-      </div>
-
-      <div class="lucky-section">
-        <h3 class="section-title">🍀 오늘의 행운 포인트</h3>
-        <div id="lucky-grid" class="lucky-grid"></div>
-      </div>
-
-      <div class="readings-grid">
-        <article class="reading-card">
-          <div class="reading-head">
-            <h3 id="zodiac-card-title">띠별 운세</h3>
-            <span id="zodiac-card-meta" class="reading-meta"></span>
-          </div>
-          <p id="zodiac-card-body" class="reading-body"></p>
-          <div id="zodiac-year-list" class="year-list"></div>
-        </article>
-
-        <article class="reading-card">
-          <div class="reading-head">
-            <h3 id="star-card-title">별자리 운세</h3>
-            <span id="star-card-meta" class="reading-meta"></span>
-          </div>
-          <p id="star-card-body" class="reading-body"></p>
-          <div id="star-match" class="match-box"></div>
-        </article>
-      </div>
-
-      <div class="quote-box">
-        <p id="quote-text" class="quote-text"></p>
-        <button id="copy-fortune" class="copy-btn" type="button">오늘 운세 복사하기</button>
+      <div class="stage-footer">
+        <button type="button" class="nav-btn is-primary" data-go="2">오늘의 운세 펼치기 →</button>
       </div>
     </section>
+
+    <!-- PAGE 2: 오늘의 총운 & 지수 -->
+    <section class="stage-card" data-page="2" aria-labelledby="p2-title" hidden>
+      <div class="art-banner">
+        <img src="./art-hero.webp" alt="" width="800" height="520">
+        <div class="art-overlay">
+          <div>
+            <div class="art-eyebrow">STEP 2 · TODAY'S OVERALL</div>
+            <h2 id="p2-title" class="art-title">오늘의 총운</h2>
+          </div>
+          <div id="p2-badges" class="identity-row"></div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="score-hero">
+          <div id="overall-score" class="score-num"></div>
+          <p id="fortune-headline" class="headline-text"></p>
+        </div>
+        <div id="score-bars" class="score-bars"></div>
+      </div>
+      <div class="stage-footer">
+        <button type="button" class="nav-btn" data-go="1">← 선택 바꾸기</button>
+        <button type="button" class="nav-btn is-primary" data-go="3">행운 포인트 보기 →</button>
+      </div>
+    </section>
+
+    <!-- PAGE 3: 오늘의 행운 포인트 -->
+    <section class="stage-card" data-page="3" aria-labelledby="p3-title" hidden>
+      <div class="art-banner">
+        <img src="./art-luck.webp" alt="" width="800" height="520">
+        <div class="art-overlay">
+          <div>
+            <div class="art-eyebrow">STEP 3 · LUCKY POINTS</div>
+            <h2 id="p3-title" class="art-title">오늘의 행운 포인트</h2>
+          </div>
+          <div id="p3-badges" class="identity-row"></div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="lucky-grid" class="lucky-grid"></div>
+      </div>
+      <div class="stage-footer">
+        <button type="button" class="nav-btn" data-go="2">← 총운</button>
+        <button type="button" class="nav-btn is-primary" data-go="4">띠별 운세 보기 →</button>
+      </div>
+    </section>
+
+    <!-- PAGE 4: 띠별 운세 -->
+    <section class="stage-card" data-page="4" aria-labelledby="zodiac-card-title" hidden>
+      <div class="art-banner">
+        <img src="./art-hero.webp" alt="" width="800" height="520">
+        <div class="art-overlay">
+          <div>
+            <div id="zodiac-card-meta" class="art-eyebrow">STEP 4 · ZODIAC</div>
+            <h2 id="zodiac-card-title" class="art-title">띠별 운세</h2>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p id="zodiac-card-body" class="reading-lead"></p>
+        <div id="zodiac-year-list" class="year-list"></div>
+      </div>
+      <div class="stage-footer">
+        <button type="button" class="nav-btn" data-go="3">← 행운 포인트</button>
+        <button type="button" class="nav-btn is-primary" data-go="5">별자리 운세 보기 →</button>
+      </div>
+    </section>
+
+    <!-- PAGE 5: 별자리 운세 & 오늘의 한마디 -->
+    <section class="stage-card" data-page="5" aria-labelledby="star-card-title" hidden>
+      <div class="art-banner">
+        <img src="./art-stars.webp" alt="" width="800" height="520">
+        <div class="art-overlay">
+          <div>
+            <div id="star-card-meta" class="art-eyebrow">STEP 5 · CONSTELLATION</div>
+            <h2 id="star-card-title" class="art-title">별자리 운세</h2>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p id="star-card-body" class="reading-lead"></p>
+        <div id="star-match" class="match-box"></div>
+        <div class="quote-panel">
+          <p id="quote-text" class="quote-text"></p>
+          <button id="copy-fortune" class="nav-btn" type="button">오늘 운세 복사</button>
+        </div>
+      </div>
+      <div class="stage-footer">
+        <button type="button" class="nav-btn" data-go="4">← 띠별 운세</button>
+        <button type="button" class="nav-btn is-primary" data-go="1">처음으로 ↺</button>
+      </div>
+    </section>
+
+    <p class="mini-note">생일·띠·별자리를 바탕으로 한 재미용 운세예요 · 무료</p>
   </main>
 
-  <footer class="site-footer wrap">
-    <a href="/world.html?tab=hub">오쭈다 아지트로 돌아가기</a>
-    <p>가볍게 기분을 살피는 하루의 작은 안내</p>
-  </footer>
   <div id="status-toast" class="status-toast" role="status" aria-live="polite"></div>
 </body>
 </html>

@@ -7,11 +7,12 @@ import {
   getZodiacByBirth,
   getStarSignByBirth,
   buildDailyFortune,
-} from './engine.mjs?v=20261208-fortune1';
+} from './engine.mjs?v=20261208-fortune2';
 
 const PREFS_KEY = 'ojjuda-daily-fortune-prefs-v1';
 
 const els = {
+  dateLabel: document.getElementById('current-date-label'),
   birthInput: document.getElementById('birth-date'),
   targetInput: document.getElementById('target-date'),
   clearBirthBtn: document.getElementById('clear-birth'),
@@ -20,9 +21,8 @@ const els = {
   prevDayBtn: document.getElementById('prev-day'),
   todayBtn: document.getElementById('today-btn'),
   nextDayBtn: document.getElementById('next-day'),
-  resultTitle: document.getElementById('result-title'),
-  resultSub: document.getElementById('result-sub'),
-  identityBadges: document.getElementById('identity-badges'),
+  p2Badges: document.getElementById('p2-badges'),
+  p3Badges: document.getElementById('p3-badges'),
   overallScore: document.getElementById('overall-score'),
   headline: document.getElementById('fortune-headline'),
   scoreBars: document.getElementById('score-bars'),
@@ -38,9 +38,12 @@ const els = {
   quoteText: document.getElementById('quote-text'),
   copyBtn: document.getElementById('copy-fortune'),
   toast: document.getElementById('status-toast'),
+  stepTabs: [...document.querySelectorAll('.step-tab')],
+  pages: [...document.querySelectorAll('.stage-card[data-page]')],
 };
 
 const state = {
+  step: 1,
   birthDate: '',
   targetDate: todayInSeoul(),
   zodiacId: 'rat',
@@ -89,6 +92,18 @@ function formatKoreanDate(iso) {
   return `${y}년 ${m}월 ${d}일 (${weekday})`;
 }
 
+function setStep(nextStep) {
+  const stepNum = Math.min(5, Math.max(1, Number(nextStep) || 1));
+  state.step = stepNum;
+  for (const tab of els.stepTabs) {
+    tab.setAttribute('aria-selected', String(Number(tab.dataset.step) === stepNum));
+  }
+  for (const page of els.pages) {
+    page.hidden = Number(page.dataset.page) !== stepNum;
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function renderChips() {
   els.zodiacGrid.innerHTML = ZODIAC_ANIMALS.map(z => `
     <button type="button" class="chip-btn" data-zodiac="${z.id}" aria-pressed="${z.id === state.zodiacId}">
@@ -111,14 +126,15 @@ function renderFortune() {
   els.targetInput.value = fortune.date;
   els.clearBirthBtn.hidden = !state.birthDate;
 
-  els.resultTitle.textContent = `${formatKoreanDate(fortune.date)} 오늘의 운세`;
-  els.resultSub.textContent = isToday ? '한국시간 오늘 기준 · 무료' : '선택한 날짜 기준 · 무료';
+  els.dateLabel.textContent = `${formatKoreanDate(fortune.date)}${isToday ? ' · 오늘' : ''}`;
+  els.todayBtn.classList.toggle('is-active', isToday);
 
-  els.identityBadges.innerHTML = `
-    <span class="identity-pill">${fortune.zodiac.emoji} ${fortune.zodiac.name}</span>
-    <span class="identity-pill">${fortune.star.symbol} ${fortune.star.name}</span>
-    ${state.birthDate ? `<span class="identity-pill">생일 ${state.birthDate}</span>` : ''}
+  const badgesHtml = `
+    <span class="pill">${fortune.zodiac.emoji} ${fortune.zodiac.name}</span>
+    <span class="pill">${fortune.star.symbol} ${fortune.star.name}</span>
   `;
+  els.p2Badges.innerHTML = badgesHtml;
+  els.p3Badges.innerHTML = badgesHtml;
 
   els.overallScore.innerHTML = `<strong>${fortune.scores.overall}</strong><span>점 / 100</span>`;
   els.headline.textContent = fortune.headline;
@@ -150,30 +166,30 @@ function renderFortune() {
     </article>
     <article class="lucky-card">
       <span class="lucky-label">행운의 색</span>
-      <div class="lucky-value"><span class="color-swatch" style="background:${color.hex}" aria-hidden="true"></span>${color.name}</div>
+      <div class="lucky-value"><span class="color-swatch" style="background:${color.hex};color:${color.hex}" aria-hidden="true"></span>${color.name}</div>
       <p class="lucky-note">${color.note}</p>
     </article>
     <article class="lucky-card">
-      <span class="lucky-label">행운의 아이템</span>
-      <div class="lucky-value" style="font-size:16px">${item}</div>
-      <p class="lucky-note">가볍게 곁에 두면 기분 전환에 좋아요.</p>
-    </article>
-    <article class="lucky-card">
       <span class="lucky-label">추천 시간대</span>
-      <div class="lucky-value" style="font-size:16px">${time}</div>
+      <div class="lucky-value" style="font-size:17px">${time}</div>
       <p class="lucky-note">중요한 연락이나 일정을 잡기 좋아요.</p>
+    </article>
+    <article class="lucky-card is-wide">
+      <span class="lucky-label">행운의 아이템</span>
+      <div class="lucky-value" style="font-size:17px">${item}</div>
+      <p class="lucky-note">가볍게 곁에 두면 오늘 하루 기분 전환에 도움이 돼요.</p>
     </article>
   `;
 
-  els.zodiacTitle.textContent = `${fortune.zodiac.emoji} ${fortune.zodiac.name} 운세`;
-  els.zodiacMeta.textContent = `${fortune.zodiac.branch} · 출생연도별 한마디`;
+  els.zodiacMeta.textContent = `STEP 4 · ${fortune.zodiac.branch}`;
+  els.zodiacTitle.textContent = `${fortune.zodiac.emoji} ${fortune.zodiac.name} 오늘의 운세`;
   els.zodiacBody.textContent = fortune.zodiacReading.summary;
   els.zodiacYears.innerHTML = fortune.zodiacReading.yearHints.map(item => `
     <div class="year-row"><strong>${item.year}년생</strong><span>${item.note}</span></div>
   `).join('');
 
-  els.starTitle.textContent = `${fortune.star.symbol} ${fortune.star.name} 운세`;
-  els.starMeta.textContent = `${fortune.star.range} · ${fortune.star.element}의 기운`;
+  els.starMeta.textContent = `STEP 5 · ${fortune.star.range} (${fortune.star.element})`;
+  els.starTitle.textContent = `${fortune.star.symbol} ${fortune.star.name} 오늘의 운세`;
   els.starBody.textContent = fortune.starReading.summary;
   els.starMatch.innerHTML = `<span>오늘 잘 맞는 별자리</span><strong>${fortune.starReading.matchStar.symbol} ${fortune.starReading.matchStar.name}</strong>`;
 
@@ -194,6 +210,14 @@ function renderFortune() {
 }
 
 function bindEvents() {
+  for (const tab of els.stepTabs) {
+    tab.addEventListener('click', () => setStep(tab.dataset.step));
+  }
+  document.addEventListener('click', event => {
+    const goBtn = event.target.closest('[data-go]');
+    if (goBtn) setStep(goBtn.dataset.go);
+  });
+
   els.birthInput.addEventListener('change', () => {
     const val = els.birthInput.value;
     if (isValidIsoDate(val)) {
@@ -266,3 +290,4 @@ function bindEvents() {
 loadPrefs();
 bindEvents();
 renderFortune();
+setStep(1);
