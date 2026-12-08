@@ -49,6 +49,28 @@ public class PhotoQualityTest {
         assertEquals(0xff976f57,curve.apply(0xff976f57));
     }
 
+    @Test public void dimInteriorAndBrightRinkRecoverMidtonesWithoutTintingSkinOrWhites() {
+        int[] interior = new int[100], rink = new int[100];
+        Arrays.fill(interior, 0, 48, 0xff302e2b);
+        Arrays.fill(interior, 48, 76, 0xff38363b);
+        Arrays.fill(interior, 76, 94, 0xff4e7692);
+        Arrays.fill(interior, 94, 100, 0xffc8aa99);
+        Arrays.fill(rink, 0, 8, 0xff101016);
+        Arrays.fill(rink, 8, 66, 0xff5edbf1);
+        Arrays.fill(rink, 66, 100, 0xfff5f5f5);
+        for (int[] scene : new int[][]{interior, rink}) {
+            AutoToneCurve curve = new AutoToneCurve(scene);
+            int skin = 0xff705447, corrected = curve.apply(skin);
+            int lift = (corrected & 255) - (skin & 255);
+            assertTrue("skin shadow lift " + lift, lift >= 7 && lift <= 14);
+            assertEquals(lift, ((corrected >> 8) & 255) - ((skin >> 8) & 255));
+            assertEquals(lift, ((corrected >> 16) & 255) - ((skin >> 16) & 255));
+            assertEquals(0xff000000, curve.apply(0xff000000));
+            assertEquals(0xffffffff, curve.apply(0xffffffff));
+            assertEquals(skin, new AutoToneCurve(scene, false).apply(skin));
+        }
+    }
+
     @Test public void liftingShadowsKeepsNearSaturatedColorsDistinct() {
         int[] sample = new int[100];
         Arrays.fill(sample, 0, 65, 0xff404040);
