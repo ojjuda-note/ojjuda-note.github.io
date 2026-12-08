@@ -52,7 +52,7 @@ export function AccountSettings({profileId,onOpen}:{profileId:string;onOpen:(act
         {row("answers","내가 남긴 답변")}
         {row("buySignals","신호 구매")}
         <button type="button" className="ojjuda-settings-row" data-ju-charge-open aria-haspopup="dialog" aria-controls="ju-charge-dialog">
-          <span className="ojjuda-settings-label">쭈 충전</span><span className="ojjuda-settings-arrow" aria-hidden="true">›</span>
+          <span className="ojjuda-settings-label">ZU 충전</span><span className="ojjuda-settings-arrow" aria-hidden="true">›</span>
         </button>
       </div>
     </section>
@@ -88,7 +88,7 @@ export function AccountSettings({profileId,onOpen}:{profileId:string;onOpen:(act
       <h2 className="ojjuda-settings-heading" id="account-admin-title">운영 관리</h2>
       <div className="ojjuda-settings-list">
         <a className="ojjuda-settings-row" href="/admin/?from=pajang&admin=pajang-answers" target="_top">
-          <span className="ojjuda-settings-label">파장 관리자모드</span><span className="ojjuda-settings-arrow" aria-hidden="true">›</span>
+          <span className="ojjuda-settings-label">파장 관리자 모드</span><span className="ojjuda-settings-arrow" aria-hidden="true">›</span>
         </a>
       </div>
     </section>}

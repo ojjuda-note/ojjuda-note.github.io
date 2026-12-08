@@ -19,16 +19,16 @@ export function memberActions(ctx, record) {
   const {client, rpc, mutate, renderModal, getAdminId, refresh, owner, area} = ctx;
   const controls = element('div', null, 'admin-controls'), name = record.nickname || '회원';
   const identity = {client, renderModal, userId:record.id, nickname:name, getAdminId, onSaved:refresh};
-  controls.append(button('쭈 수정', () => {
-    const input = window.prompt(name + '님에게 지급할 쭈를 입력하세요. 차감은 음수로 입력하세요.');
+  controls.append(button('ZU 수정', () => {
+    const input = window.prompt(name + '님에게 지급할 ZU를 입력하세요. 차감은 음수로 입력하세요.');
     if (input === null) return;
     const amount = Number(input), balance = Number(record.coins || 0);
     if (!Number.isSafeInteger(amount) || !amount || Math.abs(amount) > 1000000 || balance + amount < 0) {
-      window.alert('보유 잔액 범위에서 1~1,000,000쭈를 입력해 주세요.'); return;
+      window.alert('보유 잔액 범위에서 1~1,000,000 ZU를 입력해 주세요.'); return;
     }
     const reason = window.prompt('작업 기록에 남길 사유를 입력하세요 (2~60자).')?.trim();
     if (!reason || reason.length < 2 || reason.length > 60) return;
-    if (window.confirm(name + '님의 쭈를 ' + amount.toLocaleString('ko-KR') + '만큼 변경할까요?')) {
+    if (window.confirm(name + '님의 ZU를 ' + amount.toLocaleString('ko-KR') + '만큼 변경할까요?')) {
       void mutate(() => rpc('admin_adjust_coins', {p_user:record.id, p_delta:amount, p_reason:reason}));
     }
   }));
@@ -99,7 +99,7 @@ export function renderCommon({client, container, rpc, mutate, isCurrent, service
   async function settings(panel) {
     const rows = await read(client.from('app_config').select('key,value'));
     const config = Object.fromEntries(rows.map(row => [row.key,row.value]));
-    numberForm(panel, '첫 방문 선물 (쭈)', config.first_visit_ju, 1000000, amount => rpc('admin_set_first_visit_ju',{p_amount:amount}));
+    numberForm(panel, '첫 방문 선물 (ZU)', config.first_visit_ju, 1000000, amount => rpc('admin_set_first_visit_ju',{p_amount:amount}));
     const free = config.beta_free_charge !== false;
     panel.append(element('p','무료 충전 ' + (free ? '사용 중' : '중지됨')), button(free ? '무료 충전 끄기' : '무료 충전 켜기', () => {
       if (window.confirm('무료 충전 설정을 변경할까요?')) void mutate(() => rpc('admin_set_config',{cfg_key:'beta_free_charge',cfg_value:!free}));

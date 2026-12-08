@@ -51,7 +51,7 @@
 <link rel="stylesheet" href="/ju-coins/ju-coins.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/features/wallet/ju-decorations.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
 <script src="/features/wallet/ju-decorations.js?v=20261106-source-folders1" defer></script>
-<script src="/features/wallet/ju-charge.js?v=20261204-agit-menu2" defer></script>
+<script src="/features/wallet/ju-charge.js?v=20261208-hangeul-zu1" defer></script>
 <script src="/shared/media/photo-protection.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/shared/viewport/mobile-viewport.css?v=20261106-source-folders1">
 <script src="/shared/viewport/mobile-viewport.js?v=20261106-source-folders1" defer></script>
@@ -81,12 +81,12 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="오쭈다 아지트 · 웃는 노트 로고">
+<meta property="og:image:alt" content="오쭈다 공원 로고">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="오쭈다 공원 | 익명카드로 나누는 오늘의 마음">
 <meta name="twitter:description" content="오쭈다 공원은 오늘의 마음을 익명카드로 나누는 공간이에요. 카드를 둘러보고 공감과 답글로 서로의 하루를 응원해 보세요.">
 <meta name="twitter:image" content="https://ojjuda.kr/brand/og-agit-20261022.png">
-<meta name="twitter:image:alt" content="오쭈다 아지트 · 웃는 노트 로고">
+<meta name="twitter:image:alt" content="오쭈다 공원 로고">
 <link rel="stylesheet" href="/shared/brand/service-header.css?v=20261119-main-invite1">
 <link rel="stylesheet" href="/shared/share/page-share.css?v=20261123-park-share1" media="print" onload="this.media='all'">
 <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
@@ -118,7 +118,7 @@
       <div class="side-section-label">공원에서 나누는 이야기</div>
       <nav class="side-nav" aria-label="카드 탐색">
         <button class="nav-button on" type="button" data-show="feed"><svg><use href="#cards"/></svg>카드</button>
-        <button class="nav-button" type="button" disabled title="데이터 연결 후 제공"><svg><use href="#bookmark"/></svg>메모함</button>
+        <button class="nav-button" type="button" disabled title="준비 중"><svg><use href="#bookmark"/></svg>메모함</button>
       </nav>
       <button class="nav-button" type="button" data-note-my data-settings-label="설정" aria-controls="management-backdrop"><svg><use href="#user"/></svg>설정<span class="note-my-badge" data-note-my-badge data-notification-badge hidden aria-hidden="true"></span></button>
       <div class="side-spacer"></div>
@@ -207,14 +207,14 @@
           <span id="event-photo-status" role="status" aria-live="polite">JPG·PNG·WebP · 10MB 이하 · 추가 ZU 없음</span>
         </div>
         <div class="compose-status"><span id="compose-count">0 / 200자</span></div>
-        <button type="button" class="button" id="convert-calligraphy" aria-pressed="false">캘리그라피로 변환 · 10쭈 / 1개월</button>
+        <button type="button" class="button" id="convert-calligraphy" aria-pressed="false">캘리그라피로 변환 · 10 ZU / 1개월</button>
         <a class="button guest-compose-login" id="guest-compose-login" href="/?auth=login&amp;next=note" target="_top" hidden>로그인하고 글꼴·옵션 바꾸기</a>
         <details class="compose-more" id="compose-more">
           <summary>꾸미기 · 추가 설정</summary>
           <div class="compose-more-content" id="compose-more-content">
             <div class="note-style-controls" id="note-style-controls">
               <input id="compose-theme" type="hidden" value="plain">
-              <label>글꼴<select id="compose-font"><optgroup label="기본 무료 글꼴"><option value="default">고운돋움</option><option value="round">둥근 글씨</option><option value="serif">명조</option></optgroup><optgroup label="글꼴별 10쭈 / 1개월"><option value="nanum-myeongjo">나눔명조 · 10쭈 / 1개월</option><option value="handwriting">손글씨 · 10쭈 / 1개월</option><option value="heart">하트 손글씨 · 싱글데이 · 10쭈 / 1개월</option><option value="calligraphy">캘리그라피 · 먹빛 붓글씨 · 10쭈 / 1개월</option><option value="mono">고정폭 · 10쭈 / 1개월</option></optgroup></select></label>
+              <label>글꼴<select id="compose-font"><optgroup label="기본 무료 글꼴"><option value="default">고운돋움</option><option value="round">둥근 글씨</option><option value="serif">명조</option></optgroup><optgroup label="글꼴별 10 ZU / 1개월"><option value="nanum-myeongjo">나눔명조 · 10 ZU / 1개월</option><option value="handwriting">손글씨 · 10 ZU / 1개월</option><option value="heart">하트 손글씨 · 싱글데이 · 10 ZU / 1개월</option><option value="calligraphy">캘리그라피 · 먹빛 붓글씨 · 10 ZU / 1개월</option><option value="mono">고정폭 · 10 ZU / 1개월</option></optgroup></select></label>
               <label>글씨 크기<select id="compose-size"><option value="normal">보통</option><option value="large">크게</option><option value="small">작게</option></select></label>
               <label>꾸미기 효과<select id="compose-effect"><option value="none">없음</option><optgroup label="움직이는 효과"><option value="rain">비 내리기</option><option value="shimmer">빛 스치기</option><option value="rainbow">무지개</option><option value="snow">눈 내리기</option><option value="starlight">별빛</option><option value="fireflies">반딧불이</option><option value="petals">꽃잎</option><option value="bubbles">비눗방울</option><option value="aurora">오로라</option><option value="confetti">색종이</option><option value="sunbeams">햇살</option><option value="mist">안개</option><option value="ocean">물결</option><option value="heartbeat">빛의 파동</option><option value="orbit">궤도</option><option value="glitter">반짝이</option><option value="meteor">별똥별</option><option value="leaves">나뭇잎</option><option value="neon">네온</option><option value="dawn">새벽빛</option></optgroup><optgroup label="고정 효과"><option value="sparkle">반짝임</option><option value="frame">테두리</option></optgroup></select></label>
             </div>
@@ -224,7 +224,7 @@
               <div class="note-opacity-control"><label for="compose-box-transparency">글상자 불투명도</label><input id="compose-box-transparency" type="range" min="0" max="100" step="1" value="25" aria-describedby="compose-box-opacity-hint"><input id="compose-box-transparency-value" type="number" min="0" max="100" step="1" value="25" inputmode="numeric" aria-label="글상자 불투명도 숫자 입력" aria-describedby="compose-box-opacity-hint"><span aria-hidden="true">%</span></div>
               <p class="note-opacity-hint" id="compose-box-opacity-hint">0% 투명 · 100% 불투명</p>
             </div>
-            <p class="note-setting-help">기본 3종 무료 · 나머지는 글꼴별 10쭈 / 1개월. 기간 내 재사용 무료 · 자동 갱신 없음.</p>
+            <p class="note-setting-help">기본 3종 무료 · 나머지는 글꼴별 10 ZU / 1개월. 기간 내 재사용 무료 · 자동 갱신 없음.</p>
             <fieldset class="note-photo-pick" id="note-photo-pick">
               <legend>사진·수묵 배경</legend>
               <p class="note-photo-intro">기본 배경과 내 사진 첨부는 무료예요. 같은 제공 배경은 10 ZU에 구매한 뒤 1개월 동안 다른 카드에도 무료로 쓸 수 있어요.</p>
@@ -251,20 +251,20 @@
       <footer class="composer-footer"><span id="compose-message" role="status" aria-live="polite">로그인 확인 중</span><div class="compose-quick"><label class="quick-choice"><span class="quick-label">이름</span><select id="quick-identity" aria-label="표시 이름" title="같은 대화에서는 내 익명 이름이 유지돼요."><option value="anonymous">익명</option><option value="nickname">닉네임</option></select></label></div><button class="button primary" id="publish-card" type="button" disabled>등록하기</button></footer>
     </section>
   </div>
-  <script src="/note/support.js?v=20261204-agit-menu2" defer></script>
+  <script src="/note/support.js?v=20261208-hangeul-zu1" defer></script>
   <script src="/note/drafts.js?v=20261125-pos1" defer></script>
-  <script src="/note/notifications.js?v=20261201-notification-apps1" defer></script>
+  <script src="/note/notifications.js?v=20261208-hangeul-zu1" defer></script>
   <script src="/note/feed-swipe.js?v=20261201-park-cleanup1" defer></script>
-  <script src="/features/account/account-deletion.js?v=20261120-park-video1" defer></script>
+  <script src="/features/account/account-deletion.js?v=7e6e765d7d77" defer></script>
   <script src="/note/share-kakao.js?v=20261031-kakao-card-share1" defer></script>
-  <script src="/note/preview.js?v=20261207-park-tags1" defer></script>
+  <script src="/note/preview.js?v=20261208-hangeul-zu1" defer></script>
   <script src="/note/pull-refresh.js?v=20261004-refresh1" defer></script>
   <script src="/note/navigation.js?v=20261201-park-cleanup1" defer></script>
   <script src="/features/profile/world-profile-photo.js?v=20261125-local-settings1" defer></script>
   <script src="/features/friends/friend-messages.js?v=20261202-park-audit1" defer></script>
   <script src="/park/account-settings.js?v=20261201-notification-apps1" defer></script>
   <script src="/park/friends.js?v=20261201-notification-apps1" defer></script>
-  <script src="/park/integration.js?v=20261201-park-cleanup1" defer></script>
+  <script src="/park/integration.js?v=20261208-hangeul-zu1" defer></script>
   <!-- The brush renderer is optional for the first cards and initializes after Park is usable. -->
   <script src="/note/calligraphy-motifs.js?v=20261117-park-phrase1" defer></script>
   <script src="/note/calligraphy.js?v=20261125-card-contrast1" defer></script>

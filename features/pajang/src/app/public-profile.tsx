@@ -92,7 +92,7 @@ export function ProfileForm({person,isNew,onSave,busy}:{person:Person|null;isNew
         {intent.label}</button>)}</div>
     </fieldset>}
     {isNew&&<>
-      <a href="/terms.html#adult-year" target="_blank" rel="noopener">만 19세가 되는 해의 1월 1일부터 이용 가능 (한국시간)</a>
+      <a href="/terms.html#adult-year" target="_blank" rel="noopener">만 19세가 되는 해의 1월 1일부터 이용 가능 (한국 시간)</a>
       <label className="checkrow"><input type="checkbox" required disabled={busy} checked={consent} onChange={event=>setConsent(event.target.checked)}/><span>파장 이용 연령을 충족하며, 파장 회원에게 닉네임·가입 성별과 선택한 정보를 공개하는 데 동의해요.</span></label>
     </>}
     <button className="primary wide" disabled={disabled||(isNew&&!consent)}>{isNew?"회원 채널 시작하기":"프로필 저장"}<I n="arrow" s={16}/></button>

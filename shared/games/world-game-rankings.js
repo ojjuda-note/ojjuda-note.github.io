@@ -8,7 +8,7 @@ const rankingMonth=(now=Date.now())=>new Date(now+8*60*60*1000).toISOString().sl
 const nextReset=month=>Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),1)-8*60*60*1000;
 const validMonth=month=>typeof month==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(month);
 const monthName=month=>Number(month.slice(0,4))+'년 '+Number(month.slice(5,7))+'월';
-const rankGroups=[{id:'solo',name:'혼자하는 플레이'},{id:'multi',name:'함께하는 플레이'},{id:'adult',name:'어른들 플레이'}];
+const rankGroups=[{id:'solo',name:'혼자 하는 플레이'},{id:'multi',name:'함께 하는 플레이'},{id:'adult',name:'어른들 플레이'}];
 const multiGames=new Set(['onecard','bang','tank','tour','yut','ttang','janggi','chess','billiards']);
 const adultGames=new Set(['matgo','photo_ttang']);
 const rankGroupFor=id=>adultGames.has(id)?'adult':multiGames.has(id)?'multi':'solo';
@@ -152,7 +152,7 @@ function openHelp(trigger,token){
  const body=el('div','','board-rank-help-body');body.tabIndex=0;body.setAttribute('role','region');body.setAttribute('aria-label','게임별 순위 조건');
  const rules=el('ul','','board-rank-help-rules');
  for(const text of [
-  '선택한 월의 기록을 집계하며, 매월 1일 오전 1시(한국시간)에 새로 시작해요.',
+  '선택한 월의 기록을 집계하며, 매월 1일 오전 1시(한국 시간)에 새로 시작해요.',
   '0점·0연승 등 0 이하의 기록은 순위에서 제외돼요.',
   '게임을 나갔다 다시 들어와도 연승은 이어져요. 패배·무승부·기권 때는 다시 세지만, 그달 최고 연승은 남아요.',
   '게임을 나가 컴퓨터가 대신한 판은 나간 사람의 순위·연승에서 제외돼요.',
@@ -223,7 +223,7 @@ function paintRecord(target,id,game,top,period='이번 달'){
  }else if(game.rankingBasis==='opponents_streak'){
   const n=Number(top.opponents);if(Number.isInteger(n)&&n>=1&&n<=11)detail=n+'명 상대';
  }else if(game.rankingBasis==='difficulty_streak'){
-  const labels={online:'회원대결',hard:'어려움',normal:'보통',easy:'쉬움'};
+  const labels={online:'회원 대결',hard:'어려움',normal:'보통',easy:'쉬움'};
   if(id==='janggi')Object.assign(labels,{hard:'기존 통합',hard_exact:'어려움',pro:'프로',master:'마스터',grandmaster:'그랜드마스터'});
   const level=labels[top.difficulty]||'';
   const variant=id==='billiards'?{carom4:'4구',carom3:'3쿠션',pool8:'포켓볼'}[top.variant]:'';

@@ -504,7 +504,7 @@ test('Park settings shows its administrator mode only for the matching verified 
     f.api.setAdminAccess({userId:'another-member',allowed:true});
     assert.equal(f.setting('admin'),null,'a role for another account cannot appear');
     f.api.setAdminAccess({userId:'park-member-a',allowed:true});
-    assert.equal(f.setting('admin').textContent,'공원 관리자모드›');
+    assert.equal(f.setting('admin').textContent,'공원 관리자 모드›');
     assert.equal(f.setting('admin').classList.contains('park-settings-row'),true,'administrator entry shares the existing settings layout');
     assert.equal(f.root().lastElementChild.getAttribute('aria-label'),'앱 다운로드','asynchronous administrator access keeps downloads last');
     f.w.parkFixture.setBusy(true); clickAdmin();

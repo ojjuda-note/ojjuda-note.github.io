@@ -12,7 +12,7 @@ export function createWallet(access,{stakes=false}={}) {
     const {data,error}=await invokeMatgo(access,body);
     let code=data?.error;
     if(error){try{code=(await error.context.json()).error;}catch{}}
-    if(error||code||!data?.ok){const failure=new Error(code==='insufficient_zzu'?`쭈가 부족해요. ${body.action==='vent'?'화풀이는 1쭈':body.action==='tazza_start'?'타짜모드는 5쭈':'충전은 5쭈'}가 필요해요.`:purchaseMessages[code]||messages[code]||'서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');failure.code=code||'unavailable';throw failure;}
+    if(error||code||!data?.ok){const failure=new Error(code==='insufficient_zzu'?`ZU가 부족해요. ${body.action==='vent'?'화풀이는 1 ZU':body.action==='tazza_start'?'타짜모드는 5 ZU':'충전은 5 ZU'}가 필요해요.`:purchaseMessages[code]||messages[code]||'서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');failure.code=code||'unavailable';throw failure;}
     current=data;
     if(data.round?.id)roundVersions.set(data.round.id,data.round.rules_version??(data.round.cpu_level==null?10:11));
     if(Number.isInteger(data.coins)){

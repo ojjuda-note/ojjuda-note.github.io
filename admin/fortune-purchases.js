@@ -83,7 +83,7 @@
     }
     function renderSummary(data) {
       const metrics = [
-        ['결제 항목', number(data.total_count) + '건'], ['차감 합계', number(data.total_ju) + '쭈'],
+        ['결제 항목', number(data.total_count) + '건'], ['차감 합계', number(data.total_ju) + ' ZU'],
         ['타로', number(data.tarot_count) + '건'], ['사주', number(data.saju_count) + '건']
       ];
       if (Object.hasOwn(data, 'biorhythm_count')) metrics.push(['바이오리듬', number(data.biorhythm_count) + '건']);
@@ -103,11 +103,11 @@
           el('strong', 'afp-topic', row.topic_title.trim() || '항목 미확인'));
         if (row.year !== null) product.append(el('span', 'afp-year', `대상 연도 ${row.year}년`));
         const charge = el('div', 'afp-charge');
-        charge.append(el('span', '', '실제 차감'), el('strong', '', number(row.coins) + '쭈'));
+        charge.append(el('span', '', '실제 차감'), el('strong', '', number(row.coins) + ' ZU'));
         main.append(member, product, charge);
         const footer = el('div', 'afp-purchase-footer');
         const time = el('time', 'afp-time', dateFormat.format(new Date(row.created_at)));
-        time.dateTime = row.created_at; time.title = '한국시간 (Asia/Seoul)';
+        time.dateTime = row.created_at; time.title = '한국 시간 (Asia/Seoul)';
         const when = el('div', 'afp-when', '결제일시 '); when.append(time);
         const detail = el('details', 'afp-identifiers'), ids = el('dl');
         detail.append(el('summary', '', '회원·결제 번호'));
@@ -159,7 +159,7 @@
     const section = el('section', 'afp-history'); section.setAttribute('aria-label', '운세·리듬 구매내역');
     const heading = el('div', 'afp-heading'), copy = el('div');
     copy.append(el('h3', '', '운세·리듬 구매내역'),
-      el('p', 'afp-help', '타로·사주·바이오리듬의 결제 항목과 실제 차감한 쭈를 확인해요. 바이오리듬 기본 이용료는 5쭈예요. 날짜와 시간은 한국시간(Asia/Seoul) 기준이에요.'));
+      el('p', 'afp-help', '타로·사주·바이오리듬의 결제 항목과 실제 차감한 ZU를 확인해요. 바이오리듬 기본 이용료는 5 ZU예요. 날짜와 시간은 한국 시간(Asia/Seoul) 기준이에요.'));
     refreshButton = control('새로고침', () => { void refresh(); }); heading.append(copy, refreshButton);
     const form = el('form', 'afp-filters'); form.setAttribute('aria-label', '구매내역 조회 조건');
     const field = (label, input, className = '') => {

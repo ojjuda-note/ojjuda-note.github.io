@@ -169,7 +169,7 @@
     const help = group('활동·도움');
     link(help, 'glasses', '스마트 글라스', '/park/glasses-guide.html');
     if (!parkJunior()) {
-      const charge = row(help, 'charge', '쭈 충전', () => window.OjjudaCharge?.open?.());
+      const charge = row(help, 'charge', 'ZU 충전', () => window.OjjudaCharge?.open?.());
       charge.setAttribute('aria-haspopup', 'dialog');
       charge.setAttribute('aria-controls', 'ju-charge-dialog');
     }
@@ -202,7 +202,7 @@
       if (adminGroup) return;
       const admin = group('관리자');
       adminGroup = admin.parentElement;
-      const entry = link(admin, 'admin', '공원 관리자모드', '/admin/?from=park&admin=cards');
+      const entry = link(admin, 'admin', '공원 관리자 모드', '/admin/?from=park&admin=cards');
       entry.addEventListener('click', event => {
         if (owner !== session?.user?.id || !(canOpenAdmin() || (!hosted && moderator === true)) || !canLeave()) event.preventDefault();
       });

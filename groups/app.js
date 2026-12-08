@@ -10,7 +10,7 @@ const stopMask=window.OjjudaWordMask?.watchInputs(root,'input[maxlength]:not([ty
 const Age=(() => {
  'use strict';
  const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const modes = [['all','전체'],['adults','성인전용'],['minors','성인불가'],['range','나이대 설정']];
+ const modes = [['all','전체'],['adults','성인전용'],['minors','청소년 전용'],['range','나이대 설정']];
  const validAge = (value, fallback) => Number.isInteger(Number(value)) && Number(value)>=14 && Number(value)<=150 ? Number(value) : fallback;
  function label(room = {}) {
   if (room.age_policy === 'adults') return '성인 전용';

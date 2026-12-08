@@ -536,10 +536,16 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
       message.textContent = 'G2 화면을 열었어요.';
     } catch (error) {
       const code = /^(?:DEVICE|DISPLAY(?:-[0-9]+)?)$/.test(error?.message) ? error.message : stage;
-      message.textContent = code === 'SDK' ? '안경 모듈을 불러오지 못했어요. (SDK)' :
-        code === 'BRIDGE' ? 'Even 앱과 연결되지 않았어요. (BRIDGE)' :
-        code === 'DEVICE' ? 'Even 앱에서 G2가 연결되면 아래 버튼을 눌러 주세요. (DEVICE)' :
-        'G2 화면을 열지 못했어요. 안경 연결 상태를 확인해 주세요. (' + code + ')';
+      const reason = code === 'SDK' ? '안경 화면을 준비하지 못했어요. 잠시 뒤 아래 버튼을 눌러 다시 연결해 주세요.' :
+        code === 'BRIDGE' ? 'Even 앱과 연결되지 않았어요. Even 앱을 열고 아래 버튼을 눌러 다시 연결해 주세요.' :
+        code === 'DEVICE' ? 'Even 앱에서 G2를 연결한 뒤 아래 버튼을 눌러 주세요.' :
+        '안경 연결 상태를 확인한 뒤 아래 버튼을 눌러 다시 연결해 주세요.';
+      // The local packaging preview (file://) keeps the connection stage for the packaging check;
+      // the service pages show the Korean sentence alone.
+      const packaged = location.protocol === 'file:';
+      message.textContent = reason + (packaged ? ` (${code})` : '');
+      if (message.dataset) message.dataset.code = code;
+      console.warn('Even G2 연결 단계:', code, error);
       retry.hidden = false;
     } finally { connecting = false; }
   }

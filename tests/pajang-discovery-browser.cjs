@@ -109,7 +109,7 @@ async function checkSignalPurchaseLayout(page,dir) {
   assert.equal(await prepaid.locator('button[type="submit"]').isDisabled(),true,'pre-purchasing still requires an explicit pack choice');
   await prepaid.locator('input[name="signal-pack"][value="signal_3"]').check();
   await prepaid.locator('button[type="submit"]:enabled').waitFor();
-  assert.equal(await prepaid.locator('button[type="submit"]').textContent(),'28쭈로 신호 3개 구매');
+  assert.equal(await prepaid.locator('button[type="submit"]').textContent(),'28 ZU로 신호 3개 구매');
   for(const width of [320,390]){
     await page.setViewportSize({width,height:844});
     assert.ok(await prepaid.evaluate(el=>el.scrollWidth<=el.clientWidth),'pre-purchase offers fit the mobile dialog');
@@ -1202,8 +1202,8 @@ async function checkNavigation(page){
     for(const label of ['이용약관','개인정보처리방침'])assert.equal(await settings.getByRole('link',{name:label,exact:true}).getAttribute('target'),null);
     const accountPage=page.locator('.station-account');
     assert.deepEqual(await settings.locator('[aria-labelledby="account-activity-title"] .ojjuda-settings-label').allTextContents(),
-      ['내가 남긴 답변','신호 구매','쭈 충전'],'signal purchase stays directly above coin charging in My Pajang activities');
-    assert.equal(await settings.getByRole('button',{name:'쭈 충전',exact:true}).getAttribute('aria-controls'),'ju-charge-dialog','settings exposes the shared coin charge dialog');
+      ['내가 남긴 답변','신호 구매','ZU 충전'],'signal purchase stays directly above coin charging in My Pajang activities');
+    assert.equal(await settings.getByRole('button',{name:'ZU 충전',exact:true}).getAttribute('aria-controls'),'ju-charge-dialog','settings exposes the shared coin charge dialog');
     const helpMenu=settings.locator('details').filter({has:page.locator('summary').filter({hasText:'도움말'})});
     const helpRows=helpMenu.locator(':scope > .ojjuda-settings-body > .ojjuda-settings-row');
     const topRows=settings.locator('.ojjuda-settings-list > .ojjuda-settings-row, .ojjuda-settings-list > details.ojjuda-settings-details > summary.ojjuda-settings-row');

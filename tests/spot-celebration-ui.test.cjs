@@ -191,7 +191,7 @@ const completedBefore=index=>fixtureOrder.slice(0,fixtureOrder.indexOf(index)).m
     await page.locator('#zoom-hint').click();assert.equal(await page.locator('#zoom-status').evaluate(el=>el.scrollTop),0,'a new notice starts at its first line');
     assert.equal(await page.evaluate(()=>noticePurchases[0].requestId===noticePurchases[1].requestId),true,'retry retains the original purchase receipt');
     await page.evaluate(()=>finishNoticePurchase());await page.waitForFunction(()=>{const s=JSON.parse(localStorage.getItem('jjuda-spot-six-v1'));return s.rounds[83].assisted&&!s.rounds[83].pending;});
-    assert.match(await page.locator('#zoom-status').innerText(),/1쭈를 사용했어요\. 힌트:/);await noticeOutsidePictures(page,label+' after payment succeeds');
+    assert.match(await page.locator('#zoom-status').innerText(),/1 ZU를 사용했어요\. 힌트:/);await noticeOutsidePictures(page,label+' after payment succeeds');
     assert.deepEqual(await zoomGeometry(page),geometry,label+': receipt recovery keeps scale, panes and pan');
     assert.deepEqual(notice.errors,[]);
    }finally{await notice.context.close();}
@@ -359,7 +359,7 @@ const completedBefore=index=>fixtureOrder.slice(0,fixtureOrder.indexOf(index)).m
    assert.equal(await page.locator('#zoom-dialog').evaluate(d=>d.open),true,'paying keeps the enlarged view open');
    assert.deepEqual(await zoomState(),beforePayment,'payment preserves zoom scale, picture dimensions and pan');
    await noticeOutsidePictures(page,kind+' purchase confirmation');
-   if(kind==='time')assert.match(await page.locator('#zoom-status').innerText(),/1쭈를 사용하고 60초를 더 받았어요/,'successful time purchases retain their price and added duration');
+   if(kind==='time')assert.match(await page.locator('#zoom-status').innerText(),/1 ZU를 사용하고 60초를 더 받았어요/,'successful time purchases retain their price and added duration');
    if(kind==='hint'){
     assert.equal(await page.locator('.hint-mark').count(),4,'paid hint automatically appears in both views');
     await page.waitForTimeout(3800);assert.equal(await page.locator('.hint-mark').count(),4,'hint ring persists beyond the old expiry');

@@ -108,7 +108,7 @@ const root=path.join(__dirname,'..'),member='00000000-0000-4000-8000-00000000000
     f.state.round=null;await f.page.evaluate(async()=>{matgoTest.game.over=true;await matgoTest.startRound();});
     assert.equal(await f.page.locator('#tazza-benefit').textContent(),'이번 판 · 상대 패 보기');
     assert.equal(await f.page.locator('#tazza-mode').getAttribute('aria-pressed'),'false','paid current round does not reserve another round');
-    assert.equal(await f.page.locator('#tazza-mode small').textContent(),'다음 판 · 5쭈');
+    assert.equal(await f.page.locator('#tazza-mode small').textContent(),'다음 판 · 5 ZU');
     assert.equal(f.state.coins,15);assert.equal(await f.page.locator('#handOp.tazza-peek .c[data-id]').count(),10);
     for(const [width,height] of [[320,568],[390,560],[390,844],[768,720]]){
       await f.page.setViewportSize({width,height});await f.page.waitForTimeout(40);
@@ -127,7 +127,7 @@ const root=path.join(__dirname,'..'),member='00000000-0000-4000-8000-00000000000
       fs.mkdirSync('/tmp/matgo-vent-proof',{recursive:true});await f.page.screenshot({path:`/tmp/matgo-vent-proof/layout-${width}-${height}.png`});
     }
     await f.page.setViewportSize({width:390,height:640});
-    assert.equal(await f.page.locator('#matgo-vent .vent-icon img').count(),1);assert.match(await f.page.locator('#matgo-vent').textContent(),/1쭈/);
+    assert.equal(await f.page.locator('#matgo-vent .vent-icon img').count(),1);assert.match(await f.page.locator('#matgo-vent').textContent(),/1 ZU/);
     await f.page.screenshot({path:'/tmp/matgo-tazza-controls.png'});
     await f.page.evaluate(()=>{window.ventEffects=[];new MutationObserver(rs=>{for(const r of rs)for(const n of r.addedNodes)if(n.nodeType===1&&n.classList.contains('vent-layer'))ventEffects.push(n.dataset.effect);}).observe(document.body,{childList:true});});
     await f.page.locator('#matgo-vent').click();await f.page.waitForFunction(()=>ventEffects.length===1);

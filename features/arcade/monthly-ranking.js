@@ -7,7 +7,7 @@
    ['tour','오쭈다 마블','연승'],['yut','윷놀이','연승'],['ttang','월드땅따먹기','연승'],
    ['janggi','장기','연승'],['chess','체스','연승'],['billiards','당구','연승']
   ]},
-  {id:'solo',name:'혼자하는 플레이',games:[
+  {id:'solo',name:'혼자 하는 플레이',games:[
    ['solitaire','솔리테어',''],['sacheonseong','사천성',''],['mines','지뢰찾기',''],
    ['saetbyeol','샛별 키우기','점'],['mole','두더지 잡기','점'],['runner','쭈 달리기','점'],
    ['stacker','탑 쌓기','층'],['breakout','벽돌깨기','점'],['screw_box','나사 풀기 · 박스','점'],
@@ -49,7 +49,7 @@
   const label=`${year}년 ${Number(month)}월`;
   if(data?.closed){period.textContent=label;return;}
   const dated=Number.isFinite(Date.parse(data?.startsAt))&&Number.isFinite(Date.parse(data?.endsAt));
-  period.textContent=label+(dated?` · ${clockLabel(data.startsAt)}부터 ${clockLabel(data.endsAt)}까지 (한국시간)`:'');
+  period.textContent=label+(dated?` · ${clockLabel(data.startsAt)}부터 ${clockLabel(data.endsAt)}까지 (한국 시간)`:'');
  }
  function setHeading(){
   const all=game==='all';
@@ -106,7 +106,7 @@
   } else if(id==='tank'&&Number(record.opponents)>0)detail.push(`${record.opponents}명 상대`);
   else if(['chess','janggi','billiards'].includes(id)){
    const variant={carom4:'4구',carom3:'3쿠션',pool8:'포켓볼'}[record.variant];
-   const labels={online:'회원대결',hard:'어려움',normal:'보통',easy:'쉬움'};
+   const labels={online:'회원 대결',hard:'어려움',normal:'보통',easy:'쉬움'};
    if(id==='janggi')Object.assign(labels,{hard:'과거 고난도 · 어려움급',hard_exact:'어려움',pro:'프로',master:'마스터',grandmaster:'그랜드마스터'});
    const level=labels[record.difficulty];
    if(variant)detail.push(variant);if(level)detail.push(level);

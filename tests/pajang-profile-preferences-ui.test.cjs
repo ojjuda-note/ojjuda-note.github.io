@@ -592,8 +592,8 @@ async function checkCharacterViewer(page,editor,detailRequests) {
     assert.equal(await page.evaluate(()=>window.preferenceFixture.detail().characterCoins),20);
     assert.equal(await page.evaluate(()=>window.preferenceFixture.purchases.length),0);
     await buy.click();
-    await page.getByRole('button',{name:'10쭈로 구매',exact:true}).click();
-    await page.getByRole('button',{name:'10쭈로 구매',exact:true}).waitFor({state:'hidden'});
+    await page.getByRole('button',{name:'10 ZU로 구매',exact:true}).click();
+    await page.getByRole('button',{name:'10 ZU로 구매',exact:true}).waitFor({state:'hidden'});
     assert.deepEqual(await page.evaluate(()=>[window.preferenceFixture.purchases.length,window.preferenceFixture.detail().characterCoins]),[1,10]);
 
     const privateSection=form.dialog.locator('.unified-private-profile');

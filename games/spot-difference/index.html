@@ -17,12 +17,12 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="오쭈다 아지트 · 웃는 노트 로고">
+<meta property="og:image:alt" content="오쭈다 로고">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="쭈다 틀린그림 찾기">
 <meta name="twitter:description" content="가볍게 한 판, 함께하면 더 즐거운 시간. 오쭈다 아지트 오락실에서 만나요.">
 <meta name="twitter:image" content="https://ojjuda.kr/brand/og-agit-20261022.png">
-<meta name="twitter:image:alt" content="오쭈다 아지트 · 웃는 노트 로고">
+<meta name="twitter:image:alt" content="오쭈다 로고">
   <link rel="icon" href="/favicon.svg?v=20261022-agit-logo2" type="image/svg+xml">
   <link rel="stylesheet" href="style.css?v=20261112-spot-motion30">
   <link rel="stylesheet" href="/shared/games/game-results.css?v=20261120-service-actions1">
@@ -39,7 +39,7 @@
   <script src="/shared/games/admin-preview.js?v=20261110-admin-preview1" defer></script>
   <script src="wallet.js?v=20261117-arcade-score-repair1" defer></script>
 <script src="/shared/games/puzzle-record-queue.js?v=20261201-one-am-rankings1" defer></script>
-  <script src="app.js?v=20261204-arcade-focus1" defer></script>
+  <script src="app.js?v=20261208-hangeul-zu1" defer></script>
 <link rel="stylesheet" href="/shared/viewport/mobile-viewport.css?v=20261106-source-folders1">
 <script src="/shared/viewport/mobile-viewport.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/ju-coins/ju-coins.css?v=20261106-source-folders1">
@@ -64,7 +64,7 @@
       <div class="scene-info"><span class="eyebrow" id="stage-label">그림 불러오는 중</span><h1 id="scene-title">틀린그림찾기</h1><p id="scene-instructions">1분 안에 그림마다 다른 곳 6개 또는 10개를 찾아보세요. 찾은 곳은 붉은 원으로 표시돼요.</p></div>
       <div class="score" aria-label="찾은 정답"><strong id="found-count">0</strong><span>/ <span id="found-total">—</span> <small>찾았어요</small></span><div class="dots" id="dots" aria-hidden="true"></div></div>
     </section>
-    <section class="round-status" aria-label="게임 상태"><div class="hearts" id="hearts" role="img" aria-label="남은 하트 3개">♥ ♥ ♥</div><span class="rule-copy">오답이면 하트 −1</span><div class="wallet"><span id="wallet-balance">계정 연결 중</span><button id="hint" class="soft-button ju-paid-action">힌트 · 1쭈</button><details id="wallet-menu" class="wallet-menu"><summary aria-label="게임 메뉴" title="게임 메뉴">⋯</summary><div class="wallet-menu-panel"><button type="button" class="soft-button" data-practice-replay>튜토리얼</button><button type="button" data-arcade-music-toggle class="soft-button" aria-label="배경음악 켜기·끄기">배경음악</button>
+    <section class="round-status" aria-label="게임 상태"><div class="hearts" id="hearts" role="img" aria-label="남은 하트 3개">♥ ♥ ♥</div><span class="rule-copy">오답이면 하트 −1</span><div class="wallet"><span id="wallet-balance">계정 연결 중</span><button id="hint" class="soft-button ju-paid-action">힌트 · 1 ZU</button><details id="wallet-menu" class="wallet-menu"><summary aria-label="게임 메뉴" title="게임 메뉴">⋯</summary><div class="wallet-menu-panel"><button type="button" class="soft-button" data-practice-replay>튜토리얼</button><button type="button" data-arcade-music-toggle class="soft-button" aria-label="배경음악 켜기·끄기">배경음악</button>
       <button id="reveal-answers" class="text-button admin-button" aria-pressed="false" hidden>정답 보기</button>
       <button id="reset" class="text-button" aria-label="이 문제 다시 풀기">다시 풀기</button><button id="continue" class="text-button">다음 문제</button>
       <nav class="stage-nav" aria-label="문제 이동"><div class="stage-select"><button id="prev" class="icon-button" aria-label="이전 문제">‹</button><label for="stage-picker" class="sr-only">문제 선택</label><select id="stage-picker"></select><button id="next" class="icon-button" aria-label="다음 문제">›</button></div></nav>
@@ -73,7 +73,7 @@
       <p class="menu-note">힌트나 시간 연장을 써도 점수가 순위에 반영돼요.</p>
       <p class="menu-note" id="storage-note">한 그림을 완료하면 다음 그림이 열려요. 완료한 그림은 다시 고를 수 있어요.</p>
     </div></details></div></section>
-    <p class="wallet-note" id="wallet-note">힌트 1개 1쭈 · 30초 연장 1쭈</p>
+    <p class="wallet-note" id="wallet-note">힌트 1개 1 ZU · 30초 연장 1 ZU</p>
     </div>
     <div id="load-error" class="error" role="alert" hidden>그림을 불러오지 못했어요. <button id="retry">다시 불러오기</button></div>
     <div class="board-shell" id="board-shell"><div class="board-curtain" id="board-curtain" data-entry="menu"><a id="spot-entry-return" class="arcade-return" href="/world.html?tab=arcade">← 오쭈다 오락실</a><div class="game-entry"><div class="ge-icon" aria-hidden="true">🔎</div><span class="ge-kicker" id="gate-eyebrow">오쭈다 오락실</span><h2 id="gate-title" class="ge-title">틀린그림찾기</h2><p id="gate-copy" class="ge-copy">두 그림에서 다른 곳을 찾아보세요.<br>난이도순으로 진행하며, 다시 열면 마지막 그림에서 새 판을 시작해요.</p><button id="start" class="primary-button ge-primary" disabled>그림 불러오는 중</button><button id="motion-entry" type="button" class="ge-secondary">움직이는 그림 30장</button><span class="ge-hint" id="gate-entry-hint">하트 3개 · 60초 도전</span></div></div>
@@ -81,24 +81,24 @@
       <figure class="picture-card"><figcaption><span><b>A</b> 첫 번째 그림</span><span class="picture-status">자세히 살펴보세요</span></figcaption><div class="picture" data-side="original" tabindex="0" role="application" aria-label="첫 번째 그림. 다른 곳을 누르세요. 키보드는 방향키로 이동하고 Enter로 선택합니다."><img id="original" src="assets/01-original.webp" width="1536" height="1024" alt="첫 번째 그림" draggable="false"><div class="marks" aria-hidden="true"></div></div></figure>
       <figure class="picture-card"><figcaption><span><b>B</b> 두 번째 그림</span><span class="picture-status" id="difference-status">다른 곳을 찾아보세요</span></figcaption><div class="picture" data-side="difference" tabindex="0" role="application" aria-label="두 번째 그림. 다른 곳을 누르세요. 키보드는 방향키로 이동하고 Enter로 선택합니다."><img id="difference" src="assets/01-original.webp" width="1536" height="1024" alt="두 번째 그림" draggable="false"><div class="marks" aria-hidden="true"></div></div></figure>
     </section></div>
-    <div class="picture-timer time-dock" aria-label="그림 아래 남은 시간"><div class="time-progress" role="progressbar" aria-label="남은 시간" aria-valuemin="0" aria-valuemax="60" aria-valuenow="60"><div class="time-fill"></div></div><div class="clock"><span class="clock-icon" aria-hidden="true">⏰</span><strong id="time-left">60</strong><small>초</small></div><button id="extend" class="soft-button extend-button ju-paid-action" hidden><span class="extend-title">시간 연장하기</span><small>+30초 · 1쭈</small></button></div>
+    <div class="picture-timer time-dock" aria-label="그림 아래 남은 시간"><div class="time-progress" role="progressbar" aria-label="남은 시간" aria-valuemin="0" aria-valuemax="60" aria-valuenow="60"><div class="time-fill"></div></div><div class="clock"><span class="clock-icon" aria-hidden="true">⏰</span><strong id="time-left">60</strong><small>초</small></div><button id="extend" class="soft-button extend-button ju-paid-action" hidden><span class="extend-title">시간 연장하기</span><small>+30초 · 1 ZU</small></button></div>
     <section class="playbar" aria-label="게임 도구">
       <div class="message" id="message" role="status" aria-live="polite">시작을 누르면 1분이 흘러요.</div>
       <div class="actions"><button type="button" id="motion-pause" class="soft-button" hidden>움직임 멈춤</button><button id="zoom" class="soft-button"><span aria-hidden="true">⌕</span> 크게 보기</button></div>
     </section>
     <p id="artwork-credit" class="artwork-credit" hidden></p>
     <section class="hint-panel" id="hint-panel" hidden aria-label="힌트"><div><span class="eyebrow">찾기 도움</span><p id="hint-text"></p></div><button id="hide-hint" class="icon-button" aria-label="힌트 닫기">×</button></section>
-    <section id="answer-review" class="found-list answer-review" hidden aria-label="전체 정답"><div class="answer-review-heading"><div><span class="eyebrow">관리자 정답 보기</span><h2 id="answer-count">이 그림의 정답</h2><p>확인 중에는 시간이 멈추고 쭈가 차감되지 않아요.</p></div><button id="close-answers" class="soft-button">정답 닫기</button></div><ol id="review-answers"></ol></section>
+    <section id="answer-review" class="found-list answer-review" hidden aria-label="전체 정답"><div class="answer-review-heading"><div><span class="eyebrow">관리자 정답 보기</span><h2 id="answer-count">이 그림의 정답</h2><p>확인 중에는 시간이 멈추고 ZU가 차감되지 않아요.</p></div><button id="close-answers" class="soft-button">정답 닫기</button></div><ol id="review-answers"></ol></section>
   </main>
   <dialog id="zoom-dialog" aria-labelledby="zoom-title">
     <div class="zoom-header"><div><h2 id="zoom-title">크게 비교하기</h2><p>두 손가락으로 확대하면 두 사진이 함께 커져요. 밀어서 같은 위치를 비교하세요.</p></div></div>
     <div class="zoom-pair"><section class="zoom-column"><h3>A<span class="zoom-picture-name"> · 첫 번째 그림</span></h3><div class="zoom-scroll" id="zoom-scroll-a"><div class="picture zoom-picture" data-side="original" tabindex="0" role="application" aria-label="확대한 첫 번째 그림"><img id="zoom-original" width="1536" height="1024" alt="확대한 첫 번째 그림" draggable="false"><div class="marks" aria-hidden="true"></div></div></div></section><section class="zoom-column"><h3>B<span class="zoom-picture-name"> · 두 번째 그림</span></h3><div class="zoom-scroll" id="zoom-scroll-b"><div class="picture zoom-picture" data-side="difference" tabindex="0" role="application" aria-label="확대한 두 번째 그림"><img id="zoom-difference" width="1536" height="1024" alt="확대한 두 번째 그림" draggable="false"><div class="marks" aria-hidden="true"></div></div></div></section></div>
-    <div class="picture-timer time-dock zoom-picture-timer" aria-label="확대 그림 아래 남은 시간"><div class="time-progress" role="progressbar" aria-label="남은 시간" aria-valuemin="0" aria-valuemax="60" aria-valuenow="60"><div class="time-fill"></div></div><div class="clock"><span class="clock-icon" aria-hidden="true">⏰</span><strong id="zoom-time-left">60</strong><small>초</small></div><button id="zoom-extend" class="soft-button extend-button ju-paid-action" hidden><span class="extend-title">시간 연장하기</span><small>+30초 · 1쭈</small></button></div>
+    <div class="picture-timer time-dock zoom-picture-timer" aria-label="확대 그림 아래 남은 시간"><div class="time-progress" role="progressbar" aria-label="남은 시간" aria-valuemin="0" aria-valuemax="60" aria-valuenow="60"><div class="time-fill"></div></div><div class="clock"><span class="clock-icon" aria-hidden="true">⏰</span><strong id="zoom-time-left">60</strong><small>초</small></div><button id="zoom-extend" class="soft-button extend-button ju-paid-action" hidden><span class="extend-title">시간 연장하기</span><small>+30초 · 1 ZU</small></button></div>
     <div class="zoom-tools" id="zoom-tools">
       <div id="zoom-status" role="status" aria-live="polite">찾은 곳 불러오는 중</div>
       <div class="zoom-time-dock zoom-toolbar">
         <div class="zoom-vitals"><span class="hearts" id="zoom-hearts" role="img" aria-label="남은 하트 3개">♥ ♥ ♥</span></div>
-        <button id="zoom-hint" class="soft-button ju-paid-action">힌트 · 1쭈</button>
+        <button id="zoom-hint" class="soft-button ju-paid-action">힌트 · 1 ZU</button>
         <a id="zoom-home" class="soft-button spot-home" href="/world.html?tab=arcade" aria-label="오쭈다 오락실로 가기"><span aria-hidden="true">⌂</span>오락실</a>
         <button id="zoom-more" class="icon-button" aria-label="확대 설정" aria-expanded="false" aria-controls="zoom-settings">⋯</button>
         <button id="close-zoom" class="icon-button" aria-label="확대 닫기">×</button>
@@ -123,9 +123,9 @@
     <h2>실패</h2><p id="retry-count"></p>
     <div id="retry-level-choice" class="end-picture-choices" role="group" aria-label="다음에 풀 그림 선택" hidden><button id="retry-previous" data-game-result-play type="button" class="end-picture-choice"><span>이전 그림</span><small></small></button><button id="retry-current" data-game-result-play type="button" class="end-picture-choice"><span>지금 그림</span><small></small></button><button id="retry-next" data-game-result-play type="button" class="end-picture-choice end-picture-next"><span>다음 그림</span><small></small></button></div>
     <div class="game-result-navigation" id="retry-navigation"><a href="/world.html?tab=arcade" id="retry-exit">나가기</a><button type="button" id="retry-continue" data-game-result-play>계속하기</button></div>
-    <div id="retry-tools"><button id="retry-extend" type="button" class="soft-button ju-paid-action" hidden>30초 연장 · 1쭈</button><p id="retry-status" role="status"></p></div>
+    <div id="retry-tools"><button id="retry-extend" type="button" class="soft-button ju-paid-action" hidden>30초 연장 · 1 ZU</button><p id="retry-status" role="status"></p></div>
   </dialog>
-  <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-title"><div class="auth-heading"><h2 id="auth-title">오쭈다 로그인</h2><button id="close-auth" class="icon-button" aria-label="로그인 닫기">×</button></div><p>기존 오쭈다 계정의 쭈로 힌트와 시간 연장을 이용해요.</p><form id="login-form"><label for="email">이메일</label><input id="email" type="email" autocomplete="username" required><label for="password">비밀번호</label><input id="password" type="password" autocomplete="current-password" required><p id="auth-error" role="alert"></p><button class="primary-button" id="login-submit" type="submit">로그인</button></form><p class="auth-foot">로그인 없이도 기본 게임을 즐길 수 있어요.</p></dialog>
+  <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-title"><div class="auth-heading"><h2 id="auth-title">오쭈다 로그인</h2><button id="close-auth" class="icon-button" aria-label="로그인 닫기">×</button></div><p>기존 오쭈다 계정의 ZU로 힌트와 시간 연장을 이용해요.</p><form id="login-form"><label for="email">이메일</label><input id="email" type="email" autocomplete="username" required><label for="password">비밀번호</label><input id="password" type="password" autocomplete="current-password" required><p id="auth-error" role="alert"></p><button class="primary-button" id="login-submit" type="submit">로그인</button></form><p class="auth-foot">로그인 없이도 기본 게임을 즐길 수 있어요.</p></dialog>
   <noscript>게임을 하려면 브라우저에서 JavaScript를 허용해 주세요.</noscript>
 </body>
 </html>
