@@ -49,6 +49,7 @@ final class AutoToneCurve {
         // Add a gentle black point only to washed-out, mid-key scenes.
         float haze = correctExposure && mid >= 92 && mid <= 173 && high >= 150 && high - low >= 36
                 ? clamp((low - 39) / 38f) * clamp((151 - (high - low)) / 45f) : 0;
+        int upperLight = percentile(histogram, pixels.length, .95f);
         int color90 = percentile(chroma, pixels.length, .90f);
         int color95 = percentile(chroma, pixels.length, .95f);
         // A bright, coloured daylight scene can take a softer shoulder. Keep white points
@@ -57,6 +58,16 @@ final class AutoToneCurve {
         // A dark jacket or backdrop can dominate a well-lit portrait. Look for a
         // substantial brighter subject before separating the colours in such a frame.
         float colorLight = Math.max(day, .95f * smooth(33, 58, mid) * smooth(117, 160, high));
+        // In a dim interior, a lit face can occupy less than a tenth of the frame.
+        // Require actual lit midtones and colour as well as highlights to exclude point lights.
+        float indoor = smooth(34, 56, mid) * (1 - smooth(75, 106, mid))
+                * smooth(92, 118, high) * smooth(141, 166, upperLight) * smooth(24, 48, color90);
+        colorLight = Math.max(colorLight, indoor);
+        // Deep clothing against bright ice or a stage needs shadow detail.
+        // Broad bright midtones and saturated scenery distinguish it from a night exposure.
+        float brightStage = (1 - smooth(20, 45, percentile(histogram, pixels.length, .05f)))
+                * smooth(157, 194, mid) * smooth(214, 240, high) * smooth(86, 124, color90);
+        float subjectLift = correctExposure ? Math.max(14f * indoor, 12f * brightStage) : 0;
         float shoulder = 7 * day * smooth(181, 219, high) * smooth(18, 45, color90)
                 * smooth(42, 78, high - mid);
         float mix = 23 * day * smooth(93, 147, color95);
@@ -70,7 +81,7 @@ final class AutoToneCurve {
             float contrast = -5 * smooth(9, 43, y) * (1 - smooth(65, 139, y))
                     + 3 * smooth(120, 175, y) * (1 - smooth(191, 235, y));
             float white = smooth(158, 213, y) * (1 - smooth(232, 255, y));
-            delta[y] = Math.round(11 * shadows * darkWindow + haze * contrast - shoulder * white);
+            delta[y] = Math.round(Math.max(11 * shadows, subjectLift) * darkWindow + haze * contrast - shoulder * white);
             float mutedBand = smooth(10, 34, y) * (1 - smooth(74, 122, y));
             chromaMix[y] = Math.round(mix * smooth(98, 185, y) - vibrance * mutedBand);
             hasMix |= chromaMix[y] != 0;
