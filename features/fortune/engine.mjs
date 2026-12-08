@@ -30,24 +30,78 @@ export const STAR_SIGNS = Object.freeze([
   { id: 'capricorn', name: '염소자리', symbol: '♑', range: '12.22 ~ 1.19', element: '흙' },
 ]);
 
-export const LUCKY_COLORS = Object.freeze([
-  { name: '세이지 민트', hex: '#7FB39D', note: '마음을 차분하게 가라앉혀 주는 색' },
-  { name: '라일락', hex: '#B9A4DE', note: '새로운 대화와 인연이 부드럽게 열려요' },
-  { name: '버터 옐로우', hex: '#F2D16B', note: '작은 일에서도 밝은 기운이 돌아요' },
-  { name: '코랄 피치', hex: '#EC8F7D', note: '표현력과 호감도가 올라가는 날이에요' },
-  { name: '스카이 블루', hex: '#7DB5E8', note: '복잡한 생각이 맑게 정리돼요' },
-  { name: '웜 아이보리', hex: '#EFE7D4', note: '무리하지 않고 안정감을 챙기기 좋아요' },
-  { name: '포레스트 그린', hex: '#2D6A5B', note: '집중력과 꾸준함이 빛을 발해요' },
-  { name: '로즈 쿼츠', hex: '#E4A8B8', note: '가까운 사람과 따뜻한 시간이 생겨요' },
-  { name: '테라코타', hex: '#C9755A', note: '실행력과 추진력이 살아나는 색이에요' },
-  { name: '네이비', hex: '#344B6E', note: '차분한 판단과 신뢰를 더해 줘요' },
-  { name: '샴페인 골드', hex: '#E6C77A', note: '기대하지 않았던 기분 좋은 소식을 부릅니다' },
-  { name: '더스티 블루', hex: '#6E88A8', note: '흔들리지 않는 집중력을 지켜 줘요' },
-  { name: '라벤더 미스트', hex: '#C8BFE7', note: '예민해진 기분을 부드럽게 감싸 줘요' },
-  { name: '올리브 그린', hex: '#7A8B5E', note: '현실적인 감각과 균형을 잡아 줍니다' },
-  { name: '피치 블라썸', hex: '#F3B4A7', note: '첫인상과 말투가 한결 따뜻해 보여요' },
-  { name: '미드나잇 퍼플', hex: '#5D4B82', note: '직관력과 통찰이 또렷해지는 밤의 색' },
+const COLOR_TONES = Object.freeze([
+  { label: '은은한', dr: 10, dg: 12, db: 14, mood: '부드러운 여운이 하루를 감싸 줘요.' },
+  { label: '맑은', dr: 18, dg: 20, db: 22, mood: '복잡했던 마음이 한결 투명해져요.' },
+  { label: '포근한', dr: 14, dg: 8, db: 2, mood: '마음에 따뜻한 온기를 채워 줍니다.' },
+  { label: '차분한', dr: -12, dg: -10, db: -8, mood: '흔들리지 않는 중심을 잡아 줘요.' },
+  { label: '산뜻한', dr: 8, dg: 18, db: 10, mood: '가벼운 출발에 기분 좋은 탄력을 줘요.' },
+  { label: '깊은', dr: -24, dg: -22, db: -18, mood: '생각과 직관이 한층 또렷해집니다.' },
+  { label: '부드러운', dr: 16, dg: 14, db: 16, mood: '주변과의 대화가 유연하게 풀려요.' },
+  { label: '선명한', dr: 6, dg: -4, db: 8, mood: '망설이던 선택에 확신을 더해 줘요.' },
+  { label: '투명한', dr: 22, dg: 24, db: 26, mood: '새로운 영감이 가볍게 스며들어요.' },
+  { label: '따뜻한', dr: 18, dg: 6, db: -6, mood: '사람들과의 거리가 자연스레 가까워져요.' },
+  { label: '시원한', dr: -8, dg: 10, db: 18, mood: '답답하던 흐름을 깔끔하게 환기해 줘요.' },
+  { label: '싱그러운', dr: 4, dg: 22, db: 6, mood: '지친 오후에도 생기를 불어넣어 줍니다.' },
+  { label: '고즈넉한', dr: -16, dg: -14, db: -10, mood: '혼자만의 정리 시간에 잘 어울려요.' },
+  { label: '빛나는', dr: 24, dg: 18, db: 10, mood: '작은 성취가 유난히 돋보이는 날이에요.' },
+  { label: '잔잔한', dr: 6, dg: 8, db: 12, mood: '급하지 않게 내 페이스를 지켜 줍니다.' },
+  { label: '단정한', dr: -6, dg: -8, db: -4, mood: '신뢰감 있는 인상을 남기기 좋아요.' },
+  { label: '감성적인', dr: 12, dg: 4, db: 16, mood: '사소한 순간에서도 즐거움을 찾게 돼요.' },
+  { label: '경쾌한', dr: 16, dg: 14, db: -4, mood: '기분 전환이 필요할 때 딱 맞아요.' },
+  { label: '신비로운', dr: -10, dg: -16, db: 14, mood: '뜻밖의 좋은 우연을 끌어당겨 줘요.' },
+  { label: '담백한', dr: 8, dg: 6, db: 4, mood: '과하지 않고 깔끔한 마무리를 돕습니다.' },
+  { label: '여유로운', dr: 12, dg: 16, db: 14, mood: '잠깐의 쉼표가 큰 힘이 되어 줘요.' },
+  { label: '고급스러운', dr: -18, dg: -12, db: -6, mood: '중요한 자리에서 품격을 더해 줍니다.' },
+  { label: '사랑스러운', dr: 20, dg: 10, db: 14, mood: '다정한 호감이 자연스럽게 전해져요.' },
+  { label: '든든한', dr: -14, dg: -8, db: -12, mood: '맡은 일을 끝까지 밀고 나갈 힘을 줘요.' },
 ]);
+
+const BASE_COLORS = Object.freeze([
+  { name: '세이지 민트', rgb: [127, 179, 157], note: '마음을 가라앉혀 주는 계열로,' },
+  { name: '라일락', rgb: [185, 164, 222], note: '새로운 대화와 인연을 여는 계열로,' },
+  { name: '버터 옐로우', rgb: [242, 209, 107], note: '작은 일에서도 밝은 기운이 도는 계열로,' },
+  { name: '코랄 피치', rgb: [236, 143, 125], note: '표현력과 호감도를 높여 주는 계열로,' },
+  { name: '스카이 블루', rgb: [125, 181, 232], note: '복잡한 생각을 맑게 정리해 주는 계열로,' },
+  { name: '웜 아이보리', rgb: [239, 231, 212], note: '안정감과 편안함을 챙겨 주는 계열로,' },
+  { name: '포레스트 그린', rgb: [45, 106, 91], note: '집중력과 꾸준함을 살려 주는 계열로,' },
+  { name: '로즈 쿼츠', rgb: [228, 168, 184], note: '가까운 사람과의 온기를 더하는 계열로,' },
+  { name: '테라코타', rgb: [201, 117, 90], note: '실행력과 추진력을 깨워 주는 계열로,' },
+  { name: '네이비', rgb: [52, 75, 110], note: '차분한 판단과 신뢰를 더하는 계열로,' },
+  { name: '샴페인 골드', rgb: [230, 199, 122], note: '기분 좋은 소식을 부르는 계열로,' },
+  { name: '더스티 블루', rgb: [110, 136, 168], note: '흔들리지 않는 집중력을 지키는 계열로,' },
+  { name: '라벤더 미스트', rgb: [200, 191, 231], note: '예민해진 기분을 감싸 주는 계열로,' },
+  { name: '올리브 그린', rgb: [122, 139, 94], note: '현실적인 감각과 균형을 잡는 계열로,' },
+  { name: '피치 블라썸', rgb: [243, 180, 167], note: '첫인상과 말투를 부드럽게 하는 계열로,' },
+  { name: '미드나잇 퍼플', rgb: [93, 75, 130], note: '직관력과 통찰을 비추는 계열로,' },
+  { name: '에메랄드', rgb: [62, 156, 132], note: '건강한 리듬과 활력을 주는 계열로,' },
+  { name: '샌드 베이지', rgb: [216, 198, 174], note: '부담 없이 하루를 정돈하는 계열로,' },
+  { name: '크림슨 로즈', rgb: [194, 88, 108], note: '자신감과 존재감을 살려 주는 계열로,' },
+  { name: '아이스 민트', rgb: [164, 222, 214], note: '머릿속을 시원하게 비워 주는 계열로,' },
+  { name: '선셋 오렌지', rgb: [232, 146, 94], note: '유쾌한 에너지와 웃음을 부르는 계열로,' },
+  { name: '모브 핑크', rgb: [205, 152, 176], note: '섬세한 배려가 빛을 발하는 계열로,' },
+  { name: '슬레이트 그레이', rgb: [118, 132, 148], note: '실수를 줄이고 침착함을 지키는 계열로,' },
+  { name: '아쿠아 마린', rgb: [108, 192, 206], note: '막힌 흐름을 부드럽게 트여 주는 계열로,' },
+]);
+
+function toHex(rgb, tone) {
+  const clamp = v => Math.max(16, Math.min(248, v));
+  const r = clamp(rgb[0] + tone.dr);
+  const g = clamp(rgb[1] + tone.dg);
+  const b = clamp(rgb[2] + tone.db);
+  return `#${[r, g, b].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+}
+
+// 24 x 24 = 576가지 행운의 색
+export const LUCKY_COLORS = Object.freeze(
+  COLOR_TONES.flatMap(tone =>
+    BASE_COLORS.map(base => ({
+      name: `${tone.label} ${base.name}`,
+      hex: toHex(base.rgb, tone),
+      note: `${base.note} ${tone.mood}`,
+    }))
+  )
+);
 
 export const LUCKY_DIRECTIONS = Object.freeze([
   { name: '동쪽', arrow: '→', tip: '아침에 시작한 일이 순조롭게 풀려요.' },
@@ -60,16 +114,31 @@ export const LUCKY_DIRECTIONS = Object.freeze([
   { name: '서북쪽', arrow: '↖', tip: '금전이나 약속을 차분히 점검하기 좋아요.' },
 ]);
 
-export const LUCKY_ITEMS = Object.freeze([
-  '따뜻한 차 한 잔', '손목시계나 작은 액세서리', '메모지 한 장', '무선 이어폰',
-  '가벼운 산책화', '향기 좋은 핸드크림', '동전이나 작은 파우치', '달콤한 디저트',
-  '하얀 셔츠나 밝은 상의', '맑은 물 한 병', '좋아하는 음악 플레이리스트', '포근한 담요나 머플러',
-  '깔끔하게 정리한 지갑', '아침에 마신 블랙커피', '작은 손거울', '우산이나 얇은 겉옷',
-  '좋아하는 책 한 권', '상큼한 립밤', '자주 쓰는 만년필이나 펜', '편안한 쿠션',
-  '따뜻한 수프나 국물 요리', '은은한 캔들이나 디퓨저', '작은 에코백', '시원한 탄산수',
-  '잘 닦은 안경이나 선글라스', '오래된 사진 한 장', '부드러운 니트 가디건', '간단한 견과류 간식',
-  '새로 연 노트 한 권', '깔끔한 카드지갑', '기분 좋은 비누 향', '창밖 풍경 잠깐 바라보기',
+const ITEM_GROUPS = Object.freeze([
+  {
+    adjs: ['따뜻한', '향긋한', '부드러운', '고소한', '산뜻한', '달콤한', '깔끔한', '진한', '가벼운', '여유로운'],
+    nouns: ['유자차 한 잔', '캐모마일 티', '얼그레이 홍차', '아메리카노', '바닐라 라떼', '말차 라떼', '보리차 한 컵', '탄산수 한 병', '생강차 한 잔', '초콜릿 한 조각', '마들렌 하나', '크루아상', '견과류 한 줌', '따뜻한 수프', '과일 티백'],
+  },
+  {
+    adjs: ['새로 꺼낸', '손에 익은', '깔끔한', '단정한', '작고 가벼운', '오래 아껴 둔', '기분 좋은', '부드럽게 써지는', '정갈한', '실용적인'],
+    nouns: ['메모지 한 장', '양장 노트', '만년필', '젤 잉크 펜', '인덱스 포스트잇', '책갈피', '탁상 달력', '작은 수첩', '문진', '클립 홀더', '펜 파우치', '독서대'],
+  },
+  {
+    adjs: ['포근한', '단정한', '가벼운', '깔끔한', '은은한', '세련된', '편안한', '산뜻한', '실용적인', '오래 함께한'],
+    nouns: ['머플러', '니트 가디건', '가죽 카드지갑', '캔버스 에코백', '손목시계', '작은 파우치', '손거울', '핸드크림', '립밤', '접이식 우산', '안경 닦이', '산책용 운동화', '밝은 톤 상의', '벨트', '키링'],
+  },
+  {
+    adjs: ['잔잔한', '은은한', '기분 좋은', '편안한', '깔끔한', '아늑한', '맑은', '조용한', '익숙한', '새로운'],
+    nouns: ['무선 이어폰', '우드 캔들', '디퓨저', '플레이리스트', '소설책 한 권', '작은 화분', '머그컵', '텀블러', '쿠션', '무릎 담요', '오래된 사진 한 장', '창밖 풍경'],
+  },
 ]);
+
+// 150 + 120 + 150 + 120 = 540가지 행운의 아이템
+export const LUCKY_ITEMS = Object.freeze(
+  ITEM_GROUPS.flatMap(group =>
+    group.adjs.flatMap(adj => group.nouns.map(noun => `${adj} ${noun}`))
+  )
+);
 
 export const LUCKY_TIMES = Object.freeze([
   '오전 8시 ~ 10시', '오전 10시 ~ 12시', '오후 1시 ~ 3시',
@@ -467,9 +536,9 @@ export function buildDailyFortune({
   if (n2 === n1) n2 = (n1 % 45) + 1;
   const luckyNumbers = [n1, n2].sort((a, b) => a - b);
 
-  const luckyColor = pick(LUCKY_COLORS, baseSeed >>> 3);
+  const luckyColor = pick(LUCKY_COLORS, hashString(`${baseSeed}|color`));
   const luckyDirection = pick(LUCKY_DIRECTIONS, baseSeed >>> 5);
-  const luckyItem = pick(LUCKY_ITEMS, baseSeed >>> 7);
+  const luckyItem = pick(LUCKY_ITEMS, hashString(`${baseSeed}|item`));
   const luckyTime = pick(LUCKY_TIMES, baseSeed >>> 9);
 
   const matchStar = STAR_SIGNS[(STAR_SIGNS.indexOf(star) + 1 + (starSeed % 11)) % 12];
