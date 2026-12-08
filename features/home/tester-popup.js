@@ -290,6 +290,7 @@
             <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.pajang" target="_blank" rel="noopener">파장 참여</a>
             <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.park" target="_blank" rel="noopener">공원 참여</a>
             <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.star" target="_blank" rel="noopener">별보기 참여</a>
+            <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.lifetime" target="_blank" rel="noopener">수명시계 참여</a>
             <a class="app-link" href="https://play.google.com/apps/testing/kr.framenote.camera.studio" target="_blank" rel="noopener">포커스 참여</a>
           </div>
         </div>
