@@ -23,7 +23,7 @@ world=world.slice(0,boot)+`
  const fits=async(label)=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,label+' fits viewport');
  await page.evaluate(()=>document.documentElement.dataset.worldTheme='classic');await fits('desktop arcade');
  assert.equal(await page.locator('.sidenav').isVisible(),true);assert.equal(await page.locator('.bottomnav').isVisible(),false);
- const soloGames=['chacha_rush','solitaire','archery','sacheonseong','mines','saetbyeol','mole','runner','stacker','breakout','spot','screw'];
+ const soloGames=['chacha_rush','solitaire','archery','sacheonseong','mines','saetbyeol','ant','mole','runner','stacker','breakout','spot','screw'];
  assert.deepEqual(await page.locator('[data-arcade-games=solo] .gbtn').evaluateAll(buttons=>buttons.map(button=>({id:button.dataset.v,images:button.querySelectorAll('.ge img').length}))),soloGames.map(id=>({id,images:1})),'solo cards retain exactly their intended games and cover images');
  assert.equal(await page.locator('[data-arcade-games=multi] [data-v=onecard]').count(),1,'One Card belongs to the multiplayer catalog');
  assert.equal(await page.locator('[data-arcade-games] [data-v=onecard]').count(),1,'One Card is not duplicated in the solo catalog');

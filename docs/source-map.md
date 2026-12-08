@@ -33,6 +33,7 @@
 | 틀린그림찾기 | `games/spot-difference/` | `DB RPC` |
 | 땅따먹기 | `games/ttang/` | `game-action / DB RPC` |
 | 사진 땅따먹기 | `games/photo-ttang/` | `DB RPC` |
+| 개미 사냥 | `games/ant-hunter/` | 서버 기록 없이 이 기기에 저장(계정별 `localStorage`). 화면·시뮬레이션을 `src/world.mjs`·`src/balance.mjs`로 분리해 Node 시뮬레이션(`sim/run-season.mjs`, 100회)이 같은 규칙을 검증. 개미 5종·여왕개미, 12단계 무기, 조수 2명, 장애물, 시즌 1~4 확장 구조 |
 | 두더지 | `games/mole/` | `game-action` |
 | 달리기 | `games/runner/` | `game-action` |
 | 벽돌깨기 | `games/breakout/` | `game-action` |

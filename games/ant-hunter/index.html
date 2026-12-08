@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>개미 사냥 | 오쭈다 오락실</title>
+<meta name="description" content="도구를 들고 마당에 올라온 개미를 쫓는 오쭈다 오락실 게임. 개미 5종과 여왕개미, 12단계 무기, 조수와 함께 자동으로 공격해요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오쭈다 아지트">
+<meta property="og:title" content="개미 사냥 | 오쭈다 오락실">
+<meta property="og:description" content="바늘부터 청소기까지, 12단계 도구로 개미 떼를 쫓는 성장형 자동 공격 게임.">
+<meta property="og:image" content="https://ojjuda.kr/assets/design/games/ant.webp">
+<meta property="og:url" content="https://ojjuda.kr/games/ant-hunter/index.html">
+<link rel="canonical" href="https://ojjuda.kr/games/ant-hunter/index.html">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/games/ant-hunter/style.css?v=20261209-ant1">
+</head>
+<body>
+<div id="app" class="app">
+  <canvas id="arena" aria-label="개미 사냥 놀이터"></canvas>
+
+  <header class="hud" id="hud">
+    <div class="hud-main">
+      <span class="chip gold" id="hud-gold"><i>ZU</i><b>0</b></span>
+      <span class="chip timer" id="hud-timer">0:10</span>
+      <span class="chip kills" id="hud-kills"><b>0</b>마리</span>
+      <button class="icon-btn" id="btn-pause" type="button" aria-label="잠시 멈춤">Ⅱ</button>
+    </div>
+    <div class="boss-bar" id="boss-bar" hidden>
+      <span class="boss-name">여왕개미</span>
+      <span class="boss-track"><i id="boss-fill"></i></span>
+      <span class="boss-hp" id="boss-hp">0</span>
+    </div>
+  </header>
+
+  <div class="combo" id="combo" hidden><b>0</b><span>연속</span></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="weapon-chip" id="weapon-chip">
+    <img id="weapon-icon" alt="" width="30" height="30">
+    <span><b id="weapon-name">바늘</b><small id="weapon-dps">초당 3.3</small></span>
+  </div>
+
+  <section class="start" id="start">
+    <div class="start-art" id="start-art"></div>
+    <p class="eyebrow">오쭈다 오락실 · 시즌 1</p>
+    <h1>개미 사냥</h1>
+    <p class="lead">화면을 누르면 그 자리에 도구가 내려꽂혀요. 손을 떼지 않아도 계속 <b>자동으로</b> 공격합니다. 쫓아낸 개미의 값으로 도구와 조수를 키워 여왕개미까지 몰아내세요.</p>
+    <ul class="start-facts">
+      <li><span>사냥 시간</span><b id="fact-time">10초</b></li>
+      <li><span>동시 등장</span><b id="fact-concurrent">6마리</b></li>
+      <li><span>지금 도구</span><b id="fact-weapon">바늘</b></li>
+    </ul>
+    <button class="btn primary big" id="btn-start" type="button">사냥 시작</button>
+    <div class="start-sub">
+      <button class="btn ghost" id="btn-boss" type="button" hidden>여왕개미에게 도전</button>
+      <button class="btn ghost" id="btn-upgrade-first" type="button">강화</button>
+      <button class="btn ghost" id="btn-help" type="button">놀이 방법</button>
+    </div>
+    <p class="record" id="start-record"></p>
+  </section>
+
+  <section class="result" id="result" hidden>
+    <p class="eyebrow" id="result-eyebrow">사냥 결과</p>
+    <h2 id="result-title">사냥을 마쳤어요</h2>
+    <div class="result-grid">
+      <div><span>쫓아낸 개미</span><b id="result-kills">0</b></div>
+      <div><span>번 값</span><b id="result-gold">0 ZU</b></div>
+      <div><span>최고 연속</span><b id="result-combo">0</b></div>
+    </div>
+    <p class="result-note" id="result-note"></p>
+    <button class="btn primary big" id="btn-again" type="button">한 번 더</button>
+    <div class="start-sub">
+      <button class="btn ghost" id="btn-upgrade-again" type="button">강화하기</button>
+      <button class="btn ghost" id="btn-result-close" type="button">그만두기</button>
+    </div>
+  </section>
+
+  <nav class="dock" id="dock">
+    <button type="button" data-sheet="upgrade"><span>강화</span><small id="dock-upgrade">0 ZU</small></button>
+    <button type="button" data-sheet="codex"><span>도감</span><small id="dock-codex">0/5</small></button>
+    <button type="button" data-sheet="season"><span>시즌</span><small id="dock-season">시즌 1</small></button>
+    <button type="button" data-sheet="settings"><span>설정</span><small>소리·진동</small></button>
+  </nav>
+
+  <section class="sheet" id="sheet" hidden aria-modal="true" role="dialog">
+    <header class="sheet-head">
+      <h2 id="sheet-title">강화</h2>
+      <button class="icon-btn" id="sheet-close" type="button" aria-label="닫기">✕</button>
+    </header>
+    <div class="sheet-body" id="sheet-body"></div>
+  </section>
+</div>
+<script type="module" src="/games/ant-hunter/src/main.mjs?v=20261209-ant1"></script>
+</body>
+</html>

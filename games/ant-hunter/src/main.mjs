@@ -1,0 +1,862 @@
+/*
+ * 개미 사냥 — 화면과 입력. 시뮬레이션은 world.mjs, 그림은 art.mjs가 맡습니다.
+ */
+import {
+  WEAPONS, TRACKS, HUNT, SPECIES, QUEEN, SEASONS, ACHIEVEMENTS, OBSTACLES, STAGES,
+  QUEEN_UNLOCK, BOSS, attackOf, dpsOf, huntCost, trackCost, weaponCost, runSeconds,
+  concurrentTarget, stageIndexFor, queenHp, HELPER, newProfile,
+} from './balance.mjs';
+import { createWorld, update as stepWorld, finishRun, bestAim, rngFrom } from './world.mjs';
+import { loadArt, art, buildFloor, drawFloor, drawAnt, drawObstacle, drawWeapon, drawHelper, drawAim, drawCloud } from './art.mjs';
+import { createFx, updateFx, drawFx, drawBeams, onAttack, onHit, onKill, onObstacleBreak, onSwarm, onBossDown } from './fx.mjs';
+import { createAudio } from './audio.mjs';
+import { loadProfile, saveProfile } from './storage.mjs';
+
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const TOOL_SFX = ['needle', 'fork', 'fork', 'fork', 'spoon', 'slam', 'slam', 'stomp', 'spray', 'flame', 'laser', 'vacuum'];
+
+const el = {
+  canvas: $('arena'), hud: $('hud'), gold: $('hud-gold').querySelector('b'), timer: $('hud-timer'),
+  kills: $('hud-kills').querySelector('b'), combo: $('combo'), comboN: $('combo').querySelector('b'),
+  toast: $('toast'), bossBar: $('boss-bar'), bossFill: $('boss-fill'), bossHp: $('boss-hp'),
+  start: $('start'), result: $('result'), sheet: $('sheet'), sheetTitle: $('sheet-title'), sheetBody: $('sheet-body'),
+  weaponChip: $('weapon-chip'), weaponIcon: $('weapon-icon'), weaponName: $('weapon-name'), weaponDps: $('weapon-dps'),
+  dockUpgrade: $('dock-upgrade'), dockCodex: $('dock-codex'), dockSeason: $('dock-season'),
+  startArt: $('start-art'), factTime: $('fact-time'), factConcurrent: $('fact-concurrent'),
+  factWeapon: $('fact-weapon'), startRecord: $('start-record'), btnBoss: $('btn-boss'),
+  resultEyebrow: $('result-eyebrow'), resultTitle: $('result-title'), resultKills: $('result-kills'),
+  resultGold: $('result-gold'), resultCombo: $('result-combo'), resultNote: $('result-note'),
+};
+
+const audio = createAudio();
+const fx = createFx();
+
+const state = {
+  owner: 'guest', profile: loadProfile('guest'), embedded: window.parent !== window,
+  world: null, mode: 'hunt', running: false, paused: false, sheet: null,
+  aim: null, active: false, pointerDown: false, last: 0, clock: 0, dpr: 1,
+  anims: [], toastTimer: null, comboPop: 0, startedAt: 0, seenAchievements: new Set(),
+  width: 390, height: 700, ready: false, guestUsed: false,
+};
+
+/* ------------------------------------------------------------------ setup -- */
+
+function post(message) {
+  if (!state.embedded) return;
+  window.parent.postMessage({ source: 'ojjuda-ant-hunter', ...message }, location.origin);
+}
+
+function resize() {
+  const rect = el.canvas.getBoundingClientRect();
+  state.width = Math.max(240, Math.round(rect.width));
+  state.height = Math.max(280, Math.round(rect.height));
+  state.dpr = Math.min(2, window.devicePixelRatio || 1);
+  el.canvas.width = Math.round(state.width * state.dpr);
+  el.canvas.height = Math.round(state.height * state.dpr);
+  buildFloor(state.width, state.height);
+  if (state.world) {
+    state.world.arena.width = state.width;
+    state.world.arena.height = state.height;
+    for (const ant of state.world.ants) {
+      ant.x = clamp(ant.x, 8, state.width - 8);
+      ant.y = clamp(ant.y, 8, state.height - 8);
+    }
+  }
+}
+
+function applySettings() {
+  audio.apply(state.profile.settings);
+}
+
+function toast(text, ms = 1600) {
+  el.toast.textContent = text;
+  el.toast.classList.add('show');
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => el.toast.classList.remove('show'), ms);
+}
+
+/* -------------------------------------------------------------- profile -- */
+
+function persist() {
+  saveProfile(state.profile);
+}
+
+function attackFor(tier, tracks, huntLevel, cdFactor = 1) {
+  return attackOf(tier, {
+    powerLev: tracks.power, speedLev: tracks.speed, rangeLev: tracks.range, huntLevel, cdFactor,
+  });
+}
+
+function refreshDock() {
+  const p = state.profile;
+  el.dockUpgrade.textContent = fmt(p.gold) + ' ZU';
+  el.dockUpgrade.parentElement.classList.toggle('alert', canBuyAnything());
+  const known = Object.keys(p.codex).length;
+  el.dockCodex.textContent = `${Math.min(known, SPECIES.length)}/${SPECIES.length}`;
+  el.dockSeason.textContent = p.seasons.ants.cleared ? '시즌 1 완료' : '시즌 1';
+}
+
+function canBuyAnything() {
+  const p = state.profile;
+  if (p.huntLevel < HUNT.max && p.gold >= huntCost(p.huntLevel + 1)) return true;
+  if (p.weaponTier < WEAPONS.length && p.gold >= weaponCost(p.weaponTier + 1)) return true;
+  for (const k of ['power', 'speed', 'range']) if (p.tracks[k] < TRACKS[k].max && p.gold >= trackCost(k, p.tracks[k] + 1)) return true;
+  for (let i = p.helpers.length; i < 2; i += 1) if (p.gold >= HELPER.hireCost[i]) return true;
+  return false;
+}
+
+function refreshStart() {
+  const p = state.profile;
+  if (!state.running) {
+    el.hud.dataset.idle = 'true';
+    el.weaponChip.hidden = true;
+  }
+  const atk = attackFor(p.weaponTier, p.tracks, p.huntLevel);
+  el.factTime.textContent = `${runSeconds(p.huntLevel)}초`;
+  el.factConcurrent.textContent = `${concurrentTarget(p.huntLevel, stageIndexFor(p.killsSeason))}마리`;
+  el.factWeapon.textContent = WEAPONS[p.weaponTier - 1].name;
+  el.startArt.style.backgroundImage = "url('/assets/design/games/ant.webp?v=20261209-ant1')";
+  const best = p.bestRun;
+  el.startRecord.textContent = best.kills
+    ? `가장 잘한 사냥 ${fmt(best.kills)}마리 · ${fmt(best.gold)} ZU · 최고 연속 ${fmt(best.combo)} · 시즌 누적 ${fmt(p.killsSeason)}마리`
+    : '첫 사냥을 시작해 보세요. 도구는 자동으로 계속 공격합니다.';
+  el.btnBoss.hidden = p.killsSeason < QUEEN_UNLOCK;
+  el.btnBoss.textContent = `여왕개미 도전 · ${fmt(queenHp(p.huntLevel))} 체력`;
+  el.weaponIcon.src = `/games/ant-hunter/art/w${String(p.weaponTier).padStart(2, '0')}-${WEAPONS[p.weaponTier - 1].id}.png?v=20261209-ant1`;
+  el.weaponName.textContent = WEAPONS[p.weaponTier - 1].name;
+  el.weaponDps.textContent = `초당 ${dpsOf(atk, atk.mode === 'multi' ? atk.picks : 1).toFixed(1)}`;
+  refreshDock();
+}
+
+/* --------------------------------------------------------------- the run -- */
+
+function ensureIdleWorld() {
+  if (state.running) return;
+  if (!state.idleWorld) {
+    state.idleWorld = createWorld({ profile: { ...state.profile, huntLevel: 6 }, arena: { width: state.width, height: state.height }, seed: 77, mode: 'hunt' });
+    state.idleWorld.limit = 1e9;
+    state.idleWorld.silent = true;
+  }
+}
+
+function startRun(mode = 'hunt') {
+  if (state.running) return;
+  state.mode = mode;
+  const p = state.profile;
+  state.world = createWorld({ profile: { ...p, season: 'ants' }, arena: { width: state.width, height: state.height },
+    seed: (Date.now() % 2147483647) ^ (p.kills + 1), mode });
+  state.world.silent = false;
+  state.aim = null;
+  state.active = false;
+  state.anims = [];
+  fx.parts.length = 0; fx.texts.length = 0; fx.rings.length = 0; fx.beams.length = 0;
+  state.running = true;
+  state.paused = false;
+  state.startedAt = state.clock;
+  el.start.hidden = true;
+  el.result.hidden = true;
+  closeSheet(true);
+  el.hud.dataset.idle = 'false';
+  el.weaponChip.hidden = false;
+  el.bossBar.hidden = mode !== 'boss';
+  audio.startBgm(mode === 'boss' ? 'boss' : 'hunt');
+  if (mode === 'boss') audio.play('boss');
+  refreshHud(true);
+}
+
+function endRun() {
+  const world = state.world;
+  if (!world) return;
+  const result = finishRun(world);
+  const p = state.profile;
+  state.running = false;
+  audio.stopBgm();
+  p.gold += result.gold;
+  p.kills += result.kills;
+  p.killsSeason += result.kills;
+  p.seasons.ants.kills += result.kills;
+  p.codex = p.codex || {};
+  for (const ant of world.ants) {
+    if (ant.boss || ant.state !== 'dying') continue;
+    const key = SPECIES[ant.sp]?.id;
+    if (key) p.codex[key] = (p.codex[key] || 0) + 1;
+  }
+  if (result.mode === 'boss' && result.outcome === 'clear') {
+    p.bossWins += 1;
+    p.codex.queen = (p.codex.queen || 0) + 1;
+    p.seasons.ants.cleared = true;
+    p.seasons.ants.bestBoss = Math.round(result.time);
+    audio.play('win');
+  } else if (result.mode === 'boss') {
+    audio.play('lose');
+    const prev = p.seasons.ants.bestBoss;
+    if (prev === null) p.seasons.ants.bestBoss = null;
+  }
+  forceUnlockSeen();
+  const golden = world.ants.filter(a => a.golden && a.state === 'dying').length;
+  p.goldenKills += golden;
+  p.bestCombo = Math.max(p.bestCombo, result.combo);
+  if (result.kills > p.bestRun.kills) p.bestRun = { kills: result.kills, gold: result.gold, combo: result.combo };
+  else if (result.gold > p.bestRun.gold) p.bestRun.gold = result.gold;
+  checkAchievements();
+  persist();
+  showResult(result);
+  refreshStart();
+  if (!state.embedded && !p.owner) post({ type: 'ojjuda-game-finished', demo: false });
+}
+
+function forceUnlockSeen() {
+  const p = state.profile;
+  if (p.killsSeason >= 150) p.codex.ant2 = p.codex.ant2 || 0;
+  if (p.killsSeason >= 1500) p.codex.ant3 = p.codex.ant3 || 0;
+  if (p.killsSeason >= 9000) p.codex.ant4 = p.codex.ant4 || 0;
+  if (p.killsSeason >= 32000) p.codex.ant5 = p.codex.ant5 || 0;
+}
+
+function checkAchievements() {
+  const p = state.profile;
+  const total = p.kills;
+  const unlock = id => {
+    if (p.achievements[id]) return;
+    p.achievements[id] = true;
+    const a = ACHIEVEMENTS.find(x => x.id === id);
+    if (a) toast(`업적 · ${a.name}`, 2000);
+    audio.play('combo');
+  };
+  if (total >= 1) unlock('first');
+  if (total >= 100) unlock('kills100');
+  if (total >= 1000) unlock('kills1000');
+  if (total >= 10000) unlock('kills10000');
+  if (p.bestCombo >= 50) unlock('combo50');
+  if (p.goldenKills >= 1) unlock('golden');
+  if (p.goldenKills >= 10) unlock('golden10');
+  if (p.helpers.length >= 2) unlock('helper2');
+  if (p.weaponTier >= 12) unlock('weapon12');
+  if (p.bossWins >= 1) unlock('queen');
+  if (p.seasons.ants.cleared) unlock('season1');
+}
+
+function showResult(result) {
+  const clear = result.mode === 'boss' && result.outcome === 'clear';
+  const fail = result.mode === 'boss' && result.outcome !== 'clear';
+  el.resultEyebrow.textContent = result.mode === 'boss' ? '여왕개미 도전' : '사냥 결과';
+  el.resultTitle.textContent = clear ? '여왕개미를 몰아냈어요!' : fail ? '여왕개미가 버텼어요' : '사냥을 마쳤어요';
+  el.resultKills.textContent = fmt(result.kills);
+  el.resultGold.textContent = `${fmt(result.gold)} ZU`;
+  el.resultCombo.textContent = fmt(result.combo);
+  const p = state.profile;
+  if (clear) {
+    el.resultNote.textContent = `시즌 1을 정리했습니다. 이번 도전 ${Math.round(result.time)}초 · 누적 ${fmt(p.bossWins)}번 퇴치.`;
+  } else if (fail) {
+    el.resultNote.textContent = `남은 체력 ${fmt(result.queenLeft)}. 무기와 공격력을 더 키워 다시 도전해 보세요.`;
+  } else if (p.killsSeason >= QUEEN_UNLOCK) {
+    el.resultNote.textContent = '여왕개미가 나타났어요. 시작 화면에서 도전해 보세요.';
+  } else {
+    const next = SPECIES[Math.min(4, stageIndexFor(p.killsSeason))];
+    el.resultNote.textContent = `시즌 누적 ${fmt(p.killsSeason)}마리. ${next ? next.name + '까지 조금 더!' : ''}`;
+  }
+  el.result.hidden = false;
+  el.hud.dataset.idle = 'true';
+  el.weaponChip.hidden = true;
+}
+
+/* ---------------------------------------------------------------- events -- */
+
+function drainEvents() {
+  const world = state.world;
+  if (!world) return;
+  let comboKills = 0;
+  for (const ev of world.events) {
+    switch (ev.t) {
+      case 'attack': spawnAnim(ev); break;
+      case 'hit':
+        onHit(fx, ev, ev.tier || world.player.attack.tier);
+        break;
+      case 'kill':
+        onKill(fx, ev);
+        comboKills += 1;
+        if (ev.golden) { audio.play('gold'); audio.buzz(18); toast('황금개미! 값이 열두 배예요', 1500); }
+        else audio.play('kill');
+        break;
+      case 'obstacle-break': onObstacleBreak(fx, ev); audio.play('slam'); break;
+      case 'swarm':
+        onSwarm(fx, state.width, state.height);
+        toast('대규모 습격! 개미 떼가 몰려옵니다', 2200);
+        audio.play('boss');
+        audio.buzz([12, 40, 12]);
+        break;
+      case 'escort': break;
+      case 'queen-charge':
+        toast('여왕개미가 몸을 웅크려요', 1200);
+        break;
+      case 'boss-down':
+        onBossDown(fx);
+        audio.buzz([30, 60, 30]);
+        break;
+      case 'hole-spawn': break;
+      default: break;
+    }
+  }
+  world.events.length = 0;
+  if (comboKills) state.comboPop += comboKills;
+}
+
+function spawnAnim(ev) {
+  const atk = ev.attacker === 'helper'
+    ? attackOf(ev.tier, { powerLev: 0, speedLev: 0, rangeLev: 0, huntLevel: 1 })
+    : state.world.player.attack;
+  if (ev.attacker === 'helper' && state.world.helpers.length) {
+    const helper = state.world.helpers.find(h => h.attack.tier === ev.tier) || state.world.helpers[0];
+    if (helper) state.anims.push({ id: WEAPONS[ev.tier - 1].id, x: ev.x, y: ev.y, dir: ev.dir,
+      age: 0, dur: 0.2, scaleHint: 200, helper: true });
+  } else {
+    state.anims.push({ id: WEAPONS[ev.tier - 1].id, x: ev.x, y: ev.y, dir: ev.dir,
+      age: 0, dur: 0.26, scaleHint: 260 });
+  }
+  onAttack(fx, { ...ev, radius: atk.radius });
+  if (ev.mode === 'beam') {
+    const tier = WEAPONS[ev.tier - 1];
+    fx.beams.push({
+      kind: tier.beam, x: ev.x, y: ev.y, dir: ev.dir, len: atk.radius, width: (tier.halfWidth || 12) * 1.4,
+      arc: tier.arc || 1, radius: atk.radius, life: 0.13, maxLife: 0.13,
+    });
+    if (ev.attacker === 'player') audio.play(TOOL_SFX[ev.tier - 1]);
+  } else if (ev.attacker === 'player') {
+    audio.play(TOOL_SFX[ev.tier - 1]);
+    if (ev.tier >= 6) audio.buzz(6);
+  }
+  if (state.anims.length > 40) state.anims.splice(0, state.anims.length - 40);
+}
+
+/* --------------------------------------------------------------- render -- */
+
+function render() {
+  const ctx = el.canvas.getContext('2d');
+  const w = state.width, h = state.height;
+  ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  if (fx.shake > 0) {
+    const s = fx.shake;
+    ctx.translate((Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
+  }
+  drawFloor(ctx, w, h);
+  const world = state.running ? state.world : state.idleWorld;
+  if (world) {
+    for (const cloud of world.clouds) drawCloud(ctx, cloud);
+    drawBeams(ctx, { clouds: [] }, fx);
+    const list = world.ants;
+    for (const ant of list) if (!ant.hidden) drawAnt(ctx, ant, state.clock);
+    for (const ob of world.obstacles) if (ob.born < ob.warn) drawObstacle(ctx, ob, state.clock);
+    for (const ant of list) if (ant.hidden) drawAnt(ctx, ant, state.clock);
+    for (const ob of world.obstacles) if (ob.born >= ob.warn) drawObstacle(ctx, ob, state.clock);
+    for (const [i, helper] of world.helpers.entries()) drawHelper(ctx, helper, state.clock, i);
+    if (state.aim && state.running) drawAim(ctx, state.aim, world.player.attack.radius, state.clock);
+    for (const anim of state.anims) drawWeapon(ctx, anim, state.clock);
+  }
+  drawFx(ctx, fx, true);
+  ctx.restore();
+  if (fx.flash > 0) {
+    ctx.fillStyle = `rgba(255,196,120,${Math.min(0.32, fx.flash * 0.3)})`;
+    ctx.fillRect(0, 0, w, h);
+  }
+}
+
+function refreshHud(force = false) {
+  const world = state.world;
+  if (!world) return;
+  el.gold.textContent = fmt(state.profile.gold + world.goldRun);
+  const left = Math.max(0, world.limit - world.time);
+  const m = Math.floor(left / 60), s = Math.floor(left % 60);
+  el.timer.textContent = `${m}:${String(s).padStart(2, '0')}`;
+  el.timer.classList.toggle('warn', left <= 5.5 && world.mode === 'hunt');
+  el.kills.textContent = fmt(world.killsRun);
+  if (world.mode === 'boss') {
+    const queen = world.ants.find(a => a.boss);
+    const pct = queen ? Math.max(0, queen.hp / queen.maxHp) : 0;
+    el.bossFill.style.width = `${pct * 100}%`;
+    el.bossHp.textContent = queen ? fmt(queen.hp) : '0';
+  }
+  const combo = world.combo;
+  if (combo >= 3) {
+    el.combo.hidden = false;
+    el.comboN.textContent = combo;
+    if (state.comboPop > 0) {
+      el.combo.classList.remove('pop');
+      void el.combo.offsetWidth;
+      el.combo.classList.add('pop');
+      state.comboPop = 0;
+    }
+  } else {
+    el.combo.hidden = true;
+  }
+}
+
+/* ----------------------------------------------------------------- loop -- */
+
+function frame(now) {
+  const dt = state.last ? Math.min(0.05, (now - state.last) / 1000) : 0.016;
+  state.last = now;
+  state.clock += dt;
+  const workStart = performance.now();
+  let world = state.world;
+  if (!state.running) {
+    ensureIdleWorld();
+    world = state.idleWorld;
+    world.arena.width = state.width;
+    world.arena.height = state.height;
+    stepWorld(world, dt, { aim: null, active: false });
+    if (world.ants.length > 26) world.ants.splice(0, world.ants.length - 26);
+  }
+  if (state.running && !state.paused && world) {
+    stepWorld(world, dt, { aim: state.aim, active: state.active && !!state.aim });
+    drainEvents();
+    if (world.ended) endRun();
+  }
+  for (const anim of state.anims) anim.age += dt;
+  state.anims = state.anims.filter(a => a.age < (a.dur || 0.3) * 1.6);
+  updateFx(fx, dt);
+  render();
+  state.frameMs = (state.frameMs || 0) * 0.9 + (performance.now() - workStart) * 0.1;
+  state.hudClock = (state.hudClock || 0) + dt;
+  if (world && state.running && state.hudClock > 0.1) { state.hudClock = 0; refreshHud(); }
+  requestAnimationFrame(frame);
+}
+
+/* ---------------------------------------------------------------- input -- */
+
+function pointerPos(event) {
+  const rect = el.canvas.getBoundingClientRect();
+  return { x: (event.clientX - rect.left) * (state.width / rect.width),
+    y: (event.clientY - rect.top) * (state.height / rect.height) };
+}
+
+function bindInput() {
+  const canvas = el.canvas;
+  canvas.addEventListener('pointerdown', event => {
+    if (!state.running || state.paused) return;
+    event.preventDefault();
+    canvas.setPointerCapture?.(event.pointerId);
+    state.pointerDown = true;
+    state.aim = pointerPos(event);
+    state.active = true;
+    audio.resume();
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (!state.pointerDown || !state.running) return;
+    event.preventDefault();
+    state.aim = pointerPos(event);
+  });
+  const release = event => {
+    if (!state.pointerDown) return;
+    state.pointerDown = false;
+    if (state.running) state.aim = pointerPos(event);
+  };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+/* ---------------------------------------------------------------- sheets -- */
+
+function openSheet(name) {
+  state.sheet = name;
+  el.sheet.hidden = false;
+  if (state.running) state.paused = true;
+  el.sheetTitle.textContent = { upgrade: '강화', codex: '도감과 업적', season: '시즌', settings: '설정', help: '놀이 방법', pause: '잠시 멈춤' }[name] || '도감';
+  renderSheet();
+  el.sheetBody.scrollTop = 0;
+  audio.play('ui');
+}
+
+function closeSheet(silent = false) {
+  if (!state.sheet) return;
+  state.sheet = null;
+  el.sheet.hidden = true;
+  if (state.running) state.paused = false;
+  if (!silent) audio.play('ui');
+}
+
+function renderSheet() {
+  const p = state.profile;
+  const name = state.sheet;
+  if (name === 'upgrade') {
+    const atk = attackFor(p.weaponTier, p.tracks, p.huntLevel);
+    const helperAtk = i => p.helpers[i] ? attackFor(p.helpers[i].tier, p.helpers[i], p.huntLevel, HELPER.cdFactor[i]) : null;
+    const rows = [];
+    rows.push(`<p class="sheet-note">지금 <b>${fmt(p.gold)} ZU</b>가 있어요. 강화는 사냥 중에도 바로 적용됩니다.</p>`);
+
+    rows.push('<section class="sheet-section"><h3>사냥 레벨</h3>');
+    rows.push(row({
+      thumb: '', title: `사냥 레벨 ${p.huntLevel}`, sub: `사냥 시간 ${runSeconds(p.huntLevel)}초 · 동시 ${concurrentTarget(p.huntLevel, stageIndexFor(p.killsSeason))}마리 · 공속 +${((p.huntLevel - 1) * 1.5).toFixed(1)}%`,
+      action: buyButton(p.huntLevel < HUNT.max ? huntCost(p.huntLevel + 1) : null, p.gold, p.huntLevel < HUNT.max, 'upgrade:hunt'),
+      progress: p.huntLevel / HUNT.max,
+    }));
+    rows.push('</section>');
+
+    rows.push('<section class="sheet-section"><h3>무기</h3>');
+    const cur = WEAPONS[p.weaponTier - 1];
+    rows.push(row({
+      thumb: weaponSrc(p.weaponTier), title: `${cur.name} · ${p.weaponTier}단계`,
+      sub: `${cur.tip} · 초당 ${dpsOf(atk, atk.mode === 'multi' ? atk.picks : 1).toFixed(1)}`,
+      action: p.weaponTier < WEAPONS.length ? buyButton(weaponCost(p.weaponTier + 1), p.gold, true, 'upgrade:weapon') : '<span class="buy max">최고 단계</span>',
+      progress: p.weaponTier / WEAPONS.length,
+    }));
+    if (p.weaponTier < WEAPONS.length) {
+      const next = WEAPONS[p.weaponTier];
+      rows.push(row({ thumb: weaponSrc(p.weaponTier + 1), title: `다음 · ${next.name}`, sub: next.tip, action: '', progress: 0, muted: true }));
+    }
+    rows.push('</section>');
+
+    rows.push('<section class="sheet-section"><h3>강화</h3>');
+    for (const key of ['power', 'speed', 'range']) {
+      const t = TRACKS[key];
+      const lv = p.tracks[key];
+      const value = key === 'power' ? `+${(lv * t.step * 100).toFixed(0)}% 피해`
+        : key === 'speed' ? `+${(lv * t.step * 100).toFixed(0)}% 공격 속도` : `+${(lv * t.step * 100).toFixed(0)}% 범위`;
+      rows.push(row({
+        thumb: '', title: `${t.name} ${lv}`, sub: value,
+        action: lv < t.max ? buyButton(trackCost(key, lv + 1), p.gold, true, `upgrade:track:${key}`) : '<span class="buy max">최대</span>',
+        progress: lv / t.max,
+      }));
+    }
+    rows.push('</section>');
+
+    rows.push('<section class="sheet-section"><h3>조수</h3>');
+    for (let i = p.helpers.length; i < 2; i += 1) {
+      rows.push(row({
+        thumb: `/games/ant-hunter/art/helper${i + 1}.png?v=20261209-ant1`,
+        title: `${i + 1}번 조수 고용`,
+        sub: i === 0 ? '플레이어 처음 공격 속도의 절반으로 바늘부터 시작해요.' : '두 번째 조수는 조금 더 빠르게 시작해요.',
+        action: buyButton(HELPER.hireCost[i], p.gold, true, `upgrade:helper:${i}`), progress: 0,
+      }));
+    }
+    p.helpers.forEach((helper, i) => {
+      const hAtk = helperAtk(i);
+      rows.push(row({
+        thumb: weaponSrc(helper.tier), title: `${i + 1}번 조수 · ${WEAPONS[helper.tier - 1].name}`,
+        sub: `초당 ${dpsOf(hAtk, hAtk.mode === 'multi' ? hAtk.picks : 1).toFixed(1)} · 공격력 ${helper.power} · 공속 ${helper.speed} · 범위 ${helper.range}`,
+        action: helper.tier < WEAPONS.length ? buyButton(Math.round(weaponCost(helper.tier + 1) * HELPER.weaponFactor), p.gold, true, `upgrade:helperWeapon:${i}`) : '<span class="buy max">최고</span>',
+        progress: helper.tier / WEAPONS.length,
+      }));
+      for (const key of ['power', 'speed', 'range']) {
+        const cost = Math.round(trackCost(key, helper[key] + 1) * HELPER.costFactor);
+        rows.push(row({
+          thumb: '', title: `${i + 1}번 조수 · ${TRACKS[key].name} ${helper[key]}`,
+          sub: `다음 강화 ${fmt(cost)} ZU`,
+          action: helper[key] < TRACKS[key].max ? buyButton(cost, p.gold, true, `upgrade:helperTrack:${i}:${key}`) : '<span class="buy max">최대</span>',
+          progress: helper[key] / TRACKS[key].max, compact: true,
+        }));
+      }
+    });
+    rows.push('</section>');
+    el.sheetBody.innerHTML = rows.join('');
+    bindBuy();
+    return;
+  }
+
+  if (name === 'codex') {
+    const html = [];
+    html.push('<p class="sheet-note">쫓아낸 개미의 기록입니다. 처음 만난 개미는 도감에 남아요.</p>');
+    html.push('<section class="sheet-section"><h3>개미 5종</h3><div class="dex-grid">');
+    const unlockedIndex = stageIndexFor(p.killsSeason);
+    SPECIES.forEach((spec, i) => {
+      const seen = i <= unlockedIndex || p.codex[spec.id];
+      const count = p.codex[spec.id] || 0;
+      html.push(`<div class="dex ${seen ? '' : 'unknown'}">
+        <img src="/games/ant-hunter/art/ant${i + 1}.png?v=20261209-ant1" alt="">
+        <div class="dex-wrap">
+          <b>${seen ? spec.name : '아직 모르는 개미'}</b>
+          <small>${seen ? spec.note : '시즌 누적 마리가 쌓이면 모습을 드러내요.'}</small>
+          ${seen ? `<div class="stat-line"><span>체력 ${spec.hp}</span><span>${spec.gold} ZU</span></div>` : ''}
+          <div class="count">${count ? fmt(count) + '마리' : ''}</div>
+        </div></div>`);
+    });
+    const queenSeen = p.codex.queen || p.killsSeason >= QUEEN_UNLOCK;
+    html.push(`<div class="dex ${queenSeen ? '' : 'unknown'}">
+      <img src="/games/ant-hunter/art/queen.png?v=20261209-ant1" alt="">
+      <div class="dex-wrap"><b>${queenSeen ? QUEEN.name : '아직 모르는 보스'}</b>
+      <small>${queenSeen ? QUEEN.note : '시즌 누적 15만 마리를 넘기면 나타나요.'}</small>
+      ${queenSeen ? `<div class="stat-line"><span>보스</span><span>${QUEEN.gold} ZU</span></div>` : ''}
+      <div class="count">${p.bossWins ? p.bossWins + '번 퇴치' : ''}</div></div></div>`);
+    html.push('</div></section>');
+    html.push('<section class="sheet-section"><h3>도구 12단계</h3><div class="weapon-list">');
+    WEAPONS.forEach((w, i) => {
+      const owned = i + 1 <= p.weaponTier;
+      html.push(`<div class="weapon-item ${owned ? 'owned' : 'locked'} ${i + 1 === p.weaponTier ? 'current' : ''}">
+        <img src="${weaponSrc(i + 1)}" alt=""><div><b>${i + 1}. ${w.name}</b><small>${w.tip}</small></div></div>`);
+    });
+    html.push('</div></section>');
+    html.push('<section class="sheet-section"><h3>업적</h3>');
+    ACHIEVEMENTS.forEach(a => {
+      const done = !!p.achievements[a.id];
+      html.push(`<div class="ach ${done ? 'done' : ''}"><span class="mark">${done ? '✓' : '·'}</span>
+        <div><b>${a.name}</b><small>${a.desc}</small></div></div>`);
+    });
+    html.push('</section>');
+    el.sheetBody.innerHTML = html.join('');
+    return;
+  }
+
+  if (name === 'season') {
+    const html = [];
+    html.push('<p class="sheet-note">시즌마다 다른 벌레가 나옵니다. 기록은 시즌별로 남고, 새 시즌이 열려도 지난 기록은 사라지지 않아요.</p>');
+    SEASONS.forEach(s => {
+      const now = s.id === 'ants';
+      const rec = p.seasons.ants;
+      html.push(`<div class="season-card ${now ? 'now' : 'locked'}">
+        <h4>${s.name}</h4><p>${s.intro}</p>
+        <div class="meta"><span>${s.species}</span><span>보스 ${s.boss}</span>${now ? `<span>누적 ${fmt(rec.kills)}마리</span>` : '<span>준비 중</span>'}</div>
+        ${now ? `<div class="meta"><span>${rec.cleared ? '완료' : '진행 중'}</span><span>여왕 퇴치 ${p.bossWins}회</span>${rec.bestBoss ? `<span>최단 ${rec.bestBoss}초</span>` : ''}</div>` : ''}
+      </div>`);
+    });
+    html.push('<section class="sheet-section"><h3>시즌 1 성장 단계</h3>');
+    STAGES.forEach((stage, i) => {
+      const reached = p.killsSeason >= stage.at;
+      const names = stage.weights.map((w, idx) => SPECIES[idx].name).join(' · ');
+      html.push(`<div class="row ${reached ? '' : 'locked'}"><div class="body"><b>${i + 1}단계 · ${names}</b>
+        <small>누적 ${fmt(stage.at)}마리부터 · 동시 ${concurrentTarget(p.huntLevel, i)}마리</small></div>
+        <span class="lvl">${reached ? '도달' : fmt(stage.at) + '마리'}</span></div>`);
+    });
+    html.push(`<div class="row ${p.killsSeason >= QUEEN_UNLOCK ? '' : 'locked'}"><div class="body"><b>여왕개미</b>
+      <small>누적 ${fmt(QUEEN_UNLOCK)}마리부터 도전할 수 있어요 · 체력 ${fmt(queenHp(p.huntLevel))}</small></div>
+      <span class="lvl">${p.killsSeason >= QUEEN_UNLOCK ? '도전 가능' : fmt(QUEEN_UNLOCK) + '마리'}</span></div>`);
+    html.push('</section>');
+    el.sheetBody.innerHTML = html.join('');
+    return;
+  }
+
+  if (name === 'settings') {
+    const s = p.settings;
+    el.sheetBody.innerHTML = `
+      <p class="sheet-note">소리와 진동은 이 기기에만 저장됩니다.</p>
+      ${switchRow('bgm', '배경 음악', '사냥할 때 잔잔한 음악이 흐릅니다.', s.bgm)}
+      ${switchRow('sfx', '효과음', '도구 소리와 개미를 쫓는 소리입니다.', s.sfx)}
+      ${switchRow('haptics', '진동', '큰 도구를 쓸 때 짧게 울립니다.', s.haptics)}
+      <button class="danger" id="reset-save" type="button">기록 지우고 처음부터</button>
+      <p class="sheet-note" style="margin-top:12px">개미 사냥 · 시즌 1 · 저장 위치: 이 기기 (로그인 계정별)</p>`;
+    el.sheetBody.querySelectorAll('.switch').forEach(node => {
+      node.addEventListener('click', () => {
+        const key = node.dataset.key;
+        p.settings[key] = !p.settings[key];
+        node.setAttribute('aria-checked', String(p.settings[key]));
+        applySettings();
+        persist();
+        audio.play('ui');
+      });
+    });
+    $('reset-save').addEventListener('click', () => {
+      if (!confirm('저장한 골드·강화·도감 기록을 모두 지우고 처음부터 시작할까요?')) return;
+      state.profile = newProfile(state.owner);
+      applySettings();
+      persist();
+      el.sheetBody.innerHTML = '<p class="sheet-note">기록을 지웠어요. 처음부터 다시 시작합니다.</p>';
+      refreshStart();
+      setTimeout(() => closeSheet(true), 900);
+    });
+    return;
+  }
+
+  if (name === 'help') {
+    el.sheetBody.innerHTML = `
+      <p class="sheet-note">개미 사냥은 손을 계속 대고 있지 않아도 됩니다.</p>
+      <div class="sheet-section"><h3>공격</h3>
+        <div class="row"><div class="body"><b>누르면 그 자리를 계속 공격</b>
+        <small>화면을 한 번 누르면 그 자리에 도구가 계속 내려꽂혀요. 다른 곳을 누르면 공격 위치가 옮겨갑니다. 누른 채로 끌면 위치를 따라와요.</small></div></div>
+      </div>
+      <div class="sheet-section"><h3>성장</h3>
+        <div class="row"><div class="body"><b>사냥 레벨</b><small>사냥 시간과 동시에 나오는 개미 수, 공격 속도가 함께 늘어요.</small></div></div>
+        <div class="row"><div class="body"><b>무기 12단계</b><small>바늘 → 포크 → 수저 → 주걱 → 파리채 → 운동화 → 스프레이 → 화염방사기 → 레이저 → 청소기.</small></div></div>
+        <div class="row"><div class="body"><b>조수</b><small>두 명까지 고용해요. 조수는 스스로 몰린 곳을 찾아 공격합니다.</small></div></div>
+      </div>
+      <div class="sheet-section"><h3>장애물</h3>
+        <div class="row"><div class="body"><b>숨는 개미</b><small>돌·나뭇잎·상자 아래에 숨은 개미는 맞지 않아요. 장애물을 때려 치우면 다시 드러납니다. 음식물에는 개미가 모이고, 구멍은 계속 개미를 내보냅니다.</small></div></div>
+      </div>
+      <div class="sheet-section"><h3>여왕개미</h3>
+        <div class="row"><div class="body"><b>시즌 보스</b><small>시즌 누적 15만 마리를 넘기면 도전할 수 있어요. 100초 안에 여왕을 쓰러뜨리면 시즌 1 완료입니다.</small></div></div>
+      </div>`;
+    return;
+  }
+
+  if (name === 'pause') {
+    el.sheetBody.innerHTML = `
+      <p class="sheet-note">사냥을 잠시 멈췄어요.</p>
+      <button class="btn primary big" id="pause-resume" type="button">계속하기</button>
+      <div class="start-sub"><button class="btn ghost" id="pause-upgrade" type="button">강화</button>
+      <button class="btn ghost" id="pause-quit" type="button">사냥 그만두기</button></div>`;
+    $('pause-resume').addEventListener('click', () => closeSheet());
+    $('pause-upgrade').addEventListener('click', () => openSheet('upgrade'));
+    $('pause-quit').addEventListener('click', () => {
+      closeSheet(true);
+      if (state.world) { state.world.ended = true; state.world.outcome = 'quit'; endRun(); }
+    });
+  }
+}
+
+function weaponSrc(tier) {
+  const w = WEAPONS[tier - 1];
+  return `/games/ant-hunter/art/w${String(tier).padStart(2, '0')}-${w.id}.png?v=20261209-ant1`;
+}
+
+function row({ thumb, title, sub, action, progress = 0, muted = false, compact = false }) {
+  return `<div class="row ${muted ? 'locked' : ''}" style="${compact ? 'padding:7px 10px' : ''}">
+    ${thumb ? `<span class="thumb"><img src="${thumb}" alt=""></span>` : ''}
+    <div class="body"><b>${title}</b><small>${sub}</small>
+      ${progress ? `<div class="track"><i style="width:${Math.min(100, progress * 100)}%"></i></div>` : ''}
+    </div>${action || ''}</div>`;
+}
+
+function buyButton(cost, gold, enabled, action) {
+  if (cost === null) return '<span class="buy max">최대</span>';
+  const can = enabled && gold >= cost;
+  return `<button class="buy" data-buy="${action}" ${can ? '' : 'disabled'}>${fmt(cost)} ZU</button>`;
+}
+
+function switchRow(key, title, sub, on) {
+  return `<div class="switch-row"><div><b>${title}</b><small>${sub}</small></div>
+    <button class="switch" type="button" role="switch" data-key="${key}" aria-checked="${on}" aria-label="${title}"><i></i></button></div>`;
+}
+
+function bindBuy() {
+  el.sheetBody.querySelectorAll('[data-buy]').forEach(button => {
+    button.addEventListener('click', () => {
+      buy(button.dataset.buy);
+    });
+  });
+}
+
+function buy(action) {
+  const p = state.profile;
+  const [, kind, a, b] = action.split(':');
+  let cost = 0, done = false;
+  if (kind === 'hunt' && p.huntLevel < HUNT.max) {
+    cost = huntCost(p.huntLevel + 1);
+    if (p.gold >= cost) { p.gold -= cost; p.huntLevel += 1; done = true; }
+  } else if (kind === 'weapon' && p.weaponTier < WEAPONS.length) {
+    cost = weaponCost(p.weaponTier + 1);
+    if (p.gold >= cost) { p.gold -= cost; p.weaponTier += 1; done = true; }
+  } else if (kind === 'track' && p.tracks[a] < TRACKS[a].max) {
+    cost = trackCost(a, p.tracks[a] + 1);
+    if (p.gold >= cost) { p.gold -= cost; p.tracks[a] += 1; done = true; }
+  } else if (kind === 'helper' && p.helpers.length <= Number(a) && p.helpers.length < 2) {
+    cost = HELPER.hireCost[p.helpers.length];
+    if (p.gold >= cost) { p.gold -= cost; p.helpers.push({ tier: 1, power: 0, speed: 0, range: 0 }); done = true; }
+  } else if (kind === 'helperWeapon' && p.helpers[a] && p.helpers[a].tier < WEAPONS.length) {
+    cost = Math.round(weaponCost(p.helpers[a].tier + 1) * HELPER.weaponFactor);
+    if (p.gold >= cost) { p.gold -= cost; p.helpers[a].tier += 1; done = true; }
+  } else if (kind === 'helperTrack' && p.helpers[a] && p.helpers[a][b] < TRACKS[b].max) {
+    cost = Math.round(trackCost(b, p.helpers[a][b] + 1) * HELPER.costFactor);
+    if (p.gold >= cost) { p.gold -= cost; p.helpers[a][b] += 1; done = true; }
+  }
+  if (!done) { audio.play('ui'); return; }
+  audio.play('buy');
+  checkAchievements();
+  persist();
+  refreshStart();
+  if (state.world && state.running) {
+    // live update of the current run so a mid-hunt purchase counts immediately
+    const world = state.world;
+    world.player.attack = attackFor(p.weaponTier, p.tracks, p.huntLevel);
+    world.helpers.forEach((helper, i) => {
+      if (!p.helpers[i]) return;
+      helper.attack = attackFor(p.helpers[i].tier, p.helpers[i], p.huntLevel, HELPER.cdFactor[i]);
+    });
+    if (p.helpers.length > world.helpers.length) {
+      for (let i = world.helpers.length; i < p.helpers.length; i += 1) {
+        world.helpers.push({ kind: 'helper', index: i, x: state.width * (i ? 0.86 : 0.14), y: state.height * 0.94,
+          attack: attackFor(p.helpers[i].tier, p.helpers[i], p.huntLevel, HELPER.cdFactor[i]),
+          next: 0.6, aim: null, retarget: 0 });
+      }
+    }
+  }
+  renderSheet();
+  refreshHud(true);
+}
+
+/* ----------------------------------------------------------------- boot -- */
+
+function bindUi() {
+  $('btn-start').addEventListener('click', () => startRun('hunt'));
+  $('btn-again').addEventListener('click', () => startRun(state.mode === 'boss' && state.profile.bossWins === 0 ? 'boss' : 'hunt'));
+  $('btn-upgrade-first').addEventListener('click', () => openSheet('upgrade'));
+  $('btn-upgrade-again').addEventListener('click', () => openSheet('upgrade'));
+  $('btn-help').addEventListener('click', () => openSheet('help'));
+  $('btn-result-close').addEventListener('click', () => {
+    el.result.hidden = true;
+    el.start.hidden = false;
+    state.world = null;
+    refreshStart();
+  });
+  el.btnBoss.addEventListener('click', () => startRun('boss'));
+  $('btn-pause').addEventListener('click', () => {
+    if (!state.running) return;
+    if (state.sheet) closeSheet(); else openSheet('pause');
+  });
+  $('sheet-close').addEventListener('click', () => closeSheet());
+  document.querySelectorAll('.dock button').forEach(button => {
+    button.addEventListener('click', () => {
+      const name = button.dataset.sheet;
+      if (state.sheet === name) closeSheet(); else openSheet(name);
+    });
+  });
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      if (state.sheet) { event.preventDefault(); closeSheet(); }
+      else if (state.running) openSheet('pause');
+    }
+    if (event.key === ' ' && state.running && !state.sheet) {
+      event.preventDefault();
+      openSheet('pause');
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (state.running && !state.sheet) { state.paused = true; }
+      audio.stopBgm();
+      persist();
+    } else if (state.running && !state.sheet) {
+      state.paused = false;
+      audio.startBgm(state.mode === 'boss' ? 'boss' : 'hunt');
+    }
+  });
+  window.addEventListener('resize', () => { resize(); });
+  window.addEventListener('beforeunload', () => persist());
+}
+
+function receive(event) {
+  if (event.origin !== location.origin && event.origin !== 'null') return;
+  const message = event.data;
+  if (message?.source !== 'ojjuda-world' || message.type !== 'ojjuda-ant-init') return;
+  const owner = typeof message.owner === 'string' && message.owner !== 'guest' ? message.owner : null;
+  state.owner = owner || 'guest';
+  if (!state.running) {
+    state.profile = loadProfile(state.owner);
+    applySettings();
+    refreshStart();
+  }
+}
+
+async function boot() {
+  bindUi();
+  bindInput();
+  resize();
+  await loadArt().catch(error => console.warn('art', error));
+  applySettings();
+  refreshStart();
+  state.ready = true;
+  post({ type: 'ojjuda-game-ready' });
+  requestAnimationFrame(frame);
+  if (state.embedded) window.addEventListener('message', receive);
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+
+window.addEventListener('error', event => {
+  console.error(event.error || event.message);
+});
+
+window.OjjudaAntHunter = { state, art, fx };
+export { state };

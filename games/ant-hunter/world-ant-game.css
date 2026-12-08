@@ -1,0 +1,6 @@
+/* 개미 사냥 entry inside the arcade: the shared game dialog, tuned warmer. */
+.ant-game-dialog{background:#17110c;border-color:#4a3826}
+.ant-game-dialog::backdrop{background:#120b0799}
+.ant-game-dialog .tour-game-header{background:linear-gradient(180deg,#2a1e14,#1b130d);color:#ffe8c4;border-bottom:1px solid #4a3826}
+.ant-game-dialog .tour-game-header .arcade-return{color:#ffd58a}
+.ant-game-dialog iframe{background:#17110c}

@@ -1,0 +1,280 @@
+{
+ "campaigns": 100,
+ "days": 7,
+ "playMinutes": 420,
+ "dt": 0.1,
+ "wallSeconds": 161.4,
+ "runs": {
+  "mean": 428.2,
+  "median": 428,
+  "min": 417,
+  "max": 440
+ },
+ "seasonClear": {
+  "rate": 1,
+  "minuteMedian": 356,
+  "minuteP10": 351,
+  "minuteP90": 360,
+  "byDay": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   93,
+   100
+  ]
+ },
+ "boss": {
+  "attemptsMean": 1,
+  "attemptsMedian": 1,
+  "attemptsMax": 1,
+  "firstTryWins": 100,
+  "fightSecondsMedian": 80
+ },
+ "final": {
+  "killsMedian": 197795,
+  "goldEarnedMedian": 7509234,
+  "goldLeftMedian": 80648,
+  "huntLevelMedian": 19,
+  "weaponTierMedian": 12,
+  "weaponTierMean": 12,
+  "powerMedian": 29,
+  "speedMedian": 27,
+  "rangeMedian": 30,
+  "helperShareMean": 0.434,
+  "reachedQueen": 100,
+  "dpsMedian": 2133
+ },
+ "milestones": {
+  "종 2 등장": {
+   "reached": 100,
+   "rate": 1,
+   "medianMinute": 3
+  },
+  "종 3 등장": {
+   "reached": 100,
+   "rate": 1,
+   "medianMinute": 29
+  },
+  "종 4 등장": {
+   "reached": 100,
+   "rate": 1,
+   "medianMinute": 89
+  },
+  "종 5 등장": {
+   "reached": 100,
+   "rate": 1,
+   "medianMinute": 162
+  },
+  "군집(역순 등장)": {
+   "reached": 100,
+   "rate": 1,
+   "medianMinute": 253
+  },
+  "여왕 해금": {
+   "reached": 100,
+   "rate": 1,
+   "medianMinute": 355
+  },
+  "조수 2명": {
+   "reached": 100,
+   "rate": 1,
+   "medianMinute": 91
+  },
+  "주걱(6단계)": {
+   "reached": 100,
+   "rate": 1,
+   "medianMinute": 143
+  },
+  "스프레이(9단계)": {
+   "reached": 100,
+   "rate": 1,
+   "medianMinute": 227
+  },
+  "청소기(12단계)": {
+   "reached": 100,
+   "rate": 1,
+   "medianMinute": 376
+  },
+  "여왕 퇴치": {
+   "reached": 100,
+   "rate": 1,
+   "medianMinute": 356
+  }
+ },
+ "purchasesPerCampaign": {
+  "power": 29,
+  "speed": 26.8,
+  "range": 30,
+  "hunt": 18,
+  "weapon": 11,
+  "helper": 2
+ },
+ "dayCurve": [
+  {
+   "day": 1,
+   "killsSeason": 3812,
+   "goldEarned": 18292,
+   "weapon": 3,
+   "huntLevel": 6.6,
+   "power": 11,
+   "helpers": 1,
+   "dps": 46
+  },
+  {
+   "day": 2,
+   "killsSeason": 16666,
+   "goldEarned": 213805,
+   "weapon": 4.6,
+   "huntLevel": 11.4,
+   "power": 18.6,
+   "helpers": 2,
+   "dps": 208
+  },
+  {
+   "day": 3,
+   "killsSeason": 41305,
+   "goldEarned": 905499,
+   "weapon": 7,
+   "huntLevel": 14.7,
+   "power": 23.1,
+   "helpers": 2,
+   "dps": 419
+  },
+  {
+   "day": 4,
+   "killsSeason": 73550,
+   "goldEarned": 2204049,
+   "weapon": 9.7,
+   "huntLevel": 16,
+   "power": 25.2,
+   "helpers": 2,
+   "dps": 466
+  },
+  {
+   "day": 5,
+   "killsSeason": 112751,
+   "goldEarned": 3855937,
+   "weapon": 10,
+   "huntLevel": 17.1,
+   "power": 27,
+   "helpers": 2,
+   "dps": 812
+  },
+  {
+   "day": 6,
+   "killsSeason": 154381,
+   "goldEarned": 5635343,
+   "weapon": 10.5,
+   "huntLevel": 18,
+   "power": 28,
+   "helpers": 2,
+   "dps": 980
+  },
+  {
+   "day": 7,
+   "killsSeason": 197795,
+   "goldEarned": 7509234,
+   "weapon": 12,
+   "huntLevel": 19,
+   "power": 29,
+   "helpers": 2,
+   "dps": 2102
+  }
+ ],
+ "opening": [
+  {
+   "run": 1,
+   "seconds": 10,
+   "kills": 8,
+   "gold": 16,
+   "goldAfter": 16,
+   "weaponTier": 1,
+   "huntLevel": 1
+  },
+  {
+   "run": 2,
+   "seconds": 10,
+   "kills": 8,
+   "gold": 16,
+   "goldAfter": 32,
+   "weaponTier": 1,
+   "huntLevel": 1
+  },
+  {
+   "run": 3,
+   "seconds": 10,
+   "kills": 8,
+   "gold": 16,
+   "goldAfter": 18,
+   "weaponTier": 1,
+   "huntLevel": 1
+  },
+  {
+   "run": 4,
+   "seconds": 10,
+   "kills": 8,
+   "gold": 16,
+   "goldAfter": 34,
+   "weaponTier": 1,
+   "huntLevel": 1
+  },
+  {
+   "run": 5,
+   "seconds": 10,
+   "kills": 8,
+   "gold": 16,
+   "goldAfter": 16,
+   "weaponTier": 1,
+   "huntLevel": 1
+  },
+  {
+   "run": 6,
+   "seconds": 10,
+   "kills": 8,
+   "gold": 16,
+   "goldAfter": 32,
+   "weaponTier": 1,
+   "huntLevel": 1
+  },
+  {
+   "run": 7,
+   "seconds": 10,
+   "kills": 8,
+   "gold": 16,
+   "goldAfter": 48,
+   "weaponTier": 1,
+   "huntLevel": 1
+  },
+  {
+   "run": 8,
+   "seconds": 10,
+   "kills": 8,
+   "gold": 16,
+   "goldAfter": 18,
+   "weaponTier": 1,
+   "huntLevel": 1
+  },
+  {
+   "run": 9,
+   "seconds": 10,
+   "kills": 8,
+   "gold": 16,
+   "goldAfter": 34,
+   "weaponTier": 1,
+   "huntLevel": 1
+  },
+  {
+   "run": 10,
+   "seconds": 10,
+   "kills": 8,
+   "gold": 16,
+   "goldAfter": 50,
+   "weaponTier": 1,
+   "huntLevel": 1
+  }
+ ],
+ "shards": 4,
+ "perShard": 25
+}
