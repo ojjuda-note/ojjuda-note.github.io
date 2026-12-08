@@ -144,7 +144,13 @@ final class NaturalFaceFinish {
                         catch(InterruptedException interrupted){Thread.currentThread().interrupt();break;}
                         catch(Exception|LinkageError unavailable){/* Keep the measured coarse landmarks. */}
                     }
-                    changed|=NaturalFaceFinish.apply(image,measured.map(back),style);
+                    Features outputFace=measured.map(back);
+                    changed|=NaturalFaceFinish.apply(image,outputFace,style);
+                    if (style==AUTO && Math.abs(outputFace.yaw)<=55 && Math.abs(outputFace.pitch)<=42
+                            && (outputFace.leftCheek!=null || outputFace.rightCheek!=null)) {
+                        changed|=PortraitComplexion.apply(image,outputFace.bounds,outputFace.leftCheek,outputFace.rightCheek,
+                                outputFace.downX,outputFace.downY,1f);
+                    }
                 }
             }finally{if(details!=null)details.close();}
             return changed;

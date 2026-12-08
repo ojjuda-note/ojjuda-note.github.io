@@ -27,7 +27,7 @@ final class StudioEffects {
                     }finally{alpha.recycle();if(targets!=null)targets.recycle();}
                 }
             }else if(op.id.equals("repair"))output=StudioInpaint.render(ctx,photo,strokes);
-            else output=apply(photo,ref,op,amount);
+            else output=apply(ctx,photo,ref,op,amount);
             if(op.supportsScope() && !scope.equals("전체")){
                 Bitmap mask=null;
                 try{
@@ -58,7 +58,7 @@ final class StudioEffects {
         if(amount<=0)throw new StudioAuto.NoChange("강도가 0이에요. 원본을 유지했어요");
         Bitmap photo=AiPhotoFiles.decode(context,source,edge);
         try{
-            return suggest(photo,Math.min(100,amount),(image,strength)->StudioAuto.clean(context,image,strength));
+            return suggest(context,photo,Math.min(100,amount),(image,strength)->StudioAuto.clean(context,image,strength));
         }finally{photo.recycle();}
     }
 
@@ -66,7 +66,7 @@ final class StudioEffects {
         Bitmap apply(Bitmap photo,int amount)throws Exception;
     }
 
-    static Suggestion suggest(Bitmap photo,int amount,Cleanup cleanup)throws Exception {
+    static Suggestion suggest(Context context,Bitmap photo,int amount,Cleanup cleanup)throws Exception {
         check();
         if(amount<=0)throw new StudioAuto.NoChange("강도가 0이에요. 원본을 유지했어요");
         int strength=Math.min(amount,100);
@@ -97,7 +97,7 @@ final class StudioEffects {
             }
             check();
             try {
-                result=StudioAuto.enhance(cleaned?result:photo,strength,cleaned);
+                result=StudioAuto.enhance(context,cleaned?result:photo,strength,cleaned);
                 toned=true;
             }catch(StudioAuto.NoChange balanced){
                 if(!cleaned){
@@ -120,8 +120,8 @@ final class StudioEffects {
         return bytes.toByteArray();
     }
 
-    static Bitmap apply(Bitmap photo,Bitmap reference,AiEditOperation op,int amount)throws Exception{
-        if(op.id.equals("auto"))return StudioAuto.enhance(photo,amount);
+    static Bitmap apply(Context context,Bitmap photo,Bitmap reference,AiEditOperation op,int amount)throws Exception{
+        if(op.id.equals("auto"))return StudioAuto.enhance(context,photo,amount);
 
         Bitmap out=photo.copy(Bitmap.Config.ARGB_8888,true);
         try{
@@ -132,7 +132,10 @@ final class StudioEffects {
                 Paint p=new Paint(Paint.FILTER_BITMAP_FLAG);p.setColorFilter(look.filter(from,false));
                 p.setAlpha(Math.round(amount*2.55f));new Canvas(out).drawBitmap(photo,null,new Rect(0,0,out.getWidth(),out.getHeight()),p);
             }else if(op.id.equals("selfie")){
-                if(!NaturalFaceFinish.detect(photo).applyTo(out,0,false))throw new IOException("얼굴을 확인할 수 있는 사진을 선택하세요");
+                NaturalFaceFinish.Plan faces=NaturalFaceFinish.detect(photo);
+                if(!faces.hasFaces())throw new IOException("얼굴을 확인할 수 있는 사진을 선택하세요");
+                NativePhoto.applyTone(out,null,new AutoToneCurve(ReferenceLook.sample(photo)));
+                faces.applyTo(out,0,false);
                 Paint p=new Paint();p.setAlpha(255-Math.round(amount*2.55f));new Canvas(out).drawBitmap(photo,null,new Rect(0,0,out.getWidth(),out.getHeight()),p);
             }else throw new IllegalArgumentException("지원하지 않는 편집 도구");
             return out;

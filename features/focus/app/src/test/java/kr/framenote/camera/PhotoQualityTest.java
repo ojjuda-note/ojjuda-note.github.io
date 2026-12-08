@@ -62,7 +62,7 @@ public class PhotoQualityTest {
             AutoToneCurve curve = new AutoToneCurve(scene);
             int skin = 0xff705447, corrected = curve.apply(skin);
             int lift = (corrected & 255) - (skin & 255);
-            assertTrue("skin shadow lift " + lift, lift >= 7 && lift <= 14);
+            assertTrue("skin shadow lift " + lift, lift >= 12 && lift <= 34);
             assertEquals(lift, ((corrected >> 8) & 255) - ((skin >> 8) & 255));
             assertEquals(lift, ((corrected >> 16) & 255) - ((skin >> 16) & 255));
             assertEquals(0xff000000, curve.apply(0xff000000));

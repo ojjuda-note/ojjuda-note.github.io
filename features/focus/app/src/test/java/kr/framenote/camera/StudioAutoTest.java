@@ -30,7 +30,7 @@ public class StudioAutoTest {
         Bitmap photo=image(Color.rgb(65,65,65));
         rect(photo,110,0,50,120,Color.WHITE);
         rect(photo,0,0,20,120,Color.BLACK);
-        Bitmap full=StudioAuto.enhance(photo,100),half=StudioAuto.enhance(photo,50);
+        Bitmap full=StudioAuto.enhance(RuntimeEnvironment.getApplication(),photo,100),half=StudioAuto.enhance(RuntimeEnvironment.getApplication(),photo,50);
         assertEquals(Color.BLACK,full.getPixel(2,5));
         assertEquals(Color.WHITE,full.getPixel(150,50));
         assertEquals(65,Color.red(photo.getPixel(60,50)));
@@ -40,7 +40,7 @@ public class StudioAutoTest {
 
     @Test public void balancedNeutralPhotoDoesNotInventAnEdit()throws Exception{
         Bitmap neutral=image(Color.GRAY);
-        try{StudioAuto.enhance(neutral,100);fail("Expected unchanged");}
+        try{StudioAuto.enhance(RuntimeEnvironment.getApplication(),neutral,100);fail("Expected unchanged");}
         catch(StudioAuto.NoChange expected){assertTrue(expected.getMessage().contains("원본"));}
         try{StudioAuto.clean(RuntimeEnvironment.getApplication(),neutral,100);fail("Expected no target");}
         catch(StudioAuto.NoChange expected){assertTrue(expected.getMessage().contains("대상"));}
@@ -77,5 +77,28 @@ public class StudioAutoTest {
         Bitmap selection=StudioAuto.targets(marked,null);assertNotNull(selection);
         assertTrue(Color.alpha(selection.getPixel(21,65))>0);
         assertEquals(Color.DKGRAY,marked.getPixel(21,65));
+    }
+
+    @Test public void faceGetsFillAndEvenSkinWhileFrecklesEyesAndBackgroundStayDistinct(){
+        Bitmap frame=image(Color.rgb(52,64,82));
+        android.graphics.RectF face=new android.graphics.RectF(36,12,124,112);
+        int skin=Color.rgb(152,114,97),eye=Color.rgb(38,26,22);
+        rect(frame,36,12,88,100,skin);
+        rect(frame,64,74,4,4,Color.rgb(162,110,94));
+        rect(frame,78,50,8,4,eye);
+        frame.setPixel(70,80,Color.rgb(76,44,37));
+        Bitmap half=frame.copy(Bitmap.Config.ARGB_8888,true);
+        try {
+            assertTrue(PortraitComplexion.apply(half,face,null,null,0,1,.5f));
+            assertTrue(PortraitComplexion.apply(frame,face,null,null,0,1,1f));
+            int base=Portrait.luminance(skin),after=Portrait.luminance(frame.getPixel(76,73));
+            assertTrue(after-base>=20);
+            assertEquals((base+after)/2,Portrait.luminance(half.getPixel(76,73)),1);
+            int patch=frame.getPixel(65,75),cheek=frame.getPixel(76,73);
+            assertTrue(Math.abs((Color.red(patch)-Color.green(patch))-(Color.red(cheek)-Color.green(cheek)))<14);
+            assertEquals(eye,frame.getPixel(80,51));
+            assertEquals(Color.rgb(76,44,37),frame.getPixel(70,80));
+            assertEquals(Color.rgb(52,64,82),frame.getPixel(16,65));
+        } finally { frame.recycle();half.recycle(); }
     }
 }

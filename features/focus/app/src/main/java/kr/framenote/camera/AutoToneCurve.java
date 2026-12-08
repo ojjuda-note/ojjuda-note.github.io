@@ -67,13 +67,17 @@ final class AutoToneCurve {
         // Broad bright midtones and saturated scenery distinguish it from a night exposure.
         float brightStage = (1 - smooth(20, 45, percentile(histogram, pixels.length, .05f)))
                 * smooth(157, 194, mid) * smooth(214, 240, high) * smooth(86, 124, color90);
-        float subjectLift = correctExposure ? Math.max(14f * indoor, 12f * brightStage) : 0;
+        float subjectLift = correctExposure ? Math.max(28f * indoor, 17f * brightStage) : 0;
+        // Give shaded and middle values a broad lift in photographs with actual colour and
+        // tonal range. Let it fall away towards bright whites, deep blacks and night scenes.
+        float daylightFill = correctExposure ? 27f * smooth(28, 58, mid) * smooth(82, 120, high)
+                * smooth(24, 63, high-low) * smooth(12, 39, color90) * (1 - smooth(161, 226, mid)) : 0;
         float shoulder = 7 * day * smooth(181, 219, high) * smooth(18, 45, color90)
                 * smooth(42, 78, high - mid);
         float mix = 23 * day * smooth(93, 147, color95);
         // Muted daylight needs separation between existing colours. A flat wall, a night
         // scene, or a photograph with an already vivid palette has little to gain.
-        float vibrance = 92 * colorLight * smooth(15, 36, color90) * (1 - smooth(81, 132, percentile(chroma, pixels.length, .75f)))
+        float vibrance = 114 * colorLight * smooth(15, 36, color90) * (1 - smooth(81, 132, percentile(chroma, pixels.length, .75f)))
                 * smooth(26, 68, high - low) * (1 - smooth(175, 212, mid));
         boolean hasMix = false;
         for (int y = 0; y < delta.length; y++) {
@@ -81,7 +85,9 @@ final class AutoToneCurve {
             float contrast = -5 * smooth(9, 43, y) * (1 - smooth(65, 139, y))
                     + 3 * smooth(120, 175, y) * (1 - smooth(191, 235, y));
             float white = smooth(158, 213, y) * (1 - smooth(232, 255, y));
-            delta[y] = Math.round(Math.max(11 * shadows, subjectLift) * darkWindow + haze * contrast - shoulder * white);
+            float midtone = smooth(4, 65, y) * (1 - smooth(140, 245, y));
+            float exposure = Math.max(11 * shadows * darkWindow, Math.max(subjectLift, daylightFill) * midtone);
+            delta[y] = Math.round(exposure + haze * contrast - shoulder * white);
             float mutedBand = smooth(10, 34, y) * (1 - smooth(74, 122, y));
             chromaMix[y] = Math.round(mix * smooth(98, 185, y) - vibrance * mutedBand);
             hasMix |= chromaMix[y] != 0;
@@ -130,8 +136,9 @@ final class AutoToneCurve {
 
     private static int adjusted(int rgb, int r, int g, int b, int adjustment, int room) {
         // Ease into the channel limit so neighbouring shades stay distinct at either end.
-        if (room < 32) {
-            int amount = (Math.abs(adjustment) * room + 16) >> 5;
+        int shoulder = Math.max(32, 2 * Math.abs(adjustment));
+        if (room < shoulder) {
+            int amount = (Math.abs(adjustment) * room + shoulder / 2) / shoulder;
             adjustment = adjustment < 0 ? -amount : amount;
         }
         return (rgb & 0xff000000) | ((r + adjustment) << 16) | ((g + adjustment) << 8) | (b + adjustment);

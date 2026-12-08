@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 import static org.junit.Assert.*;
@@ -49,7 +50,7 @@ public class StudioSuggestionTest {
     @Test public void oneResultCombinesMeasuredToneAndAutomaticCleanupFromTheSamePhoto()throws Exception{
         Bitmap original=scene(true,true);
         AtomicInteger calls=new AtomicInteger();
-        StudioEffects.Suggestion options=StudioEffects.suggest(original,100,(photo,strength)->{
+        StudioEffects.Suggestion options=StudioEffects.suggest(RuntimeEnvironment.getApplication(),original,100,(photo,strength)->{
             assertSame(original,photo);assertEquals(100,strength);calls.incrementAndGet();return corrected(photo,strength);
         });
         assertEquals(1,calls.get());
@@ -63,40 +64,40 @@ public class StudioSuggestionTest {
     }
     @Test public void failingCleanerFallsBackToExactSingleEncodeOfMeasuredTone()throws Exception{
         Bitmap input=scene(true,false);
-        StudioEffects.Suggestion options=StudioEffects.suggest(input,100,(photo,strength)->{throw new UnsatisfiedLinkError();});
+        StudioEffects.Suggestion options=StudioEffects.suggest(RuntimeEnvironment.getApplication(),input,100,(photo,strength)->{throw new UnsatisfiedLinkError();});
         assertTrue(options.tone);assertFalse(options.clean);
-        Bitmap expected=StudioAuto.enhance(input,100);
+        Bitmap expected=StudioAuto.enhance(RuntimeEnvironment.getApplication(),input,100);
         ByteArrayOutputStream bytes=new ByteArrayOutputStream();expected.compress(Bitmap.CompressFormat.JPEG,96,bytes);
         assertArrayEquals(bytes.toByteArray(),options.bytes);
     }
     @Test public void balancedPhotoCanReceiveOnlyCleanup()throws Exception{
-        StudioEffects.Suggestion options=StudioEffects.suggest(scene(false,true),100,this::corrected);
+        StudioEffects.Suggestion options=StudioEffects.suggest(RuntimeEnvironment.getApplication(),scene(false,true),100,this::corrected);
         assertFalse(options.tone);assertTrue(options.clean);
         assertEquals(Color.LTGRAY,decode(options).getPixel(137,59));
     }
     @Test public void noPixelDifferenceDoesNotBecomeAReportedCleanupOrNewFile()throws Exception{
         Bitmap original=scene(false,false);
         try{
-            StudioEffects.suggest(original,100,(photo,strength)->photo.copy(Bitmap.Config.ARGB_8888,true));
+            StudioEffects.suggest(RuntimeEnvironment.getApplication(),original,100,(photo,strength)->photo.copy(Bitmap.Config.ARGB_8888,true));
             fail("Unchanged pixels");
         }catch(StudioAuto.NoChange expected){assertFalse(original.isRecycled());}
         try{
-            StudioEffects.suggest(original,100,(photo,strength)->{throw new IOException("Unavailable");});
+            StudioEffects.suggest(RuntimeEnvironment.getApplication(),original,100,(photo,strength)->{throw new IOException("Unavailable");});
             fail("Unknown analysis cannot be presented as no targets");
         }catch(StudioAuto.NoChange wrong){fail("Model failed");}
         catch(IOException expected){assertNotNull(expected.getCause());}
         try{
-            StudioEffects.suggest(original,0,(photo,strength)->{throw new AssertionError("Unexpected inference");});
+            StudioEffects.suggest(RuntimeEnvironment.getApplication(),original,0,(photo,strength)->{throw new AssertionError("Unexpected inference");});
             fail("Zero strength");
         }catch(StudioAuto.NoChange expected){assertTrue(expected.getMessage().contains("0"));}
     }
     @Test public void cancellationDoesNotSubstituteAToneOnlyResult()throws Exception{
         Bitmap original=scene(true,false);
         try{
-            StudioEffects.suggest(original,100,(photo,strength)->{throw new CancellationException();});fail();
+            StudioEffects.suggest(RuntimeEnvironment.getApplication(),original,100,(photo,strength)->{throw new CancellationException();});fail();
         }catch(CancellationException expected){}
         try{
-            StudioEffects.suggest(original,100,(photo,strength)->{throw new InterruptedIOException();});fail();
+            StudioEffects.suggest(RuntimeEnvironment.getApplication(),original,100,(photo,strength)->{throw new InterruptedIOException();});fail();
         }catch(InterruptedIOException expected){assertTrue(Thread.currentThread().isInterrupted());}
         finally{Thread.interrupted();}
     }
