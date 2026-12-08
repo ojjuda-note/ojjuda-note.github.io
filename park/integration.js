@@ -133,32 +133,6 @@
       }
       account.append(actions);
     }
-    const apps = group('앱 다운로드');
-    apps.classList.add('app-store-downloads');
-    const appStoreNote = node('p', 'app-store-note');
-    appStoreNote.append(document.createTextNode('처음 설치할 때는 등록된 Google 계정으로 먼저 참여하세요. '));
-    const downloads = [
-      ['agit', '오쭈다 아지트', '아지트', 'kr.ojjuda.agit'],
-      ['pajang', '오쭈다 파장', '파장', 'kr.ojjuda.pajang'],
-      ['park', '오쭈다 공원', '공원', 'kr.ojjuda.park'],
-      ['focus', '오쭈다포커스', '포커스', 'kr.framenote.camera.studio']
-    ];
-    for (const [app, name, shortName, packageId] of downloads) {
-      const storeUrl = `https://play.google.com/store/apps/details?id=${packageId}&hl=ko`;
-      const testUrl = `https://play.google.com/apps/testing/${packageId}?hl=ko`;
-      const joinFirst = app === 'focus';
-      const primaryLabel = joinFirst ? `${name} 테스트 참여 후 설치` : `${name} 설치`;
-      const primary = link(apps, `app-${app}`, primaryLabel, joinFirst ? testUrl : storeUrl, true);
-      primary.dataset.storeApp = app;
-      primary.rel = 'noopener noreferrer';
-      primary.setAttribute('aria-label', `${primaryLabel} (새 창)`);
-      const extra = joinFirst
-        ? link(appStoreNote, 'store-focus', '포커스 기존 테스터 바로 설치', storeUrl, true)
-        : link(appStoreNote, `test-${app}`, `${shortName} 참여`, testUrl, true);
-      extra.rel = 'noopener noreferrer';
-      extra.setAttribute('aria-label', joinFirst ? '오쭈다포커스 기존 테스터 Google Play에서 설치 (새 창)' : `${name} 비공개 테스트 참여 (새 창)`);
-    }
-    apps.parentElement.append(appStoreNote);
     const preferences = group('이용 설정');
     if (owner) {
       if (!parkJunior()) row(preferences, 'friend-alert', '친구 신청 알림', () => window.OjjudaParkAccount.alerts());
@@ -207,7 +181,7 @@
         if (owner !== session?.user?.id || !(canOpenAdmin() || (!hosted && moderator === true)) || !canLeave()) event.preventDefault();
       });
     };
-    settings.append(serviceBanners, apps.parentElement);
+    settings.append(serviceBanners);
     managementBody.append(settings);
     syncAdminSettings();
     if (owner) send({type:'ojjuda:park-admin-refresh', userId:owner});
