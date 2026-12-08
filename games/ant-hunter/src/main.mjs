@@ -303,7 +303,7 @@ function paintLadder(rows) {
   if (!el.ladderMonth) return;
   el.ladderMonth.textContent = monthLabel(rankingMonth());
   el.ladderList.replaceChildren();
-  const list = Array.isArray(rows) ? rows.filter(row => row && row.score != null) : [];
+  const list = Array.isArray(rows) ? rows.filter(row => row && row.score != null && Number(row.score) > 0) : [];
   if (!state.ranking.allowed) {
     el.ladderMe.textContent = '로그인하면 이번 달 순위와 내 순위를 볼 수 있어요.';
     return;
