@@ -260,7 +260,8 @@ export function drawAnt(ctx, ant, time) {
   const frames = ant.boss ? art.queenFrames : art.antFrames[ant.sp] || [];
   const deadFrame = ant.boss ? art.queenDead : art.deadFrames[ant.sp];
   if (!frames.length && !deadFrame) return;
-  const size = ant.size;
+  /* `ant.size` is the body length; the baked frame also carries the legs. */
+  const size = ant.size / 0.58;
   const dying = ant.state === 'dying' || ant.state === 'dead';
   const frame = dying ? deadFrame : frames[Math.floor(ant.gait) % frames.length];
   if (!frame) return;
@@ -383,9 +384,10 @@ export function drawWeapon(ctx, anim, time) {
   const dir = anim.dir || { x: 0, y: -1 };
   const base = Math.atan2(dir.y, dir.x) + Math.PI / 2;
   const s = cfg.size * (anim.helper ? 0.72 : 1);
+  const back = cfg.kind === 'spray' ? 0.5 : 0.22;
   ctx.save();
   // The tool hangs back from the strike so the ants under the aim stay visible.
-  ctx.translate(anim.x - dir.x * s * 0.16, anim.y - dir.y * s * 0.16);
+  ctx.translate(anim.x - dir.x * s * back, anim.y - dir.y * s * back);
   ctx.rotate(base);
   if (cfg.kind === 'stab') {
     const back = 40 * (1 - ease);
@@ -407,7 +409,7 @@ export function drawWeapon(ctx, anim, time) {
     ctx.rotate(-0.22);
     ctx.translate(0, -8 - Math.sin(time * 12) * 2);
   }
-  ctx.globalAlpha = (cfg.kind === 'stab' ? 0.24 + ease * 0.7 : Math.min(1, p * 1.8)) * 0.94;
+  ctx.globalAlpha = (cfg.kind === 'stab' ? 0.24 + ease * 0.7 : Math.min(1, p * 1.8)) * (cfg.kind === 'spray' ? 0.86 : 0.94);
   ctx.drawImage(img, -s / 2, -s / 2, s, s);
   ctx.restore();
 }
