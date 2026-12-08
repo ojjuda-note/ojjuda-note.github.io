@@ -7,15 +7,17 @@ import {
   getZodiacByBirth,
   getStarSignByBirth,
   buildDailyFortune,
-} from './engine.mjs?v=20261208-fortune5';
+} from './engine.mjs?v=20261208-fortune6';
 import {
   renderOverallGaugeSvg,
   renderCompassSvg,
   renderColorOrbSvg,
   renderNumbersSvg,
+  renderTimeHourglassSvg,
+  renderItemCharmSvg,
   renderZodiacMedallionSvg,
   renderConstellationSvg,
-} from './visuals.mjs?v=20261208-fortune5';
+} from './visuals.mjs?v=20261208-fortune6';
 
 const PREFS_KEY = 'ojjuda-daily-fortune-prefs-v1';
 
@@ -31,10 +33,15 @@ const els = {
   nextDayBtn: document.getElementById('next-day'),
   p2Badges: document.getElementById('p2-badges'),
   p3Badges: document.getElementById('p3-badges'),
+  p4Badges: document.getElementById('p4-badges'),
+  p5Badges: document.getElementById('p5-badges'),
+  p6Badges: document.getElementById('p6-badges'),
   overallScore: document.getElementById('overall-score'),
   headline: document.getElementById('fortune-headline'),
   scoreBars: document.getElementById('score-bars'),
-  luckyGrid: document.getElementById('lucky-grid'),
+  luckyNumColor: document.getElementById('lucky-num-color'),
+  luckyDirTime: document.getElementById('lucky-dir-time'),
+  luckyItemBox: document.getElementById('lucky-item-box'),
   zodiacTitle: document.getElementById('zodiac-card-title'),
   zodiacMeta: document.getElementById('zodiac-card-meta'),
   zodiacVisual: document.getElementById('zodiac-visual'),
@@ -148,6 +155,9 @@ function renderFortune() {
   `;
   els.p2Badges.innerHTML = badgesHtml;
   els.p3Badges.innerHTML = badgesHtml;
+  els.p4Badges.innerHTML = badgesHtml;
+  els.p5Badges.innerHTML = badgesHtml;
+  els.p6Badges.innerHTML = badgesHtml;
 
   els.overallScore.innerHTML = renderOverallGaugeSvg(fortune.scores.overall);
   els.headline.textContent = fortune.headline;
@@ -166,42 +176,49 @@ function renderFortune() {
   `).join('');
 
   const { numbers, direction, color, item, time } = fortune.lucky;
-  els.luckyGrid.innerHTML = `
-    <article class="lucky-card">
-      <div class="lucky-visual-row">
-        <div>
-          <span class="lucky-label">행운의 숫자</span>
-          <div class="lucky-value">${numbers[0]} · ${numbers[1]}</div>
-        </div>
-        ${renderNumbersSvg(numbers)}
+  els.luckyNumColor.innerHTML = `
+    <article class="focus-item-card">
+      <div class="focus-item-meta">
+        <span class="lucky-label">행운의 숫자</span>
+        <div class="lucky-value">${numbers[0]} · ${numbers[1]}</div>
+        <p class="focus-item-desc">오늘 선택이나 번호를 고를 때 참고해 보세요.</p>
       </div>
+      ${renderNumbersSvg(numbers)}
     </article>
-    <article class="lucky-card">
-      <div class="lucky-visual-row">
-        <div>
-          <span class="lucky-label">행운의 방향</span>
-          <div class="lucky-value">${direction.name}</div>
-        </div>
-        ${renderCompassSvg(direction.name)}
+    <article class="focus-item-card">
+      <div class="focus-item-meta">
+        <span class="lucky-label">행운의 색</span>
+        <div class="lucky-value">${color.name}</div>
+        <p class="focus-item-desc">${color.note}</p>
       </div>
+      ${renderColorOrbSvg(color.hex)}
     </article>
-    <article class="lucky-card">
-      <div class="lucky-visual-row">
-        <div>
-          <span class="lucky-label">행운의 색</span>
-          <div class="lucky-value">${color.name}</div>
-        </div>
-        ${renderColorOrbSvg(color.hex)}
+  `;
+
+  els.luckyDirTime.innerHTML = `
+    <article class="focus-item-card">
+      <div class="focus-item-meta">
+        <span class="lucky-label">행운의 방향</span>
+        <div class="lucky-value">${direction.name}</div>
+        <p class="focus-item-desc">${direction.tip}</p>
       </div>
+      ${renderCompassSvg(direction.name)}
     </article>
-    <article class="lucky-card">
-      <span class="lucky-label">추천 시간</span>
-      <div class="lucky-value" style="font-size:17px">⏳ ${time}</div>
+    <article class="focus-item-card">
+      <div class="focus-item-meta">
+        <span class="lucky-label">추천 시간</span>
+        <div class="lucky-value">${time}</div>
+        <p class="focus-item-desc">중요한 연락이나 결정은 이 시간대가 가장 좋아요.</p>
+      </div>
+      ${renderTimeHourglassSvg()}
     </article>
-    <article class="lucky-card is-wide">
-      <span class="lucky-label">행운의 아이템</span>
-      <div class="lucky-value" style="font-size:18px">✨ ${item}</div>
-    </article>
+  `;
+
+  els.luckyItemBox.innerHTML = `
+    ${renderItemCharmSvg()}
+    <span class="lucky-label">오늘의 행운 아이템</span>
+    <div class="lucky-value" style="font-size:24px">${item}</div>
+    <p class="focus-item-desc">가볍게 곁에 두면 하루의 기운이 한결 편안해져요.</p>
   `;
 
   els.zodiacMeta.textContent = `${dateText} · ${fortune.zodiac.branch}`;
