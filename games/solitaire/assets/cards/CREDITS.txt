@@ -4,7 +4,8 @@ Asset distribution: https://github.com/letele/playing-cards/tree/main/assets
 License: CC0 1.0 Universal Public Domain Dedication
 https://creativecommons.org/publicdomain/zero/1.0/
 
-The 52 card faces retain their original shapes and proportions.
+The corner artwork and 5:7 proportions are preserved on all 52 cards.
+Each face now has a central suit with the rank set inside it.
 Bright red fills and strokes are changed to muted wine red (#b23745).
 The custom card back uses one original Ojjuda smile-note icon on a plain white card.
 Brand icon source: https://raw.githubusercontent.com/ojjuda-note/ojjuda-note.github.io/main/favicon.svg
