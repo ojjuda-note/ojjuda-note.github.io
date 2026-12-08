@@ -389,7 +389,12 @@ footer,.footerbrand {color:var(--ink-2)}
 .unified-peer-profile .public-preference-summary{margin:6px 0 0}
 
 /* The profile displays one finished avatar. Pose variants share each catalog card. */
-.pj-avatar{--avatar-line:#ccdce3;--avatar-ink:#304c5e;min-width:0;margin:0 0 14px;color:var(--avatar-ink)}
+.pj-avatar{--avatar-line:#ccdce3;--avatar-ink:#304c5e;display:grid;grid-template-columns:clamp(100px,32%,116px) minmax(0,1fr);column-gap:10px;row-gap:8px;align-items:stretch;min-width:0;margin:0 0 14px;color:var(--avatar-ink)}
+.pj-avatar>:not(.pj-stage-open):not(.pj-avatar-actions){grid-column:1/-1;min-width:0}
+.pj-avatar>.pj-stage-open{width:100%}
+.pj-avatar>.pj-stage-open .pj-avatar-stage{width:100%;height:120px;border-radius:12px}
+.pj-avatar>.pj-avatar-actions{min-width:0;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;margin-top:0}
+.pj-avatar>.pj-avatar-actions button{flex:1 1 0;width:100%;min-width:0;min-height:44px;padding:6px 10px;white-space:nowrap}
 .pj-avatar-stage{grid-template-columns:minmax(0,1fr);container-type:size;position:relative;isolation:isolate;display:grid;place-items:center;height:clamp(100px,13svh,132px);overflow:hidden;border-radius:14px;background:#f4f7f8}
 .pj-avatar-backdrop{position:absolute;z-index:-1;inset:-16px;background-position:center;background-size:cover;filter:blur(7px)}
 .pj-character-figure{display:block;aspect-ratio:312/492;background-size:400% 200%;background-repeat:no-repeat;flex:none}
