@@ -55,7 +55,8 @@ function resize() {
   state.dpr = Math.min(2, window.devicePixelRatio || 1);
   el.canvas.width = Math.round(state.width * state.dpr);
   el.canvas.height = Math.round(state.height * state.dpr);
-  buildFloor(state.width, state.height);
+  if (art.ready) buildFloor(state.width, state.height);
+  else art.floorCache = null;
   if (state.world) {
     state.world.arena.width = state.width;
     state.world.arena.height = state.height;
@@ -843,6 +844,7 @@ async function boot() {
   bindInput();
   resize();
   await loadArt().catch(error => console.warn('art', error));
+  buildFloor(state.width, state.height);
   applySettings();
   refreshStart();
   state.ready = true;
