@@ -2,7 +2,7 @@ name: Record Focus review on Android
 on:
   push:
     branches: ['focus-review/record-01650-20261208']
-    paths: ['features/focus/tools/review_capture.py']
+    paths: ['.github/workflows/focus-review-capture.yml', 'features/focus/tools/review_capture.py']
 permissions:
   contents: read
 jobs:
@@ -22,9 +22,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+          cache-disabled: true
       - name: Build the standalone application
         working-directory: features/focus
-        run: bash gradlew -Pstandalone :app:assembleDebug --console=plain
+        run: gradle -Pstandalone :app:assembleDebug --console=plain
       - name: Prepare a disposable Android device
         run: |
           set -eu
