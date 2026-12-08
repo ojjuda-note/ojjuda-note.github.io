@@ -207,7 +207,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
               <form className="balance-reason" onSubmit={event=>{event.preventDefault();void record(mine,false,reason);}}>
                 <label className="pajang-screen-reader" htmlFor="balance-reason">한 줄 속마음</label>
                 <textarea id="balance-reason" rows={2} value={reason} aria-invalid={maskedTextLength(reason)>heartLimit||undefined}
-                  placeholder="속마음 (선택) · 줄을 바꿔 길게 써도 돼요"
+                  placeholder="속마음 적기 (선택)"
                   onChange={event=>{reasonDirty.current=event.target.value.trim()!==(data?.mine?.reason??"").trim();setReason(event.target.value);}} disabled={pending}/>
                 <div className="balance-reason-foot">
                   <span className="counter">{maskedTextLength(reason)} / {heartLimit}</span>

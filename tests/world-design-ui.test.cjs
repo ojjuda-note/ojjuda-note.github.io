@@ -91,15 +91,15 @@ world=world.slice(0,boot)+`
  assert.deepEqual(await page.locator('[data-act=agit-daily][aria-label*="회원 전용"]').evaluateAll(buttons=>buttons.map(button=>button.dataset.v)),[],'the remaining daily tools open to guests');
  const dailyCovers=page.locator('#agit-daily img, .agit-reading-grid img');
  assert.deepEqual(await dailyCovers.evaluateAll(images=>images.map(image=>image.getAttribute('src'))),
-  ['/features/home/theme-illustrations/classic.webp',...['fanpages','biorhythm','tarot','saju'].map(id=>'/features/home/daily-'+id+'.webp')]);
+  ['/features/home/theme-illustrations/classic.webp',...['fanpages','biorhythm'].map(id=>'/features/home/daily-'+id+'.webp')]);
  const readings=page.locator('.agit-reading-grid > a');
- assert.deepEqual(await readings.locator('strong').allTextContents(),['바이오리듬','타로','사주']);
+ assert.deepEqual(await readings.locator('strong').allTextContents(),['바이오리듬'],'only the biorhythm reading card remains in the hub');
  for(const width of [320,768,390]){
   await page.setViewportSize({width,height:850});
   const boxes=await readings.evaluateAll(cards=>cards.map(card=>{
    const {x,y,width}=card.getBoundingClientRect();return {x,y,width,fits:card.scrollWidth<=card.clientWidth+1};
   }));
-  assert.ok(boxes.every((b,i)=>b.y===boxes[0].y&&b.width>=44&&b.fits&&(!i||b.x>=boxes[i-1].x+boxes[i-1].width-1)),'three readable links share one row at '+width);
+  assert.ok(boxes.every(b=>b.width>=44&&b.fits),'the reading link stays readable at '+width);
   await fits('Hub '+width);
  }
  // The compact reciprocal links live together at the end of Settings.

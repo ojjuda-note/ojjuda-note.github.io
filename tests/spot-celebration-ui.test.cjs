@@ -178,7 +178,7 @@ const completedBefore=index=>fixtureOrder.slice(0,fixtureOrder.indexOf(index)).m
      });
     });
     await page.locator('#zoom-hint').click();
-    assert.match(await page.locator('#zoom-status').innerText(),/쭈 사용을 확인/);await noticeOutsidePictures(page,label+' while payment waits');
+    assert.match(await page.locator('#zoom-status').innerText(),/ZU 사용을 확인/);await noticeOutsidePictures(page,label+' while payment waits');
     assert.deepEqual(await zoomGeometry(page),geometry,label+': waiting for payment keeps picture geometry');
     await page.evaluate(()=>failNoticePurchase());await page.waitForFunction(()=>document.querySelector('#zoom-status').textContent.includes('연결이 끊겼어요'));
     assert.equal(await page.locator('#zoom-hint').innerText(),'다시 확인');assert.equal(await page.locator('#zoom-hint').getAttribute('aria-label'),'구매 다시 확인');assert.equal(await page.locator('#hint').textContent(),'구매 다시 확인');

@@ -253,18 +253,10 @@
           <a class="agit-life-tile agit-life-tile--4" href="/features/fanpages/index.html" data-act="agit-fan" aria-label="팬페이지"><span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span><span class="agit-life-art"><img src="/features/home/daily-fanpages.webp" alt="" width="600" height="400" loading="lazy"></span><span class="agit-life-title"><strong>팬페이지</strong><small>좋아하는 이야기</small></span></a>
         </div>
       </section>
-      <nav class="agit-reading-grid" aria-label="바이오리듬과 운세">
-        <a class="agit-reading-card agit-biorhythm-banner" href="/features/biorhythm/" aria-label="오늘의 바이오리듬, 5 ZU, 같은 생일로 결제 후 24시간 이용">
+      <nav class="agit-reading-grid" aria-label="바이오리듬">
+        <a class="agit-reading-card agit-biorhythm-banner" href="/features/biorhythm/" aria-label="바이오리듬">
           <img src="/features/home/daily-biorhythm.webp" width="600" height="400" alt="" loading="lazy">
           <span class="agit-reading-copy"><strong>바이오리듬</strong><small><span>5 ZU</span><span>24시간</span></small></span>
-        </a>
-        <a class="agit-reading-card agit-tarot-banner" href="/games/moonlit-tarot/" aria-label="달의 마녀 타로, 전체운세 30 ZU, 나머지 분야 각각 10 ZU, 결제 후 24시간 이용">
-          <img src="/features/home/daily-tarot.webp" width="600" height="400" alt="" loading="lazy">
-          <span class="agit-reading-copy"><strong>타로</strong><small><span>분야별 10 ZU</span><span>전체 30 ZU</span></small></span>
-        </a>
-        <a class="agit-reading-card agit-saju-banner" href="/games/starlit-saju/" aria-label="별빛 사주팔자, 전체 풀이 30 ZU, 평생운·올해운·월별운 각각 10 ZU">
-          <img src="/features/home/daily-saju.webp" width="600" height="400" alt="" loading="lazy">
-          <span class="agit-reading-copy"><strong>사주</strong><small><span>개별 10 ZU</span><span>전체 30 ZU</span></small></span>
         </a>
       </nav>
       <footer class="agit-footer"><span>오쭈다 아지트</span><button type="button" data-act="feedback-open">의견 보내기 <span aria-hidden="true">→</span></button></footer>

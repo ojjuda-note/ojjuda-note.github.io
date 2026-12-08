@@ -449,12 +449,12 @@ test('insufficient full-purchase balance reports the required total without unlo
   const { server, page } = harness();
   const payment = page().payment;
   server.coins.set(server.a, 29);
-  await assert.rejects(startQuoted(payment, birth(), all), error => error.code === 'coins' && /30쭈/.test(error.message));
+  await assert.rejects(startQuoted(payment, birth(), all), error => error.code === 'coins' && /30 ZU/.test(error.message));
   assert.equal(server.coins.get(server.a), 29);
   assert.equal(server.receipts.size, 0);
   assert.equal(server.allOrders.size, 0);
   await startQuoted(payment, birth(), annual);
-  await assert.rejects(startQuoted(payment, birth(), all), error => error.code === 'coins' && /20쭈/.test(error.message));
+  await assert.rejects(startQuoted(payment, birth(), all), error => error.code === 'coins' && /20 ZU/.test(error.message));
   assert.equal(server.coins.get(server.a), 19);
   assert.equal(server.receipts.size, 1);
   assert.equal(server.allOrders.size, 0);

@@ -11,8 +11,8 @@ const messages = {
   not_signed_in: '아지트에 로그인한 뒤 사주를 펼쳐 주세요.',
   member_required: '아지트 회원으로 로그인하면 사주를 볼 수 있어요.',
   banned: '현재 계정으로는 사주를 펼칠 수 없어요.',
-  coins: '쭈가 부족해요. 표시된 이용료와 보유한 쭈를 확인해 주세요.',
-  wallet_unavailable: '보유한 쭈를 확인하지 못했어요. 잠시 후 다시 눌러 주세요.',
+  coins: 'ZU가 부족해요. 표시된 이용료와 보유한 ZU를 확인해 주세요.',
+  wallet_unavailable: '보유한 ZU를 확인하지 못했어요. 잠시 후 다시 눌러 주세요.',
   request_conflict: '사주 이용 내역을 확인하지 못했어요. 새로고침한 뒤 다시 눌러 주세요.',
   invalid: '사주 이용 정보를 확인하지 못했어요. 입력을 확인한 뒤 다시 눌러 주세요.',
   mode_changed: '이용 모드가 바뀌었어요. 표시된 이용료를 확인한 뒤 다시 눌러 주세요.',
@@ -26,7 +26,7 @@ const messages = {
 function problem(code = 'network', details = {}) {
   const required = details.required ?? details.price;
   const message = code === 'coins' && [10, 20, 30].includes(required)
-    ? `쭈가 부족해요. 선택한 풀이를 열려면 ${required}쭈가 필요해요.`
+    ? `ZU가 부족해요. 선택한 풀이를 열려면 ${required} ZU가 필요해요.`
     : messages[code] || messages.network;
   const error = new Error(message);
   error.name = 'SajuPaymentError';

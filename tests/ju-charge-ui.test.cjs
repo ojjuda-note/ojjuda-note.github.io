@@ -102,8 +102,8 @@ async function fixture(context, source, rpc) {
         const dialog = page.getByRole('dialog', { name: 'ZU 충전', exact: true });
         await page.waitForFunction(() => !document.querySelector('.ju-charge-checkout').disabled);
         assert.equal(await dialog.locator('[data-ju-pack]').count(), 6);
-        assert.match(await dialog.locator('#ju-charge-description').innerText(), /쭈\(ZU\)/);
-        assert.equal(await dialog.locator('[data-ju-balance]').innerText(), coins.toLocaleString('ko-KR') + '쭈');
+        assert.match(await dialog.locator('#ju-charge-description').innerText(), /ZU는 아지트·공원·파장에서 함께 사용할 수 있어요/);
+        assert.equal(await dialog.locator('[data-ju-balance]').innerText(), coins.toLocaleString('ko-KR') + ' ZU');
         const readsBefore=balanceReads;
         await dialog.locator('.ju-charge-refresh').evaluate(button=>{button.click();button.click();});
         await page.waitForFunction(()=>!document.querySelector('.ju-charge-checkout').disabled);
@@ -111,7 +111,7 @@ async function fixture(context, source, rpc) {
         assert.equal(await dialog.evaluate(node => getComputedStyle(node).backgroundColor), await page.evaluate(() => { const probe = document.createElement('div'); probe.style.backgroundColor = 'var(--surface)'; document.body.append(probe); const color = getComputedStyle(probe).backgroundColor; probe.remove(); return color; }));
         for (const [won, count, bonus] of packages) {
           const pack = dialog.locator(`[data-ju-pack="p${won}"]`);
-          assert.match(await pack.textContent(), new RegExp(count+'\\s*쭈'));
+          assert.match(await pack.textContent(), new RegExp(count+'\\s*ZU'));
           await pack.click();
           assert.equal(await pack.getAttribute('aria-pressed'), 'true');
           assert.equal(await dialog.locator('[data-ju-total]').textContent(), `총 ${count + bonus} ZU`);

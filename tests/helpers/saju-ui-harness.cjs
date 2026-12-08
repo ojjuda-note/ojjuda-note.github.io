@@ -185,7 +185,7 @@ async function harness(options = {}) {
       const identityVersion=this.identityVersion;
       if(state.initGate)await state.initGate.promise;
       if(identityVersion!==this.identityVersion)throw Object.assign(new Error('로그인한 계정이 바뀌었어요.'),{code:'account_changed'});
-      if(state.failInit>0){state.failInit--;throw Object.assign(new Error('보유 쭈를 확인하지 못했어요.'),{code:'network'});}
+      if(state.failInit>0){state.failInit--;throw Object.assign(new Error('보유 ZU를 확인하지 못했어요.'),{code:'network'});}
       this.ready=true;return {signedIn:state.signedIn&&!this.anonymous,adminPreview:state.adminPreview};
     }
     async status(chart) {
@@ -210,7 +210,7 @@ async function harness(options = {}) {
       const missing=legacy?[]:targets.filter(item=>!this.isActive(state.receipts.get(`${profile}|${item.topic}|${item.year}`)));
       const charged=missing.length*10,replayed=charged===0;
       if(charged!==target.expectedCharge)throw Object.assign(new Error('이용 금액이 바뀌었어요. 표시된 금액을 확인한 뒤 다시 눌러 주세요.'),{code:'price_changed'});
-      if (state.coins < charged) throw Object.assign(new Error(`쭈가 부족해요. 선택한 풀이에는 ${charged}쭈가 필요해요.`), {code:'coins'});
+      if (state.coins < charged) throw Object.assign(new Error(`ZU가 부족해요. 선택한 풀이에는 ${charged} ZU가 필요해요.`), {code:'coins'});
       for (const item of missing) {
         const request_id=`00000000-0000-4000-8000-${String(state.nextRequest++).padStart(12,'0')}`;
         state.receipts.set(`${profile}|${item.topic}|${item.year}`,{profile,...item,price:10,request_id,

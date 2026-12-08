@@ -128,7 +128,7 @@ test('server strings render as text and unrelated private fields are never displ
   assert.match(f.host.textContent, /대상 연도 2027년/);
   assert.match(f.q('.afp-charge').textContent, /실제 차감10 ZU/);
   assert.doesNotMatch(f.host.textContent, /private-birth-date|private-reading-content/);
-  assert.equal(f.qa('button').some(node => /환불|쭈 수정|지급/.test(node.textContent)), false);
+  assert.equal(f.qa('button').some(node => /환불|ZU 수정|지급/.test(node.textContent)), false);
 });
 
 test('empty results and network failures are distinguished; failed reload never leaves stale totals or receipts', async t => {

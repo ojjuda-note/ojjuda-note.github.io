@@ -459,7 +459,7 @@ function harness() {
   lowBalance.server.coins.set('member-a', 29);
   const lowBalancePage = lowBalance.page();
   await lowBalancePage.payment.init();
-  await assert.rejects(lowBalancePage.payment.start('overall'), error => error.code === 'coins' && /30쭈/.test(error.message));
+  await assert.rejects(lowBalancePage.payment.start('overall'), error => error.code === 'coins' && /30 ZU/.test(error.message));
   assert.equal(lowBalance.server.coins.get('member-a'), 29);
   assert.equal(lowBalance.server.receipts.size, 0);
   assert.equal((await lowBalancePage.payment.start('money')).price, 10);

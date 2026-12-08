@@ -177,7 +177,7 @@ const server = http.createServer((request, response) => {
     await page.locator('#welcome-next').click();
     await page.locator('#summon-button:not([disabled])').waitFor();
     await page.locator('[data-topic="money"]').click();
-    assert.equal(await page.locator('.tarot-price strong').textContent(), '1회 10쭈');
+    assert.equal(await page.locator('.tarot-price strong').textContent(), '1회 10 ZU');
     assert.equal(await page.locator('[data-topic="money"]').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('[data-topic="overall"]').getAttribute('aria-pressed'), 'false');
     await page.screenshot({ path: path.join(artifacts, 'tarot-intro-mobile.png'), animations: 'disabled' });
@@ -763,7 +763,7 @@ const server = http.createServer((request, response) => {
       await nextFlow(form,2,'compatibility confirm '+viewport);
       const values=await formSnapshot(form),review=await form.locator('[data-flow-review]:visible').textContent();
       assert.ok(['예시 A','예시 B','1990','1992'].every(value=>review.includes(value)),'the confirmation keeps both people distinguishable');
-      assert.equal(await saju.locator('#compatibility-price').textContent(),'궁합 · 20쭈');
+      assert.equal(await saju.locator('#compatibility-price').textContent(),'궁합 · 20 ZU');
       await form.locator('[data-flow-back]:visible').click();await assertFlowStage(form,1,'compatibility back B '+viewport);
       assert.deepEqual(await formSnapshot(form),values);
       await form.locator('[data-flow-back]:visible').click();await assertFlowStage(form,0,'compatibility back A '+viewport);

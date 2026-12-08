@@ -125,7 +125,7 @@ async function checkSignalPurchaseLayout(page,dir) {
   const dialog=page.getByRole('dialog',{name:'추가 신호 구매',exact:true});
   await dialog.locator('.signal-offers label').nth(5).waitFor();
   assert.deepEqual(await dialog.locator('.signal-offers strong').allTextContents(),signalOffers.map(offer=>'신호 '+offer.quantity+'개'));
-  assert.deepEqual(await dialog.locator('.signal-offers b').allTextContents(),signalOffers.map(offer=>offer.price+'쭈'));
+  assert.deepEqual(await dialog.locator('.signal-offers b').allTextContents(),signalOffers.map(offer=>offer.price+'ZU'));
   for(const width of [320,390,1080]){
     await page.setViewportSize({width,height:844});
     const layout=await dialog.locator('.signal-offers').evaluate(grid=>{
