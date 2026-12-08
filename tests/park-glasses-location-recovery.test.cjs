@@ -78,6 +78,7 @@ async function setup({user='guest',steps=[locate],installed=false,bridge=true,re
     fetch:weather||(async()=>({ok:true,json:async()=>({source:'kma',temperature:-2,label:'눈',expiresAt:Clock.now()+40000})}))};
   ctx.createSpeedMeter=(await import('../note/rokid-agent/lib/speed.js')).createSpeedMeter;
   ctx.cityAt=(await import('../note/glasses-city.mjs')).cityAt;
+  ctx.districtAt=async()=>'';
   vm.runInNewContext(readFileSync(path.join(root,'note/glasses.js'),'utf8').replace(/^import .*?;\r?\n/gm,''),ctx);
   await flush(); await sched.advance(0);
   return {get,hud:window.OJJUDA_GLASS_PREVIEW,calls,stats,advance:sched.advance};

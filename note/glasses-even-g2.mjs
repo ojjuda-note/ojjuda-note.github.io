@@ -5,13 +5,36 @@ function box(id, name, x, y, w, h, content, capture = 0, border = 0) {
     content, isEventCapture:capture, borderWidth:border, borderColor:10, paddingLength:border ? 4 : 0};
 }
 
+// The glasses page holds at most eight text containers, so the city, the
+// 구·읍·면·동 and the weather share one box in the empty left column. A long name
+// is shortened by its drawn width rather than allowed to run past the box.
+function fit(text, units = 26) {
+  let width = 0;
+  const chars = Array.from(text);
+  for (let i = 0; i < chars.length; i++) {
+    const char = chars[i];
+    width += char === ' ' ? .35 : char.codePointAt(0) < 128 ? .55 : 1;
+    if (width > units) return chars.slice(0, Math.max(1, i)).join('').trimEnd() + '…';
+  }
+  return text;
+}
+function placeOf(view) {
+  const city = fit(view.city ?? '', 20), district = fit(view.district ?? '', 26);
+  return {city, district, weather:fit(view.weatherText ?? view.weather ?? '', 26)};
+}
+
 export function g2Page(view) {
   if (view.paused) return {containerTotalNum:1,textObject:[box(1,'standby',0,0,576,288,' ',1)]};
   const cards = view.cards;
+  const place = placeOf(view);
+  // Reader mode keeps the one weather line under the left column, with the
+  // 구·읍·면·동 in front of the temperature.
+  const merged = view.reader ? [place.district || place.city, place.weather].filter(Boolean).join(' · ') :
+    [place.city, place.district, place.weather].filter(Boolean).join('\n');
   const fields = [
     box(1,'clock',12,6,426,32,view.clockText ?? view.time),
     box(2,'battery',454,6,118,32,(view.battery ?? '—') + '%' + (view.charging ? ' ⚡' : '')),
-    box(3,'weather',12,248,325,36,view.weather),
+    box(3,'weather',12,view.reader ? 248 : 176,325,view.reader ? 36 : 108,merged),
     box(4,'speed',426,248,146,36,(view.speed ?? '—') + ' km/h')
   ];
   if (view.reader) {
@@ -31,8 +54,10 @@ export function g2Page(view) {
 
 function simplePage(view) {
   const clock = view.clockText ?? view.time;
+  const place = placeOf(view);
   const lines = view.reader ? [clock, view.reader.title, view.reader.body, view.reader.distance] :
-    [clock, ...view.cards.map((card,i) => [(i === 0 ? '▶ ' : '') + card.oneLine,card.distance].filter(Boolean).join('  ')), view.weather, (view.speed ?? '—') + ' km/h'];
+    [clock, ...view.cards.map((card,i) => [(i === 0 ? '▶ ' : '') + card.oneLine,card.distance].filter(Boolean).join('  ')),
+      [place.city, place.district].filter(Boolean).join(' '), place.weather, (view.speed ?? '—') + ' km/h'];
   const content = view.paused ? ' ' : lines.filter(Boolean).join('\n').slice(0,750);
   return {containerTotalNum:1,textObject:[box(1,'park',8,8,560,272,content || '오쭈다 공원',1)]};
 }

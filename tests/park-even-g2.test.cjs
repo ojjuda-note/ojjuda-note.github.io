@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'..');
 const row=(id,body,band,extra={})=>({id,body,distance_band:band,kind:'memo',tags:[],...extra});
 const cards=[row('a','첫 카드','근처'),row('b','둘째 카드','2km'),row('c','먼 카드','12km'),row('z','숨김','근처',{tags:['19금']})];
 
-async function setup({now=Date.now(),granted=false,user='member',installed=false,guestFix,nativeFix,replies,weather,nearby=cards,recent=[row('pub','공개 원글',null)],publicItems=[]}={}) {
+async function setup({now=Date.now(),granted=false,user='member',installed=false,guestFix,nativeFix,replies,weather,nearby=cards,recent=[row('pub','공개 원글',null)],publicItems=[],district}={}) {
   const elements=new Map(), window=new EventTarget();
   const get=id=>{
     if(!elements.has(id))elements.set(id,Object.assign(new EventTarget(),{parentElement:{},textContent:'',focus(){},hidden:false}));
@@ -46,6 +46,7 @@ async function setup({now=Date.now(),granted=false,user='member',installed=false
   const {createSpeedMeter} = await import('../note/rokid-agent/lib/speed.js');
   ctx.createSpeedMeter = createSpeedMeter;
   ctx.cityAt=(await import('../note/glasses-city.mjs')).cityAt;
+  ctx.districtAt=async(...args)=>typeof district==='function'?district(...args):district||'';
   vm.runInNewContext(readFileSync(path.join(root,'note/glasses.js'),'utf8').replace(/^import .*?;\r?\n/gm,''),ctx);
   await delay(20);
   return {window,document,perm,get,calls,hud:window.OJJUDA_GLASS_PREVIEW,
@@ -162,6 +163,43 @@ test('visible replies use their own bands, paginate, retry and discard stale res
   assert.equal(get('glass-reader-body').textContent,'먼 카드');
   assert.equal(JSON.stringify(hud.getView()).includes('latitude'),false);
 });
+test('the district line sits under the city and clears when the city changes',async()=>{
+  const {get,hud,advance}=await setup({granted:true,district:lat=>lat>36.5?'종로구 사직동':'수성구 만촌1동'});
+  await delay(10);
+  assert.equal(get('glass-district').textContent,'종로구 사직동');
+  assert.equal(get('glass-district').hidden,false);
+  assert.equal(hud.getView().district,'종로구 사직동');
+  assert.equal(hud.getView().city,'서울');
+  assert.equal(get('glass-weather').textContent,'서울 · -2°C · 눈','the region and weather line stays as it was');
+  advance(2000);
+  hud.setLocation({latitude:35.8721,longitude:128.6488,accuracy:6,speed:3});
+  assert.equal(hud.getView().city,'대구','the fix moved to another city');
+  assert.equal(hud.getView().district,'','the old 구·동 does not stay under the new city');
+  await delay(10);
+  assert.equal(get('glass-district').textContent,'수성구 만촌1동');
+});
+
+test('walking about half a kilometre re-reads the card kilometres before the minute is up',async()=>{
+  const {hud,calls,advance}=await setup({granted:true});
+  const nearby=()=>calls.filter(c=>c.params.p_sort==='nearby');
+  assert.equal(nearby().length,1);
+  advance(11000);
+  hud.setLocation({latitude:37.5665,longitude:126.978,accuracy:6,speed:3});await delay(0);
+  assert.equal(nearby().length,1,'standing still keeps the minute between reads');
+  hud.setLocation({latitude:37.5721,longitude:126.978,accuracy:6,speed:3});await delay(0);
+  assert.equal(nearby().length,2,'a six hundred metre walk reads the cards again');
+  assert.equal(nearby().at(-1).params.p_lat,37.5721,'the new place is the one asked about');
+  advance(3000);
+  hud.setLocation({latitude:37.5784,longitude:126.978,accuracy:6,speed:3});await delay(0);
+  assert.equal(nearby().length,2,'the ten-second floor holds back a second read');
+  advance(8000);
+  hud.setLocation({latitude:37.5785,longitude:126.978,accuracy:6,speed:3});await delay(0);
+  assert.equal(nearby().length,3,'once ten seconds have passed the moved place is read');
+  advance(2000);
+  hud.setLocation({latitude:37.5801,longitude:126.978,accuracy:6,speed:3});await delay(0);
+  assert.equal(nearby().length,3,'a short step under five hundred metres still waits');
+});
+
 test('local midnight updates the clock, date and weekday together',async()=>{
   const {get,hud,advance}=await setup({now:new Date(2026,10,27,23,59,59,900).getTime()});
   assert.equal(get('glass-clock').textContent,'11월 27일 (금) · 23:59');
@@ -247,7 +285,7 @@ test('G2 startup waits for a connected device, opens a simple page and retains c
     .replace(/^import [^;]+;/,'').replaceAll('export ', '');
   const attach=vm.runInNewContext(code+'\nattachEvenG2',{window:new EventTarget(),setTimeout,clearTimeout,
     waitForEvenAppBridge:async()=>bridge});
-  const hud={setBattery(){},getView(){return {time:'19:43',cards:[{oneLine:'공원 카드',distance:''}],weather:'4°C'};}};
+  const hud={setBattery(){},getView(){return {time:'19:43',cards:[{oneLine:'공원 카드',distance:''}],weather:'4°C',city:'김천시',district:'남면'};}};
   await assert.rejects(attach(hud),/DEVICE/);assert.equal(bridge.starts.length,0);
   bridge.connected=true;
   const device=await attach(hud);
@@ -255,6 +293,7 @@ test('G2 startup waits for a connected device, opens a simple page and retains c
   assert.equal(bridge.starts.length,1);
   assert.equal(bridge.starts[0].containerTotalNum,1);
   assert.match(bridge.starts[0].textObject[0].content,/공원 카드/);
+  assert.match(bridge.starts[0].textObject[0].content,/김천시 남면/,'the plain page keeps the city and the 구·동 too');
   assert.match(bridge.updates.at(-1).content,/공원 카드/);
   device.dispose();
 });

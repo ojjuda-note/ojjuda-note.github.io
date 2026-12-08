@@ -1,4 +1,4 @@
-import {cityAt} from './glasses-city.mjs?v=20261126-city1';
+import {cityAt,districtAt} from './glasses-city.mjs?v=20261208-district1';
 import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold1';
 
 (() => {
@@ -32,6 +32,15 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
     const chars = Array.from(value.replace(/\s+/g, ' ').trim());
     return chars.length > 16 ? chars.slice(0, 15).join('') + '…' : chars.join('');
   };
+  // Cards carry kilometre bands, so they are re-read once the walker has actually
+  // moved instead of waiting out the full minute in a different street.
+  const metersBetween = (from,to) => {
+    if (!from || !to) return 0;
+    const rad = Math.PI / 180;
+    const x = (to.longitude-from.longitude)*rad*Math.cos((from.latitude+to.latitude)/2*rad);
+    const y = (to.latitude-from.latitude)*rad;
+    return Math.sqrt(x*x+y*y) * 6371000;
+  };
   function model() {
     const now = Date.now();
     const cards = rows.slice(index, index + 2).map((row, offset) => ({
@@ -51,8 +60,11 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
         prev:t.at>0 || !!t.parent, next:t.at<t.items.length || (!t.busy && (!!t.next || t.error))};
     }
     const time = clock.format(now);
+    const city = tracking?.city ?? '', district = city ? tracking?.district ?? '' : '';
+    const weatherText = weather && weather.expiresAt>now ? weather.text : weatherHint;
     return {time, clockText:calendar.format(now)+' · '+time, battery, charging, speed:tracking?.meter.read(now) ?? null,
-      weather:[tracking?.city, weather && weather.expiresAt>now ? weather.text : weatherHint].filter(Boolean).join(' · '),
+      city, district, weatherText,
+      weather:[city, weatherText].filter(Boolean).join(' · '),
       cards, card:cards[0] || null, expanded:!!reader, reader, sample, paused};
   }
   function render() {
@@ -67,6 +79,8 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
     byId('glass-clock').textContent = view.clockText;
     byId('glass-battery').textContent = (battery == null ? '—' : battery) + '%' + (charging ? ' ⚡' : '');
     byId('glass-weather').textContent = view.weather;
+    byId('glass-district').textContent = view.district;
+    byId('glass-district').hidden = !view.district;
     byId('glass-speed').textContent = (view.speed ?? '—') + ' km/h';
     byId('glass-selected').hidden = !view.cards.length || view.expanded || view.paused;
     buttons.forEach((button,n) => {
@@ -312,7 +326,7 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
     if (active.lastFix && at < active.lastFix) return;
     active.lastFix = at; active.hadFix = true;
     const city = accuracy == null || (Number.isFinite(accuracy) && accuracy >= 0 && accuracy <= 5000) ? cityAt(latitude,longitude) : '';
-    if(city!==active.city){active.city=city;active.nextFeed=0;}
+    if(city!==active.city){active.city=city;active.district='';active.nextFeed=0;}
     // Guests use the public feed's distance bands. Keep the precise fix on the phone.
     active.fix = active.owner ? {latitude,longitude} :
       {latitude:Math.round(latitude*1000)/1000, longitude:Math.round(longitude*1000)/1000};
@@ -324,11 +338,24 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
       (accuracy == null || (Number.isFinite(accuracy) && accuracy <= 50));
     if (measurable) active.meter.update({latitude,longitude,accuracy,speed:meters,timestamp:at}, Date.now());
     if (weatherHint === weakSignal) weatherHint = '날씨 · 현재 위치';
-    if (Date.now() >= active.nextFeed) {
-      active.nextFeed = Date.now()+60000;
+    // A fix in the same 시·군 used to keep the first card list for a whole minute,
+    // so the kilometre beside a card stayed at the old place. Moving about 500m
+    // re-reads the list at once; standing still still waits the minute, and the
+    // ten-second floor keeps a fast walk from turning into a request every fix.
+    const now = Date.now();
+    if (now >= active.nextFeed || (active.feedFix && now-active.lastFeedAt >= 10000 &&
+        metersBetween(active.feedFix, active.fix) >= 500)) {
+      active.nextFeed = now+60000;
+      active.lastFeedAt = now;
+      active.feedFix = {...active.fix};
       void loadCards(active.fix, active);
     }
     void loadWeather({latitude,longitude,accuracy,capturedAt:at}, active);
+    if (city) void districtAt(latitude,longitude).then(name => {
+      if (tracking !== active || !name || active.district === name) return;
+      active.district = name;
+      render();
+    }, () => {});
     render();
   }
   let locationFailed = false;
@@ -501,7 +528,7 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
     message.textContent = 'G2 연결을 기다리는 중…';
     let stage = 'SDK';
     try {
-      const sdk = await import('/park/even-g2.bundle.mjs?v=20261208-gps-fallback1');
+      const sdk = await import('/park/even-g2.bundle.mjs?v=20261208-district1');
       if (typeof sdk?.attachEvenG2 !== 'function') throw Error('SDK');
       stage = 'BRIDGE';
       hardware = await sdk.attachEvenG2(window.OJJUDA_GLASS_PREVIEW);
