@@ -1,5 +1,5 @@
 import {cityAt} from './glasses-city.mjs?v=20261126-city1';
-import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
+import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold1';
 
 (() => {
   'use strict';
@@ -265,14 +265,17 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
       return;
     }
     const key = grid.nx + ',' + grid.ny;
-    if (active.grid === key && (active.weatherRequest || Date.now()<active.weatherRetry)) return;
+    const now = Date.now();
+    if (active.grid === key && (active.weatherRequest || now<active.weatherRetry)) return;
     active.weatherRequest?.abort();
     const request = new AbortController();
     const abort = () => request.abort();
     active.controller.signal.addEventListener('abort',abort,{once:true});
     const timer = setTimeout(abort,12000);
-    if (active.grid !== key) weather = null;
-    active.grid=key; active.weatherRequest=request; active.weatherRetry=Date.now()+60000;
+    // Entering a new 격자 is not a reason to blank the screen: the last observation
+    // stays until the new one answers, and only a stale one is dropped.
+    if (!(weather && weather.expiresAt > now)) weather = null;
+    active.grid=key; active.weatherRequest=request; active.weatherRetry=now+60000;
     weatherHint='날씨 확인 중';
     const current=()=>tracking===active && active.weatherRequest===request;
     try {
@@ -289,7 +292,12 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
       weather={text:[Number.isFinite(data.temperature) ? data.temperature+'°C' : '',data.label].filter(Boolean).join(' · '),expiresAt:data.expiresAt};
       active.weatherRetry=data.expiresAt; weatherHint='날씨 갱신 중';
     } catch(error) {
-      if (current()) weatherHint=error?.code==='disabled'?'날씨 · 위치 사용 제한':'기상청 응답 대기';
+      if (!current()) return;
+      if (error?.code==='disabled') { weatherHint='날씨 · 위치 사용 제한'; return; }
+      // A tunnel's dropped network or a slow KMA answer used to cost a full minute
+      // before the same 격자 was asked again. Ask again from the next fix.
+      active.weatherRetry=Date.now()+5000;
+      weatherHint='기상청 응답 대기';
     } finally {
       clearTimeout(timer); active.controller.signal.removeEventListener('abort',abort);
       if (current()) {active.weatherRequest=null; render();}
@@ -302,13 +310,19 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude)>90 ||
         Math.abs(longitude)>180 || !Number.isFinite(at) || Date.now()-at > 30000 || at > Date.now()+2000) return;
     if (active.lastFix && at < active.lastFix) return;
-    active.lastFix = at;
+    active.lastFix = at; active.hadFix = true;
     const city = accuracy == null || (Number.isFinite(accuracy) && accuracy >= 0 && accuracy <= 5000) ? cityAt(latitude,longitude) : '';
     if(city!==active.city){active.city=city;active.nextFeed=0;}
     // Guests use the public feed's distance bands. Keep the precise fix on the phone.
     active.fix = active.owner ? {latitude,longitude} :
       {latitude:Math.round(latitude*1000)/1000, longitude:Math.round(longitude*1000)/1000};
-    active.meter.update({latitude,longitude,accuracy,speed:meters,timestamp:at}, Date.now());
+    // A coarse fix (a fallback request, or a cell-tower sized circle) still finds the
+    // city, the weather and the nearest cards, but it must never become a speed
+    // reading: the jump between two towers shows up as a hundred km/h. The meter's
+    // own usable limit is 50m, so anything coarser is kept out of it.
+    const measurable = value?.fallback !== true &&
+      (accuracy == null || (Number.isFinite(accuracy) && accuracy <= 50));
+    if (measurable) active.meter.update({latitude,longitude,accuracy,speed:meters,timestamp:at}, Date.now());
     if (weatherHint === weakSignal) weatherHint = '날씨 · 현재 위치';
     if (Date.now() >= active.nextFeed) {
       active.nextFeed = Date.now()+60000;
@@ -339,7 +353,7 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
     if (paused || document.hidden || sample || tracking || !db || owner === undefined || !service) return;
     // Member web reads recheck account permissions with the server on every fix.
     const interval = owner && !installed ? 10000 : 2000;
-    const active = {owner, native:installed, controller:new AbortController(), nextFeed:0,
+    const active = {owner, native:installed, controller:new AbortController(), nextFeed:0, hadFix:false,
       meter:createSpeedMeter(interval === 10000 ? 15000 : 8000)};
     tracking=active; locationFailed=false;
     locate.textContent='위치 끄기'; weatherHint='현재 위치 확인 중'; render();
@@ -382,7 +396,10 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
         weather=null; weatherHint=weakSignal; status.textContent=weakSignal;
         active.nextFeed=0;
         render();
-        const wait=Math.min(24000, 6000 * 2 ** Math.min(retries++, 2));
+        // Coming out of a tunnel should be noticed within seconds; a cold start can
+        // wait a little longer before the first fix arrives.
+        const base=active.hadFix ? 3000 : 6000;
+        const wait=Math.min(12000, base * 2 ** Math.min(retries++, 2));
         active.timer=setTimeout(()=>read().catch(fail), wait);
         return;
       }
@@ -484,7 +501,7 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
     message.textContent = 'G2 연결을 기다리는 중…';
     let stage = 'SDK';
     try {
-      const sdk = await import('/park/even-g2.bundle.mjs?v=20261127-date1');
+      const sdk = await import('/park/even-g2.bundle.mjs?v=20261208-gps-fallback1');
       if (typeof sdk?.attachEvenG2 !== 'function') throw Error('SDK');
       stage = 'BRIDGE';
       hardware = await sdk.attachEvenG2(window.OJJUDA_GLASS_PREVIEW);

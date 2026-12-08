@@ -38,11 +38,22 @@ function simplePage(view) {
 }
 
 const attemptedStartup = new WeakSet();
+// A tunnel mouth and a cold phone GPS both answer slowly, and waiting twelve
+// seconds for the precise fix delays every card and speed update after it.
+const fastFixMs = 6500, coarseFixMs = 6000;
+async function askForFix(bridge, accuracy, timeoutMs) {
+  try { return await bridge.getAppLocation({accuracy, timeoutMs}); } catch { return null; }
+}
 export async function readPhonePosition() {
   const bridge = await waitForEvenAppBridge();
-  const fix = await bridge.getAppLocation({accuracy:AppLocationAccuracy.High, timeoutMs:12000});
-  if (!fix) throw Error('휴대폰의 위치 기능과 Even 앱의 위치 권한을 확인해 주세요.');
-  return fix;
+  const precise = await askForFix(bridge, AppLocationAccuracy.High, fastFixMs);
+  if (precise) return precise;
+  // The coarse request runs only when the precise one came back empty. Its fix is
+  // marked so the phone view can use it for the city and the cards but keep it
+  // out of the speed estimate, where a tower-sized circle would jump the reading.
+  const coarse = await askForFix(bridge, AppLocationAccuracy.Medium, coarseFixMs);
+  if (coarse) return {...coarse, fallback:'medium'};
+  throw Error('휴대폰의 위치 기능과 Even 앱의 위치 권한을 확인해 주세요.');
 }
 export async function attachEvenG2(hud) {
   let timer;

@@ -37,7 +37,7 @@ function scheduler(base) {
   };
 }
 
-async function setup({user='guest',steps=[locate],installed=false,bridge=true,recentRows=recent,nearbyRows=cards}={}) {
+async function setup({user='guest',steps=[locate],installed=false,bridge=true,recentRows=recent,nearbyRows=cards,weather,cell}={}) {
   const elements=new Map(), window=new EventTarget();
   const get=id=>{
     if(!elements.has(id))elements.set(id,Object.assign(new EventTarget(),{parentElement:{},textContent:'',focus(){},hidden:false}));
@@ -70,12 +70,12 @@ async function setup({user='guest',steps=[locate],installed=false,bridge=true,re
   window.OJJUDA_CONFIG={supabaseUrl:'https://example.test',supabaseKey:'test'};
   window.OjjudaLocation={preference:async()=>({enabled:true}),authorizePosition:async()=>({}),
     readGuestPosition:nextFix,readPosition:nextFix,observe(){return ()=>{};},
-    weatherGrid:()=>({nx:92,ny:131}),weatherCell:()=>({nx:92,ny:131})};
+    weatherGrid:cell||(()=>({nx:92,ny:131})),weatherCell:cell||(()=>({nx:92,ny:131}))};
   window.OjjudaEvenG2=bridge?{readPhonePosition:nextFix}:undefined;
   const ctx={window,document,location:{href:'https://ojjuda.kr/park/glasses.html'},URL,URLSearchParams,Date:Clock,
     navigator:{permissions:{query:async()=>perm}},Intl,AbortController,CustomEvent,
     setInterval:()=>1,clearInterval(){},setTimeout:sched.setTimeout,clearTimeout:sched.clearTimeout,
-    fetch:async()=>({ok:true,json:async()=>({source:'kma',temperature:-2,label:'눈',expiresAt:Clock.now()+40000})})};
+    fetch:weather||(async()=>({ok:true,json:async()=>({source:'kma',temperature:-2,label:'눈',expiresAt:Clock.now()+40000})}))};
   ctx.createSpeedMeter=(await import('../note/rokid-agent/lib/speed.js')).createSpeedMeter;
   ctx.cityAt=(await import('../note/glasses-city.mjs')).cityAt;
   vm.runInNewContext(readFileSync(path.join(root,'note/glasses.js'),'utf8').replace(/^import .*?;\r?\n/gm,''),ctx);
@@ -149,4 +149,38 @@ test('the glasses bridge retries a transient phone GPS failure',async()=>{
   assert.equal(stats.reads,2);
   assert.equal(get('glass-first-body').textContent,'첫 카드');
   assert.match(get('glass-weather').textContent,/경주/);
+});
+
+test('a slow KMA answer is asked again five seconds later instead of waiting a minute',async()=>{
+  let asks=0;
+  const weather=async()=>{
+    if(++asks===1) throw Error('network');
+    return {ok:true,json:async()=>({source:'kma',temperature:-1,label:'눈',expiresAt:clock()+3600000})};
+  };
+  const {get,advance}=await setup({installed:true,steps:[locate],weather});
+  assert.match(get('glass-weather').textContent,/기상청 응답 대기/);
+  assert.equal(asks,1);
+  await advance(4000);
+  assert.equal(asks,1,'the short retry window is respected');
+  await advance(4000);
+  assert.equal(asks,2,'the same 격자 is asked again after about five seconds');
+  assert.match(get('glass-weather').textContent,/-1°C · 눈/);
+  assert.equal(get('glass-weather').textContent.includes('기상청 응답 대기'),false);
+});
+
+test('a new KMA 격자 keeps the last observation until the new one answers',async()=>{
+  let asks=0;
+  const weather=async()=>{
+    if(++asks===1) return {ok:true,json:async()=>({source:'kma',temperature:-2,label:'눈',expiresAt:clock()+3600000})};
+    throw Error('network');
+  };
+  const cell=fix=>fix.latitude>35.5?{nx:92,ny:131}:{nx:93,ny:131};
+  const {get,hud,advance}=await setup({steps:[locate],weather,cell});
+  assert.match(get('glass-weather').textContent,/경주시 · -2°C · 눈/);
+  hud.setLocation({latitude:35.1,longitude:129.1,accuracy:8});
+  await advance(0);
+  assert.equal(asks,2,'the new 격자 is fetched at once');
+  assert.match(get('glass-weather').textContent,/-2°C · 눈/,'the previous observation stays on screen');
+  assert.equal(get('glass-weather').textContent.includes('기상청 응답 대기')||
+    get('glass-weather').textContent.includes('위치 확인 중'),false,'the screen does not fall back to a wait message');
 });

@@ -64,10 +64,26 @@ test('current location on entry, nearby cards, consented weather, stale speed an
   assert.equal(hud.getView().card.count,3);
   hud.setBattery(0,true);assert.equal(get('glass-battery').textContent,'0% ⚡');
   hud.setBattery(null);assert.equal(get('glass-battery').textContent,'—%');
-  advance(16000);assert.equal(get('glass-speed').textContent,'— km/h');
+  // A lost signal holds the last measured speed as an estimate, then lets it go.
+  advance(16000);assert.equal(get('glass-speed').textContent,'~11 km/h');
+  advance(12000);assert.equal(get('glass-speed').textContent,'— km/h');
   revoke();assert.equal(hud.getView().card,null);assert.equal(get('glass-first-distance').textContent,'');
   get('glass-sample').onclick();assert.equal(hud.getView().sample,true);
   signOut();assert.equal(hud.getView().card,null);assert.equal(get('glass-weather').textContent,'날씨 · 현재 위치');
+});
+test('a coarse fix moves the city, the cards and the weather but never the speed',async()=>{
+  const {get,hud,calls,advance}=await setup({granted:true});
+  assert.equal(get('glass-speed').textContent,'10.8 km/h');
+  advance(2000);
+  // A cell-tower sized circle twenty kilometres away is not a 300 km/h sprint.
+  hud.setLocation({latitude:37.8,longitude:127.2,accuracy:200,speed:80});await delay(0);
+  assert.equal(get('glass-speed').textContent,'10.8 km/h');
+  assert.ok(calls.some(c=>c.params.p_sort==='nearby'&&c.params.p_lat>37.7),'the coarse fix still reloads nearby cards');
+  advance(2000);
+  hud.setLocation({latitude:37.5665,longitude:126.978,accuracy:6,speed:3,fallback:'medium'});await delay(0);
+  assert.equal(get('glass-speed').textContent,'10.8 km/h','a lower-accuracy fallback fix is kept out of the speed too');
+  advance(16000);
+  assert.equal(get('glass-speed').textContent,'~11 km/h','the last measured speed survives the gap');
 });
 test('existing permission starts nearby cards and preserves a temperature-only KMA observation',async()=>{
   const {get,hud,calls,perm}=await setup({granted:true,weather:async()=>({ok:true,json:async()=>({source:'kma',temperature:0,label:'',expiresAt:Date.now()+60000})})});
@@ -176,6 +192,23 @@ test('the G2 renders distance inside the lower right of each message, within the
   }
 });
 
+test('a slow precise fix falls back to one coarse request marked as such',async()=>{
+  const reader=(bridge)=>{
+    const code=readFileSync(path.join(root,'note/glasses-even-g2.mjs'),'utf8')
+      .replace(/^import [^;]+;/,'').replaceAll('export ', '');
+    return vm.runInNewContext(code+'\nreadPhonePosition',{window:new EventTarget(),setTimeout,clearTimeout,
+      waitForEvenAppBridge:async()=>bridge,AppLocationAccuracy:{Low:'low',Medium:'medium',High:'high'}});
+  };
+  const asked=await [];
+  const empty=reader({async getAppLocation(options){asked.push([options.accuracy,options.timeoutMs]);return null;}});
+  await assert.rejects(empty(),/위치 기능과 Even 앱의 위치 권한/);
+  assert.deepEqual(asked,[['high',6500],['medium',6000]],'the precise fix is asked first, then one coarse fix');
+  const slow=reader({async getAppLocation(o){return o.accuracy==='high'?null:{latitude:37.5,longitude:127.1,accuracy:180};}});
+  const coarse=await slow();
+  assert.equal(coarse.fallback,'medium');assert.equal(coarse.accuracy,180);
+  const precise=await reader({async getAppLocation(){return {latitude:37.5,longitude:127.1,accuracy:6};}})();
+  assert.deepEqual(precise,{latitude:37.5,longitude:127.1,accuracy:6});
+});
 test('public nested replies open from their parent and return to the same sibling',async()=>{
   const {get,hud}=await setup({user:null});
   get('glass-sample').onclick();hud.select();hud.move(1);
