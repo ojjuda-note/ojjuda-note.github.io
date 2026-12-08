@@ -93,7 +93,7 @@ public class GalleryAutoFlowTest {
         }
     }
 
-    @Test public void reverseOrderedSelectionSupportsBatchAndTwoPhotoComposition() throws Exception {
+    @Test public void reverseOrderedSelectionSupportsBatchAndColorTransfer() throws Exception {
         try(ActivityController<FocusGalleryActivity> host=Robolectric.buildActivity(FocusGalleryActivity.class).setup()){
             FocusGalleryActivity gallery=host.get();importPhotos(gallery,2);
             GridView grid=ReflectionHelpers.getField(gallery,"grid");
@@ -102,14 +102,13 @@ public class GalleryAutoFlowTest {
             assertEquals("2장 추천 편집",button(gallery,"edit").getText());
             button(gallery,"edit").performClick();Intent batch=next(gallery,"suggest");
             assertTrue(batch.getBooleanExtra("batch",false));
-            assertEquals("두 장 합성",button(gallery,"quickAction").getText());
+            assertEquals("색감·조명 복사",button(gallery,"quickAction").getText());
             button(gallery,"quickAction").performClick();
-            AlertDialog options=ShadowAlertDialog.getLatestAlertDialog();shadowOf(options).clickOnItem(1);
-            Intent face=next(gallery,"face");
-            assertFalse(face.getBooleanExtra("batch",true));
+            Intent tone=next(gallery,"tone");
+            assertFalse(tone.getBooleanExtra("batch",true));
             View second=grid.getAdapter().getView(1,null,grid),first=grid.getAdapter().getView(0,null,grid);
             String[] expected={(String)((ViewGroup)second).getChildAt(0).getTag(),(String)((ViewGroup)first).getChildAt(0).getTag()};
-            assertEquals(Arrays.asList(expected),face.getStringArrayListExtra("photos"));
+            assertEquals(Arrays.asList(expected),tone.getStringArrayListExtra("photos"));
             assertEquals(Arrays.asList(expected),batch.getStringArrayListExtra("photos"));
         }
     }
@@ -162,10 +161,9 @@ public class GalleryAutoFlowTest {
             shadowOf(Looper.getMainLooper()).idle();
             button(gallery,"selectButton").performClick();
             TextView pair=button(gallery,"quickAction");
-            assertTrue(pair.isShown());assertEquals("두 장 합성",pair.getText());
+            assertTrue(pair.isShown());assertEquals("색감·조명 복사",pair.getText());
             pair.performClick();
-            shadowOf(ShadowAlertDialog.getLatestAlertDialog()).clickOnItem(1);
-            Intent editor=next(gallery,"face");
+            Intent editor=next(gallery,"tone");
             assertNull(editor.getData());assertTrue(editor.getStringArrayListExtra("photos").isEmpty());
         }
     }

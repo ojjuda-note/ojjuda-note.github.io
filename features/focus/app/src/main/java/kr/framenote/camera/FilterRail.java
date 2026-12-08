@@ -1,6 +1,7 @@
 package kr.framenote.camera;
 
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Rect;
@@ -13,8 +14,6 @@ import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import java.util.Arrays;
-import java.util.LinkedHashSet;
 
 /** Pinned automatic look and a scrollable contact sheet above the shutter. */
 final class FilterRail extends LinearLayout {
@@ -36,17 +35,16 @@ final class FilterRail extends LinearLayout {
         setOrientation(HORIZONTAL);setGravity(Gravity.CENTER_VERTICAL);
         setPadding(camera.dp(10),camera.dp(3),camera.dp(6),camera.dp(3));
         setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        example=FilterPicker.example(camera);
+        BitmapFactory.Options options=new BitmapFactory.Options();
+        options.inSampleSize=8;
+        example=BitmapFactory.decodeResource(camera.getResources(),R.drawable.welcome_frame,options);
         automatic=new Swatch(null);
         addView(automatic,new LayoutParams(camera.dp(76),-1));
         scroll=new HorizontalScrollView(camera);scroll.setHorizontalScrollBarEnabled(false);
         scroll.setHorizontalFadingEdgeEnabled(true);scroll.setFadingEdgeLength(camera.dp(5));
         choices=new LinearLayout(camera);choices.setOrientation(HORIZONTAL);
         scroll.addView(choices);addView(scroll,new LayoutParams(0,-1,1));
-        LinkedHashSet<CameraFilter> order=new LinkedHashSet<>(Arrays.asList(
-                CameraFilter.ORIGINAL,CameraFilter.REYES,CameraFilter.RETRO77,CameraFilter.LARK,CameraFilter.PEACH));
-        order.addAll(Arrays.asList(CameraFilter.values()));
-        for(CameraFilter f:order){
+        for(CameraFilter f:CameraFilter.MANUAL){
             Swatch tile=new Swatch(f);
             LayoutParams lp=new LayoutParams(camera.dp(76),-1);lp.leftMargin=camera.dp(7);
             choices.addView(tile,lp);

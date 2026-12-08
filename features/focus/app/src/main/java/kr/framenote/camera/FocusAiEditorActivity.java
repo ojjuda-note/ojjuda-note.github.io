@@ -32,12 +32,10 @@ public final class FocusAiEditorActivity extends Activity {
     private StudioPhotoPair photoPair;
     private LinearLayout photoColumn;
     private enum ToolFamily{
-        RECOMMEND("추천·색감 보정","추천",R.drawable.ic_studio_suggest,"suggest","auto","night","travel"),
+        RECOMMEND("추천 편집","추천",R.drawable.ic_studio_suggest,"suggest"),
+        COLOR("색감 보정","색감",R.drawable.ic_tone,"auto","tone"),
         ERASE("지우기","지우기",R.drawable.ic_studio_erase,"clean","people","repair"),
-        STYLE("스타일","스타일",R.drawable.ic_tone,"comic","webtoon","watercolor","illustration","anime","film"),
-        PORTRAIT("인물","인물",R.drawable.ic_studio_portrait,"selfie","hairfinish","cutout","face","garment","hair","pose"),
-        CROP("자르기","자르기",R.drawable.ic_studio_crop,"profile","insta","square","wall","thumb","banner"),
-        COMPOSITE("사진 두 장 합성","더보기",R.drawable.ic_studio_more,"background","couple","tone","face","garment","hair","pose");
+        PORTRAIT("셀피 자연 보정","인물",R.drawable.ic_studio_portrait,"selfie");
         final String title,label;
         final int icon;
         final List<String> operations;
@@ -66,8 +64,8 @@ public final class FocusAiEditorActivity extends Activity {
     private TextView status,scopeKey,generate,save,brushKey,star,history;
     private SeekBar strength,compare;
     private LinearLayout brushRow,settings,page;
-    private Bitmap original,result,refMask;
-    private TextView patchKey,autoKey,backgroundKey;
+    private Bitmap original,result;
+    private TextView backgroundKey;
     private byte[] accepted;
     private int dp(int v){return Skin.dp(this,v);}
     private TextView text(String s,int size){return Skin.text(this,s,size,Skin.LIGHT,true);}
@@ -87,12 +85,14 @@ public final class FocusAiEditorActivity extends Activity {
         Uri incomingPhoto=getIntent().getData();
         if(!restoringInputs&&inputs.isEmpty()&&incomingPhoto!=null&&"content".equals(incomingPhoto.getScheme()))inputs.add(incomingPhoto);
         String initial=state==null?getIntent().getStringExtra("tool"):state.getString("tool");
-        op=AiEditOperation.of(initial);if(op==null)op=AiEditOperation.of("suggest");
+        op=AiEditOperation.of(initial);
+        boolean restoreTool=op!=null&&state!=null;
+        if(op==null)op=AiEditOperation.of("suggest");
         if(inputs.isEmpty()&&!op.secondImage){finish();return;}
         if(inputs.size()==2)reference=inputs.get(1);
         if(inputs.size()>1)batch=!op.secondImage;
-        if(state!=null){reference=state.getParcelable("reference");scope=state.getString("scope","전체");}
-        amount=state!=null?state.getInt("amount",100):prefs().getInt("strength."+op.id,100);
+        if(restoreTool){reference=state.getParcelable("reference");scope=state.getString("scope","전체");}
+        amount=restoreTool?state.getInt("amount",100):prefs().getInt("strength."+op.id,100);
         page=new LinearLayout(this);page.setOrientation(1);page.setBackgroundColor(Skin.DARK);setContentView(page);
         if(Build.VERSION.SDK_INT>=35)page.setOnApplyWindowInsetsListener((v,i)->{android.graphics.Insets b=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());v.setPadding(b.left,b.top,b.right,b.bottom);return i;});
         expanded=state!=null&&state.getBoolean("expanded");
@@ -157,8 +157,6 @@ public final class FocusAiEditorActivity extends Activity {
             if(result!=null)invalidateResult();else frame.protect=!frame.protect;
             refresh();
         });
-        patchKey=button(brushRow,"참고 영역",this::selectPatch);
-        autoKey=button(brushRow,"자동 영역",this::targetParts);
         button(brushRow,"붓 크기",()->new AlertDialog.Builder(this).setItems(new String[]{"작게","중간","넓게"},(d,i)->frame.brushSize=new float[]{.02f,.05f,.10f}[i]).show());
         strength.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
             public void onStartTrackingTouch(SeekBar b){main.removeCallbacks(previewAfterAdjustment);if(!busy)remember();}
@@ -188,9 +186,9 @@ public final class FocusAiEditorActivity extends Activity {
         controls.setOnMeasureLimit(side?0:Math.max(dp(54),dp(config.screenHeightDp)/3));
     }
     private Uri firstPhoto(){return inputs.isEmpty()?null:inputs.get(0);}
-    private Uri destination(){return op.referenceFirst()||op.id.equals("couple")?reference:firstPhoto();}
+    private Uri destination(){return op.secondImage?reference:firstPhoto();}
     private boolean inputsReady(){return firstPhoto()!=null&&(!op.secondImage||reference!=null);}
-    private boolean paintMode(){return op.patch()||op.id.equals("repair")||(!batch&&op.id.equals("people"))||scope.equals("칠한 곳");}
+    private boolean paintMode(){return op.id.equals("repair")||(!batch&&op.id.equals("people"))||scope.equals("칠한 곳");}
     private void remember(){if(undo.size()>=50)undo.removeLast();undo.push(new Recipe(op.id,scope,amount));redo.clear();}
     private void restore(boolean backwards){
         if(busy)return;
@@ -198,7 +196,7 @@ public final class FocusAiEditorActivity extends Activity {
         ArrayDeque<Recipe> from=backwards?undo:redo,to=backwards?redo:undo;
         if(from.isEmpty())return;
         to.push(new Recipe(op.id,scope,amount));Recipe s=from.pop();AiEditOperation next=AiEditOperation.of(s.id);
-        Uri before=destination();if(op!=next){frame.clear();brushChanged=false;refMask=null;}op=next;scope=s.scope;amount=s.amount;batch=inputs.size()>1&&!op.secondImage;
+        Uri before=destination();if(op!=next){frame.clear();brushChanged=false;}op=next;scope=s.scope;amount=s.amount;batch=inputs.size()>1&&!op.secondImage;
         if(!Objects.equals(before,destination()))reload();else refreshPreview();
     }
     private void addToolRail(){
@@ -210,35 +208,25 @@ public final class FocusAiEditorActivity extends Activity {
         rail.addView(scroll,new LinearLayout.LayoutParams(0,-2,1));
         LinearLayout shortcuts=new LinearLayout(this);scroll.addView(shortcuts);
         for(ToolFamily family:ToolFamily.values()){
-            boolean more=family==ToolFamily.COMPOSITE;
-            if(more){
-                View divider=new View(this);divider.setBackgroundColor(Skin.LINE);
-                divider.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                rail.addView(divider,dp(1),dp(24));
-            }
             TextView key=Skin.text(this,family.label,12,Skin.MUTED,true);
             key.setSingleLine();key.setGravity(Gravity.CENTER);key.setPadding(dp(5),dp(4),dp(5),dp(4));
             key.setMinWidth(dp(48));key.setMinHeight(dp(50));key.setFocusable(true);
-            key.setCompoundDrawablePadding(dp(3));key.setTooltipText(more?"모든 편집 도구":family.title);
+            key.setCompoundDrawablePadding(dp(3));key.setTooltipText(family.title);
             key.setAccessibilityDelegate(new View.AccessibilityDelegate(){
                 @Override public void onInitializeAccessibilityNodeInfo(View view,android.view.accessibility.AccessibilityNodeInfo info){
                     super.onInitializeAccessibilityNodeInfo(view,info);info.setClassName(Button.class.getName());
                 }
             });
-            if(more)rail.addView(key,-2,-2);
-            else shortcuts.addView(key,new LinearLayout.LayoutParams(-2,-2,1));
+            shortcuts.addView(key,new LinearLayout.LayoutParams(-2,-2,1));
             quickTools.put(family,key);
             key.setOnClickListener(v->{
                 if(busy)return;
-                if(more)chooseTool();
-                else if(family==ToolFamily.RECOMMEND)selectTool(AiEditOperation.of("suggest"));
-                else if(family==ToolFamily.ERASE)selectTool(AiEditOperation.of("clean"));
-                else chooseFamily(family);
+                chooseFamily(family);
             });
         }
     }
     private void updateToolRail(){
-        ToolFamily current=ToolFamily.COMPOSITE;
+        ToolFamily current=null;
         for(ToolFamily family:ToolFamily.values()){
             if(family.operations.contains(op.id)){current=family;break;}
         }
@@ -266,19 +254,13 @@ public final class FocusAiEditorActivity extends Activity {
     private void chooseFamily(ToolFamily family){
         if(busy)return;
         List<AiEditOperation> available=availableTools(family);
+        if(available.size()==1){selectTool(available.get(0));return;}
+        if(available.isEmpty())return;
         String[] names=new String[available.size()];
         for(int i=0;i<names.length;i++)names[i]=available.get(i).label;
         Skin.bottomDialog(this,new FocusMenu(this,family.title).setSingleChoiceItems(names,available.indexOf(op),(dialog,i)->{
             dialog.dismiss();selectTool(available.get(i));
         }).create());
-    }
-    private void chooseTool(){
-        if(busy)return;
-        ArrayList<ToolFamily> groups=new ArrayList<>();
-        for(ToolFamily family:ToolFamily.values())if(!availableTools(family).isEmpty())groups.add(family);
-        String[] titles=new String[groups.size()];
-        for(int i=0;i<titles.length;i++)titles[i]=groups.get(i).title;
-        Skin.bottomDialog(this,new FocusMenu(this,"모든 편집 도구").setItems(titles,(dialog,i)->chooseFamily(groups.get(i))).create());
     }
     private void selectTool(AiEditOperation next){
         if(next!=null)selectTool(next,prefs().getInt("strength."+next.id,100));
@@ -291,56 +273,17 @@ public final class FocusAiEditorActivity extends Activity {
             inputs.add(reference);reference=null;
         }
         remember();Uri before=destination();op=next;scope="전체";amount=strength;
-        batch=inputs.size()>1&&!op.secondImage;frame.clear();brushChanged=false;refMask=null;frame.protect=false;expanded=false;
+        batch=inputs.size()>1&&!op.secondImage;frame.clear();brushChanged=false;frame.protect=false;expanded=false;
         if(!Objects.equals(before,destination()))reload();else refreshPreview();
     }
-    private void chooseScope(){if(busy||!op.style()&&!op.id.equals("garment")&&!op.id.equals("face"))return;
-        String[] opts=op.id.equals("face")?new String[]{"전체","칠한 곳"}:op.id.equals("garment")?new String[]{"전체","상의","하의"}:batch?new String[]{"전체","인물","배경"}:new String[]{"전체","인물","배경","칠한 곳"};
-        new AlertDialog.Builder(this).setTitle("적용할 영역").setItems(opts,(d,i)->{remember();scope=opts[i];if(op.patch()){refMask=null;frame.clear();brushChanged=false;}refreshPreview();}).show();
+    private void chooseScope(){
+        if(busy||!op.supportsScope())return;
+        String[] options=batch?new String[]{"전체","인물","배경"}:new String[]{"전체","인물","배경","칠한 곳"};
+        new AlertDialog.Builder(this).setTitle("적용할 영역").setItems(options,(d,i)->{
+            remember();scope=options[i];refreshPreview();
+        }).show();
     }
     boolean mayLeave(){if(!saving)return true;toast("사본을 저장하고 있어요");return false;}
-    private void targetParts(){
-        if(busy||original==null)return;
-        final boolean hair=op.id.equals("hair");String range=scope;Uri source=destination();Context app=getApplicationContext();busy=true;refresh();
-        worker.execute(()->{
-            Bitmap mask=null,sample=null;String fail=null;
-            try(StudioParts net=new StudioParts(app)){sample=AiPhotoFiles.decode(app,source,768);mask=StudioParts.maskForTool(app,net,sample,hair,range);}
-            catch(Exception|LinkageError|OutOfMemoryError e){fail=error(e);}
-            finally{if(sample!=null)sample.recycle();}
-            Bitmap ready=mask;String issue=fail;main.post(()->{if(closed)return;busy=false;
-                if(issue!=null){refresh();toast(issue);return;}frame.seed(ready);refreshPreview();
-            });
-        });
-    }
-    private void selectPatch(){
-        if(busy||reference==null)return;
-        Uri source=reference;Bitmap prior=refMask;String range=scope;boolean hair=op.id.equals("hair");busy=true;refresh();Context app=getApplicationContext();
-        worker.execute(()->{
-            Bitmap preview=null;
-            try{preview=AiPhotoFiles.decode(app,source,960);}catch(Exception|OutOfMemoryError ignored){}
-            Bitmap sample=preview,seed=prior;
-            if(sample!=null&&seed==null)try(StudioParts net=new StudioParts(app)){seed=StudioParts.maskForTool(app,net,sample,hair,range);}catch(Exception|LinkageError|OutOfMemoryError ignored){}
-            Bitmap suggestion=seed;
-            main.post(()->{
-                if(closed){if(sample!=null)sample.recycle();return;}
-                busy=false;refresh();if(sample==null){toast("참고 사진을 열 수 없어요");return;}
-                LinearLayout panel=new LinearLayout(this);panel.setOrientation(1);
-                StudioCanvas brush=new StudioCanvas(this);brush.photos(sample,null);brush.editing=true;brush.seed(suggestion);
-                panel.addView(brush,-1,dp(Math.min(340,Math.max(120,getResources().getConfiguration().screenHeightDp/2))));
-                LinearLayout line=row(panel,44);
-                TextView mode=button(line,"칠하기",()->{});mode.setOnClickListener(v->{brush.protect=!brush.protect;mode.setText(brush.protect?"제외":"칠하기");});
-                button(line,"붓 크기",()->new AlertDialog.Builder(this).setItems(new String[]{"작게","중간","넓게"},(d,i)->brush.brushSize=new float[]{.02f,.05f,.10f}[i]).show());
-                button(line,"되돌리기",brush::undo);button(line,"다시하기",brush::redo);
-                AlertDialog dialog=new AlertDialog.Builder(this).setTitle("참고 사진에서 가져올 부분을 칠하세요").setView(panel)
-                    .setNegativeButton("취소",null).setPositiveButton("영역 사용",null).create();
-                dialog.setOnDismissListener(v->{brush.photos(null,null);sample.recycle();});dialog.show();
-                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
-                    Bitmap value=brush.mask();if(value==null){toast("참고할 영역을 칠해 주세요");return;}
-                    refMask=value;refreshPreview();dialog.dismiss();
-                });
-            });
-        });
-    }
     private void pickSlot(int slot){
         if(op.secondImage&&!busy&&!loading)PhonePhotoPicker.open(this,slot==0?PICK_FIRST:PICK_SECOND,false);
     }
@@ -350,7 +293,7 @@ public final class FocusAiEditorActivity extends Activity {
             if(picked.equals(request==PICK_FIRST?firstPhoto():reference))return;
             if(request==PICK_FIRST){if(inputs.isEmpty())inputs.add(picked);else inputs.set(0,picked);}
             else{reference=picked;if(inputs.size()==2)inputs.set(1,picked);}
-            refMask=null;
+
             try{getContentResolver().takePersistableUriPermission(picked,Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(SecurityException ignored){}
             reload();
         }
@@ -404,14 +347,11 @@ public final class FocusAiEditorActivity extends Activity {
         }
         photoPair.bind(op,firstPhoto(),reference,showPhoto,idle);
         boolean suggestion=op.id.equals("suggest");
-        boolean adjustStrength=suggestion||op.style()||op.referenceFirst()||op.patch()||op.id.equals("pose")||op.id.equals("clean");
-        boolean scoped=op.style()||op.id.equals("garment")||op.id.equals("face");
+        boolean adjustStrength=suggestion||op.supportsScope()||op.secondImage||op.id.equals("clean");
+        boolean scoped=op.supportsScope();
         advanced.setVisibility(expanded?View.VISIBLE:View.GONE);
         adjustments.setText(expanded?"조정 닫기":"세부 조정");
         adjustments.setSelected(expanded);
-        autoKey.setVisibility(op.patch()?View.VISIBLE:View.GONE);enabled(autoKey,idle&&original!=null);
-        patchKey.setVisibility(op.patch()?View.VISIBLE:View.GONE);enabled(patchKey,idle&&reference!=null);
-        patchKey.setText(refMask==null?"참고 영역":"참고 다시 칠하기");
         heading.setText(op.label);updateToolRail();
         frame.editing=paintMode()&&idle&&result==null;
         boolean favorite=prefs().getStringSet("styles",Collections.emptySet()).contains(op.id);
@@ -430,7 +370,7 @@ public final class FocusAiEditorActivity extends Activity {
         strengthLabel.setText("편집 강도  "+amount+"%");strength.setProgress(amount);enabled(strength,idle);
         updateComparison();
         compareRow.setVisibility(result==null?View.GONE:View.VISIBLE);
-        boolean canRetry=!op.id.equals("garment")&&!feedback.isEmpty()&&!noChange&&result==null&&original!=null;
+        boolean canRetry=!feedback.isEmpty()&&!noChange&&result==null&&original!=null;
         generate.setVisibility(requiresBrush()||brushChanged||canRetry?View.VISIBLE:View.GONE);
         generate.setText(requiresBrush()||brushChanged?"칠한 곳 적용":"다시 시도");
         enabled(generate,idle&&original!=null&&inputsReady()&&(!requiresBrush()||frame.hasApplyRegion()));
@@ -462,9 +402,8 @@ public final class FocusAiEditorActivity extends Activity {
     private void render(){
         main.removeCallbacks(previewAfterAdjustment);
         if(closed||busy||original==null||!inputsReady())return;Bitmap mask=paintMode()?frame.mask():null;
-        if(paintMode()&&mask==null&&!op.patch()&&!op.id.equals("people")){toast("사진 위에 영역을 칠해 주세요");return;}
-        busy=true;refresh();AiEditOperation tool=op;Uri first=inputs.get(0),second=reference;int power=amount;String region=scope;Bitmap referenceMask=op.patch()?refMask:op.id.equals("people")?frame.mask(true):null;
-        android.util.DisplayMetrics display=getResources().getDisplayMetrics();int w=display.widthPixels,h=display.heightPixels;
+        if(paintMode()&&mask==null&&!op.id.equals("people")){toast("사진 위에 영역을 칠해 주세요");return;}
+        busy=true;refresh();AiEditOperation tool=op;Uri first=inputs.get(0),second=reference;int power=amount;String region=scope;Bitmap referenceMask=op.id.equals("people")?frame.mask(true):null;
         Context app=getApplicationContext();
         worker.execute(()->{
             String job=StudioWork.start(app,tool.label,first);
@@ -474,7 +413,7 @@ public final class FocusAiEditorActivity extends Activity {
                 if(tool.id.equals("suggest")){
                     StudioEffects.Suggestion proposal=StudioEffects.suggest(app,first,power);
                     bytes=proposal.bytes;tone=proposal.tone;cleanup=proposal.clean;
-                }else bytes=StudioEffects.render(app,tool,first,second,power,region,mask,referenceMask,w,h);
+                }else bytes=StudioEffects.render(app,tool,first,second,power,region,mask,referenceMask,StudioEffects.OUTPUT_EDGE);
                 image=AiPhotoFiles.preview(bytes);
             }
             catch(StudioAuto.NoChange e){unchanged=true;issue=e.getMessage();}
@@ -494,7 +433,7 @@ public final class FocusAiEditorActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("백그라운드 편집")
                 .setItems(new String[]{"휴대폰 · 표준", "휴대폰 · 고화질", "Gemini API", "GPT 이미지 API"},(d,which)->{
                     if(which<2)startBackgroundEdit(which==1,null,null,null);
-                    else if(batch)toast("외부 AI 편집은 한 장 또는 두 장 합성에서 사용할 수 있어요.");
+                    else if(batch)toast("외부 AI 편집은 사진 한 장 또는 색감·조명 복사에서 사용할 수 있어요.");
                     else providerEdit(which==2);
                 }).show();
     }
@@ -522,11 +461,9 @@ public final class FocusAiEditorActivity extends Activity {
         Uri second=reference;
         int power=amount;
         String region=scope;
-        int width=getResources().getDisplayMetrics().widthPixels,height=getResources().getDisplayMetrics().heightPixels;
         Runnable enqueue=()->{
             Bitmap strokes=provider==null&&paintMode()?frame.mask():null;
             Bitmap auxiliary=null;
-            if(provider==null&&tool.patch()&&refMask!=null)auxiliary=refMask.copy(Bitmap.Config.ARGB_8888,false);
             if(provider==null&&tool.id.equals("people"))auxiliary=frame.mask(true);
             Bitmap mask=auxiliary;
             try{
@@ -537,7 +474,7 @@ public final class FocusAiEditorActivity extends Activity {
                             if(Thread.currentThread().isInterrupted())break;
                             try{
                                 byte[] image=provider==null
-                                        ?StudioEffects.render(app,tool,photo,second,power,region,strokes,mask,width,height,high?3072:1600)
+                                        ?StudioEffects.render(app,tool,photo,second,power,region,strokes,mask,high?3072:1600)
                                         :StudioExternalEdit.render(app,provider,key,prompt,photo,tool.secondImage?second:null);
                                 AiPhotoFiles.publish(app,image,tool.id);stored++;
                             }catch(StudioAuto.NoChange e){unchanged++;}
@@ -574,7 +511,6 @@ public final class FocusAiEditorActivity extends Activity {
         final String region=scope;final int power=amount;final Uri second=reference;
         List<Uri> photos=batch?new ArrayList<>(inputs):Collections.singletonList(inputs.get(0));
         Set<Uri> doneBefore=new HashSet<>(batchDone);
-        android.util.DisplayMetrics dm=getResources().getDisplayMetrics();int w=dm.widthPixels,h=dm.heightPixels;
         worker.execute(()->{
             int count=0,unchanged=0,failed=0;Uri last=null;Set<Uri> completed=new HashSet<>();
             for(int i=0;i<photos.size()&&!Thread.currentThread().isInterrupted();i++){
@@ -582,7 +518,7 @@ public final class FocusAiEditorActivity extends Activity {
                 if(doneBefore.contains(from))continue;
                 String job=StudioWork.start(app,tool.label+" 저장",from);
                 try{
-                    byte[] output=i==0?firstResult:StudioEffects.render(app,tool,from,second,power,region,null,w,h);
+                    byte[] output=i==0?firstResult:StudioEffects.render(app,tool,from,second,power,region,null,null,StudioEffects.OUTPUT_EDGE);
                     if(output==null)throw new StudioAuto.NoChange("원본 유지");
                     last=AiPhotoFiles.publish(app,output,tool.id);
                     completed.add(from);count++;StudioWork.update(app,job,tool.label,from,last,false);

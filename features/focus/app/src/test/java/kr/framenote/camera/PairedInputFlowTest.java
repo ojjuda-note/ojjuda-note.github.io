@@ -179,36 +179,26 @@ public class PairedInputFlowTest {
         }
     }
 
-    @Test public void emptyPairCanChooseRightSlotFirstAndCannotSaveFailedFaceSwap() throws Exception {
-        try(ActivityController<FocusAiEditorActivity> screen=open("face")){
+    @Test public void emptyColorTransferCanChooseTargetFirst() throws Exception {
+        try(ActivityController<FocusAiEditorActivity> screen=open("tone")){
             FocusAiEditorActivity editor=screen.get();settle(editor);
             choose(editor,1,target);settle(editor);
             ViewGroup pair=cards(editor);
-            assertRole(pair.getChildAt(0),"가져올 얼굴",false);
-            assertRole(pair.getChildAt(1),"적용할 인물",true);
+            assertRole(pair.getChildAt(0),"참고할 색감",false);
+            assertRole(pair.getChildAt(1),"적용할 사진",true);
             assertNull(ReflectionHelpers.getField(editor,"result"));
             choose(editor,0,donor);settle(editor);
-            assertRole(pair.getChildAt(0),"가져올 얼굴",true);
-            assertRole(pair.getChildAt(1),"적용할 인물",true);
-            // These solid-colour fixtures intentionally contain no face to transfer.
-            assertNull(ReflectionHelpers.getField(editor,"result"));
-            View save=ReflectionHelpers.getField(editor,"save");assertFalse(save.isEnabled());
+            assertNotNull(ReflectionHelpers.getField(editor,"result"));
             assertEquals(0,provider.inserts);
         }
     }
 
-    @Test public void emptyPairSlotsUseOperationSpecificLabels() throws Exception {
-        String[][] cases={{"face","가져올 얼굴","적용할 인물"},{"garment","옷을 바꿀 인물","참고할 의상"},
-                {"hair","머리를 바꿀 인물","참고할 헤어"},{"pose","포즈를 바꿀 인물","참고할 포즈"},
-                {"background","남길 인물","새 배경"},{"couple","추가할 인물","함께 찍을 사진"}};
-        for(String[] tool:cases){
-            try(ActivityController<FocusAiEditorActivity> screen=open(tool[0])){
-                FocusAiEditorActivity editor=screen.get();
-                assertFalse(editor.isFinishing());ViewGroup pair=cards(editor);
-                assertRole(pair.getChildAt(0),tool[1],false);assertRole(pair.getChildAt(1),tool[2],false);
-                assertNull(shadowOf(editor).getNextStartedActivityForResult());
-                assertNull(ReflectionHelpers.getField(editor,"result"));
-            }
+    @Test public void retiredToolReopensAsRecommendationWithoutPublishing() throws Exception {
+        try(ActivityController<FocusAiEditorActivity> screen=open("face",target)){
+            FocusAiEditorActivity editor=screen.get();settle(editor);
+            AiEditOperation selected=ReflectionHelpers.getField(editor,"op");
+            assertEquals("suggest",selected.id);
+            assertEquals(0,provider.inserts);
         }
     }
 }

@@ -56,7 +56,7 @@ final class StudioAuto {
                 target=targets(photo,silhouettes);
                 StudioEffects.check();
                 if(target==null)throw new NoChange(NO_TARGET);
-                Bitmap out=StudioInpaint.render(context,photo,target,silhouettes);
+                Bitmap out=StudioInpaint.render(context,photo,target);
                 try {
                     StudioEffects.check();
                     if(amount<100){

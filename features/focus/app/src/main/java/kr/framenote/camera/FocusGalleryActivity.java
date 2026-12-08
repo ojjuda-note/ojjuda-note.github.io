@@ -29,7 +29,7 @@ public final class FocusGalleryActivity extends Activity {
         protected int sizeOf(String key,Bitmap bmp){return Math.max(1,bmp.getByteCount()/65536);}
     };
     private GridView grid;private BaseAdapter adapter;
-    private TextView total,edit,quickAction,more,phoneEditor,importButton,selectButton;private boolean closed,copying;
+    private TextView total,edit,quickAction,more,importButton,selectButton;private boolean closed;
     private String group="all";
     private LinearLayout page,nav,bottom;
     private AlertDialog toolsDialog;
@@ -159,15 +159,14 @@ public final class FocusGalleryActivity extends Activity {
         grid.setOnItemLongClickListener((parent,cell,position,id)->{
             selecting=true;toggleSelection(visible().get(position));return true;
         });
-        phoneEditor=action("휴대폰 편집기로 사본 열기",()->{dismissTools();openPhoneEditor();});
         bottom=row();bottom.setPadding(dp(12),dp(6),dp(12),dp(6));page.addView(bottom,-1,-2);
         bottom.setBackgroundColor(0xff171a17);
         edit=action("추천 편집",this::openEditor);primary(edit);
         bottom.addView(edit,new LinearLayout.LayoutParams(0,-2,1));
         quickAction=action("자동 지우기",()->{
             if(selected.size()==1)studio("clean",false);
-            else if(selected.size()<=2)choosePairTool();
-            else chooseTools("스타일",styleTools());
+            else if(selected.size()<=2)studio("tone",false);
+            else studio("auto",true);
         });
         LinearLayout.LayoutParams shortcut=new LinearLayout.LayoutParams(0,-2,1);
         shortcut.setMargins(dp(6),0,dp(6),0);bottom.addView(quickAction,shortcut);
@@ -227,28 +226,6 @@ public final class FocusGalleryActivity extends Activity {
     @Override protected void onResume(){super.onResume();resumed=true;refresh();}
     @Override protected void onPause(){resumed=false;indexGeneration++;super.onPause();}
 
-    private void openPhoneEditor(){
-        Uri source=oneSelected();
-        if(source==null || copying)return;
-        copying=true;
-        updateActions();
-        Context app=getApplicationContext();
-        scan.execute(()->{
-            Uri copy=null;
-            try{copy=PhonePhotoEditor.makeCopy(app,source);}catch(Exception ignored){}
-            Uri ready=copy;
-            main.post(()->{
-                copying=false;
-                if(ready!=null && (closed || isFinishing() || !PhonePhotoEditor.launch(this,ready))){
-                    app.getContentResolver().delete(ready,null,null);
-                    if(!closed && !isFinishing())Toast.makeText(this,"사진을 열 편집기를 찾지 못했어요",Toast.LENGTH_LONG).show();
-                }else if(ready==null && !closed){
-                    Toast.makeText(this,"편집 사본을 만들 수 없어요. 사진 권한과 저장 공간을 확인해 주세요",Toast.LENGTH_LONG).show();
-                }
-                if(!closed)updateActions();
-            });
-        });
-    }
     private java.util.List<Item> visible(){
         if(group.equals("all")&&category.isEmpty())return items;
         List<Item> out=new ArrayList<>();for(Item item:items){
@@ -288,9 +265,6 @@ public final class FocusGalleryActivity extends Activity {
         if(group.equals("all")&&category.equals(key)&&value.equals(selectedValue))return;
         group="all";category=key;value=selectedValue;clearSelection();
     }
-    private static String[] styleTools(){
-        return new String[]{"comic","webtoon","watercolor","illustration","anime","film","night","selfie","hairfinish","travel"};
-    }
     private void showTools(){
         if(selected.isEmpty())return;
         dismissTools();
@@ -313,20 +287,16 @@ public final class FocusGalleryActivity extends Activity {
         ArrayList<String> favorites=new ArrayList<>();
         for(AiEditOperation item:AiEditOperation.ALL)
             if(accepts(item,n) && StudioWork.prefs(this).getStringSet("styles",Collections.emptySet()).contains(item.id))favorites.add(item.id);
-        if(!favorites.isEmpty())menuRow(list,"즐겨찾는 스타일",()->chooseTools("즐겨찾는 스타일",favorites.toArray(new String[0])));
+        if(!favorites.isEmpty())menuRow(list,"즐겨찾는 도구",()->chooseTools("즐겨찾는 도구",favorites.toArray(new String[0])));
         if(n==1){
             menuRow(list,"직접 지우기",()->studio("repair",false));
             menuRow(list,"인물 골라 지우기",()->studio("people",false));
             menuRow(list,"얼굴·체형 상세 보정",this::openDetail);
         }else menuRow(list,"배경 사람 일괄 지우기",()->studio("people",true));
         menuRow(list,"밝기·색감만 보정",()->studio("auto",n>1));
-        menuRow(list,"사진 스타일",()->chooseTools("사진 스타일",styleTools()));
-        if(n<=2)menuRow(list,"두 장 합성·교체",this::choosePairTool);
-        menuRow(list,"자르기·프로필·스티커",()->chooseTools("자르기·프로필·스티커",
-            new String[]{"profile","insta","square","wall","thumb","banner","cutout"}));
+        menuRow(list,"셀피 자연 보정",()->studio("selfie",n>1));
         if(n==1){
-            if(phoneEditor.getParent() instanceof ViewGroup)((ViewGroup)phoneEditor.getParent()).removeView(phoneEditor);
-            phoneEditor.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);list.addView(phoneEditor,-1,-2);
+            menuRow(list,"색감·조명 복사",()->studio("tone",false));
             menuRow(list,"촬영 참고 앨범에 추가",this::saveReference);
         }
         ScrollView scroll=new ScrollView(this);scroll.addView(list);
@@ -365,9 +335,7 @@ public final class FocusGalleryActivity extends Activity {
         edit.setVisibility(n>0?View.VISIBLE:View.GONE);
         more.setVisibility(n>0?View.VISIBLE:View.GONE);
         edit.setText(n>1?n+"장 추천 편집":"추천 편집");
-        quickAction.setText(n==1?"자동 지우기":n>2?"스타일":"두 장 합성");
-        phoneEditor.setVisibility(n==1?View.VISIBLE:View.GONE);
-        phoneEditor.setText(copying?"사본 준비 중…":"휴대폰 편집기로 사본 열기");phoneEditor.setEnabled(n==1&&!copying);
+        quickAction.setText(n==1?"자동 지우기":n>2?"밝기·색감 보정":"색감·조명 복사");
         boolean empty=loaded&&count==0;
         emptyStage.setVisibility(empty?View.VISIBLE:View.GONE);
         boolean emptyWork=group.equals("works")&&category.isEmpty();
@@ -486,11 +454,6 @@ public final class FocusGalleryActivity extends Activity {
     private Uri oneSelected(){if(selected.size()!=1)return null;return Uri.parse(selected.iterator().next());}
     private void openDetail(){Uri one=oneSelected();if(one!=null)DetailEditActivity.open(this,one);}
     private void openEditor(){studio("suggest",selected.size()>1);}
-    private void choosePairTool(){
-        String[] labels={"배경 합성","얼굴 교체","색감 복사","의상 교체","헤어 교체","커플 합성","포즈 적용"};
-        String[] tools={"background","face","tone","garment","hair","couple","pose"};
-        new AlertDialog.Builder(this).setTitle("두 장 합성·교체").setItems(labels,(d,i)->studio(tools[i],false)).show();
-    }
     private void studio(String tool,boolean batch){
         Intent intent=new Intent(this,FocusAiEditorActivity.class);
         if(selected.isEmpty()){

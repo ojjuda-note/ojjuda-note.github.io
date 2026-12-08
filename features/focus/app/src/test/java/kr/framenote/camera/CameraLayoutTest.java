@@ -63,7 +63,7 @@ public class CameraLayoutTest {
         try(ActivityController<MainActivity> lifecycle=Robolectric.buildActivity(MainActivity.class).setup()){
             MainActivity c=lifecycle.get();
             c.root.setPadding(10,4,17,8);
-            c.chooseLook(CameraFilter.SEPIA.key);
+            c.chooseLook(CameraFilter.MONO.key);
             c.look.performClick();
             View surface=c.view;
             for(int[] size:new int[][]{{800,360},{760,350},{878,670},{580,320},{490,410},{500,255},{320,650}}){
@@ -75,7 +75,7 @@ public class CameraLayoutTest {
                 assertSame(c.grid,c.stage.getChildAt(1));
                 assertSame(c.stageControls,c.stage.getChildAt(2));
                 assertEquals(3,c.stage.getChildCount());
-                assertEquals(CameraFilter.SEPIA.key,c.style);
+                assertEquals(CameraFilter.MONO.key,c.style);
                 assertEquals(wide?4.0/3:3.0/4,(double)c.view.getWidth()/c.view.getHeight(),.01);
                 assertFillsViewport(c);
                 if(wide){
@@ -224,7 +224,7 @@ public class CameraLayoutTest {
                 android.graphics.Rect[] before=new android.graphics.Rect[fixed.length];
                 for(int i=0;i<fixed.length;i++)before[i]=bounds(fixed[i]);
                 for(int step=0;step<4;step++){
-                    if(step==1)c.filterRail.choices.findViewWithTag(CameraFilter.SEPIA.key).performClick();
+                    if(step==1)c.filterRail.choices.findViewWithTag(CameraFilter.MONO.key).performClick();
                     else if(step==3)c.onBackPressed();
                     else c.look.performClick();
                     layout(c.root,size[0],size[1]);
@@ -332,17 +332,17 @@ public class CameraLayoutTest {
             assertEquals(View.VISIBLE, rail.getVisibility());
             assertEquals(closedHeight, camera.viewport.getHeight());
             assertTrue(rail.frameDue());
-            assertEquals(27,rail.choices.getChildCount());
+            assertEquals(5,rail.choices.getChildCount());
             assertTrue(rail.automatic.isSelected());
             int[] fixed=new int[2];rail.automatic.getLocationInWindow(fixed);
             Bitmap frame=Bitmap.createBitmap(72,96,Bitmap.Config.ARGB_8888);frame.eraseColor(Color.YELLOW);
             rail.showFrame(frame);frame.recycle();
-            FilterRail.Swatch last=rail.choices.findViewWithTag(CameraFilter.SEPIA.key);
+            FilterRail.Swatch last=rail.choices.findViewWithTag(CameraFilter.MONO.key);
             Bitmap tile=((BitmapDrawable)last.photo.getDrawable()).getBitmap();
             assertSame(tile,((BitmapDrawable)rail.automatic.photo.getDrawable()).getBitmap());
             assertEquals(96,tile.getWidth());assertEquals(96,tile.getHeight());assertFalse(tile.isRecycled());
             last.performClick();layout(camera.root,360,760);
-            assertEquals(CameraFilter.SEPIA.key,camera.shownTone);assertTrue(last.isSelected());
+            assertEquals(CameraFilter.MONO.key,camera.shownTone);assertTrue(last.isSelected());
             assertFalse(camera.dialogOpen);assertFalse(rail.automatic.isSelected());
             assertEquals(View.GONE, rail.getVisibility());
             assertFalse(rail.frameDue());
@@ -413,14 +413,9 @@ public class CameraLayoutTest {
         try(ActivityController<MainActivity> lifecycle=Robolectric.buildActivity(MainActivity.class).setup()){
             MainActivity camera=lifecycle.get();
             assertTrue(camera.autoOn);camera.lens.zoom=1.75f;camera.lens.currentEV=-1;
-            camera.look.performLongClick();
-            AlertDialog sheet=ShadowAlertDialog.getLatestAlertDialog();
-            android.widget.GridView choices=sheet.findViewById(R.id.filter_choices);
-            assertEquals(27,choices.getCount());
-            int index=CameraFilter.MONO.ordinal();
-            choices.performItemClick(choices.getAdapter().getView(index,null,choices),index,choices.getItemIdAtPosition(index));
-            org.robolectric.shadows.ShadowLooper.idleMainLooper();
-            assertFalse(sheet.isShowing());assertFalse(camera.autoOn);
+            camera.look.performClick();
+            camera.filterRail.choices.findViewWithTag(CameraFilter.MONO.key).performClick();
+            assertFalse(camera.autoOn);
             assertEquals("필터 · 흑백",camera.look.getText().toString());assertEquals(CameraFilter.MONO.key,camera.shownTone);
             assertEquals(1f,camera.lens.zoom,.001f);assertEquals(0,camera.lens.currentEV);
             camera.lens.update(null);
@@ -428,32 +423,22 @@ public class CameraLayoutTest {
         try(ActivityController<MainActivity> lifecycle=Robolectric.buildActivity(MainActivity.class).setup()){
             MainActivity camera=lifecycle.get();
             assertEquals(CameraFilter.MONO.key,camera.style);assertFalse(camera.autoOn);
-            camera.look.performLongClick();
-            AlertDialog sheet=ShadowAlertDialog.getLatestAlertDialog();
-            View automatic=textButton(sheet.getWindow().getDecorView(),"오쭈다 자동");
-            assertNotNull(automatic);automatic.performClick();org.robolectric.shadows.ShadowLooper.idleMainLooper();
+            camera.look.performClick();
+            camera.filterRail.automatic.performClick();
             assertEquals(0,camera.style);assertTrue(camera.autoOn);assertEquals("자동 색감",camera.look.getText().toString());
         }
     }
 
-    @Test public void filterFamiliesShowOnlyTheirLooksAndApplyTheTappedSwatch(){
-        try(ActivityController<MainActivity> lifecycle=Robolectric.buildActivity(MainActivity.class).setup()){
-            MainActivity camera=lifecycle.get();camera.look.performLongClick();
-            AlertDialog sheet=ShadowAlertDialog.getLatestAlertDialog();
-            View dialog=sheet.getWindow().getDecorView();
-            android.widget.GridView grid=sheet.findViewById(R.id.filter_choices);
-            int[] counts={11,6,10};
-            for(CameraFilter.Family family:CameraFilter.Family.values()){
-                textButton(dialog,family.label).performClick();
-                assertEquals(counts[family.ordinal()],grid.getCount());
-                for(int i=0;i<grid.getCount();i++)assertSame(family,((CameraFilter)grid.getItemAtPosition(i)).family);
-            }
-            textButton(dialog,"전체").performClick();assertEquals(27,grid.getCount());
-            textButton(dialog,"필름").performClick();
-            int last=grid.getCount()-1;
-            grid.performItemClick(grid.getAdapter().getView(last,null,grid),last,grid.getItemIdAtPosition(last));
-            assertEquals(CameraFilter.SEPIA.key,camera.style);
-            assertEquals("필터 · 세피아",camera.look.getText().toString());
+    @Test public void retiredCaptureFilterRestoresAutomaticColorButSavedEditsKeepTheirLook(){
+        try(ActivityController<MainActivity> owner=Robolectric.buildActivity(MainActivity.class).setup()){
+            owner.get().getPreferences(0).edit().putInt("look",CameraFilter.SEPIA.key).commit();
+        }
+        try(ActivityController<MainActivity> owner=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity camera=owner.get();
+            assertEquals(0,camera.style);
+            assertEquals(0,camera.getPreferences(0).getInt("look",-1));
+            assertNull(camera.filterRail.choices.findViewWithTag(CameraFilter.SEPIA.key));
+            assertNotNull(CameraFilter.fromKey(CameraFilter.SEPIA.key).color());
         }
     }
 
