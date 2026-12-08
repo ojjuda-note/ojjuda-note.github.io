@@ -36,11 +36,11 @@
       image: '/lifetime/icon-192.png', width: 192, height: 192,
       label: '수명시계, 내 인생 시계 보기'
     },
-    fortune: {
-      name: '오늘의 운세', caption: '하루 흐름·행운',
-      href: '/features/fortune/',
-      image: '/features/home/daily-fortune.webp', width: 768, height: 768,
-      label: '오늘의 운세 보기'
+    arcade: {
+      name: '오락실', caption: '미니게임·랭킹',
+      href: '/world.html?tab=arcade',
+      image: '/features/home/agit-arcade-scene.webp', width: 768, height: 768,
+      label: '오락실, 미니게임과 랭킹 보기'
     }
   };
 
