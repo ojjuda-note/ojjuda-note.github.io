@@ -7,7 +7,7 @@ import {
   getZodiacByBirth,
   getStarSignByBirth,
   buildDailyFortune,
-} from './engine.mjs?v=20261208-fortune4';
+} from './engine.mjs?v=20261208-fortune5';
 import {
   renderOverallGaugeSvg,
   renderCompassSvg,
@@ -15,7 +15,7 @@ import {
   renderNumbersSvg,
   renderZodiacMedallionSvg,
   renderConstellationSvg,
-} from './visuals.mjs?v=20261208-fortune4';
+} from './visuals.mjs?v=20261208-fortune5';
 
 const PREFS_KEY = 'ojjuda-daily-fortune-prefs-v1';
 
