@@ -3,25 +3,25 @@
  "days": 7,
  "playMinutes": 420,
  "dt": 0.1,
- "wallSeconds": 161.4,
+ "wallSeconds": 150.5,
  "runs": {
-  "mean": 428.2,
+  "mean": 427.8,
   "median": 428,
-  "min": 417,
-  "max": 440
+  "min": 413,
+  "max": 445
  },
  "seasonClear": {
   "rate": 1,
-  "minuteMedian": 356,
-  "minuteP10": 351,
-  "minuteP90": 360,
+  "minuteMedian": 354,
+  "minuteP10": 350,
+  "minuteP90": 359,
   "byDay": [
    0,
    0,
    0,
    0,
    0,
-   93,
+   97,
    100
   ]
  },
@@ -33,18 +33,18 @@
   "fightSecondsMedian": 80
  },
  "final": {
-  "killsMedian": 197795,
-  "goldEarnedMedian": 7509234,
-  "goldLeftMedian": 80648,
+  "killsMedian": 199433,
+  "goldEarnedMedian": 7586942,
+  "goldLeftMedian": 113155,
   "huntLevelMedian": 19,
   "weaponTierMedian": 12,
   "weaponTierMean": 12,
   "powerMedian": 29,
   "speedMedian": 27,
   "rangeMedian": 30,
-  "helperShareMean": 0.434,
+  "helperShareMean": 0.432,
   "reachedQueen": 100,
-  "dpsMedian": 2133
+  "dpsMedian": 2179
  },
  "milestones": {
   "종 2 등장": {
@@ -60,22 +60,22 @@
   "종 4 등장": {
    "reached": 100,
    "rate": 1,
-   "medianMinute": 89
+   "medianMinute": 90
   },
   "종 5 등장": {
    "reached": 100,
    "rate": 1,
-   "medianMinute": 162
+   "medianMinute": 161
   },
   "군집(역순 등장)": {
    "reached": 100,
    "rate": 1,
-   "medianMinute": 253
+   "medianMinute": 252
   },
   "여왕 해금": {
    "reached": 100,
    "rate": 1,
-   "medianMinute": 355
+   "medianMinute": 353
   },
   "조수 2명": {
    "reached": 100,
@@ -85,27 +85,27 @@
   "주걱(6단계)": {
    "reached": 100,
    "rate": 1,
-   "medianMinute": 143
+   "medianMinute": 140
   },
   "스프레이(9단계)": {
    "reached": 100,
    "rate": 1,
-   "medianMinute": 227
+   "medianMinute": 226
   },
   "청소기(12단계)": {
    "reached": 100,
    "rate": 1,
-   "medianMinute": 376
+   "medianMinute": 372
   },
   "여왕 퇴치": {
    "reached": 100,
    "rate": 1,
-   "medianMinute": 356
+   "medianMinute": 354
   }
  },
  "purchasesPerCampaign": {
   "power": 29,
-  "speed": 26.8,
+  "speed": 26.7,
   "range": 30,
   "hunt": 18,
   "weapon": 11,
@@ -114,73 +114,73 @@
  "dayCurve": [
   {
    "day": 1,
-   "killsSeason": 3812,
-   "goldEarned": 18292,
+   "killsSeason": 3736,
+   "goldEarned": 17458,
    "weapon": 3,
-   "huntLevel": 6.6,
+   "huntLevel": 6.5,
    "power": 11,
    "helpers": 1,
    "dps": 46
   },
   {
    "day": 2,
-   "killsSeason": 16666,
-   "goldEarned": 213805,
-   "weapon": 4.6,
-   "huntLevel": 11.4,
-   "power": 18.6,
+   "killsSeason": 16890,
+   "goldEarned": 228366,
+   "weapon": 4.7,
+   "huntLevel": 11.5,
+   "power": 18.9,
    "helpers": 2,
-   "dps": 208
+   "dps": 221
   },
   {
    "day": 3,
-   "killsSeason": 41305,
-   "goldEarned": 905499,
-   "weapon": 7,
-   "huntLevel": 14.7,
-   "power": 23.1,
+   "killsSeason": 42014,
+   "goldEarned": 946988,
+   "weapon": 6.9,
+   "huntLevel": 14.8,
+   "power": 23.2,
    "helpers": 2,
-   "dps": 419
+   "dps": 422
   },
   {
    "day": 4,
-   "killsSeason": 73550,
-   "goldEarned": 2204049,
-   "weapon": 9.7,
+   "killsSeason": 74152,
+   "goldEarned": 2241564,
+   "weapon": 9.8,
    "huntLevel": 16,
-   "power": 25.2,
+   "power": 25.3,
    "helpers": 2,
-   "dps": 466
+   "dps": 469
   },
   {
    "day": 5,
-   "killsSeason": 112751,
-   "goldEarned": 3855937,
+   "killsSeason": 113674,
+   "goldEarned": 3917890,
    "weapon": 10,
    "huntLevel": 17.1,
    "power": 27,
    "helpers": 2,
-   "dps": 812
+   "dps": 813
   },
   {
    "day": 6,
-   "killsSeason": 154381,
-   "goldEarned": 5635343,
-   "weapon": 10.5,
+   "killsSeason": 155332,
+   "goldEarned": 5694471,
+   "weapon": 10.7,
    "huntLevel": 18,
    "power": 28,
    "helpers": 2,
-   "dps": 980
+   "dps": 1059
   },
   {
    "day": 7,
-   "killsSeason": 197795,
-   "goldEarned": 7509234,
+   "killsSeason": 199433,
+   "goldEarned": 7586942,
    "weapon": 12,
    "huntLevel": 19,
    "power": 29,
    "helpers": 2,
-   "dps": 2102
+   "dps": 2149
   }
  ],
  "opening": [
