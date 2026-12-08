@@ -213,7 +213,6 @@
   }
 
   // UI helpers
-  let floatingBtn = null;
   let modalBtn = null;
   let promptBanner = null;
   let statusToastTimer = null;
@@ -259,6 +258,7 @@
         await enable({ sendTest: true });
         showToast(`${APP_LABELS[APP]} 휴대폰 알림을 켰어요!`);
       }
+      await refreshUI();
     } catch (err) {
       showToast(err?.message || '알림 설정 중 문제가 생겼어요.');
     } finally {
@@ -266,44 +266,51 @@
     }
   }
 
-  function mountFloatingButton() {
-    if (HAS_INAPP_INBOX || !supported() || floatingBtn) return;
-    floatingBtn = document.createElement('button');
-    floatingBtn.type = 'button';
-    floatingBtn.id = 'ojjuda-push-fab';
-    Object.assign(floatingBtn.style, {
-      position: 'fixed',
-      right: '14px',
-      bottom: '16px',
-      zIndex: '2147482000',
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: '6px',
-      padding: '9px 14px',
-      borderRadius: '999px',
-      border: '1px solid rgba(255,255,255,0.24)',
-      background: 'rgba(28, 30, 38, 0.88)',
-      color: '#fff',
-      fontSize: '13px',
-      fontWeight: '600',
-      cursor: 'pointer',
-      boxShadow: '0 6px 18px rgba(0,0,0,0.28)',
-      backdropFilter: 'blur(8px)',
-    });
-    floatingBtn.addEventListener('click', () => handleToggleClick(floatingBtn));
-    document.body.appendChild(floatingBtn);
-  }
-
-  function attachToNotificationModal() {
-    if (!HAS_INAPP_INBOX || !supported()) return;
-    const toolbar = document.querySelector('#note-notification-dialog .nn-toolbar-actions');
-    if (!toolbar || modalBtn) return;
-    modalBtn = document.createElement('button');
-    modalBtn.type = 'button';
-    modalBtn.className = 'button';
-    modalBtn.id = 'ojjuda-push-modal-btn';
-    modalBtn.addEventListener('click', () => handleToggleClick(modalBtn));
-    toolbar.prepend(modalBtn);
+  function attachToMenu() {
+    if (!supported() || modalBtn) return;
+    if (HAS_INAPP_INBOX) {
+      const toolbar = document.querySelector('#note-notification-dialog .nn-toolbar-actions');
+      if (!toolbar) return;
+      modalBtn = document.createElement('button');
+      modalBtn.type = 'button';
+      modalBtn.className = 'button';
+      modalBtn.id = 'ojjuda-push-modal-btn';
+      modalBtn.addEventListener('click', () => handleToggleClick(modalBtn));
+      toolbar.prepend(modalBtn);
+      return;
+    }
+    if (APP === 'star') {
+      const links = document.querySelector('#mapTools .tool-links');
+      if (!links) return;
+      modalBtn = document.createElement('button');
+      modalBtn.type = 'button';
+      modalBtn.id = 'ojjuda-push-modal-btn';
+      modalBtn.addEventListener('click', () => handleToggleClick(modalBtn));
+      links.appendChild(modalBtn);
+      return;
+    }
+    if (APP === 'lifetime') {
+      const more = document.querySelector('details.more');
+      if (!more) return;
+      const wrap = document.createElement('p');
+      wrap.style.margin = '12px 0 4px';
+      modalBtn = document.createElement('button');
+      modalBtn.type = 'button';
+      modalBtn.id = 'ojjuda-push-modal-btn';
+      Object.assign(modalBtn.style, {
+        padding: '8px 14px',
+        borderRadius: '8px',
+        border: '1px solid rgba(15, 23, 42, 0.16)',
+        background: '#ffffff',
+        color: '#1e293b',
+        fontSize: '13px',
+        fontWeight: '600',
+        cursor: 'pointer',
+      });
+      modalBtn.addEventListener('click', () => handleToggleClick(modalBtn));
+      wrap.appendChild(modalBtn);
+      more.appendChild(wrap);
+    }
   }
 
   function maybeShowPromptBanner(active) {
@@ -377,28 +384,32 @@
 
   async function refreshUI() {
     const active = await isSubscribed();
-    if (floatingBtn) {
-      floatingBtn.textContent = active ? '🔔 알림 켜짐' : '🔕 알림 켜기';
-      floatingBtn.style.background = active ? 'rgba(38, 92, 64, 0.92)' : 'rgba(28, 30, 38, 0.88)';
-    }
-    attachToNotificationModal();
+    attachToMenu();
     if (modalBtn) {
-      modalBtn.textContent = active ? '휴대폰 알림 끄기' : '휴대폰 알림 켜기';
+      if (APP === 'star') {
+        modalBtn.innerHTML = '';
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.innerHTML = '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>';
+        modalBtn.append(svg, document.createTextNode(active ? '휴대폰 알림 끄기' : '휴대폰 알림 켜기'));
+      } else {
+        modalBtn.textContent = active ? '휴대폰 알림 끄기' : '휴대폰 알림 켜기';
+      }
     }
     maybeShowPromptBanner(active);
   }
 
   function init() {
     if (!supported()) return;
-    mountFloatingButton();
-    attachToNotificationModal();
+    attachToMenu();
     void syncAuthIfSubscribed();
     void refreshUI();
 
     if (HAS_INAPP_INBOX) {
       const observer = new MutationObserver(() => {
         if (!modalBtn) {
-          attachToNotificationModal();
+          attachToMenu();
           if (modalBtn) void refreshUI();
         }
       });
