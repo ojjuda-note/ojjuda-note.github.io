@@ -15,8 +15,8 @@ public class PhotoQualityTest {
         AutoToneCurve curve = new AutoToneCurve(chart, false);
         int blue=0xff788ea4, green=0xff78a482;
         assertTrue(curve.changes);
-        assertTrue((curve.apply(blue)&255)-((curve.apply(blue)>>16)&255)>=49);
-        assertTrue(((curve.apply(green)>>8)&255)-((curve.apply(green)>>16)&255)>=49);
+        assertTrue((curve.apply(blue)&255)-((curve.apply(blue)>>16)&255)>=57);
+        assertTrue(((curve.apply(green)>>8)&255)-((curve.apply(green)>>16)&255)>=57);
         for(int value:new int[]{0xff976f57,0xff694833,0xffd2ac91,0xff888888,0xff7af928,
                 0xff001832,0xffc6e5ff,0xffffffff}){
             int result=curve.apply(value);
@@ -33,6 +33,20 @@ public class PhotoQualityTest {
         int[] strip=chart.clone();
         assertTrue(recovered.applyStrip(strip,strip.length));
         for(int i=0;i<chart.length;i++)assertEquals(curve.apply(chart[i]),strip[i]);
+    }
+
+    @Test public void darkBackgroundKeepsItsDepthWhileALitSubjectGainsColor(){
+        int[] sample=new int[100];
+        Arrays.fill(sample,0,55,0xff303030);
+        Arrays.fill(sample,55,78,0xff7da8b9);
+        Arrays.fill(sample,78,95,0xffb4c5ad);
+        Arrays.fill(sample,95,100,0xfff4ede3);
+        AutoToneCurve curve=new AutoToneCurve(sample,false);
+        assertTrue(curve.changes);
+        int blue=curve.apply(0xff7da8b9);
+        assertTrue((blue&255)-(blue>>16&255)>=69);
+        assertEquals(0xff303030,curve.apply(0xff303030));
+        assertEquals(0xff976f57,curve.apply(0xff976f57));
     }
 
     @Test public void liftingShadowsKeepsNearSaturatedColorsDistinct() {

@@ -176,7 +176,7 @@ public class MainActivity extends Activity implements TextureView.SurfaceTexture
     final BurstAlbum.Run burstAlbumRun=new BurstAlbum.Run();
     private TextView burstBadge;
     String reviewedBurst;
-    static class Shot{int[] personalRetouch;String captureId,saveNote;Uri sourceUri;EditDraft editDraft;boolean chooseEdits;String burstScene;RectF[] burstEyes;float burstShake;long takenAt;ReferenceLook reference;SceneFilter filter;int style,id,epoch;long sequence,startedAt;float pitch;boolean front,automatic,collapsed,preserveDark;Guide.Light light;boolean blur,selfieFace,mirror,proportions;RectF reviewFace;Portrait[] fills;}
+    static class Shot{PersonalRetouch personalRetouch;String captureId,saveNote;Uri sourceUri;EditDraft editDraft;boolean chooseEdits;String burstScene;RectF[] burstEyes;float burstShake;long takenAt;ReferenceLook reference;SceneFilter filter;int style,id,epoch;long sequence,startedAt;float pitch;boolean front,automatic,collapsed,preserveDark;Guide.Light light;boolean blur,selfieFace,mirror,proportions;RectF reviewFace;Portrait[] fills;}
     int dp(float n){return (int)(getResources().getDisplayMetrics().density*n+.5f);}
     GradientDrawable shape(int fill,int border,int r){GradientDrawable g=new GradientDrawable();g.setColor(fill);g.setCornerRadius(dp(r));if(border!=0)g.setStroke(dp(1),border);return g;}
     TextView label(String t,int size,int color,boolean bold){

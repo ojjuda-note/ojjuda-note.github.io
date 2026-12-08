@@ -216,16 +216,22 @@ final class Portrait {
         // dim surroundings. An unlit silhouette or flat region gets no added lift.
         int faceRange=face[(nf-1)*85/100]-face[(nf-1)*15/100];
         int surroundingHighlights=surround[(nb-1)*94/100];
+        // A side window can cover too little of the frame to move the ambient percentile.
+        // Require detail on the face and a bright upper tenth so isolated reflections stay untouched.
+        int window=surround[(nb-1)*90/100];
+        float windowFill=.34f*ramp(166,215,window)*ramp(58,116,window-mid)
+                *ramp(6,19,faceRange)*ramp(19,46,mid)*(1-ramp(108,154,mid));
         float dimScene=(1-ramp(85,146,ambient))*(1-ramp(154,216,surroundingHighlights));
         float detail=ramp(10,34,faceRange)*ramp(19,46,mid);
         float softFill=.14f*dimScene*detail*(1-ramp(85,126,mid));
-        return Math.max(backlight,softFill);
+        return Math.max(backlight,Math.max(windowFill,softFill));
     }
 
     static float[] gainByLuma(float gain){
         float[] table=new float[256];
+        float limit=12f+8f*ramp(.20f,.34f,gain);
         for(int l=1;l<table.length;l++)
-            table[l]=Math.min(12f/l,gain)*ramp(9,48,l)*(1-ramp(115,214,l));
+            table[l]=Math.min(limit/l,gain)*ramp(9,48,l)*(1-ramp(115,214,l));
         return table;
     }
     static float feather(float squaredDistance){

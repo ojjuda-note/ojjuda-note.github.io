@@ -128,7 +128,8 @@ final class ReferenceLook {
     long adjustment(Stats from,boolean skin){
         float warmth=bound((stats.warm-from.warm)*.13f,skin?.019f:.037f);
         float tint=bound((stats.tint-from.tint)*.08f,skin?.011f:.021f);
-        float chroma=bound((stats.saturation-from.saturation)*.30f,skin?.045f:.09f);
+        float chromaGap=stats.saturation-from.saturation;
+        float chroma=skin?bound(chromaGap*.30f,.045f):bound(chromaGap*.48f,.16f);
         float contrast=bound((stats.range-from.range)*.24f,.06f);
         float brightness=bound((stats.light-from.light)*32,skin?5:8);
         if(from.light<.09f)brightness=Math.min(2,brightness);
