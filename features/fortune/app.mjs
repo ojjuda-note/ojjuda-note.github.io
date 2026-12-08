@@ -17,8 +17,18 @@ import {
   renderItemCharmSvg,
   renderZodiacMedallionSvg,
   renderConstellationSvg,
-} from './visuals.mjs?v=20261208-fortune11';
-import { FortunePayment, PRICE } from './payment.mjs?v=20261208-fortune11';
+} from './visuals.mjs?v=20261208-fortune12';
+import { FortunePayment, PRICE } from './payment.mjs?v=20261208-fortune12';
+
+const ZODIAC_HANJA = {
+  rat: '子', ox: '丑', tiger: '寅', rabbit: '卯', dragon: '辰', snake: '巳',
+  horse: '午', sheep: '未', monkey: '申', rooster: '酉', dog: '戌', pig: '亥',
+};
+function formatSymbol(item, attrName) {
+  if (attrName === 'zodiac') return ZODIAC_HANJA[item.id] || '✦';
+  const raw = String(item.symbol || '').replace(/\uFE0F/g, '');
+  return raw ? `${raw}\uFE0E` : '✦';
+}
 
 const PREFS_KEY = 'ojjuda-daily-fortune-prefs-v1';
 
@@ -197,14 +207,15 @@ function setStep(nextStep, { scrollTop = true } = {}) {
   }
 }
 
-const WHEEL_ITEM_HEIGHT = 52;
+const WHEEL_ITEM_HEIGHT = 44;
 
 function buildWheelDom(container, items, attrName) {
   container.innerHTML = [
     '<div class="wheel-pad" aria-hidden="true"></div>',
     ...items.map(item => `
       <button type="button" class="wheel-item" role="option" data-${attrName}="${item.id}" aria-selected="false">
-        <span aria-hidden="true">${item.emoji || item.symbol}</span><span>${item.name}</span>
+        <span class="wheel-glyph" aria-hidden="true">${formatSymbol(item, attrName)}</span>
+        <span class="wheel-name">${item.name}</span>
       </button>
     `),
     '<div class="wheel-pad" aria-hidden="true"></div>',
@@ -253,8 +264,8 @@ function renderFortune() {
   }
 
   const badgesHtml = `
-    <span class="pill">${fortune.zodiac.emoji} ${fortune.zodiac.name}</span>
-    <span class="pill">${fortune.star.symbol} ${fortune.star.name}</span>
+    <span class="pill"><i aria-hidden="true">${formatSymbol(fortune.zodiac, 'zodiac')}</i> ${fortune.zodiac.name}</span>
+    <span class="pill"><i aria-hidden="true">${formatSymbol(fortune.star, 'star')}</i> ${fortune.star.name}</span>
   `;
   els.p2Badges.innerHTML = badgesHtml;
   els.p3Badges.innerHTML = badgesHtml;

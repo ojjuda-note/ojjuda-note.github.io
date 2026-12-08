@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#090c1d">
   <title>오늘의 운세 · 오쭈다</title>
   <meta name="description" content="생년월일, 띠, 별자리로 보는 오늘의 운세">
-  <link rel="stylesheet" href="./style.css?v=20261208-fortune11">
+  <link rel="stylesheet" href="./style.css?v=20261208-fortune12">
   <script src="/shared/navigation/section-back.js?v=20261119-history1" data-return-to="hub" defer></script>
-  <script type="module" src="./app.mjs?v=20261208-fortune11"></script>
+  <script type="module" src="./app.mjs?v=20261208-fortune12"></script>
 </head>
 <body>
   <div class="wrap">
@@ -23,7 +23,6 @@
 
     <main id="swipe-stage">
       <nav class="step-slot-bar" aria-label="운세 보기">
-        <button type="button" class="step-arrow" data-step-arrow="-1" aria-label="이전 단계">◀</button>
         <div class="step-slot-stage">
           <div class="step-slot-focus" aria-hidden="true"></div>
           <div class="step-tabs" role="tablist">
@@ -39,7 +38,6 @@
             <span class="step-slot-pad" aria-hidden="true"></span>
           </div>
         </div>
-        <button type="button" class="step-arrow" data-step-arrow="1" aria-label="다음 단계">▶</button>
       </nav>
 
       <!-- 1. 선택 -->
@@ -56,14 +54,16 @@
         <div class="card-body">
           <div class="form-row">
             <div class="field">
-              <label for="birth-date">생년월일</label>
-              <div class="input-inline">
-                <input id="birth-date" type="date" min="1930-01-01" max="2026-12-31">
-                <button type="button" id="clear-birth" class="ghost-btn">지우기</button>
+              <div class="field-head">
+                <label for="birth-date">생년월일</label>
+                <button type="button" id="clear-birth" class="text-clear-btn">초기화</button>
               </div>
+              <input id="birth-date" type="date" min="1930-01-01" max="2026-12-31">
             </div>
             <div class="field">
-              <label for="target-date">날짜</label>
+              <div class="field-head">
+                <label for="target-date">운세 날짜</label>
+              </div>
               <input id="target-date" type="date" min="2020-01-01" max="2035-12-31">
             </div>
           </div>
@@ -71,21 +71,17 @@
           <div class="roulette-pair">
             <div class="wheel-box">
               <span class="picker-label">띠</span>
-              <button type="button" class="wheel-step" data-wheel-step="zodiac:-1" aria-label="이전 띠">▲</button>
               <div class="wheel-stage">
                 <div class="wheel-focus-bar" aria-hidden="true"></div>
                 <div id="zodiac-chips" class="wheel-window" role="listbox" aria-label="띠 선택"></div>
               </div>
-              <button type="button" class="wheel-step" data-wheel-step="zodiac:1" aria-label="다음 띠">▼</button>
             </div>
             <div class="wheel-box">
               <span class="picker-label">별자리</span>
-              <button type="button" class="wheel-step" data-wheel-step="star:-1" aria-label="이전 별자리">▲</button>
               <div class="wheel-stage">
                 <div class="wheel-focus-bar" aria-hidden="true"></div>
                 <div id="star-chips" class="wheel-window" role="listbox" aria-label="별자리 선택"></div>
               </div>
-              <button type="button" class="wheel-step" data-wheel-step="star:1" aria-label="다음 별자리">▼</button>
             </div>
           </div>
 
@@ -94,12 +90,12 @@
               <strong id="fortune-offer">10 ZU · 하루 이용권</strong>
               <span id="wallet-balance"></span>
             </div>
-            <p id="payment-status" class="fortune-pay-status">로그인과 보유한 ZU를 확인하고 있어요…</p>
+            <p id="payment-status" class="fortune-pay-status">이용권과 보유한 ZU를 확인하고 있어요</p>
             <a id="login-link" class="fortune-login-link" href="/world.html?tab=hub" hidden>아지트에서 로그인·ZU 확인하기 →</a>
           </div>
 
-          <div class="stage-footer is-end">
-            <button type="button" class="nav-btn is-primary" id="open-fortune-btn" disabled>10 ZU로 운세 보기 →</button>
+          <div class="stage-footer is-cta">
+            <button type="button" class="nav-btn is-primary is-full" id="open-fortune-btn" disabled>10 ZU로 오늘의 운세 열기</button>
           </div>
         </div>
       </section>
