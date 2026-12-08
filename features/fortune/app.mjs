@@ -34,6 +34,7 @@ const PREFS_KEY = 'ojjuda-daily-fortune-prefs-v1';
 
 const els = {
   swipeStage: document.getElementById('swipe-stage'),
+  stageTrack: document.getElementById('stage-track'),
   stepTabsBox: document.querySelector('.step-tabs'),
   dateTexts: [...document.querySelectorAll('[data-date-text]')],
   birthInput: document.getElementById('birth-date'),
@@ -179,9 +180,18 @@ function formatKoreanDate(iso) {
 
 const STEP_SLOT_WIDTH = 116;
 
+function applyTrackTransform(stepNum, dragPx = 0) {
+  if (!els.stageTrack) return;
+  const pct = -(stepNum - 1) * 100;
+  els.stageTrack.style.transform = dragPx
+    ? `translate3d(calc(${pct}% + ${dragPx}px), 0, 0)`
+    : `translate3d(${pct}%, 0, 0)`;
+}
+
 function setStep(nextStep, { scrollTop = true } = {}) {
   const requested = Math.min(8, Math.max(1, Number(nextStep) || 1));
   if (requested > 1 && !payState.entitled) {
+    applyTrackTransform(state.step, 0);
     showToast('10 ZU 이용권을 연 뒤 볼 수 있어요');
     return;
   }
@@ -190,9 +200,7 @@ function setStep(nextStep, { scrollTop = true } = {}) {
   for (const tab of els.stepTabs) {
     tab.setAttribute('aria-selected', String(Number(tab.dataset.step) === stepNum));
   }
-  for (const page of els.pages) {
-    page.hidden = Number(page.dataset.page) !== stepNum;
-  }
+  applyTrackTransform(stepNum, 0);
   if (els.stepTabsBox) {
     const targetLeft = (stepNum - 1) * STEP_SLOT_WIDTH;
     if (Math.abs(els.stepTabsBox.scrollLeft - targetLeft) > 2) {
@@ -207,7 +215,7 @@ function setStep(nextStep, { scrollTop = true } = {}) {
   }
 }
 
-const WHEEL_ITEM_HEIGHT = 44;
+const WHEEL_ITEM_HEIGHT = 40;
 
 function buildWheelDom(container, items, attrName) {
   container.innerHTML = [
@@ -336,7 +344,7 @@ function renderFortune() {
   `;
 
   els.zodiacMeta.textContent = `${dateText} · ${fortune.zodiac.branch}`;
-  els.zodiacTitle.textContent = `${fortune.zodiac.emoji} ${fortune.zodiac.name}`;
+  els.zodiacTitle.textContent = `${formatSymbol(fortune.zodiac, 'zodiac')} ${fortune.zodiac.name}`;
   els.zodiacVisual.innerHTML = renderZodiacMedallionSvg(fortune.zodiac);
   els.zodiacBody.textContent = fortune.zodiacReading.summary;
   els.zodiacYears.innerHTML = fortune.zodiacReading.yearHints.map(item => `
@@ -344,10 +352,10 @@ function renderFortune() {
   `).join('');
 
   els.starMeta.textContent = `${dateText} · ${fortune.star.range}`;
-  els.starTitle.textContent = `${fortune.star.symbol} ${fortune.star.name}`;
+  els.starTitle.textContent = `${formatSymbol(fortune.star, 'star')} ${fortune.star.name}`;
   els.starVisual.innerHTML = renderConstellationSvg(fortune.star);
   els.starBody.textContent = fortune.starReading.summary;
-  els.starMatch.innerHTML = `<span>오늘 잘 맞는 별자리</span><strong>${fortune.starReading.matchStar.symbol} ${fortune.starReading.matchStar.name}</strong>`;
+  els.starMatch.innerHTML = `<span>오늘 잘 맞는 별자리</span><strong>${formatSymbol(fortune.starReading.matchStar, 'star')} ${fortune.starReading.matchStar.name}</strong>`;
 
   els.quoteText.textContent = `“${fortune.quote}”`;
   els.copyBtn.dataset.copyText = [
@@ -419,33 +427,65 @@ function bindEvents() {
     }, { passive: true });
   }
 
-  if (els.swipeStage) {
+  if (els.swipeStage && els.stageTrack) {
     let sx = 0;
     let sy = 0;
-    let tracking = false;
+    let startTime = 0;
+    let mode = ''; // '' | 'h' | 'v'
+    let lastDx = 0;
+
     els.swipeStage.addEventListener('touchstart', e => {
       if (e.touches.length !== 1) return;
       if (e.target.closest('.step-slot-bar, input, select, textarea')) return;
       sx = e.touches[0].clientX;
       sy = e.touches[0].clientY;
-      tracking = true;
+      startTime = Date.now();
+      mode = '';
+      lastDx = 0;
     }, { passive: true });
 
-    els.swipeStage.addEventListener('touchend', e => {
-      if (!tracking) return;
-      tracking = false;
-      const t = e.changedTouches[0];
-      if (!t) return;
-      const dx = t.clientX - sx;
-      const dy = t.clientY - sy;
-      if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.25) {
-        if (dx < 0 && state.step < 8) {
-          setStep(state.step + 1);
-        } else if (dx > 0 && state.step > 1) {
-          setStep(state.step - 1);
-        }
+    els.swipeStage.addEventListener('touchmove', e => {
+      if (!startTime || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - sx;
+      const dy = e.touches[0].clientY - sy;
+      if (!mode) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        mode = Math.abs(dx) > Math.abs(dy) * 1.1 ? 'h' : 'v';
+        if (mode === 'h') els.stageTrack.classList.add('is-dragging');
       }
-    }, { passive: true });
+      if (mode !== 'h') return;
+      e.preventDefault();
+      const blocked =
+        (dx > 0 && state.step === 1) ||
+        (dx < 0 && state.step === 8) ||
+        (dx < 0 && state.step === 1 && !payState.entitled);
+      lastDx = blocked ? dx * 0.24 : dx;
+      applyTrackTransform(state.step, lastDx);
+    }, { passive: false });
+
+    const finishDrag = () => {
+      if (!startTime) return;
+      const wasH = mode === 'h';
+      const elapsed = Math.max(1, Date.now() - startTime);
+      startTime = 0;
+      mode = '';
+      els.stageTrack.classList.remove('is-dragging');
+      if (!wasH) return;
+      const width = els.swipeStage.clientWidth || 360;
+      const velocity = Math.abs(lastDx) / elapsed;
+      const shouldMove = Math.abs(lastDx) > width * 0.18 || (Math.abs(lastDx) > 36 && velocity > 0.35);
+      if (shouldMove && lastDx < 0 && state.step < 8) {
+        setStep(state.step + 1, { scrollTop: false });
+      } else if (shouldMove && lastDx > 0 && state.step > 1) {
+        setStep(state.step - 1, { scrollTop: false });
+      } else {
+        applyTrackTransform(state.step, 0);
+      }
+      lastDx = 0;
+    };
+
+    els.swipeStage.addEventListener('touchend', finishDrag, { passive: true });
+    els.swipeStage.addEventListener('touchcancel', finishDrag, { passive: true });
   }
 
   els.birthInput.addEventListener('change', () => {
