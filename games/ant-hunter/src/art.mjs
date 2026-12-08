@@ -6,7 +6,7 @@
 import { SPECIES, OBSTACLES, WEAPONS } from './balance.mjs';
 
 const BASE = '/games/ant-hunter/art';
-const VER = '20261209-ant8';
+const VER = '20261209-ant11';
 const url = name => `${BASE}/${name}.png?v=${VER}`;
 
 const ANT_FILES = ['ant1', 'ant2', 'ant3', 'ant4', 'ant5'];
