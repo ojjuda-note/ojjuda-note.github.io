@@ -1,0 +1,49 @@
+name: Record Focus review on Android
+on:
+  push:
+    branches: ['focus-review/record-01650-20261208']
+    paths: ['features/focus/tools/review_capture.py']
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 35]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: features/focus
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build the standalone application
+        working-directory: features/focus
+        run: bash gradlew -Pstandalone :app:assembleDebug --console=plain
+      - name: Prepare a disposable Android device
+        run: |
+          set -eu
+          sudo setfacl -m u:"$(id -un)":rw /dev/kvm
+          echo y | sdkmanager "emulator" "platform-tools" "system-images;android-${{ matrix.api }};google_apis;x86_64" >/dev/null
+          echo no | avdmanager create avd --force -n focus -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel_5
+          "$ANDROID_HOME/emulator/emulator" -avd focus -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 2 -memory 3072 -camera-back emulated -camera-front none >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 360 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done'
+          adb shell input keyevent 82
+          adb shell wm size 720x1280
+          adb shell wm density 300
+          adb shell settings put system show_touches 1
+          adb install -g features/focus/app/build/outputs/apk/debug/app-debug.apk
+      - name: Record real device screens and check the edit result
+        run: python3 features/focus/tools/review_capture.py ${{ matrix.api }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Focus-0.16.50-Android-${{ matrix.api }}
+          path: recording
+          retention-days: 7
+          if-no-files-found: warn
