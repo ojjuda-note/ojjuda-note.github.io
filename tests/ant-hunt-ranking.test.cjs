@@ -1,6 +1,6 @@
 /*
  * 개미 사냥 월간 게임순위 연동 — 배포 파일과 마이그레이션이 함께 움직이는지 확인한다.
- *  - 한 판 처치 수가 개인 점수 상한 안에서 기록되고, 월간 집계 카탈로그에 들어간다.
+ *  - 한 판 포인트(몹 레벨·시즌·보스 차등)가 개인 점수 상한 안에서 기록되고, 월간 집계 카탈로그에 들어간다.
  *  - 게임 대문(game-entry)에서 이번 달 순위와 내 순위를 바로 읽어 보여 준다.
  *  - 오락실 카드에는 출시 후 30일 동안 '신규' 배지가 붙는다.
  */
@@ -25,7 +25,7 @@ assert.equal((migration.match(/if position\('''ant''' in constraint_definition\)
 assert.match(migration, /notify pgrst,'reload schema'/);
 
 // 2. 오락실: ant 카드는 마리 단위 점수 게임이고, 시작 대문이 순위를 직접 요청한다.
-assert.match(world, /ant:\{name:"개미 사냥",emoji:"🐜",unit:"마리"/);
+assert.match(world, /ant:\{name:"개미 사냥",emoji:"🐜",unit:"점"/);
 assert.match(world, /if\(t==="ant"\)\{[\s\S]*?onRanking:\(\)=>worldMonthlyRanking\("ant"\)[\s\S]*?onScore:\(score,runId,finishedAt\)=>worldArcadeRound\("ant",score,\{owner,id:runId,finishedAt\}\)/);
 assert.match(world, /ttang:_r\.ttang,ant:_r\.ant,mole:_r\.mole/, 'ant remains in the ranked catalog');
 assert.match(world, /'archery','festival','ant'\]\.includes\(id\)/, 'the ranking page short link opens ant');
@@ -35,27 +35,27 @@ assert.match(entry, /<section class="ant-ladder" id="ant-ladder"/);
 assert.match(entry, /<ol class="ant-ladder-list" id="ant-ladder-list">/);
 assert.match(entry, /href="\/features\/arcade\/monthly-ranking\.html\?game=ant"/);
 assert.match(entry, /<p class="result-rank" id="result-rank"/);
-assert.match(entry, /style\.css\?v=20261209-ant-rank2/);
-assert.match(entry, /main\.mjs\?v=20261209-ant-rank2/);
+assert.match(entry, /style\.css\?v=20261209-ant4seasons1/);
+assert.match(entry, /main\.mjs\?v=20261209-ant4seasons1/);
 
 // 4. 게임: 한 판 처치 수를 점수로 보내고, 순위 응답으로 대문을 채운다.
 assert.match(main, /function submitRun\(run\)/);
-assert.match(main, /type: 'ojjuda-game-result', runId: run\.runId, score: Math\.round\(run\.kills\), completed: true/);
-assert.match(main, /submitRun\(\{ runId: newRunId\(\), kills: Math\.round\(result\.kills\), finishedAt: Date\.now\(\) \}\)/);
+assert.match(main, /type: 'ojjuda-game-result', runId: run\.runId, score: Math\.min\(MAX_SCORE, Math\.round\(run\.points\)\), completed: true/);
+assert.match(main, /submitRun\(\{ runId: newRunId\(\), points: Math\.round\(result\.points\), kills: Math\.round\(result\.kills\), finishedAt: Date\.now\(\) \}\)/);
 assert.match(main, /message\.type === 'ojjuda-ant-record'/);
 assert.match(main, /message\.type === 'ojjuda-ant-ranking'/);
 assert.match(main, /post\(\{ type: 'ojjuda-game-ranking' \}\)/);
 assert.match(main, /monthlyBest\(\)/);
 assert.match(storage, /out\.monthly = \{/);
-assert.match(balance, /monthly: \{ key: '', kills: 0 \}/);
+assert.match(balance, /monthly: \{ key: '', points: 0 \}/);
 
 // 5. 브리지: 로그인한 회원에게만 순위 조회 권한을 알려 주고, 점수는 상한 안에서만 넘긴다.
 assert.match(bridge, /owner: owner \|\| 'guest', ranking: !!owner/);
-assert.match(bridge, /const MAX_KILLS = 200000;/);
-assert.match(bridge, /score < 0 \|\| score > MAX_KILLS/);
+assert.match(bridge, /const MAX_SCORE = 200000;/);
+assert.match(bridge, /score < 0 \|\| score > MAX_SCORE/);
 assert.match(bridge, /onScore\(score, runId, finished\)/);
 assert.match(bridge, /onRanking\(\)/);
-assert.match(bridge, /index\.html\?v=20261209-ant-rank2/);
+assert.match(bridge, /index\.html\?v=20261209-ant4seasons1/);
 
 // 6. '신규' 배지: 출시 30일 동안만, 인기 배지와 겹치지 않는다.
 const release = Date.parse(promotions.match(/ant:'([^']+)'/)[1]);
@@ -68,7 +68,7 @@ assert.equal(fresh(release + month), false);
 assert.equal(fresh(release - 1), false);
 
 // 7. 오락실 순위 페이지의 게임 선택 목록에도 같은 id와 단위로 들어간다.
-assert.match(monthly, /\['ant','개미 사냥','마리'\]/);
-assert.match(read('features/arcade/monthly-ranking.html'), /monthly-ranking\.js\?v=20261209-ant-rank1/);
+assert.match(monthly, /\['ant','개미 사냥','점'\]/);
+assert.match(read('features/arcade/monthly-ranking.html'), /monthly-ranking\.js\?v=20261209-ant4seasons1/);
 
 console.log('PASS: ant hunt monthly ranking — DB allowlists, entry ladder, score submission, new badge and ranking filters stay wired');
