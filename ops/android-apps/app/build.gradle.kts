@@ -22,8 +22,8 @@ android {
     defaultConfig {
         minSdk = 24
         targetSdk = 36
-        versionCode = providers.gradleProperty("releaseVersionCode").orElse("2").get().toInt()
-        versionName = providers.gradleProperty("releaseVersionName").orElse("1.1.0").get()
+        versionCode = providers.gradleProperty("releaseVersionCode").orElse("4").get().toInt()
+        versionName = providers.gradleProperty("releaseVersionName").orElse("1.1.2").get()
     }
     flavorDimensions += "app"
     productFlavors {
@@ -33,8 +33,8 @@ android {
                 applicationId = "kr.ojjuda.$app"
                 if (app in simpleApps) {
                     // New products start their own version line at 1.0.0.
-                    versionCode = providers.gradleProperty("newAppVersionCode").orElse("3").get().toInt()
-                    versionName = providers.gradleProperty("newAppVersionName").orElse("1.0.1").get()
+                    versionCode = providers.gradleProperty("newAppVersionCode").orElse("4").get().toInt()
+                    versionName = providers.gradleProperty("newAppVersionName").orElse("1.0.2").get()
                 }
             }
         }
