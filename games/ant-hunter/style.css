@@ -203,7 +203,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a08;color:var(--pa
 
 .dex-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
 .dex{background:rgba(255,240,215,.055);border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center}
-.dex img{width:100%;height:64px;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
 .dex b{display:block;font-size:12px;margin-top:3px}
 .dex small{display:block;font-size:10px;color:#bfae94;line-height:1.4;margin-top:2px}
 .dex .count{margin-top:5px;font-size:10px;color:#ffd58a;font-weight:800}
@@ -280,7 +279,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a08;color:var(--pa
 
 .dex-blank{display:grid;place-items:center;width:100%;height:64px;font-size:26px;font-weight:900;color:#6d6155}
 .dex.unknown .dex-blank{opacity:.6}
-.dex img{width:100%;height:64px;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
 .lock-tag{margin-left:4px;font-size:9px;font-weight:800;color:#8f8579;letter-spacing:.02em}
 .weapon-item.sealed{opacity:.42}
 .weapon-item.sealed img{filter:grayscale(1) brightness(.7)}
