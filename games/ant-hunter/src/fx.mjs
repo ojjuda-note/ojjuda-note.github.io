@@ -3,7 +3,7 @@
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 export function createFx() {
-  return { parts: [], texts: [], rings: [], beams: [], shake: 0, flash: 0 };
+  return { parts: [], texts: [], rings: [], beams: [], bolts: [], shake: 0, flash: 0 };
 }
 
 export function updateFx(fx, dt) {
@@ -22,6 +22,8 @@ export function updateFx(fx, dt) {
   fx.rings = fx.rings.filter(r => r.life > 0);
   for (const b of fx.beams) { b.life -= dt; }
   fx.beams = fx.beams.filter(b => b.life > 0);
+  for (const b of fx.bolts) { b.life -= dt; }
+  fx.bolts = fx.bolts.filter(b => b.life > 0);
   fx.shake = Math.max(0, fx.shake - dt * 26);
   fx.flash = Math.max(0, fx.flash - dt * 3.2);
 }
@@ -94,9 +96,89 @@ export function onBossDown(fx) {
   fx.flash = 1;
 }
 
+export function pushBolt(fx, points, color = 'rgba(150,225,255,.9)', width = 2, life = 0.18) {
+  if (!points || points.length < 2) return;
+  fx.bolts.push({ points: points.map(p => ({ x: p.x, y: p.y })), color, width, life, maxLife: life });
+  if (fx.bolts.length > 24) fx.bolts.shift();
+}
+
+export function onChain(fx, ev) {
+  const points = ev.points || [];
+  for (let i = 1; i < points.length; i += 1) pushBolt(fx, [points[i - 1], points[i]], 'rgba(150,225,255,.95)', 2.4, 0.16);
+  for (const p of points) puff(fx, p.x, p.y, 3, '#bce8ff', 0.8);
+}
+
+export function onDrone(fx, ev) {
+  for (const p of ev.points || []) {
+    pushBolt(fx, [{ x: p.x, y: p.y - 120 }, p], 'rgba(255,235,160,.85)', 1.6, 0.14);
+    fx.rings.push({ x: p.x, y: p.y, r: 4, max: 26, life: 0.26, maxLife: 0.26, color: 'rgba(255,236,170,.85)' });
+  }
+}
+
+export function onPulse(fx, ev) {
+  fx.rings.push({ x: ev.x, y: ev.y, r: 10, max: ev.radius || 140, life: 0.5, maxLife: 0.5, color: 'rgba(190,255,220,.8)' });
+  fx.rings.push({ x: ev.x, y: ev.y, r: 10, max: (ev.radius || 140) * 0.6, life: 0.36, maxLife: 0.36, color: 'rgba(255,255,255,.7)' });
+}
+
+export function onHook(fx, ev) {
+  pushBolt(fx, [{ x: ev.aimx ?? ev.x, y: ev.aimy ?? ev.y }, ev], 'rgba(255,222,170,.8)', 1.6, 0.16);
+  puff(fx, ev.x, ev.y, 4, '#ffd6a0', 0.8);
+}
+
+export function onDodge(fx, ev) {
+  puff(fx, ev.x, ev.y, 5, '#cdbfa8', 0.9);
+  fx.rings.push({ x: ev.x, y: ev.y, r: 4, max: 30, life: 0.28, maxLife: 0.28, color: 'rgba(220,235,255,.5)' });
+}
+
+export function onTakeoff(fx, ev) {
+  puff(fx, ev.x, ev.y, 7, '#e6d6bd', 1);
+}
+
+export function onLand(fx, ev) {
+  fx.rings.push({ x: ev.x, y: ev.y, r: 4, max: 24, life: 0.24, maxLife: 0.24, color: 'rgba(240,230,210,.55)' });
+  puff(fx, ev.x, ev.y, 4, '#ded0b8', 0.7);
+}
+
+export function onDive(fx, ev) {
+  fx.rings.push({ x: ev.x, y: ev.y, r: 2, max: 20, life: 0.3, maxLife: 0.3, color: 'rgba(120,100,80,.6)' });
+  puff(fx, ev.x, ev.y, 6, '#8a7a62', 0.8);
+}
+
+export function onSurface(fx, ev) {
+  fx.rings.push({ x: ev.x, y: ev.y, r: 2, max: 26, life: 0.3, maxLife: 0.3, color: 'rgba(255,220,170,.6)' });
+}
+
+export function onCratePush(fx, ev) {
+  puff(fx, ev.x, ev.y, 6, '#c8b08a', 0.9);
+}
+
+export function onCrackOpen(fx, ev) {
+  fx.rings.push({ x: ev.x, y: ev.y, r: 6, max: 60, life: 0.6, maxLife: 0.6, color: 'rgba(255,180,120,.55)' });
+}
+
+export function onCrit(fx, ev) {
+  fx.texts.push({ x: ev.x, y: ev.y - 12, life: 0.5, max: 0.5, text: '치명타!', color: '#ffd166', size: 11 });
+}
+
 export function drawFx(ctx, fx, additive = false) {
   ctx.save();
   if (additive) ctx.globalCompositeOperation = 'lighter';
+  for (const b of fx.bolts) {
+    const a = Math.max(0, b.life / b.maxLife);
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = b.color || 'rgba(150,225,255,.9)';
+    ctx.lineWidth = b.width || 2;
+    ctx.beginPath();
+    const pts = b.points;
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i += 1) {
+      const prev = pts[i - 1], cur = pts[i];
+      const jx = (Math.random() - 0.5) * 6, jy = (Math.random() - 0.5) * 6;
+      ctx.lineTo((prev.x + cur.x) / 2 + jx, (prev.y + cur.y) / 2 + jy);
+      ctx.lineTo(cur.x, cur.y);
+    }
+    ctx.stroke();
+  }
   for (const p of fx.parts) {
     const a = Math.max(0, p.life / p.max);
     ctx.globalAlpha = a;
@@ -123,6 +205,7 @@ export function drawFx(ctx, fx, additive = false) {
     ctx.stroke();
   }
   ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
   for (const t of fx.texts) {
     const a = Math.min(1, t.life / t.max * 1.6);
     ctx.globalAlpha = a;

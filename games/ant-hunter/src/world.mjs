@@ -2,10 +2,15 @@
  * 개미 사냥 — run simulation core (no DOM).
  * The browser renderer, the UI and the Node balance simulation all drive the
  * same functions, so tuning measured by sim/balance-sim.mjs is the real game.
+ *
+ * Seasons differ in three ways: their species and boss table (balance.mjs), the
+ * props on the floor, and one hazard each — roaches fly up, centipedes dive
+ * into floor cracks, rats shove crates and bolt into holes.
  */
 import {
-  SPECIES, QUEEN, BOSS, OBSTACLES, STAGES, QUEEN_UNLOCK, SEASONS, HELPER,
+  SPECIES, QUEEN, OBSTACLES, STAGES, QUEEN_UNLOCK, SEASONS, HELPER, TRACKS,
   attackOf, stageIndexFor, concurrentTarget, pickSpecies, queenHp, runSeconds, clamp,
+  combatStats, seasonById, obstacleById,
 } from './balance.mjs';
 
 export function rngFrom(seed) {
@@ -27,20 +32,29 @@ function normalize(x, y) {
   return d < 1e-4 ? { x: 0, y: -1 } : { x: x / d, y: y / d };
 }
 
+const lerp = (a, b, t) => a + (b - a) * t;
+
 export function createWorld({ profile, arena = { width: 390, height: 780 }, seed = 1, mode = 'hunt' }) {
+  const season = seasonById(profile?.season || 'ants');
+  const boss = season.boss || QUEEN;
   const world = {
-    mode, arena, rng: rngFrom(seed), seed,
-    seasonIndex: Math.max(0, SEASONS.findIndex(s => s.id === (profile?.season || 'ants'))),
+    mode, arena, rng: rngFrom(seed), seed, season, seasonIndex: season.index - 1,
+    species: season.species?.length ? season.species : SPECIES,
+    stages: season.stages?.length ? season.stages : STAGES,
+    bossDef: boss,
+    hazard: season.hazard || { kind: 'none' },
     profile,
-    time: 0, limit: mode === 'boss' ? BOSS.timeLimit : runSeconds(profile?.huntLevel || 1),
-    ants: [], obstacles: [], clouds: [], events: [], nextId: 1,
+    stats: combatStats(profile),
+    time: 0, limit: mode === 'boss' ? (boss.ai?.timeLimit || 100) : runSeconds(profile?.huntLevel || 1),
+    ants: [], obstacles: [], clouds: [], cracks: [], events: [], nextId: 1,
     spawnAcc: 0, swarmIn: 14 + Math.random() * 8, obstacleIn: 9, obstacleTelegraphs: [],
-    killsRun: 0, goldRun: 0, combo: 0, comboT: 0, comboBest: 0,
+    killsRun: 0, goldRun: 0, pointsRun: 0, combo: 0, comboT: 0, comboBest: 0,
     boss: null, queenUnlocked: false, ended: false, outcome: null,
-    stageIndex: stageIndexFor(profile?.killsSeason || 0),
+    stageIndex: stageIndexFor(profile?.killsSeason || 0, season.stages?.length ? season.stages : STAGES),
     damage: 0, helperDamage: 0,
     player: null, helpers: [], aim: null,
     swarmFlash: 0, warnings: [],
+    crackIn: 3, flyCount: 0, diveCount: 0, escapeCount: 0,
   };
   const gear = {
     tier: profile?.weaponTier || 1,
@@ -54,28 +68,39 @@ export function createWorld({ profile, arena = { width: 390, height: 780 }, seed
   };
   world.helpers = (profile?.helpers || []).slice(0, 2).map((h, i) => ({
     kind: 'helper', index: i, x: arena.width * (i ? 0.86 : 0.14), y: arena.height * 0.94,
-    attack: attackOf(h.tier || 1, {
-      powerLev: h.power || 0, speedLev: h.speed || 0, rangeLev: h.range || 0,
-      huntLevel: gear.huntLevel, cdFactor: HELPER.cdFactor[i] || 2,
-    }),
+    attack: helperAttack(h, i, profile),
     next: 0.9 + i * 0.35, aim: null, retarget: 0,
   }));
   if (mode === 'boss') {
     const q = spawnQueen(world);
     world.boss = q;
   } else {
-    world.queenUnlocked = (profile?.killsSeason || 0) >= QUEEN_UNLOCK;
+    world.queenUnlocked = (profile?.killsSeason || 0) >= season.queenUnlock;
   }
   return world;
 }
 
-function pushEvent(world, event) {
-  if (world.silent) return;
-  if (world.events.length < 400) world.events.push(event);
+function helperAttack(helper, index, profile) {
+  const syn = 1 / (1 + (profile?.tracks?.synergy || 0) * TRACKS.synergy.step * 0.5);
+  return attackOf(helper.tier || 1, {
+    powerLev: (helper.power || 0) + (profile?.tracks?.synergy || 0) * 0.6,
+    speedLev: (helper.speed || 0) + (profile?.tracks?.synergy || 0) * 0.5,
+    rangeLev: helper.range || 0,
+    huntLevel: profile?.huntLevel || 1,
+    cdFactor: (HELPER.cdFactor[index] || 2) * syn,
+  });
 }
 
+function pushEvent(world, event) {
+  if (world.silent) return;
+  if (world.events.length < 500) world.events.push(event);
+}
+
+const indexPoints = index => 1 + index * 4;
+
 function spawnAnt(world, spIndex, at) {
-  const spec = SPECIES[clamp(spIndex, 0, SPECIES.length - 1)];
+  const list = world.species;
+  const spec = list[clamp(spIndex, 0, list.length - 1)];
   const arena = world.arena;
   const edge = Math.floor(world.rng() * 4);
   let x = at?.x ?? 0;
@@ -86,10 +111,12 @@ function spawnAnt(world, spIndex, at) {
     else if (edge === 2) { x = world.rng() * arena.width; y = arena.height + 10; }
     else { x = -10; y = world.rng() * arena.height; }
   }
-  const golden = world.rng() < (world.stageIndex >= 2 ? 0.016 : 0.006);
+  const lucky = world.stats?.luckyMul || 1;
+  const golden = world.rng() < (world.stageIndex >= 2 ? 0.016 : 0.006) * lucky;
   const hp = spec.hp * (golden ? 3 : 1) * (1 + 0.08 * Math.max(0, world.stageIndex - 1));
   const ant = {
-    id: world.nextId++, kind: 'ant', sp: spIndex, x, y, hp, maxHp: hp,
+    id: world.nextId++, kind: 'ant', sp: spIndex, speciesId: spec.id, rig: spec.rig,
+    x, y, hp, maxHp: hp,
     r: spec.size * spec.radius, size: spec.size * (0.9 + world.rng() * 0.2),
     speed: spec.speed * (golden ? 1.3 : 0.85 + world.rng() * 0.3),
     dir: world.rng() * TAU, phase: world.rng() * TAU, gait: 0,
@@ -97,7 +124,13 @@ function spawnAnt(world, spIndex, at) {
     pause: world.rng() * 0.5, state: 'walk', hidden: false, hiddenBy: null,
     hurt: 0, flee: 0, dash: 0, age: 0, golden,
     gold: Math.round(spec.gold * (golden ? 12 : 1)),
+    points: spec.points || indexPoints(spIndex),
     flip: 0, dieT: 0, born: world.rng() * 0.4, burn: 0, burnT: 0,
+    /* hazard state */
+    air: false, flyT: 0, flyCd: 0.4 + world.rng() * 1.6,
+    diveT: 0, diveCd: 0.5 + world.rng() * 1.5, diveFrom: null,
+    escapeT: 0, escapeCd: 0.6 + world.rng() * 1.6, pushing: null, pushCd: 1 + world.rng() * 2.5,
+    slowT: 0, slowFactor: 1, rootT: 0, stunT: 0, rushT: 0,
   };
   world.ants.push(ant);
   return ant;
@@ -105,15 +138,17 @@ function spawnAnt(world, spIndex, at) {
 
 function spawnQueen(world) {
   const arena = world.arena;
-  const hp = queenHp(world.profile?.huntLevel || 1);
+  const boss = world.bossDef;
+  const hp = queenHp(world.profile?.huntLevel || 1, world.season);
   const queen = {
-    id: world.nextId++, kind: 'ant', sp: 'queen', boss: true,
+    id: world.nextId++, kind: 'ant', sp: 'queen', boss: true, speciesId: boss.id, rig: boss.rig,
     x: arena.width / 2, y: arena.height * 0.34, hp, maxHp: hp,
-    r: QUEEN.size * QUEEN.radius, size: QUEEN.size, speed: QUEEN.speed,
+    r: boss.size * boss.radius, size: boss.size, speed: boss.speed,
     dir: Math.PI / 2, phase: 0, gait: 0, tx: arena.width / 2, ty: arena.height * 0.4,
     pause: 0, state: 'walk', hidden: false, hurt: 0, flee: 0, dash: 0, age: 0,
-    golden: false, gold: QUEEN.gold, flip: 0, dieT: 0, born: 0, burn: 0, burnT: 0,
-    escortIn: 1.2, chargeIn: 5,
+    golden: false, gold: boss.gold, points: boss.points || 300, flip: 0, dieT: 0, born: 0, burn: 0, burnT: 0,
+    escortIn: 1.2, chargeIn: 5, air: false, flyT: 0, flyCd: 7, diveT: 0, diveCd: 8,
+    escapeT: 0, escapeCd: 10, slowT: 0, slowFactor: 1, rootT: 0, stunT: 0, rushT: 0,
   };
   world.ants.push(queen);
   return queen;
@@ -121,24 +156,33 @@ function spawnQueen(world) {
 
 /* ------------------------------------------------------------ geometry -- */
 
-function antTargetable(ant) {
-  return ant.state !== 'dying' && ant.state !== 'dead' && !ant.hidden;
+/* Hidden means "under a piece of furniture". The detect upgrade pulls them out. */
+function antTargetable(world, ant) {
+  if (ant.state === 'dying' || ant.state === 'dead') return false;
+  if (ant.state === 'burrowed' || ant.state === 'diving') return false;
+  if (ant.hidden && (world.stats?.detect || 0) < 0.2) return false;
+  return true;
 }
 
-function nearestAnts(world, x, y, count, radius) {
-  const out = [];
-  const boss = world.ants.find(a => a.boss && antTargetable(a));
-  if (boss && Math.hypot(boss.x - x, boss.y - y) <= boss.r + radius * 0.5) {
-    const rest = nearestAntsRaw(world, x, y, count, radius).filter(a => a !== boss);
-    return [boss, ...rest].slice(0, count);
-  }
-  return nearestAntsRaw(world, x, y, count, radius);
+/* Ground tools cannot reach a creature in the air unless it is a spray, beam,
+   or the anti-air upgrade has opened a partial hit. */
+function antHittable(world, ant, atk) {
+  if (!antTargetable(world, ant)) return false;
+  if (!ant.air) return true;
+  return !!(atk.antiAir || world.stats?.airClip || atk.mode === 'pulse');
 }
 
-function nearestAntsRaw(world, x, y, count, radius) {
+function nearestAnts(world, x, y, count, radius, atk = {}) {
+  const boss = world.ants.find(a => a.boss && antHittable(world, a, atk));
+  const rest = nearestAntsRaw(world, x, y, count, radius, atk).filter(a => a !== boss);
+  if (boss && Math.hypot(boss.x - x, boss.y - y) <= boss.r + radius * 0.5) return [boss, ...rest].slice(0, count);
+  return rest;
+}
+
+function nearestAntsRaw(world, x, y, count, radius, atk = {}) {
   const out = [];
   for (const ant of world.ants) {
-    if (!antTargetable(ant)) continue;
+    if (!antHittable(world, ant, atk)) continue;
     const d = Math.hypot(ant.x - x, ant.y - y) - ant.r;
     if (d <= radius) out.push({ ant, d });
   }
@@ -146,10 +190,10 @@ function nearestAntsRaw(world, x, y, count, radius) {
   return out.slice(0, count).map(o => o.ant);
 }
 
-function antsInCircle(world, x, y, radius) {
+function antsInCircle(world, x, y, radius, atk = {}) {
   const out = [];
   for (const ant of world.ants) {
-    if (!antTargetable(ant)) continue;
+    if (!antHittable(world, ant, atk)) continue;
     if (Math.hypot(ant.x - x, ant.y - y) - ant.r * 0.5 <= radius) out.push(ant);
   }
   return out;
@@ -162,16 +206,16 @@ function angleDelta(a, b) {
   return Math.abs(d);
 }
 
-function antsInWedge(world, x, y, dir, radius, arc) {
+function antsInWedge(world, x, y, dir, radius, arc, atk = {}) {
   const base = Math.atan2(dir.y, dir.x);
-  return antsInCircle(world, x, y, radius).filter(ant =>
+  return antsInCircle(world, x, y, radius, atk).filter(ant =>
     angleDelta(Math.atan2(ant.y - y, ant.x - x), base) <= arc / 2);
 }
 
-function antsInLine(world, x, y, dir, lengthPx, halfWidth) {
+function antsInLine(world, x, y, dir, lengthPx, halfWidth, atk = {}) {
   const out = [];
   for (const ant of world.ants) {
-    if (!antTargetable(ant)) continue;
+    if (!antHittable(world, ant, atk)) continue;
     const dx = ant.x - x, dy = ant.y - y;
     const along = dx * dir.x + dy * dir.y;
     if (along < -ant.r || along > lengthPx) continue;
@@ -181,8 +225,8 @@ function antsInLine(world, x, y, dir, lengthPx, halfWidth) {
   return out;
 }
 
-function directionToNearest(world, x, y, fallback = { x: 0, y: -1 }) {
-  const list = nearestAnts(world, x, y, 1, 1e6);
+function directionToNearest(world, x, y, atk = {}, fallback = { x: 0, y: -1 }) {
+  const list = nearestAnts(world, x, y, 1, 1e6, atk);
   if (!list.length) return fallback;
   return normalize(list[0].x - x, list[0].y - y);
 }
@@ -193,56 +237,185 @@ function obstaclesInCircle(world, x, y, radius) {
 
 /* --------------------------------------------------------------- damage -- */
 
-function hurtAnt(world, ant, damage, attacker, fx = null) {
+/* Damage a single tool hit does to one creature, after upgrades and hazard. */
+function damageTo(world, ant, base, atk) {
+  let damage = base;
+  const stats = world.stats || {};
+  if (ant.air && !atk.antiAir) damage *= stats.airClip ? 0.3 : 0;
+  if (ant.air && atk.antiAir) damage *= stats.airMul || 1;
+  if (ant.hidden) damage *= 0.35 + 0.65 * (stats.detect || 0);
+  if (ant.state === 'diving') damage *= 0.5;
+  if (atk.mode === 'mist' || atk.mode === 'trap') damage *= 0.35;
+  return damage;
+}
+
+function rollCrit(world, damage) {
+  const stats = world.stats || {};
+  if ((stats.critChance || 0) > 0 && world.rng() < stats.critChance) return { damage: damage * stats.critMul, crit: true };
+  return { damage, crit: false };
+}
+
+function hurtAnt(world, ant, base, attacker, atk = {}, fx = null) {
   if (ant.state === 'dying' || ant.state === 'dead') return;
+  let damage = damageTo(world, ant, base, atk);
+  if (damage <= 0) return;
+  const hit = rollCrit(world, damage);
+  damage = hit.damage;
   ant.hp -= damage;
   ant.hurt = 0.22;
   if (ant.boss) world.queenDamage = (world.queenDamage || 0) + Math.min(damage, ant.hp + damage);
   if (attacker === 'helper') world.helperDamage += Math.min(damage, Math.max(0, ant.hp + damage));
   else world.damage += Math.min(damage, Math.max(0, ant.hp + damage));
-  if (fx) pushEvent(world, { t: 'hit', x: ant.x, y: ant.y, kind: ant.sp, huge: !!ant.boss, ...fx });
-  if (ant.hp <= 0) {
-    ant.hp = 0;
-    ant.state = 'dying';
-    ant.dieT = 0;
-    ant.flip = world.rng() < 0.5 ? 1 : -1;
-    world.killsRun += 1;
-    if (!ant.boss) {
-      world.combo += 1;
-      world.comboT = 1.4;
-      world.comboBest = Math.max(world.comboBest, world.combo);
-      const bonus = 1 + Math.min(0.6, world.combo * 0.01);
-      const gold = Math.round(ant.gold * bonus);
-      world.goldRun += gold;
-      pushEvent(world, { t: 'kill', x: ant.x, y: ant.y, sp: ant.sp, golden: ant.golden, gold, combo: world.combo });
-    } else {
-      world.boss = null;
-      world.outcome = 'clear';
-      world.ended = true;
-      pushEvent(world, { t: 'boss-down', x: ant.x, y: ant.y });
-    }
+  if (fx) pushEvent(world, { t: 'hit', x: ant.x, y: ant.y, kind: ant.speciesId, huge: !!ant.boss, crit: hit.crit, ...fx });
+  maybeDodge(world, ant, atk);
+  reactToHit(world, ant);
+  if (ant.hp <= 0) killAnt(world, ant, attacker);
+}
+
+function killAnt(world, ant, attacker) {
+  if (ant.state === 'dying' || ant.state === 'dead') return;
+  ant.hp = 0;
+  ant.state = 'dying';
+  ant.dieT = 0;
+  ant.flip = world.rng() < 0.5 ? 1 : -1;
+  ant.air = false;
+  world.killsRun += 1;
+  if (ant.boss) {
+    world.pointsRun += ant.points || 300;
+    world.boss = null;
+    world.outcome = 'clear';
+    world.ended = true;
+    pushEvent(world, { t: 'boss-down', x: ant.x, y: ant.y, points: ant.points || 300 });
+    return;
   }
+  const stats = world.stats || {};
+  world.combo += 1;
+  world.comboT = 1.4;
+  world.comboBest = Math.max(world.comboBest, world.combo);
+  const comboCap = 0.6 * (stats.comboMul || 1);
+  const comboBonus = 1 + Math.min(comboCap, world.combo * 0.01 * (stats.comboMul || 1));
+  const gold = Math.round(ant.gold * comboBonus * (stats.goldMul || 1));
+  const points = Math.round((ant.points || 1) * (ant.golden ? 3 : 1));
+  world.goldRun += gold;
+  world.pointsRun += points;
+  pushEvent(world, { t: 'kill', x: ant.x, y: ant.y, sp: ant.sp, kind: ant.speciesId, golden: ant.golden, gold, points, combo: world.combo, air: ant.air });
+}
+
+/*
+ * A hit can be the trigger for the season's hazard: a roach takes off, a
+ * centipede drops into the nearest crack, a rat bolts for a hole. That makes the
+ * hazard feel like a reaction to the player, not a random timer.
+ */
+function reactToHit(world, ant) {
+  const hz = world.hazard;
+  if (ant.boss || ant.state !== 'walk') return;
+  if (hz.kind === 'fly') {
+    if (ant.air || ant.speciesId === 'roach1') return;
+    if (ant.flyCd > 0 || world.rng() > 0.22) return;
+    ant.air = true;
+    ant.flyT = lerp(hz.flyTime?.[0] ?? 0.9, hz.flyTime?.[1] ?? 1.7, world.rng());
+    ant.flyCd = 4 + world.rng() * 6;
+    world.flyCount += 1;
+    pushEvent(world, { t: 'takeoff', x: ant.x, y: ant.y, kind: ant.speciesId });
+    return;
+  }
+  if (hz.kind === 'crack') {
+    if (ant.diveCd > 0 || world.rng() > 0.24) return;
+    const crack = crackNear(world, ant, 70);
+    if (!crack) return;
+    ant.state = 'diving';
+    ant.diveFrom = crack;
+    ant.diveCd = 4 + world.rng() * 4;
+    ant.diveT = lerp(hz.diveTime?.[0] ?? 1.1, hz.diveTime?.[1] ?? 1.9, world.rng()) / (world.stats?.crackMul || 1);
+    ant.hidden = false;
+    world.diveCount += 1;
+    pushEvent(world, { t: 'dive', x: ant.x, y: ant.y, kind: ant.speciesId });
+    return;
+  }
+  if (hz.kind === 'push') {
+    if (ant.escapeCd > 0 || ant.hp / ant.maxHp > 0.9 || world.rng() > 0.2) return;
+    const hole = nearestHole(world, ant.x, ant.y);
+    if (!hole) return;
+    ant.state = 'burrowed';
+    ant.escapeT = lerp(hz.escapeTime?.[0] ?? 1.4, hz.escapeTime?.[1] ?? 2.4, world.rng()) * (world.stats?.pursuitMul || 1);
+    ant.x = hole.x;
+    ant.y = hole.y;
+    ant.escapeCd = 4 + world.rng() * 4;
+    world.escapeCount += 1;
+    pushEvent(world, { t: 'burrow', x: hole.x, y: hole.y, kind: ant.speciesId, warn: true });
+  }
+}
+
+/* Centipedes slip a heavy strike now and then and dart to the side. */
+function maybeDodge(world, ant, atk) {
+  const hz = world.hazard;
+  if (hz.kind !== 'crack' || ant.boss || ant.state !== 'walk') return;
+  if (atk.mode === 'pulse' || atk.antiAir) return;
+  if (world.rng() > (hz.dashChance || 0)) return;
+  const a = world.rng() * TAU;
+  const d = 14 + world.rng() * 22;
+  ant.x = clamp(ant.x + Math.cos(a) * d, 10, world.arena.width - 10);
+  ant.y = clamp(ant.y + Math.sin(a) * d, 10, world.arena.height - 10);
+  ant.rushT = 0.35;
+  pushEvent(world, { t: 'dodge', x: ant.x, y: ant.y });
 }
 
 function fireAttack(world, attacker, aim) {
   const atk = attacker.attack;
-  const dir = directionToNearest(world, aim.x, aim.y);
+  const dir = directionToNearest(world, aim.x, aim.y, atk);
   const events = { attacker: attacker.kind, tier: atk.tier, x: aim.x, y: aim.y, dir };
   let hits = [];
-  if (atk.mode === 'single') hits = nearestAnts(world, aim.x, aim.y, 1, atk.radius);
-  else if (atk.mode === 'multi') hits = nearestAnts(world, aim.x, aim.y, atk.picks, atk.radius);
-  else if (atk.mode === 'wedge') hits = antsInWedge(world, aim.x, aim.y, dir, atk.radius, atk.arc);
-  else if (atk.mode === 'circle') hits = antsInCircle(world, aim.x, aim.y, atk.radius);
-  else if (atk.mode === 'mist') {
-    world.clouds.push({ x: aim.x, y: aim.y, r: atk.radius, life: atk.cloudLife, max: atk.cloudLife, dps: atk.damage, tick: 0, tier: atk.tier });
+  if (atk.mode === 'single') hits = nearestAnts(world, aim.x, aim.y, 1, atk.radius, atk);
+  else if (atk.mode === 'multi') hits = nearestAnts(world, aim.x, aim.y, atk.picks, atk.radius, atk);
+  else if (atk.mode === 'wedge') hits = antsInWedge(world, aim.x, aim.y, dir, atk.radius, atk.arc, atk);
+  else if (atk.mode === 'circle') hits = antsInCircle(world, aim.x, aim.y, atk.radius, atk);
+  else if (atk.mode === 'pulse') {
+    hits = antsInCircle(world, aim.x, aim.y, atk.radius, atk);
+    for (const ant of hits) revealAnt(world, ant, atk.reveal || 2);
+    pushEvent(world, { t: 'attack', mode: 'pulse', radius: atk.radius, ...events });
+  } else if (atk.mode === 'chain') {
+    const first = nearestAnts(world, aim.x, aim.y, 1, atk.radius, atk);
+    hits = [...first];
+    let from = first[0];
+    for (let i = 0; i < (atk.chainCount || 2) && from; i += 1) {
+      const next = nearestAnts(world, from.x, from.y, 1, atk.chainRange, atk).find(a => !hits.includes(a));
+      if (!next) break;
+      hits.push(next);
+      from = next;
+    }
+    pushEvent(world, { t: 'chain', points: hits.map(a => ({ x: a.x, y: a.y })), x: aim.x, y: aim.y, ...events });
+  } else if (atk.mode === 'drone') {
+    hits = nearestAnts(world, aim.x, aim.y, atk.picks || 1, atk.radius, atk);
+    pushEvent(world, { t: 'drone', points: hits.map(a => ({ x: a.x, y: a.y })), x: aim.x, y: aim.y, ...events });
+  } else if (atk.mode === 'hook') {
+    hits = nearestAnts(world, aim.x, aim.y, 1, atk.radius, atk);
+    for (const ant of hits) {
+      const d = normalize(aim.x - ant.x, aim.y - ant.y);
+      ant.x = clamp(ant.x + d.x * (atk.pullBack || 60), 12, world.arena.width - 12);
+      ant.y = clamp(ant.y + d.y * (atk.pullBack || 60), 12, world.arena.height - 12);
+      if (ant.state === 'burrowed' || ant.state === 'diving' || ant.air) {
+        ant.state = 'walk';
+        ant.air = false;
+        ant.escapeT = 0;
+        ant.diveT = 0;
+      }
+      ant.tx = ant.x; ant.ty = ant.y;
+      pushEvent(world, { t: 'hook', x: ant.x, y: ant.y, ...events });
+    }
+  } else if (atk.mode === 'mist' || atk.mode === 'trap') {
+    world.clouds.push({
+      x: aim.x, y: aim.y, r: atk.radius, life: atk.cloudLife, max: atk.cloudLife,
+      dps: atk.damage, tick: 0, tier: atk.tier, kind: atk.mode === 'trap' ? 'trap' : 'mist',
+      slow: atk.slow || 1, rootT: atk.rootT || 0,
+    });
     if (world.clouds.length > 8) world.clouds.shift();
-    pushEvent(world, { t: 'attack', mode: 'mist', ...events });
+    pushEvent(world, { t: 'attack', mode: atk.mode, ...events });
     return;
   } else if (atk.mode === 'beam') {
-    if (atk.beam === 'cone') hits = antsInWedge(world, aim.x, aim.y, dir, atk.radius, atk.arc);
-    else if (atk.beam === 'line') hits = antsInLine(world, aim.x, aim.y, dir, atk.radius, atk.halfWidth);
+    if (atk.beam === 'cone') hits = antsInWedge(world, aim.x, aim.y, dir, atk.radius, atk.arc, atk);
+    else if (atk.beam === 'line') hits = antsInLine(world, aim.x, aim.y, dir, atk.radius, atk.halfWidth, atk);
     else if (atk.beam === 'suction') {
-      hits = antsInCircle(world, aim.x, aim.y, atk.radius);
+      hits = antsInCircle(world, aim.x, aim.y, atk.radius, atk);
       for (const ant of hits) {
         const pull = atk.pull * (1 - Math.hypot(ant.x - aim.x, ant.y - aim.y) / (atk.radius * 1.6));
         const d = normalize(aim.x - ant.x, aim.y - ant.y);
@@ -253,10 +426,12 @@ function fireAttack(world, attacker, aim) {
   }
   for (const ant of hits) {
     let damage = atk.damage;
-    if (atk.mode === 'mist') damage *= 0.35;
     if (atk.execute && ant.hp / ant.maxHp <= atk.execute) damage = ant.hp + 1;
-    hurtAnt(world, ant, damage, attacker.kind, atk.mode === 'mist' ? null : { tier: atk.tier, mode: atk.mode });
+    hurtAnt(world, ant, damage, attacker.kind, atk, { tier: atk.tier, mode: atk.mode });
     if (atk.burn) { ant.burn = Math.max(ant.burn, atk.burn); ant.burnT = Math.max(ant.burnT, 2); }
+    if (atk.freeze) { ant.slowT = Math.max(ant.slowT, atk.freeze); ant.slowFactor = Math.min(ant.slowFactor, 0.35); if (ant.air) landAnt(world, ant, true); }
+    if (atk.slow && atk.mode !== 'mist' && atk.mode !== 'trap') { ant.slowT = Math.max(ant.slowT, 1.6); ant.slowFactor = Math.min(ant.slowFactor, atk.slow); }
+    if (atk.stun) ant.stunT = Math.max(ant.stunT, atk.stun);
     if (atk.knock) {
       const d = normalize(ant.x - aim.x, ant.y - aim.y);
       ant.x += d.x * atk.knock * 0.35;
@@ -265,18 +440,205 @@ function fireAttack(world, attacker, aim) {
       ant.ty = clamp(ant.y + d.y * 60, 12, world.arena.height - 12);
     }
   }
-  // Tools also break the leaf, crate, crumb and burrow that sit under the aim.
+  /* 연쇄 타격: a share of hits jumps once more to a neighbour. */
+  const stats = world.stats || {};
+  if ((stats.chainChance || 0) > 0 && hits.length && atk.mode !== 'beam') {
+    for (const ant of [...hits].slice(0, 3)) {
+      if (world.rng() > stats.chainChance) continue;
+      const extra = nearestAnts(world, ant.x, ant.y, 1, 70, atk).find(a => !hits.includes(a));
+      if (!extra) continue;
+      hurtAnt(world, extra, atk.damage * 0.45, attacker.kind, atk, { tier: atk.tier, mode: 'chain' });
+      pushEvent(world, { t: 'spark', x: extra.x, y: extra.y, tx: ant.x, ty: ant.y });
+    }
+  }
+  // Tools also break the props that sit under the aim.
+  const obstaclePower = (atk.obstaclePower || 1) * (stats.breakMul || 1) * (stats.smashMul || 1);
   const broken = [];
   for (const ob of obstaclesInCircle(world, aim.x, aim.y, atk.radius * 0.85)) {
     if (!ob.def.hp) continue;
-    ob.hp -= atk.damage * 0.8;
+    ob.hp -= atk.damage * 0.8 * obstaclePower;
     ob.hurt = 0.2;
     if (ob.hp <= 0) { ob.dead = true; broken.push(ob); }
   }
-  for (const ob of broken) {
-    pushEvent(world, { t: 'obstacle-break', x: ob.x, y: ob.y, id: ob.def.id });
-  }
+  for (const ob of broken) pushEvent(world, { t: 'obstacle-break', x: ob.x, y: ob.y, id: ob.def.id, pushable: !!ob.pushable });
   pushEvent(world, { t: 'attack', mode: atk.mode, beat: atk.mode === 'beam', hits: hits.length, ...events });
+}
+
+function revealAnt(world, ant, seconds) {
+  ant.hidden = false;
+  ant.hiddenBy = null;
+  ant.revealedT = Math.max(ant.revealedT || 0, seconds);
+  if (ant.state === 'diving') {
+    ant.state = 'walk';
+    ant.diveT = 0;
+    ant.diveCd = 3 + world.rng() * 4;
+  }
+}
+
+/* ------------------------------------------------------------ hazards -- */
+
+function landAnt(world, ant, forced) {
+  if (!ant.air) return;
+  ant.air = false;
+  ant.flyT = 0;
+  ant.flyCd = 5 + world.rng() * 9;
+  ant.stunT = Math.max(ant.stunT, forced ? 0.5 : 0.12);
+  pushEvent(world, { t: 'land', x: ant.x, y: ant.y, kind: ant.speciesId, forced: !!forced });
+}
+
+function spawnCrack(world) {
+  const arena = world.arena;
+  const cx = 40 + world.rng() * (arena.width - 80);
+  const cy = 60 + world.rng() * (arena.height - 140);
+  const angle = world.rng() * Math.PI;
+  const len = 90 + world.rng() * 120;
+  world.cracks.push({
+    id: world.nextId++, x: cx, y: cy, angle, len, warn: 1.4, born: 0,
+    life: (world.hazard.crackLife || 13), dead: false,
+    points: crackPoints(cx, cy, angle, len, world.rng),
+  });
+  pushEvent(world, { t: 'crack-open', x: cx, y: cy });
+}
+
+function crackPoints(x, y, angle, len, rng) {
+  const points = [];
+  const steps = 7;
+  for (let i = 0; i <= steps; i += 1) {
+    const t = i / steps - 0.5;
+    const wobble = (rng() - 0.5) * 16;
+    points.push({
+      x: x + Math.cos(angle) * len * t + Math.cos(angle + Math.PI / 2) * wobble,
+      y: y + Math.sin(angle) * len * t + Math.sin(angle + Math.PI / 2) * wobble,
+    });
+  }
+  return points;
+}
+
+function crackNear(world, ant, maxDist = 42) {
+  for (const crack of world.cracks) {
+    if (crack.dead || crack.born < crack.warn) continue;
+    for (const p of crack.points) if (Math.hypot(p.x - ant.x, p.y - ant.y) < maxDist) return crack;
+  }
+  return null;
+}
+
+function nearestHole(world, x, y) {
+  let best = null, bestD = 1e9;
+  for (const ob of world.obstacles) {
+    if (ob.dead || ob.def.id !== 'hole') continue;
+    const d = Math.hypot(ob.x - x, ob.y - y);
+    if (d < bestD) { bestD = d; best = ob; }
+  }
+  return best;
+}
+
+function nearestCrate(world, x, y, maxDist = 150) {
+  let best = null, bestD = maxDist;
+  for (const ob of world.obstacles) {
+    if (ob.dead || !ob.pushable) continue;
+    const d = Math.hypot(ob.x - x, ob.y - y);
+    if (d < bestD) { bestD = d; best = ob; }
+  }
+  return best;
+}
+
+/* Season 2 — roaches suddenly take off and skim over the floor. */
+function updateFlight(world, ant, dt) {
+  if (ant.boss) return;
+  const hz = world.hazard;
+  if (hz.kind !== 'fly' || ant.speciesId === 'roach1') return;
+  if (ant.air) {
+    ant.flyT -= dt;
+    if (ant.flyT <= 0) landAnt(world, ant, false);
+    return;
+  }
+  ant.flyCd -= dt;
+  if (ant.flyCd <= 0) {
+    ant.flyCd = 5 + world.rng() * 10;
+    if (ant.state === 'walk' && world.rng() < (hz.flyChance || 0.5)) {
+      ant.air = true;
+      ant.flyT = lerp(hz.flyTime?.[0] ?? 0.9, hz.flyTime?.[1] ?? 1.7, world.rng());
+      world.flyCount += 1;
+      pushEvent(world, { t: 'takeoff', x: ant.x, y: ant.y, kind: ant.speciesId });
+    }
+  }
+}
+
+/* Season 3 — a centipede slips into a floor crack and comes up somewhere else. */
+function updateCrackHazard(world, ant, dt) {
+  const hz = world.hazard;
+  if (hz.kind !== 'crack') return;
+  if (ant.state === 'diving') {
+    ant.diveT -= dt;
+    if (ant.diveT <= 0) {
+      const crack = ant.diveFrom;
+      ant.state = 'walk';
+      if (crack && !crack.dead) {
+        const p = crack.points[Math.floor(world.rng() * crack.points.length)];
+        ant.x = clamp(p.x + (world.rng() - 0.5) * 20, 10, world.arena.width - 10);
+        ant.y = clamp(p.y + (world.rng() - 0.5) * 20, 10, world.arena.height - 10);
+      }
+      ant.diveCd = 3 + world.rng() * 5;
+      pushEvent(world, { t: 'surface', x: ant.x, y: ant.y, kind: ant.speciesId });
+    }
+    return;
+  }
+  if (ant.boss) return;
+  ant.diveCd -= dt;
+  if (ant.diveCd > 0) return;
+  ant.diveCd = 2.5 + world.rng() * 5;
+  const crack = crackNear(world, ant, 46);
+  if (!crack) return;
+  if (world.rng() > (hz.diveChance || 0.45)) return;
+  ant.state = 'diving';
+  ant.diveFrom = crack;
+  ant.diveT = lerp(hz.diveTime?.[0] ?? 1.1, hz.diveTime?.[1] ?? 1.9, world.rng()) / (world.stats?.crackMul || 1);
+  ant.hidden = false;
+  world.diveCount += 1;
+  pushEvent(world, { t: 'dive', x: ant.x, y: ant.y, kind: ant.speciesId });
+}
+
+/* Season 4 — rats shove crates around as cover, then bolt into a hole. */
+function updatePushHazard(world, ant, dt) {
+  const hz = world.hazard;
+  if (hz.kind !== 'push' || ant.boss) return;
+  if (ant.state === 'burrowed') {
+    ant.escapeT -= dt;
+    if (ant.escapeT <= 0) {
+      ant.state = 'walk';
+      ant.escapeCd = 5 + world.rng() * 6;
+      ant.hurt = 0.2;
+      pushEvent(world, { t: 'surface', x: ant.x, y: ant.y, kind: ant.speciesId });
+    }
+    return;
+  }
+  ant.escapeCd -= dt;
+  ant.pushCd -= dt;
+  if (ant.pushCd <= 0) {
+    ant.pushCd = lerp(hz.pushEvery?.[0] ?? 3.5, hz.pushEvery?.[1] ?? 6.5, world.rng());
+    const crate = nearestCrate(world, ant.x, ant.y, 140);
+    if (crate && world.rng() < 0.7) {
+      const away = normalize(crate.x - ant.x, crate.y - ant.y);
+      crate.pushVx = away.x * (hz.pushSpeed || 46);
+      crate.pushVy = away.y * (hz.pushSpeed || 46) / (world.stats?.smashMul || 1);
+      crate.pushed = 0.6;
+      ant.pushing = crate.id;
+      pushEvent(world, { t: 'crate-push', x: crate.x, y: crate.y, ax: ant.x, ay: ant.y });
+    }
+  }
+  if (ant.escapeCd <= 0 && ant.hp / ant.maxHp < 0.5 && world.rng() < (hz.escapeChance || 0.4)) {
+    const hole = nearestHole(world, ant.x, ant.y);
+    if (hole) {
+      ant.state = 'burrowed';
+      ant.escapeT = lerp(hz.escapeTime?.[0] ?? 1.4, hz.escapeTime?.[1] ?? 2.4, world.rng()) * (world.stats?.pursuitMul || 1);
+      ant.x = hole.x;
+      ant.y = hole.y;
+      ant.air = false;
+      world.escapeCount += 1;
+      ant.escapeCd = 6;
+      pushEvent(world, { t: 'burrow', x: hole.x, y: hole.y, kind: ant.speciesId, warn: true });
+    }
+  }
 }
 
 /* -------------------------------------------------------------- ants AI -- */
@@ -298,15 +660,31 @@ function pickWander(world, ant) {
 function stepAnt(world, ant, dt) {
   ant.age += dt;
   ant.hurt = Math.max(0, ant.hurt - dt);
+  ant.revealedT = Math.max(0, (ant.revealedT || 0) - dt);
+  ant.slowT = Math.max(0, ant.slowT - dt);
+  if (ant.slowT <= 0) ant.slowFactor = 1;
+  ant.stunT = Math.max(0, ant.stunT - dt);
+  ant.rushT = Math.max(0, ant.rushT - dt);
+
   if (ant.state === 'dying') {
     ant.dieT += dt;
     if (ant.dieT > 0.85) ant.state = 'dead';
     return;
   }
+  if (ant.state === 'dead' || ant.state === 'gone') return;
+  if (ant.state === 'burrowed' || ant.state === 'diving') {
+    updatePushHazard(world, ant, dt);
+    updateCrackHazard(world, ant, dt);
+    return;
+  }
   if (ant.burnT > 0) {
     ant.burnT -= dt;
     ant.hp -= ant.burn * dt * 3;
-    if (ant.hp <= 0) { hurtAnt(world, ant, 0.1, 'player'); return; }
+    if (ant.hp <= 0) { killAnt(world, ant, 'player'); return; }
+  }
+  if (ant.hidden && (world.stats?.detect || 0) >= 0.2 && world.rng() < dt * (world.stats.detect || 0)) {
+    // 은신 탐지: a seasoned hunter keeps the outline of a hidden creature in view.
+    ant.revealedT = Math.max(ant.revealedT, 0.3);
   }
   if (ant.hp > 0 && ant.hp / ant.maxHp < 0.45 && ant.flee <= 0 && world.rng() < dt * 1.6) {
     const homes = world.obstacles.filter(o => !o.dead && o.def.hide);
@@ -316,41 +694,51 @@ function stepAnt(world, ant, dt) {
     }
   }
   ant.flee = Math.max(0, ant.flee - dt);
+  updateFlight(world, ant, dt);
+  updateCrackHazard(world, ant, dt);
+  updatePushHazard(world, ant, dt);
+  if (ant.state === 'burrowed' || ant.state === 'diving') return;
   if (ant.boss) stepQueen(world, ant, dt);
+
   ant.pause = Math.max(0, ant.pause - dt);
+  ant.rootT = Math.max(0, ant.rootT - dt);
   const dx = ant.tx - ant.x, dy = ant.ty - ant.y;
   const dist = Math.hypot(dx, dy);
-  if (dist < 6 || ant.pause > 0) {
-    if (ant.pause <= 0) {
+  if (dist < 6 || ant.pause > 0 || ant.stunT > 0 || ant.rootT > 0) {
+    if (ant.pause <= 0 && ant.stunT <= 0 && ant.rootT <= 0) {
       pickWander(world, ant);
       ant.pause = ant.boss ? 0.2 : 0.15 + world.rng() * 0.8;
     }
   } else {
     const dir = normalize(dx, dy);
-    let speed = ant.speed * (ant.hidden ? 0.55 : 1) * (ant.flee > 0 ? 1.25 : 1);
+    let speed = ant.speed * (ant.hidden ? 0.55 : 1) * (ant.flee > 0 ? 1.25 : 1) * ant.slowFactor;
+    if (ant.air) speed *= world.hazard.flySpeed || 1.8;
     if (ant.dash > 0) { speed *= 1.9; ant.dash -= dt; }
+    if (ant.rushT > 0) speed *= 1.6;
     ant.x += dir.x * speed * dt;
     ant.y += dir.y * speed * dt;
     ant.dir = Math.atan2(dir.y, dir.x);
     ant.gait += dt * (6 + speed * 0.11);
-    if (!ant.boss && world.rng() < dt * 0.35) ant.dash = 0.45;
+    if (!ant.boss && !ant.air && world.rng() < dt * 0.35) ant.dash = 0.45;
   }
-  for (const ob of world.obstacles) {
-    if (ob.dead) continue;
-    const ddx = ant.x - ob.x, ddy = ant.y - ob.y;
-    const d = Math.hypot(ddx, ddy);
-    const min = ob.def.size * 0.34 + ant.r;
-    if (d < min && d > 0.01) {
-      const push = (min - d) / d;
-      ant.x += ddx * push * 0.6;
-      ant.y += ddy * push * 0.6;
+  if (!ant.air) {
+    for (const ob of world.obstacles) {
+      if (ob.dead) continue;
+      const ddx = ant.x - ob.x, ddy = ant.y - ob.y;
+      const d = Math.hypot(ddx, ddy);
+      const min = ob.def.size * 0.34 + ant.r;
+      if (d < min && d > 0.01) {
+        const push = (min - d) / d;
+        ant.x += ddx * push * 0.6;
+        ant.y += ddy * push * 0.6;
+      }
     }
   }
   const r = ant.r * 0.5;
   ant.x = clamp(ant.x, r, world.arena.width - r);
   ant.y = clamp(ant.y, r, world.arena.height - r);
-  // Long-staying ants give up and walk off the board instead of clogging it.
-  if (!ant.boss && ant.age > 26) ant.state = 'leave';
+  // Long-staying creatures give up and walk off the board instead of clogging it.
+  if (!ant.boss && ant.age > 30) ant.state = 'leave';
   if (ant.state === 'leave') {
     const target = normalize(world.arena.width / 2 - ant.x, world.arena.height / 2 - ant.y);
     ant.x -= target.x * ant.speed * dt * 1.4;
@@ -366,33 +754,90 @@ function stepAnt(world, ant, dt) {
 }
 
 function stepQueen(world, queen, dt) {
+  const ai = world.bossDef?.ai || { escortEvery: 2.3, escortCap: 14, chargeEvery: 6 };
   queen.escortIn -= dt;
   if (queen.escortIn <= 0) {
     const escorts = world.ants.filter(a => !a.boss && a.state !== 'dying' && a.state !== 'dead').length;
-    if (escorts < BOSS.escortCap) {
-      const sp = Math.min(SPECIES.length - 1, 1 + world.stageIndex);
-      for (let i = 0; i < 2; i += 1) spawnAnt(world, Math.min(4, sp), { x: queen.x + (world.rng() - 0.5) * 120, y: queen.y + 60 });
+    if (escorts < ai.escortCap) {
+      const sp = Math.min(world.species.length - 1, 1 + world.stageIndex);
+      for (let i = 0; i < 2; i += 1) spawnAnt(world, Math.min(world.species.length - 1, sp), { x: queen.x + (world.rng() - 0.5) * 120, y: queen.y + 60 });
       pushEvent(world, { t: 'escort', x: queen.x, y: queen.y });
     }
-    queen.escortIn = BOSS.escortEvery;
+    queen.escortIn = ai.escortEvery;
   }
   queen.chargeIn -= dt;
   if (queen.chargeIn <= 0) {
-    queen.chargeIn = 6 + world.rng() * 3;
+    queen.chargeIn = (ai.chargeEvery || 6) + world.rng() * 3;
     pushEvent(world, { t: 'queen-charge', x: queen.x, y: queen.y });
+  }
+  /* The boss uses its season hazard too, at a slower rhythm. */
+  if (world.hazard.kind === 'fly' && !queen.air) {
+    queen.flyCd -= dt;
+    if (queen.flyCd <= 0) {
+      queen.flyCd = 8 + world.rng() * 5;
+      queen.air = true;
+      queen.flyT = 1.6 + world.rng();
+      pushEvent(world, { t: 'takeoff', x: queen.x, y: queen.y, kind: queen.speciesId, boss: true });
+    }
+  } else if (queen.air) {
+    queen.flyT -= dt;
+    if (queen.flyT <= 0) landAnt(world, queen, false);
+  }
+  if (world.hazard.kind === 'crack') {
+    queen.diveCd -= dt;
+    if (queen.diveCd <= 0) {
+      const crack = crackNear(world, queen, 120);
+      if (crack) {
+        queen.diveCd = 9 + world.rng() * 5;
+        queen.state = 'diving';
+        queen.diveFrom = crack;
+        queen.diveT = 1.4;
+        pushEvent(world, { t: 'dive', x: queen.x, y: queen.y, kind: queen.speciesId, boss: true });
+      } else queen.diveCd = 2;
+    }
+  }
+  if (world.hazard.kind === 'push') {
+    queen.pushCd -= dt;
+    if (queen.pushCd <= 0) {
+      queen.pushCd = 5 + world.rng() * 4;
+      const crate = nearestCrate(world, queen.x, queen.y, 200);
+      if (crate) {
+        const away = normalize(crate.x - queen.x, crate.y - queen.y);
+        crate.pushVx = away.x * 60;
+        crate.pushVy = away.y * 60 / (world.stats?.smashMul || 1);
+        crate.pushed = 0.7;
+        pushEvent(world, { t: 'crate-push', x: crate.x, y: crate.y, ax: queen.x, ay: queen.y });
+      }
+    }
   }
 }
 
 /* ------------------------------------------------------------ obstacles -- */
 
+function seasonObstaclePool(world) {
+  const entries = world.season.obstacles || [];
+  if (!entries.length) return OBSTACLES;
+  const pool = [];
+  for (const entry of entries) {
+    const def = obstacleById(entry.id);
+    if (!def) continue;
+    const hid = world.stats?.detect || 0;
+    const weightScale = entry.id === 'counter' || entry.id === 'crate' ? Math.max(0.25, 1 - hid * 0.5) : 1;
+    pool.push({ def, weight: (entry.weight ?? def.weight) * weightScale });
+  }
+  return pool;
+}
+
 function spawnObstacle(world) {
   const arena = world.arena;
-  const pool = OBSTACLES.filter(o => o.id !== 'hole' || world.time > 12);
+  const pool = seasonObstaclePool(world).filter(o => o.def.id !== 'hole' || world.time > 12);
+  if (!pool.length) return;
   let total = 0;
   for (const o of pool) total += o.weight;
   let roll = world.rng() * total;
-  let def = pool[0];
-  for (const o of pool) { roll -= o.weight; if (roll <= 0) { def = o; break; } }
+  let entry = pool[0];
+  for (const o of pool) { roll -= o.weight; if (roll <= 0) { entry = o; break; } }
+  const def = entry.def;
   const margin = def.size * 0.7;
   let x = 0, y = 0, ok = false;
   for (let i = 0; i < 12 && !ok; i += 1) {
@@ -404,6 +849,8 @@ function spawnObstacle(world) {
   world.obstacles.push({
     id: world.nextId++, def, x, y, hp: def.hp, maxHp: def.hp, hurt: 0, born: 0, warn: 1.15,
     spawnAcc: 0, dead: false,
+    pushVx: 0, pushVy: 0, pushed: 0,
+    pushable: world.hazard.kind === 'push' && def.id === 'crate',
   });
   pushEvent(world, { t: 'obstacle-warn', x, y, id: def.id });
 }
@@ -418,19 +865,56 @@ function stepObstacles(world, dt) {
   for (const ob of world.obstacles) {
     ob.born += dt;
     ob.hurt = Math.max(0, ob.hurt - dt);
+    ob.pushed = Math.max(0, (ob.pushed || 0) - dt);
+    if (ob.pushVx || ob.pushVy) {
+      ob.x = clamp(ob.x + ob.pushVx * dt, ob.def.size * 0.4, world.arena.width - ob.def.size * 0.4);
+      ob.y = clamp(ob.y + ob.pushVy * dt, ob.def.size * 0.4, world.arena.height - ob.def.size * 0.4);
+      const drag = 1 - Math.min(1, dt * 5);
+      ob.pushVx *= drag;
+      ob.pushVy *= drag;
+      if (Math.abs(ob.pushVx) < 1) ob.pushVx = 0;
+      if (Math.abs(ob.pushVy) < 1) ob.pushVy = 0;
+      if (world.stats?.smashMul > 1.4 && ob.maxHp) {
+        ob.hp -= dt * 3 * (world.stats.smashMul - 1);
+        if (ob.hp <= 0) {
+          ob.dead = true;
+          pushEvent(world, { t: 'obstacle-break', x: ob.x, y: ob.y, id: ob.def.id, pushable: true });
+        }
+      }
+    }
     if (ob.def.spawner && ob.born > ob.warn && ob.born - ob.warn > 2.4 && !ob.dead) {
       ob.spawnAcc += dt;
       if (ob.spawnAcc > 1.05) {
         ob.spawnAcc = 0;
         const count = world.ants.filter(a => a.state !== 'dead' && a.state !== 'dying').length;
-        if (count < concurrentTarget(world.profile?.huntLevel || 1, world.stageIndex)) {
-          spawnAnt(world, pickSpecies(STAGES[world.stageIndex].weights, world.rng()), { x: ob.x, y: ob.y });
+        if (count < concurrentTarget(world.profile?.huntLevel || 1, world.stageIndex, world.season)) {
+          spawnAnt(world, pickSpecies(world.stages[world.stageIndex].weights, world.rng()), { x: ob.x, y: ob.y });
           pushEvent(world, { t: 'hole-spawn', x: ob.x, y: ob.y });
         }
       }
     }
   }
   if (world.obstacles.length > 12) world.obstacles = world.obstacles.filter(o => !o.dead).slice(-10);
+}
+
+function stepCracks(world, dt) {
+  if (world.hazard.kind !== 'crack') return;
+  world.crackIn -= dt;
+  if (world.crackIn <= 0) {
+    const range = world.hazard.crackEvery || [5, 9];
+    world.crackIn = lerp(range[0], range[1], world.rng()) * (world.stats?.crackMul || 1);
+    const open = world.cracks.filter(c => !c.dead).length;
+    if (open < 3) {
+      spawnCrack(world);
+      if (open === 0) spawnCrack(world);
+    }
+  }
+  for (const crack of world.cracks) {
+    crack.born += dt;
+    crack.life -= dt;
+    if (crack.life <= 0) crack.dead = true;
+  }
+  if (world.cracks.length > 8) world.cracks = world.cracks.filter(c => !c.dead);
 }
 
 /* ---------------------------------------------------------------- update -- */
@@ -448,16 +932,17 @@ export function update(world, dt, input = {}) {
     }
   }
   stepObstacles(world, dt);
+  stepCracks(world, dt);
 
   if (world.mode === 'hunt') {
     const stage = world.stageIndex;
-    const target = concurrentTarget(world.profile?.huntLevel || 1, stage);
+    const target = concurrentTarget(world.profile?.huntLevel || 1, stage, world.season);
     const live = world.ants.filter(a => a.state !== 'dead' && a.state !== 'dying').length;
-    const rate = (1.15 + 0.22 * ((world.profile?.huntLevel || 1) - 1)) * STAGES[stage].rate;
+    const rate = (1.15 + 0.22 * ((world.profile?.huntLevel || 1) - 1)) * world.stages[stage].rate;
     world.spawnAcc += dt * rate;
     while (world.spawnAcc >= 1) {
       world.spawnAcc -= 1;
-      if (live + world.spawnAcc < target) spawnAnt(world, pickSpecies(STAGES[stage].weights, world.rng()));
+      if (live + world.spawnAcc < target) spawnAnt(world, pickSpecies(world.stages[stage].weights, world.rng()));
     }
     world.swarmIn -= dt;
     if (world.swarmIn <= 0) {
@@ -466,7 +951,7 @@ export function update(world, dt, input = {}) {
         const burst = Math.min(60, 18 + stage * 7);
         for (let i = 0; i < burst; i += 1) {
           if (world.ants.length > 400) break;
-          spawnAnt(world, pickSpecies(STAGES[stage].weights, world.rng()));
+          spawnAnt(world, pickSpecies(world.stages[stage].weights, world.rng()));
         }
         world.swarmFlash = 1.6;
         pushEvent(world, { t: 'swarm' });
@@ -496,8 +981,17 @@ export function update(world, dt, input = {}) {
     cloud.tick -= dt;
     if (cloud.tick <= 0) {
       cloud.tick = 0.25;
-      for (const ant of antsInCircle(world, cloud.x, cloud.y, cloud.r)) {
-        hurtAnt(world, ant, cloud.dps * 0.25, 'player');
+      const cloudAtk = { mode: 'cloud', antiAir: cloud.kind !== 'trap', tier: cloud.tier };
+      for (const ant of antsInCircle(world, cloud.x, cloud.y, cloud.r, cloudAtk)) {
+        hurtAnt(world, ant, cloud.dps * 0.25, 'player', cloudAtk);
+        if (cloud.kind === 'trap') {
+          ant.slowT = Math.max(ant.slowT, 0.9);
+          ant.slowFactor = Math.min(ant.slowFactor, cloud.slow || 0.5);
+          if (cloud.rootT && world.rng() < 0.35) ant.rootT = Math.max(ant.rootT, cloud.rootT);
+        } else if (cloud.slow) {
+          ant.slowT = Math.max(ant.slowT, 0.6);
+          ant.slowFactor = Math.min(ant.slowFactor, cloud.slow);
+        }
       }
     }
   }
@@ -520,11 +1014,11 @@ export function update(world, dt, input = {}) {
   }
 }
 
-/* Pick the aim point that covers the most ants without overlapping other attackers. */
+/* Pick the aim point that covers the most creatures without overlapping other attackers. */
 export function bestAim(world, radius, avoid = []) {
   const candidates = [];
   for (const ant of world.ants) {
-    if (!antTargetable(ant)) continue;
+    if (!antTargetable(world, ant)) continue;
     if (avoid.some(p => Math.hypot(p.x - ant.x, p.y - ant.y) < radius * 0.7)) continue;
     candidates.push(ant);
   }
@@ -538,6 +1032,7 @@ export function bestAim(world, radius, avoid = []) {
       const d = Math.hypot(ant.x - c.x, ant.y - c.y);
       if (d < radius) score += 1 - d / radius * 0.5;
     }
+    if (antTargetable(world, c)) score += c.boss ? 6 : 0;
     if (score > bestScore) { bestScore = score; best = c; }
   }
   return best ? { x: best.x, y: best.y } : null;
@@ -547,12 +1042,14 @@ export function finishRun(world) {
   if (world.outcome === null) world.outcome = 'time';
   const queen = world.ants.find(a => a.boss);
   return {
-    mode: world.mode, outcome: world.outcome, kills: world.killsRun, gold: world.goldRun,
+    mode: world.mode, outcome: world.outcome, season: world.season.id,
+    kills: world.killsRun, gold: world.goldRun, points: Math.round(world.pointsRun),
     combo: world.comboBest, time: Math.min(world.time, world.limit), limit: world.limit,
     damage: Math.round(world.damage), helperDamage: Math.round(world.helperDamage),
     queenDamage: Math.round(world.queenDamage || 0),
     queenLeft: queen ? Math.max(0, Math.round(queen.hp)) : 0,
+    flights: world.flyCount, dives: world.diveCount, escapes: world.escapeCount,
   };
 }
 
-export { spawnAnt, SPECIES as ANT_SPECIES };
+export { spawnAnt, spawnQueen, SPECIES as ANT_SPECIES };

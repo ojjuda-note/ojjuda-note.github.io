@@ -76,6 +76,25 @@ export function createAudio() {
     lose: () => { [392, 330, 262].forEach((f, i) => tone(f, 0.26, 0.1, 'sine', 0, i * 0.13)); },
     ui: () => { tone(620, 0.045, 0.05, 'sine'); },
     buy: () => { tone(720, 0.07, 0.08, 'triangle'); tone(1080, 0.09, 0.06, 'triangle', 0, 0.06); },
+    /* 시즌 2~4 도구 */
+    zap: () => { tone(1800, 0.06, 0.08, 'square', -1200); noise(0.09, 0.07, sfxGain, 'highpass', 2600); tone(420, 0.1, 0.05, 'sawtooth', -160, 0.02); },
+    trap: () => { noise(0.16, 0.09, sfxGain, 'bandpass', 900, 1.6); tone(320, 0.12, 0.07, 'sine', -140); },
+    freeze: () => { noise(0.26, 0.1, sfxGain, 'highpass', 4200); tone(2400, 0.18, 0.05, 'sine', -1700); },
+    sonic: () => { tone(880, 0.22, 0.08, 'sine', -420); tone(1320, 0.18, 0.05, 'sine', -700, 0.03); noise(0.2, 0.05, sfxGain, 'bandpass', 2200, 3); },
+    drone: () => { tone(520, 0.1, 0.05, 'triangle', -60); noise(0.1, 0.05, sfxGain, 'lowpass', 1200); },
+    plasma: () => { tone(240, 0.16, 0.1, 'sawtooth', -120); tone(1600, 0.12, 0.06, 'square', -900); },
+    hook: () => { tone(700, 0.07, 0.08, 'triangle', -420); noise(0.08, 0.06, sfxGain, 'bandpass', 1600, 4); },
+    press: () => { tone(70, 0.34, 0.3, 'sine', -30); noise(0.3, 0.2, sfxGain, 'lowpass', 420); },
+    fog: () => { noise(0.34, 0.09, sfxGain, 'lowpass', 700); tone(160, 0.3, 0.05, 'sine', -40); },
+    /* 시즌 방해 요소 */
+    takeoff: () => { noise(0.16, 0.05, sfxGain, 'highpass', 2600); tone(760, 0.1, 0.04, 'triangle', 420); },
+    land: () => { tone(190, 0.08, 0.07, 'sine', -60); noise(0.06, 0.04, sfxGain, 'lowpass', 900); },
+    dive: () => { noise(0.2, 0.06, sfxGain, 'lowpass', 500); tone(340, 0.18, 0.05, 'sine', -220); },
+    surface: () => { noise(0.14, 0.05, sfxGain, 'bandpass', 1100, 2); tone(520, 0.1, 0.04, 'triangle', 180); },
+    crack: () => { noise(0.3, 0.08, sfxGain, 'lowpass', 380); tone(120, 0.24, 0.06, 'sawtooth', -40); },
+    crate: () => { noise(0.22, 0.07, sfxGain, 'lowpass', 1400); tone(160, 0.16, 0.07, 'square', -50); },
+    burrow: () => { noise(0.18, 0.06, sfxGain, 'lowpass', 620); tone(240, 0.14, 0.05, 'sine', -140); },
+    crit: () => { tone(1500, 0.05, 0.05, 'square', 500); },
   };
 
   function play(kind) {

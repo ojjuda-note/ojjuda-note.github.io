@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const runPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-  const MAX_KILLS = 200000;
+  const MAX_SCORE = 200000;
   let active = null;
   window.OjjudaAntGame = {
     open({ owner = null, client = null, authorized = () => true, onRanking = null, onScore = null } = {}) {
@@ -15,7 +15,7 @@
       const dialog = document.createElement('dialog');
       dialog.className = 'tour-game-dialog ant-game-dialog';
       dialog.setAttribute('aria-label', '개미 사냥');
-      dialog.innerHTML = '<header class="tour-game-header"><button type="button" class="arcade-return">← 오쭈다 오락실</button><span>개미 사냥 · 시즌 1</span></header><iframe title="개미 사냥" src="/games/ant-hunter/index.html?v=20261209-ant-rank2" allow="autoplay; fullscreen"></iframe>';
+      dialog.innerHTML = '<header class="tour-game-header"><button type="button" class="arcade-return">← 오쭈다 오락실</button><span>개미 사냥 · 시즌 1~4</span></header><iframe title="개미 사냥" src="/games/ant-hunter/index.html?v=20261209-ant4seasons1" allow="autoplay; fullscreen"></iframe>';
       const frame = dialog.querySelector('iframe');
       const records = new Map();
       let closed = false;
@@ -55,7 +55,7 @@
           send({ type: 'ojjuda-ant-record', runId, ok: false, preview: true });
           return;
         }
-        if (!runPattern.test(String(runId || '')) || !Number.isSafeInteger(score) || score < 0 || score > MAX_KILLS || !Number.isFinite(finished)) return;
+        if (!runPattern.test(String(runId || '')) || !Number.isSafeInteger(score) || score < 0 || score > MAX_SCORE || !Number.isFinite(finished)) return;
         let pending = records.get(runId);
         if (pending && pending.score !== score) return;
         if (!pending) {
