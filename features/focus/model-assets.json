@@ -1,0 +1,110 @@
+{
+  "source_bundle": {
+    "name": "OjjudaFocus-0.16.50-Play.aab",
+    "version_code": 119,
+    "version_name": "0.16.50",
+    "sha256": "7ec5b37827e3fe1a9c02e10b7236b7703feeb2b31545a5bf0829dce21e4e7584"
+  },
+  "files": [
+    {
+      "name": "campaign.bin",
+      "size": 6168,
+      "sha256": "95b3b849b7e45292b063ed34ee95cf81cedeaa7310df720356f7faa6fe9c2df7"
+    },
+    {
+      "name": "firework_scene.bin",
+      "size": 2052,
+      "sha256": "93949faa5ffb0ca55db7b39d1611981f347b2b9b2948492def1f40031fad4470"
+    },
+    {
+      "name": "food_angles.bin",
+      "size": 24576,
+      "sha256": "f47f39e009351567d166d52188d99caec5f0b64c08722a99950252a7d19be831"
+    },
+    {
+      "name": "gesture_recognizer.task",
+      "size": 8373440,
+      "sha256": "97952348cf6a6a4915c2ea1496b4b37ebabc50cbbf80571435643c455f2b0482"
+    },
+    {
+      "name": "group_faces.onnx",
+      "size": 1259725,
+      "sha256": "b63e0028667fd9e7e5dcc56ebd91e85281b8df1498b4c3c5799de9229305c0b1"
+    },
+    {
+      "name": "holiday.bin",
+      "size": 6144,
+      "sha256": "45491524aa6e886cc92be564ac4c123308e4bf617c71e172ced6b7778e6fe1c6"
+    },
+    {
+      "name": "landscape_compositions.bin",
+      "size": 331796,
+      "sha256": "9b46ddebe8390f7fcf98f2f07691b27660c3be6b1a7aebdcae91761c93ab10f3"
+    },
+    {
+      "name": "liteie_curves.tflite",
+      "size": 1768,
+      "sha256": "619faec8d01241b7ec13c9749a985a0d4379df412fcbd5b3cd723bdca7dce473"
+    },
+    {
+      "name": "migan_pipeline_v2.onnx",
+      "size": 28079181,
+      "sha256": "6f1f3530a1a2324b19752018ce756088b07973cda8d7d890034ace5c8a48c40b"
+    },
+    {
+      "name": "outfit_detector.bin",
+      "size": 18440,
+      "sha256": "d0529b6842d50d5b3f3bece3e263d04053935e66584fbf4c0e61fc523c724406"
+    },
+    {
+      "name": "person_mask.onnx",
+      "size": 462352,
+      "sha256": "3241ac4ad8aa35bdaf33946776db29f7c283a413aa0b0dacb9483594b4531aad"
+    },
+    {
+      "name": "person_toy.bin",
+      "size": 8192,
+      "sha256": "2c036784b21f78a12c21c5d4f1bbd2a50121f4b21bee9a60d73f4d67b01a0c7c"
+    },
+    {
+      "name": "pose.onnx",
+      "size": 9413268,
+      "sha256": "1ad4f8d6c2f776a9967db3993c9ca740bc350104f9d37c151dc183fc29a464ad"
+    },
+    {
+      "name": "pose_npu.tflite",
+      "size": 4758512,
+      "sha256": "0fac2226112d0371903ca86e3853cec24ef603a0b2f96f589b180f0ebdd135ab"
+    },
+    {
+      "name": "prompts.bin",
+      "size": 34816,
+      "sha256": "2e4ca66fd0d8f327a80e90858dd6a9de93bbb39318b1d2f4cc7daa65ee1e5212"
+    },
+    {
+      "name": "reference_frames.bin",
+      "size": 416,
+      "sha256": "e2e96783fd09c8fe1e2c7b1c1c068725f015c6332229e30a77a87e0f454d56a6"
+    },
+    {
+      "name": "scene.onnx",
+      "size": 33302044,
+      "sha256": "0c0dc84f851b55901cfaadf18b52c77338c530cf2fb22d0409eeebb33b488ea5"
+    },
+    {
+      "name": "subject_styles.bin",
+      "size": 28672,
+      "sha256": "f763ac2740f0d4f8b3a478902d647b6e03eeffcda83f0e48c6988e8c44ca1c05"
+    },
+    {
+      "name": "subjects.bin",
+      "size": 14336,
+      "sha256": "351297c5c7e0363b58c69f6b6fa2ff8e46be29dd4dd6e7591185c62f0643882c"
+    },
+    {
+      "name": "venue_detector.bin",
+      "size": 8208,
+      "sha256": "942519091bc866a86889751b746ae3ae7caf9fb236ccbdb7676887230ab5c0f4"
+    }
+  ]
+}

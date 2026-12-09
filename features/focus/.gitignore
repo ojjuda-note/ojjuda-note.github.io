@@ -5,3 +5,9 @@ local.properties
 *.aab
 *.jks
 *.keystore
+
+# Restore existing released model bytes locally; do not publish them with source changes.
+app/src/main/assets/*.bin
+app/src/main/assets/*.onnx
+app/src/main/assets/*.tflite
+app/src/main/assets/*.task
