@@ -36,6 +36,15 @@ class TestLocationManifest(unittest.TestCase):
         self.assertEqual(common.findall('uses-permission'), [])
         self.assertIsNotNone(common.find('application'))
 
+    def test_agit_location_hardware_is_optional(self):
+        root = ET.fromstring(flavor_manifest('agit'))
+        features = {feature.get(ANDROID + 'name'): feature.get(ANDROID + 'required')
+                    for feature in root.findall('uses-feature')}
+        for name in ('android.hardware.location', 'android.hardware.location.gps',
+                     'android.hardware.location.network'):
+            self.assertEqual(features.get(name), 'false',
+                             f'Optional sharing must not filter out devices without {name}')
+
     def test_only_visible_consent_is_exported_and_sampler_is_private(self):
         app = ET.fromstring(flavor_manifest('agit')).find('application')
         activity = app.find("activity[@" + ANDROID + "name='" + PACKAGE + "LocationSharingActivity']")

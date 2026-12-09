@@ -29,6 +29,12 @@ AGIT_LOCATION_PERMISSIONS = '''
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <uses-permission android:name="android.permission.WAKE_LOCK" />
 '''
+# Location sharing is optional; users can open Agit without location hardware.
+AGIT_LOCATION_FEATURES = '''
+  <uses-feature android:name="android.hardware.location" android:required="false" />
+  <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+  <uses-feature android:name="android.hardware.location.network" android:required="false" />
+'''
 AGIT_LOCATION_COMPONENTS = '''
     <activity android:name="kr.ojjuda.agit.location.LocationSharingActivity" android:exported="true"
         android:excludeFromRecents="true" android:configChanges="orientation|screenSize|keyboardHidden"
@@ -181,7 +187,7 @@ def seasonal_manifest(app):
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-''' + (AGIT_LOCATION_PERMISSIONS if app == 'agit' else '  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n') + '''  <queries><intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent></queries>
+''' + (AGIT_LOCATION_PERMISSIONS + AGIT_LOCATION_FEATURES if app == 'agit' else '  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n') + '''  <queries><intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent></queries>
   <application android:name="${applicationId}.Application" android:allowBackup="true"
       android:extractNativeLibs="false" android:supportsRtl="true"
       android:icon="@mipmap/icon_summer" android:label="@string/appName"
