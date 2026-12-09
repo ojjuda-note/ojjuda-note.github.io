@@ -109,6 +109,7 @@
         .ab-agit { background: #ede9fe; }
         .ab-park { background: #dcfce7; }
         .ab-pajang { background: #fce7f3; }
+        .ab-focus { background: #ffedd5; }
         .ab-star { background: #e0e7ff; }
         .ab-lifetime { background: #fef3c7; }
         .ab-text { min-width: 0; }
@@ -223,7 +224,7 @@
         </div>
         <h2 id="ojjuda-pop-title">오쭈다 앱 14일 테스터를 찾아요</h2>
         <div id="pop-main">
-          <p class="desc">플레이스토어 정식 출시를 위해 테스터를 모집 중이에요.<br>앱 설치 후 <strong>14일 유지 완료 시 스타벅스 아메리카노 기프티콘</strong>을 보내드려요!</p>
+          <p class="desc">플레이스토어 정식 출시를 위해 테스터를 모집 중이에요. <br>앱 설치 후 <strong>14일 유지 완료 시 스타벅스 아메리카노 기프티콘</strong>을 보내드려요!</p>
           <div class="app-banners" aria-label="오쭈다 앱 목록">
             <a class="app-banner${path === '/' || path.includes('world.html') ? ' is-current' : ''}" href="/tester/?from=agit">
               <div class="ab-left">
@@ -251,6 +252,16 @@
                 <div class="ab-text">
                   <div class="ab-name">오쭈다 파장${path.includes('pajang') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
                   <div class="ab-sub">가짜 사람 없는 무료 소개팅</div>
+                </div>
+              </div>
+              <span class="ab-go">보기 ›</span>
+            </a>
+            <a class="app-banner${path.startsWith('/focus') ? ' is-current' : ''}" href="/tester/?from=focus">
+              <div class="ab-left">
+                <span class="ab-icon ab-focus">📷</span>
+                <div class="ab-text">
+                  <div class="ab-name">오쭈다 포커스${path.startsWith('/focus') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
+                  <div class="ab-sub">구도가 맞으면 자동으로 찍히는 카메라</div>
                 </div>
               </div>
               <span class="ab-go">보기 ›</span>

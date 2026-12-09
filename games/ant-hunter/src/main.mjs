@@ -178,7 +178,7 @@ function refreshStart() {
   if (el.entrySeason) el.entrySeason.textContent = s.name;
   if (el.entryTitle) el.entryTitle.textContent = '개미 사냥';
   if (el.entryCopy) {
-    el.entryCopy.innerHTML = `손가락을 대면 그 <strong>위쪽</strong>에 도구가 내려꽂혀요.<br>${s.intro}`;
+    el.entryCopy.innerHTML = `손가락을 대면 그 <strong>위쪽</strong>에 도구가 내려꽂혀요. <br>${s.intro}`;
   }
   const rec = p.seasons[s.id];
   el.startRecord.textContent = rec?.kills
