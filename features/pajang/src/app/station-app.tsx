@@ -255,10 +255,8 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     if(!node)return;
     return attachStationSwipe(node,{
       getTab:()=>swipeState.current.tab,
-      // The assessment hub keeps its own questionnaire state, so an open test is
-      // read from the page at gesture time instead of a stale render value.
-      isBlocked:()=>swipeState.current.blocked||lock.current||historyEditDirty.current
-        ||Boolean(node.querySelector(".assessment-questionnaire")),
+      // Assessment drafts stay mounted while the member moves between tabs.
+      isBlocked:()=>swipeState.current.blocked||lock.current||historyEditDirty.current,
       onNavigate:(next:Tab)=>swipeState.current.go(next)
     });
   },[s.authenticated,me?.id]);
