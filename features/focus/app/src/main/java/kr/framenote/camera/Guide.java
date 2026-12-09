@@ -52,6 +52,7 @@ final class Guide {
         }
     }
     static final class Light {
+        PortraitTone portraitTone;
         int aiShadowLift;
         float mean,chroma,face,sky,warm,green,lowerGreen,faceBlown,faceLit,faceDark,clipped;
         boolean busyBackdrop,holiday,cheeksMeasured,outfit,fireworkSky;

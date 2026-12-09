@@ -366,6 +366,7 @@ final class Vision implements AutoCloseable {
             l.shadowStructure=blocks[14]-blocks[1];
         }
         l.meter=SceneMeter.measure(pixels,w,h);
+        if(p.person)l.portraitTone=PortraitTone.measure(pixels,w,h);
         Portrait.assessLight(pixels,w,h,p,l);return l;
     }
     static final class Result{

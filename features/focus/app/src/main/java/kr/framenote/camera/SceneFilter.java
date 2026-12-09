@@ -11,13 +11,33 @@ enum SceneFilter {
     FRESH_COLOR(CameraFilter.FRESH,.48f),
     CITY(CameraFilter.SKYLINE,.27f),
     NIGHT(CameraFilter.CINEMA,.23f),
-    OVERCAST_CITY(CameraFilter.WARM_FILM,.76f);
+    OVERCAST_CITY(CameraFilter.WARM_FILM,.76f),
+    SUNLIT_PORTRAIT(PortraitTone.SUNLIGHT), WINDOW_PORTRAIT(PortraitTone.WINDOW),
+    STREET_PORTRAIT(PortraitTone.STREET), EVENING_PORTRAIT(PortraitTone.EVENING);
 
-    final CameraFilter preset;
+    final String title;
+    private final CameraFilter preset;
+    final PortraitTone portrait;
     private final float strength;
     private ColorMatrixColorFilter color;
-    SceneFilter(CameraFilter preset,float strength){this.preset=preset;this.strength=strength;}
+    SceneFilter(CameraFilter preset,float strength){
+        this.preset=preset;this.strength=strength;this.title=preset.title;this.portrait=null;
+    }
+    SceneFilter(PortraitTone portrait){
+        this.portrait=portrait;this.title=portrait.title;this.preset=null;this.strength=1;
+    }
+    static SceneFilter fromPortrait(PortraitTone portrait){
+        if(portrait==null)return null;
+        switch(portrait){
+            case SUNLIGHT:return SUNLIT_PORTRAIT;
+            case WINDOW:return WINDOW_PORTRAIT;
+            case STREET:return STREET_PORTRAIT;
+            case EVENING:return EVENING_PORTRAIT;
+            default:throw new AssertionError(portrait);
+        }
+    }
     synchronized ColorMatrixColorFilter color(){
+        if(color==null && portrait!=null)color=new ColorMatrixColorFilter(portrait.matrix);
         if(color==null){
             ColorMatrix matrix=new ColorMatrix();
             preset.color().getColorMatrix(matrix);
@@ -43,6 +63,8 @@ enum SceneFilter {
             // Preserve faces, light decorations, and the camera's recovery in very dark scenes.
             return !person&&!l.holiday&&r.scenic&&l.peaks>.035f&&l.nearBlack<.52f?NIGHT:null;
         }
+        if(person && l.portraitTone!=null && l.face>=.24f && l.face<=.80f)
+            return fromPortrait(l.portraitTone);
         if(l.mean>.40f&&l.mean<.67f&&l.chroma>=.16f&&l.chroma<=.29f&&l.warm<.14f)return null;
         if(person){
             if(l.face<.24f||l.face>.78f||l.warm>.20f)return null;
