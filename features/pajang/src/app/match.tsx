@@ -6,6 +6,7 @@ import GenderSwitch,{type Gender} from "./gender-switch";
 import {I} from "./icons";
 import MatchStarter from "./match-starter";
 import type {MatchScore} from "../lib/match-starter";
+import {interestVisual} from "../lib/visual-media";
 
 // Value compatibility is one number shared by the first slide, the two boards
 // and the profile sheet: the share of the days both of us answered the balance
@@ -125,25 +126,30 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
     <div className="pj-filter-row">
       <GenderSwitch value={gender} onChange={setGender}/>
     </div>
+    {!!items.length&&<p className="pj-signal-hint">신호를 누르면 1개를 사용해 바로 보내요.</p>}
     {error?<p className="notice" role="alert">{error}<button onClick={()=>reload.current()}>다시 시도</button></p>:null}
     {pending&&!items.length?<div className="cardgrid" aria-busy="true">
       {[0,1,2].map(index=><div className="answer-skeleton" key={index} aria-hidden="true"><i/><i/><i/><i/></div>)}</div>:null}
     {!!items.length&&<div className="cardgrid" aria-busy={pending}>
       {items.map(item=>{
         const matched=item.sent&&item.received;
-        return <article key={item.id} className="answercard matchcard">
-          <button type="button" className="person" onClick={()=>onProfile(item)}>
-            <CharacterPortrait id={item.avatarId} gender={item.gender}/>
-            <span><strong>{item.name}</strong><small>{[item.region,badges(item.interest).name].filter(Boolean).join(" · ")}</small></span>
-          </button>
-          <MatchSummary value={item}/>
-          <div className="answer-foot">
-            <time className="match-when" dateTime={item.activity?.at}>{when(item.activity?.at)}</time>
-            <button type="button" className={"sendlink "+(item.sent?"issent":"")}
-              disabled={!matched&&(item.sent||(station.remaining===0&&!station.purchasingEnabled))}
-              onClick={()=>matched?onChat(item.id):onSignal(item)}>
-              <span><I n={matched?"chat":item.sent?"check":"signal"} s={17}/>{matched?"대화하기":item.sent?"보낸 신호":item.received?"신호 수락하기":"신호 보내기"}</span>
+        return <article key={item.id} className="answercard matchcard pj-visual-person">
+          <img className="pj-person-cover" src={interestVisual(item.interest)} alt="" loading="lazy" decoding="async"/>
+          <span className="pj-person-interest">{badges(item.interest).name}</span>
+          <div className="pj-person-content">
+            <button type="button" className="person" onClick={()=>onProfile(item)}>
+              <CharacterPortrait id={item.avatarId} gender={item.gender}/>
+              <span><strong>{item.name}</strong><small>{[item.region,badges(item.interest).name].filter(Boolean).join(" · ")}</small></span>
             </button>
+            <MatchSummary value={item}/>
+            <div className="answer-foot">
+              <time className="match-when" dateTime={item.activity?.at}>{when(item.activity?.at)}</time>
+              <button type="button" className={"sendlink "+(item.sent?"issent":"")}
+                disabled={!matched&&(item.sent||(station.remaining===0&&!station.purchasingEnabled))}
+                onClick={()=>matched?onChat(item.id):onSignal(item)}>
+                <span><I n={matched?"chat":item.sent?"check":"signal"} s={17}/>{matched?"대화하기":item.sent?"보낸 신호":item.received?"신호 수락하기":"신호 보내기"}</span>
+              </button>
+            </div>
           </div>
         </article>;
       })}

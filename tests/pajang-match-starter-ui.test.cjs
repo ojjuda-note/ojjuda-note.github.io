@@ -191,7 +191,7 @@ test('saving shared starters refreshes the real matching feed without leaving ha
   await stationWait(()=>!root().querySelector('.match-starter-save').disabled);
   root().querySelector('.match-starter-save').click();
   await stationWait(()=>f.assessmentMatchCalls().length>initialCalls);
-  assert.equal(f.w.document.querySelector('.station-nav [aria-current="page"]').textContent,'울림');
+  assert.equal(f.w.document.querySelector('.station-nav [aria-current="page"]').textContent,'사람');
   assert.equal(f.starter.shared,true);assert.deepEqual(f.starter.answers,{relationship_goal:'dating'});
   assert.equal(root().querySelector('.match-starter-editor'),null);
 });

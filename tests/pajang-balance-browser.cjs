@@ -108,25 +108,38 @@ async function run(){
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(address);
     const hero=page.locator('.balance-hero');
+    const menu=page.getByRole('navigation',{name:'파장 메뉴'});
+    const showToday=async()=>{
+      await menu.getByRole('link',{name:'오늘',exact:true}).click();
+      await hero.waitFor({state:'visible'});
+    };
+    const showAnswers=async()=>{
+      await menu.getByRole('link',{name:'사람',exact:true}).click();
+      await page.getByRole('tab',{name:'질문 답변',exact:true}).click();
+      await page.locator('#answers').waitFor({state:'visible'});
+    };
     await hero.locator('h1').waitFor();
     assert.equal(await hero.locator('.letter-date-name').textContent(),'오늘의 심리');
+    await page.waitForFunction(()=>[...document.querySelectorAll('.balance-choice img')]
+      .every(image=>image.complete&&image.naturalWidth>0));
+    await showAnswers();
     assert.equal(await page.locator('#answers .history-heading h2').textContent(),'모두의 선택');
     await page.locator('#answers .choicecard').first().waitFor();
 
     for(const width of [320,360,390,430,750]){
       await page.setViewportSize({width,height:844});
+      await showToday();
       await page.waitForTimeout(120);
-      await noOverflow(page,'hero and feed at '+width+'px');
+      await noOverflow(page,'hero at '+width+'px');
       const box=await page.evaluate(()=>{
         const rect=selector=>{const node=document.querySelector(selector);if(!node)return null;const r=node.getBoundingClientRect();
           return {left:Math.round(r.left),right:Math.round(r.right),top:Math.round(r.top),bottom:Math.round(r.bottom),width:Math.round(r.width),height:Math.round(r.height)};};
         const buttons=[...document.querySelectorAll('.balance-hero .today-actions button')].map(node=>{const r=node.getBoundingClientRect();
           return {left:Math.round(r.left),right:Math.round(r.right),top:Math.round(r.top),height:Math.round(r.height)};});
         return {date:rect('.letter-date'),dateName:rect('.letter-date-name'),time:rect('.letter-date time'),budget:rect('.letter-date .signal-budget'),
-          question:rect('.balance-hero h1'),choice:rect('.balance-choice'),sides:rect('.balance-sides'),actions:buttons,
-          card:rect('.choicecard'),badge:rect('.choice-badge'),send:rect('.choicecard .sendlink'),client:document.documentElement.clientWidth};
+          question:rect('.balance-hero h1'),choice:rect('.balance-choice'),sides:rect('.balance-hero .balance-sides'),actions:buttons,
+          client:document.documentElement.clientWidth};
       });
-      assert.ok(box.badge&&box.send&&box.card,'the feed keeps its card parts at '+width+'px');
       assert.ok(box.choice.height>=52,'the choice area keeps a full touch row at '+width+'px');
       assert.ok(box.actions.every(item=>item.height>=40&&item.right<=box.client+1&&item.left>=-1),'the quiet links fit at '+width+'px: '+JSON.stringify(box.actions));
       assert.equal(box.actions.length,3,'지난 질문 · 이 질문 어때요? · 내 주변 stay on one slim row');
@@ -137,12 +150,21 @@ async function run(){
       await page.evaluate(()=>window.scrollTo(0,0));
       await page.waitForTimeout(60);
       await page.screenshot({path:path.join(artifacts,'hero-'+width+'.png'),animations:'disabled',fullPage:false});
+      await showAnswers();
+      await noOverflow(page,'feed at '+width+'px');
+      const card=page.locator('#answers .choicecard').first();
+      for(const part of [card,card.locator('.choice-badge'),card.locator('.sendlink')]){
+        const rect=await part.boundingBox();
+        assert.ok(rect&&rect.width>0&&rect.height>0&&rect.x>=-1&&rect.x+rect.width<=width+1,
+          'the visible feed keeps its card parts on screen at '+width+'px');
+      }
       await page.locator('#answers').scrollIntoViewIfNeeded();
       await page.waitForTimeout(80);
       await page.screenshot({path:path.join(artifacts,'feed-'+width+'.png'),animations:'disabled'});
     }
 
     await page.setViewportSize({width:390,height:844});
+    await showToday();
     await page.locator('.balance-choice').first().click();
     await page.locator('.balance-results').waitFor();
     assert.equal(await page.locator('.balance-read').count(),1,'a psychological game explains the chosen side');
@@ -152,6 +174,7 @@ async function run(){
     await page.waitForFunction(()=>window.balanceFixture.tally.reason==='이쪽이 더 솔직해서');
     assert.match(await page.locator('.balance-reason textarea').inputValue(),/이쪽이 더 솔직해서/,'the saved heart stays in the box');
     await noOverflow(page,'answered hero at 390px');
+    await showAnswers();
     const mine=page.locator('#answers .mycard');
     await mine.waitFor();
     assert.match(await mine.locator('.mine-tag').textContent(),/내 선택/);
@@ -164,6 +187,7 @@ async function run(){
     await page.waitForTimeout(80);
     await noOverflow(page,'my own card at 390px');
     await page.screenshot({path:path.join(artifacts,'feed-mine-390.png'),animations:'disabled'});
+    await showToday();
     await page.evaluate(()=>window.scrollTo(0,0));
     await page.waitForTimeout(80);
     await page.screenshot({path:path.join(artifacts,'hero-answered-390.png'),animations:'disabled'});

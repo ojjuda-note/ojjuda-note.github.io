@@ -77,6 +77,9 @@ async function fixture(t,{wallet={},purchase,mode='form',remaining}={}){
         if(name==='pajang_signal_purchase')return (await purchase?.(args,state,signal))??state.defaultPurchase(args);
         if(name==='pajang_assessments')return {data:{catalog:[],results:[],intro:null}};
         if(name==='pajang_assessment_matches')return {data:{items:[],total:0,next:null}};
+        if(name==='pajang_assessment_peer')return {data:{person:args.p_peer,intro:null,results:[],comparison:[]}};
+        if(name==='pajang_peer_answers')return {data:{items:[],total:0,next:null}};
+        if(name==='pajang_profile_preferences')return {data:{person:args.p_peer??me.id,version:1,preferences:{}}};
         if(name==='pajang_pick_days')return {data:{today:w.signalState.day,firstDay:w.signalState.day,items:[],next:null}};
         if(name==='pajang_discovery_feed')return {data:{items:[{...peer,peer:peer.id,day:'2026-11-19',slot:'am',at:1,question:'오늘은 무엇을 하고 싶나요?',own:false,sent:false,received:false}],nextCursor:null,total:1,remaining:w.signalState.remaining}};
         if(name==='pajang_balance_day')return {data:{day:'2026-11-19',questionIndex:323,today:'2026-11-19',mine:{},
@@ -112,14 +115,21 @@ async function fixture(t,{wallet={},purchase,mode='form',remaining}={}){
   const form=()=>w.document.querySelector('.signal-purchase');
   const submit=()=>form().requestSubmit();
   const purchases=()=>state.calls.filter(x=>x.name==='pajang_signal_purchase');
+  const signalCalls=()=>state.calls.filter(call=>call.name==='pajang_balance_signal'||call.name==='pajang_assessment_signal'||call.name==='pajang_member'&&call.args.p_action==='signal');
   const alert=()=>w.document.querySelector('[role="alert"]');
   const select=async id=>{const radio=w.document.querySelector(`input[name="signal-pack"][value="${id}"]`);assert.ok(radio,'offer should be selectable');radio.click();await turn();};
-  const f={w,state,form,submit,select,purchases,alert,receipt,
+  const f={w,state,form,submit,select,purchases,signalCalls,alert,receipt,
     async openFeed(){
-      w.document.querySelector('nav [aria-label="울림"]').click();
+      w.document.querySelector('nav [aria-label="사람"]').click();
       await wait(()=>w.document.querySelector('#harmony-tab-answers'));
       w.document.querySelector('#harmony-tab-answers').click();
       await wait(()=>w.document.querySelector('#answers .sendlink'));
+    },
+    async openNote(){
+      w.document.querySelector('#answers .person').click();
+      await wait(()=>w.document.querySelector('dialog[open] .primary'));
+      w.document.querySelector('dialog[open] .primary').click();
+      await wait(()=>w.document.querySelector('dialog textarea'));
     },
     async reopen(){w.unmountSignals();w.mountSignals();await wait(()=>form()?.getAttribute('aria-busy')==='false');},
     balance(userId,coins){w.dispatchEvent(new w.CustomEvent('pajang:balance',{detail:{userId,coins}}));},
@@ -166,7 +176,7 @@ test('all six configured signal offers display and purchase at their server pric
     assert.equal(f.state.wallet.paidRemaining,offer.quantity);
     assert.equal(f.w.document.querySelector('.budget b').textContent,`${offer.quantity}개`);
     assert.deepEqual(f.state.events,[{userId:'member-one',coins:1000-offer.price}]);
-    assert.equal(f.state.calls.filter(call=>call.name==='pajang_member'&&call.args.p_action==='signal').length,0);
+    assert.equal(f.signalCalls().length,0);
   });
 });
 
@@ -293,7 +303,7 @@ test('the exhausted feed enters purchasing and returns to the signal editor with
   await f.select('signal_3');f.submit();await wait(()=>f.w.document.querySelector('dialog textarea'));
   assert.equal(f.w.document.querySelector('.budget b').textContent,'3개');
   assert.match(f.w.document.querySelector('.signal-budget small').textContent,/무료 0.*구매 3/);
-  assert.equal(f.state.calls.filter(x=>x.name==='pajang_member'&&x.args.p_action==='signal').length,0);
+  assert.equal(f.signalCalls().length,0);
   assert.match(f.w.document.querySelector('dialog button.primary').textContent,/남은 3개/);
 });
 
@@ -302,7 +312,7 @@ for(const freeRemaining of [0,3])test(`My Pajang opens and closes signal purchas
   const {w}=f;
   const entry=()=>[...w.document.querySelectorAll('.account-settings button')].find(button=>
     button.querySelector('.ojjuda-settings-label')?.textContent==='신호 구매');
-  w.document.querySelector('nav [aria-label="내파장"]').click();await wait(entry);
+  w.document.querySelector('nav [aria-label="내 정보"]').click();await wait(entry);
   assert.equal(entry().disabled,false,'the account menu remains available before free signals run out');
   assert.equal(entry().nextElementSibling,w.document.querySelector('.account-settings [data-ju-charge-open]'),
     'signal purchasing appears directly above coin top-up');
@@ -335,7 +345,7 @@ for(const freeRemaining of [1,2,3])test(`My Pajang explicitly purchases with ${f
   const {w}=f;
   const entry=()=>[...w.document.querySelectorAll('.account-settings button')].find(button=>
     button.querySelector('.ojjuda-settings-label')?.textContent==='신호 구매');
-  w.document.querySelector('nav [aria-label="내파장"]').click();await wait(entry);
+  w.document.querySelector('nav [aria-label="내 정보"]').click();await wait(entry);
   entry().click();await wait(()=>f.form()?.getAttribute('aria-busy')==='false');
   assert.equal(f.buy().disabled,true);
   await f.select('signal_3');
@@ -352,7 +362,7 @@ for(const freeRemaining of [1,2,3])test(`My Pajang explicitly purchases with ${f
   assert.equal(f.state.wallet.paidRemaining,5,'purchased signals add to the existing paid balance');
   assert.equal(f.state.wallet.remaining,freeRemaining+5);
   assert.deepEqual(f.state.events,[{userId:'member-one',coins:119}]);
-  assert.equal(f.state.calls.filter(call=>call.name==='pajang_member'&&call.args.p_action==='signal').length,0);
+  assert.equal(f.signalCalls().length,0);
   w.document.querySelector('nav [aria-label="오늘"]').click();
   await wait(()=>w.document.querySelector('.budget b')?.textContent===`${freeRemaining+5}개`);
   assert.match(w.document.querySelector('.signal-budget small').textContent,new RegExp(`무료 ${freeRemaining}.*구매 5`));
@@ -380,7 +390,7 @@ test('disabled production offers preserve the original exhausted feed without pu
 test('a signal note survives a quota refresh and purchasing before the user sends it',async t=>{
   const f=await fixture(t,{mode:'station',remaining:1});
   await f.openFeed();
-  f.w.document.querySelector('#answers .sendlink').click();await wait(()=>f.w.document.querySelector('dialog textarea'));
+  await f.openNote();
   const input=f.w.document.querySelector('dialog textarea');
   Object.getOwnPropertyDescriptor(f.w.HTMLTextAreaElement.prototype,'value').set.call(input,'함께 산책하고 싶어요.');
   input.dispatchEvent(new f.w.Event('input',{bubbles:true}));await turn();
@@ -389,13 +399,13 @@ test('a signal note survives a quota refresh and purchasing before the user send
   await wait(()=>f.form()?.getAttribute('aria-busy')==='false');
   await f.select('signal_1');f.submit();await wait(()=>f.w.document.querySelector('dialog textarea'));
   assert.equal(f.w.document.querySelector('dialog textarea').value,'함께 산책하고 싶어요.');
-  assert.equal(f.state.calls.filter(x=>x.name==='pajang_member'&&x.args.p_action==='signal').length,0);
+  assert.equal(f.signalCalls().length,0);
 });
 
 test('the common top-up stacks over a purchase, preserving its package and note through Back and close',async t=>{
   const f=await fixture(t,{mode:'station-toolbar',remaining:1,wallet:{coins:4}});
   await f.openFeed();
-  f.w.document.querySelector('#answers .sendlink').click();await wait(()=>f.w.document.querySelector('dialog textarea'));
+  await f.openNote();
   const input=f.w.document.querySelector('dialog textarea');
   Object.getOwnPropertyDescriptor(f.w.HTMLTextAreaElement.prototype,'value').set.call(input,'산책 이야기를 나눠요.');
   input.dispatchEvent(new f.w.Event('input',{bubbles:true}));await turn();
@@ -418,7 +428,7 @@ test('the common top-up stacks over a purchase, preserving its package and note 
   assert.equal(f.purchases().length,0,'closing top-up still needs explicit purchase consent');
   f.submit();await wait(()=>f.w.document.querySelector('dialog textarea'));
   assert.equal(f.w.document.querySelector('dialog textarea').value,'산책 이야기를 나눠요.');
-  assert.equal(f.state.calls.filter(x=>x.name==='pajang_member'&&x.args.p_action==='signal').length,0);
+  assert.equal(f.signalCalls().length,0);
 });
 
 test('common notifications follow Back, Forward, and their own close button without extra history entries',async t=>{

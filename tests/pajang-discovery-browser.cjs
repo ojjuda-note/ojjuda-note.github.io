@@ -18,7 +18,7 @@ const feature = path.resolve(__dirname, '../features/pajang');
 const origin = 'https://pajang.test';
 const project = '/features/pajang/';
 const me = {id:'me',name:'보리',age:29,gender:'male',avatarId:200,region:'서울특별시',interest:'coffee',body:'같이 걸을래요.',at:1};
-const state = {day:'2026-11-17',slot:'pm',question:{id:1,q:['처음 만난 날, 어떤 이야기를 나누고 싶나요?']},
+const state = {day:'2026-11-17',slot:'pm',question:{id:1,kind:'question',q:['처음 만난 날, 어떤 이야기를 나누고 싶나요?']},
   nextAt:new Date(Date.now()+3600000).toISOString(),authenticated:true,remaining:3,signals:[],messages:[],people:[],me};
 const base = {region:'서울특별시',day:'2026-11-17',slot:'am',at:1,sent:false,received:false,own:false};
 const rows = [
@@ -48,13 +48,15 @@ async function checkServiceHeader(page,width) {
     return {brand:rect(brand),actions:rect(actions),visible:nodes.every(visible),bounds:nodes.map(rect),
       controls:[invite,header.querySelector('[data-notifications-open]'),header.querySelector('[data-ju-charge-open]')].map(rect),
       nav:navigation&&visible(navigation)?rect(navigation):null,inviteText:invite.innerText,
+      inviteLabel:invite.getAttribute('aria-label'),member:document.body.classList.contains('pj3'),
       scrollWidth:document.documentElement.scrollWidth,
       flex:getComputedStyle(header.querySelector('.ojjuda-service-header')).display,
       styles:[...document.styleSheets].map(sheet=>new URL(sheet.href||location.href).pathname)};
   });
   assert.equal(result.flex,'flex','the shared header stylesheet is active at '+width+'px');
   assert.ok(result.visible,'brand, invitation, notification and balance controls are visible at '+width+'px');
-  assert.equal(result.inviteText,'초대','the invitation label remains visible at '+width+'px');
+  assert.equal(result.inviteLabel,'파장 초대 링크 공유','the icon button retains its accessible invitation name at '+width+'px');
+  assert.equal(result.inviteText,result.member?'':'초대','the member header uses the compact invitation icon at '+width+'px');
   assert.ok(result.scrollWidth<=width+1,'the page has no horizontal overflow at '+width+'px');
   assert.ok(result.brand.right<=result.actions.left+1,'brand and account controls do not overlap at '+width+'px: '+JSON.stringify(result));
   assert.ok(result.bounds.every(box=>box.width>0&&box.height>0&&box.left>=-1&&box.right<=width+1),'all header controls fit at '+width+'px');
@@ -65,6 +67,7 @@ async function checkServiceHeader(page,width) {
     assert.equal(overlaps(result.nav,box),false,'station navigation clears the header controls at '+width+'px: '+JSON.stringify(result));
   for(const stylesheet of ['/shared/brand/service-header.css','/shared/share/page-share.css','/features/pajang/account-toolbar.css','/features/pajang/signal-purchase.css'])
     assert.ok(result.styles.includes(stylesheet),'fixture serves '+stylesheet);
+  if(result.member)assert.ok(result.styles.includes('/features/pajang/visual.css'),'member fixture serves the approved visual layer');
 }
 
 async function checkControlGroups(page,width,selector,minimumGroups=1) {
@@ -101,7 +104,7 @@ async function checkHomeControls(page,width) {
 async function checkSignalPurchaseLayout(page,dir) {
   const menu=page.getByRole('navigation',{name:'파장 메뉴'});
   await page.evaluate(()=>window.setSignalQuota(3));
-  await menu.getByRole('link',{name:'내파장',exact:true}).click();
+  await menu.getByRole('link',{name:'내 정보',exact:true}).click();
   await page.getByRole('region',{name:'파장 설정',exact:true}).getByRole('button',{name:'신호 구매',exact:true}).click();
   const prepaid=page.getByRole('dialog',{name:'추가 신호 구매',exact:true});
   await prepaid.locator('.signal-offers label').nth(5).waitFor();
@@ -117,7 +120,7 @@ async function checkSignalPurchaseLayout(page,dir) {
   }
   assert.equal(await page.evaluate(()=>window.signalPurchaseCalls.length),0,'opening and selecting a pack with free signals never buys automatically');
   await prepaid.getByRole('button',{name:'닫기',exact:true}).click();await prepaid.waitFor({state:'detached'});
-  await page.getByRole('heading',{name:'내파장',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'내 정보',exact:true}).waitFor();
   await menu.getByRole('link',{name:'오늘',exact:true}).click();
   await page.locator('.balance-hero h1').waitFor();
   await page.evaluate(()=>window.setSignalQuota(0));
@@ -583,8 +586,8 @@ async function checkNavigation(page){
   const heading=label=>page.getByRole('heading',{name:label,exact:true});
   await page.goto(origin+project+'station.html');
   await menu.waitFor();
-  await choose('주파수');await heading('주파수').waitFor();
-  await choose('내파장');await heading('내파장').waitFor();
+  await choose('대화');await heading('대화').waitFor();
+  await choose('내 정보');await heading('내 정보').waitFor();
   const settings=page.getByRole('region',{name:'파장 설정',exact:true});
   assert.equal(await settings.locator('[data-store-app]').count(),0,'app download links are gone from Pajang settings');
   assert.equal(await settings.getByText('포커스 참여',{exact:true}).count(),0,'app participation links are gone from Pajang settings');
@@ -599,19 +602,19 @@ async function checkNavigation(page){
   const profileUrl=page.url();
   await page.goBack();await help.waitFor({state:'detached'});
   assert.equal(page.url(),profileUrl,'Back closes the dialog before leaving its page');
-  await heading('내파장').waitFor();
-  await page.goBack();await heading('주파수').waitFor();
-  await page.goForward();await heading('내파장').waitFor();
-  // 내파장 keeps its editor in the page, so another list dialog proves the
+  await heading('내 정보').waitFor();
+  await page.goBack();await heading('대화').waitFor();
+  await page.goForward();await heading('내 정보').waitFor();
+  // 내 정보 keeps its editor in the page, so another list dialog proves the
   // dialog entry and Back order.
   await settings.getByRole('button',{name:'내가 남긴 답변',exact:true}).click();
   const editor=page.getByRole('dialog',{name:'내가 남긴 답변',exact:true});
   await editor.waitFor();
   await editor.getByRole('button',{name:'닫기',exact:true}).click();
   await editor.waitFor({state:'detached'});
-  await page.goBack();await heading('주파수').waitFor();
+  await page.goBack();await heading('대화').waitFor();
   assert.equal(await page.getByRole('dialog').count(),0,'a button-closed dialog leaves no phantom Back entry');
-  await page.goForward();await heading('내파장').waitFor();
+  await page.goForward();await heading('내 정보').waitFor();
   await page.goForward();await editor.waitFor();
   await editor.getByRole('button',{name:'닫기',exact:true}).click();
   await editor.waitFor({state:'detached'});
@@ -638,8 +641,8 @@ async function checkNavigation(page){
   await page.goto(origin+project+'station.html?tab=chat&chat=peer1');
   await page.getByRole('textbox',{name:'메시지',exact:true}).waitFor();
   await page.getByRole('button',{name:'뒤로가기',exact:true}).click();
-  await heading('주파수').waitFor();
-  await choose('내파장');
+  await heading('대화').waitFor();
+  await choose('내 정보');
   for(const label of ['이용약관','개인정보처리방침'])assert.equal(await settings.getByRole('link',{name:label,exact:true}).getAttribute('target'),null);
   console.log('PASS Pajang dialog-first Back, real tab history and Forward, closed-dialog cleanup, radar-to-chat return, reload and direct-chat fallback');
 }
@@ -686,12 +689,16 @@ async function checkNavigation(page){
       if(pathname==='/shared/navigation/section-back.js')return route.fulfill({contentType:'text/javascript',body:await fs.readFile(path.join(feature,'../../shared/navigation/section-back.js'))});
       if(pathname==='/shared/location/location.js')return route.fulfill({contentType:'text/javascript',body:await fs.readFile(path.join(feature,'../../shared/location/location.js'))});
       if(pathname==='/shared/content/text-length.mjs')return route.fulfill({contentType:'text/javascript',body:await fs.readFile(path.join(feature,'../../shared/content/text-length.mjs'))});
+      if(!pathname.startsWith(project))return route.abort();
       const file=pathname.slice(project.length)||'index.html';
+      if(/^assets\/visuals\/[a-z0-9-]+\.webp$/.test(file)){
+        return route.fulfill({contentType:'image/webp',body:await fs.readFile(path.join(feature,file))});
+      }
       if(/^assets\/(?:(?:hd\/)?(?:avatars(?:-male)?-(?:20261125-\d{2}|20261126-26)|avatars-city-walk-20261127|avatars-pinstripe-20261128|avatars-mocha-20261128|avatar-153-full-20261126|avatar-204-full-20261129|avatar-tree-20261125)|avatar-bg-20261125-[1-8])\.webp$/.test(file)){
         return route.fulfill({contentType:'image/webp',body:await fs.readFile(path.join(feature,file))});
       }
       if(legacyLocationPage&&file==='location.mjs')return route.fulfill({contentType:'text/javascript',body:'export async function prepareLocation(state){return state;}'});
-      if(!['station.html','station.css','support.css','radar-motion.css','member.mjs','member-main.mjs','load-station.mjs','location.mjs','letterroom.css','member-v3.css','dialog-surface.css','assets/favicon.svg','shell.css','entry-design.css','entry-design.mjs','shell.mjs','account-toolbar.mjs','account-toolbar.css','signal-purchase.css','index.html','entry.mjs','preview.css','questions.mjs','regions.json','dialog.mjs','feed.html'].includes(file))return route.abort();
+      if(!['station.html','station.css','support.css','radar-motion.css','member.mjs','member-main.mjs','load-station.mjs','location.mjs','letterroom.css','member-v3.css','visual.css','dialog-surface.css','assets/favicon.svg','shell.css','entry-design.css','entry-design.mjs','shell.mjs','account-toolbar.mjs','account-toolbar.css','signal-purchase.css','index.html','entry.mjs','preview.css','questions.mjs','regions.json','dialog.mjs','feed.html'].includes(file))return route.abort();
       const mime={html:'text/html',css:'text/css',mjs:'text/javascript',json:'application/json',svg:'image/svg+xml'}[path.extname(file).slice(1)];
       let body=openingBaseline&&previousFiles.has(file)?previousFiles.get(file):await fs.readFile(path.join(feature,file));
       if(legacyLocationPage&&file.endsWith('.html'))body=body.toString().replace(/<script[^>]*src="\/shared\/location\/location\.js[^>]*><\/script>/,'');
@@ -702,7 +709,7 @@ async function checkNavigation(page){
     // Reuse the real entry, protected member program and their exact stylesheet order.
     const views=[
       {name:'entry',url:'index.html?flight-check=new',selectors:{action:'#participation-form button[type=submit]',feature:'.entry-intro'},changing:['nodes.action.background','nodes.feature.background']},
-      {name:'member',url:'station.html',fixed:true,selectors:{action:'.dialog .primary',feature:'.letter-hero',menu:'.station-nav a[aria-current=page]'},changing:['nodes.action.background','nodes.feature.background','nodes.menu.background']},
+      {name:'member',url:'station.html',fixed:true,selectors:{action:'.balance-hero .balance-actions .primary',feature:'.letter-hero',menu:'.station-nav a[aria-current=page]'},changing:['nodes.action.background','nodes.feature.background','nodes.menu.background']},
       {name:'radar',url:'station.html?tab=radar',fixed:true,selectors:{feature:{selector:'.radar-scope',pseudo:'::before'},menu:'.station-nav a[aria-current=page]'},changing:['nodes.feature.image','nodes.menu.background']},
       {name:'settings',url:'station.html?tab=profile',fixed:true,selectors:{menu:'.station-nav a[aria-current=page]',list:'.account-settings .ojjuda-settings-list'},changing:['nodes.menu.background']}
     ];
@@ -716,8 +723,7 @@ async function checkNavigation(page){
       }else{
         await page.locator('.station-nav').waitFor();
         if(view.name==='member'){
-          await page.getByRole('button',{name:'내 답변 수정하기',exact:true}).click();
-          await page.locator('.dialog #editor').fill('테마가 바뀌어도 남아야 하는 답변');
+          await page.locator('#today-answer-body').fill('테마가 바뀌어도 남아야 하는 답변');
         }
       }
       await page.mouse.move(0,0);await page.evaluate(()=>window.OjjudaWeather?.clear());
@@ -727,10 +733,12 @@ async function checkNavigation(page){
           const colors=await palette(page,view.selectors,{date});
           assert.equal(colors.theme,theme,view.name+' '+appearance+' calendar '+date);
           if(view.fixed){
-            // Member screens keep the v3 paper ground and slate action in every season.
-            assert.equal(colors.body,'rgb(250, 248, 245)',view.name+' keeps the v3 paper ground');
-            if(view.selectors.action)assert.equal(colors.nodes.action.background,'rgb(58, 90, 107)',view.name+' keeps the slate action');
-            if(view.name==='settings')assert.equal(colors.nodes.list.background,'rgb(255, 255, 255)','settings list uses the v3 surface');
+            // Member pages keep their violet palette across seasons and follow system appearance.
+            const dark=appearance==='dark';
+            assert.equal(colors.body,dark?'rgb(23, 26, 35)':'rgb(247, 248, 252)',view.name+' keeps its visual ground');
+            if(view.selectors.action)assert.equal(colors.nodes.action.background,dark?'rgb(141, 124, 242)':'rgb(104, 88, 214)',view.name+' keeps its violet action');
+            if(view.selectors.menu)assert.equal(colors.nodes.menu.background,dark?'rgb(55, 48, 84)':'rgb(238, 235, 255)',view.name+' keeps its selected destination visible');
+            if(view.name==='settings')assert.equal(colors.nodes.list.background,dark?'rgb(34, 39, 51)':'rgb(255, 255, 255)','settings list follows the member surface');
             continue;
           }
           assert.equal(colors.body,colors.bg,view.name+' uses the shared background');
@@ -749,7 +757,7 @@ async function checkNavigation(page){
         assert.equal((await palette(page,{},{date:'2026-12-25',weather:'snow'})).weather,'','holiday palette takes priority');
       }
       if(view.name==='entry')assert.equal(await page.locator('#participation-form [name=name]').inputValue(),'같이걷는이웃');
-      if(view.name==='member')assert.equal(await page.locator('.dialog #editor').inputValue(),'테마가 바뀌어도 남아야 하는 답변');
+      if(view.name==='member')assert.equal(await page.locator('#today-answer-body').inputValue(),'테마가 바뀌어도 남아야 하는 답변');
     }
     assert.deepEqual(errors,[]);
     console.log('PASS automatic Pajang entry/member/radar/settings palettes, system appearance, rain/snow, holiday priority and draft preservation');
@@ -882,7 +890,7 @@ async function checkNavigation(page){
     const nav=page.getByRole('navigation',{name:'파장 메뉴'});
     const selectMenu=label=>nav.getByRole('link',{name:label,exact:true}).click();
     const expectHeaderClean=async()=>assert.equal(await mast.count(),0,'the global masthead has no Agit button');
-    const goHome=async()=>{await selectMenu('내파장');await accountHome.click();await page.waitForURL('**/world.html?tab=hub');};
+    const goHome=async()=>{await selectMenu('내 정보');await accountHome.click();await page.waitForURL('**/world.html?tab=hub');};
     const questionCard=page.locator('.letter-hero');
     await questionCard.getByRole('heading',{level:1}).waitFor();
     assert.equal(await questionCard.locator('p,a').count(),0);
@@ -912,7 +920,7 @@ async function checkNavigation(page){
     assert.equal(await editor.getByLabel('내 이야기').inputValue(),'같이 산책하고 따뜻한 차를 마셔요.');
     await editor.getByRole('button',{name:'닫기'}).click();
     await nav.waitFor();assert.equal(await nav.getByRole('link').count(),4);
-    assert.deepEqual(await nav.getByRole('link').allTextContents(),['오늘','검사','울림','주파수','내파장']);
+    assert.deepEqual(await nav.getByRole('link').allTextContents(),['오늘','사람','대화','검사','내 정보']);
     await expectHeaderClean();
     const capture=async name=>{
       await page.waitForTimeout(210);
@@ -936,7 +944,7 @@ async function checkNavigation(page){
     await radio('female').tap();await cards.filter({hasText:rows[1].body}).waitFor();
     await answers.locator('article').first().scrollIntoViewIfNeeded();await expectHeaderClean();
     const readingY=await page.evaluate(()=>scrollY);
-    await selectMenu('주파수');await page.getByRole('heading',{name:'주파수'}).waitFor();
+    await selectMenu('대화');await page.getByRole('heading',{name:'대화'}).waitFor();
     await page.goBack();await selected('female');await cards.filter({hasText:rows[1].body}).waitFor();
     assert.ok(Math.abs(await page.evaluate(()=>scrollY)-readingY)<5,'back restores the reading position');
     await page.getByRole('button',{name:'내 주변',exact:true}).click();await page.getByRole('heading',{name:'주변 레이더'}).waitFor();
@@ -1119,13 +1127,13 @@ async function checkNavigation(page){
     await page.reload();await page.getByRole('heading',{name:'주변 레이더'}).waitFor();
     await sameCellPeople.first().waitFor();
     await checkCompass(page,'.radar-scope','.radar-bearings text',friendAnchor,fixedPeople);await expectHeaderClean();
-    await selectMenu('주파수');await page.getByRole('button',{name:'수락하고 대화하기'}).waitFor();
+    await selectMenu('대화');await page.getByRole('button',{name:'수락하고 대화하기'}).waitFor();
     await capture('inbox-mobile');
     await page.getByRole('button',{name:'대화 열기'}).click();
     await page.getByText('안녕하세요!',{exact:true}).waitFor();assert.ok(page.url().includes('chat=peer1'));
     const composer=page.getByRole('textbox',{name:'메시지',exact:true});
     await composer.fill('반가워요, 라온님.');
-    await selectMenu('주파수');await page.goBack();
+    await selectMenu('대화');await page.goBack();
     await page.getByText('안녕하세요!',{exact:true}).waitFor();
     assert.equal(await composer.inputValue(),'반가워요, 라온님.');
     const scenery=page.locator('.pj-chat-scenery');
@@ -1163,7 +1171,7 @@ async function checkNavigation(page){
     const before=await page.evaluate(()=>window.memberCalls.filter(x=>x==='thread').length);
     await page.evaluate(()=>{for(let i=0;i<3;i++)document.dispatchEvent(new Event('visibilitychange'));});
     assert.equal(await page.evaluate(()=>window.memberCalls.filter(x=>x==='thread').length),before);
-    await selectMenu('내파장');
+    await selectMenu('내 정보');
     await page.evaluate(()=>{window.holdRead=false;window.releaseRead();});
     await page.goBack();await composer.waitFor();
     assert.equal(await composer.inputValue(),'다음에 쓰고 있던 문장');
@@ -1172,7 +1180,7 @@ async function checkNavigation(page){
     await page.getByRole('button',{name:'수락하고 대화하기'}).click();
     await page.waitForURL('**/*chat=peer2');
     await page.getByText('두 사람의 대화가 열렸어요.').waitFor();
-    await selectMenu('내파장');await page.getByRole('heading',{name:'내파장'}).waitFor();
+    await selectMenu('내 정보');await page.getByRole('heading',{name:'내 정보'}).waitFor();
     const portrait=page.locator('.account-heading [role="img"]');
     assert.equal(await portrait.getAttribute('data-gender-tone'),'male');
     assert.match(await portrait.evaluate(el=>getComputedStyle(el).backgroundImage),/avatars-male-20261125-25\.webp/);
@@ -1320,9 +1328,9 @@ async function checkNavigation(page){
     await page.goto(origin+project+'station.html?view=radar');
     await page.getByRole('heading',{name:'주변 레이더'}).waitFor();
     await checkCompass(page,'.radar-scope','.radar-bearings text',friendAnchor,fixedPeople);
-    await selectMenu('내파장');await page.setViewportSize({width:1080,height:840});
+    await selectMenu('내 정보');await page.setViewportSize({width:1080,height:840});
     await page.screenshot({path:path.join(dir,'pajang-profile-desktop.png'),animations:'disabled'});
-    await selectMenu('울림');await answers.waitFor();await capture('home-desktop');await goHome();
+    await selectMenu('사람');await answers.waitFor();await capture('home-desktop');await goHome();
     await page.getByRole('button',{name:'설정',exact:true}).click();
     const banner=page.locator('ojjuda-service-banners[current="agit"] .ojjuda-service-banner[data-service="pajang"]');
     for(const width of [320,390,1080]){
@@ -1393,7 +1401,7 @@ async function checkNavigation(page){
     await page.getByText('파장 첫 참여',{exact:true}).waitFor();
     await page.evaluate(()=>window.beforeJoin=document.querySelector('.pajang-mast'));
     await page.locator('[name=consent]').check();await page.getByRole('button',{name:'참여하고 내 파장 보기'}).click();
-    await page.getByRole('heading',{name:'내파장'}).waitFor();
+    await page.getByRole('heading',{name:'내 정보'}).waitFor();
     assert.equal(await page.evaluate(()=>window.beforeJoin===document.querySelector('.pajang-mast')),true,'member entry preserves the document');
     assert.equal(await page.locator('#answer-fields').isVisible(),false,'participate-only never shows the answer disclosure');
     const joinOnlyWrite=await page.evaluate(()=>window.answerWrites.find(w=>w.action==='participate'));
@@ -1405,8 +1413,8 @@ async function checkNavigation(page){
     await page.goto(origin+project+'station.html?tab=inbox');
     await page.evaluate(()=>window.holdSignal=true);
     await page.getByRole('button',{name:'수락하고 대화하기'}).click();
-    await page.waitForFunction(()=>!!window.releaseSignal);await selectMenu('내파장');
-    const inboxLink=nav.getByRole('link',{name:'주파수',exact:true});
+    await page.waitForFunction(()=>!!window.releaseSignal);await selectMenu('내 정보');
+    const inboxLink=nav.getByRole('link',{name:'대화',exact:true});
     assert.equal(await inboxLink.getAttribute('aria-description'),'받은 신호 1개');
     await page.evaluate(()=>window.releaseSignal());
     await page.waitForFunction(()=>!document.querySelector('.station-nav [aria-description]'));
@@ -1414,7 +1422,7 @@ async function checkNavigation(page){
     await settings.getByRole('button',{name:'내가 남긴 답변',exact:true}).click();
     await ownAnswers.getByText('내 책방 답변').waitFor();
     await ownAnswers.getByRole('button',{name:'닫기',exact:true}).click();
-    await selectMenu('주파수');await page.locator('.listperson').filter({hasText:'유진'}).getByRole('button',{name:'대화 열기'}).waitFor();
+    await selectMenu('대화');await page.locator('.listperson').filter({hasText:'유진'}).getByRole('button',{name:'대화 열기'}).waitFor();
     assert.ok(!page.url().includes('chat='));
     await page.evaluate(()=>{sessionStorage.fixtureMode='switched';});
     await page.goto(origin+project+'station.html');await page.getByRole('link',{name:'로그인',exact:true}).waitFor();
@@ -1557,7 +1565,7 @@ async function checkNavigation(page){
     assert.equal(await locationSwitch.getAttribute('aria-checked'),'false');
     assert.equal(await page.evaluate(()=>window.geoWrites.length),0);
     await locationSwitch.click();await page.getByRole('button',{name:'위치 확인 취소'}).waitFor();
-    await selectMenu('내파장');
+    await selectMenu('내 정보');
     await page.evaluate(()=>window.locationSuccess({coords:{latitude:37.5665,longitude:126.978,accuracy:30}}));
     assert.equal(await page.evaluate(()=>window.geoWrites.length),0,'leaving the radar cannot enable sharing');
     await selectMenu('오늘');await page.getByRole('button',{name:'내 주변',exact:true}).click();

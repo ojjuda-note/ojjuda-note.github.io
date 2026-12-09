@@ -1,4 +1,4 @@
-export const stationSwipeOrder=Object.freeze(['today','assessments','harmony','inbox','profile']);
+export const stationSwipeOrder=Object.freeze(['today','harmony','inbox','assessments','profile']);
 export const stationSwipeThreshold=64;
 export const horizontalSwipeTimings=Object.freeze({outgoing:140,incoming:200,snapback:160});
 const intentDistance=12,axisRatio=1.4;

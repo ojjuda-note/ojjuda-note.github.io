@@ -8,11 +8,11 @@ declare global {
 }
 
 export const destinations=[
-  {id:"today",label:"오늘",icon:"wave"},
+  {id:"today",label:"오늘",icon:"calendar"},
+  {id:"harmony",label:"사람",icon:"search"},
+  {id:"inbox",label:"대화",icon:"chat"},
   {id:"assessments",label:"검사",icon:"assessment"},
-  {id:"harmony",label:"울림",icon:"signal"},
-  {id:"inbox",label:"주파수",icon:"chat"},
-  {id:"profile",label:"내파장",icon:"user"},
+  {id:"profile",label:"내 정보",icon:"user"},
 ] as const;
 export type Tab=typeof destinations[number]["id"]|"radar"|"chat";
 export type Route={tab:Tab;thread:string};

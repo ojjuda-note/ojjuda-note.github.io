@@ -6,11 +6,15 @@ import {MatchSummary} from "./match";
 import {maskedTextLength,textInputMaxLength} from "../../../../shared/content/text-length.mjs";
 import {attachHorizontalSwipe} from "../lib/station-swipe.mjs";
 import {hasReadingCopy,readingDescription,readingInstructions,readingQuestion,readingScaleLabels} from "../lib/assessment-reading";
+import {visualMedia} from "../lib/visual-media";
 
 type AssessmentCategory="personality"|"relationship"|"emotion"|"adult"|"clinical"|"results";
 const assessmentCategories:[AssessmentCategory,string][]=[
   ["personality","성격"],["relationship","관계"],["emotion","감정"],["adult","성인 취향"],["clinical","마음 건강"],["results","내 결과"]
 ];
+const assessmentImages:Record<AssessmentCategory,string>={
+  personality:"personality",relationship:"together",emotion:"emotion",adult:"intimacy",clinical:"calm",results:"art"
+};
 
 function assessmentCategory(test:AssessmentDefinition):Exclude<AssessmentCategory,"results">{
   if(test.clinical)return "clinical";
@@ -22,8 +26,8 @@ function assessmentCategory(test:AssessmentDefinition):Exclude<AssessmentCategor
 
 function AssessmentArtwork({test}:{test:AssessmentDefinition}){
   const kind=test.typeProfile?"types":test.adult?"adult":test.clinical?"care":test.id==="ipip_big_five_50"?"five":test.id==="ipip_love"||test.id==="ipip_forgiveness"?"connection":"emotion";
-  return <div className={"assessment-art assessment-art-"+kind} aria-hidden="true">
-    {kind==="types"?<div className="assessment-art-letters">{["E / I","S / N","T / F","J / P"].map(pair=><span key={pair}>{pair}</span>)}</div>:kind==="five"?<div className="assessment-art-five">{"OCEAN".split("").map(letter=><span key={letter}>{letter}</span>)}</div>:<div className="assessment-art-shape"><i/><i/><i/></div>}
+  return <div className={"assessment-art pj-assessment-art assessment-art-"+kind} aria-hidden="true">
+    <img src={visualMedia(assessmentImages[assessmentCategory(test)])} alt="" loading="lazy" decoding="async"/>
   </div>;
 }
 
@@ -253,7 +257,20 @@ export function AssessmentHub({station,active,revision,onToast,onChanged,onMatch
     if(next===currentCategory||!categories.some(([id])=>id===next))return;
     scrollCategory.current=true;setCategory(next);
   }
-  function chooseCategory(next:AssessmentCategory){categorySwipe.current?.cancel();commitCategory(next);}
+  function revealCategory(){
+    const controls=categoryControls.current,host=categoryHost.current;if(!controls||!host)return;
+    const bounds=controls.getBoundingClientRect();
+    const mast=controls.ownerDocument.querySelector(".pajang-mast")?.getBoundingClientRect();
+    const footer=controls.ownerDocument.querySelector(".station-nav")?.getBoundingClientRect();
+    const top=Math.max(0,mast?.bottom??0),height=window.innerHeight||controls.ownerDocument.documentElement.clientHeight;
+    const bottom=footer&&footer.height>0&&footer.top>height/2?Math.min(height,footer.top):height;
+    if(bounds.top<top||bounds.bottom>bottom)host.scrollIntoView({block:"start",behavior:"auto"});
+  }
+  function chooseCategory(next:AssessmentCategory){
+    categorySwipe.current?.cancel();
+    if(next===currentCategory){revealCategory();return;}
+    commitCategory(next);
+  }
   const categoryState=useRef({person,active,browsing,category:currentCategory,categories,ready:Boolean(state),commitCategory});
   categoryState.current={person,active,browsing,category:currentCategory,categories,ready:Boolean(state),commitCategory};
   useEffect(()=>{
@@ -277,15 +294,7 @@ export function AssessmentHub({station,active,revision,onToast,onChanged,onMatch
     if(!active||!browsing){scrollCategory.current=false;return;}
     if(!scrollCategory.current)return;
     scrollCategory.current=false;
-    const frame=window.requestAnimationFrame(()=>{
-      const controls=categoryControls.current,host=categoryHost.current;if(!controls||!host)return;
-      const bounds=controls.getBoundingClientRect();
-      const mast=controls.ownerDocument.querySelector(".pajang-mast")?.getBoundingClientRect();
-      const footer=controls.ownerDocument.querySelector(".station-nav")?.getBoundingClientRect();
-      const top=Math.max(0,mast?.bottom??0),height=window.innerHeight||controls.ownerDocument.documentElement.clientHeight;
-      const bottom=footer&&footer.height>0&&footer.top>height/2?Math.min(height,footer.top):height;
-      if(bounds.top<top||bounds.bottom>bottom)host.scrollIntoView({block:"start",behavior:"auto"});
-    });
+    const frame=window.requestAnimationFrame(revealCategory);
     return()=>window.cancelAnimationFrame(frame);
   },[currentCategory,person,active,browsing]);
   function update(next:AssessmentResult|null){
@@ -299,9 +308,12 @@ export function AssessmentHub({station,active,revision,onToast,onChanged,onMatch
   if(test&&result&&selected?.mode==="result")return <Result key={person+test.id+result.revision} test={test} result={result} person={person} onChanged={update} onRetake={()=>setSelected({...selected,mode:"test",startWithQuestions:result.inputMethod==="self_selected"})} onTypeChange={()=>setSelected({...selected,mode:"test",startWithQuestions:false})} onBack={()=>{setSelected(null);reload();}}/>;
   const catalog=(state?.catalog.filter(item=>currentCategory==="results"?state.results.some(row=>row.testId===item.id&&row.version===item.version):assessmentCategory(item)===currentCategory)??[]).sort((a,b)=>Number(!!b.typeProfile)-Number(!!a.typeProfile));
   return <section className="assessment-hub" aria-label="성향검사">
-    <div className="assessment-hub-heading"><div><span className="assessment-eyebrow">PAJANG · DISCOVER YOU</span><h2>성향검사</h2></div><span className="assessment-hub-symbol" aria-hidden="true"><I n="wave" s={30}/></span></div>
+    <div className="assessment-hub-heading"><h2>성향검사</h2></div>
+    <div className="assessment-categories pj-assessment-categories" role="group" aria-label="검사 종류" data-main-swipe="off">{categories.map(([id,label])=><button key={id} type="button" className="pj-assessment-category" aria-pressed={currentCategory===id} onClick={()=>chooseCategory(id)}>
+      <img className="pj-assessment-category-image" src={visualMedia(assessmentImages[id])} alt="" loading="lazy" decoding="async"/>
+      <span className="pj-assessment-category-label">{label}{id==="results"&&state&&<span className="pj-assessment-category-count">{" "+state.results.length}</span>}</span>
+    </button>)}</div>
     <div className="assessment-category-browser" data-main-swipe="off" ref={categoryHost}>
-    <div className="assessment-categories" role="group" aria-label="검사 종류">{categories.map(([id,label])=><button key={id} type="button" aria-pressed={currentCategory===id} onClick={()=>chooseCategory(id)}>{label}{id==="results"&&state?" "+state.results.length:""}</button>)}</div>
     <div className="assessment-category-controls" ref={categoryControls}>
       <button type="button" className="assessment-category-prev" aria-label="이전 검사 종류" disabled={categoryIndex===0} onClick={()=>chooseCategory(categories[categoryIndex-1][0])}><I n="chevron" s={18}/></button>
       <span className="assessment-category-progress" role="status" aria-live="polite"><span>{categories[categoryIndex][1]}</span><span className="assessment-category-dots" aria-hidden="true">{categories.map(([id])=><i key={id} data-active={currentCategory===id?"true":"false"}/>)}</span><span className="pajang-screen-reader">{categoryIndex+1} / {categories.length}</span></span>
@@ -313,7 +325,8 @@ export function AssessmentHub({station,active,revision,onToast,onChanged,onMatch
     {error&&<p className="notice" role="alert">{error}<button type="button" onClick={reload}>다시 시도</button></p>}
     {loading&&!state?<p className="assessment-loading" role="status">검사를 불러오고 있어요…</p>:null}
     <div className="assessment-grid">{catalog.map(item=>{const saved=state?.results.find(row=>row.testId===item.id&&row.version===item.version);const count=item.questions.filter(question=>question.required!==false).length;return <article className="assessment-card" key={item.id+item.version}>
-      <AssessmentArtwork test={item}/><div className="assessment-card-body">
+      <button type="button" className="pj-assessment-open" aria-label={item.title+(saved?" 결과 보기":" 검사하기")} disabled={!saved&&item.enabled===false}
+        onClick={()=>setSelected({id:item.id,version:item.version,mode:saved?"result":"test"})}><AssessmentArtwork test={item}/></button><div className="assessment-card-body">
       <div className="assessment-card-top"><span className="assessment-category-label">{item.category}</span>{saved&&<span className="assessment-privacy">{saved.shared&&!item.clinical?(item.enabled===false?"공개 일시 중단":"공개 중"):"결과 있음"}</span>}</div>
       <h3>{item.title}</h3><div className="assessment-card-meta"><span>{count}문항</span><span>약 {Math.max(2,Math.ceil(count/7))}분</span>{item.clinical&&<span>나만 보기</span>}</div>
       <button type="button" className={saved?"secondary":"primary"} disabled={!saved&&item.enabled===false} onClick={()=>setSelected({id:item.id,version:item.version,mode:saved?"result":"test"})}>{saved?"내 결과 보기":item.enabled===false?"잠시 쉬는 검사":"검사하기"}<I n="chevron" s={16}/></button>

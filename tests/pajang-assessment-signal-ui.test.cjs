@@ -87,13 +87,11 @@ test('full station preserves assessment routing through profile and guards doubl
 test('accepting an incoming recommendation signal uses the assessment RPC and opens the existing chat',async t=>{
   const f=await assessmentFixture(t,{received:true,delayState:true});const {w}=f;
   const action=f.cards()[0].querySelector('.sendlink');assert.match(action.textContent,/신호 수락하기/);
-  action.click();
-  await wait(()=>w.document.querySelector('dialog[open] #editor'));
-  const form=w.document.querySelector('dialog[open] form');
-  assert.match(form.textContent,/신호 수락하기/);
-  form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+  action.click();action.click();
   await wait(()=>f.assessmentSignals().length===1);
+  assert.equal(w.document.querySelector('dialog[open] #editor'),null,'the card accepts directly without a second submit');
   assert.deepEqual(f.assessmentSignals()[0].args,{p_person:'pajang-me',p_peer:'assessment-peer',p_note:''});
+  assert.equal(f.state.remaining,2,'pending acceptance does not spend quota locally');
   f.finishSignal();
   await wait(()=>f.stateReaders.length>0);
   await new Promise(resolve=>setTimeout(resolve,40));

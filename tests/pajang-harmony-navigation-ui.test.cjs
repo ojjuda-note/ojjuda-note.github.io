@@ -16,9 +16,9 @@ const input=(w,node,value)=>{
 
 test('the five bottom destinations have SVG icons and today owns only the question',async t=>{
   const f=await fixture(t);
-  assert.deepEqual(menu(f).map(link=>link.textContent),['오늘','검사','울림','주파수','내파장']);
+  assert.deepEqual(menu(f).map(link=>link.textContent),['오늘','사람','대화','검사','내 정보']);
   assert.deepEqual(menu(f).map(link=>{const url=new URL(link.href);return url.search+url.hash;}),
-    ['','#assessments','#harmony','?tab=inbox','?tab=profile']);
+    ['','#harmony','?tab=inbox','#assessments','?tab=profile']);
   for(const link of menu(f))assert.ok(link.querySelector('.station-nav-icon svg'),'each destination has an SVG icon');
   assert.equal(current(f),'오늘');
   const today=f.w.document.querySelector('.today-page');
@@ -49,13 +49,13 @@ for(const [hash,view] of [['#harmony','people'],['#answers','answers']]){
   test(`${hash} opens its harmony tab directly and survives a fresh app mount`,async t=>{
     const f=await fixture(t,{hash});
     await wait(()=>f.w.document.getElementById('harmony-tab-'+view)?.getAttribute('aria-selected')==='true');
-    assert.equal(current(f),'울림');
+    assert.equal(current(f),'사람');
     assert.equal(f.w.document.querySelector('.harmony-page').hidden,false);
     assert.equal(f.w.document.querySelector('#harmony-panel-'+view).hidden,false);
     assert.equal(f.w.document.querySelector('.harmony-page .balance-hero'),null);
     const href=f.w.location.href,length=f.w.history.length;
     f.w.unmountStationApp();f.w.mountStationApp();
-    await wait(()=>current(f)==='울림'&&f.w.document.getElementById('harmony-tab-'+view)?.getAttribute('aria-selected')==='true');
+    await wait(()=>current(f)==='사람'&&f.w.document.getElementById('harmony-tab-'+view)?.getAttribute('aria-selected')==='true');
     assert.equal(f.w.location.href,href);assert.equal(f.w.history.length,length,'reloading does not add a phantom page');
   });
 }
@@ -69,26 +69,26 @@ test('a direct #assessments link opens the 검사 tab',async t=>{
 
 test('bottom menus and profile overlays keep real Back and Forward order',async t=>{
   const f=await fixture(t);
-  await go(f,'울림');await wait(()=>f.cards().length===2);
+  await go(f,'사람');await wait(()=>f.cards().length===2);
   assert.equal(f.w.location.hash,'#harmony');
   f.cards()[0].querySelector('.person').click();
   await wait(()=>f.w.document.querySelector('dialog[open]'));
   f.w.history.back();await wait(()=>!f.w.document.querySelector('dialog[open]'));
-  assert.equal(current(f),'울림');
+  assert.equal(current(f),'사람');
   f.w.history.back();await wait(()=>current(f)==='오늘');
-  f.w.history.forward();await wait(()=>current(f)==='울림');
+  f.w.history.forward();await wait(()=>current(f)==='사람');
   await go(f,'검사');assert.equal(new URL(f.w.location.href).hash,'#assessments');
-  await go(f,'주파수');assert.equal(new URL(f.w.location.href).searchParams.get('tab'),'inbox');
-  await go(f,'내파장');assert.equal(new URL(f.w.location.href).searchParams.get('tab'),'profile');
-  f.w.history.back();await wait(()=>current(f)==='주파수');
+  await go(f,'대화');assert.equal(new URL(f.w.location.href).searchParams.get('tab'),'inbox');
+  await go(f,'내 정보');assert.equal(new URL(f.w.location.href).searchParams.get('tab'),'profile');
+  f.w.history.back();await wait(()=>current(f)==='대화');
   f.w.history.back();await wait(()=>current(f)==='검사');
-  f.w.history.back();await wait(()=>current(f)==='울림');
+  f.w.history.back();await wait(()=>current(f)==='사람');
   f.w.history.forward();await wait(()=>current(f)==='검사');
   assert.equal(f.w.document.querySelector('dialog[open]'),null,'an obsolete profile is not reopened by a menu visit');
 });
 
 test('hash aliases keep direct links to each destination usable',async t=>{
-  for(const [hash,label] of [['#today','오늘'],['#inbox','주파수'],['#account','내파장'],['#profile','내파장']]){
+  for(const [hash,label] of [['#today','오늘'],['#inbox','대화'],['#account','내 정보'],['#profile','내 정보']]){
     const f=await fixture(t,{hash});
     assert.equal(current(f),label,hash+' destination');
     assert.equal(f.w.history.length,1,'a direct entry creates no synthetic page visit');
@@ -113,7 +113,7 @@ test('question draft, unfinished assessment and selected past question survive m
   button(doc.querySelector('.assessment-questionnaire'),'다음').click();
   await wait(()=>doc.querySelector('.assessment-progress span').textContent.startsWith('2 /'));
   const secondQuestion=doc.querySelector('#assessment-question-title').textContent;
-  await go(f,'울림');
+  await go(f,'사람');
   await wait(()=>f.picker());
   f.tabs()[1].click();
   await wait(()=>f.tabs()[1].getAttribute('aria-selected')==='true');
@@ -129,7 +129,7 @@ test('question draft, unfinished assessment and selected past question survive m
   assert.equal(doc.querySelector('#assessment-question-title').textContent,secondQuestion);
   assert.equal(doc.querySelector('.assessments-page').hidden,true);
   assert.equal(doc.querySelector('.harmony-page').hidden,true);
-  w.history.back();await wait(()=>current(f)==='울림');
+  w.history.back();await wait(()=>current(f)==='사람');
   assert.equal(f.tabs()[1].getAttribute('aria-selected'),'true');
   assert.match(doc.querySelector('.answer-board .feed-question b').textContent,/지난 밸런스/);
   w.history.forward();await wait(()=>current(f)==='오늘');
@@ -150,7 +150,7 @@ test('assessment and empty recommendation links cross between their destinations
   await go(f,'검사');
   await wait(()=>f.w.document.querySelector('.assessment-find'));
   f.w.document.querySelector('.assessment-find').click();
-  await wait(()=>current(f)==='울림'&&f.w.document.querySelector('.assessment-empty-start'));
+  await wait(()=>current(f)==='사람'&&f.w.document.querySelector('.assessment-empty-start'));
   assert.equal(f.tabs()[0].getAttribute('aria-selected'),'true');
   f.w.document.querySelector('.assessment-empty-start').click();
   await wait(()=>current(f)==='검사'&&f.w.document.querySelector('.assessments-page')?.hidden===false);

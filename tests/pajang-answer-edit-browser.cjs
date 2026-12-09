@@ -154,7 +154,7 @@ async function assertFits(page,dialog,width) {
       await page.goto(address+query);
       await page.getByRole('navigation',{name:'파장 메뉴'}).waitFor();
       if(!query.includes('fixture=join')){
-        await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'울림',exact:true}).click();
+        await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'사람',exact:true}).click();
         await page.getByRole('tab',{name:'질문 답변',exact:true}).click();
         await page.locator('#answers .answercard').nth(1).waitFor();
       }
@@ -163,7 +163,7 @@ async function assertFits(page,dialog,width) {
     const listDialog=()=>page.getByRole('dialog',{name:'내가 남긴 답변',exact:true});
     const currentNavigation=()=>page.getByRole('navigation',{name:'파장 메뉴'});
     const openList=async()=>{
-      await currentNavigation().getByRole('link',{name:'내파장',exact:true}).click();
+      await currentNavigation().getByRole('link',{name:'내 정보',exact:true}).click();
       await page.getByRole('button',{name:'내가 남긴 답변',exact:true}).click();
       await listDialog().locator('article').nth(1).waitFor();
     };
@@ -241,7 +241,7 @@ async function assertFits(page,dialog,width) {
     assert.equal(new URL(page.url()).searchParams.get('tab'),'profile','closing the list consumes only its overlay');
 
     checkpoint='own-feed';
-    await currentNavigation().getByRole('link',{name:'울림',exact:true}).click();
+    await currentNavigation().getByRole('link',{name:'사람',exact:true}).click();
     await own.getByRole('button',{name:'답변 수정',exact:true}).click();
     dialog=editDialog();await dialog.waitFor();
     assert.equal(await dialog.locator('.questionbox').textContent(),sample.publicQuestion);
@@ -284,7 +284,7 @@ async function assertFits(page,dialog,width) {
     const write=today.getByRole('textbox',{name:'주관식',exact:true});
     const save=today.getByRole('button',{name:'수정 저장하기',exact:true});
     const close=today.getByRole('button',{name:'닫기',exact:true});
-    for(const [label,button] of [['오늘',heroButton],['울림',cardButton]]){
+    for(const [label,button] of [['오늘',heroButton],['사람',cardButton]]){
       await currentNavigation().getByRole('link',{name:label,exact:true}).click();
       await button.click();
       await today.waitFor();
@@ -305,7 +305,7 @@ async function assertFits(page,dialog,width) {
     await write.fill(revisedCurrent);
     await save.click();
     await today.waitFor({state:'hidden'});
-    await currentNavigation().getByRole('link',{name:'울림',exact:true}).click();
+    await currentNavigation().getByRole('link',{name:'사람',exact:true}).click();
     await page.locator('#answers .answercard .quote').filter({hasText:revisedCurrent}).waitFor();
     await cardButton.click();
     assert.equal(await write.inputValue(),revisedCurrent);

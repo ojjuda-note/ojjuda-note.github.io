@@ -53,18 +53,18 @@ async function unchanged(f,options){
 for(const mode of ['pointer','touch'])test(`${mode} drags visit all five destinations in both directions with one history entry and no wrapping`,async t=>{
   const f=await fixture(t,{pointerEvents:mode==='pointer'});
   await unchanged(f,{mode,dx:100});
-  for(const label of ['검사','울림','주파수','내파장']){
+  for(const label of ['사람','대화','검사','내 정보']){
     const before=pageIndex(f),previous=current(f);
     gesture(f,{mode,onMove:()=>assert.equal(current(f),previous,'movement alone does not navigate')});
     await arrived(f,label);
     assert.equal(pageIndex(f),before+1,'one completed gesture creates one page visit');
   }
   await unchanged(f,{mode,dx:-100});
-  for(const label of ['주파수','울림','검사','오늘']){
+  for(const label of ['검사','대화','사람','오늘']){
     const before=pageIndex(f);gesture(f,{mode,dx:100});await arrived(f,label);
     assert.equal(pageIndex(f),before+1);
   }
-  f.w.history.back();await arrived(f,'검사');
+  f.w.history.back();await arrived(f,'사람');
   f.w.history.forward();await arrived(f,'오늘');
 });
 
@@ -80,13 +80,13 @@ test('short, vertical, cancelled and secondary gestures preserve the page and le
   await unchanged(f,{extra:{isPrimary:false}});
   await unchanged(f,{extra:{ctrlKey:true}});
   await unchanged(f,{extra:{pointerType:'touch'}}); // Native touch is handled once by touch events.
-  gesture(f,{dx:-64});await arrived(f,'검사');
+  gesture(f,{dx:-64});await arrived(f,'사람');
   const before=pageIndex(f);
   pointer(f,main(f),'pointerdown',200,100);
   pointer(f,main(f),'pointermove',100,100);
   f.w.dispatchEvent(new f.w.Event('blur'));
   pointer(f,main(f),'pointerup',100,100);
-  await tick();assert.equal(current(f),'검사');assert.equal(pageIndex(f),before);
+  await tick();assert.equal(current(f),'사람');assert.equal(pageIndex(f),before);
   cleanMotion(layout(f),main(f));
 });
 
@@ -110,7 +110,7 @@ for(const mode of ['pointer','touch'])test(`${mode} movement follows the gesture
   assert.equal(host.dataset.swipePhase,'outgoing');
   assert.match(surface.style.transition,/transform/);
   assert.equal(current(f),'오늘','the outgoing page finishes its transition before navigation');
-  await wait(()=>current(f)==='검사');
+  await wait(()=>current(f)==='사람');
   await wait(()=>host.dataset.swipePhase==='incoming');
   assert.equal(surface.dataset.swipeMotion,'incoming');
   dispatch(f,surface,prefix+(mode==='touch'?'end':'up'),120,100);
@@ -123,9 +123,9 @@ test('external navigation and unmount cancel a pending transition without delaye
   const f=await fixture(t,{pointerEvents:true});
   const index=pageIndex(f);
   gesture(f);assert.equal(layout(f).dataset.swipePhase,'outgoing');
-  await go(f,'내파장');
+  await go(f,'내 정보');
   await new Promise(resolve=>setTimeout(resolve,400));
-  assert.equal(current(f),'내파장');assert.equal(pageIndex(f),index+1,'only the explicit destination is added');
+  assert.equal(current(f),'내 정보');assert.equal(pageIndex(f),index+1,'only the explicit destination is added');
   cleanMotion(layout(f),main(f));
   await go(f,'오늘');
   const host=layout(f),surface=main(f),href=f.w.location.href,before=pageIndex(f);
@@ -142,7 +142,7 @@ test('reduced motion is read for each gesture and keeps navigation usable withou
   f.w.matchMedia=query=>{queries.push(query);return {matches:reduce};};
   const before=pageIndex(f);
   gesture(f,{mode:'touch',onMove:()=>assert.equal(main(f).style.transform,'')});
-  await arrived(f,'검사');
+  await arrived(f,'사람');
   assert.equal(pageIndex(f),before+1);cleanMotion(layout(f),main(f));
   assert.ok(queries.includes('(prefers-reduced-motion: reduce)'));
   reduce=false;
@@ -151,7 +151,7 @@ test('reduced motion is read for each gesture and keeps navigation usable withou
   f.w.dispatchEvent(new f.w.Event('blur'));
   cleanMotion(layout(f),main(f));
   pointer(f,main(f),'pointerup',100,100);
-  await tick();assert.equal(pageIndex(f),before+1);assert.equal(current(f),'검사');
+  await tick();assert.equal(pageIndex(f),before+1);assert.equal(current(f),'사람');
 });
 
 test('editing and sliders stay protected while touch drags on choices and buttons preserve taps and suppress generated clicks',async t=>{
@@ -176,7 +176,7 @@ test('editing and sliders stay protected while touch drags on choices and button
   gesture(f,{target:nav});
   const click=new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1});
   nav.dispatchEvent(click);
-  await arrived(f,'검사');
+  await arrived(f,'사람');
   assert.equal(click.defaultPrevented,true,'the post-drag click must not jump back to the link below it');
   assert.equal(pageIndex(f),before+1);
   // A new intentional pointer press clears suppression and keeps links usable.
@@ -194,7 +194,7 @@ test('editing and sliders stay protected while touch drags on choices and button
     gesture(f,{target,mode:'touch',dx:-64});
     const generated=new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1});
     target.dispatchEvent(generated);
-    await arrived(f,'검사');
+    await arrived(f,'사람');
     assert.equal(pageIndex(f),index+1);assert.equal(generated.defaultPrevented,true);
     assert.equal(buttonClicks,0,'dragging a generic button does not activate it');
     assert.equal(choice.querySelector('input').checked,false,'dragging a choice does not select it');
@@ -223,12 +223,12 @@ test('the question sheet holds the screen, and the answer board keeps the destin
   await unchanged(f,{target:f.w.document.querySelector('.answer-option'),mode:'touch'});
   f.w.history.back();
   await wait(()=>!f.w.document.querySelector('dialog[open]'));
-  assert.equal(current(f),'울림');
+  assert.equal(current(f),'사람');
   // The board is a page, not an inner track: a horizontal gesture still turns
   // the destination instead of being swallowed by the cards.
   await wait(()=>f.w.document.querySelector('.answer-board .answercard'));
   gesture(f,{target:f.w.document.querySelector('.answer-board .answercard'),mode:'touch'});
-  await arrived(f,'주파수');
+  await arrived(f,'대화');
   assert.equal(pageIndex(f),1,'the board adds no page of its own');
 });
 
@@ -238,7 +238,7 @@ test('assessment category swipes consume card gestures while the footer still sw
   await wait(()=>doc.querySelector('.assessment-category-browser .assessment-card button'));
   const browser=doc.querySelector('.assessment-category-browser');
   assert.equal(browser.getAttribute('data-main-swipe'),'off');
-  const selected=()=>browser.querySelector('.assessment-categories [aria-pressed="true"]')?.textContent;
+  const selected=()=>doc.querySelector('.assessment-categories [aria-pressed="true"]')?.textContent;
   const action=browser.querySelector('.assessment-card button'),before=pageIndex(f),href=f.w.location.href;
   assert.equal(selected(),'성격');
   gesture(f,{target:action,mode:'touch',onMove:()=>{
@@ -252,7 +252,7 @@ test('assessment category swipes consume card gestures while the footer still sw
   assert.deepEqual([...browser.querySelectorAll('.assessment-card h3')].map(node=>node.textContent),['사랑 주고받기','용서와 화해']);
   assert.equal(current(f),'검사');assert.equal(pageIndex(f),before);assert.equal(f.w.location.href,href);
   assert.equal(doc.querySelector('.assessment-introduction'),null);
-  gesture(f,{target:doc.querySelector('.station-nav'),mode:'touch'});await arrived(f,'울림');
+  gesture(f,{target:doc.querySelector('.station-nav'),mode:'touch'});await arrived(f,'내 정보');
   assert.equal(pageIndex(f),before+1);
   gesture(f,{target:doc.querySelector('.station-nav'),mode:'touch',dx:100});await arrived(f,'검사');
   assert.equal(selected(),'관계','the selected category survives leaving and returning to the main page');
@@ -267,10 +267,10 @@ test('open dialogs, radar and chat prevent main-menu swipes',async t=>{
   f.w.history.back();await wait(()=>!f.w.document.querySelector('dialog[open]'));
   const retained=f.w.document.createElement('dialog');retained.setAttribute('aria-modal','true');
   f.w.document.body.append(retained);
-  gesture(f);await arrived(f,'주파수');
+  gesture(f);await arrived(f,'대화');
   retained.showModal();await unchanged(f);await unchanged(f,{mode:'touch'});
   retained.close();assert.equal(retained.getAttribute('aria-modal'),'true');
-  gesture(f,{mode:'touch',dx:100});await arrived(f,'울림');
+  gesture(f,{mode:'touch',dx:100});await arrived(f,'사람');
   retained.remove();
 
   const radar=await fixture(t,{pointerEvents:true,url:'https://match.test/features/pajang/station.html?tab=radar'});
@@ -315,7 +315,7 @@ test('an open questionnaire holds the page against swipes and keeps its answers 
   // A questionnaire in progress is not a page to swipe away from mid-answer.
   await unchanged(f);await unchanged(f,{mode:'touch'});
   assert.equal(current(f),'검사');
-  await go(f,'울림');
+  await go(f,'사람');
   await go(f,'오늘');
   assert.equal(doc.querySelector('#today-answer-body'),draft);assert.equal(draft.value,'저장 전 초안');
   await go(f,'검사');

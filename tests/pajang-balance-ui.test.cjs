@@ -111,7 +111,7 @@ async function fixture(t,{day='2026-11-30',remaining=2,feed,error}={}){
   const cards=()=>[...w.document.querySelectorAll('#answers .choicecard:not(.mycard)')];
   const mineCards=()=>[...w.document.querySelectorAll('#answers .mycard')];
   const openFeed=async()=>{
-    [...w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='울림').click();
+    [...w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='사람').click();
     await wait(()=>w.document.getElementById('harmony-tab-answers'));
     w.document.getElementById('harmony-tab-answers').click();
     await wait(()=>w.document.querySelector('#harmony-panel-answers')?.hidden===false);
@@ -189,6 +189,7 @@ test('skipping clears the choice and lets the member vote again',async t=>{
   await wait(()=>f.voteCalls().length===2);
   assert.equal(f.voteCalls()[1].args.p_skip,true);
   assert.equal(f.voteCalls()[1].args.p_choice,null);
+  await wait(()=>f.w.document.querySelector('.balance-actions .textbtn'));
   assert.match(f.w.document.querySelector('.balance-actions .textbtn').textContent,/다시 고르기/);
 });
 
@@ -206,18 +207,11 @@ test('the feed lists the same question choices, the one-line heart and the signa
   assert.equal(f.w.document.querySelectorAll('.balance-sides.chips button')[1].disabled,true,
     'same/other needs my own choice first');
   first.querySelector('.sendlink').click();
-  await wait(()=>f.w.document.querySelector('dialog[open] #editor'));
-  assert.match(f.w.document.querySelector('dialog[open]').textContent,/모두의 선택/,'the signal keeps their choice in view');
-  const note=f.w.document.querySelector('dialog[open] #editor');
-  const setNote=Object.getOwnPropertyDescriptor(f.w.HTMLTextAreaElement.prototype,'value').set;
-  setNote.call(note,'같이 걷고 싶어요');
-  note.dispatchEvent(new f.w.Event('input',{bubbles:true}));
-  await wait(()=>!f.w.document.querySelector('dialog[open] form button').disabled);
-  f.w.document.querySelector('dialog[open] form').requestSubmit();
   await wait(()=>f.signalCalls().length===1);
+  assert.equal(f.w.document.querySelector('dialog[open] #editor'),null,'the choice card sends without a second submit');
   assert.equal(f.signalCalls()[0].args.p_peer,'pajang-a');
   assert.equal(f.signalCalls()[0].args.p_day,'2026-11-30');
-  assert.equal(f.signalCalls()[0].args.p_note,'같이 걷고 싶어요','a one-line note rides with the signal');
+  assert.equal(f.signalCalls()[0].args.p_note,'','a direct signal uses an empty optional note');
   await wait(()=>f.w.document.querySelector('.toast'));
   assert.match(f.w.document.querySelector('.toast').textContent,/남은 신호 1개/);
 });

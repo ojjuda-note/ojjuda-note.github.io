@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from "react";
 import {pollWhileVisible} from "../lib/visible-poll";
+import {choiceVisual} from "../lib/visual-media";
 import {badges,type Station,type Slot} from "../lib/station";
 import {maskedTextLength} from "../../../../shared/content/text-length.mjs";
 import {CharacterPortrait} from "./profile-character";
@@ -158,7 +159,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
   const opened=station.question?.q?.join(" ").trim()??"";
   const prompt=isBalance?question?.prompt:opened||"오늘의 질문";
 
-  return <section className="letter-hero balance-hero" aria-label={"오늘의 "+label}>
+  return <section className="letter-hero balance-hero pj-visual-today" aria-label={"오늘의 "+label}>
     <div className="letter-copy">
       <div className="pajang-question-card">
       <div className="letter-date">
@@ -177,12 +178,16 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
         !question?<div className="balance-skeleton" aria-hidden="true"><i/><i/><i/></div>:
         <>
           {!voted&&!skipped||editing?<>
-            <div className="balance-choices" role="group" aria-label="선택지">
-              {choices.map((choice,index)=><button key={choice} type="button" className="balance-choice"
+            <div className="balance-choices pj-visual-choices" role="group" aria-label="선택지">
+              {choices.map((choice,index)=><button key={choice} type="button" className="balance-choice pj-visual-choice"
                 disabled={pending} aria-pressed={voted&&mine===index} onClick={()=>void record(index)}>
-                <em>{letter(index)}</em><span>{choice}</span>
+                <img className="pj-visual-choice-image" src={choiceVisual(choice,question.category)} alt="" aria-hidden="true"
+                  width={768} height={1024} loading={index<2?"eager":"lazy"} decoding="async"/>
+                <span className="pj-visual-choice-mark" aria-hidden="true">{voted&&mine===index?<I n="check" s={16}/>:null}</span>
+                <span className="pj-visual-choice-caption"><em>{letter(index)}</em><span>{choice}</span></span>
               </button>)}
             </div>
+            <p className="pj-visual-choice-help">사진을 누르면 바로 저장돼요.</p>
             <div className="balance-skiprow">
               <button type="button" className="textbtn" disabled={pending} onClick={()=>void record(null,true)}>건너뛰기</button>
               {editing&&<button type="button" className="textbtn" disabled={pending} onClick={()=>setEditing(false)}>취소</button>}
@@ -191,7 +196,9 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
             <div className="balance-results">
               {choices.map((choice,index)=>{
                 const value=percent(index);
-                return <div key={choice} className={"balance-row"+(mine===index?" mine":"")}>
+                return <div key={choice} className={"balance-row pj-visual-result"+(mine===index?" mine":"")}>
+                  <img className="pj-visual-choice-image" src={choiceVisual(choice,question.category)} alt="" aria-hidden="true"
+                    width={768} height={1024} loading={index<2?"eager":"lazy"} decoding="async"/>
                   <div className="balance-label">
                     <span><em>{letter(index)}</em>{choice}{mine===index&&<b className="balance-mine">내 선택</b>}</span>
                     <b>{value}%</b>
@@ -288,11 +295,13 @@ function QuestionBody({station,onAnswer,busy,onShowSide}:{
   }
   return <>
     <div className="pajang-answer-split">
-      {samples.length?<fieldset className="pajang-choices" disabled={pending||busy}>
+      {samples.length?<fieldset className="pajang-choices pj-visual-samples" disabled={pending||busy}>
         <legend>객관식</legend>
-        {samples.map(sample=><label className="pajang-option" key={sample}>
+        {samples.map((sample,index)=><label className="pajang-option pj-visual-option" key={sample}>
+          <img className="pj-visual-choice-image" src={choiceVisual(sample,station.question?.q?.join(" "))} alt="" aria-hidden="true"
+            width={768} height={1024} loading={index<2?"eager":"lazy"} decoding="async"/>
           <input type="radio" name="today-sample" checked={picked===sample}
-            onChange={()=>editDraft(sample,sample)}/>{sample}</label>)}
+            onChange={()=>editDraft(sample,sample)}/><span className="pj-visual-option-text">{sample}</span></label>)}
       </fieldset>:null}
       <div className="pajang-written">
         <label className="formlabel" htmlFor="today-answer-body">{samples.length?"주관식":"내 이야기"}</label>
@@ -427,6 +436,7 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
           disabled={value!=="all"&&!myVote} title={value!=="all"&&!myVote?"먼저 오늘의 선택을 남겨 주세요":undefined}
           onClick={()=>onSide(value)}>{label}</button>)}
     </div>
+    {!!items.length&&<p className="pj-signal-hint">신호를 누르면 1개를 사용해 바로 보내요.</p>}
     {error?<p className="notice" role="alert">{error}<button onClick={()=>reload.current()}>다시 시도</button></p>:null}
     {pending&&!items.length&&!mineVisible?<div className="cardgrid" aria-busy="true">
       {[0,1,2].map(index=><div className="answer-skeleton" key={index} aria-hidden="true"><i/><i/><i/><i/></div>)}
