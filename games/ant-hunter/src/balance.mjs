@@ -10,6 +10,16 @@
 
 export const ARENA = Object.freeze({ width: 390, height: 780 });
 
+/*
+ * Global attack rhythm. Every tool and helper multiplies its cooldown by
+ * `intervalScale`, and every hit scales its damage by `damageScale`, so the
+ * attack cadence is twice as loose while damage per second and the whole
+ * growth curve stay where they were tuned. (2026-12-09: 화면에서 공격이 너무
+ * 잦아 보인다는 요청으로 간격을 2배로 늦추고 한 방 피해를 2배로 맞춤)
+ * The cooldown floors in src/world.mjs use the same factor.
+ */
+export const ATTACK = Object.freeze({ intervalScale: 2, damageScale: 2 });
+
 /* --------------------------------------------------------------- upgrades -- */
 
 /*
@@ -532,10 +542,13 @@ export function combatStats(profile) {
 /* Attack values for one weapon tier at the given upgrade levels. */
 export function attackOf(tier, { powerLev = 0, speedLev = 0, rangeLev = 0, huntLevel = 1, cdFactor = 1 } = {}) {
   const w = weaponAt(tier);
-  const damage = w.damage * (1 + TRACKS.power.step * powerLev);
-  const cd = (w.cd / (1 + TRACKS.speed.step * speedLev) / huntSpeedFactor(huntLevel)) * cdFactor;
+  const damage = w.damage * ATTACK.damageScale * (1 + TRACKS.power.step * powerLev);
+  const cd = (w.cd * ATTACK.intervalScale / (1 + TRACKS.speed.step * speedLev) / huntSpeedFactor(huntLevel)) * cdFactor;
   const radius = w.radius * (1 + TRACKS.range.step * rangeLev);
-  return { ...w, damage, cd, radius };
+  const attack = { ...w, damage, cd, radius };
+  /* 화염의 지속 피해도 같은 배율로 키워 태우는 피해가 반으로 줄지 않게 한다. */
+  if (w.burn) attack.burn = w.burn * ATTACK.damageScale;
+  return attack;
 }
 
 export function dpsOf(attack, targets = 1) {

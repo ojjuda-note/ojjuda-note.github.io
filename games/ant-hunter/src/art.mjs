@@ -12,7 +12,7 @@
 import { SEASONS, OBSTACLES, WEAPONS, seasonById } from './balance.mjs';
 
 const BASE = '/games/ant-hunter/art';
-const VER = '20261209-ant4seasons1';
+const VER = '20261209-antatk2x1';
 const url = name => `${BASE}/${name}.png?v=${VER}`;
 
 const OBSTACLE_FILES = { rock: 'o-rock', leaf: 'o-leaf', crate: 'o-crate', crumb: 'o-crumb', hole: 'o-hole', counter: 'o-counter', slab: 'o-slab' };

@@ -8,7 +8,7 @@
  * into floor cracks, rats shove crates and bolt into holes.
  */
 import {
-  SPECIES, QUEEN, OBSTACLES, STAGES, QUEEN_UNLOCK, SEASONS, HELPER, TRACKS,
+  SPECIES, QUEEN, OBSTACLES, STAGES, QUEEN_UNLOCK, SEASONS, HELPER, TRACKS, ATTACK,
   attackOf, stageIndexFor, concurrentTarget, pickSpecies, queenHp, runSeconds, clamp,
   combatStats, seasonById, obstacleById,
 } from './balance.mjs';
@@ -927,7 +927,7 @@ export function update(world, dt, input = {}) {
   if (world.aim && input.active !== false) {
     world.player.next -= dt;
     if (world.player.next <= 0) {
-      world.player.next = Math.max(0.06, world.player.attack.cd);
+      world.player.next = Math.max(0.06 * ATTACK.intervalScale, world.player.attack.cd);
       fireAttack(world, world.player, world.aim);
     }
   }
@@ -971,7 +971,7 @@ export function update(world, dt, input = {}) {
       helper.aim = bestAim(world, helper.attack.radius, avoid);
     }
     if (helper.aim && helper.next <= 0) {
-      helper.next = Math.max(0.1, helper.attack.cd);
+      helper.next = Math.max(0.1 * ATTACK.intervalScale, helper.attack.cd);
       fireAttack(world, helper, helper.aim);
     }
   }

@@ -543,9 +543,12 @@ function spawnAnim(ev) {
   });
   onAttack(fx, { ...ev, radius: atk.radius });
   if (ev.mode === 'beam') {
+    /* 공격 간격이 2배로 늘어난 만큼 광선·불꽃도 조금 더 오래 남겨
+       틱 사이가 끊겨 보이지 않게 한다(간격의 80%, 0.13~0.34초). */
+    const life = Math.max(0.13, Math.min(0.34, atk.cd * 0.8));
     fx.beams.push({
       kind: tierDef.beam, x: ev.x, y: ev.y, dir: ev.dir, len: atk.radius, width: (tierDef.halfWidth || 12) * 1.4,
-      arc: tierDef.arc || 1, radius: atk.radius, life: 0.13, maxLife: 0.13,
+      arc: tierDef.arc || 1, radius: atk.radius, life, maxLife: life,
     });
   }
   if (ev.mode === 'pulse') onPulse(fx, { x: ev.x, y: ev.y, radius: atk.radius });
@@ -1001,7 +1004,7 @@ function renderUpgradeSheet(p) {
     });
     for (let i = p.helpers.length; i < 2; i += 1) {
       html.push(upRow({
-        thumb: `/games/ant-hunter/art/helper${i + 1}.png?v=20261209-ant4seasons1`,
+        thumb: `/games/ant-hunter/art/helper${i + 1}.png?v=20261209-antatk2x1`,
         title: `${i + 1}번 조수 고용`,
         value: '미고용',
         note: i === 0 ? '내 공격 속도의 절반으로 시작해요' : '두 번째 조수는 조금 더 빨라요',
