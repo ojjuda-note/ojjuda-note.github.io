@@ -1,5 +1,5 @@
 export type MatchScoreStatus="ready"|"provisional"|"unknown";
-export type MatchScore={combinedScore?:number|null;scoreStatus?:MatchScoreStatus};
+export type MatchScore={combinedScore?:number|null;scoreStatus?:MatchScoreStatus;directionalScores?:{mine:number|null;peer:number|null}};
 export type StarterQuestion={id:string;text:string;options:{id:string;text:string}[]};
 export type MatchStarterState={person:string;version:number;questions:StarterQuestion[];answers:Record<string,string>;revision:number;shared:boolean;sharedUntil:string|null};
 

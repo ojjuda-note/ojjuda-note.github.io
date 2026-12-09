@@ -61,9 +61,10 @@ test('full station preserves assessment routing through profile and guards doubl
   assert.doesNotMatch(f.cards()[0].textContent,/성향검사\s*\d+개\s*비교/);
   assert.equal(f.cards()[0].querySelector('.match-badge'),null,'test similarity is not rendered as a relationship percentage');
   f.cards()[0].querySelector('.person').click();
-  await wait(()=>w.document.querySelector('dialog[open] .assessment-peer-comparison'));
+  await wait(()=>w.document.querySelector('dialog[open] .assessment-peer-test'));
   const profile=w.document.querySelector('dialog[open]');
-  assert.match(profile.textContent,/외향성 · 나 30 \/ 상대 32/);
+  assert.match(profile.textContent,/외향성32 \/ 50점/);
+  assert.equal(profile.querySelector('.assessment-peer-comparison'),null);
   const start=[...profile.querySelectorAll('button')].find(button=>button.textContent.trim()==='신호 보내기');
   assert.ok(start);start.click();
   await wait(()=>w.document.querySelector('dialog[open] #editor'));
