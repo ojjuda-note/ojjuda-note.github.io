@@ -222,6 +222,15 @@ body.pj3 {
 .pj3 .profile-inline-photos .exchange-photos li img {width:100%; height:100%; object-fit:cover}
 .pj3 .profile-inline-photos .exchange-photos .photo-picker {justify-content:center; min-height:46px; margin:0; border:1px dashed var(--pj-line2); border-radius:14px; background:var(--pj-card); color:var(--pj-accent-ink)}
 .pj3 .profile-inline-photos .photo-empty {display:grid; place-items:center; min-height:130px; border-radius:18px; background:var(--pj-warm); border:1px solid var(--pj-line)}
+.pj3 .profile-inline-photos .exchange-photos.own-photos ul.photo-slot-grid {grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0}
+.pj3 .profile-inline-photos .exchange-photos.own-photos .photo-slot-grid>li {aspect-ratio:1; border:1px solid var(--pj-line); border-radius:13px; background:var(--pj-warm)}
+.pj3 .profile-inline-photos .exchange-photos.own-photos .photo-slot-grid>li.photo-slot-uploader {background:var(--pj-card)}
+.pj3 .photo-slot-add {position:absolute; inset:0; display:grid; place-items:center; margin:0; color:var(--pj-accent-ink); font:300 34px/1 var(--sans); cursor:pointer}
+.pj3 .photo-slot-add>input {position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer}
+.pj3 .photo-slot-add:has(:disabled) {opacity:.45; cursor:default}
+.pj3 .photo-slot-add>input:disabled {cursor:default}
+.pj3 .photo-slot-add:focus-within {outline:3px solid var(--pj-accent); outline-offset:-4px; border-radius:12px}
+.pj3 .profile-inline-photos .photo-sharing-note {margin:0; color:var(--pj-sub); font-size:13px; line-height:1.6; word-break:keep-all}
 .pj3 .profile-inline-editor {padding-top:12px}
 .pj3 .station-account .ojjuda-settings {gap:24px}
 .pj3 .station-account .profileform {padding:18px; border:1px solid var(--pj-line); border-radius:20px; background:var(--pj-card)}

@@ -896,7 +896,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     if(tab!=="harmony"){navigate("harmony");return;}
     selectHarmony("people");
   }
-  const modalTitle=modal?({answer:answerTitle,historyAnswer:"답변 수정",pastQuestions:"지난 질문",pastAnswer:"지난 질문에 답변하기",pastBalance:"지난 선택 질문",questionPicker:"질문 고르기",cardBackground:"배경 바꾸기",suggestion:"이 질문 어때요?",signal:"신호 보내기",buySignals:"추가 신호 구매",result:"신호 상태",setup:"회원 프로필 만들기",channels:"채널 선택",help:"파장 이용 안내",block:"프로필 차단",report:"신고하기",delete:"파장 기록 삭제",person:"상대 프로필",answers:"내가 남긴 답변",logout:"로그아웃",withdraw:"오쭈다 회원탈퇴"}[modal.kind]):"";
+  const modalTitle=modal?({answer:answerTitle,historyAnswer:"답변 수정",pastQuestions:"지난 질문",pastAnswer:"지난 질문에 답변하기",pastBalance:"지난 선택 질문",questionPicker:"질문 고르기",cardBackground:"배경 꾸미기",suggestion:"이 질문 어때요?",signal:"신호 보내기",buySignals:"추가 신호 구매",result:"신호 상태",setup:"회원 프로필 만들기",channels:"채널 선택",help:"파장 이용 안내",block:"프로필 차단",report:"신고하기",delete:"파장 기록 삭제",person:"상대 프로필",answers:"내가 남긴 답변",logout:"로그아웃",withdraw:"오쭈다 회원탈퇴"}[modal.kind]):"";
   return <AnswerLikesProvider key={s.authenticated?me?.id:"guest"} owner={me?.id??""}><div className="station-layout" ref={swipeHost}>
     <StationNavigation tab={tab} onGo={go} pending={signalCount}/>
     <main className="wrap station-content" id="station-content">
@@ -1025,12 +1025,11 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       {me?<div className="ojjuda-settings">
         <section className="profile-inline profile-inline-photos" aria-labelledby="profile-photos-title">
           <h2 id="profile-photos-title">내 사진</h2>
-          <p className="profile-photo-note">사진 교환에 쓸 사진이에요. 아래 설정의 ‘배경 바꾸기’에서 고른 사진은 다른 파장 회원에게도 보여요.</p>
           <MyExchangePhotos/>
         </section>
         <section className="profile-inline profile-inline-editor" aria-labelledby="profile-edit-title">
           <h2 id="profile-edit-title">내 프로필 수정</h2>
-          <ExchangeProfileEditor key={me.id} profileId={me.id} onSaved={saved=>{
+          <ExchangeProfileEditor key={me.id} profileId={me.id} onBackground={()=>open({kind:"cardBackground",cardOwner:me.id})} onSaved={saved=>{
             const current=liveRef.current;if(current.me?.id!==saved.person)return;
             const next={...current,me:{...current.me,name:saved.name,region:saved.region,interest:saved.interest,
               gender:saved.showGender?(saved.gender??saved.avatarCollection):null,avatarId:saved.showGender?saved.avatar.id:hiddenCharacterId}};
@@ -1038,7 +1037,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
             setToast("프로필을 저장했어요.");void refresh();
           }}/>
         </section>
-        <AccountSettings profileId={me.id} onOpen={kind=>open({kind,...(kind==="cardBackground"?{cardOwner:me.id}:{})})}/>
+        <AccountSettings profileId={me.id} onOpen={kind=>open({kind})}/>
       </div>:
       <div className="ojjuda-settings"><Blank icon="user" title="파장에 참여해 주세요" body="오쭈다 회원 정보로 시작할 수 있어요." button="참여하기" onClick={()=>void enterMember()}/></div>}</section>}
     </main>{toast&&<div role="status" className="toast">{toast}</div>}

@@ -203,7 +203,7 @@ export function ChatScenery({self,peer}:{self?:number;peer?:number}){
     {isDisplayId(self)&&<div className="pj-chat-self"><Figure id={self} form="full"/></div>}
   </div>;
 }
-export function ProfileCharacter({avatar,collection,showGender,onChange,disabled,owned,coins,onPurchase}:{owned:number[];coins:number|null;onPurchase:(avatar:ProfileAvatar,request:string)=>Promise<void>;avatar:ProfileAvatar;collection:AvatarCollection|null;showGender:boolean;onChange:(avatar:ProfileAvatar)=>void;disabled:boolean}){
+export function ProfileCharacter({avatar,collection,showGender,onChange,disabled,owned,coins,onPurchase,onBackground}:{owned:number[];coins:number|null;onPurchase:(avatar:ProfileAvatar,request:string)=>Promise<void>;avatar:ProfileAvatar;collection:AvatarCollection|null;showGender:boolean;onChange:(avatar:ProfileAvatar)=>void;disabled:boolean;onBackground?:()=>void}){
   const [panel,setPanel]=useState<"character"|null>(null);
   const [group,setGroup]=useState("전체"),[query,setQuery]=useState(""),[page,setPage]=useState(0);
   const id=useId(),charButton=useRef<HTMLButtonElement>(null);
@@ -256,6 +256,7 @@ export function ProfileCharacter({avatar,collection,showGender,onChange,disabled
       </div></ZoomableFigure>
       <div className="pj-avatar-actions">
         <button ref={charButton} type="button" disabled={disabled||!collection} aria-expanded={panel==="character"} aria-controls={id+"-character"} aria-describedby={collection?undefined:id+"-collection-note"} onClick={openCharacter}>캐릭터 선택</button>
+        {onBackground&&<button type="button" disabled={disabled} aria-haspopup="dialog" onClick={()=>{setPanel(null);setView(null);setPending(null);onBackground();}}>배경 꾸미기</button>}
       </div>
     </div>
     {!collection&&<small id={id+"-collection-note"}>가입 성별을 확인해야 캐릭터를 선택할 수 있어요.</small>}

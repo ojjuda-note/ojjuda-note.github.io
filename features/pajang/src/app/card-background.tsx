@@ -168,15 +168,13 @@ export function CardBackgroundEditor({person,onBusyChange,onSaved,onUpload}:{
     if(saved&&isCurrent())callbacks.current.onSaved();
   }
   return <section className="pj-card-background-editor" aria-labelledby="pj-background-title" aria-busy={loading||busy}>
-    <h2 id="pj-background-title">배경 바꾸기</h2>
-    <p className="pj-background-description">사람 목록에 보이는 내 카드 배경을 바꿔 보세요.</p>
+    <h2 id="pj-background-title">배경 꾸미기</h2>
     <div className="pj-background-preview" aria-label="내 카드 미리보기">
       <PersonCover key={person.id+":"+previewRetry} photo={selectedPhoto} interest={person.interest} onStatusChange={setPreviewStatus}/>
       <span className="pj-background-preview-label">미리보기</span>
       {badges(person.interest).name&&<span className="pj-background-interest">{badges(person.interest).name}</span>}
       <div className="pj-background-identity"><CharacterPortrait id={person.avatarId} gender={person.gender}/><span><strong>{person.name}</strong><small>{introDetails(person)}</small></span></div>
     </div>
-    <p className="pj-background-crop-note">사진은 카드에 맞춰 가운데 부분이 보여요.</p>
     {selectedPhoto&&previewStatus!=="ready"&&<p className="pj-background-preview-status" role="status">{previewStatus==="loading"?"미리보기를 불러오는 중…":<>사진을 불러오지 못했어요. <button type="button" className="textbtn" disabled={busy} onClick={()=>{setPreviewStatus("loading");setPreviewRetry(value=>value+1);}}>다시 보기</button></>}</p>}
     {loadError?<p className="pj-background-error" role="alert">{loadError}{!locked&&<button type="button" className="textbtn" onClick={()=>setRevision(value=>value+1)}>다시 시도</button>}</p>:
       loading?<p className="pj-background-loading" role="status">내 사진을 불러오는 중…</p>:<>
@@ -189,7 +187,7 @@ export function CardBackgroundEditor({person,onBusyChange,onSaved,onUpload}:{
             <span>기본 배경으로</span>{selected===null&&<I n="check" s={18}/>}</button>
         </fieldset>
         <div className="pj-background-apply">
-          <p className="pj-background-disclosure"><I n="info" s={17}/><span>선택한 사진은 사람 목록에서 다른 파장 회원에게 보여요.</span></p>
+          {selectedPhoto&&<p className="pj-background-disclosure"><I n="info" s={17}/><span>이 사진은 다른 회원에게 보여요.</span></p>}
           {saveError&&<p className="pj-background-error" role="alert">{saveError}</p>}
           <button type="button" className="primary wide" disabled={!canSave} onClick={()=>void save()}>{busy?"적용하는 중…":selectedPhoto?"이 사진 적용":"기본 배경 적용"}</button>
         </div>
