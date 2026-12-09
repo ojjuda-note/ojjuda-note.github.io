@@ -143,7 +143,7 @@ jobs:
       - name: Check answer likes and past question navigation
         run: node tests/pajang-answer-interactions-browser.cjs
       - name: Check the current question deck and date navigation
-        run: node --test tests/pajang-today-pager-ui.test.cjs tests/pajang-mixed-day-ui.test.cjs tests/pajang-two-windows-ui.test.cjs tests/pajang-today-answer-save-ui.test.cjs tests/pajang-past-balance-save-ui.test.cjs tests/pajang-today-boxes-theme.test.cjs tests/pajang-pastel-palette.test.cjs
+        run: node --test tests/pajang-today-pager-ui.test.cjs tests/pajang-mixed-day-ui.test.cjs tests/pajang-two-windows-ui.test.cjs tests/pajang-today-copy.test.cjs tests/pajang-today-answer-save-ui.test.cjs tests/pajang-past-balance-save-ui.test.cjs tests/pajang-today-boxes-theme.test.cjs tests/pajang-pastel-palette.test.cjs
       - run: node tests/pajang-discovery-browser.cjs
       - run: node tests/park-entry-browser.cjs
       - if: always()
