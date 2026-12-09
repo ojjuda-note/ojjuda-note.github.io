@@ -14,7 +14,11 @@ on:
       - 'games/festival-schedule/validate.mjs'
       - 'ops/date-guide-audit.json'
       - 'ops/restaurant-region-audit*.json'
-      - 'ops/festival*audit*.json'
+      - 'tests/restaurant-planner-catalog.test.cjs'
+      - 'tests/festival-core.test.mjs'
+      - 'scripts/build-certified-restaurant-catalog.cjs'
+      - 'games/certified-restaurants/app.js'
+      - 'games/festival-schedule/core.js'
       - 'tests/date-guide/**'
       - 'tests/doori/date-*.cjs'
       - 'tests/package*.json'
@@ -50,8 +54,15 @@ jobs:
         run: npm ci --prefix tests --ignore-scripts --no-audit --no-fund
       - name: Validate checked-in guides and cross-catalog exclusions
         run: |
-          node features/date-guide/validate.mjs
+          if ! node features/date-guide/validate.mjs; then
+            # Print a freshly generated replacement if the catalog inputs are valid.
+            # The checked-in version still fails this run until the PR is corrected.
+            node features/date-guide/validate.mjs --write-exclusions
+            cat features/date-guide/exclusions.json
+            exit 1
+          fi
           node games/festival-schedule/validate.mjs
+          node --test tests/festival-core.test.mjs tests/restaurant-planner-catalog.test.cjs
       - name: Check date filters, refresh, course changes and travel modes
         env:
           DOORI_TEST_NODE_MODULES: ${{ github.workspace }}/tests/node_modules
