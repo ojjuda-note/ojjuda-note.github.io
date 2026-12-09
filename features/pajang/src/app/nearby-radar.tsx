@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { introDetails, profileGender, themeFor, type NearbyAnswer, type NearbyPerson, type Station } from "../lib/station";
+import { currentStationQuestion, introDetails, profileGender, type NearbyAnswer, type NearbyPerson, type Station } from "../lib/station";
 import { compassDirections, directionName, radarPosition, rangeNames, type RadarBand, type RadarCell } from "../lib/radar";
 import {radarBands as bands, radarMarkers} from "../lib/radar-markers";
 import {CharacterPortrait,hiddenCharacterId} from "./profile-character";
@@ -71,8 +71,9 @@ export default function NearbyRadar({station,sample,autoLocation,onLocationChang
   const heading=compass.heading ?? 0;
   const visible=grouped.flatMap(group=>group.slice(current*3,current*3+3));
   const person=visible.find(p=>p.id===selected)||visible[0];
+  const currentQuestion=currentStationQuestion(station);
   const answers=person?.answers??(person?.body?[{day:station.day,slot:station.slot,
-    question:(station.question??themeFor(station.day,station.slot)).q.join(" "),body:person.body,at:person.at??0}]:[]);
+    question:currentQuestion?.q.join(" ")??"",body:person.body,at:person.at??0}]:[]);
   const markers=radarMarkers(visible,heading);
   const enabled=sample||station.locationEnabled!==false;
   const locatedNow=sample||Boolean(station.radarOn);
@@ -139,8 +140,8 @@ export default function NearbyRadar({station,sample,autoLocation,onLocationChang
       <div className="radar-details" aria-live="polite">
         {person?<><div className="radar-kicker"><I n="signal" s={16}/>{rangeNames[person.range]} · {bearingLabel(person)}</div><div className="radar-identity"><CharacterPortrait id={person.avatarId} gender={person.gender} large/><div><h2>{person.name}</h2><p>{introDetails(person)}</p></div></div>
           <div className="radar-answer-list" aria-label="이 회원의 최근 답변">{answers.map(answer=><article className="radar-answer" key={answer.day+"/"+answer.slot}>
-            <div className="radar-answer-meta"><time dateTime={answer.day}>{answer.day.replaceAll("-", ".")} · {answer.slot==="am"?"오전":"오후"}</time>{answer.day===station.day&&answer.slot===station.slot&&<span>현재 질문</span>}</div>
-            <h3 className="radar-answer-question">{answer.question}</h3><p className="radar-quote">{answer.body}</p>
+            <div className="radar-answer-meta"><time dateTime={answer.day}>{answer.day.replaceAll("-", ".")} · {answer.slot==="am"?"오전":"오후"}</time>{currentQuestion&&answer.day===station.day&&answer.slot===station.slot&&<span>현재 질문</span>}</div>
+            {answer.question&&<h3 className="radar-answer-question">{answer.question}</h3>}<p className="radar-quote">{answer.body}</p>
           </article>)}</div><button className="primary radar-primary" onClick={()=>onProfile(person.id,person.answers?.[0])}>공개 정보 보기<I n="arrow" s={17}/></button>
           {visible.length>1&&<div className="radar-alternates"><h3>주변 사람</h3><div>{visible.map(p=><button className={p.id===person.id?"sel":""} key={p.id} aria-pressed={p.id===person.id} onClick={()=>setSelected(p.id)}>{p.name}</button>)}</div></div>}</>:
           <div className="radar-empty"><span className="modalicon"><I n="pin" s={23}/></span><h2>{!enabled?"위치를 숨겼어요":locatedNow?"표시할 회원이 없어요":"현재 위치를 확인해 주세요"}</h2>{enabled&&locatedNow&&<p>오늘 위치가 확인된 회원만 표시해요.</p>}

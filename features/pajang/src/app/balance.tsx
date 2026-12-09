@@ -1,7 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {pollWhileVisible} from "../lib/visible-poll";
 import {questionVisual} from "../lib/visual-media";
-import {badges,type Station,type Slot} from "../lib/station";
+import {badges,currentStationQuestion,type Station,type Slot} from "../lib/station";
 import {maskedTextLength} from "../../../../shared/content/text-length.mjs";
 import {CharacterPortrait} from "./profile-character";
 import GenderSwitch,{type Gender} from "./gender-switch";
@@ -17,8 +17,8 @@ export type BalancePerson = {
 export type BalanceChoice = {choice?:number|null; skipped?:boolean; reason?:string; at?:string};
 export type BalanceQuestion = {index:number; kind:string; category:string; prompt:string; choices:string[]};
 export type BalanceDay = {
-  day:string; slot:Slot; questionIndex:number; today:string;
-  question?:BalanceQuestion;
+  day:string; slot:Slot; questionIndex:number|null; today:string;
+  question?:BalanceQuestion|null;
   mine:BalanceChoice;
   total:number; skipped:number;
   choices:{index:number; count:number}[];
@@ -78,14 +78,17 @@ export function BalanceHero(props:HeroProps){
   const {station}=props;
   // A draft belongs to one member and one question. A new window must never
   // inherit the previous question's text, even when both are open questions.
-  const identity=[station.me?.id??"",station.day,station.slot,station.question?.kind??"balance",station.question?.id??""].join("/");
+  const question=currentStationQuestion(station);
+  const identity=JSON.stringify([station.me?.id??"",station.day,station.slot,question?.kind??"",
+    question?.id??null,question?.balanceIndex??null,question?.q??null]);
   return <BalanceHeroWindow key={identity} {...props}/>;
 }
 
 function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,onSuggestion,onNearby,onShowSide,onVoted,onSetup,onAnswer}:HeroProps){
   const today=station.day;
   const slot=station.slot;
-  const isBalance=station.question?.kind!=="question";
+  const currentQuestion=currentStationQuestion(station);
+  const isBalance=Boolean(currentQuestion&&currentQuestion.kind!=="question");
   const [data,setData]=useState<BalanceDay|null>(null);
   const [pending,setPending]=useState(false);
   const [error,setError]=useState("");
@@ -122,7 +125,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
   },[active,isBalance,today,slot,owner,attempt]);
 
   async function record(choice:number|null,skip=false,line?:string){
-    if(saving.current||maskedTextLength(line??"")>heartLimit) return;
+    if(!alive.current||!isBalance||!question||saving.current||maskedTextLength(line??"")>heartLimit) return;
     saving.current=true;mutation.current++;
     setPending(true);setError("");
     try{
@@ -141,9 +144,17 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
     }
   }
 
-  const bundled=data?byIndex.get(data.questionIndex):undefined;
-  const question:BalanceQuestion|undefined=data?.question??(bundled?{
+  const currentData=currentQuestion&&data?.day===today&&(!data.slot||data.slot===slot)
+    &&(currentQuestion.balanceIndex===undefined||currentQuestion.balanceIndex===data.questionIndex)?data:null;
+  // Old servers may omit the expanded question, but only their explicit index
+  // can select bundled wording. An explicit null means no question is assigned.
+  const bundled=currentData&&currentData.question!==null&&Number.isSafeInteger(currentData.questionIndex)
+    ?byIndex.get(currentData.questionIndex as number):undefined;
+  const candidate=currentData?.question??(currentData?.question===undefined&&bundled?{
     index:bundled.index,kind:bundled.kind,category:bundled.category,prompt:bundled.prompt,choices:bundled.choices}:undefined);
+  const question:BalanceQuestion|undefined=candidate&&typeof candidate.prompt==="string"&&candidate.prompt.trim()
+    &&Array.isArray(candidate.choices)&&candidate.choices.length>1
+    &&candidate.choices.every(choice=>typeof choice==="string"&&choice.trim())?candidate:undefined;
   const choices=question?.choices??[];
   // The bundled interpretation belongs to its original wording and choice
   // order. An administrator's revised question must not inherit that reading.
@@ -156,8 +167,8 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
   const counts=new Map((data?.choices??[]).map(row=>[row.index,row.count]));
   const percent=(index:number)=>total?Math.round((counts.get(index)??0)/total*100):0;
   const label=isBalance?(question?.kind??"가치관"):"질문";
-  const opened=station.question?.q?.join(" ").trim()??"";
-  const prompt=isBalance?question?.prompt:opened||"오늘의 질문";
+  const opened=currentQuestion?.q.join(" ").trim()??"";
+  const prompt=isBalance?question?.prompt:opened;
   const scene=prompt?questionVisual(prompt):undefined;
 
   return <section className="letter-hero balance-hero pj-visual-today" aria-label={"오늘의 "+label}>
@@ -176,9 +187,10 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
       {!station.me?<div className="balance-join">
         <p>오늘의 {label}는 파장에 참여하면 바로 열려요. 하루에 두 번, 가치관·심리와 기존 질문이 하나씩 열리고, 같은 선택을 한 사람과 신호를 나눠 보세요.</p>
         <button type="button" className="primary wide" onClick={onSetup}>파장에 참여하기<I n="arrow" s={17}/></button>
-      </div>:!isBalance?<QuestionBody station={station} onAnswer={onAnswer} busy={pending}
+      </div>:!currentQuestion?<p className="notice" role="status">새 질문을 준비하고 있어요.</p>:!isBalance?<QuestionBody station={station} onAnswer={onAnswer} busy={pending}
         onShowSide={()=>onShowSide("all")}/>:error&&!data?<p className="notice" role="alert">{error}<button type="button" onClick={()=>setAttempt(value=>value+1)}>다시 시도</button></p>:
-        !question?<div className="balance-skeleton" aria-hidden="true"><i/><i/><i/></div>:
+        !question?(data?<p className="notice" role="status">새 질문을 준비하고 있어요.</p>
+          :<div className="balance-skeleton" aria-hidden="true"><i/><i/><i/></div>):
         <>
           {!voted&&!skipped||editing?<>
             <p className="pj-visual-choice-help">답을 누르면 바로 저장돼요.</p>
@@ -301,7 +313,7 @@ function QuestionBody({station,onAnswer,busy,onShowSide}:{
     setWriting(true);setPicked("");setValue(draft.body);setError("");
   }
   async function save(body:string){
-    if(saving.current||busy) return;
+    if(!alive.current||!currentStationQuestion(station)||saving.current||busy) return;
     if(!body.trim()||maskedTextLength(body)>limit) return;
     saving.current=true;
     setPending(true);setError("");

@@ -75,7 +75,15 @@ export type DiscoveryAnswer = {
 export type NearbyPerson = Person & {answers?:NearbyAnswer[]};
 export type Signal = {src:string;dst:string;day:string;note:string;at:number};
 export type Message = {id:string;src:string;dst:string;body:string;at:number};
-export type Station = {day:string;slot:Slot;question?:{id:number;kind?:"balance"|"question";q:string[];answers:string[];balanceIndex?:number;label?:string;category?:string};nextAt:string;me:Person|null;people:Person[];nearbyPeople?:NearbyPerson[];signals:Signal[];messages:Message[];authenticated:boolean; remaining:number; freeRemaining?:number; paidRemaining?:number; purchasingEnabled?:boolean; radarOn?:boolean; radarDirectionOn?:boolean; locationEnabled?:boolean; locationVersion?:number; locationNotice?:string};
+export type StationQuestion = {id:number;kind?:"balance"|"question";q:string[];answers:string[];balanceIndex?:number;label?:string;category?:string};
+export type Station = {day:string;slot:Slot;question?:StationQuestion|null;nextAt:string;me:Person|null;people:Person[];nearbyPeople?:NearbyPerson[];signals:Signal[];messages:Message[];authenticated:boolean; remaining:number; freeRemaining?:number; paidRemaining?:number; purchasingEnabled?:boolean; radarOn?:boolean; radarDirectionOn?:boolean; locationEnabled?:boolean; locationVersion?:number; locationNotice?:string};
+// Only a server-issued question may open a current answer window. Missing or
+// exhausted windows must never acquire one of the local demonstration themes.
+export function currentStationQuestion(station:Pick<Station,"question">):StationQuestion|null {
+  const question=station.question;
+  return question&&Number.isSafeInteger(question.id)&&question.id>=0&&Array.isArray(question.q)
+    &&question.q.every(line=>typeof line==="string")&&question.q.some(line=>line.trim())?question:null;
+}
 export const badges = (key:string) => interests.find(x=>x.key===key)||{key:"",name:"",bg:"#eae5ee"};
 export function introDetails(person:Pick<Person,"region"|"interest">) {
   return [person.region,badges(person.interest).name].filter(Boolean).join(" · ");

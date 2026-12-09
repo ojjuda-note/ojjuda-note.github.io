@@ -2,11 +2,11 @@
 // 골랐을 때 "모두의 답변"에 어떻게 보이는지만 미리 보여 준다.
 // 이 화면은 아무것도 저장·전송하지 않고 위치도 묻지 않는다. 답변은 로그인한
 // 회원만 실제로 올릴 수 있으므로, 마지막 안내는 푸터의 회원가입·로그인 링크로 잇는다.
-import { themeFor } from './questions.mjs?v=20261120-question-copy1';
-
 const CHOICE_LIMIT = 3;
 const POINTS = ['slate', 'sage', 'clay', 'amber'];
 const LOAD_LIMIT = 4000;
+const REFRESH_INTERVAL = 60000;
+let activeLanding;
 
 function seoulClock(now = new Date()) {
   try {
@@ -27,51 +27,59 @@ function seoulClock(now = new Date()) {
 
 function readQuestion(value) {
   if (!value || typeof value !== 'object') return null;
-  const prompt = (Array.isArray(value.q) ? value.q.join(' ') : String(value.q ?? '')).trim();
+  const prompt = (Array.isArray(value.q) ? value.q.filter(line => typeof line === 'string').join(' ')
+    : typeof value.q === 'string' ? value.q : '').trim();
   if (!prompt) return null;
   const answers = [...new Set((Array.isArray(value.answers) ? value.answers : [])
-    .filter(answer => typeof answer === 'string' && answer.trim()))].map(answer => answer.trim());
+    .filter(answer => typeof answer === 'string').map(answer => answer.trim()).filter(Boolean))];
   return { prompt, answers };
 }
 
-// The published question is read with the public key only. A missing endpoint,
-// an offline device or a slow network all fall back to the clearly labelled
-// example instead of showing nothing or waiting on the gate.
-async function loadPublishedQuestions() {
+// An unavailable publication stays unavailable. Never replace it with a local
+// rotating example that a visitor may already have seen as a real question.
+async function loadPublishedQuestions(signal) {
+  let timer, cancel;
   try {
-    const db = await window.OjjudaGetClient?.();
-    const query = db.rpc('pajang_public_question');
     const { data, error } = await Promise.race([
-      query,
-      new Promise(resolve => setTimeout(() => resolve({ error: 'timeout' }), LOAD_LIMIT))
+      (async () => {
+        const db = await window.OjjudaGetClient?.();
+        if (signal.aborted) return { error: 'cancelled' };
+        const query = db.rpc('pajang_public_question');
+        return typeof query.abortSignal === 'function' ? query.abortSignal(signal) : query;
+      })(),
+      new Promise(resolve => {
+        cancel = () => resolve({ error: 'cancelled' });
+        timer = window.setTimeout(() => resolve({ error: 'timeout' }), LOAD_LIMIT);
+        signal.addEventListener('abort', cancel, { once: true });
+        if (signal.aborted) cancel();
+      })
     ]);
     if (error || !data || typeof data !== 'object' || Array.isArray(data)) return null;
-    const am = readQuestion(data.am);
-    const pm = readQuestion(data.pm);
-    if (!am && !pm) return null;
-    return { slot: data.slot === 'am' || data.slot === 'pm' ? data.slot : '', am, pm };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data.day) || !['am', 'pm'].includes(data.slot)) return null;
+    return { day: data.day, slot: data.slot, am: readQuestion(data.am), pm: readQuestion(data.pm) };
   } catch {
     return null;
+  } finally {
+    window.clearTimeout(timer);
+    signal.removeEventListener('abort', cancel);
   }
 }
 
-function questionRows(published, clock) {
-  if (published) {
-    const currentSlot = published.slot || clock.slot;
-    const rows = [];
-    if (published[currentSlot]) {
-      rows.push({ label: '지금 질문', prompt: published[currentSlot].prompt, answers: published[currentSlot].answers });
-    }
-    if (currentSlot === 'pm' && published.am) {
-      rows.push({ label: '오늘 오전 질문', prompt: published.am.prompt, answers: published.am.answers });
-    }
-    if (rows.length) return { rows, example: false };
+function questionRows(published) {
+  const rows = [];
+  if (published[published.slot]) {
+    rows.push({ label: '지금 질문', ...published[published.slot] });
   }
-  const theme = themeFor(clock.day, clock.slot);
-  return {
-    rows: [{ label: '맛보기 질문', prompt: theme.q.join(' '), answers: [...theme.answers] }],
-    example: true
-  };
+  if (published.slot === 'pm' && published.am) {
+    rows.push({ label: '오늘 오전 질문', ...published.am });
+  }
+  return rows;
+}
+
+const windowKey = clock => `${clock.day}/${clock.slot}`;
+function nextWindowAt(clock) {
+  return Date.parse(`${clock.day}T${clock.slot === 'am' ? '12' : '00'}:00:00+09:00`)
+    + (clock.slot === 'pm' ? 86400000 : 0);
 }
 
 function scrollOptions() {
@@ -82,7 +90,6 @@ function scrollOptions() {
 export async function startPublicLanding() {
   const invitation = document.querySelector('#gate > .pajang-invitation');
   if (!invitation || invitation.dataset.pajangLanding === 'on' || invitation.dataset.pajangNotice === 'on') return false;
-  invitation.dataset.pajangLanding = 'on';
 
   const start = invitation.querySelector('[data-pajang-taste="now"]');
   const list = invitation.querySelector('[data-pajang-question-list]');
@@ -97,12 +104,55 @@ export async function startPublicLanding() {
   const preview = invitation.querySelector('[data-pajang-preview]');
   const previewQuote = invitation.querySelector('[data-pajang-preview-quote]');
   const previewQuestion = invitation.querySelector('[data-pajang-preview-question]');
-  if (!list || !questions || !panel) return false;
+  if (!list || !questions || !panel || !choices) return false;
+  activeLanding?.dispose();
+  invitation.dataset.pajangLanding = 'on';
 
   let rows = [];
   let opened = -1;
+  let renderedWindow = '', fingerprint = '';
+  let revision = 0, pending, timer, away = false, closed = false;
+  const gate = invitation.parentElement;
+  const live = () => !closed && invitation.isConnected && invitation.parentElement === gate
+    && !gate.hidden && invitation.dataset.pajangNotice !== 'on';
+  if (note) { note.setAttribute('role', 'status'); note.setAttribute('aria-live', 'polite'); }
+
+  function resetContent() {
+    rows = []; opened = -1; renderedWindow = ''; fingerprint = '';
+    list.replaceChildren(); choices.replaceChildren(); panel.hidden = true;
+    if (questionText) questionText.textContent = '';
+    if (preview) preview.hidden = true;
+    if (previewQuote) previewQuote.textContent = '';
+    if (previewQuestion) previewQuestion.textContent = '';
+  }
+
+  function startState(label, busy = false) {
+    questions.setAttribute('aria-busy', String(busy));
+    if (!start) return;
+    start.disabled = busy;
+    start.toggleAttribute('aria-busy', busy);
+    if (busy) start.setAttribute('aria-busy', 'true');
+    const copy = start.querySelector('span');
+    if (copy) copy.textContent = label;
+  }
+
+  function showStatus(kind) {
+    resetContent(); questions.hidden = false;
+    if (title) title.textContent = '오늘의 질문';
+    if (note) note.textContent = kind === 'loading' ? '오늘의 질문을 불러오고 있어요.'
+      : kind === 'error' ? '질문을 불러오지 못했어요. 다시 불러와 주세요.'
+      : '새 질문을 준비하고 있어요. 잠시 후 다시 확인해 주세요.';
+    startState(kind === 'loading' ? '질문을 불러오는 중' : kind === 'error' ? '다시 불러오기' : '질문 다시 확인', kind === 'loading');
+  }
+
+  function currentWindow() {
+    if (renderedWindow && renderedWindow === windowKey(seoulClock())) return true;
+    void refresh();
+    return false;
+  }
 
   function openTaste(index) {
+    if (!currentWindow()) return false;
     const row = rows[index];
     if (!row) return false;
     opened = index;
@@ -144,21 +194,22 @@ export async function startPublicLanding() {
   }
 
   function showPreview(answer) {
-    if (!preview) return;
+    if (!preview || !currentWindow() || !rows[opened]?.answers.includes(answer)) return;
     preview.hidden = false;
     if (previewQuote) previewQuote.textContent = `“${answer}”`;
     if (previewQuestion) previewQuestion.textContent = `Q. ${rows[opened]?.prompt ?? ''}`;
   }
 
-  invitation.addEventListener('click', event => {
+  function click(event) {
     const target = event.target.closest('button');
-    if (!target) return;
+    if (!target || !invitation.contains(target)) return;
     if (target.dataset.pajangQuestion !== undefined) {
       openTaste(Number(target.dataset.pajangQuestion));
       return;
     }
     if (target.dataset.pajangTaste === 'now') {
-      if (!openTaste(opened >= 0 ? opened : 0)) questions.scrollIntoView(scrollOptions());
+      if (!rows.length) void refresh();
+      else if (!openTaste(opened >= 0 ? opened : 0)) questions.scrollIntoView(scrollOptions());
       return;
     }
     if (target.hasAttribute('data-pajang-taste-close')) {
@@ -176,50 +227,126 @@ export async function startPublicLanding() {
       // The footer link is the site's own account route, including any invitation code.
       invitation.querySelector('.pajang-invitation-footer .ojjuda-guest-account-signup')?.click();
     }
-  });
-
-  if (start) {
-    start.disabled = true;
-    start.setAttribute('aria-busy', 'true');
-  }
-  const clock = seoulClock();
-  const built = questionRows(await loadPublishedQuestions(), clock);
-  rows = built.rows;
-
-  if (built.example) {
-    if (title) title.textContent = '질문 예시';
-    if (note) note.textContent = '회원은 오늘의 질문에 바로 답해요';
   }
 
-  list.replaceChildren(...rows.map((row, index) => {
-    const item = document.createElement('li');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'pajang-entry-question';
-    button.dataset.pajangQuestion = String(index);
-    button.dataset.point = POINTS[index % POINTS.length];
-    const body = document.createElement('span');
-    body.className = 'pajang-entry-question-body';
-    const label = document.createElement('span');
-    label.className = 'pajang-entry-question-label';
-    label.textContent = row.label;
-    const prompt = document.createElement('b');
-    prompt.textContent = row.prompt;
-    const meta = document.createElement('em');
-    meta.textContent = row.answers.length ? `예시 답변 ${row.answers.length}개` : '';
-    if (!meta.textContent) meta.hidden = true;
-    body.append(label, prompt, meta);
-    const arrow = document.createElement('i');
-    arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = '→';
-    button.append(body, arrow);
-    item.append(button);
-    return item;
-  }));
-  questions.hidden = false;
-  if (start) {
-    start.disabled = false;
-    start.removeAttribute('aria-busy');
+  function renderPublished(published) {
+    const nextFingerprint = JSON.stringify(published);
+    if (!questionRows(published).length) { showStatus('empty'); return; }
+    if (fingerprint !== nextFingerprint) {
+      resetContent();
+      rows = questionRows(published);
+      renderedWindow = windowKey(published); fingerprint = nextFingerprint;
+      list.replaceChildren(...rows.map((row, index) => {
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'pajang-entry-question';
+        button.dataset.pajangQuestion = String(index);
+        button.dataset.point = POINTS[index % POINTS.length];
+        const body = document.createElement('span');
+        body.className = 'pajang-entry-question-body';
+        const label = document.createElement('span');
+        label.className = 'pajang-entry-question-label';
+        label.textContent = row.label;
+        const prompt = document.createElement('b');
+        prompt.textContent = row.prompt;
+        const meta = document.createElement('em');
+        meta.textContent = row.answers.length ? `예시 답변 ${row.answers.length}개` : '';
+        if (!meta.textContent) meta.hidden = true;
+        body.append(label, prompt, meta);
+        const arrow = document.createElement('i');
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '→';
+        button.append(body, arrow);
+        item.append(button);
+        return item;
+      }));
+    }
+    questions.hidden = false;
+    if (title) title.textContent = '오늘의 질문';
+    if (note) note.textContent = published[published.slot]
+      ? '파장에 올라온 질문 그대로예요'
+      : '지금 질문을 준비하고 있어요. 오늘 오전 질문을 먼저 볼 수 있어요.';
+    startState(published[published.slot] ? '오늘의 질문 맛보기' : '오늘 오전 질문 보기');
   }
+
+  function schedule() {
+    window.clearTimeout(timer);
+    if (!live() || away || document.hidden) return;
+    const delay = Math.max(50, Math.min(REFRESH_INTERVAL, nextWindowAt(seoulClock()) - Date.now() + 50));
+    timer = window.setTimeout(() => { timer = undefined; void refresh(); }, delay);
+  }
+
+  function refresh() {
+    if (!live()) { dispose(); return Promise.resolve(false); }
+    if (away || document.hidden) return Promise.resolve(false);
+    const clock = seoulClock(), key = windowKey(clock);
+    if (pending?.key === key) return pending.promise;
+    window.clearTimeout(timer);
+    pending?.controller.abort();
+    const current = ++revision;
+    const request = { key, controller: new AbortController(), promise: undefined };
+    pending = request;
+    // Remove an old window immediately, before the network can return. Same-window
+    // background reads preserve an open taste and its selected sample answer.
+    if (renderedWindow !== key) showStatus('loading');
+    schedule();
+    request.promise = (async () => {
+      try {
+        const published = await loadPublishedQuestions(request.controller.signal);
+        if (!live() || current !== revision) return false;
+        if (windowKey(seoulClock()) !== key) return refresh();
+        if (!published || windowKey(published) !== key) showStatus('error');
+        else renderPublished(published);
+        return true;
+      } finally {
+        request.controller.abort();
+        if (pending === request) { pending = undefined; schedule(); }
+      }
+    })();
+    return request.promise;
+  }
+
+  function suspend() {
+    ++revision; pending?.controller.abort(); pending = undefined;
+    window.clearTimeout(timer); timer = undefined;
+    showStatus('loading');
+  }
+  function visibility() {
+    if (document.hidden) suspend();
+    else void refresh();
+  }
+  function pagehide(event) {
+    if (!event.persisted) { dispose(); return; }
+    away = true; suspend();
+  }
+  function pageshow(event) {
+    if (!away && !event.persisted) return;
+    away = false; void refresh();
+  }
+  function online() { void refresh(); }
+  function dispose() {
+    if (closed) return;
+    closed = true; ++revision; pending?.controller.abort(); pending = undefined;
+    window.clearTimeout(timer); observer.disconnect();
+    invitation.removeEventListener('click', click);
+    document.removeEventListener('visibilitychange', visibility);
+    window.removeEventListener('pagehide', pagehide);
+    window.removeEventListener('pageshow', pageshow);
+    window.removeEventListener('online', online);
+    delete invitation.dataset.pajangLanding;
+    if (activeLanding?.node === invitation) activeLanding = undefined;
+  }
+  const observer = new MutationObserver(() => { if (!live()) dispose(); });
+  observer.observe(gate, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+  observer.observe(invitation, { attributes: true, attributeFilter: ['data-pajang-notice'] });
+  activeLanding = { node: invitation, dispose };
+  invitation.addEventListener('click', click);
+  document.addEventListener('visibilitychange', visibility);
+  window.addEventListener('pagehide', pagehide);
+  window.addEventListener('pageshow', pageshow);
+  window.addEventListener('online', online);
+  showStatus('loading');
+  await refresh();
   return true;
 }
