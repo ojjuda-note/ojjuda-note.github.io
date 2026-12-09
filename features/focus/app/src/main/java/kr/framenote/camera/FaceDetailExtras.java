@@ -127,9 +127,13 @@ final class FaceDetailExtras {
         return hi-lo;
     }
 
-    /** Median chroma of this small observed region, including on dark and warm-lit faces. */
-    private static final class Swatch {
+    /** Reference color sampled from this face under its current lighting. */
+    static final class Swatch {
         final int redGreen,greenBlue,luma;
+        Swatch(int cheek){
+            int r=cheek>>>16&255,g=cheek>>>8&255,b=cheek&255;
+            redGreen=r-g;greenBlue=g-b;luma=(54*r+183*g+19*b)>>8;
+        }
         Swatch(Bitmap image,DetailedRetouch.Brush b){
             int[] rg=new int[9],gb=new int[9],light=new int[9];
             boolean cheek=b.control==TONE;
@@ -199,6 +203,12 @@ final class FaceDetailExtras {
     private static int outside(int center,int first,int last) {
         // A line stands out on two similar neighbours. Irregular texture is allowed to keep its tonal edit.
         return Math.max(Math.min(first,last)-center,center-Math.max(first,last))-Math.abs(first-last);
+    }
+
+    static int skinColor(int pixel,Swatch cheek,float tone,float warmth,float weight){
+        if(tone!=0)pixel=adjust(pixel,TONE,tone*weight,cheek);
+        if(warmth!=0)pixel=adjust(pixel,WARMTH,warmth*weight,cheek);
+        return pixel;
     }
 
     private static int adjust(int c,int control,float strength,Swatch s){

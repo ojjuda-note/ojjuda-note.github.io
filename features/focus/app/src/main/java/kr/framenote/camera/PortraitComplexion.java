@@ -42,6 +42,11 @@ final class PortraitComplexion {
 
     static boolean apply(Bitmap image, RectF bounds, PointF leftCheek, PointF rightCheek,
                          float downX,float downY,float amount){
+        return apply(image,bounds,leftCheek,rightCheek,downX,downY,amount,0,0);
+    }
+
+    static boolean apply(Bitmap image, RectF bounds, PointF leftCheek, PointF rightCheek,
+                         float downX,float downY,float amount,float tone,float warmth){
         if(amount<=0 || Math.min(bounds.width(),bounds.height())<22)return false;
         Rect box=new Rect();bounds.roundOut(box);
         if(!box.intersect(0,0,image.getWidth(),image.getHeight()))return false;
@@ -63,6 +68,9 @@ final class PortraitComplexion {
         int right=rightCheek==null&&!boxOnly?0:cheek(guide,w,h,box,rightCheek==null?cx+offset*downY+cheekY*downX:rightCheek.x,
                 rightCheek==null?cy-offset*downX+cheekY*downY:rightCheek.y);
         if(left==0 && right==0)return false;
+        boolean useSkinColor=tone!=0||warmth!=0;
+        FaceDetailExtras.Swatch leftSample=useSkinColor&&left!=0?new FaceDetailExtras.Swatch(left):null;
+        FaceDetailExtras.Swatch rightSample=useSkinColor&&right!=0?new FaceDetailExtras.Swatch(right):null;
         float cheekLight=left==0?Portrait.luminance(right):right==0?Portrait.luminance(left):
                 .5f*(Portrait.luminance(left)+Portrait.luminance(right));
         float fill=24f*(1-.80f*smooth(116,201,cheekLight));
@@ -95,7 +103,8 @@ final class PortraitComplexion {
                 int p=row[x],lum=Portrait.luminance(p);
                 if(x>=near&&x+near<row.length && Math.min(Portrait.luminance(row[x-near]),
                         Portrait.luminance(row[x+near]))-lum>32)continue;
-                float weight=amount*mask*Math.max(match(p,left,lum),match(p,right,lum));
+                float leftMatch=match(p,left,lum),rightMatch=match(p,right,lum);
+                float weight=amount*mask*Math.max(leftMatch,rightMatch);
                 if(weight<=.002f)continue;
                 float gx=Math.max(0,Math.min(w-1,(x+.5f)*w/row.length-.5f));
                 int x0=(int)gx,x1=Math.min(w-1,x0+1);float tx=gx-x0;
@@ -120,6 +129,10 @@ final class PortraitComplexion {
                     float chromaCorrection = (nearby - mean) - (value - lum);
                     int channel=Math.round(value+weight*(blend*chromaCorrection+lift*Math.min(1,(255-value)/35f)));
                     adjusted|=Math.max(0,Math.min(255,channel))<<shift;
+                }
+                if(useSkinColor){
+                    FaceDetailExtras.Swatch nearest=leftMatch>=rightMatch?leftSample:rightSample;
+                    adjusted=FaceDetailExtras.skinColor(adjusted,nearest,tone,warmth,weight);
                 }
                 changed|=p!=adjusted;output[x]=adjusted;
             }

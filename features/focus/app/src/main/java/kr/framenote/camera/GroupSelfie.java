@@ -86,9 +86,43 @@ final class GroupSelfie implements AutoCloseable {
         model=Vision.load(assets,"group_faces.onnx",retained);
     }
     List<Face> detect(Bitmap frame)throws OrtException{
-        float scale=Math.min(W/(float)frame.getWidth(),H/(float)frame.getHeight());
-        float w=frame.getWidth()*scale,h=frame.getHeight()*scale,left=(W-w)*.5f,top=(H-h)*.5f;
-        canvas.drawColor(0xff7f7f7f);canvas.drawBitmap(frame,null,new RectF(left,top,left+w,top+h),paint);
+        return detectRegion(frame,null,.76f);
+    }
+
+    List<Face> detectPhoto(Bitmap photo)throws OrtException{
+        int width=photo.getWidth(),height=photo.getHeight();
+        if(Math.max(width,height)<=W || Math.min(width,height)<H)return detect(photo);
+        List<Face> candidates=detectRegion(photo,null,.50f);
+        List<Face> confirmed=new ArrayList<>();
+        Face small=null;
+        for(Face face:candidates){
+            if(face.score>=.76f)confirmed.add(face);
+            else if(small==null && face.bounds.width()<.16f && face.bounds.height()<.20f)small=face;
+        }
+        if(!confirmed.isEmpty() || small==null)return confirmed;
+
+        // A second, closer look is only for stills with a plausible small face.
+        // A weak detection alone must never trigger skin treatment.
+        StudioEffects.check();
+        int cropWidth=Math.round(width*(2f/3)),cropHeight=Math.round(height*(2f/3));
+        int left=Math.max(0,Math.min(width-cropWidth,Math.round(small.bounds.centerX()*width-cropWidth*.5f)));
+        int top=Math.max(0,Math.min(height-cropHeight,Math.round(small.bounds.centerY()*height-cropHeight*.5f)));
+        Rect region=new Rect(left,top,left+cropWidth,top+cropHeight);
+        List<Face> refined=detectRegion(photo,region,.90f);
+        for(Face face:refined){
+            RectF b=face.bounds;
+            b.set((left+b.left*cropWidth)/width,(top+b.top*cropHeight)/height,
+                    (left+b.right*cropWidth)/width,(top+b.bottom*cropHeight)/height);
+        }
+        return refined;
+    }
+
+    private List<Face> detectRegion(Bitmap frame,Rect region,float minScore)throws OrtException{
+        int width=region==null?frame.getWidth():region.width();
+        int height=region==null?frame.getHeight():region.height();
+        float scale=Math.min(W/(float)width,H/(float)height);
+        float w=width*scale,h=height*scale,left=(W-w)*.5f,top=(H-h)*.5f;
+        canvas.drawColor(0xff7f7f7f);canvas.drawBitmap(frame,region,new RectF(left,top,left+w,top+h),paint);
         bitmap.getPixels(pixels,0,W,0,0,W,H);input.clear();
         for(int shift=16;shift>=0;shift-=8){
             for(int start=0;start<pixels.length;start+=inputRows.length){
@@ -104,7 +138,7 @@ final class GroupSelfie implements AutoCloseable {
             FloatBuffer boxes=((OnnxTensor)result.get("boxes").get()).getFloatBuffer();
             List<Face> candidates=new ArrayList<>();
             for(int i=0;i<scores.remaining()/2;i++){
-                float score=scores.get(2*i+1);if(score<.76f)continue;
+                float score=scores.get(2*i+1);if(score<minScore)continue;
                 RectF b=new RectF((W*boxes.get(4*i)-left)/w,(H*boxes.get(4*i+1)-top)/h,
                     (W*boxes.get(4*i+2)-left)/w,(H*boxes.get(4*i+3)-top)/h);
                 if(!b.intersect(0,0,1,1)||b.width()<.027f||b.height()<.029f)continue;
