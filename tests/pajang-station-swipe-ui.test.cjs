@@ -233,37 +233,44 @@ test('the question sheet holds the screen, and the answer board keeps the destin
   assert.equal(pageIndex(f),1,'the board adds no page of its own');
 });
 
-test('assessment category swipes consume card gestures while the footer still switches the main destination',async t=>{
+for(const mode of ['touch','pointer'])test(`${mode} assessment list drags open chat or profile while category buttons retain their normal actions`,async t=>{
   const f=await fixture(t,{pointerEvents:true}),doc=f.w.document;
   await go(f,'검사');
   await wait(()=>doc.querySelector('.assessment-category-browser .assessment-card button'));
   const browser=doc.querySelector('.assessment-category-browser');
-  assert.equal(browser.getAttribute('data-main-swipe'),'off');
   const selected=()=>doc.querySelector('.assessment-categories [aria-pressed="true"]')?.textContent;
-  const action=browser.querySelector('.assessment-card button'),before=pageIndex(f),href=f.w.location.href;
   assert.equal(selected(),'성격');
-  gesture(f,{target:action,mode:'touch',onMove:()=>{
-    assert.equal(current(f),'검사');cleanMotion(layout(f),main(f));
-    assert.notEqual(browser.querySelector('.assessment-category-panel').style.transform,'');
-  }});
-  const generated=new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1});action.dispatchEvent(generated);
-  assert.equal(generated.defaultPrevented,true,'a category drag does not also start the touched assessment');
-  await wait(()=>selected()==='관계');
-  await wait(()=>!browser.hasAttribute('data-swipe-phase'));
-  assert.deepEqual([...browser.querySelectorAll('.assessment-card h3')].map(node=>node.textContent),['사랑 주고받기','용서와 화해']);
-  assert.equal(current(f),'검사');assert.equal(pageIndex(f),before);assert.equal(f.w.location.href,href);
-  assert.equal(doc.querySelector('.assessment-introduction'),null);
-  const categoryImage=doc.querySelector('.assessment-categories img');
-  gesture(f,{target:categoryImage,mode:'pointer'});
-  const imageClick=new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1});categoryImage.dispatchEvent(imageClick);
-  assert.equal(imageClick.defaultPrevented,true,'the category image does not activate after a mouse drag');
-  await wait(()=>selected()==='감정');await wait(()=>!browser.hasAttribute('data-swipe-phase'));
-  assert.equal(current(f),'검사');assert.equal(pageIndex(f),before);assert.equal(f.w.location.href,href);
-  gesture(f,{target:doc.querySelector('.station-nav'),mode:'touch'});await arrived(f,'내 정보');
-  assert.equal(pageIndex(f),before+1);
-  gesture(f,{target:doc.querySelector('.station-nav'),mode:'touch',dx:100});await arrived(f,'검사');
-  assert.equal(selected(),'감정','the selected category survives leaving and returning to the main page');
-  cleanMotion(layout(f),main(f));
+  for(const selector of ['.assessment-categories img','.assessment-card button','.assessment-category-panel']){
+    for(const [dx,destination] of [[100,'대화'],[-100,'내 정보']]){
+      const target=browser.querySelector(selector),before=pageIndex(f);
+      gesture(f,{target,mode,dx,onMove:()=>{
+        assert.equal(current(f),'검사');assert.equal(layout(f).dataset.swipeLabel,destination);
+        assert.notEqual(main(f).style.transform,'');
+        assert.equal(browser.querySelector('.assessment-category-panel').style.transform,'','only the station page moves');
+      }});
+      const generated=new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1});target.dispatchEvent(generated);
+      assert.equal(generated.defaultPrevented,true,'a drag does not activate the image or assessment beneath it');
+      await arrived(f,destination);assert.equal(pageIndex(f),before+1);
+      assert.equal(selected(),'성격');assert.equal(doc.querySelector('.assessment-introduction'),null);
+      await go(f,'검사');assert.equal(selected(),'성격');
+    }
+    const vertical=await unchanged(f,{target:browser.querySelector(selector),mode,dx:-15,dy:120});
+    assert.equal(vertical.move.defaultPrevented,false,'vertical scrolling stays available throughout the list');
+  }
+  gesture(f,{target:doc.querySelector('.station-nav'),mode,dx:100});await arrived(f,'대화');
+  gesture(f,{target:doc.querySelector('.station-nav'),mode});await arrived(f,'검사');
+  const tap=target=>{
+    gesture(f,{target,mode,dx:0});
+    const click=new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1});target.dispatchEvent(click);
+    assert.equal(click.defaultPrevented,false,'an ordinary tap remains available after dragging');
+  };
+  tap(doc.querySelectorAll('.assessment-categories img')[2]);await wait(()=>selected()==='감정');
+  tap(doc.querySelector('.assessment-category-prev'));await wait(()=>selected()==='관계');
+  tap(doc.querySelector('.assessment-categories img'));await wait(()=>selected()==='성격');
+  const testCard=[...doc.querySelectorAll('.assessment-card')].find(card=>card.querySelector('h3').textContent==='빅파이브 성격');
+  tap(testCard.querySelector('button'));await wait(()=>doc.querySelector('.assessment-introduction'));
+  assert.equal(current(f),'검사');
+  assert.equal(f.calls.some(call=>call.name==='pajang_assessment_save'),false);
 });
 
 test('open dialogs, radar and chat prevent main-menu swipes',async t=>{

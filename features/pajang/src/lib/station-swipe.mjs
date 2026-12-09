@@ -257,11 +257,11 @@ export function attachHorizontalSwipe(root,{
 }
 
 export function attachStationSwipe(root,{getTab,onNavigate,isBlocked=()=>false}){
-  const labels={today:'오늘',assessments:'검사',harmony:'울림',inbox:'주파수',profile:'내파장'};
+  const labels={today:'오늘',assessments:'검사',harmony:'사람',inbox:'대화',profile:'내 정보'};
   return attachHorizontalSwipe(root,{
     order:stationSwipeOrder,getValue:getTab,onNavigate,isBlocked,scope:'main',
     getSurface:()=>root.querySelector('.station-content'),getLabel:value=>labels[value]??value,
-    controls:{ignoreSelector:'[data-swipe-ignore],[data-main-swipe="off"]',handleSelector:'.station-nav'},
+    controls:{ignoreSelector:'[data-swipe-ignore],[data-main-swipe="off"]',handleSelector:'.station-nav,.assessment-category-browser'},
     onPreview:value=>root.querySelectorAll('.station-nav a').forEach((link,index)=>{
       if(value===stationSwipeOrder[index])link.setAttribute('data-swipe-preview','true');
       else link.removeAttribute('data-swipe-preview');
