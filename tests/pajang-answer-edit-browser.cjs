@@ -208,7 +208,7 @@ async function assertFits(page,dialog,width) {
     let control=await page.evaluate(()=>({calls:answerEditFixture.calls,reads:answerEditFixture.historyReads,snapshot:answerEditFixture.snapshot()}));
     assert.ok(control.reads>=2,'the returned private list is read again');
     assert.deepEqual(control.calls[0],{action:'edit-history-answer',data:{
-      day:sample.privateDay,slot:sample.privateSlot,body:revisedPrivate,previousBody:sample.privateBody,expectedPerson:sample.owner
+      day:sample.privateDay,slot:sample.privateSlot,body:revisedPrivate,previousBody:sample.privateBody,expectedPerson:sample.owner,expectedQuestion:sample.privateQuestion
     },headers:{Authorization:'Bearer answer-owner-token'}});
     assert.equal(control.snapshot.state.me.body,sample.currentBody,'editing older history does not overwrite the current answer');
     assert.equal(control.snapshot.historyAnswers[2].body,savedPrivate);

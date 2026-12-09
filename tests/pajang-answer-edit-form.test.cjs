@@ -91,7 +91,7 @@ test('only changed nonblank text can save; the request pins the original owner a
   await f.input('  \n  ');assert.equal(f.button().disabled,true);
   f.submit();await turn();assert.equal(f.state.calls.length,0);
   await f.input('  다시 떠올린 그날  ');f.submit();await wait(()=>f.state.saved.length===1);
-  assert.deepEqual(f.state.calls[0].args.p_data,{day:'2026-11-17',slot:'pm',body:'다시 떠올린 그날',previousBody:'처음 함께 걸었던 날',expectedPerson:'person-owner'});
+  assert.deepEqual(f.state.calls[0].args.p_data,{day:'2026-11-17',slot:'pm',body:'다시 떠올린 그날',previousBody:'처음 함께 걸었던 날',expectedPerson:'person-owner',expectedQuestion:'기억에 남는 순간은?'});
   assert.equal(f.state.calls[0].headers.Authorization,'Bearer owner-token');
   assert.ok(f.state.calls[0].signal instanceof f.w.AbortSignal);
   assert.deepEqual(f.state.events,[['busy',true],['busy',false],['saved']]);
@@ -107,6 +107,17 @@ test('rapid duplicate submissions issue one save and freeze the pending textarea
   assert.match(f.button().textContent,/저장하는 중/);
   finish();await wait(()=>f.state.saved.length===1);
   assert.equal(f.state.calls.length,1);assert.equal(f.textarea().disabled,false);
+});
+
+test('a stale history editor pins its old prompt even when the replacement has the same body',async t=>{
+  const f=await fixture(t,{answer:{question:'교체 전의 질문',body:'동일한 답변'},save:args=>
+    args.p_data.expectedQuestion==='새 질문'?undefined:{error:{code:'PT409'}}});
+  await f.input('옛 질문을 생각하며 수정한 답변');f.submit();await wait(f.alert);
+  assert.equal(f.state.calls[0].args.p_data.expectedQuestion,'교체 전의 질문');
+  assert.equal(f.state.calls[0].args.p_data.previousBody,'동일한 답변');
+  assert.equal(f.state.saved.length,0);
+  assert.equal(f.textarea().value,'옛 질문을 생각하며 수정한 답변');
+  assert.match(f.alert().textContent,/목록을 다시 열어/);
 });
 
 test('an account changed before submission is rejected by the fresh session check',async t=>{
@@ -158,7 +169,7 @@ test('a server-masked historical answer remains editable up to the logical limit
   assert.equal(f.textarea().value,edited+'나');assert.equal(f.button().disabled,true);
   f.submit();await turn();assert.equal(f.state.calls.length,0);
   await f.input(edited);f.submit();await wait(()=>f.state.saved.length===1);
-  assert.deepEqual(f.state.calls[0].args.p_data,{day:'2026-11-17',slot:'pm',body:edited,previousBody:original,expectedPerson:'person-owner'});
+  assert.deepEqual(f.state.calls[0].args.p_data,{day:'2026-11-17',slot:'pm',body:edited,previousBody:original,expectedPerson:'person-owner',expectedQuestion:'기억에 남는 순간은?'});
   assert.equal(f.state.saved[0].me.body,'오늘의 답변','the historical draft must not replace the current answer');
 });
 

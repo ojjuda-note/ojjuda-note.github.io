@@ -74,7 +74,7 @@ export function AnswerEditForm({answer,onBusyChange,onDirtyChange,onSaved}:{
       const controller=new AbortController();request.current=controller;
       timeout=setTimeout(()=>controller.abort(),15000);
       const {data,error}=await account.db.rpc("pajang_member",{p_action:"edit-history-answer",p_data:{
-        day:answer.day,slot:answer.slot,body,previousBody:answer.body,expectedPerson:answer.owner
+        day:answer.day,slot:answer.slot,body,previousBody:answer.body,expectedPerson:answer.owner,expectedQuestion:answer.question
       }}).setHeader("Authorization",`Bearer ${session.access_token}`).abortSignal(controller.signal);
       if(!active.current||!account.isCurrent())throw Error("account_changed");
       if(error)throw error;

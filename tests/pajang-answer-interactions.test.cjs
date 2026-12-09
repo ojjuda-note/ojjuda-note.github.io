@@ -16,12 +16,18 @@ function bundle(){return bundled??=build({stdin:{resolveDir:feature,loader:'tsx'
   import {createRoot} from 'react-dom/client';
   import {AnswerLike,AnswerLikesProvider,useAnswerLikes} from './src/app/answer-likes';
   import {PastQuestions,PastAnswerForm} from './src/app/past-questions';
+  import MyAnswers from './src/app/my-answers';
   const root=createRoot(document.getElementById('root'));
   function Copies(){const likes=useAnswerLikes();window.likeCheckpoint=()=>likes.checkpoint();window.hydrateLikes=(rows,version)=>likes.hydrate(rows,version);
     return <><AnswerLike answer={window.answer}/><AnswerLike answer={{...window.answer}}/></>;
   }
+  function History(){const likes=useAnswerLikes();
+    if(!likes.observed){likes.observed=true;const hydrate=likes.hydrate;likes.hydrate=(rows,version)=>{window.observeHydration(rows);hydrate(rows,version);};}
+    return <MyAnswers owner={window.member} answered={window.answered} revision={window.revision} onWrite={window.writeAnswer} onEdit={window.choose}/>;
+  }
   window.renderFixture=()=>root.render(window.mode==='likes'
     ?<AnswerLikesProvider key={window.member+window.generation} owner={window.member}><Copies/></AnswerLikesProvider>
+    :window.mode==='history'?<AnswerLikesProvider key={window.member+window.generation} owner={window.member}><History/></AnswerLikesProvider>
     :window.mode==='list'?<PastQuestions key={window.member} owner={window.member} revision={window.revision} onChoose={window.choose}/>
     :<PastAnswerForm key={window.member+window.generation} owner={window.member} question={window.question}
       onBusyChange={window.busy} onDirtyChange={window.dirty} onSaved={window.saved} onExisting={window.existing} onMyAnswers={window.myAnswers}/>);
@@ -33,10 +39,11 @@ async function fixture(t,{mode='likes',rpc,question={},shortTimeout=false}={}){
   const dom=new JSDOM('<!doctype html><div id="root"></div>',{
     url:'https://pajang.test/features/pajang/station.html',runScripts:'outside-only',pretendToBeVisual:true});
   const w=dom.window,listeners=new Set();
-  const state={calls:[],chosen:[],busy:[],dirty:[],saved:0,existing:[],myAnswers:0,
+  const state={calls:[],chosen:[],busy:[],dirty:[],saved:0,existing:[],myAnswers:0,writes:0,hydrated:[],
     liked:false,likeCount:2,session:{access_token:'owner-token',user:{id:'auth-owner',is_anonymous:false}}};
   w.mode=mode;w.member='person-owner';w.generation=0;w.revision=0;
-  w.answer={peer:'person-peer',day:'2026-11-18',slot:'am',liked:false,likeCount:2};
+  w.answered=false;w.writeAnswer=()=>state.writes++;w.observeHydration=rows=>state.hydrated.push(clone(rows));
+  w.answer={peer:'person-peer',day:'2026-11-18',slot:'am',question:'좋아하는 휴식은?',liked:false,likeCount:2};
   w.question={day:'2026-11-17',slot:'pm',question:'약속이 갑자기 취소되면 보통 무엇을 하나요?',answered:false,...question};
   w.choose=value=>state.chosen.push(clone(value));w.busy=value=>state.busy.push(value);w.dirty=value=>state.dirty.push(value);
   w.saved=()=>{state.saved++;return true;};w.existing=value=>state.existing.push(clone(value));w.myAnswers=()=>state.myAnswers++;
@@ -87,6 +94,7 @@ async function fixture(t,{mode='likes',rpc,question={},shortTimeout=false}={}){
   };
   const submit=()=>form().dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
   await wait(()=>mode==='likes'?likes().length===2&&!likes()[0].disabled:
+    mode==='history'?w.document.querySelector('.own-history article'):
     mode==='list'?w.document.querySelector('.past-question-list')||alert():textarea()&&!form().querySelector('[role="status"]'));
   return {w,state,likes,form,textarea,submitButton,alert,input,submit};
 }
@@ -102,7 +110,7 @@ test('likes are desired-state, account-pinned, and synchronized across duplicate
   const readBefore=f.w.likeCheckpoint();
   f.likes()[0].click();f.likes()[1].click();await wait(()=>f.state.calls.length===1);
   assert.ok(f.likes().every(button=>button.disabled&&button.getAttribute('aria-busy')==='true'));
-  assert.deepEqual(f.state.calls[0].args,{p_peer:'person-peer',p_day:'2026-11-18',p_slot:'am',p_liked:true,p_expected_person:'person-owner'});
+  assert.deepEqual(f.state.calls[0].args,{p_peer:'person-peer',p_day:'2026-11-18',p_slot:'am',p_liked:true,p_expected_person:'person-owner',p_expected_question:'좋아하는 휴식은?'});
   assert.equal(f.state.calls[0].headers.Authorization,'Bearer owner-token');
   finish();await wait(()=>f.likes().every(button=>button.getAttribute('aria-pressed')==='true'));
   f.w.hydrateLikes([{...f.w.answer,likeCount:2,liked:false}],readBefore);await turn();
@@ -139,6 +147,21 @@ test('likes reject a silent account switch and ignore an old member response',as
   await wait(()=>!f.likes()[0].disabled&&f.likes()[0].textContent==='5');
   finish();await turn();assert.equal(f.likes()[0].textContent,'5');assert.equal(f.likes()[0].getAttribute('aria-pressed'),'false');
   assert.equal(f.state.calls[0].signal.aborted,true);
+});
+
+test('a delayed like or hydrated old prompt cannot change the replacement question in the same round',async t=>{
+  let finish;
+  const f=await fixture(t,{rpc:(name,args)=>name==='pajang_answer_like'&&args.p_expected_question==='좋아하는 휴식은?'
+    ?new Promise(resolve=>{finish=()=>resolve({data:{peer:args.p_peer,day:args.p_day,slot:args.p_slot,liked:true,likeCount:3}});}):undefined});
+  const old={...f.w.answer};
+  f.likes()[0].click();await wait(()=>f.state.calls.length===1);
+  f.w.answer={...old,question:'새로 바뀐 질문',liked:false,likeCount:4};f.w.renderFixture();
+  await wait(()=>f.likes().every(button=>!button.disabled&&button.textContent==='4'));
+  finish();await turn();
+  f.w.hydrateLikes([{...old,likeCount:99,liked:true}],f.w.likeCheckpoint());await turn();
+  assert.ok(f.likes().every(button=>button.textContent==='4'&&button.getAttribute('aria-pressed')==='false'));
+  f.likes()[0].click();await wait(()=>f.state.calls.length===2);
+  assert.equal(f.state.calls[1].args.p_expected_question,'새로 바뀐 질문');
 });
 
 test('past questions include unanswered questions, paginate, and reopen with answer state',async t=>{
@@ -181,8 +204,56 @@ test('past answer submits the original question once, with member identity and 2
 
 test('existing answers found outside the feed page open editing instead of a new write',async t=>{
   const answer={day:'2026-11-17',slot:'pm',question:'원래 질문',body:'이미 쓴 답변'};
-  const f=await fixture(t,{mode:'form',question:{answered:undefined},rpc:name=>name==='pajang_my_answers'?{data:[answer]}:undefined});
+  const f=await fixture(t,{mode:'form',question:{answered:undefined,question:answer.question},rpc:name=>name==='pajang_my_answers'?{data:[answer]}:undefined});
   assert.deepEqual(f.state.existing,[{...answer,owner:'person-owner'}]);assert.equal(f.state.calls.length,1);assert.equal(f.submitButton().disabled,true);
+});
+
+test('a replaced answer stays readable only in My Answers without edit, like, or like-cache hydration',async t=>{
+  const archived={day:'2026-11-17',slot:'pm',question:'교체 전의 질문',body:'그 질문에 남긴 원래 답변',
+    superseded:true,replacementId:'replacement-one',samples:['원래 보기'],liked:true,likeCount:19};
+  const f=await fixture(t,{mode:'history',rpc:name=>name==='pajang_my_answers'?{data:[archived]}:undefined});
+  const card=f.w.document.querySelector('.own-history article');
+  assert.equal(card.querySelector('h3').textContent,archived.question);
+  assert.ok(card.textContent.includes(archived.body));
+  assert.match(card.textContent,/교체된 질문.*나에게만 보여요/);
+  assert.equal(card.querySelectorAll('button').length,0);
+  assert.deepEqual(f.state.hydrated,[[]]);
+  [...f.w.document.querySelectorAll('.own-history button')].find(button=>button.textContent==='내 답변 쓰기').click();
+  assert.equal(f.state.writes,1,'the preserved answer does not block writing the new question');
+});
+
+test('new and replaced answers in the same round retain separate cards and only the current row has actions',async t=>{
+  const active={day:'2026-11-17',slot:'pm',question:'새로 나온 질문',body:'새 질문의 답변',samples:['새 보기'],likeCount:3,liked:false};
+  const archived={...active,question:'교체 전의 질문',body:'기존 질문의 답변',samples:['기존 보기'],
+    superseded:true,replacementId:'replacement-one',likeCount:19,liked:true};
+  let items=[active,archived];
+  const f=await fixture(t,{mode:'history',rpc:name=>name==='pajang_my_answers'?{data:items}:undefined});
+  await wait(()=>f.likes().length===1&&!f.likes()[0].disabled);
+  assert.equal(f.w.document.querySelectorAll('.own-history article').length,2);
+  assert.deepEqual(f.state.hydrated,[[{...active,peer:'person-owner'}]]);
+  assert.equal(f.likes()[0].textContent,'3');
+  f.w.document.querySelector('.own-answer-actions button.secondary').click();
+  assert.deepEqual(f.state.chosen,[active]);
+  items=[archived,{...active,body:'수정한 새 질문의 답변'}];f.w.revision++;f.w.renderFixture();
+  await wait(()=>f.w.document.querySelector('.own-history article h3')?.textContent===archived.question);
+  const cards=[...f.w.document.querySelectorAll('.own-history article')];
+  assert.equal(cards[0].querySelectorAll('button').length,0);
+  assert.ok(cards[0].textContent.includes(archived.body));
+  assert.ok(cards[1].textContent.includes('수정한 새 질문의 답변'));
+});
+
+test('a saved archive or another prompt in the same round cannot redirect a new answer to an old edit',async t=>{
+  for(const archived of [false,true])await t.test(archived?'archive with matching text':'different active prompt',async t=>{
+    const prompt='새로 나온 질문';
+    const old={day:'2026-11-17',slot:'pm',question:archived?prompt:'교체 전의 질문',body:'기존 답변',
+      ...(archived?{superseded:true,replacementId:'replacement-one'}:{})};
+    const f=await fixture(t,{mode:'form',question:{answered:undefined,question:prompt},
+      rpc:name=>name==='pajang_my_answers'?{data:[old]}:undefined});
+    assert.deepEqual(f.state.existing,[]);
+    await f.input('새 질문에 쓰는 답변');f.submit();await wait(()=>f.state.saved===1);
+    const write=f.state.calls.find(call=>call.name==='pajang_answer_past_question');
+    assert.equal(write.args.p_question,prompt);
+  });
 });
 
 test('past save conflict keeps the draft and links to My Answers; a timeout remains retryable',async t=>{
