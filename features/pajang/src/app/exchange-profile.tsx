@@ -85,7 +85,7 @@ export function PeerProfile({profile}:{profile:SharedProfile}) {
   return items.length?<dl className="exchange-facts" data-gender-tone={gender?.tone}>{items.map(([label,value])=><div key={label} className={label==="성별"?"pajang-screen-reader":undefined}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>:<p className="sub">상대가 교환용 프로필에 작성한 항목이 아직 없어요.</p>;
 }
 
-export function ExchangeProfileEditor({profileId,focusTastes=false,onSaved}:{profileId:string;focusTastes?:boolean;onSaved:(profile:SavedProfile)=>void}) {
+export function ExchangeProfileEditor({profileId,focusTastes=false,onSaved,onBackground}:{profileId:string;focusTastes?:boolean;onSaved:(profile:SavedProfile)=>void;onBackground?:()=>void}) {
   const originalVisibility=useRef<Pick<MyProfile,"showAge"|"showGender">|null>(null);
   const [profile,setProfile]=useState<MyProfile|null>(null);
   const [drafts,setDrafts]=useState(blankTasteDrafts);
@@ -193,7 +193,7 @@ export function ExchangeProfileEditor({profileId,focusTastes=false,onSaved}:{pro
       if(input.name==="height"&&privateDetails.current)privateDetails.current.open=true;
       setError(input.name==="height"?"키는 1~300cm 사이의 숫자로 입력해 주세요.":"입력한 내용을 확인해 주세요.");
     }}>
-      <ProfileCharacter key={profileId} owned={profile.ownedCharacters} coins={profile.characterCoins} onPurchase={purchase} avatar={profile.avatar} collection={profile.avatarCollection} showGender={profile.showGender} disabled={busy} onChange={avatar=>{setError("");setProfile(current=>current?{...current,avatar}:current);}}/>
+      <ProfileCharacter key={profileId} owned={profile.ownedCharacters} coins={profile.characterCoins} onPurchase={purchase} avatar={profile.avatar} collection={profile.avatarCollection} showGender={profile.showGender} disabled={busy} onBackground={onBackground} onChange={avatar=>{setError("");setProfile(current=>current?{...current,avatar}:current);}}/>
       <fieldset className="unified-public-profile" data-gender-tone={profile.showGender?gender?.tone:undefined} disabled={busy}>
         <legend>공개 프로필</legend>
         {gender&&<span className="pajang-screen-reader">가입 성별 {gender.name}</span>}

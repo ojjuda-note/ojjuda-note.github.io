@@ -1,5 +1,5 @@
 import {pollWhileVisible} from "../lib/visible-poll";
-import {useEffect, useRef, useState} from "react";
+import {useEffect, useRef, useState,type ChangeEvent} from "react";
 
 const bucket = "pajang-exchange-photos";
 const maxSize = 2 * 1024 * 1024;
@@ -145,17 +145,27 @@ function PhotoLibrary({peer}:{peer?:string}) {
     await photos(db,"release",undefined,item.id);
     return "사진을 삭제했어요.";
   });
-  return <section className="exchange-photos" aria-label={peer?"교환한 사진":"내 교환 사진"}>
-    {!peer&&<><p>사진은 선택 사항이에요. 최대 10장까지 올릴 수 있어요.</p>
+  const pickerDisabled=loading||busy||items.length>=maxCount||!!error;
+  const pickFiles=(event:ChangeEvent<HTMLInputElement>)=>{
+    const files=Array.from(event.currentTarget.files??[]);event.currentTarget.value="";
+    if(!pickerDisabled)void upload(files);
+  };
+  const slotCount=Math.min(maxCount,Math.max(6,Math.ceil(Math.min(items.length+1,maxCount)/3)*3));
+  return <section className={"exchange-photos"+(!peer?" own-photos":"")} aria-label={peer?"교환한 사진":"내 교환 사진"}>
+    {!peer&&
       <label className="photo-picker">사진 추가하기 <span>({items.length}/10)</span>
-        <input type="file" accept="image/*" multiple disabled={loading||busy||items.length>=maxCount||!!error}
-          onChange={event=>{const files=Array.from(event.currentTarget.files??[]);event.currentTarget.value="";void upload(files);}}/>
-      </label></>}
+        <input type="file" accept="image/*" multiple disabled={pickerDisabled} onChange={pickFiles}/>
+      </label>}
     {error?<p role="alert">{error} <button type="button" className="textbtn" onClick={()=>setRevision(v=>v+1)}>다시 시도</button></p>:
-      !items.length?<p className="photo-empty" role="status">{loading?"사진 목록을 불러오는 중…":peer?"상대가 등록한 사진이 없어요.":"아직 등록한 사진이 없어요."}</p>:null}
-    {items.length>0&&<ul>{items.map((photo,i)=><li key={photo.id}><PrivatePhoto photo={photo} number={i+1}/>
-      {!peer&&<button type="button" className="photo-remove" disabled={busy} aria-label={(i+1)+"번 사진 삭제"} onClick={()=>void remove(photo)}>삭제</button>}</li>)}</ul>}
-    <p role="status">{busy?"사진을 정리하고 있어요.":note}</p>
+      peer&&!items.length?<p className="photo-empty" role="status">{loading?"사진 목록을 불러오는 중…":"상대가 등록한 사진이 없어요."}</p>:null}
+    {(items.length>0||!peer)&&<ul className={!peer?"photo-slot-grid":undefined}>{items.map((photo,i)=><li key={photo.id}><PrivatePhoto photo={photo} number={i+1}/>
+      {!peer&&<button type="button" className="photo-remove" disabled={busy} aria-label={(i+1)+"번 사진 삭제"} onClick={()=>void remove(photo)}>삭제</button>}</li>)}
+      {!peer&&Array.from({length:Math.max(0,slotCount-items.length)},(_,index)=>index===0?
+        <li key="add-photo" className="photo-slot-empty photo-slot-uploader"><label className="photo-slot-add" title="사진 추가하기">
+          <span aria-hidden="true">+</span><input type="file" accept="image/*" multiple aria-label="빈칸에 사진 추가하기" disabled={pickerDisabled} onChange={pickFiles}/>
+        </label></li>:<li key={"empty-"+index} className="photo-slot-empty" aria-hidden="true"/>)}</ul>}
+    {!peer&&<p className="photo-sharing-note">내 사진은 채팅에서 수락시에 상대방이 볼 수 있습니다.</p>}
+    <p role="status">{busy?"사진을 정리하고 있어요.":loading&&!peer?"사진 목록을 불러오는 중…":note}</p>
   </section>;
 }
 
