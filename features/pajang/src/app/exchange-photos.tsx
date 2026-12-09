@@ -75,19 +75,29 @@ function PrivatePhoto({photo,number}:{photo:Photo;number:number}) {
     <span className="photo-pending" role="status">사진을 불러오는 중…</span>;
 }
 
-async function uploadOne(db:Db,file:File,owner:string) {
+export async function uploadExchangePhoto(db:Db,file:File,owner:string,signal?:AbortSignal):Promise<Photo> {
   const body=await jpeg(file);
+  signal?.throwIfAborted();
   const {data:{session}}=await db.auth.getSession();
+  signal?.throwIfAborted();
   if(session?.user?.id!==owner) throw new Error("로그인 계정이 바뀌었어요. 사진을 다시 선택해 주세요.");
   const id=crypto.randomUUID();
   const item=await photos<Photo>(db,"reserve",undefined,id);
   try {
+    signal?.throwIfAborted();
+    const {data:{session:current}}=await db.auth.getSession();
+    signal?.throwIfAborted();
+    if(current?.user?.id!==owner)throw new Error("로그인 계정이 바뀌었어요. 사진을 다시 선택해 주세요.");
     const {error}=await db.storage.from(bucket).upload(item.path,body,{contentType:"image/jpeg",cacheControl:"0",upsert:false});
     if(error) throw error;
+    return item;
   } catch (cause) {
+    const {data:{session:current}}=await db.auth.getSession();
+    if(current?.user?.id!==owner)throw cause;
     // A connection can drop after Storage accepted the file. Re-read before freeing the reservation.
     const listed=await photos<Photo[]>(db,"list");
-    if (listed.some(p=>p.id===id)) return;
+    const uploaded=listed.find(p=>p.id===id);
+    if(uploaded)return uploaded;
     await photos(db,"release",undefined,id);
     throw new Error("사진을 올리지 못했어요. 다시 시도해 주세요.",{cause});
   }
@@ -135,7 +145,7 @@ function PhotoLibrary({peer}:{peer?:string}) {
     await change(async db=>{
       const {data:{session}}=await db.auth.getSession();
       if(!session?.user?.id)throw new Error("다시 로그인해 주세요.");
-      for(const file of files){if(!mounted.current)break;await uploadOne(db,file,session.user.id);}
+      for(const file of files){if(!mounted.current)break;await uploadExchangePhoto(db,file,session.user.id);}
       return "선택한 사진을 등록했어요.";
     });
   };

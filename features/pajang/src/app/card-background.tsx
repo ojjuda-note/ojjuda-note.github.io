@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from "react";
 import {badges,introDetails,type Person} from "../lib/station";
 import {interestVisual} from "../lib/visual-media";
 import {CharacterPortrait} from "./profile-character";
-import {downloadPhoto,photos,type Photo} from "./exchange-photos";
+import {downloadPhoto,photos,uploadExchangePhoto,type Photo} from "./exchange-photos";
 import {I} from "./icons";
 
 type PhotoStatus="loading"|"ready"|"failed";
@@ -91,15 +91,17 @@ function PhotoChoice({photo,number,selected,disabled,onSelect}:{
   </button>;
 }
 
-export function CardBackgroundEditor({person,onBusyChange,onSaved,onUpload}:{
-  person:Person;onBusyChange:(busy:boolean)=>void;onSaved:()=>void;onUpload:()=>void;
+export function CardBackgroundEditor({person,onBusyChange,onSaved,onUploaded}:{
+  person:Person;onBusyChange:(busy:boolean)=>void;onSaved:()=>void;onUploaded?:()=>void;
 }) {
   const [items,setItems]=useState<Photo[]>([]),[selected,setSelected]=useState<string|null>(null),[current,setCurrent]=useState<string|null>(null);
   const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[loadError,setLoadError]=useState("");
   const [saveError,setSaveError]=useState(""),[locked,setLocked]=useState(false),[revision,setRevision]=useState(0);
+  const [uploading,setUploading]=useState(false),[uploadError,setUploadError]=useState("");
+  const uploadInput=useRef<HTMLInputElement>(null);
   const [previewStatus,setPreviewStatus]=useState<PhotoStatus>("ready"),[previewRetry,setPreviewRetry]=useState(0);
   const mounted=useRef(false),working=useRef(false),owner=useRef<string|null>(null),write=useRef<AbortController|null>(null);
-  const callbacks=useRef({onBusyChange,onSaved,onUpload});callbacks.current={onBusyChange,onSaved,onUpload};
+  const callbacks=useRef({onBusyChange,onSaved,onUploaded});callbacks.current={onBusyChange,onSaved,onUploaded};
   const activePerson=useRef(person.id);activePerson.current=person.id;
   useEffect(()=>{mounted.current=true;return()=>{
     mounted.current=false;write.current?.abort();
@@ -108,7 +110,7 @@ export function CardBackgroundEditor({person,onBusyChange,onSaved,onUpload}:{
   useEffect(()=>{
     let alive=true,unsubscribe=()=>{};
     const abort=new AbortController(),expectedPerson=person.id;
-    setLoading(true);setLoadError("");setSaveError("");setLocked(false);setItems([]);setSelected(null);setCurrent(null);owner.current=null;
+    setLoading(true);setLoadError("");setSaveError("");setUploadError("");setLocked(false);setItems([]);setSelected(null);setCurrent(null);owner.current=null;
     const changed=()=>{
       if(!alive)return;
       abort.abort();write.current?.abort();owner.current=null;
@@ -138,8 +140,31 @@ export function CardBackgroundEditor({person,onBusyChange,onSaved,onUpload}:{
     return()=>{alive=false;abort.abort();unsubscribe();write.current?.abort();};
   },[person.id,revision]);
   const selectedPhoto=items.find(photo=>photo.id===selected)??null;
-  const choose=(id:string|null)=>{setSelected(id);setSaveError("");if(id!==selected)setPreviewStatus(id?"loading":"ready");};
+  const choose=(id:string|null)=>{setSelected(id);setSaveError("");setUploadError("");if(id!==selected)setPreviewStatus(id?"loading":"ready");};
   const canSave=!loading&&!busy&&!locked&&!loadError&&selected!==current&&(!selectedPhoto||previewStatus==="ready");
+  async function upload(file:File) {
+    if(loading||busy||locked||loadError||working.current||items.length>=10)return;
+    const expectedPerson=person.id,expectedOwner=owner.current;
+    const abort=new AbortController();write.current=abort;working.current=true;
+    setBusy(true);setUploading(true);setUploadError("");setSaveError("");callbacks.current.onBusyChange(true);
+    const isCurrent=()=>mounted.current&&!abort.signal.aborted&&activePerson.current===expectedPerson&&owner.current===expectedOwner;
+    try {
+      const db=await window.OjjudaGetClient();
+      const {data:{session},error}=await db.auth.getSession();
+      if(!isCurrent())return;
+      if(error||!expectedOwner||session?.user?.id!==expectedOwner)throw new Error("다시 로그인한 뒤 사진을 골라 주세요.");
+      const photo=await uploadExchangePhoto(db,file,expectedOwner,abort.signal);
+      if(!isCurrent())return;
+      setItems(previous=>[...previous.filter(item=>item.id!==photo.id),photo].sort((a,b)=>a.slot-b.slot));
+      choose(photo.id);callbacks.current.onUploaded?.();
+    } catch(error) {
+      if(isCurrent())setUploadError(error instanceof Error?error.message:"사진을 올리지 못했어요. 다시 시도해 주세요.");
+    } finally {
+      working.current=false;
+      if(write.current===abort)write.current=null;
+      if(mounted.current&&activePerson.current===expectedPerson){setBusy(false);setUploading(false);callbacks.current.onBusyChange(false);}
+    }
+  }
   async function save() {
     if(!canSave||working.current)return;
     const expectedPerson=person.id,expectedOwner=owner.current,expectedPhoto=selectedPhoto?.id??null;
@@ -178,18 +203,22 @@ export function CardBackgroundEditor({person,onBusyChange,onSaved,onUpload}:{
     {selectedPhoto&&previewStatus!=="ready"&&<p className="pj-background-preview-status" role="status">{previewStatus==="loading"?"미리보기를 불러오는 중…":<>사진을 불러오지 못했어요. <button type="button" className="textbtn" disabled={busy} onClick={()=>{setPreviewStatus("loading");setPreviewRetry(value=>value+1);}}>다시 보기</button></>}</p>}
     {loadError?<p className="pj-background-error" role="alert">{loadError}{!locked&&<button type="button" className="textbtn" onClick={()=>setRevision(value=>value+1)}>다시 시도</button>}</p>:
       loading?<p className="pj-background-loading" role="status">내 사진을 불러오는 중…</p>:<>
+        {uploading&&<p className="pj-background-loading" role="status">사진을 올리는 중…</p>}
+        {uploadError&&<p className="pj-background-error" role="alert">{uploadError}</p>}
         <fieldset className="pj-background-options" disabled={busy}>
           <legend>내가 올린 사진</legend>
+          <input ref={uploadInput} type="file" accept="image/*" aria-label="배경 사진 올리기" hidden style={{display:"none"}} disabled={busy||items.length>=10}
+            onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value="";if(file)void upload(file);}}/>
           {items.length?<div className="pj-background-grid">{items.map((photo,index)=><PhotoChoice key={person.id+":"+photo.id} photo={photo} number={index+1} selected={photo.id===selected} disabled={busy} onSelect={()=>choose(photo.id)}/>)}</div>:
-            <div className="pj-background-empty"><p>아직 올린 사진이 없어요.</p><button type="button" className="secondary" onClick={()=>callbacks.current.onUpload()}>사진 올리기</button></div>}
-          {items.length>0&&<button type="button" className="textbtn pj-background-add" onClick={()=>callbacks.current.onUpload()}>사진 더 올리기</button>}
+            <div className="pj-background-empty"><p>아직 올린 사진이 없어요.</p><button type="button" className="secondary" onClick={()=>uploadInput.current?.click()}>사진 올리기</button></div>}
+          {items.length>0&&<button type="button" className="textbtn pj-background-add" disabled={items.length>=10} onClick={()=>uploadInput.current?.click()}>{items.length>=10?"사진 10장 등록됨":"사진 더 올리기"}</button>}
           <button type="button" className="pj-background-default" aria-pressed={selected===null} onClick={()=>choose(null)}>
             <span>기본 배경으로</span>{selected===null&&<I n="check" s={18}/>}</button>
         </fieldset>
         <div className="pj-background-apply">
           {selectedPhoto&&<p className="pj-background-disclosure"><I n="info" s={17}/><span>이 사진은 다른 회원에게 보여요.</span></p>}
           {saveError&&<p className="pj-background-error" role="alert">{saveError}</p>}
-          <button type="button" className="primary wide" disabled={!canSave} onClick={()=>void save()}>{busy?"적용하는 중…":selectedPhoto?"이 사진 적용":"기본 배경 적용"}</button>
+          <button type="button" className="primary wide" disabled={!canSave} onClick={()=>void save()}>{uploading?"사진을 올리는 중…":busy?"적용하는 중…":selectedPhoto?"이 사진 적용":"기본 배경 적용"}</button>
         </div>
       </>}
   </section>;

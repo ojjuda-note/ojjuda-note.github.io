@@ -21,15 +21,21 @@ function installFixture(input){
   const own=input.person.id;
   const listeners=new Set();
   let session={user:{id:'fixture-owner',is_anonymous:false},access_token:'fixture-token'};
-  const photos=options.has('empty')?[]:input.photoRows;
+  const photos=options.has('empty')?[]:copy(input.photoRows);
+  if(options.has('full'))for(let slot=photos.length+1;slot<=10;slot++){
+    const id='44444444-4444-4444-8444-'+String(slot).padStart(12,'0');
+    photos.push({id,slot,path:own+'/'+id+'.jpg'});
+  }
+  const reservations=new Map(),stored=new Map();
   let selected=options.has('selected')?photos[0]??null:null;
-  const c=window.coverFixture={person:input.person,photos,calls:[],writes:[],requests:[],saved:0,uploaded:0,busy:[],
-    failSave:false,failPhoto:false,holdSave:false,pending:[],revoked:[],unexpected:[],
+  const c=window.coverFixture={person:input.person,photos,calls:[],writes:[],requests:[],uploads:[],saved:0,uploaded:0,uploadNotifications:0,busy:[],
+    failSave:false,failPhoto:false,failUpload:false,holdSave:false,holdUpload:false,pending:[],pendingUploads:[],revoked:[],unexpected:[],
     changeUser(id){
       session=id?{user:{id,is_anonymous:false},access_token:'next-fixture-token'}:null;
       for(const listener of listeners)listener(id?'SIGNED_IN':'SIGNED_OUT',session);
     },
-    finishSave(){for(const finish of c.pending.splice(0))finish();}
+    finishSave(){for(const finish of c.pending.splice(0))finish();},
+    finishUpload(){for(const finish of c.pendingUploads.splice(0))finish();}
   };
   const revoke=URL.revokeObjectURL.bind(URL);
   URL.revokeObjectURL=url=>{c.revoked.push(url);revoke(url);};
@@ -43,8 +49,9 @@ function installFixture(input){
   window.fetch=async(url,init)=>{
     if(String(url).includes('/storage/v1/object/authenticated/pajang-exchange-photos/')){
       c.requests.push({url:String(url),authorization:init.headers.Authorization,cache:init.cache});
-      if(c.failPhoto||!session)return new Response('',{status:403});
-      return new Response(await jpeg,{status:200,headers:{'content-type':'image/jpeg'}});
+      const filePath=String(url).split('/pajang-exchange-photos/')[1];
+      if(c.failPhoto||!session||!photos.some(photo=>photo.path===filePath))return new Response('',{status:403});
+      return new Response(stored.get(filePath)??await jpeg,{status:200,headers:{'content-type':'image/jpeg'}});
     }
     return nativeFetch(url,init);
   };
@@ -54,9 +61,27 @@ function installFixture(input){
   }
   const db={auth:{getSession:async()=>({data:{session},error:null}),
     onAuthStateChange(listener){listeners.add(listener);return {data:{subscription:{unsubscribe(){listeners.delete(listener);}}}};}},
+    storage:{from(bucket){return {async upload(filePath,body,settings){
+      c.uploads.push({bucket,path:filePath,size:body.size,type:body.type,settings:copy(settings),signature:Array.from(new Uint8Array(await body.slice(0,3).arrayBuffer()))});
+      if(c.holdUpload)await new Promise(resolve=>c.pendingUploads.push(resolve));
+      if(c.failUpload)return {data:null,error:{message:'upload connection failed'}};
+      const reserved=[...reservations.values()].find(photo=>photo.path===filePath);
+      if(!reserved)return {data:null,error:{message:'photo reservation required'}};
+      stored.set(filePath,body);photos.push(copy(reserved));c.uploaded++;
+      return {data:{path:filePath},error:null};
+    }};}},
     rpc(name,args){return query(async()=>{
       c.calls.push({name,args:copy(args)});
-      if(name==='pajang_photos')return {data:copy(photos),error:null};
+      if(name==='pajang_photos'){
+        if(args.p_action==='list')return {data:copy(photos),error:null};
+        if(args.p_action==='reserve'){
+          const slot=Array.from({length:10},(_,index)=>index+1).find(value=>!photos.some(photo=>photo.slot===value)&&![...reservations.values()].some(photo=>photo.slot===value));
+          if(!slot)return {data:null,error:{message:'photo limit'}};
+          const photo={id:args.p_photo,slot,path:own+'/'+args.p_photo+'.jpg'};
+          reservations.set(photo.id,photo);return {data:copy(photo),error:null};
+        }
+        if(args.p_action==='release'){reservations.delete(args.p_photo);return {data:{},error:null};}
+      }
       if(name==='pajang_card_background'){
         if(args.p_publish===true||args.p_clear===true){
           c.writes.push(copy(args));
@@ -96,7 +121,7 @@ test('card backgrounds require explicit publication and remain usable on mobile'
       return open?<dialog ref={dialog} className='dialog' aria-label='배경 꾸미기'>
         <div className='sheet-bar'><button className='iconbtn' aria-label='닫기' disabled={busy} onClick={()=>setOpen(false)}>×</button></div>
         <CardBackgroundEditor person={fixture.person} onBusyChange={value=>{fixture.busy.push(value);setBusy(value);}}
-          onSaved={()=>{fixture.saved++;setOpen(false);}} onUpload={()=>{fixture.uploaded++;setOpen(false);}}/>
+          onSaved={()=>{fixture.saved++;setOpen(false);}} onUploaded={()=>{fixture.uploadNotifications++;}}/>
       </dialog>:<p role='status'>창을 닫았어요.</p>;
     }
     createRoot(document.getElementById('station')).render(<App/>);
@@ -129,6 +154,13 @@ test('card backgrounds require explicit publication and remain usable on mobile'
   const writes=()=>page.evaluate(()=>window.coverFixture.writes);
   const photoButton=number=>page.getByRole('button',{name:new RegExp('^'+number+'번 사진')});
   const apply=()=>page.getByRole('button',{name:'이 사진 적용',exact:true});
+  const uploadFile={name:'card-source.png',mimeType:'image/png',buffer:await fs.readFile(path.join(feature,'assets/icon-192.png'))};
+  const openFilePicker=async name=>{
+    const [chooser]=await Promise.all([page.waitForEvent('filechooser'),page.getByRole('button',{name,exact:true}).click()]);
+    assert.equal(chooser.isMultiple(),false,'background uploads pick one photo at a time');
+    assert.equal(await page.getByRole('dialog',{name:'배경 꾸미기',exact:true}).isVisible(),true,'the background editor stays open while picking a photo');
+    return chooser;
+  };
 
   await t.test('opening, previewing and closing do not publish; applying publishes only the chosen photo',async()=>{
     await reset();assert.deepEqual(await writes(),[]);
@@ -163,9 +195,56 @@ test('card backgrounds require explicit publication and remain usable on mobile'
     assert.deepEqual(await writes(),[{p_expected_person:person.id,p_clear:true}]);
   });
 
-  await t.test('empty photos have an upload route and the retired character-background picker is absent',async()=>{
+  await t.test('native photo upload reaches the gallery and preview before explicit publication',async()=>{
     await reset('?empty=1');await page.getByText('아직 올린 사진이 없어요.',{exact:true}).waitFor();
-    await page.getByRole('button',{name:'사진 올리기',exact:true}).click();assert.equal(await page.evaluate(()=>window.coverFixture.uploaded),1);assert.deepEqual(await writes(),[]);
+    await (await openFilePicker('사진 올리기')).setFiles([]);
+    assert.equal(await page.evaluate(()=>window.coverFixture.uploads.length),0,'cancel does not upload');
+    await (await openFilePicker('사진 올리기')).setFiles(uploadFile);
+    await page.waitForFunction(()=>window.coverFixture.uploaded===1);
+    await photoButton(1).waitFor();assert.equal(await photoButton(1).getAttribute('aria-pressed'),'true','the uploaded photo is selected automatically');
+    await page.waitForFunction(()=>!document.querySelector('.pj-background-apply .primary').disabled);
+    assert.equal(await page.evaluate(()=>window.coverFixture.uploadNotifications),1,'successful upload refreshes the parent photo library');
+    assert.equal(await page.getByRole('dialog',{name:'배경 꾸미기',exact:true}).isVisible(),true,'upload keeps the editor open');
+    assert.equal(await page.locator('.pj-background-preview .pj-person-cover img').evaluate(img=>img.src.startsWith('blob:')&&img.naturalWidth>0),true,'uploaded photo has decoded in the actual card preview');
+    assert.deepEqual(await writes(),[],'uploading and previewing never publish automatically');
+    const uploaded=await page.evaluate(()=>({item:window.coverFixture.photos[0],write:window.coverFixture.uploads[0]}));
+    assert.equal(uploaded.write.bucket,'pajang-exchange-photos');assert.equal(uploaded.write.path,uploaded.item.path);
+    assert.equal(uploaded.write.type,'image/jpeg');assert.deepEqual(uploaded.write.signature,[255,216,255]);
+    assert.ok(uploaded.write.size>0&&uploaded.write.size<=2*1024*1024);
+    assert.deepEqual(uploaded.write.settings,{contentType:'image/jpeg',cacheControl:'0',upsert:false});
+    await apply().click();await page.waitForFunction(()=>window.coverFixture.saved===1);
+    assert.deepEqual(await writes(),[{p_expected_person:person.id,p_photo:uploaded.item.id,p_publish:true}]);
+
+    await reset('?selected=1');await (await openFilePicker('사진 더 올리기')).setFiles([]);
+    assert.equal(await photoButton(1).getAttribute('aria-pressed'),'true','cancelling preserves the previous selection');
+    assert.equal(await page.evaluate(()=>window.coverFixture.uploads.length),0);assert.deepEqual(await writes(),[]);
+    await page.evaluate(()=>{window.coverFixture.failUpload=true;});
+    await (await openFilePicker('사진 더 올리기')).setFiles(uploadFile);
+    await page.getByRole('alert').filter({hasText:'사진을 올리지 못했어요'}).waitFor();
+    assert.equal(await page.evaluate(()=>window.coverFixture.photos.length),2,'failed upload leaves existing photos untouched');
+    assert.equal(await page.evaluate(()=>window.coverFixture.uploadNotifications),0,'failed upload is not reported as complete');
+    assert.deepEqual(await writes(),[]);assert.equal(await photoButton(1).getAttribute('aria-pressed'),'true');
+    assert.equal(await page.evaluate(()=>window.coverFixture.calls.some(call=>call.name==='pajang_photos'&&call.args.p_action==='release')),true,'failed reservation is released');
+    await page.evaluate(()=>{window.coverFixture.failUpload=false;});
+    await (await openFilePicker('사진 더 올리기')).setFiles(uploadFile);
+    await page.waitForFunction(()=>window.coverFixture.uploaded===1);
+    await photoButton(3).waitFor();assert.equal(await photoButton(3).getAttribute('aria-pressed'),'true');
+    await page.waitForFunction(()=>!document.querySelector('.pj-background-apply .primary').disabled);
+    assert.equal(await page.evaluate(()=>window.coverFixture.uploads.length),2,'the same file can be retried after failure');
+    assert.deepEqual(await writes(),[]);await apply().click();await page.waitForFunction(()=>window.coverFixture.saved===1);
+
+    await reset('?full=1');await page.getByText('사진 10장 등록됨',{exact:true}).waitFor();
+    assert.equal(await page.getByRole('button',{name:'사진 10장 등록됨',exact:true}).isDisabled(),true);
+    assert.equal(await page.evaluate(()=>window.coverFixture.uploads.length),0);
+
+    await reset('?empty=1');await page.evaluate(()=>{window.coverFixture.holdUpload=true;});
+    await (await openFilePicker('사진 올리기')).setFiles(uploadFile);
+    await page.waitForFunction(()=>window.coverFixture.uploads.length===1);
+    await page.evaluate(()=>{window.coverFixture.changeUser('next-account');window.coverFixture.finishUpload();});
+    await page.getByRole('alert').filter({hasText:'로그인 계정이 바뀌었어요'}).waitFor();
+    assert.equal(await page.evaluate(()=>window.coverFixture.uploadNotifications),0,'stale uploads never refresh the new account');
+    assert.equal(await page.locator('.pj-background-choice').count(),0);assert.deepEqual(await writes(),[]);
+
     await reset('?mode=profile');await page.getByRole('button',{name:'캐릭터 선택',exact:true}).waitFor();
     assert.equal(await page.getByRole('button',{name:'배경 선택',exact:true}).count(),0);assert.equal(await page.locator('.pj-avatar-scenes').count(),0);
     assert.equal(await page.getByText('사진은 선택 사항이에요. 최대 10장까지 올릴 수 있어요.',{exact:true}).count(),0);
