@@ -70,7 +70,7 @@
   return options.isCurrent()?mountQuestionCatalog(options):null;
  },async mountCharacterGallery(container,isCurrent){
   if(!isCurrent())return null;
-  const {mountCharacterGallery}=await import('/admin/pajang-characters.mjs?v=20261209-youth4');
+  const {mountCharacterGallery}=await import('/admin/pajang-characters.mjs?v=20261209-youth5');
   return isCurrent()?{destroy:mountCharacterGallery(container)}:null;
  },async loadGallery(){
   await Promise.all([
