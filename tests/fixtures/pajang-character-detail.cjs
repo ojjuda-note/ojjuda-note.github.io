@@ -51,10 +51,11 @@ async function measureDetail(figure) {
 }
 
 async function checkDetail(figure, id, form) {
-  const src = detailUrl(id, form);
+  const photo = form === 'full' && (await figure.getAttribute('class')).includes('pj-character-photo');
+  const src = photo ? '/features/pajang/assets/character-photos-20261209/' + id + '.webp' : detailUrl(id, form);
   const shape = await measureDetail(figure);
   assert.equal(shape.src, src);
-  assert.deepEqual([shape.width, shape.height], [1248, 1968]);
+  assert.deepEqual([shape.width, shape.height], photo ? [1024, 1536] : [1248, 1968]);
   assert.ok(shape.painted > .5 && shape.heightRatio > .84, 'painted single body fills the detail frame for ' + src);
   assert.ok(Math.min(...shape.margins) >= -1.5, 'full silhouette fits the frame: ' + JSON.stringify(shape));
   return shape;
