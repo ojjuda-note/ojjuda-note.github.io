@@ -154,6 +154,34 @@ function acceptPreference(accountId,value,broadcast=false){
 // preference RPC. The composer settings key keeps a turn-off saved before this
 // switch existed.
 const parkPrefix='ojjuda.park.location-enabled:',composerPrefix='ojjuda-note-composer-settings-v1:';
+// The last fix a member confirmed for Park stays on this device under their own
+// account key, so re-opening 근처 does not ask again. A day is long enough for a
+// return visit and short enough that another city's cards never stand in for the
+// current area; card-level range checks still require a fix under two minutes.
+const parkFixPrefix='ojjuda.park.last-fix:',parkFixMaxAge=24*60*60*1000;
+function validParkFix(value){
+  return !!value&&Number.isFinite(value.latitude)&&Math.abs(value.latitude)<=90&&
+    Number.isFinite(value.longitude)&&Math.abs(value.longitude)<=180&&
+    Number.isFinite(value.accuracy)&&value.accuracy>=0&&value.accuracy<=2000&&
+    Number.isFinite(value.capturedAt)&&value.capturedAt<=Date.now()+60000&&
+    Date.now()-value.capturedAt<parkFixMaxAge;
+}
+function storeParkFix(accountId,position){
+  if(!accountId||!validParkFix(position))return;
+  try{localStorage.setItem(parkFixPrefix+accountId,JSON.stringify({latitude:position.latitude,
+    longitude:position.longitude,accuracy:position.accuracy,capturedAt:position.capturedAt,savedAt:Date.now()}));}catch{}
+}
+function clearParkFix(accountId){
+  if(!accountId)return;
+  try{localStorage.removeItem(parkFixPrefix+accountId);}catch{}
+}
+function storedParkFix(accountId){
+  if(!accountId)return null;
+  let value=null;
+  try{value=JSON.parse(localStorage.getItem(parkFixPrefix+accountId)||'null');}catch{}
+  if(!validParkFix(value)){if(value)clearParkFix(accountId);return null;}
+  return {latitude:value.latitude,longitude:value.longitude,accuracy:value.accuracy,capturedAt:value.capturedAt};
+}
 function storedParkChoice(accountId){
   let raw=null;
   try{raw=localStorage.getItem(parkPrefix+accountId);}catch{}
@@ -188,7 +216,7 @@ function acceptParkChoice(accountId,value){
   parkChoices.set(accountId,next);
   const changed=!previous||previous.enabled!==next.enabled;
   if(!next.enabled){
-    clearPosition(accountId);notifyWeather(null,accountId);
+    clearPosition(accountId);clearParkFix(accountId);notifyWeather(null,accountId);
     for(const controller of parkActive.get(accountId)||[])controller.abort(failure('disabled'));
   }
   if(changed)for(const listener of parkListeners.get(accountId)||[])listener(next);
@@ -240,7 +268,7 @@ async function authorizePosition(db,accountId,{park=parkSurface(),weather=false,
     const request=db.rpc('park_guardian_location_allowed');
     const {data,error}=await (signal&&request.abortSignal?request.abortSignal(signal):request);
     if(error||data!==true){
-      clearPosition(accountId);notifyWeather(null,accountId);
+      clearPosition(accountId);if(park)clearParkFix(accountId);notifyWeather(null,accountId);
       throw error?Error('위치 동의를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.'):failure('guardian');
     }
     await verifyAccount(db,accountId);
@@ -364,7 +392,10 @@ async function readPosition({db,accountId,allowDisabled=false,coarseCache=false,
     const position=await measured;
     const permission=await authorize(controller.signal);
     if(controller.signal.aborted)throw controller.signal.reason;
-    if(cache)rememberPosition(accountId,position);
+    if(cache){
+      rememberPosition(accountId,position);
+      if(park)storeParkFix(accountId,position);
+    }
     if(notifyWeatherOnRead&&!permission?.junior&&!locationOff(accountId,park))notifyWeather(position);
     return position;
   }catch(error){
@@ -445,7 +476,7 @@ function forget(accountId){
 root.OjjudaLocation={readPosition,readWeatherPosition,weatherCell,weatherGrid,
   readGuestPosition:options=>measurePosition(options,()=>{}),
   authorizePosition,preference,setPreference,acceptPreference,subscribe,observe,forget,
-  parkChoice,setParkChoice,observePark,
+  parkChoice,setParkChoice,observePark,lastParkFix:storedParkFix,clearParkFix,
   current:accountId=>preferences.get(accountId),errorText:error=>error?.message||notices.unavailable};
 })(globalThis);
 

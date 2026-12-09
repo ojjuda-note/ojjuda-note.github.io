@@ -1527,7 +1527,11 @@ async function loadFeed(more = false, quiet = false) {
     searchContext.hidden = !feedTerm || feedMode !== 'all';
     searchContext.querySelector('span').textContent = feedTerm ? `태그 검색 · ${feedTerm}` : '';
   }
-  if (!locationIsEnabled() || (nearbyPosition && !positionIsFresh(nearbyPosition))) nearbyPosition = null;
+  if (!locationIsEnabled() || (nearbyPosition && !positionIsRecent(nearbyPosition))) nearbyPosition = null;
+  // 근처 opens on the last fix this member confirmed (kept on the device for a
+  // day) instead of asking again after the app was closed or two minutes passed.
+  if (!nearbyPosition && feedMode === 'all' && feedSort === 'nearby' && parkMember() && locationIsEnabled())
+    nearbyPosition = restoredNearbyPosition();
   const version = ++feedRun;
   feedLoading = true;
   if (!more) {
@@ -1612,7 +1616,8 @@ async function loadFeed(more = false, quiet = false) {
     }
     updateComposer(); return false;
   }
-  ready = true; banner(feedMode === 'all' && feedSort === 'nearby' ? '현재 위치 기준 · 반경 30km' : '');
+  ready = true; banner(feedMode === 'all' && feedSort === 'nearby'
+    ? `${positionIsFresh(nearbyPosition) ? '현재 위치' : '최근 확인한 위치'} 기준 · 반경 30km` : '');
   if (!more) {
     list.replaceChildren();
     let newest = null;
@@ -1656,6 +1661,19 @@ async function loadFeed(more = false, quiet = false) {
   updateComposer();
   consumeInitialCard();
   if (!stack.length) resumeGuestWriting(null);
+  // The restored fix filled 근처 at once; when the browser already allows
+  // location, compare it with a fresh one and reload only if the member moved.
+  if (!more && feedMode === 'all' && feedSort === 'nearby' && nearbyPosition
+      && !positionIsFresh(nearbyPosition) && !backgroundLocating && parkViewVisible()) {
+    backgroundLocating = true;
+    const locationEpoch = identityEpoch, baseline = nearbyPosition;
+    void positionIfAlreadyGranted().then(grantedPosition => {
+      if (locationEpoch !== identityEpoch || version !== feedRun || !grantedPosition || !locationIsEnabled()) return;
+      if (positionMeters(baseline, grantedPosition) < 2000) return;
+      nearbyPosition = grantedPosition;
+      quietLocatedReload();
+    }).catch(() => {}).finally(() => { backgroundLocating = false; });
+  }
   // Location is optional; fetch it after cards have had time to paint.
   if (!more && !quiet && feedMode === 'all' && !feedTerm && feedSort !== 'nearby'
       && !nearbyPosition && !backgroundLocating && parkViewVisible()) {
@@ -1736,6 +1754,23 @@ async function currentPosition(fresh = false, enable = false, signal, automatic 
 }
 function positionIsFresh(position) {
   return Number.isFinite(position?.capturedAt) && Date.now() - position.capturedAt < 120000;
+}
+// 근처 only needs the member's area, so a fix confirmed earlier today (or last
+// night) still opens the feed; card-level range checks keep the two-minute rule.
+const NEARBY_FIX_MAX_AGE = 24 * 60 * 60 * 1000;
+function positionIsRecent(position) {
+  return Number.isFinite(position?.capturedAt) && position.capturedAt <= Date.now() + 60000
+    && Date.now() - position.capturedAt < NEARBY_FIX_MAX_AGE;
+}
+function restoredNearbyPosition() {
+  const saved = window.OjjudaLocation?.lastParkFix?.(session?.user?.id);
+  return saved && positionIsRecent(saved) ? saved : null;
+}
+function positionMeters(a, b) {
+  const rad = Math.PI / 180, lat1 = a.latitude * rad, lat2 = b.latitude * rad;
+  const x = (b.longitude - a.longitude) * rad * Math.cos((lat1 + lat2) / 2);
+  const y = lat2 - lat1;
+  return Math.sqrt(x * x + y * y) * 6371000;
 }
 async function positionIfAlreadyGranted() {
   if (!parkViewVisible() || !locationIsEnabled() || !navigator.geolocation || !navigator.permissions?.query) return null;
@@ -4397,6 +4432,8 @@ function receiveAuth(current) {
   window.OjjudaParkAccount?.syncIdentity();
   if (changed) {
     stopLocationPreference();writingLocationController?.abort();window.OjjudaLocation?.forget(previousUserId);
+    // A signed-out member's stored Park fix leaves with the session.
+    if (previousUserId && !current?.user) window.OjjudaLocation?.clearParkFix?.(previousUserId);
     accountNickname = null; accountProfileRun++;
     identityEpoch++;
     feedTerm = ''; tagTabReset?.();

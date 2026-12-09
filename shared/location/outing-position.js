@@ -46,7 +46,7 @@
         if(!parent.supabase?.createClient)await loadScript(parent,'/shared/vendor/supabase-js/2.117.2/supabase.js');
         await loadScript(parent,'/config.js?v=20261205-agit-junior1');
       }
-      if(!parent.OjjudaLocation)await loadScript(parent,'/shared/location/location.js?v=20261209-park-switch1');
+      if(!parent.OjjudaLocation)await loadScript(parent,'/shared/location/location.js?v=20261210-park-nearby1');
       const api=await import('/features/home/location-warmup.mjs?v=20261205-agit-junior1');
       return api.startOutingLocation(parent);
     })().catch(error=>{ready=null;throw error;});
