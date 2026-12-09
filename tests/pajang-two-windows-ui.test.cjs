@@ -69,7 +69,7 @@ async function station(t,{question,day='2026-12-01',slot='pm'}={}){
         mine:vote.choice===null&&!vote.skipped?{}:{choice:vote.choice,skipped:vote.skipped,reason:vote.reason},
         total:1,skipped:0,choices:[{index:0,count:1},{index:1,count:0},{index:2,count:0},{index:3,count:0}],
         same:{count:0,items:[]},other:{count:0,items:[]},remaining:2};
-      else if(name==='pajang_balance_vote'){vote.choice=args.p_skip?null:args.p_choice;vote.skipped=Boolean(args.p_skip);vote.reason=args.p_reason??'';
+      else if(name==='pajang_balance_vote_with_location'){vote.choice=args.p_skip?null:args.p_choice;vote.skipped=Boolean(args.p_skip);vote.reason=args.p_reason??'';
         payload={day,slot,questionIndex:1,mine:{choice:vote.choice,skipped:vote.skipped,reason:vote.reason},total:1,skipped:0,
           choices:[{index:0,count:1},{index:1,count:0},{index:2,count:0},{index:3,count:0}],same:{count:0,items:[]},other:{count:0,items:[]},remaining:2};}
       else if(name==='pajang_balance_feed')payload={day,slot,questionIndex:1,mine:{choice:vote.choice},items:[],total:0,next:null};
@@ -81,6 +81,8 @@ async function station(t,{question,day='2026-12-01',slot='pm'}={}){
       else{unknown.add(name);return Promise.resolve({data:null,error:null});}
       return Promise.resolve({data:clone(payload),error:null});
     }};
+  const callRpc=db.rpc.bind(db);
+  db.rpc=(...args)=>{const query=callRpc(...args);query.setHeader=()=>query;query.abortSignal=()=>query;return query;};
   w.stationState=state;
   w.OjjudaGetClient=async()=>db;
   w.eval(await appProgram());
@@ -89,7 +91,7 @@ async function station(t,{question,day='2026-12-01',slot='pm'}={}){
   return {w,calls,unknown,state,
     hero:()=>w.document.querySelector('.balance-hero'),
     answerCalls:()=>calls.filter(call=>call.name==='pajang_member'&&call.args.p_action==='answer'),
-    voteCalls:()=>calls.filter(call=>call.name==='pajang_balance_vote')};
+    voteCalls:()=>calls.filter(call=>call.name==='pajang_balance_vote_with_location')};
 }
 
 const openQuestion={id:5,kind:'question',q:['친구에게 서운한 일이 생기면 어떻게 표현하나요?'],
@@ -172,6 +174,8 @@ test('a balance window keeps a 200 character heart with line breaks',async t=>{
   const saved=f.voteCalls()[1].args;
   assert.equal(saved.p_choice,0);
   assert.equal(saved.p_slot,'pm');
+  assert.equal(saved.p_expected_person,f.state.me.id);
+  assert.equal(saved.p_location,null);
   assert.match(saved.p_reason,/첫 줄은 마음이 생겼다는 말\n둘째 줄은/);
   await wait(()=>heart.value.startsWith('첫 줄은 마음이 생겼다는 말'),'the saved heart fills the box again');
 });

@@ -8,6 +8,7 @@ import {CharacterPortrait} from "./profile-character";
 import GenderSwitch,{type Gender} from "./gender-switch";
 import {I} from "./icons";
 import {MatchBadge} from "./match";
+import {ChoiceCopy,QuestionCopy} from "./today-copy";
 import catalogue from "../../content/balance-365.json";
 
 type Question = {index:number; kind:"가치관"|"심리"; category:string; prompt:string; choices:string[]; notes?:string[]};
@@ -171,6 +172,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
   const mine=data?.mine?.choice??null;
   const voted=mine!==null&&mine!==undefined;
   const skipped=Boolean(data?.mine?.skipped);
+  const choosing=!voted&&!skipped||editing;
   const counts=new Map((data?.choices??[]).map(row=>[row.index,row.count]));
   const percent=(index:number)=>total?Math.round((counts.get(index)??0)/total*100):0;
   const label=isBalance?(question?.kind??"가치관"):"질문";
@@ -178,7 +180,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
   const prompt=isBalance?question?.prompt:opened;
   const scene=prompt?questionVisual(prompt):undefined;
 
-  return <section className="letter-hero balance-hero pj-visual-today" aria-label={"오늘의 "+label}>
+  return <section className="letter-hero balance-hero pj-visual-today pj-today-editorial" data-question-kind={isBalance?"balance":"question"} aria-label={"오늘의 "+label}>
     <nav className="today-actions is-top" aria-label="바로가기 메뉴">
       <button type="button" className="past-questions-open" aria-haspopup="dialog" disabled={!station.me}
         onClick={onPastQuestions}><I n="clock" s={16}/><span>지난 질문 답변</span></button>
@@ -193,7 +195,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
         <time dateTime={today}>{today.replaceAll("-",".")} · {slotName(slot)}{question?.category?` · ${question.category}`:""}</time>
         <Budget station={station} onBuySignals={onBuySignals}/>
       </div>
-      {station.me&&prompt?<h1>{prompt}</h1>:null}
+      {station.me&&prompt?<h1><QuestionCopy text={prompt}/></h1>:null}
       {station.me&&scene?<img className="pj-question-scene" src={scene} alt="" aria-hidden="true"
         width={960} height={400} decoding="async"/>:null}
       </div>
@@ -206,13 +208,14 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
         !question?(data?<p className="notice" role="status">새 질문을 준비하고 있어요.</p>
           :<div className="balance-skeleton" aria-hidden="true"><i/><i/><i/></div>):
         <>
-          {!voted&&!skipped||editing?<>
+          <div className="pj-answer-heading"><h2>{choosing?"내 선택":"모두의 선택"}</h2></div>
+          {choosing?<>
             <p className="pj-visual-choice-help">답을 누르면 바로 저장돼요.</p>
             <div className="balance-choices pj-visual-choices" role="group" aria-label="선택지">
               {choices.map((choice,index)=><button key={choice} type="button" className="balance-choice pj-visual-choice"
                 disabled={pending} aria-pressed={voted&&mine===index} onClick={()=>void record(index)}>
                 <span className="pj-visual-choice-mark" aria-hidden="true">{voted&&mine===index?<I n="check" s={16}/>:null}</span>
-                <span className="pj-visual-choice-caption">{choice}</span>
+                <span className="pj-visual-choice-caption"><ChoiceCopy text={choice}/></span>
               </button>)}
             </div>
             <div className="balance-skiprow">
@@ -225,7 +228,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
                 const value=percent(index);
                 return <div key={choice} className={"balance-row pj-visual-result"+(mine===index?" mine":"")}>
                   <div className="balance-label">
-                    <span><em>{letter(index)}</em>{choice}{mine===index&&<b className="balance-mine">내 선택</b>}</span>
+                    <span><em>{letter(index)}</em><ChoiceCopy text={choice}/>{mine===index&&<b className="balance-mine">내 선택</b>}</span>
                     <b>{value}%</b>
                   </div>
                   <div className="balance-bar" aria-hidden="true"><i style={{width:value+"%"}}/></div>
@@ -335,32 +338,39 @@ function QuestionBody({station,onAnswer,busy,onShowSide}:{
       if(alive.current)setPending(false);
     }
   }
-  return <>
-    <div className="pajang-answer-split pj-answer-flow">
-      {samples.length?<fieldset className="pajang-choices pj-visual-samples pj-answer-options" disabled={pending||busy}>
-        <legend>나와 가까운 답을 골라요</legend>
+  const hasWrittenAnswer=Boolean(saved&&!savedSample&&writing);
+  const optionField=samples.length?<fieldset key="options" className="pajang-choices pj-visual-samples pj-answer-options" disabled={pending||busy}>
+        <legend className={hasWrittenAnswer?"pj-answer-alternatives":"pajang-screen-reader"}>{hasWrittenAnswer?"다른 답 고르기":"내 답변"}</legend>
+        <div className="pj-answer-list">
         {samples.map(sample=><label className="pajang-option pj-visual-option" key={sample}>
           <input type="radio" name="today-sample" value={sample} checked={!writing&&picked===sample}
-            onChange={()=>{setWriting(false);editDraft(sample,sample);}}/><span className="pj-visual-option-text">{sample}</span></label>)}
+            onChange={()=>{setWriting(false);editDraft(sample,sample);}}/><span className="pj-visual-option-text"><ChoiceCopy text={sample}/></span></label>)}
+        </div>
         <label className="pajang-option pj-visual-option pj-answer-custom">
           <input type="radio" name="today-sample" value="custom" checked={writing} onChange={writeOwnAnswer}/>
+          <I n="pencil" s={17}/>
           <span className="pj-visual-option-text">직접 쓰기</span>
         </label>
-      </fieldset>:null}
-      {writing&&<div className="pajang-written">
-        <label className="formlabel" htmlFor="today-answer-body">내 답변</label>
+      </fieldset>:null;
+  const writtenField=writing?<div key="written" className="pajang-written">
+        <label className="formlabel pajang-screen-reader" htmlFor="today-answer-body">내 답변</label>
         <textarea id="today-answer-body" rows={3} value={value} disabled={pending||busy}
           aria-invalid={tooLong||undefined}
           onChange={event=>editDraft(event.target.value)}
           placeholder="평소 내 생각이나 행동을 편하게 적어 주세요."/>
         <div className="counter">{maskedTextLength(value)} / {limit}</div>
-      </div>}
+      </div>:null;
+  return <>
+    <div className="pj-answer-heading"><h2>내 답변</h2>
+      {unchanged&&!pending?<span className="pj-answer-status" role="status">저장됨</span>:null}
+    </div>
+    <div className={"pajang-answer-split pj-answer-flow"+(hasWrittenAnswer?" pj-has-written-answer":"")}>
+      {hasWrittenAnswer?[writtenField,optionField]:[optionField,writtenField]}
     </div>
     {error?<p className="notice" role="alert">{error}</p>:null}
-    {unchanged&&!pending?<p className="pj-answer-status" role="status">저장됨</p>:null}
     <div className="balance-actions">
-      <button type="button" className="primary" disabled={pending||busy||!value.trim()||tooLong||unchanged}
-        onClick={()=>void save(value)}>{pending?"저장 중…":saved?"변경 저장":"답변 저장"}<I n="arrow" s={17}/></button>
+      {!unchanged||pending?<button type="button" className="primary" disabled={pending||busy||!value.trim()||tooLong||unchanged}
+        onClick={()=>void save(value)}>{pending?"저장 중…":saved?"변경 저장":"답변 저장"}<I n="arrow" s={17}/></button>:null}
       {saved?<button type="button" className="textbtn" onClick={onShowSide}>모두의 선택 보기<I n="right" s={13}/></button>:null}
     </div>
   </>;

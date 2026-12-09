@@ -16,9 +16,9 @@ const writes=f=>f.calls.filter(row=>row.name==='pajang_member'&&['answer','edit-
 const field=f=>f.w.document.querySelector('#today-answer-body');
 const sampleInputs=f=>[...f.w.document.querySelectorAll('input[name="today-sample"]')].filter(node=>node.value!=='custom');
 const selectedValue=f=>field(f)?.value??f.w.document.querySelector('input[name="today-sample"]:checked')?.value;
-const acknowledged=(f,body)=>f.state.me.body===body&&selectedValue(f)===body&&button(f).disabled&&
+const acknowledged=(f,body)=>f.state.me.body===body&&selectedValue(f)===body&&!button(f)&&
   f.w.document.querySelector('.pj-answer-status')?.textContent.includes('저장됨');
-async function submit(f){await wait(()=>!button(f).disabled);button(f).click();}
+async function submit(f){await wait(()=>button(f)&&!button(f).disabled);button(f).click();}
 async function chooseSample(f,index){
   const sample=sampleInputs(f)[index];assert.ok(sample,'sample '+index+' is available');sample.click();
   await wait(()=>sample.checked&&!field(f));return sample;
@@ -66,7 +66,7 @@ test('the inline today editor creates once, then really edits the stored answer 
   input(f.w,'고쳐 쓴 답변');await submit(f);
   await wait(()=>writes(f).length===2&&acknowledged(f,'고쳐 쓴 답변')).catch(error=>{
     throw new Error('edited answer state: '+JSON.stringify({stored:f.state.me.body,displayed:selectedValue(f),
-      disabled:button(f).disabled,status:f.w.document.querySelector('.pj-answer-status')?.textContent,
+      disabled:button(f)?.disabled,status:f.w.document.querySelector('.pj-answer-status')?.textContent,
       writes:writes(f).map(row=>row.args)}),{cause:error});
   });
   const request=writes(f)[1].args;
@@ -179,10 +179,14 @@ test('a saved sample can be changed to another full sample and then to an indepe
   await wait(()=>acknowledged(f,lateCall.samples[2]));
   assert.equal(writes(f)[0].args.p_data.previousBody,lateCall.samples[0]);
   assert.equal(writes(f)[0].args.p_data.body,lateCall.samples[2]);
-  await writeOwn(f);
+  const custom=await writeOwn(f);
   assert.equal(field(f).value,'','a sample is not automatically copied into the custom input');
+  assert.ok(f.w.document.querySelector('.pj-answer-flow').firstElementChild.matches('fieldset'),'a new custom draft keeps the samples first');
   input(f.w,'급한 연락인지 먼저 문자로 확인해요.');await submit(f);
   await wait(()=>acknowledged(f,'급한 연락인지 먼저 문자로 확인해요.'));
+  assert.equal(field(f),custom,'saving and moving the editor keeps the same textarea node');
+  assert.ok(f.w.document.querySelector('.pj-has-written-answer').firstElementChild.contains(custom),'the saved written answer appears before other choices');
+  assert.equal(f.w.document.querySelector('.pj-answer-alternatives').textContent,'다른 답 고르기');
   assert.equal(writes(f)[1].args.p_action,'edit-answer');
   assert.equal(writes(f)[1].args.p_data.previousBody,lateCall.samples[2]);
   assert.equal(writes(f)[1].args.p_data.body,'급한 연락인지 먼저 문자로 확인해요.');
