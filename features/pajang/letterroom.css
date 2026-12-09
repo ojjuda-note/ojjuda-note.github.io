@@ -470,7 +470,7 @@ dialog.pj-character-viewer{
 .pj-character-viewer button:disabled{opacity:.32;cursor:default}
 .pj-viewer-forms{display:flex;gap:4px}
 .pj-viewer-forms button,.pj-viewer-select{min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line,#d7e0e4);background:var(--surface,#fff);font-weight:650}
-.pj-viewer-forms [aria-pressed=true]{background:var(--accent-soft,#dcecf3);color:var(--accent-ink,#34516a)}
+.pj-character-viewer .pj-viewer-forms button[aria-pressed=true]{background:var(--pj-tint,var(--accent-soft,#dcecf3));color:var(--pj-accent-ink,var(--accent-ink,#34516a))}
 .pj-character-viewer .pj-viewer-select{background:var(--accent-ink,#34516a);color:var(--surface,#fff)}
 @media(max-width:620px){dialog.pj-character-viewer{border:0;border-radius:0}}
 
