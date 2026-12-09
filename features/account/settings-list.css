@@ -57,9 +57,9 @@
   line-height: 1;
 }
 .ojjuda-settings .ojjuda-settings-danger { color: #a64455; }
-/* 내 위치: a settings row that keeps a switch instead of an arrow. */
+/* 내 위치: a settings row that keeps a switch instead of an arrow. The row keeps
+   the shared 11px/14px padding so one line of title and switch stays centered. */
 .ojjuda-settings .ojjuda-settings-switch-row { min-width: 0; }
-.ojjuda-settings .ojjuda-settings-switch-row .ojjuda-settings-row { padding-bottom: 2px; }
 .ojjuda-settings .ojjuda-settings-switch-row .note-switch-track {
   position: relative;
   flex: none;
@@ -105,6 +105,8 @@
   letter-spacing: normal;
   overflow-wrap: anywhere;
 }
+/* A cleared note leaves no empty line under the switch. */
+.ojjuda-settings .ojjuda-settings-switch-help[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .ojjuda-settings .ojjuda-settings-switch-row .note-switch-track,
   .ojjuda-settings .ojjuda-settings-switch-row .note-switch-track::after { transition: none; }

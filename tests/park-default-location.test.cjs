@@ -108,13 +108,17 @@ test('공원 설정의 내 위치에서 위치를 끄고 켤 수 있다', async 
   assert.ok(row, '공원 설정 has 내 위치');
   assert.equal(row.getAttribute('role'), 'switch');
   assert.equal(row.getAttribute('aria-checked'), 'true', 'location is on by default');
-  assert.match(f.doc.getElementById('park-settings-location-help').textContent, /위치를 사용해요/);
+  const help = f.doc.getElementById('park-settings-location-help');
+  assert.equal(help.hidden, true, 'the row stays one line without a description');
+  assert.equal(help.textContent, '', 'no description text is written under the switch');
+  assert.equal(row.hasAttribute('aria-describedby'), false, 'nothing describes the switch until it fails');
 
   row.click(); await f.settle(); await f.settle();
   assert.deepEqual(parkStored(f.w, member.user.id), {enabled:false, version:1}, 'the Park switch is saved off');
   assert.equal(row.getAttribute('aria-checked'), 'false');
   assert.equal(row.querySelector('.note-switch-state').textContent, '꺼짐');
-  assert.match(f.doc.getElementById('park-settings-location-help').textContent, /껐어요/);
+  assert.equal(help.hidden, true, 'turning it off adds no note');
+  assert.equal(help.textContent, '');
   assert.deepEqual(f.calls.parkPreference.at(-1), {p_account_id:member.user.id, p_enabled:false},
     'the account row follows the browser switch');
   assert.equal(f.run('nearbyPosition'), null, 'the fix in use is dropped at once');
@@ -126,7 +130,25 @@ test('공원 설정의 내 위치에서 위치를 끄고 켤 수 있다', async 
   assert.ok(f.calls.position > before, 'turning it on asks the phone right away');
   assert.equal(parkStored(f.w, member.user.id).enabled, true);
   assert.equal(f.run('nearbyPosition.latitude'), 36.3501, 'the new fix is used by the feed');
-  assert.match(f.doc.getElementById('park-settings-location-help').textContent, /위치를 사용해요/);
+  assert.equal(help.hidden, true, 'turning it on adds no note either');
+  assert.equal(help.textContent, '');
+});
+
+test('위치를 켜다 실패하면 그때만 스위치 아래에 안내를 남긴다', async t => {
+  const f = await fixture(t, {geo:'denied'});
+  f.w.OjjudaParkFull.navigate('settings'); await f.settle();
+  const row = f.doc.querySelector('[data-park-settings="location"]');
+  const help = f.doc.getElementById('park-settings-location-help');
+  row.click(); await f.settle(); await f.settle();
+  row.click(); await f.settle(); await f.settle();
+  assert.equal(row.getAttribute('aria-checked'), 'true', 'a refused fix leaves the switch on');
+  assert.equal(help.hidden, false, 'the failure tells the member what to fix');
+  assert.match(help.textContent, /위치 권한이 막혀 있어요/);
+  assert.equal(row.getAttribute('aria-describedby'), 'park-settings-location-help');
+  row.click(); await f.settle(); await f.settle();
+  assert.equal(help.hidden, true, 'turning it off clears the note and its space');
+  assert.equal(help.textContent, '');
+  assert.equal(row.hasAttribute('aria-describedby'), false);
 });
 
 test('위치를 끄면 근처 탭도 꺼진 상태로 바뀌고 게스트에게는 메뉴가 없다', async t => {
