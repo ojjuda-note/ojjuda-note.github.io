@@ -120,8 +120,8 @@ async function run(){
     };
     await hero.locator('h1').waitFor();
     assert.equal(await hero.locator('.letter-date-name').textContent(),'오늘의 심리');
-    await page.waitForFunction(()=>[...document.querySelectorAll('.balance-choice img')]
-      .every(image=>image.complete&&image.naturalWidth>0));
+    assert.equal(await hero.locator('.balance-choice img').count(),0,'abstract answer choices stay textual');
+    assert.equal(await hero.locator('img').count(),0,'an unreviewed question has no random fallback scene');
     await showAnswers();
     assert.equal(await page.locator('#answers .history-heading h2').textContent(),'모두의 선택');
     await page.locator('#answers .choicecard').first().waitFor();
