@@ -128,7 +128,11 @@ function checkSprite(sprite, id, full, high = false) {
   if(sprite.photo){
     assert.equal(full,true,'only full forms use photographs');
     assert.ok(photoIds.has(id)&&id!==201,'only reviewed visible identities have photographs');
-    assert.match(sprite.pathname,new RegExp('/character-photos-20261209/'+id+'(?:-thumb)?\\.webp$'));
+    const revision=photoManifest.revisions?.[id]??photoManifest.revision;
+    assert.ok([
+      assets+'character-photos-'+revision+'/'+id+'.webp',
+      assets+'character-photos-'+revision+'/'+id+'-thumb.webp',
+    ].includes(sprite.pathname),'reviewed same-ID photograph revision for #'+id);
     assert.deepEqual(sprite.natural,sprite.pathname.endsWith('-thumb.webp')?[480,720]:[1024,1536]);
     assert.ok(sprite.width>0&&sprite.height>0,'photograph is visible for #'+id);
     return;
