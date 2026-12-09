@@ -1,4 +1,4 @@
-/* Pajang · visual member pages. Images explain the choice; controls stay beside it. */
+/* Pajang · visual member pages. Relevant scenes support clear, readable controls. */
 body.pj3 {
   --pj-paper:#f7f8fc; --pj-card:#fff; --pj-ink:#20242e; --pj-body:#343a48;
   --pj-sub:#626978; --pj-faint:#6b7280; --pj-line:#e9ebf2; --pj-line2:#dadee9;
@@ -41,10 +41,12 @@ body.pj3 {
 .pj3 #station :is(button,a,input,textarea,select):focus-visible {outline:3px solid var(--pj-accent); outline-offset:3px}
 .pj3 :is(.primary,.secondary) {min-height:44px}
 
-/* Today: full labels remain readable even when a question has four choices. */
+/* Today: one question scene, then a quiet list of complete answers. */
+/* Keep older member bundles readable while the stylesheet release rolls out. */
+.pj3 #station .pj-visual-choice-image {display:none}
 .pj3 .letter-hero.balance-hero.pj-visual-today {padding:0; background:transparent; border:0; border-radius:0; box-shadow:none}
 .pj3 .pj-visual-today .letter-copy {gap:20px}
-.pj3 .pj-visual-today .pajang-question-card {padding:0; border:0; border-radius:0; background:transparent; box-shadow:none}
+.pj3 .pj-visual-today .pajang-question-card {min-height:0; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none}
 .pj3 .pj-visual-today .pajang-question-card::before {display:none}
 .pj3 .pj-visual-today .letter-date {margin:0 0 12px; gap:5px 8px}
 .pj3 .pj-visual-today .letter-date-name {font-size:13px; letter-spacing:-.02em; color:var(--pj-accent-ink)}
@@ -52,54 +54,57 @@ body.pj3 {
 .pj3 .pj-visual-today .signal-budget {gap:4px}
 .pj3 .pj-visual-today .budget {font-size:10px}
 .pj3 .pj-visual-today .pajang-question-card h1 {font:750 clamp(23px,5.8vw,30px)/1.45 var(--sans); letter-spacing:-.055em; text-wrap:pretty}
+.pj3 #station .pj-question-scene {display:block; width:100%; height:auto; max-height:160px; aspect-ratio:12/5; margin:16px 0 0; border-radius:18px; object-fit:cover; background:var(--pj-warm)}
 .pj3 .pj-visual-today .pajang-answer-card {padding:0; border:0; border-radius:0; background:transparent}
-.pj3 .pj-visual-today .pj-visual-choices {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:10px}
-.pj3 .pj-visual-today .pj-visual-choice {
-  position:relative; display:flex; align-items:flex-end; min-width:0; min-height:290px;
-  padding:0; overflow:hidden; border:0; border-radius:21px; isolation:isolate;
-  color:#fff; background:#656a6f; text-align:left; box-shadow:none;
+.pj3 #station .pj-visual-today .pj-visual-choices {display:grid; grid-template-columns:minmax(0,1fr); align-items:stretch; gap:8px}
+.pj3 #station .pj-visual-today .pj-visual-choice {
+  position:relative; display:flex; align-items:center; gap:12px; width:100%; min-width:0; min-height:62px;
+  padding:14px 16px; border:1px solid var(--pj-line2); border-radius:15px;
+  color:var(--pj-ink); background:var(--pj-card); text-align:left; box-shadow:none;
 }
-.pj3 .pj-visual-choice-image {position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2}
-.pj3 .pj-visual-choice::after,.pj3 .pj-visual-option::after {content:""; position:absolute; inset:0; background:linear-gradient(180deg,#11182700 28%,#141b288c 66%,#141b28d9); z-index:-1; pointer-events:none}
-.pj3 .pj-visual-today .pj-visual-choice:hover {background:#656a6f; box-shadow:0 0 0 3px var(--pj-tint)}
-.pj3 .pj-visual-today .pj-visual-choice[aria-pressed=true] {box-shadow:0 0 0 3px var(--pj-accent)}
-.pj3 .pj-visual-choice-caption {display:flex; flex-direction:column; align-items:flex-start; gap:5px; width:100%; padding:50px 15px 20px; font:700 clamp(17px,4.5vw,23px)/1.5 var(--sans); text-align:left; overflow-wrap:anywhere; word-break:normal; text-wrap:pretty}
-.pj3 #station .balance-choices .pj-visual-choice .pj-visual-choice-caption em {display:block; align-self:flex-start; width:auto; height:auto; margin:0; padding:0; border:0; border-radius:0; background:transparent; color:#ffffffc9; font:600 11px/1.4 var(--sans)}
-.pj3 .pj-visual-choice-mark {position:absolute; right:13px; top:14px; display:grid; place-items:center; width:25px; height:25px; border:2px solid #fff; border-radius:50%; background:#20242e24}
-.pj3 .pj-visual-choice[aria-pressed=true] .pj-visual-choice-mark {background:var(--pj-accent); border-color:#fff}
-.pj3 .pj-visual-choice-help {margin:12px 0 0; text-align:center; font-size:12px; color:var(--pj-sub)}
-.pj3 .pj-visual-today .pj-visual-choice:last-child:nth-child(odd):not(:first-child) {grid-column:1 / -1; min-height:185px}
+.pj3 #station .pj-visual-today .pj-visual-choice:hover {border-color:var(--pj-accent); background:var(--pj-tint)}
+.pj3 #station .pj-visual-today .pj-visual-choice[aria-pressed=true] {border-color:var(--pj-accent); background:var(--pj-tint); outline:0; box-shadow:inset 0 0 0 1px var(--pj-accent)}
+.pj3 #station .pj-visual-choice-caption {display:flex; align-items:center; gap:10px; min-width:0; padding:0; font:500 15px/1.5 var(--sans); text-align:left; overflow-wrap:anywhere; word-break:normal; text-wrap:pretty}
+.pj3 #station .balance-choices .pj-visual-choice .pj-visual-choice-caption em {display:none}
+.pj3 #station .pj-visual-choice-mark {position:static; flex:none; display:grid; place-items:center; width:22px; height:22px; border:1.5px solid var(--pj-line2); border-radius:50%; background:var(--pj-card); color:#fff}
+.pj3 #station .pj-visual-choice[aria-pressed=true] .pj-visual-choice-mark {background:var(--pj-accent-strong); border-color:var(--pj-accent-strong)}
+.pj3 .pj-visual-choice-help {margin:0 0 10px; font-size:12px; color:var(--pj-sub)}
 .pj3 .pj-visual-today .balance-skiprow {margin-top:0; justify-content:center}
 .pj3 .pj-visual-today .balance-skiprow .textbtn {min-height:36px; margin:0; font-size:11px}
-.pj3 .pj-visual-today .balance-results {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
-.pj3 .balance-results .pj-visual-result {position:relative; display:flex; flex-direction:column; justify-content:flex-end; min-height:230px; min-width:0; padding:15px; border:0; border-radius:20px; overflow:hidden; isolation:isolate; background:#343a48; color:#fff}
-.pj3 .pj-visual-result::after {content:""; position:absolute; inset:0; background:linear-gradient(180deg,#11182700,#151c2ade); z-index:-1}
-.pj3 .balance-results .pj-visual-result.mine {box-shadow:inset 0 0 0 3px var(--pj-accent)}
-.pj3 .balance-results .pj-visual-result:last-child:nth-child(odd):not(:first-child) {grid-column:1 / -1; min-height:175px}
-.pj3 .balance-results .pj-visual-result .balance-label {display:flex; flex-direction:column; align-items:flex-start; gap:10px; color:#fff; font-size:15px; line-height:1.5}
-.pj3 .balance-results .pj-visual-result .balance-label>span {display:block; overflow-wrap:anywhere}
-.pj3 .balance-results .pj-visual-result .balance-label em {display:block; width:auto; height:auto; margin:0 0 3px; color:#fff; background:transparent; font-size:10px}
-.pj3 .balance-results .pj-visual-result .balance-label>b {color:#fff; font-size:23px; line-height:1.3}
-.pj3 .balance-results .pj-visual-result .balance-mine {display:inline-block; margin:5px 0 0 5px; padding:2px 5px; border-radius:5px; background:#fff; color:#5c4ac4; font-size:10px}
-.pj3 .balance-results .pj-visual-result .balance-bar {height:4px; margin-top:10px; background:#ffffff4d}
-.pj3 .balance-results .pj-visual-result .balance-bar i {background:#d4cdff}
-.pj3 .balance-results .pj-visual-result small {color:#fff; margin-top:5px}
+.pj3 #station .pj-visual-today .balance-results {display:grid; grid-template-columns:minmax(0,1fr); gap:8px}
+.pj3 #station .balance-results .pj-visual-result {display:flex; flex-direction:column; min-width:0; padding:14px 16px; border:1px solid var(--pj-line); border-radius:15px; background:var(--pj-card); color:var(--pj-body)}
+.pj3 #station .balance-results .pj-visual-result.mine {border-color:var(--pj-accent); background:var(--pj-tint)}
+.pj3 #station .balance-results .pj-visual-result .balance-label {display:flex; align-items:flex-start; gap:14px; color:var(--pj-ink); font-size:14px; line-height:1.5}
+.pj3 #station .balance-results .pj-visual-result .balance-label>span {display:block; overflow-wrap:anywhere}
+.pj3 #station .balance-results .pj-visual-result .balance-label em {display:none}
+.pj3 #station .balance-results .pj-visual-result .balance-label>b {color:var(--pj-accent-ink); font-size:20px; line-height:1.3}
+.pj3 #station .balance-results .pj-visual-result .balance-mine {display:inline-block; margin:4px 0 0 5px; padding:2px 6px; border-radius:5px; background:var(--pj-card); color:var(--pj-accent-ink); font-size:10px}
+.pj3 #station .balance-results .pj-visual-result .balance-bar {height:4px; margin-top:10px; background:var(--pj-line)}
+.pj3 #station .balance-results .pj-visual-result .balance-bar i {background:var(--pj-accent)}
+.pj3 #station .balance-results .pj-visual-result small {color:var(--pj-sub); margin-top:5px}
 .pj3 .pj-visual-today .balance-read {margin:16px 0; padding:16px; background:var(--pj-card); border:1px solid var(--pj-line); border-radius:16px; color:var(--pj-body)}
 .pj3 .pj-visual-today .balance-follow {margin-top:16px}
 .pj3 .pj-visual-today .balance-reason textarea {background:var(--pj-card); border:1px solid var(--pj-line2); border-radius:14px; color:var(--pj-body)}
 .pj3 .pj-visual-today .balance-sides {gap:8px; flex-wrap:wrap}
 .pj3 .pj-visual-today .balance-sides button {flex:1; justify-content:center; padding:10px; background:var(--pj-card); border:1px solid var(--pj-line); border-radius:13px; font-size:12px}
-.pj3 .pj-visual-today .today-actions {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:20px 0 0; padding:0; border:0; background:transparent}
-.pj3 .pj-visual-today .today-actions>button:nth-child(n) {display:flex; flex-direction:column; justify-content:center; gap:7px; min-height:74px; padding:10px 4px; border:1px solid var(--pj-line); border-radius:17px; background:var(--pj-card); color:var(--pj-ink); font-size:11px}
-.pj3 .pj-visual-today .today-actions>button:nth-child(n) svg {width:22px; height:22px; color:var(--pj-accent-ink)}
-.pj3 .pj-visual-today .pj-visual-samples {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:0; border:0}
-.pj3 .pj-visual-samples legend {margin-bottom:8px; color:var(--pj-sub); font-size:12px}
-.pj3 .pj-visual-today .pj-visual-option {position:relative; display:flex; align-items:flex-end; min-height:190px; margin:0; padding:44px 13px 16px; isolation:isolate; overflow:hidden; border:0; border-radius:18px; background:#343a48; color:#fff; font-size:14px; line-height:1.55}
-.pj3 .pj-visual-option input {position:absolute; top:13px; right:13px; width:22px; height:22px; margin:0; accent-color:var(--pj-accent)}
-.pj3 .pj-visual-option:has(input:checked) {box-shadow:0 0 0 3px var(--pj-accent)}
-.pj3 .pj-visual-today .pj-visual-option:last-of-type:nth-of-type(odd):not(:first-of-type) {grid-column:1 / -1; min-height:150px}
-.pj3 .pj-visual-option-text {overflow-wrap:anywhere}
-.pj3 .pj-visual-today .pajang-answer-split {display:grid; grid-template-columns:1fr; gap:18px}
+.pj3 #station .pj-visual-today .today-actions {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:24px 0 0; padding:16px 0 0; border:0; border-top:1px solid var(--pj-line); background:transparent}
+.pj3 #station .pj-visual-today .today-actions>button:nth-child(n) {display:flex; flex-direction:row; justify-content:center; gap:5px; min-height:44px; padding:6px 2px; border:0; border-radius:10px; background:transparent; color:var(--pj-sub); font-size:11px}
+.pj3 #station .pj-visual-today .today-actions>button:nth-child(n) svg {width:16px; height:16px; color:var(--pj-sub)}
+.pj3 #station .pj-visual-today .pj-visual-samples {display:grid; grid-template-columns:minmax(0,1fr); gap:8px; min-width:0; margin:0; padding:0; border:0}
+.pj3 #station .pj-visual-samples legend {float:none; width:100%; margin:0 0 10px; padding:0; color:var(--pj-sub); font-size:13px; font-weight:500}
+.pj3 #station .pj-visual-today .pj-visual-option {position:relative; display:flex; align-items:center; gap:12px; min-height:62px; margin:0; padding:14px 16px; border:1px solid var(--pj-line2); border-radius:15px; background:var(--pj-card); color:var(--pj-ink); font:500 15px/1.5 var(--sans); cursor:pointer; text-align:left}
+.pj3 #station .pj-visual-option input {position:static; flex:none; appearance:none; width:22px; height:22px; margin:0; border:1.5px solid var(--pj-line2); border-radius:50%; background:var(--pj-card); cursor:pointer}
+.pj3 #station .pj-visual-option input:checked {border:6px solid var(--pj-accent-strong)}
+.pj3 #station .pj-visual-option:has(input:checked) {border-color:var(--pj-accent); background:var(--pj-tint); outline:0; box-shadow:inset 0 0 0 1px var(--pj-accent)}
+.pj3 #station .pj-visual-option:has(input:disabled) {cursor:default; opacity:.65}
+.pj3 #station .pj-visual-option-text {min-width:0; overflow-wrap:anywhere; word-break:keep-all}
+.pj3 #station .pj-visual-today .pajang-answer-split {display:grid; grid-template-columns:minmax(0,1fr); gap:10px; margin:0}
+.pj3 #station .pj-visual-today .pj-answer-custom {min-height:44px; padding:10px 16px; border-color:transparent; background:transparent; color:var(--pj-sub)}
+.pj3 #station .pj-visual-today .pajang-written textarea {min-height:108px; border-radius:15px; font-size:16px}
+.pj3 #station .pj-visual-today .pajang-answer-card:has(.pajang-answer-split) .balance-actions {flex-direction:column; align-items:stretch; gap:8px; margin-top:12px}
+.pj3 #station .pj-visual-today .pajang-answer-card:has(.pajang-answer-split) .balance-actions .primary {width:100%; min-height:50px; border-radius:15px}
+.pj3 #station .pj-visual-today .pajang-answer-card:has(.pajang-answer-split) .balance-actions .textbtn {align-self:center}
+.pj3 #station .pj-answer-status {display:flex; align-items:center; gap:5px; margin:12px 0 0; color:var(--pj-accent-ink); font-size:12px}
 
 /* People: each interest photograph is a destination, with real identity and score. */
 .pj3 .harmony-seg {padding:4px; margin:0 0 18px; border:0; border-radius:16px; background:var(--pj-line)}
@@ -212,8 +217,7 @@ body.pj3 {
   .pj3 .station-layout {padding:0 28px}
   .pj3 .pajang-mast .ojjuda-service-header {padding:0 28px}
   .pj3 #station .station-layout>.station-content.wrap {padding-top:30px}
-  .pj3 .pj-visual-today .pj-visual-choice {min-height:380px}
-  .pj3 .balance-results .pj-visual-result {min-height:300px}
+  .pj3 #station .pj-question-scene {max-height:220px}
   .pj3 #matches .cardgrid {grid-template-columns:repeat(2,minmax(0,1fr))}
   .pj3 #matches .answercard.pj-visual-person {min-height:330px}
   .pj3 .pj-person-content {padding:16px 13px; gap:5px}
@@ -231,8 +235,7 @@ body.pj3 {
 @media (max-width:359px) {
   .pj3 .station-layout {padding:0 14px}
   .pj3 .pajang-mast .ojjuda-service-header {padding:0 14px}
-  .pj3 .pj-visual-today .pj-visual-choice {min-height:250px}
-  .pj3 .pj-visual-choice-caption {padding:48px 12px 16px; font-size:16px}
+  .pj3 #station .pj-visual-today .pj-visual-choice,.pj3 #station .pj-visual-today .pj-visual-option {gap:10px; padding:12px}
   .pj3 .pj-person-content {padding:14px; gap:6px}
   .pj3 #matches .pj-visual-person .person {gap:7px}
   .pj3 #matches .pj-visual-person .person .avatar {width:39px; height:39px}
