@@ -4,12 +4,15 @@
   const services = Object.freeze({
     agit: Object.freeze({label:'아지트', home:'overview'}),
     park: Object.freeze({label:'공원', home:'cards'}),
-    pajang: Object.freeze({label:'파장', home:'pajang-answers'})
+    pajang: Object.freeze({label:'파장', home:'pajang-answers'}),
+    // 포커스 검토는 별도 관리 화면이며, 다른 서비스처럼 World 작업 공간 안에 탭을 두지 않는다.
+    focus: Object.freeze({label:'포커스', home:'focus-review', page:'/admin/focus-review/'})
   });
   const dedicated = Object.freeze({
     agit: Object.freeze(['messages','groups','photo-stages','drinking-prompts','fortune-purchases','trash-messages','assets']),
     park: Object.freeze(['cards','risk','map','note-users','spam','trash-cards']),
-    pajang: Object.freeze(['pajang-answers','pajang-catalog','pajang-assessments','pajang-questions','pajang-chats','pajang-characters'])
+    pajang: Object.freeze(['pajang-answers','pajang-catalog','pajang-assessments','pajang-questions','pajang-chats','pajang-characters']),
+    focus: Object.freeze(['focus-review'])
   });
   const common = Object.freeze(['overview','visitors','users','suspended','referrals','settings','reports','feedback',
     'errors','connections','activity','notice','words','rewards','trash-all','trash-accounts','trash-other']);
@@ -20,5 +23,6 @@
   const owner = tab => Object.keys(dedicated).find(service => dedicated[service].includes(tab)) || null;
   const allows = (service,tab) => common.includes(tab) || external.includes(tab) || dedicated[normalize(service)].includes(tab);
   const resolve = (value,tab) => valid(value) ? value : owner(tab) || 'agit';
-  window.OjjudaAdminScope = Object.freeze({services,dedicated,common,external,valid,normalize,owner,allows,resolve});
+  const page = value => valid(value) ? services[value].page || null : null;
+  window.OjjudaAdminScope = Object.freeze({services,dedicated,common,external,valid,normalize,owner,allows,resolve,page});
 })();

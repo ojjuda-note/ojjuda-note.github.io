@@ -217,7 +217,7 @@ async function checkServiceLayout(context) {
       ['운영 현황','회원·ZU','아지트 관리','신고·안전','운영·보관']);
     for(const [id,title,home] of [['park','공원','cards'],['pajang','파장','pajang-answers'],['agit','아지트','overview']]){
       await service(id);
-      await page.getByRole('heading',{name:title+' 관리자모드',exact:true}).waitFor();
+      await page.getByRole('heading',{name:title+' 관리자 모드',exact:true}).waitFor();
       assert.equal((await current()).tab,home);
       assert.equal(await page.locator('[data-act="adm-service"][aria-pressed="true"]').getAttribute('data-v'),id);
       for(const [owner,tabs] of Object.entries(await page.evaluate(()=>OjjudaAdminScope.dedicated))){
@@ -231,6 +231,8 @@ async function checkServiceLayout(context) {
         await tab('pajang-chats');await mounted('pajang-chats');assert.equal(await page.evaluate(()=>fixture.options['pajang-chats'].view),'chats');
       }
     }
+    assert.equal(await page.locator('.adm-service-switch a[href="/admin/focus-review/"]').textContent(), '포커스',
+      'the Focus review page is a first-class administrator service');
     const directory=page.locator('[data-admin-directory]');
     assert.equal(await directory.getAttribute('aria-expanded'),'false');
     assert.ok(await page.locator('.adm-queue').isVisible());
@@ -388,7 +390,7 @@ async function checkServiceLayout(context) {
     assert.deepEqual(await current(), { area: 'payment', tab: 'fortune-purchases' });
     assert.equal(await page.evaluate(() => fixture.controllers['fortune-purchases'] !== previousFortuneController), true);
     await area('content');
-    assert.deepEqual(await page.locator('.adm-menu-group[data-group="content"] .adm-menu-link').allTextContents(), ['쪽지 관리','그룹 관리','포토땅따먹기','술게임 질문·단어 관리','자료 모아보기']);
+    assert.deepEqual(await page.locator('.adm-menu-group[data-group="content"] .adm-menu-link').allTextContents(), ['쪽지 관리','그룹 관리','포토땅따먹기','술게임 질문·단어 관리','자료 모아보기','포커스 사진 검토']);
     await openDirectory();
     await page.locator('.adm-menu-group[data-group="content"] .adm-menu-link[data-area="content"][data-v="drinking-prompts"]').click();
     await mounted('drinking-prompts');
@@ -461,7 +463,7 @@ async function checkServiceLayout(context) {
       assert.equal(await page.locator('[data-act="adm-cr"], [data-act="adm-chatlim"], [data-act="adm-content-kind"]').count(), 0);
     }
     assert.deepEqual(await page.locator('.adm-site-links [data-act="adm-back"]').allTextContents(), ['← 뒤로']);
-    assert.equal(await page.locator('.adm-menu-external a').last().textContent(), '원고실');
+    assert.equal(await page.locator('.adm-menu-external').count(), 0, 'the retired manuscript-room link is gone from every administrator view');
     assert.equal(await page.locator('.adm-site-links [data-act="adm-back"]').getAttribute('type'), 'button');
     // Both Back controls restore the actual visited administrator view.
     await area('operations'); const previousOperation=await current(); await tab('errors');

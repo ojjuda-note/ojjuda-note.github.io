@@ -70,6 +70,7 @@ final class CommunityLearning {
     static synchronized void schedule(Context context,SharedPreferences prefs){
         Context app=context.getApplicationContext();
         DetailReviewClient.schedule(app);
+        ReferenceReviewClient.schedule(app);
         if(pending!=null)pending.cancel(false);
         pending=worker.schedule(()->{
             try{sync(ReferenceAlbum.get(app).getWritableDatabase(),prefs,new CommunityTransport(),System.currentTimeMillis());}

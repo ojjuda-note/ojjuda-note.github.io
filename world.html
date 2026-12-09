@@ -122,9 +122,9 @@
 <!-- 서버 연결 정보 (같은 폴더의 config.js). 없으면 체험 모드로 실행돼요 -->
 <script src="/shared/vendor/supabase-js/2.117.2/supabase.js" defer></script>
 <script src="config.js?v=20261205-agit-junior1" defer></script>
-<link rel="stylesheet" href="/admin/navigation.css?v=20261204-admin-console1" media="print" onload="this.media='all'">
-<script src="/admin/service-scope.js?v=bb0fd4d891c7" defer></script>
-<script src="/admin/navigation.js?v=915cb6d745cc" defer></script>
+<link rel="stylesheet" href="/admin/navigation.css?v=20261210-focus-admin1" media="print" onload="this.media='all'">
+<script src="/admin/service-scope.js?v=20261210-focus-admin1" defer></script>
+<script src="/admin/navigation.js?v=20261210-focus-admin1" defer></script>
 <script src="/admin/world-admin-loader.js?v=b67a147814a6" defer></script>
 <link rel="stylesheet" href="/features/friends/friend-messages.css?v=20261201-message-apps1" media="print" onload="this.media='all'">
 <script src="/features/friends/friend-messages.js?v=20261205-received-coupon1" defer></script>
@@ -503,7 +503,7 @@ window.OjjudaMoleRound ??= (() => {
 <link rel="stylesheet" href="/shared/brand/service-banners.css?v=20261209-banners5">
 <script src="/features/focus/entry.js?v=20261206-focus-app-39" defer></script>
 <script src="/shared/brand/service-banners.js?v=20261209-banners5" defer></script>
-<link rel="stylesheet" href="/admin/shell.css?v=20261204-admin-console1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/admin/shell.css?v=20261210-focus-admin1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/shared/brand/service-notice.css?v=20261126-group-menu1">
 <script src="/shared/brand/service-notice.js?v=20261126-group-menu1" defer></script>
 <script src="/shared/location/location.js?v=20261210-park-nearby1" defer></script>
@@ -768,6 +768,9 @@ function normalizeAdminView(view){
 function restoreWorldAdminView(requestedTab){
  worldAdminViewReady=true;
  requestedTab=adminRetiredTabs[requestedTab]||requestedTab;
+ const requestedService=window.OjjudaAdminScope?.resolve(new URL(location.href).searchParams.get("from"),requestedTab);
+ const requestedPage=window.OjjudaAdminScope?.services[requestedService]?.page;
+ if(requestedPage){location.replace(requestedPage);return false}
  const ownerBound=boundWorldAdminOwner();
  if(!D.online||!D.isAdmin||!D.user?.id||ownerBound&&ownerBound!==D.user.id||worldAdminBootOwners.some(owner=>owner!==D.user.id)){
   clearWorldAdminView();
@@ -857,7 +860,9 @@ function y0(){
   <nav class="adm-site-links" aria-label="관리 도구"><button type="button" data-act="adm-back">← 뒤로</button>
     ${showRefresh?'<button type="button" data-act="adm-refresh">새로고침</button>':''}
     <button type="button" data-act="adm-exit">${w(serviceLabel)}로 돌아가기</button></nav>
-  <nav class="adm-service-switch" aria-label="관리할 서비스">${Object.entries(services).map(([id,service])=>`<button type="button" data-act="adm-service" data-v="${id}" aria-pressed="${id===worldAdminService}">${w(service.label)}</button>`).join('')}</nav>
+  <nav class="adm-service-switch" aria-label="관리할 서비스">${Object.entries(services).map(([id,service])=>service.page
+    ? `<a href="${w(service.page)}" data-v="${id}">${w(service.label)}</a>`
+    : `<button type="button" data-act="adm-service" data-v="${id}" aria-pressed="${id===worldAdminService}">${w(service.label)}</button>`).join('')}</nav>
  </header>`;
  t+=window.OjjudaAdminNavigation?.render({service:worldAdminService,area:L.area,tab:L.tab,summary:L.cache.overview&&!L.cache.overview.error?L.cache.overview:adminMenuSummary.data})||
   (wr("adm-area",adminAreas.filter(([area])=>adminTabsByArea[area]?.some(([tab])=>adminScopeAllows(tab))),L.area).replace('class="seg"','class="seg adm-areas"')+wr("adm-tab",scope.filter(([id])=>id!=="rewards"),L.tab).replace('class="seg"','class="seg adm-tabs"'));
@@ -3230,6 +3235,7 @@ function adminIsHome(){return g.tab==="admin"&&L.tab===(window.OjjudaAdminScope?
 function openWorldAdmin(tab,service){
  if(!D.online||!D.isAdmin||!D.user?.id||!adminCanLeave())return false;
  const scope=window.OjjudaAdminScope;worldAdminService=scope?.resolve(service,tab)||"agit";
+ const page=scope?.services[worldAdminService]?.page;if(page){location.assign(page);return false;}
  if(!adminScopeAllows(tab))tab=scope.services[worldAdminService].home;
  const area=adminAreaForTab(tab);if(!adminTabsByArea[area]?.some(([id])=>id===tab))return false;
  worldVisitRequest++;g.tab="admin";g.visiting=null;g.visitData=null;g.sel=null;
@@ -3938,7 +3944,9 @@ Object.assign(sr,Ln,im,Pf,yf,mm,$0,r0,Qp,G0,fp);
 sr["adm-back"]=()=>worldNavigation?.back()??adminBack();
 sr["navigation-back"]=()=>worldNavigation?.back();
 sr["adm-exit"]=()=>exitWorldAdmin();
-sr["adm-service"]=input=>{const scope=window.OjjudaAdminScope;if(scope?.valid(input.v))openWorldAdmin(scope.services[input.v].home,input.v);};
+sr["adm-service"]=input=>{const scope=window.OjjudaAdminScope;if(!scope?.valid(input.v))return;
+ const page=scope.services[input.v].page;if(page){location.assign(page);return;}
+ openWorldAdmin(scope.services[input.v].home,input.v);};
 sr["adm-open"]=(input)=>{
  const area=input.area,tab=input.v;
  if(!adminScopeAllows(tab)||!adminTabsByArea[area]?.some(([id])=>id===tab))return;

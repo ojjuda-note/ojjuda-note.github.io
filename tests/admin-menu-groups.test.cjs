@@ -26,6 +26,8 @@ for(const [area,tabs] of Object.entries({
   operations:['notice','spam','words','connections','errors','activity'],
   library:['assets']
 }))for(const tab of tabs)assert.ok(actual.includes(`${area}:${tab}`),`keep ${area}/${tab}`);
+assert.equal(window.OjjudaAdminScope.services.focus.page,'/admin/focus-review/','Focus opens its own review screen');
+assert.equal(window.OjjudaAdminScope.owner('focus-review'),'focus');
 assert.equal(nav.activeGroup('payment','users'),'members');
 assert.equal(nav.activeGroup('account','users'),'members');
 assert.equal(nav.activeGroup('content','risk'),'safety');
@@ -40,7 +42,10 @@ assert.equal(counts['support:reports'],'5');
 assert.equal(counts['support:feedback'],'2');
 assert.equal(counts['operations:errors'],'1');
 assert.match(host.textContent,/상품권 등록/);
-assert.match(host.textContent,/원고실/);
+assert.doesNotMatch(host.textContent,/원고실/,'the retired manuscript-room link stays out of the menu');
+assert.equal(host.querySelector('.adm-menu-external'),null);
+assert.match(host.textContent,/포커스 사진 검토/);
+assert.match(host.querySelector('a[href="/admin/focus-review/"]').textContent,/포커스/,'the review page stays reachable from the service menu');
 
 assert.equal(host.querySelectorAll('[data-admin-folder]').length,6,'all five folders and the full index stay visible');
 assert.deepEqual([...host.querySelectorAll('.adm-menu-group:not([hidden])')].map(e=>e.dataset.group),['status']);

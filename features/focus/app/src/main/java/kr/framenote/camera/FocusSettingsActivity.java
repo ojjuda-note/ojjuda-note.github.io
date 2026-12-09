@@ -97,7 +97,7 @@ public class FocusSettingsActivity extends Activity {
                 "포커스로 찍으면 원본을 보관하고, 촬영이 끝나면 밝기와 색감을 자동으로 맞춰 갤러리에 저장해요. 최근 사진에는 보정한 결과가 먼저 보여요. 구도 점수가 90% 이상이고 초점·밝기·흔들림이 안정되면 첫 장을 바로 찍어요. 이후에는 최소 0.5초 간격으로 찍어요. 셔터 버튼을 누르면 직접 찍을 수 있어요.\n\n왼쪽 위 색감 버튼을 누르면 필터 목록이 열리고, 하나를 고르면 다시 접혀요.\n\n오른쪽 아래 줌 버튼을 누르면 막대가 위로 열려요. 배수를 누르거나 막대를 위아래로 밀어 조절하세요. 자동 줌을 누르면 카메라가 다시 배율을 정해요. 셔터 옆 ‘동영상’을 누르고 빨간 버튼을 누르면 녹화해요. 자동 색보정을 지원하는 카메라에서는 조명이 바뀔 때 밝기와 색감이 서서히 조절돼요. 사진 셔터를 길게 누르면 바로 동영상 녹화를 시작해요. 손을 떼도 계속 녹화되고, 빨간 정지 버튼을 누르면 저장돼요.\n\n여러 사람 중 주인공을 고르려면 미리보기의 얼굴이나 상반신을 터치하세요. 설정의 ‘촬영·저장’에서 사진 저장 방식을 ‘보정본 저장 후 보기 · 추가 편집’로 바꾸면 보정본이 먼저 열려요. ‘추가 편집 보기’를 눌러 추천 사진을 옆으로 넘겨 보고, 저장할 사진은 오른쪽 위의 원을 눌러 체크하세요. 크게 보기에서 원본과 비교할 수 있어요. 선택한 사진은 갤러리의 오쭈다포커스 앨범에 저장돼요. 촬영 화면의 최근 사진을 길게 누르면 보관 중인 촬영본을 다시 열거나 삭제할 수 있어요."));
         link(help,"상황별 촬영 팁",this::openTips);
         link(help,"자동 보정은 어떻게 하나요?",() -> info("자동 보정",
-                "촬영 전에는 인물의 위치와 수평을 보고 구도를 맞춰요. 흑백 같은 필터를 골라도 구도 안내와 자동 줌은 계속 작동해요. 촬영 후에는 사진의 밝기와 색을 따로 확인해요. 구도를 직접 골라도 자동 색감을 사용할 수 있어요. 자동 색감에서는 풍경·음식·전신 착장·카페 실내·숙소 객실·별장형 외관에 맞는 범위에서 조절하고, 이미 자연스러우면 그대로 둬요. 의류 모델컷과 비슷한 장면에서는 옷 색과 질감을 살린 사진도 추천해요. 서 있는 전신이 잘 보이면 머리와 신발 여백을 함께 맞춰요. 단풍길·트리·착장·2인 사진은 인물 배치와 배경의 명암·색감을 참고 사진과 비교해 추천해요.\n\n배율과 저장할 구도는 포커스가 조절해요. 휴대폰을 움직여야 할 때는 화면에 방향을 알려드려요.",
+                "휴대폰에서 장면과 자세를 알아보고 밝기와 색을 측정해요. 자동 색감에서는 풍경·음식·전신 착장·카페 실내·숙소 객실·별장형 외관에 맞는 범위에서 조절하고, 이미 자연스러우면 그대로 둬요. 의류 모델컷과 비슷한 장면에서는 옷 색과 질감을 살린 사진도 추천해요. 서 있는 전신이 잘 보이면 머리와 신발 여백을 함께 맞춰요. 단풍길·트리·착장·2인 사진은 인물 배치와 배경의 명암·색감을 참고 사진과 비교해 추천해요.\n\n배율과 저장할 구도는 포커스가 조절해요. 휴대폰을 움직여야 할 때는 화면에 방향을 알려드려요.",
                 "참고 작품 보기",this::showStudyCredits));
         link(help,"개인정보 보호",this::privacy);
         link(help,"오쭈다 서비스 이용약관",() -> web("/terms.html"));
@@ -301,6 +301,7 @@ public class FocusSettingsActivity extends Activity {
     private static final String COMMUNITY_NOTICE="참여 후 새로 등록한 참고 사진의 밝기·색감과 화면 속 위치·크기를 몇 단계로 나눠요. 비슷한 사진끼리 평균을 낸 숫자와 이 설치에서 만든 임의 번호만 서버로 보내요. 사진 원본·축소본, 얼굴 특징, 위치 정보는 휴대폰에 남아요.\n\n같은 조건에 3개 이상의 설치가 참여하면 공동 추천에 반영해요. 등록한 사진을 지우면 통계를 다시 계산해요. 참여를 중단하면 다음 연결 때 서버의 내 기여분도 삭제해요.";
     private void communityControls(){
         referenceCard.addView(DetailConsent.options(this,true,yes->DetailConsent.saveChoice(this,yes)),-1,-2);
+        referenceCard.addView(ReferenceConsent.options(this,true,yes->ReferenceConsent.saveChoice(this,yes)),-1,-2);
         toggle(referenceCard,"공동 추천 자동 사용",CommunityLearning.USE,true);
         boolean enrolled;
         try{enrolled=CommunityLearning.participating(ReferenceAlbum.get(this).getReadableDatabase());}
@@ -355,7 +356,10 @@ public class FocusSettingsActivity extends Activity {
         catch(android.database.sqlite.SQLiteException e){info("참고 사진","사진을 열 수 없어요.");return;}
         AlertDialog.Builder detail=new FocusMenu(this,entry.label).setView(image)
                 .setNegativeButton("닫기",null).setNeutralButton("삭제",(d,w)->{
-                    try{ReferenceAlbum.get(this).remove(entry.id);thumbnailCache.remove(entry.id);
+                    try{
+                        String request=ReferenceAlbum.get(this).remove(entry.id);
+                        ReferenceReviewClient.withdraw(this,request);
+                        thumbnailCache.remove(entry.id);
                         if(prefs.getLong(ReferenceAlbum.PIN,-1)==entry.id)prefs.edit().remove(ReferenceAlbum.PIN).apply();
                         ReferenceImport.notifyChanged(prefs);CommunityLearning.schedule(this,prefs);referenceState(false);}
                     catch(android.database.sqlite.SQLiteException e){info("참고 사진","사진을 삭제하지 못했어요.");}
@@ -488,7 +492,7 @@ public class FocusSettingsActivity extends Activity {
     }
     private void privacy() {
         AlertDialog.Builder b = new FocusMenu(this,"개인정보 보호")
-                .setMessage("카메라 화면과 얼굴·자세 분석은 휴대폰 안에서 처리해요. 촬영한 원본은 갤러리에 먼저 저장하고 자동 보정한 결과를 보여줘요. 추가 편집을 켜면 편집용 촬영본은 앱 안에 보관하고, 고른 편집본을 갤러리에 따로 저장해요. 촬영 목록에서 보관한 촬영본을 삭제할 수 있어요. 동영상은 갤러리에 저장해요. 동영상 소리를 녹음할 때만 마이크를 사용하며, 오쭈다 서버로 자동 전송하지 않아요.\n\n선택한 참고 사진의 축소본과 장면·색감·구도 정보는 휴대폰의 앱 전용 공간에 저장해요. 원본의 위치 정보는 복사하지 않아요. 설정에서 저장한 사진을 삭제하면 축소본과 분석 정보가 함께 지워져요.\n\n공동 추천을 사용하면 공개된 색감·구도 통계를 내려받아요. 공동 학습은 별도 동의를 받아요. "+COMMUNITY_NOTICE+"\n\n상세보정은 사진을 새 복사본으로 저장해요. ‘참고 사진’에서 AI 학습에 동의하면 이후 수동으로 상세보정해 저장한 사진의 보정 전·후 축소본과 조절값을 검토 담당자가 비교해요. 동의 여부는 언제든지 바꿀 수 있어요. 승인된 조절값은 ‘공동 추천 자동 사용’을 켠 기기의 AI 보정에 반영돼요.\n\n보정 전후 비교를 위해 최근 보정 사진의 촬영 원본과 보정값을 앱 전용 캐시에 보관해요. 최대 24장·96MiB까지 보관하며, 저장 공간이 부족하면 더 일찍 정리될 수 있어요. 휴대폰 설정에서 오쭈다포커스의 저장공간 → 캐시 삭제를 누르면 지울 수 있어요.\n\n최근 사진 정보와 촬영 설정은 앱 안에 저장해요. 사진과 동영상은 갤러리에서 삭제하고, 카메라와 마이크 권한은 휴대폰 설정에서 관리할 수 있어요.\n\n외부 브라우저로 방문한 웹사이트에는 해당 사이트의 개인정보처리방침이 적용돼요.")
+                .setMessage("카메라 화면과 얼굴·자세 분석은 휴대폰 안에서 처리해요. 촬영한 원본은 갤러리에 먼저 저장하고 자동 보정한 결과를 보여줘요. 추가 편집을 켜면 편집용 촬영본은 앱 안에 보관하고, 고른 편집본을 갤러리에 따로 저장해요. 촬영 목록에서 보관한 촬영본을 삭제할 수 있어요. 동영상은 갤러리에 저장해요. 동영상 소리를 녹음할 때만 마이크를 사용하며, 오쭈다 서버로 자동 전송하지 않아요.\n\n선택한 참고 사진의 축소본과 장면·색감·구도 정보는 휴대폰의 앱 전용 공간에 저장해요. 원본의 위치 정보는 복사하지 않아요. 설정에서 저장한 사진을 삭제하면 축소본과 분석 정보가 함께 지워져요.\n\n참고 사진 검토에서 ‘예’를 선택하면 이후 새로 추가하는 참고 사진의 축소본(최대 960px)과 장면 종류·밝기·색감·인물 위치·크기 정보를 검토 담당자에게 보내요. 위치·촬영 기기 같은 원본 메타데이터는 지운 뒤 보내요. 사진을 삭제하거나 ‘아니요’를 선택하면 서버에 남은 내 사진도 함께 철회해요. 승인한 구도·색감 정보만 공동 참고 사진 학습에 반영돼요.\n\n공동 추천을 사용하면 공개된 색감·구도 통계를 내려받아요. 공동 학습은 별도 동의를 받아요. "+COMMUNITY_NOTICE+"\n\n상세보정은 사진을 새 복사본으로 저장해요. ‘참고 사진’에서 AI 학습에 동의하면 이후 수동으로 상세보정해 저장한 사진의 보정 전·후 축소본과 조절값을 검토 담당자가 비교해요. 동의 여부는 언제든지 바꿀 수 있어요. 승인된 조절값은 ‘공동 추천 자동 사용’을 켠 기기의 AI 보정에 반영돼요.\n\n보정 전후 비교를 위해 최근 보정 사진의 촬영 원본과 보정값을 앱 전용 캐시에 보관해요. 최대 24장·96MiB까지 보관하며, 저장 공간이 부족하면 더 일찍 정리될 수 있어요. 휴대폰 설정에서 오쭈다포커스의 저장공간 → 캐시 삭제를 누르면 지울 수 있어요.\n\n최근 사진 정보와 촬영 설정은 앱 안에 저장해요. 사진과 동영상은 갤러리에서 삭제하고, 카메라와 마이크 권한은 휴대폰 설정에서 관리할 수 있어요.\n\n외부 브라우저로 방문한 웹사이트에는 해당 사이트의 개인정보처리방침이 적용돼요.")
                 .setNeutralButton("촬영 권한",(dialog,which) -> launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.fromParts("package",getPackageName(),null))))
                 .setNegativeButton("방침 전문",(dialog,which) -> web("/features/focus/privacy.html")).setPositiveButton("닫기",null);
         Skin.bottomDialog(this,b.create());

@@ -22,7 +22,7 @@
   background:var(--surface-2,var(--surface)); color:var(--ink); font:inherit; font-size:16px;
 }
 .adm-folder-tabs{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; margin:14px 0; }
-.adm-folder-tab,.adm-menu-link,.adm-menu-pin,.adm-menu-external a {
+.adm-folder-tab,.adm-menu-link,.adm-menu-pin {
   display:flex; align-items:center; gap:5px; min-width:0; min-height:44px; padding:7px;
   border:0; border-radius:7px; background:transparent; color:var(--ink); font:inherit; line-height:1.4;
   text-align:start; text-decoration:none; cursor:pointer; overflow-wrap:anywhere;
@@ -30,7 +30,7 @@
 .adm-folder-tab { border:1px solid var(--line); justify-content:center; font-size:14px; }
 .adm-folder-tab[aria-pressed=true],.adm-menu-link[aria-current=page] { background:var(--accent-soft); color:var(--accent-ink); font-weight:700; }
 .adm-folder-tab[aria-pressed=true] { border-color:var(--accent-ink); }
-.adm-menu-group,.adm-menu-favorites,.adm-menu-external { padding-top:12px; margin-top:10px; border-top:1px solid var(--line); }
+.adm-menu-group,.adm-menu-favorites { padding-top:12px; margin-top:10px; border-top:1px solid var(--line); }
 .adm-menu-favorites h3,.adm-menu-group h3 { color:var(--ink-2); font-size:14px; }
 .adm-menu-item { display:flex; align-items:stretch; gap:2px; }
 .adm-menu-link { flex:1; justify-content:space-between; font-size:15px; font-weight:550; }
@@ -40,7 +40,6 @@
   display:inline-block; flex:none; padding:1px 6px; border-radius:5px; font-size:12px; font-weight:700;
   background:var(--accent-soft); color:var(--accent-ink); font-variant-numeric:tabular-nums;
 }
-.adm-menu-external a { font-size:14px; color:var(--accent-ink); text-decoration:underline; text-underline-offset:4px; }
 .adm-menu-empty { color:var(--ink-2); font-size:14px; }
 .adm-navigation [hidden] { display:none!important; }
 .adm-shell :is(button,a,input,select):focus-visible { outline:3px solid var(--accent-ink); outline-offset:1px; }

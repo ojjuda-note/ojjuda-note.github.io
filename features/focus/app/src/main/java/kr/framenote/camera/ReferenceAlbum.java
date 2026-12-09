@@ -28,17 +28,19 @@ final class ReferenceAlbum extends SQLiteOpenHelper {
         return instance;
     }
     private ReferenceAlbum(Context context){
-        super(context,new File(context.getNoBackupFilesDir(),"references.db").getAbsolutePath(),null,3);
+        super(context,new File(context.getNoBackupFilesDir(),"references.db").getAbsolutePath(),null,4);
     }
     @Override public void onCreate(SQLiteDatabase db){
         db.execSQL("CREATE TABLE photos(id INTEGER PRIMARY KEY, digest BLOB NOT NULL UNIQUE ON CONFLICT IGNORE, look TEXT NOT NULL, scene BLOB NOT NULL, people INTEGER NOT NULL, tree INTEGER NOT NULL, label TEXT NOT NULL, preview BLOB NOT NULL)");
         ImportQueue.create(db);
         CommunityLearning.create(db);
+        ReferenceReviewClient.create(db);
     }
     @Override public void onUpgrade(SQLiteDatabase db,int from,int to){
-        if(from<1||to!=3)throw new IllegalStateException("Unknown reference album version");
+        if(from<1||to!=4)throw new IllegalStateException("Unknown reference album version");
         if(from==1)ImportQueue.create(db);
-        CommunityLearning.create(db);
+        if(from<3)CommunityLearning.create(db);
+        ReferenceReviewClient.create(db);
     }
 
     int count(){return (int)android.database.DatabaseUtils.longForQuery(getReadableDatabase(),"SELECT COUNT(*) FROM photos",null);}
@@ -77,18 +79,35 @@ final class ReferenceAlbum extends SQLiteOpenHelper {
         if(!bitmap.compress(Bitmap.CompressFormat.JPEG,91,out))throw new IOException("Photo could not be saved");
         return out.toByteArray();
     }
-    void save(Entry entry,byte[] preview)throws Exception{
+    /** Returns the new row id, or -1 when the same preview is already stored. */
+    long save(Entry entry,byte[] preview)throws Exception{
         ContentValues values=new ContentValues();
         values.put("digest",MessageDigest.getInstance("SHA-256").digest(preview));
         values.put("look",entry.look.encode());values.put("scene",entry.scene);values.put("people",entry.people);
         values.put("tree",entry.tree?1:0);values.put("label",entry.label);values.put("preview",preview);
         // Only the duplicate-content constraint uses IGNORE. Other failures reach the caller.
         SQLiteDatabase db=getWritableDatabase();db.beginTransaction();
+        long id;
         try{
-            long id=db.insertOrThrow("photos",null,values);
+            id=db.insertOrThrow("photos",null,values);
             if(id>0)CommunityLearning.record(db,id,entry.look);
             db.setTransactionSuccessful();
         }finally{db.endTransaction();}
+        return id;
+    }
+
+    // One review submission per stored photo. The link survives restarts so a deletion can revoke it.
+    void rememberReview(long photo,String request){
+        getWritableDatabase().execSQL("INSERT OR REPLACE INTO reference_reviews(photo,request) VALUES(?,?)",
+                new Object[]{photo,request});
+    }
+    void forgetReview(long photo){
+        getWritableDatabase().delete("reference_reviews","photo=?",new String[]{Long.toString(photo)});
+    }
+    String reviewRequest(long photo){
+        try(Cursor c=getReadableDatabase().rawQuery("SELECT request FROM reference_reviews WHERE photo=?",new String[]{Long.toString(photo)})){
+            return c.moveToFirst()?c.getString(0):null;
+        }
     }
     static final class SavedPhoto {
         final long id;
@@ -128,13 +147,20 @@ final class ReferenceAlbum extends SQLiteOpenHelper {
             return BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);
         }
     }
-    void remove(long id){
+    /** Deletes the local photo and returns the review request it was submitted under, if any. */
+    String remove(long id){
         SQLiteDatabase db=getWritableDatabase();db.beginTransaction();
+        String request;
         try{
+            try(Cursor c=db.rawQuery("SELECT request FROM reference_reviews WHERE photo=?",new String[]{Long.toString(id)})){
+                request=c.moveToFirst()?c.getString(0):null;
+            }
             db.delete("photos","id=?",new String[]{Long.toString(id)});
+            db.delete("reference_reviews","photo=?",new String[]{Long.toString(id)});
             CommunityLearning.forget(db,id);
             db.setTransactionSuccessful();
         }finally{db.endTransaction();}
+        return request;
     }
 
     static final class Matcher {

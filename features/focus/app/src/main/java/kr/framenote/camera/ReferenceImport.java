@@ -96,12 +96,15 @@ final class ReferenceImport {
                     if(album.containsPreview(preview)){q.finish(item,ImportQueue.DUPLICATE);continue;}
                     if(vision==null)vision=new Vision(c);
                     ReferenceAlbum.Entry entry=vision.readReference(image,optics);
+                    long saved;
                     q.db.beginTransaction();
                     try{
-                        album.save(entry,preview);
+                        saved=album.save(entry,preview);
                         q.finish(item,ImportQueue.SAVED);
                         q.db.setTransactionSuccessful();
                     }finally{q.db.endTransaction();}
+                    // Only a saved photo can be submitted, and only when the review answer is '예'.
+                    if(saved>0)ReferenceReviewClient.offer(c,saved,image,entry.look);
                 }catch(android.database.sqlite.SQLiteException e){throw e;}
                 catch(Exception e){q.finish(item,ImportQueue.FAILED);}
                 finally{if(image!=null)image.recycle();}

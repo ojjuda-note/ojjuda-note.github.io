@@ -70,13 +70,13 @@
     const folder=query?'all':folderSelection||selected;
     const favorites=pins.map(id=>allItems.find(item=>key(item.area,item.tab)===id)).filter(item=>item&&allowed(item));
     const favoriteHtml=favorites.map(item=>itemHtml(item,area,tab,summary,GROUPS.find(group=>group.id===item.group)?.label,service)).join('');
-    const focusSearch='포커스 사진 상세보정 AI 학습 검토'.toLocaleLowerCase('ko-KR');
+    const focusSearch='포커스 사진 검토 보정 참고 학습'.toLocaleLowerCase('ko-KR');
     const focusMatch=service==='agit'&&(!query||focusSearch.includes(query));
     const groupsHtml=groups.map(group=>{
       const extra=group.id==='members'
         ? `<div class="adm-menu-item" data-admin-nav-item data-search="상품권 등록 회원·zu"${query&&!('상품권 등록 회원·zu').includes(query)?' hidden':''}><a class="adm-menu-link" href="/admin/rewards.html?v=20261201-one-am-rankings4${service==='agit'?'':'&from='+service}">상품권 등록</a></div>` : '';
       const focusLink=group.id==='content'&&service==='agit'
-        ? `<div class="adm-menu-item" data-admin-nav-item data-search="${focusSearch}"${focusMatch?'':' hidden'}><a class="adm-menu-link" href="/admin/focus-review/">포커스 보정 검토</a></div>` : '';
+        ? `<div class="adm-menu-item" data-admin-nav-item data-search="${focusSearch}"${focusMatch?'':' hidden'}><a class="adm-menu-link" href="/admin/focus-review/">포커스 사진 검토</a></div>` : '';
       const matched=(group.id==='content'&&focusMatch)||group.items.some(([, ,label])=>!query||(label+' '+group.label).toLocaleLowerCase('ko-KR').includes(query))
         ||(group.id==='members'&&(!query||('상품권 등록 회원·zu').includes(query)));
       const items=group.items.map(([targetArea,targetTab,label])=>itemHtml({area:targetArea,tab:targetTab,label},area,tab,summary,group.label,service)).join('')+extra+focusLink;
@@ -87,9 +87,8 @@
       return `<button type="button" class="adm-folder-tab${folder===group.id?' is-current':''}" data-act="adm-folder" data-admin-folder="${group.id}" data-v="${group.id}" aria-pressed="${folder===group.id}"><span>${escape(group.label)}</span><span class="adm-menu-count" data-admin-group-count="${group.id}"${total?'':' hidden'}>${total?total.toLocaleString('ko-KR'):''}</span></button>`;
     }).join('');
     const currentLabel=allItems.find(item=>item.area===area && item.tab===tab)?.label || '관리 메뉴';
-    const externalMatch=!query || '원고실'.includes(query);
     const hasResults=groups.some(group=>group.items.some(([, ,label])=>(label+' '+group.label).toLocaleLowerCase('ko-KR').includes(query))) ||
-      '상품권 등록 회원·zu'.includes(query) || externalMatch || focusMatch;
+      '상품권 등록 회원·zu'.includes(query) || focusMatch;
     return `<aside class="adm-navigation" aria-label="관리자 메뉴" data-area="${escape(area)}" data-tab="${escape(tab)}" data-service="${service}">
       <button type="button" class="adm-directory-toggle" data-admin-directory aria-controls="adm-directory-body" aria-expanded="${directoryOpen}">
         <span>업무 메뉴</span><strong>${escape(currentLabel)}</strong><i aria-hidden="true"></i>
@@ -100,7 +99,6 @@
         <section class="adm-menu-favorites" data-admin-pins${!query&&favorites.length?'':' hidden'}><h3>즐겨찾기</h3>${favoriteHtml}</section>
         <nav class="adm-folder-tabs" aria-label="관리 분류">${foldersHtml}</nav>
         <div class="adm-menu-groups" aria-label="관리 기능 목록">${groupsHtml}</div>
-        <div class="adm-menu-external"${externalMatch?'':' hidden'}><a href="https://yeoul-spring-reader.mj830417686850.chatgpt.site/">원고실</a></div>
         <p class="adm-menu-empty" role="status"${hasResults?' hidden':''}>일치하는 관리 기능이 없어요.</p>
       </div>
     </aside><!--adm-main-->`;
@@ -168,9 +166,7 @@
       favorites.hidden=!!query || !favorites.querySelector('[data-admin-nav-item]');
       if(!query) favorites.querySelectorAll('[data-admin-nav-item]').forEach(item=>{item.hidden=false;});
     }
-    const external=nav.querySelector('.adm-menu-external');
-    external.hidden=!!query && !'원고실'.includes(query);
-    nav.querySelector('.adm-menu-empty').hidden=!query || found || !external.hidden;
+    nav.querySelector('.adm-menu-empty').hidden=!query || found;
   }
   function updateCounts(summary) {
     global.document.querySelectorAll('.adm-navigation [data-admin-count]').forEach(badge=>{

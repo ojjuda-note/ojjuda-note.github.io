@@ -18,8 +18,9 @@ final class CommunityTransport implements CommunityLearning.Transport {
         HttpFailure(int status){super("Community service HTTP "+status);this.status=status;}
     }
     @Override public JSONObject call(String method,JSONObject body)throws IOException,JSONException{
-        boolean photo = "focus_detail_submit".equals(method);
+        boolean photo = "focus_detail_submit".equals(method) || "focus_reference_submit".equals(method);
         if(!photo && !"focus_detail_model".equals(method) && !"focus_detail_withdraw".equals(method)
+                && !"focus_reference_withdraw".equals(method)
                 && !"focus_style_recipes".equals(method)&&!"focus_style_withdraw".equals(method)&&!"focus_style_sync".equals(method))
             throw new IOException("Unknown method");
         byte[] payload=body.toString().getBytes(StandardCharsets.UTF_8);

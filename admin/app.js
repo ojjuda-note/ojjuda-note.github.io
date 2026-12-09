@@ -10,6 +10,9 @@
   };
   const query = new URLSearchParams(location.search);
   const source = query.get('from');
+  // 포커스 검토는 World 작업 공간이 아니라 전용 화면에서 관리한다.
+  const dedicated = window.OjjudaAdminScope?.page?.(source);
+  if (dedicated) { location.replace(dedicated); return; }
   const local = source === 'park' || source === 'pajang';
   const returnPath = source === 'park' ? '/park/?view=settings' : '/features/pajang/station.html?tab=profile';
   const serviceName = source === 'park' ? '공원' : '파장';
