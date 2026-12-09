@@ -7,8 +7,10 @@ const {PGlite}=require('@electric-sql/pglite');
 const directory=path.join(__dirname,'../supabase/migrations');
 const read=name=>fs.readFileSync(path.join(directory,name),'utf8');
 const migration=read('20261209203703_pajang_card_background_photos.sql');
+const separation=read('20261209212344_pajang_background_library_and_position.sql');
+const cover=(file,x=50,y=50)=>({...file,position:{x,y}});
 
-async function setup(t){
+async function setup(t,upgrade=true){
   const db=new PGlite();
   t.after(()=>db.close());
   await db.exec(`
@@ -104,6 +106,8 @@ async function setup(t){
   const before=(await db.query(`select proacl::text,proowner,prosecdef,proconfig from pg_proc
     where oid='pajang_private.exchange_photo_access(text,text,text)'::regprocedure`)).rows[0];
   await db.exec('begin;\n'+migration+'\ncommit;');
+  const applyUpgrade=()=>db.exec('begin;\n'+separation+'\ncommit;');
+  if(upgrade)await applyUpgrade();
   assert.deepEqual((await db.query(`select proacl::text,proowner,prosecdef,proconfig from pg_proc
     where oid='pajang_private.exchange_photo_access(text,text,text)'::regprocedure`)).rows[0],before);
 
@@ -122,19 +126,24 @@ async function setup(t){
     await db.query("insert into pajang_private.people(id,owner_id,name,age,region,interest) values($1,$2,'배경검증회원',36,'서울특별시','book')",[member.person,member.id]);
     return member;
   };
-  const photo=async(owner,upload=true)=>{
-    const file=await as(owner,()=>value("select public.pajang_photos('reserve',null,$1) as value",[randomUUID()]));
+  const photo=async(owner,upload=true,purpose='background')=>{
+    const file=await as(owner,()=>value(purpose==='background'
+      ?"select public.pajang_background_photos('reserve',$1) as value"
+      :"select public.pajang_photos('reserve',null,$1) as value",[randomUUID()]));
     if(upload)await db.query("insert into storage.objects values('pajang-exchange-photos',$1,$2)",[file.path,owner.id]);
     return file;
   };
   const own=(actor,id=null,clear=false,expected=actor.person,publish=id!==null)=>as(actor,()=>value(
     'select public.pajang_card_background($1,$2,$3,$4) as value',[id,clear,expected,publish]));
   const list=(actor,ids)=>as(actor,()=>value('select public.pajang_card_backgrounds($1) as value',[ids]));
+  const library=(actor,purpose='background',peer=null)=>as(actor,()=>value(purpose==='background'
+    ?"select public.pajang_background_photos() as value"
+    :"select public.pajang_photos('list',$1) as value",purpose==='background'?[]:[peer]));
   const readObject=async(actor,file,operation='object.get_authenticated')=>{
     await db.query("select set_config('storage.operation',$1,false)",[operation]);
     return as(actor,()=>value("select count(*)::integer as value from storage.objects where bucket_id='pajang-exchange-photos' and name=$1",[file.path]));
   };
-  return {db,value,as,person,photo,own,list,readObject};
+  return {db,value,as,person,photo,own,list,library,readObject,applyUpgrade};
 }
 
 test('only an explicit owned-photo choice becomes a member card background and remains revocable',async t=>{
@@ -148,11 +157,11 @@ test('only an explicit owned-photo choice becomes a member card background and r
     [first.id,viewer.person,true,'42501'],[foreign.id,owner.person,true,'42501'],
     [pending.id,owner.person,true,'42501']
   ])await assert.rejects(f.own(owner,id,false,expected,publish),{code});
-  assert.deepEqual(await f.own(owner,first.id),{person:owner.person,photo:first});
-  assert.deepEqual(await f.list(viewer,[owner.person,viewer.person,owner.person]),[{person:owner.person,photo:first}]);
+  assert.deepEqual(await f.own(owner,first.id),{person:owner.person,photo:cover(first)});
+  assert.deepEqual(await f.list(viewer,[owner.person,viewer.person,owner.person]),[{person:owner.person,photo:cover(first)}]);
   assert.equal(await f.readObject(viewer,first),1);
   assert.equal(await f.readObject(viewer,first,'object.get_authenticated_info'),1);
-  assert.equal(await f.readObject(viewer,second),0,'the rest of the exchange library stays private');
+  assert.equal(await f.readObject(viewer,second),0,'unselected background photos stay private');
   for(const operation of ['object.list','object.sign','object.copy','object.move','object.delete','object.delete_many']){
     assert.equal(await f.readObject(viewer,first,operation),0,operation+' cannot use card access');
   }
@@ -164,7 +173,7 @@ test('only an explicit owned-photo choice becomes a member card background and r
   await assert.rejects(f.list(viewer,Array(101).fill(owner.person)),{code:'22023'});
   assert.deepEqual(await f.list(viewer,[]),[]);
   assert.deepEqual(await f.list(viewer,null),[]);
-  assert.deepEqual(await f.own(owner,second.id),{person:owner.person,photo:second});
+  assert.deepEqual(await f.own(owner,second.id),{person:owner.person,photo:cover(second)});
   assert.equal(await f.readObject(viewer,first),0,'replacing the cover revokes the previous choice');
   assert.equal(await f.readObject(viewer,second),1);
   assert.deepEqual(await f.own(owner,null,true),{person:owner.person,photo:null});
@@ -173,13 +182,13 @@ test('only an explicit owned-photo choice becomes a member card background and r
   await f.db.query("delete from storage.objects where bucket_id='pajang-exchange-photos' and name=$1",[first.path]);
   assert.deepEqual(await f.own(owner),{person:owner.person,photo:null},'missing bytes restore the default without exposing a stale path');
   assert.deepEqual(await f.list(viewer,[owner.person]),[]);
-  await f.as(owner,()=>f.value("select public.pajang_photos('release',null,$1) as value",[first.id]));
+  await f.as(owner,()=>f.value("select public.pajang_background_photos('release',$1) as value",[first.id]));
   assert.equal(await f.value('select count(*)::integer as value from pajang_private.card_backgrounds'),0,'photo reservation release cascades the cover');
 });
 
 test('background reads respect account, age and bilateral blocks while mutual private-photo exchange still works',async t=>{
   const f=await setup(t),owner=await f.person(),viewer=await f.person();
-  const first=await f.photo(owner),second=await f.photo(owner);
+  const first=await f.photo(owner),second=await f.photo(owner,true,'exchange');
   await f.own(owner,first.id);
   const hidden=async()=>{
     assert.deepEqual(await f.list(viewer,[owner.person]),[]);
@@ -210,12 +219,75 @@ test('background reads respect account, age and bilateral blocks while mutual pr
     (values($1::uuid,$2::uuid),($2::uuid,$1::uuid)) pairs(a,b) cross join generate_series(1,5) n`,[owner.person,viewer.person]);
   await f.db.query("insert into pajang_private.exchanges values(least($1::uuid,$2::uuid),greatest($1::uuid,$2::uuid),'photos',$1,true)",[owner.person,viewer.person]);
   assert.equal(await f.readObject(viewer,second),1,'an accepted private exchange still grants the other photos');
+  assert.deepEqual(await f.library(viewer,'exchange',owner.person),[second],'accepted chats never list the cover photo');
   await f.own(owner,null,true);
-  assert.equal(await f.readObject(viewer,first),1,'clearing the public cover does not revoke a separate exchange');
+  assert.equal(await f.readObject(viewer,first),0,'private exchange consent never opens an unselected background');
+  assert.equal(await f.readObject(viewer,second),1,'clearing the cover preserves private chat photos');
   await f.db.query('delete from pajang_private.exchanges');
   assert.equal(await f.readObject(viewer,first),0);
   assert.equal(await f.readObject(viewer,second),0);
   await f.own(owner,first.id);
   await f.db.query('delete from pajang_private.people where id=$1',[owner.person]);
   assert.deepEqual(await f.list(viewer,[owner.person]),[],'deleting a person cascades the cover');
+});
+
+test('the migration moves only explicitly selected photos and keeps their bytes, paths and selection',async t=>{
+  const f=await setup(t,false),owner=await f.person(),viewer=await f.person();
+  const selected=await f.photo(owner,true,'exchange'),privatePhoto=await f.photo(owner,true,'exchange');
+  await f.own(owner,selected.id);
+  const objects=await f.db.query('select * from storage.objects order by name');
+  await f.applyUpgrade();
+  assert.deepEqual(await f.db.query('select * from storage.objects order by name'),objects,'migration does not copy or edit Storage metadata');
+  assert.deepEqual(await f.library(owner),[selected]);
+  assert.deepEqual(await f.library(owner,'exchange'),[privatePhoto]);
+  assert.deepEqual(await f.own(owner),{person:owner.person,photo:cover(selected)});
+  assert.deepEqual(await f.list(viewer,[owner.person]),[{person:owner.person,photo:cover(selected)}]);
+  assert.equal(await f.readObject(viewer,selected),1);
+  assert.equal(await f.readObject(viewer,privatePhoto),0);
+  await assert.rejects(f.own(owner,privatePhoto.id),{code:'42501'},'chat-only photos cannot be selected by the new editor');
+});
+
+test('background and private-photo reservations have independent ten-photo limits and cannot cross purposes',async t=>{
+  const f=await setup(t),owner=await f.person(),viewer=await f.person();
+  const backgrounds=[],privatePhotos=[];
+  for(let i=0;i<10;i++)backgrounds.push(await f.photo(owner));
+  for(let i=0;i<10;i++)privatePhotos.push(await f.photo(owner,true,'exchange'));
+  assert.deepEqual(await f.library(owner),backgrounds);
+  assert.deepEqual(await f.library(owner,'exchange'),privatePhotos);
+  assert.deepEqual(await f.library(viewer),[],'the background library is always scoped to its authenticated owner');
+  await assert.rejects(f.photo(owner),{code:'PT409'});
+  await assert.rejects(f.photo(owner,true,'exchange'),{code:'PT409'});
+  for(const action of ['reserve','release']){
+    await assert.rejects(f.as(owner,()=>f.value('select public.pajang_photos($1,null,$2) as value',[action,backgrounds[0].id])),{code:'42501'});
+    await assert.rejects(f.as(owner,()=>f.value('select public.pajang_background_photos($1,$2) as value',[action,privatePhotos[0].id])),{code:'42501'});
+  }
+  await assert.rejects(f.as(viewer,()=>f.value("select public.pajang_background_photos('reserve',$1) as value",[backgrounds[0].id])),{code:'42501'});
+  await assert.rejects(f.as(null,()=>f.value('select public.pajang_background_photos() as value'),'anon'),{code:'42501'});
+  assert.deepEqual(await f.library(owner,'exchange'),privatePhotos,'failed background requests cannot alter the private library');
+  await f.db.query("delete from storage.objects where bucket_id='pajang-exchange-photos' and name=$1",[backgrounds[0].path]);
+  await f.as(owner,()=>f.value("select public.pajang_background_photos('release',$1) as value",[backgrounds[0].id]));
+  const replacement=await f.photo(owner);
+  assert.equal(replacement.slot,backgrounds[0].slot);
+  assert.deepEqual(await f.library(owner,'exchange'),privatePhotos,'background deletion leaves all private slots intact');
+});
+
+test('saved photo positions survive reads and old four-argument saves while invalid coordinates fail closed',async t=>{
+  const f=await setup(t),owner=await f.person(),viewer=await f.person();
+  const first=await f.photo(owner),second=await f.photo(owner);
+  const positioned=(id,x,y,expected=owner.person)=>f.as(owner,()=>f.value(
+    'select public.pajang_card_background($1,false,$2,true,$3,$4) as value',[id,expected,x,y]));
+  assert.deepEqual(await positioned(first.id,17.25,89.5),{person:owner.person,photo:cover(first,17.25,89.5)});
+  assert.deepEqual(await f.own(owner),{person:owner.person,photo:cover(first,17.25,89.5)});
+  assert.deepEqual(await f.list(viewer,[owner.person]),[{person:owner.person,photo:cover(first,17.25,89.5)}]);
+  assert.deepEqual(await f.own(owner,first.id),{person:owner.person,photo:cover(first,17.25,89.5)},'legacy four-argument saves preserve an existing crop');
+  assert.deepEqual(await positioned(first.id,0,null),{person:owner.person,photo:cover(first,0,89.5)});
+  assert.deepEqual(await positioned(first.id,null,100),{person:owner.person,photo:cover(first,0,100)});
+  for(const [x,y] of [[-0.01,50],[100.01,50],[50,-1],[50,101],['NaN',50],[50,'Infinity']]){
+    await assert.rejects(positioned(first.id,x,y),{code:'22023'});
+  }
+  await assert.rejects(positioned(first.id,50,50,viewer.person),{code:'42501'});
+  await assert.rejects(f.as(owner,()=>f.value('select public.pajang_card_background(p_position_x=>25) as value')),{code:'22023'});
+  assert.deepEqual(await f.own(owner),{person:owner.person,photo:cover(first,0,100)},'invalid and stale writes leave the saved position intact');
+  assert.deepEqual(await f.own(owner,second.id),{person:owner.person,photo:cover(second)},'a different photo starts centered');
+  assert.equal(await f.value("select count(*)::integer as value from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='pajang_card_background'"),1,'PostgREST sees a single unambiguous signature');
 });

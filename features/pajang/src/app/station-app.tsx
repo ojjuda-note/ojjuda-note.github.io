@@ -134,7 +134,6 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   const swipeHost=useRef<HTMLDivElement|null>(null);
   const swipeState=useRef({tab,blocked:false,go:(next:Tab)=>{}});
   const scrollPositions=useRef(new Map<string,number>());
-  const [photoRevision,setPhotoRevision]=useState(0);
   const routeKey=tab+"/"+thread;
   const currentRoute=useRef(routeKey);
   const navigationId=useRef(0),refreshInFlight=useRef(false),threadRead=useRef<AbortController|null>(null);
@@ -495,7 +494,12 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     }
     const origin=navigationId.current;lock.current=true;setBusy(true);setError("");
     try{
-      if(action==="delete")await removeAllExchangePhotos();
+      if(action==="delete"){
+        const expectedPerson=me?.id;
+        if(!expectedPerson)throw Error("account_changed");
+        await removeAllExchangePhotos(expectedPerson);
+        if(liveRef.current.me?.id!==expectedPerson)throw Error("account_changed");
+      }
       serverRevision.current++;
       let next:Station;
       if(action==="answer"){
@@ -1019,7 +1023,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       {me?<div className="ojjuda-settings">
         <section className="profile-inline profile-inline-photos" aria-labelledby="profile-photos-title">
           <h2 id="profile-photos-title">내 사진</h2>
-          <MyExchangePhotos key={me.id+":"+photoRevision}/>
+          <MyExchangePhotos key={me.id}/>
         </section>
         <section className="profile-inline profile-inline-editor" aria-labelledby="profile-edit-title">
           <h2 id="profile-edit-title">내 프로필 수정</h2>
@@ -1037,7 +1041,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     </main>{toast&&<div role="status" className="toast">{toast}</div>}
   {modal&&<Dialog key={modal.kind} close={close} title={modalTitle} busy={busy}>
     {modal.kind==="cardBackground"&&s.authenticated&&me&&<CardBackgroundEditor key={me.id} person={me}
-      onBusyChange={accountBusy} onUploaded={()=>setPhotoRevision(value=>value+1)}
+      onBusyChange={accountBusy} onChanged={()=>setFeedRevision(value=>value+1)}
       onSaved={()=>{
         if(liveRef.current.me?.id!==me.id)return;
         setFeedRevision(value=>value+1);dismiss();setToast("내 카드 배경을 바꿨어요.");
