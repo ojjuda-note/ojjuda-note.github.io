@@ -71,7 +71,7 @@ async function fixture(t,{day='2026-11-30',remaining=2,feed,error}={}){
       else if(name==='pajang_balance_day'){
         if(error)return Promise.resolve({data:null,error});
         payload=dayPayload();
-      }else if(name==='pajang_balance_vote'){
+      }else if(name==='pajang_balance_vote_with_location'){
         tally.choice=args.p_skip?null:args.p_choice;
         tally.skipped=Boolean(args.p_skip);
         tally.reason=args.p_reason??'';
@@ -101,6 +101,8 @@ async function fixture(t,{day='2026-11-30',remaining=2,feed,error}={}){
       else{unknown.add(name);return Promise.resolve({data:null,error:null});}
       return Promise.resolve({data:clone(payload),error:null});
     }};
+  const callRpc=db.rpc.bind(db);
+  db.rpc=(...args)=>{const query=callRpc(...args);query.setHeader=()=>query;query.abortSignal=()=>query;return query;};
   w.stationState=state;
   w.OjjudaGetClient=async()=>db;
   w.eval(await program());
@@ -123,7 +125,7 @@ async function fixture(t,{day='2026-11-30',remaining=2,feed,error}={}){
 const button=choices()[index];assert.ok(button,'choice '+index+' should render');button.click();return wait(()=>w.document.querySelector('.balance-results'))};
   return {w,q,choices,cards,mineCards,chosen,openFeed,calls,state,tally,unknown,question,
     ready:()=>wait(()=>w.document.querySelector('.balance-hero h1')),
-    voteCalls:()=>calls.filter(call=>call.name==='pajang_balance_vote'),
+    voteCalls:()=>calls.filter(call=>call.name==='pajang_balance_vote_with_location'),
     feedCalls:()=>calls.filter(call=>call.name==='pajang_balance_feed'),
     signalCalls:()=>calls.filter(call=>call.name==='pajang_balance_signal')};
 }

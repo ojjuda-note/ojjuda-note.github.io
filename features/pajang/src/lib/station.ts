@@ -64,7 +64,8 @@ export function themeFor(day: string, slot: Slot) {
   return themes[(index % themes.length + themes.length) % themes.length];
 }
 export type Person = {avatarId?:number;gender?:string|null;id:string; name:string; age?:number|null; region:string; interest:string; body?:string; at?:number; range?:RadarBand; bearing?:number; sameCell?:boolean};
-export type NearbyAnswer = {day:string;slot:Slot;question:string;body:string;at:number;likeCount?:number;liked?:boolean};
+export type NearbyAnswer = {kind:"question"|"balance";day:string;slot:Slot;question:string;body:string;at:number;
+  choice?:number;reason?:string;questionIndex?:number;likeCount?:number;liked?:boolean};
 export type DiscoveryAnswer = {
   peer:string; avatarId?:number; gender?:string|null; name:string; region:string; interest:string;
   day:string; slot:Slot; at:number; question:string; body:string;
@@ -72,7 +73,7 @@ export type DiscoveryAnswer = {
   liked?:boolean; likeCount?:number;
   relationship_intents?:RelationshipIntentKey[];
 };
-export type NearbyPerson = Person & {answers?:NearbyAnswer[]};
+export type NearbyPerson = Person & {answers?:NearbyAnswer[];locationBasis?:"last-answer";locationAt?:number};
 export type Signal = {src:string;dst:string;day:string;note:string;at:number};
 export type Message = {id:string;src:string;dst:string;body:string;at:number};
 export type StationQuestion = {id:number;kind?:"balance"|"question";q:string[];answers:string[];balanceIndex?:number;label?:string;category?:string};

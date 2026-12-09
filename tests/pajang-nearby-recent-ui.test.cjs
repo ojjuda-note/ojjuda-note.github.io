@@ -14,11 +14,12 @@ const program=buildSync({stdin:{contents:`
 `,resolveDir:path.resolve(__dirname,'../features/pajang'),loader:'tsx'},bundle:true,write:false,
   format:'iife',target:'es2022',jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'}}).outputFiles[0].text;
 
-const current={day:'2026-11-19',slot:'am',question:'친구에게 서운하면 어떻게 표현하나요?',body:'직접 말해요.',at:30,liked:true,likeCount:2};
-const previous={day:'2026-11-18',slot:'pm',question:'하루가 바쁠 때 무엇을 먼저 하나요?',body:'급한 일부터 해요.',at:20};
-const oldest={day:'2026-11-18',slot:'am',question:'쉬는 날은 어떻게 보내나요?',body:'혼자 쉬어요.',at:10};
-const person={id:'peer',name:'라온',region:'서울',interest:'walk',body:current.body,at:30,range:3,bearing:315};
-const historyOnly={id:'past-peer',name:'도담',region:'서울',interest:'book',body:previous.body,at:20,range:1,sameCell:true,answers:[previous,oldest]};
+const now=Date.parse('2026-11-19T01:00:00Z');
+const current={kind:'question',day:'2026-11-19',slot:'am',question:'친구에게 서운하면 어떻게 표현하나요?',body:'직접 말해요.',at:Date.parse('2026-11-19T00:30:00Z'),liked:true,likeCount:2};
+const previous={kind:'question',day:'2026-11-18',slot:'pm',question:'하루가 바쁠 때 무엇을 먼저 하나요?',body:'급한 일부터 해요.',at:Date.parse('2026-11-18T07:30:00Z')};
+const oldest={kind:'question',day:'2026-11-18',slot:'am',question:'쉬는 날은 어떻게 보내나요?',body:'혼자 쉬어요.',at:Date.parse('2026-11-18T01:00:00Z')};
+const person={id:'peer',name:'라온',region:'서울',interest:'walk',body:current.body,at:current.at,range:3,bearing:315,locationBasis:'last-answer',locationAt:current.at};
+const historyOnly={id:'past-peer',name:'도담',region:'서울',interest:'book',body:previous.body,at:previous.at,range:1,sameCell:true,locationBasis:'last-answer',locationAt:previous.at,answers:[previous,oldest]};
 const base={day:current.day,slot:current.slot,question:{id:1,q:[current.question],answers:[]},nextAt:'2026-11-19T09:00:00Z',
   me:{id:'me',name:'보리',region:'서울',interest:'coffee'},people:[person],signals:[],messages:[],remaining:3,
   authenticated:true,locationEnabled:true,radarOn:true};
@@ -26,11 +27,11 @@ const base={day:current.day,slot:current.slot,question:{id:1,q:[current.question
 function fixture(t){
   const errors=[],console=new VirtualConsole();console.on('jsdomError',error=>errors.push(error.message));
   const dom=new JSDOM('<!doctype html><div id="radar"></div>',{url:'https://ojjuda.test',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:console});
-  const w=dom.window;t.after(()=>w.close());w.profiles=[];w.pajangArt={};w.eval(program);
+  const w=dom.window;t.after(()=>w.close());w.Date.now=()=>now;w.profiles=[];w.pajangArt={};w.eval(program);
   async function until(check){for(let n=0;n<100;n++){if(check())return;await new Promise(resolve=>setTimeout(resolve,10));}assert.fail('Radar DOM did not settle: '+w.document.body.textContent+'\n'+errors.join('\n'));}
   const markers=()=>[...w.document.querySelectorAll('.scope-person')];
   const answers=()=>[...w.document.querySelectorAll('.radar-answer')];
-  return {w,errors,until,markers,answers,render:value=>w.renderRadar(value)};
+  return {w,errors,until,markers,answers,render:(value,sample=false)=>w.renderRadar(value,sample)};
 }
 
 test('recent answers share one marker and a past-only writer opens the correct dated answer',async t=>{
@@ -50,6 +51,9 @@ test('recent answers share one marker and a past-only writer opens the correct d
   w.document.querySelector('.radar-primary').click();
   assert.equal(w.profiles[0][0],'past-peer');
   assert.deepEqual(JSON.parse(JSON.stringify(w.profiles[0][1])),previous);
+  assert.equal(w.document.querySelector('.nearby-heading p').textContent,'최근 7일');
+  assert.equal(w.document.querySelector('.radar-location-time time').getAttribute('datetime'),new Date(previous.at).toISOString());
+  assert.ok(w.document.querySelector('.radar-location-time').textContent.includes('마지막 답변 위치'));
   assert.deepEqual(f.errors,[]);
 });
 
@@ -66,15 +70,96 @@ test('an explicit empty nearby feed and disabled location never fall back to cur
   assert.deepEqual(f.errors,[]);
 });
 
-test('legacy member responses still show their current question and preserve profile navigation',async t=>{
+test('current-only member responses never substitute a present location for an absent answer snapshot',async t=>{
   const f=fixture(t),{w}=f;f.render(base);
+  await f.until(()=>w.document.querySelector('.radar-empty'));
+  assert.equal(f.markers().length,0);assert.equal(f.answers().length,0);
+  assert.equal(w.document.querySelector('.radar-primary'),null);
+  assert.ok(w.document.querySelector('.radar-empty').textContent.includes('최근 7일'));
+  assert.deepEqual(f.errors,[]);
+});
+
+test('an explicitly marked demonstration may retain the sample-only current-person fallback',async t=>{
+  const f=fixture(t),{w}=f;f.render(base,true);
   await f.until(()=>f.answers().length===1);
-  assert.equal(f.markers().length,1);
   assert.equal(f.answers()[0].querySelector('h3').textContent,current.question);
   assert.equal(f.answers()[0].querySelector('.radar-quote').textContent,current.body);
+  assert.ok(w.document.querySelector('.radar-consent').textContent.includes('예시'));
   w.document.querySelector('.radar-primary').click();
   assert.equal(w.profiles[0][0],person.id);
-  assert.equal(w.profiles[0][1],undefined,'old responses keep the original profile path');
+  assert.equal(w.profiles[0][1],undefined);
+  assert.deepEqual(f.errors,[]);
+});
+
+test('the latest balance answer keeps its selected text, reason, original question date and actual location timestamp together',async t=>{
+  const f=fixture(t),{w}=f;
+  const answer={kind:'balance',day:'2026-11-18',slot:'pm',question:'쉬는 날 어디로 가고 싶나요?',
+    body:'가까운 바다',choice:1,questionIndex:71,reason:'천천히 걷고 싶어서요.',at:now-60000,likeCount:1,liked:false};
+  f.render({...base,nearbyPeople:[{...person,locationAt:answer.at,answers:[answer,previous]}]});
+  await f.until(()=>f.answers().length===2);
+  assert.equal(f.answers()[0].querySelector('.radar-quote').textContent,answer.body);
+  assert.equal(f.answers()[0].querySelector('.radar-answer-reason').textContent,answer.reason);
+  assert.ok(f.answers()[0].querySelector('.radar-answer-meta').textContent.includes('모두의 선택'));
+  assert.equal(f.answers()[0].querySelector('time').getAttribute('datetime'),'2026-11-18');
+  assert.equal(w.document.querySelector('.radar-location-time time').getAttribute('datetime'),new Date(answer.at).toISOString());
+  w.document.querySelector('.radar-primary').click();
+  assert.deepEqual(JSON.parse(JSON.stringify(w.profiles[0])),[person.id,answer]);
+  assert.deepEqual(f.errors,[]);
+});
+
+test('the current question label requires the same round, kind and exact prompt',async t=>{
+  const f=fixture(t),{w}=f;
+  const currentLabel=()=>[...w.document.querySelectorAll('.radar-answer-meta span')].filter(span=>span.textContent==='현재 질문');
+  for(const [question,answer,expected] of [
+    [base.question,current,1],
+    [{...base.question,kind:'balance'},current,0],
+    [{...base.question,q:['교체된 질문이에요.']},current,0],
+    [{...base.question,kind:'balance'},{...current,kind:'balance',choice:0},1],
+    [{...base.question,kind:'balance'},{...current,kind:'balance',question:'이전 선택 질문이에요.',choice:0},0],
+    [base.question,{...current,slot:'pm'},0],
+  ]){
+    f.render({...base,question,nearbyPeople:[{...person,answers:[answer]}]});
+    await new Promise(resolve=>setTimeout(resolve,20));
+    await f.until(()=>f.answers().length===1);
+    assert.equal(currentLabel().length,expected);
+  }
+  assert.deepEqual(f.errors,[]);
+});
+
+test('missing, mismatched, future and expired answer locations are hidden and the exact 168-hour boundary expires',async t=>{
+  const f=fixture(t),{w}=f;
+  for(const candidate of [
+    {...person,answers:[current],locationBasis:undefined},
+    {...person,answers:[current],locationAt:undefined},
+    {...person,answers:[current],locationAt:previous.at},
+    {...person,answers:[{...current,at:now+1}],locationAt:now+1},
+    {...person,answers:[{...current,at:now-7*86400000-1}],locationAt:now-7*86400000-1},
+    {...person,answers:[{...current,at:now-1000},previous],locationAt:previous.at},
+    {...person,answers:[current],range:99},
+  ]){
+    f.render({...base,nearbyPeople:[candidate]});
+    await new Promise(resolve=>setTimeout(resolve,20));
+    await f.until(()=>w.document.querySelector('.radar-empty'));
+    assert.equal(f.markers().length,0);assert.equal(f.answers().length,0);
+    assert.equal(w.document.querySelector('.radar-primary'),null);
+  }
+  const at=now-7*86400000+1;
+  f.render({...base,nearbyPeople:[{...person,locationAt:at,answers:[{...current,at}]}]});
+  await f.until(()=>f.markers().length===1);
+  w.Date.now=()=>now+1;
+  f.render({...base,nearbyPeople:[{...person,locationAt:at,answers:[{...current,at}]}]});
+  await f.until(()=>w.document.querySelector('.radar-empty'));
+  assert.equal(f.markers().length,0);assert.equal(f.answers().length,0);
+  assert.deepEqual(f.errors,[]);
+});
+
+test('loss of the viewer current position immediately hides the retained answer-location feed',async t=>{
+  const f=fixture(t),{w}=f;
+  f.render({...base,nearbyPeople:[historyOnly]});
+  await f.until(()=>f.markers().length===1);
+  f.render({...base,nearbyPeople:[historyOnly],radarOn:false});
+  await f.until(()=>w.document.querySelector('.radar-empty h2')?.textContent==='현재 위치를 확인해 주세요');
+  assert.equal(f.markers().length,0);assert.equal(f.answers().length,0);
   assert.deepEqual(f.errors,[]);
 });
 
@@ -95,6 +180,7 @@ function stationFixture(t,{enabled=true,checked=true,holdWrites=0}={}){
   let state={...structuredClone(base),slot:'pm',nextAt:new Date(Date.now()+3600000).toISOString(),
     locationEnabled:enabled,locationVersion:0,locationChecked:checked,radarOn:enabled&&checked,
     nearbyPeople:enabled&&checked?[{...person,answers:[current]}]:[]};
+  w.Date.now=()=>Date.parse(state.day+(state.slot==='pm'?'T06:00:00Z':'T01:00:00Z'));
   let session={access_token:'test-token',user:{id:'account',is_anonymous:false}};
   const positions=[],writes=[],held=[],calls=[],subscribers=new Set(),authListeners=new Set();
   w.pajangState=structuredClone(state);w.pajangArt={};
@@ -114,8 +200,8 @@ function stationFixture(t,{enabled=true,checked=true,holdWrites=0}={}){
     if(name==='pajang_member'){
       if(params.p_action==='radar-enable'){
         writes.push({day:state.day,params});
-        const answer={...current,day:state.day,slot:state.slot,body:state.day+' 답변'};
-        state={...state,radarOn:true,nearbyPeople:[{...person,body:answer.body,answers:[answer]}]};
+        const answer={...current,day:state.day,slot:state.slot,body:state.day+' 답변',at:w.Date.now()};
+        state={...state,radarOn:true,nearbyPeople:[{...person,body:answer.body,locationAt:answer.at,answers:[answer]}]};
         data=structuredClone(state);
         if(holdWrites-->0)pending=new Promise(resolve=>held.push(()=>resolve({data})));
       }else data=state;

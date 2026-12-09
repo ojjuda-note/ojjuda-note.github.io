@@ -1,6 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {pollWhileVisible} from "../lib/visible-poll";
 import {questionVisual} from "../lib/visual-media";
+import {openAnswerSubmission} from "../../answer-location.mjs";
 import {badges,currentStationQuestion,type Station,type Slot} from "../lib/station";
 import {maskedTextLength} from "../../../../shared/content/text-length.mjs";
 import {CharacterPortrait} from "./profile-character";
@@ -98,8 +99,9 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
   const revision=useRef(0);
   const reasonDirty=useRef(false),saving=useRef(false),mutation=useRef(0);
   const alive=useRef(true);
+  const write=useRef<AbortController|null>(null);
   const owner=station.me?.id;
-  useEffect(()=>{alive.current=true;return ()=>{alive.current=false;};},[]);
+  useEffect(()=>{alive.current=true;return ()=>{alive.current=false;write.current?.abort();};},[]);
 
   useEffect(()=>{
     if(!isBalance||!active||!owner) return;
@@ -128,9 +130,14 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
     if(!alive.current||!isBalance||!question||saving.current||maskedTextLength(line??"")>heartLimit) return;
     saving.current=true;mutation.current++;
     setPending(true);setError("");
+    const controller=new AbortController();write.current=controller;
+    let submission:Awaited<ReturnType<typeof openAnswerSubmission>>|undefined;
     try{
-      const next=await rpc<BalanceDay>("pajang_balance_vote",
-        {p_day:today,p_slot:slot,p_choice:skip?null:choice,p_skip:skip,p_reason:line??""});
+      submission=await openAnswerSubmission({signal:controller.signal,isCurrent:()=>alive.current});
+      const existing=Number.isInteger(currentData?.mine?.choice)&&currentData?.mine?.skipped!==true;
+      const location=!skip&&!existing?await submission.capture({enabled:station.locationEnabled===true}):null;
+      const next:BalanceDay=await submission.request("pajang_balance_vote_with_location",
+        {p_day:today,p_slot:slot,p_choice:skip?null:choice,p_skip:skip,p_reason:line??"",p_location:location,p_expected_person:owner});
       if(!alive.current)return;
       reasonDirty.current=false;
       setData(next);setEditing(false);setReason(next.mine?.reason??"");
@@ -139,7 +146,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
     }catch(cause){
       if(alive.current)setError(message(cause,"선택을 저장하지 못했어요."));
     }finally{
-      saving.current=false;
+      submission?.dispose();if(write.current===controller)write.current=null;saving.current=false;
       if(alive.current)setPending(false);
     }
   }
@@ -172,6 +179,13 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
   const scene=prompt?questionVisual(prompt):undefined;
 
   return <section className="letter-hero balance-hero pj-visual-today" aria-label={"오늘의 "+label}>
+    <nav className="today-actions is-top" aria-label="바로가기 메뉴">
+      <button type="button" className="past-questions-open" aria-haspopup="dialog" disabled={!station.me}
+        onClick={onPastQuestions}><I n="clock" s={16}/><span>지난 질문 답변</span></button>
+      <button type="button" className="question-suggest" aria-haspopup="dialog" disabled={!station.me}
+        onClick={onSuggestion}><I n="chat" s={17}/><span>이 질문 어때요?</span></button>
+      <button type="button" className="mobile-near" onClick={onNearby}><I n="radar" s={16}/><span>내 주변</span></button>
+    </nav>
     <div className="letter-copy">
       <div className="pajang-question-card">
       <div className="letter-date">
@@ -249,14 +263,6 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
       {error&&data&&isBalance?<p className="notice" role="alert">{error}</p>:null}
       </div>
     </div>
-    {/* 질문과 답변 카드 아래의 바로가기 메뉴. */}
-    <nav className="today-actions" aria-label="바로가기 메뉴">
-      <button type="button" className="past-questions-open" aria-haspopup="dialog" disabled={!station.me}
-        onClick={onPastQuestions}><I n="clock" s={16}/>지난 질문</button>
-      <button type="button" className="question-suggest" aria-haspopup="dialog" disabled={!station.me}
-        onClick={onSuggestion}><I n="chat" s={17}/><span>이 질문 어때요?</span></button>
-      <button type="button" className="mobile-near" onClick={onNearby}><I n="radar" s={16}/>내 주변</button>
-    </nav>
   </section>;
 }
 
