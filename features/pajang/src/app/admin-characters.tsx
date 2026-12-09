@@ -81,7 +81,7 @@ export function mountCharacterGallery(container:HTMLElement){
   const host=document.createElement("div");
   const shadow=host.attachShadow({mode:"open"});
   // The member stylesheet supplies the real sprite and zoom geometry inside this panel only.
-  for(const href of ["/features/pajang/letterroom.css?v=20261209-charphoto1","/admin/pajang-characters.css?v=20261209-charphoto1"]){
+  for(const href of ["/features/pajang/letterroom.css?v=20261209-charphoto7","/admin/pajang-characters.css?v=20261209-charphoto1"]){
     const link=document.createElement("link");
     link.rel="stylesheet";link.href=href;shadow.append(link);
   }
