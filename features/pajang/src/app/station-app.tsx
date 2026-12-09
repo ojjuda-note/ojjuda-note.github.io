@@ -134,7 +134,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   const swipeHost=useRef<HTMLDivElement|null>(null);
   const swipeState=useRef({tab,blocked:false,go:(next:Tab)=>{}});
   const scrollPositions=useRef(new Map<string,number>());
-  const showPhotoUpload=useRef(false);
+  const [photoRevision,setPhotoRevision]=useState(0);
   const routeKey=tab+"/"+thread;
   const currentRoute=useRef(routeKey);
   const navigationId=useRef(0),refreshInFlight=useRef(false),threadRead=useRef<AbortController|null>(null);
@@ -353,12 +353,6 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     window.scrollTo(0,restoredScroll.current??scrollPositions.current.get(routeKey)??0);
     restoredScroll.current=null;
   },[route]);
-  useEffect(()=>{
-    if(modal||tab!=="profile"||!showPhotoUpload.current)return;
-    showPhotoUpload.current=false;
-    document.querySelector<HTMLElement>(".profile-inline-photos")?.scrollIntoView({block:"start"});
-    document.querySelector<HTMLInputElement>('.profile-inline-photos input[type="file"]')?.focus({preventScroll:true});
-  },[modal,tab,route]);
   useEffect(()=>{
     const previous=history.scrollRestoration;
     history.scrollRestoration="manual";
@@ -1025,7 +1019,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       {me?<div className="ojjuda-settings">
         <section className="profile-inline profile-inline-photos" aria-labelledby="profile-photos-title">
           <h2 id="profile-photos-title">내 사진</h2>
-          <MyExchangePhotos/>
+          <MyExchangePhotos key={me.id+":"+photoRevision}/>
         </section>
         <section className="profile-inline profile-inline-editor" aria-labelledby="profile-edit-title">
           <h2 id="profile-edit-title">내 프로필 수정</h2>
@@ -1043,7 +1037,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     </main>{toast&&<div role="status" className="toast">{toast}</div>}
   {modal&&<Dialog key={modal.kind} close={close} title={modalTitle} busy={busy}>
     {modal.kind==="cardBackground"&&s.authenticated&&me&&<CardBackgroundEditor key={me.id} person={me}
-      onBusyChange={accountBusy} onUpload={()=>{showPhotoUpload.current=true;navigate("profile");}}
+      onBusyChange={accountBusy} onUploaded={()=>setPhotoRevision(value=>value+1)}
       onSaved={()=>{
         if(liveRef.current.me?.id!==me.id)return;
         setFeedRevision(value=>value+1);dismiss();setToast("내 카드 배경을 바꿨어요.");
