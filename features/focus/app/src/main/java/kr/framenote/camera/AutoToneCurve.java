@@ -35,6 +35,10 @@ final class AutoToneCurve {
     }
 
     AutoToneCurve(int[] pixels, boolean correctExposure) {
+        this(pixels, correctExposure, null);
+    }
+
+    AutoToneCurve(int[] pixels, boolean correctExposure, PortraitTone portrait) {
         int[] histogram = new int[256], chroma = new int[256];
         for (int pixel : pixels) {
             histogram[luma(pixel)]++;
@@ -79,6 +83,11 @@ final class AutoToneCurve {
         // scene, or a photograph with an already vivid palette has little to gain.
         float vibrance = 114 * colorLight * smooth(15, 36, color90) * (1 - smooth(81, 132, percentile(chroma, pixels.length, .75f)))
                 * smooth(26, 68, high - low) * (1 - smooth(175, 212, mid));
+        if(portrait!=null){
+            // Keep shaded fabric distinct from lit skin and avoid making incidental colours dominant.
+            daylightFill*=portrait.daylightFill;
+            vibrance*=.48f;
+        }
         boolean hasMix = false;
         for (int y = 0; y < delta.length; y++) {
             float darkWindow = smooth(5, 54, y) * (1 - smooth(86, 193, y));

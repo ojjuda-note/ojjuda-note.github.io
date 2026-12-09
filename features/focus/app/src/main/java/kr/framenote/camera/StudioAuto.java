@@ -27,24 +27,27 @@ final class StudioAuto {
     // A freshly created cleanup result can be toned in place to keep large photos within budget.
     static Bitmap enhance(Context context,Bitmap photo,int amount,boolean inPlace) throws NoChange {
         StudioEffects.check();
-        AutoToneCurve curve=new AutoToneCurve(ReferenceLook.sample(photo));
+        int[] samples=ReferenceLook.sample(photo);
         int strength=Math.round(Math.max(0,Math.min(100,amount))*2.55f);
         if(strength==0)throw new NoChange("지금 밝기와 색감이 자연스러워요. 원본을 유지했어요");
         List<GroupSelfie.Face> faces;
         try(GroupSelfie detector=new GroupSelfie(context.getAssets(),new ArrayList<>())){
             faces=detector.detect(photo);
         }catch(Exception|LinkageError unavailable){faces=Collections.emptyList();}
+        PortraitTone portrait=faces.isEmpty()?null:PortraitTone.measure(samples,64,64);
+        AutoToneCurve curve=new AutoToneCurve(samples,true,portrait);
         if(!curve.changes && faces.isEmpty())throw new NoChange("지금 밝기와 색감이 자연스러워요. 원본을 유지했어요");
         Bitmap result=inPlace?photo:photo.copy(Bitmap.Config.ARGB_8888,true);
         int[] row=new int[photo.getWidth()];
         boolean changed=false;
         try {
-            for(int y=0;curve.changes && y<photo.getHeight();y++){
+            for(int y=0;(curve.changes || portrait!=null) && y<photo.getHeight();y++){
                 StudioEffects.check();
                 photo.getPixels(row,0,row.length,0,y,row.length,1);
                 for(int x=0;x<row.length;x++){
                     int original=row[x];
-                    row[x]=StudioEffects.blend(original,curve.apply(original),strength);
+                    int toned=portrait==null?curve.apply(original):Photo.tonePixel(original,portrait.matrix,curve);
+                    row[x]=StudioEffects.blend(original,toned,strength);
                     changed|=row[x]!=original;
                 }
                 result.setPixels(row,0,row.length,0,y,row.length,1);

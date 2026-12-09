@@ -258,21 +258,12 @@ final class Photo {
         int key=toneKey(style,light,id,selfieFace);
         boolean neutral=key>=32&&key<40;
         boolean fireworkSky=light!=null&&light.fireworkSky;
-        AutoToneCurve curve=style==0&&id!=14&&key!=Holiday.TONE?new AutoToneCurve(samples,neutral&&!fireworkSky):null;
         ColorMatrixColorFilter filter=neutral?null:color(key);
         if(reference!=null){
             filter=referenceFilter(style,key,reference,ReferenceLook.Stats.measure(samples,64,64),
                     reference.kind==ReferenceLook.PORTRAIT||reference.kind==ReferenceLook.FULL||selfieFace
                             ||fills!=null&&fills.length>0||id>=0&&id<=GroupSelfie.MODE);
-            if(style==0)curve=null;
         }
-        boolean sceneApplied=style==0&&reference==null&&sceneFilter!=null;
-        if(sceneApplied)filter=sceneFilter.color();
-        if(style==0 && reference==null && !fireworkSky && id!=14 && key!=Holiday.TONE && sceneFilter!=SceneFilter.NIGHT)
-            filter=SceneMeter.measure(samples,64,64).forScene(light,id).apply(filter);
-        boolean tone=sceneApplied||style!=0?changesSample(samples,filter,curve):visibleTone(samples,filter,curve);
-        if(!tone){filter=null;curve=null;}
-        SubjectStyle.Frame geometry=reference!=null&&reference.kind==ReferenceLook.HORIZON?null:composition(original,light);
         NaturalFaceFinish.Plan facePlan=null;
         boolean naturalFace=capture.recipe!=null?capture.recipe.naturalFace:CommunityLearning.preferences(context).getBoolean("naturalFace",true);
         if(chosen!=CameraFilter.ORIGINAL&&naturalFace){
@@ -283,6 +274,19 @@ final class Photo {
                 if(found.hasFaces())facePlan=found;
             }catch(RuntimeException|OutOfMemoryError unavailable){android.util.Log.w("OjjudaFocus","Still face analysis unavailable",unavailable);}
         }
+        // The stock camera can return a JPEG without a metered preview.
+        if(style==0 && reference==null && sceneFilter==null && light==null && facePlan!=null
+                && id!=14 && id!=Holiday.MODE && !Food.mode(id))
+            sceneFilter=SceneFilter.fromPortrait(PortraitTone.measure(samples,64,64));
+        boolean sceneApplied=style==0&&reference==null&&sceneFilter!=null;
+        AutoToneCurve curve=style==0 && reference==null && id!=14 && key!=Holiday.TONE
+                ?new AutoToneCurve(samples,neutral&&!fireworkSky,sceneApplied?sceneFilter.portrait:null):null;
+        if(sceneApplied)filter=sceneFilter.color();
+        if(style==0 && reference==null && !fireworkSky && id!=14 && key!=Holiday.TONE && sceneFilter!=SceneFilter.NIGHT)
+            filter=SceneMeter.measure(samples,64,64).forScene(light,id).apply(filter);
+        boolean tone=sceneApplied||style!=0?changesSample(samples,filter,curve):visibleTone(samples,filter,curve);
+        if(!tone){filter=null;curve=null;}
+        SubjectStyle.Frame geometry=reference!=null&&reference.kind==ReferenceLook.HORIZON?null:composition(original,light);
         // With no recent preview (including a returned stock-camera JPEG), use
         // landmarks measured in this still to decide whether a local lift is needed.
         if(style==0&&id!=14&&facePlan!=null&&(fills==null||fills.length==0))

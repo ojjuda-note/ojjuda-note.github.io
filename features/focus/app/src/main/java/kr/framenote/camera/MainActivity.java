@@ -145,7 +145,7 @@ public class MainActivity extends Activity implements TextureView.SurfaceTexture
             if(defaultLooks.active!=null)return "기본 구도 · "+defaultLooks.active.label;
             return "필터 · 참고 사진";
         }
-        if(style==0&&sceneFilters.active!=null)return "자동 · "+sceneFilters.active.preset.title;
+        if(style==0&&sceneFilters.active!=null)return "자동 · "+sceneFilters.active.title;
         return style==0?"자동 색감":"필터 · "+Photo.lookName(style);
     }
     private PreviewFraming previewFraming = PreviewFraming.FILL;
@@ -1875,7 +1875,7 @@ if(flipKey!=null){
         }
         recentReview=null;reviewOriginal=saved.originalReview;reviewPreview=saved.review;showThumb(saved.thumb);
         String finish=s.style==0&&saved.originalReview==null?"원본 색감":s.reference==null?Photo.lookName(s.style):"참고 사진 색감";
-        if(s.filter!=null&&saved.originalReview!=null)finish="자동 · "+s.filter.preset.title;
+        if(s.filter!=null&&saved.originalReview!=null)finish="자동 · "+s.filter.title;
         Food.Family family=Food.family(s.id);
         String tone=family!=null?family.name+" · "+finish:Food.mode(s.id)?"음식 · "+finish:finish;
         if(s.id==Holiday.MODE)tone=Holiday.NAME+" · "+tone;

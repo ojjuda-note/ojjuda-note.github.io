@@ -43,6 +43,17 @@ public class SceneFilterTest {
         r.light.clipped=.20f;r.frameTime=4490;choice.update(r);assertNull(choice.active);
     }
 
+    @Test public void portraitGradeRequiresAPersonAndSafeExposure(){
+        Vision.Result r=scene();
+        r.light.portraitTone=PortraitTone.WINDOW;r.light.face=.54f;
+        assertNull(SceneFilter.recommend(r));
+        r.p=new Guide.Pose(new float[17][3]);r.p.person=true;
+        assertSame(SceneFilter.WINDOW_PORTRAIT,SceneFilter.recommend(r));
+        r.light.holiday=true;assertNull(SceneFilter.recommend(r));
+        r.light.holiday=false;r.light.faceBlown=.11f;assertNull(SceneFilter.recommend(r));
+        r.light.faceBlown=0;r.advice.id=14;assertNull(SceneFilter.recommend(r));
+    }
+
     @Test public void washedOutCityGetsFilmOnlyWithSafeMeasuredDaylight(){
         Vision.Result frame=scene();
         frame.light.subjectFrame=new SubjectStyle.Frame(SubjectStyle.CITY);

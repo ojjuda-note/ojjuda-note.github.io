@@ -18,6 +18,38 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=30) @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class EditorialToneTest {
+    @Test public void portraitMeterCarriesTheWindowToneThroughJpegSaving() throws Exception {
+        int w=240,h=160;
+        int[] bands={0xff393531,0xff393531,0xff96765e,0xff77624e,0xff7c7e7e};
+        int[] pixels=new int[w*h];
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++)pixels[y*w+x]=bands[x/(w/bands.length)];
+        Vision.Result frame=new Vision.Result();
+        frame.p=new Guide.Pose(new float[17][3]);frame.p.person=true;
+        frame.p.faceX=.50f;frame.p.eyeY=.50f;
+        frame.light=Vision.light(pixels,w,h,frame.p);
+        assertSame(PortraitTone.WINDOW,frame.light.portraitTone);
+        SceneFilter look=SceneFilter.recommend(frame);
+        assertSame(SceneFilter.WINDOW_PORTRAIT,look);
+        Bitmap chart=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);
+        ByteArrayOutputStream output=new ByteArrayOutputStream();
+        chart.compress(Bitmap.CompressFormat.JPEG,98,output);chart.recycle();
+        byte[] jpeg=output.toByteArray();
+        Context ctx=RuntimeEnvironment.getApplication();
+        EditDraft draft=EditDraft.create(ctx);
+        try{
+            Photo.save(ctx,jpeg,0,0,frame.light,-1,null,false,false,false,null,null,null,look,draft);
+            assertArrayEquals(jpeg,Files.readAllBytes(draft.source().toPath()));
+            Bitmap before=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
+            Bitmap after=BitmapFactory.decodeFile(draft.finished.toString());
+            try{
+                int a=before.getPixel(w/2,h/2), b=after.getPixel(w/2,h/2);
+                assertTrue(Color.green(b)>Color.green(a));
+                assertTrue(Color.red(b)>Color.green(b) && Color.green(b)>Color.blue(b));
+                assertTrue(Color.green(b)>Color.green(after.getPixel(16,h/2))+25);
+            }finally{before.recycle();after.recycle();}
+        }finally{draft.discard();}
+    }
+
     @Test public void mutedCityWarmsInPreviewAndSavedJpegAndGalleryKeepsTheSource() throws Exception {
         int width=256,height=192;
         int[] pixels=new int[width*height];

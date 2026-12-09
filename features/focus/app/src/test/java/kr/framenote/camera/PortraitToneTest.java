@@ -1,0 +1,70 @@
+package kr.framenote.camera;
+
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+public class PortraitToneTest {
+    private static PortraitTone measure(int... bands) {
+        int[] pixels=new int[32*32];
+        for(int i=0;i<pixels.length;i++)pixels[i]=bands[i%bands.length];
+        return PortraitTone.measure(pixels,32,32);
+    }
+
+    @Test public void selectsLightFromTheDistributionOfNeutralAndEarthTones() {
+        int dark=0x393531, grey=0x7c7e7e, brown=0x96765e, cream=0xcbbea9;
+        assertSame(PortraitTone.SUNLIGHT,measure(dark,grey,brown,cream));
+        assertSame(PortraitTone.WINDOW,measure(dark,dark,brown,0x77624e,grey));
+        assertSame(PortraitTone.STREET,measure(dark,grey,0x969797,0x848587,brown));
+        assertSame(PortraitTone.EVENING,measure(dark,brown,brown,grey,0x9e978c));
+    }
+
+    @Test public void excludesFlatMonochromeDarkVividAndClippedScenes() {
+        assertNull(measure(0x968069,0x97918d));
+        assertNull(measure(0x313131,0xa8a8a8));
+        assertNull(measure(0x0e0c09,0x151618,0x46382d));
+        assertNull(measure(0x323333,0x95735c,0xed00a4,0x23d640));
+        assertNull(measure(0x514d48,0x98745c,0xffffff,0x858585));
+    }
+
+    @Test public void preservesWhiteDetailAndTheLuminanceOrderOfSkinAndBrownFabric() {
+        for(PortraitTone tone:PortraitTone.values()){
+            int[] previous={-1,-1,-1};
+            for(int value=0;value<=255;value++){
+                for(int c=0;c<3;c++){
+                    int out=channel(tone,c,value,value,value);
+                    assertTrue(out>=previous[c] && out<=255);
+                    previous[c]=out;
+                }
+            }
+            assertTrue(previous[0]-previous[2]<=6);
+            assertTrue(channel(tone,2,248,248,248)<previous[2]);
+            for(int c=0;c<3;c++)
+                assertTrue(channel(tone,c,186,151,128)>channel(tone,c,95,77,64)+45);
+            assertTrue(channel(tone,0,118,118,118)>=channel(tone,2,118,118,118));
+        }
+    }
+
+    @Test public void portraitCurveKeepsTheEveningDimmerAndTheBackgroundLessVivid() throws Exception {
+        int[] pixels=new int[256];
+        for(int i=0;i<pixels.length;i++){
+            int v=48+i/2;
+            pixels[i]=0xff000000 | v<<16 | (v+18)<<8 | (v+42);
+        }
+        AutoToneCurve standard=new AutoToneCurve(pixels);
+        AutoToneCurve evening=new AutoToneCurve(pixels,true,PortraitTone.EVENING);
+        int sample=0xff607890, a=standard.apply(sample), b=evening.apply(sample);
+        assertTrue(((b>>8)&255)<((a>>8)&255));
+        assertTrue((b&255)-((b>>16)&255)<(a&255)-((a>>16)&255));
+        java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();
+        evening.write(new java.io.DataOutputStream(bytes),1);
+        AutoToneCurve restored=new AutoToneCurve(new java.io.DataInputStream(
+                new java.io.ByteArrayInputStream(bytes.toByteArray())));
+        for(int pixel:pixels)assertEquals(evening.apply(pixel),restored.apply(pixel));
+    }
+
+    private static int channel(PortraitTone tone,int channel,int r,int g,int b){
+        float[] m=tone.matrix;
+        int row=channel*5;
+        return Math.round(m[row]*r+m[row+1]*g+m[row+2]*b+m[row+4]);
+    }
+}
