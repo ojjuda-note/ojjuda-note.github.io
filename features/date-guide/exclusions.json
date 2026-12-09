@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-06",
+  "checkedAt": "2026-12-09",
   "checkType": "data-shape-and-cross-catalog-deduplication",
   "note": "형식과 기존 목록의 중복을 대조한 결과예요. 확인일은 대조일이며, 출처 URL의 내용·영업 상태를 검증한 날짜가 아니에요.",
   "algorithm": {
@@ -12,34 +12,41 @@
       "path": "features/date-guide/places.json",
       "sha256": "8fc8dbadc694cda363543471d5216cebf5b7fcedfb9a4bf5fc3b55841f17d7d9",
       "count": 875,
-      "checkedAt": "2026-12-06"
+      "checkedAt": "2026-12-09"
     },
     {
       "path": "features/date-guide/drives.json",
       "sha256": "b2dee3fd1b02f5c3d0eddd700f435bb67bf3f92ef29544a20653ef3fbca9e02f",
       "count": 35,
-      "checkedAt": "2026-12-06"
+      "checkedAt": "2026-12-09"
     },
     {
       "path": "features/doori/walks.json",
       "sha256": "d5ab999e8bd0f94eee7c68309c8710577400467bacffc651c33240279467cb14",
       "count": 261,
-      "checkedAt": "2026-12-06"
+      "checkedAt": "2026-12-09"
     },
     {
       "path": "games/certified-restaurants/restaurants.json",
       "sha256": "440e6b9e79f721b40544563da42b80ef24fc84f5cad8d13a20063f40c396f122",
       "count": 3119,
-      "checkedAt": "2026-12-06"
+      "checkedAt": "2026-12-09"
     },
     {
       "path": "games/festival-schedule/events.json",
-      "sha256": "e65b8527fd55b784961de1c2f03e4b8dd689d408692007c646c6700a9e4abe46",
-      "count": 890,
-      "checkedAt": "2026-12-06"
+      "sha256": "5a1e4bcbee39f125e99301786c2b528c544a44aed2865d927458f41803d5bf79",
+      "count": 916,
+      "checkedAt": "2026-12-09"
     }
   ],
   "exclusions": [
+    {
+      "id": "date-kto-e5012310",
+      "catalog": "festivals",
+      "matchedId": "jeju-vicheollin-winter-butterfly-flowers-2026",
+      "matchedName": "비체올린 겨울꽃&나비꽃축제",
+      "reason": "같은 이름과 주소 또는 지도 위치"
+    },
     {
       "id": "official:busan-gwangalli",
       "catalog": "festivals",
