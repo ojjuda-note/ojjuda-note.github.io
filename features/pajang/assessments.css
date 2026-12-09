@@ -16,8 +16,7 @@
 @media(max-width:390px){.assessment-grid{grid-template-columns:minmax(0,1fr)}.assessment-card{display:grid;grid-template-columns:92px minmax(0,1fr)}.assessment-card .assessment-art{height:100%;min-height:173px}.assessment-card .assessment-art-shape{transform:scale(.64)}.assessment-card .assessment-art-five>div{flex-wrap:wrap;justify-content:center;max-width:65px;gap:3px;transform:rotate(-7deg)}.assessment-card .assessment-art-five span,.assessment-card .assessment-art-five span:nth-child(even){width:24px;height:30px;font-size:12px;border-radius:8px}.assessment-art-letters span{width:41px;height:40px;font-size:13px}.assessment-categories button{font-size:14px}.assessment-card-top{gap:4px}.assessment-category-label{font-size:10px}.assessment-privacy{font-size:10px;padding:3px 6px}.assessment-combined{gap:17px;padding:16px}.assessment-combined-score strong{font-size:30px}}
 @media(prefers-reduced-motion:reduce){.assessment-card,.assessment-options label{transition:none}.assessment-card:hover{transform:none}}
 
-/* Each category is a separate swipe page; its controls stay still while the
-   card panel follows the gesture. Keep native vertical scrolling available. */
+/* Category buttons choose the list. Horizontal drags use the station navigation. */
 .assessment-category-browser{min-width:0;scroll-margin-top:80px}
 .assessment-category-browser .assessment-categories{margin-bottom:8px}
 .assessment-category-controls{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:12px;margin:0 0 18px;scroll-margin-top:80px}

@@ -4,7 +4,6 @@ import {assessmentRpc,assessmentError,assessmentDate,assessmentNumber,assessment
 import {I} from "./icons";
 import {MatchSummary} from "./match";
 import {maskedTextLength,textInputMaxLength} from "../../../../shared/content/text-length.mjs";
-import {attachHorizontalSwipe} from "../lib/station-swipe.mjs";
 import {hasReadingCopy,readingDescription,readingInstructions,readingQuestion,readingScaleLabels} from "../lib/assessment-reading";
 import {visualMedia} from "../lib/visual-media";
 
@@ -295,8 +294,7 @@ export function AssessmentHub({station,active,revision,onToast,onChanged,onMatch
   const [selected,setSelected]=useState<{id:string;version:number;mode:"test"|"result";startWithQuestions?:boolean}|null>(null);
   const request=useRef(0);const person=station.me?.id??"";const previousPerson=useRef(person);
   const owner=useRef(person);owner.current=person;
-  const categoryHost=useRef<HTMLDivElement|null>(null),categoryPanel=useRef<HTMLDivElement|null>(null),categoryControls=useRef<HTMLDivElement|null>(null);
-  const categorySwipe=useRef<ReturnType<typeof attachHorizontalSwipe>|null>(null),scrollCategory=useRef(false);
+  const categoryControls=useRef<HTMLDivElement|null>(null),scrollCategory=useRef(false);
   useEffect(()=>{
     if(!active||!person)return;
     let closed=false;const current=++request.current;setLoading(true);setError("");
@@ -325,29 +323,9 @@ export function AssessmentHub({station,active,revision,onToast,onChanged,onMatch
     if(bounds.top<top||bounds.bottom>bottom)controls.scrollIntoView({block:"start",behavior:"auto"});
   }
   function chooseCategory(next:AssessmentCategory){
-    categorySwipe.current?.cancel();
     if(next===currentCategory){revealCategory();return;}
     commitCategory(next);
   }
-  const categoryState=useRef({person,active,browsing,category:currentCategory,categories,ready:Boolean(state),commitCategory});
-  categoryState.current={person,active,browsing,category:currentCategory,categories,ready:Boolean(state),commitCategory};
-  useEffect(()=>{
-    const host=categoryHost.current;
-    if(!host||!active||!browsing)return;
-    const owner=person;
-    const swipe=attachHorizontalSwipe(host,{
-      order:()=>categoryState.current.categories.map(([id])=>id),
-      getValue:()=>categoryState.current.category,
-      onNavigate:(next:AssessmentCategory)=>categoryState.current.commitCategory(next),
-      getSurface:()=>categoryPanel.current,
-      getLabel:(value:AssessmentCategory)=>categoryState.current.categories.find(([id])=>id===value)?.[1]??"",
-      isBlocked:()=>categoryState.current.person!==owner||!categoryState.current.active||!categoryState.current.browsing||!categoryState.current.ready,
-      controls:{mouseButtons:true},
-      scope:"category"
-    });
-    categorySwipe.current=swipe;
-    return()=>{swipe();if(categorySwipe.current===swipe)categorySwipe.current=null;};
-  },[person,active,browsing]);
   useEffect(()=>{
     if(!active||!browsing){scrollCategory.current=false;return;}
     if(!scrollCategory.current)return;
@@ -367,8 +345,8 @@ export function AssessmentHub({station,active,revision,onToast,onChanged,onMatch
   const catalog=(state?.catalog.filter(item=>currentCategory==="results"?state.results.some(row=>row.testId===item.id&&row.version===item.version):assessmentCategory(item)===currentCategory)??[]).sort((a,b)=>Number(!!b.typeProfile)-Number(!!a.typeProfile));
   return <section className="assessment-hub" aria-label="성향검사">
     <div className="assessment-hub-heading"><h2>성향검사</h2></div>
-    <div className="assessment-category-browser" data-main-swipe="off" ref={categoryHost}>
-    <div className="assessment-categories pj-assessment-categories" role="group" aria-label="검사 종류" data-main-swipe="off">{categories.map(([id,label])=><button key={id} type="button" className="pj-assessment-category" aria-pressed={currentCategory===id} onClick={()=>chooseCategory(id)}>
+    <div className="assessment-category-browser">
+    <div className="assessment-categories pj-assessment-categories" role="group" aria-label="검사 종류">{categories.map(([id,label])=><button key={id} type="button" className="pj-assessment-category" aria-pressed={currentCategory===id} onClick={()=>chooseCategory(id)}>
       <img className="pj-assessment-category-image" src={visualMedia(assessmentImages[id])} alt="" loading="lazy" decoding="async"/>
       <span className="pj-assessment-category-label">{label}{id==="results"&&state&&<span className="pj-assessment-category-count">{" "+state.results.length}</span>}</span>
     </button>)}</div>
@@ -377,7 +355,7 @@ export function AssessmentHub({station,active,revision,onToast,onChanged,onMatch
       <span className="assessment-category-progress" role="status" aria-live="polite"><span>{categories[categoryIndex][1]}</span><span className="assessment-category-dots" aria-hidden="true">{categories.map(([id])=><i key={id} data-active={currentCategory===id?"true":"false"}/>)}</span><span className="pajang-screen-reader">{categoryIndex+1} / {categories.length}</span></span>
       <button type="button" className="assessment-category-next" aria-label="다음 검사 종류" disabled={categoryIndex===categories.length-1} onClick={()=>chooseCategory(categories[categoryIndex+1][0])}><I n="chevron" s={18}/></button>
     </div>
-    <div className="assessment-category-viewport"><div className="assessment-category-panel" ref={categoryPanel}>
+    <div className="assessment-category-viewport"><div className="assessment-category-panel">
     {currentCategory==="adult"&&<p className="assessment-private-note">SM 성향을 알아보는 선택 검사예요. 저장과 공개에 각각 동의한 범위에서만 이용해요.</p>}
     {currentCategory==="clinical"&&<p className="assessment-private-note">{state?.catalog.some(item=>item.clinical&&separateCompatibility(item))?"마음 건강 답변과 세부 결과는 본인만 볼 수 있어요. 결과 화면에서 별도로 동의하면 궁합 계산에 반영할 수 있어요.":"마음 건강 검사 결과는 본인만 볼 수 있어요. 회원 추천이나 공개 프로필에는 사용하지 않아요."}</p>}
     {error&&<p className="notice" role="alert">{error}<button type="button" onClick={reload}>다시 시도</button></p>}
