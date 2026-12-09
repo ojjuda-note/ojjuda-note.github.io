@@ -25,6 +25,7 @@ let accountNickname = null, accountProfileRun = 0;
 let editingId = null, composerUserId = null, moderator = false, moderatorRun = 0;
 let feedMode = 'all', feedSort = 'latest', feedTerm = '';
 let nearbyPosition = null, nearbyOffset = 0, writingPosition = null, eventPosition = null;
+let cardLocationNeedsTap = false;
 let stopLocationPreference = () => {}, writingLocationController = null;
 function parkJunior() {
   return session?.user?.app_metadata?.park_guardian_account === true || session?.user?.role === 'park_junior';
@@ -1681,15 +1682,34 @@ async function refreshNearbyPosition(button, version) {
     if (button.isConnected) { button.disabled = false; button.textContent = label; }
   }
 }
+// Turning location on is the member's saved choice, so it is stored before the fix.
+// A slow, failed or cancelled fix then cannot put the switch back to off.
+async function saveLocationOn(service, userId, choice) {
+  let version = Number.isSafeInteger(choice?.version) ? choice.version : 0;
+  if (choice?.enabled) { rememberComposerSetting('locationEnabled', true); return choice; }
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const saved = await service.setPreference(client, userId, true, version);
+      rememberComposerSetting('locationEnabled', true);
+      return saved || { enabled: true, version };
+    } catch (error) {
+      // Another screen changed the shared setting; save on top of its latest version once.
+      if (error?.code !== 'PT412' || attempt > 0) throw error;
+      const latest = await service.preference(client, userId, { refresh: true });
+      if (latest?.enabled) { rememberComposerSetting('locationEnabled', true); return latest; }
+      version = Number.isSafeInteger(latest?.version) ? latest.version : version;
+    }
+  }
+}
 async function currentPosition(fresh = false, enable = false, signal, automatic = false) {
   const service = window.OjjudaLocation, userId = session?.user?.id;
   if (!authKnown || !userId || session.user.is_anonymous)
     throw Object.assign(Error('로그인 후 위치를 이용해 주세요.'), {code: 'location_login_required'});
   if (!service?.authorizePosition) throw Error('위치 기능을 불러오지 못했어요. 새로고침해 주세요.');
   const choice = await service.preference(client, userId);
+  if (enable && userId) await saveLocationOn(service, userId, choice);
   const position = await service.readPosition({db:client,accountId:userId,fresh,allowDisabled:enable,signal,park:true,automatic});
   if (userId && userId !== session?.user?.id) throw Error('회원 정보를 다시 확인해 주세요.');
-  if (enable && userId && !choice.enabled) await service.setPreference(client,userId,true,choice.version);
   return position;
 }
 function positionIsFresh(position) {
@@ -2371,11 +2391,12 @@ function installFeatures() {
     try {
       const choice=await service.preference(client,userId);
       if (composerUserId!==userId || session?.user?.id!==userId || backdrop.hidden) return;
-      if (choice.enabled && $('#card-location-button').getAttribute('aria-checked') === 'true') {
+      if (choice.enabled && $('#card-location-button').getAttribute('aria-checked') === 'true' && !cardLocationNeedsTap) {
         $('#card-location-button').disabled=true;
         await service.setPreference(client,userId,false,choice.version);
         rememberComposerSetting('locationEnabled',false);
         locationRun++; writingLocationController?.abort();writingPosition=null;nearbyPosition=null;
+        cardLocationNeedsTap=false;
         setCardLocationSwitch(false,'공원과 파장의 위치를 껐어요.');updateComposer();
       } else await loadWritingLocation(composerRun,true);
     } catch(error) {
@@ -3075,6 +3096,7 @@ async function openComposer(mode, card = null, replyTo = null, pending = null) {
   else backgroundKey = guestRequestId ? returningBackground : randomDefaultBackground();
   publishRequestId = guest && guestRequestId ? guestRequestId : crypto.randomUUID();
   writingPosition = null; eventPosition = null; photoRequestId = crypto.randomUUID(); locationRun++;
+  cardLocationNeedsTap = false;
   replyDueChecking = false; replyDueRun++;
   $('#note-photo-pick').hidden = !!editingId || kind !== 'memo';
   $('#event-photo-choice').hidden = kind !== 'event';
@@ -3186,14 +3208,18 @@ async function loadWritingLocation(run, enable = false) {
   try {
     const position=await currentPosition(false,enable,controller.signal,!enable);
     if(request!==locationRun||run!==composerRun||backdrop.hidden||userId!==session?.user?.id||!locationIsEnabled())return;
-    writingPosition=position;nearbyPosition=position;
+    writingPosition=position;nearbyPosition=position;cardLocationNeedsTap=false;
     if(enable)rememberComposerSetting('locationEnabled',true);
     setCardLocationSwitch(true,'공원과 파장에서 함께 사용해요.');
   }catch(error){
     if(request===locationRun&&run===composerRun&&!backdrop.hidden){
       writingPosition=null;
-      if(error?.code==='prompt')setCardLocationSwitch(false,'위치를 켜면 현재 위치를 확인해요.');
-      else setCardLocationSwitch(locationIsEnabled(),locationErrorText(error),false,true);
+      // The saved setting stays as it is; only the fix failed. An unapproved browser
+      // permission is not a switch-off, so the switch waits for one tap instead.
+      const on=locationIsEnabled();
+      cardLocationNeedsTap=error?.code==='prompt'&&on;
+      if(error?.code==='prompt')setCardLocationSwitch(on,on?'위치를 한 번 누르면 현재 위치를 확인해요.':'위치를 켜면 현재 위치를 확인해요.',false,on);
+      else setCardLocationSwitch(on,locationErrorText(error),false,true);
     }
   }finally{if(request===locationRun){writingLocationController=null;updateComposer();}}
 }
@@ -3204,11 +3230,16 @@ async function autoWritingLocation(run) {
     $('#card-location-button').disabled=true;
     const choice=await window.OjjudaLocation.preference(client,userId,{legacyDisabled:readComposerSettings().locationEnabled===false});
     if(run!==composerRun||backdrop.hidden||userId!==session?.user?.id)return;
-    if(!choice.enabled){setCardLocationSwitch(false,'공원과 파장의 위치가 꺼져 있어요.');return;}
+    if(!choice.enabled){cardLocationNeedsTap=false;setCardLocationSwitch(false,'공원과 파장의 위치가 꺼져 있어요.');return;}
     if(writingPosition)return;
     $('#card-location-button').disabled=busy||draftLoading;
     await loadWritingLocation(run);
-  }catch(error){if(run===composerRun&&!backdrop.hidden)setCardLocationSwitch(false,locationErrorText(error),false,true);}
+  }catch(error){
+    if(run===composerRun&&!backdrop.hidden){
+      const on=locationIsEnabled();
+      setCardLocationSwitch(on,locationErrorText(error),false,true);
+    }
+  }
   finally{if(run===composerRun)$('#card-location-button').disabled=busy||draftLoading;}
 }
 
@@ -3220,6 +3251,7 @@ function closeComposer(saveDraft = true) {
   clearLocalComposer();
   composerRun++; replyDueRun++; replyDueChecking = false; draftLoading = false; setComposerInputs();
   backdrop.hidden = true; writingPosition = null; eventPosition = null; locationRun++; composerMapFetchRun++;
+  cardLocationNeedsTap = false;
   cardPhotoEditPath = null;
   clearEventPhoto(); clearCardPhoto();
   setCardLocationSwitch(false, '위치를 켜면 주변 거리가 표시돼요. 정확한 좌표는 비공개로 저장돼요.');

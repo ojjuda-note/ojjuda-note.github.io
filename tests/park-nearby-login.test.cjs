@@ -102,5 +102,5 @@ test('member permission failures retain the permission guidance and retry contro
   assert.equal(locate.disabled,false);
   assert.equal(locate.textContent,'위치 켜기');
   assert.equal(f.calls.position,1);
-  assert.equal(f.calls.preferences,0,'permission denial cannot enable the account location preference');
+  assert.equal(f.calls.preferences,1,'a denied fix still records the member on choice');
 });

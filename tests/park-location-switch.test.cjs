@@ -1,0 +1,170 @@
+// 공원 글쓰기 위치 스위치: 켜짐은 저장이 먼저이고, 측위 실패·권한 미허용이 설정을 끄지 않는다.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { JSDOM } = require('jsdom');
+const root = path.join(__dirname, '..');
+const toolbarSource = fs.readFileSync(path.join(root, 'note/composer-tools.js'), 'utf8');
+const sharedLocationSource = fs.readFileSync(path.join(root, 'shared/location/location.js'), 'utf8');
+const source = fs.readFileSync(path.join(root, 'note/preview.js'), 'utf8');
+const authBoot = source.lastIndexOf('\nif (client) {\n  client.auth.onAuthStateChange');
+const afterAuthBoot = source.indexOf("\ndocument.addEventListener('ojjuda:decoration-style'", authBoot);
+assert.ok(authBoot > 0 && afterAuthBoot > authBoot, 'the fixture keeps the real post-auth scripts');
+const fixtureSource = source.slice(0, authBoot) + source.slice(afterAuthBoot);
+const html = fs.readFileSync(path.join(root, 'park/index.html'), 'utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+const owner = 'account-a';
+const settingsKey = `ojjuda-note-composer-settings-v1:${owner}`;
+const settle = () => new Promise(resolve => setImmediate(resolve));
+const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settle(); };
+
+(async () => {
+  let dom, window, document;
+  const errors = [];
+  const preferences = new Map();
+  const geo = { permission: 'granted', mode: 'ok', calls: 0, pending: [], failed: 0 };
+  const fix = () => ({ coords: { latitude: 36.3501, longitude: 127.4311, accuracy: 25 }, timestamp: Date.now() });
+  const stored = () => JSON.parse(window.localStorage.getItem(settingsKey) || 'null');
+  const run = code => new vm.Script(code).runInContext(dom.getInternalVMContext());
+  const switchState = () => document.getElementById('card-location-button').getAttribute('aria-checked');
+  const status = () => document.getElementById('card-location-status');
+
+  function boot({ enabled = true, version = 0 } = {}) {
+    dom?.window.close();
+    dom = new JSDOM(html, { url: 'https://note.test/note/', runScripts: 'outside-only', pretendToBeVisual: true });
+    window = dom.window; document = window.document;
+    window.addEventListener('error', event => errors.push(event.error?.message || event.message));
+    window.confirm = () => true;
+    window.scrollTo = () => {};
+    window.HTMLElement.prototype.scrollTo = () => {};
+    window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+    preferences.clear();
+    preferences.set(owner, { enabled, version });
+    geo.calls = 0; geo.pending = []; geo.failed = 0; geo.mode = 'ok'; geo.permission = 'granted'; geo.failCode = 1;
+    Object.defineProperty(window.navigator, 'permissions', { configurable: true,
+      value: { query: async () => ({ state: geo.permission, addEventListener() {}, removeEventListener() {} }) } });
+    Object.defineProperty(window.navigator, 'geolocation', { configurable: true, value: {
+      getCurrentPosition(ok, fail) {
+        geo.calls++;
+        if (geo.mode === 'ok') queueMicrotask(() => ok(fix()));
+        else if (geo.mode === 'fail') queueMicrotask(() => fail({ code: geo.failCode, message: 'failed' }));
+        else geo.pending.push({ ok, fail });
+      },
+      watchPosition(ok, fail) { geo.calls++; geo.pending.push({ ok, fail }); return 1; },
+      clearWatch() {}
+    } });
+    window.OJJUDA_CONFIG = { supabaseUrl: 'https://fixture.invalid', supabaseKey: 'fixture' };
+    window.supabase = { createClient: () => ({
+      auth: { onAuthStateChange() {}, getSession: async () => ({ data: { session: run('session') } }) },
+      schema: () => ({ rpc: async () => ({ data: [] }) }),
+      rpc: async (name, args = {}) => {
+        if (name === 'get_my_member_identity') return { data: { gender: run('myGender') } };
+        if (name === 'park_guardian_location_allowed') return { data: true };
+        if (name !== 'ojjuda_location_preference') return { data: null };
+        const account = args.p_account_id;
+        let preference = preferences.get(account) || { enabled: true, version: 0 };
+        if (typeof args.p_enabled === 'boolean' || (args.p_legacy_disabled && preference.version === 0 && preference.enabled)) {
+          if (args.p_expected_version != null && args.p_expected_version !== preference.version)
+            return { error: { code: 'PT412', message: '다른 화면에서 위치 설정이 바뀌었어요.' } };
+          preference = { enabled: args.p_enabled ?? false, version: preference.version + 1 };
+          preferences.set(account, preference);
+        }
+        return { data: preference };
+      }
+    }) };
+    run(sharedLocationSource);
+    run(toolbarSource);
+    run(fixtureSource);
+    run(`session = { user: { id: ${JSON.stringify(owner)} } }; authKnown = true; ready = true;
+      myIdentity = { gender: 'male' }; myIdentityReady = true; myGender = 'male'; window.restorePayload = null;
+      draftController = null; prepareCardPhotoEdit = async () => {};`);
+  }
+
+  const open = async () => { const pending = run("openComposer('memo')"); await pending; await flush(); };
+  const close = () => run('closeComposer(false)');
+  const click = async () => {
+    const button = document.getElementById('card-location-button');
+    assert.equal(button.disabled, false);
+    button.click(); await flush();
+  };
+
+  try {
+    // 기본 켜짐: 저장된 설정이 없어도 켜진 상태로 열리고 현재 위치를 확인한다.
+    boot();
+    await open();
+    assert.equal(switchState(), 'true', 'a member opens the writer with location on by default');
+    assert.equal(run('writingPosition.latitude'), 36.3501);
+    assert.equal(geo.calls, 1);
+
+    // 직접 끈 경우: 저장되고, 다시 열어도 꺼진 상태이며 GPS를 부르지 않는다.
+    await click();
+    assert.equal(switchState(), 'false');
+    assert.deepEqual(preferences.get(owner), { enabled: false, version: 1 }, 'turning off is saved');
+    assert.equal(stored().locationEnabled, false);
+    const callsAfterOff = geo.calls;
+    close(); await open();
+    assert.equal(switchState(), 'false', 'a saved off choice still opens off');
+    assert.equal(geo.calls, callsAfterOff, 'a saved off choice never asks for a location');
+
+    // 끈 뒤 다시 켜기: 휴대폰이 늦게 답해도 켜짐이 먼저 저장된다.
+    geo.mode = 'hold';
+    await click();
+    assert.equal(switchState(), 'true', 'the switch shows on as soon as the member turns it on');
+    assert.deepEqual(preferences.get(owner), { enabled: true, version: 2 }, 'the on choice is saved before the phone answers');
+    assert.equal(stored().locationEnabled, true);
+    assert.equal(geo.pending.length, 1, 'the phone was asked after the choice was saved');
+    close();
+    assert.equal(preferences.get(owner).enabled, true, 'closing the writer while the phone is pending keeps the setting');
+    geo.mode = 'ok';
+    await open();
+    assert.equal(switchState(), 'true', 'the saved on choice survives closing the writer mid-fix');
+    assert.equal(run('writingPosition.latitude'), 36.3501);
+
+    // 휴대폰 위치 확인이 실패해도 스위치는 켜짐을 지키고 이유를 보여 준다.
+    run('window.OjjudaLocation.forget(session.user.id)');   // 최근에 받은 위치를 버리고 휴대폰에 다시 묻는다
+    geo.mode = 'fail'; geo.failCode = 1;
+    close(); await open();
+    assert.equal(switchState(), 'true', 'a failed fix leaves the switch on');
+    assert.equal(status().hidden, false);
+    assert.match(status().textContent, /권한이 막혀/);
+    assert.equal(run('writingPosition'), null, 'a failed fix saves no location with the card');
+    assert.equal(preferences.get(owner).enabled, true);
+    geo.mode = 'ok';
+    close(); await open();
+    assert.equal(switchState(), 'true', 'the saved on choice survives a failed fix');
+    assert.equal(run('writingPosition.latitude'), 36.3501);
+
+    // 브라우저 위치 권한이 아직 허용 전이어도 설정은 켜짐이고, 한 번 누르면 확인한다.
+    geo.permission = 'prompt';
+    const callsBeforePrompt = geo.calls;
+    close(); await open();
+    assert.equal(geo.calls, callsBeforePrompt, 'an unapproved permission is not asked in the background');
+    assert.equal(switchState(), 'true', 'an unapproved permission is not a switch-off');
+    assert.equal(preferences.get(owner).enabled, true);
+    assert.equal(status().hidden, false);
+    assert.equal(status().textContent, '위치를 한 번 누르면 현재 위치를 확인해요.');
+    geo.permission = 'granted';
+    await click();
+    assert.equal(geo.calls, callsBeforePrompt + 1, 'tapping the on switch asks the phone instead of turning it off');
+    assert.equal(switchState(), 'true');
+    assert.equal(run('writingPosition.latitude'), 36.3501);
+    assert.equal(preferences.get(owner).enabled, true);
+
+    // 다시 끄면 꺼짐이 유지된다.
+    await click();
+    assert.equal(switchState(), 'false');
+    assert.equal(preferences.get(owner).enabled, false);
+    close(); await open();
+    assert.equal(switchState(), 'false');
+
+    // 다른 화면이 먼저 바꾼 설정(PT412)도 최신 버전으로 다시 저장한다.
+    preferences.set(owner, { enabled: false, version: 9 });
+    await click();
+    assert.equal(switchState(), 'true');
+    assert.deepEqual(preferences.get(owner), { enabled: true, version: 10 }, 'a concurrent settings change is retried with its latest version');
+    assert.equal(run('writingPosition.latitude'), 36.3501);
+
+    assert.deepEqual(errors, []);
+    console.log('PASS: Park location stays on after a failed fix or an unapproved permission, is saved before the phone answers, and only a direct tap turns it off.');
+  } finally { dom?.window.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });
