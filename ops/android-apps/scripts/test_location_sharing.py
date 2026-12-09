@@ -17,10 +17,10 @@ class TestLocationManifest(unittest.TestCase):
     def test_only_agit_adds_location_permissions(self):
         expected = {'ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'FOREGROUND_SERVICE',
                     'FOREGROUND_SERVICE_LOCATION', 'POST_NOTIFICATIONS', 'WAKE_LOCK'}
-        # Only a running foreground sampler needs these; a page may still ask the browser
-        # for the device position, which is why 별보기 declares the two location permissions.
+        # The foreground sampler permissions belong only to Agit. Notifications are shared
+        # by all five apps, and 별보기 also declares the two browser location permissions.
         sharing_only = {'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_LOCATION',
-                        'POST_NOTIFICATIONS', 'WAKE_LOCK'}
+                        'WAKE_LOCK'}
         for app in ('agit', 'park', 'pajang', 'lifetime', 'star'):
             root = ET.fromstring(flavor_manifest(app))
             permissions = {p.get(ANDROID + 'name').removeprefix('android.permission.')
@@ -29,6 +29,7 @@ class TestLocationManifest(unittest.TestCase):
                 self.assertTrue(expected <= permissions, permissions)
             else:
                 self.assertEqual(permissions & sharing_only, set(), app)
+            self.assertIn('POST_NOTIFICATIONS', permissions, app)
             self.assertEqual('ACCESS_FINE_LOCATION' in permissions, app in ('agit', 'star'), app)
         # The shared manifest keeps no permissions or components of its own.
         common = ET.fromstring(main_manifest())
