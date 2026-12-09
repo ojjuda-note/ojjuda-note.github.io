@@ -292,6 +292,7 @@
             <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.star" target="_blank" rel="noopener">별보기 참여</a>
             <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.lifetime" target="_blank" rel="noopener">수명시계 참여</a>
             <a class="app-link" href="https://play.google.com/apps/testing/kr.framenote.camera.studio" target="_blank" rel="noopener">포커스 참여</a>
+            <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.agit" target="_blank" rel="noopener">아지트 참여</a>
           </div>
         </div>
         <div class="footer">
