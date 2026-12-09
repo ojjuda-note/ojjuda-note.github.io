@@ -8,6 +8,8 @@ const { chromium } = require('playwright');
 const { detailFixture, detailRoot, detailUrl, checkDetail } = require('./fixtures/pajang-character-detail.cjs');
 
 const winterOutfits = require('./fixtures/pajang-winter-collection.cjs');
+const photoManifest = require('../features/pajang/src/lib/character-photo-manifest.json');
+const photoIds = new Set(photoManifest.ids);
 
 const root = path.resolve(__dirname, '..');
 const origin = 'https://gallery.test';
@@ -99,6 +101,13 @@ async function readSprites(figures) {
     }
     return Promise.all(elements.map(async el => {
       const style = getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      if(el.classList.contains('pj-character-photo')){
+        const img=el.querySelector('img');await img.decode();
+        return {id:Number(el.closest('article')?.dataset.characterId),full:true,photo:true,
+          pathname:new URL(img.currentSrc).pathname,natural:[img.naturalWidth,img.naturalHeight],
+          left:rect.left,top:rect.top,right:rect.right,bottom:rect.bottom,width:rect.width,height:rect.height};
+      }
       const url = /^url\(["']?(.*?)["']?\)$/.exec(style.backgroundImage)?.[1];
       if (!url) throw Error('Sprite has no image');
       if (!window.gallerySheets.has(url)) window.gallerySheets.set(url, decode(url));
@@ -109,12 +118,21 @@ async function readSprites(figures) {
       const col = center(0, cols), row = center(1, rows);
       const { left, top, width, height } = el.getBoundingClientRect();
       return { id: Number(el.closest('article')?.dataset.characterId), full: el.classList.contains('full'),
-        pathname: new URL(url).pathname, col, row, painted: painted[row * cols + col], left, top, width, height };
+        pathname: new URL(url).pathname, col, row, painted: painted[row * cols + col], left, top, width, height,
+        right:rect.right,bottom:rect.bottom,radius:style.borderRadius };
     }));
   });
 }
 
 function checkSprite(sprite, id, full, high = false) {
+  if(sprite.photo){
+    assert.equal(full,true,'only full forms use photographs');
+    assert.ok(photoIds.has(id)&&id!==201,'only reviewed visible identities have photographs');
+    assert.match(sprite.pathname,new RegExp('/character-photos-20261209/'+id+'(?:-thumb)?\\.webp$'));
+    assert.deepEqual(sprite.natural,sprite.pathname.endsWith('-thumb.webp')?[480,720]:[1024,1536]);
+    assert.ok(sprite.width>0&&sprite.height>0,'photograph is visible for #'+id);
+    return;
+  }
   const [file, col, row] = expectedSprite(id, full);
   assert.equal(sprite.full, full, 'body form for #' + id);
   assert.equal(sprite.pathname.replace(assets + 'hd/', assets), assets + file, 'atlas for #' + id);
@@ -128,14 +146,18 @@ async function catalogue(page) {
   const next = button(page, '다음 페이지');
   const total = 223, pageSize = 12, pages = Math.ceil(total / pageSize);
   for (let index = 0; index < pages; index++) {
-    const sprites = await readSprites(page.locator(cards + ' .pj-character-figure'));
+    const sprites = await readSprites(page.locator(cards + ' .pj-character-figure, '+cards+' .pj-avatar-mini-inset .pj-character-portrait'));
     assert.equal(sprites.length, 2 * Math.min(pageSize, total - index * pageSize), 'two forms per character on page ' + (index + 1));
     for (let at = 0; at < sprites.length; at += 2) {
-      const [mini, full] = sprites.slice(at, at + 2);
+      const [full, mini] = sprites.slice(at, at + 2);
       checkSprite(mini, mini.id, false);
       checkSprite(full, mini.id, true);
       assert.equal(full.id, mini.id);
-      assert.ok(mini.left < full.left, 'chibi is to the left for #' + mini.id);
+      assert.ok(mini.width>=60&&Math.abs(mini.width-mini.height)<=1,'visible circular upper-body crop for #'+mini.id);
+      if(full.photo){
+        assert.ok(mini.left>full.left&&mini.right<full.left+full.width*.55,'chibi inset stays at left for #'+mini.id);
+        assert.ok(mini.top>full.top+full.height*.5&&mini.bottom<=full.bottom,'chibi inset stays at bottom for #'+mini.id);
+      }
       ids.push(mini.id);
     }
     if (index === 0) {
@@ -175,9 +197,12 @@ async function details(page, proof, detailRequests) {
   await filter(page).selectOption('male');
   await search(page).fill('물리치료사');
   await page.locator(cards + '[data-character-id="153"]').getByRole('button', { name: /전신형$/ }).click();
-  await figure.locator('img').waitFor({ state: 'detached' });
-  checkSprite((await readSprites(figure))[0], 153, true, true);
-  assert.ok(detailRequests.includes(detailUrl(153, 'full')), '404 for the corrected therapist uses its HD fallback');
+  if(photoIds.has(153))await checkDetail(figure,153,'full');
+  else{
+    await figure.locator('img').waitFor({ state: 'detached' });
+    checkSprite((await readSprites(figure))[0], 153, true, true);
+    assert.ok(detailRequests.includes(detailUrl(153, 'full')), '404 for the corrected therapist uses its HD fallback');
+  }
   await button(dialog, '닫기').click();
   await filter(page).selectOption('all');
   await search(page).fill('겨울 커플룩');
@@ -245,8 +270,8 @@ test('read-only administrator gallery presents every live Pajang character and b
       const { page, context, errors, detailRequests } = await fixture(browser, width, bundle, files);
       await page.locator(cards).first().waitFor();
       if (proof) await page.screenshot({ path: path.join(proof, 'gallery-' + width + '.png') });
-      const [thumbnail] = await readSprites(page.locator(cards).first().locator('.pj-character-figure.mini'));
-      assert.equal(thumbnail.pathname.startsWith(assets + 'hd/'), width === 320, 'DPR2 thumbnails use HD; DPR1 uses SD');
+      const [thumbnail] = await readSprites(page.locator(cards).first().locator('.pj-avatar-mini-inset .pj-character-portrait'));
+      assert.equal(thumbnail.pathname.startsWith(assets + 'hd/'), true, 'upper-body insets use the sharp HD character sheet');
       if (width === 1280) await catalogue(page);
       assert.deepEqual(detailRequests, [], 'browsing the catalogue does not request detail images');
       await details(page, proof, detailRequests);

@@ -4,6 +4,7 @@ import femaleNames from "./profile-character-names.json";
 import maleNames from "./profile-character-male-names.json";
 import {characterSearchIndex,characterSearchTerms,matchesCharacter} from "./profile-character-search.mjs";
 import {CharacterViewer} from "./character-viewer";
+import {characterPhoto} from "../lib/character-photos";
 import {profileGender} from "../lib/station";
 
 export type ProfileAvatar={id:number;form:"full"|"mini";bg:number};
@@ -101,6 +102,23 @@ export const highDensityScreen=()=>window.devicePixelRatio>=2;
 export function Figure({id,form,trim=false,high=true,detail=false}:{
   id:number;form:ProfileAvatar["form"];trim?:boolean;high?:boolean;detail?:boolean
 }){
+  const [failed,setFailed]=useState("");
+  const [failedPhotos,setFailedPhotos]=useState<string[]>([]);
+  const fullPhoto=form==="full"&&id!==hiddenCharacterId?characterPhoto(id,true):undefined;
+  const thumbnail=fullPhoto?characterPhoto(id):undefined;
+  if(fullPhoto){
+    const photo=(detail||high?[fullPhoto,thumbnail]:[thumbnail,fullPhoto])
+      .find((url):url is string=>Boolean(url)&&!failedPhotos.includes(url!));
+    return <span className="pj-character-figure full pj-character-photo" data-character-id={id} aria-hidden="true"
+      style={{"--pj-ratio":2/3,aspectRatio:"2 / 3",overflow:"hidden"} as React.CSSProperties}>
+      {photo?<img key={photo} className="pj-character-photo-image" src={photo} alt="" draggable={false}
+        width={photo===fullPhoto?1024:480} height={photo===fullPhoto?1536:720}
+        loading={detail?"eager":"lazy"} decoding="async"
+        onError={()=>setFailedPhotos(current=>current.includes(photo)?current:[...current,photo])}
+        style={{display:"block",width:"100%",height:"100%",objectFit:"contain"}}/>:
+        <span className="pj-character-photo-error">사진을 불러오지 못했어요.</span>}
+    </span>;
+  }
   const sprite=characterSprite(id,form);
   const cellWidth=figureWidths[id-1][form==="mini"?0:1],width=sprite.columns*312;
   const side=(312-cellWidth)/2,x=sprite.column*312+side;
@@ -108,7 +126,6 @@ export function Figure({id,form,trim=false,high=true,detail=false}:{
   const cellHeight=492-cut,height=sprite.rows*492;
   const y=height===cellHeight?0:(sprite.row*492+cut)/(height-cellHeight)*100;
   const detailUrl=detail?assetRoot+"detail-20261129/"+id+"-"+form+".webp":"";
-  const [failed,setFailed]=useState("");
   const showDetail=detail&&detailUrl!==failed;
   const frame={"--pj-ratio":cellWidth/cellHeight,aspectRatio:cellWidth+" / "+cellHeight};
   const style=showDetail?{...frame,position:"relative",overflow:"hidden"}:{
@@ -127,7 +144,7 @@ export function Figure({id,form,trim=false,high=true,detail=false}:{
 function ZoomableFigure({id,form,label,className,children}:{id:number;form:ProfileAvatar["form"];label:string;className:string;children:React.ReactNode}){
   const [view,setView]=useState<ProfileAvatar["form"]|null>(null);
   return <><button type="button" className={className} aria-haspopup="dialog" aria-label={label+" 확대"} onClick={()=>setView(form)}>{children}</button>
-    {view&&<CharacterViewer name={characterName(id)} form={view} onForm={setView} onClose={()=>setView(null)}>
+    {view&&<CharacterViewer name={characterName(id)} form={view} photo={view==="full"&&Boolean(characterPhoto(id))} onForm={setView} onClose={()=>setView(null)}>
       <Figure id={id} form={view} trim detail/>
     </CharacterViewer>}</>;
 }
@@ -140,6 +157,15 @@ export function CharacterPortrait({id,gender,large=false,fullBodyPreview=false}:
   const name=characterName(selected)+(fullBodyPreview?" 대두형 전신":" 대두형 상반신");
   const label=visibleGender?name+" · "+visibleGender.name:name;
   const width=sprite.columns*312,height=sprite.rows*492;
+  if(fullBodyPreview&&characterPhoto(selected)){
+    return <ZoomableFigure id={selected} form="full" label={characterName(selected)+" AI 사진"} className="pj-portrait-open pj-portrait-photo-open">
+      <span className="pj-character-photo-preview" role="img" aria-label={characterName(selected)+" AI 사진"} data-gender-tone={visibleGender?.tone}>
+        <Figure id={selected} form="full"/>
+        <span className="pj-avatar-stage-inset"><CharacterPortrait id={selected} gender={gender} large/></span>
+        <span className="pj-avatar-ai-badge">AI 사진</span>
+      </span>
+    </ZoomableFigure>;
+  }
   if(fullBodyPreview){
     // Center the painted figure, leaving room for hair and shoes inside the circle.
     const cropTop=top-5;
@@ -164,6 +190,13 @@ export function CharacterPortrait({id,gender,large=false,fullBodyPreview=false}:
 
 export function ChatScenery({self,peer}:{self?:number;peer?:number}){
   const [scene]=useState(()=>1+Math.floor(Math.random()*(backgrounds.length-1)));
+  const people=[{id:peer,side:"peer"},{id:self,side:"self"}].filter((person):person is {id:number;side:string}=>isDisplayId(person.id));
+  if(people.some(person=>Boolean(characterPhoto(person.id))))return <div className="pj-chat-scenery pj-chat-photo-panels" aria-hidden="true">
+    {people.map(person=><div key={person.side} className={"pj-chat-photo-panel "+person.side} data-photo-ready={Boolean(characterPhoto(person.id))}>
+      <Figure id={person.id} form="full"/>
+      <span className="pj-chat-photo-inset"><CharacterPortrait id={person.id}/></span>
+    </div>)}
+  </div>;
   return <div className="pj-chat-scenery" aria-hidden="true">
     <div className="pj-chat-backdrop" style={{backgroundImage:'url("'+backgroundUrl(scene)+'")'}}/>
     {isDisplayId(peer)&&<div className="pj-chat-peer"><Figure id={peer} form="full"/></div>}
@@ -199,6 +232,7 @@ export function ProfileCharacter({avatar,collection,showGender,onChange,disabled
   const viewIndex=view?filtered.findIndex(c=>c.id===view.id):-1;
   function browse(index:number){setView(current=>current?{...current,id:filtered[wrapIndex(index,filtered.length)].id}:null);}
   const previewId=showGender?avatar.id:hiddenCharacterId;
+  const previewPhoto=avatar.form==="full"&&Boolean(characterPhoto(previewId));
   function choose(next:ProfileAvatar){
     if(disabled)return;
     if((next.id!==avatar.id||next.form!==avatar.form)&&byId.get(next.id)?.collection!==collection)return;
@@ -214,9 +248,13 @@ export function ProfileCharacter({avatar,collection,showGender,onChange,disabled
   return <section aria-label="내 캐릭터" className="pj-avatar">
     {/* 미리보기는 왼쪽의 작은 카드로, 배경·캐릭터 선택은 그 오른쪽에 두 단으로 쌓는다. */}
     <div className="pj-avatar-row">
-      <ZoomableFigure id={previewId} form={avatar.form} label={characterName(previewId)} className="pj-stage-open"><div className="pj-avatar-stage" role="img" aria-label={characterName(previewId)+" "+formName(avatar.form)+" · 배경 "+backgrounds[avatar.bg]}>
+      <ZoomableFigure id={previewId} form={avatar.form} label={characterName(previewId)} className="pj-stage-open"><div
+        className={"pj-avatar-stage"+(previewPhoto?" pj-avatar-stage-photo":"")} data-background={avatar.bg} data-selected-form={avatar.form}
+        role="img" aria-label={characterName(previewId)+" "+formName(avatar.form)+(previewPhoto?" · AI 사진":"")+" · 배경 "+backgrounds[avatar.bg]}>
         {avatar.bg>0&&<span className="pj-avatar-backdrop" style={{backgroundImage:'url("'+backgroundUrl(avatar.bg)+'")'}}/>}
         <Figure id={previewId} form={avatar.form}/>
+        {previewPhoto&&<><span className="pj-avatar-stage-inset"><CharacterPortrait id={previewId} large/></span>
+          <span className="pj-avatar-ai-badge">AI 사진</span></>}
       </div></ZoomableFigure>
       <div className="pj-avatar-actions">
         <button ref={bgButton} type="button" disabled={disabled} aria-expanded={panel==="background"} aria-controls={id+"-bg"} onClick={()=>{setPending(null);setPanel(panel==="background"?null:"background");}}>배경 선택</button>
@@ -238,14 +276,27 @@ export function ProfileCharacter({avatar,collection,showGender,onChange,disabled
       </div>:<><div className="pj-avatar-filters"><select aria-label="의상 분류" value={group} disabled={disabled} onChange={e=>{setGroup(e.target.value);setPage(0);}}>{groups.map(g=><option key={g} value={g}>{g==="전체"?"전체 ("+collections[collection].length+"종)":g}</option>)}</select>
       <input aria-label="캐릭터 검색" type="search" placeholder="이름·색상·의상·분위기" onKeyDown={e=>{if(e.key==="Enter")e.preventDefault();}} value={query} disabled={disabled} onChange={e=>{setQuery(e.target.value);setPage(0);}}/></div>
       {pageCount>1&&<div className="pj-avatar-pages"><button type="button" disabled={disabled} onClick={()=>setPage(p=>wrapIndex(p-1,pageCount))}>이전</button><span>{page+1} / {pageCount}</span><button type="button" disabled={disabled} onClick={()=>setPage(p=>wrapIndex(p+1,pageCount))}>다음</button></div>}
-      <div className="pj-avatar-grid" data-collection={collection==="male"?"남자":"여자"}>{filtered.slice(page*pageSize,(page+1)*pageSize).map(c=><div className="pj-avatar-card" key={c.id}>
-        <div className="pj-avatar-pair" data-equal-frames={c.collection==="male"||c.slot>=100?true:undefined}>{(["mini","full"] as const).map(form=><button type="button" key={form} disabled={disabled} aria-pressed={avatar.id===c.id&&avatar.form===form} aria-label={c.name+" "+formName(form)} aria-haspopup="dialog" onClick={()=>setView({...avatar,id:c.id,form})}><Figure id={c.id} form={form} high={highDensityScreen()}/><span>{formName(form)}</span></button>)}</div>
+      <div className="pj-avatar-grid" data-collection={collection==="male"?"남자":"여자"}>{filtered.slice(page*pageSize,(page+1)*pageSize).map(c=><div className="pj-avatar-card" key={c.id} data-character-id={c.id}>
+        <div className="pj-avatar-pair pj-avatar-photo-card">
+          <button type="button" className="pj-avatar-photo-open" disabled={disabled}
+            data-photo-ready={Boolean(characterPhoto(c.id))} aria-pressed={avatar.id===c.id&&avatar.form==="full"}
+            aria-label={c.name+" "+formName("full")} aria-haspopup="dialog" onClick={()=>setView({...avatar,id:c.id,form:"full"})}>
+            <Figure id={c.id} form="full" high={highDensityScreen()}/>
+            {characterPhoto(c.id)&&<span className="pj-avatar-ai-badge">AI 사진</span>}
+          </button>
+          <button type="button" className="pj-avatar-mini-inset" disabled={disabled}
+            aria-pressed={avatar.id===c.id&&avatar.form==="mini"} aria-label={c.name+" "+formName("mini")}
+            aria-haspopup="dialog" onClick={()=>setView({...avatar,id:c.id,form:"mini"})}>
+            <CharacterPortrait id={c.id} large/>
+          </button>
+        </div>
         <button type="button" className="pj-outfit-name" aria-label={c.name+" 미리보기"} aria-haspopup="dialog" disabled={disabled}
           onClick={()=>setView({...avatar,id:c.id})}><strong>{c.name}</strong><small>{isFree(c.id)?"기본":owned.includes(c.id)?"보유":"10 ZU"}</small></button></div>)}</div>
       {!filtered.length&&<p>검색 결과가 없어요.</p>}
       </>}
     </div>}
     {panel==="character"&&view&&viewIndex>=0&&!pending&&<CharacterViewer name={filtered[viewIndex].name} form={view.form}
+      photo={view.form==="full"&&Boolean(characterPhoto(view.id))}
       onForm={form=>setView({...view,form})} onClose={()=>setView(null)}
       previous={filtered.length>1?()=>browse(viewIndex-1):undefined} next={filtered.length>1?()=>browse(viewIndex+1):undefined}
       actionLabel={isFree(view.id)||owned.includes(view.id)?"이 모습 선택":"구매하기"} onSelect={()=>pick(view)}>
