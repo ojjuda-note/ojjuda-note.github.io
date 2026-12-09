@@ -1,0 +1,208 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const test=require('node:test');
+const {createRequire}=require('node:module');
+const {chromium}=require('playwright');
+
+const root=path.resolve(__dirname,'..');
+const feature=path.join(root,'features/pajang');
+const {build}=createRequire(path.join(feature,'package.json'))('esbuild');
+const origin='https://pajang-card-background.test';
+const person={id:'11111111-1111-4111-8111-111111111111',name:'보리',region:'서울특별시',interest:'book',avatarId:101,gender:'male'};
+const photoIds=['22222222-2222-4222-8222-222222222222','33333333-3333-4333-8333-333333333333'];
+const photoRows=photoIds.map((id,index)=>({id,slot:index+1,path:person.id+'/'+id+'.jpg'}));
+
+// The transport and accounts are synthetic; React components, image decoding,
+// dialog layout and styles are the production code. No uploaded user image is used.
+function installFixture(input){
+  const options=new URLSearchParams(location.search);
+  const copy=value=>structuredClone(value);
+  const own=input.person.id;
+  const listeners=new Set();
+  let session={user:{id:'fixture-owner',is_anonymous:false},access_token:'fixture-token'};
+  const photos=options.has('empty')?[]:input.photoRows;
+  let selected=options.has('selected')?photos[0]??null:null;
+  const c=window.coverFixture={person:input.person,photos,calls:[],writes:[],requests:[],saved:0,uploaded:0,busy:[],
+    failSave:false,failPhoto:false,holdSave:false,pending:[],revoked:[],unexpected:[],
+    changeUser(id){
+      session=id?{user:{id,is_anonymous:false},access_token:'next-fixture-token'}:null;
+      for(const listener of listeners)listener(id?'SIGNED_IN':'SIGNED_OUT',session);
+    },
+    finishSave(){for(const finish of c.pending.splice(0))finish();}
+  };
+  const revoke=URL.revokeObjectURL.bind(URL);
+  URL.revokeObjectURL=url=>{c.revoked.push(url);revoke(url);};
+  const canvas=document.createElement('canvas');canvas.width=720;canvas.height=960;
+  const ctx=canvas.getContext('2d'),gradient=ctx.createLinearGradient(0,0,720,960);
+  gradient.addColorStop(0,'#9dcfd2');gradient.addColorStop(.5,'#e4d0aa');gradient.addColorStop(1,'#3c6474');
+  ctx.fillStyle=gradient;ctx.fillRect(0,0,720,960);
+  ctx.fillStyle='#f5efe4';ctx.fillRect(90,130,540,330);ctx.fillStyle='#a4795e';ctx.fillRect(90,460,540,38);
+  const jpeg=new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.85));
+  const nativeFetch=window.fetch.bind(window);
+  window.fetch=async(url,init)=>{
+    if(String(url).includes('/storage/v1/object/authenticated/pajang-exchange-photos/')){
+      c.requests.push({url:String(url),authorization:init.headers.Authorization,cache:init.cache});
+      if(c.failPhoto||!session)return new Response('',{status:403});
+      return new Response(await jpeg,{status:200,headers:{'content-type':'image/jpeg'}});
+    }
+    return nativeFetch(url,init);
+  };
+  function query(run){
+    let promise,signal;
+    return {abortSignal(value){signal=value;return this;},then(resolve,reject){promise??=Promise.resolve().then(()=>run(signal));return promise.then(resolve,reject);}};
+  }
+  const db={auth:{getSession:async()=>({data:{session},error:null}),
+    onAuthStateChange(listener){listeners.add(listener);return {data:{subscription:{unsubscribe(){listeners.delete(listener);}}}};}},
+    rpc(name,args){return query(async()=>{
+      c.calls.push({name,args:copy(args)});
+      if(name==='pajang_photos')return {data:copy(photos),error:null};
+      if(name==='pajang_card_background'){
+        if(args.p_publish===true||args.p_clear===true){
+          c.writes.push(copy(args));
+          if(c.holdSave)await new Promise(resolve=>c.pending.push(resolve));
+          if(c.failSave)return {data:null,error:{message:'connection failed'}};
+          selected=args.p_clear?null:photos.find(photo=>photo.id===args.p_photo)??null;
+        }
+        return {data:{person:own,photo:copy(selected)},error:null};
+      }
+      c.unexpected.push(name);return {data:null,error:{message:'unexpected RPC'}};
+    });}
+  };
+  window.OjjudaGetClient=async()=>db;
+  window.OJJUDA_CONFIG={supabaseUrl:origin,supabaseKey:'fixture-publishable-key'};
+}
+
+test('card backgrounds require explicit publication and remain usable on mobile',async t=>{
+  const output=await build({stdin:{resolveDir:feature,loader:'tsx',contents:`
+    import {createRoot} from 'react-dom/client';
+    import {useEffect,useRef,useState} from 'react';
+    import {CardBackgroundEditor,PersonCover} from './src/app/card-background';
+    import {ProfileCharacter} from './src/app/profile-character';
+    const fixture=window.coverFixture;
+    function App(){
+      const [open,setOpen]=useState(true),[cover,setCover]=useState(fixture.photos[0]??null);
+      const dialog=useRef(null),[busy,setBusy]=useState(false);
+      const mode=new URLSearchParams(location.search).get('mode');
+      useEffect(()=>{if(open&&dialog.current&&!dialog.current.open)dialog.current.showModal();},[open]);
+      window.hideFixture=()=>setOpen(false);
+      window.clearFixtureCover=()=>setCover(null);
+      if(mode==='profile')return <ProfileCharacter avatar={{id:101,form:'full',bg:4}} collection='male' showGender owned={[]} coins={0} disabled={false} onPurchase={async()=>{}} onChange={()=>{}}/>;
+      if(mode==='cover')return <section id='matches'><article className='answercard matchcard pj-visual-person'><PersonCover photo={cover} interest='book'/></article></section>;
+      return open?<dialog ref={dialog} className='dialog' aria-label='배경 바꾸기'>
+        <div className='sheet-bar'><button className='iconbtn' aria-label='닫기' disabled={busy} onClick={()=>setOpen(false)}>×</button></div>
+        <CardBackgroundEditor person={fixture.person} onBusyChange={value=>{fixture.busy.push(value);setBusy(value);}}
+          onSaved={()=>{fixture.saved++;setOpen(false);}} onUpload={()=>{fixture.uploaded++;setOpen(false);}}/>
+      </dialog>:<p role='status'>창을 닫았어요.</p>;
+    }
+    createRoot(document.getElementById('station')).render(<App/>);
+  `},bundle:true,write:false,format:'iife',platform:'browser',jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'}});
+  const template=`<!doctype html><html lang='ko'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+    ${['station','shell','letterroom','member-v3','visual'].map(name=>`<link rel='stylesheet' href='/features/pajang/${name}.css'>`).join('')}
+    </head><body class='pj3'><div id='station'></div><script src='/fixture.js'></script><script src='/program.js'></script></body></html>`;
+  const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+  const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage'],...(executablePath?{executablePath}:{})});
+  t.after(()=>browser.close());
+  const context=await browser.newContext({viewport:{width:390,height:844},locale:'ko-KR'});
+  const errors=[];
+  await context.route('**/*',async route=>{
+    const url=new URL(route.request().url());
+    if(url.origin!==origin)return route.abort();
+    if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:template});
+    if(url.pathname==='/fixture.js')return route.fulfill({contentType:'text/javascript',body:`(${installFixture.toString()})(${JSON.stringify({person,photoRows})});`});
+    if(url.pathname==='/program.js')return route.fulfill({contentType:'text/javascript',body:output.outputFiles[0].text});
+    if(!/\.(?:css|svg|woff2?|webp|png)$/.test(url.pathname))return route.abort();
+    const file=path.resolve(root,'.'+url.pathname);
+    if(!file.startsWith(root+path.sep))return route.abort();
+    try{return await route.fulfill({path:file});}catch{return route.fulfill({status:404,body:''});}
+  });
+  const page=await context.newPage();page.setDefaultTimeout(7000);
+  page.on('pageerror',error=>errors.push(error.message));
+  const reset=async(query='')=>{
+    await page.goto(origin+'/'+query);
+    if(!query.includes('mode='))await page.locator('.pj-background-default').waitFor();
+  };
+  const writes=()=>page.evaluate(()=>window.coverFixture.writes);
+  const photoButton=number=>page.getByRole('button',{name:new RegExp('^'+number+'번 사진')});
+  const apply=()=>page.getByRole('button',{name:'이 사진 적용',exact:true});
+
+  await t.test('opening, previewing and closing do not publish; applying publishes only the chosen photo',async()=>{
+    await reset();assert.deepEqual(await writes(),[]);
+    await photoButton(1).click();await apply().waitFor();await page.waitForFunction(()=>!document.querySelector('.pj-background-apply .primary').disabled);
+    assert.deepEqual(await writes(),[]);
+    assert.match(await page.locator('.pj-background-disclosure').textContent(),/다른 파장 회원에게 보여요/);
+    await page.getByRole('button',{name:'닫기',exact:true}).click();assert.deepEqual(await writes(),[]);
+    await reset();await photoButton(2).click();await page.waitForFunction(()=>!document.querySelector('.pj-background-apply .primary').disabled);
+    assert.equal(await page.locator('.pj-background-preview .pj-person-cover img').evaluate(img=>img.src.startsWith('blob:')&&img.naturalWidth>0),true);
+    const dialog=page.getByRole('dialog');
+    assert.equal(await dialog.evaluate(node=>node.scrollWidth<=node.clientWidth+1),true,'no horizontal dialog overflow at 390px');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'page fits mobile width');
+    const screenshot=process.env.PAJANG_BACKGROUND_SCREENSHOT;
+    if(screenshot){await fs.mkdir(path.dirname(screenshot),{recursive:true});await dialog.screenshot({path:screenshot});}
+    await apply().click();await page.waitForFunction(()=>window.coverFixture.saved===1);
+    assert.deepEqual(await writes(),[{p_expected_person:person.id,p_photo:photoIds[1],p_publish:true}]);
+    assert.deepEqual(await page.evaluate(()=>window.coverFixture.busy),[true,false]);
+    const requests=await page.evaluate(()=>window.coverFixture.requests);
+    assert.ok(requests.length>0);assert.ok(requests.every(request=>request.authorization==='Bearer fixture-token'&&request.cache==='no-store'));
+    assert.ok(requests.every(request=>request.url.includes('/object/authenticated/')));
+  });
+
+  await t.test('failed saves keep selection for retry and default restoration needs a separate apply',async()=>{
+    await reset('?selected=1');await photoButton(2).click();await page.waitForFunction(()=>!document.querySelector('.pj-background-apply .primary').disabled);
+    await page.evaluate(()=>{window.coverFixture.failSave=true;});await apply().click();
+    await page.locator('[role="alert"]').waitFor();assert.equal(await photoButton(2).getAttribute('aria-pressed'),'true');
+    assert.equal(await page.evaluate(()=>window.coverFixture.saved),0);assert.equal(await apply().isEnabled(),true);
+    await page.evaluate(()=>{window.coverFixture.failSave=false;});await apply().click();await page.waitForFunction(()=>window.coverFixture.saved===1);
+    assert.equal((await writes()).length,2);
+    await reset('?selected=1');await page.getByRole('button',{name:'기본 배경으로',exact:true}).click();assert.deepEqual(await writes(),[]);
+    await page.getByRole('button',{name:'기본 배경 적용',exact:true}).click();await page.waitForFunction(()=>window.coverFixture.saved===1);
+    assert.deepEqual(await writes(),[{p_expected_person:person.id,p_clear:true}]);
+  });
+
+  await t.test('empty photos have an upload route and the retired character-background picker is absent',async()=>{
+    await reset('?empty=1');await page.getByText('아직 올린 사진이 없어요.',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'사진 올리기',exact:true}).click();assert.equal(await page.evaluate(()=>window.coverFixture.uploaded),1);assert.deepEqual(await writes(),[]);
+    await reset('?mode=profile');await page.getByRole('button',{name:'캐릭터 선택',exact:true}).waitFor();
+    assert.equal(await page.getByRole('button',{name:'배경 선택',exact:true}).count(),0);assert.equal(await page.locator('.pj-avatar-scenes').count(),0);
+  });
+
+  await t.test('a changed account cannot publish stale selections or complete an old request',async()=>{
+    await reset();await photoButton(1).click();await page.waitForFunction(()=>!document.querySelector('.pj-background-apply .primary').disabled);
+    await page.evaluate(()=>window.coverFixture.changeUser('new-account'));
+    await page.getByRole('alert').filter({hasText:'로그인 계정이 바뀌었어요'}).waitFor();
+    assert.equal(await page.locator('.pj-background-choice').count(),0);assert.equal(await apply().count(),0);assert.deepEqual(await writes(),[]);
+    await reset();await photoButton(1).click();await page.waitForFunction(()=>!document.querySelector('.pj-background-apply .primary').disabled);
+    await page.evaluate(()=>{window.coverFixture.holdSave=true;});await apply().click();await page.waitForFunction(()=>window.coverFixture.writes.length===1);
+    await page.evaluate(()=>{window.coverFixture.changeUser('new-account');window.coverFixture.finishSave();});
+    await page.getByRole('alert').filter({hasText:'로그인 계정이 바뀌었어요'}).waitFor();
+    assert.equal(await page.evaluate(()=>window.coverFixture.saved),0);
+  });
+
+  await t.test('failed photo reads restore a default cover and old in-memory photo URLs are released',async()=>{
+    await reset('?mode=cover');await page.waitForFunction(()=>document.querySelector('.pj-person-cover img')?.src.startsWith('blob:'));
+    const first=await page.locator('.pj-person-cover img').getAttribute('src');
+    await page.evaluate(()=>window.clearFixtureCover());await page.waitForFunction(()=>document.querySelector('.pj-person-cover img')?.src.endsWith('/book.webp'));
+    assert.ok((await page.evaluate(()=>window.coverFixture.revoked)).includes(first));
+    await reset('?mode=cover');await page.waitForFunction(()=>document.querySelector('.pj-person-cover img')?.src.startsWith('blob:'));
+    await page.evaluate(()=>{window.coverFixture.failPhoto=true;window.coverFixture.changeUser('another-account');});
+    await page.waitForFunction(()=>document.querySelector('.pj-person-cover img')?.src.endsWith('/book.webp'));
+    assert.ok((await page.evaluate(()=>window.coverFixture.requests.length))>=2,'account change rechecks authenticated read');
+  });
+  assert.deepEqual(errors,[],'no browser runtime errors');
+});
+
+test('background editing is entered from settings, not the people heading',async t=>{
+  const {fixture,wait}=require('./pajang-today-fixture.cjs');
+  const f=await fixture(t,{hash:'#harmony',rpc(name,args,state){
+    if(name==='pajang_photos')return {data:[],error:null};
+    if(name==='pajang_card_background')return {data:{person:state.me.id,photo:null},error:null};
+  }});
+  assert.equal(f.w.document.querySelector('.harmony-heading button'),null);
+  [...f.w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='내 정보').click();
+  await wait(()=>f.w.document.querySelector('.account-settings'));
+  const button=[...f.w.document.querySelectorAll('.account-settings button')].find(node=>node.textContent.includes('배경 바꾸기'));
+  assert.ok(button,'background action is in Pajang settings');button.click();
+  await wait(()=>f.w.document.querySelector('dialog .pj-card-background-editor'));
+  assert.equal(f.w.document.querySelector('dialog').getAttribute('aria-label'),'배경 바꾸기');
+  assert.equal(f.calls.some(call=>call.name==='pajang_card_background'&&(call.args.p_publish||call.args.p_clear)),false);
+});

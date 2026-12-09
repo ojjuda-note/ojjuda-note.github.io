@@ -4,10 +4,10 @@ import {useEffect, useRef, useState} from "react";
 const bucket = "pajang-exchange-photos";
 const maxSize = 2 * 1024 * 1024;
 const maxCount = 10;
-type Photo = {id:string; slot:number; path:string};
+export type Photo = {id:string; slot:number; path:string};
 type Db = Awaited<ReturnType<typeof window.OjjudaGetClient>>;
 
-async function photos<T>(db:Db, action:string, peer?:string, id?:string):Promise<T> {
+export async function photos<T>(db:Db, action:string, peer?:string, id?:string):Promise<T> {
   const {data,error} = await db.rpc("pajang_photos",{p_action:action,p_peer:peer??null,p_photo:id??null});
   if (error) throw Object.assign(new Error(error.message), {code:error.code});
   return data as T;
@@ -22,7 +22,7 @@ export async function removeAllExchangePhotos() {
   // The profile-delete transaction releases all now-empty reservations via its FK cascade.
 }
 
-async function downloadPhoto(file:Photo, signal:AbortSignal):Promise<Blob> {
+export async function downloadPhoto(file:Photo, signal:AbortSignal):Promise<Blob> {
   const db = await window.OjjudaGetClient();
   const {data:{session}} = await db.auth.getSession();
   if (!session || !/^[a-f0-9-]{36}\/[a-f0-9-]{36}\.jpg$/.test(file.path)) throw Error();

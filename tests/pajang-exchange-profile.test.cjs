@@ -395,13 +395,14 @@ test('two submits while saving send one RPC and report success once', async t =>
   assert.equal(f.saves().length, 1);
 });
 
-test('the female catalog has 111 full portraits with a sibling upper-body miniature and a separate backdrop', async t => {
+test('the female catalog keeps its portraits and miniature without the retired backdrop picker', async t => {
   const f = await fixture(t,{profile:{gender:'여성',showGender:true,avatarCollection:'female'}});
   const avatar = () => f.form().querySelector('[aria-label="내 캐릭터"]');
   const stage = () => avatar().querySelector('[role="img"]');
-  assert.match(stage().getAttribute('aria-label'), /^흰 티와 청바지 전신형(?: · AI 사진)? · 배경 없음$/);
+  assert.match(stage().getAttribute('aria-label'), /^흰 티와 청바지 전신형(?: · AI 사진)?$/);
   assert.equal(avatar().querySelectorAll('.pj-character-figure').length, 1);
-  assert.equal(f.button('배경 선택').getAttribute('aria-expanded'), 'false');
+  assert.equal(f.button('배경 선택'), undefined);
+  assert.equal(avatar().querySelector('.pj-avatar-scenes'), null);
   f.button('캐릭터 선택').click();
   await turn();
   assert.ok(!f.button('남자'));
@@ -458,44 +459,33 @@ test('the female catalog has 111 full portraits with a sibling upper-body miniat
   await turn();
   assert.ok(f.button('이전 캐릭터').disabled && f.button('다음 캐릭터').disabled,
     'a single search result has no neighboring character');
-  assert.match(stage().getAttribute('aria-label'), /^흰 티와 청바지 전신형(?: · AI 사진)? · 배경 없음$/);
+  assert.match(stage().getAttribute('aria-label'), /^흰 티와 청바지 전신형(?: · AI 사진)?$/);
   f.button('이 모습 선택').click();
   await turn();
-  f.button('배경 선택').click();
-  await turn();
-  f.button('장미 정원').click();
-  await turn();
   assert.equal(avatar().querySelectorAll('.pj-character-figure').length, 1);
-  assert.equal(stage().getAttribute('aria-label'), '회색 후디 대두형 · 배경 장미 정원');
+  assert.equal(stage().getAttribute('aria-label'), '회색 후디 대두형');
   assert.equal(f.saves().length, 0);
   f.submit();
   await waitFor(() => f.state.successes === 1, 'avatar should save with profile');
   assert.deepEqual(f.saves()[0].p_data.previousAvatar, {id:1,form:'full',bg:0});
-  assert.deepEqual(f.state.profile.avatar, {id:2,form:'mini',bg:2});
+  assert.deepEqual(f.state.profile.avatar, {id:2,form:'mini',bg:0});
   await f.reopen();
-  assert.equal(stage().getAttribute('aria-label'), '회색 후디 대두형 · 배경 장미 정원');
+  assert.equal(stage().getAttribute('aria-label'), '회색 후디 대두형');
   assert.equal(avatar().querySelectorAll('.pj-character-figure').length, 1);
 });
 
-test('111 male outfits reuse every existing backdrop and reopen on the saved pair', async t => {
-  const f = await fixture(t,{profile:{gender:'남성',showGender:true,avatarCollection:'male'}});
+test('male outfits reopen correctly and retain legacy stored values without showing a backdrop picker', async t => {
+  const f = await fixture(t,{profile:{gender:'남성',showGender:true,avatarCollection:'male',avatar:{id:101,form:'full',bg:8}}});
   const region = () => f.form().querySelector('[aria-label="내 캐릭터"]');
   const stage = () => region().querySelector('[role="img"]');
   const click = async label => { f.button(label).click(); await turn(); };
-  const backgrounds = () => [...region().querySelectorAll('.pj-avatar-scenes button')]
-    .map(b => [b.textContent.trim(), b.querySelector('img')?.getAttribute('src') ?? null]);
   const initialFigure=stage().querySelector('.pj-character-figure');
   if(initialFigure.querySelector('img.pj-character-photo-image'))
     assert.match(initialFigure.querySelector('img').getAttribute('src'),/\/101\.webp$/);
   else assert.match(initialFigure.style.backgroundImage,/avatars-male-20261125-01\.webp/);
 
-  await click('배경 선택');
-  const sharedBackgrounds = backgrounds();
-  assert.equal(sharedBackgrounds.length, 9);
-  assert.deepEqual(sharedBackgrounds.map(([,src]) => src), [null,
-    ...Array.from({length:8}, (_,i) => '/features/pajang/assets/avatar-bg-20261125-' + (i + 1) + '.webp')]);
-  const chosenBackground = sharedBackgrounds[8][0];
-  await click(chosenBackground);
+  assert.equal(f.button('배경 선택'),undefined);
+  assert.equal(stage().querySelector('.pj-avatar-backdrop'),null);
   await click('캐릭터 선택');
   const sheet = f.window.document.createElement('style');
   sheet.textContent = require('node:fs').readFileSync(path.join(pajang, 'letterroom.css'), 'utf8');
@@ -543,16 +533,13 @@ test('111 male outfits reuse every existing backdrop and reopen on the saved pai
   await click('이 모습 선택');
   assert.equal(region().querySelectorAll('.pj-character-figure').length, 1);
   assert.ok(stage().querySelector('.pj-character-figure').style.backgroundImage.includes(winterOutfits.at(-1).sheet));
-  assert.ok(stage().getAttribute('aria-label').includes(chosenBackground));
-  await click('배경 선택');
-  assert.deepEqual(backgrounds(), sharedBackgrounds);
-  await click(chosenBackground);
+  assert.equal(stage().getAttribute('data-background'),'0');
   f.submit();
-  await waitFor(() => f.state.successes === 1, 'male outfit and shared backdrop should save');
+  await waitFor(() => f.state.successes === 1, 'male outfit should save');
 
   await f.reopen();
   assert.ok(stage().getAttribute('aria-label').includes(looks.at(-1)));
-  assert.ok(stage().getAttribute('aria-label').includes(chosenBackground));
+  assert.equal(stage().querySelector('.pj-avatar-backdrop'),null);
   await click('캐릭터 선택');
   assert.equal(f.button(lastShort).getAttribute('aria-pressed'), 'true');
   await click('다음');
@@ -603,15 +590,15 @@ test('hiding gender keeps the private catalog restricted and previews the tree f
   }
 });
 
-test('a missing registration gender permits a shared backdrop and profile edits without unlocking either catalog',async t=>{
+test('a missing registration gender permits profile edits without unlocking either catalog',async t=>{
   const avatar={id:147,form:'mini',bg:0};
   const f=await fixture(t,{profile:{gender:'여성',avatarCollection:null,avatar}});
   assert.ok(f.button('캐릭터 선택').disabled,'explicitly unregistered takes precedence over public gender and outfit');
   await f.set('닉네임','새 보리');
-  f.button('배경 선택').click();await turn();
-  f.button('장미 정원').click();await turn();
-  f.submit();await waitFor(()=>f.state.successes===1,'background and public fields can still save');
-  assert.deepEqual(f.saves()[0].p_data.previousAvatar,avatar);
-  assert.deepEqual(f.saves()[0].p_data.avatar,{...avatar,bg:2});
+  assert.equal(f.button('배경 선택'),undefined);
+  f.submit();await waitFor(()=>f.state.successes===1,'public fields can still save');
+  assert.equal(f.saves()[0].p_data.previousAvatar,undefined);
+  assert.equal(f.saves()[0].p_data.avatar,undefined);
+  assert.deepEqual(f.state.profile.avatar,avatar);
   assert.equal(f.saves()[0].p_data.name,'새 보리');
 });

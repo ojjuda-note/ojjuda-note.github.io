@@ -10,7 +10,7 @@ import {profileGender} from "../lib/station";
 export type ProfileAvatar={id:number;form:"full"|"mini";bg:number};
 export const defaultAvatar:ProfileAvatar={id:1,form:"full",bg:0};
 export const hiddenCharacterId=201;
-const backgrounds=["없음","햇살 공방","장미 정원","재즈 라운지","등대 해변","달빛 숲","가을 골목","겨울 온실","네온 도시"];
+const backgroundCount=9;
 const groups=["전체","일상복","직업 유니폼","드레스·판타지"];
 const assetRoot="/features/pajang/assets/";
 const backgroundUrl=(id:number)=>assetRoot+"avatar-bg-20261125-"+id+".webp";
@@ -58,7 +58,7 @@ export function validAvatar(value:unknown):value is ProfileAvatar{
   if(!value||typeof value!=="object")return false;
   const a=value as ProfileAvatar;
   return isCharacterId(a.id)
-    &&(a.form==="mini"||a.form==="full")&&Number.isInteger(a.bg)&&a.bg>=0&&a.bg<backgrounds.length;
+    &&(a.form==="mini"||a.form==="full")&&Number.isInteger(a.bg)&&a.bg>=0&&a.bg<backgroundCount;
 }
 // Source sprite cells are 312 × 492. The first collection has varying headroom;
 // these are the top painted rows of its miniatures, measured in atlas order.
@@ -189,7 +189,7 @@ export function CharacterPortrait({id,gender,large=false,fullBodyPreview=false}:
 }
 
 export function ChatScenery({self,peer}:{self?:number;peer?:number}){
-  const [scene]=useState(()=>1+Math.floor(Math.random()*(backgrounds.length-1)));
+  const [scene]=useState(()=>1+Math.floor(Math.random()*(backgroundCount-1)));
   const people=[{id:peer,side:"peer"},{id:self,side:"self"}].filter((person):person is {id:number;side:string}=>isDisplayId(person.id));
   if(people.some(person=>Boolean(characterPhoto(person.id))))return <div className="pj-chat-scenery pj-chat-photo-panels" aria-hidden="true">
     {people.map(person=><div key={person.side} className={"pj-chat-photo-panel "+person.side} data-photo-ready={Boolean(characterPhoto(person.id))}>
@@ -204,9 +204,9 @@ export function ChatScenery({self,peer}:{self?:number;peer?:number}){
   </div>;
 }
 export function ProfileCharacter({avatar,collection,showGender,onChange,disabled,owned,coins,onPurchase}:{owned:number[];coins:number|null;onPurchase:(avatar:ProfileAvatar,request:string)=>Promise<void>;avatar:ProfileAvatar;collection:AvatarCollection|null;showGender:boolean;onChange:(avatar:ProfileAvatar)=>void;disabled:boolean}){
-  const [panel,setPanel]=useState<"background"|"character"|null>(null);
+  const [panel,setPanel]=useState<"character"|null>(null);
   const [group,setGroup]=useState("전체"),[query,setQuery]=useState(""),[page,setPage]=useState(0);
-  const id=useId(),charButton=useRef<HTMLButtonElement>(null),bgButton=useRef<HTMLButtonElement>(null);
+  const id=useId(),charButton=useRef<HTMLButtonElement>(null);
   const [pending,setPending]=useState<{avatar:ProfileAvatar;request:string}|null>(null);
   const [purchaseError,setPurchaseError]=useState("");
   const [view,setView]=useState<ProfileAvatar|null>(null);
@@ -237,7 +237,7 @@ export function ProfileCharacter({avatar,collection,showGender,onChange,disabled
     if(disabled)return;
     if((next.id!==avatar.id||next.form!==avatar.form)&&byId.get(next.id)?.collection!==collection)return;
     onChange(next);setView(null);setPanel(null);
-    (panel==="background"?bgButton:charButton).current?.focus();
+    charButton.current?.focus();
   }
   function openCharacter(){
     if(!collection)return;
@@ -246,26 +246,19 @@ export function ProfileCharacter({avatar,collection,showGender,onChange,disabled
     setGroup("전체");setQuery("");setPage(Math.floor((byId.get(avatar.id)?.slot??0)/pageSize));setPanel("character");
   }
   return <section aria-label="내 캐릭터" className="pj-avatar">
-    {/* 미리보기는 왼쪽의 작은 카드로, 배경·캐릭터 선택은 그 오른쪽에 두 단으로 쌓는다. */}
     <div className="pj-avatar-row">
       <ZoomableFigure id={previewId} form={avatar.form} label={characterName(previewId)} className="pj-stage-open"><div
-        className={"pj-avatar-stage"+(previewPhoto?" pj-avatar-stage-photo":"")} data-background={avatar.bg} data-selected-form={avatar.form}
-        role="img" aria-label={characterName(previewId)+" "+formName(avatar.form)+(previewPhoto?" · AI 사진":"")+" · 배경 "+backgrounds[avatar.bg]}>
-        {avatar.bg>0&&<span className="pj-avatar-backdrop" style={{backgroundImage:'url("'+backgroundUrl(avatar.bg)+'")'}}/>}
+        className={"pj-avatar-stage"+(previewPhoto?" pj-avatar-stage-photo":"")} data-background={0} data-selected-form={avatar.form}
+        role="img" aria-label={characterName(previewId)+" "+formName(avatar.form)+(previewPhoto?" · AI 사진":"")}>
         <Figure id={previewId} form={avatar.form}/>
         {previewPhoto&&<><span className="pj-avatar-stage-inset"><CharacterPortrait id={previewId} large/></span>
           <span className="pj-avatar-ai-badge">AI 사진</span></>}
       </div></ZoomableFigure>
       <div className="pj-avatar-actions">
-        <button ref={bgButton} type="button" disabled={disabled} aria-expanded={panel==="background"} aria-controls={id+"-bg"} onClick={()=>{setPending(null);setPanel(panel==="background"?null:"background");}}>배경 선택</button>
         <button ref={charButton} type="button" disabled={disabled||!collection} aria-expanded={panel==="character"} aria-controls={id+"-character"} aria-describedby={collection?undefined:id+"-collection-note"} onClick={openCharacter}>캐릭터 선택</button>
       </div>
     </div>
     {!collection&&<small id={id+"-collection-note"}>가입 성별을 확인해야 캐릭터를 선택할 수 있어요.</small>}
-    {panel==="background"&&<div id={id+"-bg"} className="pj-avatar-scenes" aria-label="배경 목록">
-      {backgrounds.map((name,bg)=><button key={bg} type="button" disabled={disabled} aria-pressed={avatar.bg===bg} onClick={()=>choose({...avatar,bg})}>
-        <span className="pj-avatar-swatch">{bg>0&&<img loading="lazy" src={backgroundUrl(bg)} alt=""/>}</span>{name}</button>)}
-    </div>}
     {panel==="character"&&collection&&<div id={id+"-character"} className="pj-avatar-picker" aria-label="캐릭터 목록">
       {pending?<div ref={purchasePanel} tabIndex={-1} className="pj-avatar-purchase" role="group" aria-label="캐릭터 구매">
         <strong>{characterName(pending.avatar.id)}</strong>

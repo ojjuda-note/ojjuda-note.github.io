@@ -1,0 +1,198 @@
+import {useEffect,useRef,useState} from "react";
+import {badges,introDetails,type Person} from "../lib/station";
+import {interestVisual} from "../lib/visual-media";
+import {CharacterPortrait} from "./profile-character";
+import {downloadPhoto,photos,type Photo} from "./exchange-photos";
+import {I} from "./icons";
+
+type PhotoStatus="loading"|"ready"|"failed";
+type Background={person:string;photo:Photo|null};
+
+// Private photo bytes stay in memory. Hide/re-entry and account changes always
+// go through authenticated Storage again; token refresh alone does not reload.
+function usePhotoImage(photo?:Photo|null) {
+  const element=useRef<HTMLSpanElement>(null),[retry,setRetry]=useState(0);
+  const key=photo?photo.id+":"+photo.path:"";
+  const [image,setImage]=useState({key:"",url:"",status:"loading" as PhotoStatus});
+  useEffect(()=>{
+    if(!photo)return;
+    let alive=true,near=false,sequence=0,objectUrl="",account:string|null|undefined;
+    let controller:AbortController|null=null,unsubscribe=()=>{};
+    const clear=()=>{
+      sequence++;controller?.abort();controller=null;
+      if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl="";
+      if(alive)setImage({key,url:"",status:"loading"});
+    };
+    const load=()=>{
+      if(!alive||!near||document.hidden||!account||controller||objectUrl)return;
+      const request=++sequence,abort=new AbortController();controller=abort;
+      downloadPhoto(photo,abort.signal).then(blob=>{
+        if(!alive||abort.signal.aborted||request!==sequence)return;
+        objectUrl=URL.createObjectURL(blob);
+        setImage({key,url:objectUrl,status:"loading"});
+      }).catch(()=>{
+        if(alive&&!abort.signal.aborted&&request===sequence)setImage({key,url:"",status:"failed"});
+      }).finally(()=>{if(request===sequence)controller=null;});
+    };
+    const visible=()=>{if(document.hidden)clear();else load();};
+    document.addEventListener("visibilitychange",visible);
+    const observer=typeof IntersectionObserver==="undefined"?null:new IntersectionObserver(entries=>{
+      near=entries.some(entry=>entry.isIntersecting);if(near)load();
+    },{rootMargin:"180px"});
+    if(observer&&element.current)observer.observe(element.current);else near=true;
+    void window.OjjudaGetClient().then(async db=>{
+      if(!alive)return;
+      const {data:{subscription}}=db.auth.onAuthStateChange((_event,session)=>{
+        if(!alive)return;
+        const next=session?.user?.is_anonymous?null:session?.user?.id??null;
+        if(account!==undefined&&account!==next)clear();
+        account=next;
+        // Do not call back into auth while its state-change callback is running.
+        if(next)queueMicrotask(load);
+      });
+      unsubscribe=()=>subscription.unsubscribe();
+      const {data:{session},error}=await db.auth.getSession();
+      if(!alive)return;
+      if(error)throw error;
+      if(account===undefined)account=session?.user?.is_anonymous?null:session?.user?.id??null;
+      if(account)load();else setImage({key,url:"",status:"failed"});
+    }).catch(()=>{if(alive)setImage({key,url:"",status:"failed"});});
+    return()=>{alive=false;clear();observer?.disconnect();unsubscribe();document.removeEventListener("visibilitychange",visible);};
+  },[key,retry]);
+  const current=image.key===key?image:{key,url:"",status:"loading" as PhotoStatus};
+  const mark=(status:PhotoStatus)=>setImage(value=>value.key===key&&value.url===current.url?{...value,status}:value);
+  return {element,url:current.url,status:photo?current.status:"ready" as PhotoStatus,
+    ready:()=>mark("ready"),failed:()=>mark("failed"),retry:()=>setRetry(value=>value+1)};
+}
+
+export function PersonCover({photo,interest,onStatusChange}:{
+  photo?:Photo|null;interest:string;onStatusChange?:(status:PhotoStatus)=>void;
+}) {
+  const image=usePhotoImage(photo),showPhoto=!!image.url&&image.status!=="failed";
+  useEffect(()=>{onStatusChange?.(image.status);},[image.status,onStatusChange]);
+  return <span ref={image.element} className="pj-person-cover" aria-hidden="true">
+    <img src={showPhoto?image.url:interestVisual(interest)} alt="" decoding="async" draggable={false}
+      onLoad={showPhoto?image.ready:undefined} onError={showPhoto?image.failed:undefined}/>
+  </span>;
+}
+
+function PhotoChoice({photo,number,selected,disabled,onSelect}:{
+  photo:Photo;number:number;selected:boolean;disabled:boolean;onSelect:()=>void;
+}) {
+  const image=usePhotoImage(photo);
+  return <button type="button" className="pj-background-choice" aria-pressed={selected} disabled={disabled}
+    aria-label={number+"번 사진"+(selected?", 선택됨":"")} onClick={()=>{if(image.status==="failed")image.retry();onSelect();}}>
+    <span ref={image.element} className="pj-background-thumbnail">
+      {image.url&&image.status!=="failed"?<img src={image.url} alt="" decoding="async" draggable={false} onLoad={image.ready} onError={image.failed}/>:
+        <span className="pj-background-photo-status">{image.status==="failed"?"다시 보기":"불러오는 중"}</span>}
+      {selected&&<span className="pj-background-check"><I n="check" s={15}/></span>}
+    </span>
+    <span>{number}번 사진</span>
+  </button>;
+}
+
+export function CardBackgroundEditor({person,onBusyChange,onSaved,onUpload}:{
+  person:Person;onBusyChange:(busy:boolean)=>void;onSaved:()=>void;onUpload:()=>void;
+}) {
+  const [items,setItems]=useState<Photo[]>([]),[selected,setSelected]=useState<string|null>(null),[current,setCurrent]=useState<string|null>(null);
+  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[loadError,setLoadError]=useState("");
+  const [saveError,setSaveError]=useState(""),[locked,setLocked]=useState(false),[revision,setRevision]=useState(0);
+  const [previewStatus,setPreviewStatus]=useState<PhotoStatus>("ready"),[previewRetry,setPreviewRetry]=useState(0);
+  const mounted=useRef(false),working=useRef(false),owner=useRef<string|null>(null),write=useRef<AbortController|null>(null);
+  const callbacks=useRef({onBusyChange,onSaved,onUpload});callbacks.current={onBusyChange,onSaved,onUpload};
+  const activePerson=useRef(person.id);activePerson.current=person.id;
+  useEffect(()=>{mounted.current=true;return()=>{
+    mounted.current=false;write.current?.abort();
+    if(working.current)callbacks.current.onBusyChange(false);
+  };},[]);
+  useEffect(()=>{
+    let alive=true,unsubscribe=()=>{};
+    const abort=new AbortController(),expectedPerson=person.id;
+    setLoading(true);setLoadError("");setSaveError("");setLocked(false);setItems([]);setSelected(null);setCurrent(null);owner.current=null;
+    const changed=()=>{
+      if(!alive)return;
+      abort.abort();write.current?.abort();owner.current=null;
+      setLocked(true);setLoading(false);setItems([]);setSelected(null);setCurrent(null);
+      setLoadError("로그인 계정이 바뀌었어요. 창을 닫고 다시 열어 주세요.");
+    };
+    void (async()=>{
+      const db=await window.OjjudaGetClient();
+      const {data:{session},error}=await db.auth.getSession();
+      if(!alive)return;
+      if(error||!session?.user?.id||session.user.is_anonymous)throw Error("session");
+      const account=session.user.id;owner.current=account;
+      const {data:{subscription}}=db.auth.onAuthStateChange((_event,next)=>{
+        if(next?.user?.id!==account||next.user.is_anonymous)changed();
+      });
+      unsubscribe=()=>subscription.unsubscribe();
+      const query=db.rpc("pajang_card_background",{p_expected_person:expectedPerson});
+      const [list,result]=await Promise.all([photos<Photo[]>(db,"list"),query.abortSignal?query.abortSignal(abort.signal):query]);
+      if(!alive||abort.signal.aborted||activePerson.current!==expectedPerson||owner.current!==account)return;
+      if(result.error||result.data?.person!==expectedPerson||!Array.isArray(list))throw Error("background");
+      const background=result.data as Background;
+      const chosen=background.photo&&list.some(photo=>photo.id===background.photo?.id)?background.photo.id:null;
+      setItems(list);setCurrent(chosen);setSelected(chosen);
+    })().catch(()=>{
+      if(alive&&!abort.signal.aborted)setLoadError("내 사진을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.");
+    }).finally(()=>{if(alive&&!abort.signal.aborted)setLoading(false);});
+    return()=>{alive=false;abort.abort();unsubscribe();write.current?.abort();};
+  },[person.id,revision]);
+  const selectedPhoto=items.find(photo=>photo.id===selected)??null;
+  const choose=(id:string|null)=>{setSelected(id);setSaveError("");if(id!==selected)setPreviewStatus(id?"loading":"ready");};
+  const canSave=!loading&&!busy&&!locked&&!loadError&&selected!==current&&(!selectedPhoto||previewStatus==="ready");
+  async function save() {
+    if(!canSave||working.current)return;
+    const expectedPerson=person.id,expectedOwner=owner.current,expectedPhoto=selectedPhoto?.id??null;
+    const abort=new AbortController();write.current=abort;working.current=true;
+    setBusy(true);setSaveError("");callbacks.current.onBusyChange(true);
+    let saved=false;
+    const isCurrent=()=>mounted.current&&!abort.signal.aborted&&activePerson.current===expectedPerson&&owner.current===expectedOwner;
+    try {
+      const db=await window.OjjudaGetClient();
+      const {data:{session},error}=await db.auth.getSession();
+      if(!isCurrent())return;
+      if(error||!expectedOwner||session?.user?.id!==expectedOwner)throw Error("account");
+      const args=expectedPhoto?{p_expected_person:expectedPerson,p_photo:expectedPhoto,p_publish:true}:{p_expected_person:expectedPerson,p_clear:true};
+      const query=db.rpc("pajang_card_background",args);
+      const result=await (query.abortSignal?query.abortSignal(abort.signal):query);
+      if(!isCurrent())return;
+      if(result.error||result.data?.person!==expectedPerson||(result.data.photo?.id??null)!==expectedPhoto)throw Error("save");
+      setCurrent(expectedPhoto);saved=true;
+    } catch {
+      if(isCurrent())setSaveError("배경을 적용하지 못했어요. 연결을 확인하고 다시 눌러 주세요.");
+    } finally {
+      working.current=false;
+      if(write.current===abort)write.current=null;
+      if(mounted.current&&activePerson.current===expectedPerson){setBusy(false);callbacks.current.onBusyChange(false);}
+    }
+    if(saved&&isCurrent())callbacks.current.onSaved();
+  }
+  return <section className="pj-card-background-editor" aria-labelledby="pj-background-title" aria-busy={loading||busy}>
+    <h2 id="pj-background-title">배경 바꾸기</h2>
+    <p className="pj-background-description">사람 목록에 보이는 내 카드 배경을 바꿔 보세요.</p>
+    <div className="pj-background-preview" aria-label="내 카드 미리보기">
+      <PersonCover key={person.id+":"+previewRetry} photo={selectedPhoto} interest={person.interest} onStatusChange={setPreviewStatus}/>
+      <span className="pj-background-preview-label">미리보기</span>
+      {badges(person.interest).name&&<span className="pj-background-interest">{badges(person.interest).name}</span>}
+      <div className="pj-background-identity"><CharacterPortrait id={person.avatarId} gender={person.gender}/><span><strong>{person.name}</strong><small>{introDetails(person)}</small></span></div>
+    </div>
+    <p className="pj-background-crop-note">사진은 카드에 맞춰 가운데 부분이 보여요.</p>
+    {selectedPhoto&&previewStatus!=="ready"&&<p className="pj-background-preview-status" role="status">{previewStatus==="loading"?"미리보기를 불러오는 중…":<>사진을 불러오지 못했어요. <button type="button" className="textbtn" disabled={busy} onClick={()=>{setPreviewStatus("loading");setPreviewRetry(value=>value+1);}}>다시 보기</button></>}</p>}
+    {loadError?<p className="pj-background-error" role="alert">{loadError}{!locked&&<button type="button" className="textbtn" onClick={()=>setRevision(value=>value+1)}>다시 시도</button>}</p>:
+      loading?<p className="pj-background-loading" role="status">내 사진을 불러오는 중…</p>:<>
+        <fieldset className="pj-background-options" disabled={busy}>
+          <legend>내가 올린 사진</legend>
+          {items.length?<div className="pj-background-grid">{items.map((photo,index)=><PhotoChoice key={person.id+":"+photo.id} photo={photo} number={index+1} selected={photo.id===selected} disabled={busy} onSelect={()=>choose(photo.id)}/>)}</div>:
+            <div className="pj-background-empty"><p>아직 올린 사진이 없어요.</p><button type="button" className="secondary" onClick={()=>callbacks.current.onUpload()}>사진 올리기</button></div>}
+          {items.length>0&&<button type="button" className="textbtn pj-background-add" onClick={()=>callbacks.current.onUpload()}>사진 더 올리기</button>}
+          <button type="button" className="pj-background-default" aria-pressed={selected===null} onClick={()=>choose(null)}>
+            <span>기본 배경으로</span>{selected===null&&<I n="check" s={18}/>}</button>
+        </fieldset>
+        <div className="pj-background-apply">
+          <p className="pj-background-disclosure"><I n="info" s={17}/><span>선택한 사진은 사람 목록에서 다른 파장 회원에게 보여요.</span></p>
+          {saveError&&<p className="pj-background-error" role="alert">{saveError}</p>}
+          <button type="button" className="primary wide" disabled={!canSave} onClick={()=>void save()}>{busy?"적용하는 중…":selectedPhoto?"이 사진 적용":"기본 배경 적용"}</button>
+        </div>
+      </>}
+  </section>;
+}

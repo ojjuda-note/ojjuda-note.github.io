@@ -21,6 +21,7 @@ import {PastBalanceForm,type BalancePastTarget} from "./past-balance";
 import {ChatExchange} from "./chat-exchange";
 import {ExchangeProfileEditor} from "./exchange-profile";
 import {MyExchangePhotos,removeAllExchangePhotos} from "./exchange-photos";
+import {CardBackgroundEditor} from "./card-background";
 import {AccountSettings,AccountActionForm} from "./account-settings";
 import {QuestionSuggestionForm} from "./question-suggestion";
 import {ReportForm,type ReportTarget} from "./report-form";
@@ -37,7 +38,7 @@ import {StationNavigation,readRoute,routeHref,type Tab,type RouteAnchor} from ".
 import {createStationHistory} from "../lib/navigation.mjs";
 import {attachStationSwipe} from "../lib/station-swipe.mjs";
 type BalanceContext={choice:number;reason:string;day?:string;slot?:"am"|"pm";question?:string;body?:string;at?:number;signalable?:boolean};
-type Modal = {kind:"answer"|"historyAnswer"|"pastQuestions"|"pastAnswer"|"pastBalance"|"questionPicker"|"suggestion"|"signal"|"buySignals"|"result"|"setup"|"channels"|"help"|"block"|"delete"|"person"|"answers"|"logout"|"withdraw"|"report";reportTarget?:ReportTarget;peer?:string;period?:string;originalBody?:string;questionId?:number;questionPrompt?:string;answer?:DiscoveryAnswer;editTarget?:AnswerEditTarget;pastQuestion?:PastQuestion;pastOwner?:string;balanceTarget?:BalancePastTarget;balance?:BalanceContext;intro?:{body:string;at?:string};match?:{text?:string;assessment?:boolean}};
+type Modal = {kind:"answer"|"historyAnswer"|"pastQuestions"|"pastAnswer"|"pastBalance"|"questionPicker"|"cardBackground"|"suggestion"|"signal"|"buySignals"|"result"|"setup"|"channels"|"help"|"block"|"delete"|"person"|"answers"|"logout"|"withdraw"|"report";reportTarget?:ReportTarget;cardOwner?:string;peer?:string;period?:string;originalBody?:string;questionId?:number;questionPrompt?:string;answer?:DiscoveryAnswer;editTarget?:AnswerEditTarget;pastQuestion?:PastQuestion;pastOwner?:string;balanceTarget?:BalancePastTarget;balance?:BalanceContext;intro?:{body:string;at?:string};match?:{text?:string;assessment?:boolean}};
 const fmtClock=(at:number)=>new Intl.DateTimeFormat("ko-KR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Seoul"}).format(new Date(at));
 async function request<T,>(url:string,init?:RequestInit):Promise<T>{
   const params=init?.body?JSON.parse(String(init.body)):{};
@@ -133,6 +134,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   const swipeHost=useRef<HTMLDivElement|null>(null);
   const swipeState=useRef({tab,blocked:false,go:(next:Tab)=>{}});
   const scrollPositions=useRef(new Map<string,number>());
+  const showPhotoUpload=useRef(false);
   const routeKey=tab+"/"+thread;
   const currentRoute=useRef(routeKey);
   const navigationId=useRef(0),refreshInFlight=useRef(false),threadRead=useRef<AbortController|null>(null);
@@ -238,6 +240,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     (pendingModal.originalBody===undefined && Boolean(me?.body)));
   const modal=(pendingModal?.period && pendingModal.period!==period) || obsoleteAnswer ||
     (pendingModal?.pastOwner&&pendingModal.pastOwner!==me?.id) ||
+    (pendingModal?.cardOwner&&pendingModal.cardOwner!==me?.id) ||
     (pendingModal?.editTarget&&pendingModal.editTarget.owner!==me?.id) ? null : pendingModal;
   const editingAnswer=modal?.kind==="answer" && modal.originalBody!==undefined;
   const answerTitle=slotName+(editingAnswer?" 답변 수정":" 답변");
@@ -350,6 +353,12 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     window.scrollTo(0,restoredScroll.current??scrollPositions.current.get(routeKey)??0);
     restoredScroll.current=null;
   },[route]);
+  useEffect(()=>{
+    if(modal||tab!=="profile"||!showPhotoUpload.current)return;
+    showPhotoUpload.current=false;
+    document.querySelector<HTMLElement>(".profile-inline-photos")?.scrollIntoView({block:"start"});
+    document.querySelector<HTMLInputElement>('.profile-inline-photos input[type="file"]')?.focus({preventScroll:true});
+  },[modal,tab,route]);
   useEffect(()=>{
     const previous=history.scrollRestoration;
     history.scrollRestoration="manual";
@@ -887,7 +896,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     if(tab!=="harmony"){navigate("harmony");return;}
     selectHarmony("people");
   }
-  const modalTitle=modal?({answer:answerTitle,historyAnswer:"답변 수정",pastQuestions:"지난 질문",pastAnswer:"지난 질문에 답변하기",pastBalance:"지난 선택 질문",questionPicker:"질문 고르기",suggestion:"이 질문 어때요?",signal:"신호 보내기",buySignals:"추가 신호 구매",result:"신호 상태",setup:"회원 프로필 만들기",channels:"채널 선택",help:"파장 이용 안내",block:"프로필 차단",report:"신고하기",delete:"파장 기록 삭제",person:"상대 프로필",answers:"내가 남긴 답변",logout:"로그아웃",withdraw:"오쭈다 회원탈퇴"}[modal.kind]):"";
+  const modalTitle=modal?({answer:answerTitle,historyAnswer:"답변 수정",pastQuestions:"지난 질문",pastAnswer:"지난 질문에 답변하기",pastBalance:"지난 선택 질문",questionPicker:"질문 고르기",cardBackground:"배경 바꾸기",suggestion:"이 질문 어때요?",signal:"신호 보내기",buySignals:"추가 신호 구매",result:"신호 상태",setup:"회원 프로필 만들기",channels:"채널 선택",help:"파장 이용 안내",block:"프로필 차단",report:"신고하기",delete:"파장 기록 삭제",person:"상대 프로필",answers:"내가 남긴 답변",logout:"로그아웃",withdraw:"오쭈다 회원탈퇴"}[modal.kind]):"";
   return <AnswerLikesProvider key={s.authenticated?me?.id:"guest"} owner={me?.id??""}><div className="station-layout" ref={swipeHost}>
     <StationNavigation tab={tab} onGo={go} pending={signalCount}/>
     <main className="wrap station-content" id="station-content">
@@ -1015,7 +1024,8 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       {/* 프로필 수정과 교환용 사진은 한 번 더 누르지 않아도 바로 펼쳐진다. */}
       {me?<div className="ojjuda-settings">
         <section className="profile-inline profile-inline-photos" aria-labelledby="profile-photos-title">
-          <h2 id="profile-photos-title">교환용 사진</h2>
+          <h2 id="profile-photos-title">내 사진</h2>
+          <p className="profile-photo-note">사진 교환에 쓸 사진이에요. 아래 설정의 ‘배경 바꾸기’에서 고른 사진은 다른 파장 회원에게도 보여요.</p>
           <MyExchangePhotos/>
         </section>
         <section className="profile-inline profile-inline-editor" aria-labelledby="profile-edit-title">
@@ -1028,11 +1038,17 @@ export default function StationApp({initialStation}:{initialStation:Station}){
             setToast("프로필을 저장했어요.");void refresh();
           }}/>
         </section>
-        <AccountSettings profileId={me.id} onOpen={kind=>open({kind})}/>
+        <AccountSettings profileId={me.id} onOpen={kind=>open({kind,...(kind==="cardBackground"?{cardOwner:me.id}:{})})}/>
       </div>:
       <div className="ojjuda-settings"><Blank icon="user" title="파장에 참여해 주세요" body="오쭈다 회원 정보로 시작할 수 있어요." button="참여하기" onClick={()=>void enterMember()}/></div>}</section>}
     </main>{toast&&<div role="status" className="toast">{toast}</div>}
   {modal&&<Dialog key={modal.kind} close={close} title={modalTitle} busy={busy}>
+    {modal.kind==="cardBackground"&&s.authenticated&&me&&<CardBackgroundEditor key={me.id} person={me}
+      onBusyChange={accountBusy} onUpload={()=>{showPhotoUpload.current=true;navigate("profile");}}
+      onSaved={()=>{
+        if(liveRef.current.me?.id!==me.id)return;
+        setFeedRevision(value=>value+1);dismiss();setToast("내 카드 배경을 바꿨어요.");
+      }}/>}
     {modal.kind==="report"&&me&&modal.reportTarget&&<ReportForm key={me.id+modal.reportTarget.kind+modal.reportTarget.peer+(modal.reportTarget.messageId??"")} profileId={me.id} target={modal.reportTarget} onBusyChange={accountBusy}/>}
 
     {(modal.kind==="buySignals"||(modal.kind==="signal"&&available===0&&s.purchasingEnabled))&&me&&<SignalPurchaseForm key={me.id}
