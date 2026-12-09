@@ -707,11 +707,22 @@ async function checkNavigation(page){
       if(/^assets\/visuals\/[a-z0-9-]+\.webp$/.test(file)){
         return route.fulfill({contentType:'image/webp',body:await fs.readFile(path.join(feature,file))});
       }
+      if(/^assets\/entrance-ripple(?:-[a-z0-9]+)*\.(?:mp4|webm|webp)$/.test(file)){
+        try {
+          const contentType=file.endsWith('.mp4')?'video/mp4':file.endsWith('.webm')?'video/webm':'image/webp';
+          return await route.fulfill({contentType,body:await fs.readFile(path.join(feature,file))});
+        } catch (error) {
+          // Pages generates these assets; a source-only checkout still exercises
+          // the poster/gradient fallback and must never hold the member gate.
+          if(error.code==='ENOENT')return route.abort();
+          throw error;
+        }
+      }
       if(/^assets\/(?:(?:hd\/)?(?:avatars(?:-male)?-(?:20261125-\d{2}|20261126-26)|avatars-city-walk-20261127|avatars-pinstripe-20261128|avatars-mocha-20261128|avatar-153-full-20261126|avatar-204-full-20261129|avatar-tree-20261125)|avatar-bg-20261125-[1-8])\.webp$/.test(file)){
         return route.fulfill({contentType:'image/webp',body:await fs.readFile(path.join(feature,file))});
       }
       if(legacyLocationPage&&file==='location.mjs')return route.fulfill({contentType:'text/javascript',body:'export async function prepareLocation(state){return state;}'});
-      if(!['station.html','station.css','support.css','radar-motion.css','member.mjs','member-main.mjs','load-station.mjs','location.mjs','letterroom.css','member-v3.css','visual.css','dialog-surface.css','assets/favicon.svg','shell.css','entry-design.css','entry-design.mjs','shell.mjs','account-toolbar.mjs','account-toolbar.css','signal-purchase.css','index.html','entry.mjs','preview.css','questions.mjs','regions.json','dialog.mjs','feed.html'].includes(file))return route.abort();
+      if(!['station.html','station.css','support.css','radar-motion.css','member.mjs','member-main.mjs','load-station.mjs','location.mjs','letterroom.css','member-v3.css','visual.css','dialog-surface.css','assets/favicon.svg','shell.css','entry-design.css','entry-design.mjs','shell.mjs','entrance-film.mjs','account-toolbar.mjs','account-toolbar.css','signal-purchase.css','index.html','entry.mjs','preview.css','questions.mjs','regions.json','dialog.mjs','feed.html'].includes(file))return route.abort();
       const mime={html:'text/html',css:'text/css',mjs:'text/javascript',json:'application/json',svg:'image/svg+xml'}[path.extname(file).slice(1)];
       let body=openingBaseline&&previousFiles.has(file)?previousFiles.get(file):await fs.readFile(path.join(feature,file));
       if(legacyLocationPage&&file.endsWith('.html'))body=body.toString().replace(/<script[^>]*src="\/shared\/location\/location\.js[^>]*><\/script>/,'');
@@ -785,9 +796,9 @@ async function checkNavigation(page){
     await fs.mkdir(flightDir,{recursive:true});
     for(const [url,ready] of [['index.html?flight-check=new','#welcome #participation-form button[type=submit]'],['station.html?flight-check=member','#station #answers']]){
       const member=url.startsWith('station');
-      // On the station page, hold the picture past startup: art must never gate real content.
+      // On the station page, hold the film past startup: media must never gate real content.
       let releasePicture;
-      const picture='**/hillside.webp';
+      const picture='**/entrance-ripple*.{mp4,webm}*';
       if(member)await page.route(picture,async route=>{
         await new Promise(resolve=>{releasePicture=resolve;});
         await route.abort();
@@ -795,28 +806,20 @@ async function checkNavigation(page){
       await page.goto(origin+project+url,{waitUntil:'commit'});
       const scene=page.locator('#gate .flight-scene');await scene.waitFor();
       await page.waitForFunction(()=>typeof window.finishFlight==='function');
-      const positions=await scene.evaluate(el=>{
-        const plane=el.querySelector('.paper-plane'),box=el.getBoundingClientRect();
-        const animations=el.getAnimations({subtree:true});
-        return [0,1332,3100].map(time=>{
-          for(const animation of animations){animation.pause();animation.currentTime=time;}
-          const p=plane.getBoundingClientRect();
-          return [(p.x+p.width/2-box.x)/box.width,(p.y+p.height/2-box.y)/box.height,p.width];
-        });
+      const geometry=await scene.evaluate(el=>{
+        const box=el.getBoundingClientRect(),video=el.querySelector('video');
+        return {x:box.x,y:box.y,width:box.width,height:box.height,
+          screenWidth:innerWidth,screenHeight:innerHeight,fit:getComputedStyle(video).objectFit,
+          muted:video.muted,inline:video.playsInline,title:el.querySelector('.flight-title').textContent};
       });
-      const [start,crest,door]=positions;
-      assert.ok(start[0]<.18 && crest[0]>.35 && door[0]>.74 && door[0]<.8);
-      assert.ok(crest[1]<.32 && start[1]>.47 && door[1]>.58 && door[1]<.70 && door[2]<start[2]);
-      if(!member){
-        await scene.evaluate(async el=>{
-          const art=getComputedStyle(el.querySelector('.flight-landscape'),'::after').backgroundImage;
-          const img=new Image();img.src=art.slice(5,-2);await img.decode();
-          el.getAnimations({subtree:true}).forEach(a=>{a.currentTime=1100;});
-        });
-        await scene.screenshot({path:path.join(flightDir,'paper-plane-flight.png')});
-      }else assert.equal(typeof releasePicture,'function');
+      assert.equal(geometry.x,0);assert.equal(geometry.y,0);
+      assert.equal(geometry.width,geometry.screenWidth);assert.equal(geometry.height,geometry.screenHeight);
+      assert.equal(geometry.fit,'cover');assert.equal(geometry.muted,true);assert.equal(geometry.inline,true);
+      assert.equal(geometry.title,'파장');
       await page.emulateMedia({reducedMotion:'reduce'});
-      assert.equal(await scene.evaluate(el=>el.getAnimations({subtree:true}).length),0);
+      await page.waitForFunction(()=>!document.querySelector('.flight-video')?.hasAttribute('src'));
+      assert.equal(await scene.locator('.flight-wordmark').evaluate(el=>getComputedStyle(el).opacity),'1');
+      if(!member)await scene.screenshot({path:path.join(flightDir,'water-ripple-entrance.png')});
       await page.evaluate(()=>window.finishFlight());
       await page.locator(ready).waitFor();
       assert.equal(await scene.isVisible(),false);
@@ -825,7 +828,7 @@ async function checkNavigation(page){
       await page.emulateMedia({reducedMotion:'no-preference'});
       if(!member)assert.equal(await page.locator('.sample-radar').count(),0);
     }
-    console.log('PASS watercolor flight, upright static alternative, immediate handoff with art pending');
+    console.log('PASS full-screen water film, reduced-motion still and immediate handoff with media pending');
     await page.goto(origin+project+'station.html#answers');
     const answers=page.locator('#answers'), cards=answers.locator('.answer-group article'), group=answers.getByRole('radiogroup');
     const radio=value=>group.locator('input[value="'+value+'"]');

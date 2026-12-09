@@ -24,6 +24,7 @@ on:
       - 'scripts/build-short-links.mjs'
       - 'scripts/build-pajang-character-detail.py'
       - 'scripts/pajang-art/**'
+      - 'scripts/pajang-entrance/**'
       - 'ops/pajang-art/masters/**'
       - 'ops/build-seasonal-app-icons.mjs'
   schedule:
@@ -154,6 +155,26 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
+      - name: Restore the original Pajang entrance film
+        id: pajang-entrance
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/pajang-entrance-film
+          key: pajang-entrance-film-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/pajang-entrance/**') }}
+      - name: Render the water droplet and ripples when the film changes
+        if: steps.pajang-entrance.outputs.cache-hit != 'true'
+        env:
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python -m pip install --quiet --disable-pip-version-check 'numpy==2.2.6' 'Pillow==11.3.0'
+          python scripts/pajang-entrance/render.py "$RUNNER_TEMP/pajang-entrance-film"
+      - name: Verify and stage the entrance film and its still fallback
+        run: python scripts/pajang-entrance/stage.py "$RUNNER_TEMP/pajang-entrance-film" "$RUNNER_TEMP/ojjuda-public/features/pajang/assets"
       - name: Restore mastered arcade soundtracks
         id: arcade-masters
         uses: actions/cache@v4
