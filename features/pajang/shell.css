@@ -1,3 +1,12 @@
+/* The small local subset gives the film and masthead the same handwritten mark. */
+@font-face {
+  font-family:"Pajang Wordmark";
+  src:url("./assets/fonts/pajang-wordmark.woff2?v=20261210-warm-brand1") format("woff2");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+:root {--pajang-brand-font:"Pajang Wordmark","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 .pajang-mast{position:sticky;top:0;z-index:8;padding-top:env(safe-area-inset-top);background:#30263a;color:#fff;border-bottom:1px solid #514355}
 .pajang-mast-inner{height:54px;width:min(1180px,calc(100% - 36px));margin:auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
 .pajang-mast .agit-return,.sheet-bar a{display:inline-flex;align-items:center;justify-content:center;gap:6px;justify-self:start;min-height:38px;padding:0 12px;border:1px solid #736577;border-radius:7px;background:#433647;color:#fff;font:650 14px/1.2 system-ui,sans-serif;white-space:nowrap;text-decoration:none}
@@ -60,15 +69,16 @@ body #gate>.flight-scene,body.pj3 #gate>.flight-scene {
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:20px;
-  color:#f7f8fc;
+  gap:12px;
+  color:#fff7ef;
   text-shadow:0 2px 28px #02061155;
 }
-.flight-wordmark svg {width:32px;height:32px;opacity:.76}
+.flight-wordmark svg {width:36px;height:32px;opacity:.84}
 .flight-title {
-  padding-left:.17em;
-  font:500 clamp(48px,8vw,84px)/1.2 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  letter-spacing:.17em;
+  padding:0;
+  font:400 clamp(60px,9vw,86px)/1.2 var(--pajang-brand-font);
+  font-synthesis:none;
+  letter-spacing:0;
 }
 .flight-scene[data-film-state] .flight-wordmark {
   opacity:var(--flight-title-progress,1);
