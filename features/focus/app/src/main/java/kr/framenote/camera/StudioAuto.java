@@ -1,6 +1,7 @@
 package kr.framenote.camera;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -32,11 +33,22 @@ final class StudioAuto {
         if(strength==0)throw new NoChange("지금 밝기와 색감이 자연스러워요. 원본을 유지했어요");
         List<GroupSelfie.Face> faces;
         try(GroupSelfie detector=new GroupSelfie(context.getAssets(),new ArrayList<>())){
-            faces=detector.detect(photo);
+            faces=detector.detectPhoto(photo);
         }catch(Exception|LinkageError unavailable){faces=Collections.emptyList();}
         PortraitTone portrait=faces.isEmpty()?null:PortraitTone.measure(samples,64,64);
         AutoToneCurve curve=new AutoToneCurve(samples,true,portrait,faces.isEmpty());
-        if(!curve.changes && faces.isEmpty())throw new NoChange("지금 밝기와 색감이 자연스러워요. 원본을 유지했어요");
+        SharedPreferences prefs=CommunityLearning.preferences(context);
+        boolean retouchFaces=!faces.isEmpty()&&prefs.getBoolean("naturalFace",true);
+        float skinTone=0,skinWarmth=0;
+        if(retouchFaces && faces.size()==1){
+            int[] approved=ApprovedDetailModel.cached(prefs,System.currentTimeMillis(),samples);
+            int[] settings=PersonalRetouch.forScene(approved,PersonalRetouch.snapshot(prefs),0,-1,samples);
+            if(settings!=null){
+                skinTone=settings[DetailControl.SKIN_TONE.ordinal()]*.01f;
+                skinWarmth=settings[DetailControl.SKIN_WARMTH.ordinal()]*.01f;
+            }
+        }
+        if(!curve.changes && portrait==null && !retouchFaces)throw new NoChange("지금 밝기와 색감이 자연스러워요. 원본을 유지했어요");
         Bitmap result=inPlace?photo:photo.copy(Bitmap.Config.ARGB_8888,true);
         int[] row=new int[photo.getWidth()];
         boolean changed=false;
@@ -52,11 +64,13 @@ final class StudioAuto {
                 }
                 result.setPixels(row,0,row.length,0,y,row.length,1);
             }
-            for(GroupSelfie.Face face:faces){
-                StudioEffects.check();
-                RectF box=new RectF(face.bounds.left*result.getWidth(),face.bounds.top*result.getHeight(),
-                        face.bounds.right*result.getWidth(),face.bounds.bottom*result.getHeight());
-                changed|=PortraitComplexion.apply(result,box,null,null,0,1,strength/255f);
+            if(retouchFaces){
+                for(GroupSelfie.Face face:faces){
+                    StudioEffects.check();
+                    RectF box=new RectF(face.bounds.left*result.getWidth(),face.bounds.top*result.getHeight(),
+                            face.bounds.right*result.getWidth(),face.bounds.bottom*result.getHeight());
+                    changed|=PortraitComplexion.apply(result,box,null,null,0,1,strength/255f,skinTone,skinWarmth);
+                }
             }
             if(!changed)throw new NoChange("현재 강도에서 밝기와 색감이 그대로예요");
             return result;
