@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from "react";
 import {openAccount} from "../lib/account-actions.mjs";
+import {openAnswerSubmission} from "../../answer-location.mjs";
 import {maskedTextLength} from "../../../../shared/content/text-length.mjs";
 import type {Slot} from "../lib/station";
 import type {AnswerEditTarget} from "./answer-edit";
@@ -25,6 +26,92 @@ async function pastRequest(account:Account,name:string,args:Record<string,unknow
   if(!account.isCurrent())throw Error("account_changed");
   if(result.error)throw result.error;
   return result.data;
+}
+
+// Resolve the selected window from the owner's question list. A feed can omit
+// a hidden answer, so absence from its cards never means permission to write.
+export function SelectedQuestionAnswer({question,owner,currentDay,currentSlot,current,active,revision,onChoose}:{
+  question:PastQuestion|null;owner:string;currentDay:string;currentSlot:Slot;current:boolean;
+  active:boolean;revision:number;onChoose:(question:PastQuestion)=>void;
+}){
+  const [resolved,setResolved]=useState<PastQuestion|null>(null),[error,setError]=useState("");
+  const [loading,setLoading]=useState(false),[attempt,setAttempt]=useState(0);
+  const select=useRef<()=>void>(()=>{});
+  const choose=useRef(onChoose);choose.current=onChoose;
+  const local=current&&question?.kind==="question";
+  const identity=JSON.stringify([owner,question?.day,question?.slot,question?.kind,question?.question]);
+  const [loadedIdentity,setLoadedIdentity]=useState("");
+  useEffect(()=>{
+    let closed=false,account:Account|null=null;
+    const controller=new AbortController();
+    setResolved(null);setLoadedIdentity("");setError("");setLoading(false);select.current=()=>{};
+    if(!active||!owner||!question||local)return;
+    const wanted=question;
+    function invalidate(){
+      if(closed)return;
+      controller.abort();setResolved(null);setLoadedIdentity("");setLoading(false);
+      setError("계정이 바뀌었어요. 다시 열어 주세요.");select.current=()=>{};
+    }
+    setLoading(true);
+    const timeout=setTimeout(()=>controller.abort(),15000);
+    void openAccount(false,invalidate).then(async next=>{
+      if(closed){next.dispose();return;}
+      account=next;
+      let selected:PastQuestion|null=null;
+      if(current&&wanted.kind==="balance"){
+        const data=await pastRequest(next,"pajang_balance_day",{p_day:wanted.day,p_slot:wanted.slot},controller.signal);
+        if(data?.day!==wanted.day||(data.slot&&data.slot!==wanted.slot)||!data.mine||data.question===null
+          ||(wanted.questionIndex!=null&&data.questionIndex!==wanted.questionIndex)
+          ||(data.question?.prompt&&data.question.prompt!==wanted.question))throw Error("invalid_question");
+        const choices=data.question?.choices??wanted.choices;
+        if(!Array.isArray(choices)||!choices.length)throw Error("invalid_question");
+        const choice=data.mine.skipped?null:data.mine.choice;
+        const answered=Number.isInteger(choice)&&choice>=0&&choice<choices.length;
+        selected={...wanted,choices,answered,myChoice:answered?choice:null,questionIndex:data.questionIndex};
+      }else{
+        // The cursor is exclusive. One window after the selection reaches it
+        // directly, even near the start of the year-long question history.
+        const after:Cursor=wanted.slot==="am"?{day:wanted.day,slot:"pm"}
+          :{day:new Date(Date.parse(wanted.day+"T00:00:00Z")+86400000).toISOString().slice(0,10),slot:"am"};
+        const cursor=after.day>currentDay||(after.day===currentDay&&after.slot>=currentSlot)?null:after;
+        const data=await pastRequest(next,"pajang_past_questions",{p_cursor:cursor},controller.signal);
+        if(!Array.isArray(data?.items))throw Error("invalid_question_list");
+        selected=data.items.find((item:PastQuestion)=>item.day===wanted.day&&item.slot===wanted.slot
+          &&(item.kind??"question")===wanted.kind&&(!wanted.question||item.question===wanted.question))??null;
+        // Older mixed windows can contain a second, still-published open
+        // question. Only its exact visible own answer may enter the editor.
+        if(!selected&&wanted.kind==="question"&&wanted.question){
+          const answers=await pastRequest(next,"pajang_my_answers",{},controller.signal);
+          if(!Array.isArray(answers))throw Error("invalid_answers");
+          const own=answers.find(answer=>!answer.superseded&&answer.day===wanted.day&&answer.slot===wanted.slot
+            &&answer.question===wanted.question);
+          if(own)selected={...wanted,answered:true,body:own.body,samples:own.samples,canEdit:typeof own.body==="string"};
+        }
+      }
+      if(closed||controller.signal.aborted||!next.isCurrent())return;
+      setResolved(selected);setLoadedIdentity(identity);
+      if(!selected)setError("이 질문에는 지금 답변할 수 없어요.");
+      select.current=()=>{if(!closed&&next.isCurrent()&&selected)choose.current(selected);};
+    }).catch(cause=>{
+      if(closed)return;
+      if((account&&!account.isCurrent())||cause?.message==="account_changed")invalidate();
+      else setError("답변 상태를 확인하지 못했어요. 눌러서 다시 확인해 주세요.");
+    }).finally(()=>{clearTimeout(timeout);if(!closed)setLoading(false);});
+    return()=>{closed=true;clearTimeout(timeout);controller.abort();account?.dispose();select.current=()=>{};};
+  },[identity,current,currentDay,currentSlot,active,revision,attempt,local]);
+  const target=local?question:loadedIdentity===identity?resolved:null;
+  const blocked=Boolean(target?.answered&&target.kind!=="balance"
+    &&(target.canEdit!==true||typeof target.body!=="string"));
+  const unavailable=!local&&loadedIdentity===identity&&!target;
+  const retry=Boolean(error&&!target&&!unavailable);
+  const waiting=Boolean(!local&&(!target||loading)&&!error);
+  return <button type="button" className="question-answer-action" aria-haspopup="dialog"
+    disabled={!active||!owner||!question||waiting||blocked||unavailable}
+    aria-busy={waiting||undefined}
+    title={blocked?"공개 기간이나 상태 때문에 수정할 수 없는 답변이에요.":error||undefined}
+    onClick={()=>{if(retry){setAttempt(value=>value+1);return;}if(local&&target)onChoose(target);else select.current();}}>
+    <I n="pencil" s={15}/><span>{retry?"다시 확인":waiting?"확인 중…":target?.answered?"답변 수정하기":"답변하기"}</span>
+  </button>;
 }
 
 const kindLabel=(question:PastQuestion)=>question.kind==="balance"?"선택 질문":"질문";
@@ -104,8 +191,8 @@ function SampleChoices({samples,value,picked,onPick,disabled,id}:{
   </fieldset>;
 }
 
-export function PastAnswerForm({question,owner,onBusyChange,onDirtyChange,onSaved,onExisting,onMyAnswers}:{
-  question:PastQuestion;owner:string;onBusyChange:(busy:boolean)=>void;onDirtyChange:(dirty:boolean)=>void;
+export function PastAnswerForm({question,owner,locationEnabled=false,onBusyChange,onDirtyChange,onSaved,onExisting,onMyAnswers}:{
+  question:PastQuestion;owner:string;locationEnabled?:boolean;onBusyChange:(busy:boolean)=>void;onDirtyChange:(dirty:boolean)=>void;
   onSaved:()=>boolean;onExisting:(answer:AnswerEditTarget)=>void;onMyAnswers:()=>void;
 }){
   const [value,setValue]=useState(""),[error,setError]=useState(""),[conflict,setConflict]=useState(false);
@@ -154,12 +241,14 @@ export function PastAnswerForm({question,owner,onBusyChange,onDirtyChange,onSave
     if(!account.isCurrent()){invalidate();return;}
     locked.current=true;setBusy(true);setError("");setConflict(false);onBusyChange(true);
     const controller=new AbortController();request.current=controller;
-    const timeout=setTimeout(()=>controller.abort(),15000);
+    let submission:Awaited<ReturnType<typeof openAnswerSubmission>>|undefined;
     let saved=false;
     try{
-      const data=await pastRequest(account,"pajang_answer_past_question",{
-        p_day:question.day,p_slot:question.slot,p_question:question.question,p_body:body,p_expected_person:owner
-      },controller.signal);
+      submission=await openAnswerSubmission({account,signal:controller.signal,isCurrent:()=>active.current});
+      const location=await submission.capture({enabled:locationEnabled});
+      const data=await submission.request("pajang_answer_past_question_with_location",{
+        p_day:question.day,p_slot:question.slot,p_question:question.question,p_body:body,p_expected_person:owner,p_location:location
+      });
       if(!active.current||!account.isCurrent())throw Error("account_changed");
       if(!data?.saved||data.day!==question.day||data.slot!==question.slot)throw Error("invalid_saved_answer");
       saved=true;
@@ -175,7 +264,7 @@ export function PastAnswerForm({question,owner,onBusyChange,onDirtyChange,onSave
         }
       }
     }finally{
-      clearTimeout(timeout);request.current=null;locked.current=false;
+      submission?.dispose();request.current=null;locked.current=false;
       if(active.current){setBusy(false);onBusyChange(false);}
     }
     if(saved&&active.current&&account.isCurrent()){

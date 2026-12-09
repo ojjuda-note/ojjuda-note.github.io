@@ -195,6 +195,8 @@ async function fixture(t,options={}){
       else{unknown.add(name);return Promise.resolve({data:null,error:null});}
       return Promise.resolve({data:clone(payload),error:null});
     }};
+  const callRpc=db.rpc.bind(db);
+  db.rpc=(...args)=>{const query=callRpc(...args);query.setHeader=()=>query;query.abortSignal=()=>query;return query;};
   w.stationState=state;
   w.OjjudaGetClient=async()=>db;
   w.eval(await program());

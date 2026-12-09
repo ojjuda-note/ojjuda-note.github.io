@@ -51,7 +51,7 @@ async function fixture(t,{component='hero',question=null,rpc,state:extra={}}={})
         if(name==='pajang_member'){
           if(['answer','edit-answer'].includes(args.p_action))state.me.body=args.p_data.body;
           response={data:clone(state),error:null};
-        }else if(name==='pajang_balance_day'||name==='pajang_balance_vote')response={data:emptyBalance(state),error:null};
+        }else if(name==='pajang_balance_day'||name==='pajang_balance_vote_with_location')response={data:emptyBalance(state),error:null};
         else if(name==='pajang_past_questions')response={data:{items:[],nextCursor:null},error:null};
         else if(name==='pajang_pick_days')response={data:{today:state.day,firstDay:'2026-11-17',items:[]},error:null};
         else response={data:null,error:null};
@@ -73,7 +73,7 @@ async function fixture(t,{component='hero',question=null,rpc,state:extra={}}={})
   };
 }
 const readyMessage=f=>f.w.document.querySelector('.balance-hero')?.textContent.includes('새 질문을 준비하고 있어요.');
-const mutations=f=>f.calls.filter(call=>call.name==='pajang_balance_vote'||call.name==='pajang_member'&&['answer','edit-answer'].includes(call.args.p_action));
+const mutations=f=>f.calls.filter(call=>call.name==='pajang_balance_vote_with_location'||call.name==='pajang_member'&&['answer','edit-answer'].includes(call.args.p_action));
 
 test('missing, exhausted, blank or unidentified current questions never expose demonstration answers or voting',async t=>{
   for(const question of [null,undefined,{id:7,kind:'question',q:[],answers:['지난 예시 답변']},
@@ -109,7 +109,7 @@ test('a member window transitions null to valid to changed to null without carry
   await f.input('#today-answer-body','이 질문에 남기는 정상 답변');
   f.w.document.querySelector('.balance-actions .primary').click();await wait(()=>mutations(f).length===1);
   assert.deepEqual(mutations(f)[0].args,{p_action:'answer',p_data:{action:'answer',body:'이 질문에 남기는 정상 답변',
-    day:'2026-12-10',slot:'am',questionId:71,archive:true,publicationPolicy:'year-v1'}});
+    day:'2026-12-10',slot:'am',questionId:71,archive:true,publicationPolicy:'year-v1',answerLocation:null,expectedPerson:'member-me'}});
 });
 
 test('explicit empty balance responses suppress bundled questions while an omitted payload may use its server index',async t=>{

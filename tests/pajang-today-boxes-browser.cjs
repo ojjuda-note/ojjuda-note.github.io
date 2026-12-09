@@ -54,7 +54,7 @@ function fixture(day,question,questionIndex){
       window.balanceFixture.calls.push({name,args:JSON.parse(JSON.stringify(args??{}))});
       if(name==='pajang_member')return Promise.resolve({data:state,error:null});
       if(name==='pajang_balance_day')return Promise.resolve({data:payload(),error:null});
-      if(name==='pajang_balance_vote'){
+      if(name==='pajang_balance_vote_with_location'){
         tally.choice=args.p_skip?null:args.p_choice;tally.skipped=Boolean(args.p_skip);tally.reason=args.p_reason??'';
         return Promise.resolve({data:payload(),error:null});
       }
@@ -180,10 +180,10 @@ async function run(){
         todayHoldsDeck:Boolean(document.querySelector('.today-page #today-deck')),
       };
     });
-    assert.deepEqual(structure.heroChildren,['letter-copy','today-actions'],'the question and the menu are the hero children');
+    assert.deepEqual(structure.heroChildren,['today-actions','letter-copy'],'the shortcuts precede the full question and answer card');
     assert.equal(structure.menuIsSiblingOfCopy,true,'the menu leaves the question box');
-    assert.equal(structure.menuAfterCopy,true,'the menu follows the question');
-    assert.deepEqual(structure.menuButtons,['지난 질문','이 질문 어때요?','내 주변'],'the three shortcuts keep their names');
+    assert.equal(structure.menuAfterCopy,false,'the menu is accessible before the question');
+    assert.deepEqual(structure.menuButtons,['지난 질문 답변','이 질문 어때요?','내 주변'],'the first shortcut makes answering past questions clear');
     assert.equal(structure.menuLabel,'바로가기 메뉴');
     assert.equal(structure.menuRole,'NAV');
     assert.equal(structure.assessmentsPresent,true,'Today contains the assessment hub');
@@ -211,7 +211,7 @@ async function run(){
         assert.ok(box[name],'the '+name+' box is on screen at '+width+'px');
         assert.ok(box[name].left>=-1&&box[name].right<=box.client+1,'the '+name+' box fits at '+width+'px');
       }
-      assert.ok(box.question.bottom<=box.menu.top+1,'the menu starts under the question box at '+width+'px');
+      assert.ok(box.menu.bottom<=box.question.top+1,'the shortcuts start before the question box at '+width+'px');
       assert.ok(box.menu.bottom<=box.assessments.top+1,'the assessment box starts under the menu at '+width+'px');
       assert.ok(box.menu.height>=48,'the menu keeps a full touch row at '+width+'px: '+box.menu.height);
       assert.ok(box.answers.height>=box.question.height/4,'the answers box holds its cards at '+width+'px');

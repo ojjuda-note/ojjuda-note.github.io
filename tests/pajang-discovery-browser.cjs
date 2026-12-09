@@ -361,9 +361,17 @@ function clientFixture(hash) {
       {id:'nearby3',name:'한별',interest:'walk',region:'서울특별시',body:'같은 동네의 산책길을 나눠요.',range:1,sameCell:true},
     ];
     const privateDirection={id:'private1',name:'새롬',interest:'walk',region:'서울특별시',body:'방향은 공유하지 않아요.',range:3};
+    const radarAnsweredAt=Date.now()-60000;
+    const syncRadarSnapshots=()=>{
+      state.nearbyPeople=state.people.filter(person=>person.range&&person.body).map(person=>({...person,
+        locationBasis:'last-answer',locationAt:radarAnsweredAt,
+        answers:[{kind:'question',day:state.day,slot:state.slot,question:state.question.q.join(' '),
+          body:person.body,at:radarAnsweredAt}]}));
+    };
     window.setNearbyCount=(count,directionCount=1)=>{
       const farther=[friend,...['다온','해솔'].slice(0,directionCount-1).map((name,i)=>({...friend,id:'farther'+i,name}))];
       state.people=[...farther,offered,...sameCell.slice(0,count),nearDirection,privateDirection];
+      syncRadarSnapshots();
       document.dispatchEvent(new Event('visibilitychange'));
     };
     window.setDenseRadar=(sameCount=0)=>{
@@ -373,34 +381,39 @@ function clientFixture(hash) {
         const i=band*3+j;
         return {id:'dense-'+i,name:names[i],interest:['coffee','book','walk'][j],region:'서울특별시',body:'한 방향에 모인 사람도 따로 보여요.',range,bearing:315};
       }));
+      syncRadarSnapshots();
       document.dispatchEvent(new Event('visibilitychange'));
     };
     window.setSparseRadar=(count=5)=>{
       const spots=[[1,315],[3,90],[7,180],[15,270],[7,45],[15,225]];
       const names=['나래','다솜','라임','마루','바다','새봄'];
       state.people=[...spots.slice(0,count).map(([range,bearing],i)=>({id:'sparse-'+i,name:names[i],interest:'walk',region:'서울특별시',body:'서로 떨어진 사람은 첫 글자로 보여요.',range,bearing})),privateDirection];
+      syncRadarSnapshots();
       document.dispatchEvent(new Event('visibilitychange'));
     };
     window.setSameCellOverlap=()=>{
       state.people=[sameCell[0],{...nearDirection,bearing:270},privateDirection];
+      syncRadarSnapshots();
       document.dispatchEvent(new Event('visibilitychange'));
     };
     let recentRadarSnapshot=null;
     window.setRecentRadar=enabled=>{
       if(!enabled){
-        Object.assign(state,recentRadarSnapshot);delete state.nearbyPeople;
+        Object.assign(state,recentRadarSnapshot);
       }else{
-        recentRadarSnapshot={day:state.day,slot:state.slot,people:state.people};
+        recentRadarSnapshot={day:state.day,slot:state.slot,people:state.people,nearbyPeople:state.nearbyPeople};
         state.day='2026-11-19';state.slot='am';
         const answers=[
-          {day:'2026-11-19',slot:'am',question:'계획이 갑자기 바뀌면 어떻게 하나요?',body:'가능한 선택부터 차분히 찾아봐요.',at:3,likeCount:1,liked:false},
-          {day:'2026-11-18',slot:'pm',question:'친구에게 서운하면 어떻게 표현하나요?',body:'마음을 정리한 뒤 직접 이야기해요.',at:2,likeCount:2,liked:true},
-          {day:'2026-11-18',slot:'am',question:'쉬는 날에는 어떻게 기운을 되찾나요?',body:'혼자 산책하며 생각을 정리해요.',at:1,likeCount:0,liked:false},
+          {kind:'question',day:'2026-11-19',slot:'am',question:'계획이 갑자기 바뀌면 어떻게 하나요?',body:'가능한 선택부터 차분히 찾아봐요.',at:radarAnsweredAt,likeCount:1,liked:false},
+          {kind:'question',day:'2026-11-18',slot:'pm',question:'친구에게 서운하면 어떻게 표현하나요?',body:'마음을 정리한 뒤 직접 이야기해요.',at:radarAnsweredAt-86400000,likeCount:2,liked:true},
+          {kind:'question',day:'2026-11-18',slot:'am',question:'쉬는 날에는 어떻게 기운을 되찾나요?',body:'혼자 산책하며 생각을 정리해요.',at:radarAnsweredAt-2*86400000,likeCount:0,liked:false},
         ];
         state.people=[friend,offered];
         state.nearbyPeople=[
-          {...nearDirection,id:'recent-past',name:'지난별',body:answers[1].body,range:3,bearing:90,answers:answers.slice(1)},
-          {...nearDirection,id:'recent-all',name:'모아',body:answers[0].body,range:7,bearing:225,answers},
+          {...nearDirection,id:'recent-past',name:'지난별',body:answers[1].body,range:3,bearing:90,
+            locationBasis:'last-answer',locationAt:answers[1].at,answers:answers.slice(1)},
+          {...nearDirection,id:'recent-all',name:'모아',body:answers[0].body,range:7,bearing:225,
+            locationBasis:'last-answer',locationAt:answers[0].at,answers},
         ];
       }
       document.dispatchEvent(new Event('visibilitychange'));
@@ -1091,7 +1104,7 @@ async function checkNavigation(page){
     await capture('radar-mobile');
     await page.evaluate(()=>window.setRecentRadar(true));
     await markerByName('지난별').waitFor();
-    assert.equal(await page.locator('.scope-person').count(),2,'each nearby member has one marker across the latest three question slots');
+    assert.equal(await page.locator('.scope-person').count(),2,'each nearby member has one marker anchored to the latest recorded answer location');
     assert.equal(await markerByName('라온').count(),0,'the current-only people feed is not mixed into an explicit nearby feed');
     await markerByName('지난별').click();
     const recentAnswers=page.locator('.radar-answer-list > .radar-answer');
@@ -1123,7 +1136,7 @@ async function checkNavigation(page){
     await page.evaluate(()=>window.setRecentRadar(false));
     await markerByName('라온').waitFor();
     await page.setViewportSize({width:390,height:844});
-    console.log('PASS latest-three-question nearby markers, past-only members, dated answers, public profiles and empty-feed boundaries');
+    console.log('PASS recent answer-location markers, past-only members, dated answers, public profiles and empty-feed boundaries');
     await page.reload();await page.getByRole('heading',{name:'주변 레이더'}).waitFor();
     await sameCellPeople.first().waitFor();
     await checkCompass(page,'.radar-scope','.radar-bearings text',friendAnchor,fixedPeople);await expectHeaderClean();

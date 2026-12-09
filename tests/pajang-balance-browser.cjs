@@ -51,7 +51,7 @@ function fixture(day,question,questionIndex){
       window.balanceFixture.calls.push({name,args:JSON.parse(JSON.stringify(args??{}))});
       if(name==='pajang_member')return Promise.resolve({data:state,error:null});
       if(name==='pajang_balance_day')return Promise.resolve({data:payload(),error:null});
-      if(name==='pajang_balance_vote'){
+      if(name==='pajang_balance_vote_with_location'){
         tally.choice=args.p_skip?null:args.p_choice;tally.skipped=Boolean(args.p_skip);tally.reason=args.p_reason??'';
         return Promise.resolve({data:payload(),error:null});
       }

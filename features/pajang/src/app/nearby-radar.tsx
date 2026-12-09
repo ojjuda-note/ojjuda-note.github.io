@@ -24,6 +24,19 @@ function bearingLabel(person: LocatedPerson) {
   return person.sameCell ? "같은 위치 구역" : "방향 비공개";
 }
 
+const recentAnswerPeriod=7*24*60*60*1000;
+function hasAnswerLocation(person:NearbyPerson,now:number){
+  const anchor=person.answers?.[0];
+  return person.locationBasis==="last-answer"&&typeof person.locationAt==="number"
+    &&Number.isFinite(person.locationAt)&&person.locationAt<=now&&person.locationAt>now-recentAnswerPeriod
+    &&anchor?.at===person.locationAt&&(anchor.kind==="question"||anchor.kind==="balance")
+    &&typeof anchor.body==="string"&&Boolean(anchor.body.trim());
+}
+function answerLocationTime(at:number){
+  return new Intl.DateTimeFormat("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",
+    hour12:false,timeZone:"Asia/Seoul"}).format(new Date(at));
+}
+
 function Grid({heading}:{heading:number}){
   return <svg aria-hidden="true" className="radar-grid" viewBox="0 0 400 400">
     <circle cx="200" cy="200" r="196" fill="#FBFAF7"/>
@@ -60,10 +73,11 @@ export default function NearbyRadar({station,sample,autoLocation,onLocationChang
     window.addEventListener('pagehide',cancel);
     return()=>{alive.current=false;cancel();window.removeEventListener('pagehide',cancel);};
   },[]);
-  const candidates:NearbyPerson[]=station.nearbyPeople??station.people;
+  const candidates:NearbyPerson[]=station.nearbyPeople??(sample?station.people:[]);
+  const now=Date.now();
   const located=candidates.filter((p):p is LocatedPerson=>
     (sample||(station.locationEnabled!==false&&Boolean(station.radarOn)))&&Boolean(p.range&&
-      (p.answers?p.answers.some(answer=>Boolean(answer.body)):p.body)));
+      bands.some(b=>b.limit===p.range)&&(sample?(p.answers?.some(answer=>Boolean(answer.body))||p.body):hasAnswerLocation(p,now))));
   const grouped=bands.map(b=>located.filter(p=>p.range===b.limit));
   const pageCount=Math.max(1,...grouped.map(group=>Math.ceil(group.length/3)));
   const current=Math.min(page,pageCount-1);
@@ -72,8 +86,9 @@ export default function NearbyRadar({station,sample,autoLocation,onLocationChang
   const visible=grouped.flatMap(group=>group.slice(current*3,current*3+3));
   const person=visible.find(p=>p.id===selected)||visible[0];
   const currentQuestion=currentStationQuestion(station);
-  const answers=person?.answers??(person?.body?[{day:station.day,slot:station.slot,
+  const answers:NearbyAnswer[]=person?.answers??(sample&&person?.body?[{kind:"question",day:station.day,slot:station.slot,
     question:currentQuestion?.q.join(" ")??"",body:person.body,at:person.at??0}]:[]);
+  const locationAt=person?.locationAt;
   const markers=radarMarkers(visible,heading);
   const enabled=sample||station.locationEnabled!==false;
   const locatedNow=sample||Boolean(station.radarOn);
@@ -104,7 +119,7 @@ export default function NearbyRadar({station,sample,autoLocation,onLocationChang
   }
 
   return <section className="nearby-section" aria-labelledby="nearby-title">
-    <div className="nearby-heading"><h1 id="nearby-title">주변 레이더</h1></div>
+    <div className="nearby-heading"><h1 id="nearby-title">주변 레이더</h1><p className="sub">최근 7일</p></div>
     {!sample&&<div className="radar-location-setting"><div><strong id="location-switch-label">내 위치 공개</strong><small> · 공원과 공통</small></div>
       <button type="button" role="switch" aria-labelledby="location-switch-label" aria-checked={enabled} disabled={pending||!station.me} onClick={()=>void toggleLocation(!enabled)}><span aria-hidden="true"/></button></div>}
     {message&&<div className="radar-location-feedback"><p className="radar-feedback" role="status">{message}</p>{locating&&<button type="button" className="secondary small" onClick={()=>locationRead.current?.abort()}>위치 확인 취소</button>}</div>}
@@ -122,7 +137,7 @@ export default function NearbyRadar({station,sample,autoLocation,onLocationChang
           <span className="scope-self">{station.me&&<CharacterPortrait id={station.me.avatarId}/>}<span className="scope-self-name">나</span></span>
           {markers.map(({person:p,x,y,anchor,compact})=>{
             const gender=p.avatarId===hiddenCharacterId?undefined:profileGender(p.gender);
-            const label=p.name+(gender?", "+gender.name:"")+", "+bearingLabel(p)+", "+rangeNames[p.range];
+            const label=p.name+(gender?", "+gender.name:"")+", 마지막 답변 위치, "+bearingLabel(p)+", "+rangeNames[p.range];
             const picked=p.id===person?.id;
             return <button key={p.id} type="button" data-gender-tone={gender?.tone} className={"scope-person"+(!anchor?" scope-same-cell":"")+(compact?" scope-person-compact":"")+(picked?" picked":"")} style={{left:x+"%",top:y+"%"}}
               aria-label={label+", 답변 보기"} aria-pressed={picked} onClick={()=>setSelected(p.id)}>
@@ -138,17 +153,20 @@ export default function NearbyRadar({station,sample,autoLocation,onLocationChang
         {pageCount>1&&<div className="dial-foot" style={{justifyContent:"flex-end"}}><div className="scope-pages"><button aria-label="이전 레이더 페이지" disabled={current===0} onClick={()=>setPage(current-1)}>‹</button>{current+1}/{pageCount}<button aria-label="다음 레이더 페이지" disabled={current+1===pageCount} onClick={()=>setPage(current+1)}>›</button></div></div>}
       </div>
       <div className="radar-details" aria-live="polite">
-        {person?<><div className="radar-kicker"><I n="signal" s={16}/>{rangeNames[person.range]} · {bearingLabel(person)}</div><div className="radar-identity"><CharacterPortrait id={person.avatarId} gender={person.gender} large/><div><h2>{person.name}</h2><p>{introDetails(person)}</p></div></div>
-          <div className="radar-answer-list" aria-label="이 회원의 최근 답변">{answers.map(answer=><article className="radar-answer" key={answer.day+"/"+answer.slot}>
-            <div className="radar-answer-meta"><time dateTime={answer.day}>{answer.day.replaceAll("-", ".")} · {answer.slot==="am"?"오전":"오후"}</time>{currentQuestion&&answer.day===station.day&&answer.slot===station.slot&&<span>현재 질문</span>}</div>
+        {person?<><div className="radar-kicker"><I n="signal" s={16}/>{rangeNames[person.range]} · {bearingLabel(person)}</div>
+          <p className="sub radar-location-time">마지막 답변 위치{typeof locationAt==="number"&&Number.isFinite(locationAt)&&<> · <time dateTime={new Date(locationAt).toISOString()}>{answerLocationTime(locationAt)} 작성</time></>}</p>
+          <div className="radar-identity"><CharacterPortrait id={person.avatarId} gender={person.gender} large/><div><h2>{person.name}</h2><p>{introDetails(person)}</p></div></div>
+          <div className="radar-answer-list" aria-label="이 회원의 최근 답변">{answers.map(answer=><article className="radar-answer" key={answer.kind+"/"+answer.day+"/"+answer.slot+"/"+(answer.questionIndex??answer.question)}>
+            <div className="radar-answer-meta"><time dateTime={answer.day}>{answer.day.replaceAll("-", ".")} · {answer.slot==="am"?"오전":"오후"}</time>{answer.kind==="balance"&&<span>모두의 선택</span>}{currentQuestion&&answer.day===station.day&&answer.slot===station.slot&&(currentQuestion.kind??"question")===answer.kind&&currentQuestion.q.join(" ")===answer.question&&<span>현재 질문</span>}</div>
             {answer.question&&<h3 className="radar-answer-question">{answer.question}</h3>}<p className="radar-quote">{answer.body}</p>
+            {answer.kind==="balance"&&answer.reason&&<p className="sub radar-answer-reason">{answer.reason}</p>}
           </article>)}</div><button className="primary radar-primary" onClick={()=>onProfile(person.id,person.answers?.[0])}>공개 정보 보기<I n="arrow" s={17}/></button>
           {visible.length>1&&<div className="radar-alternates"><h3>주변 사람</h3><div>{visible.map(p=><button className={p.id===person.id?"sel":""} key={p.id} aria-pressed={p.id===person.id} onClick={()=>setSelected(p.id)}>{p.name}</button>)}</div></div>}</>:
-          <div className="radar-empty"><span className="modalicon"><I n="pin" s={23}/></span><h2>{!enabled?"위치를 숨겼어요":locatedNow?"표시할 회원이 없어요":"현재 위치를 확인해 주세요"}</h2>{enabled&&locatedNow&&<p>오늘 위치가 확인된 회원만 표시해요.</p>}
+          <div className="radar-empty"><span className="modalicon"><I n="pin" s={23}/></span><h2>{!enabled?"위치를 숨겼어요":locatedNow?"표시할 회원이 없어요":"현재 위치를 확인해 주세요"}</h2>{enabled&&locatedNow&&<p>최근 7일 안에 답변할 때 위치를 남긴 주변 회원을 표시해요.</p>}
           {enabled&&!locatedNow&&<button className="primary" disabled={pending||autoLocation?.pending} onClick={()=>void toggleLocation(true)}>{pending||autoLocation?.pending?"위치 확인 중…":"위치 다시 확인"}</button>}</div>}
 
       </div>
     </div>
-    <p className="radar-consent">{sample?"거리와 방향은 예시예요.":"위치는 약 1km 구역으로 표시해요."}</p>
+    <p className="radar-consent">{sample?"거리와 방향은 예시예요.":"최근 7일의 마지막 답변 위치를 약 1km 구역으로 표시해요."}</p>
   </section>;
 }

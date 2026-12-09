@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from "react";
 import {maskedTextLength} from "../../../../shared/content/text-length.mjs";
 import type {Slot} from "../lib/station";
 import {I} from "./icons";
+import {openAnswerSubmission} from "../../answer-location.mjs";
 
 // A past balance window is answered by choice, not by text. The three or four
 // choices are the 객관식 this window always had; the one-line heart under them
@@ -12,8 +13,9 @@ export type BalancePastTarget={day:string;slot:Slot;question:string;choices:stri
 const letter=(index:number)=>String.fromCharCode(65+index);
 const heartLimit=200;
 
-export function PastBalanceForm({target,onBusyChange,onDirtyChange,onSaved}:{
-  target:BalancePastTarget;
+export function PastBalanceForm({target,owner,locationEnabled=false,onBusyChange,onDirtyChange,onSaved}:{
+  target:BalancePastTarget;owner:string;
+  locationEnabled?:boolean;
   onBusyChange:(busy:boolean)=>void;
   onDirtyChange:(dirty:boolean)=>void;
   onSaved:(choice:number)=>boolean;
@@ -25,11 +27,12 @@ export function PastBalanceForm({target,onBusyChange,onDirtyChange,onSaved}:{
   const [ready,setReady]=useState(false);
   const [attempt,setAttempt]=useState(0);
   const locked=useRef(false),active=useRef(true);
+  const existingAnswer=useRef(false),write=useRef<AbortController|null>(null);
   const tooLong=maskedTextLength(reason)>heartLimit;
 
   useEffect(()=>{
     active.current=true;
-    return()=>{active.current=false;if(locked.current){locked.current=false;onBusyChange(false);}onDirtyChange(false);};
+    return()=>{active.current=false;write.current?.abort();if(locked.current){locked.current=false;onBusyChange(false);}onDirtyChange(false);};
   },[]);
   useEffect(()=>{
     let cancelled=false;
@@ -48,6 +51,7 @@ export function PastBalanceForm({target,onBusyChange,onDirtyChange,onSaved}:{
       if(cancelled)return;
       if(error||!window?.mine||window.day!==target.day)throw error??Error("missing_balance_window");
       const current=window.mine.choice;
+      existingAnswer.current=Number.isInteger(current)&&current>=0&&current<target.choices.length&&window.mine.skipped!==true;
       setChoice(Number.isInteger(current)&&current>=0&&current<target.choices.length?current:null);
       setReason(typeof window.mine.reason==="string"?window.mine.reason:target.reason??"");
       setReady(true);
@@ -59,20 +63,21 @@ export function PastBalanceForm({target,onBusyChange,onDirtyChange,onSaved}:{
     if(choice===null||locked.current||!ready||tooLong||!active.current) return;
     locked.current=true;setBusy(true);setError("");onBusyChange(true);
     let saved:number|null=null;
+    const controller=new AbortController();write.current=controller;
+    let submission:Awaited<ReturnType<typeof openAnswerSubmission>>|undefined;
     try{
-      const db=await window.OjjudaGetClient();
+      submission=await openAnswerSubmission({signal:controller.signal,isCurrent:()=>active.current});
+      const location=existingAnswer.current?null:await submission.capture({enabled:locationEnabled});
+      await submission.request("pajang_balance_vote_with_location",
+        {p_day:target.day,p_slot:target.slot,p_choice:choice,p_skip:false,p_reason:reason,p_location:location,p_expected_person:owner});
       if(!active.current)return;
-      const {error:failed}=await db.rpc("pajang_balance_vote",
-        {p_day:target.day,p_slot:target.slot,p_choice:choice,p_skip:false,p_reason:reason});
-      if(!active.current)return;
-      if(failed) throw Object.assign(new Error(failed.message),{code:failed.code});
       saved=choice;
     }catch(cause){
       const code=(cause as {code?:string})?.code;
       if(active.current)setError(code==="42501"?"회원 정보를 확인하지 못했어요. 창을 닫고 다시 열어 주세요.":
         code==="22023"?(cause as Error).message||"선택을 저장할 수 없어요.":"저장하지 못했어요. 다시 시도해 주세요.");
     }finally{
-      locked.current=false;
+      submission?.dispose();if(write.current===controller)write.current=null;locked.current=false;
       if(active.current){setBusy(false);onBusyChange(false);}
     }
     if(saved!==null&&active.current){onDirtyChange(false);onSaved(saved);}

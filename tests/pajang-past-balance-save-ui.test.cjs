@@ -15,7 +15,7 @@ async function setup(t,{answered=false,save}={}){
     if(name==='pajang_balance_day')return {data:{day:args.p_day,slot:args.p_slot,today:state.day,questionIndex:2,
       mine:args.p_day===past.day?(past.answered?{choice:past.myChoice,reason}:{}):{choice:0,reason},
       total:1,skipped:0,choices:[{index:0,count:1},{index:1,count:0}],same:{count:0,items:[]},other:{count:0,items:[]},remaining:2},error:null};
-    if(name==='pajang_balance_vote'){
+    if(name==='pajang_balance_vote_with_location'){
       if(save)return save(args,state);
       past.answered=true;past.myChoice=args.p_choice;
       return {data:{day:args.p_day,slot:args.p_slot,mine:{choice:args.p_choice,reason:args.p_reason}},error:null};
@@ -24,7 +24,7 @@ async function setup(t,{answered=false,save}={}){
   const db=await f.w.OjjudaGetClient(),rpc=db.rpc.bind(db);
   db.rpc=(...args)=>{const call=rpc(...args);call.setHeader=()=>call;call.abortSignal=()=>call;return call;};
   return {...f,past,reason,
-    votes:()=>f.calls.filter(row=>row.name==='pajang_balance_vote'),
+    votes:()=>f.calls.filter(row=>row.name==='pajang_balance_vote_with_location'),
     async openPast(){
       [...f.w.document.querySelectorAll('.today-actions button')].find(node=>node.textContent.includes('지난 질문')).click();
       await wait(()=>f.w.document.querySelector('.past-question-list button'));

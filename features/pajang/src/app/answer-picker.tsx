@@ -23,7 +23,7 @@ type Props = {
   groups: AnswerGroup[];
   day: string;
   slot: "am" | "pm";
-  onChoose: (day: string, slot: "am" | "pm") => void;
+  onChoose: (day: string, slot: "am" | "pm", option: AnswerOption) => void;
   onMore: () => void;
   hasMore: boolean;
   busy: boolean;
@@ -45,7 +45,7 @@ export function AnswerPicker({groups, day, slot, onChoose, onMore, hasMore, busy
           const now = option.day === day && option.slot === slot;
           return <button key={option.key} type="button" className={"answer-option" + (now ? " now" : "")}
             data-day={option.day} data-slot={option.slot}
-            aria-current={now ? "true" : undefined} onClick={() => onChoose(option.day, option.slot)}>
+            aria-current={now ? "true" : undefined} onClick={() => onChoose(option.day, option.slot, option)}>
             <span className="answer-option-slot">{option.slot === "am" ? "오전" : "오후"}</span>
             <span className="answer-option-text">
               <strong>{option.title || (option.kind === "balance" ? "선택 질문 보기" : "질문 답변 보기")}</strong>

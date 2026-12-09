@@ -70,7 +70,7 @@ async function fixture(t,{mode='likes',rpc,question={},shortTimeout=false}={}){
               }
               if(name==='pajang_past_questions')return {data:{items:[clone(w.question)],nextCursor:null}};
               if(name==='pajang_my_answers')return {data:[]};
-              if(name==='pajang_answer_past_question')return {data:{day:args.p_day,slot:args.p_slot,question:args.p_question,body:args.p_body,saved:true,alreadyAnswered:false}};
+              if(name==='pajang_answer_past_question_with_location')return {data:{day:args.p_day,slot:args.p_slot,question:args.p_question,body:args.p_body,saved:true,alreadyAnswered:false}};
               throw Error('Unexpected RPC '+name);
             });
             if(!signal)return response;
@@ -189,7 +189,7 @@ test('past question list can retry and never offers a hidden answer for a second
 
 test('past answer submits the original question once, with member identity and 220-character validation',async t=>{
   let finish;
-  const f=await fixture(t,{mode:'form',rpc:(name,args)=>name==='pajang_answer_past_question'?new Promise(resolve=>{
+  const f=await fixture(t,{mode:'form',rpc:(name,args)=>name==='pajang_answer_past_question_with_location'?new Promise(resolve=>{
     finish=()=>resolve({data:{day:args.p_day,slot:args.p_slot,saved:true,alreadyAnswered:false}});
   }):undefined});
   assert.equal(f.submitButton().disabled,true);
@@ -197,7 +197,7 @@ test('past answer submits the original question once, with member identity and 2
   await f.input('가'.repeat(221));assert.equal(f.submitButton().disabled,true);f.submit();await turn();assert.equal(f.state.calls.length,0);
   await f.input('  혼자 쉬거나 미뤄 둔 일을 해요.  ');f.submit();f.submit();await wait(()=>f.state.calls.length===1);
   assert.equal(f.textarea().disabled,true);assert.equal(f.submitButton().disabled,true);
-  assert.deepEqual(f.state.calls[0].args,{p_day:'2026-11-17',p_slot:'pm',p_question:f.w.question.question,p_body:'혼자 쉬거나 미뤄 둔 일을 해요.',p_expected_person:'person-owner'});
+  assert.deepEqual(f.state.calls[0].args,{p_day:'2026-11-17',p_slot:'pm',p_question:f.w.question.question,p_body:'혼자 쉬거나 미뤄 둔 일을 해요.',p_expected_person:'person-owner',p_location:null});
   assert.equal(f.state.calls[0].headers.Authorization,'Bearer owner-token');finish();await wait(()=>f.state.saved===1);
   assert.deepEqual(f.state.busy,[true,false]);assert.equal(f.state.dirty.at(-1),false);
 });
@@ -251,18 +251,18 @@ test('a saved archive or another prompt in the same round cannot redirect a new 
       rpc:name=>name==='pajang_my_answers'?{data:[old]}:undefined});
     assert.deepEqual(f.state.existing,[]);
     await f.input('새 질문에 쓰는 답변');f.submit();await wait(()=>f.state.saved===1);
-    const write=f.state.calls.find(call=>call.name==='pajang_answer_past_question');
+    const write=f.state.calls.find(call=>call.name==='pajang_answer_past_question_with_location');
     assert.equal(write.args.p_question,prompt);
   });
 });
 
 test('past save conflict keeps the draft and links to My Answers; a timeout remains retryable',async t=>{
-  const conflict=await fixture(t,{mode:'form',rpc:name=>name==='pajang_answer_past_question'?{error:{code:'PT409'}}:undefined});
+  const conflict=await fixture(t,{mode:'form',rpc:name=>name==='pajang_answer_past_question_with_location'?{error:{code:'PT409'}}:undefined});
   await conflict.input('계속 보관할 초안');conflict.submit();await wait(()=>conflict.alert());
   assert.equal(conflict.textarea().value,'계속 보관할 초안');assert.equal(conflict.submitButton().disabled,true);
   [...conflict.form().querySelectorAll('button')].find(button=>button.textContent==='내 답변 보기').click();assert.equal(conflict.state.myAnswers,1);
   let attempts=0;
-  const timeout=await fixture(t,{mode:'form',shortTimeout:true,rpc:name=>name==='pajang_answer_past_question'&&++attempts===1?new Promise(()=>{}):undefined});
+  const timeout=await fixture(t,{mode:'form',shortTimeout:true,rpc:name=>name==='pajang_answer_past_question_with_location'&&++attempts===1?new Promise(()=>{}):undefined});
   await timeout.input('❤️❤️'.repeat(220));assert.equal(timeout.submitButton().disabled,false);timeout.submit();await wait(()=>timeout.alert());
   assert.equal(timeout.textarea().value,'❤️❤️'.repeat(220));assert.equal(timeout.submitButton().disabled,false);
   timeout.submit();await wait(()=>timeout.state.saved===1);assert.equal(timeout.state.calls.length,2);
@@ -270,7 +270,7 @@ test('past save conflict keeps the draft and links to My Answers; a timeout rema
 
 test('switching accounts during a past save clears the draft and cannot report success',async t=>{
   let finish;
-  const f=await fixture(t,{mode:'form',rpc:(name,args)=>name==='pajang_answer_past_question'?new Promise(resolve=>{
+  const f=await fixture(t,{mode:'form',rpc:(name,args)=>name==='pajang_answer_past_question_with_location'?new Promise(resolve=>{
     finish=()=>resolve({data:{day:args.p_day,slot:args.p_slot,saved:true}});
   }):undefined});
   await f.input('옮겨지면 안 되는 초안');f.submit();await wait(()=>f.state.calls.length===1);
