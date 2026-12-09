@@ -3,6 +3,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const photoManifest = require('../../features/pajang/src/lib/character-photo-manifest.json');
 
 const detailRoot = '/features/pajang/assets/detail-20261129/';
 const detailUrl = (id, form) => detailRoot + id + '-' + form + '.webp';
@@ -52,7 +53,8 @@ async function measureDetail(figure) {
 
 async function checkDetail(figure, id, form) {
   const photo = form === 'full' && (await figure.getAttribute('class')).includes('pj-character-photo');
-  const src = photo ? '/features/pajang/assets/character-photos-20261209/' + id + '.webp' : detailUrl(id, form);
+  const revision = photoManifest.revisions?.[id] ?? photoManifest.revision;
+  const src = photo ? '/features/pajang/assets/character-photos-' + revision + '/' + id + '.webp' : detailUrl(id, form);
   const shape = await measureDetail(figure);
   assert.equal(shape.src, src);
   assert.deepEqual([shape.width, shape.height], photo ? [1024, 1536] : [1248, 1968]);
