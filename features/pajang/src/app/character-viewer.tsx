@@ -4,10 +4,10 @@ import {I} from "./icons";
 type Form="mini"|"full";
 type Props={
   name:string; form:Form; onForm:(form:Form)=>void; onClose:()=>void; children:ReactNode;
-  previous?:()=>void; next?:()=>void; onSelect?:()=>void; actionLabel?:string;
+  previous?:()=>void; next?:()=>void; onSelect?:()=>void; actionLabel?:string;photo?:boolean;
 };
 
-export function CharacterViewer({name,form,onForm,onClose,children,previous,next,onSelect,actionLabel}:Props){
+export function CharacterViewer({name,form,onForm,onClose,children,previous,next,onSelect,actionLabel,photo=false}:Props){
   const dialog=useRef<HTMLDialogElement>(null),viewport=useRef<HTMLDivElement>(null);
   const drag=useRef<{id:number;x:number;y:number;left:number;top:number}|null>(null);
   const [zoom,setZoom]=useState(false);
@@ -44,7 +44,7 @@ export function CharacterViewer({name,form,onForm,onClose,children,previous,next
     const dx=e.clientX-p.x,dy=e.clientY-p.y;
     if(Math.abs(dx)>=40&&Math.abs(dx)>Math.abs(dy)*1.4)(dx<0?next:previous)?.();
   }
-  return <dialog ref={dialog} className="pj-character-viewer" aria-label="캐릭터 미리보기"
+  return <dialog ref={dialog} className={"pj-character-viewer"+(photo?" pj-character-photo-viewer":"")} data-form={form} aria-label="캐릭터 미리보기"
     onCancel={e=>{e.preventDefault();e.stopPropagation();onClose();}}
     onKeyDown={e=>{
       if(e.key==="Escape"){e.preventDefault();e.stopPropagation();onClose();}
@@ -52,12 +52,12 @@ export function CharacterViewer({name,form,onForm,onClose,children,previous,next
         e.preventDefault();e.stopPropagation();(e.key==="ArrowLeft"?previous:next)?.();
       }
     }}>
-    <header><strong aria-live="polite">{name}</strong>
+    <header><strong aria-live="polite">{name}</strong>{photo&&<span className="pj-avatar-ai-badge">AI 사진</span>}
       <button type="button" className="pj-viewer-icon" aria-label={onSelect?"목록으로":"닫기"} onClick={onClose}><I n="close" s={22}/></button></header>
     <div className="pj-viewer-stage">
       <div className="pj-viewer-scroll" ref={viewport} data-zoom={zoom} onPointerDown={start} onPointerMove={move}
         onPointerUp={finish} onPointerCancel={()=>{drag.current=null;}}>
-        <div className="pj-viewer-canvas">{children}</div>
+        <div className="pj-viewer-canvas" data-form={form}>{children}</div>
       </div>
       {(onSelect||previous||next)&&<><button type="button" className="pj-viewer-icon pj-viewer-prev" aria-label="이전 캐릭터" disabled={!previous} onClick={previous}><I n="back"/></button>
         <button type="button" className="pj-viewer-icon pj-viewer-next" aria-label="다음 캐릭터" disabled={!next} onClick={next}><I n="right"/></button></>}

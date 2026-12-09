@@ -1,6 +1,7 @@
 import {useState} from "react";
 import {createRoot} from "react-dom/client";
-import {characterName, Figure, highDensityScreen, hiddenCharacterId, roster, searchById, type ProfileAvatar} from "./profile-character";
+import {characterName, CharacterPortrait, Figure, highDensityScreen, hiddenCharacterId, roster, searchById, type ProfileAvatar} from "./profile-character";
+import {characterPhoto} from "../lib/character-photos";
 import {characterSearchTerms, matchesCharacter} from "./profile-character-search.mjs";
 import {CharacterViewer} from "./character-viewer";
 
@@ -52,17 +53,24 @@ function Gallery(){
     <div className="pj-admin-grid">{results.slice(page*pageSize,(page+1)*pageSize).map((entry,offset)=>
       <article key={entry.id} data-character-id={entry.id} data-collection={entry.collection}>
         <h3>{entry.name}</h3><p className="pj-admin-meta">{collectionLabels[entry.collection]} · #{entry.id}</p>
-        <div className="pj-admin-pair">{(["mini","full"] as const).map(form=>
-          <button type="button" key={form} aria-haspopup="dialog"
-            aria-label={collectionLabels[entry.collection]+" "+entry.name+" "+forms[form]}
-            onClick={()=>setPreview({index:page*pageSize+offset,form})}>
-            <span className="pj-admin-frame"><Figure id={entry.id} form={form} high={highDensityScreen()}/></span>
-            <span>{forms[form]}</span>
-          </button>)}</div>
+        <div className="pj-admin-pair pj-avatar-pair pj-avatar-photo-card">
+          <button type="button" className="pj-avatar-photo-open" aria-haspopup="dialog"
+            aria-label={collectionLabels[entry.collection]+" "+entry.name+" "+forms.full}
+            onClick={()=>setPreview({index:page*pageSize+offset,form:"full"})}>
+            <Figure id={entry.id} form="full" high={highDensityScreen()}/>
+            {characterPhoto(entry.id)&&<span className="pj-avatar-ai-badge">AI 사진</span>}
+          </button>
+          <button type="button" className="pj-avatar-mini-inset" aria-haspopup="dialog"
+            aria-label={collectionLabels[entry.collection]+" "+entry.name+" "+forms.mini}
+            onClick={()=>setPreview({index:page*pageSize+offset,form:"mini"})}>
+            <CharacterPortrait id={entry.id} large/>
+          </button>
+        </div>
       </article>)}</div>
     {!results.length&&<p className="pj-admin-empty">검색 결과가 없어요.</p>}
     {preview&&current&&<CharacterViewer name={collectionLabels[current.collection]+" · "+current.name}
-      form={preview.form} onForm={form=>setPreview({...preview,form})} onClose={()=>setPreview(null)}
+      form={preview.form} photo={preview.form==="full"&&Boolean(characterPhoto(current.id))}
+      onForm={form=>setPreview({...preview,form})} onClose={()=>setPreview(null)}
       previous={results.length>1?()=>browse(-1):undefined} next={results.length>1?()=>browse(1):undefined}>
       <Figure id={current.id} form={preview.form} trim detail/>
     </CharacterViewer>}
@@ -73,7 +81,7 @@ export function mountCharacterGallery(container:HTMLElement){
   const host=document.createElement("div");
   const shadow=host.attachShadow({mode:"open"});
   // The member stylesheet supplies the real sprite and zoom geometry inside this panel only.
-  for(const href of ["/features/pajang/letterroom.css?v=20261201-cleanup1","/admin/pajang-characters.css?v=20261129-pajang-characters1"]){
+  for(const href of ["/features/pajang/letterroom.css?v=20261209-charphoto1","/admin/pajang-characters.css?v=20261209-charphoto1"]){
     const link=document.createElement("link");
     link.rel="stylesheet";link.href=href;shadow.append(link);
   }
