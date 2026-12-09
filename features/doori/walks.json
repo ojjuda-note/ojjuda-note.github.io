@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "status": "partial",
   "sourceCheckedAt": "2026-12-04",
-  "updatedAt": "2026-12-04",
+  "updatedAt": "2026-12-09",
   "coverageRegions": [
     "서울",
     "부산",
@@ -538,9 +538,9 @@
       "summary": "동백섬 둘레의 바닷길과 전망데크를 따라 걷는 산책로예요. 해송과 부산 바다를 함께 볼 수 있어요.",
       "suggestedStayMinutes": 45,
       "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
-      "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=284",
+      "sourceUrl": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=284",
       "sourceName": "부산광역시 Visit Busan",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceCheckedAt": "2026-12-09",
       "coordinateSource": {
         "url": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=284",
         "method": "official-page-map-coordinate",
@@ -578,14 +578,15 @@
       "parkingNote": "공식 안내에 동백공원 공영주차장이 있어요. 빈자리와 요금은 현장에서 확인해 주세요.",
       "scheduleNote": "야외 산책로는 상시 개방·연중무휴로 안내돼요. 기상과 현장 통제를 확인해 주세요.",
       "accessNote": "동백역 1번 출구에서 도보 약20분, 139·307·1003번 동백섬입구 정류장에서 접근해요. 전체 해안산책로 약950m에 전망데크·출렁다리가 포함돼요. 누리마루 APEC하우스 내부 관람은 별도 운영시간이 적용돼요.",
-      "parkingSourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=284",
-      "parkingSourceCheckedAt": "2026-12-03",
+      "parkingSourceUrl": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=284",
+      "parkingSourceCheckedAt": "2026-12-09",
       "pathDistanceKm": 0.95,
-      "pathDistanceSourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=284",
+      "pathDistanceSourceUrl": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=284",
       "pathDistanceNote": "공식 안내의 산책로 전체 길이예요. 실제로 걷는 구간은 달라질 수 있어요.",
       "priceNote": "해안산책로 이용은 무료로 안내돼요. 주차는 별도예요.",
       "verificationSources": [
-        "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=284"
+        "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=284",
+        "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=284"
       ],
       "photos": [
         {
