@@ -39,10 +39,18 @@ final class AutoToneCurve {
     }
 
     AutoToneCurve(int[] pixels, boolean correctExposure, PortraitTone portrait) {
+        this(pixels, correctExposure, portrait, false);
+    }
+
+    AutoToneCurve(int[] pixels, boolean correctExposure, PortraitTone portrait, boolean recoverScenery) {
         int[] histogram = new int[256], chroma = new int[256];
+        int outdoorColors = 0;
         for (int pixel : pixels) {
-            histogram[luma(pixel)]++;
+            int light = luma(pixel);
+            histogram[light]++;
             int r = (pixel >> 16) & 255, g = (pixel >> 8) & 255, b = pixel & 255;
+            if (recoverScenery && ((light > 60 && light < 220 && b-r >= 18 && b-g >= 6 && g >= r-3)
+                    || (light > 25 && light < 190 && g-r >= 6 && g-b >= 10))) outdoorColors++;
             chroma[Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b))]++;
         }
         int low = percentile(histogram, pixels.length, .10f);
@@ -83,6 +91,23 @@ final class AutoToneCurve {
         // scene, or a photograph with an already vivid palette has little to gain.
         float vibrance = 114 * colorLight * smooth(15, 36, color90) * (1 - smooth(81, 132, percentile(chroma, pixels.length, .75f)))
                 * smooth(26, 68, high - low) * (1 - smooth(175, 212, mid));
+        float interiorFill = 0, outdoorRecovery = 0;
+        if (recoverScenery && portrait == null && pixels.length > 0) {
+            int outdoorPercent = Math.round(100f * outdoorColors / pixels.length);
+            outdoorRecovery = smooth(5, 15, outdoorPercent) * smooth(27, 48, mid)
+                    * smooth(37, 75, high-low) * (1 - smooth(75, 124, mid));
+            // An overcast street can have a broad bright sky above very dark buildings.
+            // Small night lights and uniformly dark walls should not trigger daylight recovery.
+            int upperMid = percentile(histogram, pixels.length, .75f);
+            float window = smooth(10, 32, mid) * smooth(34, 66, upperMid) * smooth(138, 193, high);
+            // Muted bedding and interior surfaces can be underexposed even with no white pixels.
+            float softLight = smooth(65, 95, mid) * smooth(25, 62, high-low)
+                    * smooth(98, 129, high) * (1 - smooth(28, 53, color90));
+            float interior = Math.max(window, softLight) * smooth(3, 11, color90)
+                    * (1 - smooth(112, 156, mid)) * (1 - smooth(42, 75, color90));
+            daylightFill *= 1 - .90f * smooth(123, 161, mid) * smooth(178, 221, high);
+            interiorFill = 52 * interior;
+        }
         if(portrait!=null){
             // Keep shaded fabric distinct from lit skin and avoid making incidental colours dominant.
             daylightFill*=portrait.daylightFill;
@@ -97,9 +122,16 @@ final class AutoToneCurve {
             // Keep the shadow toe anchored and carry midtone separation further into lit skin.
             float midtone = smooth(16, 95, y) * (1 - smooth(165, 250, y));
             float exposure = Math.max(11 * shadows * darkWindow, Math.max(subjectLift, daylightFill) * midtone);
+            float shade = smooth(2, 63, y) * (1 - smooth(145, 252, y));
+            float outdoorShade = smooth(2, 52, y) * (1 - smooth(90, 219, y));
+            exposure = Math.max(exposure, Math.max(interiorFill * shade, 64 * outdoorRecovery * outdoorShade));
             delta[y] = Math.round(exposure + haze * contrast - shoulder * white);
             float mutedBand = smooth(10, 34, y) * (1 - smooth(74, 122, y));
-            chromaMix[y] = Math.round(mix * smooth(98, 185, y) - vibrance * mutedBand);
+            // In shaded daylight the sky and foliage can have more colour than muted
+            // indoor surfaces. Ease out before vivid flowers or signs reach the gamut edge.
+            float outdoorBand = smooth(6, 27, y) * (1 - smooth(102, 161, y));
+            float boost = Math.max(vibrance * mutedBand, 126 * outdoorRecovery * outdoorBand);
+            chromaMix[y] = Math.round(mix * smooth(98, 185, y) - boost);
             hasMix |= chromaMix[y] != 0;
         }
         hasChromaMix = hasMix;

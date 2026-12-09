@@ -35,7 +35,7 @@ final class StudioAuto {
             faces=detector.detect(photo);
         }catch(Exception|LinkageError unavailable){faces=Collections.emptyList();}
         PortraitTone portrait=faces.isEmpty()?null:PortraitTone.measure(samples,64,64);
-        AutoToneCurve curve=new AutoToneCurve(samples,true,portrait);
+        AutoToneCurve curve=new AutoToneCurve(samples,true,portrait,faces.isEmpty());
         if(!curve.changes && faces.isEmpty())throw new NoChange("지금 밝기와 색감이 자연스러워요. 원본을 유지했어요");
         Bitmap result=inPlace?photo:photo.copy(Bitmap.Config.ARGB_8888,true);
         int[] row=new int[photo.getWidth()];
