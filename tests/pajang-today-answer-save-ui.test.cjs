@@ -1,6 +1,9 @@
 const assert=require('node:assert/strict');
 const test=require('node:test');
 const {fixture,wait,clone}=require('./pajang-today-fixture.cjs');
+const socialQuestions=require('../features/pajang/content/personality-social.json');
+const lateCall=socialQuestions.find(question=>question.id===20184);
+const lateCallQuestion={id:lateCall.id,kind:'question',q:[lateCall.prompt],answers:lateCall.samples};
 
 const input=(w,value)=>{
   const field=w.document.querySelector('#today-answer-body');
@@ -10,11 +13,31 @@ const input=(w,value)=>{
 };
 const button=f=>f.w.document.querySelector('.today-page .balance-actions .primary');
 const writes=f=>f.calls.filter(row=>row.name==='pajang_member'&&['answer','edit-answer'].includes(row.args.p_action));
-const saved=f=>f.w.document.querySelector('.today-page .balance-myreason')?.textContent??'';
+const field=f=>f.w.document.querySelector('#today-answer-body');
+const sampleInputs=f=>[...f.w.document.querySelectorAll('input[name="today-sample"]')].filter(node=>node.value!=='custom');
+const selectedValue=f=>field(f)?.value??f.w.document.querySelector('input[name="today-sample"]:checked')?.value;
+const acknowledged=(f,body)=>f.state.me.body===body&&selectedValue(f)===body&&button(f).disabled&&
+  f.w.document.querySelector('.pj-answer-status')?.textContent.includes('저장됨');
+async function submit(f){await wait(()=>!button(f).disabled);button(f).click();}
+async function chooseSample(f,index){
+  const sample=sampleInputs(f)[index];assert.ok(sample,'sample '+index+' is available');sample.click();
+  await wait(()=>sample.checked&&!field(f));return sample;
+}
+async function writeOwn(f){
+  const custom=f.w.document.querySelector('input[name="today-sample"][value="custom"]');
+  assert.ok(custom,'a direct-write alternative is available');custom.click();
+  await wait(()=>custom.checked&&field(f));return field(f);
+}
+async function refresh(f){
+  const reads=()=>f.calls.filter(row=>row.name==='pajang_member'&&row.args.p_action==='state').length;
+  const before=reads();f.w.document.dispatchEvent(new f.w.Event('visibilitychange'));
+  await wait(()=>reads()>before);
+  await new Promise(resolve=>f.w.requestAnimationFrame(()=>f.w.requestAnimationFrame(resolve)));
+}
 
 async function setup(t,options={}){
   let mutations=0,loseEdit=Boolean(options.loseEdit);
-  const f=await fixture(t,{question:{id:241,kind:'question',q:['오늘 무엇이 기억에 남았나요?'],answers:[]},
+  const f=await fixture(t,{question:options.question??{id:241,kind:'question',q:['오늘 무엇이 기억에 남았나요?'],answers:[]},
     rpc(name,args,state){
       if(name!=='pajang_member')return undefined;
       const data=args.p_data??{},body=(data.body??'').replaceAll('금칙','❤️❤️');
@@ -29,33 +52,37 @@ async function setup(t,options={}){
       }
       return {data:clone(state),error:null};
     }});
-  await wait(()=>f.w.document.querySelector('#today-answer-body'));
+  await wait(()=>button(f));
+  if(options.saved!==undefined){f.state.me.body=options.saved;await refresh(f);}
   return {...f,mutations:()=>mutations};
 }
 async function create(f,body){
-  input(f.w,body);await wait(()=>!button(f).disabled);button(f).click();
-  await wait(()=>saved(f).includes(body)&&!button(f).disabled);
+  input(f.w,body);await submit(f);
+  await wait(()=>acknowledged(f,body));
 }
 
 test('the inline today editor creates once, then really edits the stored answer using its original body',async t=>{
   const f=await setup(t);await create(f,'처음 남긴 답변');
-  input(f.w,'고쳐 쓴 답변');button(f).click();
-  await wait(()=>writes(f).length===2&&!button(f).disabled);
+  input(f.w,'고쳐 쓴 답변');await submit(f);
+  await wait(()=>writes(f).length===2&&acknowledged(f,'고쳐 쓴 답변')).catch(error=>{
+    throw new Error('edited answer state: '+JSON.stringify({stored:f.state.me.body,displayed:selectedValue(f),
+      disabled:button(f).disabled,status:f.w.document.querySelector('.pj-answer-status')?.textContent,
+      writes:writes(f).map(row=>row.args)}),{cause:error});
+  });
   const request=writes(f)[1].args;
   assert.equal(request.p_action,'edit-answer');
   assert.equal(request.p_data.previousBody,'처음 남긴 답변');
   assert.equal(request.p_data.questionId,241);assert.equal(request.p_data.day,f.state.day);assert.equal(request.p_data.slot,f.state.slot);
-  assert.equal(f.state.me.body,'고쳐 쓴 답변');assert.match(saved(f),/고쳐 쓴 답변/);
+  assert.equal(f.state.me.body,'고쳐 쓴 답변');assert.equal(selectedValue(f),'고쳐 쓴 답변');
 });
 
 test('a background refresh cannot silently rebase and overwrite a draft made against an older answer',async t=>{
   const f=await setup(t);await create(f,'수정 전 기준 답변');
   input(f.w,'이 화면에서 쓰는 수정 초안');
   f.state.me.body='다른 기기에서 먼저 수정';
-  f.w.document.dispatchEvent(new f.w.Event('visibilitychange'));
-  await wait(()=>saved(f).includes('다른 기기에서 먼저 수정'));
+  await refresh(f);
   assert.equal(f.w.document.querySelector('#today-answer-body').value,'이 화면에서 쓰는 수정 초안');
-  button(f).click();await wait(()=>writes(f).length===2&&!button(f).disabled);
+  await submit(f);await wait(()=>writes(f).length===2&&!button(f).disabled);
   assert.equal(writes(f)[1].args.p_data.previousBody,'수정 전 기준 답변');
   assert.equal(f.state.me.body,'다른 기기에서 먼저 수정');
   assert.equal(f.w.document.querySelector('#today-answer-body').value,'이 화면에서 쓰는 수정 초안');
@@ -64,15 +91,15 @@ test('a background refresh cannot silently rebase and overwrite a draft made aga
 
 test('a lost edit response retains its CAS baseline and retry adopts the server-masked body without a second write',async t=>{
   const f=await setup(t,{loseEdit:true});await create(f,'원래 답변');
-  input(f.w,'금칙 대신 이 문장');button(f).click();
+  input(f.w,'금칙 대신 이 문장');await submit(f);
   await wait(()=>f.w.document.querySelector('.today-page [role="alert"]')&&!button(f).disabled);
   assert.equal(f.w.document.querySelector('#today-answer-body').value,'금칙 대신 이 문장');
-  button(f).click();await wait(()=>writes(f).length===3&&!button(f).disabled);
+  await submit(f);await wait(()=>writes(f).length===3&&acknowledged(f,'❤️❤️ 대신 이 문장'));
   assert.deepEqual(writes(f).slice(1).map(row=>[row.args.p_action,row.args.p_data.previousBody]),
     [['edit-answer','원래 답변'],['edit-answer','원래 답변']]);
   assert.equal(f.mutations(),2,'one creation and one edit, despite the lost response');
   await wait(()=>f.w.document.querySelector('#today-answer-body').value==='❤️❤️ 대신 이 문장');
-  assert.match(saved(f),/❤️❤️ 대신 이 문장/);
+  assert.equal(selectedValue(f),'❤️❤️ 대신 이 문장');
 });
 
 test('the inline editor accepts 220 Unicode characters and preserves an over-limit composition without truncation',async t=>{
@@ -84,7 +111,92 @@ test('the inline editor accepts 220 Unicode characters and preserves an over-lim
   input(f.w,value+'가');await wait(()=>button(f).disabled);
   assert.equal(field.value,value+'가');assert.equal(writes(f).length,0);
   field.dispatchEvent(new f.w.CompositionEvent('compositionend',{bubbles:true,data:'가'}));
-  input(f.w,value);await wait(()=>!button(f).disabled);button(f).click();
-  await wait(()=>writes(f).length===1&&!button(f).disabled);
+  input(f.w,value);await submit(f);
+  await wait(()=>writes(f).length===1&&acknowledged(f,value));
   assert.equal(f.state.me.body,value);
+});
+
+test('the reported late-night-call question shows one relevant scene and saves an exact sample without a duplicate textarea',async t=>{
+  const f=await setup(t,{question:lateCallQuestion});
+  const hero=f.w.document.querySelector('.balance-hero');
+  assert.equal(hero.querySelector('h1').textContent,'급한 일이 아닌데 늦은 밤 전화가 오면 어떻게 하나요?');
+  assert.equal(hero.querySelectorAll('.pajang-option img').length,0,'answer rows never infer unrelated pictures from individual words');
+  assert.deepEqual([...hero.querySelectorAll('img')].map(image=>new URL(image.src).pathname),
+    ['/features/pajang/assets/visuals/night-call.webp'],'the whole question has one reviewed scene');
+  assert.deepEqual(sampleInputs(f).map(sample=>sample.value),lateCall.samples,'all published sample wording remains intact');
+  assert.equal(field(f),null);
+  await chooseSample(f,1);
+  assert.equal(field(f),null,'selecting a sample does not copy it into another input');
+  await submit(f);await wait(()=>acknowledged(f,lateCall.samples[1]));
+  assert.equal(writes(f).length,1);
+  assert.equal(writes(f)[0].args.p_action,'answer');
+  assert.equal(writes(f)[0].args.p_data.body,lateCall.samples[1]);
+  assert.equal(f.w.document.querySelector('.balance-myreason'),null,'saved sample text is not repeated below the choices');
+});
+
+test('an unreviewed question stays textual instead of receiving an unrelated fallback image',async t=>{
+  const f=await setup(t,{question:{id:99001,kind:'question',q:['답을 정하기 전에 어떤 기준을 생각하나요?'],
+    answers:['상황을 살펴보고 결정해요.','제 기준을 먼저 생각해요.']}});
+  assert.equal(f.w.document.querySelectorAll('.balance-hero img').length,0);
+  assert.equal(sampleInputs(f).length,2);
+  assert.equal(field(f),null);
+});
+
+test('a clean saved sample follows a newer server answer without creating a custom draft',async t=>{
+  const f=await setup(t,{question:lateCallQuestion});
+  await chooseSample(f,0);await submit(f);await wait(()=>acknowledged(f,lateCall.samples[0]));
+  f.state.me.body=lateCall.samples[2];await refresh(f);
+  await wait(()=>acknowledged(f,lateCall.samples[2]));
+  assert.equal(field(f),null);assert.equal(writes(f).length,1,'a refresh does not create another save');
+});
+
+test('a custom draft and its original overwrite token survive sample switches and a background refresh',async t=>{
+  const f=await setup(t,{question:lateCallQuestion,saved:'저장해 둔 내 방식'});
+  await wait(()=>acknowledged(f,'저장해 둔 내 방식'));
+  input(f.w,'직접 쓰던 문장을 끝까지 이어 가요.');
+  await wait(()=>!button(f).disabled);
+  await chooseSample(f,0);
+  assert.equal(writes(f).length,0,'switching modes is not a save');
+  f.state.me.body='다른 기기에서 먼저 바꾼 답변';
+  await refresh(f);
+  assert.equal(sampleInputs(f)[0].checked,true,'a refresh leaves the selected sample intact');
+  await writeOwn(f);
+  assert.equal(field(f).value,'직접 쓰던 문장을 끝까지 이어 가요.');
+  await chooseSample(f,2);await writeOwn(f);
+  assert.equal(field(f).value,'직접 쓰던 문장을 끝까지 이어 가요.','repeated toggles retain the independent custom draft');
+  await submit(f);await wait(()=>f.w.document.querySelector('.today-page [role="alert"]')&&!button(f).disabled);
+  assert.equal(writes(f)[0].args.p_action,'edit-answer');
+  assert.equal(writes(f)[0].args.p_data.previousBody,'저장해 둔 내 방식');
+  assert.equal(f.state.me.body,'다른 기기에서 먼저 바꾼 답변');
+  assert.equal(field(f).value,'직접 쓰던 문장을 끝까지 이어 가요.');
+});
+
+test('a saved sample can be changed to another full sample and then to an independent custom answer',async t=>{
+  const f=await setup(t,{question:lateCallQuestion,saved:lateCall.samples[0]});
+  await wait(()=>acknowledged(f,lateCall.samples[0]));
+  assert.equal(field(f),null);
+  await chooseSample(f,2);await submit(f);
+  await wait(()=>acknowledged(f,lateCall.samples[2]));
+  assert.equal(writes(f)[0].args.p_data.previousBody,lateCall.samples[0]);
+  assert.equal(writes(f)[0].args.p_data.body,lateCall.samples[2]);
+  await writeOwn(f);
+  assert.equal(field(f).value,'','a sample is not automatically copied into the custom input');
+  input(f.w,'급한 연락인지 먼저 문자로 확인해요.');await submit(f);
+  await wait(()=>acknowledged(f,'급한 연락인지 먼저 문자로 확인해요.'));
+  assert.equal(writes(f)[1].args.p_action,'edit-answer');
+  assert.equal(writes(f)[1].args.p_data.previousBody,lateCall.samples[2]);
+  assert.equal(writes(f)[1].args.p_data.body,'급한 연락인지 먼저 문자로 확인해요.');
+});
+
+test('a selected sample cannot overwrite a newer remote answer after a background refresh',async t=>{
+  const f=await setup(t,{question:lateCallQuestion,saved:lateCall.samples[0]});
+  await wait(()=>acknowledged(f,lateCall.samples[0]));
+  await chooseSample(f,1);
+  f.state.me.body='먼저 저장된 다른 답변';await refresh(f);
+  assert.equal(sampleInputs(f)[1].checked,true);assert.equal(field(f),null);
+  await submit(f);await wait(()=>f.w.document.querySelector('.today-page [role="alert"]')&&!button(f).disabled);
+  assert.equal(writes(f)[0].args.p_data.previousBody,lateCall.samples[0]);
+  assert.equal(writes(f)[0].args.p_data.body,lateCall.samples[1]);
+  assert.equal(f.state.me.body,'먼저 저장된 다른 답변');
+  assert.equal(sampleInputs(f)[1].checked,true);
 });

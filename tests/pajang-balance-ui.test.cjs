@@ -141,6 +141,8 @@ test('the hero asks today\'s value balance and keeps the signal budget on its da
   assert.equal(f.w.document.querySelectorAll('#answers .signal-budget').length,0,'the feed no longer holds the budget');
   assert.deepEqual(f.choices().map(button=>button.textContent.replace(/^[A-D]/,'')),
     f.question.choices);
+  assert.equal(f.w.document.querySelectorAll('.balance-hero img').length,0,
+    'a balance question without a reviewed scene does not invent answer imagery');
   assert.ok(f.w.document.querySelector('.past-questions-open'));
   assert.ok(f.w.document.querySelector('.question-suggest'));
   assert.equal(f.unknown.size,0,'no unexpected RPC was requested: '+[...f.unknown]);
@@ -155,6 +157,8 @@ test('a psychological day shows the read for the chosen side and keeps a one-lin
   await f.chosen(0);
   assert.equal(f.voteCalls()[0].args.p_choice,0);
   const rows=[...f.w.document.querySelectorAll('.balance-row')];
+  assert.equal(f.w.document.querySelectorAll('.balance-row img').length,0,
+    'abstract result choices retain their words and actual percentages without fallback photos');
   assert.equal(rows[0].querySelector('.balance-mine').textContent,'내 선택');
   assert.match(rows[0].querySelector('.balance-label > b').textContent,/50%/,'A is half of the two votes');
   assert.equal(f.w.document.querySelector('.balance-read').textContent.includes(f.question.notes[0]),true,

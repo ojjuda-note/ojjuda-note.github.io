@@ -1,6 +1,6 @@
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {pollWhileVisible} from "../lib/visible-poll";
-import {choiceVisual} from "../lib/visual-media";
+import {questionVisual} from "../lib/visual-media";
 import {badges,type Station,type Slot} from "../lib/station";
 import {maskedTextLength} from "../../../../shared/content/text-length.mjs";
 import {CharacterPortrait} from "./profile-character";
@@ -158,6 +158,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
   const label=isBalance?(question?.kind??"가치관"):"질문";
   const opened=station.question?.q?.join(" ").trim()??"";
   const prompt=isBalance?question?.prompt:opened||"오늘의 질문";
+  const scene=prompt?questionVisual(prompt):undefined;
 
   return <section className="letter-hero balance-hero pj-visual-today" aria-label={"오늘의 "+label}>
     <div className="letter-copy">
@@ -168,6 +169,8 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
         <Budget station={station} onBuySignals={onBuySignals}/>
       </div>
       {station.me&&prompt?<h1>{prompt}</h1>:null}
+      {station.me&&scene?<img className="pj-question-scene" src={scene} alt="" aria-hidden="true"
+        width={960} height={400} decoding="async"/>:null}
       </div>
       <div className="pajang-answer-card">
       {!station.me?<div className="balance-join">
@@ -178,16 +181,14 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
         !question?<div className="balance-skeleton" aria-hidden="true"><i/><i/><i/></div>:
         <>
           {!voted&&!skipped||editing?<>
+            <p className="pj-visual-choice-help">답을 누르면 바로 저장돼요.</p>
             <div className="balance-choices pj-visual-choices" role="group" aria-label="선택지">
               {choices.map((choice,index)=><button key={choice} type="button" className="balance-choice pj-visual-choice"
                 disabled={pending} aria-pressed={voted&&mine===index} onClick={()=>void record(index)}>
-                <img className="pj-visual-choice-image" src={choiceVisual(choice,question.category)} alt="" aria-hidden="true"
-                  width={768} height={1024} loading={index<2?"eager":"lazy"} decoding="async"/>
                 <span className="pj-visual-choice-mark" aria-hidden="true">{voted&&mine===index?<I n="check" s={16}/>:null}</span>
-                <span className="pj-visual-choice-caption"><em>{letter(index)}</em><span>{choice}</span></span>
+                <span className="pj-visual-choice-caption">{choice}</span>
               </button>)}
             </div>
-            <p className="pj-visual-choice-help">사진을 누르면 바로 저장돼요.</p>
             <div className="balance-skiprow">
               <button type="button" className="textbtn" disabled={pending} onClick={()=>void record(null,true)}>건너뛰기</button>
               {editing&&<button type="button" className="textbtn" disabled={pending} onClick={()=>setEditing(false)}>취소</button>}
@@ -197,8 +198,6 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
               {choices.map((choice,index)=>{
                 const value=percent(index);
                 return <div key={choice} className={"balance-row pj-visual-result"+(mine===index?" mine":"")}>
-                  <img className="pj-visual-choice-image" src={choiceVisual(choice,question.category)} alt="" aria-hidden="true"
-                    width={768} height={1024} loading={index<2?"eager":"lazy"} decoding="async"/>
                   <div className="balance-label">
                     <span><em>{letter(index)}</em>{choice}{mine===index&&<b className="balance-mine">내 선택</b>}</span>
                     <b>{value}%</b>
@@ -249,32 +248,57 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
   </section>;
 }
 
-// An open question window: three samples to pick from (객관식) and my own words.
-// Picking a sample fills the box; the member can still change or add to it.
+// A sample answer and a written answer are alternatives. The written draft keeps
+// its original save baseline while the member temporarily selects a sample.
 function QuestionBody({station,onAnswer,busy,onShowSide}:{
   station:Station;onAnswer:(body:string,previousBody?:string)=>Promise<boolean>;busy:boolean;onShowSide:()=>void;
 }){
   const saved=station.me?.body??"";
+  const limit=220;
+  const samples=(station.question?.answers??[]).filter(sample=>sample.trim()&&maskedTextLength(sample)<=limit);
+  const savedSample=samples.includes(saved)?saved:"";
   const [value,setValue]=useState(saved);
-  const [picked,setPicked]=useState(saved?station.question?.answers?.includes(saved)?saved:"":"");
+  const [picked,setPicked]=useState(savedSample);
+  const [writing,setWriting]=useState(!samples.length||Boolean(saved&&!savedSample));
   const [pending,setPending]=useState(false);
   const [error,setError]=useState("");
   const dirty=useRef(false),saving=useRef(false);
   const draftBase=useRef(saved);
+  const customDraft=useRef({body:savedSample?"":saved,base:saved,dirty:false});
+  const committed=useRef<"sample"|"write"|null>(null);
   const alive=useRef(true);
   useEffect(()=>{alive.current=true;return ()=>{alive.current=false;};},[]);
-  const limit=220;
   const tooLong=maskedTextLength(value)>limit;
-  const samples=(station.question?.answers??[]).filter(sample=>sample.trim()&&maskedTextLength(sample)<=limit);
-  useEffect(()=>{
-    if(!dirty.current&&!pending){draftBase.current=saved;setValue(saved);setPicked(samples.includes(saved)?saved:"");}
+  const unchanged=Boolean(saved)&&!dirty.current&&value.trim()===saved;
+  useLayoutEffect(()=>{
+    if(!dirty.current&&!pending&&(committed.current||!customDraft.current.dirty)){
+      const choice=samples.includes(saved)?saved:"",mode=committed.current;
+      committed.current=null;
+      draftBase.current=saved;setValue(saved);setPicked(choice);
+      setWriting(!samples.length||Boolean(saved&&!choice));
+      if(mode==="write"||(mode==="sample"&&!choice)||(!choice&&!customDraft.current.dirty)){
+        customDraft.current={body:saved,base:saved,dirty:false};
+      }else if(mode==="sample"){
+        const {body,dirty:hadDraft}=customDraft.current;
+        customDraft.current={body,base:saved,dirty:(hadDraft||Boolean(body))&&body!==saved};
+      }else if(!customDraft.current.dirty){
+        customDraft.current.base=saved;
+      }
+    }
   },[saved,pending]);
   function editDraft(next:string,choice=""){
     // The original text belongs to this draft. A background poll may show a
     // newer answer but must not silently make it the draft's overwrite token.
-    if(!dirty.current)draftBase.current=saved;
-    dirty.current=next!==draftBase.current;
+    if(!dirty.current&&!customDraft.current.dirty)draftBase.current=saved;
+    dirty.current=next!==draftBase.current||draftBase.current!==saved;
     setPicked(choice);setValue(next);setError("");
+    if(!choice)customDraft.current={body:next,base:draftBase.current,dirty:dirty.current};
+  }
+  function writeOwnAnswer(){
+    const draft=customDraft.current;
+    draftBase.current=draft.base;
+    dirty.current=draft.body!==draftBase.current||draftBase.current!==saved;
+    setWriting(true);setPicked("");setValue(draft.body);setError("");
   }
   async function save(body:string){
     if(saving.current||busy) return;
@@ -284,7 +308,7 @@ function QuestionBody({station,onAnswer,busy,onShowSide}:{
     try{
       const done=await onAnswer(body.trim(),draftBase.current||undefined);
       if(!alive.current)return;
-      if(done)dirty.current=false;
+      if(done){dirty.current=false;committed.current=writing?"write":"sample";}
       else setError("저장하지 못했어요. 쓴 내용은 그대로예요. 다시 시도해 주세요.");
     }catch{
       if(alive.current)setError("저장하지 못했어요. 쓴 내용은 그대로예요. 다시 시도해 주세요.");
@@ -294,29 +318,31 @@ function QuestionBody({station,onAnswer,busy,onShowSide}:{
     }
   }
   return <>
-    <div className="pajang-answer-split">
-      {samples.length?<fieldset className="pajang-choices pj-visual-samples" disabled={pending||busy}>
-        <legend>객관식</legend>
-        {samples.map((sample,index)=><label className="pajang-option pj-visual-option" key={sample}>
-          <img className="pj-visual-choice-image" src={choiceVisual(sample,station.question?.q?.join(" "))} alt="" aria-hidden="true"
-            width={768} height={1024} loading={index<2?"eager":"lazy"} decoding="async"/>
-          <input type="radio" name="today-sample" checked={picked===sample}
-            onChange={()=>editDraft(sample,sample)}/><span className="pj-visual-option-text">{sample}</span></label>)}
+    <div className="pajang-answer-split pj-answer-flow">
+      {samples.length?<fieldset className="pajang-choices pj-visual-samples pj-answer-options" disabled={pending||busy}>
+        <legend>나와 가까운 답을 골라요</legend>
+        {samples.map(sample=><label className="pajang-option pj-visual-option" key={sample}>
+          <input type="radio" name="today-sample" value={sample} checked={!writing&&picked===sample}
+            onChange={()=>{setWriting(false);editDraft(sample,sample);}}/><span className="pj-visual-option-text">{sample}</span></label>)}
+        <label className="pajang-option pj-visual-option pj-answer-custom">
+          <input type="radio" name="today-sample" value="custom" checked={writing} onChange={writeOwnAnswer}/>
+          <span className="pj-visual-option-text">직접 쓰기</span>
+        </label>
       </fieldset>:null}
-      <div className="pajang-written">
-        <label className="formlabel" htmlFor="today-answer-body">{samples.length?"주관식":"내 이야기"}</label>
+      {writing&&<div className="pajang-written">
+        <label className="formlabel" htmlFor="today-answer-body">내 답변</label>
         <textarea id="today-answer-body" rows={3} value={value} disabled={pending||busy}
           aria-invalid={tooLong||undefined}
           onChange={event=>editDraft(event.target.value)}
           placeholder="평소 내 생각이나 행동을 편하게 적어 주세요."/>
         <div className="counter">{maskedTextLength(value)} / {limit}</div>
-      </div>
+      </div>}
     </div>
     {error?<p className="notice" role="alert">{error}</p>:null}
-    {saved?<p className="balance-myreason">내 답변 · {saved}</p>:null}
+    {unchanged&&!pending?<p className="pj-answer-status" role="status">저장됨</p>:null}
     <div className="balance-actions">
-      <button type="button" className="primary" disabled={pending||busy||!value.trim()||tooLong}
-        onClick={()=>void save(value)}>{saved?"답변 고치기":"답변하기"}<I n="arrow" s={17}/></button>
+      <button type="button" className="primary" disabled={pending||busy||!value.trim()||tooLong||unchanged}
+        onClick={()=>void save(value)}>{pending?"저장 중…":saved?"변경 저장":"답변 저장"}<I n="arrow" s={17}/></button>
       {saved?<button type="button" className="textbtn" onClick={onShowSide}>모두의 선택 보기<I n="right" s={13}/></button>:null}
     </div>
   </>;
