@@ -79,6 +79,7 @@ test('card backgrounds require explicit publication and remain usable on mobile'
     import {useEffect,useRef,useState} from 'react';
     import {CardBackgroundEditor,PersonCover} from './src/app/card-background';
     import {ProfileCharacter} from './src/app/profile-character';
+    import {MyExchangePhotos} from './src/app/exchange-photos';
     const fixture=window.coverFixture;
     function App(){
       const [open,setOpen]=useState(true),[cover,setCover]=useState(fixture.photos[0]??null);
@@ -87,9 +88,12 @@ test('card backgrounds require explicit publication and remain usable on mobile'
       useEffect(()=>{if(open&&dialog.current&&!dialog.current.open)dialog.current.showModal();},[open]);
       window.hideFixture=()=>setOpen(false);
       window.clearFixtureCover=()=>setCover(null);
-      if(mode==='profile')return <ProfileCharacter avatar={{id:101,form:'full',bg:4}} collection='male' showGender owned={[]} coins={0} disabled={false} onPurchase={async()=>{}} onChange={()=>{}}/>;
+      if(mode==='profile')return <section className='station-account innerpage'><div className='ojjuda-settings'>
+        <section className='profile-inline profile-inline-photos'><h2>내 사진</h2><MyExchangePhotos/></section>
+        <section className='profile-inline profile-inline-editor'><h2>내 프로필 수정</h2><ProfileCharacter avatar={{id:101,form:'full',bg:4}} collection='male' showGender owned={[]} coins={0} disabled={false} onPurchase={async()=>{}} onChange={()=>{}} onBackground={()=>{fixture.openedFromCharacter=true;}}/></section>
+      </div></section>;
       if(mode==='cover')return <section id='matches'><article className='answercard matchcard pj-visual-person'><PersonCover photo={cover} interest='book'/></article></section>;
-      return open?<dialog ref={dialog} className='dialog' aria-label='배경 바꾸기'>
+      return open?<dialog ref={dialog} className='dialog' aria-label='배경 꾸미기'>
         <div className='sheet-bar'><button className='iconbtn' aria-label='닫기' disabled={busy} onClick={()=>setOpen(false)}>×</button></div>
         <CardBackgroundEditor person={fixture.person} onBusyChange={value=>{fixture.busy.push(value);setBusy(value);}}
           onSaved={()=>{fixture.saved++;setOpen(false);}} onUpload={()=>{fixture.uploaded++;setOpen(false);}}/>
@@ -130,7 +134,7 @@ test('card backgrounds require explicit publication and remain usable on mobile'
     await reset();assert.deepEqual(await writes(),[]);
     await photoButton(1).click();await apply().waitFor();await page.waitForFunction(()=>!document.querySelector('.pj-background-apply .primary').disabled);
     assert.deepEqual(await writes(),[]);
-    assert.match(await page.locator('.pj-background-disclosure').textContent(),/다른 파장 회원에게 보여요/);
+    assert.equal((await page.locator('.pj-background-disclosure').textContent()).trim(),'이 사진은 다른 회원에게 보여요.');
     await page.getByRole('button',{name:'닫기',exact:true}).click();assert.deepEqual(await writes(),[]);
     await reset();await photoButton(2).click();await page.waitForFunction(()=>!document.querySelector('.pj-background-apply .primary').disabled);
     assert.equal(await page.locator('.pj-background-preview .pj-person-cover img').evaluate(img=>img.src.startsWith('blob:')&&img.naturalWidth>0),true);
@@ -164,6 +168,31 @@ test('card backgrounds require explicit publication and remain usable on mobile'
     await page.getByRole('button',{name:'사진 올리기',exact:true}).click();assert.equal(await page.evaluate(()=>window.coverFixture.uploaded),1);assert.deepEqual(await writes(),[]);
     await reset('?mode=profile');await page.getByRole('button',{name:'캐릭터 선택',exact:true}).waitFor();
     assert.equal(await page.getByRole('button',{name:'배경 선택',exact:true}).count(),0);assert.equal(await page.locator('.pj-avatar-scenes').count(),0);
+    assert.equal(await page.getByText('사진은 선택 사항이에요. 최대 10장까지 올릴 수 있어요.',{exact:true}).count(),0);
+    await page.locator('.photo-slot-grid > li').nth(5).waitFor();
+    assert.equal(await page.locator('.photo-slot-grid > li').count(),6);
+    const sharingNote=page.getByText('내 사진은 채팅에서 수락시에 상대방이 볼 수 있습니다.',{exact:true});
+    await sharingNote.waitFor();
+    assert.equal(await page.locator('.photo-slot-grid').evaluate(node=>node.nextElementSibling?.textContent),'내 사진은 채팅에서 수락시에 상대방이 볼 수 있습니다.');
+    for(const width of [320,390]){
+      await page.setViewportSize({width,height:844});
+      const character=await page.getByRole('button',{name:'캐릭터 선택',exact:true}).boundingBox();
+      const background=await page.getByRole('button',{name:'배경 꾸미기',exact:true}).boundingBox();
+      assert.ok(character&&background&&background.y>=character.y+character.height,'background action is below character selection at '+width+'px');
+      assert.ok(Math.abs(character.x-background.x)<=1&&Math.abs(character.width-background.width)<=1,'both actions share one aligned column');
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'profile fits '+width+'px');
+      const slots=await page.locator('.photo-slot-grid > li').evaluateAll(nodes=>nodes.map(node=>{const {x,y,width,height}=node.getBoundingClientRect();return {x,y,width,height};}));
+      assert.ok(slots.every(slot=>Math.abs(slot.width-slot.height)<=1),'photo slots stay square at '+width+'px');
+      assert.ok(slots.slice(0,3).every(slot=>Math.abs(slot.y-slots[0].y)<=1)&&slots.slice(3).every(slot=>Math.abs(slot.y-slots[3].y)<=1),'photo slots keep three columns and two rows');
+      assert.ok(slots[1].x>slots[0].x&&slots[2].x>slots[1].x&&slots[3].y>=slots[0].y+slots[0].height,'rows do not overlap');
+      const screenshot=process.env.PAJANG_BACKGROUND_SCREENSHOT;
+      if(screenshot)await page.locator('.station-account').screenshot({path:screenshot.replace(/\.png$/,'-profile-'+width+'.png')});
+    }
+    await page.getByRole('button',{name:'배경 꾸미기',exact:true}).click();
+    assert.equal(await page.evaluate(()=>window.coverFixture.openedFromCharacter),true);
+    await reset('?mode=profile&empty=1');await page.locator('.photo-slot-grid > li').nth(5).waitFor();
+    assert.equal(await page.locator('.photo-slot-grid > li').count(),6);
+    assert.equal(await page.locator('.photo-slot-grid > li').first().getByLabel('빈칸에 사진 추가하기',{exact:true}).count(),1,'the first empty slot opens photo upload');
   });
 
   await t.test('a changed account cannot publish stale selections or complete an old request',async()=>{
@@ -191,18 +220,25 @@ test('card backgrounds require explicit publication and remain usable on mobile'
   assert.deepEqual(errors,[],'no browser runtime errors');
 });
 
-test('background editing is entered from settings, not the people heading',async t=>{
+test('background editing is entered below character selection, with the old entry and photo explanations removed',async t=>{
   const {fixture,wait}=require('./pajang-today-fixture.cjs');
   const f=await fixture(t,{hash:'#harmony',rpc(name,args,state){
     if(name==='pajang_photos')return {data:[],error:null};
     if(name==='pajang_card_background')return {data:{person:state.me.id,photo:null},error:null};
+    if(name==='pajang_profile_details')return {data:{...state.me,person:state.me.id,fields:{},avatar:{id:101,form:'full',bg:0},avatarCollection:'male',age:30,
+      showAge:false,showGender:true,preferencesVersion:0,preferences:{relationship_intents:[],meeting_styles:[],relationship_values:[],affection_styles:[],life_priorities:[],
+        custom:{meeting_styles:[],relationship_values:[],affection_styles:[],life_priorities:[]}}},error:null};
   }});
   assert.equal(f.w.document.querySelector('.harmony-heading button'),null);
   [...f.w.document.querySelectorAll('.station-nav a')].find(link=>link.textContent==='내 정보').click();
-  await wait(()=>f.w.document.querySelector('.account-settings'));
-  const button=[...f.w.document.querySelectorAll('.account-settings button')].find(node=>node.textContent.includes('배경 바꾸기'));
-  assert.ok(button,'background action is in Pajang settings');button.click();
+  await wait(()=>f.w.document.querySelector('.pj-avatar-row .pj-avatar-actions'));
+  const actions=[...f.w.document.querySelectorAll('.pj-avatar-row .pj-avatar-actions button')];
+  assert.deepEqual(actions.map(node=>node.textContent),['캐릭터 선택','배경 꾸미기']);
+  assert.equal([...f.w.document.querySelectorAll('.account-settings button')].some(node=>/배경/.test(node.textContent)),false,'no separate background entry remains');
+  assert.equal(f.w.document.querySelector('.profile-photo-note'),null);
+  assert.doesNotMatch(f.w.document.querySelector('.profile-inline-photos').textContent,/사진 교환에 쓸 사진|선택 사항|최대 10장/);
+  actions[1].click();
   await wait(()=>f.w.document.querySelector('dialog .pj-card-background-editor'));
-  assert.equal(f.w.document.querySelector('dialog').getAttribute('aria-label'),'배경 바꾸기');
+  assert.equal(f.w.document.querySelector('dialog').getAttribute('aria-label'),'배경 꾸미기');
   assert.equal(f.calls.some(call=>call.name==='pajang_card_background'&&(call.args.p_publish||call.args.p_clear)),false);
 });

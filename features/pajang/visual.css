@@ -90,10 +90,14 @@ body.pj3 {
 .pj3 #station .pj-visual-today .today-actions {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:24px 0 0; padding:16px 0 0; border:0; border-top:1px solid var(--pj-line); background:transparent}
 .pj3 #station .pj-visual-today .today-actions>button:nth-child(n) {display:flex; flex-direction:row; justify-content:center; gap:5px; min-height:44px; padding:6px 2px; border:0; border-radius:10px; background:transparent; color:var(--pj-sub); font-size:11px}
 .pj3 #station .pj-visual-today .today-actions>button:nth-child(n) svg {width:16px; height:16px; color:var(--pj-sub)}
-.pj3 #station .pj-visual-today .today-actions.is-top {margin:0 0 20px; padding:0; border:0}
-.pj3 #station .pj-visual-today .today-actions.is-top>button:nth-child(n) {flex-direction:column; gap:6px; min-height:64px; padding:10px 4px; border:1px solid var(--pj-line); border-radius:14px; background:var(--pj-card); color:var(--pj-body); font-size:14px; font-weight:600; line-height:1.3; white-space:normal; text-wrap:balance}
-.pj3 #station .pj-visual-today .today-actions.is-top>button.past-questions-open {background:var(--pj-tint); border-color:var(--pj-accent); color:var(--pj-accent-ink)}
-.pj3 #station .pj-visual-today .today-actions.is-top>button:nth-child(n) svg {width:18px; height:18px; color:inherit}
+.pj3 #station .pj-visual-today .today-actions.is-top {grid-template-columns:minmax(0,1.25fr) minmax(0,1.3fr) minmax(0,.85fr); align-items:stretch; gap:2px; margin:0 0 24px; padding:3px; border:1px solid var(--pj-line); border-radius:14px; background:var(--pj-card)}
+.pj3 #station .pj-visual-today .today-actions.is-top>button:nth-child(n) {flex-direction:row; align-items:center; gap:5px; min-width:0; min-height:44px; padding:6px 4px; border:0; border-radius:10px; background:transparent; color:var(--pj-sub); font-size:12px; font-weight:500; line-height:1.35; letter-spacing:-.025em; white-space:normal; text-wrap:balance; box-shadow:none}
+.pj3 #station .pj-visual-today .today-actions.is-top>button.past-questions-open {background:transparent; color:var(--pj-accent-ink)}
+.pj3 #station .pj-visual-today .today-actions.is-top>button:nth-child(n) svg {flex:none; width:15px; height:15px; color:inherit}
+.pj3 #station .pj-visual-today .today-actions.is-top>button>span {min-width:0; overflow-wrap:anywhere; word-break:keep-all}
+@media (hover:hover) {
+  .pj3 #station .pj-visual-today .today-actions.is-top>button:nth-child(n):hover:not(:disabled) {background:var(--pj-warm); color:var(--pj-accent-ink)}
+}
 .pj3 #station .pj-visual-today .pj-visual-samples {display:grid; grid-template-columns:minmax(0,1fr); gap:8px; min-width:0; margin:0; padding:0; border:0}
 .pj3 #station .pj-visual-samples legend {float:none; width:100%; margin:0 0 10px; padding:0; color:var(--pj-sub); font-size:13px; font-weight:500}
 .pj3 #station .pj-visual-today .pj-visual-option {position:relative; display:flex; align-items:center; gap:12px; min-height:62px; margin:0; padding:14px 16px; border:1px solid var(--pj-line2); border-radius:15px; background:var(--pj-card); color:var(--pj-ink); font:500 15px/1.5 var(--sans); cursor:pointer; text-align:left}
@@ -109,6 +113,23 @@ body.pj3 {
 .pj3 #station .pj-visual-today .pajang-answer-card:has(.pajang-answer-split) .balance-actions .primary {width:100%; min-height:50px; border-radius:15px}
 .pj3 #station .pj-visual-today .pajang-answer-card:has(.pajang-answer-split) .balance-actions .textbtn {align-self:center}
 .pj3 #station .pj-answer-status {display:flex; align-items:center; gap:5px; margin:12px 0 0; color:var(--pj-accent-ink); font-size:12px}
+
+/* Open questions keep the prompt readable without competing with every answer. */
+.pj3 #station .pj-visual-today:has(.pj-answer-flow) .letter-copy {gap:24px}
+.pj3 #station .pj-visual-today:has(.pj-answer-flow) .letter-date {margin-bottom:14px}
+.pj3 #station .pj-visual-today:has(.pj-answer-flow) .letter-date-name {font-size:12px; font-weight:600; letter-spacing:-.015em}
+.pj3 #station .pj-visual-today:has(.pj-answer-flow) .letter-date time {font-size:10.5px; font-weight:400; letter-spacing:0}
+.pj3 #station .pj-visual-today:has(.pj-answer-flow) .budget {font-size:11px; font-weight:400}
+.pj3 #station .pj-visual-today:has(.pj-answer-flow) .pajang-question-card h1 {margin:0; font:600 clamp(22px,5.65vw,26px)/1.55 var(--sans); letter-spacing:-.035em; overflow-wrap:anywhere; word-break:keep-all; text-wrap:pretty}
+.pj3 #station .pj-visual-today:has(.pj-answer-flow) .pj-visual-samples legend {margin-bottom:10px; font-size:12px; font-weight:400; color:var(--pj-sub)}
+.pj3 #station .pj-visual-today:has(.pj-answer-flow) .pj-visual-option {gap:12px; min-height:56px; padding:12px 14px; border-color:var(--pj-line); border-radius:12px; color:var(--pj-body); font-weight:400; line-height:1.55; box-shadow:none}
+.pj3 #station .pj-visual-today:has(.pj-answer-flow) .pj-visual-option input {width:18px; height:18px; border-width:1.5px}
+.pj3 #station .pj-visual-today:has(.pj-answer-flow) .pj-visual-option input:checked {border-width:5px}
+.pj3 #station .pj-visual-today:has(.pj-answer-flow) .pj-visual-option:has(input:checked) {border-color:color-mix(in srgb,var(--pj-accent) 45%,var(--pj-line)); background:color-mix(in srgb,var(--pj-accent) 7%,var(--pj-card)); outline:0; box-shadow:none}
+.pj3 #station .pj-visual-today:has(.pj-answer-flow) .pj-answer-custom {min-height:44px; padding:10px 14px; border-color:transparent; background:transparent; color:var(--pj-sub); font-size:14px}
+.pj3 #station .pj-visual-today:has(.pj-answer-flow) .pj-answer-custom:has(input:checked) {border-color:transparent; color:var(--pj-accent-ink); background:color-mix(in srgb,var(--pj-accent) 6%,var(--pj-card))}
+.pj3 #station .pj-visual-today:has(.pj-answer-flow) .pajang-written>.formlabel {font-size:12px; font-weight:400; color:var(--pj-sub)}
+.pj3 #station .pj-visual-today:has(.pj-answer-flow) .pajang-written textarea {min-height:104px; padding:13px 14px; border-color:var(--pj-line); border-radius:12px; font-size:16px; line-height:1.65}
 
 /* People: each interest photograph is a destination, with real identity and score. */
 .pj3 .harmony-seg {padding:4px; margin:0 0 18px; border:0; border-radius:16px; background:var(--pj-line)}
@@ -222,6 +243,15 @@ body.pj3 {
 .pj3 .profile-inline-photos .exchange-photos li img {width:100%; height:100%; object-fit:cover}
 .pj3 .profile-inline-photos .exchange-photos .photo-picker {justify-content:center; min-height:46px; margin:0; border:1px dashed var(--pj-line2); border-radius:14px; background:var(--pj-card); color:var(--pj-accent-ink)}
 .pj3 .profile-inline-photos .photo-empty {display:grid; place-items:center; min-height:130px; border-radius:18px; background:var(--pj-warm); border:1px solid var(--pj-line)}
+.pj3 .profile-inline-photos .exchange-photos.own-photos ul.photo-slot-grid {grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0}
+.pj3 .profile-inline-photos .exchange-photos.own-photos .photo-slot-grid>li {aspect-ratio:1; border:1px solid var(--pj-line); border-radius:13px; background:var(--pj-warm)}
+.pj3 .profile-inline-photos .exchange-photos.own-photos .photo-slot-grid>li.photo-slot-uploader {background:var(--pj-card)}
+.pj3 .photo-slot-add {position:absolute; inset:0; display:grid; place-items:center; margin:0; color:var(--pj-accent-ink); font:300 34px/1 var(--sans); cursor:pointer}
+.pj3 .photo-slot-add>input {position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer}
+.pj3 .photo-slot-add:has(:disabled) {opacity:.45; cursor:default}
+.pj3 .photo-slot-add>input:disabled {cursor:default}
+.pj3 .photo-slot-add:focus-within {outline:3px solid var(--pj-accent); outline-offset:-4px; border-radius:12px}
+.pj3 .profile-inline-photos .photo-sharing-note {margin:0; color:var(--pj-sub); font-size:13px; line-height:1.6; word-break:keep-all}
 .pj3 .profile-inline-editor {padding-top:12px}
 .pj3 .station-account .ojjuda-settings {gap:24px}
 .pj3 .station-account .profileform {padding:18px; border:1px solid var(--pj-line); border-radius:20px; background:var(--pj-card)}
