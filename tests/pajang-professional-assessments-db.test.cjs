@@ -5,7 +5,7 @@ const {test}=require('node:test');
 const {fixture,person,answersFor,personality,shareTest}=require('./fixtures/pajang-fair-match-fixture.cjs');
 
 const root=path.resolve(__dirname,'..');
-const migration=fs.readFileSync(path.join(root,'supabase/migrations/20261209173229_pajang_professional_assessments.sql'),'utf8');
+const migration=fs.readFileSync(path.join(root,'supabase/migrations/20261209175440_pajang_professional_assessments.sql'),'utf8');
 const catalogs=['catalog-distress.json','catalog-self-compassion.json','catalog-research-facets.json','catalog-adult-roles.json'];
 const definitions=catalogs.flatMap(file=>JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments',file),'utf8')));
 const newIds=definitions.map(definition=>definition.id);
