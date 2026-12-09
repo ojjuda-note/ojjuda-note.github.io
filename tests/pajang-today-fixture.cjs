@@ -173,6 +173,7 @@ async function fixture(t,options={}){
              question:'연인과 다툰 날, 나는?',body:'일단 혼자 시간을 가졌어요.'}]
           :[{id:'pajang-a',name:'은하',region:'서울특별시',interest:'book',gender:'female',avatarId:9,
              sent:false,received:false,at:Date.parse('2026-11-29T10:00:00Z'),own:false,choice:1,reason:'그날은 그랬어요.'}]};
+      else if(name==='pajang_card_backgrounds')payload=[];
       else if(name==='pajang_match_of')payload={percent:80,common:5,agree:4};
       else if(name==='pajang_balance_feed')payload=options.quiet
         ?{day:state.day,questionIndex:2,mine:{},items:[],total:0,next:null}

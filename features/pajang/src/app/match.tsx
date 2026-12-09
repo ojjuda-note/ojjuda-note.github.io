@@ -6,7 +6,8 @@ import GenderSwitch,{type Gender} from "./gender-switch";
 import {I} from "./icons";
 import MatchStarter from "./match-starter";
 import type {MatchScore} from "../lib/match-starter";
-import {interestVisual} from "../lib/visual-media";
+import {PersonCover} from "./card-background";
+import type {Photo} from "./exchange-photos";
 
 // Value compatibility is one number shared by the first slide, the two boards
 // and the profile sheet: the share of the days both of us answered the balance
@@ -86,6 +87,40 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
   const itemsRef=useRef<MatchPerson[]>([]);
   const reload=useRef<()=>void>(()=>{});
   const more=useRef<(offset:number)=>void>(()=>{});
+  const [covers,setCovers]=useState<{owner:string;photos:Record<string,Photo>}>({owner:"",photos:{}});
+  const coverOwner=station.authenticated?station.me?.id??"":"";
+  const coverIds=items.map(item=>item.id).join("/");
+
+  useEffect(()=>{
+    let closed=false,sequence=0;
+    if(!active||!coverOwner||!coverIds){setCovers({owner:coverOwner,photos:{}});return;}
+    const ids=coverIds.split("/");
+    async function read(){
+      if(document.hidden)return;
+      const current=++sequence;
+      try{
+        const groups=[];
+        for(let i=0;i<ids.length;i+=100)groups.push(ids.slice(i,i+100));
+        const results=await Promise.all(groups.map(p_people=>rpc<{person:string;photo:Photo}[]>("pajang_card_backgrounds",{p_people})));
+        if(closed||current!==sequence)return;
+        const photos:Record<string,Photo>={};
+        for(const result of results)for(const row of Array.isArray(result)?result:[]){
+          if(ids.includes(row.person)&&row.photo?.path?.startsWith(row.person+"/"))photos[row.person]=row.photo;
+        }
+        setCovers({owner:coverOwner,photos});
+      }catch{
+        if(!closed&&current===sequence)setCovers({owner:coverOwner,photos:{}});
+      }
+    }
+    const visibility=()=>{
+      if(document.hidden){sequence++;setCovers({owner:coverOwner,photos:{}});}
+      else void read();
+    };
+    void read();
+    const stop=pollWhileVisible(()=>void read(),60000);
+    document.addEventListener("visibilitychange",visibility);
+    return()=>{closed=true;sequence++;stop();document.removeEventListener("visibilitychange",visibility);};
+  },[active,coverOwner,coverIds,revision]);
 
   useEffect(()=>{
     let closed=false;
@@ -139,8 +174,8 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
     {!!items.length&&<div className="cardgrid" aria-busy={pending}>
       {items.map(item=>{
         const matched=item.sent&&item.received;
-        return <article key={item.id} className="answercard matchcard pj-visual-person">
-          <img className="pj-person-cover" src={interestVisual(item.interest)} alt="" loading="lazy" decoding="async"/>
+        return <article key={item.id} className="answercard matchcard pj-visual-person" data-person={item.id}>
+          <PersonCover key={coverOwner+"/"+item.id} photo={active&&covers.owner===coverOwner?covers.photos[item.id]:null} interest={item.interest}/>
           <span className="pj-person-interest">{badges(item.interest).name}</span>
           <div className="pj-person-content">
             <button type="button" className="person" onClick={()=>onProfile(item)}>

@@ -267,3 +267,55 @@ body.pj3 {
 @media (prefers-reduced-motion:reduce) {
   .pj3 .pj-visual-choice,.pj3 .pj-assessment-category,.pj3 .pj-visual-person {transition:none}
 }
+
+/* A member publishes one chosen photo as their people-card background. */
+.pj3 .profile-photo-note {margin:0 0 12px; color:var(--pj-sub); font-size:13px; line-height:1.65}
+.pj3 .pj-person-cover>img {display:block; width:100%; height:100%; object-fit:cover; object-position:center}
+.pj3 .dialog:has(.pj-card-background-editor) {width:min(480px,calc(100% - 24px)); background:var(--pj-card); color:var(--pj-ink)}
+.pj3 .pj-card-background-editor {display:grid; gap:12px; min-width:0}
+.pj3 .pj-card-background-editor>h2 {margin:0; padding:0; color:var(--pj-ink); font-size:23px; line-height:1.4; letter-spacing:-.04em}
+.pj3 .pj-background-description {margin:0 0 3px; color:var(--pj-sub); font-size:14px; line-height:1.6}
+.pj3 .pj-background-preview {position:relative; min-height:260px; aspect-ratio:1.08; overflow:hidden; isolation:isolate; border-radius:21px; background:#3b4248; color:#fff}
+.pj3 .pj-background-preview::after {content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg,#131a2410 35%,#131a24df 100%); pointer-events:none}
+.pj3 .pj-background-preview-label,.pj3 .pj-background-interest {position:absolute; top:15px; max-width:calc(50% - 20px); padding:5px 11px; border-radius:999px; font-size:11px; font-weight:600; line-height:1.4}
+.pj3 .pj-background-preview-label {right:15px; background:#2027358c; color:#fff}
+.pj3 .pj-background-interest {left:15px; background:#fffffff0; color:#242837}
+.pj3 .pj-background-identity {position:absolute; inset:auto 18px 20px; display:flex; align-items:center; gap:11px; text-align:left}
+.pj3 .pj-background-identity>.avatar {width:49px; height:49px; flex:none; border:2px solid #ffffffc9; background-color:#eee9ff}
+.pj3 .pj-background-identity>span:last-child {min-width:0}
+.pj3 .pj-background-identity strong {display:block; color:#fff; font-size:21px; line-height:1.4; letter-spacing:-.04em; overflow-wrap:anywhere}
+.pj3 .pj-background-identity small {display:block; margin-top:3px; color:#ffffffe6; font-size:12px; line-height:1.5; overflow-wrap:anywhere}
+.pj3 .pj-background-crop-note {margin:-4px 0 3px; color:var(--pj-sub); font-size:12px; line-height:1.6}
+.pj3 .pj-background-preview-status {margin:0; color:var(--pj-sub); font-size:13px; line-height:1.6}
+.pj3 .pj-background-preview-status>.textbtn {display:inline; min-height:36px; margin:0 0 0 5px; color:var(--pj-accent-ink)}
+.pj3 .pj-background-options {display:grid; min-width:0; gap:12px; margin:0; padding:0; border:0}
+.pj3 .pj-background-options>legend {width:100%; margin:0 0 12px; padding:0; color:var(--pj-ink); font-size:15px; font-weight:700}
+.pj3 .pj-background-grid {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px}
+.pj3 .pj-background-choice {display:flex; flex-direction:column; gap:6px; min-width:0; margin:0; padding:4px 4px 8px; border:1.5px solid var(--pj-line); border-radius:13px; background:var(--pj-card); color:var(--pj-sub); font-size:11px; line-height:1.4}
+.pj3 .pj-background-choice[aria-pressed=true] {border-color:var(--pj-accent-strong); background:var(--pj-tint); color:var(--pj-accent-ink); box-shadow:0 0 0 1px var(--pj-accent-strong)}
+.pj3 .pj-background-thumbnail {position:relative; display:grid; place-items:center; width:100%; aspect-ratio:1; overflow:hidden; border-radius:8px; background:var(--pj-warm)}
+.pj3 .pj-background-thumbnail>img {display:block; width:100%; height:100%; object-fit:cover; object-position:center}
+.pj3 .pj-background-photo-status {padding:5px; color:var(--pj-sub); font-size:10px; line-height:1.6}
+.pj3 .pj-background-check {position:absolute; top:5px; right:5px; display:grid; place-items:center; width:23px; height:23px; border:2px solid var(--pj-card); border-radius:50%; background:var(--pj-accent-strong); color:#fff}
+.pj3 .pj-background-empty {display:grid; justify-items:center; gap:11px; padding:24px 16px; border:1px solid var(--pj-line); border-radius:15px; background:var(--pj-warm)}
+.pj3 .pj-background-empty>p {margin:0; color:var(--pj-sub); font-size:14px}
+.pj3 .pj-background-empty>.secondary {background:var(--pj-card); color:var(--pj-accent-ink); border-color:var(--pj-line2)}
+.pj3 .pj-background-add {justify-self:center; min-height:40px; margin:0; color:var(--pj-accent-ink)}
+.pj3 .pj-background-default {display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; min-height:46px; padding:11px 14px; border:1px solid var(--pj-line2); border-radius:13px; background:var(--pj-card); color:var(--pj-body); font-size:14px; text-align:left}
+.pj3 .pj-background-default[aria-pressed=true] {border-color:var(--pj-accent-strong); background:var(--pj-tint); color:var(--pj-accent-ink)}
+.pj3 .pj-background-apply {display:grid; gap:12px; padding-top:4px}
+.pj3 .pj-background-disclosure {display:flex; align-items:flex-start; gap:8px; margin:0; padding:12px 13px; border-radius:12px; background:var(--pj-warm); color:var(--pj-body); font-size:12px; line-height:1.65; word-break:keep-all}
+.pj3 .pj-background-disclosure>svg {flex:none; margin-top:2px; color:var(--pj-accent-ink)}
+.pj3 .pj-background-apply>.primary {min-height:49px; border-radius:14px; font-size:15px}
+.pj3 .pj-background-loading {margin:4px 0; color:var(--pj-sub); font-size:14px}
+.pj3 .pj-background-error {margin:0; padding:12px; border:1px solid var(--pj-line2); border-radius:12px; background:var(--pj-warm); color:var(--pj-body); font-size:13px; line-height:1.6}
+.pj3 .pj-background-error>.textbtn {min-height:40px; margin:5px auto 0; color:var(--pj-accent-ink)}
+.pj3 .pj-card-background-editor button:disabled {cursor:default; opacity:.55}
+.pj3 .pj-card-background-editor button:focus-visible {outline:3px solid var(--pj-accent); outline-offset:3px}
+@media (max-width:359px) {
+  .pj3 .dialog:has(.pj-card-background-editor) {padding-inline:16px}
+  .pj3 .pj-background-preview {min-height:230px}
+  .pj3 .pj-background-grid {gap:7px}
+  .pj3 .pj-background-identity {inset:auto 14px 17px; gap:9px}
+  .pj3 .pj-background-identity strong {font-size:19px}
+}

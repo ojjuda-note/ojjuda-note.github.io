@@ -63,6 +63,8 @@ jobs:
         run: node --test --test-concurrency=1 tests/pajang-signup-profile-bootstrap-db.test.cjs tests/pajang-member-bootstrap-ui.test.cjs tests/pajang-adult-entry.test.cjs tests/pajang-short-entry.test.cjs tests/pajang-signup-age-compat.test.cjs
       - run: python -m unittest discover -s tests -p 'test_pajang_program_publish.py'
       - run: node --test tests/pajang-exchange-profile.test.cjs tests/pajang-exchange-height.test.mjs tests/pajang-private-exchange.test.mjs
+      - name: Check explicit card-background photo publication and revocation
+        run: node --test tests/pajang-card-background-db.test.cjs
       - run: node --test tests/pajang-account-toolbar.test.cjs tests/pajang-signal-purchase-db.test.mjs tests/pajang-signal-purchase-ui.test.cjs
       - name: Check main invitation links and sharing fallbacks
         run: node --test tests/page-share.test.cjs tests/invite-referral.test.cjs tests/signup-referrals-db.test.cjs tests/signup-invite-referral-db.test.cjs
@@ -134,6 +136,8 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install --quiet --disable-pip-version-check 'Pillow==11.3.0' 'numpy==2.2.6'
       - run: node tests/pajang-profile-preferences-ui.test.cjs
+      - name: Check card-background settings, photo previews and recovery
+        run: node --test tests/pajang-card-background-ui.test.cjs
       - name: Check past answer editing and return navigation
         run: node tests/pajang-answer-edit-browser.cjs
       - name: Check answer likes and past question navigation
