@@ -56,6 +56,11 @@ final class Guide {
         int aiShadowLift;
         float mean,chroma,face,sky,warm,green,lowerGreen,faceBlown,faceLit,faceDark,clipped;
         boolean busyBackdrop,holiday,cheeksMeasured,outfit,fireworkSky;
+        // Older callers provide one combined colour/framing reference.
+        Boolean referenceHorizon;
+        boolean keepReferenceHorizon(ReferenceLook fallback){
+            return referenceHorizon!=null?referenceHorizon:fallback!=null&&fallback.kind==ReferenceLook.HORIZON;
+        }
         VenueScene venue;float referenceEV=Float.NaN;
         float peaks,hot,darkArea,backdropRisk;
         float nearBlack, shadowStructure;

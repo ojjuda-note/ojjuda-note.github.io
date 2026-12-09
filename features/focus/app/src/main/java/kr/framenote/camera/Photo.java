@@ -229,6 +229,7 @@ final class Photo {
     static Saved finishCapture(Context context,CameraJpeg capture,int style,Guide.Light light,int id,Vision.Mask v,
                                boolean blur,boolean selfieFace,Portrait[] fills,Vision stillVision,
                                ReferenceLook reference,SceneFilter sceneFilter,EditDraft draft,PersonalRetouch personalRetouch)throws Exception{
+        Guide.Light framingLight=light;
         CameraFilter chosen=CameraFilter.fromKey(style);
         if(chosen!=null){
             // A shot keeps its chosen effect even if a reference or a scene preset changes during saving.
@@ -289,7 +290,8 @@ final class Photo {
             filter=SceneMeter.measure(samples,64,64).forScene(light,id).apply(filter);
         boolean tone=sceneApplied||style!=0?changesSample(samples,filter,curve):visibleTone(samples,filter,curve);
         if(!tone){filter=null;curve=null;}
-        SubjectStyle.Frame geometry=reference!=null&&reference.kind==ReferenceLook.HORIZON?null:composition(original,light);
+        boolean keepFraming=chosen==CameraFilter.ORIGINAL || framingLight!=null&&framingLight.keepReferenceHorizon(reference);
+        SubjectStyle.Frame geometry=keepFraming?null:composition(original,framingLight);
         // With no recent preview (including a returned stock-camera JPEG), use
         // landmarks measured in this still to decide whether a local lift is needed.
         if(style==0&&id!=14&&facePlan!=null&&(fills==null||fills.length==0))

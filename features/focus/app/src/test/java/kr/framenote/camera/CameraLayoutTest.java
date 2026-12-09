@@ -417,7 +417,7 @@ public class CameraLayoutTest {
             camera.filterRail.choices.findViewWithTag(CameraFilter.MONO.key).performClick();
             assertFalse(camera.autoOn);
             assertEquals("필터 · 흑백",camera.look.getText().toString());assertEquals(CameraFilter.MONO.key,camera.shownTone);
-            assertEquals(1f,camera.lens.zoom,.001f);assertEquals(0,camera.lens.currentEV);
+            assertEquals(1.75f,camera.lens.zoom,.001f);assertEquals(0,camera.lens.currentEV);
             camera.lens.update(null);
         }
         try(ActivityController<MainActivity> lifecycle=Robolectric.buildActivity(MainActivity.class).setup()){

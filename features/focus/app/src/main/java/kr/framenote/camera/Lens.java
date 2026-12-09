@@ -701,13 +701,12 @@ class Lens {
         adaptiveExposure.clear();manualZoom=manual;manualRatio=zoom;adjusted=0;refocusRequested=true;
         return true;
     }
-    private float automaticZoom(float wanted){return manualZoom?zoom:wanted;}
 
     private boolean filterCapture;
     void setFilterCapture(boolean enabled){
         if(filterCapture==enabled)return;
         adaptiveExposure.clear();clearTrailScenes();clearTouchPriority();
-        filterCapture=enabled;zoom=automaticZoom(1);currentEV=0;aperture=widestAperture;
+        filterCapture=enabled;currentEV=0;aperture=widestAperture;
         meter=focusMeter=null;groupMeters=null;triggeredMeter=null;appliedReference=null;metering=null;subjectStyle=null;
         roomRecovery=deepRoom=deepStill=holiday=highContrast=dayStill=false;dayMeteredAt=meteredPreviewAt=-1;
         steadySceneSince=lastRoomExposureAt=adjusted=0;exposureCheck.reset();refocusRequested=true;
@@ -725,6 +724,7 @@ class Lens {
     void update(Vision.Result r){update(r,null);}
     void update(Vision.Result r,ReferenceLook reference){update(r,reference,-1f);}
     void update(Vision.Result r,ReferenceLook reference,float shake){
+        if(r==null)return;
         long now=SystemClock.elapsedRealtime();
         if (!filterCapture && !covered) adaptiveExposure.observe(r,shake);
         if(singleAf && r.light!=null && r.light.samplesAvailable && !pending && !covered && !focusScanning
@@ -733,7 +733,19 @@ class Lens {
             if(!r.still)sceneMoved=true;
             else if(sceneMoved){sceneMoved=false;refocusRequested=true;}
         }
-        if(filterCapture||r.tracking&&r.target==null)return;
+        if(r.tracking&&r.target==null)return;
+        if(filterCapture){
+            // A fixed colour look still follows the subject. Leave exposure and tap metering to the camera.
+            if(r.p!=null && r.light!=null && r.advice!=null && !manualZoom && !covered && captureAvailable()
+                    && !prioritizesTap(now,r.tracking) && now-adjusted>=650 && Math.abs(r.frameZoom-zoom)<.035f){
+                boolean dim=r.light.samplesAvailable&&r.light.mean<.27f;
+                if(photo!=null)maxZoom=zoomLimit(hardwareZoom,longestOptical,(long)photo.getWidth()*photo.getHeight(),dim);
+                float target=framingZoom(r,Math.min(zoom,maxZoom),r.light.holiday,dim,
+                        r.light.darkRoomDetail(),null);
+                if(Math.abs(target-zoom)>.025f && setZoom(target,false))adjusted=now;
+            }
+            return;
+        }
         boolean widen=!manualZoom&&(r.group!=null||r.food!=null)&&zoom>1f;
         Shutter.Trail trail=trailScene(now);
         fireworkHighlightsSafe=trail==Shutter.Trail.FIREWORKS&&fireworksLightFits(r.light);
@@ -776,13 +788,12 @@ class Lens {
         adjusted=now;float z=zoom,oldAperture=aperture;int oldEV=currentEV;MeteringRectangle oldMeter=meter,oldFocus=focusMeter;int id=r.advice.id;
         boolean dim=roomRecovery||dimCapture||!hasLightReading&&r.light.mean<.27f;
         if(photo!=null)maxZoom=zoomLimit(hardwareZoom,longestOptical,(long)photo.getWidth()*photo.getHeight(),dim);
-        zoom=automaticZoom(Math.min(zoom,maxZoom));
+        zoom=framingZoom(r,Math.min(zoom,maxZoom),holiday,dim,roomRecovery,trail);
         if(variable)aperture=widestAperture;
         if(changedProfile||oldRecovery&&!roomRecovery)currentEV=0;
         float priorCompensation=currentEV*step;
         MeteringRectangle[] priorGroup=groupMeters;groupMeters=null;
         if(r.tracking){
-            if(holiday)zoom=automaticZoom(1);
             RectF face=r.target;
             int eye=Portrait.focusEye(r.p);
             float x=eye>=0?r.p.p[eye][1]:face.centerX(),y=eye>=0?r.p.p[eye][0]:face.top+face.height()*.40f;
@@ -791,7 +802,7 @@ class Lens {
             if(evRange!=null&&step>0)currentEV=evRange.clamp(Math.round(Portrait.exposure(r.light,0,priorCompensation,step)/step));
         }else if(r.group!=null){
             if(variable&&!dim&&r.light.mean>.48f)aperture=narrowestAperture;
-            zoom=automaticZoom(1);groupMeters=groupMetering(r.group,r.frameZoom);
+            groupMeters=groupMetering(r.group,r.frameZoom);
             GroupSelfie.Face f=r.group.focus;
             if(f==null){meter=focusMeter=null;currentEV=0;}
             else{
@@ -801,18 +812,16 @@ class Lens {
             }
         }else if(r.food!=null){
             if(variable && !dim && r.food.angle==Food.SPREAD && r.light.mean>.38f)aperture=narrowestAperture;
-            zoom=automaticZoom(1);focusMeter=meteringAt(.5f,r.food.focusY,.055f);
+            focusMeter=meteringAt(.5f,r.food.focusY,.055f);
             meter=meteringAt(.5f,.52f,r.food.angle==Food.SPREAD?.28f:.16f);
             if(evRange!=null&&step>0)currentEV=evRange.clamp(Math.round(r.food.exposure(currentEV*step,step)/step));
         }else if(trail!=null){
             // The user may compose with the main or an optical lens. Recognition must not zoom the preview.
-            zoom=z;meter=focusMeter=null;
+            meter=focusMeter=null;
             if(trail==Shutter.Trail.FIREWORKS)currentEV=Math.min(0,currentEV);
             else if(evRange!=null&&!roomRecovery&&!exposureSearching&&hasPreviewReading)
                 currentEV=evRange.clamp(SceneMeter.generalEv(r.light,currentEV,step));
         }else if(framing!=null){
-            float target=detailZoom(framing.targetZoom(r.frameZoom));
-            if(Math.abs(target-zoom)>.065f||target==1f)zoom=automaticZoom(target);
             float factor=zoom/Math.max(r.frameZoom,.01f);
             float x=.5f+(framing.x-.5f)*factor,y=.5f+(framing.y-.5f)*factor;
             focusMeter=meteringAt(x,y,nextStyle.product()?.055f:.095f);
@@ -820,29 +829,14 @@ class Lens {
             if(evRange!=null&&step>0)currentEV=evRange.clamp(Math.round(nextStyle.exposure(r.light,priorCompensation,step)/step));
             if(variable&&!dim&&!nextStyle.product()&&r.light.mean>.48f)aperture=narrowestAperture;
         }else if(holiday&&!r.p.person){
-            zoom=automaticZoom(1);
             focusMeter=meteringAt(r.light.bulbX,r.light.bulbY,.09f);
             meter=meteringAt(r.light.bulbX,r.light.bulbY,.20f);
         }else if(!r.p.person){
-            zoom=automaticZoom(1);meter=focusMeter=null;
+            meter=focusMeter=null;
             if(evRange!=null && !preserveDark && !holiday && !roomRecovery && !exposureSearching && hasPreviewReading)
                 currentEV=evRange.clamp(SceneMeter.generalEv(r.light,currentEV,step));
         }
         else{
-            float rel=r.advice.scale;
-            if(holiday){
-                float target=detailZoom(Holiday.portraitZoom(r.p,r.light,r.frameZoom,maxZoom));
-                if(reference!=null&&(reference.kind==ReferenceLook.PORTRAIT||reference.kind==ReferenceLook.FULL)
-                        &&r.advice==r.referenceFraming){
-                    float limit=r.light.mean>.37f&&r.light.face>.4f?3f:1.55f;
-                    target=dim?1f:detailZoom(Guide.clamp(r.frameZoom*rel,1,Math.min(maxZoom,limit)));
-                }
-                if(Math.abs(target-zoom)>.09f||target==1f)zoom=automaticZoom(target);
-            }else if(rel>1.12f||rel<.89f){
-                float requested=detailZoom(zoom*rel);
-                float gradual=detailZoom(zoom*Guide.clamp(rel,.87f,1.14f));
-                zoom=automaticZoom(requested>gradual*1.35f?requested:gradual);
-            }
             int eye=Portrait.focusEye(r.p);
             focusMeter=eye<0?subjectMeter(r.p.faceX,r.p.eyeY,.08f,r.frameZoom):subjectMeter(r.p.p[eye][1],r.p.p[eye][0],.0375f,r.frameZoom);
             meter=id==14?meteringAt(.5f,.18f,.08f):subjectMeter(r.p.faceX,r.p.eyeY,.08f,r.frameZoom);
@@ -889,7 +883,6 @@ class Lens {
             currentEV=evRange.clamp(Math.round(target/step));
         }
         if(roomRecovery){
-            zoom=automaticZoom(1);
             if(variable)aperture=widestAperture;
             if(!r.tracking&&!r.p.person&&r.group==null&&r.food==null){
                 meter=meteringAt(.5f,.5f,.36f);if(focusMeter==null)focusMeter=meter;
@@ -920,6 +913,30 @@ class Lens {
             android.util.Log.w("OjjudaFocus","adjust",e);holiday=oldHoliday;roomRecovery=oldRecovery;zoom=z;currentEV=oldEV;aperture=oldAperture;meter=oldMeter;focusMeter=oldFocus;groupMeters=priorGroup;
         }
     }
+    private float framingZoom(Vision.Result r,float current,boolean holiday,boolean dim,boolean room,Shutter.Trail trail){
+        if(manualZoom || trail!=null)return zoom;
+        if(room || r.group!=null || r.food!=null)return 1;
+        if(r.tracking)return holiday?1:current;
+        if(r.light.subjectFrame!=null){
+            float target=detailZoom(r.light.subjectFrame.targetZoom(r.frameZoom));
+            return Math.abs(target-current)>.065f || target==1?target:current;
+        }
+        if(!r.p.person)return 1;
+        float scale=r.advice.scale;
+        if(holiday){
+            float target=detailZoom(Holiday.portraitZoom(r.p,r.light,r.frameZoom,maxZoom));
+            if(r.referenceFraming!=null && r.advice==r.referenceFraming){
+                float limit=r.light.mean>.37f&&r.light.face>.4f?3f:1.55f;
+                target=dim?1f:detailZoom(Guide.clamp(r.frameZoom*scale,1,Math.min(maxZoom,limit)));
+            }
+            return Math.abs(target-current)>.09f || target==1?target:current;
+        }
+        if(scale>=.89f && scale<=1.12f)return current;
+        float requested=detailZoom(current*scale);
+        float gradual=detailZoom(current*Guide.clamp(scale,.87f,1.14f));
+        return requested>gradual*1.35f?requested:gradual;
+    }
+
     private void deliverJpeg(int token,byte[] data){
         if(token!=gen||!finishPending())return;
         lastPhotoCompleted=SystemClock.elapsedRealtime();events.jpeg(data,shotOrientation);

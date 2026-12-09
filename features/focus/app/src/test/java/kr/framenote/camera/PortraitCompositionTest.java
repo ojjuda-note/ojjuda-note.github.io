@@ -72,7 +72,7 @@ public class PortraitCompositionTest {
             }
             Vision.Result placement=scene(4,-1,false);placement.portraitAligned=false;placement.advice.ready=true;
             camera.apply(placement);assertFalse(placement.advice.ready);
-            camera.chooseLook(CameraFilter.DAYLIGHT.key);camera.apply(scene(4,-1,false));assertEquals(-1,camera.grid.portraitMode);
+            camera.chooseLook(CameraFilter.DAYLIGHT.key);camera.apply(scene(4,-1,false));assertEquals(4,camera.grid.portraitMode);
         }
     }
 }

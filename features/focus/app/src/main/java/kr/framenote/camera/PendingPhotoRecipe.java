@@ -60,7 +60,7 @@ final class PendingPhotoRecipe {
 
     void write(File file)throws IOException{
         try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(file)))){
-            out.writeInt(4);
+            out.writeInt(5);
             out.writeInt(shot.style);out.writeInt(shot.id);out.writeBoolean(shot.selfieFace);
             out.writeBoolean(shot.blur);out.writeBoolean(shot.proportions);out.writeBoolean(shot.chooseEdits);
             out.writeBoolean(naturalFace);out.writeInt(faceStyle);
@@ -88,6 +88,7 @@ final class PendingPhotoRecipe {
                 out.writeFloat(shot.personalRetouch.light);
                 out.writeFloat(shot.personalRetouch.warmth);
             }
+            out.writeBoolean(l!=null&&l.keepReferenceHorizon(shot.reference));
         }
     }
     private static void writeValues(DataOutputStream out,int[] values)throws IOException{
@@ -105,7 +106,7 @@ final class PendingPhotoRecipe {
         shot=new MainActivity.Shot();learned=new int[3][];
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(new FileInputStream(file)))){
             int version=in.readInt();
-            if(version<1||version>4)throw new IOException("Unknown photo recipe");
+            if(version<1||version>5)throw new IOException("Unknown photo recipe");
             shot.style=in.readInt();shot.id=in.readInt();shot.selfieFace=in.readBoolean();
             shot.blur=in.readBoolean();shot.proportions=in.readBoolean();shot.chooseEdits=in.readBoolean();
             naturalFace=in.readBoolean();faceStyle=in.readInt();
@@ -135,6 +136,8 @@ final class PendingPhotoRecipe {
             }
             if (personal!=null) shot.personalRetouch=new PersonalRetouch(personal,
                     version>=4?in.readFloat():Float.NaN,version>=4?in.readFloat():Float.NaN);
+            boolean preserveHorizon=version>=5?in.readBoolean():shot.reference!=null&&shot.reference.kind==ReferenceLook.HORIZON;
+            if(shot.light!=null)shot.light.referenceHorizon=preserveHorizon;
         }
     }
 

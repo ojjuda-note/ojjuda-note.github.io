@@ -51,7 +51,7 @@ public class ReferenceCompositionGuidanceTest {
             assertEquals(-1,camera.grid.landscapeMode);
             camera.chooseLook(CameraFilter.DAYLIGHT.key);
             camera.apply(scene(0));
-            assertEquals(-1,camera.grid.landscapeMode);
+            assertEquals(0,camera.grid.landscapeMode);
         }
     }
 

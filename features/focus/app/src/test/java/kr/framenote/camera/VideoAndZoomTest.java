@@ -164,7 +164,7 @@ public class VideoAndZoomTest {
             lens.zoom=2f;lens.manualZoom=true;
             lens.setFilterCapture(true);assertEquals(2,lens.zoom,0);
             lens.setFilterCapture(false);assertEquals(2,lens.zoom,0);
-            lens.manualZoom=false;lens.setFilterCapture(true);assertEquals(1,lens.zoom,0);
+            lens.manualZoom=false;lens.setFilterCapture(true);assertEquals(2,lens.zoom,0);
         }
     }
 
