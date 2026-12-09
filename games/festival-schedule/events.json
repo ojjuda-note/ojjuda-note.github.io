@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09",
+  "updatedAt": "2026-12-10",
   "events": [
     {
       "id": "gongju-gunbam-2026",
@@ -27823,6 +27823,224 @@
       "verificationSources": [
         "https://access.visitkorea.or.kr/ms/detail.do?cotId=af1661e8-36fa-41be-baa1-444485d29bc8"
       ]
+    },
+    {
+      "id": "incheon-jemulpo-wave-market-20261219",
+      "title": "2026 제5차 제물포웨이브마켓",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-19",
+      "end": "2026-12-20",
+      "region": "인천",
+      "city": "제물포구",
+      "venue": "상상플랫폼 웨이브홀",
+      "address": "인천광역시 제물포구 월미로 33",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "지역 베이커리와 디저트, 크리스마스 소품을 만나는 실내 마켓입니다.",
+      "scheduleNote": "11:00~18:00",
+      "priceNote": "입장 무료 / 상품 및 체험별 요금은 공식 안내 확인",
+      "sourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD24061910001290339",
+      "sourceName": "인천관광공사 인천투어",
+      "sourceCheckedAt": "2026-12-10",
+      "status": "scheduled",
+      "tags": [
+        "크리스마스",
+        "마켓",
+        "먹거리"
+      ],
+      "accessNote": "반려견 동반 가능, 무료 주차 안내."
+    },
+    {
+      "id": "seoul-christmas-petshow-20261211",
+      "title": "2026 크리스마스 서울펫쇼",
+      "category": "expo",
+      "section": "performance",
+      "start": "2026-12-11",
+      "end": "2026-12-13",
+      "region": "서울",
+      "city": "강남구",
+      "venue": "SETEC 제1·제2·제3전시실",
+      "address": "서울특별시 강남구 남부순환로 3104",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "반려동물 관련 상품과 브랜드를 만나는 전시회입니다.",
+      "scheduleNote": "10:00~18:00",
+      "priceNote": "12월 10일까지 사전등록 무료 / 12월 11일부터 사전등록 5,000원 / 정가 7,000원",
+      "sourceUrl": "https://www.pet-show.co.kr/page/page179",
+      "sourceName": "서울펫쇼 주최 측",
+      "sourceCheckedAt": "2026-12-10",
+      "status": "scheduled",
+      "tags": [
+        "박람회",
+        "반려동물"
+      ],
+      "accessNote": "초등학생 이하 및 65세 이상(1960년 이전 출생자) 무료 입장 안내.",
+      "verificationSources": [
+        "https://www.setec.or.kr/front/schedule/view.do?sIdx=2325"
+      ]
+    },
+    {
+      "id": "seoul-tea-craft-fair-20261217",
+      "title": "2026 티& 크래프트 페어(하)",
+      "category": "expo",
+      "section": "performance",
+      "start": "2026-12-17",
+      "end": "2026-12-20",
+      "region": "서울",
+      "city": "강남구",
+      "venue": "SETEC 제3전시실",
+      "address": "서울특별시 강남구 남부순환로 3104",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "차와 티푸드, 공예품을 전시하고 시음·시연 프로그램을 운영합니다.",
+      "scheduleNote": "10:00~18:00",
+      "priceNote": "5,000원",
+      "sourceUrl": "https://www.setec.or.kr/front/schedule/view.do?sIdx=2294",
+      "sourceName": "SETEC",
+      "sourceCheckedAt": "2026-12-10",
+      "status": "scheduled",
+      "tags": [
+        "전시",
+        "차",
+        "공예"
+      ],
+      "accessNote": "체험 예약 및 세부 조건은 공식 안내 확인."
+    },
+    {
+      "id": "seoul-beaver-rocks-20261218",
+      "title": "Beaver Rocks 인디게임 & 컬처 페스티벌",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-18",
+      "end": "2026-12-20",
+      "region": "서울",
+      "city": "강남구",
+      "venue": "SETEC 제1·제2전시실",
+      "address": "서울특별시 강남구 남부순환로 3104",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "인디게임 체험과 창작자 교류를 즐기는 오프라인 행사입니다.",
+      "scheduleNote": "10:00~18:00 / 입장 마감 17:00",
+      "priceNote": "1일권 12월 17일까지 얼리버드 10,000원 / 현장 15,000원",
+      "sourceUrl": "https://beaverrocks.com/visitor/ticket",
+      "sourceName": "스마일게이트 퓨처랩",
+      "sourceCheckedAt": "2026-12-10",
+      "status": "scheduled",
+      "tags": [
+        "게임",
+        "문화",
+        "페스티벌"
+      ],
+      "accessNote": "1일권은 선택한 하루 입장, 모바일 티켓 확인 후 입장 팔찌 수령.",
+      "verificationSources": [
+        "https://beaverrocks.com/"
+      ]
+    },
+    {
+      "id": "seoul-sogongin-festa-20261222",
+      "title": "2026 소공인 페스타",
+      "category": "expo",
+      "section": "performance",
+      "start": "2026-12-22",
+      "end": "2026-12-23",
+      "region": "서울",
+      "city": "강남구",
+      "venue": "SETEC 제3전시실",
+      "address": "서울특별시 강남구 남부순환로 3104",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "소공인 제품과 제조 기술을 소개하는 전시 및 체험 행사입니다.",
+      "scheduleNote": "12월 22일 10:00~17:00 / 23일 10:00~16:00",
+      "priceNote": "공식 안내 확인",
+      "sourceUrl": "https://sogonginfesta.kr/index.html",
+      "sourceName": "중소벤처기업부·소상공인시장진흥공단",
+      "sourceCheckedAt": "2026-12-10",
+      "status": "scheduled",
+      "tags": [
+        "전시",
+        "소공인",
+        "체험"
+      ],
+      "accessNote": "사전등록 안내 확인.",
+      "verificationSources": [
+        "https://www.culture.go.kr/portal/cltInfo/oneCltInfo/oneCltInfoView.do?menuNo=200010&pblprfrSn=410370",
+        "https://clik.nanet.go.kr/event/detail.do?eventId=4185183&listReturnUrl=%2Fevent%2Findex.do%3Fquery%3D%26stDateYm%3D%26endDateYm%3D%26ctgryCl1%3DEV02%26pageIndex%3D1"
+      ]
+    },
+    {
+      "id": "seoul-speed-skating-allround-81-20261223",
+      "title": "제81회 전국남녀 종합 스피드스케이팅 선수권대회",
+      "category": "sport",
+      "section": "sports",
+      "start": "2026-12-23",
+      "end": "2026-12-24",
+      "region": "서울",
+      "city": "노원구",
+      "venue": "태릉국제스케이트장",
+      "address": "",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "전국남녀 종합 스피드스케이팅 선수권대회입니다.",
+      "scheduleNote": "세부 경기 시간 공식 안내 확인",
+      "priceNote": "공식 안내 확인",
+      "sourceUrl": "https://result.sports.or.kr/SK/INF001.do",
+      "sourceName": "대한빙상경기연맹 대회운영 정보",
+      "sourceCheckedAt": "2026-12-10",
+      "status": "scheduled",
+      "tags": [
+        "빙상",
+        "선수권대회"
+      ],
+      "accessNote": "일반 관람 가능 여부는 공식 안내 확인.",
+      "verificationSources": [
+        "https://www.mcst.go.kr/site/s_culture/sports/sportsList.jsp?pCurrentPage=3"
+      ],
+      "sportType": "스피드스케이팅"
+    },
+    {
+      "id": "seoul-speed-skating-sprint-53-20261223",
+      "title": "제53회 전국남녀 스프린트 스피드스케이팅 선수권대회",
+      "category": "sport",
+      "section": "sports",
+      "start": "2026-12-23",
+      "end": "2026-12-24",
+      "region": "서울",
+      "city": "노원구",
+      "venue": "태릉국제스케이트장",
+      "address": "",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "전국남녀 스프린트 스피드스케이팅 선수권대회입니다.",
+      "scheduleNote": "세부 경기 시간 공식 안내 확인",
+      "priceNote": "공식 안내 확인",
+      "sourceUrl": "https://result.sports.or.kr/SK/INF001.do",
+      "sourceName": "대한빙상경기연맹 대회운영 정보",
+      "sourceCheckedAt": "2026-12-10",
+      "status": "scheduled",
+      "tags": [
+        "빙상",
+        "선수권대회"
+      ],
+      "accessNote": "일반 관람 가능 여부는 공식 안내 확인.",
+      "verificationSources": [
+        "https://www.mcst.go.kr/site/s_culture/sports/sportsList.jsp?pCurrentPage=3"
+      ],
+      "sportType": "스피드스케이팅"
     }
   ]
 }
