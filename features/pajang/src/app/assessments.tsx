@@ -316,13 +316,13 @@ export function AssessmentHub({station,active,revision,onToast,onChanged,onMatch
     scrollCategory.current=true;setCategory(next);
   }
   function revealCategory(){
-    const controls=categoryControls.current,host=categoryHost.current;if(!controls||!host)return;
+    const controls=categoryControls.current;if(!controls)return;
     const bounds=controls.getBoundingClientRect();
     const mast=controls.ownerDocument.querySelector(".pajang-mast")?.getBoundingClientRect();
     const footer=controls.ownerDocument.querySelector(".station-nav")?.getBoundingClientRect();
     const top=Math.max(0,mast?.bottom??0),height=window.innerHeight||controls.ownerDocument.documentElement.clientHeight;
     const bottom=footer&&footer.height>0&&footer.top>height/2?Math.min(height,footer.top):height;
-    if(bounds.top<top||bounds.bottom>bottom)host.scrollIntoView({block:"start",behavior:"auto"});
+    if(bounds.top<top||bounds.bottom>bottom)controls.scrollIntoView({block:"start",behavior:"auto"});
   }
   function chooseCategory(next:AssessmentCategory){
     categorySwipe.current?.cancel();
@@ -367,11 +367,11 @@ export function AssessmentHub({station,active,revision,onToast,onChanged,onMatch
   const catalog=(state?.catalog.filter(item=>currentCategory==="results"?state.results.some(row=>row.testId===item.id&&row.version===item.version):assessmentCategory(item)===currentCategory)??[]).sort((a,b)=>Number(!!b.typeProfile)-Number(!!a.typeProfile));
   return <section className="assessment-hub" aria-label="성향검사">
     <div className="assessment-hub-heading"><h2>성향검사</h2></div>
+    <div className="assessment-category-browser" data-main-swipe="off" ref={categoryHost}>
     <div className="assessment-categories pj-assessment-categories" role="group" aria-label="검사 종류" data-main-swipe="off">{categories.map(([id,label])=><button key={id} type="button" className="pj-assessment-category" aria-pressed={currentCategory===id} onClick={()=>chooseCategory(id)}>
       <img className="pj-assessment-category-image" src={visualMedia(assessmentImages[id])} alt="" loading="lazy" decoding="async"/>
       <span className="pj-assessment-category-label">{label}{id==="results"&&state&&<span className="pj-assessment-category-count">{" "+state.results.length}</span>}</span>
     </button>)}</div>
-    <div className="assessment-category-browser" data-main-swipe="off" ref={categoryHost}>
     <div className="assessment-category-controls" ref={categoryControls}>
       <button type="button" className="assessment-category-prev" aria-label="이전 검사 종류" disabled={categoryIndex===0} onClick={()=>chooseCategory(categories[categoryIndex-1][0])}><I n="chevron" s={18}/></button>
       <span className="assessment-category-progress" role="status" aria-live="polite"><span>{categories[categoryIndex][1]}</span><span className="assessment-category-dots" aria-hidden="true">{categories.map(([id])=><i key={id} data-active={currentCategory===id?"true":"false"}/>)}</span><span className="pajang-screen-reader">{categoryIndex+1} / {categories.length}</span></span>

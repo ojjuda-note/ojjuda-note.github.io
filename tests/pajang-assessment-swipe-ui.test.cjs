@@ -138,6 +138,31 @@ test('card and button drags do not start a test; category taps and arrows retain
   assert.equal(f.button('검사 시작').disabled,true,'clinical consent still requires a deliberate choice');
 });
 
+test('top category images accept touch and mouse swipes while vertical scrolling and normal taps remain available',async t=>{
+  const f=await fixture(t);
+  for(const mode of ['touch','pointer']){
+    await f.choose('성격');
+    const image=f.category('감정').querySelector('img');
+    const horizontal=drag(f,{target:image,mode});
+    assert.equal(horizontal.move.defaultPrevented,true);
+    assert.equal(f.host().dataset.swipeLabel,'관계');
+    assert.notEqual(f.panel().style.transform,'');
+    horizontal.finish();
+    const generated=new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1});image.dispatchEvent(generated);
+    assert.equal(generated.defaultPrevented,true,'dragging an image does not also select the category beneath it');
+    await wait(()=>f.selected()==='관계');await f.settled();
+    const vertical=drag(f,{target:image,mode,dx:-15,dy:100});vertical.finish();
+    assert.equal(vertical.move.defaultPrevented,false);assert.equal(f.selected(),'관계');
+    const reverse=drag(f,{target:image,mode,dx:90});reverse.finish();
+    await wait(()=>f.selected()==='성격');await f.settled();
+    event(f,image,mode,mode==='touch'?'touchstart':'pointerdown',200,100);
+    event(f,image,mode,mode==='touch'?'touchend':'pointerup',200,100);
+    const tap=new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1});image.dispatchEvent(tap);
+    assert.equal(tap.defaultPrevented,false);await wait(()=>f.selected()==='감정');
+  }
+  assert.equal(f.calls.length,1,'category gestures never save or reload answers');
+});
+
 test('short, cancelled and vertical category gestures restore their surface without changing selection',async t=>{
   const f=await fixture(t);
   for(const mode of ['touch','pointer']){
@@ -203,9 +228,9 @@ test('catalogs without adult assessments keep five category stops and scroll hid
   drag(f).finish();await wait(()=>f.selected()==='관계');await f.settled();
   assert.equal(f.scrolls.length,0,'visible category headings keep their window position');
   rect(controls,-250,-200);await f.choose('내 결과');await wait(()=>f.scrolls.length===1);
-  assert.equal(f.scrolls[0].node,f.host());assert.deepEqual(f.scrolls[0].options,{block:'start',behavior:'auto'});
+  assert.equal(f.scrolls[0].node,controls);assert.deepEqual(f.scrolls[0].options,{block:'start',behavior:'auto'});
   rect(controls,680,730);await f.choose('성격');await wait(()=>f.scrolls.length===2);
-  assert.equal(f.scrolls[1].node,f.host(),'a heading behind the bottom menu is brought back above it');
+  assert.equal(f.scrolls[1].node,controls,'a heading behind the bottom menu is brought back above it');
   f.setReduced(true);rect(controls,-250,-200);
   const gesture=drag(f);
   assert.equal(f.panel().style.transform,'','reduced motion does not translate with the gesture');

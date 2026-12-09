@@ -185,7 +185,7 @@ test('a saved sample can be changed to another full sample and then to an indepe
   input(f.w,'급한 연락인지 먼저 문자로 확인해요.');await submit(f);
   await wait(()=>acknowledged(f,'급한 연락인지 먼저 문자로 확인해요.'));
   assert.equal(field(f),custom,'saving and moving the editor keeps the same textarea node');
-  assert.ok(f.w.document.querySelector('.pj-has-written-answer').firstElementChild.contains(custom),'the saved written answer appears before other choices');
+  assert.ok(f.w.document.querySelector('.pj-has-written-answer').lastElementChild.contains(custom),'the saved written answer stays below the choices and its heading');
   assert.equal(f.w.document.querySelector('.pj-answer-alternatives').textContent,'다른 답 고르기');
   assert.equal(writes(f)[1].args.p_action,'edit-answer');
   assert.equal(writes(f)[1].args.p_data.previousBody,lateCall.samples[2]);

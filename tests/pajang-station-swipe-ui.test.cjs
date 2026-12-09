@@ -157,6 +157,7 @@ test('reduced motion is read for each gesture and keeps navigation usable withou
 test('editing and sliders stay protected while touch drags on choices and buttons preserve taps and suppress generated clicks',async t=>{
   const f=await fixture(t,{pointerEvents:true,question:{id:7,kind:'question',q:['입력 중인 질문'],answers:['먼저 이야기를 들어요.']}});
   const doc=f.w.document;
+  doc.querySelector('.pj-answer-custom input').click();
   await wait(()=>doc.querySelector('#today-answer-body'));
   await go(f,'검사');
   await wait(()=>doc.querySelector('.assessments-page .assessment-card button'));
@@ -252,10 +253,16 @@ test('assessment category swipes consume card gestures while the footer still sw
   assert.deepEqual([...browser.querySelectorAll('.assessment-card h3')].map(node=>node.textContent),['사랑 주고받기','용서와 화해']);
   assert.equal(current(f),'검사');assert.equal(pageIndex(f),before);assert.equal(f.w.location.href,href);
   assert.equal(doc.querySelector('.assessment-introduction'),null);
+  const categoryImage=doc.querySelector('.assessment-categories img');
+  gesture(f,{target:categoryImage,mode:'pointer'});
+  const imageClick=new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1});categoryImage.dispatchEvent(imageClick);
+  assert.equal(imageClick.defaultPrevented,true,'the category image does not activate after a mouse drag');
+  await wait(()=>selected()==='감정');await wait(()=>!browser.hasAttribute('data-swipe-phase'));
+  assert.equal(current(f),'검사');assert.equal(pageIndex(f),before);assert.equal(f.w.location.href,href);
   gesture(f,{target:doc.querySelector('.station-nav'),mode:'touch'});await arrived(f,'내 정보');
   assert.equal(pageIndex(f),before+1);
   gesture(f,{target:doc.querySelector('.station-nav'),mode:'touch',dx:100});await arrived(f,'검사');
-  assert.equal(selected(),'관계','the selected category survives leaving and returning to the main page');
+  assert.equal(selected(),'감정','the selected category survives leaving and returning to the main page');
   cleanMotion(layout(f),main(f));
 });
 
