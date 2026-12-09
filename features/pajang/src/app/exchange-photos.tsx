@@ -13,10 +13,25 @@ export async function photos<T>(db:Db, action:string, peer?:string, id?:string):
   return data as T;
 }
 
-export async function removeAllExchangePhotos() {
+export async function backgroundPhotos<T>(db:Db,action:string,id?:string):Promise<T> {
+  const {data,error}=await db.rpc("pajang_background_photos",{p_action:action,p_photo:id??null});
+  if(error)throw Object.assign(new Error(error.message),{code:error.code});
+  return data as T;
+}
+
+export async function removeAllExchangePhotos(expectedPerson:string) {
   const db = await window.OjjudaGetClient();
-  const files = await photos<Photo[]>(db,"list");
-  if (!Array.isArray(files) || !files.length) return;
+  const {data:{session}}=await db.auth.getSession();
+  const owner=session?.user?.id;
+  if(!owner)throw new Error("다시 로그인해 주세요.");
+  const {data:profile,error:profileError}=await db.rpc("pajang_card_background",{p_expected_person:expectedPerson});
+  if(profileError||profile?.person!==expectedPerson)throw new Error("계정이 바뀌었어요. 다시 열어 주세요.");
+  const lists=await Promise.all([photos<Photo[]>(db,"list"),backgroundPhotos<Photo[]>(db,"list")]);
+  if(lists.some(list=>!Array.isArray(list)))throw new Error("사진 목록을 확인하지 못했어요. 다시 시도해 주세요.");
+  const files=lists.flat();
+  const {data:{session:current}}=await db.auth.getSession();
+  if(current?.user?.id!==owner||files.some(file=>!file.path.startsWith(expectedPerson+"/")))throw new Error("계정이 바뀌었어요. 다시 열어 주세요.");
+  if (!files.length) return;
   const {error} = await db.storage.from(bucket).remove(files.map(item=>item.path));
   if (error) throw new Error("사진을 모두 지우지 못했어요. 다시 시도해 주세요.");
   // The profile-delete transaction releases all now-empty reservations via its FK cascade.
@@ -76,13 +91,32 @@ function PrivatePhoto({photo,number}:{photo:Photo;number:number}) {
 }
 
 export async function uploadExchangePhoto(db:Db,file:File,owner:string,signal?:AbortSignal):Promise<Photo> {
+  return uploadPhoto(db,file,owner,"exchange",signal);
+}
+
+export async function uploadBackgroundPhoto(db:Db,file:File,owner:string,signal?:AbortSignal):Promise<Photo> {
+  return uploadPhoto(db,file,owner,"background",signal);
+}
+
+export async function removeBackgroundPhoto(db:Db,photo:Photo,owner:string) {
+  const {data:{session}}=await db.auth.getSession();
+  if(session?.user?.id!==owner)throw new Error("로그인 계정이 바뀌었어요. 다시 열어 주세요.");
+  const {error}=await db.storage.from(bucket).remove([photo.path]);
+  if(error)throw new Error("사진을 지우지 못했어요. 다시 시도해 주세요.");
+  const {data:{session:current}}=await db.auth.getSession();
+  if(current?.user?.id!==owner)throw new Error("로그인 계정이 바뀌었어요. 다시 열어 주세요.");
+  await backgroundPhotos(db,"release",photo.id);
+}
+
+async function uploadPhoto(db:Db,file:File,owner:string,purpose:"exchange"|"background",signal?:AbortSignal):Promise<Photo> {
+  const request=<T,>(action:string,id?:string)=>purpose==="background"?backgroundPhotos<T>(db,action,id):photos<T>(db,action,undefined,id);
   const body=await jpeg(file);
   signal?.throwIfAborted();
   const {data:{session}}=await db.auth.getSession();
   signal?.throwIfAborted();
   if(session?.user?.id!==owner) throw new Error("로그인 계정이 바뀌었어요. 사진을 다시 선택해 주세요.");
   const id=crypto.randomUUID();
-  const item=await photos<Photo>(db,"reserve",undefined,id);
+  const item=await request<Photo>("reserve",id);
   try {
     signal?.throwIfAborted();
     const {data:{session:current}}=await db.auth.getSession();
@@ -95,10 +129,10 @@ export async function uploadExchangePhoto(db:Db,file:File,owner:string,signal?:A
     const {data:{session:current}}=await db.auth.getSession();
     if(current?.user?.id!==owner)throw cause;
     // A connection can drop after Storage accepted the file. Re-read before freeing the reservation.
-    const listed=await photos<Photo[]>(db,"list");
+    const listed=await request<Photo[]>("list");
     const uploaded=listed.find(p=>p.id===id);
     if(uploaded)return uploaded;
-    await photos(db,"release",undefined,id);
+    await request("release",id);
     throw new Error("사진을 올리지 못했어요. 다시 시도해 주세요.",{cause});
   }
 }
