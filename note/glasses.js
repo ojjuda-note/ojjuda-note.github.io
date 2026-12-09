@@ -405,8 +405,9 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
     }
     try {
       if (owner) {
-        const choice=await service.preference(db,owner,{refresh:true,signal});
-        if (!choice.enabled) throw Error('공원 설정에서 위치를 켜 주세요.');
+        // Park's own switch, not the Pajang radar setting.
+        const choice=service.parkChoice?.(owner)||{enabled:true,version:0};
+        if (!choice.enabled) throw Error('공원에서 위치를 켜 주세요.');
         await service.authorizePosition(db,owner,{park:true,signal});
       }
       if (tracking!==active) return;
@@ -509,9 +510,9 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
         // Wait until Supabase releases its auth lock.
         setTimeout(() => {
           if (owner !== id) return;
-          if (id && service) stopPreference = service.observe(db,id,choice => {
+          if (id && service) stopPreference = service.observePark?.(id,choice => {
             if (id===owner && tracking && !choice.enabled) { locationFailed=true; resetFeed('위치 사용 제한'); }
-          });
+          }) || (() => {});
           autoLocate();
           if (!sample && !tracking) void loadCards(null,tracking);
         }, 0);

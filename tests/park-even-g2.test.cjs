@@ -36,7 +36,9 @@ async function setup({now=Date.now(),granted=false,user='member',installed=false
   window.OjjudaLocation={preference:async()=>({enabled:true}),authorizePosition:async()=>({}),
     readGuestPosition:guestFix || (async()=>({latitude:37.56654,longitude:126.9781,accuracy:12,capturedAt:clock})),
     weatherGrid:()=>({nx:60,ny:127}),
-    observe(_db,_acct,cb){pref=cb;return ()=>{};},weatherCell:()=>({nx:60,ny:127}),
+    observe(_db,_acct,cb){pref=cb;return ()=>{};},
+    parkChoice:()=>({enabled:true,version:0}),observePark(_id,cb){pref=cb;return ()=>{};},
+    weatherCell:()=>({nx:60,ny:127}),
     readPosition:async()=>({latitude:37.5665,longitude:126.978,accuracy:5,speed:3,capturedAt:clock})};
   window.OjjudaEvenG2={readPhonePosition:nativeFix};
   const ctx={window,document,location:{href:'https://ojjuda.kr/park/glasses.html'},URL,URLSearchParams,Date:Clock,

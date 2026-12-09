@@ -1,4 +1,5 @@
-// 공원 글쓰기 위치 스위치: 켜짐은 저장이 먼저이고, 측위 실패·권한 미허용이 설정을 끄지 않는다.
+// 공원 글쓰기 위치 스위치: 공원만의 설정으로 저장되고, 켜짐은 저장이 먼저이며,
+// 측위 실패·권한 미허용이 설정을 끄지 않는다. 파장의 위치 설정과는 주고받지 않는다.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -15,6 +16,7 @@ const fixtureSource = source.slice(0, authBoot) + source.slice(afterAuthBoot);
 const html = fs.readFileSync(path.join(root, 'park/index.html'), 'utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
 const owner = 'account-a';
 const settingsKey = `ojjuda-note-composer-settings-v1:${owner}`;
+const parkKey = `ojjuda.park.location-enabled:${owner}`;
 const settle = () => new Promise(resolve => setImmediate(resolve));
 const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settle(); };
 
@@ -22,14 +24,16 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
   let dom, window, document;
   const errors = [];
   const preferences = new Map();
+  const calls = { shared: 0 };
   const geo = { permission: 'granted', mode: 'ok', calls: 0, pending: [], failed: 0 };
   const fix = () => ({ coords: { latitude: 36.3501, longitude: 127.4311, accuracy: 25 }, timestamp: Date.now() });
   const stored = () => JSON.parse(window.localStorage.getItem(settingsKey) || 'null');
+  const parkStored = () => JSON.parse(window.localStorage.getItem(parkKey) || 'null');
   const run = code => new vm.Script(code).runInContext(dom.getInternalVMContext());
   const switchState = () => document.getElementById('card-location-button').getAttribute('aria-checked');
   const status = () => document.getElementById('card-location-status');
 
-  function boot({ enabled = true, version = 0 } = {}) {
+  function boot({ enabled = true, version = 0, parkSaved = null, settingsSaved = null } = {}) {
     dom?.window.close();
     dom = new JSDOM(html, { url: 'https://note.test/note/', runScripts: 'outside-only', pretendToBeVisual: true });
     window = dom.window; document = window.document;
@@ -38,9 +42,13 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
     window.scrollTo = () => {};
     window.HTMLElement.prototype.scrollTo = () => {};
     window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
-    preferences.clear();
+    preferences.clear(); calls.shared = 0;
     preferences.set(owner, { enabled, version });
     geo.calls = 0; geo.pending = []; geo.failed = 0; geo.mode = 'ok'; geo.permission = 'granted'; geo.failCode = 1;
+    window.localStorage.removeItem(settingsKey);
+    window.localStorage.removeItem(parkKey);
+    if (parkSaved !== null) window.localStorage.setItem(parkKey, JSON.stringify(parkSaved));
+    if (settingsSaved !== null) window.localStorage.setItem(settingsKey, JSON.stringify(settingsSaved));
     Object.defineProperty(window.navigator, 'permissions', { configurable: true,
       value: { query: async () => ({ state: geo.permission, addEventListener() {}, removeEventListener() {} }) } });
     Object.defineProperty(window.navigator, 'geolocation', { configurable: true, value: {
@@ -60,7 +68,9 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
       rpc: async (name, args = {}) => {
         if (name === 'get_my_member_identity') return { data: { gender: run('myGender') } };
         if (name === 'park_guardian_location_allowed') return { data: true };
-        if (name !== 'ojjuda_location_preference') return { data: null };
+        // Park must never read or write the Pajang radar preference.
+        if (name === 'ojjuda_location_preference') { calls.shared++; }
+        else return { data: null };
         const account = args.p_account_id;
         let preference = preferences.get(account) || { enabled: true, version: 0 };
         if (typeof args.p_enabled === 'boolean' || (args.p_legacy_disabled && preference.version === 0 && preference.enabled)) {
@@ -95,26 +105,39 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
     assert.equal(switchState(), 'true', 'a member opens the writer with location on by default');
     assert.equal(run('writingPosition.latitude'), 36.3501);
     assert.equal(geo.calls, 1);
+    assert.equal(status().textContent, '공원에서 위치를 사용해요.');
 
-    // 직접 끈 경우: 저장되고, 다시 열어도 꺼진 상태이며 GPS를 부르지 않는다.
+    // 직접 끈 경우: 공원 설정으로 저장되고, 다시 열어도 꺼진 상태이며 GPS를 부르지 않는다.
     await click();
     assert.equal(switchState(), 'false');
-    assert.deepEqual(preferences.get(owner), { enabled: false, version: 1 }, 'turning off is saved');
+    assert.deepEqual(parkStored(), { enabled: false, version: 1 }, 'the Park switch is saved on its own');
     assert.equal(stored().locationEnabled, false);
+    assert.equal(calls.shared, 0, 'Park never writes the Pajang radar preference');
+    assert.deepEqual(preferences.get(owner), { enabled: true, version: 0 }, 'the Pajang setting is untouched');
+    assert.equal(status().textContent, '공원 위치를 껐어요.');
     const callsAfterOff = geo.calls;
     close(); await open();
     assert.equal(switchState(), 'false', 'a saved off choice still opens off');
     assert.equal(geo.calls, callsAfterOff, 'a saved off choice never asks for a location');
 
+    // 파장에서 위치를 껐어도 공원 스위치는 켜진 채로 남는다.
+    run("window.OjjudaLocation.acceptPreference(session.user.id,{enabled:false,version:4})");
+    run("window.OjjudaLocation.parkChoice(session.user.id)");
+    await click();
+    assert.equal(switchState(), 'true', 'the Pajang radar switch does not decide the Park switch');
+    await click();
+    assert.equal(switchState(), 'false');
+    assert.equal(calls.shared, 0);
+
     // 끈 뒤 다시 켜기: 휴대폰이 늦게 답해도 켜짐이 먼저 저장된다.
     geo.mode = 'hold';
     await click();
     assert.equal(switchState(), 'true', 'the switch shows on as soon as the member turns it on');
-    assert.deepEqual(preferences.get(owner), { enabled: true, version: 2 }, 'the on choice is saved before the phone answers');
+    assert.deepEqual(parkStored(), { enabled: true, version: 4 }, 'the on choice is saved before the phone answers');
     assert.equal(stored().locationEnabled, true);
     assert.equal(geo.pending.length, 1, 'the phone was asked after the choice was saved');
     close();
-    assert.equal(preferences.get(owner).enabled, true, 'closing the writer while the phone is pending keeps the setting');
+    assert.equal(parkStored().enabled, true, 'closing the writer while the phone is pending keeps the setting');
     geo.mode = 'ok';
     await open();
     assert.equal(switchState(), 'true', 'the saved on choice survives closing the writer mid-fix');
@@ -128,7 +151,7 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
     assert.equal(status().hidden, false);
     assert.match(status().textContent, /권한이 막혀/);
     assert.equal(run('writingPosition'), null, 'a failed fix saves no location with the card');
-    assert.equal(preferences.get(owner).enabled, true);
+    assert.equal(parkStored().enabled, true);
     geo.mode = 'ok';
     close(); await open();
     assert.equal(switchState(), 'true', 'the saved on choice survives a failed fix');
@@ -140,7 +163,7 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
     close(); await open();
     assert.equal(geo.calls, callsBeforePrompt, 'an unapproved permission is not asked in the background');
     assert.equal(switchState(), 'true', 'an unapproved permission is not a switch-off');
-    assert.equal(preferences.get(owner).enabled, true);
+    assert.equal(parkStored().enabled, true);
     assert.equal(status().hidden, false);
     assert.equal(status().textContent, '위치를 한 번 누르면 현재 위치를 확인해요.');
     geo.permission = 'granted';
@@ -148,23 +171,23 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
     assert.equal(geo.calls, callsBeforePrompt + 1, 'tapping the on switch asks the phone instead of turning it off');
     assert.equal(switchState(), 'true');
     assert.equal(run('writingPosition.latitude'), 36.3501);
-    assert.equal(preferences.get(owner).enabled, true);
+    assert.equal(parkStored().enabled, true);
 
     // 다시 끄면 꺼짐이 유지된다.
     await click();
     assert.equal(switchState(), 'false');
-    assert.equal(preferences.get(owner).enabled, false);
+    assert.equal(parkStored().enabled, false);
     close(); await open();
     assert.equal(switchState(), 'false');
 
-    // 다른 화면이 먼저 바꾼 설정(PT412)도 최신 버전으로 다시 저장한다.
-    preferences.set(owner, { enabled: false, version: 9 });
-    await click();
-    assert.equal(switchState(), 'true');
-    assert.deepEqual(preferences.get(owner), { enabled: true, version: 10 }, 'a concurrent settings change is retried with its latest version');
-    assert.equal(run('writingPosition.latitude'), 36.3501);
+    // 이 스위치가 생기기 전에 글쓰기에서 꺼 두었던 설정도 그대로 꺼진 채로 열린다.
+    boot({ parkSaved: null, settingsSaved: { locationEnabled: false } });
+    await open();
+    assert.equal(switchState(), 'false', 'a composer turn-off saved before this switch still opens off');
+    assert.equal(geo.calls, 0);
+    assert.equal(status().textContent, '공원 위치가 꺼져 있어요.');
 
     assert.deepEqual(errors, []);
-    console.log('PASS: Park location stays on after a failed fix or an unapproved permission, is saved before the phone answers, and only a direct tap turns it off.');
+    console.log('PASS: Park keeps its own location switch, saves the choice before the phone answers, lets only a direct tap turn it off, and never touches the Pajang radar setting.');
   } finally { dom?.window.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

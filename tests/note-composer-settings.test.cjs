@@ -25,6 +25,7 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
     location: $('#card-location-button').getAttribute('aria-checked') === 'true'
   })`)));
   const stored = id => JSON.parse(window.localStorage.getItem(key(id)));
+  const parkPreference = id => JSON.parse(window.localStorage.getItem(`ojjuda.park.location-enabled:${id}`) || 'null') || {enabled:true};
   const styleChoices = () => ({
     font: document.getElementById('compose-font').value,
     size: document.getElementById('compose-size').value,
@@ -112,10 +113,10 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
       // Production saves the on choice before it asks the phone, so this fixture does too.
       currentPosition = async (fresh=false,enable=false,signal) => {
         const owner=session.user.id;
-        let choice=await window.OjjudaLocation.preference(client,owner);
+        let choice=window.OjjudaLocation.parkChoice(owner);
         if(enable&&!choice.enabled){
           window.geoSaves++;
-          choice=await window.OjjudaLocation.setPreference(client,owner,true,choice.version);
+          choice=window.OjjudaLocation.setParkChoice(owner,true);
         }
         if(!choice.enabled&&!enable)throw Object.assign(Error('위치가 꺼져 있어요.'),{code:'disabled'});
         window.geoCalls++;
@@ -282,10 +283,10 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
 
     // Turning the switch on is a saved choice: it must survive a fix that fails.
     await locationClick();
-    assert.equal(sharedPreferences.get('account-a').enabled, false);
+    assert.equal(parkPreference('account-a').enabled, false, 'turning off is kept in the Park switch');
     window.geoFailure = { code: 3, message: '위치 확인 시간이 지났어요. 다시 시도해 주세요.' };
     await locationClick();
-    assert.equal(sharedPreferences.get('account-a').enabled, true, 'the on choice is saved even when the fix fails');
+    assert.equal(parkPreference('account-a').enabled, true, 'the on choice is saved even when the fix fails');
     assert.equal(choices().location, true, 'a failed fix leaves the switch on');
     assert.equal(document.getElementById('card-location-status').hidden, false);
     assert.equal(document.getElementById('card-location-status').textContent, '위치 확인 시간이 지났어요. 다시 시도해 주세요.');
@@ -561,28 +562,29 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
     assert.match(preview(), /\/226\.jpg/);
     close();boot('shared-member','female');await open();
     run('watchLocationPreference(session.user.id)');await settle();
+    // 파장 레이더 설정은 공원 스위치를 더 이상 움직이지 않는다.
     await run(`(async()=>{
       const service=window.OjjudaLocation,id=session.user.id,p=await service.preference(client,id);
       await service.setPreference(client,id,false,p.version);
     })()`);await settle();
-    assert.equal(choices().location,false,'Pajang/shared off updates the real Park switch');
-    assert.equal(run('writingPosition'),null,'shared off clears the pending publishing location');
+    assert.equal(choices().location,true,'a Pajang turn-off leaves the Park switch on');
+    assert.notEqual(run('writingPosition'),null,'the Park publishing location stays');
     await run(`(async()=>{
       const service=window.OjjudaLocation,id=session.user.id,p=await service.preference(client,id);
       await service.setPreference(client,id,true,p.version);
     })()`);await settle();
-    assert.equal(choices().location,true,'shared on restores the Park switch');
+    assert.equal(choices().location,true,'a Pajang turn-on does not decide the Park switch either');
+    // 공원에서 끄면 파장 설정은 그대로 남는다.
     await locationClick();
-    assert.equal((await run('window.OjjudaLocation.preference(client,session.user.id)')).enabled,false,'Park off is saved for Pajang');
+    assert.equal(choices().location,false,'a Park tap turns the Park switch off');
+    assert.equal((await run('window.OjjudaLocation.preference(client,session.user.id)')).enabled,true,
+      'the Park turn-off leaves the Pajang setting alone');
     window.deferGeo=true;
-    await run(`(async()=>{
-      const service=window.OjjudaLocation,id=session.user.id,p=await service.preference(client,id);
-      await service.setPreference(client,id,true,p.version);
-    })()`);await settle();
+    await locationClick();   // 공원 다시 켜기: 휴대폰 응답을 기다린다
     assert.equal(document.getElementById('card-location-button').disabled,false,'Park can turn off while an automatic fix is pending');
     await locationClick();
     window.resolveGeo({latitude:36,longitude:128});await settle();
-    assert.equal(choices().location,false,'late automatic fix keeps the shared off choice');
+    assert.equal(choices().location,false,'a late automatic fix cannot undo the Park turn-off');
     assert.equal(run('writingPosition'),null);
     run('stopLocationPreference()');
     close();boot('pending-identity','male');window.deferIdentity=true;

@@ -510,7 +510,11 @@ test('Park paints its public cards before optional GPS and defers feature-only s
     'the card DOM is built before location acquisition starts');
   assert.match(feedSource,/requestAnimationFrame\(\(\) => requestAnimationFrame\(locateAfterPaint\)\)/,
     'allow the first cards to paint before checking GPS');
-  assert.ok(feedSource.indexOf('positionIfAlreadyGranted()')>feedSource.indexOf('const locateAfterPaint ='));
+  const locateAt=feedSource.indexOf('const locateAfterPaint =');
+  assert.ok(feedSource.indexOf('positionIfAlreadyGranted()',locateAt)>locateAt,
+    'the after-paint warm-up checks the granted permission before GPS');
+  assert.match(feedSource,/permission === 'granted'\) \{[\s\S]{0,120}positionIfAlreadyGranted\(\)/,
+    'a stale 근처 fix is taken again only when the browser already allows location');
   for (const path of ['/note/map.css', '/note/composer-tools.css']) {
     assert.ok(!html.includes('href="' + path + '?'), path + ' loads when its feature opens');
   }

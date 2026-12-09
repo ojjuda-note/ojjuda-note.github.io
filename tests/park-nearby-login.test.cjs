@@ -30,6 +30,8 @@ async function fixture(t, initialSession) {
   };
   w.OjjudaLocation = {
     current:() => ({enabled}), observe:() => () => {}, forget() {},
+    parkChoice() {return {enabled,version:0};},
+    observePark() {return () => {};},
     async authorizePosition() {},
     async preference() {return {enabled,version:0};},
     async readPosition() {
@@ -37,6 +39,7 @@ async function fixture(t, initialSession) {
       if (positionError) throw positionError;
       return {latitude:37.5,longitude:127,capturedAt:Date.now()};
     },
+    setParkChoice(_id, next) {calls.preferences++;enabled = next;return {enabled,version:1};},
     async setPreference(_client, _id, next) {calls.preferences++;enabled = next;}
   };
   w.OJJUDA_CONFIG = {supabaseUrl:'https://fixture.test',supabaseKey:'fixture'};

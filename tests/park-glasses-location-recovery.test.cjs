@@ -70,6 +70,7 @@ async function setup({user='guest',steps=[locate],installed=false,bridge=true,re
   window.OJJUDA_CONFIG={supabaseUrl:'https://example.test',supabaseKey:'test'};
   window.OjjudaLocation={preference:async()=>({enabled:true}),authorizePosition:async()=>({}),
     readGuestPosition:nextFix,readPosition:nextFix,observe(){return ()=>{};},
+    parkChoice:()=>({enabled:true,version:0}),observePark(){return ()=>{};},
     weatherGrid:cell||(()=>({nx:92,ny:131})),weatherCell:cell||(()=>({nx:92,ny:131}))};
   window.OjjudaEvenG2=bridge?{readPhonePosition:nextFix}:undefined;
   const ctx={window,document,location:{href:'https://ojjuda.kr/park/glasses.html'},URL,URLSearchParams,Date:Clock,

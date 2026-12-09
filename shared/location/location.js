@@ -84,6 +84,9 @@ async function measurePosition({signal,onProgress,fresh=false,preciseTimeout=200
 }
 
 const preferences=new Map(),listeners=new Map(),active=new Map();
+// Park keeps its own switch. The account preference above is Pajang's radar
+// choice, so one service turning location off could stop the other.
+const parkChoices=new Map(),parkListeners=new Map(),parkActive=new Map();
 let host=root;
 try{if(root.top&&root.location?.origin&&root.top.location.origin===root.location.origin)host=root.top;}catch{}
 // KMA's official DFS Lambert projection, 5 km grid. Raw weather coordinates
@@ -147,7 +150,72 @@ function acceptPreference(accountId,value,broadcast=false){
   }
   return next;
 }
-function received(value){if(value?.accountId)acceptPreference(value.accountId,value);}
+// Park's choice is this browser's, so it never round-trips through the Pajang
+// preference RPC. The composer settings key keeps a turn-off saved before this
+// switch existed.
+const parkPrefix='ojjuda.park.location-enabled:',composerPrefix='ojjuda-note-composer-settings-v1:';
+function storedParkChoice(accountId){
+  let raw=null;
+  try{raw=localStorage.getItem(parkPrefix+accountId);}catch{}
+  if(raw!==null){
+    if(raw==='true'||raw==='false')return {enabled:raw==='true',version:1};
+    try{
+      const value=JSON.parse(raw);
+      if(typeof value==='boolean')return {enabled:value,version:1};
+      if(typeof value?.enabled==='boolean')return {enabled:value.enabled,
+        version:Number.isSafeInteger(value.version)&&value.version>0?value.version:1};
+    }catch{}
+  }
+  try{
+    const settings=JSON.parse(localStorage.getItem(composerPrefix+accountId)||'null');
+    if(typeof settings?.locationEnabled==='boolean')return {enabled:settings.locationEnabled,version:0};
+  }catch{}
+  return null;
+}
+function parkChoice(accountId){
+  if(!accountId)return {enabled:true,version:0};
+  const cached=parkChoices.get(accountId);
+  if(cached)return cached;
+  const choice=storedParkChoice(accountId)||{enabled:true,version:0};
+  parkChoices.set(accountId,choice);
+  return choice;
+}
+function acceptParkChoice(accountId,value){
+  if(!accountId||typeof value?.enabled!=='boolean')return;
+  const previous=parkChoices.get(accountId);
+  const next={enabled:value.enabled,version:Number.isSafeInteger(value.version)?value.version:0};
+  if(previous&&previous.version>next.version)return previous;
+  parkChoices.set(accountId,next);
+  const changed=!previous||previous.enabled!==next.enabled;
+  if(!next.enabled){
+    clearPosition(accountId);notifyWeather(null,accountId);
+    for(const controller of parkActive.get(accountId)||[])controller.abort(failure('disabled'));
+  }
+  if(changed)for(const listener of parkListeners.get(accountId)||[])listener(next);
+  return next;
+}
+function setParkChoice(accountId,enabled){
+  const previous=parkChoice(accountId);
+  const next={enabled:enabled===true,version:(previous.version||0)+1};
+  try{localStorage.setItem(parkPrefix+accountId,JSON.stringify(next));}catch{}
+  acceptParkChoice(accountId,next);
+  const message={park:true,accountId,enabled:next.enabled,version:next.version};
+  channel?.postMessage(message);
+  try{localStorage.setItem(signalKey,JSON.stringify(message));}catch{}
+  return next;
+}
+function observePark(accountId,callback){
+  if(!parkListeners.has(accountId))parkListeners.set(accountId,new Set());
+  parkListeners.get(accountId).add(callback);
+  return()=>{parkListeners.get(accountId)?.delete(callback);};
+}
+function locationOff(accountId,park){
+  return park?parkChoice(accountId).enabled===false:preferences.get(accountId)?.enabled===false;
+}
+function received(value){
+  if(!value?.accountId)return;
+  if(value.park)acceptParkChoice(value.accountId,value);else acceptPreference(value.accountId,value);
+}
 if(channel)channel.onmessage=event=>received(event.data);
 root.addEventListener?.('storage',event=>{if(event.key===signalKey){try{received(JSON.parse(event.newValue));}catch{}}});
 async function verifyAccount(db,accountId){
@@ -262,9 +330,14 @@ async function cachedPosition(accountId,coarseCache){
 async function readPosition({db,accountId,allowDisabled=false,coarseCache=false,cache=true,notifyWeatherOnRead=true,park=parkSurface(),...options}={}){
   const authorize=signal=>authorizePosition(db,accountId,{park,signal});
   if(park&&!accountId)throw failure('account');
-  if(db&&accountId){
-    const choice=await preference(db,accountId);
-    if(!choice.enabled&&!allowDisabled)throw failure('disabled');
+  if(accountId){
+    if(park){
+      // Park's own switch decides; the Pajang radar choice must not stop it.
+      if(!allowDisabled&&parkChoice(accountId).enabled===false)throw failure('disabled');
+    }else if(db){
+      const choice=await preference(db,accountId);
+      if(!choice.enabled&&!allowDisabled)throw failure('disabled');
+    }
   }
   if(options.signal?.aborted)throw options.signal.reason;
   if(cache&&!options.fresh){
@@ -272,16 +345,17 @@ async function readPosition({db,accountId,allowDisabled=false,coarseCache=false,
     if(cached){
       const permission=await authorize(options.signal);
       if(options.signal?.aborted)throw options.signal.reason;
-      if(!allowDisabled&&preferences.get(accountId)?.enabled===false)throw failure('disabled');
-      if(notifyWeatherOnRead&&!permission?.junior&&preferences.get(accountId)?.enabled!==false)notifyWeather(cached);
+      if(!allowDisabled&&locationOff(accountId,park))throw failure('disabled');
+      if(notifyWeatherOnRead&&!permission?.junior&&!locationOff(accountId,park))notifyWeather(cached);
       return cached;
     }
   }
   const controller=new AbortController();
   const cancel=()=>controller.abort(options.signal.reason);
   options.signal?.addEventListener('abort',cancel,{once:true});
-  if(!active.has(accountId))active.set(accountId,new Set());
-  active.get(accountId).add(controller);
+  const inbox=park?parkActive:active;
+  if(!inbox.has(accountId))inbox.set(accountId,new Set());
+  inbox.get(accountId).add(controller);
   let measured;
   try{
     if(options.signal?.aborted)cancel();
@@ -291,14 +365,14 @@ async function readPosition({db,accountId,allowDisabled=false,coarseCache=false,
     const permission=await authorize(controller.signal);
     if(controller.signal.aborted)throw controller.signal.reason;
     if(cache)rememberPosition(accountId,position);
-    if(notifyWeatherOnRead&&!permission?.junior&&preferences.get(accountId)?.enabled!==false)notifyWeather(position);
+    if(notifyWeatherOnRead&&!permission?.junior&&!locationOff(accountId,park))notifyWeather(position);
     return position;
   }catch(error){
     if(notifyWeatherOnRead&&(error?.code==='denied'||error?.code==='disabled'))notifyWeather(null,accountId);
     throw error;
   }finally{
     if(featureReads.get(accountId)===measured)featureReads.delete(accountId);
-    controller.abort();active.get(accountId).delete(controller);options.signal?.removeEventListener('abort',cancel);
+    controller.abort();inbox.get(accountId).delete(controller);options.signal?.removeEventListener('abort',cancel);
   }
 }
 function weatherPosition(signal,existing){
@@ -364,12 +438,14 @@ async function readWeatherPosition({db,accountId,signal,cell}={}){
 function forget(accountId){
   if(!accountId)return;
   notifyWeather(null,accountId);
-  clearPosition(accountId);preferences.delete(accountId);
+  clearPosition(accountId);preferences.delete(accountId);parkChoices.delete(accountId);
   for(const controller of active.get(accountId)||[])controller.abort();
+  for(const controller of parkActive.get(accountId)||[])controller.abort();
 }
 root.OjjudaLocation={readPosition,readWeatherPosition,weatherCell,weatherGrid,
   readGuestPosition:options=>measurePosition(options,()=>{}),
   authorizePosition,preference,setPreference,acceptPreference,subscribe,observe,forget,
+  parkChoice,setParkChoice,observePark,
   current:accountId=>preferences.get(accountId),errorText:error=>error?.message||notices.unavailable};
 })(globalThis);
 
