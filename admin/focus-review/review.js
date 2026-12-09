@@ -234,7 +234,7 @@
     try {
       const result = await refRpc('decide',{p_request:id,p_action:action});
       if (version !== refEpoch) return;
-      await refLoad(result.status==='approved' ? '승인한 구도·색감 정보를 공동 학습에 반영했어요.' : '반려했어요.');
+      await refLoad(result.status==='approved' ? '승인한 구도·색감 정보를 공동 학습 자료로 보관했어요.' : '반려했어요.');
     } catch {
       if (version === refEpoch) await refLoad('처리 결과를 확인할 수 없어 목록을 다시 불러왔어요.');
     } finally {refLock(false);}
