@@ -43,6 +43,8 @@ jobs:
       - run: node --test tests/pajang-navigation.test.mjs tests/pajang-navigation-dom.test.cjs tests/pajang-harmony-navigation-ui.test.cjs tests/pajang-station-swipe-ui.test.cjs tests/pajang-assessment-swipe-ui.test.cjs tests/pajang-nav-cascade.test.cjs tests/pajang-input-focus-cascade.test.cjs
       - name: Check imported assessments, consent, matching and private clinical results
         run: node --test tests/pajang-assessment-content.test.cjs tests/pajang-clinical-assessments-catalog.test.cjs tests/pajang-type-assessment-content.test.cjs tests/pajang-adult-assessment-content.test.cjs tests/pajang-assessment-reading.test.cjs tests/pajang-assessments-db.test.cjs tests/pajang-assessment-roles-db.test.cjs tests/pajang-type-chart-compatibility-db.test.cjs tests/pajang-type-select-db.test.cjs tests/pajang-type-select-ui.test.cjs tests/pajang-match-distance-age-db.test.cjs tests/pajang-match-location-refresh-ui.test.cjs tests/pajang-assessments-ui.test.cjs tests/pajang-match-percent-ui.test.cjs tests/admin-pajang-assessments-ui.test.cjs tests/pajang-assessment-signal-ui.test.cjs
+      - name: Check professional instruments and adult role exploration
+        run: node --test tests/pajang-distress-content.test.cjs tests/pajang-self-compassion-content.test.cjs tests/pajang-research-facets-content.test.cjs tests/pajang-adult-role-exploration-content.test.cjs tests/pajang-professional-assessments-db.test.cjs
       - name: Check question copy, calendar assignments and safe reruns
         run: node --test tests/pajang-question-copy-db.test.cjs tests/pajang-personality-questions-db.test.cjs tests/pajang-relationship-questions-db.test.cjs
       - name: Check starter consent, provisional scores and fair recommendation ordering

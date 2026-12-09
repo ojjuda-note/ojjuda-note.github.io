@@ -8,6 +8,9 @@ const root=path.resolve(__dirname,'..');
 const definitions=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/catalog.json'),'utf8'));
 const typeDefinitions=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/catalog-types.json'),'utf8'));
 const adultDefinitions=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/catalog-adult.json'),'utf8'));
+const roleDefinitions=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/catalog-adult-roles.json'),'utf8'));
+const distressDefinitions=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/catalog-distress.json'),'utf8'));
+const researchDefinitions=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/catalog-self-compassion.json'),'utf8'));
 const readingCopy=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/reading-copy.ko.json'),'utf8'));
 const bundle=esbuild.buildSync({stdin:{contents:`
   import React from 'react';import {createRoot} from 'react-dom/client';
@@ -79,8 +82,9 @@ function questionViewport(f,{top,height=80,visual=null}={}){
   return {position,scrolls,settled};
 }
 
-test('assessment categories separate exact personality, relationship and emotion catalogs with sensitive flags taking priority',async t=>{
-  const catalog=definitions.map(item=>item.adult||item.clinical?{...item,category:'관계'}:item);
+test('legacy assessment categories preserve their grouping with sensitive flags taking priority',async t=>{
+  const legacyIds=new Set(['ipip_type_40','ipip_big_five_50','ipip_love','ipip_forgiveness','ipip_positive_expressivity','ipip_emotion_awareness','ipip_emotion_decisions','smcl_48','phq9','gad7']);
+  const catalog=definitions.filter(item=>legacyIds.has(item.id)).map(item=>item.adult||item.clinical?{...item,category:'관계'}:item);
   const f=await fixture(t,{catalog});const original=structuredClone(f.state.catalog);f.render();
   const titles=()=>[...f.w.document.querySelectorAll('.assessment-card h3')].map(node=>node.textContent);
   await f.until(()=>titles().length===2);
@@ -410,4 +414,85 @@ test('peer inline metadata renders type codes and reciprocal role labels while c
   assert.match(comparison,/개별 행동의 선호나 동의는 대화로 확인/);
   const adultMeters=[...f.w.document.querySelectorAll('.assessment-peer-test')][1].querySelectorAll('meter');
   assert.equal(adultMeters.length,2);assert.deepEqual([...adultMeters].map(meter=>({min:meter.min,max:meter.max})),[{min:0,max:96},{min:0,max:96}]);
+});
+
+test('evidence labels distinguish official screening, research scales and the original role survey',async t=>{
+  const phq=definitions.find(item=>item.id==='phq9'),role=roleDefinitions[0],distress=distressDefinitions[0],research=researchDefinitions[0];
+  const f=await fixture(t,{catalog:[phq,distress,research,role]});f.render();
+  await f.click('마음 건강');
+  assert.deepEqual([...f.w.document.querySelectorAll('.assessment-card .assessment-evidence')].map(node=>node.textContent),['전문 선별검사',distress.evidence.label]);
+  await f.click('감정');assert.equal(f.w.document.querySelector('.assessment-card .assessment-evidence').textContent,research.evidence.label);
+  await f.click('성인 취향');assert.equal(f.w.document.querySelector('.assessment-card .assessment-evidence').textContent,'역할·취향 탐색');
+  await f.click('검사하기');
+  assert.equal(f.w.document.querySelector('.assessment-introduction > .assessment-evidence').textContent,'역할·취향 탐색');
+  assert.match(f.w.document.querySelector('.assessment-introduction > .assessment-evidence-note').textContent,/자체 설문.*전문 심리척도.*아니/);
+  assert.match(f.w.document.querySelector('.assessment-source .assessment-evidence-note').textContent,/자체 설문/);
+  assert.equal(f.calls.some(call=>call.name==='pajang_assessment_save'),false,'reading provenance never stores a result');
+});
+
+test('all 42 role answers save privately and display independent tied scores before separate publication consent',async t=>{
+  const def=roleDefinitions[0],f=await fixture(t,{catalog:[def]});f.render();await f.click('성인 취향');await f.click('검사하기');
+  assert.equal(f.byText('검사 시작').disabled,true);
+  const storageConsent=f.w.document.querySelector('.assessment-consent input');assert.equal(storageConsent.checked,false);storageConsent.click();
+  await f.until(()=>!f.byText('검사 시작').disabled);await f.click('검사 시작');
+  assert.equal(f.w.document.querySelector('#assessment-question-title').textContent,def.questions[0].text);
+  assert.deepEqual([...f.w.document.querySelectorAll('.assessment-options input')].map(input=>input.value),['0','1','2','3','4']);
+  const answers=Object.fromEntries(def.questions.map(question=>[question.id,/^(caregiver|little)_/.test(question.id)?4:question.id.startsWith('masochist_')?3:question.id.startsWith('switch_')?2:0]));
+  await f.finishQuestions(def.id,answers);await f.until(()=>f.byText('결과 공개'));
+  const saved=f.calls.find(call=>call.name==='pajang_assessment_save');
+  assert.deepEqual(saved.args.p_answers,answers);assert.equal(saved.args.p_sensitive_consent,true);assert.equal(saved.args.p_version,1);
+  assert.equal(f.state.results[0].shared,false);
+  const cards=[...f.w.document.querySelectorAll('.assessment-role-score')];assert.equal(cards.length,14);
+  assert.deepEqual(cards.slice(0,4).map(card=>card.dataset.role),['caregiver','little','masochist','switch']);
+  assert.deepEqual(cards.slice(0,4).map(card=>card.querySelector('meter').value),[12,12,9,6]);
+  assert.ok(cards.every(card=>card.querySelector('meter').min===0&&card.querySelector('meter').max===12));
+  assert.equal(f.w.document.querySelector('.assessment-type-profile'),null,'no single role is declared the winner');
+  assert.ok(cards.every(card=>card.querySelector('details > summary')&&card.querySelectorAll('details > p').length===2));
+  assert.equal(f.w.document.querySelector('.assessment-result > .assessment-evidence').textContent,'역할·취향 탐색');
+  assert.match(f.w.document.querySelector('.assessment-recommendation-note').textContent,/공개해도 사람 추천 점수에는 사용하지 않아요/);
+  assert.equal(f.byText('공개하고 추천받기'),undefined);
+  assert.equal(f.calls.some(call=>call.name==='pajang_assessment_share'),false);
+  await f.click('결과 공개');
+  const consent=f.w.document.querySelector('[aria-label="검사 결과 공개 동의"]');
+  assert.equal(consent.querySelector('input').checked,false);assert.equal(f.byText('공개하기').disabled,true);
+  assert.doesNotMatch(consent.querySelector('label').textContent,/추천/);
+  assert.match(consent.querySelector('label').textContent,/성생활·성인 취향 정보.*공개에 동의/);
+  assert.doesNotMatch(consent.querySelector('p').textContent,/추천/);
+  consent.querySelector('input').click();await f.until(()=>!f.byText('공개하기').disabled);await f.click('공개하기');
+  await f.until(()=>f.byText('비공개로 바꾸기'));
+  const publication=f.calls.find(call=>call.name==='pajang_assessment_share');assert.equal(publication.args.p_sensitive_consent,true);assert.equal(publication.args.p_share,true);
+  await f.click('비공개로 바꾸기');await f.until(()=>f.byText('결과 공개'));assert.equal(f.state.results[0].shared,false);
+});
+
+test('zero and midpoint role results retain every tie without assigning an identity',async t=>{
+  const def=roleDefinitions[0];
+  for(const [raw,message] of [[0,'모든 역할이 0점이에요.'],[6,'모든 역할 점수가 범위의 중간이에요.']]){
+    const f=await fixture(t,{catalog:[def]});
+    f.state.results=[{testId:def.id,version:1,revision:1,shared:false,createdAt:'2026-12-10T02:00:00Z',updatedAt:'2026-12-10T02:00:00Z',scores:def.dimensions.map(d=>({id:d.id,label:d.label,raw,min:0,max:12,position:raw/12*100}))}];
+    f.render();await f.click('성인 취향');await f.click('내 결과 보기');await f.until(()=>f.w.document.querySelector('.assessment-role-scores'));
+    const cards=[...f.w.document.querySelectorAll('.assessment-role-score')];
+    assert.deepEqual(cards.map(card=>card.dataset.role),def.dimensions.map(d=>d.id));
+    assert.ok(cards.every(card=>card.querySelector('meter').value===raw));
+    assert.ok(f.w.document.querySelector('.assessment-role-overview').textContent.includes(message));
+    assert.equal(f.w.document.querySelector('.assessment-type-profile'),null);
+    assert.equal(f.calls.some(call=>call.name==='pajang_assessment_save'||call.name==='pajang_assessment_share'),false);
+  }
+});
+
+test('peer role metadata shows the exploration badge and excludes accidental recommendation comparisons',async t=>{
+  const def=roleDefinitions[0],adult=adultDefinitions[0];
+  const f=await fixture(t,{reader:async name=>name==='pajang_assessment_peer'?{
+    results:[{testId:def.id,version:1,title:def.title,clinical:false,adult:true,sensitive:true,evidence:def.evidence,recommendationEligible:false,dimensions:def.dimensions,source:def.source,scores:def.dimensions.map(d=>({id:d.id,label:d.label,raw:6,min:0,max:12,position:50}))}],
+    comparison:[
+      {testId:def.id,title:'EXCLUDED_ROLE_COMPARISON',scores:[{id:'little',label:'EXCLUDED_ROLE_SCORE',mine:6,peer:6,min:0,max:12}]},
+      {testId:adult.id,title:adult.title,scores:[{id:'dominance',label:'주도 역할',mine:12,peer:24,min:0,max:96}]}
+    ]
+  }:undefined});
+  f.render('peer',{person:'member-b',viewer:'member-a'});await f.until(()=>f.w.document.querySelector('.assessment-peer-test'));
+  assert.equal(f.w.document.querySelector('.assessment-peer-test .assessment-evidence').textContent,'역할·취향 탐색');
+  assert.equal(f.w.document.querySelectorAll('.assessment-role-score').length,14);
+  assert.match(f.w.document.querySelector('.assessment-peer-test .assessment-evidence-note').textContent,/자체 설문/);
+  assert.match(f.w.document.querySelector('.assessment-peer-test .assessment-recommendation-note').textContent,/추천 점수에는 사용하지 않/);
+  assert.doesNotMatch(f.w.document.querySelector('.assessment-peer-comparison').textContent,/EXCLUDED_ROLE/);
+  assert.match(f.w.document.querySelector('.assessment-peer-comparison').textContent,/SM 성향검사/);
 });

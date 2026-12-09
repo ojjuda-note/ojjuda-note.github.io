@@ -73,3 +73,18 @@
 .assessment-options{min-width:0}
 .assessment-options label>span{min-width:0;overflow-wrap:anywhere}
 @media(forced-colors:active){.assessment-categories button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}}
+
+/* Evidence describes the instrument; role totals never imply a diagnosis or rank. */
+.assessment-evidence{display:inline-flex;align-items:center;max-width:100%;box-sizing:border-box;margin:5px 0;padding:4px 9px;border:1px solid var(--pj-line2,#eadfe6);border-radius:8px;background:var(--pj-paper,#f8f5fa);color:var(--pj-body,#514354);font-size:11px;font-weight:650;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.assessment-card-top{flex-wrap:wrap}.assessment-card-top .assessment-evidence{margin:0}
+.assessment-evidence-note,.assessment-recommendation-note{margin:10px 0 16px;color:var(--pj-sub,#6c5b73);font-size:12px;line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}
+.pj3 .assessment-result-title h3,.pj3 .assessment-introduction h3{color:var(--pj-ink,#352b35)}
+.assessment-role-scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.assessment-role-overview{grid-column:1/-1;min-width:0;margin:0 0 4px}.assessment-role-overview h4{margin:0 0 8px;color:var(--pj-ink,#352b35);font-size:17px;line-height:1.5}.assessment-role-overview p{margin:5px 0;color:var(--pj-sub,#6c5b73);font-size:12px;line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}
+.assessment-role-score{min-width:0;padding:16px;border:1px solid var(--pj-line2,#eadfe6);border-radius:16px;background:var(--pj-card,#fff)}
+.assessment-role-score .assessment-score-heading{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:7px;min-width:0}.assessment-role-score .assessment-score-heading h4{min-width:0;color:var(--pj-ink,#352b35);font-size:14px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}.assessment-role-score .assessment-score-heading strong{color:var(--pj-accent-ink,#874663);font-size:21px;font-variant-numeric:tabular-nums}.assessment-role-score .assessment-score-heading small{color:var(--pj-sub,#6c5b73)}
+.assessment-role-score meter{height:9px;margin:9px 0 4px}.assessment-role-score meter::-webkit-meter-bar{background:var(--pj-line,#eee5ec)}
+.assessment-role-score .assessment-score-guide{margin-top:6px;color:var(--pj-sub,#6c5b73)}.assessment-role-score .assessment-score-guide summary{min-height:44px;display:flex;align-items:center;gap:8px;line-height:1.5;cursor:pointer;overflow-wrap:anywhere}.assessment-role-score .assessment-score-guide summary::before{content:'+';font-size:17px;flex:none}.assessment-role-score .assessment-score-guide[open] summary::before{content:'−'}.assessment-role-score .assessment-score-guide summary:focus-visible{outline:2px solid var(--pj-accent-ink,#874663);outline-offset:3px;border-radius:5px}.assessment-role-score p{margin:7px 0 0;color:var(--pj-body,#514354);font-size:12px;line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}
+.assessment-role-score .assessment-score-guide p strong{display:block;margin-bottom:3px;color:var(--pj-ink,#352b35);font-size:12px;font-weight:650}
+@media(max-width:540px){.assessment-role-scores{grid-template-columns:minmax(0,1fr);gap:9px}.assessment-role-score{padding:13px 15px}.assessment-role-score .assessment-score-heading{grid-template-columns:minmax(0,1fr) auto;gap:12px}.assessment-role-score .assessment-score-heading h4{font-size:13px}.assessment-role-score .assessment-score-heading strong{font-size:19px}.assessment-role-score .assessment-score-guide{margin-top:0}}
+@media(forced-colors:active){.assessment-evidence,.assessment-role-score{border-color:CanvasText}.assessment-role-score .assessment-score-guide summary:focus-visible{outline-color:Highlight}}
