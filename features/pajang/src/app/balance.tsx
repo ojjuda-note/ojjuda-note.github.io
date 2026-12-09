@@ -361,11 +361,12 @@ function QuestionBody({station,onAnswer,busy,onShowSide}:{
         <div className="counter">{maskedTextLength(value)} / {limit}</div>
       </div>:null;
   return <>
-    <div className="pj-answer-heading"><h2>내 답변</h2>
-      {unchanged&&!pending?<span className="pj-answer-status" role="status">저장됨</span>:null}
-    </div>
     <div className={"pajang-answer-split pj-answer-flow"+(hasWrittenAnswer?" pj-has-written-answer":"")}>
-      {hasWrittenAnswer?[writtenField,optionField]:[optionField,writtenField]}
+      {optionField}
+      <div className="pj-answer-heading"><h2>내 답변</h2>
+        {unchanged&&!pending?<span className="pj-answer-status" role="status">저장됨</span>:null}
+      </div>
+      {writtenField}
     </div>
     {error?<p className="notice" role="alert">{error}</p>:null}
     <div className="balance-actions">
