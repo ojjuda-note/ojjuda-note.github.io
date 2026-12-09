@@ -299,9 +299,21 @@ test('clicking a planner condition preserves the form and reading position', asy
   } finally {h.close();}
 });
 test('single-place replacement keeps other card nodes, times, order, selected course/day, form, map and scroll intact', async () => {
-  const h = await harness();
+  const data = discoveryFixture();
+  const meal = data[outingPaths[0]].restaurants[0];
+  // Three food halls are outside one another's short-trip radius. Each has
+  // spare restaurants with the same travel time as the selected meal.
+  data[outingPaths[0]].restaurants = [126.84, 126.98, 127.12].flatMap((lng, hall) =>
+    Array.from({length:8}, (_, unit) => ({
+      ...meal, lng, id:'car-swap-' + hall + '-' + unit, name:'식당 QA ' + hall + '-' + unit,
+      address:'서울 모임길 ' + (hall+1) + ', ' + (unit+1) + '호'
+    })));
+  const h = await harness({dataOverrides:data});
   try {
-    await h.open(); await h.generate();
+    await h.open();
+    // Hold course selection fixed while checking the second tab and second day.
+    h.w.Math.random = () => 0;
+    await h.generate({range:'short'});
     assert.equal(h.$('#heading').textContent, '자동추천');
     assert.equal(h.w.document.querySelectorAll('[data-date-action="course"]').length, 3);
     assert.equal(h.w.document.querySelectorAll('[data-date-action="day"]').length, 2);
@@ -311,8 +323,10 @@ test('single-place replacement keeps other card nodes, times, order, selected co
     assert.match(h.$('.dc-timeline-heading').textContent, /2026-12-06/);
     assert.equal(h.mounted.at(-1).settings.activeDay, 1);
     const before = captureSwapView(h);
-    h.click('[data-date-action="replace-stop"][data-index="0"]'); await flush();
-    assertOnlyCardChanged(h, before, 0);
+    const index = before.days[1].stops.findIndex(stop => stop.kind === 'food');
+    assert.notEqual(index, -1, 'the selected day contains a meal with nearby alternatives');
+    h.click('[data-date-action="replace-stop"][data-index="' + index + '"]'); await flush();
+    assertOnlyCardChanged(h, before, index);
     h.assertNoErrors();
   } finally {h.close();}
 });
