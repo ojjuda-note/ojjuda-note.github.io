@@ -2,6 +2,7 @@
 import {pollWhileVisible} from "../lib/visible-poll";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {themeFor,introDetails,signalsWith,type Person,type Message,type Station,type NearbyAnswer,type DiscoveryAnswer} from "../lib/station";
+import {interestVisual} from "../lib/visual-media";
 
 import {CharacterPortrait,ChatScenery,hiddenCharacterId} from "./profile-character";
 import {I} from "./icons";
@@ -78,12 +79,42 @@ function Editor({initial="",max,label,submit,onSave,busy,hint,optional=false,pub
     {publicationNote&&<p className="publication-note" id="member-publication-note">질문과 답변은 질문이 올라온 날부터 최대 365일간 파장 회원에게 보여요.</p>}
     <button className="primary wide" disabled={busy||maskedTextLength(body)>max||(!optional&&!body.trim())}>{submit}<I n="arrow" s={17}/></button></form>;
 }
-function ListPerson({p,type,station,busy,onProfile,onAction}:{
+function ListPerson({p,type,station,busy,onProfile,onAction,loadedMessages=[]}:{
   p:Person;type:"received"|"sent"|"chat";station:Station;busy:boolean;
-  onProfile:()=>void;onAction:()=>void;
+  onProfile:()=>void;onAction:()=>void;loadedMessages?:Message[];
 }){
     const v=signalsWith(station,p.id);const sig=type==="received"?v.incoming:v.outgoing;
-    return <div className="listperson"><button className="person" onClick={onProfile}><CharacterPortrait id={p.avatarId} gender={p.gender}/><span><strong>{p.name}</strong><small>{introDetails(p)}</small></span></button><p>{type==="chat"?"서로의 신호가 닿았어요.":sig?.note||(v.match?"서로의 신호가 닿았어요.":type==="received"?"신호를 보내왔어요.":"상대의 신호를 기다리고 있어요.")}</p><button className="secondary small" data-kind={type} disabled={busy||(!station.remaining&&type==="received"&&!station.purchasingEnabled)} onClick={onAction}>{v.match?"대화 열기":type==="sent"?"상태 보기":"수락하고 대화하기"}<I n="right" s={15}/></button></div>;
+    if(type==="chat"){
+      const owner=station.authenticated?station.me?.id:undefined;
+      const latest=owner?[...station.messages,...loadedMessages].reduce<Message|undefined>((last,message)=>{
+        if(!((message.src===owner&&message.dst===p.id)||(message.src===p.id&&message.dst===owner)))return last;
+        return !last||message.at>last.at?message:last;
+      },undefined):undefined;
+      const time=latest&&Number.isFinite(new Date(latest.at).getTime())?new Date(latest.at):null;
+      return <div className="listperson pj-visual-chat-item"><button type="button" className="person pj-visual-chat-row"
+        data-kind="chat" disabled={busy} aria-label={p.name+"님과 대화 열기"} onClick={onAction}>
+        <CharacterPortrait id={p.avatarId} gender={p.gender}/>
+        <span className="pj-visual-chat-copy"><strong>{p.name}</strong><span>{latest?.body||"서로의 신호가 닿았어요."}</span></span>
+        {time&&<time className="pj-visual-chat-time" dateTime={time.toISOString()}>{fmtClock(time.getTime())}</time>}
+        <I n="right" s={17}/>
+      </button></div>;
+    }
+    if(type==="received")return <div className="listperson pj-visual-incoming">
+      <img className="pj-visual-incoming-image" src={interestVisual(p.interest)} alt="" aria-hidden="true"
+        width={768} height={1024} loading="lazy" decoding="async"/>
+      <div className="pj-visual-incoming-caption">
+        <button type="button" className="person pj-visual-incoming-person" aria-label={p.name+"님 프로필 보기"} onClick={onProfile}>
+          <CharacterPortrait id={p.avatarId} gender={p.gender} large/>
+          <span><strong>{p.name}</strong><small>{introDetails(p)}</small></span>
+        </button>
+        <p>{sig?.note||"신호를 보내왔어요."}</p>
+        <button type="button" className="secondary small pj-visual-incoming-action" data-kind="received"
+          disabled={busy||(!station.remaining&&!station.purchasingEnabled)} onClick={onAction}>
+          수락하고 대화하기<I n="right" s={15}/>
+        </button>
+      </div>
+    </div>;
+    return <div className="listperson"><button type="button" className="person" onClick={onProfile}><CharacterPortrait id={p.avatarId} gender={p.gender}/><span><strong>{p.name}</strong><small>{introDetails(p)}</small></span></button><p>{sig?.note||(v.match?"서로의 신호가 닿았어요.":"상대의 신호를 기다리고 있어요.")}</p><button type="button" className="secondary small" data-kind="sent" disabled={busy} onClick={onAction}>{v.match?"대화 열기":"상태 보기"}<I n="right" s={15}/></button></div>;
   }
 
 export default function StationApp({initialStation}:{initialStation:Station}){
@@ -93,7 +124,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   const [visitedToday,setVisitedToday]=useState(tab==="today");
   const [visitedAssessments,setVisitedAssessments]=useState(tab==="assessments");
   const [visitedHarmony,setVisitedHarmony]=useState(tab==="harmony");
-  // 울림은 두 장이다. 어울리는 사람(추천)과 질문 답변(한 번에 한 질문).
+  // 사람은 추천과 질문 답변을 나누어 보여 준다.
   const [harmonyView,setHarmonyView]=useState<"people"|"answers">(location.hash==="#answers"?"answers":"people");
   const [answerView,setAnswerView]=useState<{day:string;slot:"am"|"pm"}>({day:initialStation.day,slot:initialStation.slot});
   const answerDay=useRef(initialStation.day);
@@ -107,6 +138,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   const restoredScroll=useRef<number|null>(null);
   const pendingMessages=useRef(new Map<string,{body:string;id:string}>());
   const draftByPeer=useRef(new Map<string,string>());
+  const loadedThreads=useRef({owner:initialStation.authenticated?initialStation.me?.id??"":"",messages:new Map<string,Message[]>()});
   const signalDrafts=useRef(new Map<string,string>());
   const historyEditDirty=useRef(false);
   const currentPeer=useRef(thread);
@@ -259,17 +291,30 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   },[tab,feedRevision,s.day,pickDaysWant,pickDaysRevision]);
   async function readThread(id:string,replace=false){
     if(threadRead.current&&!replace)return;
+    const state=liveRef.current,owner=state.authenticated?state.me?.id:undefined;
+    if(!owner||!signalsWith(state,id).match)return;
     threadRead.current?.abort();
     const controller=new AbortController();
     threadRead.current=controller;
     try{
       const rows=await request<Message[]>("/api/station?thread="+encodeURIComponent(id),{signal:controller.signal});
-      if(!controller.signal.aborted){setMessages(rows);setThreadError("");}
+      const current=liveRef.current;
+      if(!controller.signal.aborted&&current.authenticated&&current.me?.id===owner&&signalsWith(current,id).match){
+        const visible=rows.filter(message=>(message.src===owner&&message.dst===id)||(message.src===id&&message.dst===owner));
+        if(loadedThreads.current.owner!==owner){loadedThreads.current.owner=owner;loadedThreads.current.messages.clear();}
+        const latest=visible.reduce<Message|undefined>((last,message)=>!last||message.at>last.at?message:last,undefined);
+        loadedThreads.current.messages.set(id,latest?[latest]:[]);
+        if(currentPeer.current===id){setMessages(visible);setThreadError("");}
+      }
     }catch{
       if(!controller.signal.aborted)setThreadError("대화를 불러오지 못했어요.");
     }finally{if(threadRead.current===controller)threadRead.current=null;}
   }
+  const threadOwner=s.authenticated?me?.id??"":"";
   useLayoutEffect(()=>{
+    if(loadedThreads.current.owner!==threadOwner){
+      loadedThreads.current.owner=threadOwner;loadedThreads.current.messages.clear();
+    }
     setDraft(validThread?(draftByPeer.current.get(thread)??""):"");
     setMessages([]);setThreadError("");
     if(!validThread||tab!=="chat")return;
@@ -281,7 +326,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       stopPoll();document.removeEventListener("visibilitychange",tick);
       threadRead.current?.abort();threadRead.current=null;
     };
-  },[thread,tab,validThread]);
+  },[thread,tab,validThread,threadOwner]);
   const threadMessages=messages;
   const lastMsg=threadMessages.at(-1)?.id;
   const followChat=useRef(true);
@@ -292,7 +337,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   },[lastMsg,thread]);
   useEffect(()=>{
     const permitted=new Set(matches.map(person=>person.id));
-    for(const map of [draftByPeer.current,pendingMessages.current])
+    for(const map of [draftByPeer.current,pendingMessages.current,loadedThreads.current.messages])
       for(const id of map.keys())if(!permitted.has(id))map.delete(id);
   },[s]);
   useLayoutEffect(()=>{
@@ -498,8 +543,11 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     }finally{lock.current=false;setBusy(false);}
   }
   function openBalanceSignal(person:BalancePerson&{choice?:number;reason?:string;day?:string;signalable?:boolean}){
-    open({kind:"signal",peer:person.id,balance:{choice:person.choice??0,reason:person.reason??"",
-      day:person.day,signalable:person.signalable}});
+    if(lock.current)return;
+    const balance={choice:person.choice??0,reason:person.reason??"",day:person.day,signalable:person.signalable};
+    if(balance.signalable===false){open({kind:"person",peer:person.id,balance});return;}
+    if(liveRef.current.remaining>0){void deliver(person.id,"",undefined,balance);return;}
+    open({kind:"signal",peer:person.id,balance});
   }
   function deckAnswer(item:PickItem,day:PickDay):DiscoveryAnswer{
     return {peer:item.id,avatarId:item.avatarId,gender:item.gender,name:item.name,region:item.region,
@@ -550,7 +598,10 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     }
   }
   function openMatchSignal(person:MatchPerson){
-    open({kind:"signal",peer:person.id,match:{text:person.activity?.text??"",assessment:person.activity?.kind==="assessment"}});
+    if(lock.current)return;
+    const match={text:person.activity?.text??"",assessment:person.activity?.kind==="assessment"};
+    if(liveRef.current.remaining>0){void deliver(person.id,"",undefined,undefined,undefined,match);return;}
+    open({kind:"signal",peer:person.id,match});
   }
   async function openHistoryChat(id:string) {
     if(signalsWith(s,id).match && s.people.some(person=>person.id===id)){startChat(id);return;}
@@ -568,15 +619,15 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   }
   const waiting=incoming.filter(p=>!signalsWith(s,p.id).match);
   const signalCount=waiting.length;
-  const shownSignals=inbox==="received"?waiting:inbox==="sent"?sent:[];
-  async function deliver(peerId:string,note:string,answer?:DiscoveryAnswer,balance?:{choice:number;reason:string},intro?:{body:string;at?:string},match?:{text?:string;assessment?:boolean}){
+  const shownSignals=inbox==="sent"?sent:waiting;
+  async function deliver(peerId:string,note:string,answer?:DiscoveryAnswer,balance?:{choice:number;reason:string;day?:string;signalable?:boolean},intro?:{body:string;at?:string},match?:{text?:string;assessment?:boolean}){
     if(match){
       const origin=navigationId.current;
       const result=await matchSignal({id:peerId},note,match.assessment===true);
       if(!result||origin!==navigationId.current)return;
       signalDrafts.current.delete(signalDraftKey(peerId,answer));
       if(result.match){setToast("서로의 신호가 닿았어요.");void openHistoryChat(peerId);}
-      else{setToast("신호를 보냈어요. 남은 신호 "+result.remaining+"개");open({kind:"result",peer:peerId});}
+      else{if(modal?.kind==="signal")dismiss();setToast("신호를 보냈어요. 남은 신호 "+result.remaining+"개");}
       return;
     }
     if(intro){
@@ -585,7 +636,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       if(!result||origin!==navigationId.current)return;
       signalDrafts.current.delete(signalDraftKey(peerId,answer));
       if(result.match){setToast("서로의 신호가 닿았어요.");void openHistoryChat(peerId);}
-      else{setToast("신호를 보냈어요. 남은 신호 "+result.remaining+"개");open({kind:"result",peer:peerId});}
+      else{if(modal?.kind==="signal")dismiss();setToast("신호를 보냈어요. 남은 신호 "+result.remaining+"개");}
       return;
     }
     if(balance){
@@ -594,7 +645,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       if(!result||origin!==navigationId.current)return;
       signalDrafts.current.delete(signalDraftKey(peerId,answer));
       if(result.match){setToast("서로의 신호가 닿았어요.");void openHistoryChat(peerId);}
-      else{setToast("신호를 보냈어요. 남은 신호 "+result.remaining+"개");open({kind:"result",peer:peerId});}
+      else{if(modal?.kind==="signal")dismiss();setToast("신호를 보냈어요. 남은 신호 "+result.remaining+"개");}
       return;
     }
     const draftKey=signalDraftKey(peerId,answer);signalDrafts.current.set(draftKey,note);
@@ -608,9 +659,10 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     if(!next)return;
     signalDrafts.current.delete(draftKey);
     setHistoryRevision(n=>n+1);
+    setFeedRevision(n=>n+1);
     if(origin!==navigationId.current)return;
     if(signalsWith(next,peerId).match)startChat(peerId);
-    else open({kind:"result",peer:peerId});
+    else{if(modal?.kind==="signal")dismiss();setToast("신호를 보냈어요. 남은 신호 "+next.remaining+"개");}
   }
   async function sendMessage(){
     const submitted=draft,body=submitted.trim(),peerId=thread;
@@ -628,7 +680,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     }
     if(currentPeer.current===peerId){followChat.current=true;void readThread(peerId,true);}
   }
-  // 울림의 두 장. '어울리는 사람'은 추천 목록이고, '질문 답변'은 고른 질문 하나의
+  // 사람의 두 화면. '어울리는 사람'은 추천 목록이고, '질문 답변'은 고른 질문 하나의
   // 답변만 보여 준다. 지난 질문으로 가는 길은 질문 선택 단추 하나뿐이다.
   const pastDays=pickDays.filter(item=>item.day!==s.day);
   // Two windows open a day. The top sheet asks the one that is open now; after
@@ -788,8 +840,8 @@ export default function StationApp({initialStation}:{initialStation:Station}){
         onToast={setToast} onChanged={()=>setFeedRevision(value=>value+1)} onMatches={goMatches}/>
     </section>}
     {visitedHarmony&&<section className="harmony-page" id="harmony" hidden={tab!=="harmony"} aria-labelledby="harmony-heading">
-      <div className="harmony-heading"><h1 id="harmony-heading">울림</h1></div>
-      <div className="seg harmony-seg" role="tablist" aria-label="울림 보기">
+      <div className="harmony-heading"><h1 id="harmony-heading">사람</h1></div>
+      <div className="seg harmony-seg" role="tablist" aria-label="사람 보기">
         {([["people","어울리는 사람"],["answers","질문 답변"]] as const).map(([key,label])=>
           <button key={key} type="button" role="tab" id={"harmony-tab-"+key} aria-controls={"harmony-panel-"+key}
             aria-selected={harmonyView===key} tabIndex={harmonyView===key?0:-1} className={harmonyView===key?"on":""}
@@ -820,19 +872,31 @@ export default function StationApp({initialStation}:{initialStation:Station}){
         <div className="answer-board" key={answerView.day+"/"+answerView.slot}>{answerBoard()}</div>
       </div>
     </section>}
-    {tab==="inbox"&&<section className="innerpage inbox-page">
-      <div className="channel-heading"><h1>주파수</h1></div>
-      <div className="seg" aria-label="주파수 목록">{([["received","받은 신호",waiting.length],["sent","보낸 신호",sent.length],["chat","대화",matches.length]] as const).map(([key,label,count])=><button key={key} aria-pressed={inbox===key} className={inbox===key?"on":""} onClick={()=>setInbox(key)}>{label+" "+count}</button>)}</div>
-      {inbox==="chat"
-        ? (matches.length?<div className="listbox">{matches.map(p=><ListPerson key={p.id} p={p} station={s} busy={busy} onProfile={()=>open({kind:"person",peer:p.id})} onAction={()=>startChat(p.id)} type="chat"/>)}</div>
-          :<Blank icon="chat" title="아직 이어지는 대화가 없어요" body="두 사람의 신호가 닿으면 이곳에서 대화를 이어 갈 수 있어요."
-            button="받은 신호 보기" onClick={()=>setInbox("received")}/>)
-        : shownSignals.length?<div className="listbox">{shownSignals.map(p=><ListPerson key={p.id} p={p} station={s} busy={busy} onProfile={()=>open({kind:"person",peer:p.id})} onAction={()=>inbox==="received"?void deliver(p.id,""):signal(p)} type={inbox==="received"?"received":"sent"}/>)}</div>:
-          <Blank icon="letter" title={inbox==="received"?"아직 받은 신호가 없어요":"아직 보낸 신호가 없어요"}
-            body={inbox==="received"?"마음이 닿은 답변에 신호를 보내면 여기에 모여요.":"답변을 둘러보고 마음이 닿은 사람에게 신호를 보내 보세요."}
-            button="답변 둘러보기" onClick={goAnswers}/>}
-      {inbox==="received"&&waiting.length>0&&<small className="accept-note">수락하면 신호 1개를 써요 · 남은 {available}개{!!s.paidRemaining&&` (무료 ${s.freeRemaining??0} · 구매 ${s.paidRemaining})`}</small>}
-      {inbox==="sent"&&sent.length>0&&<small className="accept-note">상대가 신호를 보내면 대화가 열려요.</small>}
+    {tab==="inbox"&&<section className="innerpage inbox-page pj-visual-inbox">
+      <div className="channel-heading"><h1>대화</h1></div>
+      <section aria-labelledby="inbox-signals-title">
+        <div className="pj-visual-inbox-heading">
+          <h2 id="inbox-signals-title">{inbox==="sent"?"보낸 신호":"받은 신호"} <span>{shownSignals.length}</span></h2>
+          <button type="button" className="textbtn" onClick={()=>setInbox(inbox==="sent"?"received":"sent")}>
+            {inbox==="sent"?"받은 신호":"보낸 신호"} {inbox==="sent"?waiting.length:sent.length}<I n="right" s={15}/>
+          </button>
+        </div>
+        {shownSignals.length?<div className={inbox==="sent"?"listbox":"pj-visual-incoming-grid"}>
+          {shownSignals.map(p=><ListPerson key={p.id} p={p} station={s} busy={busy}
+            onProfile={()=>open({kind:"person",peer:p.id})}
+            onAction={()=>inbox==="sent"?signal(p):void deliver(p.id,"")} type={inbox==="sent"?"sent":"received"}/>)}
+        </div>:<Blank icon="letter" title={inbox==="sent"?"아직 보낸 신호가 없어요":"아직 받은 신호가 없어요"}
+          body="마음이 닿는 사람에게 먼저 인사해 보세요." button="사람 둘러보기" onClick={goMatches}/>}
+        {inbox!=="sent"&&waiting.length>0&&<small className="accept-note">수락하면 신호 1개를 써요 · 남은 {available}개{!!s.paidRemaining&&` (무료 ${s.freeRemaining??0} · 구매 ${s.paidRemaining})`}</small>}
+        {inbox==="sent"&&sent.length>0&&<small className="accept-note">상대가 신호를 보내면 대화가 열려요.</small>}
+      </section>
+      <section className="pj-visual-chats" aria-labelledby="inbox-chats-title">
+        <div className="pj-visual-inbox-heading"><h2 id="inbox-chats-title">이어지는 대화 <span>{matches.length}</span></h2></div>
+        {matches.length?<div className="listbox">{matches.map(p=><ListPerson key={p.id} p={p} station={s} busy={busy}
+          loadedMessages={loadedThreads.current.owner===threadOwner?loadedThreads.current.messages.get(p.id):undefined}
+          onProfile={()=>open({kind:"person",peer:p.id})} onAction={()=>startChat(p.id)} type="chat"/>)}</div>:
+          <Blank icon="chat" title="아직 이어지는 대화가 없어요" body="서로 신호를 보내면 대화가 열려요."/>}
+      </section>
       {error&&!modal&&<p className="error" role="alert">{error}</p>}
     </section>}
     {tab==="chat"&&active&&validThread&&<section className="innerpage" key={thread}>
@@ -868,8 +932,12 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     </section>}
 
     {tab==="profile"&&<section className="station-account innerpage">
-      <div className="channel-heading account-heading"><h1 aria-label="내파장">{me&&<CharacterPortrait id={me.avatarId} gender={me.gender}/>} 내파장</h1></div>
-      {/* 내파장에 들어오면 프로필 수정과 교환용 사진이 한 번 더 누르지 않아도 바로 펼쳐진다. */}
+      <div className="channel-heading account-heading pj-visual-profile-heading"><h1>내 정보</h1>
+        {me&&<div className="pj-visual-profile-identity"><CharacterPortrait id={me.avatarId} gender={me.gender} large/>
+          <span><strong>{me.name}</strong><small>{introDetails(me)}</small></span>
+        </div>}
+      </div>
+      {/* 프로필 수정과 교환용 사진은 한 번 더 누르지 않아도 바로 펼쳐진다. */}
       {me?<div className="ojjuda-settings">
         <section className="profile-inline profile-inline-photos" aria-labelledby="profile-photos-title">
           <h2 id="profile-photos-title">교환용 사진</h2>
@@ -961,8 +1029,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
         if(modal.balance){
           if(signalsWith(s,peer.id).match)return void openHistoryChat(peer.id);
           if(signalsWith(s,peer.id).outgoing){setInbox("sent");go("inbox");return;}
-          openBalanceSignal({...peer,choice:modal.balance.choice,reason:modal.balance.reason,
-            day:modal.balance.day,signalable:modal.balance.signalable});
+          open({kind:"signal",peer:peer.id,balance:modal.balance});
           return;
         }
         if(modal.match){
@@ -983,8 +1050,8 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     {modal.kind==="setup"&&<><h2>회원 프로필 만들기</h2><p className="sub">닉네임과 활동 지역, 원하는 인연을 정해 주세요.</p><ProfileForm key="new" person={null} isNew busy={busy} onSave={async b=>{if(await act("participate",b,true)){go("profile");setToast("프로필을 저장했어요.");}}}/></>}
     {modal.kind==="block"&&peer&&<><span className="modalicon"><I n="shield"/></span><h2>{peer.name}님을 차단할까요?</h2><p className="sub">서로의 답변과 신호, 대화가 목록에서 사라져요. 이후 메시지도 보낼 수 없어요.</p><button className="primary wide" disabled={busy} onClick={async()=>{if(await act("block",{peer:peer.id})){go("today");setToast("프로필을 차단했어요.");}}}>차단하기</button><button className="textbtn" onClick={close}>취소</button></>}
     {modal.kind==="delete"&&<><h2>파장 기록을 삭제할까요?</h2><p className="sub">파장 프로필과 답변, 검사 응답·결과, 신호·대화·교환용 사진을 삭제해요. 삭제한 내용은 복구할 수 없으며, 오쭈다 계정은 유지돼요.</p><button className="primary wide" disabled={busy} onClick={async()=>{if(await act("delete",{})){location.replace("./");}}}>파장 기록 삭제</button><button className="textbtn" onClick={close}>취소</button></>}
-    {modal.kind==="help"&&<><span className="modalicon"><I n="headphones"/></span><h2>파장 이용 안내</h2><div className="guidelist">{[["하루 두 번, 새 질문이 열려요","오전과 오후에 질문이 하나씩 열려요. 보기에서 고르거나 내 생각을 적고, 울림에서 다른 사람들의 답변을 볼 수 있어요."],["같은 선택, 다른 선택에 신호를 보내요","울림에서 카드의 선택과 한 줄 속마음을 읽고 마음이 닿으면 신호를 보내세요. 하루 무료 신호 3개를 함께 써요."],
-      ["검사하고 어울리는 사람을 만나요","파장의 성향검사에서 나를 알아보고, 원하는 결과만 공개해 보세요. 울림에서 어울리는 사람과 오늘의 선택을 볼 수 있어요."],["마음 건강은 나만 확인해요","우울·불안 선별검사의 답변과 결과는 본인만 볼 수 있어요. 다른 회원에게 공개하거나 추천에 사용하지 않으며 전문 진단을 대신하지 않아요."],["서로 닿으면 대화해요","주파수에서 받은 신호를 수락하면 두 사람의 대화방이 열려요. 상대 프로필과 답변, 받은 메시지에서 신고할 수 있고, 상대 프로필에서 언제든 차단할 수 있어요."],["프로필과 사진을 교환해요","이 대화방에서 각자 메시지를 5개 이상 보낸 뒤 프로필이나 사진 교환을 신청할 수 있어요. 상대가 수락하면 서로 볼 수 있어요."],["지난 질문과 내 답변은 그대로 있어요","울림의 날짜 선택에서 지난 질문과 답변을 볼 수 있어요. 내가 남긴 답변은 파장의 지난 질문에서도 확인할 수 있어요."]].map(([a,b],i)=><div key={a}><b>{i+1}</b><div><strong>{a}</strong><p>{b}</p></div></div>)}</div><button className="primary wide" onClick={close}>알겠어요</button></>}
+    {modal.kind==="help"&&<><span className="modalicon"><I n="headphones"/></span><h2>파장 이용 안내</h2><div className="guidelist">{[["하루 두 번, 새 질문이 열려요","오전과 오후에 질문이 하나씩 열려요. 보기에서 고르거나 내 생각을 적고, 사람에서 다른 사람들의 답변을 볼 수 있어요."],["같은 선택, 다른 선택에 신호를 보내요","사람에서 카드의 선택과 한 줄 속마음을 읽고 마음이 닿으면 신호를 보내세요. 하루 무료 신호 3개를 함께 써요."],
+      ["검사하고 어울리는 사람을 만나요","파장의 성향검사에서 나를 알아보고, 원하는 결과만 공개해 보세요. 사람에서 어울리는 사람과 오늘의 선택을 볼 수 있어요."],["마음 건강은 나만 확인해요","우울·불안 선별검사의 답변과 결과는 본인만 볼 수 있어요. 다른 회원에게 공개하거나 추천에 사용하지 않으며 전문 진단을 대신하지 않아요."],["서로 닿으면 대화해요","대화에서 받은 신호를 수락하면 두 사람의 대화방이 열려요. 상대 프로필과 답변, 받은 메시지에서 신고할 수 있고, 상대 프로필에서 언제든 차단할 수 있어요."],["프로필과 사진을 교환해요","이 대화방에서 각자 메시지를 5개 이상 보낸 뒤 프로필이나 사진 교환을 신청할 수 있어요. 상대가 수락하면 서로 볼 수 있어요."],["지난 질문과 내 답변은 그대로 있어요","사람의 날짜 선택에서 지난 질문과 답변을 볼 수 있어요. 내가 남긴 답변은 파장의 지난 질문에서도 확인할 수 있어요."]].map(([a,b],i)=><div key={a}><b>{i+1}</b><div><strong>{a}</strong><p>{b}</p></div></div>)}</div><button className="primary wide" onClick={close}>알겠어요</button></>}
     {error&&<p role="alert" className="error">{error}</p>}
   </Dialog>}</div></AnswerLikesProvider>;
 }
