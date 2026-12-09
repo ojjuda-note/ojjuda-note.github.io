@@ -78,7 +78,10 @@
         link.append(copy, art);
         nav.append(link);
       }
-      nav.dataset.count = String(nav.children.length);
+      // Keep the card count in its own attribute: a bare data-count is also
+      // used by the room-presence counter, which rewrites the text of every
+      // element that carries it.
+      nav.dataset.bannerCount = String(nav.children.length);
       this.replaceChildren(nav);
     }
   }

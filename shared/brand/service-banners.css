@@ -12,7 +12,7 @@ ojjuda-service-banners {
   min-width: 0;
 }
 /* Five cards must fill every row: the last one takes the leftover width. */
-.ojjuda-service-banners[data-count="5"] .ojjuda-service-banner:nth-child(5) {
+.ojjuda-service-banners[data-banner-count="5"] .ojjuda-service-banner:nth-child(5) {
   grid-column: span 2;
 }
 @media (min-width: 560px) {
@@ -20,13 +20,13 @@ ojjuda-service-banners {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   /* 3 + 2 leaves no hole when the second row splits the width in half. */
-  .ojjuda-service-banners[data-count="5"] {
+  .ojjuda-service-banners[data-banner-count="5"] {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .ojjuda-service-banners[data-count="5"] .ojjuda-service-banner {
+  .ojjuda-service-banners[data-banner-count="5"] .ojjuda-service-banner {
     grid-column: span 2;
   }
-  .ojjuda-service-banners[data-count="5"] .ojjuda-service-banner:nth-child(n+4) {
+  .ojjuda-service-banners[data-banner-count="5"] .ojjuda-service-banner:nth-child(n+4) {
     grid-column: span 3;
   }
 }

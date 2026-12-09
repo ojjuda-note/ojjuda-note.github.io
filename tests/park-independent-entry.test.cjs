@@ -79,7 +79,7 @@ test('standalone keeps its navigation, old embedded iframe still hides duplicate
   const manifest=JSON.parse(read('park/manifest.webmanifest'));
   assert.equal(manifest.id,'/world.html?place=park','installed members keep original app identity');
   assert.equal(manifest.start_url,'/park/','installed Park no longer loads Agit');
-  assert.match(read('shared/brand/service-banners.js'),/href: '\/park\/'/);
+  assert.match(read('shared/brand/service-banners.js'),/const testerHref = id => '\/tester\/\?from=' \+ encodeURIComponent\(id\)/,'every service banner opens the tester join page');
   assert.doesNotMatch(read('shared/brand/service-banners.js'),/link\.dataset\.act = 'agit-park'/);
   assert.match(world,/function Wf\(t\)\{return `<a class="note-link/);
 });

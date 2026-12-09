@@ -225,7 +225,7 @@
         <div id="pop-main">
           <p class="desc">플레이스토어 정식 출시를 위해 테스터를 모집 중이에요.<br>앱 설치 후 <strong>14일 유지 완료 시 스타벅스 아메리카노 기프티콘</strong>을 보내드려요!</p>
           <div class="app-banners" aria-label="오쭈다 앱 목록">
-            <a class="app-banner${path === '/' || path.includes('world.html') ? ' is-current' : ''}" href="https://ojjuda.kr/world.html" target="_blank" rel="noopener">
+            <a class="app-banner${path === '/' || path.includes('world.html') ? ' is-current' : ''}" href="/tester/?from=agit">
               <div class="ab-left">
                 <span class="ab-icon ab-agit">🏠</span>
                 <div class="ab-text">
@@ -235,7 +235,7 @@
               </div>
               <span class="ab-go">보기 ›</span>
             </a>
-            <a class="app-banner${path.startsWith('/park') ? ' is-current' : ''}" href="https://ojjuda.kr/park/" target="_blank" rel="noopener">
+            <a class="app-banner${path.startsWith('/park') ? ' is-current' : ''}" href="/tester/?from=park">
               <div class="ab-left">
                 <span class="ab-icon ab-park">🌳</span>
                 <div class="ab-text">
@@ -245,7 +245,7 @@
               </div>
               <span class="ab-go">보기 ›</span>
             </a>
-            <a class="app-banner${path.includes('pajang') ? ' is-current' : ''}" href="https://ojjuda.kr/pajang/" target="_blank" rel="noopener">
+            <a class="app-banner${path.includes('pajang') ? ' is-current' : ''}" href="/tester/?from=pajang">
               <div class="ab-left">
                 <span class="ab-icon ab-pajang">💘</span>
                 <div class="ab-text">
@@ -255,7 +255,7 @@
               </div>
               <span class="ab-go">보기 ›</span>
             </a>
-            <a class="app-banner${path.startsWith('/star') ? ' is-current' : ''}" href="https://ojjuda.kr/star/" target="_blank" rel="noopener">
+            <a class="app-banner${path.startsWith('/star') ? ' is-current' : ''}" href="/tester/?from=star">
               <div class="ab-left">
                 <span class="ab-icon ab-star">🌌</span>
                 <div class="ab-text">
@@ -265,7 +265,7 @@
               </div>
               <span class="ab-go">보기 ›</span>
             </a>
-            <a class="app-banner${path.startsWith('/lifetime') ? ' is-current' : ''}" href="https://ojjuda.kr/lifetime/" target="_blank" rel="noopener">
+            <a class="app-banner${path.startsWith('/lifetime') ? ' is-current' : ''}" href="/tester/?from=lifetime">
               <div class="ab-left">
                 <span class="ab-icon ab-lifetime">⏳</span>
                 <div class="ab-text">
