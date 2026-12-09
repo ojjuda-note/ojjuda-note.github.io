@@ -110,8 +110,12 @@ test('an open question window asks in place with its three samples',async t=>{
   assert.equal(questionCard.querySelector('h1'),hero.querySelector('h1'));
   assert.equal(hero.querySelectorAll('h1').length,1,'the answer component does not repeat the question heading');
   assert.equal(questionCard.querySelector('textarea,fieldset,.balance-actions'),null,'answer controls stay off the theme artwork');
-  const options=[...hero.querySelectorAll('.pajang-option')];
+  const options=[...hero.querySelectorAll('.pajang-option:not(.pj-answer-custom)')];
   assert.deepEqual(options.map(option=>option.textContent.trim()),openQuestion.answers);
+  assert.equal(hero.querySelectorAll('.pj-answer-custom').length,1);
+  assert.equal(hero.querySelector('.pajang-written textarea'),null,'sample answers do not create a duplicate text editor');
+  hero.querySelector('.pj-answer-custom input').click();
+  await wait(()=>hero.querySelector('.pajang-written textarea'));
   const box=hero.querySelector('.pajang-written textarea');
   assert.ok(box,'the member can write their own answer');
   assert.equal(answerCard.querySelector('#today-answer-body'),box);
@@ -121,9 +125,10 @@ test('an open question window asks in place with its three samples',async t=>{
   box.dispatchEvent(new f.w.Event('input',{bubbles:true}));
   await wait(()=>hero.querySelector('.balance-actions .primary').disabled,'the logical 220-character limit prevents saving');
   assert.equal(box.value,'한'.repeat(221),'an over-limit draft stays available to edit');
-  // Choosing a sample fills the box and keeps it editable.
+  // Samples and a custom draft are separate alternatives.
   options[1].querySelector('input').click();
-  await wait(()=>box.value===openQuestion.answers[1],'the sample fills the box');
+  await wait(()=>!hero.querySelector('.pajang-written textarea'),'choosing a sample hides the custom editor');
+  assert.equal(options[1].querySelector('input').checked,true);
   hero.querySelector('.balance-actions .primary').click();
   await wait(()=>f.answerCalls().length===1,'the answer is sent to the server');
   const call=f.answerCalls()[0].args;
@@ -132,7 +137,7 @@ test('an open question window asks in place with its three samples',async t=>{
   assert.equal(call.p_data.questionId,5);
   assert.equal(call.p_data.body,openQuestion.answers[1]);
   assert.equal(call.p_data.archive,true);
-  assert.equal(answerCard.querySelector('#today-answer-body'),box,'choosing and submitting keep the same draft editor mounted');
+  assert.equal(answerCard.querySelector('#today-answer-body'),null,'the selected sample remains the sole answer control');
   assert.equal(hero.querySelector('.pajang-question-card'),questionCard);
 });
 

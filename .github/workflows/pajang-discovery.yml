@@ -47,6 +47,8 @@ jobs:
         run: node --test tests/pajang-distress-content.test.cjs tests/pajang-self-compassion-content.test.cjs tests/pajang-research-facets-content.test.cjs tests/pajang-adult-role-exploration-content.test.cjs tests/pajang-professional-assessments-db.test.cjs
       - name: Check question copy, calendar assignments and safe reruns
         run: node --test tests/pajang-question-copy-db.test.cjs tests/pajang-personality-questions-db.test.cjs tests/pajang-relationship-questions-db.test.cjs
+      - name: Check permanent question assignments and unavailable question states
+        run: node --test --test-concurrency=1 tests/pajang-question-no-repeat-db.test.cjs tests/pajang-public-question.test.cjs tests/pajang-public-question-ui.test.cjs tests/pajang-question-availability-ui.test.cjs
       - name: Check starter consent, provisional scores and fair recommendation ordering
         run: node --test --test-concurrency=1 tests/pajang-fair-matching-db.test.cjs tests/pajang-unknown-last-db.test.cjs tests/pajang-match-starter-ui.test.cjs
       - name: Check deleted-result consent and slow-network recovery

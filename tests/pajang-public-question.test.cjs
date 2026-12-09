@@ -25,9 +25,9 @@ test('the public entrance shows today\'s question and a taste before any member 
 });
 
 test('the landing reads the published question with the public key and writes nothing', () => {
-  assert.match(landing, /import \{ themeFor \} from '\.\/questions\.mjs/);
+  assert.doesNotMatch(landing, /themeFor|questions\.mjs/, 'a missing publication must not recycle bundled sample questions');
   assert.match(landing, /db\.rpc\('pajang_public_question'\)/);
-  assert.match(landing, /label: '맛보기 질문'/);
+  assert.match(landing, /새 질문을 준비하고 있어요/);
   // A guest preview must not store answers, ask for a location or post anything.
   assert.doesNotMatch(landing, /localStorage|sessionStorage|indexedDB|navigator\.geolocation|sendBeacon/);
   assert.doesNotMatch(landing, /\bfetch\(/);
