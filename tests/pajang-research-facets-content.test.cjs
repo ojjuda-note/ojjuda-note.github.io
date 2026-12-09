@@ -26,7 +26,7 @@ const sourcePairs = {
     ['Handle tasks smoothly.', '나는 일을 매끄럽게 처리한다.'],
     ['Am sure of my ground.', '나는 나의 입장이나 주장을 확신한다.'],
     ['Come up with good solutions.', '나는 좋은 해결책을 생각해 낸다.'],
-    ['Know how to get things done.', '나는 일을 어떻게 해야할지 알고 있다.'],
+    ['Know how to get things done.', '나는 일을 어떻게 해야 할지 알고 있다.'],
     ['Misjudge situations.', '나는 상황을 잘못 판단하는 경우가 많다.'],
     ["Don't understand things.", '나는 주위 상황을 잘 고려하지 못하는 편이다.'],
     ['Have little to contribute.', '나는 기여하는 바가 거의 없다.'],
@@ -54,7 +54,7 @@ test('two complete published IPIP facets are separate from clinical screening an
     assert.equal(entry.matching, undefined);
     assert.equal(entry.evidence.kind, 'research');
     assert.equal(entry.evidence.label, '연구 기반 척도 · 공개 한국어 번역');
-    assert.match(entry.evidence.note, /국내 독립 타당화·규준은 확인되지 않았습니다/);
+    assert.match(entry.evidence.note, /국내 독립 타당화·규준은 확인되지 않았어요/);
     assert.match(entry.source.translationNote, /정확성을 별도로 검증하지 않았다고/);
     assert.deepEqual(entry.interpretation.bands, []);
     assert.match(entry.interpretation.note, /백분위·정상 여부/);

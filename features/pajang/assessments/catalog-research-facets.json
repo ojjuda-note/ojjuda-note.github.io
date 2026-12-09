@@ -4,14 +4,14 @@
     "version": 1,
     "title": "대인 신뢰",
     "category": "관계",
-    "description": "다른 사람의 말과 의도를 얼마나 신뢰하는지 살펴보세요. IPIP의 대인 신뢰 하위척도 10문항을 사용합니다.",
+    "description": "다른 사람의 말과 의도를 얼마나 신뢰하는지 살펴보세요. IPIP의 대인 신뢰 하위척도 10문항을 사용해요.",
     "clinical": false,
     "sensitive": false,
     "recommendationEligible": false,
     "evidence": {
       "kind": "research",
       "label": "연구 기반 척도 · 공개 한국어 번역",
-      "note": "공개된 원척도의 문항과 채점 기준을 사용합니다. 이 한국어 번역과 10문항 단독 시행의 국내 독립 타당화·규준은 확인되지 않았습니다."
+      "note": "공개된 원척도의 문항과 채점 기준을 사용해요. 이 한국어 번역과 10문항 단독 시행의 국내 독립 타당화·규준은 확인되지 않았어요."
     },
     "source": {
       "name": "IPIP · A1 Trust · 10-item facet scale",
@@ -20,7 +20,7 @@
       "licenseUrl": "https://ipip.ori.org/newPermission.htm",
       "translationUrl": "https://ipip.ori.org/KoreanIPIP-NEO-300.htm",
       "checkedAt": "2026-12-10",
-      "translationNote": "한국어 문항은 IPIP 사이트가 공개한 Jong-bum Kim의 IPIP-NEO-300 번역에서 A1 Trust에 해당하는 10문항을 그대로 사용했습니다. 번역 출처: https://ipip.ori.org/KoreanIPIP-NEO-300.htm. IPIP는 게시된 번역의 정확성을 별도로 검증하지 않았다고 밝힙니다. 이 한국어 번역과 10문항 단독 시행의 국내 독립 타당화·규준은 확인되지 않았습니다. 안내 문구와 결과 설명은 파장이 작성했습니다."
+      "translationNote": "한국어 문항은 IPIP 사이트가 공개한 Jong-bum Kim의 IPIP-NEO-300 번역에서 A1 Trust에 해당하는 10문항을 그대로 사용했어요. 번역 출처: https://ipip.ori.org/KoreanIPIP-NEO-300.htm. IPIP는 게시된 번역의 정확성을 별도로 검증하지 않았다고 밝혀요. 이 한국어 번역과 10문항 단독 시행의 국내 독립 타당화·규준은 확인되지 않았어요. 안내 문구와 결과 설명은 파장이 작성했어요."
     },
     "instructions": "평소의 나를 떠올리며 각 문장이 나에게 얼마나 잘 맞는지 골라 주세요.",
     "scale": {
@@ -46,8 +46,8 @@
         "label": "대인 신뢰",
         "lowLabel": "타인의 의도를 신중히 살핌",
         "highLabel": "타인의 선의를 신뢰함",
-        "lowDescription": "낮은 점수 쪽은 다른 사람의 말과 의도를 조심스럽게 받아들이고 경계하는 응답을 나타냅니다. 자신의 경험과 관계의 맥락을 함께 살펴보세요.",
-        "highDescription": "높은 점수 쪽은 다른 사람의 말과 선의를 신뢰하는 응답을 나타냅니다. 특정 상대가 실제로 믿을 만한 사람인지를 판별한 결과는 아닙니다.",
+        "lowDescription": "낮은 점수 쪽은 다른 사람의 말과 의도를 조심스럽게 받아들이고 경계하는 응답을 나타내요. 자신의 경험과 관계의 맥락을 함께 살펴보세요.",
+        "highDescription": "높은 점수 쪽은 다른 사람의 말과 선의를 신뢰하는 응답을 나타내요. 특정 상대가 실제로 믿을 만한 사람인지를 판별한 결과는 아니에요.",
         "method": "sum",
         "items": [
           {"id": "trust_01"},
@@ -64,7 +64,7 @@
       }
     ],
     "interpretation": {
-      "note": "역문항 4개를 반대로 계산한 뒤 10문항을 합산합니다. 범위는 10–50점이며 높은 점수일수록 타인의 선의를 신뢰하는 응답입니다. 원점수는 백분위·정상 여부·관계의 좋고 나쁨을 뜻하지 않습니다. 이 한국어판의 구간별 판정 기준과 국내 규준은 확인되지 않았습니다. 임상 진단이나 상대방의 신뢰성 판단에 사용하지 않습니다.",
+      "note": "역문항 4개를 반대로 계산한 뒤 10문항을 합산해요. 범위는 10–50점이고, 점수가 높을수록 타인의 선의를 신뢰하는 응답이에요. 원점수는 백분위·정상 여부·관계의 좋고 나쁨을 뜻하지 않아요. 이 한국어판의 구간별 판정 기준과 국내 규준은 확인되지 않았어요. 임상 진단이나 상대방의 신뢰성 판단에는 사용하지 않아요.",
       "sourceUrl": "https://ipip.ori.org/newScoringInstructions.htm",
       "bands": []
     }
@@ -74,14 +74,14 @@
     "version": 1,
     "title": "자기효능감",
     "category": "성격",
-    "description": "일을 처리하고 해결책을 찾는 자신의 능력을 어떻게 느끼는지 살펴보세요. IPIP의 자기효능감 하위척도 10문항을 사용합니다.",
+    "description": "일을 처리하고 해결책을 찾는 자신의 능력을 어떻게 느끼는지 살펴보세요. IPIP의 자기효능감 하위척도 10문항을 사용해요.",
     "clinical": false,
     "sensitive": false,
     "recommendationEligible": false,
     "evidence": {
       "kind": "research",
       "label": "연구 기반 척도 · 공개 한국어 번역",
-      "note": "공개된 원척도의 문항과 채점 기준을 사용합니다. 이 한국어 번역과 10문항 단독 시행의 국내 독립 타당화·규준은 확인되지 않았습니다."
+      "note": "공개된 원척도의 문항과 채점 기준을 사용해요. 이 한국어 번역과 10문항 단독 시행의 국내 독립 타당화·규준은 확인되지 않았어요."
     },
     "source": {
       "name": "IPIP · C1 Self-Efficacy · 10-item facet scale",
@@ -90,7 +90,7 @@
       "licenseUrl": "https://ipip.ori.org/newPermission.htm",
       "translationUrl": "https://ipip.ori.org/KoreanIPIP-NEO-300.htm",
       "checkedAt": "2026-12-10",
-      "translationNote": "한국어 문항은 IPIP 사이트가 공개한 Jong-bum Kim의 IPIP-NEO-300 번역에서 C1 Self-Efficacy에 해당하는 10문항을 그대로 사용했습니다. 번역 출처: https://ipip.ori.org/KoreanIPIP-NEO-300.htm. IPIP는 게시된 번역의 정확성을 별도로 검증하지 않았다고 밝힙니다. 이 한국어 번역과 10문항 단독 시행의 국내 독립 타당화·규준은 확인되지 않았습니다. 일반적 자기효능감 척도(GSE)와는 다른 척도입니다. 안내 문구와 결과 설명은 파장이 작성했습니다."
+      "translationNote": "한국어 문항은 IPIP 사이트가 공개한 Jong-bum Kim의 IPIP-NEO-300 번역에서 C1 Self-Efficacy에 해당하는 10문항을 그대로 사용했어요. 번역 출처: https://ipip.ori.org/KoreanIPIP-NEO-300.htm. IPIP는 게시된 번역의 정확성을 별도로 검증하지 않았다고 밝혀요. 이 한국어 번역과 10문항 단독 시행의 국내 독립 타당화·규준은 확인되지 않았어요. 일반적 자기효능감 척도(GSE)와는 다른 척도예요. 안내 문구와 결과 설명은 파장이 작성했어요."
     },
     "instructions": "평소의 나를 떠올리며 각 문장이 나에게 얼마나 잘 맞는지 골라 주세요.",
     "scale": {
@@ -104,7 +104,7 @@
       {"id": "self_efficacy_03", "text": "나는 일을 매끄럽게 처리한다.", "original": "Handle tasks smoothly."},
       {"id": "self_efficacy_04", "text": "나는 나의 입장이나 주장을 확신한다.", "original": "Am sure of my ground."},
       {"id": "self_efficacy_05", "text": "나는 좋은 해결책을 생각해 낸다.", "original": "Come up with good solutions."},
-      {"id": "self_efficacy_06", "text": "나는 일을 어떻게 해야할지 알고 있다.", "original": "Know how to get things done."},
+      {"id": "self_efficacy_06", "text": "나는 일을 어떻게 해야 할지 알고 있다.", "original": "Know how to get things done."},
       {"id": "self_efficacy_07", "text": "나는 상황을 잘못 판단하는 경우가 많다.", "original": "Misjudge situations."},
       {"id": "self_efficacy_08", "text": "나는 주위 상황을 잘 고려하지 못하는 편이다.", "original": "Don't understand things."},
       {"id": "self_efficacy_09", "text": "나는 기여하는 바가 거의 없다.", "original": "Have little to contribute."},
@@ -116,8 +116,8 @@
         "label": "자기효능감",
         "lowLabel": "일 처리에 자신감이 적음",
         "highLabel": "일 처리에 자신감이 있음",
-        "lowDescription": "낮은 점수 쪽은 상황을 판단하거나 일을 처리하는 데 자신감이 적다는 응답을 나타냅니다. 실제 능력이나 앞으로의 성과를 판정한 결과는 아닙니다.",
-        "highDescription": "높은 점수 쪽은 일을 성공적으로 처리하고 해결책을 찾을 수 있다고 느끼는 응답을 나타냅니다. 실제 능력이나 앞으로의 성과를 보장하는 결과는 아닙니다.",
+        "lowDescription": "낮은 점수 쪽은 상황을 판단하거나 일을 처리하는 데 자신감이 적다는 응답을 나타내요. 실제 능력이나 앞으로의 성과를 판정한 결과는 아니에요.",
+        "highDescription": "높은 점수 쪽은 일을 성공적으로 처리하고 해결책을 찾을 수 있다고 느끼는 응답을 나타내요. 실제 능력이나 앞으로의 성과를 보장하는 결과는 아니에요.",
         "method": "sum",
         "items": [
           {"id": "self_efficacy_01"},
@@ -134,7 +134,7 @@
       }
     ],
     "interpretation": {
-      "note": "역문항 4개를 반대로 계산한 뒤 10문항을 합산합니다. 범위는 10–50점이며 높은 점수일수록 일을 처리하는 자신의 능력을 긍정적으로 보는 응답입니다. 원점수는 백분위·정상 여부·지능이나 객관적 업무 능력을 뜻하지 않습니다. 이 한국어판의 구간별 판정 기준과 국내 규준은 확인되지 않았습니다. 임상 진단이나 채용 판단에 사용하지 않습니다.",
+      "note": "역문항 4개를 반대로 계산한 뒤 10문항을 합산해요. 범위는 10–50점이고, 점수가 높을수록 일을 처리하는 자신의 능력을 긍정적으로 보는 응답이에요. 원점수는 백분위·정상 여부·지능이나 객관적 업무 능력을 뜻하지 않아요. 이 한국어판의 구간별 판정 기준과 국내 규준은 확인되지 않았어요. 임상 진단이나 채용 판단에는 사용하지 않아요.",
       "sourceUrl": "https://ipip.ori.org/newScoringInstructions.htm",
       "bands": []
     }

@@ -10,7 +10,7 @@ test('K10 retains the official Korean four-week form and the Australian 1–5 co
   assert.equal(scale.timeframe,'지난 4주 동안');
   assert.deepEqual(scale.scale,{min:1,max:5,labels:['전혀 없음','잠깐 그랬음','가끔 그랬음','대부분 그랬음','항상 그랬음']});
   assert.ok(scale.questions.every(q=>q.text.startsWith('지난 4주 동안 얼마나 자주 ')&&q.required!==false));
-  assert.equal(scale.questions[8].text,'지난 4주 동안 얼마나 자주 아무것도 위로가 되지않을 정도로 슬프다고 느꼈습니까?');
+  assert.equal(scale.questions[8].text,'지난 4주 동안 얼마나 자주 아무것도 위로가 되지 않을 정도로 슬프다고 느꼈습니까?');
   assert.deepEqual(scale.dimensions[0].items,Array.from({length:10},(_,i)=>({id:'q'+(i+1)})));
   assert.equal(scale.dimensions[0].method,'sum');
   assert.equal(scale.clinical,true);assert.equal(scale.sensitive,true);assert.equal(scale.recommendationEligible,false);

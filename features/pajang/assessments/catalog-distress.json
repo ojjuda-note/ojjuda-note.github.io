@@ -19,10 +19,10 @@
       "url": "https://www.nsw.gov.au/sites/default/files/noindex/resources/KOREAN.pdf",
       "license": "Copyright © Ronald C. Kessler, PhD. 자유 이용·번역본의 제한 없는 이용 허용, 저작자·논문 표시.",
       "licenseUrl": "https://rckessler.scholars.harvard.edu/k10-and-k6-scales",
-      "translationNote": "NSW Health·Transcultural Mental Health Centre 공식 한국어 K10+LM(SMR060.979, 101014) 첫 페이지의 10문항과 응답 선택지를 그대로 사용하고 줄바꿈만 정리했어요. 추가 LM 기능손상 문항은 K10 채점에 필요하지 않아 수집하지 않아요. 호주 방식인 문항별 1–5점·합계 10–50점을 사용해요. 인용: Kessler et al. (2003), Screening for serious mental illness in the general population, Archives of General Psychiatry 60(2), 184–189. 이 공개 번역본이 별도의 국내 타당화 연구와 동일한 번역판이라고 주장하지 않아요.",
+      "translationNote": "NSW Health·Transcultural Mental Health Centre 공식 한국어 K10+LM(SMR060.979, 101014) 첫 페이지의 10문항과 응답 선택지를 그대로 사용하고 줄바꿈과 띄어쓰기만 정리했어요. 추가 LM 기능손상 문항은 K10 채점에 필요하지 않아 수집하지 않아요. 호주 방식인 문항별 1–5점·합계 10–50점을 사용해요. 인용: Kessler et al. (2003), Screening for serious mental illness in the general population, Archives of General Psychiatry 60(2), 184–189. 이 공개 번역본이 별도의 국내 타당화 연구와 동일한 번역판이라고 주장하지 않아요.",
       "translationUrl": "https://www.nsw.gov.au/departments-and-agencies/transcultural-mental-health-centre/document-library/kessler-10-korean-%ED%95%9C%EA%B5%AD%EC%96%B4"
     },
-    "instructions": "아래 10가지 문항은 지난 4주 동안 본인의 기분과 정서 상태에 관해 묻는 질문입니다. 각 문항에서 자신이 느낀 정도를 가장 잘 나타낸다고 생각되는 응답을 골라 주세요.",
+    "instructions": "아래 10가지 문항은 지난 4주 동안 본인의 기분과 정서 상태에 관해 묻는 질문이에요. 각 문항에서 자신이 느낀 정도를 가장 잘 나타낸다고 생각되는 응답을 골라 주세요.",
     "scale": {
       "min": 1,
       "max": 5,
@@ -69,7 +69,7 @@
       },
       {
         "id": "q9",
-        "text": "지난 4주 동안 얼마나 자주 아무것도 위로가 되지않을 정도로 슬프다고 느꼈습니까?"
+        "text": "지난 4주 동안 얼마나 자주 아무것도 위로가 되지 않을 정도로 슬프다고 느꼈습니까?"
       },
       {
         "id": "q10",

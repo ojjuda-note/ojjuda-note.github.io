@@ -41,8 +41,8 @@ test('SCS preserves its complete Korean form, source provenance and research lim
   assert.equal(new Set(definition.questions.map(q=>q.text)).size,26);
   assert.ok(definition.questions.every(q=>q.required!==false&&!q.scale));
   assert.deepEqual(definition.scale,{min:1,max:5,labels:['전혀 아니다','조금 그렇다','웬만큼 그렇다','자주 그렇다','거의 항상 그렇다']});
-  assert.equal(definition.questions[10].text,'나는 내 성격 중에서 마음에 들지 않는 점을 견디거나 참기 어렵다');
-  assert.equal(definition.questions[25].text,'내 성격중에서 마음에 들지 않는 부분에 대해 이해하고 견디어내려고 한다.');
+  assert.equal(definition.questions[10].text,'나는 내 성격 중에서 마음에 들지 않는 점을 견디거나 참기 어렵다.');
+  assert.equal(definition.questions[25].text,'내 성격 중에서 마음에 들지 않는 부분에 대해 이해하고 견디어 내려고 한다.');
   assert.deepEqual(definition.interpretation.bands,[],'No clinical thresholds or invented Korean norms');
   assert.equal(definition.interpretation.sourceUrl,definition.source.licenseUrl);
   assert.equal(definition.matching,undefined);
