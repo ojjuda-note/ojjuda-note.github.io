@@ -11,11 +11,16 @@ body.pj3 {
 .pj3 #station [hidden] {display:none!important}
 .pj3 .pajang-mast {background:var(--pj-paper); backdrop-filter:none; border-bottom:0}
 .pj3 .pajang-mast .ojjuda-service-header {max-width:780px; min-height:66px; margin:auto; padding:0 20px; border-bottom:1px solid var(--pj-line)}
+.pajang-mast .ojjuda-service-brand {--pajang-brand-ink:#705366}
+:root[data-theme=dark] .pajang-mast .ojjuda-service-brand {--pajang-brand-ink:#f0dce8}
 .pajang-mast .ojjuda-service-brand .ojjuda-service-home {gap:7px}
-.pajang-mast .ojjuda-service-brand .ojjuda-service-logo.pajang-official-logo {width:28px; height:28px; object-fit:contain; filter:none; transform:none; background:none}
-:root .pajang-mast .ojjuda-service-brand .ojjuda-service-word {gap:6px; color:#705366; font:400 28px/1.2 var(--pajang-brand-font); font-synthesis:none; letter-spacing:0}
+.pajang-mast .ojjuda-service-brand .ojjuda-service-logo.pajang-official-logo {
+  width:28px; height:28px; color:var(--pajang-brand-ink); background:currentColor; filter:none; transform:none;
+  -webkit-mask:url("./assets/ojjuda-logo-mask.svg?v=20261210-brand-color1") center/contain no-repeat;
+  mask:url("./assets/ojjuda-logo-mask.svg?v=20261210-brand-color1") center/contain no-repeat;
+}
+:root .pajang-mast .ojjuda-service-brand .ojjuda-service-word {gap:6px; color:var(--pajang-brand-ink); font:400 28px/1.2 var(--pajang-brand-font); font-synthesis:none; letter-spacing:0}
 :root .pajang-mast .ojjuda-service-brand .ojjuda-service-name {color:#756370; font:400 12px/1.2 var(--sans,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif); letter-spacing:0}
-:root[data-theme=dark] .pajang-mast .ojjuda-service-brand .ojjuda-service-word {color:#f0dce8}
 :root[data-theme=dark] .pajang-mast .ojjuda-service-brand .ojjuda-service-name {color:#c8b5c1}
 .pj3 .ojjuda-service-brand .ojjuda-service-beta {border:0; padding:0; font-size:9px}
 .pj3 .ojjuda-service-actions {gap:2px}
