@@ -7242,6 +7242,165 @@
           ]
         }
       ]
+    },
+    {
+      "date": "2026-12-08",
+      "kind": "scheduled-regional-review-incomplete",
+      "region": "부산",
+      "scope": "카페·산책·드라이브·상설 체험 신규 및 기존 자료 재점검",
+      "addedPlaceIds": [],
+      "updatedPlaceIds": [],
+      "excludedPlaceIds": [],
+      "candidateFindings": [
+        {
+          "name": "부산근현대역사관 본관",
+          "address": "부산광역시 중구 대청로 112",
+          "sources": [
+            "https://www.busan.go.kr/mmch/mdmap",
+            "https://www.busan.go.kr/mmch/mdview"
+          ],
+          "finding": "본관과 별관(대청로 104)을 구분. 09~18시, 입장 17시 마감, 월요일과 1월 1일 휴관(공휴일 예외), 무료. 어린이 체험실만 회차별 예약 안내 확인. 좌표 원본 미확인."
+        },
+        {
+          "name": "을숙도생태공원",
+          "address": "부산광역시 사하구 낙동남로1233번길 25",
+          "sources": [
+            "https://www.busan.go.kr/wetland/ecologicalpark"
+          ],
+          "finding": "08~19시 도보 이용, 비개방 구역 및 야간 출입 제한. 철새공원과 구분. 좌표 원본 미확인."
+        },
+        {
+          "name": "감천문화마을",
+          "address": "부산광역시 사하구 감내2로 203",
+          "sources": [
+            "https://www.gamcheon.or.kr/"
+          ],
+          "finding": "주민협의회 공식 안내와 체험예약 확인. 체험 운영시간을 마을 전체 운영시간으로 사용하지 않음. 좌표·전체 시설 조건 미확인."
+        }
+      ],
+      "existingFindings": [
+        {
+          "id": "date-songdo-marine-cablecar",
+          "sources": [
+            "https://www.busanaircruise.co.kr/info/location",
+            "https://www.busanaircruise.co.kr/info/time",
+            "https://www.busanaircruise.co.kr/cmm/?BD_CD=NOTICE&MODE=view&MSEQ=215&page=10"
+          ],
+          "finding": "기존 주소와 동계 09~20시, 발권 19:30 마감 일치. 12월 8일 운영 준비 안내 확인."
+        },
+        {
+          "id": "date-sinki-cafe-yeongdo",
+          "sources": [
+            "https://sinki.co.kr/?folder=brand&page=cafe"
+          ],
+          "finding": "영도점 주소·11~23시·라스트오더 22시 안내 일치."
+        },
+        {
+          "id": "date-momos-roastery-yeongdo",
+          "sources": [
+            "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=2158"
+          ],
+          "finding": "영도 로스터리 소개 확인. 맛집 목록 모모스커피 금정구 오시게로 20은 별도 지점."
+        },
+        {
+          "id": "drive-busan-dalmaji",
+          "sources": [
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ab28d162-0674-4d41-8d0e-941b175b6afa"
+          ],
+          "finding": "해월정 및 달맞이길 공식 소개 확인. 개별 경유지 좌표는 재검증하지 않음. 축제 목록의 달맞이 문화페스타 회차는 별도 행사이며 경유지와 추가 대조 필요."
+        },
+        {
+          "id": "official:busan-dongbaek",
+          "sources": [
+            "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=284"
+          ],
+          "finding": "공식 상세 열기 실패. 확인일·상태 변경 안 함."
+        }
+      ],
+      "crossCheck": {
+        "places": 875,
+        "drives": 35,
+        "walks": 261,
+        "restaurants": 3119,
+        "events": 906,
+        "method": "이름·주소·지점·출처 및 드라이브 경유지 문자열 대조. 신규 후보 명칭 및 확인 주소 직접 일치 미발견. 좌표 기반 및 자동 제외 재생성 미실행."
+      },
+      "blockers": [
+        "실행 환경 git ls-remote 실패: Could not resolve host: github.com",
+        "원격 기기 오프라인",
+        "기존 PR #1880의 pull_request/push 워크플로 실행 및 상태 조회 결과 없음",
+        "공개 페이지 조회 도구 접근 실패"
+      ],
+      "validation": "필수 Node 검증 및 테스트 미실행. 공개 데이터·항목 검증일 변경 없음.",
+      "nextRegion": "부산"
+    },
+    {
+      "date": "2026-12-09",
+      "kind": "scheduled-regional-review-incomplete",
+      "region": "부산",
+      "scope": "신규 후보 3곳 및 오래된 기존 장소 2곳 공식 안내 재확인",
+      "addedPlaceIds": [],
+      "updatedPlaceIds": [],
+      "excludedPlaceIds": [],
+      "candidateFindings": [
+        {
+          "name": "부산근현대역사관 본관",
+          "sources": [
+            "https://www.busan.go.kr/mmch/mdview",
+            "https://www.busan.go.kr/mmch/mdmap",
+            "https://bsmmch.kr/pages/exhibit/guideView.php"
+          ],
+          "finding": "대청로 112, 무료, 09~18시(입장 17시 마감), 월요일·1월 1일 휴관, 어린이체험실 회차 예약 별도. 좌표 원본 미확인."
+        },
+        {
+          "name": "을숙도생태공원",
+          "sources": [
+            "https://www.busan.go.kr/wetland/ecologicalpark"
+          ],
+          "finding": "낙동남로1233번길 25, 08~19시 도보 이용, 야간·비개방 구역 통제. 좌표 원본 미확인."
+        },
+        {
+          "name": "감천문화마을",
+          "sources": [
+            "https://www.gamcheon.or.kr/"
+          ],
+          "finding": "감내2로 203 주민협의회 공식 안내 및 체험예약 확인. 체험 안내 시간과 마을 전체 이용시간 구분."
+        }
+      ],
+      "existingFindings": [
+        {
+          "id": "date-choryang1941",
+          "sources": [
+            "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=245"
+          ],
+          "finding": "망양로 533-5, 10:30~18:00, 마지막 주문 17:30, 연중무휴 안내 확인."
+        },
+        {
+          "id": "date-museum1-busan",
+          "sources": [
+            "https://access.visitkorea.or.kr/ms/detail.do?cotId=012dccbd-2778-4416-93d9-4550f29e8974",
+            "https://visitbusan.app/ko/place/museum-1"
+          ],
+          "finding": "센텀서로 20, 연중무휴(휴관 공식 공지), 평일 10~19시, 주말·공휴일 10~20시 안내 확인. 개별 전시를 신규 상설 장소로 등록하지 않음."
+        }
+      ],
+      "crossCheck": {
+        "places": 875,
+        "drives": 35,
+        "walks": 261,
+        "restaurants": 3119,
+        "events": 916,
+        "method": "최신 main 실제 배열의 후보 이름·주소 문자열 및 기존 명칭 대조. 익산근대역사관은 다른 지역. 좌표 기반 비교 및 자동 제외 재생성 미실행."
+      },
+      "blockers": [
+        "git ls-remote DNS 실패",
+        "원격 기기 오프라인",
+        "PR #1880·#1882 push/pull_request 실행 및 상태 없음",
+        "source-layout.yml은 소유자 지시에 따라 수동 실행 전용",
+        "공개 /date/ 조회 실패"
+      ],
+      "validation": "필수 Node 테스트 및 소스 검사 미실행. 공개 자료·검증일·지역 인덱스 유지.",
+      "nextRegion": "부산"
     }
   ],
   "priorityRechecks": []
