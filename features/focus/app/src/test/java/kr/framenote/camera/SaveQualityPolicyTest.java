@@ -68,6 +68,27 @@ public class SaveQualityPolicyTest {
             saved.thumb.recycle();saved.review.recycle();
         }
     }
+    @Test public void theFramingChoiceControlsTheSavedHorizonWithTheSameMonoFilter() throws Exception {
+        Bitmap chart=Bitmap.createBitmap(320,240,Bitmap.Config.ARGB_8888);
+        chart.eraseColor(Color.rgb(25,45,60));
+        Paint sky=new Paint();sky.setColor(Color.rgb(210,225,245));
+        new Canvas(chart).drawRect(0,0,320,100,sky);
+        byte[] jpeg=encode(chart);
+        int[] horizon=new int[2];
+        for(int i=0;i<2;i++){
+            Guide.Light light=subject(SubjectStyle.SEA);
+            light.referenceHorizon=i==1;
+            byte[] encoded=save(jpeg,CameraFilter.MONO.key,light,-1,false,0,null);
+            Bitmap result=BitmapFactory.decodeByteArray(encoded,0,encoded.length);
+            try{
+                while(horizon[i]<result.getHeight() && Color.green(result.getPixel(160,horizon[i]))>120)horizon[i]++;
+                assertEquals(Color.red(result.getPixel(160,40)),Color.blue(result.getPixel(160,40)),2);
+            }finally{result.recycle();}
+        }
+        assertEquals(100,horizon[1],1);
+        assertTrue(horizon[0]<=horizon[1]-4);
+    }
+
     @Test public void fixedFiltersMatchPreviewOnSavedJpegAndIgnoreTheAutoReference()throws Exception{
         Bitmap scene=Bitmap.createBitmap(192,64,Bitmap.Config.ARGB_8888);
         Canvas canvas=new Canvas(scene);Paint brush=new Paint();

@@ -44,6 +44,26 @@ public class AutomaticGuidanceTest {
         }
     }
 
+    @Test public void aFixedFilterStillAdjustsZoomUntilThePhotographerSelectsAManualRatio(){
+        try(ActivityController<MainActivity> owner=CameraWindowFixture.open()){
+            MainActivity app=owner.get();
+            Lens lens=new Lens(app,app.view,app){
+                @Override boolean captureAvailable(){return true;}
+                @Override boolean setZoom(float wanted,boolean manual){zoom=wanted;manualZoom=manual;return true;}
+            };
+            ReflectionHelpers.setField(lens,"hardwareZoom",3f);
+            ReflectionHelpers.setField(lens,"photo",new android.util.Size(6000,4000));
+            lens.setFilterCapture(true);
+            advance(1000);
+            Vision.Result r=frame(SystemClock.elapsedRealtime(),true);r.advice.scale=1.5f;
+            lens.update(r);
+            assertTrue(lens.zoom>1f);
+            lens.setZoom(2,true);advance(1000);
+            r.frameZoom=2;r.advice.scale=.6f;lens.update(r);
+            assertEquals(2,lens.zoom,0f);
+        }
+    }
+
     @Test public void repeatedStepsDisarmAndCachedSubjectsCannotRestartTheShutter(){
         AutoShutterMotion motion=new AutoShutterMotion();
         motion.acceleration(11.9f,100);motion.acceleration(9.8f,220);

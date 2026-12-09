@@ -63,6 +63,43 @@ public class ReferenceAlbumTest {
             camera.apply(scene(meal));assertNull(camera.grid.referenceGuide);
         }
     }
+    @Test public void aColourSampleCanUseADifferentSavedGuideAcrossFilterAndPoseChanges() throws Exception {
+        Context context=RuntimeEnvironment.getApplication();
+        ReferenceAlbum album=ReferenceAlbum.get(context);
+        ReferenceAlbum.Entry portrait=entry(2,1,false);
+        byte[] guideVector=portrait.scene.clone();
+        guideVector[3]=52;
+        ReferenceLook grade=new ReferenceLook(LOOK.stats,ReferenceLook.COLOR,.5f,.5f,0);
+        ReferenceAlbum.Entry color=new ReferenceAlbum.Entry(0,grade,portrait.scene,1,false,"색감");
+        Bitmap thumbnail=Bitmap.createBitmap(40,48,Bitmap.Config.ARGB_8888);
+        try {
+            thumbnail.eraseColor(Color.GRAY);
+            album.save(new ReferenceAlbum.Entry(0,LOOK,guideVector,1,false,"구도"),ReferenceAlbum.displayCopy(thumbnail));
+            thumbnail.eraseColor(Color.BLUE);
+            album.save(color,ReferenceAlbum.displayCopy(thumbnail));
+        } finally {thumbnail.recycle();}
+        try(ActivityController<MainActivity> owner=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity camera=owner.get();
+            Vision.Result together=scene(color);
+            camera.apply(together);
+            assertNotNull(together.referenceFraming);
+            assertEquals(LOOK.x,camera.grid.referenceGuide.x,.001f);
+            assertTrue(camera.look.getText().toString().contains("색감"));
+            camera.chooseLook(CameraFilter.MONO.key);
+            Vision.Result fixedColour=scene(color);
+            camera.apply(fixedColour);
+            assertNotNull(fixedColour.referenceFraming);
+            assertEquals("필터 · 흑백",camera.look.getText().toString());
+            camera.selectMode(3);
+            camera.chooseLook(0);
+            Vision.Result fixedPose=scene(color);
+            camera.apply(fixedPose);
+            assertNull(fixedPose.referenceFraming);
+            assertNull(camera.grid.referenceGuide);
+            assertTrue(camera.look.getText().toString().contains("색감"));
+        }
+    }
+
     @Test public void sceneAndPeopleBothMatterAndAStaleFrameCannotKeepItsRecipe(){
         ReferenceAlbum.Entry tree=entry(1,1,true),group=entry(1,2,true),room=entry(2,1,false);
         ReferenceAlbum.Matcher m=new ReferenceAlbum.Matcher();m.entries=Arrays.asList(room,group,tree);

@@ -106,7 +106,8 @@ public class MainActivity extends Activity implements TextureView.SurfaceTexture
     boolean autoReview,naturalProportions;long sequence;Uri refining;TextView refineButton;
     private final ReferenceAlbum.Matcher references=new ReferenceAlbum.Matcher();
     private final ReferenceAlbum.Matcher defaultLooks=new ReferenceAlbum.Matcher();
-    private ReferenceLook reference,legacyReference,pinnedGuide;
+    private final ReferenceAlbum.Matcher framingReferences=new ReferenceAlbum.Matcher();
+    private ReferenceLook reference,legacyReference,pinnedGuide,matchedGuide;
     private boolean showReferenceGuide=true,hasReferenceGuides;
     final SceneFilter.Choice sceneFilters=new SceneFilter.Choice();
     private SceneFilter displayedScene;
@@ -131,7 +132,7 @@ public class MainActivity extends Activity implements TextureView.SurfaceTexture
             showReferenceGuide=prefs.getBoolean(key,true);refreshReferenceGuide();resetBurst();
         }else if(CommunityLearning.CACHE.equals(key)||CommunityLearning.FETCHED.equals(key)){
             // Preserve the active personal recipe and ongoing burst when public recipes refresh.
-            if(!filterCapture()&&prefs.getBoolean(ReferenceAlbum.AUTO,true))
+            if(prefs.getBoolean(ReferenceAlbum.AUTO,true))
                 communityLooks=CommunityLearning.cached(prefs,System.currentTimeMillis());
         }else if(ReferenceLook.KEY.equals(key)||ReferenceAlbum.CHANGED.equals(key)||ReferenceAlbum.AUTO.equals(key)||ReferenceAlbum.PIN.equals(key)||CommunityLearning.USE.equals(key)){
             readCaptureOptions();resetBurst();schedule(0);
@@ -139,10 +140,10 @@ public class MainActivity extends Activity implements TextureView.SurfaceTexture
     };
     private boolean filterCapture(){return CameraFilter.fromKey(style)!=null;}
     private String lookLabel(){
-        if(reference!=null){
+        if(style==0&&reference!=null){
             if(reference==communityLook)return "공동 추천";
             if(references.active!=null)return "참고 · "+references.active.label;
-            if(defaultLooks.active!=null)return "기본 구도 · "+defaultLooks.active.label;
+            if(defaultLooks.active!=null)return "기본 색감 · "+defaultLooks.active.label;
             return "필터 · 참고 사진";
         }
         if(style==0&&sceneFilters.active!=null)return "자동 · "+sceneFilters.active.title;
@@ -494,7 +495,7 @@ public class MainActivity extends Activity implements TextureView.SurfaceTexture
         grid.portraitMode=showReferenceGuide?currentPortrait:-1;
         grid.landscapeMode=showReferenceGuide?currentLandscape:-1;
         grid.invalidate();
-        ReferenceLook candidate=pinnedGuide!=null?pinnedGuide:currentCouple<0&&currentPortrait<0&&currentLandscape<0&&locked<0&&!targetMode?reference:null;
+        ReferenceLook candidate=pinnedGuide!=null?pinnedGuide:currentCouple<0&&currentPortrait<0&&currentLandscape<0&&locked<0&&!targetMode?matchedGuide:null;
         grid.guide(showReferenceGuide&&candidate!=null&&candidate.hasGuide()?candidate:null,
                 lens!=null&&lens.front&&!mirrorSelfie);
     }
@@ -932,10 +933,11 @@ if(flipKey!=null){
         style=next;getPreferences(0).edit().putInt("look",style).apply();
         if(switchMode){
             autoOn=loadAutoShutter();updateAuto();epoch++;
-            lens.setFilterCapture(filterCapture());clearAnalysis();
+            lens.setFilterCapture(filterCapture());updatePreviewDescription();resetBurst();cancelCountdown();
+            sceneFilters.reset();
+            if(slowScene!=null){slowScene=null;changedText(mode,modeName(locked));}
         }
-        if(switchMode)readCaptureOptions();
-        else{shownTone=-1;changedText(look,lookLabel());}
+        shownTone=-1;changedText(look,lookLabel());
         filterRail.select(style);tone();
         if(activeSheet!=null)activeSheet.dismiss();
         schedule(0);
@@ -957,10 +959,11 @@ if(flipKey!=null){
         android.content.SharedPreferences p=getPreferences(0);
         sceneFilters.reset();albumRevision++;references.reset();references.entries=java.util.Collections.emptyList();
         defaultLooks.reset();defaultLooks.entries=java.util.Collections.emptyList();
+        framingReferences.reset();framingReferences.entries=new ArrayList<>();
         legacyReference=null;groupReferences=false;pinnedGuide=null;hasReferenceGuides=false;
         showReferenceGuide=p.getBoolean(ReferenceAlbum.OVERLAY,true);
         long pin=p.getLong(ReferenceAlbum.PIN,-1);
-        boolean autoReference=!filterCapture()&&p.getBoolean(ReferenceAlbum.AUTO,true);
+        boolean autoReference=p.getBoolean(ReferenceAlbum.AUTO,true);
         communityLook=null;currentCouple=currentPortrait=currentLandscape=-1;
         communityLooks=autoReference?CommunityLearning.cached(p,System.currentTimeMillis()):java.util.Collections.emptyList();
         for(ReferenceLook candidate:communityLooks)if(candidate.hasGuide())hasReferenceGuides=true;
@@ -969,6 +972,7 @@ if(flipKey!=null){
                 List<ReferenceAlbum.Entry> saved=ReferenceAlbum.get(this).entries();
                 if(autoReference)references.entries=saved;
                 for(ReferenceAlbum.Entry entry:saved){
+                    if(autoReference&&entry.look.hasGuide())framingReferences.entries.add(entry);
                     if(entry.id==pin)pinnedGuide=entry.look;
                     if(autoReference&&entry.people==2)groupReferences=true;
                     if((autoReference||entry.id==pin)&&entry.look.hasGuide())hasReferenceGuides=true;
@@ -976,12 +980,12 @@ if(flipKey!=null){
             }catch(android.database.sqlite.SQLiteException e){android.util.Log.w("OjjudaFocus","Reference album unavailable",e);}
             if(autoReference&&references.entries.isEmpty())legacyReference=ReferenceLook.parse(p.getString(ReferenceLook.KEY,null));
             if(legacyReference!=null&&legacyReference.hasGuide())hasReferenceGuides=true;
-            if(autoReference&&legacyReference==null){
+            if(autoReference&&(legacyReference==null||!legacyReference.hasGuide())){
                 defaultLooks.entries=DefaultLooks.load(getAssets());
                 if(!defaultLooks.entries.isEmpty()){hasReferenceGuides=true;groupReferences=true;}
             }
         }
-        reference=legacyReference;updatePreviewDescription();
+        reference=style==0?legacyReference:null;matchedGuide=legacyReference;updatePreviewDescription();
         shownTone=-1;if(look!=null)changedText(look,lookLabel());
         blur=p.getBoolean("blur",true);fieldTips=p.getBoolean("fieldTips",true);
         allowWidePhoto=p.getBoolean("wideLandscapePhoto",true);
@@ -991,7 +995,7 @@ if(flipKey!=null){
     }
     void tone(){
         Guide.Light l=last==null?null:last.light;int id=last==null?-1:last.advice.id,key=Photo.toneKey(style,l,id,lens.front&&last!=null&&last.group==null&&last.p.person);
-        boolean match=reference!=null&&last!=null&&last.referenceStats!=null;
+        boolean match=style==0&&reference!=null&&last!=null&&last.referenceStats!=null;
         long adjustment=match?reference.adjustment(last.referenceStats,last.p.person||last.group!=null||last.tracking):Long.MIN_VALUE;
         SceneFilter selected=style==0&&reference==null?sceneFilters.active:null;
         SceneMeter.Reading meter=style==0 && reference==null && key!=Holiday.TONE && id!=14
@@ -1223,7 +1227,8 @@ if(flipKey!=null){
         slowScene=null;
         compositionHint.reset();currentCouple=currentPortrait=currentLandscape=-1;cancelCountdown();palmLatch.reset();feedback.pause();
         sceneFilters.reset();
-        references.reset();defaultLooks.reset();reference=legacyReference;if(look!=null)changedText(look,lookLabel());
+        references.reset();framingReferences.reset();defaultLooks.reset();
+        reference=style==0?legacyReference:null;matchedGuide=legacyReference;if(look!=null)changedText(look,lookLabel());
         clearLensHint();
         coach.show(null,false);targetMode=false;grid.selectedFace=null;targetBadge.setVisibility(View.GONE);
         phoneAngle.setVisibility(View.GONE);subjectMovement.clear();
@@ -1383,7 +1388,8 @@ if(flipKey!=null){
         final Bitmap frame=sample;int token=epoch,turn=rotationRevision,selected=locked;float angle=!sensing||lastSensorAt==0?Float.NaN:tilt,frameZoom=lens.zoom;boolean economy=batterySaver||budget.economy(),selfie=lens.front;
         boolean candidate=last!=null&&(last.p.person||last.target!=null||last.food!=null||last.scenic||last.group!=null&&!last.group.faces.isEmpty());
         final boolean automaticTone = style == 0 && reference == null;
-        final boolean automaticComposition=style==0&&locked<0&&!targetMode&&pinnedGuide==null&&legacyReference==null;
+        final boolean automaticComposition=locked<0&&!targetMode&&pinnedGuide==null
+                &&(legacyReference==null||!legacyReference.hasGuide());
         boolean checkPalm=palmMode();boolean automatic=autoOn&&candidate;final int revision=albumRevision;final boolean useAlbum=!references.entries.isEmpty()||canUseDefaultLooks(),checkGroups=groupReferences,measureLegacy=legacyReference!=null||!communityLooks.isEmpty();
         analyzing=true;
         worker.execute(()->{
@@ -1416,32 +1422,46 @@ if(flipKey!=null){
         });
     }};
     private boolean canUseDefaultLooks(){
-        return !defaultLooks.entries.isEmpty() && style==0 && locked<0 && !targetMode;
+        return !defaultLooks.entries.isEmpty() && (style==0 || locked<0&&!targetMode);
     }
     void apply(Vision.Result r){
         long now=SystemClock.elapsedRealtime();
 
         ReferenceAlbum.Entry chosen=references.entries.isEmpty()?null:references.choose(r);
-        boolean automaticGuide=chosen==null&&legacyReference==null&&pinnedGuide==null&&style==0&&locked<0&&!targetMode&&!r.tracking;
-        SlowShutterScene detected=SlowShutterScene.detect(r,automaticGuide,lens.front,now);
+        ReferenceLook personal=chosen==null?legacyReference:references.personal(chosen);
+        ReferenceLook guide=personal!=null&&personal.hasGuide()?personal:null;
+        if(guide==null && locked<0 && !targetMode && pinnedGuide==null && !framingReferences.entries.isEmpty()){
+            ReferenceAlbum.Entry entry=framingReferences.choose(r);
+            if(entry!=null)guide=framingReferences.personal(entry);
+        }
+        boolean automaticGuide=guide==null&&pinnedGuide==null&&locked<0&&!targetMode&&!r.tracking;
+        SlowShutterScene detected=SlowShutterScene.detect(r,style==0&&automaticGuide,lens.front,now);
         if(slowScene!=detected){slowScene=detected;resetBurst();}
         if(slowScene==SlowShutterScene.FIREWORKS)clearNightShortcut();
         else updateNightShortcut(r,now);
         lens.setRainScene(slowScene==SlowShutterScene.RAIN,r.frameTime);
         lens.setFireworksScene(slowScene==SlowShutterScene.FIREWORKS,r.frameTime,captureShake());
-        ReferenceLook next=chosen==null?legacyReference:references.personal(chosen);
-        communityLook=slowScene==null&&next==null&&pinnedGuide==null&&style==0&&locked<0&&!targetMode
-                ?CommunityRecipes.match(communityLooks,r,communityLook):null;
-        if(communityLook!=null)next=communityLook;
-        if(slowScene==null&&next==null&&canUseDefaultLooks()){
+        ReferenceLook next=slowScene==null?personal:null;
+        if(slowScene==null && (next==null || guide==null&&automaticGuide)){
+            communityLook=CommunityRecipes.match(communityLooks,r,communityLook);
+            if(next==null)next=communityLook;
+            if(guide==null && communityLook!=null && communityLook.hasGuide())guide=communityLook;
+        }else communityLook=null;
+        if(slowScene==null && (next==null || guide==null&&automaticGuide) && canUseDefaultLooks()){
             ReferenceAlbum.Entry example=defaultLooks.choose(r);
-            if(example!=null)next=example.look;
+            if(example!=null){
+                if(next==null)next=example.look;
+                if(guide==null&&example.look.hasGuide())guide=example.look;
+            }
         }else if(defaultLooks.active!=null)defaultLooks.reset();
+        if(style!=0)next=null;
+        if(pinnedGuide!=null || locked>=0 || targetMode || r.tracking)guide=null;
+        if(matchedGuide!=guide){matchedGuide=guide;resetBurst();}
         SceneFilter previous=sceneFilters.active;
         if(slowScene==null&&style==0&&next==null&&now-r.frameTime<=1200)sceneFilters.update(r);
         else sceneFilters.reset();
         if(previous!=sceneFilters.active)changedText(look,lookLabel());
-        if(reference!=next){reference=next;resetBurst();changedText(look,lookLabel());shownTone=-1;}
+        if(reference!=next){reference=next;changedText(look,lookLabel());shownTone=-1;}
         automaticGuide&=slowScene==null;
         int landscape=automaticGuide&&r.landscapeMode>=0&&r.landscapeMode<LandscapeComposition.MODES.length?r.landscapeMode:-1;
         // The combined chart abstains when uncertain. Independent portrait/pair guides remain available.
@@ -1465,9 +1485,10 @@ if(flipKey!=null){
             grid.coupleFlipped=r.coupleFlipped;
             grid.portraitFlipped=r.portraitFlipped;updateGrid();resetBurst();
         }
-        ReferenceLook framingLook=pinnedGuide!=null?pinnedGuide:chart?null:reference;
+        ReferenceLook framingLook=pinnedGuide!=null?pinnedGuide:chart?null:matchedGuide;
         float frameRatio=aspectW/(float)aspectH;
         Guide.Advice matched=framingLook==null||locked>=0?null:framingLook.framing(r,lens.front&&!mirrorSelfie,frameRatio);
+        r.light.referenceHorizon=matched!=null && framingLook.kind==ReferenceLook.HORIZON;
         refreshReferenceGuide();
         if(matched!=null){r.referenceFraming=matched;r.advice=matched;}
         Guide.Advice a=r.advice;
@@ -1665,7 +1686,7 @@ if(flipKey!=null){
         boolean fireworks=slowScene==SlowShutterScene.FIREWORKS&&frame!=null;
         if(automatic&&(!fireworkAutoAllowed(now)||slowScene==SlowShutterScene.FIREWORKS&&!fireworks))return;
         Shot s=new Shot();s.personalRetouch=PersonalRetouch.snapshot(getPreferences(0));s.chooseEdits=getPreferences(0).getBoolean("chooseEdits",false);
-        s.reference=frame!=null?reference:legacyReference;
+        s.reference=style==0?(frame!=null?reference:legacyReference):null;
         s.automatic=automatic;s.preserveDark=fireworks||frame!=null&&frame.preserveDarkExposure();
         s.style=style;s.id=frame==null?locked:frame.advice.id;s.light=frame==null?null:frame.light;
         if(sceneFilters.active!=null && frame==null){sceneFilters.reset();tone();changedText(look,lookLabel());}
@@ -1697,7 +1718,7 @@ if(flipKey!=null){
         boolean busyPortrait=frame!=null&&frame.p.person&&frame.light.busyBackdrop
                 &&now-frame.frameTime<900&&Selfie.closePortrait(s.id);
         s.blur=!filterCapture()&&blur&&!Selfie.groupPose(locked)&&!lens.variable&&(busyPortrait||treePortrait);
-        if(filterCapture()){s.id=-1;s.reference=null;s.light=null;}
+        if(filterCapture()){s.id=-1;s.reference=null;}
         boolean fresh=frame!=null&&now-Math.min(frame.subjectAt,frame.frameTime)<=1500&&Math.abs(frame.frameZoom-lens.zoom)<.05f;
         int people=fresh?(frame.group!=null?frame.group.faces.size():frame.target!=null||frame.p.person?1:0):0;
         float movement=fresh?subjectMovement.speed(now):0;

@@ -99,11 +99,11 @@ public class CoupleCompositionTest {
         }
     }
 
-    @Test public void aManualFramingChoiceOrColorFilterTakesPrecedenceOverAutomaticCoupleAnalysis(){
+    @Test public void onlyAManualFramingChoiceTakesPrecedenceOverAutomaticCoupleAnalysis(){
         try(ActivityController<MainActivity> owner=Robolectric.buildActivity(MainActivity.class).setup()){
             MainActivity camera=owner.get();camera.apply(result(3,true));assertEquals(3,camera.grid.coupleMode);
             camera.selectMode(2);camera.apply(result(3,true));assertEquals(-1,camera.grid.coupleMode);
-            camera.selectMode(-1);camera.chooseLook(CameraFilter.DAYLIGHT.key);camera.apply(result(3,true));assertEquals(-1,camera.grid.coupleMode);
+            camera.selectMode(-1);camera.chooseLook(CameraFilter.DAYLIGHT.key);camera.apply(result(3,true));assertEquals(3,camera.grid.coupleMode);
             camera.chooseLook(0);camera.apply(result(3,true));assertEquals(3,camera.grid.coupleMode);
         }
     }
