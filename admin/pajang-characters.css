@@ -22,3 +22,8 @@
 .pj-admin-frame>.pj-character-figure{height:min(100cqh,calc(100cqw / var(--pj-ratio)))}
 .pj-admin-gallery :is(input,select,button):focus-visible{outline:3px solid var(--accent,#507c8c);outline-offset:2px}
 .pj-admin-empty{margin:18px 0;color:var(--ink-2,#536770)}
+.pj-admin-grid article:has(.pj-avatar-photo-card){padding:0;overflow:hidden;border-radius:18px;background:var(--surface,#fff)}
+.pj-admin-grid article:has(.pj-avatar-photo-card)>h3{padding:13px 14px 0}
+.pj-admin-grid article:has(.pj-avatar-photo-card)>.pj-admin-meta{padding:0 14px;margin:3px 0 12px}
+.pj-admin-pair.pj-avatar-photo-card{border-radius:0 0 17px 17px}
+.pj-admin-pair.pj-avatar-photo-card>.pj-avatar-mini-inset{width:72px;height:72px}
