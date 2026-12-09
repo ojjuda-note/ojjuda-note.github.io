@@ -308,7 +308,7 @@ test('open dialogs, radar and chat prevent main-menu swipes',async t=>{
   assert.equal(new URL(chat.w.location.href).searchParams.get('chat'),peer.id);
 });
 
-test('an open questionnaire holds the page against swipes and keeps its answers across the menu',async t=>{
+test('an open questionnaire keeps its answers while swipes visit chat, profile and other tabs without saving',async t=>{
   const f=await fixture(t,{pointerEvents:true,question:{id:7,kind:'question',q:['작성 중 질문'],answers:[]}});
   const w=f.w,doc=w.document;
   await wait(()=>doc.querySelector('#today-answer-body'));
@@ -325,12 +325,28 @@ test('an open questionnaire holds the page against swipes and keeps its answers 
   await wait(()=>!button(doc.querySelector('.assessment-questionnaire'),'다음').disabled);
   button(doc.querySelector('.assessment-questionnaire'),'다음').click();
   await wait(()=>doc.querySelector('.assessment-progress span').textContent.startsWith('2 /'));
+  const questionnaire=doc.querySelector('.assessment-questionnaire');
   const question=doc.querySelector('#assessment-question-title').textContent;
-  // A questionnaire in progress is not a page to swipe away from mid-answer.
-  await unchanged(f);await unchanged(f,{mode:'touch'});
-  assert.equal(current(f),'검사');
-  await go(f,'사람');
-  await go(f,'오늘');
+  const answer=doc.querySelector('.assessment-options input[value="2"]');answer.click();
+  await wait(()=>answer.checked);
+  for(const mode of ['pointer','touch']){
+    const fieldGesture=await unchanged(f,{mode,target:answer});
+    assert.equal(fieldGesture.move.defaultPrevented,false,'the radio input remains an input target');
+    for(const [dx,destination] of [[100,'대화'],[-100,'내 정보']]){
+      const before=pageIndex(f);
+      gesture(f,{mode,target:questionnaire,dx});await arrived(f,destination);
+      assert.equal(pageIndex(f),before+1);assert.equal(doc.querySelector('.assessments-page').hidden,true);
+      assert.equal(doc.querySelector('.assessment-questionnaire'),questionnaire);
+      assert.equal(doc.querySelector('#assessment-question-title').textContent,question);assert.equal(answer.checked,true);
+      gesture(f,{mode,dx:-dx});await arrived(f,'검사');
+      assert.equal(doc.querySelector('.assessments-page').hidden,false);
+      assert.equal(doc.querySelector('#assessment-question-title').textContent,question);assert.equal(answer.checked,true);
+    }
+  }
+  await go(f,'대화');
+  gesture(f,{mode:'touch',dx:100});await arrived(f,'사람');
+  gesture(f,{mode:'pointer',dx:100});await arrived(f,'오늘');
+  assert.equal(doc.querySelector('.assessment-questionnaire'),questionnaire,'a hidden questionnaire does not block other tabs');
   assert.equal(doc.querySelector('#today-answer-body'),draft);assert.equal(draft.value,'저장 전 초안');
   await go(f,'검사');
   assert.equal(doc.querySelector('#assessment-question-title').textContent,question);
