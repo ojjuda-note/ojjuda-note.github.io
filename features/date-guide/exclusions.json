@@ -10,8 +10,8 @@
   "files": [
     {
       "path": "features/date-guide/places.json",
-      "sha256": "8fc8dbadc694cda363543471d5216cebf5b7fcedfb9a4bf5fc3b55841f17d7d9",
-      "count": 875,
+      "sha256": "e19bda84d0fbfec0c4007e982dbab76ae236e6dac3b57d71c3e6f1c3b119fd08",
+      "count": 876,
       "checkedAt": "2026-12-09"
     },
     {
@@ -22,7 +22,7 @@
     },
     {
       "path": "features/doori/walks.json",
-      "sha256": "d5ab999e8bd0f94eee7c68309c8710577400467bacffc651c33240279467cb14",
+      "sha256": "ea07976ff8aef2d50025a9334f503bb8401bbf5b3bd383ce52af3058c472c4ba",
       "count": 261,
       "checkedAt": "2026-12-09"
     },
