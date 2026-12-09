@@ -132,7 +132,8 @@ export function PastAnswerForm({question,owner,onBusyChange,onDirtyChange,onSave
         const answers=await pastRequest(next,"pajang_my_answers",{},controller.signal);
         if(cancelled||!next.isCurrent())return;
         if(!Array.isArray(answers))throw Error("invalid_answers");
-        const existing=answers.find(answer=>answer.day===question.day&&answer.slot===question.slot);
+        const existing=answers.find(answer=>!answer.superseded&&answer.day===question.day&&answer.slot===question.slot
+          &&answer.question===question.question);
         if(existing){onExisting({...existing,owner});return;}
       }
       if(!next.isCurrent()){invalidate();return;}

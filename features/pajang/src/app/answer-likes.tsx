@@ -3,11 +3,11 @@ import {openAccount} from "../lib/account-actions.mjs";
 import type {Slot} from "../lib/station";
 import {I} from "./icons";
 
-export type LikeAnswer={peer:string;day:string;slot:Slot;liked?:boolean;likeCount?:number};
+export type LikeAnswer={peer:string;day:string;slot:Slot;question?:string;liked?:boolean;likeCount?:number};
 type Account=Awaited<ReturnType<typeof openAccount>>;
 type LikeState={liked:boolean;likeCount:number;pending:boolean;ready:boolean;error:string};
 type Entry={state:LikeState;changed:number};
-const keyOf=(answer:LikeAnswer)=>answer.peer+"/"+answer.day+"/"+answer.slot;
+const keyOf=(answer:LikeAnswer)=>JSON.stringify([answer.peer,answer.day,answer.slot,answer.question??null]);
 const countOf=(value:unknown)=>typeof value==="number"&&Number.isSafeInteger(value)&&value>=0?value:0;
 
 // One member-scoped store keeps carousel copies, profile dialogs and My Answers in sync.
@@ -75,7 +75,8 @@ function createLikes(expectedPerson:string){
         const session=identity.data?.session;
         if(session?.user?.id!==owner.userId||session.user.is_anonymous||!session.access_token)throw Error("account_changed");
         const {data,error}=await owner.db.rpc("pajang_answer_like",{
-          p_peer:answer.peer,p_day:answer.day,p_slot:answer.slot,p_liked:wanted,p_expected_person:expectedPerson
+          p_peer:answer.peer,p_day:answer.day,p_slot:answer.slot,p_liked:wanted,p_expected_person:expectedPerson,
+          p_expected_question:answer.question??null
         }).setHeader("Authorization",`Bearer ${session.access_token}`).abortSignal(controller.signal);
         if(!alive||!owner.isCurrent())throw Error("account_changed");
         if(error)throw error;
