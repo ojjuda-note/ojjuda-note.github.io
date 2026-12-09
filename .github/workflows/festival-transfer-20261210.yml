@@ -1,0 +1,19 @@
+name: One-time festival file transfer 20261210
+on:
+  push:
+    branches: [transfer/festival-20261210-once]
+    paths: ['.github/workflows/festival-transfer-20261210.yml']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node ops/festival-transfer-20261210.mjs
