@@ -4,6 +4,15 @@ const path=require('node:path');
 const test=require('node:test');
 const {JSDOM,VirtualConsole}=require('jsdom');
 const root=path.resolve(__dirname,'..');
+const characterPhotos=require('../features/pajang/src/lib/character-photo-manifest.json');
+function expectCharacterPhoto(figure,id){
+  assert.ok(figure,'the member has a full character photograph');
+  assert.equal(figure.getAttribute('data-character-id'),String(id));
+  const image=figure.querySelector('.pj-character-photo-image');
+  assert.ok(image,'the full figure contains its reviewed photo');
+  const revision=characterPhotos.revisions?.[id]??characterPhotos.revision;
+  assert.equal(new URL(image.src).pathname,`/features/pajang/assets/character-photos-${revision}/${id}.webp`);
+}
 const program=require('../features/pajang/node_modules/esbuild').buildSync({
   entryPoints:[path.join(root,'features/pajang/src/main.tsx')],bundle:true,write:false,
   format:'iife',platform:'browser',jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'}
@@ -23,6 +32,8 @@ function fixture(t,url='https://ojjuda.test/features/pajang/station.html',{admin
   const console=new VirtualConsole();console.on('jsdomError',error=>errors.push(error.message));
   const dom=new JSDOM('<!doctype html><div id="station"></div>',{url,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:console});
   const w=dom.window;
+  const now=Date.parse('2026-11-19T01:00:00Z');
+  w.Date.now=()=>now;
   t.after(()=>dom.window.close());
   w.scrollTo=(_x,y)=>{w.scrollY=y;w.dispatchEvent(new w.Event('scroll'));};
   w.HTMLElement.prototype.scrollTo=function(){};
@@ -41,9 +52,13 @@ function fixture(t,url='https://ojjuda.test/features/pajang/station.html',{admin
     Object.assign(peer,{gender:null,avatarId:201});
   }
   const sameCell=radar?['도담','소담'].map((name,i)=>({id:'nearby'+i,name,interest:'book',body:'같은 동네에서 책을 읽어요.',range:1,sameCell:true})):[];
-  const state={day:'2026-11-19',slot:'am',question:{id:1,q:['오늘은 무엇을 하고 싶나요?']},nextAt:new Date(Date.now()+3600000).toISOString(),
+  const state={day:'2026-11-19',slot:'am',question:{id:1,q:['오늘은 무엇을 하고 싶나요?']},nextAt:new Date(now+3600000).toISOString(),
     me,people:[peer,...sameCell],signals:[{src:'me',dst:'peer'},{src:'peer',dst:'me'}],messages:[],remaining:3,authenticated:true,
     locationEnabled:radar,locationVersion:0,locationChecked:radar,radarOn:radar};
+  // Live radar responses use answer-location snapshots, not the general people
+  // list. Keep the source answer and its location timestamp together.
+  state.nearbyPeople=radar?state.people.map(person=>({...person,locationBasis:'last-answer',locationAt:now-60000,
+    answers:[{kind:'question',day:state.day,slot:state.slot,question:state.question.q[0],body:person.body,at:now-60000}]})):[];
   const row={...peer,peer:peer.id,day:state.day,slot:state.slot,question:'오늘은 무엇을 하고 싶나요?',own:false,sent:true,received:true};
   w.pajangState=state;w.pajangArt={};
   w.OjjudaLocation={acceptPreference(){},subscribe(){return ()=>{};}};
@@ -178,9 +193,10 @@ test('opening a chat from a feed profile returns to that feed instead of a fixed
   await f.until(()=>f.byText('#answers .person strong','라온'));
   assert.match(w.document.querySelector('#answers .person .pj-character-portrait').style.backgroundImage,/avatars-20261125-03\.webp/);
   await f.click('#answers .person strong','라온');await f.until(()=>f.modal());
-  const expanded=f.modal().querySelector('.pj-character-preview');
-  assert.match(expanded.getAttribute('aria-label'),/대두형/);
-  assert.match(expanded.querySelector('.pj-character-preview-art').style.backgroundImage,/avatars-20261125-03\.webp/);
+  const expanded=f.modal().querySelector('.pj-character-photo-preview');
+  assert.match(expanded.getAttribute('aria-label'),/AI 사진/);
+  expectCharacterPhoto(expanded.querySelector('.pj-character-figure'),9);
+  assert.match(expanded.querySelector('.pj-character-portrait').style.backgroundImage,/avatars-20261125-03\.webp/);
   await f.click('dialog button','대화 열기');
   await f.until(()=>w.document.querySelector('.composer'));
   assert.match(w.document.querySelector('.chatheader .pj-character-portrait').style.backgroundImage,/avatars-20261125-03\.webp/);
@@ -193,7 +209,7 @@ test('opening a chat from a feed profile returns to that feed instead of a fixed
   assert.deepEqual(f.errors,[]);
 });
 
-test('own portrait and matched chat reuse selected outfits with a fresh scene on each entry', async t => {
+test('own portrait and matched chat keep the selected photos through refresh and reentry', async t => {
   const f=fixture(t,undefined,{outfits:[205,202]}), {w}=f, doc=w.document;
   await f.until(()=>f.byText('nav a','내 정보'));
   await f.menu('내 정보');
@@ -201,29 +217,47 @@ test('own portrait and matched chat reuse selected outfits with a fresh scene on
   assert.equal(portrait.dataset.genderTone,'male');
   assert.match(portrait.style.backgroundImage,/avatars-male-20261126-26\.webp/);
 
-  w.Math.random=()=>0;
   await f.menu('대화');await chatList(f);
   assert.match(doc.querySelector('.listperson .pj-character-portrait').style.backgroundImage,/avatars-20261126-26\.webp/);
   doc.querySelector('[data-kind="chat"]').click();
   const scenery=()=>doc.querySelector('.pj-chat-scenery');
-  const backdrop=()=>scenery()?.querySelector('.pj-chat-backdrop')?.style.backgroundImage;
-  await f.until(backdrop);
-  const firstScene=backdrop();
-  assert.match(firstScene,/avatar-bg-20261125-[1-8]\.webp/);
+  const photos=()=>[...scenery().querySelectorAll('.pj-character-photo-image')].map(image=>image.src);
+  await f.until(()=>scenery()?.querySelectorAll('.pj-chat-photo-panel').length===2);
+  const firstPhotos=photos();
   assert.equal(scenery().getAttribute('aria-hidden'),'true');
-  assert.match(scenery().querySelector('.pj-chat-peer .full').style.backgroundImage,/avatars-20261125-26\.webp/);
-  assert.match(scenery().querySelector('.pj-chat-self .full').style.backgroundImage,/avatars-male-20261126-26\.webp/);
+  expectCharacterPhoto(scenery().querySelector('.pj-chat-photo-panel.peer .full'),202);
+  expectCharacterPhoto(scenery().querySelector('.pj-chat-photo-panel.self .full'),205);
+  assert.equal(scenery().querySelector('.pj-chat-backdrop'),null,'photo panels do not mix in the retired backdrop');
   assert.equal(doc.querySelector('.chatlog').contains(scenery()),false);
 
-  w.Math.random=()=>.999;
   f.messages.push({id:'reply',src:'peer',dst:'me',body:'테스트 답장',at:123456789});
   doc.dispatchEvent(new w.Event('visibilitychange'));
   await f.until(()=>f.byText('.bubbleline p','테스트 답장'));
-  assert.equal(backdrop(),firstScene,'a message refresh keeps the room background');
+  assert.deepEqual(photos(),firstPhotos,'a message refresh keeps both member photos');
   await f.menu('대화');await chatList(f);
   doc.querySelector('[data-kind="chat"]').click();
-  await f.until(backdrop);
-  assert.notEqual(backdrop(),firstScene,'reopening the same room draws another scene');
+  await f.until(()=>scenery()?.querySelectorAll('.pj-chat-photo-panel').length===2);
+  assert.deepEqual(photos(),firstPhotos,'reopening cannot replace a selected outfit with another member photo');
+  assert.deepEqual(f.errors,[]);
+});
+
+test('the neutral privacy costumes keep their fallback scene during messages and refresh it on reentry',async t=>{
+  const f=fixture(t,undefined,{hidden:true}),{w}=f,doc=w.document;
+  await f.until(()=>f.byText('nav a','대화'));
+  w.Math.random=()=>0;
+  await f.menu('대화');await chatList(f);doc.querySelector('[data-kind="chat"]').click();
+  const scenery=()=>doc.querySelector('.pj-chat-scenery');
+  const backdrop=()=>scenery()?.querySelector('.pj-chat-backdrop')?.style.backgroundImage;
+  await f.until(backdrop);const firstScene=backdrop();
+  assert.match(firstScene,/avatar-bg-20261125-[1-8]\.webp/);
+  for(const side of ['peer','self'])assert.match(scenery().querySelector('.pj-chat-'+side+' .full').style.backgroundImage,/avatar-tree-20261125\.webp/);
+  assert.equal(scenery().querySelector('.pj-character-photo-image'),null,'hidden gender never reveals a human photo');
+  w.Math.random=()=>.999;
+  f.messages.push({id:'private-reply',src:'peer',dst:'me',body:'사진 공개 없이 대화해요.',at:123456789});
+  doc.dispatchEvent(new w.Event('visibilitychange'));await f.until(()=>f.byText('.bubbleline p','사진 공개 없이 대화해요.'));
+  assert.equal(backdrop(),firstScene,'message reads preserve the existing fallback scene');
+  await f.menu('대화');await chatList(f);doc.querySelector('[data-kind="chat"]').click();
+  await f.until(backdrop);assert.notEqual(backdrop(),firstScene,'a new entry chooses another fallback scene');
   assert.deepEqual(f.errors,[]);
 });
 
@@ -232,7 +266,7 @@ for(const [name,outfits,sheet] of [
   ['Pinstripe',[209,208],'avatars-pinstripe-20261128.webp'],
   ['Mocha',[211,210],'avatars-mocha-20261128.webp']
 ]){
-  test(name+' displays the correct atlas cell for each member in portraits and chat',async t=>{
+  test(name+' keeps the correct portrait cells and corresponding member photos in chat',async t=>{
     const f=fixture(t,undefined,{outfits}), doc=f.w.document;
     await f.until(()=>f.byText('nav a','내 정보'));
     await f.menu('내 정보');
@@ -242,13 +276,16 @@ for(const [name,outfits,sheet] of [
     doc.querySelector('[data-kind="chat"]').click();
     await f.until(()=>doc.querySelector('.pj-chat-scenery'));
     const scene=doc.querySelector('.pj-chat-scenery');
-    const peerFull=scene.querySelector('.pj-chat-peer .full'), ownFull=scene.querySelector('.pj-chat-self .full');
-    for(const figure of [own,peer,peerFull,ownFull]){
+    const peerPanel=scene.querySelector('.pj-chat-photo-panel.peer'), ownPanel=scene.querySelector('.pj-chat-photo-panel.self');
+    for(const figure of [own,peer]){
       assert.ok(figure.style.backgroundImage.includes(sheet));
     }
     const column=figure=>parseFloat(figure.style.backgroundPosition);
     assert.ok(column(own)>column(peer));
-    assert.ok(column(ownFull)>column(peerFull));
+    expectCharacterPhoto(peerPanel.querySelector('.full'),outfits[1]);
+    expectCharacterPhoto(ownPanel.querySelector('.full'),outfits[0]);
+    assert.equal(peerPanel.querySelector('.pj-character-portrait').style.backgroundPosition,peer.style.backgroundPosition);
+    assert.equal(ownPanel.querySelector('.pj-character-portrait').style.backgroundPosition,own.style.backgroundPosition);
   });
 }
 

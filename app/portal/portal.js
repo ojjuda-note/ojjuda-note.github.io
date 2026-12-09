@@ -480,7 +480,21 @@
 
   function guestDestinationPath(key) {
     if (key === 'restaurants') return '/games/certified-restaurants/' + (restaurantReturn ? '?' + restaurantReturn : '');
+    if (key === 'pajang') return window.OjjudaInvite?.withReferral('/pajang/') || '/pajang/';
     return destinationPath(key) + (key === 'note' ? '?guest=1' : '');
+  }
+
+  function returnToPajangGuest() {
+    // Only a verified same-origin Pajang opener may use the previous history
+    // entry. A pasted login URL or a new tab returns to the canonical entrance.
+    let fromPajang = false;
+    try {
+      const opener = new URL(document.referrer);
+      fromPajang = opener.origin === location.origin
+        && ['/pajang/', '/pajang/index.html', '/features/pajang/', '/features/pajang/index.html'].includes(opener.pathname);
+    } catch { /* No referrer is normal for a direct visit. */ }
+    if (fromPajang && history.length > 1) history.back();
+    else location.replace(guestDestinationPath('pajang'));
   }
 
   function authReturnUrl(destination) {
@@ -1015,6 +1029,10 @@
     dialog.close();
     // Only deliberate dismissal returns to the opener. Successful login and
     // recovery may also close this dialog while choosing their own destination.
+    if (!portalOpener && returnQueryDestination === 'pajang') {
+      returnToPajangGuest();
+      return;
+    }
     if (!portalOpener && returnQueryDestination === 'world' && fromAgit) {
       const origin = fromAgitSettings ? '/world.html?tab=my#agit-settings-' : '/world.html?tab=hub#agit-entry-';
       location.replace(origin + accountEntryMode);
@@ -1034,6 +1052,12 @@
     portalOpener = null;
   }
   dialog.querySelector('[data-close-dialog]').addEventListener('click', cancelAuth);
+  for (const id of ['guest-browse', 'entry-browse']) $(id)?.addEventListener('click', event => {
+    if ((pendingDestination || entryDestination || returnQueryDestination) !== 'pajang'
+        || event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    returnToPajangGuest();
+  });
   dialog.addEventListener('cancel', event => { event.preventDefault(); cancelAuth(); });
   $('park-guardian-verify').addEventListener('click', verifyGuardian);
   form.addEventListener('input', event => {

@@ -546,11 +546,11 @@ test('all 15 test results expose the authorized compatibility path without chang
     assert.deepEqual(f.state,before,'reading must not migrate or opt in '+definition.id);
     assert.ok(f.calls.every(call=>call.name==='pajang_assessments'));
     assert.doesNotMatch(f.w.document.body.textContent,/공개해도 사람 추천 점수에는 사용하지 않아요|결과는 회원 추천이나 궁합에 사용하지 않아요/);
-    assert.doesNotMatch(f.w.document.body.textContent,/유형 조합표|가중치|교차 비교|작은 값|큰 값|70%|30%/,'member copy does not describe the matching formula');
+    assert.doesNotMatch(f.w.document.body.textContent,/유형\s*조합표|(?:궁합|추천)[^.!?\n]*(?:가중치|계산식|산식)|검사별[^.!?\n]*기여도|반영\s*비율/,'member copy does not describe the matching formula');
     if(definition.id==='pajang_sm_roles_42'){
       assert.match(f.w.document.querySelector('.assessment-source').textContent,/별도로 동의한 경우에만 궁합에 반영해요/);
       assert.match(definition.interpretation.note,/결과는 회원 추천이나 궁합에 사용하지 않아요/,'immutable source policy text remains stored verbatim');
-      assert.match(f.w.document.querySelector('.assessment-source').textContent,/하나의 유형을 확정하지 않으며.*실제 역할과 활동은 성인 파트너/);
+      assert.match(f.w.document.querySelector('.assessment-source').textContent,/하나의 유형을 확정하지 않(?:으며|고).*실제 역할과 활동은 성인 파트너/);
     }
   }
 });

@@ -85,11 +85,12 @@ export function PeerProfile({profile}:{profile:SharedProfile}) {
   return items.length?<dl className="exchange-facts" data-gender-tone={gender?.tone}>{items.map(([label,value])=><div key={label} className={label==="성별"?"pajang-screen-reader":undefined}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>:<p className="sub">상대가 교환용 프로필에 작성한 항목이 아직 없어요.</p>;
 }
 
-export function ExchangeProfileEditor({profileId,focusTastes=false,onSaved,onBackground}:{profileId:string;focusTastes?:boolean;onSaved:(profile:SavedProfile)=>void;onBackground?:()=>void}) {
+export function ExchangeProfileEditor({profileId,active=true,focusTastes=false,onSaved,onBackground}:{profileId:string;active?:boolean;focusTastes?:boolean;onSaved:(profile:SavedProfile)=>void;onBackground?:()=>void}) {
   const originalVisibility=useRef<Pick<MyProfile,"showAge"|"showGender">|null>(null);
   const [profile,setProfile]=useState<MyProfile|null>(null);
   const [drafts,setDrafts]=useState(blankTasteDrafts);
   const [error,setError]=useState(""),[retry,setRetry]=useState(0),[busy,setBusy]=useState(false);
+  const [conflict,setConflict]=useState(false);
   const originalAvatar=useRef<ProfileAvatar>(defaultAvatar);
   const saving=useRef(false),mounted=useRef(false);
   const errorMessage=useRef<HTMLParagraphElement>(null);
@@ -98,22 +99,22 @@ export function ExchangeProfileEditor({profileId,focusTastes=false,onSaved,onBac
   useEffect(()=>{
     mounted.current=true;
     let current=true;
-    setError("");setProfile(null);setDrafts(blankTasteDrafts());focusedTastes.current=false;
+    setError("");setConflict(false);setProfile(null);setDrafts(blankTasteDrafts());focusedTastes.current=false;
     profileDetails("mine",profileId).then(value=>{if(current){originalAvatar.current=value.avatar;originalVisibility.current=value;setProfile(value);}})
       .catch(()=>{if(current)setError("내 프로필을 불러오지 못했어요.");});
     return ()=>{current=false;mounted.current=false;};
   },[profileId,retry]);
   useEffect(()=>{
-    if(!focusTastes||!profileReady||focusedTastes.current)return;
+    if(!active||!focusTastes||!profileReady||focusedTastes.current)return;
     focusedTastes.current=true;
     tastes.current?.focus({preventScroll:true});
     tastes.current?.scrollIntoView({block:"start"});
-  },[focusTastes,profileReady]);
+  },[active,focusTastes,profileReady]);
   useEffect(()=>{
-    if(!error||!profile)return;
+    if(!active||!error||!profile)return;
     errorMessage.current?.focus({preventScroll:true});
     errorMessage.current?.scrollIntoView({block:"nearest"});
-  },[error,profile]);
+  },[active,error,profile]);
   function change(key:keyof Fields,value:string) {
     setError("");
     setProfile(prior=>prior?{...prior,fields:{...prior.fields,[key]:value}}:prior);
@@ -147,7 +148,7 @@ export function ExchangeProfileEditor({profileId,focusTastes=false,onSaved,onBac
     if(!(event.currentTarget as HTMLFormElement).reportValidity())return;
     const prepared=prepareTastes(profile.preferences,drafts);
     if(prepared.error){setError(prepared.error);return;}
-    saving.current=true;setBusy(true);setError("");
+    saving.current=true;setBusy(true);setError("");setConflict(false);
     const fields=Object.fromEntries(Object.entries(profile.fields).map(([k,v])=>[k,String(v??"").trim()]).filter(([,v])=>v));
     if(fields.height)fields.height=String(Number(fields.height));
     const visibilityPatch={
@@ -181,10 +182,16 @@ export function ExchangeProfileEditor({profileId,focusTastes=false,onSaved,onBac
         throw new Error(`${changed.join(", ")} 항목이 저장되지 않았어요. 입력 내용은 이 창에 남겨 뒀어요.`);
       if(mounted.current){originalAvatar.current=saved.avatar;originalVisibility.current=saved;setProfile(saved);setDrafts(blankTasteDrafts());onSaved(saved);}
     } catch(err) {
-      if(mounted.current)setError(err instanceof Error?err.message:"저장하지 못했어요. 다시 시도해 주세요.");
+      if(mounted.current){
+        setError(err instanceof Error?err.message:"저장하지 못했어요. 다시 시도해 주세요.");
+        setConflict(typeof err==="object"&&err!==null&&"code" in err&&["PT412","40001"].includes(String(err.code)));
+      }
     } finally {saving.current=false;if(mounted.current)setBusy(false);}
   }
   const gender=profileGender(profile?.gender);
+  // Preserve only form state between tabs; remove inputs and character dialogs
+  // from the inactive page instead of leaving private UI mounted off-screen.
+  if(!active)return null;
   return <>{error&&!profileReady&&<p className="error" role="alert">{error} <button className="quiet" onClick={()=>setRetry(n=>n+1)}>다시 시도</button></p>}
     {!profileReady&&!error&&<p className="sub" role="status">회원정보와 취향을 확인하고 있어요.</p>}
     {profileReady&&profile&&<form className="profileform exchange-editor unified-profile-editor" onSubmit={save} onInvalidCapture={event=>{
@@ -243,7 +250,9 @@ export function ExchangeProfileEditor({profileId,focusTastes=false,onSaved,onBac
             onChange={e=>change("bio",e.target.value)}/><small>{maskedTextLength(String(profile.fields.bio??""))} / 1000자</small></label>
         </div>
       </details>
-      {error&&<p ref={errorMessage} className="error" role="alert" tabIndex={-1}>{error}</p>}
+      {error&&<p ref={errorMessage} className="error" role="alert" tabIndex={-1}>{error}{conflict&&<button type="button" className="textbtn" disabled={busy} onClick={()=>{
+        if(window.confirm("작성 중인 내용을 지우고 최신 프로필을 불러올까요?"))setRetry(value=>value+1);
+      }}>최신 프로필 다시 불러오기</button>}</p>}
       <button type="submit" className="primary wide" disabled={busy}>{busy?"저장 중…":"프로필 저장"}</button>
     </form>}</>;
 }
