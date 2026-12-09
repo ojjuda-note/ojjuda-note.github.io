@@ -1528,9 +1528,11 @@ async function loadFeed(more = false, quiet = false) {
     searchContext.querySelector('span').textContent = feedTerm ? `태그 검색 · ${feedTerm}` : '';
   }
   if (!locationIsEnabled() || (nearbyPosition && !positionIsRecent(nearbyPosition))) nearbyPosition = null;
-  // 근처 opens on the last fix this member confirmed (kept on the device for a
+  // Park opens on the last fix this member confirmed (kept on the device for a
   // day) instead of asking again after the app was closed or two minutes passed.
-  if (!nearbyPosition && feedMode === 'all' && feedSort === 'nearby' && parkMember() && locationIsEnabled())
+  // Every tab restores it: 최신·인기 also start from a known area, so entry never
+  // raises the browser's permission popup for a member who already answered it.
+  if (!nearbyPosition && feedMode === 'all' && parkMember() && locationIsEnabled())
     nearbyPosition = restoredNearbyPosition();
   const version = ++feedRun;
   feedLoading = true;
@@ -1572,18 +1574,23 @@ async function loadFeed(more = false, quiet = false) {
     button.addEventListener('click', () => refreshNearbyPosition(button, version));
     list.replaceChildren(note, button); return true;
   }
+  // A saved fix from up to a day ago answers 근처, but only a fix under two minutes
+  // may add distance bands and nearby event ads to 최신·인기. Keeping the older
+  // area out of those requests also keeps the latest feed on its fast path.
+  const feedPosition = feedSort === 'nearby' ? nearbyPosition
+    : (positionIsFresh(nearbyPosition) ? nearbyPosition : null);
   // Public cards load before location warm-up, which starts after first paint.
   let data, error;
   if (feedMode === 'events') {
     try { data = await feedWithinDeadline(noteRpc('list_my_events', {})); } catch (cause) { error = cause; }
   } else if (feedMode === 'all' && !feedTerm) {
     try {
-      const pendingOpening = !more && !quiet && feedSort === 'latest' && !nearbyPosition
+      const pendingOpening = !more && !quiet && feedSort === 'latest' && !feedPosition
         ? window.OjjudaParkOpening?.take?.(session?.user?.id) : undefined;
       const opening = pendingOpening ? await pendingOpening : undefined;
       if (version !== feedRun) return false;
       data = opening ? opening.data : await getFeedCards({ p_sort: feedSort === 'latest' ? 'recent' : feedSort,
-        p_lat: nearbyPosition?.latitude ?? null, p_lon: nearbyPosition?.longitude ?? null,
+        p_lat: feedPosition?.latitude ?? null, p_lon: feedPosition?.longitude ?? null,
         p_radius_m: 30000, p_limit: 20,
         p_cursor: nearbySnapshot ? { offset: nearbyOffset, snapshot: nearbySnapshot } : { offset: nearbyOffset } }, !ready && !more);
     } catch (cause) { error = cause; }
@@ -1748,6 +1755,7 @@ async function enableParkLocationFromSettings() {
   service.setParkChoice(userId, true);
   syncParkLocation(userId, true);
   rememberComposerSetting('locationEnabled', true);
+  forgetParkAutoFix(userId);
   resetAutomaticFix();
   const position = await currentPosition(false, true);
   if (session?.user?.id !== userId) throw Error('회원 정보를 다시 확인해 주세요.');
@@ -1764,6 +1772,7 @@ function disableParkLocationFromSettings() {
   service.setParkChoice(userId, false);
   syncParkLocation(userId, false);
   rememberComposerSetting('locationEnabled', false);
+  forgetParkAutoFix(userId);
   locationRun++; writingLocationController?.abort(); writingLocationController = null;
   writingPosition = null; nearbyPosition = null; cardLocationNeedsTap = false;
 }
@@ -1799,17 +1808,36 @@ function positionMeters(a, b) {
   const y = lat2 - lat1;
   return Math.sqrt(x * x + y * y) * 6371000;
 }
-// 공원에 들어오면 위치를 끄지 않은 회원은 스스로 한 번 위치를 잡아요. 허용 여부를 묻는
-// permissions.query가 'prompt'로 답하는 휴대폰(안드로이드 TWA·웹뷰)도 이미 GPS를 쓸 수
-// 있으므로 시도 자체를 그 답으로 막지 않아요. 대신 한 회원에게 한 번만 시도하고, 거절이나
-// 실패는 이 화면 세션에서 기억해 같은 팝업이 저절로 다시 뜨지 않게 해요.
+// 공원에 들어오면 위치를 끄지 않은 회원은 스스로 한 번 위치를 잡아요. 다만 허용 여부를
+// 묻는 permissions.query가 'prompt'로 답하는 휴대폰(안드로이드 TWA·웹뷰)에서는 이 시도가
+// 곧 브라우저의 위치 허용 팝업이라, 공원에 들어올 때마다 같은 팝업이 다시 떠요.
+// 그래서 자동 측위는 이런 경우에만 해요.
+//   - 브라우저가 이미 'granted'일 때: 팝업 없이 조용히 최신 위치를 확인해요.
+//   - 저장된 최근 위치가 없고, 이 기기에서 아직 시도한 적도 거절한 적도 없을 때: 처음 한 번.
+// 시도·거절은 계정별 localStorage에 남겨 앱을 껐다 켜도 되풀이하지 않아요. 설정의 '내 위치'를
+// 끄고 켜거나 근처의 '위치 확인'을 누르면 그 기억을 지우고 바로 위치를 잡아요.
+const parkAutoFixPrefix='ojjuda.park.auto-fix:';
+function parkAutoFixMemory(userId=session?.user?.id){
+  if(!userId)return null;
+  try{const value=JSON.parse(localStorage.getItem(parkAutoFixPrefix+userId)||'null');
+    return value&&typeof value==='object'?value:null;}catch{return null;}
+}
+function rememberParkAutoFix(memory,userId=session?.user?.id){
+  if(!userId)return;
+  try{localStorage.setItem(parkAutoFixPrefix+userId,JSON.stringify({...(parkAutoFixMemory(userId)||{}),...memory}));}catch{}
+}
+function forgetParkAutoFix(userId){
+  if(!userId)return;
+  try{localStorage.removeItem(parkAutoFixPrefix+userId);}catch{}
+}
 let automaticFixTried=new Set(), automaticFixRefused=false;
 function resetAutomaticFix(){automaticFixTried=new Set();automaticFixRefused=false;}
 async function automaticParkFix({force=false}={}) {
   if (!parkViewVisible() || !locationIsEnabled() || !navigator.geolocation) return null;
-  const epoch=identityEpoch;
+  const epoch=identityEpoch, userId=session?.user?.id;
   if(passiveFix?.epoch===epoch)return passiveFix.promise;
   if(!force&&(automaticFixRefused||automaticFixTried.has(epoch)))return null;
+  const savedFix=restoredNearbyPosition(), memory=parkAutoFixMemory(userId);
   passiveFix?.controller.abort();
   const controller=new AbortController();
   const current=()=>!controller.signal.aborted&&epoch===identityEpoch&&parkViewVisible()&&locationIsEnabled();
@@ -1820,15 +1848,21 @@ async function automaticParkFix({force=false}={}) {
       let permission=null;
       try{permission=await navigator.permissions?.query({name:'geolocation'});}catch{}
       // A browser that already refuses needs no attempt of its own.
-      if(permission?.state==='denied'){automaticFixRefused=true;return null;}
+      if(permission?.state==='denied'){automaticFixRefused=true;rememberParkAutoFix({refused:true},userId);return null;}
+      // Without a lasting grant this call is the permission popup itself. A saved
+      // area, or one answer already given on this device, means the member has
+      // answered: Park never asks again by itself.
+      if(!force&&permission?.state!=='granted'&&(savedFix||memory?.refused||memory?.triedAt))return null;
       if(!current()){automaticFixTried.delete(epoch);return null;}
+      rememberParkAutoFix({triedAt:Date.now()},userId);
       const position=await currentPosition(false,false,controller.signal,false,9000);
       if(!current()){automaticFixTried.delete(epoch);return null;}
+      rememberParkAutoFix({grantedAt:Date.now()},userId);
       return position;
     }catch(error){
       // A left Park or a switch-off is not a refusal, so it may be tried again later.
       if(controller.signal.aborted||error?.name==='AbortError')automaticFixTried.delete(epoch);
-      else automaticFixRefused=true;
+      else{automaticFixRefused=true;if(error?.code==='denied')rememberParkAutoFix({refused:true},userId);}
       return null;
     }
   })();
@@ -4477,8 +4511,8 @@ function receiveAuth(current) {
   window.OjjudaParkAccount?.syncIdentity();
   if (changed) {
     stopLocationPreference();writingLocationController?.abort();window.OjjudaLocation?.forget(previousUserId);
-    // A signed-out member's stored Park fix leaves with the session.
-    if (previousUserId && !current?.user) window.OjjudaLocation?.clearParkFix?.(previousUserId);
+    // A signed-out member's stored Park fix and its automatic-ask memory leave with the session.
+    if (previousUserId && !current?.user) { window.OjjudaLocation?.clearParkFix?.(previousUserId); forgetParkAutoFix(previousUserId); }
     accountNickname = null; accountProfileRun++;
     identityEpoch++;
     resetAutomaticFix();

@@ -1,5 +1,6 @@
 // 공원 '근처' 탭: 앱을 다시 열어도 하루 안에 확인한 위치로 바로 카드를 보여 주고,
-// 브라우저가 이미 위치를 허용한 경우에만 조용히 최신 위치와 비교한다.
+// 브라우저가 이미 위치를 허용한 경우에만 조용히 최신 위치와 비교한다. 허용을 물어보는
+// 'prompt' 상태에서는 저장된 위치가 이미 있으므로 브라우저의 허용 팝업을 다시 띄우지 않는다.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -76,7 +77,7 @@ async function fixture(t, {
   };
 }
 
-test('근처 opens on the last confirmed fix when the phone gives no new one', async t => {
+test('근처 opens on the last confirmed fix without asking the phone again', async t => {
   const fix = stored(36.3501, 127.4311, 40 * 60 * 1000);
   const f = await fixture(t, {repair:fix,
     nextFix:() => Promise.reject(Object.assign(Error('위치 신호를 받지 못했어요.'), {code:'unavailable'}))});
@@ -88,7 +89,7 @@ test('근처 opens on the last confirmed fix when the phone gives no new one', a
   assert.equal(nearby[0].args.p_lon, fix.longitude);
   assert.equal(nearby[0].args.p_radius_m, 30000);
   assert.match(f.banner(), /최근 확인한 위치 기준 · 반경 30km/);
-  assert.ok(f.calls.position >= 1, 'the entry fix was tried once');
+  assert.equal(f.calls.position, 0, 'the saved area is not the browser permission popup');
 });
 
 test('a fix older than a day is never shown; the park asks again by itself', async t => {
@@ -103,6 +104,7 @@ test('a fix older than a day is never shown; the park asks again by itself', asy
 
 test('a slow phone fix from another area replaces the stored fix', async t => {
   const f = await fixture(t, {
+    permission:'granted',
     repair:stored(37.7519, 128.8761, 3 * hour),
     // The phone answers later, after 근처 already opened on the stored fix.
     nextFix:() => new Promise(resolve => setTimeout(() => resolve(
@@ -117,6 +119,7 @@ test('a slow phone fix from another area replaces the stored fix', async t => {
 
 test('a quiet re-check that stays in the same area does not reload the feed', async t => {
   const f = await fixture(t, {
+    permission:'granted',
     repair:stored(36.3501, 127.4311, 3 * hour),
     nextFix:() => new Promise(resolve => setTimeout(() => resolve(
       {latitude:36.352,longitude:127.434,accuracy:25,capturedAt:Date.now()}), 120))

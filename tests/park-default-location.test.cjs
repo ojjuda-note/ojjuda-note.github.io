@@ -1,6 +1,7 @@
 // 공원은 회원이 위치를 따로 끄지 않았으면 들어올 때 스스로 GPS를 한 번 잡는다.
 // 안드로이드 TWA·웹뷰는 위치를 허용해 두어도 permissions.query가 'prompt'로 답하므로
-// 그 답으로 시도를 막지 않고, 거절·실패는 같은 화면에서 되풀이하지 않는다.
+// 그 답을 근거로 매번 다시 묻지 않고, 저장된 위치나 이 기기에서 이미 준 답이 있으면
+// 브라우저의 허용 팝업을 다시 띄우지 않는다. 거절·실패는 기억하고, 직접 조작하면 바로 잡는다.
 // 설정의 '내 위치'는 글을 쓰지 않고도 같은 스위치를 켜고 끈다.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -13,8 +14,13 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const member = {user:{id:'12345678-1234-4123-8123-123456789abc'}};
 const parkKey = id => `ojjuda.park.location-enabled:${id}`;
 const parkStored = (w, id) => JSON.parse(w.localStorage.getItem(parkKey(id)) || 'null');
+const autoFixKey = id => `ojjuda.park.auto-fix:${id}`;
+const lastFixKey = id => `ojjuda.park.last-fix:${id}`;
+const savedFix = ageMs => ({latitude:36.3501,longitude:127.4311,accuracy:40,capturedAt:Date.now() - ageMs});
+const buttonByText = (doc, text) => [...doc.querySelectorAll('#feed-list button')]
+  .find(button => button.textContent === text);
 
-async function fixture(t, {permission='prompt', geo='ok', session:startSession=member, scripts=['note/preview.js','park/integration.js']} = {}) {
+async function fixture(t, {permission='prompt', geo='ok', session:startSession=member, scripts=['note/preview.js','park/integration.js'], storage={}} = {}) {
   const dom = new JSDOM(read('park/index.html'), {
     url:'https://fixture.test/park/', runScripts:'outside-only', pretendToBeVisual:true
   });
@@ -27,6 +33,7 @@ async function fixture(t, {permission='prompt', geo='ok', session:startSession=m
     disconnect() { observers.delete(this); super.disconnect(); }
   };
   t.after(() => { for (const observer of observers) observer.disconnect(); dom.window.close(); });
+  for (const [key, value] of Object.entries(storage)) w.localStorage.setItem(key, value);
   w.scrollTo = () => {};
   w.HTMLElement.prototype.scrollTo = () => {};
   w.matchMedia = () => ({matches:false, addEventListener(){}, removeEventListener(){}});
@@ -77,6 +84,7 @@ async function fixture(t, {permission='prompt', geo='ok', session:startSession=m
   await settle();
   return {dom,w,doc,calls,settle,until,
     run,
+    stored: () => Object.fromEntries(Object.keys(w.localStorage).map(key => [key, w.localStorage.getItem(key)])),
     positionedFeeds: () => calls.feeds.filter(({args}) => args.p_lat != null),
     buttons: () => [...doc.querySelectorAll('#feed-list button')].map(button => button.textContent),
     async changeUser(next) {session = next;authChanged(next ? 'SIGNED_IN' : 'SIGNED_OUT', next);await settle();}};
@@ -162,4 +170,64 @@ test('위치를 끄면 근처 탭도 꺼진 상태로 바뀌고 게스트에게�
   await f.changeUser(null);
   f.w.OjjudaParkFull.navigate('settings'); await f.settle();
   assert.equal(f.doc.querySelector('[data-park-settings="location"]'), null, 'a guest has no Park location switch');
+});
+
+test('저장된 위치가 있으면 최신 탭에서도 브라우저 권한 팝업을 다시 띄우지 않는다', async t => {
+  const fix = savedFix(60 * 60 * 1000);
+  const f = await fixture(t, {permission:'prompt',
+    storage:{[lastFixKey(member.user.id)]:JSON.stringify(fix)}});
+  assert.equal(f.calls.position, 0, 'a saved area never raises the permission popup on entry');
+  assert.equal(f.run('nearbyPosition.latitude'), fix.latitude, '최신 탭도 저장된 위치로 시작한다');
+  const latest = f.calls.feeds.filter(({args}) => args.p_sort === 'recent');
+  assert.ok(latest.length > 0, 'the latest feed is still read');
+  assert.equal(latest.every(({args}) => args.p_lat == null), true,
+    'an area from an hour ago never adds distance bands or nearby event ads to 최신');
+
+  f.doc.querySelector('[data-sort="nearby"]').click(); await f.settle();
+  const nearby = f.calls.feeds.filter(({args}) => args.p_sort === 'nearby');
+  assert.ok(nearby.length > 0, '근처 opens on the saved area');
+  assert.equal(nearby.at(-1).args.p_lat, fix.latitude);
+  assert.equal(nearby.at(-1).args.p_lon, fix.longitude);
+  assert.equal(f.calls.position, 0, 'opening 근처 does not ask the phone again either');
+  assert.equal(f.buttons().includes('위치 확인'), false);
+});
+
+test('한 번 물어본 위치는 앱을 다시 열어도 스스로 다시 묻지 않는다', async t => {
+  const first = await fixture(t, {geo:'denied'});
+  assert.equal(first.calls.position, 1, 'the first entry asks once');
+  const memory = JSON.parse(first.w.localStorage.getItem(autoFixKey(member.user.id)));
+  assert.equal(memory.refused, true, 'the answer is kept on this device');
+  assert.ok(Number.isFinite(memory.triedAt));
+
+  const second = await fixture(t, {storage:first.stored()});
+  assert.equal(second.calls.position, 0, 're-opening Park raises no popup of its own');
+  second.doc.querySelector('[data-sort="nearby"]').click(); await second.settle();
+  const locate = buttonByText(second.doc, '위치 확인');
+  assert.ok(locate, 'the member keeps a direct way to take a fix');
+  locate.click(); await second.settle(); await second.settle();
+  assert.ok(second.calls.position > 0, 'a direct tap still takes a fix');
+  assert.ok(await second.until(() => second.positionedFeeds().length > 0), 'and 근처 opens on it');
+});
+
+test('설정에서 위치를 껐다 켜면 자동 측위 기억을 지우고 바로 잡는다', async t => {
+  const f = await fixture(t, {geo:'denied'});
+  assert.equal(f.calls.position, 1);
+  assert.ok(f.w.localStorage.getItem(autoFixKey(member.user.id)), 'the refusal is remembered');
+  f.w.OjjudaParkFull.navigate('settings'); await f.settle();
+  const row = f.doc.querySelector('[data-park-settings="location"]');
+  row.click(); await f.settle(); await f.settle();
+  assert.equal(f.w.localStorage.getItem(autoFixKey(member.user.id)), null,
+    'turning it off forgets the answer, like the saved fix');
+  const before = f.calls.position;
+  row.click(); await f.settle(); await f.settle();
+  assert.ok(f.calls.position > before, 'turning it on asks the phone right away');
+});
+
+test('로그아웃하면 저장된 위치와 자동 측위 기억을 함께 지운다', async t => {
+  const f = await fixture(t);
+  assert.ok(f.w.localStorage.getItem(autoFixKey(member.user.id)), 'the answer is remembered');
+  assert.ok(f.w.localStorage.getItem(lastFixKey(member.user.id)), 'the fix is saved');
+  await f.changeUser(null);
+  assert.equal(f.w.localStorage.getItem(autoFixKey(member.user.id)), null);
+  assert.equal(f.w.localStorage.getItem(lastFixKey(member.user.id)), null);
 });
