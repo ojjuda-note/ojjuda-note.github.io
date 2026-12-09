@@ -30,13 +30,19 @@ export type MatchPerson = MatchScore&{
 };
 type Board = {day:string; windowDays:number; items:MatchPerson[]; total:number; next:number|null};
 
-export function MatchSummary({value}:{value:MatchScore}){
+export function MatchSummary({value,detailed=false}:{value:MatchScore;detailed?:boolean}){
   const known=Number.isFinite(value.combinedScore)&&value.scoreStatus!=="unknown";
   if(!known&&!value.scoreStatus)return null;
-  return <div className={"match-line assessment-combined"+(!known?" is-unknown":"")} aria-label="인연점수">
+  const direction=value.directionalScores;
+  const hasDirections=known&&detailed&&direction&&typeof direction.mine==="number"&&typeof direction.peer==="number"
+    &&Number.isFinite(direction.mine)&&Number.isFinite(direction.peer)&&direction.mine>=0&&direction.mine<=100&&direction.peer>=0&&direction.peer<=100;
+  return <><div className={"match-line assessment-combined"+(!known?" is-unknown":"")} aria-label="인연점수">
     {known?<div className="assessment-combined-score"><span>인연점수{value.scoreStatus==="provisional"&&<em className="match-score-provisional">잠정</em>}</span><strong>{Math.round(value.combinedScore!)}<small>점</small></strong></div>
       :<div className="match-score-unknown"><I n="wave" s={24}/><span>알아가는 중</span></div>}
-  </div>;
+  </div>{hasDirections&&<div className="assessment-peer-comparison" aria-label="양쪽 입장의 궁합">
+    <div><p><strong>내 입장</strong> {Math.round(direction.mine!)}점 · <strong>상대 입장</strong> {Math.round(direction.peer!)}점</p>
+    <small>파장의 계산 기준으로 살펴본 참고 점수예요. 실제 감정이나 관계의 성공 확률을 뜻하지 않아요.</small></div>
+  </div>}</>;
 }
 
 async function rpc<T>(name:string,args:Record<string,unknown>):Promise<T>{

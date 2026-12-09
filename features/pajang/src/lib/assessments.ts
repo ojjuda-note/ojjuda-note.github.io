@@ -4,11 +4,13 @@ export type AssessmentQuestion={id:string;text:string;original?:string;required?
 export type AssessmentDimension={id:string;label:string;lowLabel:string;highLabel:string;lowDescription?:string;highDescription?:string;method:"sum"|"mean";items:{id:string;reverse?:boolean;weight?:number}[]};
 export type AssessmentTypeProfile={axes:{dimension:string;low:string;high:string}[];midpoint:number;balancedMin:number;balancedMax:number};
 export type AssessmentEvidence={kind:"clinical"|"research"|"exploration";label:string;note:string};
+export type AssessmentCompatibility={available:boolean;requiresConsent:boolean;clinical:boolean;policyVersion:string;validDays:number};
 export type AssessmentDefinition={
   id:string;version:number;title:string;category:string;description:string;enabled?:boolean;
   clinical:boolean;sensitive:boolean;adult?:boolean;sensitiveLabel?:string;instructions?:string;timeframe?:string;
   typeProfile?:AssessmentTypeProfile;
   evidence?:AssessmentEvidence;recommendationEligible?:boolean;
+  compatibility?:AssessmentCompatibility;
   matching?:{mode:"reciprocal";pairs:{mine:string;peer:string}[]};
   source:{name:string;url:string;license:string;licenseUrl:string;translationNote:string};
   scale:AssessmentScale;questions:AssessmentQuestion[];dimensions:AssessmentDimension[];
@@ -16,9 +18,9 @@ export type AssessmentDefinition={
   safety?:{questionId:string;minValue:number;action:string};
 };
 export type AssessmentScore={id:string;label:string;raw:number;min:number;max:number;position:number};
-export type AssessmentResult={testId:string;version:number;revision:number;answers?:Record<string,number>;scores:AssessmentScore[];inputMethod?:"self_selected";typeCode?:string;shared:boolean;sharedUntil?:string|null;createdAt:string;updatedAt:string};
+export type AssessmentResult={testId:string;version:number;revision:number;answers?:Record<string,number>;scores:AssessmentScore[];inputMethod?:"self_selected";typeCode?:string;shared:boolean;sharedUntil?:string|null;matchingEnabled?:boolean;matchingUntil?:string|null;matchingRevision?:number;createdAt:string;updatedAt:string};
 export type AssessmentState={catalog:AssessmentDefinition[];results:AssessmentResult[];intro:{body:string;updatedAt?:string}|null};
-export type AssessmentPeerResult=AssessmentResult&{title?:string;clinical?:boolean;sensitive?:boolean;adult?:boolean;typeProfile?:AssessmentTypeProfile;dimensions?:AssessmentDimension[];source?:AssessmentDefinition["source"];evidence?:AssessmentEvidence;recommendationEligible?:boolean};
+export type AssessmentPeerResult=AssessmentResult&{title?:string;clinical?:boolean;sensitive?:boolean;adult?:boolean;typeProfile?:AssessmentTypeProfile;dimensions?:AssessmentDimension[];source?:AssessmentDefinition["source"];evidence?:AssessmentEvidence;recommendationEligible?:boolean;compatibility?:AssessmentCompatibility};
 export type AssessmentPeer={match?:(MatchScore&{answerPercent:number|null;answerCommon:number;answerSame:number;assessmentSimilarity:number|null;commonTests:number})|null;results:AssessmentPeerResult[];catalog?:AssessmentDefinition[];comparison:{testId:string;title:string;scores:{id:string;label:string;peerId?:string;peerLabel?:string;mode?:string;mine:number;peer:number;min:number;max:number}[]}[];intro?:{body:string}|null};
 
 export const assessmentTypeCodes=["INFP","ENFP","INFJ","ENFJ","INTJ","ENTJ","INTP","ENTP","ISFP","ESFP","ISTP","ESTP","ISFJ","ESFJ","ISTJ","ESTJ"] as const;
