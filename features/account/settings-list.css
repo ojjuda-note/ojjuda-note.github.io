@@ -57,6 +57,58 @@
   line-height: 1;
 }
 .ojjuda-settings .ojjuda-settings-danger { color: #a64455; }
+/* 내 위치: a settings row that keeps a switch instead of an arrow. */
+.ojjuda-settings .ojjuda-settings-switch-row { min-width: 0; }
+.ojjuda-settings .ojjuda-settings-switch-row .ojjuda-settings-row { padding-bottom: 2px; }
+.ojjuda-settings .ojjuda-settings-switch-row .note-switch-track {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 38px;
+  height: 22px;
+  margin-left: auto;
+  border-radius: 15px;
+  background: #9ba0ba;
+  transition: background .18s;
+}
+.ojjuda-settings .ojjuda-settings-switch-row .note-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px #23264a52;
+  transition: transform .18s;
+}
+.ojjuda-settings .ojjuda-settings-switch-row .ojjuda-settings-row[aria-checked="true"] .note-switch-track {
+  background: var(--settings-accent);
+}
+.ojjuda-settings .ojjuda-settings-switch-row .ojjuda-settings-row[aria-checked="true"] .note-switch-track::after {
+  transform: translateX(16px);
+}
+.ojjuda-settings .ojjuda-settings-switch-row .note-switch-state {
+  flex: none;
+  min-width: 26px;
+  color: var(--settings-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+}
+.ojjuda-settings .ojjuda-settings-switch-help {
+  margin: 0;
+  padding: 0 14px 12px;
+  color: var(--settings-muted);
+  font: 400 12px/1.5 var(--font-b, var(--sans, system-ui, sans-serif));
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ojjuda-settings .ojjuda-settings-switch-row .note-switch-track,
+  .ojjuda-settings .ojjuda-settings-switch-row .note-switch-track::after { transition: none; }
+}
 :root[data-theme="dark"] .world-settings-page .ojjuda-settings-danger { color: #f2a5ad; }
 .ojjuda-settings .ojjuda-settings-row:focus-visible {
   position: relative;

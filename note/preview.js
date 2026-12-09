@@ -55,7 +55,7 @@ function watchLocationPreference(userId) {
       if (ready) { if(!detail.hidden)void renderDetail();else void loadFeed(false,true); }
     } else if (wasEnabled === false) {
       if (!backdrop.hidden && !editingId && kind !== 'event') { if(!writingLocationController)void autoWritingLocation(composerRun); }
-      else void positionIfAlreadyGranted().then(position => {
+      else void automaticParkFix({force:true}).then(position => {
         if (position && epoch === identityEpoch && locationIsEnabled()) { nearbyPosition = position; quietLocatedReload(); }
       });
     }
@@ -1548,21 +1548,16 @@ async function loadFeed(more = false, quiet = false) {
     state(list, feedMode === 'events' ? '대문에서 로그인하면 내 이벤트를 볼 수 있어요.'
       : '대문에서 로그인하면 메모함과 내 카드를 볼 수 있어요.'); updateComposer(); return true;
   }
-  // A fix older than two minutes is not a turned-off switch. When the browser
-  // already allows location and Park location is on, quietly take a new fix
-  // before showing the "위치 확인" prompt.
+  // A fix older than two minutes is not a turned-off switch. When Park location
+  // is on, take a new fix before showing the "위치 확인" prompt. The fix is asked
+  // even while the browser still answers 'prompt', once for this member.
   if (feedMode === 'all' && feedSort === 'nearby' && !nearbyPosition && parkMember() && locationIsEnabled()
       && nearbyRecheckVersion !== version) {
     nearbyRecheckVersion = version;
-    let permission = '';
-    try { permission = (await navigator.permissions?.query({ name: 'geolocation' }))?.state || ''; } catch { permission = ''; }
+    banner('현재 위치를 확인하는 중');
+    const position = await automaticParkFix().catch(() => null);
     if (version !== feedRun) return false;
-    if (permission === 'granted') {
-      banner('현재 위치를 다시 확인하는 중');
-      const position = await positionIfAlreadyGranted().catch(() => null);
-      if (version !== feedRun) return false;
-      if (position) nearbyPosition = position;
-    }
+    if (position) nearbyPosition = position;
   }
   if (feedMode === 'all' && feedSort === 'nearby' && !nearbyPosition) {
     feedLoading = false; ready = true; banner('');
@@ -1661,13 +1656,13 @@ async function loadFeed(more = false, quiet = false) {
   updateComposer();
   consumeInitialCard();
   if (!stack.length) resumeGuestWriting(null);
-  // The restored fix filled 근처 at once; when the browser already allows
-  // location, compare it with a fresh one and reload only if the member moved.
+  // The restored fix filled 근처 at once; a fix taken quietly in the background
+  // replaces it only when the member moved.
   if (!more && feedMode === 'all' && feedSort === 'nearby' && nearbyPosition
       && !positionIsFresh(nearbyPosition) && !backgroundLocating && parkViewVisible()) {
     backgroundLocating = true;
     const locationEpoch = identityEpoch, baseline = nearbyPosition;
-    void positionIfAlreadyGranted().then(grantedPosition => {
+    void automaticParkFix().then(grantedPosition => {
       if (locationEpoch !== identityEpoch || version !== feedRun || !grantedPosition || !locationIsEnabled()) return;
       if (positionMeters(baseline, grantedPosition) < 2000) return;
       nearbyPosition = grantedPosition;
@@ -1685,9 +1680,12 @@ async function loadFeed(more = false, quiet = false) {
         backgroundLocating = false;
         return;
       }
-      void positionIfAlreadyGranted().then(grantedPosition => {
-        if (locationEpoch !== identityEpoch || version !== feedRun
-            || !grantedPosition || nearbyPosition || !locationIsEnabled()) return;
+      void automaticParkFix().then(grantedPosition => {
+        if (locationEpoch !== identityEpoch || !grantedPosition || !locationIsEnabled() || !parkViewVisible()) return;
+        // 근처 may have opened meanwhile on a stored fix; keep that until the member moved.
+        const stale = nearbyPosition && !positionIsFresh(nearbyPosition);
+        if (nearbyPosition && !stale) return;
+        if (stale && positionMeters(nearbyPosition, grantedPosition) < 2000) return;
         nearbyPosition = grantedPosition;
         quietLocatedReload();
       }).catch(() => {}).finally(() => { backgroundLocating = false; });
@@ -1741,14 +1739,43 @@ function syncParkLocation(userId, enabled) {
   try { Promise.resolve(client.rpc('ojjuda_park_location_preference', { p_account_id: userId, p_enabled: enabled })).catch(() => {}); }
   catch { /* the local switch already holds the member's choice */ }
 }
-async function currentPosition(fresh = false, enable = false, signal, automatic = false) {
+// 공원 설정의 ‘내 위치’는 글을 쓰지 않고도 닿는 같은 스위치예요. 끄면 지금 쓰던
+// 위치를 바로 지우고, 켜면 설정을 먼저 저장한 뒤 현재 위치를 바로 확인해요.
+async function enableParkLocationFromSettings() {
+  const userId = session?.user?.id, service = window.OjjudaLocation;
+  if (!authKnown || !userId || session.user.is_anonymous || !service?.setParkChoice)
+    throw Object.assign(Error('로그인 후 위치를 이용해 주세요.'), {code: 'location_login_required'});
+  service.setParkChoice(userId, true);
+  syncParkLocation(userId, true);
+  rememberComposerSetting('locationEnabled', true);
+  resetAutomaticFix();
+  const position = await currentPosition(false, true);
+  if (session?.user?.id !== userId) throw Error('회원 정보를 다시 확인해 주세요.');
+  nearbyPosition = position;
+  if (ready && parkViewVisible()) {
+    if (!detail.hidden) void renderDetail();
+    else quietLocatedReload();
+  }
+  return position;
+}
+function disableParkLocationFromSettings() {
+  const userId = session?.user?.id, service = window.OjjudaLocation;
+  if (!userId || !service?.setParkChoice) return;
+  service.setParkChoice(userId, false);
+  syncParkLocation(userId, false);
+  rememberComposerSetting('locationEnabled', false);
+  locationRun++; writingLocationController?.abort(); writingLocationController = null;
+  writingPosition = null; nearbyPosition = null; cardLocationNeedsTap = false;
+}
+window.OjjudaParkLocationSettings = {enable: enableParkLocationFromSettings, disable: disableParkLocationFromSettings};
+async function currentPosition(fresh = false, enable = false, signal, automatic = false, preciseTimeout = 20000) {
   const service = window.OjjudaLocation, userId = session?.user?.id;
   if (!authKnown || !userId || session.user.is_anonymous)
     throw Object.assign(Error('로그인 후 위치를 이용해 주세요.'), {code: 'location_login_required'});
   if (!service?.authorizePosition || !service?.parkChoice) throw Error('위치 기능을 불러오지 못했어요. 새로고침해 주세요.');
   const choice = service.parkChoice(userId);
   if (enable && userId) saveLocationOn(service, userId, choice);
-  const position = await service.readPosition({db:client,accountId:userId,fresh,allowDisabled:enable,signal,park:true,automatic});
+  const position = await service.readPosition({db:client,accountId:userId,fresh,allowDisabled:enable,signal,park:true,automatic,preciseTimeout});
   if (userId && userId !== session?.user?.id) throw Error('회원 정보를 다시 확인해 주세요.');
   return position;
 }
@@ -1772,25 +1799,42 @@ function positionMeters(a, b) {
   const y = lat2 - lat1;
   return Math.sqrt(x * x + y * y) * 6371000;
 }
-async function positionIfAlreadyGranted() {
-  if (!parkViewVisible() || !locationIsEnabled() || !navigator.geolocation || !navigator.permissions?.query) return null;
-  if(passiveFix?.epoch===identityEpoch)return passiveFix.promise;
+// 공원에 들어오면 위치를 끄지 않은 회원은 스스로 한 번 위치를 잡아요. 허용 여부를 묻는
+// permissions.query가 'prompt'로 답하는 휴대폰(안드로이드 TWA·웹뷰)도 이미 GPS를 쓸 수
+// 있으므로 시도 자체를 그 답으로 막지 않아요. 대신 한 회원에게 한 번만 시도하고, 거절이나
+// 실패는 이 화면 세션에서 기억해 같은 팝업이 저절로 다시 뜨지 않게 해요.
+let automaticFixTried=new Set(), automaticFixRefused=false;
+function resetAutomaticFix(){automaticFixTried=new Set();automaticFixRefused=false;}
+async function automaticParkFix({force=false}={}) {
+  if (!parkViewVisible() || !locationIsEnabled() || !navigator.geolocation) return null;
+  const epoch=identityEpoch;
+  if(passiveFix?.epoch===epoch)return passiveFix.promise;
+  if(!force&&(automaticFixRefused||automaticFixTried.has(epoch)))return null;
   passiveFix?.controller.abort();
-  const controller=new AbortController(), epoch=identityEpoch;
+  const controller=new AbortController();
   const current=()=>!controller.signal.aborted&&epoch===identityEpoch&&parkViewVisible()&&locationIsEnabled();
   const fix={epoch,controller};
-  passiveFix=fix;
+  passiveFix=fix; automaticFixTried.add(epoch);
   fix.promise=(async()=>{
     try{
-      const permission=await navigator.permissions.query({name:'geolocation'});
-      if(permission.state!=='granted'||!current())return null;
-      const position=await currentPosition(false,false,controller.signal,true);
-      return current()?position:null;
-    }catch{return null;}
+      let permission=null;
+      try{permission=await navigator.permissions?.query({name:'geolocation'});}catch{}
+      // A browser that already refuses needs no attempt of its own.
+      if(permission?.state==='denied'){automaticFixRefused=true;return null;}
+      if(!current()){automaticFixTried.delete(epoch);return null;}
+      const position=await currentPosition(false,false,controller.signal,false,9000);
+      if(!current()){automaticFixTried.delete(epoch);return null;}
+      return position;
+    }catch(error){
+      // A left Park or a switch-off is not a refusal, so it may be tried again later.
+      if(controller.signal.aborted||error?.name==='AbortError')automaticFixTried.delete(epoch);
+      else automaticFixRefused=true;
+      return null;
+    }
   })();
   try{return await fix.promise;}finally{if(passiveFix===fix)passiveFix=null;}
-
 }
+async function positionIfAlreadyGranted(){return automaticParkFix();}
 function consumeInitialCard() {
   if (initialParkCompose && authKnown) {
     initialParkCompose = false;
@@ -4408,13 +4452,14 @@ function syncParkActivity(){
       resumeFixEpoch=passiveFix.epoch;
       passiveFix.controller.abort();passiveFix=null;
     }
-  }else if(resumeFixEpoch!==null){
-    const epoch=resumeFixEpoch;resumeFixEpoch=null;
-    if(epoch===identityEpoch&&!nearbyPosition&&feedMode==='all'&&!feedTerm&&detail.hidden&&backdrop.hidden){
-      void positionIfAlreadyGranted().then(position=>{
+  }else if(resumeFixEpoch!==null||(!nearbyPosition&&feedMode==='all'&&!feedTerm&&detail.hidden&&backdrop.hidden)){
+    // 백그라운드로 가서 중단된 측위가 있거나, 공원 화면으로 다시 돌아오면 위치를
+    // 끄지 않은 회원의 위치를 다시 한 번 잡아요(한 회원당 한 번, 거절 뒤에는 안 함).
+    const epoch=identityEpoch;resumeFixEpoch=null;
+    if(!nearbyPosition&&detail.hidden&&backdrop.hidden)
+      void automaticParkFix().then(position=>{
         if(position&&epoch===identityEpoch&&parkViewVisible()){nearbyPosition=position;quietLocatedReload();}
       });
-    }
   }
 }
 document.addEventListener('visibilitychange',syncParkActivity);
@@ -4436,6 +4481,7 @@ function receiveAuth(current) {
     if (previousUserId && !current?.user) window.OjjudaLocation?.clearParkFix?.(previousUserId);
     accountNickname = null; accountProfileRun++;
     identityEpoch++;
+    resetAutomaticFix();
     feedTerm = ''; tagTabReset?.();
     myIdentity = null; myIdentityReady = false; myIdentityPromise = null; myGender = 'private'; setGenderInputs(true);
     // Remove prior-account content immediately, before asynchronous requests finish.

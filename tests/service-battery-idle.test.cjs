@@ -39,7 +39,7 @@ test('Park pauses signed-photo renewals, queued photo lookups and passive GPS un
     Object.defineProperty(w.navigator,'permissions',{value:{query:async()=>({state:'granted'})}});
     w.eval(section('note/preview.js','const cardPhotoCache =','function applyCardPhoto')+
       section('note/preview.js','function scheduleCardPhotoRefresh','// Photos attach')+
-      section('note/preview.js','async function positionIfAlreadyGranted','function consumeInitialCard')+
+      section('note/preview.js','let automaticFixTried','function consumeInitialCard')+
       section('note/preview.js','function syncParkActivity()', "$('#quick-gender')")+
       "cardPhotoCache.set('card',{url:'photo',at:Date.now()});cardPhotoWanted.add('queued');window.flipHost=on=>{parkHostVisible=on;syncParkActivity()};window.fix=positionIfAlreadyGranted;syncParkActivity();");
     const ids=()=>[...timers.values()].map(t=>t.ms);

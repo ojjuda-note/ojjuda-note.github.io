@@ -76,11 +76,11 @@ async function fixture(t, {
   };
 }
 
-test('근처 opens on the last confirmed fix while the browser still only prompts', async t => {
+test('근처 opens on the last confirmed fix when the phone gives no new one', async t => {
   const fix = stored(36.3501, 127.4311, 40 * 60 * 1000);
-  const f = await fixture(t, {repair:fix});
+  const f = await fixture(t, {repair:fix,
+    nextFix:() => Promise.reject(Object.assign(Error('위치 신호를 받지 못했어요.'), {code:'unavailable'}))});
   f.openNearby();await f.settle();
-  const feed = f.doc.getElementById('feed-list');
   assert.equal(f.confirmButtons().includes('위치 확인'), false, 'no 위치 확인 button is needed');
   const nearby = f.nearbyFeeds();
   assert.ok(nearby.length > 0);
@@ -88,43 +88,42 @@ test('근처 opens on the last confirmed fix while the browser still only prompt
   assert.equal(nearby[0].args.p_lon, fix.longitude);
   assert.equal(nearby[0].args.p_radius_m, 30000);
   assert.match(f.banner(), /최근 확인한 위치 기준 · 반경 30km/);
-  assert.equal(f.calls.position, 0, 'an unanswered prompt is never requested in the background');
+  assert.ok(f.calls.position >= 1, 'the entry fix was tried once');
 });
 
-test('a fix older than a day asks again instead of showing another area', async t => {
+test('a fix older than a day is never shown; the park asks again by itself', async t => {
   const f = await fixture(t, {repair:stored(36.3501, 127.4311, 25 * hour)});
   f.openNearby();await f.settle();
-  const feed = f.doc.getElementById('feed-list');
-  assert.equal(feed.querySelector('button').textContent, '위치 확인');
-  assert.equal(f.nearbyFeeds().length, 0);
+  const nearby = f.nearbyFeeds();
+  assert.ok(nearby.length > 0);
+  assert.equal(nearby[0].args.p_lat, 37.5, 'yesterday\u2019s area never stands in for the current one');
+  assert.equal(f.confirmButtons().includes('위치 확인'), false);
+  assert.ok(f.calls.position >= 1, 'nothing is asked of the member to take a new fix');
 });
 
-test('a browser that already allows location quietly swaps in a fix from another area', async t => {
+test('a slow phone fix from another area replaces the stored fix', async t => {
   const f = await fixture(t, {
     repair:stored(37.7519, 128.8761, 3 * hour),
-    permission:'granted',
-    // The warm-up fix fails, so 근처 opens on the stored one, then a later fix shows another area.
-    nextFix:call => call === 1 ? Promise.reject(Object.assign(Error('위치 신호를 받지 못했어요.'), {code:'unavailable'}))
-      : {latitude:36.3501,longitude:127.4311,accuracy:25,capturedAt:Date.now()}
+    // The phone answers later, after 근처 already opened on the stored fix.
+    nextFix:() => new Promise(resolve => setTimeout(() => resolve(
+      {latitude:36.3501,longitude:127.4311,accuracy:25,capturedAt:Date.now()}), 120))
   });
   f.openNearby();await f.settle();
   assert.equal(f.confirmButtons().includes('위치 확인'), false);
   const moved = await f.until(() => f.nearbyFeeds().some(({args}) => args.p_lat === 36.3501));
   assert.ok(moved, 'the feed is reloaded for the current area');
-  assert.ok(f.calls.position >= 2);
   assert.match(f.banner(), /현재 위치 기준 · 반경 30km/);
 });
 
 test('a quiet re-check that stays in the same area does not reload the feed', async t => {
   const f = await fixture(t, {
     repair:stored(36.3501, 127.4311, 3 * hour),
-    permission:'granted',
-    nextFix:call => call === 1 ? Promise.reject(Object.assign(Error('위치 신호를 받지 못했어요.'), {code:'unavailable'}))
-      : {latitude:36.352,longitude:127.434,accuracy:25,capturedAt:Date.now()}
+    nextFix:() => new Promise(resolve => setTimeout(() => resolve(
+      {latitude:36.352,longitude:127.434,accuracy:25,capturedAt:Date.now()}), 120))
   });
   f.openNearby();await f.settle();
-  assert.ok(f.calls.position >= 2, 'the stored fix is still re-checked');
-  await f.settle(20);
+  await f.settle(40);
+  assert.ok(f.calls.position >= 1, 'the stored fix is still compared with the phone');
   assert.equal(f.nearbyFeeds().filter(({args}) => args.p_lat === 36.352).length, 0);
   assert.match(f.banner(), /최근 확인한 위치 기준 · 반경 30km/);
   assert.equal(f.confirmButtons().includes('위치 확인'), false);

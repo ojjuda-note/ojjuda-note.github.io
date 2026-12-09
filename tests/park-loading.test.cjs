@@ -511,10 +511,13 @@ test('Park paints its public cards before optional GPS and defers feature-only s
   assert.match(feedSource,/requestAnimationFrame\(\(\) => requestAnimationFrame\(locateAfterPaint\)\)/,
     'allow the first cards to paint before checking GPS');
   const locateAt=feedSource.indexOf('const locateAfterPaint =');
-  assert.ok(feedSource.indexOf('positionIfAlreadyGranted()',locateAt)>locateAt,
-    'the after-paint warm-up checks the granted permission before GPS');
-  assert.match(feedSource,/permission === 'granted'\) \{[\s\S]{0,120}positionIfAlreadyGranted\(\)/,
-    'a stale 근처 fix is taken again only when the browser already allows location');
+  assert.ok(feedSource.indexOf('automaticParkFix()',locateAt)>locateAt,
+    'the after-paint warm-up takes the shared Park entry fix');
+  assert.doesNotMatch(feedSource,/permission === 'granted'/,
+    'a phone that already allows GPS is not blocked by a prompt answer');
+  const nearbyAt=feedSource.indexOf("feedSort === 'nearby' && !nearbyPosition && parkMember()");
+  assert.ok(nearbyAt>=0&&feedSource.indexOf('automaticParkFix()',nearbyAt)>nearbyAt,
+    'a stale 근처 fix is asked again before the member sees a button');
   for (const path of ['/note/map.css', '/note/composer-tools.css']) {
     assert.ok(!html.includes('href="' + path + '?'), path + ' loads when its feature opens');
   }

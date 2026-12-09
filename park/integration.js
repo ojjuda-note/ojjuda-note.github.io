@@ -7,6 +7,7 @@
   const originalCanLeave = window.canCloseParkNote;
   let pendingAction = null, previousOverlay = null, previousComposer = null, previousDetail = null, previousNavigation = null, previousBalance = null, reporting = false, hostVisible = true;
   let settingsContext = false;
+  let stopLocationRow = () => {};   // one settings list keeps one Park switch listener
   let adminAccess = null, syncAdminSettings = () => {};
   const canOpenAdmin = () => hosted && !!session?.user?.id && adminAccess?.allowed === true && adminAccess.userId === session.user.id;
   function setAdminAccess(access) {
@@ -135,6 +136,7 @@
     }
     const preferences = group('이용 설정');
     if (owner) {
+      parkLocationSetting(preferences, owner);
       if (!parkJunior()) row(preferences, 'friend-alert', '친구 신청 알림', () => window.OjjudaParkAccount.alerts());
       row(preferences, 'blocked', '차단 관리', () => void showBlocks());
     } else {
@@ -186,6 +188,72 @@
     syncAdminSettings();
     if (owner) send({type:'ojjuda:park-admin-refresh', userId:owner});
     syncSettingsBack();
+  }
+
+  // 내 위치: the Park switch the writer already uses, reachable without writing a
+  // card. Off clears the stored positions at once; on saves the choice first and
+  // asks for a fix right away, and a refused or failed fix leaves the switch on.
+  function parkLocationSetting(container, owner) {
+    const item = node('div', 'ojjuda-settings-switch-row');
+    const button = node('button', 'park-settings-row ojjuda-settings-row');
+    button.type = 'button'; button.dataset.parkSettings = 'location';
+    button.setAttribute('role', 'switch');
+    button.setAttribute('aria-labelledby', 'park-settings-location-label');
+    button.setAttribute('aria-describedby', 'park-settings-location-help');
+    const label = node('span', 'ojjuda-settings-label', '내 위치');
+    label.id = 'park-settings-location-label';
+    const track = node('span', 'note-switch-track'); track.setAttribute('aria-hidden', 'true');
+    const state = node('span', 'note-switch-state');
+    const help = node('p', 'ojjuda-settings-switch-help');
+    help.id = 'park-settings-location-help'; help.setAttribute('role', 'status'); help.setAttribute('aria-live', 'polite');
+    const defaultHelp = () => locationIsEnabled()
+      ? '근처 카드와 주변 거리에 위치를 사용해요. 정확한 좌표는 비공개로 저장돼요.'
+      : '위치를 켜면 근처 카드와 주변 거리를 볼 수 있어요.';
+    const stale = () => session?.user?.id !== owner;
+    const paint = text => {
+      if (stale()) return;
+      const on = locationIsEnabled();
+      button.setAttribute('aria-checked', String(on));
+      state.textContent = on ? '켜짐' : '꺼짐';
+      help.textContent = text || defaultHelp();
+    };
+    button.append(label, track, state);
+    item.append(button, help);
+    container.append(item);
+    paint();
+    let pending = false;
+    button.addEventListener('click', async () => {
+      if (pending) return;
+      if (!canLeave()) return;
+      if (stale()) { showParkSettings(); return; }
+      const settings = window.OjjudaParkLocationSettings;
+      if (!settings) { paint('위치 기능을 불러오지 못했어요. 새로고침해 주세요.'); return; }
+      const next = !locationIsEnabled();
+      pending = true; button.disabled = true;
+      try {
+        if (next) {
+          paint('위치를 확인하고 있어요.');
+          const position = await settings.enable();
+          paint(position ? '공원에서 위치를 사용해요.' : '');
+        } else {
+          settings.disable();
+          paint('공원 위치를 껐어요.');
+        }
+      } catch (error) {
+        paint(typeof error?.code === 'string' ? error.message : '위치를 확인하지 못했어요. 다시 시도해 주세요.');
+      } finally {
+        pending = false;
+        if (button.isConnected) button.disabled = false;
+      }
+    });
+    // The switch also changes in the writer or in another tab; keep this row true.
+    stopLocationRow();
+    if (!window.OjjudaLocation?.observePark) return;
+    const stop = window.OjjudaLocation.observePark(owner, () => {
+      if (!item.isConnected || stale()) { stop(); return; }
+      if (!pending) paint();
+    });
+    stopLocationRow = stop;
   }
 
   function syncSettingsBack() {
