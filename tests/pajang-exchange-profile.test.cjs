@@ -395,11 +395,11 @@ test('two submits while saving send one RPC and report success once', async t =>
   assert.equal(f.saves().length, 1);
 });
 
-test('the female catalog has 111 outfits with the short variant on the left and a separate backdrop', async t => {
+test('the female catalog has 111 full portraits with a sibling upper-body miniature and a separate backdrop', async t => {
   const f = await fixture(t,{profile:{gender:'여성',showGender:true,avatarCollection:'female'}});
   const avatar = () => f.form().querySelector('[aria-label="내 캐릭터"]');
   const stage = () => avatar().querySelector('[role="img"]');
-  assert.equal(stage().getAttribute('aria-label'), '흰 티와 청바지 전신형 · 배경 없음');
+  assert.match(stage().getAttribute('aria-label'), /^흰 티와 청바지 전신형(?: · AI 사진)? · 배경 없음$/);
   assert.equal(avatar().querySelectorAll('.pj-character-figure').length, 1);
   assert.equal(f.button('배경 선택').getAttribute('aria-expanded'), 'false');
   f.button('캐릭터 선택').click();
@@ -413,16 +413,28 @@ test('the female catalog has 111 outfits with the short variant on the left and 
     assert.equal(picker.querySelector(".pj-avatar-pages span").textContent, page+" / 14");
     for (const pair of avatar().querySelectorAll('.pj-avatar-pair')) {
       const buttons = [...pair.querySelectorAll('button')];
-      assert.deepEqual(buttons.map(b => b.textContent), ['대두형','전신형']);
+      assert.equal(buttons.length,2);
+      assert.equal(buttons[0].className,'pj-avatar-photo-open');
+      assert.equal(buttons[1].className,'pj-avatar-mini-inset');
+      assert.ok(buttons.every(button=>button.parentElement===pair),'the two actions are siblings, never nested');
+      assert.ok(buttons[1].querySelector('.pj-character-portrait'),'the inset uses the upper-body crop');
+      assert.equal(buttons[1].querySelector('.pj-character-figure'),null);
       const name = pair.parentElement.querySelector('strong').textContent;
       for (const button of buttons) {
-        const image = button.querySelector('.pj-character-figure').style.backgroundImage;
+        const figure=button.querySelector('.pj-character-figure,.pj-character-portrait');
+        const photo=figure.querySelector('.pj-character-photo-image');
+        if(photo){
+          assert.ok(button.classList.contains('pj-avatar-photo-open'));
+          assert.match(photo.getAttribute('src'),new RegExp('/'+pair.parentElement.dataset.characterId+'(?:-thumb)?\\.webp$'));
+          continue;
+        }
+        const image = figure.style.backgroundImage;
         const winter = winterOutfits.find(look => look.name === name);
         if (winter) {
           assert.ok(image.includes('/' + winter.sheet));
           continue;
         }
-        const expected = name === '갤러리 산책' && button.textContent === '전신형'
+        const expected = name === '갤러리 산책' && button.classList.contains('pj-avatar-photo-open')
           ? /\/avatar-204-full-20261129\.webp/ : /\/avatars-(?:20261125-\d{2}|20261126-26|city-walk-20261127|pinstripe-20261128|mocha-20261128)\.webp/;
         assert.match(image, expected);
       }
@@ -446,7 +458,7 @@ test('the female catalog has 111 outfits with the short variant on the left and 
   await turn();
   assert.ok(f.button('이전 캐릭터').disabled && f.button('다음 캐릭터').disabled,
     'a single search result has no neighboring character');
-  assert.equal(stage().getAttribute('aria-label'), '흰 티와 청바지 전신형 · 배경 없음');
+  assert.match(stage().getAttribute('aria-label'), /^흰 티와 청바지 전신형(?: · AI 사진)? · 배경 없음$/);
   f.button('이 모습 선택').click();
   await turn();
   f.button('배경 선택').click();
@@ -472,7 +484,10 @@ test('111 male outfits reuse every existing backdrop and reopen on the saved pai
   const click = async label => { f.button(label).click(); await turn(); };
   const backgrounds = () => [...region().querySelectorAll('.pj-avatar-scenes button')]
     .map(b => [b.textContent.trim(), b.querySelector('img')?.getAttribute('src') ?? null]);
-  assert.match(stage().querySelector('.pj-character-figure').style.backgroundImage,/avatars-male-20261125-01\.webp/);
+  const initialFigure=stage().querySelector('.pj-character-figure');
+  if(initialFigure.querySelector('img.pj-character-photo-image'))
+    assert.match(initialFigure.querySelector('img').getAttribute('src'),/\/101\.webp$/);
+  else assert.match(initialFigure.style.backgroundImage,/avatars-male-20261125-01\.webp/);
 
   await click('배경 선택');
   const sharedBackgrounds = backgrounds();
@@ -485,13 +500,13 @@ test('111 male outfits reuse every existing backdrop and reopen on the saved pai
   const sheet = f.window.document.createElement('style');
   sheet.textContent = require('node:fs').readFileSync(path.join(pajang, 'letterroom.css'), 'utf8');
   f.window.document.head.append(sheet);
-  const frameHeight = form => f.window.getComputedStyle(region().querySelector('.pj-avatar-pair .' + form)).height;
-  assert.ok(frameHeight('full'));
+  assert.ok(region().querySelector('.pj-avatar-photo-open .pj-character-figure.full'));
   assert.ok(!f.button('여자'));
   await f.set('캐릭터 검색','회색 후디');
   assert.equal(region().querySelectorAll('.pj-avatar-pair').length,0);
   await f.set('캐릭터 검색','');
-  assert.equal(frameHeight('mini'), frameHeight('full'), 'the male art already contains its intended height ratio');
+  assert.ok(region().querySelector('.pj-avatar-mini-inset .pj-character-portrait'));
+  assert.equal(region().querySelector('.pj-avatar-mini-inset .pj-character-figure'),null,'the small variant is an upper-body portrait');
 
   const pairedAssets={'도시의 산책':'avatars-city-walk-20261127.webp','그레이 핀스트라이프':'avatars-pinstripe-20261128.webp','모카 데이트':'avatars-mocha-20261128.webp',
     ...Object.fromEntries(winterOutfits.map(look => [look.name, look.sheet]))};
@@ -500,10 +515,16 @@ test('111 male outfits reuse every existing backdrop and reopen on the saved pai
   for (let page = 0; page < 14; page++) {
     for (const card of region().querySelectorAll('.pj-avatar-card')) {
       const pair = [...card.querySelectorAll('.pj-avatar-pair button')];
-      assert.deepEqual(pair.map(b => b.textContent), ['대두형','전신형']);
+      assert.deepEqual(pair.map(b=>b.getAttribute('aria-label')),[card.querySelector('strong').textContent+' 전신형',card.querySelector('strong').textContent+' 대두형']);
       const atlas = String(Math.floor(looks.length / 4) + 1).padStart(2,'0');
       for (const button of pair) {
-        const figure = button.querySelector('.pj-character-figure');
+        const figure = button.querySelector('.pj-character-figure,.pj-character-portrait');
+        const photo=figure.querySelector('.pj-character-photo-image');
+        if(photo){
+          assert.match(photo.getAttribute('src'),new RegExp('/'+card.dataset.characterId+'(?:-thumb)?\\.webp$'));
+          sprites.add(photo.getAttribute('src'));
+          continue;
+        }
         const therapist=button.getAttribute('aria-label')==='물리치료사 전신형';
         const asset=pairedAssets[card.querySelector('strong').textContent] || (therapist?'avatar-153-full-20261126.webp':'avatars-male-' + (atlas==='26'?'20261126':'20261125') + '-' + atlas + '.webp');
         assert.ok(figure.style.backgroundImage.includes(asset));
@@ -551,7 +572,7 @@ test('an older profile read uses the registered gender and preserves the origina
       const stage=()=>character.querySelector('.pj-avatar-stage').getAttribute('aria-label');
       assert.ok(stage().startsWith(gender==='남성'?'책방 가는 날':'회색 후디'));
       f.button('캐릭터 선택').click();await turn();
-      character.querySelectorAll('.pj-avatar-pair')[2].querySelector('button').click();await turn();
+      character.querySelectorAll('.pj-avatar-pair')[2].querySelector('.pj-avatar-mini-inset').click();await turn();
       f.button('이 모습 선택').click();await turn();
       const selected=stage();
       f.submit();await waitFor(()=>!!f.alert(),'a conflicting save leaves the editor open');
