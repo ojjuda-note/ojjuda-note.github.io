@@ -279,8 +279,11 @@ final class Photo {
                 && id!=14 && id!=Holiday.MODE && !Food.mode(id))
             sceneFilter=SceneFilter.fromPortrait(PortraitTone.measure(samples,64,64));
         boolean sceneApplied=style==0&&reference==null&&sceneFilter!=null;
+        boolean scenery=!selfieFace && facePlan==null && (fills==null||fills.length==0)
+                && (id<0||id>GroupSelfie.MODE) && !Food.mode(id) && !fireworkSky && sceneFilter!=SceneFilter.NIGHT
+                && (light==null||light.venue==null && !light.almostBlack());
         AutoToneCurve curve=style==0 && reference==null && id!=14 && key!=Holiday.TONE
-                ?new AutoToneCurve(samples,neutral&&!fireworkSky,sceneApplied?sceneFilter.portrait:null):null;
+                ?new AutoToneCurve(samples,neutral&&!fireworkSky,sceneApplied?sceneFilter.portrait:null,scenery):null;
         if(sceneApplied)filter=sceneFilter.color();
         if(style==0 && reference==null && !fireworkSky && id!=14 && key!=Holiday.TONE && sceneFilter!=SceneFilter.NIGHT)
             filter=SceneMeter.measure(samples,64,64).forScene(light,id).apply(filter);
