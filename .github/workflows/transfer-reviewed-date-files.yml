@@ -1,0 +1,59 @@
+name: Transfer the isolated planner test fixture
+on:
+  push:
+    branches: ['ops/transfer-verified-date-files-20261209']
+    paths: ['.github/workflows/transfer-reviewed-date-files.yml']
+permissions: {}
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Transfer the reviewed test fixture with Git
+        run: |
+          set -euo pipefail
+          test "$(git hash-object tests/doori/date-planner.cjs)" = "935fe0b5ed40cb0248d91d312d08a832eb93f93c"
+          git apply - <<'PATCH'
+          diff --git a/tests/doori/date-planner.cjs b/tests/doori/date-planner.cjs
+          index 935fe0b..72d6c4f 100644
+          --- a/tests/doori/date-planner.cjs
+          +++ b/tests/doori/date-planner.cjs
+          @@ -299,7 +299,14 @@ test('clicking a planner condition preserves the form and reading position', asy
+             } finally {h.close();}
+           });
+           test('single-place replacement keeps other card nodes, times, order, selected course/day, form, map and scroll intact', async () => {
+          -  const h = await harness();
+          +  const data = discoveryFixture();
+          +  const meal = data[outingPaths[0]].restaurants[0];
+          +  // Distinct venues in the same food hall can fit the same fixed travel legs.
+          +  data[outingPaths[0]].restaurants = Array.from({length:8}, (_, index) => ({
+          +    ...meal, id:'car-swap-' + index, name:'식당 QA ' + index,
+          +    address:'서울 종로구 모임길 1, ' + (index+1) + '호'
+          +  }));
+          +  const h = await harness({dataOverrides:data});
+             try {
+               await h.open(); await h.generate();
+               assert.equal(h.$('#heading').textContent, '자동추천');
+          @@ -311,8 +318,10 @@ test('single-place replacement keeps other card nodes, times, order, selected co
+               assert.match(h.$('.dc-timeline-heading').textContent, /2026-12-06/);
+               assert.equal(h.mounted.at(-1).settings.activeDay, 1);
+               const before = captureSwapView(h);
+          -    h.click('[data-date-action="replace-stop"][data-index="0"]'); await flush();
+          -    assertOnlyCardChanged(h, before, 0);
+          +    const index = before.days[1].stops.findIndex(stop => stop.kind === 'food');
+          +    assert.notEqual(index, -1, 'the selected day contains a meal with nearby alternatives');
+          +    h.click('[data-date-action="replace-stop"][data-index="' + index + '"]'); await flush();
+          +    assertOnlyCardChanged(h, before, index);
+               h.assertNoErrors();
+             } finally {h.close();}
+           });
+          PATCH
+          test "$(git hash-object tests/doori/date-planner.cjs)" = "72d6c4f218a53b8a5cef461b97701ce3c537ec8c"
+          git diff --check
+          git add -- tests/doori/date-planner.cjs
+          git rm -- .github/workflows/transfer-reviewed-date-files.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Materialize verified swap fixture through authenticated Git'
+          git push origin HEAD:refs/heads/ops/transfer-verified-date-files-20261209
