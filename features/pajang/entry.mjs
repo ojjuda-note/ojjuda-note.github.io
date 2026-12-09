@@ -1,4 +1,4 @@
-import {call, client, sameMember, requireMember, showGate} from './member.mjs?v=20261205-member-age1';
+import {call, client, sameMember, requireMember, showGate} from './member.mjs?v=20261208-hangeul-zu1';
 import {enhanceGuestGate} from './entry-design.mjs?v=20261129-public-paint1';
 import {interests} from './questions.mjs?v=20261120-question-copy1';
 import {textInputMaxLength} from '../../shared/content/text-length.mjs';
@@ -55,7 +55,7 @@ function enterMain(destination = main, savedStation) {
     v3.rel='stylesheet';
     v3.dataset.pajangStationStyle='member';
     v3.onerror=()=>{v3.dataset.pajangStyleError='true';};
-    v3.href='/features/pajang/member-v3.css?v=20261208-5tabs1';
+    v3.href='/features/pajang/member-v3.css?v=20261208-harmony2';
     const v3Anchor=document.querySelector('link[href*="entry-design.css"]');
     if(v3Anchor)v3Anchor.after(v3);else document.head.append(v3);
     document.body.classList.add('pj3');

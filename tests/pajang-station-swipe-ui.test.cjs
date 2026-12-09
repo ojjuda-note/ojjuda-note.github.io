@@ -214,21 +214,22 @@ test('editing and sliders stay protected while touch drags on choices and button
   assert.ok(doc.querySelector('.assessment-introduction'),'a normal button tap still starts the assessment');
 });
 
-test('the harmony deck and date strip consume their own horizontal gestures without moving the main destination',async t=>{
-  const f=await fixture(t,{pointerEvents:true,hash:'#harmony'});
-  await wait(()=>f.cards().length===2&&f.tabs().length===4);
-  const deck=f.w.document.querySelector('.today-pager'),strip=f.w.document.querySelector('.pager-tabs'),toolbar=f.w.document.querySelector('.today-pager-bar');
-  for(const target of [deck,deck.querySelector('.matchcard'),strip,strip.querySelector('button'),toolbar,toolbar.querySelector('.pager-step'),toolbar.querySelector('.pager-date-picker')]){
-    for(const mode of ['pointer','touch']){
-      const events=await unchanged(f,{target,mode});
-      assert.equal(events.move.defaultPrevented,false,'native inner-track panning is not stopped');
-    }
-  }
-  Object.defineProperty(deck,'clientWidth',{value:320,configurable:true});
-  deck.scrollLeft=320;deck.dispatchEvent(new f.w.Event('scroll'));
-  await wait(()=>f.tabs()[1].getAttribute('aria-selected')==='true');
+test('the question sheet holds the screen, and the answer board keeps the destination swipe',async t=>{
+  const f=await fixture(t,{pointerEvents:true,hash:'#answers'});
+  await wait(()=>f.w.document.querySelector('.answer-board'));
+  f.picker().click();
+  await wait(()=>f.w.document.querySelector('.answer-option'));
+  // While the sheet is open its rows read as taps, not as a destination swipe.
+  await unchanged(f,{target:f.w.document.querySelector('.answer-option'),mode:'touch'});
+  f.w.history.back();
+  await wait(()=>!f.w.document.querySelector('dialog[open]'));
   assert.equal(current(f),'울림');
-  assert.equal(pageIndex(f),0,'an inner page is not another main-menu visit');
+  // The board is a page, not an inner track: a horizontal gesture still turns
+  // the destination instead of being swallowed by the cards.
+  await wait(()=>f.w.document.querySelector('.answer-board .answercard'));
+  gesture(f,{target:f.w.document.querySelector('.answer-board .answercard'),mode:'touch'});
+  await arrived(f,'주파수');
+  assert.equal(pageIndex(f),1,'the board adds no page of its own');
 });
 
 test('assessment category swipes consume card gestures while the footer still switches the main destination',async t=>{

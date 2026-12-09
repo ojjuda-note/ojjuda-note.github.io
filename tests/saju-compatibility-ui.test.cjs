@@ -228,7 +228,7 @@ async function harness(options={}) {
       this.confirmIdentity();const identityVersion=this.identityVersion;
       if(state.initGate)await state.initGate.promise;
       if(identityVersion!==this.identityVersion)throw Object.assign(new Error('로그인한 계정이 바뀌었어요.'),{code:'account_changed'});
-      if(state.failInit>0){state.failInit--;throw Object.assign(new Error('보유 쭈를 확인하지 못했어요.'),{code:'network'});}
+      if(state.failInit>0){state.failInit--;throw Object.assign(new Error('보유 ZU를 확인하지 못했어요.'),{code:'network'});}
       this.ready=true;return {signedIn:state.signedIn&&!this.anonymous,adminPreview:state.adminPreview};
     }
     async refreshAdminMode() {return state.adminPreview;}
@@ -260,7 +260,7 @@ async function harness(options={}) {
       if(!state.signedIn)throw Object.assign(new Error('아지트에 로그인한 뒤 궁합을 펼쳐 주세요.'),{code:'not_signed_in'});
       const previous=state.receipts.get(key),charged=this.isActive(previous)||state.adminPreview?0:20;
       if(charged>expectedCharge)throw Object.assign(new Error('궁합 이용 시간이 바뀌었어요. 표시된 이용료를 확인한 뒤 다시 눌러 주세요.'),{code:'price_changed',required:charged});
-      if(state.coins<charged)throw Object.assign(new Error('쭈가 부족해요. 궁합을 새로 열려면 20쭈가 필요해요.'),{code:'coins'});
+      if(state.coins<charged)throw Object.assign(new Error('ZU가 부족해요. 궁합을 새로 열려면 20 ZU가 필요해요.'),{code:'coins'});
       let access=previous;
       if(charged||!access) {
         access={ok:true,entitled:true,price:20,product:'saju',topic:'compatibility',pair_key:key,
@@ -384,7 +384,7 @@ test('the separate page checks a pair without requiring a saju purchase, chargin
   assert.equal(h.$('compatibility-result').hidden,true);
   assert.equal(h.$('compatibility-report').textContent,'');
   assertNoScoreboard(h);
-  assert.match(h.$('compatibility-open').textContent,/20쭈/);
+  assert.match(h.$('compatibility-open').textContent,/20 ZU/);
   assert.match(h.$('compatibility-price-note').textContent,/24시간/);
   assert.deepEqual(h.state.fetches,[]);
 });
@@ -443,7 +443,7 @@ test('the same pair remains free within its original 24 hours even when the two 
   h.edit();h.$('pair-swap').click();await h.price(0);
   assertNoScoreboard(h);
   assert.equal(h.state.charges,1);assert.equal(h.state.starts.length,1,'swapping only checks entitlement');
-  assert.match(h.$('compatibility-open').textContent,/0쭈/);
+  assert.match(h.$('compatibility-open').textContent,/0 ZU/);
   h.submit();await h.ready();
   assert.equal(h.state.starts.length,2);assert.equal(h.state.starts[1].expectedCharge,0);
   assert.equal(h.state.starts[1].key,firstKey);assert.equal(h.state.starts[1].chart.solar.iso,'1992-03-14');
@@ -555,7 +555,7 @@ test('an existing ten-ju purchase stays free until its original deadline, then r
   h.state.receipts.set(key,{ok:true,entitled:true,price:10,product:'saju',topic:'compatibility',pair_key:key,
     request_id:'00000000-0000-4000-8000-000000000099',paid_at:paidAt,expires_at:expiresAt});
   h.$('pair-swap').click();await h.price(0);
-  assert.match(h.$('compatibility-open').textContent,/0쭈/);
+  assert.match(h.$('compatibility-open').textContent,/0 ZU/);
   h.submit();await h.ready();
   assert.equal(h.state.starts.at(-1).expectedCharge,0);
   assert.equal(h.state.charges,0);assert.equal(h.state.coins,20);
@@ -581,7 +581,7 @@ test('exactly twenty ju opens compatibility once and nineteen ju never reveals o
   const short=await harness({coins:19});t.after(short.close);
   short.fill();await short.price(20);short.submit();
   await waitFor(()=>!short.$('compatibility-error').hidden&&!short.$('compatibility-open').disabled);
-  assert.match(short.$('compatibility-error').textContent,/20쭈/);
+  assert.match(short.$('compatibility-error').textContent,/20 ZU/);
   assert.equal(short.state.coins,19);assert.equal(short.state.charges,0);
   assert.deepEqual(short.state.chargedAmounts,[]);assert.equal(short.state.receipts.size,0);
   assert.equal(short.$('compatibility-result').hidden,true);
@@ -593,7 +593,7 @@ test('a historical ten-ju button offer cannot authorize a twenty-ju charge witho
   const h=await harness({coins:20});t.after(h.close);
   h.fill();await h.price(20);
   h.$('compatibility-open').dataset.expectedCharge='10';
-  h.$('compatibility-open').querySelector('span').textContent='10쭈로 궁합 펼치기';
+  h.$('compatibility-open').querySelector('span').textContent='10 ZU로 궁합 펼치기';
   h.submit();await waitFor(()=>h.state.starts.length===1);await h.price(20);
   assert.equal(h.state.starts[0].expectedCharge,10,'submit preserves the amount visible before its refresh');
   assert.equal(h.state.charges,0);assert.equal(h.state.coins,20);

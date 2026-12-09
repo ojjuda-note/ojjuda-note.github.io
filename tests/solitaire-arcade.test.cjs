@@ -83,7 +83,8 @@ for(const restart of [false,true])test(restart?'an offline winning hand survives
   const runId='10000000-0000-4000-8000-000000000003',key='ojjuda-solitaire-v1:qa',messages=[];
   w.localStorage.setItem(key,JSON.stringify({version:1,state,history:[],elapsed:119500,started:true,runId}));
   Object.defineProperty(w,'parent',{value:{postMessage:data=>messages.push(data)}});
-  Object.assign(w,engine,gestures,{cardFace:()=>'<img alt="">',CARD_RATIO:1.4,createViewport:()=>({prepare(){},updateSize(){}}),matchMedia:()=>({matches:true})});
+  const cards=await import(pathToFileURL(path.join(root,'games/solitaire/cards.js')));
+  Object.assign(w,engine,gestures,cards,{createViewport:()=>({prepare(){},updateSize(){}}),matchMedia:()=>({matches:true})});
   let clock=1000,tick,finishAnimation;
   w.Date.now=()=>clock;w.setInterval=callback=>{tick=callback;return 1;};
   w.playWinAnimation=callback=>{finishAnimation=callback;};

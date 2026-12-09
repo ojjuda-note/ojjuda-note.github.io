@@ -60,7 +60,7 @@ final class PendingPhotoRecipe {
 
     void write(File file)throws IOException{
         try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(file)))){
-            out.writeInt(3);
+            out.writeInt(4);
             out.writeInt(shot.style);out.writeInt(shot.id);out.writeBoolean(shot.selfieFace);
             out.writeBoolean(shot.blur);out.writeBoolean(shot.proportions);out.writeBoolean(shot.chooseEdits);
             out.writeBoolean(naturalFace);out.writeInt(faceStyle);
@@ -79,11 +79,15 @@ final class PendingPhotoRecipe {
             if(shot.fills!=null)for(Portrait p:shot.fills){
                 out.writeFloat(p.x);out.writeFloat(p.y);out.writeFloat(p.radius);out.writeFloat(p.aspect);out.writeBoolean(p.nightLights);
             }
-            writeValues(out,shot.personalRetouch);
+            writeValues(out,shot.personalRetouch==null?null:shot.personalRetouch.values);
             for(int[] values:learned)writeValues(out,values);
             out.writeBoolean(l!=null&&l.fireworkSky);
             out.writeInt(expectedBytes);
             if(expectedBytes>0)out.write(expectedHash);
+            if (shot.personalRetouch!=null) {
+                out.writeFloat(shot.personalRetouch.light);
+                out.writeFloat(shot.personalRetouch.warmth);
+            }
         }
     }
     private static void writeValues(DataOutputStream out,int[] values)throws IOException{
@@ -101,7 +105,7 @@ final class PendingPhotoRecipe {
         shot=new MainActivity.Shot();learned=new int[3][];
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(new FileInputStream(file)))){
             int version=in.readInt();
-            if(version<1||version>3)throw new IOException("Unknown photo recipe");
+            if(version<1||version>4)throw new IOException("Unknown photo recipe");
             shot.style=in.readInt();shot.id=in.readInt();shot.selfieFace=in.readBoolean();
             shot.blur=in.readBoolean();shot.proportions=in.readBoolean();shot.chooseEdits=in.readBoolean();
             naturalFace=in.readBoolean();faceStyle=in.readInt();
@@ -121,7 +125,7 @@ final class PendingPhotoRecipe {
             if(n<0||n>1024)throw new IOException("Invalid face count");
             if(n>0)shot.fills=new Portrait[n];
             for(int i=0;i<n;i++)shot.fills[i]=new Portrait(in.readFloat(),in.readFloat(),in.readFloat(),in.readFloat(),in.readBoolean());
-            shot.personalRetouch=readValues(in);
+            int[] personal=readValues(in);
             for(int i=0;i<learned.length;i++)learned[i]=readValues(in);
             if(version>=2 && in.readBoolean() && shot.light!=null)shot.light.fireworkSky=true;
             if(version>=3){
@@ -129,6 +133,8 @@ final class PendingPhotoRecipe {
                 if(expectedBytes<0)throw new IOException("Invalid original length");
                 if(expectedBytes>0){expectedHash=new byte[32];in.readFully(expectedHash);}
             }
+            if (personal!=null) shot.personalRetouch=new PersonalRetouch(personal,
+                    version>=4?in.readFloat():Float.NaN,version>=4?in.readFloat():Float.NaN);
         }
     }
 

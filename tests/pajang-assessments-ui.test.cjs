@@ -8,6 +8,7 @@ const root=path.resolve(__dirname,'..');
 const definitions=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/catalog.json'),'utf8'));
 const typeDefinitions=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/catalog-types.json'),'utf8'));
 const adultDefinitions=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/catalog-adult.json'),'utf8'));
+const readingCopy=JSON.parse(fs.readFileSync(path.join(root,'features/pajang/assessments/reading-copy.ko.json'),'utf8'));
 const bundle=esbuild.buildSync({stdin:{contents:`
   import React from 'react';import {createRoot} from 'react-dom/client';
   import {AssessmentHub,PeerAssessments} from './src/app/assessments';
@@ -146,7 +147,9 @@ test('plain-language questions and answer labels keep the exact numeric save pay
   const def=definitions.find(x=>x.id==='ipip_love');
   const f=await fixture(t,{catalog:[def]});const originalCatalog=structuredClone(f.state.catalog[0]);
   f.render();await f.click('관계');await f.click('검사하기');await f.click('검사 시작');
-  assert.equal(f.w.document.querySelector('#assessment-question-title').textContent,'나는 누군가와 관계를 맺기 위해 위험을 감수할 마음이 있다.');
+  const plainQuestion=readingCopy.tests[`${def.id}@${def.version}`].questions[def.questions[0].id].text;
+  assert.notEqual(plainQuestion,def.questions[0].text,'plain-language copy differs from the catalog wording');
+  assert.equal(f.w.document.querySelector('#assessment-question-title').textContent,plainQuestion);
   assert.equal(f.w.document.querySelector('#assessment-question-help'),null);
   assert.deepEqual([...f.w.document.querySelectorAll('.assessment-options label span')].map(span=>span.textContent),
     ['전혀 그렇지 않다','대체로 그렇지 않다','어느 쪽도 아니다','대체로 그렇다','매우 그렇다']);

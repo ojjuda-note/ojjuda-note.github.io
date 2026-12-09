@@ -65,13 +65,13 @@ dialog::backdrop {background:#040712a8;backdrop-filter:blur(3px)}
 .away-sign {background:#27262e;color:#f6dfb3;border-color:#c7b385;box-shadow:inset 0 0 0 3px #27262e,inset 0 0 0 4px #766a59,0 7px 16px #05081188}
 
 @property --card-height {
-  syntax:"<length>";inherits:true;initial-value:64px;
+  syntax:"<length>";inherits:true;initial-value:44px;
 }
 .ground-mask {
   position:absolute;inset:0;clip-path:inset(50%);pointer-events:none;
 }
 .ground-links {
-  position:absolute;inset:0 auto auto 0;display:grid;grid-template-columns:repeat(var(--columns,2),minmax(0,1fr));gap:6px;
+  position:absolute;inset:0 auto auto 0;display:grid;grid-template-columns:repeat(var(--columns,2),minmax(0,1fr));gap:5px;
   width:min(510px,calc(100% - 20px));pointer-events:none;opacity:0;transform-origin:0 0;
   transform:translate(var(--banner-x,0px),var(--banner-y,0px)) scale(var(--banner-scale,.36));
   transition:transform 230ms cubic-bezier(.22,.68,.26,1),--card-height 230ms cubic-bezier(.22,.68,.26,1),width 230ms ease-out,opacity 170ms ease-out;
@@ -80,28 +80,31 @@ dialog::backdrop {background:#040712a8;backdrop-filter:blur(3px)}
   .ground-links {transition:none}
 }
 .ground-links a {
-  --tint:#857667;display:flex;align-items:center;gap:8px;min-width:0;height:var(--card-height,64px);
-  padding:3px clamp(6px,1.5vw,12px);border:1px solid #62718a6b;border-radius:12px;text-decoration:none;color:#d1d8e3;
+  --tint:#857667;display:flex;align-items:center;gap:7px;min-width:0;height:var(--card-height,44px);
+  padding:2px clamp(6px,1.4vw,10px);border:1px solid #62718a6b;border-radius:10px;text-decoration:none;color:#d1d8e3;
   background:linear-gradient(112deg,color-mix(in srgb,var(--tint) 16%,#111823),#101622 78%);
   box-shadow:inset 0 1px 0 #d5dbf40a;pointer-events:auto;
 }
 .ground-links .service-park {--tint:#718675}
 .ground-links .service-pajang {--tint:#937980}
 .ground-links .service-focus {--tint:#698397}
+.ground-links .service-lifetime {--tint:#7e749b}
+/* Five cards in two columns leave a single empty cell; the last one fills the row. */
+.ground-links[data-columns="2"] a:last-child {grid-column:span 2}
 .ground-links .service-art {
-  flex:none;width:clamp(30px,calc(var(--card-height) * .55),52px);height:clamp(30px,calc(var(--card-height) * .55),52px);
-  object-fit:contain;filter:saturate(.67) brightness(.86);
+  flex:none;width:clamp(22px,calc(var(--card-height) * .58),30px);height:clamp(22px,calc(var(--card-height) * .58),30px);
+  object-fit:contain;border-radius:6px;filter:saturate(.72) brightness(.9);
 }
-.service-copy {min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
-.service-copy strong {font-size:clamp(15px,calc(var(--card-height) * .23),20px);line-height:1.12;font-weight:650;letter-spacing:-.045em}
-.service-copy em {color:#cbacb4;font:600 9px system-ui;margin-left:4px;vertical-align:middle}
-.service-description,.service-short {color:#b3bdcd;line-height:1.26;font-size:clamp(12px,calc(var(--card-height) * .165),14px);letter-spacing:-.035em;word-break:keep-all}
+.service-copy {min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.service-copy strong {font-size:clamp(13px,calc(var(--card-height) * .3),15px);line-height:1.15;font-weight:650;letter-spacing:-.04em;white-space:nowrap}
+.service-copy em {color:#cbacb4;font:600 9px system-ui;margin-left:3px;vertical-align:middle}
+.service-description,.service-short {color:#b3bdcd;line-height:1.2;font-size:clamp(10.5px,calc(var(--card-height) * .23),12px);letter-spacing:-.03em;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .service-short {display:none}
 .ground-links[data-compact] .service-description {display:none}
 .ground-links[data-compact] .service-short {display:block}
-.ground-links[data-compact] a {gap:5px;padding:2px 6px}
-.ground-links[data-compact] .service-copy {gap:2px}
-.ground-links[data-compact] .service-art {width:clamp(28px,calc(var(--card-height) * .49),48px);height:clamp(28px,calc(var(--card-height) * .49),48px)}
+.ground-links[data-compact] a {gap:6px;padding:2px 7px}
+.ground-links[data-compact] .service-copy {gap:1px}
+.ground-links[data-compact] .service-art {width:clamp(22px,calc(var(--card-height) * .56),28px);height:clamp(22px,calc(var(--card-height) * .56),28px)}
 .focus-art {display:grid;place-items:center}
 .focus-art i {position:relative;display:block;width:84%;height:62%;border:1px solid #91a3b7;border-radius:22%;background:linear-gradient(155deg,#9aaac1,#3f526e 47%,#293449);box-shadow:inset 0 -2px 2px #182538}
 .focus-art i::before {content:"";position:absolute;left:15%;top:-17%;width:31%;height:16%;background:#91a2ba;border-radius:3px 3px 0 0}

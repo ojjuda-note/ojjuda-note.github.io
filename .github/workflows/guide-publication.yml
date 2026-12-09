@@ -1,0 +1,76 @@
+name: Guide publication checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/guide-publication.yml'
+      - 'date/**'
+      - 'doori/**'
+      - 'features/date-guide/**'
+      - 'features/doori/**'
+      - 'games/certified-restaurants/*.json'
+      - 'games/festival-schedule/events.json'
+      - 'games/festival-schedule/validate.mjs'
+      - 'ops/date-guide-audit.json'
+      - 'ops/restaurant-region-audit*.json'
+      - 'tests/restaurant-planner-catalog.test.cjs'
+      - 'tests/festival-core.test.mjs'
+      - 'scripts/build-certified-restaurant-catalog.cjs'
+      - 'games/certified-restaurants/app.js'
+      - 'games/festival-schedule/core.js'
+      - 'tests/date-guide/**'
+      - 'tests/doori/date-*.cjs'
+      - 'tests/package*.json'
+      - 'scripts/check-source-layout.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guide-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate guide publication
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: Install locked test dependencies
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+          npm_config_fetch_retries: '3'
+        run: npm ci --prefix tests --ignore-scripts --no-audit --no-fund
+      - name: Validate checked-in guides and cross-catalog exclusions
+        run: |
+          if ! node features/date-guide/validate.mjs; then
+            # Print a freshly generated replacement if the catalog inputs are valid.
+            # The checked-in version still fails this run until the PR is corrected.
+            node features/date-guide/validate.mjs --write-exclusions
+            cat features/date-guide/exclusions.json
+            exit 1
+          fi
+          node games/festival-schedule/validate.mjs
+          node --test tests/festival-core.test.mjs tests/restaurant-planner-catalog.test.cjs
+      - name: Check date filters, refresh, course changes and travel modes
+        env:
+          DOORI_TEST_NODE_MODULES: ${{ github.workspace }}/tests/node_modules
+        run: |
+          node --test tests/date-guide/*.cjs tests/doori/date-model.cjs tests/doori/date-planner.cjs tests/doori/date-storage.cjs tests/doori/date-transport.cjs tests/doori/date-map.cjs
+      - name: Check source layout and changed lines
+        run: |
+          node scripts/check-source-layout.mjs
+          if git rev-parse --verify -q HEAD^1 >/dev/null; then
+            git diff --check HEAD^1 HEAD
+          fi

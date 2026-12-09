@@ -42,7 +42,7 @@
     ...initialFilters, sort:initialFilters.preferredSort,
     places:[], visible:[], page:1, selected:'', loaded:false, position:null, nearbyOnly:false
   };
-  let requestId = 0, detailGeneration = 0, toastTimer, searchTimer, mainMap, placePins, mainLocationMarker, detailMap, leafletPromise, mainMapPromise, lastMapIds = '';
+  let detailGeneration = 0, toastTimer, searchTimer, mainMap, placePins, mainLocationMarker, detailMap, leafletPromise, mainMapPromise, lastMapIds = '';
   let background;
   const mapControls = window.OjjudaOutingMap.controls({
     canvas:$('places-map'), getMap:()=>mainMap, locate:()=>locateUser({intent:'map'}), retry:()=>background ? background.show(true) : showMainMap()
@@ -345,13 +345,13 @@
   const CATALOG_REFRESH_MS = 5 * 60 * 1000;
   let catalogCheckedAt = 0, catalogLoading = false, catalogSignature = '';
   function refreshCatalog() {
-    if (!document.hidden && !catalogLoading && !$('detail').open &&
+    if (!document.hidden && !catalogLoading &&
         Date.now() - catalogCheckedAt >= CATALOG_REFRESH_MS) void load();
   }
   async function load() {
     if (catalogLoading) return;
     catalogLoading = true;
-    const token = ++requestId, controller = new AbortController();
+    const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(),20000);
     if (!state.loaded) $('result-count').textContent = '장소를 찾고 있어요';
     $('load-error').hidden = true; $('retry').disabled = true; $('results').setAttribute('aria-busy','true');
@@ -363,7 +363,8 @@
         if (!response.ok) throw new Error('HTTP ' + response.status);
         return response.json();
       }));
-      if (token !== requestId) return;
+      const fields = ['places','drives','walks','exclusions'];
+      if (!values.every((value,index) => Array.isArray(value?.[fields[index]]))) throw new Error('Invalid date catalog');
       const catalog = M.normalizeCatalog(...values);
       const signature = JSON.stringify(catalog);
       catalogCheckedAt = Date.now();
@@ -371,25 +372,30 @@
         $('results').setAttribute('aria-busy','false');
         return;
       }
+      const previousDetail = state.selected && state.places.find(place => place.id === state.selected);
       catalogSignature = signature;
       state.places = catalog.places; state.loaded = true;
       const regions = new Set(state.places.map(place => place.region));
       $('freshness').textContent = regions.size + '개 지역 · ' + state.places.length + '곳' + (catalog.lastUpdated ? ' · 최근 확인 ' + catalog.lastUpdated.replaceAll('-','.') : '');
       render();
+      if (previousDetail && $('detail').open) {
+        const current = state.places.find(place => place.id === previousDetail.id);
+        if (!current) unavailableDetail();
+        else if (JSON.stringify(current) !== JSON.stringify(previousDetail)) renderDetail(current,true);
+      }
       if (pendingSpot) {
         const id = pendingSpot;
         pendingSpot = null;
         const restored = history.state?.dateGuideDetail === id;
         if (!restored) updateUrl();
         if (state.places.some(place => place.id === id)) openDetail(id,null,restored ? 'replaceState' : 'pushState');
-        else { updateUrl(); toast('이 장소는 현재 목록에 없어요. 다른 곳을 둘러보세요.'); }
+        else unavailableDetail();
       }
     } catch (_) {
-      if (token !== requestId) return;
       $('load-error-text').textContent = '장소 정보를 불러오지 못했어요. 연결을 확인하고 다시 눌러 주세요.';
       $('load-error').hidden = false; $('results').setAttribute('aria-busy','false');
       if (!state.loaded) { $('results').innerHTML = ''; $('result-count').textContent = '잠시 후 다시 찾아주세요'; $('freshness').textContent = '공식 안내로 확인한 데이트 장소'; }
-    } finally { clearTimeout(timeout); catalogLoading = false; if (token === requestId) $('retry').disabled = false; }
+    } finally { clearTimeout(timeout); catalogLoading = false; $('retry').disabled = false; }
   }
   function field(label, value) { return value ? '<dt>' + label + '</dt><dd>' + escape(value) + '</dd>' : ''; }
   function openDetail(id, opener, method = 'pushState') {
@@ -398,11 +404,19 @@
     if (state.selected === id && $('detail').open) return;
     const place = state.places.find(p => p.id === id); if (!place) return;
     if (!$('detail').open) detailOpener = opener || null;
-    const generation = ++detailGeneration;
-    if ($('photo-viewer').open) $('photo-viewer').close();
-    photoIndex = 0;
-    if (detailMap) { detailMap.remove(); detailMap = null; }
     state.selected = id; updateUrl(method);
+    renderDetail(place);
+  }
+  function renderDetail(place,refresh = false) {
+    const dialog = $('detail');
+    const scroll = refresh ? dialog.scrollTop : 0;
+    const focused = document.activeElement;
+    const focusPlanner = refresh && focused.closest('.detail-cta');
+    const focusAttr = refresh && ['data-close','data-save','data-share','data-photo-expand','data-photo-next','data-photo-prev'].find(attr => focused.hasAttribute(attr));
+    const generation = ++detailGeneration;
+    if ($('photo-viewer').open && (!refresh || !place.photos.length)) $('photo-viewer').close();
+    photoIndex = refresh ? Math.max(0,Math.min(photoIndex,place.photos.length - 1)) : 0;
+    if (detailMap) { detailMap.remove(); detailMap = null; }
     const planner = M.plannerUrl(place), drive = place.category === 'drive';
     const mapLink = drive ? M.routeUrl(place.route,'car') : M.routeUrl([place]);
     const locationLink = drive ? M.routeUrl([place.route[0]]) || M.mapSearchUrl(place.route[0] || place) : mapLink || M.mapSearchUrl(place);
@@ -414,11 +428,28 @@
     $('detail-content').innerHTML = '<div class="detail-top category-' + place.category + '"><span>' + icon(place.category) + M.CATEGORIES[place.category] + '</span><button type="button" data-close aria-label="상세 닫기" autofocus>' + icon('close') + '</button></div><div class="detail-body"><p class="detail-region">' + escape([place.region,place.city].filter(Boolean).join(' · ')) + '</p><h2 id="detail-title">' + escape(place.name) + '</h2><p class="detail-summary">' + escape(place.summary) + '</p><div class="detail-actions"><button class="secondary-button" type="button" data-save="' + escape(place.id) + '" aria-pressed="' + saved.has(place.id) + '" aria-label="' + escape(place.name + (saved.has(place.id) ? ' 저장 해제' : ' 저장')) + '">' + icon('heart') + '<span id="detail-save-label">' + (saved.has(place.id) ? '저장했어요' : '저장하기') + '</span></button><button class="secondary-button" type="button" data-share>' + icon('share') + '링크 복사</button><a class="secondary-button" href="' + escape(locationLink) + '" target="_blank" rel="noopener noreferrer">' + icon('pin') + (drive ? '출발지 지도' : '지도 · 길찾기') + '</a></div>' + route + '<dl class="detail-info">' + field(drive ? '출발지' : '주소',place.address) + field('운영 안내',place.scheduleNote || '방문일의 운영시간과 휴무는 공식 안내를 확인해 주세요.') + field('예약',reservation) + field('이용 요금',place.priceNote || '요금은 공식 안내에서 확인해 주세요.') + field('찾아가기',place.accessNote) + field('주차',place.parkingNote) + '</dl><div class="detail-source"><a href="' + escape(place.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + escape(place.sourceName || '공식 출처') + ' 안내 보기</a>' + (place.website && place.website !== place.sourceUrl ? ' · <a href="' + escape(place.website) + '" target="_blank" rel="noopener noreferrer">운영 홈페이지</a>' : '') + '<p>' + (place.sourceCheckedAt ? place.sourceCheckedAt.replaceAll('-','.') + ' 자료 확인. ' : '') + '운영시간·요금·예약 조건은 바뀔 수 있어요.</p>' + sourceDetails + '</div><div class="detail-cta">' + (planner ? '<a class="primary-link" href="' + escape(planner) + '" target="_top">' + (drive ? '이 출발지로 자동추천' : '이 장소로 자동추천') + '</a><p>' + (drive ? '첫 방문지를 출발지로 삼아 오쭈다 같이에서 자가용 코스를 만들어요.' : '오쭈다 같이에서 날짜와 이동수단을 고르면 이 장소를 포함해 짜드려요.') + '</p>' : '<p>코스 연결에 필요한 위치를 확인하고 있어요. 지도에서 장소를 먼저 찾아보세요.</p>') + '</div></div>';
     const gallery = document.createElement('div'); gallery.id = 'detail-photos'; gallery.innerHTML = photoGallery(place);
     $('detail-content').querySelector('.detail-summary').before(gallery);
-    if (!$('detail').open) $('detail').showModal();
-    $('detail').scrollTop = 0;
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = scroll;
+    if ($('photo-viewer').open) {
+      $('photo-title').textContent = place.name + ' 사진';
+      $('photo-content').innerHTML = photoGallery(place,true);
+    }
+    const focusRoot = $('photo-viewer').open ? $('photo-viewer') : dialog;
+    if (focusPlanner) (dialog.querySelector('.detail-cta a') || dialog.querySelector('[data-close]')).focus({preventScroll:true});
+    else if (focusAttr) focusRoot.querySelector('[' + focusAttr + ']')?.focus({preventScroll:true});
     if (drive) showDetailMap(place,generation);
   }
   function closeDetail() { $('detail').close(); }
+  function unavailableDetail() {
+    state.selected = '';
+    if ($('detail').open) {
+      closeDetail();
+      $('detail-content').replaceChildren();
+      $('outing-list-panel').focus({preventScroll:true});
+    }
+    updateUrl();
+    toast('이 장소는 현재 목록에 없어요. 다른 곳을 둘러보세요.');
+  }
   window.addEventListener('popstate',() => {
     returningToList = false;
     cancelResultNavigation();
@@ -432,7 +463,8 @@
       Object.assign(state,filters,{nearbyOnly:false});
       syncControls();
     }
-    if (id) openDetail(id,null,'replaceState');
+    if (id && !state.places.some(place => place.id === id)) unavailableDetail();
+    else if (id) openDetail(id,null,'replaceState');
     else if ($('detail').open) closeDetail();
     if (changed) render(false);
     const queued = nextDetail;
@@ -604,7 +636,6 @@
   window.addEventListener('pagehide',() => { cancelLocation(); forgetPosition(); });
   window.addEventListener('pageshow',event => { if (event.persisted) { syncControls(); render(); refreshCatalog(); if (state.preferredSort === 'distance') void locateUser({intent:'passive'}); } });
   window.setInterval(refreshCatalog,CATALOG_REFRESH_MS);
-  $('detail').addEventListener('close',refreshCatalog);
   let resumeSharedLocation=false;
   window.OjjudaOutingPosition?.subscribe((point,reason)=>{
     if(reason==='account')cancelLocation();

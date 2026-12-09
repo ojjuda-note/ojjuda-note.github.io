@@ -106,6 +106,8 @@ async function harness(t,options = {}) {
   w.Date = class extends Date { constructor(...args){super(...(args.length ? args : [now]));}static now(){return now;} };
   w.setTimeout = (fn,ms = 0,...args) => {const id=++sequence;timers.set(id,{fn,args,at:now+Number(ms)});return id;};
   w.clearTimeout = id => timers.delete(id);
+  w.setInterval = (fn,ms,...args) => {const id=++sequence;timers.set(id,{fn,args,at:now+ms,interval:ms});return id;};
+  w.clearInterval = w.clearTimeout;
   w.navigator.geolocation = {getCurrentPosition(){gps.push('getCurrentPosition');throw Error('Unexpected real GPS request');}};
   const permission = new w.EventTarget();permission.state = options.permission || 'granted';
   if (options.permissions !== false) w.navigator.permissions = {query(settings){permissionQueries.push(settings);return Promise.resolve(permission);}};
@@ -121,6 +123,8 @@ async function harness(t,options = {}) {
     const parsed = new URL(url,w.location.href);requests.push({url:parsed.href,method:init.method||'GET',credentials:init.credentials,body:init.body});
     assert.ok(FILES.includes(parsed.pathname),'only public fixture JSON may be fetched');
     assert.equal(parsed.origin,'https://ojjuda.kr');assert.equal(parsed.search,'');assert.equal(init.credentials,'omit');
+    assert.equal(init.cache,'no-cache');
+    if (options.beforeFetch) await options.beforeFetch(parsed.pathname);
     return {ok:true,status:200,json:async()=>plain(data[parsed.pathname])};
   };
   const map = leafletStub(w);w.L=map.L;
@@ -157,7 +161,11 @@ async function harness(t,options = {}) {
     const target = now+ms;
     for (;;) {
       const entry=[...timers].filter(([,timer])=>timer.at<=target).sort((a,b)=>a[1].at-b[1].at)[0];
-      if(!entry)break;now=entry[1].at;timers.delete(entry[0]);entry[1].fn(...entry[1].args);await settle();
+      if(!entry)break;
+      const [id,timer]=entry;now=timer.at;
+      if (timer.interval) timer.at+=timer.interval;
+      else timers.delete(id);
+      timer.fn(...timer.args);await settle();
     }
     now=target;await settle();
   }
@@ -177,6 +185,62 @@ test('an explicit balanced catalog boots with the map and first 25 filtered card
   assert.equal(h.$('#sort').value,'balanced');assert.equal(h.$('#nearby-search').getAttribute('aria-pressed'),'false');
   assert.equal(h.$('#results-layout').dataset.view,'map');assert.equal(h.map.maps.length,1);
   assert.equal(h.all('.card-distance').length,0);assert.equal(h.userMarkers().length,0);
+});
+
+
+test('a periodic refresh keeps the page, filters, saved places and an open planner link',async t=>{
+  const data=fixtureData();
+  const rows=Array.from({length:33},(_,i)=>place('catalog-'+String(i).padStart(2,'0')));
+  data[FILES[0]].places=rows;
+  const h=await harness(t,{data});
+  h.set('region','서울');h.set('sort','name');h.click('[data-category="cafe"]');h.click('#page-next');
+  const id=h.cards()[0];
+  h.click('[data-save="'+id+'"]');h.click('[data-open="'+id+'"]');
+  const href=h.w.location.href,length=h.w.history.length,link=h.$('.detail-cta a');
+  link.focus();
+  await h.advance(300000);
+  assert.equal(h.requests.length,8);assert.equal(h.$('.detail-cta a'),link);
+  rows.push(place('catalog-99'));await h.advance(300000);
+  assert.ok(h.cards().includes('catalog-99'));assert.equal(h.$('.detail-cta a'),link);
+  rows.find(row=>row.id===id).scheduleNote='새 휴무 안내';
+  await h.advance(300000);
+  assert.match(h.$('.detail-info').textContent,/새 휴무 안내/);
+  assert.equal(h.w.document.activeElement,h.$('.detail-cta a'));
+  assert.equal(h.$('.detail-cta a').getAttribute('href'),'/doori/?view=date&dateSpot='+id);
+  assert.equal(h.$('#detail').open,true);assert.equal(h.w.location.href,href);assert.equal(h.w.history.length,length);
+  assert.match(h.$('#page-status').textContent,/2 \/ 2/);assert.equal(h.$('#region').value,'서울');
+  assert.equal(h.$('[data-category="cafe"]').getAttribute('aria-pressed'),'true');
+  assert.deepEqual(JSON.parse(h.w.localStorage.getItem(SAVED_KEY)),[id]);
+});
+
+test('an in-flight refresh removes a newly closed detail opened after the request began',async t=>{
+  const gate=deferred();
+  let hold=false;
+  const h=await harness(t,{beforeFetch:file=>hold && file===FILES[0] ? gate.promise : undefined});
+  hold=true;
+  await h.advance(300000);
+  h.click('[data-open="cafe-near"]');h.click('[data-photo-expand]');
+  h.w.document.dispatchEvent(new h.w.Event('visibilitychange'));
+  assert.equal(h.requests.length,8,'a concurrent wake-up shares the active request');
+  h.data[FILES[0]].places[0].status='temporarily_closed';gate.resolve();await h.settle();
+  assert.equal(h.$('#detail').open,false);assert.equal(h.$('#photo-viewer').open,false);
+  assert.equal(h.$('.detail-cta a'),null);assert.equal(h.cards().includes('cafe-near'),false);
+  assert.equal(new URL(h.w.location.href).searchParams.has('spot'),false);
+  assert.match(h.$('#toast').textContent,/현재 목록에 없어요/);
+});
+
+test('background return and retry retain the last valid catalog after an incomplete response',async t=>{
+  const h=await harness(t);const cards=h.cards();
+  Object.defineProperty(h.w.document,'hidden',{configurable:true,value:true});
+  await h.advance(300000);assert.equal(h.requests.length,4);
+  h.data[FILES[3]]={};
+  Object.defineProperty(h.w.document,'hidden',{configurable:true,value:false});
+  h.w.document.dispatchEvent(new h.w.Event('visibilitychange'));await h.settle();
+  assert.equal(h.requests.length,8);assert.deepEqual(h.cards(),cards);assert.equal(h.$('#load-error').hidden,false);
+  h.data[FILES[3]]={exclusions:[{id:'excluded'},{id:'cafe-near'}]};
+  h.click('#retry');await h.settle();
+  assert.equal(h.requests.length,12);assert.equal(h.$('#load-error').hidden,true);
+  assert.equal(h.cards().includes('cafe-near'),false);assert.equal(h.cards().includes('excluded'),false);
 });
 
 test('a fresh visit starts nearby discovery and orders the first page with the confirmed location',async t=>{

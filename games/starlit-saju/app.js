@@ -1,5 +1,5 @@
 import {attachReaderTools} from './reader-tools.mjs?v=20261120-saju-story2';
-import {openCatalogChoice, showTickets} from './service-directory.mjs?v=20261115-saju-reopen1';
+import {openCatalogChoice, showTickets} from './service-directory.mjs?v=20261208-zu2';
 import { SajuSavedProfiles, SAVED_PROFILES_PREFIX } from './saved-profiles.mjs?v=20261113-saju-reader1';
 import { SajuProfilePicker } from './profile-picker.mjs?v=20261114-saju-copy1';
 import { attachEntryFlow } from './entry-flow.mjs?v=20261115-saju-reopen1';
@@ -265,7 +265,7 @@ function payable(status,target) {
 }
 function priceLabel(status,target) {
   const price=payable(status,target);
-  return target.topic==='all' && price>0 && price<30 ? `남은 ${price}쭈` : `${price}쭈`;
+  return target.topic==='all' && price>0 && price<30 ? `남은 ${price} ZU` : `${price} ZU`;
 }
 function accessEndLabel(access) {
   const date=new Date(access?.expires_at);
@@ -372,14 +372,14 @@ function updateEntryOffer() {
   $('entry-price-value').textContent = `${targetLabel(target)} · ${preview?'관리자 미리보기':purchased?'추가 차감 없음':priceLabel(quote?.status,target)}`;
   submit.dataset.expectedCharge=String(directory.saved || preview ? 0 : payable(quote?.status,target));
   if (directory.saved) {
-    $('entry-price-value').textContent = purchased ? '다시 보기 · 0쭈' : '';
-    $('entry-price-note').textContent = '결제한 시각부터 24시간 안에 다시 보는 풀이는 0쭈예요.';
+    $('entry-price-value').textContent = purchased ? '다시 보기 · 0 ZU' : '';
+    $('entry-price-note').textContent = '결제한 시각부터 24시간 안에 다시 보는 풀이는 0 ZU예요.';
   }
   scheduleAccessExpiry();
   if (busy) return;
   submit.disabled = entryCheckPending || entryQuoteError || (directory.saved && !purchased);
   submit.querySelector('span').textContent = entryCheckPending ? '구매 내역 확인 중…'
-    : directory.saved && !purchased ? '내 풀이 다시 보기' : preview ? `${targetLabel(target)} 미리보기` : purchased ? `${targetLabel(target)} 다시 보기 · 0쭈` : `${priceLabel(quote?.status,target)}로 ${targetLabel(target)} 펼치기`;
+    : directory.saved && !purchased ? '내 풀이 다시 보기' : preview ? `${targetLabel(target)} 미리보기` : purchased ? `${targetLabel(target)} 다시 보기 · 0 ZU` : `${priceLabel(quote?.status,target)}로 ${targetLabel(target)} 펼치기`;
 }
 function updateProductOffer() {
   expireCurrentReading();
@@ -393,11 +393,11 @@ function updateProductOffer() {
     const choice = {topic,year:topic==='lifelong'?0:Number($('fortune-year').value)};
     value.textContent = status?.adminPreview ? '차감 없음' : owned(status,choice) ? '이용 가능' : priceLabel(status,choice);
   });
-  $('product-offer').textContent = `${targetLabel(target)} · ${status?.adminPreview?'관리자 미리보기, 차감 없음':purchased?'이용 시간 안, 다시 보기 0쭈':status?priceLabel(status,target):'구매 내역 확인 필요'}`;
+  $('product-offer').textContent = `${targetLabel(target)} · ${status?.adminPreview?'관리자 미리보기, 차감 없음':purchased?'이용 시간 안, 다시 보기 0 ZU':status?priceLabel(status,target):'구매 내역 확인 필요'}`;
   $('open-product').dataset.expectedCharge=String(status?.adminPreview?0:payable(status,target));
   $('open-product').disabled = reportBusy || !status || Boolean(current);
   if (!reportBusy) $('open-product').textContent = current ? '현재 보고 있는 풀이'
-    : status?.adminPreview ? `${targetLabel(target)} 미리보기` : purchased ? `${targetLabel(target)} 다시 보기 · 0쭈` : `${priceLabel(status,target)}로 ${targetLabel(target)} 펼치기`;
+    : status?.adminPreview ? `${targetLabel(target)} 미리보기` : purchased ? `${targetLabel(target)} 다시 보기 · 0 ZU` : `${priceLabel(status,target)}로 ${targetLabel(target)} 펼치기`;
   $('report-product-picker').disabled = reportBusy;
   $('fortune-year').disabled = reportBusy;
   scheduleAccessExpiry();
@@ -437,7 +437,7 @@ async function refreshEntryQuote() {
     entryQuote=null;
     if (error?.name!=='SajuInputError') {
       entryQuoteError=true;
-      $('entry-check-error-text').textContent='구매 내역을 확인하지 못했어요. 쭈는 차감되지 않았어요. 다시 확인해 주세요.';
+      $('entry-check-error-text').textContent='구매 내역을 확인하지 못했어요. ZU는 차감되지 않았어요. 다시 확인해 주세요.';
       $('entry-check-error').hidden=false;
     }
   } finally {
@@ -538,7 +538,7 @@ function commitDetailedReading(chart,{fortune,reading,content,copyText,target,ti
   $('current-reading-title').textContent=`${targetLabel(target)}${target.topic==='monthly'?' · 1~12월 전체':''}`;
   const end=accessEndLabel(access);
   $('current-reading-note').textContent=access.adminPreview?'관리자 미리보기 · 차감 없음'
-    : `${target.topic==='all'?'각 항목 결제 후 24시간 · 가장 빠른 만료: ':''}${end} · 다시 보기 0쭈`;
+    : `${target.topic==='all'?'각 항목 결제 후 24시간 · 가장 빠른 만료: ':''}${end} · 다시 보기 0 ZU`;
   $('reading-controls').hidden=false;
   $('other-reading-options').open=false;readerTools.close({restoreFocus:false});
   $('report-status').textContent='';
@@ -687,8 +687,8 @@ $('retry-report').addEventListener('click',()=>void refreshReportAccess());
 
 function updateBillingStatus() {
   $('login-link').hidden=billingSignedIn;
-  if (billing?.adminPreview) $('payment-status').textContent='관리자 미리보기 · 쭈 차감 없음';
-  else if (billingSignedIn) $('payment-status').textContent=Number.isFinite(billing.balance)?`보유 ${new Intl.NumberFormat('ko-KR').format(billing.balance)}쭈`:'보유 쭈를 확인하고 있어요.';
+  if (billing?.adminPreview) $('payment-status').textContent='관리자 미리보기 · ZU 차감 없음';
+  else if (billingSignedIn) $('payment-status').textContent=Number.isFinite(billing.balance)?`보유 ${new Intl.NumberFormat('ko-KR').format(billing.balance)} ZU`:'보유 ZU를 확인하고 있어요.';
   else $('payment-status').textContent='로그인 후 선택한 사주 풀이를 펼칠 수 있어요.';
   updateEntryOffer();
   if (currentReading) updateProductOffer();
@@ -727,7 +727,7 @@ async function readyBilling() {
   billingInitFailed=false;
   updateEntryOffer();
   const task=(async()=>{
-    const {SajuPayment}=await import('./payment.js?v=20261115-saju-reopen1');
+    const {SajuPayment}=await import('./payment.js?v=20261208-zu2');
     billing ||= new SajuPayment({
       onBalance:()=>updateBillingStatus(),
       onIdentityReady:()=>profilePicker.refresh(),
@@ -809,7 +809,7 @@ form.addEventListener('submit',async event=>{
     if(generation!==submitGeneration)return;
     if(!inspected&&billingSignedIn&&error?.name!=='SajuInputError'){
       entryQuoteError=true;
-      $('entry-check-error-text').textContent='구매 내역을 확인하지 못했어요. 쭈는 차감되지 않았어요. 다시 확인한 뒤 선택한 풀이를 열어 주세요.';
+      $('entry-check-error-text').textContent='구매 내역을 확인하지 못했어요. ZU는 차감되지 않았어요. 다시 확인한 뒤 선택한 풀이를 열어 주세요.';
       $('entry-check-error').hidden=false;
     }else{
       $('form-error').textContent=error?.name==='SajuInputError'||(error?.code&&/[가-힣]/.test(error.message||''))?error.message:'지금은 풀이를 펼치지 못했어요. 잠시 후 다시 눌러 주세요.';
@@ -830,7 +830,7 @@ form.addEventListener('submit',async event=>{
 });
 // Enable only after the submission listener can prevent native GET requests.
 updateEntryOffer();
-$('payment-status').textContent='로그인과 보유 쭈를 확인하고 있어요.';
+$('payment-status').textContent='로그인과 보유 ZU를 확인하고 있어요.';
 void readyBilling().catch(()=>{});
 $('edit-birth').addEventListener('click',()=>{
   reportGeneration++;

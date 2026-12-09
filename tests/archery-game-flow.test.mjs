@@ -536,7 +536,7 @@ test('the single launch clears every test-era record, purchased item, local curr
     assert.equal(app.api.state.stage.id, 1);assert.equal(app.api.progress.unlocked, 1);
     for (const key of [oldKey, pendingKey, otherKey, recoveryKey]) assert.equal(store.has(key), false);
     assert.equal(app.api.ammo.pending, null);assert.equal(app.api.ammo.snapshot.remaining, 0);
-    assert.equal(app.ammo.account.coins, 23, 'the shared 쭈 wallet is untouched');
+    assert.equal(app.ammo.account.coins, 23, 'the shared ZU wallet is untouched');
     assert.equal(store.get('another-game-progress'), 'unrelated-record');
     assert.equal(app.ammo.requests.some(request => ['buy', 'spend', 'receipt', 'round-complete'].includes(request.action)), false);
   }
@@ -1462,7 +1462,7 @@ test('basic coaching is on by default for every aiming mode and its menu prefere
     assert.equal(loaded.ammo.requests.filter(request => request.action === 'coach-buy').length, 0);
     modalAction(loaded, 'help');
     assert.match(loaded.getElement('modalContent').innerHTML, /무료로 쓰는 기본 기능/);
-    assert.doesNotMatch(loaded.getElement('modalContent').innerHTML, /24시간|10쭈|코치 이용 기간/);
+    assert.doesNotMatch(loaded.getElement('modalContent').innerHTML, /24시간|10 ZU|코치 이용 기간/);
   }
 });
 

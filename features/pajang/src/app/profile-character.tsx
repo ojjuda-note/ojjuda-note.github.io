@@ -212,13 +212,16 @@ export function ProfileCharacter({avatar,collection,showGender,onChange,disabled
     setGroup("전체");setQuery("");setPage(Math.floor((byId.get(avatar.id)?.slot??0)/pageSize));setPanel("character");
   }
   return <section aria-label="내 캐릭터" className="pj-avatar">
-    <ZoomableFigure id={previewId} form={avatar.form} label={characterName(previewId)} className="pj-stage-open"><div className="pj-avatar-stage" role="img" aria-label={characterName(previewId)+" "+formName(avatar.form)+" · 배경 "+backgrounds[avatar.bg]}>
-      {avatar.bg>0&&<span className="pj-avatar-backdrop" style={{backgroundImage:'url("'+backgroundUrl(avatar.bg)+'")'}}/>}
-      <Figure id={previewId} form={avatar.form}/>
-    </div></ZoomableFigure>
-    <div className="pj-avatar-actions">
-      <button ref={bgButton} type="button" disabled={disabled} aria-expanded={panel==="background"} aria-controls={id+"-bg"} onClick={()=>{setPending(null);setPanel(panel==="background"?null:"background");}}>배경 선택</button>
-      <button ref={charButton} type="button" disabled={disabled||!collection} aria-expanded={panel==="character"} aria-controls={id+"-character"} aria-describedby={collection?undefined:id+"-collection-note"} onClick={openCharacter}>캐릭터 선택</button>
+    {/* 미리보기는 왼쪽의 작은 카드로, 배경·캐릭터 선택은 그 오른쪽에 두 단으로 쌓는다. */}
+    <div className="pj-avatar-row">
+      <ZoomableFigure id={previewId} form={avatar.form} label={characterName(previewId)} className="pj-stage-open"><div className="pj-avatar-stage" role="img" aria-label={characterName(previewId)+" "+formName(avatar.form)+" · 배경 "+backgrounds[avatar.bg]}>
+        {avatar.bg>0&&<span className="pj-avatar-backdrop" style={{backgroundImage:'url("'+backgroundUrl(avatar.bg)+'")'}}/>}
+        <Figure id={previewId} form={avatar.form}/>
+      </div></ZoomableFigure>
+      <div className="pj-avatar-actions">
+        <button ref={bgButton} type="button" disabled={disabled} aria-expanded={panel==="background"} aria-controls={id+"-bg"} onClick={()=>{setPending(null);setPanel(panel==="background"?null:"background");}}>배경 선택</button>
+        <button ref={charButton} type="button" disabled={disabled||!collection} aria-expanded={panel==="character"} aria-controls={id+"-character"} aria-describedby={collection?undefined:id+"-collection-note"} onClick={openCharacter}>캐릭터 선택</button>
+      </div>
     </div>
     {!collection&&<small id={id+"-collection-note"}>가입 성별을 확인해야 캐릭터를 선택할 수 있어요.</small>}
     {panel==="background"&&<div id={id+"-bg"} className="pj-avatar-scenes" aria-label="배경 목록">
@@ -228,9 +231,9 @@ export function ProfileCharacter({avatar,collection,showGender,onChange,disabled
     {panel==="character"&&collection&&<div id={id+"-character"} className="pj-avatar-picker" aria-label="캐릭터 목록">
       {pending?<div ref={purchasePanel} tabIndex={-1} className="pj-avatar-purchase" role="group" aria-label="캐릭터 구매">
         <strong>{characterName(pending.avatar.id)}</strong>
-        <p>10쭈에 구매하면 두 가지 모습 모두 쓸 수 있어요.{coins!=null&&" · 보유 "+coins+"쭈"}</p>
+        <p>10 ZU에 구매하면 두 가지 모습 모두 쓸 수 있어요.{coins!=null&&" · 보유 "+coins+" ZU"}</p>
         {purchaseError&&<p className="error" role="alert">{purchaseError}</p>}
-        <div className="pj-avatar-actions"><button type="button" className="primary" disabled={disabled} onClick={confirm}>{disabled?"구매 중…":"10쭈로 구매"}</button>
+        <div className="pj-avatar-actions"><button type="button" className="primary" disabled={disabled} onClick={confirm}>{disabled?"구매 중…":"10 ZU로 구매"}</button>
           <button type="button" disabled={disabled} onClick={()=>setPending(null)}>취소</button></div>
       </div>:<><div className="pj-avatar-filters"><select aria-label="의상 분류" value={group} disabled={disabled} onChange={e=>{setGroup(e.target.value);setPage(0);}}>{groups.map(g=><option key={g} value={g}>{g==="전체"?"전체 ("+collections[collection].length+"종)":g}</option>)}</select>
       <input aria-label="캐릭터 검색" type="search" placeholder="이름·색상·의상·분위기" onKeyDown={e=>{if(e.key==="Enter")e.preventDefault();}} value={query} disabled={disabled} onChange={e=>{setQuery(e.target.value);setPage(0);}}/></div>
@@ -238,7 +241,7 @@ export function ProfileCharacter({avatar,collection,showGender,onChange,disabled
       <div className="pj-avatar-grid" data-collection={collection==="male"?"남자":"여자"}>{filtered.slice(page*pageSize,(page+1)*pageSize).map(c=><div className="pj-avatar-card" key={c.id}>
         <div className="pj-avatar-pair" data-equal-frames={c.collection==="male"||c.slot>=100?true:undefined}>{(["mini","full"] as const).map(form=><button type="button" key={form} disabled={disabled} aria-pressed={avatar.id===c.id&&avatar.form===form} aria-label={c.name+" "+formName(form)} aria-haspopup="dialog" onClick={()=>setView({...avatar,id:c.id,form})}><Figure id={c.id} form={form} high={highDensityScreen()}/><span>{formName(form)}</span></button>)}</div>
         <button type="button" className="pj-outfit-name" aria-label={c.name+" 미리보기"} aria-haspopup="dialog" disabled={disabled}
-          onClick={()=>setView({...avatar,id:c.id})}><strong>{c.name}</strong><small>{isFree(c.id)?"기본":owned.includes(c.id)?"보유":"10쭈"}</small></button></div>)}</div>
+          onClick={()=>setView({...avatar,id:c.id})}><strong>{c.name}</strong><small>{isFree(c.id)?"기본":owned.includes(c.id)?"보유":"10 ZU"}</small></button></div>)}</div>
       {!filtered.length&&<p>검색 결과가 없어요.</p>}
       </>}
     </div>}

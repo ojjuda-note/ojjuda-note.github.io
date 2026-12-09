@@ -131,7 +131,7 @@ export function ExchangeProfileEditor({profileId,focusTastes=false,onSaved}:{pro
       const {data,error}=await db.rpc("pajang_character_purchase",{p_person:profileId,p_character:avatar.id,p_request_id:request});
       if(!error&&data?.reason==="coins"&&Number.isSafeInteger(data.coins)){
         setProfile(current=>current?.person===profileId?{...current,characterCoins:data.coins}:current);
-        throw new Error("쭈가 부족해요. 보유 "+data.coins+"쭈");
+        throw new Error("ZU가 부족해요. 보유 "+data.coins+" ZU");
       }
       if(error||data?.ok!==true||data.person!==profileId||data.character!==avatar.id||
         typeof data.userId!=="string"||!Number.isSafeInteger(data.coins)||![0,10].includes(data.charged))
@@ -185,8 +185,7 @@ export function ExchangeProfileEditor({profileId,focusTastes=false,onSaved}:{pro
     } finally {saving.current=false;if(mounted.current)setBusy(false);}
   }
   const gender=profileGender(profile?.gender);
-  return <><h2>내 프로필 수정</h2>
-    {error&&!profileReady&&<p className="error" role="alert">{error} <button className="quiet" onClick={()=>setRetry(n=>n+1)}>다시 시도</button></p>}
+  return <>{error&&!profileReady&&<p className="error" role="alert">{error} <button className="quiet" onClick={()=>setRetry(n=>n+1)}>다시 시도</button></p>}
     {!profileReady&&!error&&<p className="sub" role="status">회원정보와 취향을 확인하고 있어요.</p>}
     {profileReady&&profile&&<form className="profileform exchange-editor unified-profile-editor" onSubmit={save} onInvalidCapture={event=>{
       event.preventDefault();

@@ -261,7 +261,7 @@ export function attachStationSwipe(root,{getTab,onNavigate,isBlocked=()=>false})
   return attachHorizontalSwipe(root,{
     order:stationSwipeOrder,getValue:getTab,onNavigate,isBlocked,scope:'main',
     getSurface:()=>root.querySelector('.station-content'),getLabel:value=>labels[value]??value,
-    controls:{ignoreSelector:'.today-pager,.today-pager-bar,.pager-tabs,[data-main-swipe="off"]',handleSelector:'.station-nav'},
+    controls:{ignoreSelector:'[data-swipe-ignore],[data-main-swipe="off"]',handleSelector:'.station-nav'},
     onPreview:value=>root.querySelectorAll('.station-nav a').forEach((link,index)=>{
       if(value===stationSwipeOrder[index])link.setAttribute('data-swipe-preview','true');
       else link.removeAttribute('data-swipe-preview');

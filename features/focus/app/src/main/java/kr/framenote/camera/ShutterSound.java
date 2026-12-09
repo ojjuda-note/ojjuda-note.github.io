@@ -17,7 +17,7 @@ import java.io.File;
 
 /** One acknowledged click for each still request. Used on the camera's main looper. */
 final class ShutterSound {
-    private static final float SOFT_GAIN = 1f / 6f;
+    private static final float SOFT_GAIN = 1f / 18f;
     static final AudioAttributes ATTRIBUTES = new AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)

@@ -173,7 +173,7 @@ test('initial view uses the Korean date, waits for an explicit birth input, and 
   assert.ok(p.$('source-links').querySelectorAll('a').length >= 2);
   assert.match(p.window.document.querySelector('.intro-note').textContent, /재미용/);
   assert.match(p.window.document.querySelector('.privacy-note').textContent, /브라우저의 회원별 목록에 저장/);
-  assert.match(p.$('calculate-button').textContent, /5쭈/);
+  assert.match(p.$('calculate-button').textContent, /5 ZU/);
   assert.match(p.$('purchase-offer').textContent, /24시간/);
   assert.equal(p.state.analytics.length,1,'the direct page configures analytics with its shared authentication client');
 });
@@ -212,13 +212,13 @@ test('completed birthday input saves once, but list selection and a saved date a
   assert.equal(p.$('birth-date').value,'1984-07-23');
   assert.equal(p.$('results').hidden,true);
   assert.equal(p.buys().length,0);
-  assert.match(p.$('calculate-button').textContent,/5쭈/,'saved input is not a receipt');
+  assert.match(p.$('calculate-button').textContent,/5 ZU/,'saved input is not a receipt');
   await p.submit();
   assert.equal(p.buys().length,1);
   const expires=p.state.entitlements.get(fingerprint('1984-07-23')).expires_at;
   p.click('clear-button');
   p.$('saved-birthdays').querySelector('.saved-birthday-use').click();
-  await until(()=>p.$('calculate-button').textContent.includes('0쭈'));
+  await until(()=>p.$('calculate-button').textContent.includes('0 ZU'));
   assert.equal(p.buys().length,1);
   await p.submit();
   assert.equal(p.buys().length,1);
@@ -266,7 +266,7 @@ test('browser storage failure cannot block payment or create a false saved-list 
   assert.equal(p.window.localStorage.length,0);
 });
 
-test('only explicit opening spends 5쭈, while all dates and same-birthday reopening stay within one entitlement', async t => {
+test('only explicit opening spends 5 ZU, while all dates and same-birthday reopening stay within one entitlement', async t => {
   const p=await page(t);
   p.input('birth-date','1984-07-23');
   await until(()=>p.state.rpcCalls.some(call=>call.args.p_birth_key));
@@ -294,21 +294,21 @@ test('only explicit opening spends 5쭈, while all dates and same-birthday reope
   assert.equal(JSON.stringify(p.state.rpcCalls).includes('1984-07-23'),false,'raw birth dates never reach billing');
 });
 
-test('a displayed 0쭈 offer expiring before the click never silently becomes a 5쭈 purchase', async t => {
+test('a displayed 0 ZU offer expiring before the click never silently becomes a 5 ZU purchase', async t => {
   const p=await page(t);
   p.seed('1984-07-23',{paid_at:new Date(p.state.now-dayMs+1000).toISOString(),expires_at:new Date(p.state.now+1000).toISOString()});
   p.input('birth-date','1984-07-23');
-  await until(()=>p.$('calculate-button').textContent.includes('0쭈'));
+  await until(()=>p.$('calculate-button').textContent.includes('0 ZU'));
   assert.equal(p.$('results').hidden,true,'the entitlement is only quoted, not opened');
   p.advance(2000); // A throttled background-tab timer has not refreshed the visible offer.
-  assert.match(p.$('calculate-button').textContent,/0쭈/);
+  assert.match(p.$('calculate-button').textContent,/0 ZU/);
   await p.submit();
   assert.equal(p.buys().length,0,'the server expiry check must stop before any charge request');
   assert.equal(p.$('results').hidden,true);
-  assert.match(p.$('calculate-button').textContent,/5쭈/);
+  assert.match(p.$('calculate-button').textContent,/5 ZU/);
   assert.match(p.$('form-error').textContent,/다시 눌러/);
   await p.submit();
-  assert.equal(p.buys().length,1,'a second explicit click accepts the newly shown 5쭈');
+  assert.equal(p.buys().length,1,'a second explicit click accepts the newly shown 5 ZU');
   assert.equal(p.buys()[0].args.p_expected_charge,5);
 });
 
@@ -319,7 +319,7 @@ test('expiry locks an open reading and every navigation stays free until an expl
   p.advance(dayMs+1000);
   p.click('next-day');
   assert.equal(p.$('results').hidden,true);
-  assert.match(p.$('calculate-button').textContent,/5쭈/);
+  assert.match(p.$('calculate-button').textContent,/5 ZU/);
   p.click('result-today'); p.input('target-date','2026-11-15');
   assert.equal(p.buys().length,1);
   await p.submit();
@@ -351,7 +351,7 @@ test('pending payment freezes sample, date, chart and form controls and keeps th
   release(); await p.waitIdle();
   assert.equal(p.$('results').hidden,false);
   assert.equal(p.$('sample-badge').hidden,true);
-  assert.match(p.$('payment-status').textContent,/5쭈를 사용/);
+  assert.match(p.$('payment-status').textContent,/5 ZU를 사용/);
   assert.equal(p.state.balance,95);
 });
 

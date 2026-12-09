@@ -29,7 +29,7 @@ try{
   assert.equal(a.purchase.effect,'gun');assert.equal(a,b);assert.equal(balance,14);
   const vents=requests.filter(r=>r.action==='vent');assert.equal(vents.length,2);assert.equal(vents[0].request_id,vents[1].request_id);
   await wallet.vent(round.id,'hammer');assert.equal(balance,13);
-  balance=0;await assert.rejects(wallet.vent(round.id,'bomb'),/화풀이는 1쭈/);
+  balance=0;await assert.rejects(wallet.vent(round.id,'bomb'),/화풀이는 1 ZU/);
   balance=1;await wallet.vent(round.id,'bomb');assert.equal(balance,0,'known decline does not reuse an old receipt');
   for(const version of [10,11,12,13,14]){round={id:crypto.randomUUID(),rules_version:version,cpu_level:version>=11?1:null};await wallet.status();await wallet.settle(round.id,[]);assert.equal(requests.at(-1).rules_version,version,'settlement uses the server-pinned version');}
   console.log('PASS: wallet keeps uncertain purchase IDs and effects, coalesces double clicks, charges once, and reports per-action prices');

@@ -19,8 +19,6 @@ import argparse
 import zipfile
 import numpy as np
 from PIL import Image
-import onnxruntime as ort
-from ai_edge_litert.interpreter import Interpreter
 from fit_composition_examples import COLUMNS, ROWS, SOLO_COLUMNS, SOLO_ROWS
 
 
@@ -100,6 +98,12 @@ def target(values):
 
 
 def fit(couples, portraits, apk, reference_photos):
+    if not reference_photos:
+        raise ValueError("Include documented Korean portrait references with --reference-photo")
+
+    import onnxruntime as ort
+    from ai_edge_litert.interpreter import Interpreter
+
     with zipfile.ZipFile(apk) as z:
         opt = ort.SessionOptions()
         opt.intra_op_num_threads = 1
@@ -133,7 +137,7 @@ def fit(couples, portraits, apk, reference_photos):
         reference_faces += count
     # Equal weight for the two source collections, and one vote per photograph
     # within each, so repeated guide panels do not dominate the reference portraits.
-    combined = (guide + target(np.array(reference))) / 2 if reference else guide
+    combined = (guide + target(np.array(reference))) / 2
     print(f"Documented references: {len(reference)} photographs, {reference_faces} measured faces")
     print(f"Eye contrast {combined[0]:.4f}")
     print(f"Lip contrast {combined[1]:.4f}")
@@ -145,6 +149,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for argument in ["couples", "portraits", "apk"]:
         parser.add_argument(argument)
-    parser.add_argument("--reference-photo", nargs="+", default=[], help="Documented Korean portrait reference crops")
+    parser.add_argument("--reference-photo", nargs="+", required=True, help="Portrait crops with sources identifying the Korean subjects")
     options = parser.parse_args()
     fit(options.couples, options.portraits, options.apk, options.reference_photo)

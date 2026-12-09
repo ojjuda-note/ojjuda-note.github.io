@@ -59,7 +59,7 @@
   function save(){
     if(adminPreview())previewSession=true;
     if(!previewSession)try{progressStorage().setItem(storageKey,JSON.stringify({version:2,...state,collectionLast:lastStage}));storageWorks=true;}catch{storageWorks=false;}
-    $('storage-note').textContent=previewSession?'관리자 체험 중에는 실제 완료 기록이 바뀌지 않아요.':storageWorks?'한 그림을 완료하면 다음 그림이 열려요. 완료한 그림은 다시 고를 수 있어요.':'완료하면 다음 그림이 열려요. 진행을 기억하고 쭈를 쓰려면 브라우저 저장을 허용해 주세요.';
+    $('storage-note').textContent=previewSession?'관리자 체험 중에는 실제 완료 기록이 바뀌지 않아요.':storageWorks?'한 그림을 완료하면 다음 그림이 열려요. 완료한 그림은 다시 고를 수 있어요.':'완료하면 다음 그림이 열려요. 진행을 기억하고 ZU를 쓰려면 브라우저 저장을 허용해 주세요.';
     return storageWorks;
   }
   function speak(message,good=false){
@@ -124,7 +124,7 @@
     $('board-shell').classList.toggle('covered',!playing&&!won&&!lost&&!answerReview);$('board-curtain').hidden=playing||won||lost||!!answerReview||failure.open;
     $('board-shell').classList.toggle('round-ended',lost&&!answerReview);
     $('board-shell').classList.toggle('reviewing',!!answerReview);$('board-curtain').dataset.entry=!playing&&!won&&!lost&&!pending&&!answerReview?'menu':'round';
-    $('gate-eyebrow').textContent=pending?'쭈 사용 확인':lost?'이번 도전 종료':'오쭈다 오락실';
+    $('gate-eyebrow').textContent=pending?'ZU 사용 확인':lost?'이번 도전 종료':'오쭈다 오락실';
     $('gate-title').textContent=pending?(paymentBusy?'잠깐만 기다려 주세요':'구매 결과를 확인해 주세요'):lost?(r.hearts===0?'하트를 모두 썼어요':'시간이 다 됐어요'):puzzle().motionScene?'움직이는 틀린그림찾기':'틀린그림찾기';
     $('gate-copy').textContent=pending?'확인하는 동안 시간은 멈춰요. 같은 구매는 한 번만 차감돼요.':lost?'이전 그림이나 지금 그림에서 다시 도전하세요. 이번 그림을 완료하면 다음 그림으로 갈 수 있어요.':puzzle().motionScene?'그림 차이 5곳과 움직임 차이 5곳을 찾으세요. 똑같이 움직이는 곳도 10곳 있어요.':`두 그림에서 다른 곳 ${targetCount()}개를 찾아보세요. 난이도순으로 진행하며, 다시 열면 마지막 그림에서 새 판을 시작해요.`;
     $('retry-level-choice').hidden=(!lost&&!pending)||!!answerReview;
@@ -136,19 +136,19 @@
     $('start').disabled=!imagesReady||paymentBusy||!!answerReview;
     const showPreviousHint=r.hintIndex!==null&&!found().includes(r.hintIndex)&&$('hint-panel').hidden;
     const unpaidHint=puzzle().spots.some((_,i)=>!found().includes(i)&&!r.paid.includes(i));
-    const hintLabel=showPreviousHint||!unpaidHint?'힌트 다시 보기':r.paid.length?'다음 힌트 · 1쭈':'힌트 · 1쭈';
+    const hintLabel=showPreviousHint||!unpaidHint?'힌트 다시 보기':r.paid.length?'다음 힌트 · 1 ZU':'힌트 · 1 ZU';
     for(const id of ['hint','zoom-hint']){
       const label=pending?(paymentBusy?'확인 중…':'구매 다시 확인'):hintLabel;
       $(id).disabled=(!playing&&!pending)||paymentBusy||!!answerReview;
       // Keep the narrow zoom control within two lines; aria-label retains the full purchase action.
-      $(id).textContent=pending?(id==='zoom-hint'&&!paymentBusy?'다시 확인':label):showPreviousHint||!unpaidHint?'힌트 보기':'힌트 · 1쭈';
+      $(id).textContent=pending?(id==='zoom-hint'&&!paymentBusy?'다시 확인':label):showPreviousHint||!unpaidHint?'힌트 보기':'힌트 · 1 ZU';
       $(id).setAttribute('aria-label',label);$(id).classList.toggle('ju-paid-action',!pending&&!showPreviousHint&&unpaidHint);
     }
     const extendable=!r.timeBought&&(playing||(lost&&r.hearts>0))&&!paymentBusy&&!answerReview;
     for(const id of ['extend','zoom-extend'])$(id).disabled=!extendable;
     $('retry-extend').hidden=!(r.pending?.kind==='time'||!r.timeBought&&r.hearts>0&&lost);
     $('retry-extend').disabled=paymentBusy;
-    $('retry-extend').textContent=pending?(paymentBusy?'확인 중…':'구매 다시 확인'):'30초 연장 · 1쭈';
+    $('retry-extend').textContent=pending?(paymentBusy?'확인 중…':'구매 다시 확인'):'30초 연장 · 1 ZU';
     $('zoom').disabled=(!playing&&!won&&!answerReview)||paymentBusy||!imagesReady;
     const order=collectionOrder(),previousIndex=order[position()-1],nextIndex=order[position()+1];
     const switcher=$('motion-entry');
@@ -187,7 +187,7 @@
     $('found-details').hidden=ids.length===0;$('found-summary').textContent=`${ids.length} / ${total}`;
     $('answers').replaceChildren(...ids.map((i,order)=>{const li=document.createElement('li');li.value=order+1;li.textContent=puzzle().spots[i].text;return li;}));
     $('continue').textContent=position()===order.length-1?'아직 안 푼 문제':'다음 문제';$('continue').hidden=solved===order.length;
-    $('zoom-status').textContent=answerReview?'정답 확인 중 · 시간 정지 · 쭈 차감 없음':`${ids.length} / ${total} 찾았어요`;
+    $('zoom-status').textContent=answerReview?'정답 확인 중 · 시간 정지 · ZU 차감 없음':`${ids.length} / ${total} 찾았어요`;
     refreshControls();save();
   }
   function hideHint(clear=false){
@@ -283,7 +283,7 @@
     if(reason==='won'&&found().length===targetCount()&&!state.completed.includes(puzzle().id))state.completed.push(puzzle().id);
     if(reason==='time')r.remainingMs=0;
     if(zoomDialog.open)zoomDialog.close();hideHint();refresh();
-    speak(reason==='won'?`${targetCount()}곳을 모두 찾았어요!`:reason==='time'?'시간이 다 됐어요. 1쭈로 30초를 연장할 수 있어요.':'하트를 모두 썼어요. 다시 도전해 보세요.',reason==='won');
+    speak(reason==='won'?`${targetCount()}곳을 모두 찾았어요!`:reason==='time'?'시간이 다 됐어요. 1 ZU로 30초를 연장할 수 있어요.':'하트를 모두 썼어요. 다시 도전해 보세요.',reason==='won');
     if(!previewSession&&window.parent!==window)window.parent.postMessage({type:'ojjuda:spot-finished'},window.location.origin);
     if(!previewSession&&reason==='won'&&found().length===targetCount()&&(r.rankOwner||window.parent!==window)){
       const stage=puzzle().id,owner=r.rankOwner,completedAt=new Date(Date.now()).toISOString();
@@ -439,7 +439,7 @@
   }
   function openAuth(){if(zoomDialog.open)zoomDialog.close();$('auth-error').textContent='';authDialog.showModal();}
   async function purchase(kind,spot=-1){
-    if(adminPreview()||window.OjjudaAdminPreview?.isEnabled?.()===true){speak('관리자 체험에서는 쭈를 쓰지 않아요. 정답을 무료로 볼 수 있어요.');if(!answerReview)toggleAnswers();return;}
+    if(adminPreview()||window.OjjudaAdminPreview?.isEnabled?.()===true){speak('관리자 체험에서는 ZU를 쓰지 않아요. 정답을 무료로 볼 수 있어요.');if(!answerReview)toggleAnswers();return;}
     if(paymentBusy||answerReview)return;tick();
     const r=round(),p=puzzle(),w=wallet.getState();
     if(!w.userId){openAuth();return;}
@@ -449,16 +449,16 @@
       if(kind==='time'&&(!['playing','lost'].includes(r.status)||r.hearts===0))return;
       const price=1;
       if((kind==='hint'&&r.paid.length>=2)||(kind==='time'&&r.timeBought)){speak('이번 판의 도움 횟수를 모두 사용했어요.');return;}
-      if(!confirm(kind==='hint'?'1쭈로 힌트를 볼까요? (판당 2회)':'1쭈로 30초를 추가할까요? (판당 1회)'))return;
+      if(!confirm(kind==='hint'?'1 ZU로 힌트를 볼까요? (판당 2회)':'1 ZU로 30초를 추가할까요? (판당 1회)'))return;
       if(w.coins===null){speak('잔액을 먼저 확인해 주세요.');wallet.refresh().catch(()=>{});return;}
-      if(w.coins<price){speak(`${price}쭈가 필요해요. 현재 ${w.coins}쭈예요.`);return;}
-      if(!globalThis.crypto?.randomUUID){speak('쭈를 사용하려면 온라인 게임 링크에서 열어 주세요.');return;}
+      if(w.coins<price){speak(`${price} ZU가 필요해요. 현재 ${w.coins} ZU예요.`);return;}
+      if(!globalThis.crypto?.randomUUID){speak('ZU를 사용하려면 온라인 게임 링크에서 열어 주세요.');return;}
       r.remainingMs=core.timeLeft(r);r.pending={kind,spot,requestId:crypto.randomUUID(),userId:w.userId};r.deadline=null;r.status='payment';
-      if(!save()){r.pending=null;r.status=r.remainingMs>0?'playing':'lost';r.deadline=r.status==='playing'?Date.now()+r.remainingMs:null;refreshControls();speak('쭈를 쓰려면 브라우저 저장을 허용해 주세요.');return;}
+      if(!save()){r.pending=null;r.status=r.remainingMs>0?'playing':'lost';r.deadline=r.status==='playing'?Date.now()+r.remainingMs:null;refreshControls();speak('ZU를 쓰려면 브라우저 저장을 허용해 주세요.');return;}
     }
     // Keep the active zoom dialog, scale and scroll position while verifying payment.
     const request=r.pending;paymentBusy=true;refreshControls();
-    speak('쭈 사용을 확인하고 있어요. 확인하는 동안 시간은 멈춰요.');
+    speak('ZU 사용을 확인하고 있어요. 확인하는 동안 시간은 멈춰요.');
     try{
       const result=await wallet.buy(request,p.id);
       if(result.ok){
@@ -472,13 +472,13 @@
           show(core.nextUnclearedIndex(state,puzzles));speak('구매 확인을 마쳤어요. 이 그림의 도움은 단계가 열리면 사용할 수 있어요.');return;
         }
         paymentBusy=false;refresh();
-        if(request.kind==='hint'){showHint();speak(`1쭈를 사용했어요. 힌트: ${p.spots[request.spot].text} · 찾을 때까지 점선 원이 표시돼요.`);}
-        else speak(`${result.price}쭈를 사용하고 ${(result.extend_ms||60000)/1000}초를 더 받았어요!`,true);
+        if(request.kind==='hint'){showHint();speak(`1 ZU를 사용했어요. 힌트: ${p.spots[request.spot].text} · 찾을 때까지 점선 원이 표시돼요.`);}
+        else speak(`${result.price} ZU를 사용하고 ${(result.extend_ms||60000)/1000}초를 더 받았어요!`,true);
       }else{
         r.pending=null;r.status=r.remainingMs>0?'playing':'lost';r.deadline=r.status==='playing'?Date.now()+r.remainingMs:null;
         if(!canPlay(state.current)){r.status='ready';r.deadline=null;paymentBusy=false;save();show(core.nextUnclearedIndex(state,puzzles));speak('구매되지 않았어요. 앞선 그림부터 완료해 주세요.');return;}
         paymentBusy=false;refresh();
-        speak(result.reason==='coins'?'쭈가 부족해요. 차감되지 않았어요.':result.reason==='banned'?'이 계정은 지금 쭈를 사용할 수 없어요.':'구매하지 못했어요. 잔액과 계정을 확인해 주세요.');
+        speak(result.reason==='coins'?'ZU가 부족해요. 차감되지 않았어요.':result.reason==='banned'?'이 계정은 지금 ZU를 사용할 수 없어요.':'구매하지 못했어요. 잔액과 계정을 확인해 주세요.');
       }
     }catch(error){paymentBusy=false;refresh();speak(error.message||'구매 확인을 다시 눌러주세요. 같은 구매는 한 번만 차감돼요.');}
   }
@@ -614,7 +614,7 @@
   }
   function notifyZoom(open){if(window.self!==window.top)window.parent.postMessage({type:'ojjuda:spot-zoom',open},window.location.origin);}
   function goHome(event){
-    if(paymentBusy){event.preventDefault();speak('쭈 사용 확인이 끝나면 홈으로 이동할 수 있어요.');return;}
+    if(paymentBusy){event.preventDefault();speak('ZU 사용 확인이 끝나면 홈으로 이동할 수 있어요.');return;}
     if(window.self!==window.top){event.preventDefault();window.parent.postMessage({type:'ojjuda:spot-home'},window.location.origin);}
   }
   for(const id of ['game-home','zoom-home','celebration-exit','retry-exit'])$(id).onclick=goHome;
@@ -693,16 +693,16 @@
     }
     if(w.canViewAnswers!==true&&answerReview)closeAnswers();
     if(w.canViewAnswers===true){previewSession=true;if(imagesReady&&!answerReview)toggleAnswers();}
-    $('wallet-balance').textContent=w.userId?(w.coins===null?'잔액 확인 중':`${w.coins.toLocaleString()}쭈`):'로그인 필요';
+    $('wallet-balance').textContent=w.userId?(w.coins===null?'잔액 확인 중':`${w.coins.toLocaleString()} ZU`):'로그인 필요';
     $('wallet-login').hidden=!!w.userId;$('wallet-refresh').hidden=!w.userId;$('wallet-logout').hidden=!w.userId;
-    $('wallet-note').textContent=w.error||`힌트 1개 1쭈 · 30초 연장 1쭈${w.userId?'':' · 로그인 후 이용할 수 있어요.'}`;
+    $('wallet-note').textContent=w.error||`힌트 1개 1 ZU · 30초 연장 1 ZU${w.userId?'':' · 로그인 후 이용할 수 있어요.'}`;
     $('wallet-note').classList.toggle('error-note',!!w.error);refresh();
   });
   show(state.current);setInterval(tick,200);window.addEventListener('pageshow',event=>{if(event.persisted){location.reload();return;}tick();});document.addEventListener('visibilitychange',()=>{tick();startNextWhenReady();});
   if(document.modelContext?.registerTool){
     const lifecycle=new AbortController(),tools=[
       {name:'read_game_progress',title:'게임 진행 보기',description:'현재 장면, 하트와 남은 시간을 확인합니다.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true,untrustedContentHint:false},execute:()=>({stage:puzzle().id,position:position()+1,title:puzzle().title,found:found().length,target:targetCount(),hearts:round().hearts,seconds:Math.ceil(core.timeLeft(round())/1000),status:round().status,totalStages:puzzles.length})},
-      {name:'open_game_stage',title:'게임 장면 선택',description:`1~${puzzles.length}번 중 열린 장면이나 완료한 장면을 엽니다. 쭈를 사용하지 않습니다.`,inputSchema:{type:'object',properties:{stage:{type:'integer',minimum:1,maximum:puzzles.length}},required:['stage'],additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:false},execute:input=>{if(!input||!Number.isInteger(input.stage)||input.stage<1||input.stage>puzzles.length)throw new Error(`1~${puzzles.length} 사이 문제 번호가 필요해요.`);if(paymentBusy||round().pending)throw new Error('구매 결과를 먼저 확인해 주세요.');if(!show(input.stage-1))throw new Error('앞선 그림을 완료하면 이 그림이 열려요.');return {stage:puzzle().id,title:puzzle().title,found:found().length};}}
+      {name:'open_game_stage',title:'게임 장면 선택',description:`1~${puzzles.length}번 중 열린 장면이나 완료한 장면을 엽니다. ZU를 사용하지 않습니다.`,inputSchema:{type:'object',properties:{stage:{type:'integer',minimum:1,maximum:puzzles.length}},required:['stage'],additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:false},execute:input=>{if(!input||!Number.isInteger(input.stage)||input.stage<1||input.stage>puzzles.length)throw new Error(`1~${puzzles.length} 사이 문제 번호가 필요해요.`);if(paymentBusy||round().pending)throw new Error('구매 결과를 먼저 확인해 주세요.');if(!show(input.stage-1))throw new Error('앞선 그림을 완료하면 이 그림이 열려요.');return {stage:puzzle().id,title:puzzle().title,found:found().length};}}
     ];
     for(const tool of tools){try{Promise.resolve(document.modelContext.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{});}catch{}}window.addEventListener('pagehide',()=>lifecycle.abort(),{once:true});
   }

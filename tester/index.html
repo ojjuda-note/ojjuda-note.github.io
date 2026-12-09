@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f2fc">
+<link rel="canonical" href="https://ojjuda.kr/tester/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>오쭈다 앱 테스터 참여</title>
+<meta name="description" content="오쭈다 안드로이드 앱 14일 비공개 테스트에 참여하는 방법과 앱 설치 링크를 안내합니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="오쭈다 앱 14일 테스터 참여">
+<meta property="og:description" content="이메일만 남기면 5분 뒤부터 앱을 설치해 테스트에 참여할 수 있어요.">
+<meta property="og:url" content="https://ojjuda.kr/tester/">
+<link rel="stylesheet" href="/features/tester/tester.css?v=20261209-tester2">
+<script src="/features/tester/tester.js?v=20261209-tester2" defer></script>
+<script src="/features/home/app-visit.js?v=20261204-app-visits1" defer></script>
+</head>
+<body>
+<main class="page">
+
+  <header class="hero">
+    <span class="hero-badge">안드로이드 앱 테스터 모집</span>
+    <h1>오쭈다 앱 <strong>14일 테스터</strong>로 참여해 주세요</h1>
+    <p class="hero-lead">오쭈다는 지금 플레이스토어 정식 출시를 준비하고 있어요. 아래에 <b>플레이스토어에 로그인된 Gmail</b>을 남겨 주시면 테스터 권한을 열어 드려요.</p>
+    <ul class="hero-steps">
+      <li><span class="step-num">1</span><span><b>이메일 등록</b>스토어에 로그인된 Gmail을 남겨 주세요.</span></li>
+      <li><span class="step-num">2</span><span><b>약 5분 기다리기</b>등록한 이메일이 Play Console 테스터 목록에 반영돼요.</span></li>
+      <li><span class="step-num">3</span><span><b>앱 설치하고 14일 사용</b>아래 설치 링크에서 ‘테스터 되기’를 눌러 설치해 주세요.</span></li>
+    </ul>
+    <p class="hero-note">앱 설치 후 <b>14일 유지 완료 시 스타벅스 아메리카노 기프티콘</b>을 보내드려요.</p>
+  </header>
+
+  <section class="card register" id="register" aria-labelledby="registerTitle">
+    <h2 id="registerTitle">테스터 이메일 등록</h2>
+    <form id="testerForm" novalidate>
+      <label class="field-label" for="email">Google Play 계정 이메일</label>
+      <input type="email" id="email" name="email" inputmode="email" autocomplete="email" placeholder="example@gmail.com" required>
+      <p class="field-hint">플레이스토어 앱에 로그인된 Google 계정 이메일이어야 해요. 등록한 이메일은 테스터 권한을 여는 데에만 사용합니다.</p>
+      <p class="field-error" id="formError" role="alert"></p>
+      <button type="submit" class="primary-btn" id="submitBtn">테스터 등록하기</button>
+    </form>
+  </section>
+
+  <section class="done" id="done" aria-labelledby="doneTitle" hidden>
+    <div class="done-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+    <h2 id="doneTitle">이메일 등록이 완료되었어요!</h2>
+    <p class="done-lead">Play Console 반영까지 <b>약 5분</b> 걸려요.<br>5분 뒤 아래 링크로 다시 접속해서 앱을 설치해 주세요.</p>
+    <p class="done-meta" id="doneMeta"></p>
+    <a class="done-jump" href="#install">설치 링크로 바로 가기 ↓</a>
+    <button type="button" class="done-reset" id="resetBtn">다른 이메일로 다시 등록</button>
+  </section>
+
+  <section class="install" id="install" aria-labelledby="installTitle">
+    <div class="install-head">
+      <h2 id="installTitle">앱 설치 링크</h2>
+      <p id="installNote">이미 등록을 마쳤다면 여기서 바로 설치할 수 있어요. 링크를 누르고 <b>테스터 되기</b>를 선택한 뒤 설치해 주세요.</p>
+    </div>
+    <ul class="app-list">
+      <li class="app-card" data-app="park">
+        <img class="app-art" src="/features/home/park-community-3d-20261119.webp" alt="" width="96" height="96" loading="lazy" decoding="async">
+        <div class="app-copy">
+          <strong>공원</strong>
+          <small>익명으로 일상과 고민을 나누는 곳</small>
+        </div>
+        <a class="app-btn" href="https://play.google.com/apps/testing/kr.ojjuda.park" target="_blank" rel="noopener">테스트 참여</a>
+      </li>
+      <li class="app-card" data-app="pajang">
+        <img class="app-art" src="/features/home/pajang-signal-3d-20261119.webp" alt="" width="96" height="96" loading="lazy" decoding="async">
+        <div class="app-copy">
+          <strong>파장</strong>
+          <small>가짜 사람 없는 무료 소개팅</small>
+        </div>
+        <a class="app-btn" href="https://play.google.com/apps/testing/kr.ojjuda.pajang" target="_blank" rel="noopener">테스트 참여</a>
+      </li>
+      <li class="app-card" data-app="focus">
+        <img class="app-art" src="/features/lifetime/focus.webp" alt="" width="96" height="96" loading="lazy" decoding="async">
+        <div class="app-copy">
+          <strong>포커스</strong>
+          <small>구도가 맞으면 자동으로 찍히는 카메라</small>
+        </div>
+        <a class="app-btn" href="https://play.google.com/apps/testing/kr.framenote.camera.studio" target="_blank" rel="noopener">테스트 참여</a>
+      </li>
+      <li class="app-card" data-app="star">
+        <img class="app-art" src="/star/icon-192.png" alt="" width="96" height="96" loading="lazy" decoding="async">
+        <div class="app-copy">
+          <strong>별보기</strong>
+          <small>오늘 밤하늘의 별과 행성</small>
+        </div>
+        <a class="app-btn" href="https://play.google.com/apps/testing/kr.ojjuda.star" target="_blank" rel="noopener">테스트 참여</a>
+      </li>
+      <li class="app-card" data-app="lifetime">
+        <img class="app-art" src="/lifetime/icon-192.png" alt="" width="96" height="96" loading="lazy" decoding="async">
+        <div class="app-copy">
+          <strong>수명시계</strong>
+          <small>내 인생을 하루로 보는 시계</small>
+        </div>
+        <a class="app-btn" href="https://play.google.com/apps/testing/kr.ojjuda.lifetime" target="_blank" rel="noopener">테스트 참여</a>
+      </li>
+      <li class="app-card is-waiting" data-app="agit">
+        <img class="app-art" src="/features/home/theme-illustrations/classic.webp" alt="" width="96" height="96" loading="lazy" decoding="async">
+        <div class="app-copy">
+          <strong>아지트</strong>
+          <small>모임의 파티룸</small>
+        </div>
+        <span class="app-state">한국 재심사 대기 중</span>
+      </li>
+    </ul>
+    <p class="install-note">아지트는 한국 플레이스토어 재심사를 기다리고 있어요. 심사가 끝나면 이 페이지에 참여 링크를 올려 드릴게요.</p>
+  </section>
+
+  <section class="help" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">이런 경우엔</h2>
+    <dl>
+      <dt>5분이 지나도 ‘테스터 되기’가 안 보여요</dt>
+      <dd>등록한 이메일과 플레이스토어에 로그인된 계정이 같아야 해요. 같은 계정인지 확인한 뒤 잠시 후 다시 열어 주세요.</dd>
+      <dt>다른 앱도 해 보고 싶어요</dt>
+      <dd>이메일을 한 번만 등록하면 아래 5개 앱 모두 테스트에 참여할 수 있어요.</dd>
+      <dt>설치한 앱을 지우고 싶어요</dt>
+      <dd>14일 동안은 삭제하지 말고 그대로 두어 주세요. 테스트 기간이 끝나면 일반 앱처럼 지울 수 있어요.</dd>
+    </dl>
+  </section>
+
+  <footer class="page-foot">
+    <p>문의는 <a href="https://ojjuda.kr/park/">공원</a>이나 앱 안의 문의·의견으로 남겨 주세요.</p>
+    <p><a href="https://ojjuda.kr/privacy.html">개인정보처리방침</a></p>
+  </footer>
+</main>
+</body>
+</html>

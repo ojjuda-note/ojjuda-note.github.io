@@ -145,7 +145,7 @@ public class StockCameraTest {
         installCamera(stockPackage,true,false);
         shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.CAMERA);
         try(ActivityController<MainActivity> life=photoScreen()){
-            MainActivity host=life.get();host.chooseLook(CameraFilter.SEPIA.key);
+            MainActivity host=life.get();host.chooseLook(CameraFilter.MONO.key);
             SurfaceTexture preview=new SurfaceTexture(0);
             LensLifecycle camera=new LensLifecycle(host);host.lens=camera;
             host.view.setSurfaceTexture(preview);assertTrue(host.view.isAvailable());
@@ -159,7 +159,7 @@ public class StockCameraTest {
             CameraWindowFixture.showWindow(life);
             life.windowFocusChanged(true);
             assertSame(host,life.get());assertTrue(host.resumed);assertTrue(camera.opened>0);assertTrue(button.isEnabled());
-            assertEquals(CameraFilter.SEPIA.key,host.style);assertTrue(camera.front);assertTrue(camera.manualZoom);
+            assertEquals(CameraFilter.MONO.key,host.style);assertTrue(camera.front);assertTrue(camera.manualZoom);
             assertEquals(1.75f,camera.manualRatio,0);
             assertNull(shadowOf(host).getNextStartedActivity());
             button.performClick();assertOrdinaryCamera(shadowOf(host).getNextStartedActivity(),stockPackage,STILL);

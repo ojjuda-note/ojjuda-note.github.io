@@ -24,7 +24,7 @@ async function fixture({stored=null,member=owner,buy}={}){
  const receipt=item=>{if(!receipts.has(item.id)){const price=item.kind==='hint'?3:10;balance-=price;receipts.set(item.id,{ok:true,kind:item.kind,run_id:item.runId,stage:item.stage,price});}return {...receipts.get(item.id),coins:balance};};
  let f=await fixture({buy:item=>new Promise(r=>{resolve=()=>r(receipt(item));})});
  try{
-  assert.equal(f.$('hint').getAttribute('aria-label'),'힌트 3쭈');assert.equal(f.$('shuffle').getAttribute('aria-label'),'섞기 10쭈');
+  assert.equal(f.$('hint').getAttribute('aria-label'),'힌트 3 ZU');assert.equal(f.$('shuffle').getAttribute('aria-label'),'섞기 10 ZU');
   const requestedAt=Date.now();let now=requestedAt;f.w.Date.now=()=>now;
   f.$('hint').click();f.$('hint').click();f.$('shuffle').click();await tick();
   assert.equal(f.calls.length,1);assert(f.$('hint').disabled);assert(f.$('all-stages').disabled);assert.equal(f.$('board').querySelectorAll('.hinted').length,0);
@@ -34,7 +34,7 @@ async function fixture({stored=null,member=owner,buy}={}){
   assert.deepEqual(f.state().grid.flat().sort(),before.flat().sort());
  }finally{f.close();}
  f=await fixture({buy:async()=>({ok:false,reason:'coins',coins:9,price:10})});
- try{const before=f.state().grid;f.$('shuffle').click();await tick();await tick();assert.deepEqual(f.state().grid,before);assert.equal(f.state().shuffles,0);assert.equal(f.state().pendingPurchase,null);assert.match(f.$('toast').textContent,/10쭈/);}finally{f.close();}
+ try{const before=f.state().grid;f.$('shuffle').click();await tick();await tick();assert.deepEqual(f.state().grid,before);assert.equal(f.state().shuffles,0);assert.equal(f.state().pendingPurchase,null);assert.match(f.$('toast').textContent,/10 ZU/);}finally{f.close();}
  f=await fixture({member:null});try{f.$('hint').click();f.$('shuffle').click();await tick();assert.equal(f.calls.length,0);assert.match(f.$('toast').textContent,/로그인/);}finally{f.close();}
  f=await fixture({buy:async item=>{receipt(item);throw Error('lost response');}});
  let saved,id,afterCharge;

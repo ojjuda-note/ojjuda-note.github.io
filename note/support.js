@@ -231,7 +231,7 @@
   function feedbackView() {
     rememberDrafts();
     const epoch=++run,user=getUserId();setBusy(false);message.textContent='';content.replaceChildren();
-    content.append(el('p','고장 난 곳, 불편한 점, 있었으면 하는 기능을 알려주세요. 아지트 운영팀이 확인해요.','support-help'));
+    content.append(el('p','고장 난 곳, 불편한 점, 있었으면 하는 기능을 알려 주세요. 공원 운영팀이 확인해요.','support-help'));
     if(!user){const login=el('a','대문에서 로그인','btn button');login.href=loginUrl();content.append(login);return;}
     const form=el('form',undefined,'support-form'),choices=el('fieldset',undefined,'support-choices');
     choices.append(el('legend','의견 종류'));
@@ -253,7 +253,7 @@
         const {error}=await client.from('feedback').insert({user_id:user,kind,body:field.value.trim(),screen:(source+':'+String(getScreen()||'')).slice(0,40),app_version:getAppVersion(),user_agent:navigator.userAgent.slice(0,400),...bugDiagnostics(kind)});
         if(error)throw error;if(!valid(epoch,user))return;
         drafts.feedback='';drafts.kind='bug';
-        content.replaceChildren(el('p','고마워요! 의견을 잘 받았어요.'),button('닫기',close));message.textContent='아지트 운영팀이 의견을 확인합니다.';keepFocus(epoch,user);
+        content.replaceChildren(el('p','고마워요! 의견을 잘 받았어요.'),button('닫기',close));message.textContent='공원 운영팀이 의견을 확인합니다.';keepFocus(epoch,user);
       }catch{if(valid(epoch,user))message.textContent='보내지 못했어요. 작성한 내용은 유지됩니다. 다시 시도해 주세요.';}
       finally{if(valid(epoch,user)){setBusy(false);send.disabled=false;field.disabled=false;choices.disabled=false;}}
     });

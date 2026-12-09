@@ -194,9 +194,9 @@ test('input limits count saved masks and Unicode code points without changing th
 });
 
 async function openPublicProfile(f) {
-  f.q('nav [aria-label="내파장"]').click(); await wait(() => f.button('내 프로필 수정'));
-  f.button('내 프로필 수정').click();
-  await wait(() => f.q('.unified-profile-editor .profile-intent-field') && !f.q('.exchange-editor .primary').disabled);
+  // 내파장 opens the editor itself; nothing is hidden behind another button.
+  f.q('nav [aria-label="내파장"]').click();
+  await wait(() => f.q('.unified-profile-editor .profile-intent-field') && f.q('.exchange-editor .primary') && !f.q('.exchange-editor .primary').disabled);
 }
 
 async function openDetailedProfile(f) { return openPublicProfile(f); }
@@ -241,8 +241,6 @@ test('first participation still uses the consented basic form, then the combined
   await openPublicProfile(f);
   assert.equal(f.control('닉네임').value,'새 ❤️❤️');
   assert.equal(f.q('.unified-profile-editor .profile-intent-field')!==null,true);
-  f.q('dialog [aria-label="닫기"]').click();
-  await wait(()=>!f.q('dialog'));
 });
 
 test('one Pajang profile editor preserves masked public fields, tastes and exchange-only details together',async t=>{
@@ -256,8 +254,7 @@ test('one Pajang profile editor preserves masked public fields, tastes and excha
   await f.set(f.control('관계에서 중요한 것 직접 입력'),'연락은 hello@example.com');
   await f.set(f.control('자기소개'),'교환 후 금칙 소개');
   f.q('.exchange-editor').requestSubmit();
-  await wait(()=>!f.q('dialog')&&!f.w.history.state?.pajangNavigation?.modal);
-  assert.equal(f.state.successes,1);
+  await wait(()=>f.state.successes===1,'the inline editor saves in place');
   assert.equal(f.state.writes.length,1);
   assert.equal(f.state.writes[0].name,'pajang_profile_details');
   assert.equal(f.state.writes[0].args.p_action,'save');
@@ -275,7 +272,7 @@ test('one Pajang profile editor preserves masked public fields, tastes and excha
   assert.equal(f.q('button[aria-label="차분한 대화"]').getAttribute('aria-pressed'),'true');
   await f.set(f.control('만남 스타일 직접 입력'),mask(custom)+'나');
   f.q('.exchange-editor').requestSubmit();
-  await wait(()=>!f.q('dialog'));
+  await wait(()=>f.state.successes===2,'the second save lands while the editor stays open');
   assert.deepEqual(f.state.preferences.custom.meeting_styles,[mask(custom),mask(custom)+'나']);
   assert.equal(f.state.exchange.fields.religion,'천주교');
 });

@@ -206,8 +206,10 @@ async function fixture(t,options={}){
     assessmentSignalCalls:()=>calls.filter(call=>call.name==='pajang_assessment_signal'),
     matchCalls:()=>calls.filter(call=>call.name==='pajang_match_people'),
     signalCalls:()=>calls.filter(call=>call.name==='pajang_match_signal'),
-    slides:()=>[...w.document.querySelectorAll('.today-slide')],
-    tabs:()=>[...w.document.querySelectorAll('.today-pager-bar .pager-tabs button[role="tab"]')]};
+    slides:()=>[...w.document.querySelectorAll('.answer-board > *')],
+    tabs:()=>[...w.document.querySelectorAll('.harmony-seg [role="tab"]')],
+    picker:()=>w.document.querySelector('.question-picker'),
+    options:()=>[...w.document.querySelectorAll('.answer-picker .answer-option')]};
 }
 
 

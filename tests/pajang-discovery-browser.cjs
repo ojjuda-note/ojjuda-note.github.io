@@ -109,7 +109,7 @@ async function checkSignalPurchaseLayout(page,dir) {
   assert.equal(await prepaid.locator('button[type="submit"]').isDisabled(),true,'pre-purchasing still requires an explicit pack choice');
   await prepaid.locator('input[name="signal-pack"][value="signal_3"]').check();
   await prepaid.locator('button[type="submit"]:enabled').waitFor();
-  assert.equal(await prepaid.locator('button[type="submit"]').textContent(),'28쭈로 신호 3개 구매');
+  assert.equal(await prepaid.locator('button[type="submit"]').textContent(),'28 ZU로 신호 3개 구매');
   for(const width of [320,390]){
     await page.setViewportSize({width,height:844});
     assert.ok(await prepaid.evaluate(el=>el.scrollWidth<=el.clientWidth),'pre-purchase offers fit the mobile dialog');
@@ -125,7 +125,7 @@ async function checkSignalPurchaseLayout(page,dir) {
   const dialog=page.getByRole('dialog',{name:'추가 신호 구매',exact:true});
   await dialog.locator('.signal-offers label').nth(5).waitFor();
   assert.deepEqual(await dialog.locator('.signal-offers strong').allTextContents(),signalOffers.map(offer=>'신호 '+offer.quantity+'개'));
-  assert.deepEqual(await dialog.locator('.signal-offers b').allTextContents(),signalOffers.map(offer=>offer.price+'쭈'));
+  assert.deepEqual(await dialog.locator('.signal-offers b').allTextContents(),signalOffers.map(offer=>offer.price+'ZU'));
   for(const width of [320,390,1080]){
     await page.setViewportSize({width,height:844});
     const layout=await dialog.locator('.signal-offers').evaluate(grid=>{
@@ -586,9 +586,8 @@ async function checkNavigation(page){
   await choose('주파수');await heading('주파수').waitFor();
   await choose('내파장');await heading('내파장').waitFor();
   const settings=page.getByRole('region',{name:'파장 설정',exact:true});
-  assert.deepEqual(await settings.locator(':scope > :last-child [data-store-app]').evaluateAll(links=>links.map(a=>a.dataset.storeApp)),['agit','pajang','park','focus']);
-  assert.equal(await settings.locator('[data-store-app="focus"]').getAttribute('href'),'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko');
-  assert.equal(await settings.getByText('포커스 참여',{exact:true}).getAttribute('href'),'https://play.google.com/apps/testing/kr.framenote.camera.studio?hl=ko');
+  assert.equal(await settings.locator('[data-store-app]').count(),0,'app download links are gone from Pajang settings');
+  assert.equal(await settings.getByText('포커스 참여',{exact:true}).count(),0,'app participation links are gone from Pajang settings');
   const helpMenu=settings.locator('details').filter({has:page.locator('summary').filter({hasText:'도움말'})});
   assert.equal(await helpMenu.evaluate(el=>el.open),false,'a fresh settings page starts with Help collapsed');
   await helpMenu.locator('summary').click();
@@ -603,8 +602,10 @@ async function checkNavigation(page){
   await heading('내파장').waitFor();
   await page.goBack();await heading('주파수').waitFor();
   await page.goForward();await heading('내파장').waitFor();
-  await settings.getByRole('button',{name:'내 프로필 수정',exact:true}).click();
-  const editor=page.getByRole('dialog',{name:'내 프로필 수정'});
+  // 내파장 keeps its editor in the page, so another list dialog proves the
+  // dialog entry and Back order.
+  await settings.getByRole('button',{name:'내가 남긴 답변',exact:true}).click();
+  const editor=page.getByRole('dialog',{name:'내가 남긴 답변',exact:true});
   await editor.waitFor();
   await editor.getByRole('button',{name:'닫기',exact:true}).click();
   await editor.waitFor({state:'detached'});
@@ -1184,7 +1185,7 @@ async function checkNavigation(page){
     assert.equal(await accountHome.getAttribute('href'),'/world.html?tab=hub');
     assert.equal(await accountHome.getAttribute('target'),'_top');
     const settings=page.getByRole('region',{name:'파장 설정',exact:true});
-    assert.deepEqual(await settings.getByRole('heading',{level:2}).allTextContents(),['내 계정','내 활동','이용 안내','계정 관리','앱 다운로드']);
+    assert.deepEqual(await settings.getByRole('heading',{level:2}).allTextContents(),['내 활동','이용 안내','계정 관리']);
     assert.equal(await settings.getByRole('link',{name:'파장 관리자모드',exact:true}).count(),0);
     await settings.getByRole('button',{name:'내가 남긴 답변',exact:true}).click();
     const ownAnswers=page.getByRole('dialog',{name:'내가 남긴 답변',exact:true});
@@ -1200,8 +1201,8 @@ async function checkNavigation(page){
     for(const label of ['이용약관','개인정보처리방침'])assert.equal(await settings.getByRole('link',{name:label,exact:true}).getAttribute('target'),null);
     const accountPage=page.locator('.station-account');
     assert.deepEqual(await settings.locator('[aria-labelledby="account-activity-title"] .ojjuda-settings-label').allTextContents(),
-      ['내가 남긴 답변','신호 구매','쭈 충전'],'signal purchase stays directly above coin charging in My Pajang activities');
-    assert.equal(await settings.getByRole('button',{name:'쭈 충전',exact:true}).getAttribute('aria-controls'),'ju-charge-dialog','settings exposes the shared coin charge dialog');
+      ['내가 남긴 답변','신호 구매','ZU 충전'],'signal purchase stays directly above coin charging in My Pajang activities');
+    assert.equal(await settings.getByRole('button',{name:'ZU 충전',exact:true}).getAttribute('aria-controls'),'ju-charge-dialog','settings exposes the shared coin charge dialog');
     const helpMenu=settings.locator('details').filter({has:page.locator('summary').filter({hasText:'도움말'})});
     const helpRows=helpMenu.locator(':scope > .ojjuda-settings-body > .ojjuda-settings-row');
     const topRows=settings.locator('.ojjuda-settings-list > .ojjuda-settings-row, .ojjuda-settings-list > details.ojjuda-settings-details > summary.ojjuda-settings-row');
@@ -1297,10 +1298,9 @@ async function checkNavigation(page){
     await page.evaluate(()=>{sessionStorage.fixtureMode='member';});
     await page.goto(origin+project+'station.html?tab=profile');await settings.waitFor();
     console.log('PASS profile-only Agit button, integrated account menus, nickname/consent confirmation, safe cancellation and local logout');
-    await page.getByRole('button',{name:'내 프로필 수정'}).click();
-    const dialog=page.getByRole('dialog');await dialog.waitFor();await capture('profile-editor');
+    const dialog=accountPage.locator('.profile-inline-editor');
+    await dialog.locator('.unified-profile-editor').waitFor();await capture('profile-editor');
     assert.equal(await dialog.getByRole('link',{name:'아지트로',exact:true}).count(),0);
-    await dialog.getByRole('button',{name:'닫기'}).click();
     await page.evaluate(()=>{sessionStorage.fixtureMode='admin';});
     await page.goto(origin+project+'station.html?tab=profile');
     const adminEntry=settings.getByRole('link',{name:'파장 관리자모드',exact:true});

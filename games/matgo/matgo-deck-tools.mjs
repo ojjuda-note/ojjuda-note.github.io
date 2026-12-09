@@ -55,9 +55,9 @@ export function createVentControls({canPlay=()=>true,purchase,onError=()=>{},onH
     deck.classList.add('deck-tools');deck.parentElement.classList.add('matgo-tools-floor');
     if(!deck.querySelector('#matgo-vent')){
       const b=document.createElement('button');b.id='matgo-vent';b.type='button';b.className='vent-button';
-      b.innerHTML=`<span class="vent-icon" aria-hidden="true">${weapon('gun')}</span><span>화풀이<small>1쭈</small></span>`;
-      b.setAttribute('aria-label','화풀이 1쭈: 총, 망치, 권투장갑, 폭탄, 번개, 판 뒤집기, 따발총, 펜싱, 토마토, 야구 배트 중 무작위 모션과 효과음');
-      b.title='1회 1쭈 · 소리는 게임의 소리 설정을 따라요. 패와 점수는 그대로예요.';deck.appendChild(b);
+      b.innerHTML=`<span class="vent-icon" aria-hidden="true">${weapon('gun')}</span><span>화풀이<small>1 ZU</small></span>`;
+      b.setAttribute('aria-label','화풀이 1 ZU: 총, 망치, 권투장갑, 폭탄, 번개, 판 뒤집기, 따발총, 펜싱, 토마토, 야구 배트 중 무작위 모션과 효과음');
+      b.title='1회 1 ZU · 소리는 게임의 소리 설정을 따라요. 패와 점수는 그대로예요.';deck.appendChild(b);
       void prepare('gun').catch(()=>{});
     }
     if(observed!==deck.parentElement){observer?.disconnect();observed=deck.parentElement;if(typeof ResizeObserver!=='undefined'){observer=new ResizeObserver(resize);observer.observe(observed);}}

@@ -18,7 +18,7 @@
   let client = null, subscription = null, pending = null, revision = 0;
   let memberAge = null, memberId = null, authUserId = null, checkedAt = 0;
   const listeners = new Set();
-  const eligibilityNotice = '한국시간으로 만 19세가 되는 해의 1월 1일부터 이용할 수 있어요.';
+  const eligibilityNotice = '한국 시간으로 만 19세가 되는 해의 1월 1일부터 이용할 수 있어요.';
   const messages = {
     login: '막고는 로그인한 성인 회원만 이용할 수 있어요.',
     identity: '내 정보에서 생년월일을 등록한 뒤 다시 입장해 주세요.',

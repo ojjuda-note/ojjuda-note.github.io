@@ -310,24 +310,24 @@ public class AutomaticEditorFlowTest {
         }
     }
 
-    @Test public void nearbyToolsOpenAStyleOrEraseWithoutReturningToGallery() throws Exception {
+    @Test public void switchesBetweenCurrentToolsWithoutReturningToGallery() throws Exception {
         supplyPhoto(true);
         try (ActivityController<FocusAiEditorActivity> host = open(null)) {
             FocusAiEditorActivity editor=host.get();finishPreview(editor);
             View page=ReflectionHelpers.getField(editor,"page");
             assertTrue(exactAction(page,"추천").isSelected());
-            exactAction(page,"스타일").performClick();
-            AlertDialog styles=ShadowAlertDialog.getLatestAlertDialog();
-            assertNotNull(styles);assertTrue(styles.isShowing());
-            int webtoon=-1;
-            for(int i=0;i<styles.getListView().getCount();i++){
-                if(styles.getListView().getItemAtPosition(i).toString().contains("웹툰"))webtoon=i;
-            }
-            assertTrue(webtoon>=0);
-            shadowOf(styles).clickOnItem(webtoon);finishPreview(editor);
+            assertNull(exactAction(page,"스타일"));
+            assertNull(exactAction(page,"자르기"));
+            exactAction(page,"색감").performClick();
+            AlertDialog colors=ShadowAlertDialog.getLatestAlertDialog();
+            assertEquals("자동 보정",colors.getListView().getItemAtPosition(0));
+            shadowOf(colors).clickOnItem(0);finishPreview(editor);
             AiEditOperation selected=ReflectionHelpers.getField(editor,"op");
-            assertEquals("webtoon",selected.id);assertTrue(exactAction(page,"스타일").isSelected());
-            exactAction(page,"지우기").performClick();finishPreview(editor);
+            assertEquals("auto",selected.id);
+            exactAction(page,"지우기").performClick();
+            AlertDialog erasers=ShadowAlertDialog.getLatestAlertDialog();
+            assertEquals("자동 지우기",erasers.getListView().getItemAtPosition(0));
+            shadowOf(erasers).clickOnItem(0);finishPreview(editor);
             AiEditOperation erased=ReflectionHelpers.getField(editor,"op");
             assertEquals("clean",erased.id);assertTrue(exactAction(page,"지우기").isSelected());
             exactAction(page,"추천").performClick();finishPreview(editor);
@@ -366,7 +366,7 @@ public class AutomaticEditorFlowTest {
 
     private void verifyPhotoToolRail(View page, Rect picture, int screenWidth, int screenHeight,
                                      FocusAiEditorActivity editor) {
-        String[] labels = {"추천", "지우기", "스타일", "인물", "자르기", "더보기"};
+        String[] labels = {"추천", "색감", "지우기", "인물"};
         int rowTop = -1;
         Rect toolBounds = new Rect();
         for (String text : labels) {

@@ -15,7 +15,7 @@ const catalog={
  white:{name:'화이트데이',headline:['고마움도','선물이 돼.'],copy:'화이트데이, 오쭈다에서 마음을 전해요.',period:'3월 14일',date:'03-14'},
  children:{name:'어린이날',headline:['웃음엔','나이가 없어.'],copy:'어른도 아이도 오쭈다에선 마음껏 웃어요.',period:'5월 5일',date:'05-05'},
  parents:{name:'어버이날',headline:['고마움이','꽃피는 날.'],copy:'어버이날, 오쭈다에서 사랑을 한 번 더 말해요.',period:'5월 8일',date:'05-08'},
- teachers:{name:'스승의날',headline:['배움은','오래 남아요.'],copy:'스승의 날, 오쭈다에서 감사한 마음을 전해요.',period:'5월 15일',date:'05-15'},
+ teachers:{name:'스승의 날',headline:['배움은','오래 남아요.'],copy:'스승의 날, 오쭈다에서 감사한 마음을 전해요.',period:'5월 15일',date:'05-15'},
  buddha:{name:'부처님오신날',headline:['마음에','등불 하나.'],copy:'부처님오신날, 오쭈다에서 평온을 나눠요.',period:'음력 4월 8일'},
  liberation:{name:'광복절',headline:['기억을','이어 가는 날.'],copy:'광복의 뜻을 기억하며, 오쭈다에서 함께해요.',period:'8월 15일',date:'08-15'},
  chuseok:{name:'추석',headline:['보름달처럼','넉넉하게.'],copy:'멀리 있어도 오쭈다에서 안부를 나눠요.',period:'음력 8월 15일 전후 3일'},

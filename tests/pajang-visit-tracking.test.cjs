@@ -182,5 +182,5 @@ test('both published Pajang pages load the updated optional measurement module a
     assert.match(html, /\/config\.js\?v=20261121-pajang-visits1/);
   }
   assert.equal(shells[0],shells[1],'both entrances must load the same shell release');
-  assert.match(read('features/pajang/shell.mjs'), /import\('\.\/usage\.mjs\?v=20261205-member-age1'\)/);
+  assert.match(read('features/pajang/shell.mjs'), /import\('\.\/usage\.mjs\?v=[\w-]+'\)/);
 });

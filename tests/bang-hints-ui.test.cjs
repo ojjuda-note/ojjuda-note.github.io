@@ -61,7 +61,7 @@ test('waiting and insufficient balance do not show paid advice; a late purchase 
   assert.equal(purchases.length,0);assert.equal(w.document.querySelector('.hint-card'),null);
   g.s.current=0;show();w.online.request=async()=>({ok:false,reason:'coins'});
   w.document.querySelector('[data-action=hint]').click();await new Promise(r=>setTimeout(r,0));
-  assert.match(w.document.querySelector('#toast').textContent,/1쭈가 필요/);assert.equal(w.document.querySelector('.hint-card'),null);
+  assert.match(w.document.querySelector('#toast').textContent,/1 ZU가 필요/);assert.equal(w.document.querySelector('.hint-card'),null);
   let resolve,count=0;w.online.request=body=>{count++;return new Promise(r=>{resolve=()=>r({ok:true,kind:'bang_hint',price:1,request_id:body.request_id,room_id:body.room_id,version:body.version});});};
   w.document.querySelector('[data-action=hint]').click();w.document.querySelector('[data-action=hint]').click();assert.equal(count,1);
   g.p(0).hp=4;show();resolve();await new Promise(r=>setTimeout(r,0));

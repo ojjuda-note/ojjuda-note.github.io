@@ -16,7 +16,7 @@ async function photos<T>(db:Db, action:string, peer?:string, id?:string):Promise
 export async function removeAllExchangePhotos() {
   const db = await window.OjjudaGetClient();
   const files = await photos<Photo[]>(db,"list");
-  if (!files.length) return;
+  if (!Array.isArray(files) || !files.length) return;
   const {error} = await db.storage.from(bucket).remove(files.map(item=>item.path));
   if (error) throw new Error("사진을 모두 지우지 못했어요. 다시 시도해 주세요.");
   // The profile-delete transaction releases all now-empty reservations via its FK cascade.
@@ -105,7 +105,7 @@ function PhotoLibrary({peer}:{peer?:string}) {
       try {
         const db=await window.OjjudaGetClient();
         const list=await photos<Photo[]>(db,"list",peer);
-        if(alive && request===sequence){setItems(list);setError("");}
+        if(alive && request===sequence){setItems(Array.isArray(list)?list:[]);setError("");}
       } catch {
         if(alive && request===sequence){setItems([]);setError(peer?"사진 교환 상태를 확인해 주세요.":"사진 목록을 불러오지 못했어요.");}
       } finally {if(alive && request===sequence)setLoading(false);}

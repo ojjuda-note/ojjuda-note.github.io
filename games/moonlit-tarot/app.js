@@ -1,6 +1,6 @@
 import { DECK, TOPICS, POSITIONS, getReading, getSummary } from './readings.js?v=20261120-tarot-voice2';
 import { TarotFX, TarotAudio } from './fx.js';
-import { TarotPayment, getTarotPrice } from './payment.js?v=20261114-tarot-copy1';
+import { TarotPayment, getTarotPrice } from './payment.js?v=20261208-zu2';
 import { createPersonalReading } from './personal-reading-ui.js?v=20261120-tarot-voice2';
 import { createReadingReader } from './reading-reader.js?v=20261120-tarot-voice2';
 import { buildSummaryPages, buildCardPages, selectSummaryGroups } from './reading-pages.js?v=20261120-tarot-voice2';
@@ -58,18 +58,18 @@ function handleBillingModeChange() {
 function updatePaymentStatus() {
   personalReading?.syncTopic();
   $('#summon-button').dataset.replay = 'false';
-  if (!billing.enabled) { $('.tarot-price strong').textContent = `1회 ${getTarotPrice(state.topic)}쭈`; return; }
+  if (!billing.enabled) { $('.tarot-price strong').textContent = `1회 ${getTarotPrice(state.topic)} ZU`; return; }
   const preview = billing.adminPreview;
   app.dataset.adminPreview = String(preview);
-  $('.tarot-price strong').textContent = preview ? '관리자 모드' : `1회 ${getTarotPrice(state.topic)}쭈`;
-  $('.tarot-price span').textContent = preview ? '쭈 차감 없음 · 기록 미저장' : '세 장의 풀이 · 종합 점괘 · 분야별 이야기';
+  $('.tarot-price strong').textContent = preview ? '관리자 모드' : `1회 ${getTarotPrice(state.topic)} ZU`;
+  $('.tarot-price span').textContent = preview ? 'ZU 차감 없음 · 기록 미저장' : '세 장의 풀이 · 종합 점괘 · 분야별 이야기';
   $('#daily-limit-note').textContent = preview ? '횟수 제한 없이 매번 새로운 카드로 시작해요.' : '결제 후 24시간 이용 · 만료 후 재결제';
-  $('#help-usage-note').textContent = preview ? '관리자 모드에서는 쭈를 차감하거나 기록을 저장하지 않아요. 일반 이용으로 돌아가려면 아지트에서 관리자 모드를 꺼 주세요.' : '전체 30쭈 · 연애·금전·일과 도전 각 10쭈. 결제 후 24시간 동안 다시 보기는 무료이며, 만료 후에는 다시 결제해요.';
+  $('#help-usage-note').textContent = preview ? '관리자 모드에서는 ZU를 차감하거나 기록을 저장하지 않아요. 일반 이용으로 돌아가려면 아지트에서 관리자 모드를 꺼 주세요.' : '전체 30 ZU · 연애·금전·일과 도전 각 10 ZU. 결제 후 24시간 동안 다시 보기는 무료이며, 만료 후에는 다시 결제해요.';
   $('#restart-small span').textContent = preview ? '새 운세 보기' : '다른 주제 고르기';
   $('#restart-result span').textContent = preview ? '새 운세 보기' : '다른 주제 고르기';
   if (preview) {
     $('#summon-button span').textContent = '새 카드로 운세 시작하기';
-    $('#payment-status').textContent = '관리자 모드 · 쭈 차감 없이 새 운세를 계속 볼 수 있어요.';
+    $('#payment-status').textContent = '관리자 모드 · ZU 차감 없이 새 운세를 계속 볼 수 있어요.';
     $('#login-link').hidden = true;
     $$('[data-topic]').forEach(button => {
       button.disabled = state.busy;
@@ -77,7 +77,7 @@ function updatePaymentStatus() {
     });
     return;
   }
-  const balance = Number.isInteger(billing.balance) ? `보유 ${billing.balance.toLocaleString('ko-KR')}쭈` : '';
+  const balance = Number.isInteger(billing.balance) ? `보유 ${billing.balance.toLocaleString('ko-KR')} ZU` : '';
   if (state.phase !== 'intro') {
     $('#payment-status').textContent = `만료 전 다시 보기 무료${balance ? ' · ' + balance : ''}`;
     return;
@@ -85,7 +85,7 @@ function updatePaymentStatus() {
   const unfinished = billing.record && (!billing.record.paid || billing.record.unsynced);
   const previous = billing.receiptFor(state.topic);
   $('#summon-button').dataset.replay = String(!unfinished && !!previous);
-  $('#summon-button span').textContent = unfinished ? '진행하던 운세 이어보기' : previous ? (previous.openOrder.length === 3 ? '점괘 다시 보기' : '점괘 이어보기') : `${getTarotPrice(state.topic)}쭈로 운세 시작하기`;
+  $('#summon-button span').textContent = unfinished ? '진행하던 운세 이어보기' : previous ? (previous.openOrder.length === 3 ? '점괘 다시 보기' : '점괘 이어보기') : `${getTarotPrice(state.topic)} ZU로 운세 시작하기`;
   const expires = previous ? new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(previous.reset_at)) : '';
   $('#payment-status').textContent = unfinished ? '진행하던 운세를 이어서 확인해 주세요.' : previous ? `${expires}까지 다시 보기 무료${balance ? ' · ' + balance : ''}` : balance;
   $$('[data-topic]').forEach(button => {
@@ -848,7 +848,7 @@ function reset({ clearPaid = true } = {}) {
   $('#reading-open').hidden = true;
   $('#reading-open span').textContent = '이 카드의 이야기 자세히 읽기';
   $('#summon-button').disabled = !billingReady;
-  $('#summon-button span').textContent = billing.enabled ? `${getTarotPrice(state.topic)}쭈로 운세 시작하기` : '마녀의 카드 불러오기';
+  $('#summon-button span').textContent = billing.enabled ? `${getTarotPrice(state.topic)} ZU로 운세 시작하기` : '마녀의 카드 불러오기';
   $$('[data-topic]').forEach(button => { button.disabled = false; });
   $('#login-link').hidden = true;
   updatePaymentStatus();
@@ -1029,8 +1029,8 @@ function restorePaidReading(receipt) {
 async function initializeBilling() {
   $('#summon-button').disabled = true;
   $('#azit-back').hidden = !billing.enabled;
-  $('#summon-button span').textContent = billing.enabled ? `${getTarotPrice(state.topic)}쭈로 운세 시작하기` : '마녀의 카드 불러오기';
-  $('#payment-status').textContent = billing.enabled ? '로그인 상태와 보유한 쭈를 확인하고 있어요…' : '미리보기 · 실제 쭈는 차감되지 않아요';
+  $('#summon-button span').textContent = billing.enabled ? `${getTarotPrice(state.topic)} ZU로 운세 시작하기` : '마녀의 카드 불러오기';
+  $('#payment-status').textContent = billing.enabled ? '로그인 상태와 보유한 ZU를 확인하고 있어요…' : '미리보기 · 실제 ZU는 차감되지 않아요';
   try {
     const result = await billing.init();
     recordFortuneVisit();

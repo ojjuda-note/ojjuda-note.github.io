@@ -1,5 +1,5 @@
-import {cityAt} from './glasses-city.mjs?v=20261126-city1';
-import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
+import {cityAt,districtAt} from './glasses-city.mjs?v=20261208-district1';
+import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold1';
 
 (() => {
   'use strict';
@@ -19,6 +19,11 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
   let weatherHint = '날씨 · 현재 위치', permission, autoPaused = false;
   let source = 'recent', feedRequest;
   let paused = false;
+  // A tunnel or a lost radio signal is not a dead end: these codes mean the
+  // receiver came up empty this time, not that location is unusable.
+  const weakSignal = '신호 약함 · 위치 다시 찾는 중';
+  const transientCodes = new Set(['timeout','unavailable','inaccurate']);
+  const isTransient = error => transientCodes.has(error?.code) || error?.message === '현재 위치를 확인하지 못했어요.';
   const dist = band => {
     if (band === '근처') return '1km 이내';
     return typeof band === 'string' && /^[1-9]\d{0,4}km$/.test(band) ? band + ' 이내' : '거리 미확인';
@@ -26,6 +31,15 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
   const brief = value => {
     const chars = Array.from(value.replace(/\s+/g, ' ').trim());
     return chars.length > 16 ? chars.slice(0, 15).join('') + '…' : chars.join('');
+  };
+  // Cards carry kilometre bands, so they are re-read once the walker has actually
+  // moved instead of waiting out the full minute in a different street.
+  const metersBetween = (from,to) => {
+    if (!from || !to) return 0;
+    const rad = Math.PI / 180;
+    const x = (to.longitude-from.longitude)*rad*Math.cos((from.latitude+to.latitude)/2*rad);
+    const y = (to.latitude-from.latitude)*rad;
+    return Math.sqrt(x*x+y*y) * 6371000;
   };
   function model() {
     const now = Date.now();
@@ -46,8 +60,11 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
         prev:t.at>0 || !!t.parent, next:t.at<t.items.length || (!t.busy && (!!t.next || t.error))};
     }
     const time = clock.format(now);
+    const city = tracking?.city ?? '', district = city ? tracking?.district ?? '' : '';
+    const weatherText = weather && weather.expiresAt>now ? weather.text : weatherHint;
     return {time, clockText:calendar.format(now)+' · '+time, battery, charging, speed:tracking?.meter.read(now) ?? null,
-      weather:[tracking?.city, weather && weather.expiresAt>now ? weather.text : weatherHint].filter(Boolean).join(' · '),
+      city, district, weatherText,
+      weather:[city, weatherText].filter(Boolean).join(' · '),
       cards, card:cards[0] || null, expanded:!!reader, reader, sample, paused};
   }
   function render() {
@@ -62,6 +79,8 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
     byId('glass-clock').textContent = view.clockText;
     byId('glass-battery').textContent = (battery == null ? '—' : battery) + '%' + (charging ? ' ⚡' : '');
     byId('glass-weather').textContent = view.weather;
+    byId('glass-district').textContent = view.district;
+    byId('glass-district').hidden = !view.district;
     byId('glass-speed').textContent = (view.speed ?? '—') + ' km/h';
     byId('glass-selected').hidden = !view.cards.length || view.expanded || view.paused;
     buttons.forEach((button,n) => {
@@ -260,14 +279,17 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
       return;
     }
     const key = grid.nx + ',' + grid.ny;
-    if (active.grid === key && (active.weatherRequest || Date.now()<active.weatherRetry)) return;
+    const now = Date.now();
+    if (active.grid === key && (active.weatherRequest || now<active.weatherRetry)) return;
     active.weatherRequest?.abort();
     const request = new AbortController();
     const abort = () => request.abort();
     active.controller.signal.addEventListener('abort',abort,{once:true});
     const timer = setTimeout(abort,12000);
-    if (active.grid !== key) weather = null;
-    active.grid=key; active.weatherRequest=request; active.weatherRetry=Date.now()+60000;
+    // Entering a new 격자 is not a reason to blank the screen: the last observation
+    // stays until the new one answers, and only a stale one is dropped.
+    if (!(weather && weather.expiresAt > now)) weather = null;
+    active.grid=key; active.weatherRequest=request; active.weatherRetry=now+60000;
     weatherHint='날씨 확인 중';
     const current=()=>tracking===active && active.weatherRequest===request;
     try {
@@ -284,7 +306,12 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
       weather={text:[Number.isFinite(data.temperature) ? data.temperature+'°C' : '',data.label].filter(Boolean).join(' · '),expiresAt:data.expiresAt};
       active.weatherRetry=data.expiresAt; weatherHint='날씨 갱신 중';
     } catch(error) {
-      if (current()) weatherHint=error?.code==='disabled'?'날씨 · 위치 사용 제한':'기상청 응답 대기';
+      if (!current()) return;
+      if (error?.code==='disabled') { weatherHint='날씨 · 위치 사용 제한'; return; }
+      // A tunnel's dropped network or a slow KMA answer used to cost a full minute
+      // before the same 격자 was asked again. Ask again from the next fix.
+      active.weatherRetry=Date.now()+5000;
+      weatherHint='기상청 응답 대기';
     } finally {
       clearTimeout(timer); active.controller.signal.removeEventListener('abort',abort);
       if (current()) {active.weatherRequest=null; render();}
@@ -297,31 +324,85 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude)>90 ||
         Math.abs(longitude)>180 || !Number.isFinite(at) || Date.now()-at > 30000 || at > Date.now()+2000) return;
     if (active.lastFix && at < active.lastFix) return;
-    active.lastFix = at;
+    active.lastFix = at; active.hadFix = true;
     const city = accuracy == null || (Number.isFinite(accuracy) && accuracy >= 0 && accuracy <= 5000) ? cityAt(latitude,longitude) : '';
-    if(city!==active.city){active.city=city;active.nextFeed=0;}
+    if(city!==active.city){active.city=city;active.district='';active.nextFeed=0;}
     // Guests use the public feed's distance bands. Keep the precise fix on the phone.
     active.fix = active.owner ? {latitude,longitude} :
       {latitude:Math.round(latitude*1000)/1000, longitude:Math.round(longitude*1000)/1000};
-    active.meter.update({latitude,longitude,accuracy,speed:meters,timestamp:at}, Date.now());
-    if (Date.now() >= active.nextFeed) {
-      active.nextFeed = Date.now()+60000;
+    // A coarse fix (a fallback request, or a cell-tower sized circle) still finds the
+    // city, the weather and the nearest cards, but it must never become a speed
+    // reading: the jump between two towers shows up as a hundred km/h. The meter's
+    // own usable limit is 50m, so anything coarser is kept out of it.
+    const measurable = value?.fallback !== true &&
+      (accuracy == null || (Number.isFinite(accuracy) && accuracy <= 50));
+    if (measurable) active.meter.update({latitude,longitude,accuracy,speed:meters,timestamp:at}, Date.now());
+    if (weatherHint === weakSignal) weatherHint = '날씨 · 현재 위치';
+    // A fix in the same 시·군 used to keep the first card list for a whole minute,
+    // so the kilometre beside a card stayed at the old place. Moving about 500m
+    // re-reads the list at once; standing still still waits the minute, and the
+    // ten-second floor keeps a fast walk from turning into a request every fix.
+    const now = Date.now();
+    if (now >= active.nextFeed || (active.feedFix && now-active.lastFeedAt >= 10000 &&
+        metersBetween(active.feedFix, active.fix) >= 500)) {
+      active.nextFeed = now+60000;
+      active.lastFeedAt = now;
+      active.feedFix = {...active.fix};
       void loadCards(active.fix, active);
     }
     void loadWeather({latitude,longitude,accuracy,capturedAt:at}, active);
+    if (city) void districtAt(latitude,longitude).then(name => {
+      if (tracking !== active || !name || active.district === name) return;
+      active.district = name;
+      render();
+    }, () => {});
     render();
   }
   let locationFailed = false;
+  function withTimeout(promise, ms) {
+    let timer;
+    const limit = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(Object.assign(Error('위치 확인 시간이 초과됐어요.'),{code:'timeout'})), ms);
+    });
+    return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
+  }
+  async function nativeFix() {
+    if (typeof window.OjjudaEvenG2?.readPhonePosition !== 'function')
+      throw Object.assign(Error('안경 연결을 확인한 뒤 다시 시도해 주세요.'),{code:'unsupported'});
+    try {
+      return await withTimeout(window.OjjudaEvenG2.readPhonePosition(), 20000);
+    } catch (error) {
+      // The glasses bridge reports transient radio losses without a code.
+      throw Object.assign(Error(error?.message || '위치 신호를 받지 못했어요.'), {code:error?.code || 'unavailable'});
+    }
+  }
   async function beginLocation(manual=false) {
     if (paused || document.hidden || sample || tracking || !db || owner === undefined || !service) return;
     // Member web reads recheck account permissions with the server on every fix.
     const interval = owner && !installed ? 10000 : 2000;
-    const active = {owner, native:installed, controller:new AbortController(), nextFeed:0,
+    const active = {owner, native:installed, controller:new AbortController(), nextFeed:0, hadFix:false,
       meter:createSpeedMeter(interval === 10000 ? 15000 : 8000)};
     tracking=active; locationFailed=false;
     locate.textContent='위치 끄기'; weatherHint='현재 위치 확인 중'; render();
     if (!rows.length || source!=='recent') void loadCards(null,active,'위치 확인 중');
     const signal=active.controller.signal;
+    let retries = 0;
+    async function read() {
+      let fix;
+      const automatic=!manual || !!active.fix;
+      if (installed) fix=await nativeFix();
+      else if (active.owner) fix=await service.readPosition({db,accountId:active.owner,park:true,fresh:true,cache:false,signal,automatic});
+      else fix=await service.readGuestPosition({fresh:true,signal,automatic});
+      if (tracking!==active || signal.aborted) return;
+      const at=fix?.capturedAt ?? fix?.timestamp ?? Date.now();
+      if (!Number.isFinite(fix?.latitude) || !Number.isFinite(fix?.longitude) ||
+          Math.abs(fix.latitude)>90 || Math.abs(fix.longitude)>180 || !Number.isFinite(at) ||
+          Date.now()-at>30000 || at>Date.now()+2000 || (fix.accuracy!=null && (!Number.isFinite(fix.accuracy) || fix.accuracy<0 || fix.accuracy>5000)))
+        throw Object.assign(Error('현재 위치를 확인하지 못했어요.'),{code:'unavailable'});
+      acceptFix(fix,active);
+      retries = 0;
+      if (tracking===active) active.timer=setTimeout(()=>read().catch(fail),interval);
+    }
     try {
       if (owner) {
         const choice=await service.preference(db,owner,{refresh:true,signal});
@@ -329,25 +410,26 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
         await service.authorizePosition(db,owner,{park:true,signal});
       }
       if (tracking!==active) return;
-      async function read() {
-        let fix;
-        const automatic=!manual || !!active.fix;
-        if (installed) fix=await window.OjjudaEvenG2.readPhonePosition();
-        else if (active.owner) fix=await service.readPosition({db,accountId:active.owner,park:true,fresh:true,cache:false,signal,automatic});
-        else fix=await service.readGuestPosition({fresh:true,signal,automatic});
-        if (tracking!==active || signal.aborted) return;
-        const at=fix?.capturedAt ?? fix?.timestamp ?? Date.now();
-        if (!Number.isFinite(fix?.latitude) || !Number.isFinite(fix?.longitude) ||
-            Math.abs(fix.latitude)>90 || Math.abs(fix.longitude)>180 || !Number.isFinite(at) ||
-            Date.now()-at>30000 || at>Date.now()+2000 || (fix.accuracy!=null && (!Number.isFinite(fix.accuracy) || fix.accuracy<0 || fix.accuracy>5000)))
-          throw Error('현재 위치를 확인하지 못했어요.');
-        acceptFix(fix,active);
-        if (tracking===active) active.timer=setTimeout(()=>read().catch(fail),interval);
-      }
       await read();
     } catch(error) { fail(error); }
     function fail(error) {
-      if (tracking!==active) return;
+      if (tracking!==active || signal.aborted) return;
+      if (isTransient(error) && !paused && !document.hidden && !autoPaused) {
+        // Keep tracking and the cards already on screen, then probe again with a
+        // rising delay. Permission, switch and account errors still stop below.
+        locationFailed=false;
+        clearTimeout(active.timer);
+        active.weatherRequest?.abort(); active.weatherRequest=null; active.grid=null;
+        weather=null; weatherHint=weakSignal; status.textContent=weakSignal;
+        active.nextFeed=0;
+        render();
+        // Coming out of a tunnel should be noticed within seconds; a cold start can
+        // wait a little longer before the first fix arrives.
+        const base=active.hadFix ? 3000 : 6000;
+        const wait=Math.min(12000, base * 2 ** Math.min(retries++, 2));
+        active.timer=setTimeout(()=>read().catch(fail), wait);
+        return;
+      }
       locationFailed=true;
       resetFeed(error?.code==='prompt' ? '' : error?.message || '위치 권한을 확인해 주세요.');
       weatherHint='날씨 · 위치 확인 필요'; render();
@@ -446,7 +528,7 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
     message.textContent = 'G2 연결을 기다리는 중…';
     let stage = 'SDK';
     try {
-      const sdk = await import('/park/even-g2.bundle.mjs?v=20261127-date1');
+      const sdk = await import('/park/even-g2.bundle.mjs?v=20261208-district1');
       if (typeof sdk?.attachEvenG2 !== 'function') throw Error('SDK');
       stage = 'BRIDGE';
       hardware = await sdk.attachEvenG2(window.OJJUDA_GLASS_PREVIEW);
@@ -454,10 +536,16 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261126-hud1';
       message.textContent = 'G2 화면을 열었어요.';
     } catch (error) {
       const code = /^(?:DEVICE|DISPLAY(?:-[0-9]+)?)$/.test(error?.message) ? error.message : stage;
-      message.textContent = code === 'SDK' ? '안경 모듈을 불러오지 못했어요. (SDK)' :
-        code === 'BRIDGE' ? 'Even 앱과 연결되지 않았어요. (BRIDGE)' :
-        code === 'DEVICE' ? 'Even 앱에서 G2가 연결되면 아래 버튼을 눌러 주세요. (DEVICE)' :
-        'G2 화면을 열지 못했어요. 안경 연결 상태를 확인해 주세요. (' + code + ')';
+      const reason = code === 'SDK' ? '안경 화면을 준비하지 못했어요. 잠시 뒤 아래 버튼을 눌러 다시 연결해 주세요.' :
+        code === 'BRIDGE' ? 'Even 앱과 연결되지 않았어요. Even 앱을 열고 아래 버튼을 눌러 다시 연결해 주세요.' :
+        code === 'DEVICE' ? 'Even 앱에서 G2를 연결한 뒤 아래 버튼을 눌러 주세요.' :
+        '안경 연결 상태를 확인한 뒤 아래 버튼을 눌러 다시 연결해 주세요.';
+      // The local packaging preview (file://) keeps the connection stage for the packaging check;
+      // the service pages show the Korean sentence alone.
+      const packaged = location.protocol === 'file:';
+      message.textContent = reason + (packaged ? ` (${code})` : '');
+      if (message.dataset) message.dataset.code = code;
+      console.warn('Even G2 연결 단계:', code, error);
       retry.hidden = false;
     } finally { connecting = false; }
   }

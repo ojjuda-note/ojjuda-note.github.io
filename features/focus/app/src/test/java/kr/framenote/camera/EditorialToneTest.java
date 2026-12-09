@@ -18,6 +18,48 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=30) @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class EditorialToneTest {
+    @Test public void mutedCityWarmsInPreviewAndSavedJpegAndGalleryKeepsTheSource() throws Exception {
+        int width=256,height=192;
+        int[] pixels=new int[width*height];
+        for(int y=0;y<height;y++)for(int x=0;x<width;x++){
+            int v=55+x/2;
+            pixels[y*width+x]=y<64?Color.rgb(v,v+18,v+34):y<128?Color.rgb(v,v,v):Color.rgb(v+8,v+34,v);
+        }
+        Vision.Result frame=new Vision.Result();
+        frame.light=new Guide.Light();
+        frame.light.samplesAvailable=true;frame.light.mean=.5f;frame.light.chroma=.08f;
+        frame.light.subjectFrame=new SubjectStyle.Frame(SubjectStyle.CITY);
+        frame.light.meter=SceneMeter.measure(pixels,width,height);
+        SceneFilter choice=SceneFilter.recommend(frame);
+        assertSame(SceneFilter.OVERCAST_CITY,choice);
+        android.graphics.ColorMatrix matrix=new android.graphics.ColorMatrix();
+        frame.light.meter.forScene(frame.light,-1).apply(choice.color()).getColorMatrix(matrix);
+        int middle=pixels[96*width+140];
+        int preview=Photo.tonePixel(middle,matrix.getArray(),null);
+        assertTrue(Color.red(preview)-Color.blue(preview)>=5);
+
+        Context ctx=RuntimeEnvironment.getApplication();
+        EditDraft draft=EditDraft.create(ctx);
+        Bitmap source=Bitmap.createBitmap(pixels,width,height,Bitmap.Config.ARGB_8888);
+        try{
+            Bitmap gallery=StudioAuto.enhance(ctx,source,100);
+            try{
+                int sky=gallery.getPixel(140,24),before=source.getPixel(140,24);
+                assertEquals(pixels[24*width+140],before);
+                assertTrue(Color.blue(sky)-Color.red(sky)>Color.blue(before)-Color.red(before));
+            }finally{gallery.recycle();}
+            ByteArrayOutputStream out=new ByteArrayOutputStream();
+            source.compress(Bitmap.CompressFormat.JPEG,98,out);byte[] raw=out.toByteArray();
+            Photo.save(ctx,raw,0,0,frame.light,-1,null,false,false,false,null,null,null,choice,draft);
+            assertArrayEquals(raw,Files.readAllBytes(draft.source().toPath()));
+            Bitmap finished=BitmapFactory.decodeFile(draft.finished.toString());
+            try{
+                int saved=finished.getPixel(140,96);
+                assertEquals(Color.red(preview)-Color.blue(preview),Color.red(saved)-Color.blue(saved),3);
+            }finally{finished.recycle();}
+        }finally{source.recycle();draft.discard();}
+    }
+
     @Test public void usesSceneEvidenceAndSkipsNightSilhouetteAndUnknown(){
         Guide.Light light=new Guide.Light();
         assertNull(EditorialTone.forScene(light,-1));

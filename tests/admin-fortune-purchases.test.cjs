@@ -58,9 +58,9 @@ test('loads real receipt fields, full-filter totals and Korean payment time thro
   const f = fixture(t); await settled();
   assert.deepEqual(f.calls[0], { p_product: 'all', p_query: '', p_from: null, p_to: null, p_limit: 30, p_offset: 0 });
   assert.equal(f.qa('.afp-purchase').length, 30);
-  assert.deepEqual(f.qa('.afp-metric dd').map(x => x.textContent), ['65건', '1,950쭈', '65건', '0건', '0건']);
+  assert.deepEqual(f.qa('.afp-metric dd').map(x => x.textContent), ['65건', '1,950 ZU', '65건', '0건', '0건']);
   assert.match(f.q('.afp-time').textContent, /2026.*11.*13.*08:59/);
-  assert.equal(f.q('.afp-time').title, '한국시간 (Asia/Seoul)');
+  assert.equal(f.q('.afp-time').title, '한국 시간 (Asia/Seoul)');
   assert.match(f.q('.afp-status').textContent, /65건 중 1–30건/);
   assert.equal(f.q('.afp-member-id').title, MEMBER);
   assert.match(f.q('.afp-identifiers').textContent, new RegExp(MEMBER));
@@ -126,9 +126,9 @@ test('server strings render as text and unrelated private fields are never displ
   assert.match(f.host.textContent, /<img src=x/);
   assert.match(f.host.textContent, /<script>fake/);
   assert.match(f.host.textContent, /대상 연도 2027년/);
-  assert.match(f.q('.afp-charge').textContent, /실제 차감10쭈/);
+  assert.match(f.q('.afp-charge').textContent, /실제 차감10 ZU/);
   assert.doesNotMatch(f.host.textContent, /private-birth-date|private-reading-content/);
-  assert.equal(f.qa('button').some(node => /환불|쭈 수정|지급/.test(node.textContent)), false);
+  assert.equal(f.qa('button').some(node => /환불|ZU 수정|지급/.test(node.textContent)), false);
 });
 
 test('empty results and network failures are distinguished; failed reload never leaves stale totals or receipts', async t => {
@@ -141,7 +141,7 @@ test('empty results and network failures are distinguished; failed reload never 
   f.setResponder(args => page(args, 0));
   f.button('다시 불러오기').click(); await settled();
   assert.match(f.q('.afp-status').textContent, /조건에 맞는 구매내역이 없어요/);
-  assert.deepEqual(f.qa('.afp-metric dd').map(x => x.textContent), ['0건', '0쭈', '0건', '0건', '0건']);
+  assert.deepEqual(f.qa('.afp-metric dd').map(x => x.textContent), ['0건', '0 ZU', '0건', '0건', '0건']);
   assert.equal(f.qa('.afp-pager button').length, 0);
 });
 
@@ -164,19 +164,19 @@ test('biorhythm purchases preserve other products, add their own summary and sho
   await settled();
   assert.equal(f.q('h3').textContent, '운세·리듬 구매내역');
   assert.deepEqual(f.qa('select[name="product"] option').map(node => node.value), ['all', 'tarot', 'saju', 'biorhythm']);
-  assert.deepEqual(f.qa('.afp-metric dd').map(node => node.textContent), ['3건', '45쭈', '1건', '1건', '1건']);
+  assert.deepEqual(f.qa('.afp-metric dd').map(node => node.textContent), ['3건', '45 ZU', '1건', '1건', '1건']);
   assert.equal(f.q('.afp-badge.is-biorhythm').textContent, '바이오리듬');
   const item = f.q('.afp-badge.is-biorhythm').closest('.afp-purchase');
   assert.equal(item.querySelector('.afp-topic').textContent, '오늘의 바이오리듬');
-  assert.equal(item.querySelector('.afp-charge strong').textContent, '5쭈');
+  assert.equal(item.querySelector('.afp-charge strong').textContent, '5 ZU');
   assert.equal(item.querySelector('.afp-year'), null);
-  assert.match(f.q('.afp-help').textContent, /바이오리듬.*5쭈/);
+  assert.match(f.q('.afp-help').textContent, /바이오리듬.*5 ZU/);
   assert.doesNotMatch(f.host.textContent, /private-biorhythm-birth|private-biorhythm-reading/);
   f.submit({ product: 'biorhythm', query: '  결제한 회원  ', from: '2026-11-01', to: '2026-11-13' });
   await settled();
   assert.deepEqual(f.calls.at(-1), { p_product: 'biorhythm', p_query: '결제한 회원', p_from: '2026-11-01', p_to: '2026-11-13', p_limit: 30, p_offset: 0 });
   assert.equal(f.qa('.afp-purchase').length, 1);
-  assert.deepEqual(f.qa('.afp-metric dd').map(node => node.textContent), ['1건', '5쭈', '0건', '0건', '1건']);
+  assert.deepEqual(f.qa('.afp-metric dd').map(node => node.textContent), ['1건', '5 ZU', '0건', '0건', '1건']);
   const state = f.controller.getState(); f.remount(state); await settled();
   assert.equal(f.q('[name="product"]').value, 'biorhythm');
   assert.equal(f.calls.at(-1).p_product, 'biorhythm');

@@ -12,7 +12,7 @@ function fixture({empty=false,guest=false,member=false,publicGroups=true,hash=''
   let pendingInvite=invited;
   let list=empty?[]:[{id:room,name:'주말 여행단',description:'우리의 다음 여행',owner_id:member?other:id,member_count:2,created_at:'2026-11-01T00:00:00Z',deleting}],saved,requested=false;
   w.supabase={createClient:()=>({auth:{getUser:async()=>({data:{user:guest?null:{id}}}),onAuthStateChange:()=>{}},storage:{from:()=>({upload:async()=>({}),remove:async()=>({})})},rpc:async(name,args)=>{
-    let {p_action:a,p_payload:p}=args;if(name==='group_home_sorted'){a='home';p={query:args.p_query,sort:args.p_sort,mine:args.p_mine};}
+    let {p_action:a,p_payload:p}=args;if(name==='group_home_sorted'){a='home';p={query:args.p_query,sort:args.p_sort,mine:args.p_mine};}if(name==='group_covers'){a='covers';p={ids:args.p_room_ids};}
     calls.push([a,p]);const response=respond?.(a,p,name);if(response!==undefined)return response;let data=[];
     if(name==='group_invitation'){
       if(a==='search')data=[{user_id:other,nickname:'수빈',invited:false}];
@@ -328,7 +328,7 @@ test('failed invitation declines preserve age restrictions and can be retried',a
 test('home uses one request and simultaneous refreshes share their work',async()=>{
   const pending=deferred();let homeCalls=0;
   const f=fixture({respond:a=>{if(a==='home'&&++homeCalls>1)return pending.promise;}});try{
-    await tick();assert.deepEqual(f.calls.map(([a])=>a),['home']);
+    await tick();assert.deepEqual(f.calls.map(([a])=>a).filter(a=>a!=='covers'),['home'],'one directory read; covers are looked up separately');
     f.w.document.dispatchEvent(new f.w.Event('visibilitychange'));f.w.document.dispatchEvent(new f.w.Event('visibilitychange'));await tick();
     assert.equal(homeCalls,2,'overlapping background refreshes make one request');
     pending.resolve({data:{rooms:[],directory:[],invitations:[]}});await tick();
@@ -887,5 +887,65 @@ test('member room links survive sign-in while missing rooms reveal only a generi
   await tick();assert.equal(f.w.location.hash,'');assert.ok(f.w.document.querySelector('#directory'));
   assert.match(f.w.document.querySelector('#app [role=status]').textContent,/그룹을 열 수 없어요/);
   assert.ok(!f.calls.some(([action])=>action==='feed'));
+ }finally{f.dom.window.close();}
+});
+
+test('the room header keeps ← 목록, the name and one ··· menu for the other actions',async()=>{
+ const f=fixture({hash:'#room='+room});
+ try{
+  await tick();const d=f.w.document,hero=d.querySelector('.group-room-hero');
+  assert.ok(hero,'the room banner is the header');
+  const top=hero.querySelector('.hero-top');
+  assert.deepEqual([...top.children].map(el=>el.tagName),['BUTTON','H1','BUTTON'],'one row holds the way back, the name and the menu');
+  assert.match(top.querySelector('[data-action=home]').textContent,/목록/);
+  assert.equal(top.querySelector('h1').textContent,'주말 여행단');
+  const toggle=top.querySelector('[data-action=room-menu]');
+  assert.equal(toggle.getAttribute('aria-haspopup'),'menu');
+  assert.equal(toggle.getAttribute('aria-expanded'),'false');
+  const menu=()=>d.querySelector('#room-more-menu');
+  assert.ok(menu().hidden,'the secondary actions stay folded away');
+  assert.deepEqual([...menu().querySelectorAll('[role=menuitem]')].map(button=>button.dataset.action),['share-page','share','manage','refresh']);
+  // Only the ··· menu carries the secondary actions now.
+  assert.equal(d.querySelectorAll('.room-context button').length,0);
+  assert.equal([...d.querySelectorAll('[data-action=manage],[data-action=share],[data-action=share-page]')].filter(button=>!button.closest('#room-more-menu')).length,0,'no secondary action stands outside the menu');
+  toggle.click();await tick();
+  assert.equal(menu().hidden,false);
+  assert.equal(toggle.getAttribute('aria-expanded'),'true');
+  // Picking an item runs the action and folds the menu away again.
+  const feeds=()=>f.calls.filter(([action])=>action==='feed').length,before=feeds();
+  menu().querySelector('[data-action=refresh]').click();await tick();await tick();
+  assert.equal(d.querySelector('#room-more-menu').hidden,true);
+  assert.equal(feeds(),before+1,'새로고침 reloads the room feed');
+  // Escape and a tap elsewhere close it without touching the feed.
+  d.querySelector('[data-action=room-menu]').click();await tick();
+  assert.equal(d.querySelector('#room-more-menu').hidden,false);
+  d.dispatchEvent(new f.w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+  await tick();
+  assert.equal(d.querySelector('#room-more-menu').hidden,true);
+  d.querySelector('[data-action=room-menu]').click();await tick();
+  d.querySelector('.room-context').click();await tick();
+  assert.equal(d.querySelector('#room-more-menu').hidden,true,'a tap on the room details closes the menu');
+  assert.equal(feeds(),before+1);
+ }finally{f.dom.window.close();}
+});
+
+test('the room toolbar keeps the view switch, search and compose on one line above thin filter chips',async()=>{
+ const f=fixture({hash:'#room='+room});
+ try{
+  await tick();const d=f.w.document,toolbar=d.querySelector('.room-toolbar');
+  assert.ok(toolbar,'the room toolbar exists');
+  assert.deepEqual([...toolbar.children].map(el=>el.className.split(' ').at(-1)),['view','group-search-form','room-compose']);
+  assert.equal(toolbar.querySelector('[data-action=refresh]'),null,'refresh moved into the ··· menu');
+  assert.deepEqual([...toolbar.querySelectorAll('[data-view]')].map(button=>button.textContent),['목록','캘린더']);
+  assert.ok(toolbar.querySelector('#search'));
+  assert.match(toolbar.querySelector('[data-action=compose]').textContent,/올리기/);
+  const filters=d.querySelector('.filter-row');
+  assert.deepEqual([...filters.querySelectorAll('[data-filter]')].map(button=>button.textContent),['전체','글·사진·동영상','계획']);
+  assert.equal(filters.querySelector('#result-caption').textContent,'최근 올린 순서');
+  assert.equal(d.querySelector('.result-heading'),null,'the sort caption shares the filter line');
+  filters.querySelector('[data-filter=event]').click();await tick();
+  assert.equal(d.querySelector('[data-filter=event]').getAttribute('aria-pressed'),'true');
+  d.querySelector('[data-view=calendar]').click();await tick();
+  assert.equal(d.querySelector('[data-view=calendar]').getAttribute('aria-pressed'),'true');
  }finally{f.dom.window.close();}
 });

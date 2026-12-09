@@ -2,8 +2,8 @@ import {attachReaderTools} from './reader-tools.mjs?v=20261120-saju-story2';
 import {readingDetailText} from './reading-detail.mjs?v=20261114-saju-depth1';
 import {keepCompatibilityCard} from './reading-selection.mjs?v=20261120-saju-prune1';
 import {readingScopeText} from './reading-scope.mjs?v=20261120-saju-voice1';
-import { SajuPayment } from './payment.js?v=20261115-saju-reopen1';
-import { SajuCompatibilityPayment, COMPATIBILITY_PRICE } from './compatibility-payment.mjs?v=20261113-compatibility20-1';
+import { SajuPayment } from './payment.js?v=20261208-zu2';
+import { SajuCompatibilityPayment, COMPATIBILITY_PRICE } from './compatibility-payment.mjs?v=20261208-zu2';
 import { compatibilityScoreText } from './compatibility-score-view.mjs?v=20261114-saju-copy1';
 import { compatibilityPeopleText, compatibilityPersonLabels } from './compatibility-people-view.mjs?v=20261120-saju-prune1';
 import { SajuSavedProfiles, SAVED_PROFILES_PREFIX } from './saved-profiles.mjs?v=20261113-saju-reader1';
@@ -164,11 +164,11 @@ function updateOffer() {
   const active=Boolean(offer?.status?.entitlement&&compatibility?.isActive(offer.status.entitlement));
   const charge=savedOnly||preview||active?0:COMPATIBILITY_PRICE;
   button.dataset.expectedCharge=String(charge);
-  $('compatibility-price').textContent=preview?'궁합 · 관리자 미리보기':active?'궁합 · 다시 보기 0쭈':`궁합 · ${COMPATIBILITY_PRICE}쭈`;
-  $('compatibility-wallet').textContent=preview?'관리자 미리보기 · 차감 없음':signedIn&&Number.isSafeInteger(billing.balance)?`보유 ${new Intl.NumberFormat('ko-KR').format(billing.balance)}쭈`:initialized?'로그인 후 두 사람의 궁합을 펼칠 수 있어요.':'로그인과 보유 쭈를 확인하고 있어요.';
+  $('compatibility-price').textContent=preview?'궁합 · 관리자 미리보기':active?'궁합 · 다시 보기 0 ZU':`궁합 · ${COMPATIBILITY_PRICE} ZU`;
+  $('compatibility-wallet').textContent=preview?'관리자 미리보기 · 차감 없음':signedIn&&Number.isSafeInteger(billing.balance)?`보유 ${new Intl.NumberFormat('ko-KR').format(billing.balance)} ZU`:initialized?'로그인 후 두 사람의 궁합을 펼칠 수 있어요.':'로그인과 보유 ZU를 확인하고 있어요.';
   $('compatibility-login').hidden=signedIn||preview;
   button.disabled=busy||quoteBusy||(!initialized&&!initFailed);
-  button.querySelector('span').textContent=busy?'두 사람의 궁합을 준비하고 있어요…':quoteBusy?'이용 내역 확인 중…':preview?'궁합 미리보기':active?'궁합 다시 보기 · 0쭈':`${COMPATIBILITY_PRICE}쭈로 궁합 펼치기`;
+  button.querySelector('span').textContent=busy?'두 사람의 궁합을 준비하고 있어요…':quoteBusy?'이용 내역 확인 중…':preview?'궁합 미리보기':active?'궁합 다시 보기 · 0 ZU':`${COMPATIBILITY_PRICE} ZU로 궁합 펼치기`;
   if(savedOnly) {
     button.disabled=busy||quoteBusy||!initialized||!(active||preview);
     if(!active&&!preview) {
@@ -301,7 +301,7 @@ function copyText(reading,chart,partner,names) {
 function expiresLabel(access) {
   if(access.adminPreview)return '관리자 미리보기 · 차감 없음';
   const end=new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Seoul'}).format(new Date(access.expires_at));
-  return `결제 후 24시간 · ${end}까지 · 같은 두 사람 다시 보기 0쭈`;
+  return `결제 후 24시간 · ${end}까지 · 같은 두 사람 다시 보기 0 ZU`;
 }
 form.addEventListener('submit',async event=>{
   event.preventDefault();

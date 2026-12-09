@@ -1,4 +1,4 @@
-const ageNotice='한국시간 기준으로 만 19세가 되는 해의 1월 1일부터 파장을 이용할 수 있어요.';
+const ageNotice='한국 시간 기준으로 만 19세가 되는 해의 1월 1일부터 파장을 이용할 수 있어요.';
 let verifiedUser;
 export async function sameMember(db) {
   const expected=verifiedUser;

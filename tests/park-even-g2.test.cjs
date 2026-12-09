@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'..');
 const row=(id,body,band,extra={})=>({id,body,distance_band:band,kind:'memo',tags:[],...extra});
 const cards=[row('a','첫 카드','근처'),row('b','둘째 카드','2km'),row('c','먼 카드','12km'),row('z','숨김','근처',{tags:['19금']})];
 
-async function setup({now=Date.now(),granted=false,user='member',installed=false,guestFix,nativeFix,replies,weather,nearby=cards,recent=[row('pub','공개 원글',null)],publicItems=[]}={}) {
+async function setup({now=Date.now(),granted=false,user='member',installed=false,guestFix,nativeFix,replies,weather,nearby=cards,recent=[row('pub','공개 원글',null)],publicItems=[],district}={}) {
   const elements=new Map(), window=new EventTarget();
   const get=id=>{
     if(!elements.has(id))elements.set(id,Object.assign(new EventTarget(),{parentElement:{},textContent:'',focus(){},hidden:false}));
@@ -46,6 +46,7 @@ async function setup({now=Date.now(),granted=false,user='member',installed=false
   const {createSpeedMeter} = await import('../note/rokid-agent/lib/speed.js');
   ctx.createSpeedMeter = createSpeedMeter;
   ctx.cityAt=(await import('../note/glasses-city.mjs')).cityAt;
+  ctx.districtAt=async(...args)=>typeof district==='function'?district(...args):district||'';
   vm.runInNewContext(readFileSync(path.join(root,'note/glasses.js'),'utf8').replace(/^import .*?;\r?\n/gm,''),ctx);
   await delay(20);
   return {window,document,perm,get,calls,hud:window.OJJUDA_GLASS_PREVIEW,
@@ -64,10 +65,26 @@ test('current location on entry, nearby cards, consented weather, stale speed an
   assert.equal(hud.getView().card.count,3);
   hud.setBattery(0,true);assert.equal(get('glass-battery').textContent,'0% ⚡');
   hud.setBattery(null);assert.equal(get('glass-battery').textContent,'—%');
-  advance(16000);assert.equal(get('glass-speed').textContent,'— km/h');
+  // A lost signal holds the last measured speed as an estimate, then lets it go.
+  advance(16000);assert.equal(get('glass-speed').textContent,'~11 km/h');
+  advance(12000);assert.equal(get('glass-speed').textContent,'— km/h');
   revoke();assert.equal(hud.getView().card,null);assert.equal(get('glass-first-distance').textContent,'');
   get('glass-sample').onclick();assert.equal(hud.getView().sample,true);
   signOut();assert.equal(hud.getView().card,null);assert.equal(get('glass-weather').textContent,'날씨 · 현재 위치');
+});
+test('a coarse fix moves the city, the cards and the weather but never the speed',async()=>{
+  const {get,hud,calls,advance}=await setup({granted:true});
+  assert.equal(get('glass-speed').textContent,'10.8 km/h');
+  advance(2000);
+  // A cell-tower sized circle twenty kilometres away is not a 300 km/h sprint.
+  hud.setLocation({latitude:37.8,longitude:127.2,accuracy:200,speed:80});await delay(0);
+  assert.equal(get('glass-speed').textContent,'10.8 km/h');
+  assert.ok(calls.some(c=>c.params.p_sort==='nearby'&&c.params.p_lat>37.7),'the coarse fix still reloads nearby cards');
+  advance(2000);
+  hud.setLocation({latitude:37.5665,longitude:126.978,accuracy:6,speed:3,fallback:'medium'});await delay(0);
+  assert.equal(get('glass-speed').textContent,'10.8 km/h','a lower-accuracy fallback fix is kept out of the speed too');
+  advance(16000);
+  assert.equal(get('glass-speed').textContent,'~11 km/h','the last measured speed survives the gap');
 });
 test('existing permission starts nearby cards and preserves a temperature-only KMA observation',async()=>{
   const {get,hud,calls,perm}=await setup({granted:true,weather:async()=>({ok:true,json:async()=>({source:'kma',temperature:0,label:'',expiresAt:Date.now()+60000})})});
@@ -146,6 +163,43 @@ test('visible replies use their own bands, paginate, retry and discard stale res
   assert.equal(get('glass-reader-body').textContent,'먼 카드');
   assert.equal(JSON.stringify(hud.getView()).includes('latitude'),false);
 });
+test('the district line sits under the city and clears when the city changes',async()=>{
+  const {get,hud,advance}=await setup({granted:true,district:lat=>lat>36.5?'종로구 사직동':'수성구 만촌1동'});
+  await delay(10);
+  assert.equal(get('glass-district').textContent,'종로구 사직동');
+  assert.equal(get('glass-district').hidden,false);
+  assert.equal(hud.getView().district,'종로구 사직동');
+  assert.equal(hud.getView().city,'서울');
+  assert.equal(get('glass-weather').textContent,'서울 · -2°C · 눈','the region and weather line stays as it was');
+  advance(2000);
+  hud.setLocation({latitude:35.8721,longitude:128.6488,accuracy:6,speed:3});
+  assert.equal(hud.getView().city,'대구','the fix moved to another city');
+  assert.equal(hud.getView().district,'','the old 구·동 does not stay under the new city');
+  await delay(10);
+  assert.equal(get('glass-district').textContent,'수성구 만촌1동');
+});
+
+test('walking about half a kilometre re-reads the card kilometres before the minute is up',async()=>{
+  const {hud,calls,advance}=await setup({granted:true});
+  const nearby=()=>calls.filter(c=>c.params.p_sort==='nearby');
+  assert.equal(nearby().length,1);
+  advance(11000);
+  hud.setLocation({latitude:37.5665,longitude:126.978,accuracy:6,speed:3});await delay(0);
+  assert.equal(nearby().length,1,'standing still keeps the minute between reads');
+  hud.setLocation({latitude:37.5721,longitude:126.978,accuracy:6,speed:3});await delay(0);
+  assert.equal(nearby().length,2,'a six hundred metre walk reads the cards again');
+  assert.equal(nearby().at(-1).params.p_lat,37.5721,'the new place is the one asked about');
+  advance(3000);
+  hud.setLocation({latitude:37.5784,longitude:126.978,accuracy:6,speed:3});await delay(0);
+  assert.equal(nearby().length,2,'the ten-second floor holds back a second read');
+  advance(8000);
+  hud.setLocation({latitude:37.5785,longitude:126.978,accuracy:6,speed:3});await delay(0);
+  assert.equal(nearby().length,3,'once ten seconds have passed the moved place is read');
+  advance(2000);
+  hud.setLocation({latitude:37.5801,longitude:126.978,accuracy:6,speed:3});await delay(0);
+  assert.equal(nearby().length,3,'a short step under five hundred metres still waits');
+});
+
 test('local midnight updates the clock, date and weekday together',async()=>{
   const {get,hud,advance}=await setup({now:new Date(2026,10,27,23,59,59,900).getTime()});
   assert.equal(get('glass-clock').textContent,'11월 27일 (금) · 23:59');
@@ -176,6 +230,23 @@ test('the G2 renders distance inside the lower right of each message, within the
   }
 });
 
+test('a slow precise fix falls back to one coarse request marked as such',async()=>{
+  const reader=(bridge)=>{
+    const code=readFileSync(path.join(root,'note/glasses-even-g2.mjs'),'utf8')
+      .replace(/^import [^;]+;/,'').replaceAll('export ', '');
+    return vm.runInNewContext(code+'\nreadPhonePosition',{window:new EventTarget(),setTimeout,clearTimeout,
+      waitForEvenAppBridge:async()=>bridge,AppLocationAccuracy:{Low:'low',Medium:'medium',High:'high'}});
+  };
+  const asked=await [];
+  const empty=reader({async getAppLocation(options){asked.push([options.accuracy,options.timeoutMs]);return null;}});
+  await assert.rejects(empty(),/위치 기능과 Even 앱의 위치 권한/);
+  assert.deepEqual(asked,[['high',6500],['medium',6000]],'the precise fix is asked first, then one coarse fix');
+  const slow=reader({async getAppLocation(o){return o.accuracy==='high'?null:{latitude:37.5,longitude:127.1,accuracy:180};}});
+  const coarse=await slow();
+  assert.equal(coarse.fallback,'medium');assert.equal(coarse.accuracy,180);
+  const precise=await reader({async getAppLocation(){return {latitude:37.5,longitude:127.1,accuracy:6};}})();
+  assert.deepEqual(precise,{latitude:37.5,longitude:127.1,accuracy:6});
+});
 test('public nested replies open from their parent and return to the same sibling',async()=>{
   const {get,hud}=await setup({user:null});
   get('glass-sample').onclick();hud.select();hud.move(1);
@@ -214,7 +285,7 @@ test('G2 startup waits for a connected device, opens a simple page and retains c
     .replace(/^import [^;]+;/,'').replaceAll('export ', '');
   const attach=vm.runInNewContext(code+'\nattachEvenG2',{window:new EventTarget(),setTimeout,clearTimeout,
     waitForEvenAppBridge:async()=>bridge});
-  const hud={setBattery(){},getView(){return {time:'19:43',cards:[{oneLine:'공원 카드',distance:''}],weather:'4°C'};}};
+  const hud={setBattery(){},getView(){return {time:'19:43',cards:[{oneLine:'공원 카드',distance:''}],weather:'4°C',city:'김천시',district:'남면'};}};
   await assert.rejects(attach(hud),/DEVICE/);assert.equal(bridge.starts.length,0);
   bridge.connected=true;
   const device=await attach(hud);
@@ -222,6 +293,7 @@ test('G2 startup waits for a connected device, opens a simple page and retains c
   assert.equal(bridge.starts.length,1);
   assert.equal(bridge.starts[0].containerTotalNum,1);
   assert.match(bridge.starts[0].textObject[0].content,/공원 카드/);
+  assert.match(bridge.starts[0].textObject[0].content,/김천시 남면/,'the plain page keeps the city and the 구·동 too');
   assert.match(bridge.updates.at(-1).content,/공원 카드/);
   device.dispose();
 });

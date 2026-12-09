@@ -140,7 +140,7 @@ final class BurstBrowser {
         navigation.setVisibility(expanded?View.VISIBLE:View.GONE);
         more.setText(expanded?"접기":"다른 "+(frame.count-1)+"장 보기");
         more.setVisibility(frame.count>1?View.VISIBLE:View.GONE);
-        String rank=frame.openEyes>0?"모두 눈 뜬 컷":"대표 컷";
+        String rank=frame.allOpenFaces>1?"모두 눈 뜬 컷":frame.allOpenFaces==1?"눈 뜬 컷":"대표 컷";
         position.setText(!image.isEnabled()?"사진을 열 수 없어요":
                 expanded?(frame.best?rank+" · ":"")+(frame.number+1)+" / "+frame.count:rank);
         previous.setEnabled(frame.number>0);next.setEnabled(frame.number+1<frame.count);

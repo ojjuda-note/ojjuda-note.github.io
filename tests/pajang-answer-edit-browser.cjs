@@ -155,7 +155,7 @@ async function assertFits(page,dialog,width) {
       await page.getByRole('navigation',{name:'파장 메뉴'}).waitFor();
       if(!query.includes('fixture=join')){
         await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'울림',exact:true}).click();
-        await page.locator('#today-slide-tab-today').click();
+        await page.getByRole('tab',{name:'질문 답변',exact:true}).click();
         await page.locator('#answers .answercard').nth(1).waitFor();
       }
     };

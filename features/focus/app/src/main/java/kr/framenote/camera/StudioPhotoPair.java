@@ -58,22 +58,8 @@ final class StudioPhotoPair extends LinearLayout implements AutoCloseable {
             for(Slot slot:slots)slot.arrange();
             requestLayout();
         }
-        String[] roles=roles(tool);
-        slots[0].bind(roles[0],first,enabled);
-        slots[1].bind(roles[1],second,enabled);
-    }
-
-    private static String[] roles(AiEditOperation tool){
-        if(tool!=null)switch(tool.id){
-            case "face": return new String[]{"가져올 얼굴","적용할 인물"};
-            case "tone": return new String[]{"참고할 색감","적용할 사진"};
-            case "background": return new String[]{"남길 인물","새 배경"};
-            case "couple": return new String[]{"추가할 인물","함께 찍을 사진"};
-            case "garment": return new String[]{"옷을 바꿀 인물","참고할 의상"};
-            case "hair": return new String[]{"머리를 바꿀 인물","참고할 헤어"};
-            case "pose": return new String[]{"포즈를 바꿀 인물","참고할 포즈"};
-        }
-        return new String[]{"첫 번째 사진","두 번째 사진"};
+        slots[0].bind("참고할 색감",first,enabled);
+        slots[1].bind("적용할 사진",second,enabled);
     }
 
     private int dp(float value){return Skin.dp(getContext(),value);}

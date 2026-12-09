@@ -22,7 +22,7 @@ test('a fresh visitor can use the public entrance before auth or member code arr
   assert.equal(title.textContent,'마음이 닿는오늘의 한마디.');
   assert.equal(doc.querySelector('#gate .ojjuda-guest-account-login').getAttribute('href'),'/?auth=login&next=pajang');
   assert.equal(doc.querySelector('#gate a[href*="organization"]'),null);
-  assert.deepEqual([...doc.querySelectorAll('#gate .pajang-public-settings summary .ojjuda-settings-label')].map(node=>node.textContent),['설정','앱 다운로드']);
+  assert.deepEqual([...doc.querySelectorAll('#gate .pajang-public-settings summary .ojjuda-settings-label')].map(node=>node.textContent),['설정']);
   assert.equal(doc.querySelector('#welcome').hidden,true);
   assert.equal(doc.querySelector('#station').hidden,true);
   win.OjjudaGetClient=async()=>({auth:{getSession:async()=>({data:{session:null},error:null})}});

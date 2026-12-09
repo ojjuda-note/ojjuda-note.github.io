@@ -6,6 +6,10 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
+import android.graphics.RectF;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.io.IOException;
 
 /** Conservative suggestions, evaluated locally on the editor's worker thread. */
@@ -16,21 +20,26 @@ final class StudioAuto {
         NoChange(String message){super(message);}
     }
 
-    static Bitmap enhance(Bitmap photo,int amount) throws NoChange {
-        return enhance(photo,amount,false);
+    static Bitmap enhance(Context context,Bitmap photo,int amount) throws NoChange {
+        return enhance(context,photo,amount,false);
     }
 
     // A freshly created cleanup result can be toned in place to keep large photos within budget.
-    static Bitmap enhance(Bitmap photo,int amount,boolean inPlace) throws NoChange {
+    static Bitmap enhance(Context context,Bitmap photo,int amount,boolean inPlace) throws NoChange {
         StudioEffects.check();
         AutoToneCurve curve=new AutoToneCurve(ReferenceLook.sample(photo));
         int strength=Math.round(Math.max(0,Math.min(100,amount))*2.55f);
-        if(!curve.changes || strength==0)throw new NoChange("지금 밝기와 색감이 자연스러워요. 원본을 유지했어요");
+        if(strength==0)throw new NoChange("지금 밝기와 색감이 자연스러워요. 원본을 유지했어요");
+        List<GroupSelfie.Face> faces;
+        try(GroupSelfie detector=new GroupSelfie(context.getAssets(),new ArrayList<>())){
+            faces=detector.detect(photo);
+        }catch(Exception|LinkageError unavailable){faces=Collections.emptyList();}
+        if(!curve.changes && faces.isEmpty())throw new NoChange("지금 밝기와 색감이 자연스러워요. 원본을 유지했어요");
         Bitmap result=inPlace?photo:photo.copy(Bitmap.Config.ARGB_8888,true);
         int[] row=new int[photo.getWidth()];
         boolean changed=false;
         try {
-            for(int y=0;y<photo.getHeight();y++){
+            for(int y=0;curve.changes && y<photo.getHeight();y++){
                 StudioEffects.check();
                 photo.getPixels(row,0,row.length,0,y,row.length,1);
                 for(int x=0;x<row.length;x++){
@@ -39,6 +48,12 @@ final class StudioAuto {
                     changed|=row[x]!=original;
                 }
                 result.setPixels(row,0,row.length,0,y,row.length,1);
+            }
+            for(GroupSelfie.Face face:faces){
+                StudioEffects.check();
+                RectF box=new RectF(face.bounds.left*result.getWidth(),face.bounds.top*result.getHeight(),
+                        face.bounds.right*result.getWidth(),face.bounds.bottom*result.getHeight());
+                changed|=PortraitComplexion.apply(result,box,null,null,0,1,strength/255f);
             }
             if(!changed)throw new NoChange("현재 강도에서 밝기와 색감이 그대로예요");
             return result;
@@ -56,7 +71,7 @@ final class StudioAuto {
                 target=targets(photo,silhouettes);
                 StudioEffects.check();
                 if(target==null)throw new NoChange(NO_TARGET);
-                Bitmap out=StudioInpaint.render(context,photo,target,silhouettes);
+                Bitmap out=StudioInpaint.render(context,photo,target);
                 try {
                     StudioEffects.check();
                     if(amount<100){

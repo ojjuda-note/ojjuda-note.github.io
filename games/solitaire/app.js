@@ -1,8 +1,8 @@
 import './rules.js?v=20261106-solitaire-ranking1';
 import {SUITS,red,copy,createGame,getPile,canMove,move,draw,isWon,canFinish,legalMoves,suggest,validateState,visibleWasteCount,restoreWastePackets} from './engine.js?v=20261106-solitaire-ranking1';
-import {cardFace,CARD_RATIO} from './cards.js?v=20261106-solitaire-images1';
+import {cardFace,CARD_RATIO,CARD_DESIGNS,DEFAULT_DECK} from './cards.js?v=20261209-solitaire-picker1';
 import {gestureSource,HOLD_DELAY} from './gestures.js?v=20261107-solitaire-hold250-1';
-import {playWinAnimation} from './celebration.js?v=20261113-game-popup-order1';
+import {playWinAnimation} from './celebration.js?v=20261209-solitaire-picker1';
 import {overlappingTarget} from './drop-targets.js?v=20261106-solitaire-ranking1';
 import {createViewport} from './viewport.js?v=20261106-solitaire-ranking1';
 const $=s=>document.querySelector(s);
@@ -11,6 +11,24 @@ const SUIT_NAMES={spades:'스페이드',hearts:'하트',clubs:'클로버',diamon
 const cardElements=new Map();
 const recordOwner=new URLSearchParams(location.search).get('owner')||'guest';
 const KEY='ojjuda-solitaire-v1:'+recordOwner;
+const DECK_KEY = 'ojjuda-solitaire-deck-v1:' + recordOwner;
+let deck = DEFAULT_DECK;
+try {
+  const savedDeck = localStorage.getItem(DECK_KEY);
+  if (Object.hasOwn(CARD_DESIGNS, savedDeck)) deck = savedDeck;
+} catch {}
+const TABLE_KEY = 'ojjuda-solitaire-table-v1:' + recordOwner;
+const TABLE_COLORS = Object.freeze({
+  charcoal: '차콜', sand: '모래', sky: '하늘', navy: '남색',
+  green: '초록', teal: '청록', rose: '장미', lavender: '라벤더'
+});
+let tableColor = 'charcoal';
+try {
+  const stored = localStorage.getItem(TABLE_KEY);
+  if (Object.hasOwn(TABLE_COLORS, stored)) tableColor = stored;
+} catch {}
+applyTableColor(tableColor);
+
 const DIFFICULTY_KEY='ojjuda-solitaire-difficulty-v1:'+recordOwner;
 // Preference changes must never overwrite an unfinished solitaire game.
 function preferredDraw(){
@@ -56,7 +74,7 @@ function makeCard(c,source){
   if(!card){
     card=document.createElement('button');card.type='button';card.dataset.cardId=c.id;
     // Keep both sides in the same node, ready before the covering card moves.
-    card.innerHTML=`<span class="card-front">${cardFace(c)}</span><span class="card-back">${cardFace({up:false})}</span>`;
+    card.innerHTML=`<span class="card-front">${cardFace(c, deck)}</span><span class="card-back">${cardFace({up:false})}</span>`;
     const art=card.querySelector('.card-front img');
     art.decoding='async';art.fetchPriority=c.up?'high':'low';
     art.decode?.().catch(()=>{});
@@ -80,6 +98,7 @@ function makePile(type,col,label,symbol){
 }
 function updateStats(){
   $('#time').textContent=formatTime(elapsed);
+  $('#change-deck').disabled=locked;
   $('#undo').disabled=!history.length || locked;$('#auto').hidden=!canFinish(state);$('#auto').disabled=locked;$('#hint').disabled=locked||isWon(state);
   $('#mode-label').textContent=`${state.drawCount===1?'초보':'보통'} · ${state.drawCount}장`;
 }
@@ -253,7 +272,80 @@ function chooseEntryDraw(value,remember=false){
     button.classList.toggle('on',active);
   });
 }
+function rememberDeck(value) {
+  if (deck === value) return;
+  deck = value;
+  cardElements.clear();
+  try { localStorage.setItem(DECK_KEY, value); } catch {}
+}
+
+function applyTableColor(value) {
+  const root = document.documentElement;
+  root.dataset.tablePalette = value;
+  const bar = getComputedStyle(root).getPropertyValue('--table-bar').trim();
+  if (bar) document.querySelector('meta[name="theme-color"]').content = bar;
+}
+
+function rememberTableColor(value) {
+  if (tableColor === value) return;
+  tableColor = value;
+  applyTableColor(value);
+  try { localStorage.setItem(TABLE_KEY, value); } catch {}
+}
+
+function showTableChoices(host, onChoose, compact = false) {
+  const group = host.id + '-colors';
+  const options = Object.entries(TABLE_COLORS).map(([id, name]) =>
+    `<label class="table-option"><input type="radio" name="${group}" value="${id}" ${id === tableColor ? 'checked' : ''}><span class="table-chip"><i data-table-palette="${id}" aria-hidden="true"></i>${name}</span></label>`
+  ).join('');
+  const picker = `<fieldset class="table-picker"><legend>게임판 배경</legend><div class="table-options">${options}</div></fieldset>`;
+  host.innerHTML = compact
+    ? `<details class="table-disclosure"><summary>게임판 배경 <span class="table-current"><i data-table-palette="${tableColor}" aria-hidden="true"></i><span>${TABLE_COLORS[tableColor]}</span></span></summary>${picker}</details>`
+    : picker;
+  host.onchange = event => {
+    const {name, value} = event.target;
+    if (name !== group || !Object.hasOwn(TABLE_COLORS, value)) return;
+    if (compact) {
+      const current = host.querySelector('.table-current');
+      current.querySelector('i').dataset.tablePalette = value;
+      current.querySelector('span').textContent = TABLE_COLORS[value];
+    }
+    onChoose(value);
+  };
+}
+
+function showDeckChoices(host, onChoose) {
+  host.innerHTML = `<fieldset class="deck-picker"><legend>네 가지 중 보기 편한 카드를 고르세요</legend><div class="deck-options">${Object.entries(CARD_DESIGNS).map(([id, label]) =>
+    `<button type="button" class="deck-option" data-deck="${id}" aria-label="${label}" aria-pressed="${id === deck}"><span class="deck-mat" aria-hidden="true"><span class="deck-sample">${cardFace({suit:'hearts', rank:7, up:true}, id)}</span></span><span class="deck-name">${label}</span></button>`
+  ).join('')}</div></fieldset>`;
+  host.onclick = event => {
+    const option = event.target.closest('button[data-deck]');
+    if (!option || !host.contains(option)) return;
+    for (const button of host.querySelectorAll('[data-deck]')) {
+      button.setAttribute('aria-pressed', String(button === option));
+    }
+    onChoose(option.dataset.deck);
+  };
+}
+
+function changeDeck(value) {
+  if (value === deck) return;
+  rememberDeck(value);
+  render();
+}
+
+$('#change-deck').onclick = () => {
+  if (locked) return;
+  if (pointer) endDrag({pointerId:pointer.id}, true);
+  openDialog('<h2 class="dialog-title">카드바꿈</h2><div id="in-game-table"></div><div class="in-game-decks"></div><div class="dialog-buttons"><button data-close>닫기</button></div>');
+  showTableChoices($('#in-game-table'), rememberTableColor);
+  const choices = dialog.querySelector('.in-game-decks');
+  showDeckChoices(choices, value => { changeDeck(value); dialog.close(); });
+  choices.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+};
 function showEntry(){
+  showTableChoices($('#entry-table'), rememberTableColor, true);
+  showDeckChoices($('#entry-decks'), changeDeck);
   const resumable=(started||state.moves>0)&&!isWon(state);
   chooseEntryDraw(preferredDraw());
   $('#entry-continue').hidden=!resumable;
@@ -282,10 +374,15 @@ function openDialog(html){
 dialog.addEventListener('close',()=>{lastTick=Date.now();});
 function newGameDialog(){
   if(locked&&!isWon(state))return;
-  stopCelebration();let chosen=preferredDraw();
-  openDialog(`<div class="dialog-icon">♠</div><div class="dialog-kicker">A FRESH START</div><h2 class="dialog-title">새로운 한 판</h2><p class="dialog-text">${state.moves&&!isWon(state)?'진행 중인 게임은 새 게임으로 바뀌어요.':'카드를 섞고, 천천히 시작해 볼까요?'}<br>난이도를 골라 주세요.</p><div class="draw-options"><button class="draw-option ${chosen===1?'active':''}" data-draw="1" aria-pressed="${chosen===1}"><strong>초보</strong><small>한 번에 1장씩 공개</small></button><button class="draw-option ${chosen===3?'active':''}" data-draw="3" aria-pressed="${chosen===3}"><strong>보통</strong><small>한 번에 3장씩 공개</small></button></div><div class="dialog-buttons"><button data-close>돌아가기</button><button class="primary" id="start-new">게임 시작</button></div>`);
+  stopCelebration();let chosen=preferredDraw(), chosenDeck=deck, chosenTable=tableColor;
+  openDialog(`<div class="dialog-icon">♠</div><div class="dialog-kicker">A FRESH START</div><h2 class="dialog-title">새로운 한 판</h2><p class="dialog-text">${state.moves&&!isWon(state)?'진행 중인 게임은 새 게임으로 바뀌어요.':'카드를 섞고, 천천히 시작해 볼까요?'}<br>난이도를 골라 주세요.</p><div class="draw-options"><button class="draw-option ${chosen===1?'active':''}" data-draw="1" aria-pressed="${chosen===1}"><strong>초보</strong><small>한 번에 1장씩 공개</small></button><button class="draw-option ${chosen===3?'active':''}" data-draw="3" aria-pressed="${chosen===3}"><strong>보통</strong><small>한 번에 3장씩 공개</small></button></div><div id="new-game-table"></div><div id="new-game-decks"></div><div class="dialog-buttons"><button data-close>돌아가기</button><button class="primary" id="start-new">게임 시작</button></div>`);
   dialog.querySelectorAll('[data-draw]').forEach(b=>b.onclick=()=>{chosen=Number(b.dataset.draw);rememberDraw(chosen);dialog.querySelectorAll('[data-draw]').forEach(x=>{x.classList.toggle('active',Number(x.dataset.draw)===chosen);x.setAttribute('aria-pressed',String(Number(x.dataset.draw)===chosen));});});
-  $('#start-new').onclick=()=>startNewGame(chosen);
+  showTableChoices($('#new-game-table'), value => {
+    chosenTable = value;
+    $('#new-game-decks').dataset.tablePalette = value;
+  }, true);
+  showDeckChoices($('#new-game-decks'), value => { chosenDeck = value; });
+  $('#start-new').onclick=()=>{ rememberTableColor(chosenTable); rememberDeck(chosenDeck); startNewGame(chosen); };
 }
 function stopCelebration(){
   const stop=stopWinAnimation;stopWinAnimation=null;winPlaying=false;locked=false;stop?.();
@@ -316,7 +413,7 @@ function win(){
   save();submitCompletion();
   winPlaying=true;locked=true;updateStats();
   const complete=()=>{if(!winPlaying)return;stopWinAnimation=null;winPlaying=false;locked=false;updateStats();showWinResult();};
-  try{const stop=playWinAnimation(complete,{onExit:()=>{notifyArcade('ojjuda-game-finished');leaveArcade();},onRestart:()=>{notifyArcade('ojjuda-game-finished');startNewGame();}});if(winPlaying)stopWinAnimation=stop;}
+  try{const stop=playWinAnimation(complete,{design:deck,onExit:()=>{notifyArcade('ojjuda-game-finished');leaveArcade();},onRestart:()=>{notifyArcade('ojjuda-game-finished');startNewGame();}});if(winPlaying)stopWinAnimation=stop;}
   catch{complete();}
 }
 function showWinResult(){

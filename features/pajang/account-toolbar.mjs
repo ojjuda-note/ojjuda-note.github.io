@@ -1,6 +1,6 @@
-import {client} from './member.mjs?v=20261205-member-age1';
+import {client} from './member.mjs?v=20261208-hangeul-zu1';
 import '../../note/notifications.js?v=20261201-notification-apps1';
-import '../wallet/ju-charge.js?v=20261204-agit-menu2';
+import '../wallet/ju-charge.js?v=20261208-hangeul-zu1';
 
 // This public toolbar shares the same authenticated client as the member app.
 // Balances are never seeded from a demo value or a previous account's storage.

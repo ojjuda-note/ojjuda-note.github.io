@@ -98,9 +98,9 @@ test('solar and lunar representations reopen the same purchased product without 
 test('legacy bundle recovery and verified admin preview do not create new product charges', async t => {
   for(const mode of [{legacyBundle:true},{adminPreview:true}]){
     const h=await harness(mode);t.after(h.close);h.fill({topic:'annual'});h.submit();await h.ready('annual',2026);
-    h.pickReport('monthly',2027);assert.match(h.$('open-product').textContent,/0쭈|미리보기/);
+    h.pickReport('monthly',2027);assert.match(h.$('open-product').textContent,/0 ZU|미리보기/);
     h.$('open-product').click();await h.ready('monthly',2027);
-    h.pickReport('all',2026);assert.match(h.$('open-product').textContent,/0쭈|미리보기/);
+    h.pickReport('all',2026);assert.match(h.$('open-product').textContent,/0 ZU|미리보기/);
     h.$('open-product').click();await h.ready('all',2026);
     assert.equal(h.state.charges,0);assert.equal(monthChoices(h).length,12);
     for(const button of monthChoices(h))assert.equal(chooseStory(h.$('reading-page-select'),button.dataset.readingTarget).dataset.storySource,button.dataset.readingTarget);
@@ -111,12 +111,12 @@ test('the explicit thirty-ju full purchase opens all three readings and each can
   const h=await harness();t.after(h.close);h.fill({topic:'all',hour:8,minute:37,gender:'female'});
   await waitFor(()=>h.state.statusCalls.length>0&&!h.$('open-story').disabled);
   assert.equal(h.$('entry-year-field').hidden,false);
-  assert.match(h.$('entry-price-value').textContent,/2026.*전체 풀이.*30쭈/);
-  assert.match(h.$('open-story').textContent,/30쭈로.*전체 풀이/);
+  assert.match(h.$('entry-price-value').textContent,/2026.*전체 풀이.*30 ZU/);
+  assert.match(h.$('open-story').textContent,/30 ZU로.*전체 풀이/);
   for(const topic of ['lifelong','annual','monthly']) {
-    assert.equal(h.window.document.querySelector(`[data-entry-price="${topic}"]`).textContent,'10쭈');
+    assert.equal(h.window.document.querySelector(`[data-entry-price="${topic}"]`).textContent,'10 ZU');
   }
-  assert.match(h.$('entry-price-note').textContent,/결제 후 24시간.*다시 보기 0쭈.*다시 결제.*이용 시간이 남은 항목/);
+  assert.match(h.$('entry-price-note').textContent,/결제 후 24시간.*다시 보기 0 ZU.*다시 결제.*이용 시간이 남은 항목/);
   assert.equal(h.state.starts.length,0,'selecting the full product only checks ownership');
   h.submit();await h.ready('all',2026);
   assert.deepEqual(h.state.chargedAmounts,[30]);assert.equal(h.state.coins,0);
@@ -156,7 +156,7 @@ test('the explicit thirty-ju full purchase opens all three readings and each can
   assert.ok(h.state.copies[0].endsWith((await model(h)).copyByCategory.all),'copy retains the complete authored combined reading');
   for (const topic of ['lifelong','annual','monthly','all']) {
     h.pickReport(topic,2026);
-    assert.match(h.$('open-product').textContent,/0쭈/);
+    assert.match(h.$('open-product').textContent,/0 ZU/);
     h.$('open-product').click();await h.ready(topic,topic==='lifelong'?0:2026);
     const includesPortrait=topic==='lifelong'||topic==='all';
     const reading=await model(h),portraitChoices=choices(h).filter(button=>reading.personPortrait.cards.some(card=>card.title===button.textContent||card.label===button.textContent));
@@ -178,9 +178,9 @@ test('full purchase deducts only missing products and another year keeps lifelon
   const h=await harness();t.after(h.close);h.fill();h.submit();await h.ready();
   const before=h.$('report-content').textContent;
   h.pickReport('all',2026);
-  assert.match(h.$('product-offer').textContent,/전체 풀이.*남은 20쭈/);
-  assert.match(h.$('open-product').textContent,/남은 20쭈로/);
-  assert.equal(h.window.document.querySelector('[data-report-price="all"]').textContent,'남은 20쭈');
+  assert.match(h.$('product-offer').textContent,/전체 풀이.*남은 20 ZU/);
+  assert.match(h.$('open-product').textContent,/남은 20 ZU로/);
+  assert.equal(h.window.document.querySelector('[data-report-price="all"]').textContent,'남은 20 ZU');
   assert.equal(h.state.starts.length,1);assert.equal(h.$('report-content').textContent,before);
   await copy(h);
   assert.doesNotMatch(h.state.copies[0],/2026년 12월/,'the old purchased copy remains active before full purchase');
@@ -188,7 +188,7 @@ test('full purchase deducts only missing products and another year keeps lifelon
   assert.deepEqual(h.state.chargedAmounts,[10,20]);assert.equal(h.state.coins,0);
   h.pickReport('all',2027);
   assert.equal(h.$('report-content').dataset.year,'2026');
-  assert.match(h.$('open-product').textContent,/남은 20쭈로.*2027/);
+  assert.match(h.$('open-product').textContent,/남은 20 ZU로.*2027/);
   assert.equal(h.state.starts.length,2,'changing the full-reading year never starts a purchase');
   h.state.coins=20;
   h.$('open-product').click();await h.ready('all',2027);
@@ -204,12 +204,12 @@ test('three separate purchases unlock the combined reading at zero extra ju', as
   const h=await harness();t.after(h.close);h.fill();h.submit();await h.ready();
   for (const topic of ['annual','monthly']) {h.pickReport(topic);h.$('open-product').click();await h.ready(topic,2026);}
   assert.deepEqual(h.state.chargedAmounts,[10,10,10]);assert.equal(h.state.coins,0);
-  h.pickReport('all');assert.match(h.$('open-product').textContent,/0쭈/);
+  h.pickReport('all');assert.match(h.$('open-product').textContent,/0 ZU/);
   assert.equal(h.window.document.querySelector('[data-report-price="all"]').textContent,'이용 가능');
   h.$('open-product').click();await h.ready('all',2026);
   assert.deepEqual(h.state.chargedAmounts,[10,10,10]);assert.equal(h.state.coins,0);
   h.openTools();h.$('edit-birth').click();h.fill({topic:'all'});
-  await waitFor(()=>!h.$('open-story').disabled&&/0쭈/.test(h.$('open-story').textContent));
+  await waitFor(()=>!h.$('open-story').disabled&&/0 ZU/.test(h.$('open-story').textContent));
   h.submit();await h.ready('all',2026);
   assert.deepEqual(h.state.chargedAmounts,[10,10,10]);
 });
@@ -217,7 +217,7 @@ test('three separate purchases unlock the combined reading at zero extra ju', as
 test('an insufficient full-reading balance exposes no partial report or purchase', async t => {
   const h=await harness({coins:29});t.after(h.close);h.fill({topic:'all'});h.submit();
   await waitFor(()=>!h.$('form-error').hidden);
-  assert.match(h.$('form-error').textContent,/30쭈/);
+  assert.match(h.$('form-error').textContent,/30 ZU/);
   assert.equal(h.$('result').hidden,true);assert.equal(h.state.coins,29);
   assertNoReadingScores(h);
   assert.equal(h.state.charges,0);assert.equal(h.state.receipts.size,0);
