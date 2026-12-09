@@ -32,7 +32,7 @@ const rows=[
 ];
 
 async function openPeer(f){
-  [...f.w.document.querySelectorAll('.station-nav a')].find(node=>node.textContent==='울림').click();
+  [...f.w.document.querySelectorAll('.station-nav a')].find(node=>node.textContent==='사람').click();
   await wait(()=>f.cards().length===2);
   f.cards()[0].querySelector('.person').click();
   await wait(()=>f.w.document.querySelector('dialog[open]'));

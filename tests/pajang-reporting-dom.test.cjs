@@ -133,9 +133,8 @@ test('only received messages expose reporting and include the exact message ID',
   const f=fixture(t,'https://ojjuda.test/features/pajang/station.html?tab=inbox'),{w}=f;
   f.messages.push({id:'incoming-1',src:'peer',dst:'me',body:'받은 메시지',at:Date.now()},
     {id:'outgoing-1',src:'me',dst:'peer',body:'내 메시지',at:Date.now()});
-  await f.until(()=>w.document.querySelector('.seg'));
-  [...w.document.querySelectorAll('.seg button')].find(button=>button.textContent.trim().startsWith('대화')).click();
-  await f.until(()=>f.byText('button','대화 열기'));await f.click('button','대화 열기');
+  await f.until(()=>w.document.querySelector('[data-kind="chat"]'));
+  w.document.querySelector('[data-kind="chat"]').click();
   await f.until(()=>w.document.querySelector('.message-report'));
   assert.equal(w.document.querySelectorAll('.message-report').length,1);
   w.document.querySelector('.message-report').click();

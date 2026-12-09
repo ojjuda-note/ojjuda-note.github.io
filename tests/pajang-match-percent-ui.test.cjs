@@ -163,16 +163,9 @@ test('a unified match signal needs no today answer and spends exactly one free s
   assert.equal(f.state.me.body,undefined);
   assert.equal(f.state.remaining,2);
   cardFor(f,'은하').querySelector('.sendlink').click();
-  await wait(()=>f.w.document.querySelector('dialog[open] #editor'));
-  const dialog=f.w.document.querySelector('dialog[open]');
-  assert.match(dialog.textContent,/은하님에게 신호 보내기/);
-  const note=dialog.querySelector('#editor');
-  Object.getOwnPropertyDescriptor(f.w.HTMLTextAreaElement.prototype,'value').set.call(note,'같이 걷고 싶어요');
-  note.dispatchEvent(new f.w.Event('input',{bubbles:true}));
-  await wait(()=>!dialog.querySelector('form button').disabled);
-  dialog.querySelector('form').requestSubmit();
   await wait(()=>f.assessmentSignalCalls().length===1);
-  assert.deepEqual(f.assessmentSignalCalls()[0].args,{p_peer:'pajang-a',p_note:'같이 걷고 싶어요',p_person:'pajang-me'});
+  assert.equal(f.w.document.querySelector('dialog[open] #editor'),null,'the card sends in one action');
+  assert.deepEqual(f.assessmentSignalCalls()[0].args,{p_peer:'pajang-a',p_note:'',p_person:'pajang-me'});
   assert.equal(f.signalCalls().length,0,'unified matches keep the ownership-checked signal endpoint');
   await wait(()=>f.w.document.querySelector('.toast'));
   assert.match(f.w.document.querySelector('.toast').textContent,/남은 신호 1개/);
@@ -180,7 +173,7 @@ test('a unified match signal needs no today answer and spends exactly one free s
   assert.equal(f.state.freeRemaining,1);
   assert.equal(f.state.paidRemaining,0);
   assert.deepEqual(f.state.signals.map(signal=>({src:signal.src,dst:signal.dst,note:signal.note})),
-    [{src:'pajang-me',dst:'pajang-a',note:'같이 걷고 싶어요'}]);
+    [{src:'pajang-me',dst:'pajang-a',note:''}]);
   await wait(()=>cardFor(f,'은하')?.querySelector('.sendlink').disabled);
   assert.match(cardFor(f,'은하').querySelector('.sendlink').textContent,/보낸 신호/);
   assert.equal(f.calls.some(call=>call.name==='pajang_balance_vote'),false);

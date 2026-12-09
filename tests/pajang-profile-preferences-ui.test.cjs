@@ -193,8 +193,8 @@ async function assertNoOverflow(page,label) {
 
 async function openProfile(page,{ready=true}={}) {
   await page.waitForFunction(()=>!history.state?.pajangNavigation?.modal);
-  await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'내파장',exact:true}).click();
-  // 내파장 opens its editor in place: no dialog, no second tap.
+  await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'내 정보',exact:true}).click();
+  // 내 정보 opens its editor in place: no dialog, no second tap.
   const dialog=page.locator('.profile-inline-editor');
   await dialog.locator('.unified-profile-editor').waitFor();
   const save=dialog.getByRole('button',{name:'프로필 저장',exact:true});
@@ -628,8 +628,8 @@ async function checkCharacterViewer(page,editor,detailRequests) {
     assert.deepEqual(await page.evaluate(()=>window.preferenceFixture.record().preferences.relationship_intents),['conversation','friendship']);
     assert.equal(await settings.getByRole('region',{name:'공개 프로필',exact:true}).count(),0,
       'settings does not add an extra profile summary card');
-    assert.equal(await onlyButton().count(),1,'내파장 holds exactly one profile editor');
-    await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'울림',exact:true}).click();
+    assert.equal(await onlyButton().count(),1,'내 정보 holds exactly one profile editor');
+    await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'사람',exact:true}).click();
     assert.match(await ownPortrait.getAttribute('aria-label'),/나무/,'a stale feed row cannot reveal the hidden outfit');
     assert.equal(await ownPortrait.getAttribute('data-gender-tone'),null);
 
@@ -668,7 +668,7 @@ async function checkCharacterViewer(page,editor,detailRequests) {
     assert.equal(detailSaves[2].p_data.preferencesVersion,1,'retry uses the original expected version');
     assert.equal(await page.evaluate(()=>window.preferenceFixture.detail().name),'고친 보리');
     assert.equal(await page.evaluate(()=>window.preferenceFixture.detail().fields.job),'새 직업');
-    await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'울림',exact:true}).click();
+    await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'사람',exact:true}).click();
     assert.match(await ownPortrait.getAttribute('aria-label'),/책방 가는 날/,'showing gender restores the saved outfit without reloading');
     assert.equal(await ownPortrait.getAttribute('data-gender-tone'),'male');
 

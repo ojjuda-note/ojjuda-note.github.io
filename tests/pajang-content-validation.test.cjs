@@ -194,8 +194,8 @@ test('input limits count saved masks and Unicode code points without changing th
 });
 
 async function openPublicProfile(f) {
-  // 내파장 opens the editor itself; nothing is hidden behind another button.
-  f.q('nav [aria-label="내파장"]').click();
+  // 내 정보 opens the editor itself; nothing is hidden behind another button.
+  f.q('nav [aria-label="내 정보"]').click();
   await wait(() => f.q('.unified-profile-editor .profile-intent-field') && f.q('.exchange-editor .primary') && !f.q('.exchange-editor .primary').disabled);
 }
 

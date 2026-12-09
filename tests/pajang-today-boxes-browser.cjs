@@ -121,7 +121,7 @@ async function readPageBoxes(page){
   await menu.getByRole('link',{name:'오늘',exact:true}).click();
   await page.locator('.today-page:not([hidden]) .balance-hero h1').waitFor();
   const today=await page.evaluate(readBoxes);
-  await menu.getByRole('link',{name:'울림',exact:true}).click();
+  await menu.getByRole('link',{name:'사람',exact:true}).click();
   await page.locator('.harmony-page:not([hidden])').waitFor();
   const harmony=await page.evaluate(readBoxes);
   return {...harmony,question:today.question,menu:today.menu,assessments:today.assessments,
@@ -192,11 +192,11 @@ async function run(){
 
     await page.locator('.balance-choice').first().click();
     await page.locator('.balance-results').waitFor();
-    await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'울림',exact:true}).click();
+    await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'사람',exact:true}).click();
     await page.getByRole('tab',{name:'질문 답변',exact:true}).click();
     await page.locator('.harmony-page #answers .cardgrid').waitFor();
     assert.equal(await page.locator('.harmony-page .answer-board').count(),1,'질문 답변 holds one board');
-    assert.equal(await page.getByRole('heading',{name:'울림',exact:true}).count(),1);
+    assert.equal(await page.getByRole('heading',{name:'사람',exact:true}).count(),1);
     await page.waitForTimeout(500);
 
     // ----- one painted colour per width, no overflow, no overlap -----

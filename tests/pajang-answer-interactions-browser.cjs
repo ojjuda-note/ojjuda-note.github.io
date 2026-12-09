@@ -130,14 +130,14 @@ async function fits(page,dialog,width){
     await page.screenshot({path:path.join(artifacts,'answer-interactions-390.png'),animations:'disabled'});
 
     checkpoint='own-answer-sync';
-    await navigation().getByRole('link',{name:'내파장',exact:true}).click();await page.getByRole('button',{name:'내가 남긴 답변',exact:true}).click();
+    await navigation().getByRole('link',{name:'내 정보',exact:true}).click();await page.getByRole('button',{name:'내가 남긴 답변',exact:true}).click();
     const mine=page.getByRole('dialog',{name:'내가 남긴 답변',exact:true});
     const myOld=mine.locator('article').filter({hasText:'먼저 상대의 이유를 듣고 제 생각을 말해요.'});
     await myOld.waitFor();assert.equal(await myOld.locator('.answer-like').getAttribute('aria-pressed'),'true');
     await myOld.locator('.answer-like').click();await page.waitForFunction(()=>[...document.querySelectorAll('.own-history article')].some(article=>
       article.textContent.includes('먼저 상대의 이유를 듣고 제 생각을 말해요.')&&article.querySelector('.answer-like')?.getAttribute('aria-pressed')==='false'));
     await mine.getByRole('button',{name:'닫기',exact:true}).click();await mine.waitFor({state:'hidden'});
-    await navigation().getByRole('link',{name:'울림',exact:true}).click();assert.equal(await own().locator('.answer-like').getAttribute('aria-pressed'),'false');
+    await navigation().getByRole('link',{name:'사람',exact:true}).click();assert.equal(await own().locator('.answer-like').getAttribute('aria-pressed'),'false');
 
     checkpoint='past-empty-question';
     await navigation().getByRole('link',{name:'오늘',exact:true}).click();
@@ -183,7 +183,7 @@ async function fits(page,dialog,width){
     await editForm().getByRole('button',{name:'닫기',exact:true}).click();await pastList().waitFor();
     await pastList().getByRole('button',{name:'닫기',exact:true}).click();await pastList().waitFor({state:'hidden'});
     await page.setViewportSize({width:390,height:844});
-    await navigation().getByRole('link',{name:'울림',exact:true}).click();
+    await navigation().getByRole('link',{name:'사람',exact:true}).click();
     if(await page.locator('#selected-question').textContent()!==emptyQuestion)await page.getByRole('button',{name:'이전 질문',exact:true}).click();
     await page.locator('#answers').getByText('산책하고 혼자 책을 읽으며 쉬어요.',{exact:true}).waitFor();
     await navigation().getByRole('link',{name:'오늘',exact:true}).click();
@@ -191,7 +191,7 @@ async function fits(page,dialog,width){
     await pastList().getByRole('button',{name:'닫기',exact:true}).click();await pastList().waitFor({state:'hidden'});
 
     checkpoint='off-page-existing-answer';
-    await navigation().getByRole('link',{name:'울림',exact:true}).click();
+    await navigation().getByRole('link',{name:'사람',exact:true}).click();
     for(let i=0;i<2;i++)await page.getByRole('button',{name:'다음 질문',exact:true}).click();
     await page.locator('.answer-group .question-answer-link').getByText('답변하기',{exact:true}).click();await editForm().waitFor();
     assert.equal(await editForm().getByLabel('내 이야기',{exact:true}).inputValue(),'마음이 가라앉은 뒤 솔직하게 이야기해요.');

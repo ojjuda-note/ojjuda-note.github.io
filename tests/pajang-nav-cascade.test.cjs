@@ -71,11 +71,13 @@ function loadPage(entry){
   }
   document.body.classList.add('pj3');
   const station=document.getElementById('station');station.hidden=false;
-  station.innerHTML='<div class="station-layout"><nav class="station-nav"><a aria-current="page"><span class="station-nav-icon"><svg></svg></span><span>오늘</span></a><a>검사</a><a>울림</a><a>주파수</a><a>내파장</a></nav><main class="wrap station-content" id="station-content"></main></div>';
+  station.innerHTML='<div class="station-layout"><nav class="station-nav"><a aria-current="page"><span class="station-nav-icon"><svg></svg></span><span>오늘</span></a><a>사람</a><a>대화</a><a>검사</a><a>내 정보</a></nav><main class="wrap station-content" id="station-content"></main></div>';
   const files=[...document.querySelectorAll('link[rel="stylesheet"]')].map(link=>new URL(link.href,document.baseURI))
     .filter(url=>url.origin==='https://pajang.test').map(url=>url.pathname.slice(1));
   assert.ok(files.indexOf('shared/brand/service-header.css')>files.indexOf('features/pajang/member-v3.css'),
     'the real later shared header sheet must participate in this regression');
+  assert.ok(files.indexOf('features/pajang/visual.css')>files.indexOf('shared/brand/service-header.css'),
+    'the approved visual layer participates after the shared header stylesheet');
   const sheets=files.map(file=>{
     const source=previousMember&&file==='features/pajang/member-v3.css'
       ?execFileSync('git',['show',previousMember+':'+file],{cwd:root,encoding:'utf8'}):read(file);
@@ -117,13 +119,13 @@ for(const entry of ['station.html','index.html']){
     assert.equal(nav('grid-template-columns'),'none','a later shared three-column rule must not win');
     assert.equal(nav('grid-auto-columns'),'minmax(0,1fr)','each destination gets one equal track whatever their number');
     assert.equal(nav('grid-auto-flow'),'column');assert.equal(nav('grid-template-rows'),'auto');
-    assert.equal(nav('position'),'fixed');assert.equal(nav('top'),'auto');assert.equal(nav('bottom'),'0');
+    assert.equal(nav('position'),'fixed');assert.equal(nav('top'),'auto');assert.equal(nav('bottom'),'10px');
     assert.equal(nav('left'),'50%');assert.equal(nav('right'),'auto');assert.equal(nav('transform'),'translateX(-50%)');
-    assert.equal(nav('width'),'min(430px,100%)');assert.equal(nav('gap'),'4px');
+    assert.equal(nav('width'),'min(510px,calc(100% - 24px))');assert.equal(nav('gap'),'2px');
     assert.equal(nav('padding-bottom'),'calc(6px + env(safe-area-inset-bottom))');
-    assert.equal(nav('padding-left'),'max(10px,env(safe-area-inset-left))');
-    assert.equal(nav('padding-right'),'max(10px,env(safe-area-inset-right))');
-    assert.equal(link('min-height'),'56px');assert.equal(link('font-size'),'12px');assert.equal(link('gap'),'4px');
-    assert.equal(content('padding-bottom'),'calc(100px + env(safe-area-inset-bottom))','content must clear the full bottom bar and safe area');
+    assert.equal(nav('padding-left'),'8px');
+    assert.equal(nav('padding-right'),'8px');
+    assert.equal(link('min-height'),'54px');assert.equal(link('font-size'),'11px');assert.equal(link('gap'),'3px');
+    assert.equal(content('padding-bottom'),'calc(112px + env(safe-area-inset-bottom))','content must clear the floating bottom bar and safe area');
   });
 }
