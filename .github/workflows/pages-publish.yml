@@ -41,7 +41,7 @@ concurrency:
 
 jobs:
   package:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -160,17 +160,20 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/pajang-entrance-film
-          key: pajang-entrance-film-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/pajang-entrance/**') }}
+          key: pajang-entrance-film-v1-ubuntu24-${{ runner.arch }}-${{ hashFiles('scripts/pajang-entrance/**') }}
       - name: Render the water droplet and ripples when the film changes
         if: steps.pajang-entrance.outputs.cache-hit != 'true'
         env:
           OMP_NUM_THREADS: '1'
           OPENBLAS_NUM_THREADS: '1'
         run: |
-          if ! command -v ffmpeg >/dev/null; then
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo add-apt-repository -y universe
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
+          command -v ffmpeg
+          command -v ffprobe
           python -m pip install --quiet --disable-pip-version-check 'numpy==2.2.6' 'Pillow==11.3.0'
           python scripts/pajang-entrance/render.py "$RUNNER_TEMP/pajang-entrance-film"
       - name: Verify and stage the entrance film and its still fallback
