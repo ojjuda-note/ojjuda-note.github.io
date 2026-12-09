@@ -299,7 +299,14 @@ test('clicking a planner condition preserves the form and reading position', asy
   } finally {h.close();}
 });
 test('single-place replacement keeps other card nodes, times, order, selected course/day, form, map and scroll intact', async () => {
-  const h = await harness();
+  const data = discoveryFixture();
+  const meal = data[outingPaths[0]].restaurants[0];
+  // Distinct venues in the same food hall can fit the same fixed travel legs.
+  data[outingPaths[0]].restaurants = Array.from({length:8}, (_, index) => ({
+    ...meal, id:'car-swap-' + index, name:'식당 QA ' + index,
+    address:'서울 종로구 모임길 1, ' + (index+1) + '호'
+  }));
+  const h = await harness({dataOverrides:data});
   try {
     await h.open(); await h.generate();
     assert.equal(h.$('#heading').textContent, '자동추천');
@@ -311,8 +318,10 @@ test('single-place replacement keeps other card nodes, times, order, selected co
     assert.match(h.$('.dc-timeline-heading').textContent, /2026-12-06/);
     assert.equal(h.mounted.at(-1).settings.activeDay, 1);
     const before = captureSwapView(h);
-    h.click('[data-date-action="replace-stop"][data-index="0"]'); await flush();
-    assertOnlyCardChanged(h, before, 0);
+    const index = before.days[1].stops.findIndex(stop => stop.kind === 'food');
+    assert.notEqual(index, -1, 'the selected day contains a meal with nearby alternatives');
+    h.click('[data-date-action="replace-stop"][data-index="' + index + '"]'); await flush();
+    assertOnlyCardChanged(h, before, index);
     h.assertNoErrors();
   } finally {h.close();}
 });
