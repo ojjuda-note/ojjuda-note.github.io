@@ -5,13 +5,35 @@ function box(id, name, x, y, w, h, content, capture = 0, border = 0) {
     content, isEventCapture:capture, borderWidth:border, borderColor:10, paddingLength:border ? 4 : 0};
 }
 
+// The glasses page holds at most eight text containers, so the city, the
+// 구·읍·면·동 and the weather share one box in the empty left column. A long name
+// is shortened by its drawn width rather than allowed to run past the box.
+function fit(text, units = 26) {
+  let width = 0;
+  const chars = Array.from(text);
+  for (let i = 0; i < chars.length; i++) {
+    const char = chars[i];
+    width += char === ' ' ? .35 : char.codePointAt(0) < 128 ? .55 : 1;
+    if (width > units) return chars.slice(0, Math.max(1, i)).join('').trimEnd() + '…';
+  }
+  return text;
+}
+function placeOf(view) {
+  return {city:view.city ?? '', district:view.district ?? '', weather:view.weatherText ?? view.weather ?? ''};
+}
+
 export function g2Page(view) {
   if (view.paused) return {containerTotalNum:1,textObject:[box(1,'standby',0,0,576,288,' ',1)]};
   const cards = view.cards;
+  const place = placeOf(view);
+  // Reader mode keeps the one weather line under the left column, with the
+  // 구·읍·면·동 in front of the temperature; the opened card fills the rest.
+  const merged = view.reader ? fit([place.district || place.city, place.weather].filter(Boolean).join(' · ')) :
+    [fit(place.city,20), fit(place.district), fit(place.weather)].filter(Boolean).join('\n');
   const fields = [
     box(1,'clock',12,6,426,32,view.clockText ?? view.time),
     box(2,'battery',454,6,118,32,(view.battery ?? '—') + '%' + (view.charging ? ' ⚡' : '')),
-    box(3,'weather',12,248,325,36,view.weather),
+    box(3,'weather',12,view.reader ? 248 : 176,325,view.reader ? 36 : 108,merged),
     box(4,'speed',426,248,146,36,(view.speed ?? '—') + ' km/h')
   ];
   if (view.reader) {
@@ -31,18 +53,31 @@ export function g2Page(view) {
 
 function simplePage(view) {
   const clock = view.clockText ?? view.time;
+  const place = placeOf(view);
   const lines = view.reader ? [clock, view.reader.title, view.reader.body, view.reader.distance] :
-    [clock, ...view.cards.map((card,i) => [(i === 0 ? '▶ ' : '') + card.oneLine,card.distance].filter(Boolean).join('  ')), view.weather, (view.speed ?? '—') + ' km/h'];
+    [clock, ...view.cards.map((card,i) => [(i === 0 ? '▶ ' : '') + card.oneLine,card.distance].filter(Boolean).join('  ')),
+      [fit(place.city,20), fit(place.district)].filter(Boolean).join(' '), fit(place.weather), (view.speed ?? '—') + ' km/h'];
   const content = view.paused ? ' ' : lines.filter(Boolean).join('\n').slice(0,750);
   return {containerTotalNum:1,textObject:[box(1,'park',8,8,560,272,content || '오쭈다 공원',1)]};
 }
 
 const attemptedStartup = new WeakSet();
+// A tunnel mouth and a cold phone GPS both answer slowly, and waiting twelve
+// seconds for the precise fix delays every card and speed update after it.
+const fastFixMs = 6500, coarseFixMs = 6000;
+async function askForFix(bridge, accuracy, timeoutMs) {
+  try { return await bridge.getAppLocation({accuracy, timeoutMs}); } catch { return null; }
+}
 export async function readPhonePosition() {
   const bridge = await waitForEvenAppBridge();
-  const fix = await bridge.getAppLocation({accuracy:AppLocationAccuracy.High, timeoutMs:12000});
-  if (!fix) throw Error('휴대폰의 위치 기능과 Even 앱의 위치 권한을 확인해 주세요.');
-  return fix;
+  const precise = await askForFix(bridge, AppLocationAccuracy.High, fastFixMs);
+  if (precise) return precise;
+  // The coarse request runs only when the precise one came back empty. Its fix is
+  // marked so the phone view can use it for the city and the cards but keep it
+  // out of the speed estimate, where a tower-sized circle would jump the reading.
+  const coarse = await askForFix(bridge, AppLocationAccuracy.Medium, coarseFixMs);
+  if (coarse) return {...coarse, fallback:'medium'};
+  throw Error('휴대폰의 위치 기능과 Even 앱의 위치 권한을 확인해 주세요.');
 }
 export async function attachEvenG2(hud) {
   let timer;

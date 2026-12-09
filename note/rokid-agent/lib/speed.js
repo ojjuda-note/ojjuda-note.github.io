@@ -9,7 +9,9 @@ function distance(a, b) {
 }
 
 // Keep a short history in this viewing session only. Speeds are in m/s internally.
-export function createSpeedMeter(maxAge = 8000) {
+// `maxAge` is how long a measurement is shown as measured; `holdAge` is how long the
+// last measurement survives a signal gap (a tunnel) as a clearly marked estimate.
+export function createSpeedMeter(maxAge = 8000, holdAge = 28000) {
   let history = [], lastSeen = -Infinity, measuredAt = -Infinity, speed = null;
   function clear() {
     history = [];
@@ -68,6 +70,12 @@ export function createSpeedMeter(maxAge = 8000) {
     measuredAt = Math.min(timestamp, now);
   }
   return {update, read(now) {
-    return speed != null && now - measuredAt < maxAge ? Math.round(speed * 36) / 10 : null;
+    if (speed == null) return null;
+    const age = now - measuredAt;
+    if (age < maxAge) return Math.round(speed * 36) / 10;
+    // A tunnel drops the radio before it drops the car, so keep the last measured
+    // speed briefly. A one-decimal value would look measured; "~82" reads as a guess.
+    if (age < holdAge) return '~' + Math.round(speed * 3.6);
+    return null;
   }};
 }

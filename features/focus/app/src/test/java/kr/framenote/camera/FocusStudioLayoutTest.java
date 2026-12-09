@@ -21,9 +21,7 @@ public class FocusStudioLayoutTest {
     @Test public void compactGalleryKeepsToolsHiddenUntilSelection() {
         try (ActivityController<FocusGalleryActivity> host = Robolectric.buildActivity(FocusGalleryActivity.class).setup()) {
             FocusGalleryActivity gallery=host.get();
-            View nativeEdit=ReflectionHelpers.getField(gallery,"phoneEditor");
             View bottom=ReflectionHelpers.getField(gallery,"bottom");
-            assertEquals(View.GONE,nativeEdit.getVisibility());
             assertEquals(View.GONE,bottom.getVisibility());
             gallery.onNewIntent(new Intent().putExtra("section","내작업"));
             TextView title=ReflectionHelpers.getField(gallery,"title");

@@ -156,7 +156,7 @@ test('common menu destinations render the same existing data views in all three 
     const bodies=services.map(service=>{
       f.context.worldAdminService=service;f.L.area=area;f.L.tab=tab;
       const html=f.context.y0();
-      assert.ok(html.includes(f.scope.services[service].label+' 관리자모드'));
+      assert.ok(html.includes(f.scope.services[service].label+' 관리자 모드'));
       assert.equal(f.context.adminDataTab(),tab);
       const parts=html.split('<!--adm-main-->');
       assert.equal(parts.length,2,'render the real shared navigation and workspace');

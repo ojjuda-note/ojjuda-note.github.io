@@ -4,7 +4,7 @@ const files: Record<string,string> = {
   "walk.webp": "47bc50f315c0dcf65cdccb6e2af76b120c134d8d8e55034f8511efa633f27266",
   "book.webp": "2a76a993ac3a690eb73a17ee79d4180863ba20c991dd34459abc333d90a6b95a",
   "vinyl.webp": "dfe33b7665d0ecbf952d2004710940635e4879f589ae4680ef85ac6109a23d77",
-  "station.js": "7af0ba25a4171576630a25d41196f208958000b19deec82d4cb7825994bab5ef",
+  "station.js": "e72a7008fe03880de6735d0c57e1740661cce6f1bdf1332078f3ab6b092fcf5c",
   "camera.webp": "b686b71a0517be69e02f61a3028d18e2f406a1087dcebc060d588bcae3df046d"
 };
 // station.js includes the current member access and profile consent copy.

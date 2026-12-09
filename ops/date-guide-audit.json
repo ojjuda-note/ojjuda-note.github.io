@@ -22,8 +22,8 @@
     "경남",
     "제주"
   ],
-  "nextRegionIndex": 1,
-  "lastReviewDate": "2026-12-06",
+  "nextRegionIndex": 2,
+  "lastReviewDate": "2026-12-09",
   "schedule": {
     "title": "오쭈다 데이트 갱신",
     "timezone": "Asia/Seoul",
@@ -7401,6 +7401,111 @@
       ],
       "validation": "필수 Node 테스트 및 소스 검사 미실행. 공개 자료·검증일·지역 인덱스 유지.",
       "nextRegion": "부산"
+    },
+    {
+      "id": "busan-tourism-review-20261209",
+      "date": "2026-12-09",
+      "kind": "regional-review",
+      "region": "부산",
+      "addedPlaceIds": [
+        "date-busan-modern-history-main"
+      ],
+      "updatedPlaceIds": [
+        "date-choryang1941",
+        "date-museum1-busan",
+        "date-sinki-cafe-yeongdo",
+        "official:busan-dongbaek"
+      ],
+      "excludedPlaceIds": [
+        "date-kto-e5012310"
+      ],
+      "findings": [
+        {
+          "id": "date-busan-modern-history-main",
+          "sources": [
+            "https://www.busan.go.kr/mmch/mdview",
+            "https://www.busan.go.kr/mmch/mdmap",
+            "https://www.busan.go.kr/mmch/mdfacility001",
+            "https://www.busan.go.kr/mmch/mdboard",
+            "https://visitbusan.app/ko/place/busan-modern-and-contemporary-history-museum-main-building",
+            "https://access.visitkorea.or.kr/ms/detail.do?cotId=9cc53fca-22e7-4d00-ae24-4a6ea0d79feb",
+            "https://www.visitbusan.net/index.busan?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=1881"
+          ],
+          "result": "본관 상설전시·휴무·무료 관람·별도 체험 예약·주차 조건과 공식 지도 좌표를 확인해 신규 등록. 대청로 104 별관과 한시 기획전은 별도 등록하지 않음. 사진은 관광공사 사진 안내 링크를 사용."
+        },
+        {
+          "id": "date-choryang1941",
+          "sources": [
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b9d52af2-5d17-49e6-a512-d6469f7dfc95",
+            "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=245",
+            "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=264"
+          ],
+          "result": "망양로 533-5, 연중무휴 10:30~18:00 확인. 기존 마지막 주문 17:50과 부산시 개별 안내 17:30이 다르고 운영자 최신 공지를 확인할 수 없어 확정 시각 제거."
+        },
+        {
+          "id": "date-museum1-busan",
+          "sources": [
+            "https://www.museum1.co.kr/26",
+            "https://www.museum1.co.kr/4"
+          ],
+          "result": "주소·일반 요금·개관 시간·종료 1시간 전 입장·후문 주차를 확인하고 운영자의 단체관람 7일 전 신청 조건을 반영."
+        },
+        {
+          "id": "date-sinki-cafe-yeongdo",
+          "sources": [
+            "https://sinki.co.kr/?folder=brand&page=cafe"
+          ],
+          "result": "영도 지점의 11~23시·22시 마지막 주문·1층 주차장과 루프탑 확인. 개별 사진 재이용 허락은 확인되지 않아 사진 미추가."
+        },
+        {
+          "id": "official:busan-dongbaek",
+          "sources": [
+            "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=284"
+          ],
+          "result": "동백로 99, 상시 개방·무료·공영주차장·약 950m 산책로를 공식 상세에서 확인. 같은 콘텐츠의 열리는 주소로 갱신. 좌표 원자료의 확인일은 유지."
+        },
+        {
+          "id": "drive-busan-dalmaji",
+          "sources": [
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ab28d162-0674-4d41-8d0e-941b175b6afa",
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b0136743-e02d-4f1b-bef6-cc1b63536489"
+          ],
+          "result": "한국관광공사 송정해수욕장 설명에서 해월정을 지난 뒤 송정해수욕장에 이르는 순서를 확인. 달맞이 문화페스타 2회 행사장은 중동 974-1 문탠로드관광 공영주차장으로 두 방문지와 구분. 좌표나 실제 주행 조건은 변경하지 않음."
+        },
+        {
+          "id": "date-kto-e5012310",
+          "sources": [
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e5012310-c99c-4b14-bd78-00328525eec1",
+            "https://www.visitjeju.net/kr/festival/view?contentsid=CNTS_300000000014953&menuId=DOM_000001718007000000"
+          ],
+          "result": "교차 검증 결과 제주 비체올린의 장소명과 판조로 253-6 주소가 겨울꽃&나비꽃축제 행사장과 일치해 데이트 노출에서 새로 제외. 기존 장소의 영업 상태 항목은 유지."
+        },
+        {
+          "name": "을숙도생태공원",
+          "sources": [
+            "https://www.busan.go.kr/wetland/ecologicalpark",
+            "https://www.busan.go.kr/wetland/ndejoin01/1763970?curPage=1&searchKey=&searchText=&srchBeginDt=2025-11-26&srchEndDt=2026-11-26"
+          ],
+          "result": "낙동남로1233번길 25, 도보 08~19시·비개방구역 출입제한 확인. 시의 특별방역기간(2026년 11월~2027년 2월, 연장 가능) 을숙도 방문자제 요청으로 신규 추천 보류. 전면 폐쇄 공지는 아님."
+        },
+        {
+          "name": "감천문화마을",
+          "sources": [
+            "https://www.gamcheon.or.kr/",
+            "https://m.saha.go.kr/tour/contents.do?mId=0101010000"
+          ],
+          "result": "사하구가 안내하는 감내2로 203의 마을과 주민협의회 체험·주차 예약을 구분. 개별 체험을 상설 마을 전체의 예약이나 운영시간으로 적용하지 않고 후보로 유지."
+        }
+      ],
+      "crossCheck": {
+        "method": "최신 카페·체험, 산책, 드라이브 방문지와 맛집·축제의 명칭·지점·주소·출처를 대조하고 본관 대표 좌표 주변 150m도 확인. 별관·익산근대역사관 및 기간 한정 행사는 별도.",
+        "places": 876,
+        "walks": 261,
+        "drives": 35,
+        "restaurants": 3119,
+        "events": 916
+      },
+      "nextRegion": "대구"
     }
   ],
   "priorityRechecks": []

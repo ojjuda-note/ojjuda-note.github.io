@@ -86,7 +86,7 @@ public class SceneMeterTest {
             album.add(batch,full,70,1);album.add(batch,missing,96,2);album.add(batch,blink,90,3);
             album.rate(full,3,3);album.rate(missing,2,2);album.rate(blink,3,2);
             assertEquals(full,album.frame(batch,-1).uri);
-            assertEquals(1,album.frame(batch,-1).openEyes);
+            assertEquals(3,album.frame(batch,-1).allOpenFaces);
         }
     }
     @Test public void upgradingKeepsExistingBurstWithoutInventingEyeScores(){
@@ -97,6 +97,25 @@ public class SceneMeterTest {
             try(android.database.Cursor row=db.rawQuery("SELECT score,faces,opened FROM frames",null)){
                 assertTrue(row.moveToFirst());assertEquals(7,row.getInt(0));assertEquals(-1,row.getInt(1));assertEquals(0,row.getInt(2));
             }
+        }
+    }
+
+    @Test public void singleAndPartialGroupsPreferOpenEyesUnlessTheFrameIsVerySoft(){
+        try (BurstAlbum album=new BurstAlbum(RuntimeEnvironment.getApplication())) {
+            String batch=java.util.UUID.randomUUID().toString();
+            Uri a=Uri.parse("file:///"+batch+"a"), b=Uri.parse("file:///"+batch+"b");
+            album.add(batch,a,79,1); album.add(batch,b,94,2);
+            album.rate(a,1,1); album.rate(b,1,0);
+            assertEquals(a,album.frame(batch,-1).uri);
+            assertEquals(1,album.frame(batch,-1).allOpenFaces);
+            album.rate(a,3,2); album.rate(b,3,1);
+            assertEquals(a,album.frame(batch,-1).uri);
+            assertEquals(0,album.frame(batch,-1).allOpenFaces);
+            Uri blurred=Uri.parse("file:///"+batch+"c");
+            album.add(batch,blurred,15,3); album.rate(blurred,3,3);
+            assertEquals(a,album.frame(batch,-1).uri);
+            album.rate(b,3,2);
+            assertEquals(b,album.frame(batch,-1).uri);
         }
     }
 }

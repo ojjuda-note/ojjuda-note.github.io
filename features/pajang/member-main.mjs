@@ -1,4 +1,4 @@
-import {requireMember} from './member.mjs?v=20261205-member-age1';
+import {requireMember} from './member.mjs?v=20261208-hangeul-zu1';
 import {mountStation,prepareProgram} from './load-station.mjs?v=20261205-member-age1';
 import {enhanceGuestGate} from './entry-design.mjs?v=20261127-focus-download';
 let program;

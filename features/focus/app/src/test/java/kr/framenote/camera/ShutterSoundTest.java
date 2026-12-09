@@ -174,7 +174,7 @@ public class ShutterSoundTest {
         route(speaker);ShadowMediaActionSound.setMustPlayShutterSound(false);
         assertTrue(lens.shoot(0,0,0));assertEquals(1,Session.stills);
     }
-    @Test public void unforcedDevicePlaysOneSofterClickAtBothLowAndFullSystemVolume(){
+    @Test public void unforcedDevicePlaysAtOneThirdOfPreviousGainAtLowAndFullSystemVolume(){
         loaded();route(speaker);ShadowMediaActionSound.setMustPlayShutterSound(false);
         NotificationManager manager=activity.getSystemService(NotificationManager.class);
         shadowOf(manager).setNotificationPolicyAccessGranted(true);
@@ -190,8 +190,8 @@ public class ShutterSoundTest {
         assertEquals(2,Session.stills);assertEquals(2,plays.size());
         assertTrue(ShutterSound.lastPlayback(activity).contains("앱에서 낮춘"));
         for(ShadowSoundPool.Playback playback:plays){
-            assertEquals(0.5f / 3f,playback.leftVolume,0);
-            assertEquals(0.5f / 3f,playback.rightVolume,0);
+            assertEquals((1f / 6f) / 3f,playback.leftVolume,0);
+            assertEquals((1f / 6f) / 3f,playback.rightVolume,0);
         }
     }
     @Test public void immediateDriverRetryRechecksTheRouteWithoutADuplicateClick(){

@@ -68,9 +68,17 @@ document.addEventListener('click', event => {
   updateMusicButtons();
 });
 function firstInteraction(event) {
-  if (event.target.closest?.('.music-toggle, video, #flight') || track.error) return;
+  if (event.target.closest?.('.music-toggle, video, #flight, a[href]') || track.error) return;
   start();
 }
+document.addEventListener('click', event => {
+  const link = event.target.closest?.('a[href]');
+  if (!link) return;
+  const href = link.getAttribute('href') || '';
+  if (!href || href.startsWith('#')) return;
+  leaving = true;
+  suspend();
+}, true);
 document.addEventListener('click', firstInteraction);
 document.addEventListener('pointerup', firstInteraction);
 document.addEventListener('keydown', firstInteraction);
@@ -85,7 +93,11 @@ function resumeAfterFilm(event) {
 document.addEventListener('pause', resumeAfterFilm, true);
 document.addEventListener('ended', resumeAfterFilm, true);
 document.addEventListener('visibilitychange', () => document.hidden ? suspend() : start());
+window.addEventListener('blur', () => suspend());
+window.addEventListener('focus', () => { if (!leaving) start(); });
+window.addEventListener('beforeunload', () => { leaving = true; suspend(); });
 window.addEventListener('pagehide', () => { leaving = true; suspend(); });
+document.addEventListener('freeze', () => { leaving = true; suspend(); });
 window.addEventListener('pageshow', event => {
   leaving = false;
   try { enabled = localStorage.getItem(preference) !== 'off'; } catch {}

@@ -13,7 +13,7 @@ import {moonInView,lunarRenderer} from './moon.js';
 import {createStarBrush,paintSimpleStar,colorIndex} from './star-light.js';
 import {depthText,targetGuide} from './target-guide.js';
 import {meteorLayer} from './meteors.js';
-import {groundBanners} from './ground-banners.js';
+import {groundBanners} from './ground-banners.js?v=20261209-tester1';
 
 const $=id=>document.getElementById(id), chart=$('chart'),ctx=chart.getContext('2d');
 const ui={lines:true,grid:false};

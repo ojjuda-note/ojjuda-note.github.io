@@ -42,4 +42,22 @@ public class SceneFilterTest {
         r.frameTime=4380;choice.update(r);assertSame(SceneFilter.CITY,choice.active);
         r.light.clipped=.20f;r.frameTime=4490;choice.update(r);assertNull(choice.active);
     }
+
+    @Test public void washedOutCityGetsFilmOnlyWithSafeMeasuredDaylight(){
+        Vision.Result frame=scene();
+        frame.light.subjectFrame=new SubjectStyle.Frame(SubjectStyle.CITY);
+        int[] pixels=new int[64*64];
+        for(int i=0;i<pixels.length;i++)pixels[i]=i%2==0?0xff82969b:0xff989480;
+        frame.light.meter=SceneMeter.measure(pixels,64,64);
+        assertEquals(SceneFilter.OVERCAST_CITY,SceneFilter.recommend(frame));
+        assertTrue(frame.light.meter.saturation>=5);
+        frame.light.warm=.18f;
+        assertEquals(SceneFilter.CITY,SceneFilter.recommend(frame));
+        frame.light.warm=0;
+        for(int i=0;i<pixels.length;i+=10)pixels[i]=0xffff3521;
+        frame.light.meter=SceneMeter.measure(pixels,64,64);
+        assertNull(SceneFilter.recommend(frame));
+        frame.light.meter=null;frame.light.fireworkSky=true;
+        assertNull(SceneFilter.recommend(frame));
+    }
 }

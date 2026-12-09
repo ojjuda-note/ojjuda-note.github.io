@@ -241,4 +241,25 @@ public class NaturalRetouchTest {
         assertEquals(brightSkin,shot.getPixel(138,84));
     }
 
+
+    @Test public void sideWindowLightsTheFaceWhileKeepingTextureAndWindowIntact(){
+        Portrait face=new Portrait(.50f,.50f,.20f,1,false);
+        Bitmap image=Bitmap.createBitmap(180,180,Bitmap.Config.ARGB_8888);
+        try {
+            for(int y=0;y<180;y++) for(int x=0;x<180;x++){
+                int v=x<21?228:86;
+                if (x>=54 && x<126 && y>=55 && y<125) v=45+(x-54)+(x%2)*5;
+                image.setPixel(x,y,Color.rgb(v+6,v,v-5));
+            }
+            int center=image.getPixel(90,90),neighbor=image.getPixel(91,90),window=image.getPixel(12,90);
+            float gain=face.measureGain(image,true);
+            assertTrue("side-window gain "+gain,gain>.20f);
+            assertTrue(face.fillShadows(image,gain));
+            int lift=Color.green(image.getPixel(90,90))-Color.green(center);
+            assertTrue("measured face lift "+lift,lift>=14 && lift<=21);
+            int originalDetail=Color.green(neighbor)-Color.green(center);
+            assertEquals(originalDetail,Color.green(image.getPixel(91,90))-Color.green(image.getPixel(90,90)),2);
+            assertEquals(window,image.getPixel(12,90));
+        } finally {image.recycle();}
+    }
 }

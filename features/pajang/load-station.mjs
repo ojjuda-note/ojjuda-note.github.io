@@ -1,4 +1,4 @@
-import {call,client,sameMember,showGate} from './member.mjs?v=20261205-member-age1';
+import {call,client,sameMember,showGate} from './member.mjs?v=20261208-hangeul-zu1';
 
 // Each protected read uses the current member token. No member data is stored between pages.
 export async function prepareProgram(db,ready){

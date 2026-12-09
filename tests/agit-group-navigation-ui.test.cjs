@@ -98,15 +98,16 @@ for (const store of [false,true]) test('group switches in the same document by s
     const firstLoad=await groupRequests();
     for(const dark of [true,false]){
       await page.emulateMedia({colorScheme:dark?'dark':'light'});
+      // The board keeps the group's own warm palette in every Agit theme, so the
+      // directory and the room look the same here as they do on their own.
       await page.waitForFunction(isDark=>{
         const html=document.documentElement,host=document.querySelector('#world-group-tab'),main=host.shadowRoot.querySelector('main');
-        const token=(el,k)=>getComputedStyle(el).getPropertyValue(k).trim();
-        const sample=document.createElement('span');
-        sample.style.color='var(--accent)';main.append(sample);
-        const accent=getComputedStyle(sample).color;sample.remove();
-        return getComputedStyle(main.querySelector('.group-card-footer .primary')).backgroundColor===accent &&
-          (html.dataset.theme==='dark')===isDark && token(main,'--accent')===token(html,'--accent') &&
-          token(main,'--bg')===token(html,'--bg') && getComputedStyle(host).backgroundColor==='rgba(0, 0, 0, 0)';
+        const card=main.querySelector('.group-card'),token=(el,k)=>getComputedStyle(el).getPropertyValue(k).trim();
+        const probe=document.createElement('span');probe.style.color='var(--room-accent)';card.append(probe);
+        const roomAccent=getComputedStyle(probe).color;probe.remove();
+        return getComputedStyle(card.querySelector('.group-card-footer .primary')).backgroundColor===roomAccent &&
+          (html.dataset.theme==='dark')===isDark && token(main,'--accent')==='#38574b' && token(main,'--paper')==='#fffef9' &&
+          getComputedStyle(host).backgroundColor==='rgb(245, 246, 240)';
       },dark);
     }
     await card.waitFor();
@@ -127,6 +128,20 @@ for (const store of [false,true]) test('group switches in the same document by s
       assert.ok(size.width<=width);
     }
     await page.setViewportSize({width:390,height:844});
+    // The world keeps the same wide banner cards as the group screen on its own;
+    // no Agit stylesheet may fold the picture back into a small side box.
+    const banner=await groups.evaluate(host=>{
+      const root=host.shadowRoot,card=root.querySelector('.group-card'),
+        cover=card.querySelector('.group-card-cover'),art=card.querySelector('.group-artwork'),
+        heading=card.querySelector('.group-card-heading');
+      return {position:getComputedStyle(art).position,radius:getComputedStyle(card).borderRadius,
+        cover:cover.getBoundingClientRect(),art:art.getBoundingClientRect(),heading:heading.getBoundingClientRect()};
+    });
+    assert.equal(banner.position,'absolute','the picture fills the card banner');
+    assert.equal(banner.radius,'16px');
+    assert.ok(banner.cover.height>=70&&Math.abs(banner.cover.height-banner.art.height)<1,'the picture fills the banner height');
+    assert.ok(banner.art.width>=banner.cover.width*0.4,'the picture keeps the wide banner share');
+    assert.ok(banner.heading.width>banner.cover.width*0.5,'the name keeps the wide banner row');
     await groups.locator('[data-sort=members]').click();
     assert.equal(await groups.locator('[data-sort=members]').getAttribute('aria-pressed'),'true');
     const search = await groups.locator('#directory-query').boundingBox();
@@ -183,8 +198,19 @@ for (const store of [false,true]) test('group switches in the same document by s
     assert.equal(new URL(page.url()).searchParams.get('ref'),group.id);
     assert.equal(new URL(page.url()).hash,'#room='+group.id);
     assert.equal(await page.locator('.topbar [data-share-page=groups]').isVisible(),false,'the room has a single invitation entry');
-    await groups.getByRole('button',{name:'그룹원용 링크 공유'}).waitFor();
-    await groups.getByRole('button',{name:'가입 초대 링크',exact:true}).waitFor();
+    // The room's secondary actions live behind one ··· menu.
+    const roomMenu=groups.locator('[data-action=room-menu]');
+    await roomMenu.tap();
+    assert.equal(await roomMenu.getAttribute('aria-expanded'),'true');
+    await groups.getByRole('menuitem',{name:'그룹원용 링크 공유'}).waitFor();
+    await groups.getByRole('menuitem',{name:'가입 초대 링크',exact:true}).waitFor();
+    await groups.getByRole('menuitem',{name:'새로고침'}).waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await roomMenu.getAttribute('aria-expanded'),'false');
+    assert.equal(await groups.locator('#room-more-menu').isVisible(),false);
+    await roomMenu.tap();
+    await groups.locator('.group-room-hero').tap({position:{x:120,y:40}});
+    assert.equal(await groups.locator('#room-more-menu').isVisible(),false,'a tap on the banner closes the menu');
     for(const [width,height] of [[674,468],[390,844]]){
       await page.setViewportSize({width,height});
       const searchButton=groups.locator('[data-group-search="posts"] button[type=submit]');

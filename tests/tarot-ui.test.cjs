@@ -492,7 +492,7 @@ function assertChoiceChapters(pages, report) {
   for (const [pendingTopic, initError] of [['love', false], ['money', true]]) {
     const recovery = await page({ pendingTopic, initError });
     assert.equal(recovery.$('[data-topic].active').dataset.topic, pendingTopic);
-    assert.equal(recovery.$('.tarot-price strong').textContent, '1회 10쭈');
+    assert.equal(recovery.$('.tarot-price strong').textContent, '1회 10 ZU');
     if (initError) assert.equal(recovery.$('#payment-status').textContent, '연결을 다시 확인해 주세요.');
     recovery.dom.window.close();
   }
@@ -517,7 +517,7 @@ function assertChoiceChapters(pages, report) {
   direct.click('#welcome-next');
   assert.equal(direct.$('#app').dataset.view, 'topics');
   direct.click('[data-topic="love"]');
-  assert.equal(direct.$('#summon-button span').textContent, '10쭈로 운세 시작하기');
+  assert.equal(direct.$('#summon-button span').textContent, '10 ZU로 운세 시작하기');
   assert.equal(direct.payment.starts, 0, 'choosing a topic never purchases');
   direct.click('#summon-button');
   await until(() => direct.phase('choosing'));
@@ -597,12 +597,12 @@ function assertChoiceChapters(pages, report) {
   admin.payment.switchMode(false);
   assert.equal(admin.phase('intro'), true);
   assert.equal(admin.payment.record, originalRecord);
-  assert.equal(admin.$('.tarot-price strong').textContent, '1회 30쭈');
+  assert.equal(admin.$('.tarot-price strong').textContent, '1회 30 ZU');
   admin.click('[data-topic="money"]');
-  assert.equal(admin.$('.tarot-price strong').textContent, '1회 10쭈');
-  assert.equal(admin.$('#summon-button span').textContent, '10쭈로 운세 시작하기');
+  assert.equal(admin.$('.tarot-price strong').textContent, '1회 10 ZU');
+  assert.equal(admin.$('#summon-button span').textContent, '10 ZU로 운세 시작하기');
   admin.click('[data-topic="overall"]');
-  assert.equal(admin.$('#summon-button span').textContent, '30쭈로 운세 시작하기');
+  assert.equal(admin.$('#summon-button span').textContent, '30 ZU로 운세 시작하기');
   assert.equal(admin.$('#daily-limit-note').textContent, '결제 후 24시간 이용 · 만료 후 재결제');
   admin.dom.window.close();
 
@@ -620,7 +620,7 @@ function assertChoiceChapters(pages, report) {
   assert.ok([...expires.window.document.querySelectorAll('.front-title strong')].every(node => node.textContent === ''));
   assert.equal(expires.payment.record, null);
   assert.equal(expires.payment.starts, 0);
-  assert.equal(expires.$('#summon-button span').textContent, '10쭈로 운세 시작하기');
+  assert.equal(expires.$('#summon-button span').textContent, '10 ZU로 운세 시작하기');
   assert.match(expires.$('#payment-status').textContent, /만료.*다시 결제/);
   expires.dom.window.close();
 
@@ -680,7 +680,7 @@ function assertChoiceChapters(pages, report) {
   await settle();
   assert.equal(staleFree.payment.starts, 0, 'an old free-replay button never silently charges');
   assert.equal(staleFree.phase('intro'), true);
-  assert.equal(staleFree.$('#summon-button span').textContent, '10쭈로 운세 시작하기');
+  assert.equal(staleFree.$('#summon-button span').textContent, '10 ZU로 운세 시작하기');
   assert.match(staleFree.$('#payment-status').textContent, /만료.*다시 결제/);
   staleFree.dom.window.close();
 

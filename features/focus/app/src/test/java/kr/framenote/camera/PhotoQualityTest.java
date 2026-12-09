@@ -5,6 +5,72 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class PhotoQualityTest {
+    @Test public void mutedDaylightSeparatesColoursAndRecoversTheSameSavedRecipe() throws java.io.IOException {
+        int[] chart = new int[256];
+        for (int i=0;i<chart.length;i++) {
+            int v=60+i/2;
+            chart[i]=i%2==0 ? 0xff000000 | v<<16 | (v+22)<<8 | v+44
+                    : 0xff000000 | v<<16 | (v+44)<<8 | v+10;
+        }
+        AutoToneCurve curve = new AutoToneCurve(chart, false);
+        int blue=0xff788ea4, green=0xff78a482;
+        assertTrue(curve.changes);
+        assertTrue((curve.apply(blue)&255)-((curve.apply(blue)>>16)&255)>=57);
+        assertTrue(((curve.apply(green)>>8)&255)-((curve.apply(green)>>16)&255)>=57);
+        for(int value:new int[]{0xff976f57,0xff694833,0xffd2ac91,0xff888888,0xff7af928,
+                0xff001832,0xffc6e5ff,0xffffffff}){
+            int result=curve.apply(value);
+            // The existing highlight shoulder may change brightness, but not the colour.
+            int delta=(result&255)-(value&255);
+            assertEquals(delta,((result>>8)&255)-((value>>8)&255));
+            assertEquals(delta,((result>>16)&255)-((value>>16)&255));
+        }
+
+        java.io.ByteArrayOutputStream data=new java.io.ByteArrayOutputStream();
+        curve.write(new java.io.DataOutputStream(data),1f);
+        AutoToneCurve recovered=new AutoToneCurve(new java.io.DataInputStream(
+                new java.io.ByteArrayInputStream(data.toByteArray())));
+        int[] strip=chart.clone();
+        assertTrue(recovered.applyStrip(strip,strip.length));
+        for(int i=0;i<chart.length;i++)assertEquals(curve.apply(chart[i]),strip[i]);
+    }
+
+    @Test public void darkBackgroundKeepsItsDepthWhileALitSubjectGainsColor(){
+        int[] sample=new int[100];
+        Arrays.fill(sample,0,55,0xff303030);
+        Arrays.fill(sample,55,78,0xff7da8b9);
+        Arrays.fill(sample,78,95,0xffb4c5ad);
+        Arrays.fill(sample,95,100,0xfff4ede3);
+        AutoToneCurve curve=new AutoToneCurve(sample,false);
+        assertTrue(curve.changes);
+        int blue=curve.apply(0xff7da8b9);
+        assertTrue((blue&255)-(blue>>16&255)>=69);
+        assertEquals(0xff303030,curve.apply(0xff303030));
+        assertEquals(0xff976f57,curve.apply(0xff976f57));
+    }
+
+    @Test public void dimInteriorAndBrightRinkRecoverMidtonesWithoutTintingSkinOrWhites() {
+        int[] interior = new int[100], rink = new int[100];
+        Arrays.fill(interior, 0, 48, 0xff302e2b);
+        Arrays.fill(interior, 48, 76, 0xff38363b);
+        Arrays.fill(interior, 76, 94, 0xff4e7692);
+        Arrays.fill(interior, 94, 100, 0xffc8aa99);
+        Arrays.fill(rink, 0, 8, 0xff101016);
+        Arrays.fill(rink, 8, 66, 0xff5edbf1);
+        Arrays.fill(rink, 66, 100, 0xfff5f5f5);
+        for (int[] scene : new int[][]{interior, rink}) {
+            AutoToneCurve curve = new AutoToneCurve(scene);
+            int skin = 0xff705447, corrected = curve.apply(skin);
+            int lift = (corrected & 255) - (skin & 255);
+            assertTrue("skin shadow lift " + lift, lift >= 12 && lift <= 34);
+            assertEquals(lift, ((corrected >> 8) & 255) - ((skin >> 8) & 255));
+            assertEquals(lift, ((corrected >> 16) & 255) - ((skin >> 16) & 255));
+            assertEquals(0xff000000, curve.apply(0xff000000));
+            assertEquals(0xffffffff, curve.apply(0xffffffff));
+            assertEquals(skin, new AutoToneCurve(scene, false).apply(skin));
+        }
+    }
+
     @Test public void liftingShadowsKeepsNearSaturatedColorsDistinct() {
         int[] sample = new int[100];
         Arrays.fill(sample, 0, 65, 0xff404040);

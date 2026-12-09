@@ -62,25 +62,4 @@ final class StudioPeople {
         if(marks!=null)for(int i=0;i<out.length;i++)if(groups[i]==0 && Color.alpha(ink[i])>Color.alpha(out[i]))out[i]=ink[i];
         return Bitmap.createBitmap(out,w,h,Bitmap.Config.ARGB_8888);
     }
-    static Rect subject(Bitmap alpha)throws IOException{
-        int w=alpha.getWidth(),h=alpha.getHeight();int[] a=new int[w*h];alpha.getPixels(a,0,w,0,0,w,h);
-        Rect box=new Rect(w,h,0,0);for(int i=0;i<a.length;i++)if(Color.alpha(a[i])>100){
-            box.left=Math.min(box.left,i%w);box.right=Math.max(box.right,i%w+1);
-            box.top=Math.min(box.top,i/w);box.bottom=Math.max(box.bottom,i/w+1);}
-        if(box.isEmpty())throw new IOException("인물 윤곽이 뚜렷한 사진을 선택하세요");return box;
-    }
-    static Bitmap couple(Bitmap donor,Bitmap target,Bitmap firstMask,Bitmap secondMask)throws Exception{
-        Rect a=subject(firstMask),b=subject(secondMask);
-        int w=target.getWidth(),h=target.getHeight(),sw=donor.getWidth(),sh=donor.getHeight();
-        RectF src=new RectF(a.left*sw/(float)firstMask.getWidth(),a.top*sh/(float)firstMask.getHeight(),
-                a.right*sw/(float)firstMask.getWidth(),a.bottom*sh/(float)firstMask.getHeight());
-        float left=b.left*w/(float)secondMask.getWidth(),right=w-b.right*w/(float)secondMask.getWidth();
-        float scale=Math.min((b.height()*h/(float)secondMask.getHeight())/src.height(),Math.max(left,right)*.96f/src.width());
-        if(scale*src.height()<h*.18f)throw new IOException("옆에 한 사람이 들어갈 여백이 있는 두 번째 사진을 선택하세요");
-        float x=left>right?(left-src.width()*scale)/2:w-right+(right-src.width()*scale)/2;
-        float y=b.bottom*h/(float)secondMask.getHeight()-src.height()*scale;
-        Bitmap result=target.copy(Bitmap.Config.ARGB_8888,true);Canvas cv=new Canvas(result);Paint p=new Paint(Paint.FILTER_BITMAP_FLAG);
-        int layer=cv.saveLayer(null,null);RectF frame=new RectF(x-src.left*scale,y-src.top*scale,x+(sw-src.left)*scale,y+(sh-src.top)*scale);
-        cv.drawBitmap(donor,null,frame,p);p.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));cv.drawBitmap(firstMask,null,frame,p);cv.restoreToCount(layer);return result;
-    }
 }

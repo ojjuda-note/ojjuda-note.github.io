@@ -115,7 +115,7 @@
     }
     function time(value) {
       const node = el('time','apm-time',timeFormat.format(new Date(value)));
-      node.dateTime = new Date(value).toISOString(); node.title = '한국시간'; return node;
+      node.dateTime = new Date(value).toISOString(); node.title = '한국 시간'; return node;
     }
     function identifiers(values) {
       const detail = el('details','apm-identifiers'), fields = el('dl');
@@ -200,7 +200,7 @@
         if (!validThread || !validPage(data,size,currentOffset,currentThread ? row => message(row,currentThread) : view === 'chats' ? room : answer)) throw Error('invalid_pajang_response');
         if (currentThread) renderMessages(data); else if (view === 'chats') renderRooms(data.items); else renderAnswers(data.items);
         renderPager(data.total_count,size,currentOffset);
-        const summary = data.items.length ? `${data.total_count.toLocaleString('ko-KR')}건 중 ${currentOffset+1}–${currentOffset+data.items.length}건 · 최근순 · 한국시간`
+        const summary = data.items.length ? `${data.total_count.toLocaleString('ko-KR')}건 중 ${currentOffset+1}–${currentOffset+data.items.length}건 · 최근순 · 한국 시간`
           : currentOffset && data.total_count ? '이 페이지에 남은 기록이 없어요. 첫 페이지를 확인해 주세요.'
             : currentThread ? '이 대화에 메시지가 없어요.' : view === 'chats' ? '조건에 맞는 대화가 없어요.' : '조건에 맞는 답변이 없어요.';
         status.textContent = (notice ? notice + ' ' : '') + summary;

@@ -17,7 +17,9 @@ final class PortraitLightBalance {
         int right = cheekRelativeShadow(upright, face, face.rightEye, face.rightCheek);
         // Both sides must support the correction; a one-sided shadow often describes the direction of the light.
         int shadows = Math.min(left, right);
-        int warmth = coolIllumination(meter);
+        int warmth = illumination(meter);
+        if (warmth < 0 && !(amberCheek(upright, face, face.leftCheek)
+                && amberCheek(upright, face, face.rightCheek))) warmth = 0;
         if (shadows == 0 && warmth == 0) return approved;
         int[] result = approved == null ? new int[DetailControl.ALL.length] : approved.clone();
         int shadowIndex = DetailControl.UNDER_EYE_LIGHT.ordinal();
@@ -56,16 +58,32 @@ final class PortraitLightBalance {
         return values[4];
     }
 
-    static int coolIllumination(int[] meter) {
-        int neutral = 0, cool = 0, cast = 0;
+    private static boolean amberCheek(Bitmap image, NaturalFaceFinish.Features face, PointF cheek) {
+        if (!face.bounds.contains(cheek.x, cheek.y)) return false;
+        int radius = Math.max(1, Math.round(face.bounds.width() * .026f));
+        int cx = Math.round(cheek.x), cy = Math.round(cheek.y), amber = 0;
+        if (cx-radius < 0 || cy-radius < 0 || cx+radius >= image.getWidth() || cy+radius >= image.getHeight()) return false;
+        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+            int pixel = image.getPixel(cx+x*radius, cy+y*radius);
+            int r = (pixel >>> 16) & 255, g = (pixel >>> 8) & 255, b = pixel & 255;
+            if (r < 244 && b > 26 && r-g >= 6 && g-b >= 6 && r-b <= 96) amber++;
+        }
+        return amber >= 6;
+    }
+
+    static int illumination(int[] meter) {
+        int neutral = 0, cool = 0, blueCast = 0, warm = 0, amberCast = 0;
         for (int pixel : meter) {
             int r = (pixel >>> 16) & 255, g = (pixel >>> 8) & 255, b = pixel & 255;
             int y = Portrait.luminance(pixel);
             if (y < 60 || y > 220 || Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b)) > 32) continue;
             neutral++;
-            if (b-r >= 7 && b >= g && g >= r-2) { cool++; cast += b-r; }
+            if (b-r >= 7 && b >= g && g >= r-2) { cool++; blueCast += b-r; }
+            if (r-b >= 10 && r >= g && g >= b) { warm++; amberCast += r-b; }
         }
-        if (cool == 0 || neutral * 8 < meter.length || cool * 4 < neutral * 3) return 0;
-        return Math.min(16, Math.max(0, cast / cool - 4));
+        if (neutral == 0 || neutral * 8 < meter.length) return 0;
+        if (cool * 4 >= neutral * 3) return Math.min(16, blueCast / cool - 4);
+        if (warm * 4 >= neutral * 3) return -Math.min(16, amberCast / warm - 6);
+        return 0;
     }
 }

@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const source=fs.readFileSync(require('node:path').join(__dirname,'../note/preview.js'),'utf8');
 const start=source.indexOf('const FREE_FONT_CODES'),end=source.indexOf('\n}\n',start)+3;
 function fixture(font='heart') {
- const calls=[],prompts=[],select={value:font,selectedOptions:[{textContent:'하트 손글씨 · 싱글데이 · 10쭈 / 1개월'}]};
+ const calls=[],prompts=[],select={value:font,selectedOptions:[{textContent:'하트 손글씨 · 싱글데이 · 10 ZU / 1개월'}]};
  const state={session:{user:{id:'a'}},identityEpoch:1,composerRun:1,backdrop:{hidden:false},editingId:null,
   cache:new Map(),busy:false,composeMessage:{textContent:''},Date,crypto:require('node:crypto'),
   $:()=>select,setComposerInputs(){},updateComposer(){},loadWorldBalance(){},
@@ -18,7 +18,7 @@ function fixture(font='heart') {
  assert.equal(await canceled.state.ensure('a',1,1),false);assert.equal(canceled.calls.length,1);assert.equal(canceled.state.busy,false);
  const owned=fixture();owned.state.licenses=[{font:'heart',expires_at:new Date(Date.now()+86400000).toISOString()}];
  assert.equal(await owned.state.ensure('a',1,1),true);assert.equal(owned.prompts.length,0);assert.equal(owned.calls.length,1);
- const bought=fixture();assert.equal(await bought.state.ensure('a',1,1),true);assert.match(bought.prompts[0],/10쭈.*1개월/);assert.equal(bought.calls[1].name,'purchase_card_font');
+ const bought=fixture();assert.equal(await bought.state.ensure('a',1,1),true);assert.match(bought.prompts[0],/10 ZU.*1개월/);assert.equal(bought.calls[1].name,'purchase_card_font');
  const retry=fixture();let first=true;
  retry.state.noteRpc=async(name,args)=>{retry.calls.push({name,args});if(name==='list_my_card_font_entitlements')return [];if(first){first=false;throw Error('network');}return retry.state.result;};
  assert.equal(await retry.state.ensure('a',1,1),false);assert.equal(await retry.state.ensure('a',1,1),true);

@@ -53,7 +53,7 @@ public class NaturalFaceFinishTest {
                 for(int y=0;y<H;y++)for(int x=0;x<W;x++){
                     int i=y*W+x,a=before[i],b=after[i],d=Color.red(b)-Color.red(a);
                     assertEquals(d,Color.green(b)-Color.green(a));assertEquals(d,Color.blue(b)-Color.blue(a));
-                    assertTrue(Math.abs(d)<=3);
+                    assertTrue(Math.abs(d)<=2);
                     if(x<92||x>308||y<49||y>299)assertEquals(a,b);
                     if(x==144&&y==189)assertEquals(a,b);
                     if(d==0)continue;

@@ -25,6 +25,7 @@ let accountNickname = null, accountProfileRun = 0;
 let editingId = null, composerUserId = null, moderator = false, moderatorRun = 0;
 let feedMode = 'all', feedSort = 'latest', feedTerm = '';
 let nearbyPosition = null, nearbyOffset = 0, writingPosition = null, eventPosition = null;
+let cardLocationNeedsTap = false;
 let stopLocationPreference = () => {}, writingLocationController = null;
 function parkJunior() {
   return session?.user?.app_metadata?.park_guardian_account === true || session?.user?.role === 'park_junior';
@@ -172,7 +173,7 @@ async function ensureComposeFont(userId, epoch, run) {
     if (!current()) return false;
     if (licenses.some(item => item.font === font && Date.parse(item.expires_at) > Date.now())) return true;
     const label = $('#compose-font').selectedOptions[0].textContent.split(' · 10')[0];
-    if (!window.confirm(`${label} 글꼴을 10쭈로 구매할까요? 구매한 시각부터 1개월 동안 여러 카드에 사용할 수 있어요. 기간이 끝나면 카드 글꼴도 기본으로 돌아가며, 자동 갱신은 없어요.`)) return false;
+    if (!window.confirm(`${label} 글꼴을 10 ZU로 구매할까요? 구매한 시각부터 1개월 동안 여러 카드에 사용할 수 있어요. 기간이 끝나면 카드 글꼴도 기본으로 돌아가며, 자동 갱신은 없어요.`)) return false;
     const key = `${userId}:${font}`;
     if (!fontPurchaseRequests.has(key)) fontPurchaseRequests.set(key, crypto.randomUUID());
     const result = await noteRpc('purchase_card_font', { p_font: font, p_request_id: fontPurchaseRequests.get(key) });
@@ -183,7 +184,7 @@ async function ensureComposeFont(userId, epoch, run) {
     return true;
   } catch (error) {
     if (current()) failureMessage = /Insufficient coins/i.test(error.message || '')
-      ? '쭈가 부족해요. 쭈를 충전하거나 기본 무료 글꼴을 골라 주세요.'
+      ? 'ZU가 부족해요. ZU를 충전하거나 기본 무료 글꼴을 골라 주세요.'
       : '글꼴 이용권을 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
     return false;
   } finally {
@@ -1083,7 +1084,7 @@ function parentArchiveDue(card) { return card?.effective_archive_due_at || card?
 function replyContext() {
   const due = parentArchiveDue(cache.get(parentId));
   return archiveDueThisMonth(due)
-    ? `상위 카드가 ${dateLabel(due)}에 공개 종료될 예정이에요. 이 답글도 함께 삭제될 수 있습니다.`
+    ? `상위 카드가 ${dateLabel(due)}에 공개 종료될 예정이에요. 이 답글도 함께 삭제될 수 있어요.`
     : '이 카드에 답글을 이어 주세요. 상위 카드가 삭제되면 답글도 함께 삭제돼요.';
 }
 async function refreshReplyArchiveNotice(parent, run) {
@@ -1577,7 +1578,7 @@ async function loadFeed(more = false, quiet = false) {
     console.warn('Note feed:', error);
     if (!more) state(list, feedSort === 'nearby' && error?.name === 'GeolocationPositionError'
       ? '근처 카드를 보려면 위치 사용을 허용해 주세요.' : '카드를 불러오지 못했어요.');
-    banner(feedSort === 'nearby' && error?.name === 'GeolocationPositionError' ? '위치 권한을 확인해 주세요' : '노트 연결을 확인해 주세요');
+    banner(feedSort === 'nearby' && error?.name === 'GeolocationPositionError' ? '위치 권한을 확인해 주세요' : '공원 연결을 확인해 주세요');
     const retry = node('button', 'button', '다시 시도');
     retry.type = 'button'; retry.dataset.retryFeed = more ? 'more' : 'first'; list.append(retry);
     // Retry one transient failure in place; never loop, overlap a newer load, or retry hidden screens.
@@ -1681,15 +1682,34 @@ async function refreshNearbyPosition(button, version) {
     if (button.isConnected) { button.disabled = false; button.textContent = label; }
   }
 }
+// Turning location on is the member's saved choice, so it is stored before the fix.
+// A slow, failed or cancelled fix then cannot put the switch back to off.
+async function saveLocationOn(service, userId, choice) {
+  let version = Number.isSafeInteger(choice?.version) ? choice.version : 0;
+  if (choice?.enabled) { rememberComposerSetting('locationEnabled', true); return choice; }
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const saved = await service.setPreference(client, userId, true, version);
+      rememberComposerSetting('locationEnabled', true);
+      return saved || { enabled: true, version };
+    } catch (error) {
+      // Another screen changed the shared setting; save on top of its latest version once.
+      if (error?.code !== 'PT412' || attempt > 0) throw error;
+      const latest = await service.preference(client, userId, { refresh: true });
+      if (latest?.enabled) { rememberComposerSetting('locationEnabled', true); return latest; }
+      version = Number.isSafeInteger(latest?.version) ? latest.version : version;
+    }
+  }
+}
 async function currentPosition(fresh = false, enable = false, signal, automatic = false) {
   const service = window.OjjudaLocation, userId = session?.user?.id;
   if (!authKnown || !userId || session.user.is_anonymous)
     throw Object.assign(Error('로그인 후 위치를 이용해 주세요.'), {code: 'location_login_required'});
   if (!service?.authorizePosition) throw Error('위치 기능을 불러오지 못했어요. 새로고침해 주세요.');
   const choice = await service.preference(client, userId);
+  if (enable && userId) await saveLocationOn(service, userId, choice);
   const position = await service.readPosition({db:client,accountId:userId,fresh,allowDisabled:enable,signal,park:true,automatic});
   if (userId && userId !== session?.user?.id) throw Error('회원 정보를 다시 확인해 주세요.');
-  if (enable && userId && !choice.enabled) await service.setPreference(client,userId,true,choice.version);
   return position;
 }
 function positionIsFresh(position) {
@@ -1862,7 +1882,7 @@ async function renderDetail(opener = document.activeElement) {
     $('#reply-count').textContent = '0';
     if (card.body == null) {
       const note = node('p', 'reply-empty', !session?.user ? '이벤트 내용을 보려면 대문에서 로그인해 주세요.'
-        : '이벤트 내용은 표시된 기간·범위 안에서만 보여요. 정확한 GPS 좌표는 비공개로 사용됩니다.');
+        : '이벤트 내용은 표시된 기간·범위 안에서만 보여요. 정확한 GPS 좌표는 비공개로 사용돼요.');
       const locate = session?.user ? node('button', 'button', '내 위치에서 다시 확인') : node('a', 'button', '대문에서 로그인');
       if (session?.user) {
         locate.type = 'button';
@@ -1922,8 +1942,8 @@ function canReact(alreadySelected = false) {
   return alreadySelected || (!!noteState && !noteState.is_restricted);
 }
 function writingMessage() {
-  if (!noteState) return '노트 운영 상태를 확인하는 중이에요';
-  if (noteState.is_restricted) return `노트 이용이 제한되어 있어요${noteState.restriction_reason ? `: ${noteState.restriction_reason}` : ''}`;
+  if (!noteState) return '공원 운영 상태를 확인하는 중이에요';
+  if (noteState.is_restricted) return `공원 이용이 제한되어 있어요${noteState.restriction_reason ? `: ${noteState.restriction_reason}` : ''}`;
   return '';
 }
 async function loadNoteState() {
@@ -2225,7 +2245,7 @@ function installFeatures() {
   featureMessage = node('p', 'note-feature-message'); featureMessage.hidden = true;
   featureMessage.setAttribute('role', 'status'); featureMessage.setAttribute('aria-live', 'polite');
   noticeElement = node('aside', 'note-notice'); noticeElement.hidden = true;
-  noticeElement.setAttribute('aria-label', '노트 운영 안내');
+  noticeElement.setAttribute('aria-label', '공원 운영 안내');
   $('#connection-status').after(noticeElement, featureMessage);
   for (const nav of document.querySelectorAll('.side-nav, .bottomnav')) {
     const saved = nav.querySelector('button:nth-child(2)');
@@ -2371,11 +2391,12 @@ function installFeatures() {
     try {
       const choice=await service.preference(client,userId);
       if (composerUserId!==userId || session?.user?.id!==userId || backdrop.hidden) return;
-      if (choice.enabled && $('#card-location-button').getAttribute('aria-checked') === 'true') {
+      if (choice.enabled && $('#card-location-button').getAttribute('aria-checked') === 'true' && !cardLocationNeedsTap) {
         $('#card-location-button').disabled=true;
         await service.setPreference(client,userId,false,choice.version);
         rememberComposerSetting('locationEnabled',false);
         locationRun++; writingLocationController?.abort();writingPosition=null;nearbyPosition=null;
+        cardLocationNeedsTap=false;
         setCardLocationSwitch(false,'공원과 파장의 위치를 껐어요.');updateComposer();
       } else await loadWritingLocation(composerRun,true);
     } catch(error) {
@@ -2918,7 +2939,7 @@ function updateComposer() {
   const selected = !isGuestComposer() && $('#compose-font').value === 'calligraphy';
   const convert = $('#convert-calligraphy');
   convert.setAttribute('aria-pressed', String(selected));
-  convert.textContent = selected ? '캘리그라피 해제' : '캘리그라피로 변환 · 10쭈 / 1개월';
+  convert.textContent = selected ? '캘리그라피 해제' : '캘리그라피로 변환 · 10 ZU / 1개월';
   convert.disabled = busy || draftLoading || !authKnown;
   updatePaidSubmit();
   $('.compose-photo')?.classList.toggle('tags-chip', !!tags.value.trim());
@@ -2957,7 +2978,7 @@ function updateComposer() {
         : backgroundKey === null ? '배경은 등록할 때 자동으로 정해져요.' : '기본 글꼴로 익명 등록돼요.';
     return;
   }
-  if (!client || !ready) composeMessage.textContent = '노트 연결 확인 후 등록 가능';
+  if (!client || !ready) composeMessage.textContent = '공원 연결 확인 후 등록 가능';
   else if (!authKnown) composeMessage.textContent = '로그인 확인 중';
   else if (!session?.user) {
     const link = node(localStage ? 'button' : 'a', '', localStage ? '테스트 로그인' : '대문에서 로그인');
@@ -3075,6 +3096,7 @@ async function openComposer(mode, card = null, replyTo = null, pending = null) {
   else backgroundKey = guestRequestId ? returningBackground : randomDefaultBackground();
   publishRequestId = guest && guestRequestId ? guestRequestId : crypto.randomUUID();
   writingPosition = null; eventPosition = null; photoRequestId = crypto.randomUUID(); locationRun++;
+  cardLocationNeedsTap = false;
   replyDueChecking = false; replyDueRun++;
   $('#note-photo-pick').hidden = !!editingId || kind !== 'memo';
   $('#event-photo-choice').hidden = kind !== 'event';
@@ -3186,14 +3208,18 @@ async function loadWritingLocation(run, enable = false) {
   try {
     const position=await currentPosition(false,enable,controller.signal,!enable);
     if(request!==locationRun||run!==composerRun||backdrop.hidden||userId!==session?.user?.id||!locationIsEnabled())return;
-    writingPosition=position;nearbyPosition=position;
+    writingPosition=position;nearbyPosition=position;cardLocationNeedsTap=false;
     if(enable)rememberComposerSetting('locationEnabled',true);
     setCardLocationSwitch(true,'공원과 파장에서 함께 사용해요.');
   }catch(error){
     if(request===locationRun&&run===composerRun&&!backdrop.hidden){
       writingPosition=null;
-      if(error?.code==='prompt')setCardLocationSwitch(false,'위치를 켜면 현재 위치를 확인해요.');
-      else setCardLocationSwitch(locationIsEnabled(),locationErrorText(error),false,true);
+      // The saved setting stays as it is; only the fix failed. An unapproved browser
+      // permission is not a switch-off, so the switch waits for one tap instead.
+      const on=locationIsEnabled();
+      cardLocationNeedsTap=error?.code==='prompt'&&on;
+      if(error?.code==='prompt')setCardLocationSwitch(on,on?'위치를 한 번 누르면 현재 위치를 확인해요.':'위치를 켜면 현재 위치를 확인해요.',false,on);
+      else setCardLocationSwitch(on,locationErrorText(error),false,true);
     }
   }finally{if(request===locationRun){writingLocationController=null;updateComposer();}}
 }
@@ -3204,11 +3230,16 @@ async function autoWritingLocation(run) {
     $('#card-location-button').disabled=true;
     const choice=await window.OjjudaLocation.preference(client,userId,{legacyDisabled:readComposerSettings().locationEnabled===false});
     if(run!==composerRun||backdrop.hidden||userId!==session?.user?.id)return;
-    if(!choice.enabled){setCardLocationSwitch(false,'공원과 파장의 위치가 꺼져 있어요.');return;}
+    if(!choice.enabled){cardLocationNeedsTap=false;setCardLocationSwitch(false,'공원과 파장의 위치가 꺼져 있어요.');return;}
     if(writingPosition)return;
     $('#card-location-button').disabled=busy||draftLoading;
     await loadWritingLocation(run);
-  }catch(error){if(run===composerRun&&!backdrop.hidden)setCardLocationSwitch(false,locationErrorText(error),false,true);}
+  }catch(error){
+    if(run===composerRun&&!backdrop.hidden){
+      const on=locationIsEnabled();
+      setCardLocationSwitch(on,locationErrorText(error),false,true);
+    }
+  }
   finally{if(run===composerRun)$('#card-location-button').disabled=busy||draftLoading;}
 }
 
@@ -3220,6 +3251,7 @@ function closeComposer(saveDraft = true) {
   clearLocalComposer();
   composerRun++; replyDueRun++; replyDueChecking = false; draftLoading = false; setComposerInputs();
   backdrop.hidden = true; writingPosition = null; eventPosition = null; locationRun++; composerMapFetchRun++;
+  cardLocationNeedsTap = false;
   cardPhotoEditPath = null;
   clearEventPhoto(); clearCardPhoto();
   setCardLocationSwitch(false, '위치를 켜면 주변 거리가 표시돼요. 정확한 좌표는 비공개로 저장돼요.');
@@ -3348,7 +3380,7 @@ async function publishCard() {
   const selectedEventPhotoRequestId = eventPhotoRequestId;
   const removeEventPhoto = kind === 'event' && !!editId && eventPhotoRemove;
   if (kind === 'comment' && !editId && archiveDueThisMonth(parentArchiveDue(cache.get(parentId)))
-    && !window.confirm(`상위 카드가 ${dateLabel(parentArchiveDue(cache.get(parentId)))}에 공개 종료될 예정이에요. 이 답글도 함께 삭제될 수 있습니다. 등록할까요?`)) return;
+    && !window.confirm(`상위 카드가 ${dateLabel(parentArchiveDue(cache.get(parentId)))}에 공개 종료될 예정이에요. 이 답글도 함께 삭제될 수 있어요. 등록할까요?`)) return;
   if ((composerPhotoOverflows() || cardPhotoOverflows(body, values))
     && !window.confirm('글이나 태그 일부가 사진 안에 다 보이지 않습니다. 카드 크게 보기에서 전체 글을 볼 수 있어요. 그래도 등록할까요?')) return;
   if (kind === 'event' && !editId) {
@@ -3536,7 +3568,7 @@ async function publishCard() {
   if (session?.user?.id !== actionUserId) return;
   const spent = Number(data?.coins_spent ?? data?.cost_coins);
   if (publishKind === 'event' && !editId && Number.isFinite(spent)) {
-    message(`이벤트를 등록했어요. 서버에서 ${spent.toLocaleString('ko-KR')} ZU를 차감했어요.`);
+    message(`이벤트를 등록했어요. ${spent.toLocaleString('ko-KR')} ZU를 차감했어요.`);
     void loadWorldBalance(actionUserId);
   }
   if (publishKind === 'event' && editId) message('이벤트를 수정했어요.');
@@ -4096,7 +4128,7 @@ function reportEvent(card) {
 }
 function confirmBlock(card) {
   showManagement('작성자를 차단할까요?');
-  managementBody.append(node('p', 'management-help', '이 작성자의 카드와 이어진 답글이 내 노트 화면에서 숨겨집니다. 차단 목록에서 해제할 수 있어요. 아지트의 차단 설정에는 적용되지 않습니다.'));
+  managementBody.append(node('p', 'management-help', '이 작성자의 카드와 이어진 답글이 내 공원 화면에서 숨겨집니다. 차단 목록에서 해제할 수 있어요. 아지트의 차단 설정에는 적용되지 않습니다.'));
   cancelManagement();
   managementFooter.append(managementButton('공원에서 차단', () => managementAction(
     () => noteRpc('block_card_author', { p_card_id: card.id }),

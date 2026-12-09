@@ -5,7 +5,7 @@
 const CACHE_PREFIX = 'ojjuda-pwa-offline-';
 const CACHE_NAME = CACHE_PREFIX + '20261104-1';
 const OFFLINE_URL = new URL('/offline.html', self.location.origin).href;
-const ENTRY_PATHS = new Set(['/', '/index.html', '/world.html']);
+const ENTRY_PATHS = new Set(['/', '/index.html', '/world.html', '/features/fortune/', '/features/fortune/index.html']);
 const AUTH_QUERY_KEYS = new Set([
   'code', 'token', 'token_hash', 'access_token', 'refresh_token',
   'error', 'error_code', 'error_description', 'type', 'state', 'auth', 'reset'

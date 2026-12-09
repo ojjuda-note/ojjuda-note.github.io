@@ -6,7 +6,7 @@ const cover=`${userId}/${roomId}/cover/30000000-0000-4000-8000-000000000001.webp
 const tick=(ms=20)=>new Promise(resolve=>setTimeout(resolve,ms));
 async function until(check,timeout=2000){const started=Date.now();while(!check()){if(Date.now()-started>timeout)throw Error('expected cover state did not arrive');await tick(10);}}
 
-function fixture({owner=true,coverFor=roomId,download,upload,coverReply}={}){
+function fixture({owner=true,coverFor=roomId,download,upload,coverReply,measure}={}){
  const dom=new JSDOM('<main id="app"></main><div id="toast"></div>',{url:'https://ojjuda.kr/groups/',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window;
  const calls=[],downloads=[],uploads=[],removed=[];let covers=coverFor?{[coverFor]:cover}:{};
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
@@ -14,6 +14,13 @@ function fixture({owner=true,coverFor=roomId,download,upload,coverReply}={}){
  w.IntersectionObserver=class{observe(){}unobserve(){}disconnect(){}};
  w.URL.createObjectURL=()=> 'blob:picked-cover';
  w.URL.revokeObjectURL=()=>{};
+ const drawn=[];
+ if(measure){
+  // jsdom decodes no pixels, so the crop gets the same numbers a real phone reports.
+  w.createImageBitmap=async()=>({width:measure.width||1600,height:measure.height||900,close(){}});
+  w.HTMLCanvasElement.prototype.getContext=function(){return {drawImage(...args){drawn.push(args);}};};
+  w.HTMLCanvasElement.prototype.toBlob=function(callback,type){callback(new w.Blob([new Uint8Array(measure.bytes||64)],{type:type||'image/webp'}));};
+ }
  w.OJJUDA_CONFIG={supabaseUrl:'https://example.supabase.co',supabaseKey:'public'};
  const rooms=[{id:roomId,name:'사진 모임',description:'',owner_id:owner?userId:'50000000-0000-4000-8000-000000000009',member_count:2,created_at:'2026-12-01T00:00:00Z'},
   {id:plainId,name:'그림 모임',description:'',owner_id:'50000000-0000-4000-8000-000000000009',member_count:1,created_at:'2026-12-02T00:00:00Z'}];
@@ -64,7 +71,7 @@ function fixture({owner=true,coverFor=roomId,download,upload,coverReply}={}){
   Object.defineProperty(input,'files',{value:[file],configurable:true});
   input.dispatchEvent(new w.Event('change',{bubbles:true}));
  }
- return {dom,w,calls,downloads,uploads,removed,rooms,settleDialogs,pick};
+ return {dom,w,calls,downloads,uploads,removed,rooms,settleDialogs,pick,drawn};
 }
 const picture=(f,index=0)=>f.w.OjjudaCozyArt.forGroup(f.rooms[index]);
 
@@ -182,5 +189,99 @@ test('a member without owner rights sees no cover settings',async()=>{
   await until(()=>d.querySelector('dialog'));
   assert.equal(d.querySelector('[data-cover-editor]'),null);
   assert.equal(d.querySelector('[data-rename-form]'),null);
+ }finally{f.dom.window.close();}
+});
+
+test('picking a cover opens a frame the owner drags, and only the framed part is uploaded',async()=>{
+ const f=fixture({measure:{width:1600,height:900}});try{
+  const d=f.w.document;
+  await until(()=>d.querySelector('#directory'));
+  d.querySelector('[data-action=create]').click();
+  const form=d.querySelector('#room-form'),editor=form.querySelector('[data-cover-editor]');
+  form.elements.name.value='사진 모임';
+  await f.pick(editor,new f.w.File([new Uint8Array(64)],'바다.webp',{type:'image/webp'}));
+  await until(()=>!editor.querySelector('[data-cover-crop]').hidden);
+  assert.equal(editor.querySelector('[data-cover-preview]').hidden,true,'the plain preview steps aside for the frame');
+  assert.equal(editor.querySelector('[data-cover-actions]').hidden,true,'the picker waits while the frame is open');
+  assert.equal(f.uploads.length,0,'nothing uploads before the owner picks a part');
+  const frame=editor.querySelector('[data-cover-frame]');
+  frame.dispatchEvent(new f.w.MouseEvent('pointerdown',{clientX:10,clientY:30,bubbles:true,cancelable:true}));
+  frame.dispatchEvent(new f.w.MouseEvent('pointermove',{clientX:10,clientY:50,bubbles:true}));
+  assert.equal(frame.dataset.dragging,'1','the frame follows the finger while it is held');
+  frame.dispatchEvent(new f.w.MouseEvent('pointerup',{clientX:10,clientY:50,bubbles:true}));
+  assert.equal(frame.dataset.dragging,undefined);
+  editor.querySelector('[data-cover-zoom]').value='100';
+  editor.querySelector('[data-cover-apply]').click();
+  await until(()=>editor.querySelector('[data-cover-preview] img'));
+  assert.equal(editor.querySelector('[data-cover-crop]').hidden,true,'the frame closes once its part is chosen');
+  assert.equal(editor.querySelector('[data-cover-preview] img').getAttribute('src'),'blob:picked-cover');
+  const cut=f.drawn[0].slice(1).map(value=>Math.round(value)+0);
+  assert.deepEqual(cut,[0,100,1600,500,0,0,1280,400],'the dragged spot is cut at 1280×400');
+  form.dispatchEvent(new f.w.Event('submit',{bubbles:true,cancelable:true}));
+  await until(()=>f.uploads.length);
+  assert.equal(f.uploads[0].blob.type,'image/webp');
+  assert.equal(f.uploads[0].blob.size,64);
+  assert.equal(f.uploads[0].blob.name,'대표사진.webp');
+  assert.equal(f.calls.find(call=>call.name==='group_cover').payload.p_path,f.uploads[0].path);
+ }finally{f.dom.window.close();}
+});
+
+test('the zoom slider keeps the middle of the photo in the frame',async()=>{
+ const f=fixture({measure:{width:1600,height:900}});try{
+  const d=f.w.document;
+  await until(()=>d.querySelector('#directory'));
+  d.querySelector('[data-action=create]').click();
+  const editor=d.querySelector('#room-form').querySelector('[data-cover-editor]');
+  await f.pick(editor,new f.w.File([new Uint8Array(64)],'바다.webp',{type:'image/webp'}));
+  await until(()=>!editor.querySelector('[data-cover-crop]').hidden);
+  const zoom=editor.querySelector('[data-cover-zoom]');
+  zoom.value='200';zoom.dispatchEvent(new f.w.Event('input',{bubbles:true}));
+  editor.querySelector('[data-cover-apply]').click();
+  await until(()=>editor.querySelector('[data-cover-preview] img'));
+  await until(()=>f.drawn.length);
+  const [,sx,sy,sw,sh]=f.drawn[0].map?f.drawn[0]:f.drawn[0];
+  assert.equal(Math.round(sw)+0,800,'doubling the zoom halves the part of the photo that travels');
+  assert.equal(Math.round(sh)+0,250);
+  assert.ok(Math.abs(sx-400)<1&&Math.abs(sy-325)<1,'the same middle of the photo stays framed');
+ }finally{f.dom.window.close();}
+});
+
+test('cancelling the frame leaves the picture the group already shows',async()=>{
+ const f=fixture({measure:{}});try{
+  const d=f.w.document;
+  await until(()=>d.querySelector(`[data-group="${roomId}"]`));
+  d.querySelector(`[data-group="${roomId}"] [data-room]`).click();
+  await until(()=>d.querySelector('.group-room-hero'));
+  d.querySelector('[data-action=manage]').click();
+  await until(()=>d.querySelector('[data-cover-editor] [data-cover-preview] img'));
+  const editor=d.querySelector('[data-cover-editor]');
+  const before=editor.querySelector('[data-cover-preview] img').getAttribute('src');
+  await f.pick(editor,new f.w.File([new Uint8Array(9)],'새 사진.webp',{type:'image/webp'}));
+  await until(()=>!editor.querySelector('[data-cover-crop]').hidden);
+  editor.querySelector('[data-cover-cancel]').click();
+  await until(()=>editor.querySelector('[data-cover-crop]').hidden);
+  await until(()=>editor.querySelector('[data-cover-preview] img'));
+  assert.equal(editor.querySelector('[data-cover-preview] img').getAttribute('src'),before,'cancelling puts the saved picture back');
+  assert.equal(editor.querySelector('[data-cover-actions]').hidden,false);
+  assert.equal(f.uploads.length,0,'a cancelled frame uploads nothing');
+  assert.equal(f.calls.some(call=>call.name==='group_cover'),false,'and saves no cover');
+ }finally{f.dom.window.close();}
+});
+
+test('submitting the create form cuts the frame the owner is looking at',async()=>{
+ const f=fixture({measure:{width:1600,height:900}});try{
+  const d=f.w.document;
+  await until(()=>d.querySelector('#directory'));
+  d.querySelector('[data-action=create]').click();
+  const form=d.querySelector('#room-form'),editor=form.querySelector('[data-cover-editor]');
+  form.elements.name.value='바로 만든 모임';
+  await f.pick(editor,new f.w.File([new Uint8Array(64)],'바다.webp',{type:'image/webp'}));
+  await until(()=>!editor.querySelector('[data-cover-crop]').hidden);
+  form.dispatchEvent(new f.w.Event('submit',{bubbles:true,cancelable:true}));
+  await until(()=>f.uploads.length);
+  assert.equal(f.drawn.length>=1,true,'the visible framing is cut before the group is saved');
+  assert.equal(f.uploads[0].blob.size,64);
+  await until(()=>!d.querySelector('#room-form'));
+  assert.match(d.querySelector('#toast').textContent,/그룹을 만들었어요/);
  }finally{f.dom.window.close();}
 });

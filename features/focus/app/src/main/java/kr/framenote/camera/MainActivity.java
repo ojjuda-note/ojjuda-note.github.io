@@ -176,7 +176,7 @@ public class MainActivity extends Activity implements TextureView.SurfaceTexture
     final BurstAlbum.Run burstAlbumRun=new BurstAlbum.Run();
     private TextView burstBadge;
     String reviewedBurst;
-    static class Shot{int[] personalRetouch;String captureId,saveNote;Uri sourceUri;EditDraft editDraft;boolean chooseEdits;String burstScene;RectF[] burstEyes;float burstShake;long takenAt;ReferenceLook reference;SceneFilter filter;int style,id,epoch;long sequence,startedAt;float pitch;boolean front,automatic,collapsed,preserveDark;Guide.Light light;boolean blur,selfieFace,mirror,proportions;RectF reviewFace;Portrait[] fills;}
+    static class Shot{PersonalRetouch personalRetouch;String captureId,saveNote;Uri sourceUri;EditDraft editDraft;boolean chooseEdits;String burstScene;RectF[] burstEyes;float burstShake;long takenAt;ReferenceLook reference;SceneFilter filter;int style,id,epoch;long sequence,startedAt;float pitch;boolean front,automatic,collapsed,preserveDark;Guide.Light light;boolean blur,selfieFace,mirror,proportions;RectF reviewFace;Portrait[] fills;}
     int dp(float n){return (int)(getResources().getDisplayMetrics().density*n+.5f);}
     GradientDrawable shape(int fill,int border,int r){GradientDrawable g=new GradientDrawable();g.setColor(fill);g.setCornerRadius(dp(r));if(border!=0)g.setStroke(dp(1),border);return g;}
     TextView label(String t,int size,int color,boolean bold){
@@ -189,11 +189,10 @@ public class MainActivity extends Activity implements TextureView.SurfaceTexture
     protected void onCreate(Bundle b){
         super.onCreate(b);budget=DeviceBudget.read(this);ScreenDirection.saved(this).apply(this);power=getSystemService(PowerManager.class);keyguard=getSystemService(KeyguardManager.class);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);
         updateStatusBar(getResources().getConfiguration());
-        style=getPreferences(0).getInt("look",0);
-        if(style>0&&style<Photo.LOOKS.length){
-            style=CameraFilter.ORIGINAL.key+style;
-            getPreferences(0).edit().putInt("look",style).apply();
-        }else if(!filterCapture())style=0;
+        int savedLook=getPreferences(0).getInt("look",0);
+        style=savedLook>0&&savedLook<Photo.LOOKS.length?CameraFilter.ORIGINAL.key+savedLook:savedLook;
+        if(!CameraFilter.MANUAL.contains(CameraFilter.fromKey(style)))style=0;
+        if(style!=savedLook)getPreferences(0).edit().putInt("look",style).apply();
         String u=getPreferences(0).getString("latest",null);if(u!=null)latest=Uri.parse(u);
         autoOn=loadAutoShutter();
         if(u!=null&&u.equals(getPreferences(0).getString("reviewFor",null))){
@@ -329,18 +328,15 @@ public class MainActivity extends Activity implements TextureView.SurfaceTexture
         look.setOnClickListener(v -> {
             if (!saving && !dialogOpen) setFiltersOpen(!browsingFilters());
         });
-        look.setOnLongClickListener(v -> { FilterPicker.show(this); return true; });
         look.setAccessibilityDelegate(new View.AccessibilityDelegate() {
             @Override public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
                 super.onInitializeAccessibilityNodeInfo(host, info);
                 info.setClassName(Button.class.getName());
                 info.addAction(new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(
                         android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK, browsingFilters() ? "필터 접기" : "필터 열기"));
-                info.addAction(new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(
-                        android.view.accessibility.AccessibilityNodeInfo.ACTION_LONG_CLICK, "전체 필터 보기"));
             }
         });
-        look.setTooltipText("필터 열기 · 길게 눌러 전체 필터 보기");
+        look.setTooltipText("필터 열기");
         chips.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
         auto=pill("",13);auto.setSingleLine(true);auto.setEllipsize(android.text.TextUtils.TruncateAt.END);
         chips.addView(auto,-2,-1);auto.setOnClickListener(v->{
@@ -899,7 +895,7 @@ if(flipKey!=null){
         if (open == browsingFilters()) return;
         filterRail.setVisibility(open ? View.VISIBLE : View.GONE);
         look.setSelected(open);
-        look.setTooltipText((open ? "필터 접기" : "필터 열기") + " · 길게 눌러 전체 필터 보기");
+        look.setTooltipText(open ? "필터 접기" : "필터 열기");
         resetBurst();
         if (open) { clearNightShortcut(); cancelCountdown(); }
         else filterRail.clearFrame();
@@ -926,7 +922,7 @@ if(flipKey!=null){
         else super.onBackPressed();
     }
     void chooseLook(int next){
-        if(saving||next!=0&&CameraFilter.fromKey(next)==null)return;
+        if(saving||next!=0&&!CameraFilter.MANUAL.contains(CameraFilter.fromKey(next)))return;
         setFiltersOpen(false);
         if(next==style){
             if(activeSheet!=null)activeSheet.dismiss();

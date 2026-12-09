@@ -360,7 +360,7 @@ const park=read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi
  });
  await frame.waitForFunction(()=>history.state?.ojjudaParkRoute?.view==='charge');
  const chargeIndex=await frame.evaluate(()=>history.state.ojjudaParkRoute.index);
- await frame.getByRole('button',{name:'10쭈 무료 충전',exact:true}).click();
+ await frame.getByRole('button',{name:'10 ZU 무료 충전',exact:true}).click();
  await frame.waitForFunction(()=>typeof finishCharge==='function');
  await frame.getByRole('button',{name:'충전창 닫기',exact:true}).click();
  await frame.waitForFunction(index=>!OjjudaCharge.isOpen()&&history.state?.ojjudaParkRoute?.index===index-1&&history.state.ojjudaParkRoute.view!=='charge',chargeIndex);

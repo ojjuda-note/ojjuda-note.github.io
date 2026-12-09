@@ -21,7 +21,28 @@ test('native speed follows a start and stop, ignores a spike and expires',async 
   const moving = t.move(4,8,2);
   assert.equal(t.move(6,12,60),moving);
   assert.equal(t.move(8,12,0),0);
-  assert.equal(t.read(16),null);
+  // A lost signal holds the last measurement clearly marked, then lets it go.
+  assert.equal(t.read(16),'~0');
+  assert.equal(t.read(37),null);
+});
+
+test('a signal gap holds the last speed as an estimate and a new fix replaces it',async () => {
+  const t = await track();
+  assert.equal(t.move(0,0,3),10.8);
+  assert.equal(t.read(4),10.8);
+  assert.equal(t.read(8),'~11','the measured window is over, so the value is marked as a guess');
+  assert.equal(t.read(27),'~11');
+  assert.equal(t.read(29),null,'over half a minute of silence is not a speed');
+  assert.equal(t.move(30,90,3),10.8,'the tunnel ends and a measured value returns at once');
+});
+
+test('a coarse fix is refused instead of turned into a speed',async () => {
+  const t = await track();
+  t.move(0,0,3);
+  // The phone view keeps these out of the meter; when one arrives anyway it must
+  // clear the reading rather than show a tower jump at its native speed.
+  assert.equal(t.move(4,1200,80,180),null);
+  assert.equal(t.read(4),null);
 });
 
 test('walking without device speed, stopping, and standing GPS jitter',async () => {

@@ -214,7 +214,7 @@ const wait=async fn=>{for(let i=0;i<600;i++){if(await fn())return;await new Prom
   pointer('pointerdown',83,18,31,'prot',b);pointer('pointerdown',254,14,31,'power',b);get(b,'angleLeft').click();get(b,'powerUp').click();
   assert.equal(JSON.stringify(b.TankView.input()),watching,'spectators cannot edit the current player\'s aim');
   get(a,'wpn').click();const cards=get(a,'wgrid').children;assert.deepEqual(Array.from(cards,c=>Number(c.dataset.weapon)),[0,6]);
-  assert.match(cards[0].textContent,/일반탄.*무료/);assert.match(cards[1].textContent,/파쇄탄.*1쭈/);
+  assert.match(cards[0].textContent,/일반탄.*무료/);assert.match(cards[1].textContent,/파쇄탄.*1 ZU/);
   const guards=()=>Array.from(get(a,'defenseGrid').querySelectorAll('button'));
   assert.deepEqual(guards().map(b=>b.dataset.defense),['deflect','reflect','cushion']);
   guards()[1].click();assert.equal(a.TankView.input().defense,'reflect');
@@ -231,7 +231,7 @@ const wait=async fn=>{for(let i=0;i<600;i++){if(await fn())return;await new Prom
   pointer('pointerdown',254*45/95,14,51,'power');pointer('pointerup',254*45/95,14,51,'power');
   assert.equal(a.TankView.input().angle,1.5);assert.equal(a.TankView.input().power,50);
   get(a,'fire').click();get(a,'fire').click();
-  await wait(()=>get(a,'netCoins').textContent==='보유 99쭈');
+  await wait(()=>get(a,'netCoins').textContent==='보유 99 ZU');
   const fired=(await f.call(ids[0],{action:'mine'})).room;
   assert.equal(fired.event.command.angle,1.5);assert.equal(fired.event.command.power,50);assert.equal(fired.game.shotNo,1,'one click fires the exact half-degree angle and power without charging');
   assert.equal(get(a,'netTurn').textContent,'파쇄탄 비행 중');assert.equal(a.eval('shots[0].w.kind'),'dig');assert.equal(a.eval('shots[0].w.dmg'),24);a.eval('draw()');
@@ -261,7 +261,7 @@ const wait=async fn=>{for(let i=0;i<600;i++){if(await fn())return;await new Prom
   assert.equal(reconnected.document.body.classList.contains('in-match'),true);
   assert.equal(get(reconnected,'resumeHome').hidden,true,'an intentional target opens directly');
   assert.equal(reconnected.orientationLocks.length,0,'an explicit target allows either orientation');
-  assert.equal(get(reconnected,'netCoins').textContent,'보유 99쭈');
+  assert.equal(get(reconnected,'netCoins').textContent,'보유 99 ZU');
   let deathSounds=0;a.sfx=type=>{if(type==='boom')deathSounds++;};
   chooseSurrender(a);
   await wait(()=>a.TankView.hasEffects());
@@ -308,7 +308,7 @@ const wait=async fn=>{for(let i=0;i<600;i++){if(await fn())return;await new Prom
   }
   assert.equal(solo.TankOnline.canAim(),true,'computer must automatically return the turn to the person');
   assert.equal(solo.TankView.input().angle,0);assert.equal(solo.TankView.input().power,50,'the player keeps their aim after the computer fires');
-  assert.equal(get(solo,'netCoins').textContent,'보유 99쭈');
+  assert.equal(get(solo,'netCoins').textContent,'보유 99 ZU');
   chooseSurrender(solo);
   await wait(()=>!solo.document.body.classList.contains('in-match'));
   assert.equal(get(solo,'entryHome').hidden,false);assert.equal(get(solo,'soloSetup').hidden,false);
@@ -318,7 +318,7 @@ const wait=async fn=>{for(let i=0;i<600;i++){if(await fn())return;await new Prom
   const local=await client(ids[3],false,undefined,'','8');
   get(local,'localMode').click();assert.equal(get(local,'localMode').getAttribute('aria-pressed'),'true');
   assert.equal(get(local,'localSetup').hidden,false);assert.equal(get(local,'soloSetup').hidden,true);assert.equal(get(local,'lobbyHome').hidden,true);
-  assert.match(get(local,'localSetup').textContent,/로그인한 계정의 쭈/);
+  assert.match(get(local,'localSetup').textContent,/로그인한 계정의 ZU/);
   get(local,'localPlayers').value='3';get(local,'startLocal').click();
   await wait(()=>local.document.body.classList.contains('in-match'));local.TankOnline.tick();
   assert.equal(get(local,'soloSpeed').hidden,true,'same-device play has no speed control');
@@ -332,7 +332,7 @@ const wait=async fn=>{for(let i=0;i<600;i++){if(await fn())return;await new Prom
    local.eval(`setAngle(${localAim[seat][0]});setPower(${localAim[seat][1]});fireSelected();`);
    await wait(()=>get(local,'netTurn').textContent.endsWith('비행 중'));
    for(let i=0;i<8000;i++)local.TankOnline.tick();
-   assert.equal(get(local,'netCoins').textContent,`보유 ${coins}쭈`);
+   assert.equal(get(local,'netCoins').textContent,`보유 ${coins} ZU`);
   }
   const nextLocalSeat=local.TankOnline.seat();
   assert.equal(local.TankView.input().angle,localAim[nextLocalSeat][0]);assert.equal(local.TankView.input().power,localAim[nextLocalSeat][1],'shuffled same-device turns restore each player\'s aim');
@@ -352,13 +352,13 @@ const wait=async fn=>{for(let i=0;i<600;i++){if(await fn())return;await new Prom
   await wait(()=>get(local,'netTurn').textContent===special+' 비행 중');
   assert.equal(local.eval('shots[0].w.name'),special);assert.equal(local.eval('shots[0].w.dmg'),[30,17,24][nextLocalSeat]);
   assert.equal(local.eval('shots[0].w.r'),[22,24,43.2][nextLocalSeat]);
-  assert.equal(get(local,'netCoins').textContent,'보유 97쭈');local.eval('draw()');
+  assert.equal(get(local,'netCoins').textContent,'보유 97 ZU');local.eval('draw()');
   for(let i=0;i<8000;i++)local.TankOnline.tick();
   let localRoom=(await f.call(ids[3],{action:'mine'})).room;
   assert.equal(localRoom.event.command.weapon,6);
   const restored=await client(ids[3],true);
   assert.equal(get(restored,'resumeHome').hidden,true);restored.TankOnline.tick();
-  assert.equal(get(restored,'netCoins').textContent,'보유 97쭈');
+  assert.equal(get(restored,'netCoins').textContent,'보유 97 ZU');
   assert.equal(restored.TankOnline.canAim(),true);assert.equal(restored.TankOnline.seat(),localRoom.game.turn);
   assert.deepEqual(Array.from(restored.eval('tanks.map(t=>t.basicWeapon)')),[0,0,0],'same-device players keep independent basic selections after reconnecting');
   assert.equal(restored.TankView.input().weapon,0);
@@ -384,13 +384,13 @@ const wait=async fn=>{for(let i=0;i<600;i++){if(await fn())return;await new Prom
   const packUI=await client(packActor,true);packUI.TankOnline.tick();
   get(packUI,'wpn').click();weaponCard(packUI,8).click();
   packUI.eval('setAngle(43);setPower(62)');get(packUI,'wpn').click();
-  assert.match(get(packUI,'energyPack').textContent,/2쭈.*8% → 33%/);
+  assert.match(get(packUI,'energyPack').textContent,/2 ZU.*8% → 33%/);
   get(packUI,'energyPack').click();get(packUI,'energyPack').click();
   await wait(()=>packUI.TankOnline.canAim()&&packUI.eval('tanks[turn].hp')===33);
   assert.equal(packUI.TankOnline.balance(),98);assert.equal(packUI.TankView.input().weapon,0);
   assert.equal(packUI.TankView.input().angle,43);assert.equal(packUI.TankView.input().power,62);
   get(packUI,'wpn').click();assert.equal(weaponCard(packUI,8),null);
-  const straightCard=weaponCard(packUI,3);assert.match(straightCard.textContent,/관통탄.*2쭈/);
+  const straightCard=weaponCard(packUI,3);assert.match(straightCard.textContent,/관통탄.*2 ZU/);
   straightCard.click();packUI.eval('setAngle(0)');
   assert.equal(packUI.TankOnline.balance(),98,'choosing a round does not charge');
   assert.ok(packUI.eval('aimPreview(tanks[turn]).every(p=>Math.abs(p.y-tip(tanks[turn]).y)<1e-8)'));

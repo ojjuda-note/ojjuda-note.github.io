@@ -40,7 +40,7 @@ export function showTickets(container, {choices, state, busy, retry, select}) {
     container.append(button);
   }
   if (state === 'available') {
-    for (const choice of choices) action(`${choice.label} 다시 보기 · 0쭈`, () => select(choice));
+    for (const choice of choices) action(`${choice.label} 다시 보기 · 0 ZU`, () => select(choice));
     return;
   }
   const message = doc.createElement('p');

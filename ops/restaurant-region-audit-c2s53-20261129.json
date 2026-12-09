@@ -6,14 +6,14 @@
   "archiveBlob": "20089f20fd9d0269519f04a17d7bdf451c0f6ed6",
   "cycle": 2,
   "slot": 53,
-  "checkedAtKST": "2026-12-08",
-  "status": "integrated_on_pr_pending_required_ci_and_live_verification",
+  "checkedAtKST": "2026-12-09",
+  "status": "merged_pages_success_public_data_verified_live_screen_pending",
   "baseMain": "d293e7100816a869acd6087a564d82674803b01a",
   "lastMergedCycle": 2,
-  "lastMergedSlot": 52,
-  "lastMergedPR": 1430,
-  "lastMergedCommit": "d6e25809a9073ca355ddc07f4ef33449bf8bcd8f",
-  "lastPagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/46094188216",
+  "lastMergedSlot": 53,
+  "lastMergedPR": 1638,
+  "lastMergedCommit": "e8df4291d43a466f018f4fdad293588cad67c527",
+  "lastPagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/47919158771",
   "lastPagesStatus": "success",
   "lastLivePageVerified": false,
   "priorCheonanDataVerifiedInMain": [
@@ -31,10 +31,10 @@
     "local-jeonbuk-c2s53-gunsan-ire-sikdang"
   ],
   "candidateCount": 2,
-  "additions": 0,
+  "additions": 2,
   "modifications": 0,
-  "pendingAdditions": 2,
-  "pagesPublishedAdditions": 0,
+  "pendingAdditions": 0,
+  "pagesPublishedAdditions": 2,
   "pagesPublishedModifications": 0,
   "locationCoordinatesAdded": 0,
   "livePageVerified": false,
@@ -49,14 +49,16 @@
   },
   "deploymentVerified": false,
   "blockers": [
-    "필수 CI 및 정상 병합, Pages 성공·단독/임베드 실화면 확인 대기."
+    "단독 및 임베드 운영 화면의 실제 검색 확인 미완료",
+    "광주 #1501 기존 병합 충돌 및 공통 회귀 검사 실패"
   ],
   "carryOver": [
     {
       "slot": 54,
       "region": "광주",
       "pr": 1501,
-      "status": "open_conflict_regression_failure"
+      "status": "open_conflict_regression_failure",
+      "candidateCount": 1
     },
     {
       "slot": 55,
@@ -64,7 +66,7 @@
     }
   ],
   "nextSlot": 53,
-  "nextRegion": "전북특별자치도 군산시",
+  "nextRegion": "전북 군산 단독·임베드 운영 화면 확인 후 광주 2/54 기존 PR 해결",
   "note": "후보 2곳의 로더·출처 집계·인증맛집 캐시/버전을 기존 PR #1638에서 연결. 운영 배포가 확인될 때까지 신규 배포 0, 마지막 병합 2/52 유지.",
   "runReviews": [
     {
@@ -219,6 +221,47 @@
       "deploymentVerified": false,
       "nextSlot": 53,
       "nextRegion": "전북특별자치도 군산시"
+    },
+    {
+      "checkedAtKST": "2026-12-09",
+      "cycle": 2,
+      "slot": 53,
+      "main": "6807eafc5de22511499119d99b8004312c99ce1f",
+      "mainPagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/48154535859",
+      "mainPagesStatus": "success",
+      "source": "https://www.gunsan.go.kr/tour/m2554",
+      "reviewed": [
+        "local-jeonbuk-c2s53-gunsan-anago",
+        "local-jeonbuk-c2s53-gunsan-ire-sikdang"
+      ],
+      "lastMergedSlot": 53,
+      "lastMergedPR": 1638,
+      "mergeCommit": "e8df4291d43a466f018f4fdad293588cad67c527",
+      "pagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/47919158771",
+      "pagesStatus": "success",
+      "pagesPublishedAdditions": 2,
+      "pagesPublishedModifications": 0,
+      "newAdditionsThisRun": 0,
+      "newModificationsThisRun": 0,
+      "liveDataUrl": "https://ojjuda.kr/games/certified-restaurants/official-jeonbuk-slot53.json",
+      "liveDataVerified": true,
+      "livePageVerified": false,
+      "livePageReview": "공개 sidecar에서 두 ID·상호·주소·2026 지정 이력 확인. 단독 화면은 로딩 중 및 추천맛집 로드 오류, 임베드 아지트에서는 게임 로드 오류가 관찰됨. 렌더링 완료·검색 결과 직접 확인은 불가. 카탈로그 HTTP 응답은 확인했으나 조회 도구의 100만자 제한으로 전체 파싱 불가. 원격 장치 오프라인, 상호작용 브라우저 잔액 부족. 서비스 전체 장애로 단정하지 않음.",
+      "coverageInMain": {
+        "uniqueRestaurants": 3802,
+        "jeonbuk": 225,
+        "coordinatesMissing": 2665
+      },
+      "gwangjuPending": 1,
+      "gwangjuPr": 1501,
+      "gwangjuPrState": "dirty; 기존 공통 회귀 검사 실패, 맛집 검사는 성공",
+      "gwangjuSourceRechecked": "https://tour.gwangju.go.kr/home/tour/info/food.cs?act=view&infoId=427&pageIndex=28&searchCondition=&searchKeyword=",
+      "gwangjuCandidate": "최다연샤브샤브 (서구 풍암1로21번길 3-16 1층, 2024년 맛집)",
+      "nextSlot": 53,
+      "nextRegion": "전북 군산 단독·임베드 운영 화면 확인 후 광주 2/54 기존 PR 해결",
+      "deploymentVerified": false,
+      "extraAutomatedChecksRun": false
     }
-  ]
+  ],
+  "liveDataVerified": true
 }

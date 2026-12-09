@@ -10,10 +10,10 @@ import java.util.*;
 /** Reconstructs the marked part of a photograph using MI-GAN, entirely on device. */
 final class StudioInpaint {
     private static final int EDGE=512,PIXELS=EDGE*EDGE;
-    static Bitmap render(Context ctx,Bitmap photo,Bitmap brush,Bitmap silhouettes)throws Exception{
+    static Bitmap render(Context ctx,Bitmap photo,Bitmap brush)throws Exception{
         if(brush==null)throw new IOException("지울 사람이나 물건을 칠해 주세요");
         try{return generate(ctx,photo,brush);}
-        catch(OrtException|LinkageError unavailable){return StudioRepair.repair(photo,brush,silhouettes);}
+        catch(OrtException|LinkageError unavailable){throw new IOException("이 기기에서 배경을 복원하지 못했어요",unavailable);}
     }
     private static Bitmap generate(Context ctx,Bitmap photo,Bitmap brush)throws Exception{
         int mw=brush.getWidth(),mh=brush.getHeight(),w=photo.getWidth(),h=photo.getHeight();

@@ -11,7 +11,8 @@ final class AutoToneCurve {
         boolean changed=false, hasMix=false;
         for(int i=0;i<256;i++){
             delta[i]=input.readByte();
-            chromaMix[i]=input.readUnsignedByte();
+            // Earlier recipes only wrote desaturation (0..23). Negative values add vibrance.
+            chromaMix[i]=input.readByte();
             changed|=delta[i]!=0||chromaMix[i]!=0;
             hasMix|=chromaMix[i]!=0;
         }
@@ -48,23 +49,51 @@ final class AutoToneCurve {
         // Add a gentle black point only to washed-out, mid-key scenes.
         float haze = correctExposure && mid >= 92 && mid <= 173 && high >= 150 && high - low >= 36
                 ? clamp((low - 39) / 38f) * clamp((151 - (high - low)) / 45f) : 0;
+        int upperLight = percentile(histogram, pixels.length, .95f);
         int color90 = percentile(chroma, pixels.length, .90f);
         int color95 = percentile(chroma, pixels.length, .95f);
         // A bright, coloured daylight scene can take a softer shoulder. Keep white points
         // and low-key photographs intact. Neutral monochrome images keep their own rendering.
         float day = smooth(53, 100, mid);
+        // A dark jacket or backdrop can dominate a well-lit portrait. Look for a
+        // substantial brighter subject before separating the colours in such a frame.
+        float colorLight = Math.max(day, .95f * smooth(33, 58, mid) * smooth(117, 160, high));
+        // In a dim interior, a lit face can occupy less than a tenth of the frame.
+        // Require actual lit midtones and colour as well as highlights to exclude point lights.
+        float indoor = smooth(34, 56, mid) * (1 - smooth(75, 106, mid))
+                * smooth(92, 118, high) * smooth(141, 166, upperLight) * smooth(24, 48, color90);
+        colorLight = Math.max(colorLight, indoor);
+        // Deep clothing against bright ice or a stage needs shadow detail.
+        // Broad bright midtones and saturated scenery distinguish it from a night exposure.
+        float brightStage = (1 - smooth(20, 45, percentile(histogram, pixels.length, .05f)))
+                * smooth(157, 194, mid) * smooth(214, 240, high) * smooth(86, 124, color90);
+        float subjectLift = correctExposure ? Math.max(28f * indoor, 17f * brightStage) : 0;
+        // Give shaded and middle values a broad lift in photographs with actual colour and
+        // tonal range. Let it fall away towards bright whites, deep blacks and night scenes.
+        float daylightFill = correctExposure ? 27f * smooth(28, 58, mid) * smooth(82, 120, high)
+                * smooth(24, 63, high-low) * smooth(12, 39, color90) * (1 - smooth(161, 226, mid)) : 0;
         float shoulder = 7 * day * smooth(181, 219, high) * smooth(18, 45, color90)
                 * smooth(42, 78, high - mid);
         float mix = 23 * day * smooth(93, 147, color95);
+        // Muted daylight needs separation between existing colours. A flat wall, a night
+        // scene, or a photograph with an already vivid palette has little to gain.
+        float vibrance = 114 * colorLight * smooth(15, 36, color90) * (1 - smooth(81, 132, percentile(chroma, pixels.length, .75f)))
+                * smooth(26, 68, high - low) * (1 - smooth(175, 212, mid));
+        boolean hasMix = false;
         for (int y = 0; y < delta.length; y++) {
             float darkWindow = smooth(5, 54, y) * (1 - smooth(86, 193, y));
             float contrast = -5 * smooth(9, 43, y) * (1 - smooth(65, 139, y))
                     + 3 * smooth(120, 175, y) * (1 - smooth(191, 235, y));
             float white = smooth(158, 213, y) * (1 - smooth(232, 255, y));
-            delta[y] = Math.round(11 * shadows * darkWindow + haze * contrast - shoulder * white);
-            chromaMix[y] = Math.round(mix * smooth(98, 185, y));
+            // Keep the shadow toe anchored and carry midtone separation further into lit skin.
+            float midtone = smooth(16, 95, y) * (1 - smooth(165, 250, y));
+            float exposure = Math.max(11 * shadows * darkWindow, Math.max(subjectLift, daylightFill) * midtone);
+            delta[y] = Math.round(exposure + haze * contrast - shoulder * white);
+            float mutedBand = smooth(10, 34, y) * (1 - smooth(74, 122, y));
+            chromaMix[y] = Math.round(mix * smooth(98, 185, y) - vibrance * mutedBand);
+            hasMix |= chromaMix[y] != 0;
         }
-        hasChromaMix = chromaMix[255] != 0; // The generated mix rises monotonically with saturation.
+        hasChromaMix = hasMix;
         // A few colourful specks alone should not force a new JPEG encoding.
         int changed = 0, minimum = Math.max(1, pixels.length / 250);
         for (int pixel : pixels) {
@@ -80,9 +109,16 @@ final class AutoToneCurve {
         int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255;
         int hi = Math.max(r, Math.max(g, b)), lo = Math.min(r, Math.min(g, b));
         int mix = chromaMix[hi - lo];
+        if (mix < 0) {
+            // Fade the boost on skin and other warm subjects, and at the gamut limits.
+            int warm = Math.min(32, Math.max(0, Math.min((r-g)*2, (g-b)*4)));
+            int room = Math.min(32, Math.min(lo, 255-hi));
+            mix = mix * (32-warm) * room / 1024;
+            mix = Math.max(mix, -256 * Math.min(lo, 255-hi) / Math.max(1, hi-lo));
+        }
         if (mix == 0 && adjustment == 0) return rgb;
         if (mix != 0) {
-            // A small blend towards the same luminance keeps the original hue and texture.
+            // Scaling the distance from luminance preserves hue.
             r += ((y - r) * mix + 128) >> 8;
             g += ((y - g) * mix + 128) >> 8;
             b += ((y - b) * mix + 128) >> 8;
@@ -101,8 +137,9 @@ final class AutoToneCurve {
 
     private static int adjusted(int rgb, int r, int g, int b, int adjustment, int room) {
         // Ease into the channel limit so neighbouring shades stay distinct at either end.
-        if (room < 32) {
-            int amount = (Math.abs(adjustment) * room + 16) >> 5;
+        int shoulder = Math.max(32, 2 * Math.abs(adjustment));
+        if (room < shoulder) {
+            int amount = (Math.abs(adjustment) * room + shoulder / 2) / shoulder;
             adjustment = adjustment < 0 ? -amount : amount;
         }
         return (rgb & 0xff000000) | ((r + adjustment) << 16) | ((g + adjustment) << 8) | (b + adjustment);

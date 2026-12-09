@@ -11,7 +11,7 @@ let chargeFrames=0;
 let soloSpeed=1;
 try{const saved=Number(localStorage.getItem('ojjuda.tank.solo.speed'));if(SOLO_SPEEDS.includes(saved))soloSpeed=saved;}catch{}
 const playbackSpeed=()=>current?.mode==='solo'?soloSpeed:1;
-const messages={invalid_move:'선택한 전차의 일반탄 또는 전용탄을 골라 주세요.',not_signed_in:'오쭈다에 로그인한 뒤 이용해 주세요.',banned:'지금은 대전방을 이용할 수 없어요.',room_in_progress:'참여 중인 방을 먼저 마무리해 주세요.',room_rate_limit:'잠시 후 방을 다시 만들어 주세요.',room_full:'방 인원이 꽉 찼어요.',room_not_found:'방 번호를 확인해 주세요.',room_unavailable:'이미 닫힌 방이에요.',room_already_started:'이미 전투가 시작됐어요.',not_room_owner:'방장만 시작할 수 있어요.',need_players:'두 명 이상 모이면 시작할 수 있어요.',state_conflict:'다른 기기에서 진행됐어요. 최신 화면으로 맞추고 있어요.',not_your_turn:'내 차례에 발사해 주세요.',coins:'쭈가 부족해요. 무료 기본탄을 선택할 수 있어요.',wallet_unavailable:'쭈 잔액을 확인하지 못했어요.',already_eliminated:'이미 탈락해 관전 중이에요.',unavailable:'연결이 원활하지 않아요. 다시 연결하고 있어요.'};
+const messages={invalid_move:'선택한 전차의 일반탄 또는 전용탄을 골라 주세요.',not_signed_in:'오쭈다에 로그인한 뒤 이용해 주세요.',banned:'지금은 대전방을 이용할 수 없어요.',room_in_progress:'참여 중인 방을 먼저 마무리해 주세요.',room_rate_limit:'잠시 후 방을 다시 만들어 주세요.',room_full:'방 인원이 꽉 찼어요.',room_not_found:'방 번호를 확인해 주세요.',room_unavailable:'이미 닫힌 방이에요.',room_already_started:'이미 전투가 시작됐어요.',not_room_owner:'방장만 시작할 수 있어요.',need_players:'두 명 이상 모이면 시작할 수 있어요.',state_conflict:'다른 기기에서 진행됐어요. 최신 화면으로 맞추고 있어요.',not_your_turn:'내 차례에 발사해 주세요.',coins:'ZU가 부족해요. 무료 기본탄을 선택할 수 있어요.',wallet_unavailable:'ZU 잔액을 확인하지 못했어요.',already_eliminated:'이미 탈락해 관전 중이에요.',unavailable:'연결이 원활하지 않아요. 다시 연결하고 있어요.'};
 messages.team_full='한 팀에는 최대 6명까지 들어갈 수 있어요.';
 messages.energy_full='에너지가 이미 가득 찼어요.';messages.repair_used='이번 차례에는 이미 회복했어요.';
 messages.piercing_locked='관통탄은 내 에너지가 1~40%일 때만 쓸 수 있어요.';
@@ -83,7 +83,7 @@ function modelSetup(){
   const card=document.createElement('button');card.type='button';card.className='model-card';card.dataset.model=id;
   const canvas=document.createElement('canvas');canvas.width=120;canvas.height=52;canvas.setAttribute('aria-hidden','true');view.paintModel?.(canvas,id,m.color);
   const label=document.createElement('b');label.textContent=m.name+' · '+m.role;
-  const info=document.createElement('small');info.textContent=roundFor(6,id,1).name+' · 1쭈';
+  const info=document.createElement('small');info.textContent=roundFor(6,id,1).name+' · 1 ZU';
   card.append(canvas,label,info);grid.append(card);
  }
  for(const card of grid.children){card.disabled=busy||uncertain;card.setAttribute('aria-pressed',String(card.dataset.model===selected));}
@@ -189,7 +189,7 @@ function flightLabel(){
 function render(){
  if(!current?.game||resumeOnEntry){eliminationPopup?.close();eliminationPopup=null;lobby();return;}
  document.body.classList.add('in-match');$('menu').classList.add('hidden');$('netHud').hidden=false;
- $('netCoins').textContent=`보유 ${coins}쭈`;
+ $('netCoins').textContent=`보유 ${coins} ZU`;
  const solo=current.mode==='solo',local=current.mode==='local',privateMatch=solo||local;
  $('soloSpeed').hidden=!solo;$('soloSpeed').textContent='속도 ×'+soloSpeed;
  $('soloSpeed').setAttribute('aria-label',`혼자 하기 속도 ${soloSpeed}배, 누르면 ${SOLO_SPEEDS[(SOLO_SPEEDS.indexOf(soloSpeed)+1)%SOLO_SPEEDS.length]}배`);
@@ -276,7 +276,7 @@ async function refresh(){
    }
   }
   if(revision!==epoch)return;
-  if(!$('netNotice').textContent)$('netMessage').textContent=current?.status==='waiting'?(current.mode==='solo'?'준비되면 전투를 시작하세요.':'방 번호를 알려 주고 친구를 기다려 주세요.'):current?'':`보유 ${coins}쭈 · 일반탄 무료 · 전용탄 1쭈`;
+  if(!$('netNotice').textContent)$('netMessage').textContent=current?.status==='waiting'?(current.mode==='solo'?'준비되면 전투를 시작하세요.':'방 번호를 알려 주고 친구를 기다려 주세요.'):current?'':`보유 ${coins} ZU · 일반탄 무료 · 전용탄 1 ZU`;
  }catch(e){
   if(revision!==epoch)return;
   if(['room_not_found','room_unavailable'].includes(e.message)){accept({room:null});}

@@ -65,10 +65,10 @@ try{
   t.game.over=true;failStart=true;
   assert.equal(await t.startRound(),false);assert.equal(t.tazza.queued,true);assert.equal(button.disabled,false,'failed start can be retried');
   d.querySelectorAll('.modal').forEach(el=>el.remove());
-  await t.startRound();assert.equal(t.game.actions[0].type,'tazza');assert.equal(t.tazza.queued,false);assert.equal(button.querySelector('small').textContent,'다음 판 · 5쭈');assert.equal(button.dataset.state,'idle');assert.equal(benefit.textContent,'이번 판 · 상대 패 보기');
+  await t.startRound();assert.equal(t.game.actions[0].type,'tazza');assert.equal(t.tazza.queued,false);assert.equal(button.querySelector('small').textContent,'다음 판 · 5 ZU');assert.equal(button.dataset.state,'idle');assert.equal(benefit.textContent,'이번 판 · 상대 패 보기');
   assert.equal(d.querySelectorAll('#handOp.tazza-peek .c[data-id]').length,10,'peek shows opponent cards');
   t.game.over=true;await t.startRound();assert.equal(t.game.actions.length,0,'following unrequested round is ordinary');
-  assert.equal(button.querySelector('small').textContent,'다음 판 · 5쭈');
+  assert.equal(button.querySelector('small').textContent,'다음 판 · 5 ZU');
   const beforeShuffle=JSON.stringify([t.game.floor,t.game.hand,t.game.deck,t.game.actions,t.game.bank]);
   const oldSlots=t.game.floor.map(s=>s.slot);t.shuffleFloor();
   assert.ok(t.game.floor.every((s,i)=>s.slot!==oldSlots[i]),'solo changes each occupied display slot');
@@ -99,11 +99,11 @@ try{
   globalThis.clearTimeout=id=>timers.delete(id);
   const tick=ms=>{now+=ms;for(const [id,timer] of [...timers])if(timer.at<=now){timers.delete(id);timer.fn();}};
   let purchases=0,failPurchase=false,errors=0,rearrangements=0;
-  const purchase=async effect=>{purchases++;if(failPurchase)throw Error('쭈가 부족해요.');return {purchase:{effect}};};
+  const purchase=async effect=>{purchases++;if(failPurchase)throw Error('ZU가 부족해요.');return {purchase:{effect}};};
   const sounds=[];let failAsset=false,selection=0;
   const vent=createVentControls({canPlay:()=>allowed,purchase,random:()=>selection,prepare:async()=>{if(failAsset)throw Error('image failed');},sound:{unlock(){},stop(){},destroy(){},play:(id,timing)=>sounds.push({id,timing})},onError:()=>errors++,onHit:()=>hits++,onRearrange:()=>rearrangements++});vent.mount();
   assert.ok(d.querySelector('#matgo-vent .vent-icon img[src$="gun.png"]'),'gun drawing replaces the bomb icon');
-  assert.equal(d.querySelector('#matgo-vent small').textContent,'1쭈');
+  assert.equal(d.querySelector('#matgo-vent small').textContent,'1 ZU');
   failAsset=true;d.getElementById('matgo-vent').click();await Promise.resolve();await Promise.resolve();assert.equal(purchases,0,'art failure never charges');assert.equal(sounds.length,0);failAsset=false;errors=0;
   failPurchase=true;d.getElementById('matgo-vent').click();await Promise.resolve();await Promise.resolve();await Promise.resolve();await Promise.resolve();await Promise.resolve();await Promise.resolve();
   assert.equal(errors,1);assert.equal(d.querySelector('.vent-layer'),null,'no animation on declined payment');failPurchase=false;

@@ -108,18 +108,23 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
     run(fixtureSource);
     if (id) signIn(id, gender);
     else run('authKnown = ready = true; selectCollection = async () => true; refreshCards = async () => {};');
-    run(`window.geoCalls = 0; window.deferGeo = false;
+    run(`window.geoCalls = 0; window.geoSaves = 0; window.deferGeo = false; window.geoFailure = null;
+      // Production saves the on choice before it asks the phone, so this fixture does too.
       currentPosition = async (fresh=false,enable=false,signal) => {
         const owner=session.user.id;
-        const choice=await window.OjjudaLocation.preference(client,owner);
+        let choice=await window.OjjudaLocation.preference(client,owner);
+        if(enable&&!choice.enabled){
+          window.geoSaves++;
+          choice=await window.OjjudaLocation.setPreference(client,owner,true,choice.version);
+        }
         if(!choice.enabled&&!enable)throw Object.assign(Error('위치가 꺼져 있어요.'),{code:'disabled'});
         window.geoCalls++;
         let position;
+        if(window.geoFailure)throw Object.assign(Error(window.geoFailure.message||'위치 확인 시간이 지났어요.'),{code:window.geoFailure.code||3});
         if(window.deferGeo)position=await new Promise((resolve,reject)=>{
           window.resolveGeo=resolve;signal?.addEventListener('abort',()=>reject(new DOMException('cancelled','AbortError')),{once:true});
         });
         else position={latitude:37+window.geoCalls/1000,longitude:127};
-        if(enable&&!choice.enabled)await window.OjjudaLocation.setPreference(client,owner,true,choice.version);
         return position;
       };
       draftController = null; // Unfinished text is no longer saved in production.
@@ -274,6 +279,20 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
     assert.notEqual(run('writingPosition.latitude'), firstLat, 'location-on requests current coordinates for every new card');
     assert.deepEqual(choices(), { identity: 'anonymous', gender: 'male', location: true });
     assert.deepEqual(Object.keys(stored('account-a')).sort(), ['boxTransparency', 'font', 'gender', 'identity', 'locationEnabled', 'size'], 'never persist coordinates or unfinished text');
+
+    // Turning the switch on is a saved choice: it must survive a fix that fails.
+    await locationClick();
+    assert.equal(sharedPreferences.get('account-a').enabled, false);
+    window.geoFailure = { code: 3, message: '위치 확인 시간이 지났어요. 다시 시도해 주세요.' };
+    await locationClick();
+    assert.equal(sharedPreferences.get('account-a').enabled, true, 'the on choice is saved even when the fix fails');
+    assert.equal(choices().location, true, 'a failed fix leaves the switch on');
+    assert.equal(document.getElementById('card-location-status').hidden, false);
+    assert.equal(document.getElementById('card-location-status').textContent, '위치 확인 시간이 지났어요. 다시 시도해 주세요.');
+    assert.equal(run('writingPosition'), null, 'a failed fix leaves no location for the card');
+    window.geoFailure = null;
+    close(); await open();
+    assert.equal(choices().location, true, 'the saved on choice survives reopening the writer');
 
     await locationClick(); window.deferGeo = true;
     await locationClick(); await locationClick();

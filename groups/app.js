@@ -10,7 +10,7 @@ const stopMask=window.OjjudaWordMask?.watchInputs(root,'input[maxlength]:not([ty
 const Age=(() => {
  'use strict';
  const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const modes = [['all','전체'],['adults','성인전용'],['minors','성인불가'],['range','나이대 설정']];
+ const modes = [['all','전체'],['adults','성인전용'],['minors','청소년 전용'],['range','나이대 설정']];
  const validAge = (value, fallback) => Number.isInteger(Number(value)) && Number(value)>=14 && Number(value)<=150 ? Number(value) : fallback;
  function label(room = {}) {
   if (room.age_policy === 'adults') return '성인 전용';
@@ -307,15 +307,34 @@ function route(id=null,replace=false){
  }
  render();void loadFeed();
 }
+// The room keeps one row of controls: back, name and a ··· menu that holds the
+// secondary actions (links, management, refresh).
+function roomMenuMarkup(r){
+ const invite=!(r.deleting||r.age_eligible===false||r.password_confirmation_required);
+ const manage=(r.age_eligible!==false&&!r.password_confirmation_required)||r.owner_id===user.id;
+ return `<div class="room-more-menu" id="room-more-menu" role="menu" aria-label="그룹 메뉴" hidden><button type="button" role="menuitem" data-action="share-page" aria-label="그룹원용 링크 공유">그룹원용 링크</button>${invite?'<button type="button" role="menuitem" data-action="share">가입 초대 링크</button>':''}${manage?`<button type="button" role="menuitem" data-action="manage">${r.owner_id===user.id?'그룹 관리':'그룹원'}</button>`:''}<button type="button" role="menuitem" data-action="refresh">새로고침</button></div>`;
+}
+function closeRoomMenu(){
+ const menu=$('#room-more-menu'),toggle=$('[data-action="room-menu"]');
+ if(!menu||menu.hidden)return;
+ menu.hidden=true;toggle?.setAttribute('aria-expanded','false');
+}
+function toggleRoomMenu(open){
+ const menu=$('#room-more-menu'),toggle=$('[data-action="room-menu"]');
+ if(!menu||!toggle)return;
+ const show=typeof open==='boolean'?open:menu.hidden;
+ menu.hidden=!show;toggle.setAttribute('aria-expanded',String(show));
+ if(show)menu.querySelector('[role="menuitem"]')?.focus?.();else toggle.focus?.();
+}
 function render(unavailable=false){epoch++;loading=false;directoryLoading=false;const r=currentRoom();renderedRoomId=r?.id||null;
  if(integrated)root.host.toggleAttribute('data-group-room',!!r);
  if(r?.password_confirmation_required||r?.age_eligible===false)discardRoomContent();else clearMedia();
-$('#app').innerHTML=`<section class="hero${r?' group-room-hero':' group-directory-hero'}" ${r?GroupAppearance.attributes(r):''}>${r?GroupAppearance.artwork(r,true):''}<div class="hero-top"><h1>${esc(r?.name||'그룹')}</h1>${r?'':`<button type="button" class="mine-toggle" data-action="mine" aria-pressed="${onlyMine}" aria-label="${onlyMine?'전체 그룹 보기':'내 그룹만 보기'}">${onlyMine?'전체 그룹':'내 그룹'}</button>`}</div><div class="actions">${r?'<button data-action="home" aria-label="그룹 목록으로">← <span class="room-wide-label">그룹 </span>목록</button>':'<button class="primary" data-action="create">＋ 그룹 만들기</button>'}<button type="button" class="page-share" data-action="share-page" aria-label="${r?'그룹원용 링크 공유':'그룹 목록 공유'}">${r?'그룹원용 링크':'목록 공유'}</button></div></section>
+$('#app').innerHTML=`${r?`<div class="room-body" ${GroupAppearance.attributes(r)}><div class="room-head"><section class="hero group-room-hero" ${GroupAppearance.attributes(r)}>${GroupAppearance.artwork(r,true)}<div class="hero-top"><button type="button" class="room-back" data-action="home" aria-label="그룹 목록으로">← <span class="room-wide-label">그룹 </span>목록</button><h1>${esc(r.name)}</h1><button type="button" class="room-more-toggle" data-action="room-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="room-more-menu" aria-label="그룹 메뉴 더보기">···</button></div></section>${roomMenuMarkup(r)}</div>`:`<section class="hero group-directory-hero"><div class="hero-top"><h1>그룹</h1><button type="button" class="mine-toggle" data-action="mine" aria-pressed="${onlyMine}" aria-label="${onlyMine?'전체 그룹 보기':'내 그룹만 보기'}">${onlyMine?'전체 그룹':'내 그룹'}</button></div><div class="actions"><button class="primary" data-action="create">＋ 그룹 만들기</button><button type="button" class="page-share" data-action="share-page" aria-label="그룹 목록 공유">목록 공유</button></div></section>`}
 ${!r?`<section class="toolbar directory-toolbar"><form class="group-search-form" data-group-search="directory" role="search"><input type="search" id="directory-query" maxlength="100" enterkeyhint="search" value="${esc(directoryDraft)}" placeholder="그룹 이름 검색" aria-label="그룹 이름 검색"><button type="submit" class="group-search-button" aria-label="그룹 검색" title="검색">${searchIcon}</button></form><div class="directory-sort" role="group" aria-label="그룹 정렬">${[['activity','최근활동'],['members','회원수'],['created','최근생성']].map(([key,label])=>`<button type="button" data-sort="${key}" class="${directorySort===key?'active':''}" aria-pressed="${directorySort===key}">${label}</button>`).join('')}</div></section>${unavailable?'<p class="hint" role="status">이 그룹을 열 수 없어요. 목록에서 참여 중인 그룹을 확인해 주세요.</p>':''}<section id="group-invitations" class="feed" hidden></section><section id="directory" class="feed" aria-label="그룹 목록" aria-live="polite"><p class="empty">불러오는 중…</p></section><button class="more" id="directory-more" hidden>더 보기</button>`:
-`<div class="room-context"><p class="muted">${r.description?'<span class="room-desc" title="'+esc(r.description)+'">'+esc(r.description)+'</span><span class="room-sep"> · </span>':''}<span class="room-count">${r.member_count}명</span> ${Age.badge(r)}</p><div class="actions">${r.deleting||r.age_eligible===false||r.password_confirmation_required?'':'<button data-action="share">가입 초대 링크</button>'}${(r.age_eligible!==false&&!r.password_confirmation_required)||r.owner_id===user.id?`<button data-action="manage">${r.owner_id===user.id?'그룹 관리':'그룹원'}</button>`:''}</div></div>
+`<div class="room-context"><p class="muted">${r.description?'<span class="room-desc" title="'+esc(r.description)+'">'+esc(r.description)+'</span>':''}<span class="room-count">${r.member_count}명</span> ${Age.badge(r)}</p></div>
 ${r.password_confirmation_required&&r.age_eligible!==false?`<form class="group-access-form" data-unlock-room>${passwordField('그룹 비밀번호','current-password',true)}<p class="error" role="alert"></p><button class="primary" type="submit">비밀번호 확인</button></form>`:r.deleting?`<div class="empty"><strong>그룹 삭제를 마무리해 주세요.</strong><button data-action="resume-delete" class="danger">삭제 계속하기</button></div>`:r.age_eligible===false?`<div class="empty">${Age.note(r)}${r.owner_id===user.id?'<p>그룹 관리에서 연령 조건을 변경하거나 그룹을 삭제할 수 있어요.</p>':'<button data-action="age-leave" class="danger">그룹 나가기</button>'}</div>`:
-`<div class="toolbar"><div class="view" aria-label="보기 방식"><button data-view="list" class="${view==='list'?'active':''}" aria-pressed="${view==='list'}">목록</button><button data-view="calendar" class="${view==='calendar'?'active':''}" aria-pressed="${view==='calendar'}">캘린더</button></div><form class="group-search-form" data-group-search="posts" role="search"><input type="search" id="search" maxlength="100" enterkeyhint="search" value="${esc(queryDraft)}" placeholder="글 · 장소 · 계획 검색" aria-label="게시글과 일정 검색"><button type="submit" class="group-search-button" aria-label="게시글과 일정 검색" title="검색">${searchIcon}</button></form><button data-action="refresh" aria-label="새로고침">↻</button></div>
-<div class="filter-row">${[['all','전체'],['post','글 · 사진 · 동영상'],['event','계획']].map(([id,label])=>`<button class="filter ${filter===id?'active':''}" data-filter="${id}">${label}</button>`).join('')}<button type="button" class="primary group-compose" data-action="compose">＋ 올리기</button></div><div id="calendar" ${view==='calendar'?'':'hidden'}></div><div class="result-heading"><span id="result-caption">최근 올린 순서</span><button class="quiet" data-action="clear-date" ${date?'':'hidden'}>날짜 선택 해제</button></div><section id="feed" class="feed" aria-live="polite"></section><button id="load-more" class="more" hidden>더 보기</button>`}`}`;
+`<div class="toolbar room-toolbar"><div class="view" role="group" aria-label="보기 방식"><button type="button" data-view="list" class="${view==='list'?'active':''}" aria-pressed="${view==='list'}">목록</button><button type="button" data-view="calendar" class="${view==='calendar'?'active':''}" aria-pressed="${view==='calendar'}">캘린더</button></div><form class="group-search-form" data-group-search="posts" role="search"><input type="search" id="search" maxlength="100" enterkeyhint="search" value="${esc(queryDraft)}" placeholder="검색" aria-label="게시글과 일정 검색"><button type="submit" class="group-search-button" aria-label="게시글과 일정 검색" title="검색">${searchIcon}</button></form><button type="button" class="room-compose" data-action="compose" aria-label="새 글 올리기">＋ 올리기</button></div>
+<div class="filter-row">${[['all','전체'],['post','글·사진·동영상'],['event','계획']].map(([id,label])=>`<button type="button" class="filter ${filter===id?'active':''}" data-filter="${id}" aria-pressed="${filter===id}">${label}</button>`).join('')}<span id="result-caption" class="room-sort">최근 올린 순서</span><button type="button" class="quiet" data-action="clear-date" ${date?'':'hidden'}>날짜 선택 해제</button></div><div id="calendar" ${view==='calendar'?'':'hidden'}></div><section id="feed" class="feed" aria-live="polite"></section><button id="load-more" class="more" hidden>더 보기</button></div>`}`}`;
 $('#app').onclick=handleClick;
 applyCovers($('#app'));
 const unlockForm=$('[data-unlock-room]');
@@ -649,6 +668,8 @@ async function loadMedia(slot,p,f,priority=0){
  }catch(e){if(!slot.isConnected||owner!==user?.id)return;delete slot.dataset.loaded;slot.innerHTML=`<button data-load-media="${p.id}" data-index="${p.media.indexOf(f)}">첨부를 불러오지 못했어요. 다시 시도</button>`;}
 }
 async function handleClick(e){const b=e.target.closest('button');if(!b||b.disabled)return;try{
+if(b.dataset.action==='room-menu'){toggleRoomMenu();return;}
+if(b.closest('.room-more-menu'))closeRoomMenu();
 if(b.dataset.acceptInvite||b.dataset.declineInvite){
  const row=b.closest('article');if(row.dataset.busy)return;
  const accepted=!!b.dataset.acceptInvite,id=b.dataset.acceptInvite||b.dataset.declineInvite;
@@ -733,18 +754,24 @@ function joinWithPassword(title,join){
  bindPasswordForm(d.querySelector('form'),password=>join(password,d));
  d.querySelector('input').focus();
 }
+const COVER_RATIO=3.2,COVER_WIDTH=1280,COVER_HEIGHT=400;
 function coverField(room){
  const has=!!roomCover(room);
- return `<fieldset class="cover-settings" data-cover-editor><legend>대표사진</legend><div class="cover-preview" data-cover-preview><span>아직 넣지 않았어요. 지금은 어울리는 그림이 자동으로 올라가요.</span></div><div class="actions"><label class="cover-pick">＋ 대표사진 고르기<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" data-cover-input></label><button type="button" data-cover-clear ${has?'':'hidden'}>대표사진 빼기</button></div><p class="hint" data-cover-status role="status">${has?'지금은 그룹 대표사진을 쓰고 있어요.':'넣지 않으면 어울리는 그림이 자동으로 올라가요.'}</p><p class="error" role="alert" data-cover-error></p></fieldset>`;
+ return `<fieldset class="cover-settings" data-cover-editor><legend>대표사진</legend><div class="cover-preview" data-cover-preview><span>아직 넣지 않았어요. 지금은 어울리는 그림이 자동으로 올라가요.</span></div><div class="cover-crop" data-cover-crop hidden><div class="cover-crop-frame" data-cover-frame role="img" tabindex="0" aria-label="대표사진에서 보여 줄 위치"><img alt="" draggable="false" data-cover-crop-image></div><label class="cover-zoom">확대<input type="range" min="100" max="300" step="1" value="100" data-cover-zoom aria-label="대표사진 확대"></label><p class="hint">사진을 끌어서 보여 줄 곳을 맞추고, 확대를 조절해 보세요. 그룹 카드와 그룹 방 위쪽에 이 가로 모양 그대로 보여요.</p><div class="cover-crop-actions"><button type="button" data-cover-cancel>취소</button><button type="button" class="primary" data-cover-apply>이 위치로 올리기</button></div></div><div class="actions" data-cover-actions><label class="cover-pick">＋ 대표사진 고르기<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" data-cover-input></label><button type="button" data-cover-clear ${has?'':'hidden'}>대표사진 빼기</button></div><p class="hint" data-cover-status role="status">${has?'지금은 그룹 대표사진을 쓰고 있어요.':'넣지 않으면 어울리는 그림이 자동으로 올라가요.'}</p><p class="error" role="alert" data-cover-error></p></fieldset>`;
 }
 // One editor for both screens: the create dialog holds the chosen file until the
-// group exists, the owner's settings screen saves it right away.
+// group exists, the owner's settings screen saves it right away. A picked photo
+// first opens a framed crop so the owner chooses which part the card shows.
 function installCoverField(d,{room,save}={}){
  const box=d.querySelector('[data-cover-editor]');
- if(!box)return {file:()=>null,busy:()=>false};
+ if(!box)return {file:()=>null,busy:()=>false,apply:async()=>null,stop(){}};
  const input=box.querySelector('[data-cover-input]'),preview=box.querySelector('[data-cover-preview]'),
-  clear=box.querySelector('[data-cover-clear]'),note=box.querySelector('[data-cover-status]'),error=box.querySelector('[data-cover-error]');
- let picked=null,url=null,busy=false;
+  actions=box.querySelector('[data-cover-actions]'),cropBox=box.querySelector('[data-cover-crop]'),
+  frame=box.querySelector('[data-cover-frame]'),cropImage=box.querySelector('[data-cover-crop-image]'),
+  zoom=box.querySelector('[data-cover-zoom]'),applyButton=box.querySelector('[data-cover-apply]'),
+  cancelButton=box.querySelector('[data-cover-cancel]'),clear=box.querySelector('[data-cover-clear]'),
+  note=box.querySelector('[data-cover-status]'),error=box.querySelector('[data-cover-error]');
+ let picked=null,url=null,busy=false,crop=null,drag=null;
  const paint=src=>{
   preview.replaceChildren();
   if(src){const img=document.createElement('img');img.alt='대표사진 미리보기';img.decoding='async';img.src=src;preview.append(img);}
@@ -752,6 +779,7 @@ function installCoverField(d,{room,save}={}){
   clear.hidden=!src;
  };
  const showSaved=async()=>{
+  if(crop)return;
   const path=roomCover(room);
   if(path){try{return paint(await requestMedia(path,0));}catch{ /* keep the plain preview */ }}
   paint(picked?url:null);
@@ -766,25 +794,148 @@ function installCoverField(d,{room,save}={}){
   }catch(err){error.textContent=failure(err);await showSaved();}
   finally{busy=false;delete box.dataset.busy;}
  }
+ // The frame on screen has the same shape as the card and the room banner, and
+ // the crop keeps that shape in the uploaded file, so the tap that felt right
+ // is the one the group actually shows on every phone.
+ const frameSize=()=>{
+  const rect=frame.getBoundingClientRect?.()||{},width=rect.width||frame.clientWidth||320;
+  return {width,height:rect.height||frame.clientHeight||Math.round(width/COVER_RATIO)};
+ };
+ const place=()=>{cropImage.style.width=crop.width+'px';cropImage.style.height=crop.height+'px';cropImage.style.left=crop.x+'px';cropImage.style.top=crop.y+'px';};
+ const scale=()=>{
+  crop.frame=frameSize();
+  const factor=Math.max(1,Math.min(3,Number(zoom.value)/100||1));
+  crop.fit=Math.max(crop.frame.width/crop.source.width,crop.frame.height/crop.source.height);
+  crop.width=crop.source.width*crop.fit*factor;
+  crop.height=crop.source.height*crop.fit*factor;
+ };
+ const clamp=()=>{
+  crop.x=Math.min(0,Math.max(crop.frame.width-crop.width,crop.x));
+  crop.y=Math.min(0,Math.max(crop.frame.height-crop.height,crop.y));
+ };
+ function closeCrop(){
+  if(!crop)return;
+  if(crop.url)URL.revokeObjectURL(crop.url);
+  crop.source?.close?.();
+  crop=null;drag=null;
+  cropImage.removeAttribute('src');cropImage.style.width=cropImage.style.height=cropImage.style.left=cropImage.style.top='';
+  cropBox.hidden=true;preview.hidden=false;actions.hidden=false;delete frame.dataset.dragging;
+ }
+ async function useFile(file){
+  if(url)URL.revokeObjectURL(url);
+  picked=file;url=URL.createObjectURL(file);paint(url);
+  note.textContent=save?'대표사진을 저장하고 있어요…':'그룹을 만들면 이 사진이 대표사진으로 올라가요.';
+  if(save)await commit();
+ }
+ async function openCrop(file){
+  closeCrop();error.textContent='';
+  const next=URL.createObjectURL(file),source=await coverSource(file,next);
+  if(!source||!source.width||!source.height){URL.revokeObjectURL(next);await useFile(file);return;}
+  crop={file,url:next,source,frame:{width:0,height:0},fit:1,width:0,height:0,x:0,y:0};
+  cropImage.src=crop.url;zoom.value='100';
+  preview.hidden=true;actions.hidden=true;cropBox.hidden=false;note.textContent='보여 줄 위치를 맞춘 뒤 ‘이 위치로 올리기’를 눌러 주세요.';
+  scale();
+  crop.x=(crop.frame.width-crop.width)/2;crop.y=(crop.frame.height-crop.height)/2;
+  clamp();place();frame.scrollIntoView?.({block:'nearest'});
+ }
+ async function cut(state){
+  const canvas=document.createElement('canvas');
+  canvas.width=COVER_WIDTH;canvas.height=COVER_HEIGHT;
+  const context=canvas.getContext('2d');
+  if(!context)return null;
+  const ratioX=state.source.width/state.width,ratioY=state.source.height/state.height;
+  const width=state.frame.width*ratioX,height=state.frame.height*ratioY;
+  context.drawImage(state.source,-state.x*ratioX,-state.y*ratioY,width,height,0,0,COVER_WIDTH,COVER_HEIGHT);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.86));
+  canvas.width=canvas.height=0;
+  if(!blob||!blob.size)return null;
+  return typeof File==='function'?new File([blob],'대표사진.webp',{type:'image/webp'}):blob;
+ }
+ // Also runs when the create form is submitted with the frame still open, so
+ // the framing the owner sees is the one that gets saved.
+ async function apply(){
+  if(!crop)return picked;
+  const state=crop;let file=null;
+  applyButton.disabled=true;
+  try{file=await cut(state);}catch{file=null;}
+  finally{applyButton.disabled=false;}
+  const chosen=file||state.file;
+  closeCrop();
+  await useFile(chosen);
+  return picked;
+ }
+ applyButton.onclick=()=>{if(!busy)void apply();};
+ cancelButton.onclick=()=>{
+  if(busy)return;
+  closeCrop();error.textContent='';
+  note.textContent=roomCover(room)?'지금은 그룹 대표사진을 쓰고 있어요.':(picked?'그룹을 만들면 이 사진이 대표사진으로 올라가요.':'넣지 않으면 어울리는 그림이 자동으로 올라가요.');
+  void showSaved();
+ };
+ zoom.oninput=()=>{
+  if(!crop)return;
+  const aroundX=(crop.frame.width/2-crop.x)/(crop.width||1),aroundY=(crop.frame.height/2-crop.y)/(crop.height||1);
+  scale();
+  crop.x=crop.frame.width/2-aroundX*crop.width;crop.y=crop.frame.height/2-aroundY*crop.height;
+  clamp();place();
+ };
+ frame.addEventListener('pointerdown',event=>{
+  if(!crop||busy)return;
+  drag={id:event.pointerId,left:event.clientX,top:event.clientY,x:crop.x,y:crop.y};
+  frame.dataset.dragging='1';
+  try{frame.setPointerCapture(event.pointerId);}catch{ /* no capture support */ }
+  event.preventDefault();
+ });
+ frame.addEventListener('pointermove',event=>{
+  if(!crop||!drag||drag.id!==event.pointerId)return;
+  crop.x=drag.x+event.clientX-drag.left;crop.y=drag.y+event.clientY-drag.top;
+  clamp();place();event.preventDefault();
+ });
+ const release=event=>{
+  if(!drag||(event&&drag.id!==event.pointerId))return;
+  drag=null;delete frame.dataset.dragging;
+ };
+ frame.addEventListener('pointerup',release);
+ frame.addEventListener('pointercancel',release);
+ frame.addEventListener('keydown',event=>{
+  const step=event.shiftKey?30:10,moves={ArrowLeft:[step,0],ArrowRight:[-step,0],ArrowUp:[0,step],ArrowDown:[0,-step]};
+  const move=moves[event.key];
+  if(!crop||!move)return;
+  crop.x+=move[0];crop.y+=move[1];clamp();place();event.preventDefault();
+ });
  void showSaved();
  input.onchange=async event=>{
   const file=event.target.files?.[0];event.target.value='';
   if(!file||busy)return;error.textContent='';
   if(!COVER_PICK.test(file.type)||!file.size||file.size>12*1024*1024){error.textContent='JPG·PNG·WEBP·AVIF 사진을 12MB 이내로 골라 주세요.';return;}
-  if(url)URL.revokeObjectURL(url);
-  picked=file;url=URL.createObjectURL(file);paint(url);
-  note.textContent=save?'대표사진을 저장하고 있어요…':'그룹을 만들면 이 사진이 대표사진으로 올라가요.';
-  if(save)await commit();
+  await openCrop(file);
  };
  clear.onclick=async()=>{
   if(busy)return;
+  closeCrop();
   if(url){URL.revokeObjectURL(url);url=null;}
   picked=null;error.textContent='';
   paint(null);note.textContent='넣지 않으면 어울리는 그림이 자동으로 올라가요.';
   if(save)await commit();
  };
- const stop=()=>{if(url){URL.revokeObjectURL(url);url=null;}};
- return {file:()=>picked,busy:()=>busy,stop};
+ const stop=()=>{closeCrop();if(url){URL.revokeObjectURL(url);url=null;}};
+ return {file:()=>picked,busy:()=>busy,apply,stop};
+}
+// Size is read once so the drag maths and the canvas cut use the same pixels.
+// Browsers without either route fall back to using the photo as it is.
+async function coverSource(file,url){
+ try{
+  if(typeof createImageBitmap==='function'){
+   const bitmap=await createImageBitmap(file);
+   if(bitmap?.width&&bitmap?.height)return bitmap;
+   bitmap?.close?.();
+  }
+ }catch{ /* try the image element below */ }
+ try{
+  const image=new Image();
+  image.src=url;
+  if(image.decode)await image.decode();
+  return {width:image.naturalWidth,height:image.naturalHeight};
+ }catch{return null;}
 }
 // Covers are downscaled once on the phone and uploaded as their own object so a
 // large camera photo never travels or renders at full size.
@@ -828,8 +979,9 @@ function createRoom(){
   if(btn.disabled)return;btn.disabled=true;
   let coverFailed=false;
   try{
+   // A photo still open in the crop frame is cut here, before the group exists.
+   const picked=await cover.apply();
    const created=await api('create_room',{...Object.fromEntries(new FormData(form)),id:requestId});
-   const picked=cover.file();
    if(picked&&created?.id){
     let path=null;
     try{
@@ -1225,6 +1377,15 @@ listen(window,'popstate',event=>{
  if(nextRoom===roomId&&(!target||nextRoom))return;
  navigationRun++;roomId=nextRoom;date='';render(!!target&&!nextRoom);void loadFeed();void showSharedInvitation();
 });
+// A tap anywhere else, or Escape, folds the room menu away again.
+listen(document,'click',event=>{
+ const menu=$('#room-more-menu');
+ if(!menu||menu.hidden)return;
+ const path=event.composedPath?.()||[];
+ if(path.includes(menu)||path.includes($('[data-action="room-menu"]')))return;
+ closeRoomMenu();
+},true);
+listen(document,'keydown',event=>{if(event.key==='Escape')closeRoomMenu();});
 listen(document,'visibilitychange',()=>{
  if(!visible()||!user)return;
  if(roomId){if(document.hidden)coverRoom();else void checkRoomAccess();}

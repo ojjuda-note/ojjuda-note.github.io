@@ -13,7 +13,7 @@ document.querySelector('a.ojjuda-service-home[href="/pajang/"]')?.addEventListen
 let toolbarLoad=null, toolbarReady=false, earlyControl=null;
 function prepareToolbar(){
   if(toolbarLoad)return toolbarLoad;
-  toolbarLoad=import('./account-toolbar.mjs?v=20261205-member-age1')
+  toolbarLoad=import('./account-toolbar.mjs?v=20261208-hangeul-zu1')
     .then(({installPajangToolbar})=>{
       installPajangToolbar();
       toolbarReady=true;

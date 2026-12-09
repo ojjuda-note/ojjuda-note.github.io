@@ -65,7 +65,7 @@ async function until(condition) { for (let i=0; i<50; i++) { if(condition())retu
   assert.equal(calls.length,0,'closed settings do not fetch friends');
   assert.equal(doc.querySelector('.world-settings-header h2').textContent,'아지트 설정');
   assert.deepEqual([...doc.querySelectorAll('.world-settings-page .ojjuda-settings-heading')].map(node=>node.textContent),
-   ['내 계정','이용 설정','이용 안내','계정 관리','앱 다운로드'],'settings retain the Park-style section order');
+   ['내 계정','이용 설정','이용 안내','계정 관리'],'settings retain the Park-style section order');
   const account=doc.querySelector('.ojjuda-settings-group[aria-label="내 계정"] > .ojjuda-settings-list');
   assert.equal(account.firstElementChild.dataset.act,'member-info-open','personal information opens directly from the first account row');
   assert.equal(account.querySelector('[data-my-group="profile"] [data-act="member-info-open"]'),null);

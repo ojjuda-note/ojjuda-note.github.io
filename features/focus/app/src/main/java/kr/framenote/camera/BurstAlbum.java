@@ -154,14 +154,20 @@ final class BurstAlbum extends SQLiteOpenHelper {
     }
 
     static final class Frame {
-        final Uri uri;final int number,count;final boolean best; int openEyes;
+        final Uri uri;final int number,count;final boolean best; int allOpenFaces;
         Frame(Uri uri,int number,int count,boolean best){this.uri=uri;this.number=number;this.count=count;this.best=best;}
     }
 
     Frame frame(String batch,int index){
         SQLiteDatabase db=getReadableDatabase();
         long best; int allOpen;
-        try(Cursor c=db.rawQuery("SELECT id, (faces>=2 AND faces=opened AND faces=(SELECT MAX(faces) FROM frames WHERE batch=?)) AS everyone FROM frames WHERE batch=? ORDER BY everyone DESC,score DESC,id LIMIT 1",new String[]{batch,batch})){
+        // Compare confirmed eyes only for the full group and reasonably sharp alternatives.
+        // A very blurry open-eyed shot should not displace the best usable frame.
+        String ranked = "SELECT id, CASE WHEN faces>0 AND faces=most AND opened=faces THEN faces ELSE 0 END, "
+                + "CASE WHEN faces=most AND score>=sharpest-max(30,abs(sharpest)*0.45) THEN opened ELSE 0 END AS usableEyes "
+                + "FROM frames CROSS JOIN (SELECT max(faces) AS most,max(score) AS sharpest FROM frames WHERE batch=?) "
+                + "WHERE batch=? ORDER BY usableEyes DESC,score DESC,id LIMIT 1";
+        try(Cursor c=db.rawQuery(ranked,new String[]{batch,batch})){
             if(!c.moveToFirst())return null;
             best=c.getLong(0);allOpen=c.getInt(1);
         }
@@ -174,7 +180,7 @@ final class BurstAlbum extends SQLiteOpenHelper {
                 new String[]{batch,Integer.toString(position)})){
             if(!c.moveToFirst())return null;
             Frame frame=new Frame(Uri.parse(c.getString(1)),position,count,c.getLong(0)==best);
-            frame.openEyes=frame.best?allOpen:0;
+            frame.allOpenFaces=frame.best?allOpen:0;
             return frame;
         }
     }

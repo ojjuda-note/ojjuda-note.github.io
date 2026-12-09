@@ -259,10 +259,10 @@
       if (gift) {
         source.textContent = '오쭈다 선물';
         const parts = [];
-        if (item.first_visit_ju) parts.push('첫 방문 선물 ' + item.first_visit_ju.toLocaleString('ko-KR') + '쭈');
-        if (item.launch_ju) parts.push('타로카드·사주·바이오리듬 오픈 기념 ' + item.launch_ju.toLocaleString('ko-KR') + '쭈');
+        if (item.first_visit_ju) parts.push('첫 방문 선물 ' + item.first_visit_ju.toLocaleString('ko-KR') + ' ZU');
+        if (item.launch_ju) parts.push('타로카드·사주·바이오리듬 오픈 기념 ' + item.launch_ju.toLocaleString('ko-KR') + ' ZU');
         const amount = (item.first_visit_ju + item.launch_ju).toLocaleString('ko-KR');
-        text.textContent = parts.join(' + ') + (item.claimed ? '. 총 ' + amount + '쭈를 받았어요.' : '. 확인을 누르면 총 ' + amount + '쭈를 받아요.');
+        text.textContent = parts.join(' + ') + (item.claimed ? '. 총 ' + amount + ' ZU를 받았어요.' : '. 확인을 누르면 총 ' + amount + ' ZU를 받아요.');
         state.textContent = item.claimed ? '지급 완료' : '받기 전';
       }
       if (coupon) source.textContent = '받은 상품권';
@@ -457,7 +457,7 @@
         if (!currentView(run,user,view)) return;
         item.claimed = true; item.read_at ||= new Date().toISOString();
         saving = false; render(); await loadPage();
-        if (currentView(run,user,view)) status.textContent = data.replayed ? '이미 받은 선물이에요.' : data.amount.toLocaleString('ko-KR') + '쭈를 받았어요.';
+        if (currentView(run,user,view)) status.textContent = data.replayed ? '이미 받은 선물이에요.' : data.amount.toLocaleString('ko-KR') + ' ZU를 받았어요.';
       } catch {
         if (currentView(run,user,view)) status.textContent = '지급을 확인하지 못했어요. 다시 눌러 주세요.';
       } finally {
@@ -554,7 +554,7 @@
         if(!currentView(run,user,view))return;
         saving=false;await loadPage();
         if(currentView(run,user,view))status.textContent=item.kind==='drinking_invite'
-          ? (/room_in_progress/.test(error?.message)?'참여 중인 방을 먼저 나가 주세요.':'입장할 수 없는 초대예요. 친구에게 다시 초대해 달라고 해주세요.')
+          ? (/room_in_progress/.test(error?.message)?'참여 중인 방을 먼저 나가 주세요.':'입장할 수 없는 초대예요. 친구에게 다시 초대해 달라고 해 주세요.')
           : error?.message||'초대를 처리하지 못했어요. 다시 시도해 주세요.';
       } finally {if(currentView(run,user,view)){saving=false;updateControls();}}
     }

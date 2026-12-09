@@ -64,10 +64,10 @@ public class PortraitLightBalanceTest {
         int cool=Color.rgb(110,120,132),warm=Color.rgb(137,123,112),blue=Color.rgb(35,110,231);
         int[] samples=new int[64];Arrays.fill(samples,blue);
         Arrays.fill(samples,0,7,cool);
-        assertEquals(0,PortraitLightBalance.coolIllumination(samples));
-        Arrays.fill(samples,warm);Arrays.fill(samples,0,16,cool);
-        assertEquals(0,PortraitLightBalance.coolIllumination(samples));
-        Arrays.fill(samples,0,48,cool);assertEquals(16,PortraitLightBalance.coolIllumination(samples));
+        assertEquals(0,PortraitLightBalance.illumination(samples));
+        Arrays.fill(samples,warm);Arrays.fill(samples,0,24,cool);
+        assertEquals(0,PortraitLightBalance.illumination(samples));
+        Arrays.fill(samples,0,48,cool);assertEquals(16,PortraitLightBalance.illumination(samples));
     }
 
     @Test public void missingMeasurementsSideViewsGroupsAndExplicitStylesKeepTheFallback(){
@@ -110,5 +110,25 @@ public class PortraitLightBalanceTest {
             edited.recycle();
         }
         frame.recycle();
+    }
+
+    @Test public void indoorAmberRequiresBothCheeksAndDoesNotColourTheRoom(){
+        Bitmap frame=Bitmap.createBitmap(W,H,Bitmap.Config.ARGB_8888);
+        try {
+            int amber=Color.rgb(178,143,113);
+            frame.eraseColor(amber);
+            int[] light=meter(140,-24);
+            int[] result=PortraitLightBalance.apply(frame,plan(face()),light,null);
+            assertTrue(result[WARMTH]<0 && result[WARMTH]>=-16);
+            ApprovedDetailModel chosen=ApprovedDetailModel.forPhoto(result,plan(face()),frame,null);
+            Bitmap finished=DetailedRetouch.render(frame,chosen.target,chosen.values);
+            try {
+                int after=finished.getPixel(LEFT,CHEEK_Y);
+                assertTrue(Color.red(after)-Color.blue(after)<Color.red(amber)-Color.blue(amber));
+                assertEquals(amber,finished.getPixel(0,0));
+            } finally {finished.recycle();}
+            patch(frame,RIGHT,CHEEK_Y,150);
+            assertNull(PortraitLightBalance.apply(frame,plan(face()),light,null));
+        } finally {frame.recycle();}
     }
 }

@@ -261,7 +261,7 @@ test('visit gifts need explicit confirmation even after mark-all; a repeated cli
     await f.boot();f.api.open();await settle();
     const d=f.w.document;
     const row=()=>d.querySelector('[data-notification-id="world:visit_gift"]');
-    assert.match(row().textContent,/첫 방문 선물 10,000쭈.*타로카드·사주·바이오리듬 오픈 기념 10,000쭈.*총 20,000쭈/);
+    assert.match(row().textContent,/첫 방문 선물 10,000 ZU.*타로카드·사주·바이오리듬 오픈 기념 10,000 ZU.*총 20,000 ZU/);
     d.querySelector('#note-notifications-read-all').click();await settle();
     assert.equal(f.calls.some(c=>c.name==='claim_visit_gift'),false);
     const confirm=row().querySelector('button');assert.equal(confirm.textContent,'확인');

@@ -49,15 +49,15 @@ test('only the selected monthly product appears after its explicit ten-ju purcha
 test('choosing another product never charges or exposes it before the labelled open button',async t=>{
   const h=await harness();t.after(h.close);h.fill();h.submit();await h.ready();
   assert.equal(h.$('reading-tools').open,false);assert.equal(h.$('other-reading-options').open,false);
-  assert.match(h.$('other-reading-options').querySelector('summary').textContent,/다른 풀이 보기.*전체 30쭈.*각각 10쭈/);
+  assert.match(h.$('other-reading-options').querySelector('summary').textContent,/다른 풀이 보기.*전체 30 ZU.*각각 10 ZU/);
   const previous=h.$('report-content').textContent;
   h.pickReport('annual',2026);await pause();
   assert.equal(h.$('reading-tools').open,true);assert.equal(h.state.starts.length,1);assert.equal(h.$('report-content').textContent,previous);
-  assert.equal(h.$('report-content').dataset.topic,'lifelong');assert.match(h.$('open-product').textContent,/10쭈/);
+  assert.equal(h.$('report-content').dataset.topic,'lifelong');assert.match(h.$('open-product').textContent,/10 ZU/);
   h.$('open-product').click();await h.ready('annual',2026);
   assert.equal(h.$('reading-tools').open,false);assert.equal(h.$('other-reading-options').open,false);
   assert.equal(h.state.charges,2);
-  h.pickReport('lifelong');assert.match(h.$('open-product').textContent,/0쭈/);
+  h.pickReport('lifelong');assert.match(h.$('open-product').textContent,/0 ZU/);
   h.$('open-product').click();await h.ready();
   assert.equal(h.state.starts.length,3);assert.equal(h.state.charges,2);assert.equal(h.$('report-content').dataset.topic,'lifelong');
 });
@@ -68,7 +68,7 @@ test('reader settings, text size and topic navigation preserve the story and act
   const tools=h.$('reading-tools'),trigger=doc.querySelector('[data-reader-tools="reading-tools"]');
   assert.equal(tools.open,false);assert.equal(trigger.getAttribute('aria-expanded'),'false');
   assert.equal(visible(h.$('copy-reading')),false);assert.equal(visible(h.$('edit-birth')),false);
-  assert.match(h.$('current-reading-title').textContent,/평생운/);assert.match(h.$('current-reading-note').textContent,/다시 보기 0쭈/);
+  assert.match(h.$('current-reading-title').textContent,/평생운/);assert.match(h.$('current-reading-note').textContent,/다시 보기 0 ZU/);
   trigger.click();assert.equal(tools.open,true);assert.equal(trigger.getAttribute('aria-expanded'),'true');
   assert.equal(doc.activeElement,tools.querySelector('[data-reader-tools-close]'));
   const normal=doc.querySelector('button[data-reading-size="normal"]'),large=doc.querySelector('button[data-reading-size="large"]');
@@ -166,10 +166,10 @@ test('a new annual year is a separate explicit purchase and changing selection p
   const h=await harness();t.after(h.close);h.fill({topic:'annual'});h.submit();await h.ready('annual',2026);
   const host=h.$('report-content'),previous=host.textContent;
   h.pickReport('annual',2027);await pause();assert.equal(h.state.starts.length,1);assert.equal(host.textContent,previous);
-  assert.match(h.$('open-product').textContent,/2027.*10쭈|10쭈.*2027/);
+  assert.match(h.$('open-product').textContent,/2027.*10 ZU|10 ZU.*2027/);
   const oldCopy=await copy(h);assert.match(oldCopy,/2026년 (운세|연간운|올해운)/);assert.doesNotMatch(oldCopy,/2027년 (운세|연간운|올해운)/);
   h.$('open-product').click();await h.ready('annual',2027);assert.equal(h.state.charges,2);assert.notEqual(host.textContent,previous);
-  h.pickReport('annual',2026);assert.match(h.$('open-product').textContent,/0쭈/);h.$('open-product').click();await h.ready('annual',2026);assert.equal(h.state.charges,2);
+  h.pickReport('annual',2026);assert.match(h.$('open-product').textContent,/0 ZU/);h.$('open-product').click();await h.ready('annual',2026);assert.equal(h.state.charges,2);
 });
 
 test('all twelve month choices reuse the same paid entitlement',async t=>{
