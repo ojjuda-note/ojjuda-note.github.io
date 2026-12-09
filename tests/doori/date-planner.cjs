@@ -301,14 +301,19 @@ test('clicking a planner condition preserves the form and reading position', asy
 test('single-place replacement keeps other card nodes, times, order, selected course/day, form, map and scroll intact', async () => {
   const data = discoveryFixture();
   const meal = data[outingPaths[0]].restaurants[0];
-  // Distinct venues in the same food hall can fit the same fixed travel legs.
-  data[outingPaths[0]].restaurants = Array.from({length:8}, (_, index) => ({
-    ...meal, id:'car-swap-' + index, name:'식당 QA ' + index,
-    address:'서울 종로구 모임길 1, ' + (index+1) + '호'
-  }));
+  // Three food halls are outside one another's short-trip radius. Each has
+  // spare restaurants with the same travel time as the selected meal.
+  data[outingPaths[0]].restaurants = [126.84, 126.98, 127.12].flatMap((lng, hall) =>
+    Array.from({length:8}, (_, unit) => ({
+      ...meal, lng, id:'car-swap-' + hall + '-' + unit, name:'식당 QA ' + hall + '-' + unit,
+      address:'서울 모임길 ' + (hall+1) + ', ' + (unit+1) + '호'
+    })));
   const h = await harness({dataOverrides:data});
   try {
-    await h.open(); await h.generate();
+    await h.open();
+    // Hold course selection fixed while checking the second tab and second day.
+    h.w.Math.random = () => 0;
+    await h.generate({range:'short'});
     assert.equal(h.$('#heading').textContent, '자동추천');
     assert.equal(h.w.document.querySelectorAll('[data-date-action="course"]').length, 3);
     assert.equal(h.w.document.querySelectorAll('[data-date-action="day"]').length, 2);
