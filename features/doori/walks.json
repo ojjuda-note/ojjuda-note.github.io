@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "status": "partial",
   "sourceCheckedAt": "2026-12-04",
-  "updatedAt": "2026-12-09",
+  "updatedAt": "2026-12-11",
   "coverageRegions": [
     "서울",
     "부산",
@@ -14051,9 +14051,9 @@
       "summary": "대구 앞산 빨래터공원에서 산책로를 따라 전망대에 올라요. 도시 너머로 해가 지는 모습과 불이 켜진 시내를 바라볼 수 있어요.",
       "suggestedStayMinutes": 60,
       "durationNote": "코스 편성용 산책·휴식 시간이며 실제 보행시간은 선택한 구간에 따라 달라요.",
-      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=825154bb-8664-4228-bde8-4a8e9b1f5239",
-      "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-04",
+      "sourceUrl": "https://www.nam.daegu.kr/tour/index.do?menu_id=00203950",
+      "sourceName": "대구광역시 남구 문화관광",
+      "sourceCheckedAt": "2026-12-11",
       "coordinateSource": {
         "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=825154bb-8664-4228-bde8-4a8e9b1f5239",
         "method": "official-page-public-map-response",
@@ -14078,11 +14078,12 @@
       "parkingStatus": "available",
       "parkingNote": "공식 관광 안내에 주차 시설이 있어요. 위치와 당일 이용 조건은 출발 전 확인해 주세요.",
       "accessNote": "",
-      "scheduleNote": "09:00~22:00 / 연중무휴",
+      "scheduleNote": "09:00~21:00. 기후와 현장 상황에 따라 이용이 제한될 수 있어요.",
       "priceNote": "",
       "transitAccess": [],
       "verificationSources": [
-        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=825154bb-8664-4228-bde8-4a8e9b1f5239"
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=825154bb-8664-4228-bde8-4a8e9b1f5239",
+        "https://www.nam.daegu.kr/tour/index.do?menu_id=00203950"
       ],
       "photos": [
         {
