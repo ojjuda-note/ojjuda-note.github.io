@@ -138,7 +138,7 @@ test('monthly top ten and personal row show the grid and real points in both for
   }
   await new Promise(resolve=>setImmediate(resolve));
   const rows = [...w.document.querySelectorAll('.rank-row')];
-  assert.deepEqual(rows.map(row=>row.querySelector('.rank-points').textContent),['2.0K점','999점','1.0K점']);
+  assert.deepEqual(rows.map(row=>row.querySelector('.rank-points').textContent),['1,956점','999점','1,000점']);
   assert.deepEqual(rows.map(row=>row.querySelector('.rank-points').title),['1,956점','999점','1,000점']);
   for (const [i,grid] of [6,5,4].entries()) assert.match(rows[i].textContent,new RegExp(grid+'×'+grid));
 });

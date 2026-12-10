@@ -54,12 +54,12 @@ test('rank viewer paints only top ten, highlights me and separates a personal 12
  assert.equal(document.querySelectorAll('#ranking-leaders .rank-row.is-me').length,0);
  assert.equal(document.querySelector('#ranking-mine .rank-place').textContent,'12위');
  assert.equal(document.querySelector('#ranking-mine .rank-points').textContent,'20점');
- assert.equal(document.querySelector('#ranking-leaders .rank-points').textContent,'57.7K점');
+ assert.equal(document.querySelector('#ranking-leaders .rank-points').textContent,'57,680점');
  assert.equal(document.querySelector('#ranking-leaders .rank-points').title,'57,680점');
  for(const [score,label] of [[999,'999'],[1000,'1.0K'],[999950,'1.0M'],[1000000,'1.0M'],[1250000,'1.3M']]){
   assert.equal(window.OjjudaScoreFormat(score),label);
  }
- assert.equal(document.querySelector('#ranking-period').textContent,'2026년 11월 · 11월 1일 1시부터 12월 1일 1시까지 (한국시간)');
+ assert.equal(document.querySelector('#ranking-period').textContent,'2026년 11월 · 11월 1일 1시부터 12월 1일 1시까지 (한국 시간)');
  assert.equal(document.querySelector('#ranking-mine').hidden,false);
 
  document.querySelector('#ranking-game').value='mines';
@@ -285,7 +285,7 @@ test('full arcade ranking page lists every game including a recorded One Card wi
  })};
  w.eval(script);await new Promise(resolve=>setImmediate(resolve));
  const doc=w.document,entries=doc.querySelectorAll('.rank-entry'),one=doc.querySelector('[data-game="onecard"]');
- assert.equal(entries.length,24,'all 24 games are present without swiping or paging');
+ assert.equal(entries.length,25,'all 25 games are present without swiping or paging');
  assert.equal(doc.querySelectorAll('.rank-section').length,3,'three categories are visible');
  assert.ok(one,'One Card cannot be hidden behind a carousel');
  assert.equal(one.querySelector('.first-name').textContent,'1위 · 원카드회원');
@@ -293,7 +293,7 @@ test('full arcade ranking page lists every game including a recorded One Card wi
  assert.match(one.href,/monthly-ranking\.html\?game=onecard$/);
  assert.equal(calls.length,2,'one batch request and an independent One Card recovery');
  const batch=calls.find(call=>call.name==='community_game_monthly_leaders');
- assert.equal(batch.args.p_games.length,24);
+ assert.equal(batch.args.p_games.length,25);
  assert.deepEqual([...doc.querySelectorAll('[data-group=adult] .rank-entry')].map(row=>row.dataset.game),['matgo','photo_ttang']);
  assert.ok(['poker','roulette'].every(id=>!batch.args.p_games.includes(id)&&!doc.querySelector('#ranking-game option[value='+id+']')));
 });
@@ -315,7 +315,7 @@ test('guest arcade overview keeps one-card details member-only but shows all gam
  w.eval(read('features/arcade/monthly-ranking.js'));
  await new Promise(resolve=>setImmediate(resolve));
  const doc=w.document;
- assert.equal(doc.querySelectorAll('.rank-entry').length,24);
+ assert.equal(doc.querySelectorAll('.rank-entry').length,25);
  assert.match(doc.querySelector('[data-game="onecard"] .first-name').textContent,/로그인/);
  assert.equal(doc.querySelector('[data-game="onecard"] .first-score').textContent,'—');
  assert.equal(doc.querySelector('[data-game="saetbyeol"] .first-score').textContent,'—');
@@ -345,7 +345,7 @@ test('full leaderboard recovers One Card when the shared monthly batch fails',as
  const one= w.document.querySelector('[data-game="onecard"]');
  assert.equal(one.querySelector('.first-name').textContent,'1위 · 원카드복구');
  assert.equal(one.querySelector('.first-score').textContent,'2연승');
- assert.equal(calls.filter(call=>call.name==='community_game_monthly_personal').length,24);
+ assert.equal(calls.filter(call=>call.name==='community_game_monthly_personal').length,25);
 });
 
 test('the arcade leaderboard shares the existing automatic calendar themes and artwork',t=>{
@@ -387,13 +387,19 @@ test('ranking match details use only actual difficulty and participant metadata'
  assert.equal(describe('janggi',{score:2,difficulty:'normal'}),'2인 대국 · 보통');
  assert.equal(describe('chess',{score:3,difficulty:'online'}),'2인 대국 · 온라인 대전');
  assert.equal(describe('billiards',{score:1,difficulty:'easy',variant:'carom4'}),'4구 · 2인 대국 · 쉬움');
- assert.equal(describe('tank',{score:16,opponents:11}),'12인 경기 · 상대 11명');
- assert.equal(describe('tank',{score:2,opponents:3}),'4인 경기 · 상대 3명');
- assert.equal(describe('onecard',{score:1}),'5인 경기 · 컴퓨터 포함');
- assert.equal(describe('onecard',{score:1,mode:'solo'}),'5인 경기 · 컴퓨터 포함 · 컴퓨터 대전');
- assert.equal(describe('yut',{score:6}),'참가 인원 미기록','never invent unrecorded Yut participants');
+ assert.equal(describe('tank',{score:16,opponents:11}),'상대 11명');
+ assert.equal(describe('tank',{score:2,opponents:3}),'상대 3명');
+ assert.equal(describe('onecard',{score:1}),'5인 경기');
+ assert.equal(describe('onecard',{score:1,mode:'solo'}),'5인 경기 · 컴퓨터 대전');
+ assert.equal(describe('yut',{score:6}),'팀 수 미기록','never invent unrecorded Yut participants');
  assert.equal(describe('yut',{score:6,players:4,mode:'island'}),'4팀 경기 · 보통 · 장애물 놀이');
  assert.equal(describe('tour',{score:2,player_count:3}),'3인 경기');
+ assert.equal(describe('tour',{score:3,minPlayers:2,maxPlayers:6}),'2~6인 경기');
+ assert.equal(describe('yut',{score:3,minPlayers:3,maxPlayers:7}),'3~7팀 경기');
+ assert.equal(describe('bang',{score:3,minPlayers:4,maxPlayers:7}),'4~7인 경기');
+ for(const details of [{minPlayers:2,maxPlayers:7},{minPlayers:6},{minPlayers:5,maxPlayers:4}]){
+  assert.equal(describe('bang',{score:3,...details}),'참가 인원 미기록','do not infer invalid or partial counts');
+ }
  assert.equal(describe('bang',{score:3,players:15}),'참가 인원 미기록','reject invalid participant counts');
  assert.equal(describe('mines',{score:1}), '', 'do not invent a difficulty from invalid scoring');
  assert.equal(describe('tank',{score:0,opponents:11}),'','zero scores are not wins');
@@ -423,14 +429,14 @@ test('all-game overview shows ranking conditions directly under the winning name
  w.eval(script);await new Promise(resolve=>setImmediate(resolve));
  const d=w.document;
  const detail=id=>d.querySelector('[data-game="'+id+'"] .first-detail').textContent;
- assert.equal(detail('onecard'),'5인 경기 · 컴퓨터 포함');
- assert.equal(detail('tank'),'12인 경기 · 상대 11명');
+ assert.equal(detail('onecard'),'5인 경기');
+ assert.equal(detail('tank'),'상대 11명');
  assert.equal(detail('janggi'),'2인 대국 · 과거 고난도 · 어려움급');
- assert.equal(detail('yut'),'참가 인원 미기록');
+ assert.equal(detail('yut'),'팀 수 미기록');
  assert.equal(d.querySelector('[data-game="onecard"] .first-name').textContent,'1위 · 카드 승자');
  assert.equal(d.querySelector('[data-game="tank"] .first-score').textContent,'16연승');
  assert.equal(d.querySelector('[data-game="chess"] .first-detail').textContent,'','empty leaders show no fake detail');
- assert.equal(d.querySelectorAll('.rank-entry').length,24);
+ assert.equal(d.querySelectorAll('.rank-entry').length,25);
 });
 
 test('monthly top ten also shows real opponents and difficulty for each winner',async t=>{
@@ -448,7 +454,7 @@ test('monthly top ten also shows real opponents and difficulty for each winner',
  w.eval(read('shared/games/ranking-details.js'));
  w.eval(read('features/arcade/monthly-ranking.js'));
  await new Promise(resolve=>setImmediate(resolve));
- assert.equal(w.document.querySelector('#ranking-leaders .rank-person small').textContent,'12인 경기 · 상대 11명');
+ assert.equal(w.document.querySelector('#ranking-leaders .rank-person small').textContent,'상대 11명');
  assert.equal(w.document.querySelector('#ranking-leaders .rank-points').textContent,'16연승');
 });
 
@@ -471,6 +477,26 @@ test('Janggi ranking rules belong in the guide, not in the leaderboard UI',()=>{
  assert.match(guide,/같은 난이도에서는 이번 달 최고 연승/);
  assert.match(read('shared/games/ranking-details.js'),/row\.difficulty==='hard'/,
   'ranking metadata still shows actual historical difficulty without extra instructions');
+});
+
+test('the rules link follows each game without requesting protected ranking data',t=>{
+ const dom=new JSDOM(page,{url:'https://ojjuda.kr/features/arcade/monthly-ranking.html',runScripts:'outside-only'});
+ const guide=new JSDOM(read('guide.html'));
+ t.after(()=>{dom.window.close();guide.window.close();});
+ const w=dom.window;w.eval(viewer);
+ const select=w.document.querySelector('#ranking-game'),link=w.document.querySelector('#ranking-guide');
+ for(const option of select.options){
+  select.value=option.value;select.dispatchEvent(new w.Event('change'));
+  assert.equal(new URL(link.href).pathname,'/guide.html');
+  const target=guide.window.document.querySelector(link.hash);
+  assert.ok(target,option.value+' has a matching rules section');
+  if(option.value==='all')assert.equal(link.hash,'#rankings');
+  else assert.ok(target.closest('.ranking-table'),option.value+' opens a rules row');
+  if(['bang','tour','yut'].includes(option.value)){
+   assert.match(target.textContent,/2026년 12월/);
+   assert.match(target.textContent,/2027년 1월/);
+  }
+ }
 });
 
 test('guest and anonymous accounts see a login link without a leaderboard request',async t=>{
@@ -540,7 +566,7 @@ test('one screen switches from all games to a top ten and back without losing th
  assert.equal(doc.querySelector('#ranking-game').value,'all');
  assert.equal(doc.querySelector('#ranking-overview').hidden,false);
  assert.equal(doc.querySelector('#ranking-leaders').hidden,true);
- assert.equal(doc.querySelectorAll('.rank-entry').length,24);
+ assert.equal(doc.querySelectorAll('.rank-entry').length,25);
  assert.equal(doc.querySelector('[data-game="onecard"] .first-score').textContent,'3연승');
  doc.querySelector('[data-game="onecard"]').click();await settle();
  assert.equal(w.location.pathname,'/features/arcade/monthly-ranking.html');

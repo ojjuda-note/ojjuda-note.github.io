@@ -14,7 +14,7 @@ export function roundStandings(pawns){
 }
 
 let receipt;
-function saveRound(round,won){
+function saveRound(round,won,players){
   if(receipt?.id!==round)receipt={id:round};
   const entry=receipt;
   if(entry.pending)return entry.pending;
@@ -27,14 +27,14 @@ function saveRound(round,won){
     const member=user&&!user.is_anonymous?user.id:null;
     if('owner' in entry&&entry.owner!==member)return {ok:false,reason:'owner_changed'};
     entry.owner=member;
-    const args={p_round:round,p_won:won};
+    const args={p_round:round,p_won:won,p_guest_token:null,p_players:players};
     let result;
     if(member){
       const response=await client.rpc('record_yut_result',args).abortSignal(AbortSignal.timeout(10000));
       if(response.error)throw response.error;
       result=response.data;
     }else{
-      result=await window.OjjudaGuestScores.yut(round,won);
+      result=await window.OjjudaGuestScores.yut(round,won,players);
     }
     if(result?.ok)window.dispatchEvent(new window.CustomEvent('ojjuda:game-record-saved',{detail:member?{owner:member}:{guest:true}}));
     return result;
@@ -63,7 +63,7 @@ export function roundSummary(state,seat){
   const retry=document.createElement('button');retry.type='button';retry.textContent='기록 다시 저장';
   async function submit(){
     retry.hidden=true;status.textContent='월간 기록 저장 중…';
-    const result=await saveRound(state.roundId,state.winner===seat);
+    const result=await saveRound(state.roundId,state.winner===seat,state.pawns.length);
     if(result?.ok)status.textContent=TEAMS[seat].name+' 팀 '+(state.winner===seat?'승리':'패배')+' · 월간 기록 저장됨';
     else if(result?.reason==='admin_preview')status.textContent='';
     else if(['banned','owner_changed','request_conflict'].includes(result?.reason))status.textContent='이 플레이어의 월간 기록을 저장할 수 없어요.';

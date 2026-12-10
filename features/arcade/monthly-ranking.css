@@ -48,7 +48,11 @@ main.is-overview { width:min(100%,940px); }
 }
 .chooser select:disabled { opacity:1; color:var(--ink-2,#5b625e); }
 .period,.status { font-size:14px; line-height:1.6; overflow-wrap:anywhere; }
-.period { margin-top:12px; }
+.rank-info { display:flex; align-items:center; flex-wrap:wrap; gap:0 12px; margin-top:6px; }
+#ranking-guide {
+  display:inline-flex; align-items:center; min-height:44px; margin-inline-start:auto;
+  color:var(--accent-ink,#476d82); font-size:14px; font-weight:650; text-underline-offset:3px;
+}
 .section-head,.rank-section-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 #ranking-refresh,.ranking-account-actions a {
   padding:8px 13px; border:1px solid var(--line,#d9e1e5); border-radius:9px;
