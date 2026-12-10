@@ -130,7 +130,7 @@ export function AccountActionForm({action,close,onBusyChange}:{action:AccountAct
     <h2>{withdraw?"오쭈다 회원탈퇴":"로그아웃할까요?"}</h2>
     {withdraw?<>
       <p className="sub account-warning">오쭈다 통합 계정을 탈퇴해요. 아지트·공원·파장 기록과 사진, 보유 ZU가 삭제되며 되돌릴 수 없어요.</p>
-      <p className="account-retention">계정정보는 1개월간 비공개 보관 후 삭제해요. 3일(72시간) 동안 같은 이메일·전화번호로 재가입할 수 없으며, 다른 사람의 방명록·댓글에는 ‘탈퇴한 사용자’로 남아요.</p>
+      <p className="account-retention">계정 정보는 1개월 동안 비공개로 보관한 뒤 삭제해요. 3일(72시간) 동안 같은 이메일·전화번호로 재가입할 수 없으며, 다른 사람의 방명록·댓글에는 ‘탈퇴한 사용자’로 남아요.</p>
     </>:<p className="sub">이 기기에서 아지트·공원·파장이 함께 로그아웃돼요.</p>}
     {!account&&!error&&<p className="sub" role="status">계정을 확인하고 있어요.</p>}
     {withdraw&&account&&<>

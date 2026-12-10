@@ -71,8 +71,8 @@ test('adult sensitive classification and attribution distinguish the pleasure co
   assert.match(instrument.source.name,/Roland Weierstall & Gilda Giebel/);
   assert.match(instrument.source.translationNote,/검증된 한국어 표준화판이 아닙니다/);
   assert.match(instrument.source.translationNote,/경험 여부\(prior experience\) 열은 수집하거나 합산하지 않습니다/);
-  assert.match(instrument.instructions,/만 19세 이상 성인 간 합의된 관계/);
-  assert.match(instrument.instructions,/점수는 동의나 활동 권유를 뜻하지 않/);
+  assert.match(instrument.instructions,/만 19세 이상 성인끼리 서로 동의한 관계/);
+  assert.match(instrument.instructions,/동의했다는 뜻도, 그 행동을 해 보라는 권유도 아니에요/);
 });
 
 test('there are no invented type cutoffs and reciprocal matching leaves original role scores unchanged',()=>{
@@ -81,7 +81,7 @@ test('there are no invented type cutoffs and reciprocal matching leaves original
   assert.deepEqual(instrument.matching,{mode:'reciprocal',pairs:[
     {mine:'dominance',peer:'submission'},{mine:'submission',peer:'dominance'}
   ]});
-  assert.match(instrument.interpretation.note,/경험 점수나 세부 영역 점수는 계산하지 않습니다/);
-  assert.match(instrument.interpretation.note,/교차 역할 비교는 파장의 별도 참고 계산/);
-  assert.match(instrument.interpretation.note,/원척도의 검증된 궁합이 아닙니다/);
+  assert.match(instrument.interpretation.note,/경험 점수나 세부 영역 점수는 계산하지 않아요/);
+  assert.match(instrument.interpretation.note,/교차 역할 비교는 파장이 따로 계산한 참고 값/);
+  assert.match(instrument.interpretation.note,/원척도에서 검증된 궁합은 아니에요/);
 });

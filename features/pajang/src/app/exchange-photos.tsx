@@ -208,7 +208,7 @@ function PhotoLibrary({peer}:{peer?:string}) {
         <li key="add-photo" className="photo-slot-empty photo-slot-uploader"><label className="photo-slot-add" title="사진 추가하기">
           <span aria-hidden="true">+</span><input type="file" accept="image/*" multiple aria-label="빈칸에 사진 추가하기" disabled={pickerDisabled} onChange={pickFiles}/>
         </label></li>:<li key={"empty-"+index} className="photo-slot-empty" aria-hidden="true"/>)}</ul>}
-    {!peer&&<p className="photo-sharing-note">내 사진은 채팅에서 수락시에 상대방이 볼 수 있습니다.</p>}
+    {!peer&&<p className="photo-sharing-note">내 사진은 대화에서 상대가 수락하면 볼 수 있어요.</p>}
     <p role="status">{busy?"사진을 정리하고 있어요.":loading&&!peer?"사진 목록을 불러오는 중…":note}</p>
   </section>;
 }

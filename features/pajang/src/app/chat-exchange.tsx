@@ -102,7 +102,7 @@ export function ChatExchange({peer,name,owner,region,avatarId,lastMessage,childr
         aria-label={label+(incoming?" 교환 요청":" 교환 신청 상태")}>
         <span className="exchange-chat-symbol"><I n={kind==="profile"?"user":"document"} s={17}/></span>
         <div className="exchange-chat-request-content">
-          <p>{incoming?"상대가":"상대에게"} {label} 교환을 신청하였습니다.</p>
+          <p>{incoming?"상대가":"상대에게"} {label} 교환을 신청했어요.</p>
           {incoming?<div className="exchange-chat-response">
             <button type="button" className="exchange-approve" disabled={busy} onClick={()=>void update("accept",kind)} aria-label={label+" 교환 승인"}>승인</button>
             <button type="button" className="exchange-decline" disabled={busy} onClick={()=>void update("decline",kind)} aria-label={label+" 교환 거부"}>거부</button>
@@ -133,7 +133,7 @@ export function ChatExchange({peer,name,owner,region,avatarId,lastMessage,childr
         </div>;
       })}
     </div>
-    <p className="chat-exchange-safety"><I n="shield" s={15}/><span>프로필은 회원이 직접 작성한 미검증 정보입니다. 실제와 다를 수 있으니 사기·금전 요구에 주의하세요.</span></p>
+    <p className="chat-exchange-safety"><I n="shield" s={15}/><span>프로필은 회원이 직접 적은 정보라 따로 확인되지 않았어요. 실제와 다를 수 있으니 사기나 금전 요구에 주의해 주세요.</span></p>
     {looking&&current[looking]==="accepted"&&<div className="chat-exchange-details" role="region" aria-label={"교환한 "+(looking==="photos"?"사진":"프로필")}>
       {looking==="photos"?<SharedExchangePhotos key={peer} peer={peer}/>:<div className="unified-peer-profile">
         <PublicProfilePreferences viewer={owner} person={peer} avatarId={avatarId}>
