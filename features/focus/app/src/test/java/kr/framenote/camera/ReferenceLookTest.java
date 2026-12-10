@@ -48,6 +48,11 @@ public class ReferenceLookTest {
     }
     @Test public void settingsSelectCancelRemoveAndPersistWithoutHoldingImageUri()throws Exception{
         Context app=RuntimeEnvironment.getApplication();
+        // A legacy-only installation opens its own reference database.
+        ReferenceAlbum previous=org.robolectric.util.ReflectionHelpers.getStaticField(ReferenceAlbum.class,"instance");
+        if(previous!=null)previous.close();
+        org.robolectric.util.ReflectionHelpers.setStaticField(ReferenceAlbum.class,"instance",null);
+        assertEquals(0,ReferenceAlbum.get(app).count());
         SharedPreferences prefs=app.getSharedPreferences("reference-test",0);
         String before=solid(Color.GRAY).encode();prefs.edit().putString(ReferenceLook.KEY,before).commit();
         Intent launch=new Intent(app,FocusSettingsActivity.class).putExtra("preferences","reference-test");

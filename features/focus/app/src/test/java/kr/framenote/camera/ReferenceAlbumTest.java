@@ -40,8 +40,8 @@ public class ReferenceAlbumTest {
     @Test public void bundledRecipesMatchTheirScenesWithoutImportingPhotos(){
         Context app=RuntimeEnvironment.getApplication();
         java.util.List<ReferenceAlbum.Entry> defaults=DefaultLooks.load(app.getAssets());
-        assertEquals(46,defaults.size());
-        assertEquals(46,defaults.stream().map(e->e.id).distinct().count());
+        assertEquals(62,defaults.size());
+        assertEquals(defaults.size(),defaults.stream().map(e->e.id).distinct().count());
         assertEquals(3,defaults.stream().filter(e->e.people==2).count());
         assertEquals(4,defaults.stream().filter(e->e.people==0).count());
         ReferenceAlbum.Matcher matcher=new ReferenceAlbum.Matcher();
