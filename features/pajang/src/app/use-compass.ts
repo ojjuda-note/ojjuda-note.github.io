@@ -29,7 +29,7 @@ export function useCompass(){
     }
     const api=window.DeviceOrientationEvent as PermissionAPI|undefined;
     if(!api){problem("방향 센서를 사용할 수 없어 북쪽을 위로 표시해요.");return;}
-    setState({status:"waiting",heading:null,message:"휴대폰을 수평에 가깝게 들고 살짝 돌려주세요."});
+    setState({status:"waiting",heading:null,message:"휴대폰을 수평에 가깝게 들고 살짝 돌려 주세요."});
     try{
       if(api.requestPermission && await api.requestPermission(true)!=="granted"){
         problem("방향 권한이 꺼져 있어 북쪽을 위로 표시해요.");return;
@@ -49,7 +49,7 @@ export function useCompass(){
       const value=screenHeading(last,angle);
       if(value===null){
         if(previous!==-1){
-          previous=-1;setState({status:"waiting",heading:null,message:"휴대폰을 조금 더 수평으로 들어주세요."});timeout();
+          previous=-1;setState({status:"waiting",heading:null,message:"휴대폰을 조금 더 수평으로 들어 주세요."});timeout();
         }
         return;
       }

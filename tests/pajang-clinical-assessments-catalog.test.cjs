@@ -32,7 +32,7 @@ test('published PHQ-9 and GAD-7 severity boundaries cover their raw-score range 
       assert.equal(bands.filter(b=>score>=b.min&&score<=b.max).length,1,`${id}: ${score}`);
     }
     assert.ok(bands.every(b=>b.dimension===item.dimensions[0].id));
-    assert.match(item.interpretation.note,/진단이 아닙니다/);
+    assert.match(item.interpretation.note,/진단이 아니에요/);
   }
 });
 

@@ -39,7 +39,7 @@ export function ReportForm({profileId,target,onBusyChange}:{profileId:string;tar
     finally{current.pending=false;if(isCurrent()){setBusy(false);busyChange.current(false);}}
   }
   if(invalidated)return <section className="pajang-report"><h2>신고하기</h2><p className="error" role="alert">{error}</p></section>;
-  if(done)return <section className="pajang-report" role="status"><h2>신고를 접수했어요</h2><p className="sub">운영팀이 내용을 확인합니다. 내 파장 → 문의·의견에서 접수 내용과 답변을 확인할 수 있어요.</p></section>;
+  if(done)return <section className="pajang-report" role="status"><h2>신고를 접수했어요</h2><p className="sub">운영팀이 내용을 확인해요. 내 파장 → 문의·의견에서 접수 내용과 답변을 확인할 수 있어요.</p></section>;
   return <form className="pajang-report" onSubmit={submit} aria-busy={busy}>
     <h2>{target.kind==="profile"?"프로필":target.kind==="message"?"메시지":"답변"} 신고</h2>
     <p className="sub">신고 내용은 본인과 운영팀만 볼 수 있고, 상대에게 알려지지 않아요.</p>

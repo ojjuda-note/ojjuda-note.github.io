@@ -39,6 +39,12 @@ const byIndex=new Map(questions.map(question=>[question.index,question]));
 const letter=(index:number)=>String.fromCharCode(65+index);
 export const heartLimit=200;
 const slotName=(slot:Slot)=>slot==="am"?"오전":"오후";
+// 받침에 따라 '은/는'을 고른다. 가치관은 · 심리는 · 질문은
+function topicWord(word:string){
+  const code=word.charCodeAt(word.length-1);
+  const final=code>=0xac00&&code<=0xd7a3?(code-0xac00)%28:1;
+  return word+(final?"은":"는");
+}
 
 async function rpc<T>(name:string,args:Record<string,unknown>):Promise<T>{
   const db=await window.OjjudaGetClient();
@@ -201,7 +207,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
       </div>
       <div className="pajang-answer-card">
       {!station.me?<div className="balance-join">
-        <p>오늘의 {label}는 파장에 참여하면 바로 열려요. 하루에 두 번, 가치관·심리와 기존 질문이 하나씩 열리고, 같은 선택을 한 사람과 신호를 나눠 보세요.</p>
+        <p>오늘의 {topicWord(label)} 파장에 참여하면 바로 열려요. 하루에 두 번, 가치관·심리 질문과 이야기 질문이 하나씩 열리고, 같은 선택을 한 사람과 신호를 나눠 보세요.</p>
         <button type="button" className="primary wide" onClick={onSetup}>파장에 참여하기<I n="arrow" s={17}/></button>
       </div>:!currentQuestion?<p className="notice" role="status">새 질문을 준비하고 있어요.</p>:!isBalance?<QuestionBody station={station} onAnswer={onAnswer} busy={pending}
         onShowSide={()=>onShowSide("all")}/>:error&&!data?<p className="notice" role="alert">{error}<button type="button" onClick={()=>setAttempt(value=>value+1)}>다시 시도</button></p>:
@@ -551,6 +557,6 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
     {meta?.next!=null&&<button className="secondary history-more" disabled={pending}
       onClick={()=>more.current(meta.next??0)}>
       더 보기<I n="chevron" s={16}/></button>}
-    <p className="balance-foot">파장 회원만 볼 수 있어요. 오전·오후에 가치관·심리와 기존 질문이 하나씩 열려요.</p>
+    <p className="balance-foot">파장 회원만 볼 수 있어요. 하루에 두 번, 가치관·심리 질문과 이야기 질문이 하나씩 열려요.</p>
   </section>;
 }

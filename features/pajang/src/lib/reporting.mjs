@@ -55,5 +55,5 @@ export function createReportSubmission(account,profileId,target) {
 export function reportError(error) {
   if(error?.message==='account_changed')return '계정이 바뀌었어요. 창을 닫고 현재 계정으로 다시 시도해 주세요.';
   if(error?.code==='22023')return '문의와 신고는 합쳐서 24시간 동안 3건까지 접수할 수 있어요. 잠시 후 다시 시도해 주세요.';
-  return '신고를 접수하지 못했어요. 작성한 내용은 유지됩니다. 다시 시도해 주세요.';
+  return '신고를 접수하지 못했어요. 작성한 내용은 그대로 남아 있어요. 다시 시도해 주세요.';
 }

@@ -86,8 +86,8 @@ test("compact buttons and profile fraud warning appear only after 5 + 5 messages
   assert.ok(parent.compareDocumentPosition(actions)&f.w.Node.DOCUMENT_POSITION_FOLLOWING);
   const caution=actions.querySelector(".chat-exchange-safety");
   assert.ok(caution,"member-submitted information carries a visible warning");
-  assert.match(caution.textContent,/회원이 직접 작성한 미검증 정보/);
-  assert.match(caution.textContent,/실제와 다를 수 있으니 사기·금전 요구에 주의하세요/);
+  assert.match(caution.textContent,/회원이 직접 적은 정보라 따로 확인되지 않았어요/);
+  assert.match(caution.textContent,/실제와 다를 수 있으니 사기나 금전 요구에 주의해 주세요/);
   assert.ok(actions.querySelector(".chat-exchange-choices").compareDocumentPosition(caution)&
     f.w.Node.DOCUMENT_POSITION_FOLLOWING,"warning is below both buttons");
   f.button("프로필 교환").click();
@@ -95,7 +95,7 @@ test("compact buttons and profile fraud warning appear only after 5 + 5 messages
   assert.equal(f.calls.filter(row=>row.p_action==="request"&&row.p_kind==="profile").length,1);
   await waitFor(()=>!!f.button("프로필 신청 취소"),"outgoing request has a cancel action");
   await waitFor(()=>!!f.request(),"sender request appears within chat");
-  assert.match(f.request().textContent,/상대에게 프로필 교환을 신청하였습니다/);
+  assert.match(f.request().textContent,/상대에게 프로필 교환을 신청했어요/);
   assert.match(f.request().textContent,/상대의 승인을 기다리고 있어요/);
   assert.ok(f.w.document.querySelector(".chatlog").contains(f.request()));
   assert.ok(f.request().classList.contains("exchange-chat-sent"));
@@ -103,7 +103,7 @@ test("compact buttons and profile fraud warning appear only after 5 + 5 messages
   assert.equal(f.button("거부"),undefined,"the sender cannot refuse their own request");
   f.refresh();
   await waitFor(()=>f.calls.filter(row=>row.p_action==="state").length>=3,"status remains server-backed");
-  assert.match(f.request().textContent,/상대에게 프로필 교환을 신청하였습니다/);
+  assert.match(f.request().textContent,/상대에게 프로필 교환을 신청했어요/);
   f.button("프로필 신청 취소").click();
   await waitFor(()=>f.state.profile==="none","sender can withdraw before approval");
   await waitFor(()=>f.request()===null,"withdrawn request no longer appears in chat");
@@ -112,7 +112,7 @@ test("compact buttons and profile fraud warning appear only after 5 + 5 messages
 test("received profile request appears within chat and requires explicit approval",async t=>{
   const f=await fixture(t,{myCount:5,peerCount:5,eligible:true,profile:"received"});
   await waitFor(()=>f.request()!==null,"incoming chat request is visible");
-  assert.match(f.request().textContent,/상대가 프로필 교환을 신청하였습니다/);
+  assert.match(f.request().textContent,/상대가 프로필 교환을 신청했어요/);
   assert.ok(f.w.document.querySelector(".chatlog").contains(f.request()),"request is in chat");
   assert.equal(f.w.document.querySelector(".chatheader").contains(f.request()),false);
   assert.ok(f.button("승인")&&f.button("거부"));
@@ -127,7 +127,7 @@ test("received profile request appears within chat and requires explicit approva
 test("photo requests can be refused without granting access",async t=>{
   const f=await fixture(t,{myCount:5,peerCount:5,eligible:true,photos:"received"});
   await waitFor(()=>f.request()!==null,"incoming photo notice is visible");
-  assert.match(f.request().textContent,/상대가 사진 교환을 신청하였습니다/);
+  assert.match(f.request().textContent,/상대가 사진 교환을 신청했어요/);
   f.button("거부").click();
   await waitFor(()=>f.state.photos==="none","photo request refused");
   await waitFor(()=>f.request()===null,"refused card removed");
@@ -141,7 +141,7 @@ test("sender sees photo exchange confirmation in chat and can cancel without app
   f.button("사진 교환").click();
   await waitFor(()=>f.state.photos==="sent","photo request saved");
   await waitFor(()=>!!f.request(),"outgoing photo notice appears");
-  assert.match(f.request().textContent,/상대에게 사진 교환을 신청하였습니다/);
+  assert.match(f.request().textContent,/상대에게 사진 교환을 신청했어요/);
   assert.ok(f.w.document.querySelector(".chatlog").contains(f.request()));
   assert.equal(f.button("승인"),undefined);
   assert.equal(f.button("거부"),undefined);
@@ -154,8 +154,8 @@ test("existing outgoing profile and photo requests reappear after opening a conv
   const f=await fixture(t,{myCount:5,peerCount:5,eligible:true,profile:"sent",photos:"sent"});
   await waitFor(()=>f.w.document.querySelectorAll(".exchange-chat-sent").length===2,"both pending request cards restored");
   const cards=[...f.w.document.querySelectorAll(".exchange-chat-sent")];
-  assert.match(cards[0].textContent,/상대에게 프로필 교환을 신청하였습니다/);
-  assert.match(cards[1].textContent,/상대에게 사진 교환을 신청하였습니다/);
+  assert.match(cards[0].textContent,/상대에게 프로필 교환을 신청했어요/);
+  assert.match(cards[1].textContent,/상대에게 사진 교환을 신청했어요/);
   assert.ok(cards.every(card=>f.w.document.querySelector(".chatlog").contains(card)));
   assert.equal(f.button("승인"),undefined);
   assert.equal(f.button("거부"),undefined);

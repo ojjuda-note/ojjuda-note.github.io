@@ -374,9 +374,9 @@ test('card backgrounds require explicit publication and remain usable on mobile'
     assert.equal(await page.getByText('사진은 선택 사항이에요. 최대 10장까지 올릴 수 있어요.',{exact:true}).count(),0);
     await page.locator('.photo-slot-grid > li').nth(5).waitFor();
     assert.equal(await page.locator('.photo-slot-grid > li').count(),6);
-    const sharingNote=page.getByText('내 사진은 채팅에서 수락시에 상대방이 볼 수 있습니다.',{exact:true});
+    const sharingNote=page.getByText('내 사진은 대화에서 상대가 수락하면 볼 수 있어요.',{exact:true});
     await sharingNote.waitFor();
-    assert.equal(await page.locator('.photo-slot-grid').evaluate(node=>node.nextElementSibling?.textContent),'내 사진은 채팅에서 수락시에 상대방이 볼 수 있습니다.');
+    assert.equal(await page.locator('.photo-slot-grid').evaluate(node=>node.nextElementSibling?.textContent),'내 사진은 대화에서 상대가 수락하면 볼 수 있어요.');
     for(const width of [320,390]){
       await page.setViewportSize({width,height:844});
       const character=await page.getByRole('button',{name:'캐릭터 선택',exact:true}).boundingBox();
