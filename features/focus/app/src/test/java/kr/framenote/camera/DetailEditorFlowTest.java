@@ -58,7 +58,7 @@ public class DetailEditorFlowTest {
         return null;
     }
 
-    @Test public void displayedYesDoesNotCountUntilConfirmedAndNoPersists(){
+    @Test public void oneDecisionCoversBothPhotoTypesAndDismissalMakesNoDecision(){
         CommunityLearning.preferences(app).edit().clear().commit();
         try(ActivityController<Activity> screen=Robolectric.buildActivity(Activity.class).setup()){
             Activity host=screen.get();
@@ -66,25 +66,16 @@ public class DetailEditorFlowTest {
             DetailConsent prompt=new DetailConsent(host,null);
             prompt.beforeSave(saves::incrementAndGet);
             AlertDialog dialog=ShadowAlertDialog.getLatestAlertDialog();
-            assertTrue(((RadioButton)text(dialog.getWindow().getDecorView(),"예")).isChecked());
-            assertNotNull(text(dialog.getWindow().getDecorView(),DetailConsent.NOTICE));
-            assertEquals("수동 보정 후 저장한 사진만 AI 학습에 사용합니다. 검수 작업 후 조절값이 자동보정에 학습됩니다.",DetailConsent.NOTICE);
-            TextView details=text(dialog.getWindow().getDecorView(),DetailConsent.DETAILS);
-            assertEquals(View.GONE,details.getVisibility());
-            text(dialog.getWindow().getDecorView(),"자세히").performClick();
-            assertEquals(View.VISIBLE,details.getVisibility());
-            assertFalse(DetailReviewClient.hasChoice(host));
-            dialog.getButton(DialogInterface.BUTTON_NEGATIVE).performClick();shadowOf(Looper.getMainLooper()).idle();
+            assertNotNull(text(dialog.getWindow().getDecorView(),PhotoLearning.MESSAGE));
+            dialog.cancel();shadowOf(Looper.getMainLooper()).idle();
             assertFalse(DetailReviewClient.hasChoice(host));assertEquals(0,saves.get());
             prompt.beforeSave(saves::incrementAndGet);
             dialog=ShadowAlertDialog.getLatestAlertDialog();
-            text(dialog.getWindow().getDecorView(),"아니요").performClick();
-            dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick();shadowOf(Looper.getMainLooper()).idle();
+            dialog.getButton(DialogInterface.BUTTON_NEGATIVE).performClick();shadowOf(Looper.getMainLooper()).idle();
             assertTrue(DetailReviewClient.hasChoice(host));assertFalse(DetailReviewClient.allowed(host));
-            prompt.beforeSave(saves::incrementAndGet);assertEquals(2,saves.get());
-            View options=DetailConsent.options(host,true,yes->DetailReviewClient.setConsent(host,yes));
-            assertTrue(((RadioButton)text(options,"아니요")).isChecked());
-            text(options,"예").performClick();assertTrue(DetailReviewClient.allowed(host));
+            assertTrue(ReferenceReviewClient.hasChoice(host));assertFalse(ReferenceReviewClient.allowed(host));
+            PhotoLearning.beforeImport(host,saves::incrementAndGet);assertEquals(2,saves.get());
+            assertSame(dialog,ShadowAlertDialog.getLatestAlertDialog());
         }
     }
 

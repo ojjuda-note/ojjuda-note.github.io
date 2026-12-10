@@ -122,8 +122,7 @@ public class ReferenceFolderRecoveryTest {
             FocusSettingsActivity activity=owner.get();
             View root=activity.getWindow().getDecorView();
             FocusSettingsTest.find(root,"참고 사진").performClick();
-            FocusSettingsTest.find(root,"참고 사진 추가").performClick();
-            FocusSettingsTest.pick(1);
+            FocusSettingsTest.find(root,"폴더 추가").performClick();
             int request=Shadows.shadowOf(activity).getNextStartedActivityForResult().requestCode;
             activity.onActivityResult(request,Activity.RESULT_OK,new Intent().setData(tree));
             android.app.AlertDialog consent=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();

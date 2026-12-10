@@ -180,9 +180,16 @@ public class ReferenceAlbumTest {
             try(ActivityController<FocusSettingsActivity> settings=Robolectric.buildActivity(FocusSettingsActivity.class).setup()){
                 View root=settings.get().getWindow().getDecorView();
                 FocusSettingsTest.find(root,"참고 사진").performClick();
-                Switch toggle=(Switch)FocusSettingsTest.find(root,"비슷한 장면에 자동 적용");assertTrue(toggle.isChecked());
-                toggle.performClick();a.apply(scene(e));assertFalse(a.grid.referenceAim);
-                toggle.performClick();a.apply(scene(e));assertTrue(a.grid.referenceAim);
+                FocusSettingsTest.find(root,"구도·색감 자동 적용 · 켜짐").performClick();
+                org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().getButton(-2).performClick();
+                org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+                a.apply(scene(e));assertFalse(a.grid.referenceAim);
+                assertFalse(a.getPreferences(0).getBoolean(ReferenceAlbum.OVERLAY,true));
+                assertFalse(a.getPreferences(0).getBoolean(CommunityLearning.USE,true));
+                FocusSettingsTest.find(root,"구도·색감 자동 적용 · 꺼짐").performClick();
+                org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().getButton(-1).performClick();
+                org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+                a.apply(scene(e));assertTrue(a.grid.referenceAim);
             }
         }
         album.remove(id);assertTrue(album.entries().isEmpty());assertNull(album.preview(id,1));

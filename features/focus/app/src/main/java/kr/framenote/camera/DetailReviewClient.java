@@ -52,7 +52,7 @@ final class DetailReviewClient {
     }
 
     private static boolean participating(Context context) {
-        return hasChoice(context) && allowed(context);
+        return hasChoice(context) && allowed(context) && !PhotoLearning.changing(context);
     }
 
     private static File directory(Context context) {
@@ -333,7 +333,8 @@ final class DetailReviewClient {
                 if (!revoked) {
                     new AtomicFile(file).delete();
                     Set<String> attempts = ids(prefs, ATTEMPTED);
-                    attempts.remove(request.getString("p_request"));
+                    // Keep accepted IDs so a later opt-out can withdraw acknowledged photos too.
+                    if ("rejected".equals(status) || "withdrawn".equals(status)) attempts.remove(request.getString("p_request"));
                     if (!prefs.edit().putStringSet(ATTEMPTED, attempts).commit())
                         throw new IOException("검토 접수 기록을 저장할 수 없어요.");
                 }

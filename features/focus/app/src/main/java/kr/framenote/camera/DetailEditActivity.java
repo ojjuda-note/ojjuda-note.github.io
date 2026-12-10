@@ -401,7 +401,7 @@ public final class DetailEditActivity extends Activity {
             else if(saved!=null)status.setText("갤러리에 상세보정 복사본을 저장했어요.");
             else if(center==null)status.setText("‘위치·범위’에서 보정할 곳을 선택하세요.");
             else if(look!=DetailLook.NONE&&!DetailLook.any(manualChanges()))status.setText("스타일만 적용한 사진은 갤러리에만 저장해요.");
-            else if(!DetailReviewClient.hasChoice(this))status.setText(DetailConsent.SCOPE);
+            else if(!DetailReviewClient.hasChoice(this))status.setText("저장할 때 사진 AI 학습 참여를 선택할 수 있어요.");
             else status.setText(DetailReviewClient.allowed(this)?DetailConsent.SCOPE:"AI 학습에 참여하지 않아 내 갤러리에만 저장해요.");
         }
         frame.display(comparing?base:preview,center,r,placing&&ready&&!comparing);

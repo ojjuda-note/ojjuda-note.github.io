@@ -327,7 +327,7 @@ public final class FocusGalleryActivity extends Activity {
         if(importer.busy){toast("이미 참고 사진을 등록 중이에요");return;}
         ArrayList<ImportQueue.Item> photos=new ArrayList<>();
         for(String uri:selected)photos.add(new ImportQueue.Item(Uri.parse(uri),false));
-        ReferenceConsent.beforeImport(this,()->{
+        PhotoLearning.beforeImport(this,()->{
             if(importer.busy){toast("이미 참고 사진을 등록 중이에요");return;}
             importer.start(getApplicationContext(),CommunityLearning.preferences(this),photos);
             toast("참고 사진 "+photos.size()+"장 등록을 시작했어요");

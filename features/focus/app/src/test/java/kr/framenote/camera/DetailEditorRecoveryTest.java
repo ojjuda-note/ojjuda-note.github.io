@@ -18,7 +18,6 @@ import android.os.ParcelFileDescriptor;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.RadioButton;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import java.io.File;
@@ -92,9 +91,6 @@ public class DetailEditorRecoveryTest {
         worker.submit(()->{}).get(30,TimeUnit.SECONDS);
         shadowOf(Looper.getMainLooper()).idle();
     }
-    private static boolean checked(AlertDialog dialog,String value){
-        return ((RadioButton)text(dialog.getWindow().getDecorView(),value)).isChecked();
-    }
     private ActivityController<DetailEditActivity> openAndEdit()throws Exception{
         ActivityController<DetailEditActivity> owner=Robolectric.buildActivity(DetailEditActivity.class).setup();
         DetailEditActivity host=owner.get();
@@ -121,19 +117,18 @@ public class DetailEditorRecoveryTest {
         return Robolectric.buildActivity(DetailEditActivity.class).create(state).start().restoreInstanceState(state).resume().visible();
     }
 
-    @Test public void selectedNoSurvivesRecreationBeforeFirstSaveIsConfirmed()throws Exception{
+    @Test public void sharedPhotoChoiceSurvivesRecreationBeforeFirstSaveIsConfirmed()throws Exception{
         ActivityController<DetailEditActivity> first=openAndEdit();
         text(first.get().getWindow().getDecorView(),"복사본 저장").performClick();
         AlertDialog before=ShadowAlertDialog.getLatestAlertDialog();
-        text(before.getWindow().getDecorView(),"아니요").performClick();
-        assertTrue(checked(before,"아니요"));
+        assertTrue(before.isShowing());
         try(ActivityController<DetailEditActivity> next=restore(retire(first))){
             idle(next.get());
             AlertDialog dialog=ShadowAlertDialog.getLatestAlertDialog();
             assertNotSame("The new editor must restore its pending confirmation",before,dialog);
-            assertTrue(dialog.isShowing());assertTrue(checked(dialog,"아니요"));
+            assertTrue(dialog.isShowing());
             assertFalse(DetailReviewClient.hasChoice(app));assertTrue(gallery.rows.isEmpty());
-            dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+            dialog.getButton(DialogInterface.BUTTON_NEGATIVE).performClick();
             shadowOf(Looper.getMainLooper()).idle();idle(next.get());
             assertTrue(DetailReviewClient.hasChoice(app));assertFalse(DetailReviewClient.allowed(app));
             assertEquals(1,gallery.rows.size());

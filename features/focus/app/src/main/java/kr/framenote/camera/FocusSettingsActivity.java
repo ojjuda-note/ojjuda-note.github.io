@@ -258,31 +258,28 @@ public class FocusSettingsActivity extends Activity {
             importProgress.setPadding(dp(16),dp(13),dp(16),0);
             referenceCard.addView(importProgress,-1,-2);
             link(referenceCard,"등록 중지",importer::cancel);
-            communityControls();
+            photoLearningControl();
             return;
         }
         int count;
         try{count=ReferenceAlbum.get(this).count();}
         catch(android.database.sqlite.SQLiteException e){info("참고 사진","저장 목록을 열 수 없어요. 잠시 후 다시 시도해 주세요.");return;}
         ReferenceLook legacy=ReferenceLook.parse(prefs.getString(ReferenceLook.KEY,null));
-        String detail=count>0?"저장한 사진 "+count+"장"+(count>1?" · 비슷한 사진의 공통 색감을 반영해요":""):
-                legacy!=null?"이전 참고 설정을 사용 중이에요.":
-                "사진을 추가하면 내 사진을 먼저 참고해요.";
-        int defaults=DefaultLooks.load(getAssets()).size();
-        if(defaults>0)detail+="\n기본 구도 "+defaults+"개 · 비슷한 장면에서 색감과 위치를 맞춰요.";
-        if(!importer.status.isEmpty())detail+="\n"+importer.status;
-        TextView status=Skin.text(this,detail,14,Skin.SECONDARY,false);status.setPadding(dp(16),dp(13),dp(16),0);
-        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);referenceCard.addView(status,-1,-2);
+        if(!importer.status.isEmpty()){
+            TextView status=Skin.text(this,importer.status,14,Skin.SECONDARY,false);
+            status.setPadding(dp(16),dp(10),dp(16),0);
+            status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            referenceCard.addView(status,-1,-2);
+        }
         if(importer.waitingForFolder){
             link(referenceCard,"등록 다시 시도",()->importer.resume(getApplicationContext(),prefs));
             link(referenceCard,"등록 중지",()->importer.discardWaiting(getApplicationContext(),prefs));
-        }else link(referenceCard,"참고 사진 추가",() -> Skin.bottomDialog(this,new FocusMenu(this,"참고 사진 추가")
-                .setItems(new String[]{"사진 여러 장 선택","폴더째 등록"},(dialog,index) -> {
-                    if (index == 0) chooseReference(); else chooseFolder();
-                }).setNegativeButton("닫기",null).create()));
-        if(count>0||legacy!=null||defaults>0)
-            toggle(referenceCard,"촬영 화면에 참고 구도 겹쳐보기",ReferenceAlbum.OVERLAY);
-        if(count>0||defaults>0)toggle(referenceCard,"비슷한 장면에 자동 적용",ReferenceAlbum.AUTO);
+        }else{
+            LinearLayout add=new LinearLayout(this);
+            referenceCard.addView(add,-1,-2);
+            add.addView(linkButton("참고 사진 추가",this::chooseReference),new LinearLayout.LayoutParams(0,-2,1));
+            add.addView(linkButton("폴더 추가",this::chooseFolder),-2,-2);
+        }
         if(count>0){
             if(prefs.contains(ReferenceAlbum.PIN))
                 link(referenceCard,"지정한 구도 해제",()->{prefs.edit().remove(ReferenceAlbum.PIN).apply();referenceState(false);});
@@ -295,29 +292,34 @@ public class FocusSettingsActivity extends Activity {
         }else if(legacy!=null)link(referenceCard,"참고 사진 해제",()->{
             prefs.edit().remove(ReferenceLook.KEY).apply();referenceState(false);
         });
-        communityControls();
+        captureReferenceControl();
+        photoLearningControl();
         if(failed)Toast.makeText(this,importer.status,Toast.LENGTH_LONG).show();
     }
-    private static final String COMMUNITY_NOTICE="참여 후 새로 등록한 참고 사진의 밝기·색감과 화면 속 위치·크기를 몇 단계로 나눠요. 비슷한 사진끼리 평균을 낸 숫자와 이 설치에서 만든 임의 번호만 서버로 보내요. 사진 원본·축소본, 얼굴 특징, 위치 정보는 휴대폰에 남아요.\n\n같은 조건에 3개 이상의 설치가 참여하면 공동 추천에 반영해요. 등록한 사진을 지우면 통계를 다시 계산해요. 참여를 중단하면 다음 연결 때 서버의 내 기여분도 삭제해요.";
-    private void communityControls(){
-        referenceCard.addView(DetailConsent.options(this,true,yes->DetailConsent.saveChoice(this,yes)),-1,-2);
-        referenceCard.addView(ReferenceConsent.options(this,true,yes->ReferenceConsent.saveChoice(this,yes)),-1,-2);
-        toggle(referenceCard,"공동 추천 자동 사용",CommunityLearning.USE,true);
-        boolean enrolled;
-        try{enrolled=CommunityLearning.participating(ReferenceAlbum.get(this).getReadableDatabase());}
-        catch(android.database.sqlite.SQLiteException unavailable){return;}
-        if(enrolled)link(referenceCard,"공동 학습 참여 중단",()->setCommunityParticipation(false));
-        else link(referenceCard,"공동 학습에 참여하기",()->Skin.bottomDialog(this,
-                new FocusMenu(this,"공동 학습에 참여할까요?").setMessage(COMMUNITY_NOTICE)
-                        .setNegativeButton("취소",null).setPositiveButton("동의하고 참여",(d,w)->setCommunityParticipation(true)).create()));
+    private void captureReferenceControl(){
+        boolean auto=prefs.getBoolean(ReferenceAlbum.AUTO,true);
+        boolean overlay=prefs.getBoolean(ReferenceAlbum.OVERLAY,true);
+        boolean shared=prefs.getBoolean(CommunityLearning.USE,true);
+        String state=auto&&overlay&&shared?"켜짐":!auto&&!overlay&&!shared?"꺼짐":"일부 적용";
+        link(referenceCard,"구도·색감 자동 적용 · "+state,()->Skin.bottomDialog(this,
+                new FocusMenu(this,"구도·색감 자동 적용")
+                        .setMessage("비슷한 장면에서 참고 구도를 보여 주고, 내 사진과 공동 추천의 색감을 촬영에 적용해요.")
+                        .setPositiveButton("켜기",(d,w)->setCaptureReference(true))
+                        .setNegativeButton("끄기",(d,w)->setCaptureReference(false)).create()));
     }
-    private void setCommunityParticipation(boolean enabled){
+    private void setCaptureReference(boolean enabled){
+        prefs.edit().putBoolean(ReferenceAlbum.AUTO,enabled).putBoolean(ReferenceAlbum.OVERLAY,enabled)
+                .putBoolean(CommunityLearning.USE,enabled).apply();
+        CommunityLearning.schedule(this,prefs);
+        referenceState(false);
+    }
+    private void photoLearningControl(){
+        String state=PhotoLearning.status(this);
         try{
-            CommunityLearning.setParticipation(ReferenceAlbum.get(this).getWritableDatabase(),enabled);
-            CommunityLearning.schedule(this,prefs);
-            if(!enabled)Toast.makeText(this,"참여를 중단했어요. 다음 연결 때 서버의 내 기여분도 삭제해요.",Toast.LENGTH_LONG).show();
-            importProgress=null;referenceState(false);
-        }catch(android.database.sqlite.SQLiteException e){info("공동 학습","설정을 저장하지 못했어요. 다시 시도해 주세요.");}
+            if(CommunityLearning.participating(ReferenceAlbum.get(this).getReadableDatabase()))
+                state+=" · 통계 공유 중";
+        }catch(android.database.sqlite.SQLiteException ignored){}
+        link(referenceCard,"사진 AI 학습 · "+state,()->PhotoLearning.prompt(this,()->referenceState(false),()->{}));
     }
     private void openAlbum(List<ReferenceAlbum.SavedPhoto> saved){
         GridView grid=new GridView(this);grid.setNumColumns(3);grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
@@ -392,7 +394,7 @@ public class FocusSettingsActivity extends Activity {
         super.onActivityResult(request,result,data);
         if((request!=PICK_REFERENCE&&request!=PICK_FOLDER)||result!=RESULT_OK)return;
         List<ImportQueue.Item> items=ReferenceImport.selection(data,request==PICK_FOLDER);
-        if(!items.isEmpty())ReferenceConsent.beforeImport(this,()->importer.start(getApplicationContext(),prefs,items));
+        if(!items.isEmpty())PhotoLearning.beforeImport(this,()->importer.start(getApplicationContext(),prefs,items));
     }
     @Override protected void onDestroy(){
         if(importer!=null&&importer.listener==importListener){
@@ -492,7 +494,7 @@ public class FocusSettingsActivity extends Activity {
     }
     private void privacy() {
         AlertDialog.Builder b = new FocusMenu(this,"개인정보 보호")
-                .setMessage("카메라 화면과 얼굴·자세 분석은 휴대폰 안에서 처리해요. 촬영한 원본은 갤러리에 먼저 저장하고 자동 보정한 결과를 보여줘요. 추가 편집을 켜면 편집용 촬영본은 앱 안에 보관하고, 고른 편집본을 갤러리에 따로 저장해요. 촬영 목록에서 보관한 촬영본을 삭제할 수 있어요. 동영상은 갤러리에 저장해요. 동영상 소리를 녹음할 때만 마이크를 사용하며, 오쭈다 서버로 자동 전송하지 않아요.\n\n선택한 참고 사진의 축소본과 장면·색감·구도 정보는 휴대폰의 앱 전용 공간에 저장해요. 원본의 위치 정보는 복사하지 않아요. 설정에서 저장한 사진을 삭제하면 축소본과 분석 정보가 함께 지워져요.\n\n참고 사진 검토에서 ‘예’를 선택하면 이후 새로 추가하는 참고 사진의 축소본(최대 960px)과 장면 종류·밝기·색감·인물 위치·크기 정보를 검토 담당자에게 보내요. 위치·촬영 기기 같은 원본 메타데이터는 지운 뒤 보내요. 사진을 삭제하거나 ‘아니요’를 선택하면 서버에 남은 내 사진도 함께 철회해요. 승인한 구도·색감 정보만 공동 참고 사진 학습 자료로 보관해요.\n\n공동 추천을 사용하면 공개된 색감·구도 통계를 내려받아요. 공동 학습은 별도 동의를 받아요. "+COMMUNITY_NOTICE+"\n\n상세보정은 사진을 새 복사본으로 저장해요. ‘참고 사진’에서 AI 학습에 동의하면 이후 수동으로 상세보정해 저장한 사진의 보정 전·후 축소본과 조절값을 검토 담당자가 비교해요. 동의 여부는 언제든지 바꿀 수 있어요. 승인된 조절값은 ‘공동 추천 자동 사용’을 켠 기기의 AI 보정에 반영돼요.\n\n보정 전후 비교를 위해 최근 보정 사진의 촬영 원본과 보정값을 앱 전용 캐시에 보관해요. 최대 24장·96MiB까지 보관하며, 저장 공간이 부족하면 더 일찍 정리될 수 있어요. 휴대폰 설정에서 오쭈다포커스의 저장공간 → 캐시 삭제를 누르면 지울 수 있어요.\n\n최근 사진 정보와 촬영 설정은 앱 안에 저장해요. 사진과 동영상은 갤러리에서 삭제하고, 카메라와 마이크 권한은 휴대폰 설정에서 관리할 수 있어요.\n\n외부 브라우저로 방문한 웹사이트에는 해당 사이트의 개인정보처리방침이 적용돼요.")
+                .setMessage("카메라 화면과 얼굴·자세 분석은 휴대폰 안에서 처리해요. 촬영한 원본은 갤러리에 먼저 저장하고 자동 보정한 결과를 보여줘요. 추가 편집을 켜면 편집용 촬영본은 앱 안에 보관하고, 고른 편집본을 갤러리에 따로 저장해요. 촬영 목록에서 보관한 촬영본을 삭제할 수 있어요. 동영상은 갤러리에 저장해요. 동영상 소리를 녹음할 때만 마이크를 사용하며, 오쭈다 서버로 자동 전송하지 않아요.\n\n선택한 참고 사진의 축소본과 장면·색감·구도 정보는 휴대폰의 앱 전용 공간에 저장해요. 원본의 위치 정보는 복사하지 않아요. 설정에서 저장한 사진을 삭제하면 축소본과 분석 정보가 함께 지워져요.\n\n‘참고 사진 → 사진 AI 학습’에서 ‘관리자에게 보내기’를 선택하면 새로 등록하는 참고 사진과 수동 보정해 저장한 전후 사진의 축소본을 관리자에게 보내요. 촬영 위치는 지우고 참고 사진의 구도·색감 또는 직접 바꾼 조절값을 함께 보내요. 관리자가 고른 예시만 공동 구도·색감 또는 자동보정 수치에 반영해요. 선택을 바꾸기 전에는 기존에 고른 범위를 그대로 사용해요. ‘내 기기에만 저장’으로 바꾸면 기기에 남은 접수 기록으로 철회를 요청해요. 공동 추천 사용은 ‘구도·색감 자동 적용’에서 바꿀 수 있어요.\n\n보정 전후 비교를 위해 최근 보정 사진의 촬영 원본과 보정값을 앱 전용 캐시에 보관해요. 최대 24장·96MiB까지 보관하며, 저장 공간이 부족하면 더 일찍 정리될 수 있어요. 휴대폰 설정에서 오쭈다포커스의 저장공간 → 캐시 삭제를 누르면 지울 수 있어요.\n\n최근 사진 정보와 촬영 설정은 앱 안에 저장해요. 사진과 동영상은 갤러리에서 삭제하고, 카메라와 마이크 권한은 휴대폰 설정에서 관리할 수 있어요.\n\n외부 브라우저로 방문한 웹사이트에는 해당 사이트의 개인정보처리방침이 적용돼요.")
                 .setNeutralButton("촬영 권한",(dialog,which) -> launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.fromParts("package",getPackageName(),null))))
                 .setNegativeButton("방침 전문",(dialog,which) -> web("/features/focus/privacy.html")).setPositiveButton("닫기",null);
         Skin.bottomDialog(this,b.create());

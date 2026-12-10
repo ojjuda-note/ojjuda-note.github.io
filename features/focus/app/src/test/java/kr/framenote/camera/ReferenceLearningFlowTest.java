@@ -80,17 +80,17 @@ public class ReferenceLearningFlowTest {
         try (ActivityController<Activity> host =
                      Robolectric.buildActivity(Activity.class).setup()) {
             AtomicInteger imports = new AtomicInteger();
-            ReferenceConsent.beforeImport(host.get(),imports::incrementAndGet);
+            PhotoLearning.beforeImport(host.get(),imports::incrementAndGet);
             ShadowAlertDialog.getLatestAlertDialog().cancel();
             assertEquals(0,imports.get());
             assertFalse(ReferenceReviewClient.hasChoice(app));
-            ReferenceConsent.beforeImport(host.get(),imports::incrementAndGet);
+            PhotoLearning.beforeImport(host.get(),imports::incrementAndGet);
             AlertDialog prompt=ShadowAlertDialog.getLatestAlertDialog();
             prompt.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
             shadowOf(Looper.getMainLooper()).idle();
             assertFalse(ReferenceReviewClient.participating(app));
             assertTrue(ReferenceReviewClient.hasChoice(app));
-            ReferenceConsent.beforeImport(host.get(),imports::incrementAndGet);
+            PhotoLearning.beforeImport(host.get(),imports::incrementAndGet);
             assertEquals(2,imports.get());
             assertSame(prompt,ShadowAlertDialog.getLatestAlertDialog());
         }
@@ -100,8 +100,10 @@ public class ReferenceLearningFlowTest {
         try (ActivityController<Activity> host =
                      Robolectric.buildActivity(Activity.class).setup()) {
             AtomicInteger imports=new AtomicInteger();
-            ReferenceConsent.beforeImport(host.get(),()->{
+            PhotoLearning.beforeImport(host.get(),()->{
                 assertTrue(ReferenceReviewClient.participating(app));
+                assertTrue(DetailReviewClient.hasChoice(app));
+                assertTrue(DetailReviewClient.allowed(app));
                 imports.incrementAndGet();
             });
             AlertDialog prompt=ShadowAlertDialog.getLatestAlertDialog();
