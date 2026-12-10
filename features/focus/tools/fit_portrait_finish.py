@@ -101,7 +101,7 @@ def target(values):
     return np.array([np.median(values[:, 0]), np.median(values[:, 1]), np.quantile(values[:, 2], .75)])
 
 
-def study_images(archive):
+def study_photos(archive):
     catalog = Path(__file__).resolve().parents[1] / "training" / "portrait-reference-study-20261210.jsonl"
     with zipfile.ZipFile(archive) as bundle:
         metadata = [json.loads(line) for line in bundle.read("metadata.jsonl").splitlines()]
@@ -117,7 +117,7 @@ def study_images(archive):
             if hashlib.sha256(data).hexdigest() != row["image_sha256"]:
                 raise ValueError(f"Damaged study image: {row['id']}")
             with Image.open(io.BytesIO(data)) as photo:
-                yield photo.convert("RGB")
+                yield row["id"], photo.convert("RGB")
 
 
 def fit(couples, portraits, apk, reference_photos, study_archive=None):
@@ -163,7 +163,7 @@ def fit(couples, portraits, apk, reference_photos, study_archive=None):
     documented_count = len(reference)
     if study_archive is not None:
         study = []
-        for photo in study_images(study_archive):
+        for _, photo in study_photos(study_archive):
             stats, count = photo_measurements(photo, detector, model)
             if count:
                 study.append(stats)
