@@ -9,6 +9,12 @@ html body .shell > .col > .main { width: min(100%, calc(2 * var(--park-card-max-
 @media(max-width:600px){html.park-embedded .main{padding:20px 18px 90px}.feed-sort-tabs.tabs{justify-content:flex-start;gap:3px;flex-wrap:wrap}.feed-sort-tabs.tabs button{padding:7px 10px}.note-collection-tabs{gap:4px!important}.note-collection-tabs button{font-size:12px!important;padding:8px 12px!important}.photo-card{border-radius:15px}}
 
 .park-feed-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.park-distance-status{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px;color:var(--ink-2);font-size:13px;line-height:1.5}
+.park-distance-status[hidden]{display:none}
+.park-distance-status>span{min-width:0;overflow-wrap:anywhere}
+.park-distance-status .button{flex:0 0 auto;min-height:40px;padding:8px 12px;border:1px solid var(--line);background:var(--surface);color:var(--accent-ink);font-size:13px;font-weight:600;white-space:nowrap}
+.park-distance-status .button:disabled{opacity:.65;cursor:wait}
+.park-distance-grant{flex:0 0 auto;min-height:40px;padding:8px 12px;border:1px solid #a4b5a9;border-radius:9px;background:#f4f7f3;color:#193d29;font:600 13px/1.5 sans-serif}
 .park-feed-loading-status{grid-column:1/-1;margin:0;color:var(--accent-ink,#aa4771);font-size:14px;font-weight:700}
 .park-skeleton-card{position:relative;min-width:0;overflow:hidden;border-radius:16px}
 .park-skeleton-photo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;aspect-ratio:var(--park-card-ratio);background:linear-gradient(140deg,var(--accent-soft,#ffe5ee),#ffdbea 60%,#f6d5e6)}
