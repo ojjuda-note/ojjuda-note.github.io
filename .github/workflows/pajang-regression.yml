@@ -21,6 +21,7 @@ on:
       - 'tests/portal-auth-entry.test.cjs'
       - 'tests/package*.json'
       - 'scripts/check-pajang-workflows.mjs'
+      - 'scripts/build-pajang-question-retirements.mjs'
       - '.github/workflows/pajang-*.yml'
   push:
     branches: [main]
@@ -43,6 +44,7 @@ on:
       - 'tests/portal-auth-entry.test.cjs'
       - 'tests/package*.json'
       - 'scripts/check-pajang-workflows.mjs'
+      - 'scripts/build-pajang-question-retirements.mjs'
       - '.github/workflows/pajang-*.yml'
   workflow_dispatch:
 
@@ -77,6 +79,10 @@ jobs:
         run: |
           npm --prefix tests ci --ignore-scripts --no-audit --no-fund
           npm --prefix features/pajang ci --ignore-scripts --no-audit --no-fund
+      - name: Check question retirement and published history
+        run: |
+          node scripts/build-pajang-question-retirements.mjs --check
+          node --test tests/pajang-question-quality-retirements-db.test.cjs
       - name: Check entry, navigation, drafts and asynchronous recovery
         run: |
           node --test --test-concurrency=2 \
