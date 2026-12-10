@@ -28,7 +28,8 @@
       "label": "오쭈다 파장",
       "publishEntry": true,
       "redirectFiles": [
-        "station.html"
+        "station.html",
+        "feed.html"
       ]
     },
     {
