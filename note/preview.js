@@ -18,13 +18,17 @@ const cache = new Map(), stack = [];
 let feedReturnPoint = null;
 let session = null, authKnown = false, ready = false, busy = false, authEventVersion = 0;
 let focusBefore = null, kind = 'memo', parentId = null, backgroundKey = null;
-let feedCursor = null, replyCursor = null, feedRun = 0, detailRun = 0;
+let feedCursor = null, replyCursor = null, feedRun = 0, feedDistanceRun = 0, detailRun = 0;
 let stageAuth = null;
 let worldCoins = null, balanceRun = 0;
 let accountNickname = null, accountProfileRun = 0;
 let editingId = null, composerUserId = null, moderator = false, moderatorRun = 0;
 let feedMode = 'all', feedSort = 'latest', feedTerm = '';
 let nearbyPosition = null, nearbyOffset = 0, writingPosition = null, eventPosition = null;
+let distanceRefreshController = null, distanceStatusError = '';
+let distancePermission = null, distancePermissionPending = false;
+let distanceGrant = null, distanceGrantTimer = null, distanceGrantUnavailable = false;
+let distanceGrantIntent = null;
 let cardLocationNeedsTap = false;
 let nearbyRecheckVersion = 0;   // a feed load that already tried a fresh fix for the 근처 tab
 let stopLocationPreference = () => {}, writingLocationController = null;
@@ -49,12 +53,16 @@ function watchLocationPreference(userId) {
     if (epoch !== identityEpoch || session?.user?.id !== userId) return;
     const wasEnabled = previous; previous = choice.enabled;
     if (!choice.enabled) {
+      distanceRefreshController?.abort();
+      removeParkDistanceGrant();
       cancelWritingLocation();
       nearbyPosition = null; writingPosition = null;
+      clearCardDistances(); updateParkDistanceStatus();
       setCardLocationSwitch(false, '공원 위치를 껐어요.');
       updateComposer();
       if (ready) { if(!detail.hidden)void renderDetail();else void loadFeed(false,true); }
     } else if (wasEnabled === false) {
+      if (distanceRefreshController) return;
       if (!backdrop.hidden && !editingId && kind !== 'event') { if(!writingLocationController)void autoWritingLocation(composerRun); }
       else void automaticParkFix({force:true}).then(position => {
         if (position && epoch === identityEpoch && locationIsEnabled()) { nearbyPosition = position; quietLocatedReload(); }
@@ -1366,7 +1374,7 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
   meta.append(avatar, person);
   if (!compact) {
     if (typeof card.distance_band === 'string' && card.distance_band.trim()) {
-      meta.append(node('span', 'meta-tail', card.distance_band));
+      meta.append(cardDistanceLabel(card.distance_band));
     } else if (card.kind === 'event' || card.kind === 'comment') {
       const eventStatus = card.is_mine && card.kind === 'event'
         ? Date.parse(card.event_ends_at) <= Date.now() ? '종료' : Date.parse(card.event_starts_at) > Date.now() ? '시작 전' : '진행 중'
@@ -1539,9 +1547,11 @@ async function loadFeed(more = false, quiet = false) {
   // day) instead of asking again after the app was closed or two minutes passed.
   // Every tab restores it: 최신·인기 also start from a known area, so entry never
   // raises the browser's permission popup for a member who already answered it.
-  if (!nearbyPosition && feedMode === 'all' && parkMember() && locationIsEnabled())
+  if (!nearbyPosition && feedMode !== 'events' && parkMember() && locationIsEnabled())
     nearbyPosition = restoredNearbyPosition();
+  updateParkDistanceStatus();
   const version = ++feedRun;
+  const distanceVersion = more ? feedDistanceRun : ++feedDistanceRun;
   feedLoading = true;
   if (!more) {
     // 첫 페이지는 휴대폰 시계를 기준 시각으로 보내지 않아요. 휴대폰 시계가 서버보다 늦으면 방금 올린 카드가 빠지기 때문이에요.
@@ -1581,9 +1591,8 @@ async function loadFeed(more = false, quiet = false) {
     button.addEventListener('click', () => refreshNearbyPosition(button, version));
     list.replaceChildren(note, button); return true;
   }
-  // A saved fix from up to a day ago answers 근처, but only a fix under two minutes
-  // may add distance bands and nearby event ads to 최신·인기. Keeping the older
-  // area out of those requests also keeps the latest feed on its fast path.
+  // Preserve the existing position age for each feed, including event access.
+  // A memo-only request below adds distances without broadening event access.
   const feedPosition = feedSort === 'nearby' ? nearbyPosition
     : (positionIsFresh(nearbyPosition) ? nearbyPosition : null);
   // Public cards load before location warm-up, which starts after first paint.
@@ -1670,6 +1679,11 @@ async function loadFeed(more = false, quiet = false) {
     const next = node('button', 'button', '더 보기'); next.type = 'button'; next.dataset.moreFeed = ''; list.append(next);
   }
   updateComposer();
+  updateParkDistanceStatus();
+  if (feedMode !== 'events' && (feedMode !== 'all' || feedTerm || !feedPosition)) {
+    void fillVisibleCardDistances(data || [], nearbyPosition,
+      () => distanceVersion === feedDistanceRun);
+  }
   consumeInitialCard();
   if (!stack.length) resumeGuestWriting(null);
   // An older saved area can open 근처, but 최신·인기 and details need a new fix.
@@ -1689,6 +1703,7 @@ async function loadFeed(more = false, quiet = false) {
         // keep the fresh fix for details and the next 최신·인기 request.
         const sameArea = feedSort === 'nearby' && nearbyPosition && positionMeters(nearbyPosition, grantedPosition) < 2000;
         nearbyPosition = grantedPosition;
+        updateParkDistanceStatus();
         if (!sameArea) quietLocatedReload();
       }).catch(() => {}).finally(release);
     };
@@ -1716,7 +1731,7 @@ async function refreshNearbyPosition(button, version) {
   try {
     const position = await currentPosition(true, true);
     if (version !== feedRun || epoch !== identityEpoch || feedMode !== 'all' || feedSort !== 'nearby') return;
-    nearbyPosition = position;
+    nearbyPosition = position; distanceStatusError = '';
     await loadFeed();
   } catch (error) {
     if (version === feedRun && epoch === identityEpoch) message(locationErrorText(error));
@@ -1754,7 +1769,7 @@ async function enableParkLocationFromSettings() {
   resetAutomaticFix();
   const position = await currentPosition(false, true);
   if (session?.user?.id !== userId) throw Error('회원 정보를 다시 확인해 주세요.');
-  nearbyPosition = position;
+  nearbyPosition = position; distanceStatusError = ''; updateParkDistanceStatus();
   if (ready && parkViewVisible()) {
     if (!detail.hidden) void renderDetail();
     else quietLocatedReload();
@@ -1786,8 +1801,8 @@ async function currentPosition(fresh = false, enable = false, signal, automatic 
 function positionIsFresh(position) {
   return Number.isFinite(position?.capturedAt) && Date.now() - position.capturedAt < 120000;
 }
-// 근처 only needs the member's area, so a fix confirmed earlier today (or last
-// night) still opens the feed; card-level range checks keep the two-minute rule.
+// A recent Park fix can show approximate memo distances with an explicit basis.
+// Event access and publishing continue to use their existing position rules.
 const NEARBY_FIX_MAX_AGE = 24 * 60 * 60 * 1000;
 function positionIsRecent(position) {
   return Number.isFinite(position?.capturedAt) && position.capturedAt <= Date.now() + 60000
@@ -1796,6 +1811,188 @@ function positionIsRecent(position) {
 function restoredNearbyPosition() {
   const saved = window.OjjudaLocation?.lastParkFix?.(session?.user?.id);
   return saved && positionIsRecent(saved) ? saved : null;
+}
+function cardDistanceLabel(band) {
+  const label = node('span', 'meta-tail', band);
+  label.dataset.parkDistance = '';
+  label.title = `${positionIsFresh(nearbyPosition) ? '현재' : '최근'} 위치 기준 대략적인 거리`;
+  return label;
+}
+function clearCardDistances() {
+  for (const card of cache.values()) delete card.distance_band;
+  document.querySelectorAll('[data-park-distance]').forEach(label => label.remove());
+}
+function updateParkDistanceStatus() {
+  let status = $('#park-distance-status');
+  if (!status) {
+    status = node('div', 'park-distance-status'); status.id = 'park-distance-status';
+    const text = node('span'); text.setAttribute('role', 'status');
+    const refresh = node('button', 'button'); refresh.id = 'park-distance-refresh'; refresh.type = 'button';
+    refresh.addEventListener('click', refreshParkDistance);
+    status.append(text, refresh);
+  }
+  const anchor = detail.hidden ? list : slot;
+  if (status.nextElementSibling !== anchor) anchor.before(status);
+  status.hidden = !parkMember() || (detail.hidden && feedMode === 'events');
+  if (status.hidden) { removeParkDistanceGrant(); return; }
+  const position = locationIsEnabled() && positionIsRecent(nearbyPosition) ? nearbyPosition : null;
+  if (!position) clearCardDistances();
+  const busy = Boolean(distanceRefreshController);
+  status.firstElementChild.textContent = busy ? '현재 위치 확인 중…' : distanceStatusError
+    || (position ? `${positionIsFresh(position) ? '현재' : '최근'} 위치 기준`
+      : locationIsEnabled() ? '위치 확인이 필요해요.' : '공원 위치가 꺼져 있어요.');
+  const refresh = $('#park-distance-refresh');
+  refresh.disabled = busy;
+  refresh.textContent = busy ? '확인 중…' : position ? '내 위치 새로고침'
+    : locationIsEnabled() ? '내 위치 확인' : '위치 켜기';
+  updateParkDistanceGrant(refresh, busy);
+}
+function removeParkDistanceGrant() {
+  clearTimeout(distanceGrantTimer);
+  distanceGrant?.remove(); distanceGrant = null; distanceGrantIntent = null;
+  $('#park-distance-refresh')?.style.removeProperty('display');
+}
+function updateParkDistanceGrant(button, busy) {
+  // A directly tapped browser control can ask again after a site-level denial.
+  // It shares no positions or switch state with the other Ojjuda apps.
+  if (busy || distanceGrantUnavailable || !('HTMLGeolocationElement' in window)
+      || !['prompt', 'denied'].includes(distancePermission?.state)) {
+    removeParkDistanceGrant(); return;
+  }
+  if (distanceGrant) return;
+  const geo = document.createElement('geolocation'); distanceGrant = geo;
+  const epoch = identityEpoch;
+  geo.className = 'park-distance-grant'; geo.setAttribute('accuracymode', 'precise');
+  geo.addEventListener('click', event => {
+    if (event.isTrusted && geo === distanceGrant && epoch === identityEpoch && parkViewVisible())
+      distanceGrantIntent = { element: geo, epoch, choice: parkLocationChoice().version };
+  });
+  const validate = () => {
+    clearTimeout(distanceGrantTimer);
+    if (geo.isValid === false) distanceGrantTimer = setTimeout(() => {
+      if (geo !== distanceGrant || !geo.isConnected || geo.isValid || document.hidden) return;
+      const box = geo.getBoundingClientRect();
+      if (!box.height || box.top < 0 || box.bottom > innerHeight) return;
+      distanceGrantUnavailable = true; removeParkDistanceGrant();
+    }, 1100);
+  };
+  geo.addEventListener('validationstatuschange', validate);
+  geo.addEventListener('location', () => {
+    if (geo !== distanceGrant || epoch !== identityEpoch || !parkMember() || !parkViewVisible()) return;
+    if (geo.error) {
+      if (geo.error.code === 1) {
+        nearbyPosition = null; clearCardDistances(); automaticFixRefused = true;
+        window.OjjudaLocation?.clearParkFix?.(session.user.id);
+        rememberParkAutoFix({ refused: true, triedAt: Date.now() });
+      }
+      distanceStatusError = locationErrorText(geo.error); updateParkDistanceStatus();
+    } else if (geo.position && geo.permissionStatus === 'granted') {
+      void refreshParkDistance();
+    }
+  });
+  button.style.display = 'none'; button.after(geo); validate();
+}
+async function refreshParkDistance() {
+  if (distanceRefreshController || !parkMember()) return;
+  const epoch = identityEpoch, userId = session.user.id;
+  const controller = new AbortController(); distanceRefreshController = controller;
+  distanceStatusError = ''; forgetParkAutoFix(userId); resetAutomaticFix();
+  rememberParkAutoFix({ triedAt: Date.now(), refused: false }, userId);
+  updateParkDistanceStatus();
+  try {
+    const position = await currentPosition(true, true, controller.signal);
+    if (controller.signal.aborted || epoch !== identityEpoch || !locationIsEnabled()) return;
+    nearbyPosition = position;
+    rememberParkAutoFix({ refused: false, triedAt: Date.now() }, userId);
+    clearCardDistances();
+    if (!detail.hidden) await renderDetail();
+    else await loadFeed(false, true);
+  } catch (error) {
+    if (controller.signal.aborted || epoch !== identityEpoch) return;
+    if (error?.code === 1 || error?.code === 'denied' || !locationIsEnabled()) {
+      nearbyPosition = null; clearCardDistances();
+    }
+    if (error?.code === 1 || error?.code === 'denied') {
+      automaticFixRefused = true;
+      rememberParkAutoFix({ refused: true, triedAt: Date.now() }, userId);
+    }
+    distanceStatusError = locationErrorText(error);
+  } finally {
+    if (distanceRefreshController === controller) distanceRefreshController = null;
+    if (epoch === identityEpoch) updateParkDistanceStatus();
+  }
+}
+// Tag/search/collection views read public_cards, which has no viewer distance.
+// The batch endpoint returns only bands for visible memos, never coordinates or
+// event content. Keep card rendering responsive while this small request runs.
+async function fillVisibleCardDistances(cards, position, isCurrent) {
+  const epoch = identityEpoch;
+  const current = () => epoch === identityEpoch && isCurrent() && locationIsEnabled()
+    && position === nearbyPosition && positionIsRecent(position);
+  const ids = [...new Set(cards.filter(card => card?.kind === 'memo' && validCardId(card.id)).map(card => card.id))].slice(0, 60);
+  if (!ids.length || !current() || !parkViewVisible()) return;
+  try {
+    const controller = new AbortController();
+    const distances = await feedWithinDeadline(noteRpc('get_card_distances', {
+      p_ids: ids, p_lat: position.latitude, p_lon: position.longitude
+    }, controller.signal), controller);
+    if (!current() || !Array.isArray(distances)) return;
+    for (const value of distances) {
+      if (!ids.includes(value?.id) || typeof value.distance_band !== 'string' || !value.distance_band.trim()) continue;
+      const card = cache.get(value.id);
+      if (!card || card.kind !== 'memo' || !canDisplayTaggedCard(card)) continue;
+      card.distance_band = value.distance_band;
+      for (const item of document.querySelectorAll(`article[data-card-id="${value.id}"]`)) {
+        if (item.classList.contains('reply-card')) continue;
+        const meta = item.querySelector('.card-meta');
+        if (!meta) continue;
+        meta.querySelector('[data-park-distance]')?.remove();
+        meta.append(cardDistanceLabel(value.distance_band));
+      }
+    }
+  } catch { /* A distance failure must not hide readable cards. */ }
+  if (epoch === identityEpoch && isCurrent()) updateParkDistanceStatus();
+}
+async function watchParkDistancePermission() {
+  if (distancePermission || distancePermissionPending || !parkMember() || !navigator.permissions?.query) return;
+  distancePermissionPending = true;
+  try {
+    distancePermission = await navigator.permissions.query({ name: 'geolocation' });
+    let previous = distancePermission.state;
+    const changed = () => {
+      const was = previous;
+      const revoked = distancePermission.state === 'denied'
+        || (previous === 'granted' && distancePermission.state !== 'granted');
+      previous = distancePermission.state;
+      if (previous === 'granted' && was !== 'granted' && parkMember()) {
+        automaticFixRefused = false; automaticFixTried.delete(identityEpoch);
+        rememberParkAutoFix({ refused: false }); distanceStatusError = '';
+        const tapped = distanceGrantIntent?.element === distanceGrant
+          && distanceGrantIntent?.epoch === identityEpoch
+          && distanceGrantIntent?.choice === parkLocationChoice().version;
+        if (parkViewVisible() && (locationIsEnabled() || tapped)) void refreshParkDistance();
+        return;
+      }
+      if (!revoked || !parkMember()) return;
+      distanceRefreshController?.abort();
+      nearbyPosition = null; writingPosition = null;
+      window.OjjudaLocation?.clearParkFix?.(session.user.id);
+      automaticFixRefused = true;
+      rememberParkAutoFix({ refused: true, triedAt: Date.now() });
+      distanceStatusError = '위치 권한이 필요해요.';
+      clearCardDistances(); updateParkDistanceStatus();
+      // Invalidate any earlier location-aware response before reloading.
+      feedRun++; detailRun++; feedLoading = false;
+      if (parkViewVisible()) {
+        if (!detail.hidden && stack.length) void renderDetail();
+        else void loadFeed(false, true);
+      }
+    };
+    distancePermission.addEventListener?.('change', changed);
+    if (distancePermission.state === 'denied') changed();
+    else updateParkDistanceStatus();
+  } catch { /* Older browsers enforce permission in readPosition instead. */ }
+  finally { distancePermissionPending = false; }
 }
 function positionMeters(a, b) {
   const rad = Math.PI / 180, lat1 = a.latitude * rad, lat2 = b.latitude * rad;
@@ -1909,6 +2106,7 @@ function showFeed(updateUrl = true, returnPoint = null) {
   detailRun++; replyLoading = false; stack.length = 0;
   if (updateUrl) updateCardUrl();
   feed.hidden = false; detail.hidden = true;
+  updateParkDistanceStatus();
   requestTagFit();
   const opener = returnPoint && list.querySelector(returnPoint.selector);
   opener?.focus({ preventScroll: true });
@@ -1958,29 +2156,28 @@ async function loadReplies(id, version, more = false) {
     next.type = 'button'; next.dataset.moreReplies = ''; replies.append(next);
   }
 }
-// A shared link can open before the feed has a position. Keep the card and
-// replies interactive, and only fill the distance if permission already exists.
+// A shared link can open before the feed has a position. Recent memo distances
+// use the same batch path as collections; automatic GPS refresh never prompts.
 async function fillDetailDistance(id, version) {
+  const epoch = identityEpoch;
   const current = () => version === detailRun && stack.at(-1) === id && !detail.hidden
-    && locationIsEnabled() && parkViewVisible();
-  if (!current()) return;
+    && epoch === identityEpoch && locationIsEnabled();
+  if (!current() || !parkViewVisible()) return;
   try {
+    if (positionIsRecent(nearbyPosition) && !positionIsFresh(nearbyPosition)) {
+      await fillVisibleCardDistances([cache.get(id)], nearbyPosition, current);
+      if (!current()) return;
+    }
     if (!positionIsFresh(nearbyPosition)) {
       const permission = await navigator.permissions?.query({ name: 'geolocation' });
-      if (!current() || permission?.state !== 'granted') return;
+      if (!current() || !parkViewVisible() || permission?.state !== 'granted') return;
       const fix = await automaticParkFix({silent:true});
       if (!current()) return;
       if (!positionIsFresh(nearbyPosition) && positionIsFresh(fix)) nearbyPosition = fix;
     }
     const fix = nearbyPosition;
     if (!positionIsFresh(fix)) return;
-    const result = await noteRpc('get_card', {p_id:id, p_lat:fix.latitude, p_lon:fix.longitude});
-    if (!current() || fix !== nearbyPosition || result?.id !== id || result.kind !== 'memo'
-        || !result.distance_band || !canDisplayTaggedCard(result)) return;
-    const card = cache.get(id), meta = slot.querySelector('.card-meta');
-    if (!card || !meta || meta.querySelector('.meta-tail')) return;
-    card.distance_band = result.distance_band;
-    meta.append(node('span', 'meta-tail', result.distance_band));
+    await fillVisibleCardDistances([cache.get(id)], fix, current);
   } catch { /* The public card remains readable without GPS. */ }
 }
 async function renderDetail(opener = document.activeElement) {
@@ -1991,6 +2188,7 @@ async function renderDetail(opener = document.activeElement) {
     feedReturnPoint = { selector: `${control}[data-open="${id}"]`, top: window.scrollY };
   }
   feed.hidden = true; detail.hidden = false;
+  updateParkDistanceStatus();
   banner('');
   $('.replies').hidden = false;
   state(slot, '카드를 불러오는 중이에요.'); state(replies, '답글을 불러오는 중이에요.');
@@ -2049,6 +2247,7 @@ async function renderDetail(opener = document.activeElement) {
   $('#detail [data-compose="reply"]').disabled = eventCard || (!!session?.user && !canWrite('comment'));
   $('#detail [data-compose="reply"]').dataset.replyTo = card.id;
   slot.replaceChildren(cardElement(card, false, true));
+  updateParkDistanceStatus();
   if (eventCard) {
     $('#reply-count').textContent = '0';
     if (card.body == null) {
@@ -2182,7 +2381,7 @@ async function toggleReaction(cardId, reaction) {
     // public_cards only refreshes reaction fields. Keep the viewer's current
     // band from the location-aware feed or detail, never a previous account's.
     const band = cache.get(cardId)?.distance_band;
-    const valid = feedSort === 'nearby' ? positionIsRecent(nearbyPosition) : positionIsFresh(nearbyPosition);
+    const valid = positionIsRecent(nearbyPosition);
     if (data.kind === 'memo' && band && valid && locationIsEnabled()) data.distance_band = band;
     replaceVisibleCard(data);
     if ((reaction === 'like' && feedSort === 'popular') || (reaction === 'bookmark' && feedMode === 'saved')) await loadFeed();
@@ -4581,7 +4780,9 @@ $('#card-photo-remove')?.addEventListener('click', event => {
 });
 function syncParkActivity(){
   schedulePhotoBatch();scheduleCardPhotoRefresh();
+  updateParkDistanceStatus();
   if(!parkViewVisible()){
+    distanceRefreshController?.abort();
     closePhotoLightbox();
     if(passiveFix){
       resumeFixEpoch=passiveFix.epoch;
@@ -4611,6 +4812,8 @@ function receiveAuth(current) {
   session = current; authKnown = true;
   window.OjjudaParkAccount?.syncIdentity();
   if (changed) {
+    removeParkDistanceGrant();
+    distanceRefreshController?.abort(); distanceRefreshController = null; distanceStatusError = '';
     stopLocationPreference();writingLocationController?.abort();window.OjjudaLocation?.forget(previousUserId);
     // A signed-out member's stored Park fix and its automatic-ask memory leave with the session.
     if (previousUserId && !current?.user) { window.OjjudaLocation?.clearParkFix?.(previousUserId); forgetParkAutoFix(previousUserId); }
@@ -4644,6 +4847,7 @@ function receiveAuth(current) {
     if (epoch !== identityEpoch) return;
     if (firstSession || changed) {
       watchLocationPreference(current?.user?.id);
+      void watchParkDistancePermission();
       feedDeferred = validCardId(initialCardId);
       consumeInitialCard();
       if (!feedDeferred) void loadFeed();
