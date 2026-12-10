@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "cycle": 2,
+  "slot": 54,
+  "checkedAtKST": "2026-12-11",
+  "baseMain": "b4f445f347ae66ab1da36417ed2c5a3dab5d34e0",
+  "priorPrHead": "55ed7d6aa0718bb4cdab7f20bf801b0f47987dc2",
+  "pr": 1501,
+  "status": "candidate_verified_pr_rebuild_pending_ci",
+  "lastCompletedSlot": 53,
+  "lastCompletedRegion": "전북 군산시",
+  "lastCompletedPR": 1638,
+  "lastCompletedPagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/47919158771",
+  "priorLiveScreenVerified": true,
+  "candidateCount": 1,
+  "candidateIds": [
+    "local-gwangju-c2s54-427"
+  ],
+  "candidateDataPath": "games/certified-restaurants/official-gwangju-slot28.json",
+  "sourceUrls": [
+    "https://tour.gwangju.go.kr/home/tour/info/food.cs?act=view&infoId=427&pageIndex=28&searchCondition=&searchKeyword="
+  ],
+  "scope": "광주 서구 공식 선정 1곳 확인; 본목록 및 지역 sidecar JSON 배열에서 이름, 도로명, ID 대조. 광주 전수 아님.",
+  "rowsCompared": 3802,
+  "duplicateMatches": 0,
+  "proposedAdditions": 1,
+  "proposedCorrections": 0,
+  "deployedAdditions": 0,
+  "deployedCorrections": 0,
+  "pendingAdditions": 1,
+  "projectedCoverage": {
+    "uniqueRestaurants": 3803,
+    "providerCounts": {
+      "michelin": 237,
+      "blue-ribbon": 531,
+      "local-guide": 3041,
+      "post-office": 240
+    },
+    "coordinatesAvailable": 1137,
+    "coordinatesMissing": 2666,
+    "regionalCounts": {
+      "서울": 368,
+      "부산": 387,
+      "충북": 274,
+      "충남": 140,
+      "울산": 42,
+      "경남": 364,
+      "강원": 138,
+      "전북": 225,
+      "경기": 458,
+      "인천": 344,
+      "제주": 122,
+      "대구": 145,
+      "전남": 252,
+      "세종": 100,
+      "대전": 123,
+      "경북": 233,
+      "광주": 88
+    },
+    "categoryCounts": {
+      "한식": 2362,
+      "중식": 159,
+      "일식": 159,
+      "기타": 570,
+      "양식": 234,
+      "분식": 48,
+      "디저트": 271
+    },
+    "broadcastRestaurants": 37,
+    "broadcastOnlyRestaurants": 31
+  },
+  "coordinatesAdded": 0,
+  "currentOperatingStatusVerified": false,
+  "livePageVerified": false,
+  "deploymentVerified": false,
+  "nextSlot": 54,
+  "nextRegion": "광주 서구 PR #1501 최종 head 자동 Guide publication checks 확인 후 병합 및 실제 화면 확인; 완료 후 경북 2/55",
+  "extraAutomatedChecksRun": false
+}
