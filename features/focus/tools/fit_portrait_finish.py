@@ -16,6 +16,10 @@ contrast measurements are used by NaturalFaceFinish. No face crops, raw skin
 colours, landmark coordinates or identifiers are distributed with the profile.
 """
 import argparse
+import hashlib
+import io
+import json
+from pathlib import Path
 import zipfile
 import numpy as np
 from PIL import Image
@@ -97,7 +101,26 @@ def target(values):
     return np.array([np.median(values[:, 0]), np.median(values[:, 1]), np.quantile(values[:, 2], .75)])
 
 
-def fit(couples, portraits, apk, reference_photos):
+def study_images(archive):
+    catalog = Path(__file__).resolve().parents[1] / "training" / "portrait-reference-study-20261210.jsonl"
+    with zipfile.ZipFile(archive) as bundle:
+        metadata = [json.loads(line) for line in bundle.read("metadata.jsonl").splitlines()]
+        by_id = {row["id"]: row for row in metadata}
+        if len(by_id) != len(metadata):
+            raise ValueError("Duplicate study image ID")
+        for line in catalog.read_text(encoding="utf-8").splitlines():
+            row = json.loads(line)
+            if "skin_texture_at_available_resolution" not in row["reference_regions"]:
+                continue
+            item = by_id[row["id"]]
+            data = bundle.read(item["file_name"])
+            if hashlib.sha256(data).hexdigest() != row["image_sha256"]:
+                raise ValueError(f"Damaged study image: {row['id']}")
+            with Image.open(io.BytesIO(data)) as photo:
+                yield photo.convert("RGB")
+
+
+def fit(couples, portraits, apk, reference_photos, study_archive=None):
     if not reference_photos:
         raise ValueError("Include documented Korean portrait references with --reference-photo")
 
@@ -137,8 +160,20 @@ def fit(couples, portraits, apk, reference_photos):
         reference_faces += count
     # Equal weight for the two source collections, and one vote per photograph
     # within each, so repeated guide panels do not dominate the reference portraits.
+    documented_count = len(reference)
+    if study_archive is not None:
+        study = []
+        for photo in study_images(study_archive):
+            stats, count = photo_measurements(photo, detector, model)
+            if count:
+                study.append(stats)
+        if not study:
+            raise ValueError("No resolved faces in the portrait study")
+        # Count the curated collection once so many similar portraits do not overwhelm the original samples.
+        reference.append(np.median(study, axis=0))
+        print(f"Portrait study: {len(study)} eligible photographs")
     combined = (guide + target(np.array(reference))) / 2
-    print(f"Documented references: {len(reference)} photographs, {reference_faces} measured faces")
+    print(f"Documented references: {documented_count} photographs, {reference_faces} measured faces")
     print(f"Eye contrast {combined[0]:.4f}")
     print(f"Lip contrast {combined[1]:.4f}")
     print(f"Upper quartile cheek imbalance {combined[2]:.4f}")
@@ -150,5 +185,6 @@ if __name__ == "__main__":
     for argument in ["couples", "portraits", "apk"]:
         parser.add_argument(argument)
     parser.add_argument("--reference-photo", nargs="+", required=True, help="Portrait crops with sources identifying the Korean subjects")
+    parser.add_argument("--study-archive", help="Optional Focus-AI-training-references.zip")
     options = parser.parse_args()
-    fit(options.couples, options.portraits, options.apk, options.reference_photo)
+    fit(options.couples, options.portraits, options.apk, options.reference_photo, options.study_archive)
