@@ -1,0 +1,63 @@
+name: Administrator visitor graphs
+
+on:
+  pull_request:
+    paths:
+      - 'admin/visitors*'
+      - 'admin/world-admin-loader.js'
+      - 'scripts/sync-section-versions.mjs'
+      - 'tests/admin-visitors-graphs.test.cjs'
+      - 'tests/site-usage-ui.test.cjs'
+      - 'tests/site-usage-responsive.test.cjs'
+      - 'tests/fortune-visit-graphs.test.cjs'
+      - 'tests/package*.json'
+      - '.github/workflows/admin-visitor-graphs.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'admin/visitors*'
+      - 'admin/world-admin-loader.js'
+      - 'scripts/sync-section-versions.mjs'
+      - 'tests/admin-visitors-graphs.test.cjs'
+      - 'tests/site-usage-ui.test.cjs'
+      - 'tests/site-usage-responsive.test.cjs'
+      - 'tests/fortune-visit-graphs.test.cjs'
+      - 'tests/package*.json'
+      - '.github/workflows/admin-visitor-graphs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-visitor-graphs-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  charts:
+    name: Historical entries, partial errors and mobile graphs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: Install pinned test dependencies
+        run: npm --prefix tests ci --ignore-scripts --no-audit --no-fund
+      - name: Verify historical data and recovery
+        run: |
+          node --check admin/visitors.js
+          node --test tests/admin-visitors-graphs.test.cjs
+          node tests/site-usage-ui.test.cjs
+          node --test tests/fortune-visit-graphs.test.cjs
+          node --test tests/admin-loader-cache-build.test.mjs
+      - name: Install browser
+        working-directory: tests
+        run: npx playwright install --with-deps chromium
+      - name: Verify graph layout at phone and desktop widths
+        run: node tests/site-usage-responsive.test.cjs
