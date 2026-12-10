@@ -19,6 +19,7 @@ jobs:
           sparse-checkout: |
             /shared/pwa/app-identity.js
             /shared/pwa/pwa-install.js
+            /shared/pwa/push-notifications.js
             /shared/app-icons/
             /brand/app-icons/seasonal/
             /ops/build-seasonal-app-icons.mjs
@@ -45,6 +46,7 @@ jobs:
             /tests/app-icon-calendar.test.mjs
             /tests/seasonal-app-icons-build.test.mjs
             /tests/pwa-service-worker.test.cjs
+            /tests/push-notifications.test.cjs
             /tests/inline-scripts.test.cjs
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:

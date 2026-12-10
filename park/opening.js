@@ -64,8 +64,11 @@
     // The first TLS connection and CORS preflight share this request's budget.
     timer=setTimeout(()=>{timedOut=true;cleanup();},18000);
     const page={p_sort:'recent',p_limit:20,p_cursor:{offset:0}};
-    const result=await client.schema('ojjuda_note').rpc(owner?'list_cards':'guest_card_feed',
+    const requestedAt=new Date().toISOString(),name=owner?'list_cards':'guest_card_feed';
+    const read=rpcName=>client.schema('ojjuda_note').rpc(rpcName,
       owner?{...page,p_lat:null,p_lon:null,p_radius_m:30000}:page).abortSignal(controller.signal);
+    let result=await read(name+'_page');
+    if(active&&['PGRST202','42883'].includes(result.error?.code))result=await read(name);
     if(!active||result.error)return;
     // Only public catalog pictures are warmed. Private uploads still use their normal access checks.
     for(const card of (result.data||[]).filter(card=>card.kind==='memo'&&!card.tags?.includes('19금')).slice(0,3)){
@@ -78,7 +81,7 @@
       }
       image.src=`/note/assets/${key}.jpg`;
     }
-    return result;
+    return {...result,requestedAt};
   })().catch(()=>undefined);
   opening.take=function(userId){
     if(claimed||!active)return;

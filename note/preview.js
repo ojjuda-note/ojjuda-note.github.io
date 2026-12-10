@@ -1488,6 +1488,12 @@ function filteredFeed() {
   return request.order('created_at', { ascending: false }).order('id', { ascending: false }).limit(20);
 }
 const FEED_REQUEST_TIMEOUT_MS = 8500;
+function pageSnapshot(rows, fallback) {
+  const value = rows?.find(card => typeof card?.feed_snapshot === 'string')?.feed_snapshot;
+  // Keep the server's full precision; popularity and distance are not date order.
+  return typeof value === 'string' && Number.isFinite(Date.parse(value))
+    && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? value : fallback;
+}
 async function feedWithinDeadline(pending, controller = null, timeoutMs = FEED_REQUEST_TIMEOUT_MS) {
   let timer;
   try {
@@ -1580,7 +1586,7 @@ async function loadFeed(more = false, quiet = false) {
   const feedPosition = feedSort === 'nearby' ? nearbyPosition
     : (positionIsFresh(nearbyPosition) ? nearbyPosition : null);
   // Public cards load before location warm-up, which starts after first paint.
-  let data, error;
+  let data, error, requestedAt = new Date().toISOString();
   if (feedMode === 'events') {
     try { data = await feedWithinDeadline(noteRpc('list_my_events', {})); } catch (cause) { error = cause; }
   } else if (feedMode === 'all' && !feedTerm) {
@@ -1589,6 +1595,7 @@ async function loadFeed(more = false, quiet = false) {
         ? window.OjjudaParkOpening?.take?.(session?.user?.id) : undefined;
       const opening = pendingOpening ? await pendingOpening : undefined;
       if (version !== feedRun) return false;
+      if (opening?.requestedAt) requestedAt = opening.requestedAt;
       data = opening ? opening.data : await getFeedCards({ p_sort: feedSort === 'latest' ? 'recent' : feedSort,
         p_lat: feedPosition?.latitude ?? null, p_lon: feedPosition?.longitude ?? null,
         p_radius_m: 30000, p_limit: 20,
@@ -1624,7 +1631,8 @@ async function loadFeed(more = false, quiet = false) {
     list.replaceChildren();
     let newest = null;
     for (const card of data || []) if (card?.created_at && (!newest || Date.parse(card.created_at) > Date.parse(newest))) newest = card.created_at;
-    feedSnapshot = newest; nearbySnapshot = newest;
+    feedSnapshot = newest;
+    nearbySnapshot = pageSnapshot(data, requestedAt);
   }
   let shown = 0;
   for (const card of data || []) {
@@ -3439,7 +3447,7 @@ async function replacePublishedCardPhoto(cardId, userId, path, expectedPath) {
     await removeCardMediaFiles(result.previous_path, result.previous_video_path || result.previous_path.replace(/\.jpg$/, '.mp4'));
   }
 }
-async function showPublishedFeed(publishKind, values, cardPhotoFailed = false) {
+async function showPublishedFeed(publishKind, values, cardPhotoFailed = false, locationDropped = false) {
   // A new card can be hidden by an older tag search, saved-only view, or popular sort.
   feedSort = 'latest'; feedTerm = ''; tagTabReset?.();
   document.querySelectorAll('.feed-sort-tabs [data-sort]').forEach(button => {
@@ -3449,9 +3457,13 @@ async function showPublishedFeed(publishKind, values, cardPhotoFailed = false) {
   });
   const refreshed = await selectCollection(publishKind === 'event' ? 'events' : 'all', true);
   if (publishKind === 'memo') {
-    if (cardPhotoFailed) message('카드는 올렸지만 첨부 파일을 붙이지 못했어요. 다시 시도해 주세요.');
-    else if (refreshed) flashMessage(values.includes('19금') ? '카드를 올렸어요. ‘19금’ 태그 검색에서 볼 수 있어요.' : '카드를 올렸어요', 3500);
-    else message('카드는 올렸어요. 목록을 불러오지 못했어요. 새로고침해 주세요.');
+    const success = values.includes('19금') ? '카드를 올렸어요. ‘19금’ 태그 검색에서 볼 수 있어요.' : '카드를 올렸어요.';
+    const warnings = [];
+    if (cardPhotoFailed) warnings.push('첨부 파일을 붙이지 못했어요. 다시 시도해 주세요.');
+    if (locationDropped) warnings.push('위치는 함께 저장하지 못했어요.');
+    if (!refreshed) warnings.push('목록을 불러오지 못했어요. 새로고침해 주세요.');
+    if (warnings.length) message([success, ...warnings].join(' '));
+    else flashMessage(success, 3500);
   }
 }
 
@@ -3726,7 +3738,7 @@ async function publishCard() {
   text.value = ''; tags.value = '';
   closeComposer(false);
   if (!editId && publishKind !== 'comment') {
-    await showPublishedFeed(publishKind, values, cardPhotoFailed);
+    await showPublishedFeed(publishKind, values, cardPhotoFailed, locationDropped);
   } else {
     await refreshCards(editId || publishKind === 'comment');
   }
@@ -4080,9 +4092,16 @@ async function noteRpc(name, parameters = {}, signal = null) {
       parameters = { ...parameters, p_lat: null, p_lon: null };
     }
   }
-  const pending = query().rpc(name, parameters);
-  const { data, error } = await (signal && typeof pending.abortSignal === 'function'
-    ? pending.abortSignal(signal) : pending);
+  const run = rpcName => {
+    const pending = query().rpc(rpcName, parameters);
+    return signal && typeof pending.abortSignal === 'function' ? pending.abortSignal(signal) : pending;
+  };
+  // Page wrappers add the server snapshot while retaining the original RPCs
+  // for existing apps. A partial rollout may still use the original endpoint.
+  const pageName = ['list_cards', 'guest_card_feed'].includes(name) ? name + '_page' : null;
+  let { data, error } = await run(pageName || name);
+  if (pageName && ['PGRST202', '42883'].includes(error?.code) && !signal?.aborted)
+    ({ data, error } = await run(name));
   if (error) throw error;
   return data;
 }
@@ -4611,7 +4630,8 @@ function installComposerSheet() {
 window.OjjudaCharge?.install({ client, getUserId: () => session?.user?.id || null, source: 'note',
   onBalance: (coins, userId) => { if (session?.user?.id === userId) { balanceRun++; worldCoins = coins; updateAuth(); } } });
 window.OjjudaNoteSupport?.install({ app:'park', client, getUserId: () => session?.user?.id || null, source: 'note',
-  getScreen: () => window.OjjudaParkFull?.navigationAction() === 'settings' ? 'settings' : detail.hidden ? feedMode : 'card', appVersion: '0.45.50-beta',
+  getScreen: () => window.OjjudaParkFull?.navigationAction() === 'settings' ? 'settings' : detail.hidden ? feedMode : 'card',
+  getAppVersion: () => document.querySelector('meta[name="ojjuda-app-version"]')?.content || '',
   onWithdrawal: () => {
     if (!session?.user || managementBusy || window.canCloseParkNote?.() === false) return;
     void showAccountDeletion();

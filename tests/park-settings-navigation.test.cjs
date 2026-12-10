@@ -67,6 +67,7 @@ async function fixture(member = true, {hosted = false, submitInquiry, mutationLi
     },
     schema:() => ({
       rpc:async(name) => {
+        name=name.replace(/^(list_cards|guest_card_feed)_page$/, '$1');
         calls.push(name);
         if (feedResponse && (name === 'list_cards' || name === 'guest_card_feed')) return feedResponse();
         if (name === 'submit_inquiry' && submitInquiry) return submitInquiry();
@@ -567,13 +568,23 @@ test('Park teardown cannot navigate Back and BFCache restores its displayed rout
 });
 
 
-test('leaving Park settings for Agit preserves the originating screen in host history', async () => {
+test('service banners reach tester signup without replacing the current Park history', async () => {
   const f=await fixture(true,{hosted:true});
   try {
     f.api.navigate('settings');await f.settle();
     const before=f.api.navigationSnapshot(),length=f.w.history.length;
-    f.root().querySelector('.ojjuda-service-banner[data-service="agit"]').click();await f.settle();
-    assert.equal(f.messages.at(-1).data.action,'world');
+    const banner=f.root().querySelector('.ojjuda-service-banner[data-service="agit"]');
+    assert.equal(new URL(banner.href).pathname+new URL(banner.href).search,'/tester/?from=agit');
+    assert.equal(banner.target,'_top');
+    let allowed=false;
+    f.w.document.addEventListener('click',event=>{
+      allowed=!event.defaultPrevented;
+      event.preventDefault(); // jsdom cannot perform the actual top-level navigation.
+    },{once:true});
+    const messageStart=f.messages.length;
+    banner.click();await f.settle();
+    assert.equal(allowed,true,'Park handlers must allow the tester link');
+    assert.ok(!f.messages.slice(messageStart).some(item=>item.data.type==='ojjuda:park-navigate'));
     const after=f.api.navigationSnapshot();
     assert.equal(after.view,before.view);assert.equal(after.index,before.index);
     assert.equal(f.w.history.length,length,'the iframe does not add a transient feed step while leaving');

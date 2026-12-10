@@ -62,6 +62,7 @@ async function fixture(t, {permission='prompt', geo='ok', session:startSession=m
     },
     from: () => ({select: () => ({eq: () => ({maybeSingle:async () => ({data:null})})})}),
     schema: () => ({rpc:async (name, args) => {
+          name = name.replace(/^(list_cards|guest_card_feed)_page$/, '$1');
       if (['list_cards','guest_card_feed'].includes(name)) calls.feeds.push({name, args:{...args}});
       return {data: name === 'get_note_state' ? {} : []};
     }})

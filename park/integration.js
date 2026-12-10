@@ -32,6 +32,14 @@
     if (!guestEntry || guestEntry.hidden || feed.hidden) return;
     const target = document.getElementById('park-feed-sort');
     if (!target || target.hidden) return;
+    // Keep the filters below the actual sticky header, including safe-area space.
+    // Desktop and embedded Park hide this header and keep only the normal gap.
+    const header = document.querySelector('.shell > .col > .mobile-top');
+    const headerStyle = header && getComputedStyle(header);
+    const headerHeight = header?.getBoundingClientRect().height || 0;
+    const headerOffset = headerHeight && ['fixed', 'sticky'].includes(headerStyle.position)
+      ? headerHeight + Math.max(0, parseFloat(headerStyle.top) || 0) : 0;
+    target.style.setProperty('--park-browse-header-offset', `${Math.ceil(headerOffset)}px`);
     target.focus({ preventScroll: true });
     target.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });

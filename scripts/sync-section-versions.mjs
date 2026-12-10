@@ -22,6 +22,18 @@ for(const [path,field] of [
 }
 if(html!==source)writeFileSync(page,html);
 
+// Feedback must identify the Park page that the member actually loaded. Embed
+// the release at build time instead of fetching a possibly newer manifest.
+const parkPage=resolve(root,'park/index.html');
+if(existsSync(parkPage)){
+  const {version}=JSON.parse(readFileSync(resolve(root,'park/version.json'),'utf8'));
+  const source=readFileSync(parkPage,'utf8');
+  const meta=/<meta\s+name="ojjuda-app-version"\s+content="[^"]*"\s*\/?>/;
+  const tag=`<meta name="ojjuda-app-version" content="${version}">`;
+  const updated=meta.test(source)?source.replace(meta,tag):source.replace('</head>',`  ${tag}\n</head>`);
+  if(updated!==source)writeFileSync(parkPage,updated);
+}
+
 // Both withdrawal screens and the deferred Agit panel must load the same cleanup rules.
 if (process.argv[2] && existsSync(resolve(root,'features/account/account-deletion.js'))) {
   const tag=createHash('sha256').update(readFileSync(resolve(root,'features/account/account-deletion.js'))).digest('hex').slice(0,12);

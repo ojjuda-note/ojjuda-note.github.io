@@ -39,6 +39,14 @@ const KIND_COPY: Record<string, { title?: string; body: string; defaultApp: stri
   lifetime_daily: { title: '오쭈다 수명시계', body: '오늘 하루도 잘 보내셨나요? 수명시계에서 오늘을 돌아보세요.', defaultApp: 'lifetime' },
 };
 
+function notificationUrl(app: string, kind: string, cardId: unknown, fallback: string): string {
+  // Only a server-authenticated Park card event may add a card destination.
+  // Never accept an arbitrary URL, card text or location in a push payload.
+  if (app !== 'park' || (kind !== 'reply' && kind !== 'like')
+      || typeof cardId !== 'string' || !uuid.test(cardId)) return fallback;
+  return APP_META.park.url + '?card=' + cardId.toLowerCase();
+}
+
 class Failure extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
@@ -212,7 +220,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         const ok = await sendToTarget(key, t, {
           title: copy.title || meta.name,
           body: copy.body,
-          url: meta.url,
+          url: notificationUrl(t.app, kind, action === 'notifyUser' ? data.card_id : null, meta.url),
           icon: meta.icon,
           tag: `ojjuda-${t.app}-${kind}`,
         });
