@@ -12,7 +12,7 @@ const offlineURL = origin + '/offline.html';
 function worker(options = {}) {
   const listeners = new Map();
   const stores = new Map(options.stores || []);
-  const calls = { added: [], deleted: [], fetched: [], claimed: 0, skipped: 0 };
+  const calls = { added: [], deleted: [], fetched: [], claimed: 0, skipped: 0, opened: [] };
   let storageUnavailable = false;
   const caches = {
     async open(name) {
@@ -50,16 +50,20 @@ function worker(options = {}) {
       location: { origin },
       addEventListener(name, handler) { listeners.set(name, handler); },
       async skipWaiting() { calls.skipped += 1; },
-      clients: { async claim() { calls.claimed += 1; } }
+      clients: {
+        async claim() { calls.claimed += 1; },
+        async matchAll() { return options.clients || []; },
+        async openWindow(url) { calls.opened.push(url); }
+      }
     }
   });
   vm.runInContext(source, context, { filename: 'sw.js' });
   return {
     calls, stores,
     failStorage() { storageUnavailable = true; },
-    async event(name) {
+    async event(name, data = {}) {
       const pending = [];
-      listeners.get(name)({ waitUntil(promise) { pending.push(promise); } });
+      listeners.get(name)({ ...data, waitUntil(promise) { pending.push(promise); } });
       await Promise.all(pending);
     },
     navigate(url, requestOptions = {}) {
@@ -182,4 +186,60 @@ test('activation removes only previous versions of this worker cache', async () 
   assert.ok(w.stores.has('another-app-offline'));
   assert.ok(w.stores.has(current));
   assert.equal(w.calls.claimed, 1);
+});
+
+function notification(url) {
+  return { notification: { data: { url }, close() {} } };
+}
+
+test('a card notification navigates an existing Park window to the notified card', async () => {
+  const oldCard = origin + '/park/?card=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+  const nextCard = origin + '/park/?card=bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+  const calls = [];
+  const client = {
+    url: oldCard,
+    async navigate(url) { calls.push(['navigate', url]); return this; },
+    async focus() { calls.push(['focus']); }
+  };
+  const w = worker({ clients: [client] });
+  await w.event('notificationclick', notification(nextCard));
+  assert.deepEqual(calls, [['navigate', nextCard], ['focus']]);
+  assert.deepEqual(w.calls.opened, []);
+});
+
+test('the exact notified card is focused without reloading or replacing a different card', async () => {
+  const target = origin + '/park/?card=bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+  const calls = [];
+  const w = worker({ clients: [
+    { url: origin + '/park/?card=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', async navigate() { throw Error('wrong window'); } },
+    { url: target, async focus() { calls.push('exact'); } }
+  ] });
+  await w.event('notificationclick', notification(target));
+  assert.deepEqual(calls, ['exact']);
+  assert.deepEqual(w.calls.opened, []);
+});
+
+test('a card opens in a new window when navigation fails, preserving other services', async () => {
+  const target = origin + '/park/?card=bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+  const untouched = { url: origin + '/world.html', async navigate() { throw Error('must not navigate Agit'); } };
+  for (const clients of [[untouched], [
+    untouched,
+    { url: origin + '/park/', async navigate() { throw Error('closed window'); } }
+  ]]) {
+    const w = worker({ clients });
+    await w.event('notificationclick', notification(target));
+    assert.deepEqual(w.calls.opened, [target]);
+  }
+});
+
+test('a general service notice retains the existing service view', async () => {
+  let focused = 0;
+  const w = worker({ clients: [{
+    url: origin + '/world.html?tab=hub',
+    async focus() { focused += 1; },
+    async navigate() { throw Error('general notice must not reset the view'); }
+  }] });
+  await w.event('notificationclick', notification(origin + '/world.html'));
+  assert.equal(focused, 1);
+  assert.deepEqual(w.calls.opened, []);
 });

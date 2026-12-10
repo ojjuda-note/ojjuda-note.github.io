@@ -101,18 +101,29 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const targetUrl = event.notification?.data?.url || 'https://ojjuda.kr/';
   event.waitUntil((async () => {
+    const destination = new URL(targetUrl, self.location.origin);
     const windowClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    // Prefer a window already showing the exact card. A different query names
+    // a different card even when both windows use the /park/ entry page.
+    for (const client of windowClients) {
+      if (client.url === destination.href && 'focus' in client) return client.focus();
+    }
     for (const client of windowClients) {
       try {
         const clientUrl = new URL(client.url);
-        const destUrl = new URL(targetUrl);
-        if (clientUrl.origin === destUrl.origin && clientUrl.pathname.startsWith(destUrl.pathname)) {
-          if ('focus' in client) return client.focus();
+        if (clientUrl.origin !== destination.origin || clientUrl.pathname !== destination.pathname) continue;
+        if (destination.search || destination.hash) {
+          if (!('navigate' in client)) continue;
+          const target = await client.navigate(destination.href);
+          if (target && 'focus' in target) return target.focus();
+        } else if ('focus' in client) {
+          // General service notices have no more specific destination.
+          return client.focus();
         }
       } catch { /* ignore invalid url */ }
     }
     if (self.clients.openWindow) {
-      return self.clients.openWindow(targetUrl);
+      return self.clients.openWindow(destination.href);
     }
   })());
 });

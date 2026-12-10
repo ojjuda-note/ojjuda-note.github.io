@@ -58,6 +58,8 @@ test('installed versions match three independent release files and appear in set
     assert.equal(sections[id].version,published);
   }
   assert.ok(html.includes('data-section-versions><h3>버전 정보</h3>'));
+  const parkHTML=fs.readFileSync(path.join(root,'park/index.html'),'utf8');
+  assert.equal(new JSDOM(parkHTML).window.document.querySelector('meta[name="ojjuda-app-version"]')?.content,sections.park.version);
 });
 test('late checks stay with their section, preserve drafts and do not change installed versions',async()=>{
   const {c,requests,enter,document}=fixture();
@@ -269,7 +271,7 @@ test('a withdrawn update target is removed without losing auth parameters or ano
 test('publishing a Park-only bump stamps just the Park version into the shell',t=>{
  const temp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'ojjuda-sections-'));
  t.after(()=>fs.rmSync(temp,{recursive:true,force:true}));
- for(const file of ['version.json','features/arcade/version.json','park/version.json','world.html']){
+ for(const file of ['version.json','features/arcade/version.json','park/version.json','park/index.html','world.html']){
   fs.mkdirSync(path.dirname(path.join(temp,file)),{recursive:true});fs.copyFileSync(path.join(root,file),path.join(temp,file));
  }
  const {execFileSync}=require('node:child_process');
@@ -277,4 +279,5 @@ test('publishing a Park-only bump stamps just the Park version into the shell',t
  stamp();assert.equal(fs.readFileSync(path.join(temp,'world.html'),'utf8'),html);
  fs.writeFileSync(path.join(temp,'park/version.json'),'{"version":"25.1.8"}');stamp();
  assert.equal(fs.readFileSync(path.join(temp,'world.html'),'utf8'),html.replace(/(park:\{name:'공원',version:')[^']+/,(_,prefix)=>prefix+'25.1.8'));
+ assert.equal(new JSDOM(fs.readFileSync(path.join(temp,'park/index.html'),'utf8')).window.document.querySelector('meta[name="ojjuda-app-version"]').content,'25.1.8');
 });

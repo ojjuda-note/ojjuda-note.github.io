@@ -174,7 +174,9 @@
       app: APP,
       device_token: getDeviceToken(),
       endpoint: sub?.endpoint || null,
-    }).catch(() => {});
+    });
+    // The server owns delivery. Keep the current setting and show the error if
+    // revoking it fails, so a still-active subscription is never shown as off.
     markAppSaved(APP, false);
     refreshUI();
     return true;

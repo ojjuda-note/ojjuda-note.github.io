@@ -183,7 +183,7 @@
 .park-entry-browse > span { font-size: 17px; }
 .park-entry-browse:hover { border-color: var(--accent-hover); background: var(--accent-hover); }
 .park-guest-entry :is(a, button):focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 4px; }
-.park-feed :is(#feed-list, #park-feed-sort) { scroll-margin-top: 18px; }
+.park-feed :is(#feed-list, #park-feed-sort) { scroll-margin-top: calc(18px + var(--park-browse-header-offset, 0px)); }
 #park-feed-sort:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 4px; }
 @container park-grid (max-width: 320px) {
   .park-entry-main { min-height: 292px; padding: 25px 20px 26px; }

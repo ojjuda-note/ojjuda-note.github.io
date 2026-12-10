@@ -9,7 +9,7 @@ function fixture({user='one',card=false,error=false,host=false,started=false,pen
   const images=[],listeners=new Map(),timers=new Map();let nextTimer=0;
   const db={auth:{getSession:pendingAuth?()=>new Promise(()=>{}):async()=>({data:{session:user?{user:{id:user}}:null}}),
     onAuthStateChange(fn){onAuth=fn;return {data:{subscription:{unsubscribe(){unsubscribed=true;}}}};}},
-    schema:()=>({rpc(name,args){assert.equal(name,user?'list_cards':'guest_card_feed');assert.equal(args.p_lat,user?null:undefined);reads++;
+    schema:()=>({rpc(name,args){assert.equal(name,user?'list_cards_page':'guest_card_feed_page');assert.equal(args.p_lat,user?null:undefined);reads++;
       return {abortSignal(value){signal=value;return new Promise(resolve=>{finish=()=>resolve(error?{error:{message:'offline'}}:{data:[{kind:'memo',body:'fixture',background_key:'10'}]});});}};}})};
   const scope={OJJUDA_CONFIG:{supabaseUrl:'fixture',supabaseKey:'fixture'},supabase:{createClient:()=>db},
     URL,AbortController,location:new URL('https://fixture.test/park/'+(card?'?card=shared':'')),

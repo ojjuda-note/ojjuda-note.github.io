@@ -110,6 +110,7 @@ for (const visitor of ['guest', 'anonymous session', 'member']) {
         rpc: async () => ({ data: {} }),
         from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }),
         schema: () => ({ rpc: async name => {
+          name = name.replace(/^(list_cards|guest_card_feed)_page$/, '$1');
           if (name === 'list_cards' || name === 'guest_card_feed') {
             requested.push(name);
             return { data: cards };
@@ -267,6 +268,7 @@ test('a shared card starts before the feed and fetches reply backgrounds near th
     w.supabase = { createClient: () => ({
       auth: { onAuthStateChange(){}, getSession: async () => ({ data:{session:null} }) },
       schema: () => ({ rpc: async (name, args) => {
+          name = name.replace(/^(list_cards|guest_card_feed)_page$/, '$1');
         if(name==='get_card') {
           calls.push(name);
           if (failCard) return {error: {message:'temporary test failure'}};
@@ -369,6 +371,7 @@ test('returning from a reply restores the original feed button and reading posit
       auth: { onAuthStateChange() {}, getSession: async () => ({ data: { session: null } }) },
       schema: () => ({
         rpc: async (name, args) => {
+          name = name.replace(/^(list_cards|guest_card_feed)_page$/, '$1');
           if (name === 'guest_card_feed') return { data: [root] };
           if (name === 'get_card') return { data: args.p_id === root.id ? root : reply };
           if (name === 'guest_card_replies' && args.p_parent === root.id) return { data: [reply] };
@@ -426,6 +429,7 @@ test('a stalled Park feed is aborted and a single automatic retry restores cards
       },
       schema: () => ({
         rpc(name) {
+          name = name.replace(/^(list_cards|guest_card_feed)_page$/, '$1');
           if (name !== 'guest_card_feed') return Promise.resolve({ data: [] });
           reads++;
           if (reads === 1) {
@@ -478,6 +482,7 @@ test('a stalled initial auth session still opens the public Park feed', async ()
       },
       schema: () => ({
         rpc(name) {
+          name = name.replace(/^(list_cards|guest_card_feed)_page$/, '$1');
           if (name === 'guest_card_feed') {
             reads++;
             return Promise.resolve({ data: [{
@@ -549,6 +554,7 @@ test('a late brush renderer repaints the first card without repeating the feed q
     w.supabase = { createClient: () => ({
       auth: { onAuthStateChange() {}, getSession: async () => ({ data: { session: null } }) },
       schema: () => ({ rpc: async name => {
+          name = name.replace(/^(list_cards|guest_card_feed)_page$/, '$1');
         if (name === 'guest_card_feed') { reads++; return { data: [card] }; }
         return { data: [] };
       } })
