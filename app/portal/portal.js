@@ -215,6 +215,9 @@
     return clean.toString();
   }
   let restaurantReturn = singleParam(authQuery, 'next') === 'restaurants' ? restaurantParams(authQuery) : '';
+  const validWorldTab = value => ['hub', 'group', 'arcade', 'my'].includes(value);
+  let worldReturnTab = singleParam(authQuery, 'next') === 'world' && validWorldTab(singleParam(authQuery, 'tab'))
+    ? authQuery.get('tab') : null;
   const agitOpener = singleParam(authQuery, 'from');
   const fromAgitSettings = agitOpener === 'agit-settings' && singleParam(authQuery, 'next') === 'world';
   let returnQueryDestination = destinationPath(singleParam(authQuery, 'next')) ? authQuery.get('next') : null;
@@ -471,6 +474,7 @@
   function destinationPath(key) {
     if (!Object.hasOwn(destinations, key)) return null;
     if (key === 'world' && fromAgitSettings) return '/world.html?tab=my';
+    if (key === 'world' && worldReturnTab) return '/world.html?tab=' + worldReturnTab;
     if (key === 'groups' && groupInvite) return destinations.groups + '#invite=' + groupInvite;
     if (key === 'groups' && groupRoom) return destinations.groups + '#room=' + groupRoom;
     if (key === 'restaurants' && restaurantReturn) return destinations.restaurants + '&' + restaurantReturn;
@@ -488,6 +492,7 @@
     if (!destinationPath(destination)) return url;
     url.searchParams.set('next', destination);
     if (destination === 'world' && fromAgitSettings) url.searchParams.set('from', 'agit-settings');
+    if (destination === 'world' && worldReturnTab) url.searchParams.set('tab', worldReturnTab);
     if (destination === 'groups' && groupInvite) url.searchParams.set('invite', groupInvite);
     else if (destination === 'groups' && groupRoom) url.searchParams.set('room', groupRoom);
     if (destination === 'restaurants') for (const [key, value] of new URLSearchParams(restaurantReturn)) url.searchParams.set(key, value);
@@ -511,6 +516,7 @@
         invite: destination === 'groups' ? groupInvite : null,
         room: destination === 'groups' ? groupRoom : null,
         restaurant: destination === 'restaurants' ? restaurantReturn : null,
+        worldTab: destination === 'world' ? worldReturnTab : null,
         email: address.toLowerCase(), expiresAt: Date.now() + 2 * 60 * 60 * 1000
       }));
     } catch { /* The redirect query still carries the chosen destination. */ }
@@ -526,6 +532,7 @@
         if (!groupInvite && stored.destination === 'groups' && validReturnCard(stored.invite)) groupInvite = stored.invite;
         if (!groupInvite && !groupRoom && stored.destination === 'groups' && validReturnCard(stored.room)) groupRoom = stored.room;
         if (!restaurantReturn && stored.destination === 'restaurants' && typeof stored.restaurant === 'string') restaurantReturn = restaurantParams(new URLSearchParams(stored.restaurant));
+        if (!worldReturnTab && stored.destination === 'world' && validWorldTab(stored.worldTab)) worldReturnTab = stored.worldTab;
         return stored.destination;
       }
     } catch { /* The session store can be unavailable or empty. */ }
@@ -543,6 +550,7 @@
     groupInvite = null;
     groupRoom = null;
     restaurantReturn = '';
+    worldReturnTab = null;
     try { sessionStorage.removeItem(postConfirmKey); } catch { /* Ignore unavailable storage. */ }
     const url = new URL(location.href);
     if (url.searchParams.has('next')) {
@@ -552,6 +560,7 @@
       url.searchParams.delete('room');
       url.searchParams.delete('guests');
       url.searchParams.delete('invite');
+      url.searchParams.delete('tab');
       if (authQuery.get('next') === 'restaurants') url.searchParams.delete('restaurantId');
       if (authQuery.get('next') === 'restaurants' || fromAgit) url.searchParams.delete('from');
       history.replaceState(history.state, '', url.pathname + url.search + url.hash);

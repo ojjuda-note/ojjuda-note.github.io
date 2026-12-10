@@ -141,10 +141,18 @@
     return save(settings, state, date);
   }
   function trivia(date = kstDate()) {
-    return triviaQuestions[((dayNumber(date) % triviaQuestions.length) + triviaQuestions.length) % triviaQuestions.length];
+    return triviaQuestions[quizQuestionIndex(date, 'trivia', triviaQuestions.length)];
   }
   function chosung(date = kstDate()) {
-    return wordQuestions[((dayNumber(date) % wordQuestions.length) + wordQuestions.length) % wordQuestions.length];
+    return wordQuestions[quizQuestionIndex(date, 'chosung', wordQuestions.length)];
+  }
+  function quizQuestionIndex(date, mode, count) {
+    // Keep already-issued questions through Dec 10. Each format then advances
+    // once on its own day, so alternating formats still use their whole pool.
+    const start = '2026-12-11', day = dayNumber(date);
+    const first = dayNumber(start) + (quizMode(start) === mode ? 0 : 1);
+    const index = date < start ? day : first + Math.max(0, Math.floor((day - first) / 2));
+    return ((index % count) + count) % count;
   }
   function initials(word) {
     return Array.from(word).map(char => {
