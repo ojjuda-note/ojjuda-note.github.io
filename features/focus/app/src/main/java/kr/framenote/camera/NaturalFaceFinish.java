@@ -24,10 +24,10 @@ import java.util.List;
 /** Local portrait finish in the actual still. Only measured landmarks and contours are eligible. */
 final class NaturalFaceFinish {
     static final int AUTO=0,MASCULINE=1,FEMININE=2;
-    // Exposure-relative targets from documented Korean portraits and the owner's guides, equally weighted.
-    // tools/fit_portrait_finish.py measures contrast, never absolute skin colours or facial proportions.
-    private static final float REFERENCE_EYE_CONTRAST=.5005f, REFERENCE_LIP_CONTRAST=.1561f;
-    private static final float REFERENCE_CHEEK_IMBALANCE=.1170f;
+    // Exposure-relative targets from the original profile (75%) and the December portrait study (25%).
+    // tools/refit_portrait_study.py reproduces the update from the release models and private study archive.
+    private static final float REFERENCE_EYE_CONTRAST= .5298f, REFERENCE_LIP_CONTRAST= .1795f;
+    private static final float REFERENCE_CHEEK_IMBALANCE= .1089f;
     private static final PointF[] NONE=new PointF[0];
     private static final FaceDetectorOptions GROUP=new FaceDetectorOptions.Builder()
             .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE)
