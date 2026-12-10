@@ -1,5 +1,5 @@
 import {asset,el,fail,link,photo,sourceLink} from './reading-ui.js';
-import {drawLocator,equatorialText,observerPlace,positionOf,savePlace} from './sky-location.js';
+import {drawLocator,equatorialText,observerPlace,positionOf,bindSkyLocation} from './sky-location.js?v=20261210-star-gps1';
 
 const galleryUrl='./stories.html?section=gallery';
 const pageFor=id=>galleryUrl+'&photo='+encodeURIComponent(id);
@@ -82,21 +82,15 @@ function detail(root,item,items,catalog,signal){
   imageLink.setAttribute('aria-label','지도에서 보기');
   drawLocator(canvas,p);
  };
- function getLocation(quiet){
-  if(signal.aborted)return;
-  if(!navigator.geolocation){if(!quiet){locStatus.hidden=false;locStatus.textContent='위치를 지원하지 않는 브라우저예요.';}return;}
-  gps.disabled=true;
-  navigator.geolocation.getCurrentPosition(result=>{
-   if(signal.aborted)return;
-   site={lat:result.coords.latitude,lon:result.coords.longitude,live:true};savePlace(site);
-   gps.disabled=false;locStatus.hidden=true;render();
-  },err=>{
-   if(signal.aborted)return;
-   gps.disabled=false;if(!quiet){locStatus.hidden=false;locStatus.textContent=err.code===1?'위치 권한을 켜면 내 하늘을 볼 수 있어요.':'현재 위치를 확인할 수 없어요.';}
-  },{maximumAge:120000,timeout:10000});
- }
- gps.onclick=()=>getLocation(false);render();
- navigator.permissions?.query({name:'geolocation'}).then(p=>{if(p.state==='granted')getLocation(true);}).catch(()=>{});
+ const getLocation=bindSkyLocation({signal,
+  change:next=>{site=next;locStatus.hidden=true;render();},
+  busy:pending=>{gps.disabled=pending;},
+  error:reason=>{
+   locStatus.hidden=false;
+   locStatus.textContent=reason==='denied'?'위치 권한을 켜면 내 하늘을 볼 수 있어요.':'현재 위치를 확인할 수 없어요.';
+  }
+ });
+ gps.onclick=()=>getLocation();render();
  const timer=setInterval(()=>{if(!document.hidden)render();},20000);
  signal.addEventListener('abort',()=>clearInterval(timer),{once:true});
  layout.append(figure,aside);root.append(layout);
