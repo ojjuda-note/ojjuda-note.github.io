@@ -120,8 +120,12 @@ jobs:
               focus / 'app/src/main/java/kr/ojjuda/shell/CalendarStore.java',
               focus / 'app/src/main/java/kr/framenote/camera/FocusApplication.java',
           ]
-          if len(sources) != 11 or any(not file.is_file() for file in sources):
-              raise SystemExit(f'Expected 11 launcher source files, got {len(sources)}')
+          required = {'CalendarConfig.java', 'Theme.java', 'IconStateMachine.java', 'ClockPolicy.java',
+                      'SeasonalApplication.java', 'SeasonalIconController.java', 'SeasonalIconJobService.java',
+                      'SeasonalIconReceiver.java', 'SeasonalIconScheduler.java', 'CalendarStore.java',
+                      'FocusApplication.java'}
+          if not required <= {file.name for file in sources} or any(not file.is_file() for file in sources):
+              raise SystemExit('A required launcher source is missing')
           classes = output / 'classes'
           classes.mkdir(exist_ok=True)
           sdk = Path(os.environ['ANDROID_HOME'])
@@ -134,7 +138,7 @@ jobs:
               'commit': os.environ['GITHUB_SHA'],
               'icon_date': os.environ['OJJUDA_ICON_DATE'],
               'verified': ['Full Focus release manifest merge', 'AAPT2 resource compilation and linking',
-                           '11 real launcher Java sources compiled against Android 36'],
+                           f'{len(sources)} real launcher Java sources compiled against Android 36'],
               'not_verified': ['Complete Focus app compilation', 'Private model assets',
                                'Camera operation', 'Device launcher behavior', 'Signing or Play submission'],
               'sources': {str(file.relative_to(root)): hashlib.sha256(file.read_bytes()).hexdigest()
@@ -146,7 +150,7 @@ jobs:
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
               summary.write('## Focus launcher verification\n\n')
               summary.write('The full Focus release manifest and resources passed AAPT2. ')
-              summary.write('All 11 launcher Java sources compiled against the real Android 36 API.\n\n')
+              summary.write(f'All {len(sources)} launcher Java sources compiled against the real Android 36 API.\n\n')
               summary.write('Private camera assets were unavailable. This is a launcher compile check only. ')
               summary.write('No APK, AAB, signing key or store submission was produced.\n')
           PY
