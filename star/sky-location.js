@@ -8,7 +8,7 @@ let usedHere=false;
 
 // Navigation reuses the map module. Only the visible route owns a request.
 // getCurrentPosition cannot be cancelled, so retire callbacks with their route.
-export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},prompt=false,article=false}){
+export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=()=>{},article=false}){
  let permission,revision=0,pending=false,live=false,away=false;
  const active=()=>!signal.aborted&&!away&&!document.hidden;
  function reset(){
@@ -17,6 +17,7 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},prompt=f
   if(live){live=false;change(observerPlace());}
  }
  function permissionChanged(){
+  status(permission.state);
   if(permission.state!=='granted'){usedHere=false;reset();}
   else if(!pending&&!live&&(!article||usedHere))request(false);
  }
@@ -24,18 +25,18 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},prompt=f
   if(permission===next)return;
   permission?.removeEventListener?.('change',permissionChanged);
   permission=next;
+  if(next)status(next.state);
   permission?.addEventListener?.('change',permissionChanged);
  }
  async function check(){
   try{return await navigator.permissions?.query({name:'geolocation'});}catch{return null;}
  }
- async function resume(initial=false){
+ async function resume(){
   if(!active()||pending||live)return;
   const ticket=++revision,status=await check();
   if(!active()||ticket!==revision)return;
   observe(status);
   if(status?.state==='granted'&&(!article||usedHere))request(false);
-  else if(initial&&prompt&&status?.state==='prompt')request(false);
  }
  function request(manual=true){
   if(!active()||pending)return;
@@ -71,7 +72,7 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},prompt=f
  window.addEventListener('pagehide',hide,{signal});
  window.addEventListener('pageshow',show,{signal});
  signal.addEventListener('abort',()=>{observe(null);reset();},{once:true});
- resume(true);
+ resume();
  return request;
 }
 export function coordinates(vec){

@@ -15,7 +15,7 @@ async function fixture(t,initial='granted'){
  if(initial!==null)navigator.permissions={query:async()=>permission};
  for(const [key,value] of Object.entries({navigator,document,window,sessionStorage:{removeItem:key=>cache.delete(key)}})){
   const old=Object.getOwnPropertyDescriptor(globalThis,key);
-  Object.defineProperty(globalThis,key,{value,configurable:true});
+  Object.defineProperty(globalThis,key,{value,configurable:true,writable:true});
   t.after(()=>{if(old)Object.defineProperty(globalThis,key,old);else delete globalThis[key];});
  }
  const {bindSkyLocation,observerPlace}=await import('../star/sky-location.js?test='+ ++n);
@@ -51,7 +51,7 @@ test('live Star data is retired on revocation, and enabling again demands a new 
 });
 test('cached visits and incoming callbacks cannot override a denied permission',async t=>{
  const s=await fixture(t,'denied');
- const {request}=await s.bind({prompt:true});
+ const {request}=await s.bind();
  assert.equal(s.calls.length,0);
  request();s.calls[0].fail({code:1});
  assert.deepEqual(s.errors,['denied']);
@@ -101,10 +101,71 @@ test('manual-only browsers clear after denial and reject invalid or stale fixes'
 test('map and stories load the same version of the Star GPS module',()=>{
  const source=file=>readFileSync(new URL('../star/'+file,import.meta.url),'utf8');
  const version=source('index.html').match(/navigation\.js\?v=([\w-]+)/)[1];
+ for(const file of ['index.html','stories.html'])assert.ok(source(file).includes('./location-access.css?v='+version));
  for(const [file,deps] of Object.entries({
   'stories.html':['navigation'],'navigation.js':['app','story-hub'],'story-hub.js':['gallery-page','stories-page'],
-  'app.js':['photos','sky-location'],'gallery-page.js':['sky-location'],'stories-page.js':['sky-location','photos']
+  'app.js':['photos','sky-location','location-access'],'gallery-page.js':['sky-location','location-access'],'location-access.js':['sky-location'],'stories-page.js':['sky-location','photos']
  })){
   for(const dep of deps)assert.ok(source(file).includes('./'+dep+'.js?v='+version),file+' -> '+dep);
  }
+});
+
+test('first permission request follows a tap, not the initial page load',async t=>{
+ const s=await fixture(t,'prompt');
+ const {request}=await s.bind();
+ assert.equal(s.calls.length,0);
+ request();s.set('granted');assert.equal(s.calls.length,1);
+ await s.calls[0].ok(fix);
+ assert.equal(s.changes.at(-1).live,true);
+});
+
+async function accessFixture(t,{native=true,wide=true}={}){
+ const s=await fixture(t,'denied');
+ const {JSDOM}=await import('jsdom');
+ const dom=new JSDOM('<header class="sky-head"><button id="locate">내 위치</button></header>',{pretendToBeVisual:true});
+ const win=dom.window;
+ win.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+ win.HTMLDialogElement.prototype.close=function(){this.open=false;};
+ if(native)win.HTMLGeolocationElement=class{};
+ globalThis.window=win;
+ globalThis.document=win.document;
+ const media=Object.assign(new win.EventTarget(),{matches:wide});
+ const descriptor=Object.getOwnPropertyDescriptor(globalThis,'matchMedia');
+ globalThis.matchMedia=()=>media;
+ t.after(()=>{
+  if(descriptor)Object.defineProperty(globalThis,'matchMedia',descriptor);
+  else delete globalThis.matchMedia;
+  win.close();
+ });
+ const {bindLocationButton}=await import('../star/location-access.js?test='+ ++n);
+ const button=win.document.querySelector('#locate'),route=new win.AbortController();
+ button.onclick=bindLocationButton({signal:route.signal,button,change:p=>s.changes.push(p),busy:v=>button.disabled=v,error:assert.fail});
+ await flush();
+ return {...s,button,find:q=>win.document.querySelector(q),leave:()=>route.abort()};
+}
+test('a blocked wide screen exposes one real recovery control and rechecks without reusing its coordinates',async t=>{
+ const s=await accessFixture(t);
+ const control=s.find('geolocation');
+ assert.ok(control);assert.equal(s.button.style.display,'none');assert.equal(s.calls.length,0);
+ s.set('granted');await flush();
+ assert.equal(s.find('geolocation'),null);assert.equal(s.calls.length,1);
+ assert.equal(s.calls[0].options.maximumAge,0);
+ await s.calls[0].ok(fix);assert.equal(s.changes.at(-1).live,true);
+ s.set('denied');assert.ok(s.find('geolocation'));
+ s.leave();assert.equal(s.find('geolocation'),null);assert.equal(s.button.style.display,'');
+});
+test('narrow screen opens a browser permission control inside Star and closes it on grant',async t=>{
+ const s=await accessFixture(t,{wide:false});
+ s.button.click();
+ assert.ok(s.find('dialog[open] geolocation'));assert.equal(s.calls.length,0);
+ s.set('granted');assert.equal(s.find('dialog'),null);
+ await s.calls[0].ok(fix);assert.equal(s.changes.at(-1).live,true);
+ s.leave();
+});
+test('unsupported browsers get persistent help and a working retry button',async t=>{
+ const s=await accessFixture(t,{native:false});
+ s.button.click();assert.ok(s.find('details[open]'));assert.equal(s.find('geolocation'),null);
+ s.find('.sky-access-actions button').click();assert.equal(s.calls.length,1);
+ s.calls[0].fail({code:1});assert.ok(s.find('dialog[open]'));
+ s.leave();assert.equal(s.find('dialog'),null);
 });

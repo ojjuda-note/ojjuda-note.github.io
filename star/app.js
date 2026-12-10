@@ -1,12 +1,13 @@
+import {bindLocationButton} from './location-access.js?v=20261210-star-access1';
 import {rad,clamp,wrap,bearing,eq,altaz,angles,observer,transform,camera,project,devicePose} from './astro.js';
 import {MAX_ZOOM,faintLimit,starId,deepSky,transposeVector,unproject,constellationOf} from './deep-sky.js';
 import {satelliteLayer} from './satellites.js';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
-import {photoViewer} from './photos.js?v=20261210-star-gps1';
-import {observerPlace,positionOf,bindSkyLocation} from './sky-location.js?v=20261210-star-gps1';
-import {readStar,starLink} from './star-entry.js?v=20261210-star-gps1';
+import {photoViewer} from './photos.js?v=20261210-star-access1';
+import {observerPlace,positionOf} from './sky-location.js?v=20261210-star-access1';
+import {readStar,starLink} from './star-entry.js?v=20261210-star-access1';
 import {makeBackdrop} from './backdrop.js';
 import {nightLighting,pointVisibility} from './sky-light.js';
 import {moonInView,lunarRenderer} from './moon.js';
@@ -688,8 +689,8 @@ export async function showMap(params,signal){
  mapActive=true;
  resize();tick();satellites.resume();loadSkyDetail();drawSoon();showers.setActive(true);
  signal.addEventListener('abort',suspendMap,{once:true});
- locate=bindSkyLocation({signal,change:applyPlace,busy:setLocationBusy,prompt:firstMapVisit,
-  error:reason=>toast(reason==='denied'?'위치 권한을 허용해 주세요.':'현재 위치를 확인할 수 없어요.')});
+ locate=bindLocationButton({signal,button:$('locate'),change:applyPlace,busy:setLocationBusy,
+  error:()=>toast('위치 신호를 받지 못했어요. 휴대폰의 위치 기능을 확인해 주세요.')});
  if(!params.size&&lastMapSearch)hideObject();
  lastMapSearch=params.toString();
  if(params.size)await openLinkedTarget(params,signal);
