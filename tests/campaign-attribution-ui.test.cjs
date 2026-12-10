@@ -60,6 +60,6 @@ const tags='utm_source=threads&utm_medium=social&utm_campaign=onecard-20261121&u
     await context.close();
   }finally{await browser.close();}
   for(const file of ['index.html','world.html','features/pajang/index.html','features/pajang/station.html','games/onecard/index.html',
-    'games/moonlit-tarot/index.html','games/starlit-saju/index.html','features/biorhythm/index.html'])assert.match(read(file),/growth-attribution\.js\?v=/,file);
+    'features/biorhythm/index.html'])assert.match(read(file),/growth-attribution\.js\?v=/,file);
   console.log('PASS: real signup referral coexistence, measurement failure isolation, responsive admin table and logout');
 })().catch(error=>{console.error(error);process.exitCode=1;});

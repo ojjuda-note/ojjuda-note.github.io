@@ -7,7 +7,7 @@ const read = file => fs.readFileSync(path.join(root,file),'utf8');
 const settle = () => new Promise(resolve => setImmediate(resolve));
 
 (async () => {
-  const browser = new JSDOM('<button data-tab="arcade">오락실</button><button data-act="agit-daily" data-v="group">그룹</button><button data-act="agit-play" data-v="mole">두더지 잡기</button><button data-act="agit-fan">팬페이지</button><button data-act="agit-stamp">방문 도장</button><button data-act="agit-task" data-v="park">오늘의 미션</button><div data-arcade-games="solo"><button class="gbtn" data-v="stacker">탑 쌓기</button></div>',{
+  const browser = new JSDOM('<button data-tab="arcade">오락실</button><button data-act="agit-daily" data-v="group">그룹</button><button data-act="agit-play" data-v="mole">두더지 잡기</button><button data-act="agit-stamp">방문 도장</button><button data-act="agit-task" data-v="park">오늘의 미션</button><div data-arcade-games="solo"><button class="gbtn" data-v="stacker">탑 쌓기</button></div>',{
     url:'https://ojjuda.kr/world.html?tab=hub',referrer:'https://search.naver.com/search.naver?query=anything',
     runScripts:'outside-only',pretendToBeVisual:true
   });
@@ -28,13 +28,12 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
   w.document.querySelector('[data-act=agit-daily]').click();
   w.document.querySelector('[data-arcade-games] .gbtn').click();
   w.document.querySelector('[data-act=agit-play]').click();
-  w.document.querySelector('[data-act=agit-fan]').click();
   w.document.querySelector('[data-act=agit-stamp]').click();
   w.document.querySelector('[data-act=agit-task]').click();
   await settle(); await settle();
-  assert.deepEqual(calls.map(call=>call.args.p_feature).filter(Boolean),['agit','arcade','group','game_stacker','game_mole','fanpages']);
+  assert.deepEqual(calls.map(call=>call.args.p_feature).filter(Boolean),['agit','arcade','group','game_stacker','game_mole']);
   assert.deepEqual(calls.filter(call=>call.name==='record_site_detail').map(call=>call.args.p_detail),
-    ['agit_group','arcade_game_stacker','agit_recommended_game','agit_fanpages','agit_stamp','agit_mission']);
+    ['agit_group','arcade_game_stacker','agit_recommended_game','agit_stamp','agit_mission']);
   assert.equal(Object.keys(calls.find(call=>call.name==='record_site_detail').args).length,2,
     'detail telemetry transmits only daily visit token and allowlisted detail');
   const before = calls.length;

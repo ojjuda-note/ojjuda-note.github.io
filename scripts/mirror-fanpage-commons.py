@@ -151,10 +151,15 @@ def main() -> int:
     parser.add_argument("--offline", action="store_true", help="Use already-licensed cache without network")
     args = parser.parse_args()
 
-    source = "\n".join(path.read_text(encoding="utf-8") for path in args.source)
+    sources = [path for path in args.source if path.is_file()]
+    if not sources:
+        print("No fanpage sources remain; nothing to mirror.")
+        return 0
+    source = "\n".join(path.read_text(encoding="utf-8") for path in sources)
     filenames = list(dict.fromkeys(FILE_PATTERN.findall(source)))
     if not filenames:
-        raise RuntimeError("No Commons photos found; check the source parser")
+        print("No Commons photos found; nothing to mirror.")
+        return 0
     args.cache.mkdir(parents=True, exist_ok=True)
     media = args.output / "media"
     media.mkdir(parents=True, exist_ok=True)

@@ -62,6 +62,6 @@ async function fixture({url='https://ojjuda.kr/games/onecard/index.html?'+tags,s
   const invalidRedirect=await fixture({stored,url:parkRedirect(tags+'&utm_medium=blog').href});
   assert.equal(invalidRedirect.calls.length,0);assert.equal(invalidRedirect.w.sessionStorage.getItem(key),null);invalidRedirect.dom.window.close();
 
-  for(const file of ['index.html','world.html','features/pajang/index.html','features/pajang/station.html','games/onecard/index.html','games/moonlit-tarot/index.html','games/starlit-saju/index.html','features/biorhythm/index.html'])assert.match(read(file),/growth-attribution\.js\?v=/,file);
+  for(const file of ['index.html','world.html','features/pajang/index.html','features/pajang/station.html','games/onecard/index.html','features/biorhythm/index.html'])assert.match(read(file),/growth-attribution\.js\?v=/,file);
   console.log('PASS: campaign tags, payload minimization, DNT/GPC, session navigation, expiry, auth exclusion and park redirect');
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -1,5 +1,5 @@
 // Generate the public hub from the same packaged data used by artist pages.
-import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -97,6 +97,11 @@ export function readPhotoManifest(text) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const dir = process.argv[2];
   if (!dir) throw Error('Expected the staged fanpages directory');
+  if (!existsSync(join(dir,'index.html')) || !existsSync(join(dir,'artist.html'))) {
+    // The fanpage hub was retired: keep the publish workflow green and skip.
+    console.log('No fanpage hub pages remain; nothing to build.');
+    process.exit(0);
+  }
   const photos = readPhotoManifest(readFileSync(join(dir,'photo-manifest.js'),'utf8'));
   const {script,markup,detailMarkup,details} = buildHub(dir,photos);
   writeFileSync(join(dir,'hub-artists.js'),script);

@@ -309,12 +309,7 @@ test('unmarked SPA path and query entries retain their own navigation', () => {
 
 test('every standalone return link points to its intended section', () => {
   const hubPages=[
-    'features/fanpages/index.html','features/fanpages/artist.html',
-    'games/certified-restaurants/index.html',
-    'byeolcheonji/index.html',
-    ...fs.readdirSync(path.join(root,'features/fanpages/idols'))
-      .filter(name => name.endsWith('.html'))
-      .map(name => `features/fanpages/idols/${name}`)
+    'games/certified-restaurants/index.html'
   ];
   for (const file of hubPages) {
     const html=read(file);

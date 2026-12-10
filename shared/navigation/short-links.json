@@ -3,7 +3,6 @@
   "existing": {
     "park": "/world.html?tab=park",
     "groups": "/groups/index.html",
-    "storeroom": "/storeroom/index.html",
     "star": "/star/index.html",
     "lifetime": "/lifetime/index.html"
   },
@@ -28,22 +27,14 @@
       "target": "/features/pajang/",
       "label": "오쭈다 파장",
       "publishEntry": true,
-      "redirectFiles": ["station.html"]
+      "redirectFiles": [
+        "station.html"
+      ]
     },
     {
       "slug": "biorhythm",
       "target": "/features/biorhythm/",
       "label": "바이오리듬 오늘의 나를 살펴봐요"
-    },
-    {
-      "slug": "tarot",
-      "target": "/games/moonlit-tarot/",
-      "label": "달의 마녀 타로 카드 세 장에 담긴 이야기"
-    },
-    {
-      "slug": "saju",
-      "target": "/games/starlit-saju/",
-      "label": "별빛 사주팔자 내 삶의 흐름을 읽어요"
     },
     {
       "slug": "restaurants",
@@ -54,11 +45,6 @@
       "slug": "festivals",
       "target": "/games/festival-schedule/index.html",
       "label": "축제일정 이번 주, 어디 갈까요?"
-    },
-    {
-      "slug": "compatibility",
-      "target": "/games/starlit-saju/compatibility.html",
-      "label": "두 사람의 궁합"
     },
     {
       "slug": "ranking",
@@ -184,161 +170,6 @@
       "slug": "drinking",
       "target": "/games/drinking/index.html",
       "label": "술게임"
-    },
-    {
-      "slug": "fans",
-      "target": "/features/fanpages/index.html",
-      "label": "팬페이지 전체 보기"
-    },
-    {
-      "slug": "rescene",
-      "target": "/features/fanpages/idols/rescene.html",
-      "label": "리센느 RESCENE"
-    },
-    {
-      "slug": "ive",
-      "target": "/features/fanpages/idols/ive.html",
-      "label": "아이브 IVE"
-    },
-    {
-      "slug": "aespa",
-      "target": "/features/fanpages/idols/aespa.html",
-      "label": "에스파 aespa"
-    },
-    {
-      "slug": "lesserafim",
-      "target": "/features/fanpages/idols/lesserafim.html",
-      "label": "르세라핌 LE SSERAFIM"
-    },
-    {
-      "slug": "twice",
-      "target": "/features/fanpages/idols/twice.html",
-      "label": "트와이스 TWICE"
-    },
-    {
-      "slug": "illit",
-      "target": "/features/fanpages/idols/illit.html",
-      "label": "아일릿 ILLIT"
-    },
-    {
-      "slug": "a2omay",
-      "target": "/features/fanpages/idols/a2omay.html",
-      "label": "에이투오 메이 A2O MAY"
-    },
-    {
-      "slug": "a2olite",
-      "target": "/features/fanpages/idols/a2olite.html",
-      "label": "에이투오 라이트 A2O LITE"
-    },
-    {
-      "slug": "a2osoul",
-      "target": "/features/fanpages/idols/a2osoul.html",
-      "label": "에이투오 소울 A2O SOUL"
-    },
-    {
-      "slug": "nmixx",
-      "target": "/features/fanpages/idols/nmixx.html",
-      "label": "엔믹스 NMIXX"
-    },
-    {
-      "slug": "babymonster",
-      "target": "/features/fanpages/idols/babymonster.html",
-      "label": "베이비몬스터 BABYMONSTER"
-    },
-    {
-      "slug": "hearts2hearts",
-      "target": "/features/fanpages/idols/hearts2hearts.html",
-      "label": "하츠투하츠 Hearts2Hearts"
-    },
-    {
-      "slug": "kissoflife",
-      "target": "/features/fanpages/idols/kissoflife.html",
-      "label": "키스오브라이프 KISS OF LIFE"
-    },
-    {
-      "slug": "kiiikiii",
-      "target": "/features/fanpages/idols/kiiikiii.html",
-      "label": "키키 KiiiKiii"
-    },
-    {
-      "slug": "blackpink",
-      "target": "/features/fanpages/idols/blackpink.html",
-      "label": "블랙핑크 BLACKPINK"
-    },
-    {
-      "slug": "stayc",
-      "target": "/features/fanpages/idols/stayc.html",
-      "label": "스테이씨 STAYC"
-    },
-    {
-      "slug": "idle",
-      "target": "/features/fanpages/idols/idle.html",
-      "label": "아이들 i-dle"
-    },
-    {
-      "slug": "bts",
-      "target": "/features/fanpages/idols/bts.html",
-      "label": "방탄소년단 BTS"
-    },
-    {
-      "slug": "seventeen",
-      "target": "/features/fanpages/idols/seventeen.html",
-      "label": "세븐틴 SEVENTEEN"
-    },
-    {
-      "slug": "straykids",
-      "target": "/features/fanpages/idols/straykids.html",
-      "label": "스트레이 키즈 Stray Kids"
-    },
-    {
-      "slug": "txt",
-      "target": "/features/fanpages/idols/txt.html",
-      "label": "투모로우바이투게더 TXT"
-    },
-    {
-      "slug": "enhypen",
-      "target": "/features/fanpages/idols/enhypen.html",
-      "label": "엔하이픈 ENHYPEN"
-    },
-    {
-      "slug": "riize",
-      "target": "/features/fanpages/idols/riize.html",
-      "label": "라이즈 RIIZE"
-    },
-    {
-      "slug": "boynextdoor",
-      "target": "/features/fanpages/idols/boynextdoor.html",
-      "label": "보이넥스트도어 BOYNEXTDOOR"
-    },
-    {
-      "slug": "tws",
-      "target": "/features/fanpages/idols/tws.html",
-      "label": "투어스 TWS"
-    },
-    {
-      "slug": "nctdream",
-      "target": "/features/fanpages/idols/nctdream.html",
-      "label": "엔시티 드림 NCT DREAM"
-    },
-    {
-      "slug": "ateez",
-      "target": "/features/fanpages/idols/ateez.html",
-      "label": "에이티즈 ATEEZ"
-    },
-    {
-      "slug": "treasure",
-      "target": "/features/fanpages/idols/treasure.html",
-      "label": "트레저 TREASURE"
-    },
-    {
-      "slug": "nctwish",
-      "target": "/features/fanpages/idols/nctwish.html",
-      "label": "엔시티 위시 NCT WISH"
-    },
-    {
-      "slug": "andteam",
-      "target": "/features/fanpages/idols/andteam.html",
-      "label": "앤팀 &TEAM"
     },
     {
       "slug": "settings",

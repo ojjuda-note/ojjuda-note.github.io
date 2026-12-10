@@ -29,9 +29,6 @@
     '/note/': '익명카드', '/note/index.html': '익명카드',
     '/guide.html': '이용 안내', '/gift.html': '선물',
     '/admin/': '관리자 모드', '/admin/index.html': '관리자 모드',
-    '/features/fanpages/': '팬페이지 목록',
-    '/features/fanpages/index.html': '팬페이지 목록',
-    '/features/fanpages/artist.html': '아티스트 팬페이지',
     '/features/biorhythm': '바이오리듬',
     '/features/biorhythm/': '바이오리듬',
     '/features/biorhythm/index.html': '바이오리듬',
@@ -68,10 +65,6 @@
       const tab = url.searchParams.has('admin') ? 'admin' : (url.searchParams.get('tab') || 'hub');
       const id = Object.hasOwn(tabs, tab) ? tab : 'hub';
       return page('world:' + id, tabs[id]);
-    }
-    if (pathname === '/features/fanpages/artist.html') {
-      const artist = url.searchParams.get('group');
-      if (artist === 'rescene') return page('fanpage:rescene', '리센느 팬페이지');
     }
     if (!Object.hasOwn(pages, pathname)) return null;
     return page('page:' + pathname, pages[pathname]);

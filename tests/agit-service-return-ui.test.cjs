@@ -22,7 +22,7 @@ test('daily service headers return to Agit and date map controls stay usable on 
     });
     for (const width of [320, 390, 1024]) {
       await page.setViewportSize({ width, height: 800 });
-      for (const url of ['/date/', '/features/fanpages/', '/features/fanpages/artist.html?group=rescene', '/features/biorhythm/']) {
+      for (const url of ['/date/', '/features/biorhythm/']) {
         await page.goto(origin + url, { waitUntil: 'domcontentloaded' });
         const header = page.getByRole('banner');
         const back = header.getByRole('link', { name: '아지트로 돌아가기', exact: true });

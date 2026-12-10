@@ -17,12 +17,7 @@ test('retired vacancy alerts are not offered in the Arcade or guide', () => {
   assert.equal(appVersion, JSON.parse(read('version.json')).version);
 });
 
-test('old vacancy links show an end-of-service notice without subscribing', () => {
-  for (const page of ['star/index.html', 'byeolcheonji/index.html']) {
-    const html = read(page);
-    assert.match(html, /운영을 종료했어요/);
-    assert.match(html, /기존 알림 발송이 중단/);
-    assert.match(html, /href="\/world\.html\?tab=hub"/);
-    assert.doesNotMatch(html, /\/byeolcheonji\/app\.js|location\.replace/);
-  }
+test('the retired vacancy page is removed from the site', () => {
+  assert.equal(fs.existsSync(path.join(root, 'byeolcheonji')), false);
+  assert.doesNotMatch(read('shared/navigation/short-links.json'), /byeolcheonji/);
 });

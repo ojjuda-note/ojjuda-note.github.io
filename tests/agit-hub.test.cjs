@@ -18,7 +18,7 @@ test('all five daily missions stay together; the page target rotates in order',(
   for(let offset=0;offset<21;offset++){
     const day=plus(date,offset);
     assert.deepEqual(hub.missions(day),missionIds);
-    assert.equal(hub.visitTarget(day).id,['festival','restaurants','fanpages','group'][offset%4]);
+    assert.equal(hub.visitTarget(day).id,['festival','restaurants','group'][offset%3]);
     assert.ok(['chosung','trivia'].includes(hub.quizMode(day)));
     if(offset)assert.notEqual(hub.quizMode(day),hub.quizMode(plus(day,-1)));
   }
@@ -139,12 +139,12 @@ test('real visits and all five missions persist independently of game preview',a
     assert.deepEqual(openedGames,['spot']);
     await expectCompleted(['park','baseball','quiz','recommend']);
     context.g.tab='hub';
-    assert.equal(activeHub.visitTarget(today).id,'group');
-    const visitSave=context.markAgitPageVisit('group');
-    context.navigateAgitPage('/groups/',visitSave);
+    assert.equal(activeHub.visitTarget(today).id,'festival');
+    const visitSave=context.markAgitPageVisit('festival');
+    context.navigateAgitPage('/world.html?game=festival',visitSave);
     assert.deepEqual(departures,[],'leaving the page waits for the completed visit to save');
     await expectCompleted(missionIds);
-    assert.deepEqual(departures,['/groups/']);
+    assert.deepEqual(departures,['/world.html?game=festival']);
     assert.match(host.outerHTML,/aria-valuemax="5" aria-valuenow="5"/);
     assert.equal((host.outerHTML.match(/ is-done/g)||[]).length,5);
     const writesBeforeRepeat=localWrites,cloudBeforeRepeat=cloudWrites;
@@ -317,11 +317,11 @@ test('alternating daily quizzes use all 24 questions once per cycle without chan
   assert.equal(hub.isComplete(settings,'quiz','2026-12-10'),true);
 });
 
-test('Agit markup contains one five-mission panel and Daily fan content',()=>{
+test('Agit markup contains one five-mission panel and the daily tools',()=>{
   const games={spot:{name:'틀린그림찾기'},festival:{name:'축제일정',test:true},group:{name:'그룹',test:true,memberOnly:true},poker:{name:'세븐포커',test:true,age:19}};
   const settings={};
   const html=hub.markup(settings,games,date);
-  for(const label of ['아지트','오늘의 추천게임','방문 도장','오늘의 미션','일상','팬페이지','오쭈다 같이'])assert.ok(html.includes(label),label);
+  for(const label of ['아지트','오늘의 추천게임','방문 도장','오늘의 미션','일상','오쭈다 같이'])assert.ok(html.includes(label),label);
   assert.ok(!html.includes('세븐포커'),'adult games stay out of Daily');
   assert.ok(html.includes('data-act="agit-stamp"'));
   assert.ok(html.includes('data-act="agit-play"'));

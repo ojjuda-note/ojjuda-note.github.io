@@ -44,7 +44,7 @@ test('every sitemap destination is a one-level address with an existing target',
 });
 
 test('the sitemap covers the current local and multiplayer drinking catalogs', () => {
-  const section = html.slice(html.indexOf('id="drinking"'), html.indexOf('class="map-section fan-section"'));
+  const section = html.slice(html.indexOf('id="drinking"'), html.indexOf('<div class="help-grid" id="help">'));
   assert.equal((section.match(/class="drink-card"/g) || []).length, localGames.length);
   for (const game of localGames) {
     const route = catalog.routes.find(route => route.target === `/games/drinking/local/#${game.id}`);

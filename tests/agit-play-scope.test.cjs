@@ -93,7 +93,7 @@ test('all published aliases resolve to the same Play boundary as their destinati
   for (const route of catalog.routes) {
     const target = new URL(route.target, home);
     const pathName = target.pathname.replace(/index\.html$/, '');
-    const utility = ['/games/certified-restaurants/', '/games/festival-schedule/', '/games/moonlit-tarot/', '/games/starlit-saju/', '/games/starlit-saju/compatibility.html'].includes(pathName);
+    const utility = ['/games/certified-restaurants/', '/games/festival-schedule/'].includes(pathName);
     const expected = target.searchParams.has('game') || target.searchParams.get('tab') === 'arcade' || /^\/features\/arcade\//.test(pathName) || (pathName.startsWith('/games/') && !utility);
     for (const suffix of ['', '/', '/index.html']) assert.equal(f.scope.isBlockedUrl('/' + route.slug + suffix), expected, route.slug + suffix);
   }
@@ -101,7 +101,7 @@ test('all published aliases resolve to the same Play boundary as their destinati
     assert.equal(f.scope.isBlockedUrl(url), true, url);
     assert.equal(f.scope.urlFor(url), home, url);
   }
-  for (const url of ['/groups/?standalone=1', '/park/', '/pajang/', '/games/moonlit-tarot/index.html', '/games/certified-restaurants/index.html', '/games/starlit-saju/compatibility.html']) assert.equal(f.scope.isBlockedUrl(url), false, url);
+  for (const url of ['/groups/?standalone=1', '/park/', '/pajang/', '/games/certified-restaurants/index.html']) assert.equal(f.scope.isBlockedUrl(url), false, url);
   f.close();
 });
 
