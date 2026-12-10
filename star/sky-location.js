@@ -1,17 +1,78 @@
 import {angles,bearing,clamp,eq,observer,rad,transform,wrap} from './astro.js';
 import {constellationOf} from './deep-sky.js';
 
-const fallback={lat:37.5665,lon:126.978,live:false};
-export function observerPlace(){
- try{
-  const saved=JSON.parse(sessionStorage.getItem('sky-place'));
-  if(saved&&Number.isFinite(saved.lat)&&Number.isFinite(saved.lon)&&Date.now()-saved.at<600000)
-   return {lat:saved.lat,lon:saved.lon,live:true};
- }catch{}
- return {...fallback};
-}
-export function savePlace(site){
- try{sessionStorage.setItem('sky-place',JSON.stringify({lat:site.lat,lon:site.lon,at:Date.now()}));}catch{}
+// Never restore coordinates from the old ten-minute session cache.
+try{sessionStorage.removeItem('sky-place');}catch{}
+export function observerPlace(){return {lat:37.5665,lon:126.978,live:false};}
+let usedHere=false;
+
+// Navigation reuses the map module. Only the visible route owns a request.
+// getCurrentPosition cannot be cancelled, so retire callbacks with their route.
+export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},prompt=false,article=false}){
+ let permission,revision=0,pending=false,live=false,away=false;
+ const active=()=>!signal.aborted&&!away&&!document.hidden;
+ function reset(){
+  revision++;
+  if(pending){pending=false;busy(false);}
+  if(live){live=false;change(observerPlace());}
+ }
+ function permissionChanged(){
+  if(permission.state!=='granted'){usedHere=false;reset();}
+  else if(!pending&&!live&&(!article||usedHere))request(false);
+ }
+ function observe(next){
+  if(permission===next)return;
+  permission?.removeEventListener?.('change',permissionChanged);
+  permission=next;
+  permission?.addEventListener?.('change',permissionChanged);
+ }
+ async function check(){
+  try{return await navigator.permissions?.query({name:'geolocation'});}catch{return null;}
+ }
+ async function resume(initial=false){
+  if(!active()||pending||live)return;
+  const ticket=++revision,status=await check();
+  if(!active()||ticket!==revision)return;
+  observe(status);
+  if(status?.state==='granted'&&(!article||usedHere))request(false);
+  else if(initial&&prompt&&status?.state==='prompt')request(false);
+ }
+ function request(manual=true){
+  if(!active()||pending)return;
+  const ticket=++revision;
+  function fail(reason){
+   if(ticket!==revision||signal.aborted)return;
+   if(reason?.code===1)usedHere=false;
+   reset();
+   if(manual)error(reason?.code===1?'denied':'unavailable');
+  }
+  if(!navigator.geolocation){fail();return;}
+  pending=true;busy(true);
+  async function accept({coords,timestamp}){
+   if(ticket!==revision||!active())return;
+   const status=await check();
+   if(ticket!==revision||!active())return;
+   if(status)observe(status);
+   if(permission&&permission.state!=='granted'){fail({code:1});return;}
+   const {latitude:lat,longitude:lon}=coords||{};
+   if(!Number.isFinite(lat)||Math.abs(lat)>90||!Number.isFinite(lon)||Math.abs(lon)>180||
+      (Number.isFinite(timestamp)&&Date.now()-timestamp>30000)){fail();return;}
+   revision++;pending=false;busy(false);live=true;usedHere=true;
+   change({lat,lon,live:true},manual);
+  }
+  try{navigator.geolocation.getCurrentPosition(accept,fail,{maximumAge:0,timeout:10000});}
+  catch{fail();}
+ }
+ function visibility(){if(document.hidden)reset();else resume();}
+ function hide(){away=true;reset();}
+ function show(){if(away){away=false;resume();}}
+ if(signal.aborted)return request;
+ document.addEventListener('visibilitychange',visibility,{signal});
+ window.addEventListener('pagehide',hide,{signal});
+ window.addEventListener('pageshow',show,{signal});
+ signal.addEventListener('abort',()=>{observe(null);reset();},{once:true});
+ resume(true);
+ return request;
 }
 export function coordinates(vec){
  return {ra:wrap(Math.atan2(vec[1],vec[0])/rad),dec:Math.asin(clamp(vec[2],-1,1))/rad};

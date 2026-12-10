@@ -4,9 +4,9 @@ import {satelliteLayer} from './satellites.js';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
-import {photoViewer} from './photos.js';
-import {observerPlace,positionOf,savePlace} from './sky-location.js';
-import {readStar,starLink} from './star-entry.js';
+import {photoViewer} from './photos.js?v=20261210-star-gps1';
+import {observerPlace,positionOf,bindSkyLocation} from './sky-location.js?v=20261210-star-gps1';
+import {readStar,starLink} from './star-entry.js?v=20261210-star-gps1';
 import {makeBackdrop} from './backdrop.js';
 import {nightLighting,pointVisibility} from './sky-light.js';
 import {moonInView,lunarRenderer} from './moon.js';
@@ -487,7 +487,7 @@ function selectAt(x,y){
 const mapTools=$('mapTools');
 $('openMapTools').onclick=()=>mapTools.showModal();
 $('photoButton').addEventListener('click',()=>mapTools.close());
-photoViewer(()=>{
+const refreshPhoto=photoViewer(()=>{
  if(!initialized||!cam)return null;
  const object=shownObject?.id==='Moon'?null:shownObject;
  if(object?.planet)return object;
@@ -621,16 +621,20 @@ async function startSensor(quiet=false){
  }catch{stopSensor();if(!quiet)toast('방향 권한을 허용해 주세요.');}
 }
 $('track').onclick=()=>{if(sensor==='on'||(sensor==='waiting'&&!quietPending)){stopSensor();drawSoon();return;}if(quietPending)stopSensor();startSensor();if(!loc.live&&!locating)locate(true);};
-function locate(notify=true){
- if(locating)return;
- if(!navigator.geolocation){if(notify)toast('이 브라우저에서는 위치를 받을 수 없어요.');return;}
- locating=true;$('locate').disabled=true;$('locate').querySelector('span').textContent='확인 중';
- navigator.geolocation.getCurrentPosition(({coords})=>{
-  Object.assign(loc,{lat:coords.latitude,lon:coords.longitude,live:true});savePlace(loc);locating=false;$('locate').disabled=false;$('locate').querySelector('span').textContent='내 위치';
-  $('place').textContent='현재 위치';$('coords').textContent=Math.abs(loc.lat).toFixed(2)+'° '+(loc.lat<0?'S':'N')+'  '+Math.abs(loc.lon).toFixed(2)+'° '+(loc.lon<0?'W':'E');
-  if(initialized){updateSky(true);satellites.resume();drawSoon();}if(notify)toast('현재 위치를 적용했어요.',1700);
- },err=>{locating=false;$('locate').disabled=false;$('locate').querySelector('span').textContent='내 위치';if(notify)toast(err.code===1?'위치 권한을 허용해 주세요.':'현재 위치를 확인할 수 없어요.');},
- {enableHighAccuracy:false,maximumAge:120000,timeout:10000});
+let locate=()=>{};
+function setLocationBusy(pending){
+ locating=pending;
+ $('locate').disabled=pending;
+ $('locate').querySelector('span').textContent=pending?'확인 중':'내 위치';
+}
+function applyPlace(site,manual){
+ Object.assign(loc,site);
+ $('place').textContent=loc.live?'현재 위치':'서울 기준';
+ $('coords').textContent=Math.abs(loc.lat).toFixed(2)+'° '+(loc.lat<0?'S':'N')+'  '+Math.abs(loc.lon).toFixed(2)+'° '+(loc.lon<0?'W':'E');
+ lunarRise=null;
+ updateSky(true);refreshPhoto();satellites.resume();drawSoon();
+ if(manual)toast('현재 위치를 적용했어요.',1700);
+ else if(!loc.live&&$('toast').textContent==='현재 위치를 적용했어요.')toast('');
 }
 $('locate').onclick=()=>locate();
 chart.addEventListener('pointerdown',e=>{
@@ -666,10 +670,8 @@ try{
  catalog=data;terrain=ridge.map(alt=>alt/1.7-8.7);groundCeiling=Math.sin((Math.min(...terrain)-.55)*rad);stars=catalog.stars.map(([ra,dec,mag,bv,hip,name,con,ly])=>({vec:eq(ra,dec),mag,hip,name,con,ly,color:colorIndex(bv===''?.4:Number(bv))}));
  figures=catalog.figures.map(([id,name,latin,ra,dec,raw],i)=>({id,key:id+i,name,latin,ra,dec,vec:eq(ra,dec),raw,paths:raw.map(l=>l.map(p=>eq(...p))),color:colors[i%colors.length]}));
  backdrop=makeBackdrop($('space'),galaxy,horizon);initialized=true;resize();updateSky();drawSoon();
- if(loc.live){$('place').textContent='현재 위치';$('coords').textContent=loc.lat.toFixed(2)+'°, '+loc.lon.toFixed(2)+'°';}
  new ResizeObserver(resize).observe($('view'));
  if(mapScreen.hidden)suspendMap();
- if(navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state!=='denied')locate(false);}).catch(()=>{});
 }catch(e){console.error(e);toast('별지도를 불러오지 못했어요. 새로고침해 주세요.',60000);}
 
 function suspendMap(){
@@ -686,6 +688,8 @@ export async function showMap(params,signal){
  mapActive=true;
  resize();tick();satellites.resume();loadSkyDetail();drawSoon();showers.setActive(true);
  signal.addEventListener('abort',suspendMap,{once:true});
+ locate=bindSkyLocation({signal,change:applyPlace,busy:setLocationBusy,prompt:firstMapVisit,
+  error:reason=>toast(reason==='denied'?'위치 권한을 허용해 주세요.':'현재 위치를 확인할 수 없어요.')});
  if(!params.size&&lastMapSearch)hideObject();
  lastMapSearch=params.toString();
  if(params.size)await openLinkedTarget(params,signal);

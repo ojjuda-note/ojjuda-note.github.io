@@ -1,8 +1,8 @@
 import {asset,el,fail,link,sourceLink} from './reading-ui.js';
-import {equatorialText,observerPlace,positionOf} from './sky-location.js';
-import {readStar,starLink} from './star-entry.js';
+import {equatorialText,observerPlace,positionOf,bindSkyLocation} from './sky-location.js?v=20261210-star-gps1';
+import {readStar,starLink} from './star-entry.js?v=20261210-star-gps1';
 import {starId} from './deep-sky.js';
-import {surveyUrls} from './photos.js';
+import {surveyUrls} from './photos.js?v=20261210-star-gps1';
 import {stories} from './stories.js';
 
 const conLink=id=>'./stories.html?con='+encodeURIComponent(id);
@@ -64,18 +64,24 @@ function facts(aside,pairs,url){
  for(const [k,v] of pairs){if(v){dl.append(el('dt',k),el('dd',v));}}
  aside.append(dl,link('지도에서 보기',url,'action primary'));
 }
-function observation(body,sample,mapUrl,catalog){
+function observation(body,sample,mapUrl,catalog,signal){
  const fig=el('figure'),frame=el('div',undefined,'picture hero-story');
  const image=new Image();image.alt=sample.name+' 주변의 관측 사진';frame.append(image,link('사진 위치 보기',mapUrl,'action on-image'));
- const caption=el('figcaption',sample.name+' 주변 · DSS2 관측 사진','credit');const p=positionOf(sample,observerPlace(),catalog);
- caption.append(el('div',p.site+' · '+p.con+' · '+p.bearing+' · '+p.state));
+ const caption=el('figcaption',sample.name+' 주변 · DSS2 관측 사진','credit');
+ const direction=el('div');caption.append(direction);
+ const change=site=>{
+  const p=positionOf(sample,site,catalog);
+  direction.textContent=p.site+' · '+p.con+' · '+p.bearing+' · '+p.state;
+ };
+ change(observerPlace());
+ bindSkyLocation({signal,change,article:true});
  fig.append(frame,caption);body.append(fig);
  const options=[sample.file,...surveyUrls(sample,sample.fov).map(o=>o.url)].filter(Boolean);
  let i=0;image.onerror=()=>{if(++i<options.length)image.src=options[i];else fig.hidden=true;};image.src=options[0];
 }
-function conArticle(root,f,extra,catalog,photos,starExtra){
+function conArticle(root,f,extra,catalog,photos,starExtra,signal){
  const {body,aside}=articleLayout(root,f.name,f.latin+' · '+f.id,'./stories.html','별자리 목록');
- const sample=photos[f.id];if(sample)observation(body,sample,'./?field='+encodeURIComponent(f.id),catalog);
+ const sample=photos[f.id];if(sample)observation(body,sample,'./?field='+encodeURIComponent(f.id),catalog,signal);
  const text=el('div',undefined,'reading body-copy');body.append(text);
  sections(text,'이름에 담긴 이야기',[stories[f.id],extra.history]);
  sections(text,'하늘에서 찾기',[extra.observe]);
@@ -88,11 +94,11 @@ function conArticle(root,f,extra,catalog,photos,starExtra){
  body.append(sourceLink('자료 · Constellation Guide',extra.source));
  facts(aside,[['국제 약자',f.id],['자리의 기준점',equatorialText(f.ra,f.dec)],['관측 사진',sample?.name]],'./?con='+encodeURIComponent(f.id));
 }
-function starArticle(root,star,f,extra,photos,catalog){
+function starArticle(root,star,f,extra,photos,catalog,signal){
  const {body,aside}=articleLayout(root,star.name,(extra?.latin?extra.latin+' · ':'')+starId(star.hip),starIndex,'별 목록');
  const sample=photos[star.con];
  const matches=sample&&Math.abs(((star.ra-sample.ra+540)%360)-180)<.002&&Math.abs(star.dec-sample.dec)<.002;
- observation(body,matches?sample:{name:star.name,ra:star.ra,dec:star.dec,fov:.65},starLink(star,'./'),catalog);
+ observation(body,matches?sample:{name:star.name,ra:star.ra,dec:star.dec,fov:.65},starLink(star,'./'),catalog,signal);
  const text=el('div',undefined,'reading body-copy');body.append(text);
  const distance=star.ly>0?'약 '+star.ly.toLocaleString('ko-KR')+'광년':'';
  if(extra){
@@ -117,11 +123,11 @@ export async function renderStories(root,params,signal){
   if(params.has('con')){
    const f=figures.get(params.get('con')),extra=await asset('constellation-extra.json');
    if(signal.aborted)return;
-   if(f&&extra[f.id])conArticle(root,f,extra[f.id],catalog,photos,stellar);else fail('별자리를 찾을 수 없어요','./stories.html');
+   if(f&&extra[f.id])conArticle(root,f,extra[f.id],catalog,photos,stellar,signal);else fail('별자리를 찾을 수 없어요','./stories.html');
   }else if(params.has('star')){
    const star=await readStar(params,catalog);
    if(signal.aborted)return;
-   if(star)starArticle(root,star,figures.get(star.con),stellar[star.hip],photos,catalog);else fail('별을 찾을 수 없어요',starIndex);
+   if(star)starArticle(root,star,figures.get(star.con),stellar[star.hip],photos,catalog,signal);else fail('별을 찾을 수 없어요',starIndex);
   }else index(root,params,figures,catalog,photos,stellar);
  }catch{if(!signal.aborted)fail('별 이야기를 불러오지 못했어요','./stories.html');}
 }
