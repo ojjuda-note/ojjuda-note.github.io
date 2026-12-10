@@ -59,6 +59,6 @@ window.OJJUDA_CONFIG = {
   if (routeJunior() || juniorPage || path.startsWith('/agit/guardian/') || document.currentScript?.hasAttribute('data-junior-route-only')) return;
   if (!['ojjuda.kr', 'www.ojjuda.kr'].includes(location.hostname.toLowerCase())) return;
   const activityScript = document.createElement('script');
-  activityScript.src = '/shared/activity/member-navigation.js?v=20261204-makgo-name1';
+  activityScript.src = '/shared/activity/member-navigation.js?v=20261210-cleanup1';
   document.head.append(activityScript);
 })();

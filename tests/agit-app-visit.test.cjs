@@ -19,10 +19,6 @@ function storage() {
 }
 
 test('Together and each web app page record arrival on the destination, including the star redirect',()=>{
-  const shelf=read('storeroom/index.html');
-  assert.doesNotMatch(shelf,/class="drawer |data-focus-entry/,'the emptied storeroom keeps no app drawers');
-  assert.match(shelf,/지금은 비어 있어요/);
-  assert.doesNotMatch(shelf,/app-visit\.js|오쭈다 둘이/);
   const published=JSON.parse(read('shared/navigation/short-links.json')).routes.filter(route=>route.publishEntry);
   for(const url of ['/doori/','/park/','/pajang/','/lifetime/','/star/']){
     const source=published.find(route=>'/'+route.slug+'/'===url)?.target || url;

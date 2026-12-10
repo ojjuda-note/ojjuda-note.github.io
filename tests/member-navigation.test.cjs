@@ -45,9 +45,9 @@ test('records the exact tab and game without URL query values', async () => {
   const { events, listeners } = await harness();
   assert.deepEqual(events[0].payload, { p_kind: 'page', p_key: 'world:arcade', p_title: '오락실' });
   click(listeners, { act: 'game-open', v: 'solitaire' });
-  click(listeners, null, 'https://ojjuda.kr/features/fanpages/artist.html?group=rescene&token=private');
+  click(listeners, null, 'https://ojjuda.kr/features/biorhythm/?token=private');
   assert.deepEqual(events[1].payload, { p_kind: 'game', p_key: 'solitaire', p_title: '솔리테어' });
-  assert.deepEqual(events[2].payload, { p_kind: 'page', p_key: 'fanpage:rescene', p_title: '리센느 팬페이지' });
+  assert.deepEqual(events[2].payload, { p_kind: 'page', p_key: 'feature:biorhythm', p_title: '바이오리듬' });
   assert.equal(JSON.stringify(events).includes('private'), false);
   assert.ok(events.every(entry => entry.options.keepalive));
 });

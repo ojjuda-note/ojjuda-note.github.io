@@ -47,7 +47,7 @@ function fixture(url='https://ojjuda.kr/world.html'){
   }
   // The main menu replaces the duplicate group tile.
   assert.deepEqual([...w.document.querySelectorAll('#agit-daily .agit-life-grid > a')].map(el => el.getAttribute('href')),
-    ['/doori/','/features/fanpages/index.html']);
+    ['/doori/']);
   assert.equal(w.document.querySelector('#agit-daily [data-act=agit-daily]'),null);
   assert.equal(w.document.querySelector('#agit-daily h2').textContent,'일상 둘러보기');
   assert.deepEqual([...w.document.querySelectorAll('[data-act=agit-daily][aria-label*="회원 전용"]')].map(b=>b.dataset.v),[]);
@@ -57,11 +57,12 @@ function fixture(url='https://ojjuda.kr/world.html'){
   assert.equal(bannerRow.parentElement.lastElementChild,bannerRow,'service banners close the settings list');
   assert.equal(bannerRow.parentElement.querySelector('.app-store-downloads,[data-store-app]'),null,'app download links are gone from Settings');
   assert.deepEqual([...bannerRow.querySelectorAll('.ojjuda-service-banner')].map(link=>link.dataset.service),['park','pajang','focus','star','lifetime']);
-  assert.ok(bannerRow.querySelector('[data-service=focus]').hasAttribute('download'),'the Focus banner downloads the APK');
+  assert.equal(new URL(bannerRow.querySelector('[data-service=focus]').href).pathname,'/tester/','the Focus banner opens the tester signup');
   const parkBanner=bannerRow.querySelector('[data-service="park"]');
-  assert.equal(new URL(parkBanner.href).pathname,'/park/');
-  assert.equal(parkBanner.dataset.act,undefined,'Park opens as its own document, not inside World');
-  assert.equal(active(),'my','direct Park links do not initialize the old iframe');
+  assert.equal(new URL(parkBanner.href).pathname,'/tester/','every service banner opens the tester signup');
+  assert.equal(new URL(parkBanner.href).searchParams.get('from'),'park');
+  assert.equal(parkBanner.dataset.act,undefined,'banners leave World as their own document');
+  assert.equal(active(),'my','banner links do not initialize the old iframe');
   const help=w.document.querySelector('[data-my-group="help"]');
   assert.ok(help.querySelector('a[href^="/guide.html"]'),'help has a single usage-guide entry');
   assert.equal(help.querySelector('a[href*="organization"],a[href*="creator.html"]'),null,'internal organization and duplicate creator shortcuts are removed');

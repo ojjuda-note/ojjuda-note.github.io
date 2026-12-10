@@ -23,11 +23,8 @@
   partyroulette:'1.11.1',
   drinking:'1.31.1',
   shapematch:'1.8.1',
-  tarot:'1.12.5',
-  saju:'2.17.5',
   group:'1.2.4',
   chacha_rush:'1.5.3',
-  byeolcheonji:'1.0.5',
   festival:'1.6.17',
   restaurants:'1.13.22',
   recommendations:'1.7.2',
@@ -65,7 +62,6 @@
  const recommendedRestaurantScript='/games/certified-restaurants/recommended-restaurants.js?v=20261110-navigation-return1';
  const groups={
   group:[],
-  byeolcheonji:[],
   festival:['/games/festival-schedule/world-festival-schedule.css?v=20261204-outing-map1','/games/festival-schedule/world-festival-schedule.js?v=20261204-maplist1'],
   restaurants:[...restaurantRatings,...restaurantComments,...restaurantLocation,'/games/certified-restaurants/world-restaurant-guide.css?v=20261204-outing-map1','/games/certified-restaurants/world-restaurant-guide.js?v=20261208-restaurants-c2s53-gunsan2','/games/certified-restaurants/recommended-restaurants.css?v=20261106-source-folders1',recommendedRestaurantScript],
   recommendations:[...restaurantRatings,...restaurantComments,...restaurantLocation,'/games/certified-restaurants/recommended-restaurants.css?v=20261106-source-folders1',recommendedRestaurantScript],

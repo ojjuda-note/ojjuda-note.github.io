@@ -18,7 +18,6 @@
 | 게임·기능 | 프런트 소스 | 서버 함수 |
 | --- | --- | --- |
 | 오늘의 바이오리듬 | `features/biorhythm/` (`payment.mjs`, `saved-birthdays.mjs`) | 생일과 기준일로 브라우저에서 23·28·33일 곡선을 계산하는 재미용 기능. `biorhythm_buy_v1`·`biorhythm_status_v1`로 생년월일별 5쭈, 해당 결제 시점부터 24시간 재조회·날짜 이동 무료. 입력한 생일은 회원별로 이 기기의 목록에 저장하며 선택·삭제는 무차감. 이용권은 생일 해시로 확인하고 원본 출생 정보·계산 결과는 서버로 보내지 않음 |
-| 별빛 사주팔자 | `games/starlit-saju/` | 브라우저 내 원국·세운·월운 계산, `saju_reading_buy_v2` / `saju_reading_status_v2`로 평생운·연간운·월별운 각각 10쭈 이용 확인. 출생 정보 원문은 저장하지 않음 |
 | 바람의 궁수 | `games/forest-archer/` | `game-action` |
 | 나사 풀기 | `games/screw/` | `flat-drill-clear* (운영 보정 도구)` |
 | 막고 | `games/matgo/` | `matgo` |
@@ -41,8 +40,6 @@
 | 맛집·추천 | `games/certified-restaurants/` | `DB RPC` |
 | 데이트 | `date/index.html`, `features/date-guide/` | 공식 출처 기반 카페·산책·드라이브·이색 체험. 맛집·축제 중복 제외, 기기 저장, 둘이 코스 연결. 갱신 절차는 `features/date-guide/MAINTENANCE.md` |
 | 그룹 | `groups/app.js`, `app/world/world-group-tab.js` | `group_board / group_invitation / group_home / group_covers / group_cover RPC`. 화면은 `/world.html?tab=group` 하나로 통합. `/groups/`와 옛 standalone 주소는 그룹·초대·추천인 정보를 보존해 통합 화면으로 이동 |
-| 팬페이지 (리센느·아이돌) | `features/fanpages/` | `정적 공식 출처 링크` |
-| 별천지 빈방 (2026-11-10 운영 종료) | `byeolcheonji/`, `star/` 종료 안내 화면 | `byeolcheonji` 서버·기록은 보관, 정기 작업은 중단 |
 | 통합 게임 순위 화면 | `features/arcade/monthly-ranking.html`, `.css`, `.js` | 전체 게임 1위·게임별 TOP10·내 순위·지난 월 기록을 한 화면에서 선택. 월 경계는 한국시간 오전 1시. 지난 모든 월은 원래 `archives.winners`를 사용하며 임의 운영자 표시나 지급자 대체 없음. 지급 여부는 순위표에 표시하지 않음. 보상도 같은 월간 보관 결과를 기준으로 선정. 11월 지급 정정은 비공개 감사표에 원본과 함께 보존. 옛 `all-rankings.html`은 게임·월 선택을 보존하는 이동용 페이지 |
 | 공개 조직도 | `features/organization/` (`index.html`, `page.js`, `chart.js`, `style.css`, `organization.json`) | 파장 설정 → 도움말에서 로그인 없이 보는 AI 업무 조직. 아지트·공원 일반 메뉴에서는 제외. 공개 JSON에는 이름·등급·일반 역할·조직 구조만 포함하며 내부 점검·평가·실적·자동화 자료는 제외 |
 | 운영본부 내부 조직도 | `admin/operations.html`, `operations.js` 및 `features/organization/chart.js`, `style.css` | 관리자 전용 `admin_organization_read` RPC와 `admin_organization_documents`의 RLS 유지. AI 배정 기능 없이 운영본부 조직과 담당 업무를 관리자 화면에서 조회 |

@@ -32,10 +32,7 @@
   } catch (_) {}
   const playSafeDestinations = new Set([
     '/games/certified-restaurants/',
-    '/games/festival-schedule/',
-    '/games/moonlit-tarot/',
-    '/games/starlit-saju/',
-    '/games/starlit-saju/compatibility.html'
+    '/games/festival-schedule/'
   ]);
   function isPlaySafeBlockedUrl(value) {
     let target;
@@ -90,7 +87,7 @@
       html[data-play-store-agit="true"] [data-id="arcade"],
       html[data-play-store-agit="true"] .wd-arcade,
       html[data-play-store-agit="true"] a[href^="/arcade/"],
-      html[data-play-store-agit="true"] a[href*="/games/"]:not([href*="/games/certified-restaurants/"]):not([href*="/games/festival-schedule/"]):not([href*="/games/moonlit-tarot/"]):not([href*="/games/starlit-saju/"]),
+      html[data-play-store-agit="true"] a[href*="/games/"]:not([href*="/games/certified-restaurants/"]):not([href*="/games/festival-schedule/"]),
       html[data-play-store-agit="true"] [data-act="game-open"],
       html[data-play-store-agit="true"] [data-game],
       html[data-play-store-agit="true"] [data-game-id],

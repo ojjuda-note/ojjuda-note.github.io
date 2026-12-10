@@ -146,7 +146,7 @@ function adminPage(t, report, legacyFeatures = []) {
 }
 
 test('Pajang is shown beside all twelve popular features with the same graph scale', async t => {
-  const keys = ['agit', 'arcade', 'park', 'settings', 'portal', 'group', 'fanpages', 'restaurants', 'festival', 'game_stacker', 'game_mole', 'game_runner'];
+  const keys = ['agit', 'arcade', 'park', 'settings', 'portal', 'group', 'restaurants', 'festival', 'game_stacker', 'game_mole', 'game_runner', 'game_other'];
   const host = adminPage(t, { started_at: '2026-11-21T05:00:00Z', uses: 1 }, keys.map((feature, i) => ({ feature, uses: 100 - i })));
   await settle();
   const chart = host.querySelector('[data-chart="features"]');

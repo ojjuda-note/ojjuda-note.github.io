@@ -8,9 +8,7 @@
   const shortRoutes = /* staged short routes */ {};
   const communityTools = new Set(['group', 'restaurants', 'recommendations', 'festival']);
   const utilityPages = new Set([
-    '/games/certified-restaurants/', '/games/festival-schedule/',
-    '/games/moonlit-tarot/', '/games/starlit-saju/',
-    '/games/starlit-saju/compatibility.html'
+    '/games/certified-restaurants/', '/games/festival-schedule/'
   ]);
   let installed = false;
 

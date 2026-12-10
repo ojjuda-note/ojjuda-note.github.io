@@ -13,7 +13,7 @@ const world = read('world.html');
 const version = JSON.parse(read('version.json')).version;
 
 const sections = ['start', 'games', 'together', 'rankings', 'park', 'zu',
-  'settings', 'account', 'discover', 'fortune', 'fanpages', 'pajang', 'focus', 'faq'];
+  'settings', 'account', 'discover', 'pajang', 'focus', 'faq'];
 for (const id of sections) {
   assert.match(guide, new RegExp('href="#' + id + '"'), id + ' menu link');
   assert.match(guide, new RegExp('<section id="' + id + '"'), id + ' section');

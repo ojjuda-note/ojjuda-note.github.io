@@ -12,7 +12,7 @@
     search:'기타 검색',social:'SNS·메신저',external:'외부 사이트',internal:'사이트 내부',campaign:'캠페인' });
   const featureLabels = Object.freeze({
     agit:'아지트',arcade:'오락실',park:'공원',pajang:'파장',settings:'설정',portal:'첫 화면',
-    group:'그룹',fanpages:'팬페이지',restaurants:'인증맛집',festival:'축제일정',tarot:'타로',saju:'사주',biorhythm:'바이오리듬',
+    group:'그룹',restaurants:'인증맛집',festival:'축제일정',biorhythm:'바이오리듬',
     game_chacha_rush:'차차 러시',game_solitaire:'솔리테어',game_archery:'바람의 궁수',
     game_sacheonseong:'사천성',game_mines:'지뢰찾기',game_saetbyeol:'새별',
     game_mole:'두더지 잡기',game_runner:'달리기',game_stacker:'탑 쌓기',
@@ -22,10 +22,10 @@
     game_billiards:'당구',game_matgo:'막고',game_poker:'포커',
     game_roulette:'룰렛',game_photo_ttang:'포토땅따먹기',game_other:'기타 게임'
   });
-  const guestBoardLabels = Object.freeze({park:'공원 카드',group:'그룹',fanpages:'팬페이지',restaurants:'인증맛집'});
+  const guestBoardLabels = Object.freeze({park:'공원 카드',group:'그룹',restaurants:'인증맛집'});
   const agitDetailLabels = Object.freeze({
     agit_stamp:'방문 도장',agit_mission:'오늘의 미션',agit_recommended_game:'오늘의 추천게임',
-    agit_group:'그룹',agit_festival:'축제 일정',agit_restaurants:'인증맛집',agit_fanpages:'팬페이지'
+    agit_group:'그룹',agit_festival:'축제 일정',agit_restaurants:'인증맛집'
   });
   const arcadeDetailLabels = Object.freeze(Object.fromEntries(Object.entries(featureLabels)
     .filter(([key]) => key.startsWith('game_')).map(([key,label]) => ['arcade_' + key,label])));

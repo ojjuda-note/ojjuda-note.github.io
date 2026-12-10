@@ -7,7 +7,6 @@
   const previousVisitPages = [
     {id:'festival', name:'축제'},
     {id:'restaurants', name:'맛집'},
-    {id:'fanpages', name:'팬페이지'},
     {id:'group', name:'그룹'}
   ];
   const missionLabels = {
@@ -258,7 +257,7 @@
             <span class="agit-life-art agit-life-art--scene"><img src="/features/home/theme-illustrations/classic.webp" alt="" width="960" height="640" loading="lazy"></span>
             <span class="agit-life-title"><strong>오쭈다 같이</strong><small>일기 · 사진 · 일정</small></span>
           </a>
-          <a class="agit-life-tile agit-life-tile--4" href="/features/fanpages/index.html" data-act="agit-fan" aria-label="팬페이지"><span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span><span class="agit-life-art"><img src="/features/home/daily-fanpages.webp" alt="" width="600" height="400" loading="lazy"></span><span class="agit-life-title"><strong>팬페이지</strong><small>좋아하는 이야기</small></span></a>
+          
         </div>
       </section>
       <nav class="agit-reading-grid" aria-label="바이오리듬과 오늘의 운세">

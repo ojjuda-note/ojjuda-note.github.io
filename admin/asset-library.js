@@ -7,7 +7,7 @@
   ];
   const gameArt = [
     ['archery', '바람의 궁수'], ['bang', '뱅'], ['breakout', '벽돌깨기'],
-    ['byeolcheonji', '별천지 (종료 안내)'], ['carom4', '당구'], ['chacha-rush', '차차 러시'],
+    ['carom4', '당구'], ['chacha-rush', '차차 러시'],
     ['chess', '체스'], ['festival', '행사·공연'], ['group', '그룹'],
     ['janggi', '장기'], ['matgo', '막고'], ['mines', '지뢰찾기'],
     ['mole', '두더지잡기'], ['photo_ttang', '포토땅따먹기'],
@@ -20,7 +20,6 @@
     ['오쭈다 로고', '/favicon.svg', '웹사이트·앱 아이콘'],
     ['앱 아이콘', '/apple-touch-icon.png', '휴대폰 홈 화면'],
     ['오락실 그림', '/features/home/agit-arcade-scene.webp', '아지트 오락실'],
-    ['팬페이지 그림', '/features/fanpages/fan-tile.svg', '팬페이지 안내'],
     ['공통 장식', '/assets/design/interface.svg', '서비스 디자인']
   ];
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char =>
