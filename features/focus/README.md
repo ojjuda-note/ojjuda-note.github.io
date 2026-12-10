@@ -128,6 +128,25 @@ Camera2가 렌즈의 지원 범위 내에서 줌, 초점, 측광, 노출 보정,
 ## 빌드
 JDK 17 이상과 Android SDK 36 환경에서 빌드합니다. 모델과 이미지·음원 원본은 공개 소스에 포함하지 않습니다. 소유자가 보관한 기존 `OjjudaFocus-0.16.50-Play.aab`에서 `python tools/restore_models.py /경로/OjjudaFocus-0.16.50-Play.aab`를 실행하면 기존 모델 20개와 화면 이미지·셔터 소리 5개를 복원합니다. `model-assets.json`의 크기와 SHA256으로 원본을 확인하며, 다른 로컬 파일은 덮어쓰지 않습니다. `python tools/restore_models.py --verify`로 복원 상태를 확인할 수 있습니다. 모델 출처와 라이선스는 `app/src/main/assets/licenses`에 있습니다.
 
+야간 장면 테스트가 참조하는 `night-show-facade.rgb` 원본은 저장소에 없습니다. 아래 명령은 기존 테스트 주석의 생성 함수와 seed 1921을 사용해 로컬 시험용 파일을 재생성합니다. 소수부는 `uint8` 변환으로 버리며, 과거 원본과 바이트가 같다고 보장하지 않습니다. 기존 도구의 NumPy, Pillow, SciPy, scikit-learn이 필요합니다. 검증 환경은 각각 2.3.5, 13.0.0, 1.17.0, 1.8.0이며, 아래 해시는 이 재생성 결과의 값입니다. 이 파일은 테스트에서만 사용합니다.
+
+```sh
+python - <<'PY'
+from pathlib import Path
+import hashlib, runpy, numpy as np
+generator = runpy.run_path('tools/fit_night_show.py')['generated']
+data = generator('facade', np.random.default_rng(1921)).astype(np.uint8).tobytes()
+assert len(data) == 32 * 18 * 3
+assert hashlib.sha256(data).hexdigest() == '3cd5829efb7127a16affe1e0d8d09bbe6b6b9bc4b5c9a1c6f5664400a9f21f7a'
+target = Path('app/src/test/resources/night-show-facade.rgb')
+if target.exists() and target.read_bytes() != data:
+    raise SystemExit('Preserving a different local fixture')
+target.parent.mkdir(parents=True, exist_ok=True)
+if not target.exists():
+    target.write_bytes(data)
+PY
+```
+
 이후 Android Studio에서 이 폴더를 열거나 `./gradlew -Pstandalone :app:testDebugUnitTest :app:lintRelease :app:bundleRelease`를 실행합니다. Play 앱의 패키지는 `kr.framenote.camera.studio`이므로 `-Pstandalone`을 유지합니다. 생성되는 릴리스 AAB는 서명되지 않았으며, Google Play에 업로드할 때는 기존 포커스 업로드 키로 서명해야 합니다. 서명키와 비밀번호는 이 소스에 포함하지 않습니다.
 
 ## 셀카

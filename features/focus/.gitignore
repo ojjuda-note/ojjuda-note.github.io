@@ -16,3 +16,6 @@ app/src/main/res/drawable-nodpi/service_pajang.webp
 app/src/main/res/drawable-nodpi/service_park.webp
 app/src/main/res/drawable-nodpi/welcome_frame.webp
 app/src/main/res/raw/shutter_click.wav
+
+# Recreate this synthetic test fixture with the documented generator command.
+app/src/test/resources/night-show-facade.rgb
