@@ -38,6 +38,11 @@
       "label": "바이오리듬 오늘의 나를 살펴봐요"
     },
     {
+      "slug": "fortune",
+      "target": "/features/fortune/",
+      "label": "오늘의 운세"
+    },
+    {
       "slug": "restaurants",
       "target": "/games/certified-restaurants/index.html",
       "label": "인증맛집 맛있는 곳을 찾아요"

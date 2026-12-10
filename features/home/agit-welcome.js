@@ -143,7 +143,27 @@
     state.pending = state.pending.slice(-MAX_PENDING);
     return true;
   }
-  function observeLeaders(state, leaders, month, today) {
+  function recentScore(state, game, month) {
+    return Math.max(
+      state.championMonth === month ? state.champions[game]?.score || 0 : 0,
+      state.recordMonth === month ? state.records[game]?.score || 0 : 0
+    );
+  }
+  function mayHaveLostLead(state, game, row, month) {
+    return state.championMonth === month && !!state.champions[game] &&
+      row?.me === false && positiveScore(row) && Number(row.score) > recentScore(state, game, month);
+  }
+  function ownRankingRow(ranking) {
+    return ranking.mine || ranking.leaders?.find(row => row?.me === true);
+  }
+  function confirmedOvertake(state, game, ranking, month) {
+    if (ranking?.month !== month || !Array.isArray(ranking.leaders)) return null;
+    const leader = ranking.leaders[0], mine = ownRankingRow(ranking);
+    if (leader?.me === true || Number(mine?.rank) === 1) return false;
+    if (leader?.me !== false || !positiveScore(leader) || !(Number(mine?.rank) > 1)) return null;
+    return Number(leader.score) > Math.max(recentScore(state, game, month), Number(mine.score) || 0);
+  }
+  function observeLeaders(state, leaders, month, today, rankings = {}) {
     if (!leaders || typeof leaders !== 'object') return false;
     if (state.championMonth !== month) { state.championMonth = month; state.champions = {}; }
     let changed = false;
@@ -156,8 +176,7 @@
           state.champions[game] = current;
           changed = true;
         }
-      } else if (state.champions[game] && positiveScore(row) && row?.me === false) {
-        // A formerly verified first place is now held by another player.
+      } else if (mayHaveLostLead(state, game, row, month) && confirmedOvertake(state, game, rankings[game], month) === true) {
         changed = addPending(state, 'rank_overtaken', game, today) || changed;
         delete state.champions[game];
       }
@@ -495,24 +514,28 @@
       if (ids.length) {
         try {
           const result = await client.rpc('community_game_monthly_leaders', { p_games: ids });
-          if (isCurrent(session) && !communityOnly() && !result.error && observeLeaders(session.state, result.data, month, today)) persist(session);
+          if (!result.error) await updateLeaders(session, result.data, month, today);
         } catch {}
       }
     }
     if (!isCurrent(session)) return;
     const events = root.OjjudaThemes?.eventsOn?.(new Date()) || [];
-    const greeting = selectGreeting(session.state, info, {
+    const context = {
       today, seed: session.owner, nickname: session.nickname, birthMonthDay,
       events, holidayName: root.OjjudaThemes?.catalog?.[events[0]]?.name,
       hour: koreaHour(), communityOnly: communityOnly()
-    });
+    };
     // Other account dialogs and launched games take precedence over the hello.
     for (let attempts = 0; attempts < 180 && isCurrent(session); attempts++) {
       if (!document.hidden && (!session.greetingVisible || session.greetingVisible()) && !blocked()) {
         await new Promise(resolve => setTimeout(resolve, 450));
         if (!blocked() && isCurrent(session) && (!session.greetingVisible || session.greetingVisible())) {
-          await claimAndShow(session, greeting, today);
-          return;
+          const pending = await pendingForGreeting(session, today);
+          if (!isCurrent(session)) return;
+          if (!blocked() && (!session.greetingVisible || session.greetingVisible())) {
+            await claimAndShow(session, selectGreeting({ ...session.state, pending }, info, context), today);
+            return;
+          }
         }
       }
       await new Promise(resolve => setTimeout(resolve, 500));
@@ -571,6 +594,57 @@
     if (active?.member) guestInvitationFinished = false;
     active = null;
   }
+  async function loadPersonalRankings(session, games) {
+    if (!session.client || !isCurrent(session) || communityOnly()) return {};
+    const results = await Promise.all([...new Set(games)].map(async game => {
+      try {
+        const request = session.client.rpc('community_game_monthly_personal', { p_game: game });
+        const signal = root.AbortSignal?.timeout?.(7000);
+        const { data, error } = await (signal && request.abortSignal ? request.abortSignal(signal) : request);
+        return [game, error ? null : data];
+      } catch { return [game, null]; }
+    }));
+    return Object.fromEntries(results);
+  }
+  async function updateLeaders(session, leaders, month, today) {
+    if (!isCurrent(session) || communityOnly() || month !== monthForRanking()) return;
+    const games = Object.keys(leaders || {}).filter(game => VALID_GAME.test(game) &&
+      mayHaveLostLead(session.state, game, leaders[game], month));
+    const rankings = games.length ? await loadPersonalRankings(session, games) : {};
+    if (isCurrent(session) && !communityOnly() && month === monthForRanking() &&
+      observeLeaders(session.state, leaders, month, today, rankings)) persist(session);
+  }
+  async function pendingForGreeting(session, today) {
+    if (communityOnly()) return [];
+    const month = monthForRanking();
+    const events = session.state.pending.filter(event => {
+      const age = dayNumber(today) - dayNumber(event.day);
+      return event.type === 'rank_overtaken' && age >= 0 && age <= 14 && !session.state.consumed.includes(event.id);
+    });
+    if (!events.length) return session.state.pending;
+    const rankings = await loadPersonalRankings(session, events.map(event => event.game));
+    if (!isCurrent(session) || communityOnly()) return [];
+    const confirmed = new Set(), dismissed = new Set();
+    if (month === monthForRanking()) for (const event of events) {
+      const ranking = rankings[event.game];
+      const status = confirmedOvertake(session.state, event.game, ranking, month);
+      if (status === true) confirmed.add(event.id);
+      if (status === false) {
+        dismissed.add(event.id);
+        // Restore the previous champion marker if an older client removed it.
+        const mine = ranking.leaders[0]?.me === true ? ranking.leaders[0] : ownRankingRow(ranking);
+        if (session.state.championMonth === month && Number(mine?.rank) === 1 && positiveScore(mine)) {
+          session.state.champions[event.game] = metric(mine);
+        }
+      }
+    }
+    if (dismissed.size) {
+      session.state.consumed = [...new Set([...session.state.consumed, ...dismissed])].slice(-30);
+      session.state.pending = session.state.pending.filter(event => !dismissed.has(event.id));
+      persist(session);
+    }
+    return session.state.pending.filter(event => event.type !== 'rank_overtaken' || confirmed.has(event.id));
+  }
   async function onGameRecord(event) {
     if (communityOnly()) return;
     const session = active, detail = event.detail || {};
@@ -584,10 +658,11 @@
         client.rpc('community_game_monthly_leaders', { p_games: [game] })
       ]);
       if (!isCurrent(session) || communityOnly()) return;
-      let changed = false;
-      if (!personal.error) changed = observePersonalRecord(session.state, game, personal.data, month, today) || changed;
-      if (!leaders.error) changed = observeLeaders(session.state, leaders.data, month, today) || changed;
-      if (changed || !personal.error) persist(session);
+      if (!personal.error) {
+        observePersonalRecord(session.state, game, personal.data, month, today);
+        persist(session);
+      }
+      if (!leaders.error) await updateLeaders(session, leaders.data, month, today);
     } catch {}
   }
   function onLeadersLoaded(event) {
@@ -596,7 +671,7 @@
     if (!session?.member || detail.owner !== session.owner || !isCurrent(session)) return;
     const month = detail.month;
     if (!/^\d{4}-\d{2}$/.test(month || '')) return;
-    if (observeLeaders(session.state, detail.leaders, month, koreaDay())) persist(session);
+    void updateLeaders(session, detail.leaders, month, koreaDay());
   }
   root.addEventListener?.('pointerdown', respectGuestAction, true);
   root.addEventListener?.('keydown', respectGuestAction, true);

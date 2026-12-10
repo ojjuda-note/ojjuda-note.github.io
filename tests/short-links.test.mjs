@@ -34,6 +34,7 @@ test('every sitemap destination is a one-level address with an existing target',
     assert.ok(tracked.has(file), `${route.slug} points to missing ${file}`);
   }
   assert.equal(routes.get('arcade').target, '/world.html?tab=arcade');
+  assert.equal(routes.get('fortune').target, '/features/fortune/');
   assert.equal(routes.get('matgo').target, '/world.html?game=matgo');
   for (const game of ['poker', 'roulette']) assert.equal(routes.has(game), false);
   assert.equal(routes.get('photo-territory').target, '/world.html?game=photo_ttang');
