@@ -1,0 +1,22 @@
+geolocation.sky-location-grant {
+  display:inline-block;flex:none;cursor:pointer;
+  color:#102338;background-color:#c2eaff;border:1px solid #b0d6f4;
+  padding:10px 12px;border-radius:11px;font:600 14px system-ui,sans-serif;
+}
+dialog.sky-access {
+  box-sizing:border-box;width:min(360px,calc(100vw - 32px));margin:auto;
+  max-height:calc(100dvh - 36px);overflow:auto;padding:22px;
+  background:#141f33;color:#f1f6ff;border:1px solid #435876;border-radius:20px;
+  text-align:center;word-break:keep-all;letter-spacing:-.02em;
+}
+.sky-access::backdrop {background:#010712bf}
+.sky-access h2 {font-size:20px;margin:0}
+.sky-access p {font-size:15px;line-height:1.6;color:#d2ddeb;margin:10px 0 16px}
+.sky-access-actions {display:flex;justify-content:center;min-height:44px;align-items:center}
+.sky-access button {background:#c2eaff;color:#102338;font:600 15px system-ui,sans-serif;border:0;padding:11px 20px;border-radius:11px;min-height:44px}
+.sky-access details {margin:16px 0 0;border-top:1px solid #384760;padding-top:6px}
+.sky-access details p {font-size:14px;margin:0 0 10px;text-align:left}
+.sky-access summary {font-size:14px;color:#b9d1ea;cursor:pointer;padding:12px 0}
+.sky-access .sky-access-close {display:block;width:100%;background:#263550;color:#e4ecfb;margin-top:4px}
+.actions > geolocation.sky-location-grant {position:relative;z-index:1}
+.sky-app.quiet .actions > geolocation.sky-location-grant {display:none}

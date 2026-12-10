@@ -1,5 +1,6 @@
+import {bindLocationButton} from './location-access.js?v=20261210-star-access1';
 import {asset,el,fail,link,photo,sourceLink} from './reading-ui.js';
-import {drawLocator,equatorialText,observerPlace,positionOf,bindSkyLocation} from './sky-location.js?v=20261210-star-gps1';
+import {drawLocator,equatorialText,observerPlace,positionOf} from './sky-location.js?v=20261210-star-access1';
 
 const galleryUrl='./stories.html?section=gallery';
 const pageFor=id=>galleryUrl+'&photo='+encodeURIComponent(id);
@@ -82,12 +83,12 @@ function detail(root,item,items,catalog,signal){
   imageLink.setAttribute('aria-label','지도에서 보기');
   drawLocator(canvas,p);
  };
- const getLocation=bindSkyLocation({signal,
+ const getLocation=bindLocationButton({signal,button:gps,
   change:next=>{site=next;locStatus.hidden=true;render();},
   busy:pending=>{gps.disabled=pending;},
-  error:reason=>{
+  error:()=>{
    locStatus.hidden=false;
-   locStatus.textContent=reason==='denied'?'위치 권한을 켜면 내 하늘을 볼 수 있어요.':'현재 위치를 확인할 수 없어요.';
+   locStatus.textContent='위치 신호를 받지 못했어요. 휴대폰의 위치 기능을 확인해 주세요.';
   }
  });
  gps.onclick=()=>getLocation();render();

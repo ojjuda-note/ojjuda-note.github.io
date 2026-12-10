@@ -21,10 +21,10 @@ export async function showStories(url,signal){
   }else{
     page.append(el('h1',titles[section],'sr'));
     if(section==='gallery'){
-      const {renderGallery}=await import('./gallery-page.js?v=20261210-star-gps1');
+      const {renderGallery}=await import('./gallery-page.js?v=20261210-star-access1');
       if(!signal.aborted)await renderGallery(page,params,signal);
     }else{
-      const {renderStories}=await import('./stories-page.js?v=20261210-star-gps1');
+      const {renderStories}=await import('./stories-page.js?v=20261210-star-access1');
       if(!signal.aborted)await renderStories(page,params,signal);
     }
   }
