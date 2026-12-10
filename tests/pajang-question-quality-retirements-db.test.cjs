@@ -6,22 +6,23 @@ const {fixture:baseFixture,read,clock}=require('./fixtures/pajang-no-repeat-fixt
 
 const root=path.resolve(__dirname,'..');
 const content=name=>JSON.parse(fs.readFileSync(path.join(root,'features/pajang/content',name),'utf8'));
-const review=content('question-retirements-20261210.json');
-const retired=review.retirements;
-const questionIds=retired.filter(row=>row.kind==='question').map(row=>row.id);
-const balanceIds=retired.filter(row=>row.kind==='balance').map(row=>row.id);
-const release=clock(fs.readFileSync(path.join(root,'supabase/migrations/20261210140000_pajang_question_quality_retirements.sql'),'utf8'));
+const releases=[
+  {name:'question quality',manifest:'question-retirements-20261210.json',
+    migration:'20261210140000_pajang_question_quality_retirements.sql',previous:[]},
+  {name:'readable question',manifest:'question-retirements-20261210-readable.json',
+    migration:'20261210143000_pajang_readable_question_retirements.sql',
+    previous:['20261210140000_pajang_question_quality_retirements.sql']},
+];
 const json=value=>JSON.stringify(value);
 
 async function updateCatalogs(db){
   // Reuse the real scheduler and historical synthetic members, but update only
-  // its old catalog fixture from public editorial sources. The existing
+  // its old catalog fixture from already published editorial sources. The existing
   // fixture supplies synthetic members; no production member data is copied.
   const original=JSON.parse(read('_pajang_personality_questions.sql').split('$catalog$')[1]);
+  // The immutable seed holds the reviewed pre-spacing wording; the editable
+  // content files also include spelling fixes that are not live yet.
   const personality=new Map(original.map(row=>[row.id,row]));
-  for(const name of ['personality-social.json','personality-choices.json','personality-emotion.json','personality-calendar.json']){
-    for(const row of content(name))personality.set(row.id,{...personality.get(row.id),...row});
-  }
   for(const {replaces,...row} of content('personality-revisions.json')){
     assert.ok(personality.has(replaces),'the replacement has a public predecessor');
     personality.set(row.id,{...personality.get(replaces),...row});
@@ -39,18 +40,43 @@ async function updateCatalogs(db){
   await db.query(`update pajang_private.balance_catalog c set kind=r.kind,category=r.category,prompt=r.prompt,choices=r.choices
     from jsonb_to_recordset($1) as r("index" integer,kind text,category text,prompt text,choices text[]) where c.question_index=r."index"`,
   [json(content('balance-365.json'))]);
+  // The live review predates the pending spelling-only migration. Its WHERE
+  // clauses retain the original public wording; load that historical version
+  // rather than silently testing the not-yet-applied source copy.
+  const spelling=[...read('_pajang_copy_spacing_review.sql').matchAll(
+    /update pajang_private\.(balance_catalog)\s+set (prompt|choices|samples) =[\s\S]*?\s+where (id|question_index) = (\d+) and \2 = ([\s\S]*?);/g)];
+  assert.equal(spelling.length,4,'all pending balance spelling changes have a known original value');
+  for(const [,table,column,idColumn,id,original] of spelling)
+    await db.exec(`update pajang_private.${table} set ${column}=${original} where ${idColumn}=${id};`);
 }
+
+for(const batch of releases){
+const review=content(batch.manifest);
+const retired=review.retirements;
+const questionIds=retired.filter(row=>row.kind==='question').map(row=>row.id);
+const balanceIds=retired.filter(row=>row.kind==='balance').map(row=>row.id);
+const release=clock(fs.readFileSync(path.join(root,'supabase/migrations',batch.migration),'utf8'));
 
 async function fixture(t){
   const f=await baseFixture(t,{apply:false}),{db,value}=f;
   await updateCatalogs(db);
+  // Reproduce editorial revision counters without inventing member records or
+  // replacing the independently loaded public prompt/answer text.
+  for(const row of retired.filter(item=>item.revision>0)){
+    if(row.kind==='balance')await db.query('update pajang_private.balance_catalog set revision=$2 where question_index=$1',[row.id,row.revision]);
+    else await db.query(`insert into pajang_private.question_edits(id,prompt,samples,revision,delivery_id)
+      select id,prompt,samples,$2,delivery_id from pajang_private.managed_questions where id=$1
+      on conflict(id) do update set revision=excluded.revision`,[row.id,row.revision]);
+  }
   // A reviewed ordinary question has already been shown and answered. Its
   // existing editor row also covers the upsert path instead of only inserts.
   const currentId=questionIds[0];
   await db.query(`insert into pajang_private.question_edits(id,prompt,samples,day,slot,deleted,revision)
     select id,prompt,samples,date '2026-12-10','am',false,revision
-    from pajang_private.managed_questions where id=$1`,[currentId]);
+    from pajang_private.managed_questions where id=$1
+    on conflict(id) do update set day=excluded.day,slot=excluded.slot`,[currentId]);
   await f.applyRelease();
+  for(const migration of batch.previous)await db.exec(clock(fs.readFileSync(path.join(root,'supabase/migrations',migration),'utf8')));
   const current=await f.question('2026-12-10','am');
   assert.equal(current.catalogId,currentId);
   await db.query(`insert into pajang_private.answers(person,day,slot,body,at,question_prompt,archived,publication_window_days)
@@ -97,12 +123,15 @@ async function fixture(t){
   return {...f,currentId,previewId,current,preview,frozen,exposed,catalogs,all,applyQuality:()=>db.exec(release)};
 }
 
-test('question quality retirements preserve published content and replace only private future assignments',async t=>{
+test(batch.name+' retirements preserve published content and replace only private future assignments',async t=>{
   const f=await fixture(t),{db,value}=f;
   assert.ok(questionIds.length>0&&balanceIds.length>0,'both reviewed pools are covered');
+  const catalog=search=>f.as(f.admin,()=>f.rpc('public.admin_pajang_question_list_filtered',
+    [search||'',0,'2026-12-10','all']));
 
   await t.test('retires the reviewed IDs, preserves answers/votes/current/preview, and leaves no schedule holes',async()=>{
     const before={members:await f.snapshot(),frozen:await f.frozen(),exposed:await f.exposed(),catalogs:await f.catalogs()};
+    const catalogBefore=await catalog();
     const pending=await value(`select count(*)::int as value from pajang_private.question_assignments a
       join jsonb_to_recordset($1) as r(kind text,id integer) on a.source_key=r.kind||':'||r.id::text
       cross join pajang_private.question_exposed_frontier(public.pajang_moderation_test_now()) f
@@ -117,6 +146,12 @@ test('question quality retirements preserve published content and replace only p
       assert.deepEqual(await f.catalogs(),before.catalogs,'original catalog IDs, prompts and samples are never rewritten');
       assert.deepEqual(await f.question('2026-12-10','am'),f.current);
       assert.deepEqual(await f.question('2026-12-11','am'),f.preview);
+      const catalogAfter=await catalog();
+      assert.equal(catalogAfter.total,catalogBefore.total-retired.length,'the actual admin list count drops immediately');
+      if(batch.name==='readable question'){
+        assert.ok(balanceIds.includes(364),'the user-reported vague question is explicitly retired');
+        assert.equal((await catalog('상대가 나의 경계를 물어본다')).total,0,'the reported phrase is absent from the admin search');
+      }
       assert.equal(await value(`select count(*)::int as value from pajang_private.managed_questions where id=any($1::int[])`,[questionIds]),0);
       assert.equal(await value(`select count(*)::int as value from pajang_private.question_edits where id=any($1::int[]) and deleted`,[questionIds]),questionIds.length);
       assert.equal(await value(`select count(*)::int as value from pajang_private.balance_catalog where question_index=any($1::int[]) and deleted_from is not null`,[balanceIds]),balanceIds.length);
@@ -185,3 +220,5 @@ test('question quality retirements preserve published content and replace only p
     }finally{await db.exec('rollback');}
   });
 });
+
+}

@@ -3,8 +3,15 @@ import {readFileSync, writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 
 const root = new URL('../', import.meta.url);
-const source = new URL('features/pajang/content/question-retirements-20261210.json', root);
-const output = new URL('supabase/migrations/20261210140000_pajang_question_quality_retirements.sql', root);
+const readable = process.argv.includes('--readable');
+const manifestPath = readable
+  ? 'features/pajang/content/question-retirements-20261210-readable.json'
+  : 'features/pajang/content/question-retirements-20261210.json';
+const migrationPath = readable
+  ? 'supabase/migrations/20261210143000_pajang_readable_question_retirements.sql'
+  : 'supabase/migrations/20261210140000_pajang_question_quality_retirements.sql';
+const source = new URL(manifestPath, root);
+const output = new URL(migrationPath, root);
 const review = JSON.parse(readFileSync(source, 'utf8'));
 const rows = review.retirements;
 assert.ok(Array.isArray(rows) && rows.length > 0);
@@ -21,8 +28,8 @@ const data = JSON.stringify(rows.map(({kind,id,prompt,samples_md5,revision}) =>
 assert.ok(!data.includes('$retirement_data$'));
 assert.ok(!data.includes('$retire_questions$'));
 const sql = `-- Retire reviewed low-quality daily questions without relabelling published rounds.
--- Review and reasons: features/pajang/content/question-retirements-20261210.json
--- Regenerate with node scripts/build-pajang-question-retirements.mjs.
+-- Review and reasons: ${manifestPath}
+-- Regenerate with node scripts/build-pajang-question-retirements.mjs${readable ? ' --readable' : ''}.
 -- Uses the existing editorial deletion fields and permanent publication ledger.
 -- The single DO statement is atomic, including future assignment replenishment.
 set local lock_timeout = '5s';
