@@ -74,6 +74,7 @@
         .x-btn:hover { background: #f1f5f9; color: #0f172a; }
         h2 { margin: 0 0 4px; font-size: 16.5px; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
         .desc { margin: 0 0 10px; font-size: 12.5px; line-height: 1.45; color: #475569; }
+        .desc br { display: none; }
         .desc strong { color: #0f172a; font-weight: 700; }
         .app-banners {
           display: grid;
@@ -145,6 +146,7 @@
         .input:focus { border-color: #7c3aed; background: #ffffff; }
         .hint { margin: 0; font-size: 11.5px; line-height: 1.45; color: #64748b; }
         .error { margin: 0; font-size: 12px; color: #dc2626; min-height: 14px; }
+        .error:empty { position: absolute; }
         .submit-btn {
           width: 100%;
           height: 42px;
