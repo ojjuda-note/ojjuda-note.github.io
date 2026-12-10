@@ -43,8 +43,25 @@ final class ReferenceConsent {
         return group;
     }
 
-    static void saveChoice(Activity host,boolean yes){
-        if(!ReferenceReviewClient.setConsent(host,yes))
-            android.widget.Toast.makeText(host,"검토 설정을 저장할 수 없어요. 저장 공간을 확인해 주세요.",android.widget.Toast.LENGTH_LONG).show();
+    static void beforeImport(Activity host,Runnable add){
+        if(ReferenceReviewClient.hasChoice(host)){
+            add.run();
+            return;
+        }
+        new android.app.AlertDialog.Builder(host)
+                .setTitle("참고 사진을 관리자에게 보낼까요?")
+                .setMessage("보내기를 선택하면 이번에 등록하는 사진부터 촬영 위치 정보가 없는 축소본과 색감·구도 정보를 보냅니다. 관리자가 승인한 정보만 공동 학습에 사용해요. 설정에서 언제든 바꿀 수 있어요.")
+                .setPositiveButton("관리자에게 보내기",(dialog,which)->{
+                    if(saveChoice(host,true))add.run();
+                })
+                .setNegativeButton("내 기기에만 저장",(dialog,which)->{
+                    if(saveChoice(host,false))add.run();
+                }).show();
+    }
+
+    static boolean saveChoice(Activity host,boolean yes){
+        if(ReferenceReviewClient.setConsent(host,yes))return true;
+        android.widget.Toast.makeText(host,"검토 설정을 저장할 수 없어요. 저장 공간을 확인해 주세요.",android.widget.Toast.LENGTH_LONG).show();
+        return false;
     }
 }

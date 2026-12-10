@@ -110,6 +110,13 @@ public class GalleryAutoFlowTest {
             String[] expected={(String)((ViewGroup)second).getChildAt(0).getTag(),(String)((ViewGroup)first).getChildAt(0).getTag()};
             assertEquals(Arrays.asList(expected),tone.getStringArrayListExtra("photos"));
             assertEquals(Arrays.asList(expected),batch.getStringArrayListExtra("photos"));
+            button(gallery,"more").performClick();
+            View menu=ShadowAlertDialog.getLatestAlertDialog().getWindow().getDecorView();
+            TextView add=label(menu,"촬영 참고 앨범에 추가");assertNotNull(add);add.performClick();
+            AlertDialog consent=ShadowAlertDialog.getLatestAlertDialog();
+            assertEquals("관리자에게 보내기",consent.getButton(AlertDialog.BUTTON_POSITIVE).getText());
+            consent.cancel();
+            assertFalse(ReferenceReviewClient.hasChoice(gallery));
         }
     }
 

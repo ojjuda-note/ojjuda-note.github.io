@@ -18,6 +18,19 @@ public class PortraitToneTest {
         assertSame(PortraitTone.EVENING,measure(dark,brown,brown,grey,0x9e978c));
     }
 
+    @Test public void warmInteriorCanHaveLittleNeutralFabricWhileSolidBrownStaysUnchanged() {
+        int[] scene=new int[32*32];
+        for(int i=0;i<scene.length;i++)scene[i]=i%2==0?0x524437:0xb19c85;
+        java.util.Arrays.fill(scene,0,52,0x888888);
+        assertNull(PortraitTone.measure(scene,32,32));
+        java.util.Arrays.fill(scene,52,112,0x888888);
+        assertSame(PortraitTone.WINDOW,PortraitTone.measure(scene,32,32));
+        assertEquals(0,PortraitTone.referenceFill(0),0);
+        assertEquals(0,PortraitTone.referenceFill(248),0);
+        assertEquals(0,PortraitTone.referenceFill(255),0);
+        assertTrue(PortraitTone.referenceFill(112)>0);
+    }
+
     @Test public void excludesFlatMonochromeDarkVividAndClippedScenes() {
         assertNull(measure(0x968069,0x97918d));
         assertNull(measure(0x313131,0xa8a8a8));

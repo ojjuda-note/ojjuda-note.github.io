@@ -113,6 +113,8 @@ final class AutoToneCurve {
             daylightFill*=portrait.daylightFill;
             vibrance*=.48f;
         }
+        float portraitFill = correctExposure && portrait != null ? smooth(80,108,mid)
+                * (1-smooth(154,190,mid)) * smooth(31,55,high-low) : 0;
         boolean hasMix = false;
         for (int y = 0; y < delta.length; y++) {
             float darkWindow = smooth(5, 54, y) * (1 - smooth(86, 193, y));
@@ -125,7 +127,7 @@ final class AutoToneCurve {
             float shade = smooth(2, 63, y) * (1 - smooth(145, 252, y));
             float outdoorShade = smooth(2, 52, y) * (1 - smooth(90, 219, y));
             exposure = Math.max(exposure, Math.max(interiorFill * shade, 64 * outdoorRecovery * outdoorShade));
-            delta[y] = Math.round(exposure + haze * contrast - shoulder * white);
+            delta[y] = Math.round(exposure + portraitFill * PortraitTone.referenceFill(y) + haze * contrast - shoulder * white);
             float mutedBand = smooth(10, 34, y) * (1 - smooth(74, 122, y));
             // In shaded daylight the sky and foliage can have more colour than muted
             // indoor surfaces. Ease out before vivid flowers or signs reach the gamut edge.
