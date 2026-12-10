@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Restore the existing Focus model bytes from the owner's released AAB."""
+"""Restore original Focus models and resources from the owner's released AAB."""
 
 import argparse
 import hashlib
@@ -24,15 +24,26 @@ def digest(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bundle", nargs="?", type=Path, help="Existing signed Focus 0.16.50 AAB")
-    parser.add_argument("--verify", action="store_true", help="Only verify already restored model assets")
+    parser.add_argument("--verify", action="store_true", help="Only verify already restored models and resources")
     args = parser.parse_args()
     inventory = json.loads(MANIFEST.read_text(encoding="utf-8"))
     files = inventory["files"]
+    resources = inventory.get("resources", [])
+    entries = []
 
     for item in files:
         name = item["name"]
         if Path(name).name != name or name in (".", ".."):
             raise SystemExit("Invalid model inventory path")
+        entries.append(dict(item, path=ASSETS / name, archive_path="base/assets/" + name))
+    for item in resources:
+        relative = Path(item["path"])
+        source = Path(item["archive_path"])
+        if relative.parts[:4] != ("app", "src", "main", "res") or ".." in relative.parts:
+            raise SystemExit("Invalid resource inventory path")
+        if source.parts[:2] != ("base", "res") or ".." in source.parts:
+            raise SystemExit("Invalid archive resource path")
+        entries.append(dict(item, name=item["path"], path=ROOT / relative))
 
     if not args.verify:
         if args.bundle is None:
@@ -40,25 +51,26 @@ def main():
         if digest(args.bundle) != inventory["source_bundle"]["sha256"]:
             raise SystemExit("The source bundle does not match the recorded release")
         with zipfile.ZipFile(args.bundle) as archive:
-            # Validate every input and preserve any different local model before writing.
-            for item in files:
-                data = archive.read("base/assets/" + item["name"])
+            # Validate every input and preserve any different local file before writing.
+            for item in entries:
+                data = archive.read(item["archive_path"])
                 if len(data) != item["size"] or hashlib.sha256(data).hexdigest() != item["sha256"]:
-                    raise SystemExit("Source model mismatch: " + item["name"])
-                target = ASSETS / item["name"]
+                    raise SystemExit("Source file mismatch: " + item["name"])
+                target = item["path"]
                 if target.exists() and digest(target) != item["sha256"]:
-                    raise SystemExit("Preserving a different local model: " + item["name"])
-            ASSETS.mkdir(parents=True, exist_ok=True)
-            for item in files:
-                target = ASSETS / item["name"]
+                    raise SystemExit("Preserving a different local file: " + item["name"])
+            for item in entries:
+                target = item["path"]
                 if not target.exists():
-                    target.write_bytes(archive.read("base/assets/" + item["name"]))
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    with target.open("xb") as output:
+                        output.write(archive.read(item["archive_path"]))
 
-    for item in files:
-        target = ASSETS / item["name"]
+    for item in entries:
+        target = item["path"]
         if not target.is_file() or target.stat().st_size != item["size"] or digest(target) != item["sha256"]:
-            raise SystemExit("Model missing or changed: " + item["name"])
-    print("Verified " + str(len(files)) + " original Focus model assets")
+            raise SystemExit("File missing or changed: " + item["name"])
+    print("Verified " + str(len(files)) + " original Focus models and " + str(len(resources)) + " resources")
 
 
 if __name__ == "__main__":

@@ -126,7 +126,7 @@
 Camera2가 렌즈의 지원 범위 내에서 줌, 초점, 측광, 노출 보정, 가변 조리개를 요청합니다. 노출과 조리개의 실제 동작은 기종과 자동 노출 모드에 따릅니다. 관절 17점, 장면 임베딩, 화면 밝기, 기울기 및 프레임 간 움직임을 함께 봅니다. 측광값이 어두운 장면에서는 자동 줌을 1배로 제한합니다. 연속 초점을 제공하지 않는 가변 초점 렌즈에서는 지원되는 단발 자동초점을 요청합니다. 실내 깜빡임 방지와 자동 화이트밸런스는 지원하는 카메라에서 사용하며, 광학 손떨림 보정이 켜진 정지 풍경·음식은 폰과 피사체가 안정됐을 때 셔터와 ISO를 함께 조정합니다. 카메라의 절대 높이 또는 유리 재질을 직접 측정하지 않습니다. 여러 사람이 겹치거나 어두우면 결과가 달라질 수 있습니다.
 
 ## 빌드
-JDK 17 이상과 Android SDK 36 환경에서 빌드합니다. 모델 파일은 공개 소스에 포함하지 않습니다. 소유자가 보관한 기존 `OjjudaFocus-0.16.50-Play.aab`에서 `python tools/restore_models.py /경로/OjjudaFocus-0.16.50-Play.aab`를 실행하면 기존 모델 20개만 복원합니다. `model-assets.json`의 크기와 SHA256으로 원본을 확인하며, 다른 로컬 모델은 덮어쓰지 않습니다. `python tools/restore_models.py --verify`로 복원 상태를 확인할 수 있습니다. 모델 출처와 라이선스는 `app/src/main/assets/licenses`에 있습니다.
+JDK 17 이상과 Android SDK 36 환경에서 빌드합니다. 모델과 이미지·음원 원본은 공개 소스에 포함하지 않습니다. 소유자가 보관한 기존 `OjjudaFocus-0.16.50-Play.aab`에서 `python tools/restore_models.py /경로/OjjudaFocus-0.16.50-Play.aab`를 실행하면 기존 모델 20개와 화면 이미지·셔터 소리 5개를 복원합니다. `model-assets.json`의 크기와 SHA256으로 원본을 확인하며, 다른 로컬 파일은 덮어쓰지 않습니다. `python tools/restore_models.py --verify`로 복원 상태를 확인할 수 있습니다. 모델 출처와 라이선스는 `app/src/main/assets/licenses`에 있습니다.
 
 이후 Android Studio에서 이 폴더를 열거나 `./gradlew -Pstandalone :app:testDebugUnitTest :app:lintRelease :app:bundleRelease`를 실행합니다. Play 앱의 패키지는 `kr.framenote.camera.studio`이므로 `-Pstandalone`을 유지합니다. 생성되는 릴리스 AAB는 서명되지 않았으며, Google Play에 업로드할 때는 기존 포커스 업로드 키로 서명해야 합니다. 서명키와 비밀번호는 이 소스에 포함하지 않습니다.
 

@@ -106,5 +106,37 @@
       "size": 8208,
       "sha256": "942519091bc866a86889751b746ae3ae7caf9fb236ccbdb7676887230ab5c0f4"
     }
+  ],
+  "resources": [
+    {
+      "path": "app/src/main/res/drawable-nodpi/service_agit.webp",
+      "archive_path": "base/res/drawable-nodpi-v4/service_agit.webp",
+      "size": 34734,
+      "sha256": "9960a1e28c5e33473981136371cbe9c3450c7fc74ff5b61dfd756f672babab9f"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/service_pajang.webp",
+      "archive_path": "base/res/drawable-nodpi-v4/service_pajang.webp",
+      "size": 43048,
+      "sha256": "e795d665238584c2fca56ee4672ecadc50b47ef38825f11bcf154657c2bcbfd7"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/service_park.webp",
+      "archive_path": "base/res/drawable-nodpi-v4/service_park.webp",
+      "size": 35434,
+      "sha256": "0c70408ec657f2ba4fa0f36acf935a030e3ee0179b29cf6a415fa5fefe81cd1c"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/welcome_frame.webp",
+      "archive_path": "base/res/drawable-nodpi-v4/welcome_frame.webp",
+      "size": 98250,
+      "sha256": "d600b02bb8b4759482316120416c9f5cf82d080ef45e2fbc715163d3e56a972e"
+    },
+    {
+      "path": "app/src/main/res/raw/shutter_click.wav",
+      "archive_path": "base/res/raw/shutter_click.wav",
+      "size": 15478,
+      "sha256": "542d3609c3dbfdd57ae61fd1f671d28a3458c82a868c83ba882c40b97b32533e"
+    }
   ]
 }
