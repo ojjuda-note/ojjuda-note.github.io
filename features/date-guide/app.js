@@ -636,19 +636,9 @@
   window.addEventListener('pagehide',() => { cancelLocation(); forgetPosition(); });
   window.addEventListener('pageshow',event => { if (event.persisted) { syncControls(); render(); refreshCatalog(); if (state.preferredSort === 'distance') void locateUser({intent:'passive'}); } });
   window.setInterval(refreshCatalog,CATALOG_REFRESH_MS);
-  let resumeSharedLocation=false;
-  window.OjjudaOutingPosition?.subscribe((point,reason)=>{
+  window.OjjudaOutingPosition?.subscribe((_,reason)=>{
     if(reason==='account')cancelLocation();
-    if(!point){if(state.position){resumeSharedLocation=true;clearPosition('');}return;}
-    if(resumeSharedLocation&&!state.position&&!locationController&&state.preferredSort==='distance'&&!document.hidden){
-      resumeSharedLocation=false;void locateUser({intent:'passive'});return;
-    }
-    if(state.position&&state.preferredSort==='distance'&&Geo?.isRecent(point)&&!document.hidden){
-      const moved = state.position.lat !== point.lat || state.position.lng !== point.lng;
-      state.position=point; clearTimeout(locationExpiryTimer);
-      locationExpiryTimer=setTimeout(()=>clearPosition('위치를 다시 확인해 주세요.'),Math.max(1,Geo.MAX_AGE_MS-(Date.now()-point.checkedAt)));
-      if(moved){syncControls();render();}
-    }
+    if(state.position)clearPosition('');
   });
   syncControls(); load();
   if (state.preferredSort === 'distance') locateUser({intent:'passive'});

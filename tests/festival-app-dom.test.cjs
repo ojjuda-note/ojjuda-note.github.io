@@ -55,7 +55,7 @@ async function fixture(t, { compact = false, query = '', saved = [], embedded = 
   } });
   if (geolocation || deferLocation) Object.defineProperty(window.navigator, 'geolocation', {
     configurable: true,
-    value: { getCurrentPosition: (success, failure) => { locationCalls.push({ success, failure }); if (!deferLocation) success({ coords: geolocation }); } }
+    value: { getCurrentPosition: (success, failure, settings) => { locationCalls.push({ success, failure, settings }); if (!deferLocation) success({ coords: geolocation }); } }
   });
   const requests = [];
   window.fetch = async requested => {
@@ -230,12 +230,14 @@ test('denied location explains the fallback and offers region selection without 
   assert.equal(f.$('.card-distance'), null);
 });
 
-test('an authorized prepared home-screen position avoids a duplicate GPS request', async t => {
+test('festival events require a new fix even when the parent has a recent position', async t => {
   const f = await fixture(t, {
     permission: 'granted', deferLocation: true,
     preparedPosition: { latitude: 37.5665, longitude: 126.978, accuracy: 30, capturedAt: Date.parse('2026-11-03T03:00:00Z') }
   });
-  assert.equal(f.locationCalls.length, 0);
+  assert.equal(f.locationCalls.length, 1);
+  assert.equal(f.locationCalls[0].settings.maximumAge, 0);
+  f.locationCalls[0].success({coords:{latitude:35.1796,longitude:129.0756,accuracy:20}});
   assert.equal(f.$('#nearby-search-label').textContent, '내 주변');
   assert.equal(f.$('#view-map').getAttribute('aria-pressed'), 'true');
   assert.match(f.$('#list-label').textContent, /직선거리/);

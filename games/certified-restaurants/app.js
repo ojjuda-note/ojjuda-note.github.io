@@ -1085,6 +1085,7 @@
     $('nearby').focus({preventScroll:true});
   }
   function requestLocation({centerMap = false, interactive = true, openList = false} = {}) {
+    if (document.hidden) return;
     if (openList && nearbyOnly && listPage === 0) {
       nearbyOnly = false;
       render(true);
@@ -1107,7 +1108,7 @@
       Promise.resolve().then(() => navigator.permissions.query({ name: 'geolocation' })).then(watchLocationPermission).catch(() => {});
     }
     const request = ++locationRequest;
-    let settled = false, locationStage = 'prepared', preparedTimer;
+    let settled = false;
     saveLocationChoice('asked');
     $('nearby').disabled = interactive; $('nearby').setAttribute('aria-busy', 'true'); $('nearby-label').textContent = interactive ? '확인 중' : '내 주변';
     setLocationStatus('내 위치를 확인하고 있어요.', false, true);
@@ -1115,7 +1116,7 @@
       if (settled || request !== locationRequest) return;
       const reportFailure = interactive || nearbyListPending;
       nearbyListPending = false;
-      settled = true; directLocationRequest = false; clearTimeout(preparedTimer);
+      settled = true; directLocationRequest = false;
       if (error?.code === 1 || error?.code === 'denied') {
         saveLocationChoice('denied'); clearPosition();
       }
@@ -1129,7 +1130,7 @@
         if (locationPermission?.state === 'denied') { failed({ code: 1 }); return; }
         const point = { lat: position.coords?.latitude, lng: position.coords?.longitude, checkedAt: Number.isFinite(position.timestamp) ? position.timestamp : Date.now() };
         if (!Number.isFinite(point.lat) || Math.abs(point.lat) > 90 || !Number.isFinite(point.lng) || Math.abs(point.lng) > 180 || !hasRecentPosition(point)) { failed({ code: 2 }); return; }
-        settled = true; directLocationRequest = false; clearTimeout(preparedTimer);
+        settled = true; directLocationRequest = false;
         state.position = point; saveLocationChoice('enabled'); setLocationStatus(''); finishLocationRequest();
         clearTimeout(locationExpiryTimer);
         locationExpiryTimer = setTimeout(() => clearPosition('위치를 확인한 지 5분이 지났어요. 내 위치를 눌러 다시 확인해 주세요.'), Math.max(1, LOCATION_MAX_AGE_MS - (Date.now() - point.checkedAt)));
@@ -1138,10 +1139,9 @@
         if (centerMap && map && mapIsVisible()) requestAnimationFrame(() => { if (request === locationRequest && mapIsVisible()) map.setView([point.lat, point.lng], 14, { animate: !reducedMotion.matches }); });
     };
     const requestDevicePosition = () => {
-      if (settled || request !== locationRequest || locationStage === 'device') return;
-      locationStage = 'device'; clearTimeout(preparedTimer);
+      if (settled || request !== locationRequest) return;
       if (locationPermission?.state === 'denied') { failed({ code: 1 }); return; }
-      try { navigator.geolocation.getCurrentPosition(applyPosition, failed, { enableHighAccuracy: false, timeout: 12000, maximumAge: 120000 }); }
+      try { navigator.geolocation.getCurrentPosition(applyPosition, failed, { enableHighAccuracy: false, timeout: 12000, maximumAge: 0 }); }
       catch { failed({ code: 2 }); }
     };
     if (shared?.hasContext()) {
@@ -1152,20 +1152,7 @@
       }, failed);
       return;
     }
-    let prepared = null;
-    try {
-      if (window.parent !== window && window.parent.location.origin === location.origin) prepared = window.parent.OjjudaFestivalLocation?.readPreparedPosition?.() || null;
-    } catch { /* A separate page cannot read another origin's position. */ }
-    if (prepared) {
-      preparedTimer = setTimeout(requestDevicePosition, 3000);
-      Promise.resolve(prepared).then(point => {
-        if (settled || request !== locationRequest || locationStage !== 'prepared') return;
-        const age = Date.now() - point?.capturedAt;
-        if (point && Number.isFinite(point.latitude) && Number.isFinite(point.longitude) && Number.isFinite(age) && age >= 0 && age < 120000) applyPosition({ coords: point, timestamp: point.capturedAt });
-        else requestDevicePosition();
-      }, requestDevicePosition);
-    }
-    else requestDevicePosition();
+    requestDevicePosition();
   }
   async function locateOnEntry() {
     if (state.sort !== 'distance') return;
@@ -1183,19 +1170,9 @@
     if (window.OjjudaOutingPosition?.hasContext() || permission === 'granted') requestLocation({interactive:false});
   }
 
-  let resumeSharedLocation = false;
-  window.OjjudaOutingPosition?.subscribe((point, reason) => {
+  window.OjjudaOutingPosition?.subscribe((_, reason) => {
     if (reason === 'account') { locationRequest++; finishLocationRequest(); }
-    if (!point) { if (state.position) { resumeSharedLocation = true; clearPosition(); } return; }
-    if (resumeSharedLocation && !state.position && state.sort === 'distance' && !document.hidden) {
-      resumeSharedLocation = false; void locateOnEntry(); return;
-    }
-    if (!state.position || document.hidden || state.sort !== 'distance' || !hasRecentPosition(point)) return;
-    const moved = state.position.lat !== point.lat || state.position.lng !== point.lng;
-    state.position = point;
-    clearTimeout(locationExpiryTimer);
-    locationExpiryTimer = setTimeout(() => clearPosition('위치를 다시 확인해 주세요.'), Math.max(1, LOCATION_MAX_AGE_MS - (Date.now() - point.checkedAt)));
-    if (moved) render(true);
+    if (state.position) clearPosition();
   });
   readSaved(); setView(readView()); syncSortControls(); finishLocationRequest();
   $('guide-recommended').hidden = !memberRecommendations;
@@ -1285,7 +1262,8 @@
   if (mobile.addEventListener) mobile.addEventListener('change', resize); else mobile.addListener(resize);
   window.addEventListener('storage', event => { if (event.key === STORAGE_KEY) { readSaved(); render(false); if ($('detail').open && state.selected) { const item = state.restaurants.find(r => r.id === state.selected); if (item) document.querySelectorAll('[data-save-id]').forEach(button => { if (button.dataset.saveId === item.id) updateSaveButton(button, item); }); } } });
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && state.position && !hasRecentPosition(state.position)) clearPosition('위치 정보가 오래되었어요. 내 위치를 눌러 다시 확인해 주세요.');
+    if (document.hidden) { locationRequest++; finishLocationRequest(); return; }
+    if (state.position && !hasRecentPosition(state.position)) clearPosition('위치 정보가 오래되었어요. 내 위치를 눌러 다시 확인해 주세요.');
   });
   window.addEventListener('pagehide', () => { locationRequest++; clearTimeout(locationExpiryTimer); clearTimeout(searchTimer); backgroundLayer?.stop(); });
   loadData(); void locateOnEntry();

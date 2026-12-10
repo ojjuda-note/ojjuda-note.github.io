@@ -120,7 +120,7 @@ export default function NearbyRadar({station,sample,autoLocation,onLocationChang
 
   return <section className="nearby-section" aria-labelledby="nearby-title">
     <div className="nearby-heading"><h1 id="nearby-title">주변 레이더</h1><p className="sub">최근 7일</p></div>
-    {!sample&&<div className="radar-location-setting"><div><strong id="location-switch-label">내 위치 공개</strong><small> · 공원과 공통</small></div>
+    {!sample&&<div className="radar-location-setting"><div><strong id="location-switch-label">내 위치 공개</strong><small> · 파장에서만 적용</small></div>
       <button type="button" role="switch" aria-labelledby="location-switch-label" aria-checked={enabled} disabled={pending||!station.me} onClick={()=>void toggleLocation(!enabled)}><span aria-hidden="true"/></button></div>}
     {message&&<div className="radar-location-feedback"><p className="radar-feedback" role="status">{message}</p>{locating&&<button type="button" className="secondary small" onClick={()=>locationRead.current?.abort()}>위치 확인 취소</button>}</div>}
     <div className="radar-layout">

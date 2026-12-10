@@ -18,7 +18,7 @@ test('a usable fast fix uploads only the coarse cell and manual retry ignores ol
   const calls=[];environment(t,{getCurrentPosition(ok,fail,options){calls.push(options);ok(fix(30));}});
   assert.deepEqual(await readLocationCell(),cell);
   assert.deepEqual(await readLocationCell({fresh:true}),cell);
-  assert.equal(calls[0].maximumAge,30000);assert.equal(calls[1].maximumAge,0);
+  assert.equal(calls[0].maximumAge,0,'the browser cache may contain another app’s fix');assert.equal(calls[1].maximumAge,0);
 });
 
 test('a coarse initial fix improves during a bounded precise watch',async t=>{

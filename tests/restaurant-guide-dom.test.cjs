@@ -159,6 +159,12 @@ function fixture(options = {}) {
     if (url.pathname.endsWith('/directory-catalog.json')) return {ok:false, status:404};
     if (/\/(?:official-[^/]+|restaurants)\.json$/.test(url.pathname)) calls.catalogRequests.push({url, cache: init.cache});
     if (/\/official-[^/]+\.json$/.test(url.pathname)) {
+      if (url.pathname.endsWith('/official-jeonbuk-slot53.json')) {
+        // Match the current source schema without introducing extra map results.
+        const duplicate = { ...(options.dataset || dataset).restaurants[0], region: '전북', district: '군산시', lat: null, lng: null,
+          guides: [{ provider: 'local-guide', year: 2026, sourceUrl: 'https://www.gunsan.go.kr/tour/m2554' }] };
+        return { ok: true, status: 200, json: async () => ({ cycle: 2, slot: 53, restaurants: [duplicate, duplicate] }) };
+      }
       if (url.pathname.endsWith('/official-chungnam-slot70.json')) {
         // The production file has exactly 19 entries and one guide patch.
         // Reuse existing IDs so this isolated DOM fixture still renders the base catalog only.
@@ -213,7 +219,7 @@ function fixture(options = {}) {
   };
   const permissionState = new window.EventTarget(); permissionState.state = options.permission || 'denied';
   if (!options.noPermissionApi) Object.defineProperty(window.navigator, 'permissions', { value: { query: async () => permissionState } });
-  Object.defineProperty(window.navigator, 'geolocation', { value: { getCurrentPosition(success, failure) { calls.location++; calls.locationCallbacks.push({ success, failure }); if (!options.deferLocation) queueMicrotask(() => options.position ? success({ coords: { latitude: options.position.lat, longitude: options.position.lng } }) : failure({ code: options.locationError || 1 })); } } });
+  Object.defineProperty(window.navigator, 'geolocation', { value: { getCurrentPosition(success, failure, settings) { calls.location++; calls.locationCallbacks.push({ success, failure, settings }); if (!options.deferLocation) queueMicrotask(() => options.position ? success({ coords: { latitude: options.position.lat, longitude: options.position.lng } }) : failure({ code: options.locationError || 1 })); } } });
   if (options.storage) window.localStorage.setItem(savedKey, options.storage);
   if (options.locationChoice) window.localStorage.setItem(locationKey, options.locationChoice);
   // Data-behavior cases explicitly prefer the full list; default-map behavior is exercised below.
@@ -296,10 +302,9 @@ async function nearbyRequestRaceTests() {
   const delayedPrepared = new Promise(resolve => { finishPrepared = resolve; });
   const f = fixture({ dataset: { restaurants: rows }, permission: 'granted', preparedPosition: delayedPrepared, deferLocation: true, controlPreparedTimeout: true });
   await ready(f, 2);
-  assert.equal(f.calls.location, 0, 'a prepared position gets a bounded chance to resolve');
-  assert.equal(f.preparedDeadlines.size, 1, 'the prepared-position deadline is active');
-  [...f.preparedDeadlines.values()][0]();
-  assert.equal(f.calls.location, 1, 'after three seconds native GPS starts exactly once');
+  assert.equal(f.preparedDeadlines.size, 0, 'never wait for the parent');
+  assert.equal(f.calls.location, 1, 'native GPS starts immediately');
+  assert.equal(f.calls.locationCallbacks[0].settings.maximumAge, 0);
   f.calls.locationCallbacks[0].success({ coords: { latitude: 37.5665, longitude: 126.978 } });
   assert.deepEqual(f.order(), ['nearby-seoul', 'nearby-busan']);
   finishPrepared({ latitude: 35.1796, longitude: 129.0756, capturedAt: Date.now() });
@@ -420,7 +425,7 @@ async function mapSearchTests() {
   if (process.env.RESTAURANT_TEST_FOCUS === 'search') { console.log('PASS: map search results, detail, keyboard focus, member data and filters'); return; }
   await nearbyRequestRaceTests();
   await nearbyListTests();
-  if (process.env.RESTAURANT_TEST_FOCUS === 'nearby') { console.log('PASS: nearby prepared-position timeout, single native request, late-response isolation and revoked permission'); return; }
+  if (process.env.RESTAURANT_TEST_FOCUS === 'nearby') { console.log('PASS: nearby parent isolation, single native request, late-response isolation and revoked permission'); return; }
   const initialMap = fixture({ view: null });
   await ready(initialMap, dataset.restaurants.length, false);
   await until(() => initialMap.calls.tileLoads === 1, 'a first visit loads the street map tiles');
@@ -785,9 +790,9 @@ async function mapSearchTests() {
   assert.equal(explicitRoute.$('#sort-order').value, 'name');
   assert.equal(explicitRoute.calls.location, 0, 'an explicit non-distance route is respected without an automatic location request');
   explicitRoute.dom.window.close();
-  const prepared = fixture({ dataset: nearbyData, permission: 'granted', preparedPosition: { latitude: 37.5665, longitude: 126.978, accuracy: 20, capturedAt: Date.now() } });
+  const prepared = fixture({ dataset: nearbyData, permission: 'granted', position: { lat: 37.5665, lng: 126.978 }, preparedPosition: { latitude: 35.1796, longitude: 129.0756, accuracy: 20, capturedAt: Date.now() } });
   await ready(prepared, 3);
-  assert.equal(prepared.calls.location, 0, 'the home screen prepared position avoids duplicate GPS work');
+  assert.equal(prepared.calls.location, 1, 'the directory obtains its own position');
   assert.deepEqual(prepared.order(), ['near', 'far', 'unknown']);
   prepared.permissionState.state = 'denied';
   prepared.permissionState.dispatchEvent(new prepared.window.Event('change'));

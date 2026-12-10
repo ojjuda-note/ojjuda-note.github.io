@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../app/world/world-weather.js'),'utf8');
 const settle=()=>new Promise(setImmediate);
-const KEY='ojjuda:theme-weather:v2',API_KEY='sb_publishable_test_weather_key',MINUTE=60000;
+const KEY='ojjuda:theme-weather:v3:agit',API_KEY='sb_publishable_test_weather_key',MINUTE=60000;
 const storage=map=>({getItem:key=>map.get(key)??null,setItem:(key,value)=>map.set(key,String(value)),removeItem:key=>map.delete(key)});
 function fixture({saved,legacy=false,permission='granted',enabled=true,user={id:'member'},fetcher,readCell,getSession,getClient}={}){
   let now=Date.parse('2026-11-19T03:15:00Z'),next=0,sessionReads=0,clientReads=0,fixes=0;
@@ -32,7 +32,7 @@ function fixture({saved,legacy=false,permission='granted',enabled=true,user={id:
     const context=vm.createContext({console,URL,JSON,Map,Set,Date:FakeDate,Number,Math,Promise,Error,AbortController,CustomEvent,
       document,location:{origin:'https://ojjuda.kr'},top,sessionStorage:storage(sessions),localStorage:storage(local),
       OJJUDA_CONFIG:{supabaseKey:API_KEY},OjjudaThemes:{setWeather(kind){applied.push(kind);}},
-      OjjudaGetClient:async()=>getClient?getClient(db,++clientReads):db,OjjudaLocation:service,
+      OjjudaGetClient:async()=>getClient?getClient(db,++clientReads):db,OjjudaLocation:{...service,app:'agit'},
       navigator:{permissions:{query:async()=>status},geolocation:{getCurrentPosition(){throw Error('Use the consented location service');}}},
       addEventListener:events.addEventListener.bind(events),removeEventListener:events.removeEventListener.bind(events),dispatchEvent:events.dispatchEvent.bind(events),
       setTimeout(fn,ms){const id=++next;timers.set(id,{fn,at:now+ms});return id;},clearTimeout(id){timers.delete(id);},
@@ -169,7 +169,7 @@ test('startup network failures recover with bounded retries and on a later foreg
   session.hidden(false);await session.flush();assert.equal(session.requests.length,1,'returning retries a failed initial session read');
 });
 
-test('v2 summaries restore after current account consent, ignoring another account local choice; old forecast summaries are discarded',async()=>{
+test('v3 summaries restore after current account consent, ignoring another account local choice; old forecast summaries are discarded',async()=>{
   let release;
   const f=fixture({saved:now=>({kind:'rain',expiresAt:now+MINUTE}),fetcher:(_url,_options,now)=>new Promise(resolve=>release=()=>resolve(Response.json({kind:'snow',expiresAt:now+10*MINUTE})))});
   f.local.set('ojjuda:location-choice',JSON.stringify({accountId:'another',enabled:false}));
