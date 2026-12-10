@@ -1,13 +1,13 @@
-/* Current rain/snow from KMA. One same-origin coordinator checks the member's
-   existing location consent; only weather summaries survive navigation. */
+/* A weather coordinator can be reused only within the same app. */
 (function(root){
 'use strict';
 if(root.OjjudaWeather)return;
-const KEY='ojjuda:theme-weather:v2',LOCATION_EVENT='ojjuda:weather-location';
+const app=root.OjjudaLocation?.app||'agit';
+const KEY='ojjuda:theme-weather:v3:'+app,LOCATION_EVENT='ojjuda:weather-location';
 const ENDPOINT='https://ziezbdjofcugznowiuda.supabase.co/functions/v1/theme-weather';
 const INTERVAL=10*60*1000,RETRY=60*1000,MAX_AGE=30*60*1000;
 let host=root;
-try{if(root.top&&root.location?.origin&&root.top.location.origin===root.location.origin)host=root.top;}catch{}
+try{if(root.top&&root.location?.origin&&root.top.location.origin===root.location.origin&&root.top.OjjudaLocation?.app===app)host=root.top;}catch{}
 
 function createCoordinator(surface){
   const subscribers=new Set(),later=(fn,ms)=>surface.setTimeout(fn,ms),cancel=id=>surface.clearTimeout(id);
@@ -159,6 +159,7 @@ function createCoordinator(surface){
   try{
     saved=JSON.parse(surface.sessionStorage.getItem(KEY)||'null');
     surface.sessionStorage.removeItem('ojjuda:theme-weather:v1');
+    surface.sessionStorage.removeItem('ojjuda:theme-weather:v2');
   }catch{}
   if(!valid(saved)){saved=null;try{surface.sessionStorage.removeItem(KEY);}catch{}}
   surface.document?.addEventListener('visibilitychange',visible);
@@ -172,7 +173,7 @@ function createCoordinator(surface){
   else void start();
   return Object.freeze({subscribe,getState:()=>valid(state)?snapshot():{kind:null,expiresAt:0},isAccount:id=>id===account,clear});
 }
-// A child frame subscribes to its host, including when it was the first opener.
+// A different app in the parent frame keeps its own GPS and subscription.
 const coordinator=host.__ojjudaThemeWeather||(host.__ojjudaThemeWeather=createCoordinator(host));
 function sync(value=coordinator.getState()){
   root.OjjudaThemes?.setWeather(value.kind);

@@ -25,6 +25,7 @@ async function until(condition) { for (let i=0; i<50; i++) { if(condition())retu
   w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=()=>{};
   w.fetch=async()=>({ok:true,json:async()=>({}),text:async()=>''});
   w.eval(source);
+  w.eval(fs.readFileSync(path.join(root,'app/world/world-deferred-features.js'),'utf8'));
   w.eval(fs.readFileSync(path.join(root,'note/support.js'),'utf8'));
   w.OjjudaAccountDeletion={run:async()=>{accountWrites.push('delete');}};
   const t=w.friendTest, doc=w.document;
@@ -64,6 +65,10 @@ async function until(condition) { for (let i=0; i<50; i++) { if(condition())retu
   const click=selector=>{const button=doc.querySelector(selector);assert.ok(button,selector);button.click();};
   assert.equal(calls.length,0,'closed settings do not fetch friends');
   assert.equal(doc.querySelector('.world-settings-header h2').textContent,'아지트 설정');
+  const gps=doc.querySelector('[data-agit-gps="owner"][role="switch"]');
+  assert.ok(gps);
+  assert.match(gps.textContent,/아지트 위치 사용/);
+  assert.equal(gps.getAttribute('aria-checked'),'true');
   assert.deepEqual([...doc.querySelectorAll('.world-settings-page .ojjuda-settings-heading')].map(node=>node.textContent),
    ['내 계정','이용 설정','이용 안내','계정 관리'],'settings retain the Park-style section order');
   const account=doc.querySelector('.ojjuda-settings-group[aria-label="내 계정"] > .ojjuda-settings-list');

@@ -49,7 +49,7 @@ test('feature reads emit only KMA grids; undefined forget cannot clear another f
   f.off();assert.equal(f.seen.at(-1),null);
   const offCount=f.seen.length;await f.api.readPosition({accountId:'member',allowDisabled:true,fresh:true});
   assert.equal(f.seen.length,offCount,'an off preference cannot publish a feature fix');
-  f.api.forget('member');assert.equal(f.seen.at(-1),null);assert.equal(f.storage.has('ojjuda:location-cell:member'),false);
+  f.api.forget('member');assert.equal(f.seen.at(-1),null);assert.equal(f.storage.has('ojjuda:gps:v1:pajang:cell:member'),false);
 });
 
 test('previous-account settings and teardown cannot cancel current member weather',async()=>{

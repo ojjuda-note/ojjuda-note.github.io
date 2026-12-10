@@ -6,7 +6,7 @@
   else root.OjjudaDateLocation = api;
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
   'use strict';
-  const MAX_AGE_MS = 300000, PREPARED_AGE_MS = 120000, BRIDGE_WAIT_MS = 3000, REQUEST_LIMIT_MS = 60000;
+  const MAX_AGE_MS = 300000, REQUEST_LIMIT_MS = 60000;
   const messages = {
     denied:'위치 권한이 꺼져 있어요. 브라우저나 기기 설정에서 허용해 주세요.',
     unavailable:'현재 위치를 확인하지 못했어요. 기기의 위치 설정을 확인해 주세요.',
@@ -30,12 +30,12 @@
       const later = surface?.setTimeout?.bind(surface) || setTimeout;
       const clear = surface?.clearTimeout?.bind(surface) || clearTimeout;
       const now = () => (surface?.Date || Date).now();
-      let settled = false, stage = 'permission', permission = null, bridgeTimer = null, requestTimer = null;
+      let settled = false, stage = 'permission', permission = null, requestTimer = null;
       function finish(position, code) {
         if (settled) return;
+        if (surface.document?.hidden) code='cancelled';
         if (!code && permission?.state === 'denied') code = 'denied';
         settled = true;
-        if (bridgeTimer !== null) clear(bridgeTimer);
         if (requestTimer !== null) clear(requestTimer);
         signal?.removeEventListener?.('abort',cancel);
         if (code) reject(error(code)); else resolve(position);
@@ -48,7 +48,6 @@
         if (settled || stage === 'device') return;
         if (permission?.state === 'denied') { finish(null,'denied'); return; }
         stage = 'device';
-        if (bridgeTimer !== null) { clear(bridgeTimer); bridgeTimer = null; }
         try {
           const geolocation = surface?.navigator?.geolocation;
           if (typeof geolocation?.getCurrentPosition !== 'function') { finish(null,'unavailable'); return; }
@@ -62,13 +61,14 @@
             finish(position,position ? null : 'invalid');
           },failure => {
             finish(null,failure?.code === 1 ? 'denied' : failure?.code === 3 ? 'timeout' : 'unavailable');
-          },{enableHighAccuracy:false,timeout:12000,maximumAge:force === true ? 0 : MAX_AGE_MS});
+          },{enableHighAccuracy:false,timeout:12000,maximumAge:0});
         } catch (failure) {
           finish(null,['NotAllowedError','SecurityError'].includes(failure?.name) ? 'denied' : 'unavailable');
         }
       }
-      function requestPrepared() {
+      function requestLocal() {
         if (settled) return;
+        if (surface.document?.hidden) { cancel(); return; }
         const shared = surface?.OjjudaOutingPosition;
         if (shared?.hasContext()) {
           shared.read({signal,interactive,force}).then(fix=>{
@@ -80,29 +80,7 @@
           return;
         }
         if (!interactive && permission?.state !== 'granted') { finish(null,'prompt'); return; }
-        if (force === true) { requestDevice(); return; }
-        let bridge = null;
-        try {
-          const parent = surface?.parent, origin = surface?.location?.origin;
-          if (parent && parent !== surface && origin && origin !== 'null' && parent.location.origin === origin &&
-              typeof parent.OjjudaFestivalLocation?.readPreparedPosition === 'function') bridge = parent.OjjudaFestivalLocation;
-        } catch (_) {}
-        if (!bridge) { requestDevice(); return; }
-        stage = 'prepared';
-        bridgeTimer = later(requestDevice,BRIDGE_WAIT_MS);
-        let prepared;
-        try { prepared = bridge.readPreparedPosition(); }
-        catch (_) { requestDevice(); return; }
-        Promise.resolve(prepared).then(value => {
-          if (settled || stage !== 'prepared') return;
-          let position = null;
-          try {
-            position = validPosition({lat:value?.latitude,lng:value?.longitude,
-              accuracy:value?.accuracy,checkedAt:value?.capturedAt},now());
-          } catch (_) {}
-          if (position && now() - position.checkedAt < PREPARED_AGE_MS && position.accuracy <= 2000) finish(position);
-          else requestDevice();
-        },() => { if (!settled && stage === 'prepared') requestDevice(); });
+        requestDevice();
       }
       let query;
       try { query = surface?.navigator?.permissions?.query?.({name:'geolocation'}); }
@@ -110,8 +88,8 @@
       Promise.resolve(query).then(status => {
         if (settled) return;
         permission = status;
-        if (permission?.state === 'denied') finish(null,'denied'); else requestPrepared();
-      },requestPrepared);
+        if (permission?.state === 'denied') finish(null,'denied'); else requestLocal();
+      },requestLocal);
     });
   }
   return Object.freeze({MAX_AGE_MS,isRecent,readPosition});

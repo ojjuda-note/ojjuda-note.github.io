@@ -690,25 +690,14 @@ function bindInteractions() {
     }
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) return;
+    if (document.hidden) { locationEntryRequest++; cancelLocationRequest?.(false); return; }
     if (state.position && !hasRecentPosition(state.position)) clearPosition('위치 정보가 오래되었어요. 가까운 순으로 보려면 내 주변 찾기를 눌러 주세요.');
     if (today !== todayKST()) { today = todayKST(); render(); }
     if (!loading && (!hasLoadedData || Date.now() - lastLoadedAt >= DATA_REFRESH_MS)) void loadEvents();
   });
-  let resumeSharedLocation = false;
-  window.OjjudaOutingPosition?.subscribe((point, reason) => {
+  window.OjjudaOutingPosition?.subscribe((_, reason) => {
     if (reason === 'account') { locationEntryRequest++; cancelLocationRequest?.(false); }
-    if (!point) { if (state.position) { resumeSharedLocation = true; clearPosition(); } return; }
-    if (resumeSharedLocation && !state.position && !locating && state.sort === 'distance' && !document.hidden) {
-      resumeSharedLocation = false; void locateOnEntry(); return;
-    }
-    if (!state.position || document.hidden || state.sort !== 'distance' || !hasRecentPosition(point)) return;
-    if (point.lat < 30.5 || point.lat > 41 || point.lng < 121 || point.lng > 135.5) { clearPosition(); return; }
-    const moved = state.position.lat !== point.lat || state.position.lng !== point.lng;
-    state.position = { ...point, region:moved ? regionAtPosition(point.lat, point.lng) : state.position.region };
-    clearTimeout(locationExpiryTimer);
-    locationExpiryTimer = setTimeout(() => clearPosition('위치를 다시 확인해 주세요.'), Math.max(1, LOCATION_MAX_AGE_MS - (Date.now() - point.checkedAt)));
-    if (moved) { locationMarker?.setLatLng?.([point.lat,point.lng]); render(); }
+    if (state.position) clearPosition();
   });
   window.addEventListener('pagehide', () => { locationEntryRequest++; if (cancelLocationRequest) cancelLocationRequest(false); if (state.position) clearPosition(); clearTimeout(locationExpiryTimer); });
   window.addEventListener('pageshow', event => {
@@ -830,7 +819,7 @@ async function readLocationPermission() {
   } catch { return ''; }
 }
 async function locateOnEntry() {
-  if (state.sort !== 'distance' || locating) return;
+  if (document.hidden || state.sort !== 'distance' || locating) return;
   const request = ++locationEntryRequest;
   const permission = await readLocationPermission();
   if (request !== locationEntryRequest || state.sort !== 'distance' || locating) return;
@@ -841,6 +830,7 @@ async function locateOnEntry() {
   locateUser('passive');
 }
 function locateUser(kind = 'map') {
+  if (document.hidden) return;
   if (pendingLocationIntent) {
     if (pendingLocationIntent.kind === kind) cancelLocationRequest();
     else pendingLocationIntent.kind = kind;
@@ -894,15 +884,8 @@ function locateUser(kind = 'map') {
     applyPosition(state.position);
     return;
   }
-  // A member's home screen may already be measuring GPS. Reuse that authorized result
-  // instead of starting a second request. The position stays in this page's memory.
-  let prepared = null;
-  try {
-    if (!managed && window.parent !== window && window.parent.location.origin === location.origin) {
-      prepared = window.parent.OjjudaFestivalLocation?.readPreparedPosition?.() || null;
-    }
-  } catch { /* The independent page or another origin has no access to a prepared fix. */ }
-  if (!managed && !prepared && !navigator.geolocation) { fail('이 앱에서는 위치를 사용할 수 없어요. 브라우저에서 열거나 지역을 선택해 주세요.'); return; }
+  if (!managed && !navigator.geolocation) { fail('이 앱에서는 위치를 사용할 수 없어요. 브라우저에서 열거나 지역을 선택해 주세요.'); return; }
+  const controller = new AbortController();
   locating = true; pendingLocationIntent = intent;
   setLocationFeedback('');
   syncControls();
@@ -911,6 +894,7 @@ function locateUser(kind = 'map') {
   function finish(position, message, cancelled = false, announce = true) {
     if (settled) return;
     settled = true;
+    controller.abort();
     clearTimeout(feedbackTimer);
     clearTimeout(permissionTimer);
     cancelLocationRequest = null;
@@ -943,14 +927,14 @@ function locateUser(kind = 'map') {
           if (error?.code === 1) clearPosition();
           finish(null, error?.code === 1 ? '위치 권한이 꺼져 있어요.' : error?.code === 3 ? '위치 확인 시간이 초과됐어요. 다시 시도해 주세요.' : '현재 위치를 받지 못했어요. 다시 시도해 주세요.');
         },
-        { enableHighAccuracy: false, timeout: LOCATION_TIMEOUT_MS, maximumAge: LOCATION_MAX_AGE_MS }
+        { enableHighAccuracy: false, timeout: LOCATION_TIMEOUT_MS, maximumAge: 0 }
       );
     } catch {
       finish(null, '현재 위치를 사용할 수 없어요. 브라우저에서 열거나 지역을 선택해 주세요.');
     }
   }
   if (managed) {
-    shared.read({interactive: intent.kind !== 'passive'}).then(position => {
+    shared.read({interactive: intent.kind !== 'passive', signal: controller.signal}).then(position => {
       if (settled) return;
       if (position) finish(position);
       else if (intent.kind !== 'passive' || locationPermission?.state === 'granted') requestDevicePosition();
@@ -960,16 +944,6 @@ function locateUser(kind = 'map') {
       if (state.position && ['disabled','denied'].includes(error?.code)) clearPosition();
       finish(null, shared.message(error));
     });
-  } else if (prepared) {
-    Promise.resolve(prepared).then(position => {
-      if (settled) return;
-      const age = Date.now() - position?.capturedAt;
-      if (position && Number.isFinite(position.latitude) && Number.isFinite(position.longitude)
-          && position.latitude >= 30.5 && position.latitude <= 41 && position.longitude >= 121 && position.longitude <= 135.5
-          && Number.isFinite(age) && age >= 0 && age < 120000) {
-        finish({ coords: position, timestamp: position.capturedAt });
-      } else requestDevicePosition();
-    }, requestDevicePosition);
   } else requestDevicePosition();
 }
 function renderDataError() {

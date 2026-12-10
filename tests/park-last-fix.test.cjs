@@ -72,13 +72,13 @@ test('an expired, malformed or future fix is not used, and turning Park location
 
 test('a Pajang turn-off and a Pajang read leave the Park fix alone',async()=>{
   const local=new Map();
-  const pajang=page(local,{pathname:'/'});
+  const pajang=page(local,{pathname:'/features/pajang/'});
   await pajang.read();
   assert.equal(local.has(fixKey('member')),false,'only a Park fix is kept');
 
   const park=page(local);await park.read();
   assert.ok(local.has(fixKey('member')));
-  await park.api.setPreference({auth:{getSession:async()=>({data:{session:{user:{id:'member'}}}})},
+  await pajang.api.setPreference({auth:{getSession:async()=>({data:{session:{user:{id:'member'}}}})},
     rpc:async()=>({data:{enabled:false,version:2}})},'member',false,1);
   await settle();
   assert.ok(local.has(fixKey('member')),'the Pajang radar switch does not own the Park fix');

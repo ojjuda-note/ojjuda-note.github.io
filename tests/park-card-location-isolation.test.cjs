@@ -86,8 +86,8 @@ test('another tab turning cards off cancels only the card request, including lat
   assert.equal(b.api.lastParkFix('member'),null);
   await assert.rejects(b.card(),{code:'disabled'});
   b.state.hold=false;
-  assert.equal((await b.shared()).latitude,common.latitude);
-  assert.equal(b.weather.length,2,'only the two unrelated reads notify weather');
+  await assert.rejects(b.shared(),{code:'disabled'},'a legacy call cannot bypass the Park switch');
+  assert.equal(b.weather.length,1,'no fallback weather lookup after Park OFF');
   assert.ok(await b.glasses(),'card OFF must not block glasses');
 });
 
@@ -141,15 +141,13 @@ test('logout and browser revocation remove both card caches and cannot be undone
   }
 });
 
-test('turning off an older shared Park fix retires its weather cell but preserves newer unrelated fixes',async()=>{
-  const {page,tick}=fixture();
-  const a=page();await a.card({parkCard:false,park:true});
-  assert.equal(a.session.size,1);a.off();
-  assert.equal(a.session.size,0);assert.equal(a.weather.at(-1),null);
-  a.api.setParkChoice('member',true,{parkCard:true});await settle();
-  // Reopen as a previous release would, with its own initial choice cache.
-  const b=page();
-  await b.card({parkCard:false,park:true});
-  tick(120001);await b.shared();b.off();
-  assert.equal(b.session.size,1);assert.ok(b.weather.at(-1));
+test('an old shared cell is neither consumed nor cleared by Park', async()=>{
+  const {page}=fixture();
+  const a=page(),key='ojjuda:location-cell:member';
+  const previous=JSON.stringify({latitude:35,longitude:127,accuracy:20,capturedAt:Date.parse('2026-12-10T00:00:00Z')});
+  a.session.set(key,previous);
+  assert.notEqual((await a.card()).latitude,35);
+  a.off();
+  assert.equal(a.session.get(key),previous);
+  assert.equal(a.weather.length,0);
 });

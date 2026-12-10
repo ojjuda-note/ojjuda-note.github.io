@@ -1,9 +1,19 @@
-/* Shared location acquisition and the member's Park/Pajang preference. */
+/* Same GPS driver, isolated app state. Only the active app reads its own preference. */
 (function(root){
 'use strict';
 if(root.OjjudaLocation)return;
+const path=root.location?.pathname||'';
+const app=/^\/(?:park|note)\/glasses(?:\.html|\/|$)/.test(path)?'glasses':
+  /^\/(?:park|note)(?:\/|$)/.test(path)?'park':
+  /^\/(?:features\/)?pajang(?:\/|$)/.test(path)||!path?'pajang':
+  /^\/(?:features\/)?doori(?:\/|$)/.test(path)?'doori':
+  /^\/(?:date|features\/date-guide)(?:\/|$)/.test(path)?'date':
+  /^\/games\/festival-schedule(?:\/|$)/.test(path)?'festival':
+  /^\/games\/certified-restaurants(?:\/|$)/.test(path)?'restaurants':'agit';
+const isPark=app==='park';
+const scope='ojjuda:gps:v1:'+app+':';
 const notices = {
-  disabled:'위치가 꺼져 있어요. 공원이나 파장에서 위치를 켜 주세요.',
+  disabled:'이 앱에서 위치 사용을 켜 주세요.',
   guardian:'위치를 이용하려면 보호자의 위치 동의가 필요해요.',
   account:'로그인 상태를 확인한 뒤 위치를 이용해 주세요.',
   prompt:'현재 위치를 사용하려면 위치 확인을 눌러 주세요.',
@@ -48,7 +58,7 @@ function locate(geo,{signal,precise,timeout,fresh}) {
       lastError=locationError(reason);
       if(!precise||lastError.code==='denied')finish(lastError);
     }
-    const options={enableHighAccuracy:precise,timeout,maximumAge:precise||fresh?0:30000};
+    const options={enableHighAccuracy:precise,timeout,maximumAge:0};
     try {
       if(precise) {
         // A first coarse fix can improve. Stop as soon as one usable fix arrives.
@@ -88,7 +98,7 @@ const preferences=new Map(),listeners=new Map(),active=new Map();
 // choice, so one service turning location off could stop the other.
 const parkChoices=new Map(),parkListeners=new Map(),parkActive=new Map();
 let host=root;
-try{if(root.top&&root.location?.origin&&root.top.location.origin===root.location.origin)host=root.top;}catch{}
+try{if(root.top&&root.location?.origin&&root.top.location.origin===root.location.origin&&root.top.OjjudaLocation?.app===app)host=root.top;}catch{}
 // KMA's official DFS Lambert projection, 5 km grid. Raw weather coordinates
 // never leave this service or enter storage.
 // https://www.weather.go.kr/w/resources/js/app-2021/app-index.js (convertDfsGrid)
@@ -122,9 +132,9 @@ function notifyWeather(position,accountId){
 }
 const memory=host.__ojjudaLocationMemory||(host.__ojjudaLocationMemory=new Map());
 const featureReads=host.__ojjudaLocationReads||(host.__ojjudaLocationReads=new Map());
-const signalKey='ojjuda:location-choice',cachePrefix='ojjuda:location-cell:';
+const signalKey=scope+'choice',cachePrefix=scope+'cell:';
 let channel;
-try{channel=typeof BroadcastChannel==='function'?new BroadcastChannel('ojjuda-location'):null;}catch{}
+try{channel=typeof BroadcastChannel==='function'?new BroadcastChannel(signalKey):null;}catch{}
 channel?.unref?.();
 function clearPosition(accountId){
   memory.delete(accountId);
@@ -144,7 +154,7 @@ function acceptPreference(accountId,value,broadcast=false){
   }
   if(changed)for(const listener of listeners.get(accountId)||[])listener(next);
   if(broadcast&&changed){
-    const message={accountId,enabled:next.enabled,version:next.version};
+    const message={app,accountId,enabled:next.enabled,version:next.version};
     channel?.postMessage(message);
     try{localStorage.setItem(signalKey,JSON.stringify(message));}catch{}
   }
@@ -227,7 +237,7 @@ function setParkChoice(accountId,enabled){
   const next={enabled:enabled===true,version:(previous.version||0)+1};
   try{localStorage.setItem(parkPrefix+accountId,JSON.stringify(next));}catch{}
   acceptParkChoice(accountId,next);
-  const message={park:true,accountId,enabled:next.enabled,version:next.version};
+  const message={app,park:true,accountId,enabled:next.enabled,version:next.version};
   channel?.postMessage(message);
   try{localStorage.setItem(signalKey,JSON.stringify(message));}catch{}
   return next;
@@ -241,7 +251,7 @@ function locationOff(accountId,park){
   return park?parkChoice(accountId).enabled===false:preferences.get(accountId)?.enabled===false;
 }
 function received(value){
-  if(!value?.accountId)return;
+  if(!value?.accountId||value.app!==app)return;
   if(value.park)acceptParkChoice(value.accountId,value);else acceptPreference(value.accountId,value);
 }
 if(channel)channel.onmessage=event=>received(event.data);
@@ -253,7 +263,7 @@ async function verifyAccount(db,accountId){
   }
   return data.session.user;
 }
-const parkSurface=()=>/^\/(?:park|note)(?:\/|$)/.test(root.location?.pathname||'');
+const parkSurface=()=>isPark;
 async function authorizePosition(db,accountId,{park=parkSurface(),weather=false,signal}={}){
   if(signal?.aborted)throw signal.reason;
   if(!db||!accountId){
@@ -279,9 +289,12 @@ async function authorizePosition(db,accountId,{park=parkSurface(),weather=false,
 async function preference(db,accountId,{refresh=false,legacyDisabled=false,signal}={}){
   if(!accountId)return {enabled:true,version:0};
   await verifyAccount(db,accountId);
+  if(isPark)return root.OjjudaLocation.parkChoice(accountId);
   const cached=preferences.get(accountId);
   if(!refresh&&!legacyDisabled&&cached&&Date.now()-cached.checkedAt<5000)return cached;
-  const query=db.rpc('ojjuda_location_preference',{p_account_id:accountId,p_legacy_disabled:legacyDisabled});
+  const query=app==='pajang'
+    ? db.rpc('ojjuda_location_preference',{p_account_id:accountId,p_legacy_disabled:false})
+    : db.rpc('ojjuda_app_location_preference',{p_app:app,p_account_id:accountId});
   const {data,error}=await (signal&&query.abortSignal?query.abortSignal(signal):query);
   if(signal?.aborted)throw signal.reason;
   if(error)throw Object.assign(Error(error.message||'위치 설정을 확인하지 못했어요.'),{code:error.code});
@@ -292,9 +305,10 @@ async function preference(db,accountId,{refresh=false,legacyDisabled=false,signa
 }
 async function setPreference(db,accountId,enabled,version){
   await verifyAccount(db,accountId);
-  const {data,error}=await db.rpc('ojjuda_location_preference',{
-    p_account_id:accountId,p_enabled:enabled,p_expected_version:version
-  });
+  if(isPark)return root.OjjudaLocation.setParkChoice(accountId,enabled);
+  const args={p_account_id:accountId,p_enabled:enabled,p_expected_version:version};
+  const {data,error}=await (app==='pajang'?db.rpc('ojjuda_location_preference',args):
+    db.rpc('ojjuda_app_location_preference',{...args,p_app:app}));
   if(error){if(error.code==='PT412')await preference(db,accountId,{refresh:true});throw Object.assign(Error(error.message),{code:error.code});}
   await verifyAccount(db,accountId);
   return acceptPreference(accountId,data,true);
@@ -473,7 +487,8 @@ function forget(accountId){
   for(const controller of active.get(accountId)||[])controller.abort();
   for(const controller of parkActive.get(accountId)||[])controller.abort();
 }
-root.OjjudaLocation={readPosition,readWeatherPosition,weatherCell,weatherGrid,
+root.OjjudaLocation={app,readPosition,readWeatherPosition,weatherCell,weatherGrid,
+  measurePosition,
   readGuestPosition:options=>measurePosition(options,()=>{}),
   authorizePosition,preference,setPreference,acceptPreference,subscribe,observe,forget,
   parkChoice,setParkChoice,observePark,lastParkFix:storedParkFix,clearParkFix,

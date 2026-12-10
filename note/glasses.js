@@ -425,7 +425,13 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
     try {
       if (owner) {
         if (!service.parkLocations) throw Error('안경 위치 기능을 불러오지 못했어요. 새로고침해 주세요.');
-        await service.authorizePosition(db,owner,{park:true,parkGlasses:true,signal});
+        await service.authorizePosition(db,active.owner,{park:true,parkGlasses:true,signal});
+        const choice=await service.preference(db,active.owner,{refresh:true,signal});
+        if (tracking!==active || signal.aborted) return;
+        if (!choice.enabled) {
+          if (!manual) { setGlassesPaused(true); resetFeed('안경 위치 꺼짐'); return; }
+          await service.setPreference(db,active.owner,true,choice.version);
+        }
       }
       if (tracking!==active) return;
       await read();
@@ -499,7 +505,15 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
   byId('glass-next').onclick = () => move(1);
   locate.onclick = () => {
     if (owner === undefined || paused || sample) return;
-    if (tracking) { setGlassesPaused(true); resetFeed('위치 꺼짐'); return; }
+    if (tracking) {
+      const account=owner, choice=service.current?.(account);
+      setGlassesPaused(true); resetFeed('위치 꺼짐');
+      if (account && !installed && service.setPreference)
+        void service.setPreference(db,account,false,choice?.version??null).catch(()=>{
+          if (owner===account && autoPaused) status.textContent='이 기기에서 껐어요. 계정 설정은 연결 후 다시 확인해 주세요.';
+        });
+      return;
+    }
     setGlassesPaused(false); locationFailed=false; return beginLocation(true);
   };
   if (!installed) window.addEventListener('storage',event=>{

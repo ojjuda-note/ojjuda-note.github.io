@@ -19,14 +19,13 @@ let channel;
 try{channel=new BroadcastChannel(channelName);channel.unref?.();}catch{}
 function parkChoice(id){return parkChoices.get(id)||base.parkChoice(id);}
 function receive(value){
-  const {id,enabled,version,legacyAt}=value||{};
+  const {id,enabled,version}=value||{};
   if(!id||typeof enabled!=='boolean'||!Number.isSafeInteger(version))return;
   const previous=parkChoices.get(id);
   if(previous&&(previous.version>version||(previous.version===version&&previous.enabled===enabled)))return;
   const next={enabled,version};
   parkChoices.set(id,next);
   if(!enabled){
-    retireLegacyParkFix(id,legacyAt);
     clearParkFix(id,failure('disabled'));
   }
   if(previous?.enabled!==enabled)for(const listener of parkListeners.get(id)||[])listener(next);
@@ -37,12 +36,12 @@ root.addEventListener?.('storage',event=>{
   // Older Park tabs also write the original choice key.
   if(event.key?.startsWith(parkPrefix)){
     const id=event.key.slice(parkPrefix.length);
-    try{receive({...JSON.parse(event.newValue),id,legacyAt:legacyParkTime(id)});}catch{}
+    try{receive({...JSON.parse(event.newValue),id});}catch{}
   }
 });
 function setParkChoice(id,enabled){
   const next={enabled:enabled===true,version:(parkChoice(id).version||0)+1};
-  const message={id,...next,legacyAt:enabled?null:legacyParkTime(id)};
+  const message={id,...next};
   try{localStorage.setItem(parkPrefix+id,JSON.stringify(next));}catch{}
   receive(message);
   channel?.postMessage(message);
@@ -73,27 +72,6 @@ function clearParkFix(accountId,reason){
   for(const controller of cardActive.get(accountId)||[])controller.abort(reason);
   try{localStorage.removeItem(parkFixPrefix+accountId);}catch{}
 }
-// Older releases shared the last Park measurement with the weather reader.
-// Retire only its matching timestamp, never a newer fix from another feature.
-function legacyParkTime(accountId){
-  let saved;
-  try{saved=JSON.parse(localStorage.getItem(parkFixPrefix+accountId));}catch{}
-  return saved&&!saved.cardOnly&&Number.isFinite(saved.capturedAt)?saved.capturedAt:null;
-}
-function retireLegacyParkFix(accountId,at){
-  if(!Number.isFinite(at))return;
-  let cell;
-  try{cell=JSON.parse(sessionStorage.getItem('ojjuda:location-cell:'+accountId));}catch{}
-  let host=root;
-  try{if(root.top?.location?.origin===root.location?.origin)host=root.top||root;}catch{}
-  const memory=host.__ojjudaLocationMemory;
-  const exact=memory?.get(accountId);
-  if(cell?.capturedAt===at)try{sessionStorage.removeItem('ojjuda:location-cell:'+accountId);}catch{}
-  if(exact?.capturedAt===at)memory.delete(accountId);
-  if(exact?.capturedAt!==at&&(exact||cell?.capturedAt!==at))return;
-  if(host.__ojjudaThemeWeather?.isAccount&&!host.__ojjudaThemeWeather.isAccount(accountId))return;
-  host.dispatchEvent?.(new CustomEvent('ojjuda:weather-location',{detail:null}));
-}
 async function cardPermission(accountId,signal){
   let status;
   try{status=await navigator.permissions?.query({name:'geolocation'});}catch{}
@@ -102,7 +80,6 @@ async function cardPermission(accountId,signal){
   const previous=cardPermissions.get(accountId);
   const revoked=()=>{
     if(status.state==='granted')return;
-    retireLegacyParkFix(accountId,legacyParkTime(accountId));
     clearParkFix(accountId,failure('denied'));
   };
   if(status.state==='denied'){revoked();throw failure('denied');}
@@ -137,7 +114,6 @@ async function authorizePosition(db,accountId,options={}){
   if(error||data!==true){
     const reason=error?Error('위치 동의를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.'):failure('guardian');
     if(parkCard){
-      retireLegacyParkFix(accountId,legacyParkTime(accountId));
       clearParkFix(accountId,reason);
     }
     throw reason;
@@ -148,12 +124,7 @@ async function authorizePosition(db,accountId,options={}){
   if(signal?.aborted)throw signal.reason;
   return {junior};
 }
-// readGuestPosition is the stateless device driver. Check the signed-in
-// viewer and guardian before acquiring GPS and again before using the fix.
-async function measurePosition(options,authorize){
-  await authorize();
-  return base.readGuestPosition({...options,fresh:true});
-}
+// Recheck consent before each low- or high-accuracy attempt.
 async function readParkCardPosition(db,accountId,cache,options){
   if(!db||!accountId)throw failure('account');
   if(options.signal?.aborted)throw options.signal.reason;
@@ -171,11 +142,10 @@ async function readParkCardPosition(db,accountId,cache,options){
       if(cardPermissions.get(accountId)?.status.state==='granted'&&freshPosition(cached))return {...cached};
     }
     // Do not accept the browser's last measurement from another feature.
-    const position=await measurePosition({...options,fresh:true,signal},authorize);
+    const position=await base.measurePosition({...options,fresh:true,signal},authorize);
     await authorize();
     if(signal.aborted)throw signal.reason;
     if(cache&&freshPosition(position)){
-      retireLegacyParkFix(accountId,legacyParkTime(accountId));
       cardMemory.set(accountId,{...position});
       storeParkFix(accountId,position);
     }
@@ -194,12 +164,14 @@ async function readParkCardPosition(db,accountId,cache,options){
 async function readGlassesPosition(db,accountId,options){
   const authorize=async()=>{
     await authorizePosition(db,accountId,{parkGlasses:true,signal:options.signal});
+    if(base.app==='glasses'&&!(await base.preference(db,accountId,{signal:options.signal})).enabled)
+      throw failure('disabled');
     let permission;
     try{permission=await navigator.permissions?.query({name:'geolocation'});}catch{}
     if(options.signal?.aborted)throw options.signal.reason;
     if(permission?.state==='denied')throw failure('denied');
   };
-  const position=await measurePosition({...options,fresh:true},authorize);
+  const position=await base.measurePosition({...options,fresh:true},authorize);
   await authorize();
   return position;
 }
@@ -212,9 +184,17 @@ function readPosition(input={}){
 }
 function forget(id){
   clearParkFix(id);
-  parkChoices.delete(id);
-  base.forget(id);
+  // Keep the saved Park switch intact across sign-out. No radar teardown.
+  if(base.app==='park')base.forget(id);
 }
-root.OjjudaLocation={...base,parkLocations:true,parkChoice,setParkChoice,observePark,
+// Weather follows this screen's own switch, including while embedded in Agit.
+const parkWeather=base.app==='park'?{
+  current:parkChoice,subscribe:observePark,
+  readWeatherPosition({accountId,db,signal}){
+    const cell=base.weatherCell(cardMemory.get(accountId));
+    return base.readWeatherPosition({accountId,db,signal,cell});
+  }
+}:{};
+root.OjjudaLocation={...base,...parkWeather,parkLocations:true,parkChoice,setParkChoice,observePark,
   clearParkFix,forget,authorizePosition,readPosition};
 })(globalThis);

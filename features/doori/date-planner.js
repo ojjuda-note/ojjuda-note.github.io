@@ -694,15 +694,15 @@
     const target=page.querySelector('#dooriDateStatus');if(target)target.textContent=message;
   }
   async function nearby() {
-    if(busy)return;
+    if(busy||document.hidden)return;
     options=readForm();const ctx=syncContext(),ticket=epoch,requestedOptions=JSON.stringify(options);
     setStatus('현재 위치를 확인하고 있어요.');
     if(!navigator.geolocation)return setStatus('이 브라우저에서는 위치를 확인할 수 없어요. 지역을 직접 선택해 주세요.');
     try {
       const shared=window.OjjudaOutingPosition;
-      const prepared=shared?.hasContext()?await shared.read({interactive:true}):null;
-      const result=prepared||await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:8000,maximumAge:300000}));
-      await loadData();if(!currentContext(ctx,ticket)||JSON.stringify(readForm())!==requestedOptions)return;
+      const measured=shared?.hasContext()?await shared.read({interactive:true}):null;
+      const result=measured||await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:8000,maximumAge:0}));
+      await loadData();if(document.hidden||!currentContext(ctx,ticket)||JSON.stringify(readForm())!==requestedOptions)return;
       const origin={lat:result.coords.latitude,lng:result.coords.longitude};
       if(!validPoint(origin))return setStatus('국내 지역을 선택해 주세요.');
       const candidate=places.filter(validPoint).sort((a,b)=>model.distanceKm(origin,a)-model.distanceKm(origin,b))[0];
