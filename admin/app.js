@@ -10,6 +10,7 @@
   };
   const query = new URLSearchParams(location.search);
   const source = query.get('from');
+  const legacyUsers = query.get('area') === 'payment' && query.get('v') === 'users';
   // 포커스 검토는 World 작업 공간이 아니라 전용 화면에서 관리한다.
   const dedicated = window.OjjudaAdminScope?.page?.(source);
   if (dedicated) { location.replace(dedicated); return; }
@@ -58,7 +59,7 @@
     const resolve = value => allowed.has(value) ? value : aliases[value];
     let hash = location.hash.slice(1);
     try { hash = decodeURIComponent(hash); } catch { hash = ''; }
-    const tab = resolve(new URLSearchParams(location.search).get('admin')) || resolve(hash) || 'overview';
+    const tab = resolve(query.get('admin')) || (legacyUsers ? 'users' : resolve(hash)) || 'overview';
     const url = new URL(tab === 'organization' ? '/admin/operations.html' : local ? '/admin/' : '/world.html', location.href);
     if (tab !== 'organization') url.searchParams.set('admin', tab);
     const from = new URLSearchParams(location.search).get('from');
@@ -93,7 +94,7 @@
       if (activeOwner === data.user.id && activePanel) return;
       const target = new URL(destination()), scope = window.OjjudaAdminScope;
       const home = scope.services[source].home;
-      const requested = query.has('admin') || location.hash ? target.searchParams.get('admin') : home;
+      const requested = query.has('admin') || legacyUsers || location.hash ? target.searchParams.get('admin') : home;
       if (target.pathname === '/admin/operations.html') { location.replace(target.href); return; }
       const aliases = {note:'cards', 'note-users':'note-users', 'note-settings':'notice', 'note-archive':'trash-cards', 'note-inquiries':'feedback', 'note-reports':'reports', 'note-actions':'activity'};
       const candidate = Object.hasOwn(aliases, requested) ? aliases[requested] : requested?.replace(/^note-/, '');

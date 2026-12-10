@@ -19,6 +19,11 @@
   const overlayOpen = () => visible('.dialog-backdrop:not([hidden]), .nn-backdrop:not([hidden]), .note-photo-lightbox:not([hidden]), dialog[open]');
   const composerOpen = () => visible('#composer-backdrop:not([hidden])');
   const guestEntry = document.getElementById('park-guest-entry');
+  if (guestEntry && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      document.body.classList.toggle('park-entry-in-view', entry.isIntersecting && !guestEntry.hidden);
+    }).observe(guestEntry);
+  }
   function syncGuestEntry() {
     if (!guestEntry) return;
     // Use the feed's resolved identity and route; never flash a guest gate while
@@ -27,6 +32,7 @@
       && detail.hidden && management.hidden
       && !initialCardId && !initialParkCompose && !composerOpen();
     if (guestEntry.hidden === show) guestEntry.hidden = !show;
+    if (!show) document.body.classList.remove('park-entry-in-view');
   }
   document.getElementById('park-entry-browse')?.addEventListener('click', () => {
     if (!guestEntry || guestEntry.hidden || feed.hidden) return;

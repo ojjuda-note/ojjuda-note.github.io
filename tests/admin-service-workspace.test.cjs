@@ -57,10 +57,15 @@ test('independent administrators mount the authorized service controller and cle
   }
 });
 
-test('old Park and Pajang library addresses open their own default workspace without loading Agit artwork', async () => {
-  for (const [service,home] of [['park','cards'],['pajang','pajang-answers']]) {
+test('old Park and Pajang library and user ZU addresses open the scoped workspace', async () => {
+  for (const [service,query,tab] of [
+    ['park','admin=assets&area=library','cards'],
+    ['pajang','admin=assets&area=library','pajang-answers'],
+    ['park','area=payment&v=users','users'],
+    ['pajang','admin=users&area=payment','users']
+  ]) {
     const dom = new JSDOM(read('admin/index.html'), {
-      url:`https://ojjuda.test/admin/?from=${service}&admin=assets&area=library`,runScripts:'outside-only'
+      url:`https://ojjuda.test/admin/?from=${service}&${query}`,runScripts:'outside-only'
     });
     try {
       const w=dom.window,owner='11111111-1111-4111-8111-111111111111',loaded=[],mounted=[];
@@ -80,10 +85,10 @@ test('old Park and Pajang library addresses open their own default workspace wit
       w.eval(read('admin/service-scope.js'));
       w.eval(read('admin/app.js'));
       await new Promise(setImmediate);
-      assert.deepEqual(loaded,[home]);
+      assert.deepEqual(loaded,[tab]);
       assert.equal(mounted.length,1);
       assert.equal(mounted[0].service,service);
-      assert.equal(mounted[0].tab,home);
+      assert.equal(mounted[0].tab,tab);
       assert.equal(w.document.getElementById('workspace').hidden,false);
       assert.equal(w.document.getElementById('error').hidden,true);
     } finally {dom.window.close();}

@@ -13,6 +13,10 @@
   box-shadow: 0 12px 40px color-mix(in srgb, var(--ink) 5%, transparent);
 }
 .park-guest-entry[hidden] { display: none !important; }
+
+@media (max-width: 480px) {
+  body.park-entry-in-view .write-fab { display: none; }
+}
 .park-entry-main {
   position: relative;
   min-height: 310px;

@@ -145,6 +145,26 @@ test('the Agit artwork library appears only in its own service menu',()=>{
   }
 });
 
+test('legacy user ZU links, saved views, and history open the single member workspace',()=>{
+  const entries=fixture().context.window.OjjudaAdminNavigation.GROUPS.flatMap(group=>group.items)
+    .filter(([,tab])=>tab==='users').map(entry=>Array.from(entry));
+  assert.deepEqual(Array.from(entries),[['account','users','가입자·ZU 관리']]);
+  const legacy={userId,service:'agit',area:'payment',tab:'users'};
+  const fixtures=[
+    fixture({query:'?area=payment&v=users'}),
+    fixture({query:'?admin=users&area=account'}),
+    fixture({navigation:'reload',saved:legacy}),
+    fixture()
+  ];
+  fixtures[3].context.history.state={ojjudaWorldHistory:{route:{tab:'admin',owner:userId,area:'payment',section:'users'}}};
+  for(const f of fixtures){
+    const request=new URL(f.location.href).searchParams.get('admin');
+    assert.equal(f.context.restoreWorldAdminView(request),true);
+    assert.deepEqual(f.snapshot(),{service:'agit',screen:'admin',area:'account',tab:'users'});
+    assert.match(f.context.y0(),/id="world-admin-accounts"/);
+  }
+});
+
 test('common menu destinations render the same existing data views in all three services',()=>{
   const f=fixture();
   const common=f.context.window.OjjudaAdminNavigation.GROUPS.flatMap(group=>group.items)

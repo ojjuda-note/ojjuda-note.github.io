@@ -491,11 +491,68 @@ test('losing first place is recognized only after that same account held it', ()
   const month = '2026-11', today = '2026-11-10';
   assert.equal(hello.observeLeaders(state, { runner: { me: false, score: 130 } }, month, today), false);
   assert.equal(hello.observeLeaders(state, { runner: { me: true, score: 150 } }, month, today), true);
-  assert.equal(hello.observeLeaders(state, { runner: { me: false, score: 160 } }, month, '2026-11-11'), true);
+  const leaders = { runner: { me: false, score: 160 } };
+  assert.equal(hello.observeLeaders(state, leaders, month, '2026-11-11'), false, 'an unverified snapshot is insufficient');
+  const verified = { runner: { month, leaders: [leaders.runner, { me: true, rank: 2, score: 150 }] } };
+  assert.equal(hello.observeLeaders(state, leaders, month, '2026-11-11', verified), true);
   assert.equal(state.pending[0].type, 'rank_overtaken');
   assert.equal(hello.observeLeaders(state, { runner: { me: false, score: 160 } }, month, '2026-11-12'), false);
   const info = hello.visit(state, '2026-11-12', { createdDay: '2025-04-01' });
   assert.equal(hello.chooseGreeting(state, info, context('2026-11-12')).type, 'rank_overtaken');
+});
+
+test('a different top identity does not count as an overtake when personal rank is first or its score is lower', () => {
+  const month = '2026-11', today = '2026-11-19';
+  const state = hello.cleanState({ recordMonth: month, records: { ant: { score: 44 } },
+    championMonth: month, champions: { ant: { score: 20 } } });
+  const other = { me: false, rank: 1, score: 55 };
+  assert.equal(hello.observeLeaders(state, { ant: other }, month, today,
+    { ant: { month, leaders: [other], mine: { rank: 1, score: 44 } } }), false);
+  assert.equal(hello.observeLeaders(state, { ant: { ...other, score: 44 } }, month, today,
+    { ant: { month, leaders: [other], mine: { rank: 2, score: 44 } } }), false);
+  assert.equal(state.pending.length, 0);
+  assert.equal(state.champions.ant.score, 20);
+});
+
+test('a signed-in champion consumes an older false overtake and sees a regular greeting', async t => {
+  const f = welcomeFixture(t), month = '2026-11', today = '2026-11-19';
+  const id = 'rank_overtaken:ant:2026-11-18';
+  f.settings.agitWelcome = { championMonth: month, recordMonth: month, records: { ant: { score: 44 } },
+    pending: [{ id, type: 'rank_overtaken', game: 'ant', day: '2026-11-18' }] };
+  const calls = [];
+  f.enter(true, { client: { async rpc(name, args) {
+    calls.push([name, args?.p_game]);
+    return { data: name === 'community_game_monthly_personal'
+      ? { month, leaders: [{ me: false, rank: 1, score: 55 }], mine: { me: true, rank: 1, score: 44 } }
+      : null };
+  } } });
+  await f.advance(2000);
+  assert.ok(calls.some(([name, game]) => name === 'community_game_monthly_personal' && game === 'ant'));
+  assert.equal(f.shown.length, 1);
+  assert.ok(f.settings.agitWelcome.shownType);
+  assert.notEqual(f.settings.agitWelcome.shownType, 'rank_overtaken');
+  assert.equal(f.settings.agitWelcome.shownDay, today);
+  assert.equal(f.settings.agitWelcome.pending.length, 0);
+  assert.ok(f.settings.agitWelcome.consumed.includes(id));
+});
+
+test('a signed-in champion overtaken in the top ten sees the rank greeting without an explicit personal rank', async t => {
+  const f = welcomeFixture(t), month = '2026-11', today = '2026-11-19';
+  const other = { me: false, score: 55 };
+  f.settings.agitWelcome = { championMonth: month, champions: { ant: { score: 44 } },
+    recordMonth: month, records: { ant: { score: 44 } } };
+  f.enter(true, { client: { async rpc(name) {
+    if (name === 'community_game_monthly_leaders') return { data: { ant: other } };
+    if (name === 'community_game_monthly_personal') {
+      return { data: { month, leaders: [other, { me: true, score: 44 }], mine: null } };
+    }
+    return { data: null };
+  } } });
+  await f.advance(0);
+  await f.advance(2000);
+  assert.equal(f.shown.length, 1);
+  assert.equal(f.settings.agitWelcome.shownType, 'rank_overtaken');
+  assert.ok(f.settings.agitWelcome.consumed.includes('rank_overtaken:ant:' + today));
 });
 
 test('champion records do not bleed into a new ranking month', () => {
