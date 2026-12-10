@@ -82,6 +82,7 @@ jobs:
       - name: Check question retirement and published history
         run: |
           node scripts/build-pajang-question-retirements.mjs --check
+          node scripts/build-pajang-question-retirements.mjs --readable --check
           node --test tests/pajang-question-quality-retirements-db.test.cjs
       - name: Check entry, navigation, drafts and asynchronous recovery
         run: |
