@@ -294,6 +294,29 @@ test('trivia and consonant questions give answerable puzzles',()=>{
   }
 });
 
+test('alternating daily quizzes use all 24 questions once per cycle without changing issued questions',()=>{
+  assert.equal(hub.quizMode('2026-12-10'),'trivia');
+  assert.equal(hub.trivia('2026-12-10')[0],'태양계에서 가장 큰 행성은?');
+  assert.equal(hub.chosung('2026-12-09')[0],'바나나');
+  const firstCycle={trivia:[],chosung:[]},secondCycle={trivia:[],chosung:[]};
+  for(let offset=0;offset<48;offset++){
+    const day=plus('2026-12-11',offset),mode=hub.quizMode(day);
+    (offset<24?firstCycle:secondCycle)[mode].push(hub[mode](day)[0]);
+  }
+  for(const mode of ['trivia','chosung']){
+    assert.equal(firstCycle[mode].length,12);
+    assert.equal(new Set(firstCycle[mode]).size,12,'every prepared question is reachable before repeating');
+    assert.deepEqual(secondCycle[mode],firstCycle[mode],'the next complete cycle keeps a stable order');
+  }
+  const settings={};
+  hub.complete(settings,'quiz','2026-12-10');
+  const saved=JSON.stringify(settings);
+  hub.puzzleMarkup(settings,'trivia','2026-12-10');
+  hub.puzzleMarkup(settings,'chosung','2026-12-11');
+  assert.equal(JSON.stringify(settings),saved,'showing the new rotation preserves existing completion records');
+  assert.equal(hub.isComplete(settings,'quiz','2026-12-10'),true);
+});
+
 test('Agit markup contains one five-mission panel and Daily fan content',()=>{
   const games={spot:{name:'틀린그림찾기'},festival:{name:'축제일정',test:true},group:{name:'그룹',test:true,memberOnly:true},poker:{name:'세븐포커',test:true,age:19}};
   const settings={};

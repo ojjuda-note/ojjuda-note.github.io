@@ -2,6 +2,78 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {warmLocationOnAgit} from '../features/home/location-warmup.mjs';
 
+async function pendingLocationFixture(){
+  const {readFileSync}=await import('node:fs'),vm=await import('node:vm');
+  const surface=new EventTarget(),permission=new EventTarget(),requests=[];
+  let session={user:{id:'member'}},coarseFailure,coarseSuccess;
+  const fix={coords:{latitude:37.57312,longitude:126.98456,accuracy:12},timestamp:Date.now()};
+  permission.state='granted';
+  const db={auth:{getSession:async()=>({data:{session}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
+    rpc:async()=>({data:{enabled:true,version:1}})};
+  Object.assign(surface,{document:new EventTarget(),location:{origin:'https://ojjuda.test'},
+    sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},localStorage:{length:0,setItem(){}},
+    Date,AbortController,DOMException,CustomEvent,setTimeout,clearTimeout,
+    navigator:{permissions:{query:async()=>permission},geolocation:{
+      getCurrentPosition(ok,fail,options){
+        requests.push(options.enableHighAccuracy?'precise':'coarse');
+        if(requests.length===1){coarseFailure=fail;coarseSuccess=ok;}
+        else fail({code:3});
+      },
+      watchPosition(ok,_fail,options){requests.push(options.enableHighAccuracy?'precise':'coarse');ok(fix);return 1;},
+      clearWatch(){}
+    }}});
+  surface.document.hidden=false;surface.window=surface;surface.parent=surface;surface.top=surface;
+  vm.runInNewContext(readFileSync(new URL('../shared/location/location.js',import.meta.url),'utf8'),surface);
+  vm.runInNewContext(readFileSync(new URL('../shared/location/outing-position.js',import.meta.url),'utf8'),surface);
+  const dispose=warmLocationOnAgit(db,{surface,service:surface.OjjudaLocation});
+  await new Promise(setImmediate);
+  assert.deepEqual(requests,['coarse'],'automatic warm-up begins with one low-power request');
+  return {surface,permission,requests,fix,
+    fail:code=>code==='inaccurate'?coarseSuccess({...fix,coords:{...fix.coords,accuracy:5000}}):coarseFailure({code}),
+    changeAccount:()=>{session={user:{id:'other'}};},
+    close(){dispose();surface.dispatchEvent(new Event('pagehide'));}
+  };
+}
+
+test('an explicit nearby search recovers from a failed automatic warm-up and can reach precise GPS',async t=>{
+  for(const [name,code] of [['timeout',3],['unavailable',2],['inaccurate','inaccurate']])await t.test(name,async()=>{
+    const fixture=await pendingLocationFixture();
+    try{
+      const search=fixture.surface.OjjudaOutingPosition.read({interactive:true});
+      await new Promise(setImmediate);
+      fixture.fail(code);
+      const position=await search;
+      assert.equal(position.coords.latitude,fixture.fix.coords.latitude);
+      assert.deepEqual(fixture.requests,['coarse','coarse','precise'],
+        'the user request retries GPS and can use the existing precise fallback');
+    }finally{fixture.close();}
+  });
+});
+
+test('nearby recovery never retries a passive read or bypasses permission, account, visibility or cancellation',async t=>{
+  const scenarios=[
+    ['passive',false,()=>{}],
+    ['GPS permission refused',true,()=>{},1],
+    ['denied',true,f=>{f.permission.state='denied';f.permission.dispatchEvent(new Event('change'));}],
+    ['disabled',true,f=>f.surface.OjjudaLocation.acceptPreference('member',{enabled:false,version:2})],
+    ['account changed',true,f=>f.changeAccount()],
+    ['hidden',true,f=>{f.surface.document.hidden=true;f.surface.document.dispatchEvent(new Event('visibilitychange'));}],
+    ['departed',true,f=>f.surface.dispatchEvent(new Event('pagehide'))],
+    ['cancelled',true,(_f,controller)=>controller.abort()]
+  ];
+  for(const [name,interactive,invalidate,failureCode=3] of scenarios)await t.test(name,async()=>{
+    const fixture=await pendingLocationFixture(),controller=new AbortController();
+    try{
+      const search=fixture.surface.OjjudaOutingPosition.read({interactive,signal:controller.signal});
+      const rejected=assert.rejects(search);
+      await new Promise(setImmediate);
+      invalidate(fixture,controller);fixture.fail(failureCode);
+      await rejected;await new Promise(setImmediate);
+      assert.deepEqual(fixture.requests,['coarse'],'a blocked or passive request never starts another GPS read');
+    }finally{fixture.close();}
+  });
+});
+
 test('Agit warms only the signed-in account and stops on off, logout, hiding or departure',async()=>{
   const surface=new EventTarget();surface.document=new EventTarget();surface.document.hidden=false;
   let session={user:{id:'guest',is_anonymous:true}},changed,choice;

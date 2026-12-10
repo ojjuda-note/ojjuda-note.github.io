@@ -6,7 +6,7 @@ const {chromium} = require('playwright');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 let world = read('world.html').replace(/<script\b[^>]*\bsrc=[^>]*>\s*<\/script>/g,
-  tag => /world-admin-loader\.js|note\/operations\.js/.test(tag) ? tag : '');
+  tag => /world-admin-loader\.js|world-deferred-features\.js|note\/operations\.js/.test(tag) ? tag : '');
 const boot = world.indexOf('j1(()=>H());gm(');
 assert.ok(boot > 0, 'replace the live service boot only');
 function fixtureBoot() {
@@ -57,6 +57,8 @@ const operations = `
         requests.push(pathname);
         if (pathname === '/world.html') return route.fulfill({contentType:'text/html', body:world});
         if (pathname === '/admin/world-admin-loader.js') return route.fulfill({contentType:'text/javascript', body:read('admin/world-admin-loader.js')});
+        if (pathname === '/app/world/world-deferred-features.js') return route.fulfill({contentType:'text/javascript', body:read('app/world/world-deferred-features.js')});
+        if (pathname === '/note/support.js') return route.fulfill({contentType:'text/javascript',body:'window.OjjudaNoteSupport={install(){}};'});
         if (pathname === '/admin/pajang-assessments.mjs') return route.fulfill({contentType:'text/javascript',body:`
           export function mountAssessments({container}){
             container.textContent='assessment menu ready';
@@ -89,6 +91,7 @@ const operations = `
         await page.goto('https://fixture.test/world.html', {waitUntil:'domcontentloaded'});
         await page.waitForFunction(() => window.worldAdminFixture?.renders > 0);
         assert.equal(count('operations.js'), 0, 'an ordinary member does not request the administrator module');
+        assert.equal(count('support.js'),0,'an ordinary member does not request the support panel');
         assert.equal(count('operations.css'), 0, 'an ordinary member does not request administrator styles');
         assert.ok(!requests.includes('/admin/pajang-characters.mjs'));
         const firstRequest=page.waitForRequest('**/admin/pajang-characters.mjs?*');
@@ -127,6 +130,7 @@ const operations = `
         assert.equal(count('operations.css'), 1, 'styles load once with the administrator tools');
         await page.evaluate(() => worldAdminFixture.open('feedback'));
         await page.locator('#world-operations').getByText('support module ready', {exact:true}).waitFor();
+        assert.equal(count('support.js'),1,'administrator inquiries load their shared support dependency on first entry');
         await page.evaluate(() => { worldAdminFixture.leave(); worldAdminFixture.open(); });
         await page.locator('#world-operations').getByText('reports module ready', {exact:true}).waitFor();
         assert.equal(count('operations.js'), failFirst ? 2 : 1, 'subsequent administrator screens reuse the loaded module');
