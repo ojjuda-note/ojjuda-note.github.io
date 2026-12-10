@@ -1,13 +1,13 @@
-import {bindLocationButton} from './location-access.js?v=20261210-star-access1';
+import {bindLocationButton} from './location-access.js?v=20261210-star-tap1';
 import {rad,clamp,wrap,bearing,eq,altaz,angles,observer,transform,camera,project,devicePose} from './astro.js';
 import {MAX_ZOOM,faintLimit,starId,deepSky,transposeVector,unproject,constellationOf} from './deep-sky.js';
 import {satelliteLayer} from './satellites.js';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
-import {photoViewer} from './photos.js?v=20261210-star-access1';
-import {observerPlace,positionOf} from './sky-location.js?v=20261210-star-access1';
-import {readStar,starLink} from './star-entry.js?v=20261210-star-access1';
+import {photoViewer} from './photos.js?v=20261210-star-tap1';
+import {observerPlace,positionOf} from './sky-location.js?v=20261210-star-tap1';
+import {readStar,starLink} from './star-entry.js?v=20261210-star-tap1';
 import {makeBackdrop} from './backdrop.js';
 import {nightLighting,pointVisibility} from './sky-light.js';
 import {moonInView,lunarRenderer} from './moon.js';
@@ -30,7 +30,7 @@ const emphasis='#b4dcf6';
 const favorites='Ori Cyg Sco UMa Cas Leo Tau Sgr Aql Gem And Peg Lyr Aur Boo CMa Per CrB Vir Cru Cen Car Psc'.split(' ');
 let planets=[],lockedTarget=null,upcomingRise=null,lunarRise=null;
 let lastInitial=false,photoIndex={},catalog,figures=[],stars=[],visible=[],basis,backdrop,terrain,w=0,h=0,scale=1,cam,selected,hit=[];
-let initialized=false,frame=0,lastSky=0,stablePose=null,sensor='off',sensorTimer,noticeTimer,locating=false;
+let initialized=false,frame=0,lastSky=0,stablePose=null,sensor='off',sensorTimer,noticeTimer;
 const visitDeep=deepSky(drawSoon,()=>toast('희미한 별 자료를 다시 불러오는 중이에요.'));
 let pointers=new Map(),gesture=null,lastPinch=0,cardMap=new Map(),shownObject=null,userMoved=false;
 let groundCeiling=-1;
@@ -621,10 +621,8 @@ async function startSensor(quiet=false){
   sensorTimer=setTimeout(()=>{if(sensor==='waiting'){stopSensor();if(!quiet)toast('나침반 신호가 없어요. 지도를 손으로 돌려보세요.');}},4800);
  }catch{stopSensor();if(!quiet)toast('방향 권한을 허용해 주세요.');}
 }
-$('track').onclick=()=>{if(sensor==='on'||(sensor==='waiting'&&!quietPending)){stopSensor();drawSoon();return;}if(quietPending)stopSensor();startSensor();if(!loc.live&&!locating)locate(true);};
-let locate=()=>{};
+$('track').onclick=()=>{if(sensor==='on'||(sensor==='waiting'&&!quietPending)){stopSensor();drawSoon();return;}if(quietPending)stopSensor();startSensor();};
 function setLocationBusy(pending){
- locating=pending;
  $('locate').disabled=pending;
  $('locate').querySelector('span').textContent=pending?'확인 중':'내 위치';
 }
@@ -637,7 +635,6 @@ function applyPlace(site,manual){
  if(manual)toast('현재 위치를 적용했어요.',1700);
  else if(!loc.live&&$('toast').textContent==='현재 위치를 적용했어요.')toast('');
 }
-$('locate').onclick=()=>locate();
 chart.addEventListener('pointerdown',e=>{
  chart.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);
  if(pointers.size===1){gesture={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};lastPinch=0;}
@@ -689,7 +686,7 @@ export async function showMap(params,signal){
  mapActive=true;
  resize();tick();satellites.resume();loadSkyDetail();drawSoon();showers.setActive(true);
  signal.addEventListener('abort',suspendMap,{once:true});
- locate=bindLocationButton({signal,button:$('locate'),change:applyPlace,busy:setLocationBusy,
+ $('locate').onclick=bindLocationButton({signal,button:$('locate'),change:applyPlace,busy:setLocationBusy,
   error:()=>toast('위치 신호를 받지 못했어요. 휴대폰의 위치 기능을 확인해 주세요.')});
  if(!params.size&&lastMapSearch)hideObject();
  lastMapSearch=params.toString();

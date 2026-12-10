@@ -119,8 +119,8 @@ test('first permission request follows a tap, not the initial page load',async t
  assert.equal(s.changes.at(-1).live,true);
 });
 
-async function accessFixture(t,{native=true,wide=true}={}){
- const s=await fixture(t,'denied');
+async function accessFixture(t,{native=true,wide=true,initial='denied'}={}){
+ const s=await fixture(t,initial);
  const {JSDOM}=await import('jsdom');
  const dom=new JSDOM('<header class="sky-head"><button id="locate">내 위치</button></header>',{pretendToBeVisual:true});
  const win=dom.window;
@@ -154,18 +154,37 @@ test('a blocked wide screen exposes one real recovery control and rechecks witho
  s.set('denied');assert.ok(s.find('geolocation'));
  s.leave();assert.equal(s.find('geolocation'),null);assert.equal(s.button.style.display,'');
 });
-test('narrow screen opens a browser permission control inside Star and closes it on grant',async t=>{
- const s=await accessFixture(t,{wide:false});
- s.button.click();
- assert.ok(s.find('dialog[open] geolocation'));assert.equal(s.calls.length,0);
- s.set('granted');assert.equal(s.find('dialog'),null);
- await s.calls[0].ok(fix);assert.equal(s.changes.at(-1).live,true);
+for(const initial of ['denied','prompt']){
+ test('narrow screen offers a direct browser control without a second step: '+initial,async t=>{
+  const s=await accessFixture(t,{wide:false,initial});
+  assert.ok(s.find('.sky-head > geolocation'));
+  assert.equal(s.find('dialog'),null);
+  assert.equal(s.calls.length,0);
+  s.set('granted');
+  assert.equal(s.calls.length,1);
+  assert.equal(s.find('geolocation'),null);
+  assert.equal(s.find('dialog'),null);
+  await s.calls[0].ok(fix);
+  assert.equal(s.changes.at(-1).live,true);
+  s.set('denied');assert.ok(s.find('.sky-head > geolocation'));
+  assert.equal(s.find('dialog'),null);
+  s.leave();
+ });
+}
+test('unsupported browsers try directly before showing device help and resume automatically',async t=>{
+ const s=await accessFixture(t,{native:false});
+ assert.equal(s.find('geolocation'),null);
+ s.button.click();assert.equal(s.calls.length,1);assert.equal(s.find('dialog'),null);
+ s.calls[0].fail({code:1});assert.ok(s.find('dialog[open]'));
+ s.set('granted');assert.equal(s.find('dialog'),null);assert.equal(s.calls.length,2);
+ await s.calls[1].ok(fix);assert.equal(s.changes.at(-1).live,true);
  s.leave();
 });
-test('unsupported browsers get persistent help and a working retry button',async t=>{
- const s=await accessFixture(t,{native:false});
- s.button.click();assert.ok(s.find('details[open]'));assert.equal(s.find('geolocation'),null);
- s.find('.sky-access-actions button').click();assert.equal(s.calls.length,1);
- s.calls[0].fail({code:1});assert.ok(s.find('dialog[open]'));
- s.leave();assert.equal(s.find('dialog'),null);
+test('previously granted location applies on entry without tapping the control',async t=>{
+ const s=await accessFixture(t,{initial:'granted'});
+ assert.equal(s.find('geolocation'),null);assert.equal(s.find('dialog'),null);
+ assert.equal(s.calls.length,1);assert.equal(s.calls[0].options.maximumAge,0);
+ await s.calls[0].ok(fix);
+ assert.equal(s.changes.at(-1).live,true);
+ s.leave();
 });
