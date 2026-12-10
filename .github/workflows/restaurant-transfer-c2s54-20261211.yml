@@ -1,0 +1,26 @@
+name: Restaurant data transfer c2s54 20261211
+on:
+  push:
+    branches: ['transfer/restaurants-c2s54-20261211']
+    paths: ['.github/workflows/restaurant-transfer-c2s54-20261211.yml']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    if: github.ref == 'refs/heads/transfer/restaurants-c2s54-20261211' && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+      - name: Reproduce reviewed files and confirm blob hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "b4f445f347ae66ab1da36417ed2c5a3dab5d34e0"
+          node ops/restaurant-transfer-c2s54-20261211.cjs
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Transfer verified restaurant data blobs for PR 1501"
+          git push origin HEAD:refs/heads/transfer/restaurants-c2s54-20261211
