@@ -83,6 +83,7 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
       }
     }) };
     run(sharedLocationSource);
+    run(fs.readFileSync(path.join(root, 'shared/location/park.js'), 'utf8'));
     run(toolbarSource);
     run(fixtureSource);
     run(`session = { user: { id: ${JSON.stringify(owner)} } }; authKnown = true; ready = true;
@@ -96,6 +97,25 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
     const button = document.getElementById('card-location-button');
     assert.equal(button.disabled, false);
     button.click(); await flush();
+  };
+  const preparePost = async ({enabled=true, mode='ok', permission='granted'}={}) => {
+    boot({parkSaved:{enabled,version:1}});
+    geo.mode=mode;geo.permission=permission;
+    const posted=[];
+    const db=run('client');
+    db.auth.getUser=async()=>({data:{user:{id:owner}}});
+    db.schema=()=>({rpc:async(name,args)=>{
+      if(name==='publish_card'){
+        posted.push({...args});
+        return {data:{card_id:'00000000-0000-4000-8000-000000000020'}};
+      }
+      return {data:[]};
+    }});
+    run('noteState={is_restricted:false};composerPhotoOverflows=cardPhotoOverflows=()=>false;selectCollection=async()=>true;');
+    await open();
+    run("autoTagMode=false;text.value='공원 글쓰기';updateComposer()");
+    assert.equal(run('submit.disabled'),false);
+    return {posted, send:()=>run('publishCard()'), message:()=>run('featureMessage.textContent')};
   };
 
   try {
@@ -186,6 +206,75 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
     assert.equal(switchState(), 'false', 'a composer turn-off saved before this switch still opens off');
     assert.equal(geo.calls, 0);
     assert.equal(status().textContent, '공원 위치가 꺼져 있어요.');
+
+    // Publishing waits for the existing card request, not another service's cache.
+    let post=await preparePost({mode:'hold'});
+    let sending=post.send();await flush();
+    assert.equal(post.posted.length,0);
+    assert.equal(geo.calls,1,'submit joins the pending fix');
+    geo.pending[0].ok(fix());
+    await sending;
+    assert.equal(post.posted[0].p_lat,36.3501);
+    assert.doesNotMatch(post.message(),/위치는 함께 저장하지 못/);
+
+    post=await preparePost();
+    run("writingPosition.capturedAt=Date.now()-125000;window.OjjudaLocation.forget(session.user.id)");
+    const previousCalls=geo.calls;
+    await post.send();
+    assert.equal(geo.calls,previousCalls+1,'a stale fix is refreshed at submit');
+    assert.equal(post.posted[0].p_lat,36.3501);
+
+    post=await preparePost({enabled:false,mode:'hold'});
+    await post.send();
+    assert.equal(geo.calls,0,'an intentionally hidden location never starts GPS');
+    assert.equal(post.posted[0].p_lat,null);
+    assert.doesNotMatch(post.message(),/위치는 함께 저장하지 못/);
+
+    post=await preparePost({permission:'prompt'});
+    await post.send();
+    assert.equal(geo.calls,0,'submitting cannot trigger a new permission dialog');
+    assert.equal(post.posted[0].p_lon,null);
+    assert.match(post.message(),/위치는 함께 저장하지 못/);
+
+    post=await preparePost({mode:'hold'});
+    let releaseTimeout;
+    const schedule=window.setTimeout.bind(window);
+    window.setTimeout=(fn,delay,...args)=>delay===2000?(releaseTimeout=fn,0):schedule(fn,delay,...args);
+    sending=post.send();await flush();
+    assert.equal(post.posted.length,0);
+    releaseTimeout();await sending;
+    assert.equal(post.posted[0].p_lat,null);
+    assert.match(post.message(),/위치는 함께 저장하지 못/);
+    geo.pending[0].ok(fix());await flush();
+    assert.equal(run('writingPosition'),null,'a late result cannot attach after publication');
+    assert.equal(parkStored().enabled,true,'the missing fix leaves the Park choice alone');
+
+    post=await preparePost();
+    const client=run('client'), rpc=client.rpc;
+    let first=true;
+    client.rpc=async(name,...args)=>{
+      if(name==='park_guardian_location_allowed'&&first){
+        first=false;
+        return {error:{message:'temporary connection failure'}};
+      }
+      return rpc(name,...args);
+    };
+    const warn=window.console.warn;
+    window.console.warn=()=>{};
+    try { await post.send(); } finally { window.console.warn=warn; }
+    assert.equal(post.posted.length,0);
+    assert.equal(run('backdrop.hidden'),false);
+    assert.equal(status().hidden,false);
+    assert.match(status().textContent,/다시 확인/);
+    assert.match(run('composeMessage.textContent'),/다시 등록/);
+    await post.send();
+    assert.equal(post.posted[0].p_lat,36.3501,'retry rechecks the enabled location after a transient failure');
+
+    post=await preparePost({mode:'hold'});
+    sending=post.send();await flush();
+    run("identityEpoch++;session={user:{id:'account-b'}};composerRun++;");
+    geo.pending[0].ok(fix());await sending;
+    assert.equal(post.posted.length,0,'a late position cannot publish under a different account');
 
     assert.deepEqual(errors, []);
     console.log('PASS: Park keeps its own location switch, saves the choice before the phone answers, lets only a direct tap turn it off, and never touches the Pajang radar setting.');

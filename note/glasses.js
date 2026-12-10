@@ -13,10 +13,29 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
   const calendar = new Intl.DateTimeFormat('ko-KR', {month:'long', day:'numeric', weekday:'short'});
   const clock = new Intl.DateTimeFormat('ko-KR', {hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
   const samples = ['오늘은 조금 천천히 걸어도 괜찮아.', '길모퉁이에서 반가운 바람을 만났어요.', '이 길을 지나는 사람에게 작은 응원을 보내요.'];
-  let db, owner, hardware, tracking, stopPreference = () => {};
+  let db, owner, hardware, tracking;
   let rows = [], index = 0, thread = null, sample = false, feedRun = 0;
   let battery = null, charging = false, weather = null;
   let weatherHint = '날씨 · 현재 위치', permission, autoPaused = false;
+  // The installed Even client uses its own bridge. The web HUD only persists
+  // an on/off choice per viewer in this browser, never coordinates.
+  const choices = new Map();
+  const choiceKey = () => 'ojjuda.glasses.location.v1:' + (owner || 'guest');
+  function glassesPaused() {
+    if (installed) return false;
+    const key = choiceKey();
+    let choice = choices.get(key);
+    try { choice ??= window.localStorage.getItem(key); } catch {}
+    // A previous Park opt-out must never become implicit glasses consent.
+    return choice == null ? !!owner : choice !== 'on';
+  }
+  function setGlassesPaused(value) {
+    autoPaused=value;
+    if (installed) return;
+    const key=choiceKey(), choice=value ? 'off' : 'on';
+    choices.set(key,choice);
+    try { window.localStorage.setItem(key,choice); } catch {}
+  }
   let source = 'recent', feedRequest;
   let paused = false;
   // A tunnel or a lost radio signal is not a dead end: these codes mean the
@@ -293,7 +312,7 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
     weatherHint='날씨 확인 중';
     const current=()=>tracking===active && active.weatherRequest===request;
     try {
-      if (active.owner) await service.authorizePosition(db,active.owner,{weather:true,signal:request.signal});
+      if (active.owner) await service.authorizePosition(db,active.owner,{parkGlasses:true,weather:true,signal:request.signal});
       if (!current()) return;
       if (request.signal.aborted) throw Error('weather_timeout');
       const endpoint=new URL('/functions/v1/theme-weather',config.supabaseUrl);
@@ -391,7 +410,7 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
       let fix;
       const automatic=!manual || !!active.fix;
       if (installed) fix=await nativeFix();
-      else if (active.owner) fix=await service.readPosition({db,accountId:active.owner,park:true,fresh:true,cache:false,signal,automatic});
+      else if (active.owner) fix=await service.readPosition({db,accountId:active.owner,park:true,parkGlasses:true,fresh:true,cache:false,signal,automatic});
       else fix=await service.readGuestPosition({fresh:true,signal,automatic});
       if (tracking!==active || signal.aborted) return;
       const at=fix?.capturedAt ?? fix?.timestamp ?? Date.now();
@@ -405,10 +424,8 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
     }
     try {
       if (owner) {
-        // Park's own switch, not the Pajang radar setting.
-        const choice=service.parkChoice?.(owner)||{enabled:true,version:0};
-        if (!choice.enabled) throw Error('공원에서 위치를 켜 주세요.');
-        await service.authorizePosition(db,owner,{park:true,signal});
+        if (!service.parkLocations) throw Error('안경 위치 기능을 불러오지 못했어요. 새로고침해 주세요.');
+        await service.authorizePosition(db,owner,{park:true,parkGlasses:true,signal});
       }
       if (tracking!==active) return;
       await read();
@@ -481,9 +498,17 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
   byId('glass-prev').onclick = () => move(-1);
   byId('glass-next').onclick = () => move(1);
   locate.onclick = () => {
-    if (tracking) { autoPaused=true; resetFeed('위치 꺼짐'); return; }
-    autoPaused=false; locationFailed=false; return beginLocation(true);
+    if (owner === undefined || paused || sample) return;
+    if (tracking) { setGlassesPaused(true); resetFeed('위치 꺼짐'); return; }
+    setGlassesPaused(false); locationFailed=false; return beginLocation(true);
   };
+  if (!installed) window.addEventListener('storage',event=>{
+    if (owner === undefined || event.key !== choiceKey()) return;
+    choices.delete(event.key);
+    autoPaused = event.newValue !== 'on';
+    if (autoPaused && tracking) resetFeed('위치 꺼짐');
+    else if (!autoPaused) autoLocate();
+  });
   byId('glass-retry').onclick = () => { void loadCards(tracking?.fix,tracking); };
   byId('glass-view').addEventListener('keydown', event => {
     if (['ArrowLeft','ArrowRight'].includes(event.key)) { event.preventDefault(); move(event.key === 'ArrowLeft' ? -1 : 1); }
@@ -504,15 +529,13 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
       subscription = db.auth.onAuthStateChange((_event,session) => {
         const id = session?.user && !session.user.is_anonymous ? session.user.id : null;
         if (owner === id) return;
-        owner = id; autoPaused=false; locationFailed=false; sample=false; stopTracking(); closeThread();
+        const signedOut = !!owner && !id;
+        owner = id; autoPaused=signedOut || glassesPaused();
+        locationFailed=false; sample=false; stopTracking(); closeThread();
         setCards([], '공개 카드 불러오는 중');
-        stopPreference(); stopPreference = () => {};
         // Wait until Supabase releases its auth lock.
         setTimeout(() => {
           if (owner !== id) return;
-          if (id && service) stopPreference = service.observePark?.(id,choice => {
-            if (id===owner && tracking && !choice.enabled) { locationFailed=true; resetFeed('위치 사용 제한'); }
-          }) || (() => {});
           autoLocate();
           if (!sample && !tracking) void loadCards(null,tracking);
         }, 0);
@@ -563,7 +586,7 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
   window.addEventListener('pagehide', event => {
     closeThread();
     stopTracking();
-    if (!event.persisted) { clearInterval(timer); stopPreference(); permission?.removeEventListener('change',permissionChanged); subscription?.unsubscribe(); hardware?.dispose(); }
+    if (!event.persisted) { clearInterval(timer); permission?.removeEventListener('change',permissionChanged); subscription?.unsubscribe(); hardware?.dispose(); }
   });
   render(); void initFeed();
   const params=new URL(location.href).searchParams;
