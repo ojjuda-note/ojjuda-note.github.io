@@ -1,108 +1,86 @@
-import {bindSkyLocation} from './sky-location.js?v=20261210-star-access1';
+import {bindSkyLocation} from './sky-location.js?v=20261210-star-tap1';
 
+// Only show guidance if the device itself rejects a direct request.
 function guidance(){
  const ua=navigator.userAgent;
  if(/Android/i.test(ua)){
-  const installed=matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith('android-app://');
-  const site='Chrome에서 ojjuda.kr을 열고 주소창 왼쪽의 사이트 정보 → 권한 → 위치에서 허용해 주세요.';
-  if(installed)return '별보기 아이콘을 길게 누르고 사이트 설정(Site settings) → 위치 → 허용을 선택해 주세요. 바로가기가 없으면 '+site;
-  if(/SamsungBrowser/i.test(ua))return '삼성 인터넷에서 주소창의 사이트 정보 → 권한에서 위치를 허용해 주세요.';
-  return site;
+  if(matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith('android-app://'))
+   return '별보기 아이콘을 길게 누른 뒤 사이트 설정 → 위치 → 허용을 선택해 주세요.';
+  if(/SamsungBrowser/i.test(ua))return '삼성 인터넷 주소창의 사이트 정보 → 권한에서 위치를 허용해 주세요.';
+  return 'Chrome 주소창 왼쪽의 사이트 정보 → 권한 → 위치에서 허용해 주세요.';
  }
  if(/iPhone|iPad|iPod/i.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
-  return 'Safari에서 페이지 메뉴 → 웹사이트 설정 → 위치를 ‘허용’으로 바꿔 주세요.';
- return '주소창 왼쪽의 사이트 정보에서 ojjuda.kr의 위치 권한을 허용해 주세요.';
+  return 'Safari 페이지 메뉴 → 웹사이트 설정 → 위치에서 허용해 주세요.';
+ return '주소창 왼쪽의 사이트 정보에서 위치를 허용해 주세요.';
 }
 
-// The browser draws and handles the real permission control. Never simulate a
-// click or reuse its position. After approval the Star driver takes a fresh fix.
 export function bindLocationButton({signal,button,change,busy,error}){
- const supported='HTMLGeolocationElement' in window;
- const wide=matchMedia('(min-width: 460px)');
- let state,inline,panel,retry,notice,checking=false,inlineBlocked=false;
- const fits=()=>button.id!=='locate'||wide.matches;
+ let state,inline,panel,validationTimer,checking=false,unavailable=false;
  function removeInline(){
+  clearTimeout(validationTimer);
   if(!inline)return;
   inline.remove();inline=null;button.style.removeProperty('display');
  }
  function close(){
-  if(panel){panel.close();panel.remove();panel=null;retry=null;notice=null;}
+  if(!panel)return;
+  const old=panel;panel=null;
+  old.close();old.remove();
  }
- function control(fallback){
-  const geo=document.createElement('geolocation');
+ function help(){
+  if(signal.aborted||panel)return;
+  const dialog=document.createElement('dialog');panel=dialog;
+  dialog.className='sky-access';dialog.setAttribute('aria-labelledby','sky-access-title');
+  dialog.innerHTML='<h2 id="sky-access-title">기기에서 위치가 차단됐어요</h2><p></p><button type="button">서울 기준으로 보기</button>';
+  dialog.querySelector('p').textContent=guidance()+' 돌아오면 자동으로 적용돼요.';
+  dialog.querySelector('button').onclick=close;
+  dialog.addEventListener('close',()=>{if(panel===dialog)close();},{once:true});
+  document.body.append(dialog);dialog.showModal();
+ }
+ // The browser's own control can request access even after a previous denial.
+ // It must be directly visible and tapped by the user, including on narrow screens.
+ function render(){
+  if(signal.aborted||checking||unavailable||!('HTMLGeolocationElement' in window)||
+     (state!=='denied'&&state!=='prompt')){
+   removeInline();return;
+  }
+  if(inline)return;
+  const geo=document.createElement('geolocation');inline=geo;
   geo.className='sky-location-grant';
   geo.setAttribute('accuracymode','approximate');
-  let delay;
   function validate(){
-   clearTimeout(delay);
-   if(geo.isValid===false)delay=setTimeout(()=>{
-    if(!geo.isConnected||geo.isValid||document.hidden)return;
+   clearTimeout(validationTimer);
+   if(geo.isValid===false)validationTimer=setTimeout(()=>{
+    if(inline!==geo||!geo.isConnected||geo.isValid||document.hidden||document.querySelector('dialog[open]'))return;
     const box=geo.getBoundingClientRect();
-    if(!box.height||box.top<0||box.bottom>innerHeight||(!geo.closest('dialog')&&document.querySelector('dialog[open]')))return;
-    fallback();
+    if(!box.height||box.top<0||box.bottom>innerHeight)return;
+    unavailable=true;removeInline();
    },1100);
   }
   geo.addEventListener('validationstatuschange',validate);
   geo.addEventListener('location',()=>{
-   if(!geo.isConnected||signal.aborted||document.hidden)return;
-   if(geo.error){help(true);return;}
+   if(inline!==geo||signal.aborted||document.hidden)return;
+   if(geo.error){
+    if(geo.error.code===1&&geo.permissionStatus==='granted')help();
+    else if(geo.error.code!==1)error('unavailable');
+    return;
+   }
+   // The normal permission listener already starts a fresh fix in most browsers.
    if(geo.position&&geo.permissionStatus==='granted')request(true);
   });
-  setTimeout(validate,100);
-  return geo;
- }
- function render(){
-  if(signal.aborted||!supported||inlineBlocked||!fits()||state!=='denied'||panel||checking){
-   removeInline();return;
-  }
-  if(inline)return;
-  inline=control(()=>{inlineBlocked=true;removeInline();});
-  button.style.display='none';button.after(inline);
-  const header=button.closest('.sky-head');
-  if(header&&header.scrollWidth>header.clientWidth){inlineBlocked=true;removeInline();}
- }
- function help(expanded=false){
-  if(signal.aborted)return;
-  if(panel){panel.querySelector('details').open=true;return;}
-  removeInline();
-  const dialog=document.createElement('dialog');panel=dialog;
-  dialog.className='sky-access';dialog.setAttribute('aria-labelledby','sky-access-title');
-  dialog.innerHTML='<h2 id="sky-access-title">내 위치로 별보기</h2>'+
-   '<p role="status"></p><div class="sky-access-actions"></div>'+
-   '<details><summary>권한 창이 안 뜨나요?</summary><p></p></details>'+
-   '<button type="button" class="sky-access-close">서울 기준으로 보기</button>';
-  notice=dialog.querySelector('[role=status]');
-  const details=dialog.querySelector('details'),actions=dialog.querySelector('.sky-access-actions');
-  details.querySelector('p').textContent=guidance()+' 돌아오면 자동으로 다시 확인해요.';
-  retry=document.createElement('button');retry.type='button';retry.textContent='다시 확인';
-  retry.onclick=()=>request(true);
-  const showSteps=()=>{
-   actions.replaceChildren(retry);details.open=true;
-   notice.textContent='이 기기에서는 위치 권한이 차단되어 있어요.';
-  };
-  if(supported&&!expanded){
-   notice.textContent='위치를 허용하면 지금 있는 곳의 하늘을 보여드려요.';
-   actions.append(control(showSteps));
-  }else showSteps();
-  dialog.querySelector('.sky-access-close').onclick=()=>dialog.close();
-  dialog.addEventListener('close',()=>{
-   if(panel===dialog){close();render();}
-  },{once:true});
-  document.body.append(dialog);dialog.showModal();
+  button.style.display='none';button.after(geo);
+  validate();
  }
  const request=bindSkyLocation({signal,
   status:next=>{state=next;if(next==='granted')close();render();},
-  busy:value=>{checking=value;busy(value);if(retry)retry.disabled=value;render();},
+  busy:value=>{checking=value;busy(value);render();},
   change:(site,manual)=>{if(site.live){close();removeInline();}change(site,manual);},
   error:reason=>{
-   if(reason==='denied'){
-    state='denied';help();
-    if(notice&&retry?.isConnected)notice.textContent='아직 권한이 꺼져 있어요. 위치를 허용한 뒤 다시 확인해 주세요.';
-   }else if(notice)notice.textContent='위치 신호를 받지 못했어요. 잠시 후 다시 확인해 주세요.';
-   else error(reason);
+   if(reason!=='denied'){error(reason);return;}
+   const deviceBlocked=state==='granted';
+   state='denied';render();
+   if(!inline||deviceBlocked)help();
   }
  });
- wide.addEventListener?.('change',render,{signal});
  signal.addEventListener('abort',()=>{removeInline();close();},{once:true});
- return ()=>{if(state==='denied')help();else request(true);};
+ return ()=>request(true);
 }
