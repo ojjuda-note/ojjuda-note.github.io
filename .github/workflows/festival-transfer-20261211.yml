@@ -1,0 +1,46 @@
+name: Transfer reviewed festival data 20261211
+on:
+  push:
+    branches: [transfer/festival-20261211-data]
+    paths:
+      - '.github/workflows/festival-transfer-20261211.yml'
+permissions:
+  contents: write
+jobs:
+  transfer:
+    if: github.ref == 'refs/heads/transfer/festival-20261211-data'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TZ: Asia/Seoul
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          ref: ${{ github.sha }}
+          sparse-checkout: |
+            games/festival-schedule
+            features/date-guide
+            features/doori
+            games/certified-restaurants
+            ops/festival-transfer-20261211.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Reproduce independently prepared data and transfer only exact blobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 'b4f445f347ae66ab1da36417ed2c5a3dab5d34e0'
+          test "$(git hash-object games/festival-schedule/events.json)" = '1d2bbbb63286e4a5c0e5abe106c898bb793a10d8'
+          test "$(git hash-object features/date-guide/exclusions.json)" = '607f236f35e8ac63b2d85b6859ff2c349150d70c'
+          node ops/festival-transfer-20261211.cjs
+          node features/date-guide/validate.mjs --write-exclusions
+          test "$(git hash-object games/festival-schedule/events.json)" = 'bc2ec074885400a087b058cae439719bf204f5fb'
+          test "$(git hash-object features/date-guide/exclusions.json)" = '7cc06ffd263f5d3808b599413110ebffc8d5cfa8'
+          git add -- games/festival-schedule/events.json features/date-guide/exclusions.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Transfer verified festival data blobs 20261211'
+          git push origin HEAD:refs/heads/transfer/festival-20261211-data
