@@ -66,7 +66,7 @@ async function checkSixLineCard(page, width) {
  assert.ok(sample.size>=minimum,`${width}px: six lines should be at least ${minimum}px (was ${sample.size}px)`);
 }
 (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox']});try{
- for(const width of expectBug?[390]:[320,360,390,768,800,1280,1600]){
+ for(const width of expectBug?[390]:[320,360,390,768,800,1280,1600,1920]){
   const context=await browser.newContext({viewport:{width,height:width===800?800:900},hasTouch:width===390}),page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin!=='https://card-font.test')return route.abort();if(u.pathname==='/park/')return route.fulfill({contentType:'text/html',body:html});const f=path.join(root,u.pathname);return f.startsWith(root+path.sep)&&fs.existsSync(f)&&fs.statSync(f).isFile()?route.fulfill({path:f}):route.abort();});
@@ -91,6 +91,7 @@ async function checkSixLineCard(page, width) {
    const card=(n,body,style={})=>({id:'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),kind:'memo',body,style,tags:['오늘','함께'],background_key:'plain',created_at:'2026-10-20T22:00:00Z'});
    window.fontCards={feed:[card(1,'일 가기 싫어\n그런데\n난 백수라는게 문제'),card(2,'친구들과 함께 하루의 이야기를 나눠요. '.repeat(10).slice(0,200)),card(3,'조용한 하루의 작은 행복',{size:'large',font:'handwriting'}),card(4,'가을 산책은 참 좋아요',{size:'small'})],reply:{...card(5,'공감해요. 오늘도 잘 쉬어 가요.'),kind:'comment'}};
    noteRpc=async(name,args)=>name==='list_cards'?fontCards.feed:name==='get_card'?[...fontCards.feed,fontCards.reply].find(c=>c.id===args.p_id):[];
+   session={user:{id:'font-fixture-member'}};
    positionIfAlreadyGranted=async()=>null;authKnown=ready=true;await loadFeed();
   });
   await page.addScriptTag({content:read('park/integration.js')});
@@ -98,10 +99,14 @@ async function checkSixLineCard(page, width) {
   const sizes=()=>page.locator('#feed-list .card-quote').evaluateAll(nodes=>nodes.map(n=>({font:parseFloat(getComputedStyle(n).fontSize),height:n.closest('.photo').getBoundingClientRect().height,width:n.closest('.photo').getBoundingClientRect().width,body:n.textContent})));
   await settle();const before=await sizes();assert.equal(before.length,4);assert.ok(before[0].font>12);
   if(!expectBug){
-   assert.ok(before.every(card=>Math.abs(card.height-card.width)<1 && card.width<=600.5),width+'px: feed faces are square');
-   if(width>=800)assert.ok(before.every(card=>Math.abs(card.width-600)<1),width+'px: full-size feed faces');
-   const columns=await page.locator('#feed-list').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
-   assert.equal(columns,width>=1280?2:1,width+'px: only add a column when both full-size cards fit');
+   assert.ok(before.every(card=>Math.abs(card.height-card.width)<1 && card.width<=450.5),width+'px: feed faces are square');
+   if(width>=800)assert.ok(before.every(card=>Math.abs(card.width-450)<1),width+'px: full-size feed faces');
+   const {columns,containerWidth}=await page.locator('#feed-list').evaluate(el=>({
+    columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,
+    containerWidth:el.closest('.park-feed').getBoundingClientRect().width
+   }));
+   assert.equal(columns,containerWidth >= 920?2:1,`${width}px (${containerWidth}px available): only add a column when both full-size cards fit`);
+   if(width===1920)assert.equal(columns,2,'wide desktops fit two full-size cards');
   }
   if(proof&&width===390)await page.screenshot({path:path.join(proof,expectBug?'before-bug.png':'before-fixed.png'),fullPage:true});
   for(const route of expectBug?['button']:['button','browser','embedded']){
@@ -140,9 +145,9 @@ async function checkSixLineCard(page, width) {
    }));
    assert.equal(faces.length,2);
    assert.ok(faces.every(face=>Math.abs(face.height-face.width)<1),width+'px: original and reply are both square');
-   if(width>=800)assert.ok(Math.abs(faces[0].width-600)<1,'the detail card reaches 600×600');
+   if(width>=800)assert.ok(Math.abs(faces[0].width-450)<1,`${width}px viewport: detail is 450×450 when space permits (actual ${faces[0].width}×${faces[0].height})`);
    assert.ok(Math.abs(faces[1].width-faces[0].width*2/3)<1,`${width}px: replies are two thirds of the parent card width`);
-   assert.ok(faces.every(face=>Math.abs(face.footer)<1&&face.buttonsFit&&face.textFits),`${width}px: photo, text and controls fit without a footer`);
+   assert.ok(faces.every(face=>Math.abs(face.footer)<1&&face.buttonsFit&&face.textFits),`${width}px: photo, text and controls fit without a footer ${JSON.stringify(faces)}`);
    if(width===390)await checkReplyBrowsing(page);
    const full=page.locator('#detail-card-slot .note-full-body');
    await full.evaluate(el=>{el.hidden=false;el.open=true;});

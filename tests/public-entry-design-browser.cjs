@@ -67,6 +67,8 @@ function installAccountFixture() {
     kind: 'memo', body: ['느리게 걸어도 괜찮은 하루.', '오늘 만난 작은 다정함.', '잠깐 쉬어가는 마음.'][i % 3],
     background_key: String(10 + i), tags: [], created_at: '2026-11-19T01:00:00Z'
   }));
+  const reply = { ...cards[1], kind:'comment', parent_id:cards[0].id, body:'답글 알림으로 열린 카드' };
+  const notice = { id:'note:'+reply.id, source:'note', origin_app:'park', kind:'reply', card_id:reply.id, created_at:reply.created_at };
   const client = state.client = {
     auth: {
       getSession: async () => ({ data: { session: state.session }, error: null }),
@@ -80,17 +82,22 @@ function installAccountFixture() {
     schema() { return client; },
     rpc(name, args) {
       state.calls.push({ name, args });
-      if (name === 'list_cards') return result(cards);
+      if (name === 'list_cards' || name === 'guest_card_feed') return result(cards);
       if (name === 'get_note_state') return result({});
-      if (name === 'app_notification_summary') return result({ notifications: 0, retention: 0 });
-      if (name === 'list_app_notifications') return result({ items: [], unread_count: 0, as_of: '2026-11-19T00:00:00Z', has_more: false, next_cursor: null });
+      if (name === 'get_card') return result(args.p_id===reply.id ? reply : null);
+      const app = args?.p_app;
+      const unread = state.checkReply && app === 'park' ? 1 : 0;
+      if (name === 'app_notification_summary') return result({ app, notifications:unread, retention:0 });
+      if (name === 'list_app_notifications') return result({ app, items:unread ? [notice] : [], unread_count:unread, as_of:notice.created_at, has_more:false, next_cursor:null });
+      if (name === 'mark_app_notifications_read_state') return result({ app, changed:unread, shared:false });
       if (name === 'beta_charge_status') return result({ ok: true, enabled: true, coins: 0, left: 5, limit: 5 });
       if (name === 'mask_banned') return result(args.t);
       if (name === 'resolve_signup_referrer') return result([{ id: args.p_ref, nickname: '초대한이웃' }]);
       if (name === 'ensure_member_for_note') return result(true);
       if (name === 'pajang_member') {
         if (new URL(location.href).searchParams.has('blocked')) return Promise.resolve({ data: null, error: { code: '42501' } });
-        return result({ authenticated: true, joined: false, body: '', nickname: '테스트 이웃',
+        if (args.p_action === 'state') return Promise.resolve({ data: null, error: { code: '42501', message: '먼저 파장에 참여해 주세요.' } });
+        return result({ joined: false, body: '', nickname: '테스트 이웃',
           day: '2026-11-19', slot: 'am', nextAt: '2099-11-19T09:00:00Z', locationEnabled: false,
           question: { id: 'entry-fixture', q: ['오늘 나누고 싶은', '작은 이야기는 무엇인가요?'], answers: [] } });
       }
@@ -117,8 +124,8 @@ function installAccountFixture() {
 }
 
 const spaces = [
-  { id: 'agit', url: '/world.html?tab=hub', selector: '.agit-guest-hero', title: '우리의 아지트', next: 'world',
-    login: '.agit-entry-secondary', signup: '.agit-entry-primary' },
+  { id: 'agit', url: '/world.html?tab=hub', selector: '.agit-guest-hero', title: '파티룸', next: 'world',
+    login: '.agit-entry-account a[href*="auth=login"]', signup: '.agit-entry-account a[href*="auth=signup"]' },
   { id: 'park', url: '/park/', selector: '#park-guest-entry', title: '공원', next: 'note',
     login: '#park-guest-entry a[href*="auth=login"]', signup: '#park-guest-entry a[href*="auth=signup"]' },
   { id: 'pajang', url: '/features/pajang/', selector: '#gate > .pajang-invitation', title: '오늘의 한마디.', next: 'pajang',
@@ -140,14 +147,29 @@ async function fits(page, label, selectors = []) {
   }
 }
 
+// Take the baseline first so nested labels double once, as with larger system text.
+async function doubleText(page, rootSelector) {
+  await page.locator(rootSelector).evaluate(root => {
+    const elements = [root, ...root.querySelectorAll('*')].filter(node => node.getClientRects().length);
+    const sizes = elements.map(node => parseFloat(getComputedStyle(node).fontSize));
+    elements.forEach((node, i) => node.style.setProperty('font-size', sizes[i] * 2 + 'px', 'important'));
+  });
+}
+
 async function mainInvitation(page, service, label, share = true) {
   const names = { agit: '아지트', arcade: '오락실', park: '공원', pajang: '파장' };
-  const paths = { agit: '/world.html?tab=hub', arcade: '/world.html?tab=arcade', park: '/world.html?place=park', pajang: '/features/pajang/' };
-  const button = page.locator('.ojjuda-service-actions [data-share-page]:visible');
+  const paths = { agit: '/world.html?tab=hub', arcade: '/world.html?tab=arcade', park: '/park/', pajang: '/features/pajang/' };
+  const memberOptions = service === 'agit' && await page.evaluate(() => !!entryFixture.session);
+  const button = page.locator('.ojjuda-service-actions .ojjuda-service-invite:visible');
   assert.equal(await button.count(), 1, `${label}: exactly one visible main invitation`);
-  assert.equal(await button.getAttribute('data-share-page'), service, `${label}: invitation matches the current service`);
-  assert.equal(await button.innerText(), '초대', `${label}: invitation keeps its visible text`);
-  assert.equal(await button.getAttribute('aria-label'), names[service] + ' 초대 링크 공유');
+  if (memberOptions) {
+    assert.equal(await button.getAttribute('aria-label'), '친구 초대');
+    assert.equal(await button.getAttribute('aria-haspopup'), 'dialog');
+  } else {
+    assert.equal(await button.getAttribute('data-share-page'), service, `${label}: invitation matches the current service`);
+    assert.equal(await button.innerText(), '초대');
+    assert.equal(await button.getAttribute('aria-label'), names[service] + ' 초대 링크 공유');
+  }
   const layout = await button.evaluate(invite => {
     const rect = node => { const { left, right, top, bottom, width, height } = node.getBoundingClientRect(); return { left, right, top, bottom, width, height }; };
     const visible = node => node && node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden';
@@ -155,7 +177,7 @@ async function mainInvitation(page, service, label, share = true) {
     const brands = [...document.querySelectorAll('.ojjuda-service-brand')].filter(visible);
     const controls = [invite, actions.querySelector('[data-notifications-open]'), actions.querySelector('.ojjuda-service-balance')];
     const navigation = [...document.querySelectorAll('.sidenav,.station-nav')].filter(visible);
-    const label = [...invite.querySelectorAll('span')].find(node => node.textContent.trim() === '초대') || invite;
+    const label = invite.querySelector('span') || invite;
     const range = document.createRange(); range.selectNodeContents(label);
     const text = range.getBoundingClientRect();
     return { width: innerWidth, scrollWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
@@ -179,6 +201,12 @@ async function mainInvitation(page, service, label, share = true) {
     assert.equal(await page.evaluate(() => window.OjjudaInvite?.ready()), true, `${label}: invitation account is ready`);
     const before = await page.evaluate(() => entryFixture.shares.length);
     await button.click();
+    if (memberOptions) {
+      const options = page.getByRole('dialog', { name: '친구 초대' });
+      await options.getByRole('button', { name: '닉네임으로 친구 신청' }).waitFor();
+      await options.getByRole('button', { name: '아지트 링크 공유' }).click();
+      if (await options.isVisible()) await options.getByRole('button', { name: '닫기' }).click();
+    }
     await page.waitForFunction(count => entryFixture.shares.length === count + 1, before);
     const payload = await page.evaluate(() => entryFixture.shares.at(-1));
     const sender = await page.evaluate(() => entryFixture.session?.user?.id || null);
@@ -198,13 +226,11 @@ async function settled(page) {
 
 async function openSpace(page, space) {
   await page.goto(origin + space.url);
-  if (space.id !== 'park') return page;
-  // Keep the real /park/ redirect and World iframe; screenshots include its actual chrome.
-  await page.waitForURL(url => url.pathname === '/world.html' && url.searchParams.get('place') === 'park');
-  await page.frameLocator('[data-park-app] iframe').locator('#park-guest-entry').waitFor({ state: 'visible' });
-  const frame = page.frames().find(frame => new URL(frame.url()).pathname === '/park/');
-  assert.ok(frame, 'Park is mounted in the real World host');
-  return frame;
+  if (space.id === 'park') {
+    assert.equal(new URL(page.url()).pathname, '/park/', 'Park starts without World or an iframe');
+    assert.equal(page.frames().length, 1, 'Park has its own document and navigation');
+  }
+  return page;
 }
 
 (async () => {
@@ -219,7 +245,7 @@ async function openSpace(page, space) {
     await context.addInitScript(installAccountFixture);
     await context.route('**/*', route => {
       const url = new URL(route.request().url());
-      if (url.hostname === 'cdn.jsdelivr.net') return route.fulfill({ contentType: 'text/javascript', body: '/* SDK supplied by the local account fixture. */' });
+      if (url.hostname === 'cdn.jsdelivr.net' || url.pathname.startsWith('/shared/vendor/supabase-js/')) return route.fulfill({ contentType: 'text/javascript', body: '/* SDK supplied by the local account fixture. */' });
       if (url.origin !== origin) return route.abort();
       if (url.pathname === '/config.js') return route.fulfill({ contentType: 'text/javascript', body: '/* Configuration supplied by the local account fixture. */' });
       if (url.pathname === '/world.html') return route.fulfill({ contentType: 'text/html', body: world });
@@ -235,7 +261,7 @@ async function openSpace(page, space) {
     await page.clock.setFixedTime(new Date('2026-11-19T03:00:00+09:00'));
 
     for (const space of spaces) {
-      for (const width of [320, 390, 750, 1080, 1280]) {
+      for (const width of (space.id === 'agit' ? [320, 390, 750, 899, 900, 1080, 1280] : [320, 390, 750, 1080, 1280])) {
         checkpoint = `${space.id}-guest-${width}`;
         await page.setViewportSize({ width, height: width === 750 ? 750 : 844 });
         const surface = await openSpace(page, space);
@@ -244,22 +270,31 @@ async function openSpace(page, space) {
         assert.ok((await gate.innerText()).includes(space.title), `${space.id} explains the space`);
         for (const mode of ['login', 'signup']) {
           const link = surface.locator(space[mode]);
-          assert.equal(await link.getAttribute('href'), `/?auth=${mode}&next=${space.next}`, `${space.id} preserves the return destination`);
+          assert.equal(await link.getAttribute('href'), `/?auth=${mode}&next=${space.next}${space.id === 'agit' ? '&from=agit' : ''}`, `${space.id} preserves the return destination`);
           if (space.id !== 'agit') assert.equal(await link.getAttribute('target'), '_top');
         }
         if (space.id === 'agit') await page.waitForFunction(() => {
           const image = document.querySelector('.agit-guest-hero img'); return image?.complete && image.naturalWidth > 0;
         });
+        if (space.id === 'agit') {
+          const choices = gate.locator('.agit-entry-services');
+          assert.equal(await choices.getByRole('button', { name: '오락실 둘러보기' }).getAttribute('data-tab'), 'arcade');
+          assert.equal(await choices.getByRole('link', { name: '공원' }).getAttribute('href'), '/park/');
+          assert.equal(await choices.getByRole('link', { name: '파장' }).getAttribute('href'), '/pajang/');
+        }
         if (space.id === 'park') await surface.locator('#feed-list article').first().waitFor();
         if (space.id === 'pajang') assert.equal(await page.locator('#welcome').isVisible(), false);
         await settled(surface);
         await fits(surface, checkpoint, [space.login, space.signup]);
-        if (space.id === 'park') await fits(page, checkpoint + ' host');
+        if (space.id === 'park') assert.equal(page.frames().length, 1, 'no duplicate host frame');
         await mainInvitation(page, space.id, checkpoint);
         if (width === 390 || width === 750) await page.screenshot({ path: path.join(proof, checkpoint + '.png') });
         await page.screenshot({ path: path.join(proof, `${space.id}-invite-header-${width}.png`), clip: { x: 0, y: 0, width, height: 100 } });
         if (space.id !== 'pajang') {
-          await page.evaluate(() => { entryWorld.member(true); entryWorld.member(false); entryWorld.member(true); });
+          if (space.id === 'park') await page.evaluate(() => {
+            entryFixture.setMember(true); entryFixture.setMember(false); entryFixture.setMember(true);
+          });
+          else await page.evaluate(() => { entryWorld.member(true); entryWorld.member(false); entryWorld.member(true); });
           await settled(page);
           await mainInvitation(page, space.id, `${space.id}-member-${width}`);
         }
@@ -282,8 +317,49 @@ async function openSpace(page, space) {
     }
     console.log('PASS arcade main invitation, generic/self-ref links and guest/member rerenders: 320/390/750/1080/1280');
 
+    for (const width of [320, 390]) {
+      checkpoint = 'agit-large-text-' + width;
+      await page.setViewportSize({width, height:740});
+      await openSpace(page, spaces[0]);
+      await page.locator('#agit-entry-login').waitFor();
+      await settled(page);
+      await doubleText(page, '.topbar.ojjuda-service-header');
+      await fits(page, checkpoint, ['.topbar .ojjuda-service-balance', '.topbar .world-account']);
+      await page.locator('#agit-entry-signup').click();
+      const dialog = page.locator('#auth-dialog[open]');
+      await dialog.waitFor(); await settled(page);
+      await doubleText(page, '#auth-dialog');
+      await fits(page, checkpoint, ['#login-tab', '#signup-tab', '[data-close-dialog]']);
+      const labelFits = await dialog.locator('label[for="signup-birth"]').evaluate(label => {
+        const text = document.createRange();
+        text.selectNodeContents(label);
+        return text.getBoundingClientRect().right <= label.closest('dialog').getBoundingClientRect().right;
+      });
+      assert.ok(labelFits, 'double-size birth label stays inside the signup dialog');
+    }
+
+    for (const mode of ['signup', 'login']) {
+      checkpoint = 'agit-account-cancel-' + mode;
+      await openSpace(page, spaces[0]);
+      await page.locator('#agit-entry-' + mode).click();
+      await page.locator('#auth-dialog[open]').waitFor();
+      const initial = page.locator('#' + mode + '-tab');
+      await initial.focus();
+      await page.keyboard.press('ArrowRight');
+      const other = mode === 'login' ? 'signup' : 'login';
+      assert.equal(await page.locator('#' + other + '-tab').getAttribute('aria-selected'), 'true');
+      assert.equal(await page.evaluate(() => document.activeElement.id), other + '-tab');
+      await page.keyboard.press('Home');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'login-tab');
+      if (mode === 'signup') await page.locator('[data-close-dialog]').click();
+      else await page.keyboard.press('Escape');
+      await page.waitForURL(url => url.pathname === '/world.html' && url.hash === '#agit-entry-' + mode);
+      await page.waitForFunction(mode => document.activeElement?.id === 'agit-entry-' + mode, mode);
+    }
+    console.log('PASS Agit double-size text, keyboard account tabs and focus after cancellation');
+
     const receivedReferral = '00000000-0000-4000-8000-000000000022';
-    const inviteRoutes = { agit: '/world.html?tab=hub', park: '/world.html?place=park', pajang: '/features/pajang/' };
+    const inviteRoutes = { agit: '/world.html?tab=hub', park: '/park/', pajang: '/features/pajang/' };
     for (const space of spaces) {
       checkpoint = `${space.id}-received-invitation`;
       const incoming = new URL(inviteRoutes[space.id], origin); incoming.searchParams.set('ref', receivedReferral);
@@ -293,12 +369,16 @@ async function openSpace(page, space) {
       for (const mode of ['login', 'signup']) {
         const link = surface.locator(space[mode]);
         await link.waitFor({ state: 'visible' });
-        assert.equal(await link.getAttribute('href'), `/?auth=${mode}&next=${space.next}&ref=${receivedReferral}`, `${space.id}: the incoming invitation survives its auth link`);
+        assert.equal(await link.getAttribute('href'), `/?auth=${mode}&next=${space.next}${space.id === 'agit' ? '&from=agit' : ''}&ref=${receivedReferral}`, `${space.id}: the incoming invitation survives its auth link`);
       }
       await mainInvitation(page, space.id, checkpoint);
       await surface.locator(space.signup).click();
       await page.locator(`#auth-dialog[open][data-entry-space="${space.id}"]`).waitFor();
       assert.equal(new URL(page.url()).searchParams.get('ref'), receivedReferral);
+      if (space.id === 'park') {
+        await page.locator('#signup-birth').fill('000101');
+        await page.locator('#signup-code').fill('3');
+      }
       await page.waitForFunction(() => document.getElementById('signup-referrer')?.value === '초대한이웃');
       assert.ok((await page.evaluate(() => entryFixture.calls)).some(call => call.name === 'resolve_signup_referrer' && call.args.p_ref === receivedReferral), `${space.id}: signup resolves the exact invitation code`);
     }
@@ -321,30 +401,51 @@ async function openSpace(page, space) {
     const parkFrame = await openSpace(page, spaces[1]);
     await parkFrame.locator('#feed-list article').first().waitFor();
     const feedBefore = await parkFrame.locator('#feed-list').evaluate(node => node.getBoundingClientRect().top);
-    await parkFrame.locator('#park-entry-browse').click();
+    const browse = parkFrame.getByRole('button', { name: '카드 둘러보기' });
+    assert.equal(await parkFrame.locator('.park-entry-footer').locator('button, a').first().getAttribute('id'), 'park-entry-browse');
+    assert.ok((await browse.boundingBox()).height >= 48, 'the primary browse action is comfortably tappable');
+    await browse.press('Enter');
     await parkFrame.waitForFunction(before => document.getElementById('feed-list').getBoundingClientRect().top < before - 30, feedBefore);
+    const filters = parkFrame.getByRole('group', { name: '카드 정렬' });
+    assert.equal(await filters.evaluate(node => document.activeElement === node), true, 'keyboard users arrive at card filters');
+    await parkFrame.keyboard.press('Tab');
+    assert.equal(await filters.evaluate(node => node.contains(document.activeElement)), true, 'Tab reaches the first card filter');
     await parkFrame.evaluate(() => entryFixture.setMember(true));
     await parkFrame.locator('#park-guest-entry').waitFor({ state: 'hidden' });
+    await parkFrame.evaluate(() => { entryFixture.checkReply=true; });
+    await parkFrame.locator('[data-notifications-open]:visible').first().click();
+    await parkFrame.getByRole('button',{name:'내 카드에 새 답글이 달렸어요.'}).click();
+    await parkFrame.locator('#detail').getByText('답글 알림으로 열린 카드',{exact:true}).first().waitFor();
+    assert.equal(new URL(parkFrame.url()).searchParams.get('card'),'12345678-1234-4123-8123-000000000002');
+    assert.equal(await parkFrame.locator('#note-notification-backdrop').isVisible(),false);
+    await parkFrame.locator('#detail .back-button').click();
     await parkFrame.evaluate(() => entryFixture.setMember(false));
     await parkFrame.locator('#park-guest-entry').waitFor({ state: 'visible' });
     await parkFrame.locator('#park-guest-entry a[href*="auth=login"]').click();
     await page.locator('#auth-dialog[open][data-entry-space="park"]').waitFor();
-    assert.equal(page.frames().length, 1, 'embedded Park login leaves the host frame');
+    assert.equal(page.frames().length, 1, 'standalone Park login remains in a single page');
 
     checkpoint = 'pajang-membership';
     await page.goto(origin + '/features/pajang/?member=1');
     await page.locator('#welcome').waitFor({ state: 'visible' });
     await mainInvitation(page, 'pajang', 'pajang-member-invitation');
     assert.equal(await page.locator('#gate').isVisible(), false, 'verified members skip the public entrance');
-    assert.equal(await page.locator('#answer-form').isVisible(), true, 'signed-in members see the answer form without another tap');
-    assert.equal(await page.locator('#write').isVisible(), false, 'the redundant write-entry action stays hidden');
-    assert.equal(await page.locator('#browse').isVisible(), false, 'the redundant browse-entry action stays hidden');
-    assert.equal(await page.locator('#answer-form button[type="submit"]').innerText(), '답변하기');
+    assert.equal(await page.locator('#participation-form').isVisible(), true, 'first participants see the profile and consent form');
+    assert.equal(await page.locator('#welcome textarea, #write, #browse').count(), 0, 'answers are written only inside the station');
+    assert.equal(await page.locator('#participation-form button[type="submit"]').innerText(), '동의하고 파장 시작하기');
     assert.equal(await page.locator('#join-fields').isVisible(), true, 'new members still confirm participation');
-    assert.deepEqual(await page.evaluate(() => entryFixture.downloads), [], 'the first question does not fetch the protected member program');
+    assert.deepEqual(await page.evaluate(() => entryFixture.downloads), [], 'participation consent comes before the protected member program');
     await page.goto(origin + '/features/pajang/station.html');
-    await page.locator('#gate > .pajang-invitation').waitFor({ state: 'visible' });
-    await fits(page, 'direct Pajang station guest', [spaces[2].login, spaces[2].signup]);
+    const stationAccount = page.locator('#gate [data-guest-account="pajang"]');
+    await stationAccount.waitFor({ state: 'visible' });
+    const stationLinks = [];
+    for (const mode of ['login','signup']) {
+      const selector = '#gate .ojjuda-guest-account-' + mode;
+      assert.equal(await page.locator(selector).getAttribute('href'), '/?auth=' + mode + '&next=pajang');
+      stationLinks.push(selector);
+    }
+    assert.equal(await page.locator('#station').isVisible(), false, 'signed-out visits stay at the station login gate');
+    await fits(page, 'direct Pajang station guest', stationLinks);
     for (const width of [320, 390, 750, 1080]) {
       await page.setViewportSize({ width, height: 844 });
       await settled(page);
@@ -353,7 +454,7 @@ async function openSpace(page, space) {
     await page.goto(origin + '/features/pajang/?member=1&blocked=1');
     await page.locator('#gate').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#gate > .pajang-invitation').count(), 0, 'account restriction keeps its existing error gate');
-    assert.equal(await page.locator('#gate a').getAttribute('href'), '/world.html');
+    assert.equal(await page.locator('#gate a').getAttribute('href'), '/features/pajang/');
 
     for (const space of spaces) {
       for (const mode of ['signup', 'login']) {
@@ -379,8 +480,8 @@ async function openSpace(page, space) {
       await page.locator('#email').fill('entrance@example.invalid');
       await page.locator('#password').fill('fixture-password');
       await page.locator('#auth-submit').click();
-      await page.waitForURL(url => space.next === 'pajang' ? url.pathname === '/features/pajang/'
-        : url.pathname === '/world.html' && (space.next !== 'note' || url.searchParams.get('place') === 'park'));
+      const entryPath = {pajang:'/features/pajang/', note:'/park/', world:'/world.html'}[space.next];
+      await page.waitForURL(url => url.pathname === entryPath);
       console.log('PASS originating auth context, mode switch and login return:', space.id);
     }
     assert.deepEqual(errors, [], 'entrance scripts have no uncaught errors');

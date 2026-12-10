@@ -146,7 +146,7 @@ function adminPage(t, report, legacyFeatures = []) {
 }
 
 test('Pajang is shown beside all twelve popular features with the same graph scale', async t => {
-  const keys = ['agit', 'arcade', 'park', 'settings', 'portal', 'group', 'fanpages', 'restaurants', 'festival', 'game_stacker', 'game_mole', 'game_runner'];
+  const keys = ['agit', 'arcade', 'park', 'settings', 'portal', 'group', 'restaurants', 'festival', 'game_stacker', 'game_mole', 'game_runner', 'game_other'];
   const host = adminPage(t, { started_at: '2026-11-21T05:00:00Z', uses: 1 }, keys.map((feature, i) => ({ feature, uses: 100 - i })));
   await settle();
   const chart = host.querySelector('[data-chart="features"]');
@@ -173,10 +173,14 @@ test('a valid zero Pajang count stays visible, but absent or invalid data never 
 });
 
 test('both published Pajang pages load the updated optional measurement module and config', () => {
+  const shells=[];
   for (const file of ['index.html', 'station.html']) {
     const html = read('features/pajang/' + file);
-    assert.match(html, /shell\.mjs\?v=20261121-pajang-visits1/);
+    const shell=html.match(/src="(\.\/shell\.mjs\?v=[\w.-]+)"/);
+    assert.ok(shell,'the optional shell must have a cache version');
+    shells.push(shell[1]);
     assert.match(html, /\/config\.js\?v=20261121-pajang-visits1/);
   }
-  assert.match(read('features/pajang/shell.mjs'), /import\('\.\/usage\.mjs\?v=20261121-pajang-visits1'\)/);
+  assert.equal(shells[0],shells[1],'both entrances must load the same shell release');
+  assert.match(read('features/pajang/shell.mjs'), /import\('\.\/usage\.mjs\?v=[\w-]+'\)/);
 });

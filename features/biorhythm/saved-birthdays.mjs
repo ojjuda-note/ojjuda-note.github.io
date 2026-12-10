@@ -139,7 +139,7 @@ export function createSavedBirthdays(options = {}) {
   const heading = node('h3', 'saved-birthdays-title', '저장한 생일');
   heading.id = `saved-birthdays-title-${++nextHeading}`;
   section.setAttribute('aria-labelledby', heading.id);
-  const help = node('p', 'saved-birthdays-help', '이 브라우저에 회원별로 저장해요. 목록 선택·삭제는 쭈를 사용하지 않아요.');
+  const help = node('p', 'saved-birthdays-help', '이 브라우저에 회원별로 저장해요. 목록 선택·삭제는 ZU를 사용하지 않아요.');
   const list = node('ul', 'saved-birthdays-list');
   list.setAttribute('aria-label', '저장한 생일 목록');
   const empty = node('p', 'saved-birthdays-empty');

@@ -4,7 +4,7 @@ const { createFixture, installYutRankings } = require('./monthly-game-rankings-f
 
 const users = Array.from({ length: 8 }, (_, i) => `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`);
 
-async function fixture() {
+async function fixture({ skipRankingPrivacyFix = false } = {}) {
   // Run the real common ranking readers before the One Card migrations so the
   // room/API/UI suites exercise the same result-to-leaderboard path as production.
   const rankingFixture = await createFixture();
@@ -13,9 +13,7 @@ async function fixture() {
   await installYutRankings(db);
   await rankingClock(new Date().toISOString());
   await db.exec(`
-    create table public.test_bans (id uuid primary key);
     create table public.test_blocks (a uuid, b uuid);
-    create or replace function public.is_banned(uuid) returns boolean language sql stable security definer set search_path='' as $$select exists(select 1 from public.test_bans where id=$1)$$;
     create or replace function public.blocked_between(uuid,uuid) returns boolean language sql stable security definer set search_path='' as $$select exists(select 1 from public.test_blocks where a=$1 and b=$2 or a=$2 and b=$1)$$;
     create function public.mask_banned(text) returns text language sql as $$select replace($1, 'badword', '❤️❤️')$$;
     grant usage on schema public to anon,authenticated,service_role;
@@ -39,10 +37,13 @@ async function fixture() {
     await db.query('insert into auth.users(id,is_anonymous) values($1,$2)', [id, i === 7]);
     await db.query('insert into public.profiles values($1,$2)', [id, ['하나', '두리', '세나', '네로', '다온', '여섯', '제한회원', '익명'][i]]);
   }
-  await db.query('insert into public.test_bans values($1)', [users[6]]);
+  await db.query("insert into public.user_private(user_id,banned_until) values($1,'infinity')", [users[6]]);
   const migrations = path.join(__dirname, '../supabase/migrations');
   const onecardMigrations = fs.readdirSync(migrations).filter(n => /_onecard_.*\.sql$/.test(n)).sort();
-  for (const migration of onecardMigrations) await db.exec(fs.readFileSync(path.join(migrations, migration), 'utf8'));
+  for (const migration of onecardMigrations) {
+    if (skipRankingPrivacyFix && migration.endsWith('_onecard_ranking_private_visibility.sql')) continue;
+    await db.exec(fs.readFileSync(path.join(migrations, migration), 'utf8'));
+  }
   // Only record/ranking time is controllable. Real room expiry, CAS, turn
   // deadlines and rate limits remain untouched by the boundary-test clock.
   const clockedFunctions = await db.query(`select pg_get_functiondef(p.oid) definition

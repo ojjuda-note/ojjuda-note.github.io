@@ -179,8 +179,9 @@ async function checkCompactColors(page, viewport, area, keyboard = false) {
           await page.addStyleTag({content:`@font-face{font-family:ViewportQA;src:url(data:font/ttf;base64,${font})}:root{--font-b:ViewportQA,sans-serif;--font-d:ViewportQA,sans-serif}body{font-family:ViewportQA,sans-serif}`});
           await page.evaluate(() => document.fonts.ready);
         }
-        // Park is embedded content: World supplies its only visible navigation.
-        if(source==='note')assert.equal(await page.locator('.bottomnav').isVisible(),false,'Park must not duplicate World navigation');
+        // Standalone Park uses its own bottom navigation on mobile and the side menu on desktop.
+        if(source==='note')assert.equal(await page.locator('.bottomnav').isVisible(),viewport.width<900,
+          'independent Park navigation follows the responsive breakpoint');
         // Simulate a 48px system navigation area and a top notch.
         await page.addStyleTag({content:':root{--app-safe-bottom:48px;--app-safe-top:24px}html{scroll-behavior:auto}'});
         await settle(page);
@@ -194,6 +195,24 @@ async function checkCompactColors(page, viewport, area, keyboard = false) {
           await settle(page);
           const nav = await page.locator('.bottomnav').boundingBox();
           await assertInside(page, page.locator('#last-content'), {bottom:nav.y}, `${source} last content`);
+        }
+        if (source === 'note' && viewport.width < 900) {
+          await page.evaluate(() => {
+            const card = {id:'00000000-0000-4000-8000-000000000001', kind:'memo',
+              body:'공원 카드', tags:['공원'], background_key:'plain', created_at:'2026-11-25T00:00:00Z'};
+            feed.hidden = true;
+            detail.hidden = false;
+            slot.replaceChildren(cardElement(card, false, true));
+            replies.replaceChildren(cardElement({...card, id:'00000000-0000-4000-8000-000000000002', kind:'comment'}, true));
+          });
+          await settle(page);
+          await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight));
+          const nav = await page.locator('.bottomnav').boundingBox();
+          const reply = page.locator('#reply-list .reply-card');
+          const box = await reply.boundingBox();
+          assert.ok(box.y + box.height <= nav.y, `last reply at ${box.y + box.height} overlaps navigation at ${nav.y} on ${viewport.width}×${viewport.height}`);
+          await assertInside(page, reply.locator('[data-reaction="like"]'), {bottom:nav.y}, 'reply like button');
+          await page.evaluate(() => showFeed(false));
         }
         await page.addScriptTag({content:read('features/wallet/ju-charge.js')});
         await page.evaluate(source => {

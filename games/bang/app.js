@@ -9,13 +9,15 @@ import {CHARACTER_GUIDES} from './character-guides.js?v=20261030-bang-characters
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function progressStorage(){return globalThis.window?.parent?.OjjudaGuestAccess?.progressStorage?.() ?? localStorage;}
 const SAVE='ojjuda-bang-practice-v1';
 let soloLobby=true,currentHint=null,currentHintContext=null,hintBusy=false;
 const hintPurchase=createHintPurchase({storage:()=>localStorage,request:body=>online.request(body)});
 const hintContext=()=>online.playing?`${online.owner}:${online.room.id}:${online.room.version}`:null;
 function hintToggle(){
  if(tutorial||!online.playing)return '';
- const pending=hintPurchase.read(online.owner),label=hintBusy?'확인 중…':currentHint?'추천 확인함':pending?.status==='ready'?'추천 보기':pending?'구매 확인':'추천 1쭈';
+ const pending=hintPurchase.read(online.owner),label=hintBusy?'확인 중…':currentHint?'추천 확인함':pending?.status==='ready'?'추천 보기':pending?'구매 확인':'추천 1 ZU';
  return `<button class="hand-log-button hint-toggle" data-action="hint" ${hintBusy||currentHint||online.busy?'disabled':''} aria-label="${label}">${label}</button>`;
 }
 function hintResponse(){return tutorial||!online.playing?'<div class="practice-help guide-links"><button class="secondary" data-action="catalog">카드 안내 · 무료</button><button class="secondary" data-action="characterCatalog">캐릭터 안내 · 무료</button></div>':`<aside class="hint-response">${hintToggle()}<span class="hint-caption">내 패와 공개 정보 기준</span>${currentHint?`<div role="status"><strong>${esc(currentHint.title)}</strong><p>${esc(currentHint.reason)}</p></div>`:''}</aside>`;}
@@ -26,11 +28,11 @@ let settings={count:5,role:'random',character:'random'},saved=null;
 let tutorial=null,tutorialOrigin=null,tutorialDone=false,tutorialFocusStep=-1,practicePreview=null;
 try{tutorialDone=localStorage.getItem('bang-tutorial-complete')==='1';}catch{}
 // A new visit starts a new practice round; sound, speed and purchases are separate.
-try{localStorage.removeItem(SAVE);sound=localStorage.getItem('bang-sound')==='1';fast=localStorage.getItem('bang-fast')==='1';}catch{}
+try{progressStorage().removeItem(SAVE);sound=localStorage.getItem('bang-sound')==='1';fast=localStorage.getItem('bang-fast')==='1';}catch{}
 
 function toast(text){$('#toast').textContent=text;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2600);}
-function save(){if(tutorial||online.playing)return;try{localStorage.setItem(SAVE,JSON.stringify(game.s));saved=game.s;}catch{toast('이 브라우저에서는 자동 저장을 사용할 수 없어요.');}}
-function clearPractice(){saved=null;try{localStorage.removeItem(SAVE);}catch{}}
+function save(){if(tutorial||online.playing)return;try{progressStorage().setItem(SAVE,JSON.stringify(game.s));saved=game.s;}catch{toast('이 브라우저에서는 자동 저장을 사용할 수 없어요.');}}
+function clearPractice(){saved=null;try{progressStorage().removeItem(SAVE);}catch{}}
 let audioCtx,audioNoise;
 function sfx(kind='tap'){
  if(!sound)return;
@@ -58,7 +60,12 @@ function sfx(kind='tap'){
  }catch{}
 }
 function mutate(fn){const before=game.s.serial;const ok=fn();if(ok===false){toast('지금은 사용할 수 없어요.');return;}if(game.s.serial!==before)sfx(game.s.visual?.kind==='damage'?'shot':'tap');save();render();}
-function header(){return `<header class="topbar ${page==='game'?'in-game':''}"><button class="brand" data-action="${tutorial?'tutorial-exit':'home'}" aria-label="뱅 살롱 홈"><img src="assets/logo.png" alt="BANG!"><span>SALOON</span></button><nav class="nav" aria-label="게임 메뉴">${tutorial?'<span class="practice-label">연습 테이블</span><button class="textbtn" data-action="catalog">카드 안내</button><button class="textbtn" data-action="characterCatalog">캐릭터 안내</button>':'<span class="small-meta">THE WILD WEST CARD GAME</span>'}<button class="iconbtn" data-action="sound" aria-label="${sound?'소리 끄기':'소리 켜기'}" title="${sound?'소리 끄기':'소리 켜기'}">${sound?'♪':'♩'}</button>${tutorial?'<button class="textbtn" data-action="tutorial-restart">처음부터</button><button class="textbtn" data-action="tutorial-exit">나가기</button>':`${page==='game'&&!online.playing?`<button class="textbtn" data-action="speed" aria-label="진행 속도 변경">${fast?'빠르게':'보통 속도'}</button><span class="practice-label">연습 · 순위 제외</span>`:(online.playing?`<span class="practice-label">${online.room.mode==='solo'?'컴퓨터 대전 · 순위 반영':'방 '+online.room.code}</span>`:'<button class="textbtn tutorial-nav" data-action="tutorial-start">따라 배우기</button>')}<button class="textbtn" data-action="rules">게임 방법</button>${page==='game'?`<button class="textbtn" data-action="new">${online.playing?'대전 나가기':'새 게임'}</button>`:''}`}</nav></header>`;}
+function header(){
+ const music='<button type="button" data-arcade-music-toggle data-compact class="iconbtn" aria-label="배경음악 켜기·끄기">♫</button>';
+ const actions=`${tutorial?'<span class="practice-label">연습 테이블</span><button class="textbtn" data-action="catalog">카드 안내</button><button class="textbtn" data-action="characterCatalog">캐릭터 안내</button>':'<span class="small-meta">THE WILD WEST CARD GAME</span>'}<button class="iconbtn" data-action="sound" aria-label="${sound?'소리 끄기':'소리 켜기'}" title="${sound?'소리 끄기':'소리 켜기'}">${page==='game'?'효과음 '+(sound?'켬':'끔'):(sound?'♪':'♩')}</button>${tutorial?'<button class="textbtn" data-action="tutorial-restart">처음부터</button><button class="textbtn" data-action="tutorial-exit">나가기</button>':`${page==='game'&&!online.playing?`<button class="textbtn" data-action="speed" aria-label="진행 속도 변경">${fast?'빠르게':'보통 속도'}</button><span class="practice-label">연습 · 순위 제외</span>`:(online.playing?`<span class="practice-label">${online.room.mode==='solo'?'컴퓨터 대전 · 순위 반영':'방 '+online.room.code}</span>`:'<button class="textbtn tutorial-nav" data-action="tutorial-start">따라 배우기</button>')}<button class="textbtn" data-action="rules">게임 방법</button>${page==='game'?`<button class="textbtn" data-action="new">${online.playing?'대전 나가기':'새 게임'}</button>`:''}`}`;
+ const menu=page==='game'?`<details class="header-menu"><summary class="textbtn">메뉴</summary><div class="header-menu-panel" role="group" aria-label="게임 메뉴">${actions}</div></details>`:actions;
+ return `<header class="topbar ${page==='game'?'in-game':''}"><button class="brand" data-action="${tutorial?'tutorial-exit':'home'}" aria-label="뱅 살롱 홈"><img src="assets/logo.png" alt="BANG!"><span>SALOON</span></button><nav class="nav" aria-label="게임 메뉴">${music}${menu}</nav></header>`;
+}
 function credits(){return `<footer class="credits">비공식 팬 게임 · BANG!® &amp; 카드 그림 © daVinci Editrice S.r.l.<br><a href="https://bang.dvgiochi.com/cardslist.php?id=1&lang=en" target="_blank" rel="noopener">공식 카드 자료</a> · 그림 Alessandro Pierangelini · 게임 Emiliano Sciarra</footer>`;}
 function lobby(){
  if(online.room?.status==='waiting')return `${header()}${online.waiting()}`;
@@ -108,7 +115,7 @@ function renderGame(){
 }
 function logsHTML(){return [...game.s.logs].reverse().map(l=>`<div class="log-item ${l.kind}">${esc(l.text)}</div>`).join('');}
 function wrap(content,{close=true,cls=''}={}){return `<section class="modal ${cls}" role="dialog" aria-modal="true" ${content.includes('game-result-card')?'aria-label="게임 결과"':'aria-labelledby="dialog-title"'}>${close?'<button class="modal-close" data-action="close" aria-label="닫기">×</button>':''}${content}</section>`;}
-function rules(){return wrap(`<div class="eyebrow">HOW TO PLAY</div><h2 id="dialog-title">한 판을 시작하는 방법</h2><p>내 역할의 목적을 달성하면 승리합니다.<br>보안관을 제외한 상대의 정체는 탈락할 때 드러나요.</p><div class="rule-steps"><span><b>01</b> 카드 2장 받기</span><span>→</span><span><b>02</b> 카드 사용하기</span><span>→</span><span><b>03</b> 남는 카드 버리기</span></div><div class="rules-grid">${Object.values(ROLES).map(r=>`<div class="rule-box"><h3>${r.name}</h3><p>${r.goal}</p></div>`).join('')}<div class="rule-box"><h3>거리와 총</h3><p>옆 사람은 거리 1. 원을 따라 가까운 쪽으로 셉니다. 총의 사정거리 안에서만 뱅!을 쓸 수 있어요.</p></div><div class="rule-box"><h3>무늬와 A는 무슨 뜻?</h3><p>♣·♥·♠·♦는 카드의 무늬, A는 에이스예요. 특수 효과를 판정할 때 더미에서 공개한 카드의 무늬와 숫자를 봅니다. 술통·감옥은 하트면 성공, 다이너마이트는 스페이드 2~9면 폭발해요. 판정은 자동이에요.</p></div><div class="rule-box"><h3>내 턴과 대응</h3><p>카드를 고르면 짧은 설명이 나와요. 아래 「사용하기」를 누르세요. 상대가 필요한 카드는 이어서 「선택하기」가 표시된 상대를 누르면 돼요. 공격받으면 쓸 수 있는 방어 카드가 크게 보여요. 턴 종료 후 생명 수보다 많은 손패는 골라 버립니다.</p></div></div><p class="helper">판정과 캐릭터의 자동 능력은 게임이 처리합니다. 선택이 필요한 능력은 직접 고를 수 있어요. 추천은 1회에 1쭈이며 로그인한 대전에서 사용할 수 있어요. 누른 시점의 내 패와 공개 정보로 한 번만 안내하고 다음 상황에는 자동으로 추천하지 않아요. 연습의 카드별 설명은 무료예요. 숨겨진 정체는 추측이며 승리를 보장하지 않아요. 로그인한 컴퓨터 대전과 회원 대전 모두 이번 달 최고 연승으로 순위를 정해요. 패배·기권하면 현재 연승은 0부터 다시 세지만, 이번 달 최고 연승은 남아요. 회원 대전은 4~7명이 함께하며, 45초 동안 응답이 없으면 자동 진행합니다. 컴퓨터 대전은 내 선택을 기다려요. 24시간 동안 진행하지 않은 컴퓨터 대전은 기권으로 처리돼요. 튜토리얼과 로그인 전 연습은 순위에서 제외돼요.</p><div class="help-tabs"><button class="primary" data-action="tutorial-start">직접 눌러 배우기 · 튜토리얼</button><button class="secondary" data-action="catalog">카드 안내</button><button class="secondary" data-action="characterCatalog">캐릭터 안내</button><a class="secondary" href="https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf" target="_blank" rel="noopener" style="font-size:12px;text-decoration:none">공식 규칙서 ↗</a></div><p class="source-note">BANG! 비공식 팬 구현입니다. 원작 기본판 규칙을 바탕으로 하며, AI는 자신의 역할과 공개된 행동을 바탕으로 판단합니다. 원작 이미지의 글자는 그대로 두고 한국어 설명을 덧붙였습니다.</p>`);}
+function rules(){return wrap(`<div class="eyebrow">HOW TO PLAY</div><h2 id="dialog-title">한 판을 시작하는 방법</h2><p>내 역할의 목적을 달성하면 승리합니다.<br>보안관을 제외한 상대의 정체는 탈락할 때 드러나요.</p><div class="rule-steps"><span><b>01</b> 카드 2장 받기</span><span>→</span><span><b>02</b> 카드 사용하기</span><span>→</span><span><b>03</b> 남는 카드 버리기</span></div><div class="rules-grid">${Object.values(ROLES).map(r=>`<div class="rule-box"><h3>${r.name}</h3><p>${r.goal}</p></div>`).join('')}<div class="rule-box"><h3>거리와 총</h3><p>옆 사람은 거리 1. 원을 따라 가까운 쪽으로 셉니다. 총의 사정거리 안에서만 뱅!을 쓸 수 있어요.</p></div><div class="rule-box"><h3>무늬와 A는 무슨 뜻?</h3><p>♣·♥·♠·♦는 카드의 무늬, A는 에이스예요. 특수 효과를 판정할 때 더미에서 공개한 카드의 무늬와 숫자를 봅니다. 술통·감옥은 하트면 성공, 다이너마이트는 스페이드 2~9면 폭발해요. 판정은 자동이에요.</p></div><div class="rule-box"><h3>내 턴과 대응</h3><p>카드를 고르면 짧은 설명이 나와요. 아래 「사용하기」를 누르세요. 상대가 필요한 카드는 이어서 「선택하기」가 표시된 상대를 누르면 돼요. 공격받으면 쓸 수 있는 방어 카드가 크게 보여요. 턴 종료 후 생명 수보다 많은 손패는 골라 버립니다.</p></div></div><p class="helper">판정과 캐릭터의 자동 능력은 게임이 처리합니다. 선택이 필요한 능력은 직접 고를 수 있어요. 추천은 1회에 1 ZU이며 로그인한 대전에서 사용할 수 있어요. 누른 시점의 내 패와 공개 정보로 한 번만 안내하고 다음 상황에는 자동으로 추천하지 않아요. 연습의 카드별 설명은 무료예요. 숨겨진 정체는 추측이며 승리를 보장하지 않아요. 로그인한 컴퓨터 대전과 회원 대전 모두 이번 달 최고 연승으로 순위를 정해요. 패배·기권하면 현재 연승은 0부터 다시 세지만, 이번 달 최고 연승은 남아요. 회원 대전은 4~7명이 함께하며, 45초 동안 응답이 없으면 자동 진행합니다. 컴퓨터 대전은 내 선택을 기다려요. 24시간 동안 진행하지 않은 컴퓨터 대전은 기권으로 처리돼요. 튜토리얼과 로그인 전 연습은 순위에서 제외돼요.</p><div class="help-tabs"><button class="primary" data-action="tutorial-start">직접 눌러 배우기 · 튜토리얼</button><button class="secondary" data-action="catalog">카드 안내</button><button class="secondary" data-action="characterCatalog">캐릭터 안내</button><a class="secondary" href="https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf" target="_blank" rel="noopener" style="font-size:12px;text-decoration:none">공식 규칙서 ↗</a></div><p class="source-note">BANG! 비공식 팬 구현입니다. 원작 기본판 규칙을 바탕으로 하며, AI는 자신의 역할과 공개된 행동을 바탕으로 판단합니다. 원작 이미지의 글자는 그대로 두고 한국어 설명을 덧붙였습니다.</p>`);}
 function catalog(){return wrap(`<div class="eyebrow">THE ORIGINAL DECK</div><h2 id="dialog-title">카드 안내</h2><p>카드를 누르면 효과 · 사용 방법 · 활용 팁을 무료로 볼 수 있어요.</p><div class="catalog">${Object.entries(CARDS).map(([key,c])=>`<button data-action="catalogCard" data-value="${key}"><img src="${art(c.image)}" alt="${c.name}" loading="lazy"><span>${c.name}</span></button>`).join('')}</div>`);}
 function guideOpen(){return ['card','catalog','characters','character'].includes(modal?.type);}
 function guideKeys(){return modal?.type==='card'?Object.keys(CARDS):modal?.type==='character'?CHARACTERS.map(c=>c.id):[];}
@@ -163,6 +170,7 @@ function beginTutorial(){
  clearTimeout(botTimer);
  if(!tutorial){if(page==='game')save();tutorialOrigin={game,page,selected,targeting,eliminationSeen,resultSeen};}
  practicePreview=null;tutorial=new Tutorial();game=tutorial.game;page='game';selected=null;targeting=false;modal=null;sidSelected=[];eliminationSeen=false;resultSeen=false;tutorialFocusStep=-1;render();
+ window.OjjudaTutorialVisits?.record('bang');
 }
 function leaveTutorial(){
  const origin=tutorialOrigin;practicePreview=null;tutorial=null;tutorialOrigin=null;modal=null;
@@ -172,6 +180,15 @@ function leaveTutorial(){
 function tutorialAction(action,value){
  if(action==='tutorial-exit'){leaveTutorial();return;}
  if(action==='tutorial-restart'){beginTutorial();return;}
+ if(action==='tutorial-back'){
+  if(!tutorial.step)return;
+  // Rebuild only the isolated, seeded practice table, including its selected card.
+  const before=tutorial.step-1,previous=new Tutorial();
+  for(let i=0;i<before;i++){const expected=previous.expected();if(!previous.act(expected.action,expected.value))return;}
+  tutorial=previous;game=previous.game;selected=previous.selected;targeting=previous.targeting;
+  practicePreview=null;modal=null;tutorialFocusStep=-1;render();return;
+ }
+
  if(action==='tutorial-play'){tutorial=null;tutorialOrigin=null;start();return;}
  if(action==='tutorial-resume'&&saved){if(window.OjjudaGameResults?.canPlay?.()===false)return;tutorial=null;tutorialOrigin=null;game=new Game(JSON.parse(JSON.stringify(saved)));settings={...game.s.options,role:'random'};page='game';selected=null;targeting=false;modal=null;eliminationSeen=false;resultSeen=false;render();return;}
  if(!tutorial.act(action,value)){toast(tutorial.lesson.tip);return;}
@@ -184,11 +201,11 @@ function paintTutorial(){
  if(!tutorial||tutorial.done){coach.hidden=true;coach.innerHTML='';document.documentElement.style.setProperty('--coach-space','0px');return;}
  if(guideOpen()){coach.hidden=true;document.documentElement.style.setProperty('--coach-space','0px');return;}
  const l=tutorial.lesson,expected=tutorial.expected();
- coach.hidden=false;coach.innerHTML=`<div class="coach-top"><span>직접 따라 배우기 <b>${l.chapter+1} / 6</b></span><button data-action="tutorial-exit">나중에 하기 ×</button></div><div class="coach-progress" aria-label="${CHAPTERS[l.chapter]} 단계">${CHAPTERS.map((name,i)=>`<span class="${i<l.chapter?'complete':i===l.chapter?'current':''}" title="${name}"></span>`).join('')}</div><div class="coach-copy" aria-live="polite"><h2>${l.title}</h2><p>${l.body}</p></div><div class="coach-bottom"><span>${l.tip}</span>${expected.action==='tutorial-next'?`<button class="primary" data-action="tutorial-next">${l.button||'다음'} →</button>`:'<b class="coach-tap">빛나는 곳을 눌러보세요</b>'}</div>`;
+ coach.hidden=false;coach.innerHTML=`<div class="coach-top"><span>직접 따라 배우기 · <b>${CHAPTERS[l.chapter]} ${l.chapter+1}/${CHAPTERS.length}</b></span><div class="coach-nav">${tutorial.step?'<button data-action="tutorial-back">이전</button>':''}<button data-action="tutorial-exit">건너뛰기</button></div></div><div class="coach-progress" aria-label="${CHAPTERS[l.chapter]} 단계">${CHAPTERS.map((name,i)=>`<span class="${i<l.chapter?'complete':i===l.chapter?'current':''}" title="${name}"></span>`).join('')}</div><div class="coach-copy" aria-live="polite"><h2>${l.title}</h2><p>${l.body}</p></div><div class="coach-bottom"><span>${l.tip}</span>${expected.action==='tutorial-next'?`<button class="primary" data-action="tutorial-next">${l.button||'다음'} →</button>`:'<b class="coach-tap">빛나는 곳을 눌러보세요</b>'}</div>`;
  // Only the current exercise action is enabled. Exit and restart remain available.
  document.querySelectorAll('#app button, #overlay button').forEach(button=>{
   const action=button.dataset.action;
-  if(!['sound','tutorial-exit','tutorial-restart','card','catalog','catalogCard','characterCatalog','characterGuide','ownCharacter','guidePrevious','guideNext','previewClose','zoom','close','equipmentInfo','discardTop'].includes(action)&&!tutorial.accepts(action,button.dataset.value)){button.disabled=true;button.classList.add('training-muted');}
+  if(!button.hasAttribute('data-arcade-music-toggle')&&!['sound','tutorial-exit','tutorial-restart','tutorial-back','card','catalog','catalogCard','characterCatalog','characterGuide','ownCharacter','guidePrevious','guideNext','previewClose','zoom','close','equipmentInfo','discardTop'].includes(action)&&!tutorial.accepts(action,button.dataset.value)){button.disabled=true;button.classList.add('training-muted');}
  });
  const target=tutorial.focus()?document.querySelector(tutorial.focus()):null;
  if(target)target.classList.add('tutorial-focus');
@@ -235,6 +252,8 @@ function render(){
  document.body.classList.toggle('game-screen',page==='game');
  document.body.classList.toggle('lobby-screen',page==='lobby');
  const handScroll=$('.hand')?.scrollLeft||0;
+ const headerMenu=$('.header-menu'),menuOpen=headerMenu?.open;
+ const menuFocus=headerMenu?.contains(document.activeElement)?document.activeElement.dataset.action||'summary':null;
  if(page==='game'){
   if(selected&&!selectedCard()){selected=null;targeting=false;}
   if(targeting&&selectedCard()&&game.canPlay(me(),selectedCard()))targeting=false;
@@ -247,6 +266,11 @@ function render(){
  }
  $('#app').innerHTML=page==='lobby'?lobby():renderGame();
  if($('.hand'))$('.hand').scrollLeft=handScroll;
+ const nextMenu=$('.header-menu');
+ if(menuOpen&&nextMenu&&!modal){
+  nextMenu.open=true;
+  if(menuFocus)(menuFocus==='summary'?nextMenu.querySelector('summary'):[...nextMenu.querySelectorAll('[data-action]')].find(button=>button.dataset.action===menuFocus))?.focus({preventScroll:true});
+ }
  renderOverlay();paintTutorial();paintHint();schedule();if(online.busy||hintBusy)document.querySelectorAll('[data-action]').forEach(b=>{if(['card','use','player','end','discard','respond','take','choose','saveBeer','giveup','drawDeck','drawDiscard','drawSteal','stealHand','stealEquip','sidConfirm','online-start','online-create','online-join','start','online-surrender'].includes(b.dataset.action))b.disabled=true;});
 }
 function paintHint(){
@@ -276,7 +300,7 @@ async function buyHint(){
  const result=await hintPurchase.buy(owner,online.room);hintBusy=false;
  if(owner!==online.owner){render();return;}
  if(!result.ok){
-  const notices={coins:'추천에는 1쭈가 필요해요.',pending:'결제 확인이 지연돼요. 구매 확인을 누르면 중복 차감 없이 확인해요.',storage:'구매 기록을 저장할 수 없어 차감하지 않았어요.',state_conflict:'상황이 바뀌어 차감하지 않았어요. 다시 눌러 주세요.',not_your_turn:'직접 선택할 차례에 추천을 볼 수 있어요.'};
+  const notices={coins:'추천에는 1 ZU가 필요해요.',pending:'결제 확인이 지연돼요. 구매 확인을 누르면 중복 차감 없이 확인해요.',storage:'구매 기록을 저장할 수 없어 차감하지 않았어요.',state_conflict:'상황이 바뀌어 차감하지 않았어요. 다시 눌러 주세요.',not_your_turn:'직접 선택할 차례에 추천을 볼 수 있어요.'};
   render();toast(notices[result.reason]||'추천을 구매할 수 없어요. 잠시 후 다시 시도해 주세요.');return;
  }
  if(page==='game'&&!tutorial&&context===hintContext()&&hint&&hint.action!=='wait'&&hintPurchase.consume(owner,result.record.id)){
@@ -284,12 +308,16 @@ async function buyHint(){
   if(!game.s.pending){selected=['play','discard'].includes(hint.action)?hint.cardId:null;targeting=false;}
   render();
   const card=$('.hand .hint-card'),hand=$('.hand');if(card&&hand)hand.scrollLeft=Math.max(0,card.offsetLeft-(hand.clientWidth-card.clientWidth)/2);
-  toast('추천 1회 · 1쭈 사용');
+  toast('추천 1회 · 1 ZU 사용');
  }else{render();toast('구매한 추천이 남아 있어요. 선택할 차례에 추천 보기를 눌러 주세요.');}
 }
 
 document.addEventListener('click',e=>{
+ const openMenu=$('.header-menu[open]');
+ if(openMenu&&!openMenu.contains(e.target))openMenu.open=false;
  const b=e.target.closest('[data-action]');if(!b||b.disabled)return;
+ const actionMenu=b.closest('.header-menu');
+ if(actionMenu){actionMenu.open=false;actionMenu.querySelector('summary')?.focus({preventScroll:true});}
  let action=b.dataset.action;const value=b.dataset.value,n=Number(value);
  if(action==='hint'&&!tutorial){
   void buyHint();
@@ -307,7 +335,11 @@ document.addEventListener('click',e=>{
  if(action==='online-leave'){modal=null;void online.run('leave');return;}
  if(action==='online-copy'){navigator.clipboard?.writeText(online.room.code).then(()=>toast('방 코드를 복사했어요.')).catch(()=>toast('방 코드를 직접 복사해 주세요.'));return;}
  if(action==='online-surrender'){modal=null;void online.run('surrender').then(r=>{if(r?.ok){online.accept(null);page='lobby';soloLobby=false;render();}});return;}
- if(action==='solo-lobby'){soloLobby=true;render();return;}
+ if(action==='solo-lobby'){
+   soloLobby=true;
+   if(!tutorialDone&&!saved&&window.OjjudaTutorialVisits?.has('bang')===false)beginTutorial();else render();
+   return;
+ }
  if(action==='card'&&!tutorial){
   if(page!=='game'||online.busy||hintBusy)return;
   const card=game.p(me()).hand.find(c=>c.id===n);if(!card)return;
@@ -402,6 +434,8 @@ $('#overlay').addEventListener('pointerup',e=>{
  e.preventDefault();moveGuide(dx<0?1:-1);
 });
 document.addEventListener('keydown',e=>{
+ const openMenu=$('.header-menu[open]');
+ if(e.key==='Escape'&&openMenu){e.preventDefault();openMenu.open=false;openMenu.querySelector('summary')?.focus({preventScroll:true});return;}
  if(guideKeys().length&&['ArrowLeft','ArrowRight'].includes(e.key)&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();moveGuide(e.key==='ArrowRight'?1:-1);return;}
  if(tutorial&&e.key==='Escape'&&!modal){e.preventDefault();leaveTutorial();return;}
  if(e.key==='Escape'&&modal){if(guideOpen())tutorialFocusStep=-1;modal=null;sidSelected=[];render();}

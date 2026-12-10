@@ -18,7 +18,7 @@ const root=path.join(__dirname,'..'),member='00000000-0000-4000-8000-00000000000
     state.requests.push(body);
     if(body.action==='auth')return{data:{user:state.user?{id:state.user}:null}};
     if(body.action==='session')return{data:{session:state.user?{user:{id:state.user},access_token:'fixture-token'}:null}};
-    if(body.action==='identity')return{data:state.age===null?null:{age:state.age,locked:true}};
+    if(body.action==='identity')return{data:state.age===null?null:{age:state.age,adult_eligible:state.age>=19,locked:true}};
     const snapshot=()=>({ok:true,gold:state.gold,coins:state.coins,free_left:2-state.freeUsed,round:state.round||null,settlement:state.settlement||null});
     if(body.action==='status')return{data:snapshot()};
     if(body.action==='abandon'){
@@ -52,7 +52,9 @@ const root=path.join(__dirname,'..'),member='00000000-0000-4000-8000-00000000000
   await context.addInitScript(()=>{
     try{localStorage.setItem('ojjuda-matgo-sound','off');}catch{}
     window.OJJUDA_CONFIG={supabaseUrl:'https://mock.invalid',supabaseKey:'test-public'};
-    const client={auth:{getUser:()=>matgoFixture({action:'auth'}),getSession:()=>matgoFixture({action:'session'}),onAuthStateChange:cb=>{window.authCallback=cb;return{data:{subscription:{unsubscribe(){}}}};}},
+    const authListeners=new Set();
+    window.authCallback=(event,session)=>{for(const listener of authListeners)listener(event,session);};
+    const client={auth:{getUser:()=>matgoFixture({action:'auth'}),getSession:()=>matgoFixture({action:'session'}),onAuthStateChange:cb=>{authListeners.add(cb);return{data:{subscription:{unsubscribe:()=>authListeners.delete(cb)}}};}},
       rpc:()=>matgoFixture({action:'identity'}),functions:{invoke:(_name,{body})=>matgoFixture(body)}};
     window.supabase={createClient:()=>client};
     const timeout=window.setTimeout.bind(window);window.setTimeout=(fn,delay,...args)=>timeout(fn,delay<5000?Math.min(delay,15):delay,...args);
@@ -106,7 +108,7 @@ const root=path.join(__dirname,'..'),member='00000000-0000-4000-8000-00000000000
     f.state.round=null;await f.page.evaluate(async()=>{matgoTest.game.over=true;await matgoTest.startRound();});
     assert.equal(await f.page.locator('#tazza-benefit').textContent(),'이번 판 · 상대 패 보기');
     assert.equal(await f.page.locator('#tazza-mode').getAttribute('aria-pressed'),'false','paid current round does not reserve another round');
-    assert.equal(await f.page.locator('#tazza-mode small').textContent(),'다음 판 · 5쭈');
+    assert.equal(await f.page.locator('#tazza-mode small').textContent(),'다음 판 · 5 ZU');
     assert.equal(f.state.coins,15);assert.equal(await f.page.locator('#handOp.tazza-peek .c[data-id]').count(),10);
     for(const [width,height] of [[320,568],[390,560],[390,844],[768,720]]){
       await f.page.setViewportSize({width,height});await f.page.waitForTimeout(40);
@@ -125,7 +127,7 @@ const root=path.join(__dirname,'..'),member='00000000-0000-4000-8000-00000000000
       fs.mkdirSync('/tmp/matgo-vent-proof',{recursive:true});await f.page.screenshot({path:`/tmp/matgo-vent-proof/layout-${width}-${height}.png`});
     }
     await f.page.setViewportSize({width:390,height:640});
-    assert.equal(await f.page.locator('#matgo-vent .vent-icon img').count(),1);assert.match(await f.page.locator('#matgo-vent').textContent(),/1쭈/);
+    assert.equal(await f.page.locator('#matgo-vent .vent-icon img').count(),1);assert.match(await f.page.locator('#matgo-vent').textContent(),/1 ZU/);
     await f.page.screenshot({path:'/tmp/matgo-tazza-controls.png'});
     await f.page.evaluate(()=>{window.ventEffects=[];new MutationObserver(rs=>{for(const r of rs)for(const n of r.addedNodes)if(n.nodeType===1&&n.classList.contains('vent-layer'))ventEffects.push(n.dataset.effect);}).observe(document.body,{childList:true});});
     await f.page.locator('#matgo-vent').click();await f.page.waitForFunction(()=>ventEffects.length===1);
@@ -570,6 +572,7 @@ const root=path.join(__dirname,'..'),member='00000000-0000-4000-8000-00000000000
       assert.equal(f.state.gold,savedGold);assert.equal(f.state.coins,savedCoins);
       assert.equal(f.state.requests.some(r=>['settle','refill','tazza_start','vent'].includes(r.action)),false,'navigation never settles, refills or purchases');
       assert.equal(await f.page.locator('#matgo-loading-bar').count(),0,'no duplicate game header after loading');
+      f.state.user=null;
       await f.page.evaluate(()=>authCallback('SIGNED_OUT',null));assert.equal(await f.page.locator('#matgo-overlay').count(),0);assert.equal(await f.page.locator('[data-act="matgo-open"]').count(),0);
     }
     assert.deepEqual(f.errors,[]);await f.context.close();

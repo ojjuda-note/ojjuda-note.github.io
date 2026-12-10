@@ -27,7 +27,7 @@ async function harness({hold = []} = {}) {
       <input id="draft" value=""><span data-module="/connection.js"></span><span data-module="/game.js"></span>
     </template>`, {url: 'https://fixture.invalid/games/drinking/', runScripts: 'outside-only', virtualConsole});
   const w = dom.window, document = w.document;
-  const state = {id: 'member-a', age: 25, locked: true, online: true, hidden: false, authFailure: false, identityFailure: false};
+  const state = {id: 'member-a', age: 25, adult_eligible: true, locked: true, online: true, hidden: false, authFailure: false, identityFailure: false};
   const timers = new Map(), authListeners = [], scripts = new Map(), counts = new Map();
   const held = new Set(hold);
   let nextTimer = 0, authCalls = 0, identityCalls = 0, pauses = 0, resumes = 0;
@@ -48,7 +48,7 @@ async function harness({hold = []} = {}) {
     async rpc(name) {
       assert.equal(name, 'get_my_member_identity');
       identityCalls++;
-      return state.identityFailure ? {data: null, error: {message: 'temporarily unavailable'}} : {data: {locked: state.locked, age: state.age}, error: null};
+      return state.identityFailure ? {data: null, error: {message: 'temporarily unavailable'}} : {data: {locked: state.locked, age: state.age, adult_eligible: state.adult_eligible}, error: null};
     }
   };
   w.OjjudaGetClient = async () => service;
@@ -146,6 +146,16 @@ test('offline, hidden and BFCache return revalidate without replacing mounted in
   assert.equal(f.reloads, 0);
 });
 
+test('a member eligible by birth year can enter before their birthday', async t => {
+  const f = await harness();
+  t.after(() => f.close());
+  f.state.age = 18;
+  f.state.adult_eligible = true;
+  f.hidden(true); f.hidden(false);
+  await turn();
+  assert.equal(f.document.getElementById('access-content').hidden, false);
+});
+
 test('different account and server underage denial conceal content and block room requests', async t => {
   for (const cause of ['account', 'underage', 'unlocked']) {
     const f = await harness();
@@ -154,7 +164,7 @@ test('different account and server underage denial conceal content and block roo
       f.document.documentElement.setAttribute('data-ojjuda-adult', 'true');
       if (cause === 'account') f.auth('SIGNED_IN', 'member-b');
       else {
-        if (cause === 'underage') f.state.age = 18;
+        if (cause === 'underage') f.state.adult_eligible = false;
         else f.state.locked = false;
         await f.tick(55000);
       }

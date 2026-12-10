@@ -1,0 +1,102 @@
+/* People, their names and the next action. */
+body.doori-dial-mode #app { background:var(--canvas,#f8f7f4); box-shadow:none; }
+body.doori-dial-mode #app::before { content:''; position:absolute; top:0; inset-inline:0; height:280px; background:url('/features/doori/assets/duo-study.webp') center 58% / cover no-repeat; opacity:.7; -webkit-mask-image:linear-gradient(#000 40%,transparent); mask-image:linear-gradient(#000 40%,transparent); pointer-events:none; }
+body.doori-dial-mode.doori-sparse-launcher #app::before { height:min(760px,100dvh); background-position:center 55%; opacity:.9; -webkit-mask-image:linear-gradient(#000 54%,transparent 97%); mask-image:linear-gradient(#000 54%,transparent 97%); }
+body.doori-dial-mode.doori-sparse-launcher .doori-launcher-toolbar { border-bottom-color:rgb(79 88 67 / 18%); }
+body.doori-dial-mode.doori-sparse-launcher .doori-launcher-single { min-height:420px; padding-top:94px; }
+body.doori-dial-mode.doori-sparse-launcher .doori-launcher-aperture { background:rgb(248 247 244 / 88%); border-color:#bfc5b6; }
+body.doori-dial-mode.doori-sparse-launcher .doori-launcher-enter { background:var(--rose-deep); border-color:var(--rose-deep); color:#fff; }
+
+body.doori-dial-mode #app > header { background:transparent; border-bottom:0; box-shadow:none; }
+body.doori-dial-mode #page { position:relative; min-height:calc(100dvh - 72px); padding:12px 28px 32px; }
+.doori-dial-page { max-width:620px; margin:0 auto; }
+.doori-launcher-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:58px; padding-bottom:12px; border-bottom:1px solid var(--line,#dedfd8); }
+.doori-launcher-toolbar h2 { display:block; margin:0; color:var(--ink,#272a26); font-size:14px; font-weight:500; line-height:1.4; letter-spacing:-.025em; }
+.doori-launcher-toolbar h2 > span { margin-left:7px; color:var(--muted,#626d5c); font-family:Georgia,serif; font-size:15px; font-weight:400; font-variant-numeric:tabular-nums; }
+.doori-launcher-toolbar > div { display:flex; align-items:center; gap:10px; }
+.doori-dial-add,
+.doori-dial-requests { position:relative; display:inline-flex; align-items:center; justify-content:center; flex:none; width:44px; height:44px; min-height:44px; padding:0; border:1px solid var(--line,#dedfd8); border-radius:50%; background:transparent; color:var(--ink,#272a26); }
+.doori-dial-add .svg { width:19px; height:19px; stroke-width:1.25; }
+.doori-dial-requests { border-color:transparent; color:var(--ink,#272a26); }
+.doori-dial-requests .svg { width:19px; height:19px; stroke-width:1.3; }
+.doori-dial-requests .doori-request-count { position:absolute; top:1px; right:0; display:grid; place-items:center; min-width:16px; height:16px; margin:0; padding:0 4px; border-radius:50%; background:var(--rose-deep,#424e3f); color:#fff; font-size:9px; font-weight:550; line-height:1; }
+.doori-launcher-single { display:flex; align-items:center; justify-content:center; flex-direction:column; gap:18px; width:100%; min-height:360px; padding:72px 12px 40px; border:0; background:transparent; color:var(--ink,#272a26); text-align:center; }
+.doori-launcher-aperture { display:grid; place-items:center; width:88px; height:88px; flex:none; border:1px solid #d2d7cc; border-radius:50%; background:rgb(248 247 244 / 80%); color:#59634f; font-size:34px; font-weight:450; line-height:1; letter-spacing:-.06em; text-indent:-.06em; }
+.doori-launcher-single-name { display:block; max-width:100%; color:var(--ink,#272a26); font-size:32px; font-weight:450; line-height:1.35; letter-spacing:-.06em; overflow-wrap:anywhere; }
+.doori-launcher-enter { display:grid; place-items:center; width:46px; height:46px; margin-top:2px; border:1px solid #b8c0b0; border-radius:50%; color:var(--rose-deep,#424e3f); }
+.doori-launcher-enter .svg { width:20px; height:20px; stroke-width:1.25; }
+.doori-dial-search,
+.sheet-body .doori-dial-search { display:flex; align-items:center; gap:12px; width:100%; min-height:56px; margin:12px 0 6px; padding:0 2px; border:0; border-bottom:1px solid var(--line,#dedfd8); border-radius:0; background:transparent; color:var(--muted,#626d5c); }
+.doori-dial-search > .svg { width:17px; height:17px; flex:0 0 17px; stroke-width:1.4; }
+.doori-dial-search input,
+.sheet-body .doori-dial-search input { width:100%; min-width:0; min-height:48px; margin:0; padding:11px 0; border:0; border-radius:0; background:transparent; color:var(--ink,#272a26); font-size:16px; font-weight:400; box-shadow:none; }
+.doori-dial-search input:focus { outline:0; box-shadow:none; }
+.doori-dial-search:focus-within { border-bottom-color:var(--rose-deep,#424e3f); }
+.doori-dial-search input::placeholder { color:var(--muted,#626d5c); font-size:13px; opacity:1; }
+.doori-launcher-results,
+.doori-dial-directory-count { margin:16px 0 2px; color:var(--muted,#626d5c); font-size:11px; font-weight:400; }
+.doori-launcher-people,
+.doori-dial-people { padding:0; margin:0; list-style:none; }
+.doori-launcher-people > li,
+.doori-dial-people > li { margin:0; border-bottom:1px solid var(--line,#dedfd8); }
+.doori-dial-person { display:flex; align-items:center; gap:16px; width:100%; min-height:97px; padding:20px 0; border:0; border-radius:0; background:transparent; color:var(--ink,#272a26); text-align:left; }
+.doori-dial-person-index { flex:0 0 19px; color:#92968b; font-family:Georgia,serif; font-size:11px; font-weight:400; font-variant-numeric:tabular-nums; }
+.doori-dial-person-initial { display:grid; place-items:center; flex:0 0 45px; width:45px; height:45px; border:1px solid #d8ddd2; border-radius:50%; background:#eef0e9; color:#606b56; font-size:19px; font-weight:400; line-height:1; }
+.doori-dial-person-name { min-width:0; flex:1; color:var(--ink,#272a26); font-size:19px; font-weight:450; line-height:1.4; letter-spacing:-.035em; overflow-wrap:anywhere; }
+.doori-dial-person > .svg { width:19px; height:19px; flex:0 0 19px; color:#7d8873; stroke-width:1.25; }
+.doori-launcher-empty { display:grid; place-items:center; min-height:360px; padding:80px 12px 40px; }
+.doori-launcher-empty .doori-launcher-create { display:flex; align-items:center; flex-direction:column; gap:26px; width:auto; height:auto; min-height:190px; border:0; border-radius:0; color:var(--ink,#272a26); font-size:17px; font-weight:450; letter-spacing:-.035em; }
+.doori-launcher-create-mark { display:grid; place-items:center; width:88px; height:88px; border:1px solid #c5ccbd; border-radius:50%; color:#69785f; }
+.doori-launcher-create-mark .svg { width:32px; height:32px; stroke-width:1; }
+.doori-launcher-loading { display:flex; align-items:center; justify-content:center; flex-direction:column; gap:24px; min-height:calc(100dvh - 280px); padding:50px 0; color:var(--muted,#626d5c); font-size:12px; }
+.doori-launcher-loading-mark { width:28px; height:28px; border:1px solid var(--line,#dedfd8); border-top-color:var(--rose-deep,#424e3f); border-radius:50%; animation:doori-launcher-spin 1s linear infinite; }
+.doori-dial-reconnect { display:block; margin:0 auto; }
+.doori-launcher-opening { margin:0; padding:18px 0; color:var(--muted,#626d5c); font-size:12px; text-align:center; }
+.doori-dial-page.is-opening .doori-dial-contact { opacity:.55; }
+.doori-dial-archive { margin-top:24px; border-top:1px solid var(--line,#dedfd8); color:var(--muted,#626d5c); }
+.doori-dial-archive summary { min-height:48px; padding:15px 0; cursor:pointer; font-size:12px; }
+.doori-dial-archive summary > span { margin-left:6px; font-family:Georgia,serif; font-variant-numeric:tabular-nums; }
+.doori-dial-archive .doori-spaces-list { margin-top:8px; }
+.doori-dial-empty { padding:34px 12px; color:var(--muted,#626d5c); font-size:12px; text-align:center; }
+.doori-dial-sr-only { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
+.doori-dial-page [hidden],
+.doori-dial-directory [hidden] { display:none!important; }
+.doori-dial-page button:focus-visible,
+.doori-dial-directory button:focus-visible { outline:2px solid var(--focus,#424e3f); outline-offset:5px; }
+@media (hover:hover) {
+  .doori-dial-person:not(:disabled):hover { background:#f0f1eb; }
+  .doori-launcher-single:not(:disabled):hover .doori-launcher-enter,
+  .doori-dial-add:not(:disabled):hover { border-color:#87947c; color:var(--rose-deep,#424e3f); }
+}
+@media (min-width:700px) {
+  body.doori-dial-mode #page { padding-inline:42px; }
+  .doori-launcher-single-name { font-size:35px; }
+  .doori-dial-person { min-height:104px; }
+}
+@media (max-width:359px) {
+  body.doori-dial-mode #page { padding-inline:22px; }
+  .doori-launcher-aperture { width:80px; height:80px; font-size:31px; }
+  .doori-launcher-single { gap:18px; min-height:340px; padding-block:64px 40px; }
+  .doori-launcher-single-name { font-size:29px; }
+  .doori-dial-person { gap:12px; min-height:88px; }
+  .doori-dial-person-initial { flex-basis:40px; width:40px; height:40px; font-size:18px; }
+  .doori-dial-person-name { font-size:18px; }
+  .doori-dial-person-index { flex-basis:16px; }
+}
+@media (prefers-reduced-motion:reduce) { .doori-launcher-loading-mark { animation:none; } }
+@keyframes doori-launcher-spin { to { transform:rotate(360deg); } }
+
+.doori-dial-page > ojjuda-outings[hidden] { display:none; }
+@media (max-width: 768px) {
+  body.doori-dial-mode.doori-sparse-launcher .doori-launcher-single {
+    flex-direction:row; justify-content:flex-start; min-height:82px; gap:12px; padding:12px 4px; text-align:left;
+  }
+  .doori-launcher-single .doori-launcher-aperture,
+  .doori-launcher-empty .doori-launcher-create-mark { width:48px; height:48px; font-size:22px; }
+  .doori-launcher-single .doori-launcher-single-name { flex:1; min-width:0; font-size:20px; }
+  .doori-launcher-single .doori-launcher-enter { width:40px; height:40px; flex:none; margin:0; }
+  .doori-launcher-empty { min-height:82px; padding:12px 4px; justify-items:stretch; }
+  .doori-launcher-empty .doori-launcher-create {
+    flex-direction:row; justify-content:flex-start; gap:12px; min-height:52px; font-size:17px;
+  }
+}

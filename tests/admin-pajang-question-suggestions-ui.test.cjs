@@ -56,6 +56,8 @@ world=world.slice(0,boot)+`(${fixtureBoot.toString()})();\n`+world.slice(world.i
       await page.goto(origin+'/world.html?admin=pajang-answers&from=pajang');
       await page.locator('[data-question-fixture-home]').waitFor();
       assert.equal(await menu('pajang-questions').count(),1,'the real Pajang content menu exposes question suggestions');
+      const directory=page.locator('[data-admin-directory]');
+      if(await directory.isVisible())await directory.click();
       await menu('pajang-questions').click();await ready(30);
       assert.deepEqual(await page.evaluate(()=>worldQuestionTest.state()),{service:'pajang',area:'content',tab:'pajang-questions'});
       assert.equal(await view.locator('h3').textContent(),'파장 질문 제안');

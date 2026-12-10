@@ -11,7 +11,7 @@ const snapshotDir = '/tmp/festival-live-ui';
 fs.mkdirSync(snapshotDir, { recursive: true });
 
 async function waitLoaded(page) {
-  await page.waitForFunction(() => /^[0-9]+$/.test(
+  await page.waitForFunction(() => /^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(
     document.getElementById('result-count')?.textContent?.trim() || ''
   ), { timeout: 55000 });
 }
@@ -156,6 +156,7 @@ async function verifyCard(page, id, name) {
     console.log('PASS standalone: three festival events actually displayed');
 
     await page.locator('#search').fill('');
+    await page.locator('#filter-toggle').click();
     await page.locator('#period').selectOption('all');
     await page.locator('[data-category="sports"]').click();
     await page.waitForFunction(() => document.querySelector('#result-count')?.textContent?.trim() !== '…');
@@ -224,11 +225,20 @@ async function verifyCard(page, id, name) {
     await arcade.waitForFunction(() => {
       const frame = document.querySelector('.festival-schedule-dialog[open] iframe');
       const text = frame?.contentDocument?.getElementById('result-count')?.textContent?.trim() || '';
-      return /^[0-9]+$/.test(text);
+      return /^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(text);
     }, { timeout: 60000 });
     const festivalFrame = arcade.frameLocator('.festival-schedule-dialog[open] iframe');
+    assert.equal(await festivalFrame.locator('#map-panel').isVisible(), true);
+    const count = Number((await festivalFrame.locator('#result-count').innerText()).replaceAll(',',''));
+    assert.equal(await festivalFrame.locator('[data-event-card]').count(), Math.min(count,25));
+    const mapBox = await festivalFrame.locator('#map-panel').boundingBox();
+    const cardsBox = await festivalFrame.locator('#event-list').boundingBox();
+    assert.ok(cardsBox.y >= mapBox.y + mapBox.height - 1, 'event cards follow the entire map');
+    await festivalFrame.locator('#view-list').click();
+    assert.equal(await festivalFrame.locator('#map-panel').isVisible(), false);
     const arcadeCount = await festivalFrame.locator('[data-event-card]').count();
     assert(arcadeCount > 0, 'Arcade iframe did not render event cards');
+    await festivalFrame.locator('#filter-toggle').click();
     await festivalFrame.locator('#period').selectOption('all');
     await festivalFrame.locator('[data-category="festival"]').click();
     await festivalFrame.locator('#search').fill('성남 HIP:FESTA');

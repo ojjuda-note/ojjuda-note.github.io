@@ -207,7 +207,7 @@
   white-space: nowrap;
 }
 .group-writing-dialog .group-compose-toolbar svg { width: 20px; height: 20px; }
-.group-compose-tool:is([aria-expanded="true"],[aria-pressed="true"]) { background: #e9efe5; color: var(--green); }
+.group-compose-tool[aria-pressed="true"] { background: #e9efe5; color: var(--green); }
 .group-compose-context:not(:disabled)::after { content: '⌄'; margin-left: 8px; }
 .group-compose-tool[data-selected="true"]::after {
   content: '';
@@ -258,6 +258,11 @@
 #composer .group-compose-panel .attachment-list { gap: 4px; }
 #composer .group-compose-panel .attachment { gap: 6px; padding: 4px 6px; border-radius: 8px; }
 #composer .group-compose-panel .attachment img { width: 44px; height: 36px; }
+#composer .attachment-info { flex: 1; min-width: 0; }
+#composer .attachment-info > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#composer .file-progress:not([hidden]) { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+#composer .file-progress progress { flex: 1; min-width: 0; height: 7px; accent-color: var(--green); }
+#composer .file-progress small { font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 #composer .group-compose-panel .attachment button { min-width: 44px; min-height: 44px; padding: 6px; }
 #composer .group-compose-panel .composer-room { margin: 0; }
 #composer .group-compose-panel .composer-room:not(.fixed-room) { grid-template-columns: 36px minmax(0, 1fr); align-items: center; }

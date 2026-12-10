@@ -9,7 +9,9 @@ const identitySource = fs.readFileSync(path.join(__dirname, '..', 'shared/pwa/ap
 const ANDROID = 'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/144.0 Mobile Safari/537.36';
 const buttons = '<button type="button" id="install" data-pwa-install><span data-pwa-label>앱 설치</span>' +
   '<span data-pwa-caption>홈 화면 아이콘으로 바로 열기</span></button>' +
-  '<button type="button" id="dismiss" data-pwa-dismiss>닫기</button>';
+  '<section class="pwa-install-banner" aria-label="앱 설치 안내">' +
+  '<button type="button" data-pwa-install><span data-pwa-label>앱 설치</span></button>' +
+  '<button type="button" id="dismiss" data-pwa-dismiss>닫기</button></section>';
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 async function fixture(t, options = {}) {
@@ -78,7 +80,8 @@ async function fixture(t, options = {}) {
   return {
     window, document, root: document.documentElement, media, registrations, copies,
     unregistrations: () => unregistrations,
-    install: () => document.querySelector('[data-pwa-install]'),
+    install: () => document.getElementById('install'),
+    banner: () => document.querySelector('.pwa-install-banner'),
     dialog: () => document.querySelector('dialog'),
     load: () => window.dispatchEvent(new window.Event('load'))
   };
@@ -171,15 +174,85 @@ test('installed display modes hide promotion and do not intercept another instal
 
 test('display mode changes refresh installation state without recording a permanent installed flag', async (t) => {
   const f = await fixture(t);
+  assert.equal(f.banner().hidden, false);
   const mode = f.media.get('(display-mode: standalone)');
   mode.matches = true;
   mode.dispatchEvent(new f.window.Event('change'));
   assert.equal(f.root.dataset.pwaInstalled, 'true');
+  assert.equal(f.banner().hidden, true);
   mode.matches = false;
   mode.dispatchEvent(new f.window.Event('change'));
   assert.equal(f.root.dataset.pwaInstalled, 'false');
   assert.equal(f.root.dataset.pwaHideBanner, 'false');
+  assert.equal(f.banner().hidden, false);
   assert.equal(f.window.localStorage.length, 0);
+});
+
+test('promotion stays hidden without styles after World rerenders while settings guidance remains usable', async (t) => {
+  const states = [
+    { name: 'standalone', options: { standalone: true }, guide: /앱으로 사용 중/ },
+    { name: 'minimal-ui', options: { minimal: true }, guide: /앱으로 사용 중/ },
+    { name: 'iOS standalone', options: { iosStandalone: true }, guide: /앱으로 사용 중/ },
+    { name: 'restored dismissal', options: { dismissed: true }, guide: /홈 화면에 오쭈다 설치하기/ },
+    { name: 'dismissed', activate: (f) => f.document.getElementById('dismiss').click(), guide: /홈 화면에 오쭈다 설치하기/ },
+    { name: 'installation requested', activate: async (f) => {
+      offer(f, { outcome: 'accepted' });
+      f.install().click();
+      await settle();
+    }, guide: /설치를 요청했어요/ },
+    { name: 'installed', activate: (f) => f.window.dispatchEvent(new f.window.Event('appinstalled')), guide: /설치가 완료됐어요/ }
+  ];
+  for (const state of states) {
+    const f = await fixture(t, state.options);
+    await state.activate?.(f);
+    assert.equal(f.document.styleSheets.length, 0, 'the missing-stylesheet case must not rely on CSS');
+    assert.equal(f.banner().hidden, true, state.name + ': suppress the existing promotion');
+    assert.equal(f.window.getComputedStyle(f.banner()).display, 'none', state.name + ': no visible unstyled promotion');
+    f.document.getElementById('app').innerHTML = buttons;
+    assert.equal(f.banner().hidden, false, 'World inserts fresh markup');
+    f.window.OjjudaPWA.refresh();
+    assert.equal(f.banner().hidden, true, state.name + ': suppress the replacement promotion');
+    assert.equal(f.window.getComputedStyle(f.banner()).display, 'none');
+    assert.equal(f.install().closest('[hidden]'), null, 'the separate settings control must remain visible');
+    assert.equal(f.install().disabled, false);
+    f.install().click();
+    assert.equal(f.dialog().open, true);
+    assert.match(f.dialog().textContent, state.guide);
+  }
+});
+
+test('a fresh browser offer can restore requested promotion but never a dismissed promotion', async (t) => {
+  const f = await fixture(t);
+  assert.equal(f.banner().hidden, false);
+  offer(f, { outcome: 'accepted' });
+  f.install().click();
+  await settle();
+  assert.equal(f.root.dataset.pwaInstalled, 'false');
+  assert.equal(f.banner().hidden, true);
+  offer(f);
+  assert.equal(f.banner().hidden, false, 'a renewed installation offer clears only the request state');
+  f.document.getElementById('dismiss').click();
+  offer(f);
+  assert.equal(f.banner().hidden, true, 'dismissal lasts for the session across fresh offers');
+  assert.equal(f.root.dataset.pwaInstalled, 'false');
+});
+
+test('World promotion starts hidden with its real styles and appears only after browser state is refreshed', async (t) => {
+  const f = await fixture(t);
+  const world = fs.readFileSync(path.join(__dirname, '..', 'world.html'), 'utf8');
+  const markup = world.match(/<section class="pwa-install-banner"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(markup, 'the test must use the actual World promotion markup');
+  const style = f.document.createElement('style');
+  style.textContent = fs.readFileSync(path.join(__dirname, '..', 'shared/pwa/pwa-install.css'), 'utf8');
+  f.document.head.append(style);
+  f.document.getElementById('app').innerHTML = markup;
+  assert.equal(f.window.getComputedStyle(f.banner()).display, 'none', 'no promotion flash before state is checked');
+  f.window.OjjudaPWA.refresh();
+  assert.equal(f.window.getComputedStyle(f.banner()).display, 'flex', 'a browser visitor still receives a styled promotion');
+  const mode = f.media.get('(display-mode: standalone)');
+  mode.matches = true;
+  mode.dispatchEvent(new f.window.Event('change'));
+  assert.equal(f.window.getComputedStyle(f.banner()).display, 'none', 'installed display mode hides the styled promotion too');
 });
 
 test('delegated install and settings controls still work after World replaces its rendered shell', async (t) => {
@@ -306,8 +379,8 @@ test('a rejected worker registration does not break manual installation guidance
 test('each app shows its own icon and name and copies only its safe installation URL', async (t) => {
   for (const [entry, name, icon, destination] of [
     ['/world.html?tab=hub', '오쭈다 아지트', '/icon-192.png', '/world.html'],
-    ['/world.html?place=park', '오쭈다 공원', '/park/assets/icon-192.png', '/world.html?place=park'],
-    ['/world.html?tab=park', '오쭈다 공원', '/park/assets/icon-192.png', '/world.html?place=park'],
+    ['/world.html?place=park', '오쭈다 공원', '/park/assets/icon-192.png', '/park/'],
+    ['/world.html?tab=park', '오쭈다 공원', '/park/assets/icon-192.png', '/park/'],
     ['/features/pajang/?tab=profile', '오쭈다 파장', '/features/pajang/assets/icon-192.png', '/features/pajang/'],
     ['/features/pajang/station.html?tab=profile', '오쭈다 파장', '/features/pajang/assets/icon-192.png', '/features/pajang/']
   ]) {

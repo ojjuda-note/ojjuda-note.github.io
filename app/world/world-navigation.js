@@ -1,10 +1,149 @@
 /* Keep menus and game overlays inside World until the main screen is reached. */
 (function () {
   'use strict';
+  function installTabSwipes(options, blocked = () => false) {
+    let gesture = null, suppressClickUntil = 0, edgeReturn = null;
+    const surfaceSelector = options.surfaceSelector || '.main';
+    const zoneSelector = options.zoneSelector || '.main, .topbar, .bottomnav';
+    const reset = () => {
+      edgeReturn?.cancel();
+      edgeReturn = null;
+      if (gesture?.surface) gesture.surface.style.transform = '';
+      gesture = null;
+    };
+    const swipeRoute = () => {
+      const place = options.currentPlace?.();
+      if (place && options.places?.includes(place)) return {group:'places',items:options.places,current:place,select:options.changePlace};
+      return {group:'main',items:options.tabs,current:options.currentTab(),select:options.changeTab};
+    };
+    const sameRoute = previous => {const next=swipeRoute();return next.group===previous.group&&next.current===previous.current;};
+    const atEnd = (path, direction) => {const index=path.items.indexOf(path.current);return index<0||index+direction<0||index+direction>=path.items.length;};
+    const step = direction => {
+      if(direction!==1&&direction!==-1)return false;
+      const path=swipeRoute();
+      if(atEnd(path,direction)||options.canLeave?.() === false)return false;
+      path.select(path.items[path.items.indexOf(path.current)+direction]);return true;
+    };
+    const swipeZone = (target, doc=document, canStart=()=>true) => {
+      if(!canStart())return null;
+      const panel = target.closest?.('[data-world-swipe-surface]') || target.getRootNode?.().host?.closest('[data-world-swipe-surface]');
+      const zone = doc===document ? (panel || target.closest?.(zoneSelector)) : document.querySelector(surfaceSelector);
+      if (!zone || [...new Set([document,doc,target.getRootNode?.() || doc])].flatMap(root=>[...root.querySelectorAll('#modal-root:not(:empty), dialog[open], [role="dialog"], .gaming')])
+        .some(element => element.getClientRects().length)) return null;
+      // These surfaces already use drag, pinch, selection or media controls.
+      if (target.closest('.stage:not(.place-art-stage),.av-preview,canvas,video,audio,input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="slider"],[data-world-swipe="off"],#feed.note-feed-swipe,.note-photo-gallery')) return null;
+      for (let node=target; node && node!==zone; node=node.parentElement) {
+        if (node.scrollWidth > node.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(node).overflowX)) return null;
+      }
+      return zone;
+    };
+    const start = (event, point, kind, doc, canStart) => {
+      reset();
+      suppressClickUntil = 0;
+      if (blocked()) return;
+      const zone=swipeZone(event.composedPath?.()[0] || event.target,doc,canStart);
+      if (!zone) return;
+      gesture = {id: kind==='touch' ? point.identifier : point.pointerId,
+        x:point.clientX,y:point.clientY,kind,horizontal:false,
+        route:swipeRoute(),surface: zone.matches('[data-world-swipe-surface]') ? zone : zone.closest(surfaceSelector) || document.querySelector(surfaceSelector)};
+    };
+    const move = (event, point) => {
+      const g = gesture;
+      if (!g) return;
+      if(!sameRoute(g.route)){reset();return;}
+      const dx = point.clientX - g.x, dy = point.clientY - g.y;
+      if (!g.horizontal) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) { reset(); return; }
+        if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        g.horizontal = true;
+      }
+      if (event.cancelable) event.preventDefault();
+      if (atEnd(g.route,dx < 0 ? 1 : -1)) {
+        if (g.surface) g.surface.style.transform = `translateX(${Math.max(-32,Math.min(32,dx * .18))}px)`;
+        return;
+      }
+      if (g.surface) g.surface.style.transform = `translateX(${Math.max(-100, Math.min(100, dx * .55))}px)`;
+    };
+    const finish = point => {
+      const g = gesture;
+      if (!g) return;
+      const dx = point.clientX - g.x, dy = point.clientY - g.y;
+      const draggedTransform = g.surface?.style.transform;
+      reset();
+      if (!g.horizontal||blocked()||!sameRoute(g.route)) return;
+      suppressClickUntil = performance.now() + 400;
+      const direction=dx < 0 ? 1 : -1;
+      // Both ends resist a little and settle without leaving their sequence.
+      if (atEnd(g.route,direction)) {
+        if (draggedTransform && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          edgeReturn = g.surface.animate(
+            [{transform: draggedTransform}, {transform: 'translateX(0)'}],
+            {duration: 180, easing: 'ease-out'});
+        }
+        return;
+      }
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      if (!step(direction)) return;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        (document.querySelector('[data-world-swipe-surface]:not([hidden])') || document.querySelector(surfaceSelector))?.animate(
+          [{transform: `translateX(${dx < 0 ? 35 : -35}px)`, opacity: .7}, {transform: 'translateX(0)', opacity: 1}],
+          {duration: 180, easing: 'ease-out'});
+      }
+    };
+    // Touch listeners retain vertical scrolling and nested horizontal scrollers;
+    // a blanket touch-action on .main would disable their native gestures.
+    function attachDocument(doc,canStart=()=>true){
+      const removers=[];const listen=(type,fn,options)=>{doc.addEventListener(type,fn,options);removers.push(()=>doc.removeEventListener(type,fn,options));};
+      listen('touchstart',event=>{
+        if(event.touches.length!==1){reset();return}
+        start(event,event.touches[0],'touch',doc,canStart);
+      },{passive:true});
+      listen('touchmove',event=>{
+        if(event.touches.length!==1){reset();return}
+        if(gesture?.kind==='touch' && event.touches[0].identifier===gesture.id)move(event,event.touches[0]);
+      },{passive:false});
+      listen('touchend',event=>{
+        if(event.touches.length){reset();return}
+        const point=[...event.changedTouches].find(point=>point.identifier===gesture?.id);
+        if(point && gesture?.kind==='touch')finish(point);
+      },{passive:true});
+      listen('touchcancel',reset,{passive:true});
+      listen('pointerdown',event=>{
+        if(event.pointerType==='touch')return;
+        if(event.isPrimary===false){reset();return}
+        if(event.button===0)start(event,event,'pointer',doc,canStart);
+      });
+      listen('pointermove',event=>{
+        if(gesture?.kind==='pointer' && event.pointerId===gesture.id)move(event,event);
+      },{passive:false});
+      listen('pointerup',event=>{
+        if(gesture?.kind==='pointer' && event.pointerId===gesture.id)finish(event);
+      });
+      listen('pointercancel',event=>{
+        if(gesture?.kind==='pointer' && event.pointerId===gesture.id)reset();
+      });
+      listen('dragstart', event => {
+        if (swipeZone(event.composedPath?.()[0] || event.target,doc,canStart)) event.preventDefault();
+      });
+      listen('click', event => {
+        if (event.detail && performance.now() < suppressClickUntil) {
+          suppressClickUntil = 0;
+          event.preventDefault(); event.stopImmediatePropagation();
+        }
+      }, true);
+
+      doc.defaultView?.addEventListener('blur',reset);
+      return ()=>{reset();for(const remove of removers)remove();doc.defaultView?.removeEventListener('blur',reset);};
+    }
+    attachDocument(document);
+    window.addEventListener('pagehide',reset,{capture:true});
+    return {step,attachDocument};
+  }
+
   window.OjjudaWorldNavigation = {
+    installTabSwipes,
     install(options) {
       let initialized = false, returning = false, handling = false, departing = false;
-      let gesture = null, suppressClickUntil = 0, edgeReturn = null;
       const marker = 'ojjudaWorldHistory';
       const valid = entry => entry?.version === 1 && typeof entry.session === 'string' &&
         Number.isInteger(entry.index) && entry.route && typeof entry.route.tab === 'string';
@@ -13,7 +152,7 @@
       const clone = value => JSON.parse(JSON.stringify(value));
       const saved = valid(history.state?.[marker]) ? history.state[marker] : null;
       const session = saved?.session || Date.now().toString(36) + Math.random().toString(36).slice(2);
-      let current = null, bouncing = false, requested = false, scrollTimer = null, pendingEntry = false;
+      let current = null, bouncing = false, requested = false, backRetryTimer = null, scrollTimer = null, pendingEntry = false;
       const scroll = () => ({x:window.scrollX || 0,y:window.scrollY || 0});
       const hrefFor = value => options.routeUrl?.(value) || location.href;
       const state = entry => ({...(history.state || {}),
@@ -97,6 +236,9 @@
       function traverseBack() {
         if (returning || bouncing || departing) return true;
         requested = true;
+        // A cancelled cross-document traversal may never emit popstate or pagehide.
+        clearTimeout(backRetryTimer);
+        backRetryTimer = setTimeout(() => { requested = false; }, 1000);
         history.back();
         return true;
       }
@@ -138,7 +280,7 @@
         return true;
       }
       const back = () => {
-        if (departing || returning || bouncing) return true;
+        if (departing || returning || bouncing || requested) return true;
         initialize();
         pendingEntry=false;
         if(returning)return true;
@@ -186,7 +328,7 @@
       window.addEventListener('popstate', event => {
         if (departing) return;
         const target = event?.state?.[marker] || history.state?.[marker];
-        if (!valid(target) || target.session !== session) return;
+        if (!valid(target) || target.session !== session) { requested = false; return; }
         if (bouncing) { bouncing = false; current = target; sync(); return; }
         const from = current, programmatic = returning, approved = requested;
         returning = requested = pendingEntry = false;
@@ -227,7 +369,6 @@
         saveScroll();
         departing = true; returning = requested = bouncing = pendingEntry = false;
         if (scrollTimer !== null) clearTimeout(scrollTimer);
-        reset();
       }, { capture: true });
       window.addEventListener('pageshow', event => {
         departing = false; returning = requested = bouncing = false;
@@ -243,6 +384,25 @@
       }, {passive:true});
       document.addEventListener('toggle', event => {
         if (event.target.matches?.('.my-hub details[data-my-group]')) sync();
+      }, true);
+      // A second tap on the Settings close button can land on the control
+      // revealed beneath it. Leave other positions and keyboard clicks alone.
+      let lastCloseTap = null;
+      document.addEventListener('click', event => {
+        const previous = lastCloseTap;
+        if (!event.detail || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+          lastCloseTap = null;
+          return;
+        }
+        const now = performance.now();
+        if (previous && !previous.button.isConnected && now - previous.time < 400 &&
+          Math.hypot(event.clientX - previous.x, event.clientY - previous.y) <= 12) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          return;
+        }
+        const button = event.target.closest?.('[data-act="navigation-back"]');
+        lastCloseTap = button ? {button, time:now, x:event.clientX, y:event.clientY} : null;
       }, true);
       // DOM changes only concern the parent overlays. Park's iframe records
       // card/detail routes itself, avoiding a second Back for the same action.
@@ -265,143 +425,13 @@
         overlayActive = active;
         sync();
       }).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['class','open','hidden']});
-      const reset = () => {
-        edgeReturn?.cancel();
-        edgeReturn = null;
-        if (gesture?.surface) gesture.surface.style.transform = '';
-        gesture = null;
-      };
-      const swipeRoute = () => {
-        const place = options.currentPlace?.();
-        if (place && options.places?.includes(place)) return {group:'places',items:options.places,current:place,select:options.changePlace};
-        return {group:'main',items:options.tabs,current:options.currentTab(),select:options.changeTab};
-      };
-      const sameRoute = previous => {const next=swipeRoute();return next.group===previous.group&&next.current===previous.current;};
-      const atEnd = (path, direction) => {const index=path.items.indexOf(path.current);return index<0||index+direction<0||index+direction>=path.items.length;};
-      const step = direction => {
-        if(direction!==1&&direction!==-1)return false;
-        const path=swipeRoute();
-        if(atEnd(path,direction)||!options.canLeave())return false;
-        path.select(path.items[path.items.indexOf(path.current)+direction]);return true;
-      };
-      const swipeZone = (target, doc=document, canStart=()=>true) => {
-        if(!canStart())return null;
-        const zone = doc===document?target.closest?.('.main, .topbar, .bottomnav'):document.querySelector('.main');
-        if (!zone || [...new Set([document,doc])].flatMap(root=>[...root.querySelectorAll('#modal-root:not(:empty), [role="dialog"], .gaming')])
-          .some(element => element.getClientRects().length)) return null;
-        // These surfaces already use drag, pinch, selection or media controls.
-        if (target.closest('.stage:not(.place-art-stage),.av-preview,canvas,video,audio,input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="slider"],[data-world-swipe="off"],#feed.note-feed-swipe,.note-photo-gallery')) return null;
-        for (let node=target; node && node!==zone; node=node.parentElement) {
-          if (node.scrollWidth > node.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(node).overflowX)) return null;
-        }
-        return zone;
-      };
-      const start = (event, point, kind, doc, canStart) => {
-        reset();
-        suppressClickUntil = 0;
-        if (returning) return;
-        const zone=swipeZone(event.target,doc,canStart);
-        if (!zone) return;
-        gesture = {id: kind==='touch' ? point.identifier : point.pointerId,
-          x:point.clientX,y:point.clientY,kind,horizontal:false,
-          route:swipeRoute(),surface: zone.closest('.main') || document.querySelector('.main')};
-      };
-      const move = (event, point) => {
-        const g = gesture;
-        if (!g) return;
-        if(!sameRoute(g.route)){reset();return;}
-        const dx = point.clientX - g.x, dy = point.clientY - g.y;
-        if (!g.horizontal) {
-          if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) { reset(); return; }
-          if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-          g.horizontal = true;
-        }
-        if (event.cancelable) event.preventDefault();
-        if (atEnd(g.route,dx < 0 ? 1 : -1)) {
-          if (g.surface) g.surface.style.transform = `translateX(${Math.max(-32,Math.min(32,dx * .18))}px)`;
-          return;
-        }
-        if (g.surface) g.surface.style.transform = `translateX(${Math.max(-100, Math.min(100, dx * .55))}px)`;
-      };
-      const finish = point => {
-        const g = gesture;
-        if (!g) return;
-        const dx = point.clientX - g.x, dy = point.clientY - g.y;
-        const draggedTransform = g.surface?.style.transform;
-        reset();
-        if (!g.horizontal||!sameRoute(g.route)) return;
-        suppressClickUntil = performance.now() + 400;
-        const direction=dx < 0 ? 1 : -1;
-        // Both ends resist a little and settle without leaving their sequence.
-        if (atEnd(g.route,direction)) {
-          if (draggedTransform && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            edgeReturn = g.surface.animate(
-              [{transform: draggedTransform}, {transform: 'translateX(0)'}],
-              {duration: 180, easing: 'ease-out'});
-          }
-          return;
-        }
-        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-        if (!step(direction)) return;
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          document.querySelector('.main')?.animate(
-            [{transform: `translateX(${dx < 0 ? 35 : -35}px)`, opacity: .7}, {transform: 'translateX(0)', opacity: 1}],
-            {duration: 180, easing: 'ease-out'});
-        }
-      };
-      // Touch listeners retain vertical scrolling and nested horizontal scrollers;
-      // a blanket touch-action on .main would disable their native gestures.
-      function attachDocument(doc,canStart=()=>true){
-        const removers=[];const listen=(type,fn,options)=>{doc.addEventListener(type,fn,options);removers.push(()=>doc.removeEventListener(type,fn,options));};
-      listen('touchstart',event=>{
-        if(event.touches.length!==1){reset();return}
-        start(event,event.touches[0],'touch',doc,canStart);
-      },{passive:true});
-      listen('touchmove',event=>{
-        if(event.touches.length!==1){reset();return}
-        if(gesture?.kind==='touch' && event.touches[0].identifier===gesture.id)move(event,event.touches[0]);
-      },{passive:false});
-      listen('touchend',event=>{
-        if(event.touches.length){reset();return}
-        const point=[...event.changedTouches].find(point=>point.identifier===gesture?.id);
-        if(point && gesture?.kind==='touch')finish(point);
-      },{passive:true});
-      listen('touchcancel',reset,{passive:true});
-      listen('pointerdown',event=>{
-        if(event.pointerType==='touch')return;
-        if(event.isPrimary===false){reset();return}
-        if(event.button===0)start(event,event,'pointer',doc,canStart);
-      });
-      listen('pointermove',event=>{
-        if(gesture?.kind==='pointer' && event.pointerId===gesture.id)move(event,event);
-      },{passive:false});
-      listen('pointerup',event=>{
-        if(gesture?.kind==='pointer' && event.pointerId===gesture.id)finish(event);
-      });
-      listen('pointercancel',event=>{
-        if(gesture?.kind==='pointer' && event.pointerId===gesture.id)reset();
-      });
-      listen('dragstart', event => {
-        if (swipeZone(event.target,doc,canStart)) event.preventDefault();
-      });
-      listen('click', event => {
-        if (event.detail && performance.now() < suppressClickUntil) {
-          suppressClickUntil = 0;
-          event.preventDefault(); event.stopImmediatePropagation();
-        }
-      }, true);
-
-        doc.defaultView?.addEventListener('blur',reset);
-        return ()=>{reset();for(const remove of removers)remove();doc.defaultView?.removeEventListener('blur',reset);};
-      }
-      attachDocument(document);
+      const {step, attachDocument} = installTabSwipes(options, () => returning || departing);
       // Handle the embedded game's own arcade-exit controls before they discard the round.
       const childExitControls = {
         '/games/mines/index.html': '#face2',
         '/games/sacheonseong/index.html': '#game-home',
         '/games/spot-difference/index.html': '#game-home',
         '/games/ojjuda-tour/index.html': '#exitBtn',
-        '/games/poker/index.html': '[data-action="exit"]',
         '/games/matgo.html': '#exit',
         '/games/matgo-online.html': '#exit'
       };
@@ -430,7 +460,7 @@
         }
       }, true);
       document.addEventListener('click', event => {
-        const button = event.target.closest?.('.ghead [data-g="close"],[data-bl="close"],[data-bd="close"],.tour-game-header button,.roulette-game-dialog>header button,.spot-game-header button,#matgo-overlay [aria-label="맞고 닫기"],#ttang-overlay [aria-label="월드땅따먹기 닫기"],#photo-ttang-overlay .arcade-return');
+        const button = event.target.closest?.('.ghead [data-g="close"],[data-bl="close"],[data-bd="close"],.tour-game-header button,.spot-game-header button,#matgo-overlay [aria-label="막고 닫기"],#ttang-overlay [aria-label="월드땅따먹기 닫기"],#photo-ttang-overlay .arcade-return');
         if (button && options.playingGame?.()?.contains(button) && requestGameExit()) {
           event.preventDefault(); event.stopImmediatePropagation();
         }

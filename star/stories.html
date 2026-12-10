@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a111b">
+  <title>별 이야기 · 오쭈다 별보기</title>
+  <link rel="icon" href="./assets/mark.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" data-skin="map" href="./style.css" media="not all">
+<link rel="stylesheet" data-skin="stories" href="./reading.css">
+  <link rel="stylesheet" href="./orbit.css">
+<link rel="stylesheet" data-skin="depth" href="./depth.css" media="not all">
+<link rel="stylesheet" href="./location-access.css?v=20261210-star-tap1">
+</head>
+<body>
+<div id="stories-screen" class="story-hub">
+  <header class="bar">
+    <div>
+      <a class="brand" href="./stories.html"><span class="brand-emblem"><img alt="" src="./assets/mark.svg"></span>별 이야기</a>
+      <button type="button" class="music-toggle" id="storyMusic" aria-label="기타 배경음악" title="기타 배경음악 켜기" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.6V6.4l11-2.5v11.3M9 9.4l11-2.5"/><ellipse cx="6.5" cy="18" rx="2.5" ry="2"/><ellipse cx="17.5" cy="15.7" rx="2.5" ry="2"/><path class="music-slash" d="m3 3 18 18"/></svg></button>
+      <a class="map-return" href="./"><span aria-hidden="true">‹</span> 별지도</a>
+    </div>
+  </header>
+  <nav class="story-sections" aria-label="별 이야기 메뉴">
+    <a href="./stories.html" data-section="stories">별·별자리</a>
+    <a href="./stories.html?section=depth" data-section="depth">먼 우주</a>
+    <a href="./stories.html?section=gallery" data-section="gallery">NASA 사진</a>
+  </nav>
+  <main class="page" id="page"><h1 class="sr">별·별자리</h1></main>
+  <template id="depth-content">
+  <header class="voyage-tools">
+    <h1>먼 우주</h1>
+    <button type="button" id="flight" aria-haspopup="dialog"><span class="play" aria-hidden="true"></span>은하 사이 비행</button>
+  </header>
+  <section class="observatory" aria-labelledby="target">
+    <div class="view" id="depthView">
+      <img id="skyImage" src="./assets/nasa/rho-ophiuchi.webp" alt="금빛 가스 구름 사이로 붉은 물질이 뻗어 있는 뱀주인자리 로.">
+      <p id="imageError" role="status" hidden>사진을 열 수 없어요. <button type="button" id="retry">다시 보기</button></p>
+    </div>
+    <div class="instrument">
+      <div class="reading" aria-live="polite" aria-atomic="true">
+        <div><p id="region">우리 은하</p><h2 id="target">뱀주인자리 로 구름</h2></div>
+        <div class="time"><span>빛이 출발한 때</span><strong id="epoch">약 390년 전</strong></div>
+      </div>
+      <p id="note">우리 은하에서 별이 태어나는 구름</p>
+      <div class="controls">
+        <button type="button" class="step" id="near" aria-label="더 가까운 우주" disabled>‹</button>
+        <div class="scale">
+          <input type="range" id="distance" min="0" max="5" step="1" value="0" aria-label="우주 탐색 거리">
+          <div class="ends" aria-hidden="true"><span>우리 은하</span><span>초기 우주</span></div>
+        </div>
+        <button type="button" class="step" id="far" aria-label="더 먼 우주">›</button>
+      </div>
+      <div class="sources"><a id="source" href="https://science.nasa.gov/asset/webb/rho-ophiuchi-nircam-image/" target="_blank" rel="noopener noreferrer">NASA 관측 사진 ↗</a></div>
+    </div>
+  </section>
+<dialog id="cinema" aria-labelledby="filmTitle">
+  <div class="cinema-head"><h2 id="filmTitle">은하 사이 비행</h2><form method="dialog"><button autofocus aria-label="비행 닫기">×</button></form></div>
+  <video id="film" controls playsinline preload="none" poster="./assets/nasa/jades-flight-poster.webp" aria-label="웹 우주망원경이 관측한 은하 9,500개를 지나는 3차원 비행"></video>
+  <div class="film-foot"><span>웹이 관측한 은하 9,500개의 3차원 재구성</span><a href="https://science.nasa.gov/asset/webb/jades-goods-south-fly-through-visualization/" target="_blank" rel="noopener noreferrer">NASA 원본 ↗</a></div>
+</dialog>
+  </template>
+
+
+</div>
+<script type="module" src="./navigation.js?v=20261210-star-tap1"></script>
+</body>
+</html>

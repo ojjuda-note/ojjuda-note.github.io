@@ -2,12 +2,27 @@
 // permitted root moves and handles its own bikjang, shuttle and points rules.
 import { openingCounts, pickOpeningMove } from './opening-book.mjs?v=20261115-janggi-book1';
 
+import { JG_PLY_LIMIT, jgBothHaveAttackers } from './worker-rules.mjs?v=20261128-janggi-one-side1';
+
 const ENGINE='/games/janggi/fairy-4d4b393-9991472750de/';
 const NETWORK='janggi-9991472750de.nnue';
 const limits={pro:12000,master:40000,grandmaster:120000};
 const square=i=>'abcdefghi'[i%9]+(10-Math.floor(i/9));
 const notation=move=>square(move.f)+square(move.t);
 const fenPiece={H:'N',h:'n',E:'B',e:'b'};
+
+// Publish all ranks from one completed MultiPV iteration together.
+function rankedHints(job){
+ const count=Math.min(3,job.legal.size), first=job.lines.get(1);
+ if(!first || job.lines.size<count)return null;
+ const picks=[];
+ for(let rank=1;rank<=count;rank++){
+  const line=job.lines.get(rank),move=job.legal.get(line?.move);
+  if(!move || line.depth!==first.depth || picks.some(item=>item.f===move.f&&item.t===move.t))return null;
+  picks.push(line.score<=-99000 || first.score-line.score>=200 ? {...move,hintRisk:true} : move);
+ }
+ return picks;
+}
 
 function facingKings(board){
  const cho=board.indexOf('K'),han=board.indexOf('k');
@@ -61,11 +76,20 @@ export function createNeuralPlayer(makeWorker=url=>new Worker(url)){
       const pv=data.match(/^info depth (\d+).*? multipv (\d+) score (cp|mate) (-?\d+) .*?\bpv (\S+)/);
       if(pv){
        const rank=Number(pv[2]);
-       if(pv[3]==='mate'||/\b(?:upperbound|lowerbound)\b/.test(data))pending.lines.delete(rank);
-       else pending.lines.set(rank,{depth:Number(pv[1]),score:Number(pv[4]),move:pv[5]});
+       if(/\b(?:upperbound|lowerbound)\b/.test(data) || (!pending.rankHints && pv[3]==='mate'))pending.lines.delete(rank);
+       else {
+        const value=Number(pv[4]);
+        const score=pv[3]==='mate'?(value>0?100000-value:-100000-value):value;
+        pending.lines.set(rank,{depth:Number(pv[1]),score,move:pv[5]});
+        if(pending.rankHints && rank===Math.min(3,pending.legal.size)){
+         const ranked=rankedHints(pending);
+         if(ranked)pending.ranked=ranked;
+        }
+       }
       }
       if(data.startsWith('bestmove ')){
        const job=pending;pending=null;clearTimeout(job.timer);
+       if(job.rankHints){job.resolve(job.usedNetwork?job.ranked:null);return}
        const best=data.split(/\s+/)[1],first=job.lines.get(1);
        let choice=job.legal.get(best);
        if(job.opening&&first?.move===best){
@@ -80,10 +104,13 @@ export function createNeuralPlayer(makeWorker=url=>new Worker(url)){
    }catch{close()}
   });
  }
- async function choose(state,level,rules,budgetMs){
-  if(!limits[level]||state.passes||state.n>=390||facingKings(state.b)||
+ async function choose(state,level,rules,budgetMs,rankHints=false){
+  if(!limits[level]||state.passes||state.n>=JG_PLY_LIMIT-10||facingKings(state.b)||
     Object.values(state.bikjangKeys||{}).some(count=>count>=2)||
     Object.values(state.shuttle||{}).some(last=>last?.run>=3))return null;
+  // Either side can lose its last attacking piece on the next move. Let the local
+  // search settle that capture under Ojjuda's point rules.
+  if(!jgBothHaveAttackers(state.b,2))return null;
   if(!ready){
    let timer;
    try{await Promise.race([start(),new Promise(resolve=>{timer=setTimeout(resolve,350)})])}
@@ -95,13 +122,14 @@ export function createNeuralPlayer(makeWorker=url=>new Worker(url)){
   const counts=openingCounts(state);
   const opening=state.n<10||!!counts;
   const recommended=await new Promise(resolve=>{
-   pending={legal,state,counts,lines:new Map(),opening,usedNetwork:false,resolve,timer:setTimeout(close,budgetMs+350)};
+   pending={legal,state,counts,lines:new Map(),opening,rankHints,ranked:null,usedNetwork:false,resolve,timer:setTimeout(close,budgetMs+350)};
    try{
-    worker.postMessage('setoption name MultiPV value '+(opening?3:1));
+    worker.postMessage('setoption name MultiPV value '+(rankHints||opening?3:1));
     worker.postMessage('position fen '+positionFen(state));
     worker.postMessage('go nodes '+limits[level]+' movetime '+budgetMs+' searchmoves '+[...legal.keys()].join(' '));
    }catch{close()}
   });
+  if(rankHints)return recommended?.length && recommended.every(move=>!facingKings(rules.apply(state,move).b))?recommended:null;
   return recommended&&!facingKings(rules.apply(state,recommended).b)?recommended:null;
  }
  return {choose,start};

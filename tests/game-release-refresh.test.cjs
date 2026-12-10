@@ -19,15 +19,15 @@ function fixture(){
  const appVersion=JSON.parse(read('version.json')).version;
  assert.equal(world.match(/Go="([^"]+)"/)[1],appVersion,'shell and application release manifest agree');
  assert.doesNotMatch(read('shared/games/world-game-assets.js'),/\/version\.json/,'game refresh uses its own release manifest');
- await f.c.refreshWorldView();assert.equal(f.rankReads(),1);assert.equal(f.navigations.length,0);
+ assert.equal(await f.c.refreshWorldView(),true);assert.equal(f.rankReads(),0,'the arcade no longer fetches a duplicate ranking widget');assert.equal(f.navigations.length,0);
  assert.equal(f.calls[0].options.cache,'no-store');assert.match(f.calls[0].url,/^\/game-release\.json\?t=\d+$/);
  f.setReply({revision:'20261026-screw-fix1'});await f.c.refreshWorldView();
- assert.equal(f.rankReads(),1,'an old shell reloads the game code rather than refreshing rankings only');
+ assert.equal(f.rankReads(),0,'a new game release reloads the shell without fetching embedded rankings');
  assert.equal(f.navigations[0],'https://ojjuda.kr/world.html?tab=arcade&game=screw&game_update=20261026-screw-fix1#main','navigation preserves the existing route and hash');
  for(const invalid of [{revision:'https://example.test'}, {},{revision:4}]){
-  const x=fixture();x.setReply(invalid);await x.c.refreshWorldView();assert.equal(x.navigations.length,0);assert.equal(x.rankReads(),1);
+  const x=fixture();x.setReply(invalid);await x.c.refreshWorldView();assert.equal(x.navigations.length,0);assert.equal(x.rankReads(),0);
  }
- const offline=fixture();offline.setOffline(true);await offline.c.refreshWorldView();assert.equal(offline.rankReads(),1,'offline release checks do not block ordinary rank refresh');
+ const offline=fixture();offline.setOffline(true);await offline.c.refreshWorldView();assert.equal(offline.rankReads(),0,'offline release checks do not load the retired ranking widget');
  const playing=fixture();playing.setReply({revision:'20261026-screw-fix1'});playing.setGaming(true);assert.equal(await playing.c.refreshWorldView(),false);assert.equal(playing.navigations.length,0,'an active game is never discarded for an update');
  const race=fixture();let finish;race.api.updateRevision=()=>new Promise(resolve=>{finish=resolve;});const waiting=race.c.refreshWorldView();race.c.D.user.id='member-b';finish('20261026-screw-fix1');assert.equal(await waiting,false);assert.equal(race.navigations.length,0,'an old account refresh cannot navigate a new account');
  const shared=fixture();let unblock;shared.c.fetch=()=>{shared.calls.push('pending');return new Promise(resolve=>{unblock=resolve;});};

@@ -1,9 +1,9 @@
-import {createGame,applyAction,projectState,chooseBotAction,cardInfo} from './engine.mjs?v=20261120-onecard9';
-import {createCard,cardLabel} from './cards.mjs?v=20261120-onecard9';
+import {createGame,applyAction,projectState,chooseBotAction,cardInfo} from './engine.mjs?v=20261202-onecard-casual1';
+import {createCard,cardLabel} from './cards.mjs?v=20261202-onecard-casual1';
 import {createOnecardSound} from './sound.mjs?v=20261120-onecard9';
 import {createCardMotion} from './motion.mjs?v=20261120-onecard9';
 import {createOnlineClient} from './online.mjs?v=20261120-onecard9';
-import {sortHand,handLayout,visibleHandRect} from './hand.mjs?v=20261120-onecard9';
+import {sortHand,handLayout,visibleHandRect} from './hand.mjs?v=20261202-onecard-casual1';
 import {createDirectionOrbit} from './orbit.mjs?v=20261120-onecard11';
 
 const $=id=>document.getElementById(id);
@@ -22,6 +22,7 @@ let animating=false,working=false,armed=false,botTimer=null,toastTimer=null,epoc
 let presentation=Promise.resolve(),lastRoomVersion=-1,lastRoomId='',resultKey='',pendingSuit=null;
 let saved=null,sheetKind='',returnFocus=null,autoJoinCode='';
 let entryMode='computer',roomUI=null,lastNetworkIssue=null;
+let soloEntryNote=$('solo-ranking-note').textContent;
 let handSort='number',handGesture=null,suppressHandClick=false,handClickTimer=null,presentationId=0;
 try{if(localStorage.getItem(SORT_STORAGE)==='color')handSort='color';}catch{}
 const cardNodes=new Map(),seatNodes=new Map();
@@ -36,8 +37,8 @@ function locked(){return animating||working||!!net?.busy||sheet.open;}
 function setText(id,text){if($(id).textContent!==text)$(id).textContent=text;}
 function showToast(text){clearTimeout(toastTimer);$('toast').textContent=text;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,2700);}
 function announce(text){setText('status',text);}
-function saveLocal(){if(!local)return;try{localStorage.setItem(STORAGE,JSON.stringify({state:local,opponents:opponentCount}));saved={state:local,opponents:opponentCount};}catch{/* A full storage quota does not interrupt a game. */}}
-function loadLocal(){try{const data=JSON.parse(localStorage.getItem(STORAGE)||'null');if(data?.state?.status==='playing'&&data.state.players?.some(p=>p.id==='me')&&data.state.players.length===tableSize&&data.state.players.filter(p=>p.bot).length===opponentCount){data.state.direction=data.state.direction===-1?-1:1;projectState(data.state,'me');return data;}}catch{}return null;}
+function saveLocal(){if(!local||window.OjjudaGuestAccess?.isGuest())return;try{localStorage.setItem(STORAGE,JSON.stringify({state:local,opponents:opponentCount}));saved={state:local,opponents:opponentCount};}catch{/* A full storage quota does not interrupt a game. */}}
+function loadLocal(){if(window.OjjudaGuestAccess?.isGuest())return null;try{const data=JSON.parse(localStorage.getItem(STORAGE)||'null');if(data?.state?.status==='playing'&&data.state.players?.some(p=>p.id==='me')&&data.state.players.length===tableSize&&data.state.players.filter(p=>p.bot).length===opponentCount){data.state.direction=data.state.direction===-1?-1:1;projectState(data.state,'me');return data;}}catch{}return null;}
 
 function renderSound(){const enabled=sound.enabled;$('sound-toggle').setAttribute('aria-pressed',String(enabled));$('sound-toggle').setAttribute('aria-label',enabled?'효과음 끄기':'효과음 켜기');$('sound-toggle').classList.toggle('is-muted',!enabled);}
 renderSound();
@@ -223,7 +224,7 @@ function scheduleBot(){
   clearTimeout(botTimer);
   if(mode!=='solo'||!local||local.status!=='playing'||animating||working||sheet.open||document.hidden||app.dataset.view!=='playing')return;
   const actor=local.players[local.turn];if(!actor?.bot)return;
-  botTimer=setTimeout(()=>{if(mode!=='solo'||sheet.open||document.hidden)return;void dispatch(chooseBotAction(local,actor.id),actor.id);},720);
+  botTimer=setTimeout(()=>{if(mode!=='solo'||sheet.open||document.hidden)return;void dispatch(chooseBotAction(projectState(local,actor.id),actor.id),actor.id);},720);
 }
 async function dispatch(command,actor=myId()){
   if(working||animating||!view||view.status!=='playing')return false;
@@ -292,6 +293,7 @@ handScroll.addEventListener('keydown',event=>{
 });
 
 async function startPractice(resume=false){
+  if(!await trialReady || window.OjjudaGuestAccess?.canPlay()===false)return;
   epoch++;motion.cancel();closeSheet();clearTimeout(botTimer);net?.close();net=null;room=null;lastRoomVersion=-1;lastRoomId='';
   mode='solo';view=null;resultKey='';armed=false;working=false;animating=false;resetHand();renderDiscard(null);
   if(resume&&saved){local={...saved.state,direction:saved.state.direction===-1?-1:1};}
@@ -360,6 +362,7 @@ $('menu-button').onclick=()=>{
   openSheet(mode==='online'?'게임 메뉴':'잠깐 쉬어가기');const body=$('sheet-body');
   if(mode==='online'&&room?.status==='active')body.append(element('p','연승 기록 경기는 메뉴를 열어도 계속돼요.','small-note'));
   body.append(button('게임 방법','btn btn-secondary',showRules));
+  const rank=rankingLink();rank.className='btn btn-secondary';body.append(rank);
   if(app.dataset.view==='playing'){
     body.append(button(computerGame()?'새 게임':'방 나가기','btn btn-secondary',()=>confirmExit(false)));
     body.append(button('계속하기','btn btn-primary',closeSheet));
@@ -391,6 +394,7 @@ function resultIcon(outcome){
 }
 function showResult(){
   const key=`${mode}:${room?.id||'local'}:${room?.round||0}:${view.revision}`;if(resultKey===key)return;resultKey=key;
+  if(mode==='solo')window.OjjudaGuestAccess?.finished();
   const win=view.winnerId===myId(),winner=view.players.find(p=>p.id===view.winnerId);
   const title=win?'승리!':winner?'게임 종료':'무승부',outcome=win?'success':winner?'failure':'draw';
   if(win)sound.play('win');openSheet(title,'result');
@@ -480,6 +484,7 @@ $('start-room').onclick=()=>void onlineAction(()=>net.start());
 $('lobby-back').onclick=()=>confirmExit(false);
 function selectEntryMode(kind){
   entryMode=kind;
+  if(kind==='computer')setText('solo-ranking-note',soloEntryNote);
   for(const node of $('entry').querySelectorAll('[data-entry-mode]')){const selected=node.dataset.entryMode===kind;node.classList.toggle('on',selected);node.setAttribute('aria-pressed',String(selected));}
   for(const node of $('entry').querySelectorAll('[data-entry-panel]'))node.hidden=node.dataset.entryPanel!==kind;
 }
@@ -537,6 +542,11 @@ new ResizeObserver(()=>{if(view&&!animating)renderHand();}).observe(app);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(botTimer);motion.cancel();if(view)renderDiscard(view.topCard);sound.stop();}else{scheduleBot();if(mode==='online')void net?.read();}});
 window.addEventListener('pagehide',event=>{motion.cancel();if(view)renderDiscard(view.topCard);sound.stop();clearTimeout(botTimer);if(!event.persisted)net?.close();});
 window.addEventListener('pageshow',event=>{if(event.persisted){animating=false;if(view)renderBoard();scheduleBot();if(mode==='online')void net?.read();}});
+const trialReady=window.OjjudaGuestAccess?.standalone(guest=>{
+  soloEntryNote=guest?'컴퓨터 4명과 연습해요. 비회원 경기는 순위에서 제외돼요.':'컴퓨터 4명과 대전해요. 승리하면 연승을 기록해요.';
+  if(entryMode==='computer'&&app.dataset.view==='welcome'&&!working&&!room)setText('solo-ranking-note',soloEntryNote);
+})??Promise.resolve(true);
+await trialReady;
 saved=loadLocal();$('resume-solo').hidden=!saved;
 setScreen('welcome');
 const params=new URLSearchParams(location.search),requested=params.get('room')||'';

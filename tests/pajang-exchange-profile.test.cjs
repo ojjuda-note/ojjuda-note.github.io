@@ -4,6 +4,8 @@ const path = require('node:path');
 const test = require('node:test');
 const {JSDOM} = require('jsdom');
 
+const winterOutfits = require('./fixtures/pajang-winter-collection.cjs');
+
 const pajang = path.resolve(__dirname, '../features/pajang');
 const {build} = createRequire(path.join(pajang, 'package.json'))('esbuild');
 const copy = value => JSON.parse(JSON.stringify(value));
@@ -56,7 +58,7 @@ async function editorBundle() {
 
 // The actual editor runs against an in-memory RPC boundary. These tests never
 // access a member account, live Supabase data, or browser authentication state.
-async function fixture(t, {fields = {}, save, read, ready = true} = {}) {
+async function fixture(t, {fields = {}, profile = {}, save, read, ready = true} = {}) {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', {
     url: 'https://ojjuda.kr/features/pajang/station.html?tab=profile',
     runScripts: 'outside-only',
@@ -66,8 +68,8 @@ async function fixture(t, {fields = {}, save, read, ready = true} = {}) {
   const state = {
     calls: [],
     successes: 0,
-    profile: {fields: copy(fields), age: 35, gender: '남성', showAge: false, showGender: false,
-      person: profileId, name:'보리', region:'서울특별시', interest: 'book', preferences: emptyPreferences(), preferencesVersion: 3},
+    profile: {ownedCharacters:[2,3,102,103,205,207,209,211,223],characterCoins:20,fields: copy(fields), age: 35, gender: '남성', showAge: false, showGender: false,
+      person: profileId, name:'보리', region:'서울특별시', interest: 'book', preferences: emptyPreferences(), preferencesVersion: 3, ...profile},
   };
   window.profileId = profileId;
   window.pajangArt = {};
@@ -87,8 +89,8 @@ async function fixture(t, {fields = {}, save, read, ready = true} = {}) {
       assert.ok(Object.hasOwn(args.p_data.preferences, 'relationship_intents'));
       const nextFields = copy(args.p_data.fields);
       if (Object.hasOwn(nextFields, 'height')) nextFields.height = Number(nextFields.height);
-      const next = {...state.profile, fields:nextFields, name:args.p_data.name.trim(), region:args.p_data.region,
-        showAge:args.p_data.showAge, showGender:args.p_data.showGender,
+      const next = {...state.profile, ...(args.p_data.avatar ? {avatar:copy(args.p_data.avatar)} : {}), fields:nextFields, name:args.p_data.name.trim(), region:args.p_data.region,
+        showAge:args.p_data.showAge??state.profile.showAge, showGender:args.p_data.showGender??state.profile.showGender,
         interest:args.p_data.interest, preferencesVersion:state.profile.preferencesVersion + 1,
         preferences:{...state.profile.preferences,...copy(args.p_data.preferences)}};
       const override = await save?.(copy(args.p_data), attempt, copy(next));
@@ -98,6 +100,8 @@ async function fixture(t, {fields = {}, save, read, ready = true} = {}) {
     },
   });
   window.HTMLElement.prototype.scrollIntoView = function () {};
+  window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  window.HTMLDialogElement.prototype.close = function () { this.open = false; };
   window.eval(await editorBundle());
   t.after(() => {
     window.unmountEditor?.();
@@ -150,6 +154,7 @@ async function fixture(t, {fields = {}, save, read, ready = true} = {}) {
 
 test('one profile editor saves public name, region, intentions, tastes and private details together', async t => {
   const f = await fixture(t, {fields:{drinking:'가끔 마셔요', smoking:'피우지 않아요', bio:'기존 소개'}});
+  assert.equal([...f.form().querySelectorAll('summary')].some(el=>el.textContent.trim()==='공개 설정'),false);
   const headings = [...f.form().querySelectorAll('h3')];
   const tastes = headings.find(node => node.textContent === '나를 표현하는 취향');
   const artwork = f.form().querySelector('.profile-art-choice');
@@ -166,8 +171,8 @@ test('one profile editor saves public name, region, intentions, tastes and priva
   assert.ok(follows(f.control('음주 여부'), f.control('자기소개')));
   assert.ok([...f.form().querySelectorAll('legend')].some(node => node.textContent === '원하는 인연'),
     'relationship intentions are in the same editor');
-  assert.match(tastes.parentElement.parentElement.textContent, /파장 회원|공개 프로필/,
-    'the relocated choices still explain that they are public');
+  assert.equal(tastes.closest('.unified-public-profile').querySelector('legend').textContent, '공개 프로필',
+    'public choices remain grouped under the public profile heading');
   assert.equal(f.button('독서').getAttribute('aria-pressed'), 'true', 'saved artwork is hydrated before saving is enabled');
   await f.set('닉네임','새 보리');
   await f.set('공개할 활동 지역 시·도','경기도');
@@ -233,13 +238,13 @@ test('fractional height saves, accepts the numeric server response, and survives
 });
 
 test('editing profile fields trims text, deletes cleared values, and preserves visibility choices', async t => {
-  const f = await fixture(t, {fields: {job: '이전 직업', hobbies: '지울 취미', bio: '이전 소개'}});
+  const f = await fixture(t, {fields: {job: '이전 직업', hobbies: '지울 취미', bio: '이전 소개', mbti: 'INTJ'}});
+  assert.equal([...f.form().querySelectorAll('label')].some(label=>label.textContent.trim().startsWith('MBTI')), false);
   await f.set('결혼 이력', '돌싱');
   await f.set('직업', '  책방지기 ! ? , ~ - * @ .  ');
   await f.set('사는 지역 시·도', '경기도');
   await f.set('시·군', '수원시');
   await f.set('키 (cm)', '180');
-  await f.set('MBTI', 'INTJ');
   await f.set('혈액형', 'AB');
   await f.set('특기', '  글쓰기와 사진  ');
   await f.set('취미', '   ');
@@ -253,7 +258,7 @@ test('editing profile fields trims text, deletes cleared values, and preserves v
   const payload = f.saves()[0].p_data;
   assert.deepEqual({...payload.fields, height: Number(payload.fields.height)}, {
     relationship: '돌싱', job: '책방지기 ! ? , ~ - * @ .', region: '경기도 수원시', height: 180,
-    mbti: 'INTJ', bloodType: 'AB', skills: '글쓰기와 사진', drinking: '가끔 마셔요',
+    bloodType: 'AB', skills: '글쓰기와 사진', drinking: '가끔 마셔요',
     smoking: '피우지 않아요', bio: '반가워요!\n함께 산책해요.',
   });
   assert.equal(payload.showAge, true);
@@ -267,7 +272,9 @@ test('editing profile fields trims text, deletes cleared values, and preserves v
 });
 
 test('religion can be entered, edited, cleared, reopened, and displayed in the shared profile', async t => {
-  const f = await fixture(t, {fields: {job: '책방지기', bio: '그대로 남길 소개'}});
+  const f = await fixture(t, {fields: {job: '책방지기', bio: '그대로 남길 소개', mbti: 'INFP'}});
+  assert.deepEqual(await f.showPeer(), {직업: '책방지기', 자기소개: '그대로 남길 소개'});
+  await f.reopen();
   assert.equal(f.control('나의 신앙 (선택)').type, 'text');
   assert.equal(f.control('나의 신앙 (선택)').required, false);
   assert.equal(f.control('나의 신앙 (선택)').value, '');
@@ -386,4 +393,212 @@ test('two submits while saving send one RPC and report success once', async t =>
   release();
   await waitFor(() => f.state.successes === 1, 'the pending save should finish once');
   assert.equal(f.saves().length, 1);
+});
+
+test('the female catalog keeps its portraits and miniature without the retired backdrop picker', async t => {
+  const f = await fixture(t,{profile:{gender:'여성',showGender:true,avatarCollection:'female'}});
+  const avatar = () => f.form().querySelector('[aria-label="내 캐릭터"]');
+  const stage = () => avatar().querySelector('[role="img"]');
+  assert.match(stage().getAttribute('aria-label'), /^흰 티와 청바지 전신형(?: · AI 사진)?$/);
+  assert.equal(avatar().querySelectorAll('.pj-character-figure').length, 1);
+  assert.equal(f.button('배경 선택'), undefined);
+  assert.equal(avatar().querySelector('.pj-avatar-scenes'), null);
+  f.button('캐릭터 선택').click();
+  await turn();
+  assert.ok(!f.button('남자'));
+  const picker = avatar().querySelector(".pj-avatar-picker");
+  assert.equal(picker.querySelector("option:checked").textContent, "전체 (111종)");
+  assert.equal(picker.querySelector(".pj-avatar-pages + .pj-avatar-grid"), picker.querySelector(".pj-avatar-grid"));
+  const names = new Set();
+  for (let page = 1; page <= 14; page++) {
+    assert.equal(picker.querySelector(".pj-avatar-pages span").textContent, page+" / 14");
+    for (const pair of avatar().querySelectorAll('.pj-avatar-pair')) {
+      const buttons = [...pair.querySelectorAll('button')];
+      assert.equal(buttons.length,2);
+      assert.equal(buttons[0].className,'pj-avatar-photo-open');
+      assert.equal(buttons[1].className,'pj-avatar-mini-inset');
+      assert.ok(buttons.every(button=>button.parentElement===pair),'the two actions are siblings, never nested');
+      assert.ok(buttons[1].querySelector('.pj-character-portrait'),'the inset uses the upper-body crop');
+      assert.equal(buttons[1].querySelector('.pj-character-figure'),null);
+      const name = pair.parentElement.querySelector('strong').textContent;
+      for (const button of buttons) {
+        const figure=button.querySelector('.pj-character-figure,.pj-character-portrait');
+        const photo=figure.querySelector('.pj-character-photo-image');
+        if(photo){
+          assert.ok(button.classList.contains('pj-avatar-photo-open'));
+          assert.match(photo.getAttribute('src'),new RegExp('/'+pair.parentElement.dataset.characterId+'(?:-thumb)?\\.webp$'));
+          continue;
+        }
+        const image = figure.style.backgroundImage;
+        const winter = winterOutfits.find(look => look.name === name);
+        if (winter) {
+          assert.ok(image.includes('/' + winter.sheet));
+          continue;
+        }
+        const expected = name === '갤러리 산책' && button.classList.contains('pj-avatar-photo-open')
+          ? /\/avatar-204-full-20261129\.webp/ : /\/avatars-(?:20261125-\d{2}|20261126-26|city-walk-20261127|pinstripe-20261128|mocha-20261128)\.webp/;
+        assert.match(image, expected);
+      }
+      names.add(name);
+    }
+    if (page < 14) { f.button('다음').click(); await turn(); }
+  }
+  f.button('다음').click(); await turn();
+  assert.equal(picker.querySelector(".pj-avatar-pages span").textContent, "1 / 14");
+  f.button('이전').click(); await turn();
+  assert.equal(picker.querySelector(".pj-avatar-pages span").textContent, "14 / 14");
+  assert.equal(names.size, 111);
+  for(const name of ['정류장의 오후','갤러리 산책','도시의 산책','그레이 핀스트라이프','모카 데이트',...winterOutfits.map(look => look.name)])assert.ok(names.has(name));
+  await f.set('캐릭터 검색', '겨울 커플룩');
+  assert.deepEqual([...avatar().querySelectorAll('.pj-avatar-card strong')].map(node => node.textContent),
+    winterOutfits.map(look => look.name));
+  await f.set('캐릭터 검색', '책방 가는 날');
+  assert.equal(avatar().querySelectorAll('.pj-avatar-pair').length,0,'search cannot reach the other catalog');
+  await f.set('캐릭터 검색', '회색 후디');
+  f.button('회색 후디 대두형').click();
+  await turn();
+  assert.ok(f.button('이전 캐릭터').disabled && f.button('다음 캐릭터').disabled,
+    'a single search result has no neighboring character');
+  assert.match(stage().getAttribute('aria-label'), /^흰 티와 청바지 전신형(?: · AI 사진)?$/);
+  f.button('이 모습 선택').click();
+  await turn();
+  assert.equal(avatar().querySelectorAll('.pj-character-figure').length, 1);
+  assert.equal(stage().getAttribute('aria-label'), '회색 후디 대두형');
+  assert.equal(f.saves().length, 0);
+  f.submit();
+  await waitFor(() => f.state.successes === 1, 'avatar should save with profile');
+  assert.deepEqual(f.saves()[0].p_data.previousAvatar, {id:1,form:'full',bg:0});
+  assert.deepEqual(f.state.profile.avatar, {id:2,form:'mini',bg:0});
+  await f.reopen();
+  assert.equal(stage().getAttribute('aria-label'), '회색 후디 대두형');
+  assert.equal(avatar().querySelectorAll('.pj-character-figure').length, 1);
+});
+
+test('male outfits reopen correctly and retain legacy stored values without showing a backdrop picker', async t => {
+  const f = await fixture(t,{profile:{gender:'남성',showGender:true,avatarCollection:'male',avatar:{id:101,form:'full',bg:8}}});
+  const region = () => f.form().querySelector('[aria-label="내 캐릭터"]');
+  const stage = () => region().querySelector('[role="img"]');
+  const click = async label => { f.button(label).click(); await turn(); };
+  const initialFigure=stage().querySelector('.pj-character-figure');
+  if(initialFigure.querySelector('img.pj-character-photo-image'))
+    assert.match(initialFigure.querySelector('img').getAttribute('src'),/\/101\.webp$/);
+  else assert.match(initialFigure.style.backgroundImage,/avatars-male-20261125-01\.webp/);
+
+  assert.equal(f.button('배경 선택'),undefined);
+  assert.equal(stage().querySelector('.pj-avatar-backdrop'),null);
+  await click('캐릭터 선택');
+  const sheet = f.window.document.createElement('style');
+  sheet.textContent = require('node:fs').readFileSync(path.join(pajang, 'letterroom.css'), 'utf8');
+  f.window.document.head.append(sheet);
+  assert.ok(region().querySelector('.pj-avatar-photo-open .pj-character-figure.full'));
+  assert.ok(!f.button('여자'));
+  await f.set('캐릭터 검색','회색 후디');
+  assert.equal(region().querySelectorAll('.pj-avatar-pair').length,0);
+  await f.set('캐릭터 검색','');
+  assert.ok(region().querySelector('.pj-avatar-mini-inset .pj-character-portrait'));
+  assert.equal(region().querySelector('.pj-avatar-mini-inset .pj-character-figure'),null,'the small variant is an upper-body portrait');
+
+  const pairedAssets={'도시의 산책':'avatars-city-walk-20261127.webp','그레이 핀스트라이프':'avatars-pinstripe-20261128.webp','모카 데이트':'avatars-mocha-20261128.webp',
+    ...Object.fromEntries(winterOutfits.map(look => [look.name, look.sheet]))};
+  const looks = [];
+  const sprites = new Set();
+  for (let page = 0; page < 14; page++) {
+    for (const card of region().querySelectorAll('.pj-avatar-card')) {
+      const pair = [...card.querySelectorAll('.pj-avatar-pair button')];
+      assert.deepEqual(pair.map(b=>b.getAttribute('aria-label')),[card.querySelector('strong').textContent+' 전신형',card.querySelector('strong').textContent+' 대두형']);
+      const atlas = String(Math.floor(looks.length / 4) + 1).padStart(2,'0');
+      for (const button of pair) {
+        const figure = button.querySelector('.pj-character-figure,.pj-character-portrait');
+        const photo=figure.querySelector('.pj-character-photo-image');
+        if(photo){
+          assert.match(photo.getAttribute('src'),new RegExp('/'+card.dataset.characterId+'(?:-thumb)?\\.webp$'));
+          sprites.add(photo.getAttribute('src'));
+          continue;
+        }
+        const therapist=button.getAttribute('aria-label')==='물리치료사 전신형';
+        const asset=pairedAssets[card.querySelector('strong').textContent] || (therapist?'avatar-153-full-20261126.webp':'avatars-male-' + (atlas==='26'?'20261126':'20261125') + '-' + atlas + '.webp');
+        assert.ok(figure.style.backgroundImage.includes(asset));
+        sprites.add(figure.style.backgroundImage + ' ' + figure.style.backgroundPosition);
+      }
+      looks.push(card.querySelector('strong').textContent);
+    }
+    if (page < 13) await click('다음');
+  }
+  assert.equal(looks.length, 111);
+  assert.equal(new Set(looks).size, 111);
+  assert.equal(sprites.size, 222);
+
+  const lastShort = looks.at(-1) + ' 대두형';
+  await click(lastShort);
+  await click('이 모습 선택');
+  assert.equal(region().querySelectorAll('.pj-character-figure').length, 1);
+  assert.ok(stage().querySelector('.pj-character-figure').style.backgroundImage.includes(winterOutfits.at(-1).sheet));
+  assert.equal(stage().getAttribute('data-background'),'0');
+  f.submit();
+  await waitFor(() => f.state.successes === 1, 'male outfit should save');
+
+  await f.reopen();
+  assert.ok(stage().getAttribute('aria-label').includes(looks.at(-1)));
+  assert.equal(stage().querySelector('.pj-avatar-backdrop'),null);
+  await click('캐릭터 선택');
+  assert.equal(f.button(lastShort).getAttribute('aria-pressed'), 'true');
+  await click('다음');
+  assert.equal(region().querySelector('.pj-avatar-pages span').textContent,'1 / 14');
+  assert.ok(!f.button('여자'));
+  assert.deepEqual(f.saves()[0].p_data.avatar, {id:223,form:'mini',bg:8});
+  assert.ok(f.state.calls.every(call => call.p_data.avatarCatalog === 6));
+});
+
+test('an older profile read uses the registered gender and preserves the original avatar for conflict detection',async t=>{
+  for(const [gender,oldId,newId] of [['남성',2,103],['여성',102,3]]){
+    await t.test(gender,async t=>{
+      const previous={id:oldId,form:'mini',bg:4};
+      const f=await fixture(t,{profile:{gender,showGender:true,avatar:previous},save:(_data,attempt)=>
+        attempt===1?{data:null,error:{code:'40001',message:'다른 화면에서 변경했어요.'}}:undefined});
+      const character=f.form().querySelector('[aria-label="내 캐릭터"]');
+      const stage=()=>character.querySelector('.pj-avatar-stage').getAttribute('aria-label');
+      assert.ok(stage().startsWith(gender==='남성'?'책방 가는 날':'회색 후디'));
+      f.button('캐릭터 선택').click();await turn();
+      character.querySelectorAll('.pj-avatar-pair')[2].querySelector('.pj-avatar-mini-inset').click();await turn();
+      f.button('이 모습 선택').click();await turn();
+      const selected=stage();
+      f.submit();await waitFor(()=>!!f.alert(),'a conflicting save leaves the editor open');
+      assert.equal(stage(),selected);
+      assert.deepEqual(f.saves()[0].p_data.previousAvatar,previous);
+      f.submit();await waitFor(()=>f.state.successes===1,'a valid retry can save the chosen outfit');
+      assert.deepEqual(f.saves()[1].p_data.previousAvatar,previous);
+      assert.deepEqual(f.state.profile.avatar,{id:newId,form:'mini',bg:4});
+    });
+  }
+});
+
+test('hiding gender keeps the private catalog restricted and previews the tree for either collection',async t=>{
+  for(const collection of ['female','male']){
+    await t.test(collection,async t=>{
+      const f=await fixture(t,{profile:{gender:null,showGender:false,avatarCollection:collection}});
+      const stage=()=>f.form().querySelector('.pj-avatar-stage');
+      assert.match(stage().getAttribute('aria-label'),/^나무 분장/);
+      f.button('캐릭터 선택').click();await turn();
+      assert.equal(f.button(collection==='male'?'여자':'남자'),undefined);
+      const name=collection==='male'?'책방 가는 날':'회색 후디';
+      f.button(name+' 대두형').click();await turn();
+      f.button('이 모습 선택').click();await turn();
+      assert.match(stage().getAttribute('aria-label'),/^나무 분장 대두형/);
+      f.submit();await waitFor(()=>f.state.successes===1,'private selection saves under the costume');
+      assert.deepEqual(f.state.profile.avatar,{id:collection==='male'?102:2,form:'mini',bg:0});
+    });
+  }
+});
+
+test('a missing registration gender permits profile edits without unlocking either catalog',async t=>{
+  const avatar={id:147,form:'mini',bg:0};
+  const f=await fixture(t,{profile:{gender:'여성',avatarCollection:null,avatar}});
+  assert.ok(f.button('캐릭터 선택').disabled,'explicitly unregistered takes precedence over public gender and outfit');
+  await f.set('닉네임','새 보리');
+  assert.equal(f.button('배경 선택'),undefined);
+  f.submit();await waitFor(()=>f.state.successes===1,'public fields can still save');
+  assert.equal(f.saves()[0].p_data.previousAvatar,undefined);
+  assert.equal(f.saves()[0].p_data.avatar,undefined);
+  assert.deepEqual(f.state.profile.avatar,avatar);
+  assert.equal(f.saves()[0].p_data.name,'새 보리');
 });

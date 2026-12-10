@@ -9,6 +9,9 @@
   const MEDIA = new Set(['social','blog','video','search','referral','organic','paid','other']);
   const SLUG = /^[a-z][a-z0-9_-]{0,63}$/;
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const entry = new URL(location.href).searchParams;
+  let waitingForAge = ['/', '/index.html'].includes(location.pathname) && entry.get('auth') === 'signup'
+    && ['world', 'home', 'board', 'my', 'groups'].includes(entry.get('next') || 'world');
   let client, active = null, flight = null, subscription, expiryTimer;
   const allowed = () => HOSTS.has(location.hostname) && window.top === window
     && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl
@@ -79,6 +82,7 @@
     } catch { return false; }
   }
   async function prepare(start = false) {
+    if (waitingForAge) return false;
     if (!allowed()) { clear(); return false; }
     if (!expire()) return false;
     if (flight) await flight;
@@ -109,8 +113,15 @@
         ? {campaign_visit_token:active.id} : {};
     } catch { return {}; } finally { clearTimeout(timer); }
   }
-  capture();
-  window.OjjudaGrowthAttribution = Object.freeze({configure,startSignup:() => { void prepare(true); },signupMetadata});
+  if (!waitingForAge) capture();
+  function startSignup() {
+    if (waitingForAge) {
+      waitingForAge = false;
+      capture();
+    }
+    void prepare(true);
+  }
+  window.OjjudaGrowthAttribution = Object.freeze({configure,startSignup,signupMetadata});
   async function autoStart() {
     if (!expire() || !allowed()) return;
     try { configure({client:await window.OjjudaGetClient?.()}); } catch {}

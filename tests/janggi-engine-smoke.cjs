@@ -41,7 +41,7 @@ const path = require('node:path');
  const player=createNeuralPlayer(()=>bridge);
  assert.equal(await player.start(),true);
  const board=Array(90).fill('');
- for(const [sq,piece] of [[0,'R'],[12,'a'],[13,'k'],[39,'P'],[41,'H'],[75,'K'],[86,'C'],[89,'p']])board[sq]=piece;
+ for(const [sq,piece] of [[0,'R'],[12,'a'],[13,'k'],[39,'P'],[41,'H'],[75,'K'],[86,'C'],[88,'p'],[89,'p']])board[sq]=piece;
  for(const level of ['pro','master','grandmaster']){
   const start=createJanggiStart();
   const opening=await player.choose(start,level,janggiRules,1200);
@@ -51,6 +51,15 @@ const path = require('node:path');
   assert.deepEqual(mate,{f:0,t:5});
   assert.equal(janggiRules.status(janggiRules.apply(position,mate)).reason,'checkmate');
  }
+ const start=createJanggiStart();
+ const picks=await player.choose(start,'grandmaster',janggiRules,2200,true);
+ assert.equal(picks?.length,3,'grandmaster ranks three NNUE lines');
+ const legal=janggiRules.moves(start);
+ assert.equal(new Set(picks.map(m=>m.f*90+m.t)).size,3);
+ assert.ok(picks.every(m=>legal.some(a=>a.f===m.f && a.t===m.t)));
+ const guarded=board.slice();guarded[49]='P';
+ const mateHints=await player.choose({b:guarded,t:'c',n:24,passes:0},'grandmaster',janggiRules,1600,true);
+ assert.deepEqual(mateHints?.[0],{f:0,t:5},'a mate score can be the top recommendation');
  console.log('PASS: shipped Fairy-Stockfish and NNUE, opening book for all layouts and one-move mate on all three tiers');
  process.exit(0);
 })().catch(error=>{console.error(error);process.exit(1)});

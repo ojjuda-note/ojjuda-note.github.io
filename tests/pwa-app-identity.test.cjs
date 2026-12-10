@@ -10,7 +10,7 @@ const revision = source.match(/const iconRevision = '([^']+)'/)[1];
 const manifestRevision = '20261119-illustrated-icons-1';
 const services = {
   agit: {name: '오쭈다 아지트', manifest: '/manifest.webmanifest', icon: '/icon-192.png', id: '/world.html', start: '/world.html'},
-  park: {name: '오쭈다 공원', manifest: '/park/manifest.webmanifest', icon: '/park/assets/icon-192.png', id: '/world.html?place=park', start: '/world.html?place=park'},
+  park: {name: '오쭈다 공원', manifest: '/park/manifest.webmanifest', icon: '/park/assets/icon-192.png', id: '/world.html?place=park', start: '/park/'},
   pajang: {name: '오쭈다 파장', manifest: '/features/pajang/manifest.webmanifest', icon: '/features/pajang/assets/icon-192.png', id: '/features/pajang/', start: '/features/pajang/'}
 };
 
@@ -21,6 +21,7 @@ test('entry routes select the right app without accepting arbitrary icon or inst
     ['/world.html?tab=park', 'park'], ['/world.html?tab=park&game=chess', 'agit'],
     ['/world.html?place=park&game=chess&game=mines', 'park'],
     ['/park/', 'park'], ['/park/index.html', 'park'],
+    ['/pajang/', 'pajang'], ['/pajang/index.html', 'pajang'],
     ['/features/pajang/', 'pajang'], ['/features/pajang/station.html', 'pajang'],
     ['/?auth=login&next=https://other.example/&icon=https://other.example/icon.png', 'agit']
   ]) {
@@ -135,22 +136,31 @@ test('installed Agit, Park and Pajang authenticate before displaying their entra
   const pajangMain = read('features/pajang/station.html');
   assert.ok(world.includes('if(event==="INITIAL_SESSION"&&!session?.user)return;'),
     'World waits for the stored session instead of painting the guest entrance');
-  if (park !== null) assert.ok(park.includes("if (event === 'INITIAL_SESSION' && !current?.user) return;"),
-    'Park waits for the stored session in its own iframe');
-  if (pajang !== null) assert.ok(pajang.includes("$('welcome').dataset.memberEntry = 'direct'"),
-    'Pajang only switches to a direct answer after member authorization');
+  if (park !== null) assert.match(park, /if\s*\(\s*event\s*===\s*'INITIAL_SESSION'\s*&&\s*!current\?\.user\s*\)\s*return;/,
+    'Park waits for the stored session before showing its guest entrance');
+  if (pajang !== null) assert.match(pajang, /\$\('welcome'\)\.dataset\.memberEntry\s*=\s*'direct'/,
+    'Pajang only shows the participation profile after member authorization');
   if (css !== null) {
     assert.match(css, /@media \(display-mode: standalone\), \(display-mode: minimal-ui\)/,
       'the quick entry applies to installed app display modes');
-    assert.ok(css.includes('#gate .flight-scene { display:none!important; }'),
-      'the logged-in app cannot flash a public airplane scene while loading');
-    assert.ok(css.includes('#welcome[data-member-entry="direct"] .sample-radar'),
-      'the installed member answer keeps public invitation examples out of the way');
+    assert.doesNotMatch(css, /#gate\s+\.flight-scene\s*\{[^}]*display\s*:\s*none/i,
+      'installed Pajang shows its loading illustration during member verification');
+    assert.match(pajangEntry, /<form id="participation-form"/,
+      'first participation uses the profile and consent form');
+    assert.doesNotMatch(pajangEntry, /sample-radar|id="answer-form"/,
+      'first participation leaves answering to the member screen');
+    assert.doesNotMatch(css, /#welcome\[data-member-entry="direct"\] \.entry-intro \.intro[^}]*display\s*:\s*none/,
+      'installed apps keep the participation explanation visible');
   }
-  for (const html of [pajangEntry, pajangMain]) {
-    assert.match(html, /entry-design\.css\?v=20261122-app-skip-entry1/);
+  for (const html of [pajangEntry,pajangMain]) {
+    assert.match(html, /class="flight-scene"/);
+    assert.match(html, /class="flight-caption pajang-screen-reader" role="status">파장을 열고 있어요\.<\/p>/);
   }
-  assert.match(pajangEntry, /entry\.mjs\?v=20261122-app-skip-entry1/);
-  assert.match(read('park/index.html'), /note\/preview\.js\?v=20261123-park-first-paint1/);
-  assert.match(world, /agit-welcome\.js\?v=20261122-member-app-start1/);
+  const versionedEntryStyle = /href="(\.\/entry-design\.css\?v=\d{8}-[a-z0-9-]+)"/;
+  assert.match(pajangEntry, versionedEntryStyle);
+  assert.equal(pajangMain.match(versionedEntryStyle)?.[1], pajangEntry.match(versionedEntryStyle)[1],
+    'both Pajang pages load the same version of the entry styles');
+  assert.match(pajangEntry, /<script type="module" src="\.\/entry\.mjs\?v=\d{8}-[a-z0-9-]+"><\/script>/);
+  assert.match(read('park/index.html'), /note\/preview\.js\?v=\d{8}-[a-z0-9-]+/, 'Park loads a versioned composer');
+  assert.match(world, /agit-welcome\.js\?v=\d{8}-[a-z0-9-]+/, 'Agit loads a versioned entrance');
 });

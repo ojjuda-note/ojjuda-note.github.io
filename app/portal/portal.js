@@ -2,15 +2,18 @@
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const destinations = { note: '/world.html?place=park', world: '/world.html', home: '/world.html?tab=home', board: '/world.html?tab=board', my: '/world.html?tab=my', photo: '/photo-ttang.html', byeolcheonji: '/byeolcheonji/', groups: '/groups/', pajang: '/features/pajang/' };
+  const destinations = { note: '/park/', world: '/world.html', home: '/world.html?tab=home', board: '/world.html?tab=board', my: '/world.html?tab=my', photo: '/photo-ttang.html', groups: '/groups/', restaurants: '/world.html?game=restaurants', pajang: '/features/pajang/' };
   // The document linked from the checkbox and the recorded version must agree.
   // Keep the existing terms during the public notice period (Korea time).
   const termsVersion = Date.now() >= Date.parse('2026-11-20T00:00:00+09:00')
     ? '2026-11-20' : '2026-09-29-age14';
-  for (const link of document.querySelectorAll('[data-policy-document]')) {
-    const name = link.dataset.policyDocument;
-    if (name === 'terms' || name === 'privacy') {
-      link.href = termsVersion === '2026-11-20' ? `/${name}.html` : `/policies/2026-09-29/${name}.html`;
+  function setPolicyLinks(service) {
+    const context = service === 'note' ? '?from=park' : service === 'pajang' ? '?from=pajang' : '';
+    for (const link of document.querySelectorAll('[data-policy-document]')) {
+      const name = link.dataset.policyDocument;
+      if (name === 'terms' || name === 'privacy') {
+        link.href = (termsVersion === '2026-11-20' ? `/${name}.html` : `/policies/2026-09-29/${name}.html`) + context;
+      }
     }
   }
   if ($('policy-revision-note')) $('policy-revision-note').hidden = termsVersion === '2026-11-20';
@@ -31,13 +34,137 @@
   const nickname = $('nickname');
   const submit = $('auth-submit');
   let referral;
+  let verifiedGuardian = null, guardianCheck = 0;
+  const enrollments = new Map();
+  function guardianService() {
+    if (authMode !== 'signup') return null;
+    const destination = pendingDestination || entryDestination || returnQueryDestination || 'world';
+    if (destination === 'note') return 'park';
+    if (['world', 'home', 'board', 'my', 'groups'].includes(destination)) return 'agit';
+    return null;
+  }
+  function enrollmentOpen(service = guardianService()) {
+    return enrollments.get(service)?.open === true;
+  }
+  function loadEnrollmentStatus(service) {
+    const previous = enrollments.get(service);
+    if (!client || previous?.open || (previous && Date.now() - previous.checkedAt < 60000)) return;
+    const status = { open: false, checkedAt: Date.now() };
+    enrollments.set(service, status);
+    Promise.resolve().then(() => client.rpc(service + '_guardian_signup_open'))
+      .then(({ data, error }) => {
+        if (error) throw error;
+        status.open = data === true;
+      }).catch(() => { status.open = false; }).finally(() => {
+        if (guardianService() !== service) return;
+        const group = $('signup-identity-slot').querySelector('[data-identity-prefix]');
+        if (group) group.dataset.guardianSignup = String(status.open);
+        syncGuardianSignup();
+        const code = $('signup-code');
+        if (status.open && code?.value && $('signup-birth')?.value && typeof window.Event === 'function') {
+          try {
+            if (signupBirth().age < 14) code.dispatchEvent(new window.Event('input', { bubbles: true }));
+          } catch { /* Incomplete dates still wait for the next edit. */ }
+        }
+      });
+  }
+  function signupMinimumAge() {
+    return (pendingDestination || entryDestination || returnQueryDestination) === 'pajang' ? 19 : 14;
+  }
+  function signupBirth() {
+    return window.OjjudaIdentity.parseBirth($('signup-birth').value.trim(), $('signup-code').value.trim(), undefined, true, enrollmentOpen() ? 12 : 14);
+  }
+  function guardianMatches(birth) {
+    return verifiedGuardian?.service === guardianService() && verifiedGuardian?.birth === birth && verifiedGuardian.code === $('park-guardian-code').value.trim().toLowerCase();
+  }
+  function resetGuardian() {
+    guardianCheck++;
+    verifiedGuardian = null;
+    $('park-guardian-status').textContent = '';
+    $('park-guardian-verify').disabled = false;
+  }
+  function enableReferral(active) {
+    if (active) referral ??= window.OjjudaSignupReferral?.mount($('signup-referral-slot'), client);
+    referral?.setActive(active);
+  }
+  function syncGuardianSignup() {
+    const service = guardianService();
+    if (!service || !window.OjjudaIdentity?.fields) return;
+    let birth;
+    try { birth = signupBirth(); } catch { /* Show only the birth fields until the date is valid. */ }
+    if ($('agit-enrollment-notice')) {
+      $('agit-enrollment-notice').hidden = service !== 'agit';
+      $('agit-enrollment-message').textContent = enrollmentOpen(service)
+        ? '아지트는 만 12세부터 가입할 수 있어요. 만 12~13세는 법정대리인의 동의가 필요해요.'
+        : '만 12~13세 아지트 가입은 2027년 1월 5일 0시(한국 시간)부터 보호자 동의 후 시작할 예정이에요. 접수 전에는 보호자 정보를 보내지 마세요.';
+    }
+    if ($('guardian-safety-hint')) {
+      $('guardian-safety-hint').textContent = service === 'park'
+        ? '공개 카드와 답글은 누구나 볼 수 있어요. 집 주소, 학교, 전화번호는 올리지 마세요.'
+        : '보호자와 함께 가입하면 아지트에서 전체 연령 모임의 소개를 읽을 수 있어요.';
+      $('guardian-notice-link').href = '/' + service + '/guardian/';
+    }
+    const junior = birth && birth.age < 14;
+    const ready = Boolean(birth && (!junior || guardianMatches(birth.birthDate)));
+    $('park-guardian-panel').hidden = !junior;
+    $('age-check-label').hidden = !birth || junior;
+    $('signup-phone').closest('.field').hidden = !ready;
+    $('signup-identity-slot').querySelector('.identity-hint').hidden = !ready;
+    for (const input of [nickname, email, password, passwordConfirm]) input.closest('.field').hidden = !ready;
+    $('policy-check').closest('.consent-field').hidden = !ready;
+    $('signup-referral-slot').hidden = !birth || junior;
+    enableReferral(Boolean(birth && !junior));
+    if (service === 'agit' && birth && !junior) window.OjjudaGrowthAttribution?.startSignup();
+    submit.hidden = !ready;
+  }
+  async function verifyGuardian() {
+    const service = guardianService();
+    if (!client || !service || !enrollmentOpen(service)) return;
+    let birth;
+    try { birth = signupBirth(); } catch { return; }
+    if (birth.age >= 14) return;
+    resetGuardian();
+    const code = $('park-guardian-code').value.trim().toLowerCase();
+    const status = $('park-guardian-status');
+    if (!/^[a-f0-9]{64}$/.test(code)) {
+      status.textContent = '보호자가 받은 코드 64자리를 모두 붙여 넣어 주세요.';
+      $('park-guardian-code').focus();
+      return;
+    }
+    const request = guardianCheck;
+    $('park-guardian-verify').disabled = true;
+    status.textContent = '코드를 확인하고 있어요.';
+    try {
+      const { data, error } = await client.rpc(service + '_guardian_code_valid', { p_code: code });
+      if (request !== guardianCheck || !dialog.open || guardianService() !== service) return;
+      if (error) throw error;
+      if (data !== true) {
+        status.textContent = '코드를 다시 확인해 주세요. 만료됐거나 이미 사용했다면 보호자가 새 코드를 요청할 수 있어요.';
+        return;
+      }
+      verifiedGuardian = { code, service, birth: birth.birthDate };
+      status.textContent = '확인했어요. 보호자가 신청한 이메일로 가입해 주세요.';
+      syncGuardianSignup();
+      email.focus();
+    } catch {
+      if (request === guardianCheck) status.textContent = '코드를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.';
+    } finally {
+      if (request === guardianCheck) $('park-guardian-verify').disabled = false;
+    }
+  }
   function prepareSignupFields() {
     const slot = $('signup-identity-slot');
     if (!slot.hasChildNodes() && window.OjjudaIdentity?.fields) {
       slot.innerHTML = window.OjjudaIdentity.fields('signup');
     }
-    referral ??= window.OjjudaSignupReferral?.mount($('signup-referral-slot'), client);
-    referral?.setActive(true);
+    const group = slot.querySelector('[data-identity-prefix]');
+    if (group) {
+      group.dataset.guardianSignup = String(enrollmentOpen());
+      group.dataset.pajangSignup = String(signupMinimumAge() === 19);
+    }
+    const service = guardianService();
+    if (service) { loadEnrollmentStatus(service); syncGuardianSignup(); }
+    else enableReferral(true);
   }
   const forgot = $('forgot-trigger');
   const accountActions = $('account-actions');
@@ -74,15 +201,34 @@
     return clean.toString();
   }
   let bookingReturn = authQuery.get('next') === 'byeolcheonji' ? safeBookingReturn(authQuery) : '';
-  const validReturnCard = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value || '');
+  const validReturnCard = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value || '');
   let returnCard = authQuery.get('next') === 'note' && validReturnCard(authQuery.get('card'))
     ? authQuery.get('card') : null;
-  let groupInvite = authQuery.get('next') === 'groups' && authQuery.getAll('invite').length === 1 && validReturnCard(authQuery.get('invite')) ? authQuery.get('invite') : null;
-  let returnQueryDestination = destinationPath(authQuery.get('next')) ? authQuery.get('next') : null;
+  const singleParam = (params, name) => params.getAll(name).length === 1 ? params.get(name) : null;
+  const groupQuery = singleParam(authQuery, 'next') === 'groups';
+  let groupInvite = groupQuery && validReturnCard(singleParam(authQuery, 'invite')) ? authQuery.get('invite') : null;
+  let groupRoom = groupQuery && !groupInvite && validReturnCard(singleParam(authQuery, 'room')) ? authQuery.get('room') : null;
+  function restaurantParams(params) {
+    const clean = new URLSearchParams(), id = singleParam(params, 'restaurantId');
+    if (id && id.length <= 80 && /^[a-z0-9가-힣]+(?:-[a-z0-9가-힣]+)*$/.test(id)) clean.set('restaurantId', id);
+    if (singleParam(params, 'from') === 'together') clean.set('from', 'together');
+    return clean.toString();
+  }
+  let restaurantReturn = singleParam(authQuery, 'next') === 'restaurants' ? restaurantParams(authQuery) : '';
+  const validWorldTab = value => ['hub', 'group', 'arcade', 'my'].includes(value);
+  let worldReturnTab = singleParam(authQuery, 'next') === 'world' && validWorldTab(singleParam(authQuery, 'tab'))
+    ? authQuery.get('tab') : null;
+  const agitOpener = singleParam(authQuery, 'from');
+  const fromAgitSettings = agitOpener === 'agit-settings' && singleParam(authQuery, 'next') === 'world';
+  let returnQueryDestination = destinationPath(singleParam(authQuery, 'next')) ? authQuery.get('next') : null;
   // Keep the chosen space when the dialog closes or switches account modes.
   let entryDestination = returnQueryDestination;
   let requestedAuthMode = ['login', 'signup', 'forgot'].includes(authQuery.get('auth'))
     ? authQuery.get('auth') : returnQueryDestination ? 'login' : null;
+
+  const accountEntryMode = requestedAuthMode === 'signup' ? 'signup' : 'login';
+  const fromAgit = agitOpener === 'agit' || fromAgitSettings;
+  let portalOpener = null;
 
   function messageFor(error) {
     const text = String(error?.message || error || '').toLowerCase();
@@ -190,8 +336,9 @@
     const spaces = {
       note: {key:'park', name:'공원', copy:'마음이 쉬어가는 공원.', line:'이름 없이 나누는\n오늘의 이야기.'},
       pajang: {key:'pajang', name:'파장', copy:'마음이 닿는 오늘의 한마디.', line:'답변으로 시작하는\n새로운 인연.'},
-      world: {key:'agit', name:'아지트', copy:'취향이 모이는 우리의 아지트.', line:'가볍게 놀고,\n다정하게 나눠요.'}
+      world: {key:'agit', name:'아지트', copy:'우리 모임의 파티룸. 모이면 신나고, 놀수록 가까워지는 우리.', line:'모이면 신나고,\n놀수록 가까워져요.'}
     };
+    setPolicyLinks(destination);
     const space = spaces[destination] || spaces.world;
     dialog.setAttribute('data-entry-space', space.key);
     const text = (id, value) => { const element = $(id); if (element) element.textContent = value; };
@@ -201,8 +348,10 @@
     text('front-title', '오쭈다 ' + space.name);
     text('front-copy', space.copy);
     text('front-space', space.name);
+    text('front-art-caption', space.key === 'agit' ? '오늘도 여기서 만나!' : '나를 위한 작은 쉼표.');
+    text('account-art-caption', space.key === 'agit' ? '우리 모임의 파티룸' : '당신의 하루에 작은 쉼표.');
     const browse = $('entry-browse');
-    if (browse) browse.href = destinationPath(destination || 'world') + (destination === 'note' ? '&guest=1' : '');
+    if (browse) browse.href = guestDestinationPath(destination || 'world');
     return space;
   }
 
@@ -210,14 +359,34 @@
     if (dialog.open && authMode === 'signup') signupNickname = nickname.value.trim();
     authViewVersion++;
     authMode = mode;
+    resetGuardian();
+    $('park-guardian-code').value = '';
+    $('park-guardian-panel').hidden = true;
+    if ($('agit-enrollment-notice')) $('agit-enrollment-notice').hidden = true;
+    $('age-check-label').hidden = false;
+    submit.hidden = false;
     $('guest-browse').hidden = mode !== 'login';
     const guestDestination = pendingDestination || entryDestination || returnQueryDestination || 'world';
+    const yearRule = signupMinimumAge() === 19;
+    const ageStatement = yearRule ? '올해 만 19세가 되거나 그보다 나이가 많습니다.' : `만 ${signupMinimumAge()}세 이상입니다.`;
+    const pajangAgeNotice = '파장은 한국 시간으로 만 19세가 되는 해의 1월 1일부터 이용할 수 있어요.';
+    let ageText = $('age-check-text');
+    if (!ageText) {
+      // An older cached entrance has plain label text. Keep its native input.
+      const label = $('age-check-label'), words = [...label.childNodes].filter(node => node.nodeType === 3);
+      ageText = document.createElement('span'); ageText.id = 'age-check-text';
+      ageText.textContent = words.map(node => node.textContent).join('').trim();
+      for (const node of words) node.remove();
+      label.append(' ', ageText);
+    }
+    if (ageText.textContent !== ageStatement) $('age-check').checked = false;
+    ageText.textContent = ageStatement;
     const entrySpace = syncEntryIdentity(guestDestination);
-    $('guest-browse').href = destinationPath(guestDestination) + (guestDestination === 'note' ? '&guest=1' : '');
+    $('guest-browse').href = guestDestinationPath(guestDestination);
     const isSignup = mode === 'signup';
     if (isSignup) {
       prepareSignupFields();
-      window.OjjudaGrowthAttribution?.startSignup();
+      if (!guardianService()) window.OjjudaGrowthAttribution?.startSignup();
     }
     else referral?.setActive(false);
     const isForgot = mode === 'forgot';
@@ -230,7 +399,9 @@
     form.hidden = false;
     tabs.hidden = isForgot || isReset || isNickname;
     dialog.querySelectorAll('[data-auth-mode]').forEach(button => {
-      button.setAttribute('aria-selected', String(button.dataset.authMode === mode));
+      const selected = button.dataset.authMode === mode;
+      button.setAttribute('aria-selected', String(selected));
+      button.tabIndex = selected ? 0 : -1;
     });
     dialog.querySelectorAll('.signup-only').forEach(field => { field.hidden = !isSignup; });
     $('recovery-identity-slot').hidden = !isForgot;
@@ -250,15 +421,20 @@
     $('password-confirm-label').textContent = isReset ? '새 비밀번호 확인' : '비밀번호 확인';
     password.autocomplete = isSignup || isReset ? 'new-password' : 'current-password';
     $('auth-title').textContent = isForgot ? '비밀번호 찾기' : isReset ? '새 비밀번호 설정' : isNickname ? '닉네임 정하기' : '오쭈다 ' + entrySpace.name;
-    $('auth-intro').textContent = isSignup ? (guestDestination === 'pajang' ? '만 19세 이상 회원만 파장을 이용할 수 있어요.' : '오쭈다 계정 하나로 함께해요.')
+    $('auth-intro').textContent = isSignup ? (guardianService() ? '생년월일을 입력해 가입 방법을 확인해 주세요.' : guestDestination === 'pajang' ? pajangAgeNotice : '오쭈다 계정 하나로 함께해요.')
       : isForgot ? '등록된 이메일·전화번호·생년월일·성별을 모두 입력해 주세요.'
         : isReset ? '새 비밀번호를 입력하고, 확인 칸에 한 번 더 입력해 주세요.'
-          : isNickname ? '아지트에서 사용할 닉네임을 정해 주세요.'
-          : guestDestination === 'pajang' ? '만 19세 이상 회원만 이용할 수 있어요.' : '오쭈다 계정으로 함께해요.';
-    submit.firstChild.textContent = isSignup ? '회원가입 ' : isForgot ? '회원정보 확인 ' : isReset ? '확인 ' : isNickname ? '아지트 시작하기 ' : '로그인 ';
+          : isNickname ? '공원에서 사용할 닉네임을 정해 주세요.'
+          : guestDestination === 'pajang' ? pajangAgeNotice : '오쭈다 계정으로 함께해요.';
+    submit.firstChild.textContent = isSignup ? '회원가입 ' : isForgot ? '회원정보 확인 ' : isReset ? '확인 ' : isNickname ? '공원 시작하기 ' : '로그인 ';
     feedback.textContent = notice;
     if ((isSignup || isForgot) && !window.OjjudaIdentity?.fields) feedback.textContent = '회원정보 입력 화면을 불러오지 못했어요. 다시 시도해 주세요.';
     submit.disabled = busy || !client || ((isSignup || isForgot) && !window.OjjudaIdentity);
+    if (isSignup && window.OjjudaIdentity?.fields) {
+      $('signup-phone').closest('.field').hidden = false;
+      $('signup-identity-slot').querySelector('.identity-hint').hidden = false;
+      syncGuardianSignup();
+    }
   }
 
   function showDialog() {
@@ -276,7 +452,7 @@
       return;
     }
     submit.disabled = busy || (['signup', 'forgot'].includes(mode) && !window.OjjudaIdentity);
-    (mode === 'nickname' ? nickname : mode === 'reset' ? password : email).focus({ preventScroll: true });
+    (guardianService() ? $('signup-birth') : mode === 'nickname' ? nickname : mode === 'reset' ? password : email)?.focus({ preventScroll: true });
   }
 
   function showState(title, body, buttonText = '로그인 화면으로') {
@@ -297,14 +473,43 @@
 
   function destinationPath(key) {
     if (!Object.hasOwn(destinations, key)) return null;
-    return destinations[key] + (key === 'groups' && groupInvite ? '#invite=' + encodeURIComponent(groupInvite) : key === 'byeolcheonji' && bookingReturn ? '?' + bookingReturn : '');
+    if (key === 'world' && fromAgitSettings) return '/world.html?tab=my';
+    if (key === 'world' && worldReturnTab) return '/world.html?tab=' + worldReturnTab;
+    if (key === 'groups' && groupInvite) return destinations.groups + '#invite=' + groupInvite;
+    if (key === 'groups' && groupRoom) return destinations.groups + '#room=' + groupRoom;
+    if (key === 'restaurants' && restaurantReturn) return destinations.restaurants + '&' + restaurantReturn;
+    if (key === 'byeolcheonji' && bookingReturn) return destinations[key] + '?' + bookingReturn;
+    return destinations[key];
+  }
+
+  function guestDestinationPath(key) {
+    if (key === 'restaurants') return '/games/certified-restaurants/' + (restaurantReturn ? '?' + restaurantReturn : '');
+    if (key === 'pajang') return window.OjjudaInvite?.withReferral('/pajang/') || '/pajang/';
+    return destinationPath(key) + (key === 'note' ? '?guest=1' : '');
+  }
+
+  function returnToPajangGuest() {
+    // Only a verified same-origin Pajang opener may use the previous history
+    // entry. A pasted login URL or a new tab returns to the canonical entrance.
+    let fromPajang = false;
+    try {
+      const opener = new URL(document.referrer);
+      fromPajang = opener.origin === location.origin
+        && ['/pajang/', '/pajang/index.html', '/features/pajang/', '/features/pajang/index.html'].includes(opener.pathname);
+    } catch { /* No referrer is normal for a direct visit. */ }
+    if (fromPajang && history.length > 1) history.back();
+    else location.replace(guestDestinationPath('pajang'));
   }
 
   function authReturnUrl(destination) {
     const url = new URL('/', location.href);
     if (!destinationPath(destination)) return url;
     url.searchParams.set('next', destination);
+    if (destination === 'world' && fromAgitSettings) url.searchParams.set('from', 'agit-settings');
+    if (destination === 'world' && worldReturnTab) url.searchParams.set('tab', worldReturnTab);
     if (destination === 'groups' && groupInvite) url.searchParams.set('invite', groupInvite);
+    else if (destination === 'groups' && groupRoom) url.searchParams.set('room', groupRoom);
+    if (destination === 'restaurants') for (const [key, value] of new URLSearchParams(restaurantReturn)) url.searchParams.set(key, value);
     if (destination === 'note' && returnCard) url.searchParams.set('card', returnCard);
     if (destination === 'byeolcheonji') for (const [key, value] of new URLSearchParams(bookingReturn)) url.searchParams.set(key, value);
     return url;
@@ -323,6 +528,9 @@
         destination, card: destination === 'note' ? returnCard : null,
         booking: destination === 'byeolcheonji' ? bookingReturn : null,
         invite: destination === 'groups' ? groupInvite : null,
+        room: destination === 'groups' ? groupRoom : null,
+        restaurant: destination === 'restaurants' ? restaurantReturn : null,
+        worldTab: destination === 'world' ? worldReturnTab : null,
         email: address.toLowerCase(), expiresAt: Date.now() + 2 * 60 * 60 * 1000
       }));
     } catch { /* The redirect query still carries the chosen destination. */ }
@@ -336,6 +544,9 @@
         if (!returnCard && stored.destination === 'note' && validReturnCard(stored.card)) returnCard = stored.card;
         if (!bookingReturn && stored.destination === 'byeolcheonji' && typeof stored.booking === 'string') bookingReturn = safeBookingReturn(new URLSearchParams(stored.booking));
         if (!groupInvite && stored.destination === 'groups' && validReturnCard(stored.invite)) groupInvite = stored.invite;
+        if (!groupInvite && !groupRoom && stored.destination === 'groups' && validReturnCard(stored.room)) groupRoom = stored.room;
+        if (!restaurantReturn && stored.destination === 'restaurants' && typeof stored.restaurant === 'string') restaurantReturn = restaurantParams(new URLSearchParams(stored.restaurant));
+        if (!worldReturnTab && stored.destination === 'world' && validWorldTab(stored.worldTab)) worldReturnTab = stored.worldTab;
         return stored.destination;
       }
     } catch { /* The session store can be unavailable or empty. */ }
@@ -351,6 +562,9 @@
     returnCard = null;
     bookingReturn = '';
     groupInvite = null;
+    groupRoom = null;
+    restaurantReturn = '';
+    worldReturnTab = null;
     try { sessionStorage.removeItem(postConfirmKey); } catch { /* Ignore unavailable storage. */ }
     const url = new URL(location.href);
     if (url.searchParams.has('next')) {
@@ -360,11 +574,25 @@
       url.searchParams.delete('room');
       url.searchParams.delete('guests');
       url.searchParams.delete('invite');
+      url.searchParams.delete('tab');
+      if (authQuery.get('next') === 'restaurants') url.searchParams.delete('restaurantId');
+      if (authQuery.get('next') === 'restaurants' || fromAgit) url.searchParams.delete('from');
       history.replaceState(history.state, '', url.pathname + url.search + url.hash);
     }
   }
 
   function goToDestination(key, replace = true) {
+    if (session?.user?.app_metadata?.agit_guardian_account === true || session?.user?.role === 'agit_junior') {
+      clearReturnDestination();
+      location[replace ? 'replace' : 'assign']('/agit/junior/');
+      return;
+    }
+    if (session?.user?.app_metadata?.park_guardian_account === true || session?.user?.role === 'park_junior') {
+      const card = key === 'note' ? returnCard : null;
+      clearReturnDestination();
+      location[replace ? 'replace' : 'assign']('/park/' + (card ? '?card=' + encodeURIComponent(card) : ''));
+      return;
+    }
     const path = destinationPath(key);
     if (key === 'note') {
       void enterNote(undefined, replace);
@@ -459,7 +687,7 @@
       nickname.value = profile.nickname;
       syncNicknameLimit();
       $('account-badge').textContent = `${profile.nickname}님`;
-      const notePath = destinations.note + (returnCard ? `&card=${encodeURIComponent(returnCard)}` : '');
+      const notePath = destinations.note + (returnCard ? `?card=${encodeURIComponent(returnCard)}` : '');
       clearReturnDestination();
       location[replace ? 'replace' : 'assign'](notePath);
     } catch (error) {
@@ -537,7 +765,7 @@
       identityVersion++;
       pendingIdentity = null;
       adminLink.hidden = true;
-      if (newId) void checkAdmin(newId, identityVersion);
+      if (newId && next.user.role !== 'agit_junior' && next.user.app_metadata?.agit_guardian_account !== true) void checkAdmin(newId, identityVersion);
     }
     renderAccount();
     if (window.OjjudaIdentity?.fields) {
@@ -560,6 +788,25 @@
     feedback.textContent = '';
     const address = email.value.trim();
     const secret = password.value;
+    let guardianCode = null;
+    const service = guardianService();
+    if (service) {
+      try {
+        const birth = signupBirth();
+        if (birth.age < 14) {
+          if (!guardianMatches(birth.birthDate)) {
+            feedback.textContent = '보호자가 받은 가입 코드를 먼저 확인해 주세요.';
+            $('park-guardian-code').focus();
+            return;
+          }
+          guardianCode = verifiedGuardian.code;
+        }
+      } catch (error) {
+        feedback.textContent = error.message;
+        if (error.field) $(`signup-${error.field}`)?.focus();
+        return;
+      }
+    }
     const isPasswordReset = authMode === 'reset' || authMode === 'direct-reset';
     if (authMode === 'direct-reset' && (!recoveryGrant || Date.now() >= recoveryGrant.expiresAt)) {
       setAuthMode('forgot', messageFor('recovery_expired')); return;
@@ -611,16 +858,19 @@
     if (authMode === 'signup') {
       prepareSignupFields();
       try {
-        signupIdentity = window.OjjudaIdentity.read(form, 'signup');
-        if(window.OjjudaInvite?.pending()&&!referral)throw Error('추천인 입력 화면을 불러오지 못했어요. 새로고침한 뒤 다시 가입해 주세요.');
-        signupReferrer = referral?.read() || null;
+        signupIdentity = window.OjjudaIdentity.read(form, 'signup', true, enrollmentOpen(service) ? 12 : signupMinimumAge());
+        if (!guardianCode) {
+          if(window.OjjudaInvite?.pending()&&!referral)throw Error('추천인 입력 화면을 불러오지 못했어요. 새로고침한 뒤 다시 가입해 주세요.');
+          signupReferrer = referral?.read() || null;
+        }
       } catch (error) {
         feedback.textContent = error.message;
         if (error.field) $(`signup-${error.field}`)?.focus();
         return;
       }
-      if (!$('age-check').checked) {
-        feedback.textContent = '만 14세 이상인지 확인해 주세요.';
+      if (!guardianCode && !$('age-check').checked) {
+        feedback.textContent = signupMinimumAge() === 19
+          ? '올해 만 19세가 되거나 그보다 나이가 많은지 확인해 주세요.' : `만 ${signupMinimumAge()}세 이상인지 확인해 주세요.`;
         $('age-check').focus();
         return;
       }
@@ -654,14 +904,16 @@
         dialog.close();
         goToDestination(destination);
       } else if (authMode === 'signup') {
-        await referral?.verify(signupReferrer);
+        if (!guardianCode) await referral?.verify(signupReferrer);
         if (!currentSignup()) return;
-        const name = await prepareSignupNickname(currentSignup);
+        const name = guardianCode ? ensureSignupNickname(true) : await prepareSignupNickname(currentSignup);
         if (!currentSignup() || !name) return;
         const destination = pendingDestination || entryDestination || 'world';
         const confirmationUrl = authReturnUrl(destination);
         let campaignMetadata = {};
-        try { campaignMetadata = await window.OjjudaGrowthAttribution?.signupMetadata() || {}; } catch {}
+        if (!guardianCode) {
+          try { campaignMetadata = await window.OjjudaGrowthAttribution?.signupMetadata() || {}; } catch {}
+        }
         if (!currentSignup()) return;
         const { data, error } = await client.auth.signUp({
           email: address,
@@ -669,12 +921,12 @@
           options: {
             data: {
               nickname: name,
-              terms_version: termsVersion,
+              terms_version: guardianCode ? service + '-guardian-v1' : termsVersion,
               agreed_at: new Date().toISOString(),
               birth_yymmdd: signupIdentity.birthSix,
               gender_code: signupIdentity.genderCode,
               phone_number: signupIdentity.phone,
-              age_14_or_older: true,
+              ...(guardianCode ? { [service + '_signup']: true, [service + '_guardian_code']: guardianCode } : { age_14_or_older: true }),
               ...campaignMetadata,
               ...(signupReferrer?.code ? {referrer_code:signupReferrer.code}
                 : signupReferrer ? { referrer_id: signupReferrer.id, referrer_nickname: signupReferrer.nickname } : {})
@@ -685,6 +937,8 @@
         if(!error)window.OjjudaInvite?.clear();
         if (!currentView()) return;
         if (error) throw error;
+        resetGuardian();
+        $('park-guardian-code').value = '';
         signupNickname = null;
         referral?.reset();
         for (const input of $('signup-identity-slot').querySelectorAll('input')) input.value = '';
@@ -693,7 +947,9 @@
           applySession(data.session);
           pendingDestination = null;
           dialog.close();
-          goToDestination(destination);
+          if (guardianCode && service === 'agit') location.replace('/agit/junior/');
+          else if (guardianCode) location.replace('/park/' + (returnCard ? '?card=' + encodeURIComponent(returnCard) : ''));
+          else goToDestination(destination);
         } else {
           rememberAfterEmail(destination, address);
           pendingDestination = null;
@@ -733,7 +989,12 @@
       if (!currentView()) return;
       duplicateNickname = nicknameTaken(error);
       if (authMode === 'direct-reset' && !/invalid_recovery_password|recovery_password_mismatch/.test(error.message || '')) setAuthMode('forgot', messageFor(error));
-      else feedback.textContent = messageFor(error);
+      else if (guardianCode && /database error|guardian/i.test(error?.message || '')) {
+        resetGuardian();
+        syncGuardianSignup();
+        feedback.textContent = '가입 정보를 확인해 주세요. 보호자가 신청한 이메일과 생년월일, 사용하지 않은 코드가 필요해요.';
+        $('park-guardian-code').focus();
+      } else feedback.textContent = messageFor(error);
     } finally {
       if (authViewVersion === requestView) {
         password.value = '';
@@ -745,7 +1006,7 @@
   }
 
   document.querySelectorAll('[data-open-auth]').forEach(button => {
-    button.addEventListener('click', () => openAuth(button.dataset.openAuth));
+    button.addEventListener('click', () => { portalOpener = button; openAuth(button.dataset.openAuth); });
   });
   document.querySelectorAll('[data-destination]').forEach(button => {
     button.addEventListener('click', event => {
@@ -753,7 +1014,7 @@
       if (!destinationPath(target)) return;
       event.preventDefault();
       if (session?.user) goToDestination(target, false);
-      else openAuth('login', target);
+      else { portalOpener = button; openAuth('login', target); }
     });
   });
   dialog.querySelectorAll('[data-auth-mode]').forEach(button => {
@@ -761,12 +1022,65 @@
       if (button.dataset.authMode !== authMode) setAuthMode(button.dataset.authMode);
     });
   });
-  dialog.querySelector('[data-close-dialog]').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  tabs.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
+    const buttons = Array.from(tabs.querySelectorAll('[data-auth-mode]'));
+    const current = buttons.indexOf(event.target);
+    if (current < 0 || busy) return;
+    const index = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
+      : (current + (event.key === 'ArrowLeft' ? -1 : 1) + buttons.length) % buttons.length;
+    event.preventDefault();
+    if (buttons[index].dataset.authMode !== authMode) setAuthMode(buttons[index].dataset.authMode);
+    buttons[index].focus();
+  });
+
+  function cancelAuth() {
+    dialog.close();
+    // Only deliberate dismissal returns to the opener. Successful login and
+    // recovery may also close this dialog while choosing their own destination.
+    if (!portalOpener && returnQueryDestination === 'pajang') {
+      returnToPajangGuest();
+      return;
+    }
+    if (!portalOpener && returnQueryDestination === 'world' && fromAgit) {
+      const origin = fromAgitSettings ? '/world.html?tab=my#agit-settings-' : '/world.html?tab=hub#agit-entry-';
+      location.replace(origin + accountEntryMode);
+      return;
+    }
+    if (!portalOpener && returnQueryDestination === 'restaurants') {
+      location.replace(guestDestinationPath('restaurants'));
+      return;
+    }
+    if (!portalOpener && returnQueryDestination === 'groups' && (groupInvite || groupRoom)) {
+      location.replace(destinationPath('groups'));
+      return;
+    }
+    const trigger = portalOpener || Array.from(document.querySelectorAll('[data-open-auth]'))
+      .find(button => button.dataset.openAuth === accountEntryMode && button.getClientRects().length);
+    trigger?.focus();
+    portalOpener = null;
+  }
+  dialog.querySelector('[data-close-dialog]').addEventListener('click', cancelAuth);
+  for (const id of ['guest-browse', 'entry-browse']) $(id)?.addEventListener('click', event => {
+    if ((pendingDestination || entryDestination || returnQueryDestination) !== 'pajang'
+        || event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    returnToPajangGuest();
+  });
+  dialog.addEventListener('cancel', event => { event.preventDefault(); cancelAuth(); });
+  $('park-guardian-verify').addEventListener('click', verifyGuardian);
+  form.addEventListener('input', event => {
+    if (!guardianService() || !['signup-birth', 'signup-code', 'park-guardian-code'].includes(event.target.id)) return;
+    resetGuardian();
+    feedback.textContent = '';
+    syncGuardianSignup();
+  });
+  dialog.addEventListener('click', event => { if (event.target === dialog) cancelAuth(); });
   dialog.addEventListener('close', () => {
     // A login can close this dialog and immediately reopen it for a nickname retry.
     if (dialog.open) return;
     clearRecoveryGrant();
+    resetGuardian();
     recoveryCompleted = false;
     form.reset();
     signupNickname = null;

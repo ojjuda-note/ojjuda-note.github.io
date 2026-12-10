@@ -1,0 +1,36 @@
+geolocation.sky-location-grant {
+  display:inline-block;flex:none;cursor:pointer;
+  color:#102338;background-color:#c2eaff;border:1px solid #b0d6f4;
+  padding:10px 12px;border-radius:11px;font:600 14px system-ui,sans-serif;
+}
+.actions > geolocation.sky-location-grant {position:relative;z-index:1}
+.sky-app.quiet .actions > geolocation.sky-location-grant {display:none}
+.sky-head #locate {background:#c2eaff;color:#102338;border-color:#b0d6f4}
+.sky-head #locate span {display:inline;white-space:nowrap}
+@media(max-width:500px) {
+  .sky-head .actions {flex:none;gap:4px}
+  .sky-head .actions > geolocation.sky-location-grant {font-size:13px;padding:9px 8px}
+  .sky-head #track,.sky-head #expand {width:36px;height:38px;padding:0;gap:0}
+  .sky-head #track span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .sky-head .sky-brand {min-width:0;gap:5px}
+  .sky-head .sky-brand h1 {font-size:16px}
+  .sky-head .sky-meta {font-size:10px;white-space:nowrap}
+}
+@media(max-width:359px) {
+  .sky-head .sky-brand .brand-emblem {display:none}
+}
+@media(max-width:350px) {
+  .sky-head .sky-meta .sky-sep,.sky-head .sky-meta #clock {display:none}
+  .sky-head .sky-brand h1 {font-size:15px}
+  .sky-head .actions > geolocation.sky-location-grant {font-size:13px;padding-inline:6px}
+}
+dialog.sky-access {
+  box-sizing:border-box;width:min(360px,calc(100vw - 32px));margin:auto;
+  max-height:calc(100dvh - 36px);overflow:auto;padding:22px;
+  background:#141f33;color:#f1f6ff;border:1px solid #435876;border-radius:20px;
+  text-align:center;word-break:keep-all;letter-spacing:-.02em;
+}
+.sky-access::backdrop {background:#010712bf}
+.sky-access h2 {font-size:20px;margin:0}
+.sky-access p {font-size:15px;line-height:1.6;color:#d2ddeb;margin:10px 0 16px}
+.sky-access button {background:#c2eaff;color:#102338;font:600 15px system-ui,sans-serif;border:0;padding:11px 20px;border-radius:11px;min-height:44px}

@@ -7,12 +7,13 @@
   const retry = document.getElementById('retry');
   const settings = {
     agit: '/world.html?tab=my',
-    park: '/world.html?place=park&view=settings',
+    park: '/park/?view=settings',
     pajang: '/features/pajang/station.html?tab=profile'
   };
   const source = new URLSearchParams(location.search).get('from');
   const service = Object.hasOwn(settings, source) ? source : 'agit';
   document.getElementById('settings-back').href = settings[service];
+  if (service !== 'agit') document.querySelector('.brand').href = settings[service];
   let chart = null, request = null, generation = 0;
 
   async function load() {
@@ -26,7 +27,7 @@
     title.textContent = '조직도를 불러오고 있어요';
     message.textContent = '잠시만 기다려 주세요.';
     try {
-      const response = await fetch('organization.json?v=20261120-public-org1', {
+      const response = await fetch('organization.json?v=20261204-makgo-name1', {
         credentials: 'omit', cache: 'no-cache', signal: controller.signal
       });
       if (!response.ok) throw Error('organization_unavailable');

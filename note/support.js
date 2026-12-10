@@ -1,32 +1,27 @@
 (() => {
   'use strict';
-  // The World shell redraws its header on navigation. Keep its feedback label
-  // in this shared support module, alongside the dialog it opens.
-  function labelWorldFeedback(root) {
-    const selector='.brand .beta[data-act="feedback-open"]';
-    const buttons=[...(root.matches?.(selector)?[root]:[]),...root.querySelectorAll(selector)];
-    for(const button of buttons){
-      if(button.textContent!=='베타')button.textContent='베타';
-      button.title='오류 신고';
-      button.setAttribute('aria-label','베타 · 오류 신고');
-    }
-  }
-  function watchWorldFeedback() {
-    const app=document.getElementById('app');if(!app)return;
-    labelWorldFeedback(app);
-    new MutationObserver(records=>{
-      for(const record of records)for(const node of record.addedNodes)
-        if(node.nodeType===1)labelWorldFeedback(node);
-    }).observe(app,{childList:true,subtree:true});
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watchWorldFeedback,{once:true});
-  else watchWorldFeedback();
   const el = (tag, text, cls) => { const x=document.createElement(tag); if(text!==undefined)x.textContent=text; if(cls)x.className=cls; return x; };
   const button = (text, action) => { const b=el('button',text,'btn button');b.type='button';b.addEventListener('click',action);return b; };
   const date = value => new Date(value).toLocaleString('ko-KR');
-  let client, getUserId=()=>null, panel, layer, content, message, focus, run=0, busy=false;
+  const appNames={agit:'아지트',park:'공원',pajang:'파장'};
+  let client, app, inquiryScope, getUserId=()=>null, panel, layer, content, message, focus, run=0, busy=false;
   let inertState=[],previousOverflow='',targetInquiry=null,source='note',getScreen=()=>source,getAppVersion=()=>'',tabs,title,view='inquiries';
   let onWithdrawal=null,withdrawalFooter,withdrawalDetails,withdrawalSummary,withdrawalButton,withdrawalOwner=null;
+  let drafts=null;
+  function rememberDrafts() {
+    const owner=getUserId();
+    if(!drafts||drafts.owner!==owner){
+      drafts={owner,inquiry:'',requestId:null,feedback:'',kind:'bug'};
+      return;
+    }
+    const inquiry=content.querySelector('#note-inquiry-body');
+    const feedback=content.querySelector('#support-feedback-body');
+    if(inquiry)drafts.inquiry=inquiry.value;
+    if(feedback){
+      drafts.feedback=feedback.value;
+      drafts.kind=content.querySelector('input[name="support-feedback-kind"]:checked')?.value||'bug';
+    }
+  }
   const validId=value=>typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
   const maskedTextLength=value=>[...String(value??'').replaceAll('❤️❤️','♥')].length;
   function limitText(field,limit) {
@@ -42,6 +37,12 @@
     catch { return {}; }
   }
   async function rpc(name, args={}) { const {data,error}=await client.schema('ojjuda_note').rpc(name,args);if(error)throw error;return data; }
+  function inquiryRpc(name,args={},requestedApp=inquiryScope) {return rpc(name,{...args,p_app:requestedApp});}
+  const scopeError=error=>error?.message==='inquiry_app_mismatch'||/inquiry_app_required|invalid_inquiry_app/.test(error?.message||'');
+  function validInquiry(item,requestedApp) {
+    if(!item||item.app!==requestedApp||!validId(item.id))throw Error('inquiry_app_mismatch');
+    return item;
+  }
   function valid(epoch,user) {return epoch===run && user===getUserId() && !layer.hidden;}
   function keepFocus(epoch,user) {
     if(!valid(epoch,user))return;
@@ -61,19 +62,68 @@
     withdrawalFooter.hidden=layer.hidden||view==='report'||!withdrawalOwner||!onWithdrawal;
     withdrawalButton.disabled=busy;
   }
+  function hasDraft() {
+    rememberDrafts();
+    return Boolean(drafts.inquiry.trim()||drafts.feedback.trim());
+  }
+  function closePolicyReader() {
+    const reader=content.querySelector('.support-policy-reader');
+    if(!reader)return false;
+    reader.remove();
+    if(!drafts?.inquiry.trim()&&drafts?.feedback.trim()){
+      view='feedback';renderView();
+    }
+    const field=content.querySelector(view==='feedback'?'#support-feedback-body':'#note-inquiry-body');
+    (field||panel.querySelector('button')).focus();
+    return true;
+  }
+  function readPolicy(link) {
+    let reader=content.querySelector('.support-policy-reader');
+    if(reader?.previousElementSibling===link){reader.querySelector('button').focus();return;}
+    reader?.remove();
+    reader=el('section',undefined,'support-policy-reader');
+    const title=link.dataset.supportPolicy;
+    reader.setAttribute('aria-label',title);
+    const back=button('작성 화면으로 돌아가기',closePolicyReader);
+    const full=el('a','새 탭에서 읽기','support-document-link');
+    full.href=link.href;full.target='_blank';full.rel='noopener noreferrer';
+    const frame=el('iframe');frame.title=title+' 전문';frame.setAttribute('sandbox','allow-same-origin');
+    frame.addEventListener('load',()=>{
+      const doc=frame.contentDocument;
+      if(!doc)return;
+      const returnLink=doc.querySelector('main > [data-section-return]');
+      if(returnLink){
+        returnLink.textContent='작성 화면으로 돌아가기';
+        returnLink.addEventListener('click',event=>{event.preventDefault();closePolicyReader();});
+      }
+      doc.addEventListener('keydown',event=>{
+        if(event.key==='Escape'){event.preventDefault();closePolicyReader();}
+      });
+    });
+    frame.src=link.href;
+    reader.append(back,full,frame);link.after(reader);back.focus();
+  }
   function close(force=false) {
-    if(!layer||layer.hidden||(busy&&force!==true))return;
-    run++;setBusy(false);targetInquiry=null;layer.hidden=true;content.replaceChildren();message.textContent='';
+    if(!layer||layer.hidden||(busy&&force!==true))return false;
+    if(force!==true&&closePolicyReader())return false;
+    if(force!==true&&hasDraft()&&!window.confirm('아직 보내지 않은 글이 있어요. 작성한 글을 지우고 닫을까요?'))return false;
+    drafts=null;
+    run++;setBusy(false);targetInquiry=null;inquiryScope=app;layer.hidden=true;content.replaceChildren();message.textContent='';
     withdrawalOwner=null;if(withdrawalFooter)withdrawalFooter.hidden=true;
     if(withdrawalDetails)withdrawalDetails.open=false;
     for(const [element,prior]of inertState)if(element.isConnected)element.inert=prior;
     inertState=[];document.body.style.overflow=previousOverflow;
     const restoreFocus=focus;focus=null;
     if(restoreFocus?.isConnected&&!restoreFocus.closest('[inert]')&&restoreFocus.getClientRects().length)restoreFocus.focus({preventScroll:true});
+    return true;
+  }
+  function loginUrl() {
+    return '/?auth=login&next='+source+(source==='world'&&getScreen()==='my'?'&from=agit-settings':'');
   }
   function show(inquiryId, nextView='inquiries') {
     if(busy)return;
     const requested=validId(inquiryId)?inquiryId:null;
+    inquiryScope=app;
     if(!layer.hidden){targetInquiry=requested;view=nextView;void renderView();return;}
     targetInquiry=requested;view=nextView;
     focus=document.activeElement;previousOverflow=document.body.style.overflow;
@@ -89,8 +139,14 @@
     if(item.reply){row.append(el('strong','관리자 답변'),el('p',item.reply));}
     return row;
   }
+  function changeInquiryScope(next) {
+    if(busy||next===inquiryScope||![app,'legacy'].includes(next))return;
+    inquiryScope=next;targetInquiry=null;void home();
+  }
   async function home() {
-    const epoch=++run,user=getUserId(),requested=targetInquiry;setBusy(false);message.textContent='';content.replaceChildren(el('p','불러오는 중이에요.'));
+    rememberDrafts();
+    const epoch=++run,user=getUserId(),requested=targetInquiry,requestedApp=inquiryScope;setBusy(false);message.textContent='';content.replaceChildren(el('p','불러오는 중이에요.'));
+    content.dataset.inquiryApp=requestedApp;
     keepFocus(epoch,user);
     try {
       // Account inquiries remain usable when the public guidance request fails.
@@ -102,41 +158,59 @@
         section.append(summary);
         if(key==='terms'||key==='privacy'){
           const link=el('a',`${title} 보기`,'support-document-link');
-          link.href=key==='terms'?'/terms.html':'/privacy.html';section.append(link);
+          const from = source === 'world' ? (getScreen()==='my' ? 'my' : 'hub') : source === 'note' ? 'park' : 'pajang';
+          link.dataset.supportPolicy=title;
+          link.href = '/' + key + '.html?from=' + from;
+          section.append(link);
         }else if(value)section.append(el('p',value));
         else section.append(el('p',key==='contact_text'
-          ? '아지트 문의는 로그인 후 아래 문의함에 남겨 주세요.'
+          ? '문의는 로그인 후 아래 문의함에 남겨 주세요.'
           : '서로를 존중해 주세요. 신고는 해당 글·카드·프로필의 신고 버튼에서 접수할 수 있어요.'));
         content.append(section);
       }
-      const glass=el('a','스마트 글래스 미리보기','support-document-link');
-      glass.href='/park/glasses.html';content.append(glass);
-      content.append(el('h3','내 문의'),el('p','아지트 문의함이에요. 문의는 본인과 운영팀만 볼 수 있어요.','support-help'));
-      if(!user){const link=el('a','대문에서 로그인','button');link.href='/';content.append(link);return;}
+      if (source === 'note') {
+        const glass=el('a','스마트 글래스 미리보기','support-document-link');
+        glass.href='/park/glasses.html';content.append(glass);
+      }
+      content.append(el('h3','내 문의'),el('p','문의는 본인과 운영팀만 볼 수 있어요.','support-help'));
+      if(!user){const link=el('a','대문에서 로그인','button');link.href=loginUrl();content.append(link);return;}
+      const scopes=el('div',undefined,'support-filter');scopes.setAttribute('aria-label','문의 목록');
+      for(const [value,label] of [[app,appNames[app]+' 문의'],['legacy','이전 공통 문의']]){
+        const control=button(label,()=>changeInquiryScope(value));control.dataset.inquiryScope=value;
+        control.setAttribute('aria-pressed',String(value===requestedApp));scopes.append(control);
+      }
+      content.append(scopes);
+      if(requestedApp==='legacy')content.append(el('p','이전 공통 문의와 답변은 읽기만 할 수 있어요.','support-help'));
+      else {
       const form=el('form',undefined,'support-form'),label=el('label','문의 내용'),field=el('textarea');
-      field.id='note-inquiry-body';limitText(field,2000);field.required=true;field.rows=5;label.htmlFor=field.id;
+      field.id='note-inquiry-body';field.value=drafts.inquiry;limitText(field,2000);field.required=true;field.rows=5;label.htmlFor=field.id;
       const send=el('button','문의 보내기','button primary');send.type='submit';
       form.append(label,field,el('small','2,000자 이내 · 24시간 동안 최대 3건'),send);content.append(form);
-      const requestId=crypto.randomUUID();
+      const requestId=drafts.requestId??=crypto.randomUUID();
       form.addEventListener('submit',async event=>{
         event.preventDefault();if(busy||!field.value.trim()||!valid(epoch,user))return;
         setBusy(true);send.disabled=true;field.disabled=true;message.textContent='문의를 보내는 중이에요.';
         keepFocus(epoch,user);
         try {
-          await rpc('submit_inquiry',{p_request_id:requestId,p_body:field.value.trim()});
+          const saved=await inquiryRpc('submit_inquiry',{p_request_id:requestId,p_body:field.value.trim()},app);
           if(!valid(epoch,user))return;
+          if(!validId(saved))throw Error('inquiry_not_confirmed');
+          field.value='';drafts.inquiry='';drafts.requestId=null;
           const refreshedRun=run+1;await home();if(valid(refreshedRun,user)&&view==='inquiries')message.textContent='문의를 접수했어요. 이 화면에서 답변을 확인할 수 있어요.';
         } catch(error) {
           if(!valid(epoch,user))return;
-          message.textContent=error.code==='22023'?'24시간 동안 문의는 3건까지 보낼 수 있어요.':'보내지 못했어요. 작성한 내용은 유지됩니다. 다시 시도해 주세요.';
+          message.textContent=scopeError(error)?'새로고침한 뒤 다시 시도해 주세요.':error.code==='22023'?'24시간 동안 문의는 3건까지 보낼 수 있어요.':'보내지 못했어요. 작성한 내용은 유지됩니다. 다시 시도해 주세요.';
         } finally {if(valid(epoch,user)){setBusy(false);send.disabled=false;field.disabled=false;}}
       });
+      }
       const rows=el('div');content.append(rows);
-      const inquiries=await rpc('list_my_inquiries')||[];if(!valid(epoch,user))return;
+      const inquiries=await inquiryRpc('list_my_inquiries',{},requestedApp);if(!valid(epoch,user))return;
+      if(!Array.isArray(inquiries))throw Error('inquiry_app_mismatch');
+      inquiries.forEach(item=>validInquiry(item,requestedApp));
       // A recent answer can refer to an inquiry older than the recent list.
       if(requested&&!inquiries.some(item=>item.id===requested)){
-        const older=await rpc('get_my_inquiry',{p_id:requested});if(!valid(epoch,user))return;
-        if(older?.id===requested)inquiries.unshift(older);
+        const older=await inquiryRpc('get_my_inquiry',{p_id:requested},requestedApp);if(!valid(epoch,user))return;
+        if(older){validInquiry(older,requestedApp);if(older.id!==requested)throw Error('inquiry_app_mismatch');inquiries.unshift(older);}
       }
       if(!inquiries.length)rows.append(el('p','보낸 문의가 없어요.','support-help'));
       else inquiries.forEach(item=>rows.append(inquiryRow(item)));
@@ -145,27 +219,30 @@
         if(target){target.scrollIntoView({block:'center',behavior:'auto'});target.focus({preventScroll:true});targetInquiry=null;}
         else message.textContent='해당 문의를 찾을 수 없어요.';
       }
-    } catch {if(valid(epoch,user)){content.replaceChildren(el('p','안내를 불러오지 못했어요.'),button('다시 시도',home));keepFocus(epoch,user);}}
+    } catch(error) {if(valid(epoch,user)){rememberDrafts();content.replaceChildren(el('p',scopeError(error)?'문의 연결을 확인하지 못했어요. 새로고침한 뒤 다시 시도해 주세요.':'안내를 불러오지 못했어요.'),button('다시 시도',home));keepFocus(epoch,user);}}
   }
   function renderView() {
+    if(view==='report')rememberDrafts();
     title.textContent='문의·의견';tabs.hidden=false;
     syncWithdrawal();
     for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab.dataset.supportView===view));
     if(view==='report')return;return view==='feedback'?feedbackView():home();
   }
   function feedbackView() {
+    rememberDrafts();
     const epoch=++run,user=getUserId();setBusy(false);message.textContent='';content.replaceChildren();
-    content.append(el('p','고장 난 곳, 불편한 점, 있었으면 하는 기능을 알려주세요. 아지트 운영팀이 확인해요.','support-help'));
-    if(!user){const login=el('a','대문에서 로그인','btn button');login.href='/';content.append(login);return;}
+    content.append(el('p','고장 난 곳, 불편한 점, 있었으면 하는 기능을 알려 주세요. 공원 운영팀이 확인해요.','support-help'));
+    if(!user){const login=el('a','대문에서 로그인','btn button');login.href=loginUrl();content.append(login);return;}
     const form=el('form',undefined,'support-form'),choices=el('fieldset',undefined,'support-choices');
     choices.append(el('legend','의견 종류'));
     for(const [code,label]of[['bug','고장 났어요'],['idea','이런 기능이 있으면 좋겠어요'],['other','기타']]){
-      const row=el('label'),input=el('input');input.type='radio';input.name='support-feedback-kind';input.value=code;input.checked=code==='bug';row.append(input,el('span',label));choices.append(row);
+      const row=el('label'),input=el('input');input.type='radio';input.name='support-feedback-kind';input.value=code;input.checked=code===drafts.kind;row.append(input,el('span',label));choices.append(row);
     }
-    const label=el('label','의견 내용'),field=el('textarea');field.id='support-feedback-body';label.htmlFor=field.id;limitText(field,2000);field.required=true;field.rows=5;
+    const label=el('label','의견 내용'),field=el('textarea');field.id='support-feedback-body';field.value=drafts.feedback;label.htmlFor=field.id;limitText(field,2000);field.required=true;field.rows=5;
     field.placeholder='어느 화면에서 무엇을 했을 때 어떻게 됐는지 적어 주세요.';
     const diagnosticNotice=el('p','고장 신고에는 최근 5분의 오류 기록이 함께 전달돼요. 비밀번호와 입력 내용은 포함하지 않아요.','support-help');
     diagnosticNotice.id='support-diagnostics-notice';
+    diagnosticNotice.hidden=drafts.kind!=='bug';
     choices.addEventListener('change',()=>{diagnosticNotice.hidden=choices.querySelector('input:checked')?.value!=='bug';});
     const send=el('button','보내기','btn button pri primary');send.type='submit';form.append(choices,diagnosticNotice,label,field,el('small','2,000자 이내 · 답변이 필요하면 문의·답변을 이용해 주세요.'),send);content.append(form);
     form.addEventListener('submit',async event=>{
@@ -175,7 +252,8 @@
       try{
         const {error}=await client.from('feedback').insert({user_id:user,kind,body:field.value.trim(),screen:(source+':'+String(getScreen()||'')).slice(0,40),app_version:getAppVersion(),user_agent:navigator.userAgent.slice(0,400),...bugDiagnostics(kind)});
         if(error)throw error;if(!valid(epoch,user))return;
-        content.replaceChildren(el('p','고마워요! 의견을 잘 받았어요.'),button('닫기',close));message.textContent='아지트 운영팀이 의견을 확인합니다.';keepFocus(epoch,user);
+        drafts.feedback='';drafts.kind='bug';
+        content.replaceChildren(el('p','고마워요! 의견을 잘 받았어요.'),button('닫기',close));message.textContent='공원 운영팀이 의견을 확인합니다.';keepFocus(epoch,user);
       }catch{if(valid(epoch,user))message.textContent='보내지 못했어요. 작성한 내용은 유지됩니다. 다시 시도해 주세요.';}
       finally{if(valid(epoch,user)){setBusy(false);send.disabled=false;field.disabled=false;choices.disabled=false;}}
     });
@@ -206,8 +284,10 @@
       finally{if(valid(epoch,user)){setBusy(false);send.disabled=false;cancel.disabled=false;choices.disabled=false;field.disabled=false;if(block)block.disabled=false;}}
     });
   }
-  function install(options) {
-    if(layer||!options.client)return;
+  function install(options={}) {
+    if(!Object.hasOwn(appNames,options.app)||!options.client)return;
+    if(layer)return options.app===app?window.OjjudaNoteSupport:undefined;
+    app=options.app;inquiryScope=app;
     client=options.client;getUserId=options.getUserId;source=['world','pajang'].includes(options.source)?options.source:'note';getScreen=options.getScreen||(()=>source);getAppVersion=options.getAppVersion||(()=>options.appVersion||'');
     onWithdrawal=typeof options.onWithdrawal==='function'?options.onWithdrawal:null;
     try { window.OjjudaDiagnostics?.bindAuth(client,getUserId); } catch { /* Reporting remains available without diagnostics. */ }
@@ -216,7 +296,7 @@
     const head=el('header',undefined,'management-head');title=el('h2','문의·의견');title.id='note-support-title';
     head.append(title,button('닫기',close));content=el('div',undefined,'management-body note-support-content');message=el('p','','management-message');message.setAttribute('role','status');
     tabs=el('nav',undefined,'support-tabs');tabs.setAttribute('aria-label','문의·의견 메뉴');
-    for(const [key,label] of [['feedback','의견 보내기'],['inquiries','문의·답변']]) {const tab=button(label,()=>{if(!busy){view=key;void renderView();}});tab.dataset.supportView=key;tabs.append(tab);}
+    for(const [key,label] of [['feedback','의견 보내기'],['inquiries','문의·답변']]) {const tab=button(label,()=>{if(!busy&&view!==key){view=key;void renderView();}});tab.dataset.supportView=key;tabs.append(tab);}
     withdrawalFooter=el('footer',undefined,'support-account-footer');withdrawalFooter.hidden=true;
     withdrawalDetails=el('details',undefined,'support-account-disclosure');
     withdrawalDetails.setAttribute('data-support-account','');
@@ -226,15 +306,25 @@
     withdrawalButton=button('회원 탈퇴 안내',()=>{
       const owner=withdrawalOwner;
       if(busy||layer.hidden||view==='report'||!withdrawalDetails.open||!owner||owner!==getUserId()||!onWithdrawal)return;
-      close();
-      if(owner===getUserId())onWithdrawal();
+      if(close()&&owner===getUserId())onWithdrawal();
     });
     withdrawalButton.setAttribute('data-support-withdrawal','');
     withdrawalDetails.append(withdrawalSummary,withdrawalButton);
     withdrawalFooter.append(withdrawalDetails);
     panel.append(head,tabs,content,message,withdrawalFooter);layer.append(panel);document.body.append(layer);
-    const entry=button('문의·의견',()=>show());entry.classList.add('support-entry');(document.querySelector('#note-help-actions')||document.querySelector('.note-tools'))?.append(entry);
     document.addEventListener('click',event=>{if(event.target.closest('[data-note-feedback]')){event.preventDefault();show(null,'feedback');}});
+    panel.addEventListener('click',event=>{
+      const link=event.target.closest('a[href]');
+      if(!link||link.target==='_blank'||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      if(busy){event.preventDefault();event.stopPropagation();return;}
+      if(!hasDraft())return;
+      if(link.dataset.supportPolicy){
+        event.preventDefault();event.stopPropagation();readPolicy(link);return;
+      }
+      if(!window.confirm('이동하면 작성 중인 글이 사라질 수 있어요. 이동할까요?')){
+        event.preventDefault();event.stopPropagation();
+      }
+    },true);
     layer.addEventListener('click',event=>{if(event.target===layer&&!busy)close();});
     layer.addEventListener('keydown',event=>{
       if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close();return;}

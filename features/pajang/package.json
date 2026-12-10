@@ -3,7 +3,8 @@
   "version": "2.0.0",
   "private": true,
   "scripts": {
-    "build": "esbuild src/main.tsx --bundle --minify --jsx=automatic --target=es2022 --outfile=assets/station.js"
+    "build": "esbuild src/main.tsx --bundle --minify --jsx=automatic --target=es2022 --outfile=assets/station.js",
+    "build:admin-characters": "esbuild src/app/admin-characters.tsx --bundle --minify --format=esm --jsx=automatic --target=es2022"
   },
   "dependencies": {
     "react": "19.2.6",

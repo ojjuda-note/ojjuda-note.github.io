@@ -78,6 +78,8 @@ test('the arcade entrance, piece controls, winning move and rematch work togethe
   const until=async(pred,limit=100)=>{for(let i=0;i<limit;i++){if(pred())return;await new Promise(r=>setTimeout(r,20));}assert.fail('state did not arrive');};
   const firstSeatReady=async()=>{
     const layer=doc.getElementById('first-seat');
+    // resetLocal awaits the guest access check before mounting the new board.
+    await until(()=>!layer.hidden);
     assert.equal(layer.hidden,false);
     assert.equal(first().textContent,'선 정하기');
     assert.equal(first().disabled,false);
@@ -387,8 +389,8 @@ test('an invited player returning to a finished room sees their own outcome once
   const channel={on(){return this;},subscribe(fn){fn('SUBSCRIBED');},async send(){}};
   const saves=[];let attempts=0;
   w.OjjudaGetClient=()=>({channel:()=>channel,async removeChannel(){},auth:{async getSession(){return {data:{session:null}};}}});
-  w.OjjudaGuestScores={async yut(round,won){
-    saves.push([round,won]);
+  w.OjjudaGuestScores={async yut(round,won,players){
+    saves.push([round,won,players]);
     if(++attempts===1)throw Error('offline');
     return {ok:true};
   }};
@@ -408,7 +410,7 @@ test('an invited player returning to a finished room sees their own outcome once
   await wait(()=>card.textContent.includes('월간 기록 저장됨'));
   assert.match(card.textContent,/산호 팀 패배 · 월간 기록 저장됨/);
   heartbeat();assert.equal(doc.querySelector('.game-result-card'),card);
-  assert.deepEqual(saves,[[game.roundId,false],[game.roundId,false]]);
+  assert.deepEqual(saves,[[game.roundId,false,2],[game.roundId,false,2]]);
   const online=[...card.querySelectorAll('button')].find(b=>b.textContent==='온라인 대전');online.click();
   await wait(()=>!doc.querySelector('.game-result-card')&&!doc.getElementById('setup').hidden);
   assert.equal(doc.querySelector('#entry-controls [aria-pressed=true]').textContent,'온라인 대전');

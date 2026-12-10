@@ -1,7 +1,7 @@
 import { CYCLES, isoToDay, todayInSeoul, addDays, calculate, makeSeries } from './engine.mjs?v=20261113-biorhythm1';
-import { CONTENT } from './content.mjs?v=20261113-biorhythm-paid1';
-import { BiorhythmPayment, PRICE } from './payment.mjs?v=20261113-biorhythm-paid1';
-import { createSavedBirthdays } from './saved-birthdays.mjs?v=20261113-biorhythm-paid1';
+import { CONTENT } from './content.mjs?v=20261208-zu2';
+import { BiorhythmPayment, PRICE } from './payment.mjs?v=20261208-zu2';
+import { createSavedBirthdays } from './saved-birthdays.mjs?v=20261208-zu2';
 
 const $ = (id) => document.getElementById(id);
 const html = (value) => String(value).replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -76,7 +76,7 @@ function renderPurchase() {
   const entitled = quoteIsActive();
   if (!busy) shownOffer = {charge:entitled ? 0 : PRICE,owner:billing.user,birth:$('birth-date').value,
     birthKey:quote?.birth === $('birth-date').value && quote.owner === billing.user ? quote.birthKey : null,epoch:inputRevision};
-  $('calculate-button').textContent = busy ? '이용 내역 확인 중…' : entitled ? '이어서 펼치기 · 0쭈' : '5쭈로 내 리듬 펼치기';
+  $('calculate-button').textContent = busy ? '이용 내역 확인 중…' : entitled ? '이어서 펼치기 · 0 ZU' : '5 ZU로 내 리듬 펼치기';
   $('calculate-button').disabled = busy || initializing;
   for (const id of ['sample-button','clear-button','birth-date','target-date','input-today']) $(id).disabled = busy;
   savedBirthdays.setDisabled(busy);
@@ -89,8 +89,8 @@ function renderPurchase() {
   }
   $('rhythm-form').setAttribute('aria-busy', String(busy));
   $('login-link').hidden = billing.signedIn;
-  $('wallet-balance').textContent = Number.isSafeInteger(billing.balance) ? `보유 ${billing.balance.toLocaleString('ko-KR')}쭈` : '';
-  $('purchase-offer').textContent = entitled ? `${expiryLabel(quote.receipt)}까지 다시 보기 0쭈 · 한국시간` : '5쭈 · 같은 생일로 결제 후 24시간 이용';
+  $('wallet-balance').textContent = Number.isSafeInteger(billing.balance) ? `보유 ${billing.balance.toLocaleString('ko-KR')} ZU` : '';
+  $('purchase-offer').textContent = entitled ? `${expiryLabel(quote.receipt)}까지 다시 보기 0 ZU · 한국시간` : '5 ZU · 같은 생일로 결제 후 24시간 이용';
   clearTimeout(quoteExpiryTimer);
   if (entitled) {
     const displayedQuote = quote;
@@ -126,8 +126,8 @@ async function refreshQuote() {
 function expireReading() {
   if (sample || !current) return;
   quote = null; discardResult(); renderPurchase();
-  $('payment-status').textContent = '24시간 이용이 끝났어요. 다시 펼치기를 눌러야 새로 5쭈를 사용해요.';
-  announce('이용 시간이 끝났어요. 다시 펼치려면 5쭈 버튼을 눌러 주세요.');
+  $('payment-status').textContent = '24시간 이용이 끝났어요. 다시 펼치기를 눌러야 새로 5 ZU를 사용해요.';
+  announce('이용 시간이 끝났어요. 다시 펼치려면 5 ZU 버튼을 눌러 주세요.');
 }
 
 function hasAccess() {
@@ -154,7 +154,7 @@ async function initializeBilling() {
     try { window.OjjudaSiteUsage?.configure({client:billing.client}); } catch {} // Analytics never block the calculator.
     if (billing.signedIn) {
       await billing.status();
-      $('payment-status').textContent = '펼치기를 눌렀을 때만 쭈를 사용해요.';
+      $('payment-status').textContent = '펼치기를 눌렀을 때만 ZU를 사용해요.';
       if (validBirthInput()) void refreshQuote();
     } else $('payment-status').textContent = '로그인 후 내 리듬을 펼칠 수 있어요. 샘플은 누구나 무료로 볼 수 있어요.';
   } catch (error) { $('payment-status').textContent = error.message; }
@@ -342,7 +342,7 @@ async function submit() {
     if (!stillCurrent()) return;
     if (acceptedOffer.birthKey && acceptedOffer.birthKey !== status.birth_key) throw Object.assign(new Error('입력 정보가 바뀌었어요. 다시 확인해 주세요.'), {code:'input_changed'});
     quote = {birth:dates.birth,owner:billing.user,birthKey:status.birth_key,receipt:status.entitlement};
-    if (!status.entitlement && clickedCharge === 0) throw Object.assign(new Error('이용 시간이 끝나 금액이 5쭈로 바뀌었어요. 확인한 뒤 다시 눌러 주세요.'), {code:'price_changed'});
+    if (!status.entitlement && clickedCharge === 0) throw Object.assign(new Error('이용 시간이 끝나 금액이 5 ZU로 바뀌었어요. 확인한 뒤 다시 눌러 주세요.'), {code:'price_changed'});
     const receipt = status.entitlement || await billing.buy(dates.birth, {expectedCharge:clickedCharge,isCurrent:stillCurrent});
     if (!stillCurrent()) return;
     if (!billing.isActive(receipt)) throw Object.assign(new Error('이용 시간이 끝났어요. 다시 펼치기를 눌러 주세요.'), {code:'access_expired'});
@@ -350,7 +350,7 @@ async function submit() {
     setAccess(dates.birth, receipt);
     display(dates.birth, dates.target, {focus:true});
     if (!wasSample) savedBirthdays.save(dates.birth,{announce:false,expectedOwner:ownerAtClick});
-    $('payment-status').textContent = receipt.charged === PRICE && !status.entitlement ? '5쭈를 사용했어요. 같은 생일은 24시간 동안 다시 볼 수 있어요.' : '이용 중인 같은 생일의 결과를 추가 차감 없이 열었어요.';
+    $('payment-status').textContent = receipt.charged === PRICE && !status.entitlement ? '5 ZU를 사용했어요. 같은 생일은 24시간 동안 다시 볼 수 있어요.' : '이용 중인 같은 생일의 결과를 추가 차감 없이 열었어요.';
     announce(`${readableDate(dates.target)}의 리듬을 펼쳤어요.`);
   } catch (error) {
     if (stillCurrent()) {
@@ -493,5 +493,5 @@ renderStaticContent();
 $('birth-date').max = todayInSeoul();
 $('target-date').value = todayInSeoul();
 for (const id of ['sample-button','clear-button']) $(id).disabled = false;
-$('payment-status').textContent = '로그인과 보유한 쭈를 확인하고 있어요…';
+$('payment-status').textContent = '로그인과 보유한 ZU를 확인하고 있어요…';
 void initializeBilling();

@@ -5,11 +5,140 @@
     ],
     "target": {
       "namespace": "android_app",
+      "package_name": "kr.ojjuda.lifetime",
+      "sha256_cert_fingerprints": [
+        "78:55:57:B9:A6:AC:2B:E9:CD:6A:AD:CC:41:8C:FF:84:6B:DD:C4:9E:7F:66:CB:AB:11:EB:1B:46:24:51:89:3F",
+        "20:39:76:D0:0F:6D:6A:C3:36:33:FF:01:D3:C4:C3:03:32:DA:5A:E2:E8:46:11:01:1F:00:C5:15:43:F5:0F:B3"
+      ]
+    },
+    "relation_extensions": {
+      "delegate_permission/common.handle_all_urls": {
+        "dynamic_app_link_components": [
+          {
+            "/": "/lifetime"
+          },
+          {
+            "/": "/lifetime/*"
+          },
+          {
+            "/": "*",
+            "exclude": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kr.ojjuda.star",
+      "sha256_cert_fingerprints": [
+        "E6:C0:EC:67:D8:15:4E:FD:AF:3D:81:4E:EE:3D:27:06:03:50:6F:D4:B3:A2:23:38:8B:1F:EB:15:10:10:E1:85",
+        "CC:85:62:A9:35:5C:15:3F:54:EE:62:7E:F7:04:3E:2B:56:00:73:FF:03:A5:67:C5:7E:63:F8:73:21:79:45:79"
+      ]
+    },
+    "relation_extensions": {
+      "delegate_permission/common.handle_all_urls": {
+        "dynamic_app_link_components": [
+          {
+            "/": "/star"
+          },
+          {
+            "/": "/star/*"
+          },
+          {
+            "/": "*",
+            "exclude": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
       "package_name": "kr.ojjuda.agit",
       "sha256_cert_fingerprints": [
         "99:24:73:40:5B:48:1B:CA:D0:B9:88:32:F1:1C:81:E4:12:57:79:A1:91:B1:1F:9E:A0:FA:5E:B4:22:54:B9:33",
         "30:3A:6A:E5:47:FA:7B:8C:D2:09:CE:14:56:6D:72:7F:E4:43:99:E6:94:F9:C5:0B:5C:9E:8E:D2:23:79:9E:26"
       ]
+    },
+    "relation_extensions": {
+      "delegate_permission/common.handle_all_urls": {
+        "dynamic_app_link_components": [
+          {
+            "/": "/park",
+            "exclude": true
+          },
+          {
+            "/": "/park/*",
+            "exclude": true
+          },
+          {
+            "/": "/note",
+            "exclude": true
+          },
+          {
+            "/": "/note/*",
+            "exclude": true
+          },
+          {
+            "/": "/pajang",
+            "exclude": true
+          },
+          {
+            "/": "/pajang/*",
+            "exclude": true
+          },
+          {
+            "/": "/features/pajang",
+            "exclude": true
+          },
+          {
+            "/": "/features/pajang/*",
+            "exclude": true
+          },
+          {
+            "/": "/world.html",
+            "?": {
+              "tab": "park"
+            },
+            "exclude": true
+          },
+          {
+            "/": "/world.html",
+            "?": {
+              "place": "park"
+            },
+            "exclude": true
+          },
+          {
+            "/": "/lifetime",
+            "exclude": true
+          },
+          {
+            "/": "/lifetime/*",
+            "exclude": true
+          },
+          {
+            "/": "/star",
+            "exclude": true
+          },
+          {
+            "/": "/star/*",
+            "exclude": true
+          },
+          {
+            "/": "*"
+          }
+        ]
+      }
     }
   },
   {
@@ -23,6 +152,28 @@
         "96:01:36:FF:F5:B3:27:DE:7F:C9:08:D9:44:97:5B:DE:DF:0C:DF:CE:F8:1E:8D:DB:A4:F5:88:1F:CC:CA:17:A0",
         "9F:E2:BE:07:19:60:CC:AB:D3:37:DC:CF:36:F4:23:78:33:5C:AF:0F:55:01:DD:04:30:94:F6:D8:2D:10:17:89"
       ]
+    },
+    "relation_extensions": {
+      "delegate_permission/common.handle_all_urls": {
+        "dynamic_app_link_components": [
+          {
+            "/": "/pajang"
+          },
+          {
+            "/": "/pajang/*"
+          },
+          {
+            "/": "/features/pajang"
+          },
+          {
+            "/": "/features/pajang/*"
+          },
+          {
+            "/": "*",
+            "exclude": true
+          }
+        ]
+      }
     }
   },
   {
@@ -36,6 +187,40 @@
         "5B:66:ED:65:F9:74:BB:1C:5B:15:8E:CF:DB:A7:18:C7:6F:9C:C8:6C:5B:67:45:1B:5F:95:74:55:28:D0:9E:B1",
         "A5:9C:39:4A:4B:50:5D:DF:C3:BE:D3:28:09:1C:BA:C0:27:14:C6:AA:93:D8:F7:2B:08:15:8D:93:2A:5F:29:2D"
       ]
+    },
+    "relation_extensions": {
+      "delegate_permission/common.handle_all_urls": {
+        "dynamic_app_link_components": [
+          {
+            "/": "/park"
+          },
+          {
+            "/": "/park/*"
+          },
+          {
+            "/": "/note"
+          },
+          {
+            "/": "/note/*"
+          },
+          {
+            "/": "/world.html",
+            "?": {
+              "tab": "park"
+            }
+          },
+          {
+            "/": "/world.html",
+            "?": {
+              "place": "park"
+            }
+          },
+          {
+            "/": "*",
+            "exclude": true
+          }
+        ]
+      }
     }
   }
 ]

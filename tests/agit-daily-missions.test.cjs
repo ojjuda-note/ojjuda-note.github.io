@@ -12,7 +12,7 @@ assert.deepEqual(
     const date = new Date(Date.parse(day + 'T00:00:00Z') + offset * 86400000).toISOString().slice(0, 10);
     return hub.visitTarget(date).id;
   }),
-  ['festival', 'restaurants', 'fanpages', 'group', 'festival', 'restaurants', 'fanpages', 'group'],
+  ['festival', 'restaurants', 'group', 'festival', 'restaurants', 'group', 'festival', 'restaurants'],
   'the target page rotates in order at the KST date boundary'
 );
 

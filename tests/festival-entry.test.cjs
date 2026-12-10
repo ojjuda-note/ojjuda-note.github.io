@@ -6,8 +6,9 @@ function section(start,end){
  assert.ok(from>=0&&to>from,'the tested production section exists: '+start);
  return world.slice(from,to);
 }
-const launch=section('function Al(','// User-requested exits ask first;');
-const route=section('function openWorldGameLink(','// Member rooms use their own account;');
+const launch=section('function worldPlayFeatureAllowed(','// User-requested exits ask first;');
+const route=section('function openWorldGameLink(', 'function notifyStreakSaved(');
+const dailyAction=section("sr['agit-daily']=function", "sr['agit-park']=function");
 const teardown=section('function El(){',"window.addEventListener('pagehide'");
 
 // Exercise the real rendered catalog, so registration cannot accidentally add
@@ -18,16 +19,22 @@ vm.runInContext(section('var _r=',',Z=360'),catalog);
 vm.runInContext(section('function Df(){','function eo(){'),catalog);
 vm.runInContext(section('function worldRankGames(','function openWorldBoardGame('),catalog);
 assert.equal(catalog._r.festival.name,'축제일정');assert.equal(catalog._r.festival.test,true);
-const markup=catalog.Df(),grids=[...markup.matchAll(/data-arcade-games="([^"]+)"[^>]*>([\s\S]*?)<\/div>/g)];
-assert.equal(grids.at(-1)[1],'test','the test section remains after regular games');
-assert.equal((markup.match(/data-v="festival"/g)||[]).length,1,'festival has exactly one entry');
-assert.match(grids.at(-1)[2],/data-v="festival"/);
-assert.ok(grids.slice(0,-1).every(grid=>!grid[2].includes('data-v="festival"')));
-const festivalButton=markup.match(/<button\b[^>]*data-v="festival"[^>]*>([\s\S]*?)<\/button>/);
-assert.ok(festivalButton,'the daily section renders a festival button');
-assert.doesNotMatch(festivalButton[1],/game-test-badge|v?1\.0\.0/,'the festival card has no redundant category badge or version');
+const hub=require('../features/home/agit-hub.js');
+const home=hub.markup({},catalog._r,'2026-12-04');
+const daily=home.match(/<section[^>]*id="agit-daily"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+assert.ok(daily,'the Agit home renders the daily directory');
+const festivalButtons=daily.match(/<button\b[^>]*data-v="festival"[^>]*>[\s\S]*?<\/button>/g)||[];
+assert.equal(festivalButtons.length,0,'the home does not duplicate the outing tools under the app entry');
+const outingEntries=daily.match(/<a\b[^>]*href="\/doori\/"[^>]*>[\s\S]*?<\/a>/g)||[];
+assert.equal(outingEntries.length,1,'the daily directory has one entry to the shared outing app');
+assert.doesNotMatch(outingEntries[0],/game-test-badge|v?\d+\.\d+\.\d+/,'the app entry has no test badge or version');
+const cover=outingEntries[0].match(/<img[^>]*src="([^"?]+)/)?.[1];
+assert.ok(cover&&fs.existsSync(path.join(root,cover)),'the outing cover is shipped with the home');
+const arcadeGroups=[...catalog.Df().matchAll(/data-arcade-games="([^"]+)"[^>]*>([\s\S]*?)<\/div>/g)];
+assert.equal(arcadeGroups.at(-1)[1],'test','the arcade daily section follows the game grids');
+assert.equal((arcadeGroups.at(-1)[2].match(/data-v="festival"/g)||[]).length,1);
+assert.ok(arcadeGroups.slice(0,-1).every(grid=>!grid[2].includes('data-v="festival"')),'festival never appears among playable games');
 assert.equal(catalog.worldRankGames().festival,undefined,'festival information does not enter score rankings');
-assert.ok(fs.existsSync(path.join(root,'assets/design/games/festival.svg')));
 
 // A small DOM harness drives the bridge's actual close, Escape and load handlers.
 function bridgeFixture(){
@@ -35,7 +42,12 @@ function bridgeFixture(){
  class Element extends EventTarget{
   constructor(tag){super();this.tagName=tag;this.isConnected=false;this.open=false;this.attributes={};}
   setAttribute(name,value){this.attributes[name]=value;}
-  set innerHTML(html){this.backButton=new Element('button');this.homeLink=new Element('a');this.homeLink.href='/world.html';this.frame=new Element('iframe');this.frame.src=html.match(/<iframe[^>]*src="([^"]+)"/)[1];}
+  set innerHTML(html){
+   assert.match(html,/<header[^>]*><button[^>]*aria-label="아지트로 돌아가기"/,'the return control is first in the header');
+   this.backButton=new Element('button');this.homeLink=new Element('a');
+   this.homeLink.href=html.match(/<a class="agit-home-link" href="([^"]+)"/)[1];
+   this.frame=new Element('iframe');this.frame.src=html.match(/<iframe[^>]*src="([^"]+)"/)[1];
+  }
   querySelector(selector){return selector==='iframe'?this.frame:selector==='.agit-home-link'?this.homeLink:selector==='header button'?this.backButton:null;}
   showModal(){this.open=true;}close(){this.open=false;}remove(){this.isConnected=false;}
   focus(){focused=this;document.activeElement=this;}click(){this.dispatchEvent(new Event('click'));}
@@ -75,27 +87,36 @@ assert.equal(f.document.body.classList.contains('gaming'),true,'pre-existing gam
 // Use the real asset loader and route; resource completion is explicit, with no
 // network, account service or running game needed by this integration test.
 function routeFixture(){
- const resources=[],opens=[];let rendered=0,closed=0;
- const document={head:{append:node=>resources.push(node)},createElement:tag=>({tagName:tag,remove(){}}),getElementById:()=>null,querySelector:()=>null};
+ const resources=[],opens=[],visits=[];let rendered=0,closed=0;
+ const document={documentElement:{dataset:{}},head:{append:node=>resources.push(node)},createElement:tag=>({tagName:tag,remove(){}}),getElementById:()=>null,querySelector:()=>null};
  const boot=vm.createContext({URL,Promise,console,document,setTimeout,clearTimeout,
-  window:{OjjudaFestivalSchedule:{open:options=>{opens.push(options);assert.equal(boot.g.tab,'place');assert.equal(boot.g.place.id,'arcade');},close:()=>{closed++;}}},
-  location:{href:'https://ojjuda.kr/world.html?game=festival'},D:{online:false},g:{tab:'arcade',place:null},
+  window:{OjjudaFestivalSchedule:{open:options=>opens.push(options),close:()=>{closed++;}}},
+  location:{href:'https://ojjuda.kr/world.html?game=festival'},D:{online:false},g:{tab:'hub',place:null},_r:catalog._r,markAgitPageVisit:id=>visits.push(id),
   worldGameAssetRequest:0,worldClosingGames:null,worldRecommendedRestaurants:null,R:null,worldEntryRouted:false,worldGameEntryGate:()=>true,M:()=>{},
   py:()=>{},H:()=>{rendered++;},sr:{tab:({tab})=>{boot.g.tab='place';boot.g.place={id:tab};}},
   worldParkNotes:null,resolveWorldProfilePhoto:()=>{},m1:()=>{},x1:()=>Promise.resolve(),bm:true});
- vm.runInContext(assets,boot);vm.runInContext(launch,boot);vm.runInContext(route,boot);vm.runInContext(teardown,boot);
- return{boot,resources,opens,rendered:()=>rendered,closed:()=>closed,async finish(){
+ vm.runInContext(assets,boot);vm.runInContext(launch,boot);vm.runInContext(route,boot);vm.runInContext(dailyAction,boot);vm.runInContext(teardown,boot);
+ return{boot,resources,opens,visits,rendered:()=>rendered,closed:()=>closed,async finish(){
   for(const node of resources)node.onload();
   await boot.window.OjjudaGameAssets.load('festival');await Promise.resolve();
  }};
 }
 (async()=>{
+ const homeEntry=routeFixture();
+ homeEntry.boot.D.online=true;homeEntry.boot.D.user={id:'member'};
+ homeEntry.boot.sr['agit-daily']({v:'festival'});
+ assert.equal(homeEntry.boot.g.tab,'hub','opening a daily tile keeps the home as its return destination');
+ assert.equal(homeEntry.opens.length,0,'home entry waits for the lazy resources');
+ await homeEntry.finish();
+ assert.deepEqual(homeEntry.visits,['festival']);
+ assert.equal(homeEntry.opens[0].owner,'member');
+ assert.equal(homeEntry.opens[0].authorized(),true);
  const cold=routeFixture(),{boot}=cold;
  const archeryVersion=boot.window.OjjudaGameAssets.version('archery');
  assert.match(archeryVersion,/^\d+\.\d+\.\d+$/,'archery declares its own game release');
  assert.equal(cold.resources.length,0,'festival assets do not load on ordinary shell startup');
  assert.equal(boot.window.OjjudaGameAssets.ready('festival'),false);
- boot.my();assert.equal(cold.resources.length,2);assert.equal(cold.opens.length,0,'direct entry waits for both lazy assets');
+ boot.my();assert.equal(boot.g.tab,'place');assert.equal(boot.g.place.id,'arcade','direct game links keep their arcade route');assert.equal(cold.resources.length,2);assert.equal(cold.opens.length,0,'direct entry waits for both lazy assets');
  const urls=cold.resources.map(node=>node.src||node.href);
  assert.ok(urls.some(url=>url.startsWith('/games/festival-schedule/world-festival-schedule.js?v=')));
  assert.ok(urls.some(url=>url.startsWith('/games/festival-schedule/world-festival-schedule.css?v=')));
@@ -117,14 +138,15 @@ function routeFixture(){
  }
  const revision=JSON.parse(read('game-release.json')).revision;
  assert.equal(boot.window.OjjudaGameAssets.revision,revision);assert.ok(world.includes('/shared/games/world-game-assets.js?v='+revision));
- assert.equal(boot.window.OjjudaGameAssets.version('festival'),'1.6.2');
+ assert.match(boot.window.OjjudaGameAssets.version('festival'),/^\d+\.\d+\.\d+$/,'festival has its own semantic release version');
  assert.equal(boot.window.OjjudaGameAssets.version('archery'),archeryVersion,'loading festival preserves the independent archery release');
  const festivalRevision=new URL(urls.find(url=>url.includes('.js?')),'https://ojjuda.kr').searchParams.get('v');
  assert.ok(festivalRevision,'the updated festival wrapper has its own cache revision');
- const festivalContentRevision=new URL(urls.find(url=>url.includes('.css?')),'https://ojjuda.kr').searchParams.get('v');
- assert.equal(bridge.match(/src="\/games\/festival-schedule\/index\.html\?v=([^&"]+)/)?.[1],festivalContentRevision,'the unchanged festival content and stylesheet keep their shared cache revision');
- assert.equal(read('games/festival-schedule/index.html').match(/app\.js\?v=([^"]+)/)?.[1],festivalContentRevision,'the festival iframe loads its matching app revision');
+ assert.equal(bridge.match(/src="\/games\/festival-schedule\/index\.html\?v=([^&"]+)/)?.[1],festivalRevision,'the loaded bridge opens the matching iframe release');
+ const page=read('games/festival-schedule/index.html');
+ assert.equal(page.match(/app\.js\?v=([^"]+)/)?.[1],festivalRevision,'the iframe loads its matching app revision');
+ assert.equal(page.match(/\.\/style\.css\?v=([^"]+)/)?.[1],festivalRevision,'the iframe loads its matching styles');
  assert.equal(world.match(/var Go="([^"]+)"/)?.[1],JSON.parse(read('version.json')).version,'the separate Agit version remains internally consistent');
  assert.ok(world.includes("gameDialog.dispatchEvent(new Event('cancel'")&&bridge.includes("addEventListener('cancel'"),'app Back runs the festival exit handler');
- console.log('PASS: festival test-only entry, lazy cold routing, isolated account access, iframe cleanup, focus return and independent release');
+ console.log('PASS: festival home and direct entries, lazy cold routing, isolated account access, iframe cleanup, focus return and independent release');
 })().catch(error=>{console.error(error);process.exitCode=1;});

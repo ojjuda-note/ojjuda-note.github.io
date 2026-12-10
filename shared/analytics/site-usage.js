@@ -5,16 +5,14 @@
   const HOSTS = new Set(['ojjuda.kr','www.ojjuda.kr','ojjuda.com','www.ojjuda.com','ojjuda-note.github.io']);
   const GAMES = new Set(['chacha_rush','solitaire','archery','sacheonseong','mines','saetbyeol',
     'mole','runner','stacker','breakout','spot','screw','bang','tank','tour','ttang',
-    'janggi','chess','billiards','matgo','poker','roulette','photo_ttang']);
-  const FEATURES = new Set(['agit','arcade','park','pajang','settings','portal','group','fanpages',
-    'restaurants','festival','tarot','saju','biorhythm','game_other',...[...GAMES].map(game => 'game_' + game)]);
+    'janggi','chess','billiards','matgo','photo_ttang']);
+  const FEATURES = new Set(['agit','arcade','park','pajang','settings','portal','group',
+    'restaurants','festival','biorhythm','game_other',...[...GAMES].map(game => 'game_' + game)]);
   const FORTUNE_PAGES = Object.freeze({
-    '/games/moonlit-tarot':'tarot','/games/moonlit-tarot/':'tarot','/games/moonlit-tarot/index.html':'tarot',
-    '/games/starlit-saju':'saju','/games/starlit-saju/':'saju','/games/starlit-saju/index.html':'saju',
     '/features/biorhythm':'biorhythm','/features/biorhythm/':'biorhythm','/features/biorhythm/index.html':'biorhythm'
   });
   const DETAILS = new Set(['agit_stamp','agit_mission','agit_recommended_game','agit_group',
-    'agit_festival','agit_restaurants','agit_fanpages','arcade_game_other',
+    'agit_festival','agit_restaurants','arcade_game_other',
     ...[...GAMES].map(game => 'arcade_game_' + game)]);
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   let client, canRecord = () => true, running = false, clockOffset = 0, retryAfter = 0, retryTimer;
@@ -104,6 +102,7 @@
     void flush();
   }
   function initialFeature() {
+    if (/^\/pajang(?:\/index\.html|\/)?$/.test(location.pathname)) return 'pajang';
     if (/^\/features\/pajang(?:\/(?:index|station|feed)\.html|\/)?$/.test(location.pathname)) return 'pajang';
     if (Object.hasOwn(FORTUNE_PAGES,location.pathname)) return FORTUNE_PAGES[location.pathname];
     const params = new URL(location.href).searchParams;
@@ -131,9 +130,6 @@
       track('feature',daily.dataset.v);
       track('detail','agit_' + daily.dataset.v);
       return;
-    }
-    if (event.target.closest('[data-act="agit-fan"]')) {
-      track('feature','fanpages'); track('detail','agit_fanpages'); return;
     }
     const tab = event.target.closest('[data-tab]')?.dataset.tab;
     const feature = ({hub:'agit',arcade:'arcade',park:'park',my:'settings'})[tab];

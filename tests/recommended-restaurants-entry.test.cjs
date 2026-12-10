@@ -53,6 +53,23 @@ function fixture(query='') {
   assert.equal(normal.$('[data-rr=dialog],.restaurant-guide-dialog'),null,'one Back leaves both layers for the arcade');
   assert.equal(normal.w.document.body.classList.contains('gaming'),false);
  }finally{normal.close();}
+ for(const member of [true,false]){
+  const entry=fixture('?game=restaurants&restaurantId=102베이커리&from=together');try{
+   if(member)entry.setUser(A);
+   entry.api.route();
+   const url=new URL(entry.$('.restaurant-guide-dialog iframe').src);
+   assert.equal(url.searchParams.get('restaurantId'),'102베이커리');
+   assert.equal(url.searchParams.get('from'),'together');
+   assert.equal(url.searchParams.has('member-ratings'),member);
+   assert.equal(entry.$('.restaurant-guide-header button').textContent,'← 같이');
+   assert.equal(entry.calls.length,0);
+  }finally{entry.close();}
+ }
+ const invalid=fixture('?game=restaurants&restaurantId=https%3A%2F%2Fexample.test&from=external');try{
+  invalid.api.route();const params=new URL(invalid.$('.restaurant-guide-dialog iframe').src).searchParams;
+  assert.equal(params.has('restaurantId'),false);assert.equal(params.has('from'),false);
+  assert.equal(invalid.$('.restaurant-guide-header button').textContent,'← 아지트');
+ }finally{invalid.close();}
  for(const query of ['?game=recommendations','?game=restaurants&restaurantView=recommendations']){
   const guest=fixture(query);try{
    guest.api.route();assert.ok(guest.$('.restaurant-guide-dialog iframe'),query+' creates the directory first');assert.ok(guest.$('[data-rr=dialog]'),query+' opens its recommendation child');

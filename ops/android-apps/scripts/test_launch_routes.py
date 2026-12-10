@@ -1,35 +1,47 @@
 """Native app launch tests; run after prepare_resources.py in Android CI."""
 import json
+from datetime import date
 import unittest
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from launch_routes import LAUNCH_ROUTES, WEB_ORIGIN, direct_entry
-from prepare_resources import OUTPUT, PROJECT
+from launch_routes import LAUNCH_ROUTES, NEW_APPS, WEB_ORIGIN, direct_entry
+from prepare_resources import OUTPUT, PROJECT, app_links_filters, flavor_manifest, themes_for, initial_theme, LAUNCHER_ART, CALENDAR_PATH
+
+ANDROID = "{http://schemas.android.com/apk/res/android}"
+BASELINE_APPS = ("agit", "park", "pajang")
 
 
 class TestNativeLaunchRoutes(unittest.TestCase):
     def test_every_app_opens_its_service_instead_of_a_second_splash(self):
-        self.assertEqual(set(LAUNCH_ROUTES), {"agit", "park", "pajang"})
-        self.assertEqual(LAUNCH_ROUTES["agit"]["start"], "/world.html?tab=hub")
-        self.assertEqual(LAUNCH_ROUTES["park"]["start"], "/world.html?place=park")
+        self.assertEqual(set(LAUNCH_ROUTES), {"agit", "park", "pajang", "lifetime", "star"})
+        self.assertEqual(LAUNCH_ROUTES["agit"]["start"], "/world.html?tab=hub&play_store=1")
+        self.assertEqual(LAUNCH_ROUTES["park"]["start"], "/park/")
         self.assertEqual(LAUNCH_ROUTES["pajang"]["start"], "/features/pajang/")
+        self.assertEqual(LAUNCH_ROUTES["lifetime"]["start"], "/lifetime/")
+        self.assertEqual(LAUNCH_ROUTES["star"]["start"], "/star/")
         for app, route in LAUNCH_ROUTES.items():
             with self.subTest(app=app):
                 baseline_path = PROJECT / "baselines" / (app + ".json")
-                baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
-                original = baseline_path.read_bytes()
-                strings, manifest = direct_entry(app, baseline)
+                if app in BASELINE_APPS:
+                    baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+                    original = baseline_path.read_bytes()
+                    strings, manifest_json = direct_entry(app, baseline)
+                    self.assertEqual(baseline_path.read_bytes(), original, "original AAB evidence is immutable")
+                    self.assertTrue(baseline["strings"]["launchUrl"].startswith("https://ojjuda.com/"),
+                                    "historic entry route remains recorded as originally shipped")
+                else:
+                    self.assertFalse(baseline_path.exists(), "a new product has no original AAB metadata")
+                    strings, manifest_json = direct_entry(app, None)
+                    self.assertEqual(NEW_APPS[app]["name"], strings["appName"])
                 self.assertEqual(strings["launchUrl"], WEB_ORIGIN + route["start"])
                 self.assertEqual(strings["hostName"], "ojjuda.kr")
                 self.assertEqual(strings["webManifestUrl"], WEB_ORIGIN + route["manifest"])
-                self.assertEqual(manifest["start_url"], route["start"])
-                self.assertEqual(manifest["id"], route["id"])
-                self.assertEqual(manifest["scope"], route["scope"])
-                self.assertTrue(all(icon["src"].startswith(route["icons"]) for icon in manifest["icons"]))
-                self.assertEqual(baseline_path.read_bytes(), original, "original AAB evidence is immutable")
-                self.assertTrue(baseline["strings"]["launchUrl"].startswith("https://ojjuda.com/"),
-                                "historic entry route remains recorded as originally shipped")
+                self.assertEqual(manifest_json["start_url"], route["start"])
+                self.assertEqual(manifest_json["id"], route["id"])
+                self.assertEqual(manifest_json["scope"], route["scope"])
+                self.assertTrue(all(icon["src"].startswith(route["icons"]) for icon in manifest_json["icons"]))
+                self.assertEqual([icon["sizes"] for icon in manifest_json["icons"]], ["192x192", "512x512", "512x512"])
 
     def test_wrong_package_and_unlisted_apps_are_rejected(self):
         original = json.loads((PROJECT / "baselines/agit.json").read_text(encoding="utf-8"))
@@ -37,6 +49,75 @@ class TestNativeLaunchRoutes(unittest.TestCase):
             direct_entry("park", original)
         with self.assertRaises(ValueError):
             direct_entry("other", original)
+        with self.assertRaises(ValueError):
+            direct_entry("other", None)
+
+    def test_only_one_app_claims_each_service_link(self):
+        for host in ("ojjuda.kr", "ojjuda.com"):
+            for path, expected in (
+                ("/park", "park"), ("/park/", "park"), ("/park/guardian/", "park"),
+                ("/note/index.html", "park"), ("/pajang", "pajang"), ("/pajang/", "pajang"),
+                ("/features/pajang/station.html", "pajang"), ("/agit/", "agit"),
+                ("/lifetime/", "lifetime"), ("/star/", "star"), ("/star/stories.html", "star"),
+                ("/parked/", None), ("/pajang-story/", None), ("/world.html", None),
+                ("/", "park" if host == "ojjuda.com" else None),
+            ):
+                with self.subTest(host=host, path=path):
+                    owners = []
+                    for app in LAUNCH_ROUTES:
+                        wrapped = ('<manifest xmlns:android="http://schemas.android.com/apk/res/android">'
+                                   + app_links_filters(app) + "</manifest>")
+                        for intent in ET.fromstring(wrapped).findall("intent-filter"):
+                            data = intent.findall("data")
+                            if not any(item.get(ANDROID + "host") == host for item in data):
+                                continue
+                            if any(item.get(ANDROID + "path") == path
+                                   or (item.get(ANDROID + "pathPrefix") is not None
+                                       and path.startswith(item.get(ANDROID + "pathPrefix")))
+                                   for item in data):
+                                owners.append(app)
+                    # New products are published on ojjuda.kr only; the legacy .com
+                    # domain keeps its original three apps.
+                    if host == "ojjuda.com" and expected in ("lifetime", "star"):
+                        expected = None
+                    self.assertEqual(owners, [expected] if expected else [])
+
+    def test_only_one_launcher_per_app_with_previous_component_ids_preserved(self):
+        for app in LAUNCH_ROUTES:
+            for initial in LAUNCHER_ART:
+                with self.subTest(app=app, initial=initial):
+                    xml = ET.fromstring(flavor_manifest(app, initial))
+                    all_aliases = xml.findall(".//activity-alias")
+                    launchers = [a for a in all_aliases if a.find(
+                        "intent-filter/category[@" + ANDROID + "name='android.intent.category.LAUNCHER']") is not None]
+                    enabled = [a for a in launchers if a.get(ANDROID + "enabled") == "true"]
+                    self.assertEqual(len(launchers), 15)
+                    self.assertEqual([a.get(ANDROID + "name") for a in enabled],
+                                     ["${applicationId}.icon." + initial])
+                    self.assertEqual([a.get(ANDROID + "name") for a in launchers],
+                                     ["${applicationId}.icon." + key for key in themes_for(app)])
+                    for a in all_aliases:
+                        self.assertEqual(a.get(ANDROID + "targetActivity"), "${applicationId}.LauncherActivity")
+                    bridge = [a for a in all_aliases if a not in launchers]
+                    self.assertEqual([a.get(ANDROID + "name") for a in bridge],
+                                     [] if app in BASELINE_APPS else ["${applicationId}.icon.default"])
+                    for a in bridge:
+                        self.assertIsNone(a.find("intent-filter"))
+                    self.assertIsNotNone(xml.find(".//receiver[@" + ANDROID + "name='kr.ojjuda.shell.SeasonalIconReceiver']"))
+                    self.assertIsNotNone(xml.find(".//activity[@" + ANDROID + "name='${applicationId}.LauncherActivity']"))
+
+    def test_initial_theme_matches_the_korean_calendar(self):
+        self.assertEqual(len(set(LAUNCHER_ART.values())), 15)
+        for month in range(1, 12):
+            self.assertEqual(LAUNCHER_ART[initial_theme(date(2036, month, 12))], f"m{month:02}")
+        for day, expected in [
+            ("2026-11-30", "m11"), ("2026-12-01", "christmas"), ("2026-12-25", "christmas"),
+            ("2026-12-26", "newyear"), ("2027-01-01", "newyear"), ("2027-01-02", "winter"),
+        ]:
+            self.assertEqual(initial_theme(date.fromisoformat(day)), expected)
+        for event in json.loads(CALENDAR_PATH.read_text())["datedEvents"]:
+            for name in ("start", "eventDate", "end"):
+                self.assertEqual(initial_theme(date.fromisoformat(event[name])), event["theme"])
 
     def test_generated_native_resources_use_approved_start(self):
         # Android CI runs this test immediately after prepare_resources.py.
@@ -55,6 +136,20 @@ class TestNativeLaunchRoutes(unittest.TestCase):
                 self.assertEqual(bundled["start_url"], route["start"])
                 self.assertEqual(bundled["scope"], route["scope"])
                 self.assertEqual(bundled["id"], route["id"])
+                self.assertTrue((base / "drawable-nodpi/splash.png").is_file())
+                self.assertEqual((base / "raw/seasonal_icon_calendar.json").read_text(), CALENDAR_PATH.read_text())
+                active = ET.parse(base.parent / "AndroidManifest.xml").findall(".//activity-alias")
+                self.assertEqual([a.get(ANDROID + "icon") for a in active
+                                  if a.get(ANDROID + "enabled") == "true" and a.find("intent-filter") is not None],
+                                 ["@mipmap/icon_" + strings["launcher_initial_theme"]])
+                self.assertFalse(list(base.glob("mipmap-*/*.png")))
+                for alias in themes_for(app):
+                    self.assertEqual(ET.parse(base / f"mipmap-anydpi/icon_{alias}.xml").getroot().tag, "vector")
+                    adaptive = ET.parse(base / f"mipmap-anydpi-v26/icon_{alias}.xml").getroot()
+                    self.assertEqual(adaptive.tag, "adaptive-icon")
+                    bg = adaptive.find("background").get(ANDROID + "drawable")
+                    self.assertEqual(bg, "@drawable/monthly_" + alias)
+                    self.assertEqual(ET.parse(base / f"drawable/monthly_{alias}.xml").getroot().tag, "vector")
 
 
 if __name__ == "__main__":

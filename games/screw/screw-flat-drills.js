@@ -1,16 +1,18 @@
-/* Flat screw rewards. Members have an account wallet; guests keep theirs on this device. */
+/* Flat screw rewards. Members have an account wallet; guest rewards last only for the trial. */
 (function(){
   'use strict';
+  function progressStorage(){return globalThis.window?.OjjudaGuestAccess?.progressStorage?.() ?? localStorage;}
+
   const prefix='ojjuda-flat-drills-v1';
-  const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback;}catch{return fallback;}};
-  const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}};
+  const read=(key,fallback)=>{try{return JSON.parse(progressStorage().getItem(key)||'null')??fallback;}catch{return fallback;}};
+  const write=(key,value)=>{try{progressStorage().setItem(key,JSON.stringify(value));return true;}catch{return false;}};
   function legacyProgress(owner,unlocked){
     const key=prefix+':legacy';
     let snapshot=read(key,null);
     if(!snapshot){
       const previousOwners=[];
-      try{for(let i=0;i<localStorage.length;i++){
-        const k=localStorage.key(i);if(k?.startsWith('ojjuda-screw-flat-active-attempt-v1:'))previousOwners.push(k.split(':').pop());
+      try{for(let i=0;i<progressStorage().length;i++){
+        const k=progressStorage().key(i);if(k?.startsWith('ojjuda-screw-flat-active-attempt-v1:'))previousOwners.push(k.split(':').pop());
       }}catch{}
       const actor=previousOwners.length===1?previousOwners[0]:previousOwners.length?'shared':owner||'guest';
       snapshot={device:crypto.randomUUID(),owner:actor,cleared:Math.max(0,Math.min(999,unlocked-1))};

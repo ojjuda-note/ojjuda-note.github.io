@@ -1,0 +1,310 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const origin = 'https://agit.test';
+const group = { id:'10000000-0000-4000-8000-000000000001', name:'간편 요리 레시피', description:'오늘의 요리', member_count:2, is_member:true };
+
+async function swipe(session, x, y, dx, dy = 0) {
+  const send = (type, points) => session.send('Input.dispatchTouchEvent', { type, touchPoints:points });
+  await send('touchStart', [{x, y}]);
+  for (let i = 1; i <= 6; i++) {
+    await send('touchMove', [{x:x + dx*i/6, y:y + dy*i/6}]);
+  }
+  await send('touchEnd', []);
+}
+
+for (const store of [false,true]) test('group switches in the same document by swipe, tap and history (Play Store: '+store+')', async () => {
+  const browser = await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH, args:['--no-sandbox']});
+  try {
+    const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+    page.setDefaultTimeout(12000);page.setDefaultNavigationTimeout(12000);
+    const errors=[];
+    page.on('pageerror', error => errors.push(error.message));
+    const touch = await page.context().newCDPSession(page);
+    await page.addInitScript(room => {
+      const user = {id:'10000000-0000-4000-8000-000000000002'};
+      window.groupCalls = {users:0, homes:[]};
+      window.groupSession = {user};
+      window.supabase = {createClient:() => ({
+        auth:{getUser:async()=>{window.groupCalls.users++;return {data:{user}};},getSession:async()=>({data:{session:window.groupSession}}),onAuthStateChange(){}},
+        from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{value:'공지'}})})})}),
+        schema:()=>({rpc:async()=>({data:[]})}),
+        rpc:async(name,args) => {
+          if(name==='group_home_sorted')window.groupCalls.homes.push(args.p_mine);
+          return {data:name==='group_home_sorted' ? {rooms:[room],directory:[room],invitations:[]} :
+            args?.p_action==='rooms'?[room]:args?.p_action==='preview_link'?{group_name:room.name}:[]};
+        }
+      })};
+      window.OjjudaGetClient=async()=>window.ojjudaSupabase ||= window.supabase.createClient();
+    }, group);
+    await page.route('**/*', async route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== origin) return route.abort();
+      if (url.pathname === '/world.html') {
+        // Render the real screen and install the production gesture handlers without starting account bootstrap.
+        let html = fs.readFileSync(path.join(root,'world.html'),'utf8')
+          .replace(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/script>/g,(tag,src) =>
+            /app\/world\/world-(?:group-tab|navigation|themes)\.js|shared\/viewport\/mobile-viewport\.js|shared\/pwa\/(?:app-identity|play-store-scope)\.js|features\/home\/agit-hub\.js/.test(src) ? tag : '')
+          .replace('import { screw3d as screwGame } from "./games/screw/screw3d.js";','const screwGame={};');
+        const boot = html.indexOf('j1(()=>H());gm(');
+        assert.ok(boot > 0);
+        html = html.slice(0,boot) + '$.coins=127;window.setTestMember=()=>{D.online=true;D.user={id:"10000000-0000-4000-8000-000000000002"};D.parkGuest=false;};window.revokeGroupAccount=()=>invalidateWorldAuth();gm();sr.tab({tab:new URL(location.href).searchParams.get("tab")||"hub"});' + html.slice(html.indexOf('</script>',boot));
+        return route.fulfill({contentType:'text/html', body:html});
+      }
+      const file = path.join(root,url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname);
+      return fs.existsSync(file) && fs.statSync(file).isFile() ? route.fulfill({path:file}) : route.abort();
+    });
+    await page.goto(origin + '/world.html?tab=hub'+(store?'&play_store=1':''));
+    await page.evaluate(()=>{window.testDocument=document;});
+    const chrome=()=>page.evaluate(()=>['.topbar','.bottomnav'].map(sel=>{
+      const el=document.querySelector(sel),r=el.getBoundingClientRect();
+      return [r.x,r.y,r.width,r.height,getComputedStyle(el).backgroundColor];
+    }));
+    const hubChrome=await chrome();
+    async function checkWallet(){
+      const wallet=page.locator('.topbar .coinpill');
+      assert.ok(await wallet.isVisible());
+      assert.equal(await wallet.locator('.ojjuda-service-amount').textContent(),'127');
+    }
+    await checkWallet();
+    await page.locator('.bottomnav [data-tab=hub][aria-current]').waitFor();
+    const icon = page.locator('.bottomnav [data-tab=group] use');
+    await page.waitForFunction(() => document.querySelector('.bottomnav [data-tab=group] use')?.getBBox().width > 10);
+    assert.ok(await icon.evaluate(el => el.getBBox().height > 10));
+
+    async function slideWorld(from, dx) {
+      const box = await page.locator('.bottomnav [data-tab='+from+']').boundingBox();
+      await swipe(touch, dx<0 ? 285 : 100,box.y+box.height/2,dx);
+    }
+    const groups=page.locator('#world-group-tab');
+    async function slideGroups(dx) {
+      const box = await groups.locator('.group-card').first().boundingBox();
+      await swipe(touch, dx<0 ? 285 : 100, box.y+24, dx);
+    }
+    const hero = await page.locator('.agit-hero, .agit-guest-hero, .agit-checkin').first().boundingBox();
+    await swipe(touch,285,Math.max(80,hero.y+25),-155);
+    await page.waitForURL('**tab=group*');
+    const card = groups.locator('.group-card').first();
+    await card.waitFor();
+    assert.deepEqual(await chrome(),hubChrome);
+    await checkWallet();
+    assert.equal(await groups.locator('iframe,.group-main-nav,.top,#group-service-notice').count(),0);
+    assert.equal(await groups.evaluate(el=>el.ownerDocument===window.testDocument),true);
+    const groupRequests=()=>page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>new URL(e.name).pathname.startsWith('/groups/')).length);
+    const firstLoad=await groupRequests();
+    for(const dark of [true,false]){
+      await page.emulateMedia({colorScheme:dark?'dark':'light'});
+      // The board keeps the group's own warm palette in every Agit theme, so the
+      // directory and the room look the same here as they do on their own.
+      await page.waitForFunction(isDark=>{
+        const html=document.documentElement,host=document.querySelector('#world-group-tab'),main=host.shadowRoot.querySelector('main');
+        const card=main.querySelector('.group-card'),token=(el,k)=>getComputedStyle(el).getPropertyValue(k).trim();
+        const probe=document.createElement('span');probe.style.color='var(--room-accent)';card.append(probe);
+        const roomAccent=getComputedStyle(probe).color;probe.remove();
+        return getComputedStyle(card.querySelector('.group-card-footer .primary')).backgroundColor===roomAccent &&
+          (html.dataset.theme==='dark')===isDark && token(main,'--accent')==='#38574b' && token(main,'--paper')==='#fffef9' &&
+          getComputedStyle(host).backgroundColor==='rgb(245, 246, 240)';
+      },dark);
+    }
+    await card.waitFor();
+    for (const width of [320,390,750,1280]) {
+      await page.setViewportSize({width,height:844});
+      if(width<900)await page.waitForFunction(()=>Math.abs(document.querySelector('#world-group-tab').getBoundingClientRect().bottom-document.querySelector('.bottomnav').getBoundingClientRect().top)<2);
+      const frameBox=await page.locator('#world-group-tab').boundingBox(),nav=await page.locator('.bottomnav').boundingBox();
+      assert.ok(frameBox.height>400 && (width>=900 || frameBox.y+frameBox.height<=nav.y+3),JSON.stringify({frameBox,nav}));
+      const size = await groups.evaluate(host => {
+        const pos = s => host.shadowRoot.querySelector(s).getBoundingClientRect();
+        return {controls:pos('.directory-toolbar').bottom-pos('.group-directory-hero').top,
+          width:document.documentElement.scrollWidth, searchY:pos('#directory-query').y,sortY:pos('.directory-sort').y,
+          cardTitle:parseFloat(getComputedStyle(host.shadowRoot.querySelector('.group-card h3')).fontSize)};
+      });
+      assert.ok(size.controls <= 104, width+'px directory controls occupy two rows');
+      assert.ok(Math.abs(size.searchY-size.sortY)<6);
+      assert.ok(size.cardTitle>=16 && size.cardTitle<=20);
+      assert.ok(size.width<=width);
+    }
+    await page.setViewportSize({width:390,height:844});
+    // The world keeps the same wide banner cards as the group screen on its own;
+    // no Agit stylesheet may fold the picture back into a small side box.
+    const banner=await groups.evaluate(host=>{
+      const root=host.shadowRoot,card=root.querySelector('.group-card'),
+        cover=card.querySelector('.group-card-cover'),art=card.querySelector('.group-artwork'),
+        heading=card.querySelector('.group-card-heading');
+      return {position:getComputedStyle(art).position,radius:getComputedStyle(card).borderRadius,
+        cover:cover.getBoundingClientRect(),art:art.getBoundingClientRect(),heading:heading.getBoundingClientRect()};
+    });
+    assert.equal(banner.position,'absolute','the picture fills the card banner');
+    assert.equal(banner.radius,'16px');
+    assert.ok(banner.cover.height>=70&&Math.abs(banner.cover.height-banner.art.height)<1,'the picture fills the banner height');
+    assert.ok(banner.art.width>=banner.cover.width*0.4,'the picture keeps the wide banner share');
+    assert.ok(banner.heading.width>banner.cover.width*0.5,'the name keeps the wide banner row');
+    await groups.locator('[data-sort=members]').click();
+    assert.equal(await groups.locator('[data-sort=members]').getAttribute('aria-pressed'),'true');
+    const search = await groups.locator('#directory-query').boundingBox();
+    await swipe(touch,search.x+20,search.y+16,130);
+    assert.equal(new URL(page.url()).searchParams.get('tab'),'group');
+    const create = groups.locator('[data-action=create]');
+    await create.click();
+    await groups.locator('dialog[open]').waitFor();
+    assert.equal(await groups.locator('dialog:modal').count(),1);
+    await swipe(touch,275,390,-145);
+    assert.equal(new URL(page.url()).searchParams.get('tab'),'group');
+    await groups.locator('dialog[open] [data-close]').click();
+    await page.waitForFunction(()=>!document.getElementById('world-group-tab').shadowRoot.querySelector('dialog[open]') && !history.state?.ojjudaGroupDialog);
+    const nextTab=store?'my':'arcade';
+    const adjacent=page.locator('.bottomnav [data-tab='+nextTab+']');
+    const adjacentSelected=page.locator('.bottomnav [data-tab='+nextTab+'][aria-current]');
+    await slideGroups(-155);
+    await adjacentSelected.waitFor();
+    assert.equal(await page.locator('.arcade-ranking-entry').isVisible(),!store);
+    assert.equal(await page.locator('[data-arcade-games=solo]').count(),store?0:1);
+    if(!store)await checkWallet();
+    await page.goBack();
+    await card.waitFor();
+    assert.equal(await groups.locator('[data-sort=members]').getAttribute('aria-pressed'),'true');
+    await adjacent.tap();
+    await adjacentSelected.waitFor();
+    await page.goBack();
+    await card.waitFor();
+    await page.goForward();
+    await adjacentSelected.waitFor();
+    if(!store){
+      await slideWorld('arcade',-155);
+      await page.locator('.bottomnav [data-tab=my][aria-current]').waitFor();
+      await slideWorld('my',155);
+      await adjacentSelected.waitFor();
+    }
+    await slideWorld(nextTab,155);
+    await card.waitFor();
+    const blank=await groups.boundingBox();
+    await swipe(touch,100,blank.y+blank.height-18,155);
+    await page.locator('.bottomnav [data-tab=hub][aria-current]').waitFor();
+    assert.equal(await page.evaluate(()=>window.testDocument===document),true);
+    assert.equal(await groupRequests(),firstLoad);
+    await page.goto(origin + '/groups/');
+    await page.waitForURL(url=>url.pathname==='/world.html'&&url.searchParams.get('tab')==='group');
+    await card.waitFor();
+    await adjacent.tap();
+    await adjacentSelected.waitFor();
+    await page.evaluate(()=>window.revokeGroupAccount());
+    assert.equal(await groups.count(),0,'sign-out clears a hidden private group board');
+    await page.goto(origin+'/groups/?ref='+group.id+'#room='+group.id);
+    await groups.locator('.group-room-hero').waitFor();
+    assert.equal(new URL(page.url()).pathname,'/world.html');
+    assert.equal(new URL(page.url()).searchParams.get('ref'),group.id);
+    assert.equal(new URL(page.url()).hash,'#room='+group.id);
+    assert.equal(await page.locator('.topbar [data-share-page=groups]').isVisible(),false,'the room has a single invitation entry');
+    // The room's secondary actions live behind one ··· menu.
+    const roomMenu=groups.locator('[data-action=room-menu]');
+    await roomMenu.tap();
+    assert.equal(await roomMenu.getAttribute('aria-expanded'),'true');
+    await groups.getByRole('menuitem',{name:'그룹원용 링크 공유'}).waitFor();
+    await groups.getByRole('menuitem',{name:'가입 초대 링크',exact:true}).waitFor();
+    await groups.getByRole('menuitem',{name:'새로고침'}).waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await roomMenu.getAttribute('aria-expanded'),'false');
+    assert.equal(await groups.locator('#room-more-menu').isVisible(),false);
+    await roomMenu.tap();
+    await groups.locator('.group-room-hero').tap({position:{x:120,y:40}});
+    assert.equal(await groups.locator('#room-more-menu').isVisible(),false,'a tap on the banner closes the menu');
+    for(const [width,height] of [[674,468],[390,844]]){
+      await page.setViewportSize({width,height});
+      const searchButton=groups.locator('[data-group-search="posts"] button[type=submit]');
+      await searchButton.scrollIntoViewIfNeeded();
+      await groups.locator('#search').fill('요리');
+      await searchButton.tap();
+      assert.equal(await groups.locator('dialog[open]').count(),0,'the center of the search button stays usable');
+      await groups.getByText('검색한 글이나 일정이 없어요.').waitFor();
+      await groups.locator('[data-action=compose]').tap();
+      await groups.locator('dialog[open] #composer').waitFor();
+      await groups.locator('dialog[open] [data-close]').tap();
+      await page.waitForFunction(()=>!document.querySelector('#world-group-tab').shadowRoot.querySelector('dialog[open]'));
+    }
+    await adjacent.tap();
+    assert.equal(new URL(page.url()).hash,'');
+    await page.locator('.bottomnav [data-tab=group]').tap();
+    await groups.locator('.group-room-hero').waitFor();
+    assert.equal(new URL(page.url()).hash,'#room='+group.id);
+    // The group menu is already selected: tapping it again leaves the room.
+    await page.locator('.bottomnav [data-tab=group]').tap();
+    await groups.locator('.group-directory-hero').waitFor();
+    assert.equal(new URL(page.url()).hash,'');
+    // A room opened from the list keeps its way back after another tab visit.
+    await groups.locator('[data-room]').first().tap();
+    await groups.locator('.group-room-hero').waitFor();
+    assert.equal(new URL(page.url()).hash,'#room='+group.id);
+    await page.locator('.bottomnav [data-tab=hub]').tap();
+    await page.locator('.bottomnav [data-tab=group]').tap();
+    await groups.locator('.group-room-hero').waitFor();
+    assert.equal(new URL(page.url()).hash,'#room='+group.id);
+    await groups.getByRole('button',{name:'그룹 목록으로'}).tap();
+    await groups.locator('.group-directory-hero').waitFor();
+    assert.equal(new URL(page.url()).hash,'','the list button never drops to the tab visited between');
+    assert.equal(new URL(page.url()).searchParams.get('tab'),'group');
+    await page.goto(origin+'/groups/#invite='+group.id);
+    await groups.getByRole('dialog',{name:'그룹 초대'}).waitFor();
+    assert.equal(new URL(page.url()).pathname,'/world.html');
+    if(!store){
+      await page.goto(origin+'/world.html?tab=hub');
+      await page.evaluate(()=>window.setTestMember());
+      await page.locator('.bottomnav [data-tab=hub]').tap();
+      const invite=page.getByRole('button',{name:'친구 초대',exact:true});
+      await invite.tap();
+      await page.getByRole('dialog',{name:'친구 초대'}).getByRole('button',{name:'아지트 링크 공유'}).waitFor();
+      await page.getByRole('button',{name:'닉네임으로 친구 신청'}).tap();
+      assert.equal(await page.locator('[data-my-group=friends]').evaluate(el=>el.open),true);
+      await page.locator('.bottomnav [data-tab=hub]').tap();
+      const openColdMine=async(switchAccount)=>{
+        let release;
+        const assets=new Promise(resolve=>{release=resolve;});
+        const waitForAssets=async route=>{await assets;await route.fallback();};
+        await page.route('**/groups/app.js*',waitForAssets);
+        try{
+          await page.getByRole('button',{name:'내 그룹 바로가기'}).tap();
+          await groups.getByText('내 그룹을 불러오고 있어요…').waitFor();
+          await page.waitForFunction(()=>window.groupCalls.users===1);
+          assert.deepEqual(await page.evaluate(()=>window.groupCalls.homes),[],'no private read before the board checks the current session');
+          if(switchAccount)await page.evaluate(()=>{window.groupSession=null;});
+        }finally{release();}
+        if(switchAccount){
+          await groups.getByRole('link',{name:/로그인 · 가입/}).waitFor();
+          assert.deepEqual(await page.evaluate(()=>window.groupCalls.homes),[],'no private content after the session is cleared during loading');
+        }else{
+          await groups.locator('.mine-toggle[aria-pressed="true"]').waitFor();
+          await groups.getByRole('heading',{name:group.name}).waitFor();
+          assert.deepEqual(await page.evaluate(()=>window.groupCalls),{users:1,homes:[true]},'one verified member check and one filtered directory read');
+        }
+        await page.unroute('**/groups/app.js*',waitForAssets);
+      };
+      await openColdMine(false);
+      await page.locator('.bottomnav [data-tab=hub]').tap();
+      for(const input of ['tap','keyboard']){
+        const together=page.getByRole('link',{name:'오쭈다 같이',exact:true});
+        if(input==='tap')await together.tap();else await together.press('Enter');
+        await page.waitForURL('**/doori/');
+        await page.getByRole('link',{name:'데이트코스',exact:true}).click();
+        await page.waitForURL(url=>url.pathname==='/date/');
+        await page.locator('.leaflet-container').waitFor();
+        const filter=page.locator('#query');
+        await filter.fill('서울');
+        await filter.press('Enter');
+        await page.waitForFunction(()=>new URLSearchParams(location.search).get('q')==='서울');
+        const filtered=page.url(),planner=page.getByRole('link',{name:'자동추천',exact:true});
+        if(input==='tap')await planner.tap();else await planner.press('Enter');
+        await page.waitForURL('**/doori/?view=date');
+        await page.goBack();assert.equal(page.url(),filtered);
+        await page.goBack();await page.waitForURL('**/doori/');
+        await page.goBack();await together.waitFor();
+      }
+      await page.goto(origin+'/world.html?tab=hub');
+      await page.evaluate(()=>window.setTestMember());
+      await page.locator('.bottomnav [data-tab=hub]').tap();
+      await openColdMine(true);
+    }
+    assert.deepEqual(errors,[]);
+  } finally { await browser.close(); }
+});

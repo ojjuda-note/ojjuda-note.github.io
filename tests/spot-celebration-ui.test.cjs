@@ -22,6 +22,8 @@ const completedBefore=index=>fixtureOrder.slice(0,fixtureOrder.indexOf(index)).m
    await page.addInitScript(({initialIndex,completed})=>{if(initialIndex!==null&&!localStorage.getItem('jjuda-spot-six-v1'))localStorage.setItem('jjuda-spot-six-v1',JSON.stringify({version:2,current:initialIndex,completed}));window.spotScores=[];window.JjudaWallet={getState:()=>({ready:true,userId:'member-a',coins:0}),subscribe:fn=>fn({ready:true,userId:'member-a',coins:0}),recordClear:async(owner,stage)=>{spotScores.push({owner,stage});return {ok:true}},refresh:async()=>{},buy:()=>{throw Error('unexpected payment')}};},{initialIndex,completed});
    await page.route('**/*',async route=>{
     const url=new URL(route.request().url());
+    // This fixture exercises the game document directly, including its standalone wallet callbacks.
+    if(url.pathname==='/shared/auth/guest-access.js')return route.fulfill({body:'',contentType:'text/javascript'});
     if(url.origin!=='https://fixture.test'||/\/(wallet|supabase)\.js$/.test(url.pathname))return route.fulfill({body:'',contentType:'text/javascript'});
     if(url.pathname==='/korean.ttf'&&fs.existsSync('/tmp/ojjuda-visitor-proof.ttf'))return route.fulfill({path:'/tmp/ojjuda-visitor-proof.ttf'});
     const file=path.join(root,decodeURIComponent(url.pathname));

@@ -122,7 +122,9 @@ export function buildSeasonalIcons({outputRoot, sourceRoot = REPO, date = new Da
   textOutputs.set(installPath, install);
   const scriptRevision = 'app-icons-' + createHash('sha256').update(identity).update(install).digest('hex').slice(0, 12);
 
-  for (const relative of ENTRIES) {
+  const entries = [...ENTRIES];
+  if (existsSync(join(outputRoot, 'pajang/index.html'))) entries.push('pajang/index.html');
+  for (const relative of entries) {
     const file = join(outputRoot, relative);
     let html = reviseAssetURLs(readFileSync(file, 'utf8'), iconPaths, revision);
     html = reviseAssetURLs(html, RUNTIMES.map((path) => '/' + path), scriptRevision);
@@ -170,6 +172,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       options[flag === '--date' ? 'date' : 'sourceRoot'] = args.shift();
     }
     const result = buildSeasonalIcons(options);
+    // The tester cards use the approved six-app monthly vectors, independently
+    // of the existing three-app PWA manifests and eight-theme PNG packaging.
+    run('python3', [join(REPO, 'ops/build-monthly-web-icons.py'), resolve(outputRoot)]);
     process.stdout.write(JSON.stringify({date: result.date, theme: result.theme, revision: result.revision}) + '\n');
   } catch (error) {
     process.stderr.write(error.message + '\n');

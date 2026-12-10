@@ -25,8 +25,8 @@ async function fixture({tab='hub',referrer,gameUrl,initialState,initialEntries,p
   if(sharedDialogs){
     const client={auth:{onAuthStateChange(){}},schema:()=>({rpc:async()=>({data:[]})})};
     for(const file of ['support','notifications'])w.eval(fs.readFileSync(path.join(__dirname,`../note/${file}.js`),'utf8'));
-    w.OjjudaNoteSupport.install({client,getUserId:()=>null,source:'world'});
-    w.worldNotifications=w.OjjudaNotifications.install({client,getUserId:()=>null});
+    w.OjjudaNoteSupport.install({app:'agit',client,getUserId:()=>null,source:'world'});
+    w.worldNotifications=w.OjjudaNotifications.install({app:'agit',client,getUserId:()=>null});
     const world=fs.readFileSync(path.join(__dirname,'../world.html'),'utf8');
     hasOverlay=w.eval('('+world.match(/  hasOverlay:(.*),\n  playingGame/)[1]+')');
   }
@@ -95,6 +95,42 @@ test('settings sections and administrator views retain their visit order',async(
     await f.back();assert.deepEqual(f.route.open,[]);
     await f.forward();assert.deepEqual(f.route.open,['help']);
   }finally{f.close();}
+});
+
+test('repeated Back requests consume one visit, then a later Back still works', async()=>{
+  const f=await fixture();try {
+    await f.navigate('arcade');await f.navigate('my');
+    f.navigation.back();f.navigation.back();
+    await f.settle();await f.settle();
+    assert.equal(f.route.tab,'arcade');
+    await f.nativeBack();assert.equal(f.route.tab,'hub');
+  } finally {f.close();}
+});
+
+test('closing Settings blocks a second tap on the exposed link at the same point', async()=>{
+  const f=await fixture();try {
+    const link=f.document.createElement('button');f.document.body.append(link);
+    let opened=0,now=1000;link.onclick=()=>opened++;f.w.performance.now=()=>now;
+    const click=(target,x,detail)=>target.dispatchEvent(new f.w.MouseEvent('click',{bubbles:true,cancelable:true,detail,clientX:x,clientY:80}));
+    function closeSettings(){
+      const close=f.document.createElement('button');close.dataset.act='navigation-back';
+      f.document.body.append(close);close.onclick=()=>close.remove();click(close,55,1);
+    }
+    closeSettings();click(link,56,1);click(link,56,1);assert.equal(opened,0);
+    now+=450;click(link,56,1);assert.equal(opened,1,'a fresh tap at the same point works');
+    closeSettings();click(link,175,1);assert.equal(opened,2,'a tap elsewhere works immediately');
+    closeSettings();click(link,55,0);assert.equal(opened,3,'keyboard activation is unaffected');
+  } finally {f.close();}
+});
+
+test('Back can be tried again when a cross-document traversal was cancelled', async()=>{
+  const f=await fixture({referrer:'https://world.test/before',priorPage:true});try {
+    let requests=0,retry;
+    f.w.history.back=()=>{requests++;};
+    f.w.setTimeout=callback=>{retry=callback;return 0;};
+    f.navigation.back();f.navigation.back();assert.equal(requests,1);
+    retry();f.navigation.back();assert.equal(requests,2);
+  } finally {f.close();}
 });
 
 test('an overlay closes before its route, and repeating open/close does not grow history',async()=>{

@@ -26,15 +26,15 @@ test('member inbox displays safe daily and monthly changes; old popup is not mou
     schema:()=>({rpc:async()=>({data:[]})}),
     rpc:async(name,args)=>{
       requests.push({name,args});
-      if(name==='app_notification_summary')return {data:{notifications:4,retention:0}};
-      if(name==='list_app_notifications')return {data:{items,unread_count:4,has_more:false,next_cursor:null,as_of:'2026-11-07T15:01:00Z'}};
-      if(name==='mark_app_notifications_read')return {data:1};
+      if(name==='app_notification_summary')return {data:{app:args.p_app,notifications:4,retention:0}};
+      if(name==='list_app_notifications')return {data:{app:args.p_app,items:items.map(item=>({...item,origin_app:'common'})),unread_count:4,has_more:false,next_cursor:null,as_of:'2026-11-07T15:01:00Z'}};
+      if(name==='mark_app_notifications_read_state')return {data:{app:args.p_app,changed:1,shared:true}};
       return {data:[]};
     }
   };
   try {
     w.eval(source);
-    const ui = w.OjjudaNotifications.install({client,getUserId:()=> '00000000-0000-4000-8000-000000000001'});
+    const ui = w.OjjudaNotifications.install({app:'agit',client,getUserId:()=> '00000000-0000-4000-8000-000000000001'});
     ui.open(); await tick();
     const daily = w.document.querySelector('[data-notification-id="daily:2026-11-06"] .nn-copy');
     const monthly = w.document.querySelector('[data-notification-id="broadcast:month-recap"] .nn-copy');
@@ -59,13 +59,12 @@ test('member inbox displays safe daily and monthly changes; old popup is not mou
     assert.match(styles,/\.nn-update-daily-section\{[^}]*border-bottom:1px solid var\(--line\)/,
       'daily headings and descriptions are grouped with visual separation');
     const park = fs.readFileSync(path.join(__dirname, '../park/index.html'), 'utf8');
-    for (const entry of [world, park]) {
-      assert.match(entry, /note\/notifications\.js\?v=20261116-inbox-paging1"/,
-        'both inbox entry points load the released notification script');
-    }
+    const releasedInbox = html => html.match(/note\/notifications\.js\?v=([\w-]+)"/)?.[1];
+    assert.ok(releasedInbox(world));
+    assert.equal(releasedInbox(park),releasedInbox(world),'both entries use the same inbox release');
     assert.equal(w.document.querySelectorAll('.nn-source').length,4);
     assert.ok([...w.document.querySelectorAll('.nn-source')].every(n=>n.textContent==='오쭈다'));
     w.document.querySelector('[data-notification-read="daily:2026-11-06"]').click(); await tick();
-    assert.ok(requests.some(r=>r.name==='mark_app_notifications_read' && r.args?.p_ids?.[0]==='daily:2026-11-06'));
+    assert.ok(requests.some(r=>r.name==='mark_app_notifications_read_state' && r.args?.p_ids?.[0]==='daily:2026-11-06'));
   } finally {w.close();}
 });

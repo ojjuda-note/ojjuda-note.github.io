@@ -132,7 +132,7 @@
    flush
   };
  }
- function mountEditor(container,{name='',canPost=false,load,save,remove,isCurrent=()=>true}={}){
+ function mountEditor(container,{name='',canPost=false,loginHref='/?auth=login&next=world',load,save,remove,isCurrent=()=>true}={}){
   let disposed=false,loading=false,busy=false,offset=0,selected=null,previewUrl='',generation=0;
   const current=()=>{try{return !disposed&&isCurrent();}catch{return false;}};
   container.classList.add('orc-editor');container.setAttribute('aria-label',name+' 댓글과 사진');
@@ -146,7 +146,7 @@
   if(canPost){
    const controls=node('div','orc-controls');send.type='submit';controls.append(photoLabel,send);form.append(input,thumb,controls);container.append(form);
   }else{
-   const login=node('a','orc-login','로그인하고 댓글·사진 올리기');login.href='/?auth=login&next=world';login.target='_top';container.append(login);
+   const login=node('a','orc-login','로그인하고 댓글·사진 올리기');login.href=loginHref;login.target='_top';container.append(login);
   }
   const clearPreview=()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl='';thumb.replaceChildren();};
   photo.addEventListener('change',()=>{

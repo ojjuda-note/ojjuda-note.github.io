@@ -8,34 +8,38 @@
   chacha_rush:'2026-11-08T00:00:00+09:00',
   solitaire:'2026-11-06T00:00:00+09:00',
   archery:'2026-11-03T00:00:00+09:00',
-  roulette:'2026-10-31T00:00:00+09:00',
   mole:'2026-09-27T00:00:00+09:00',runner:'2026-09-27T00:00:00+09:00',stacker:'2026-09-27T00:00:00+09:00',breakout:'2026-09-27T00:00:00+09:00',screw:'2026-09-27T00:00:00+09:00',
   janggi:'2026-09-27T00:00:00+09:00',chess:'2026-09-27T00:00:00+09:00',billiards:'2026-09-27T00:00:00+09:00',
   spot:'2026-10-03T05:03:34+09:00',matgo:'2026-10-03T05:21:43+09:00',ttang:'2026-10-05T15:10:58+09:00',photo_ttang:'2026-10-05T21:58:56+09:00',
   tour:'2026-10-11T20:26:33+09:00',saetbyeol:'2026-10-13T00:41:20+09:00',mines:'2026-10-13T01:25:19+09:00',
-  tank:'2026-10-18T15:21:54+09:00',poker:'2026-10-21T09:05:39+09:00',sacheonseong:'2026-10-28T18:44:38+09:00',bang:'2026-10-29T12:51:03+09:00'
+  tank:'2026-10-18T15:21:54+09:00',sacheonseong:'2026-10-28T18:44:38+09:00',bang:'2026-10-29T12:51:03+09:00',
+  ant:'2026-12-09T00:00:00+09:00'
  });
- const adultPopular = Object.freeze(['matgo','poker']);
+ const adultPopular = Object.freeze(['matgo']);
  const canonical = key => ['carom4','carom3','pool8'].includes(key)?'billiards':key;
  const keyOf = button => canonical(button.dataset.act === 'matgo-open'?'matgo':button.dataset.v);
  const month = 30*24*60*60*1000, ttl = 5*60*1000, minReadInterval = 60000;
- let counts = new Map(), received = 0, attempted = 0, serverTime = 0, client, pending, queued = false;
- let recordsChanged = false;
+ let counts = new Map(), received = 0, attempted = 0, serverTime = 0, client, pending;
+ let recordsChanged = false, menuCounts = null, menuTime = 0;
  const now = () => serverTime ? serverTime + Math.max(0,Date.now()-received) : Date.now();
  function apply() {
-  queued = false;
-  for (const list of document.querySelectorAll('[data-arcade-games]')) {
+  const lists = document.querySelectorAll('[data-arcade-games]');
+  if (!lists.length) { menuCounts=null; return; }
+  // Freeze ordering for this visit. Badges can still reflect a newer server response.
+  if (!menuCounts) { menuCounts=counts; menuTime=now(); }
+  for (const list of lists) {
    const allButtons = [...list.children].filter(el => el.matches('.gbtn'));
    for (let i=0;i<allButtons.length;i++) if (!allButtons[i].dataset.arcadeOrder) allButtons[i].dataset.arcadeOrder=String(i+1);
    const buttons = allButtons.filter(b=>!b.hidden&&getComputedStyle(b).display!=='none'&&getComputedStyle(b).visibility!=='hidden');
    const original = button => Number(button.dataset.arcadeOrder);
    const current = now();
-   const fresh = key => { const date=Date.parse(releases[key]);return Number.isFinite(date)&&date<=current&&current-date<month; };
+   const fresh = (key,at=current) => { const date=Date.parse(releases[key]);return Number.isFinite(date)&&date<=at&&at-date<month; };
    const designated = list.dataset.arcadeGames === 'adult';
-   const popular = designated
+   const topGames = (plays,at) => designated
     ? adultPopular.map(key=>buttons.find(button=>keyOf(button)===key)).filter(Boolean)
-    : buttons.filter(b => !fresh(keyOf(b))&&(counts.get(keyOf(b))||0)>0).sort((a,b)=>(counts.get(keyOf(b))||0)-(counts.get(keyOf(a))||0)||original(a)-original(b)).slice(0,3);
-   const rank = new Map(popular.map((button,i)=>[keyOf(button),i+1]));
+    : buttons.filter(b => !fresh(keyOf(b),at)&&(plays.get(keyOf(b))||0)>0).sort((a,b)=>(plays.get(keyOf(b))||0)-(plays.get(keyOf(a))||0)||original(a)-original(b)).slice(0,3);
+   const ranking = (plays,at) => new Map(topGames(plays,at).map((button,i)=>[keyOf(button),i+1]));
+   const rank = ranking(counts,current), entryRank = ranking(menuCounts,menuTime);
    for (const button of allButtons) {
     const key=keyOf(button), place=rank.get(key), isNew=!place&&fresh(key), signature=`${designated?'adult':'records'}:${place||0}:${isNew}`;
     if (button.dataset.arcadeBadge === signature) continue;
@@ -53,10 +57,10 @@
     if (labels.length) button.setAttribute('aria-description',labels.join('. ')); else button.removeAttribute('aria-description');
    }
    const order=buttons.slice().sort((a,b)=>{
-    const x=keyOf(a),y=keyOf(b),ra=rank.get(x),rb=rank.get(y);
+    const x=keyOf(a),y=keyOf(b),ra=entryRank.get(x),rb=entryRank.get(y);
     if (ra || rb) return (ra||99)-(rb||99);
-    if (fresh(x)!==fresh(y)) return fresh(x)?-1:1;
-    if (fresh(x)) return Date.parse(releases[y])-Date.parse(releases[x])||original(a)-original(b);
+    if (fresh(x,menuTime)!==fresh(y,menuTime)) return fresh(x,menuTime)?-1:1;
+    if (fresh(x,menuTime)) return Date.parse(releases[y])-Date.parse(releases[x])||original(a)-original(b);
     return original(a)-original(b);
    });
    if (order.some((button,i)=>button!==buttons[i])) {
@@ -65,7 +69,6 @@
    }
   }
  }
- function schedule() { if (!queued) { queued=true;requestAnimationFrame(apply); } }
  function catalogChanged(records) {
   for (const record of records) {
    if (record.type === 'attributes') {
@@ -98,14 +101,14 @@
     if (error || !Array.isArray(data?.games) || !Number.isFinite(Date.parse(data.generated_at))) throw Error('unavailable');
     counts=new Map(data.games.filter(row=>typeof row.game==='string'&&Number.isSafeInteger(row.plays)&&row.plays>=0).map(row=>[canonical(row.game),row.plays]));
     received=Date.now();serverTime=Date.parse(data.generated_at);apply();
-   } catch { recordsChanged=true; if (received && Date.now()-received>3*ttl) { counts.clear();apply(); } }
+   } catch { recordsChanged=true; if (received && Date.now()-received>3*ttl) { counts=new Map();apply(); } }
    finally { clearTimeout(timeout); }
  }
  window.OjjudaArcadePromotions=Object.freeze({refresh});
  function start() {
-  // Ignore unrelated chat, ranking and Park DOM updates. Layout reads and
-  // game sorting are only needed when the actual arcade catalog changes.
-  new MutationObserver(records=>{if(catalogChanged(records)){schedule();void refresh();}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class','style']});
+  // Mutation delivery precedes paint. Order each new catalog here so input never targets
+  // a frame of unsorted cards; unrelated chat and ranking mutations are ignored.
+  new MutationObserver(records=>{if(catalogChanged(records)){apply();void refresh();}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class','style']});
   apply();void refresh();
   setInterval(()=>{if(!document.hidden){apply();void refresh();}},60000);
  }

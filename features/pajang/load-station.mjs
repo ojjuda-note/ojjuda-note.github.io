@@ -1,11 +1,11 @@
-import {call,client,sameMember,showGate} from './member.mjs?v=20261119-guest-account1';
+import {call,client,sameMember,showGate} from './member.mjs?v=20261208-hangeul-zu1';
 
 // Each protected read uses the current member token. No member data is stored between pages.
 export async function prepareProgram(db,ready){
+  // First-time participants only need private assets when they enter the station.
+  if(ready)await ready;
   const {data:manifest,error}=await db.functions.invoke('pajang-assets');
   if(error||!manifest?.files?.['station.js'])throw Error('missing_program');
-  // A first-time participant needs only the question until they choose to enter.
-  if(ready)await ready;
   const bucket=db.storage.from(manifest.bucket),hash=manifest.files['station.js'];
   const {data,error:downloadError}=await bucket.download([hash,'station.js'].join('/'));
   if(downloadError||!data)throw Error('missing_program');
@@ -19,32 +19,32 @@ async function verifiedBytes(data,hash){
   return bytes;
 }
 
-function startFeed(db,station){
-    const controller=new AbortController();
-    const scope=JSON.stringify([station.me.id,station.day,station.slot]);
-    const query=db.rpc('pajang_discovery_feed',{p_cursor:null,p_interest:'all',p_order:'latest',p_gender:'all'});
-    const response=Promise.resolve(query.abortSignal(controller.signal)).catch(error=>({error}));
-    const expires=Math.min(Date.now()+15000,Date.parse(station.nextAt));
-    function clear(){
-      controller.abort();delete window.pajangTakeOpeningFeed;
-      document.removeEventListener('visibilitychange',onHidden);
-      window.removeEventListener('pagehide',clear);
-      clearTimeout(timer);
-    }
-    function onHidden(){if(document.hidden)clear();}
-    const timer=setTimeout(clear,Math.max(0,expires-Date.now()));
-    document.addEventListener('visibilitychange',onHidden);
-    window.addEventListener('pagehide',clear,{once:true});
-    window.pajangTakeOpeningFeed=(key,signal)=>{
-      if(key!==scope||document.hidden||Date.now()>=expires){clear();return;}
-      delete window.pajangTakeOpeningFeed;
-      signal.addEventListener('abort',clear,{once:true});
-      return response.finally(()=>{signal.removeEventListener('abort',clear);clear();});
-    };
-    return clear;
+// Large member-only styles can download in parallel with Auth and the private
+// program. Never reveal React content until both sheets have actually loaded.
+async function waitForStationStyles(){
+  await Promise.all([...document.querySelectorAll('link[data-pajang-station-style]')].map(link=>{
+    if(link.dataset.pajangStyleError==='true')return Promise.reject(Error('missing_style'));
+    if(link.sheet){link.media='all';return Promise.resolve();}
+    return new Promise((resolve,reject)=>{
+      // A stalled stylesheet can otherwise leave the member behind the gate
+      // indefinitely, even after the program and member data are ready.
+      const finish=error=>{
+        clearTimeout(timer);
+        link.removeEventListener('load',loaded);
+        link.removeEventListener('error',failed);
+        if(error)reject(error);
+        else{link.media='all';resolve();}
+      };
+      const loaded=()=>finish();
+      const failed=()=>finish(Error('missing_style'));
+      const timer=setTimeout(failed,20000);
+      link.addEventListener('load',loaded,{once:true});
+      link.addEventListener('error',failed,{once:true});
+    });
+  }));
 }
 
-export async function mountStation(beforeMount,savedStation,prepared,destination=location.href){
+export async function mountStation(beforeMount,savedStation,prepared){
   const urls=new Set();
   let closed=false;
   function dispose(){
@@ -61,16 +61,10 @@ export async function mountStation(beforeMount,savedStation,prepared,destination
     urls.add(url);
     return url;
   }
-  let cancelFeed=()=>{};
   try{
     const db=await client();
-    const params=new URL(destination,location.href).searchParams;
     const stationRequest=Promise.resolve(savedStation??call('state')).then(async station=>{
       if(closed||!station?.authenticated||!station.me||!await sameMember(db)||closed)throw Error('signed_out');
-      const tab=params.get('tab');
-      if(!document.hidden && !params.get('chat') && !params.get('view') && (!tab||tab==='today')){
-        cancelFeed=startFeed(db,station);
-      }
       return station;
     });
     const [release,station]=await Promise.all([prepared??prepareProgram(db),stationRequest]);
@@ -78,6 +72,7 @@ export async function mountStation(beforeMount,savedStation,prepared,destination
     const script=URL.createObjectURL(new Blob([release.bytes],{type:'text/javascript'}));
     urls.add(script);
     if (beforeMount) await beforeMount();
+    if(!await sameMember(db))throw Error('signed_out');
     window.pajangArt={};
     const pending=new Map();
     window.pajangLoadArt=key=>{
@@ -95,7 +90,9 @@ export async function mountStation(beforeMount,savedStation,prepared,destination
     };
     window.pajangState=station;
     await import(script);
+    await waitForStationStyles();
     await new Promise(resolve => requestAnimationFrame(resolve));
+    if(!await sameMember(db))throw Error('signed_out');
     const welcome=document.getElementById('welcome');
     if(welcome)welcome.hidden=true;
     document.getElementById('gate').hidden=true;
@@ -112,7 +109,7 @@ export async function mountStation(beforeMount,savedStation,prepared,destination
     window.addEventListener('pagehide',event=>{if(!event.persisted)dispose();},{once:true});
 
   }catch{
-    closed=true;cancelFeed();dispose();
+    closed=true;dispose();
     showGate('파장 메인을 불러오지 못했어요. 저장한 답변은 그대로예요.');
     const retry=document.createElement('button');retry.textContent='다시 열기';retry.onclick=()=>location.reload();
     document.getElementById('gate').append(' ',retry);

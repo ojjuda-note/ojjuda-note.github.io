@@ -1,0 +1,1143 @@
+[
+  {
+    "id": "ipip_big_five_50",
+    "version": 1,
+    "title": "빅파이브 성격",
+    "category": "성격",
+    "description": "평소의 나를 떠올리며 다섯 가지 성격 특성을 살펴보세요. 공개된 50문항을 그대로 써요.",
+    "sensitive": false,
+    "clinical": false,
+    "source": {
+      "name": "IPIP Big-Five Factor Markers · 50-item form",
+      "url": "https://ipip.ori.org/newBigFive5broadKey.htm",
+      "license": "Public domain · 상업·비상업 이용 허용",
+      "licenseUrl": "https://ipip.ori.org/newPermission.htm",
+      "translationNote": "한국어 문항: IPIP 사이트에 공개된 In-Sue Oh의 번역. 100문항 대조표에서 50문항판의 원문에 해당하는 문항을 사용했습니다. 번역 출처: https://ipip.ori.org/KoreanBig-FiveFactorMarkers.htm. IPIP는 게시된 번역의 정확성을 별도로 보증하지 않습니다. 결과의 한국어 설명은 원척도의 뜻과 채점 방향을 풀어 쓴 파장의 설명입니다."
+    },
+    "instructions": "평소의 나를 떠올리며 각 문장이 나에게 얼마나 잘 맞는지 골라 주세요. 특별한 상황보다는 평소의 모습을 기준으로 답해 주세요.",
+    "scale": {
+      "min": 1,
+      "max": 5,
+      "labels": [
+        "전혀 맞지 않음",
+        "대체로 맞지 않음",
+        "어느 쪽도 아님",
+        "대체로 맞음",
+        "매우 잘 맞음"
+      ]
+    },
+    "questions": [
+      {
+        "id": "extraversion_01",
+        "text": "나는 각종 모임에 다니는 것을 즐긴다.",
+        "original": "Am the life of the party."
+      },
+      {
+        "id": "extraversion_02",
+        "text": "나는 여러 사람들 가운데 있어도 편하다.",
+        "original": "Feel comfortable around people."
+      },
+      {
+        "id": "extraversion_03",
+        "text": "나는 사람들을 만나면 대화를 먼저 시작하는 편이다.",
+        "original": "Start conversations."
+      },
+      {
+        "id": "extraversion_04",
+        "text": "나는 모임에서 여러 사람들과 이야기를 나누는 편이다.",
+        "original": "Talk to a lot of different people at parties."
+      },
+      {
+        "id": "extraversion_05",
+        "text": "나는 다른 사람들의 주목을 받는 것을 꺼리지 않는다.",
+        "original": "Don't mind being the center of attention."
+      },
+      {
+        "id": "extraversion_06",
+        "text": "나는 말이 적은 편이다.",
+        "original": "Don't talk a lot."
+      },
+      {
+        "id": "extraversion_07",
+        "text": "나는 나서지 않는 편이다.",
+        "original": "Keep in the background."
+      },
+      {
+        "id": "extraversion_08",
+        "text": "나는 보통 할 말이 별로 없다.",
+        "original": "Have little to say."
+      },
+      {
+        "id": "extraversion_09",
+        "text": "나는 나에게 관심이나 이목이 집중되는 것을 좋아하지 않는다.",
+        "original": "Don't like to draw attention to myself."
+      },
+      {
+        "id": "extraversion_10",
+        "text": "나는 모르는 사람들 가운데 있으면 조용해진다.",
+        "original": "Am quiet around strangers."
+      },
+      {
+        "id": "agreeableness_01",
+        "text": "나는 다른 사람들에 대해 관심이 있다.",
+        "original": "Am interested in people."
+      },
+      {
+        "id": "agreeableness_02",
+        "text": "나는 다른 사람들의 감정을 잘 공감한다.",
+        "original": "Sympathize with others' feelings."
+      },
+      {
+        "id": "agreeableness_03",
+        "text": "나는 마음이 여린 편이다.",
+        "original": "Have a soft heart."
+      },
+      {
+        "id": "agreeableness_04",
+        "text": "나는 주변 다른 사람들에게 내 시간을 잘 할애하는 편이다.",
+        "original": "Take time out for others."
+      },
+      {
+        "id": "agreeableness_05",
+        "text": "나는 주변 다른 사람들의 감정을 잘 알아차린다.",
+        "original": "Feel others' emotions."
+      },
+      {
+        "id": "agreeableness_06",
+        "text": "나는 주변 다른 사람들을 편안하게 해준다.",
+        "original": "Make people feel at ease."
+      },
+      {
+        "id": "agreeableness_07",
+        "text": "나는 다른 사람들에 대해 별로 관심이 없다.",
+        "original": "Am not really interested in others."
+      },
+      {
+        "id": "agreeableness_08",
+        "text": "나는 다른 사람들에게 무례한 언행을 사용할 때가 자주 있다.",
+        "original": "Insult people."
+      },
+      {
+        "id": "agreeableness_09",
+        "text": "나는 다른 사람들의 개인적인 문제에 관심이 없다.",
+        "original": "Am not interested in other people's problems."
+      },
+      {
+        "id": "agreeableness_10",
+        "text": "나는 다른 사람들의 근심을 거의 알아차리지 못한다.",
+        "original": "Feel little concern for others."
+      },
+      {
+        "id": "conscientiousness_01",
+        "text": "나는 무슨 일이든 항상 준비를 하는 편이다.",
+        "original": "Am always prepared."
+      },
+      {
+        "id": "conscientiousness_02",
+        "text": "나는 세부사항도 잘 챙기려고 이에 신경을 쓰는 편이다.",
+        "original": "Pay attention to details."
+      },
+      {
+        "id": "conscientiousness_03",
+        "text": "나는 자질구레한 일들은 금방금방 해치운다.",
+        "original": "Get chores done right away."
+      },
+      {
+        "id": "conscientiousness_04",
+        "text": "나는 질서정연한 것을 좋아한다.",
+        "original": "Like order."
+      },
+      {
+        "id": "conscientiousness_05",
+        "text": "나는 정해진 일정을 따르는 편이다.",
+        "original": "Follow a schedule."
+      },
+      {
+        "id": "conscientiousness_06",
+        "text": "나는 내가 맡은 일에 매우 꼼꼼한 사람이다.",
+        "original": "Am exacting in my work."
+      },
+      {
+        "id": "conscientiousness_07",
+        "text": "나는 내 물건들을 여기저기에 그냥 놓는 편이다.",
+        "original": "Leave my belongings around."
+      },
+      {
+        "id": "conscientiousness_08",
+        "text": "나는 물건들을 어질러 놓는 편이다.",
+        "original": "Make a mess of things."
+      },
+      {
+        "id": "conscientiousness_09",
+        "text": "나는 물건들을 제자리에 되놓은 것을 자주 잊는다.",
+        "original": "Often forget to put things back in their proper place."
+      },
+      {
+        "id": "conscientiousness_10",
+        "text": "내가 맡은 일들을 대충 처리하는 경우도 많다.",
+        "original": "Shirk my duties."
+      },
+      {
+        "id": "emotional_stability_01",
+        "text": "나는 대체적으로 이완된 상태이다.",
+        "original": "Am relaxed most of the time."
+      },
+      {
+        "id": "emotional_stability_02",
+        "text": "나는 거의 우울함을 느끼지 않는 편이다.",
+        "original": "Seldom feel blue."
+      },
+      {
+        "id": "emotional_stability_03",
+        "text": "나는 쉽게 스트레스로 지치는 편이다.",
+        "original": "Get stressed out easily."
+      },
+      {
+        "id": "emotional_stability_04",
+        "text": "나는 걱정이 많다.",
+        "original": "Worry about things."
+      },
+      {
+        "id": "emotional_stability_05",
+        "text": "나는 쉽게 심란해진다.",
+        "original": "Am easily disturbed."
+      },
+      {
+        "id": "emotional_stability_06",
+        "text": "나는 쉽게 속이 상한다.",
+        "original": "Get upset easily."
+      },
+      {
+        "id": "emotional_stability_07",
+        "text": "나는 분위기를 많이 탄다.",
+        "original": "Change my mood a lot."
+      },
+      {
+        "id": "emotional_stability_08",
+        "text": "나는 감정의 기복이 심하다.",
+        "original": "Have frequent mood swings."
+      },
+      {
+        "id": "emotional_stability_09",
+        "text": "나는 쉽게 짜증이 난다.",
+        "original": "Get irritated easily."
+      },
+      {
+        "id": "emotional_stability_10",
+        "text": "나는 쉽게 우울해진다.",
+        "original": "Often feel blue."
+      },
+      {
+        "id": "intellect_imagination_01",
+        "text": "나는 어휘력이 풍부하다.",
+        "original": "Have a rich vocabulary."
+      },
+      {
+        "id": "intellect_imagination_02",
+        "text": "나는 생생한 상상력을 가지고 있다.",
+        "original": "Have a vivid imagination."
+      },
+      {
+        "id": "intellect_imagination_03",
+        "text": "나는 굉장한 아이디어들을 가지고 있다.",
+        "original": "Have excellent ideas."
+      },
+      {
+        "id": "intellect_imagination_04",
+        "text": "나는 무엇이든 매우 빨리 이해한다.",
+        "original": "Am quick to understand things."
+      },
+      {
+        "id": "intellect_imagination_05",
+        "text": "나는 수준 높은 단어를 쓰는 편이다.",
+        "original": "Use difficult words."
+      },
+      {
+        "id": "intellect_imagination_06",
+        "text": "나는 골똘히 생각하며 시간을 보낼 때가 많다.",
+        "original": "Spend time reflecting on things."
+      },
+      {
+        "id": "intellect_imagination_07",
+        "text": "나는 아이디어가 매우 풍부하다.",
+        "original": "Am full of ideas."
+      },
+      {
+        "id": "intellect_imagination_08",
+        "text": "나는 추상적인 것을 잘 이해하지 못한다.",
+        "original": "Have difficulty understanding abstract ideas."
+      },
+      {
+        "id": "intellect_imagination_09",
+        "text": "나는 복잡한 것은 질색이다.",
+        "original": "Am not interested in abstract ideas."
+      },
+      {
+        "id": "intellect_imagination_10",
+        "text": "나는 상상력이 좋지 않다.",
+        "original": "Do not have a good imagination."
+      }
+    ],
+    "dimensions": [
+      {
+        "id": "extraversion",
+        "label": "외향성",
+        "lowLabel": "조용한 교류",
+        "highLabel": "활발한 교류",
+        "lowDescription": "낮은 점수 쪽은 말수가 적거나 주목받는 자리를 덜 편안해하는 응답이에요.",
+        "highDescription": "높은 점수 쪽은 먼저 대화를 시작하고 여러 사람과 어울리는 일이 편안하다는 응답이에요.",
+        "method": "sum",
+        "items": [
+          {
+            "id": "extraversion_01"
+          },
+          {
+            "id": "extraversion_02"
+          },
+          {
+            "id": "extraversion_03"
+          },
+          {
+            "id": "extraversion_04"
+          },
+          {
+            "id": "extraversion_05"
+          },
+          {
+            "id": "extraversion_06",
+            "reverse": true
+          },
+          {
+            "id": "extraversion_07",
+            "reverse": true
+          },
+          {
+            "id": "extraversion_08",
+            "reverse": true
+          },
+          {
+            "id": "extraversion_09",
+            "reverse": true
+          },
+          {
+            "id": "extraversion_10",
+            "reverse": true
+          }
+        ]
+      },
+      {
+        "id": "agreeableness",
+        "label": "원만성",
+        "lowLabel": "타인의 일에 덜 관여",
+        "highLabel": "타인에게 관심과 공감",
+        "lowDescription": "낮은 점수 쪽은 다른 사람의 감정이나 문제에 덜 관여한다는 응답이에요.",
+        "highDescription": "높은 점수 쪽은 다른 사람의 마음에 관심을 기울이고 공감한다는 응답이에요.",
+        "method": "sum",
+        "items": [
+          {
+            "id": "agreeableness_01"
+          },
+          {
+            "id": "agreeableness_02"
+          },
+          {
+            "id": "agreeableness_03"
+          },
+          {
+            "id": "agreeableness_04"
+          },
+          {
+            "id": "agreeableness_05"
+          },
+          {
+            "id": "agreeableness_06"
+          },
+          {
+            "id": "agreeableness_07",
+            "reverse": true
+          },
+          {
+            "id": "agreeableness_08",
+            "reverse": true
+          },
+          {
+            "id": "agreeableness_09",
+            "reverse": true
+          },
+          {
+            "id": "agreeableness_10",
+            "reverse": true
+          }
+        ]
+      },
+      {
+        "id": "conscientiousness",
+        "label": "성실성",
+        "lowLabel": "정리와 준비가 덜 일정함",
+        "highLabel": "정리와 준비가 꾸준함",
+        "lowDescription": "낮은 점수 쪽은 물건을 정리하거나 해야 할 일을 꾸준히 챙기는 데 어려움이 있다는 응답이에요.",
+        "highDescription": "높은 점수 쪽은 세부 사항을 챙기고 정해진 일정과 일을 꾸준히 따른다는 응답이에요.",
+        "method": "sum",
+        "items": [
+          {
+            "id": "conscientiousness_01"
+          },
+          {
+            "id": "conscientiousness_02"
+          },
+          {
+            "id": "conscientiousness_03"
+          },
+          {
+            "id": "conscientiousness_04"
+          },
+          {
+            "id": "conscientiousness_05"
+          },
+          {
+            "id": "conscientiousness_06"
+          },
+          {
+            "id": "conscientiousness_07",
+            "reverse": true
+          },
+          {
+            "id": "conscientiousness_08",
+            "reverse": true
+          },
+          {
+            "id": "conscientiousness_09",
+            "reverse": true
+          },
+          {
+            "id": "conscientiousness_10",
+            "reverse": true
+          }
+        ]
+      },
+      {
+        "id": "emotional_stability",
+        "label": "정서적 안정성",
+        "lowLabel": "감정 변화에 민감함",
+        "highLabel": "대체로 차분함",
+        "lowDescription": "낮은 점수 쪽은 걱정이나 기분의 변화를 더 자주 경험한다는 응답이에요. 정신건강 진단 점수는 아니에요.",
+        "highDescription": "높은 점수 쪽은 비교적 차분하고 감정의 흔들림을 덜 경험한다는 응답이에요. 정신건강 진단 점수는 아니에요.",
+        "method": "sum",
+        "items": [
+          {
+            "id": "emotional_stability_01"
+          },
+          {
+            "id": "emotional_stability_02"
+          },
+          {
+            "id": "emotional_stability_03",
+            "reverse": true
+          },
+          {
+            "id": "emotional_stability_04",
+            "reverse": true
+          },
+          {
+            "id": "emotional_stability_05",
+            "reverse": true
+          },
+          {
+            "id": "emotional_stability_06",
+            "reverse": true
+          },
+          {
+            "id": "emotional_stability_07",
+            "reverse": true
+          },
+          {
+            "id": "emotional_stability_08",
+            "reverse": true
+          },
+          {
+            "id": "emotional_stability_09",
+            "reverse": true
+          },
+          {
+            "id": "emotional_stability_10",
+            "reverse": true
+          }
+        ]
+      },
+      {
+        "id": "intellect_imagination",
+        "label": "지성·상상력",
+        "lowLabel": "추상적 생각에 관심이 적음",
+        "highLabel": "아이디어와 상상에 관심",
+        "lowDescription": "낮은 점수 쪽은 추상적인 생각이나 상상에 덜 관심을 두거나 어려움을 느낀다는 응답이에요. 지능을 측정한 결과는 아니에요.",
+        "highDescription": "높은 점수 쪽은 아이디어와 상상, 생각을 깊이 하는 활동에 관심이 있다는 응답이에요. 지능을 측정한 결과는 아니에요.",
+        "method": "sum",
+        "items": [
+          {
+            "id": "intellect_imagination_01"
+          },
+          {
+            "id": "intellect_imagination_02"
+          },
+          {
+            "id": "intellect_imagination_03"
+          },
+          {
+            "id": "intellect_imagination_04"
+          },
+          {
+            "id": "intellect_imagination_05"
+          },
+          {
+            "id": "intellect_imagination_06"
+          },
+          {
+            "id": "intellect_imagination_07"
+          },
+          {
+            "id": "intellect_imagination_08",
+            "reverse": true
+          },
+          {
+            "id": "intellect_imagination_09",
+            "reverse": true
+          },
+          {
+            "id": "intellect_imagination_10",
+            "reverse": true
+          }
+        ]
+      }
+    ],
+    "interpretation": {
+      "note": "역문항은 반대로 계산한 뒤 문항 점수를 더해요. 각 점수는 응답 경향을 보여 주는 원점수이고, 백분위나 정상 여부, 성격의 좋고 나쁨을 뜻하지 않아요. 이 검사에는 널리 합의된 규준이나 구간별 판정 기준이 없어요.",
+      "sourceUrl": "https://ipip.ori.org/newScoringInstructions.htm",
+      "bands": []
+    }
+  },
+  {
+    "id": "ipip_love",
+    "version": 1,
+    "title": "사랑 주고받기",
+    "category": "관계",
+    "description": "마음을 표현하고 다른 사람의 사랑을 받아들이는 경험을 돌아보세요. 공개된 9문항을 그대로 써요.",
+    "sensitive": false,
+    "clinical": false,
+    "source": {
+      "name": "IPIP-VIA · Capacity for Love (Cap)",
+      "url": "https://ipip.ori.org/newVIAKey.htm",
+      "license": "Public domain · 상업·비상업 이용 허용",
+      "licenseUrl": "https://ipip.ori.org/newPermission.htm",
+      "translationNote": "영어 문항과 채점 방향은 IPIP 원자료를 그대로 사용했습니다. 한국어 문항과 결과 설명은 파장 번역이며, 별도의 한국어 표준화 검사를 거친 번역은 아닙니다."
+    },
+    "instructions": "평소의 나를 떠올리며 각 문장이 나에게 얼마나 잘 맞는지 골라 주세요. 특별한 상황보다는 평소의 모습을 기준으로 답해 주세요.",
+    "scale": {
+      "min": 1,
+      "max": 5,
+      "labels": [
+        "전혀 맞지 않음",
+        "대체로 맞지 않음",
+        "어느 쪽도 아님",
+        "대체로 맞음",
+        "매우 잘 맞음"
+      ]
+    },
+    "questions": [
+      {
+        "id": "love_01",
+        "text": "나는 누군가와 관계를 맺기 위해 위험을 감수할 의향이 있다.",
+        "original": "Am willing to take risks to establish a relationship."
+      },
+      {
+        "id": "love_02",
+        "text": "나는 자기 자신을 소중히 여기듯 나를 소중히 여기는 사람들이 내 삶에 있다는 것을 안다.",
+        "original": "Know that there are people in my life who care as much for me as for themselves."
+      },
+      {
+        "id": "love_03",
+        "text": "나는 내 부족한 점을 받아들이는 사람들이 있다는 것을 안다.",
+        "original": "Know that some others accept my shortcomings."
+      },
+      {
+        "id": "love_04",
+        "text": "나는 누군가의 삶에서 가장 중요한 사람이다.",
+        "original": "Am the most important person in someone else's life."
+      },
+      {
+        "id": "love_05",
+        "text": "나는 다른 사람에게 사랑을 표현할 수 있다.",
+        "original": "Can express love to someone else."
+      },
+      {
+        "id": "love_06",
+        "text": "나는 한 사람으로서 진심으로 아끼는 사람이 있다.",
+        "original": "Know someone whom I really care about as a person."
+      },
+      {
+        "id": "love_07",
+        "text": "나는 다른 사람들과 내 감정을 쉽게 나누지 않는다.",
+        "original": "Do not easily share my feelings with others."
+      },
+      {
+        "id": "love_08",
+        "text": "나는 다른 사람들과 동떨어져 있다고 느낀다.",
+        "original": "Feel isolated from other people."
+      },
+      {
+        "id": "love_09",
+        "text": "나는 누군가가 보내는 사랑을 받아들이기 어렵다.",
+        "original": "Have difficulty accepting love from anyone."
+      }
+    ],
+    "dimensions": [
+      {
+        "id": "love",
+        "label": "사랑을 표현하고 받아들이기",
+        "lowLabel": "표현·수용에 어려움",
+        "highLabel": "표현·수용이 편안함",
+        "lowDescription": "낮은 점수 쪽은 감정을 나누거나 사랑을 받아들이는 일이 덜 편안하다는 응답이에요. 관계를 맺을 능력이나 사람의 가치를 판정하지 않아요.",
+        "highDescription": "높은 점수 쪽은 사랑을 표현하고 가까운 사람의 관심을 느끼는 일이 편안하다는 응답이에요.",
+        "method": "sum",
+        "items": [
+          {
+            "id": "love_01"
+          },
+          {
+            "id": "love_02"
+          },
+          {
+            "id": "love_03"
+          },
+          {
+            "id": "love_04"
+          },
+          {
+            "id": "love_05"
+          },
+          {
+            "id": "love_06"
+          },
+          {
+            "id": "love_07",
+            "reverse": true
+          },
+          {
+            "id": "love_08",
+            "reverse": true
+          },
+          {
+            "id": "love_09",
+            "reverse": true
+          }
+        ]
+      }
+    ],
+    "interpretation": {
+      "note": "역문항은 반대로 계산한 뒤 문항 점수를 더해요. 각 점수는 응답 경향을 보여 주는 원점수이고, 백분위나 정상 여부, 성격의 좋고 나쁨을 뜻하지 않아요. 이 검사에는 널리 합의된 규준이나 구간별 판정 기준이 없어요.",
+      "sourceUrl": "https://ipip.ori.org/newScoringInstructions.htm",
+      "bands": []
+    }
+  },
+  {
+    "id": "ipip_forgiveness",
+    "version": 1,
+    "title": "용서와 화해",
+    "category": "관계",
+    "description": "상처받은 일과 상대에게 다시 기회를 주는 일에 대한 태도를 살펴보세요. 공개된 9문항을 그대로 써요.",
+    "sensitive": false,
+    "clinical": false,
+    "source": {
+      "name": "IPIP-VIA · Forgiveness/Mercy (For)",
+      "url": "https://ipip.ori.org/newVIAKey.htm",
+      "license": "Public domain · 상업·비상업 이용 허용",
+      "licenseUrl": "https://ipip.ori.org/newPermission.htm",
+      "translationNote": "영어 문항과 채점 방향은 IPIP 원자료를 그대로 사용했습니다. 한국어 문항과 결과 설명은 파장 번역이며, 별도의 한국어 표준화 검사를 거친 번역은 아닙니다."
+    },
+    "instructions": "평소의 나를 떠올리며 각 문장이 나에게 얼마나 잘 맞는지 골라 주세요. 특별한 상황보다는 평소의 모습을 기준으로 답해 주세요.",
+    "scale": {
+      "min": 1,
+      "max": 5,
+      "labels": [
+        "전혀 맞지 않음",
+        "대체로 맞지 않음",
+        "어느 쪽도 아님",
+        "대체로 맞음",
+        "매우 잘 맞음"
+      ]
+    },
+    "questions": [
+      {
+        "id": "forgiveness_01",
+        "text": "나는 지나간 일은 지나간 일로 여긴다.",
+        "original": "Let bygones be bygones."
+      },
+      {
+        "id": "forgiveness_02",
+        "text": "나는 결코 복수하려 하지 않는다.",
+        "original": "Never seek vengeance."
+      },
+      {
+        "id": "forgiveness_03",
+        "text": "나는 다른 사람들이 새롭게 시작할 기회를 준다.",
+        "original": "Allow others to make a fresh start."
+      },
+      {
+        "id": "forgiveness_04",
+        "text": "나는 용서하고 잊는 것이 가장 좋다고 생각한다.",
+        "original": "Believe that it is best to forgive and forget."
+      },
+      {
+        "id": "forgiveness_05",
+        "text": "나는 되갚아 주려고 하지 않는다.",
+        "original": "Don't try to get even."
+      },
+      {
+        "id": "forgiveness_06",
+        "text": "나는 가장 미워하는 사람이라도 고통받는 모습을 보고 싶지 않다.",
+        "original": "Hate to see anyone suffer, even my worst enemy."
+      },
+      {
+        "id": "forgiveness_07",
+        "text": "나는 누군가 나를 나쁘게 대할 때도 이해하려고 노력하며 대응한다.",
+        "original": "Try to respond with understanding when someone treats me badly."
+      },
+      {
+        "id": "forgiveness_08",
+        "text": "나는 원한을 품는다.",
+        "original": "Hold grudges."
+      },
+      {
+        "id": "forgiveness_09",
+        "text": "나는 누구에게도 나에게 다시 상처를 줄 기회를 주지 않는다.",
+        "original": "Do not give anyone a second chance to hurt me."
+      }
+    ],
+    "dimensions": [
+      {
+        "id": "forgiveness",
+        "label": "용서와 관용",
+        "lowLabel": "상처와 경계를 오래 기억",
+        "highLabel": "용서와 새 기회를 고려",
+        "lowDescription": "낮은 점수 쪽은 상처를 오래 기억하거나 같은 사람에게 다시 기회를 주기 어렵다는 응답이에요. 용서하거나 관계를 이어 갈 의무를 뜻하지 않아요.",
+        "highDescription": "높은 점수 쪽은 지난 일을 놓아주고 상대에게 새 기회를 주려는 응답이에요. 위험한 관계를 유지하라는 뜻은 아니에요.",
+        "method": "sum",
+        "items": [
+          {
+            "id": "forgiveness_01"
+          },
+          {
+            "id": "forgiveness_02"
+          },
+          {
+            "id": "forgiveness_03"
+          },
+          {
+            "id": "forgiveness_04"
+          },
+          {
+            "id": "forgiveness_05"
+          },
+          {
+            "id": "forgiveness_06"
+          },
+          {
+            "id": "forgiveness_07"
+          },
+          {
+            "id": "forgiveness_08",
+            "reverse": true
+          },
+          {
+            "id": "forgiveness_09",
+            "reverse": true
+          }
+        ]
+      }
+    ],
+    "interpretation": {
+      "note": "역문항은 반대로 계산한 뒤 문항 점수를 더해요. 각 점수는 응답 경향을 보여 주는 원점수이고, 백분위나 정상 여부, 성격의 좋고 나쁨을 뜻하지 않아요. 이 검사에는 널리 합의된 규준이나 구간별 판정 기준이 없어요.",
+      "sourceUrl": "https://ipip.ori.org/newScoringInstructions.htm",
+      "bands": []
+    }
+  },
+  {
+    "id": "ipip_positive_expressivity",
+    "version": 1,
+    "title": "기쁨과 애정 표현",
+    "category": "감정",
+    "description": "기쁨과 애정을 밖으로 드러내는 방식을 살펴보세요. 공개된 9문항을 그대로 써요.",
+    "sensitive": false,
+    "clinical": false,
+    "source": {
+      "name": "IPIP · Positive Expressivity (Barchard, 2001)",
+      "url": "https://ipip.ori.org/newEmotionalIntelligenceKey.htm",
+      "license": "Public domain · 상업·비상업 이용 허용",
+      "licenseUrl": "https://ipip.ori.org/newPermission.htm",
+      "translationNote": "영어 문항과 채점 방향은 IPIP 원자료를 그대로 사용했습니다. 한국어 문항과 결과 설명은 파장 번역이며, 별도의 한국어 표준화 검사를 거친 번역은 아닙니다."
+    },
+    "instructions": "평소의 나를 떠올리며 각 문장이 나에게 얼마나 잘 맞는지 골라 주세요. 특별한 상황보다는 평소의 모습을 기준으로 답해 주세요.",
+    "scale": {
+      "min": 1,
+      "max": 5,
+      "labels": [
+        "전혀 맞지 않음",
+        "대체로 맞지 않음",
+        "어느 쪽도 아님",
+        "대체로 맞음",
+        "매우 잘 맞음"
+      ]
+    },
+    "questions": [
+      {
+        "id": "positive_expressivity_01",
+        "text": "나는 신체적인 표현으로 애정을 드러낸다.",
+        "original": "Express my affection physically."
+      },
+      {
+        "id": "positive_expressivity_02",
+        "text": "나는 재미있는 일이 있으면 소리 내어 웃는다.",
+        "original": "Laugh out loud if something is funny."
+      },
+      {
+        "id": "positive_expressivity_03",
+        "text": "나는 아이처럼 기쁨을 표현한다.",
+        "original": "Express my happiness in a childlike manner."
+      },
+      {
+        "id": "positive_expressivity_04",
+        "text": "나는 책을 읽거나 TV를 보면서 때때로 소리 내어 웃는다.",
+        "original": "Sometimes laugh out loud when reading or watching TV."
+      },
+      {
+        "id": "positive_expressivity_05",
+        "text": "나는 가까운 친구들을 안아 준다.",
+        "original": "Hug my close friends."
+      },
+      {
+        "id": "positive_expressivity_06",
+        "text": "나는 행복할 때 그 감정을 드러낸다.",
+        "original": "Show my feelings when I'm happy."
+      },
+      {
+        "id": "positive_expressivity_07",
+        "text": "나는 사람들에게 그들을 아낀다는 것을 보여 주기 어렵다.",
+        "original": "Find it difficult showing people that I care about them."
+      },
+      {
+        "id": "positive_expressivity_08",
+        "text": "나는 애정을 표현하기 어렵다.",
+        "original": "Have difficulty showing affection."
+      },
+      {
+        "id": "positive_expressivity_09",
+        "text": "나는 행복한 감정을 마음속에만 간직한다.",
+        "original": "Keep my happy feelings to myself."
+      }
+    ],
+    "dimensions": [
+      {
+        "id": "positive_expressivity",
+        "label": "긍정적 감정 표현",
+        "lowLabel": "마음속에 간직하는 표현",
+        "highLabel": "겉으로 드러내는 표현",
+        "lowDescription": "낮은 점수 쪽은 행복이나 애정을 겉으로 드러내는 일이 적거나 어렵다는 응답이에요. 느끼는 애정의 양이 적다는 뜻은 아니에요.",
+        "highDescription": "높은 점수 쪽은 웃음이나 몸짓으로 행복과 애정을 드러낸다는 응답이에요.",
+        "method": "sum",
+        "items": [
+          {
+            "id": "positive_expressivity_01"
+          },
+          {
+            "id": "positive_expressivity_02"
+          },
+          {
+            "id": "positive_expressivity_03"
+          },
+          {
+            "id": "positive_expressivity_04"
+          },
+          {
+            "id": "positive_expressivity_05"
+          },
+          {
+            "id": "positive_expressivity_06"
+          },
+          {
+            "id": "positive_expressivity_07",
+            "reverse": true
+          },
+          {
+            "id": "positive_expressivity_08",
+            "reverse": true
+          },
+          {
+            "id": "positive_expressivity_09",
+            "reverse": true
+          }
+        ]
+      }
+    ],
+    "interpretation": {
+      "note": "역문항은 반대로 계산한 뒤 문항 점수를 더해요. 각 점수는 응답 경향을 보여 주는 원점수이고, 백분위나 정상 여부, 성격의 좋고 나쁨을 뜻하지 않아요. 이 검사에는 널리 합의된 규준이나 구간별 판정 기준이 없어요.",
+      "sourceUrl": "https://ipip.ori.org/newScoringInstructions.htm",
+      "bands": []
+    }
+  },
+  {
+    "id": "ipip_emotion_awareness",
+    "version": 1,
+    "title": "내 감정 알아차리기",
+    "category": "감정",
+    "description": "내 기분을 알아차리고 살펴보는 습관을 돌아보세요. 공개된 10문항을 그대로 써요.",
+    "sensitive": false,
+    "clinical": false,
+    "source": {
+      "name": "IPIP · Attending to Emotions (Barchard, 2001)",
+      "url": "https://ipip.ori.org/newEmotionalIntelligenceKey.htm",
+      "license": "Public domain · 상업·비상업 이용 허용",
+      "licenseUrl": "https://ipip.ori.org/newPermission.htm",
+      "translationNote": "영어 문항과 채점 방향은 IPIP 원자료를 그대로 사용했습니다. 한국어 문항과 결과 설명은 파장 번역이며, 별도의 한국어 표준화 검사를 거친 번역은 아닙니다."
+    },
+    "instructions": "평소의 나를 떠올리며 각 문장이 나에게 얼마나 잘 맞는지 골라 주세요. 특별한 상황보다는 평소의 모습을 기준으로 답해 주세요.",
+    "scale": {
+      "min": 1,
+      "max": 5,
+      "labels": [
+        "전혀 맞지 않음",
+        "대체로 맞지 않음",
+        "어느 쪽도 아님",
+        "대체로 맞음",
+        "매우 잘 맞음"
+      ]
+    },
+    "questions": [
+      {
+        "id": "emotion_awareness_01",
+        "text": "나는 내 감정이 생긴 이유를 생각한다.",
+        "original": "Think about the causes of my emotions."
+      },
+      {
+        "id": "emotion_awareness_02",
+        "text": "나는 내 감정에 많은 주의를 기울인다.",
+        "original": "Pay a lot of attention to my feelings."
+      },
+      {
+        "id": "emotion_awareness_03",
+        "text": "나는 대체로 내가 어떤 기분인지 알고 있다.",
+        "original": "Am usually aware of the way that I'm feeling."
+      },
+      {
+        "id": "emotion_awareness_04",
+        "text": "나는 내 감정을 알아차린다.",
+        "original": "Notice my emotions."
+      },
+      {
+        "id": "emotion_awareness_05",
+        "text": "나는 종종 하던 일을 멈추고 내 기분이 어떤지 분석한다.",
+        "original": "Often stop to analyze how I'm feeling."
+      },
+      {
+        "id": "emotion_awareness_06",
+        "text": "나는 내 기분이 어떤지 거의 생각하지 않는다.",
+        "original": "Rarely think about how I feel."
+      },
+      {
+        "id": "emotion_awareness_07",
+        "text": "나는 내 감정을 거의 분석하지 않는다.",
+        "original": "Rarely analyze my emotions."
+      },
+      {
+        "id": "emotion_awareness_08",
+        "text": "나는 내 감정을 잘 느끼거나 파악하지 못한다.",
+        "original": "Am not in touch with my feelings."
+      },
+      {
+        "id": "emotion_awareness_09",
+        "text": "나는 내 감정을 자주 무시한다.",
+        "original": "Often ignore my feelings."
+      },
+      {
+        "id": "emotion_awareness_10",
+        "text": "나는 내 감정 반응을 거의 알아차리지 못한다.",
+        "original": "Rarely notice my emotional reactions."
+      }
+    ],
+    "dimensions": [
+      {
+        "id": "emotion_awareness",
+        "label": "감정에 주의를 기울이기",
+        "lowLabel": "감정을 덜 살펴봄",
+        "highLabel": "감정을 자주 살펴봄",
+        "lowDescription": "낮은 점수 쪽은 자신의 기분이나 감정 반응을 자세히 살펴보는 일이 적다는 응답이에요.",
+        "highDescription": "높은 점수 쪽은 자신의 감정과 그 이유를 자주 알아차리고 생각한다는 응답이에요. 감정을 조절하는 능력 자체를 측정한 결과는 아니에요.",
+        "method": "sum",
+        "items": [
+          {
+            "id": "emotion_awareness_01"
+          },
+          {
+            "id": "emotion_awareness_02"
+          },
+          {
+            "id": "emotion_awareness_03"
+          },
+          {
+            "id": "emotion_awareness_04"
+          },
+          {
+            "id": "emotion_awareness_05"
+          },
+          {
+            "id": "emotion_awareness_06",
+            "reverse": true
+          },
+          {
+            "id": "emotion_awareness_07",
+            "reverse": true
+          },
+          {
+            "id": "emotion_awareness_08",
+            "reverse": true
+          },
+          {
+            "id": "emotion_awareness_09",
+            "reverse": true
+          },
+          {
+            "id": "emotion_awareness_10",
+            "reverse": true
+          }
+        ]
+      }
+    ],
+    "interpretation": {
+      "note": "역문항은 반대로 계산한 뒤 문항 점수를 더해요. 각 점수는 응답 경향을 보여 주는 원점수이고, 백분위나 정상 여부, 성격의 좋고 나쁨을 뜻하지 않아요. 이 검사에는 널리 합의된 규준이나 구간별 판정 기준이 없어요.",
+      "sourceUrl": "https://ipip.ori.org/newScoringInstructions.htm",
+      "bands": []
+    }
+  },
+  {
+    "id": "ipip_emotion_decisions",
+    "version": 1,
+    "title": "감정과 논리의 선택",
+    "category": "감정",
+    "description": "중요한 선택에서 감정과 논리에 어느 정도 기대는지 살펴보세요. 공개된 9문항을 그대로 써요.",
+    "sensitive": false,
+    "clinical": false,
+    "source": {
+      "name": "IPIP · Emotion-based Decision-making (Barchard, 2001)",
+      "url": "https://ipip.ori.org/newEmotionalIntelligenceKey.htm",
+      "license": "Public domain · 상업·비상업 이용 허용",
+      "licenseUrl": "https://ipip.ori.org/newPermission.htm",
+      "translationNote": "영어 문항과 채점 방향은 IPIP 원자료를 그대로 사용했습니다. 한국어 문항과 결과 설명은 파장 번역이며, 별도의 한국어 표준화 검사를 거친 번역은 아닙니다."
+    },
+    "instructions": "평소의 나를 떠올리며 각 문장이 나에게 얼마나 잘 맞는지 골라 주세요. 특별한 상황보다는 평소의 모습을 기준으로 답해 주세요.",
+    "scale": {
+      "min": 1,
+      "max": 5,
+      "labels": [
+        "전혀 맞지 않음",
+        "대체로 맞지 않음",
+        "어느 쪽도 아님",
+        "대체로 맞음",
+        "매우 잘 맞음"
+      ]
+    },
+    "questions": [
+      {
+        "id": "emotion_decisions_01",
+        "text": "나는 중요한 결정을 내릴 때 내 감정에 귀를 기울인다.",
+        "original": "Listen to my feelings when making important decisions."
+      },
+      {
+        "id": "emotion_decisions_02",
+        "text": "나는 논리보다 영감을 바탕으로 삶의 목표를 세운다.",
+        "original": "Base my goals in life on inspiration, rather than logic."
+      },
+      {
+        "id": "emotion_decisions_03",
+        "text": "나는 내 감정을 바탕으로 삶을 계획한다.",
+        "original": "Plan my life based on how I feel."
+      },
+      {
+        "id": "emotion_decisions_04",
+        "text": "나는 감정이 삶의 방향을 알려 준다고 생각한다.",
+        "original": "Believe emotions give direction to life."
+      },
+      {
+        "id": "emotion_decisions_05",
+        "text": "나는 머리보다 마음이 하는 말에 귀를 기울인다.",
+        "original": "Listen to my heart rather than my brain."
+      },
+      {
+        "id": "emotion_decisions_06",
+        "text": "나는 논리적으로 삶을 계획한다.",
+        "original": "Plan my life logically."
+      },
+      {
+        "id": "emotion_decisions_07",
+        "text": "나는 중요한 결정은 논리적 추론에 근거해야 한다고 생각한다.",
+        "original": "Believe important decisions should be based on logical reasoning."
+      },
+      {
+        "id": "emotion_decisions_08",
+        "text": "나는 마음보다 머리가 하는 말에 귀를 기울인다.",
+        "original": "Listen to my brain rather than my heart."
+      },
+      {
+        "id": "emotion_decisions_09",
+        "text": "나는 감정이 아니라 사실을 바탕으로 결정을 내린다.",
+        "original": "Make decisions based on facts, not feelings."
+      }
+    ],
+    "dimensions": [
+      {
+        "id": "emotion_decisions",
+        "label": "감정에 따른 의사결정",
+        "lowLabel": "사실과 논리에 무게",
+        "highLabel": "감정과 영감에 무게",
+        "lowDescription": "낮은 점수 쪽은 중요한 결정에서 사실과 논리적 판단에 무게를 둔다는 응답이에요.",
+        "highDescription": "높은 점수 쪽은 중요한 결정과 삶의 방향에서 감정과 영감에 무게를 둔다는 응답이에요. 어느 한쪽이 더 좋은 결정 방식이라는 뜻은 아니에요.",
+        "method": "sum",
+        "items": [
+          {
+            "id": "emotion_decisions_01"
+          },
+          {
+            "id": "emotion_decisions_02"
+          },
+          {
+            "id": "emotion_decisions_03"
+          },
+          {
+            "id": "emotion_decisions_04"
+          },
+          {
+            "id": "emotion_decisions_05"
+          },
+          {
+            "id": "emotion_decisions_06",
+            "reverse": true
+          },
+          {
+            "id": "emotion_decisions_07",
+            "reverse": true
+          },
+          {
+            "id": "emotion_decisions_08",
+            "reverse": true
+          },
+          {
+            "id": "emotion_decisions_09",
+            "reverse": true
+          }
+        ]
+      }
+    ],
+    "interpretation": {
+      "note": "역문항은 반대로 계산한 뒤 문항 점수를 더해요. 각 점수는 응답 경향을 보여 주는 원점수이고, 백분위나 정상 여부, 성격의 좋고 나쁨을 뜻하지 않아요. 이 검사에는 널리 합의된 규준이나 구간별 판정 기준이 없어요.",
+      "sourceUrl": "https://ipip.ori.org/newScoringInstructions.htm",
+      "bands": []
+    }
+  }
+]

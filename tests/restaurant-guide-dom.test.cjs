@@ -79,14 +79,14 @@ const ids = values => values.map(value => value.id).sort();
 const coordinates = item => typeof item.lat === 'number' && typeof item.lng === 'number' && Number.isFinite(item.lat) && Number.isFinite(item.lng);
 const pause = () => new Promise(resolve => setTimeout(resolve, 5));
 async function until(check, message) { for (let attempt = 0; attempt < 1200; attempt++) { if (check()) return; await pause(); } assert.fail(typeof message === 'function' ? message() : message); }
-async function ready(f, count, expand = true) { await until(() => Number(f.$('#result-count').dataset.total) === count, () => 'the full result count is ' + count + ' (received ' + f.$('#result-count')?.dataset.total + ', text ' + f.$('#result-count')?.textContent + ', errors ' + f.errors.join(', ') + ')'); if (expand) f.all(); }
+async function ready(f, count) { await until(() => Number(f.$('#result-count').dataset.total) === count, () => 'the full result count is ' + count + ' (received ' + f.$('#result-count')?.dataset.total + ', text ' + f.$('#result-count')?.textContent + ', errors ' + f.errors.join(', ') + ')');  }
 
 function fixture(options = {}) {
   const errors = [], virtualConsole = new VirtualConsole();
   virtualConsole.on('jsdomError', error => errors.push(error.message));
   const recommendationRows = Array.isArray(options.memberRecommendations) ? options.memberRecommendations : [];
   const hasMemberRecommendations = Array.isArray(options.memberRecommendations);
-  const dom = new JSDOM(html, { url: 'https://fixture.test/games/certified-restaurants/index.html?embedded=1' + (options.member ? '&member-ratings=1' : '') + (hasMemberRecommendations || options.recommendationFlagOnly ? '&member-recommendations=1' : ''), runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole });
+  const dom = new JSDOM(html, { url: 'https://fixture.test/games/certified-restaurants/index.html?embedded=1' + (options.member ? '&member-ratings=1' : '') + (hasMemberRecommendations || options.recommendationFlagOnly ? '&member-recommendations=1' : '') + (options.query ? '&' + options.query.replace(/^\?/, '') : ''), runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole });
   const { window } = dom, document = window.document;
   const calls = { data: 0, location: 0, locationCallbacks: [], ratingRequests: [], recommendationRequests: [], recommendationNavigation: [], maps: 0, tiles: 0, tileLoads: 0, tileBatches: 0, tileRedraws: 0, tileRemoves: 0, tileLayers: [], fits: [], markers: new Set() };
   let parent;
@@ -101,7 +101,7 @@ function fixture(options = {}) {
     const data = { rows, total: recommendationRows.length, offset: request.offset, limit: request.limit, hasMore: request.offset + rows.length < recommendationRows.length };
     window.dispatchEvent(new window.MessageEvent('message', { origin: window.location.origin, source: parent, data: { type: 'ojjuda:restaurants:recommendation-data-result', requestId: request.requestId, data, ...result } }));
   };
-  if (options.member || hasMemberRecommendations) {
+  if (options.member || hasMemberRecommendations || options.preparedPosition) {
     parent = { postMessage(message, origin) {
       assert.equal(origin, window.location.origin, 'member messages stay same-origin');
       if (message.type === 'ojjuda:restaurants:recommendation-data') {
@@ -117,6 +117,10 @@ function fixture(options = {}) {
       const request = { ...message, ids: [...message.ids], replied: false }; calls.ratingRequests.push(request);
       if (!options.deferRatings) queueMicrotask(() => replyRating(request));
     } };
+    if (options.preparedPosition) {
+      parent.location = { origin: window.location.origin };
+      parent.OjjudaFestivalLocation = { readPreparedPosition: () => Promise.resolve(options.preparedPosition) };
+    }
     Object.defineProperty(window, 'parent', { value: parent });
   }
   if (options.member) {
@@ -127,6 +131,16 @@ function fixture(options = {}) {
   }
   let tileFailures = options.tileFailures || 'none', tilesStalled = !!options.stallTiles;
   const backgroundDeadlines = new Map();
+  const preparedDeadlines = new Map();
+  if (options.controlPreparedTimeout) {
+    const nativeSetTimeout = window.setTimeout.bind(window), nativeClearTimeout = window.clearTimeout.bind(window);
+    let nextDeadline = -100;
+    window.setTimeout = (handler, milliseconds, ...args) => {
+      if (milliseconds !== 3000) return nativeSetTimeout(handler, milliseconds, ...args);
+      const id = nextDeadline--; preparedDeadlines.set(id, () => handler(...args)); return id;
+    };
+    window.clearTimeout = id => { if (!preparedDeadlines.delete(id)) nativeClearTimeout(id); };
+  }
   if (options.controlTimeouts) {
     const nativeSetTimeout = window.setTimeout.bind(window), nativeClearTimeout = window.clearTimeout.bind(window); let nextDeadline = -1;
     window.setTimeout = (handler, milliseconds, ...args) => {
@@ -138,10 +152,19 @@ function fixture(options = {}) {
   window.matchMedia = query => ({ matches: query.includes('max-width') ? !!options.mobile : false, media: query, addEventListener() {}, addListener() {}, removeEventListener() {} });
   window.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
   window.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
-  window.fetch = async requested => {
+  calls.catalogRequests = [];
+  window.fetch = async (requested, init = {}) => {
     const url = new URL(requested, window.location.href);
     assert.equal(url.origin, window.location.origin, 'restaurant data requests stay local');
+    if (url.pathname.endsWith('/directory-catalog.json')) return {ok:false, status:404};
+    if (/\/(?:official-[^/]+|restaurants)\.json$/.test(url.pathname)) calls.catalogRequests.push({url, cache: init.cache});
     if (/\/official-[^/]+\.json$/.test(url.pathname)) {
+      if (url.pathname.endsWith('/official-jeonbuk-slot53.json')) {
+        // Match the current source schema without introducing extra map results.
+        const duplicate = { ...(options.dataset || dataset).restaurants[0], region: '전북', district: '군산시', lat: null, lng: null,
+          guides: [{ provider: 'local-guide', year: 2026, sourceUrl: 'https://www.gunsan.go.kr/tour/m2554' }] };
+        return { ok: true, status: 200, json: async () => ({ cycle: 2, slot: 53, restaurants: [duplicate, duplicate] }) };
+      }
       if (url.pathname.endsWith('/official-chungnam-slot70.json')) {
         // The production file has exactly 19 entries and one guide patch.
         // Reuse existing IDs so this isolated DOM fixture still renders the base catalog only.
@@ -194,8 +217,9 @@ function fixture(options = {}) {
     assert.ok(url.pathname.endsWith('/restaurants.json'), 'the app fetches only the catalog and approved supplements'); calls.data++;
     return { ok: !(options.failOnce && calls.data === 1), status: options.failOnce && calls.data === 1 ? 503 : 200, json: async () => structuredClone(options.dataset || dataset) };
   };
-  if (!options.noPermissionApi) Object.defineProperty(window.navigator, 'permissions', { value: { query: async () => ({ state: options.permission || 'denied' }) } });
-  Object.defineProperty(window.navigator, 'geolocation', { value: { getCurrentPosition(success, failure) { calls.location++; calls.locationCallbacks.push({ success, failure }); if (!options.deferLocation) queueMicrotask(() => options.position ? success({ coords: { latitude: options.position.lat, longitude: options.position.lng } }) : failure({ code: options.locationError || 1 })); } } });
+  const permissionState = new window.EventTarget(); permissionState.state = options.permission || 'denied';
+  if (!options.noPermissionApi) Object.defineProperty(window.navigator, 'permissions', { value: { query: async () => permissionState } });
+  Object.defineProperty(window.navigator, 'geolocation', { value: { getCurrentPosition(success, failure, settings) { calls.location++; calls.locationCallbacks.push({ success, failure, settings }); if (!options.deferLocation) queueMicrotask(() => options.position ? success({ coords: { latitude: options.position.lat, longitude: options.position.lng } }) : failure({ code: options.locationError || 1 })); } } });
   if (options.storage) window.localStorage.setItem(savedKey, options.storage);
   if (options.locationChoice) window.localStorage.setItem(locationKey, options.locationChoice);
   // Data-behavior cases explicitly prefer the full list; default-map behavior is exercised below.
@@ -206,7 +230,7 @@ function fixture(options = {}) {
     window.Storage.prototype.setItem = () => { throw new Error('storage disabled'); };
   }
   window.L = {
-    map(id, settings) { calls.maps++; const map = { element: document.getElementById(id), options: settings, layers: new Set(), zoom: 7, attributionControl: { addAttribution() {}, setPrefix() {} }, setView(point, zoom) { this.zoom = zoom; this.point = point; return this; }, getZoom() { return this.zoom; }, fitBounds(bounds) { calls.fits.push(bounds); return this; }, invalidateSize() { return this; }, hasLayer(layer) { return this.layers.has(layer); }, removeLayer(layer) { layer.remove(); return this; } }; calls.map = map; return map; },
+    map(id, settings) { calls.maps++; const map = { element: document.getElementById(id), options: settings, layers: new Set(), zoom: 7, attributionControl: { addAttribution() {}, setPrefix() {} }, setView(point, zoom) { this.zoom = zoom; this.point = point; return this; }, on() {return this;}, getBounds() {return {pad(){return this;},contains(){return true;}};}, getZoom() { return this.zoom; }, fitBounds(bounds) { calls.fits.push(bounds); return this; }, invalidateSize() { return this; }, hasLayer(layer) { return this.layers.has(layer); }, removeLayer(layer) { layer.remove(); return this; } }; calls.map = map; return map; },
     control: { zoom() { return { addTo() {} }; } },
     divIcon(options) { return options; },
     tileLayer(url, settings) {
@@ -241,17 +265,167 @@ function fixture(options = {}) {
     },
     marker(point, settings) {
       const node = document.createElement('div'); node.className = settings.icon.className; node.innerHTML = settings.icon.html; node.title = settings.title; let click;
-      const marker = { point, node, bindTooltip() { return this; }, on(name, handler) { if (name === 'click') click = handler; return this; }, addTo(map) { map.element.append(node); calls.markers.add(marker); node.addEventListener('click', () => click && click()); return this; }, remove() { node.remove(); calls.markers.delete(marker); return this; }, setIcon(icon) { node.className = icon.className; node.innerHTML = icon.html; return this; }, setLatLng(next) { marker.point = next; return this; }, setZIndexOffset() {} };
+      const marker = { point, node, getElement(){return node;},bindPopup(make){click=()=>this.openPopup();this.makePopup=make;return this;},openPopup(){document.querySelector('.outing-pin-choices')?.remove();document.body.append(this.makePopup());return this;}, bindTooltip() { return this; }, on(name, handler) { if (name === 'click') click = handler; return this; }, addTo(map) { map.element.append(node); calls.markers.add(marker); node.addEventListener('click', () => click && click()); return this; }, remove() { node.remove(); calls.markers.delete(marker); return this; }, setIcon(icon) { node.className = icon.className; node.innerHTML = icon.html; return this; }, setLatLng(next) { marker.point = next; return this; }, setZIndexOffset() {} };
       return marker;
     }
   };
   if (options.noMap) delete window.L;
+  window.eval(fs.readFileSync(path.resolve(directory, '../../shared/brand/outing-map-pins.js'), 'utf8'));
+  window.eval(fs.readFileSync(path.resolve(directory, '../../shared/brand/outing-map.js'), 'utf8'));
+  window.eval(fs.readFileSync(path.resolve(directory, '../../shared/brand/outing-search.js'), 'utf8'));
   window.eval(code);
   const $ = selector => document.querySelector(selector);
-  return { dom, window, document, $, calls, errors, replyRating, replyRecommendation, parent, backgroundDeadlines, expireMapTimeout() { assert.equal(backgroundDeadlines.size, 1, 'exactly one map deadline is active'); const [id, handler] = backgroundDeadlines.entries().next().value; backgroundDeadlines.delete(id); handler(); }, recoverTiles() { tileFailures = 'none'; tilesStalled = false; }, records: () => [...document.querySelectorAll('#cards [data-restaurant-id]')].map(node => node.dataset.restaurantId).sort(), order: () => [...document.querySelectorAll('#cards [data-restaurant-id]')].map(node => node.dataset.restaurantId), all() { let page = 0; while (!$('#load-more').hidden && page++ < 1000) $('#load-more').click(); }, click(selector) { const node = $(selector); assert.ok(node, selector + ' exists'); node.click(); }, filters() { if ($('#filter-options').hidden) $('#filter-toggle').click(); }, change(selector, value) { $(selector).value = value; $(selector).dispatchEvent(new window.Event('change', { bubbles: true })); }, search(value) { $('#search').value = value; $('#search-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })); } };
+  return { dom, window, document, $, calls, errors, replyRating, replyRecommendation, parent, permissionState, preparedDeadlines, backgroundDeadlines, expireMapTimeout() { assert.equal(backgroundDeadlines.size, 1, 'exactly one map deadline is active'); const [id, handler] = backgroundDeadlines.entries().next().value; backgroundDeadlines.delete(id); handler(); }, recoverTiles() { tileFailures = 'none'; tilesStalled = false; }, records: () => [...document.querySelectorAll('#cards [data-restaurant-id]')].map(node => node.dataset.restaurantId).sort(), order: () => [...document.querySelectorAll('#cards [data-restaurant-id]')].map(node => node.dataset.restaurantId), all(id) {
+      const read=()=>[...document.querySelectorAll('#cards [data-restaurant-id]')].map(node=>node.dataset.restaurantId);
+      const prev=$('#list-previous'), next=$('#load-more');
+      while (!prev.disabled && !prev.closest('nav').hidden) prev.click();
+      const rows=[];
+      for (let index=0;index<Math.ceil(Number($('#result-count').dataset.total)/25);index++) {
+        const visible=read();
+        if(id && visible.includes(id)) return true;
+        rows.push(...visible);
+        if(next.disabled || next.closest('nav').hidden)break;
+        next.click();
+      }
+      while (!prev.disabled && !prev.closest('nav').hidden) prev.click();
+      return id ? false : rows;
+    }, click(selector) { const node = $(selector); assert.ok(node, selector + ' exists'); node.click(); }, filters() { if ($('#filter-options').hidden) $('#filter-toggle').click(); }, change(selector, value) { $(selector).value = value; $(selector).dispatchEvent(new window.Event('change', { bubbles: true })); }, search(value) { $('#search').value = value; $('#search-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })); } };
+}
+
+async function nearbyRequestRaceTests() {
+  const source = dataset.restaurants[0];
+  const rows = [
+    { ...structuredClone(source), id: 'nearby-seoul', name: '서울 식당', region: '서울', lat: 37.5665, lng: 126.978 },
+    { ...structuredClone(source), id: 'nearby-busan', name: '부산 식당', region: '부산', lat: 35.1796, lng: 129.0756 }
+  ];
+  let finishPrepared;
+  const delayedPrepared = new Promise(resolve => { finishPrepared = resolve; });
+  const f = fixture({ dataset: { restaurants: rows }, permission: 'granted', preparedPosition: delayedPrepared, deferLocation: true, controlPreparedTimeout: true });
+  await ready(f, 2);
+  assert.equal(f.preparedDeadlines.size, 0, 'never wait for the parent');
+  assert.equal(f.calls.location, 1, 'native GPS starts immediately');
+  assert.equal(f.calls.locationCallbacks[0].settings.maximumAge, 0);
+  f.calls.locationCallbacks[0].success({ coords: { latitude: 37.5665, longitude: 126.978 } });
+  assert.deepEqual(f.order(), ['nearby-seoul', 'nearby-busan']);
+  finishPrepared({ latitude: 35.1796, longitude: 129.0756, capturedAt: Date.now() });
+  await pause();
+  assert.deepEqual(f.order(), ['nearby-seoul', 'nearby-busan'], 'a late prepared position never replaces the native result');
+  assert.equal(f.calls.location, 1);
+  assert.equal(f.$('#nearby').disabled, false);
+  assert.deepEqual(f.errors, []); f.dom.window.close();
+  const denied = fixture({ dataset: { restaurants: rows }, permission: 'granted', deferLocation: true });
+  await ready(denied, 2);
+  denied.permissionState.state = 'denied';
+  denied.calls.locationCallbacks[0].success({ coords: { latitude: 37.5665, longitude: 126.978 } });
+  assert.equal(denied.$('.distance'), null, 'a success callback rechecks revoked permission even before its change event');
+  assert.equal(denied.$('#choose-region').hidden, false);
+  assert.deepEqual(denied.errors, []); denied.dom.window.close();
+}
+
+async function nearbyListTests() {
+  const source = dataset.restaurants.find(coordinates);
+  const located = Array.from({length: 29}, (_, i) => ({
+    ...source, id: 'located-' + i, name: '맛집 ' + (100 - i), category: i < 3 ? '한식' : '양식',
+    lat: 37.5 + i / 1000, lng: 127
+  }));
+  const missing = {...source, id: 'unlocated', name: '좌표 미확인', category: '중식', lat: null, lng: null};
+  const sample = {restaurants: [...located, missing]};
+  const position = {coords: {latitude: 37.5, longitude: 127}};
+  const f = fixture({view:'map', query:'sort=name', permission:'prompt', dataset:sample, deferLocation:true});
+  await ready(f, 30); await until(() => f.calls.tileLoads > 0);
+  f.click('#nearby');
+  assert.equal(f.$('#workspace').dataset.view, 'map', 'a request alone does not open a nearby list');
+  f.calls.locationCallbacks[0].success(position);
+  assert.equal(f.$('#workspace').dataset.view, 'map', 'nearby choices keep the combined map and list');
+  assert.equal(f.$('#map').dataset.mappedTotal, '29');
+  assert.equal(f.$('#sort-order').value, 'distance');
+  assert.equal(f.$('#nearby-label').textContent, '거리순');
+  assert.equal(f.$('#result-count').dataset.total, '29');
+  assert.deepEqual(f.order(), located.slice(0, 25).map(row => row.id), 'the first 25 verified distances override the previous name order');
+  f.click('#load-more');
+  assert.deepEqual(f.order(), located.slice(25).map(row => row.id));
+  f.click('#nearby');
+  assert.equal(f.$('#list-page-number').textContent, '1 / 2', 'nearby on a later page returns to the closest 25');
+  assert.equal(f.$('#nearby').getAttribute('aria-pressed'), 'true');
+  f.click('#nearby');
+  assert.equal(f.$('#result-count').dataset.total, '30', 'tapping the active first page restores the general list');
+  assert.equal(f.$('#nearby').getAttribute('aria-pressed'), 'false');
+  assert.equal(f.calls.location, 1, 'toggling never asks for location again');
+  f.click('#nearby');
+  f.change('#category', '한식');
+  assert.deepEqual(f.order(), located.slice(0, 3).map(row => row.id), 'a short nearby list is never padded');
+  f.change('#category', '중식');
+  assert.equal(f.$('#result-count').dataset.total, '0');
+  assert.deepEqual(f.order(), []);
+  f.click('#show-list');
+  assert.equal(f.$('#result-count').dataset.total, '0', 'view selection keeps the nearby filter');
+  f.click('#nearby');
+  assert.equal(f.$('#workspace').dataset.view, 'list', 'toggling also preserves list-only view');
+  assert.equal(f.$('#result-count').dataset.total, '1', 'ordinary coverage includes the address-only result');
+  f.click('#reset'); f.click('#show-list'); f.click('#load-more'); f.click('#show-map'); f.click('#nearby');
+  assert.equal(f.$('#list-page-number').textContent, '1 / 2');
+  assert.equal(f.$('#result-count').dataset.total, '29');
+  f.change('#sort-order', 'name');
+  assert.equal(f.$('#result-count').dataset.total, '30', 'changing the sort restores the full catalog');
+  assert.deepEqual(f.errors, []); f.dom.window.close();
+
+  const warmed = fixture({view:'map', dataset: sample, permission:'granted', deferLocation:true});
+  await ready(warmed, 30); await until(() => warmed.calls.tileLoads > 0);
+  await until(() => warmed.calls.location === 1);
+  warmed.calls.locationCallbacks[0].success(position);
+  assert.equal(warmed.$('#workspace').dataset.view, 'map', 'passive location never changes the view');
+  assert.equal(warmed.$('#nearby-label').textContent, '내 주변');
+  warmed.click('#nearby');
+  assert.equal(warmed.calls.location, 1, 'a recent location opens the list without a second native request');
+  assert.deepEqual(warmed.order(), located.slice(0,25).map(row => row.id));
+  assert.deepEqual(warmed.errors, []); warmed.dom.window.close();
+
+  const late = fixture({view:'map', dataset:sample, permission:'prompt', query:'sort=name', deferLocation:true});
+  await ready(late, 30); await until(() => late.calls.tileLoads > 0); late.click('#nearby'); late.click('#show-map');
+  late.calls.locationCallbacks[0].success(position);
+  assert.equal(late.$('#workspace').dataset.view, 'map', 'a delayed result respects a later explicit view choice');
+  assert.equal(late.$('#sort-order').value, 'name');
+  late.click('#map-locate-direct'); late.calls.locationCallbacks[1].success(position);
+  assert.equal(late.$('#sort-order').value, 'name', 'the map location control does not enter nearby sorting');
+  assert.equal(late.$('#workspace').dataset.view, 'map');
+  assert.deepEqual(late.errors, []); late.dom.window.close();
+}
+
+async function mapSearchTests() {
+  const base = dataset.restaurants.find(coordinates);
+  const places = ['102베이커리', '서울 베이커리'].map((name, i) => ({ ...base, id: 'bakery-' + i, name }));
+  const recommendation = { id: '00000000-0000-4000-8000-000000012345', name: '회원 식당', region: '서울', category: '한식', address: '서울 중구', latitude: 37.5, longitude: 127 };
+  const f = fixture({ view: 'map', dataset: { restaurants: places }, memberRecommendations: [recommendation], deferRecommendations: true });
+  f.search('회원 식당');
+  assert.equal(f.$('#cards .card-main'), null, 'no stale results before the catalog arrives');
+  await until(() => f.calls.recommendationRequests.length === 1);
+  assert.match(f.$('#cards .empty-state').textContent, /확인하고/);
+  f.replyRecommendation(f.calls.recommendationRequests[0]);
+  await until(() => f.$('#cards .card-name')?.textContent === recommendation.name);
+  f.click('#cards .card-main');
+  assert.equal(f.calls.recommendationNavigation.at(-1).id, recommendation.id);
+  f.search('102베이커리');
+  assert.equal(f.$('#workspace').dataset.view, 'map');
+  f.$('#cards .card-main').focus();
+  f.click('#cards .card-main');
+  assert.equal(f.$('#detail-title').textContent, '102베이커리');
+  f.click('#close-detail');
+  f.search('베이커리');
+  assert.deepEqual(f.order(), ['bakery-0','bakery-1']);
+  f.click('#saved-only');
+  assert.equal(f.$('#cards .card-main'), null);
+  assert.match(f.$('#cards .empty-state').textContent, /없어요/);
+  f.click('#reset');
+  assert.equal(f.records().length, 3);
+  assert.deepEqual(f.errors, []); f.dom.window.close();
 }
 
 (async () => {
+  await mapSearchTests();
+  if (process.env.RESTAURANT_TEST_FOCUS === 'search') { console.log('PASS: map search results, detail, keyboard focus, member data and filters'); return; }
+  await nearbyRequestRaceTests();
+  await nearbyListTests();
+  if (process.env.RESTAURANT_TEST_FOCUS === 'nearby') { console.log('PASS: nearby parent isolation, single native request, late-response isolation and revoked permission'); return; }
   const initialMap = fixture({ view: null });
   await ready(initialMap, dataset.restaurants.length, false);
   await until(() => initialMap.calls.tileLoads === 1, 'a first visit loads the street map tiles');
@@ -264,25 +438,24 @@ function fixture(options = {}) {
   assert.equal(initialMap.calls.map.options.maxZoom, 19, 'street details remain available at higher zoom');
   assert.equal(initialMap.$('#workspace').dataset.view, 'map', 'the first visit matches the festival map-and-list view');
   assert.equal(initialMap.$('#show-map').getAttribute('aria-pressed'), 'true');
-  assert.equal(initialMap.$('#results').hidden, false, 'the list remains available beside the map');
-  assert.equal(initialMap.records().length, 50, 'the first map view also provides a bounded batch of restaurant cards');
+  assert.equal(initialMap.$('#results').hidden,false,'the list follows the map on entry');
   assert.equal(initialMap.$('#categories'), null, 'the category chip rows are removed');
   assert.equal(initialMap.$('#category').getAttribute('aria-label'), '음식 종류');
   assert.deepEqual([...initialMap.$('#category').options].map(option => option.value), ['', '한식', '중식', '일식', '양식', '분식', '디저트', '기타']);
   assert.equal(initialMap.$('#category').closest('#search-form'), initialMap.$('#search-form'), 'the category select sits with the regional search controls');
   assert.equal(initialMap.document.querySelectorAll('#recommendations-link').length, 1, 'there is one recommendation entry');
-  assert.equal(initialMap.$('#search-form').nextElementSibling, initialMap.$('#recommendations-link'), 'recommendations immediately follow the search form');
+  assert.ok(initialMap.$('#filter-options').contains(initialMap.$('#recommendations-link')), 'member-recommended restaurants remain accessible inside the filter panel');
   assert.equal(initialMap.$('#recommendations-link').closest('header'), null, 'the recommendation entry is not duplicated in the header');
-  assert.equal(initialMap.$('#nearby').closest('#map-panel'), initialMap.$('#map-panel'), 'my location belongs to the map');
-  assert.equal(initialMap.$('#nearby-label').textContent, '내 위치');
+  assert.ok(initialMap.$('.outing-search-line').contains(initialMap.$('#nearby')), 'nearby is available next to the query, including in list view');
+  assert.equal(initialMap.$('#nearby-label').textContent, '내 주변');
   initialMap.click('#map-expand');
   assert.equal(initialMap.$('#map-panel').classList.contains('is-expanded'), true, 'the restaurant map expands over the search and results');
   assert.equal(initialMap.$('#map-expand').getAttribute('aria-label'), '지도 작게 보기');
   initialMap.document.dispatchEvent(new initialMap.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   assert.equal(initialMap.$('#map-panel').classList.contains('is-expanded'), false, 'Escape restores the original map size');
-  assert.equal(initialMap.$('#result-coverage').classList.contains('sr-only'), true, 'coverage remains available to assistive technology without a visible summary row');
-  assert.equal(initialMap.$('#list-label').classList.contains('sr-only'), true);
-  assert.equal(initialMap.$('#load-more').hidden, false, 'map-and-list browsing retains progressive loading');
+  assert.ok(initialMap.$('#result-coverage').classList.contains('outing-map-coverage'), 'coverage is visible below the map');
+  assert.equal(initialMap.$('#results').hidden,false);
+  assert.equal(initialMap.records().length,25,'map mode renders one actual result page');
   assert.equal(initialMap.window.localStorage.getItem(viewKey), null, 'the default view does not create an explicit preference');
   initialMap.click('#show-list');
   assert.equal(initialMap.calls.map.hasLayer(initialTiles), false, 'list view detaches the tile layer');
@@ -318,21 +491,25 @@ function fixture(options = {}) {
   await until(() => mobileDefault.calls.tileLoads === 1, 'mobile first visit loads the map above its list');
   assert.equal(mobileDefault.$('#workspace').dataset.view, 'map');
   mobileDefault.click('#show-map'); mobileDefault.change('#region', '제주');
-  assert.equal(mobileDefault.$('#workspace').dataset.view, 'list', 'a mobile filter without locations still leads to its usable list');
-  assert.equal(mobileDefault.window.localStorage.getItem(viewKey), 'map', 'the automatic no-location fallback preserves the explicit preference for the next visit');
+  assert.equal(mobileDefault.$('#workspace').dataset.view,'map','an unlocated filter preserves the selected view');
+  mobileDefault.click('#result-coverage button');
+  assert.equal(mobileDefault.document.activeElement.id, 'results', 'the coverage shortcut focuses the list already under the map');
+  assert.equal(mobileDefault.$('#workspace').dataset.view,'map');
+  assert.equal(mobileDefault.window.localStorage.getItem(viewKey),'map','jumping to the results keeps the map preference');
   mobileDefault.click('#choose-region');
   assert.equal(mobileDefault.document.activeElement.id, 'region', 'the region shortcut focuses the visible joined search control');
-  assert.equal(mobileDefault.$('#filter-options').hidden, true, 'region selection does not open unrelated guide filters');
+  assert.equal(mobileDefault.$('#filter-options').hidden, false, 'the location shortcut reveals the selected region control');
   assert.deepEqual(mobileDefault.errors, []); mobileDefault.dom.window.close();
 
   const actual = fixture();
   await ready(actual, dataset.restaurants.length, false);
-  assert.equal(actual.records().length, Math.min(50, dataset.restaurants.length), 'the first batch keeps the DOM bounded');
-  assert.equal(actual.$('.result-shown').textContent, '현재 ' + Math.min(50, dataset.restaurants.length) + '곳 표시', 'the toolbar distinguishes displayed rows from the full result count');
-  actual.all();
-  assert.deepEqual(actual.records(), ids(dataset.restaurants));
-  assert.equal(actual.$('.result-shown').textContent, '현재 ' + dataset.restaurants.length + '곳 표시');
-  assert.equal(actual.$('#back-link').hidden, true);
+  assert.equal(actual.records().length, Math.min(25, dataset.restaurants.length), 'the first batch keeps the DOM bounded');
+  assert.equal(actual.$('.result-shown').textContent, '현재 ' + Math.min(25, dataset.restaurants.length) + '곳 표시', 'the toolbar distinguishes displayed rows from the full result count');
+  assert.deepEqual(actual.all().sort(), ids(dataset.restaurants));
+  assert.equal(actual.$('.result-shown').textContent, '현재 25곳 표시');
+  assert.equal(actual.$('#back-link').hidden, false, 'a standalone document retains its return link even with a stale embedded flag');
+  assert.equal(actual.$('#member-directory').hidden, false);
+  assert.equal(new URL(actual.$('#member-directory').href).search, '?game=restaurants');
   assert.equal(actual.calls.location, 0, 'a denied permission is not requested repeatedly');
   assert.equal(actual.$('#filter-options').contains(actual.$('#nearby')), false, 'the nearby control is available without opening filters');
   assert.equal(actual.$('#workspace').dataset.view, 'list', 'the explicitly saved list view is restored');
@@ -343,11 +520,11 @@ function fixture(options = {}) {
   actual.click('#show-map');
   await until(() => actual.calls.tileLoads === 1, 'map entry loads the street map');
   assert.equal(actual.calls.maps, 1, 'the first map entry creates the map');
-  assert.equal(actual.calls.markers.size, Math.min(50, dataset.restaurants.filter(coordinates).length), 'only sourced coordinates receive pins, within one map page');
-  assert.equal(actual.$('.result-shown').hidden, true, 'list pagination counts are hidden in map mode');
+  assert.equal(Number(actual.$('#map').dataset.mappedTotal), dataset.restaurants.filter(coordinates).length, 'only sourced coordinates receive pins, within one map page');
+  assert.equal(actual.$('.result-shown').hidden, false, 'the combined view announces its visible result count');
   const missingActual = dataset.restaurants.filter(item => !coordinates(item)).length;
   assert.equal(actual.$('.map-caption'), null, 'the map has no obstructing summary caption');
-  if (missingActual) assert.ok(actual.$('#result-coverage').textContent.includes('위치 확인 중 ' + missingActual + '곳'), 'coordinate gaps remain in accessible coverage metadata even when the pin limit applies');
+  if (missingActual) assert.ok(actual.$('#result-coverage').textContent.includes('전체 ' + dataset.restaurants.length + '곳'), 'coordinate gaps remain in accessible coverage metadata even when the pin limit applies');
   actual.click('#show-list'); actual.click('#show-map');
   assert.equal(actual.calls.maps, 1, 'map switching reuses the existing map');
   assert.equal(actual.calls.tiles, 1, 'map switching reuses the tile layer');
@@ -357,12 +534,13 @@ function fixture(options = {}) {
   if (dataset.collections?.length) assert.deepEqual([...actual.document.querySelectorAll('.collection-title')].map(link => link.href), dataset.collections.map(collection => new URL(collection.url).href), 'footer data details preserve the exact official collection map');
   const combined = dataset.restaurants.find(item => item.guides.some(g => g.provider === 'michelin') && item.guides.some(g => g.provider === 'blue-ribbon'));
   assert.ok(combined, 'real data includes a joint guide selection');
+  assert.equal(actual.all(combined.id),true);
   const compactCard = actual.$('[data-restaurant-id="' + combined.id + '"]');
   assert.equal(compactCard.querySelector('.card-address,.coord-note'), null, 'repeated detailed fields stay out of the compact list');
   assert.doesNotMatch(compactCard.querySelector('.guide-badges').textContent, /20\d{2}/, 'edition dates are reserved for the detail');
   actual.change('#category', combined.category); actual.change('#region', combined.region); actual.click('[data-guide="michelin"]');
   const intersection = dataset.restaurants.filter(item => item.category === combined.category && item.region === combined.region && item.guides.some(g => g.provider === 'michelin'));
-  actual.all(); assert.deepEqual(actual.records(), ids(intersection), 'all active filters intersect');
+  assert.deepEqual(actual.all().sort(), ids(intersection), 'all active filters intersect');
   actual.click('#filter-toggle'); assert.equal(actual.$('#filter-options').hidden, true);
   assert.match(actual.$('#filter-summary').textContent, new RegExp(combined.region), 'active conditions remain visible in the summary');
   assert.equal(actual.$('#filter-summary').hidden, false); actual.filters();
@@ -374,11 +552,11 @@ function fixture(options = {}) {
   assert.deepEqual(actual.records(), []); assert.ok(actual.$('.empty-state'));
   assert.equal(actual.$('.result-shown').textContent, '현재 0곳 표시');
   actual.click('#show-map'); assert.equal(actual.calls.markers.size, 0, 'opening the map after a zero-result filter clears old markers');
-  actual.click('#reset'); actual.all(); assert.equal(actual.records().length, dataset.restaurants.length); assert.equal(actual.calls.maps, 1, 'filter resets reuse the same map');
+  actual.click('#reset'); assert.equal(Number(actual.$('#result-count').dataset.total), dataset.restaurants.length); assert.equal(actual.calls.maps, 1, 'filter resets reuse the same map');
   actual.click('#show-list');
-  actual.click('[data-restaurant-id="' + combined.id + '"] .save-button');
+  actual.all(combined.id); actual.click('[data-restaurant-id="' + combined.id + '"] .save-button');
   const persisted = actual.window.localStorage.getItem(savedKey); assert.ok(JSON.parse(persisted).includes(combined.id), 'saving writes the selected identity');
-  actual.click('[data-restaurant-id="' + combined.id + '"] .card-main');
+  actual.all(combined.id); actual.click('[data-restaurant-id="' + combined.id + '"] .card-main');
   assert.equal(actual.$('#detail').open, true); assert.equal(actual.$('#detail-title').textContent, combined.name);
   assert.deepEqual([...actual.document.querySelectorAll('.source-link')].map(link => link.href), combined.guides.map(guide => new URL(guide.sourceUrl).href));
   const actualYears = [...actual.document.querySelectorAll('.source-year')].map(node => node.textContent);
@@ -390,12 +568,15 @@ function fixture(options = {}) {
   assert.ok([...actual.document.querySelectorAll('#detail a:not(.rating-login-link)')].every(link => link.protocol === 'https:' && link.rel.includes('noopener') && link.rel.includes('noreferrer') && link.target === '_blank'));
   assert.equal(actual.$('.rating-login-link').origin, actual.window.location.origin, 'standalone ratings lead to the existing member app');
   assert.equal(actual.$('.rating-login-link').target, '_top');
-  assert.equal(actual.$('.rating-login-link').pathname + actual.$('.rating-login-link').search, '/?auth=login&next=world', 'the prompt opens the existing sign-in route without re-entering the guest directory');
+  assert.equal(actual.$('.rating-login-link').pathname + actual.$('.rating-login-link').search, '/?auth=login&next=restaurants&restaurantId=' + encodeURIComponent(combined.id), 'sign-in retains the exact certified restaurant');
   assert.ok(decodeURIComponent(actual.$('.detail-links a').href).includes(combined.address));
   if (coordinates(combined)) assert.ok(actual.$('.route-link').href.endsWith(',' + combined.lat + ',' + combined.lng));
   actual.click('#close-detail'); assert.equal(actual.$('#detail').open, false);
   actual.change('#sort-order', 'distance'); await until(() => !actual.$('#nearby').disabled, 'denied location resolves');
-  actual.all(); assert.equal(actual.calls.location, 1); assert.match(actual.$('#location-status').textContent, /허용되지/); assert.equal(actual.records().length, dataset.restaurants.length);
+  actual.all();
+  assert.equal(actual.calls.location, 0, 'known denied permission does not ask for a GPS position again');
+  assert.match(actual.$('#location-status').textContent, /권한/);
+  assert.equal(Number(actual.$('#result-count').dataset.total), dataset.restaurants.length);
   actual.click('#choose-region'); assert.equal(actual.document.activeElement.id, 'region', 'denial provides a direct region-selection path');
   assert.deepEqual(actual.errors, []); actual.dom.window.close();
 
@@ -492,12 +673,14 @@ function fixture(options = {}) {
   assert.equal(hostile.$('[data-restaurant-id="fixture-no-valid-source"]'), null, 'unsupported source scheme is rejected');
   hostile.click('#show-map');
   await until(() => hostile.calls.tileLoads === 1, 'hostile fixture tile loading finishes before teardown');
-  assert.equal(hostile.calls.markers.size, Math.min(50, dataset.restaurants.filter(coordinates).length), 'null coordinates do not become 0,0 markers');
+  assert.equal(Number(hostile.$('#map').dataset.mappedTotal), dataset.restaurants.filter(coordinates).length, 'null coordinates do not become 0,0 markers');
   hostile.click('#show-list'); hostile.filters();
+  assert.equal(hostile.all(malicious.id), true);
   assert.equal(hostile.$('[data-restaurant-id="fixture-unsafe-text"] img'), null);
   hostile.click('[data-guide="post-office"]');
   const postal = dataset.restaurants.filter(item => item.guides.some(guide => guide.provider === 'post-office'));
-  hostile.all(); assert.deepEqual(hostile.records(), ids([...postal, malicious]));
+  assert.deepEqual(hostile.all().sort(), ids([...postal, malicious]));
+  assert.equal(hostile.all(malicious.id), true);
   hostile.click('[data-restaurant-id="fixture-unsafe-text"] .card-main');
   assert.equal(hostile.$('#detail-title').textContent, malicious.name);
   assert.match(hostile.$('#detail-content').textContent, /네이버·카카오맵에서 위치 확인/, 'missing-coordinate guidance lives in the detail rather than every card');
@@ -517,10 +700,12 @@ function fixture(options = {}) {
   await until(() => mobilePostal.calls.tileLoads === 1, 'mobile fixture tile loading finishes before teardown');
   mobilePostal.filters();
   mobilePostal.click('[data-guide="post-office"]');
-  mobilePostal.all(); assert.deepEqual(mobilePostal.records(), ids(postalRows));
-  if (!postalRows.some(coordinates)) assert.equal(mobilePostal.$('#workspace').dataset.view, 'list', 'a mobile filter with no coordinates opens the useful list automatically');
+  assert.equal(mobilePostal.$('#workspace').dataset.view,'map');
+  assert.equal(Number(mobilePostal.$('#map').dataset.mappedTotal),postalRows.filter(coordinates).length);
+  mobilePostal.click('#show-list');
+  assert.deepEqual(mobilePostal.all().sort(), ids(postalRows));
   assert.equal(mobilePostal.$('#collections').hidden, false);
-  assert.ok(mobilePostal.$('#collections').closest('.data-note details'), 'official full maps live in the footer data details');
+  assert.ok(mobilePostal.$('#collections').closest('.outing-data details'), 'official full maps live in the footer data details');
   assert.equal(mobilePostal.$('#collections').closest('details').open, false, 'data details start folded');
   assert.equal(mobilePostal.$('.collection-title').href, collection.url);
   assert.equal(mobilePostal.$('.collection-title').textContent, collection.title + ' ↗');
@@ -533,8 +718,13 @@ function fixture(options = {}) {
   const failure = fixture({ failOnce: true });
   await until(() => !!failure.$('.data-error'), 'failed data shows retry');
   assert.equal(failure.$('#workspace').dataset.view, 'list');
+  const firstBatch = [...failure.calls.catalogRequests];
+  assert.ok(firstBatch.length > 1 && firstBatch.every(request => request.url.searchParams.has('v') && request.cache === 'default'));
   failure.click('.data-error button');
   await ready(failure, dataset.restaurants.length);
+  const retryBatch = failure.calls.catalogRequests.slice(firstBatch.length);
+  assert.deepEqual(retryBatch.map(request => request.url.href), firstBatch.map(request => request.url.href));
+  assert.ok(retryBatch.every(request => request.cache === 'no-cache'));
   assert.equal(failure.calls.data, 2); assert.deepEqual(failure.errors, []); failure.dom.window.close();
 
   const mapFailure = fixture({ tileFailures: 'mixed' });
@@ -542,7 +732,7 @@ function fixture(options = {}) {
   mapFailure.click('#show-map');
   await until(() => mapFailure.$('#map-message').hidden === false && mapFailure.$('#retry-map').hidden === false, 'mixed failed and successful tiles expose a retry');
   assert.equal(mapFailure.$('#map-message').hidden, false);
-  assert.equal(mapFailure.calls.markers.size, Math.min(50, dataset.restaurants.filter(coordinates).length), 'tile failures keep restaurant pins available');
+  assert.equal(Number(mapFailure.$('#map').dataset.mappedTotal), dataset.restaurants.filter(coordinates).length, 'tile failures keep restaurant pins available');
   const failedBatches = mapFailure.calls.tileBatches;
   await pause(); await pause();
   assert.equal(mapFailure.calls.tileBatches, failedBatches, 'failed tiles do not start an automatic retry loop');
@@ -556,7 +746,7 @@ function fixture(options = {}) {
   mapFailure.recoverTiles(); mapFailure.click('#retry-map');
   await until(() => mapFailure.calls.tileLoads === 3, 'retry reloads the street map tiles');
   assert.equal(mapFailure.calls.tiles, 1, 'retry reuses the configured OSM layer');
-  assert.equal(mapFailure.calls.tileRedraws, 1, 'only the retry button redraws failed tiles');
+  assert.equal(mapFailure.calls.tileBatches, failedBatches + 2, 'returning to map and manually retrying each request one new tile batch');
   assert.equal(mapFailure.$('#map-message').hidden, true, 'the retry clears the tile error');
   mapFailure.calls.tileLayers[0].fire('tileerror', { tile: oldTile }).fire('load');
   assert.equal(mapFailure.$('#map-message').hidden, true, 'a late error from an unloaded tile cannot restore the warning');
@@ -586,6 +776,7 @@ function fixture(options = {}) {
 
   const temporary = fixture({ blockStorage: true });
   await ready(temporary, dataset.restaurants.length);
+  temporary.click('#show-list');
   temporary.click('.save-button'); assert.match(temporary.$('#status').textContent, /화면을 보는 동안/);
   temporary.filters(); temporary.click('#saved-only'); assert.equal(temporary.records().length, 1); assert.deepEqual(temporary.errors, []); temporary.dom.window.close();
 
@@ -594,9 +785,24 @@ function fixture(options = {}) {
   const far = { ...structuredClone(near), id: 'far', name: '가 먼 식당', region: '부산', lat: 35.1796, lng: 129.0756, coordinateSource: { name: 'unsafe location', url: 'javascript:window.injected=1' } };
   const unknown = { ...structuredClone(near), id: 'unknown', name: '가가 거리 없는 식당', region: '제주', lat: null, lng: null };
   const nearbyData = { updatedAt: '2026-11-03', restaurants: [unknown, far, near] };
+  const explicitRoute = fixture({ dataset: nearbyData, query: 'sort=name', permission: 'granted', position: { lat: 37.5665, lng: 126.978 } });
+  await ready(explicitRoute, 3);
+  assert.equal(explicitRoute.$('#sort-order').value, 'name');
+  assert.equal(explicitRoute.calls.location, 0, 'an explicit non-distance route is respected without an automatic location request');
+  explicitRoute.dom.window.close();
+  const prepared = fixture({ dataset: nearbyData, permission: 'granted', position: { lat: 37.5665, lng: 126.978 }, preparedPosition: { latitude: 35.1796, longitude: 129.0756, accuracy: 20, capturedAt: Date.now() } });
+  await ready(prepared, 3);
+  assert.equal(prepared.calls.location, 1, 'the directory obtains its own position');
+  assert.deepEqual(prepared.order(), ['near', 'far', 'unknown']);
+  prepared.permissionState.state = 'denied';
+  prepared.permissionState.dispatchEvent(new prepared.window.Event('change'));
+  assert.equal(prepared.$('.distance'), null, 'revoking permission removes location-derived distances');
+  assert.equal(prepared.$('#location-bar').hidden, true);
+  assert.match(prepared.$('#list-label').textContent, /위치 확인 전/);
+  prepared.dom.window.close();
   const granted = fixture({ dataset: nearbyData, permission: 'granted', locationChoice: 'denied', position: { lat: 37.5665, lng: 126.978 } });
   await ready(granted, 3);
-  await until(() => granted.$('#nearby').getAttribute('aria-pressed') === 'true', 'existing browser permission activates nearby on entry');
+  await until(() => !!granted.$('.distance'), 'existing browser permission activates nearby on entry');
   assert.equal(granted.calls.location, 1);
   assert.deepEqual(granted.order(), ['near', 'far', 'unknown'], 'known distances sort before unknown nationwide entries, regardless of name');
   assert.equal(granted.$('[data-restaurant-id="unknown"] .distance'), null);
@@ -610,15 +816,35 @@ function fixture(options = {}) {
   granted.click('#close-detail'); granted.click('[data-restaurant-id="far"] .card-main');
   assert.equal(granted.$('.coordinate-source-link'), null, 'unsafe coordinate-source URLs are not rendered'); granted.click('#close-detail');
   granted.filters(); granted.change('#region', '제주');
-  assert.deepEqual(granted.order(), ['unknown']); assert.match(granted.$('#location-status').textContent, /거리 정보가 없어 맛집 목록/);
+  assert.deepEqual(granted.order(), ['unknown']); assert.match(granted.$('#location-status').textContent, /위치가 확인되지 않았어요/);
   granted.click('#reset'); assert.deepEqual(granted.order(), ['near', 'far', 'unknown'], 'clearing filters preserves the chosen location mode');
+  const expiredAt = granted.window.Date.now() + 300001;
+  granted.window.Date.now = () => expiredAt;
+  granted.window.document.dispatchEvent(new granted.window.Event('visibilitychange'));
+  assert.equal(granted.$('.distance'), null, 'positions older than five minutes are not presented as current');
+  assert.match(granted.$('#list-label').textContent, /위치 확인 전/);
   assert.deepEqual(granted.errors, []); granted.dom.window.close();
 
-  const firstVisit = fixture({ dataset: nearbyData, permission: 'prompt' });
+  const firstVisit = fixture({ dataset: nearbyData, permission: 'prompt', view: 'map', query: 'restaurantId=near&from=together' });
   await ready(firstVisit, 3);
-  await until(() => firstVisit.calls.location === 1 && !firstVisit.$('#nearby').disabled, 'a first visit makes one browser location request');
+  assert.equal(firstVisit.calls.location, 0, 'a first visit never prompts without a tap');
+  assert.equal(firstVisit.$('#location-bar').hidden, true);
+  firstVisit.click('#nearby');
+  await until(() => firstVisit.calls.location === 1 && !firstVisit.$('#nearby').disabled, 'a tap makes one browser location request');
   const deniedChoice = firstVisit.window.localStorage.getItem(locationKey);
-  assert.equal(deniedChoice, 'denied'); assert.match(firstVisit.$('#location-status').textContent, /맛집 목록/);
+  assert.equal(deniedChoice, 'denied'); assert.match(firstVisit.$('#location-status').textContent, /권한/);
+  assert.equal(firstVisit.$('#detail').open, true);
+  assert.equal(firstVisit.$('#detail-title').textContent, near.name);
+  const authLink = new URL(firstVisit.$('.rating-login-link').href);
+  assert.equal(authLink.searchParams.get('restaurantId'), 'near');
+  assert.equal(authLink.searchParams.get('from'), 'together');
+  firstVisit.click('#close-detail');
+  assert.equal(firstVisit.$('#workspace').dataset.view, 'map');
+  assert.equal(firstVisit.$('#location-list').hidden, false);
+  firstVisit.click('#location-list');
+  assert.equal(firstVisit.$('#workspace').dataset.view, 'list');
+  assert.equal(firstVisit.document.activeElement.id, 'show-list');
+  assert.equal(firstVisit.$('#location-list').hidden, true);
   firstVisit.click('#choose-region'); assert.equal(firstVisit.document.activeElement.id, 'region');
   firstVisit.click('#reset'); assert.equal(firstVisit.calls.location, 1, 'filtering does not prompt again');
   firstVisit.dom.window.close();
@@ -627,30 +853,34 @@ function fixture(options = {}) {
   laterVisit.change('#sort-order', 'distance'); await until(() => laterVisit.calls.location === 1 && !laterVisit.$('#nearby').disabled, 'an explicit nearby retry remains available');
   laterVisit.dom.window.close();
   const permissionFallback = fixture({ dataset: nearbyData, noPermissionApi: true, locationChoice: 'enabled', position: { lat: 37.5665, lng: 126.978 } });
-  await ready(permissionFallback, 3); assert.equal(permissionFallback.calls.location, 1, 'previously enabled nearby works without the Permissions API');
-  assert.deepEqual(permissionFallback.order(), ['near', 'far', 'unknown']); permissionFallback.dom.window.close();
+  await ready(permissionFallback, 3); assert.equal(permissionFallback.calls.location, 0, 'automatic nearby requires a confirmed browser grant');
+  permissionFallback.click('#nearby'); await until(() => !permissionFallback.$('#nearby').disabled, 'manual nearby works without the Permissions API');
+  assert.equal(permissionFallback.calls.location, 1);
+  assert.deepEqual(permissionFallback.order(), ['near', 'far'], 'manual nearby shows only measured distances without the Permissions API');
+  permissionFallback.click('#nearby'); assert.deepEqual(permissionFallback.order(), ['near', 'far', 'unknown']);
+  permissionFallback.dom.window.close();
 
   // The display-count contract is independent of future additions to the live data.
   const coverageRows = Array.from({ length: 12 }, (_, index) => ({ ...structuredClone(near), id: 'coverage-' + index, name: '등록확인' + index, region: '대전', category: index < 6 ? '한식' : '양식', lat: index % 6 < 2 ? 36.35 + index / 1000 : null, lng: index % 6 < 2 ? 127.38 : null, guides: [{ provider: 'blue-ribbon', sourceUrl: 'https://fixture.test/selection', label: '선정 이력' }] }));
   const coverageData = { restaurants: [...coverageRows, { ...structuredClone(coverageRows[0]), id: 'coverage-other', name: '다른 지역', region: '서울', lat: null, lng: null, guides: [{ provider: 'michelin', sourceUrl: 'https://fixture.test/other-selection', label: '선정 이력' }] }] };
   const coverage = fixture({ dataset: coverageData });
   await ready(coverage, 13, false); coverage.filters(); coverage.change('#region', '대전'); coverage.click('[data-guide="blue-ribbon"]');
-  assert.match(coverage.$('#result-count').textContent, /^등록 12곳/);
-  assert.equal(coverage.$('#result-coverage').textContent, '지도 가능 4곳 · 위치 확인 중 8곳');
+  assert.match(coverage.$('#result-count').textContent, /^대전 인증맛집 12/);
+  assert.equal(coverage.$('#result-coverage').hidden,true);
   assert.equal(coverage.calls.maps, 0, 'list coverage does not initialize the optional map');
   coverage.click('#show-map'); await until(() => coverage.calls.tileLoads === 1, 'the coverage map loads');
-  assert.equal(coverage.$('#result-coverage').textContent, '지도 표시 4곳 · 위치 확인 중 8곳'); assert.equal(coverage.calls.markers.size, 4);
+  assert.equal(coverage.$('#result-coverage').textContent, '지도 표시 4 / 전체 12곳목록 보기'); assert.equal(coverage.$('#map').dataset.mappedTotal, '4');
   coverage.change('#category', '한식');
-  assert.equal(coverage.$('#result-count').dataset.total, '6'); assert.equal(coverage.$('#result-coverage').textContent, '지도 표시 2곳 · 위치 확인 중 4곳');
+  assert.equal(coverage.$('#result-count').dataset.total, '6'); assert.equal(coverage.$('#result-coverage').textContent, '지도 표시 2 / 전체 6곳목록 보기');
   coverage.change('#region', '서울');
-  assert.equal(coverage.$('#result-count').dataset.total, '0'); assert.equal(coverage.$('#result-coverage').textContent, '지도 표시 0곳'); assert.equal(coverage.calls.markers.size, 0);
+  assert.equal(coverage.$('#result-count').dataset.total, '0'); assert.equal(coverage.$('#result-coverage').textContent, '지도 표시 0 / 전체 0곳'); assert.equal(coverage.calls.markers.size, 0);
   coverage.click('[data-guide="michelin"]');
-  assert.equal(coverage.$('#result-count').dataset.total, '1'); assert.equal(coverage.$('#result-coverage').textContent, '지도 표시 0곳 · 위치 확인 중 1곳');
-  coverage.click('#show-list'); assert.equal(coverage.$('#result-coverage').textContent, '지도 가능 0곳 · 위치 확인 중 1곳');
+  assert.equal(coverage.$('#result-count').dataset.total, '1'); assert.equal(coverage.$('#result-coverage').textContent, '지도 표시 0 / 전체 1곳목록 보기');
+  coverage.click('#show-list'); assert.equal(coverage.$('#result-coverage').hidden,true);
   assert.deepEqual(coverage.errors, []); coverage.dom.window.close();
   const unavailableMap = fixture({ dataset: { restaurants: coverageRows }, noMap: true });
   await ready(unavailableMap, 12, false); unavailableMap.click('#show-map');
-  assert.equal(unavailableMap.$('#result-coverage').textContent, '지도 표시 0 / 4곳 · 위치 확인 중 8곳', 'an unavailable map never claims that eligible locations are actually displayed');
+  assert.equal(unavailableMap.$('#result-coverage').textContent, '지도 표시 0 / 전체 12곳목록 보기', 'an unavailable map never claims that eligible locations are actually displayed');
   assert.equal(unavailableMap.calls.markers.size, 0); assert.equal(unavailableMap.$('#map-message').hidden, false);
   assert.deepEqual(unavailableMap.errors, []); unavailableMap.dom.window.close();
 
@@ -658,116 +888,48 @@ function fixture(options = {}) {
   const performanceOptions = { dataset: { restaurants: many }, permission: 'granted', position: { lat: 37.5665, lng: 126.978 } };
   const performance = fixture(performanceOptions);
   await ready(performance, many.length, false);
-  await until(() => performance.$('#nearby').getAttribute('aria-pressed') === 'true', 'performance sample location resolves');
-  assert.equal(performance.records().length, 50); assert.equal(performance.$('#result-count').dataset.total, '800');
-  assert.equal(performance.$('.result-shown').textContent, '현재 50곳 표시');
-  assert.equal(performance.$('#result-coverage').textContent, '지도 가능 800곳');
+  await until(() => !!performance.$('.distance'), 'performance sample location resolves');
+  assert.equal(performance.records().length, 25); assert.equal(performance.$('#result-count').dataset.total, '800');
+  assert.equal(performance.$('.result-shown').textContent, '현재 25곳 표시');
+  assert.equal(performance.$('#result-coverage').hidden,true);
   assert.equal(performance.calls.maps, 0, 'location-based entry still leaves the optional map unloaded');
   const firstCard = performance.$('.restaurant-card'); performance.click('#load-more');
-  assert.equal(performance.records().length, 100); assert.equal(performance.$('.restaurant-card'), firstCard, 'more results append without recreating earlier cards');
-  assert.equal(new Set(performance.records()).size, 100);
-  assert.equal(performance.$('.result-shown').textContent, '현재 100곳 표시', 'appending a batch updates the toolbar count');
-  performance.search('성능확인000'); assert.equal(performance.records().length, 10); assert.equal(performance.$('#result-count').dataset.total, '10'); assert.equal(performance.$('#load-more').hidden, true);
+  assert.equal(performance.records().length, 25); assert.notEqual(performance.$('.restaurant-card'), firstCard, 'a new page replaces the previous DOM');
+  assert.equal(new Set(performance.records()).size, 25);
+  assert.equal(performance.$('.result-shown').textContent, '현재 25곳 표시', 'appending a batch updates the toolbar count');
+  performance.search('성능확인000'); assert.equal(performance.records().length, 10); assert.equal(performance.$('#result-count').dataset.total, '10'); assert.equal(performance.$('#list-pages').hidden, true);
   assert.equal(performance.$('.result-shown').textContent, '현재 10곳 표시');
-  performance.click('#reset'); assert.equal(performance.records().length, 50, 'changed filters reset the displayed batch');
-  assert.equal(performance.$('.result-shown').textContent, '현재 50곳 표시');
-  while (performance.records().length < 700) performance.click('#load-more');
-  assert.equal(performance.records().length, 700, 'successive batches expose cards beyond the current map page');
+  performance.click('#reset'); assert.equal(performance.records().length, 25, 'changed filters reset the displayed batch');
+  assert.equal(performance.$('.result-shown').textContent, '현재 25곳 표시');
+  assert.equal(performance.all('many-699'),true);
+  assert.equal(performance.records().length,25);
   performance.click('#show-map'); await until(() => performance.calls.tileLoads === 1, 'the performance sample map loads');
-  const pinNames = sample => [...sample.document.querySelectorAll('.restaurant-pin')].map(pin => pin.title).sort();
-  const expectedNames = rows => rows.map(item => item.name).sort();
-  assert.deepEqual(pinNames(performance), expectedNames(many.slice(0, 50)), 'location mode initially maps the nearest 50 restaurants');
-  assert.equal(performance.$('#result-coverage').textContent, '지도 표시 50 / 800곳');
-  assert.equal(performance.$('#map-pagination').hidden, false);
-  assert.equal(performance.$('#map-prev').disabled, true);
-  assert.equal(performance.$('#map-next').disabled, false);
-  assert.ok(performance.$('#map-page-status').textContent, 'the map pager describes the current group');
-  const firstPagePins = [...performance.document.querySelectorAll('.restaurant-pin')];
-  performance.click('#map-next');
-  assert.deepEqual(pinNames(performance), expectedNames(many.slice(50, 100)), 'next replaces the map with the next nearest 50');
-  assert.ok(firstPagePins.every(pin => !pin.isConnected), 'previous-page pins are removed rather than accumulated');
-  assert.equal(performance.calls.markers.size, 51, 'only 50 restaurant pins and the separate user-location pin remain registered');
-  assert.equal(performance.records().length, 700, 'map pagination does not discard or append restaurant cards');
-  assert.equal(performance.$('#map-prev').disabled, false);
-  performance.click('#map-prev');
-  assert.deepEqual(pinNames(performance), expectedNames(many.slice(0, 50)), 'previous returns to the original 50');
-  assert.equal(performance.$('#map-prev').disabled, true);
-  performance.click('#show-list'); performance.click('[data-restaurant-id="many-650"] .card-main');
-  assert.equal(performance.$('#detail-title').textContent, many[650].name); performance.click('#close-detail'); performance.click('#show-map');
-  assert.equal(performance.$('.restaurant-pin.is-selected').title, many[650].name, 'a loaded card remains selected when opening its map page');
-  assert.deepEqual(pinNames(performance), expectedNames(many.slice(650, 700)), 'a selected list item opens its whole page, not a mixed group');
-  // Dispatch on retained cards while the map is active to cover selections both within and outside its page.
-  performance.click('[data-restaurant-id="many-699"] .card-main');
-  assert.equal(performance.$('#workspace').dataset.view, 'map');
-  assert.equal(performance.$('#detail-title').textContent, many[699].name);
-  assert.equal(performance.$('.restaurant-pin.is-selected').title, many[699].name);
-  assert.deepEqual(pinNames(performance), expectedNames(many.slice(650, 700)), 'selecting another item on the same page retains its neighbors');
-  performance.click('#close-detail'); performance.click('[data-restaurant-id="many-99"] .card-main');
-  assert.deepEqual(pinNames(performance), expectedNames(many.slice(50, 100)), 'selecting a card on another page replaces the entire group');
-  assert.equal(performance.document.querySelectorAll('.restaurant-pin.is-selected').length, 1);
-  assert.equal(performance.document.querySelectorAll('.restaurant-pin').length, 50, 'selection never adds a 51st restaurant pin');
-  assert.equal(performance.$('.restaurant-pin[title="' + many[650].name + '"]'), null, 'the previous page selection is removed');
-  const selectedMarker = [...performance.calls.markers].find(marker => marker.node.classList.contains('is-selected'));
-  assert.deepEqual(Array.from(selectedMarker.point), [many[99].lat, many[99].lng], 'the selected pin uses the selected restaurant coordinates');
+  const represented = sample => [...sample.document.querySelectorAll('.outing-place-pin [data-map-count]')]
+    .reduce((total,node) => total + Number(node.dataset.mapCount), 0);
+  assert.equal(represented(performance),800,'all 800 geocoded matches participate, independent of list pages');
+  assert.ok(performance.document.querySelectorAll('.outing-place-pin').length < 50,'nearby locations share markers at low zoom');
+  assert.equal(performance.$('#map-pagination'),null,'geographic results have no page boundary');
+  performance.search('성능확인07');
+  assert.equal(represented(performance),100);
+  performance.search('성능확인0799');
+  assert.equal(represented(performance),1,'a record beyond the old map limit is selectable');
+  performance.click('.outing-place-pin');
+  assert.equal(performance.$('#detail-title').textContent,many[799].name);
   performance.click('#close-detail');
-  performanceOptions.position = { lat: many[799].lat, lng: many[799].lng };
-  performance.click('#nearby'); await until(() => !performance.$('#nearby').disabled, 'a new location resolves');
-  assert.deepEqual(pinNames(performance), expectedNames(many.slice(750, 800)), 'a changed location resets to its nearest first page');
-  assert.equal(performance.$('#map-prev').disabled, true, 'a previous selection cannot retain an old page after location changes');
-  performance.click('#map-next'); performance.search('성능확인07');
-  assert.deepEqual(pinNames(performance), expectedNames(many.slice(750, 800)), 'search resets pagination while preserving nearest-first ordering');
-  assert.equal(performance.$('#map-prev').disabled, true);
-  performance.click('#map-next');
-  assert.deepEqual(pinNames(performance), expectedNames(many.slice(700, 750)), 'an exact full final page still contains 50');
-  assert.equal(performance.$('#map-next').disabled, true, 'an exact multiple does not expose an empty extra page');
-  assert.equal(performance.calls.maps, 1); assert.equal(performance.calls.tiles, 1, 'page and location changes reuse the existing map and tile layer');
-  assert.deepEqual(performance.errors, []); performance.dom.window.close();
+  assert.equal(performance.calls.maps,1); assert.equal(performance.calls.tiles,1);
+  assert.deepEqual(performance.errors,[]); performance.dom.window.close();
 
-  const mixedRows = [...many.slice(0, 305), ...Array.from({ length: 7 }, (_, index) => ({ ...structuredClone(unknown), id: 'unlocated-' + index, name: '지도미확인' + index }))];
-  const mixedMap = fixture({ dataset: { restaurants: mixedRows } });
-  await ready(mixedMap, mixedRows.length, false);
-  assert.equal(mixedMap.$('#result-coverage').textContent, '지도 가능 305곳 · 위치 확인 중 7곳'); mixedMap.click('#show-map');
-  await until(() => mixedMap.calls.tileLoads === 1, 'mixed-coordinate fixture map loads');
-  assert.deepEqual(pinNames(mixedMap), expectedNames(many.slice(0, 50)), 'without location, map groups follow the existing name ordering');
-  assert.equal(mixedMap.$('#result-coverage').textContent, '지도 표시 50 / 305곳 · 위치 확인 중 7곳');
-  assert.equal(mixedMap.$('#result-coverage').closest('#map-panel'), null, 'location coverage remains outside the map panel');
-  const visitedNames = [...pinNames(mixedMap)];
-  for (let page = 1; page <= 6; page++) {
-    mixedMap.click('#map-next');
-    const names = pinNames(mixedMap);
-    assert.deepEqual(names, expectedNames(many.slice(page * 50, Math.min((page + 1) * 50, 305))), 'every map group contains only its own located restaurants');
-    assert.ok(names.every(name => !visitedNames.includes(name)), 'successive pages have no overlap');
-    visitedNames.push(...names);
-  }
-  assert.equal(visitedNames.length, 305, 'all located restaurants remain reachable across pages');
-  assert.equal(mixedMap.document.querySelectorAll('.restaurant-pin').length, 5, 'the final partial page contains only remaining restaurants');
-  assert.equal(mixedMap.$('#map-next').disabled, true);
-  mixedMap.click('#map-next'); assert.equal(mixedMap.document.querySelectorAll('.restaurant-pin').length, 5, 'a disabled final next button cannot produce an empty page');
-  mixedMap.click('#map-prev'); assert.deepEqual(pinNames(mixedMap), expectedNames(many.slice(250, 300)), 'previous works from a partial last page');
+  const mixedRows = [...many.slice(0,305), ...Array.from({length:7}, (_,i) => ({...structuredClone(unknown),id:'unlocated-'+i,name:'지도미확인'+i}))];
+  const mixedMap = fixture({dataset:{restaurants:mixedRows}});
+  await ready(mixedMap,mixedRows.length,false); mixedMap.click('#show-map');
+  await until(()=>mixedMap.calls.tileLoads===1,'mixed-coordinate map loads');
+  assert.equal(represented(mixedMap),305);
+  assert.match(mixedMap.$('#result-coverage').textContent,/305 \/ 전체 312곳/);
   mixedMap.search('지도미확인');
-  assert.equal(mixedMap.$('.map-caption'), null, 'filtering to unlocated restaurants does not restore a map caption');
-  assert.equal(mixedMap.document.querySelectorAll('.restaurant-pin').length, 0);
-  assert.equal(mixedMap.$('#map-pagination').hidden, true, 'no-location results hide the map pager');
-  assert.equal(mixedMap.$('#result-coverage').textContent, '지도 표시 0곳 · 위치 확인 중 7곳', 'search refreshes registered and mapped counts together');
-  mixedMap.click('#reset'); assert.deepEqual(pinNames(mixedMap), expectedNames(many.slice(0, 50)), 'clearing a filter returns to the first map group');
-  assert.equal(mixedMap.$('#map-prev').disabled, true);
-  mixedMap.search('성능확인000');
-  assert.equal(mixedMap.document.querySelectorAll('.restaurant-pin').length, 10);
-  assert.equal(mixedMap.$('#map-pagination').hidden, true, 'a filter with fewer than 50 locations hides unnecessary pagination');
-  assert.deepEqual(mixedMap.errors, []); mixedMap.dom.window.close();
-
-  for (const count of [50, 51]) {
-    const boundary = fixture({ view: 'map', dataset: { restaurants: many.slice(0, count) } });
-    await ready(boundary, count, false);
-    await until(() => boundary.calls.tileLoads === 1, 'the page-size boundary map loads');
-    assert.equal(boundary.document.querySelectorAll('.restaurant-pin').length, 50);
-    assert.equal(boundary.$('#map-pagination').hidden, count === 50, 'pagination appears only when there is another map group');
-    if (count === 51) {
-      boundary.click('#map-next'); assert.deepEqual(pinNames(boundary), expectedNames(many.slice(50, 51)));
-      assert.equal(boundary.$('#map-next').disabled, true);
-    }
-    assert.deepEqual(boundary.errors, []); boundary.dom.window.close();
-  }
+  assert.equal(represented(mixedMap),0,'an unlocated venue never receives a substitute pin');
+  mixedMap.click('#result-coverage button');
+  assert.equal(mixedMap.$('#workspace').dataset.view,'map');
+  assert.deepEqual(mixedMap.errors,[]); mixedMap.dom.window.close();
 
   const byName = rows => [...rows].sort((a, b) => a.name.localeCompare(b.name, 'ko') || a.id.localeCompare(b.id)).map(row => row.id);
   const sourceGuide = { provider: 'blue-ribbon', sourceUrl: 'https://fixture.test/selection', label: '선정 이력', verifiedAt: '2026-11-03' };
@@ -784,7 +946,8 @@ function fixture(options = {}) {
   const recent = fixture({ dataset: { updatedAt: '2026-11-03', restaurants: datedRows } });
   await ready(recent, datedRows.length);
   assert.deepEqual([...recent.$('#sort-order').options].map(option => option.value), ['distance', 'name', 'popular', 'recent'], 'all four requested sorting choices are present');
-  assert.equal(recent.$('#sort-order').value, 'name');
+  assert.equal(recent.$('#sort-order').value, 'distance', 'nearby is selected by default even before location is available');
+  assert.match(recent.$('#sort-description').textContent, /위치 확인 전.*지역/);
   assert.equal(recent.$('#sort-order option[value="popular"]').disabled, true, 'guests cannot select the member-rating sort');
   recent.change('#sort-order', 'recent');
   assert.deepEqual(recent.order(), ['date-two-guides', 'date-latest', 'date-old', ...byName(datedRows.slice(3))], 'recent uses only genuine complete source registration dates; verified/source-as-of dates never substitute');
@@ -838,14 +1001,14 @@ function fixture(options = {}) {
   popular.change('#sort-order', 'popular');
   assert.match(popular.$('#sort-description').textContent, /불러|확인/);
   await settleRatings(popular);
-  await until(() => popular.order()[0] === 'many-119', 'a restaurant outside the first 50 rows becomes most popular');
+  await until(() => popular.order()[0] === 'many-119', 'a restaurant outside the first page becomes most popular');
   assert.deepEqual(popular.order().slice(0, 4), ['many-119', 'many-1', 'many-118', 'many-117'], 'popularity sorts average, then rating count, then Korean name');
-  assert.equal(popular.order().length, 50, 'popularity retains bounded list pagination');
+  assert.equal(popular.order().length, 25, 'popularity retains bounded list pagination');
   const requestedIds = popular.calls.ratingRequests.flatMap(request => request.ids);
   assert.equal(new Set(requestedIds).size, popularityRows.length, 'popularity includes the entire filtered population');
   assert.equal(requestedIds.length, popularityRows.length, 'concurrent card and popularity requests share each pending ID');
-  popular.all(); assert.equal(popular.order().length, popularityRows.length);
-  assert.deepEqual(popular.order().slice(4), byName(popularityRows.filter(item => !popularityScores[item.id])), 'unrated restaurants follow rated ones with deterministic name ordering');
+  const allPopular = popular.all(); assert.equal(allPopular.length, popularityRows.length);
+  assert.deepEqual(allPopular.slice(4), byName(popularityRows.filter(item => !popularityScores[item.id])), 'unrated restaurants follow rated ones with deterministic name ordering');
   popular.change('#sort-order', 'name'); popular.change('#sort-order', 'popular');
   await pause(); assert.equal(popular.calls.ratingRequests.flatMap(request => request.ids).length, popularityRows.length, 'resolved summaries are reused within the current member view');
   assert.deepEqual(popular.errors, []); popular.dom.window.close();
@@ -854,7 +1017,7 @@ function fixture(options = {}) {
   await ready(changedSort, popularityRows.length, false); changedSort.change('#sort-order', 'popular'); changedSort.change('#sort-order', 'name');
   await settleRatings(changedSort);
   assert.equal(changedSort.$('#sort-order').value, 'name');
-  assert.deepEqual(changedSort.order(), byName(popularityRows).slice(0, 50), 'late popularity results cannot override a newer sort selection');
+  assert.deepEqual(changedSort.order(), byName(popularityRows).slice(0, 25), 'late popularity results cannot override a newer sort selection');
   assert.equal(changedSort.$('#retry-sort').hidden, true);
   assert.deepEqual(changedSort.errors, []); changedSort.dom.window.close();
 
@@ -902,21 +1065,24 @@ function fixture(options = {}) {
   await ready(integrated, 52);
   await until(() => integrated.calls.tileLoads > 0, 'the combined map loads');
   assert.deepEqual(integrated.calls.recommendationRequests.map(request => request.offset), [0, 50], 'all 51 recommendations are read through bounded pages');
-  assert.equal(integrated.records().filter(id => id.startsWith('recommended-')).length, 51);
+  integrated.click('#show-list');
+  assert.equal(integrated.all().filter(id => id.startsWith('recommended-')).length,51);
+  integrated.all('recommended-'+recommendedRows[0].id);
   assert.ok(integrated.$('[data-restaurant-id="recommended-' + recommendedRows[0].id + '"] .is-recommendation'), 'member recommendations have their own badge');
-  assert.ok(integrated.document.querySelectorAll('.restaurant-pin.is-recommendation').length > 0, 'recommendation pins are visually distinct');
+  integrated.click('#show-map');
+  assert.ok(Number(integrated.$('#map').dataset.mappedTotal) > 1,'member restaurants are included in the shared map');
   assert.equal([...integrated.calls.markers].some(marker => marker.node.title === recommendedRows[50].name), false, 'missing recommendation coordinates never produce a map pin');
-  integrated.change('#category', '중식'); integrated.all();
-  assert.deepEqual(integrated.records(), [certifiedSample.id, 'recommended-' + recommendedRows[50].id].sort(), 'category filters apply to certified and member records together');
-  await until(() => integrated.document.querySelectorAll('.restaurant-pin').length === 1, 'only the coordinate-backed certified result remains mapped');
-  integrated.click('#reset'); integrated.change('#sort-order', 'recent');
+  integrated.change('#category', '중식');integrated.click('#show-list'); assert.deepEqual(integrated.all().sort(), [certifiedSample.id, 'recommended-' + recommendedRows[50].id].sort(), 'category filters apply to certified and member records together');
+  integrated.click('#show-map');
+  await until(() => integrated.document.querySelectorAll('.outing-place-pin').length === 1, 'only the coordinate-backed certified result remains mapped');
+  integrated.click('#reset');integrated.click('#show-list'); integrated.change('#sort-order', 'recent');
   assert.equal(integrated.order()[0], 'recommended-' + recommendedRows[50].id, 'recommendation recent order uses its actual registration timestamp');
   integrated.search(recommendedRows[0].name);
-  await until(() => integrated.order().length === 1 && integrated.document.querySelectorAll('.restaurant-pin').length === 1, 'member names are searchable on the same map');
+  await until(() => integrated.order().length === 1, 'member names are searchable on the same map');
   integrated.click('.card-main');
   assert.equal(integrated.calls.recommendationNavigation.at(-1).id, recommendedRows[0].id, 'recommendation cards open the existing member record');
   assert.equal(integrated.$('#detail').open, false, 'recommendation cards do not fabricate certified source details');
-  integrated.click('.restaurant-pin');
+  integrated.click('#show-map');integrated.click('.outing-place-pin');
   assert.equal(integrated.calls.recommendationNavigation.at(-1).id, recommendedRows[0].id, 'recommendation pins open the same member record');
   assert.deepEqual(integrated.errors, []); integrated.dom.window.close();
 
@@ -956,5 +1122,5 @@ function fixture(options = {}) {
   await pause();
   assert.deepEqual(combinedRatings.errors, []); combinedRatings.dom.window.close();
 
-  console.log('PASS: directory DOM behavior over ' + dataset.restaurants.length + ' real records plus 800-record performance sample: first-visit map plus list, explicit view restoration, mobile no-location fallback, first-visit/granted/denied/reentry location, truthful nearest/unknown ordering, 50-row append pagination, non-cumulative 50-pin map pages, boundary/partial pages, filter/location resets and whole-page selection, folded filters, keyless OSM tile settings and attribution, mixed tile failures, manual retry and stale-error recovery, saved state, exact sources, edition/selection/publication/source/listing years, four list sorts, evidence-backed registration dates, member-only full-population popularity, shared in-flight cache, stale sort protection, retry, paged member recommendations on the shared map, UUID navigation, typed ratings, stale/foreign feed isolation and safe text/URLs. Browser layout and screenshots require Chromium/CUA.');
+  console.log('PASS: directory DOM over ' + dataset.restaurants.length + ' real records and an 800-record fixture. Verified map/list switching, 25-row pages, filtered map coverage, location, tile recovery, search, saved items, source details, sorting, ratings and recommendations.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

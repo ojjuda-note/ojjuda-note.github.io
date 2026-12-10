@@ -71,7 +71,7 @@ test('merges the two 30-day visit totals into the existing feature chart using o
 });
 
 test('retains all twelve legacy features plus low-frequency and zero fortune rows without duplicates', async t => {
-  const keys = ['arcade', 'park', 'settings', 'portal', 'group', 'fanpages', 'restaurants', 'festival', 'game_stacker', 'game_mole', 'game_runner', 'agit'];
+  const keys = ['arcade', 'park', 'settings', 'portal', 'group', 'restaurants', 'festival', 'game_stacker', 'game_mole', 'game_runner', 'agit', 'game_other'];
   const features = keys.map((feature, index) => ({ feature, uses: 100 - index }));
   const data = fortune(); data.daily[29].tarot = 1;
   const f = fixture(t, data, { features: features.slice().reverse() }); await settled();

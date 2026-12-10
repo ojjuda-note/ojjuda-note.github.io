@@ -11,6 +11,8 @@ world=world.slice(0,boot)+`window.guestFixture={submit:tf,ranking:ef,open:Al,log
   await context.route('**/*',route=>{
    const url=new URL(route.request().url());if(url.origin!==origin)return route.abort();
    if(url.pathname==='/world.html')return route.fulfill({body:world,contentType:'text/html'});
+   // The former Park guest URL now redirects to the independent Park entry.
+   if(url.pathname==='/park/')return route.fulfill({body:'<!doctype html><html lang="ko"><title>오쭈다 공원</title><body><main>공원</main></body></html>',contentType:'text/html; charset=utf-8'});
    if(url.pathname==='/games/ttang.html'||url.pathname==='/games/spot-difference/index.html')return route.fulfill({body:'<!doctype html><body>game frame</body>',contentType:'text/html'});
    const file=path.join(root,url.pathname);return file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.abort();
   });
@@ -28,26 +30,28 @@ world=world.slice(0,boot)+`window.guestFixture={submit:tf,ranking:ef,open:Al,log
     }};
    }};
   });
-  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(origin+'/world.html?place=park&guest=1');await page.waitForFunction(()=>window.guestFixture);
+  const page=await context.newPage(),errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error('[guest-ranking boot] browser exception:',e.stack||e.message);});
+  // Exercise World guest rankings without the intentional legacy-Park redirect.
+  await page.goto(origin+'/world.html?guest=1');
+  try {await page.waitForFunction(()=>window.guestFixture);} catch(error) {
+    console.error('[guest-ranking boot] fixture missing:',JSON.stringify({url:page.url(),errors,loaded:await page.evaluate(()=>({ready:document.readyState,main:!!document.querySelector('main'),app:!!document.querySelector('#app'),guestScores:!!window.OjjudaGuestScores,supabase:!!window.supabase,config:!!window.OJJUDA_CONFIG})).catch(e=>({evaluateError:String(e)}))}));
+    throw error;
+  }
   const ranking=await page.evaluate(()=>guestFixture.ranking('breakout'));
-  assert.deepEqual(ranking,[{nick:'손님',score:20,me:true,source:'guest_record'}],'the World ranking reader preserves the guest identity');
-  const daily=await page.evaluate(()=>calls.find(c=>c.name==='guest_game_ranking'));
-  assert.equal(daily.args.p_game,'breakout');assert.equal(daily.args.p_period,'day');assert.equal(daily.guest,true);
-  // Rankings moved out of the game-entry accordion. Current score results use
-  // the guest's monthly ranking before and after saving the finished round.
+  assert.deepEqual(ranking,[]);
   await page.evaluate(()=>guestFixture.open('mole'));
   await page.locator('#gov .game-entry').waitFor();
   await page.evaluate(()=>guestFixture.finish(20));
   const result=page.locator('#gov .game-result-card[data-result-game="mole"]');
   await result.waitFor();
-  assert.equal(await result.locator('.game-result-metric').innerText(),'3×3 · 20점','the mole result identifies its grid size while the confirmed monthly guest rank remains tracked separately');
+  assert.equal(await result.locator('.game-result-metric').innerText(),'3×3 · 20점','the mole result identifies its grid size');
   assert.equal(await result.locator('#gres').innerText(),'','a successful guest save leaves no pending or failure message');
+  assert.equal(await result.locator('.game-result-monthly-link').count(),0);
+  assert.equal(await result.getByRole('link',{name:'로그인',exact:true}).getAttribute('href'),'/?auth=login&next=world');
   const monthly=await page.evaluate(()=>calls.filter(c=>c.name==='guest_game_ranking'&&c.args.p_game==='mole'&&c.args.p_period==='month'));
-  assert.equal(monthly.length,2,'the result compares rankings before and after settlement');assert.ok(monthly.every(c=>c.guest));
+  assert.equal(monthly.length,0,'guests never read member rankings');
   const call=await page.evaluate(()=>calls.find(c=>c.name==='submit_arcade_round'));
   assert.equal(call.args.p_score,4020);assert.equal(call.args.p_game,'mole');assert.match(call.args.p_guest_token,/^[a-f0-9]{64}$/);assert.match(call.args.p_round_id,/^[a-f0-9-]{36}$/);assert.equal(call.guest,true);
-  assert.equal(daily.args.p_guest_token,call.args.p_guest_token);assert.ok(monthly.every(c=>c.args.p_guest_token===call.args.p_guest_token),'daily reads, monthly reads and score writes share the same guest identity');
   const options=await page.evaluate(()=>clientOptions.find(c=>c?.auth?.storageKey==='ojjuda-guest-ranking-api'));
   assert.deepEqual(options.auth,{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'ojjuda-guest-ranking-api'});
   await page.reload();await page.waitForFunction(()=>window.guestFixture);await page.evaluate(()=>guestFixture.submit('mole',3));
@@ -69,9 +73,10 @@ world=world.slice(0,boot)+`window.guestFixture={submit:tf,ranking:ef,open:Al,log
   await page.evaluate(()=>guestFixture.login());
   const browse=page.getByRole('link',{name:'둘러보기',exact:true});assert.equal(await browse.isVisible(),true);
   assert.equal(await browse.getAttribute('href'),'/world.html?place=park&guest=1');
-  await browse.click();await page.waitForURL(origin+'/world.html?place=park&guest=1');
+  await browse.click();await page.waitForURL(origin+'/park/');
+  assert.equal(await page.locator('main').innerText(),'공원','the legacy browse link redirects to the independent Park entry');
   assert.deepEqual(errors,[]);
   await context.close();
-  console.log('PASS: real World guest score submission, daily reader and monthly result UI, persistent browser identity, isolated API session, Ttang/Spot bridges, unchanged member submission and login browse link');
+  console.log('PASS: real World guest score submission, member-only rankings, persistent browser identity, isolated API session, Ttang/Spot bridges, unchanged member submission and login browse link');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1});

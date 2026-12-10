@@ -7,25 +7,39 @@
     return node;
   };
   const number = value => Number(value).toLocaleString('ko-KR');
-  const validCount = value => Number.isSafeInteger(Number(value)) && Number(value) >= 0;
+  const validCount = value => (typeof value === 'number' || typeof value === 'string' && /^(0|[1-9][0-9]*)$/.test(value))
+    && Number.isSafeInteger(Number(value)) && Number(value) >= 0;
+  const validDay = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+    && Number.isFinite(Date.parse(value + 'T00:00:00Z')) && new Date(value + 'T00:00:00Z').toISOString().slice(0,10) === value;
+  const validRows = (rows, key, countKey, pattern = /^[a-z][a-z0-9_]{0,63}$/, allowIdentical = false) => {
+    if (!Array.isArray(rows)) return false;
+    const seen = new Map();
+    return rows.every(row => {
+      if (!row || typeof row[key] !== 'string' || !pattern.test(row[key]) || !validCount(row[countKey])) return false;
+      if (seen.has(row[key])) return allowIdentical && seen.get(row[key]) === Number(row[countKey]);
+      seen.set(row[key],Number(row[countKey]));return true;
+    });
+  };
+  const assertValid = valid => { if (!valid) throw Error('invalid_statistics_section'); };
   const sourceLabels = Object.freeze({ direct:'직접 방문',naver:'네이버 검색',google:'구글 검색',
     search:'기타 검색',social:'SNS·메신저',external:'외부 사이트',internal:'사이트 내부',campaign:'캠페인' });
   const featureLabels = Object.freeze({
     agit:'아지트',arcade:'오락실',park:'공원',pajang:'파장',settings:'설정',portal:'첫 화면',
-    group:'그룹',fanpages:'팬페이지',restaurants:'인증맛집',festival:'축제일정',tarot:'타로',saju:'사주',biorhythm:'바이오리듬',
+    group:'그룹',restaurants:'인증맛집',festival:'축제일정',biorhythm:'바이오리듬',fortune:'오늘의 운세',
+    fanpages:'팬페이지 · 이전 서비스',tarot:'타로 · 이전 서비스',saju:'사주 · 이전 서비스',game_ant:'개미 게임',
     game_chacha_rush:'차차 러시',game_solitaire:'솔리테어',game_archery:'바람의 궁수',
     game_sacheonseong:'사천성',game_mines:'지뢰찾기',game_saetbyeol:'새별',
     game_mole:'두더지 잡기',game_runner:'달리기',game_stacker:'탑 쌓기',
     game_breakout:'벽돌깨기',game_spot:'틀린그림찾기',game_screw:'나사 풀기',
     game_bang:'뱅',game_tank:'탱크게임',game_tour:'오쭈다 투어',
     game_ttang:'땅따먹기',game_janggi:'장기',game_chess:'체스',
-    game_billiards:'당구',game_matgo:'맞고',game_poker:'포커',
+    game_billiards:'당구',game_matgo:'막고',game_poker:'포커',
     game_roulette:'룰렛',game_photo_ttang:'포토땅따먹기',game_other:'기타 게임'
   });
-  const guestBoardLabels = Object.freeze({park:'공원 카드',group:'그룹',fanpages:'팬페이지',restaurants:'인증맛집'});
+  const guestBoardLabels = Object.freeze({park:'공원 카드',group:'그룹',restaurants:'인증맛집',fanpages:'팬페이지 · 이전 서비스'});
   const agitDetailLabels = Object.freeze({
     agit_stamp:'방문 도장',agit_mission:'오늘의 미션',agit_recommended_game:'오늘의 추천게임',
-    agit_group:'그룹',agit_festival:'축제 일정',agit_restaurants:'인증맛집',agit_fanpages:'팬페이지'
+    agit_group:'그룹',agit_festival:'축제 일정',agit_restaurants:'인증맛집',agit_fanpages:'팬페이지 · 이전 서비스'
   });
   const arcadeDetailLabels = Object.freeze(Object.fromEntries(Object.entries(featureLabels)
     .filter(([key]) => key.startsWith('game_')).map(([key,label]) => ['arcade_' + key,label])));
@@ -66,14 +80,20 @@
     rows.forEach(row => {
       const item = el('div', undefined, 'visitor-rank-row');
       if (row.feature) item.dataset.feature = row.feature;
+      if (row.detail) item.dataset.detail = row.detail;
+      const code = row.feature || row.source || row.detail;
+      const label = Object.hasOwn(labelMap,code) ? labelMap[code] : `이름 확인 필요 · ${code}`;
       const top = el('div',undefined,'visitor-rank-top');
-      top.append(el('span',labelMap[row.feature || row.source || row.detail] || '기타'),el('strong',`${number(row[key])}회`));
+      top.append(el('span',label),el('strong',`${number(row[key])}회`));
       const track = el('div',undefined,'visitor-rank-track');
       const fill = el('div',undefined,'visitor-rank-fill');
       fill.style.width = `${100 * Number(row[key]) / max}%`;
       track.append(fill); item.append(top,track); list.append(item);
     });
-    card.append(list); return card;
+    card.append(list);
+    const unknown = rows.filter(row => !Object.hasOwn(labelMap,row.feature || row.source || row.detail));
+    if (unknown.length) card.append(el('p',`이름이 등록되지 않은 항목 ${unknown.length}개가 있어요. 집계 횟수는 그대로 표시합니다.`,'visitor-note visitor-unknown-features'));
+    return card;
   };
   function fortuneTotals(data, today, products = ['tarot', 'saju'], startKey = 'started_at') {
     // This optional data has its own validation. Older servers or one malformed
@@ -108,9 +128,9 @@
     const hasPajang = typeof pajang?.started_at === 'string' && Number.isFinite(Date.parse(pajang.started_at))
       && Date.parse(pajang.started_at) <= Date.parse(data.today_date + 'T23:59:59.999+09:00')
       && typeof pajang.uses === 'number' && validCount(pajang.uses);
-    // Keep the existing top 12, Pajang and all products on one scale. Product totals
-    // come only from their validated daily report, so a duplicate cannot add
-    // a second row or double-count a visit.
+    // Dedicated product/PaJang totals require their collection metadata. Generic
+    // rows cannot stand in for an absent report or include pre-collection visits.
+    // Every other valid feature, including newly introduced keys, remains visible.
     const features = new Map(data.features.filter(row => !['tarot', 'saju', 'biorhythm', 'pajang'].includes(row.feature))
       .map(row => [row.feature, { feature: row.feature, uses: Number(row.uses) }]));
     if (fortune) for (const row of fortune.rows) features.set(row.feature, row);
@@ -121,7 +141,7 @@
     const card = horizontalChart('많이 선택한 기능', '최근 30일 · 브라우저당 기능별 하루 1회',
       rows, 'uses', featureLabels, { showZeroRows: hasPajang || !!fortune || !!biorhythm });
     card.dataset.chart = 'features';
-    for (const [key, label, report] of [['fortune', '타로·사주', fortune], ['biorhythm', '바이오리듬', biorhythm]]) {
+    for (const [key, label, report] of [['fortune', '타로·사주 (이전 서비스)', fortune], ['biorhythm', '바이오리듬', biorhythm]]) {
       const note = el('p', report ? `${label}: ${report.startLabel}부터 집계 · 이전 방문 제외`
         : `${label} 방문 집계를 아직 불러오지 못했어요. 새로고침해 주세요.`, 'visitor-note visitor-feature-note');
       note.dataset.collection = key;
@@ -130,52 +150,56 @@
     return card;
   }
   function renderInsights(host, data) {
-    if (!data || !Number.isFinite(Date.parse(data.started_at)) || !/^\d{4}-\d{2}-\d{2}$/.test(data.today_date)
-      || !['today','month','total'].every(key => validCount(data[key]))
-      || !Array.isArray(data.daily) || data.daily.length !== 30
-      || !Array.isArray(data.hourly) || data.hourly.length !== 24
-      || !Array.isArray(data.weekday) || data.weekday.length !== 7
-      || !Array.isArray(data.features) || data.features.length > 12
-      || !Array.isArray(data.sources) || data.sources.length !== 8
-      || !Array.isArray(data.guest_games) || data.guest_games.length > 12
-      || !Array.isArray(data.guest_boards) || data.guest_boards.length > 4
-      || !Array.isArray(data.agit_details) || data.agit_details.length > 7
-      || !Array.isArray(data.arcade_details) || data.arcade_details.length > 24
-      || !data.daily.every(row => /^\d{4}-\d{2}-\d{2}$/.test(row.period) && validCount(row.visits))
-      || !data.hourly.every((row,i) => Number(row.hour) === i && validCount(row.visits))
-      || !data.weekday.every((row,i) => Number(row.day) === i + 1 && validCount(row.visits))
-      || !data.features.every(row => Object.hasOwn(featureLabels,row.feature) && validCount(row.uses))
-      || !data.sources.every(row => Object.hasOwn(sourceLabels,row.source) && validCount(row.visits))
-      || !data.guest_games.every(row => typeof row.feature === 'string' && row.feature.startsWith('game_') && Object.hasOwn(featureLabels,row.feature) && validCount(row.uses))
-      || !data.guest_boards.every(row => Object.hasOwn(guestBoardLabels,row.feature) && validCount(row.uses))
-      || !data.agit_details.every(row => Object.hasOwn(agitDetailLabels,row.detail) && validCount(row.uses))
-      || !data.arcade_details.every(row => Object.hasOwn(arcadeDetailLabels,row.detail) && validCount(row.uses))) {
-      throw new Error('invalid_site_usage_statistics');
-    }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('invalid_site_usage_statistics');
     host.replaceChildren(el('h3','사이트 방문·이용 분석'));
-    const intro = el('p','방문은 브라우저 기준 하루 1회만 집계합니다. 시간은 한국 시간이며 개인정보·개별 방문 기록은 표시하지 않습니다.','visitor-note');
-    host.append(intro);
-    const summary = el('div',undefined,'visitor-cards visitor-site-cards');
-    for (const [label,key] of [['오늘','today'],['이번 달','month'],['집계 이후','total']]) {
-      const card = el('div',undefined,'visitor-card');
-      card.append(el('span',label),el('strong',`${number(data[key])}회`),el('small','일별 브라우저 방문 합계'));
-      summary.append(card);
+    host.append(el('p','방문은 브라우저 기준 하루 1회만 집계합니다. 시간은 한국 시간이며 개인정보·개별 방문 기록은 표시하지 않습니다.','visitor-note'));
+    if (validDay(data.today_date) && typeof data.started_at === 'string' && Number.isFinite(Date.parse(data.started_at))
+        && ['today','month','total'].every(key => validCount(data[key]))) {
+      const summary = el('div',undefined,'visitor-cards visitor-site-cards');
+      for (const [label,key] of [['오늘','today'],['이번 달','month'],['집계 이후','total']]) {
+        const card = el('div',undefined,'visitor-card');
+        card.append(el('span',label),el('strong',`${number(data[key])}회`),el('small','일별 브라우저 방문 합계'));summary.append(card);
+      }
+      host.append(summary);
+      const start = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric'}).format(new Date(data.started_at));
+      host.append(el('p',`${start}부터 수집 · 실제 사람 수나 페이지 조회수와 다를 수 있어요.`, 'visitor-note'));
+    } else {
+      const error = el('p','방문 합계를 확인하지 못했어요. 새로고침해 주세요.','visitor-status visitor-summary-error');
+      error.setAttribute('role','alert');host.append(error);
     }
-    host.append(summary);
-    const start = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric'}).format(new Date(data.started_at));
-    host.append(el('p',`${start}부터 수집 · 실제 사람 수나 페이지 조회수와 다를 수 있어요.`, 'visitor-note'));
     const grid = el('div',undefined,'visitor-chart-grid');
-    grid.append(
-      chart('날짜별 방문','최근 30일 · 아래 그래프는 옆으로 넘길 수 있어요.',data.daily,'date',data.daily.map(row => row.period.slice(5).replace('-','.'))),
-      chart('시간별 방문','오늘 · 0시부터 23시까지',data.hourly,'hour',data.hourly.map(row => `${row.hour}시`)),
-      chart('요일별 방문','최근 30일 합계',data.weekday,'weekday',['월','화','수','목','금','토','일']),
-      featureChart(data),
-      horizontalChart('유입 경로','최근 30일 · 방문 시 분류된 경로',data.sources,'visits',sourceLabels),
-      horizontalChart('비회원 인기 게임','최근 30일 · 로그인하지 않은 브라우저당 하루 1회',data.guest_games,'uses',featureLabels),
-      horizontalChart('비회원 인기 게시판','최근 30일 · 게시판 진입 선택 기준',data.guest_boards,'uses',guestBoardLabels),
-      horizontalChart('아지트 · 세부 항목','방문 도장, 미션, 추천게임, 생활 메뉴 · 최근 30일',data.agit_details,'uses',agitDetailLabels),
-      horizontalChart('오락실 · 게임별','각 게임 선택 횟수 · 최근 30일 · 브라우저당 하루 1회',data.arcade_details,'uses',arcadeDetailLabels)
-    );
+    const add = (title,key,render) => {
+      let card;
+      try { card = render(); }
+      catch {
+        card = el('section',undefined,'visitor-chart-card visitor-chart-error');
+        const error = el('p','이 통계를 확인하지 못했어요. 새로고침해 주세요.','visitor-status');error.setAttribute('role','alert');
+        card.append(el('h4',title),error);
+      }
+      card.dataset.chart = key;grid.append(card);
+    };
+    add('날짜별 방문','daily',() => {
+      assertValid(validDay(data.today_date) && Array.isArray(data.daily) && data.daily.length === 30
+        && data.daily.every((row,i) => row && validDay(row.period) && validCount(row.visits)
+          && row.period === new Date(Date.parse(data.today_date + 'T00:00:00Z') - (29-i)*86400000).toISOString().slice(0,10)));
+      return chart('날짜별 방문','최근 30일 · 아래 그래프는 옆으로 넘길 수 있어요.',data.daily,'date',data.daily.map(row => row.period.slice(5).replace('-','.')));
+    });
+    add('시간별 방문','hourly',() => {
+      assertValid(Array.isArray(data.hourly) && data.hourly.length === 24
+        && data.hourly.every((row,i) => row && validCount(row.hour) && Number(row.hour) === i && validCount(row.visits)));
+      return chart('시간별 방문','오늘 · 0시부터 23시까지',data.hourly,'hour',data.hourly.map(row => `${row.hour}시`));
+    });
+    add('요일별 방문','weekday',() => {
+      assertValid(Array.isArray(data.weekday) && data.weekday.length === 7
+        && data.weekday.every((row,i) => row && validCount(row.day) && Number(row.day) === i+1 && validCount(row.visits)));
+      return chart('요일별 방문','최근 30일 합계',data.weekday,'weekday',['월','화','수','목','금','토','일']);
+    });
+    add('많이 선택한 기능','features',() => {assertValid(validRows(data.features,'feature','uses',undefined,true));return featureChart(data);});
+    add('유입 경로','sources',() => {assertValid(validRows(data.sources,'source','visits'));return horizontalChart('유입 경로','최근 30일 · 방문 시 분류된 경로',data.sources,'visits',sourceLabels);});
+    add('비회원 인기 게임','guest-games',() => {assertValid(validRows(data.guest_games,'feature','uses',/^game_[a-z0-9_]{1,58}$/));return horizontalChart('비회원 인기 게임','최근 30일 · 로그인하지 않은 브라우저당 하루 1회',data.guest_games,'uses',featureLabels);});
+    add('비회원 인기 게시판','guest-boards',() => {assertValid(validRows(data.guest_boards,'feature','uses'));return horizontalChart('비회원 인기 게시판','최근 30일 · 게시판 진입 선택 기준',data.guest_boards,'uses',guestBoardLabels);});
+    add('아지트 · 세부 항목','agit-details',() => {assertValid(validRows(data.agit_details,'detail','uses',/^agit_[a-z0-9_]{1,58}$/));return horizontalChart('아지트 · 세부 항목','방문 도장, 미션, 추천게임, 생활 메뉴 · 최근 30일',data.agit_details,'uses',agitDetailLabels);});
+    add('오락실 · 게임별','arcade-details',() => {assertValid(validRows(data.arcade_details,'detail','uses',/^arcade_game_[a-z0-9_]{1,51}$/));return horizontalChart('오락실 · 게임별','각 게임 선택 횟수 · 최근 30일 · 브라우저당 하루 1회',data.arcade_details,'uses',arcadeDetailLabels);});
     host.append(grid);
   }
   function renderCampaigns(host, data) {

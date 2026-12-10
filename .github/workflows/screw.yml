@@ -1,47 +1,8 @@
 name: Screw game checks
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'games/screw/**'
-      - 'vendor/poly-decomp*'
-      - 'supabase/functions/flat-drill-clear*/**'
-      - 'games/screw/screw-games.css'
-      - 'world.html'
-      - 'shared/games/world-game-assets.js'
-      - 'game-release.json'
-      - 'assets/screw-flat/**'
-      - 'assets/cozy-scenes/**'
-      - 'shared/art/**'
-      - 'tests/cozy-scenes.test.cjs'
-      - 'tests/screw*.cjs'
-      - 'tests/helpers/flat-*.cjs'
-      - 'tests/helpers/certify-flat-solutions.cjs'
-      - 'tests/helpers/finalize-flat-certificates.cjs'
-      - 'tests/solo-fresh-entry.test.cjs'
-      - 'tests/package*.json'
-      - '.github/workflows/screw.yml'
-  pull_request:
-    paths:
-      - 'games/screw/**'
-      - 'vendor/poly-decomp*'
-      - 'supabase/functions/flat-drill-clear*/**'
-      - 'games/screw/screw-games.css'
-      - 'world.html'
-      - 'shared/games/world-game-assets.js'
-      - 'game-release.json'
-      - 'assets/screw-flat/**'
-      - 'assets/cozy-scenes/**'
-      - 'shared/art/**'
-      - 'tests/cozy-scenes.test.cjs'
-      - 'tests/screw*.cjs'
-      - 'tests/helpers/flat-*.cjs'
-      - 'tests/helpers/certify-flat-solutions.cjs'
-      - 'tests/helpers/finalize-flat-certificates.cjs'
-      - 'tests/solo-fresh-entry.test.cjs'
-      - 'tests/package*.json'
-      - '.github/workflows/screw.yml'
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
+  workflow_dispatch:
 
 permissions:
   contents: read

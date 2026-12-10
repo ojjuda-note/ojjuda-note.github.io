@@ -1,3 +1,4 @@
+import {pollWhileVisible} from "../lib/visible-poll";
 import {useCallback,useEffect,useRef,useState,type ReactNode} from "react";
 import {exchange,PeerProfile,type ExchangeKind,type SharedProfile} from "./exchange-profile";
 import {SharedExchangePhotos} from "./exchange-photos";
@@ -16,8 +17,8 @@ const categories:{kind:ExchangeKind;label:string}[]=[{kind:"profile",label:"프�
 // Render the conversation notice and the compact buttons in their own slots.
 // Both share one authenticated server state: no duplicate polling or client-side
 // message counter can override the server's five-messages-each consent gate.
-export function ChatExchange({peer,name,owner,region,lastMessage,children}:{
-  peer:string;name:string;owner:string;region?:string;lastMessage?:string;children:(parts:ChatExchangeParts)=>ReactNode;
+export function ChatExchange({peer,name,owner,region,avatarId,lastMessage,children}:{
+  peer:string;name:string;owner:string;region?:string;avatarId?:number;lastMessage?:string;children:(parts:ChatExchangeParts)=>ReactNode;
 }) {
   const [state,setState]=useState<ExchangeState|null>(null);
   const [looking,setLooking]=useState<ExchangeKind|null>(null);
@@ -47,11 +48,11 @@ export function ChatExchange({peer,name,owner,region,lastMessage,children}:{
       if(document.hidden){reading.current=null;revision.current++;setState(null);setLooking(null);}
       else void reload();
     };
-    const timer=window.setInterval(reload,8000);
+    const stopPoll=pollWhileVisible(reload,8000);
     document.addEventListener("visibilitychange",visible);
     return ()=>{
       mounted.current=false;revision.current++;
-      window.clearInterval(timer);
+      stopPoll();
       document.removeEventListener("visibilitychange",visible);
     };
   },[reload]);
@@ -101,7 +102,7 @@ export function ChatExchange({peer,name,owner,region,lastMessage,children}:{
         aria-label={label+(incoming?" 교환 요청":" 교환 신청 상태")}>
         <span className="exchange-chat-symbol"><I n={kind==="profile"?"user":"document"} s={17}/></span>
         <div className="exchange-chat-request-content">
-          <p>{incoming?"상대가":"상대에게"} {label} 교환을 신청하였습니다.</p>
+          <p>{incoming?"상대가":"상대에게"} {label} 교환을 신청했어요.</p>
           {incoming?<div className="exchange-chat-response">
             <button type="button" className="exchange-approve" disabled={busy} onClick={()=>void update("accept",kind)} aria-label={label+" 교환 승인"}>승인</button>
             <button type="button" className="exchange-decline" disabled={busy} onClick={()=>void update("decline",kind)} aria-label={label+" 교환 거부"}>거부</button>
@@ -132,11 +133,12 @@ export function ChatExchange({peer,name,owner,region,lastMessage,children}:{
         </div>;
       })}
     </div>
-    <p className="chat-exchange-safety"><I n="shield" s={15}/><span>프로필은 회원이 직접 작성한 미검증 정보입니다. 실제와 다를 수 있으니 사기·금전 요구에 주의하세요.</span></p>
+    <p className="chat-exchange-safety"><I n="shield" s={15}/><span>프로필은 회원이 직접 적은 정보라 따로 확인되지 않았어요. 실제와 다를 수 있으니 사기나 금전 요구에 주의해 주세요.</span></p>
     {looking&&current[looking]==="accepted"&&<div className="chat-exchange-details" role="region" aria-label={"교환한 "+(looking==="photos"?"사진":"프로필")}>
       {looking==="photos"?<SharedExchangePhotos key={peer} peer={peer}/>:<div className="unified-peer-profile">
-        <h3>{name}</h3>{region&&<p className="sub">{region}</p>}
-        <PublicProfilePreferences viewer={owner} person={peer}/>
+        <PublicProfilePreferences viewer={owner} person={peer} avatarId={avatarId}>
+          <h3>{name}</h3>{region&&<p className="sub">{region}</p>}
+        </PublicProfilePreferences>
         <h4>교환 후 공개 정보</h4>
         {current.peerProfile?<PeerProfile profile={current.peerProfile}/>:<p className="sub">작성된 상세 정보가 아직 없어요.</p>}
       </div>}

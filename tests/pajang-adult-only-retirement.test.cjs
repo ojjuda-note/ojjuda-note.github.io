@@ -47,8 +47,8 @@ test('Pajang stays 19+ with no retired youth UI, endpoints or deploy artifacts',
   const catalog=read('docs/source-layout.json');
   const scripts=JSON.parse(read('features/pajang/package.json')).scripts;
   const cleanup=read('supabase/migrations/20261122181500_pajang_adult_only_remove_teen.sql');
-  assert.match(home,/만 19세 이상/);
-  assert.match(main,/만 19세 이상 회원 전용/);
+  assert.match(home,/19세가 되는 해의 1월 1일/);
+  assert.match(main,/19세가 되는 해의 1월 1일/);
   assert.match(main,/rpc\('pajang_member'/);
   assert.doesNotMatch(main,/pajang_teen|teen\.html/);
   assert.doesNotMatch(admin,/pajang-teen|청소년 답변/);

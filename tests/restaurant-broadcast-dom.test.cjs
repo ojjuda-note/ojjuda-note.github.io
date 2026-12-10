@@ -11,7 +11,26 @@ const catalog = JSON.parse(fs.readFileSync(path.join(directory, 'restaurants.jso
 const sources = JSON.parse(fs.readFileSync(path.join(directory, 'sources.json'), 'utf8'));
 const broadcastAudit = sources.latestBroadcastAudit;
 const slot44 = JSON.parse(fs.readFileSync(path.join(directory, 'official-gyeongnam-slot44.json'), 'utf8'));
-const broadcastRecords = [...catalog.restaurants, ...slot44.restaurants].filter(row => row.broadcasts?.length);
+const slot25 = JSON.parse(fs.readFileSync(path.join(directory, 'official-chungnam-slot25.json'), 'utf8'));
+const slot52 = JSON.parse(fs.readFileSync(path.join(directory, 'official-chungnam-slot52.json'), 'utf8'));
+const broadcastCatalog = [...catalog.restaurants, ...slot44.restaurants, ...slot25.restaurants, ...slot52.restaurants];
+const broadcastRecords = broadcastCatalog.filter(row => row.broadcasts?.length);
+const preservedCheonan = broadcastCatalog.filter(row => row.name === '먹거리순대' && row.address === '충청남도 천안시 동남구 병천면 아우내순대길 27');
+assert.equal(preservedCheonan.length, 1, 'the same address must not acquire a second restaurant ID');
+assert.equal(preservedCheonan[0].id, 'local-chungnam-slot25-cheonan-meokgeori-sundae');
+assert.equal(preservedCheonan[0].lat, 36.760464);
+assert.equal(preservedCheonan[0].lng, 127.297854);
+assert.ok(preservedCheonan[0].guides.some(row => row.provider === 'local-guide'));
+assert.ok(preservedCheonan[0].broadcasts.some(row => row.episode === 2625 && row.sourceUrl === 'https://iaudience.kbs.co.kr/broadcast/11409'));
+for (const id of ['broadcast-chungnam-c2s52-cheonan-gc-bread', 'broadcast-chungnam-c2s52-cheonan-hakhwa-hodugwaja']) {
+  const rows = broadcastCatalog.filter(row => row.id === id);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].lat, null);
+  assert.equal(rows[0].lng, null);
+  assert.equal(rows[0].guides.length, 0);
+  assert.equal(rows[0].broadcasts.filter(row => row.episode === 8128 && row.airedAt === '2024-09-27' && row.sourceUrl === 'https://iaudience.kbs.co.kr/broadcast/10657').length, 1, 'retain the separately verified 2024 KBS appearance');
+  assert.ok(rows[0].broadcasts.some(row => row.episode === 2625 && row.airedAt === '2026-10-16'), 'keep the previously verified 2026 KBS appearance');
+}
 assert.ok(broadcastAudit && typeof broadcastAudit.id === 'string' && broadcastAudit.id.length > 0, 'the latest broadcast audit has a stable identity');
 assert.ok(Number.isInteger(broadcastAudit.newRestaurantCount) && broadcastAudit.newRestaurantCount >= 0 && Number.isInteger(broadcastAudit.broadcastEnrichmentCount) && broadcastAudit.broadcastEnrichmentCount >= 0, 'broadcast audits record nonnegative addition and enrichment counts regardless of their trigger');
 assert.deepEqual(broadcastAudit, sources.coverageAuditHistory.find(row => row.id === broadcastAudit.id), 'broadcast audit preserves its exact coverage snapshot');
@@ -54,22 +73,27 @@ function fixture(query = '') {
     const url = new URL(requested, window.location.href);
     assert.equal(url.origin, window.location.origin);
     const filename = path.basename(url.pathname);
+    if (filename === 'directory-catalog.json') return { ok: false, status: 404 };
     const data = filename === 'restaurants.json' ? { restaurants: structuredClone(rows), updatedAt: '2026-11-11' } : JSON.parse(fs.readFileSync(path.join(directory, filename), 'utf8'));
     if (filename === 'official-gyeongnam-slot44.json') data.restaurants = []; // Isolate fixture rows from real sidebar broadcast records.
+    if (['official-chungnam-slot25.json', 'official-chungnam-slot52.json'].includes(filename)) data.restaurants = data.restaurants.filter(row => !row.broadcasts?.length);
     return { ok: true, json: async () => data };
   };
   window.L = {
-    map() { return { layers: new Set(), zoom: 7, setView(point, zoom) { this.zoom = zoom; return this; }, getZoom() { return this.zoom; }, fitBounds() {}, invalidateSize() {}, hasLayer(layer) { return this.layers.has(layer); } }; },
+    map() { return { layers: new Set(), removeLayer(layer){layer.remove();},zoom: 7, setView(point, zoom) { this.zoom = zoom; return this; }, on() {return this;}, getBounds() {return {pad(){return this;},contains(){return true;}};}, getZoom() { return this.zoom; }, fitBounds() {}, invalidateSize() {}, hasLayer(layer) { return this.layers.has(layer); } }; },
     control: { zoom() { return { addTo() {} }; } },
     divIcon(value) { return value; },
     marker(point, options) {
-      const marker = { point, options, tooltip: null, bindTooltip(node) { this.tooltip = node; return this; }, on() { return this; }, addTo() { markers.add(this); return this; }, remove() { markers.delete(this); }, setIcon() {}, setLatLng(value) { this.point = value; }, setZIndexOffset() {} };
+      const marker = { point, options, getElement(){return document.createElement('div');},bindPopup(){return this;},tooltip: null, bindTooltip(node) { this.tooltip = node; return this; }, on() { return this; }, addTo() { markers.add(this); return this; }, remove() { markers.delete(this); }, setIcon() {}, setLatLng(value) { this.point = value; }, setZIndexOffset() {} };
       return marker;
     },
     tileLayer() {
       return { handlers: {}, on(value) { this.handlers = value; return this; }, addTo(map) { this.map = map; map.layers.add(this); queueMicrotask(() => this.handlers.load?.()); return this; }, remove() { this.map.layers.delete(this); this.handlers.remove?.(); }, redraw() { queueMicrotask(() => this.handlers.load?.()); } };
     }
   };
+  window.eval(fs.readFileSync(path.resolve(directory, '../../shared/brand/outing-map-pins.js'), 'utf8'));
+  window.eval(fs.readFileSync(path.resolve(directory, '../../shared/brand/outing-map.js'), 'utf8'));
+  window.eval(fs.readFileSync(path.resolve(directory, '../../shared/brand/outing-search.js'), 'utf8'));
   window.eval(code);
   const $ = selector => document.querySelector(selector);
   return { dom, window, document, $, errors, markers,

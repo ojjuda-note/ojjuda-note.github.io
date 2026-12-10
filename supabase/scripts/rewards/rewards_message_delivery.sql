@@ -141,8 +141,8 @@ begin
  if exists(select 1 from ojjuda_rewards_internal.coupon_deliveries where coupon_fingerprint=fingerprint) then
   raise exception 'coupon_already_used';
  end if;
- insert into ojjuda_note_internal.friend_messages(sender_id,recipient_id,body,request_id)
-  values(sender,a.recipient_id,to_char(a.month_start,'YYYY년 MM월')||' 게임 순위 1위를 축하합니다!'||E'\n'
+ insert into ojjuda_note_internal.friend_messages(app,sender_id,recipient_id,body,request_id)
+  values('agit',sender,a.recipient_id,to_char(a.month_start,'YYYY년 MM월')||' 게임 순위 1위를 축하합니다!'||E'\n'
    ||btrim(p_title)||E'\n사용기한: '||to_char(p_expires,'YYYY-MM-DD')||E'\n기프티콘 확인: https://ojjuda.kr/gift.html?id='||a.id::text,a.id)
   returning id into new_message;
  insert into ojjuda_rewards_internal.coupon_deliveries(award_id,sender_id,storage_path,coupon_fingerprint,title,expires_on,message_id)

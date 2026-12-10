@@ -126,9 +126,9 @@ async function verifyNativeRooms() {
     assert.equal(await listed(OUT, roomB), undefined, 'blocked humans hide their room from the directory');
     assert.ok(await listed(OUT, roomA), 'unrelated rooms remain visible');
     await db.query('delete from public.test_blocks where a=$1 and b=$2', [B, OUT]);
-    await db.query('insert into public.test_bans values($1)', [B]);
+    await db.query("insert into public.user_private(user_id,banned_until) values($1,'infinity')", [B]);
     assert.equal(await listed(OUT, roomB), undefined, 'a banned participant prevents directory exposure');
-    await db.query('delete from public.test_bans where id=$1', [B]);
+    await db.query('delete from public.user_private where user_id=$1', [B]);
     roomA = ok(await call(D, { action: 'join', code: roomA.code }));
     roomA = ok(await move(A, roomA, 'start'));
     assert.equal(roomA.game.players.length, 5); assert.equal(roomA.game.players.filter(player => player.bot).length, 3);

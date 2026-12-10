@@ -14,7 +14,7 @@
     <div class="ge-icon" aria-hidden="true">🀄</div><span class="ge-kicker">오쭈다 오락실 · 싱글 게임</span>
     <h2 class="ge-title">사천성</h2><p class="ge-copy">같은 그림을 잇는 작은 즐거움.<br>200단계, 여러 모양과 층으로 도전해요!</p>
     <button type="button" class="ge-primary">시작하기</button>
-    <details class="ge-more"><summary>게임 방법</summary><p>같은 그림 두 개를 가로·세로로 연결하세요. 선은 두 번까지 꺾을 수 있고, 다른 패를 통과할 수 없어요. 그림이 다르거나 연결할 수 없는 짝을 고를 때마다 경과 시간에 10초가 더해져요.</p><p>같은 그림이 2장 또는 4장인 종류가 섞여 있고, 패는 무작위로 놓여요. 십자·계단·고리 등 배치도 매번 달라져요. 6단계는 2층, 12단계는 3층, 18단계는 4층이고, 윗층을 비우면 아래층이 열려요. 막히면 자동으로 다시 섞어요. 힌트는 3쭈, 직접 섞기는 10쭈예요.</p><p>첫 패를 누르면 시간이 시작돼요. 최고 완료 단계가 우선이고, 같은 단계에서는 빨리 끝낼수록 높은 순위! 완료 기록은 오락실의 이번 달 게임순위에 등록돼요. 다시 들어오면 마지막으로 하던 레벨에서 새 판을 시작해요. 해금한 단계와 개인 기록은 유지돼요.</p></details>
+    <details class="ge-more"><summary>게임 방법</summary><p>같은 그림 두 개를 가로·세로로 연결하세요. 선은 두 번까지 꺾을 수 있고, 다른 패를 통과할 수 없어요. 그림이 다르거나 연결할 수 없는 짝을 고를 때마다 경과 시간에 10초가 더해져요.</p><p>같은 그림이 2장 또는 4장인 종류가 섞여 있고, 패는 무작위로 놓여요. 십자·계단·고리 등 배치도 매번 달라져요. 6단계는 2층, 12단계는 3층, 18단계는 4층이고, 윗층을 비우면 아래층이 열려요. 막히면 자동으로 다시 섞어요. 힌트는 3 ZU, 직접 섞기는 10 ZU예요.</p><p>첫 패를 누르면 시간이 시작돼요. 최고 완료 단계가 우선이고, 같은 단계에서는 빨리 끝낼수록 높은 순위! 완료 기록은 오락실의 이번 달 게임순위에 등록돼요. 다시 들어오면 마지막으로 하던 레벨에서 새 판을 시작해요. 해금한 단계와 개인 기록은 유지돼요.</p></details>
    </section></div>`;
   const back=dialog.querySelector('.sacheonseong-back'),records=new Map(),purchases=new Map();let purchaseFlight=null;let frame=null,finished=false;
   const current=()=>active===session&&authorized();
@@ -71,7 +71,7 @@
   dialog.querySelector('.ge-primary').addEventListener('click',()=>{
    if(frame)return;
    frame=document.createElement('iframe');frame.title='사천성 게임판';frame.allow='web-share';
-   frame.src='/games/sacheonseong/index.html?v=20261120-service-actions1';
+   frame.src='/games/sacheonseong/index.html?v=20261208-hangeul-zu1';
    frame.addEventListener('load',initialize);
    dialog.querySelector('.sacheonseong-entry-wrap').remove();dialog.append(frame);
    dialog.classList.add('sacheonseong-playing');frame.focus();

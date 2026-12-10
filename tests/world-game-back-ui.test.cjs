@@ -8,7 +8,7 @@ const origin = 'https://back.test';
 function fixtureScript(file) {
   const source=read(file);
   if(file!=='app/world/world-navigation.js')return source;
-  const marker='let current = null, bouncing = false, requested = false, scrollTimer = null, pendingEntry = false;';
+  const marker='pendingEntry = false;';
   assert.ok(source.includes(marker),'navigation diagnostics must match the tested source');
   return source.replace(marker,()=>marker+`
       const navigationTrace=[];
@@ -47,7 +47,7 @@ let world = read('world.html')
 const scripts = ['features/home/agit-hub.js','shared/games/puzzle-record-queue.js', 'shared/games/game-session.js', 'app/world/world-navigation.js', 'games/mines/world-mines-game.js', 'games/saetbyeol/world-saetbyeol-game.js',
   'games/ojjuda-tour/world-tour-game.js', 'games/certified-restaurants/world-restaurant-guide.js', 'games/certified-restaurants/recommended-restaurants.js', 'games/tank/world-tank-game.js', 'games/spot-difference/world-spot-game.js', 'games/ttang/ttang-bridge.js',
   'games/photo-ttang/photo-ttang-bridge.js', 'games/matgo/matgo-bridge.js', 'games/festival-schedule/world-festival-schedule.js', 'games/forest-archer/world-archery-game.js',
-  'games/sacheonseong/world-sacheonseong-game.js', 'games/bang/world-bang-game.js', 'games/poker/world-poker-game.js', 'games/roulette/world-roulette-game.js', 'games/screw/screw-loader.js'].map(fixtureScript).join('\n');
+  'games/sacheonseong/world-sacheonseong-game.js', 'games/bang/world-bang-game.js', 'games/screw/screw-loader.js'].map(fixtureScript).join('\n');
 world = world.replace('<script type="module">', () => `<script>${scripts}</script><script type="module">`);
 const boot = world.indexOf('j1(()=>H());gm(');
 assert.ok(boot > 0);
@@ -94,6 +94,7 @@ window.childReady=true;
       await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin !== origin) return route.abort();
+        if (url.pathname === '/shared/games/chacha-rush-portal.js') return route.fulfill({contentType:'text/javascript',body:read('shared/games/chacha-rush-portal.js')});
         if (url.pathname === '/world.html') return route.fulfill({contentType:'text/html',body:world});
         if (url.pathname.startsWith('/games/')) return route.fulfill({contentType:'text/html',body:child});
         if (url.pathname === '/outside.html') return route.fulfill({contentType:'text/html',body:'<h1>Previous page</h1>'});
@@ -118,7 +119,7 @@ window.childReady=true;
       };
       const arcade = async (scenario='Arcade return') => {
         try {
-          await page.waitForFunction(() => history.state?.ojjudaWorldHistory?.overlay === false && history.state.ojjudaWorldHistory.route.tab === 'arcade' && !!document.querySelector('.arcade-home') && !document.querySelector('#gov,#matgo-overlay,#ttang-overlay,#photo-ttang-overlay,dialog[open],[data-bl="close"]'),undefined,{timeout:scenario==='poker'?5000:30000});
+          await page.waitForFunction(() => history.state?.ojjudaWorldHistory?.overlay === false && history.state.ojjudaWorldHistory.route.tab === 'arcade' && !!document.querySelector('.arcade-home') && !document.querySelector('#gov,#matgo-overlay,#ttang-overlay,#photo-ttang-overlay,dialog[open],[data-bl="close"]'),undefined,{timeout:30000});
         } catch (error) {
           const state=await page.evaluate(()=>({url:location.href,tab:backFixture.state.tab,place:backFixture.state.place?.id,
             history:history.state,navigation:window.worldNavigationProbe?.(),gaming:document.body.classList.contains('gaming'),arcade:!!document.querySelector('.arcade-home'),
@@ -132,7 +133,7 @@ window.childReady=true;
       };
       const games = [
         ['restaurants','.restaurant-guide-dialog'],['festival','.festival-schedule-dialog'],['archery','.archery-game-dialog'],
-        ['sacheonseong','.sacheonseong-game-dialog'],['bang','.bang-game-dialog'],['poker','.poker-game-dialog'],['roulette','.roulette-game-dialog'],
+        ['sacheonseong','.sacheonseong-game-dialog'],['bang','.bang-game-dialog'],
         ['janggi','#bd-menu'],['chess','#bd-menu'],['carom4','#bd-menu'],['carom3','#bd-menu'],['pool8','#bd-menu'],
         ['screw','#gov'],['mole','#gov'],['runner','#gov'],['breakout','#gov'],['stacker','#gov'],['mines','.tour-game-dialog'],['saetbyeol','.tour-game-dialog'],
         ['tour','.tour-game-dialog'],['tank','.tank-game-dialog'],['spot','.spot-game-dialog'],
@@ -145,8 +146,6 @@ window.childReady=true;
           if (game === 'matgo') await openMatgo();
           else if (game === 'photo_ttang') await OjjudaPhotoTtangBridge.open({owner:'fixture'});
           else if (game === 'billiards') backFixture.billiards();
-          else if (game === 'poker') await OjjudaPokerGame.open({owner:'fixture',authorized:()=>true});
-          else if (game === 'roulette') await OjjudaRouletteBridge.open({owner:'fixture',client:OjjudaMatgoAccess.getClient(),authorized:()=>true});
           else if (['janggi','chess','carom4','carom3','pool8'].includes(game)) await backFixture.link(game);
           else backFixture.open(game);
         }, game);
@@ -157,6 +156,22 @@ window.childReady=true;
         if(game==='billiards')await page.getByRole('button',{name:'오락실로 나가기',exact:true}).click();
         if(['festival','restaurants'].includes(game))await main();else await arcade(game);
       }
+
+      // Both callers can reach the lazy import before the first frame mounts.
+      await page.evaluate(async()=>{
+        backFixture.actions.tab({tab:'arcade'});
+        const records=[];
+        const observer=new MutationObserver(changes=>records.push(...changes));
+        observer.observe(document.body,{childList:true});
+        await Promise.all([backFixture.link('chacha_rush'),backFixture.link('chacha_rush')]);
+        records.push(...observer.takeRecords());observer.disconnect();
+        window.chachaMounts=records.flatMap(record=>[...record.addedNodes]).filter(node=>node.id==='chacha-rush-overlay').length;
+      });
+      assert.equal(await page.evaluate(()=>window.chachaMounts),1);
+      await page.locator('#chacha-rush-overlay iframe').waitFor();
+      await page.waitForFunction(()=>history.state?.ojjudaWorldHistory?.overlay===true);
+      await back();await arcade();
+      assert.equal(await page.locator('#chacha-rush-overlay').count(),0,'Back closes the racing frame before leaving Arcade');
 
       // Both public directories have a visible return and support the same browser/native Back.
       for(const game of ['festival','restaurants']){

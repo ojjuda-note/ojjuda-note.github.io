@@ -29,7 +29,7 @@ export function useCompass(){
     }
     const api=window.DeviceOrientationEvent as PermissionAPI|undefined;
     if(!api){problem("방향 센서를 사용할 수 없어 북쪽을 위로 표시해요.");return;}
-    setState({status:"waiting",heading:null,message:"휴대폰을 수평에 가깝게 들고 살짝 돌려주세요."});
+    setState({status:"waiting",heading:null,message:"휴대폰을 수평에 가깝게 들고 살짝 돌려 주세요."});
     try{
       if(api.requestPermission && await api.requestPermission(true)!=="granted"){
         problem("방향 권한이 꺼져 있어 북쪽을 위로 표시해요.");return;
@@ -49,7 +49,7 @@ export function useCompass(){
       const value=screenHeading(last,angle);
       if(value===null){
         if(previous!==-1){
-          previous=-1;setState({status:"waiting",heading:null,message:"휴대폰을 조금 더 수평으로 들어주세요."});timeout();
+          previous=-1;setState({status:"waiting",heading:null,message:"휴대폰을 조금 더 수평으로 들어 주세요."});timeout();
         }
         return;
       }
@@ -59,30 +59,45 @@ export function useCompass(){
     }
     function redraw(){if(!frame)frame=window.requestAnimationFrame(render);}
     function reading(event:Event){
+      if(document.hidden)return;
       const sample=event as DeviceOrientationEvent & OrientationSample;
       if(!sample.absolute && event.type!=="deviceorientationabsolute" && sample.webkitCompassHeading===undefined)return;
       last=sample;redraw();
     }
-    function visibility(){
-      clearTimeout(timer);last=null;previous=-1;
-      setState({status:"waiting",heading:null,message:"휴대폰 방향을 확인하고 있어요."});
-      if(!document.hidden)timeout();
-    }
-    window.addEventListener("deviceorientationabsolute",reading);
-    window.addEventListener("deviceorientation",reading);
-    window.screen.orientation?.addEventListener?.("change",redraw);
-    window.addEventListener("orientationchange",redraw);
-    document.addEventListener("visibilitychange",visibility);
-    cleanup.current=()=>{
-      clearTimeout(timer);cancelAnimationFrame(frame);
+    let listening=false, away=false;
+    function detach(){
+      clearTimeout(timer);cancelAnimationFrame(frame);frame=0;last=null;previous=-1;
+      if(!listening)return;
+      listening=false;
       window.removeEventListener("deviceorientationabsolute",reading);
       window.removeEventListener("deviceorientation",reading);
       window.screen.orientation?.removeEventListener?.("change",redraw);
       window.removeEventListener("orientationchange",redraw);
+    }
+    function visibility(){
+      if(away||document.hidden){detach();return;}
+      if(listening)return;
+      listening=true;
+      window.addEventListener("deviceorientationabsolute",reading);
+      window.addEventListener("deviceorientation",reading);
+      window.screen.orientation?.addEventListener?.("change",redraw);
+      window.addEventListener("orientationchange",redraw);
+      setState({status:"waiting",heading:null,message:"휴대폰 방향을 확인하고 있어요."});
+      timeout();
+    }
+    const hide=()=>{away=true;detach();};
+    const show=()=>{away=false;visibility();};
+    document.addEventListener("visibilitychange",visibility);
+    window.addEventListener("pagehide",hide);
+    window.addEventListener("pageshow",show);
+    cleanup.current=()=>{
+      detach();
       document.removeEventListener("visibilitychange",visibility);
+      window.removeEventListener("pagehide",hide);
+      window.removeEventListener("pageshow",show);
       cleanup.current=()=>{};
     };
-    timeout();
+    visibility();
   }
   return {...state,start,stop};
 }

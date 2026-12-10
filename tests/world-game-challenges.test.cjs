@@ -10,7 +10,7 @@ const rounds = world.slice(world.indexOf('function arcadeResultNavigation('), wo
   + world.slice(world.indexOf('async function _2(){'), world.indexOf('function z2('));
 const closeStart = world.indexOf('function El(){');
 const close = world.slice(closeStart, world.indexOf("window.addEventListener('pagehide'", closeStart));
-const routing = world.slice(world.indexOf('var bm=null;var worldEntryRouted=false;'), world.indexOf('// Member rooms use their own account'));
+const routing = world.slice(world.indexOf('var bm=null;var worldEntryRouted=false;'), world.indexOf('function notifyStreakSaved('));
 const entrance = world.slice(world.indexOf('function Al('), world.indexOf('// User-requested exits'));
 const controls = world.slice(world.indexOf('function M2('), world.indexOf('function D2('));
 const preview = world.slice(world.indexOf('function D2('), world.indexOf('async function nf('));
@@ -106,12 +106,12 @@ for (const id of ['stacker', 'mole', 'poker', 'roulette', 'admin', '<script>']) 
       URL, Promise, console, location: { href: 'https://ojjuda.com/world.html?guest=1&game=' + encodeURIComponent(id) },
       window: { OjjudaGameChallenges: { requestedGame: () => ['stacker', 'mole'].includes(id) ? id : null } },
       D: { online: false }, g: { tab: 'place', place: { id: 'arcade' } },
-      py() {}, sr: { tab: route => tabs.push(route.tab) }, Al: game => opened.push(game), H() {},
+      worldPlayFeatureAllowed: () => true, py() {}, sr: { tab: route => tabs.push(route.tab) }, Al: game => opened.push(game), H() {},
       resolveWorldProfilePhoto() {}, worldParkNotes: null, m1() {}, x1: async () => {},
     });
     vm.runInContext(routing, context);
     context.my(); context.my();
-    assert.deepEqual(opened, ['stacker', 'mole', 'poker', 'roulette'].includes(id) ? [id] : []);
+    assert.deepEqual(opened, ['stacker', 'mole'].includes(id) ? [id] : []);
     assert.deepEqual(tabs, ['arcade']);
   });
 }

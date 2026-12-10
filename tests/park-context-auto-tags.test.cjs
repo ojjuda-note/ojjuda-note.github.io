@@ -1,0 +1,57 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
+
+(async () => {
+  const { Garu } = await import('../note/vendor/node_modules/garu-ko/dist/node.js');
+  const { parkWordTags } = await import('../note/park-word-tags.mjs');
+  const analyzer = await Garu.load();
+  const extract = body => parkWordTags(body, analyzer);
+  const body = '도서관에서 책을 읽고 공원에서 친구를 만나 커피를 마셨다.';
+  assert.deepEqual(extract(body), ['도서관','읽다','공원','친구','만나다','커피','마시다']);
+  assert.deepEqual(extract('고양이가 밥을 먹었다. 밥을 또 먹고 잤다.'), ['고양이','먹다','자다']);
+  assert.deepEqual(extract('친구랑 산책하고 공부했다.'), ['친구','산책','산책하다','공부','공부하다']);
+  assert.deepEqual(extract('#독서_기록 서울역에서 KTX를 탔다.'), ['독서_기록','서울역','KTX','타다']);
+  assert.deepEqual(extract('좋은 날씨 정말 예쁘다.'), ['날씨']);
+  assert.deepEqual(extract('아메리카노랑 베이글을 먹었다.'), ['아메리카노','베이글','먹다']);
+  assert.deepEqual(extract('오늘은 공원에서 산책을 했다. 기분이 좋았다.'), ['오늘','공원','산책','기분'], '가벼운 동사는 태그가 되지 않는다');
+  assert.deepEqual(extract('할 수 있다. 그 거 뭐야. 이 것은 뭐야.'), [], '의존명사와 보조용언은 태그가 되지 않는다');
+  assert.deepEqual(extract('화가 났다. 짜증이 났다.'), ['짜증'], '한 글자 명사와 가벼운 동사는 자동 태그가 되지 않는다');
+  assert.deepEqual(extract('#밥 #하다 그냥 했다.'), ['밥','하다'], '직접 쓴 태그는 그대로 남는다');
+  assert.deepEqual(extract(''), []);
+
+  const source = read('note/preview.js');
+  const context = vm.createContext({ extract, text:{value:body}, tags:{value:''}, composerRun:1,
+    backdrop:{hidden:false}, document:{activeElement:null}, maskedTextLength:s=>[...s].length, updateComposer(){}, recordDraft(){} });
+  vm.runInContext(source.slice(source.indexOf('const MAX_CARD_TAGS'),source.indexOf('// 일반 카드의 첨부 사진')),context);
+  vm.runInContext(source.slice(source.indexOf('const tagList ='),source.indexOf('function shownName(')),context);
+  vm.runInContext('wordTagger = extract', context);
+  await vm.runInContext('refreshAutoTags()',context);
+  assert.deepEqual(context.tags.value.split(', '), ['도서관','읽다','공원','친구','만나다']);
+  context.tags.value = '주말, ' + context.tags.value.split(', ').filter(x=>x!=='만나다').join(', ');
+  vm.runInContext('noteTagEdit()',context);
+  await vm.runInContext('refreshAutoTags()',context);
+  assert.deepEqual(context.tags.value.split(', '), ['주말','도서관','읽다','공원','친구']);
+  context.text.value = '';
+  await vm.runInContext('refreshAutoTags()',context);
+  assert.equal(context.tags.value, '주말');
+  context.text.value = body + ' #산책기록 #독서';
+  await vm.runInContext('refreshAutoTags()',context);
+  assert.deepEqual(context.tags.value.split(', '), ['주말','산책기록','독서','도서관','읽다']);
+  context.tags.value += ', 새태그';
+  vm.runInContext('noteTagEdit()',context);
+  assert.equal(context.tags.value, '주말, 산책기록, 독서, 도서관, 새태그');
+  await vm.runInContext('refreshAutoTags()',context);
+  assert.equal(context.tags.value, '주말, 새태그, 산책기록, 독서, 도서관');
+  context.text.value += ' #19금';
+  await vm.runInContext('refreshAutoTags()',context);
+  assert.equal(context.tags.value, '주말, 새태그, 19금, 산책기록, 독서');
+  vm.runInContext("manualTags=['하나','둘','셋','넷','다섯'];setAutoTags(['19금'])",context);
+  assert.equal(context.tags.value, '하나, 둘, 셋, 넷, 19금');
+  context.text.value = '30분 만에 라디오를 켰다. #비';
+  vm.runInContext("manualTags=['밤'];setAutoTags(['분','라디오'])",context);
+  assert.equal(context.tags.value, '밤, 비, 라디오', '서버 후보의 한 글자 자동 태그만 제외한다');
+  analyzer.destroy();
+})().catch(error => { console.error(error); process.exitCode = 1; });

@@ -117,10 +117,10 @@ try {
   assert.equal($('#board .boom'),null);assert.equal($('#board .o'),null,'old mine animations cannot reveal a fresh board');
   receive({type:'ojjuda-mines-ranking',rows:[{nick:'<img src=x onerror=alert(1)>',score:12345}]});
   assert.equal($('#minesRanking img'),null);
-  assert.match($('#minesRanking').textContent,/바보 · 127분 35초/);
+  assert.match($('#minesRanking').textContent,/입문 · 127분 35초/);
   assert.ok(messages.every(m=>m.origin==='https://fixture.test'));
-  const stored=JSON.parse(w.localStorage.getItem('ojjuda.mines.save.v1:guest'));
-  assert.equal(stored.best[7],10);
+  assert.equal(f.saved.best[7],10);
+  assert.equal(w.localStorage.getItem('ojjuda.mines.save.v1:guest'),null,'a guest round leaves no saved progress');
 } finally {x.dom.window.close();}
 
 require('node:test')('Mines exit confirmation keeps play on the right and honors both choices',async()=>{
@@ -181,7 +181,7 @@ try {
   $('#cw').value='2';$('#ch').value='2';$('#cm').value='4';assert.equal(f.checkCustom(),null);
 } finally {touch.dom.window.close();}
 
-const corrupt = game({saved:{d:999,best:[-1,'9',null],custom:{c:Infinity,r:0,m:99999},cb:{'__proto__':42}}});
+const corrupt = game({member:owner,saved:{d:999,best:[-1,'9',null],custom:{c:Infinity,r:0,m:99999},cb:{'__proto__':42}}});
 try {
   assert.equal(corrupt.w.fixture.saved.d,2);
   assert.equal(corrupt.w.fixture.saved.custom.c,20);
@@ -211,9 +211,14 @@ try {
 const old={d:1,best:[null,12,null,null,null,null,null,null]};
 for(const member of ['guest',owner]) {
   const migrated=game({member,legacy:old});
-  try {assert.equal(migrated.w.fixture.saved.best[1],member==='guest'?12:null,'legacy records are guest-only');}
+  try {assert.equal(migrated.w.fixture.saved.best[1],null,'unscoped legacy progress does not carry into a new visit');}
   finally {migrated.dom.window.close();}
 }
+const returningGuest=game({member:'guest',saved:old});
+try {
+  assert.equal(returningGuest.w.fixture.saved.best[1],null);
+  assert.equal(returningGuest.w.fixture.saved.d,2,'a guest receives the default difficulty');
+} finally {returningGuest.dom.window.close();}
 const world=read('world.html');
 assert.match(world,/mines:\{name:"지뢰찾기",emoji:"🚩",unit:"초"/);
 assert.match(world,/mines:_r.mines/);assert.match(world,/OjjudaMinesGame\.open\(\{owner,authorized/);
@@ -245,3 +250,30 @@ console.log('PASS: Minesweeper entry, 8 preset wins, first-click safety, custom 
     console.log('PASS: Minesweeper host validates source, completion, difficulty/time score, duplicate rounds and account changes');
   }finally {w.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+require('node:test')('Mines compares only the same month at Korea 01:00 and retains the completion timestamp',async()=>{
+  for(const crossing of [false,true]){
+    const dom=new JSDOM('<body></body>',{url:'https://fixture.test/world.html',runScripts:'outside-only'}),w=dom.window;
+    let now=Date.parse(crossing?'2026-11-30T15:59:59Z':'2026-11-30T16:00:00Z'),reads=0;
+    const sent=[],saved=[],settle=()=>new Promise(resolve=>setImmediate(resolve));
+    w.Date.now=()=>now;
+    w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+    w.HTMLDialogElement.prototype.close=function(){this.open=false;};
+    try{
+      w.eval(read('games/mines/rules.js'));w.eval(read('games/mines/world-mines-game.js'));
+      const score=w.OjjudaMinesRules.score(2,45),runId='33333333-3333-4333-8333-333333333333';
+      w.OjjudaMinesGame.open({owner,onScore:async(...args)=>{saved.push(args);return {ok:true};},onRanking:async()=>[{score:++reads===1?w.OjjudaMinesRules.score(2,60):score,me:reads>1}]});
+      const frame=w.document.querySelector('iframe');frame.contentWindow.postMessage=data=>sent.push(data);
+      const receive=data=>w.dispatchEvent(new w.MessageEvent('message',{origin:w.location.origin,source:frame.contentWindow,data:{source:'ojjuda-mines',...data}}));
+      receive({type:'ojjuda-game-start',runId,difficulty:2});await settle();
+      now+=1000;const completedAt=new Date(now).toISOString();
+      receive({type:'ojjuda-game-result',runId,difficulty:2,seconds:45,score,completed:true,completedAt});
+      await settle();await settle();
+      const result=sent.find(message=>message.type==='ojjuda-mines-record');
+      assert.equal(result?.ok,true);
+      assert.equal(saved.length,1);assert.equal(saved[0][2],completedAt);
+      if(crossing)assert.equal(result.comparison,null,'a previous-month baseline cannot award a new-month record');
+      else assert.equal(result.comparison?.outcome,'record','a clear after 01:00 belongs to the new month immediately');
+    }finally{w.close();}
+  }
+});

@@ -7,11 +7,16 @@ for(const from of ['/park/','/park/index.html?card=abc#reply','/note/?compose=me
  const url=new URL(from,'https://fixture.test');let redirected;
  const scope={URL,location:{href:url.href,origin:url.origin,replace:href=>redirected=new URL(href)}};scope.window=scope;scope.parent=scope;
  vm.runInNewContext(read('park/route.js'),scope);
- assert.equal(redirected.pathname,'/world.html');assert.equal(redirected.searchParams.get('place'),'park');assert.equal(redirected.hash,url.hash);
- for(const key of ['card','compose'])assert.equal(redirected.searchParams.get(key),url.searchParams.get(key));
+ if(url.pathname.startsWith('/park/')){
+   assert.equal(redirected,undefined,'standalone Park must not bounce into World');
+ }else{
+   assert.equal(redirected.pathname,'/park/','legacy Note enters standalone Park');
+   assert.equal(redirected.hash,url.hash);
+   for(const key of ['card','compose'])assert.equal(redirected.searchParams.get(key),url.searchParams.get(key));
+ }
 }
 let world=read('world.html').replace(/<script\b[^>]*\bsrc=[^>]*>\s*<\/script>/g,'').replace('import { screw3d as screwGame } from "./games/screw/screw3d.js";','const screwGame={};');
-world=world.replace('<script type="module">',`<script>${['app/world/world-themes.js','park/world-park-notes.js'].map(read).join('\n')}</script><script type="module">`);
+world=world.replace('<script type="module">',`<script>${['app/world/world-themes.js','shared/brand/service-notice.js','park/world-park-notes.js'].map(read).join('\n')}</script><script type="module">`);
 const boot=world.indexOf('j1(()=>H());gm(');assert.ok(boot>0);
 world=world.slice(0,boot)+`
  window.noticeFixture={set(value){wt.notice=value;H()},tab(value){g.tab=value;H()},open:()=>sr['notice-open'](),close:dt,tick:Ts,render:H,
@@ -34,7 +39,9 @@ const park=read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi
    const file=path.join(root,url.pathname);return file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.abort();
   });
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('https://fixture.test/world.html?place=park');
+  // Explicit legacy embedded fixture: privileged-route syntax prevents the new
+  // early standalone redirect, while this fake account stays non-admin.
+  await page.goto('https://fixture.test/world.html?place=park&admin=cards');
   const iframe=page.locator('[data-park-app] iframe');await iframe.waitFor();
   const frame=await (await iframe.elementHandle()).contentFrame();await frame.waitForFunction(()=>window.OjjudaParkFull?.navigate);
   await frame.evaluate(()=>loadNoticeStateFixture());
@@ -102,10 +109,10 @@ const park=read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi
   await page.evaluate(value=>{noticeFixture.set(value);noticeFixture.tab('my')},notice);
   assert.equal(await page.locator('[data-act="notice-open"]:visible').count(),1,'menu shares the same notice');
   await page.locator('.game-friend-inline').waitFor();assert.equal(await page.locator('.game-friend-inline').evaluate(n=>n.parentElement.previousElementSibling.dataset.act),'notice-open','invitation follows the notice after navigation');
-  // Old cached HTML may still create its details block; new CSS and legacy script suppress it.
+  // Old cached HTML may still create its details block; current CSS suppresses it.
   const cached=await context.newPage();await cached.setContent('<details class="note-announcement" id="note-announcement"><summary>이전 공지</summary></details>');
   await cached.addStyleTag({content:read('note/features.css')});assert.equal(await cached.locator('#note-announcement').isVisible(),false);
-  await cached.addScriptTag({content:read('note/notice-ticker.js')});await cached.locator('#note-announcement').evaluate(el=>el.hidden=false);assert.equal(await cached.locator('#note-announcement').isVisible(),false,'cached preview cannot re-show the old notice');
+  await cached.locator('#note-announcement').evaluate(el=>el.hidden=false);assert.equal(await cached.locator('#note-announcement').isVisible(),false,'cached preview cannot re-show the old notice');
   assert.deepEqual(errors,[]);console.log('PASS: direct Park entry, one shared notice at 320/390/1280, full text modal, clear/escape behavior, Park state compatibility and cached-page suppression');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

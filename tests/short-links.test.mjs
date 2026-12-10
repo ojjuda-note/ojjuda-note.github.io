@@ -34,7 +34,9 @@ test('every sitemap destination is a one-level address with an existing target',
     assert.ok(tracked.has(file), `${route.slug} points to missing ${file}`);
   }
   assert.equal(routes.get('arcade').target, '/world.html?tab=arcade');
-  for (const game of ['matgo', 'poker', 'roulette']) assert.equal(routes.get(game).target, `/world.html?game=${game}`);
+  assert.equal(routes.get('fortune').target, '/features/fortune/');
+  assert.equal(routes.get('matgo').target, '/world.html?game=matgo');
+  for (const game of ['poker', 'roulette']) assert.equal(routes.has(game), false);
   assert.equal(routes.get('photo-territory').target, '/world.html?game=photo_ttang');
   assert.equal(routes.get('beta').target, '/features/guide/creator.html#beta-title');
   assert.equal(routes.get('pajang-story').target, '/features/guide/creator.html#pajang-title');
@@ -43,7 +45,7 @@ test('every sitemap destination is a one-level address with an existing target',
 });
 
 test('the sitemap covers the current local and multiplayer drinking catalogs', () => {
-  const section = html.slice(html.indexOf('id="drinking"'), html.indexOf('class="map-section fan-section"'));
+  const section = html.slice(html.indexOf('id="drinking"'), html.indexOf('<div class="help-grid" id="help">'));
   assert.equal((section.match(/class="drink-card"/g) || []).length, localGames.length);
   for (const game of localGames) {
     const route = catalog.routes.find(route => route.target === `/games/drinking/local/#${game.id}`);
@@ -70,12 +72,21 @@ test('generated entry pages preserve canonical destinations and work without scr
       const url = new URL(route.target, origin);
       const file = path.join(directory, url.pathname, url.pathname.endsWith('/') ? 'index.html' : '');
       fs.mkdirSync(path.dirname(file), {recursive:true});
-      fs.writeFileSync(file, '<!doctype html><title>Destination fixture</title>');
+      fs.writeFileSync(file, route.publishEntry ? read('features/pajang/index.html') : '<!doctype html><title>Destination fixture</title>');
+      for (const name of route.redirectFiles ?? []) fs.writeFileSync(path.join(path.dirname(file), name), '<!doctype html><title>Member destination fixture</title>');
     }
     assert.equal(buildShortLinks(directory, catalog), routes.size);
     assert.equal(buildShortLinks(directory, catalog), routes.size, 'repeat builds are safe');
     for (const {slug} of catalog.routes) {
       const output = fs.readFileSync(path.join(directory, slug, 'index.html'), 'utf8');
+      if (slug === 'pajang') {
+        assert.match(output, /<link rel="canonical" href="https:\/\/ojjuda\.kr\/pajang\/">/);
+        assert.match(output, /<base href="\/features\/pajang\/">/);
+        assert.match(output, /id="gate"/);
+        assert.match(output, /src="\.\/entry\.mjs/);
+        assert.doesNotMatch(output, /noindex|short-link\.js|http-equiv="refresh"/);
+        continue;
+      }
       assert.match(output, /<noscript><meta http-equiv="refresh"/);
       assert.match(output, /<meta name="robots" content="noindex,follow">/);
       assert.match(output, /<link rel="canonical"/);
@@ -89,6 +100,13 @@ test('generated entry pages preserve canonical destinations and work without scr
     for (const slug of ['../escape', 'a/b', 'UPPER']) assert.throws(() => buildShortLinks(directory, {routes:[{slug,target:'/sitemap.html'}]}), /Invalid/);
     assert.throws(() => buildShortLinks(directory, {routes:[{slug:'unsafe',target:'//example.org/'}]}), /Unsafe/);
     assert.throws(() => buildShortLinks(directory, {routes:[{slug:'missing',target:'/not-a-real-page.html'}]}), /Missing/);
+    const entryRoute={slug:'pajang',target:'/features/pajang/',publishEntry:true};
+    for (const file of ['../station.html','index.html','//outside.html','missing.html']) {
+      assert.throws(() => buildShortLinks(directory,{routes:[{...entryRoute,redirectFiles:[file]}]}), /Invalid entry redirect|Missing entry redirect/);
+    }
+    fs.writeFileSync(path.join(directory,'pajang/station.html'),'Existing member page');
+    assert.throws(() => buildShortLinks(directory,{routes:[{...entryRoute,redirectFiles:['station.html']}]}), /replace an existing page/);
+    assert.equal(fs.readFileSync(path.join(directory,'pajang/station.html'),'utf8'),'Existing member page');
   } finally { fs.rmSync(directory, {recursive:true, force:true}); }
 });
 

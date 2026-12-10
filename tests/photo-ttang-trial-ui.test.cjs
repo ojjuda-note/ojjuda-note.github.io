@@ -11,7 +11,7 @@ const portal = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<
   const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH, args: ['--no-sandbox'] });
   const errors = [];
   try {
-    async function fixture({ member = null, identityError = false, identity = { age: 19, locked: true } } = {}) {
+    async function fixture({ member = null, identityError = false, identity = { age: 19, adult_eligible: true, locked: true } } = {}) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
       await context.addInitScript(({ member, identityError, identity }) => {
         window.fixtureUser = member;
@@ -174,7 +174,7 @@ const portal = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<
     await anonymous.context.close();
     // The public demo has no age restriction; signed-in full play does.
     for (const age of [14, 18]) {
-      const minor = await fixture({ member: { id: 'minor', user_metadata: { age: 30, adult: true } }, identity: { age, locked: true } });
+      const minor = await fixture({ member: { id: 'minor', user_metadata: { age: 30, adult: true } }, identity: { age, adult_eligible: age >= 19, locked: true } });
       await minor.page.waitForFunction(() => fixtureReads > 0 && !OjjudaMatgoAccess.allowed());
       assert.equal(await minor.page.locator('iframe').count(), 0, 'being signed in alone does not enable full play');
       const reads = await minor.page.evaluate(() => fixtureReads);
@@ -182,7 +182,7 @@ const portal = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<
       assert.equal(await demo.evaluate(() => PUBLIC_DEMO), true, 'underage players may try the same single public round');
       assert.equal(await minor.page.evaluate(() => fixtureReads), reads, 'starting the demo does not check age');
       await minor.page.getByRole('button', { name: '나가기 ✕', exact: true }).click();
-      await minor.page.getByText('본게임은 만 19세 생일부터 이용할 수 있어요.', { exact: true }).waitFor();
+      await minor.page.getByText('한국시간으로 만 19세가 되는 해의 1월 1일부터 이용할 수 있어요.', { exact: true }).waitFor();
       assert.equal(await minor.page.locator('iframe').count(), 0);
       assert.equal(await minor.page.getByRole('link', { name: '로그인하고 계속하기', exact: true }).count(), 0, 'a signed-in minor is not asked to log in again');
       await minor.context.close();
@@ -192,14 +192,14 @@ const portal = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<
     await start(missing.page);
     await missing.page.getByRole('button', { name: '나가기 ✕', exact: true }).click();
     await missing.page.getByRole('link', { name: '생년월일 등록', exact: true }).waitFor();
-    await missing.page.evaluate(() => fixtureIdentity = { age: 19, locked: true });
+    await missing.page.evaluate(() => fixtureIdentity = { age: 19, adult_eligible: true, locked: true });
     await missing.page.getByRole('button', { name: '다시 확인', exact: true }).click();
     await missing.page.locator('iframe[data-demo="0"]').waitFor({ state: 'visible' });
     const birthday = await (await missing.page.locator('iframe').elementHandle()).contentFrame();
     await birthday.locator('details:has(#grid)>summary').click();await birthday.locator('#grid .cell').first().waitFor();
     assert.equal(await birthday.locator('#grid .cell').count(), 40, 'the 19th birthday opens full play');
-    await missing.page.evaluate(() => { fixtureUser = { id: 'younger' }; fixtureIdentity = { age: 18, locked: true }; fixtureAuthChange('SIGNED_IN', fixtureUser); });
-    await missing.page.getByText('본게임은 만 19세 생일부터 이용할 수 있어요.', { exact: true }).waitFor();
+    await missing.page.evaluate(() => { fixtureUser = { id: 'younger' }; fixtureIdentity = { age: 18, adult_eligible: false, locked: true }; fixtureAuthChange('SIGNED_IN', fixtureUser); });
+    await missing.page.getByText('한국시간으로 만 19세가 되는 해의 1월 1일부터 이용할 수 있어요.', { exact: true }).waitFor();
     assert.equal(await missing.page.locator('iframe').count(), 0, 'switching to an underage account closes an active full game');
     await missing.context.close();
     assert.deepEqual(errors, []);

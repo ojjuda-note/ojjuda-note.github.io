@@ -68,6 +68,14 @@ function composer(t, { kind = 'memo', edit = false, guest = false } = {}) {
   };
   window.OJJUDA_CONFIG = { supabaseUrl: 'https://fixture.invalid', supabaseKey: 'fixture' };
   window.supabase = { createClient: () => client };
+  window.OjjudaLocation = {
+    async authorizePosition(db, accountId, options) {
+      assert.equal(db, client);
+      assert.equal(accountId, USER);
+      assert.equal(options.park, true);
+      assert.equal(guest, false, 'guest writes have no location');
+    }
+  };
   window.console.warn = () => {};
   run(preview.slice(0, bootAt));
   window.__readFeed = value => {
@@ -111,11 +119,29 @@ function composer(t, { kind = 'memo', edit = false, guest = false } = {}) {
     message: () => document.getElementById('compose-message').textContent };
 }
 
+test('guest reply and tag searches go to login, protected hashtags preserve the draft', async t => {
+  const f = composer(t,{guest:true});
+  f.run("openParkLogin = id => window.lastLogin = noteLoginHref(id);");
+  await f.run("openComposer('reply',null,'"+PARENT+"')");
+  assert.equal(f.window.lastLogin,'/?auth=login&next=note&card='+PARENT);
+  f.run("searchTagFn('산책')");
+  assert.equal(f.window.lastLogin,'/?auth=login&next=note');
+  f.run("loginForComposer = () => window.loginDraft = text.value;");
+  for (const label of ['#성인','#19금','＃ＮＳＦＷ','#성인전용']) {
+    const body = '공원 글 '+label;
+    f.document.getElementById('compose-text').value=body;
+    f.run('updateComposer()'); await f.send();
+    assert.equal(f.window.loginDraft,body);
+  }
+  assert.equal(f.writes.length,0);
+  assert.equal(f.run("hasParkMemberHashtag('성인병 예방 #성인병')"),false);
+});
+
 for (const options of [
   { kind: 'memo' }, { kind: 'memo', edit: true },
   { kind: 'comment' }, { kind: 'comment', edit: true },
   { kind: 'event' }, { kind: 'event', edit: true },
-  { kind: 'memo', guest: true }, { kind: 'comment', guest: true }
+  { kind: 'memo', guest: true }
 ]) {
   test(`Park ${options.guest ? 'guest' : 'member'} ${options.kind} ${options.edit ? 'edit' : 'create'} preserves network failures and accepts server-masked content`, async t => {
     const f = composer(t, options), text = f.document.getElementById('compose-text');
@@ -135,7 +161,14 @@ for (const options of [
     await f.send();
     assert.equal(f.writes.length, 2);
     assert.equal(f.writes.at(-1).args.p_body ?? f.writes.at(-1).args.body, ORIGINAL);
-    if (!options.guest) assert.deepEqual(f.writes.at(-1).args.p_tags ?? f.writes.at(-1).args.tags, ['검사태그']);
+    if (!options.guest) {
+      const submitted = f.writes.at(-1).args.p_tags ?? f.writes.at(-1).args.tags;
+      assert.equal(submitted[0], '검사태그', 'explicit tags must come before suggestions');
+      assert.ok(submitted.length <= 5, 'automatic tags cannot exceed the card tag limit');
+      assert.ok(submitted.slice(1).every(tag => ORIGINAL.includes(tag)),
+        'automatic tags must be actual words from the source text');
+      if (options.edit || options.kind === 'event') assert.deepEqual(submitted, ['검사태그']);
+    }
     assert.equal(text.value, '');
     assert.equal(f.document.getElementById('composer-backdrop').hidden, true);
     assert.ok(f.effects.length > 0, 'only a confirmed save leaves the editor and refreshes content');
@@ -144,6 +177,15 @@ for (const options of [
     if (!options.guest && !options.edit && options.kind !== 'event') assert.equal(f.drafts.cleared, 1);
   });
 }
+
+test('Park can publish manual and explicit tags when both suggestion sources are unavailable', async t => {
+  const f = composer(t);
+  f.run("wordTagger = () => { throw Error('analyzer unavailable'); };");
+  f.document.getElementById('compose-text').value = '산책하며 읽은 책 #독서 #19금 #독서';
+  await f.send();
+  assert.equal(f.writes.length, 1);
+  assert.deepEqual(f.writes[0].args.p_tags, ['검사태그', '19금', '독서']);
+});
 
 test('actual constraint and rate failures retain their normal explanation and draft', async t => {
   const f = composer(t, { guest: true });
@@ -168,8 +210,8 @@ function support(t, view) {
       assert.equal(name, 'submit_inquiry');
       writes.push({ name, args: plain(args) });
       if (error) return { error };
-      stored = [{ id: CARD, body: serverText(args.p_body), status: 'open', created_at: '2026-11-19T00:00:00Z' }];
-      return { data: { ok: true } };
+      stored = [{ id: CARD, app:args.p_app, body: serverText(args.p_body), status: 'open', created_at: '2026-11-19T00:00:00Z' }];
+      return { data: CARD };
     } }; },
     from(table) { assert.equal(table, 'feedback'); return { async insert(args) {
       writes.push({ name: table, args: plain(args) });
@@ -177,7 +219,7 @@ function support(t, view) {
     } }; }
   };
   run(read('note/support.js'));
-  window.OjjudaNoteSupport.install({ client, getUserId: () => USER, source: 'note' });
+  window.OjjudaNoteSupport.install({ app:'park', client, getUserId: () => USER, source: 'note' });
   if (view === 'feedback') window.OjjudaNoteSupport.openFeedback();
   else window.OjjudaNoteSupport.open();
   return { ...f, writes, setError: value => { error = value; },

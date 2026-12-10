@@ -43,7 +43,7 @@
           copy.append(section);
           continue;
         }
-      } else if (line.startsWith('맞고 타짜')) label = '✨ 기존 게임 개선';
+      } else if (/^(?:맞고|막고) 타짜/.test(line)) label = '✨ 기존 게임 개선';
       else if (line.startsWith('일상에는')) {
         label = '🌷 일상 소식';
         detail = line.slice('일상에는'.length).trim();
@@ -55,13 +55,18 @@
     return copy;
   }
   let instance;
+  const validApp=app=>['agit','park','pajang'].includes(app);
+  const scopeError=error=>error?.message==='notification_app_mismatch'||/notification_app_required|invalid_notification_app/.test(error?.message||'');
+  const scopeMessage='알림 연결을 확인하지 못했어요. 새로고침한 뒤 다시 시도해 주세요.';
 
-  function install({ client, getUserId = () => null, refreshClosedBadge = true, onOpenCard, onOpenInquiry, onKeepCard, onOpenWorld, onGiftClaimed, onOpenGroup = id => location.assign('/groups/#room=' + encodeURIComponent(id)) } = {}) {
-    if (instance || !client?.schema || !client?.auth) return instance;
+  function install({ app, client, getUserId = () => null, refreshClosedBadge = true, onOpenCard, onOpenInquiry, onKeepCard, onOpenWorld, canOpenWorldTarget = () => true, allowInviteNavigation = true, onGiftClaimed, onOpenGroup = id => location.assign('/groups/#room=' + encodeURIComponent(id)) } = {}) {
+    if (!validApp(app)) return;
+    if (instance) return instance.app===app?instance:undefined;
+    if (!client?.schema || !client?.auth) return;
     let identity = getUserId() || null, identityRun = 0, viewRun = 0, listRun = 0, countRun = 0;
     let items = [], retentionItems = [], cursor = null, snapshotAt = null, hasMore = false;
     let notificationUnread = 0, retentionUnread = 0, unread = 0, loading = false, saving = false, loadError = '';
-    let browsingHistory = false;
+    let browsingHistory = false, couponOnly = false, hasCoupons = false;
     let readRefreshPending = false, readRefreshQueued = false;
     let countRequest = null, lastRefresh = 0, priorFocus = null, priorOverflow = '', inertState = [];
     const trigger = button('알림', () => open(), 'btn nn-trigger'); trigger.id = 'note-notifications';
@@ -74,14 +79,30 @@
     const toolbar = el('div', undefined, 'nn-toolbar'), summary = el('p', '', 'nn-summary');
     const readAll = button('모두 읽음', () => void markRead(null)); readAll.id = 'note-notifications-read-all';
     const reload = button('새로고침', () => void loadPage()); const toolbarActions=el('div',undefined,'nn-toolbar-actions'); toolbarActions.append(reload,readAll); toolbar.append(summary,toolbarActions);
+    const walletLink = el('a', '상품권 보관함 열기', 'button');
+    walletLink.href = window.OjjudaPlayScope?.urlFor('/gift.html') || '/gift.html';
+    const couponFilter = button('상품권만 보기', () => {
+      if (loading || saving || (!hasCoupons && !couponOnly)) return;
+      couponOnly = !couponOnly;
+      items = []; cursor = snapshotAt = null; hasMore = browsingHistory = false;
+      rows.replaceChildren(); footer.replaceChildren(); body.scrollTop = 0;
+      void loadPage();
+    });
     const body = el('div', undefined, 'nn-body'), rows = el('ul', undefined, 'nn-list'); rows.id = 'note-notification-list'; rows.setAttribute('aria-label', '내 알림');
     const footer = el('div', undefined, 'nn-pagination'); footer.tabIndex = -1;
     const status = el('p', '', 'nn-status'); status.id = 'note-notification-status'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); status.setAttribute('aria-atomic', 'true');
     body.append(rows, footer); panel.append(heading, toolbar, body, status); layer.append(panel); document.body.append(layer);
     attach();
 
-    const appRpcs={list_notifications:'list_app_notifications',notification_unread_count:'app_notification_unread_count',notification_summary:'app_notification_summary',mark_notifications_read:'mark_app_notifications_read'};
-    async function rpc(name, args = {}) { const { data, error } = await (appRpcs[name] ? client.rpc(appRpcs[name],args) : client.schema('ojjuda_note').rpc(name,args)); if (error) throw error; return data; }
+    const appRpcs={list_notifications:'list_app_notifications',notification_unread_count:'app_notification_unread_count',notification_summary:'app_notification_summary',mark_notifications_read:'mark_app_notifications_read_state'};
+    async function rpc(name, args = {}) {
+      const { data, error } = await (appRpcs[name] ? client.rpc(appRpcs[name],{...args,p_app:app}) : client.schema('ojjuda_note').rpc(name,args));
+      if (error) throw error;
+      if (['list_notifications','notification_summary','mark_notifications_read'].includes(name)&&data?.app!==app) throw Error('notification_app_mismatch');
+      if (name==='list_notifications'&&Array.isArray(data.items)&&data.items.some(item=>!item||![app,'common'].includes(item.origin_app))) throw Error('notification_app_mismatch');
+      if (name==='mark_notifications_read'&&(!validCount(data.changed)||typeof data.shared!=='boolean')) throw Error('invalid_read_receipt');
+      return data;
+    }
     const validCount=value=>Number.isSafeInteger(value)&&value>=0;
     const missingSummary=error=>['PGRST202','42883'].includes(error?.code)
       && /\b(?:public\.)?app_notification_summary\b/.test(String(error.message||''));
@@ -91,7 +112,10 @@
     function syncBadges() {
       for (const item of document.querySelectorAll('[data-notification-dot]')) item.hidden = unread === 0;
       for(const item of document.querySelectorAll('[data-notification-badge]')) { item.hidden=!unread;item.textContent=unread>99?'99+':String(unread); }
-      for(const item of document.querySelectorAll('[data-note-my]')) item.setAttribute('aria-label',unread?`메뉴, 읽지 않은 알림 ${unread}개`:'메뉴');
+      for (const item of document.querySelectorAll('[data-note-my]')) {
+        const label = item.dataset.settingsLabel || '메뉴';
+        item.setAttribute('aria-label', unread ? `${label}, 읽지 않은 알림 ${unread}개` : label);
+      }
       for(const item of document.querySelectorAll('[data-notifications-open]')) item.setAttribute('aria-label',unread?`알림, 읽지 않은 알림 ${unread}개`:'알림');
     }
     function attach() {
@@ -121,19 +145,20 @@
       lastRefresh = 0;
       scheduleReadRefresh();
     }
-    function announceRead(run,user) {
+    function announceRead(run,user,shared=false) {
       if (!current(run,user)) return;
       invalidateRead();
-      channel?.postMessage({type:'read',user});
+      channel?.postMessage({type:'read',user,app,shared:shared===true});
     }
     if (channel) channel.onmessage = event => {
-      if (event.data?.type === 'read' && event.data.user === userNow()) invalidateRead();
+      if (event.data?.type === 'read' && event.data.user === userNow() &&
+          validApp(event.data.app) && (event.data.app === app || event.data.shared === true)) invalidateRead();
     };
     document.addEventListener('click',event=>{if(event.target.closest('[data-notifications-open]')){event.preventDefault();open();}});
     const userNow = () => getUserId() || null;
     const current = (run, user) => run === identityRun && user === identity && user === userNow();
     const currentView = (run, user, view) => current(run, user) && view === viewRun && !layer.hidden;
-    const focusables = () => [...panel.querySelectorAll('button:not(:disabled),a[href],[tabindex="0"]')].filter(item => !item.hidden && item.getClientRects().length);
+    const focusables = () => [...panel.querySelectorAll('button:not(:disabled),input:not(:disabled),a[href],[tabindex="0"]')].filter(item => !item.hidden && item.getClientRects().length);
     function keepFocus() {
       if (layer.hidden) return;
       const active = document.activeElement;
@@ -150,6 +175,20 @@
       updateControls();
     }
     function updateControls() {
+      couponFilter.disabled = loading || saving;
+      couponFilter.textContent = couponOnly ? '전체 알림 보기' : '상품권만 보기';
+      if (app === 'agit' && identity && (hasCoupons || couponOnly)) {
+        if (!couponFilter.isConnected) toolbarActions.prepend(couponFilter);
+      } else couponFilter.remove();
+      title.textContent = couponOnly ? '받은 상품권 알림' : '알림';
+      if (couponOnly) {
+        readAll.remove();
+        if (!walletLink.isConnected) toolbarActions.append(walletLink);
+      } else {
+        walletLink.remove();
+        if (!readAll.isConnected) toolbarActions.append(readAll);
+      }
+      summary.hidden = !identity || loading || Boolean(loadError);
       reload.disabled=!identity||loading||saving;
       readAll.disabled = !identity || !unread || loading || saving || (!snapshotAt && !retentionItems.some(item => !item.read_at));
       for (const control of rows.querySelectorAll('button')) control.disabled = loading || saving;
@@ -158,6 +197,7 @@
       if (!loading && !saving) scheduleReadRefresh();
     }
     function clearView() {
+      couponOnly = hasCoupons = false;
       viewRun++; listRun++; loading = false; saving = false; items = []; retentionItems = [];
       cursor = null; snapshotAt = null; hasMore = false; browsingHistory = false; loadError = '';
       rows.replaceChildren(); footer.replaceChildren(); status.textContent = ''; updateControls();
@@ -171,44 +211,84 @@
       const focus = priorFocus; priorFocus = null;
       if (focus?.isConnected && !focus.closest('[inert]') && focus.getClientRects().length) focus.focus({ preventScroll: true });
     }
+    let pollTimer=null, pageAway=false;
+    function syncPolling(){
+      const visible=identity&&!pageAway&&document.visibilityState==='visible';
+      if(!visible){clearInterval(pollTimer);pollTimer=null;}
+      else if(pollTimer===null)pollTimer=setInterval(()=>{
+        if(!pageAway&&document.visibilityState==='visible'&&!loading&&!saving)void refresh({force:false});
+      },15000);
+    }
     function changeIdentity(next) {
       if (next === identity) return false;
-      identityRun++; countRun++; readRefreshPending = false; countRequest = null; lastRefresh = 0; close(); identity = next; setUnread(0, 0);
+      identityRun++; countRun++; readRefreshPending = false; countRequest = null; lastRefresh = 0; close(); identity = next; setUnread(0, 0); syncPolling();
       return true;
     }
     function showEmpty(text) { const row = el('li', text, 'nn-empty'); rows.replaceChildren(row); }
+    function showLogin() {
+      showEmpty('로그인하면 내 알림을 확인할 수 있어요.');
+      const login = el('a', '로그인', 'button');
+      const params = new URLSearchParams({auth:'login', next:app === 'park' ? 'note' : app === 'pajang' ? 'pajang' : 'world'});
+      const currentUrl = new URL(location.href);
+      if (app === 'agit') {
+        const tab = currentUrl.searchParams.get('tab');
+        params.set('tab', ['hub','group','arcade','my'].includes(tab) ? tab : 'hub');
+      } else if (app === 'park' && UUID.test(currentUrl.searchParams.get('card') || '')) {
+        params.set('card', currentUrl.searchParams.get('card'));
+      }
+      const path = '/?' + params;
+      login.href = window.OjjudaInvite?.withReferral(path) || path;
+      footer.replaceChildren(login);
+    }
     const retentionCount = values => values.filter(item => !item.read_at).length;
     const validRetention = item => item && UUID.test(item.id || '') && UUID.test(item.card_id || '')
       && Number.isFinite(Date.parse(item.created_at)) && Number.isFinite(Date.parse(item.archive_due_at));
     const noticeItems = () => [...items, ...retentionItems].sort((a, b) =>
       Date.parse(b.created_at) - Date.parse(a.created_at) || String(b.id).localeCompare(String(a.id)));
+    function receivedCoupon(item) {
+      if (app !== 'agit' || item.origin_app !== 'agit' || item.source !== 'world' ||
+          item.kind !== 'world_message' || item.target_type !== 'message' || !canOpenWorldTarget('message')) return null;
+      const coupon = item.coupon;
+      return coupon && UUID.test(coupon.id) && typeof coupon.title === 'string' && coupon.title.trim() &&
+        /^\d{4}-\d{2}-\d{2}$/.test(coupon.expires_on) ? coupon : null;
+    }
     function rowFor(item) {
-      const row = el('li', undefined, `nn-item${item.read_at ? '' : ' nn-unread'}`); row.dataset.notificationId = item.id; row.tabIndex = -1;
+      const historical = item.coupon_history === true && !!receivedCoupon(item);
+      const row = el('li', undefined, `nn-item${item.read_at || historical ? '' : ' nn-unread'}`); row.dataset.notificationId = item.id; row.tabIndex = -1;
       const retention = item.kind === 'retention';
       const gift = item.kind === 'visit_gift';
+      const coupon = receivedCoupon(item);
       const update = ['daily_update','broadcast_update'].includes(item.kind)
         && typeof item.summary === 'string' && item.summary.length <= 200;
-      const text = update ? updateCopy(item.kind, item.summary) : el('p', retention
+      const cardAction = app === 'park' && (retention || ['reply','like'].includes(item.kind))
+        && UUID.test(item.card_id || '') && typeof onOpenCard === 'function';
+      const message = retention
         ? item.reason === 'parent_due' ? '상위 카드와 함께 공개 종료 예정이에요.' : '내 카드가 곧 공개 종료돼요.'
         : item.kind === 'drinking_invite' ? `${item.sender_name || '친구'}님이 ‘${item.room_title || '술게임방'}’에 초대했어요.`
-        : item.kind === 'group_invite' && item.group_name ? `${item.sender_name || '방장'}님이 ‘${item.group_name}’ 그룹에 초대했어요.` : COPY[item.kind], 'nn-copy');
+        : item.kind === 'group_invite' && item.group_name ? `${item.sender_name || '방장'}님이 ‘${item.group_name}’ 그룹에 초대했어요.` : COPY[item.kind];
+      const text = update ? updateCopy(item.kind, item.summary) : cardAction
+        ? button(message, () => void openItem(item), 'nn-copy nn-card-link') : el('p', coupon ? coupon.title : message, 'nn-copy');
       const meta = el('div', undefined, 'nn-meta'), source = el('span',item.source==='updates'?'오쭈다':item.kind==='drinking_invite'?'술게임':item.kind==='group_invite'?'그룹':item.kind==='inquiry_reply'?'문의':item.source==='world'?(item.kind==='world_message'?'쪽지':'친구'):'익명카드','nn-source'), state = el('span', item.read_at ? '읽음' : '안 읽음');
       const time = el('time'); const created = new Date(item.created_at);
       if (Number.isFinite(created.getTime())) { time.dateTime = created.toISOString(); time.textContent = created.toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
       if (gift) {
         source.textContent = '오쭈다 선물';
         const parts = [];
-        if (item.first_visit_ju) parts.push('첫 방문 선물 ' + item.first_visit_ju.toLocaleString('ko-KR') + '쭈');
-        if (item.launch_ju) parts.push('타로카드·사주·바이오리듬 오픈 기념 ' + item.launch_ju.toLocaleString('ko-KR') + '쭈');
+        if (item.first_visit_ju) parts.push('첫 방문 선물 ' + item.first_visit_ju.toLocaleString('ko-KR') + ' ZU');
+        if (item.launch_ju) parts.push('타로카드·사주·바이오리듬 오픈 기념 ' + item.launch_ju.toLocaleString('ko-KR') + ' ZU');
         const amount = (item.first_visit_ju + item.launch_ju).toLocaleString('ko-KR');
-        text.textContent = parts.join(' + ') + (item.claimed ? '. 총 ' + amount + '쭈를 받았어요.' : '. 확인을 누르면 총 ' + amount + '쭈를 받아요.');
+        text.textContent = parts.join(' + ') + (item.claimed ? '. 총 ' + amount + ' ZU를 받았어요.' : '. 확인을 누르면 총 ' + amount + ' ZU를 받아요.');
         state.textContent = item.claimed ? '지급 완료' : '받기 전';
       }
+      if (coupon) source.textContent = '받은 상품권';
+      if (historical) state.textContent = '이전 지급';
       meta.append(source, state, time);
       if (retention) {
         const due = new Date(item.archive_due_at);
         meta.append(el('span', `공개 종료 ${due.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })}`));
         row.append(text, el('p', (item.body || '내용 없는 카드').slice(0, 100), 'nn-retention-preview'));
+      } else if (coupon) {
+        row.append(text, el('p', '사용기한 ' + coupon.expires_on, 'nn-summary'));
       } else row.append(text);
       const actions = el('div', undefined, 'nn-actions');
       if (gift && !item.claimed) actions.append(button('확인', () => void claimGift(item)));
@@ -222,11 +302,11 @@
       const world=item.source==='world';
       const target = world ? item.target_id : item.kind === 'inquiry_reply' ? item.inquiry_id : item.card_id;
       const action = world ? onOpenWorld : item.kind === 'inquiry_reply' ? onOpenInquiry : onOpenCard;
-      if ((world ? validNoticeId(target)&&['guestbook','friends','media','message'].includes(item.target_type) : UUID.test(target || '')) && typeof action === 'function') {
-        const openButton = button(world ? ({guestbook:'방명록 보기',friends:'친구 보기',media:'사진·댓글 보기',message:'쪽지 읽기'}[item.target_type]||'보기') : item.kind === 'inquiry_reply' ? '답변 보기' : '카드 보기', () => void openItem(item)); openButton.dataset.notificationOpen = item.id; actions.append(openButton);
+      if ((world ? validNoticeId(target)&&['guestbook','friends','media','message'].includes(item.target_type)&&canOpenWorldTarget(item.target_type) : UUID.test(target || '')) && typeof action === 'function') {
+        const openButton = button(coupon ? '상품권 보기' : world ? ({guestbook:'방명록 보기',friends:'친구 보기',media:'사진·댓글 보기',message:'쪽지 읽기'}[item.target_type]||'보기') : item.kind === 'inquiry_reply' ? '답변 보기' : '카드 보기', () => void openItem(item)); openButton.dataset.notificationOpen = item.id; actions.append(openButton);
       }
       if (retention && typeof onKeepCard === 'function') actions.append(button('10 ZU로 영구보관', () => void keepCard(item)));
-      if (!gift && !item.read_at) { const readButton = button('읽음 표시', () => void (retention ? markRetentionRead(item) : markRead([item.id]))); readButton.dataset.notificationRead = item.id; actions.append(readButton); }
+      if (!gift && !historical && !item.read_at) { const readButton = button('읽음 표시', () => void (retention ? markRetentionRead(item) : markRead([item.id]))); readButton.dataset.notificationRead = item.id; actions.append(readButton); }
       row.append(meta, actions); return row;
     }
     function render(retryMore = false, firstNewId = null) {
@@ -236,7 +316,7 @@
       if (!retryMore) {
         const visible = noticeItems();
         rows.replaceChildren(...visible.map(rowFor));
-        if (!visible.length) showEmpty(loadError?'알림을 불러오지 못했어요.':'아직 받은 알림이 없어요.');
+        if (!visible.length) showEmpty(loadError?'알림을 불러오지 못했어요.':couponOnly?'받은 상품권 알림이 없어요.':'아직 받은 알림이 없어요.');
       }
       footer.replaceChildren();
       if (!retryMore && hasMore && cursor) { const more = button('알림 더 보기', () => void loadPage(true)); more.id = 'note-notifications-more'; footer.append(more); }
@@ -263,9 +343,9 @@
       } else readRefreshPending = false;
       loading = true; countRun++; status.textContent = '알림을 불러오는 중이에요.';
       updateControls(); keepFocus();
-      const requests = [rpc('list_notifications', { p_limit: 30,
+      const requests = [rpc('list_notifications', { p_limit: 30, ...(couponOnly ? {p_coupon_only:true} : {}),
         p_before_created_at: after?.created_at || null, p_before_id: after?.id || null })];
-      if (!more) requests.push(rpc('list_retention_alerts'));
+      if (!more && app === 'park') requests.push(rpc('list_retention_alerts'));
       const results = await Promise.allSettled(requests);
       if (!currentView(run, user, view) || request !== listRun) return;
       if (readRefreshPending && document.visibilityState === 'visible') {
@@ -273,10 +353,13 @@
         return loadPage();
       }
       const normal = results[0], retention = results[1];
-      let generalOk = false, retentionOk = more, firstNewId;
+      const wrongApp=normal.status==='rejected'&&scopeError(normal.reason);
+      let generalOk = false, retentionOk = more || app !== 'park', firstNewId;
+      if(wrongApp){hasCoupons=false;items=[];cursor=null;snapshotAt=null;hasMore=false;browsingHistory=false;setUnread(0,retentionUnread);}
       if (normal.status === 'fulfilled' && normal.value && Array.isArray(normal.value.items)) {
         const data = normal.value;
-        const incoming = data.items.filter(item => item && validNoticeId(item.id) && Object.hasOwn(COPY, item.kind) && Number.isFinite(Date.parse(item.created_at)));
+        hasCoupons = app === 'agit' && data.has_coupon_notifications === true;
+        const incoming = data.items.filter(item => item && (!couponOnly || receivedCoupon(item)) && validNoticeId(item.id) && Object.hasOwn(COPY, item.kind) && Number.isFinite(Date.parse(item.created_at)));
         const merged = new Map((more ? items : []).map(item => [item.id, item]));
         if (more) firstNewId = incoming.find(item => !merged.has(item.id))?.id;
         for (const item of incoming) merged.set(item.id, item);
@@ -289,7 +372,7 @@
         hasMore = Boolean(data.has_more && cursor);
         setUnread(data.unread_count); generalOk = true;
       }
-      if (!more && retention.status === 'fulfilled' && Array.isArray(retention.value)) {
+      if (!more && retention?.status === 'fulfilled' && Array.isArray(retention.value)) {
         retentionItems = retention.value.filter(validRetention).map(item => ({ ...item, originalKind: item.kind, kind: 'retention' }));
         setUnread(notificationUnread, retentionCount(retentionItems)); retentionOk = true;
       }
@@ -297,7 +380,7 @@
       loadError = !generalOk && !retentionOk ? '알림을 불러오지 못했어요.'
         : !generalOk ? '일반 알림을 불러오지 못했어요.'
           : !retentionOk ? '삭제 예정 카드 목록을 불러오지 못했어요.' : '';
-      status.textContent = loadError ? `${loadError} 다시 시도해 주세요.` : '';
+      status.textContent = wrongApp ? scopeMessage : loadError ? `${loadError} 다시 시도해 주세요.` : '';
       if (generalOk || (!more && retentionOk)) lastRefresh = Date.now();
       render(more && !generalOk, firstNewId);
       return !loadError;
@@ -317,17 +400,21 @@
             const counts = await rpc('notification_summary');
             if (current(run, user) && request === countRun && counts
               && validCount(counts.notifications) && validCount(counts.retention)) {
-              setUnread(counts.notifications, counts.retention); lastRefresh = Date.now();
+              setUnread(counts.notifications, app === 'park' ? counts.retention : 0);
             }
             return;
           } catch (error) {
+            if(scopeError(error)){
+              if(current(run,user)&&request===countRun){clearView();setUnread(0,0);status.textContent=scopeMessage;}
+              return;
+            }
             // Older deployments may not have the summary RPC yet. Other errors
             // retain the last good counts and must not multiply failed requests.
             if (!missingSummary(error)) return;
           }
           if (!current(run, user) || request !== countRun) return;
           const [normal, retention] = await Promise.allSettled([
-            rpc('notification_unread_count'), rpc('list_retention_alerts')
+            rpc('notification_unread_count'), app === 'park' ? rpc('list_retention_alerts') : []
           ]);
           if (current(run, user) && request === countRun) {
             const normalOk = normal.status === 'fulfilled' && validCount(normal.value);
@@ -336,11 +423,12 @@
             if (retentionOk) {
               setUnread(notificationUnread, retentionCount(retention.value.filter(validRetention)));
             }
-            if (normalOk || retentionOk) lastRefresh = Date.now();
           }
         }
         finally {
           if (countRequest === holder) {
+            // Throttle passive refreshes after a timeout as well as after a successful read.
+            if (current(run, user) && request === countRun) lastRefresh = Date.now();
             countRequest = null;
             scheduleReadRefresh();
           }
@@ -360,7 +448,8 @@
         p_ids: ids, p_expected_created_at: expected, p_before: ids ? null : snapshotAt }));
       for (const item of pendingRetention) requests.push(rpc('mark_retention_alert_read', { p_id: item.id }));
       const results = await Promise.allSettled(requests);
-      if(results.some(result=>result.status==='fulfilled'))announceRead(run,user);
+      const changed=results.filter(result=>result.status==='fulfilled'&&(!result.value?.app||result.value.changed>0));
+      if(changed.length)announceRead(run,user,changed.some(result=>result.value?.shared===true));
       if (!currentView(run, user, view)) return;
       saving = false; updateControls();
       const failed = results.some(result => result.status === 'rejected');
@@ -379,11 +468,11 @@
         const {data,error} = await client.rpc('claim_visit_gift', {p_member:user});
         if (error || !Number.isSafeInteger(data?.amount) || data.amount <= 0) throw error || Error('invalid_receipt');
         if (!current(run,user)) return;
-        announceRead(run,user); onGiftClaimed?.(user);
+        announceRead(run,user,data.replayed!==true); onGiftClaimed?.(user);
         if (!currentView(run,user,view)) return;
         item.claimed = true; item.read_at ||= new Date().toISOString();
         saving = false; render(); await loadPage();
-        if (currentView(run,user,view)) status.textContent = data.replayed ? '이미 받은 선물이에요.' : data.amount.toLocaleString('ko-KR') + '쭈를 받았어요.';
+        if (currentView(run,user,view)) status.textContent = data.replayed ? '이미 받은 선물이에요.' : data.amount.toLocaleString('ko-KR') + ' ZU를 받았어요.';
       } catch {
         if (currentView(run,user,view)) status.textContent = '지급을 확인하지 못했어요. 다시 눌러 주세요.';
       } finally {
@@ -405,12 +494,15 @@
       if (currentView(run, user, view)) status.textContent = refreshed ? '읽음으로 표시했어요.' : '목록을 다시 불러오지 못했어요.';
     }
     async function markSeenOnNavigate(item) {
-      if (item.read_at) return;
+      if (item.read_at || (item.coupon_history === true && receivedCoupon(item))) return;
       const run = identityRun, user = identity;
       try {
-        if(item.kind==='retention') await rpc('mark_retention_alert_read',{p_id:item.id});
-        else await rpc('mark_notifications_read',{p_ids:[item.id],p_expected_created_at:item.created_at,p_before:null});
-        announceRead(run,user);
+        if(item.kind==='retention'){
+          await rpc('mark_retention_alert_read',{p_id:item.id});announceRead(run,user);
+        }else{
+          const result=await rpc('mark_notifications_read',{p_ids:[item.id],p_expected_created_at:item.created_at,p_before:null});
+          if(result.changed>0)announceRead(run,user,result.shared===true);
+        }
       } catch { /* The destination still checks access; an unsuccessful read stays unread. */ }
     }
     async function openItem(item) {
@@ -418,38 +510,66 @@
       const run=identityRun,user=identity,view=viewRun,world=item.source==='world';
       const target=world?item.target_id:item.kind==='inquiry_reply'?item.inquiry_id:item.card_id;
       const action=world?onOpenWorld:item.kind==='inquiry_reply'?onOpenInquiry:onOpenCard;
-      if(typeof action!=='function'||!(world?validNoticeId(target)&&['guestbook','friends','media','message'].includes(item.target_type):UUID.test(target||'')))return;
+      if(typeof action!=='function'||!(world?validNoticeId(target)&&['guestbook','friends','media','message'].includes(item.target_type)&&canOpenWorldTarget(item.target_type):UUID.test(target||'')))return;
+      if (!currentView(run,user,view)) return;
+      if (app === 'park' && ['reply','like','retention'].includes(item.kind)) {
+        void markSeenOnNavigate(item);
+        close(); action(target); return;
+      }
       saving=true;updateControls();keepFocus();await markSeenOnNavigate(item);
       if(!currentView(run,user,view))return;
-      saving=false;close();
-      if(world)action(item.target_type,target);else action(target);
+      saving=false;
+      const coupon = receivedCoupon(item);
+      if (coupon) {
+        updateControls();
+        const path = '/gift.html?id=' + coupon.id;
+        location.assign(window.OjjudaPlayScope?.urlFor(path) || path);
+      } else {
+        close();
+        if(world)action(item.target_type,target);else action(target);
+      }
     }
     async function respondInvite(item, action) {
       if (saving || loading || !identity || identity !== userNow() || !items.some(value => value.id === item.id && ['group_invite','drinking_invite'].includes(value.kind))) return;
       const run=identityRun,user=identity,view=viewRun;
+      const row=[...rows.children].find(node=>node.dataset.notificationId===item.id);
+      const field=action==='accept'&&item.kind==='group_invite'?row?.querySelector('input[type=password]'):null;
+      if(field&&!field.reportValidity())return;
       saving=true;status.textContent='초대를 처리하고 있어요.';updateControls();keepFocus();
       try {
         const drinking=item.kind==='drinking_invite';
         const {data,error}=drinking
           ? await client.rpc('arcade_friend_invite',{p_action:action,p_id:item.target_id})
-          : await client.rpc('group_invitation',{p_action:action,p_payload:{id:item.target_id}});
+          : await client.rpc('group_invitation',{p_action:action,p_payload:{id:item.target_id,...(field?{password:field.value}:{})}});
         if(error)throw error;
         if(!current(run,user))return;
+        if(!drinking&&action==='accept'&&data?.ok===false&&data.reason?.startsWith('password_')){
+          if(!currentView(run,user,view)||!row?.isConnected)return;
+          let input=field;
+          if(!input){
+            const label=el('label','그룹 비밀번호 ','nn-group-password');
+            input=el('input');input.type='password';input.required=true;input.autocomplete='current-password';
+            input.maxLength=72;input.setAttribute('autocapitalize','none');input.spellcheck=false;
+            label.append(input);row.querySelector('.nn-actions').before(label);
+            input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();void respondInvite(item,'accept');}});
+          }
+          status.textContent=data.message||'그룹 비밀번호를 입력해 주세요.';input.focus();input.select();return;
+        }
         announceRead(run,user);
         if(!currentView(run,user,view))return;
         saving=false;
-        if(drinking && action==='accept'){
+        if(allowInviteNavigation && drinking && action==='accept'){
           if(data?.kind!=='drinking' || !/^[A-Z0-9]{6}$/.test(data.code)) throw Error('room_unavailable');
           close();location.assign('/games/drinking/?room='+data.code);return;
         }
-        if(action==='accept' && UUID.test(data?.room_id||'')) {close();onOpenGroup(data.room_id);return;}
+        if(allowInviteNavigation && action==='accept' && UUID.test(data?.room_id||'')) {close();onOpenGroup(data.room_id);return;}
         await loadPage();
-        if(currentView(run,user,view))status.textContent=action==='decline'?'초대를 거절했어요.':'가입했어요.';
+        if(currentView(run,user,view))status.textContent=action==='decline'?'초대를 거절했어요.':'초대를 수락했어요.';
       } catch(error) {
         if(!currentView(run,user,view))return;
         saving=false;await loadPage();
         if(currentView(run,user,view))status.textContent=item.kind==='drinking_invite'
-          ? (/room_in_progress/.test(error?.message)?'참여 중인 방을 먼저 나가 주세요.':'입장할 수 없는 초대예요. 친구에게 다시 초대해 달라고 해주세요.')
+          ? (/room_in_progress/.test(error?.message)?'참여 중인 방을 먼저 나가 주세요.':'입장할 수 없는 초대예요. 친구에게 다시 초대해 달라고 해 주세요.')
           : error?.message||'초대를 처리하지 못했어요. 다시 시도해 주세요.';
       } finally {if(currentView(run,user,view)){saving=false;updateControls();}}
     }
@@ -457,6 +577,11 @@
       if (saving || loading || item.kind !== 'retention' || !retentionItems.some(value => value.id === item.id)
         || typeof onKeepCard !== 'function') return;
       const run=identityRun,user=identity,view=viewRun;
+      if (!currentView(run,user,view)) return;
+      if (app === 'park' && ['reply','like','retention'].includes(item.kind)) {
+        void markSeenOnNavigate(item);
+        close(); onKeepCard(item.card_id,item.originalKind); return;
+      }
       saving=true;updateControls();keepFocus();await markSeenOnNavigate(item);
       if(!currentView(run,user,view))return;
       saving=false;close();onKeepCard(item.card_id,item.originalKind);
@@ -468,7 +593,7 @@
       inertState = [...document.body.children].filter(item => item !== layer && item instanceof HTMLElement).map(item => [item, item.inert]);
       for (const [item] of inertState) item.inert = true;
       layer.hidden = false; trigger.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; closeButton.focus({ preventScroll: true });
-      if (!identity) { showEmpty('대문에서 로그인하면 내 알림을 확인할 수 있어요.'); updateControls(); return; }
+      if (!identity) { showLogin(); updateControls(); return; }
       void loadPage();
     }
     async function refresh(options = {}) {
@@ -494,22 +619,29 @@
       if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
     });
-    window.addEventListener('ojjuda:messages-read', () => announceRead(identityRun, userNow()));
-    window.addEventListener('focus', () => void refresh({ force: false }));
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void refresh({ force: false }); });
+    window.addEventListener('ojjuda:messages-read', event => {
+      const messageApp=event.detail?.app;
+      if(messageApp!==app)return;
+      announceRead(identityRun,userNow());
+    });
+    const resume=()=>{if(!pageAway&&document.visibilityState==='visible')void refresh({force:false});};
+    window.addEventListener('focus',resume);
+    document.addEventListener('visibilitychange',()=>{syncPolling();resume();});
+    window.addEventListener('pagehide',()=>{pageAway=true;syncPolling();});
+    window.addEventListener('pageshow',event=>{pageAway=false;syncPolling();if(event.persisted)resume();});
     client.auth.onAuthStateChange((_event, session) => {
       const next = session?.user?.id || null;
       const changed = changeIdentity(next);
       if (changed || !lastRefresh) {
         const run = identityRun;
         // Supabase auth callbacks must return before issuing another client request.
-        setTimeout(() => { if (run === identityRun && next === userNow()) void refresh(); }, 0);
+        setTimeout(() => { if (run === identityRun && next === userNow() && !pageAway && document.visibilityState==='visible') void refresh(); }, 0);
       }
     });
     setUnread(0); trigger.setAttribute('aria-expanded', 'false');
-    instance = Object.freeze({ open, close, refresh, attach, isOpen:()=>!layer.hidden });
-    setInterval(()=>{if(identity&&document.visibilityState==='visible'&&!loading&&!saving)void refresh({force:false});},15000);
-    setTimeout(() => void refresh(), 0);
+    instance = Object.freeze({ app, open, close, refresh, attach, isOpen:()=>!layer.hidden });
+    syncPolling();
+    setTimeout(resume,0);
     return instance;
   }
   window.OjjudaNotifications = window.OjjudaNoteNotifications = Object.freeze({ install });

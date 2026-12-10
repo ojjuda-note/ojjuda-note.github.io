@@ -36,7 +36,7 @@ public final class CalendarConfig {
         JSONArray themes = root.getJSONArray("themes");
         Set<String> supplied = new HashSet<>();
         for (int i = 0; i < themes.length(); i++) supplied.add(themes.getString(i));
-        if (themes.length() != Theme.ALL.length || !supplied.equals(Theme.ALLOWED))
+        if (themes.length() != Theme.CALENDAR.size() || !supplied.equals(Theme.CALENDAR))
             throw new JSONException("Unexpected theme IDs");
         String[] months = new String[13];
         JSONArray seasons = root.getJSONArray("seasons");
@@ -76,7 +76,7 @@ public final class CalendarConfig {
                 if (!(item.get("id") instanceof String)) continue;
                 String id = item.getString("id"), theme = item.getString("theme");
                 int priority = integer(item, "priority", -1);
-                if (!id.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,63}") || !Theme.isAllowed(theme) || priority < 0 || priority > 1000) continue;
+                if (!id.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,63}") || !Theme.CALENDAR.contains(theme) || priority < 0 || priority > 1000) continue;
                 String start = item.getString("start"), end = item.getString("end"), eventDate = item.getString("eventDate");
                 Event event = new Event(id, theme, priority, annual, start, end, eventDate);
                 event.validate();
@@ -106,6 +106,20 @@ public final class CalendarConfig {
             if (candidate != null && (winner == null || candidate.precedes(winner, today))) winner = candidate;
         }
         return winner == null ? months[today.getMonthValue()] : winner.event.theme;
+    }
+
+    /** Keep the shared v1 web calendar intact. Android adds monthly artwork locally. */
+    public String selectLauncher(long epochMillis) {
+        return selectLauncher(Instant.ofEpochMilli(epochMillis).atZone(SEOUL).toLocalDate());
+    }
+
+    public String selectLauncher(LocalDate today) {
+        String event = select(today);
+        int month = today.getMonthValue(), day = today.getDayOfMonth();
+        if (month == 12) return day <= 25 ? "christmas" : "newyear";
+        if (month == 1 && day == 1) return "newyear";
+        if ("seollal".equals(event) || "chuseok".equals(event)) return event;
+        return Theme.ALL[month - 1];
     }
 
     private static LocalDate date(String s) {

@@ -1,193 +1,29 @@
 name: Pajang discovery interaction
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'features/pajang/**'
-      - 'features/account/settings-list.css'
-      - 'features/home/location-warmup.mjs'
-      - 'features/home/agit-hub.*'
-      - 'features/home/agit-welcome.*'
-      - 'features/home/entry-design.css'
-      - 'app/portal/**'
-      - 'index.html'
-      - 'world.html'
-      - 'tests/public-entry-design-browser.cjs'
-      - 'shared/location/**'
-      - 'shared/brand/service-header.css'
-      - 'shared/share/**'
-      - 'shared/auth/**'
-      - 'tests/invite-referral.test.cjs'
-      - 'tests/signup-referrals*.test.cjs'
-      - 'tests/signup-invite-referral-db.test.cjs'
-      - 'supabase/migrations/*signup_invite_referral*'
-      - 'tests/page-share.test.cjs'
-      - 'features/wallet/ju-charge.js'
-      - 'note/notifications.js'
-      - 'tests/pajang-account-toolbar.test.cjs'
-      - 'tests/pajang-signal-purchase*.test.*'
-      - 'tests/pajang-content-validation.test.cjs'
-      - 'tests/pajang-question-copy-db.test.cjs'
-      - 'tests/pajang-personality-questions-db.test.cjs'
-      - 'scripts/build-pajang-personality-questions.mjs'
-      - 'tests/pajang-relationship-questions-db.test.cjs'
-      - 'scripts/build-pajang-relationship-questions.mjs'
-      - 'tests/all-service-word-rules*.test.*'
-      - 'tests/all-service-word-masking*.test.*'
-      - 'tests/fixtures/all-service-word-masking*'
-      - 'shared/content/**'
-      - 'groups/**'
-      - 'tests/portal-auth-entry.test.cjs'
-      - 'tests/world-profile-draft-ui.test.cjs'
-      - 'tests/note-content-validation.test.cjs'
-      - 'tests/friend-messages-ui.test.cjs'
-      - 'features/friends/friend-messages.js'
-      - 'supabase/migrations/*all_service_word_rules*'
-      - 'app/world/world-themes.*'
-      - 'app/world/world-weather.js'
-      - 'supabase/functions/theme-weather/**'
-      - 'tests/theme-browser-helpers.cjs'
-      - 'tests/world-design-ui.test.cjs'
-      - 'tests/my-menu-ui.test.cjs'
-      - 'tests/weather-current-browser.cjs'
-      - 'tests/world-themes.test.cjs'
-      - 'tests/theme-preview-smoke.test.cjs'
-      - 'tests/*weather*.test.cjs'
-      - 'tests/package.json'
-      - 'note/preview.js'
-      - 'note/support.js'
-      - 'note/support.css'
-      - 'note/glasses.js'
-      - 'park/**'
-      - 'supabase/functions/pajang-assets/index.ts'
-      - 'ops/publish-pajang-program.py'
-      - 'tests/pajang-discovery-browser.cjs'
-      - 'tests/pajang-navigation*'
-      - 'tests/pajang-question-swipe-browser.cjs'
-      - 'tests/window-safe-area-ui.test.cjs'
-      - 'tests/pajang-question-suggestion.test.cjs'
-      - 'tests/pajang-next-question-*.test.cjs'
-      - 'tests/pajang-answer-edit-browser.cjs'
-      - 'tests/pajang-answer-edit-form.test.cjs'
-      - 'tests/pajang-answer-history-edit-db.test.mjs'
-      - 'tests/pajang-answer-likes-db.test.cjs'
-      - 'tests/pajang-past-questions-db.test.cjs'
-      - 'tests/pajang-nearby-recent*.cjs'
-      - 'tests/pajang-answer-interactions*.cjs'
-      - 'tests/fixtures/pajang-answer-likes-fixture.cjs'
-      - 'tests/fixtures/pajang-answer-feeds-before-likes.sql'
-      - 'tests/fixtures/pajang-past-questions-fixture.cjs'
-      - 'tests/fixtures/pajang-before-past-questions.sql'
-      - 'tests/pajang-profile-preferences-ui.test.cjs'
-      - 'tests/pajang-profile-preferences-db.test.cjs'
-      - 'tests/pajang-age-groups-db.test.cjs'
-      - 'tests/pajang-adult-endpoint-guards-db.test.cjs'
-      - 'tests/pajang-adult-only-retirement.test.cjs'
-      - 'tests/pajang-exchange-profile.test.cjs'
-      - 'tests/pajang-exchange-height.test.mjs'
-      - 'tests/test_pajang_program_publish.py'
-      - 'supabase/migrations/*pajang*'
-      - '.github/workflows/pajang-discovery.yml'
-  pull_request:
-    paths:
-      - 'features/pajang/**'
-      - 'features/account/settings-list.css'
-      - 'features/home/location-warmup.mjs'
-      - 'features/home/agit-hub.*'
-      - 'features/home/agit-welcome.*'
-      - 'features/home/entry-design.css'
-      - 'app/portal/**'
-      - 'index.html'
-      - 'world.html'
-      - 'tests/public-entry-design-browser.cjs'
-      - 'tests/agit-location.test.mjs'
-      - 'shared/location/**'
-      - 'shared/brand/service-header.css'
-      - 'shared/share/**'
-      - 'shared/auth/**'
-      - 'tests/invite-referral.test.cjs'
-      - 'tests/signup-referrals*.test.cjs'
-      - 'tests/signup-invite-referral-db.test.cjs'
-      - 'supabase/migrations/*signup_invite_referral*'
-      - 'tests/page-share.test.cjs'
-      - 'features/wallet/ju-charge.js'
-      - 'note/notifications.js'
-      - 'tests/pajang-account-toolbar.test.cjs'
-      - 'tests/pajang-signal-purchase*.test.*'
-      - 'tests/pajang-content-validation.test.cjs'
-      - 'tests/pajang-question-copy-db.test.cjs'
-      - 'tests/pajang-personality-questions-db.test.cjs'
-      - 'scripts/build-pajang-personality-questions.mjs'
-      - 'tests/pajang-relationship-questions-db.test.cjs'
-      - 'scripts/build-pajang-relationship-questions.mjs'
-      - 'tests/all-service-word-rules*.test.*'
-      - 'tests/all-service-word-masking*.test.*'
-      - 'tests/fixtures/all-service-word-masking*'
-      - 'shared/content/**'
-      - 'groups/**'
-      - 'tests/portal-auth-entry.test.cjs'
-      - 'tests/world-profile-draft-ui.test.cjs'
-      - 'tests/note-content-validation.test.cjs'
-      - 'tests/friend-messages-ui.test.cjs'
-      - 'features/friends/friend-messages.js'
-      - 'supabase/migrations/*all_service_word_rules*'
-      - 'app/world/world-themes.*'
-      - 'app/world/world-weather.js'
-      - 'supabase/functions/theme-weather/**'
-      - 'tests/theme-browser-helpers.cjs'
-      - 'tests/world-design-ui.test.cjs'
-      - 'tests/my-menu-ui.test.cjs'
-      - 'tests/weather-current-browser.cjs'
-      - 'tests/world-themes.test.cjs'
-      - 'tests/theme-preview-smoke.test.cjs'
-      - 'tests/*weather*.test.cjs'
-      - 'tests/package.json'
-      - 'note/preview.js'
-      - 'note/support.js'
-      - 'note/support.css'
-      - 'note/glasses.js'
-      - 'park/**'
-      - 'tests/park-entry-browser.cjs'
-      - 'tests/park-opening.test.cjs'
-      - 'tests/pajang-discovery-browser.cjs'
-      - 'tests/pajang-navigation*'
-      - 'tests/pajang-question-swipe-browser.cjs'
-      - 'tests/window-safe-area-ui.test.cjs'
-      - 'tests/pajang-question-suggestion.test.cjs'
-      - 'tests/pajang-next-question-*.test.cjs'
-      - 'tests/pajang-answer-edit-browser.cjs'
-      - 'tests/pajang-answer-edit-form.test.cjs'
-      - 'tests/pajang-answer-history-edit-db.test.mjs'
-      - 'tests/pajang-answer-likes-db.test.cjs'
-      - 'tests/pajang-past-questions-db.test.cjs'
-      - 'tests/pajang-nearby-recent*.cjs'
-      - 'tests/pajang-answer-interactions*.cjs'
-      - 'tests/fixtures/pajang-answer-likes-fixture.cjs'
-      - 'tests/fixtures/pajang-answer-feeds-before-likes.sql'
-      - 'tests/fixtures/pajang-past-questions-fixture.cjs'
-      - 'tests/fixtures/pajang-before-past-questions.sql'
-      - 'tests/pajang-profile-preferences-ui.test.cjs'
-      - 'tests/pajang-profile-preferences-db.test.cjs'
-      - 'tests/pajang-age-groups-db.test.cjs'
-      - 'tests/pajang-adult-endpoint-guards-db.test.cjs'
-      - 'tests/pajang-adult-only-retirement.test.cjs'
-      - 'tests/pajang-exchange-profile.test.cjs'
-      - 'tests/pajang-exchange-height.test.mjs'
-      - 'ops/publish-pajang-program.py'
-      - 'tests/test_pajang_program_publish.py'
-      - 'tests/pajang-account.test.mjs'
-      - 'features/account/account-deletion.js'
-      - 'tests/pajang-discovery-gender.test.mjs'
-      - 'tests/pajang-answer-history.sql'
-      - 'supabase/migrations/*pajang*'
-      - 'tests/pajang-location.test.mjs'
-      - 'tests/shared-location.test.cjs'
-      - 'tests/note-composer-settings.test.cjs'
-      - '.github/workflows/pajang-discovery.yml'
+  # Full cross-service integration and private staging remain manual.
+  # pajang-regression.yml checks relevant pull requests and main pushes.
   workflow_dispatch:
+
 permissions:
   contents: read
 jobs:
+  # Print the release digest before slow browser provisioning. The manifest
+  # still has to match the exact built bytes in the full gated browser job.
+  bundle-digest:
+    name: Build private Pajang program and print SHA-256
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm --prefix features/pajang ci --ignore-scripts --no-audit --no-fund
+      - run: npm --prefix features/pajang run build
+      - name: Print immutable program digest
+        run: sha256sum features/pajang/assets/station.js
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -199,25 +35,45 @@ jobs:
         with:
           node-version: '22'
       - run: npm --prefix tests ci --ignore-scripts
+      - name: Check Pajang workflow source inputs
+        run: node scripts/check-pajang-workflows.mjs
       - name: Check automatic calendar and rain/snow themes
         run: npm --prefix tests run test:themes
       - run: npm --prefix features/pajang ci --ignore-scripts --no-audit --no-fund
       - run: npm --prefix features/pajang run build
       - name: Print protected member program digest
         run: sha256sum features/pajang/assets/station.js
-      - run: node --test tests/pajang-navigation.test.mjs tests/pajang-navigation-dom.test.cjs
+      - run: node --test tests/pajang-navigation.test.mjs tests/pajang-navigation-dom.test.cjs tests/pajang-harmony-navigation-ui.test.cjs tests/pajang-station-swipe-ui.test.cjs tests/pajang-assessment-swipe-ui.test.cjs tests/pajang-nav-cascade.test.cjs tests/pajang-input-focus-cascade.test.cjs
+      - name: Check imported assessments, consent, matching and private clinical results
+        run: node --test tests/pajang-assessment-content.test.cjs tests/pajang-clinical-assessments-catalog.test.cjs tests/pajang-type-assessment-content.test.cjs tests/pajang-adult-assessment-content.test.cjs tests/pajang-assessment-reading.test.cjs tests/pajang-assessments-db.test.cjs tests/pajang-assessment-roles-db.test.cjs tests/pajang-type-chart-compatibility-db.test.cjs tests/pajang-type-select-db.test.cjs tests/pajang-type-select-ui.test.cjs tests/pajang-match-distance-age-db.test.cjs tests/pajang-match-location-refresh-ui.test.cjs tests/pajang-assessments-ui.test.cjs tests/pajang-match-percent-ui.test.cjs tests/admin-pajang-assessments-ui.test.cjs tests/pajang-assessment-signal-ui.test.cjs
+      - name: Check professional instruments and adult role exploration
+        run: node --test tests/pajang-distress-content.test.cjs tests/pajang-self-compassion-content.test.cjs tests/pajang-research-facets-content.test.cjs tests/pajang-adult-role-exploration-content.test.cjs tests/pajang-professional-assessments-db.test.cjs
       - name: Check question copy, calendar assignments and safe reruns
         run: node --test tests/pajang-question-copy-db.test.cjs tests/pajang-personality-questions-db.test.cjs tests/pajang-relationship-questions-db.test.cjs
+      - name: Check permanent question assignments and unavailable question states
+        run: node --test --test-concurrency=1 tests/pajang-question-no-repeat-db.test.cjs tests/pajang-public-question.test.cjs tests/pajang-public-question-ui.test.cjs tests/pajang-question-availability-ui.test.cjs
+      - name: Check current question corrections and continuous role matching
+        run: node --test --test-concurrency=1 tests/pajang-current-question-replacement-db.test.cjs tests/pajang-continuous-matching-db.test.cjs
+      - name: Check starter consent, provisional scores and fair recommendation ordering
+        run: node --test --test-concurrency=1 tests/pajang-fair-matching-db.test.cjs tests/pajang-unknown-last-db.test.cjs tests/pajang-match-starter-ui.test.cjs
+      - name: Check deleted-result consent and slow-network recovery
+        run: node --test --test-concurrency=1 tests/pajang-result-revision-lifetime-db.test.cjs tests/pajang-feed-races-ui.test.cjs tests/pajang-feed-polling-ui.test.cjs tests/pajang-member-style-readiness.test.cjs
+      - name: Check verified adult access and restricted-peer profile and photo reads
+        run: node --test tests/pajang-verified-adult-exchange-guards-db.test.cjs
       - name: Check next-question previews and account isolation
         run: node --test tests/pajang-next-question-*.test.cjs
+      - name: Check new-account profile preparation and member access recovery
+        run: node --test --test-concurrency=1 tests/pajang-signup-profile-bootstrap-db.test.cjs tests/pajang-member-bootstrap-ui.test.cjs tests/pajang-adult-entry.test.cjs tests/pajang-short-entry.test.cjs tests/pajang-signup-age-compat.test.cjs
       - run: python -m unittest discover -s tests -p 'test_pajang_program_publish.py'
       - run: node --test tests/pajang-exchange-profile.test.cjs tests/pajang-exchange-height.test.mjs tests/pajang-private-exchange.test.mjs
+      - name: Check explicit card-background photo publication and revocation
+        run: node --test tests/pajang-card-background-db.test.cjs
       - run: node --test tests/pajang-account-toolbar.test.cjs tests/pajang-signal-purchase-db.test.mjs tests/pajang-signal-purchase-ui.test.cjs
       - name: Check main invitation links and sharing fallbacks
         run: node --test tests/page-share.test.cjs tests/invite-referral.test.cjs tests/signup-referrals-db.test.cjs tests/signup-invite-referral-db.test.cjs
       - name: Check automatic word masking and saved content
         run: node --test tests/all-service-word-rules*.test.* tests/all-service-word-masking*.test.* tests/pajang-content-validation.test.cjs tests/note-content-validation.test.cjs tests/portal-auth-entry.test.cjs
-      - run: node --test tests/pajang-account.test.mjs tests/pajang-discovery-gender.test.mjs tests/pajang-location.test.mjs tests/shared-location.test.cjs tests/agit-location.test.mjs tests/park-loading.test.cjs tests/park-frame-cache.test.cjs tests/park-opening.test.cjs
+      - run: node --test tests/pajang-account.test.mjs tests/pajang-discovery-gender.test.mjs tests/pajang-gender-switch-groups-ui.test.cjs tests/pajang-location.test.mjs tests/shared-location.test.cjs tests/agit-location.test.mjs tests/park-loading.test.cjs tests/park-frame-cache.test.cjs tests/park-opening.test.cjs
       - run: node --test tests/admin-pajang-moderation-db.test.cjs
       - run: node --test tests/pajang-profile-preferences-db.test.cjs
       - name: Verify age tiers without opening adult features to minors
@@ -276,13 +132,21 @@ jobs:
       - name: Fetch previous release for opening comparisons
         run: git fetch --depth=1 origin 71785aabf407ca239a27b4811e252a962a725717
       - run: node tests/pajang-question-suggestion.test.cjs
+      - run: node --test tests/pajang-character-search.test.mjs
+      - name: Prepare character image fixtures
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet --disable-pip-version-check 'Pillow==11.3.0' 'numpy==2.2.6'
       - run: node tests/pajang-profile-preferences-ui.test.cjs
+      - name: Check card-background settings, photo previews and recovery
+        run: node --test tests/pajang-card-background-ui.test.cjs
       - name: Check past answer editing and return navigation
         run: node tests/pajang-answer-edit-browser.cjs
       - name: Check answer likes and past question navigation
         run: node tests/pajang-answer-interactions-browser.cjs
-      - name: Check question swiping and matching answers
-        run: node tests/pajang-question-swipe-browser.cjs
+      - name: Check the current question deck and date navigation
+        run: node --test tests/pajang-signal-date-navigation.test.cjs tests/pajang-past-question-entry-ui.test.cjs tests/pajang-selected-answer-action-ui.test.cjs tests/pajang-mixed-day-ui.test.cjs tests/pajang-two-windows-ui.test.cjs tests/pajang-today-copy.test.cjs tests/pajang-today-answer-save-ui.test.cjs tests/pajang-past-balance-save-ui.test.cjs tests/pajang-today-boxes-theme.test.cjs tests/pajang-pastel-palette.test.cjs
       - run: node tests/pajang-discovery-browser.cjs
       - run: node tests/park-entry-browser.cjs
       - if: always()

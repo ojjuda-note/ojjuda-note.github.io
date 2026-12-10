@@ -1,8 +1,8 @@
 name: Game and feature source layout
 on:
-  push:
-    branches: [main]
-  pull_request:
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
+  workflow_dispatch:
+
 permissions:
   contents: read
 jobs:

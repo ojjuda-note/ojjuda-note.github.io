@@ -6,7 +6,7 @@ user={id:'member'};
 rooms=[{id:'10000000-0000-4000-8000-000000000001'},{id:'20000000-0000-4000-8000-000000000002'}];
 render=()=>{document.getElementById('app').textContent=roomId||'groups';};
 loadFeed=async()=>{};showSharedInvitation=async()=>{};
-window.groupNavFixture={route,dialog,confirmAction,idle:()=>!pendingDialogDismiss,
+window.groupNavFixture={route,dialog,confirmAction,up:returnToDirectory,idle:()=>!pendingDialogDismiss,
  room:index=>route(rooms[index].id),
  dirty(){const d=dialog('작성 중','<textarea>남겨 둘 글</textarea>');d.requestDismiss=()=>confirmAction('지울까요?','',()=>d.close());return d;}
 };
@@ -17,7 +17,7 @@ async function fixture(browser){
  page.on('pageerror',error=>errors.push(error.message));
  await page.route('https://group-history.test/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><main id="app"></main><div id="toast"></div>'}));
  await page.goto('https://group-history.test/before');
- await page.goto('https://group-history.test/groups/');
+ await page.goto('https://group-history.test/world.html?tab=group');
  await page.evaluate(()=>history.replaceState({retained:'yes'},'',location.href));
  await page.addScriptTag({content:source});
  // Closing a dialog can traverse Forward and Back before reaching its page.
@@ -42,11 +42,21 @@ test('group routes and dialogs consume one real Back step in Chromium',async()=>
    await page.goBack();await page.goBack();assert.equal(new URL(page.url()).pathname,'/before');
    assert.deepEqual(errors,[]);await page.close();
   }
+  {
+   const {page,errors}=await fixture(browser);
+   const length=await page.evaluate(()=>history.length);
+   await page.evaluate(()=>groupNavFixture.room(0));
+   await page.evaluate(()=>{groupNavFixture.up();groupNavFixture.up();});
+   await page.waitForURL('**/world.html?tab=group');
+   assert.equal(await page.evaluate(()=>history.length),length+1,'the return reuses the directory');
+   await page.goBack();assert.equal(new URL(page.url()).pathname,'/before');
+   assert.deepEqual(errors,[]);await page.close();
+  }
   for(const manual of [false,true]){
    const {page,errors,settle}=await fixture(browser);
    await page.evaluate(()=>groupNavFixture.dialog('팝업','<p>내용</p>'));
    if(manual)await page.locator('[data-close]').click();else await page.goBack();
-   await settle(0);assert.equal(new URL(page.url()).pathname,'/groups/');
+   await settle(0);assert.equal(new URL(page.url()).pathname,'/world.html');assert.equal(new URL(page.url()).search,'?tab=group');
    await page.goBack();assert.equal(new URL(page.url()).pathname,'/before');
    assert.deepEqual(errors,[]);await page.close();
   }
@@ -67,7 +77,7 @@ test('group routes and dialogs consume one real Back step in Chromium',async()=>
    assert.equal(await page.locator('textarea').inputValue(),'남겨 둘 글');
    await page.goBack();await page.locator('[data-yes]').waitFor();await page.locator('[data-yes]').click();
    await settle(0);
-   assert.equal(new URL(page.url()).pathname,'/groups/');
+   assert.equal(new URL(page.url()).pathname,'/world.html');assert.equal(new URL(page.url()).search,'?tab=group');
    await page.goBack();assert.equal(new URL(page.url()).pathname,'/before');
    assert.deepEqual(errors,[]);await page.close();
   }

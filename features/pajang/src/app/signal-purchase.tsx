@@ -9,11 +9,11 @@ type Account=Awaited<ReturnType<typeof openAccount>>;
 type Props={onBusyChange:(busy:boolean)=>void;onWallet:(wallet:SignalWallet,userId:string)=>void;onPurchased:(receipt:SignalReceipt,userId:string)=>void};
 const changedAccount="계정이 바뀌었어요. 창을 닫고 다시 열어 주세요.";
 const uncertainPurchase="구매 결과를 확인하지 못했어요. 다시 누르면 같은 구매 요청으로 이어져요.";
-const failureText:Record<string,string>={coins:"쭈가 부족해요. 충전한 뒤 다시 구매해 주세요.",
+const failureText:Record<string,string>={coins:"ZU가 부족해요. 충전한 뒤 다시 구매해 주세요.",
   price_changed:"신호 가격이 바뀌었어요. 새 가격을 확인하고 다시 선택해 주세요.",
   purchase_unavailable:"지금은 추가 신호를 구매할 수 없어요.",free_remaining:"구매 조건을 다시 확인해 주세요. 창을 닫고 다시 열어 주세요.",
   invalid:"구매 정보를 다시 확인해 주세요.",request_conflict:"이 구매 요청을 확인하지 못했어요. 창을 닫고 다시 열어 주세요.",
-  wallet_unavailable:"쭈 잔액을 확인하지 못했어요. 잠시 후 다시 시도해 주세요."};
+  wallet_unavailable:"ZU 잔액을 확인하지 못했어요. 잠시 후 다시 시도해 주세요."};
 const format=(value:number)=>value.toLocaleString("ko-KR");
 
 export function SignalPurchaseForm({onBusyChange,onWallet,onPurchased}:Props){
@@ -99,7 +99,7 @@ export function SignalPurchaseForm({onBusyChange,onWallet,onPurchased}:Props){
     })().catch(reason=>{
       if(cancelled)return;
       if(reason?.message==="account_changed")invalidate();
-      else setError(owner.current&&pendingSignalPurchase(owner.current.userId)?uncertainPurchase:"신호와 쭈 잔액을 불러오지 못했어요. 다시 확인해 주세요.");
+      else setError(owner.current&&pendingSignalPurchase(owner.current.userId)?uncertainPurchase:"신호와 ZU 잔액을 불러오지 못했어요. 다시 확인해 주세요.");
     }).finally(()=>{if(!cancelled)setChecking(false);});
     return()=>{
       cancelled=true;active.current=false;controller.current?.abort();dispose();owner.current=null;
@@ -155,26 +155,26 @@ export function SignalPurchaseForm({onBusyChange,onWallet,onPurchased}:Props){
   return <form className="signal-purchase" onSubmit={event=>void submit(event)} aria-busy={checking||busy}>
     <span className="modalicon"><I n="signal"/></span><h2>추가 신호 구매</h2>
     <p className="sub">무료 신호가 남아 있어도 미리 구매할 수 있어요.</p>
-    {checking&&<p className="sub" role="status">신호와 쭈 잔액을 확인하고 있어요.</p>}
+    {checking&&<p className="sub" role="status">신호와 ZU 잔액을 확인하고 있어요.</p>}
     {wallet&&<>
-      <dl className="signal-wallet"><div><dt>보유 쭈</dt><dd>{format(wallet.coins)}<span>쭈</span></dd></div>
+      <dl className="signal-wallet"><div><dt>보유 ZU</dt><dd>{format(wallet.coins)}<span>ZU</span></dd></div>
         <div><dt>남은 신호</dt><dd>{format(wallet.remaining)}<span>개</span></dd></div></dl>
       <p className="signal-wallet-note">오늘 무료 {wallet.freeRemaining}개 · 구매한 신호 {format(wallet.paidRemaining)}개</p>
       {available&&!pending&&!complete&&<fieldset className="signal-offers" disabled={checking||busy||blocked}><legend>구매할 신호 선택</legend>
         {wallet.offers.map(item=><label className={selected===item.id?"selected":""} key={item.id}>
           <input type="radio" name="signal-pack" value={item.id} checked={selected===item.id} onChange={()=>{setSelected(item.id);setError("");}}/>
-          <span><strong>신호 {format(item.quantity)}개</strong><b>{format(item.price)}쭈</b></span>
+          <span><strong>신호 {format(item.quantity)}개</strong><b>{format(item.price)} ZU</b></span>
         </label>)}
       </fieldset>}
-      {choice&&<div className="signal-confirm" role="status"><strong>신호 {format(choice.quantity)}개</strong><span>{format(choice.price)}쭈 사용</span></div>}
+      {choice&&<div className="signal-confirm" role="status"><strong>신호 {format(choice.quantity)}개</strong><span>{format(choice.price)} ZU 사용</span></div>}
       {!checking&&!available&&!pending&&<p className="sub" role="status">지금은 추가 신호를 구매할 수 없어요.</p>}
     </>}
     {error&&<p className="error" role="alert">{error}</p>}
     {!checking&&!wallet&&!blocked&&<button type="button" className="secondary wide" onClick={()=>setAttempt(value=>value+1)}>다시 확인</button>}
-    {choice&&short&&!pending&&!complete&&<div className="signal-short"><p>{format(choice.price-wallet!.coins)}쭈가 더 필요해요.</p>
-      <button type="button" className="secondary wide" data-ju-charge-open disabled={busy||blocked}>쭈 충전하기</button></div>}
+    {choice&&short&&!pending&&!complete&&<div className="signal-short"><p>{format(choice.price-wallet!.coins)} ZU가 더 필요해요.</p>
+      <button type="button" className="secondary wide" data-ju-charge-open disabled={busy||blocked}>ZU 충전하기</button></div>}
     {(available||pending)&&<button type="submit" className="primary wide" disabled={!canBuy}>
-      {complete?"구매 완료":busy?"구매 확인 중…":pending?"같은 구매 다시 확인":choice?format(choice.price)+"쭈로 신호 "+format(choice.quantity)+"개 구매":"신호 묶음을 선택해 주세요"}
+      {complete?"구매 완료":busy?"구매 확인 중…":pending?"같은 구매 다시 확인":choice?format(choice.price)+" ZU로 신호 "+format(choice.quantity)+"개 구매":"신호 묶음을 선택해 주세요"}
     </button>}
     {(available||pending)&&<p className="signal-purchase-note">무료 신호부터 사용해요. 구매한 신호는 다음 날에도 남아요.</p>}
   </form>;

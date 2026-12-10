@@ -1,27 +1,8 @@
 name: Ojjuda Tour
 on:
-  push:
-    paths:
-      - 'games/ojjuda-tour/**'
-      - 'world-tour-game.*'
-      - 'shared/games/game-friend-invites.js'
-      - 'supabase/migrations/*_marble_friend_invites.sql'
-      - 'supabase/migrations/*_tour_game_rankings.sql'
-      - 'supabase/migrations/*_marble_online_rooms.sql'
-      - 'supabase/functions/marble/**'
-      - 'tests/ojjuda-tour-*.cjs'
-      - '.github/workflows/ojjuda-tour.yml'
-  pull_request:
-    paths:
-      - 'games/ojjuda-tour/**'
-      - 'world-tour-game.*'
-      - 'shared/games/game-friend-invites.js'
-      - 'supabase/migrations/*_marble_friend_invites.sql'
-      - 'supabase/migrations/*_tour_game_rankings.sql'
-      - 'supabase/migrations/*_marble_online_rooms.sql'
-      - 'supabase/functions/marble/**'
-      - 'tests/ojjuda-tour-*.cjs'
-      - '.github/workflows/ojjuda-tour.yml'
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
+  workflow_dispatch:
+
 permissions:
   contents: read
 concurrency:

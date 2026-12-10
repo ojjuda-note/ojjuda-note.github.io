@@ -1,11 +1,49 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>받은 기프티콘 · 오쭈다</title>
-<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/admin/style.css?v=20261004-home2">
-<style>.gift-main{max-width:650px;margin:30px auto;padding:20px}#gift-image{display:block;max-width:100%;height:auto;margin:20px auto;border-radius:14px;border:1px solid #e7dfe5}.gift-main p{line-height:1.7}.gift-actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.gift-actions button,.gift-actions a{font:inherit;padding:10px 16px;border-radius:10px}#gift-content[hidden]{display:none}</style>
-<script src="/config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script><script src="/features/rewards/reward-coupon.js?v=20261106-source-folders1" defer></script>
-<script src="/shared/navigation/section-back.js?v=20261119-history1" data-return-to="my" defer></script></head><body><main class="gift-main"><a href="/world.html?tab=my" data-section-return>← 설정으로 돌아가기</a><h1>받은 기프티콘</h1>
-<p id="gift-status" role="status" aria-live="polite">기프티콘을 확인하고 있어요.</p>
-<div id="gift-content" hidden><h2 id="gift-title"></h2><p id="gift-expiry"></p><img id="gift-image" alt="받은 기프티콘의 바코드와 이용 안내">
-<div class="gift-actions"><a id="gift-download">이미지 저장</a></div><p>매장에서 이미지의 바코드를 보여 주세요. 사용 여부는 구매처에서 확인할 수 있습니다.</p></div>
-<button id="gift-retry" type="button">다시 확인</button></main></body></html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>받은 상품권 · 오쭈다</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/features/rewards/reward-coupon.css?v=20261205-coupon-wallet1">
+  <script src="/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
+  <script src="/features/rewards/reward-coupon.js?v=20261205-coupon-wallet1" defer></script>
+  <script src="/shared/navigation/section-back.js?v=20261119-history1" data-return-to="my" defer></script>
+</head>
+<body>
+  <main class="gift-main">
+    <a class="gift-back" href="/world.html?tab=my" data-section-return><span data-section-return-label>설정으로 돌아가기</span></a>
+    <h1>받은 상품권</h1>
+    <section id="gift-wallet" aria-label="내 상품권 목록" hidden>
+      <details id="gift-list" open>
+        <summary id="gift-list-title">전체 상품권</summary>
+        <ol id="gift-items"></ol>
+      </details>
+      <nav id="gift-pager" aria-label="상품권 이동" hidden>
+        <button type="button" id="gift-prev">이전 상품권</button>
+        <span id="gift-position" role="status"></span>
+        <button type="button" id="gift-next">다음 상품권</button>
+      </nav>
+    </section>
+    <p id="gift-list-status" role="status"></p>
+    <button id="gift-list-retry" type="button" hidden>목록 다시 불러오기</button>
+    <p id="gift-status" role="status" aria-live="polite">상품권을 확인하고 있어요.</p>
+    <section id="gift-content" aria-labelledby="gift-title" hidden>
+      <h2 id="gift-title"></h2>
+      <p id="gift-expiry"></p>
+      <div class="gift-actions">
+        <button id="gift-zoom" type="button" aria-controls="gift-view" aria-pressed="false">크게 보기</button>
+        <a id="gift-download">이미지 저장</a>
+      </div>
+      <div id="gift-view" role="region" aria-label="상품권 이미지" tabindex="0">
+        <img id="gift-image" alt="받은 상품권의 바코드와 이용 안내">
+      </div>
+      <p class="gift-help">매장에서 바코드를 보여 주세요.</p>
+    </section>
+    <button id="gift-retry" type="button" hidden>다시 확인</button>
+  </main>
+</body>
+</html>

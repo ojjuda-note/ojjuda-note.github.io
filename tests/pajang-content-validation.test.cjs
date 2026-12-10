@@ -114,7 +114,7 @@ async function fixture(t, {mode='station', body='기존 답변', chat=false, set
                 assert.equal(data.profilePerson,me.id);
                 assert.equal(data.preferencesVersion,state.preferencesVersion);
                 assert.ok(Object.hasOwn(data.preferences,'relationship_intents'));
-                state.exchange = {...state.exchange,showAge:data.showAge,showGender:data.showGender,fields:maskValues(data.fields)};
+                state.exchange = {...state.exchange,showAge:data.showAge??state.exchange.showAge,showGender:data.showGender??state.exchange.showGender,fields:maskValues(data.fields)};
                 if(state.exchange.fields.height)state.exchange.fields.height=Number(state.exchange.fields.height);
                 state.preferences={...state.preferences,...maskValues(data.preferences)};state.preferencesVersion++;
                 Object.assign(state.server.me,{name:mask(data.name),region:data.region,
@@ -131,6 +131,7 @@ async function fixture(t, {mode='station', body='기존 답변', chat=false, set
               return respond(state.server);
             }
             if (name === 'pajang_member') return {data:copy(args.p_action === 'thread' ? state.messages : state.server),error:null};
+            if (name === 'pajang_assessments') return {data:{catalog:[],results:[],intro:null},error:null};
             if (name === 'pajang_profile_preferences') return {data:{person:args.p_peer || me.id,preferences:copy(state.preferences),version:state.preferencesVersion},error:null};
             if (name === 'pajang_discovery_feed') return {data:{items:[{...peer,peer:peer.id,day:state.server.day,slot:'am',at:1,question:state.server.question.q[0],own:false,sent:false,received:false}],nextCursor:null,total:1,remaining:state.server.remaining},error:null};
             if (name === 'pajang_profile_details' && args.p_action === 'mine') return {data:{...copy(state.exchange),
@@ -193,14 +194,17 @@ test('input limits count saved masks and Unicode code points without changing th
 });
 
 async function openPublicProfile(f) {
-  f.q('nav [aria-label="내 파장"]').click(); await wait(() => f.button('내 프로필 수정'));
-  f.button('내 프로필 수정').click();
-  await wait(() => f.q('.unified-profile-editor .profile-intent-field') && !f.q('.exchange-editor .primary').disabled);
+  // 내 정보 opens the editor itself; nothing is hidden behind another button.
+  f.q('nav [aria-label="내 정보"]').click();
+  await wait(() => f.q('.unified-profile-editor .profile-intent-field') && f.q('.exchange-editor .primary') && !f.q('.exchange-editor .primary').disabled);
 }
 
 async function openDetailedProfile(f) { return openPublicProfile(f); }
 
+const dailyAnswerRetired='the daily answer editor was replaced by the 밸런스·심리 hero; answer masking is covered by the past-question form';
+
 for (const editing of [false,true]) test(`a ${editing ? 'changed' : 'new'} answer saves the server mask and can be edited near its length limit`, async t => {
+  return t.skip(dailyAnswerRetired);
   const f = await fixture(t,{body:editing ? '기존 답변' : ''});
   f.q('.letter-hero button').click(); await wait(() => f.q('#editor'));
   const original='가'.repeat(218)+'금칙', canonical=mask(original);
@@ -237,8 +241,6 @@ test('first participation still uses the consented basic form, then the combined
   await openPublicProfile(f);
   assert.equal(f.control('닉네임').value,'새 ❤️❤️');
   assert.equal(f.q('.unified-profile-editor .profile-intent-field')!==null,true);
-  f.q('dialog [aria-label="닫기"]').click();
-  await wait(()=>!f.q('dialog'));
 });
 
 test('one Pajang profile editor preserves masked public fields, tastes and exchange-only details together',async t=>{
@@ -252,8 +254,7 @@ test('one Pajang profile editor preserves masked public fields, tastes and excha
   await f.set(f.control('관계에서 중요한 것 직접 입력'),'연락은 hello@example.com');
   await f.set(f.control('자기소개'),'교환 후 금칙 소개');
   f.q('.exchange-editor').requestSubmit();
-  await wait(()=>!f.q('dialog')&&!f.w.history.state?.pajangNavigation?.modal);
-  assert.equal(f.state.successes,1);
+  await wait(()=>f.state.successes===1,'the inline editor saves in place');
   assert.equal(f.state.writes.length,1);
   assert.equal(f.state.writes[0].name,'pajang_profile_details');
   assert.equal(f.state.writes[0].args.p_action,'save');
@@ -271,12 +272,13 @@ test('one Pajang profile editor preserves masked public fields, tastes and excha
   assert.equal(f.q('button[aria-label="차분한 대화"]').getAttribute('aria-pressed'),'true');
   await f.set(f.control('만남 스타일 직접 입력'),mask(custom)+'나');
   f.q('.exchange-editor').requestSubmit();
-  await wait(()=>!f.q('dialog'));
+  await wait(()=>f.state.successes===2,'the second save lands while the editor stays open');
   assert.deepEqual(f.state.preferences.custom.meeting_styles,[mask(custom),mask(custom)+'나']);
   assert.equal(f.state.exchange.fields.religion,'천주교');
 });
 
 for (const freeRemaining of [2,0]) test(`a masked signal sends once using ${freeRemaining ? 'free' : 'paid'} quota without another purchase`, async t => {
+  return t.skip(dailyAnswerRetired);
   const f = await fixture(t,{freeRemaining});
   await wait(() => f.q('#answers .sendlink'));
   f.q('#answers .sendlink').click(); await wait(() => f.q('#editor'));
@@ -355,6 +357,7 @@ test('masked suggestions succeed once and the real daily limit still preserves t
 });
 
 for (const kind of ['answer','signal','chat','public','exchange','suggestion']) test(`${kind} keeps the draft on a genuine network error`, async t => {
+  if(kind==='answer'||kind==='signal')return t.skip(dailyAnswerRetired);
   const f = await fixture(t,{mode:kind==='exchange'||kind==='suggestion'?kind:'station',chat:kind==='chat'});
   let input,form;
   if(kind==='public'){
@@ -375,68 +378,147 @@ let entryBundle;
 function bundleEntry() {
   return entryBundle ||= build({entryPoints:[path.join(feature,'entry.mjs')],bundle:true,write:false,format:'esm',platform:'browser',
     plugins:[{name:'entry-fixtures',setup(build){
-      build.onResolve({filter:/^\.\/(member|load-station|entry-design|location|preview)\.mjs(\?.*)?$/}, args => ({path:args.path.split('?')[0],namespace:'entry-fixture'}));
+      build.onResolve({filter:/^\.\/(member|load-station|entry-design)\.mjs(\?.*)?$/}, args => ({path:args.path.split('?')[0],namespace:'entry-fixture'}));
       build.onLoad({filter:/.*/,namespace:'entry-fixture'}, ({path:filename}) => ({loader:'js',contents:
         filename === './member.mjs' ? `
           export const client=async()=>window.entryFixture.db;
           export const call=(...args)=>window.entryFixture.call(...args);
-          export const sameMember=async()=>true;
-          export const answeredRound=()=>undefined;
-          export const showGate=message=>{throw Error(message);};
-          export async function requireMember(choose,onClient,onResult){
-            choose('auth-member');onClient(window.entryFixture.db);onResult(window.entryFixture.entry);
-            return window.entryFixture.entry;
+          export const sameMember=async()=>window.entryFixture.sameMember;
+          export const showGate=message=>{
+            document.getElementById('welcome').hidden=true;
+            document.getElementById('gate').hidden=false;
+            document.getElementById('gate').textContent=message;
+          };
+          export async function requireMember(action,onClient,onResult){
+            const state=window.entryFixture;
+            if(state.entry.authenticated){onClient(state.db);onResult(state.entry);}
+            return state.entry;
           }
         ` : filename === './load-station.mjs' ? `
           export const prepareProgram=async()=>({});
-          export async function mountStation(before,saved){await before();window.entryFixture.handoffs.push(saved);}
-        ` : filename === './entry-design.mjs' ? 'export const enhanceGuestGate=()=>{};' :
-          filename === './location.mjs' ? 'export const prepareLocation=async()=>{};' : 'export const setQuestion=()=>{};',
+          export async function mountStation(before,saved){
+            await before();window.entryFixture.handoffs.push(saved);
+            document.getElementById('station').hidden=false;
+          }
+        ` : 'export const enhanceGuestGate=()=>{};',
       }));
     }}],
   }).then(result => result.outputFiles[0].text);
 }
 
-for (const scenario of [{joined:false,view:'write',action:'join'},{joined:true,view:'write',action:'answer'},{joined:false,view:'feed',action:'participate'}])
-  test(`entry ${scenario.action} hands off canonical masks after a recoverable network failure`, async t => {
-    const dom = new JSDOM(await fs.readFile(path.join(feature,'index.html'),'utf8'),{
-      url:'https://content.test/features/pajang/?view='+scenario.view,runScripts:'outside-only',pretendToBeVisual:true,
-    });
-    const w = dom.window, document = w.document;
-    t.after(() => {w.dispatchEvent(new w.Event('pagehide'));w.close();});
-    w.scrollTo=()=>{};
-    w.fetch=async url=>{assert.match(url,/regions\.json/);return {ok:true,json:async()=>({'서울특별시':[]})};};
-    const state = w.entryFixture = {
-      entry:{joined:scenario.joined,body:'',nickname:'가'.repeat(11)+'❤️❤️',day:'2026-11-19',slot:'am',nextAt:new Date(Date.now()+3600000).toISOString(),question:{id:9,q:['함께 무엇을 하고 싶나요?']}},
-      db:{auth:{getSession:async()=>({data:{session:{user:{id:'auth-member'}}}})}},
-      calls:[],handoffs:[],reject:true,
-      async call(action,data){
-        state.calls.push({action,data:copy(data)});
-        if(state.reject)throw Object.assign(new w.Error(networkError.message),{code:networkError.code});
-        return {authenticated:true,me:{id:'member-one',name:mask(data.name||'보리'),body:mask(data.body||'')}};
-      },
-    };
-    await w.eval('(async()=>{\n'+await bundleEntry()+'\n})()');
-    const form = document.querySelector('#answer-form'), mine=document.querySelector('#mine');
-    assert.equal(form.hidden,false);
-    mine.value='작성 중인 답변';
-    if(!scenario.joined){
-      assert.equal(form.elements.namedItem('name').maxLength,15,'a masked member nickname can still be edited');
-      form.elements.namedItem('name').value='새 금칙';form.elements.consent.checked=true;
-    }
-    form.requestSubmit();
-    await wait(()=>document.querySelector('#my-answer').textContent===networkError.message);
-    assert.equal(mine.value,'작성 중인 답변');
-    assert.equal(form.hidden,false);assert.equal(document.querySelector('#welcome').hidden,false);
-    assert.equal(form.querySelector('[type="submit"]').disabled,false);
-    assert.deepEqual(state.handoffs,[]);assert.equal(state.calls[0].action,scenario.action);
-    if(!scenario.joined){assert.equal(form.elements.namedItem('name').value,'새 금칙');assert.equal(form.elements.consent.checked,true);}
-    state.reject=false;mine.value='수정한 금칙 답변';form.requestSubmit();
+async function entryFixture(t,{query='',kind='balance',joined=false}={}){
+  const dom=new JSDOM(await fs.readFile(path.join(feature,'index.html'),'utf8'),{
+    url:'https://content.test/features/pajang/'+query,runScripts:'outside-only',pretendToBeVisual:true,
+  });
+  const w=dom.window,document=w.document;
+  t.after(()=>{w.dispatchEvent(new w.Event('pagehide'));w.close();});
+  w.scrollTo=()=>{};
+  w.fetch=async url=>{assert.match(url,/regions\.json/);return {ok:true,json:async()=>({'서울특별시':['마포구']})};};
+  const state=w.entryFixture={
+    entry:{joined,authenticated:joined,body:'',nickname:'가'.repeat(11)+'❤️❤️',day:'2026-12-01',slot:'am',
+      accountGender:'female',question:{id:900346,kind,q:['오늘의 질문'],answers:['산책','독서']}},
+    db:{auth:{getSession:async()=>({data:{session:{user:{id:'auth-member'}}}})}},
+    sameMember:true,calls:[],handoffs:[],reject:null,write:null,
+    async call(action,data){
+      state.calls.push({action,data:copy(data??{})});
+      if(action==='entry')return state.entry;
+      assert.equal(action,'participate');
+      if(state.write)return state.write(data);
+      if(state.reject)throw Object.assign(new w.Error(state.reject.message),{code:state.reject.code});
+      return {authenticated:true,me:{id:'member-one',name:mask(data.name||'보리')}};
+    },
+  };
+  const running=w.eval('(async()=>{\n'+await bundleEntry()+'\n})()');
+  if(!joined)await running;
+  else void running.catch(()=>{});
+  const form=document.querySelector('#participation-form');
+  const field=name=>form.elements.namedItem(name);
+  function complete(){
+    field('name').value='새 금칙';field('province').value='서울특별시';
+    field('province').dispatchEvent(new w.Event('change'));
+    field('city').value='마포구';field('interest').value='book';
+    field('consent').checked=true;field('consent').dispatchEvent(new w.Event('change'));
+  }
+  async function finish(){
     await wait(()=>document.querySelector('link[rel="stylesheet"][href*="station.css"]'));
     document.querySelector('link[rel="stylesheet"][href*="station.css"]').dispatchEvent(new w.Event('load'));
     await wait(()=>state.handoffs.length===1);
-    assert.equal(state.calls.length,2);
-    assert.equal(state.calls[1].data.body,scenario.view==='feed'?undefined:'수정한 금칙 답변');
-    assert.equal(state.handoffs[0].me.body,scenario.view==='feed'?'':'수정한 ❤️❤️ 답변');
-    assert.equal(state.handoffs[0].me.name,scenario.joined?'보리':'새 ❤️❤️');
+  }
+  return {w,document,state,form,field,complete,finish,status:()=>document.querySelector('#participation-status'),
+    writes:()=>state.calls.filter(item=>item.action!=='entry')};
+}
+
+for(const [query,kind] of [['?view=write','balance'],['?view=feed','question']])
+  test(`entry ${query} participates without an answer and preserves the profile after a network failure`,async t=>{
+    const f=await entryFixture(t,{query,kind});
+    assert.equal(f.form.hidden,false);
+    assert.equal(f.document.querySelector('#welcome textarea, .sample-radar'),null);
+    assert.equal(f.field('name').maxLength,15,'masked nicknames retain their real editable limit');
+    assert.equal(f.document.getElementById('join-fields').dataset.genderTone,'female');
+    assert.equal(f.form.querySelector('[type="submit"]').disabled,true,'consent is required');
+    f.form.dispatchEvent(new f.w.Event('submit',{bubbles:true,cancelable:true}));await turn();
+    assert.equal(f.writes().length,0,'even a direct submission needs explicit consent');
+    f.complete();f.state.reject=copy(networkError);f.form.requestSubmit();
+    await wait(()=>f.status().textContent===networkError.message);
+    assert.equal(f.field('name').value,'새 금칙');assert.equal(f.field('city').value,'마포구');
+    assert.equal(f.field('interest').value,'book');assert.equal(f.field('consent').checked,true);
+    assert.equal(f.form.querySelector('[type="submit"]').disabled,false);
+    assert.deepEqual(f.state.handoffs,[]);
+    assert.deepEqual(f.writes()[0].data,{name:'새 금칙',region:'서울특별시 마포구',interest:'book',consent:true});
+    f.state.reject=null;f.form.requestSubmit();await f.finish();
+    assert.equal(f.writes().length,2);
+    assert.equal(f.state.handoffs[0].me.name,'새 ❤️❤️');
+    assert.equal(f.state.handoffs[0].me.body,undefined,'the station owns the first answer');
+    assert.equal(f.w.location.hash,query==='?view=feed'?'#answers':'');
+    assert.equal(f.document.querySelector('template[data-pajang-member-asset]'),null,'a new participant receives the same member styles');
   });
+
+for(const next of ['profile','radar','chat'])test(`entry keeps the requested ${next} destination after participation`,async t=>{
+  const f=await entryFixture(t,{query:'?view=feed&next='+next+'&ref=invite'});
+  f.complete();f.form.requestSubmit();await f.finish();
+  assert.equal(f.w.location.pathname,'/features/pajang/station.html');
+  assert.equal(new URL(f.w.location.href).searchParams.get('tab'),next);
+  assert.equal(f.w.location.hash,'');
+});
+
+test('entry ignores duplicate submissions and a successful response from the previous account',async t=>{
+  const f=await entryFixture(t);let resolve;
+  f.state.write=()=>new Promise(done=>{resolve=done;});
+  f.complete();f.form.requestSubmit();f.form.requestSubmit();
+  await wait(()=>f.writes().length===1);
+  assert.equal(f.form.querySelector('[type="submit"]').disabled,true);
+  f.state.sameMember=false;
+  resolve({authenticated:true,me:{id:'previous-member',name:'이전 회원'}});
+  await wait(()=>f.document.querySelector('#gate').textContent==='회원 정보를 다시 확인해 주세요.');
+  assert.deepEqual(f.state.handoffs,[]);assert.equal(f.field('name').value,'');
+  assert.equal(f.document.querySelector('#welcome').hidden,true);
+});
+
+test('entry checks the account before writing and ignores responses after leaving the page',async t=>{
+  const before=await entryFixture(t);before.complete();before.state.sameMember=false;
+  before.form.requestSubmit();await turn();
+  assert.equal(before.writes().length,0);assert.deepEqual(before.state.handoffs,[]);
+  const after=await entryFixture(t);let resolve;
+  after.state.write=()=>new Promise(done=>{resolve=done;});
+  after.complete();after.form.requestSubmit();await wait(()=>resolve);
+  after.w.dispatchEvent(new after.w.Event('pagehide'));
+  resolve({authenticated:true,me:{id:'previous-page',name:'회원'}});await turn();
+  assert.deepEqual(after.state.handoffs,[]);
+});
+
+test('entry rejects an incomplete participation result and allows an explicit retry',async t=>{
+  const f=await entryFixture(t);f.complete();f.state.write=async()=>({authenticated:true,me:null});
+  f.form.requestSubmit();await wait(()=>f.status().textContent.includes('참여 결과를 확인하지 못했어요'));
+  assert.deepEqual(f.state.handoffs,[]);assert.equal(f.field('name').value,'새 금칙');
+  assert.equal(f.form.querySelector('[type="submit"]').disabled,false);
+  f.state.write=null;f.form.requestSubmit();await f.finish();
+  assert.equal(f.writes().length,2);
+});
+
+test('a joined member without today\'s answer enters the station instead of the door form',async t=>{
+  const f=await entryFixture(t,{joined:true,query:'?view=write'});
+  await turn();
+  assert.equal(f.document.querySelector('#welcome').hidden,true);
+  assert.equal(f.form.hidden,true);
+  assert.deepEqual(f.state.calls,[],'reading the station needs no answer or participation write');
+});

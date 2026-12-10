@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ziezbdjofcugznowiuda.supabase.co wss://ziezbdjofcugznowiuda.supabase.co; object-src 'none'; base-uri 'none'">
+<title>포커스 검토 | 오쭈다 관리자</title>
+<link rel="stylesheet" href="/policies/policy.css"><link rel="stylesheet" href="review.css?v=20261210-learning4">
+<script defer src="/shared/vendor/supabase-js/2.117.2/supabase.js"></script><script defer src="/config.js"></script><script defer src="review.js?v=20261210-learning4"></script>
+</head><body><main>
+<nav class="top-links"><a class="top" href="/admin/">관리자 홈</a><a class="top" href="/world.html?tab=hub">오쭈다 홈</a></nav>
+<article class="card"><h1>포커스 검토</h1>
+<p>참고 사진과 수동 보정 전후 사진을 확인하고, 학습에 사용할 사진을 골라 주세요.</p>
+<p id="status" role="status" aria-live="polite">관리자 권한을 확인하고 있어요.</p>
+<a id="login" href="/?auth=login&amp;next=world" hidden>관리자로 로그인하기</a>
+<button type="button" id="retry" hidden>다시 불러오기</button>
+<section id="inbox" hidden>
+<label for="queue">접수된 사진</label>
+<div class="tools"><select id="queue"></select><button id="refresh" type="button">새로고침</button></div>
+<section id="preview" hidden>
+<div class="pair" id="comparison" hidden>
+<figure><figcaption>보정 전</figcaption><img id="before" alt="수동 보정 전 사진"></figure>
+<figure><figcaption>보정 후</figcaption><img id="after" alt="수동 보정 후 사진"></figure>
+</div>
+<figure class="shot" id="reference" hidden><figcaption>참고 사진</figcaption><img id="ref-photo" alt="등록한 참고 사진"></figure>
+<h2 id="fields"></h2><dl id="settings"></dl>
+<div class="actions"><button id="approve" type="button" disabled>AI 학습에 추가</button><button id="reject" type="button" disabled>반려</button></div>
+</section></section>
+</article></main></body></html>

@@ -14,7 +14,7 @@
     stacker:'탑 쌓기', chacha_rush:'차차 러시', ttang:'월드땅따먹기',
     mines:'지뢰찾기', spot:'틀린그림 찾기', tour:'오쭈다 투어',
     solitaire:'솔리테어', snake:'스네이크', archery:'바람의 궁수',
-    matgo:'맞고', poker:'세븐포커', roulette:'룰렛', bang:'뱅!', tank:'탱크게임'
+    matgo:'막고', poker:'세븐포커', roulette:'룰렛', bang:'뱅!', tank:'탱크게임'
   };
   const activityTitle = (kind, raw) => !raw ? '' : kind === 'game'
     ? (/^sacheonseong_\d+$/.test(raw) ? '사천성' : gameTitles[raw] || raw)
@@ -38,7 +38,7 @@
     const node = el('button', text, className); node.type = 'button'; return node;
   };
 
-  function mount({ container, client, getAdminId, isCurrent = () => container.isConnected, view = 'members', initialFilter = 'all', initialState, renderActions }) {
+  function mount({ container, client, getAdminId, isCurrent = () => container.isConnected, view = 'members', initialFilter = 'all', initialState, renderActions, service }) {
     const withdrawn = view === 'withdrawn', referrals = view === 'referrals', suspended = view === 'suspended', owner = getAdminId?.();
     let destroyed = false, run = 0, query = String(initialState?.query || '').trim().slice(0, 100), total = 0, busy = false;
     let offset = Number.isSafeInteger(initialState?.offset) && initialState.offset >= 0 ? Math.floor(initialState.offset / PAGE_SIZE) * PAGE_SIZE : 0;
@@ -105,7 +105,20 @@
     previous.addEventListener('click', () => { if (!busy && offset > 0) { offset = Math.max(0, offset - PAGE_SIZE); void refresh(); } });
     next.addEventListener('click', () => { if (!busy && offset + PAGE_SIZE < total) { offset += PAGE_SIZE; void refresh(); } });
     pagination.append(previous, pageLabel, next); pagination.hidden = true;
-    section.append(heading, intro); if (!withdrawn && !referrals && !suspended) section.append(filterBar);
+    section.append(heading, intro);
+    if (!withdrawn && !referrals && !suspended) {
+      if (!service || service === 'agit') {
+        const agitConsent = el('a', '아지트 보호자 동의 관리');
+        agitConsent.href = '/admin/agit-guardian/';
+        section.append(agitConsent);
+      }
+      if (service !== 'pajang') {
+        const consentLink = el('a', '공원 보호자 동의 관리');
+        consentLink.href = '/admin/park-guardian/';
+        section.append(consentLink);
+      }
+      section.append(filterBar);
+    }
     section.append(form); if (!withdrawn && !referrals) section.append(sortBar);
     section.append(count, status, retry, list, pagination); container.replaceChildren(section);
 

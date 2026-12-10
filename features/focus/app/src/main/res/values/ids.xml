@@ -1,0 +1,4 @@
+<resources>
+    <item name="focus_settings_scroll" type="id"/>
+    <item type="id" name="focus_menu_row_styled"/>
+</resources>

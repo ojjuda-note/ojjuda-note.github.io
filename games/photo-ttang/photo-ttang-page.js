@@ -3,7 +3,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const trialKey = 'ojjuda-photo-ttang-demo-v1';
-  const gameUrl = '/games/photo-ttang.html?v=20261120-service-actions1';
+  const gameUrl = '/games/photo-ttang.html?v=20261205-adult-year1';
   const access = window.OjjudaPhotoTtangAccess;
   const config = window.OJJUDA_CONFIG;
   const client = config?.supabaseUrl && config?.supabaseKey && window.supabase?.createClient
@@ -70,7 +70,7 @@
     $('retry-age').hidden = !(used && signedUser && ageCode);
     $('signup-link').hidden = Boolean(signedUser);
     $('trial-note').hidden = Boolean(member);
-    $('page-status').textContent = loading ? '불러오는 중…' : used && signedUser ? ({underage:'본게임은 만 19세 생일부터 이용할 수 있어요.',identity:'본게임을 하려면 생년월일을 등록해 주세요.',unavailable:'나이를 확인하지 못했어요. 다시 시도해 주세요.'}[ageCode] || '') : '';
+    $('page-status').textContent = loading ? '불러오는 중…' : used && signedUser ? ({underage:window.OjjudaMatgoAccess?.eligibilityNotice || '성인 회원만 이용할 수 있어요.',identity:'본게임을 하려면 생년월일을 등록해 주세요.',unavailable:'나이를 확인하지 못했어요. 다시 시도해 주세요.'}[ageCode] || '') : '';
   }
   function stopFrame() {
     clearTimeout(loadTimer);

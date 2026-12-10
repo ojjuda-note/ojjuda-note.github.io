@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script data-arcade-embed="tour" src="/shared/auth/guest-access.js?v=20261129-guest-trial1"></script>
 <meta charset="utf-8">
 <meta name="theme-color" content="#f5f3f9"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>마블</title>
@@ -311,16 +312,21 @@ details p{margin:8px 0;font-size:15.5px;line-height:1.5;color:#3d2b5c}
 <link rel="stylesheet" href="/shared/games/game-entry.css?v=20261109-unified-multiplayer-ui2">
 <link rel="stylesheet" href="tour-entry.css?v=20261011-tour1">
 <link rel="stylesheet" href="marble-online.css?v=20261012-marble-invite1">
-<link rel="stylesheet" href="/shared/games/multiplayer-entry.css?v=20261109-unified-multiplayer-ui2">
+<link rel="stylesheet" href="/shared/games/multiplayer-entry.css?v=20261204-arcade-retirement1">
 <script src="/shared/games/multiplayer-entry.js?v=20261112-arcade-entry-return1" defer></script>
-<link rel="stylesheet" href="/shared/games/game-results.css?v=20261120-service-actions1">
-<script src="/shared/games/game-results.js?v=20261120-service-actions1"></script>
+<link rel="stylesheet" href="/shared/games/game-results.css?v=20261204-arcade-retirement1">
+<script src="/shared/games/game-results.js?v=20261204-arcade-retirement1"></script>
 <style>#sheet2.result-view>.sheet-card{padding:0;width:min(430px,calc(100vw - 24px));max-width:430px;background:transparent;border:0;box-shadow:none}#sheet2.result-view .sheet-head,#sheet2.result-view #s2Body{display:none}#sheet2.result-view #s2Btns{display:block;padding:0;margin:0}</style>
 <style>#sheet.result-view>.sheet-card{padding:0;width:min(430px,calc(100vw - 24px));max-width:430px;background:transparent;border:0;box-shadow:none}#sheet.result-view .sheet-head,#sheet.result-view #sBody{display:none}#sheet.result-view #sBtns{display:block;padding:0;margin:0}
 #marbleWaiting .marble-room-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 #marbleWaiting .marble-room-actions>button{min-width:0;width:100%;margin:0;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="/shared/games/arcade-return.css?v=20261112-arcade-entry-return1">
+<script defer src="/shared/games/arcade-music.js?v=20261127-ensemble1" data-game="tour"></script>
+<link rel="stylesheet" href="/shared/games/arcade-practice.css?v=20261127-coach1">
+<script defer src="/shared/games/lesson-panel.js?v=20261127-coach1"></script>
+<script defer src="/shared/games/tutorial-visits.js?v=20261127-tutorial-once1"></script>
+<script defer src="/shared/games/arcade-practice.js?v=20261204-agit-menu2" data-game="tour"></script>
 </head>
 <body>
 
@@ -350,7 +356,7 @@ details p{margin:8px 0;font-size:15.5px;line-height:1.5;color:#3d2b5c}
     </div>
     <p id="tourStatus" role="status" class="ge-hint" hidden></p>
     <small id="tourSaveHint" class="ge-hint tour-save-hint">나갔다 들어오면 새 게임을 시작해요. 완료한 순위 기록은 유지돼요.</small>
-    <p class="ge-hint tour-save-hint">게임 순위에는 첫 번째 사람 참가자의 이번 달 최고 연승이 표시돼요. 패배하면 현재 연승은 0부터 다시 세지만, 이번 달 최고 연승은 남아요.</p>
+    <p class="ge-hint tour-save-hint">한 기기에서는 첫 번째 사람의 승패를 기록해요. 순위에는 컴퓨터를 포함한 경기 인원과 연승이 반영돼요. 패배해도 이번 달 최고 기록은 남아요.</p>
     <details class="ge-more">
       <summary>참가자 설정 <span id="tourRosterCount" class="tour-roster-count">나 + 컴퓨터 3명</span></summary>
       <div id="rows"></div>
@@ -395,7 +401,7 @@ details p{margin:8px 0;font-size:15.5px;line-height:1.5;color:#3d2b5c}
 <div id="game" class="wrap hidden">
   <div class="top">
     <h1 class="logo">마블</h1>
-    <button class="chip" id="muteBtn" aria-label="효과음">🔊</button>
+    <button type="button" data-arcade-music-toggle data-compact class="chip" aria-label="배경음악 켜기·끄기">♫</button><button class="chip" id="muteBtn" aria-label="효과음">🔊</button>
     <button class="chip" id="quitBtn">끝내기</button>
     <button class="chip hidden" id="exitBtn" aria-label="오쭈다 오락실로 나가기">🏠</button>
   </div>
@@ -576,9 +582,11 @@ const ga=(p,o)=>avatar(p.m,o);
 const lvOf=i=>G.level[i]||0;
 const festOf=i=>G.fest[i]||0;
 
-function save(){if((window.parent!==window&&window.parent.OjjudaAdminPreview?.isEnabled?.()===true)||window.MarbleOnline?.active())return;try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
-function clearSave(){if((window.parent!==window&&window.parent.OjjudaAdminPreview?.isEnabled?.()===true)||window.MarbleOnline?.active())return;try{localStorage.removeItem(KEY)}catch(e){}}
-function loadSave(){try{const s=localStorage.getItem(KEY);if(!s)return null;const g=JSON.parse(s);if(!g||g.over||!Array.isArray(g.players)||g.players.length<2||g.players.length>8)return null;g.players.forEach((p,i)=>p.name=cleanName(p.name)||M[i].name);return g}catch(e){return null}}
+
+function progressStorage(){return globalThis.window?.parent?.OjjudaGuestAccess?.progressStorage?.() ?? localStorage;}
+function save(){if((window.parent!==window&&window.parent.OjjudaAdminPreview?.isEnabled?.()===true)||window.MarbleOnline?.active())return;try{progressStorage().setItem(KEY,JSON.stringify(G))}catch(e){}}
+function clearSave(){if((window.parent!==window&&window.parent.OjjudaAdminPreview?.isEnabled?.()===true)||window.MarbleOnline?.active())return;try{progressStorage().removeItem(KEY)}catch(e){}}
+function loadSave(){try{const s=progressStorage().getItem(KEY);if(!s)return null;const g=JSON.parse(s);if(!g||g.over||!Array.isArray(g.players)||g.players.length<2||g.players.length>8)return null;g.players.forEach((p,i)=>p.name=cleanName(p.name)||M[i].name);return g}catch(e){return null}}
 
 /* ================= setup ================= */
 let setupN=4,setupR=25;

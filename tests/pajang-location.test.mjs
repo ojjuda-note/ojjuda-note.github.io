@@ -7,7 +7,7 @@ const fix=accuracy=>({coords:{latitude:37.5665,longitude:126.978,accuracy}});
 const cell={latCell:3757,lonCell:12698};
 function environment(t,geolocation){
   globalThis.OjjudaLocation.forget('member');
-  for(const [key,value] of Object.entries({navigator:{geolocation},window:new EventTarget(),document:{querySelector:()=>null}})){
+  for(const [key,value] of Object.entries({navigator:{geolocation,permissions:{query:async()=>({state:'granted'})}},window:new EventTarget(),document:{querySelector:()=>null}})){
     const descriptor=Object.getOwnPropertyDescriptor(globalThis,key);
     Object.defineProperty(globalThis,key,{configurable:true,writable:true,value});
     t.after(()=>descriptor?Object.defineProperty(globalThis,key,descriptor):delete globalThis[key]);
@@ -18,7 +18,7 @@ test('a usable fast fix uploads only the coarse cell and manual retry ignores ol
   const calls=[];environment(t,{getCurrentPosition(ok,fail,options){calls.push(options);ok(fix(30));}});
   assert.deepEqual(await readLocationCell(),cell);
   assert.deepEqual(await readLocationCell({fresh:true}),cell);
-  assert.equal(calls[0].maximumAge,30000);assert.equal(calls[1].maximumAge,0);
+  assert.equal(calls[0].maximumAge,0,'the browser cache may contain another app’s fix');assert.equal(calls[1].maximumAge,0);
 });
 
 test('a coarse initial fix improves during a bounded precise watch',async t=>{
@@ -55,10 +55,11 @@ test('precise errors remain distinct and the watch always ends',async t=>{
 });
 
 test('cancel ignores late callbacks and stops an active precise watch',async t=>{
-  const controller=new AbortController(),cleared=[];let late;
-  environment(t,{getCurrentPosition(ok){ok(fix(4000));},watchPosition(ok){late=ok;return 14;},clearWatch(id){cleared.push(id);}});
+  const controller=new AbortController(),cleared=[];let late,started;
+  const watching=new Promise(resolve=>{started=resolve;});
+  environment(t,{getCurrentPosition(ok){ok(fix(4000));},watchPosition(ok){late=ok;started();return 14;},clearWatch(id){cleared.push(id);}});
   const pending=readLocationCell({signal:controller.signal});
-  await Promise.resolve();await Promise.resolve();controller.abort();
+  await watching;controller.abort();
   await assert.rejects(pending,{name:'AbortError'});late(fix(20));assert.deepEqual(cleared,[14]);
 });
 
@@ -82,6 +83,26 @@ test('entry respects off, preserves failures, and checks the account before uplo
   denied=true;const failed=await prepareLocation(state,db,'member');assert.equal(failed.locationEnabled,true);assert.ok(failed.locationNotice.includes('권한'));assert.equal(writes,0);
   denied=false;account='other';await prepareLocation(state,db,'member');assert.equal(writes,0);
   account='member';const success=await prepareLocation(state,db,'member');assert.equal(success.radarOn,true);assert.equal(writes,1);
+});
+
+test('reopening Pajang after a one-time grant expires waits for the location button',async t=>{
+  let reads=0,writes=0,permission='granted';
+  environment(t,{getCurrentPosition(ok){reads++;ok(fix(40));}});
+  navigator.permissions.query=async()=>({state:permission});
+  const state={me:{id:'profile'},locationEnabled:true,locationVersion:1};
+  const db={auth:{getSession:async()=>({data:{session:{user:{id:'member'}}}})},rpc:async(name)=>{
+    if(name==='ojjuda_location_preference')return {data:{enabled:true,version:1}};
+    writes++;return {data:{...state,radarOn:true}};
+  }};
+  assert.equal((await prepareLocation(state,db,'member')).radarOn,true);
+  permission='prompt';
+  for(let visit=0;visit<2;visit++){
+    const result=await prepareLocation(state,db,'member');
+    assert.equal(result.locationNotice,'');assert.equal(result.locationChecked,true);
+  }
+  assert.equal(reads,1);assert.equal(writes,1);
+  assert.deepEqual(await readLocationCell({db,accountId:'member',allowDisabled:true,fresh:true}),cell);
+  assert.equal(reads,2);
 });
 
 test('leaving during entry stops the lookup and never saves a location',async t=>{

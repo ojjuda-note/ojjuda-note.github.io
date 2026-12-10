@@ -9,7 +9,7 @@ window.OJJUDA_CONFIG = {
 
 // Standalone tools and member history share one auth client, including during SDK loading.
 (() => {
-  if (window.OjjudaGetClient) return;
+  if (window.OjjudaGetClient || (typeof document !== 'undefined' && document.currentScript?.hasAttribute('data-junior-route-only'))) return;
   let pending;
   window.OjjudaGetClient = () => {
     if (window.ojjudaSupabase?.auth) return Promise.resolve(window.ojjudaSupabase);
@@ -34,10 +34,31 @@ window.OJJUDA_CONFIG = {
   };
 })();
 
-// Shared entry point: activity is recorded only for signed-in members on the live site.
+// Select the appropriate home on deep links before loading member navigation.
 (() => {
-  if (typeof document === 'undefined' || !['ojjuda.kr', 'www.ojjuda.kr'].includes(location.hostname.toLowerCase())) return;
+  if (typeof document === 'undefined' || !location.pathname) return;
+  const path = location.pathname;
+  const juniorHome = '/agit/junior/';
+  const project = new URL(window.OJJUDA_CONFIG.supabaseUrl).hostname.split('.')[0];
+  const sessionKey = 'sb-' + project + '-auth-token';
+  const accountPage = ['/', '/index.html'].includes(path);
+  const informationPage = ['/terms.html', '/privacy.html'].includes(path) || path.startsWith('/agit/guardian/');
+  const juniorPage = path === juniorHome || path === juniorHome + 'index.html';
+  function routeJunior() {
+    let user;
+    try {
+      const stored = JSON.parse(localStorage.getItem(sessionKey));
+      user = stored?.user;
+    } catch { return false; }
+    if (user?.role !== 'agit_junior' && user?.app_metadata?.agit_guardian_account !== true) return false;
+    if (!juniorPage && !accountPage && !informationPage) location.replace(juniorHome);
+    return true;
+  }
+  window.addEventListener?.('storage', event => { if (event.key === sessionKey) routeJunior(); });
+  window.addEventListener?.('pageshow', event => { if (event.persisted) routeJunior(); });
+  if (routeJunior() || juniorPage || path.startsWith('/agit/guardian/') || document.currentScript?.hasAttribute('data-junior-route-only')) return;
+  if (!['ojjuda.kr', 'www.ojjuda.kr'].includes(location.hostname.toLowerCase())) return;
   const activityScript = document.createElement('script');
-  activityScript.src = '/shared/activity/member-navigation.js?v=20261121-pajang-visits1';
+  activityScript.src = '/shared/activity/member-navigation.js?v=20261210-cleanup1';
   document.head.append(activityScript);
 })();

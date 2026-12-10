@@ -4,7 +4,9 @@ import {maskedTextLength} from "../../../../shared/content/text-length.mjs";
 import type {Slot,Station} from "../lib/station";
 import {I} from "./icons";
 
-export type AnswerEditTarget={owner:string;day:string;slot:Slot;question:string;body:string};
+export type AnswerEditTarget={owner:string;day:string;slot:Slot;question:string;body:string;
+  // The three samples the question was published with, so 수정 keeps its 객관식.
+  samples?:string[]|null};
 type Account=Awaited<ReturnType<typeof openAccount>>;
 const changedAccount="계정이 바뀌었어요. 창을 닫고 답변 목록을 다시 열어 주세요.";
 function editError(error:unknown){
@@ -22,10 +24,12 @@ export function AnswerEditForm({answer,onBusyChange,onDirtyChange,onSaved}:{
   onSaved:(station:Station)=>boolean;
 }){
   const [value,setValue]=useState(answer.body),[error,setError]=useState("");
+  const [picked,setPicked]=useState(answer.samples?.includes(answer.body)?answer.body:"");
   const [account,setAccount]=useState<Account|null>(null);
   const [busy,setBusy]=useState(false),[checking,setChecking]=useState(true),[blocked,setBlocked]=useState(false);
   const [attempt,setAttempt]=useState(0);
   const length=maskedTextLength(value),tooLong=length>220;
+  const samples=(answer.samples??[]).filter(sample=>typeof sample==="string"&&sample.trim());
   const active=useRef(true),locked=useRef(false);
   const request=useRef<AbortController|null>(null);
   function markDirty(next:boolean){onDirtyChange(next);}
@@ -70,7 +74,7 @@ export function AnswerEditForm({answer,onBusyChange,onDirtyChange,onSaved}:{
       const controller=new AbortController();request.current=controller;
       timeout=setTimeout(()=>controller.abort(),15000);
       const {data,error}=await account.db.rpc("pajang_member",{p_action:"edit-history-answer",p_data:{
-        day:answer.day,slot:answer.slot,body,previousBody:answer.body,expectedPerson:answer.owner
+        day:answer.day,slot:answer.slot,body,previousBody:answer.body,expectedPerson:answer.owner,expectedQuestion:answer.question
       }}).setHeader("Authorization",`Bearer ${session.access_token}`).abortSignal(controller.signal);
       if(!active.current||!account.isCurrent())throw Error("account_changed");
       if(error)throw error;
@@ -97,12 +101,24 @@ export function AnswerEditForm({answer,onBusyChange,onDirtyChange,onSaved}:{
     <p className="sub"><time dateTime={answer.day}>{answer.day.replaceAll("-",".")}</time> · {answer.slot==="am"?"오전":"오후"}</p>
     <p className="questionbox">{answer.question}</p>
     <p className="sub" id="history-answer-help">답변 내용만 바뀌며, 작성일은 그대로예요.</p>
-    <label className="formlabel" htmlFor="history-answer-body">내 이야기</label>
-    <textarea id="history-answer-body" value={value} rows={4} required autoFocus data-autofocus
-      disabled={busy||blocked} aria-invalid={tooLong||undefined}
-      aria-describedby={"history-answer-help history-answer-count"+(tooLong?" history-answer-limit":"")}
-      onChange={event=>{const next=event.target.value;setValue(next);markDirty(next.trim()!==answer.body.trim());setError("");}}/>
-    <div className="counter" id="history-answer-count">{length} / 220</div>
+    <div className="pajang-answer-split">
+      {samples.length?<fieldset className="pajang-choices" disabled={busy||blocked}>
+        <legend>객관식</legend>
+        {samples.map(sample=><label className="pajang-option" key={sample}>
+          <input type="radio" name="history-sample-answer" checked={picked===sample}
+            onChange={()=>{setPicked(sample);setValue(sample);markDirty(sample.trim()!==answer.body.trim());setError("");}}/>
+          {sample}</label>)}
+      </fieldset>:null}
+      <div className="pajang-written">
+        <label className="formlabel" htmlFor="history-answer-body">{samples.length?"주관식":"내 이야기"}</label>
+        <textarea id="history-answer-body" value={value} rows={4} required autoFocus data-autofocus
+          disabled={busy||blocked} aria-invalid={tooLong||undefined}
+          aria-describedby={"history-answer-help history-answer-count"+(tooLong?" history-answer-limit":"")}
+          placeholder={samples.length?"직접 쓰기":undefined}
+          onChange={event=>{const next=event.target.value;setPicked("");setValue(next);markDirty(next.trim()!==answer.body.trim());setError("");}}/>
+        <div className="counter" id="history-answer-count">{length} / 220</div>
+      </div>
+    </div>
     {tooLong&&<p className="error" id="history-answer-limit" role="alert">답변은 220자까지 적을 수 있어요.</p>}
     {checking&&<p className="sub" role="status">계정을 확인하고 있어요.</p>}
     {error&&<p className="error" role="alert">{error}</p>}

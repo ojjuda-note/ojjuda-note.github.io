@@ -7,9 +7,28 @@ ojjuda-service-banners {
 .ojjuda-service-banners {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 7px;
   width: 100%;
   min-width: 0;
+}
+/* Five cards must fill every row: the last one takes the leftover width. */
+.ojjuda-service-banners[data-banner-count="5"] .ojjuda-service-banner:nth-child(5) {
+  grid-column: span 2;
+}
+@media (min-width: 560px) {
+  .ojjuda-service-banners {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* 3 + 2 leaves no hole when the second row splits the width in half. */
+  .ojjuda-service-banners[data-banner-count="5"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .ojjuda-service-banners[data-banner-count="5"] .ojjuda-service-banner {
+    grid-column: span 2;
+  }
+  .ojjuda-service-banners[data-banner-count="5"] .ojjuda-service-banner:nth-child(n+4) {
+    grid-column: span 3;
+  }
 }
 .ojjuda-service-banners .ojjuda-service-banner {
   --service-ink: #614630;
@@ -21,17 +40,18 @@ ojjuda-service-banners {
   box-sizing: border-box;
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 46%;
+  grid-template-columns: minmax(0, 1fr) 44px;
   align-items: center;
+  gap: 6px;
   min-width: 0;
-  min-height: 112px;
+  min-height: 58px;
   margin: 0;
-  padding: 12px 6px 12px 14px;
+  padding: 8px 9px 8px 12px;
   overflow: hidden;
   border: 1px solid var(--service-line);
-  border-radius: 17px;
+  border-radius: 13px;
   background: radial-gradient(ellipse at 75% 5%, #ffffffa3, transparent 65%), linear-gradient(120deg, var(--service-start), var(--service-end));
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--service-line) 62%, transparent), inset 0 1px 0 #ffffffb3;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--service-line) 62%, transparent), inset 0 1px 0 #ffffffb3;
   color: var(--service-ink);
   font-family: var(--font-b, var(--sans, system-ui, sans-serif));
   text-align: left;
@@ -42,8 +62,8 @@ ojjuda-service-banners {
 /* The public Pajang gate has its own anchor layout and tighter nested gutters. */
 #gate .ojjuda-service-banners .ojjuda-service-banner {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 36%;
-  padding-inline: 10px 4px;
+  grid-template-columns: minmax(0, 1fr) 38px;
+  padding-inline: 10px 8px;
   color: var(--service-ink);
 }
 .ojjuda-service-banners [data-service="park"] {
@@ -62,49 +82,70 @@ ojjuda-service-banners {
   --service-end: #e4cfee;
   --service-line: #dec2db;
 }
+.ojjuda-service-banners [data-service="focus"] {
+  --service-ink: #274457;
+  --service-muted: #496678;
+  --service-accent: #37617a;
+  --service-start: #eaf4fa;
+  --service-end: #c4dae8;
+  --service-line: #b8cfde;
+}
+.ojjuda-service-banners [data-service="star"] {
+  --service-ink: #1f3356;
+  --service-muted: #43577a;
+  --service-accent: #31538c;
+  --service-start: #ebf2ff;
+  --service-end: #c6d7f5;
+  --service-line: #b6c8eb;
+}
+.ojjuda-service-banners [data-service="lifetime"] {
+  --service-ink: #38365e;
+  --service-muted: #58567d;
+  --service-accent: #524d8a;
+  --service-start: #f1effc;
+  --service-end: #d4cff0;
+  --service-line: #c7c1e6;
+}
 .ojjuda-service-banner-copy {
   position: relative;
   z-index: 1;
   display: grid;
   justify-items: start;
-  gap: 5px;
+  gap: 2px;
   min-width: 0;
 }
 .ojjuda-service-banner-copy strong {
   color: var(--service-ink);
-  font-size: clamp(18px, 4.8vw, 23px);
+  font-size: clamp(14px, 3.8vw, 16px);
   font-weight: 750;
-  line-height: 1.25;
+  line-height: 1.2;
   letter-spacing: -.035em;
+  white-space: nowrap;
 }
 .ojjuda-service-banner-copy small {
   color: var(--service-muted);
   font-size: 11px;
   font-weight: 550;
-  line-height: 1.45;
+  line-height: 1.28;
   letter-spacing: -.025em;
   word-break: keep-all;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 .ojjuda-service-banner-arrow {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 22px;
-  margin-top: 3px;
-  border: 1px solid #ffffff99;
-  border-radius: 8px;
-  background: #ffffff80;
-  color: var(--service-accent);
-  font: 600 18px/1 system-ui, sans-serif;
+  display: none;
 }
 .ojjuda-service-banner-art {
   display: block;
-  width: 100%;
-  height: auto;
-  max-height: 110px;
+  width: 40px;
+  height: 40px;
+  max-height: 40px;
+  justify-self: end;
+  border-radius: 9px;
   object-fit: contain;
-  filter: drop-shadow(0 5px 5px #44351d16);
+  filter: drop-shadow(0 3px 4px #44351d14);
   pointer-events: none;
 }
 .ojjuda-service-banners .ojjuda-service-banner:focus-visible {
@@ -129,6 +170,18 @@ ojjuda-service-banners {
   --service-ink: #f9e8f2; --service-muted: #e6c9e0; --service-accent: #f0bedc;
   --service-start: #443147; --service-end: #674864; --service-line: #876781;
 }
+:root[data-theme="dark"] .ojjuda-service-banners [data-service="focus"] {
+  --service-ink: #e2f1fa; --service-muted: #c2dae8; --service-accent: #add4eb;
+  --service-start: #263a47; --service-end: #405a66; --service-line: #5b7987;
+}
+:root[data-theme="dark"] .ojjuda-service-banners [data-service="star"] {
+  --service-ink: #e4eeff; --service-muted: #c4d5f2; --service-accent: #b3cffc;
+  --service-start: #1f2c44; --service-end: #324869; --service-line: #4d678f;
+}
+:root[data-theme="dark"] .ojjuda-service-banners [data-service="lifetime"] {
+  --service-ink: #eceaff; --service-muted: #cecaf0; --service-accent: #c5bfff;
+  --service-start: #2d2b47; --service-end: #45426b; --service-line: #625e8c;
+}
 :root[data-theme="dark"] .ojjuda-service-banners .ojjuda-service-banner {
   background: radial-gradient(ellipse at 75% 5%, #ffffff12, transparent 65%), linear-gradient(120deg, var(--service-start), var(--service-end));
   box-shadow: 0 3px 0 color-mix(in srgb, var(--service-line) 50%, transparent), inset 0 1px 0 #ffffff16;
@@ -137,4 +190,17 @@ ojjuda-service-banners {
 @media (prefers-reduced-motion: reduce) {
   .ojjuda-service-banners .ojjuda-service-banner { transition: none; }
   .ojjuda-service-banners .ojjuda-service-banner:hover { transform: none; }
+}
+
+.ojjuda-service-banners .focus-test-link {
+  grid-column: 1 / -1;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 4px;
+  font-size: .875rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }

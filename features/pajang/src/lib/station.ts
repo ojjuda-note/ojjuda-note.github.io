@@ -1,4 +1,5 @@
 import type { RadarBand } from "./radar";
+import type {RelationshipIntentKey} from "./profile-preferences.mjs";
 export const interests = [
   {key:"vinyl", name:"음악", bg:"#e9e5f7"}, {key:"coffee", name:"카페", bg:"#f9e1cb"},
   {key:"walk", name:"산책", bg:"#dfead9"}, {key:"camera", name:"사진", bg:"#dce8f2"},
@@ -62,12 +63,28 @@ export function themeFor(day: string, slot: Slot) {
   const index = 2 * days + (slot === "am" ? -1 : 0);
   return themes[(index % themes.length + themes.length) % themes.length];
 }
-export type Person = {id:string; name:string; age?:number|null; region:string; interest:string; body?:string; at?:number; range?:RadarBand; bearing?:number; sameCell?:boolean};
-export type NearbyAnswer = {day:string;slot:Slot;question:string;body:string;at:number;likeCount?:number;liked?:boolean};
-export type NearbyPerson = Person & {answers?:NearbyAnswer[]};
+export type Person = {avatarId?:number;gender?:string|null;id:string; name:string; age?:number|null; region:string; interest:string; body?:string; at?:number; range?:RadarBand; bearing?:number; sameCell?:boolean};
+export type NearbyAnswer = {kind:"question"|"balance";day:string;slot:Slot;question:string;body:string;at:number;
+  choice?:number;reason?:string;questionIndex?:number;likeCount?:number;liked?:boolean};
+export type DiscoveryAnswer = {
+  peer:string; avatarId?:number; gender?:string|null; name:string; region:string; interest:string;
+  day:string; slot:Slot; at:number; question:string; body:string;
+  own:boolean; sent:boolean; received:boolean;
+  liked?:boolean; likeCount?:number;
+  relationship_intents?:RelationshipIntentKey[];
+};
+export type NearbyPerson = Person & {answers?:NearbyAnswer[];locationBasis?:"last-answer";locationAt?:number};
 export type Signal = {src:string;dst:string;day:string;note:string;at:number};
 export type Message = {id:string;src:string;dst:string;body:string;at:number};
-export type Station = {day:string;slot:Slot;question?:{id:number;q:string[];answers:string[]};nextAt:string;me:Person|null;people:Person[];nearbyPeople?:NearbyPerson[];signals:Signal[];messages:Message[];authenticated:boolean; remaining:number; freeRemaining?:number; paidRemaining?:number; purchasingEnabled?:boolean; radarOn?:boolean; radarDirectionOn?:boolean; locationEnabled?:boolean; locationVersion?:number; locationNotice?:string};
+export type StationQuestion = {id:number;kind?:"balance"|"question";q:string[];answers:string[];balanceIndex?:number;label?:string;category?:string};
+export type Station = {day:string;slot:Slot;question?:StationQuestion|null;nextAt:string;me:Person|null;people:Person[];nearbyPeople?:NearbyPerson[];signals:Signal[];messages:Message[];authenticated:boolean; remaining:number; freeRemaining?:number; paidRemaining?:number; purchasingEnabled?:boolean; radarOn?:boolean; radarDirectionOn?:boolean; locationEnabled?:boolean; locationVersion?:number; locationNotice?:string};
+// Only a server-issued question may open a current answer window. Missing or
+// exhausted windows must never acquire one of the local demonstration themes.
+export function currentStationQuestion(station:Pick<Station,"question">):StationQuestion|null {
+  const question=station.question;
+  return question&&Number.isSafeInteger(question.id)&&question.id>=0&&Array.isArray(question.q)
+    &&question.q.every(line=>typeof line==="string")&&question.q.some(line=>line.trim())?question:null;
+}
 export const badges = (key:string) => interests.find(x=>x.key===key)||{key:"",name:"",bg:"#eae5ee"};
 export function introDetails(person:Pick<Person,"region"|"interest">) {
   return [person.region,badges(person.interest).name].filter(Boolean).join(" · ");
@@ -92,4 +109,10 @@ export function signalsWith(s:Station,id:string):Relationship {
     signalIndexes.set(s,peers);
   }
   return peers.get(id)??unrelated;
+}
+
+export function profileGender(value?:string|null) {
+  if(value==="male"||value==="남성"||value==="남")return {tone:"male",name:"남성"} as const;
+  if(value==="female"||value==="여성"||value==="여")return {tone:"female",name:"여성"} as const;
+  return undefined;
 }

@@ -4,10 +4,9 @@
 
   const gameIds = ['spot', 'sacheonseong', 'archery', 'mines', 'breakout', 'stacker', 'solitaire', 'screw', 'mole', 'saetbyeol', 'runner'];
   const consonants = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-  const visitPages = [
+  const previousVisitPages = [
     {id:'festival', name:'축제'},
     {id:'restaurants', name:'맛집'},
-    {id:'fanpages', name:'팬페이지'},
     {id:'group', name:'그룹'}
   ];
   const missionLabels = {
@@ -56,9 +55,9 @@
     return ['park', 'baseball', 'quiz', 'recommend', 'visit'];
   }
   function visitTarget(date = kstDate()) {
-    // Start with festivals on 2026-11-10, then rotate one destination per KST day.
+    if (date >= '2026-12-04') return {id:'apps', name:'앱 방문'};
     const offset = dayNumber(date) - dayNumber('2026-11-10');
-    return visitPages[((offset % visitPages.length) + visitPages.length) % visitPages.length];
+    return previousVisitPages[((offset % previousVisitPages.length) + previousVisitPages.length) % previousVisitPages.length];
   }
   function quizMode(date = kstDate()) {
     return dayNumber(date) % 2 === 0 ? 'chosung' : 'trivia';
@@ -77,7 +76,7 @@
     const key = calendar?.resolve(instant) || season;
     const names = {spring:'봄', summer:'여름', autumn:'가을', winter:'겨울'};
     const entry = calendar?.catalog?.[key];
-    return {key, season, name:entry?.name || names[key] || '오늘', headline:entry?.headline || ['오늘도','잘 왔어!'], copy:entry?.copy || '잠깐 쉬다가, 한 판 놀다 가.'};
+    return {key, season, name:entry?.name || names[key] || '오늘', headline:entry?.headline || ['오늘도','여기서 만나!'], copy:entry?.agitCopy || entry?.copy || '단체 사진 한 장 올리고, 우리 모임에 안부를 전해요.'};
   }
   function safeState(settings) {
     const raw = settings && typeof settings.agitHub === 'object' && settings.agitHub || {};
@@ -141,10 +140,18 @@
     return save(settings, state, date);
   }
   function trivia(date = kstDate()) {
-    return triviaQuestions[((dayNumber(date) % triviaQuestions.length) + triviaQuestions.length) % triviaQuestions.length];
+    return triviaQuestions[quizQuestionIndex(date, 'trivia', triviaQuestions.length)];
   }
   function chosung(date = kstDate()) {
-    return wordQuestions[((dayNumber(date) % wordQuestions.length) + wordQuestions.length) % wordQuestions.length];
+    return wordQuestions[quizQuestionIndex(date, 'chosung', wordQuestions.length)];
+  }
+  function quizQuestionIndex(date, mode, count) {
+    // Keep already-issued questions through Dec 10. Each format then advances
+    // once on its own day, so alternating formats still use their whole pool.
+    const start = '2026-12-11', day = dayNumber(date);
+    const first = dayNumber(start) + (quizMode(start) === mode ? 0 : 1);
+    const index = date < start ? day : first + Math.max(0, Math.floor((day - first) / 2));
+    return ((index % count) + count) % count;
   }
   function initials(word) {
     return Array.from(word).map(char => {
@@ -183,16 +190,17 @@
       ? '<span class="agit-baseball-chip is-out">OUT · 아웃</span>'
       : `<span class="agit-baseball-chip is-strike">${Number(strike)} 스트라이크</span><span class="agit-baseball-chip is-ball">${Number(ball)} 볼</span>`;
   }
-  function missionMarkup(settings, date) {
-    const today = missions(date), done = today.filter(id => isComplete(settings, id, date)).length;
+  function missionMarkup(settings, date, communityOnly = false) {
+    const today = missions(date).filter(id => !communityOnly || id !== 'recommend');
+    const done = today.filter(id => isComplete(settings, id, date)).length;
     return `<section class="agit-quests" id="agit-missions" aria-label="오늘의 미션">
       <header class="agit-quest-head"><h2>오늘의 미션</h2><div class="agit-quest-summary"><div class="agit-quest-meter" role="progressbar" aria-valuemin="0" aria-valuemax="${today.length}" aria-valuenow="${done}" aria-valuetext="${today.length}개 중 ${done}개 완료" aria-label="미션 완료"><span style="width:${done/today.length*100}%" aria-hidden="true"></span></div><span class="agit-quest-tally" aria-hidden="true"><b>${done}</b><small>/ ${today.length}</small></span></div></header>
       <div class="agit-quest-grid">${today.map((id,i) => {
         const target=id==='visit'?visitTarget(date):null;
-        const [label]=target?[`${target.name} 페이지 들어가기`,'🚪']:
+        const [label]=target?.id==='apps'?['오쭈다 같이 방문']:target?[`${target.name} 페이지 들어가기`,'🚪']:
           id==='quiz'?(quizMode(date)==='chosung'?['초성 퀴즈','🔤']:['상식 퀴즈','💡']):missionLabels[id];
-        const compactLabel=target?`${target.name}방문`:id==='park'?'공원가기':id==='recommend'?'추천게임':id==='quiz'?label.replace(' ',''):label;
-        const displayLabel=target?target.name:id==='park'?'공원':compactLabel;
+        const compactLabel=target?.id==='apps'?label:target?`${target.name}방문`:id==='park'?'공원에 글쓰기':id==='recommend'?'추천게임':id==='quiz'?label.replace(' ',''):label;
+        const displayLabel=target?target.name:id==='park'?'공원 글쓰기':compactLabel;
         const finished=isComplete(settings,id,date);
         return `<button type="button" class="agit-quest-card agit-quest-card--${i+1}${finished?' is-done':''}" data-act="agit-task" data-v="${id}" title="${label}" aria-label="${finished?'완료한 미션':'오늘의 미션'}: ${compactLabel}">
           <span class="agit-quest-orb" aria-hidden="true"><img class="agit-quest-icon" src="/features/home/mission-icons/${id}.svg?v=20261121-mission-capsules1" width="32" height="32" alt="" decoding="async">${finished?'<span class="agit-quest-check">✓</span>':''}</span>
@@ -202,11 +210,12 @@
   }
   function guestEntrance(theme) {
     return `<header class="agit-hero agit-guest-hero" data-guest-entrance aria-label="아지트 시작하기">
-      <div class="agit-entry-top"><span>OJJUDA · AGIT</span><span>${escapeHtml(theme.name)}의 아지트</span></div>
-      <div class="agit-entry-story"><h1>취향이 모이는<br><em>우리의 아지트</em></h1><p>가볍게 놀고, 다정하게 나눠요.</p></div>
-      <figure class="agit-entry-art"><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" fetchpriority="high"><figcaption>잠깐의 여유, 함께하는 즐거움.</figcaption></figure>
-      <nav class="agit-entry-actions" aria-label="아지트 계정 시작"><a class="agit-entry-primary" href="/?auth=signup&next=world">회원가입 <span aria-hidden="true">↗</span></a><a class="agit-entry-secondary" href="/?auth=login&next=world">로그인</a></nav>
-      <p class="agit-entry-note">게임부터 일상 이야기까지, 한곳에서.</p>
+      <div class="agit-entry-top">${escapeHtml(theme.name)}의 아지트</div>
+      <div class="agit-entry-story"><h1>우리 모임의<br><em>파티룸</em></h1></div>
+      <figure class="agit-entry-art" aria-hidden="true"><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" fetchpriority="high"></figure>
+      <p class="agit-entry-copy">모이면 신나고, 놀수록 가까워지는 우리. 동아리 친구도 새 얼굴도 편하게 어울려요.</p>
+      <div class="agit-entry-actions"><nav class="agit-entry-services" aria-label="오쭈다 둘러보기"><button type="button" class="agit-entry-primary" data-act="tab" data-tab="arcade">오락실 둘러보기</button><a class="agit-entry-secondary" href="/park/">공원</a><a class="agit-entry-secondary" href="/pajang/">파장</a></nav><nav class="agit-entry-account" aria-label="아지트 계정"><a id="agit-entry-signup" href="/?auth=signup&next=world&from=agit">회원가입</a><a id="agit-entry-login" href="/?auth=login&next=world&from=agit">로그인</a></nav></div>
+      <p class="agit-entry-note">그룹을 만들거나 가입하려면 로그인해 주세요.</p>
     </header>`;
   }
   function markup(settings, games, date = kstDate(), options = {}) {
@@ -218,59 +227,49 @@
     const streak = visitStreak(settings, date);
     const [, month, day] = date.split('-');
     const weekday = ['일','월','화','수','목','금','토'][new Date(date+'T00:00:00Z').getUTCDay()];
-    const dailyItems = new Map(Object.entries(games || {}).filter(([, r]) => r.test && !(r.age >= 19)));
-    // The four daily destinations follow a fixed, easy-to-scan order.
-    const lifeItems = ['group', 'restaurants', 'festival']
-      .filter(id => dailyItems.has(id))
-      .map(id => ({id, item: dailyItems.get(id)}));
-    lifeItems.push({id:'fanpages'});
-    const dailyHints = {group:'함께하는 이야기',festival:'이번 주 어디 갈까?',restaurants:'맛있는 발견',tour:'가볍게 떠나요'};
     return `<div class="agit-hub" id="agit-hub-view" data-agit-hub data-agit-season="${theme.season}" data-agit-theme="${theme.key}">
-      ${options.guest ? guestEntrance(theme) : `      <header class="agit-hero" aria-label="아지트">
+      ${options.guest ? guestEntrance(theme) : `      <header class="agit-hero" aria-label="오쭈다 아지트 · 우리 모임의 파티룸">
         <div class="agit-hero-story">
-          <span class="agit-hero-eyebrow"><span aria-hidden="true">✦</span> ${Number(month)}월 ${Number(day)}일 ${weekday}요일 <strong>${escapeHtml(theme.name)} 테마</strong></span>
+          <span class="agit-hero-eyebrow">${Number(month)}월 ${Number(day)}일 ${weekday}요일 <strong>${escapeHtml(theme.name)} 테마</strong></span>
           <h1><span class="agit-hero-highlight">${escapeHtml(theme.headline[0])} <em>${escapeHtml(theme.headline[1])}</em></span></h1>
-          <p><span class="agit-hero-highlight agit-hero-highlight--copy">${escapeHtml(theme.copy)}</span></p>
+          <p><span class="agit-hero-highlight agit-hero-highlight--copy" data-agit-home-copy>${escapeHtml(options.greeting || theme.copy)}</span></p>
+          <button type="button" class="btn agit-my-groups" data-act="agit-my-groups">내 그룹 바로가기</button>
         </div>
         <section class="agit-hero-pick" id="agit-recommend" aria-label="오늘의 추천게임">
             <div class="agit-pick-top">오늘의 추천게임 <span>매일 바뀌어요</span></div>
-            ${game ? `<div class="agit-pick-body"><div class="agit-pick-art"><img src="/assets/design/games/${game.id}.svg" alt="" width="62" height="62" loading="lazy"></div><div class="agit-pick-foot"><strong>${escapeHtml(game.name)}</strong><button type="button" class="agit-play-button" data-act="agit-play" data-v="${game.id}" aria-label="${escapeHtml(game.name)} 게임 시작">한 판 놀기 <span aria-hidden="true">↗</span></button></div></div>` : '<p>추천게임을 준비하고 있어요.</p>'}
+            ${game ? `<div class="agit-pick-body"><div class="agit-pick-art"><img src="/assets/design/games/${game.id}.svg" alt="" width="62" height="62" loading="lazy"></div><div class="agit-pick-foot"><strong>${escapeHtml(game.name)}</strong><button type="button" class="agit-play-button" data-act="agit-play" data-v="${game.id}" aria-label="${escapeHtml(game.name)} 게임 시작">한 판 놀기</button></div></div>` : '<p>추천게임을 준비하고 있어요.</p>'}
           </section>
-        <div class="agit-hero-visual" aria-hidden="true"><span class="agit-hero-halo"></span><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" loading="eager" fetchpriority="high"></div>
+        <div class="agit-hero-visual" aria-hidden="true"><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" loading="eager" fetchpriority="high"></div>
       </header>`}
       <section class="agit-checkin" id="agit-stamp" aria-label="방문 도장">
-        <div class="agit-checkin-label"><span class="agit-checkin-symbol" aria-hidden="true">✿</span><div><h2>방문 도장</h2><small>${streak?streak+'일 연속 방문 중!':'오늘부터 시작해요'} <span aria-hidden="true">·</span> 이번 주 ${stampedCount}/7</small></div></div>
+        <div class="agit-checkin-label"><div><h2>방문 도장</h2><small>${streak?streak+'일 연속 방문 중!':'오늘부터 시작해요'} <span aria-hidden="true">·</span> 이번 주 ${stampedCount}/7</small></div></div>
         <div class="agit-stamp-days">${weekDays.map(d => {
           const name=['일','월','화','수','목','금','토'][new Date(d+'T00:00:00Z').getUTCDay()],on=state.stamps.includes(d),upcoming=d>date;
           return `<div class="agit-stamp-day${on?' is-stamped':''}${d===date?' is-today':''}${upcoming?' is-upcoming':''}" aria-label="${d} ${on?'방문 완료':upcoming?'방문 예정':'미방문'}"><span>${name}</span><strong aria-hidden="true">${on?'✓':'·'}</strong><small>${Number(d.slice(-2))}</small></div>`;
         }).join('')}</div>
-        <button type="button" class="agit-stamp-button" data-act="agit-stamp"${stamped?' disabled':''}>${stamped?'오늘 도장 완료 ✓':'도장 콕 찍기 ✦'}</button>
+        <button type="button" class="agit-stamp-button" data-act="agit-stamp"${stamped?' disabled':''}>${stamped?'오늘 도장 완료 ✓':'도장 콕 찍기'}</button>
       </section>
-      ${missionMarkup(settings,date)}
-      <section class="agit-life" id="agit-daily" aria-label="일상"><header class="agit-section-head"><div><span class="agit-section-kicker">쉬어 가는 곳</span><h2>일상 둘러보기</h2></div></header>
-        <div class="agit-life-grid">${lifeItems.map(({id,item},i) => {
-           if(id==='fanpages')return `<a class="agit-life-tile agit-life-tile--4" href="/features/fanpages/index.html" data-act="agit-fan" aria-label="팬페이지"><span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span><span class="agit-life-art"><img src="/features/home/daily-fanpages.webp" alt="" width="600" height="400" loading="lazy"></span><span class="agit-life-title"><strong>팬페이지</strong><small>좋아하는 이야기</small></span></a>`;
-          if(!/^[a-z0-9_]+$/.test(id))return '';
-          const cover=['group','restaurants','festival'].includes(id) ? `/features/home/daily-${id}.webp` : `/assets/design/games/${id}.svg`;
-          return `<button type="button" class="agit-life-tile agit-life-tile--${id==='festival'?2:id==='group'?1:id==='restaurants'?3:i%4+1}" data-act="agit-daily" data-v="${id}" aria-label="${escapeHtml(item.name)}${item.memberOnly?' · 회원 전용':''}">
+      ${options.guest ? '' : missionMarkup(settings,date,options.communityOnly)}
+      <section class="agit-life" id="agit-daily" aria-label="일상"><header class="agit-section-head"><div><h2>일상 둘러보기</h2></div></header>
+        <div class="agit-life-grid">
+          <a class="agit-life-tile agit-life-tile--1" href="/doori/" aria-label="오쭈다 같이">
             <span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span>
-            <span class="agit-life-art"><img src="${cover}" alt="" width="600" height="400" loading="lazy"></span>
-            <span class="agit-life-title"><strong>${escapeHtml(item.name)}</strong><small>${item.memberOnly?'회원 전용':escapeHtml(dailyHints[id]||'구경하기')}</small></span>
-          </button>`;
-        }).join('')}</div>
+            <span class="agit-life-art agit-life-art--scene"><img src="/features/home/theme-illustrations/classic.webp" alt="" width="960" height="640" loading="lazy"></span>
+            <span class="agit-life-title"><strong>오쭈다 같이</strong><small>일기 · 사진 · 일정</small></span>
+          </a>
+
+        </div>
       </section>
-      <nav class="agit-reading-grid" aria-label="바이오리듬과 운세">
-        <a class="agit-reading-card agit-biorhythm-banner" href="/features/biorhythm/" aria-label="오늘의 바이오리듬, 5쭈, 같은 생일로 결제 후 24시간 이용">
-          <img src="/features/home/daily-biorhythm.webp" width="600" height="400" alt="" loading="lazy">
-          <span class="agit-reading-copy"><strong>바이오리듬</strong><small><span>5쭈</span><span>24시간</span></small></span>
+      <nav class="agit-reading-grid" aria-label="바이오리듬과 오늘의 운세">
+        <a class="agit-life-tile agit-reading-card agit-biorhythm-banner" href="/features/biorhythm/" aria-label="바이오리듬">
+          <span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span>
+          <span class="agit-life-art"><img src="/features/home/daily-biorhythm.webp" width="600" height="400" alt="" loading="lazy"></span>
+          <span class="agit-life-title"><strong>바이오리듬</strong><small>5 ZU · 24시간</small></span>
         </a>
-        <a class="agit-reading-card agit-tarot-banner" href="/games/moonlit-tarot/" aria-label="달의 마녀 타로, 전체운세 30쭈, 나머지 분야 각각 10쭈, 결제 후 24시간 이용">
-          <img src="/features/home/daily-tarot.webp" width="600" height="400" alt="" loading="lazy">
-          <span class="agit-reading-copy"><strong>타로</strong><small><span>분야별 10쭈</span><span>전체 30쭈</span></small></span>
-        </a>
-        <a class="agit-reading-card agit-saju-banner" href="/games/starlit-saju/" aria-label="별빛 사주팔자, 전체 풀이 30쭈, 평생운·올해운·월별운 각각 10쭈">
-          <img src="/features/home/daily-saju.webp" width="600" height="400" alt="" loading="lazy">
-          <span class="agit-reading-copy"><strong>사주</strong><small><span>개별 10쭈</span><span>전체 30쭈</span></small></span>
+        <a class="agit-life-tile agit-reading-card agit-fortune-banner" href="/features/fortune/" aria-label="오늘의 운세">
+          <span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span>
+          <span class="agit-life-art"><img src="/features/home/daily-fortune.webp" width="600" height="400" alt="" loading="lazy"></span>
+          <span class="agit-life-title"><strong>오늘의 운세</strong><small>10 ZU · 24시간</small></span>
         </a>
       </nav>
       <footer class="agit-footer"><span>오쭈다 아지트</span><button type="button" data-act="feedback-open">의견 보내기 <span aria-hidden="true">→</span></button></footer>

@@ -1,27 +1,8 @@
 name: Retired meeting isolation
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'admin/meeting/**'
-      - 'features/ai-meeting/**'
-      - 'supabase/functions/ai-meeting/**'
-      - 'supabase/functions/feedback-codex/**'
-      - 'supabase/migrations/**'
-      - 'tests/ai-meeting-retired-db.test.cjs'
-      - 'tests/package*.json'
-      - '.github/workflows/ai-meeting.yml'
-  pull_request:
-    paths:
-      - 'admin/meeting/**'
-      - 'features/ai-meeting/**'
-      - 'supabase/functions/ai-meeting/**'
-      - 'supabase/functions/feedback-codex/**'
-      - 'supabase/migrations/**'
-      - 'tests/ai-meeting-retired-db.test.cjs'
-      - 'tests/package*.json'
-      - '.github/workflows/ai-meeting.yml'
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
+  workflow_dispatch:
 
 permissions:
   contents: read

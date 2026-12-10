@@ -1,0 +1,157 @@
+[
+  {
+    "id": "kessler_k10",
+    "version": 1,
+    "title": "심리적 스트레스 · K10",
+    "category": "마음 건강",
+    "description": "지난 4주 동안 느낀 심리적 고통을 10문항으로 살펴보는 전문 선별척도예요.",
+    "clinical": true,
+    "sensitive": true,
+    "recommendationEligible": false,
+    "timeframe": "지난 4주 동안",
+    "evidence": {
+      "kind": "clinical",
+      "label": "전문 선별검사",
+      "note": "Kessler의 연구 척도와 NSW Health의 공식 한국어 배포본을 사용해요. 표시하는 구간은 호주 연구의 참고 구간이며 한국인 전체의 진단 기준이나 국내 표준화 결과를 뜻하지 않아요."
+    },
+    "source": {
+      "name": "Kessler Psychological Distress Scale (K10) · Ronald C. Kessler / NSW Health 한국어판",
+      "url": "https://www.nsw.gov.au/sites/default/files/noindex/resources/KOREAN.pdf",
+      "license": "Copyright © Ronald C. Kessler, PhD. 자유 이용·번역본의 제한 없는 이용 허용, 저작자·논문 표시.",
+      "licenseUrl": "https://rckessler.scholars.harvard.edu/k10-and-k6-scales",
+      "translationNote": "NSW Health·Transcultural Mental Health Centre 공식 한국어 K10+LM(SMR060.979, 101014) 첫 페이지의 10문항과 응답 선택지를 그대로 사용하고 줄바꿈과 띄어쓰기만 정리했어요. 추가 LM 기능손상 문항은 K10 채점에 필요하지 않아 수집하지 않아요. 호주 방식인 문항별 1–5점·합계 10–50점을 사용해요. 인용: Kessler et al. (2003), Screening for serious mental illness in the general population, Archives of General Psychiatry 60(2), 184–189. 이 공개 번역본이 별도의 국내 타당화 연구와 동일한 번역판이라고 주장하지 않아요.",
+      "translationUrl": "https://www.nsw.gov.au/departments-and-agencies/transcultural-mental-health-centre/document-library/kessler-10-korean-%ED%95%9C%EA%B5%AD%EC%96%B4"
+    },
+    "instructions": "아래 10가지 문항은 지난 4주 동안 본인의 기분과 정서 상태에 관해 묻는 질문이에요. 각 문항에서 자신이 느낀 정도를 가장 잘 나타낸다고 생각되는 응답을 골라 주세요.",
+    "scale": {
+      "min": 1,
+      "max": 5,
+      "labels": [
+        "전혀 없음",
+        "잠깐 그랬음",
+        "가끔 그랬음",
+        "대부분 그랬음",
+        "항상 그랬음"
+      ]
+    },
+    "questions": [
+      {
+        "id": "q1",
+        "text": "지난 4주 동안 얼마나 자주 별다른 이유 없이 피곤함을 느꼈습니까?"
+      },
+      {
+        "id": "q2",
+        "text": "지난 4주 동안 얼마나 자주 신경과민 상태가 있었습니까?"
+      },
+      {
+        "id": "q3",
+        "text": "지난 4주 동안 얼마나 자주 어떤 것으로도 진정시킬 수 없는 신경과민 상태가 있었습니까?"
+      },
+      {
+        "id": "q4",
+        "text": "지난 4주 동안 얼마나 자주 절망감을 느꼈습니까?"
+      },
+      {
+        "id": "q5",
+        "text": "지난 4주 동안 얼마나 자주 안절부절하거나 초조함을 느꼈습니까?"
+      },
+      {
+        "id": "q6",
+        "text": "지난 4주 동안 얼마나 자주 가만히 앉아 있지 못할 정도로 안절부절한 적이 있었습니까?"
+      },
+      {
+        "id": "q7",
+        "text": "지난 4주 동안 얼마나 자주 우울해진 적이 있었습니까?"
+      },
+      {
+        "id": "q8",
+        "text": "지난 4주 동안 얼마나 자주 하는 일이 모두 힘들다고 생각되었습니까?"
+      },
+      {
+        "id": "q9",
+        "text": "지난 4주 동안 얼마나 자주 아무것도 위로가 되지 않을 정도로 슬프다고 느꼈습니까?"
+      },
+      {
+        "id": "q10",
+        "text": "지난 4주 동안 얼마나 자주 자신이 쓸모없다고 느꼈습니까?"
+      }
+    ],
+    "dimensions": [
+      {
+        "id": "distress",
+        "label": "심리적 고통",
+        "lowLabel": "보고한 고통이 적음",
+        "highLabel": "보고한 고통이 많음",
+        "method": "sum",
+        "items": [
+          {
+            "id": "q1"
+          },
+          {
+            "id": "q2"
+          },
+          {
+            "id": "q3"
+          },
+          {
+            "id": "q4"
+          },
+          {
+            "id": "q5"
+          },
+          {
+            "id": "q6"
+          },
+          {
+            "id": "q7"
+          },
+          {
+            "id": "q8"
+          },
+          {
+            "id": "q9"
+          },
+          {
+            "id": "q10"
+          }
+        ],
+        "lowDescription": "낮은 점수는 최근 4주 동안 문항에 나온 어려움을 덜 자주 경험했다는 뜻이에요. 점수가 낮아도 도움이 필요한 어려움이 있을 수 있어요.",
+        "highDescription": "높은 점수는 최근 4주 동안 문항에 나온 어려움을 더 자주 경험했다는 뜻이에요. 정신건강 전문가와 현재의 상태와 일상에 미치는 영향을 함께 살펴볼 수 있어요."
+      }
+    ],
+    "interpretation": {
+      "sourceUrl": "https://comorbidityguidelines.org.au/general-mental-health-instruments/kessler-psychological-distress-scale-k10",
+      "note": "총점은 10–50점이며 점수가 높을수록 최근 4주 동안 보고한 심리적 고통이 많아요. 구간은 Andrews·Slade에 근거한 호주 연구의 참고 분류이고, 한국인 개인의 질환 진단 기준이나 질환 확률이 아니에요. 서로 다른 0–40점 채점 방식과 혼용하지 않아요. 일상생활이 어렵거나 힘든 상태가 이어지면 점수와 관계없이 전문가에게 도움을 요청해 주세요.",
+      "bands": [
+        {
+          "min": 10,
+          "max": 15,
+          "label": "보고한 고통 · 낮음",
+          "description": "호주 연구 참고 구간에서 낮은 범위예요. 이번 점수만으로 어려움이나 질환이 없다고 판단하지는 않아요.",
+          "dimension": "distress"
+        },
+        {
+          "min": 16,
+          "max": 21,
+          "label": "보고한 고통 · 중간",
+          "description": "호주 연구 참고 구간에서 중간 범위예요. 최근의 어려움과 일상에 미치는 영향을 살펴보고, 계속 힘들다면 전문가와 상담해 보세요.",
+          "dimension": "distress"
+        },
+        {
+          "min": 22,
+          "max": 29,
+          "label": "보고한 고통 · 높음",
+          "description": "호주 연구 참고 구간에서 높은 범위예요. 최근 자주 경험한 어려움을 정신건강 전문가와 함께 살펴보는 데 이 결과를 활용할 수 있어요.",
+          "dimension": "distress"
+        },
+        {
+          "min": 30,
+          "max": 50,
+          "label": "보고한 고통 · 매우 높음",
+          "description": "호주 연구 참고 구간에서 매우 높은 범위예요. 혼자 감당하기 어렵다면 정신건강 전문가의 평가와 도움을 받아보세요. 이 구간이 특정 질환의 진단을 뜻하지는 않아요.",
+          "dimension": "distress"
+        }
+      ]
+    }
+  }
+]

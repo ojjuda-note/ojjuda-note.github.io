@@ -124,6 +124,26 @@ test('switching services on a shared view remains a distinct navigation visit',a
  }finally{f.close();}
 });
 
+test('World tabs remove previous-screen parameters while retaining their own anchors', async()=>{
+ const f=await fixture();try {
+  const w=f.w;
+  const route=tab=>new URL(w.worldRouteUrl({tab}));
+  for(const hash of ['#agit-daily','#agit-missions','#agit-entry-login']){
+   w.history.replaceState(w.history.state,'','/world.html?tab=hub'+hash);
+   assert.equal(route('hub').hash,hash);
+   for(const tab of ['group','arcade','my'])assert.equal(route(tab).hash,'');
+  }
+  w.OjjudaGroupTab={roomHash:()=>'#room=joined'};
+  assert.equal(route('group').hash,'#room=joined');
+  for(const hash of ['#room=shared','#invite=invitation']){
+   w.history.replaceState(w.history.state,'','/world.html?tab=group'+hash);
+   assert.equal(route('group').hash,hash);assert.equal(route('my').hash,'');
+  }
+  w.history.replaceState(w.history.state,'','/world.html?game=restaurants&restaurantId=cafe&from=together&source=doori&play_store=1#section');
+  const next=route('my');assert.equal(next.search,'?play_store=1&tab=my');assert.equal(next.hash,'#section');
+ } finally {f.close();}
+});
+
 test('restoring a foreign dedicated tab uses the chosen service home and never grants authority',async()=>{
  const f=await fixture();try{
   await f.visit('content','pajang-answers','pajang');

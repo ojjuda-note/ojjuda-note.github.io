@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  function progressStorage(){return globalThis.window?.parent?.OjjudaGuestAccess?.progressStorage?.() ?? localStorage;}
+
   const E=window.TileGarden, $=id=>document.getElementById(id);
   const KEY='ojjuda-sacheonseong-v1', RECORDS='ojjuda-sacheonseong-records-v1';
   const adminPreview=window.parent!==window&&window.parent.OjjudaAdminPreview?.isEnabled?.()===true;
@@ -10,8 +12,8 @@
   let purchaseBusy=false;
   let globalResult=null;
   let audioContext,saveAvailable=true,rankingStage=1;
-  function read(key){try{return JSON.parse(localStorage.getItem(key));}catch{return null;}}
-  function write(key,data){try{localStorage.setItem(key,JSON.stringify(data));return true;}catch{saveAvailable=false;$('save-note').textContent='이 브라우저에서는 기록 저장을 사용할 수 없어요.';return false;}}
+  function read(key){try{return JSON.parse(progressStorage().getItem(key));}catch{return null;}}
+  function write(key,data){try{progressStorage().setItem(key,JSON.stringify(data));return true;}catch{saveAvailable=false;$('save-note').textContent='이 브라우저에서는 기록 저장을 사용할 수 없어요.';return false;}}
   function save(){return adminPreview?true:write(KEY,state);}
   const occupied=grid=>grid.flat().filter(v=>v!==E.EMPTY).length;
   const layers=()=>[state.grid,...(state.upcoming||[])];
@@ -27,7 +29,7 @@
     if(!state.sound)return;
     try{audioContext ||= new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();const notes=kind==='win'?[523,659,784,1047]:kind==='match'?[659,880]:[440];notes.forEach((frequency,i)=>{const osc=audioContext.createOscillator(),gain=audioContext.createGain(),at=audioContext.currentTime+i*.08;osc.type='sine';osc.frequency.value=frequency;gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.055,at+.015);gain.gain.exponentialRampToValueAtTime(.001,at+.22);osc.connect(gain);gain.connect(audioContext.destination);osc.start(at);osc.stop(at+.24);});}catch{}
   }
-  function begin(){if(!state.startedAt){prepareGlobalResult();state.startedAt=Date.now();save();}}
+  function begin(){window.OjjudaArcadeMusic?.setPlaying(true);if(!state.startedAt){prepareGlobalResult();state.startedAt=Date.now();save();}}
   const rankingMonth=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,7);
   function currentGlobalResult(result){return result===globalResult&&state.runId===result.runId&&state.stage===result.stage&&window.OjjudaSacheonseongOnline?.owner?.()===result.owner&&rankingMonth()===result.period;}
   function validSnapshot(snapshot,result){return snapshot?.ok===true&&snapshot.owner===result.owner&&snapshot.period===result.period&&Array.isArray(snapshot.rows);}
@@ -195,6 +197,7 @@
     renderBoard();updateStats();restoreHint();syncTools();
   }
   function newStage(stage,pendingPurchase=null){
+    window.OjjudaArcadeMusic?.setPlaying(false);
     globalResult=null;
     stage=Math.min(E.MAX_STAGE,Math.max(1,stage));cancelRemovals();clearSelection();$('completion').hidden=true;$('next').disabled=true;locked=false;customSize=null;overview=true;panHintDismissed=false;
     // Fix the shape for this attempt; rotation only changes the drawing size.
@@ -263,6 +266,7 @@
   }
   function showCompletion(rank){
     if(!completedRound())return;
+    window.OjjudaArcadeMusic?.setPlaying(false);
     locked=true;const final=state.stage===E.MAX_STAGE;
     const title=$('win-title');if(title)title.textContent=final?'200개의 정원을 모두 완성했어요!':`${state.stage}단계 정원 완성!`;
     $('win-desc').innerHTML=`${state.stage}단계 · <strong class="win-time">${time(state.finishedMs)}</strong>`;
@@ -298,8 +302,8 @@
     for(const kind of ['hint','shuffle']){
       const button=$(kind),pending=state.pendingPurchase?.kind===kind,label=kind==='hint'?'힌트':'섞기';
       button.disabled=purchaseBusy||!!(state.pendingPurchase&&!pending);
-      button.innerHTML=`<svg class="icon"><use href="#i-${kind}"/></svg><span>${pending?(purchaseBusy?'확인 중':'다시 확인'):label}<small>${pending?'구매 확인':TOOL_PRICES[kind]+'쭈'}</small></span>`;
-      button.setAttribute('aria-label',pending?`${label} 구매 ${purchaseBusy?'확인 중':'다시 확인'}`:`${label} ${TOOL_PRICES[kind]}쭈`);
+      button.innerHTML=`<svg class="icon"><use href="#i-${kind}"/></svg><span>${pending?(purchaseBusy?'확인 중':'다시 확인'):label}<small>${pending?'구매 확인':TOOL_PRICES[kind]+' ZU'}</small></span>`;
+      button.setAttribute('aria-label',pending?`${label} 구매 ${purchaseBusy?'확인 중':'다시 확인'}`:`${label} ${TOOL_PRICES[kind]} ZU`);
     }
     $('all-stages').disabled=!!state.pendingPurchase;$('restart').disabled=!!state.pendingPurchase;
     $('board').setAttribute('aria-busy',String(purchaseBusy));
@@ -327,7 +331,7 @@
       save();return;
     }
     const online=window.OjjudaSacheonseongOnline,owner=online?.owner?.();
-    if(!online||owner==='guest'){toast('로그인 후 힌트 3쭈, 섞기 10쭈로 이용할 수 있어요.');return;}
+    if(!online||owner==='guest'){toast('로그인 후 힌트 3 ZU, 섞기 10 ZU로 이용할 수 있어요.');return;}
     if(!owner){toast('오락실 연결을 확인하고 있어요. 잠시 뒤 다시 눌러 주세요.');return;}
     let item=state.pendingPurchase;
     if(item&&item.owner!==owner){toast('구매를 시작한 계정으로 로그인해 주세요.');return;}
@@ -355,12 +359,12 @@
       state=next;clearSelection();renderBoard();restoreHint();updateStats();
       if(kind==='hint'){cell(hints[0]).scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});$('status').textContent='반짝이는 두 패를 연결해보세요.';}
       else{$('board-canvas').classList.remove('shuffling');void $('board-canvas').offsetWidth;$('board-canvas').classList.add('shuffling');$('status').textContent='패를 새로 섞었어요.';}
-      toast(`${kind==='hint'?'힌트':'섞기'} · ${TOOL_PRICES[kind]}쭈를 사용했어요.`);
+      toast(`${kind==='hint'?'힌트':'섞기'} · ${TOOL_PRICES[kind]} ZU를 사용했어요.`);
     }else if(!result||result.ok||!['coins','sign_in','wallet_unavailable','banned','invalid','request_conflict','unavailable'].includes(result.reason)){
       toast('결과를 확인하지 못했어요. 같은 버튼의 다시 확인을 눌러 주세요.');
     }else{
       state.pendingPurchase=null;save();
-      toast(result.reason==='coins'?`${TOOL_PRICES[kind]}쭈가 필요해요. 보유 쭈를 확인해 주세요.`:result.reason==='sign_in'?'로그인 후 이용해 주세요.':'이용할 수 없어요. 잠시 뒤 다시 눌러 주세요.');
+      toast(result.reason==='coins'?`${TOOL_PRICES[kind]} ZU가 필요해요. 보유 ZU를 확인해 주세요.`:result.reason==='sign_in'?'로그인 후 이용해 주세요.':'이용할 수 없어요. 잠시 뒤 다시 눌러 주세요.');
     }
     syncTools();
   }
@@ -375,7 +379,7 @@
   $('next').onclick=()=>chooseCompletedLevel(1);
   $('all-stages').onclick=openStages;
   $('ranking').onclick=()=>openRanking();
-  $('help').onclick=()=>{showModal('<div class="eyebrow">사천성</div><h2 id="modal-title">이렇게 연결해요.</h2><ol><li>같은 그림의 패 두 개를 누르세요.<small>같은 그림은 한 판에 최대 4개! 한 번 더 누르면 선택이 풀려요.</small></li><li>가로·세로로, 두 번까지만 꺾어요.<small>카드 한 장 너비의 빈 통로와 바깥 여백을 이용하세요. 보이는 다른 패를 가로지를 수는 없어요.</small></li><li>층이 반 칸씩 번갈아 쌓여요.<small>윗패 한 장이 아래의 네 장을 가릴 수 있어요. 층수가 많아도 카드 크기는 작아지지 않도록 배치해요.</small></li></ol><p>힌트는 한 번에 3쭈, 직접 섞기는 10쭈예요. 연결할 패가 없을 때 자동으로 섞는 것은 무료예요.</p><p>처음에는 모든 패를 한 화면에 맞춰 보여요. ＋와 두 손가락으로 확대하면 판을 밀어서 볼 수 있고, 전체를 누르면 다시 한 화면에 보여요.</p><p>첫 패를 누르면 시간 측정이 시작돼요. 그림이 다르거나 연결할 수 없는 짝을 고를 때마다 경과 시간과 완료 기록에 10초가 더해져요. 오락실 순위는 최고 완료 단계가 우선이고, 같은 단계는 가장 짧은 시간으로 정해요. 힌트·섞기를 누르거나 다른 탭을 보는 동안에도 시간은 흘러요. 마지막으로 하던 레벨은 자동 저장돼요. 게임을 나갔다 다시 열면 그 레벨에서 새 판을 시작해요.</p><button class="next-button" id="help-ok">알겠어요, 연결해볼게요</button>');$('help-ok').onclick=()=>$('modal').close();};
+  $('help').onclick=()=>{showModal('<div class="eyebrow">사천성</div><h2 id="modal-title">이렇게 연결해요.</h2><ol><li>같은 그림의 패 두 개를 누르세요.<small>같은 그림은 한 판에 최대 4개! 한 번 더 누르면 선택이 풀려요.</small></li><li>가로·세로로, 두 번까지만 꺾어요.<small>카드 한 장 너비의 빈 통로와 바깥 여백을 이용하세요. 보이는 다른 패를 가로지를 수는 없어요.</small></li><li>층이 반 칸씩 번갈아 쌓여요.<small>윗패 한 장이 아래의 네 장을 가릴 수 있어요. 층수가 많아도 카드 크기는 작아지지 않도록 배치해요.</small></li></ol><p>힌트는 한 번에 3 ZU, 직접 섞기는 10 ZU예요. 연결할 패가 없을 때 자동으로 섞는 것은 무료예요.</p><p>처음에는 모든 패를 한 화면에 맞춰 보여요. ＋와 두 손가락으로 확대하면 판을 밀어서 볼 수 있고, 전체를 누르면 다시 한 화면에 보여요.</p><p>첫 패를 누르면 시간 측정이 시작돼요. 그림이 다르거나 연결할 수 없는 짝을 고를 때마다 경과 시간과 완료 기록에 10초가 더해져요. 오락실 순위는 최고 완료 단계가 우선이고, 같은 단계는 가장 짧은 시간으로 정해요. 힌트·섞기를 누르거나 다른 탭을 보는 동안에도 시간은 흘러요. 마지막으로 하던 레벨은 자동 저장돼요. 게임을 나갔다 다시 열면 그 레벨에서 새 판을 시작해요.</p><button class="next-button" id="help-ok">알겠어요, 연결해볼게요</button>');$('help-ok').onclick=()=>$('modal').close();};
   $('sound').onclick=()=>{state.sound=!state.sound;save();$('sound').innerHTML=`효과음 ${state.sound?'켬':'끔'} <svg class="icon"><use href="#i-${state.sound?'sound':'muted'}"/></svg>`;$('sound').setAttribute('aria-pressed',String(state.sound));$('sound').setAttribute('aria-label',`효과음 ${state.sound?'끄기':'켜기'}`);if(state.sound)sound('tap');};
   $('modal-close').onclick=()=>$('modal').close();$('modal').addEventListener('click',e=>{if(e.target===$('modal')){const rect=$('modal').getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)$('modal').close();}});
   $('options-open').onclick=()=>$('options').showModal();
@@ -463,6 +467,7 @@
   const lastStage=Number.isInteger(saved?.stage)&&saved.stage>=1&&saved.stage<=E.MAX_STAGE?saved.stage:1;
   state={unlocked:Number.isInteger(saved?.unlocked)?Math.min(E.MAX_STAGE,Math.max(1,saved.unlocked)):1,sound:!!saved?.sound};
   newStage(lastStage,pending);
+  $('practice').onclick=()=>window.OjjudaArcadePractice?.show('sacheonseong',{replay:true});
   setInterval(()=>{
     if(state.finishedMs==null)$('timer').textContent=time(ms());
     else if(globalResult&&!currentGlobalResult(globalResult)){

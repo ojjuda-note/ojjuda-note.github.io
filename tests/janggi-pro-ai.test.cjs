@@ -26,6 +26,11 @@ test('the Janggi menu has six levels, without adding advanced levels to chess', 
 
  const janggi = await rules.Hp('janggi');
  const chess = await rules.Hp('chess');
+ assert.match(janggi,/상대는 프로 · 내 차례마다 그랜드마스터 추천수 최대 3개/);
+ for(const level of ['easy','normal','hard','pro','master','grandmaster']){
+  assert.equal(rules.jp('janggi','ai',{level,hints:{}}).level,'pro');
+  assert.equal(rules.jp('janggi','ai',{level}).level,level);
+ }
  assert.deepEqual([...janggi.matchAll(/data-act="bd-lv" data-v="([^"]+)"/g)].map(match => match[1]), ['easy', 'normal', 'hard', 'pro', 'master', 'grandmaster']);
  assert.deepEqual([...chess.matchAll(/data-act="bd-lv" data-v="([^"]+)"/g)].map(match => match[1]), ['easy', 'normal', 'hard']);
  assert.match(janggi, /class="seg bd-seg jg-level-grid"/, 'Janggi uses its two-row difficulty grid');

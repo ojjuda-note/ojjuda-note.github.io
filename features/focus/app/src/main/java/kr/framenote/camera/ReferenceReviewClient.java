@@ -1,0 +1,311 @@
+package kr.framenote.camera;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.database.sqlite.SQLiteDatabase;
+import android.graphics.Bitmap;
+import android.util.AtomicFile;
+import android.util.Base64;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Reference-photo previews enter this private, retryable queue only after a saved consent choice.
+ * The numeric community statistics in CommunityLearning stay separate: nothing here is sent
+ * until the person authorizes review of this type of photo.
+ */
+final class ReferenceReviewClient {
+    private static final String CHOICE = "referenceReview.choice";
+    private static final String INSTALL = "referenceReview.install";
+    private static final String GENERATION = "referenceReview.generation";
+    private static final String ATTEMPTED = "referenceReview.attempted";
+    private static final String WITHDRAWALS = "referenceReview.withdrawals";
+    private static final String DISCARD_LEGACY = "referenceReview.discardLegacy";
+    private static final String LOCAL_GENERATION = "localGeneration";
+    private static final String SUBMIT = "focus_reference_submit", WITHDRAW = "focus_reference_withdraw";
+    private static final ScheduledThreadPoolExecutor worker = new ScheduledThreadPoolExecutor(1);
+    private static ScheduledFuture<?> pending;
+    private static boolean delivering;
+    private static volatile boolean consentWriteFailed;
+    private static volatile boolean pendingOptOut;
+    static { worker.setRemoveOnCancelPolicy(true); }
+
+    // The album owns the photo → request link; only the row is added to the reference database.
+    static void create(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS reference_reviews(photo INTEGER PRIMARY KEY, request TEXT NOT NULL)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS reference_review_outbox(request TEXT PRIMARY KEY, payload TEXT NOT NULL)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS reference_reviews_request ON reference_reviews(request)");
+    }
+
+    static boolean hasChoice(Context context) {
+        return preferences(context).contains(CHOICE);
+    }
+
+    static boolean allowed(Context context) {
+        return !consentWriteFailed && !needsOptOut(context) && preferences(context).getBoolean(CHOICE, true);
+    }
+
+    static boolean participating(Context context) {
+        return hasChoice(context) && allowed(context) && !PhotoLearning.changing(context);
+    }
+
+    private static SharedPreferences preferences(Context context) {
+        return CommunityLearning.preferences(context);
+    }
+
+    private static File directory(Context context) {
+        return new File(context.getNoBackupFilesDir(), "reference-review");
+    }
+
+    private static File[] queued(Context context) {
+        File[] files = directory(context).listFiles((dir, name) -> name.endsWith(".json"));
+        return files == null ? new File[0] : files;
+    }
+
+    private static Set<String> ids(SharedPreferences prefs, String key) {
+        return new HashSet<>(prefs.getStringSet(key, Collections.emptySet()));
+    }
+
+    private static File optOutMarker(Context app) {
+        return new File(app.getNoBackupFilesDir(), "reference-review-opt-out");
+    }
+
+    private static boolean needsOptOut(Context app) {
+        return pendingOptOut || optOutMarker(app).isFile();
+    }
+
+    static synchronized boolean setConsent(Context context, boolean yes) {
+        if (yes && needsOptOut(context) && !persistConsent(context, false)) return false;
+        boolean saved = persistConsent(context, yes);
+        schedule(context);
+        return saved;
+    }
+
+    private static boolean persistConsent(Context context, boolean yes) {
+        SharedPreferences prefs = preferences(context);
+        Set<String> attempts = attempts(prefs);
+        SharedPreferences.Editor editor = prefs.edit().putBoolean(CHOICE, yes);
+        boolean linksRead = true;
+        if (!yes) {
+            Set<String> withdrawals = ids(prefs, WITHDRAWALS);
+            try { ReferenceAlbum.get(context).collectReviewRequests(withdrawals); }
+            catch (android.database.sqlite.SQLiteException unavailable) { linksRead = false; }
+            withdrawals.addAll(attempts);
+            attempts.clear();
+            editor.putBoolean(DISCARD_LEGACY, true).putStringSet(WITHDRAWALS, withdrawals)
+                    .putLong(GENERATION, prefs.getLong(GENERATION, 0) + 1);
+        }
+        if (!linksRead || !editor.putStringSet(ATTEMPTED, attempts).commit()) {
+            consentWriteFailed = true;
+            if (!yes) {
+                pendingOptOut = true;
+                try { optOutMarker(context).createNewFile(); }
+                catch (IOException ignored) { /* Keep the request in memory until storage recovers. */ }
+            }
+            return false;
+        }
+        consentWriteFailed = false;
+        if (!yes) {
+            File[] files = directory(context).listFiles();
+            if (files != null) for (File file : files) file.delete();
+            File marker = optOutMarker(context);
+            pendingOptOut = marker.exists() && !marker.delete();
+            if (pending != null) pending.cancel(false);
+            pending = null;
+        }
+        return !pendingOptOut;
+    }
+
+    private static Set<String> attempts(SharedPreferences prefs) {
+        return ids(prefs, ATTEMPTED);
+    }
+
+    private static synchronized String installation(SharedPreferences prefs) throws IOException {
+        String value = prefs.getString(INSTALL, null);
+        if (value != null) return value;
+        value = UUID.randomUUID().toString().replace("-", "");
+        if (!prefs.edit().putString(INSTALL, value).commit()) throw new IOException("기기 설정을 저장할 수 없어요.");
+        return value;
+    }
+
+    private static boolean uuid(String value) {
+        try { return value != null && UUID.fromString(value).toString().equals(value); }
+        catch (IllegalArgumentException invalid) { return false; }
+    }
+
+    private static String scene(int kind) {
+        switch (kind) {
+            case ReferenceLook.PORTRAIT: return "portrait";
+            case ReferenceLook.FULL: return "full";
+            case ReferenceLook.HORIZON: return "horizon";
+            case ReferenceLook.LAYOUT: return "layout";
+            default: return "color";
+        }
+    }
+
+    private static double round(float value) {
+        return Float.isFinite(value) ? Math.round(value * 1000) / 1000.0 : 0;
+    }
+
+    static JSONObject look(ReferenceLook reference) throws JSONException {
+        if (reference == null) throw new JSONException("No reference look");
+        return new JSONObject().put("kind", scene(reference.kind))
+                .put("x", round(reference.x)).put("y", round(reference.y)).put("size", round(reference.size))
+                .put("light", round(reference.stats.light)).put("range", round(reference.stats.range))
+                .put("warm", round(reference.stats.warm)).put("tint", round(reference.stats.tint))
+                .put("saturation", round(reference.stats.saturation))
+                .put("shutter_rate", reference.shutterRate).put("f_number", round(reference.fNumber));
+    }
+
+    // Persist compact metadata with the new album row. Encode its existing preview only at delivery.
+    static synchronized JSONObject prepare(Context app, Bitmap image, ReferenceLook reference)
+            throws IOException, JSONException {
+        if (!participating(app)) return null;
+        SharedPreferences prefs = preferences(app);
+        return new JSONObject().put(LOCAL_GENERATION, prefs.getLong(GENERATION, 0))
+                .put("p_request", UUID.randomUUID().toString()).put("p_install", installation(prefs))
+                .put("p_look", look(reference)).put("p_scene", scene(reference.kind))
+                .put("p_luma", ApprovedDetailModel.light(ReferenceLook.sample(image))).put("p_consent", true);
+    }
+
+    /** The person deleted the photo: revoke the queued or already accepted submission. */
+    static synchronized void withdraw(Context context, String request) {
+        if (!uuid(request)) return;
+        Context app = context.getApplicationContext();
+        SharedPreferences prefs = preferences(app);
+        Set<String> withdrawals = ids(prefs, WITHDRAWALS);
+        if (!withdrawals.add(request)) { schedule(app); return; }
+        if (!prefs.edit().putStringSet(WITHDRAWALS, withdrawals).commit()) return;
+        File file = new File(directory(app), request + ".json");
+        if (file.isFile()) new AtomicFile(file).delete();
+        Set<String> attempts = attempts(prefs);
+        if (attempts.remove(request)) prefs.edit().putStringSet(ATTEMPTED, attempts).apply();
+        schedule(app);
+    }
+
+    private static boolean hasWork(Context app) {
+        return needsOptOut(app) || !ids(preferences(app), WITHDRAWALS).isEmpty()
+                || (participating(app) && (queued(app).length != 0 || ReferenceAlbum.get(app).nextReview() != null));
+    }
+
+    static synchronized void schedule(Context context) {
+        Context app = context.getApplicationContext();
+        if (!hasWork(app) || delivering || pending != null && !pending.isDone()) return;
+        pending = worker.schedule(() -> deliver(app, 30), 1, TimeUnit.SECONDS);
+    }
+
+    private static void deliver(Context app, int retrySeconds) {
+        synchronized (ReferenceReviewClient.class) {
+            pending = null;
+            delivering = true;
+        }
+        try { drain(app, new CommunityTransport()); }
+        catch (IOException | JSONException ignored) { /* Retry with the same request ID. */ }
+        finally {
+            synchronized (ReferenceReviewClient.class) {
+                delivering = false;
+                if (hasWork(app))
+                    pending = worker.schedule(() -> deliver(app, Math.min(3600, retrySeconds * 2)), retrySeconds, TimeUnit.SECONDS);
+            }
+        }
+    }
+
+    private static void withdrawPending(Context app, SharedPreferences prefs, CommunityLearning.Transport transport)
+            throws IOException, JSONException {
+        for (String id : ids(prefs, WITHDRAWALS)) {
+            String install = prefs.getString(INSTALL, null);
+            if (install == null) throw new IOException("철회 요청의 기기 정보를 찾을 수 없어요.");
+            JSONObject result = transport.call(WITHDRAW,
+                    new JSONObject().put("p_request", id).put("p_install", install));
+            if (!id.equals(result.getString("id")) || !"withdrawn".equals(result.getString("status")))
+                throw new IOException("참고 사진 서버의 철회 응답을 확인할 수 없어요.");
+            synchronized (ReferenceReviewClient.class) {
+                Set<String> remaining = ids(prefs, WITHDRAWALS);
+                try { ReferenceAlbum.get(app).forgetReviewRequest(id); }
+                catch (android.database.sqlite.SQLiteException unavailable) { throw new IOException("철회 기록을 정리할 수 없어요.", unavailable); }
+                remaining.remove(id);
+                if (!prefs.edit().putStringSet(WITHDRAWALS, remaining).commit())
+                    throw new IOException("철회 기록을 저장할 수 없어요.");
+            }
+        }
+    }
+
+    static void drain(Context app, CommunityLearning.Transport transport) throws IOException, JSONException {
+        SharedPreferences prefs = preferences(app);
+        synchronized (ReferenceReviewClient.class) {
+            if (needsOptOut(app) && !persistConsent(app, false))
+                throw new IOException("저장 공간이 확보되면 참여 중지를 다시 시도해요.");
+        }
+        withdrawPending(app, prefs, transport);
+        // Finish jobs created by older versions in their original format and with their original IDs.
+        File[] files = queued(app);
+        Arrays.sort(files, Comparator.comparingLong(File::lastModified));
+        for (File file : files) {
+            JSONObject request;
+            synchronized (ReferenceReviewClient.class) {
+                if (!participating(app) || !file.isFile()) continue;
+                request = new JSONObject(new String(new AtomicFile(file).readFully(), StandardCharsets.UTF_8));
+            }
+            submit(app, transport, request);
+            new AtomicFile(file).delete();
+        }
+        ReferenceAlbum album = ReferenceAlbum.get(app);
+        while (participating(app)) {
+            ReferenceAlbum.ReviewItem item = album.nextReview();
+            if (item == null) break;
+            JSONObject request = new JSONObject(item.payload);
+            Bitmap image = album.preview(item.photo, 1);
+            if (image != null) {
+                try {
+                    request.put("p_photo", Base64.encodeToString(DetailReviewClient.reviewJpeg(image), Base64.NO_WRAP));
+                } finally { image.recycle(); }
+                submit(app, transport, request);
+            }
+            album.finishReview(item.request);
+        }
+    }
+
+    private static void submit(Context app, CommunityLearning.Transport transport, JSONObject request)
+            throws IOException, JSONException {
+        SharedPreferences prefs = preferences(app);
+        String id = request.getString("p_request");
+        long epoch;
+        synchronized (ReferenceReviewClient.class) {
+            epoch = prefs.getLong(GENERATION, 0);
+            boolean stale = request.has(LOCAL_GENERATION)
+                    ? request.getLong(LOCAL_GENERATION) != epoch : prefs.getBoolean(DISCARD_LEGACY, false);
+            if (stale || !participating(app) || ids(prefs, WITHDRAWALS).contains(id)) return;
+            request.remove(LOCAL_GENERATION);
+            Set<String> attempts = attempts(prefs);
+            attempts.add(id);
+            if (!prefs.edit().putStringSet(ATTEMPTED, attempts).commit())
+                throw new IOException("검토 전송 기록을 저장할 수 없어요.");
+        }
+        JSONObject result = transport.call(SUBMIT, request);
+        String status = result.getString("status");
+        if (!id.equals(result.getString("id"))
+                || !("pending".equals(status) || "approved".equals(status) || "rejected".equals(status) || "withdrawn".equals(status)))
+            throw new IOException("참고 사진 서버의 접수 정보를 확인할 수 없어요.");
+        synchronized (ReferenceReviewClient.class) {
+            Set<String> attempts = attempts(prefs);
+            attempts.remove(id);
+            if (!prefs.edit().putStringSet(ATTEMPTED, attempts).commit())
+                throw new IOException("검토 접수 기록을 저장할 수 없어요.");
+        }
+        withdrawPending(app, prefs, transport);
+    }
+}

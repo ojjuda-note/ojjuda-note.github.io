@@ -7,11 +7,11 @@
   ];
   const gameArt = [
     ['archery', '바람의 궁수'], ['bang', '뱅'], ['breakout', '벽돌깨기'],
-    ['byeolcheonji', '별천지 (종료 안내)'], ['carom4', '당구'], ['chacha-rush', '차차 러시'],
+    ['carom4', '당구'], ['chacha-rush', '차차 러시'],
     ['chess', '체스'], ['festival', '행사·공연'], ['group', '그룹'],
-    ['janggi', '장기'], ['matgo', '맞고'], ['mines', '지뢰찾기'],
-    ['mole', '두더지잡기'], ['photo_ttang', '포토땅따먹기'], ['poker', '포커'],
-    ['recommendations', '추천'], ['restaurants', '맛집'], ['roulette', '룰렛'],
+    ['janggi', '장기'], ['matgo', '막고'], ['mines', '지뢰찾기'],
+    ['mole', '두더지잡기'], ['photo_ttang', '포토땅따먹기'],
+    ['recommendations', '추천'], ['restaurants', '맛집'],
     ['runner', '달리기'], ['sacheonseong', '사천성'], ['saetbyeol', '새별'],
     ['screw', '나사 풀기'], ['solitaire', '솔리테어'], ['spot', '틀린그림찾기'],
     ['stacker', '쌓기'], ['tank', '탱크'], ['tour', '오쭈다 투어'], ['ttang', '땅따먹기']
@@ -20,7 +20,6 @@
     ['오쭈다 로고', '/favicon.svg', '웹사이트·앱 아이콘'],
     ['앱 아이콘', '/apple-touch-icon.png', '휴대폰 홈 화면'],
     ['오락실 그림', '/features/home/agit-arcade-scene.webp', '아지트 오락실'],
-    ['팬페이지 그림', '/features/fanpages/fan-tile.svg', '팬페이지 안내'],
     ['공통 장식', '/assets/design/interface.svg', '서비스 디자인']
   ];
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char =>
@@ -116,7 +115,7 @@
       host.innerHTML = `<div class="asset-library">
         <header class="asset-lib-intro"><div><span class="asset-lib-eyebrow">관리자 전용 · 보는 자료실</span>
           <h3>회원 눈에 보이는 오쭈다</h3><p>어떤 그림과 인사가 보이는지 여기서 직접 확인해요. 이곳에서 미리 봐도 실제 회원 기록은 바뀌지 않아요.</p></div>
-          <a class="asset-lib-visit" href="/world.html" target="_blank" rel="noopener">실제 아지트 열기 ↗</a></header>
+          ${options.service ? '' : '<a class="asset-lib-visit" href="/world.html" target="_blank" rel="noopener">실제 아지트 열기 ↗</a>'}</header>
         <section class="asset-lib-today" aria-label="오늘의 회원 화면">
           <div class="asset-lib-today-copy"><span class="asset-lib-today-tag">${escapeHtml(today)} · 오늘 자동 테마</span>
             <h3>${escapeHtml(theme.name || '기본')} 테마가 보여요</h3>

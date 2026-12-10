@@ -83,7 +83,8 @@ for(const restart of [false,true])test(restart?'an offline winning hand survives
   const runId='10000000-0000-4000-8000-000000000003',key='ojjuda-solitaire-v1:qa',messages=[];
   w.localStorage.setItem(key,JSON.stringify({version:1,state,history:[],elapsed:119500,started:true,runId}));
   Object.defineProperty(w,'parent',{value:{postMessage:data=>messages.push(data)}});
-  Object.assign(w,engine,gestures,{cardFace:()=>'<img alt="">',CARD_RATIO:1.4,createViewport:()=>({prepare(){},updateSize(){}}),matchMedia:()=>({matches:true})});
+  const cards=await import(pathToFileURL(path.join(root,'games/solitaire/cards.js')));
+  Object.assign(w,engine,gestures,cards,{createViewport:()=>({prepare(){},updateSize(){}}),matchMedia:()=>({matches:true})});
   let clock=1000,tick,finishAnimation;
   w.Date.now=()=>clock;w.setInterval=callback=>{tick=callback;return 1;};
   w.playWinAnimation=callback=>{finishAnimation=callback;};
@@ -168,7 +169,7 @@ test('failed card images retain a readable face, retry finitely, and recover aft
   dom.window.close();
 });
 
-test('guest client accepts solitaire and uses the same run ID for save and monthly ranking',async()=>{
+test('guest solitaire saves the round without requesting member rankings',async()=>{
   const dom=new JSDOM('',{url:'https://ojjuda.kr/',runScripts:'outside-only'}),w=dom.window,calls=[];
   w.OJJUDA_CONFIG={supabaseUrl:'https://project.example',supabaseKey:'public-key'};
   w.supabase={createClient:()=>({rpc:(name,args)=>{calls.push({name,args});return{abortSignal:async()=>({data:name==='guest_game_ranking'?[]:{ok:true},error:null})};}})};
@@ -176,6 +177,6 @@ test('guest client accepts solitaire and uses the same run ID for save and month
   const runId='10000000-0000-4000-8000-000000000004';
   assert.equal((await w.OjjudaGuestScores.submit('solitaire',299999880,runId)).ok,true);
   assert.equal(calls[0].args.p_game,'solitaire');assert.equal(calls[0].args.p_request_id,runId);
-  await w.OjjudaGuestScores.ranking('solitaire','month');assert.equal(calls[1].args.p_period,'month');
+  assert.equal((await w.OjjudaGuestScores.ranking('solitaire','month')).length,0);assert.equal(calls.length,1);
   dom.window.close();
 });

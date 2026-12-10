@@ -115,6 +115,61 @@ function fixtureBoot() {
 }
 world = world.slice(0, boot) + `(${fixtureBoot.toString()})();\n` + world.slice(world.indexOf('</script>', boot));
 
+// Open the independent service pages with a local, empty administrator account.
+async function checkServiceLayout(context) {
+  const page = await context.newPage();
+  let access = 'guest';
+  await page.route('**/config.js?*', route => route.fulfill({
+    contentType: 'text/javascript', body: "window.OJJUDA_CONFIG={supabaseUrl:'https://fixture.test',supabaseKey:'fixture'};"
+  }));
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@*', route => route.fulfill({
+    contentType: 'text/javascript', body: `
+      const user = {id:'11111111-1111-4111-8111-111111111111'};
+      const access = ${JSON.stringify(access)};
+      window.supabase = {createClient: () => ({
+        auth: {getUser: async () => ({data:{user:access === 'guest' ? null : user}}), getSession: async () => ({data:{session:{user}}}),
+          onAuthStateChange: () => ({data:{subscription:{unsubscribe(){}}}})},
+        from: () => ({select: () => ({eq: () => ({maybeSingle: async () => ({data:access === 'admin' ? {user_id:user.id} : null})})})}),
+        schema() { return this; },
+        rpc: async name => ({data: name === 'is_note_moderator' ? true :
+          name === 'admin_pajang_answers_with_choices' ? {items:[],total_count:0} : []})
+      })};
+    `
+  }));
+  try {
+    for (const [role, message] of [['guest', '#auth-required'], ['member', '#no-permission']]) {
+      access = role;
+      await page.goto('https://fixture.test/admin/index.html');
+      await page.locator(message).waitFor();
+      assert.ok(await page.locator('#workspace').isHidden(), role + ' sees only the entry message');
+    }
+    access = 'admin';
+    for (const [service, tab, content] of [['park','cards','.na-embedded'], ['pajang','pajang-answers','.apm-panel']]) {
+      await page.goto('https://fixture.test/admin/index.html?from=' + service + '&admin=' + tab);
+      await page.locator('#admin-panel ' + content).waitFor();
+      for (const width of [320, 390, 760, 768, 1280]) {
+        await page.setViewportSize({width, height:844});
+        const layout = await page.evaluate(() => {
+          const bounds = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
+          return {workspace:bounds('#workspace'), nav:bounds('.adm-navigation'),
+            menu:bounds('#service-menu'), panel:bounds('#admin-panel'), pageWidth:document.documentElement.scrollWidth};
+        });
+        const {workspace, nav, menu, panel} = layout;
+        const label = service + ' at ' + width + 'px: ' + JSON.stringify(layout);
+        assert.ok(layout.pageWidth <= width, label);
+        if (width <= 760) {
+          assert.ok(Math.abs(nav.width - workspace.width) <= 1, label);
+          assert.ok(Math.abs(panel.width - workspace.width) <= 1 && panel.top >= nav.bottom, label);
+        } else {
+          assert.ok(Math.abs(menu.top - panel.top) <= 1 && panel.left >= nav.right, label);
+        }
+      }
+    }
+  } finally {
+    await page.close();
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({
     headless: true,
@@ -132,11 +187,16 @@ world = world.slice(0, boot) + `(${fixtureBoot.toString()})();\n` + world.slice(
       return file.startsWith(root + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()
         ? route.fulfill({ path: file }) : route.abort();
     });
+    await checkServiceLayout(context);
     const page = await context.newPage();
     const errors = [];
     let acceptDialogs = false, dialogCount = 0;
     page.on('pageerror', error => errors.push(error.message));
     page.on('dialog', dialog => { dialogCount++; return acceptDialogs ? dialog.accept() : dialog.dismiss(); });
+    async function openDirectory() {
+      const toggle=page.locator('[data-admin-directory]');
+      if(await toggle.isVisible() && await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
+    }
     const loaded = () => page.waitForFunction(() => window.worldTest?.auth.online);
     const current = () => page.evaluate(() => ({ area: worldTest.admin.area, tab: worldTest.admin.tab }));
     const area = id => page.evaluate(id => worldTest.actions['adm-area']({v:id}), id);
@@ -157,7 +217,7 @@ world = world.slice(0, boot) + `(${fixtureBoot.toString()})();\n` + world.slice(
       ['운영 현황','회원·ZU','아지트 관리','신고·안전','운영·보관']);
     for(const [id,title,home] of [['park','공원','cards'],['pajang','파장','pajang-answers'],['agit','아지트','overview']]){
       await service(id);
-      await page.getByRole('heading',{name:title+' 관리자모드',exact:true}).waitFor();
+      await page.getByRole('heading',{name:title+' 관리자 모드',exact:true}).waitFor();
       assert.equal((await current()).tab,home);
       assert.equal(await page.locator('[data-act="adm-service"][aria-pressed="true"]').getAttribute('data-v'),id);
       for(const [owner,tabs] of Object.entries(await page.evaluate(()=>OjjudaAdminScope.dedicated))){
@@ -171,9 +231,22 @@ world = world.slice(0, boot) + `(${fixtureBoot.toString()})();\n` + world.slice(
         await tab('pajang-chats');await mounted('pajang-chats');assert.equal(await page.evaluate(()=>fixture.options['pajang-chats'].view),'chats');
       }
     }
-    assert.equal(await page.locator('[data-admin-folder]').count(),6,'all category folders are visible without expansion');
+    assert.equal(await page.locator('.adm-service-switch a[href="/admin/focus-review/"]').textContent(), '포커스',
+      'the Focus review page is a first-class administrator service');
+    const directory=page.locator('[data-admin-directory]');
+    assert.equal(await directory.getAttribute('aria-expanded'),'false');
+    assert.ok(await page.locator('.adm-queue').isVisible());
+    assert.ok((await page.locator('.adm-queue').boundingBox()).y<500,'priority work is on the first mobile screen');
+    await openDirectory();
+    await page.getByLabel('기능 찾기').fill('없는업무');
+    assert.ok(await page.getByRole('status').filter({hasText:'일치하는 관리 기능이 없어요.'}).isVisible());
+    await page.keyboard.press('Escape');
+    assert.equal(await directory.getAttribute('aria-expanded'),'false');
+    assert.ok(await directory.evaluate(el=>el===document.activeElement));
+    assert.equal(await page.locator('[data-admin-folder]').count(),6);
     assert.equal(await page.locator('.adm-navigation').evaluate(node => node.scrollWidth <= node.clientWidth), true,
       'file folders fit the mobile width');
+    await openDirectory();
     await page.locator('[data-admin-folder="all"]').click();
     assert.equal(await page.locator('.adm-menu-group:not([hidden])').count(),5);
     await page.getByLabel('기능 찾기').fill('포토땅');
@@ -245,6 +318,7 @@ world = world.slice(0, boot) + `(${fixtureBoot.toString()})();\n` + world.slice(
     assert.equal(await page.evaluate(() => fixture.controllers.accounts.destroyed), true);
     for (const width of [320, 390, 1280]) {
       await page.setViewportSize({ width, height: 844 });
+      await openDirectory();
       await page.locator('[data-admin-folder="all"]').click();
       assert.equal(await page.locator('[data-admin-folder]').evaluateAll(buttons => buttons.every(button => button.getBoundingClientRect().height >= 44)),true,
         'all folder tabs are large enough to tap');
@@ -281,6 +355,7 @@ world = world.slice(0, boot) + `(${fixtureBoot.toString()})();\n` + world.slice(
     assert.equal(await page.evaluate(() => fixture.options.note.initialTab), 'spam');
     assert.equal(await page.locator('[data-act="adm-content-kind"], [data-act="adm-chatlim"]').count(), 0, 'spam prevention only exposes current card rules');
     await tab('activity');
+    await openDirectory();
     await page.locator('[data-admin-folder="system"]').click();
     const selectedTab = await page.locator('.adm-navigation').evaluate(bar => {
       const active = bar.querySelector('[aria-current="page"]');
@@ -296,6 +371,7 @@ world = world.slice(0, boot) + `(${fixtureBoot.toString()})();\n` + world.slice(
     await page.locator('[data-act="adm-limit"]').click();
     assert.equal(await page.locator('#adm-limit').inputValue(), '0', 'zero daily charges stays zero after saving');
     // Paid fortune records must be reachable from the visible member menu and own their host lifecycle.
+    await openDirectory();
     await page.locator('[data-admin-folder="members"]').click();
     await page.locator('.adm-menu-group[data-group="members"] .adm-menu-link[data-area="payment"][data-v="fortune-purchases"]').click();
     await mounted('fortune-purchases');
@@ -314,7 +390,8 @@ world = world.slice(0, boot) + `(${fixtureBoot.toString()})();\n` + world.slice(
     assert.deepEqual(await current(), { area: 'payment', tab: 'fortune-purchases' });
     assert.equal(await page.evaluate(() => fixture.controllers['fortune-purchases'] !== previousFortuneController), true);
     await area('content');
-    assert.deepEqual(await page.locator('.adm-menu-group[data-group="content"] .adm-menu-link').allTextContents(), ['쪽지 관리','그룹 관리','포토땅따먹기','술게임 질문·단어 관리','자료 모아보기']);
+    assert.deepEqual(await page.locator('.adm-menu-group[data-group="content"] .adm-menu-link').allTextContents(), ['쪽지 관리','그룹 관리','포토땅따먹기','술게임 질문·단어 관리','자료 모아보기','포커스 사진 검토']);
+    await openDirectory();
     await page.locator('.adm-menu-group[data-group="content"] .adm-menu-link[data-area="content"][data-v="drinking-prompts"]').click();
     await mounted('drinking-prompts');
     assert.deepEqual(await current(), { area: 'content', tab: 'drinking-prompts' });
@@ -325,8 +402,10 @@ world = world.slice(0, boot) + `(${fixtureBoot.toString()})();\n` + world.slice(
     await tab('cards');
     assert.equal(await page.evaluate(() => previousDrinkingController.destroyed), true, 'leaving prompt review releases its controller');
     assert.equal(await page.evaluate(() => fixture.options['drinking-prompts'].isCurrent()), false, 'detached prompt review cannot consume stale results');
+    await openDirectory();
     await page.locator('[data-admin-folder="members"]').click();
-    assert.equal(await page.getByRole('link',{name:'상품권 등록'}).getAttribute('href'),'/admin/rewards.html?from=park');
+    const rewardLink=new URL(await page.getByRole('link',{name:'상품권 등록'}).getAttribute('href'),page.url());
+    assert.equal(rewardLink.pathname,'/admin/rewards.html');assert.equal(rewardLink.searchParams.get('from'),'park');
     await tab('messages'); await assertRefreshPreservesHost('messages');
     for (const id of ['cards','risk','map']) { await tab(id); assert.equal(await page.evaluate(() => fixture.options.note.initialTab), id); }
     await area('support'); await tab('note-users'); assert.equal(await page.evaluate(() => fixture.options.note.initialTab), 'users');
@@ -384,7 +463,7 @@ world = world.slice(0, boot) + `(${fixtureBoot.toString()})();\n` + world.slice(
       assert.equal(await page.locator('[data-act="adm-cr"], [data-act="adm-chatlim"], [data-act="adm-content-kind"]').count(), 0);
     }
     assert.deepEqual(await page.locator('.adm-site-links [data-act="adm-back"]').allTextContents(), ['← 뒤로']);
-    assert.equal(await page.locator('.adm-menu-external a').last().textContent(), '원고실');
+    assert.equal(await page.locator('.adm-menu-external').count(), 0, 'the retired manuscript-room link is gone from every administrator view');
     assert.equal(await page.locator('.adm-site-links [data-act="adm-back"]').getAttribute('type'), 'button');
     // Both Back controls restore the actual visited administrator view.
     await area('operations'); const previousOperation=await current(); await tab('errors');

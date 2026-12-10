@@ -572,7 +572,7 @@
   function editCard(card) {
     actionScreen('카드 · 답글 수정', '관리자의 수정 이력과 사유는 작업 기록에 남습니다.', (form, actions) => {
       const body = field('글 내용', 'textarea', card.body, '최대 200자 · 줄바꿈 가능'); body.input.required = true; body.input.maxLength = 200; body.input.rows = 6;
-      const tags = field('태그', 'text', (card.tags || []).join(', '), '공백이나 쉼표로 구분해 최대 5개, 태그마다 20자 이내'); tags.input.maxLength = 120;
+      const tags = field('태그', 'text', (card.tags || []).join(', '), '공백이나 쉼표로 구분'); tags.input.maxLength = 4096;
       const reason = reasonField();
       const preview = el('section', 'na-edit-preview');
       const cardKind = card.kind || (card.center_lat != null ? 'event' : 'memo');
@@ -608,7 +608,7 @@
           if (value.length > 120) quote.style.fontSize = cardKind === 'comment' ? '15px' : '18px';
           else if (value.length > 70) quote.style.fontSize = cardKind === 'comment' ? '17px' : '22px';
         }
-        photoTags.replaceChildren(...selectedTags().slice(0, 5).map(tag => el('span', '', `#${tag}`)));
+        photoTags.replaceChildren(...selectedTags().map(tag => el('span', '', `#${tag}`)));
         cancelAnimationFrame(pendingMeasure);
         pendingMeasure = requestAnimationFrame(measurePreview);
       }
@@ -641,7 +641,7 @@
         const value = body.input.value.replace(/\r\n?/g, '\n').trim();
         const tagValues = selectedTags();
         body.input.setCustomValidity(!value ? '글 내용을 적어 주세요.' : [...value].length > 200 ? '글은 200자 이내로 적어 주세요.' : '');
-        tags.input.setCustomValidity(tagValues.length > 5 || tagValues.some(value => [...value].length > 20) ? '태그는 최대 5개이며, 각 20자 이내로 적어 주세요.' : '');
+        tags.input.setCustomValidity(tagValues.length > 5 && JSON.stringify(tagValues) !== JSON.stringify(card.tags) ? '태그는 최대 5개까지 달 수 있어요.' : tagValues.some(value => [...value].length > 201) ? '태그의 길이를 확인해 주세요.' : '');
         if (!body.input.reportValidity() || !tags.input.reportValidity() || !validReason(reason.input)) return;
         perform('admin_edit_card', { p_card_id: card.id, p_body: value, p_tags: tagValues, p_reason: reason.input.value.trim() }, '카드를 수정했어요.', 'cards');
       });
@@ -768,9 +768,9 @@
   }
   function restrictUser(user) {
     const restrict = !user.is_restricted;
-    actionScreen(restrict ? '노트 이용 제한' : '노트 이용 제한 해제', `${shortUser(user.user_id)} · 아지트 계정과 ZU는 그대로 유지됩니다.`, (form, actions) => {
+    actionScreen(restrict ? '공원 이용 제한' : '공원 이용 제한 해제', `${shortUser(user.user_id)} · 오쭈다 계정과 ZU는 그대로 유지됩니다.`, (form, actions) => {
       form.append(el('p', 'na-id', user.user_id));
-      if (restrict) form.append(el('p', 'na-warning', '공원의 글 작성·수정과 공감·메모함 추가를 제한합니다. 신고와 문의, 본인 글 삭제는 계속 가능합니다. 기존 글의 공개 여부는 카드 · 답글 메뉴에서 따로 관리하세요.'));
+      if (restrict) form.append(el('p', 'na-warning', '공원의 글 작성·수정과 공감·메모함 추가를 제한합니다. 신고와 문의, 본인 글 삭제는 계속 가능합니다. 기존 글의 공개 여부는 카드·답글 메뉴에서 따로 관리하세요.'));
       else if (user.restriction_reason) form.append(el('p', 'na-warning', `현재 제한 사유: ${user.restriction_reason}`));
       const until = field('제한 종료 시각', 'datetime-local', '', '비워 두면 직접 해제할 때까지 유지됩니다. 현재 기기의 시간 기준입니다.');
       if (restrict) form.append(until.wrap);
@@ -785,7 +785,7 @@
           if (!until.input.reportValidity()) return;
           deadline = date.toISOString();
         }
-        perform('admin_restrict_user', { p_user_id: user.user_id, p_restricted: restrict, p_reason: reason.input.value.trim(), p_until: deadline }, restrict ? '노트 이용 제한을 적용했어요.' : '노트 이용 제한을 해제했어요.', 'users');
+        perform('admin_restrict_user', { p_user_id: user.user_id, p_restricted: restrict, p_reason: reason.input.value.trim(), p_until: deadline }, restrict ? '공원 이용 제한을 적용했어요.' : '공원 이용 제한을 해제했어요.', 'users');
       });
       until.input.addEventListener('input', () => until.input.setCustomValidity(''));
     });
@@ -1029,7 +1029,7 @@
   }
   async function renderArchive(run) {
     const filter = filters.cards;
-    main.append(el('p', 'na-warning', '삭제·만료 후 한 달 동안 원문은 관리자만 볼 수 있습니다. 기간이 끝나면 원문 조회와 복구가 닫히고 자동 영구 정리됩니다. 기간 전에도 "지금 영구 삭제"로 바로 지울 수 있고, 지연된 자료는 아래에서 원문 없이 직접 정리할 수 있습니다.'));
+    main.append(el('p', 'na-warning', '삭제·만료 후 한 달 동안 원문은 관리자만 볼 수 있습니다. 기간이 끝나면 원문 조회와 복구가 닫히고 자동 영구 정리됩니다. 기간 전에도 ‘지금 영구 삭제’로 바로 지울 수 있고, 지연된 자료는 아래에서 원문 없이 직접 정리할 수 있습니다.'));
     const [rows, expired, pendingPhotos] = await Promise.all([
       rpc('admin_archived_cards', { p_limit: PAGE_SIZE, p_offset: filter.offset }),
       rpc('admin_expired_archive_queue', { p_limit: PAGE_SIZE, p_offset: filter.expiredOffset }),
@@ -1113,10 +1113,10 @@
   }
   async function renderUsers(run) {
     const filter = filters.users;
-    main.append(searchForm(filter.query, '이용자 번호 전체 또는 일부', query => { filters.users = { query, offset: 0 }; load('users'); }, null, '노트에 참여한 이용자와 관리자를 찾습니다. 카드의 작성자 관리 버튼으로도 이동할 수 있어요.'));
+    main.append(searchForm(filter.query, '이용자 번호 전체 또는 일부', query => { filters.users = { query, offset: 0 }; load('users'); }, null, '공원에 참여한 이용자와 관리자를 찾습니다. 카드의 작성자 관리 버튼으로도 이동할 수 있어요.'));
     const rows = await rpc('admin_users', { p_query: filter.query, p_limit: PAGE_SIZE, p_offset: filter.offset });
     if (!validRun(run)) return;
-    if (!rows?.length) { empty(main, '조건에 맞는 노트 이용자가 없어요.'); if (filter.offset) main.append(button('첫 페이지로', () => { filters.users.offset = 0; load('users'); })); return; }
+    if (!rows?.length) { empty(main, '조건에 맞는 공원 이용자가 없어요.'); if (filter.offset) main.append(button('첫 페이지로', () => { filters.users.offset = 0; load('users'); })); return; }
     const total = rows[0].total_count; main.append(el('p', 'na-count', `총 ${number(total)}명`)); const list = el('div', 'na-list');
     for (const user of rows) {
       const item = el('article', 'adm-card na-item'); const header = el('div', 'na-item-header'); const meta = el('p', 'na-meta');

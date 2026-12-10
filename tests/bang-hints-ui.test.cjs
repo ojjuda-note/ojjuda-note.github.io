@@ -10,6 +10,7 @@ async function fixture(seat=0){
  w.scrollTo=()=>{};w.structuredClone=structuredClone;
  const online={embedded:false,room:null,busy:false,owner:"11111111-1111-4111-8111-111111111111",request:async b=>{purchases.push(b);return {ok:true,kind:"bang_hint",price:1,request_id:b.request_id,room_id:b.room_id,version:b.version};},get playing(){return !!this.room?.state;},move:m=>moves.push(m)};
  Object.assign(w,{Game,...data,Tutorial,CHAPTERS,STEPS,recommend,createHintPurchase,CARD_GUIDES,CHARACTER_GUIDES,online});
+ w.eval(fs.readFileSync(path.join(root,'shared/games/tutorial-visits.js'),'utf8'));
  let source=fs.readFileSync(path.join(root,'games/bang/app.js'),'utf8').replace(/^import .*;\n/gm,'');
  source+='\nwindow.qa={set(s){clearTimeout(botTimer);online.room={id:"22222222-2222-4222-8222-222222222222",version:(online.room?.version||0)+1,seat:'+seat+',state:s,code:"A1B2C3D4",status:"active"};online.onChange();},snapshot(){return JSON.stringify(game.s)},get selected(){return selected},startTutorial(){online.room=null;page="lobby";beginTutorial();}};';
  w.eval(source);
@@ -60,7 +61,7 @@ test('waiting and insufficient balance do not show paid advice; a late purchase 
   assert.equal(purchases.length,0);assert.equal(w.document.querySelector('.hint-card'),null);
   g.s.current=0;show();w.online.request=async()=>({ok:false,reason:'coins'});
   w.document.querySelector('[data-action=hint]').click();await new Promise(r=>setTimeout(r,0));
-  assert.match(w.document.querySelector('#toast').textContent,/1쭈가 필요/);assert.equal(w.document.querySelector('.hint-card'),null);
+  assert.match(w.document.querySelector('#toast').textContent,/1 ZU가 필요/);assert.equal(w.document.querySelector('.hint-card'),null);
   let resolve,count=0;w.online.request=body=>{count++;return new Promise(r=>{resolve=()=>r({ok:true,kind:'bang_hint',price:1,request_id:body.request_id,room_id:body.room_id,version:body.version});});};
   w.document.querySelector('[data-action=hint]').click();w.document.querySelector('[data-action=hint]').click();assert.equal(count,1);
   g.p(0).hp=4;show();resolve();await new Promise(r=>setTimeout(r,0));

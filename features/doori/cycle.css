@@ -1,0 +1,61 @@
+/* Private records use the same shared surface and control tokens. */
+.doori-cycle-entry { display: flex; width: 100%; min-height: 58px; align-items: center; gap: 11px; margin: 0 0 13px; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); text-align: left; }
+.doori-cycle-entry-icon { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 0; color: var(--rose); background: transparent; }
+.doori-cycle-entry-icon .svg { width: 22px; height: 22px; }
+.doori-cycle-entry-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 6px; }
+.doori-cycle-entry-copy strong { font-size: 14px; overflow-wrap: anywhere; }
+.doori-cycle-entry-summary { display: grid; gap: 6px; color: var(--muted); font-size: 12px; line-height: 1.65; overflow-wrap: anywhere; }
+.doori-cycle-entry-note { font-size: 11px; line-height: 1.6; }
+.doori-cycle-chevron { flex: none; color: var(--muted); font-size: 25px; }
+.doori-cycle-tabs { gap: 8px; margin-bottom: 7px; }
+.doori-cycle-tabs .tab { flex: 1 1 0; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.doori-cycle-section { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.doori-cycle-section h3 { margin: 0; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.doori-cycle-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+.doori-cycle-section-heading h3 { flex: 1; min-width: 0; }
+.doori-cycle-section-heading > button { flex: none; min-height: 44px; }
+.doori-cycle-muted { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.doori-cycle-estimates { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.doori-cycle-estimates > div { padding: 12px 10px; border-radius: 13px; background: var(--surface-soft); overflow-wrap: anywhere; }
+.doori-cycle-estimates span, .doori-cycle-estimates strong, .doori-cycle-estimates small { display: block; }
+.doori-cycle-estimates span { color: var(--muted); font-size: 12px; }
+.doori-cycle-estimates strong { margin-top: 7px; color: var(--rose-deep); font-size: 14px; line-height: 1.5; }
+.doori-cycle-estimates small { margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.doori-cycle-estimate-note { margin: 11px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+.doori-cycle-overdue { margin: 10px 0 0; color: var(--rose-deep); font-size: 13px; line-height: 1.6; }
+.doori-cycle-record { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); }
+.doori-cycle-record:first-child { border-top: 0; }
+.doori-cycle-record > div:first-child { flex: 1; min-width: 0; }
+.doori-cycle-record strong, .doori-cycle-record small { display: block; overflow-wrap: anywhere; }
+.doori-cycle-record strong { font-size: 14px; font-weight: 650; }
+.doori-cycle-record small { margin-top: 3px; color: var(--muted); font-size: 12px; }
+.doori-cycle-record-actions { display: flex; flex: none; gap: 3px; }
+.doori-cycle-record-actions button { min-width: 44px; min-height: 44px; padding: 7px 9px; font-size: 12px; }
+.doori-cycle-history summary { min-height: 44px; padding: 13px 0; color: var(--muted); font-size: 13px; cursor: pointer; }
+.doori-cycle-history summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sheet-body .doori-cycle-toggle { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; margin: 4px 0 0; padding: 8px 0; font-size: 14px; }
+.sheet-body .doori-cycle-toggle span { min-width: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.sheet-body .doori-cycle-toggle input[type=checkbox] { flex: none; width: 23px; height: 23px; min-height: 23px; margin: 0; padding: 0; accent-color: var(--rose); }
+.doori-cycle-save-sharing { width: 100%; min-height: 44px; }
+.doori-cycle-bottom { display: flex; justify-content: center; margin-top: 17px; }
+.doori-cycle-context { margin: 0 0 9px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+#dooriCycleStatus { margin: 10px 0 0; font-size: 13px; line-height: 1.65; color: var(--rose-deep); overflow-wrap: anywhere; }
+.calendar.doori-cycle-calendar .day { height: 52px; padding-bottom: 9px; }
+.calendar.doori-cycle-calendar .day.dot::after { top: 2px; right: 3px; bottom: auto; font-size: 8px; }
+.doori-cycle-marks { position: absolute; display: flex; align-items: center; justify-content: center; gap: 3px; bottom: 4px; left: 50%; transform: translateX(-50%); padding: 2px 3px; border-radius: 5px; background: rgb(255 255 255 / 94%); }
+.doori-cycle-mark { display: inline-block; flex: none; width: 6px; height: 6px; border-radius: 50%; }
+.doori-cycle-mark[data-kind=period] { background: #a05868; }
+.doori-cycle-mark[data-kind=period_expected] { border: 1.5px solid #a05868; background: transparent; }
+.doori-cycle-mark[data-kind=ovulation_expected] { width: 5px; height: 5px; border-radius: 0; border: 1.5px solid #476657; transform: rotate(45deg); }
+.doori-cycle-mark[data-kind=intimacy] { width: 5px; height: 5px; border-radius: 0; background: #6f557e; transform: rotate(45deg); }
+.doori-cycle-legend { display: flex; flex-wrap: wrap; gap: 7px 13px; margin-top: 13px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.doori-cycle-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.doori-cycle-selected h3 { margin: 0 0 9px; font-size: 14px; }
+.doori-cycle-selected ul { margin: 0; padding: 0; list-style: none; }
+.doori-cycle-selected li { display: flex; align-items: center; gap: 8px; margin-top: 7px; font-size: 13px; overflow-wrap: anywhere; }
+@media(max-width:360px) {
+  .doori-cycle-entry { padding: 11px; gap: 9px; }
+  .doori-cycle-estimates > div { padding: 10px 8px; }
+  .doori-cycle-record-actions { gap: 0; }
+  .doori-cycle-legend { gap: 6px 10px; }
+}

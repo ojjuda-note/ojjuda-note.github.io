@@ -18,6 +18,9 @@ const paths:Record<string,React.ReactNode>={
  close:<path d="m6 6 12 12M18 6 6 18"/>,check:<path d="m4 12 5 5L20 6"/>,
  send:<><path d="m3 10 18-7-6 18-3-8zM12 13l9-10"/></>,shield:<><path d="m12 3 8 3v5c0 5-4 8-8 10-4-2-8-5-8-10V6z"/><path d="m8.5 11.5 2.5 2.5 4.5-5"/></>,
  headphones:<><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/></>,
- clock:<><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></>,info:<><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.1"/></>,
+ clock:<><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></>,
+ calendar:<><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2M8 17h2"/></>,
+ search:<><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></>,
+ assessment:<><rect x="5" y="5" width="14" height="16" rx="3"/><path d="M9 5V3.5h6V5M8.5 11.6l1.6 1.6 3-3M8.5 17.2h7"/></>,info:<><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.1"/></>,
 };
 export function I({n,s=20}:{n:string;s?:number}){return <svg aria-hidden="true" width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[n]}</svg>;}

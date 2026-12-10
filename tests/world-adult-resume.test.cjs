@@ -22,7 +22,7 @@ async function until(test, message, timeout = 2600) {
   assert.ok(test(), message);
 }
 (async () => {
-  const dom = new JSDOM('<main data-arcade-rank-root></main><div id="ppanel"></div>', {
+  const dom = new JSDOM('<div id="ppanel"></div>', {
     url: 'https://fixture.test/world.html', runScripts: 'outside-only', pretendToBeVisual: true
   });
   try {
@@ -42,17 +42,9 @@ async function until(test, message, timeout = 2600) {
         getUser: async () => authError ? { error: { name: 'AuthRetryableFetchError', status: 0 } } : { data: { user: w.D.user } },
         onAuthStateChange: cb => { callback = cb; return { data: { subscription: { unsubscribe() {} } } }; }
       },
-      rpc: async () => { reads++; return identityError ? { error: { message: 'offline' } } : { data: { age, locked: true } }; }
+      rpc: async () => { reads++; return identityError ? { error: { message: 'offline' } } : { data: { age, adult_eligible: age >= 19, locked: true } }; }
     });
-    const rankingReads = [], rankHost = w.document.querySelector('[data-arcade-rank-root]');
-    const ordinaryGames = { tank: { name: '탱크게임', unit: '연승' }, chess: { name: '체스', unit: '연승' } };
-    const adultGames = { matgo: { name: '맞고', unit: 'G' }, poker: { name: '세븐포커', unit: 'G' }, roulette: { name: '룰렛', unit: 'G' }, photo_ttang: { name: '포토땅따먹기', unit: '장' } };
-    const getGames = () => ({ ...ordinaryGames, ...(access.visible() ? adultGames : {}) });
-    const rankClient = { rpc: async (_name, args) => { rankingReads.push([...args.p_games]); return { data: { tank: { nick: '회원', score: 3 } } }; } };
-    w.eval(fs.readFileSync(path.join(root, 'shared/games/world-game-rankings.js'), 'utf8'));
-    const rankRows = () => [...new Set([...rankHost.querySelectorAll('[data-game]')].map(row => row.dataset.game))];
-    const rankAdultSection = () => rankHost.querySelector('[data-rank-group=adult]');
-    const mountRankings = () => { const owner = w.D.user?.id; w.OjjudaGameRankings.mount(rankHost, { client: rankClient, owner, games: getGames(), getGames, authorized: () => w.D.online && w.D.user?.id === owner }); };
+    const adultGames = ['matgo','photo_ttang'];
     w.eval(world.slice(start, end));
     w.eval(world.slice(catalogStart, catalogEnd) + ';');
     w.eval(world.slice(menuStart, menuEnd));
@@ -60,7 +52,7 @@ async function until(test, message, timeout = 2600) {
     w.eval(fs.readFileSync(path.join(root, 'features/home/agit-hub.js'), 'utf8'));
     const panel = w.document.querySelector('#ppanel');
     panel.innerHTML = w.Df() + '<input id="pmsg">';
-    const adultIds = [...Object.keys(adultGames), 'drinking'];
+    const adultIds = [...adultGames, 'drinking'];
     const buttonId = button => button.dataset.act === 'matgo-open' ? 'matgo' : button.dataset.v;
     const headings = host => [...host.querySelectorAll('h2')].map(heading => heading.textContent.trim());
     const adultSection = () => panel.querySelector('[data-arcade-adult]');
@@ -72,10 +64,9 @@ async function until(test, message, timeout = 2600) {
       assert.equal(host.querySelectorAll('[data-arcade-games=solo] [data-v=archery]').length, 1, 'released archery belongs to solo play');
       assert.equal(host.querySelector('[data-arcade-games=solo] [data-v=archery] .game-test-badge'), null);
       const hub = w.document.createElement('div');hub.innerHTML = w.OjjudaAgitHub.markup({},w._r);
-      assert.deepEqual([...hub.querySelectorAll('[data-act=agit-daily]')].map(buttonId), testIds, 'Hub keeps all daily tools in order across access changes');
+      assert.ok(hub.querySelector('a[href="/doori/"]'), 'Hub keeps the shared outing entrance across access changes');
       for (const id of testIds) {
         assert.equal(host.querySelectorAll(`[data-arcade-games] [data-v="${id}"]`).length, 0, id + ' is not duplicated in Arcade');
-        assert.equal(hub.querySelectorAll(`[data-act=agit-daily][data-v="${id}"]`).length, 1, id + ' appears once in Hub');
       }
       assert.equal(hub.querySelectorAll('[data-act=agit-fan]').length, 1, 'Hub also retains the fanpage link');
     };
@@ -99,23 +90,19 @@ async function until(test, message, timeout = 2600) {
         const buttons = [...panel.querySelectorAll('.gbtn')].filter(button => buttonId(button) === id);
         assert.equal(buttons.length, 1, id + ' has exactly one menu entry');
         assert.ok(section.contains(buttons[0]), id + ' belongs only to the adult section');
-        assert.match(buttons[0].getAttribute('aria-label'), /만 19세 이상/);
+        assert.match(buttons[0].getAttribute('aria-label'), /성인 회원 전용/);
       }
     };
-    assert.deepEqual(['matgo', ...Object.entries(w._r).filter(([, game]) => game.age >= 19).map(([id]) => id)].sort(), Object.keys(adultGames).sort(), 'the adult section covers the ranked 19+ game catalog');
+    assert.deepEqual(['matgo', ...Object.entries(w._r).filter(([, game]) => game.age >= 19).map(([id]) => id)].sort(), [...adultGames].sort(), 'the adult section covers the ranked 19+ game catalog');
     const matgo = () => w.document.querySelector('[data-act="matgo-open"]');
     const photoVisible = () => { const button = panel.querySelector('[data-v="photo_ttang"]'); return !!button && w.getComputedStyle(button).display !== 'none'; };
     noAdultMenu();
-    identityError = true; mountRankings();
-    await until(() => reads > 0, 'the initial ranking age check runs');
-    await wait(0); assert.deepEqual(rankRows(), Object.keys(ordinaryGames));
-    assert.equal(rankAdultSection(), null, 'an unresolved age check has no adult ranking card');
+    identityError = true; await w.refreshWorldMatgoAccess();
+    await until(() => reads > 0, 'the initial age check runs');
     identityError = false; await w.refreshWorldMatgoAccess();
-    await until(() => Object.keys(adultGames).every(id => rankRows().includes(id)), 'successful retry restores all restricted ranking rows without navigation');
     assert.ok(matgo() && photoVisible());
-    assert.equal(matgo().nextElementSibling?.dataset.v,'poker','poker refreshes beside Matgo');
+    assert.equal(matgo().nextElementSibling?.dataset.v,'photo_ttang','photo game refreshes beside Matgo');
     completeAdultMenu();
-    assert.deepEqual([...new Set([...rankAdultSection().querySelectorAll('[data-game]')].map(row => row.dataset.game))],Object.keys(adultGames),'restored adult rankings share their own card');
     // A cached age grant alone cannot render an offline or missing-user entry.
     const adultUser = w.D.user;
     for (const auth of [{ online: false, user: adultUser }, { online: true, user: null }]) {
@@ -127,9 +114,7 @@ async function until(test, message, timeout = 2600) {
     const draft = w.document.querySelector('#pmsg');
     draft.value = '작성 중인 대화'; draft.focus(); draft.setSelectionRange(2, 4);
     const ordinary = panel.querySelector('[data-arcade-games=solo] [data-v=mines]');
-    const loadedRankingReads = rankingReads.length;
     await w.refreshWorldMatgoAccess();
-    assert.equal(rankingReads.length, loadedRankingReads, 'unchanged access does not reload rankings');
     completeAdultMenu();
 
     // A check can fail while the phone is backgrounded. Returning restores the whole section.
@@ -139,20 +124,16 @@ async function until(test, message, timeout = 2600) {
     await assert.rejects(access.check());
     assert.ok(!matgo() && !photoVisible());
     noAdultMenu();
-    assert.deepEqual(rankRows(), Object.keys(ordinaryGames), 'access loss removes only restricted ranking rows');
-    assert.equal(rankAdultSection(), null, 'age revocation removes the adult ranking heading and card');
     identityError = false; hidden = false;
     const beforeResume = reads;
     w.document.dispatchEvent(new w.Event('visibilitychange'));
     w.dispatchEvent(new w.Event('focus'));
     w.dispatchEvent(new w.PageTransitionEvent('pageshow', { persisted: true }));
     await until(() => matgo() && photoVisible(), 'returning restores the adult section without reload');
-    await until(() => Object.keys(adultGames).every(id => rankRows().includes(id)), 'resume restores all restricted ranking rows in the same mount');
     assert.equal(reads, beforeResume + 1, 'resume events share one check');
     completeAdultMenu();
-    assert.ok(rankAdultSection(), 'resume restores the adult ranking card');
-    assert.equal(matgo().nextElementSibling?.dataset.v,'poker','resume preserves the card game order');
-    assert.equal(w.document.querySelectorAll('[data-v=poker]').length,1,'refresh cannot duplicate poker');
+    assert.equal(matgo().nextElementSibling?.dataset.v,'photo_ttang','resume preserves the card game order');
+    assert.equal(w.document.querySelectorAll('[data-v=poker],[data-v=roulette]').length,0,'retired games stay absent on refresh');
     assert.equal(draft.value, '작성 중인 대화');
     assert.equal(w.document.activeElement, draft);
     assert.equal(draft.selectionStart, 2);
@@ -174,7 +155,6 @@ async function until(test, message, timeout = 2600) {
     age = 18; w.D.user = { id: 'minor' }; callback('SIGNED_IN', { user: w.D.user });
     assert.ok(!matgo() && !photoVisible(), 'account changes immediately hide adult games');
     noAdultMenu();
-    assert.equal(rankAdultSection(), null, 'switching accounts immediately removes adult rankings');
     w.dispatchEvent(new w.Event('focus'));
     const beforeMinor = reads;
     await until(() => reads > beforeMinor, 'minor is checked');
@@ -182,7 +162,6 @@ async function until(test, message, timeout = 2600) {
     assert.equal(reads, beforeMinor + 1, 'underage results are not retried');
     assert.ok(!matgo() && !photoVisible());
     noAdultMenu();
-    assert.equal(rankAdultSection(), null, 'underage members have no adult ranking card');
     const minor = w.document.createElement('div'); minor.innerHTML = w.Df();
     noAdultMenu(minor);
 
@@ -206,6 +185,6 @@ async function until(test, message, timeout = 2600) {
     await w.refreshWorldMatgoAccess();
     assert.equal(reads, beforeGuest, 'anonymous guests never fetch member identity');
     noAdultMenu();
-    console.log('PASS: actual arcade catalog, one adult section after multiplayer, all four 19+ games, guest/minor denial, revoke/reauth, app return, reconnect retry and draft/focus preservation');
-  } finally { dom.window.OjjudaGameRankings?.mount(null); dom.window.close(); }
+    console.log('PASS: actual arcade catalog, one adult section after multiplayer, active 19+ games, guest/minor denial, revoke/reauth, app return, reconnect retry and draft/focus preservation');
+  } finally { dom.window.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

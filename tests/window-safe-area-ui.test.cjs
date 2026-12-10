@@ -58,9 +58,12 @@ async function installSupport(page,source) {
     const failure={error:{message:'Layout fixture: keep the form and show its error status'}};
     const client={
       auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
-      schema:()=>({rpc:async name=>{
+      schema:()=>({rpc:async (name,args)=>{
         if(name==='get_note_state')return {data:{}};
-        if(name==='list_my_inquiries')return {data:[]};
+        if(name==='list_my_inquiries')return {data:args.p_app==='legacy'?[{
+          id:'11111111-1111-4111-8111-111111111112',app:'legacy',body:'이전에 공통으로 접수한 문의입니다. 작은 화면에서도 문의와 답변을 읽을 수 있어요.',
+          reply:'이전 답변을 보관하고 있어요.',status:'resolved',created_at:'2026-11-30T00:00:00Z'
+        }]:[]};
         if(name==='submit_inquiry')return failure;
         throw Error('Unexpected support RPC: '+name);
       }}),
@@ -69,7 +72,7 @@ async function installSupport(page,source) {
         return failure;
       }})
     };
-    OjjudaNoteSupport.install({client,source,getUserId:()=>'11111111-1111-4111-8111-111111111111',
+    OjjudaNoteSupport.install({app:({world:'agit',note:'park',pajang:'pajang'})[source],client,source,getUserId:()=>'11111111-1111-4111-8111-111111111111',
       onWithdrawal:()=>{window.auditSupportWithdrawals++;}});
     if(source==='pajang')document.querySelector('.note-support-layer').classList.add('pajang-support-layer');
     OjjudaNoteSupport.open();
@@ -106,7 +109,21 @@ async function checkSupport(page,bounds,fontScale) {
       await page.locator(`${prefix} [data-support-view="${view}"]`).click();
       const field=view==='inquiries'?'#note-inquiry-body':'#support-feedback-body';
       await page.locator(field).waitFor();
-      if(view==='inquiries')await page.locator(`${prefix} .support-help`).filter({hasText:'보낸 문의가 없어요.'}).waitFor();
+      if(view==='inquiries'){
+        await page.locator(`${prefix} .support-help`).filter({hasText:'보낸 문의가 없어요.'}).waitFor();
+        await page.locator('[data-inquiry-scope="legacy"]').click();
+        await page.locator('.note-inquiry').waitFor();
+        assert.equal(await page.locator('#note-inquiry-body').count(),0);
+        assert.ok(await page.locator('.note-support-content').textContent().then(text=>text.includes('읽기만')));
+        const archive=await page.locator(`${prefix}>.management-dialog`).boundingBox();
+        await checkAction(page,'[data-inquiry-scope="legacy"]',{...bounds,left:archive.x,right:archive.x+archive.width});
+        if(process.env.SUPPORT_PROOF_DIR){
+          fs.mkdirSync(process.env.SUPPORT_PROOF_DIR,{recursive:true});
+          await page.screenshot({path:path.join(process.env.SUPPORT_PROOF_DIR,`support-archive-${Math.round(archive.width)}-${fontScale}.png`)});
+        }
+        await page.locator('[data-inquiry-scope]:not([data-inquiry-scope="legacy"])').click();
+        await page.locator(field).waitFor();
+      }
       await page.evaluate(scale=>{
         const nodes=[...document.querySelector('.note-support-layer').querySelectorAll('*')];
         const sizes=nodes.map(node=>parseFloat(getComputedStyle(node).fontSize));
@@ -118,6 +135,8 @@ async function checkSupport(page,bounds,fontScale) {
       const visible={top:Math.max(bounds.top,panel.y),bottom:Math.min(bounds.bottom,panel.y+panel.height),
         left:panel.x,right:panel.x+panel.width};
       for(const target of ['.management-head button','[data-support-view="feedback"]','[data-support-view="inquiries"]'])
+        await checkAction(page,`${prefix} ${target}`,visible);
+      if(view==='inquiries')for(const target of ['[data-inquiry-scope="legacy"]','[data-inquiry-scope]:not([data-inquiry-scope="legacy"])'])
         await checkAction(page,`${prefix} ${target}`,visible);
       await supportOrder(page);
       if(view==='inquiries')await checkAction(page,`${prefix} .note-support-content>div:last-child .support-help`,visible);

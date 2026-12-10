@@ -6,7 +6,7 @@ import {openPajangSupport,closePajangSupport} from "../lib/account-support.mjs";
 import {client} from "../../member.mjs";
 
 export type AccountAction="logout"|"withdraw";
-export type AccountSettingsAction=AccountAction|"edit"|"privateProfile"|"privatePhotos"|"visibility"|"answers"|"buySignals"|"help"|"delete";
+export type AccountSettingsAction=AccountAction|"answers"|"buySignals"|"help"|"delete";
 
 export function AccountSettings({profileId,onOpen}:{profileId:string;onOpen:(action:AccountSettingsAction)=>void}){
   const [admin,setAdmin]=useState({owner:"",allowed:false});
@@ -46,21 +46,13 @@ export function AccountSettings({profileId,onOpen}:{profileId:string;onOpen:(act
     <span className="ojjuda-settings-label">{label}</span><span className="ojjuda-settings-arrow" aria-hidden="true">›</span>
   </button>;
   return <section className="ojjuda-settings account-settings" aria-label="파장 설정">
-    <section className="ojjuda-settings-group" aria-labelledby="account-profile-title">
-      <h2 className="ojjuda-settings-heading" id="account-profile-title">내 계정</h2>
-      <div className="ojjuda-settings-list">
-        {row("edit","내 프로필 수정")}
-        {row("privatePhotos","교환용 사진 관리")}
-      </div>
-    </section>
     <section className="ojjuda-settings-group" aria-labelledby="account-activity-title">
       <h2 className="ojjuda-settings-heading" id="account-activity-title">내 활동</h2>
       <div className="ojjuda-settings-list">
-        {row("visibility","답변 공개 설정")}
         {row("answers","내가 남긴 답변")}
         {row("buySignals","신호 구매")}
         <button type="button" className="ojjuda-settings-row" data-ju-charge-open aria-haspopup="dialog" aria-controls="ju-charge-dialog">
-          <span className="ojjuda-settings-label">쭈 충전</span><span className="ojjuda-settings-arrow" aria-hidden="true">›</span>
+          <span className="ojjuda-settings-label">ZU 충전</span><span className="ojjuda-settings-arrow" aria-hidden="true">›</span>
         </button>
       </div>
     </section>
@@ -74,9 +66,6 @@ export function AccountSettings({profileId,onOpen}:{profileId:string;onOpen:(act
           <summary className="ojjuda-settings-row"><span className="ojjuda-settings-label">도움말</span><span className="ojjuda-settings-arrow" aria-hidden="true">›</span></summary>
           <div className="ojjuda-settings-body">
             {row("help","사용법")}
-            <a className="ojjuda-settings-row" href="/features/organization/?from=pajang" target="_top">
-              <span className="ojjuda-settings-label">조직도</span><span className="ojjuda-settings-arrow" aria-hidden="true">›</span>
-            </a>
           </div>
         </details>
         <a className="ojjuda-settings-row" href="/terms.html?from=pajang">
@@ -88,22 +77,6 @@ export function AccountSettings({profileId,onOpen}:{profileId:string;onOpen:(act
       </div>
       {supportError&&<p className="error" role="alert">{supportError}</p>}
     </section>
-    <section className="ojjuda-settings-group" aria-labelledby="account-app-download-title">
-      <h2 className="ojjuda-settings-heading" id="account-app-download-title">앱 다운로드</h2>
-      <div className="ojjuda-settings-list app-store-downloads">
-        <div className="ojjuda-settings-row app-store-pending" data-store-app="agit" role="group" aria-label="오쭈다 아지트 앱 공개 준비 중">
-          <span className="ojjuda-settings-label">오쭈다 아지트<small>앱 공개 준비 중</small></span>
-          <a className="app-store-action" href="/world.html?tab=hub" aria-label="오쭈다 아지트 웹으로 열기">웹으로 열기 ↗</a>
-        </div>
-        <a className="ojjuda-settings-row" data-store-app="pajang" href="https://play.google.com/store/apps/details?id=kr.ojjuda.pajang" target="_blank" rel="noopener noreferrer" aria-label="오쭈다 파장 Google Play에서 보기 (새 창)">
-          <span className="ojjuda-settings-label">오쭈다 파장</span><span className="ojjuda-settings-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a className="ojjuda-settings-row" data-store-app="park" href="https://play.google.com/store/apps/details?id=kr.ojjuda.park" target="_blank" rel="noopener noreferrer" aria-label="오쭈다 공원 Google Play에서 보기 (새 창)">
-          <span className="ojjuda-settings-label">오쭈다 공원</span><span className="ojjuda-settings-arrow" aria-hidden="true">↗</span>
-        </a>
-      </div>
-      <p className="app-store-note">스토어 공개 후 설치할 수 있어요.</p>
-    </section>
     <section className="ojjuda-settings-group" aria-labelledby="account-access-title">
       <h2 className="ojjuda-settings-heading" id="account-access-title">계정 관리</h2>
       <div className="ojjuda-settings-list">
@@ -114,8 +87,8 @@ export function AccountSettings({profileId,onOpen}:{profileId:string;onOpen:(act
     {admin.owner===profileId&&admin.allowed&&<section className="ojjuda-settings-group" aria-labelledby="account-admin-title">
       <h2 className="ojjuda-settings-heading" id="account-admin-title">운영 관리</h2>
       <div className="ojjuda-settings-list">
-        <a className="ojjuda-settings-row" href="/world.html?admin=pajang-answers&from=pajang" target="_top">
-          <span className="ojjuda-settings-label">파장 관리자모드</span><span className="ojjuda-settings-arrow" aria-hidden="true">›</span>
+        <a className="ojjuda-settings-row" href="/admin/?from=pajang&admin=pajang-answers" target="_top">
+          <span className="ojjuda-settings-label">파장 관리자 모드</span><span className="ojjuda-settings-arrow" aria-hidden="true">›</span>
         </a>
       </div>
     </section>}
@@ -157,7 +130,7 @@ export function AccountActionForm({action,close,onBusyChange}:{action:AccountAct
     <h2>{withdraw?"오쭈다 회원탈퇴":"로그아웃할까요?"}</h2>
     {withdraw?<>
       <p className="sub account-warning">오쭈다 통합 계정을 탈퇴해요. 아지트·공원·파장 기록과 사진, 보유 ZU가 삭제되며 되돌릴 수 없어요.</p>
-      <p className="account-retention">계정정보는 1개월간 비공개 보관 후 삭제해요. 3일(72시간) 동안 같은 이메일·전화번호로 재가입할 수 없으며, 다른 사람의 방명록·댓글에는 ‘탈퇴한 사용자’로 남아요.</p>
+      <p className="account-retention">계정 정보는 1개월 동안 비공개로 보관한 뒤 삭제해요. 3일(72시간) 동안 같은 이메일·전화번호로 재가입할 수 없으며, 다른 사람의 방명록·댓글에는 ‘탈퇴한 사용자’로 남아요.</p>
     </>:<p className="sub">이 기기에서 아지트·공원·파장이 함께 로그아웃돼요.</p>}
     {!account&&!error&&<p className="sub" role="status">계정을 확인하고 있어요.</p>}
     {withdraw&&account&&<>

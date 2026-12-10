@@ -15,8 +15,8 @@ const button=(game)=>`<button class="gbtn" ${game==='matgo'?'data-act="matgo-ope
  const card=key=>w.document.querySelector(`[data-v="${key}"]`),badge=key=>card(key).querySelector('.arcade-badge')?.textContent;
  try{
   w.eval(script);await delay();await delay();
-  assert.deepEqual(keys('solo'),['runner','screw','mole','sacheonseong','saetbyeol','stacker','spot']);
-  assert.deepEqual(keys('multi'),['billiards','janggi','chess','bang','tank','tour','ttang']);
+  assert.deepEqual(keys('solo'),['sacheonseong','saetbyeol','mole','runner','stacker','screw','spot']);
+  assert.deepEqual(keys('multi'),['bang','tank','tour','ttang','janggi','chess','billiards']);
   assert.equal(badge('saetbyeol'),'신규');assert.equal(badge('bang'),'신규');
   assert.equal(card('bang').querySelectorAll('.arcade-badge').length,1,'new games never overlap with popularity');
   assert.equal(badge('runner'),'인기');assert.equal(badge('screw'),'인기');assert.equal(badge('mole'),'인기');
@@ -26,9 +26,9 @@ const button=(game)=>`<button class="gbtn" ${game==='matgo'?'data-act="matgo-ope
   assert.equal(w.document.querySelector('[data-act="matgo-open"]'),null,'hidden adult games are never inserted');
   assert.equal(card('runner').getAttribute('aria-label'),'runner','accessible name remains unchanged');
   card('screw').focus();games.find(r=>r.game==='screw').plays=110;await w.OjjudaArcadePromotions.refresh(true);await delay();
-  assert.equal(keys('solo')[0],'screw');assert.equal(w.document.activeElement,card('screw'),'DOM sorting retains keyboard focus');
+  assert.equal(keys('solo')[0],'sacheonseong','a new ranking cannot move the visible controls');assert.equal(w.document.activeElement,card('screw'),'DOM sorting retains keyboard focus');
   list('multi').insertAdjacentHTML('beforeend',button('matgo'));await delay();
-  assert.deepEqual(keys('multi').slice(0,3),['matgo','billiards','janggi'],'adult games count only when visible');
+  assert.equal(list('multi').querySelector('[data-act=matgo-open] .popular')?.textContent,'인기');
   assert.equal(badge('chess'),undefined,'only top three count as popular');
   card('photo_ttang').style.display='';await delay();assert.equal(badge('photo_ttang'),'신규','adult photo game uses its original release date');
   clock=Date.parse('2026-10-29T12:51:03+09:00')+month-1;await w.OjjudaArcadePromotions.refresh(true);assert.equal(badge('bang'),'신규');
@@ -36,35 +36,34 @@ const button=(game)=>`<button class="gbtn" ${game==='matgo'?'data-act="matgo-ope
   games.splice(0);await w.OjjudaArcadePromotions.refresh(true);assert.equal(w.document.querySelectorAll('.arcade-badge').length,0,'zero records never invent popularity');
   clock=Date.parse('2026-10-01T00:00:00Z');await w.OjjudaArcadePromotions.refresh(true);assert.equal(badge('bang'),undefined,'future releases are not marked new');
   clock=Date.parse('2026-12-01T00:00:00Z');card('photo_ttang').style.display='none';games.push({game:'runner',plays:1},{game:'mole',plays:1},{game:'screw',plays:1},{game:'photo_ttang',plays:999});await w.OjjudaArcadePromotions.refresh(true);
-  assert.deepEqual(keys('solo').slice(0,3),['mole','runner','screw'],'ties keep the original catalog order');
+  assert.equal(card('mole').getAttribute('aria-description').includes('1위'),true,'ties use original catalog order');
   assert.equal(badge('photo_ttang'),undefined,'hidden adult cards cannot consume popular slots');
-  card('photo_ttang').style.display='';await delay();assert.equal(keys('solo')[0],'photo_ttang','unhiding re-ranks immediately');
-  card('photo_ttang').hidden=true;await delay();assert.deepEqual(keys('solo').slice(0,3),['mole','runner','screw'],'hiding restores three visible popular games');
+  card('photo_ttang').style.display='';await delay();assert.match(card('photo_ttang').getAttribute('aria-description'),/1위/,'unhiding updates the badge immediately');
+  card('photo_ttang').hidden=true;await delay();assert.equal(list('solo').querySelectorAll('.popular').length,3,'hiding restores three visible popular games');
   const before=calls;w.document.body.append(w.document.createElement('aside'));await delay();assert.equal(calls,before,'DOM changes do not refetch fresh data');
   assert.ok([...w.document.querySelectorAll('.gbtn')].every(b=>b.querySelectorAll('.arcade-badge').length<=1));
-  const adultMarkup=`<section data-arcade-adult><div data-arcade-games="adult">${['photo_ttang','roulette','poker','matgo'].map(button).join('')}</div></section>`;
+  const adultMarkup=`<section data-arcade-adult><div data-arcade-games="adult">${['photo_ttang','matgo'].map(button).join('')}</div></section>`;
   const adultCard=key=>[...list('adult').children].find(b=>(b.dataset.v||'matgo')===key);
   const adultPopular=()=>[...list('adult').querySelectorAll('.gbtn')].filter(b=>b.querySelector('.arcade-badge.popular')).map(b=>b.dataset.v||'matgo');
   clock=Date.parse('2026-10-31T12:00:00Z');
   games.push({game:'roulette',plays:100000},{game:'photo_ttang',plays:200000});
   w.document.body.insertAdjacentHTML('beforeend',adultMarkup);await w.OjjudaArcadePromotions.refresh(true);await delay();
-  assert.deepEqual(keys('adult'),['matgo','poker','roulette','photo_ttang'],'the two designated adult games lead their section');
-  assert.deepEqual(adultPopular(),['matgo','poker'],'exactly two fixed adult picks ignore unrelated play counts');
-  for(const key of ['matgo','poker']){
+  assert.deepEqual(keys('adult'),['matgo','photo_ttang'],'the designated game leads its section');
+  assert.deepEqual(adultPopular(),['matgo'],'fixed adult picks ignore unrelated play counts');
+  for(const key of ['matgo']){
    assert.equal(adultCard(key).querySelectorAll('.arcade-badge').length,1,'a new adult pick has only one badge');
    assert.equal(adultCard(key).getAttribute('aria-description'),'어른들 플레이 인기 지정 게임','manual designation never claims a measured play ranking');
   }
-  assert.equal(adultCard('roulette').querySelector('.arcade-badge').textContent,'신규','other adult games retain their real release dates');
   adultCard('matgo').hidden=true;await delay();
-  assert.deepEqual(adultPopular(),['poker'],'hiding a designated card does not promote a different adult game');
-  adultCard('matgo').hidden=false;await delay();assert.deepEqual(adultPopular(),['matgo','poker']);
+  assert.deepEqual(adultPopular(),[],'hiding a designated card does not promote a different adult game');
+  adultCard('matgo').hidden=false;await delay();assert.deepEqual(adultPopular(),['matgo']);
   list('adult').parentElement.remove();await delay();
   assert.equal(list('adult'),null,'promotions never recreate a revoked adult section');
   w.document.body.insertAdjacentHTML('beforeend',adultMarkup);await delay();
-  assert.deepEqual(adultPopular(),['matgo','poker'],'re-authentication restores the two badges on newly inserted cards');
+  assert.deepEqual(adultPopular(),['matgo'],'re-authentication restores the badge on newly inserted cards');
   clock=Date.parse('2026-12-01T00:00:00Z');games.splice(0);await w.OjjudaArcadePromotions.refresh(true);
-  assert.deepEqual(adultPopular(),['matgo','poker'],'fixed adult picks survive release expiry and an empty record response');
-  assert.equal(list('adult').querySelectorAll('.arcade-badge').length,2);
+  assert.deepEqual(adultPopular(),['matgo'],'fixed adult picks survive release expiry and an empty record response');
+  assert.equal(list('adult').querySelectorAll('.arcade-badge').length,1);
   assert.equal(list('solo').querySelectorAll('.arcade-badge.popular').length,0,'ordinary categories still require recorded plays');
   const yutCard=fs.readFileSync(path.join(__dirname,'../world.html'),'utf8').match(/<a class="gbtn" data-v="yut"[^>]*>[\s\S]*?<\/a>/)[0];
   list('multi').insertAdjacentHTML('beforeend',yutCard);await delay();
@@ -72,6 +71,13 @@ const button=(game)=>`<button class="gbtn" ${game==='matgo'?'data-act="matgo-ope
   clock=Date.parse('2026-11-16T17:58:43+09:00')+month;await w.OjjudaArcadePromotions.refresh(true);
   assert.equal(badge('yut'),undefined,'Yut uses its original release date, independent of patches');
   assert.ok([...w.document.querySelectorAll('.gbtn')].every(b=>b.querySelectorAll('.arcade-badge').length<=1));
+  // A shell replacement during return navigation must be ordered before a frame can expose its raw markup.
+  const menuMarkup=list('multi').outerHTML, expectedOrder=keys('multi');
+  list('multi').remove();await Promise.resolve();
+  w.document.body.insertAdjacentHTML('beforeend', menuMarkup);
+  list('multi').prepend(list('multi').lastElementChild);
+  await Promise.resolve();
+  assert.deepEqual(keys('multi'),expectedOrder,'a returned catalog is ordered without a later animation frame');
   const beforeSaves=calls;
   for(let i=0;i<10;i++){
    clock+=1000;w.dispatchEvent(new w.Event('ojjuda:game-record-saved'));await delay();
@@ -84,6 +90,6 @@ const button=(game)=>`<button class="gbtn" ${game==='matgo'?'data-act="matgo-ope
   assert.equal(calls,beforeSaves,'a hidden tab defers the ranking read');
   hidden=false;w.document.dispatchEvent(new w.Event('visibilitychange'));await delay();
   assert.equal(calls,beforeSaves+1,'the first visible read picks up all saved records');
-  console.log('PASS: recorded top threes, fixed adult popular pair, new badge precedence, access removal/reinsertion, exact expiry, focus, ties and cache');
+  console.log('PASS: recorded top threes, fixed adult popular pick, new badge precedence, access removal/reinsertion, exact expiry, focus, ties and cache');
  }finally{observers.forEach(o=>o.disconnect());await delay();w.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

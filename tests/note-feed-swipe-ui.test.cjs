@@ -18,7 +18,6 @@ assert.ok(bootAt > 0);
         isMobile: mobile, hasTouch: mobile });
       const html = read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<link\b[^>]*>/gi, '');
       await context.route('**/*', route => {
-        if (route.request().url() === 'https://ojjuda.test/world.html') return route.fulfill({contentType:'text/html',body:'<!doctype html><title>동네</title>'});
         return new URL(route.request().url()).origin === 'https://ojjuda.test' && new URL(route.request().url()).pathname === '/note/'
           ? route.fulfill({ contentType: 'text/html', body: html }) : route.abort();
       });
@@ -41,7 +40,6 @@ assert.ok(bootAt > 0);
       await page.addScriptTag({ content: read('note/feed-swipe.js') });
       await page.addScriptTag({ content: source.slice(0, bootAt) });
       await page.addScriptTag({ content: read('note/pull-refresh.js') });
-      await page.addScriptTag({ content: read('note/world-swipe.js') });
       await page.addScriptTag({ content: read('shared/media/photo-protection.js') });
       await page.evaluate(async () => {
         window.cardOpens = 0; window.refreshes = 0; window.requests = []; window.delayRecent = 0;
@@ -57,6 +55,8 @@ assert.ok(bootAt > 0);
             background_key: 'plain', created_at: new Date().toISOString(), like_count: i }));
         };
         window.ojjudaRefreshFeed = async () => { window.refreshes++; return loadFeed(); };
+        // This fixture exercises member-only tag search and the member feed RPC.
+        session = {user:{id:'00000000-0000-4000-8000-000000000099'}};
         authKnown = true; await loadFeed();
       });
       const active = () => page.locator('.feed-sort-tabs .selected').getAttribute('data-sort');
@@ -204,41 +204,14 @@ assert.ok(bootAt > 0);
       await page.evaluate(() => { delete window.OjjudaParkFull; });
       await page.locator('[data-sort="tag"]').click();
       await drag(-1, { hold: true });
-      assert.equal(await page.locator('.note-feed-peek').textContent(), '아지트');
+      assert.equal(await page.locator('.note-feed-peek').count(), 0);
       if (mobile) await touch('touchEnd', []); else await page.mouse.up();
-      await page.waitForURL('https://ojjuda.test/world.html');
+      await idle();
+      assert.equal(await active(), 'tag');
+      assert.equal(page.url(),'https://ojjuda.test/note/', 'the last standalone filter keeps the user in Park');
 
-      // App navigation is available outside the feed, without overriding its
-      // filter swipes or allowing a swipe to discard an open composer.
-      await page.goto('https://ojjuda.test/note/');
-      for (const file of ['style.css', 'features.css', 'world-navigation.css']) await page.addStyleTag({content:read(`note/${file}`)});
-      await page.addScriptTag({content:read('note/world-swipe.js')});
-      const chromeDrag=async(selector,distance=150)=>{
-        const box=await page.locator(selector).boundingBox();
-        const x=box.x+box.width*.85,y=box.y+box.height/2;
-        if(mobile)await touch('touchStart',[[x,y]]);
-        else{await page.mouse.move(x,y);await page.mouse.down()}
-        for(let i=1;i<=6;i++){
-          if(mobile)await touch('touchMove',[[x-distance*i/6,y]]);
-          else await page.mouse.move(x-distance*i/6,y);
-        }
-        if(mobile)await touch('touchEnd',[]);else await page.mouse.up();
-      };
-      const chrome=mobile?'.mobile-top':'.note-side-header';
-      await chromeDrag(chrome,20);assert.equal(page.url(),'https://ojjuda.test/note/');
-      await chromeDrag(chrome,-100);assert.equal(page.url(),'https://ojjuda.test/note/');
-      await page.evaluate(()=>document.getElementById('composer-backdrop').hidden=false);
-      await chromeDrag(chrome);assert.equal(page.url(),'https://ojjuda.test/note/','an open composer prevents app navigation');
-      await page.evaluate(()=>document.getElementById('composer-backdrop').hidden=true);
-      await chromeDrag(mobile?'.bottomnav':chrome);
-      await page.waitForURL('https://ojjuda.test/world.html');
-      await page.goto('https://ojjuda.test/note/?embedded=1');
-      for (const file of ['style.css', 'features.css', 'world-navigation.css']) await page.addStyleTag({content:read(`note/${file}`)});
-      await page.addScriptTag({content:read('note/world-swipe.js')});
-      await chromeDrag(chrome); await chromeDrag(chrome,-150);
-      assert.equal(page.url(),'https://ojjuda.test/note/?embedded=1','legacy app swipes are disabled inside the shared World');
       assert.deepEqual(errors,[]);
-      console.log(`PASS: ${mobile ? 'touch' : 'mouse'} feed filters, animation, scroll/search, refresh, composer protection, standalone Note navigation and embedded Park place boundaries`);
+      console.log(`PASS: ${mobile ? 'touch' : 'mouse'} feed filters, animation, scroll/search, refresh, composer protection and Park filter boundaries`);
       await context.close();
     }
   } finally { await browser.close(); }

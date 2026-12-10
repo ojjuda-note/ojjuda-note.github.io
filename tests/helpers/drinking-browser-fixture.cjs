@@ -7,7 +7,7 @@ const path = require('node:path');
 const {rpcArgs, root} = require('./drinking-ui-fixture.cjs');
 
 const origin = 'https://drinking-fixture.test';
-const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
+const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8',
   '.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json',
   '.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2'};
 
@@ -57,7 +57,7 @@ async function browserSession(browser, {db, actor, viewport = {width:390,height:
   }, {actor,players:localPlayers});
   await context.exposeBinding('__fixtureRpc', async (_source, {name,args}) => {
     calls.push({name,args});
-    if (name === 'get_my_member_identity') return {data:{age:25,locked:true},error:null};
+    if (name === 'get_my_member_identity') return {data:{age:25,adult_eligible:true,locked:true},error:null};
     try {
       const data = rpc ? await rpc(name,args) : await db.publicRpc(actor,name,rpcArgs(name,args));
       return {data,error:null};

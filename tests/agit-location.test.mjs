@@ -2,10 +2,82 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {warmLocationOnAgit} from '../features/home/location-warmup.mjs';
 
+async function pendingLocationFixture(){
+  const {readFileSync}=await import('node:fs'),vm=await import('node:vm');
+  const surface=new EventTarget(),permission=new EventTarget(),requests=[];
+  let session={user:{id:'member'}},coarseFailure,coarseSuccess;
+  const fix={coords:{latitude:37.57312,longitude:126.98456,accuracy:12},timestamp:Date.now()};
+  permission.state='granted';
+  const db={auth:{getSession:async()=>({data:{session}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
+    rpc:async()=>({data:{enabled:true,version:1}})};
+  Object.assign(surface,{document:new EventTarget(),location:{origin:'https://ojjuda.test',pathname:'/date/'},OjjudaGetClient:async()=>db,
+    sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},localStorage:{length:0,setItem(){}},
+    Date,AbortController,DOMException,CustomEvent,setTimeout,clearTimeout,
+    navigator:{permissions:{query:async()=>permission},geolocation:{
+      getCurrentPosition(ok,fail,options){
+        requests.push(options.enableHighAccuracy?'precise':'coarse');
+        if(requests.length===1){coarseFailure=fail;coarseSuccess=ok;}
+        else fail({code:3});
+      },
+      watchPosition(ok,_fail,options){requests.push(options.enableHighAccuracy?'precise':'coarse');ok(fix);return 1;},
+      clearWatch(){}
+    }}});
+  surface.document.hidden=false;surface.window=surface;surface.parent=surface;surface.top=surface;
+  vm.runInNewContext(readFileSync(new URL('../shared/location/location.js',import.meta.url),'utf8'),surface);
+  vm.runInNewContext(readFileSync(new URL('../shared/location/outing-position.js',import.meta.url),'utf8'),surface);
+  assert.deepEqual(requests,[],'opening the directory does not warm another app');
+  return {surface,permission,requests,fix,
+    fail:code=>code==='inaccurate'?coarseSuccess({...fix,coords:{...fix.coords,accuracy:5000}}):coarseFailure({code}),
+    changeAccount:()=>{session={user:{id:'other'}};},
+    close(){surface.dispatchEvent(new Event('pagehide'));}
+  };
+}
+
+test('a directory can retry its own low-power GPS failure with a precise fix',async t=>{
+  for(const [name,code] of [['timeout',3],['unavailable',2],['inaccurate','inaccurate']])await t.test(name,async()=>{
+    const fixture=await pendingLocationFixture();
+    try{
+      const search=fixture.surface.OjjudaOutingPosition.read({interactive:true});
+      await new Promise(setImmediate);
+      fixture.fail(code);
+      const position=await search;
+      assert.equal(position.coords.latitude,fixture.fix.coords.latitude);
+      assert.deepEqual(fixture.requests,['coarse','precise'],
+        'the user request retries GPS and can use the existing precise fallback');
+    }finally{fixture.close();}
+  });
+});
+
+test('nearby recovery never retries a passive read or bypasses permission, account, visibility or cancellation',async t=>{
+  const scenarios=[
+    ['passive',false,()=>{}],
+    ['GPS permission refused',true,()=>{},1],
+    ['denied',true,f=>{f.permission.state='denied';f.permission.dispatchEvent(new Event('change'));}],
+    ['disabled',true,f=>f.surface.OjjudaLocation.acceptPreference('member',{enabled:false,version:2})],
+    ['account changed',true,f=>f.changeAccount()],
+    ['hidden',true,f=>{f.surface.document.hidden=true;f.surface.document.dispatchEvent(new Event('visibilitychange'));}],
+    ['departed',true,f=>f.surface.dispatchEvent(new Event('pagehide'))],
+    ['cancelled',true,(_f,controller)=>controller.abort()]
+  ];
+  for(const [name,interactive,invalidate,failureCode=3] of scenarios)await t.test(name,async()=>{
+    const fixture=await pendingLocationFixture(),controller=new AbortController();
+    try{
+      const search=fixture.surface.OjjudaOutingPosition.read({interactive,signal:controller.signal});
+      const rejected=assert.rejects(search);
+      await new Promise(setImmediate);
+      invalidate(fixture,controller);fixture.fail(failureCode);
+      await rejected;await new Promise(setImmediate);
+      assert.deepEqual(fixture.requests,['coarse'],'a blocked or passive request never starts another GPS read');
+    }finally{fixture.close();}
+  });
+});
+
 test('Agit warms only the signed-in account and stops on off, logout, hiding or departure',async()=>{
   const surface=new EventTarget();surface.document=new EventTarget();surface.document.hidden=false;
   let session={user:{id:'guest',is_anonymous:true}},changed,choice;
   const reads=[],forgotten=[];let unsubscribed=false;
+  const stored=new Map();
+  surface.sessionStorage={setItem:(key,value)=>stored.set(key,value),removeItem:key=>stored.delete(key)};
   const db={auth:{getSession:async()=>({data:{session}}),onAuthStateChange:callback=>{
     changed=callback;return {data:{subscription:{unsubscribe(){unsubscribed=true;}}}};
   }}};
@@ -20,6 +92,9 @@ test('Agit warms only the signed-in account and stops on off, logout, hiding or 
   try{
     await settle();assert.equal(reads.length,0,'anonymous sessions never request GPS');
     await login({id:'member'});assert.equal(reads.length,1);assert.equal(reads[0].accountId,'member');
+    assert.equal(stored.has('ojjuda:outing-location-session'),false);
+    assert.equal(surface.OjjudaFestivalLocation,undefined);
+    assert.equal(surface.OjjudaOutingLocationReady,undefined);
     await login({id:'member'});assert.equal(reads.length,1,'token refresh does not start another request');
     choice({enabled:false,version:1});assert.ok(reads[0].signal.aborted);
     choice({enabled:true,version:2});assert.equal(reads.length,2);
@@ -55,4 +130,72 @@ test('opening Park does not warm GPS before cards are available', async()=>{
     await settle();
     assert.equal(reads.length,1,'normal Agit location warm-up resumes after leaving Park');
   }finally{dispose();}
+});
+
+test('each outing measures locally and restores only its own consent',async()=>{
+  const {readFileSync}=await import('node:fs'),vm=await import('node:vm');
+  const source=['location','outing-position'].map(name=>readFileSync(new URL('../shared/location/'+name+'.js',import.meta.url),'utf8')).join('\n');
+  const origin='https://ojjuda.test', reads=[], prefs=new Map(), prompts=[], updates=[];
+  let session={user:{id:'a'}}, allow=false;
+  const callbacks=new Set();
+  const db={auth:{getSession:async()=>({data:{session}}),onAuthStateChange:fn=>{
+    callbacks.add(fn);return {data:{subscription:{unsubscribe(){callbacks.delete(fn);}}}};
+  }},rpc:async(name,args)=>{
+    assert.equal(name,'ojjuda_app_location_preference');assert.equal(args.p_account_id,'a');
+    const key=args.p_app,choice=prefs.get(key)??{enabled:true,version:1};
+    if(typeof args.p_enabled==='boolean'){
+      assert.equal(args.p_expected_version,choice.version);updates.push(key);
+      prefs.set(key,{enabled:args.p_enabled,version:choice.version+1});
+    }
+    return {data:prefs.get(key)??choice};
+  }};
+  const home={location:{origin},OjjudaGetClient:async()=>db,OjjudaLocation:{app:'agit'},
+    get OjjudaFestivalLocation(){throw Error('parent location accessed');},
+    __ojjudaLocationMemory:new Map([['a',{latitude:38,longitude:128,accuracy:10,capturedAt:Date.now()}]])};
+  const storage=new Map([['ojjuda:location-cell:a',JSON.stringify(home.__ojjudaLocationMemory.get('a'))]]);
+  function page(pathname,latitude){
+    const surface=new EventTarget();
+    Object.assign(surface,{parent:home,top:home,location:{origin,pathname},document:new EventTarget(),
+      sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
+      localStorage:{length:0,setItem(){}},Date,AbortController,DOMException,CustomEvent,setTimeout,clearTimeout,
+      confirm:message=>{prompts.push(message);return allow;},
+      navigator:{permissions:{query:async()=>({state:'granted'})},geolocation:{
+        getCurrentPosition(ok,_fail,options){
+          assert.equal(options.maximumAge,0);reads.push(pathname);
+          ok({coords:{latitude,longitude:126.98456,accuracy:12},timestamp:Date.now()});
+        }
+      }}});
+    surface.document.hidden=false;surface.window=surface;
+    vm.runInNewContext(source,surface);
+    return surface;
+  }
+  const entries=[['date','/date/'],['doori','/doori/'],['festival','/games/festival-schedule/'],['restaurants','/games/certified-restaurants/']];
+  const pages=entries.map(([,path],i)=>page(path,34+i));
+  try{
+    for(const [i,surface] of pages.entries()){
+      const [app,pathname]=entries[i];assert.equal(surface.OjjudaLocation.app,app);
+      const result=await surface.OjjudaOutingPosition.read();
+      assert.equal(result.coords.latitude,34+i);assert.equal(reads.at(-1),pathname);
+    }
+    assert.equal(reads.length,4);
+    assert.equal(storage.size,1,'no outing persists or consumes shared GPS cells');
+    assert.equal(home.__ojjudaLocationMemory.get('a').latitude,38);
+    const date=pages[0].OjjudaOutingPosition,cleared=[];
+    date.subscribe(point=>cleared.push(point));
+    prefs.set('date',{enabled:false,version:2});
+    pages[0].OjjudaLocation.acceptPreference('a',prefs.get('date'));
+    assert.deepEqual(cleared,[null]);
+    await assert.rejects(date.read(),{code:'disabled'});assert.equal(prompts.length,0);
+    await assert.rejects(date.read({interactive:true}),{code:'disabled'});
+    assert.equal(reads.length,4);assert.equal(prompts.length,1);assert.equal(updates.length,0);
+    assert.equal((await pages[2].OjjudaOutingPosition.read()).coords.latitude,36);
+    allow=true;await date.read({interactive:true});
+    assert.deepEqual(updates,['date']);assert.equal(reads.length,6);
+    for(const user of [{id:'child',app_metadata:{park_guardian_account:true}},{id:'child',role:'agit_junior'}]){
+      session={user};for(const notify of callbacks)notify('SIGNED_IN',session);
+      await assert.rejects(date.read({interactive:true}),{code:'disabled'});
+    }
+    assert.equal(reads.length,6);
+  }finally{for(const surface of pages)surface.dispatchEvent(new Event('pagehide'));}
+  assert.equal(callbacks.size,0);
 });

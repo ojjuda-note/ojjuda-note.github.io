@@ -1,14 +1,26 @@
+import java.time.LocalDate
+import java.time.ZoneId
+
 plugins { id("com.android.application") }
 
 val prepareSeasonalResources by tasks.registering(Exec::class) {
     workingDir(rootProject.projectDir)
     commandLine("python3", "scripts/prepare_resources.py")
-    inputs.files(rootProject.fileTree("../../brand/app-icons/seasonal") { include("**/*.png") })
+    val buildDay = providers.environmentVariable("OJJUDA_ICON_DATE")
+        .orElse(LocalDate.now(ZoneId.of("Asia/Seoul")).toString()).get()
+    environment("OJJUDA_ICON_DATE", buildDay)
+    inputs.property("iconBuildDay", buildDay)
+    inputs.files(rootProject.fileTree("../../brand/app-icons/seasonal") { include("**/summer.png", "**/default.png") })
     inputs.file(rootProject.file("../../shared/app-icons/calendar.json"))
     inputs.files(rootProject.fileTree("baselines") { include("*.json") })
-    inputs.files(rootProject.fileTree("scripts") { include("prepare_resources.py") })
+    inputs.files(rootProject.fileTree("scripts") { include("prepare_resources.py", "launch_routes.py", "monthly_art.py") })
     outputs.dir(layout.buildDirectory.dir("generated/seasonal"))
 }
+
+// All five share the launcher. Keep the two existing version tracks.
+val originalApps = listOf("agit", "park", "pajang")
+val newerApps = listOf("lifetime", "star")
+val appFlavors = originalApps + newerApps
 
 android {
     namespace = "kr.ojjuda.shell"
@@ -17,23 +29,30 @@ android {
     defaultConfig {
         minSdk = 24
         targetSdk = 36
-        versionCode = providers.gradleProperty("releaseVersionCode").orElse("2").get().toInt()
-        versionName = providers.gradleProperty("releaseVersionName").orElse("1.1.0").get()
+        versionCode = providers.gradleProperty("releaseVersionCode").orElse("5").get().toInt()
+        versionName = providers.gradleProperty("releaseVersionName").orElse("1.1.2").get()
     }
     flavorDimensions += "app"
     productFlavors {
-        listOf("agit", "park", "pajang").forEach { app ->
+        appFlavors.forEach { app ->
             create(app) {
                 dimension = "app"
                 applicationId = "kr.ojjuda.$app"
+                if (app in newerApps) {
+                    // New products start their own version line at 1.0.0.
+                    versionCode = providers.gradleProperty("newAppVersionCode").orElse("4").get().toInt()
+                    versionName = providers.gradleProperty("newAppVersionName").orElse("1.0.2").get()
+                }
             }
         }
     }
     sourceSets {
         getByName("main").manifest.srcFile(layout.buildDirectory.file("generated/seasonal/main/AndroidManifest.xml"))
-        listOf("agit", "park", "pajang").forEach { app ->
+        appFlavors.forEach { app ->
+            getByName(app).manifest.srcFile(layout.buildDirectory.file("generated/seasonal/$app/AndroidManifest.xml"))
             getByName(app).res.srcDir(layout.buildDirectory.dir("generated/seasonal/$app/res"))
         }
+        getByName("main").java.srcDir("src/seasonalShell/java")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -52,6 +71,15 @@ android {
 // Never generate a debug keystore as a side effect of building this reconstruction.
 androidComponents { beforeVariants(selector().withBuildType("debug")) { it.enable = false } }
 tasks.named("preBuild").configure { dependsOn(prepareSeasonalResources) }
+// The repository workflow file is owned by the Google account connection, which cannot be
+// edited from this session. Until the proposed `ci/android-apps-5products.proposed.yml.txt`
+// replaces it, building or linting the last existing flavor also builds the two new products.
+listOf("bundlePajangRelease" to listOf("bundleLifetimeRelease", "bundleStarRelease"),
+       "lintPajangRelease" to listOf("lintLifetimeRelease", "lintStarRelease")).forEach { (owner, extra) ->
+    tasks.matching { it.name == owner }.configureEach {
+        dependsOn(extra.map { ":app:$it" })
+    }
+}
 dependencies {
     implementation(project(":core"))
     implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.7.4")

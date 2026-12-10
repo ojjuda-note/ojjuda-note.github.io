@@ -35,11 +35,11 @@ const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&
 
   inputs['#am-reason'].value='관리자 확인 정정';
   inputs['#am-amount'].value='1001';context.$0['adm-coins'](member);
-  assert.match(messages.at(-1),/보유 쭈/);
+  assert.match(messages.at(-1),/보유 ZU/);
   inputs['#am-amount'].value='200.5';context.$0['adm-coins'](member);
   assert.match(messages.at(-1),/정수/);
   inputs['#am-amount'].value='200';context.$0['adm-coins'](member);
-  assert.match(confirm.text,/200 ZU 차감/);
+  assert.match(confirm.text,/200 ZU를 차감/);
   assert.equal(calls.length,0, 'a valid edit still requires confirmation');
   Promise.resolve(confirm.callback()).then(() => {
     assert.deepEqual(Array.from(calls[0]),['member-1',-200,'관리자 확인 정정']);
@@ -61,6 +61,7 @@ const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&
     window: { OjjudaThemes: {getCurrent:()=> 'autumn',catalog:{autumn:{name:'가을',copy:'차 한 잔 같은 여유.'},christmas:{name:'크리스마스',copy:'따뜻한 마음이 모이는 날.'}}},addEventListener(name,fn){handlers[name]=fn;} },
     document: {}, g:{tab:'arcade'},D:{online:true},wt:{notice:'서비스 <공지>'},w:escapeHtml,Ts(){}
   });
+  vm.runInContext(fs.readFileSync(path.join(root,'shared/brand/service-notice.js'),'utf8'),context);
   vm.runInContext(world.slice(start,end),context);
   const first=context.worldNoticeMarkup();
   assert.equal((first.match(/class="nb-announcement"/g)||[]).length,2,'the seamless marquee has two copies');

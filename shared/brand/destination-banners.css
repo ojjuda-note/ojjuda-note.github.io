@@ -1,0 +1,58 @@
+/* Gallery-quality illustrated destinations: clean image mats and clear typography. */
+.agit-life-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+.agit-life-tile{
+ --banner-paper:#fcfdfb;--banner-tint:#eef4ee;--banner-stroke:#dfe7df;
+ --banner-ink:#2b3830;--banner-muted:#6c796e;--banner-accent:#688876;
+ position:relative;isolation:isolate;display:grid;
+ grid-template-columns:clamp(108px,37%,222px) minmax(0,1fr);
+ align-items:stretch;min-width:0;height:clamp(96px,10vw,116px);overflow:hidden;padding:0;
+ border:1px solid var(--banner-stroke);border-radius:18px;
+ background:linear-gradient(105deg,var(--banner-paper) 0%,var(--banner-paper) 60%,var(--banner-tint) 135%);
+ box-shadow:0 4px 12px rgba(40,48,42,.055),0 1px 2px rgba(40,48,42,.04);
+ color:var(--banner-ink);text-align:left;text-decoration:none;cursor:pointer;
+ transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease
+}
+.agit-life-tile--1{--banner-paper:#fcfdfb;--banner-tint:#edf3ed;--banner-stroke:#dce7de;--banner-ink:#2e4335;--banner-muted:#708073;--banner-accent:#668e71}
+.agit-life-tile--3{--banner-paper:#fcfdfe;--banner-tint:#edf3f8;--banner-stroke:#dce6ed;--banner-ink:#31475b;--banner-muted:#718292;--banner-accent:#7295af}
+.agit-life-tile--2{--banner-paper:#fefcf9;--banner-tint:#f8f1e9;--banner-stroke:#eee3d9;--banner-ink:#604a3b;--banner-muted:#8c7a6c;--banner-accent:#b69478}
+.agit-life-tile--4{--banner-paper:#fdfcfe;--banner-tint:#f5f0f7;--banner-stroke:#ebe2ec;--banner-ink:#5d4c64;--banner-muted:#89798d;--banner-accent:#aa8aaa}
+.agit-life-tile:hover{transform:translateY(-2px);border-color:var(--banner-accent);box-shadow:0 9px 20px rgba(40,48,42,.09)}
+.agit-life-tile:active{transform:translateY(0)}
+.agit-life-top{position:absolute;z-index:2;top:50%;right:clamp(13px,2.1vw,22px);transform:translateY(-50%)}
+.agit-life-tile-arrow{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--banner-stroke);border-radius:50%;background:color-mix(in srgb,var(--banner-paper) 87%,transparent);color:var(--banner-accent);font-size:18px;font-weight:600;line-height:1;transition:transform .18s ease,border-color .18s ease}
+.agit-life-tile:hover .agit-life-tile-arrow{transform:translateX(3px);border-color:var(--banner-accent)}
+/* The artwork touches the banner edges; no inner bars or letterboxing. */
+.agit-life-art{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;margin:0;border:0;border-radius:0;background:var(--banner-tint)}
+.agit-life-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .22s ease}
+.agit-life-tile:hover .agit-life-art img{transform:scale(1.025)}
+.agit-life-title{display:grid;align-content:center;gap:6px;min-width:0;padding:10px 49px 10px clamp(13px,2.3vw,23px)}
+.agit-life-title strong{color:var(--banner-ink);font-size:clamp(18px,2.35vw,23px);font-weight:800;letter-spacing:-.055em;line-height:1.28;word-break:keep-all}
+.agit-life-title small{color:var(--banner-muted);font-size:clamp(11px,1.5vw,13px);font-weight:550;line-height:1.38;overflow-wrap:anywhere;word-break:keep-all}
+
+@media(max-width:740px){
+ .agit-life-grid{gap:5px}
+ .agit-life-tile{height:90px;border-radius:16px;grid-template-columns:41% minmax(0,1fr)}
+ .agit-life-title{gap:4px;padding:7px 44px 7px 14px}
+ .agit-life-title strong{font-size:19px;letter-spacing:-.055em}
+ .agit-life-title small{font-size:12px}
+}
+
+@media(max-width:390px){
+ .agit-life-tile{grid-template-columns:41% minmax(0,1fr)}
+ .agit-life-tile-arrow{width:27px;height:27px;font-size:16px}
+ .agit-life-title{padding-right:38px}
+}
+
+:root[data-theme=dark] .agit-life-tile--1{--banner-paper:#283a30;--banner-tint:#334c3a;--banner-stroke:#46644e;--banner-ink:#e6f4e9;--banner-muted:#bed5c4;--banner-accent:#99bca0}
+:root[data-theme=dark] .agit-life-tile--3{--banner-paper:#293946;--banner-tint:#344a5c;--banner-stroke:#4d6678;--banner-ink:#e8f2f9;--banner-muted:#bfd3e0;--banner-accent:#9cb7cb}
+:root[data-theme=dark] .agit-life-tile--2{--banner-paper:#42382f;--banner-tint:#574437;--banner-stroke:#75604d;--banner-ink:#f8ecdf;--banner-muted:#e4cdb8;--banner-accent:#d7b18d}
+:root[data-theme=dark] .agit-life-tile--4{--banner-paper:#3d3340;--banner-tint:#4f3e52;--banner-stroke:#6b5770;--banner-ink:#f7eef9;--banner-muted:#ddc9e0;--banner-accent:#c8a4ce}
+:root[data-theme=dark] .agit-life-art{background:var(--banner-tint)}
+
+/* Keep the full transparent scene visible at both phone and desktop banner ratios. */
+.agit-life-art--scene { background: radial-gradient(ellipse at 45% 40%, var(--banner-paper), var(--banner-tint)); }
+.agit-life-art--scene img { object-fit: contain; padding: 4px 6px; box-sizing: border-box; }
+.agit-life-tile:focus-visible { outline: 3px solid var(--banner-accent); outline-offset: 2px; }
+@media(prefers-reduced-motion:reduce) {
+ .agit-life-tile,.agit-life-art img,.agit-life-tile-arrow { transition:none; }
+}

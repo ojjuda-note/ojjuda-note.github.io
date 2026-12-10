@@ -20,10 +20,10 @@
   }
   function track(source,body,arcade=false){
     const current=session;
-    if(!current||current.closed||source!==frame?.contentWindow)return Promise.reject(Error('맞고를 다시 열어 주세요.'));
+    if(!current||current.closed||source!==frame?.contentWindow)return Promise.reject(Error('막고를 다시 열어 주세요.'));
     current.client ||= window.OjjudaMatgoAccess.getClient();
     const request=Promise.resolve().then(()=>{
-      if(current.closed)throw Error('맞고를 다시 열어 주세요.');
+      if(current.closed)throw Error('막고를 다시 열어 주세요.');
       return arcade?current.client.rpc('arcade_room_service',body):current.client.functions.invoke('matgo',{body});
     }).then(result=>{noteResponse(current,result,body,arcade);return result;}).finally(()=>current.pending.delete(request));
     current.pending.add(request);return request;
@@ -40,7 +40,7 @@
             if(auth.error)throw Error('이전 판의 나가기를 확인하지 못했어요. 다시 열어 주세요.');
             const member=auth.data?.session;
             if(!previous.owner||member?.user?.id!==previous.owner){previous.rooms.clear();previous.rounds.clear();break;}
-            if(!member.access_token)throw Error('로그인을 확인한 뒤 맞고를 다시 열어 주세요.');
+            if(!member.access_token)throw Error('로그인을 확인한 뒤 막고를 다시 열어 주세요.');
             const result=await previous.client.functions.invoke('matgo',{body:{action,[key]:id,stakes_version:1},headers:{Authorization:'Bearer '+member.access_token}});
             if(result.error||!result.data?.ok)throw Error('이전 판의 나가기를 확인하지 못했어요. 다시 열어 주세요.');
             ids.delete(id);
@@ -88,12 +88,12 @@
   async function openMatgo(options = {}) {
     if (options.signal?.aborted) return false;
     if(window.OjjudaAdminPreview?.isEnabled?.()===true){
-      const message='관리자 체험 중에는 승패가 저장되는 맞고를 시작할 수 없어요.';
+      const message='관리자 체험 중에는 승패가 저장되는 막고를 시작할 수 없어요.';
       if(options.propagateError)throw new Error(message);
       showMessage(message);return false;
     }
     if (opening || overlay) {
-      if (options.propagateError) throw new Error('맞고를 준비 중이에요. 잠시 후 다시 시도해 주세요.');
+      if (options.propagateError) throw new Error('막고를 준비 중이에요. 잠시 후 다시 시도해 주세요.');
       return false;
     }
     const request = {};
@@ -106,7 +106,7 @@
       if(retired.length)await finishRetired();
       if(attempt!==generation||options.signal?.aborted)return false;
       const access = window.OjjudaMatgoAccess;
-      if (!access) throw new Error('맞고를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');
+      if (!access) throw new Error('막고를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');
       const member=await access.check();
       if (attempt !== generation || options.signal?.aborted) return false;
       session={owner:member?.userId,client:null,closed:false,pending:new Set(),rooms:new Set(),rounds:new Set(),leftRooms:new Set(),finishedRounds:new Set()};
@@ -117,25 +117,25 @@
       overlay.classList.add('mp-entry-host');overlay.dataset.mpActive='true';
       overlay.setAttribute('role', 'dialog');
       overlay.setAttribute('aria-modal', 'true');
-      overlay.setAttribute('aria-label', '맞고 · 만 19세 이상');
+      overlay.setAttribute('aria-label', '막고 · 성인 회원 전용');
       const phone=matchMedia('(max-width:600px),(pointer:coarse)').matches;
       overlay.style.cssText = 'position:fixed;inset:var(--app-viewport-top,0px) 0 auto;z-index:99999;background:#1c1730;display:flex;flex-direction:column;box-sizing:border-box;height:var(--app-viewport-height,100dvh);padding-top:var(--app-safe-top,env(safe-area-inset-top,0px));padding-bottom:max(var(--app-safe-bottom,env(safe-area-inset-bottom,0px)),'+(phone?'24px':'0px')+')';
       const bar = document.createElement('div');
       bar.id='matgo-loading-bar';
       bar.style.cssText = 'position:absolute;right:8px;top:calc(4px + env(safe-area-inset-top,0px));z-index:1;color:#fff';
       const label = document.createElement('span');
-      label.textContent = '🎴 맞고 · 만 19세 이상';
+      label.textContent = '🎴 막고 · 성인 회원 전용';
       label.style.fontSize = '13px';
       const close = document.createElement('button');
       close.type = 'button';
       close.textContent = '닫기 ✕';
-      close.setAttribute('aria-label', '맞고 닫기');
+      close.setAttribute('aria-label', '막고 닫기');
       close.style.cssText = 'min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font:inherit';
       close.onclick = requestClose;
       bar.append(close);
       frame = document.createElement('iframe');
       // Reopening must fetch current HTML; round rules still come from the server.
-      const params = new URLSearchParams({ v: '20261120-service-actions1', open: String(Date.now()) });
+      const params = new URLSearchParams({ v: '20261205-adult-year1', open: String(Date.now()) });
       if(/^[A-Fa-f0-9]{8}$/.test(options.inviteCode||''))params.set('friend_code',options.inviteCode);
       if (/^[0-9a-f-]{36}$/i.test(options.roomId || '')) params.set('room_id', options.roomId);
       if (/^[0-9]+$/.test(String(options.roomNo || ''))) params.set('room_no', options.roomNo);
@@ -144,7 +144,7 @@
       if (typeof options.createTitle === 'string') params.set('create_title', options.createTitle.slice(0,40));
       if (/^[0-9a-f-]{36}$/i.test(options.createRequest || '')) params.set('create_request', options.createRequest);
       frame.src = 'games/matgo-online.html?' + params.toString();
-      frame.title = '오쭈다 맞고';
+      frame.title = '오쭈다 막고';
       frame.allow = 'web-share; clipboard-write';
       frame.style.cssText = 'flex:1;min-height:0;width:100%;border:0';
       overlay.append(bar, frame);

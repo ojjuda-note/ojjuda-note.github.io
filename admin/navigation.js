@@ -6,13 +6,13 @@
       ['account','overview','운영 요약'],['account','visitors','방문·이용 통계'],
       ['operations','errors','오류 현황'] ] },
     { id:'members', label:'회원·ZU', items:[
-      ['account','users','가입자 관리'],['account','suspended','정지 계정'],
+      ['account','users','가입자·ZU 관리'],['account','suspended','정지 계정'],
       ['trash','trash-accounts','탈퇴 계정'],['account','referrals','추천인'],
-      ['payment','users','사용자별 ZU'],['payment','fortune-purchases','운세·리듬 구매내역'],
+      ['payment','fortune-purchases','운세·리듬 구매내역'],
       ['payment','settings','첫 방문·무료 충전 설정'] ] },
     { id:'content', label:'콘텐츠 관리', items:[
       ['content','cards','카드'],['content','messages','쪽지 관리'],
-      ['content','pajang-answers','파장 답변 관리'],['content','pajang-questions','질문 제안'],['content','pajang-chats','파장 채팅 관리'],
+      ['content','pajang-answers','파장 답변 관리'],['content','pajang-catalog','질문 목록'],['content','pajang-assessments','성향검사'],['content','pajang-questions','질문 제안'],['content','pajang-chats','파장 채팅 관리'],['content','pajang-characters','캐릭터 도감'],
       ['content','groups','그룹 관리'],['content','photo-stages','포토땅따먹기'],
       ['content','drinking-prompts','술게임 질문·단어 관리'],
       ['content','map','위치 지도'],['library','assets','자료 모아보기'] ] },
@@ -35,7 +35,7 @@
     const saved = JSON.parse(global.localStorage.getItem(STORE) || '[]');
     if (Array.isArray(saved)) pins = [...new Set(saved.filter(item=>typeof item==='string'&&known.has(item)))].slice(0,6);
   } catch {}
-  let query = '', lastLocation = '', folderSelection = null;
+  let query = '', lastLocation = '', folderSelection = null, directoryOpen = false;
 
   function activeGroup(area,tab) {
     return allItems.find(item=>item.area===area&&item.tab===tab)?.group || 'status';
@@ -64,37 +64,72 @@
     const allowed=item=>!scope||scope.allows(service,item.tab);
     const groups=GROUPS.map(group=>({...group,label:group.id==='content'&&scope?scope.services[service].label+' 관리':group.label,items:group.items.filter(([,target])=>!scope||scope.allows(service,target))}));
     const locationKey=service+':'+key(area,tab);
-    if(lastLocation&&lastLocation!==locationKey){query='';folderSelection=null;}
+    if(lastLocation&&lastLocation!==locationKey){query='';folderSelection=null;directoryOpen=false;}
     lastLocation=locationKey;
     const selected=activeGroup(area,tab);
     const folder=query?'all':folderSelection||selected;
     const favorites=pins.map(id=>allItems.find(item=>key(item.area,item.tab)===id)).filter(item=>item&&allowed(item));
-    const matchedFavorites=favorites.filter(item=>!query||(item.label+' '+GROUPS.find(group=>group.id===item.group)?.label).toLocaleLowerCase('ko-KR').includes(query));
     const favoriteHtml=favorites.map(item=>itemHtml(item,area,tab,summary,GROUPS.find(group=>group.id===item.group)?.label,service)).join('');
+    const focusSearch='포커스 사진 검토 보정 참고 학습'.toLocaleLowerCase('ko-KR');
+    const focusMatch=service==='agit'&&(!query||focusSearch.includes(query));
     const groupsHtml=groups.map(group=>{
       const extra=group.id==='members'
-        ? `<div class="adm-menu-item" data-admin-nav-item data-search="상품권 등록 회원·zu"${query&&!('상품권 등록 회원·zu').includes(query)?' hidden':''}><a class="adm-menu-link" href="/admin/rewards.html${service==='agit'?'':'?from='+service}">상품권 등록</a></div>` : '';
-      const matched=group.items.some(([, ,label])=>!query||(label+' '+group.label).toLocaleLowerCase('ko-KR').includes(query))
+        ? `<div class="adm-menu-item" data-admin-nav-item data-search="상품권 등록 회원·zu"${query&&!('상품권 등록 회원·zu').includes(query)?' hidden':''}><a class="adm-menu-link" href="/admin/rewards.html?v=20261201-one-am-rankings4${service==='agit'?'':'&from='+service}">상품권 등록</a></div>` : '';
+      const focusLink=group.id==='content'&&service==='agit'
+        ? `<div class="adm-menu-item" data-admin-nav-item data-search="${focusSearch}"${focusMatch?'':' hidden'}><a class="adm-menu-link" href="/admin/focus-review/">포커스 사진 검토</a></div>` : '';
+      const matched=(group.id==='content'&&focusMatch)||group.items.some(([, ,label])=>!query||(label+' '+group.label).toLocaleLowerCase('ko-KR').includes(query))
         ||(group.id==='members'&&(!query||('상품권 등록 회원·zu').includes(query)));
-      const items=group.items.map(([targetArea,targetTab,label])=>itemHtml({area:targetArea,tab:targetTab,label},area,tab,summary,group.label,service)).join('')+extra;
+      const items=group.items.map(([targetArea,targetTab,label])=>itemHtml({area:targetArea,tab:targetTab,label},area,tab,summary,group.label,service)).join('')+extra+focusLink;
       return `<section class="adm-menu-group" data-group="${group.id}"${(query&&!matched)||(!query&&folder!=='all'&&folder!==group.id)?' hidden':''}><h3>${escape(group.label)}</h3><div class="adm-menu-group-items">${items}</div></section>`;
     }).join('');
     const foldersHtml=[...groups,{id:'all',label:'전체 보기',items:[]}].map(group=>{
       const total=group.id==='all'?0:group.items.reduce((sum,[a,t])=>sum+badgeNumber(summary,a,t),0);
       return `<button type="button" class="adm-folder-tab${folder===group.id?' is-current':''}" data-act="adm-folder" data-admin-folder="${group.id}" data-v="${group.id}" aria-pressed="${folder===group.id}"><span>${escape(group.label)}</span><span class="adm-menu-count" data-admin-group-count="${group.id}"${total?'':' hidden'}>${total?total.toLocaleString('ko-KR'):''}</span></button>`;
     }).join('');
+    const currentLabel=allItems.find(item=>item.area===area && item.tab===tab)?.label || '관리 메뉴';
+    const hasResults=groups.some(group=>group.items.some(([, ,label])=>(label+' '+group.label).toLocaleLowerCase('ko-KR').includes(query))) ||
+      '상품권 등록 회원·zu'.includes(query) || focusMatch;
     return `<aside class="adm-navigation" aria-label="관리자 메뉴" data-area="${escape(area)}" data-tab="${escape(tab)}" data-service="${service}">
-      <div class="adm-nav-body">
+      <button type="button" class="adm-directory-toggle" data-admin-directory aria-controls="adm-directory-body" aria-expanded="${directoryOpen}">
+        <span>업무 메뉴</span><strong>${escape(currentLabel)}</strong><i aria-hidden="true"></i>
+      </button>
+      <div class="adm-nav-body" id="adm-directory-body">
         <label class="adm-menu-search-label" for="adm-menu-search">기능 찾기</label>
-        <input class="adm-menu-search" id="adm-menu-search" data-admin-search type="search" autocomplete="off" placeholder="관리 기능 검색" value="${escape(query)}">
-        <div class="adm-folder-label"><strong>관리 파일철</strong><small>분류를 누르면 바로 볼 수 있어요</small></div>
+        <input class="adm-menu-search" id="adm-menu-search" data-admin-search type="search" autocomplete="off" placeholder="회원, 신고, 공지 등" value="${escape(query)}">
+        <section class="adm-menu-favorites" data-admin-pins${!query&&favorites.length?'':' hidden'}><h3>즐겨찾기</h3>${favoriteHtml}</section>
         <nav class="adm-folder-tabs" aria-label="관리 분류">${foldersHtml}</nav>
-        <section class="adm-menu-favorites" data-admin-pins${matchedFavorites.length?'':' hidden'}><h3>★ 즐겨찾기 <small>최대 6개</small></h3>${favoriteHtml}</section>
         <div class="adm-menu-groups" aria-label="관리 기능 목록">${groupsHtml}</div>
-        <div class="adm-menu-external"><a href="https://yeoul-spring-reader.mj830417686850.chatgpt.site/">원고실</a></div>
+        <p class="adm-menu-empty" role="status"${hasResults?' hidden':''}>일치하는 관리 기능이 없어요.</p>
       </div>
     </aside><!--adm-main-->`;
   }
+
+  function renderOverview(summary) {
+    const value=field=>{
+      const raw=summary?.[field];
+      const count=Number(raw);
+      return raw!=null && raw!=='' && Number.isSafeInteger(count) && count>=0 ? count.toLocaleString('ko-KR') : '—';
+    };
+    const queue=[
+      ['reports_open','미처리 신고','support','reports'],
+      ['feedback_open','미처리 문의·의견','support','feedback'],
+      ['errors_24h','최근 24시간 오류','operations','errors']
+    ];
+    const queueRows=queue.map(([field,label,area,tab])=>`<button type="button" class="adm-queue-row" data-act="adm-open" data-area="${area}" data-v="${tab}"><span>${label}</span><strong>${value(field)}</strong><i aria-hidden="true"></i></button>`).join('');
+    const metrics=[
+      ['users','이용 계정','data-act="adm-members" data-filter="all"'],
+      ['users_today','오늘 가입','data-act="adm-members" data-filter="today"'],
+      ['banned','정지 계정','data-act="adm-open" data-area="account" data-v="suspended"'],
+      ['charges_today','오늘 충전 횟수','']
+    ];
+    const cards=metrics.map(([field,label,action])=>{
+      const tag=action?'button':'div';
+      return `<${tag} class="adm-stat"${action?' type="button" '+action:''}><span class="adm-l">${label}</span><strong class="adm-n">${value(field)}</strong></${tag}>`;
+    }).join('');
+    return `<section class="adm-queue" aria-labelledby="adm-queue-heading"><h3 id="adm-queue-heading">확인할 업무</h3>${queueRows}</section>
+      <section class="adm-metrics" aria-labelledby="adm-metrics-heading"><h3 id="adm-metrics-heading">회원·이용 현황</h3><div class="adm-stats">${cards}</div></section>`;
+  }
+
   function showFolder(nav,folder){
     nav.querySelectorAll('[data-admin-folder]').forEach(button=>{
       const current=button.dataset.adminFolder===folder;
@@ -127,15 +162,11 @@
     });
     showFolder(nav,query?'all':folderSelection||activeGroup(nav.dataset.area,nav.dataset.tab));
     const favorites=nav.querySelector('[data-admin-pins]');
-    if(favorites){let shown=false;favorites.querySelectorAll('[data-admin-nav-item]').forEach(item=>{
-      const match=!query||item.dataset.search.includes(query);
-      item.hidden=!match;if(match)shown=true;
-    });favorites.hidden=!shown;}
-    nav.querySelector('.adm-menu-empty')?.remove();
-    if(query&&!found&&!favorites?.querySelector('[data-admin-nav-item]:not([hidden])')){
-      const empty=global.document.createElement('p');empty.className='adm-menu-empty';empty.textContent='일치하는 관리 기능이 없어요.';
-      nav.querySelector('.adm-menu-groups').append(empty);
+    if(favorites){
+      favorites.hidden=!!query || !favorites.querySelector('[data-admin-nav-item]');
+      if(!query) favorites.querySelectorAll('[data-admin-nav-item]').forEach(item=>{item.hidden=false;});
     }
+    nav.querySelector('.adm-menu-empty').hidden=!query || found;
   }
   function updateCounts(summary) {
     global.document.querySelectorAll('.adm-navigation [data-admin-count]').forEach(badge=>{
@@ -160,11 +191,39 @@
     const template=global.document.createElement('template');template.innerHTML=render(options);
     const next=template.content.querySelector('.adm-navigation');if(!next)return;
     old.replaceWith(next);next.scrollTop=scrollTop;
-    if(focusKey){const [area,tab]=focusKey.split(':');next.querySelector(`[data-act="adm-pin"][data-area="${area}"][data-v="${tab}"]`)?.focus({preventScroll:true});}
+    if(focusKey){const [area,tab]=focusKey.split(':');const candidates=next.querySelectorAll(`[data-act="adm-pin"][data-area="${area}"][data-v="${tab}"]`);const target=[...candidates].find(node=>node.getClientRects().length) || next.querySelector('[data-admin-search]');target?.focus({preventScroll:true});}
   }
   global.document.addEventListener('input',event=>{
     if(event.target?.matches?.('[data-admin-search]')) filter(event.target);
   });
-  global.OjjudaAdminNavigation={GROUPS,render,filter,selectFolder,updateCounts,togglePin,replaceNav,activeGroup,
-    resetQuery(){query='';lastLocation='';folderSelection=null;}};
+  function toggleDirectory(button,open) {
+    directoryOpen=open;
+    button.setAttribute('aria-expanded',String(open));
+    button.focus({preventScroll:true});
+  }
+  function finishSelection() {
+    directoryOpen=false;
+    const button=global.document.querySelector?.('[data-admin-directory]');
+    if(!button)return;
+    button.setAttribute('aria-expanded','false');
+    global.requestAnimationFrame?.(()=>{
+      const workspace=global.document.querySelector('.adm-shell .adm-workspace');
+      if(!workspace)return;
+      workspace.tabIndex=-1;
+      workspace.focus({preventScroll:true});
+      if(workspace.getBoundingClientRect().top<0 || workspace.getBoundingClientRect().top>global.innerHeight*.7) workspace.scrollIntoView({block:'start'});
+    });
+  }
+  global.document.addEventListener('click',event=>{
+    const button=event.target.closest?.('[data-admin-directory]');
+    if(button) toggleDirectory(button,button.getAttribute('aria-expanded')!=='true');
+  });
+  global.document.addEventListener('keydown',event=>{
+    if(event.isComposing || event.key!=='Escape')return;
+    const button=event.target.closest?.('.adm-navigation')?.querySelector('[data-admin-directory]');
+    if(!button || !directoryOpen || !button.getClientRects().length)return;
+    event.preventDefault();event.stopPropagation();toggleDirectory(button,false);
+  });
+  global.OjjudaAdminNavigation={GROUPS,render,renderOverview,finishSelection,filter,selectFolder,updateCounts,togglePin,replaceNav,activeGroup,
+    resetQuery(){query='';lastLocation='';folderSelection=null;directoryOpen=false;}};
 })(window);

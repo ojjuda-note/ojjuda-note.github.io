@@ -1,0 +1,283 @@
+{
+ "ants": {
+  "season": "ants",
+  "campaigns": 100,
+  "playMinutes": 480,
+  "runs": {
+   "mean": 756.3,
+   "median": 757,
+   "min": 731,
+   "max": 784
+  },
+  "seasonClear": {
+   "rate": 1,
+   "minuteMedian": 435,
+   "minuteP10": 431,
+   "minuteP90": 439,
+   "byDay": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "boss": {
+   "attemptsMean": 1,
+   "firstTryWins": 100,
+   "attemptsMax": 1,
+   "fightSecondsMedian": 16,
+   "queenHpMedian": 38700
+  },
+  "hazard": {
+   "flightsPerRun": 0,
+   "divesPerRun": 0,
+   "escapesPerRun": 0
+  },
+  "score": {
+   "runPointsMedian": 66,
+   "runPointsP90": 10844,
+   "runPointsMax": 20351,
+   "limit": 200000
+  },
+  "final": {
+   "killsMedian": 150518,
+   "goldEarnedMedian": 7564676,
+   "goldLeftMedian": 301930,
+   "huntLevelMedian": 18,
+   "weaponTierMedian": 12,
+   "weaponTierMean": 12,
+   "powerMedian": 25,
+   "levelsMedian": 220,
+   "expLeftMedian": 19174,
+   "critMedian": 20,
+   "helperShareMean": 0.617,
+   "reachedBoss": 25,
+   "dpsMedian": 2394
+  }
+ },
+ "roaches": {
+  "season": "roaches",
+  "campaigns": 24,
+  "playMinutes": 540,
+  "runs": {
+   "mean": 129.4,
+   "median": 129,
+   "min": 126,
+   "max": 135
+  },
+  "seasonClear": {
+   "rate": 1,
+   "minuteMedian": 218,
+   "minuteP10": 213,
+   "minuteP90": 219,
+   "byDay": [
+    0,
+    0,
+    0,
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  "boss": {
+   "attemptsMean": 1,
+   "firstTryWins": 24,
+   "attemptsMax": 1,
+   "fightSecondsMedian": 22,
+   "queenHpMedian": 81000
+  },
+  "hazard": {
+   "flightsPerRun": 127.7,
+   "divesPerRun": 0,
+   "escapesPerRun": 0
+  },
+  "score": {
+   "runPointsMedian": 24162,
+   "runPointsP90": 36446,
+   "runPointsMax": 42387,
+   "limit": 200000
+  },
+  "final": {
+   "killsMedian": 121037,
+   "goldEarnedMedian": 8269561,
+   "goldLeftMedian": 269506,
+   "huntLevelMedian": 21,
+   "weaponTierMedian": 14,
+   "weaponTierMean": 13.8,
+   "powerMedian": 29,
+   "levelsMedian": 67,
+   "expLeftMedian": 41171,
+   "critMedian": 23,
+   "helperShareMean": 0.491,
+   "reachedBoss": 6,
+   "dpsMedian": 4799
+  }
+ },
+ "centipedes": {
+  "season": "centipedes",
+  "campaigns": 24,
+  "playMinutes": 540,
+  "runs": {
+   "mean": 137.3,
+   "median": 137,
+   "min": 134,
+   "max": 148
+  },
+  "seasonClear": {
+   "rate": 1,
+   "minuteMedian": 232,
+   "minuteP10": 228,
+   "minuteP90": 239,
+   "byDay": [
+    0,
+    0,
+    0,
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  "boss": {
+   "attemptsMean": 2,
+   "firstTryWins": 13,
+   "attemptsMax": 8,
+   "fightSecondsMedian": 66,
+   "queenHpMedian": 108900
+  },
+  "hazard": {
+   "flightsPerRun": 0,
+   "divesPerRun": 13.5,
+   "escapesPerRun": 0
+  },
+  "score": {
+   "runPointsMedian": 36872,
+   "runPointsP90": 56729,
+   "runPointsMax": 65257,
+   "limit": 200000
+  },
+  "final": {
+   "killsMedian": 132230,
+   "goldEarnedMedian": 10007273,
+   "goldLeftMedian": 52021,
+   "huntLevelMedian": 21,
+   "weaponTierMedian": 15,
+   "weaponTierMean": 14.7,
+   "powerMedian": 30,
+   "levelsMedian": 106,
+   "expLeftMedian": 4050,
+   "critMedian": 23,
+   "helperShareMean": 0.416,
+   "reachedBoss": 6,
+   "dpsMedian": 1787
+  }
+ },
+ "rats": {
+  "season": "rats",
+  "campaigns": 24,
+  "playMinutes": 540,
+  "runs": {
+   "mean": 153.3,
+   "median": 154,
+   "min": 152,
+   "max": 155
+  },
+  "seasonClear": {
+   "rate": 1,
+   "minuteMedian": 255,
+   "minuteP10": 253,
+   "minuteP90": 256,
+   "byDay": [
+    0,
+    0,
+    0,
+    0,
+    6,
+    6,
+    6
+   ]
+  },
+  "boss": {
+   "attemptsMean": 1,
+   "firstTryWins": 24,
+   "attemptsMax": 1,
+   "fightSecondsMedian": 30,
+   "queenHpMedian": 136800
+  },
+  "hazard": {
+   "flightsPerRun": 0,
+   "divesPerRun": 0,
+   "escapesPerRun": 7.5
+  },
+  "score": {
+   "runPointsMedian": 44070,
+   "runPointsP90": 66340,
+   "runPointsMax": 75667,
+   "limit": 200000
+  },
+  "final": {
+   "killsMedian": 146026,
+   "goldEarnedMedian": 13413138,
+   "goldLeftMedian": 449009,
+   "huntLevelMedian": 21,
+   "weaponTierMedian": 15,
+   "weaponTierMean": 15,
+   "powerMedian": 30,
+   "levelsMedian": 140,
+   "expLeftMedian": 3724,
+   "critMedian": 22,
+   "helperShareMean": 0.376,
+   "reachedBoss": 6,
+   "dpsMedian": 3325
+  }
+ },
+ "chain": {
+  "campaigns": 4,
+  "hoursPerSeason": 9,
+  "dt": 0.1,
+  "bySeason": {
+   "ants": {
+    "reached": 4,
+    "cleared": 4,
+    "clearMinuteMedian": 423,
+    "bossAttemptsMedian": 1,
+    "weaponMedian": 12,
+    "dpsMedian": 2394,
+    "maxRunPoints": 19515
+   },
+   "roaches": {
+    "reached": 4,
+    "cleared": 4,
+    "clearMinuteMedian": 204,
+    "bossAttemptsMedian": 1,
+    "weaponMedian": 15,
+    "dpsMedian": 3241,
+    "maxRunPoints": 39465
+   },
+   "centipedes": {
+    "reached": 4,
+    "cleared": 4,
+    "clearMinuteMedian": 208,
+    "bossAttemptsMedian": 1,
+    "weaponMedian": 18,
+    "dpsMedian": 4859,
+    "maxRunPoints": 67320
+   },
+   "rats": {
+    "reached": 4,
+    "cleared": 4,
+    "clearMinuteMedian": 247,
+    "bossAttemptsMedian": 1,
+    "weaponMedian": 19,
+    "dpsMedian": 8976,
+    "maxRunPoints": 92515
+   }
+  }
+ },
+ "generatedAt": "2026-12-09",
+ "note": "공격 간격 2배 조정(ATTACK.intervalScale 2, damageScale 2) 뒤 결과입니다. 시즌 1은 새 프로필에서 100회, 시즌 2~4는 시즌 1을 깬 장비(tier 12·사냥 18)를 들고 24회씩 가상 플레이했습니다. chain은 네 시즌을 이어서 플레이한 결과입니다."
+}

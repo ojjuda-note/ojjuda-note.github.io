@@ -1,8 +1,30 @@
-.arcade-overview{margin:0 0 10px;min-width:0}
-.arcade-ranking-entry{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line,#e0e6ee);border-radius:13px;background:color-mix(in srgb,var(--surface,#fff) 93%,#d6ddf5);color:var(--ink,#29364b);text-decoration:none;box-sizing:border-box}
-.arcade-ranking-entry:hover{border-color:color-mix(in srgb,var(--accent,#ec8aaa) 35%,var(--line,#e0e6ee));background:var(--surface,#fff)}
-.arcade-ranking-entry:focus-visible{outline:2px solid var(--accent-ink,#577c5c);outline-offset:3px}
-.arcade-ranking-entry-icon{display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:9px;background:color-mix(in srgb,var(--accent,#ec8aaa) 13%,var(--surface,#fff));font-size:17px}
-.arcade-ranking-entry strong{font-size:14px;letter-spacing:-.035em;font-weight:800}
-.arcade-ranking-entry small{margin-left:auto;font-size:11px;font-weight:500;color:var(--ink-2,#66758a)}
-.arcade-ranking-entry-arrow{font-size:23px;line-height:1;color:var(--accent-ink,#8a5b9b);margin-left:1px}
+.arcade-overview { min-width: 0; }
+.arcade-ranking-entry {
+  --rank-surface: color-mix(in srgb, var(--season-accent, #725b43) 22%, #292622);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 9px 16px;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--rank-surface) 75%, #ab9a80);
+  border-radius: 14px;
+  background: var(--rank-surface);
+  color: #fffaf1;
+  text-decoration: none;
+}
+.arcade-ranking-entry:hover { background: color-mix(in srgb, var(--rank-surface) 88%, #7c715d); }
+.arcade-ranking-entry:focus-visible { outline: 3px solid var(--accent-ink, #577c5c); outline-offset: 3px; }
+.arcade-ranking-entry-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: #ebd8b7;
+}
+.arcade-ranking-entry-icon svg { width: 25px; height: 25px; }
+.arcade-ranking-entry strong { font-size: 16px; font-weight: 700; letter-spacing: -.025em; }
+.arcade-ranking-entry small { margin-left: auto; color: #e6dfd4; font-size: 13px; }
+.arcade-ranking-entry-arrow { margin-left: 2px; color: #e6dfd4; font-size: 22px; line-height: 1; }

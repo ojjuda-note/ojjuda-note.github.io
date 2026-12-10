@@ -12,7 +12,7 @@
     ttang: { name: '땅따먹기' }, janggi: { name: '장기' }, chess: { name: '체스' },
     billiards: { name: '당구' }, carom4: { name: '당구 · 4구' },
     carom3: { name: '당구 · 3구' }, pool8: { name: '당구 · 8볼' },
-    matgo: { name: '맞고' }, poker: { name: '포커' }, roulette: { name: '룰렛' },
+    matgo: { name: '막고' },
     photo_ttang: { name: '포토 땅따먹기' }, archery: { name: '바람의 궁수' }, chacha_rush: { name: '차차 러시!' }
   });
   const TITLES = Object.freeze({ success: '성공', failure: '실패', draw: '무승부', complete: '게임 종료',
@@ -20,11 +20,11 @@
   const POSITIVE = new Set(['success', 'record', 'gold-gain']);
   const SAD = new Set(['failure', 'gold-loss']);
   const PAGE_GAMES = Object.freeze({
-    '/games/roulette/index.html': 'roulette', '/games/mines/index.html': 'mines',
+    '/games/mines/index.html': 'mines',
     '/games/ojjuda-tour/index.html': 'tour', '/games/tank/index.html': 'tank', '/games/yut/index.html': 'yut',
     '/games/matgo-online.html': 'matgo', '/games/matgo.html': 'matgo',
     '/games/ttang.html': 'ttang', '/games/photo-ttang.html': 'photo_ttang',
-    '/games/spot-difference/index.html': 'spot', '/games/poker/index.html': 'poker',
+    '/games/spot-difference/index.html': 'spot',
     '/games/onecard/index.html': 'onecard', '/games/bang/index.html': 'bang', '/games/sacheonseong/index.html': 'sacheonseong',
     '/games/forest-archer/index.html': 'archery'
   });
@@ -95,7 +95,7 @@
       + '<p class="game-result-encouragement"' + (encouragement ? '' : ' hidden') + '>' + escape(encouragement) + '</p>'
       + '<div class="game-result-actions">' + actionMarkup(options.actions) + '</div>'
       + '<div class="game-result-extra">' + (typeof options.extra === 'string' ? options.extra : '') + '</div>'
-      + '<div class="game-result-social">' + rankingLinks(game, 'game-result-monthly-link')
+      + '<div class="game-result-social">' + (options.showRankings === false ? '' : rankingLinks(game, 'game-result-monthly-link'))
       + (share ? '<button type="button" class="game-result-share" data-game-result-share><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>공유하기</button>' : '') + '</div>'
       + '<p class="game-result-share-status" role="status" aria-live="polite"></p>'
       + '<div class="game-result-copy" hidden></div></div></section>';

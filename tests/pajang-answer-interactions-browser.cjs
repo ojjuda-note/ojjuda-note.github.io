@@ -37,6 +37,7 @@ function installFixture(){
     onAuthStateChange(listener){listeners.add(listener);return {data:{subscription:{unsubscribe(){listeners.delete(listener);}}}};}},
     rpc(name,args){return query((_signal,headers)=>{
       if(name==='is_admin')return ok(false);
+        if(name==='pajang_record_answer_view')return ok(null);
       if(name==='pajang_profile_preferences')return ok({person:args.p_peer||owner,version:0,preferences:{relationship_intents:[],meeting_styles:[],relationship_values:[],affection_styles:[],life_priorities:[],custom:{meeting_styles:[],relationship_values:[],affection_styles:[],life_priorities:[]}}});
       if(name==='pajang_discovery_feed'){control.feedReads++;return ok({items:feed.map(liked),total:feed.length,nextCursor:null,remaining:3});}
       if(name==='pajang_my_answers'){control.historyReads++;return ok(my.map(answer=>liked({...answer,peer:owner})));}
@@ -53,7 +54,7 @@ function installFixture(){
         likes[key(answer)]=args.p_liked;localStorage.setItem('fixture-likes',JSON.stringify(likes));
         return ok({peer:args.p_peer,day:args.p_day,slot:args.p_slot,...liked(answer)});
       }
-      if(name==='pajang_answer_past_question'){
+      if(name==='pajang_answer_past_question_with_location'){
         control.calls.push({name,args:structuredClone(args),headers:{...headers}});
         if(control.failPastOnce){control.failPastOnce=false;return {error:{message:'offline'}};}
         if(args.p_expected_person!==owner||session.user.id!=='auth-owner')return {error:{code:'42501',message:'account changed'}};
@@ -109,7 +110,7 @@ async function fits(page,dialog,width){
     page=await context.newPage();page.setDefaultTimeout(10000);page.on('pageerror',error=>errors.push(error.message));
     let discard=false,confirmations=0;
     page.on('dialog',async dialog=>{confirmations++;await (discard?dialog.accept():dialog.dismiss());});
-    await page.goto(address);await page.locator('#answers .answercard').nth(1).waitFor();
+    await page.goto(address+'#answers');await page.locator('#answers .answercard').nth(1).waitFor();
     const navigation=()=>page.getByRole('navigation',{name:'파장 메뉴'});
     const pastList=()=>page.getByRole('dialog',{name:'지난 질문',exact:true});
     const pastForm=()=>page.getByRole('dialog',{name:'지난 질문에 답변하기',exact:true});
@@ -129,17 +130,18 @@ async function fits(page,dialog,width){
     await page.screenshot({path:path.join(artifacts,'answer-interactions-390.png'),animations:'disabled'});
 
     checkpoint='own-answer-sync';
-    await navigation().getByRole('link',{name:'내 파장',exact:true}).click();await page.getByRole('button',{name:'내가 남긴 답변',exact:true}).click();
+    await navigation().getByRole('link',{name:'내 정보',exact:true}).click();await page.getByRole('button',{name:'내가 남긴 답변',exact:true}).click();
     const mine=page.getByRole('dialog',{name:'내가 남긴 답변',exact:true});
     const myOld=mine.locator('article').filter({hasText:'먼저 상대의 이유를 듣고 제 생각을 말해요.'});
     await myOld.waitFor();assert.equal(await myOld.locator('.answer-like').getAttribute('aria-pressed'),'true');
     await myOld.locator('.answer-like').click();await page.waitForFunction(()=>[...document.querySelectorAll('.own-history article')].some(article=>
       article.textContent.includes('먼저 상대의 이유를 듣고 제 생각을 말해요.')&&article.querySelector('.answer-like')?.getAttribute('aria-pressed')==='false'));
     await mine.getByRole('button',{name:'닫기',exact:true}).click();await mine.waitFor({state:'hidden'});
-    await navigation().getByRole('link',{name:'오늘',exact:true}).click();assert.equal(await own().locator('.answer-like').getAttribute('aria-pressed'),'false');
+    await navigation().getByRole('link',{name:'사람',exact:true}).click();assert.equal(await own().locator('.answer-like').getAttribute('aria-pressed'),'false');
 
     checkpoint='past-empty-question';
-    await page.getByRole('button',{name:'지난 질문',exact:true}).click();await pastList().locator('li').nth(2).waitFor();
+    await navigation().getByRole('link',{name:'오늘',exact:true}).click();
+    await page.getByRole('button',{name:'지난 질문 답변',exact:true}).click();await pastList().locator('li').nth(2).waitFor();
     const unanswered=pastList().locator('li').filter({hasText:emptyQuestion});assert.equal(await unanswered.getByRole('button',{name:'답변하기',exact:true}).count(),1);
     await page.screenshot({path:path.join(artifacts,'past-questions-390.png'),animations:'disabled'});
     await unanswered.getByRole('button',{name:'답변하기',exact:true}).click();await pastForm().waitFor();
@@ -170,7 +172,7 @@ async function fits(page,dialog,width){
     await pastForm().getByRole('button',{name:'답변하기',exact:true}).click();await pastList().waitFor();
     await pastList().locator('li').filter({hasText:emptyQuestion}).getByRole('button',{name:'답변 수정',exact:true}).waitFor();
     const result=await page.evaluate(()=>({calls:answerInteractionsFixture.calls,reads:answerInteractionsFixture.listReads,snapshot:answerInteractionsFixture.snapshot()}));
-    const writes=result.calls.filter(call=>call.name==='pajang_answer_past_question');assert.equal(writes.length,2);
+    const writes=result.calls.filter(call=>call.name==='pajang_answer_past_question_with_location');assert.equal(writes.length,2);
     assert.equal(writes[1].args.p_expected_person,result.snapshot.station.me.id);assert.equal(writes[1].headers.Authorization,'Bearer owner-token');
     assert.equal(result.snapshot.my.filter(row=>row.question===emptyQuestion).length,1);assert.ok(result.reads>=2);
     assert.equal(confirmations,1,'saving never asks to discard the saved draft');
@@ -181,16 +183,19 @@ async function fits(page,dialog,width){
     await editForm().getByRole('button',{name:'닫기',exact:true}).click();await pastList().waitFor();
     await pastList().getByRole('button',{name:'닫기',exact:true}).click();await pastList().waitFor({state:'hidden'});
     await page.setViewportSize({width:390,height:844});
+    await navigation().getByRole('link',{name:'사람',exact:true}).click();
     if(await page.locator('#selected-question').textContent()!==emptyQuestion)await page.getByRole('button',{name:'이전 질문',exact:true}).click();
     await page.locator('#answers').getByText('산책하고 혼자 책을 읽으며 쉬어요.',{exact:true}).waitFor();
-    await page.getByRole('button',{name:'지난 질문',exact:true}).click();await pastList().locator('li').filter({hasText:emptyQuestion}).getByRole('button',{name:'답변 수정',exact:true}).waitFor();
+    await navigation().getByRole('link',{name:'오늘',exact:true}).click();
+    await page.getByRole('button',{name:'지난 질문 답변',exact:true}).click();await pastList().locator('li').filter({hasText:emptyQuestion}).getByRole('button',{name:'답변 수정',exact:true}).waitFor();
     await pastList().getByRole('button',{name:'닫기',exact:true}).click();await pastList().waitFor({state:'hidden'});
 
     checkpoint='off-page-existing-answer';
+    await navigation().getByRole('link',{name:'사람',exact:true}).click();
     for(let i=0;i<2;i++)await page.getByRole('button',{name:'다음 질문',exact:true}).click();
     await page.locator('.answer-group .question-answer-link').getByText('답변하기',{exact:true}).click();await editForm().waitFor();
     assert.equal(await editForm().getByLabel('내 이야기',{exact:true}).inputValue(),'마음이 가라앉은 뒤 솔직하게 이야기해요.');
-    assert.equal(await page.evaluate(()=>answerInteractionsFixture.calls.filter(call=>call.name==='pajang_answer_past_question').length),2,'existing answer never starts another write');
+    assert.equal(await page.evaluate(()=>answerInteractionsFixture.calls.filter(call=>call.name==='pajang_answer_past_question_with_location').length),2,'existing answer never starts another write');
     assert.deepEqual(await page.evaluate(()=>answerInteractionsFixture.unexpected),[]);assert.deepEqual(errors,[]);
     console.log('PASS answer likes, server persistence, past-question write/edit/back/retry, mobile widths and keyboard viewport');
   }catch(error){

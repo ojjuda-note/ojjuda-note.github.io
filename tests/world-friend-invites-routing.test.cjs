@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const {test} = require('node:test');
 const world = fs.readFileSync(path.join(__dirname, '../world.html'), 'utf8');
 const start = world.indexOf('function installWorldFriendInvites()');
-const end = world.indexOf('async function Q0()', start);
+const end = world.indexOf('let boardInviteReader=', start);
 assert.ok(start >= 0 && end > start, 'World invitation router is present');
 const router = world.slice(start, end);
 const deferred = () => {
@@ -16,7 +16,7 @@ const deferred = () => {
 function fixture() {
   let installed;
   const calls = [], pending = deferred();
-  const context = {location:{assign:url=>calls.push({url})},D:{online:true, user:{id:'me'}}, S:{}, Fh() {}, ke() {}, M() {},
+  const context = {location:{assign:url=>calls.push({url})},D:{online:true, user:{id:'me'}}, S:{}, Fh() {}, ke() {}, M() {}, worldPlayFeatureAllowed:()=>true,
     Al:(game, options) => calls.push({game, options}), El:() => calls.push({close:true}),
     window:{
       OjjudaFriendInvites:{install(config) { installed = config; }},

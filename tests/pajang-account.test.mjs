@@ -450,17 +450,23 @@ test('the real settings component checks Auth UID while keeping a distinct Pajan
   new Function('require','module','exports',built.outputFiles[0].text)(featureRequire,module,module.exports);
   const {AccountSettings}=module.exports;
   const host=dom.window.document.getElementById('root'),reactRoot=createRoot(host);
+  const opened=[];
   const profileId='synthetic-pajang-person';
   assert.notEqual(profileId,f.state.session.user.id);
   try{
     await act(async()=>{
-      reactRoot.render(createElement(AccountSettings,{profileId,onOpen(){}}));
+      reactRoot.render(createElement(AccountSettings,{profileId,onOpen:action=>opened.push(action)}));
       await settleAdmin();
     });
-    const entry=host.querySelector('a[href="/world.html?admin=pajang-answers&from=pajang"]');
-    assert.equal(entry?.textContent,'파장 관리자모드›');
+    const entry=host.querySelector('a[href="/admin/?from=pajang&admin=pajang-answers"]');
+    assert.equal(entry?.textContent,'파장 관리자 모드›');
     assert.equal(entry?.target,'_top');
     assert.equal(f.state.calls.includes('is_admin'),true);
+    assert.equal(host.querySelector('a[href*="organization"]'),null);
+    const usage=[...host.querySelectorAll('button')].find(button=>button.textContent==='사용법›');
+    assert.ok(usage,'the Pajang usage guide remains available');
+    await act(async()=>usage.click());
+    assert.deepEqual(opened,['help']);
     await act(async()=>{
       f.emit(null,'SIGNED_OUT');
       await settleAdmin();

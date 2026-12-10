@@ -1,63 +1,7 @@
 name: Writing composer checks
 
 on:
-  pull_request:
-    paths:
-      - 'note/**'
-      - 'park/**'
-      - 'supabase/functions/park-video/**'
-      - 'supabase/migrations/*park*video*.sql'
-      - 'supabase/migrations/*park_admin*.sql'
-      - 'groups/**'
-      - 'shared/viewport/**'
-      - 'features/wallet/ju-decorations.*'
-      - 'app/world/**'
-      - 'world.html'
-      - 'tests/note-composer-settings.test.cjs'
-      - 'tests/note-preview-photo.test.cjs'
-      - 'tests/note-admin-media*.cjs'
-      - 'tests/note-admin-workflow-ui.test.cjs'
-      - 'tests/park-admin-media-db.test.cjs'
-      - 'tests/note-card-video*.test.*'
-      - 'tests/card-video-upload.test.cjs'
-      - 'tests/park-video*.test.*'
-      - 'tests/generate-park-video-fixtures.mjs'
-      - 'tests/park-*.test.cjs'
-      - 'tests/mobile-viewport-ui.test.cjs'
-      - 'tests/guest-access-ui.test.cjs'
-      - 'tests/group-board-dom.test.cjs'
-      - 'tests/group-composer-ui.test.cjs'
-      - 'tests/package*.json'
-      - '.github/workflows/park-composer.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'note/**'
-      - 'park/**'
-      - 'supabase/functions/park-video/**'
-      - 'supabase/migrations/*park*video*.sql'
-      - 'supabase/migrations/*park_admin*.sql'
-      - 'groups/**'
-      - 'shared/viewport/**'
-      - 'features/wallet/ju-decorations.*'
-      - 'app/world/**'
-      - 'world.html'
-      - 'tests/note-composer-settings.test.cjs'
-      - 'tests/note-preview-photo.test.cjs'
-      - 'tests/note-admin-media*.cjs'
-      - 'tests/note-admin-workflow-ui.test.cjs'
-      - 'tests/park-admin-media-db.test.cjs'
-      - 'tests/note-card-video*.test.*'
-      - 'tests/card-video-upload.test.cjs'
-      - 'tests/park-video*.test.*'
-      - 'tests/generate-park-video-fixtures.mjs'
-      - 'tests/park-*.test.cjs'
-      - 'tests/mobile-viewport-ui.test.cjs'
-      - 'tests/guest-access-ui.test.cjs'
-      - 'tests/group-board-dom.test.cjs'
-      - 'tests/group-composer-ui.test.cjs'
-      - 'tests/package*.json'
-      - '.github/workflows/park-composer.yml'
+  # Manual-only checks: automated test triggers disabled at owner's request (2026-11-29).
   workflow_dispatch:
 
 permissions:
@@ -90,7 +34,9 @@ jobs:
       - name: Install locked test dependencies
         run: npm --prefix tests ci --ignore-scripts
       - name: Verify Park loading, timeouts and first-page recovery
-        run: node --test tests/park-loading.test.cjs tests/park-opening.test.cjs
+        run: node --test tests/park-loading.test.cjs tests/park-opening.test.cjs tests/park-independent-entry.test.cjs
+      - name: Verify feed snapshots, partial publish warnings and card notification links
+        run: node --test tests/park-feed-page.test.cjs tests/park-feed-push-db.test.cjs tests/park-push-edge.test.cjs
       - name: Build pinned Park video dependencies
         run: |
           npm --prefix note/vendor ci --ignore-scripts
@@ -111,6 +57,9 @@ jobs:
         id: browser
         working-directory: tests
         run: npx playwright install --with-deps chromium
+      - name: Measure first cards before slow optional brush runtime
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: node tests/park-entry-browser.cjs
       - name: Check administrator attachments, playback and existing card actions
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: node tests/note-admin-media-browser.cjs && node tests/note-admin-workflow-ui.test.cjs

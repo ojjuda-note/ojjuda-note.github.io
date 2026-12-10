@@ -7,7 +7,7 @@ const config = window.OJJUDA_CONFIG;
 const localStage = config?.localStage === true && ['localhost', '127.0.0.1'].includes(location.hostname)
   && config.supabaseUrl === 'https://jucuqqbynilwlhqxyzrd.supabase.co';
 const client = window.OjjudaParkOpening?.client || (config?.supabaseUrl && config?.supabaseKey && window.supabase?.createClient
-  ? window.supabase.createClient(config.supabaseUrl, config.supabaseKey) : null);
+  ? (window.ojjudaSupabase ||= window.supabase.createClient(config.supabaseUrl, config.supabaseKey)) : null);
 if (window.OjjudaParkOpening) window.OjjudaParkOpening.client = client;
 const columns = 'id,kind,parent_id,body,display_name,tags,background_key,created_at,like_count,reply_count,is_mine,is_liked,is_bookmarked,identity_mode,style,photo_key,style_until,photo_until,archive_due_at,permanent';
 const feed = $('#feed'), detail = $('#detail'), list = $('#feed-list');
@@ -18,40 +18,58 @@ const cache = new Map(), stack = [];
 let feedReturnPoint = null;
 let session = null, authKnown = false, ready = false, busy = false, authEventVersion = 0;
 let focusBefore = null, kind = 'memo', parentId = null, backgroundKey = null;
-let feedCursor = null, replyCursor = null, feedRun = 0, detailRun = 0;
+let feedCursor = null, replyCursor = null, feedRun = 0, feedDistanceRun = 0, detailRun = 0;
 let stageAuth = null;
 let worldCoins = null, balanceRun = 0;
 let accountNickname = null, accountProfileRun = 0;
 let editingId = null, composerUserId = null, moderator = false, moderatorRun = 0;
 let feedMode = 'all', feedSort = 'latest', feedTerm = '';
 let nearbyPosition = null, nearbyOffset = 0, writingPosition = null, eventPosition = null;
+let distanceRefreshController = null, distanceStatusError = '';
+let distancePermission = null, distancePermissionPending = false;
+let distanceGrant = null, distanceGrantTimer = null, distanceGrantUnavailable = false;
+let distanceGrantIntent = null;
+let cardLocationNeedsTap = false;
+let nearbyRecheckVersion = 0;   // a feed load that already tried a fresh fix for the 근처 tab
 let stopLocationPreference = () => {}, writingLocationController = null;
-function locationIsEnabled() { return window.OjjudaLocation?.current(session?.user?.id)?.enabled !== false; }
+let writingLocationPending = null;
+function parkJunior() {
+  return session?.user?.app_metadata?.park_guardian_account === true || session?.user?.role === 'park_junior';
+}
+// Park's switch is Park's alone; the Pajang radar setting no longer answers here.
+function parkLocationChoice(userId = session?.user?.id) {
+  return window.OjjudaLocation?.parkChoice?.(userId) || { enabled: true, version: 0 };
+}
+function locationIsEnabled() {
+  return Boolean(authKnown && session?.user?.id && !session.user.is_anonymous
+    && parkLocationChoice(session.user.id).enabled !== false);
+}
 function watchLocationPreference(userId) {
   stopLocationPreference(); stopLocationPreference = () => {};
-  if (!userId || !window.OjjudaLocation) return;
+  if (!userId || session?.user?.is_anonymous || !window.OjjudaLocation?.observePark) return;
   const epoch = identityEpoch;
-  let previous;
+  let previous;   // undefined until the first call, so only a real change has an effect
   const apply = choice => {
     if (epoch !== identityEpoch || session?.user?.id !== userId) return;
     const wasEnabled = previous; previous = choice.enabled;
     if (!choice.enabled) {
-      locationRun++; writingLocationController?.abort();
+      distanceRefreshController?.abort();
+      removeParkDistanceGrant();
+      cancelWritingLocation();
       nearbyPosition = null; writingPosition = null;
-      setCardLocationSwitch(false, '공원과 파장의 위치를 껐어요.');
+      clearCardDistances(); updateParkDistanceStatus();
+      setCardLocationSwitch(false, '공원 위치를 껐어요.');
       updateComposer();
       if (ready) { if(!detail.hidden)void renderDetail();else void loadFeed(false,true); }
     } else if (wasEnabled === false) {
+      if (distanceRefreshController) return;
       if (!backdrop.hidden && !editingId && kind !== 'event') { if(!writingLocationController)void autoWritingLocation(composerRun); }
-      else void positionIfAlreadyGranted().then(position => {
+      else void automaticParkFix({force:true}).then(position => {
         if (position && epoch === identityEpoch && locationIsEnabled()) { nearbyPosition = position; quietLocatedReload(); }
       });
     }
   };
-  stopLocationPreference = window.OjjudaLocation.observe(client, userId, apply);
-  void window.OjjudaLocation.preference(client, userId, {
-    refresh: true, legacyDisabled: readComposerSettings(userId).locationEnabled === false
-  }).catch(() => {});
+  stopLocationPreference = window.OjjudaLocation.observePark(userId, apply);
 }
 let nearbySnapshot = null;
 let publishRequestId = null, locationRun = 0;
@@ -65,7 +83,7 @@ let eventMap = null;
 let composerMapFetchRun = 0, composerMapTimer = null;
 let feedPages = 0, backgroundLocating = false, feedDeferred = false;
 function quietLocatedReload(tries = 0) {   // 허용된 위치가 늦게 도착해도 현재 첫 페이지를 갱신해요(근처 포함)
-  if (!nearbyPosition || feedMode !== 'all' || feedTerm || feedPages > 1 || !detail.hidden) return;
+  if (!parkViewVisible() || !nearbyPosition || feedMode !== 'all' || feedTerm || feedPages > 1 || !detail.hidden) return;
   if (feedLoading) { if (tries < 20) setTimeout(() => quietLocatedReload(tries + 1), 300); return; }
   loadFeed(false, true);
 }
@@ -81,7 +99,7 @@ try {
   if (stored && stored.until > Date.now() && typeof stored.body === 'string' && maskedTextLength(stored.body) <= 200
       && (stored.parent === null || stored.parent === new URL(location.href).searchParams.get('card'))) guestReturn = stored;
 } catch {}
-let initialParkCompose = parkEmbedded && new URL(location.href).searchParams.get('compose') === 'memo';
+let initialParkCompose = location.pathname.startsWith('/park/') && new URL(location.href).searchParams.get('compose') === 'memo';
 window.canCloseParkNote = () => {
   if (busy) { message('저장이 끝날 때까지 기다려 주세요.'); return false; }
   return backdrop.hidden || (!text.value.trim() && !cardPhotoBlob && !eventPhotoBlob) || confirm('작성 중인 카드를 닫고 이동할까요?');
@@ -94,6 +112,51 @@ let requestedDraftContent = null, composerRun = 0, identityEpoch = 0;
 let localComposerBaseline = null, localComposerDirty = false, localComposerStored = false;
 let notificationController = null;
 const validCardId = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value || '');
+// Load tools on the action that needs them. Preserve stylesheet order and share
+// an in-flight request between rapid taps. A failed asset can be requested again.
+const parkToolAssets = new Map();
+function parkToolAsset(url, styleSlot = null) {
+  if (parkToolAssets.has(url)) return parkToolAssets.get(url);
+  const element = document.createElement(styleSlot ? 'link' : 'script');
+  const ready = new Promise((resolve, reject) => {
+    element.onload = resolve;
+    element.onerror = () => {
+      parkToolAssets.delete(url);
+      element.remove();
+      reject(new Error('공원 도구를 불러오지 못했어요.'));
+    };
+  });
+  parkToolAssets.set(url, ready);
+  if (styleSlot) {
+    element.rel = 'stylesheet'; element.href = url;
+    styleSlot.before(element);
+  } else {
+    element.src = url;
+    document.head.append(element);
+  }
+  return ready;
+}
+function parkToolStyle(id) {
+  const slot = document.getElementById(id);
+  return slot && parkToolAsset(slot.dataset.stylesheet, slot);
+}
+function parkMember() {
+  return !!session?.user?.id && session.user.is_anonymous !== true;
+}
+function openParkLogin(cardId) {
+  const href = noteLoginHref(cardId);
+  let target = window;
+  try { if (parkEmbedded && parent.location.origin === location.origin) target = parent; } catch {}
+  target.location.assign(href);
+}
+const parkMemberTags = new Set(['19금','19세이상','만19세이상','19세미만관람불가','성인','성인용','성인전용','성인물',
+  '성인콘텐츠','성인컨텐츠','성인인증','청소년관람불가','청소년이용불가','미성년자관람불가','후방주의','19+','18+','r19','r18','adult','adultonly','adultsonly','nsfw']);
+function isParkMemberTag(label) {
+  return parkMemberTags.has(String(label).normalize('NFKC').toLowerCase().replace(/[#\s_-]/gu,''));
+}
+function hasParkMemberHashtag(body) {
+  return Array.from(String(body || '').normalize('NFKC').matchAll(/#([\p{L}\p{N}_+-]+)/gu), match => match[1]).some(isParkMemberTag);
+}
 function noteLoginHref(cardId = parentId || (!detail.hidden ? stack.at(-1) : null)) {
   return '/?auth=login&next=note' + (validCardId(cardId) ? `&card=${encodeURIComponent(cardId)}` : '');
 }
@@ -122,7 +185,7 @@ async function ensureComposeFont(userId, epoch, run) {
     if (!current()) return false;
     if (licenses.some(item => item.font === font && Date.parse(item.expires_at) > Date.now())) return true;
     const label = $('#compose-font').selectedOptions[0].textContent.split(' · 10')[0];
-    if (!window.confirm(`${label} 글꼴을 10쭈로 구매할까요? 구매한 시각부터 1개월 동안 여러 카드에 사용할 수 있어요. 기간이 끝나면 카드 글꼴도 기본으로 돌아가며, 자동 갱신은 없어요.`)) return false;
+    if (!window.confirm(`${label} 글꼴을 10 ZU로 구매할까요? 구매한 시각부터 1개월 동안 여러 카드에 사용할 수 있어요. 기간이 끝나면 카드 글꼴도 기본으로 돌아가며, 자동 갱신은 없어요.`)) return false;
     const key = `${userId}:${font}`;
     if (!fontPurchaseRequests.has(key)) fontPurchaseRequests.set(key, crypto.randomUUID());
     const result = await noteRpc('purchase_card_font', { p_font: font, p_request_id: fontPurchaseRequests.get(key) });
@@ -133,7 +196,7 @@ async function ensureComposeFont(userId, epoch, run) {
     return true;
   } catch (error) {
     if (current()) failureMessage = /Insufficient coins/i.test(error.message || '')
-      ? '쭈가 부족해요. 쭈를 충전하거나 기본 무료 글꼴을 골라 주세요.'
+      ? 'ZU가 부족해요. ZU를 충전하거나 기본 무료 글꼴을 골라 주세요.'
       : '글꼴 이용권을 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
     return false;
   } finally {
@@ -147,7 +210,7 @@ const SELF_HOSTED_FONTS = ['heart', 'nanum-myeongjo'];
 const EFFECT_CODES = ['none', 'sparkle', 'frame', 'rain', 'shimmer', 'rainbow', 'snow',
   'starlight', 'fireflies', 'petals', 'bubbles', 'aurora', 'confetti', 'sunbeams',
   'mist', 'ocean', 'heartbeat', 'orbit', 'glitter', 'meteor', 'leaves', 'neon', 'dawn'];
-// 사진 위에서 자연스럽게: 글씨는 부드러운 색, 글상자는 같은 계열의 깊은 색을 반투명 유리처럼 깔아요.
+// solid는 글씨색과 밝은 글상자에, box는 어두운 글상자와 기본 투명도에 써요.
 // 안쪽 이름(red, yellow …)은 예전 그대로라, 이미 올린 카드도 새 색으로 보여요. deep은 색 고르기 단추에 보이는 글상자 색이에요.
 const COLOR_PALETTE = {
   white: { label: '흰색', solid: '#FFFDF7', box: '#FFFDF7A8', deep: '#EFE9DF' },
@@ -280,20 +343,20 @@ async function loadEventBackground(element, card) {
       element.style.backgroundImage = `url("${data.signedUrl.replaceAll('"', '%22')}")`;
   } catch (error) { console.warn('Note event background:', error); }
 }
-function colorLuminance(hex) {
-  const channels = [1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16) / 255);
-  const linear = channels.map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
+function colorChannels(hex) {
+  return [1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16));
+}
+function colorLuminance(channels) {
+  const linear = channels.map(channel => {
+    const value = channel / 255;
+    return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+  });
   return linear[0] * .2126 + linear[1] * .7152 + linear[2] * .0722;
 }
-function colorContrast(first, second) {
-  const values = [colorLuminance(first), colorLuminance(second)].sort((a, b) => b - a);
-  return (values[0] + .05) / (values[1] + .05);
-}
-function boxTransparencyColor(hex, value = 80) {
+function boxOpacity(hex, value = 80) {
   const raw = Number(value), level = Number.isInteger(raw) && raw >= 0 && raw <= 100 ? raw : 80;
   const base = parseInt(hex.slice(7, 9), 16) / 255;
-  const opacity = level <= 80 ? base * level / 80 : base + (1 - base) * (level - 80) / 20;
-  return `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${opacity.toFixed(3)})`;
+  return level <= 80 ? base * level / 80 : base + (1 - base) * (level - 80) / 20;
 }
 function setBoxTransparency(value) {
   const level = Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) <= 100 ? Number(value) : 25;
@@ -313,16 +376,23 @@ function applyVisualStyle(element, style = {}) {
   const textColor = COLOR_PALETTE[style.textColor];
   const boxColor = COLOR_PALETTE[style.boxColor];
   const textHex = textColor?.solid || (style.font === 'calligraphy' ? '#191A17' : '#FFFDF7');
-  const darkText = colorLuminance(textHex) < .3;   // 어두운 글씨면 기본 글상자를 밝은 유리로
+  const inkLight = colorLuminance(colorChannels(textHex));
+  const darkText = inkLight < .3;
   const boxHex = boxColor?.box || (darkText ? '#FFFDF7A8' : '#1C1A2447');
+  const boxRGB = colorChannels(darkText && boxColor && style.boxColor !== 'black' ? boxColor.solid : boxHex);
+  const opacity = boxOpacity(boxHex, style.boxTransparency);
+  // Check the least favorable photo behind the translucent box, before the photo loads.
+  const backdrop = darkText ? 0 : 255;
+  const boxLight = colorLuminance(boxRGB.map(channel => channel * opacity + backdrop * (1 - opacity)));
+  const contrast = darkText ? (boxLight + .05) / (inkLight + .05) : (inkLight + .05) / (boxLight + .05);
   element.style.setProperty('--note-text-color', textHex);
-  element.style.setProperty('--note-box-color', boxTransparencyColor(boxHex, style.boxTransparency));
+  element.style.setProperty('--note-box-color', `rgba(${boxRGB.join(', ')}, ${opacity.toFixed(3)})`);
   const boxLevel = Number(style.boxTransparency);
   element.style.setProperty('--note-box-blur', `${(6 * (Number.isFinite(boxLevel) ? Math.max(0, Math.min(100, boxLevel)) : 80) / 100).toFixed(2)}px`);
   element.classList.toggle('note-box-transparent', Number(style.boxTransparency) === 0);
   element.style.setProperty('--note-shadow', darkText ? 'rgba(255,253,247,.55)' : 'rgba(12,12,24,.42)');
-  element.classList.toggle('note-low-contrast', colorContrast(textHex, boxHex) < 4.5);
-  element.style.setProperty('--note-outline', colorLuminance(textHex) > .25 ? '#101020' : '#ffffff');
+  element.classList.toggle('note-low-contrast', contrast < 4.5);
+  element.style.setProperty('--note-outline', darkText ? '#ffffff' : '#101020');
 }
 
 
@@ -542,26 +612,26 @@ async function showMemberInfo(afterSave = null) {
     if (run === managementRun) state(managementBody, '회원정보를 불러오지 못했어요. 잠시 후 다시 열어 주세요.');
   }
 }
-// 자동 태그: 태그는 모두 5개까지. 내가 쓴 태그는 그대로 두고, 남은 자리만 글에서 고른 낱말로 채워요. 지운 자동 태그는 다시 붙이지 않아요
-const TAG_STOP = new Set(['오늘', '어제', '내일', '정말', '진짜', '너무', '그냥', '우리', '지금', '요즘', '항상', '조금', '많이', '같이', '다시', '아직', '이제',
-  '그래서', '그리고', '하지만', '근데', '그런데', '이런', '그런', '저런', '무슨', '어떤', '모든', '매일', '가끔', '계속', '나는', '내가', '저는', '제가', '너는', '네가',
-  '이거', '그거', '저거', '여기', '거기', '저기', '뭔가', '괜히', '역시', '벌써', '문득', '하루', '마음', '생각', '느낌', '기분', '사람', '시간', '때문',
-  '좋은', '예쁜', '멋진', '슬픈', '기쁜', '작은', '많은', '적은', '추운', '더운', '맛있는', '즐거운', '행복한', '소중한', '따뜻한', '같은', '다른', '새로운', '이상한', '특별한', '편한', '힘든', '어떤', '모든', '아무']);
-const TAG_SUFFIX = ['하면서', '하며', '하고', '해서', '하는', '했던', '에서는', '으로는', '에서', '으로', '에게', '한테', '께서', '이랑', '까지', '부터', '처럼',
-  '보다', '마다', '조차', '밖에', '이나', '이라', '은', '는', '이', '가', '을', '를', '에', '와', '과', '도', '만', '의', '로', '랑'];
-const TAG_VERB = /(었어요|았어요|였어요|했어요|어요|아요|해요|예요|이에요|에요|네요|군요|죠|습니다|니다|었다|았다|였다|했다|는다|한다|된다|하다|싶다|같다|좋다|있다|없다|었어|았어|했어|해|야|지|네|래|걸|구나|더라|면서|지만|는데|은데|니까|어서|아서|해도|어도|아도|으면|겠|싶|랑|요)$/;
-const TAG_FEEL = [[/(행복|기뻐|기쁘|신나|설레|좋았|좋아)/, '행복'], [/(슬프|슬퍼|우울|눈물|외로|쓸쓸)/, '위로'], [/(피곤|힘들|지쳐|지친|고단)/, '토닥토닥'],
-  [/사랑/, '사랑'], [/(고마|감사)/, '감사'], [/(화나|짜증|속상)/, '속상'], [/(그리워|그립|보고 싶)/, '그리움']];
-function suggestTags(body, limit = 5) {
-  const out = [], seen = new Set(), add = t => { if (t && !seen.has(t) && out.length < limit) { seen.add(t); out.push(t); } };
-  for (const [re, tag] of TAG_FEEL) if (re.test(body)) { add(tag); break; }
-  for (const raw of String(body).split(/[^가-힣A-Za-z0-9]+/)) {
-    let t = raw; if (t.length < 2) continue;
-    for (const s2 of TAG_SUFFIX) if (t.endsWith(s2) && t.length - s2.length >= 2) { t = t.slice(0, -s2.length); break; }
-    if (t.length < 2 || t.length > 12 || TAG_STOP.has(t) || TAG_VERB.test(t) || /^\d+$/.test(t) || /(스러운|로운|다운|스런)$/.test(t)) continue;   // 꾸밈말(사랑스러운, 자유로운…)은 빼요
-    add(t);
-  }
-  return out;
+// 자동 태그: 본문에 나온 낱말만 고르고, 직접 쓴 태그와 지운 태그를 우선한다.
+const MAX_CARD_TAGS = 5;
+let originalEditTags = [], composingCardTags = false, tagEditRevision = 0;
+const MAX_TAG_TEXT = 4096;
+let wordTagger, wordTaggerLoading, tagAnalysis, pendingTagSubmit = null;
+function analyzeTagBody(body) {
+  if (tagAnalysis?.body === body) return tagAnalysis.result;
+  if (!body.trim()) return Promise.resolve([]);
+  wordTaggerLoading ??= import('/note/park-word-engine.mjs?v=3')
+    .then(module => module.loadTagger()).then(ready => wordTagger = ready)
+    .catch(error => { wordTaggerLoading = null; throw error; });
+  const result = wordTaggerLoading.then(analyze => analyze(body))
+    .catch(() => noteRpc('suggest_card_tags', { p_body: body }))
+    .then(words => {
+      if (!Array.isArray(words) || !words.every(word => typeof word === 'string')) throw Error('자동 태그를 불러오지 못했어요.');
+      return words;
+    });
+  tagAnalysis = { body, result };
+  result.catch(() => { if (tagAnalysis?.result === result) tagAnalysis = null; });
+  return result;
 }
 let autoTagMode = true, manualTags = [], rejectedTags = new Set(), autoTagsNow = [];
 // 일반 카드의 첨부 사진은 비공개 저장소에서 읽을 때마다 서명합니다.
@@ -573,6 +643,12 @@ let cardPhotoEditPath = null;
 const cardPhotoCache = new Map(), cardPhotoWanted = new Set();
 let cardPhotoTimer = null, cardPhotoRefreshTimer = null, photoLightbox = null, photoLightboxFocus = null;
 let photoLightboxRun = 0;
+let parkHostVisible=true, parkPageAway=false, passiveFix=null, resumeFixEpoch=null;
+function parkViewVisible(){return parkHostVisible&&!parkPageAway&&!document.hidden;}
+function schedulePhotoBatch(){
+  clearTimeout(cardPhotoTimer);cardPhotoTimer=null;
+  if(cardPhotoWanted.size&&parkViewVisible())cardPhotoTimer=setTimeout(fetchCardPhotos,80);
+}
 function wantCardPhoto(id) {
   if (!validCardId(id) || !client || !session?.user) return;
   const hit = cardPhotoCache.get(id);
@@ -580,10 +656,11 @@ function wantCardPhoto(id) {
     paintCardPhoto(id); return;
   }
   cardPhotoWanted.add(id);
-  clearTimeout(cardPhotoTimer); cardPhotoTimer = setTimeout(fetchCardPhotos, 80);
+  schedulePhotoBatch();
 }
 async function fetchCardPhotos() {
   cardPhotoTimer = null;
+  if(!parkViewVisible())return;
   const ids = [...cardPhotoWanted].slice(0, 100);
   for (const id of ids) cardPhotoWanted.delete(id);
   if (!ids.length || !session?.user) return;
@@ -592,6 +669,9 @@ async function fetchCardPhotos() {
     const rows = await noteRpc('card_media_paths', { p_ids: ids });
     if (epoch !== identityEpoch || session?.user?.id !== userId) return;
     let byPath = new Map();
+    if(!parkViewVisible()){
+      ids.forEach(id=>cardPhotoWanted.add(id));return;
+    }
     const paths = (rows || []).map(row => row.photo_path).filter(Boolean);
     if (paths.length) {
       let data, error;
@@ -616,7 +696,7 @@ async function fetchCardPhotos() {
       ids.filter(id => cardPhotoCache.get(id)?.failed).forEach(paintCardPhoto);
   }
   if (cardPhotoWanted.size && epoch === identityEpoch && session?.user?.id === userId)
-    cardPhotoTimer = setTimeout(fetchCardPhotos, 80);
+    schedulePhotoBatch();
 }
 function applyCardPhoto(thumb, url, failed = false, media = null) {
   const isVideo = !!media?.videoPath;
@@ -666,11 +746,12 @@ function activateCardPhoto(thumb) {
 }
 function scheduleCardPhotoRefresh() {
   clearTimeout(cardPhotoRefreshTimer); cardPhotoRefreshTimer = null;
-  if (!session?.user) return;
+  if (!session?.user || !parkViewVisible()) return;
   const next = [...cardPhotoCache.values()].filter(hit => hit.url)
     .reduce((minimum, hit) => Math.min(minimum, hit.at + 8 * 60 * 1000), Infinity);
   if (!Number.isFinite(next)) return;
   cardPhotoRefreshTimer = setTimeout(() => {
+    if(!parkViewVisible())return;
     for (const [id, hit] of cardPhotoCache) {
       if (!hit.url || Date.now() - hit.at < 8 * 60 * 1000) continue;
       cardPhotoCache.delete(id);
@@ -769,7 +850,7 @@ async function openCardVideo(thumb) {
   }
 }
 async function selectCardPhoto(file) {
-  if (!file || busy || !(kind === 'memo' || kind === 'comment') || (editingId && !cardPhotoEditPath)) return;
+  if (!file || busy || parkJunior() || !(kind === 'memo' || kind === 'comment') || (editingId && !cardPhotoEditPath)) return;
   cardMediaController?.abort();
   const controller = new AbortController(); cardMediaController = controller;
   const run = ++cardPhotoRun, composer = composerRun, epoch = identityEpoch;
@@ -817,7 +898,7 @@ function clearCardPhoto() {
 function syncCardPhotoAttach() {
   const attach = $('#card-photo-attach'), remove = $('#card-photo-remove');
   if (!attach || !remove) return;
-  const allowed = (!editingId || !!cardPhotoEditPath) && (kind === 'memo' || kind === 'comment');
+  const allowed = !parkJunior() && (!editingId || !!cardPhotoEditPath) && (kind === 'memo' || kind === 'comment');
   const previewUrl = cardPhotoUrl || (editingId && cardPhotoEditPath ? cardPhotoCache.get(editingId)?.url : null);
   const disabled = !allowed || busy || draftLoading;
   $('#card-photo-file').disabled = disabled;
@@ -897,23 +978,88 @@ const tagList = raw => String(raw || '').split(/[\s,]+/u).map(value => value.rep
 function initialComposerTags(raw = '') {
   const values = tagList(raw);
   if (!editingId && kind !== 'event' && tagList(feedTerm).includes('19금') && !values.includes('19금')) values.unshift('19금');
+  if (!editingId && values.length > MAX_CARD_TAGS) {
+    if (values.includes('19금') && !values.slice(0, MAX_CARD_TAGS).includes('19금')) values.unshift('19금');
+    return values.slice(0, MAX_CARD_TAGS).join(', ');
+  }
   return values.join(', ');
 }
-function refreshAutoTags() {   // 내가 쓴 태그 + 남은 자리에 자동 태그 (모두 5개까지)
-  const mine = manualTags, room = Math.max(0, 5 - mine.length);
-  autoTagsNow = room > 0 ? suggestTags(text.value, 12).filter(t => !mine.includes(t) && !rejectedTags.has(t)).slice(0, room) : [];
-  tags.value = [...mine, ...autoTagsNow].join(', ');
+function setAutoTags(words) {
+  const seen = new Set(manualTags.map(t => t.toLowerCase()));
+  const explicit = Array.from(text.value.matchAll(/#([\p{L}\p{N}_]+)/gu), match => match[1]);
+  const candidates = [...explicit, ...(words ?? []).filter(word => [...word].length >= 2)];
+  autoTagsNow = [];
+  if (candidates.includes('19금') && !seen.has('19금') && !rejectedTags.has('19금')) {
+    autoTagsNow.push('19금'); seen.add('19금');
+  }
+  for (const word of candidates) {
+    if (manualTags.length + autoTagsNow.length >= MAX_CARD_TAGS) break;
+    if (!word || seen.has(word.toLowerCase()) || rejectedTags.has(word.toLowerCase())) continue;
+    autoTagsNow.push(word); seen.add(word.toLowerCase());
+  }
+  const reserved = autoTagsNow.includes('19금') && manualTags.length === MAX_CARD_TAGS;
+  const chosen = reserved ? manualTags.slice(0, MAX_CARD_TAGS - 1) : manualTags;
+  tags.value = [...chosen, ...autoTagsNow].join(', ');
 }
-function noteTagEdit() {   // 직접 쓴 태그를 우선하고, 다섯 자리를 넘으면 자동 태그부터 빼요
+async function refreshAutoTags({ forSubmit = false } = {}) {
+  const body = text.value, run = composerRun, revision = tagEditRevision, initialTags = tags.value;
+  // Never rewrite a focused keyword field or an in-progress Korean IME composition.
+  if (!autoTagMode || maskedTextLength(body) > 200 || composingCardTags ||
+      (!forSubmit && document.activeElement === tags)) return false;
+  let words;
+  try {
+    words = body.trim() ? (wordTagger ? wordTagger(body) : await analyzeTagBody(body)) : [];
+  } catch {
+    // Suggestions are optional. Keep manual tags and hashtags from this exact draft.
+  }
+  if (!autoTagMode || composingCardTags || run !== composerRun || text.value !== body || backdrop.hidden ||
+      revision !== tagEditRevision || initialTags !== tags.value ||
+      (!forSubmit && document.activeElement === tags)) return false;
+  const before = tags.value;
+  setAutoTags(words);
+  if (before !== tags.value) { updateComposer(); recordDraft(); }
+  return true;
+}
+function noteTagEdit() {
+  tagEditRevision++;
   const now = tagList(tags.value);
-  const previousAuto = new Set(autoTagsNow);
-  const mine = now.filter(t => !previousAuto.has(t)).slice(0, 5);
-  const keepAuto = now.filter(t => previousAuto.has(t)).slice(0, 5 - mine.length);
-  const kept = now.filter(t => !previousAuto.has(t) || keepAuto.includes(t)).slice(0, 5);
-  for (const t of autoTagsNow) if (!kept.includes(t)) rejectedTags.add(t);
-  manualTags = kept.filter(t => !previousAuto.has(t));
-  autoTagsNow = kept.filter(t => previousAuto.has(t));
-  if (now.length > 5) tags.value = kept.join(', ');
+  const kept = new Set(now);
+  const previous = new Set(autoTagsNow);
+  for (const t of previous) if (!kept.has(t)) rejectedTags.add(t.toLowerCase());
+  manualTags = now.filter(t => !previous.has(t));
+  autoTagsNow = now.filter(t => previous.has(t));
+  // Keep the user's cursor and separators while a typed word displaces a suggestion.
+  const excess = now.length - MAX_CARD_TAGS;
+  if (excess > 0 && autoTagMode) {
+    const removable = autoTagsNow.filter(t => t !== '19금');
+    const drop = new Set(removable.slice(Math.max(0, removable.length - excess)));
+    if (drop.size) {
+      const caret = tags.selectionStart;
+      let removedBefore = 0;
+      tags.value = tags.value.replace(/[^\s,]+[\s,]*/gu, (part, pos) => {
+        if (!drop.has(tagList(part)[0])) return part;
+        removedBefore += Math.max(0, Math.min(part.length, caret - pos));
+        return '';
+      });
+      if (caret != null) tags.setSelectionRange(caret - removedBefore, caret - removedBefore);
+      autoTagsNow = autoTagsNow.filter(t => !drop.has(t));
+    }
+  }
+}
+function restoreTagChoices(body, saved) {
+  manualTags = tagList(saved); rejectedTags = new Set(); autoTagsNow = [];
+  if (!autoTagMode || !body.trim()) return;
+  const run = composerRun, mine = manualTags;
+  analyzeTagBody(body).then(words => {
+    if (run !== composerRun || manualTags !== mine || text.value !== body || tags.value !== saved ||
+        composingCardTags || document.activeElement === tags) return;
+    const generated = new Set(words);
+    manualTags = mine.filter(t => !generated.has(t));
+    autoTagsNow = mine.filter(t => generated.has(t));
+    // A full draft contains a selection; unshown candidates can fill a later vacancy.
+    rejectedTags = mine.length >= MAX_CARD_TAGS ? new Set() :
+      new Set(words.filter(t => !mine.includes(t)).map(t => t.toLowerCase()));
+  }).catch(() => {});
 }
 function shownName(card) {
   const name = card.display_name;
@@ -948,7 +1094,7 @@ function parentArchiveDue(card) { return card?.effective_archive_due_at || card?
 function replyContext() {
   const due = parentArchiveDue(cache.get(parentId));
   return archiveDueThisMonth(due)
-    ? `상위 카드가 ${dateLabel(due)}에 공개 종료될 예정이에요. 이 답글도 함께 삭제될 수 있습니다.`
+    ? `상위 카드가 ${dateLabel(due)}에 공개 종료될 예정이에요. 이 답글도 함께 삭제될 수 있어요.`
     : '이 카드에 답글을 이어 주세요. 상위 카드가 삭제되면 답글도 함께 삭제돼요.';
 }
 async function refreshReplyArchiveNotice(parent, run) {
@@ -972,6 +1118,8 @@ async function refreshReplyArchiveNotice(parent, run) {
 function fitTagRow(row) {
   if (!row?.clientWidth) return;
   row.classList.remove('tags-wrap');
+  const many = row.childElementCount > 5;
+  row.classList.toggle('tags-many', many);
   let fits = false;
   for (let step = 0; step <= 5; step++) {
     row.style.setProperty('--tag-font', `${11 - step * .5}px`);
@@ -979,7 +1127,7 @@ function fitTagRow(row) {
     row.style.setProperty('--tag-gap', `${6 - step * .6}px`);
     if (row.scrollWidth <= row.clientWidth + 1) { fits = true; break; }
   }
-  row.classList.toggle('tags-wrap', !fits);
+  row.classList.toggle('tags-wrap', !many && !fits);
   const frame = row.closest('.card-photo-frame, .compose-photo') || row.closest('.photo');
   frame?.style.setProperty('--card-tags-height', `${row.childElementCount ? row.offsetHeight : 0}px`);
 }
@@ -993,13 +1141,15 @@ function requestTagFit() {
 }
 const expandedBodyEntries = new Set(), quoteFitEntries = new Set();
 const inkCards = new WeakMap();
-function inkOptions(style, width, cardTags) {
+function inkOptions(style, width, cardTags, photo) {
   const inkColor = COLOR_PALETTE[style.textColor]?.solid;
-  return { width, inkColor, tags: cardTags, zoom: style.size === 'small' ? .85 : style.size === 'large' ? 1.12 : 1 };
+  const outlineColor = photo.classList.contains('note-low-contrast') ? photo.style.getPropertyValue('--note-outline') : '';
+  return { width, inkColor, outlineColor, tags: cardTags, zoom: style.size === 'small' ? .85 : style.size === 'large' ? 1.12 : 1 };
 }
 function renderParkInk(canvas, body, options) {
-  if (!window.ParkCalligraphy.render(canvas, body, options)) return false;
-  const bounds = window.ParkCalligraphy.inkBounds?.(canvas);
+  const renderer = window.ParkCalligraphy;
+  if (!renderer?.render?.(canvas, body, options)) return false;
+  const bounds = renderer.inkBounds?.(canvas);
   let frame = canvas.previousElementSibling;
   if (!frame?.classList.contains('park-ink-box-frame')) {
     if (!bounds) return true;
@@ -1051,10 +1201,11 @@ function syncComposeInk(selected, style, previewTags) {
   cancelAnimationFrame(composeInkFrame);
   const run = ++composeInkRun;
   canvas.hidden = !on;
-  if (!on) { delete canvas.dataset.inkReady; composeInkComposing = false; }
+  delete canvas.dataset.inkReady;
+  if (!on) composeInkComposing = false;
   syncComposeInkDisplay();
   if (!on || composeInkComposing) return;
-  const body = text.value, options = inkOptions(style, 720, previewTags);
+  const body = text.value, options = inkOptions(style, 720, previewTags, photo);
   composeInkFrame = requestAnimationFrame(() => {
     if (run !== composeInkRun || backdrop.hidden) return;
     if (renderParkInk(canvas, body, options)) canvas.dataset.inkReady = 'true';
@@ -1105,6 +1256,15 @@ function refreshExpandedBodies() {
     entry.full.hidden = !photoQuoteClipped(entry.photo, entry.quote, entry.tagRow);
   }
 }
+// Optional brush engine is not on the first-feed critical path.
+window.addEventListener('ojjuda:park-calligraphy-ready', () => {
+  for (const entry of quoteFitEntries) {
+    if (!entry.photo.isConnected || entry.photo.dataset.pendingBackground || !inkCards.has(entry.photo)) continue;
+    drawInkCard(entry.photo);
+  }
+  if (!backdrop.hidden) updateComposer();
+  requestTagFit();
+});
 function photoQuoteClipped(photo, quote, tagRow) {
   const ink = inkCards.get(photo);
   if (ink?.canvas.dataset.inkReady === 'true') return ink.body.length > 36 || ink.body.split('\n').length > 6;
@@ -1132,7 +1292,8 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
   const photo = node('span', 'photo');
   if (card.kind === 'event') photo.dataset.protectPhoto = String(!card.is_mine);
   const hiddenEvent = card.kind === 'event' && card.body == null;
-  const useInk = !hiddenEvent && style.font === 'calligraphy' && !!window.ParkCalligraphy && typeof card.body === 'string';
+  // Keep the original ink canvas even if its large renderer finishes loading later.
+  const useInk = !hiddenEvent && style.font === 'calligraphy' && typeof card.body === 'string';
   const key = hiddenEvent ? null : photoAssetKey(visiblePhoto);
   if (key && card.kind !== 'event' && document.documentElement.hasAttribute('data-park-webp')) {
     photo.dataset.imageSizes = compact ? 'min(67vw, 500px)' : 'min(100vw, 750px)';
@@ -1150,7 +1311,7 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
   const body = hiddenEvent ? '범위 안에서만 보이는 이벤트' : typeof card.body === 'string' ? card.body : '';
   fillCardQuote(quote, body);
   const tagRow = node('span', 'card-tags');
-  const cardTags = Array.isArray(card.tags) ? card.tags.slice(0, 5) : [];
+  const cardTags = Array.isArray(card.tags) ? card.tags : [];
   for (const tag of cardTags) {
     const chip = node('span', '', `#${tag}`); chip.dataset.tag = tag; chip.setAttribute('role', 'button'); chip.title = `#${tag} 태그로 찾기`;
     chip.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); searchTagFn?.(tag); });
@@ -1165,7 +1326,7 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
   if (useInk) {
     photo.classList.add('park-ink-overlay');
     if (!expanded) open.setAttribute('aria-label', body + ', 카드 크게 보기');
-    const options = inkOptions(style, expanded ? 1080 : compact ? 480 : 720, cardTags);
+    const options = inkOptions(style, expanded ? 1080 : compact ? 480 : 720, cardTags, photo);
     const canvas = node('canvas', 'park-ink-art');
     canvas.setAttribute('aria-hidden', 'true');
     photo.append(canvas);
@@ -1211,7 +1372,7 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
   meta.append(avatar, person);
   if (!compact) {
     if (typeof card.distance_band === 'string' && card.distance_band.trim()) {
-      meta.append(node('span', 'meta-tail', card.distance_band));
+      meta.append(cardDistanceLabel(card.distance_band));
     } else if (card.kind === 'event' || card.kind === 'comment') {
       const eventStatus = card.is_mine && card.kind === 'event'
         ? Date.parse(card.event_ends_at) <= Date.now() ? '종료' : Date.parse(card.event_starts_at) > Date.now() ? '시작 전' : '진행 중'
@@ -1310,6 +1471,7 @@ function filterSearchOnlyTags(request, searchTag = '') {
   return tagList(searchTag).includes('19금') ? request : request.not('tags', 'cs', '{19금}');
 }
 function canDisplayTaggedCard(card) {
+  if ((!parkMember() || parkJunior()) && ((card?.tags || []).some(isParkMemberTag) || hasParkMemberHashtag(card?.body))) return false;
   return tagList(feedTerm).includes('19금') || !card?.tags?.includes('19금');
 }
 function cursorFilter(cursor) {
@@ -1333,7 +1495,13 @@ function filteredFeed() {
   return request.order('created_at', { ascending: false }).order('id', { ascending: false }).limit(20);
 }
 const FEED_REQUEST_TIMEOUT_MS = 8500;
-async function feedWithinDeadline(pending, controller = null) {
+function pageSnapshot(rows, fallback) {
+  const value = rows?.find(card => typeof card?.feed_snapshot === 'string')?.feed_snapshot;
+  // Keep the server's full precision; popularity and distance are not date order.
+  return typeof value === 'string' && Number.isFinite(Date.parse(value))
+    && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? value : fallback;
+}
+async function feedWithinDeadline(pending, controller = null, timeoutMs = FEED_REQUEST_TIMEOUT_MS) {
   let timer;
   try {
     return await Promise.race([
@@ -1344,20 +1512,23 @@ async function feedWithinDeadline(pending, controller = null) {
           error.name = 'TimeoutError';
           reject(error);
           controller?.abort();
-        }, FEED_REQUEST_TIMEOUT_MS);
+        }, timeoutMs);
       })
     ]);
   } finally {
     clearTimeout(timer);
   }
 }
-async function getFeedCards(parameters) {
+async function getFeedCards(parameters, firstPage) {
+  const timeoutMs = firstPage ? 18000 : FEED_REQUEST_TIMEOUT_MS;
   const controller = new AbortController();
-  const request = query().rpc('list_cards', parameters);
-  const result = await feedWithinDeadline(typeof request.abortSignal === 'function'
-    ? request.abortSignal(controller.signal) : request, controller);
-  if (result?.error) throw result.error;
-  return result?.data;
+  // Reuse the same authenticated RPC boundary as other Park actions. This
+  // keeps fixture overrides and production read/abort behavior consistent.
+  if (!parkMember() && ['recent','popular'].includes(parameters.p_sort) && parameters.p_lat == null) {
+    const {p_sort,p_limit,p_cursor} = parameters;
+    return feedWithinDeadline(noteRpc('guest_card_feed', {p_sort,p_limit,p_cursor}, controller.signal), controller, timeoutMs);
+  }
+  return feedWithinDeadline(noteRpc('list_cards', parameters, controller.signal), controller, timeoutMs);
 }
 async function loadFeed(more = false, quiet = false) {
   if (!client || (more && feedLoading)) return false;
@@ -1369,8 +1540,16 @@ async function loadFeed(more = false, quiet = false) {
     searchContext.hidden = !feedTerm || feedMode !== 'all';
     searchContext.querySelector('span').textContent = feedTerm ? `태그 검색 · ${feedTerm}` : '';
   }
-  if (!locationIsEnabled() || (nearbyPosition && !positionIsFresh(nearbyPosition))) nearbyPosition = null;
+  if (!locationIsEnabled() || (nearbyPosition && !positionIsRecent(nearbyPosition))) nearbyPosition = null;
+  // Park opens on the last fix this member confirmed (kept on the device for a
+  // day) instead of asking again after the app was closed or two minutes passed.
+  // Every tab restores it: 최신·인기 also start from a known area, so entry never
+  // raises the browser's permission popup for a member who already answered it.
+  if (!nearbyPosition && feedMode !== 'events' && parkMember() && locationIsEnabled())
+    nearbyPosition = restoredNearbyPosition();
+  updateParkDistanceStatus();
   const version = ++feedRun;
+  const distanceVersion = more ? feedDistanceRun : ++feedDistanceRun;
   feedLoading = true;
   if (!more) {
     // 첫 페이지는 휴대폰 시계를 기준 시각으로 보내지 않아요. 휴대폰 시계가 서버보다 늦으면 방금 올린 카드가 빠지기 때문이에요.
@@ -1386,27 +1565,49 @@ async function loadFeed(more = false, quiet = false) {
     state(list, feedMode === 'events' ? '대문에서 로그인하면 내 이벤트를 볼 수 있어요.'
       : '대문에서 로그인하면 메모함과 내 카드를 볼 수 있어요.'); updateComposer(); return true;
   }
+  // A fix older than two minutes is not a turned-off switch. When Park location
+  // is on, take a new fix before showing the "위치 확인" prompt. The fix is asked
+  // even while the browser still answers 'prompt', once for this member.
+  if (feedMode === 'all' && feedSort === 'nearby' && !nearbyPosition && parkMember() && locationIsEnabled()
+      && nearbyRecheckVersion !== version) {
+    nearbyRecheckVersion = version;
+    banner('현재 위치를 확인하는 중');
+    const position = await automaticParkFix().catch(() => null);
+    if (version !== feedRun) return false;
+    if (position) nearbyPosition = position;
+  }
   if (feedMode === 'all' && feedSort === 'nearby' && !nearbyPosition) {
     feedLoading = false; ready = true; banner('');
+    if (authKnown && !parkMember()) {
+      const note = node('p', 'reply-empty', '로그인하면 현재 위치에서 30km 안의 카드를 볼 수 있어요.');
+      const login = node('a', 'button primary', '로그인하고 근처 카드 보기');
+      login.href = noteLoginHref(); login.target = '_top';
+      list.replaceChildren(note, login); return true;
+    }
     const note = node('p', 'reply-empty', '위치를 확인하면 반경 30km 안의 카드를 가까운 순서로 볼 수 있어요.');
     const button = node('button', 'button primary', locationIsEnabled() ? '위치 확인' : '위치 켜기'); button.type = 'button';
     button.addEventListener('click', () => refreshNearbyPosition(button, version));
     list.replaceChildren(note, button); return true;
   }
-  // Always request the public cards first. A previously granted GPS fix can wait until the first page is painted.
-  let data, error;
+  // Preserve the existing position age for each feed, including event access.
+  // A memo-only request below adds distances without broadening event access.
+  const feedPosition = feedSort === 'nearby' ? nearbyPosition
+    : (positionIsFresh(nearbyPosition) ? nearbyPosition : null);
+  // Public cards load before location warm-up, which starts after first paint.
+  let data, error, requestedAt = new Date().toISOString();
   if (feedMode === 'events') {
     try { data = await feedWithinDeadline(noteRpc('list_my_events', {})); } catch (cause) { error = cause; }
   } else if (feedMode === 'all' && !feedTerm) {
     try {
-      const pendingOpening = !more && !quiet && feedSort === 'latest' && !nearbyPosition
+      const pendingOpening = !more && !quiet && feedSort === 'latest' && !feedPosition
         ? window.OjjudaParkOpening?.take?.(session?.user?.id) : undefined;
-      const opening = pendingOpening ? await feedWithinDeadline(pendingOpening) : undefined;
+      const opening = pendingOpening ? await pendingOpening : undefined;
       if (version !== feedRun) return false;
+      if (opening?.requestedAt) requestedAt = opening.requestedAt;
       data = opening ? opening.data : await getFeedCards({ p_sort: feedSort === 'latest' ? 'recent' : feedSort,
-        p_lat: nearbyPosition?.latitude ?? null, p_lon: nearbyPosition?.longitude ?? null,
+        p_lat: feedPosition?.latitude ?? null, p_lon: feedPosition?.longitude ?? null,
         p_radius_m: 30000, p_limit: 20,
-        p_cursor: nearbySnapshot ? { offset: nearbyOffset, snapshot: nearbySnapshot } : { offset: nearbyOffset } });
+        p_cursor: nearbySnapshot ? { offset: nearbyOffset, snapshot: nearbySnapshot } : { offset: nearbyOffset } }, !ready && !more);
     } catch (cause) { error = cause; }
   } else {
     try { ({ data, error } = await feedWithinDeadline(filteredFeed())); } catch (cause) { error = cause; }
@@ -1417,7 +1618,7 @@ async function loadFeed(more = false, quiet = false) {
     console.warn('Note feed:', error);
     if (!more) state(list, feedSort === 'nearby' && error?.name === 'GeolocationPositionError'
       ? '근처 카드를 보려면 위치 사용을 허용해 주세요.' : '카드를 불러오지 못했어요.');
-    banner(feedSort === 'nearby' && error?.name === 'GeolocationPositionError' ? '위치 권한을 확인해 주세요' : '노트 연결을 확인해 주세요');
+    banner(feedSort === 'nearby' && error?.name === 'GeolocationPositionError' ? '위치 권한을 확인해 주세요' : '공원 연결을 확인해 주세요');
     const retry = node('button', 'button', '다시 시도');
     retry.type = 'button'; retry.dataset.retryFeed = more ? 'more' : 'first'; list.append(retry);
     // Retry one transient failure in place; never loop, overlap a newer load, or retry hidden screens.
@@ -1432,12 +1633,14 @@ async function loadFeed(more = false, quiet = false) {
     }
     updateComposer(); return false;
   }
-  ready = true; banner(feedMode === 'all' && feedSort === 'nearby' ? '현재 위치 기준 · 반경 30km' : '');
+  ready = true; banner(feedMode === 'all' && feedSort === 'nearby'
+    ? `${positionIsFresh(nearbyPosition) ? '현재 위치' : '최근 확인한 위치'} 기준 · 반경 30km` : '');
   if (!more) {
     list.replaceChildren();
     let newest = null;
     for (const card of data || []) if (card?.created_at && (!newest || Date.parse(card.created_at) > Date.parse(newest))) newest = card.created_at;
-    feedSnapshot = newest; nearbySnapshot = newest;
+    feedSnapshot = newest;
+    nearbySnapshot = pageSnapshot(data, requestedAt);
   }
   let shown = 0;
   for (const card of data || []) {
@@ -1474,32 +1677,44 @@ async function loadFeed(more = false, quiet = false) {
     const next = node('button', 'button', '더 보기'); next.type = 'button'; next.dataset.moreFeed = ''; list.append(next);
   }
   updateComposer();
+  updateParkDistanceStatus();
+  if (feedMode !== 'events' && (feedMode !== 'all' || feedTerm || !feedPosition)) {
+    void fillVisibleCardDistances(data || [], nearbyPosition,
+      () => distanceVersion === feedDistanceRun);
+  }
   consumeInitialCard();
   if (!stack.length) resumeGuestWriting(null);
-  // Let the browser paint actual cards before doing location/permission work.
-  // Location is optional for the latest feed; a later fix quietly refreshes it.
-  if (!more && !quiet && feedMode === 'all' && !feedTerm && feedSort !== 'nearby'
-      && !nearbyPosition && !backgroundLocating && !document.hidden) {
-    backgroundLocating = true;
+  // An older saved area can open 근처, but 최신·인기 and details need a new fix.
+  // Paint first and let a sort change share the one location request.
+  if (!more && !quiet && feedMode === 'all' && !feedTerm && !positionIsFresh(nearbyPosition)
+      && backgroundLocating !== identityEpoch && locationIsEnabled() && parkViewVisible()) {
     const locationEpoch = identityEpoch;
+    backgroundLocating = locationEpoch;
+    const release = () => { if (backgroundLocating === locationEpoch) backgroundLocating = false; };
     const locateAfterPaint = () => {
-      if (locationEpoch !== identityEpoch || version !== feedRun
-          || !locationIsEnabled() || nearbyPosition || document.hidden || !detail.hidden) {
-        backgroundLocating = false;
-        return;
-      }
-      void positionIfAlreadyGranted().then(grantedPosition => {
-        if (locationEpoch !== identityEpoch || version !== feedRun
-            || !grantedPosition || nearbyPosition || !locationIsEnabled()) return;
+      if (locationEpoch !== identityEpoch || !locationIsEnabled() || !parkViewVisible()
+          || feedMode !== 'all' || feedTerm || feedPages > 1 || !detail.hidden || positionIsFresh(nearbyPosition)) return release();
+      void automaticParkFix().then(grantedPosition => {
+        if (locationEpoch !== identityEpoch || !positionIsFresh(grantedPosition) || !locationIsEnabled()
+            || !parkViewVisible() || positionIsFresh(nearbyPosition)) return;
+        // Preserve the existing nearby page when the area did not change, but
+        // keep the fresh fix for details and the next 최신·인기 request.
+        const sameArea = feedSort === 'nearby' && nearbyPosition && positionMeters(nearbyPosition, grantedPosition) < 2000;
         nearbyPosition = grantedPosition;
-        quietLocatedReload();
-      }).catch(() => {}).finally(() => { backgroundLocating = false; });
+        updateParkDistanceStatus();
+        if (!sameArea) quietLocatedReload();
+      }).catch(() => {}).finally(release);
     };
     if (typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(() => requestAnimationFrame(locateAfterPaint));
     } else setTimeout(locateAfterPaint, 0);
   }
   return true;
+}
+// The shared switch trigger refuses coordinates with 42501 before the Park
+// switch migration lands. Publishing again without them keeps the card.
+function parkLocationGuardError(error) {
+  return error?.code === '42501' && /위치가 꺼져 있어요/.test(error?.message || '');
 }
 function locationErrorText(error) {
   if (typeof error?.code === 'string') return error.message;
@@ -1514,7 +1729,7 @@ async function refreshNearbyPosition(button, version) {
   try {
     const position = await currentPosition(true, true);
     if (version !== feedRun || epoch !== identityEpoch || feedMode !== 'all' || feedSort !== 'nearby') return;
-    nearbyPosition = position;
+    nearbyPosition = position; distanceStatusError = '';
     await loadFeed();
   } catch (error) {
     if (version === feedRun && epoch === identityEpoch) message(locationErrorText(error));
@@ -1522,28 +1737,354 @@ async function refreshNearbyPosition(button, version) {
     if (button.isConnected) { button.disabled = false; button.textContent = label; }
   }
 }
-async function currentPosition(fresh = false, enable = false, signal) {
+// Turning location on is the member's saved choice, so it is stored before the fix.
+// A slow, failed or cancelled fix then cannot put the switch back to off.
+function saveLocationOn(service, userId, choice) {
+  if (choice?.enabled) { rememberComposerSetting('locationEnabled', true); return choice; }
+  rememberComposerSetting('locationEnabled', true);
+  const saved = service.setParkChoice(userId, true, {parkCard:true}) || { enabled: true, version: 0 };
+  syncParkLocation(userId, true);
+  return saved;
+}
+// The browser switch is what Park reads. The account row only keeps a late fix
+// from an older tab out after a turn-off, and arrives with its own migration,
+// so a missing RPC changes nothing here.
+function syncParkLocation(userId, enabled) {
+  if (!client?.rpc || !userId) return;
+  try { Promise.resolve(client.rpc('ojjuda_park_location_preference', { p_account_id: userId, p_enabled: enabled })).catch(() => {}); }
+  catch { /* the local switch already holds the member's choice */ }
+}
+// 공원 설정의 ‘내 위치’는 글을 쓰지 않고도 닿는 같은 스위치예요. 끄면 지금 쓰던
+// 위치를 바로 지우고, 켜면 설정을 먼저 저장한 뒤 현재 위치를 바로 확인해요.
+async function enableParkLocationFromSettings() {
+  const userId = session?.user?.id, service = window.OjjudaLocation;
+  if (!authKnown || !userId || session.user.is_anonymous || !service?.setParkChoice)
+    throw Object.assign(Error('로그인 후 위치를 이용해 주세요.'), {code: 'location_login_required'});
+  service.setParkChoice(userId, true, {parkCard:true});
+  syncParkLocation(userId, true);
+  rememberComposerSetting('locationEnabled', true);
+  forgetParkAutoFix(userId);
+  resetAutomaticFix();
+  const position = await currentPosition(false, true);
+  if (session?.user?.id !== userId) throw Error('회원 정보를 다시 확인해 주세요.');
+  nearbyPosition = position; distanceStatusError = ''; updateParkDistanceStatus();
+  if (ready && parkViewVisible()) {
+    if (!detail.hidden) void renderDetail();
+    else quietLocatedReload();
+  }
+  return position;
+}
+function disableParkLocationFromSettings() {
+  const userId = session?.user?.id, service = window.OjjudaLocation;
+  if (!userId || !service?.setParkChoice) return;
+  service.setParkChoice(userId, false, {parkCard:true});
+  syncParkLocation(userId, false);
+  rememberComposerSetting('locationEnabled', false);
+  forgetParkAutoFix(userId);
+  locationRun++; writingLocationController?.abort(); writingLocationController = null;
+  writingPosition = null; nearbyPosition = null; cardLocationNeedsTap = false;
+}
+window.OjjudaParkLocationSettings = {enable: enableParkLocationFromSettings, disable: disableParkLocationFromSettings};
+async function currentPosition(fresh = false, enable = false, signal, automatic = false, preciseTimeout = 20000) {
   const service = window.OjjudaLocation, userId = session?.user?.id;
-  if (!service) throw Error('위치 기능을 불러오지 못했어요. 새로고침해 주세요.');
-  const choice = await service.preference(client, userId);
-  const position = await service.readPosition({db:client,accountId:userId,fresh,allowDisabled:enable,signal});
+  if (!authKnown || !userId || session.user.is_anonymous)
+    throw Object.assign(Error('로그인 후 위치를 이용해 주세요.'), {code: 'location_login_required'});
+  if (!service?.authorizePosition || !service?.parkChoice) throw Error('위치 기능을 불러오지 못했어요. 새로고침해 주세요.');
+  const choice = service.parkChoice(userId);
+  if (enable && userId) saveLocationOn(service, userId, choice);
+  const position = await service.readPosition({db:client,accountId:userId,fresh,allowDisabled:enable,signal,park:true,parkCard:true,automatic,preciseTimeout});
   if (userId && userId !== session?.user?.id) throw Error('회원 정보를 다시 확인해 주세요.');
-  if (enable && userId && !choice.enabled) await service.setPreference(client,userId,true,choice.version);
   return position;
 }
 function positionIsFresh(position) {
   return Number.isFinite(position?.capturedAt) && Date.now() - position.capturedAt < 120000;
 }
-async function positionIfAlreadyGranted() {
-  if (!locationIsEnabled() || !navigator.geolocation || !navigator.permissions?.query) return null;
-  try {
-    const permission = await navigator.permissions.query({ name: 'geolocation' });
-    if (permission.state === 'granted') return await currentPosition();
-  } catch { /* No implicit request when browser permissions cannot be inspected. */ }
-  return null;
+// A recent Park fix can show approximate memo distances with an explicit basis.
+// Event access and publishing continue to use their existing position rules.
+const NEARBY_FIX_MAX_AGE = 24 * 60 * 60 * 1000;
+function positionIsRecent(position) {
+  return Number.isFinite(position?.capturedAt) && position.capturedAt <= Date.now() + 60000
+    && Date.now() - position.capturedAt < NEARBY_FIX_MAX_AGE;
 }
+function restoredNearbyPosition() {
+  const saved = window.OjjudaLocation?.lastParkFix?.(session?.user?.id);
+  return saved && positionIsRecent(saved) ? saved : null;
+}
+function cardDistanceLabel(band) {
+  const label = node('span', 'meta-tail', band);
+  label.dataset.parkDistance = '';
+  label.title = `${positionIsFresh(nearbyPosition) ? '현재' : '최근'} 위치 기준 대략적인 거리`;
+  return label;
+}
+function clearCardDistances() {
+  for (const card of cache.values()) delete card.distance_band;
+  document.querySelectorAll('[data-park-distance]').forEach(label => label.remove());
+}
+function updateParkDistanceStatus() {
+  let status = $('#park-distance-status');
+  if (!status) {
+    status = node('div', 'park-distance-status'); status.id = 'park-distance-status';
+    const text = node('span'); text.setAttribute('role', 'status');
+    const refresh = node('button', 'button'); refresh.id = 'park-distance-refresh'; refresh.type = 'button';
+    refresh.addEventListener('click', refreshParkDistance);
+    status.append(text, refresh);
+  }
+  const anchor = detail.hidden ? list : slot;
+  if (status.nextElementSibling !== anchor) anchor.before(status);
+  status.hidden = !parkMember() || (detail.hidden && feedMode === 'events');
+  if (status.hidden) { removeParkDistanceGrant(); return; }
+  const position = locationIsEnabled() && positionIsRecent(nearbyPosition) ? nearbyPosition : null;
+  if (!position) clearCardDistances();
+  const busy = Boolean(distanceRefreshController);
+  status.firstElementChild.textContent = busy ? '현재 위치 확인 중…' : distanceStatusError
+    || (position ? `${positionIsFresh(position) ? '현재' : '최근'} 위치 기준`
+      : locationIsEnabled() ? '위치 확인이 필요해요.' : '공원 위치가 꺼져 있어요.');
+  const refresh = $('#park-distance-refresh');
+  refresh.disabled = busy;
+  refresh.textContent = busy ? '확인 중…' : position ? '내 위치 새로고침'
+    : locationIsEnabled() ? '내 위치 확인' : '위치 켜기';
+  updateParkDistanceGrant(refresh, busy);
+}
+function removeParkDistanceGrant() {
+  clearTimeout(distanceGrantTimer);
+  distanceGrant?.remove(); distanceGrant = null; distanceGrantIntent = null;
+  $('#park-distance-refresh')?.style.removeProperty('display');
+}
+function updateParkDistanceGrant(button, busy) {
+  // A directly tapped browser control can ask again after a site-level denial.
+  // It shares no positions or switch state with the other Ojjuda apps.
+  if (busy || distanceGrantUnavailable || !('HTMLGeolocationElement' in window)
+      || !['prompt', 'denied'].includes(distancePermission?.state)) {
+    removeParkDistanceGrant(); return;
+  }
+  if (distanceGrant) return;
+  const geo = document.createElement('geolocation'); distanceGrant = geo;
+  const epoch = identityEpoch;
+  geo.className = 'park-distance-grant'; geo.setAttribute('accuracymode', 'precise');
+  geo.addEventListener('click', event => {
+    if (event.isTrusted && geo === distanceGrant && epoch === identityEpoch && parkViewVisible())
+      distanceGrantIntent = { element: geo, epoch, choice: parkLocationChoice().version };
+  });
+  const validate = () => {
+    clearTimeout(distanceGrantTimer);
+    if (geo.isValid === false) distanceGrantTimer = setTimeout(() => {
+      if (geo !== distanceGrant || !geo.isConnected || geo.isValid || document.hidden) return;
+      const box = geo.getBoundingClientRect();
+      if (!box.height || box.top < 0 || box.bottom > innerHeight) return;
+      distanceGrantUnavailable = true; removeParkDistanceGrant();
+    }, 1100);
+  };
+  geo.addEventListener('validationstatuschange', validate);
+  geo.addEventListener('location', () => {
+    if (geo !== distanceGrant || epoch !== identityEpoch || !parkMember() || !parkViewVisible()) return;
+    if (geo.error) {
+      if (geo.error.code === 1) {
+        nearbyPosition = null; clearCardDistances(); automaticFixRefused = true;
+        window.OjjudaLocation?.clearParkFix?.(session.user.id);
+        rememberParkAutoFix({ refused: true, triedAt: Date.now() });
+      }
+      distanceStatusError = locationErrorText(geo.error); updateParkDistanceStatus();
+    } else if (geo.position && geo.permissionStatus === 'granted') {
+      void refreshParkDistance();
+    }
+  });
+  button.style.display = 'none'; button.after(geo); validate();
+}
+async function refreshParkDistance() {
+  if (distanceRefreshController || !parkMember()) return;
+  const epoch = identityEpoch, userId = session.user.id;
+  const controller = new AbortController(); distanceRefreshController = controller;
+  distanceStatusError = ''; forgetParkAutoFix(userId); resetAutomaticFix();
+  rememberParkAutoFix({ triedAt: Date.now(), refused: false }, userId);
+  updateParkDistanceStatus();
+  try {
+    const position = await currentPosition(true, true, controller.signal);
+    if (controller.signal.aborted || epoch !== identityEpoch || !locationIsEnabled()) return;
+    nearbyPosition = position;
+    rememberParkAutoFix({ refused: false, triedAt: Date.now() }, userId);
+    clearCardDistances();
+    if (!detail.hidden) await renderDetail();
+    else await loadFeed(false, true);
+  } catch (error) {
+    if (controller.signal.aborted || epoch !== identityEpoch) return;
+    if (error?.code === 1 || error?.code === 'denied' || !locationIsEnabled()) {
+      nearbyPosition = null; clearCardDistances();
+    }
+    if (error?.code === 1 || error?.code === 'denied') {
+      automaticFixRefused = true;
+      rememberParkAutoFix({ refused: true, triedAt: Date.now() }, userId);
+    }
+    distanceStatusError = locationErrorText(error);
+  } finally {
+    if (distanceRefreshController === controller) distanceRefreshController = null;
+    if (epoch === identityEpoch) updateParkDistanceStatus();
+  }
+}
+// Tag/search/collection views read public_cards, which has no viewer distance.
+// The batch endpoint returns only bands for visible memos, never coordinates or
+// event content. Keep card rendering responsive while this small request runs.
+async function fillVisibleCardDistances(cards, position, isCurrent) {
+  const epoch = identityEpoch;
+  const current = () => epoch === identityEpoch && isCurrent() && locationIsEnabled()
+    && position === nearbyPosition && positionIsRecent(position);
+  const ids = [...new Set(cards.filter(card => card?.kind === 'memo' && validCardId(card.id)).map(card => card.id))].slice(0, 60);
+  if (!ids.length || !current() || !parkViewVisible()) return;
+  try {
+    const controller = new AbortController();
+    const distances = await feedWithinDeadline(noteRpc('get_card_distances', {
+      p_ids: ids, p_lat: position.latitude, p_lon: position.longitude
+    }, controller.signal), controller);
+    if (!current() || !Array.isArray(distances)) return;
+    for (const value of distances) {
+      if (!ids.includes(value?.id) || typeof value.distance_band !== 'string' || !value.distance_band.trim()) continue;
+      const card = cache.get(value.id);
+      if (!card || card.kind !== 'memo' || !canDisplayTaggedCard(card)) continue;
+      card.distance_band = value.distance_band;
+      for (const item of document.querySelectorAll(`article[data-card-id="${value.id}"]`)) {
+        if (item.classList.contains('reply-card')) continue;
+        const meta = item.querySelector('.card-meta');
+        if (!meta) continue;
+        meta.querySelector('[data-park-distance]')?.remove();
+        meta.append(cardDistanceLabel(value.distance_band));
+      }
+    }
+  } catch { /* A distance failure must not hide readable cards. */ }
+  if (epoch === identityEpoch && isCurrent()) updateParkDistanceStatus();
+}
+async function watchParkDistancePermission() {
+  if (distancePermission || distancePermissionPending || !parkMember() || !navigator.permissions?.query) return;
+  distancePermissionPending = true;
+  try {
+    distancePermission = await navigator.permissions.query({ name: 'geolocation' });
+    let previous = distancePermission.state;
+    const changed = () => {
+      const was = previous;
+      const revoked = distancePermission.state === 'denied'
+        || (previous === 'granted' && distancePermission.state !== 'granted');
+      previous = distancePermission.state;
+      if (previous === 'granted' && was !== 'granted' && parkMember()) {
+        automaticFixRefused = false; automaticFixTried.delete(identityEpoch);
+        rememberParkAutoFix({ refused: false }); distanceStatusError = '';
+        const tapped = distanceGrantIntent?.element === distanceGrant
+          && distanceGrantIntent?.epoch === identityEpoch
+          && distanceGrantIntent?.choice === parkLocationChoice().version;
+        if (parkViewVisible() && (locationIsEnabled() || tapped)) void refreshParkDistance();
+        return;
+      }
+      if (!revoked || !parkMember()) return;
+      distanceRefreshController?.abort();
+      nearbyPosition = null; writingPosition = null;
+      window.OjjudaLocation?.clearParkFix?.(session.user.id);
+      automaticFixRefused = true;
+      rememberParkAutoFix({ refused: true, triedAt: Date.now() });
+      distanceStatusError = '위치 권한이 필요해요.';
+      clearCardDistances(); updateParkDistanceStatus();
+      // Invalidate any earlier location-aware response before reloading.
+      feedRun++; detailRun++; feedLoading = false;
+      if (parkViewVisible()) {
+        if (!detail.hidden && stack.length) void renderDetail();
+        else void loadFeed(false, true);
+      }
+    };
+    distancePermission.addEventListener?.('change', changed);
+    if (distancePermission.state === 'denied') changed();
+    else updateParkDistanceStatus();
+  } catch { /* Older browsers enforce permission in readPosition instead. */ }
+  finally { distancePermissionPending = false; }
+}
+function positionMeters(a, b) {
+  const rad = Math.PI / 180, lat1 = a.latitude * rad, lat2 = b.latitude * rad;
+  const x = (b.longitude - a.longitude) * rad * Math.cos((lat1 + lat2) / 2);
+  const y = lat2 - lat1;
+  return Math.sqrt(x * x + y * y) * 6371000;
+}
+// 공원에 들어오면 위치를 끄지 않은 회원은 스스로 한 번 위치를 잡아요. 다만 허용 여부를
+// 묻는 permissions.query가 'prompt'로 답하는 휴대폰(안드로이드 TWA·웹뷰)에서는 이 시도가
+// 곧 브라우저의 위치 허용 팝업이라, 공원에 들어올 때마다 같은 팝업이 다시 떠요.
+// 그래서 자동 측위는 이런 경우에만 해요.
+//   - 브라우저가 이미 'granted'일 때: 팝업 없이 조용히 최신 위치를 확인해요.
+//   - 저장된 최근 위치가 없고, 이 기기에서 아직 시도한 적도 거절한 적도 없을 때: 처음 한 번.
+// 시도·거절은 계정별 localStorage에 남겨 앱을 껐다 켜도 되풀이하지 않아요. 설정의 '내 위치'를
+// 끄고 켜거나 근처의 '위치 확인'을 누르면 그 기억을 지우고 바로 위치를 잡아요.
+const parkAutoFixPrefix='ojjuda.park.auto-fix:';
+function parkAutoFixMemory(userId=session?.user?.id){
+  if(!userId)return null;
+  try{const value=JSON.parse(localStorage.getItem(parkAutoFixPrefix+userId)||'null');
+    return value&&typeof value==='object'?value:null;}catch{return null;}
+}
+function rememberParkAutoFix(memory,userId=session?.user?.id){
+  if(!userId)return;
+  try{localStorage.setItem(parkAutoFixPrefix+userId,JSON.stringify({...(parkAutoFixMemory(userId)||{}),...memory}));}catch{}
+}
+function forgetParkAutoFix(userId){
+  if(!userId)return;
+  try{localStorage.removeItem(parkAutoFixPrefix+userId);}catch{}
+}
+let automaticFixTried=new Set(), automaticFixRefused=false;
+function resetAutomaticFix(){automaticFixTried=new Set();automaticFixRefused=false;}
+async function automaticParkFix({force=false,silent=false}={}) {
+  if (!parkViewVisible() || !locationIsEnabled() || !navigator.geolocation) return null;
+  const epoch=identityEpoch, userId=session?.user?.id;
+  if(passiveFix?.epoch===epoch)return passiveFix.promise;
+  const refresh=nearbyPosition&&!positionIsFresh(nearbyPosition);
+  if(!force&&(automaticFixRefused||(automaticFixTried.has(epoch)&&!refresh)))return null;
+  const savedFix=restoredNearbyPosition(), memory=parkAutoFixMemory(userId);
+  passiveFix?.controller.abort();
+  const controller=new AbortController();
+  const current=()=>!controller.signal.aborted&&epoch===identityEpoch&&parkViewVisible()&&locationIsEnabled();
+  const fix={epoch,controller};
+  passiveFix=fix; automaticFixTried.add(epoch);
+  fix.promise=(async()=>{
+    try{
+      let permission=null;
+      try{permission=await navigator.permissions?.query({name:'geolocation'});}catch{}
+      if(!current()){automaticFixTried.delete(epoch);return null;}
+      // A browser that already refuses needs no attempt of its own.
+      if(permission?.state==='denied'){
+        nearbyPosition=null;writingPosition=null;
+        window.OjjudaLocation?.clearParkFix?.(userId);
+        automaticFixRefused=true;rememberParkAutoFix({refused:true},userId);return null;
+      }
+      // Without a lasting grant this call is the permission popup itself. A saved
+      // area, or one answer already given on this device, means the member has
+      // answered: Park never asks again by itself.
+      if(!force&&permission?.state!=='granted'&&(silent||refresh||savedFix||memory?.refused||memory?.triedAt)){
+        if(silent)automaticFixTried.delete(epoch);
+        return null;
+      }
+      rememberParkAutoFix({triedAt:Date.now()},userId);
+      const position=await currentPosition(false,false,controller.signal,!force&&permission?.state==='granted',9000);
+      if(!current()){automaticFixTried.delete(epoch);return null;}
+      rememberParkAutoFix({grantedAt:Date.now()},userId);
+      return position;
+    }catch(error){
+      // A left Park or a switch-off is not a refusal, so it may be tried again later.
+      if(!current()||error?.name==='AbortError')automaticFixTried.delete(epoch);
+      else{
+        automaticFixRefused=true;
+        if(error?.code==='denied'){
+          nearbyPosition=null;writingPosition=null;
+          window.OjjudaLocation?.clearParkFix?.(userId);
+          rememberParkAutoFix({refused:true},userId);
+        }
+      }
+      return null;
+    }
+  })();
+  try{return await fix.promise;}finally{if(passiveFix===fix)passiveFix=null;}
+}
+async function positionIfAlreadyGranted(){return automaticParkFix();}
 function consumeInitialCard() {
-  if (initialParkCompose && authKnown && ready) { initialParkCompose = false; openComposer('memo'); }
+  if (initialParkCompose && authKnown) {
+    initialParkCompose = false;
+    const url = new URL(location.href);
+    url.searchParams.delete('compose');
+    history.replaceState(history.state, '', url);
+    if (!validCardId(initialCardId) && backdrop.hidden) {
+      if (guestReturn?.parent === null) resumeGuestWriting(null);
+      else void openComposer('memo');
+    }
+  }
   if (!initialCardId || !authKnown) return;
   const id = initialCardId; initialCardId = null;
   if (validCardId(id)) openCard(id);
@@ -1563,6 +2104,7 @@ function showFeed(updateUrl = true, returnPoint = null) {
   detailRun++; replyLoading = false; stack.length = 0;
   if (updateUrl) updateCardUrl();
   feed.hidden = false; detail.hidden = true;
+  updateParkDistanceStatus();
   requestTagFit();
   const opener = returnPoint && list.querySelector(returnPoint.selector);
   opener?.focus({ preventScroll: true });
@@ -1580,12 +2122,16 @@ async function loadReplies(id, version, more = false) {
   }
   let data, error;
   try {
-    let request = filterSearchOnlyTags(query().from('public_cards').select(columns)
-      .eq('kind', 'comment').eq('parent_id', id), feedTerm);
-    const after = cursorFilter(replyCursor);
-    if (after) request = request.or(after);
-    ({ data, error } = await request.order('created_at', { ascending: false })
-      .order('id', { ascending: false }).limit(30));
+    if (parkMember()) {
+      let request = filterSearchOnlyTags(query().from('public_cards').select(columns)
+        .eq('kind', 'comment').eq('parent_id', id), feedTerm);
+      const after = cursorFilter(replyCursor);
+      if (after) request = request.or(after);
+      ({ data, error } = await request.order('created_at', { ascending: false })
+        .order('id', { ascending: false }).limit(30));
+    } else {
+      data = await noteRpc('guest_card_replies', {p_parent:id, p_before:replyCursor?.created_at || null, p_before_id:replyCursor?.id || null});
+    }
   } catch (cause) { error = cause; }
   if (version !== detailRun || stack.at(-1) !== id) return;
   replyLoading = false;
@@ -1608,6 +2154,30 @@ async function loadReplies(id, version, more = false) {
     next.type = 'button'; next.dataset.moreReplies = ''; replies.append(next);
   }
 }
+// A shared link can open before the feed has a position. Recent memo distances
+// use the same batch path as collections; automatic GPS refresh never prompts.
+async function fillDetailDistance(id, version) {
+  const epoch = identityEpoch;
+  const current = () => version === detailRun && stack.at(-1) === id && !detail.hidden
+    && epoch === identityEpoch && locationIsEnabled();
+  if (!current() || !parkViewVisible()) return;
+  try {
+    if (positionIsRecent(nearbyPosition) && !positionIsFresh(nearbyPosition)) {
+      await fillVisibleCardDistances([cache.get(id)], nearbyPosition, current);
+      if (!current()) return;
+    }
+    if (!positionIsFresh(nearbyPosition)) {
+      const permission = await navigator.permissions?.query({ name: 'geolocation' });
+      if (!current() || !parkViewVisible() || permission?.state !== 'granted') return;
+      const fix = await automaticParkFix({silent:true});
+      if (!current()) return;
+      if (!positionIsFresh(nearbyPosition) && positionIsFresh(fix)) nearbyPosition = fix;
+    }
+    const fix = nearbyPosition;
+    if (!positionIsFresh(fix)) return;
+    await fillVisibleCardDistances([cache.get(id)], fix, current);
+  } catch { /* The public card remains readable without GPS. */ }
+}
 async function renderDetail(opener = document.activeElement) {
   if (!client || !stack.length) return;
   const id = stack.at(-1), version = ++detailRun;
@@ -1616,6 +2186,7 @@ async function renderDetail(opener = document.activeElement) {
     feedReturnPoint = { selector: `${control}[data-open="${id}"]`, top: window.scrollY };
   }
   feed.hidden = true; detail.hidden = false;
+  updateParkDistanceStatus();
   banner('');
   $('.replies').hidden = false;
   state(slot, '카드를 불러오는 중이에요.'); state(replies, '답글을 불러오는 중이에요.');
@@ -1625,7 +2196,8 @@ async function renderDetail(opener = document.activeElement) {
   if (backdrop.hidden && management.hidden) $('.back-button').focus({ preventScroll: true });
   // Always recheck visibility: a saved card may have been blocked or hidden.
   let card, error;
-  const position = positionIsFresh(nearbyPosition) ? nearbyPosition : null;
+  if (!nearbyPosition && locationIsEnabled()) nearbyPosition = restoredNearbyPosition();
+  const position = locationIsEnabled() && positionIsFresh(nearbyPosition) ? nearbyPosition : null;
   try {
     card = await noteRpc('get_card', { p_id: id, p_lat: position?.latitude ?? null,
       p_lon: position?.longitude ?? null });
@@ -1653,6 +2225,9 @@ async function renderDetail(opener = document.activeElement) {
   }
   if (!canDisplayTaggedCard(card)) {
     cache.delete(id); $('#reply-count').textContent = '0';
+    if (!parkMember() || parkJunior()) {
+      state(slot, '이 계정으로 볼 수 없는 카드예요.'); state(replies, ''); return;
+    }
     state(slot, '이 카드는 ‘19금’ 태그를 검색했을 때만 볼 수 있어요.'); state(replies, '');
     const search = node('button', 'button', '19금 태그 검색'); search.type = 'button';
     search.addEventListener('click', () => searchTagFn?.('19금')); slot.append(search);
@@ -1670,11 +2245,12 @@ async function renderDetail(opener = document.activeElement) {
   $('#detail [data-compose="reply"]').disabled = eventCard || (!!session?.user && !canWrite('comment'));
   $('#detail [data-compose="reply"]').dataset.replyTo = card.id;
   slot.replaceChildren(cardElement(card, false, true));
+  updateParkDistanceStatus();
   if (eventCard) {
     $('#reply-count').textContent = '0';
     if (card.body == null) {
       const note = node('p', 'reply-empty', !session?.user ? '이벤트 내용을 보려면 대문에서 로그인해 주세요.'
-        : '이벤트 내용은 표시된 기간·범위 안에서만 보여요. 정확한 GPS 좌표는 비공개로 사용됩니다.');
+        : '이벤트 내용은 표시된 기간·범위 안에서만 보여요. 정확한 GPS 좌표는 비공개로 사용돼요.');
       const locate = session?.user ? node('button', 'button', '내 위치에서 다시 확인') : node('a', 'button', '대문에서 로그인');
       if (session?.user) {
         locate.type = 'button';
@@ -1690,6 +2266,7 @@ async function renderDetail(opener = document.activeElement) {
   } else {
     $('#reply-count').textContent = String(card.reply_count || 0);
     loadReplies(id, version);
+    if (!position && card.kind === 'memo' && !card.distance_band) void fillDetailDistance(id, version);
     resumeGuestWriting(id);
   }
 }
@@ -1734,8 +2311,8 @@ function canReact(alreadySelected = false) {
   return alreadySelected || (!!noteState && !noteState.is_restricted);
 }
 function writingMessage() {
-  if (!noteState) return '노트 운영 상태를 확인하는 중이에요';
-  if (noteState.is_restricted) return `노트 이용이 제한되어 있어요${noteState.restriction_reason ? `: ${noteState.restriction_reason}` : ''}`;
+  if (!noteState) return '공원 운영 상태를 확인하는 중이에요';
+  if (noteState.is_restricted) return `공원 이용이 제한되어 있어요${noteState.restriction_reason ? `: ${noteState.restriction_reason}` : ''}`;
   return '';
 }
 async function loadNoteState() {
@@ -1799,6 +2376,11 @@ async function toggleReaction(cardId, reaction) {
     if (readError) throw readError;
     if (session?.user?.id !== userId || identityEpoch !== epoch) return;
     if (!data) { await refreshCards(stack.length > 0); message('삭제되었거나 볼 수 없는 카드예요.'); return; }
+    // public_cards only refreshes reaction fields. Keep the viewer's current
+    // band from the location-aware feed or detail, never a previous account's.
+    const band = cache.get(cardId)?.distance_band;
+    const valid = positionIsRecent(nearbyPosition);
+    if (data.kind === 'memo' && band && valid && locationIsEnabled()) data.distance_band = band;
     replaceVisibleCard(data);
     if ((reaction === 'like' && feedSort === 'popular') || (reaction === 'bookmark' && feedMode === 'saved')) await loadFeed();
     message(reaction === 'bookmark' ? (data.is_bookmarked ? '메모함에 담았어요.' : '메모함에서 뺐어요.') : '');
@@ -1812,7 +2394,7 @@ async function toggleReaction(cardId, reaction) {
 }
 function shareCard(cardId) {
   if (!validCardId(cardId)) return;
-  const url = new URL('/world.html?place=park', location.origin); url.searchParams.set('card', cardId);
+  const url = new URL('/park/', location.origin); url.searchParams.set('card', cardId);
   const shareText = 'https://ojjuda.com';
   const run = showManagement('카드 공유'), epoch = identityEpoch, userId = session?.user?.id || null;
   let sharing = false, feedbackRun = 0;
@@ -1840,7 +2422,7 @@ function shareCard(cardId) {
       const share = managementButton('다른 앱으로 공유', async () => {
         if (!current() || sharing) return;
         sharing = true; share.disabled = true; ++feedbackRun;
-        try { await navigator.share({ title: '오쭈다 아지트 · 공원', text: shareText, url: url.href }); }
+        try { await navigator.share({ title: '오쭈다 공원', text: shareText, url: url.href }); }
         catch (error) { if (current() && error.name !== 'AbortError') managementMessage.textContent = '링크 복사를 이용해 주세요.'; }
         finally { if (current()) { sharing = false; share.disabled = false; } }
       }, true);
@@ -1898,7 +2480,7 @@ function shareCard(cardId) {
     const link = managementButton('링크만 공유', async () => {
       if (!current() || sharing) return;
       sharing = true; link.disabled = true; ++feedbackRun; managementMessage.textContent = '';
-      try { await navigator.share({ title: '오쭈다 아지트 · 공원', text: shareText, url: url.href }); }
+      try { await navigator.share({ title: '오쭈다 공원', text: shareText, url: url.href }); }
       catch (error) { if (current() && error.name !== 'AbortError') managementMessage.textContent = '링크 복사를 이용해 주세요.'; }
       finally { if (current()) { sharing = false; link.disabled = false; } }
     });
@@ -1965,7 +2547,9 @@ function shareCard(cardId) {
         const rect = element.getBoundingClientRect();
         return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== 'hidden';
       });
-      if (!photo || !window.OjjudaCardShareImage) throw new Error('card_image_unavailable');
+      if (!photo) throw new Error('card_image_unavailable');
+      if (!window.OjjudaCardShareImage) await parkToolAsset('/note/share-image.js?v=20261117-park-wash-rhythm1');
+      if (!active()) return;
       revealFeedBackground(photo);
       const prepared = await window.OjjudaCardShareImage.prepare(photo, {
         filename: `ojjuda-card-${cardId}.png`, isCurrent: active, beforeCapture: refreshExpandedBodies
@@ -1984,6 +2568,10 @@ function shareCard(cardId) {
     }
   }
   void prepareImage();
+}
+function selectFeedTab(mode) {
+  if (mode === feedMode && !feed.hidden && management.hidden && backdrop.hidden) return;
+  selectCollection(mode);
 }
 function selectCollection(mode, preserveMessage = false) {
   // Collection tabs do not show the tag field. Clear the tag filter
@@ -2027,11 +2615,11 @@ function setCardLocationSwitch(on, status, pending = false, failed = false) {
 function installFeatures() {
   const nickname = $('input[name="identity"][value="nickname"]');
   nickname.disabled = false; nickname.closest('label').classList.remove('disabled-choice');
-  nickname.closest('label').title = '선택하면 아지트 닉네임으로 공개됩니다';
+  nickname.closest('label').title = '선택하면 계정 닉네임이 표시돼요.';
   featureMessage = node('p', 'note-feature-message'); featureMessage.hidden = true;
   featureMessage.setAttribute('role', 'status'); featureMessage.setAttribute('aria-live', 'polite');
   noticeElement = node('aside', 'note-notice'); noticeElement.hidden = true;
-  noticeElement.setAttribute('aria-label', '노트 운영 안내');
+  noticeElement.setAttribute('aria-label', '공원 운영 안내');
   $('#connection-status').after(noticeElement, featureMessage);
   for (const nav of document.querySelectorAll('.side-nav, .bottomnav')) {
     const saved = nav.querySelector('button:nth-child(2)');
@@ -2041,7 +2629,7 @@ function installFeatures() {
   collectionTabs.setAttribute('role', 'group'); collectionTabs.setAttribute('aria-label', '메모함 종류'); collectionTabs.hidden = true;
   for (const [mode, label] of [['saved', '저장한 카드'], ['mine', '내 카드']]) {
     const button = node('button', '', label); button.type = 'button'; button.dataset.collection = mode;
-    button.setAttribute('aria-pressed', 'false'); button.addEventListener('click', () => selectCollection(mode)); collectionTabs.append(button);
+    button.setAttribute('aria-pressed', 'false'); button.addEventListener('click', () => selectFeedTab(mode)); collectionTabs.append(button);
   }
   $('.feed-column').prepend(collectionTabs);
   const sorts = $('.feed-sort-tabs');
@@ -2069,6 +2657,7 @@ function installFeatures() {
   tagPanel.append(tagForm, tagChips); sorts.after(tagPanel);
   let popularTagsAt = 0, pendingTagEpoch = null;
   const loadPopularTags = async () => {
+    if (!parkMember()) return;
     const epoch = identityEpoch;
     if (!authKnown || pendingTagEpoch === epoch) return;
     if (Date.now() - popularTagsAt < 300000 && tagChips.childElementCount) return;
@@ -2104,6 +2693,8 @@ function installFeatures() {
   const openTagTab = () => { tagTabOn = true; tagPanel.hidden = false; syncSortButtons(); void loadPopularTags(); };
   const closeTagTab = () => { tagTabOn = false; tagPanel.hidden = true; tagInput.value = ''; };
   const searchTag = tag => {
+    if (!parkMember()) { openParkLogin(); return; }
+    if (parkJunior() && tagList(tag).some(isParkMemberTag)) { message('이 계정으로 검색할 수 없는 태그예요.'); return; }
     const t = tagList(tag).join(' '); if (!t) return;
     tagInput.value = t;
     feedTerm = t; if (feedSort === 'nearby') feedSort = 'latest';
@@ -2116,6 +2707,7 @@ function installFeatures() {
   tagInput.addEventListener('search', () => { if (!tagInput.value && feedTerm) { feedTerm = ''; loadFeed(); } });
   const selectSort = (sort, { focusTag = false } = {}) => {
     if (sort === 'tag') {
+      if (!parkMember()) { openParkLogin(); return; }
       if (!tagTabOn) openTagTab();
       if (focusTag) tagInput.focus({ preventScroll: true });
       return;
@@ -2143,7 +2735,6 @@ function installFeatures() {
       getActive: () => tagTabOn ? 'tag' : feedSort, select: selectSort,
       enabled: () => feedMode === 'all' });
   }
-  $('#event-start').addEventListener('click', () => openComposer('event'));
   $('#event-photo-file').addEventListener('change', event => {
     const file = event.target.files?.[0]; event.target.value = '';
     if (file) void selectEventPhoto(file);
@@ -2158,7 +2749,8 @@ function installFeatures() {
     recordDraft();
   });
   $('#event-select-center').addEventListener('click', () => {
-    const center = eventMap?.getCenter();
+    if (!eventMap) { void prepareEventMap(); return; }
+    const center = eventMap.getCenter();
     if (center) selectEventPosition(center);
     else $('#event-location-status').textContent = '지도를 불러오지 못했어요. 다시 열어 주세요.';
   });
@@ -2167,18 +2759,20 @@ function installFeatures() {
     const userId=session.user.id, service=window.OjjudaLocation;
     if(writingLocationController&&!locationIsEnabled()){
       locationRun++;writingLocationController.abort();writingLocationController=null;writingPosition=null;
-      setCardLocationSwitch(false,'위치 확인을 취소했어요. 공원과 파장은 꺼진 상태예요.');updateComposer();return;
+      setCardLocationSwitch(false,'위치 확인을 취소했어요. 공원 위치는 꺼진 상태예요.');updateComposer();return;
     }
-    if (!service) { setCardLocationSwitch(false,'위치 기능을 불러오지 못했어요. 새로고침해 주세요.',false,true); return; }
+    if (!service?.parkChoice) { setCardLocationSwitch(false,'위치 기능을 불러오지 못했어요. 새로고침해 주세요.',false,true); return; }
     try {
-      const choice=await service.preference(client,userId);
+      const choice=service.parkChoice(userId);
       if (composerUserId!==userId || session?.user?.id!==userId || backdrop.hidden) return;
-      if (choice.enabled) {
+      if (choice.enabled && $('#card-location-button').getAttribute('aria-checked') === 'true' && !cardLocationNeedsTap) {
         $('#card-location-button').disabled=true;
-        await service.setPreference(client,userId,false,choice.version);
+        service.setParkChoice(userId,false,{parkCard:true});
+        syncParkLocation(userId, false);
         rememberComposerSetting('locationEnabled',false);
-        locationRun++; writingLocationController?.abort();writingPosition=null;nearbyPosition=null;
-        setCardLocationSwitch(false,'공원과 파장의 위치를 껐어요.');updateComposer();
+        cancelWritingLocation();writingPosition=null;nearbyPosition=null;
+        cardLocationNeedsTap=false;
+        setCardLocationSwitch(false,'공원 위치를 껐어요.');updateComposer();
       } else await loadWritingLocation(composerRun,true);
     } catch(error) {
       if(session?.user?.id===userId&&!backdrop.hidden)setCardLocationSwitch(locationIsEnabled(),locationErrorText(error),false,true);
@@ -2511,9 +3105,26 @@ function selectEventPosition(point) {
   recordDraft();
   updateComposer();
 }
-function prepareEventMap() {
+async function prepareEventMap() {
   if (eventMap) { eventMap.invalidate(); return; }
-  eventMap = window.OjjudaMap?.create($('#event-map'), { center: eventPosition
+  const run = composerRun, choose = $('#event-select-center');
+  choose.disabled = true;
+  try {
+    await Promise.all([parkToolStyle('park-map-style'),
+      window.OjjudaMap || parkToolAsset('/note/map.js?v=20260929-pinch')]);
+  } catch {
+    if (run === composerRun && !backdrop.hidden) {
+      $('#event-location-status').textContent = '지도를 불러오지 못했어요.';
+      choose.textContent = '지도 다시 불러오기'; choose.disabled = false;
+    }
+    return;
+  }
+  if (run !== composerRun || backdrop.hidden || eventMap) return;
+  if (choose.textContent === '지도 다시 불러오기') {
+    $('#event-location-status').textContent = '지도를 누르거나 방향키로 이동한 뒤 지도 중심을 선택해 주세요.';
+  }
+  choose.textContent = '현재 지도 중심을 위치로 선택'; choose.disabled = false;
+  eventMap = window.OjjudaMap.create($('#event-map'), { center: eventPosition
     ? { lat: eventPosition.latitude, lng: eventPosition.longitude }
     : nearbyPosition ? { lat: nearbyPosition.latitude, lng: nearbyPosition.longitude } : undefined,
     onMove: scheduleComposerMap,
@@ -2521,6 +3132,7 @@ function prepareEventMap() {
   if (eventMap) {
     const radius = Number($('#event-radius').value);
     eventMap.setSelectionRadius(Number.isInteger(radius) && radius >= 1 && radius <= 30 ? radius * 1000 : 0);
+    if (eventPosition) eventMap.setSelection({ lat: eventPosition.latitude, lng: eventPosition.longitude });
     refreshComposerMap(eventMap.getCenter());
   }
 }
@@ -2567,11 +3179,11 @@ function restoreLocalComposer() {
   if (!content || content.kind !== kind || content.editingId !== editingId
     || !Number.isFinite(age) || age < 0 || age > 7 * 86400000
     || typeof content.body !== 'string' || maskedTextLength(content.body) > 200
-    || typeof content.tags !== 'string' || content.tags.length > 120
+    || typeof content.tags !== 'string' || content.tags.length > MAX_TAG_TEXT * 4
     || !content.style || typeof content.style !== 'object') {
     clearLocalComposer(); return false;
   }
-  text.value = content.body; tags.value = initialComposerTags(content.tags); manualTags = tagList(tags.value); rejectedTags = new Set(); autoTagsNow = [];
+  text.value = content.body; tags.value = initialComposerTags(content.tags); restoreTagChoices(text.value, tags.value);
   backgroundKey = photoAssetKey(content.backgroundKey) || backgroundKey;
   window.OjjudaDecorations?.setStyle(content.style);
   $('#compose-font').value = FONT_CODES.includes(content.style.font) ? content.style.font : 'default';
@@ -2608,7 +3220,7 @@ function restoreDraft(content) {
   kind = content.kind; parentId = content.parent_id; backgroundKey = content.background_key;
   $('.composer').dataset.mode = kind === 'memo' ? 'memo-new' : kind;
   $('#note-photo-pick').hidden = kind !== 'memo';
-  text.value = content.body; tags.value = initialComposerTags(content.tags); manualTags = tagList(tags.value); rejectedTags = new Set(); autoTagsNow = [];
+  text.value = content.body; tags.value = initialComposerTags(content.tags); restoreTagChoices(text.value, tags.value);
   const style = content.style && typeof content.style === 'object' ? content.style : {};
   window.OjjudaDecorations?.setStyle(style);
   $('#compose-font').value = FONT_CODES.includes(style.font) ? style.font : 'default';
@@ -2650,7 +3262,7 @@ function syncComposerTools() {
   const style = currentStyle();
   composerTools.sync({
     guest: isGuestComposer(), disabled: busy || draftLoading,
-    locationRequired: !editingId && (kind === 'event' ? !validEventPosition() : !writingPosition),
+    locationRequired: !editingId && kind === 'event' && !validEventPosition(),
     selected: {
       photo: !!(selectedPhotoKey || cardPhotoBlob || cardPhotoEditPath || eventPhotoPreviewUrl || eventCurrentPhotoUrl),
       font: style.font !== 'default' || style.size !== 'normal' || (style.shopFont && style.shopFont !== 'none'),
@@ -2677,7 +3289,8 @@ function installDrafts() {
 
 function parsedTags(raw = tags.value) {
   const values = tagList(raw);
-  return values.length <= 5 && values.every(value => maskedTextLength(value) <= 20)
+  const unchanged = editingId && originalEditTags.length === values.length && originalEditTags.every((t, i) => values[i] === t);
+  return (values.length <= MAX_CARD_TAGS || unchanged) && maskedTextLength(raw) <= MAX_TAG_TEXT && values.every(value => maskedTextLength(value) <= 201)
     && new Set(values).size === values.length ? values : null;
 }
 function validEventBody(value) {
@@ -2693,22 +3306,22 @@ function validEventInteger(value, minimum, maximum) {
   return /^\d{1,2}$/.test(raw) && Number(raw) >= minimum && Number(raw) <= maximum;
 }
 function isGuestComposer() {
-  return authKnown && !session?.user && !composerUserId && !editingId && (kind === 'memo' || kind === 'comment');
+  return authKnown && !parkMember() && !composerUserId && !editingId && kind === 'memo';
 }
 function updateComposer() {
   text.maxLength = textInputMaxLength(text.value, 200);
-  tags.maxLength = textInputMaxLength(tags.value, 120);
+  tags.maxLength = textInputMaxLength(tags.value, MAX_TAG_TEXT);
   const selected = !isGuestComposer() && $('#compose-font').value === 'calligraphy';
   const convert = $('#convert-calligraphy');
   convert.setAttribute('aria-pressed', String(selected));
-  convert.textContent = selected ? '캘리그라피 해제' : '캘리그라피로 변환 · 10쭈 / 1개월';
+  convert.textContent = selected ? '캘리그라피 해제' : '캘리그라피로 변환 · 10 ZU / 1개월';
   convert.disabled = busy || draftLoading || !authKnown;
   updatePaidSubmit();
-  $('.compose-photo')?.classList.toggle('tags-chip', document.activeElement !== tags && !!tags.value.trim());
+  $('.compose-photo')?.classList.toggle('tags-chip', !!tags.value.trim());
   syncQuickChoices();
   syncCardPhotoAttach();
   const visual = currentStyle();
-  const previewTags = tagList(tags.value).slice(0, 5);
+  const previewTags = tagList(tags.value);
   syncComposeInk(selected, visual, previewTags);
   if (!backdrop.hidden && text.parentNode === $('.compose-photo')) resizeComposerText();
   $('#compose-count').textContent = `${maskedTextLength(text.value)} / 200자`;
@@ -2718,8 +3331,12 @@ function updateComposer() {
   if (composerTools) syncComposerTools();
   else $('#compose-more>summary').textContent = extra ? '꾸미기 · 추가 설정 (선택됨)' : '꾸미기 · 추가 설정';
   const values = parsedTags();
-  $('#compose-tag-display').replaceChildren(...previewTags.map(value => node('span', '', `#${value.slice(0, 20)}`)));
-  fitTagRow($('#compose-tag-display'));
+  const tagPreview = $('#compose-tag-display');
+  tagPreview.replaceChildren(...previewTags.map(value => node('span', '', `#${value}`)));
+  const canEditKeywords = !isGuestComposer() && !tags.disabled && previewTags.length > 0;
+  tagPreview.tabIndex = canEditKeywords ? 0 : -1;
+  tagPreview.setAttribute('aria-disabled', String(!canEditKeywords));
+  fitTagRow(tagPreview);
   const overflows = !backdrop.hidden && !!text.value.trim()
     && (composerPhotoOverflows() || cardPhotoOverflows(text.value, previewTags));
   let warning = $('#compose-overflow-warning');
@@ -2732,10 +3349,11 @@ function updateComposer() {
   if (isGuestComposer()) {
     submit.disabled = busy || !client || !ready || replyDueChecking || !validEventBody(text.value);
     composeMessage.textContent = busy ? '등록 중' : !client || !ready ? '공원 연결 확인 중'
-      : backgroundKey === null ? '배경은 등록할 때 자동으로 정해져요.' : '기본 글꼴로 익명 등록돼요.';
+      : hasParkMemberHashtag(text.value) ? '성인 태그를 사용하려면 로그인해 주세요.'
+        : backgroundKey === null ? '배경은 등록할 때 자동으로 정해져요.' : '기본 글꼴로 익명 등록돼요.';
     return;
   }
-  if (!client || !ready) composeMessage.textContent = '노트 연결 확인 후 등록 가능';
+  if (!client || !ready) composeMessage.textContent = '공원 연결 확인 후 등록 가능';
   else if (!authKnown) composeMessage.textContent = '로그인 확인 중';
   else if (!session?.user) {
     const link = node(localStage ? 'button' : 'a', '', localStage ? '테스트 로그인' : '대문에서 로그인');
@@ -2745,10 +3363,8 @@ function updateComposer() {
   } else if (!canWrite()) composeMessage.textContent = writingMessage();
   else if (maskedTextLength(text.value) > 200) composeMessage.textContent = '글은 200자 이내로 작성해 주세요';
   else if (kind === 'event' && !validEventBody(text.value)) composeMessage.textContent = '이벤트 내용을 입력해 주세요.';
-  else if (!values) composeMessage.textContent = '태그는 중복 없이 5개까지, 각 20자 이내';
+  else if (!values) composeMessage.textContent = previewTags.length > MAX_CARD_TAGS ? '태그는 최대 5개까지 달 수 있어요.' : '태그의 길이와 중복을 확인해 주세요';
   else if (kind === 'comment' && replyDueChecking) composeMessage.textContent = '상위 카드 공개 종료일 확인 중';
-  else if (kind !== 'event' && !editingId && !writingPosition) composeMessage.textContent = composerTools
-    ? '아래 위치 아이콘을 눌러 위치를 켜 주세요.' : '위치를 켜고 확인한 뒤 등록할 수 있어요.';
   else if (kind === 'event' && !editingId && !validEventPosition()) composeMessage.textContent = '지도에서 이벤트 중심을 정해 주세요.';
   else if (kind === 'event' && eventPhotoPreparing) composeMessage.textContent = '사진을 준비하는 중이에요.';
   else if (cardPhotoPreparing) composeMessage.textContent = cardMediaProgress || '첨부 파일을 준비하는 중이에요.';
@@ -2759,7 +3375,6 @@ function updateComposer() {
       : '';
   submit.disabled = busy || draftLoading || replyDueChecking || eventPhotoPreparing || cardPhotoPreparing || !!eventPhotoError || !client || !ready || !session?.user || !canWrite() || !text.value.trim()
     || maskedTextLength(text.value) > 200 || !values
-    || (kind !== 'event' && !editingId && !writingPosition)
     || (kind === 'event' && (!validEventBody(text.value)
       || (!editingId && (!validEventPosition() || !validEventOptions()))));
 }
@@ -2801,13 +3416,14 @@ async function openComposer(mode, card = null, replyTo = null, pending = null) {
   if (busy || draftLoading) return;
   composeInkComposing = false;
   if (!authKnown && client) { message('계정을 확인하고 있어요. 잠시 후 다시 눌러 주세요.'); return; }
+  if (parkJunior() && (mode === 'event' || card?.kind === 'event')) {
+    message('공원 청소년 계정은 일반 카드와 답글을 쓸 수 있어요.');
+    return;
+  }
   fontBeforeConversion = 'default';
-  const guest = !session?.user;
-  if (guest && (card || !['new', 'memo', 'reply'].includes(mode))) {
-    const href = noteLoginHref(replyTo || undefined);
-    let target = window;
-    try { if (parkEmbedded && parent.location.origin === location.origin) target = parent; } catch {}
-    target.location.assign(href); return;
+  const guest = !parkMember();
+  if (guest && (card || !['new', 'memo'].includes(mode))) {
+    openParkLogin(replyTo || undefined); return;
   }
   const replyTarget = mode === 'reply' ? (validCardId(replyTo) ? replyTo : stack.at(-1)) : null;
   if (mode === 'reply' && !validCardId(replyTarget)) { message('답글을 달 카드를 다시 열어 주세요.'); return; }
@@ -2837,6 +3453,7 @@ async function openComposer(mode, card = null, replyTo = null, pending = null) {
   focusBefore = document.activeElement;
   editingId = card?.is_mine ? card.id : null;
   composerUserId = session?.user?.id || null;
+  if (composerUserId) void loadPhotoEntitlements(composerUserId).catch(error => console.warn('Note photo entitlement:', error));
   kind = editingId ? card.kind : mode === 'event' ? 'event' : mode === 'reply' ? 'comment' : 'memo';
   $('.composer').toggleAttribute('data-guest', guest);
   const login = $('#guest-compose-login');
@@ -2854,6 +3471,7 @@ async function openComposer(mode, card = null, replyTo = null, pending = null) {
   else backgroundKey = guestRequestId ? returningBackground : randomDefaultBackground();
   publishRequestId = guest && guestRequestId ? guestRequestId : crypto.randomUUID();
   writingPosition = null; eventPosition = null; photoRequestId = crypto.randomUUID(); locationRun++;
+  cardLocationNeedsTap = false;
   replyDueChecking = false; replyDueRun++;
   $('#note-photo-pick').hidden = !!editingId || kind !== 'memo';
   $('#event-photo-choice').hidden = kind !== 'event';
@@ -2871,7 +3489,7 @@ async function openComposer(mode, card = null, replyTo = null, pending = null) {
   $('input[name="photo-choice"][value="plain"]').checked = true;
   updateFeaturedPhoto();
   $('#card-location-consent').hidden = guest || kind === 'event' || !!editingId;
-  setCardLocationSwitch(false, '카드를 등록하려면 위치를 켜 주세요. 정확한 좌표는 비공개로 저장돼요.');
+  setCardLocationSwitch(false, '위치를 켜면 주변 거리가 표시돼요. 정확한 좌표는 비공개로 저장돼요.');
   $('#note-event-fields').hidden = kind !== 'event' || !!editingId;
   $('#event-radius').value = '1'; $('#event-hours').value = '1';
   $('#event-location-status').textContent = '지도를 누르거나 Tab으로 지도에 초점을 맞춘 뒤 방향키로 이동하고 아래 버튼으로 중심을 선택해 주세요. 지정한 위치와 범위는 다른 사람에게 보입니다.';
@@ -2891,10 +3509,13 @@ async function openComposer(mode, card = null, replyTo = null, pending = null) {
   for (const group of ['textColor', 'boxColor']) setColorChoice(group, style[group]);
   setBoxTransparency(editingId ? (style.boxTransparency ?? 80) : style.boxTransparency);
   applyComposeStyle(); updateEventPrice();
+  composingCardTags = false;
+  originalEditTags = editingId ? [...card.tags] : [];
   text.value = editingId ? card.body : ''; tags.value = editingId ? card.tags.join(', ') : guest ? '' : initialComposerTags();
   const identityMode = editingId ? (card.identity_mode === 'nickname' ? 'nickname' : 'anonymous') : readComposerSettings().identity;
   $(`input[name="identity"][value="${identityMode}"]`).checked = true;
   setGenderInputs(true);
+  tagAnalysis = null;
   autoTagMode = !guest && !editingId; manualTags = tagList(tags.value); rejectedTags = new Set(); autoTagsNow = [];
   clearLocalComposer();
   requestedDraftContent = draftContent();
@@ -2902,21 +3523,20 @@ async function openComposer(mode, card = null, replyTo = null, pending = null) {
     requestedDraftContent.background_key = randomDefaultBackground();
   if (draftStatus) draftStatus.hidden = true;
   setComposerInputs();
-  updateComposer(); backdrop.hidden = false; lockPage(true); updateComposer();
+  updateComposer(); backdrop.hidden = false; lockPage(true);
+  if (autoTagMode) refreshAutoTags();
+  updateComposer();
   $('.composer-body').scrollTop = 0;
   // Focus only while opening; later photo/location/render updates keep the
   // member's chosen field and caret, including native calligraphy input.
   text.focus({ preventScroll: true });
   text.setSelectionRange(text.value.length, text.value.length);
+  if (!composerTools) void loadComposerSheet(run);
   if (guest) void loadGuestBackground(publishRequestId, run, epoch);
   if (editingId && (kind === 'memo' || kind === 'comment')) void prepareCardPhotoEdit(editingId, run);
   if (kind === 'event' && editingId && eventHadPhoto) void showExistingEventPhoto(card, run);
   if (kind === 'event' && !editingId) {
-    eventMap?.destroy(); eventMap = null; prepareEventMap();
-    if (eventPosition) {
-      const point = { lat: eventPosition.latitude, lng: eventPosition.longitude };
-      eventMap?.setCenter(point); eventMap?.setSelection(point); scheduleComposerMap(point);
-    }
+    eventMap?.destroy(); eventMap = null; void prepareEventMap();
   }
   if (kind === 'comment' && !editingId) void refreshReplyArchiveNotice(parentId, run);
   if (!editingId && kind !== 'event' && draftController && composerUserId) {
@@ -2954,50 +3574,76 @@ async function openComposer(mode, card = null, replyTo = null, pending = null) {
   }
   if (!guest && !editingId && kind !== 'event' && run === composerRun && !backdrop.hidden) autoWritingLocation(run);
 }
-async function loadWritingLocation(run, enable = false) {
+function cancelWritingLocation() {
+  locationRun++;
+  writingLocationController?.abort();
+  writingLocationController = null;
+  writingLocationPending = null;
+}
+function loadWritingLocation(run, enable = false) {
+  const pending = measureWritingLocation(run, enable);
+  writingLocationPending = pending;
+  return pending.finally(() => {
+    if (writingLocationPending === pending) writingLocationPending = null;
+  });
+}
+async function measureWritingLocation(run, enable) {
   const button=$('#card-location-button'),userId=session?.user?.id;
-  if(!button||run!==composerRun||backdrop.hidden||$('#card-location-consent').hidden||!userId)return;
+  if(!button||run!==composerRun||backdrop.hidden||$('#card-location-consent').hidden||!userId||composerUserId!==userId)return;
   const request=++locationRun;writingLocationController?.abort();
   const controller=new AbortController();writingLocationController=controller;
   writingPosition=null;setCardLocationSwitch(enable||locationIsEnabled(),'위치를 확인하고 있어요.',true);updateComposer();
   try {
-    const position=await currentPosition(false,enable,controller.signal);
+    // A direct tap after a permission prompt asks for a new fix.
+    const position=await currentPosition(enable,enable,controller.signal,!enable);
     if(request!==locationRun||run!==composerRun||backdrop.hidden||userId!==session?.user?.id||!locationIsEnabled())return;
-    writingPosition=position;nearbyPosition=position;
+    writingPosition=position;nearbyPosition=position;cardLocationNeedsTap=false;
     if(enable)rememberComposerSetting('locationEnabled',true);
-    setCardLocationSwitch(true,'공원과 파장에서 함께 사용해요.');
+    setCardLocationSwitch(true,'공원에서 위치를 사용해요.');
   }catch(error){
     if(request===locationRun&&run===composerRun&&!backdrop.hidden){
-      writingPosition=null;setCardLocationSwitch(locationIsEnabled(),locationErrorText(error),false,true);
+      writingPosition=null;
+      // The saved setting stays as it is; only the fix failed. An unapproved browser
+      // permission is not a switch-off, so the switch waits for one tap instead.
+      const on=locationIsEnabled();
+      cardLocationNeedsTap=error?.code==='prompt'&&on;
+      if(error?.code==='prompt')setCardLocationSwitch(on,on?'위치를 한 번 누르면 현재 위치를 확인해요.':'위치를 켜면 현재 위치를 확인해요.',false,on);
+      else setCardLocationSwitch(on,locationErrorText(error),false,true);
     }
-  }finally{if(request===locationRun){writingLocationController=null;updateComposer();}}
+  }finally{if(request===locationRun&&run===composerRun){writingLocationController=null;updateComposer();}}
 }
 async function autoWritingLocation(run) {
   const userId=session?.user?.id;
-  if(!userId||!window.OjjudaLocation)return;
+  if(!userId||!window.OjjudaLocation?.parkChoice)return;
   try {
     $('#card-location-button').disabled=true;
-    const choice=await window.OjjudaLocation.preference(client,userId,{legacyDisabled:readComposerSettings().locationEnabled===false});
+    const choice=window.OjjudaLocation.parkChoice(userId);
     if(run!==composerRun||backdrop.hidden||userId!==session?.user?.id)return;
-    if(!choice.enabled){setCardLocationSwitch(false,'공원과 파장의 위치가 꺼져 있어요.');return;}
+    if(!choice.enabled){cardLocationNeedsTap=false;setCardLocationSwitch(false,'공원 위치가 꺼져 있어요.');return;}
     if(writingPosition)return;
     $('#card-location-button').disabled=busy||draftLoading;
     await loadWritingLocation(run);
-  }catch(error){if(run===composerRun&&!backdrop.hidden)setCardLocationSwitch(false,locationErrorText(error),false,true);}
+  }catch(error){
+    if(run===composerRun&&!backdrop.hidden){
+      const on=locationIsEnabled();
+      setCardLocationSwitch(on,locationErrorText(error),false,true);
+    }
+  }
   finally{if(run===composerRun)$('#card-location-button').disabled=busy||draftLoading;}
 }
 
 function closeComposer(saveDraft = true) {
   if (busy) return;
-  writingLocationController?.abort();
+  cancelWritingLocation();
   composeInkComposing = false;
   composerTools?.close(false);
   clearLocalComposer();
   composerRun++; replyDueRun++; replyDueChecking = false; draftLoading = false; setComposerInputs();
   backdrop.hidden = true; writingPosition = null; eventPosition = null; locationRun++; composerMapFetchRun++;
+  cardLocationNeedsTap = false;
   cardPhotoEditPath = null;
   clearEventPhoto(); clearCardPhoto();
-  setCardLocationSwitch(false, '카드를 등록하려면 위치를 켜 주세요. 정확한 좌표는 비공개로 저장돼요.');
+  setCardLocationSwitch(false, '위치를 켜면 주변 거리가 표시돼요. 정확한 좌표는 비공개로 저장돼요.');
   clearTimeout(composerMapTimer); eventMap?.destroy(); eventMap = null; lockPage(false);
   if (focusBefore?.isConnected) focusBefore.focus({ preventScroll: true });
 }
@@ -3046,7 +3692,7 @@ async function replacePublishedCardPhoto(cardId, userId, path, expectedPath) {
     await removeCardMediaFiles(result.previous_path, result.previous_video_path || result.previous_path.replace(/\.jpg$/, '.mp4'));
   }
 }
-async function showPublishedFeed(publishKind, values, cardPhotoFailed = false) {
+async function showPublishedFeed(publishKind, values, cardPhotoFailed = false, locationDropped = false) {
   // A new card can be hidden by an older tag search, saved-only view, or popular sort.
   feedSort = 'latest'; feedTerm = ''; tagTabReset?.();
   document.querySelectorAll('.feed-sort-tabs [data-sort]').forEach(button => {
@@ -3056,35 +3702,76 @@ async function showPublishedFeed(publishKind, values, cardPhotoFailed = false) {
   });
   const refreshed = await selectCollection(publishKind === 'event' ? 'events' : 'all', true);
   if (publishKind === 'memo') {
-    if (cardPhotoFailed) message('카드는 올렸지만 첨부 파일을 붙이지 못했어요. 다시 시도해 주세요.');
-    else if (refreshed) flashMessage(values.includes('19금') ? '카드를 올렸어요. ‘19금’ 태그 검색에서 볼 수 있어요.' : '카드를 올렸어요', 3500);
-    else message('카드는 올렸어요. 목록을 불러오지 못했어요. 새로고침해 주세요.');
+    const success = values.includes('19금') ? '카드를 올렸어요. ‘19금’ 태그 검색에서 볼 수 있어요.' : '카드를 올렸어요.';
+    const warnings = [];
+    if (cardPhotoFailed) warnings.push('첨부 파일을 붙이지 못했어요. 다시 시도해 주세요.');
+    if (locationDropped) warnings.push('위치는 함께 저장하지 못했어요.');
+    if (!refreshed) warnings.push('목록을 불러오지 못했어요. 새로고침해 주세요.');
+    if (warnings.length) message([success, ...warnings].join(' '));
+    else flashMessage(success, 3500);
   }
 }
 
 async function publishGuestCard(body) {
-  const run = composerRun, reply = kind === 'comment';
+  if (kind !== 'memo' || parentId || !isGuestComposer()) return;
+  if (hasParkMemberHashtag(body)) { loginForComposer(false); return; }
+  const run = composerRun;
   busy = true; setComposerInputs(); updateComposer();
   let result, error;
   try {
     result = await noteRpc('publish_guest_card', {
-      p_request_id: publishRequestId, p_body: body, p_parent_id: parentId
+      p_request_id: publishRequestId, p_body: body, p_parent_id: null
     });
   } catch (cause) { error = cause; }
   if (run !== composerRun || !isGuestComposer()) return;
   busy = false; setComposerInputs(); updateComposer();
   if (!result?.card_id) {
+    if (error?.message?.includes('park_member_tag_required')) { loginForComposer(false); return; }
     composeMessage.textContent = noteSpamMessage(error) || '등록하지 못했어요. 내용을 확인한 뒤 다시 시도해 주세요.';
     return;
   }
   text.value = ''; tags.value = ''; closeComposer(false);
-  if (reply) {
-    await refreshCards(true);
-    flashMessage('답글을 올렸어요.', 3500);
-  } else await showPublishedFeed('memo', result.tags || []);
+  await showPublishedFeed('memo', result.tags || []);
+}
+async function prepareWritingLocation(run) {
+  if (run !== composerRun || backdrop.hidden || !locationIsEnabled()) return { position: null, dropped: false };
+  // Join the current card's fix. If it expired, allow only a silent refresh;
+  // a slow or unavailable GPS must never prevent writing without a location.
+  if (parkViewVisible() && !positionIsFresh(writingPosition) && !writingLocationPending)
+    void loadWritingLocation(run);
+  const pending = writingLocationPending;
+  if (pending) {
+    composeMessage.textContent = '위치를 확인하고 있어요.';
+    let timer;
+    try {
+      await Promise.race([pending, new Promise(resolve => { timer = setTimeout(resolve, 2000); })]);
+    } finally { clearTimeout(timer); }
+    if (run === composerRun && writingLocationPending === pending) {
+      cancelWritingLocation();
+      if (locationIsEnabled()) setCardLocationSwitch(true, '위치를 확인하지 못했어요.', false, true);
+    }
+  }
+  const enabled = run === composerRun && locationIsEnabled();
+  const position = enabled && parkViewVisible() && positionIsFresh(writingPosition) ? writingPosition : null;
+  return { position, dropped: enabled && !position };
 }
 async function publishCard() {
   if (busy || submit.disabled || !client || !ready) return;
+  if (!parkMember() && (kind !== 'memo' || parentId)) { openParkLogin(parentId); return; }
+  if (autoTagMode) {
+    const run = composerRun;
+    if (pendingTagSubmit === run) return;
+    pendingTagSubmit = run;
+    let analyzed;
+    try {
+      noteTagEdit();
+      analyzed = await refreshAutoTags({ forSubmit: true });
+    } finally {
+      if (pendingTagSubmit === run) pendingTagSubmit = null;
+    }
+    if (run !== composerRun || backdrop.hidden || busy) return;
+    if (!analyzed) { composeMessage.textContent = '자동 태그를 확인하지 못했어요. 다시 등록해 주세요.'; return; }
+  }
   let body = text.value.replace(/\r\n?/g, '\n').trim(), values = parsedTags();
   if (!body || maskedTextLength(body) > 200 || !values) return;
   if (cardPhotoPreparing) { composeMessage.textContent = '첨부 파일을 준비하는 중이에요. 잠시 뒤 등록해 주세요.'; return; }
@@ -3108,7 +3795,7 @@ async function publishCard() {
   const selectedEventPhotoRequestId = eventPhotoRequestId;
   const removeEventPhoto = kind === 'event' && !!editId && eventPhotoRemove;
   if (kind === 'comment' && !editId && archiveDueThisMonth(parentArchiveDue(cache.get(parentId)))
-    && !window.confirm(`상위 카드가 ${dateLabel(parentArchiveDue(cache.get(parentId)))}에 공개 종료될 예정이에요. 이 답글도 함께 삭제될 수 있습니다. 등록할까요?`)) return;
+    && !window.confirm(`상위 카드가 ${dateLabel(parentArchiveDue(cache.get(parentId)))}에 공개 종료될 예정이에요. 이 답글도 함께 삭제될 수 있어요. 등록할까요?`)) return;
   if ((composerPhotoOverflows() || cardPhotoOverflows(body, values))
     && !window.confirm('글이나 태그 일부가 사진 안에 다 보이지 않습니다. 카드 크게 보기에서 전체 글을 볼 수 있어요. 그래도 등록할까요?')) return;
   if (kind === 'event' && !editId) {
@@ -3208,6 +3895,7 @@ async function publishCard() {
     }
   }
   let data, error;
+  let locationDropped = false, locationRecheckFailed = false;
   try {
     if (editId && publishKind === 'event') {
       data = await noteRpc('update_my_event', { p_card_id: editId, p_body: body,
@@ -3223,11 +3911,28 @@ async function publishCard() {
         p_starts_at: new Date().toISOString(), p_duration_hours: Number($('#event-hours').value),
         ...(eventPhotoPath ? { p_photo_path: eventPhotoPath } : {}) });
     } else {
-      data = await noteRpc(cardPhotoUploadPath ? 'publish_card_with_photo' : 'publish_card', { p_request_id: publishRequestId, p_body: body, p_tags: values,
+      const { position, dropped } = await prepareWritingLocation(actionComposerRun);
+      if (actionEpoch !== identityEpoch || actionUserId !== session?.user?.id || actionComposerRun !== composerRun || backdrop.hidden) return;
+      locationDropped = dropped;
+      const publishArgs = { p_request_id: publishRequestId, p_body: body, p_tags: values,
         p_background_key: previewBackgroundKey,
-        p_identity_mode: identityMode, p_style: currentStyle(), p_lat: writingPosition?.latitude,
-        p_lon: writingPosition?.longitude, p_parent_id: publishParent,
-        ...(cardPhotoUploadPath ? { p_photo_path: cardPhotoUploadPath } : {}) });
+        p_identity_mode: identityMode, p_style: currentStyle(), p_lat: position?.latitude ?? null,
+        p_lon: position?.longitude ?? null, p_parent_id: publishParent,
+        ...(cardPhotoUploadPath ? { p_photo_path: cardPhotoUploadPath } : {}) };
+      const publishName = cardPhotoUploadPath ? 'publish_card_with_photo' : 'publish_card';
+      try { data = await noteRpc(publishName, publishArgs); }
+      catch (publishError) {
+        if (actionEpoch !== identityEpoch || actionUserId !== session?.user?.id || actionComposerRun !== composerRun) return;
+        if (position && !writingPosition && locationIsEnabled()) {
+          locationRecheckFailed = true;
+          setCardLocationSwitch(true, '위치를 확인하지 못했어요. 등록할 때 다시 확인할게요.', false, true);
+        }
+        // An older account-level choice can still refuse the coordinates until the
+        // separate Park switch migration is applied. Keep the card, drop the point.
+        if (!writingPosition || !parkLocationGuardError(publishError)) throw publishError;
+        locationDropped = true;
+        data = await noteRpc(publishName, { ...publishArgs, p_lat: null, p_lon: null });
+      }
     }
     if (data?.ok === false) throw Object.assign(new Error(data.reason === 'coins'
       ? `ZU 잔액이 부족해요. ${Number(data.required || 0).toLocaleString('ko-KR')} ZU가 필요해요.`
@@ -3256,7 +3961,10 @@ async function publishCard() {
     busy = false; setComposerInputs();
     console.warn('Note publish:', error);
     updateComposer();
-    composeMessage.textContent = noteSpamMessage(error) || (/Invalid event (?:input|edit)/i.test(error?.message || '')
+    composeMessage.textContent = error?.code === 'guardian' || error?.message === 'park_guardian_location_required'
+      ? '보호자가 위치 이용에 동의한 뒤 다시 등록해 주세요.'
+      : locationRecheckFailed ? '위치를 확인하지 못해 등록되지 않았어요. 다시 등록하거나 위치를 끄고 올려 주세요.'
+      : noteSpamMessage(error) || (/Invalid event (?:input|edit)/i.test(error?.message || '')
       ? editId ? '이벤트 글·태그·사진을 확인해 주세요.' : '이벤트 글·태그·위치·반경·시간을 확인해 주세요.'
       : error?.code === 'EVENT_REJECTED' ? error.message
         : editId ? '수정하지 못했어요. 권한과 연결을 확인해 주세요' : '등록하지 못했어요. 다시 시도해 주세요');
@@ -3294,18 +4002,20 @@ async function publishCard() {
   if (session?.user?.id !== actionUserId) return;
   const spent = Number(data?.coins_spent ?? data?.cost_coins);
   if (publishKind === 'event' && !editId && Number.isFinite(spent)) {
-    message(`이벤트를 등록했어요. 서버에서 ${spent.toLocaleString('ko-KR')} ZU를 차감했어요.`);
+    message(`이벤트를 등록했어요. ${spent.toLocaleString('ko-KR')} ZU를 차감했어요.`);
     void loadWorldBalance(actionUserId);
   }
   if (publishKind === 'event' && editId) message('이벤트를 수정했어요.');
+  if (locationDropped) message('카드는 등록했어요. 위치는 함께 저장하지 못했어요.');
   if (publishKind === 'comment' && archiveDueThisMonth(data?.effective_archive_due_at))
-    message(`답글이 등록됐어요. 상위 카드와 함께 ${dateLabel(data.effective_archive_due_at)}에 공개 종료될 수 있어요. 알림을 확인해 주세요.`);
+    message(`답글이 등록됐어요. 상위 카드와 함께 ${dateLabel(data.effective_archive_due_at)}에 공개 종료될 수 있어요. 알림을 확인해 주세요.`
+      + (locationDropped ? ' 위치는 함께 저장하지 못했어요.' : ''));
   if (session?.user?.id !== actionUserId || actionEpoch !== identityEpoch || actionComposerRun !== composerRun) return;
   busy = false; setComposerInputs();
   text.value = ''; tags.value = '';
   closeComposer(false);
   if (!editId && publishKind !== 'comment') {
-    await showPublishedFeed(publishKind, values, cardPhotoFailed);
+    await showPublishedFeed(publishKind, values, cardPhotoFailed, locationDropped);
   } else {
     await refreshCards(editId || publishKind === 'comment');
   }
@@ -3353,24 +4063,14 @@ async function publishCard() {
   }
 }
 function updateAuth() {
-  const accountText = !authKnown ? '계정 확인 중'
-    : session?.user ? (localStage ? '테스트 계정 연결됨' : `오쭈다 계정 연결됨${worldCoins === null ? '' : ` · ${worldCoins.toLocaleString('ko-KR')} ZU`}`)
-      : (localStage ? '테스트 로그인 필요' : '대문에서 로그인해 주세요');
-  $('#account-status').textContent = accountText;
-  $('#note-account-section').hidden = !session?.user;
-  $('#note-account-email').textContent = session?.user?.email || '';
-  $('#note-account-name').textContent = session?.user ? accountNickname || '내 계정' : '';
+  const juniorHelp = $('#park-junior-writing-help');
+  if (juniorHelp) juniorHelp.hidden = !parkJunior();
   for (const balance of document.querySelectorAll('[data-note-balance]')) {
     balance.textContent = worldCoins === null ? '—' : worldCoins.toLocaleString('ko-KR');
     const label = worldCoins === null ? '보유 ZU 확인, 충전 열기' : `보유 ${worldCoins.toLocaleString('ko-KR')} ZU, 충전 열기`;
     balance.closest('a')?.setAttribute('aria-label', label);
     balance.closest('a')?.setAttribute('title', label);
   }
-  if ($('#mobile-account-status')) $('#mobile-account-status').textContent = accountText;
-  if ($('#note-blocks')) $('#note-blocks').hidden = !session?.user;
-  if ($('#note-member-info')) $('#note-member-info').hidden = !session?.user;
-  if ($('#note-moderation')) $('#note-moderation').hidden = !session?.user || !moderator;
-  if ($('#note-admin-entry')) $('#note-admin-entry').hidden = !session?.user || !moderator;
   if (stageAuth) {
     stageAuth.toggle.textContent = session?.user ? '테스트 로그아웃' : '테스트 로그인';
     if (session?.user) stageAuth.form.hidden = true;
@@ -3462,7 +4162,7 @@ async function showNicknameChange() {
     const nickname = await fetchAccountNickname(userId);
     if (run !== managementRun || session?.user?.id !== userId) return;
     const form = node('form', 'note-account-form'); form.noValidate = true;
-    managementBody.replaceChildren(node('p', 'management-help', '아지트에서 사용하는 닉네임이에요.'), form);
+    managementBody.replaceChildren(node('p', 'management-help', '오쭈다 계정에서 사용하는 닉네임이에요.'), form);
     const input = accountField(form, 'note-new-nickname', '닉네임'); input.value = nickname;
     const syncLimit = () => { input.maxLength = textInputMaxLength(input.value, 12); };
     input.addEventListener('input', syncLimit); syncLimit();
@@ -3477,7 +4177,7 @@ async function showNicknameChange() {
         if (error) throw error;
         if (!data?.nickname) throw new Error('profile_unavailable');
         return data.nickname;
-      }, saved => { accountProfileRun++; accountNickname = saved; updateAuth(); accountSuccess('닉네임을 저장했어요. 아지트에서도 같은 닉네임을 써요.'); });
+      }, saved => { accountProfileRun++; accountNickname = saved; updateAuth(); accountSuccess('닉네임을 저장했어요.'); });
     });
   } catch {
     if (run !== managementRun || session?.user?.id !== userId) return;
@@ -3489,7 +4189,7 @@ function showPasswordChange() {
   const userId = session?.user?.id; if (!userId) return;
   const run = showManagement('비밀번호 변경');
   const form = node('form', 'note-account-form'); form.noValidate = true;
-  managementBody.append(node('p', 'management-help', '아지트에 로그인할 때 쓰는 비밀번호가 바뀌어요.'), form);
+  managementBody.append(node('p', 'management-help', '오쭈다 계정의 비밀번호가 바뀌어요.'), form);
   const password = accountField(form, 'note-new-password', '새 비밀번호', 'password'); password.minLength = 6;
   password.placeholder = '6자 이상';
   const confirmation = accountField(form, 'note-confirm-password', '새 비밀번호 확인', 'password');
@@ -3505,11 +4205,11 @@ function showPasswordChange() {
     }, () => { password.value = ''; confirmation.value = ''; accountSuccess('비밀번호를 바꿨어요. 다음 로그인부터 새 비밀번호를 써 주세요.'); });
   });
 }
-function leaveNoteAccount() { (parkEmbedded ? window.parent : window).location.assign('/'); }
+function leaveNoteAccount() { (parkEmbedded ? window.parent : window).location.assign('/park/'); }
 function showAccountLogout() {
   if (!session?.user) return;
   showManagement('로그아웃');
-  managementBody.append(node('p', 'management-help', '이 브라우저에서 아지트가 로그아웃돼요. 로그아웃할까요?'));
+  managementBody.append(node('p', 'management-help', '이 브라우저에서 오쭈다 계정을 로그아웃할까요?'));
   cancelManagement();
   managementFooter.append(managementButton('로그아웃', () => accountAction(async userId => {
     const { error } = await client.auth.signOut({ scope: 'local' });
@@ -3558,17 +4258,17 @@ async function showAccountDeletion() {
     if (run !== managementRun || session?.user?.id !== userId) return;
     const form = node('form', 'note-account-form'); form.noValidate = true;
     managementBody.replaceChildren(
-      node('p', 'management-help note-account-warning', '탈퇴하면 아지트 계정이 삭제돼요. 방·다이어리·사진·영상·친구·ZU와 공원의 카드·답글·이벤트가 삭제되며 되돌릴 수 없어요.'),
+      node('p', 'management-help note-account-warning', '탈퇴하면 오쭈다 계정이 삭제돼요. 방·다이어리·사진·영상·친구·ZU와 공원의 카드·답글·이벤트가 삭제되며 되돌릴 수 없어요.'),
       node('p', 'management-help', '계정정보는 1개월간 비공개 보관 후 삭제해요. 같은 이메일이나 전화번호로 3일(72시간) 동안 재가입할 수 없어요. 다른 사람의 방명록·댓글은 ‘탈퇴한 사용자’로 남아요.'), form);
     const input = accountField(form, 'note-delete-nickname', `확인을 위해 닉네임 ‘${nickname}’을 입력해 주세요`);
     const consentLabel = node('label', 'note-account-consent'), consent = node('input'); consent.type = 'checkbox';
-    consentLabel.append(consent, node('span', '', '아지트 계정과 모든 활동이 삭제되는 것을 확인했어요.')); form.append(consentLabel);
+    consentLabel.append(consent, node('span', '', '오쭈다 계정과 모든 활동이 삭제되는 것을 확인했어요.')); form.append(consentLabel);
     accountFormFooter(form, '탈퇴하기', true); input.focus();
     form.addEventListener('submit', event => {
       event.preventDefault();
       if (run !== managementRun || session?.user?.id !== userId) return;
       if (input.value.trim() !== nickname) { managementMessage.textContent = '닉네임이 맞지 않아요.'; input.focus(); return; }
-      if (!consent.checked) { managementMessage.textContent = '아지트 계정 탈퇴 안내를 확인해 주세요.'; consent.focus(); return; }
+      if (!consent.checked) { managementMessage.textContent = '오쭈다 계정 탈퇴 안내를 확인해 주세요.'; consent.focus(); return; }
       void accountAction(deleteNoteAccount);
     });
   } catch {
@@ -3654,8 +4354,33 @@ function noteSpamMessage(error) {
   const windowText = seconds % 60 === 0 ? `${seconds / 60}분` : `${seconds}초`;
   return `${windowText}에 ${amount(details.max_posts, 2)}개까지만 쓸 수 있어요. ${amount(details.retry_after_seconds, 1)}초 뒤 다시 시도해 주세요.`;
 }
-async function noteRpc(name, parameters = {}) {
-  const { data, error } = await query().rpc(name, parameters);
+async function noteRpc(name, parameters = {}, signal = null) {
+  if (parameters.p_lat != null || parameters.p_lon != null) {
+    const userId = session?.user?.id, epoch = identityEpoch;
+    try {
+      if (!authKnown || !userId || !window.OjjudaLocation?.authorizePosition)
+        throw Error('로그인 후 위치를 이용해 주세요.');
+      // A chosen event venue is not the viewer's device position.
+      const deviceFix = !['list_event_map', 'publish_event', 'publish_event_with_photo'].includes(name);
+      await window.OjjudaLocation.authorizePosition(client, userId, { park: true, parkCard: deviceFix, signal });
+      if (epoch !== identityEpoch || userId !== session?.user?.id) throw Error('회원 정보를 다시 확인해 주세요.');
+    } catch (error) {
+      if (epoch !== identityEpoch || userId !== session?.user?.id) throw error;
+      nearbyPosition = null; writingPosition = null;
+      if (signal?.aborted || !['list_cards','get_card'].includes(name) || parameters.p_sort === 'nearby') throw error;
+      parameters = { ...parameters, p_lat: null, p_lon: null };
+    }
+  }
+  const run = rpcName => {
+    const pending = query().rpc(rpcName, parameters);
+    return signal && typeof pending.abortSignal === 'function' ? pending.abortSignal(signal) : pending;
+  };
+  // Page wrappers add the server snapshot while retaining the original RPCs
+  // for existing apps. A partial rollout may still use the original endpoint.
+  const pageName = ['list_cards', 'guest_card_feed'].includes(name) ? name + '_page' : null;
+  let { data, error } = await run(pageName || name);
+  if (pageName && ['PGRST202', '42883'].includes(error?.code) && !signal?.aborted)
+    ({ data, error } = await run(name));
   if (error) throw error;
   return data;
 }
@@ -3680,7 +4405,7 @@ async function managementAction(action, after) {
     const reason = error?.message || '';
     managementMessage.textContent = /parent_not_permanent/i.test(reason)
       ? '상위 카드가 모두 영구보관된 후에 답글을 영구보관할 수 있어요.'
-      : reason === 'coins' ? 'ZU 잔액이 부족해요. 아지트에서 잔액을 확인해 주세요.'
+      : reason === 'coins' ? 'ZU 잔액이 부족해요. 공원 상단에서 잔액을 확인해 주세요.'
         : reason === 'card_unavailable' ? '이 카드는 삭제되었거나 현재 영구보관할 수 없어요.'
           : '처리하지 못했어요. 로그인과 권한을 확인한 뒤 다시 시도해 주세요.';
   } finally {
@@ -3848,7 +4573,7 @@ function reportEvent(card) {
 }
 function confirmBlock(card) {
   showManagement('작성자를 차단할까요?');
-  managementBody.append(node('p', 'management-help', '이 작성자의 카드와 이어진 답글이 내 노트 화면에서 숨겨집니다. 차단 목록에서 해제할 수 있어요. 아지트의 차단 설정에는 적용되지 않습니다.'));
+  managementBody.append(node('p', 'management-help', '이 작성자의 카드와 이어진 답글이 내 공원 화면에서 숨겨집니다. 차단 목록에서 해제할 수 있어요. 아지트의 차단 설정에는 적용되지 않습니다.'));
   cancelManagement();
   managementFooter.append(managementButton('공원에서 차단', () => managementAction(
     () => noteRpc('block_card_author', { p_card_id: card.id }),
@@ -3889,18 +4614,6 @@ async function loadModerator(userId) {
   } catch (error) { console.warn('Note moderation role:', error); }
 }
 function installManagement() {
-  $('#note-change-nickname').addEventListener('click', showNicknameChange);
-  $('#note-change-password').addEventListener('click', showPasswordChange);
-  $('#note-logout').addEventListener('click', showAccountLogout);
-  const tools = node('div', 'note-tools');
-  const blocks = managementButton('차단 목록', showBlocks); blocks.id = 'note-blocks'; blocks.hidden = true;
-  const reports = managementButton('관리자 모드 열기', () => {
-    if (!moderator || !session?.user) return;
-    (parkEmbedded ? window.parent : window).location.assign('/world.html?admin=note');
-  }); reports.id = 'note-moderation'; reports.className = 'btn pri'; reports.hidden = true;
-  $('#note-admin-entry').append(reports);
-  const memberInfo = managementButton('내 회원정보', () => showMemberInfo()); memberInfo.id = 'note-member-info'; memberInfo.hidden = true;
-  tools.append(memberInfo, blocks); $('#side-tools').append(tools);
   managementClose.addEventListener('click', () => { if (!window.OjjudaParkHistory?.closeOverlay?.()) closeManagement(); });
   management.addEventListener('click', event => { if (event.target === management && !window.OjjudaParkHistory?.closeOverlay?.()) closeManagement(); });
   document.addEventListener('keydown', event => {
@@ -3975,9 +4688,9 @@ document.addEventListener('click', event => {
   const share = event.target.closest('[data-share-card]');
   if (share) { shareCard(share.dataset.shareCard); return; }
   const saved = event.target.closest('[data-show="saved"]');
-  if (saved) { selectCollection('saved'); return; }
+  if (saved) { selectFeedTab('saved'); return; }
   const events = event.target.closest('[data-show="events"]');
-  if (events) { selectCollection('events'); return; }
+  if (events) { selectFeedTab('events'); return; }
   const manage = event.target.closest('[data-manage-card]');
   if (manage) { manageCard(manage.dataset.manageCard); return; }
   const open = event.target.closest('[data-open]');
@@ -3985,7 +4698,7 @@ document.addEventListener('click', event => {
   const compose = event.target.closest('[data-compose]');
   if (compose) { openComposer(compose.dataset.compose, null, compose.dataset.replyTo); return; }
   const show = event.target.closest('[data-show="feed"]');
-  if (show) { show.classList.contains('back-button') ? returnToParentCard() : selectCollection('all'); return; }
+  if (show) { show.classList.contains('back-button') ? returnToParentCard() : selectFeedTab('all'); return; }
   if (event.target.closest('[data-more-feed]')) { loadFeed(true); return; }
   const retryFeed = event.target.closest('[data-retry-feed]');
   if (retryFeed) { retryFeed.remove(); loadFeed(retryFeed.dataset.retryFeed === 'more'); return; }
@@ -4013,9 +4726,23 @@ text.addEventListener('input', () => { if (autoTagMode && document.activeElement
 text.addEventListener('focus', syncComposeInkDisplay);
 text.addEventListener('blur', syncComposeInkDisplay);
 text.addEventListener('compositionstart', () => { composeInkComposing = true; syncComposeInkDisplay(); });
-text.addEventListener('compositionend', () => { composeInkComposing = false; updateComposer(); });
-tags.addEventListener('input', () => { noteTagEdit(); updateComposer(); recordDraft(); });
-tags.addEventListener('focus', () => updateComposer()); tags.addEventListener('blur', () => updateComposer());
+text.addEventListener('compositionend', () => { composeInkComposing = false; if (autoTagMode) refreshAutoTags(); updateComposer(); });
+tags.addEventListener('compositionstart', () => { composingCardTags = true; tagEditRevision++; });
+tags.addEventListener('compositionend', () => { composingCardTags = false; noteTagEdit(); updateComposer(); });
+tags.addEventListener('input', event => { if (!composingCardTags && !event.isComposing) noteTagEdit(); updateComposer(); });
+tags.addEventListener('focus', () => { tagEditRevision++; updateComposer(); });
+tags.addEventListener('blur', () => updateComposer());
+const composeTagPreview = $('#compose-tag-display');
+function focusKeywordEditor() {
+  if (backdrop.hidden || isGuestComposer() || tags.disabled) return;
+  tags.focus();
+}
+composeTagPreview.addEventListener('click', focusKeywordEditor);
+composeTagPreview.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault();
+  focusKeywordEditor();
+});
 window.addEventListener('resize', () => { if (!backdrop.hidden) updateComposer(); requestTagFit(); });
 document.fonts?.addEventListener?.('loadingdone', () => { if (!backdrop.hidden) updateComposer(); requestTagFit(); });
 submit.addEventListener('click', publishCard);
@@ -4049,23 +4776,49 @@ $('#card-photo-attach')?.addEventListener('keydown', event => {
 $('#card-photo-remove')?.addEventListener('click', event => {
   event.preventDefault(); clearCardPhoto(); updateComposer();
 });
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') scheduleCardPhotoRefresh();
-  else closePhotoLightbox();
-});
-window.addEventListener('pagehide', closePhotoLightbox);
+function syncParkActivity(){
+  schedulePhotoBatch();scheduleCardPhotoRefresh();
+  updateParkDistanceStatus();
+  if(!parkViewVisible()){
+    distanceRefreshController?.abort();
+    closePhotoLightbox();
+    if(passiveFix){
+      resumeFixEpoch=passiveFix.epoch;
+      passiveFix.controller.abort();passiveFix=null;
+    }
+  }else if(resumeFixEpoch!==null||(!nearbyPosition&&feedMode==='all'&&!feedTerm&&detail.hidden&&backdrop.hidden)){
+    // 백그라운드로 가서 중단된 측위가 있거나, 공원 화면으로 다시 돌아오면 위치를
+    // 끄지 않은 회원의 위치를 다시 한 번 잡아요(한 회원당 한 번, 거절 뒤에는 안 함).
+    const epoch=identityEpoch;resumeFixEpoch=null;
+    if(!nearbyPosition&&detail.hidden&&backdrop.hidden)
+      void automaticParkFix().then(position=>{
+        if(position&&epoch===identityEpoch&&parkViewVisible()){nearbyPosition=position;quietLocatedReload();}
+      });
+  }
+}
+document.addEventListener('visibilitychange',syncParkActivity);
+window.addEventListener('pagehide',()=>{parkPageAway=true;syncParkActivity();});
+window.addEventListener('pageshow',()=>{parkPageAway=false;syncParkActivity();});
 $('#quick-gender')?.addEventListener('change', event => pickQuickChoice('gender', event.target.value));
 
 
 function receiveAuth(current) {
+  if (current?.user?.is_anonymous) current = null;
   const previousUserId=session?.user?.id;
   const firstSession = !authKnown;
   const changed = session?.user?.id !== current?.user?.id;
   session = current; authKnown = true;
+  window.OjjudaParkAccount?.syncIdentity();
   if (changed) {
+    removeParkDistanceGrant();
+    distanceRefreshController?.abort(); distanceRefreshController = null; distanceStatusError = '';
     stopLocationPreference();writingLocationController?.abort();window.OjjudaLocation?.forget(previousUserId);
+    // A signed-out member's stored Park fix and its automatic-ask memory leave with the session.
+    if (previousUserId && !current?.user) { window.OjjudaLocation?.clearParkFix?.(previousUserId); forgetParkAutoFix(previousUserId); }
     accountNickname = null; accountProfileRun++;
     identityEpoch++;
+    resetAutomaticFix();
+    feedTerm = ''; tagTabReset?.();
     myIdentity = null; myIdentityReady = false; myIdentityPromise = null; myGender = 'private'; setGenderInputs(true);
     // Remove prior-account content immediately, before asynchronous requests finish.
     cardPhotoCache.clear(); cardPhotoWanted.clear();
@@ -4092,23 +4845,40 @@ function receiveAuth(current) {
     if (epoch !== identityEpoch) return;
     if (firstSession || changed) {
       watchLocationPreference(current?.user?.id);
+      void watchParkDistancePermission();
       feedDeferred = validCardId(initialCardId);
-      if (feedDeferred) consumeInitialCard();
-      else void loadFeed();
+      consumeInitialCard();
+      if (!feedDeferred) void loadFeed();
     }
     draftController?.setUser(current?.user?.id);
     loadWorldBalance(current?.user?.id); loadModerator(current?.user?.id); loadNoteState();
     if (changed || accountNickname === null) void loadAccountProfile(current?.user?.id);
     if (current?.user?.id && !myIdentityReady) void loadMyGender(current.user.id).catch(() => {});
-    if (current?.user?.id) void loadPhotoEntitlements(current.user.id).catch(error => console.warn('Note photo entitlement:', error));
     notificationController?.refresh?.();
     if (!firstSession && !changed) consumeInitialCard();
   }, 0);
 }
 
-installManagement(); installStyleChoices(); installFeatures(); installStageAuth(); installComposerSheet();
+installManagement(); installStyleChoices(); installFeatures(); installStageAuth();
+let basicComposerSheet = null;
+installComposerSheet();
+async function loadComposerSheet(run) {
+  try {
+    await Promise.all([parkToolStyle('park-composer-tools-style'),
+      window.OjjudaComposerTools || parkToolAsset('/note/composer-tools.js?v=20261130-keywords1')]);
+    // The basic form is usable while loading. Leave an open panel or focused
+    // setting in place if the user has already started interacting with it.
+    if (run !== composerRun || backdrop.hidden || composerTools || $('#compose-more').open) return;
+    const focus = document.activeElement;
+    if (focus !== text && $('.composer').contains(focus)) return;
+    installComposerSheet();
+  } catch {
+    // The native controls remain usable. Reopening the writer retries the tool.
+  }
+}
 function installComposerSheet() {
   if (window.OjjudaComposerTools) {
+    basicComposerSheet?.abort();
     composerTools = window.OjjudaComposerTools.install({
       onOpen: panel => { if (panel === 'location') requestAnimationFrame(() => eventMap?.invalidate?.()); }
     });
@@ -4117,15 +4887,17 @@ function installComposerSheet() {
   }
   const more = $('#compose-more'), body = $('.composer-body'), summary = more?.querySelector('summary');
   if (!more || !body || !summary) return;
+  basicComposerSheet = new AbortController();
+  const options = { signal: basicComposerSheet.signal };
   const settle = () => {
     const photo = $('.compose-photo');
     const stickyTop = photo ? parseFloat(getComputedStyle(photo).top) || 0 : 0;
     const visiblePhotoHeight = Math.max(0, (photo?.offsetHeight || 0) + stickyTop);
     body.scrollTo({ top: Math.max(0, more.offsetTop - visiblePhotoHeight - 10), behavior: 'smooth' });
   };
-  more.addEventListener('toggle', () => { if (more.open) requestAnimationFrame(settle); });
+  more.addEventListener('toggle', () => { if (more.open) requestAnimationFrame(settle); }, options);
   let drag = null, skipClick = false;
-  summary.addEventListener('pointerdown', event => { drag = { y: event.clientY, top: body.scrollTop, moved: false, id: event.pointerId }; });
+  summary.addEventListener('pointerdown', event => { drag = { y: event.clientY, top: body.scrollTop, moved: false, id: event.pointerId }; }, options);
   summary.addEventListener('pointermove', event => {
     if (!drag || event.pointerId !== drag.id) return;
     const dy = event.clientY - drag.y;
@@ -4134,33 +4906,39 @@ function installComposerSheet() {
     event.preventDefault();
     if (!more.open && dy < -12) more.open = true;   // 끌어올리면 열려요
     body.scrollTop = drag.top - dy;
-  });
+  }, options);
   const end = event => { if (drag?.moved) skipClick = true; drag = null; try { summary.releasePointerCapture(event.pointerId); } catch {} };
-  summary.addEventListener('pointerup', end); summary.addEventListener('pointercancel', end);
-  summary.addEventListener('click', event => { if (skipClick) { event.preventDefault(); skipClick = false; } });
+  summary.addEventListener('pointerup', end, options); summary.addEventListener('pointercancel', end, options);
+  summary.addEventListener('click', event => { if (skipClick) { event.preventDefault(); skipClick = false; } }, options);
 }
 window.OjjudaCharge?.install({ client, getUserId: () => session?.user?.id || null, source: 'note',
   onBalance: (coins, userId) => { if (session?.user?.id === userId) { balanceRun++; worldCoins = coins; updateAuth(); } } });
-window.OjjudaNoteSupport?.install({ client, getUserId: () => session?.user?.id || null, source: 'note',
-  getScreen: () => document.body.classList.contains('note-my-open') ? 'my' : detail.hidden ? feedMode : 'card', appVersion: '0.45.50-beta',
+window.OjjudaNoteSupport?.install({ app:'park', client, getUserId: () => session?.user?.id || null, source: 'note',
+  getScreen: () => window.OjjudaParkFull?.navigationAction() === 'settings' ? 'settings' : detail.hidden ? feedMode : 'card',
+  getAppVersion: () => document.querySelector('meta[name="ojjuda-app-version"]')?.content || '',
   onWithdrawal: () => {
     if (!session?.user || managementBusy || window.canCloseParkNote?.() === false) return;
     void showAccountDeletion();
   }
 });
 notificationController = window.OjjudaNoteNotifications?.install({
+  app: 'park',
   refreshClosedBadge: !parkEmbedded, // World owns the visible bell when Park is embedded.
   onGiftClaimed: userId => loadWorldBalance(userId),
   client, getUserId: () => session?.user?.id || null,
-  onOpenCard: id => { window.OjjudaNoteNavigation?.leaveMy(); openCard(id); },
-  onOpenWorld: (type,id) => {const url=new URL('/world.html',location.origin);url.searchParams.set('notice',type);url.searchParams.set('target',id);(parkEmbedded ? window.parent : window).location.assign(url.href);},
+  onOpenCard: id => openCard(id),
+  canOpenWorldTarget: type => !parkJunior() && (type === 'friends' || type === 'message'),
+  allowInviteNavigation: false,
+  onOpenWorld: (type,id) => {
+    if (type === 'friends') window.OjjudaParkFull?.navigate('friends');
+    if (type === 'message') void window.OjjudaParkAccount?.messages()?.openMessage(id);
+  },
   onOpenInquiry: id => window.OjjudaNoteSupport?.open?.(id),
   onKeepCard: (id, cardKind) => confirmPermanent({ id, kind: cardKind })
 });
 if (client) {
   client.auth.onAuthStateChange((event, current) => {
-    // On a cold app open, a provisional INITIAL_SESSION null must not paint
-    // the public Park entrance while getSession restores a persisted member.
+    // Do not show a public guest entrance before the stored session is loaded.
     if (event === 'INITIAL_SESSION' && !current?.user) return;
     authEventVersion++;
     receiveAuth(current);

@@ -1,0 +1,39 @@
+:root { color-scheme: light dark; --page:#f3f5f4; --paper:#fff; --ink:#1c3028; --muted:#486054; --line:#cbd6d0; --accent:#285c44; --on-accent:#fff; }
+@media (prefers-color-scheme:dark) {
+  :root { --page:#151e19; --paper:#202c25; --ink:#f1f5f2; --muted:#b7cabe; --line:#4a5d50; --accent:#b7dfc6; --on-accent:#15291d; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:1rem/1.5 system-ui,"Malgun Gothic",sans-serif; }
+.gift-main { max-width:42rem; margin:0 auto; padding:1rem clamp(.75rem,3vw,1.5rem) 2rem; overflow-wrap:anywhere; }
+.gift-back { display:inline-flex; min-height:44px; align-items:center; color:var(--muted); }
+h1 { font-size:1.6rem; margin:.75rem 0; }
+#gift-status { color:var(--muted); margin:.25rem 0 1rem; }
+#gift-status:empty { display:none; }
+#gift-content { background:var(--paper); padding:clamp(.75rem,3vw,1.5rem); border:1px solid var(--line); border-radius:16px; }
+h2 { font-size:1.35rem; margin:0; }
+#gift-expiry { margin:.3rem 0 1rem; color:var(--muted); }
+.gift-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
+button, #gift-download { display:inline-flex; min-height:44px; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:9px; background:var(--paper); color:var(--ink); font:inherit; font-weight:650; padding:.5rem 1rem; cursor:pointer; text-decoration:none; }
+#gift-zoom { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+#gift-view { overflow:auto; overscroll-behavior:contain; border:1px solid var(--line); background:white; }
+#gift-image { display:block; width:100%; height:auto; }
+#gift-view[data-zoomed] { max-height:75vh; max-height:75dvh; }
+#gift-view[data-zoomed] img { width:200%; max-width:none; }
+.gift-help { margin:.75rem 0 0; font-size:.9rem; color:var(--muted); }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+[hidden] { display:none; }
+
+#gift-list { background:var(--paper); border:1px solid var(--line); border-radius:12px; margin-bottom:.75rem; }
+#gift-list summary { cursor:pointer; min-height:44px; padding:.7rem 1rem; font-weight:700; color:var(--accent); }
+#gift-items { list-style:none; margin:0; padding:0 .75rem .4rem; }
+#gift-items li { border-top:1px solid var(--line); }
+#gift-items a { display:grid; grid-template-columns:auto minmax(0,1fr); gap:0 .75rem; padding:.75rem .25rem; color:var(--ink); text-decoration:none; }
+#gift-items a[aria-current="true"] { box-shadow:inset 3px 0 var(--accent); padding-left:.65rem; }
+.gift-number { grid-row:span 2; color:var(--accent); font-weight:700; font-variant-numeric:tabular-nums; }
+.gift-dates { color:var(--muted); font-size:.9rem; }
+#gift-pager { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.4rem; margin:.75rem 0; }
+#gift-pager button { padding:.5rem .7rem; }
+#gift-pager button:disabled { opacity:.45; cursor:default; }
+#gift-position { font-weight:650; font-variant-numeric:tabular-nums; }
+#gift-list-status { color:var(--muted); }
+#gift-list-status:empty, #gift-wallet[hidden], #gift-pager[hidden] { display:none; }

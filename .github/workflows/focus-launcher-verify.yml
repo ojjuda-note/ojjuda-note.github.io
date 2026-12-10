@@ -1,0 +1,168 @@
+name: Verify Focus launcher resources and Java
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: focus-launcher-verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: features/focus
+    env:
+      # Compile one deterministic initial state. All 15 artworks are generated.
+      OJJUDA_ICON_DATE: '2026-12-10'
+      GIT_LFS_SKIP_SMUDGE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /features/focus/
+            /ops/android-apps/
+            /shared/app-icons/
+
+      - name: Use the existing licensed Android SDK and JDK
+        run: |
+          set -euo pipefail
+          build_jdk="${JAVA_HOME_17_X64:?JDK 17 must already be installed}"
+          sdk_path="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -x "$build_jdk/bin/javac"
+          test -n "$sdk_path"
+          test -s "$sdk_path/licenses/android-sdk-license"
+          test -s "$sdk_path/platforms/android-36/android.jar"
+          test -s "$sdk_path/platforms/android-36/package.xml"
+          test -x "$sdk_path/build-tools/36.0.0/aapt2"
+          test -s "$sdk_path/build-tools/36.0.0/package.xml"
+          printf 'JAVA_HOME=%s\nANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' \
+            "$build_jdk" "$sdk_path" "$sdk_path" >> "$GITHUB_ENV"
+          printf '%s/bin\n' "$build_jdk" >> "$GITHUB_PATH"
+          "$build_jdk/bin/java" -version
+          "$sdk_path/build-tools/36.0.0/aapt2" version
+
+      - name: Check wrapper and report omitted release assets
+        run: |
+          set -euo pipefail
+          test -s gradle/wrapper/gradle-wrapper.jar
+          test -s gradle/wrapper/gradle-wrapper.properties
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          prefix = b'version https://git-lfs.github.com/spec/v1'
+          for root in (Path('app/src/main'), Path('gradle/wrapper')):
+              for file in root.rglob('*'):
+                  if file.is_file():
+                      with file.open('rb') as stream:
+                          if stream.read(len(prefix)) == prefix:
+                              raise SystemExit(f'Unresolved LFS pointer in compile input: {file}')
+          inventory = json.loads(Path('model-assets.json').read_text())
+          absent = [p for p in
+                    [Path('app/src/main/assets') / item['name'] for item in inventory['files']]
+                    + [Path(item['path']) for item in inventory['resources']]
+                    if not p.exists()]
+          print(f'{len(absent)} release assets absent from checkout.')
+          print('This job compiles real launcher resources and modified Java. It does not package or validate camera models.')
+          PY
+
+      - name: Validate all six wordmarks and Focus monthly aliases
+        run: |
+          python3 ../../ops/android-apps/scripts/test_monthly_art.py
+          python3 tools/test_launcher.py
+
+      - name: Compile and link the full Focus manifest and resources
+        run: |
+          set -euo pipefail
+          # Pin only the installed build-tools version for this verification run.
+          cat > "$RUNNER_TEMP/focus-build-tools.gradle" <<'GRADLE'
+          allprojects {
+              plugins.withId('com.android.application') {
+                  android.buildToolsVersion '36.0.0'
+              }
+          }
+          GRADLE
+          bash ./gradlew -Pstandalone :app:processReleaseResources \
+            --no-daemon --console=plain -Pandroid.builder.sdkDownload=false \
+            --init-script "$RUNNER_TEMP/focus-build-tools.gradle"
+
+      - name: Compile actual launcher Java against Android 36
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess, zipfile
+          from pathlib import Path
+          focus = Path.cwd()
+          root = focus.parents[1]
+          output = focus / 'app/build/reports/launcher-verification'
+          output.mkdir(parents=True, exist_ok=True)
+          r_jars = []
+          for file in (focus / 'app/build/intermediates').rglob('R.jar'):
+              with zipfile.ZipFile(file) as jar:
+                  if 'kr/framenote/camera/R$raw.class' in jar.namelist():
+                      r_jars.append(file)
+          if len(r_jars) != 1:
+              raise SystemExit(f'Expected the release R.jar, found {r_jars}')
+          shell = focus / 'app/build/generated/focusLauncher/java/kr/ojjuda/shell'
+          sources = sorted((root / 'ops/android-apps/core/src/main/java').rglob('*.java'))
+          sources += sorted(shell.glob('*.java'))
+          sources += [
+              focus / 'app/src/main/java/kr/ojjuda/shell/CalendarStore.java',
+              focus / 'app/src/main/java/kr/framenote/camera/FocusApplication.java',
+          ]
+          required = {'CalendarConfig.java', 'Theme.java', 'IconStateMachine.java', 'ClockPolicy.java',
+                      'SeasonalApplication.java', 'SeasonalIconController.java', 'SeasonalIconJobService.java',
+                      'SeasonalIconReceiver.java', 'SeasonalIconScheduler.java', 'CalendarStore.java',
+                      'FocusApplication.java'}
+          if not required <= {file.name for file in sources} or any(not file.is_file() for file in sources):
+              raise SystemExit('A required launcher source is missing')
+          classes = output / 'classes'
+          classes.mkdir(exist_ok=True)
+          sdk = Path(os.environ['ANDROID_HOME'])
+          classpath = os.pathsep.join(map(str, [sdk / 'platforms/android-36/android.jar', r_jars[0]]))
+          subprocess.run([str(Path(os.environ['JAVA_HOME']) / 'bin/javac'),
+                          '-proc:none', '-source', '8', '-target', '8', '-Xlint:-options',
+                          '-classpath', classpath, '-d', str(classes), *map(str, sources)], check=True)
+          resources = focus / 'app/build/generated/focusLauncher/res'
+          record = {
+              'commit': os.environ['GITHUB_SHA'],
+              'icon_date': os.environ['OJJUDA_ICON_DATE'],
+              'verified': ['Full Focus release manifest merge', 'AAPT2 resource compilation and linking',
+                           f'{len(sources)} real launcher Java sources compiled against Android 36'],
+              'not_verified': ['Complete Focus app compilation', 'Private model assets',
+                               'Camera operation', 'Device launcher behavior', 'Signing or Play submission'],
+              'sources': {str(file.relative_to(root)): hashlib.sha256(file.read_bytes()).hexdigest()
+                          for file in sources},
+              'generated_resources': {str(file.relative_to(resources)): hashlib.sha256(file.read_bytes()).hexdigest()
+                                      for file in resources.rglob('*') if file.is_file()},
+          }
+          (output / 'verification.json').write_text(json.dumps(record, indent=2) + '\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write('## Focus launcher verification\n\n')
+              summary.write('The full Focus release manifest and resources passed AAPT2. ')
+              summary.write(f'All {len(sources)} launcher Java sources compiled against the real Android 36 API.\n\n')
+              summary.write('Private camera assets were unavailable. This is a launcher compile check only. ')
+              summary.write('No APK, AAB, signing key or store submission was produced.\n')
+          PY
+
+      - name: Upload verification records
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: focus-launcher-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            features/focus/app/build/reports/launcher-verification/
+            features/focus/app/build/outputs/logs/manifest-merger-*-report.txt
+            features/focus/app/build/generated/focusLauncher/res/
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,81 @@
+오쭈다 별보기 · 천체 자료
+별의 J2000 좌표와 등급: XHIP, Anderson & Francis (2012), VizieR V/137D.
+별자리 도형과 다국어 이름: D3-Celestial, Olaf Frohn 및 기여자.
+https://github.com/ofrohn/d3-celestial
+배포 조건: 같은 폴더의 catalog-license.txt
+
+은하수 전천 사진 — ESO/S. Brunier, GigaGalaxy Zoom (2009). CC BY 4.0.
+https://www.eso.org/public/images/eso0932a/
+https://creativecommons.org/licenses/by/4.0/
+공개 사진을 별 목록과 대조해 적도 좌표로 재투영했습니다. 겹치는 밝은 점광원을 줄이고 밝기를 조절해 WebP로 변환했습니다.
+물병자리 방향에 남아 있던 촬영 당시 행성의 빛 번짐을 배경에서 제거했습니다.
+밤하늘에 현재 달의 위치와 위상, 지평선 부근의 소광을 반영합니다. 별빛은 등급과 색지수에 따라 표현합니다.
+
+산과 숲은 이 지도를 위해 만든 예시 지형입니다.
+
+확대용 별 목록과 거리
+ESA Hipparcos (Perryman et al., 1997), Tycho-2 (Høg et al., 2000).
+NASA HEASARC에서 배포하는 원자료 중 좌표와 밝기가 있는 별을 사용했습니다.
+https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/hipparcos.html
+https://heasarc.gsfc.nasa.gov/w3browse/all/tycho2.html
+원본: https://heasarc.gsfc.nasa.gov/FTP/heasarc/dbase/tdat_files/
+중복된 HIP 식별자를 제외하고 약 11.2등급까지 수록했습니다. Tycho 밝기는 VT와 BT로부터 근사한 V등급이며 BT가 없는 경우 VT를 사용했습니다. 거리는 양의 연주시차가 표준 오차의 5배 이상일 때만 광년으로 환산한 근삿값입니다.
+
+관측 사진
+Digitized Sky Survey 2 — STScI/NASA. 광학 사진 건판을 디지털화한 과거 관측 자료입니다.
+팔로마 천문대와 영국 슈미트 망원경의 관측을 포함합니다.
+자료 이용 고지: https://archive.stsci.edu/dss/copyright.html
+색 합성 및 HiPS 처리: CDS, CNRS / Université de Strasbourg.
+https://alasky.cds.unistra.fr/DSS/DSSColor/properties
+https://alasky.cds.unistra.fr/hips-image-services/hips2fits
+https://skyview.gsfc.nasa.gov/
+지도에서 선택할 수 있는 별은 목록에 있는 관측 천체입니다.
+
+별자리 구역과 이야기
+Nancy G. Roman (1987), Identification of a Constellation from a Position.
+https://cdsarc.cds.unistra.fr/viz-bin/Cat?VI/42
+IAU The Constellations — https://iauarchive.eso.org/public/themes/constellations/
+Ian Ridpath, Star Tales — https://www.ianridpath.com/startales/contents.html
+Universum, Constellation myths and legends — https://universum.lu/en/mythes-constellations/
+이야기에는 여러 판본 가운데 하나를 소개했습니다.
+
+행성 위치
+Astronomy Engine 2.1.19, Don Cross (MIT License).
+https://github.com/cosinekitty/astronomy
+계산 시각과 관측자 위치에서 본 방위각과 고도를 표시합니다. 고도는 대기 굴절을 제외한 값입니다.
+
+행성 관측 사진
+수성 — MESSENGER, 2008년 1월 14일. NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington, PIA10172.
+https://science.nasa.gov/photojournal/messengers-first-look-at-mercurys-previously-unseen-side/
+금성 — Mariner 10, 1974년 2월 7일. NASA/JPL-Caltech, PIA23791. 왼쪽 사진을 잘라 사용했습니다.
+https://science.nasa.gov/resource/newly-processed-views-of-venus-from-mariner-10/
+화성 — Hubble Space Telescope, 2016년 5월 12일. NASA, ESA, the Hubble Heritage Team (STScI/AURA), J. Bell (ASU), M. Wolff (Space Science Institute).
+https://science.nasa.gov/resource/hubble-takes-mars-portrait-near-close-approach/
+목성 — Voyager 2, 1979년. NASA/JPL/USGS, PIA00343.
+https://science.nasa.gov/photojournal/jupiter/
+토성 — Cassini, 2008년 7월 23일. NASA/JPL/Space Science Institute, PIA11141.
+https://science.nasa.gov/resource/saturn-four-years-on/
+천왕성 — Voyager 2, 1986년. NASA/JPL, PIA01391.
+https://science.nasa.gov/photojournal/uranus/
+
+별 이야기와 NASA 사진첩
+별자리 88개의 자세한 이야기와 관측 안내는 각 상세 페이지 하단에 원자료 링크를 표시했습니다. 별의 이름과 관측값은 지도에 사용한 천체 목록을 따릅니다.
+NASA 사진첩에는 각 관측 이미지의 원본 페이지와 저작자, 촬영일 또는 공개일을 표시했습니다. 사진 위치는 원본에 공개된 천체의 적경·적위를 사용하며, 방위와 고도는 현재 관측 시각과 관측지에 맞춰 계산합니다.
+
+먼 우주
+JADES-GS-z14-0 사진 — NASA, ESA, CSA, STScI, Brant Robertson (UC Santa Cruz), Ben Johnson (CfA), Sandro Tacchella (Cambridge), Phill Cargile (CfA).
+https://science.nasa.gov/asset/webb/jades-gs-z14-0-pullout-nircam/
+빛의 이동 시간 — 유럽남방천문대(ESO).
+https://www.eso.org/public/news/eso2507/
+은하 사이 비행 — 관측 시각화 Christian Nieves, Frank Summers, Alyssa Pagan, Gregory Bacon (STScI). 과학 자료 JADES Team, Kevin Hainline (University of Arizona).
+https://science.nasa.gov/asset/webb/jades-goods-south-fly-through-visualization/
+
+달 표면 색상 · NASA Scientific Visualization Studio / Ernie Wright, LRO LROC WAC 및 LOLA, CGI Moon Kit (2025).
+https://svs.gsfc.nasa.gov/4720/
+분화구의 경사는 NASA/GSFC LRO Lunar Orbiter Laser Altimeter 팀의 LDEM_16 고도 자료를 바탕으로 계산했습니다.
+https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/cylindrical/img/ldem_16.lbl
+
+인공위성 · CelesTrak 공개 궤도 자료 (https://celestrak.org/NORAD/elements/)
+자료 배포: https://github.com/caelo-works/tle-mirror · https://github.com/astrion-tech/celestrak-mirror
+위치 계산: satellite.js 6.0.2, SGP4 (MIT, vendor/satellite-6.0.2-LICENSE.md).
+운용 위성 전체 목록: CelesTrak Active Satellites (GP/OMM CSV). 예비 자료: https://github.com/LatidudeMaps/satellite-data-processor

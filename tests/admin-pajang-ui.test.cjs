@@ -17,7 +17,7 @@ const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta n
 ${styles.map(file => `<link rel="stylesheet" href="/${file}">`).join('\n')}
 <style>.pajang-ui-fixture{width:min(1100px,100%);margin:24px auto;padding:0 16px;box-sizing:border-box;min-width:0}.pajang-ui-fixture #host{grid-column:1/-1;min-width:0;width:100%}</style>
 </head><body class="world-redesign"><main class="pajang-ui-fixture adm-shell" data-admin-service="pajang">
-<header class="adm-header"><div class="adm-title-row"><span class="adm-eyebrow">합성 데이터 시각 검사</span><h2 class="h2">파장 관리자모드</h2></div></header>
+<header class="adm-header"><div class="adm-title-row"><span class="adm-eyebrow">합성 데이터 시각 검사</span><h2 class="h2">파장 관리자 모드</h2></div></header>
 <div id="host" class="adm-workspace"></div></main><script src="/admin/pajang-moderation.js"></script><script>adminFixture.mount('answers');</script></body></html>`;
 
 function initializeFixture() {
@@ -46,7 +46,7 @@ function initializeFixture() {
     auth:{onAuthStateChange() {return {data:{subscription:{unsubscribe() {}}}};}},
     async rpc(name,args) {
       fixture.calls.push({name,args:copy(args)});
-      if (name === 'admin_pajang_answers') {
+      if (name === 'admin_pajang_answers_with_choices') {
         const rows = answers.filter(row => (args.p_status === 'all' || row.hidden === (args.p_status === 'hidden'))
           && (!args.p_query || [row.name,row.body].join(' ').includes(args.p_query)));
         return {data:{items:copy(rows.slice(args.p_offset,args.p_offset+args.p_limit)),total_count:rows.length}};

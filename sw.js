@@ -5,7 +5,7 @@
 const CACHE_PREFIX = 'ojjuda-pwa-offline-';
 const CACHE_NAME = CACHE_PREFIX + '20261104-1';
 const OFFLINE_URL = new URL('/offline.html', self.location.origin).href;
-const ENTRY_PATHS = new Set(['/', '/index.html', '/world.html']);
+const ENTRY_PATHS = new Set(['/', '/index.html', '/world.html', '/features/fortune/', '/features/fortune/index.html']);
 const AUTH_QUERY_KEYS = new Set([
   'code', 'token', 'token_hash', 'access_token', 'refresh_token',
   'error', 'error_code', 'error_description', 'type', 'state', 'auth', 'reset'
@@ -70,4 +70,60 @@ self.addEventListener('fetch', (event) => {
   // CacheStorage remains limited to the offline notice; account data, APIs,
   // games and auth callbacks keep their existing handling.
   event.respondWith(fetch(request, { cache: 'no-cache' }).catch(connectionNotice));
+});
+
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = { body: event.data ? event.data.text() : '' };
+  }
+  const title = payload.title || '오쭈다';
+  const body = payload.body || '새 알림이 도착했어요.';
+  const url = payload.url || 'https://ojjuda.kr/';
+  const icon = payload.icon || 'https://ojjuda.kr/app-icons/agit-192.png';
+  const tag = payload.tag || 'ojjuda-notification';
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon,
+      badge: icon,
+      tag,
+      renotify: true,
+      data: { url },
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = event.notification?.data?.url || 'https://ojjuda.kr/';
+  event.waitUntil((async () => {
+    const destination = new URL(targetUrl, self.location.origin);
+    const windowClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    // Prefer a window already showing the exact card. A different query names
+    // a different card even when both windows use the /park/ entry page.
+    for (const client of windowClients) {
+      if (client.url === destination.href && 'focus' in client) return client.focus();
+    }
+    for (const client of windowClients) {
+      try {
+        const clientUrl = new URL(client.url);
+        if (clientUrl.origin !== destination.origin || clientUrl.pathname !== destination.pathname) continue;
+        if (destination.search || destination.hash) {
+          if (!('navigate' in client)) continue;
+          const target = await client.navigate(destination.href);
+          if (target && 'focus' in target) return target.focus();
+        } else if ('focus' in client) {
+          // General service notices have no more specific destination.
+          return client.focus();
+        }
+      } catch { /* ignore invalid url */ }
+    }
+    if (self.clients.openWindow) {
+      return self.clients.openWindow(destination.href);
+    }
+  })());
 });

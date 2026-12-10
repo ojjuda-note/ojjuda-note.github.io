@@ -1,6 +1,6 @@
-/* Shared by the entry preview and member radar, including the in-page handoff. */
-.scope .sweep,.radar-scope .radar-sweep{display:none;animation:none}
-.scope::before,.scope::after,.radar-scope::before,.radar-scope::after{
+/* Member radar rings and readable nearby answers. */
+.radar-scope .radar-sweep{display:none;animation:none}
+.radar-scope::before,.radar-scope::after{
   content:"";
   position:absolute;
   inset:1%;
@@ -19,8 +19,8 @@
   transform-origin:center;
   pointer-events:none;
 }
-.scope::after,.radar-scope::after{transform:scale(.72);opacity:.25}
-.scope .rose,.scope .self,.scope .dot,.radar-scope .scope-self,.radar-scope .scope-person{z-index:2}
+.radar-scope::after{transform:scale(.72);opacity:.25}
+.radar-scope .scope-self,.radar-scope .scope-person{z-index:2}
 @keyframes pajang-ripple{
   0%{transform:scale(.055);opacity:0}
   12%{opacity:.9}
@@ -28,10 +28,10 @@
   100%{transform:scale(1);opacity:0}
 }
 @media(prefers-reduced-motion:no-preference){
-  .scope::before,.scope::after,.radar-scope::before,.radar-scope::after{
+  .radar-scope::before,.radar-scope::after{
     animation:pajang-ripple 9.6s linear infinite;
   }
-  .scope::after,.radar-scope::after{animation-delay:-4.8s}
+  .radar-scope::after{animation-delay:-4.8s}
 }
 
 /* One location marker opens that member's answers to the latest three questions. */

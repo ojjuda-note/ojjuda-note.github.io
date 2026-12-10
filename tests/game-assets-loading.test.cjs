@@ -65,7 +65,7 @@ test('the shell reports slow loading and ignores a timeout after leaving or chan
  for(const transition of ['none','tab','place','account','logout']){
   const f=fixture(),messages=[];
   Object.assign(f.context,{D:{online:true,user:{id:'alice'}},g:{tab:'place',place:{id:'arcade'}},
-   worldGameEntryGate:()=>true,worldGameAssetRequest:0,M:message=>messages.push(message)});
+   worldGameEntryGate:()=>true,worldPlayFeatureAllowed:()=>true,worldGameAssetRequest:0,M:message=>messages.push(message)});
   const start=world.indexOf('function Al('),end=world.indexOf('// User-requested exits ask first;',start);
   assert.ok(start>=0&&end>start);vm.runInContext(world.slice(start,end),f.context);
   f.context.Al('festival');assert.equal(messages.length,1);
@@ -81,7 +81,7 @@ test('the shell reports slow loading and ignores a timeout after leaving or chan
 
 test('administrator Tank entry explains the restriction before loading or opening a game',()=>{
  const messages=[],starts=[];
- const context=vm.createContext({window:{},adminGamePreviewActive:()=>true,M:message=>messages.push(message),worldGameEntryGate:()=>{starts.push('gate');return true;}});
+ const context=vm.createContext({window:{},adminGamePreviewActive:()=>true,M:message=>messages.push(message),worldPlayFeatureAllowed:()=>true,worldGameEntryGate:()=>{starts.push('gate');return true;}});
  const start=world.indexOf('function Al('),end=world.indexOf('// User-requested exits ask first;',start);
  assert.ok(start>=0&&end>start);vm.runInContext(world.slice(start,end),context);
  context.Al('tank');

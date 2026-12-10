@@ -1,6 +1,190 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {newGame,createEngine,advance,WEAPONS,windAt,WIND_MAX,TANK_SCALE} from '../games/tank/engine.mjs';
+import {newGame as createMatch,TANK_MODELS,createEngine,advance,simulateRepair,WEAPONS,windAt,WIND_MAX,TANK_SCALE,roundFor} from '../games/tank/engine.mjs';
+// Keep the historic physics fixtures on the recorded classic rules.
+const newGame=(names,id,seed,time=0)=>createMatch(names,id,seed,time,null);
+for(const field of ['desert','beach','city']){
+ const game=createMatch(['A','B','C'],'map-'+field,17,0,field);
+ assert.equal(game.battlefield,field);assert.equal(new Set(game.tanks.map(t=>t.model)).size,3);
+ assert.deepEqual(createEngine(game).snapshot(),game);
+}
+assert.equal(createMatch(['a','b'],'auto',17).battlefield,'city');
+assert.throws(()=>createMatch(['a','b'],'invalid',17,0,'unknown'),/invalid_options/);
+assert.deepEqual(['needle','bastion','thunder'].map(id=>[TANK_MODELS[id].damage,TANK_MODELS[id].armor]),[[20,.20],[30,.40],[45,.20]]);
+for(const [model,profile] of Object.entries(TANK_MODELS)){
+ for(const defender of Object.keys(TANK_MODELS)){
+  const game=createMatch(['a','b'],'roles',1,0,'desert');
+  game.terrain.fill(150);game.wind=0;
+  Object.assign(game.tanks[0],{x:640,y:300,model});
+  Object.assign(game.tanks[1],{x:656,y:300,model:defender});
+  const e=createEngine(game);e.begin({type:'fire',weapon:0,model,angle:0,power:5,moves:[]});
+  assert.equal(e.view().shots.length,profile.volley);
+  // Isolate direct impact at the center of each blast from terrain and falling damage.
+  const v=e.view();for(const shot of v.shots){shot.delay=0;shot.x=v.tanks[1].x;shot.y=v.tanks[1].y-4;shot.vx=0;shot.vy=0;}
+  e.step();const hp=e.view().tanks[1].hp;
+  const perShot=Math.round(profile.damage/profile.volley*(1-TANK_MODELS[defender].armor));
+  assert.equal(100-hp,perShot*profile.volley,model+' vs '+defender);
+ }
+}
+{
+ const game=createMatch(['A','B'],'lock',19,0,'city',['thunder','needle']);
+ const e=createEngine(game);e.begin({type:'fire',model:'thunder',weapon:6,angle:55,power:40,moves:[]});assert.equal(e.view().tanks[0].model,'thunder');
+ assert.equal(game.tanks[1].model,'needle');
+ assert.throws(()=>createEngine(game).begin({type:'fire',model:'bastion',weapon:6,angle:50,power:20,moves:[]}),/invalid_move/);
+ game.tanks[0].lastAng=40;
+ const alternate=game.tanks[0].model==='needle'?'bastion':'needle';
+ assert.throws(()=>createEngine(game).begin({type:'fire',model:alternate,weapon:0,angle:55,power:40,moves:[]}),/invalid_move/);
+}
+// A turn resumed from the infantry release resolves identically to a tank-only turn.
+{
+ const game=createMatch(['A','B'],'tank-only',23,0,'desert',['bastion','needle']);
+ const old=structuredClone(game),target=old.tanks[0];
+ old.soldiers=[{seat:1,x:target.x+25,y:target.y,dir:-1,hp:3,exit:0,cooldown:0,phase:0,pose:'fire'}];
+ old.tanks[1].crewPending=true;
+ const shot={type:'fire',weapon:0,angle:65,power:48,moves:[]};
+ assert.deepEqual(createEngine(old).snapshot(),game);
+ assert.deepEqual(advance(old,0,shot),advance(game,0,shot));
+}
+// A straight shot ignores wind and shields, crosses earth and damages every intersected tank once.
+{
+ const game=createMatch(['A','B','C','D'],'straight',77,0,'desert',['bastion','needle','thunder','bastion']);
+ game.terrain.fill(150);game.wind=WIND_MAX;
+ game.terrain.fill(95,160,230); // A tall wall blocks the entire shot path.
+ game.tanks.forEach((t,i)=>Object.assign(t,{x:[90,620,830,1150][i],y:300,hp:i?100:40}));
+ const cmd={type:'fire',weapon:3,angle:0,power:95,moves:[]};
+ Object.assign(game.tanks[1],{defense:'reflect'});Object.assign(game.tanks[2],{shield:12});
+ // Last tank stands on a different elevation.
+ game.terrain.fill(175,540,640);game.tanks[3].y=350;
+ for(const hp of [0,41,100]){
+  const denied=structuredClone(game);denied.tanks[0].hp=hp;
+  assert.throws(()=>advance(denied,0,cmd),/piercing_locked/);
+ }
+ for(const angle of [0,14,90,166,180]){
+  const s=structuredClone(game);if(angle>90)s.tanks[0].x=1450;
+  s.wind=angle%2?WIND_MAX:-WIND_MAX;
+  const e=createEngine(s);
+  assert.equal(e.begin({...cmd,angle}),2);
+  const shot=e.view().shots[0],start={x:shot.x,y:shot.y};
+  assert.equal(e.view().shots.length,1);assert.equal(shot.w.name,'관통탄');
+  const rad=angle*Math.PI/180;
+  while(e.view().shots.length){
+   e.step();
+   assert.ok(Math.abs((shot.x-start.x)*Math.sin(rad)+(shot.y-start.y)*Math.cos(rad))<1e-7);
+   assert.equal(e.view().booms.length,0);
+  }
+  assert.ok(Math.min(Math.abs(shot.x),Math.abs(shot.x-s.width),Math.abs(shot.y))<1e-7);
+ }
+ const result=advance(game,0,cmd);assert.equal(result.price,2);
+ assert.deepEqual(result.state.tanks.map(t=>t.hp),[40,85,85,100]);
+ // Five removed cells lower the wall by ten pixels. The roof falls during flight.
+ assert.equal(result.state.terrain[200],100);
+ assert.equal(result.state.tunnels,undefined);
+ const restored=createEngine(JSON.parse(JSON.stringify(result.state))),v=restored.view();
+ for(let cy=0;cy<v.FR;cy++)assert.equal(v.mask[cy*v.GW+200],Number(cy>=100));
+ assert.deepEqual(restored.snapshot().terrain,result.state.terrain);
+ for(const side of [1,-1]){
+  const wall=structuredClone(game);
+  if(side<0)wall.tanks[0].x=790;
+  Object.assign(wall.tanks[3],{x:400,y:190});
+  const aim={...cmd,angle:side>0?0:180};
+  const e=createEngine(wall);e.begin(aim);
+  const heights=new Set();let fellWhileFlying=false,opened=false,closed=false;
+  while(['fly','settle'].includes(e.view().state)){
+   e.step();const scene=e.view(),cx=200;
+   let top=95;while(!scene.mask[top*scene.GW+cx])top++;
+   const gap=scene.mask[143*scene.GW+cx]===0;
+   if(gap)opened=true;
+   if(opened&&!gap)closed=true;
+   heights.add(top);
+   if(scene.shots.length&&top>95&&scene.tanks[3].y>190)fellWhileFlying=true;
+  }
+  assert.ok(opened&&closed&&fellWhileFlying);
+  assert.deepEqual([...heights],[95,96,97,98,99,100]);
+  assert.equal(e.snapshot().tanks[3].y,200);
+  assert.deepEqual(advance(wall,0,aim).state.terrain,e.snapshot().terrain);
+ }
+ // 1.19.0 rooms keep the previous turn intact on opening, then resolve buried voids on the next shot.
+ const oldWall=structuredClone(game);
+ oldWall.tunnels=Array.from({length:5},(_,i)=>[141+i,25,'01']);
+ assert.deepEqual(createEngine(oldWall).snapshot().tunnels,oldWall.tunnels);
+ const resumed=advance(oldWall,0,{...cmd,weapon:0,angle:180,power:80}).state;
+ assert.equal(resumed.tunnels,undefined);assert.equal(resumed.terrain[200],100);
+ assert.equal(resumed.terrain[201],95);
+ const poor=structuredClone(game);poor.tanks[0].hp=1;
+ assert.equal(advance(poor,0,{...cmd,angle:90}).price,2);
+ assert.equal(roundFor(3,'bastion',undefined).name,'분열탄');
+}
+
+// Measure actual impact positions on a flat map, before terrain deformation.
+{
+ const game=createMatch(['A','B'],'range',77,0,'beach',['bastion','needle']);
+ game.wind=0;game.terrain.fill(150);
+ function landing({power,model,side=1,weapon=0,seed=77,classic=false,accuracy=2}){
+  const g={...game,rangeAccuracy:accuracy,weatherSeed:seed,tanks:game.tanks.map(t=>({...t}))};
+  if(classic)delete g.rangeAccuracy;
+  Object.assign(g.tanks[0],{x:side===1?200:g.width-200,y:300,model});
+  Object.assign(g.tanks[1],{x:side===1?25:g.width-25,y:300});
+  const e=createEngine(g);e.begin({type:'fire',angle:side===1?45:135,power,weapon,moves:[]});
+  for(let frame=0;frame<3000&&!e.view().booms.length;frame++)e.step();
+  return e.view().booms[0].x;
+ }
+ for(const side of [1,-1])for(const weapon of [0,6]){
+  const baseline=[18,50,77].map(power=>landing({power,model:'needle',side,weapon,classic:true}));
+  const errors=[];
+  for(const model of ['needle','bastion','thunder']){
+   const deviations=baseline.map(()=>0);let left=false,right=false;
+   for(let seed=0;seed<12;seed++)for(const [index,power] of [18,50,77].entries()){
+    const delta=landing({power,model,side,weapon,seed})-baseline[index];
+    deviations[index]+=Math.abs(delta);
+    if(index===2){
+     left||=delta<0;right||=delta>0;
+     const previous=landing({power,model,side,weapon,seed,accuracy:1})-baseline[index];
+     assert.ok(Math.abs(delta-previous*2.5)<1e-7,'distant shots spread 2.5 times farther at the same tank size');
+    }
+   }
+   assert.ok(deviations[0]<1e-7 && deviations[1]>0 && deviations[2]>2*deviations[1],model+' near/mid/far');
+   assert.ok(left&&right,'long shots can miss on either side');
+   errors.push(deviations[2]);
+  }
+  assert.ok(errors[0]<errors[1] && errors[1]<errors[2],'long-range grouping follows the model');
+ }
+ const command={type:'fire',angle:43,power:73,weapon:6,moves:[],model:'bastion'};
+ const replay=advance(game,0,command);
+ assert.deepEqual(advance(createEngine(game).snapshot(),0,command),replay);
+ assert.equal(replay.state.rangeAccuracy,2);
+ const priorRules={...game,rangeAccuracy:1};delete priorRules.tankSize;
+ assert.equal(advance(priorRules,0,command).state.rangeAccuracy,1);
+ const older={...game};delete older.rangeAccuracy;
+ assert.equal(advance(older,0,command).state.rangeAccuracy,undefined);
+}
+{
+ const game=createMatch(['A','B'],'shield',23,0,'desert',['bastion','needle']);game.terrain.fill(150);game.wind=0;
+ game.tanks.forEach((t,i)=>Object.assign(t,{x:200+900*i,y:300}));
+ const shot={type:'fire',weapon:6,angle:20,power:45,moves:[]},guard=advance(game,0,shot).state;
+ assert.equal(guard.tanks[0].shield,12);assert.equal(createEngine(guard).snapshot().tanks[0].shield,12);
+ const hit=createEngine(guard);hit.begin({...shot,weapon:0});
+ const v=hit.view(),target=v.tanks[0];Object.assign(v.shots[0],{x:target.x,y:target.y-6*v.TS,vx:0,vy:0});hit.step();
+ assert.equal(target.shield,0);assert.equal(target.hp,100,'the barrier absorbs the new armored 12-point hit');
+ const legacy={...guard};delete legacy.modelBalance;
+ const oldHit=createEngine(legacy);assert.equal(oldHit.snapshot().modelBalance,undefined);
+ oldHit.begin({...shot,weapon:0});
+ const ov=oldHit.view(),oldTarget=ov.tanks[0];Object.assign(ov.shots[0],{x:oldTarget.x,y:oldTarget.y-6*ov.TS,vx:0,vy:0});oldHit.step();
+ assert.equal(oldTarget.hp,94,'an existing room retains its original 18-point hit before the barrier');
+ const weak=createEngine(guard);weak.begin({...shot,weapon:0});
+ const wv=weak.view(),covered=wv.tanks[0],pellet=wv.shots[0];
+ Object.assign(pellet,{x:covered.x,y:covered.y-6*wv.TS-13*wv.TS-2,vx:1,vy:0,deviation:null,w:{...pellet.w,dmg:4}});
+ weak.step();assert.equal(covered.hp,100);assert.equal(covered.shield,0,'a weak grazing shot uses the whole barrier');
+ const expire=createEngine(guard);for(let i=0;i<3&&expire.view().turn!==0;i++)expire.skip();
+ assert.equal(expire.view().tanks[0].shield,undefined);
+ const expected={needle:'집중탄',bastion:'방벽탄',thunder:'파쇄탄'};
+ for(const [model,name] of Object.entries(expected)){
+  game.tanks[0].model=model;const e=createEngine(game);assert.equal(e.begin(shot),1);
+  assert.equal(e.view().shots[0].w.name,name);assert.equal(roundFor(6,model,1).name,name);
+  assert.equal(roundFor(6,model,undefined).name,'굴착탄');
+ }
+ const focus=roundFor(6,'needle',1),breach=roundFor(6,'thunder',1);
+ assert.equal(focus.spreadFactor,1/3);assert.equal(breach.r/WEAPONS[0].r,1.5);assert.equal(breach.craterScaleY,2);
+}
 function harmlessTurn(game){
  const t=game.tanks[game.turn];
  return advance(game,game.turn,{type:'fire',weapon:10,angle:t.lastAng??t.ang,power:t.lastPow??t.pow,moves:[]}).state;
@@ -18,7 +202,7 @@ assert.equal(WEAPONS[8].r,200,'nuclear shells restore their original large blast
 const originalRadii=[24,42,14,24,24,24,24,100,200,24,48,18,24];
 WEAPONS.slice(0,originalRadii.length).forEach((w,i)=>assert.ok(Math.abs(w.r-originalRadii[i]*(i===8?1:1.2))<1e-10,'all non-nuclear radii increase by 20%'));
 assert.deepEqual(WEAPONS.slice(0,13).map(w=>w.dmg),[34,24,11,14,34,42,12,0,130,26,0,0,34],'balanced paid damage keeps the free and homing damage unchanged');
-assert.ok(Math.abs(TANK_SCALE/.45-1.15)<1e-10,'tanks are 15% larger');
+assert.equal(TANK_SCALE,.5175*3,'current tanks are three times the previous size');
 // Bedrock halves the map's relief, conserves soil, and still damages sufficiently long falls.
 for(const size of [3,12]){
  const game=newGame(Array.from({length:size},(_,i)=>String(i)),'bedrock-quake',881);
@@ -224,14 +408,26 @@ assert.equal(balancedImpact(8,20).damage,100,'restore the original close-range n
 assert.ok(balancedImpact(8,100).damage>=95&&balancedImpact(8,150).damage>60,'restore nuclear damage and falling at the outer blast');
 const splitImpact=balancedImpact(3);assert.equal(splitImpact.bursts.length,5);assert.ok(splitImpact.bursts.every(b=>b.w.dmg===14&&b.r===WEAPONS[0].r));
 assert.ok(splitImpact.damage>=24,'paid split fire gains useful concentrated damage');
-const collisionGame=newGame(['self','target','far'],'larger-tanks',881);collisionGame.wind=0;collisionGame.terrain.fill(150);
+const collisionGame=createMatch(['self','target','far'],'larger-tanks',881);collisionGame.wind=0;collisionGame.terrain.fill(150);
 collisionGame.tanks.forEach((t,i)=>Object.assign(t,{x:[300,900,1400][i],y:300,vy:0}));
-for(const [offset,hit] of [[5.8,true],[6.5,false]]){
- const e=createEngine(collisionGame);e.begin({type:'fire',weapon:0,angle:45,power:55,moves:[]});
+for(const [offset,hit] of [[12*TANK_SCALE-.2,true],[12*TANK_SCALE+.2,false]]){
+ const e=createEngine(collisionGame);assert.equal(e.view().TS,TANK_SCALE);e.begin({type:'fire',weapon:0,angle:45,power:55,moves:[]});
  const s=e.view().shots[0],tip=18*TANK_SCALE/Math.sqrt(2);
  assert.ok(Math.abs(s.x-(300+tip))<1e-10);assert.ok(Math.abs(s.y-(300-9*TANK_SCALE-tip))<1e-10,'the shell starts at the enlarged barrel tip');
  Object.assign(s,{x:900+offset,y:300-6*TANK_SCALE,vx:0,vy:-.15*.35/2,age:99});e.step();
  assert.equal(e.view().booms.length,hit?1:0,'the hit boundary grows with the visible tank');
+}
+{
+ const previous={...collisionGame};delete previous.tankSize;
+ assert.equal(createEngine(previous).view().TS,.5175,'saved games retain their original geometry');
+ for(const model of Object.keys(TANK_MODELS)){
+  const e=createEngine(collisionGame);Object.assign(e.view().tanks[0],{model});
+  e.begin({type:'fire',angle:180,weapon:0,power:24,moves:[]});
+  assert.equal(e.view().shots[0].x,300-18*TANK_SCALE);
+  assert.equal(e.view().shots[0].y,300-9*TANK_SCALE);
+ }
+ const atEdge=createEngine(collisionGame);atEdge.view().tanks[0].x=Math.ceil(13.5*TANK_SCALE);
+ assert.equal(atEdge.move(-1),false,'enlarged tracks stay inside the map');
 }
 const gusts=Array.from({length:100000},(_,i)=>windAt(123456+i%17,1700000000000+i*2800+(i%2800)));
 const strengths=gusts.map(w=>Math.round(Math.abs(w)/WIND_MAX*10));
@@ -268,6 +464,108 @@ for(const direction of [-1,1]){
   else assert.ok(drift-prior>4&&drift-prior<5,'each displayed step gently increases the drift');
   if(level===10)assert.ok(drift>46&&drift<47,'even the strongest wind has half the previous drift');
   prior=drift;
+ }
+}
+{
+ const saved=createMatch(['A','B'],'energy',13);saved.tanks[0].hp=90;
+ const result=simulateRepair(saved,0,[]);
+ assert.equal(result.tanks[0].hp,100);assert.equal(result.before,90);assert.equal(saved.tanks[0].hp,90);
+ const restored={...saved,tanks:result.tanks};
+ assert.equal(createEngine(restored).snapshot().tanks[0].repaired,true);
+ assert.throws(()=>simulateRepair(restored,0,[]),/repair_used/);
+ assert.throws(()=>simulateRepair(saved,1,[]),/not_your_turn/);
+ const engine=createEngine(restored);engine.skip();
+ while(engine.view().turn!==0&&!engine.view().over)engine.skip();
+ assert.equal(engine.view().tanks[0].repaired,undefined);
+ saved.tanks[0].hp=0;assert.throws(()=>simulateRepair(saved,0,[]),/already_eliminated/);
+}
+// Defensive equipment travels with the tank and reacts to the actual incoming projectile.
+{
+ const sample=createMatch(['A','B'],'equipment',13,0,'city',['needle','needle']);
+ sample.terrain.fill(150);sample.wind=0;
+ sample.tanks.forEach((t,i)=>Object.assign(t,{x:300+i*500,y:300,vy:0}));
+ const cmd={type:'fire',weapon:0,angle:165,power:65,moves:[]};
+ const equipped=advance(sample,0,{...cmd,defense:'reflect'}).state;
+ assert.equal(equipped.tanks[0].defense,'reflect');
+ assert.deepEqual(createEngine(equipped).snapshot().tanks[0].usedDefense,['reflect']);
+ for(const defense of ['deflect','reflect','cushion']){
+  const e=createEngine(sample),t=e.view().tanks[1];t.defense=defense;t.usedDefense=[defense];e.begin(cmd);
+  const shot=e.view().shots[0],center=t.y-6*e.view().TS;
+  Object.assign(shot,{x:t.x-(defense==='deflect'?45:6),y:center,vx:6,vy:1,deviation:null});
+  e.step();
+  if(defense==='deflect'){assert.ok(shot.vx>0&&shot.vy>0&&shot.bend,'the incoming tangent is retained at first contact');assert.equal(t.hp,100);}
+  if(defense==='reflect'){assert.ok(shot.vx<0&&shot.vy<0);assert.equal(t.hp,100);}
+  if(defense==='cushion')assert.equal(t.hp,92,'one incoming armored 16-point hit is halved');
+  assert.equal(t.defense,undefined);assert.deepEqual(t.usedDefense,[defense]);
+ }
+ // A near-tangent path hits the painted rim before the shell reaches the hull.
+ for(const side of [-1,1]){
+  const e=createEngine(sample),guard=e.view().tanks[1],scale=e.view().TS;
+  guard.defense='reflect';e.begin(cmd);const s=e.view().shots[0];
+  Object.assign(s,{x:guard.x-side*2,y:guard.y-6*scale-16*scale-2,vx:side*5,vy:0,deviation:null});
+  e.step();assert.equal(guard.defense,undefined);assert.ok(s.vx*side<0);
+ }
+ for(const incoming of [-6,6]){
+  const e=createEngine(sample),guard=e.view().tanks[1],scale=e.view().TS;
+  guard.defense='deflect';e.begin(cmd);const s=e.view().shots[0],side=Math.sign(incoming);
+  Object.assign(s,{x:guard.x-side*38*scale,y:guard.y-6*scale-3,vx:incoming,vy:1,deviation:null});
+  const headings=[Math.atan2(s.vy,side*s.vx)];
+  e.step();assert.ok(s.bend);assert.equal(guard.defense,undefined);
+  while(s.bend&&headings.length<90){headings.push(Math.atan2(s.vy,side*s.vx));e.step();}
+  assert.ok(headings.length>6&&headings.length<90);assert.ok(s.vy<0&&side*s.vx>0);
+  assert.ok(headings.slice(1).every((a,i)=>Math.abs(a-headings[i])<.2),'no single frame makes a sharp corner');
+  assert.ok(s.trail.length>=2*headings.length);assert.equal(guard.hp,100);
+ }
+ {
+  const e=createEngine(sample),guard=e.view().tanks[1],scale=e.view().TS;
+  guard.defense='reflect';e.begin(cmd);const s=e.view().shots[0];
+  Object.assign(s,{x:guard.x,y:guard.y-6*scale-16*scale-6,vx:4,vy:0,deviation:null});
+  e.step();assert.equal(guard.defense,'reflect','a shell clearly outside the ring does not use it');
+ }
+ // A reflected shell can immediately hit its original shooter with the original shell power.
+ {
+  const e=createEngine(sample),[source,guard]=e.view().tanks;guard.defense='reflect';source.defense='cushion';
+  e.begin(cmd);const shot=e.view().shots[0],dy=6*e.view().TS;
+  Object.assign(shot,{x:guard.x-6,y:guard.y-dy,vx:6,vy:0,deviation:null});e.step();
+  Object.assign(shot,{x:source.x+5,y:source.y-dy});e.step();
+  assert.equal(source.hp,92);assert.equal(source.defense,undefined);assert.equal(guard.hp,100);
+ }
+ function splash(defense){
+  const e=createEngine(sample),target=e.view().tanks[1];target.defense=defense;e.begin(cmd);
+  Object.assign(e.view().shots[0],{x:target.x+20,y:target.y,vx:0,vy:0,deviation:null});
+  for(let i=0;i<100&&target.hp===100;i++)e.step();
+  return 100-target.hp;
+ }
+ const splashDamage=splash(undefined);assert.ok(splashDamage>0);assert.equal(splash('cushion'),Math.ceil(splashDamage/2));
+ const blocked=structuredClone(sample);blocked.tanks[0].usedDefense=['reflect'];
+ assert.throws(()=>createEngine(blocked).begin({...cmd,defense:'reflect'}),/defense_unavailable/);
+ blocked.tanks[0].defense='reflect';
+ assert.throws(()=>createEngine(blocked).begin({...cmd,defense:'deflect'}),/defense_unavailable/);
+ for(const hp of [100,20,19,10,9,1,0]){
+  const test=structuredClone(sample);test.tanks[0].hp=hp;
+  const e=createEngine(test),nuke={...cmd,weapon:8};
+  if([1,9,10,19].includes(hp)){assert.equal(e.begin(nuke),5);assert.equal(e.view().shots.length,1);}
+  else assert.throws(()=>e.begin(nuke),/nuclear_locked/);
+ }
+}
+// Identical launches measure wind drift independently of the tank's own dispersion.
+for(const field of ['desert','beach','city']){
+ const game=createMatch(['self','other'],'strong-wind-flight',881,0,field);
+ assert.equal(game.windRules,2);
+ game.terrain.fill(150);game.tanks.forEach((t,i)=>Object.assign(t,{x:i?1400:400,y:300,model:'needle'}));
+ function flightX(state,wind){
+  const e=createEngine({...state,wind});e.begin({type:'fire',weapon:0,angle:90,power:80,moves:[]});
+  for(let frame=0;frame<200;frame++)e.step();
+  return e.view().shots[0].x;
+ }
+ const older={...game};delete older.windRules;
+ const calm=flightX(game,0);assert.equal(flightX(older,0),calm);
+ for(const level of [-10,-4,3,10]){
+  const wind=level*WIND_MAX/10,drift=flightX(game,wind)-calm;
+  assert.ok(Math.abs(drift-2*(flightX(older,wind)-calm))<1e-7);
+  const saved={...game,wind},shot={type:'fire',weapon:0,angle:65,power:65,moves:[]};
+  const after=advance(saved,0,shot).state;
+  assert.equal(after.windRules,2);assert.deepEqual(advance(createEngine(saved).snapshot(),0,shot).state,after);
  }
 }
 // Measure actual turn changes too: globally rerolling repeats would distort 70/20/10.

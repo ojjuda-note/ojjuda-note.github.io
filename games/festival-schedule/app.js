@@ -2,13 +2,11 @@ import {
   CATEGORIES, SECTIONS, sectionOf, REGIONS, todayKST, parseDate, isoDate, addDays,
   monthRange, periodRange, overlaps, eventStatus, filterEvents,
   formatRange, createICS, hasEventDates, isDateUndecided, attendanceValue, attendanceBand
-} from './core.js?v=20261106-festival-scale1';
+} from './core.js?v=20261202-festival-review1';
 
 const $ = (id) => document.getElementById(id);
 const SAVE_KEY = 'ojjuda.festival.saved.v1';
-const DATA_URL = new URL('./events.json', import.meta.url);
-const MAP_URL = new URL('./assets/korea-provinces.json', import.meta.url);
-const NATIONAL_BOUNDS = [[33.0, 124.7], [38.65, 131.95]];
+const DATA_URL = new URL(globalThis.OjjudaOutingSources.festivals, import.meta.url);
 const VIEW_MODES = ['map', 'calendar', 'list'];
 const PERIODS = ['upcoming', 'weekend', 'month', 'undecided', 'all', 'custom'];
 const OWN_QUERY_KEYS = ['q', 'region', 'category', 'period', 'from', 'to', 'date', 'view', 'month', 'saved', 'sort', 'scale', 'event'];
@@ -69,7 +67,7 @@ function readSaved() {
 function readRoute() {
   const p = new URLSearchParams(location.search);
   const selectedDate = validDate(p.get('date')) ? p.get('date') : '';
-  const sort = ['date', 'name', 'region', 'scale_desc', 'scale_asc'].includes(p.get('sort')) ? p.get('sort') : 'date';
+  const sort = ['distance', 'date', 'name', 'region', 'scale_desc', 'scale_asc'].includes(p.get('sort')) ? p.get('sort') : 'distance';
   const scale = ['all', 'under10k', '10kto50k', '50kto200k', '200kto1m', 'over1m', 'unknown'].includes(p.get('scale')) ? p.get('scale') : 'all';
   return {
     query: (p.get('q') || '').slice(0, 300),
@@ -94,19 +92,34 @@ let eventById = new Map();
 let updatedAt = '';
 let currentEventId = '';
 let filteredEvents = [];
+const eventsPerPage = 25;
+let listPage = 0;
+let nearbyListOnly = false;
 let map;
-let markerLayer;
+let placePins;
 let provinceLayer;
-let labelLayer;
-let tileLayer;
+let background;
 let locationMarker;
-let mapReady = false;
+let locating = false;
+let cancelLocationRequest = null;
+let pendingLocationIntent = null;
+let locationExpiryTimer, locationPermission, locationEntryRequest = 0;
+const LOCATION_FEEDBACK_MS = 4000;
+const LOCATION_TIMEOUT_MS = 12000;
+const LOCATION_PERMISSION_LIMIT_MS = 60000;
+const LOCATION_MAX_AGE_MS = 300000;
 let loading = false;
-let detailMap = false;
+let hasLoadedData = false;
+let dataLoadError = false;
+let lastLoadedAt = 0;
+const DATA_REFRESH_MS = 300000;
+let geoFeatures = [];
 let toastTimer;
 let previousFocus;
 let restoringRoute = false;
 let frameRequest = 0;
+let searchComposing = false;
+const dateLabelFormatter = new Intl.DateTimeFormat('ko-KR', { timeZone: 'UTC', month: 'long', day: 'numeric', weekday: 'short' });
 
 function writeRoute({ push = false } = {}) {
   if (restoringRoute) return;
@@ -119,9 +132,9 @@ function writeRoute({ push = false } = {}) {
     from: state.period === 'custom' ? state.from : '', to: state.period === 'custom' ? state.to : '',
     date: state.selectedDate, view: state.view === 'map' && state.period !== 'undecided' ? '' : state.view,
     month: state.month === today.slice(0, 7) ? '' : state.month,
-    saved: state.savedOnly ? '1' : '', sort: ['date', 'distance'].includes(state.sort) ? '' : state.sort,
+    saved: state.savedOnly ? '1' : '', sort: state.sort === 'distance' ? '' : state.sort,
     scale: state.scale === 'all' ? '' : state.scale,
-    event: currentEventId
+    event: currentEventId || (!hasLoadedData ? new URLSearchParams(location.search).get('event') || '' : '')
   };
   Object.entries(values).forEach(([key, value]) => { if (value) url.searchParams.set(key, value); });
   if (url.href !== location.href) {
@@ -132,10 +145,14 @@ function writeRoute({ push = false } = {}) {
   }
 }
 function updateState(changes, { fit = false } = {}) {
+  const sameResults = Object.keys(changes).length === 1 && ['map','list'].includes(changes.view) && state.view !== 'calendar';
+  if (!sameResults) listPage = 0;
+  if ('sort' in changes || ('view' in changes && !sameResults)) nearbyListOnly = false;
+  if (('view' in changes || 'sort' in changes) && pendingLocationIntent?.kind === 'nearby') cancelLocationRequest(false);
   state = { ...state, ...changes };
   if (state.category !== 'festival') {
     state.scale = 'all';
-    if (state.sort === 'scale_desc' || state.sort === 'scale_asc') state.sort = 'date';
+    if (state.sort === 'scale_desc' || state.sort === 'scale_asc') state.sort = 'distance';
   }
   if (state.selectedDate && state.view === 'calendar') state.month = state.selectedDate.slice(0, 7);
   syncControls();
@@ -150,7 +167,7 @@ function toast(message) {
   toastTimer = setTimeout(() => $('toast').classList.remove('show'), 3700);
 }
 function dateLabel(iso) {
-  return new Intl.DateTimeFormat('ko-KR', { timeZone: 'UTC', month: 'long', day: 'numeric', weekday: 'short' }).format(parseDate(iso));
+  return dateLabelFormatter.format(parseDate(iso));
 }
 function displayStatus(event) {
   const key = eventStatus(event, today);
@@ -161,7 +178,7 @@ function displayStatus(event) {
   return { key, label: STATUS_LABELS[key] || key };
 }
 function syncControls() {
-  if ($('search').value !== state.query) $('search').value = state.query;
+  if (!searchComposing && $('search').value !== state.query) $('search').value = state.query;
   $('region').value = state.region;
   $('period').value = state.period;
   $('sort').value = state.sort;
@@ -186,10 +203,22 @@ function syncControls() {
     button.setAttribute('aria-pressed', String(active));
   });
   $('saved-toggle').setAttribute('aria-pressed', String(state.savedOnly));
-  $('nearby-search').setAttribute('aria-pressed', String(state.sort === 'distance' && !!state.position));
-  $('nearby-search-label').textContent = state.sort === 'distance' && state.position ? '내 주변 거리순 해제' : '내 주변 행사 찾기';
+  $('nearby-search').setAttribute('aria-pressed', String(nearbyListOnly));
+  $('nearby-search-label').textContent = locating ? '확인 중' : nearbyListOnly ? '거리순' : '내 주변';
+  for (const id of ['nearby-search', 'map-locate-direct']) {
+    const button = $(id);
+    button.setAttribute('aria-busy', String(locating));
+    if (id !== 'nearby-search') {
+      const label = locating ? '위치 확인 취소' : '내 위치';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+      const caption = button.querySelector('span:last-child');
+      if (caption) caption.textContent = locating ? '취소' : '내 위치';
+    }
+  }
   $('workspace').dataset.view = state.view;
   $('map-panel').hidden = state.view !== 'map';
+  if (state.view === 'map') background?.show(); else background?.hide();
   $('calendar-panel').hidden = state.view !== 'calendar';
   $('selection-bar').hidden = !state.selectedDate;
   $('selected-date-label').textContent = state.selectedDate ? `${dateLabel(state.selectedDate)} 열리는 행사` : '';
@@ -199,7 +228,7 @@ function getBaseEvents() {
   return filterEvents(events, { ...state, selectedDate: '', saved }, today);
 }
 function distanceKm(event, position = state.position) {
-  if (!position || !Number.isFinite(event.lat) || !Number.isFinite(event.lng)) return Infinity;
+  if (!position || !window.OjjudaOutingPins.hasPoint(event)) return Infinity;
   const radians = degrees => degrees * Math.PI / 180;
   const latitude = radians(event.lat - position.lat);
   const longitude = radians(event.lng - position.lng);
@@ -209,37 +238,76 @@ function distanceKm(event, position = state.position) {
 function formatDistance(km) { return km < 10 ? `${km.toFixed(1)}km` : `${Math.round(km).toLocaleString('ko-KR')}km`; }
 function getVisibleEvents() {
   let result = filterEvents(events, { ...state, saved }, today);
+  if (nearbyListOnly) result = result.filter(window.OjjudaOutingPins.hasPoint);
   if (state.view === 'calendar') {
     const month = monthRange(state.month);
     result = result.filter(event => overlaps(event, month.start, month.end));
   }
-  if (state.sort === 'distance' && state.position) result.sort((a, b) => distanceKm(a) - distanceKm(b));
+  if (state.sort === 'distance' && state.position) {
+    const distances = new Map(result.map(event => [event.id, distanceKm(event)]));
+    const region = state.position.region;
+    result.sort((a, b) => {
+      const da = distances.get(a.id), db = distances.get(b.id);
+      if (Number.isFinite(da) && Number.isFinite(db)) return da - db;
+      if (Number.isFinite(da)) return -1;
+      if (Number.isFinite(db)) return 1;
+      return Number(b.region === region) - Number(a.region === region);
+    });
+  }
   return result;
 }
 function render() {
-  if (loading) return;
+  if (!hasLoadedData) {
+    if (dataLoadError && !loading) renderDataError();
+    return;
+  }
+  today = todayKST();
   filteredEvents = getVisibleEvents();
-  const heading = state.period === 'undecided' ? '일정 미정' : state.savedOnly ? '저장한 행사' : state.region !== 'all' ? `${state.region} 행사` : '전국 행사';
+  const heading = nearbyListOnly ? '내 주변 축제일정' : state.period === 'undecided' ? '일정 미정' : state.savedOnly ? '저장한 행사' : (state.region === 'all' ? '전국' : state.region) + ' 축제일정';
   $('results-heading').firstChild.textContent = `${heading} `;
-  $('result-count').textContent = filteredEvents.length;
+  $('result-count').textContent = filteredEvents.length.toLocaleString('ko-KR');
   const savedCount = events.filter(event => saved.has(event.id)).length;
   $('saved-count').textContent = savedCount;
   $('saved-count').hidden = savedCount === 0;
   const month = Number(state.month.slice(5, 7));
-  $('list-label').textContent = state.sort === 'distance' && state.position ? '내 위치에서 가까운 순 · 직선거리' : state.period === 'undecided' ? '개최 예정 · 날짜 발표 전' : state.selectedDate ? `${dateLabel(state.selectedDate)}의 일정` : state.view === 'calendar' ? `${month}월의 일정` : state.sort === 'region' ? '지역별로 모아보기' : state.sort === 'name' ? '이름순으로 모아보기' : state.sort === 'scale_desc' ? '방문객 규모 큰 순 · 미확인 마지막' : state.sort === 'scale_asc' ? '방문객 규모 작은 순 · 미확인 마지막' : '가까운 일정부터';
+  $('list-label').textContent = state.sort === 'distance' ? state.position ? '내 위치에서 가까운 순 · 직선거리' : '위치 확인 전 · 일정순' : state.period === 'undecided' ? '개최 예정 · 날짜 발표 전' : state.selectedDate ? `${dateLabel(state.selectedDate)}의 일정` : state.view === 'calendar' ? `${month}월의 일정` : state.sort === 'region' ? '지역별로 모아보기' : state.sort === 'name' ? '이름순으로 모아보기' : state.sort === 'scale_desc' ? '방문객 규모 큰 순 · 미확인 마지막' : state.sort === 'scale_asc' ? '방문객 규모 작은 순 · 미확인 마지막' : '가까운 일정부터';
   const undecidedCount = filterEvents(events, { ...state, period: 'undecided', selectedDate: '', from: '', to: '', saved }, today).length;
   $('planning-bar').hidden = undecidedCount === 0 && state.period !== 'undecided';
   $('planning-note').textContent = state.period === 'undecided' ? '날짜가 발표되면 캘린더에 표시해요.' : '날짜 발표를 기다리는 행사도 있어요.';
   $('undecided-toggle').textContent = state.period === 'undecided' ? '전체 일정 보기' : `일정 미정 ${undecidedCount}개 보기`;
   $('undecided-toggle').setAttribute('aria-pressed', String(state.period === 'undecided'));
-  const unlocatedCount = filteredEvents.filter(event => !Number.isFinite(event.lat) || !Number.isFinite(event.lng)).length;
-  $('location-note').hidden = state.view !== 'map' || unlocatedCount === 0;
-  $('location-note').textContent = `지도 위치 확인 전 ${unlocatedCount}개는 목록에서 확인할 수 있어요.`;
+  renderLocationNote();
   $('checked-at').textContent = (updatedAt || '').slice(0, 10).replaceAll('-', '.') || '확인 중';
+  $('data-status').hidden = !dataLoadError;
+  $('data-status').textContent = dataLoadError ? '최신 자료 연결 실패 · 이전에 불러온 자료를 표시 중' : '';
   renderList();
-  renderCalendar();
-  renderMapMarkers();
-  updateProvinceStyles();
+  if (state.view === 'calendar') renderCalendar();
+  if (state.view === 'map') renderMapMarkers();
+}
+function renderLocationNote() {
+  const missing = filteredEvents.filter(event => !window.OjjudaOutingPins.hasPoint(event));
+  const mapped = map ? filteredEvents.length - missing.length : 0;
+  const mapView = state.view === 'map';
+  const distanceView = state.sort === 'distance' && !!state.position;
+  $('map-coverage').hidden = !mapView;
+  if (mapView) window.OjjudaOutingPins.coverage($('map-coverage'), mapped, filteredEvents.length, () => $('view-list').click(),
+    mapped && filteredEvents.some(event => event.geoApprox && window.OjjudaOutingPins.hasPoint(event)) ? '점선은 대략적 위치' : '');
+  const note = $('location-note');
+  const localRegion = distanceView && REGIONS.includes(state.position.region) && state.position.region !== state.region ? state.position.region : '';
+  note.hidden = mapView || !distanceView || (!missing.length && !localRegion);
+  note.replaceChildren();
+  if (note.hidden) return;
+  if (missing.length) note.append(document.createTextNode(`거리 미확인 ${missing.length}개도 함께 표시해요.`));
+  if (localRegion) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.regionList = localRegion;
+    button.textContent = `내 지역 ${localRegion} 전체 보기`;
+    const shortcuts = document.createElement('div');
+    shortcuts.className = 'location-shortcuts';
+    shortcuts.append(button);
+    note.append(shortcuts);
+  }
 }
 function compactDateRange(event) {
   if (isDateUndecided(event)) return event.dateNote;
@@ -270,22 +338,34 @@ function cardMarkup(event) {
   const status = displayStatus(event);
   const isSaved = saved.has(event.id);
   const distance = state.sort === 'distance' ? distanceKm(event) : Infinity;
-  return `<article class="event-card ${status.key === 'ended' ? 'is-ended' : ''} ${isDateUndecided(event) ? 'is-undecided' : ''}" data-event-card="${escapeHTML(event.id)}" style="--category-color:${category.ink}">
-    <button class="card-main" data-open-event="${escapeHTML(event.id)}" aria-label="${escapeHTML(event.title)} 상세 정보">
-      <span class="card-topline"><span class="card-category">${escapeHTML(categoryLabel(event))}</span><span class="card-status ${status.key}">${status.label}</span></span>
-      <strong class="card-title">${escapeHTML(event.title)}</strong>
-      <span class="card-meta"><span class="card-date" title="${escapeHTML(formatRange(event))}">${escapeHTML(compactDateRange(event))}</span><span class="card-location">${escapeHTML([...new Set([event.region, event.city].filter(Boolean))].join(' '))}</span>${Number.isFinite(distance) ? `<span class="card-distance">내 위치에서 ${formatDistance(distance)}</span>` : ''}</span>
+  return `<article class="event-card outing-card ${status.key === 'ended' ? 'is-ended' : ''} ${isDateUndecided(event) ? 'is-undecided' : ''}" data-event-card="${escapeHTML(event.id)}" style="--category-color:${category.ink}">
+    <button class="card-main outing-card-main" data-open-event="${escapeHTML(event.id)}" aria-label="${escapeHTML(event.title)} 상세 정보">
+      <span class="card-topline outing-card-meta"><span class="card-category">${escapeHTML(categoryLabel(event))}</span><span class="card-status ${status.key}">${status.label}</span></span>
+      <strong class="card-title outing-card-name">${escapeHTML(event.title)}</strong>
+      <span class="card-meta outing-card-info"><span class="card-date" title="${escapeHTML(formatRange(event))}">${escapeHTML(compactDateRange(event))}</span><span class="card-location">${escapeHTML([...new Set([event.region, event.city].filter(Boolean))].join(' '))}</span>${Number.isFinite(distance) ? `<span class="card-distance">내 위치에서 ${event.geoApprox || state.position?.accuracy > 100 ? '약 ' : ''}${formatDistance(distance)}</span>` : state.sort === 'distance' && state.position ? '<span class="card-distance is-unknown">거리 미확인</span>' : ''}</span>
       ${sectionOf(event) === 'festival' ? `<span class="card-attendance ${attendanceValue(event) === null ? 'is-unknown' : ''}">${escapeHTML(attendanceText(event))}</span>` : ''}
     </button>
-    <button class="card-save ${isSaved ? 'saved' : ''}" data-save-event="${escapeHTML(event.id)}" aria-pressed="${isSaved}" aria-label="${escapeHTML(event.title)} ${isSaved ? '관심 행사에서 해제' : '관심 행사로 저장'}">${icon('bookmark')}</button>
+    <button class="card-save outing-card-save ${isSaved ? 'saved' : ''}" data-save-event="${escapeHTML(event.id)}" aria-pressed="${isSaved}" aria-label="${escapeHTML(event.title)} ${isSaved ? '관심 행사에서 해제' : '관심 행사로 저장'}">${icon('bookmark')}</button>
   </article>`;
 }
 function renderList() {
+  const list = $('event-list');
+  const pageCount = Math.ceil(filteredEvents.length / eventsPerPage);
+  listPage = Math.max(0, Math.min(listPage, pageCount - 1));
+  $('list-pages').hidden = pageCount <= 1;
   if (filteredEvents.length) {
-    $('event-list').innerHTML = filteredEvents.map(cardMarkup).join('');
+    const start = listPage * eventsPerPage;
+    list.innerHTML = filteredEvents.slice(start, start + eventsPerPage).map(cardMarkup).join('');
+    $('prev-page').disabled = listPage === 0;
+    $('next-page').disabled = listPage + 1 >= pageCount;
+    $('list-page-number').textContent = `${listPage + 1} / ${pageCount}`;
     return;
   }
-  const archive = state.period !== 'undecided' && state.category === 'festival' && events.some(event => event.category === 'campus' && hasEventDates(event) && event.end < today);
+  if (nearbyListOnly) {
+    list.innerHTML = '<div class="empty-state"><h3>조건에 맞는 주변 행사가 없어요</h3><button data-action="ordinary-results">일반 목록 보기</button></div>';
+    return;
+  }
+  const archive = state.period !== 'undecided' && state.region === 'all' && (state.category === 'campus' || /대학|캠퍼스|학교/.test(state.query)) && events.some(event => event.category === 'campus' && hasEventDates(event) && event.end < today);
   const reversed = state.period === 'custom' && state.from && state.to && state.from > state.to;
   const title = reversed ? '선택한 날짜를 확인해 주세요' : state.savedOnly ? '저장한 행사가 보이지 않아요' : '조건에 맞는 행사가 없어요';
   const description = state.scale !== 'all' ? '해당 규모의 공식 방문객 자료가 아직 없어요. 규모 미확인 또는 다른 구간도 확인해 보세요.' : reversed ? '종료일이 시작일보다 앞서 있어요.' : state.savedOnly ? '행사의 책갈피를 눌러 저장하거나, 선택한 검색 조건을 바꿔보세요.' : state.period === 'undecided' ? '이 조건에서 공식 개최 예고가 확인된 일정 미정 행사는 아직 없어요.' : archive ? '대학축제는 주로 학기 중에 열려요. 확인된 지난 축제도 볼 수 있어요.' : '지역·날짜·종류를 바꾸면 다른 즐거움을 찾을 수 있어요.';
@@ -298,7 +378,7 @@ function renderCalendar() {
   const numDays = parseDate(range.end).getUTCDate();
   const rows = Math.ceil((first.getUTCDay() + numDays) / 7);
   const total = rows * 7;
-  const base = getBaseEvents();
+  const base = getBaseEvents().filter(event => hasEventDates(event));
   const period = periodRange(state.period, today, state.from, state.to);
   $('calendar-month').textContent = `${first.getUTCFullYear()}년 ${first.getUTCMonth() + 1}월`;
   $('calendar-grid').style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
@@ -306,7 +386,7 @@ function renderCalendar() {
   for (let offset = 0; offset < total; offset++) {
     const date = addDays(firstCell, offset);
     const insidePeriod = !period || (date >= period.start && date <= period.end);
-    const dayEvents = insidePeriod ? base.filter(event => overlaps(event, date, date)) : [];
+    const dayEvents = insidePeriod ? base.filter(event => event.start <= date && event.end >= date) : [];
     const classes = ['calendar-day', date.slice(0, 7) !== state.month ? 'outside' : '', date === today ? 'today' : '', date === state.selectedDate ? 'selected' : ''].filter(Boolean).join(' ');
     const previews = dayEvents.slice(0, 2).map(event => {
       const cat = CATEGORIES[event.category];
@@ -315,7 +395,7 @@ function renderCalendar() {
       return `<span class="calendar-event" style="--event-bg:${cat.bg};--event-color:${cat.ink}" title="${escapeHTML(title)}">${escapeHTML(title)}</span>`;
     }).join('');
     const dots = [...new Set(dayEvents.map(event => event.category))].map(category => `<i style="background:${CATEGORIES[category].color}"></i>`).join('');
-    days.push(`<button class="${classes}" data-calendar-date="${date}" aria-label="${escapeHTML(dateLabel(date))}, 행사 ${dayEvents.length}개" aria-pressed="${date === state.selectedDate}"${date === today ? ' aria-current="date"' : ''}><span class="day-number">${parseDate(date).getUTCDate()}</span>${previews}${dayEvents.length > 2 ? `<span class="calendar-more">+${dayEvents.length - 2}개 더</span>` : ''}<span class="day-dots">${dots}${dayEvents.length ? `<span>${dayEvents.length}</span>` : ''}</span></button>`);
+    days.push(`<button class="${classes}" data-calendar-date="${date}" aria-label="${escapeHTML(dateLabel(date))}, 행사 ${dayEvents.length}개" aria-pressed="${date === state.selectedDate}"${date === today ? ' aria-current="date"' : ''}${insidePeriod ? '' : ' disabled title="선택한 검색 기간 밖"'}><span class="day-number">${parseDate(date).getUTCDate()}</span>${previews}${dayEvents.length > 2 ? `<span class="calendar-more">+${dayEvents.length - 2}개 더</span>` : ''}<span class="day-dots">${dots}${dayEvents.length ? `<span>${dayEvents.length}</span>` : ''}</span></button>`);
   }
   $('calendar-grid').innerHTML = days.join('');
 }
@@ -338,7 +418,9 @@ function renderDetail(event) {
   const mapQuery = [event.region, event.city, event.venue].filter(Boolean).join(' ');
   const mapURL = `https://map.naver.com/p/search/${encodeURIComponent(event.address || mapQuery)}`;
   const undecided = isDateUndecided(event);
-  const hasLocation = Number.isFinite(event.lat) && Number.isFinite(event.lng);
+  const hasLocation = window.OjjudaOutingPins.hasPoint(event);
+  const namedVenue = typeof event.venue === 'string' && event.venue.trim() && !/장소\s*(미정|발표\s*전|추후|미확인)|미정$/.test(event.venue);
+  const canSearchVenue = hasLocation || (event.locationStatus !== 'undecided' && event.locationStatus !== 'planned' && (event.address || namedVenue));
   const unavailable = undecided || ['cancelled', 'postponed'].includes(status.key);
   const access = Array.isArray(event.accessNote) ? event.accessNote.join(' · ') : event.accessNote || (event.category === 'campus' ? '외부인 출입·공연 관람 조건은 학교 공식 안내를 확인해 주세요.' : '세부 입장 조건은 공식 안내를 확인해 주세요.');
   const statusNote = status.key === 'cancelled' ? `취소된 행사입니다.${hasEventDates(event) ? ' 아래 날짜는 기존에 공지된 일정입니다.' : ''}` : status.key === 'postponed' ? `연기된 행사입니다. 새 일정은 공식 공지를 확인해 주세요.${hasEventDates(event) ? ' 아래 날짜는 기존 일정입니다.' : ''}` : undecided ? '공식 개최 계획이 발표됐어요. 정확한 날짜는 아직 발표 전이며 예정 시기는 바뀔 수 있어요.' : event.statusNote || '';
@@ -353,7 +435,7 @@ function renderDetail(event) {
     <dl class="detail-facts">
       <dt>${icon('calendar')}일정</dt><dd>${escapeHTML(formatRange(event))}</dd>
       <dt>${icon('clock')}시간</dt><dd>${escapeHTML(event.scheduleNote || '공식 안내 확인')}</dd>
-      <dt>${icon('pin')}장소</dt><dd>${escapeHTML(event.venue || '장소 미정')}${event.address ? `<small>${escapeHTML(event.address)}</small>` : ''}${hasLocation ? `<a class="venue-link" href="${escapeHTML(mapURL)}" target="_blank" rel="noopener noreferrer">네이버 지도에서 보기 ${icon('external-link')}</a>` : '<small>지도 위치가 확인되면 표시해요.</small>'}</dd>
+      <dt>${icon('pin')}장소</dt><dd>${escapeHTML(event.venue || '장소 미정')}${event.address ? `<small>${escapeHTML(event.address)}</small>` : ''}${canSearchVenue ? `<a class="venue-link" href="${escapeHTML(mapURL)}" target="_blank" rel="noopener noreferrer">${hasLocation ? '네이버 지도에서 보기' : '네이버 지도에서 장소 검색'} ${icon('external-link')}</a>` : ''}${hasLocation ? '' : '<small>행사 지도 좌표는 아직 확인되지 않았어요.</small>'}</dd>
       <dt>${icon('ticket')}요금</dt><dd>${escapeHTML(event.priceNote || '공식 안내 확인')}</dd>
       ${sectionOf(event) === 'festival' ? `<dt>${icon('people')}방문객 규모</dt><dd>${escapeHTML(attendanceText(event))}${attendanceValue(event) !== null ? `<small>행사 전체 방문객 수 기준 · 이전 회차는 올해 예상치가 아니에요.</small><a class="venue-link" href="${escapeHTML(safeURL(event.attendance.sourceUrl))}" target="_blank" rel="noopener noreferrer">규모 근거: ${escapeHTML(event.attendance.sourceName)} ${icon('external-link')}</a>` : '<small>방문객 수가 공식 발표되면 갱신해요.</small>'}</dd>` : ''}
       <dt>${icon('people')}입장 안내</dt><dd>${escapeHTML(access)}</dd>
@@ -365,7 +447,7 @@ function renderDetail(event) {
       <button class="secondary-button detail-save ${isSaved ? 'saved' : ''}" data-save-event="${escapeHTML(event.id)}" aria-pressed="${isSaved}" aria-label="${isSaved ? '관심 행사에서 해제' : '관심 행사로 저장'}">${icon('bookmark')}</button>
       <button class="secondary-button share-button" data-share-event="${escapeHTML(event.id)}" aria-label="이 행사 공유">${icon('share')}</button>
     </div>
-    <p class="source-line">출처: ${sourceURL ? `<a href="${escapeHTML(sourceURL)}" target="_blank" rel="noopener noreferrer">${escapeHTML(event.sourceName || '행사 공식 안내')}</a>` : escapeHTML(event.sourceName || '공식 안내')}<br>정보 확인일 ${escapeHTML(event.sourceCheckedAt || updatedAt.slice(0, 10))} · 내려받은 캘린더 일정은 자동 갱신되지 않아요.</p>
+    <p class="source-line">출처: ${sourceURL ? `<a href="${escapeHTML(sourceURL)}" target="_blank" rel="noopener noreferrer">${escapeHTML(event.sourceName || '행사 공식 안내')}</a>` : escapeHTML(event.sourceName || '공식 안내')}<br>정보 확인일 ${escapeHTML(event.sourceCheckedAt || '미기록')} · 내려받은 캘린더 일정은 자동 갱신되지 않아요.</p>
   </div>`;
   $('event-dialog').setAttribute('aria-labelledby', 'detail-title');
 }
@@ -415,7 +497,7 @@ function downloadEvent(id) {
 async function shareEvent(id) {
   const event = eventById.get(id);
   if (!event) return;
-  const url = new URL(location.href);
+  const url = new URL('./index.html', location.href);
   url.searchParams.set('event', id);
   const payload = { title: event.title, text: `${event.title} · ${formatRange(event)}`, url: url.href };
   if (navigator.share) {
@@ -442,7 +524,10 @@ async function shareEvent(id) {
   }
 }
 function resetFilters() {
-  updateState({ query: '', category: 'all', region: 'all', period: 'upcoming', from: '', to: '', selectedDate: '', savedOnly: false, sort: 'date', scale: 'all', month: today.slice(0, 7) }, { fit: true });
+  if (cancelLocationRequest) cancelLocationRequest(false);
+  setLocationFeedback('');
+  updateState({ query: '', category: 'all', region: 'all', period: 'upcoming', from: '', to: '', selectedDate: '', savedOnly: false, sort: 'distance', scale: 'all', month: today.slice(0, 7) }, { fit: true });
+  if (!state.position) void locateOnEntry();
 }
 function showCampusArchive() {
   const campus = events.filter(event => event.category === 'campus' && hasEventDates(event)).sort((a, b) => b.end.localeCompare(a.end));
@@ -466,16 +551,28 @@ function selectPeriod(period) {
 }
 function bindInteractions() {
   $('region').innerHTML = '<option value="all">전국</option>' + REGIONS.map(region => `<option value="${region}">${region}</option>`).join('');
-  $('search').addEventListener('input', () => updateState({ query: $('search').value, selectedDate: '' }, { fit: true }));
-  $('region').addEventListener('change', () => updateState({ region: $('region').value, selectedDate: '' }, { fit: true }));
+  const search = $('search');
+  const applySearch = () => { if (search.value !== state.query) updateState({ query: search.value, selectedDate: '' }, { fit: true }); };
+  search.addEventListener('compositionstart', () => { searchComposing = true; });
+  search.addEventListener('compositionend', () => { searchComposing = false; applySearch(); });
+  search.addEventListener('input', event => { if (!searchComposing && !event.isComposing) applySearch(); });
+  $('region').addEventListener('change', () => {
+    const region = $('region').value;
+    if (cancelLocationRequest) cancelLocationRequest(false);
+    setLocationFeedback('');
+    updateState({ region, selectedDate: '' }, { fit: true });
+    if (state.sort === 'distance' && !state.position) void locateOnEntry();
+  });
   $('period').addEventListener('change', () => selectPeriod($('period').value));
   $('sort').addEventListener('change', () => {
     const sort = $('sort').value;
     if (sort === 'distance') {
-      if (state.position) updateState({ sort }, { fit: true });
-      else { syncControls(); locateUser({ sortByDistance: true }); }
+      updateState({ sort });
+      locateUser('sort');
       return;
     }
+    if (cancelLocationRequest) cancelLocationRequest(false);
+    setLocationFeedback('');
     updateState({ sort, ...(sort.startsWith('scale_') ? { category: 'festival' } : {}) }, { fit: sort.startsWith('scale_') });
   });
   $('scale').addEventListener('change', () => updateState({ category: 'festival', scale: $('scale').value, selectedDate: '' }, { fit: true }));
@@ -498,16 +595,25 @@ function bindInteractions() {
   $('month-prev').addEventListener('click', () => shiftMonth(-1));
   $('month-next').addEventListener('click', () => shiftMonth(1));
   $('calendar-today').addEventListener('click', () => updateState({ month: today.slice(0, 7), selectedDate: '', period: 'month', from: '', to: '' }));
-  $('map-fit').addEventListener('click', () => { if (map) fitNational(); });
-  $('map-expand').addEventListener('click', toggleMapExpansion);
   $('nearby-search').addEventListener('click', () => {
-    if (state.sort === 'distance' && state.position) updateState({ sort: 'date' });
-    else if (state.position) updateState({ sort: 'distance' }, { fit: true });
-    else locateUser({ sortByDistance: true });
+    if (!locating && nearbyListOnly && listPage === 0) {
+      setLocationFeedback('');
+      updateState({ sort: 'date' });
+    } else locateUser('nearby');
   });
-  $('map-style').addEventListener('click', toggleMapStyle);
-  $('map-locate').addEventListener('click', () => locateUser());
-  $('map-locate-direct').addEventListener('click', () => locateUser());
+  $('location-region').addEventListener('click', () => {
+    if (cancelLocationRequest) cancelLocationRequest(false);
+    setLocationFeedback('');
+    const region = $('region');
+    region.focus({ preventScroll: true });
+    region.scrollIntoView?.({ block: 'nearest' });
+    try { region.showPicker?.(); } catch { /* Native select remains usable. */ }
+  });
+  $('location-results').addEventListener('click', () => {
+    updateState({ view: 'list' });
+    setLocationFeedback('');
+    $('results-heading').scrollIntoView?.({ block: 'start' });
+  });
   document.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
@@ -516,16 +622,24 @@ function bindInteractions() {
     if (button.dataset.downloadEvent) { downloadEvent(button.dataset.downloadEvent); return; }
     if (button.dataset.shareEvent) { void shareEvent(button.dataset.shareEvent); return; }
     if (button.dataset.category) { updateState({ category: button.dataset.category, selectedDate: '', ...(button.dataset.category === 'festival' ? {} : { scale: 'all' }) }, { fit: true }); return; }
+    if (button.dataset.regionList && REGIONS.includes(button.dataset.regionList)) { updateState({ region: button.dataset.regionList, view: 'list' }); return; }
     if (button.dataset.view) {
       const changes = { view: button.dataset.view };
       if (changes.view === 'calendar' && state.period === 'undecided') Object.assign(changes, { period: 'upcoming', selectedDate: '' });
-      updateState(changes, { fit: changes.view === 'map' }); return;
+      if (changes.view === 'calendar' && !$('filter-options').hidden) {
+        $('filter-toggle').click();
+        $('calendar-month').setAttribute('tabindex', '-1');
+      }
+      updateState(changes, { fit: changes.view === 'map' });
+      if (changes.view === 'calendar') $('calendar-month').focus();
+      return;
     }
     if (button.dataset.calendarDate) { updateState({ selectedDate: button.dataset.calendarDate, month: button.dataset.calendarDate.slice(0, 7) }); return; }
     switch (button.dataset.action) {
       case 'about': showAbout(); break;
       case 'close-about': closeAbout(); break;
       case 'close-event': closeEvent(); break;
+      case 'ordinary-results': updateState({ sort:'date' }); break;
       case 'clear-date': updateState({ selectedDate: '' }); break;
       case 'campus-archive': showCampusArchive(); break;
       case 'reset-filters': resetFilters(); break;
@@ -534,9 +648,6 @@ function bindInteractions() {
     }
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && $('map-panel').classList.contains('is-expanded')) {
-      event.preventDefault(); toggleMapExpansion(); return;
-    }
     if (event.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) && !$('event-dialog').open && !$('about-dialog').open) {
       event.preventDefault(); $('search').focus();
     }
@@ -545,300 +656,356 @@ function bindInteractions() {
   $('event-dialog').addEventListener('click', event => { if (event.target === $('event-dialog')) closeEvent(); });
   $('about-dialog').addEventListener('cancel', event => { event.preventDefault(); closeAbout(); });
   $('about-dialog').addEventListener('click', event => { if (event.target === $('about-dialog')) closeAbout(); });
+  function changePage(step) {
+    listPage += step;
+    renderList();
+    $('event-list').scrollTop = 0;
+    $('event-list').querySelector('[data-open-event]')?.focus();
+  }
+  $('prev-page').addEventListener('click', () => changePage(-1));
+  $('next-page').addEventListener('click', () => changePage(1));
   window.addEventListener('storage', event => {
     if (event.key === SAVE_KEY) { saved = readSaved(); render(); if (currentEventId) renderDetail(eventById.get(currentEventId)); }
   });
   window.addEventListener('popstate', () => {
+    if (cancelLocationRequest) cancelLocationRequest(false);
+    setLocationFeedback('');
     restoringRoute = true;
-    state = readRoute();
-    syncControls(); render();
+    const route = readRoute();
+    // Returning from a detail keeps the current page, keyboard focus target and map camera.
+    const sameResults = (!state.position || hasRecentPosition(state.position)) &&
+      Object.keys(route).every(key => key === 'position' || route[key] === state[key]);
+    if (!sameResults) {
+      state = route;
+      nearbyListOnly = false;
+      listPage = 0;
+      syncControls(); render();
+    }
     const id = new URLSearchParams(location.search).get('event');
     if (id && eventById.has(id)) openEvent(id, { fromRoute: true }); else closeEvent({ fromRoute: true });
     restoringRoute = false;
-    requestMapFit();
+    if (!sameResults) {
+      requestMapFit();
+      if (state.sort === 'distance') void locateOnEntry();
+    }
   });
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && today !== todayKST()) { today = todayKST(); render(); }
+    if (document.hidden) { locationEntryRequest++; cancelLocationRequest?.(false); return; }
+    if (state.position && !hasRecentPosition(state.position)) clearPosition('위치 정보가 오래되었어요. 가까운 순으로 보려면 내 주변 찾기를 눌러 주세요.');
+    if (today !== todayKST()) { today = todayKST(); render(); }
+    if (!loading && (!hasLoadedData || Date.now() - lastLoadedAt >= DATA_REFRESH_MS)) void loadEvents();
+  });
+  window.OjjudaOutingPosition?.subscribe((_, reason) => {
+    if (reason === 'account') { locationEntryRequest++; cancelLocationRequest?.(false); }
+    if (state.position) clearPosition();
+  });
+  window.addEventListener('pagehide', () => { locationEntryRequest++; if (cancelLocationRequest) cancelLocationRequest(false); if (state.position) clearPosition(); clearTimeout(locationExpiryTimer); });
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    if (state.position && !hasRecentPosition(state.position)) clearPosition('위치 정보가 오래되었어요. 다시 위치를 확인해 주세요.');
+    if (state.sort === 'distance') void locateOnEntry();
   });
 }
 
 const REGION_BY_CODE = { '11': '서울', '21': '부산', '22': '대구', '23': '인천', '24': '광주', '25': '대전', '26': '울산', '29': '세종', '31': '경기', '32': '강원', '33': '충북', '34': '충남', '35': '전북', '36': '전남', '37': '경북', '38': '경남', '39': '제주' };
-const REGION_CENTERS = {
-  서울: [37.58, 126.93], 부산: [35.12, 129.04], 대구: [35.85, 128.57], 인천: [37.43, 126.55],
-  광주: [35.16, 126.83], 대전: [36.34, 127.33], 울산: [35.56, 129.26], 세종: [36.56, 127.23],
-  경기: [37.37, 127.35], 강원: [37.75, 128.33], 충북: [36.94, 127.77], 충남: [36.53, 126.73],
-  전북: [35.73, 127.11], 전남: [34.77, 126.91], 경북: [36.39, 128.88], 경남: [35.36, 128.16], 제주: [33.40, 126.55]
-};
-const LARGE_REGIONS = new Set(['경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주']);
 function featureRegion(feature) {
   return feature.properties?.region || REGION_BY_CODE[String(feature.properties?.code)] || REGIONS.find(region => String(feature.properties?.name || '').startsWith(region)) || '';
 }
-function provinceStyle(feature, highlighted = false) {
-  const region = featureRegion(feature);
-  const chosen = state.region === region;
-  return {
-    color: chosen ? '#5d805b' : '#a8bca2', weight: chosen || highlighted ? 1.7 : .85,
-    opacity: detailMap ? .3 : .85,
-    fillColor: chosen ? '#c7dfb7' : highlighted ? '#dbe8cf' : ['#e7eddc', '#e1e9d4', '#e9eedd', '#dde8d1'][Math.max(0, REGIONS.indexOf(region)) % 4],
-    fillOpacity: detailMap ? .08 : .97
+// The existing simplified official province boundaries are used only to offer a regional list, never to invent an event location.
+function regionAtPosition(lat, lng) {
+  const inRing = ring => {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i], [xj, yj] = ring[j];
+      if ((yi > lat) !== (yj > lat) && lng < (xj - xi) * (lat - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
   };
+  const inPolygon = rings => rings.length > 0 && inRing(rings[0]) && !rings.slice(1).some(inRing);
+  for (const feature of geoFeatures) {
+    const g = feature.geometry;
+    if ((g?.type === 'Polygon' && inPolygon(g.coordinates)) || (g?.type === 'MultiPolygon' && g.coordinates.some(inPolygon))) return featureRegion(feature);
+  }
+  return '';
 }
-function selectRegion(region) { if (REGIONS.includes(region)) updateState({ region, selectedDate: '' }, { fit: true }); }
 async function setupMap() {
-  if (!window.L) {
-    $('map-message').hidden = false;
-    $('map-message').textContent = '지도를 불러오지 못했어요. 목록과 캘린더에서 일정을 확인할 수 있어요.';
-    return;
-  }
   const L = window.L;
-  map = L.map('festival-map', {
-    zoomControl: false, attributionControl: true, scrollWheelZoom: true,
-    minZoom: 5, maxZoom: 18, zoomSnap: .25, zoomDelta: .75,
-    maxBounds: [[30.5, 121], [41, 135.5]], maxBoundsViscosity: .5
-  });
-  L.control.zoom({ position: 'topright', zoomInTitle: '지도 확대', zoomOutTitle: '지도 축소' }).addTo(map);
-  map.attributionControl.setPrefix(false);
-  map.attributionControl.addAttribution('<a href="https://github.com/southkorea/southkorea-maps" target="_blank" rel="noopener noreferrer">통계청 · southkorea-maps</a>');
-  map.createPane('provinceLabels');
-  map.getPane('provinceLabels').style.zIndex = '420';
-  map.getPane('provinceLabels').style.pointerEvents = 'none';
-  markerLayer = L.layerGroup().addTo(map);
-  labelLayer = L.layerGroup().addTo(map);
-  fitNational();
-  map.on('zoomend', () => { renderMapMarkers(); renderRegionLabels(); });
-  new ResizeObserver(() => {
-    if (state.view === 'map') requestAnimationFrame(() => map.invalidateSize({ pan: false }));
-  }).observe($('map-panel'));
+  if (!L) { mapControls.message('지도를 불러오지 못했어요.',false); return; }
+  map = window.OjjudaOutingMap.create(L,'festival-map');
+  background = window.OjjudaOutingMap.background(L,map,mapControls.message);
+  if (state.view === 'map') background.show();
+  renderMapMarkers();
   try {
-    const response = await fetch(MAP_URL);
-    if (!response.ok) throw new Error(`Map HTTP ${response.status}`);
-    const geo = await response.json();
-    if (geo.type !== 'FeatureCollection' || !Array.isArray(geo.features)) throw new Error('Invalid map data');
-    provinceLayer = L.geoJSON(geo, {
-      style: feature => provinceStyle(feature),
-      onEachFeature: (feature, layer) => {
-        const region = featureRegion(feature);
-        layer.bindTooltip(escapeHTML(region || feature.properties?.name || ''), { sticky: true, direction: 'top' });
-        layer.on('mouseover', () => layer.setStyle(provinceStyle(feature, true)));
-        layer.on('mouseout', () => layer.setStyle(provinceStyle(feature)));
-        layer.on('click', () => selectRegion(region));
-      }
-    }).addTo(map);
-    provinceLayer.eachLayer(layer => {
-      const element = layer.getElement?.();
-      if (element) {
-        const region = featureRegion(layer.feature);
-        element.setAttribute('tabindex', '0');
-        element.setAttribute('role', 'button');
-        element.setAttribute('aria-label', `${region} 행사 보기`);
-        element.addEventListener('keydown', event => {
-          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectRegion(region); }
-        });
-      }
-    });
-    mapReady = true;
-    renderRegionLabels();
-    renderMapMarkers();
-    updateProvinceStyles();
+    const geo = await window.OjjudaOutingMap.provinces();
+    geoFeatures = geo.features;
+    if (state.position) state.position.region = regionAtPosition(state.position.lat,state.position.lng);
+    // Selected region bounds are independent of the common street-map background.
+    provinceLayer = L.geoJSON(geo);
+    if (state.position) render();
     if (state.region !== 'all') requestMapFit();
-  } catch (error) {
-    mapReady = true;
-    console.warn('축제일정 지도 불러오기 실패:', error.message);
-    $('map-message').textContent = '지역 지도를 불러오지 못했어요. 행사 마커·목록·캘린더는 사용할 수 있어요.';
-    $('map-message').hidden = false;
-    renderMapMarkers();
-  }
-}
-function fitNational() {
-  if (!map) return;
-  map.fitBounds(NATIONAL_BOUNDS, { padding: [18, 24], animate: false });
-}
-function toggleMapExpansion() {
-  const expanded = $('map-panel').classList.toggle('is-expanded');
-  document.body.classList.toggle('map-is-expanded', expanded);
-  $('map-expand').setAttribute('aria-pressed', String(expanded));
-  $('map-expand').setAttribute('aria-label', expanded ? '지도 작게 보기' : '지도 크게 보기');
-  $('map-expand-label').textContent = expanded ? '지도 작게 보기' : '지도 크게 보기';
-  $('map-expand').querySelector('.icon').innerHTML = svg(expanded ? 'close' : 'expand');
-  if (map) requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+  } catch { /* Event coordinates and markers work without the optional province filter geometry. */ }
 }
 function requestMapFit() {
   cancelAnimationFrame(frameRequest);
   frameRequest = requestAnimationFrame(() => {
     if (!map || state.view !== 'map') return;
     map.invalidateSize({ pan: false });
-    if (state.sort === 'distance' && state.position) {
-      map.setView([state.position.lat, state.position.lng], 10, { animate: false });
-      return;
+    const filtered=state.region!=='all'||state.query||state.category!=='all'||state.savedOnly||state.selectedDate||state.period!=='upcoming'||state.scale!=='all';
+    if (filtered) {
+      const points=filteredEvents.filter(window.OjjudaOutingPins.hasPoint).map(event=>[event.lat,event.lng]);
+      if (window.OjjudaOutingMap.fitResults(map,points)) return;
+      if (state.region!=='all' && provinceLayer) {
+        let bounds;
+        provinceLayer.eachLayer(layer=>{if(featureRegion(layer.feature)===state.region)bounds=layer.getBounds();});
+        if(bounds?.isValid()){map.fitBounds(bounds,{padding:[28,28],maxZoom:10,animate:false});return;}
+      }
+    } else if (state.sort==='distance' && state.position) {
+      map.setView([state.position.lat,state.position.lng],10,{animate:false});return;
     }
-    if (state.region !== 'all' && provinceLayer) {
-      let bounds;
-      provinceLayer.eachLayer(layer => { if (featureRegion(layer.feature) === state.region) bounds = layer.getBounds(); });
-      if (bounds?.isValid()) { map.fitBounds(bounds, { padding: [45, 60], maxZoom: 10, animate: false }); return; }
-    }
-    const points = filteredEvents.filter(event => Number.isFinite(event.lat) && Number.isFinite(event.lng)).map(event => [event.lat, event.lng]);
-    if ((state.query || state.category !== 'all' || state.savedOnly || state.selectedDate) && points.length) {
-      map.fitBounds(window.L.latLngBounds(points), { padding: [50, 70], maxZoom: 10, animate: false });
-    } else fitNational();
-  });
-}
-function updateProvinceStyles() {
-  if (!provinceLayer) return;
-  const counts = new Map();
-  filterEvents(events, { ...state, region: 'all', saved }, today).forEach(event => counts.set(event.region, (counts.get(event.region) || 0) + 1));
-  provinceLayer.eachLayer(layer => {
-    layer.setStyle(provinceStyle(layer.feature));
-    const region = featureRegion(layer.feature);
-    layer.setTooltipContent(`${escapeHTML(region)} · ${counts.get(region) || 0}개 행사`);
-  });
-}
-function renderRegionLabels() {
-  if (!map || !labelLayer) return;
-  labelLayer.clearLayers();
-  if (detailMap && map.getZoom() >= 9) return;
-  const zoom = map.getZoom();
-  Object.entries(REGION_CENTERS).forEach(([region, coordinate]) => {
-    if (!LARGE_REGIONS.has(region) && zoom < 7.25) return;
-    window.L.marker(coordinate, {
-      pane: 'provinceLabels', interactive: false, keyboard: false,
-      icon: window.L.divIcon({ className: 'province-label', html: escapeHTML(region), iconSize: [48, 18], iconAnchor: [24, 9] })
-    }).addTo(labelLayer);
+    window.OjjudaOutingMap.fitNational(map);
   });
 }
 function renderMapMarkers() {
-  if (!map || !markerLayer) return;
-  markerLayer.clearLayers();
-  const candidates = filteredEvents.filter(event => Number.isFinite(event.lat) && Number.isFinite(event.lng));
-  const groups = [];
-  const radius = map.getZoom() >= 12 ? 27 : 39;
-  candidates.forEach(event => {
-    const point = map.latLngToLayerPoint([event.lat, event.lng]);
-    let group = groups.find(item => item.point.distanceTo(point) < radius);
-    if (!group) { group = { point, events: [], lat: 0, lng: 0 }; groups.push(group); }
-    group.events.push(event);
-    group.lat += event.lat;
-    group.lng += event.lng;
+  if (!map) return;
+  if (!placePins) placePins = window.OjjudaOutingPins.create({
+    map, container:$('festival-map'),
+    describe:event => ({id:event.id, title:event.title, lat:event.lat, lng:event.lng,
+      detail:[event.venue || event.city, formatRange(event)].filter(Boolean).join(' · '),
+      approximate:event.geoApprox === true}),
+    open:id => openEvent(id)
   });
-  groups.forEach(group => {
-    const categories = [...new Set(group.events.map(event => event.category))];
-    const cat = categories.length === 1 ? CATEGORIES[categories[0]] : { color: '#355c46', icon: 'sparkles' };
-    const count = group.events.length;
-    const title = count === 1 ? group.events[0].title : `${count}개 행사 보기`;
-    const html = `<span class="pin-bubble" style="--marker:${cat.color}">${count > 1 ? count : icon(cat.icon)}</span>`;
-    const marker = window.L.marker([group.lat / count, group.lng / count], {
-      title, alt: title, riseOnHover: true,
-      icon: window.L.divIcon({ className: 'festival-marker', html, iconSize: [36, 36], iconAnchor: [18, 36], popupAnchor: [0, -32] })
-    });
-    const popup = `<p class="popup-heading">${count > 1 ? `이 주변의 행사 ${count}개` : escapeHTML(categoryLabel(group.events[0]))}</p>${group.events.map(event => `<button class="popup-event" data-open-event="${escapeHTML(event.id)}"><strong>${escapeHTML(event.title)}</strong><span>${escapeHTML(formatRange(event))} · ${STATUS_LABELS[eventStatus(event, today)]}</span></button>`).join('')}`;
-    marker.bindPopup(popup, { maxWidth: 285, minWidth: 210, autoPanPadding: [25, 35], keepInView: true });
-    marker.on('popupopen', event => {
-      event.popup.getElement()?.querySelectorAll('[data-open-event]').forEach(button => {
-        button.onclick = click => {
-          click.stopPropagation();
-          openEvent(button.dataset.openEvent);
-        };
-      });
-    });
-    marker.addTo(markerLayer);
-  });
+  placePins.update(filteredEvents);
 }
-function toggleMapStyle() {
-  if (!map) { toast('지도를 먼저 불러와 주세요.'); return; }
-  detailMap = !detailMap;
-  if (detailMap) {
-    let errors = 0;
-    tileLayer = window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19, attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>'
-    });
-    tileLayer.on('tileerror', () => {
-      errors += 1;
-      if (errors >= 3 && detailMap) {
-        detailMap = false;
-        map.removeLayer(tileLayer);
-        tileLayer = undefined;
-        updateMapStyleButton();
-        updateProvinceStyles();
-        renderRegionLabels();
-        $('map-message').textContent = '상세 지도 연결이 원활하지 않아 기본 지도로 표시했어요.';
-        $('map-message').hidden = false;
-      }
-    });
-    tileLayer.addTo(map);
-    $('map-message').hidden = true;
-  } else if (tileLayer) {
-    map.removeLayer(tileLayer);
-    tileLayer = undefined;
+
+function setLocationFeedback(message, { fallback = false, results = false } = {}) {
+  $('location-feedback').hidden = !message;
+  $('location-feedback-text').textContent = message;
+  $('location-region').hidden = !fallback;
+  $('location-results').hidden = !results;
+  $('location-open-browser').hidden = !fallback || window.top === window;
+  if (fallback && window.top !== window) {
+    const url = new URL(location.href);
+    url.searchParams.delete('embedded');
+    $('location-open-browser').href = url.href;
   }
-  updateMapStyleButton();
-  updateProvinceStyles();
-  renderRegionLabels();
 }
-function updateMapStyleButton() {
-  $('map-style').innerHTML = `${icon('layers')}<span>${detailMap ? '기본 지도' : '상세 지도'}</span>`;
-  $('map-style').setAttribute('aria-pressed', String(detailMap));
+function hasRecentPosition(position) {
+  const age = Date.now() - position?.checkedAt;
+  return !!position && Number.isFinite(age) && age >= 0 && age < LOCATION_MAX_AGE_MS;
 }
-function locateUser({ sortByDistance = false } = {}) {
-  if (!navigator.geolocation) { toast('이 브라우저에서는 현재 위치를 사용할 수 없어요.'); return; }
-  $('map-locate').disabled = true;
-  $('map-locate-direct').disabled = true;
-  $('nearby-search').disabled = true;
-  toast('현재 위치를 확인하고 있어요.');
-  navigator.geolocation.getCurrentPosition(position => {
-    $('map-locate').disabled = false;
-    $('map-locate-direct').disabled = false;
-    $('nearby-search').disabled = false;
-    const { latitude: lat, longitude: lng } = position.coords;
-    if (lat < 30.5 || lat > 41 || lng < 121 || lng > 135.5) { toast('현재 위치가 대한민국 지도 표시 범위를 벗어나 있어요.'); return; }
-    state.position = { lat, lng };
-    if (sortByDistance) state.sort = 'distance';
+function clearPosition(message) {
+  nearbyListOnly = false;
+  clearTimeout(locationExpiryTimer);
+  state.position = null;
+  if (map && locationMarker) { map.removeLayer(locationMarker); locationMarker = undefined; }
+  syncControls(); render();
+  if (message) setLocationFeedback(message, { fallback: true });
+}
+async function readLocationPermission() {
+  if (locationPermission) return locationPermission.state;
+  if (!navigator.permissions?.query) return '';
+  try {
+    const permission = await navigator.permissions.query({ name: 'geolocation' });
+    if (permission !== locationPermission) {
+      locationPermission = permission;
+      permission.addEventListener?.('change', () => {
+        if (permission.state === 'granted') return;
+        const show = pendingLocationIntent && pendingLocationIntent.kind !== 'passive';
+        if (cancelLocationRequest) cancelLocationRequest(false);
+        clearPosition();setLocationFeedback(show ? '위치 권한이 꺼져 있어요.' : '', {fallback:show});
+      });
+    }
+    return permission.state;
+  } catch { return ''; }
+}
+async function locateOnEntry() {
+  if (document.hidden || state.sort !== 'distance' || locating) return;
+  const request = ++locationEntryRequest;
+  const permission = await readLocationPermission();
+  if (request !== locationEntryRequest || state.sort !== 'distance' || locating) return;
+  if (permission !== 'granted' && (!window.OjjudaOutingPosition?.hasContext() || permission === 'denied')) {
+    if (state.position) clearPosition();
+    setLocationFeedback(''); return;
+  }
+  locateUser('passive');
+}
+function locateUser(kind = 'map') {
+  if (document.hidden) return;
+  if (pendingLocationIntent) {
+    if (pendingLocationIntent.kind === kind) cancelLocationRequest();
+    else pendingLocationIntent.kind = kind;
+    return;
+  }
+  const intent = {kind};
+  void readLocationPermission();
+  function fail(message) {
+    // Do not present an expired or unconfirmed location as the current one.
+    if (state.position && !hasRecentPosition(state.position)) clearPosition();
+    syncControls();
+    render();
+    writeRoute();
+    setLocationFeedback(intent.kind === 'passive' ? '' : message, { fallback: intent.kind !== 'passive' });
+  }
+  function applyPosition({ lat, lng, checkedAt, accuracy }) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 30.5 || lat > 41 || lng < 121 || lng > 135.5 || !hasRecentPosition({ checkedAt })) {
+      fail('대한민국 내 위치를 확인하지 못했어요. 위치를 다시 확인하거나 지역을 선택해 주세요.');
+      return;
+    }
+    let region = '';
+    try { region = regionAtPosition(lat, lng); } catch { /* Region lookup is optional for distance sorting. */ }
+    state.position = { lat, lng, checkedAt, region, accuracy };
+    clearTimeout(locationExpiryTimer);
+    locationExpiryTimer = setTimeout(() => clearPosition('위치 정보를 확인한 지 5분이 지났어요. 내 주변 찾기로 다시 확인해 주세요.'), Math.max(1, LOCATION_MAX_AGE_MS - (Date.now() - checkedAt)));
+    if (intent.kind !== 'map') state.sort = 'distance';
+    if (intent.kind === 'nearby') {
+      nearbyListOnly = true;
+      if (state.view === 'calendar') state.view = 'list';
+      listPage = 0;
+    }
     syncControls(); render(); writeRoute();
     if (map) {
-      if (locationMarker) map.removeLayer(locationMarker);
-      locationMarker = window.L.circleMarker([lat, lng], { radius: 7, color: '#fff', weight: 3, fillColor: '#4f7ec4', fillOpacity: 1 }).addTo(map).bindTooltip('내 위치');
-      if (state.view === 'map') { map.closePopup(); map.setView([lat, lng], 10, { animate: false }); }
+      try {
+        if (locationMarker) map.removeLayer(locationMarker);
+        locationMarker = window.OjjudaOutingPins.locationMarker(map, {lat,lng});
+        if (state.view === 'map') {
+          map.closePopup();
+          if (intent.kind !== 'map' && state.region !== 'all') requestMapFit();
+          else map.setView([lat,lng],intent.kind === 'map' ? 14 : 10,{animate:false});
+        }
+      } catch { /* A map rendering error must not prevent the results list from being usable. */ }
     }
-    toast(sortByDistance ? '가까운 축제·경기부터 보여드려요. 거리는 직선거리예요.' : '지도에 내 위치를 표시했어요.');
-  }, error => {
-    $('map-locate').disabled = false;
-    $('map-locate-direct').disabled = false;
-    $('nearby-search').disabled = false;
-    toast(error.code === 1 ? '위치 사용이 허용되지 않았어요. 지역을 직접 선택해 주세요.' : '현재 위치를 확인하지 못했어요. 지역을 직접 선택해 주세요.');
-  }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
+    setLocationFeedback('');
+  }
+  // Only reuse a recent position from this open page; do not store or send it.
+  const shared = window.OjjudaOutingPosition;
+  const managed = shared?.hasContext();
+  if (locationPermission?.state === 'denied') { if (state.position) clearPosition(); fail('위치 권한이 꺼져 있어요.'); return; }
+  if (!managed && hasRecentPosition(state.position) && locationPermission?.state !== 'denied') {
+    applyPosition(state.position);
+    return;
+  }
+  if (!managed && !navigator.geolocation) { fail('이 앱에서는 위치를 사용할 수 없어요. 브라우저에서 열거나 지역을 선택해 주세요.'); return; }
+  const controller = new AbortController();
+  locating = true; pendingLocationIntent = intent;
+  setLocationFeedback('');
+  syncControls();
+  let settled = false;
+  let feedbackTimer, permissionTimer;
+  function finish(position, message, cancelled = false, announce = true) {
+    if (settled) return;
+    settled = true;
+    controller.abort();
+    clearTimeout(feedbackTimer);
+    clearTimeout(permissionTimer);
+    cancelLocationRequest = null;
+    locating = false; pendingLocationIntent = null;
+    syncControls();
+    if (cancelled) {
+      if (announce) {
+        setLocationFeedback('위치 확인을 취소했어요.');
+      }
+      return;
+    }
+    if (!position?.coords) { fail(message || '위치를 확인하지 못했어요. 다시 시도해 주세요.'); return; }
+    const { latitude: lat, longitude: lng, accuracy } = position.coords;
+    const checkedAt = Number.isFinite(position.timestamp) ? position.timestamp : Date.now();
+    applyPosition({ lat, lng, checkedAt, accuracy });
+  }
+  // 4 seconds is a progress hint, not a deadline: the browser may still be asking for permission.
+  cancelLocationRequest = (announce = true) => finish(null, '', true, announce);
+  feedbackTimer = setTimeout(() => {
+    if (!settled && intent.kind !== 'passive') setLocationFeedback('위치 확인 중이에요.');
+  }, LOCATION_FEEDBACK_MS);
+  permissionTimer = setTimeout(() => finish(null, '위치 확인 시간이 초과됐어요. 다시 시도해 주세요.'), LOCATION_PERMISSION_LIMIT_MS);
+  function requestDevicePosition() {
+    if (settled) return;
+    try {
+      navigator.geolocation.getCurrentPosition(
+        position => finish(position),
+        error => {
+          if (settled) return;
+          if (error?.code === 1) clearPosition();
+          finish(null, error?.code === 1 ? '위치 권한이 꺼져 있어요.' : error?.code === 3 ? '위치 확인 시간이 초과됐어요. 다시 시도해 주세요.' : '현재 위치를 받지 못했어요. 다시 시도해 주세요.');
+        },
+        { enableHighAccuracy: false, timeout: LOCATION_TIMEOUT_MS, maximumAge: 0 }
+      );
+    } catch {
+      finish(null, '현재 위치를 사용할 수 없어요. 브라우저에서 열거나 지역을 선택해 주세요.');
+    }
+  }
+  if (managed) {
+    shared.read({interactive: intent.kind !== 'passive', signal: controller.signal}).then(position => {
+      if (settled) return;
+      if (position) finish(position);
+      else if (intent.kind !== 'passive' || locationPermission?.state === 'granted') requestDevicePosition();
+      else finish(null, shared.message({code:'prompt'}));
+    }, error => {
+      if (settled) return;
+      if (state.position && ['disabled','denied'].includes(error?.code)) clearPosition();
+      finish(null, shared.message(error));
+    });
+  } else requestDevicePosition();
+}
+function renderDataError() {
+  $('list-pages').hidden = true;
+  $('event-list').innerHTML = '<div class="empty-state"><span class="empty-symbol">' + icon('info') + '</span><h3>일정을 불러오지 못했어요</h3><p>인터넷 연결을 확인하고 다시 시도해 주세요.</p><button data-action="retry-load">다시 불러오기</button></div>';
+  $('result-count').textContent = '—';
+  $('map-coverage').hidden = true;
 }
 async function loadEvents() {
   if (loading) return;
   loading = true;
-  $('event-list').innerHTML = '<div class="loading-state"><div class="loading-ring"></div><p>행사를 불러오고 있어요.</p></div>';
+  const firstLoad = !hasLoadedData;
+  if (firstLoad) {
+    $('event-list').innerHTML = '<div class="loading-state"><div class="loading-ring"></div><p>행사를 불러오고 있어요.</p></div>';
+  }
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timeout = controller ? setTimeout(() => controller.abort(), 12000) : null;
   try {
-    const response = await fetch(DATA_URL, { cache: 'no-cache' });
+    const response = await fetch(DATA_URL, { cache: 'no-cache', ...(controller ? { signal: controller.signal } : {}) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const payload = await response.json();
     if (!payload || !Array.isArray(payload.events)) throw new Error('Invalid event data');
     const seen = new Set();
-    events = payload.events.filter(event => {
+    const nextEvents = payload.events.filter(event => {
       if (!event || typeof event.id !== 'string' || !event.title || !Object.hasOwn(CATEGORIES, event.category) || (!hasEventDates(event) && !isDateUndecided(event)) || seen.has(event.id)) return false;
       seen.add(event.id);
       return true;
     }).map(event => ({ ...event, end: event.end || event.start }));
+    if (payload.events.length && !nextEvents.length) throw new Error('No valid event data');
+    events = nextEvents;
     eventById = new Map(events.map(event => [event.id, event]));
     updatedAt = typeof payload.updatedAt === 'string' ? payload.updatedAt : '';
+    hasLoadedData = true;
+    dataLoadError = false;
+    lastLoadedAt = Date.now();
     loading = false;
     syncControls();
     render();
-    const requestedEvent = new URLSearchParams(location.search).get('event');
-    if (requestedEvent) {
-      if (eventById.has(requestedEvent)) openEvent(requestedEvent, { fromRoute: true });
-      else { toast('이 행사 정보는 현재 목록에 없어요.'); writeRoute(); }
-    }
+    if (state.view==='map' && (state.query || state.region!=='all' || state.category!=='all' || state.savedOnly || state.selectedDate || state.period!=='upcoming' || state.scale!=='all')) requestMapFit();
+    if (firstLoad) {
+      const requestedEvent = new URLSearchParams(location.search).get('event');
+      if (requestedEvent) {
+        if (eventById.has(requestedEvent)) openEvent(requestedEvent, { fromRoute: true });
+        else { toast('이 행사 정보는 현재 목록에 없어요.'); writeRoute(); }
+      }
+    } else if (currentEventId && eventById.has(currentEventId)) renderDetail(eventById.get(currentEventId));
   } catch (error) {
     loading = false;
-    console.warn('축제일정 데이터 불러오기 실패:', error.message);
-    $('event-list').innerHTML = '<div class="empty-state"><span class="empty-symbol">' + icon('info') + '</span><h3>일정을 불러오지 못했어요</h3><p>인터넷 연결을 확인하고 다시 시도해 주세요.</p><button data-action="retry-load">다시 불러오기</button></div>';
-    $('result-count').textContent = '—';
+    dataLoadError = true;
+    if (hasLoadedData) render();
+    else renderDataError();
+  } finally {
+    if (timeout !== null) clearTimeout(timeout);
   }
 }
 
+const mapControls = window.OjjudaOutingMap.controls({
+  canvas:$('festival-map'), getMap:()=>map, locate:()=>locateUser(),
+  onExpand:()=>{if(hasLoadedData)renderList();}, retry:()=>background ? background.show(true) : setupMap()
+});
 fillIcons();
 bindInteractions();
 syncControls();
+void locateOnEntry();
 await Promise.allSettled([loadEvents(), setupMap()]);

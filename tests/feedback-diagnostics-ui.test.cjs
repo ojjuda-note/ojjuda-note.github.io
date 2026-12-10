@@ -120,7 +120,7 @@ async function verifyCollector() {
   assert.equal(snapshot().events[0].code, 'NULL_PROPERTY', 'a submitted snapshot cannot mutate the live buffer');
 }
 
-async function verifyForm() {
+async function verifyForm(app, source) {
   const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   try {
     const page = await browser.newPage({ viewport: { width: 360, height: 780 } });
@@ -130,16 +130,16 @@ async function verifyForm() {
     await page.addScriptTag({ content: collector });
     await page.addStyleTag({ content: read('note/support.css') + read('note/operations.css') });
     await page.addScriptTag({ content: read('note/support.js') });
-    await page.evaluate(() => {
+    await page.evaluate(({app,source}) => {
       window.inserts = []; window.currentUser = 'synthetic-account'; window.authHandlers = [];
       const client = {
         auth: { onAuthStateChange(callback) { authHandlers.push(callback); } },
         from(table) { if (table !== 'feedback') throw new Error('unexpected table'); return { async insert(row) { inserts.push(row); return { error: null }; } }; }
       };
-      window.OjjudaNoteSupport.install({ client, getUserId: () => currentUser, source: 'note', getScreen: () => 'all', appVersion: 'test' });
+      window.OjjudaNoteSupport.install({ app, client, getUserId: () => currentUser, source, getScreen: () => 'all', appVersion: 'test' });
       window.dispatchEvent(new ErrorEvent('error', { error: new TypeError("Cannot read properties of undefined (reading 'private-input')"), filename: location.origin + '/note/preview.js?token=private-token', lineno: 40, colno: 8 }));
       window.OjjudaNoteSupport.openFeedback();
-    });
+    }, {app,source});
     const notice = page.locator('#support-diagnostics-notice');
     await notice.waitFor({ state: 'visible' });
     assert.match(await notice.innerText(), /최근 5분/);
@@ -153,7 +153,7 @@ async function verifyForm() {
     await page.getByText('고마워요! 의견을 잘 받았어요.', { exact: true }).waitFor();
     const bug = await page.evaluate(() => inserts[0]);
     assert.equal(bug.kind, 'bug');
-    assert.equal(bug.diagnostics.context.source, 'note');
+    assert.equal(bug.diagnostics.context.source, source);
     assert.equal(bug.diagnostics.events[0].code, 'UNDEFINED_PROPERTY');
     assert.doesNotMatch(JSON.stringify(bug.diagnostics), /private|token|synthetic-account|@/);
     for (const [kind, collectorState] of [['idea', 'present'], ['bug', 'missing'], ['bug', 'throwing']]) {
@@ -171,20 +171,18 @@ async function verifyForm() {
     assert.equal(requests, 1, 'the reporting UI performs no extra network request for diagnostics');
     assert.equal(await page.evaluate(() => inserts.length), 4, 'only explicit submissions call the existing feedback insert');
 
-    // The retained World sender uses the same bug-only contract, including safe collector failure.
+    // Agit's entry now uses the same tested support sender; the old ay() form
+    // was retired when the account/help pages were unified.
     const world = read('world.html');
-    const sectionRuntime = require('./helpers/world-section-runtime.cjs')(world);
-    const legacy = world.match(/async function ay\(t\)\{[\s\S]*?(?=function iy\()/)?.[0];
-    assert(legacy);
-    const captures = [];
-    const sandbox = { window: { OjjudaDiagnostics: { snapshot: source => ({ source }) } },
-      z: () => ({ value: '합성 아지트 고장 신고' }), document: { querySelector: () => ({ value: 'bug' }) },
-      D: { user: { id: 'synthetic' } }, g: { tab: 'my' }, Go: 'test', navigator: { userAgent: 'test' },
-      S: { from: () => ({ insert: async row => { captures.push(row); return {}; } }) }, dt() {}, M() {} };
-    vm.createContext(sandbox); vm.runInContext(sectionRuntime + legacy, sandbox); await sandbox.ay({});
-    assert.equal(captures[0].diagnostics.source, 'world');
-    sandbox.document.querySelector = () => ({ value: 'idea' }); await sandbox.ay({});
-    assert.equal(Object.hasOwn(captures[1], 'diagnostics'), false);
+    const installer = world.match(/function ensureSharedSupport\(\)\{[^\n]+/)?.[0];
+    assert(installer);
+    const captured = [];
+    const sandbox = {window: {OjjudaNoteSupport: {install: options => captured.push(options)}},
+      S: {}, D: {online: true, user: {id: 'synthetic'}}, worldReportScreen: () => 'settings',
+      installedSectionVersion: () => 'test', sy() {}};
+    vm.createContext(sandbox); vm.runInContext(installer, sandbox); sandbox.ensureSharedSupport();
+    assert.equal(captured[0].app, 'agit'); assert.equal(captured[0].source, 'world');
+    assert.equal(captured[0].getUserId(), 'synthetic');
   } finally { await browser.close(); }
 }
 
@@ -201,6 +199,6 @@ async function verifyForm() {
       assert(script?.searchParams.get('v'), file + ': versioned ' + pathname + ' is installed');
     }
   }
-  await verifyCollector(); await verifyForm();
-  console.log('PASS: bug-only recent diagnostic reports, safe error categories/paths, fetch semantics, no polling/storage/background upload, account isolation, bounds, graceful submission fallback and World legacy sender');
+  await verifyCollector(); await verifyForm('park', 'note'); await verifyForm('agit', 'world');
+  console.log('PASS: bug-only recent diagnostic reports, safe error categories/paths, fetch semantics, no polling/storage/background upload, account isolation, bounds, graceful submission fallback and shared Agit/Park sender');
 })().catch(error => { console.error(error); process.exitCode = 1; });

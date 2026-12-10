@@ -8,9 +8,9 @@
   const gameTitles = Object.freeze({
     archery: '바람의 궁수', bang: '뱅!', billiards: '당구', breakout: '벽돌깨기',
     carom3: '3구 당구', carom4: '4구 당구', pocket: '8볼 당구',
-    chacha_rush: '차차 러시', chess: '체스', janggi: '장기', matgo: '맞고',
+    chacha_rush: '차차 러시', chess: '체스', janggi: '장기', matgo: '막고',
     mines: '지뢰찾기', mole: '두더지 팡!', photo_ttang: '포토땅따먹기',
-    poker: '세븐포커', roulette: '룰렛', runner: '쭈달리기',
+    runner: '쭈달리기',
     sacheonseong: '사천성', saetbyeol: '새별', screw: '나사 풀기',
     screw_box: '나사 풀기 (박스형)', screw_flat: '나사 풀기 (평면형)',
     solitaire: '솔리테어', spot: '틀린그림 찾기', stacker: '탑 쌓기',
@@ -29,9 +29,6 @@
     '/note/': '익명카드', '/note/index.html': '익명카드',
     '/guide.html': '이용 안내', '/gift.html': '선물',
     '/admin/': '관리자 모드', '/admin/index.html': '관리자 모드',
-    '/features/fanpages/': '팬페이지 목록',
-    '/features/fanpages/index.html': '팬페이지 목록',
-    '/features/fanpages/artist.html': '아티스트 팬페이지',
     '/features/biorhythm': '바이오리듬',
     '/features/biorhythm/': '바이오리듬',
     '/features/biorhythm/index.html': '바이오리듬',
@@ -68,10 +65,6 @@
       const tab = url.searchParams.has('admin') ? 'admin' : (url.searchParams.get('tab') || 'hub');
       const id = Object.hasOwn(tabs, tab) ? tab : 'hub';
       return page('world:' + id, tabs[id]);
-    }
-    if (pathname === '/features/fanpages/artist.html') {
-      const artist = url.searchParams.get('group');
-      if (artist === 'rescene') return page('fanpage:rescene', '리센느 팬페이지');
     }
     if (!Object.hasOwn(pages, pathname)) return null;
     return page('page:' + pathname, pages[pathname]);

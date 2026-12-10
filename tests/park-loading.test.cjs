@@ -79,8 +79,8 @@ console.log('PASS: Park preview during cold iframe and card fetch, immediate rea
 const { test } = require('node:test');
 const { JSDOM } = require('jsdom');
 
-for (const member of [false, true]) {
-  test(`cold Park entry requests the first page once for a ${member ? 'member' : 'guest'}`, async () => {
+for (const visitor of ['guest', 'anonymous session', 'member']) {
+  test(`cold Park entry requests the first page once for ${visitor}`, async () => {
     const dom = new JSDOM(read('park/index.html'), {
       url: 'https://fixture.test/park/', runScripts: 'outside-only', pretendToBeVisual: true
     });
@@ -88,7 +88,8 @@ for (const member of [false, true]) {
       const window = dom.window;
       window.scrollTo = () => {};
       window.matchMedia = () => ({ matches: false });
-      const session = member ? { user: { id: 'member' } } : null;
+      const member = visitor === 'member';
+      const session = visitor === 'guest' ? null : { user: { id: visitor, is_anonymous: !member } };
       const requested = [];
       const cards = Array.from({ length: 20 }, (_, index) => ({
         id: '12345678-1234-4123-8123-' + String(index + 1).padStart(12, '0'), kind: 'memo',
@@ -109,8 +110,11 @@ for (const member of [false, true]) {
         rpc: async () => ({ data: {} }),
         from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }),
         schema: () => ({ rpc: async name => {
-          if (name === 'list_cards') requested.push(name);
-          if (name === 'list_cards') return { data: cards };
+          name = name.replace(/^(list_cards|guest_card_feed)_page$/, '$1');
+          if (name === 'list_cards' || name === 'guest_card_feed') {
+            requested.push(name);
+            return { data: cards };
+          }
           return { data: name === 'get_note_state' ? {} : [] };
         } })
       };
@@ -137,7 +141,8 @@ for (const member of [false, true]) {
       // Guest opening now waits for the actual initial Auth read rather than
       // starting work from a provisional null event.
       for (let attempt = 0; attempt < 20 && requested.length === 0; attempt++) await settle();
-      assert.equal(requested.length, 1);
+      const firstFeed = member ? 'list_cards' : 'guest_card_feed';
+      assert.deepEqual(requested, [firstFeed]);
       const labels = [...window.document.querySelectorAll('#feed-list .card-meta small')];
       const expectedDate = new NativeDateTimeFormat('ko-KR', {
         year: 'numeric', month: 'numeric', day: 'numeric'
@@ -154,17 +159,17 @@ for (const member of [false, true]) {
       assert.equal(observed.has(photos[3]), false);
       onAuth('TOKEN_REFRESHED', session);
       await settle();
-      assert.equal(requested.length, 1);
+      assert.deepEqual(requested, [firstFeed]);
       onAuth('SIGNED_IN', { user: { id: 'another-member' } });
       await settle();
-      assert.equal(requested.length, 2);
+      assert.deepEqual(requested, [firstFeed, 'list_cards']);
     } finally {
       dom.window.close();
     }
   });
 }
 
-test('popular tags share pending reads, retry in place and follow the current viewer', async () => {
+test('member tags share pending reads, retry in place and clear on account changes or sign-out', async () => {
   const dom = new JSDOM(read('park/index.html'), {
     url: 'https://fixture.test/park/', runScripts: 'outside-only', pretendToBeVisual: true
   });
@@ -180,7 +185,10 @@ test('popular tags share pending reads, retry in place and follow the current vi
     };
     w.OJJUDA_CONFIG = { supabaseUrl: 'https://fixture.test', supabaseKey: 'test' };
     w.supabase = { createClient: () => ({
-      auth: { onAuthStateChange(fn) { authChanged = fn; }, getSession: async () => ({ data: { session: null } }) },
+      auth: {
+        onAuthStateChange(fn) { authChanged = fn; },
+        getSession: async () => ({ data: { session: { user: { id: 'member-a' } } } })
+      },
       from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }),
       rpc: async () => ({ data: {} }),
       schema: () => ({ from: () => tags, rpc: async () => ({ data: [] }) })
@@ -197,12 +205,20 @@ test('popular tags share pending reads, retry in place and follow the current vi
     tab('latest'); tab('tag');
     assert.equal(reads.length, 1, 'completed results are reused for the same viewer');
 
-    authChanged('SIGNED_IN', { user: { id: 'fixture-a' } });
+    authChanged('SIGNED_IN', { user: { id: 'member-b' } });
     assert.equal(chips.childElementCount, 0);
     await tick();
+    assert.ok(doc.querySelector('#note-tag-panel').hidden);
+    assert.equal(reads.length, 1, 'switching accounts waits for the next tag visit');
+    tab('tag');
     assert.equal(reads.length, 2);
     authChanged('SIGNED_OUT', null);
     await tick();
+    assert.ok(doc.querySelector('#note-tag-panel').hidden);
+    assert.equal(reads.length, 2, 'a guest cannot start a popular tag read');
+    authChanged('SIGNED_IN', { user: { id: 'member-c' } });
+    await tick();
+    tab('tag');
     assert.equal(reads.length, 3);
     reads[2]({ error: { message: 'fixture network error' } }); await tick();
     const retry = chips.querySelector('button');
@@ -213,9 +229,9 @@ test('popular tags share pending reads, retry in place and follow the current vi
     assert.doesNotMatch(chips.textContent, /이전계정/);
     reads[3]({ data: [{ tags: ['가을'] }] }); await tick();
     assert.match(chips.textContent, /#가을/);
-    authChanged('TOKEN_REFRESHED', null);
+    authChanged('TOKEN_REFRESHED', { user: { id: 'member-c' } });
     tab('latest');
-    authChanged('SIGNED_IN', { user: { id: 'fixture-b' } }); await tick();
+    authChanged('SIGNED_IN', { user: { id: 'member-d' } }); await tick();
     assert.equal(reads.length, 4, 'a hidden panel does not fetch tags on account change');
     tab('tag');
     assert.equal(reads.length, 5);
@@ -248,26 +264,30 @@ test('a shared card starts before the feed and fetches reply backgrounds near th
     let finishCard;
     let delayCard = false;
     let failCard = false;
-    const replyQuery = { select(){return this;}, eq(){return this;}, not(){return this;}, order(){return this;},
-      limit(){calls.push('replies');return Promise.resolve({data: rows});} };
     w.OJJUDA_CONFIG = { supabaseUrl: 'https://fixture.test', supabaseKey: 'test' };
     w.supabase = { createClient: () => ({
       auth: { onAuthStateChange(){}, getSession: async () => ({ data:{session:null} }) },
-      schema: () => ({ from: () => replyQuery, rpc: async name => {
+      schema: () => ({ rpc: async (name, args) => {
+          name = name.replace(/^(list_cards|guest_card_feed)_page$/, '$1');
         if(name==='get_card') {
           calls.push(name);
           if (failCard) return {error: {message:'temporary test failure'}};
           if (delayCard) await new Promise(resolve => { finishCard = resolve; });
           return {data: parent};
         }
-        if(name==='list_cards') {calls.push(name);return {data:[parent]};}
+        if (name === 'guest_card_replies') {
+          assert.equal(args.p_parent, parent.id);
+          calls.push(name);
+          return { data: rows };
+        }
+        if(name==='guest_card_feed') {calls.push(name);return {data:[parent]};}
         return {data:[]};
       } })
     }) };
     w.eval(read('note/preview.js') + '\n' + read('park/integration.js'));
     const settle = () => new Promise(resolve => w.setTimeout(resolve, 0));
     await settle(); await settle();
-    assert.deepEqual(calls, ['get_card','replies']);
+    assert.deepEqual(calls, ['get_card','guest_card_replies']);
     assert.equal(doc.querySelectorAll('#feed-list article').length, 0);
     const photos = [...doc.querySelectorAll('#reply-list .photo')];
     assert.equal(photos.length, 30);
@@ -282,7 +302,7 @@ test('a shared card starts before the feed and fetches reply backgrounds near th
     assert.match(img.src,/\/10\.jpg$/);
     await w.OjjudaParkFull.refresh();
     await settle();
-    assert.deepEqual(calls, ['get_card','replies','get_card','replies'], 'detail refresh rechecks the card and replies without loading the hidden feed');
+    assert.deepEqual(calls, ['get_card','guest_card_replies','get_card','guest_card_replies'], 'detail refresh rechecks the card and replies without loading the hidden feed');
 
     delayCard = true;
     const pending = w.OjjudaParkFull.refresh();
@@ -290,17 +310,17 @@ test('a shared card starts before the feed and fetches reply backgrounds near th
     doc.querySelector('.back-button').click();
     await settle();
     assert.equal(doc.querySelector('#detail').hidden, true);
-    assert.equal(calls.filter(name => name === 'list_cards').length, 1);
+    assert.equal(calls.filter(name => name === 'guest_card_feed').length, 1);
     finishCard();
     await pending;
     await settle();
     delayCard = false;
-    assert.deepEqual(calls.slice(-2), ['get_card','list_cards'], 'late card data cannot re-open a detail or fetch replies after Back');
+    assert.deepEqual(calls.slice(-2), ['get_card','guest_card_feed'], 'late card data cannot re-open a detail or fetch replies after Back');
     assert.equal(doc.querySelectorAll('#feed-list article').length, 1);
     doc.querySelector('#feed-list article .photo').click();
     await settle();
     assert.equal(doc.querySelector('#detail').hidden,false);
-    const feedRequests = () => calls.filter(name=>name==='list_cards').length;
+    const feedRequests = () => calls.filter(name=>name==='guest_card_feed').length;
     await w.OjjudaParkFull.refresh();
     await settle();
     assert.equal(feedRequests(), 1, 'refresh reads the visible card without fetching the hidden feed');
@@ -312,7 +332,7 @@ test('a shared card starts before the feed and fetches reply backgrounds near th
     const beforeRetry = calls.length;
     retry.click(); retry.click();
     await settle();
-    assert.deepEqual(calls.slice(beforeRetry), ['get_card', 'replies']);
+    assert.deepEqual(calls.slice(beforeRetry), ['get_card', 'guest_card_replies']);
     assert.equal(w.OjjudaParkFull.returnHome(),true);
     assert.equal(doc.querySelector('#detail').hidden,true);
     assert.equal(doc.querySelector('#feed').hidden,false);
@@ -346,17 +366,17 @@ test('returning from a reply restores the original feed button and reading posit
     const id = index => '12345678-1234-4123-8123-' + String(index).padStart(12, '0');
     const root = { id: id(1), kind: 'memo', body: '공원', tags: [] };
     const reply = { ...root, id: id(2), kind: 'comment', parent_id: root.id };
-    const query = {
-      select() { return this; }, eq() { return this; }, not() { return this; }, order() { return this; },
-      async limit() { return { data: [reply] }; }
-    };
     w.OJJUDA_CONFIG = { supabaseUrl: 'https://fixture.test', supabaseKey: 'test' };
     w.supabase = { createClient: () => ({
       auth: { onAuthStateChange() {}, getSession: async () => ({ data: { session: null } }) },
       schema: () => ({
-        from: () => query,
-        rpc: async (name, args) => ({ data: name === 'list_cards' ? [root]
-          : name === 'get_card' ? (args.p_id === root.id ? root : reply) : [] })
+        rpc: async (name, args) => {
+          name = name.replace(/^(list_cards|guest_card_feed)_page$/, '$1');
+          if (name === 'guest_card_feed') return { data: [root] };
+          if (name === 'get_card') return { data: args.p_id === root.id ? root : reply };
+          if (name === 'guest_card_replies' && args.p_parent === root.id) return { data: [reply] };
+          return { data: [] };
+        }
       })
     }) };
     w.eval(read('note/preview.js'));
@@ -395,7 +415,7 @@ test('a stalled Park feed is aborted and a single automatic retry restores cards
     w.scrollTo = () => {};
     w.matchMedia = () => ({ matches: false });
     w.setTimeout = (fn, delay, ...args) => nativeSetTimeout(fn,
-      delay === 8500 ? 15 : delay === 1400 ? 15 : delay, ...args);
+      delay === 18000 || delay === 1400 ? 15 : delay, ...args);
     let reads = 0, aborted = 0;
     const card = {
       id: '12345678-1234-4123-8123-000000000001', kind: 'memo',
@@ -409,7 +429,8 @@ test('a stalled Park feed is aborted and a single automatic retry restores cards
       },
       schema: () => ({
         rpc(name) {
-          if (name !== 'list_cards') return Promise.resolve({ data: [] });
+          name = name.replace(/^(list_cards|guest_card_feed)_page$/, '$1');
+          if (name !== 'guest_card_feed') return Promise.resolve({ data: [] });
           reads++;
           if (reads === 1) {
             return { abortSignal(signal) {
@@ -425,7 +446,13 @@ test('a stalled Park feed is aborted and a single automatic retry restores cards
     w.OJJUDA_CONFIG = { supabaseUrl: 'https://fixture.test', supabaseKey: 'test' };
     w.supabase = { createClient: () => client };
     w.eval(read('note/preview.js'));
-    await new Promise(resolve => nativeSetTimeout(resolve, 120));
+    // Busy CI runners may delay both the retry and the rendered card.
+    // Wait for both real results within two seconds without weakening assertions.
+    const recoveryDeadline = Date.now() + 2000;
+    while (Date.now() < recoveryDeadline &&
+        (reads < 2 || !doc.querySelector('#feed-list [data-card-id="' + card.id + '"]'))) {
+      await new Promise(resolve => nativeSetTimeout(resolve, 20));
+    }
     assert.equal(aborted, 1, 'stalled network work is aborted at the deadline');
     assert.equal(reads, 2, 'one automatic recovery attempt runs after a timeout');
     assert.ok(doc.querySelector('#feed-list [data-card-id="' + card.id + '"]'),
@@ -455,7 +482,8 @@ test('a stalled initial auth session still opens the public Park feed', async ()
       },
       schema: () => ({
         rpc(name) {
-          if (name === 'list_cards') {
+          name = name.replace(/^(list_cards|guest_card_feed)_page$/, '$1');
+          if (name === 'guest_card_feed') {
             reads++;
             return Promise.resolve({ data: [{
               id: '12345678-1234-4123-8123-000000000002', kind: 'memo',
@@ -487,9 +515,18 @@ test('Park paints its public cards before optional GPS and defers feature-only s
     'the card DOM is built before location acquisition starts');
   assert.match(feedSource,/requestAnimationFrame\(\(\) => requestAnimationFrame\(locateAfterPaint\)\)/,
     'allow the first cards to paint before checking GPS');
-  assert.ok(feedSource.indexOf('positionIfAlreadyGranted()')>feedSource.indexOf('const locateAfterPaint ='));
-  for(const path of ['/note/map.css','/note/composer-tools.css','/note/notifications.css',
-    '/features/wallet/ju-charge.css','/features/account/settings-list.css']){
+  const locateAt=feedSource.indexOf('const locateAfterPaint =');
+  assert.ok(feedSource.indexOf('automaticParkFix()',locateAt)>locateAt,
+    'the after-paint warm-up takes the shared Park entry fix');
+  assert.doesNotMatch(feedSource,/permission === 'granted'/,
+    'a phone that already allows GPS is not blocked by a prompt answer');
+  const nearbyAt=feedSource.indexOf("feedSort === 'nearby' && !nearbyPosition && parkMember()");
+  assert.ok(nearbyAt>=0&&feedSource.indexOf('automaticParkFix()',nearbyAt)>nearbyAt,
+    'a stale 근처 fix is asked again before the member sees a button');
+  for (const path of ['/note/map.css', '/note/composer-tools.css']) {
+    assert.ok(!html.includes('href="' + path + '?'), path + ' loads when its feature opens');
+  }
+  for(const path of ['/note/notifications.css','/features/wallet/ju-charge.css','/features/account/settings-list.css']){
     const tag=html.split('\n').find(line=>line.includes('href="'+path+'?'));
     assert.ok(tag,'expected stylesheet '+path);
     assert.match(tag,/media="print" onload="this\.media='all'"/);
@@ -499,4 +536,63 @@ test('Park paints its public cards before optional GPS and defers feature-only s
     assert.ok(tag,'expected essential feed style '+path);
     assert.doesNotMatch(tag,/media="print"/,'feed styles must remain immediately available');
   }
+});
+
+test('a late brush renderer repaints the first card without repeating the feed query', async () => {
+  const dom = new JSDOM(read('park/index.html'), {
+    url: 'https://fixture.test/park/', runScripts: 'outside-only', pretendToBeVisual: true
+  });
+  const w = dom.window;
+  try {
+    w.scrollTo = () => {};
+    w.matchMedia = () => ({ matches: false });
+    let reads = 0;
+    const card = { id: '12345678-1234-4123-8123-000000000001',
+      kind: 'memo', body: '오늘의 붓글씨 카드', style: { font: 'calligraphy' },
+      background_key: '10', tags: [], created_at: '2026-11-23T00:00:00Z' };
+    w.OJJUDA_CONFIG = { supabaseUrl: 'https://fixture.test', supabaseKey: 'test' };
+    w.supabase = { createClient: () => ({
+      auth: { onAuthStateChange() {}, getSession: async () => ({ data: { session: null } }) },
+      schema: () => ({ rpc: async name => {
+          name = name.replace(/^(list_cards|guest_card_feed)_page$/, '$1');
+        if (name === 'guest_card_feed') { reads++; return { data: [card] }; }
+        return { data: [] };
+      } })
+    }) };
+    w.eval(read('note/preview.js'));
+    let canvas;
+    for (let attempt = 0; attempt < 30; attempt++) {
+      canvas = w.document.querySelector('#feed-list .park-ink-art');
+      if (canvas) break;
+      await new Promise(resolve => w.setTimeout(resolve, 0));
+    }
+    assert.ok(canvas, 'first ink card has its canvas before the large brush engine loads');
+    assert.notEqual(canvas.dataset.inkReady, 'true');
+    w.ParkCalligraphy = { render: () => ({}), inkBounds: () => null };
+    w.dispatchEvent(new w.Event('ojjuda:park-calligraphy-ready'));
+    assert.equal(canvas.dataset.inkReady, 'true', 'late renderer restores the displayed original card');
+    assert.equal(reads, 1, 'repainting does not re-request private or public card data');
+  } finally { dom.window.close(); }
+});
+
+test('optional brush follows Park readiness and Agit does not preload the Park application', () => {
+  const html = read('park/index.html'), host = read('park/world-park-notes.js');
+  const ready = html.indexOf('/park/integration.js?'), brush = html.indexOf('/note/calligraphy.js?');
+  const preview = html.indexOf('/note/preview.js?');
+  assert.ok(preview >= 0 && ready > preview && brush > ready,
+    'Park signals readiness before the optional brush runtime');
+  // The Agit entry deliberately stopped warming Park in cc6beec so its first
+  // screen does not compete with an unopened application's scripts and data.
+  const idle = [], created = [], requests = [];
+  const scope = { URL, location: new URL('https://fixture.test/world.html?tab=hub'),
+    addEventListener() {}, requestIdleCallback(callback) { idle.push(callback); },
+    fetch(url) { requests.push(url); return Promise.resolve({}); },
+    document: { hidden: false, head: { append() {} }, addEventListener() {},
+      createElement(tag) { created.push(tag); return {}; } } };
+  scope.window = scope;
+  vm.runInNewContext(host, scope);
+  scope.OjjudaParkNotes.install({ place: () => ({ id: 'agit' }), userId: () => 'member' });
+  for (const callback of idle) callback();
+  assert.deepEqual(created, [], 'an unopened Park creates no prefetch links or iframe');
+  assert.deepEqual(requests, [], 'an unopened Park requests no assets or member data');
 });

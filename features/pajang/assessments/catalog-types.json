@@ -1,0 +1,450 @@
+[
+  {
+    "id": "ipip_type_40",
+    "version": 1,
+    "title": "16유형 성격검사",
+    "category": "성격 유형",
+    "description": "40개의 공개 IPIP 문항으로 E/I, S/N, T/F, J/P 선호를 살펴보고 네 글자로 요약해요. 정식 MBTI 검사가 아닌 자기 이해용 검사예요.",
+    "sensitive": false,
+    "clinical": false,
+    "instructions": "평소의 나를 떠올리며 각 문장이 나에게 얼마나 잘 맞는지 골라 주세요. 바라는 모습보다 평소의 모습을 기준으로 답해 주세요.",
+    "source": {
+      "name": "IPIP 공개 문항 · B5 Holding의 Four-letter personality type 40문항 구성",
+      "url": "https://bigfive-test.com/tests/personality-type/about",
+      "license": "Public domain · IPIP 문항의 상업·비상업 이용 허용",
+      "licenseUrl": "https://ipip.ori.org/newPermission.htm",
+      "translationNote": "영어 40문항은 IPIP 원문을 보존하고, 문항 구성과 채점 방향은 B5 Holding의 기존 40문항 검사를 참고했습니다. 한국어 8문항은 IPIP에 게시된 In-Sue Oh 번역, 나머지 32문항과 결과 설명은 파장 번역입니다. 이 구성과 번역에 대한 별도 타당화 검증은 하지 않았습니다."
+    },
+    "scale": {
+      "min": 1,
+      "max": 5,
+      "labels": [
+        "전혀 맞지 않음",
+        "대체로 맞지 않음",
+        "어느 쪽도 아님",
+        "대체로 맞음",
+        "매우 잘 맞음"
+      ]
+    },
+    "questions": [
+      {
+        "id": "typ-01",
+        "text": "나는 쉽게 친구를 사귄다.",
+        "original": "Make friends easily."
+      },
+      {
+        "id": "typ-02",
+        "text": "나는 생생한 상상력을 가지고 있다.",
+        "original": "Have a vivid imagination."
+      },
+      {
+        "id": "typ-03",
+        "text": "나는 주변 다른 사람들의 감정을 잘 알아차린다.",
+        "original": "Feel others' emotions."
+      },
+      {
+        "id": "typ-04",
+        "text": "나는 질서정연한 것을 좋아한다.",
+        "original": "Like order."
+      },
+      {
+        "id": "typ-05",
+        "text": "나는 혼자 있는 것을 더 좋아한다.",
+        "original": "Prefer to be alone."
+      },
+      {
+        "id": "typ-06",
+        "text": "나는 추상적인 생각에 관심이 없다.",
+        "original": "Am not interested in abstract ideas."
+      },
+      {
+        "id": "typ-07",
+        "text": "나는 좀처럼 감정적이 되지 않는다.",
+        "original": "Seldom get emotional."
+      },
+      {
+        "id": "typ-08",
+        "text": "나는 순간적인 기분에 따라 행동하는 것을 좋아한다.",
+        "original": "Like to act on a whim."
+      },
+      {
+        "id": "typ-09",
+        "text": "나는 큰 파티를 아주 좋아한다.",
+        "original": "Love large parties."
+      },
+      {
+        "id": "typ-10",
+        "text": "나는 생각에 깊이 잠기는 것을 좋아한다.",
+        "original": "Like to get lost in thought."
+      },
+      {
+        "id": "typ-11",
+        "text": "나는 다른 사람의 슬픔 때문에 괴로워한다.",
+        "original": "Suffer from others' sorrows."
+      },
+      {
+        "id": "typ-12",
+        "text": "나는 계획에 따라 일을 한다.",
+        "original": "Do things according to a plan."
+      },
+      {
+        "id": "typ-13",
+        "text": "나는 조용한 환경을 찾는다.",
+        "original": "Seek quiet."
+      },
+      {
+        "id": "typ-14",
+        "text": "나는 내가 잘 아는 것을 계속하는 편을 더 좋아한다.",
+        "original": "Prefer to stick with things that I know."
+      },
+      {
+        "id": "typ-15",
+        "text": "나는 마음이 여린 사람들을 좋아하지 않는 편이다.",
+        "original": "Tend to dislike soft-hearted people."
+      },
+      {
+        "id": "typ-16",
+        "text": "나는 마지막 순간에 계획을 세우는 일이 잦다.",
+        "original": "Often make last-minute plans."
+      },
+      {
+        "id": "typ-17",
+        "text": "나는 모임에서 여러 사람들과 이야기를 나누는 편이다.",
+        "original": "Talk to a lot of different people at parties."
+      },
+      {
+        "id": "typ-18",
+        "text": "나는 반복되는 일상보다 다양한 변화를 더 좋아한다.",
+        "original": "Prefer variety to routine."
+      },
+      {
+        "id": "typ-19",
+        "text": "나는 경쟁보다 협력을 중요하게 생각한다.",
+        "original": "Value cooperation over competition."
+      },
+      {
+        "id": "typ-20",
+        "text": "나는 질서와 규칙성을 아주 좋아한다.",
+        "original": "Love order and regularity."
+      },
+      {
+        "id": "typ-21",
+        "text": "나는 사람이 많이 모인 곳을 피한다.",
+        "original": "Avoid crowds."
+      },
+      {
+        "id": "typ-22",
+        "text": "나는 철학적인 토론을 피한다.",
+        "original": "Avoid philosophical discussions."
+      },
+      {
+        "id": "typ-23",
+        "text": "나는 내 감정에 쉽게 영향을 받지 않는다.",
+        "original": "Am not easily affected by my emotions."
+      },
+      {
+        "id": "typ-24",
+        "text": "나는 내 물건들을 여기저기에 그냥 놓는 편이다.",
+        "original": "Leave my belongings around."
+      },
+      {
+        "id": "typ-25",
+        "text": "나는 집단의 일원으로 지내는 것을 즐긴다.",
+        "original": "Enjoy being part of a group."
+      },
+      {
+        "id": "typ-26",
+        "text": "나는 여러 가지에 대해 생각하는 것을 즐긴다.",
+        "original": "Enjoy thinking about things."
+      },
+      {
+        "id": "typ-27",
+        "text": "나는 대립하는 상황을 견디기 어렵다.",
+        "original": "Can't stand confrontations."
+      },
+      {
+        "id": "typ-28",
+        "text": "나는 자질구레한 일들은 금방금방 해치운다.",
+        "original": "Get chores done right away."
+      },
+      {
+        "id": "typ-29",
+        "text": "나는 나서지 않는 편이다.",
+        "original": "Keep in the background."
+      },
+      {
+        "id": "typ-30",
+        "text": "나는 관습적인 방식에 애착을 느낀다.",
+        "original": "Am attached to conventional ways."
+      },
+      {
+        "id": "typ-31",
+        "text": "나는 사람들이 자기 힘으로 살아가야 한다고 믿는다.",
+        "original": "Believe that people should fend for themselves."
+      },
+      {
+        "id": "typ-32",
+        "text": "나는 결정을 미룬다.",
+        "original": "Postpone decisions."
+      },
+      {
+        "id": "typ-33",
+        "text": "나는 여러 사람들 가운데 있어도 편하다.",
+        "original": "Feel comfortable around people."
+      },
+      {
+        "id": "typ-34",
+        "text": "나는 공상에 잠기는 것을 아주 좋아한다.",
+        "original": "Love to daydream."
+      },
+      {
+        "id": "typ-35",
+        "text": "나는 내 감정을 강하게 느낀다.",
+        "original": "Experience my emotions intensely."
+      },
+      {
+        "id": "typ-36",
+        "text": "나는 내가 선택한 길을 꾸준히 따른다.",
+        "original": "Stick to my chosen path."
+      },
+      {
+        "id": "typ-37",
+        "text": "나는 다른 사람이 쉽게 알기 어려운 사람이다.",
+        "original": "Am hard to get to know."
+      },
+      {
+        "id": "typ-38",
+        "text": "나는 이론적인 토론에 관심이 없다.",
+        "original": "Am not interested in theoretical discussions."
+      },
+      {
+        "id": "typ-39",
+        "text": "나는 감정적이 되는 사람들을 이해하지 못한다.",
+        "original": "Don't understand people who get emotional."
+      },
+      {
+        "id": "typ-40",
+        "text": "나는 생각해 보지 않고 일에 뛰어든다.",
+        "original": "Jump into things without thinking."
+      }
+    ],
+    "dimensions": [
+      {
+        "id": "EI",
+        "label": "사람과 보내는 에너지",
+        "lowLabel": "내향 · I",
+        "highLabel": "외향 · E",
+        "lowDescription": "내향 쪽은 조용한 환경이나 혼자 보내는 시간을 선호한다는 응답이에요.",
+        "highDescription": "외향 쪽은 사람들과 어울리거나 여러 사람이 모인 자리를 즐긴다는 응답이에요.",
+        "method": "sum",
+        "items": [
+          {
+            "id": "typ-01"
+          },
+          {
+            "id": "typ-05",
+            "reverse": true
+          },
+          {
+            "id": "typ-09"
+          },
+          {
+            "id": "typ-13",
+            "reverse": true
+          },
+          {
+            "id": "typ-17"
+          },
+          {
+            "id": "typ-21",
+            "reverse": true
+          },
+          {
+            "id": "typ-25"
+          },
+          {
+            "id": "typ-29",
+            "reverse": true
+          },
+          {
+            "id": "typ-33"
+          },
+          {
+            "id": "typ-37",
+            "reverse": true
+          }
+        ]
+      },
+      {
+        "id": "SN",
+        "label": "정보를 받아들이는 방식",
+        "lowLabel": "감각 · S",
+        "highLabel": "직관 · N",
+        "lowDescription": "감각 쪽은 잘 아는 방식과 익숙한 경험을 선호한다는 응답이에요.",
+        "highDescription": "직관 쪽은 상상과 새로운 가능성, 추상적인 생각을 즐긴다는 응답이에요.",
+        "method": "sum",
+        "items": [
+          {
+            "id": "typ-02"
+          },
+          {
+            "id": "typ-06",
+            "reverse": true
+          },
+          {
+            "id": "typ-10"
+          },
+          {
+            "id": "typ-14",
+            "reverse": true
+          },
+          {
+            "id": "typ-18"
+          },
+          {
+            "id": "typ-22",
+            "reverse": true
+          },
+          {
+            "id": "typ-26"
+          },
+          {
+            "id": "typ-30",
+            "reverse": true
+          },
+          {
+            "id": "typ-34"
+          },
+          {
+            "id": "typ-38",
+            "reverse": true
+          }
+        ]
+      },
+      {
+        "id": "TF",
+        "label": "판단에서 마음을 두는 곳",
+        "lowLabel": "사고 · T",
+        "highLabel": "감정 · F",
+        "lowDescription": "사고 쪽은 감정에 쉽게 영향을 받지 않고 감정적인 상황과 거리를 둔다는 응답이에요.",
+        "highDescription": "감정 쪽은 자신과 다른 사람의 감정을 강하게 느끼고 협력과 조화를 중요하게 여긴다는 응답이에요.",
+        "method": "sum",
+        "items": [
+          {
+            "id": "typ-03"
+          },
+          {
+            "id": "typ-07",
+            "reverse": true
+          },
+          {
+            "id": "typ-11"
+          },
+          {
+            "id": "typ-15",
+            "reverse": true
+          },
+          {
+            "id": "typ-19"
+          },
+          {
+            "id": "typ-23",
+            "reverse": true
+          },
+          {
+            "id": "typ-27"
+          },
+          {
+            "id": "typ-31",
+            "reverse": true
+          },
+          {
+            "id": "typ-35"
+          },
+          {
+            "id": "typ-39",
+            "reverse": true
+          }
+        ]
+      },
+      {
+        "id": "JP",
+        "label": "계획과 유연함",
+        "lowLabel": "인식 · P",
+        "highLabel": "판단 · J",
+        "lowDescription": "인식 쪽은 계획을 유연하게 바꾸거나 즉흥적으로 행동한다는 응답이에요.",
+        "highDescription": "판단 쪽은 질서와 계획을 좋아하고 정한 일을 꾸준히 진행한다는 응답이에요.",
+        "method": "sum",
+        "items": [
+          {
+            "id": "typ-04"
+          },
+          {
+            "id": "typ-08",
+            "reverse": true
+          },
+          {
+            "id": "typ-12"
+          },
+          {
+            "id": "typ-16",
+            "reverse": true
+          },
+          {
+            "id": "typ-20"
+          },
+          {
+            "id": "typ-24",
+            "reverse": true
+          },
+          {
+            "id": "typ-28"
+          },
+          {
+            "id": "typ-32",
+            "reverse": true
+          },
+          {
+            "id": "typ-36"
+          },
+          {
+            "id": "typ-40",
+            "reverse": true
+          }
+        ]
+      }
+    ],
+    "typeProfile": {
+      "axes": [
+        {
+          "dimension": "EI",
+          "low": "I",
+          "high": "E"
+        },
+        {
+          "dimension": "SN",
+          "low": "S",
+          "high": "N"
+        },
+        {
+          "dimension": "TF",
+          "low": "T",
+          "high": "F"
+        },
+        {
+          "dimension": "JP",
+          "low": "P",
+          "high": "J"
+        }
+      ],
+      "midpoint": 50,
+      "balancedMin": 45,
+      "balancedMax": 55
+    },
+    "interpretation": {
+      "note": "각 축의 역문항은 6에서 응답을 뺀 뒤 10문항을 합산해요. 원점수 범위는 10–50점이며 막대는 이 범위의 위치를 0–100으로 환산해 보여줘요. 환산한 위치의 중간점 양쪽을 네 글자로 요약하고, 45–55 구간은 중간에 가까운 응답으로 표시해요. 정확한 중간점은 어느 쪽으로도 정하지 않고 X로 표시하는 파장의 표시 규칙을 사용해요. 이 독립적인 IPIP 문항 구성은 정식 MBTI나 검증된 MBTI 변환 검사가 아니며, 점수는 백분위나 진단을 뜻하지 않아요.",
+      "sourceUrl": "https://bigfive-test.com/tests/personality-type/about",
+      "bands": []
+    }
+  }
+]

@@ -186,7 +186,7 @@ async function run() {
     assert.equal(archived.leaders.onecard.nick, '세나', 'the 01:00 KST wins belong only to the next month');
     await db.query('insert into public.test_blocks values($1,$2)', [C, D]);
     assert.deepEqual((await rank(C)).leaders.map(row => row.nick), ['세나']);
-    await db.query('insert into public.test_bans values($1)', [D]);
+    await db.query("insert into public.user_private(user_id,banned_until) values($1,'infinity')", [D]);
     assert.deepEqual((await rank(OUT)).leaders.map(row => row.nick), ['세나']);
     await db.query('delete from auth.users where id=$1', [C]);
     assert.equal((await memberRecords(C)).length, 0, 'deleting a member cascades private results');

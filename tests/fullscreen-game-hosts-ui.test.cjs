@@ -24,7 +24,7 @@ const boot = world.indexOf('j1(()=>H());gm(');
 assert.ok(boot > 0, 'fixture replaces only live application boot');
 assert.match(world, /href="[^"\n]*world-game-screen\.css/, 'World ships the new game screen stylesheet');
 world = world.slice(0, boot) + `
-window.fullscreenFixture={open:Al,close:El,board:vn,closeBoard:dt,current:()=>R,boardState:()=>E,
+window.fullscreenFixture={open:Al,close:El,board:vn,closeBoard:dt,current:()=>R,boardState:()=>E,redrawBoard:Je,
   finish:()=>S2(7),finishBoard(){E.over={result:'draw',reason:'stalemate'};Je();},
   ordinary(){ct('<h2>일반 설정</h2><button class="btn" data-act="close">닫기</button>','일반 설정');},
   billiards(){ep('carom4','local');}};
@@ -75,6 +75,39 @@ async function fullscreen(page, selector, label) {
     Math.abs(actual.width-expected.width)<1 && Math.abs(actual.height-expected.height)<1,
     `${label} fills the visible viewport: ${JSON.stringify({actual,expected})}`);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), true, label+' has no horizontal page overflow');
+}
+async function stableJanggiTurns(page) {
+  const boxes=await page.evaluate(async()=>{
+    const {hintPanel,hintLights}=await import('/games/janggi/move-hints.mjs');
+    const game=fullscreenFixture.boardState();
+    const saved={s:game.s,st:game.st,hints:game.hints,owner:game.owner,me:game.me};
+    async function box(){
+      fullscreenFixture.redrawBoard();
+      await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+      const {x,y,width,height}=document.querySelector('#bd-root .bd-svg').getBoundingClientRect();
+      return [x,y,width,height];
+    }
+    try {
+      game.me=game.s.t;
+      const free=[await box()];
+      game.st={...saved.st,mustPass:true,check:true};
+      free.push(await box());
+      game.st=saved.st;
+      game.owner=undefined; // The fixture has a signed-out player.
+      game.hints={position:game.s,index:0,moves:null,hintPanel,hintLights};
+      const paid=[await box()];
+      game.hints.moves=game.st.moves.slice(0,3).map(m=>({...m,hintRisk:true}));
+      paid.push(await box());
+      if(document.querySelectorAll('#bd-root [data-act="bd-hint-pick"]').length!==3)throw Error('Expected three hints');
+      game.s={...saved.s,t:game.me==='c'?'h':'c'};
+      paid.push(await box());
+      if(document.querySelector('#bd-root [data-act="bd-hint-pick"]'))throw Error('Opponent turn still shows hints');
+      return [free,paid];
+    } finally {Object.assign(game,saved);fullscreenFixture.redrawBoard();}
+  });
+  for(const [first,...others] of boxes)for(const next of others){
+    assert.ok(next.every((value,i)=>Math.abs(value-first[i])<0.5),'Janggi board moved between turns: '+JSON.stringify([first,next]));
+  }
 }
 async function safeControl(page, selector) {
   const control=page.locator(selector).first();
@@ -151,7 +184,9 @@ async function resize(page, size, shortened=false) {
       await checkpoint(page,'stacker result');
       await fullscreen(page,'#gov > .gbox','inline result');
       await safeControl(page,'#gov .ghead [data-g=close]');
-      await safeControl(page,'#gscreen [data-g=start]');
+      // The fixture plays signed out, so the result's primary control is the login
+      // link; a member would get the "새 판 시작" button in the same place.
+      await safeControl(page,'#gscreen [data-game-result-action="primary"]');
       // Scrolling a long result must not move an overlay over the toolbar.
       await safeControl(page,'#gov .ghead [data-g=close]');
       await page.locator('#gov .ghead [data-g=close]').click();
@@ -175,7 +210,7 @@ async function resize(page, size, shortened=false) {
       assert.equal(entranceColor.backdrop,'rgb(246, 247, 240)',kind+' board entry uses the warm backdrop');
       assert.equal(entranceColor.toolbar,'rgb(102, 116, 103)',kind+' game toolbar uses the common muted ink');
       assert.notEqual(entranceColor.accent,'#7560b5',kind+' no longer inherits the purple multiplayer accent');
-      const start=page.locator('[data-entry-panel=computer] [data-act=bd-start]');await start.scrollIntoViewIfNeeded();await start.click();
+      const start=page.locator('[data-entry-panel=computer] [data-act=bd-start]:not([data-hints])');await start.scrollIntoViewIfNeeded();await start.click();
       await page.locator('#bd-root .bd-svg').waitFor();
       const sameBoard=await page.evaluate(()=>{window.savedBoard=fullscreenFixture.boardState();return JSON.stringify(savedBoard.s);});
       for(const size of viewports){
@@ -186,6 +221,11 @@ async function resize(page, size, shortened=false) {
         assert.ok(Math.abs(ratio[0]-ratio[1])<.003,'chess/janggi keep their original board proportions');
         assert.equal(await page.evaluate(()=>fullscreenFixture.boardState()===savedBoard),true,'folding keeps the same board session');
         assert.equal(await page.evaluate(()=>JSON.stringify(fullscreenFixture.boardState().s)),sameBoard,'folding preserves the position');
+      }
+      if(kind==='janggi'){
+        for(const size of [{width:344,height:700},{width:700,height:700}]){
+          await resize(page,size);await stableJanggiTurns(page);
+        }
       }
       if(kind==='chess'){
         await page.locator('[data-act=bd-sq][data-i="52"]').click();

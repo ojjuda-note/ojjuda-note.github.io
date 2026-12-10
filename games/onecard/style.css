@@ -44,6 +44,14 @@ a { color: inherit; }
   box-shadow: 0 18px 60px #687c711c;
   container-type: inline-size;
 }
+/* Phones and touch screens use all space exposed by the browser controls. */
+@media (max-width: 900px), (pointer: coarse) {
+  .app {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+  }
+}
 .topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 13px 23px 9px; z-index: 3;

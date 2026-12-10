@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>아지트 보호자 동의 관리</title>
+  <link rel="stylesheet" href="/policies/policy.css">
+  <style>
+    form, label { display: grid; gap: .4rem }
+    form { gap: .8rem }
+    input, button, select { font: inherit; padding: .55rem }
+    output { display: block; overflow-wrap: anywhere; user-select: all }
+    [hidden] { display: none !important }
+  </style>
+  <script defer src="/config.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
+  <script defer src="review.js?v=1"></script>
+</head>
+<body>
+  <main>
+    <a class="top" href="/admin/?from=agit">관리자 홈</a>
+    <article class="card">
+      <h1>아지트 보호자 동의 관리</h1>
+      <p id="state" role="status">관리 권한을 확인하고 있어요.</p>
+      <section id="panel" hidden>
+        <h2>보호자에게 안내하기</h2>
+        <p>먼저 연락한 보호자의 이메일로 동의 안내를 보내세요. 첫 요청에서는 자녀 정보를 받지 않습니다.</p>
+        <form id="mail">
+          <label>보호자 이메일<input required id="recipient" type="email" autocomplete="off"></label>
+          <button>동의 안내 메일 작성</button>
+        </form>
+        <h2>보호자 회신 처리</h2>
+        <p>같은 이메일에서 받은 명시적인 회신과 법정대리인 관계를 확인하세요. 회신이나 관계가 불분명하면 코드를 발급하지 마세요.</p>
+        <form id="decision" autocomplete="off">
+          <label>처리할 내용<select id="action"><option value="issue">가입 동의 확인 및 코드 발급</option><option value="withdraw">가입 동의 철회</option></select></label>
+          <label>회신한 보호자 이메일<input required type="email" id="guardian"></label>
+          <label>자녀의 가입 이메일<input required type="email" id="child"></label>
+          <label id="birth-row">자녀 생년월일<input required type="date" id="birth"></label>
+          <label>회신 원본의 Message-ID<input required id="evidence" minlength="4" maxlength="240"></label>
+          <label><span><input required type="checkbox" id="verified"> 회신에서 법정대리인 관계와 위 선택을 확인했습니다.</span></label>
+          <button id="save">회신 반영</button>
+        </form>
+        <p id="result" role="status"></p>
+        <output id="code" aria-label="보호자용 일회성 가입 코드"></output>
+        <h2>모임 신고</h2>
+        <button type="button" id="refresh">신고 목록 확인</button>
+        <p id="report-state" role="status"></p>
+        <ul id="reports"></ul>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

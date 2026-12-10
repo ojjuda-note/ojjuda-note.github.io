@@ -1,0 +1,18 @@
+{
+  "id": "/star/",
+  "name": "오쭈다 별보기",
+  "short_name": "별보기",
+  "lang": "ko",
+  "description": "현재 위치와 휴대폰 방향을 따라 움직이는 실시간 별지도와 별 이야기를 담았습니다.",
+  "start_url": "/star/",
+  "scope": "/star/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0e16",
+  "theme_color": "#0a0e16",
+  "icons": [
+    { "src": "/star/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/star/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/star/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

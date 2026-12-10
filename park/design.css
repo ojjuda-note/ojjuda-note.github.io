@@ -1,7 +1,7 @@
 /* Park has its own document, but shares the World design tokens and theme. */
 :root { --park-card-ratio: 1 / 1; }
 html,body{background:var(--bg);color:var(--ink);font-family:var(--font-b)}
-html body .shell > .col > .main { width: min(100%, calc(2 * var(--park-card-max-width) + var(--park-grid-gap) + 48px)); }
+html body .shell > .col > .main { width: min(100%, calc(2 * var(--park-card-max-width) + var(--park-grid-gap) + 64px)); }
 
 .note-collection-tabs{gap:8px!important;margin:0 0 18px!important;padding:0 0 14px!important;border:0!important;border-bottom:1px solid var(--line)!important;background:none!important;border-radius:0!important}.note-collection-tabs button{border:0!important;border-radius:9px!important;font:500 13px var(--font-b)!important;min-height:40px!important;padding:9px 16px!important;background:transparent!important;color:var(--ink-2)!important}.note-collection-tabs button.selected{background:var(--accent-soft)!important;color:var(--accent-ink)!important;box-shadow:none!important;font-weight:700!important}
 .feed-sort-tabs.tabs{display:flex;justify-content:flex-end;gap:6px;margin:0 0 20px;width:auto;padding:0;border:0;background:none}.feed-sort-tabs.tabs button{flex:0 1 auto;border:1px solid transparent;border-radius:7px;background:none;color:var(--ink-2);padding:7px 14px;font-size:11px;box-shadow:none}.feed-sort-tabs.tabs button.selected{border-color:var(--line);background:var(--surface);color:var(--accent-ink)}
@@ -9,6 +9,12 @@ html body .shell > .col > .main { width: min(100%, calc(2 * var(--park-card-max-
 @media(max-width:600px){html.park-embedded .main{padding:20px 18px 90px}.feed-sort-tabs.tabs{justify-content:flex-start;gap:3px;flex-wrap:wrap}.feed-sort-tabs.tabs button{padding:7px 10px}.note-collection-tabs{gap:4px!important}.note-collection-tabs button{font-size:12px!important;padding:8px 12px!important}.photo-card{border-radius:15px}}
 
 .park-feed-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.park-distance-status{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px;color:var(--ink-2);font-size:13px;line-height:1.5}
+.park-distance-status[hidden]{display:none}
+.park-distance-status>span{min-width:0;overflow-wrap:anywhere}
+.park-distance-status .button{flex:0 0 auto;min-height:40px;padding:8px 12px;border:1px solid var(--line);background:var(--surface);color:var(--accent-ink);font-size:13px;font-weight:600;white-space:nowrap}
+.park-distance-status .button:disabled{opacity:.65;cursor:wait}
+.park-distance-grant{flex:0 0 auto;min-height:40px;padding:8px 12px;border:1px solid #a4b5a9;border-radius:9px;background:#f4f7f3;color:#193d29;font:600 13px/1.5 sans-serif}
 .park-feed-loading-status{grid-column:1/-1;margin:0;color:var(--accent-ink,#aa4771);font-size:14px;font-weight:700}
 .park-skeleton-card{position:relative;min-width:0;overflow:hidden;border-radius:16px}
 .park-skeleton-photo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;aspect-ratio:var(--park-card-ratio);background:linear-gradient(140deg,var(--accent-soft,#ffe5ee),#ffdbea 60%,#f6d5e6)}
@@ -20,6 +26,7 @@ html body .shell > .col > .main { width: min(100%, calc(2 * var(--park-card-max-
 @media(prefers-reduced-motion:reduce){.park-skeleton-quote,.park-skeleton-meta span{animation:none}}
 
 /* Card detail and its reply column. */
+html body .shell > .col > .main { container: park-content / inline-size; }
 .detail-screen .back-button {
   min-height: 40px;
   margin: 0 0 4px;
@@ -71,15 +78,24 @@ html body .shell > .col > .main { width: min(100%, calc(2 * var(--park-card-max-
   min-width: 0;
   max-width: none;
 }
-/* Keep the main card full-size before placing replies beside it. */
-@media (min-width: 1440px) {
+/* 450px original + 375px reply column + 16px gap. */
+@container park-content (min-width: 841px) {
   .detail-screen { max-width: calc(var(--park-card-max-width) * 11 / 6 + 16px); }
   /* Four of the five reply-column units equal two thirds of the six-unit original. */
   .detail-screen .detail-layout { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
   .detail-screen .reply-card { flex-basis: 80%; }
 }
 @media (max-width: 779px) {
-  .shell > .col > .main:has(> #detail:not([hidden])) { padding: 4px 12px 16px; }
+  .shell > .col > .main:has(> #detail:not([hidden])) {
+    padding: 4px 12px;
+  }
+}
+
+/* Reserve the fixed navigation in the detail itself, including landscape phones. */
+@media (max-width: 899px) {
+  html:not([data-park-embedded]) #main > #detail:not([hidden]) {
+    padding-bottom: calc(max(var(--app-nav-height), 56px + var(--app-safe-bottom)) + var(--app-viewport-bottom) + 16px);
+  }
 }
 
 /* Keep the quote, tags and edge controls in separate parts of the photo. */
@@ -101,12 +117,14 @@ html body .shell > .col > .main { width: min(100%, calc(2 * var(--park-card-max-
   display: grid;
   grid-template: minmax(0, 1fr) fit-content(45%) / minmax(0, 1fr);
   align-items: center;
-  row-gap: 8px;
+  /* Preserve content height while reserving a real gap above the 44px
+     bottom action buttons at narrow widths and on reply faces. */
+  row-gap: 3px;
   width: 100%;
   height: auto;
   min-height: 0;
   aspect-ratio: var(--park-card-ratio);
-  padding: 44px 12px;
+  padding: 41px 12px 52px;
 }
 .park-card-background {
   position: absolute;
@@ -250,7 +268,7 @@ html body .shell > .col > .main { width: min(100%, calc(2 * var(--park-card-max-
 
 /* Guest cards use the server's basic format. The login link replaces the controls. */
 .composer[data-guest] :is(.compose-publish-settings, .compose-quick, #compose-more,
-  #compose-tags, #compose-tag-display, #card-photo-attach, #card-photo-remove) {
+  .compose-tag-entry, #compose-tags, #compose-tag-display, #card-photo-attach, #card-photo-remove) {
   display: none !important;
 }
 .guest-compose-login:not([hidden]) { display: inline-flex; margin-block: 10px; }
@@ -308,3 +326,46 @@ html body .shell > .col > .main { width: min(100%, calc(2 * var(--park-card-max-
 .compose-photo.park-ink-writing > :is(.park-ink-art,.park-ink-box-frame) { visibility: hidden; }
 .compose-photo.park-ink-overlay :is(#compose-tags,#compose-tag-display,#card-photo-attach,#card-photo-remove) { z-index: 2; }
 .park-ink-overlay > :is(.photo-shade,.compose-shade) { display: none; }
+
+/* The keyword field is usable before optional composer tools finish loading. */
+#composer-backdrop .composer .compose-tag-entry:not([hidden]) {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  margin: 0 0 12px;
+}
+#composer-backdrop .composer .compose-tag-entry .field-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+#composer-backdrop .composer .compose-tag-entry #compose-tags {
+  display: block;
+  position: static;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface-2);
+  color: var(--ink);
+  caret-color: auto;
+  font: 400 16px/1.4 var(--font-b, sans-serif);
+}
+#composer-backdrop .compose-photo #compose-tag-display:not(:empty) {
+  visibility: visible;
+  pointer-events: auto;
+  cursor: pointer;
+}
+#composer-backdrop .compose-photo #compose-tag-display:empty { display: none; }
+#composer-backdrop .compose-photo #compose-tag-display[aria-disabled="true"] {
+  cursor: default;
+  pointer-events: none;
+}
+#composer-backdrop .compose-photo #compose-tag-display:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

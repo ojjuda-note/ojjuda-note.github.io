@@ -182,15 +182,15 @@ function eliminationGame(embedded=false) {
     const w=resultHost.window,calls=[],receipts=[];let allowed=true,finish;
     w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};
     w.eval(read('shared/games/game-session.js'));w.eval(read('games/ojjuda-tour/world-tour-game.js'));
-    w.OjjudaTourGame.open({authorized:()=>allowed,onScore:(score,id)=>{calls.push([score,id]);return new Promise(resolve=>{finish=resolve})}});
+    w.OjjudaTourGame.open({authorized:()=>allowed,onScore:(score,id,players)=>{calls.push([score,id,players]);return new Promise(resolve=>{finish=resolve})}});
     const child=w.document.querySelector('iframe').contentWindow;child.postMessage=data=>receipts.push(data);
     const payload={source:'ojjuda-tour',type:'ojjuda-game-result',game:'ojjuda-tour',runId:'10000000-0000-4000-8000-000000000001',players:2,myRank:2,ranking:[{human:false,assets:4000,bankrupt:false},{human:true,assets:0,bankrupt:true}]};
     const send=(data=payload,origin='https://fixture.test',source=child)=>w.dispatchEvent(new w.MessageEvent('message',{origin,source,data}));
     send({source:'ojjuda-tour',type:'ojjuda-game-ready'});await new Promise(resolve=>setTimeout(resolve,0));
     send(payload,'https://other.test');send(payload,'https://fixture.test',w);
-    send({...payload,myRank:1});send({...payload,ranking:payload.ranking.map(p=>({...p,assets:-1}))});
+    send({...payload,players:8});send({...payload,myRank:1});send({...payload,ranking:payload.ranking.map(p=>({...p,assets:-1}))});
     await Promise.resolve();assert.equal(calls.length,0);
-    send();send();await new Promise(resolve=>setTimeout(resolve,0));assert.deepEqual(calls,[[false,payload.runId]],'duplicate messages make one score request');
+    send();send();await new Promise(resolve=>setTimeout(resolve,0));assert.deepEqual(calls,[[false,payload.runId,2]],'duplicate messages make one score request');
     finish({ok:true});await new Promise(resolve=>setTimeout(resolve,0));
     send();await new Promise(resolve=>setTimeout(resolve,0));assert.equal(calls.length,1,'successful retries reuse the receipt');
     assert.equal(receipts.at(-1).ok,true);

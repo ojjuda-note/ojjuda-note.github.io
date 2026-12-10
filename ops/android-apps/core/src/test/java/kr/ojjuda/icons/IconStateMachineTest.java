@@ -59,6 +59,18 @@ public class IconStateMachineTest {
         Fake backend = new Fake(true); IconStateMachine.select(backend, "summer");
         assertEquals(0, backend.calls); assertEquals(0, backend.atomicCalls);
     }
+    @Test public void everyTransitionLeavesExactlyOneAliasAfterUpgrade() {
+        for (boolean atomic : new boolean[]{false, true}) {
+            Fake backend = new Fake(atomic);
+            backend.active.add("winter");
+            backend.active.add("christmas");
+            for (String alias : Theme.ALL) {
+                IconStateMachine.select(backend, alias);
+                assertEquals(1, backend.active.size());
+                assertTrue(backend.enabled(alias));
+            }
+        }
+    }
     @Test public void remotelyInventedThemeIsRejected() {
         Fake backend = new Fake(false);
         try { IconStateMachine.select(backend, "downloaded-code"); fail(); } catch (IllegalArgumentException expected) { }
