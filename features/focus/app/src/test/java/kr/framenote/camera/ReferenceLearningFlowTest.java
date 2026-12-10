@@ -1,7 +1,10 @@
 package kr.framenote.camera;
 
 import static org.junit.Assert.*;
+import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
+import android.os.Looper;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -11,7 +14,11 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.shadows.ShadowAlertDialog;
+import static org.robolectric.Shadows.shadowOf;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
@@ -65,21 +72,117 @@ public class ReferenceLearningFlowTest {
         return new ReferenceAlbum.Entry(0,LOOK,ReferenceAlbum.Entry.quantize(vector),1,false,"참고 사진");
     }
 
+    private void queuePhoto() throws Exception {
+        ReferenceAlbum.get(app).queueReview(photo,ReferenceReviewClient.prepare(app,image,LOOK));
+    }
+
+    @Test public void firstImportWaitsForTheChoiceAndRemembersIt() {
+        try (ActivityController<Activity> host =
+                     Robolectric.buildActivity(Activity.class).setup()) {
+            AtomicInteger imports = new AtomicInteger();
+            ReferenceConsent.beforeImport(host.get(),imports::incrementAndGet);
+            ShadowAlertDialog.getLatestAlertDialog().cancel();
+            assertEquals(0,imports.get());
+            assertFalse(ReferenceReviewClient.hasChoice(app));
+            ReferenceConsent.beforeImport(host.get(),imports::incrementAndGet);
+            AlertDialog prompt=ShadowAlertDialog.getLatestAlertDialog();
+            prompt.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertFalse(ReferenceReviewClient.participating(app));
+            assertTrue(ReferenceReviewClient.hasChoice(app));
+            ReferenceConsent.beforeImport(host.get(),imports::incrementAndGet);
+            assertEquals(2,imports.get());
+            assertSame(prompt,ShadowAlertDialog.getLatestAlertDialog());
+        }
+    }
+
+    @Test public void firstPositiveChoiceEnablesTheCurrentlySelectedPhotos() {
+        try (ActivityController<Activity> host =
+                     Robolectric.buildActivity(Activity.class).setup()) {
+            AtomicInteger imports=new AtomicInteger();
+            ReferenceConsent.beforeImport(host.get(),()->{
+                assertTrue(ReferenceReviewClient.participating(app));
+                imports.incrementAndGet();
+            });
+            AlertDialog prompt=ShadowAlertDialog.getLatestAlertDialog();
+            prompt.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(1,imports.get());
+        }
+    }
+
+    @Test public void acknowledgedPhotoCanBeWithdrawnWithoutDeletingTheLocalPhoto() throws Exception {
+        ReferenceReviewClient.setConsent(app,true);
+        queuePhoto();
+        ReferenceAlbum album=ReferenceAlbum.get(app);
+        String id=album.reviewRequest(photo);
+        assertFalse(new JSONObject(album.nextReview().payload).has("p_photo"));
+        album.close();
+        org.robolectric.util.ReflectionHelpers.setStaticField(ReferenceAlbum.class,"instance",null);
+        ReferenceReviewClient.drain(app,(method,body)->{
+            assertEquals("focus_reference_submit",method);
+            return new JSONObject().put("id",id).put("status","pending");
+        });
+        album=ReferenceAlbum.get(app);
+        assertNull(album.nextReview());
+        assertEquals(id,album.reviewRequest(photo));
+        ReferenceReviewClient.setConsent(app,false);
+        AtomicInteger calls=new AtomicInteger();
+        ReferenceReviewClient.drain(app,(method,body)->{
+            assertEquals("focus_reference_withdraw",method);
+            assertEquals(id,body.getString("p_request"));
+            calls.incrementAndGet();
+            return new JSONObject().put("id",id).put("status","withdrawn");
+        });
+        assertEquals(1,calls.get());
+        assertNull(album.reviewRequest(photo));
+        assertEquals(1,album.count());
+    }
+
+    @Test public void upgradingAnAlbumPreservesStoredPicturesAndPendingLegacyUploads() throws Exception {
+        ReferenceReviewClient.setConsent(app,true);
+        JSONObject old=ReferenceReviewClient.prepare(app,image,LOOK);
+        String id=old.getString("p_request");
+        old.put("p_photo",Base64.encodeToString(DetailReviewClient.reviewJpeg(image),Base64.NO_WRAP));
+        ReferenceAlbum album=ReferenceAlbum.get(app);
+        android.database.sqlite.SQLiteDatabase db=album.getWritableDatabase();
+        db.execSQL("DROP TABLE reference_review_outbox");
+        db.execSQL("INSERT INTO reference_reviews(photo,request) VALUES(?,?)",new Object[]{photo,id});
+        db.setVersion(4);
+        album.close();
+        org.robolectric.util.ReflectionHelpers.setStaticField(ReferenceAlbum.class,"instance",null);
+        File directory=new File(app.getNoBackupFilesDir(),"reference-review");
+        assertTrue(directory.isDirectory() || directory.mkdirs());
+        File file=new File(directory,id+".json");
+        java.nio.file.Files.write(file.toPath(),old.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        AtomicInteger calls=new AtomicInteger();
+        ReferenceReviewClient.drain(app,(method,body)->{
+            assertEquals("focus_reference_submit",method);
+            assertEquals(id,body.getString("p_request"));
+            calls.incrementAndGet();
+            return new JSONObject().put("id",id).put("status","pending");
+        });
+        assertEquals(1,calls.get());
+        assertFalse(file.exists());
+        assertEquals(1,ReferenceAlbum.get(app).count());
+        assertEquals(id,ReferenceAlbum.get(app).reviewRequest(photo));
+    }
+
     @Test public void nothingIsQueuedBeforeThePersonAnswers() throws Exception {
         assertFalse(ReferenceReviewClient.hasChoice(app));
         assertTrue(ReferenceReviewClient.allowed(app));
-        ReferenceReviewClient.offer(app,photo,image,LOOK);
+        queuePhoto();
         ReferenceReviewClient.drain(app,(method,request)->{throw new AssertionError("No upload expected");});
         assertNull(ReferenceAlbum.get(app).reviewRequest(photo));
         ReferenceReviewClient.setConsent(app,false);
-        ReferenceReviewClient.offer(app,photo,image,LOOK);
+        queuePhoto();
         ReferenceReviewClient.drain(app,(method,request)->{throw new AssertionError("Answer is still 아니요");});
     }
 
     @Test public void onePreviewAndItsFramingRecipeAreSentOnce() throws Exception {
         ReferenceReviewClient.setConsent(app,true);
         assertTrue(ReferenceReviewClient.hasChoice(app));
-        ReferenceReviewClient.offer(app,photo,image,LOOK);
+        queuePhoto();
         String request=ReferenceAlbum.get(app).reviewRequest(photo);
         assertNotNull(request);
         try {
@@ -119,7 +222,7 @@ public class ReferenceLearningFlowTest {
 
     @Test public void deletingThePhotoWithdrawsTheQueuedReview() throws Exception {
         ReferenceReviewClient.setConsent(app,true);
-        ReferenceReviewClient.offer(app,photo,image,LOOK);
+        queuePhoto();
         String request=ReferenceAlbum.get(app).reviewRequest(photo);
         assertNotNull(request);
         ReferenceReviewClient.withdraw(app,request);
@@ -138,7 +241,7 @@ public class ReferenceLearningFlowTest {
 
     @Test public void acceptedReviewIsWithdrawnWhenTheAnswerBecomesNo() throws Exception {
         ReferenceReviewClient.setConsent(app,true);
-        ReferenceReviewClient.offer(app,photo,image,LOOK);
+        queuePhoto();
         String request=ReferenceAlbum.get(app).reviewRequest(photo);
         assertNotNull(request);
         try {

@@ -26,6 +26,17 @@ enum PortraitTone {
         matrix[18] = 1;
     }
 
+    // One third of the median residual after the existing grade in three paired reference scenes.
+    // Interpolate once when building the exposure table. Protect deep blacks and near-white fabric.
+    private static final int[] LEVELS = {0, 24, 48, 112, 176, 224, 248, 255};
+    private static final int[] FILL = {0, 9, 12, 10, 7, 7, 0, 0};
+    static float referenceFill(int level) {
+        int i=1;
+        while(level>LEVELS[i])i++;
+        float t=(level-LEVELS[i-1])/(float)(LEVELS[i]-LEVELS[i-1]);
+        return FILL[i-1]+t*(FILL[i]-FILL[i-1]);
+    }
+
     static PortraitTone measure(int[] pixels, int width, int height) {
         int count=0, neutral=0, earth=0, vivid=0, clipped=0, shadows=0, sun=0;
         long sum=0, squares=0;
@@ -46,7 +57,11 @@ enum PortraitTone {
         if(count==0)return null;
         double mean=sum/(double)count;
         if(mean<66 || mean>192 || squares/(double)count-mean*mean<240
-                || neutral<.12*count || earth<.07*count || vivid>.20*count || clipped>.055*count)return null;
+                || earth<.07*count || vivid>.20*count || clipped>.055*count)return null;
+        if(neutral<.12*count){
+            // Wood and cream fabric can occupy most of a softly lit interior.
+            return neutral>=.10*count && earth>=.65*count && sun<.12*count ? WINDOW : null;
+        }
         if(sun>.15*count)return SUNLIGHT;
         if(neutral>.60*count && earth<.25*count)return STREET;
         if(shadows>.30*count)return WINDOW;

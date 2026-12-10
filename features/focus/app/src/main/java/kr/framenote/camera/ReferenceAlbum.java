@@ -28,7 +28,7 @@ final class ReferenceAlbum extends SQLiteOpenHelper {
         return instance;
     }
     private ReferenceAlbum(Context context){
-        super(context,new File(context.getNoBackupFilesDir(),"references.db").getAbsolutePath(),null,4);
+        super(context,new File(context.getNoBackupFilesDir(),"references.db").getAbsolutePath(),null,5);
     }
     @Override public void onCreate(SQLiteDatabase db){
         db.execSQL("CREATE TABLE photos(id INTEGER PRIMARY KEY, digest BLOB NOT NULL UNIQUE ON CONFLICT IGNORE, look TEXT NOT NULL, scene BLOB NOT NULL, people INTEGER NOT NULL, tree INTEGER NOT NULL, label TEXT NOT NULL, preview BLOB NOT NULL)");
@@ -37,7 +37,7 @@ final class ReferenceAlbum extends SQLiteOpenHelper {
         ReferenceReviewClient.create(db);
     }
     @Override public void onUpgrade(SQLiteDatabase db,int from,int to){
-        if(from<1||to!=4)throw new IllegalStateException("Unknown reference album version");
+        if(from<1||to!=5)throw new IllegalStateException("Unknown reference album version");
         if(from==1)ImportQueue.create(db);
         if(from<3)CommunityLearning.create(db);
         ReferenceReviewClient.create(db);
@@ -97,12 +97,39 @@ final class ReferenceAlbum extends SQLiteOpenHelper {
     }
 
     // One review submission per stored photo. The link survives restarts so a deletion can revoke it.
-    void rememberReview(long photo,String request){
-        getWritableDatabase().execSQL("INSERT OR REPLACE INTO reference_reviews(photo,request) VALUES(?,?)",
-                new Object[]{photo,request});
+    void queueReview(long photo,org.json.JSONObject request)throws org.json.JSONException{
+        if(photo<=0 || request==null)return;
+        SQLiteDatabase db=getWritableDatabase();
+        db.execSQL("INSERT INTO reference_reviews(photo,request) VALUES(?,?)",
+                new Object[]{photo,request.getString("p_request")});
+        db.execSQL("INSERT INTO reference_review_outbox(request,payload) VALUES(?,?)",
+                new Object[]{request.getString("p_request"),request.toString()});
     }
-    void forgetReview(long photo){
-        getWritableDatabase().delete("reference_reviews","photo=?",new String[]{Long.toString(photo)});
+    static final class ReviewItem {
+        final long photo;
+        final String request,payload;
+        ReviewItem(long photo,String request,String payload){
+            this.photo=photo;this.request=request;this.payload=payload;
+        }
+    }
+    ReviewItem nextReview(){
+        String sql="SELECT r.photo,q.request,q.payload FROM reference_review_outbox q "
+                +"JOIN reference_reviews r ON r.request=q.request ORDER BY q.rowid LIMIT 1";
+        try(Cursor c=getReadableDatabase().rawQuery(sql,null)){
+            return c.moveToNext()?new ReviewItem(c.getLong(0),c.getString(1),c.getString(2)):null;
+        }
+    }
+    void finishReview(String request){
+        getWritableDatabase().delete("reference_review_outbox","request=?",new String[]{request});
+    }
+    void collectReviewRequests(java.util.Set<String> requests){
+        try(Cursor c=getReadableDatabase().rawQuery("SELECT request FROM reference_reviews",null)){
+            while(c.moveToNext())requests.add(c.getString(0));
+        }
+    }
+    void forgetReviewRequest(String request){
+        finishReview(request);
+        getWritableDatabase().delete("reference_reviews","request=?",new String[]{request});
     }
     String reviewRequest(long photo){
         try(Cursor c=getReadableDatabase().rawQuery("SELECT request FROM reference_reviews WHERE photo=?",new String[]{Long.toString(photo)})){
@@ -155,6 +182,7 @@ final class ReferenceAlbum extends SQLiteOpenHelper {
             try(Cursor c=db.rawQuery("SELECT request FROM reference_reviews WHERE photo=?",new String[]{Long.toString(id)})){
                 request=c.moveToFirst()?c.getString(0):null;
             }
+            if(request!=null)finishReview(request);
             db.delete("photos","id=?",new String[]{Long.toString(id)});
             db.delete("reference_reviews","photo=?",new String[]{Long.toString(id)});
             CommunityLearning.forget(db,id);

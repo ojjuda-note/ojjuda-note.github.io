@@ -126,6 +126,10 @@ public class ReferenceFolderRecoveryTest {
             FocusSettingsTest.pick(1);
             int request=Shadows.shadowOf(activity).getNextStartedActivityForResult().requestCode;
             activity.onActivityResult(request,Activity.RESULT_OK,new Intent().setData(tree));
+            android.app.AlertDialog consent=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+            assertEquals("내 기기에만 저장",consent.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).getText());
+            consent.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).performClick();
+            Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
             awaitWorker(ReferenceImport.shared);
             assertNotNull(FocusSettingsTest.find(root,"등록 중지"));
             loading=false;

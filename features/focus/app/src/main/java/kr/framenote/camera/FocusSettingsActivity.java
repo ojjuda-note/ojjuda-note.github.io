@@ -392,7 +392,7 @@ public class FocusSettingsActivity extends Activity {
         super.onActivityResult(request,result,data);
         if((request!=PICK_REFERENCE&&request!=PICK_FOLDER)||result!=RESULT_OK)return;
         List<ImportQueue.Item> items=ReferenceImport.selection(data,request==PICK_FOLDER);
-        if(!items.isEmpty())importer.start(getApplicationContext(),prefs,items);
+        if(!items.isEmpty())ReferenceConsent.beforeImport(this,()->importer.start(getApplicationContext(),prefs,items));
     }
     @Override protected void onDestroy(){
         if(importer!=null&&importer.listener==importListener){

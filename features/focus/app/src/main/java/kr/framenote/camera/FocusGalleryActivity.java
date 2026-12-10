@@ -295,10 +295,8 @@ public final class FocusGalleryActivity extends Activity {
         }else menuRow(list,"배경 사람 일괄 지우기",()->studio("people",true));
         menuRow(list,"밝기·색감만 보정",()->studio("auto",n>1));
         menuRow(list,"셀피 자연 보정",()->studio("selfie",n>1));
-        if(n==1){
-            menuRow(list,"색감·조명 복사",()->studio("tone",false));
-            menuRow(list,"촬영 참고 앨범에 추가",this::saveReference);
-        }
+        if(n==1)menuRow(list,"색감·조명 복사",()->studio("tone",false));
+        menuRow(list,"촬영 참고 앨범에 추가",this::saveReference);
         ScrollView scroll=new ScrollView(this);scroll.addView(list);
         toolsDialog=new AlertDialog.Builder(this).setTitle("편집 도구").setView(scroll).setNegativeButton("닫기",null).create();
         toolsDialog.show();
@@ -324,10 +322,16 @@ public final class FocusGalleryActivity extends Activity {
         new AlertDialog.Builder(this).setTitle(heading).setItems(names,(d,i)->openTool(tools.get(i))).show();
     }
     private void saveReference(){
-        Uri one=oneSelected();if(one==null)return;
-        ReferenceImport importer=ReferenceImport.shared;if(importer.busy){toast("이미 참고 사진을 등록 중이에요");return;}
-        importer.start(getApplicationContext(),CommunityLearning.preferences(this),Collections.singletonList(new ImportQueue.Item(one,false)));
-        toast("촬영 참고 앨범에 등록을 시작했어요");
+        if(selected.isEmpty())return;
+        ReferenceImport importer=ReferenceImport.shared;
+        if(importer.busy){toast("이미 참고 사진을 등록 중이에요");return;}
+        ArrayList<ImportQueue.Item> photos=new ArrayList<>();
+        for(String uri:selected)photos.add(new ImportQueue.Item(Uri.parse(uri),false));
+        ReferenceConsent.beforeImport(this,()->{
+            if(importer.busy){toast("이미 참고 사진을 등록 중이에요");return;}
+            importer.start(getApplicationContext(),CommunityLearning.preferences(this),photos);
+            toast("참고 사진 "+photos.size()+"장 등록을 시작했어요");
+        });
     }
     private void updateActions(){
         int n=selected.size(),count=visible().size();
