@@ -25,7 +25,7 @@ for (const link of ['/assets/guide/focus-settings.webp', '/features/focus/privac
 }
 const duration = /최대\s*(\d+)일/;
 const pajang = guide.match(/<section id="pajang"[\s\S]*?<\/section>/)[0];
-assert.equal(pajang.match(duration)[1], read('features/pajang/index.html').match(duration)[1],
+assert.equal(pajang.match(duration)[1], read('features/pajang/src/app/station-app.tsx').match(duration)[1],
   'public guide matches the answer visibility period shown when answering');
 
 const cards = [...guide.matchAll(/<details class="game-card" id="([^"]+)" data-game>/g)];

@@ -14,27 +14,28 @@ const adultGames=new Set(['matgo','photo_ttang']);
 const rankGroupFor=id=>adultGames.has(id)?'adult':multiGames.has(id)?'multi':'solo';
 const groupedEntries=entries=>rankGroups.map(group=>({...group,entries:entries.filter(([id])=>rankGroupFor(id)===group.id)})).filter(group=>group.entries.length);
 const streakCondition='해당 월에 연속으로 이긴 횟수 중 가장 높은 기록으로 정해요.';
+const fieldCondition=unit=>'2026년 12월은 최고 연승 → 연승 중 최소 '+unit+' 순이에요. 2027년 1월부터는 '+unit+'가 많은 경기 → 같은 조건에서 최고 연승 순이에요.';
 const boardCondition='회원 대결 → 어려움 → 보통 → 쉬움 순으로 우선하고, 같은 조건에서는 해당 월 최고 연승으로 정해요.';
 const scoreCondition='해당 월에 기록한 가장 높은 점수로 정해요.';
 const goldMetric='한 판 최대 획득 골드(순이익)';
 const rankingConditions={
  onecard:'로그인한 컴퓨터 대전과 온라인 대전의 월 최고 연승으로 정해요. 비로그인·이전 버전 이어하기는 연습이며, 끝나기 전에 나간 판은 내 기록에 넣지 않아요.',
  archery:'통과한 단계가 높은 순, 같은 단계에서는 해당 월 최고 점수, 점수도 같으면 먼저 달성한 순으로 정해요. 이벤트 사격 기록은 제외돼요.',
- bang:streakCondition,
+ bang:fieldCondition('인원수'),
  sacheonseong:'완료한 단계가 높은 순, 같은 단계에서는 완료 시간이 짧은 순으로 정해요.',
- tank:'상대 수가 많은 대전 기록을 우선하고, 같은 상대 수에서는 해당 월 최고 연승으로 정해요.',
+ tank:'상대 수가 많은 경기를 먼저 비교하고, 같은 상대 수에서는 월 최고 연승을 비교해요. 팀전에서는 상대 팀만 세요.',
  saetbyeol:'해당 월에 기록한 가장 높은 성장 점수로 정해요.',
  solitaire:'보통 → 초보 순으로 우선하고, 같은 난이도에서는 클리어 시간이 짧은 순으로 정해요. 시간이 같으면 먼저 달성한 순이에요.',
  mines:'난이도가 높은 순, 같은 난이도에서는 완료 시간이 짧은 순으로 정해요. 기본 8개 난이도만 집계해요.',
- tour:streakCondition,
- yut:streakCondition,
+ tour:fieldCondition('인원수'),
+ yut:fieldCondition('팀 수'),
  billiards:boardCondition+' 4구·3쿠션·포켓볼을 통합 표시하며, 종목별 연승은 합산하지 않아요.',
  janggi:'회원 대결 → 그랜드마스터 → 마스터 → 프로 → 어려움 → 보통 → 쉬움 순이에요. 같은 난이도는 그달 최고 연승으로 정해요. 기존 통합 기록은 어려움과 같은 순위 기준을 써요.',chess:boardCondition,
- screw_box:'박스형에서 해당 월에 기록한 가장 높은 점수로 정해요.',
+ screw_box:'박스형에서 해당 월에 저장된 누적 점수의 최댓값을 비교해요.',
  screw_flat:'평면형에서 해당 월에 기록한 가장 높은 점수로 정해요.',
  spot:'해당 월에 완료한 서로 다른 그림의 장수로 정해요. 같은 그림은 한 번만 세요.',
  ttang:streakCondition,mole:'구멍 수가 많은 6×6 → 5×5 → 4×4 → 3×3 순으로 우선하고, 같은 크기는 해당 월 최고 점수순으로 정해요.',runner:scoreCondition,
- ant:'해당 월에 한 판에서 쫓아낸 개미가 가장 많은 기록으로 정해요. 시즌 누적이 아니라 한 판 점수예요.',
+ ant:'한 판에서 얻은 최고 포인트를 비교해요.',chacha_rush:scoreCondition,
  stacker:'해당 월에 가장 높이 쌓은 층수로 정해요.',breakout:scoreCondition,
  matgo:'해당 월 한 판에서 실제로 늘어난 골드의 최댓값으로 정해요.',
  photo_ttang:'해당 월에 완료한 서로 다른 사진의 장수로 정해요. 같은 사진은 한 번만 세요.'
@@ -157,6 +158,7 @@ function openHelp(trigger,token){
   '0점·0연승 등 0 이하의 기록은 순위에서 제외돼요.',
   '게임을 나갔다 다시 들어와도 연승은 이어져요. 패배·무승부·기권 때는 다시 세지만, 그달 최고 연승은 남아요.',
   '게임을 나가 컴퓨터가 대신한 판은 나간 사람의 순위·연승에서 제외돼요.',
+  '뱅·마블·윷놀이에서 인원을 비교할 때는 인원이 확인된 경기가 앞서요. 2027년 1월부터는 인원이 다르면 승리를 합산하지 않아요.',
   '조건과 기록이 같으면 먼저 달성한 순으로 정해요.'
  ])rules.append(el('li',text));
  const list=el('dl','','board-rank-help-games');
@@ -182,7 +184,7 @@ function labelGame(target,game,detail=''){
 function makeRow(id,game,token,playable=true,openState=null){
  const row=el('tr','','board-leader');row.dataset.game=id;
  const period=playable?'이번 달':'해당 월';
- const name=el('th','','board-leader-game');name.scope='row';name.title=game.name+(game.rankingBasis==='stage_score'?' · 최고 통과 단계 → 같은 단계 최고 점수 → 먼저 달성한 순':game.rankingBasis==='stage_time'?' · 최고 완료 단계 → 가장 짧은 완료 시간 → 먼저 달성한 순':game.rankingBasis==='opponents_streak'?' · 이긴 상대 수 → '+period+' 최고 연승 → 먼저 달성한 순':['picture_clears','photo_clears'].includes(game.rankingBasis)?' · '+period+' 완료한 그림 장수':game.rankingBasis==='best_round_gain'?' · '+period+' '+goldMetric:id==='janggi'?' · '+rankingConditions.janggi:game.rankingBasis==='difficulty_streak'?' · 회원대결, 어려움, 보통, 쉬움 순 · 같은 난이도는 '+period+' 최고 연승순':game.rankingBasis==='difficulty_time'?' · 난이도 → 완료 시간 → 먼저 달성한 순':game.rankingBasis==='mole_grid_score'?' · 6×6 → 5×5 → 4×4 → 3×3 순 · 같은 크기는 최고 점수순':game.rankingBasis==='current_streak'?' · '+period+' 최고 연승 기준':'');
+ const name=el('th','','board-leader-game');name.scope='row';name.title=game.name+(['bang','tour','yut'].includes(id)?' · '+rankingConditions[id]:game.rankingBasis==='stage_score'?' · 최고 통과 단계 → 같은 단계 최고 점수 → 먼저 달성한 순':game.rankingBasis==='stage_time'?' · 최고 완료 단계 → 가장 짧은 완료 시간 → 먼저 달성한 순':game.rankingBasis==='opponents_streak'?' · 이긴 상대 수 → '+period+' 최고 연승 → 먼저 달성한 순':['picture_clears','photo_clears'].includes(game.rankingBasis)?' · '+period+' 완료한 그림 장수':game.rankingBasis==='best_round_gain'?' · '+period+' '+goldMetric:id==='janggi'?' · '+rankingConditions.janggi:game.rankingBasis==='difficulty_streak'?' · 회원대결, 어려움, 보통, 쉬움 순 · 같은 난이도는 '+period+' 최고 연승순':game.rankingBasis==='difficulty_time'?' · 난이도 → 완료 시간 → 먼저 달성한 순':game.rankingBasis==='mole_grid_score'?' · 6×6 → 5×5 → 4×4 → 3×3 순 · 같은 크기는 최고 점수순':game.rankingBasis==='current_streak'?' · '+period+' 최고 연승 기준':'');
  labelGame(name,game);
  if(playable&&!game.maintenance&&typeof onOpenGame==='function'){
   const opening=openState||{busy:false,buttons:new Set()};
@@ -223,6 +225,11 @@ function paintRecord(target,id,game,top,period='이번 달'){
   const record=(id==='solitaire'?window.OjjudaSolitaireRules:window.OjjudaMinesRules)?.record(Number(top.score));value=record?.time||'—';detail=record?.name||'';
  }else if(game.rankingBasis==='opponents_streak'){
   const n=Number(top.opponents);if(Number.isInteger(n)&&n>=1&&n<=11)detail=n+'명 상대';
+ }else if(['bang','tour','yut'].includes(id)){
+  const valid=n=>Number.isInteger(n)&&(id==='bang'?n>=4&&n<=7:n>=2&&n<=8);
+  const n=Number(top.players),lo=Number(top.minPlayers),hi=Number(top.maxPlayers);
+  const field=valid(n)?n:valid(lo)&&valid(hi)&&lo<hi?lo+'~'+hi:null;
+  detail=field?field+(id==='yut'?'팀 경기':'인 경기'):(id==='yut'?'팀 수 미기록':'참가 인원 미기록');
  }else if(game.rankingBasis==='difficulty_streak'){
   const labels={online:'회원 대결',hard:'어려움',normal:'보통',easy:'쉬움'};
   if(id==='janggi')Object.assign(labels,{hard:'기존 통합',hard_exact:'어려움',pro:'프로',master:'마스터',grandmaster:'그랜드마스터'});

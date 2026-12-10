@@ -62,7 +62,7 @@
       ?rpc('record_spot_clear_at',{p_stage:stage,p_finished_at:completedAt,p_expected_owner:null,p_guest_token:token()})
       :rpc('record_spot_clear',{p_stage:stage,p_guest_token:token()}),
     territory:async(runId,won)=>adminPreview()?previewReceipt():rpc('record_ttang_result',{p_round:runId,p_won:won,p_guest_token:token()}),
-    yut:async(runId,won)=>adminPreview()?previewReceipt():rpc('record_yut_result',{p_round:runId,p_won:won,p_guest_token:token()}),
-    marble:async(runId,won)=>adminPreview()?previewReceipt():rpc('record_marble_result',{p_round:runId,p_won:won,p_guest_token:token()})
+    yut:async(runId,won,players)=>adminPreview()?previewReceipt():rpc('record_yut_result',{p_round:runId,p_won:won,p_guest_token:token(),p_players:players}),
+    marble:async(runId,won,players)=>adminPreview()?previewReceipt():rpc('record_marble_result',{p_round:runId,p_won:won,p_guest_token:token(),p_players:players})
   });
 })();

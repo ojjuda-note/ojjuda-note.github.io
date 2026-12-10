@@ -1,4 +1,4 @@
-import {roundSummary} from './results.mjs?v=20261119-yut-back-carry1';
+import {roundSummary} from './results.mjs?v=20261210-rank-criteria1';
 import {TEAMS,HOME,FINISH,YUT,DEFAULT_MODE,DEFAULT_PIECES,EVENT_NAMES,tileEffect,newGame,newMatch,firstSeatRemaining,firstSeatTiming,position,moves,nodeName,act,computerAction,lastThrowSeed,pendingRolls,singleResult} from './rules.mjs?v=21';
 import {createBoard,PAWN_HOP_MS} from './board.mjs?v=29';
 import {createToss,drawRack,drawFirstSeatStick} from './toss.mjs?v=15';

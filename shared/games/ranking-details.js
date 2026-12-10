@@ -20,7 +20,7 @@
   if(!row||typeof row!=='object'||!(Number(row.score)>0))return '';
   const parts=[];
   if(id==='sacheonseong'||id==='archery'){
-   const stage=count(row.stage,1,220);
+   const stage=count(row.stage,1,id==='sacheonseong'?200:220);
    if(stage)parts.push(nfmt(stage)+'단계');
   }else if(id==='solitaire'){
    const name=window.OjjudaSolitaireRules?.record?.(Number(row.score))?.name;
@@ -33,10 +33,11 @@
    if(count(grid,3,6))parts.push(grid+'×'+grid+' 구멍');
   }else if(id==='tank'){
    const opponents=count(row.opponents,1,11);
-   if(opponents)parts.push((opponents+1)+'인 경기 · 상대 '+opponents+'명');
+   // Team rounds omit allies from opponents, so a total cannot be inferred.
+   if(opponents)parts.push('상대 '+opponents+'명');
   }else if(id==='onecard'){
    // Every completed One Card round uses five seats (humans plus computer fill-ins).
-   parts.push('5인 경기 · 컴퓨터 포함');
+   parts.push('5인 경기');
    if(row.mode==='solo')parts.push('컴퓨터 대전');
    else if(row.mode==='online')parts.push('온라인 대전');
   }else if(id==='janggi'||id==='chess'||id==='billiards'){
@@ -51,7 +52,9 @@
   }else if(['yut','tour','bang'].includes(id)){
    const limits={yut:[2,8],tour:[2,8],bang:[4,7]}[id];
    const players=matchSize(row,...limits);
-   parts.push(players?(id==='yut'?players+'팀 경기':players+'인 경기'):'참가 인원 미기록');
+   const low=count(row.minPlayers,...limits),high=count(row.maxPlayers,...limits);
+   const field=players||(low&&high&&low<high?low+'~'+high:null);
+   parts.push(field?field+(id==='yut'?'팀 경기':'인 경기'):(id==='yut'?'팀 수 미기록':'참가 인원 미기록'));
    if(id==='yut'){
     if(row.mode==='easy')parts.push('쉬운 놀이');
     else if(row.mode==='island')parts.push('보통 · 장애물 놀이');

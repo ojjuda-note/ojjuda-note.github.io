@@ -24,7 +24,7 @@ assert.equal((migration.match(/if position\('''ant''' in definition\)=0 then/g) 
 assert.equal((migration.match(/if position\('''ant''' in constraint_definition\)=0 then/g) || []).length, 1, 'the constraint patch is guarded');
 assert.match(migration, /notify pgrst,'reload schema'/);
 
-// 2. 오락실: ant 카드는 마리 단위 점수 게임이고, 시작 대문이 순위를 직접 요청한다.
+// 2. 오락실: ant 카드는 한 판 포인트를 비교하고, 시작 대문이 순위를 직접 요청한다.
 assert.match(world, /ant:\{name:"개미 사냥",emoji:"🐜",unit:"점"/);
 assert.match(world, /if\(t==="ant"\)\{[\s\S]*?onRanking:\(\)=>worldMonthlyRanking\("ant"\)[\s\S]*?onScore:\(score,runId,finishedAt\)=>worldArcadeRound\("ant",score,\{owner,id:runId,finishedAt\}\)/);
 assert.match(world, /ttang:_r\.ttang,ant:_r\.ant,mole:_r\.mole/, 'ant remains in the ranked catalog');
@@ -38,7 +38,7 @@ assert.match(entry, /<p class="result-rank" id="result-rank"/);
 assert.match(entry, /style\.css\?v=20261209-antatk2x1/);
 assert.match(entry, /main\.mjs\?v=20261210-antintro1/);
 
-// 4. 게임: 한 판 처치 수를 점수로 보내고, 순위 응답으로 대문을 채운다.
+// 4. 게임: 한 판 포인트를 점수로 보내고, 순위 응답으로 대문을 채운다.
 assert.match(main, /function submitRun\(run\)/);
 assert.match(main, /type: 'ojjuda-game-result', runId: run\.runId, score: Math\.min\(MAX_SCORE, Math\.round\(run\.points\)\), completed: true/);
 assert.match(main, /submitRun\(\{ runId: newRunId\(\), points: Math\.round\(result\.points\), kills: Math\.round\(result\.kills\), finishedAt: Date\.now\(\) \}\)/);
@@ -69,6 +69,6 @@ assert.equal(fresh(release - 1), false);
 
 // 7. 오락실 순위 페이지의 게임 선택 목록에도 같은 id와 단위로 들어간다.
 assert.match(monthly, /\['ant','개미 사냥','점'\]/);
-assert.match(read('features/arcade/monthly-ranking.html'), /monthly-ranking\.js\?v=20261209-antatk2x1/);
+assert.match(read('features/arcade/monthly-ranking.html'), /monthly-ranking\.js\?v=20261210-rank-criteria1/);
 
 console.log('PASS: ant hunt monthly ranking — DB allowlists, entry ladder, score submission, new badge and ranking filters stay wired');

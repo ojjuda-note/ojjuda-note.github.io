@@ -20,9 +20,10 @@
  ];
  const byId = new Map(groups.flatMap(group=>group.games.map(([id,name,unit])=>[id,{name,unit,group:group.id}])));
  const gameIds=[...byId.keys()];
+ const guideGroups={tour:'bang',billiards:'chess',breakout:'runner',chacha_rush:'runner',screw_flat:'screw_box'};
  const aliases = {__proto__:null,screw:'screw_box',carom4:'billiards',carom3:'billiards',pool8:'billiards'};
  const $ = selector=>document.querySelector(selector);
- const option=$('#ranking-game'),period=$('#ranking-period'),status=$('#ranking-status');
+ const option=$('#ranking-game'),period=$('#ranking-period'),status=$('#ranking-status'),guide=$('#ranking-guide');
  const list=$('#ranking-leaders'),overview=$('#ranking-overview'),mine=$('#ranking-mine'),mineRow=$('#ranking-mine-row'),refresh=$('#ranking-refresh');
  if(!option||!period||!status||!list||!overview||!mine||!mineRow||!refresh)return;
  const overviewRows=new Map();
@@ -53,6 +54,10 @@
  }
  function setHeading(){
   const all=game==='all';
+  if(guide){
+   guide.hash=all?'rankings':'rank-'+(guideGroups[game]||game);
+   guide.textContent=selectedMonth?'현재 순위 기준':'순위 기준';
+  }
   rankTitle.textContent=selectedMonth?'지난 게임 순위':'이번 달 게임 순위';
   leadersTitle.textContent=all?'게임별 1위':selectedMonth?'월간 1위':'현재 1~10위';
   list.setAttribute('aria-label',selectedMonth?'해당 월 1위':'이달 상위 10명');
@@ -73,7 +78,7 @@
   try{return scoreFormat.format(BigInt(value));}
   catch{return String(value??'—');}
  };
- function formatScore(record,id){
+ function formatScore(record,id,compact=false){
   if(record.score==null||record.score==='')return '—';
   const score=Number(record.score);
   if(!Number.isFinite(score)||score<0)return '—';
@@ -82,10 +87,10 @@
   if(id==='mines')return window.OjjudaMinesRules?.record(score)?.time||'—';
   if(id==='mole'){
    const points=window.OjjudaMoleRanking?.rankingRecord(score)?.points;
-   return points==null?'—':(window.OjjudaScoreFormat?.(points)??number(points))+'점';
+   return points==null?'—':(compact&&window.OjjudaScoreFormat?window.OjjudaScoreFormat(points):number(points))+'점';
   }
   const unit=byId.get(id)?.unit||'점';
-  return ((unit==='점'||unit==='G')&&window.OjjudaScoreFormat?window.OjjudaScoreFormat(score):number(record.score))+unit;
+  return (compact&&(unit==='점'||unit==='G')&&window.OjjudaScoreFormat?window.OjjudaScoreFormat(score):number(record.score))+unit;
  }
  function describe(record,id){
   if(record.score==null||record.score==='')return '';
@@ -93,7 +98,7 @@
   if(typeof shared==='string'&&shared)return shared;
   const detail=[];
   if(id==='sacheonseong'||id==='archery'){
-   if(Number.isInteger(Number(record.stage))&&Number(record.stage)>0)detail.push(number(record.stage)+'단계');
+   if(Number.isInteger(Number(record.stage))&&Number(record.stage)>0&&Number(record.stage)<=(id==='sacheonseong'?200:220))detail.push(number(record.stage)+'단계');
   } else if(id==='solitaire'){
    const level=window.OjjudaSolitaireRules?.record(Number(record.score))?.name;
    if(level)detail.push(level);
@@ -103,7 +108,7 @@
   } else if(id==='mole'){
    const grid=window.OjjudaMoleRanking?.rankingRecord(record.score)?.grid;
    if(grid>=3)detail.push(`${grid}×${grid}`);
-  } else if(id==='tank'&&Number(record.opponents)>0)detail.push(`${record.opponents}명 상대`);
+  } else if(id==='tank'&&Number.isInteger(Number(record.opponents))&&Number(record.opponents)>0&&Number(record.opponents)<=11)detail.push(`상대 ${record.opponents}명`);
   else if(['chess','janggi','billiards'].includes(id)){
    const variant={carom4:'4구',carom3:'3쿠션',pool8:'포켓볼'}[record.variant];
    const labels={online:'회원 대결',hard:'어려움',normal:'보통',easy:'쉬움'};
@@ -124,11 +129,7 @@
   const detail=describe(record,game);
   if(detail){const small=document.createElement('small');small.textContent=detail;who.append(small);}
   const points=document.createElement('span');points.className='rank-points';points.textContent=formatScore(record,game);
-  const unit=byId.get(game)?.unit;
-  if((unit==='점'||unit==='G')&&record.score!=null&&record.score!==''){
-   const exact=game==='mole'?window.OjjudaMoleRanking?.rankingRecord(record.score)?.points:record.score;
-   if(exact!=null)points.title=number(exact)+unit;
-  }
+  points.title=points.textContent;
   li.append(position,who,points);return li;
  }
  function make(tag,text,className){
@@ -179,7 +180,7 @@
   }
   target.nickname.textContent='1위 · '+String(record.nick||'익명').slice(0,80);
   target.nickname.classList.add('is-record');target.detail.textContent=describe(record,id);
-  target.score.textContent=formatScore(record,id);
+  target.score.textContent=formatScore(record,id,true);
   if(target.detail.textContent)target.link.title=byId.get(id).name+' · '+target.detail.textContent;
  }
  function clearContent(){

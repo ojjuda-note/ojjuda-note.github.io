@@ -20,7 +20,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
  assert.equal(games.matgo.rankingBasis,'best_round_gain');assert.equal(games.poker,undefined);assert.equal(games.roulette,undefined);
  const rows={solitaire:{nick:'카드친구',score:299999880},archery:{nick:'궁수친구',score:45,stage:17},sacheonseong:{nick:'사천성친구',score:1999994000,stage:3},mines:{nick:'먼저 달성',score:69940},chacha_rush:{nick:'차차친구',score:42},billiards:{nick:'당구친구',score:3,difficulty:'hard',variant:'pool8'},
   janggi:{nick:'장기친구',score:2,difficulty:'normal'},chess:{nick:'<img onerror=alert(1)>',score:7,difficulty:'online'},
-  onecard:{nick:'원카드친구',score:4},bang:{nick:'뱅친구',score:5},tour:{nick:'마블친구',score:4},yut:{nick:'윷친구',score:2},tank:{nick:'탱크친구',score:2,opponents:11},ttang:{nick:'땅친구',score:3},spot:{nick:'그림친구',score:12},ant:{nick:'개미친구',score:1234},matgo:{nick:'맞고친구',score:44800},poker:{nick:'포커친구',score:13062},roulette:{nick:'룰렛친구',score:29700},photo_ttang:{nick:'사진친구',score:4}};
+  onecard:{nick:'원카드친구',score:4},bang:{nick:'뱅친구',score:5},tour:{nick:'마블친구',score:4,minPlayers:2,maxPlayers:6},yut:{nick:'윷친구',score:2,players:5},tank:{nick:'탱크친구',score:2,opponents:11},ttang:{nick:'땅친구',score:3},spot:{nick:'그림친구',score:12},ant:{nick:'개미친구',score:1234},matgo:{nick:'맞고친구',score:44800},poker:{nick:'포커친구',score:13062},roulette:{nick:'룰렛친구',score:29700},photo_ttang:{nick:'사진친구',score:4}};
  const host=w.document.querySelector('main');
  const reads=[],opened=[];
  w.OjjudaGameRankings.mount(host,{owner:'member',client:{rpc:async(name,args)=>{reads.push({name,args});return {data:name==='community_game_monthly_history'?{month:args.p_month?.slice(0,7)||'2026-10',currentMonth:'2026-10',closed:!!args.p_month,months:[{month:'2026-10'},{month:'2026-09'}],leaders:rows}:rows};}},games,onOpenGame:id=>opened.push(id)});
@@ -51,7 +51,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
   assert.equal(host.querySelectorAll('.board-rank-group .board-rank-controls').length,0,'category cards have no inner pager');
   assert.equal(host.querySelector('[aria-label="다음 분류 순위"]'),null,'category-only navigation is removed');
   assert.deepEqual([...host.querySelectorAll('[data-rank-group]')].map(group=>group.dataset.rankGroup),Object.keys(categories),'all ranking groups keep the requested order');
-  assert.deepEqual([...host.querySelectorAll('.board-rank-group-head h4')].map(heading=>heading.textContent),['혼자하는 플레이','함께하는 플레이','어른들 플레이']);
+  assert.deepEqual([...host.querySelectorAll('.board-rank-group-head h4')].map(heading=>heading.textContent),['혼자 하는 플레이','함께 하는 플레이','어른들 플레이']);
   assert.equal(host.querySelectorAll('[data-rank-group][aria-hidden=false]').length,1,'only the selected category is exposed');
   for(const group of host.querySelectorAll('[data-rank-group]'))assert.equal(group.inert,group.getAttribute('aria-hidden')==='true');
   for(const [key,ids]of Object.entries(categories)){
@@ -94,8 +94,10 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
  assert.equal(value('solitaire'),'2분 0초');assert.match(row('solitaire').textContent,/보통/);assert.equal(value('mines'),'1분 0초');assert.match(row('mines').textContent,/고급/);
  assert.equal(value('billiards'),'3연승');assert.match(row('billiards').textContent,/포켓볼 · 어려움/);
  assert.equal(value('onecard'),'4연승');
- assert.equal(value('janggi'),'2연승');assert.equal(value('chess'),'7연승');assert.match(row('chess').textContent,/회원대결/);
+ assert.equal(value('janggi'),'2연승');assert.equal(value('chess'),'7연승');assert.match(row('chess').textContent,/회원 대결/);
  assert.equal(value('ttang'),'3연승');assert.equal(value('spot'),'12장');assert.match(row('tank').textContent,/11명 상대/);assert.equal(value('tour'),'4연승');assert.equal(value('yut'),'2연승');assert.equal(value('tank'),'2연승');
+ assert.match(row('tour').textContent,/2~6인 경기/);assert.match(row('yut').textContent,/5팀 경기/);
+ assert.match(row('bang').textContent,/참가 인원 미기록/);
  assert.equal(value('matgo'),'44.8KG');assert.equal(value('photo_ttang'),'4장');
  assert.equal(row('matgo').querySelector('.board-leader-score').title,'44,800G');
  assert.match(row('matgo').querySelector('th').title,/한 판 최대 획득 골드\(순이익\)/);
@@ -118,7 +120,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
  assert.equal(value('archery'),'45점');assert.equal(row('archery').querySelector('.board-game-difficulty').textContent,'17단계');assert.match(row('archery').querySelector('th').title,/최고 통과 단계 → 같은 단계 최고 점수/);
  assert.equal(value('solitaire'),'2분 0초');assert.match(row('solitaire').textContent,/보통/);assert.equal(value('mines'),'1분 0초');assert.match(row('mines').textContent,/고급/);
  assert.equal(value('billiards'),'3연승');assert.match(row('billiards').textContent,/포켓볼 · 어려움/);
- assert.match(row('chess').textContent,/회원대결/);assert.match(row('tank').textContent,/11명 상대/);
+ assert.match(row('chess').textContent,/회원 대결/);assert.match(row('tank').textContent,/11명 상대/);
  assert.equal(value('matgo'),'44.8KG');assert.equal(value('spot'),'12장');
  assert.match(row('matgo').querySelector('.board-leader-nick').title,/2026년 9월/);
  assert.equal(host.querySelectorAll('img').length,0,'historical nicknames remain text');
