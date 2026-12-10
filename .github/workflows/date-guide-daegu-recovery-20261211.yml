@@ -1,0 +1,69 @@
+name: One-time Daegu data recovery
+on:
+  push:
+    branches: ['recovery/date-guide-daegu-20261211']
+    paths: ['.github/workflows/date-guide-daegu-recovery-20261211.yml']
+permissions:
+  contents: write
+jobs:
+  recover:
+    if: github.ref == 'refs/heads/recovery/date-guide-daegu-20261211'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install locked test dependencies
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm ci --prefix tests --ignore-scripts --no-audit --no-fund
+      - name: Reproduce and verify exact blobs, then push only recovery branch
+        env:
+          DOORI_TEST_NODE_MODULES: ${{ github.workspace }}/tests/node_modules
+        run: |
+          test "$(git rev-parse HEAD^)" = "b4f445f347ae66ab1da36417ed2c5a3dab5d34e0"
+          test "$(TZ=Asia/Seoul date +%F)" = 2026-12-11
+          test "$(git hash-object features/date-guide/places.json)" = "ba97318f5e25e1fd5d5e2dc4cd5d3a0c5e9c1353"
+          test "$(git hash-object features/doori/walks.json)" = "12662140a64f808bffa4e6d38bfde09aa3ad1096"
+          test "$(git hash-object features/date-guide/exclusions.json)" = "607f236f35e8ac63b2d85b6859ff2c349150d70c"
+          test "$(git hash-object ops/date-guide-audit.json)" = "43afaf75feb8f0729db398c796d4c7aebe71468f"
+          test "$(git hash-object features/date-guide/drives.json)" = "f75f65b193ff145202c0a13a89055736436041fe"
+          test "$(git hash-object games/certified-restaurants/restaurants.json)" = "c170ade43696ff74c5f2f1e17885a0a99232fcb0"
+          test "$(git hash-object games/festival-schedule/events.json)" = "1d2bbbb63286e4a5c0e5abe106c898bb793a10d8"
+          test "$(git hash-object features/date-guide/model.js)" = "237768bc3c4f0f8d2a7826a05735067c74b4a281"
+          node <<'NODE'
+          const fs=require('node:fs'), assert=require('node:assert/strict');
+          const day='2026-12-11', kma="https://science.kma.go.kr/daegu/exhibit/info", faq="https://science.kma.go.kr/daegu/board/faq", nam="https://www.nam.daegu.kr/tour/index.do?menu_id=00203950";
+          const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+          const write=(p,j)=>fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n');
+          const p='features/date-guide/places.json', w='features/doori/walks.json', a='ops/date-guide-audit.json';
+          const places=read(p), row=places.places.find(x=>x.id==='date-unique-595d6406');
+          assert.equal(row.reservation,'unknown');
+          Object.assign(row,{"reservation":"walk-in","bookingNote":"개인 관람은 예약 없이 가능해요. 20명 이상 단체는 사전예약이 필요하며, 교육 프로그램은 별도 안내를 확인해 주세요.","sourceUrl":"https://science.kma.go.kr/daegu/exhibit/info","sourceName":"국립대구기상과학관","sourceCheckedAt":"2026-12-11","parkingNote":"공식 안내상 화~일 09:00~18:00 무료 주차 가능. 만차 시 동촌유원지 3공영주차장 이용 안내가 있어요.","parkingSourceUrl":"https://science.kma.go.kr/daegu/exhibit/info","parkingSourceCheckedAt":"2026-12-11"},{verificationSources:[...new Set([...row.verificationSources,kma,faq])]});
+          places.updatedAt=day; write(p,places);
+          const raw=fs.readFileSync(w,'utf8'), walks=JSON.parse(raw), wr=walks.walks.find(x=>x.id==='kto:walk-825154bb-8664-4228-bde8-4a8e9b1f5239');
+          assert.equal(wr.scheduleNote,'09:00~22:00 / 연중무휴');
+          const format=x=>JSON.stringify(x,null,2).split('\n').map((line,i)=>i===0?line:'    '+line).join('\n');
+          const old=format(wr); assert(raw.includes(old));
+          Object.assign(wr,{"scheduleNote":"09:00~21:00. 기후와 현장 상황에 따라 이용이 제한될 수 있어요.","sourceUrl":"https://www.nam.daegu.kr/tour/index.do?menu_id=00203950","sourceName":"대구광역시 남구 문화관광","sourceCheckedAt":"2026-12-11"},{verificationSources:[...new Set([...wr.verificationSources,nam])]});
+          fs.writeFileSync(w,raw.replace(old,format(wr)).replace('"updatedAt": "2026-12-09"','"updatedAt": "2026-12-11"'));
+          const audit=read(a); assert.equal(audit.nextRegionIndex,2); audit.history.push({"date":"2026-12-11","kind":"regional-review-partial","region":"대구","scope":"12월 10일 조사 인계에 따라 공식 운영 안내 재확인","addedPlaceIds":[],"updatedPlaceIds":["date-unique-595d6406","kto:walk-825154bb-8664-4228-bde8-4a8e9b1f5239"],"excludedPlaceIds":[],"findings":[{"id":"date-unique-595d6406","sources":["https://science.kma.go.kr/daegu/exhibit/info","https://science.kma.go.kr/daegu/board/faq"],"result":"개인 무예약, 20인 이상 단체 사전예약, 무료 주차 09~18시 확인. 기존 좌표 확인일 유지."},{"id":"kto:walk-825154bb-8664-4228-bde8-4a8e9b1f5239","sources":["https://www.nam.daegu.kr/tour/index.do?menu_id=00203950"],"result":"남구 공식 운영시간 09~21시 및 기후·상황별 제한 확인. 기존 좌표 확인일 유지."},{"name":"대구광역시교육청교육역사관(구 대구교육박물관)","sources":["https://www.dge.go.kr/pr/na/ntt/selectNttInfo.do?mi=9870&nttSn=2201798","https://www.dge.go.kr/dme/cm/cntnts/cntntsView.do?cntntsId=4242&mi=8649","https://www.much.go.kr/cooperation/net/dgm.do"],"result":"2026년 7월 명칭 변경과 10명 이상 단체·전시해설 예약 확인. 공식 지도 좌표 미확인으로 신규 보류."},{"id":"date-daegu-aquarium","sources":["https://www.daeguaqua.com/aliveaqua/hour","https://daeguaqua.com/aliveaqua/way"],"result":"이번 회차 공식 페이지 열기 실패. 기존 검증일 유지."}],"crossCheck":{"places":876,"drives":35,"walks":261,"restaurants":3119,"events":923,"method":"최신 main의 이름·주소 직접 대조 및 기존 중복 모델에서 비교에 사용하지 않는 운영·예약 정보만 수정. 생성 파일은 검증 러너에서 재생성·대조."},"nextRegion":"대구","remaining":"카페·드라이브·신규 좌표 확인은 12월 10일 인계 기록 참고. 다음 지역으로 이동하지 않음."}); write(a,audit);
+          NODE
+          node features/date-guide/validate.mjs --write-exclusions
+          test "$(git hash-object features/date-guide/places.json)" = "ae27d8749a40df8cd3e5946199b5e3e1e9405e8e"
+          test "$(git hash-object features/doori/walks.json)" = "b07cfbc885a0b2f714ebff581d56f4895c0da85b"
+          test "$(git hash-object features/date-guide/exclusions.json)" = "7863b51ebed56ef208248b6a7e467fe7e25b6da5"
+          test "$(git hash-object ops/date-guide-audit.json)" = "eecb12dc0e63abab804a2e029c8258ba67ecf9e2"
+          node features/date-guide/validate.mjs
+          node --test tests/date-guide/*.cjs tests/doori/date-model.cjs tests/doori/date-planner.cjs tests/doori/date-storage.cjs tests/doori/date-transport.cjs tests/doori/date-map.cjs
+          node scripts/check-source-layout.mjs
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add features/date-guide/places.json features/doori/walks.json features/date-guide/exclusions.json ops/date-guide-audit.json
+          git commit -m 'Reproduce verified Daegu guide data blobs'
+          git push origin HEAD:refs/heads/recovery/date-guide-daegu-20261211
