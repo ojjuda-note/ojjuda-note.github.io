@@ -1,19 +1,26 @@
+import java.time.LocalDate
+import java.time.ZoneId
+
 plugins { id("com.android.application") }
 
 val prepareSeasonalResources by tasks.registering(Exec::class) {
     workingDir(rootProject.projectDir)
     commandLine("python3", "scripts/prepare_resources.py")
-    inputs.files(rootProject.fileTree("../../brand/app-icons/seasonal") { include("**/*.png") })
+    val buildDay = providers.environmentVariable("OJJUDA_ICON_DATE")
+        .orElse(LocalDate.now(ZoneId.of("Asia/Seoul")).toString()).get()
+    environment("OJJUDA_ICON_DATE", buildDay)
+    inputs.property("iconBuildDay", buildDay)
+    inputs.files(rootProject.fileTree("../../brand/app-icons/seasonal") { include("**/summer.png", "**/default.png") })
     inputs.file(rootProject.file("../../shared/app-icons/calendar.json"))
     inputs.files(rootProject.fileTree("baselines") { include("*.json") })
-    inputs.files(rootProject.fileTree("scripts") { include("prepare_resources.py", "launch_routes.py") })
+    inputs.files(rootProject.fileTree("scripts") { include("prepare_resources.py", "launch_routes.py", "monthly_art.py") })
     outputs.dir(layout.buildDirectory.dir("generated/seasonal"))
 }
 
-// agit, park and pajang switch a seasonal launcher icon; lifetime and star are plain TWAs.
-val seasonalApps = listOf("agit", "park", "pajang")
-val simpleApps = listOf("lifetime", "star")
-val appFlavors = seasonalApps + simpleApps
+// All five share the launcher. Keep the two existing version tracks.
+val originalApps = listOf("agit", "park", "pajang")
+val newerApps = listOf("lifetime", "star")
+val appFlavors = originalApps + newerApps
 
 android {
     namespace = "kr.ojjuda.shell"
@@ -31,7 +38,7 @@ android {
             create(app) {
                 dimension = "app"
                 applicationId = "kr.ojjuda.$app"
-                if (app in simpleApps) {
+                if (app in newerApps) {
                     // New products start their own version line at 1.0.0.
                     versionCode = providers.gradleProperty("newAppVersionCode").orElse("4").get().toInt()
                     versionName = providers.gradleProperty("newAppVersionName").orElse("1.0.2").get()
@@ -45,10 +52,7 @@ android {
             getByName(app).manifest.srcFile(layout.buildDirectory.file("generated/seasonal/$app/AndroidManifest.xml"))
             getByName(app).res.srcDir(layout.buildDirectory.dir("generated/seasonal/$app/res"))
         }
-        // The seasonal launcher-icon machinery is compiled only for agit, park and pajang.
-        seasonalApps.forEach { app ->
-            getByName(app).java.srcDir("src/seasonalShell/java")
-        }
+        getByName("main").java.srcDir("src/seasonalShell/java")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8

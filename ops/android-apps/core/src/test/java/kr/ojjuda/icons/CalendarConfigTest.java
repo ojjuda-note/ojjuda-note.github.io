@@ -33,6 +33,30 @@ public class CalendarConfigTest {
             assertNotEquals(event.getString("theme"), calendar.select(day.plusDays(2)));
         }
     }
+    @Test public void launcherHasTwelveMonthsAndPreservesLocalHolidayOverrides() throws Exception {
+        CalendarConfig calendar = CalendarConfig.parse(fixture());
+        String[] aliases = {"winter", "m02", "spring", "m04", "m05", "summer",
+            "m07", "m08", "autumn", "m10", "m11", "christmas"};
+        for (int month = 1; month <= 12; month++)
+            assertEquals(aliases[month - 1], calendar.selectLauncher(LocalDate.of(2036, month, 15)));
+        assertEquals("m11", calendar.selectLauncher(Instant.parse("2026-11-30T14:59:59Z").toEpochMilli()));
+        assertEquals("christmas", calendar.selectLauncher(Instant.parse("2026-11-30T15:00:00Z").toEpochMilli()));
+        assertEquals("christmas", calendar.selectLauncher(LocalDate.parse("2026-12-10")));
+        assertEquals("christmas", calendar.selectLauncher(LocalDate.parse("2026-12-25")));
+        assertEquals("newyear", calendar.selectLauncher(LocalDate.parse("2026-12-26")));
+        assertEquals("newyear", calendar.selectLauncher(LocalDate.parse("2027-01-01")));
+        assertEquals("winter", calendar.selectLauncher(LocalDate.parse("2027-01-02")));
+        assertEquals("m02", calendar.selectLauncher(LocalDate.parse("2028-02-29")));
+        JSONObject root = new JSONObject(fixture());
+        for (int i = 0; i < root.getJSONArray("datedEvents").length(); i++) {
+            JSONObject event = root.getJSONArray("datedEvents").getJSONObject(i);
+            LocalDate first = LocalDate.parse(event.getString("start"));
+            LocalDate last = LocalDate.parse(event.getString("end"));
+            for (LocalDate d = first; !d.isAfter(last); d = d.plusDays(1))
+                assertEquals(event.getString("theme"), calendar.selectLauncher(d));
+            assertNotEquals(event.getString("theme"), calendar.selectLauncher(last.plusDays(1)));
+        }
+    }
     @Test public void kstMidnightIsNotUtcMidnight() throws Exception {
         CalendarConfig calendar = CalendarConfig.parse(fixture());
         assertEquals("winter", calendar.select(Instant.parse("2026-12-17T14:59:59Z").toEpochMilli()));

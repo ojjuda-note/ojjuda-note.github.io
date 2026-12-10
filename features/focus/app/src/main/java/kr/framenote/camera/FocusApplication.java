@@ -1,12 +1,12 @@
 package kr.framenote.camera;
 
-import android.app.Application;
+import kr.ojjuda.shell.SeasonalApplication;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import java.util.concurrent.Executor;
 
 /** Our bundled face detector runs locally. Keep SDK diagnostics from binding an external transport. */
-public final class FocusApplication extends Application {
+public final class FocusApplication extends SeasonalApplication {
     private static final String PLAY_SERVICES="com.google.android.gms";
 
     private static boolean externalSdkService(Intent service){

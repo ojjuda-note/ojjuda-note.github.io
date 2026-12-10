@@ -1,4 +1,4 @@
-# 오쭈다 계절·행사 앱 아이콘
+# 오쭈다 Android 월별 아이콘
 
 기존 Android 원본 프로젝트를 확보하지 못해, Play에서 받은 원본 AAB의 공개 리소스·Manifest·라이브러리 정보를 바탕으로 **다시 구성한 TWA 프로젝트**입니다. 원본 AAB는 수정하지 않습니다. 이 폴더에는 서명키가 없으며, 빌드 결과도 서명하지 않습니다.
 
@@ -12,16 +12,16 @@
 
 ## 2026-12-06 추가한 새 제품
 
-원본 AAB가 없는 새 앱 두 개를 같은 프로젝트에 추가했습니다. `baselines/`를 쓰지 않고 `scripts/launch_routes.py`의 `NEW_APPS`에 이름·설명·색을 정의하며, 계절 아이콘 전환 없이 기본 아이콘 하나만 씁니다.
+원본 AAB가 없는 새 앱 두 개를 같은 프로젝트에 추가했습니다. `baselines/`를 쓰지 않고 `scripts/launch_routes.py`의 `NEW_APPS`에 이름·설명·색을 정의합니다. 두 앱 모두 기존 세 앱과 같은 월별 전환 기능을 사용합니다.
 
-| 앱 | applicationId | flavor | 시작 주소 | 아이콘 원본 |
+| 앱 | applicationId | flavor | 시작 주소 | 시작 화면 원본 |
 |---|---|---|---|---|
 | 오쭈다 수명시계 | `kr.ojjuda.lifetime` | `lifetime` | `https://ojjuda.kr/lifetime/` | `brand/app-icons/seasonal/lifetime/default.png` |
 | 오쭈다 별보기 | `kr.ojjuda.star` | `star` | `https://ojjuda.kr/star/` | `brand/app-icons/seasonal/star/default.png` |
 
-- 두 앱의 컴포넌트 Manifest는 `scripts/prepare_resources.py`가 flavor별로 완전한 형태로 만듭니다. 공용 Manifest는 빈 `<application />`만 두고, 아지트·공원·파장은 이전과 같은 8개 alias·계절 서비스를 flavor Manifest에서 그대로 받습니다.
-- 계절 아이콘을 바꾸는 `kr.ojjuda.shell` 클래스는 `app/src/seasonalShell/java`로 옮겨 아지트·공원·파장에서만 컴파일합니다. 수명시계·별보기에는 계절 서비스·부팅 수신기·달력 자료가 들어가지 않습니다.
-- 새 앱의 versionCode/versionName은 기존 세 앱과 분리해 `newAppVersionCode`(기본 1)·`newAppVersionName`(기본 `1.0.0`)으로 정합니다.
+- 공용 Manifest에는 빈 `<application />`을 두고 `scripts/prepare_resources.py`가 각 앱의 진입점과 아이콘을 등록합니다. 별보기와 수명시계의 기존 `.icon.default`는 저장된 바로가기에서 계속 열 수 있도록 앱 목록에서만 숨깁니다.
+- 다섯 앱 모두 `app/src/seasonalShell/java`의 달력과 전환 코드를 사용합니다. 별보기와 수명시계도 재부팅 후 아이콘 예약을 복구하기 위해 `RECEIVE_BOOT_COMPLETED`를 선언합니다. 위치 권한은 그대로 둡니다.
+- 새 앱의 버전은 기존 세 앱과 별개로 `newAppVersionCode`와 `newAppVersionName`으로 정합니다.
 - 별보기 앱은 위치를 쓰므로 `ACCESS_COARSE_LOCATION`·`ACCESS_FINE_LOCATION`을 선언합니다. 사이트가 요청할 때만 브라우저가 사용자에게 묻습니다.
 - 웹 쪽 매니페스트는 `star/manifest.webmanifest`, `lifetime/manifest.webmanifest`이며 아이콘은 각 폴더의 `icon-192.png`·`icon-512.png`·`icon-maskable-512.png`입니다.
 
@@ -46,9 +46,49 @@
 
 - Gradle 8.11.1, Android Gradle Plugin 8.9.1, Android Browser Helper 2.7.4를 고정했습니다.
 - minSdk 24, target/compileSdk 36, build-tools 36.0.0입니다. 원본과 같은 AGP를 사용하며 SDK 36 호환 경고 억제 설정도 명시했습니다.
-- 원래 `Application`, `LauncherActivity`, `DelegationService` 컴포넌트 이름을 보존합니다. 실제 LauncherActivity는 항상 활성 상태이고, 홈/앱 목록 아이콘용 alias 8개만 전환합니다.
+- 원래 `Application`, `LauncherActivity`, `DelegationService` 컴포넌트 이름을 보존합니다. 실제 LauncherActivity는 항상 활성 상태이고, 홈/앱 목록 아이콘용 alias 15개 중 하나만 켭니다.
 - 공통 기능은 `INTERNET`(공개 달력 확인)과 `RECEIVE_BOOT_COMPLETED`(재부팅 후 아이콘 예약 복구)를 사용합니다. 아지트 flavor만 사용자 시작형 둘이 위치 공유를 위한 위치·알림·location foreground service·짧은 wake lock 권한을 추가합니다. 공원·파장의 권한은 바꾸지 않습니다. 정확한 알람·상시 위치·배터리 최적화 예외 권한은 요청하지 않습니다.
 - 원본의 `https://https://ojjuda.kr` trusted origin과 scheme이 포함된 host는 정규 형태로 바로잡았습니다. 새 후보의 기본 호스트는 `ojjuda.kr`이며 이전 `ojjuda.com`은 호환용 허용 출처로만 남깁니다. `assetStatements`도 하나의 올바른 JSON 배열로 구성합니다. 웹 Digital Asset Links의 실제 Play 앱 서명 인증서 연결은 별도 배포 검증 대상입니다.
+
+## 여섯 앱의 디자인 기준
+
+한글 이름이 가운데에 크게 남도록 직접 그린 획을 사용합니다. 외부 글꼴 다운로드 없이 같은 두께와 둥근 끝 모양을 유지합니다. 아래 색은 앱별 기본색이며, 월별로 장식만 바뀝니다.
+
+| 앱 | 기본색 |
+|---|---|
+| 아지트 | 빨강 |
+| 파장 | 보라 |
+| 공원 | 초록 |
+| 포커스 | 주황 |
+| 별보기 | 파랑 |
+| 수명시계 | 분홍 |
+
+| 월 | 장식 |
+|---|---|
+| 1월 | 일출 |
+| 2월 | 하트 |
+| 3월 | 새싹 |
+| 4월 | 벚꽃 |
+| 5월 | 카네이션 |
+| 6월 | 햇살과 물결 |
+| 7월 | 수박 |
+| 8월 | 파라솔 |
+| 9월 | 황금 들판 |
+| 10월 | 단풍 |
+| 11월 | 은행잎 |
+| 12월 1~25일 | 산타 모자와 쌓인 눈 |
+| 12월 26일~1월 1일 | 불꽃 |
+| 설날 전후 | 복주머니 |
+| 추석 전후 | 보름달 |
+
+포커스도 같은 그림 생성기와 달력·예약 코드를 사용합니다. 포커스용 `CalendarStore`는 앱에 든 달력만 읽으며 새 네트워크 연결을 추가하지 않습니다. 포커스는 재부팅 후 아이콘 예약을 복구하기 위한 `RECEIVE_BOOT_COMPLETED`만 추가합니다. 기존 카메라·공유·갤러리 진입점과 위치 권한은 바꾸지 않습니다.
+
+포커스 빌드는 저장소의 `features/focus`, `ops/android-apps`, `shared/app-icons/calendar.json`을 함께 사용합니다. 루트에서 다음 명령으로 90개 디자인과 포커스 진입점을 검사할 수 있습니다.
+
+```sh
+python3 ops/android-apps/scripts/test_monthly_art.py
+python3 features/focus/tools/test_launcher.py
+```
 
 ## 날짜와 행사 규칙
 
@@ -56,20 +96,21 @@
 
 | 종류 | 적용 기간 |
 |---|---|
-| 봄·여름·가을·겨울 | 공통 달력의 월별 구분 |
-| 크리스마스 | 12월 18일~25일 |
-| 새해 | 12월 25일~다음 해 1월 1일 |
+| 월별 기본 아이콘 | 1월부터 11월까지 매월 1일 변경 |
+| 크리스마스 | 12월 1일~25일 |
+| 새해 | 12월 26일~다음 해 1월 1일 |
 | 설·추석 | 본날 7일 전~다음 날 |
 
-기간의 양끝을 포함합니다. 겹치면 **오늘이 본날인 행사 → 높은 priority → 본날까지의 가까운 날짜 → id ASCII 순서**로 고릅니다. 따라서 12월 25일에는 크리스마스, 26일부터는 새해 아이콘입니다. 음력 행사 본날은 공통 달력에 명시된 2026~2035년 자료를 사용하며, 지원 연도 밖의 음력 날짜를 추측하지 않습니다.
+시작일과 종료일을 모두 포함합니다. Android 전용 `CalendarConfig.selectLauncher`가 월별 그림과 연말연시 기간을 정합니다. 설과 추석은 공통 달력에 명시된 2026~2035년 자료를 사용합니다. 자료가 없는 연도는 해당 월 기본 그림을 유지합니다. 웹의 기존 8개 테마와 선택 규칙은 바뀌지 않습니다.
 
 서버에서 `https://ojjuda.kr/shared/app-icons/calendar.json`을 주기적으로 확인합니다. 리다이렉트는 따르지 않습니다. TLS 검증을 끄지 않으며, 256 KiB·512개 행사 제한과 schema/timezone/8개 theme ID/실제 날짜/priority/id 검증을 적용합니다. URL·스크립트·새 이미지·임의 Android 컴포넌트는 원격 JSON으로 실행하거나 내려받지 않습니다. 잘못된 행사 항목은 무시하고, 구조가 잘못된 업데이트는 마지막 정상 캐시 또는 앱에 든 달력으로 대체합니다.
 
-추가 행사는 공통 달력의 `datedEvents`에 `id`, `theme`, `eventDate`, `start`, `end`, `priority`를 넣습니다. 현재 APK에 들어 있는 8가지 그림 중 하나를 선택할 수 있습니다. **새로운 그림 자체를 추가하려면 앱 업데이트가 필요합니다.**
+설·추석 일정은 공통 달력의 `datedEvents`에서 갱신합니다. **그림 자체를 바꾸려면 앱 업데이트가 필요합니다.**
 
 ## 기기에서 바뀌는 시점
 
-- 앱 실행, 날짜·시간 변경을 수신했을 때 즉시 로컬 달력을 확인합니다.
+- 새로 설치한 직후에는 빌드 당시의 한국 날짜를 기준으로 기본 아이콘이 표시됩니다. 처음 실행하면 기기의 현재 한국 날짜를 기준으로 다시 선택합니다.
+- 이후 앱 실행 시와 날짜·시간 변경을 수신했을 때 로컬 달력을 확인합니다.
 - 재부팅 완료와 앱 패키지 교체 때 다시 확인하고 작업을 예약합니다.
 - 한국 시간 다음 자정 부근에 JobScheduler 작업을 예약하고, 6시간 주기 작업도 유지합니다. 두 작업 모두 정확한 알람이 아닌 일반 작업입니다.
 - 인터넷이 없어도 내장 달력/정상 캐시로 아이콘을 고릅니다. 서버 확인 실패로 앱 실행을 막지 않습니다.
@@ -81,23 +122,22 @@ alias 전환 때 일부 런처는 아이콘을 잠시 중복 표시하거나, �
 
 ## 그림과 빌드
 
-입력은 `brand/app-icons/seasonal/{agit,park,pajang}/{theme}.png`의 제작한 **1024×1024 불투명 PNG 24개**입니다. `summer`를 포함해 8개 theme가 모두 있어야 하며 누락 시 대체 그림을 만들지 않고 실패합니다.
+`scripts/monthly_art.py`가 각 앱의 12개월과 새해·설·추석에 쓸 벡터 그림을 만듭니다. `scripts/prepare_resources.py`는 API 24~25용 벡터와 API 26 이상용 적응형 아이콘을 생성하고, 공통 달력과 기본 아이콘 이름을 앱에 넣습니다. 실기기에서는 원형과 둥근 사각형으로 가려지는 영역을 확인합니다.
 
-`scripts/prepare_resources.py`는 ImageMagick으로만 크기를 조절합니다. Legacy 아이콘은 기존처럼 중앙 800×800 영역을 잘라 48/72/96/144/192 px로 변환합니다.
-
-Adaptive 배경은 전체 원본을 80%로 축소한 뒤, 좌상단 `(0,0)` 픽셀과 같은 색으로 여백을 채워 1024×1024 정중앙에 배치하고 108/162/216/324/432 px로 변환합니다. 입력 원본의 네 모서리는 같은 단색 브랜드 배경이어야 합니다. Adaptive foreground는 투명하며, 시스템이 기기의 마스크를 씌웁니다. 이 여백은 큰 한글 워드마크가 잘리는 것을 줄이기 위한 것으로, 새 원본이 준비되면 모든 글자 획이 최종 108 dp 캔버스의 중앙 66 dp 안전원 안에 들어가는지와 작은 크기의 가독성을 확인해야 합니다. 변환 설정 자체를 새 원본의 검증 완료로 간주하지 않습니다.
+기존 설치와 호환되도록 1월·3월·6월·9월에는 각각 `winter`, `spring`, `summer`, `autumn`이라는 기존 컴포넌트 이름을 그대로 씁니다. 기존 PNG는 시작 화면에만 사용합니다. 처음 세 앱은 `summer.png`, 별보기와 수명시계는 `default.png`를 사용합니다.
 
 이미 라이선스가 승인된 Android SDK와 JDK 17 이상, ImageMagick 7, Python 3가 있는 환경에서 실행합니다. SDK 라이선스 자동 수락 스크립트는 제공하지 않습니다.
 
 ```sh
 cd ops/android-apps
+python3 scripts/prepare_resources.py
+python3 -m unittest discover -s scripts -p 'test_launch_routes.py'
 ./gradlew :core:test
 ./gradlew :app:lintAgitRelease :app:lintParkRelease :app:lintPajangRelease
-./gradlew :app:bundleAgitRelease :app:bundleParkRelease :app:bundlePajangRelease \
-  -PreleaseVersionCode=3 -PreleaseVersionName=1.1.1
+./gradlew :app:bundleAgitRelease :app:bundleParkRelease :app:bundlePajangRelease
 ```
 
-`releaseVersionCode=3`과 `releaseVersionName=1.1.1`은 GitHub Actions와 같은 기본 후보값입니다. 실제 업로드 전 각 앱의 Play에서 이미 사용된 모든 versionCode보다 큰지 확인하고, 필요하면 새 값을 지정해야 합니다. 기본 결과 위치는 `app/build/outputs/bundle/{flavor}Release/`입니다. debug variant를 끄고 모든 signingConfig를 비워 두었으므로 이 프로젝트가 새 debug/release 키를 생성하지 않습니다.
+실제 업로드 전 각 앱의 Play에서 이미 사용된 모든 versionCode보다 큰지 확인하고, 필요하면 새 값을 지정해야 합니다. 기본 결과 위치는 `app/build/outputs/bundle/{flavor}Release/`입니다. debug variant를 끄고 모든 signingConfig를 비워 두었으므로 이 프로젝트가 새 debug/release 키를 생성하지 않습니다.
 
 원본별 metadata를 다시 확인하려면 아래처럼 읽기 전용 추출기를 실행할 수 있습니다. 개인키·서명 비밀은 읽지 않습니다.
 
@@ -117,7 +157,7 @@ API 흐름·빌드 명령·검증 범위는 [LOCATION_SHARING.md](LOCATION_SHARI
 
 ## 검증 범위
 
-핵심 JVM 테스트는 행사 D-7 시작·종료·연말 겹침·KST 자정·잘못된 데이터·중복 행사 ID와 API 33 원자 전환·구버전 enable-first·전환 실패 때 기존 진입점 보존을 검사합니다. `scripts/CalendarParity.java`는 공통 JS 선택기와 날짜별 결과를 대조할 때 사용합니다.
+핵심 JVM 테스트는 12개월 전환·설과 추석·연말연시·한국 시간 자정·잘못된 데이터·중복 행사 ID와 API 33 원자 전환·구버전 enable-first·전환 실패 때 기존 진입점 보존을 검사합니다. `scripts/CalendarParity.java`는 공통 JS 선택기와 날짜별 결과를 대조할 때 사용합니다.
 
 JVM/정적 컴파일 검증은 실기기·에뮬레이터 실행 검증을 대신하지 않습니다. unsigned 산출물은 설치·자동 업데이트가 완료된 앱으로 안내하지 않습니다.
 

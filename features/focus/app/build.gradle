@@ -1,5 +1,45 @@
+import java.time.LocalDate
+import java.time.ZoneId
+
 plugins { id 'com.android.application' }
+
+// Reuse only the offline launcher and date logic. Focus has its own packaged-only
+// CalendarStore and its own camera Activity. No browser shell or HTTP client is imported.
+def launcherProject = rootProject.file('../../ops/android-apps')
+def launcherCalendar = rootProject.file('../../shared/app-icons/calendar.json')
+def launcherScript = rootProject.file('tools/prepare_launcher.py')
+def launcherDate = System.getenv('OJJUDA_ICON_DATE') ?: LocalDate.now(ZoneId.of('Asia/Seoul')).toString()
+def launcherSources = layout.buildDirectory.dir('generated/focusLauncher/java')
+def launcherRes = layout.buildDirectory.dir('generated/focusLauncher/res')
+def stageLauncher = tasks.register('stageFocusLauncher', Sync) {
+    from(new File(launcherProject, 'app/src/seasonalShell/java')) {
+        include 'kr/ojjuda/shell/SeasonalApplication.java',
+                'kr/ojjuda/shell/SeasonalIconController.java',
+                'kr/ojjuda/shell/SeasonalIconJobService.java',
+                'kr/ojjuda/shell/SeasonalIconReceiver.java',
+                'kr/ojjuda/shell/SeasonalIconScheduler.java'
+    }
+    into launcherSources
+}
+def renderLauncher = tasks.register('renderFocusLauncher', Exec) {
+    inputs.files(launcherScript, launcherCalendar, file('src/main/AndroidManifest.xml'))
+    inputs.files(fileTree(new File(launcherProject, 'scripts')) {
+        include 'launch_routes.py', 'monthly_art.py', 'prepare_resources.py'
+    })
+    inputs.property 'launcherDate', launcherDate
+    outputs.dir(launcherRes)
+    environment 'OJJUDA_ICON_DATE', launcherDate
+    commandLine 'python3', launcherScript.absolutePath, launcherRes.get().asFile.absolutePath
+}
+tasks.named('preBuild').configure { dependsOn(stageLauncher, renderLauncher) }
 android {
+    sourceSets {
+        main {
+            java.srcDir(new File(launcherProject, 'core/src/main/java'))
+            java.srcDir launcherSources
+            res.srcDir launcherRes
+        }
+    }
     buildFeatures { buildConfig true }
     namespace 'kr.framenote.camera'
     compileSdk 36

@@ -15,7 +15,7 @@ public final class SeasonalIconController {
     public static synchronized void applyLocal(Context context) {
         PackageBackend backend = new PackageBackend(context);
         try {
-            String desired = CalendarStore.load(context).select(System.currentTimeMillis());
+            String desired = CalendarStore.load(context).selectLauncher(System.currentTimeMillis());
             IconStateMachine.select(backend, desired);
         } catch (RuntimeException error) {
             // Leave the old icon available. Repair a missing launcher if another tool disabled all aliases.
@@ -24,7 +24,7 @@ public final class SeasonalIconController {
                 try { any |= backend.enabled(theme); } catch (RuntimeException ignored) { }
             }
             if (!any) {
-                try { backend.enable(Theme.DEFAULT); } catch (RuntimeException ignored) { }
+                try { backend.enable(backend.initialAlias); } catch (RuntimeException ignored) { }
             }
             Log.w("OjjudaIcons", "Icon update deferred; existing launcher preserved");
         }
@@ -32,12 +32,19 @@ public final class SeasonalIconController {
     static final class PackageBackend implements IconStateMachine.Backend {
         private final PackageManager manager;
         private final String packageName;
-        PackageBackend(Context context) { manager = context.getPackageManager(); packageName = context.getPackageName(); }
+        private final String initialAlias;
+        PackageBackend(Context context) {
+            manager = context.getPackageManager();
+            packageName = context.getPackageName();
+            // A default-state component inherits its enabled flag from this build's manifest.
+            int res = context.getResources().getIdentifier("launcher_initial_theme", "string", packageName);
+            initialAlias = res == 0 ? Theme.DEFAULT : context.getString(res);
+        }
         ComponentName component(String theme) { return new ComponentName(packageName, packageName + ".icon." + theme); }
         @Override public boolean enabled(String theme) {
             int state = manager.getComponentEnabledSetting(component(theme));
             return state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                || (state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && Theme.DEFAULT.equals(theme));
+                || (state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && initialAlias.equals(theme));
         }
         @Override public void enable(String theme) {
             manager.setComponentEnabledSetting(component(theme), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);

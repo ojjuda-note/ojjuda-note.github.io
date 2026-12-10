@@ -7,10 +7,15 @@ import java.util.Set;
 
 /** Resource IDs are compiled into the application; remote data cannot add one. */
 public final class Theme {
-    public static final String DEFAULT = "summer";
+    // Preserve old component names. Only the local build can add a launcher alias.
+    public static final String DEFAULT = "christmas";
     public static final String[] ALL = {
-        "spring", "summer", "autumn", "winter", "newyear", "seollal", "chuseok", "christmas"
+        "winter", "m02", "spring", "m04", "m05", "summer", "m07", "m08",
+        "autumn", "m10", "m11", "christmas", "newyear", "seollal", "chuseok"
     };
+    static final Set<String> CALENDAR = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+        "spring", "summer", "autumn", "winter", "newyear", "seollal", "chuseok", "christmas"
+    )));
     public static final Set<String> ALLOWED = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(ALL)));
     private Theme() {}
     public static boolean isAllowed(String id) { return ALLOWED.contains(id); }

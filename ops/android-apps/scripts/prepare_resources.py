@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Create native resources from the prepared masters. No design generation or signing."""
+"""Build the local monthly launcher artwork and TWA resources. No signing."""
 import hashlib
 import json
+import os
+from datetime import date, datetime, timedelta, timezone
 import shutil
 import struct
 import subprocess
@@ -14,11 +16,36 @@ PROJECT = Path(__file__).resolve().parents[1]
 REPO = PROJECT.parent.parent
 OUTPUT = PROJECT / 'app/build/generated/seasonal'
 APPS = ('agit', 'park', 'pajang', 'lifetime', 'star')
-SEASONAL_APPS = ('agit', 'park', 'pajang')
+BASELINE_APPS = ('agit', 'park', 'pajang')
 NEW_APP_NAMES = ('lifetime', 'star')
-THEMES = ('spring', 'summer', 'autumn', 'winter', 'newyear', 'seollal', 'chuseok', 'christmas')
-DEFAULT_THEME = 'default'
-DENSITIES = (('mdpi', 48, 108), ('hdpi', 72, 162), ('xhdpi', 96, 216), ('xxhdpi', 144, 324), ('xxxhdpi', 192, 432))
+CALENDAR_THEMES = ('spring', 'summer', 'autumn', 'winter', 'newyear', 'seollal', 'chuseok', 'christmas')
+# Retain the older alias component IDs when adding the extra monthly designs.
+# The first twelve keys, in order, are the ordinary months of the year.
+LAUNCHER_ART = {
+    'winter': 'm01', 'm02': 'm02', 'spring': 'm03', 'm04': 'm04',
+    'm05': 'm05', 'summer': 'm06', 'm07': 'm07', 'm08': 'm08',
+    'autumn': 'm09', 'm10': 'm10', 'm11': 'm11', 'christmas': 'christmas',
+    'newyear': 'newyear', 'seollal': 'seollal', 'chuseok': 'chuseok',
+}
+THEMES = tuple(LAUNCHER_ART)
+CALENDAR_PATH = REPO / 'shared/app-icons/calendar.json'
+
+
+def initial_theme(today=None):
+    """Use the build's Seoul date until the device can apply its local date."""
+    if today is None:
+        override = os.environ.get('OJJUDA_ICON_DATE')
+        today = date.fromisoformat(override) if override else datetime.now(timezone(timedelta(hours=9))).date()
+    if today.month == 12:
+        return 'christmas' if today.day <= 25 else 'newyear'
+    if today.month == 1 and today.day == 1:
+        return 'newyear'
+    calendar = json.loads(CALENDAR_PATH.read_text(encoding='utf-8'))
+    for event in calendar['datedEvents']:
+        if event['theme'] in ('seollal', 'chuseok') and event['start'] <= today.isoformat() <= event['end']:
+            return event['theme']
+    return THEMES[today.month - 1]
+
 
 # Location sharing belongs only to Agit; the other reconstructed apps keep their permissions.
 AGIT_LOCATION_PERMISSIONS = '''
@@ -93,7 +120,7 @@ def app_links_filters(app):
         'lifetime': ('lifetime',),
         'star': ('star',),
     }[app]
-    hosts = ('ojjuda.kr', 'ojjuda.com') if app in SEASONAL_APPS else ('ojjuda.kr',)
+    hosts = ('ojjuda.kr', 'ojjuda.com') if app in BASELINE_APPS else ('ojjuda.kr',)
     filters = []
     for host in hosts:
         rules = []
@@ -122,60 +149,27 @@ def main_manifest():
 '''
 
 
-def simple_manifest(app):
-    """Full manifest for a new product: one launcher alias, no seasonal icon switching."""
-    location = ''
-    if app == 'star':
-        location = ('  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n'
-                    '  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n')
-    return '''<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-  <uses-permission android:name="android.permission.INTERNET" />
-  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-''' + location + '''  <queries><intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent></queries>
-  <application android:name="${applicationId}.Application" android:allowBackup="true"
-      android:extractNativeLibs="false" android:supportsRtl="true"
-      android:icon="@mipmap/icon_default" android:label="@string/appName"
-      android:theme="@android:style/Theme.Translucent.NoTitleBar"
-      android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity">
-    <meta-data android:name="asset_statements" android:resource="@string/assetStatements" />
-    <meta-data android:name="web_manifest_url" android:value="@string/webManifestUrl" />
-    <meta-data android:name="twa_generator" android:value="@string/generatorApp" />
-    <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
-        android:enabled="@bool/enableSiteSettingsShortcut" android:exported="false" android:excludeFromRecents="true">
-      <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="@string/launchUrl" />
-      <intent-filter><action android:name="android.intent.action.APPLICATION_PREFERENCES" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
-    </activity>
-    <activity android:name="${applicationId}.LauncherActivity" android:exported="true"
-        android:alwaysRetainTaskState="true" android:label="@string/launcherName">
-''' + metadata() + '''
-''' + app_links_filters(app) + '''
-    </activity>
-    <activity-alias android:name="${applicationId}.icon.default"
-        android:targetActivity="${applicationId}.LauncherActivity"
-        android:enabled="true" android:exported="true"
-        android:label="@string/launcherName" android:icon="@mipmap/icon_default">
-      <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
-''' + metadata() + '''
-    </activity-alias>
-    <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity" />
-    <activity android:name="com.google.androidbrowserhelper.trusted.WebViewFallbackActivity" android:configChanges="orientation|screenSize" />
-    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider"
-        android:exported="false" android:grantUriPermissions="true">
-      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/filepaths" />
-    </provider>
-    <service android:name="${applicationId}.DelegationService" android:enabled="@bool/enableNotification" android:exported="@bool/enableNotification">
-      <intent-filter><action android:name="android.support.customtabs.trusted.TRUSTED_WEB_ACTIVITY_SERVICE" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
-    </service>
-  </application>
-</manifest>
-'''
-
-
-def seasonal_manifest(app):
+def flavor_manifest(app, initial=None):
+    initial = initial or initial_theme()
+    if initial not in LAUNCHER_ART:
+        raise ValueError(f'Unknown initial launcher: {initial}')
+    permissions = '  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n'
+    if app == 'agit':
+        permissions = AGIT_LOCATION_PERMISSIONS + AGIT_LOCATION_FEATURES
+    elif app == 'star':
+        permissions += ('  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n'
+                        '  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n')
     aliases = []
+    if app in NEW_APP_NAMES:
+        # Old pinned explicit intents still resolve, but the launcher never lists this bridge.
+        aliases.append(f'''    <activity-alias android:name="${{applicationId}}.icon.default"
+        android:targetActivity="${{applicationId}}.LauncherActivity"
+        android:enabled="true" android:exported="true"
+        android:label="@string/launcherName" android:icon="@mipmap/icon_{initial}">
+{metadata()}
+    </activity-alias>''')
     for theme in THEMES:
-        enabled = str(theme == 'summer').lower()
+        enabled = str(theme == initial).lower()
         aliases.append(f'''    <activity-alias android:name="${{applicationId}}.icon.{theme}"
         android:targetActivity="${{applicationId}}.LauncherActivity"
         android:enabled="{enabled}" android:exported="true"
@@ -187,10 +181,10 @@ def seasonal_manifest(app):
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-''' + (AGIT_LOCATION_PERMISSIONS + AGIT_LOCATION_FEATURES if app == 'agit' else '  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n') + '''  <queries><intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent></queries>
+''' + permissions + '''  <queries><intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent></queries>
   <application android:name="${applicationId}.Application" android:allowBackup="true"
       android:extractNativeLibs="false" android:supportsRtl="true"
-      android:icon="@mipmap/icon_summer" android:label="@string/appName"
+      android:icon="@mipmap/icon_''' + initial + '''" android:label="@string/appName"
       android:theme="@android:style/Theme.Translucent.NoTitleBar"
       android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity">
     <meta-data android:name="asset_statements" android:resource="@string/assetStatements" />
@@ -231,46 +225,49 @@ def seasonal_manifest(app):
 '''
 
 
-def flavor_manifest(app):
-    """Complete manifest of one product; the shared manifest stays empty."""
-    return simple_manifest(app) if app in NEW_APP_NAMES else seasonal_manifest(app)
-
-
 def themes_for(app):
-    return (DEFAULT_THEME,) if app in NEW_APP_NAMES else THEMES
+    if app not in APPS:
+        raise ValueError(f'Unknown app: {app}')
+    return THEMES
 
 
 def prepare():
+    from monthly_art import write_icon
+
     magick = shutil.which('magick')
     if not magick:
-        raise SystemExit('ImageMagick 7 (magick) is required; no placeholder icons will be used.')
+        raise SystemExit('ImageMagick 7 (magick) is required for splash images.')
+    initial = initial_theme()
     masters = {}
     for app in APPS:
-        if app in SEASONAL_APPS:
+        if app in BASELINE_APPS:
             baseline = PROJECT / f'baselines/{app}.json'
             if not baseline.is_file():
                 raise SystemExit(f'Missing verified original metadata: {baseline.name}')
         elif app not in NEW_APPS:
             raise SystemExit(f'Unknown app without baseline: {app}')
-        for theme in themes_for(app):
-            source = REPO / f'brand/app-icons/seasonal/{app}/{theme}.png'
-            if not source.is_file():
-                raise SystemExit(f'Missing prepared master: {source.relative_to(REPO)}')
-            data = source.read_bytes()
-            if data[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II', data[16:24]) != (1024, 1024):
-                raise SystemExit(f'Master must be 1024×1024 PNG: {source.name}')
-            opaque = subprocess.check_output([magick, 'identify', '-format', '%[opaque]', str(source)], text=True)
-            if opaque.lower() != 'true':
-                raise SystemExit(f'Master must be opaque: {source.name}')
-            masters[(app, theme)] = source
-    calendar_path = REPO / 'shared/app-icons/calendar.json'
-    calendar = json.loads(calendar_path.read_text())
-    if calendar.get('schemaVersion') != 1 or calendar.get('timezone') != 'Asia/Seoul' or set(calendar.get('themes', [])) != set(THEMES):
+        splash_name = 'summer' if app in BASELINE_APPS else 'default'
+        source = REPO / f'brand/app-icons/seasonal/{app}/{splash_name}.png'
+        if not source.is_file():
+            raise SystemExit(f'Missing prepared splash: {source.relative_to(REPO)}')
+        data = source.read_bytes()
+        if data[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II', data[16:24]) != (1024, 1024):
+            raise SystemExit(f'Splash master must be 1024×1024 PNG: {source.name}')
+        opaque = subprocess.check_output([magick, 'identify', '-format', '%[opaque]', str(source)], text=True)
+        if opaque.lower() != 'true':
+            raise SystemExit(f'Splash master must be opaque: {source.name}')
+        masters[app] = source
+    calendar_text = CALENDAR_PATH.read_text(encoding='utf-8')
+    calendar = json.loads(calendar_text)
+    if calendar.get('schemaVersion') != 1 or calendar.get('timezone') != 'Asia/Seoul' or set(calendar.get('themes', [])) != set(CALENDAR_THEMES):
         raise SystemExit('Unsupported shared calendar')
+    # Only this generator owns this build directory. Drop obsolete density-specific PNGs.
+    if OUTPUT.exists():
+        shutil.rmtree(OUTPUT)
     write(OUTPUT / 'main/AndroidManifest.xml', main_manifest())
     inventory = []
     for app in APPS:
-        if app in SEASONAL_APPS:
+        if app in BASELINE_APPS:
             baseline = json.loads((PROJECT / f'baselines/{app}.json').read_text())
             if baseline['package'] != f'kr.ojjuda.{app}':
                 raise SystemExit(f'Unexpected original package for {app}')
@@ -283,8 +280,9 @@ def prepare():
             origins = ('https://ojjuda.kr',)
         booleans = {**booleans, 'enableNotification': True}
         res = OUTPUT / app / 'res'
-        write(OUTPUT / app / 'AndroidManifest.xml', flavor_manifest(app))
+        write(OUTPUT / app / 'AndroidManifest.xml', flavor_manifest(app, initial))
         strings, web_manifest = direct_entry(app, baseline)
+        strings['launcher_initial_theme'] = initial
         statements = [{'relation': ['delegate_permission/common.handle_all_urls'], 'target': {'namespace': 'web', 'site': origin}} for origin in origins]
         strings['assetStatements'] = json.dumps(statements, ensure_ascii=False)
         strings['generatorApp'] = 'ojjuda-seasonal-reconstruction' if baseline else 'ojjuda-twa'
@@ -299,39 +297,20 @@ def prepare():
         write(res / 'values/twa.xml', '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n' + '\n'.join(entries) + '\n</resources>\n')
         write(res / 'xml/filepaths.xml', '<paths xmlns:android="http://schemas.android.com/apk/res/android"><files-path name="twa_splash" path="twa_splash/"/></paths>\n')
         write(res / 'xml/shortcuts.xml', '<shortcuts xmlns:android="http://schemas.android.com/apk/res/android" />\n')
-        if baseline:
-            write(res / 'raw/seasonal_icon_calendar.json', calendar_path.read_text())
+        write(res / 'raw/seasonal_icon_calendar.json', calendar_text)
         write(res / 'raw/web_app_manifest.json', json.dumps(web_manifest, ensure_ascii=False, indent=2) + '\n')
-        for theme in themes_for(app):
-            source = masters[(app, theme)]
-            background_color = subprocess.check_output(
-                [magick, str(source), '-format', '%[pixel:p{0,0}]', 'info:'], text=True
-            ).strip()
-            for density, legacy, adaptive in DENSITIES:
-                for name, size, crop in [(f'icon_{theme}', legacy, True), (f'background_{theme}', adaptive, False)]:
-                    destination = res / f'mipmap-{density}/{name}.png'
-                    destination.parent.mkdir(parents=True, exist_ok=True)
-                    command = [magick, str(source)]
-                    if crop:
-                        command += ['-gravity', 'center', '-crop', '800x800+0+0', '+repage']
-                    else:
-                        # Keep the full wordmark inside the adaptive safe zone, with a matching border.
-                        command += ['-filter', 'Lanczos', '-resize', '80%', '+repage',
-                                    '-background', background_color, '-gravity', 'center',
-                                    '-extent', '1024x1024', '+repage']
-                    command += ['-filter', 'Lanczos', '-resize', f'{size}x{size}', '-strip', str(destination)]
-                    subprocess.run(command, check=True)
-                    inventory.append({'path': str(destination.relative_to(OUTPUT)), 'size': size, 'sha256': hashlib.sha256(destination.read_bytes()).hexdigest()})
-            write(res / f'mipmap-anydpi-v26/icon_{theme}.xml', f'''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-  <background android:drawable="@mipmap/background_{theme}" />
-  <foreground android:drawable="@android:color/transparent" />
-</adaptive-icon>
-''')
+        for alias, artwork in LAUNCHER_ART.items():
+            write_icon(res, app, artwork, alias)
+        for xml in sorted(res.glob('*/*.xml')):
+            if xml.parent.name.startswith(('drawable', 'mipmap')):
+                raw = xml.read_bytes()
+                inventory.append({'path': str(xml.relative_to(OUTPUT)), 'size': len(raw),
+                                  'sha256': hashlib.sha256(raw).hexdigest()})
         splash = res / 'drawable-nodpi/splash.png'
         splash.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run([magick, str(masters[(app, 'summer' if app in SEASONAL_APPS else DEFAULT_THEME)]), '-resize', '512x512', '-strip', str(splash)], check=True)
+        subprocess.run([magick, str(masters[app]), '-resize', '512x512', '-strip', str(splash)], check=True)
     write(OUTPUT / 'inventory.json', json.dumps(inventory, indent=2) + '\n')
-    print(f'Prepared {len(inventory)} icon PNGs, {len(APPS)} app manifests and {len(SEASONAL_APPS)} bundled calendars. No signing performed.')
+    print(f'Prepared {len(THEMES) * len(APPS)} launcher designs, {len(APPS)} app manifests and {len(APPS)} bundled calendars. No signing performed.')
 
 
 if __name__ == '__main__':

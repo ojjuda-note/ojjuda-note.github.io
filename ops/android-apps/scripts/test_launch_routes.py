@@ -1,14 +1,15 @@
 """Native app launch tests; run after prepare_resources.py in Android CI."""
 import json
+from datetime import date
 import unittest
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from launch_routes import LAUNCH_ROUTES, NEW_APPS, WEB_ORIGIN, direct_entry
-from prepare_resources import OUTPUT, PROJECT, app_links_filters, flavor_manifest, themes_for
+from prepare_resources import OUTPUT, PROJECT, app_links_filters, flavor_manifest, themes_for, initial_theme, LAUNCHER_ART, CALENDAR_PATH
 
 ANDROID = "{http://schemas.android.com/apk/res/android}"
-SEASONAL_APPS = ("agit", "park", "pajang")
+BASELINE_APPS = ("agit", "park", "pajang")
 
 
 class TestNativeLaunchRoutes(unittest.TestCase):
@@ -22,7 +23,7 @@ class TestNativeLaunchRoutes(unittest.TestCase):
         for app, route in LAUNCH_ROUTES.items():
             with self.subTest(app=app):
                 baseline_path = PROJECT / "baselines" / (app + ".json")
-                if app in SEASONAL_APPS:
+                if app in BASELINE_APPS:
                     baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
                     original = baseline_path.read_bytes()
                     strings, manifest_json = direct_entry(app, baseline)
@@ -81,27 +82,42 @@ class TestNativeLaunchRoutes(unittest.TestCase):
                         expected = None
                     self.assertEqual(owners, [expected] if expected else [])
 
-    def test_seasonal_apps_keep_eight_icon_aliases_and_new_apps_keep_one(self):
+    def test_only_one_launcher_per_app_with_previous_component_ids_preserved(self):
         for app in LAUNCH_ROUTES:
-            with self.subTest(app=app):
-                xml = ET.fromstring(flavor_manifest(app))
-                aliases = [node.get(ANDROID + "name") for node in xml.findall(".//activity-alias")]
-                enabled = [node for node in xml.findall(".//activity-alias")
-                           if node.get(ANDROID + "enabled") == "true"]
-                if app in SEASONAL_APPS:
-                    self.assertEqual(len(aliases), 8)
-                    self.assertEqual([node.get(ANDROID + "name") for node in enabled],
-                                     ["${applicationId}.icon.summer"])
-                    self.assertIsNotNone(xml.find(".//receiver"))
-                else:
-                    self.assertEqual(aliases, ["${applicationId}.icon.default"])
-                    self.assertEqual(len(enabled), 1)
-                    self.assertIsNone(xml.find(".//receiver"))
-                    launcher = [node for node in xml.findall(".//activity")
-                                if node.get(ANDROID + "name") == "${applicationId}.LauncherActivity"]
-                    self.assertEqual(len(launcher), 1)
-                    self.assertEqual(launcher[0].get(ANDROID + "exported"), "true")
-                    self.assertEqual(themes_for(app), ("default",))
+            for initial in LAUNCHER_ART:
+                with self.subTest(app=app, initial=initial):
+                    xml = ET.fromstring(flavor_manifest(app, initial))
+                    all_aliases = xml.findall(".//activity-alias")
+                    launchers = [a for a in all_aliases if a.find(
+                        "intent-filter/category[@" + ANDROID + "name='android.intent.category.LAUNCHER']") is not None]
+                    enabled = [a for a in launchers if a.get(ANDROID + "enabled") == "true"]
+                    self.assertEqual(len(launchers), 15)
+                    self.assertEqual([a.get(ANDROID + "name") for a in enabled],
+                                     ["${applicationId}.icon." + initial])
+                    self.assertEqual([a.get(ANDROID + "name") for a in launchers],
+                                     ["${applicationId}.icon." + key for key in themes_for(app)])
+                    for a in all_aliases:
+                        self.assertEqual(a.get(ANDROID + "targetActivity"), "${applicationId}.LauncherActivity")
+                    bridge = [a for a in all_aliases if a not in launchers]
+                    self.assertEqual([a.get(ANDROID + "name") for a in bridge],
+                                     [] if app in BASELINE_APPS else ["${applicationId}.icon.default"])
+                    for a in bridge:
+                        self.assertIsNone(a.find("intent-filter"))
+                    self.assertIsNotNone(xml.find(".//receiver[@" + ANDROID + "name='kr.ojjuda.shell.SeasonalIconReceiver']"))
+                    self.assertIsNotNone(xml.find(".//activity[@" + ANDROID + "name='${applicationId}.LauncherActivity']"))
+
+    def test_initial_theme_matches_the_korean_calendar(self):
+        self.assertEqual(len(set(LAUNCHER_ART.values())), 15)
+        for month in range(1, 12):
+            self.assertEqual(LAUNCHER_ART[initial_theme(date(2036, month, 12))], f"m{month:02}")
+        for day, expected in [
+            ("2026-11-30", "m11"), ("2026-12-01", "christmas"), ("2026-12-25", "christmas"),
+            ("2026-12-26", "newyear"), ("2027-01-01", "newyear"), ("2027-01-02", "winter"),
+        ]:
+            self.assertEqual(initial_theme(date.fromisoformat(day)), expected)
+        for event in json.loads(CALENDAR_PATH.read_text())["datedEvents"]:
+            for name in ("start", "eventDate", "end"):
+                self.assertEqual(initial_theme(date.fromisoformat(event[name])), event["theme"])
 
     def test_generated_native_resources_use_approved_start(self):
         # Android CI runs this test immediately after prepare_resources.py.
@@ -121,9 +137,19 @@ class TestNativeLaunchRoutes(unittest.TestCase):
                 self.assertEqual(bundled["scope"], route["scope"])
                 self.assertEqual(bundled["id"], route["id"])
                 self.assertTrue((base / "drawable-nodpi/splash.png").is_file())
-                self.assertTrue((base / "mipmap-anydpi-v26/icon_default.xml").is_file()
-                                if app not in SEASONAL_APPS
-                                else (base / "mipmap-anydpi-v26/icon_summer.xml").is_file())
+                self.assertEqual((base / "raw/seasonal_icon_calendar.json").read_text(), CALENDAR_PATH.read_text())
+                active = ET.parse(base.parent / "AndroidManifest.xml").findall(".//activity-alias")
+                self.assertEqual([a.get(ANDROID + "icon") for a in active
+                                  if a.get(ANDROID + "enabled") == "true" and a.find("intent-filter") is not None],
+                                 ["@mipmap/icon_" + strings["launcher_initial_theme"]])
+                self.assertFalse(list(base.glob("mipmap-*/*.png")))
+                for alias in themes_for(app):
+                    self.assertEqual(ET.parse(base / f"mipmap-anydpi/icon_{alias}.xml").getroot().tag, "vector")
+                    adaptive = ET.parse(base / f"mipmap-anydpi-v26/icon_{alias}.xml").getroot()
+                    self.assertEqual(adaptive.tag, "adaptive-icon")
+                    bg = adaptive.find("background").get(ANDROID + "drawable")
+                    self.assertEqual(bg, "@drawable/monthly_" + alias)
+                    self.assertEqual(ET.parse(base / f"drawable/monthly_{alias}.xml").getroot().tag, "vector")
 
 
 if __name__ == "__main__":
