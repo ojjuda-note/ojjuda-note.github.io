@@ -6,12 +6,38 @@ from xml.sax.saxutils import quoteattr
 
 # Stable app identity. Light source, lower edge, and shadow.
 BRANDS = {
-    'agit': ('아지트', '#FF4851', '#C00026', '#76001C'),
-    'pajang': ('파장', '#AD79FF', '#5923BD', '#32106F'),
-    'park': ('공원', '#19C18C', '#00714F', '#004535'),
-    'focus': ('포커스', '#FF9327', '#D34304', '#8C2604'),
-    'star': ('별보기', '#43A2FF', '#1444C6', '#0C2881'),
-    'lifetime': ('수명시계', '#FA68B2', '#B30C66', '#760944'),
+    'agit': ('아지트', '#FF4655', '#D20A30', '#790321'),
+    'pajang': ('파장', '#329FFF', '#1261E6', '#0A338C'),
+    'park': ('공원', '#20C985', '#008257', '#024833'),
+    'focus': ('포커스', '#A25BFF', '#6B2CCB', '#3B146D'),
+    'star': ('별보기', '#4158A8', '#1D2C70', '#101737'),
+    'lifetime': ('수명시계', '#FFDD50', '#F0B817', '#8C5915'),
+}
+PASTELS = {
+    'agit': ('#FFE8EE', '#F3CAD5', '#8D2947'),
+    'pajang': ('#E4F4FF', '#BFDDF8', '#174F8A'),
+    'park': ('#E6F8EB', '#BFE8CE', '#1A6645'),
+    'focus': ('#F0E6FF', '#DDC7F5', '#633792'),
+    'star': ('#E7EAFB', '#C4CCE8', '#333D77'),
+    'lifetime': ('#FFF7D8', '#F5E4A5', '#74521D'),
+}
+HIGHLIGHTS = {
+    'm01': ('pajang', 'star'),
+    'm02': ('agit', 'focus'),
+    'm03': ('park',),
+    'm04': ('agit', 'focus'),
+    'm05': ('park',),
+    'm06': ('pajang', 'park'),
+    'm07': ('pajang', 'star'),
+    'm08': ('lifetime',),
+    'm09': ('lifetime',),
+    'm10': ('agit', 'lifetime'),
+    'm11': ('lifetime',),
+    'christmas': ('agit',),
+    # Existing holiday overrides retain the same vivid/pastel treatment.
+    'newyear': ('pajang', 'star'),
+    'seollal': ('agit', 'focus'),
+    'chuseok': ('lifetime',),
 }
 MONTHS = tuple('m%02d' % i for i in range(1, 12)) + ('christmas',)
 THEMES = MONTHS + ('newyear', 'seollal', 'chuseok')
@@ -53,6 +79,8 @@ class Painting:
         self.elements = []
 
     def path(self, d, fill=None, width=0, alpha=1):
+        original_fill = fill
+        fill = getattr(self, 'swatches', {}).get(fill, fill)
         values = dict(pathData=d)
         if width:
             values.update(strokeColor=fill, strokeWidth=width, strokeLineCap='round', strokeLineJoin='round')
@@ -60,6 +88,9 @@ class Painting:
                 values['strokeAlpha'] = alpha
         elif fill:
             values.update(fillColor=fill)
+            edge = getattr(self, 'edges', {}).get(original_fill)
+            if edge:
+                values.update(strokeColor=edge[0], strokeWidth=edge[1], strokeLineJoin='round')
             if alpha < 1:
                 values['fillAlpha'] = alpha
         self.elements.append('<path '+attrs(**values)+'/>')
@@ -101,14 +132,22 @@ def sparkle(p, x, y, scale, color=GOLD):
     p.end()
 
 
-def lettering(p, title, shade):
+def lettering(p, title, shade, ink=None):
     n = len(title)
     width, height, y = {2:(526,263,422), 3:(612,216,419), 4:(632,182,416)}[n]
     pitch = width/n
     sx, sy = round(pitch/109,4), round(height/116,4)
     top = int(y-height/2)
-    for dy, grow, color, opacity in [(15,3,shade,.22),(10,1,shade,.38),(6,0,'#F2CAA4',1),
-                                     (0,0,'#FFF0D1',1),(-2,-1,'#FFF9EB',1),(-4,-4,'#FFFEF7',1)]:
+    layers = [(15,3,shade,.22),(10,1,shade,.38),(6,0,'#F2CAA4',1),
+              (0,0,'#FFF0D1',1),(-2,-1,'#FFF9EB',1),(-4,-4,'#FFFEF7',1)]
+    if title == '수명시계':
+        layers = [(12,3,shade,.15),(8,1,'#BC851B',.3),(5,0,'#AA7828',1),
+                  (0,0,'#68441C',1),(-2,-1,'#4A3118',1),(-4,-4,'#594025',1)]
+    if ink:
+        layers = [(12,2,shade,.12), (8,1,shade,.16),
+                  (4,0,mix(ink,'#FFFFFF',.5),1), (0,0,ink,1),
+                  (-2,-1,mix(ink,'#FFFFFF',.02),1), (-4,-4,mix(ink,'#FFFFFF',.07),1)]
+    for dy, grow, color, opacity in layers:
         for index, c in enumerate(title):
             weight, strokes = LETTERS[c]
             p.group(round(400-width/2+pitch*(index+.5)-50*sx,2),top+dy,sx,sy)
@@ -227,25 +266,48 @@ def event(p, theme, top, bottom):
     p.end()
     p.group(400,bottom+43)
     if theme in ('m06','m07','m08'):
-        p.path('M-190 3q33 -24 64 0t64 0t64 0t64 0t64 0t64 0','#B9FAFF',14)
+        p.path('M-190 3q33 -24 64 0t64 0t64 0t64 0t64 0t64 0',getattr(p,'wave_ink','#B9FAFF'),14)
     else:
-        p.path('M-166 -5Q0 35 166 -5',WHITE,13,.88)
+        p.path('M-166 -5Q0 35 166 -5',getattr(p,'accent_ink',WHITE),13,.88)
         p.circle(-204,-7,9,accent)
     p.end()
 
 
 def artwork(app, theme):
     name,light,base,shade = BRANDS[app]
+    vivid = app in HIGHLIGHTS.get(theme, BRANDS)
+    ink = None
+    if not vivid:
+        light,base,ink = PASTELS[app]
+        shade = ink
     p = Painting()
     field(p,light,base)
-    top,bottom,pitch = lettering(p,name,shade)
+    top,bottom,pitch = lettering(p,name,shade,ink)
+    if theme == 'base':
+        return p
+    p.swatches, p.edges = {}, {}
+    if not vivid:
+        p.accent_ink = mix(ink,base,.45)
+        p.wave_ink = '#6D9FC0'
+        p.swatches.update({GOLD:'#E4B13C', '#FFE59A':'#E1B64F', '#FFD36E':'#C7952C',
+                           '#E3FFAE':'#6FAD4B', '#BFF579':'#8BCB62', '#81E46D':'#61AF4D',
+                           '#FFCEE0':'#F29BC0', '#FFF2A7':'#FFF2C5'})
+        p.edges.update({GOLD:('#BA862B',4), '#FFE59A':('#BA862B',4)})
     x = 233 if len(name)==2 else 210
     sparkle(p,x,top-54,.86)
     p.circle(x+65,top-45,10)
     p.circle(x+89,top-76,6)
     if theme == 'christmas':
+        if not vivid:
+            p.swatches.update({'#DFECFF':'#C1D2DF', '#D7E8FF':'#A9C1D6'})
+            p.edges['#FFFFFF'] = ('#AAC0D0',2.5)
         snow(p,name,top,bottom,pitch)
     else:
+        if app == 'lifetime':
+            p.swatches.update({GOLD:'#E8A324', '#FFE59A':'#F5C250', '#FFD36E':'#BA7B1B'})
+            p.edges.update({GOLD:('#AA6B18',5), '#FFE59A':('#AA6B18',5)})
+        elif app == 'agit' and vivid:
+            p.edges.update({'#FF4755':('#FFDABF',6), '#E33732':('#FFDA83',7), '#FF6245':('#FFE8D0',5)})
         event(p,theme,top,bottom)
     return p
 
