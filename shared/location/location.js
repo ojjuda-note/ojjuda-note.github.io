@@ -87,9 +87,6 @@ const preferences=new Map(),listeners=new Map(),active=new Map();
 // Park keeps its own switch. The account preference above is Pajang's radar
 // choice, so one service turning location off could stop the other.
 const parkChoices=new Map(),parkListeners=new Map(),parkActive=new Map();
-// Card fixes stay in this Park page. They never join the top window's feature
-// requests, its weather grid, or the cross-feature session storage cell.
-const cardMemory=new Map(),cardPermissions=new Map(),cardActive=new Map();
 let host=root;
 try{if(root.top&&root.location?.origin&&root.top.location.origin===root.location.origin)host=root.top;}catch{}
 // KMA's official DFS Lambert projection, 5 km grid. Raw weather coordinates
@@ -169,64 +166,20 @@ function validParkFix(value){
     Number.isFinite(value.capturedAt)&&value.capturedAt<=Date.now()+60000&&
     Date.now()-value.capturedAt<parkFixMaxAge;
 }
-function storeParkFix(accountId,position,parkCard=false){
+function storeParkFix(accountId,position){
   if(!accountId||!validParkFix(position))return;
   try{localStorage.setItem(parkFixPrefix+accountId,JSON.stringify({latitude:position.latitude,
-    longitude:position.longitude,accuracy:position.accuracy,capturedAt:position.capturedAt,savedAt:Date.now(),
-    ...(parkCard?{cardOnly:true}:{})}));}catch{}
+    longitude:position.longitude,accuracy:position.accuracy,capturedAt:position.capturedAt,savedAt:Date.now()}));}catch{}
 }
-function clearParkFix(accountId,reason){
+function clearParkFix(accountId){
   if(!accountId)return;
-  cardMemory.delete(accountId);
-  cardPermissions.get(accountId)?.stop();
-  cardPermissions.delete(accountId);
-  for(const controller of cardActive.get(accountId)||[])controller.abort(reason);
   try{localStorage.removeItem(parkFixPrefix+accountId);}catch{}
-}
-// Older releases shared the last Park measurement with the weather reader.
-// Retire only its matching timestamp, never a newer fix from another feature.
-function legacyParkTime(accountId){
-  let saved;
-  try{saved=JSON.parse(localStorage.getItem(parkFixPrefix+accountId));}catch{}
-  return saved&&!saved.cardOnly&&validParkFix(saved)?saved.capturedAt:null;
-}
-function retireLegacyParkFix(accountId,at){
-  if(!Number.isFinite(at))return;
-  let cell;
-  try{cell=JSON.parse(sessionStorage.getItem(cachePrefix+accountId));}catch{}
-  const exact=memory.get(accountId);
-  if(cell?.capturedAt===at)try{sessionStorage.removeItem(cachePrefix+accountId);}catch{}
-  if(exact?.capturedAt===at)memory.delete(accountId);
-  if(exact?.capturedAt===at||(!exact&&cell?.capturedAt===at))notifyWeather(null,accountId);
-}
-async function cardPermission(accountId,signal){
-  let status;
-  try{status=await navigator.permissions?.query({name:'geolocation'});}catch{}
-  if(signal?.aborted)throw signal.reason;
-  if(!status)return;
-  const previous=cardPermissions.get(accountId);
-  const revoked=()=>{
-    if(status.state==='granted')return;
-    retireLegacyParkFix(accountId,legacyParkTime(accountId));
-    clearParkFix(accountId,failure('denied'));
-  };
-  if(status.state==='denied'){revoked();throw failure('denied');}
-  if(previous?.status!==status){
-    previous?.stop();
-    status.addEventListener?.('change',revoked);
-    cardPermissions.set(accountId,{status,stop:()=>status.removeEventListener?.('change',revoked)});
-  }
-  return status;
 }
 function storedParkFix(accountId){
   if(!accountId)return null;
   let value=null;
   try{value=JSON.parse(localStorage.getItem(parkFixPrefix+accountId)||'null');}catch{}
-  // Expiring an old area must not cancel an unrelated new GPS request.
-  if(!validParkFix(value)){
-    if(value)try{localStorage.removeItem(parkFixPrefix+accountId);}catch{}
-    return null;
-  }
+  if(!validParkFix(value)){if(value)clearParkFix(accountId);return null;}
   return {latitude:value.latitude,longitude:value.longitude,accuracy:value.accuracy,capturedAt:value.capturedAt};
 }
 function storedParkChoice(accountId){
@@ -263,20 +216,18 @@ function acceptParkChoice(accountId,value){
   parkChoices.set(accountId,next);
   const changed=!previous||previous.enabled!==next.enabled;
   if(!next.enabled){
-    if(value.parkCard)retireLegacyParkFix(accountId,value.legacyAt);
-    else{clearPosition(accountId);notifyWeather(null,accountId);}
-    clearParkFix(accountId,failure('disabled'));
+    clearPosition(accountId);clearParkFix(accountId);notifyWeather(null,accountId);
     for(const controller of parkActive.get(accountId)||[])controller.abort(failure('disabled'));
   }
   if(changed)for(const listener of parkListeners.get(accountId)||[])listener(next);
   return next;
 }
-function setParkChoice(accountId,enabled,{parkCard=false}={}){
+function setParkChoice(accountId,enabled){
   const previous=parkChoice(accountId);
   const next={enabled:enabled===true,version:(previous.version||0)+1};
   try{localStorage.setItem(parkPrefix+accountId,JSON.stringify(next));}catch{}
-  const message={park:true,accountId,...next,...(parkCard?{parkCard:true,legacyAt:enabled?null:legacyParkTime(accountId)}:{})};
-  acceptParkChoice(accountId,message);
+  acceptParkChoice(accountId,next);
+  const message={park:true,accountId,enabled:next.enabled,version:next.version};
   channel?.postMessage(message);
   try{localStorage.setItem(signalKey,JSON.stringify(message));}catch{}
   return next;
@@ -303,9 +254,7 @@ async function verifyAccount(db,accountId){
   return data.session.user;
 }
 const parkSurface=()=>/^\/(?:park|note)(?:\/|$)/.test(root.location?.pathname||'');
-async function authorizePosition(db,accountId,{park=parkSurface(),parkCard=false,parkGlasses=false,weather=false,signal}={}){
-  if(parkCard||parkGlasses)park=true;
-  if(parkCard&&parkGlasses)throw failure('disabled');
+async function authorizePosition(db,accountId,{park=parkSurface(),weather=false,signal}={}){
   if(signal?.aborted)throw signal.reason;
   if(!db||!accountId){
     if(park)throw failure('account');
@@ -316,21 +265,13 @@ async function authorizePosition(db,accountId,{park=parkSurface(),parkCard=false
   const junior=user.app_metadata?.park_guardian_account===true||user.role==='park_junior';
   if(junior&&(weather||!park))throw failure('disabled');
   if(park||junior){
-    if(parkCard&&locationOff(accountId,true))throw failure('disabled');
     const request=db.rpc('park_guardian_location_allowed');
     const {data,error}=await (signal&&request.abortSignal?request.abortSignal(signal):request);
-    if((parkCard||parkGlasses)&&signal?.aborted)throw signal.reason;
     if(error||data!==true){
-      const reason=error?Error('위치 동의를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.'):failure('guardian');
-      if(parkGlasses)throw reason;
-      if(parkCard)retireLegacyParkFix(accountId,legacyParkTime(accountId));
-      else{clearPosition(accountId);notifyWeather(null,accountId);}
-      if(park)clearParkFix(accountId,reason);
-      throw reason;
+      clearPosition(accountId);if(park)clearParkFix(accountId);notifyWeather(null,accountId);
+      throw error?Error('위치 동의를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.'):failure('guardian');
     }
-    if(parkCard)await cardPermission(accountId,signal);
     await verifyAccount(db,accountId);
-    if(parkCard&&locationOff(accountId,true))throw failure('disabled');
   }
   if(signal?.aborted)throw signal.reason;
   return {junior};
@@ -414,59 +355,7 @@ async function cachedPosition(accountId,coarseCache){
   if(freshPosition(value))return {...value};
   clearPosition(accountId);return null;
 }
-async function readParkCardPosition(db,accountId,cache,options){
-  if(!db||!accountId)throw failure('account');
-  if(options.signal?.aborted)throw options.signal.reason;
-  const controller=new AbortController(),signal=controller.signal;
-  const cancel=()=>controller.abort(options.signal.reason);
-  options.signal?.addEventListener('abort',cancel,{once:true});
-  if(!cardActive.has(accountId))cardActive.set(accountId,new Set());
-  const requests=cardActive.get(accountId);
-  requests.add(controller);
-  const authorize=()=>authorizePosition(db,accountId,{parkCard:true,signal});
-  try{
-    if(cache&&!options.fresh&&freshPosition(cardMemory.get(accountId))){
-      await authorize();
-      const cached=cardMemory.get(accountId);
-      if(cardPermissions.get(accountId)?.status.state==='granted'&&freshPosition(cached))return {...cached};
-    }
-    // Do not accept the browser's last measurement from another feature.
-    const position=await measurePosition({...options,fresh:true,signal},authorize);
-    await authorize();
-    if(signal.aborted)throw signal.reason;
-    if(cache&&freshPosition(position)){
-      retireLegacyParkFix(accountId,legacyParkTime(accountId));
-      cardMemory.set(accountId,{...position});
-      storeParkFix(accountId,position,true);
-    }
-    return position;
-  }catch(error){
-    if(error?.code==='denied')clearParkFix(accountId,error);
-    throw error;
-  }finally{
-    requests.delete(controller);
-    if(!requests.size)cardActive.delete(accountId);
-    options.signal?.removeEventListener('abort',cancel);
-  }
-}
-// The glasses controller owns start/stop and its own weather request. A fresh
-// fix can only go back to that controller, never to a Park card or the shell.
-async function readGlassesPosition(db,accountId,options){
-  const authorize=async()=>{
-    await authorizePosition(db,accountId,{parkGlasses:true,signal:options.signal});
-    let permission;
-    try{permission=await navigator.permissions?.query({name:'geolocation'});}catch{}
-    if(options.signal?.aborted)throw options.signal.reason;
-    if(permission?.state==='denied')throw failure('denied');
-  };
-  const position=await measurePosition({...options,fresh:true},authorize);
-  await authorize();
-  return position;
-}
-async function readPosition({db,accountId,allowDisabled=false,coarseCache=false,cache=true,notifyWeatherOnRead=true,park=parkSurface(),parkCard=false,parkGlasses=false,...options}={}){
-  if(parkCard&&parkGlasses)throw failure('disabled');
-  if(parkGlasses)return readGlassesPosition(db,accountId,options);
-  if(parkCard)return readParkCardPosition(db,accountId,cache,options);
+async function readPosition({db,accountId,allowDisabled=false,coarseCache=false,cache=true,notifyWeatherOnRead=true,park=parkSurface(),...options}={}){
   const authorize=signal=>authorizePosition(db,accountId,{park,signal});
   if(park&&!accountId)throw failure('account');
   if(accountId){
@@ -580,7 +469,6 @@ async function readWeatherPosition({db,accountId,signal,cell}={}){
 function forget(accountId){
   if(!accountId)return;
   notifyWeather(null,accountId);
-  clearParkFix(accountId);
   clearPosition(accountId);preferences.delete(accountId);parkChoices.delete(accountId);
   for(const controller of active.get(accountId)||[])controller.abort();
   for(const controller of parkActive.get(accountId)||[])controller.abort();

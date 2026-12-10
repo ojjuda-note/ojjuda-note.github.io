@@ -35,7 +35,7 @@ async function setup({now=Date.now(),granted=false,user='member',installed=false
   }};}};}};
   window.OjjudaGetClient=async()=>db;
   window.OJJUDA_CONFIG={supabaseUrl:'https://example.test',supabaseKey:'test'};
-  window.OjjudaLocation={preference:async()=>({enabled:true}),authorizePosition:async(_db,_id,opts)=>{locationCalls.push(opts);return {};},
+  window.OjjudaLocation={parkLocations:true,preference:async()=>({enabled:true}),authorizePosition:async(_db,_id,opts)=>{locationCalls.push(opts);return {};},
     readGuestPosition:guestFix || (async()=>({latitude:37.56654,longitude:126.9781,accuracy:12,capturedAt:clock})),
     weatherGrid:()=>({nx:60,ny:127}),
     parkChoice:()=>assert.fail('must not read the Park switch'),

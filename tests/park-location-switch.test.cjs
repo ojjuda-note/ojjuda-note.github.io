@@ -83,6 +83,7 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
       }
     }) };
     run(sharedLocationSource);
+    run(fs.readFileSync(path.join(root, 'shared/location/park.js'), 'utf8'));
     run(toolbarSource);
     run(fixtureSource);
     run(`session = { user: { id: ${JSON.stringify(owner)} } }; authKnown = true; ready = true;

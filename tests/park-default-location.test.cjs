@@ -80,6 +80,7 @@ async function fixture(t, {linkedCard=null,permission='prompt', geo='ok', sessio
   w.supabase = {createClient:() => client};
   const run = code => new vm.Script(code).runInContext(dom.getInternalVMContext());
   run(read('shared/location/location.js'));
+  run(read('shared/location/park.js'));
   for (const file of scripts) run(read(file));
   const settle = async (turns = 25) => {
     for (let i = 0; i < turns; i++) await new Promise(resolve => w.setTimeout(resolve, 0));

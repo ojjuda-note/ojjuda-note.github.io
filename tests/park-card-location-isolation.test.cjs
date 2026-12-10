@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const fs=require('node:fs');
 const path=require('node:path');
-const source=fs.readFileSync(path.join(__dirname,'../shared/location/location.js'),'utf8');
+const source=['location','park'].map(name=>fs.readFileSync(path.join(__dirname,'../shared/location/'+name+'.js'),'utf8')).join('\n');
 const storage=map=>({getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)});
 const settle=()=>new Promise(setImmediate);
 
@@ -146,7 +146,9 @@ test('turning off an older shared Park fix retires its weather cell but preserve
   const a=page();await a.card({parkCard:false,park:true});
   assert.equal(a.session.size,1);a.off();
   assert.equal(a.session.size,0);assert.equal(a.weather.at(-1),null);
-  const b=page();b.api.setParkChoice('member',true,{parkCard:true});await settle();
+  a.api.setParkChoice('member',true,{parkCard:true});await settle();
+  // Reopen as a previous release would, with its own initial choice cache.
+  const b=page();
   await b.card({parkCard:false,park:true});
   tick(120001);await b.shared();b.off();
   assert.equal(b.session.size,1);assert.ok(b.weather.at(-1));

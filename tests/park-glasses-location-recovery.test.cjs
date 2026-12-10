@@ -69,7 +69,7 @@ async function setup({user='guest',steps=[locate],installed=false,bridge=true,re
   window.localStorage={getItem:key=>key==='ojjuda.glasses.location.v1:'+user?'on':null};
   window.OjjudaGetClient=async()=>db;
   window.OJJUDA_CONFIG={supabaseUrl:'https://example.test',supabaseKey:'test'};
-  window.OjjudaLocation={preference:async()=>({enabled:true}),authorizePosition:async()=>({}),
+  window.OjjudaLocation={parkLocations:true,preference:async()=>({enabled:true}),authorizePosition:async()=>({}),
     readGuestPosition:nextFix,readPosition:nextFix,observe(){return ()=>{};},
     parkChoice:()=>({enabled:true,version:0}),observePark(){return ()=>{};},
     weatherGrid:cell||(()=>({nx:92,ny:131})),weatherCell:cell||(()=>({nx:92,ny:131}))};

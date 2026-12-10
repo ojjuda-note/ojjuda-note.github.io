@@ -423,7 +423,10 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
       if (tracking===active) active.timer=setTimeout(()=>read().catch(fail),interval);
     }
     try {
-      if (owner) await service.authorizePosition(db,owner,{park:true,parkGlasses:true,signal});
+      if (owner) {
+        if (!service.parkLocations) throw Error('안경 위치 기능을 불러오지 못했어요. 새로고침해 주세요.');
+        await service.authorizePosition(db,owner,{park:true,parkGlasses:true,signal});
+      }
       if (tracking!==active) return;
       await read();
     } catch(error) { fail(error); }
