@@ -337,7 +337,10 @@
 
     shadow.getElementById('pop-x').addEventListener('click', closeModal);
     shadow.getElementById('pop-close').addEventListener('click', closeModal);
-    host.addEventListener('click', (e) => { if (e.target === host) closeModal(); });
+    host.addEventListener('click', (e) => {
+      // Shadow DOM retargets clicks inside the card to the host.
+      if (e.composedPath()[0] === host) closeModal();
+    });
 
     const form = shadow.getElementById('pop-form');
     const emailInput = shadow.getElementById('pop-email');
