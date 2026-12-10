@@ -34,15 +34,24 @@ if(existsSync(parkPage)){
   if(updated!==source)writeFileSync(parkPage,updated);
 }
 
-// Both withdrawal screens must load the same cleanup rules for private photo uploads.
+// Both withdrawal screens and the deferred Agit panel must load the same cleanup rules.
 if (process.argv[2] && existsSync(resolve(root,'features/account/account-deletion.js'))) {
   const tag=createHash('sha256').update(readFileSync(resolve(root,'features/account/account-deletion.js'))).digest('hex').slice(0,12);
-  for(const path of ['world.html','park/index.html']) {
+  for(const path of ['world.html','park/index.html','app/world/world-deferred-features.js']) {
     const file=resolve(root,path);
+    if(!existsSync(file))continue;
     const source=readFileSync(file,'utf8');
-    const updated=source.replace(/(\/features\/account\/account-deletion\.js\?v=)[^"]+/g,(_,prefix)=>prefix+tag);
+    const updated=source.replace(/(\/features\/account\/account-deletion\.js\?v=)[^"'\s]+/g,(_,prefix)=>prefix+tag);
     if(updated!==source)writeFileSync(file,updated);
   }
+}
+
+// Changing a deferred dependency must also invalidate the small panel loader.
+if (process.argv[2] && existsSync(resolve(root,'app/world/world-deferred-features.js'))) {
+  const tag=createHash('sha256').update(readFileSync(resolve(root,'app/world/world-deferred-features.js'))).digest('hex').slice(0,12);
+  const source=readFileSync(page,'utf8');
+  const updated=source.replace(/(\/app\/world\/world-deferred-features\.js\?v=)[^"'\s]+/g,(_,prefix)=>prefix+tag);
+  if(updated!==source)writeFileSync(page,updated);
 }
 
 // The standalone and embedded administrator entrances share one loader. Derive

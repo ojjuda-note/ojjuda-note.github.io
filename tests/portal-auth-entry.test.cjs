@@ -705,6 +705,24 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     assert.deepEqual(app.navigations, [expected]);
   }
 
+  for(const tab of ['hub','group','arcade','my']){
+    const query='next=world&tab='+tab,path='/world.html?tab='+tab;
+    const login=setup('?auth=login&'+query);await login.flush();
+    assert.equal(login.element('guest-browse').href,path,'browsing keeps the originating Agit tab');
+    await signIn(login);assert.deepEqual(login.navigations,[path]);
+    assert.equal(login.location.searchParams.has('tab'),false,'consumed login details are removed');
+    const signup=setup('?auth=signup&'+query);await signup.flush();signup.fill();await signup.submit();
+    assert.equal(signup.signups[0].options.emailRedirectTo,'https://ojjuda.kr/?'+query);
+    const callback=setup('?code=fixture-code');await callback.flush();
+    callback.storage.set('ojjuda_post_confirm_destination',signup.storage.get('ojjuda_post_confirm_destination'));
+    await callback.emit('SIGNED_IN',{user:{...reader,email:signup.signups[0].email}});
+    assert.deepEqual(callback.navigations,[path],'email confirmation restores the validated Agit tab');
+  }
+  for(const query of ['next=world&tab=https://example.invalid','next=world&tab=admin','next=world&tab=arcade&tab=my']){
+    const login=setup('?auth=login&'+query,{user:reader});await login.flush();
+    assert.deepEqual(login.navigations,['/world.html'],'unsupported or duplicate tabs cannot choose a redirect');
+  }
+
   const bookingQuery = 'date=2026-12-24&room=7618700&guests=4';
   const bookingMember = setup('?auth=login&next=byeolcheonji&' + bookingQuery, { user: reader });
   await bookingMember.flush();
@@ -787,6 +805,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     assert.deepEqual(app.navigations, [route], `${destination} survives password recovery and a fresh login`);
   }
   for (const [returnQuery, route] of [
+    ['next=world&tab=arcade', '/world.html?tab=arcade'],
     ['next=pajang', '/features/pajang/'],
     [`next=note&card=${cardId}`, `/park/?card=${cardId}`],
     [`next=groups&invite=${groupCode}`, groupPath],

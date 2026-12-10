@@ -89,6 +89,32 @@ test('the notification toolbar is visible to members and hidden from guests',asy
   } finally { f.close(); }
 });
 
+test('guest inbox offers login for its own app and keeps only supported return details',async()=>{
+  for(const [app,url,expected] of [
+    ['agit','/world.html?tab=hub','/?auth=login&next=world&tab=hub'],
+    ['agit','/world.html?tab=group','/?auth=login&next=world&tab=group'],
+    ['agit','/world.html?tab=arcade','/?auth=login&next=world&tab=arcade'],
+    ['agit','/world.html?tab=my','/?auth=login&next=world&tab=my'],
+    ['agit','/world.html?tab=https://example.invalid','/?auth=login&next=world&tab=hub'],
+    ['park','/park/?card='+uuid(4),'/?auth=login&next=note&card='+uuid(4)],
+    ['park','/park/?card=https://example.invalid','/?auth=login&next=note'],
+    ['pajang','/pajang/','/?auth=login&next=pajang']
+  ]){
+    const f=fixture({user:null,options:{app}});
+    try{
+      f.dom.reconfigure({url:'https://ojjuda.kr'+url});
+      await f.boot();f.api.open();
+      const login=f.w.document.querySelector('.nn-pagination a');
+      assert.ok(login,'the login instruction has an actionable link');
+      assert.equal(login.textContent,'로그인');
+      assert.equal(login.getAttribute('href'),expected);
+      assert.equal(f.calls.length,0,'showing a login link does not query member notifications');
+      await f.user('member-a');f.api.open();await settle();
+      assert.equal(f.w.document.querySelector('.nn-pagination a'),null,'the guest action disappears after sign-in');
+    }finally{f.close();}
+  }
+});
+
 test('signed-out and hidden pages make no badge request; polling throttles and force refresh works',async()=>{
   const f=fixture({user:null});try{
     await f.boot();await f.api.refresh();await f.poll();assert.equal(f.calls.length,0);

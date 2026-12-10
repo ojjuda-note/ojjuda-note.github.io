@@ -225,6 +225,21 @@
       return true;
     }
     function showEmpty(text) { const row = el('li', text, 'nn-empty'); rows.replaceChildren(row); }
+    function showLogin() {
+      showEmpty('로그인하면 내 알림을 확인할 수 있어요.');
+      const login = el('a', '로그인', 'button');
+      const params = new URLSearchParams({auth:'login', next:app === 'park' ? 'note' : app === 'pajang' ? 'pajang' : 'world'});
+      const currentUrl = new URL(location.href);
+      if (app === 'agit') {
+        const tab = currentUrl.searchParams.get('tab');
+        params.set('tab', ['hub','group','arcade','my'].includes(tab) ? tab : 'hub');
+      } else if (app === 'park' && UUID.test(currentUrl.searchParams.get('card') || '')) {
+        params.set('card', currentUrl.searchParams.get('card'));
+      }
+      const path = '/?' + params;
+      login.href = window.OjjudaInvite?.withReferral(path) || path;
+      footer.replaceChildren(login);
+    }
     const retentionCount = values => values.filter(item => !item.read_at).length;
     const validRetention = item => item && UUID.test(item.id || '') && UUID.test(item.card_id || '')
       && Number.isFinite(Date.parse(item.created_at)) && Number.isFinite(Date.parse(item.archive_due_at));
@@ -578,7 +593,7 @@
       inertState = [...document.body.children].filter(item => item !== layer && item instanceof HTMLElement).map(item => [item, item.inert]);
       for (const [item] of inertState) item.inert = true;
       layer.hidden = false; trigger.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; closeButton.focus({ preventScroll: true });
-      if (!identity) { showEmpty('대문에서 로그인하면 내 알림을 확인할 수 있어요.'); updateControls(); return; }
+      if (!identity) { showLogin(); updateControls(); return; }
       void loadPage();
     }
     async function refresh(options = {}) {

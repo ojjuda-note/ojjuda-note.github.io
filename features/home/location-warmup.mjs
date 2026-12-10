@@ -1,4 +1,4 @@
-import '../../shared/location/location.js?v=20261205-agit-junior1';
+import '../../shared/location/location.js?v=20261210-park-nearby1';
 
 const MAX_AGE = 120000, REFRESH = 60000, CONTINUITY = 'ojjuda:outing-location-session';
 function valid(fix) {
@@ -111,10 +111,14 @@ export function warmLocationOnAgit(db,{surface=window,service=globalThis.OjjudaL
     try{if(!granted)granted=await surface.navigator?.permissions?.query?.({name:'geolocation'});}catch{}
     if(granted?.state==='denied')throw Object.assign(blocked(),{code:'denied'});
     if(!interactive&&granted?.state!=='granted')throw Object.assign(blocked(),{code:'prompt'});
-    // Join the account-checked foreground read first. An explicit tap can follow
-    // an automatic read that was refused while the browser was awaiting consent.
+    // Join the account-checked foreground read first. An explicit tap may retry
+    // a failed low-power fix or continue after the browser was awaiting consent.
     if(pending&&(force||!valid(prepared)||granted?.state!=='granted')){
-      try{await pending;}catch(error){if(!interactive||granted?.state==='granted')throw error;}
+      try{await pending;}catch(error){
+        const retryable=['timeout','unavailable','inaccurate'].includes(error?.code);
+        const awaitingConsent=error?.code==='prompt'&&granted?.state!=='granted';
+        if(!interactive||(!retryable&&!awaitingConsent))throw error;
+      }
     }
     await validate();
     const choice=await service.preference(db,owner);

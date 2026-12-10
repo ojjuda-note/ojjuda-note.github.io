@@ -194,6 +194,7 @@
     "tank"
   ],
   "generatedAssets": {
+    "pajang/index.html": "scripts/build-short-links.mjs",
     "admin/pajang-characters.mjs": "features/pajang/src/app/admin-characters.tsx",
     "games/certified-restaurants/directory-catalog.json": "scripts/build-certified-restaurant-catalog.cjs",
     "games/certified-restaurants/planner-catalog.json": "scripts/build-certified-restaurant-catalog.cjs",
