@@ -1,4 +1,4 @@
-# 오쭈다포커스 0.16.50
+# 오쭈다포커스 0.16.51
 
 촬영과 갤러리에서 사진을 열고 편집본을 사본으로 저장합니다. 갤러리 자동 색감은 사진 전체의 중간 밝기를 올리고, 감지한 얼굴 안에서 볼과 비슷한 색의 피부를 따로 밝힙니다. 픽셀마다 피부의 원래 밝기 차이를 유지한 채 색 얼룩을 줄이고 눈가와 머리카락처럼 대비가 큰 부분은 보호합니다.
 
@@ -126,7 +126,28 @@
 Camera2가 렌즈의 지원 범위 내에서 줌, 초점, 측광, 노출 보정, 가변 조리개를 요청합니다. 노출과 조리개의 실제 동작은 기종과 자동 노출 모드에 따릅니다. 관절 17점, 장면 임베딩, 화면 밝기, 기울기 및 프레임 간 움직임을 함께 봅니다. 측광값이 어두운 장면에서는 자동 줌을 1배로 제한합니다. 연속 초점을 제공하지 않는 가변 초점 렌즈에서는 지원되는 단발 자동초점을 요청합니다. 실내 깜빡임 방지와 자동 화이트밸런스는 지원하는 카메라에서 사용하며, 광학 손떨림 보정이 켜진 정지 풍경·음식은 폰과 피사체가 안정됐을 때 셔터와 ISO를 함께 조정합니다. 카메라의 절대 높이 또는 유리 재질을 직접 측정하지 않습니다. 여러 사람이 겹치거나 어두우면 결과가 달라질 수 있습니다.
 
 ## 빌드
-Android Studio에서 이 폴더를 열거나 JDK 17 이상 및 Android SDK 36 환경에서 `./gradlew -Pstandalone :app:bundleRelease`를 실행합니다. 생성되는 릴리스 AAB는 서명되지 않았으며 Google Play에 업로드할 때는 기존 포커스 업로드 키로 서명해야 합니다. 서명키와 비밀번호는 이 소스에 포함하지 않습니다. 네 가지 ONNX 모델과 구도 문장 임베딩은 app/src/main/assets에 들어 있습니다. 모델 출처와 라이선스는 같은 폴더의 licenses에 있습니다.
+JDK 17 이상과 Android SDK 36 환경에서 빌드합니다. 모델과 이미지·음원 원본은 공개 소스에 포함하지 않습니다. 소유자가 보관한 기존 `OjjudaFocus-0.16.50-Play.aab`에서 `python tools/restore_models.py /경로/OjjudaFocus-0.16.50-Play.aab`를 실행하면 기존 모델 20개와 화면 이미지·셔터 소리 5개를 복원합니다. `model-assets.json`의 크기와 SHA256으로 원본을 확인하며, 다른 로컬 파일은 덮어쓰지 않습니다. `python tools/restore_models.py --verify`로 복원 상태를 확인할 수 있습니다. 모델 출처와 라이선스는 `app/src/main/assets/licenses`에 있습니다.
+
+야간 장면 테스트가 참조하는 `night-show-facade.rgb` 원본은 저장소에 없습니다. 아래 명령은 기존 테스트 주석의 생성 함수와 seed 1921을 사용해 로컬 시험용 파일을 재생성합니다. 소수부는 `uint8` 변환으로 버리며, 과거 원본과 바이트가 같다고 보장하지 않습니다. 기존 도구의 NumPy, Pillow, SciPy, scikit-learn이 필요합니다. 검증 환경은 각각 2.3.5, 13.0.0, 1.17.0, 1.8.0이며, 아래 해시는 이 재생성 결과의 값입니다. 이 파일은 테스트에서만 사용합니다.
+
+```sh
+python - <<'PY'
+from pathlib import Path
+import hashlib, runpy, numpy as np
+generator = runpy.run_path('tools/fit_night_show.py')['generated']
+data = generator('facade', np.random.default_rng(1921)).astype(np.uint8).tobytes()
+assert len(data) == 32 * 18 * 3
+assert hashlib.sha256(data).hexdigest() == '3cd5829efb7127a16affe1e0d8d09bbe6b6b9bc4b5c9a1c6f5664400a9f21f7a'
+target = Path('app/src/test/resources/night-show-facade.rgb')
+if target.exists() and target.read_bytes() != data:
+    raise SystemExit('Preserving a different local fixture')
+target.parent.mkdir(parents=True, exist_ok=True)
+if not target.exists():
+    target.write_bytes(data)
+PY
+```
+
+이후 Android Studio에서 이 폴더를 열거나 `./gradlew -Pstandalone :app:testDebugUnitTest :app:lintRelease :app:bundleRelease`를 실행합니다. Play 앱의 패키지는 `kr.framenote.camera.studio`이므로 `-Pstandalone`을 유지합니다. 생성되는 릴리스 AAB는 서명되지 않았으며, Google Play에 업로드할 때는 기존 포커스 업로드 키로 서명해야 합니다. 서명키와 비밀번호는 이 소스에 포함하지 않습니다.
 
 ## 셀카
 촬영 화면 위의 전환 버튼으로 전면 카메라를 켤 수 있습니다. 자동 셀카는 눈과 얼굴 위치, 손, 휴대폰 기울기를 보고 정면, 옆얼굴, 살짝 위에서, 얼굴과 손 구도를 안내합니다. 자동 줌은 최대 1.35배이며 초점 조절은 전면 렌즈가 지원하는 범위에서 동작합니다. 자동 톤은 얼굴이 어두울 때 그림자를 조금 밝힙니다. 셀카는 처음에는 미리보기와 같은 방향으로 저장합니다. 글자를 원래 방향으로 남기려면 촬영 설정에서 '셀카를 미리보기 방향으로 저장'을 끄세요. 색감과 배경 보정은 촬영 직후 JPEG를 저장할 때 적용합니다. 자동 톤은 밝은 낮 사진의 하늘과 강한 색을 부드럽게 다듬고, 노을 실루엣은 촬영된 색을 유지합니다. 저장 후 추가 편집은 갤러리에서 할 수 있습니다.

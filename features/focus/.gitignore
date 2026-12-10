@@ -5,3 +5,17 @@ local.properties
 *.aab
 *.jks
 *.keystore
+
+# Restore existing released model bytes locally; do not publish them with source changes.
+app/src/main/assets/*.bin
+app/src/main/assets/*.onnx
+app/src/main/assets/*.tflite
+app/src/main/assets/*.task
+app/src/main/res/drawable-nodpi/service_agit.webp
+app/src/main/res/drawable-nodpi/service_pajang.webp
+app/src/main/res/drawable-nodpi/service_park.webp
+app/src/main/res/drawable-nodpi/welcome_frame.webp
+app/src/main/res/raw/shutter_click.wav
+
+# Recreate this synthetic test fixture with the documented generator command.
+app/src/test/resources/night-show-facade.rgb

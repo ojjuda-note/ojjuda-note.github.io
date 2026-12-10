@@ -93,7 +93,7 @@ public final class FocusAiEditorActivity extends Activity {
         if(inputs.size()>1)batch=!op.secondImage;
         if(restoreTool){reference=state.getParcelable("reference");scope=state.getString("scope","전체");}
         amount=restoreTool?state.getInt("amount",100):prefs().getInt("strength."+op.id,100);
-        page=new LinearLayout(this);page.setOrientation(1);page.setBackgroundColor(Skin.DARK);setContentView(page);
+        page=new LinearLayout(this);page.setOrientation(LinearLayout.VERTICAL);page.setBackgroundColor(Skin.DARK);setContentView(page);
         if(Build.VERSION.SDK_INT>=35)page.setOnApplyWindowInsetsListener((v,i)->{android.graphics.Insets b=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());v.setPadding(b.left,b.top,b.right,b.bottom);return i;});
         expanded=state!=null&&state.getBoolean("expanded");
         LinearLayout head=row(page,58);head.setGravity(Gravity.CENTER_VERTICAL);head.setPadding(dp(6),0,dp(8),0);
@@ -125,7 +125,7 @@ public final class FocusAiEditorActivity extends Activity {
         dock.setBackgroundColor(Skin.DARK);workspace.addView(dock);
         controls=new Controls();controls.setFillViewport(false);
         dock.addView(controls);
-        settings=new LinearLayout(this);settings.setOrientation(1);settings.setPadding(dp(12),dp(7),dp(12),0);controls.addView(settings);
+        settings=new LinearLayout(this);settings.setOrientation(LinearLayout.VERTICAL);settings.setPadding(dp(12),dp(7),dp(12),0);controls.addView(settings);
         LinearLayout summary=new LinearLayout(this);summary.setGravity(Gravity.CENTER_VERTICAL);
         settings.addView(summary,-1,-2);
         status=Skin.text(this,"",14,Skin.LIGHT,false);
