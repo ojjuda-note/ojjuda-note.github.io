@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const test=require('node:test');
-const {wait,fixture,clone}=require('./pajang-today-fixture.cjs');
+const {wait,fixture,clone,matchDisplaySamples}=require('./pajang-today-fixture.cjs');
 
 const names=f=>f.cards().map(card=>card.querySelector('.person strong').textContent);
 const cardFor=(f,name)=>f.cards().find(card=>card.querySelector('.person strong').textContent===name);
@@ -16,13 +16,13 @@ function expectNoAnswerCounts(element){
   }
 }
 
-test('one matching list keeps the final server order when distance and age reverse the answer/test ranking',async t=>{
+test('one matching list renders the server scores and preserves the server order',async t=>{
   const f=await fixture(t,{hash:'#harmony'});
   await wait(()=>f.cards().length===2);
   assert.deepEqual(names(f),['은하','단비'],'the final server order is preserved rather than recomputed from individual fields');
   const [first,second]=f.cards();
-  expectScore(first,82);
-  expectScore(second,70);
+  expectScore(first,matchDisplaySamples.first);
+  expectScore(second,matchDisplaySamples.second);
   for(const card of [first,second]){
     assert.equal(card.querySelector('.assessment-combined-details'),null,'comparison counts stay hidden');
     expectNoAnswerCounts(card);
@@ -30,7 +30,7 @@ test('one matching list keeps the final server order when distance and age rever
   assert.equal(first.querySelector('.match-badge'),null);
   assert.equal(first.querySelector('.assessment-match-reasons'),null);
   assert.equal(first.querySelector('.match-activity'),null);
-  assert.doesNotMatch(first.textContent,/\d+%|나 27|상대 36/);
+  assert.doesNotMatch(first.textContent,/\d+%|나\s+\d+|상대\s+\d+/);
   assert.equal(first.querySelector('.match-when').textContent,'오늘 활동');
   assert.ok(first.querySelector('.sendlink'));
   assert.equal(f.w.document.querySelector('.assessment-match-mode'),null);
@@ -44,11 +44,10 @@ test('one matching list keeps the final server order when distance and age rever
 });
 
 test('provisional scores from incomplete evidence stay distinct without exposing comparison counts',async t=>{
+  // Independent presentation samples; no scoring inputs or internal factors.
   const peers=[
-    {id:'answer-only',name:'답변 친구',combinedScore:59,scoreStatus:'provisional',answerPercent:80,answerCommon:5,answerSame:4,
-      assessmentSimilarity:null,commonTests:0},
-    {id:'test-only',name:'검사 친구',combinedScore:65,scoreStatus:'provisional',answerPercent:null,answerCommon:0,answerSame:0,
-      assessmentSimilarity:75,commonTests:1},
+    {id:'provisional-one',name:'첫 번째 친구',combinedScore:37,scoreStatus:'provisional'},
+    {id:'provisional-two',name:'두 번째 친구',combinedScore:82,scoreStatus:'provisional'},
   ].map(person=>({...person,region:'서울특별시',interest:'book',gender:'female',avatarId:9,
     sent:false,received:false,match:null,matchCommon:0,reasons:[],
     activity:{kind:'assessment',text:'',at:new Date().toISOString()}}));
@@ -56,27 +55,27 @@ test('provisional scores from incomplete evidence stay distinct without exposing
     if(name==='pajang_assessment_matches')return {data:clone({items:peers,total:2,next:null}),error:null};
   }});
   await wait(()=>f.cards().length===2);
-  expectScore(f.cards()[0],59);
-  expectScore(f.cards()[1],65);
+  expectScore(f.cards()[0],37);
+  expectScore(f.cards()[1],82);
   assert.ok(f.cards().every(card=>card.querySelector('.match-score-provisional')?.textContent==='잠정'));
   const answerDetails=f.cards()[0].querySelector('.assessment-combined-details');
   const testDetails=f.cards()[1].querySelector('.assessment-combined-details');
-  assert.equal(answerDetails,null,'answer-only matches do not leave an empty count container');
-  assert.equal(testDetails,null,'test-only matches do not expose comparison counts');
+  assert.equal(answerDetails,null,'a provisional score does not leave an empty count container');
+  assert.equal(testDetails,null,'a second provisional score does not expose comparison counts');
   f.cards().forEach(expectNoAnswerCounts);
   assert.equal(f.matchCalls().length,0);
 });
 
-test('unknown compatibility never displays a neutral ranking estimate as an established score',async t=>{
+test('unknown compatibility never displays a supplied number as an established score',async t=>{
   const peer={id:'new-person',name:'새 인연',region:'서울특별시',interest:'walk',gender:'female',avatarId:9,
-    sent:false,received:false,match:null,matchCommon:0,combinedScore:50,scoreStatus:'unknown',answerCommon:0,commonTests:0};
+    sent:false,received:false,match:null,matchCommon:0,combinedScore:39,scoreStatus:'unknown'};
   const f=await fixture(t,{hash:'#harmony',rpc(name){
     if(name==='pajang_assessment_matches')return {data:clone({items:[peer],total:1,next:null}),error:null};
   }});
   await wait(()=>f.cards().length===1);
   assert.equal(f.cards()[0].querySelector('.assessment-combined-score'),null);
   assert.equal(f.cards()[0].querySelector('.match-score-unknown').textContent,'알아가는 중');
-  assert.doesNotMatch(f.cards()[0].textContent,/50\s*점/);expectNoAnswerCounts(f.cards()[0]);
+  assert.doesNotMatch(f.cards()[0].textContent,/\d+\s*점/);expectNoAnswerCounts(f.cards()[0]);
 });
 
 test('gender filtering re-reads the unified matching endpoint and preserves its ranking',async t=>{
@@ -85,7 +84,7 @@ test('gender filtering re-reads the unified matching endpoint and preserves its 
   f.w.document.querySelector('#matches input[value="female"]').click();
   await wait(()=>f.assessmentMatchCalls().some(call=>call.args.p_gender==='female')&&f.cards().length===1);
   assert.deepEqual(names(f),['은하']);
-  expectScore(f.cards()[0],82);
+  expectScore(f.cards()[0],matchDisplaySamples.first);
   assert.deepEqual(f.assessmentMatchCalls().at(-1).args,{p_gender:'female',p_offset:0});
   f.w.document.querySelector('#matches input[value="all"]').click();
   await wait(()=>f.cards().length===2);
@@ -185,7 +184,7 @@ test('the peer profile repeats the combined score and renders source metadata wi
   cardFor(f,'은하').querySelector('.person').click();
   await wait(()=>f.w.document.querySelector('dialog[open] .assessment-peer-test'));
   const dialog=f.w.document.querySelector('dialog[open]');
-  expectScore(dialog,82);
+  expectScore(dialog,matchDisplaySamples.first);
   assert.equal(dialog.querySelector('.assessment-combined-score').textContent,
     cardFor(f,'은하').querySelector('.assessment-combined-score').textContent);
   assert.equal(dialog.querySelector('.assessment-combined-details'),null);
@@ -199,11 +198,16 @@ test('the peer profile repeats the combined score and renders source metadata wi
   await wait(()=>publicResult.open);
   assert.equal(publicResult.querySelector('h4').textContent,'사랑을 표현하고 받아들이기');
   const meter=publicResult.querySelector('meter');
-  assert.equal(meter.value,27);
+  assert.equal(meter.value,21);
   assert.equal(meter.min,9);
   assert.equal(meter.max,45);
   assert.match(publicResult.querySelector('.assessment-score-ends').textContent,/표현·수용에 어려움 · 9점.*표현·수용이 편안함 · 45점/);
   assert.equal(publicResult.querySelector('.assessment-source a').href,'https://ipip.ori.org/newVIAKey.htm');
-  assert.match(dialog.querySelector('.assessment-peer-comparison').textContent,/사랑 주고받기.*나 27 \/ 상대 27점/);
+  const directions=dialog.querySelector('.assessment-peer-comparison');
+  assert.equal(directions.getAttribute('aria-label'),'양쪽 입장의 궁합');
+  assert.equal(directions.querySelector('p').textContent,
+    `내 입장 ${matchDisplaySamples.mine}점 · 상대 입장 ${matchDisplaySamples.peer}점`);
+  assert.equal(dialog.querySelectorAll('.assessment-peer-comparison').length,1,
+    'only the two public directional totals are compared, without calculation detail');
   assert.match(dialog.textContent,/신호 보내기|보낸 신호 확인/);
 });

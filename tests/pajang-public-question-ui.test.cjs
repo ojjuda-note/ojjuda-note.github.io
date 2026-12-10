@@ -201,6 +201,53 @@ test('same-window polling preserves a taste; returning from a hidden or cached p
   assert.deepEqual(f.prompts(),['복귀한 오후 질문']);
 });
 
+test('returning from signup restores the taste and selected sample after revalidating the current question',async t=>{
+  const resumed=deferred();
+  const f=fixture(t,{rpc:count=>count===1?{data:published('2026-12-10','am','돌아올 질문')}:resumed.promise});
+  f.w.history.replaceState({sharedNavigation:'keep'},'');
+  await f.start();f.button().click();
+  f.doc.querySelectorAll('[data-pajang-answer]')[1].click();
+  f.visible(false);f.pageEvent('pagehide');
+  assert.equal(f.doc.querySelector('[data-pajang-taste-panel]').hidden,true,'the old page stays hidden until its publication is checked');
+  f.visible(true);f.pageEvent('pageshow');await settle();
+  assert.equal(f.doc.querySelector('[data-pajang-preview]').hidden,true);
+  resumed.resolve({data:published('2026-12-10','am','돌아올 질문')});await settle();
+  assert.equal(f.doc.querySelector('[data-pajang-taste-panel]').hidden,false);
+  assert.equal(f.doc.querySelector('[data-pajang-preview]').hidden,false);
+  assert.equal(f.doc.querySelector('[data-pajang-preview-quote]').textContent,'“다른 생각”');
+  assert.equal(f.doc.querySelectorAll('[data-pajang-answer]')[1].getAttribute('aria-pressed'),'true');
+  assert.equal(f.w.history.state.sharedNavigation,'keep','unrelated navigation state survives');
+  assert.deepEqual(f.calls.map(call=>call.name),['pajang_public_question','pajang_public_question']);
+});
+
+test('history restoration also survives a rebuilt public entry and clears when the taste is closed',async t=>{
+  const f=fixture(t);
+  await f.start();f.button().click();f.doc.querySelector('[data-pajang-answer]').click();
+  f.pageEvent('pagehide',false);f.install();await settle();
+  await f.start();
+  assert.equal(f.doc.querySelector('[data-pajang-taste-panel]').hidden,false);
+  assert.equal(f.doc.querySelector('[data-pajang-preview-quote]').textContent,'“내가 고른 답변”');
+  f.doc.querySelector('[data-pajang-taste-close]').click();
+  assert.equal(f.w.history.state.pajangPublicTaste,undefined);
+  f.pageEvent('pagehide',false);f.install();await settle();await f.start();
+  assert.equal(f.doc.querySelector('[data-pajang-taste-panel]').hidden,true);
+});
+
+test('a replaced question or expired window never restores an old preview from history',async t=>{
+  const f=fixture(t);
+  await f.start();
+  for(const saved of [
+    {window:'2026-12-10/am',question:'이미 바뀐 질문',answer:'내가 고른 답변'},
+    {window:'2026-12-09/pm',question:'실제 오전 질문',answer:'내가 고른 답변'}
+  ]){
+    f.w.history.replaceState({pajangPublicTaste:saved},'');
+    f.pageEvent('pagehide',false);f.install();await settle();await f.start();
+    assert.equal(f.doc.querySelector('[data-pajang-taste-panel]').hidden,true);
+    assert.equal(f.doc.querySelector('[data-pajang-preview]').hidden,true);
+    assert.equal(f.w.history.state.pajangPublicTaste,undefined);
+  }
+});
+
 test('removed invitations cancel pending work and a replacement installs only one set of listeners',async t=>{
   const late=deferred();
   const f=fixture(t,{rpc:count=>count===1?late.promise:{data:published('2026-12-10','am','새 입구의 질문')}});

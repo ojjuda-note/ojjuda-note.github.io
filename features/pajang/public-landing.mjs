@@ -1,6 +1,7 @@
 // 비로그인 첫 화면: 파장에 지금 올라온 질문을 그대로 보여 주고, 예시 답변 하나를
 // 골랐을 때 "모두의 답변"에 어떻게 보이는지만 미리 보여 준다.
-// 이 화면은 아무것도 저장·전송하지 않고 위치도 묻지 않는다. 답변은 로그인한
+// 이 화면은 답변을 서버에 저장·전송하지 않고 위치도 묻지 않는다. 맛보기 선택은
+// 이 탭의 방문 기록에만 남겨 가입창에서 돌아왔을 때 복원한다. 답변은 로그인한
 // 회원만 실제로 올릴 수 있으므로, 마지막 안내는 푸터의 회원가입·로그인 링크로 잇는다.
 const CHOICE_LIMIT = 3;
 const POINTS = ['slate', 'sage', 'clay', 'amber'];
@@ -151,7 +152,20 @@ export async function startPublicLanding() {
     return false;
   }
 
-  function openTaste(index) {
+  function rememberTaste() {
+    try {
+      const state = { ...window.history.state };
+      const row = rows[opened];
+      if (row) state.pajangPublicTaste = {
+        window: renderedWindow, question: row.prompt,
+        answer: choices.querySelector('[data-pajang-answer][aria-pressed="true"]')?.dataset.pajangAnswer || ''
+      };
+      else delete state.pajangPublicTaste;
+      window.history.replaceState(state, '');
+    } catch { /* Browsing still works when a webview disallows history state. */ }
+  }
+
+  function openTaste(index, focus = true) {
     if (!currentWindow()) return false;
     const row = rows[index];
     if (!row) return false;
@@ -180,8 +194,11 @@ export async function startPublicLanding() {
     for (const button of list.querySelectorAll('[data-pajang-question]')) {
       button.toggleAttribute('data-open', button.dataset.pajangQuestion === String(index));
     }
-    if (panel.getBoundingClientRect().top > window.innerHeight) panel.scrollIntoView(scrollOptions());
-    choices.querySelector('[data-pajang-answer]')?.focus({ preventScroll: true });
+    if (focus) {
+      if (panel.getBoundingClientRect().top > window.innerHeight) panel.scrollIntoView(scrollOptions());
+      choices.querySelector('[data-pajang-answer]')?.focus({ preventScroll: true });
+    }
+    rememberTaste();
     return true;
   }
 
@@ -190,6 +207,7 @@ export async function startPublicLanding() {
     for (const button of list.querySelectorAll('[data-pajang-question]')) button.removeAttribute('data-open');
     const button = list.querySelector(`[data-pajang-question="${opened}"]`);
     opened = -1;
+    rememberTaste();
     button?.focus();
   }
 
@@ -198,6 +216,7 @@ export async function startPublicLanding() {
     preview.hidden = false;
     if (previewQuote) previewQuote.textContent = `“${answer}”`;
     if (previewQuestion) previewQuestion.textContent = `Q. ${rows[opened]?.prompt ?? ''}`;
+    rememberTaste();
   }
 
   function click(event) {
@@ -268,6 +287,20 @@ export async function startPublicLanding() {
       ? '파장에 올라온 질문 그대로예요'
       : '지금 질문을 준비하고 있어요. 오늘 오전 질문을 먼저 볼 수 있어요.';
     startState(published[published.slot] ? '오늘의 질문 맛보기' : '오늘 오전 질문 보기');
+    if (opened < 0) {
+      const saved = window.history.state?.pajangPublicTaste;
+      const index = saved?.window === renderedWindow
+        ? rows.findIndex(row => row.prompt === saved.question) : -1;
+      if (index >= 0) {
+        openTaste(index, false);
+        const answer = [...choices.querySelectorAll('[data-pajang-answer]')]
+          .find(button => button.dataset.pajangAnswer === saved.answer);
+        if (answer) {
+          answer.setAttribute('aria-pressed', 'true');
+          showPreview(saved.answer);
+        }
+      } else if (saved) rememberTaste();
+    }
   }
 
   function schedule() {

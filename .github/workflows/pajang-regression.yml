@@ -1,0 +1,153 @@
+name: Pajang regression checks
+
+on:
+  pull_request:
+    paths:
+      - 'features/pajang/**'
+      - 'features/account/**'
+      - 'app/portal/**'
+      - 'shared/auth/**'
+      - 'shared/brand/**'
+      - 'shared/content/**'
+      - 'shared/location/**'
+      - 'shared/viewport/**'
+      - 'note/support.js'
+      - 'config.js'
+      - 'index.html'
+      - 'supabase/functions/pajang-*/**'
+      - 'supabase/migrations/*pajang*.sql'
+      - 'tests/pajang-*'
+      - 'tests/fixtures/pajang-*'
+      - 'tests/portal-auth-entry.test.cjs'
+      - 'tests/package*.json'
+      - 'scripts/check-pajang-workflows.mjs'
+      - '.github/workflows/pajang-*.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'features/pajang/**'
+      - 'features/account/**'
+      - 'app/portal/**'
+      - 'shared/auth/**'
+      - 'shared/brand/**'
+      - 'shared/content/**'
+      - 'shared/location/**'
+      - 'shared/viewport/**'
+      - 'note/support.js'
+      - 'config.js'
+      - 'index.html'
+      - 'supabase/functions/pajang-*/**'
+      - 'supabase/migrations/*pajang*.sql'
+      - 'tests/pajang-*'
+      - 'tests/fixtures/pajang-*'
+      - 'tests/portal-auth-entry.test.cjs'
+      - 'tests/package*.json'
+      - 'scripts/check-pajang-workflows.mjs'
+      - '.github/workflows/pajang-*.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pajang-regression-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+# These jobs use synthetic transports and never receive deployment credentials.
+# The full cross-service integration and private staging job remains manual.
+jobs:
+  unit:
+    name: Pajang navigation, drafts and public contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            tests/package-lock.json
+            features/pajang/package-lock.json
+      - name: Check every Pajang workflow source input before setup
+        run: node scripts/check-pajang-workflows.mjs
+      - name: Install pinned test and application dependencies
+        run: |
+          npm --prefix tests ci --ignore-scripts --no-audit --no-fund
+          npm --prefix features/pajang ci --ignore-scripts --no-audit --no-fund
+      - name: Check entry, navigation, drafts and asynchronous recovery
+        run: |
+          node --test --test-concurrency=2 \
+            tests/pajang-workflow-coverage.test.mjs \
+            tests/portal-auth-entry.test.cjs \
+            tests/pajang-public-first-visit.test.cjs \
+            tests/pajang-public-question-ui.test.cjs \
+            tests/pajang-member-bootstrap-ui.test.cjs \
+            tests/pajang-member-style-readiness.test.cjs \
+            tests/pajang-navigation.test.mjs \
+            tests/pajang-navigation-dom.test.cjs \
+            tests/pajang-harmony-navigation-ui.test.cjs \
+            tests/pajang-station-swipe-ui.test.cjs \
+            tests/pajang-assessment-swipe-ui.test.cjs \
+            tests/pajang-profile-draft-navigation.test.cjs \
+            tests/pajang-nav-cascade.test.cjs \
+            tests/pajang-input-focus-cascade.test.cjs \
+            tests/pajang-feed-races-ui.test.cjs \
+            tests/pajang-feed-polling-ui.test.cjs
+      - name: Check consent, public score presentation and answer windows
+        run: |
+          node --test --test-concurrency=2 \
+            tests/pajang-chat-exchange-ui.test.cjs \
+            tests/pajang-assessments-ui.test.cjs \
+            tests/pajang-match-percent-ui.test.cjs \
+            tests/pajang-match-starter-ui.test.cjs \
+            tests/pajang-assessment-signal-ui.test.cjs \
+            tests/pajang-match-location-refresh-ui.test.cjs \
+            tests/pajang-harmony-answers-ui.test.cjs \
+            tests/pajang-signal-date-navigation.test.cjs \
+            tests/pajang-selected-answer-action-ui.test.cjs \
+            tests/pajang-answer-owner-scope-ui.test.cjs \
+            tests/pajang-peer-answers.test.cjs \
+            tests/pajang-today-answer-save-ui.test.cjs \
+            tests/pajang-mixed-day-ui.test.cjs \
+            tests/pajang-two-windows-ui.test.cjs \
+            tests/pajang-past-balance-save-ui.test.cjs \
+            tests/pajang-past-question-entry-ui.test.cjs
+      - name: Build and verify the pinned member program
+        run: |
+          npm --prefix features/pajang run build
+          python - <<'PY'
+          import hashlib, re
+          from pathlib import Path
+          program = Path('features/pajang/assets/station.js').read_bytes()
+          source = Path('supabase/functions/pajang-assets/index.ts').read_text()
+          pinned = re.findall(r'^\s*"station\.js"\s*:\s*"([0-9a-f]{64})"\s*,?\s*$', source, re.M)
+          assert len(pinned) == 1 and hashlib.sha256(program).hexdigest() == pinned[0], 'Member program differs from its release manifest'
+          print('Member program matches its release manifest.')
+          PY
+
+  photos:
+    name: Pajang mobile background photo editing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            tests/package-lock.json
+            features/pajang/package-lock.json
+      - name: Install pinned dependencies and browser
+        run: |
+          npm --prefix tests ci --ignore-scripts --no-audit --no-fund
+          npm --prefix features/pajang ci --ignore-scripts --no-audit --no-fund
+          cd tests
+          npx playwright install --with-deps chromium
+      - name: Check upload, positioning, consent and account changes
+        run: node --test tests/pajang-card-background-ui.test.cjs
