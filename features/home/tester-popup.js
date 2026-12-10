@@ -97,21 +97,12 @@
         .app-banner.is-current { border-color: #8b5cf6; background: #f5f3ff; }
         .ab-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
         .ab-icon {
-          width: 30px;
-          height: 30px;
-          border-radius: 9px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 16px;
+          width: 48px;
+          height: 48px;
+          display: block;
+          object-fit: contain;
           flex-shrink: 0;
         }
-        .ab-agit { background: #ede9fe; }
-        .ab-park { background: #dcfce7; }
-        .ab-pajang { background: #fce7f3; }
-        .ab-focus { background: #ffedd5; }
-        .ab-star { background: #e0e7ff; }
-        .ab-lifetime { background: #fef3c7; }
         .ab-text { min-width: 0; }
         .ab-name {
           display: flex;
@@ -228,7 +219,7 @@
           <div class="app-banners" aria-label="오쭈다 앱 목록">
             <a class="app-banner${path === '/' || path.includes('world.html') ? ' is-current' : ''}" href="/tester/?from=agit">
               <div class="ab-left">
-                <span class="ab-icon ab-agit">🏠</span>
+                <img class="ab-icon" data-monthly-app-icon="agit" src="/shared/app-icons/monthly/agit/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
                   <div class="ab-name">오쭈다 아지트${path === '/' || path.includes('world.html') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
                   <div class="ab-sub">나의 방 · 일기 · 추억 공간</div>
@@ -238,7 +229,7 @@
             </a>
             <a class="app-banner${path.startsWith('/park') ? ' is-current' : ''}" href="/tester/?from=park">
               <div class="ab-left">
-                <span class="ab-icon ab-park">🌳</span>
+                <img class="ab-icon" data-monthly-app-icon="park" src="/shared/app-icons/monthly/park/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
                   <div class="ab-name">오쭈다 공원${path.startsWith('/park') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
                   <div class="ab-sub">익명 고민 나눔 · 동네 이야기</div>
@@ -248,7 +239,7 @@
             </a>
             <a class="app-banner${path.includes('pajang') ? ' is-current' : ''}" href="/tester/?from=pajang">
               <div class="ab-left">
-                <span class="ab-icon ab-pajang">💘</span>
+                <img class="ab-icon" data-monthly-app-icon="pajang" src="/shared/app-icons/monthly/pajang/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
                   <div class="ab-name">오쭈다 파장${path.includes('pajang') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
                   <div class="ab-sub">가짜 사람 없는 무료 소개팅</div>
@@ -258,7 +249,7 @@
             </a>
             <a class="app-banner${path.startsWith('/focus') ? ' is-current' : ''}" href="/tester/?from=focus">
               <div class="ab-left">
-                <span class="ab-icon ab-focus">📷</span>
+                <img class="ab-icon" data-monthly-app-icon="focus" src="/shared/app-icons/monthly/focus/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
                   <div class="ab-name">오쭈다 포커스${path.startsWith('/focus') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
                   <div class="ab-sub">구도가 맞으면 자동으로 찍히는 카메라</div>
@@ -268,7 +259,7 @@
             </a>
             <a class="app-banner${path.startsWith('/star') ? ' is-current' : ''}" href="/tester/?from=star">
               <div class="ab-left">
-                <span class="ab-icon ab-star">🌌</span>
+                <img class="ab-icon" data-monthly-app-icon="star" src="/shared/app-icons/monthly/star/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
                   <div class="ab-name">오쭈다 별보기${path.startsWith('/star') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
                   <div class="ab-sub">밤하늘 별자리 · 천체 관측</div>
@@ -278,7 +269,7 @@
             </a>
             <a class="app-banner${path.startsWith('/lifetime') ? ' is-current' : ''}" href="/tester/?from=lifetime">
               <div class="ab-left">
-                <span class="ab-icon ab-lifetime">⏳</span>
+                <img class="ab-icon" data-monthly-app-icon="lifetime" src="/shared/app-icons/monthly/lifetime/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
                   <div class="ab-name">오쭈다 수명시계${path.startsWith('/lifetime') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
                   <div class="ab-sub">남은 시간의 가치를 돌아보는 시계</div>
@@ -314,7 +305,9 @@
     `;
 
     const hideCheckbox = shadow.getElementById('pop-hide-day');
+    let stopIcons = () => {};
     const closeModal = () => {
+      stopIcons();
       try {
         if (hideCheckbox.checked) {
           localStorage.setItem(HIDE_UNTIL_KEY, String(Date.now() + 24 * 60 * 60 * 1000));
@@ -378,6 +371,11 @@
     });
 
     document.body.appendChild(host);
+    import('/shared/app-icons/monthly.mjs?v=20261210-monthly1')
+      .then(({mountMonthlyIcons}) => {
+        if (host.isConnected) stopIcons = mountMonthlyIcons(shadow);
+      })
+      .catch(() => {});
   }
 
   if (document.readyState === 'loading') {

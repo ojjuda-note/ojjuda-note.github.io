@@ -172,6 +172,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       options[flag === '--date' ? 'date' : 'sourceRoot'] = args.shift();
     }
     const result = buildSeasonalIcons(options);
+    // The tester cards use the approved six-app monthly vectors, independently
+    // of the existing three-app PWA manifests and eight-theme PNG packaging.
+    run('python3', [join(REPO, 'ops/build-monthly-web-icons.py'), resolve(outputRoot)]);
     process.stdout.write(JSON.stringify({date: result.date, theme: result.theme, revision: result.revision}) + '\n');
   } catch (error) {
     process.stderr.write(error.message + '\n');

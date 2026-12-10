@@ -10,6 +10,12 @@ const esbuild = require('esbuild');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const page = resolve(site, 'world.html');
 let html = readFileSync(page, 'utf8');
+// The popup keeps its dynamic import and remains an external script. Refresh
+// its cache URL from the staged source without editing the large world.html.
+html = html.replace(/(<script\b[^>]*\bsrc=["'])\/features\/home\/tester-popup\.js(?:\?[^"']*)?(["'])/g, (_, before, after) => {
+  const revision = sha256(readFileSync(resolve(site, 'features/home/tester-popup.js'))).slice(0, 12);
+  return before + '/features/home/tester-popup.js?v=' + revision + after;
+});
 function worldAsset(name, code) {
   const path = '/app/world/' + name;
   writeFileSync(resolve(site, '.' + path), code);

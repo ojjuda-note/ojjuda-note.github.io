@@ -1,6 +1,10 @@
 (() => {
   'use strict';
 
+  import('/shared/app-icons/monthly.mjs?v=20261210-monthly1')
+    .then(({mountMonthlyIcons}) => mountMonthlyIcons(document))
+    .catch(() => {});
+
   // Same Google Form the site-wide tester popup posts to. The tester auto-register
   // job reads that response sheet every 5 minutes and opens Play Console access.
   const FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSekjXwmF-rNTsG03KKAuQP37aK1R2gNH3tevZptjYt240EItQ/formResponse';

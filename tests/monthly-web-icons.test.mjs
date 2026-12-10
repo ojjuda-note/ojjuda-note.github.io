@@ -1,0 +1,100 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {selectMonthlyTheme, monthlyIconURL, updateMonthlyIcons, mountMonthlyIcons} from '../shared/app-icons/monthly.mjs';
+
+const calendar = JSON.parse(readFileSync(new URL('../shared/app-icons/calendar.json', import.meta.url), 'utf8'));
+const addDays = (date, days) => new Date(Date.parse(date + 'T00:00:00Z') + days * 86400000).toISOString().slice(0, 10);
+const apps = ['agit', 'pajang', 'park', 'focus', 'star', 'lifetime'];
+
+test('all twelve monthly designs and the new-year interval follow the native launcher dates', () => {
+  for (let month = 1; month <= 12; month++) {
+    const mm = String(month).padStart(2, '0');
+    const date = `2026-${mm}-${month === 1 ? '02' : '01'}`;
+    assert.equal(selectMonthlyTheme(date, calendar), month === 12 ? 'christmas' : 'm' + mm, date);
+  }
+  for (const date of ['2026-12-01', '2026-12-18', '2026-12-25']) {
+    assert.equal(selectMonthlyTheme(date, calendar), 'christmas');
+  }
+  for (const date of ['2026-12-26', '2026-12-31', '2027-01-01']) {
+    assert.equal(selectMonthlyTheme(date, calendar), 'newyear');
+  }
+  assert.equal(selectMonthlyTheme('2026-11-30T14:59:59Z', calendar), 'm11');
+  assert.equal(selectMonthlyTheme('2026-11-30T15:00:00Z', calendar), 'christmas');
+  assert.equal(selectMonthlyTheme('2026-12-25T15:00:00Z', calendar), 'newyear');
+  assert.equal(selectMonthlyTheme('2027-01-01T15:00:00Z', calendar), 'm01');
+});
+
+test('each shared lunar interval includes both ends, then restores that month', () => {
+  for (const event of calendar.datedEvents) {
+    for (const date of [event.start, event.eventDate, event.end]) {
+      assert.equal(selectMonthlyTheme(date, calendar), event.theme, date);
+    }
+    for (const date of [addDays(event.start, -1), addDays(event.end, 1)]) {
+      assert.equal(selectMonthlyTheme(date, calendar), 'm' + date.slice(5, 7), date);
+    }
+  }
+  assert.equal(selectMonthlyTheme('2040-02-15', calendar), 'm02');
+  assert.equal(selectMonthlyTheme('2026-02-17', null), 'm02');
+  assert.equal(selectMonthlyTheme('2026-12-25', {}), 'christmas');
+  assert.throws(() => monthlyIconURL('../unexpected', '2026-12-10', calendar), TypeError);
+});
+
+function images() {
+  return apps.map(app => ({
+    dataset: {monthlyAppIcon: app},
+    attrs: {src: '/old.png'},
+    getAttribute(name) { return this.attrs[name]; },
+    setAttribute(name, value) { this.attrs[name] = value; }
+  }));
+}
+
+test('all six image targets update together without replacing their surrounding cards', () => {
+  const targets = images();
+  const root = {querySelectorAll: () => targets};
+  updateMonthlyIcons(root, '2026-12-10', calendar);
+  assert.deepEqual(targets.map(img => img.dataset.iconTheme), apps.map(() => 'christmas'));
+  for (const img of targets) {
+    assert.match(img.attrs.src, new RegExp('/monthly/' + img.dataset.monthlyAppIcon + '/christmas\\.svg\\?v='));
+  }
+  updateMonthlyIcons(root, '2027-01-01', calendar);
+  assert.deepEqual(targets.map(img => img.dataset.iconTheme), apps.map(() => 'newyear'));
+});
+
+test('an open page refreshes at Korean midnight and on return; cleanup stops the clock', async t => {
+  let now = Date.parse('2026-12-25T14:59:59Z');
+  t.mock.method(Date, 'now', () => now);
+  t.mock.method(globalThis, 'fetch', async () => ({ok: true, json: async () => calendar}));
+  const targets = images();
+  const windowEvents = new Map(), documentEvents = new Map();
+  let next, delay;
+  const win = {
+    setTimeout(callback, ms) { next = callback; delay = ms; return 1; },
+    clearTimeout() { next = undefined; },
+    addEventListener(name, callback) { windowEvents.set(name, callback); },
+    removeEventListener(name) { windowEvents.delete(name); }
+  };
+  const doc = {
+    isConnected: true, defaultView: win, visibilityState: 'visible',
+    querySelectorAll: () => targets,
+    addEventListener(name, callback) { documentEvents.set(name, callback); },
+    removeEventListener(name) { documentEvents.delete(name); }
+  };
+  const stop = mountMonthlyIcons(doc);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(targets[0].dataset.iconTheme, 'christmas');
+  assert.equal(delay, 1100);
+  now += 1100;
+  next();
+  assert.equal(targets[0].dataset.iconTheme, 'newyear');
+  now = Date.parse('2027-01-01T15:00:00Z');
+  documentEvents.get('visibilitychange')();
+  assert.equal(targets[0].dataset.iconTheme, 'm01');
+  now = Date.parse('2027-02-06T15:00:00Z');
+  windowEvents.get('pageshow')();
+  assert.equal(targets[0].dataset.iconTheme, 'seollal');
+  stop();
+  assert.equal(next, undefined);
+  assert.equal(windowEvents.size, 0);
+  assert.equal(documentEvents.size, 0);
+});

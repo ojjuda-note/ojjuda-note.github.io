@@ -81,7 +81,7 @@
 | 설날 전후 | 로즈 핑크 | 아지트·포커스 | 복주머니 |
 | 추석 전후 | 수확 금빛 | 수명시계 | 보름달 |
 
-선명한 색·파스텔·글씨색은 `scripts/monthly_art.py`의 `BRANDS`·`PASTELS`에, 달별 강조 앱은 `HIGHLIGHTS`에 정의합니다. 웹 아이콘과 시작 화면은 별도 리소스이며 이 생성기는 여섯 Android 앱의 런처 아이콘에 사용됩니다.
+선명한 색·파스텔·글씨색은 `scripts/monthly_art.py`의 `BRANDS`·`PASTELS`에, 달별 강조 앱은 `HIGHLIGHTS`에 정의합니다. `/tester/`의 설치 카드와 공용 테스터 팝업도 같은 원본을 `ops/build-monthly-web-icons.py`로 변환한 SVG를 사용합니다. Pages의 기존 아이콘 빌드 단계에서 6앱 × 15테마를 생성하며, PWA 매니페스트 아이콘과 시작 화면은 별도 리소스로 유지합니다.
 
 포커스도 같은 그림 생성기와 달력·예약 코드를 사용합니다. 포커스용 `CalendarStore`는 앱에 든 달력만 읽으며 새 네트워크 연결을 추가하지 않습니다. 포커스는 재부팅 후 아이콘 예약을 복구하기 위한 `RECEIVE_BOOT_COMPLETED`만 추가합니다. 기존 카메라·공유·갤러리 진입점과 위치 권한은 바꾸지 않습니다.
 
@@ -103,7 +103,7 @@ python3 features/focus/tools/test_launcher.py
 | 새해 | 12월 26일~다음 해 1월 1일 |
 | 설·추석 | 본날 7일 전~다음 날 |
 
-시작일과 종료일을 모두 포함합니다. Android 전용 `CalendarConfig.selectLauncher`가 월별 그림과 연말연시 기간을 정합니다. 설과 추석은 공통 달력에 명시된 2026~2035년 자료를 사용합니다. 자료가 없는 연도는 해당 월 기본 그림을 유지합니다. 웹의 기존 8개 테마와 선택 규칙은 바뀌지 않습니다.
+시작일과 종료일을 모두 포함합니다. Android 전용 `CalendarConfig.selectLauncher`가 월별 그림과 연말연시 기간을 정합니다. 설과 추석은 공통 달력에 명시된 2026~2035년 자료를 사용합니다. 자료가 없는 연도는 해당 월 기본 그림을 유지합니다. 웹 설치 카드·테스터 팝업의 `shared/app-icons/monthly.mjs`도 한국 날짜와 같은 공통 달력으로 이 기간을 적용합니다. 페이지를 계속 열어 두거나 다시 보일 때도 갱신하며, PWA 매니페스트용 기존 8개 테마와 선택 규칙은 유지합니다.
 
 서버에서 `https://ojjuda.kr/shared/app-icons/calendar.json`을 주기적으로 확인합니다. 리다이렉트는 따르지 않습니다. TLS 검증을 끄지 않으며, 256 KiB·512개 행사 제한과 schema/timezone/8개 theme ID/실제 날짜/priority/id 검증을 적용합니다. URL·스크립트·새 이미지·임의 Android 컴포넌트는 원격 JSON으로 실행하거나 내려받지 않습니다. 잘못된 행사 항목은 무시하고, 구조가 잘못된 업데이트는 마지막 정상 캐시 또는 앱에 든 달력으로 대체합니다.
 

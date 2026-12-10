@@ -361,9 +361,7 @@ body {
 .app-art {
   width: 52px;
   height: 52px;
-  border-radius: 13px;
   object-fit: contain;
-  background: #f6f4fd;
 }
 
 .app-copy { min-width: 0; }
