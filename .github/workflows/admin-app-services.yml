@@ -1,0 +1,43 @@
+name: Administrator app service contracts
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/migrations/*admin_app_current_services.sql'
+      - 'tests/admin-app-current-services-db.test.cjs'
+      - 'tests/package*.json'
+      - '.github/workflows/admin-app-services.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/*admin_app_current_services.sql'
+      - 'tests/admin-app-current-services-db.test.cjs'
+      - 'tests/package*.json'
+      - '.github/workflows/admin-app-services.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-app-services-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  database:
+    name: App scopes, purchase compatibility and combined history
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: Install pinned test dependencies
+        run: npm --prefix tests ci --ignore-scripts --no-audit --no-fund
+      - name: Verify service separation and administrator permissions
+        run: node --test tests/admin-app-current-services-db.test.cjs
