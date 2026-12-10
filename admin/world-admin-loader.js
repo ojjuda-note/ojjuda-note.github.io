@@ -71,7 +71,9 @@
  },async mountCharacterGallery(container,isCurrent){
   if(!isCurrent())return null;
   const {mountCharacterGallery}=await import('/admin/pajang-characters.mjs?v=20261209-youth7');
-  return isCurrent()?{destroy:mountCharacterGallery(container)}:null;
+  if(!isCurrent())return null;
+  container.replaceChildren();
+  return {destroy:mountCharacterGallery(container)};
  },async loadGallery(){
   await Promise.all([
     resource('/app/world/world-themes.js?v=20261130-partyroom1',false),

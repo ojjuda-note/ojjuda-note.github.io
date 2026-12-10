@@ -10,7 +10,7 @@ export function parkWordTags(body, analyzer) {
   const add = (value, explicit = false) => {
     if (!value) return;
     const key = value.toLowerCase();
-    if (!explicit && STOPWORDS.has(key)) return;
+    if (!explicit && ([...value].length < 2 || STOPWORDS.has(key))) return;
     if (!tags.has(key)) tags.set(key, value);
   };
   for (const match of String(body).matchAll(/#[\p{L}\p{N}_]+|[^#]+/gu)) {

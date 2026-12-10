@@ -9,13 +9,77 @@ const script = readFileSync(join(__dirname, '../features/home/tester-popup.js'),
 async function popup(t) {
   const dom = new JSDOM('<body></body>', { url: 'https://ojjuda.kr/park/', runScripts: 'outside-only' });
   const { window } = dom;
-  t.after(() => window.close());
+  t.after(() => {
+    window.document.getElementById('ojjuda-tester-popup-host')?.shadowRoot.getElementById('pop-close').click();
+    window.close();
+  });
   await new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
   window.setTimeout = callback => callback();
   window.eval(script);
   const host = window.document.getElementById('ojjuda-tester-popup-host');
   return { window, host, get: id => host.shadowRoot.getElementById(id) };
 }
+
+test('the tester popup yields to app dialogs, including dialogs opened after it mounts', async t => {
+  const dom = new JSDOM('<body><dialog open></dialog></body>', { url: 'https://ojjuda.kr/world.html', runScripts: 'outside-only' });
+  const { window } = dom;
+  const { document } = window;
+  const dialog = document.querySelector('dialog');
+  const getHost = () => document.getElementById('ojjuda-tester-popup-host');
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
+  dialog.getClientRects = () => [{}];
+  const timers = new Map();
+  let timerId = 0, time = 0;
+  window.setTimeout = (fn, delay) => {
+    timers.set(++timerId, { fn, at: time + delay });
+    return timerId;
+  };
+  window.clearTimeout = id => timers.delete(id);
+  window.performance.now = () => time;
+  const advance = milliseconds => {
+    const end = time + milliseconds;
+    for (const [id, timer] of timers) {
+      if (timer.at > end) break;
+      timers.delete(id);
+      time = timer.at;
+      timer.fn();
+    }
+    time = end;
+  };
+  t.after(() => {
+    getHost()?.shadowRoot.getElementById('pop-close').click();
+    window.close();
+  });
+
+  window.eval(script);
+  advance(600);
+  assert.equal(getHost(), null);
+  dialog.removeAttribute('open');
+  await settle();
+  const host = getHost();
+  assert.ok(host);
+
+  host.shadowRoot.getElementById('pop-email').value = 'draft@example.invalid';
+  dialog.setAttribute('open', '');
+  await settle();
+  assert.equal(host.style.display, 'none');
+  advance(9999);
+  dialog.removeAttribute('open');
+  await settle();
+  assert.equal(host.style.display, 'flex');
+  assert.equal(host.shadowRoot.getElementById('pop-email').value, 'draft@example.invalid');
+
+  dialog.setAttribute('open', '');
+  await settle();
+  advance(10000);
+  assert.equal(getHost(), null);
+  assert.equal(window.sessionStorage.getItem('ojjuda:tester-popup:session-closed'), '1');
+  dialog.removeAttribute('open');
+  window.eval(script);
+  advance(600);
+  assert.equal(getHost(), null);
+});
 
 test('clicking inside the tester form keeps it open through validation and submission', async t => {
   const { window, host, get } = await popup(t);

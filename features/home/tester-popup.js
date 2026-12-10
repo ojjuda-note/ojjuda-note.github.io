@@ -9,6 +9,9 @@
   const HIDE_UNTIL_KEY = 'ojjuda:tester-popup:hide-until';
   const SUBMITTED_KEY = 'ojjuda:tester-popup:submitted';
   const SESSION_CLOSED_KEY = 'ojjuda:tester-popup:session-closed';
+  const HOST_ID = 'ojjuda-tester-popup-host';
+  const OTHER_MODALS = 'dialog[open], [role="dialog"][aria-modal="true"], .modal.open, .ov.on, .auth-loading';
+  const MODAL_WAIT_MS = 10000;
 
   try {
     if (localStorage.getItem(SUBMITTED_KEY)) return;
@@ -23,11 +26,9 @@
   const ENTRY_EMAIL = 'entry.871701563';
   const ENTRY_PATH = 'entry.713067674';
 
-  function mountPopup() {
-    if (document.getElementById('ojjuda-tester-popup-host')) return;
-
+  function mountPopup(stopWatching) {
     const host = document.createElement('div');
-    host.id = 'ojjuda-tester-popup-host';
+    host.id = HOST_ID;
     host.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,0.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-sizing:border-box;';
 
     const shadow = host.attachShadow({ mode: 'open' });
@@ -304,6 +305,7 @@
     const hideCheckbox = shadow.getElementById('pop-hide-day');
     let stopIcons = () => {};
     const closeModal = () => {
+      stopWatching();
       stopIcons();
       try {
         if (hideCheckbox.checked) {
@@ -373,11 +375,56 @@
         if (host.isConnected) stopIcons = mountMonthlyIcons(shadow);
       })
       .catch(() => {});
+    return { host, stopIcons: () => stopIcons() };
+  }
+
+  function waitForModal() {
+    if (document.getElementById(HOST_ID)) return;
+
+    let popup, timer, deadline = null;
+    const observer = new MutationObserver(check);
+    function stopWatching() {
+      observer.disconnect();
+      clearTimeout(timer);
+    }
+
+    function check() {
+      clearTimeout(timer);
+      const blocked = Array.from(document.querySelectorAll(OTHER_MODALS)).some(modal =>
+        !modal.closest('[hidden]') && modal.getClientRects().length > 0 &&
+        getComputedStyle(modal).visibility === 'visible'
+      );
+      if (blocked) {
+        const now = performance.now();
+        deadline ??= now + MODAL_WAIT_MS;
+        if (now >= deadline) {
+          stopWatching();
+          try { sessionStorage.setItem(SESSION_CLOSED_KEY, '1'); } catch {}
+          popup?.stopIcons();
+          popup?.host.remove();
+          return;
+        }
+        // An app may open its welcome or login dialog after the tester delay.
+        if (popup && popup.host.style.display !== 'none') popup.host.style.display = 'none';
+        timer = setTimeout(check, Math.min(100, deadline - now));
+        return;
+      }
+
+      deadline = null;
+      if (!popup) popup = mountPopup(stopWatching);
+      else if (popup.host.style.display === 'none') popup.host.style.display = 'flex';
+    }
+
+    observer.observe(document.documentElement, {
+      subtree: true, childList: true, attributes: true,
+      attributeFilter: ['open', 'role', 'aria-modal', 'class', 'hidden', 'style'],
+    });
+    check();
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(mountPopup, 600), { once: true });
+    document.addEventListener('DOMContentLoaded', () => setTimeout(waitForModal, 600), { once: true });
   } else {
-    setTimeout(mountPopup, 600);
+    setTimeout(waitForModal, 600);
   }
 })();

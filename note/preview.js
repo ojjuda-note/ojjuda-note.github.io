@@ -620,7 +620,7 @@ let wordTagger, wordTaggerLoading, tagAnalysis, pendingTagSubmit = null;
 function analyzeTagBody(body) {
   if (tagAnalysis?.body === body) return tagAnalysis.result;
   if (!body.trim()) return Promise.resolve([]);
-  wordTaggerLoading ??= import('/note/park-word-engine.mjs?v=2')
+  wordTaggerLoading ??= import('/note/park-word-engine.mjs?v=3')
     .then(module => module.loadTagger()).then(ready => wordTagger = ready)
     .catch(error => { wordTaggerLoading = null; throw error; });
   const result = wordTaggerLoading.then(analyze => analyze(body))
@@ -987,11 +987,9 @@ function initialComposerTags(raw = '') {
 function setAutoTags(words) {
   const seen = new Set(manualTags.map(t => t.toLowerCase()));
   const explicit = Array.from(text.value.matchAll(/#([\p{L}\p{N}_]+)/gu), match => match[1]);
-  words ??= explicit;
-  const available = new Map(words.map(word => [word.toLowerCase(), word]));
-  const candidates = [...explicit.map(t => available.get(t.toLowerCase())), ...words];
+  const candidates = [...explicit, ...(words ?? []).filter(word => [...word].length >= 2)];
   autoTagsNow = [];
-  if (available.has('19금') && !seen.has('19금') && !rejectedTags.has('19금')) {
+  if (candidates.includes('19금') && !seen.has('19금') && !rejectedTags.has('19금')) {
     autoTagsNow.push('19금'); seen.add('19금');
   }
   for (const word of candidates) {
