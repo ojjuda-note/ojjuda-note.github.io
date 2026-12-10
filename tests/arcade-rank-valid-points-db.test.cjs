@@ -48,7 +48,7 @@ test('timed games and mole reject impossible keys without losing legacy records 
   `);
   assert.equal((await rank('solitaire'))[0].score, 200000000);
   assert.equal((await rank('mole'))[0].score, 1500004000);
-  const fix = read('20261210060546_arcade_rank_valid_points.sql');
+  const fix = read('20261210061345_arcade_rank_valid_points.sql');
   await db.exec(fix);
   await db.exec(fix);
   for (const period of ['day', 'month']) {

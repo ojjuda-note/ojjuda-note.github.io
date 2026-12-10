@@ -14,7 +14,7 @@ test('field size, actual wins, ties, receipt retries, personal place and month c
    expires_at timestamptz,members uuid[],options jsonb,capacity int);
  `);
  const one=async(q,a=[])=> (await db.query(q,a)).rows[0].v;
- const migration=read('20261210060543_arcade_rank_conditions.sql');
+ const migration=read('20261210061341_arcade_rank_conditions.sql');
  await db.exec(migration);
  await db.exec(migration);
  const member=async name=>{const id=randomUUID();await actor(id,name);return id};
