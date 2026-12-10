@@ -16,6 +16,8 @@ const wait=async(check,message='condition should be met')=>{
   assert.ok(check(),message);
 };
 const clone=value=>JSON.parse(JSON.stringify(value));
+// Independent UI samples, unrelated to the server's private scoring rules.
+const matchDisplaySamples=Object.freeze({first:43,second:79,mine:64,peer:58});
 
 let bundle;
 function program(){
@@ -80,33 +82,25 @@ async function fixture(t,options={}){
     answers:Object.fromEntries(assessment.questions.map(question=>[question.id,3])),scores:[score(27)],
     shared:true,visible:true,sharedUntil:new Date(Date.now()+365*86400000).toISOString(),
     createdAt:recentAt,updatedAt:recentAt,clinical:false,sensitive:false};
-  const comparedScore=raw=>({id:dimension.id,label:dimension.label,mine:27,peer:raw,min:9,max:45,
-    minePosition:50,peerPosition:score(raw).position});
-  const comparisons={
-    [matched.id]:{raw:27,combinedScore:82,answerPercent:80,answerCommon:5,answerSame:4,assessmentSimilarity:100,commonTests:1},
-    [fresh.id]:{raw:36,combinedScore:70,answerPercent:100,answerCommon:5,answerSame:5,assessmentSimilarity:75,commonTests:1},
+  // Match totals are standalone display samples. Raw assessment results below
+  // exercise their separately consented public presentation, never a calculation.
+  const publicSamples={
+    [matched.id]:{raw:21,match:{combinedScore:matchDisplaySamples.first,scoreStatus:'ready'}},
+    [fresh.id]:{raw:39,match:{combinedScore:matchDisplaySamples.second,scoreStatus:'ready'}},
   };
-  // Server-only distance/age scores reverse the previous 60/40 order:
-  // 88*0.5+70*0.3+85*0.2=82 comes before 90*0.5+40*0.3+65*0.2=70.
-  // The public response contains neither those component scores nor raw inputs.
-  const assessmentRows=[matched,fresh].map(person=>{
-    const {raw,...match}=comparisons[person.id];
-    return {...person,match:null,matchCommon:0,...match,sharedTests:[assessment.id],
-      similarity:match.assessmentSimilarity,
-      activity:{kind:'assessment',text:'공개한 성향검사 1개를 함께 비교했어요.',at:recentAt},
-      reasons:[{...comparedScore(raw),testId:assessment.id,testTitle:assessment.title,
-        title:assessment.title,dimension:dimension.id,
-        difference:Math.abs(comparedScore(raw).minePosition-comparedScore(raw).peerPosition)}]};
-  });
+  const assessmentRows=[matched,fresh].map(person=>({
+    ...person,match:null,matchCommon:0,...publicSamples[person.id].match,
+    activity:{kind:'assessment',text:'공개한 성향검사를 확인할 수 있어요.',at:recentAt}
+  }));
   function publicAssessment(peer){
     const {answers,...publicResult}=ownAssessment;
-    const {raw,...match}=comparisons[peer];
-    return {person:peer,intro:null,match,
-      // peer_results returns metadata inline, without an owner catalog or answers.
-      results:[{...publicResult,scores:[score(raw)],title:assessment.title,
+    const sample=publicSamples[peer];
+    return {person:peer,intro:null,
+      match:{...sample.match,directionalScores:{mine:matchDisplaySamples.mine,peer:matchDisplaySamples.peer}},
+      // Peer results intentionally carry no owner catalog or pair calculation detail.
+      results:[{...publicResult,scores:[score(sample.raw)],title:assessment.title,
         dimensions:assessment.dimensions,source:assessment.source}],
-      comparison:[{testId:assessment.id,version:assessment.version,title:assessment.title,
-        scores:[comparedScore(raw)]}]};
+      comparison:[]};
   }
   const starter={person:me.id,...clone(starterCatalog),answers:{},revision:0,shared:false,sharedUntil:null};
   const calls=[];const unknown=new Set();
@@ -216,4 +210,4 @@ async function fixture(t,options={}){
 }
 
 
-module.exports={feature,wait,clone,program,fixture};
+module.exports={feature,wait,clone,program,fixture,matchDisplaySamples};

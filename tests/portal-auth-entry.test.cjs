@@ -27,7 +27,7 @@ for (const path of ['/?auth=login', '/?auth=signup&next=world', '/?auth=forgot',
 }
 
 // Exercise the real controller with a fake Auth service: no accounts or emails are created.
-function setup(query, { user = null, confirmed = false, sessionError = false, sessionResponse = null, userResponse = null, signInResponse = null, signupResponse = null, guardianResponse = null, nicknameResponse = null, noteResponse = null, profileResponse = null, recoveryResponse = null, recoveryError = null, recoveryVerified = true, resetError = null, now = Date.now(), invitation = false, referralValue, referralVerify = null } = {}) {
+function setup(query, { user = null, confirmed = false, sessionError = false, sessionResponse = null, userResponse = null, signInResponse = null, signupResponse = null, guardianResponse = null, nicknameResponse = null, noteResponse = null, profileResponse = null, recoveryResponse = null, recoveryError = null, recoveryVerified = true, resetError = null, now = Date.now(), invitation = false, referralValue, referralVerify = null, referrer = '', historyLength = 1 } = {}) {
   let clock = now;
   let taskId = 0;
   let serviceUser = user;
@@ -108,12 +108,12 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   };
   const context = {
     window: { OJJUDA_CONFIG: { supabaseUrl: 'https://example.test', supabaseKey: 'test' }, supabase: { createClient: () => client }, OjjudaIdentity: identity, crypto: webcrypto, addEventListener() {} },
-    document: { documentElement: {}, addEventListener() {}, getElementById: element, querySelector: element, querySelectorAll: selector =>
+    document: { referrer, documentElement: {}, addEventListener() {}, getElementById: element, querySelector: element, querySelectorAll: selector =>
       selector === '[data-policy-document]' ? policyLinks : selector === '[data-open-auth]' ? authButtons
         : selector === '[data-destination]' ? destinationButtons : [] },
     Date: class extends Date { static now() { return clock; } },
     location, URL, URLSearchParams, console: { warn() {}, error() {} },
-    history: { state: { sharedNavigation: 'keep' }, replaceState(state, _title, url) { this.state = state; location.href = new URL(url, location).href; } },
+    history: { length: historyLength, state: { sharedNavigation: 'keep' }, back() { navigationKinds.push('back'); navigations.push(referrer); }, replaceState(state, _title, url) { this.state = state; location.href = new URL(url, location).href; } },
     sessionStorage: { getItem: k => storage.get(k) || null, setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) },
     setTimeout: (callback, delay = 0) => { const id = ++taskId; tasks.set(id, { callback, at: clock + delay }); return id; },
     clearTimeout: id => tasks.delete(id)
@@ -158,7 +158,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
 (async () => {
   const loginRoutes = [
     ['world', '/world.html', '/world.html'],
-    ['pajang', '/features/pajang/', '/features/pajang/'],
+    ['pajang', '/features/pajang/', '/pajang/'],
     ['note', '/park/', '/park/?guest=1']
   ];
   const signIn = async app => {
@@ -195,6 +195,33 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   assert.equal(localDialog.focused, 'header-login');
   localDialog.element('header-signup').listeners.click(); await closeDialog(localDialog);
   assert.equal(localDialog.focused, 'header-signup');
+  for (const mode of ['login', 'signup']) {
+    for (const referrer of ['https://ojjuda.kr/pajang/', 'https://ojjuda.kr/features/pajang/?ref=10000000-0000-4000-8000-000000000001']) {
+      for (const action of ['close', 'escape', 'backdrop', 'guest-browse', 'entry-browse']) {
+        const app = setup(`?auth=${mode}&next=pajang`, {referrer, historyLength:2});
+        await app.flush();
+        if (action === 'close') await closeDialog(app);
+        else if (action === 'escape') app.element('auth-dialog').listeners.cancel({preventDefault(){}});
+        else if (action === 'backdrop') app.element('auth-dialog').listeners.click({target:app.element('auth-dialog')});
+        else app.element(action).listeners.click({preventDefault(){},button:0});
+        await app.flush();
+        assert.deepEqual(app.navigationKinds, ['back'], `${mode} ${action} returns to the exact Pajang history entry`);
+        assert.deepEqual(app.navigations, [referrer]);
+        assert.equal(app.signups.length,0); assert.equal(app.signins.length,0);
+      }
+    }
+  }
+  for (const [referrer,historyLength] of [['',2],['https://evil.invalid/pajang/',2],['https://ojjuda.kr/other/',2],['https://ojjuda.kr/pajang/',1]]) {
+    const direct = setup('?auth=signup&next=pajang', {referrer,historyLength});
+    await direct.flush(); await closeDialog(direct);
+    assert.deepEqual(direct.navigations, ['/pajang/'], 'a direct visit, new tab or untrusted opener has a safe Pajang fallback');
+    assert.deepEqual(direct.navigationKinds, ['replace']);
+  }
+  const returnReferral='10000000-0000-4000-8000-000000000001';
+  const invitedReturn=setup('?auth=signup&next=pajang&ref='+returnReferral,{invitation:true});
+  await invitedReturn.flush();await closeDialog(invitedReturn);
+  assert.deepEqual(invitedReturn.navigations,['/pajang/?ref='+returnReferral],'direct cancellation preserves the validated invitation');
+  assert.equal(invitedReturn.storage.get('ojjuda:signup-referral'),returnReferral);
   for (const destination of ['pajang', 'world', 'note']) {
     const minimumAge = destination === 'pajang' ? 19 : 14;
     const app = setup(`?auth=login&next=${destination}`); await app.flush();
@@ -237,6 +264,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     assert.equal(direct.history.state.sharedNavigation, 'keep', 'auth URL cleanup preserves navigation metadata');
 
     const reopened = setup(`?auth=login&next=${destination}`); await reopened.flush();
+    reopened.element('header-login').listeners.click();
     await closeDialog(reopened);
     reopened.element('header-login').listeners.click();
     entryIdentity(reopened, destination);
@@ -253,7 +281,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
 
     for (const entry of ['tab', 'header']) {
       const signup = setup(`?auth=login&next=${destination}`); await signup.flush();
-      if (entry === 'header') { await closeDialog(signup); signup.element('header-signup').listeners.click(); }
+      if (entry === 'header') { signup.element('header-login').listeners.click(); await closeDialog(signup); signup.element('header-signup').listeners.click(); }
       else signup.element('signup-tab').listeners.click();
       entryIdentity(signup, destination);
       signup.fill(); await signup.submit();
@@ -262,6 +290,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     }
 
     const selected = setup(`?auth=login&next=${destination === 'world' ? 'pajang' : 'world'}`); await selected.flush();
+    selected.element('header-login').listeners.click();
     await closeDialog(selected);
     selected.element(`destination-${destination}`).listeners.click({ preventDefault() {} });
     await closeDialog(selected);

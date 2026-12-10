@@ -127,6 +127,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   const [visitedToday,setVisitedToday]=useState(tab==="today");
   const [visitedAssessments,setVisitedAssessments]=useState(tab==="assessments");
   const [visitedHarmony,setVisitedHarmony]=useState(tab==="harmony");
+  const [profileDraftOwner,setProfileDraftOwner]=useState(initialStation.authenticated&&tab==="profile"?initialStation.me?.id??"":"");
   // 사람은 추천과 질문 답변을 나누어 보여 준다.
   const [harmonyView,setHarmonyView]=useState<"people"|"answers">(location.hash==="#answers"?"answers":"people");
   const [answerView,setAnswerView]=useState<{day:string;slot:"am"|"pm";kind?:"balance"|"question";question?:string}>({day:initialStation.day,slot:initialStation.slot});
@@ -232,6 +233,12 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       {enabled:live.locationEnabled!==false,version:live.locationVersion??0},true);
   },[live.locationEnabled,live.locationVersion]);
   const s=live,me=s.me,theme=currentStationQuestion(s),period=s.day+"/"+s.slot;
+  const currentProfileOwner=s.authenticated?me?.id??"":"";
+  useEffect(()=>{
+    // Keep an opened form in this member session only. A different member or
+    // a signed-out state unmounts it before another profile can be shown.
+    setProfileDraftOwner(previous=>tab==="profile"?currentProfileOwner:previous===currentProfileOwner?previous:"");
+  },[tab,currentProfileOwner]);
   const themeText=theme?.q.join(" ")??"";
   const slotName=s.slot==="am"?"오전":"오후";
   const obsoleteAnswer=pendingModal?.kind==="answer" && (!theme||pendingModal.questionId!==theme.id ||
@@ -1011,21 +1018,21 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       </ChatExchange>
     </section>}
 
-    {tab==="profile"&&<section className="station-account innerpage">
+    {(tab==="profile"||Boolean(currentProfileOwner&&profileDraftOwner===currentProfileOwner))&&<section className="station-account innerpage" hidden={tab!=="profile"}>
       <div className="channel-heading account-heading pj-visual-profile-heading"><h1>내 정보</h1>
-        {me&&<div className="pj-visual-profile-identity"><CharacterPortrait id={me.avatarId} gender={me.gender} large/>
+        {s.authenticated&&me&&<div className="pj-visual-profile-identity"><CharacterPortrait id={me.avatarId} gender={me.gender} large/>
           <span><strong>{me.name}</strong><small>{introDetails(me)}</small></span>
         </div>}
       </div>
       {/* 프로필 수정과 교환용 사진은 한 번 더 누르지 않아도 바로 펼쳐진다. */}
-      {me?<div className="ojjuda-settings">
-        <section className="profile-inline profile-inline-photos" aria-labelledby="profile-photos-title">
+      {s.authenticated&&me?<div className="ojjuda-settings">
+        {tab==="profile"&&<section className="profile-inline profile-inline-photos" aria-labelledby="profile-photos-title">
           <h2 id="profile-photos-title">내 사진</h2>
           <MyExchangePhotos key={me.id}/>
-        </section>
+        </section>}
         <section className="profile-inline profile-inline-editor" aria-labelledby="profile-edit-title">
           <h2 id="profile-edit-title">내 프로필 수정</h2>
-          <ExchangeProfileEditor key={me.id} profileId={me.id} onBackground={()=>open({kind:"cardBackground",cardOwner:me.id})} onSaved={saved=>{
+          <ExchangeProfileEditor key={me.id} profileId={me.id} active={tab==="profile"} onBackground={()=>open({kind:"cardBackground",cardOwner:me.id})} onSaved={saved=>{
             const current=liveRef.current;if(current.me?.id!==saved.person)return;
             const next={...current,me:{...current.me,name:saved.name,region:saved.region,interest:saved.interest,
               gender:saved.showGender?(saved.gender??saved.avatarCollection):null,avatarId:saved.showGender?saved.avatar.id:hiddenCharacterId}};
@@ -1033,7 +1040,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
             setToast("프로필을 저장했어요.");void refresh();
           }}/>
         </section>
-        <AccountSettings profileId={me.id} onOpen={kind=>open({kind})}/>
+        {tab==="profile"&&<AccountSettings profileId={me.id} onOpen={kind=>open({kind})}/>}
       </div>:
       <div className="ojjuda-settings"><Blank icon="user" title="파장에 참여해 주세요" body="오쭈다 회원 정보로 시작할 수 있어요." button="참여하기" onClick={()=>void enterMember()}/></div>}</section>}
     </main>{toast&&<div role="status" className="toast">{toast}</div>}
