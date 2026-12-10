@@ -20,9 +20,9 @@ const savedFix = ageMs => ({latitude:36.3501,longitude:127.4311,accuracy:40,capt
 const buttonByText = (doc, text) => [...doc.querySelectorAll('#feed-list button')]
   .find(button => button.textContent === text);
 
-async function fixture(t, {permission='prompt', geo='ok', session:startSession=member, scripts=['note/preview.js','park/integration.js'], storage={}} = {}) {
+async function fixture(t, {linkedCard=null,permission='prompt', geo='ok', session:startSession=member, scripts=['note/preview.js','park/integration.js'], storage={}} = {}) {
   const dom = new JSDOM(read('park/index.html'), {
-    url:'https://fixture.test/park/', runScripts:'outside-only', pretendToBeVisual:true
+    url:'https://fixture.test/park/' + (linkedCard ? '?card='+linkedCard : ''), runScripts:'outside-only', pretendToBeVisual:true
   });
   const w = dom.window, doc = w.document;
   // Park's settings report their state through a MutationObserver; stop it before
@@ -38,12 +38,13 @@ async function fixture(t, {permission='prompt', geo='ok', session:startSession=m
   w.HTMLElement.prototype.scrollTo = () => {};
   w.matchMedia = () => ({matches:false, addEventListener(){}, removeEventListener(){}});
   let session = startSession, authChanged = null;
-  const calls = {position:0, feeds:[], parkPreference:[]};
+  const calls = {position:0, feeds:[], details:[], parkPreference:[]};
   Object.defineProperty(w.navigator, 'permissions', {configurable:true,
     value:{query:async () => ({state:permission, addEventListener(){}, removeEventListener(){}})}});
   Object.defineProperty(w.navigator, 'geolocation', {configurable:true, value:{
     getCurrentPosition(ok, fail) {
       calls.position++;
+      if (geo === 'hold') { calls.finish = () => ok({coords:{latitude:36.3501,longitude:127.4311,accuracy:25},timestamp:Date.now()}); return; }
       if (geo === 'ok') queueMicrotask(() => ok({coords:{latitude:36.3501,longitude:127.4311,accuracy:25},timestamp:Date.now()}));
       else queueMicrotask(() => fail({code:geo === 'denied' ? 1 : 3, message:'failed'}));
     },
@@ -61,8 +62,16 @@ async function fixture(t, {permission='prompt', geo='ok', session:startSession=m
       return {data:null};
     },
     from: () => ({select: () => ({eq: () => ({maybeSingle:async () => ({data:null})})})}),
-    schema: () => ({rpc:async (name, args) => {
+    schema: () => ({from: () => {
+      const rows = {select:()=>rows, eq:()=>rows, not:()=>rows, order:()=>rows, limit:async()=>({data:[]})};
+      return rows;
+    },rpc:async (name, args) => {
           name = name.replace(/^(list_cards|guest_card_feed)_page$/, '$1');
+      if (name==='get_card' && linkedCard) {
+        calls.details.push(args);
+        return {data:{id:linkedCard,kind:'memo',body:'공원 카드',tags:[],background_key:'10',
+          created_at:new Date().toISOString(),distance_band:args.p_lat==null ? null : '3km'}};
+      }
       if (['list_cards','guest_card_feed'].includes(name)) calls.feeds.push({name, args:{...args}});
       return {data: name === 'get_note_state' ? {} : []};
     }})
@@ -193,6 +202,54 @@ test('저장된 위치가 있으면 최신 탭에서도 브라우저 권한 팝�
   assert.equal(f.buttons().includes('위치 확인'), false);
 });
 
+test('이미 허용한 회원은 저장 위치가 같은 지역이어도 최신 카드 거리만 한 번 갱신한다', async t => {
+  const old=savedFix(2*60*1000);
+  const f=await fixture(t,{permission:'granted',geo:'hold',storage:{[lastFixKey(member.user.id)]:JSON.stringify(old)}});
+  assert.ok(await f.until(()=>f.calls.finish));
+  assert.ok(f.calls.feeds.some(({args})=>args.p_sort==='recent'&&args.p_lat==null),'cards appear before GPS');
+  assert.equal(f.positionedFeeds().length,0);
+  f.calls.finish();
+  assert.ok(await f.until(()=>f.positionedFeeds().length===1));
+  assert.equal(f.positionedFeeds()[0].args.p_sort,'recent');
+  assert.equal(f.positionedFeeds()[0].args.p_lat,old.latitude);
+  assert.ok(f.run('positionIsFresh(nearbyPosition)'));
+  assert.equal(f.calls.position,1);
+  f.doc.querySelector('[data-sort="popular"]').click();await f.settle();
+  assert.equal(f.positionedFeeds().at(-1).args.p_sort,'popular');
+  assert.equal(f.calls.position,1,'the refreshed fix is reused');
+});
+
+for(const sort of ['popular','nearby'])test('위치 측정 중 '+sort+' 전환은 한 번만 측정하고 같은 지역의 근처 목록을 보존한다',async t=>{
+  const old=savedFix(60*60*1000);old.latitude+=0.001;
+  const f=await fixture(t,{permission:'granted',geo:'hold',storage:{[lastFixKey(member.user.id)]:JSON.stringify(old)}});
+  assert.ok(await f.until(()=>f.calls.finish));
+  f.doc.querySelector('[data-sort="'+sort+'"]').click();await f.settle();
+  const requests=()=>f.calls.feeds.filter(({args})=>args.p_sort===sort);
+  assert.equal(requests().length,1);
+  assert.equal(requests()[0].args.p_lat,sort==='nearby'?old.latitude:null);
+  f.calls.finish();
+  assert.ok(await f.until(()=>f.run('positionIsFresh(nearbyPosition)')));
+  assert.equal(f.run('nearbyPosition.latitude'),36.3501,'details receive the new fix even if the area is unchanged');
+  assert.equal(f.calls.position,1);
+  assert.equal(requests().length,sort==='nearby'?1:2);
+  if(sort==='popular')assert.equal(requests().at(-1).args.p_lat,36.3501);
+});
+
+test('위치 권한 거절·공원 위치 꺼짐·로그아웃 시 저장 위치를 다시 보내지 않는다',async t=>{
+  const storage={[lastFixKey(member.user.id)]:JSON.stringify(savedFix(60*60*1000))};
+  const denied=await fixture(t,{permission:'denied',storage});
+  assert.ok(await denied.until(()=>!denied.run('nearbyPosition')));
+  assert.equal(denied.calls.position,0);
+  assert.equal(denied.w.localStorage.getItem(lastFixKey(member.user.id)),null);
+  const off=await fixture(t,{permission:'granted',storage:{...storage,[parkKey(member.user.id)]:'false'}});
+  assert.equal(off.calls.position,0);
+  const signedOut=await fixture(t,{permission:'granted',geo:'hold',storage});
+  assert.ok(await signedOut.until(()=>signedOut.calls.finish));
+  await signedOut.changeUser(null);signedOut.calls.finish();await signedOut.settle();
+  assert.equal(signedOut.run('nearbyPosition'),null);
+  for(const page of [denied,off,signedOut])assert.equal(page.positionedFeeds().length,0);
+});
+
 test('한 번 물어본 위치는 앱을 다시 열어도 스스로 다시 묻지 않는다', async t => {
   const first = await fixture(t, {geo:'denied'});
   assert.equal(first.calls.position, 1, 'the first entry asks once');
@@ -231,4 +288,23 @@ test('로그아웃하면 저장된 위치와 자동 측위 기억을 함께 지�
   await f.changeUser(null);
   assert.equal(f.w.localStorage.getItem(autoFixKey(member.user.id)), null);
   assert.equal(f.w.localStorage.getItem(lastFixKey(member.user.id)), null);
+});
+
+test('linked memo paints without waiting, then adds only its distance on an existing grant',async t=>{
+  const linkedCard='12345678-1234-4123-8123-123456789def';
+  const f=await fixture(t,{linkedCard,permission:'granted',geo:'hold'});
+  assert.ok(await f.until(()=>f.calls.finish));
+  const article=f.doc.querySelector('#detail-card-slot article');
+  assert.ok(article);
+  assert.equal(article.querySelector('.meta-tail'),null);
+  f.calls.finish();
+  assert.ok(await f.until(()=>article.querySelector('.meta-tail')?.textContent==='3km'));
+  assert.equal(f.doc.querySelector('#detail-card-slot article'),article);
+  assert.deepEqual(f.calls.details.map(a=>a.p_lat),[null,36.3501]);
+  const prompt=await fixture(t,{linkedCard});
+  assert.equal(prompt.calls.position,0);
+  assert.deepEqual(prompt.calls.details.map(a=>a.p_lat),[null]);
+  const off=await fixture(t,{linkedCard,permission:'granted',storage:{[parkKey(member.user.id)]:'false'}});
+  assert.equal(off.calls.position,0);
+  assert.deepEqual(off.calls.details.map(a=>a.p_lat),[null]);
 });

@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'..');
 const row=(id,body,band,extra={})=>({id,body,distance_band:band,kind:'memo',tags:[],...extra});
 const cards=[row('a','첫 카드','근처'),row('b','둘째 카드','2km'),row('c','먼 카드','12km'),row('z','숨김','근처',{tags:['19금']})];
 
-async function setup({now=Date.now(),granted=false,user='member',installed=false,guestFix,nativeFix,replies,weather,nearby=cards,recent=[row('pub','공개 원글',null)],publicItems=[],district}={}) {
+async function setup({now=Date.now(),granted=false,user='member',installed=false,storage=new Map([['ojjuda.glasses.location.v1:member','on']]),guestFix,nativeFix,replies,weather,nearby=cards,recent=[row('pub','공개 원글',null)],publicItems=[],district}={}) {
   const elements=new Map(), window=new EventTarget();
   const get=id=>{
     if(!elements.has(id))elements.set(id,Object.assign(new EventTarget(),{parentElement:{},textContent:'',focus(){},hidden:false}));
@@ -16,7 +16,9 @@ async function setup({now=Date.now(),granted=false,user='member',installed=false
   };
   const document=Object.assign(new EventTarget(),{getElementById:get,hidden:false,documentElement:{dataset:installed?{evenApp:'1'}:{}}});
   const perm=Object.assign(new EventTarget(),{state:granted?'granted':'prompt'});
-  let clock=now,tick,pref,auth;
+  let clock=now,tick,auth;
+  window.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)};
+  const locationCalls=[];
   class Clock extends Date {static now(){return clock;}}
   const calls=[];
   const db={auth:{onAuthStateChange(cb){
@@ -33,13 +35,13 @@ async function setup({now=Date.now(),granted=false,user='member',installed=false
   }};}};}};
   window.OjjudaGetClient=async()=>db;
   window.OJJUDA_CONFIG={supabaseUrl:'https://example.test',supabaseKey:'test'};
-  window.OjjudaLocation={preference:async()=>({enabled:true}),authorizePosition:async()=>({}),
+  window.OjjudaLocation={preference:async()=>({enabled:true}),authorizePosition:async(_db,_id,opts)=>{locationCalls.push(opts);return {};},
     readGuestPosition:guestFix || (async()=>({latitude:37.56654,longitude:126.9781,accuracy:12,capturedAt:clock})),
     weatherGrid:()=>({nx:60,ny:127}),
-    observe(_db,_acct,cb){pref=cb;return ()=>{};},
-    parkChoice:()=>({enabled:true,version:0}),observePark(_id,cb){pref=cb;return ()=>{};},
+    parkChoice:()=>assert.fail('must not read the Park switch'),
+    observePark:()=>assert.fail('must not subscribe to the Park switch'),
     weatherCell:()=>({nx:60,ny:127}),
-    readPosition:async()=>({latitude:37.5665,longitude:126.978,accuracy:5,speed:3,capturedAt:clock})};
+    readPosition:async opts=>{locationCalls.push(opts);return {latitude:37.5665,longitude:126.978,accuracy:5,speed:3,capturedAt:clock};}};
   window.OjjudaEvenG2={readPhonePosition:nativeFix};
   const ctx={window,document,location:{href:'https://ojjuda.kr/park/glasses.html'},URL,URLSearchParams,Date:Clock,
     navigator:{permissions:{query:async()=>perm}},Intl,AbortController,CustomEvent,setInterval:cb=>(tick=cb,1),clearInterval(){},clearTimeout,
@@ -52,7 +54,7 @@ async function setup({now=Date.now(),granted=false,user='member',installed=false
   vm.runInNewContext(readFileSync(path.join(root,'note/glasses.js'),'utf8').replace(/^import .*?;\r?\n/gm,''),ctx);
   await delay(20);
   return {window,document,perm,get,calls,hud:window.OJJUDA_GLASS_PREVIEW,
-    revoke:()=>pref({enabled:false}),signOut:()=>auth('SIGNED_OUT',null),advance:ms=>{clock+=ms;tick();}};
+    locationCalls,revoke:()=>{perm.state='denied';perm.dispatchEvent(new Event('change'));},signOut:()=>auth('SIGNED_OUT',null),advance:ms=>{clock+=ms;tick();}};
 }
 
 test('current location on entry, nearby cards, consented weather, stale speed and location off',async()=>{
@@ -72,7 +74,33 @@ test('current location on entry, nearby cards, consented weather, stale speed an
   advance(12000);assert.equal(get('glass-speed').textContent,'— km/h');
   revoke();assert.equal(hud.getView().card,null);assert.equal(get('glass-first-distance').textContent,'');
   get('glass-sample').onclick();assert.equal(hud.getView().sample,true);
-  signOut();assert.equal(hud.getView().card,null);assert.equal(get('glass-weather').textContent,'날씨 · 현재 위치');
+  signOut();assert.equal(hud.getView().card,null);assert.equal(get('glass-weather').textContent,'날씨 · 위치 꺼짐');
+});
+test('member glasses need their own first opt-in, persist only that choice and ignore Park changes',async()=>{
+  const key='ojjuda.glasses.location.v1:member',storage=new Map();
+  const f=await setup({granted:true,storage});
+  assert.deepEqual(f.calls.map(c=>c.params.p_sort),['recent']);
+  assert.equal(f.locationCalls.length,0);
+  await f.get('glass-locate').onclick();await delay(0);
+  assert.equal(f.get('glass-first-distance').textContent,'1km 이내');
+  assert.ok(f.locationCalls.some(o=>o.weather));
+  assert.ok(f.locationCalls.some(o=>o.cache===false && o.fresh));
+  assert.ok(f.locationCalls.every(o=>o.parkGlasses===true && !o.parkCard));
+  assert.deepEqual([...storage],[[key,'on']]);
+  f.window.dispatchEvent(Object.assign(new Event('storage'),{key:'ojjuda.park.location',newValue:'off'}));
+  assert.equal(f.get('glass-first-distance').textContent,'1km 이내');
+  const peer=await setup({granted:true,storage});
+  assert.equal(peer.get('glass-first-distance').textContent,'1km 이내');
+  f.get('glass-locate').onclick();
+  assert.deepEqual([...storage],[[key,'off']]);
+  peer.window.dispatchEvent(Object.assign(new Event('storage'),{key,newValue:'off'}));
+  assert.equal(peer.get('glass-first-distance').textContent,'');
+  assert.equal(peer.get('glass-weather').textContent,'날씨 · 위치 꺼짐');
+  const reload=await setup({granted:true,storage});
+  assert.deepEqual(reload.calls.map(c=>c.params.p_sort),['recent']);
+  await reload.get('glass-locate').onclick();
+  const another=await setup({granted:true,user:'second',storage});
+  assert.equal(another.locationCalls.length,0);
 });
 test('a coarse fix moves the city, the cards and the weather but never the speed',async()=>{
   const {get,hud,calls,advance}=await setup({granted:true});

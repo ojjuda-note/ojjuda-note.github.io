@@ -140,3 +140,28 @@ test('feedback records the version embedded in the running Park page', t => {
   meta.remove();
   assert.equal(f.support.getAppVersion(), '', 'a missing version must not invent an obsolete beta release');
 });
+
+test('like and bookmark refresh keep the visible distance only while Park location is enabled', async t => {
+  const f = fixture(t);
+  f.rows[0].distance_band = '2km';
+  await f.load('nearby');
+  const band = () => f.doc.querySelector('#feed-list article .meta-tail')?.textContent;
+  assert.equal(band(), '2km');
+  f.run(`noteState = {is_restricted:false};
+    client.schema = () => ({from: table => {
+      if(table === 'reactions') return {insert:async()=>({error:null})};
+      const q = {select:()=>q,eq:()=>q,maybeSingle:async()=>({data:{
+        id:'${id(1)}',kind:'memo',body:'카드 1',tags:[],background_key:'10',is_liked:true,
+        created_at:new Date().toISOString()
+      }})};
+      return q;
+    }});`);
+  await f.run(`toggleReaction('${id(1)}','like')`);
+  assert.equal(f.run(`cache.get('${id(1)}').is_liked`), true);
+  assert.equal(band(), '2km');
+  await f.run(`toggleReaction('${id(1)}','bookmark')`);
+  assert.equal(band(), '2km');
+  f.w.OjjudaLocation.parkChoice = () => ({enabled:false});
+  await f.run(`toggleReaction('${id(1)}','bookmark')`);
+  assert.equal(band(), undefined);
+});
