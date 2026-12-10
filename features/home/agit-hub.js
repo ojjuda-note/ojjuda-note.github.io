@@ -257,7 +257,7 @@
             <span class="agit-life-art agit-life-art--scene"><img src="/features/home/theme-illustrations/classic.webp" alt="" width="960" height="640" loading="lazy"></span>
             <span class="agit-life-title"><strong>오쭈다 같이</strong><small>일기 · 사진 · 일정</small></span>
           </a>
-          
+
         </div>
       </section>
       <nav class="agit-reading-grid" aria-label="바이오리듬과 오늘의 운세">
