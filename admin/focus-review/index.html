@@ -4,38 +4,25 @@
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ziezbdjofcugznowiuda.supabase.co wss://ziezbdjofcugznowiuda.supabase.co; object-src 'none'; base-uri 'none'">
 <title>포커스 검토 | 오쭈다 관리자</title>
-<link rel="stylesheet" href="/policies/policy.css"><link rel="stylesheet" href="review.css?v=20261210-focus-review2">
-<script defer src="/shared/vendor/supabase-js/2.117.2/supabase.js"></script><script defer src="/config.js"></script><script defer src="review.js?v=20261210-focus-review3"></script>
+<link rel="stylesheet" href="/policies/policy.css"><link rel="stylesheet" href="review.css?v=20261210-learning4">
+<script defer src="/shared/vendor/supabase-js/2.117.2/supabase.js"></script><script defer src="/config.js"></script><script defer src="review.js?v=20261210-learning4"></script>
 </head><body><main>
 <nav class="top-links"><a class="top" href="/admin/">관리자 홈</a><a class="top" href="/world.html?tab=hub">오쭈다 홈</a></nav>
 <article class="card"><h1>포커스 검토</h1>
-<p>사진 검토는 두 가지예요. 직접 보정한 전후 사진의 조절값은 공동 AI 보정에 반영하고, 참고 사진의 축소본과 구도·색감 정보는 공동 참고 사진 학습의 검토 자료로 씁니다.</p>
-<nav class="tabs" role="tablist" aria-label="검토 종류">
-<button type="button" role="tab" id="tab-detail" aria-controls="panel-detail" aria-selected="true">수동 상세보정</button>
-<button type="button" role="tab" id="tab-reference" aria-controls="panel-reference" aria-selected="false">참고 사진</button>
-</nav>
+<p>참고 사진과 수동 보정 전후 사진을 확인하고, 학습에 사용할 사진을 골라 주세요.</p>
 <p id="status" role="status" aria-live="polite">관리자 권한을 확인하고 있어요.</p>
 <a id="login" href="/?auth=login&amp;next=world" hidden>관리자로 로그인하기</a>
 <button type="button" id="retry" hidden>다시 불러오기</button>
-<section id="panel-detail" role="tabpanel" aria-labelledby="tab-detail" hidden>
-<label for="queue">검토할 사진</label>
+<section id="inbox" hidden>
+<label for="queue">접수된 사진</label>
 <div class="tools"><select id="queue"></select><button id="refresh" type="button">새로고침</button></div>
-<section id="comparison" hidden aria-label="보정 비교">
-<div class="pair">
+<section id="preview" hidden>
+<div class="pair" id="comparison" hidden>
 <figure><figcaption>보정 전</figcaption><img id="before" alt="수동 보정 전 사진"></figure>
 <figure><figcaption>보정 후</figcaption><img id="after" alt="수동 보정 후 사진"></figure>
 </div>
-<h2>변경한 항목</h2><dl id="settings"></dl>
-<div class="actions"><button id="approve" type="button">승인하고 학습에 반영</button><button id="reject" type="button">반려</button></div>
-</section>
-</section>
-<section id="panel-reference" role="tabpanel" aria-labelledby="tab-reference" hidden>
-<label for="ref-queue">검토할 참고 사진</label>
-<div class="tools"><select id="ref-queue"></select><button id="ref-refresh" type="button">새로고침</button></div>
-<section id="ref-preview" hidden aria-label="참고 사진 검토">
-<figure class="shot"><figcaption>참고 사진 축소본</figcaption><img id="ref-photo" alt="참고 사진 축소본"></figure>
-<h2>구도·색감 정보</h2><dl id="ref-look"></dl>
-<div class="actions"><button id="ref-approve" type="button">승인하고 공동 학습에 반영</button><button id="ref-reject" type="button">반려</button></div>
-</section>
-</section>
+<figure class="shot" id="reference" hidden><figcaption>참고 사진</figcaption><img id="ref-photo" alt="등록한 참고 사진"></figure>
+<h2 id="fields"></h2><dl id="settings"></dl>
+<div class="actions"><button id="approve" type="button" disabled>AI 학습에 추가</button><button id="reject" type="button" disabled>반려</button></div>
+</section></section>
 </article></main></body></html>

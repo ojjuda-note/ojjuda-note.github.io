@@ -86,6 +86,22 @@ public class FocusSettingsTest {
         }
     }
 
+    @Test public void openingUnifiedSettingsPreservesMixedEarlierChoices() {
+        android.content.Context app=RuntimeEnvironment.getApplication();
+        DetailReviewClient.setConsent(app,false);
+        ReferenceReviewClient.setConsent(app,true);
+        CommunityLearning.preferences(app).edit().putBoolean(ReferenceAlbum.OVERLAY,false).commit();
+        try(ActivityController<FocusSettingsActivity> screen=Robolectric.buildActivity(FocusSettingsActivity.class).setup()){
+            View root=screen.get().getWindow().getDecorView();
+            find(root,"참고 사진").performClick();
+            assertNotNull(find(root,"구도·색감 자동 적용 · 일부 적용"));
+            find(root,"사진 AI 학습 · 참고 사진만").performClick();
+            ShadowAlertDialog.getLatestAlertDialog().cancel();
+            assertFalse(DetailReviewClient.allowed(app));
+            assertTrue(ReferenceReviewClient.allowed(app));
+        }
+    }
+
     @Test public void oldStorageCombinationsKeepTheirMeaningWhenSettingsOpens() {
         String[] labels={"보정본 바로 저장","보정본 저장 후 보기","보정본 저장 · 추가 편집 보관","보정본 저장 후 보기 · 추가 편집"};
         android.content.Context context=RuntimeEnvironment.getApplication();

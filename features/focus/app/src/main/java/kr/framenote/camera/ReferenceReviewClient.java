@@ -26,14 +26,9 @@ import java.util.concurrent.TimeUnit;
 /**
  * Reference-photo previews enter this private, retryable queue only after a saved consent choice.
  * The numeric community statistics in CommunityLearning stay separate: nothing here is sent
- * unless the person answers '예' to the reference-photo review question.
+ * until the person authorizes review of this type of photo.
  */
 final class ReferenceReviewClient {
-    static final String QUESTION = "참고 사진 축소본을 AI 학습·검토에 제공할까요?";
-    static final String NOTICE = "‘예’를 선택한 뒤 추가하는 참고 사진부터 대상으로 해요.";
-    static final String DETAILS = "예를 선택하면 이후 새로 추가하는 참고 사진의 축소본(최대 960px)과 장면 종류·밝기·색감·인물 위치·크기 정보를 검토 담당자에게 보내요. "
-            + "위치·촬영 기기 같은 원본 메타데이터는 지운 뒤 보내요. 검토 담당자가 승인한 구도·색감 정보만 공동 참고 사진 학습 자료로 쓰여요. "
-            + "사진을 삭제하거나 아니요를 선택하면 서버에 남은 내 사진도 함께 철회해요.";
     private static final String CHOICE = "referenceReview.choice";
     private static final String INSTALL = "referenceReview.install";
     private static final String GENERATION = "referenceReview.generation";
@@ -65,7 +60,7 @@ final class ReferenceReviewClient {
     }
 
     static boolean participating(Context context) {
-        return preferences(context).contains(CHOICE) && allowed(context);
+        return hasChoice(context) && allowed(context) && !PhotoLearning.changing(context);
     }
 
     private static SharedPreferences preferences(Context context) {

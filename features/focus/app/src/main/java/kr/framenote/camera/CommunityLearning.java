@@ -73,6 +73,9 @@ final class CommunityLearning {
         ReferenceReviewClient.schedule(app);
         if(pending!=null)pending.cancel(false);
         pending=worker.schedule(()->{
+            if(!PhotoLearning.resume(app))return;
+            DetailReviewClient.schedule(app);
+            ReferenceReviewClient.schedule(app);
             try{sync(ReferenceAlbum.get(app).getWritableDatabase(),prefs,new CommunityTransport(),System.currentTimeMillis());}
             catch(android.database.sqlite.SQLiteException ignored){/* Local camera operation can continue. */}
             ApprovedDetailModel.sync(prefs,new CommunityTransport(),System.currentTimeMillis());

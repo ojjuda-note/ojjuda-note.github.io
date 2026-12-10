@@ -13,117 +13,33 @@
   const scenes = {face:'얼굴', body:'체형', mixed:'얼굴·체형'};
   const kinds = {color:'색감·풍경', portrait:'인물 상반신', full:'인물 전신', horizon:'지평선', layout:'배치'};
   const dates = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
-  let client, member = null, authorized = false, tab = 'detail';
-  // 수동 상세보정 state
-  let chosen, epoch = 0, busy = false, readable = false;
-  // 참고 사진 state
-  let refChosen, refEpoch = 0, refBusy = false;
-  const say = value => { el('status').textContent = value; };
-
-  function clearPhoto() {
-    ++epoch;
-    chosen = null;
-    readable = false;
-    el('approve').disabled = true;
-    el('comparison').hidden = true;
-    el('before').removeAttribute('src');
-    el('after').removeAttribute('src');
-    el('settings').replaceChildren();
-  }
-  function clearReference() {
-    ++refEpoch;
-    refChosen = null;
-    el('ref-approve').disabled = true;
-    el('ref-preview').hidden = true;
-    el('ref-photo').removeAttribute('src');
-    el('ref-look').replaceChildren();
-  }
-  function lock(value) {
-    busy = value;
-    for (const id of ['queue','refresh','reject']) el(id).disabled = value;
-    el('approve').disabled = value || !readable;
-  }
-  function refLock(value) {
-    refBusy = value;
-    for (const id of ['ref-queue','ref-refresh','ref-reject']) el(id).disabled = value;
-    el('ref-approve').disabled = value || !refChosen;
-  }
-  function showError(text) { say(text); el('retry').hidden = false; }
-  async function rpc(method,args = {}) {
-    const {data,error} = await client.rpc('focus_detail_'+method,args);
-    if (error) throw error;
-    return data;
-  }
-  async function refRpc(method,args = {}) {
-    const {data,error} = await client.rpc('focus_reference_'+method,args);
-    if (error) throw error;
-    return data;
-  }
   const percent = value => typeof value === 'number' ? Math.round(value*100)+'%' : '—';
   const signed = value => typeof value === 'number' ? (value>0?'+':'')+value.toFixed(2) : '—';
+  const say = message => { el('status').textContent=message; };
+  let client, member=null, authorized=false, generation=0, selected=null, readable=false, busy=false;
+  let inbox=[];
 
-  async function display(id, note = '') {
-    clearPhoto();
-    const version = epoch;
-    if (!id) {say(note || '검토할 사진이 없어요.'); return;}
-    say((note ? note+' ' : '')+'비교 사진을 불러오고 있어요.');
-    try {
-      const item = await rpc('preview',{p_request:id});
-      if (epoch !== version) return;
-      for (const [key,value] of Object.entries(item.settings)) {
-        if (!value || !Object.hasOwn(labels,key)) continue;
-        const dt = document.createElement('dt'), dd = document.createElement('dd');
-        dt.textContent = labels[key]; dd.textContent = value > 0 ? '+'+value : String(value);
-        el('settings').append(dt,dd);
-      }
-      el('before').src = 'data:image/jpeg;base64,'+item.before;
-      el('after').src = 'data:image/jpeg;base64,'+item.photo;
-      try {
-        await Promise.all([el('before').decode(),el('after').decode()]);
-      } catch {
-        if (version !== epoch) return;
-        chosen = id;
-        el('comparison').hidden = false;
-        showError('비교 사진을 표시할 수 없어요. 새로고침하거나 이 요청을 반려해 주세요.');
-        return;
-      }
-      if (version !== epoch) return;
-      chosen = id;
-      readable = true;
-      el('approve').disabled = busy;
-      el('comparison').hidden = false;
-      say((note ? note+' ' : '')+'두 사진과 변경한 항목을 확인해 주세요.');
-    } catch {
-      if (version !== epoch) return;
-      clearPhoto(); showError('비교 사진을 열 수 없어요. 목록을 새로 불러와 주세요.');
-    }
+  async function rpc(kind,method,args={}){
+    const {data,error}=await client.rpc('focus_'+kind+'_'+method,args);
+    if(error)throw error;
+    return data;
   }
-  async function load(note = '') {
-    clearPhoto();
-    const version = epoch;
-    el('retry').hidden = true;
-    say(note || '검토할 사진을 불러오고 있어요.');
-    try {
-      const rows = await rpc('queue');
-      if (epoch !== version) return;
-      const choices = rows.map((row,i) => new Option((i+1)+'. '+scenes[row.scene]+' · '+dates.format(new Date(row.created_at)),row.id));
-      el('queue').replaceChildren(...choices);
-      await display(rows[0]?.id,note && !rows.length ? note+' 검토할 사진이 없어요.' : note);
-    } catch {
-      if (version === epoch) showError('검토 목록을 불러오지 못했어요. 다시 시도해 주세요.');
-    }
+  function clear(){
+    generation++;
+    selected=null;readable=false;busy=false;
+    el('preview').hidden=true;
+    for(const id of ['before','after','ref-photo'])el(id).removeAttribute('src');
+    el('settings').replaceChildren();
+    el('retry').hidden=true;
+    controls();
   }
-
-  async function refDisplay(id, note = '') {
-    clearReference();
-    const version = refEpoch;
-    if (!id) {say(note || '검토할 참고 사진이 없어요.'); return;}
-    say((note ? note+' ' : '')+'참고 사진을 불러오고 있어요.');
-    try {
-      const item = await refRpc('preview',{p_request:id});
-      if (refEpoch !== version) return;
-      const look = item.look || {};
-      const rows = [
+  function controls(){
+    el('queue').disabled=busy;el('refresh').disabled=busy;
+    el('approve').disabled=busy||!readable;el('reject').disabled=busy||!selected;
+  }
+  function referenceFields(item){
+    const look=item.look;
+      return [
         ['장면', kinds[look.kind] || kinds[item.scene] || item.scene],
         ['밝기', percent(look.light)],
         ['명암 폭', percent(look.range)],
@@ -137,134 +53,106 @@
         ['조리개', look.f_number ? 'f/'+look.f_number : '—'],
         ['측정 밝기', item.luma == null ? '—' : item.luma+' / 255']
       ];
-      for (const [label,value] of rows) {
-        const dt = document.createElement('dt'), dd = document.createElement('dd');
-        dt.textContent = label; dd.textContent = String(value);
-        el('ref-look').append(dt,dd);
-      }
-      el('ref-photo').src = 'data:image/jpeg;base64,'+item.photo;
-      try {
-        await el('ref-photo').decode();
-      } catch {
-        if (refEpoch !== version) return;
-        refChosen = id;
-        el('ref-preview').hidden = false;
-        showError('참고 사진을 표시할 수 없어요. 새로고침하거나 이 요청을 반려해 주세요.');
-        return;
-      }
-      if (refEpoch !== version) return;
-      refChosen = id;
-      el('ref-approve').disabled = refBusy;
-      el('ref-preview').hidden = false;
-      say((note ? note+' ' : '')+'축소본과 구도·색감 정보를 확인해 주세요.');
-    } catch {
-      if (refEpoch !== version) return;
-      clearReference(); showError('참고 사진을 열 수 없어요. 목록을 새로 불러와 주세요.');
+  }
+  function appendFields(entries){
+    for(const [key,value] of entries){
+      const dt=document.createElement('dt'), dd=document.createElement('dd');
+      dt.textContent=key;dd.textContent=String(value);el('settings').append(dt,dd);
     }
   }
-  async function refLoad(note = '') {
-    clearReference();
-    const version = refEpoch;
-    el('retry').hidden = true;
-    say(note || '검토할 참고 사진을 불러오고 있어요.');
-    try {
-      const rows = await refRpc('queue');
-      if (refEpoch !== version) return;
-      const choices = rows.map((row,i) => new Option((i+1)+'. '+(kinds[row.scene]||row.scene)+' · '+dates.format(new Date(row.created_at)),row.id));
-      el('ref-queue').replaceChildren(...choices);
-      await refDisplay(rows[0]?.id,note && !rows.length ? note+' 검토할 참고 사진이 없어요.' : note);
-    } catch {
-      if (version === refEpoch) showError('참고 사진 목록을 불러오지 못했어요. 다시 시도해 주세요.');
+  async function display(row,note=''){
+    clear();
+    const version=generation;
+    if(!row){say([note,'검토할 사진이 없어요.'].filter(Boolean).join(' '));return;}
+    say(note||'사진을 불러오고 있어요.');
+    try{
+      const item=await rpc(row.kind,'preview',{p_request:row.id});
+      if(version!==generation)return;
+      const ref=row.kind==='reference';
+      el('comparison').hidden=ref;el('reference').hidden=!ref;
+      el('fields').textContent=ref?'구도·색감':'직접 바꾼 조절값';
+      appendFields(ref?referenceFields(item):Object.entries(item.settings)
+        .filter(([key,value])=>value&&Object.hasOwn(labels,key))
+        .map(([key,value])=>[labels[key],value>0?'+'+value:value]));
+      const photos=ref?[['ref-photo',item.photo]]:[['before',item.before],['after',item.photo]];
+      selected=row;
+      await Promise.all(photos.map(([id,jpeg])=>{
+        el(id).src='data:image/jpeg;base64,'+jpeg;return el(id).decode();
+      }));
+      if(version!==generation)return;
+      readable=true;el('preview').hidden=false;controls();
+      say(note||'사진을 확인한 뒤 AI 학습에 추가할 수 있어요.');
+    }catch{
+      if(version!==generation)return;
+      el('preview').hidden=!selected;controls();el('retry').hidden=false;
+      say('사진을 확인할 수 없어요. 다시 불러와 주세요.');
     }
   }
-
-  function signedOut() {
-    authorized = false;
-    clearPhoto(); clearReference();
-    el('queue').replaceChildren(); el('ref-queue').replaceChildren();
-    el('panel-detail').hidden = true; el('panel-reference').hidden = true;
-    el('login').hidden = false; el('retry').hidden = true;
-    say('관리자 계정으로 로그인해 주세요.');
-  }
-  function selectTab(next) {
-    tab = next;
-    el('tab-detail').setAttribute('aria-selected',String(next==='detail'));
-    el('tab-reference').setAttribute('aria-selected',String(next==='reference'));
-    clearPhoto(); clearReference();
-    el('retry').hidden = true;
-    if (!authorized) {say('관리자 계정으로 로그인해 주세요.'); return;}
-    el('panel-detail').hidden = next!=='detail';
-    el('panel-reference').hidden = next!=='reference';
-    if (next==='detail') load(); else refLoad();
-  }
-  async function check() {
-    clearPhoto(); clearReference();
-    el('panel-detail').hidden = true; el('panel-reference').hidden = true;
-    el('login').hidden = true; el('retry').hidden = true;
-    const version = epoch;
-    try {
-      const {data,error} = await client.rpc('is_admin');
-      if (version !== epoch) return;
-      if (error) throw error;
-      if (data !== true) {signedOut(); return;}
-      authorized = true;
-      el('panel-detail').hidden = tab!=='detail';
-      el('panel-reference').hidden = tab!=='reference';
-      await (tab==='detail' ? load() : refLoad());
-    } catch {
-      if (version === epoch) showError('관리자 권한을 확인하지 못했어요. 다시 시도해 주세요.');
+  async function load(note=''){
+    clear();
+    const version=generation;
+    inbox=[];el('queue').replaceChildren();say(note||'접수 목록을 불러오고 있어요.');
+    try{
+      const groups=await Promise.all(['reference','detail'].map(async kind=>
+        (await rpc(kind,'queue')).map(row=>({...row,kind}))));
+      if(version!==generation)return;
+      inbox=groups.flat().sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||a.id.localeCompare(b.id));
+      el('queue').replaceChildren(...inbox.map((row,i)=>new Option(
+        (row.kind==='reference'?'참고 사진 · '+kinds[row.scene]:'수동 보정 · '+scenes[row.scene])
+        +' · '+dates.format(new Date(row.created_at)),String(i))));
+      await display(inbox[0],note);
+    }catch{
+      if(version!==generation)return;
+      el('retry').hidden=false;say('목록을 불러오지 못했어요.');
     }
   }
-  async function decide(action) {
-    if (busy || !chosen || (action==='approve' && !readable)) return;
-    const id = chosen, version = epoch;
-    lock(true);
-    try {
-      const result = await rpc('decide',{p_request:id,p_action:action});
-      if (version !== epoch) return;
-      await load(result.status==='approved' ? '승인한 조절값을 학습에 반영했어요.' : '반려했어요.');
-    } catch {
-      if (version === epoch) await load('처리 결과를 확인할 수 없어 목록을 다시 불러왔어요.');
-    } finally {lock(false);}
+  function lockInbox(){
+    clear();authorized=false;inbox=[];el('queue').replaceChildren();el('inbox').hidden=true;
   }
-  async function refDecide(action) {
-    if (refBusy || !refChosen) return;
-    const id = refChosen, version = refEpoch;
-    refLock(true);
-    try {
-      const result = await refRpc('decide',{p_request:id,p_action:action});
-      if (version !== refEpoch) return;
-      await refLoad(result.status==='approved' ? '승인한 구도·색감 정보를 공동 학습 자료로 보관했어요.' : '반려했어요.');
-    } catch {
-      if (version === refEpoch) await refLoad('처리 결과를 확인할 수 없어 목록을 다시 불러왔어요.');
-    } finally {refLock(false);}
+  async function check(){
+    lockInbox();const version=generation;el('login').hidden=true;
+    try{
+      const {data,error}=await client.rpc('is_admin');
+      if(version!==generation)return;
+      if(error)throw error;
+      if(data!==true){el('login').hidden=false;say('관리자 계정으로 로그인해 주세요.');return;}
+      authorized=true;el('inbox').hidden=false;await load();
+    }catch{
+      if(version!==generation)return;
+      el('retry').hidden=false;say('관리자 권한을 확인할 수 없어요.');
+    }
   }
-
-  el('retry').onclick = () => client ? check() : location.reload();
-  el('refresh').onclick = () => load();
-  el('ref-refresh').onclick = () => refLoad();
-  el('queue').onchange = () => display(el('queue').value);
-  el('ref-queue').onchange = () => refDisplay(el('ref-queue').value);
-  el('approve').onclick = () => decide('approve');
-  el('reject').onclick = () => decide('reject');
-  el('ref-approve').onclick = () => refDecide('approve');
-  el('ref-reject').onclick = () => refDecide('reject');
-  el('tab-detail').onclick = () => selectTab('detail');
-  el('tab-reference').onclick = () => selectTab('reference');
-  window.addEventListener('pagehide',() => {clearPhoto();clearReference();});
-  window.addEventListener('pageshow',e => { if (e.persisted && client) check(); });
-  try {
-    client = await window.OjjudaGetClient();
-    client.auth.onAuthStateChange((event,session) => {
-      const next = session?.user?.id || null;
-      if (event==='SIGNED_OUT') {member=null;signedOut();return;}
-      if (event==='INITIAL_SESSION') {member=next;return;}
-      if (next!==member) {
-        member=next;clearPhoto();clearReference();
-        el('panel-detail').hidden=true;el('panel-reference').hidden=true;
-        setTimeout(check,0);
+  async function decide(action){
+    if(!authorized||busy||!selected||(action==='approve'&&!readable))return;
+    const row=selected,version=generation;
+    busy=true;controls();
+    try{
+      const result=await rpc(row.kind,'decide',{p_request:row.id,p_action:action});
+      if(version!==generation)return;
+      if(result.id!==row.id||result.status!==(action==='approve'?'approved':'rejected'))throw new Error();
+      await load(action==='approve'?'AI 학습에 추가했어요.':'반려했어요.');
+    }catch{
+      if(version===generation)await load('처리 결과를 확인할 수 없어 목록을 다시 불러왔어요.');
+    }
+  }
+  el('retry').onclick=()=>client?check():location.reload();
+  el('refresh').onclick=()=>load();
+  el('queue').onchange=()=>display(inbox[el('queue').selectedIndex]);
+  el('approve').onclick=()=>decide('approve');
+  el('reject').onclick=()=>decide('reject');
+  window.addEventListener('pagehide',lockInbox);
+  window.addEventListener('pageshow',e=>{if(e.persisted&&client)check();});
+  try{
+    client=await window.OjjudaGetClient();
+    client.auth.onAuthStateChange((event,session)=>{
+      const next=session?.user?.id||null;
+      if(event==='INITIAL_SESSION'){member=next;return;}
+      if(event==='SIGNED_OUT'||next!==member){
+        member=next;lockInbox();
+        if(next)setTimeout(check,0);
+        else{el('login').hidden=false;say('관리자 계정으로 로그인해 주세요.');}
       }
     });
     await check();
-  } catch {showError('관리 화면에 연결하지 못했어요. 다시 시도해 주세요.');}
+  }catch{el('retry').hidden=false;say('관리 화면에 연결할 수 없어요.');}
 })();

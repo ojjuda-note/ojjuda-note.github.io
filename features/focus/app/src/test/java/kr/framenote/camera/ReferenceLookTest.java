@@ -55,7 +55,6 @@ public class ReferenceLookTest {
             FocusSettingsActivity screen=activity.get();View root=screen.getWindow().getDecorView();
             FocusSettingsTest.find(root,"참고 사진").performClick();
             FocusSettingsTest.find(root,"참고 사진 추가").performClick();
-            FocusSettingsTest.pick(0);
             org.robolectric.shadows.ShadowActivity.IntentForResult pick=Shadows.shadowOf(screen).getNextStartedActivityForResult();
             assertEquals(Intent.ACTION_OPEN_DOCUMENT,pick.intent.getAction());assertEquals("image/*",pick.intent.getType());
             screen.onActivityResult(pick.requestCode,Activity.RESULT_CANCELED,null);

@@ -6,14 +6,11 @@ main{max-width:64rem;margin:auto;padding:1rem}
 select,button{font:inherit;min-height:44px;padding:.55rem .8rem;border-radius:.5rem}
 select{max-width:100%;flex:1;min-width:0}
 button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}
-.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:1rem 0 .2rem;padding-bottom:.6rem;border-bottom:1px solid rgba(0,0,0,.14)}
-.tabs button{border:1px solid rgba(0,0,0,.2);background:transparent;font-weight:650}
-.tabs button[aria-selected=true]{background:#284d43;border-color:#284d43;color:#fff}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
 figure{margin:0}figcaption{font-size:.9rem;font-weight:650;margin:.25rem 0}
 figure img{display:block;width:100%;height:auto;max-height:60svh;object-fit:contain;background:#292a2c;border-radius:.5rem}
 .shot img{max-height:52svh}
 dl{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1rem;margin-bottom:1.4rem}
 dd{font-variant-numeric:tabular-nums;margin:0}
-#approve,#ref-approve{background:#284d43;color:white}
+#approve{background:#284d43;color:white}
 @media(max-width:520px){.pair{grid-template-columns:minmax(0,1fr)}}
