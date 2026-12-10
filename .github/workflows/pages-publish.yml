@@ -14,7 +14,6 @@ on:
       - '!README.md'
       - '!.gitignore'
       - '!_config.yml'
-      - 'scripts/build-fanpage-hub.mjs'
       - 'scripts/build-agit-shell.mjs'
       - 'scripts/build-certified-restaurant-catalog.cjs'
       - 'scripts/stage-play-store-scope.mjs'
@@ -146,12 +145,6 @@ jobs:
         run: |
           python scripts/stage-janggi-engine.py "$RUNNER_TEMP/ojjuda-public"
           node tests/janggi-engine-smoke.cjs "$RUNNER_TEMP/ojjuda-public"
-      - name: Restore freely licensed fan photos
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/ojjuda-fan-photo-cache
-          key: fan-commons-webp-v1-${{ hashFiles('features/fanpages/artists.js', 'features/fanpages/artists-extra.js') }}
-          restore-keys: fan-commons-webp-v1-
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
@@ -207,18 +200,6 @@ jobs:
           assert all((output / (game + '.mp3')).stat().st_size > 100000 for game in SCORES)
           assert (output / 'INSTRUMENT-CREDITS.txt').is_file()
           PYTHON
-      - name: Stage authorized Wikimedia photos as local WebP
-        shell: bash
-        run: |
-          set -euo pipefail
-          python -m pip install --quiet --disable-pip-version-check 'Pillow==11.3.0'
-          python scripts/mirror-fanpage-commons.py \
-            --source features/fanpages/artists.js \
-            --source features/fanpages/artists-extra.js \
-            --cache "$RUNNER_TEMP/ojjuda-fan-photo-cache" \
-            --output "$RUNNER_TEMP/ojjuda-public/features/fanpages"
-      - name: Build fanpage hub summaries from staged artist data
-        run: node scripts/build-fanpage-hub.mjs "$RUNNER_TEMP/ojjuda-public/features/fanpages"
       - name: Build the app icons for today's Korean calendar date
         shell: bash
         run: |
