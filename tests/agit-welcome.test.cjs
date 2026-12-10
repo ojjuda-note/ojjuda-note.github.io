@@ -536,6 +536,25 @@ test('a signed-in champion consumes an older false overtake and sees a regular g
   assert.ok(f.settings.agitWelcome.consumed.includes(id));
 });
 
+test('a signed-in champion overtaken in the top ten sees the rank greeting without an explicit personal rank', async t => {
+  const f = welcomeFixture(t), month = '2026-11', today = '2026-11-19';
+  const other = { me: false, score: 55 };
+  f.settings.agitWelcome = { championMonth: month, champions: { ant: { score: 44 } },
+    recordMonth: month, records: { ant: { score: 44 } } };
+  f.enter(true, { client: { async rpc(name) {
+    if (name === 'community_game_monthly_leaders') return { data: { ant: other } };
+    if (name === 'community_game_monthly_personal') {
+      return { data: { month, leaders: [other, { me: true, score: 44 }], mine: null } };
+    }
+    return { data: null };
+  } } });
+  await f.advance(0);
+  await f.advance(2000);
+  assert.equal(f.shown.length, 1);
+  assert.equal(f.settings.agitWelcome.shownType, 'rank_overtaken');
+  assert.ok(f.settings.agitWelcome.consumed.includes('rank_overtaken:ant:' + today));
+});
+
 test('champion records do not bleed into a new ranking month', () => {
   const state = hello.cleanState({});
   hello.observeLeaders(state, { runner: { me: true, score: 180 } }, '2026-11', '2026-11-30');

@@ -153,15 +153,19 @@
     return state.championMonth === month && !!state.champions[game] &&
       row?.me === false && positiveScore(row) && Number(row.score) > recentScore(state, game, month);
   }
-  function ownRankingRow(ranking) {
-    return ranking.mine || ranking.leaders?.find(row => row?.me === true);
+  function ownRankingPosition(ranking) {
+    // Top-ten rows are ordered by rank. The RPC only supplies mine outside that list.
+    const index = ranking.leaders.findIndex(row => row?.me === true);
+    return index >= 0
+      ? { row: ranking.leaders[index], rank: index + 1 }
+      : { row: ranking.mine, rank: Number(ranking.mine?.rank) };
   }
   function confirmedOvertake(state, game, ranking, month) {
     if (ranking?.month !== month || !Array.isArray(ranking.leaders)) return null;
-    const leader = ranking.leaders[0], mine = ownRankingRow(ranking);
-    if (leader?.me === true || Number(mine?.rank) === 1) return false;
-    if (leader?.me !== false || !positiveScore(leader) || !(Number(mine?.rank) > 1)) return null;
-    return Number(leader.score) > Math.max(recentScore(state, game, month), Number(mine.score) || 0);
+    const leader = ranking.leaders[0], { row, rank } = ownRankingPosition(ranking);
+    if (rank === 1) return false;
+    if (leader?.me !== false || !positiveScore(leader) || !Number.isInteger(rank) || rank < 2) return null;
+    return Number(leader.score) > Math.max(recentScore(state, game, month), Number(row.score) || 0);
   }
   function observeLeaders(state, leaders, month, today, rankings = {}) {
     if (!leaders || typeof leaders !== 'object') return false;
@@ -632,9 +636,9 @@
       if (status === false) {
         dismissed.add(event.id);
         // Restore the previous champion marker if an older client removed it.
-        const mine = ranking.leaders[0]?.me === true ? ranking.leaders[0] : ownRankingRow(ranking);
-        if (session.state.championMonth === month && Number(mine?.rank) === 1 && positiveScore(mine)) {
-          session.state.champions[event.game] = metric(mine);
+        const { row, rank } = ownRankingPosition(ranking);
+        if (session.state.championMonth === month && rank === 1 && positiveScore(row)) {
+          session.state.champions[event.game] = metric(row);
         }
       }
     }
