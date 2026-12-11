@@ -1,0 +1,50 @@
+name: Transfer regenerated festival exclusions 20261211
+on:
+  push:
+    branches: [transfer/festival-20261211-rebase]
+    paths:
+      - '.github/workflows/festival-transfer-20261211-rebase.yml'
+permissions:
+  contents: write
+jobs:
+  transfer:
+    if: github.ref == 'refs/heads/transfer/festival-20261211-rebase'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TZ: Asia/Seoul
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          sparse-checkout: |
+            games/festival-schedule
+            features/date-guide
+            features/doori
+            games/certified-restaurants
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Generate and transfer only independently matched exclusion blob
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '0c11c712e1c000d5caf2a6eeacb4d36512026b66'
+          test "$(git hash-object features/date-guide/model.js)" = '237768bc3c4f0f8d2a7826a05735067c74b4a281'
+          test "$(git hash-object features/date-guide/validate.mjs)" = '5e20001b75341b40a995ddec7f69c99ccfc6b915'
+          test "$(git hash-object features/date-guide/places.json)" = 'ae27d8749a40df8cd3e5946199b5e3e1e9405e8e'
+          test "$(git hash-object features/date-guide/drives.json)" = 'f75f65b193ff145202c0a13a89055736436041fe'
+          test "$(git hash-object features/doori/walks.json)" = 'b07cfbc885a0b2f714ebff581d56f4895c0da85b'
+          test "$(git hash-object games/certified-restaurants/restaurants.json)" = 'c170ade43696ff74c5f2f1e17885a0a99232fcb0'
+          test "$(git hash-object games/festival-schedule/events.json)" = 'bc2ec074885400a087b058cae439719bf204f5fb'
+          test "$(git hash-object features/date-guide/exclusions.json)" = '7863b51ebed56ef208248b6a7e467fe7e25b6da5'
+          node features/date-guide/validate.mjs --write-exclusions
+          test "$(git hash-object features/date-guide/exclusions.json)" = '70aae5da95d70bc6229ddae1afe0cfcd79cd8b35'
+          test "$(git hash-object games/festival-schedule/events.json)" = 'bc2ec074885400a087b058cae439719bf204f5fb'
+          git add -- features/date-guide/exclusions.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Transfer regenerated exclusion blob for festival PR 1966'
+          git push origin HEAD:refs/heads/transfer/festival-20261211-rebase
