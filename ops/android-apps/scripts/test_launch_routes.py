@@ -3,6 +3,7 @@ import json
 from datetime import date
 import unittest
 from pathlib import Path
+from urllib.parse import parse_qsl, urlsplit
 from xml.etree import ElementTree as ET
 
 from launch_routes import LAUNCH_ROUTES, NEW_APPS, WEB_ORIGIN, direct_entry
@@ -51,9 +52,17 @@ class TestNativeLaunchRoutes(unittest.TestCase):
         _, manifest = direct_entry("admin", None)
         repo = PROJECT.parents[1]
         published = json.loads((repo / "admin/manifest.webmanifest").read_text(encoding="utf-8"))
+        published_icons = published.pop("icons")
+        native_icons = manifest.pop("icons")
         self.assertEqual(published, manifest)
-        for icon in published["icons"]:
-            data = (repo / icon["src"].lstrip("/")).read_bytes()
+        self.assertEqual(len(published_icons), len(native_icons))
+        for icon, native_icon in zip(published_icons, native_icons):
+            source = urlsplit(icon["src"])
+            # Web artwork may refresh its cache version without changing the
+            # native app's icon paths, dimensions, type, or manifest identity.
+            self.assertLessEqual({key for key, _ in parse_qsl(source.query)}, {"v"})
+            self.assertEqual({**icon, "src": source._replace(query="").geturl()}, native_icon)
+            data = (repo / source.path.lstrip("/")).read_bytes()
             edge = int(icon["sizes"].split("x")[0])
             self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
             self.assertEqual(int.from_bytes(data[16:20], "big"), edge)

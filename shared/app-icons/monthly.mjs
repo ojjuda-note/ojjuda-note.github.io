@@ -1,7 +1,8 @@
 import {selectTheme, toKstDate} from './selector.mjs?v=20261210-monthly1';
 
-const APPS = new Set(['agit', 'pajang', 'park', 'focus', 'star', 'lifetime']);
+const APPS = new Set(['agit', 'pajang', 'park', 'focus', 'star', 'lifetime', 'admin']);
 const REVISION = '20261210-monthly1';
+const ADMIN_REVISION = '20261211-admin-icons1';
 const DAY = 86400000;
 const KST_OFFSET = 9 * 3600000;
 
@@ -20,7 +21,8 @@ export function selectMonthlyTheme(input = new Date(), calendar) {
 
 export function monthlyIconURL(app, input = new Date(), calendar) {
   if (!APPS.has(app)) throw new TypeError('Unknown monthly icon app: ' + app);
-  return `/shared/app-icons/monthly/${app}/${selectMonthlyTheme(input, calendar)}.svg?v=${REVISION}`;
+  const revision = app === 'admin' ? ADMIN_REVISION : REVISION;
+  return `/shared/app-icons/monthly/${app}/${selectMonthlyTheme(input, calendar)}.svg?v=${revision}`;
 }
 
 export function updateMonthlyIcons(root, input = new Date(), calendar) {

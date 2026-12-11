@@ -7,6 +7,7 @@ import {dirname, join, resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {getThemeSelection} from '../shared/app-icons/selector.mjs';
+import {buildAdminMonthlyIcon} from './build-admin-monthly-icon.mjs';
 
 const REPO = fileURLToPath(new URL('../', import.meta.url));
 const RENDERER = 'seasonal-v1';
@@ -172,10 +173,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       options[flag === '--date' ? 'date' : 'sourceRoot'] = args.shift();
     }
     const result = buildSeasonalIcons(options);
-    // The tester cards use the approved six-app monthly vectors, independently
+    // The tester cards use the approved monthly vectors, independently
     // of the existing three-app PWA manifests and eight-theme PNG packaging.
     run('python3', [join(REPO, 'ops/build-monthly-web-icons.py'), resolve(outputRoot)]);
-    process.stdout.write(JSON.stringify({date: result.date, theme: result.theme, revision: result.revision}) + '\n');
+    const admin = buildAdminMonthlyIcon(options);
+    process.stdout.write(JSON.stringify({date: result.date, theme: result.theme, revision: result.revision, admin}) + '\n');
   } catch (error) {
     process.stderr.write(error.message + '\n');
     process.exitCode = 1;

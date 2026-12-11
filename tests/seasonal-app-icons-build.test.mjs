@@ -6,6 +6,7 @@ import {dirname, join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {buildSeasonalIcons} from '../ops/build-seasonal-app-icons.mjs';
+import {buildAdminMonthlyIcon} from '../ops/build-admin-monthly-icon.mjs';
 
 const repo = fileURLToPath(new URL('../', import.meta.url));
 const apps = {
@@ -118,4 +119,37 @@ test('a missing future event asset fails before any existing public file is over
   assert.throws(() => buildSeasonalIcons({...options, date: '2026-07-15'}), /Missing seasonal icon: park\/christmas\.png/);
   assert.deepEqual(readFileSync(manifest), before);
   assert.deepEqual(readFileSync(join(options.outputRoot, 'icon-192.png')), marker);
+});
+
+test('administrator packaging follows Korean midnight, preserves identity, and versions both PNG sizes', (t) => {
+  const outputRoot = mkdtempSync(join(tmpdir(), 'admin-monthly-icon-test-'));
+  t.after(() => rmSync(outputRoot, {recursive: true, force: true}));
+  for (const relative of ['admin/manifest.webmanifest', 'admin/index.html', 'admin/app/index.html']) {
+    const target = join(outputRoot, relative);
+    mkdirSync(dirname(target), {recursive: true});
+    copyFileSync(join(repo, relative), target);
+  }
+  const manifestFile = join(outputRoot, 'admin/manifest.webmanifest');
+  const {icons: initialIcons, ...identity} = JSON.parse(readFileSync(manifestFile, 'utf8'));
+  const christmas = buildAdminMonthlyIcon({outputRoot, date: '2026-12-25T14:59:59Z'});
+  assert.equal(christmas.theme, 'christmas');
+  const christmasPNG = readFileSync(join(outputRoot, 'admin/app/icon-512.png'));
+  const newyear = buildAdminMonthlyIcon({outputRoot, date: '2026-12-25T15:00:00Z'});
+  assert.equal(newyear.date, '2026-12-26');
+  assert.equal(newyear.theme, 'newyear');
+  assert.notEqual(newyear.revision, christmas.revision);
+  assert.notDeepEqual(readFileSync(join(outputRoot, 'admin/app/icon-512.png')), christmasPNG);
+  const {icons, ...afterIdentity} = JSON.parse(readFileSync(manifestFile, 'utf8'));
+  assert.deepEqual(afterIdentity, identity);
+  for (let i = 0; i < icons.length; i++) {
+    assert.equal(icons[i].src.split('?')[0], initialIcons[i].src.split('?')[0]);
+    assert.equal(new URL(icons[i].src, 'https://ojjuda.kr').searchParams.get('v'), newyear.revision);
+    const size = Number(icons[i].sizes.split('x')[0]);
+    const path = join(outputRoot, 'admin/app', `icon-${size}.png`);
+    assert.equal(image([path, '-format', '%w %h %[opaque]', 'info:']).toLowerCase(), `${size} ${size} true`);
+  }
+  for (const entry of ['admin/index.html', 'admin/app/index.html']) {
+    assert.ok(readFileSync(join(outputRoot, entry), 'utf8').includes('/admin/app/icon-192.png?v=' + newyear.revision));
+  }
+  assert.equal(buildAdminMonthlyIcon({outputRoot, date: '2026-12-27'}).revision, newyear.revision);
 });
