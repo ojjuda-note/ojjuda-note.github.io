@@ -47,6 +47,52 @@
     };
   }
 
+
+  // 브라우저가 만든 JPEG에는 sRGB ICC(APP2)가 붙는다. 서버는 앱과 같은 엄격한 JPEG 검사를 하므로
+  // JFIF(APP0)만 남기고 다른 APP 세그먼트와 EOI 뒤 데이터를 걷어 낸다.
+  function cleanJpeg(base64) {
+    let binary;
+    try { binary = atob(base64); } catch { return base64; }
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    if (bytes.length < 4 || bytes[0] !== 0xFF || bytes[1] !== 0xD8) return base64;
+    const parts = [bytes.subarray(0, 2)];
+    let pos = 2;
+    while (pos + 4 <= bytes.length) {
+      if (bytes[pos] !== 0xFF) return base64;
+      const marker = bytes[pos + 1];
+      if (marker === 0xD9) {
+        parts.push(bytes.subarray(pos, pos + 2));
+        break;
+      }
+      const length = (bytes[pos + 2] << 8) | bytes[pos + 3];
+      if (length < 2 || pos + 2 + length > bytes.length) return base64;
+      const end = pos + 2 + length;
+      if (marker === 0xDA) {
+        parts.push(bytes.subarray(pos));
+        break;
+      }
+      if (marker < 0xE0 || marker > 0xEF || marker === 0xE0) parts.push(bytes.subarray(pos, end));
+      pos = end;
+    }
+    const total = parts.reduce((sum, part) => sum + part.length, 0);
+    const merged = new Uint8Array(total);
+    let offset = 0;
+    for (const part of parts) {
+      merged.set(part, offset);
+      offset += part.length;
+    }
+    let eoi = -1;
+    for (let i = merged.length - 2; i >= 0; i--) {
+      if (merged[i] === 0xFF && merged[i + 1] === 0xD9) { eoi = i + 1; break; }
+    }
+    if (eoi < 0 || eoi + 1 < 128) return base64;
+    const clean = merged.subarray(0, eoi + 1);
+    let text = '';
+    for (let i = 0; i < clean.length; i++) text += String.fromCharCode(clean[i]);
+    return btoa(text);
+  }
+
   function encode(image) {
     const width = image.naturalWidth || image.width, height = image.naturalHeight || image.height;
     const scale = Math.min(1, 1280 / Math.max(width, height));
@@ -59,7 +105,7 @@
       url = canvas.toDataURL('image/jpeg', quality);
       if ((url.length - url.indexOf(',') - 1) * 0.75 <= maxDecoded) break;
     }
-    return url.slice(url.indexOf(',') + 1);
+    return cleanJpeg(url.slice(url.indexOf(',') + 1));
   }
 
   function look(scene, stats) {
@@ -214,5 +260,5 @@
     return {reset};
   }
 
-  window.OjjudaFocusAdd = {create, measure, look};
+  window.OjjudaFocusAdd = {create, measure, look, cleanJpeg};
 })();
