@@ -1,4 +1,4 @@
-"""Offline validation of all six Korean wordmark icon families."""
+"""Offline validation of all seven Korean wordmark icon families."""
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,13 +11,13 @@ A = '{http://schemas.android.com/apk/res/android}'
 class TestMonthlyArtwork(unittest.TestCase):
     def test_names_colours_and_months(self):
         self.assertEqual([v[0] for v in BRANDS.values()],
-                         ['아지트', '파장', '공원', '포커스', '별보기', '수명시계'])
-        self.assertEqual(len(set(v[2] for v in BRANDS.values())), 6)
+                         ['아지트', '파장', '공원', '포커스', '별보기', '수명시계', '관리자'])
+        self.assertEqual(len(set(v[2] for v in BRANDS.values())), 7)
         self.assertEqual(len(THEMES), 15)
         for name, *_ in BRANDS.values():
             self.assertTrue(set(name) <= LETTERS.keys())
 
-    def test_all_90_designs_have_adaptive_and_legacy_resources(self):
+    def test_all_designs_have_adaptive_and_legacy_resources(self):
         with tempfile.TemporaryDirectory() as temp:
             for app in BRANDS:
                 res = Path(temp) / app

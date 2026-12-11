@@ -27,6 +27,19 @@
 
 `baselines/*.json`에는 실제 원본에서 읽은 버전·시작 주소·Manifest ID·색상·기능 설정과 원본 SHA-256을 기록합니다. 해당 파일이 없거나 패키지가 맞지 않으면 빌드를 중단합니다. 원본 소스가 복원됐다고 표현하지 않습니다.
 
+## 오쭈다 관리자 APK
+
+관리자 플레이버 `admin`의 앱 ID는 `kr.ojjuda.admin`이고 시작 주소는 `https://ojjuda.kr/admin/`입니다. 관리자 버전은 `1.0.0` (versionCode `1`)에서 시작합니다. Android 앱은 서명한 APK를 휴대폰에 직접 설치합니다.
+
+`Build unsigned Ojjuda Admin APK` 워크플로를 수동 실행하면 `ojjuda-admin-unsigned-apk-<run_id>-<run_attempt>` 아티팩트가 생성됩니다. 로컬에서는 이 폴더에서 다음 명령을 실행합니다.
+
+```bash
+python3 scripts/prepare_resources.py
+./gradlew :app:assembleAdminRelease --no-daemon -Pandroid.builder.sdkDownload=false
+```
+
+산출물은 이 폴더 기준 `app/build/outputs/apk/admin/release/app-admin-release-unsigned.apk`입니다. 로컬 서명 후 `ojjuda-admin.apk`로 이름을 바꿔 사이트의 `admin/app/ojjuda-admin.apk`에 두면 `/admin/app/` 안내 페이지에서 내려받을 수 있습니다. 서명 인증서 지문을 사이트의 Digital Asset Links에 등록할 때까지 브라우저 주소 표시줄이 있는 Custom Tab으로 열릴 수 있습니다.
+
 ## 앱 실행 대문 제거 후보 (2026-11-22)
 
 휴대폰 녹화에서 세 앱의 별도 소개 화면(‘아지트 들어가기’, ‘공원 들어가기’, ‘파장 들어가기’)이 반복되는 것을 확인했습니다. Play 등록 v1 원본의 `launchUrl`은 `ojjuda.com` 시작 주소를 가리킵니다. 웹 서비스 `ojjuda.kr`를 배포해도 기존 APK/AAB 안에 기록된 주소 자체는 바뀌지 않습니다.

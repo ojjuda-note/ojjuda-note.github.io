@@ -3,7 +3,7 @@
 Original AAB metadata in baselines/ stays immutable. A signed app update is
 required before an already installed native app can use these new URLs.
 
-`lifetime` and `star` are new products with no original AAB, so their native
+New products have no original AAB, so their native
 strings and web manifest are defined here instead of being read from a
 baseline.
 """
@@ -47,6 +47,13 @@ LAUNCH_ROUTES = {
         "scope": "/star/",
         "icons": "/star/",
     },
+    "admin": {
+        "start": "/admin/",
+        "manifest": "/admin/manifest.webmanifest",
+        "id": "/admin/",
+        "scope": "/admin/",
+        "icons": "/admin/app/",
+    },
 }
 
 # New products: no original upload exists, so these values are the source of truth.
@@ -89,6 +96,25 @@ NEW_APPS = {
         },
         "integers": {"splashScreenFadeOutDuration": 200},
     },
+    "admin": {
+        "name": "오쭈다 관리자",
+        "short_name": "관리자",
+        "description": "오쭈다 운영 도구를 여는 관리자 전용 앱입니다.",
+        "colors": {
+            "backgroundColor": "#fff4f6f7",
+            "colorPrimary": "#ff253650",
+            "colorPrimaryDark": "#ff172238",
+            "navigationColor": "#fff4f6f7",
+            "navigationColorDark": "#ff172238",
+            "navigationDividerColor": "#ffd8dfe8",
+            "navigationDividerColorDark": "#ff172238",
+        },
+        "booleans": {
+            "enableNotification": True,
+            "enableSiteSettingsShortcut": True,
+        },
+        "integers": {"splashScreenFadeOutDuration": 200},
+    },
 }
 
 
@@ -123,6 +149,13 @@ def native_strings(app):
 def app_manifest(app):
     route = LAUNCH_ROUTES[app]
     spec = NEW_APPS[app]
+    icons = [
+        {"src": route["icons"] + "icon-192.png", "sizes": "192x192", "type": "image/png"},
+        {"src": route["icons"] + "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    ]
+    if app != "admin":
+        icons.append({"src": route["icons"] + "icon-maskable-512.png", "sizes": "512x512",
+                      "type": "image/png", "purpose": "maskable"})
     return {
         "id": route["id"],
         "name": spec["name"],
@@ -135,12 +168,7 @@ def app_manifest(app):
         "orientation": "any",
         "background_color": spec["colors"]["backgroundColor"][3:],
         "theme_color": spec["colors"]["colorPrimary"][3:],
-        "icons": [
-            {"src": route["icons"] + "icon-192.png", "sizes": "192x192", "type": "image/png"},
-            {"src": route["icons"] + "icon-512.png", "sizes": "512x512", "type": "image/png"},
-            {"src": route["icons"] + "icon-maskable-512.png", "sizes": "512x512",
-             "type": "image/png", "purpose": "maskable"},
-        ],
+        "icons": icons,
     }
 
 

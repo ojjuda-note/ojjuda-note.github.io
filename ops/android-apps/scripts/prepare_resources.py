@@ -15,9 +15,9 @@ from launch_routes import LAUNCH_ROUTES, NEW_APPS, direct_entry
 PROJECT = Path(__file__).resolve().parents[1]
 REPO = PROJECT.parent.parent
 OUTPUT = PROJECT / 'app/build/generated/seasonal'
-APPS = ('agit', 'park', 'pajang', 'lifetime', 'star')
+APPS = tuple(LAUNCH_ROUTES)
 BASELINE_APPS = ('agit', 'park', 'pajang')
-NEW_APP_NAMES = ('lifetime', 'star')
+LEGACY_DEFAULT_ALIASES = ('lifetime', 'star')
 CALENDAR_THEMES = ('spring', 'summer', 'autumn', 'winter', 'newyear', 'seollal', 'chuseok', 'christmas')
 # Retain the older alias component IDs when adding the extra monthly designs.
 # The first twelve keys, in order, are the ordinary months of the year.
@@ -119,6 +119,7 @@ def app_links_filters(app):
         'pajang': ('pajang', 'features/pajang'),
         'lifetime': ('lifetime',),
         'star': ('star',),
+        'admin': ('admin',),
     }[app]
     hosts = ('ojjuda.kr', 'ojjuda.com') if app in BASELINE_APPS else ('ojjuda.kr',)
     filters = []
@@ -160,7 +161,7 @@ def flavor_manifest(app, initial=None):
         permissions += ('  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n'
                         '  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n')
     aliases = []
-    if app in NEW_APP_NAMES:
+    if app in LEGACY_DEFAULT_ALIASES:
         # Old pinned explicit intents still resolve, but the launcher never lists this bridge.
         aliases.append(f'''    <activity-alias android:name="${{applicationId}}.icon.default"
         android:targetActivity="${{applicationId}}.LauncherActivity"
