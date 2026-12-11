@@ -44,3 +44,14 @@ test('organization chart has no department AI assignment connection',()=>{
  assert.doesNotMatch(chart,/assignedAgent|departmentAgents|ai_assignments|assignment_status/);
  assert.ok(read('admin/operations.js').includes("rpc('admin_organization_read')"));
 });
+
+test('public organization lists the live services and drops the retired ones',()=>{
+ const publicData=JSON.parse(read('features/organization/organization.json'));
+ const text=JSON.stringify(publicData.organization);
+ for(const live of ['바이오리듬','오늘의 운세','오쭈다 같이','데이트코스','수명시계','별보기','포커스','테스터','G2 스마트글라스','막고']){
+  assert.ok(text.includes(live),'조직도에 '+live+'가 있어야 합니다');
+ }
+ for(const gone of ['사주','타로','궁합','팬페이지','세븐포커']){
+  assert.ok(!text.includes(gone),'삭제된 '+gone+'가 조직도에 남아 있습니다');
+ }
+});
