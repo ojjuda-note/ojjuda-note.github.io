@@ -10,7 +10,9 @@ import android.widget.Toast;
 /** One explicit choice covers both types of photo review. Old choices keep their individual scope. */
 final class PhotoLearning {
     private static final String PENDING="photoLearning.pending";
-    static final String MESSAGE="새로 등록하는 참고 사진과 직접 보정해 저장한 전후 사진의 축소본을 관리자에게 보내요. 촬영 위치 정보는 지우고 색감·구도 또는 조절값을 함께 보내요. 관리자가 고른 예시만 AI에 반영해요. 설정에서 언제든 중단할 수 있어요.";
+    static final String RETENTION="반려되거나 철회하면 서버에서 사진을 즉시 삭제해요. 승인된 사진은 승인일로부터 최대 90일 동안 보관한 뒤 자동으로 삭제해요.";
+    static final String MESSAGE="새로 등록하는 참고 사진과 직접 보정해 저장한 전후 사진의 축소본을 관리자에게 보내요. 촬영 위치 정보는 지우고 색감·구도 또는 조절값을 함께 보내요. 관리자가 고른 예시만 AI에 반영해요. "
+            + RETENTION + " 설정에서 언제든 중단할 수 있어요.";
 
     static boolean changing(Context app){return CommunityLearning.preferences(app).contains(PENDING);}
 
