@@ -7,7 +7,7 @@
       const previous=document.activeElement;
       const dialog=document.createElement('dialog');
       dialog.className='spot-game-dialog arcade-game-view';dialog.setAttribute('aria-label','틀린그림찾기');
-      dialog.innerHTML='<div class="spot-game-header"><button type="button" class="arcade-return">← 오쭈다 오락실</button><strong>🔎 틀린그림찾기</strong></div><iframe title="쭈다 틀린그림찾기" src="/games/spot-difference/index.html?v=20261208-hangeul-zu1" allow="fullscreen; web-share"></iframe>';
+      dialog.innerHTML='<div class="spot-game-header"><button type="button" class="arcade-return">← 오쭈다 오락실</button><strong>🔎 틀린그림찾기</strong></div><iframe title="쭈다 틀린그림찾기" src="/games/spot-difference/index.html?v=20261211-member-settings1" allow="fullscreen; web-share"></iframe>';
       const frame=dialog.querySelector('iframe');
       frame.src+='&owner='+encodeURIComponent(owner||'guest');
       let guestFinished=false;
@@ -17,7 +17,7 @@
       const status=document.createElement('span');status.setAttribute('role','status');status.hidden=true;
       dialog.querySelector('.spot-game-header').append(status,retry);
       const clears=window.OjjudaPuzzleRecords.pictures({game:'spot',owner,
-        active:()=>current()&&window.OjjudaAdminPreview?.isEnabled?.()!==true,
+        active:()=>current(),
         submit:item=>onClear(item.stage,owner,item.completedAt),
         status:(state,result)=>{
           retry.hidden=state!=='failed';
@@ -30,12 +30,10 @@
         if(event.origin!==window.location.origin||event.source!==frame.contentWindow||!current())return;
         if(event.data?.type==='ojjuda:spot-home'){close();return;}
         if(event.data?.type==='ojjuda:spot-finished'){
-          if(window.OjjudaAdminPreview?.isEnabled?.()===true)return;
           if(!owner&&!guestFinished){guestFinished=true;window.OjjudaGuestAccess?.finished();}
           return;
         }
         if(event.data?.type==='ojjuda:spot-clear'&&Number.isInteger(event.data.stage)&&event.data.stage>=1&&event.data.stage<=182&&(typeof event.data.owner==='string'||event.data.owner===null)){
-          if(window.OjjudaAdminPreview?.isEnabled?.()===true)return;
           if(event.data.owner===owner)clears.add(event.data.stage,event.data.completedAt);return;
         }
         if(event.data?.type==='ojjuda:spot-zoom'&&typeof event.data.open==='boolean')dialog.classList.toggle('spot-game-zooming',event.data.open);

@@ -6,8 +6,7 @@
   const returnSections = {
     my: ['/world.html?tab=my', '설정으로'],
     park: ['/park/', '공원으로'],
-    pajang: ['/features/pajang/station.html?tab=profile', '내 파장으로'],
-    admin: ['/world.html?admin=overview', '관리자 모드로']
+    pajang: ['/features/pajang/station.html?tab=profile', '내 파장으로']
   };
   const [returnHref, returnLabel] = returnSections[returnTo] || ['/world.html?tab=hub', '아지트로'];
   const returnLink = document.querySelector('.header-back');

@@ -13,12 +13,13 @@ function fixture({section='hub', from='', embedded=false, returnLink=false, hash
   const events = new Map(), replacements = [], warnings = [], emittedEvents = [];
   const window = {addEventListener(name, fn) { events.set(name, fn); }};
   window.top = embedded ? {} : window;
-  const initialUrl='https://ojjuda.test/guide.html'+(from?'?from='+from:'')+hash;
+  const initialUrl='https://ojjuda.test'+(section==='admin'?'/admin/rewards.html':'/guide.html')+(from?'?from='+from:'')+hash;
   const entries=[...(previous?[{href:previous,state:null}]:[]),{href:initialUrl,state:initialState}];
   let cursor=entries.length-1;
   if(navigationEntries)window.navigation={currentEntry:{index:navigationEntries.length-1},entries:()=>navigationEntries};
   const location = {
     href:initialUrl,
+    pathname:new URL(initialUrl).pathname,
     search:from?'?from='+from:'',
     replace(href) { replacements.push(href); }
   };
@@ -116,7 +117,7 @@ test('a direct entry falls back to its owning section', () => {
     ['park','/park/'],
     ['my','/world.html?tab=my'],
     ['pajang','/features/pajang/station.html?tab=profile'],
-    ['admin','/world.html?admin=overview']
+    ['admin','/admin/']
   ];
   for (const [section,target] of cases) {
     const f=fixture({section});
@@ -246,7 +247,7 @@ test('a page opened at a hash preserves local history and its real exit', () => 
   assert.deepEqual(f.replacements,['/world.html?tab=my']);
   const direct=fixture({section:'admin',hash:'#overview'});
   direct.go(-1);
-  assert.deepEqual(direct.replacements,['/world.html?admin=overview'],'Back at an unchanged entry hash still exits');
+  assert.deepEqual(direct.replacements,['/admin/'],'Back at an unchanged entry hash still exits');
 });
 
 test('multi-step Back recognizes the exit boundary even when the fragment changes', () => {
@@ -317,9 +318,9 @@ test('every standalone return link points to its intended section', () => {
     assert.doesNotMatch(html,/href="\/world\.html\?tab=arcade"/,file);
   }
   const starEntry=read('star/index.html');
-  const starTarget=new JSDOM(starEntry).window.document.querySelector('body a').href;
-  assert.ok(starTarget.startsWith('https://'));
-  assert.ok(starEntry.includes('location.replace(' + JSON.stringify(starTarget) + ')'));
+  const starPage=new JSDOM(starEntry).window.document;
+  assert.ok(starPage.querySelector('a[href="./stories.html"]'));
+  assert.ok(starPage.querySelector('a[href="/tester/?from=agit"]'));
   const ranking=new JSDOM(read('features/arcade/monthly-ranking.html')).window.document;
   assert.equal(ranking.querySelector('[data-section-return]').getAttribute('href'),'/world.html?tab=arcade');
   assert.ok(ranking.querySelector('script[data-return-to="arcade"]'));
@@ -337,12 +338,12 @@ test('every standalone return link points to its intended section', () => {
     assert.match(read(file),/section-back\.js/,file);
   }
   assert.match(read('park/glasses.html'),/href="\/park\/"/);
-  assert.match(read('admin/rewards.html'),/href="\/world\.html\?admin=overview"/);
+  assert.match(read('admin/rewards.html'),/href="\/admin\/"/);
 });
 
 test('hub is a valid navigation tab, while direct games return to the arcade', () => {
   const world=read('world.html');
-  assert.match(world,/\["hub","arcade","park","my","admin"\]\.includes\(t\.tab\)/);
+  assert.match(world,/\["hub","arcade","park","my"\]\.includes\(t\.tab\)/);
   assert.match(world,/url\.searchParams\.set\('tab','hub'\)/);
   assert.match(world,/function worldGameCloseUrl\(\)/);
   assert.match(world,/url\.searchParams\.set\('tab','arcade'\)/);

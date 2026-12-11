@@ -72,64 +72,24 @@ test('the daily section leaves the arcade for the Agit tab',()=>{
   assert.ok(result.includes('혼자 게임'));
   assert.ok(!result.includes('일상 게임'));
   assert.ok(!result.includes('data-arcade-test-heading'));
-  assert.ok(source.includes('ys.unshift({id:"hub",label:"아지트",ic:"home"})'));
-  assert.ok(source.includes('data-tab="hub" aria-label="오쭈다 아지트로 가기"'));
-  assert.ok(source.includes('gm(()=>sr.tab({tab:"hub"}))'));
+  assert.match(source,/data-tab="hub"/);
+  assert.match(source,/sr\.tab\(\{tab:["']hub["']\}\)/);
 });
 
-test('administrator star preview also supports the six new chapters without saving progress',()=>{
+test('the growing-star chapter menu keeps its normal path without an administrator override',()=>{
   const source=read('games/bulssi/index.html');
   assert.ok(source.includes('id="chapterSelect"'));
-  assert.ok(source.includes('id="demoStageSelect"'));
-  assert.ok(source.includes('if(DEMO){closeChapters();startDemo('));
-  assert.ok(source.includes('S.maxStage=STAGES.length-1'));
-  assert.ok(source.includes('if(!DEMO)DEMO=JSON.parse(JSON.stringify(S))'));
-  assert.ok(source.includes('openChapters,'));
-  assert.ok(source.includes("const save=()=>{if(!DEMO)window.OjjudaSaetbyeolEntry.save(S)}"));
+  assert.doesNotMatch(source,/demoStageSelect|allowDemo|demoAllowed/);
+  assert.doesNotMatch(read('games/saetbyeol/world-saetbyeol-game.js'),/app_admins|OjjudaAdminPreview/);
   const revision=JSON.parse(read('game-release.json')).revision;
-  assert.match(revision,/^\d{8}-[a-z0-9-]+$/);
-  assert.ok(read('shared/games/world-game-assets.js').includes(`const revision='${revision}'`));
-  assert.ok(read('world.html').includes(`world-game-assets.js?v=${revision}`));
+  assert.ok(read('shared/games/world-game-assets.js').includes("const revision='"+revision+"'"));
+  assert.ok(read('world.html').includes('world-game-assets.js?v='+revision));
 });
 
-test('admin preview never submits member or guest scores, and normal mode still saves',async()=>{
-  const source=read('world.html');
-  const start=source.indexOf('async function tf('),end=source.indexOf('}async function ef(',start);
-  assert.ok(start>0&&end>start);
-  let preview=true;const calls=[],events=[];
-  const context={window:{OjjudaAdminPreview:{isEnabled:()=>preview},dispatchEvent:event=>events.push(event),
-    OjjudaGuestScores:{submit:async(...args)=>{calls.push(['guest',...args]);return {ok:true};}}},
-    CustomEvent:class {constructor(type,options){this.type=type;this.detail=options.detail;}},
-    worldRewardRequest:()=>({owner:'member'}),worldRewardCurrent:()=>true,
-    vl:async(...args)=>{calls.push(['member',...args]);return {ok:true};},
-    crypto:{randomUUID:()=> 'request-id'}};
-  vm.runInNewContext(source.slice(start,end+1),context);
-  assert.equal((await context.tf('mole',42,{owner:'member'})).reason,'admin_preview');
-  assert.equal((await context.tf('runner',17,{owner:null})).reason,'admin_preview');
-  assert.equal(calls.length,0);
-  assert.equal(events.length,0);
-  preview=false;
-  assert.equal((await context.tf('mole',42,{owner:'member'})).ok,true);
-  assert.equal((await context.tf('runner',17,{owner:null})).ok,true);
-  assert.equal(calls.length,2);
-  assert.equal(events.length,1);
-});
-
-test('game RPC purchases and rewards are blocked only in admin preview',async()=>{
-  const source=read('world.html');
-  const start=source.indexOf('function adminGamePreviewActive()'),end=source.indexOf('function Al(',start);
-  assert.ok(start>0&&end>start);
-  let preview=true;const calls=[];
-  const context={window:{OjjudaAdminPreview:{isEnabled:()=>preview}},
-    vl:async(...args)=>{calls.push(args);return {ok:true};}};
-  vm.runInNewContext(source.slice(start,end),context);
-  for(const name of ['submit_score','submit_screw_box_score','record_marble_result','screw_upgrade_buy_v3','sacheonseong_tool_buy','archery_single_action']){
-    assert.equal((await context.vl(name,{},{})).reason,'admin_preview');
-  }
-  assert.equal(calls.length,0);
-  preview=false;
-  assert.equal((await context.vl('submit_score',{p_game:'mole'},{})).ok,true);
-  assert.equal(calls.length,1);
+test('member games have no administrator switch, stage override or administrator request guard',()=>{
+  const world=read('world.html'),spot=read('games/spot-difference/index.html');
+  assert.doesNotMatch(world,/admin-preview|breakout-admin-stages|worldScrewAdminTestEnabled|adminPreviewBlockedGameRpcs/);
+  assert.doesNotMatch(spot,/admin-preview|reveal-answers|admin-button/);
 });
 
 test('guest score and game-result endpoints are not called in admin preview',async()=>{
@@ -156,13 +116,9 @@ test('guest score and game-result endpoints are not called in admin preview',asy
 
 test('individual game progress and replay saves are isolated from admin preview',()=>{
   const source=read('world.html');
-  assert.ok(source.includes('if(adminGamePreviewActive())return;\n if(!E||E.kind'));
-  assert.ok(source.includes("if(typeof adminGamePreviewActive==='function'&&adminGamePreviewActive())return;\n if(!S||R?.running)return;"));
-  assert.ok(source.includes("render(null,adminPreview?'관리자 체험 · 기록은 저장하지 않아요.'"));
   const guarded=[
     ['games/spot-difference/wallet.js','async recordClear(owner,stage,completedAt){'],
-    ['games/spot-difference/world-spot-game.js',"if(window.OjjudaAdminPreview?.isEnabled?.()===true)return;"],
-    ['games/solitaire/app.js','if(adminPreview())return;'],
+    ['games/solitaire/app.js','adminPreview()'],
     ['games/mines/entry.js',"if (!ready || adminPreview()) return;"],
     ['games/screw/screw-flat.js','if(adminPreview())return true;'],
     ['games/screw/screw3d.js','if(adminPreview())return true;'],

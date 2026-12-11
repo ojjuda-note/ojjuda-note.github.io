@@ -22,18 +22,18 @@ for(const [area,tabs] of Object.entries({
   content:['cards','messages','pajang-answers','pajang-chats','pajang-characters','groups','photo-stages','drinking-prompts','risk','map'],
   trash:['trash-all','trash-accounts','trash-cards','trash-messages','trash-other'],
   support:['reports','feedback','note-users'],
-  payment:['settings','users'],
+  payment:['settings','fortune-purchases'],
   operations:['notice','spam','words','connections','errors','activity'],
   library:['assets']
 }))for(const tab of tabs)assert.ok(actual.includes(`${area}:${tab}`),`keep ${area}/${tab}`);
 assert.equal(window.OjjudaAdminScope.services.focus.page,'/admin/focus-review/','Focus opens its own review screen');
 assert.equal(window.OjjudaAdminScope.owner('focus-review'),'focus');
-assert.equal(nav.activeGroup('payment','users'),'members');
+assert.equal(nav.activeGroup('payment','fortune-purchases'),'members');
 assert.equal(nav.activeGroup('account','users'),'members');
 assert.equal(nav.activeGroup('content','risk'),'safety');
 assert.equal(nav.activeGroup('trash','trash-accounts'),'members');
 
-const summary={reports_open:5,feedback_open:2,errors_24h:1};
+const summary={reports_open:5,support_open:2,errors_24h:1};
 const host=window.document.getElementById('host');
 host.innerHTML=nav.render({area:'account',tab:'overview',summary});
 const counts={};
@@ -62,7 +62,7 @@ search.value='';nav.filter(search);
 assert.equal(host.querySelectorAll('.adm-menu-group:not([hidden])').length,5);
 
 assert.equal(nav.togglePin('account','visitors'),true);
-nav.replaceNav({area:'payment',tab:'users',summary});
+nav.replaceNav({area:'payment',tab:'fortune-purchases',summary});
 assert.equal(host.querySelectorAll('.adm-menu-favorites [data-v="visitors"]').length,2,'pin is a row with a link and its star');
 assert.equal(host.querySelector('.adm-menu-link[aria-current="page"]').dataset.area,'payment');
 assert.equal(window.document.getElementById('working-editor').textContent,'작성 중인 내용','pin refresh never resets an editor');
@@ -72,8 +72,8 @@ const searchAfterPin=host.querySelector('[data-admin-search]');
 searchAfterPin.value='가입자';nav.filter(searchAfterPin);
 nav.replaceNav({area:'content',tab:'cards',summary});
 assert.equal(host.querySelector('[data-admin-search]').value,'','changing pages clears stale search filters');
-assert.match(read('world.html'),/admin\/navigation\.js\?v=/);
-assert.match(read('world.html'),/wrapAdminLayout\(y0\(\)\)/);
+assert.match(read('admin/index.html'),/navigation\.js\?v=/);
+assert.doesNotMatch(read('world.html'),/\/admin\/navigation\.js/);
 assert.match(read('admin/navigation.css'),/\.adm-folder-tabs\{display:grid/,'folder tabs remain visible');
 assert.ok(!host.querySelector('details'),'navigation does not depend on collapsed groups');
 

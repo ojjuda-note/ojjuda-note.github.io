@@ -21,7 +21,7 @@
   }
   function buyBooster(runId, requestId) {
     if (!ready || owner === 'guest') return Promise.resolve({ok:false, reason:'sign_in'});
-    if (game.isDemo() || !game.isRunning() || game.getState().stage > 4 || boost) return Promise.resolve({ok:false, reason:'unavailable'});
+    if (!game.isRunning() || game.getState().stage > 4 || boost) return Promise.resolve({ok:false, reason:'unavailable'});
     return new Promise(resolve => {
       boost = {runId, requestId, stage:game.getState().stage, resolve};
       sendBoost();
@@ -59,7 +59,7 @@
     $('#starStart').textContent=state.stage===4&&state.ended&&!state.lifeStarted?'차원문 열기':state.intro?'이어서 키우기':'시작하기';
   }
   function checkFoodHistory() {
-    if (!ready || game.isDemo()) return;
+    if (!ready) return;
     const state = game.getState();
     if (!state.pendingLegacyFoodCredit || historyRequest?.state === state) return;
     clearTimeout(historyTimer);
@@ -81,7 +81,7 @@
     }, 15000);
   }
   function save(state) {
-    if (!ready || game.isDemo()) return;
+    if (!ready) return;
     try { if(owner!=='guest')localStorage.setItem(prefix + owner, JSON.stringify(state)); } catch {}
     const points = score(state);
     if (started && points > sent && points > (flight?.score || 0) && points > (queued?.score || 0)) {
@@ -90,7 +90,7 @@
     }
     refresh();
   }
-  function init(id, admin) {
+  function init(id) {
     if (ready || typeof id !== 'string' || !/^(guest|[a-f0-9-]{36})$/i.test(id)) return;
     owner = id;
     let raw = null;
@@ -99,7 +99,6 @@
       raw = JSON.parse(saved || 'null');
     } catch {}
     game.loadState(raw);
-    game.allowDemo(admin === true && id !== 'guest');
     ready = true;
     $('#starStart').disabled = $('#starGrowth').disabled = $('#starChapters').disabled = false;
     $('#starEntryHint').textContent = owner === 'guest' ? '손님은 첫 단계부터 체험해요.' : '진행 상황은 이 기기에 자동 저장돼요.';
@@ -125,13 +124,13 @@
   function receive(event) {
     if (event.origin !== location.origin || event.source !== parent || event.data?.source !== 'ojjuda-world') return;
     const m = event.data;
-    if (m.type === 'ojjuda-saetbyeol-init') init(m.owner, m.admin);
+    if (m.type === 'ojjuda-saetbyeol-init') init(m.owner);
     if (!ready) return;
     if (m.type === 'ojjuda-saetbyeol-legacy-food' && historyRequest && m.requestId === historyRequest.id) {
       const {state} = historyRequest;
       clearTimeout(historyTimer);
       historyRequest = null;
-      if (game.isDemo() || game.getState() !== state || typeof m.eligible !== 'boolean') return;
+      if (game.getState() !== state || typeof m.eligible !== 'boolean') return;
       if (m.eligible) state.legacyFoodCredit = state.pendingLegacyFoodCredit;
       state.pendingLegacyFoodCredit = 0;
       save(state);
@@ -175,7 +174,7 @@
   window.OjjudaSaetbyeolEntry = {
     save, buyBooster, canPlay, requestExit, checkFoodHistory,
     get confirmingExit(){ return confirmingExit; },
-    ended(runId) { if (ready && !game.isDemo()) post({type:'ojjuda-game-finished', runId, demo:false}); },
+    ended(runId) { if (ready) post({type:'ojjuda-game-finished', runId, demo:false}); },
     connect(controller) {
       game = controller;
       const enter = (growth=false,chapters=false) => {

@@ -21,14 +21,13 @@
   });
   const tabs = Object.freeze({
     hub: '아지트 홈', arcade: '오락실', park: '공원', my: '내 정보',
-    home: '우리집', friends: '동네 친구', shop: '상점', admin: '관리자 모드',
+    home: '우리집', friends: '동네 친구', shop: '상점',
     agit: '아지트 홈', settings: '내 정보', library: '도서관'
   });
   const pages = Object.freeze({
     '/': '오쭈다 대문', '/index.html': '오쭈다 대문',
     '/note/': '익명카드', '/note/index.html': '익명카드',
     '/guide.html': '이용 안내', '/gift.html': '선물',
-    '/admin/': '관리자 모드', '/admin/index.html': '관리자 모드',
     '/features/biorhythm': '바이오리듬',
     '/features/biorhythm/': '바이오리듬',
     '/features/biorhythm/index.html': '바이오리듬',
@@ -62,7 +61,7 @@
     if (pathname === '/world.html') {
       const requestedGame = url.searchParams.get('game');
       if (requestedGame && /^[a-z0-9_]{1,50}$/.test(requestedGame)) return game(requestedGame);
-      const tab = url.searchParams.has('admin') ? 'admin' : (url.searchParams.get('tab') || 'hub');
+      const tab = url.searchParams.get('tab') || 'hub';
       const id = Object.hasOwn(tabs, tab) ? tab : 'hub';
       return page('world:' + id, tabs[id]);
     }

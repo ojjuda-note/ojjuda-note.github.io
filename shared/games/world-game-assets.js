@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261210-rank-criteria1'
+ const revision='20261211-member-settings1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -34,17 +34,17 @@
   solitaire:'1.11.0',
   mines:'1.9.5',
   sacheonseong:'1.23.3',
-  saetbyeol:'1.14.2',
+  saetbyeol:'1.14.3',
   yut:'1.22.4',
   tour:'1.10.3',
   ttang:'1.11.2',
-  photo_ttang:'1.10.4',
+  photo_ttang:'1.10.5',
   mole:'1.14.1',
   ant:'1.2.0',
   runner:'3.8.4',
   stacker:'1.10.4',
   breakout:'1.12.3',
-  spot:'1.18.6',
+  spot:'1.18.7',
   screw:'2.29.3',
   janggi:'1.21.3',
   chess:'1.9.4',
@@ -71,11 +71,11 @@
   tank:[session,'/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/tank/world-tank-game.css?v=20261106-source-folders1','/games/tank/world-tank-game.js?v=20261208-zu2'],
   solitaire:['/shared/games/world-tour-game.css?v=20261204-arcade-retirement1',solitaireRules,'/games/solitaire/world-solitaire-game.js?v=20261209-solitaire-table1'],
   mines:['/shared/games/world-tour-game.css?v=20261204-arcade-retirement1',minesRules,'/games/mines/world-mines-game.js?v=20261204-agit-menu2'],
-  saetbyeol:['/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/saetbyeol/world-saetbyeol-game.js?v=20261204-agit-menu2'],
+  saetbyeol:['/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/saetbyeol/world-saetbyeol-game.js?v=20261211-member-settings1'],
   tour:[session,'/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/ojjuda-tour/world-tour-game.js?v=20261210-rank-criteria1'],
-  spot:['/shared/games/puzzle-record-queue.js?v=20261201-one-am-rankings1','/games/spot-difference/world-spot-game.css?v=20261106-source-folders1','/games/spot-difference/world-spot-game.js?v=20261208-hangeul-zu1'],
+  spot:['/shared/games/puzzle-record-queue.js?v=20261201-one-am-rankings1','/games/spot-difference/world-spot-game.css?v=20261106-source-folders1','/games/spot-difference/world-spot-game.js?v=20261211-member-settings1'],
   ttang:['/games/ttang/ttang-bridge.js?v=20261204-agit-menu2'],
-  photo_ttang:['/shared/games/puzzle-record-queue.js?v=20261201-one-am-rankings1','/games/photo-ttang/photo-ttang-access.js?v=20261204-makgo-name1','/games/photo-ttang/photo-ttang-ranking.js?v=20261117-arcade-score-repair1','/games/photo-ttang/photo-ttang-bridge.js?v=20261205-adult-year1'],
+  photo_ttang:['/shared/games/puzzle-record-queue.js?v=20261201-one-am-rankings1','/games/photo-ttang/photo-ttang-access.js?v=20261204-makgo-name1','/games/photo-ttang/photo-ttang-ranking.js?v=20261211-member-settings1','/games/photo-ttang/photo-ttang-bridge.js?v=20261211-member-settings1'],
   ant:['/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/ant-hunter/world-ant-game.css?v=20261209-antatk2x1','/games/ant-hunter/world-ant-game.js?v=20261209-antatk2x1'],
   mole:[moleRanking,...controls,'/games/mole/mole-game.css?v=20261108-mole-grids1','/games/mole/mole-game.js?v=20261129-mole-motion1'],
   runner:[...controls,'/games/runner/runner-game.css?v=20261110-runner-seahorse-v3-1','/games/runner/runner-game.js?v=20261127-ensemble1'],

@@ -84,14 +84,13 @@ export function AccountSettings({profileId,onOpen}:{profileId:string;onOpen:(act
         {row("delete","파장 기록 삭제")}
       </div>
     </section>
-    {admin.owner===profileId&&admin.allowed&&<section className="ojjuda-settings-group" aria-labelledby="account-admin-title">
-      <h2 className="ojjuda-settings-heading" id="account-admin-title">운영 관리</h2>
+    {admin.owner===profileId&&admin.allowed&&<div className="ojjuda-settings-group">
       <div className="ojjuda-settings-list">
-        <a className="ojjuda-settings-row" href="/admin/?from=pajang&admin=pajang-answers" target="_top">
-          <span className="ojjuda-settings-label">파장 관리자 모드</span><span className="ojjuda-settings-arrow" aria-hidden="true">›</span>
+        <a className="ojjuda-settings-row" href="/admin/app/" target="_top">
+          <span className="ojjuda-settings-label">오쭈다 관리자 앱 다운로드</span><span className="ojjuda-settings-arrow" aria-hidden="true">›</span>
         </a>
       </div>
-    </section>}
+    </div>}
     {createElement("ojjuda-service-banners", {current:"pajang"})}
   </section>;
 }

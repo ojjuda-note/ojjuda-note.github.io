@@ -50,9 +50,10 @@ test('a slow cloud save shows an Agit leaving indicator, then clears it on navig
   assert.equal(removed, true);
 });
 
-test('Agit admin preview reuses the World auth client without a second GoTrue instance', async () => {
+test('member Agit no longer loads the game preview client', async () => {
   const world = read('world.html');
-  assert.match(world, /OjjudaMatgoAccess\?\.configure\(S\);window\.OjjudaAdminPreview\?\.configure\(S\)/);
+  assert.match(world, /OjjudaMatgoAccess\?\.configure\(S\)/);
+  assert.doesNotMatch(world, /admin-preview\.js|OjjudaAdminPreview/);
   const listeners = {};
   let created = 0;
   const client = {auth: {

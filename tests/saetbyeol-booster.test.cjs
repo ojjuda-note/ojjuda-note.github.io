@@ -131,14 +131,14 @@ const settle=()=>new Promise(resolve=>setImmediate(resolve));
    assert.equal(charges,chargeCount,'a switched account cannot spend through the old dialog');
   }finally{x.dom.window.close();w.close();}
 
-  for(const demo of [false,true]){
-   const x=game(demo?{member:owner,admin:true}:{});
+  {
+   const x=game({member:'guest'});
    try{
-    x.$('#starStart').click();if(demo)x.w.fixture.startDemo();x.w.fixture.startRun(false);x.$('#boostBtn').click();await settle();
-    assert.equal(x.messages.some(m=>m.data.type==='ojjuda-game-booster'),false,'guest/demo never request a real charge');
+    x.$('#starStart').click();x.w.fixture.startRun(false);x.$('#boostBtn').click();await settle();
+    assert.equal(x.messages.some(m=>m.data.type==='ojjuda-game-booster'),false,'guest never request a real charge');
     assert.equal(x.w.fixture.run.boostPending,false);assert.equal(x.w.fixture.run.paidSeconds,0);
    }finally{x.dom.window.close();}
   }
-  console.log('PASS: 3ZU atomic receipts, auth/isolation, lost-response recovery, duplicate suppression, paused checkout, +5 actual seconds, immediate 2x fields, doubled spawn/cap, repeat use, crystal limits, reset, guest/demo and compact top-right control');
+  console.log('PASS: 3ZU atomic receipts, auth/isolation, lost-response recovery, duplicate suppression, paused checkout, +5 actual seconds, immediate 2x fields, doubled spawn/cap, repeat use, crystal limits, reset, guest and compact top-right control');
  }finally{await db.close();}
 })().catch(error=>{console.error(error);process.exitCode=1});

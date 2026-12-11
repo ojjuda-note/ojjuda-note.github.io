@@ -25,13 +25,10 @@ test('the administrator gallery reads the live theme and popup catalog and point
 
 test('the asset library is routed inside existing protected admin mode', () => {
   assert.equal(library.mount({container: {}, getAdminId: () => null, isCurrent: () => true}), null);
-  const html = read('world.html');
-  assert.match(html, /\["library","자료실"\]/);
-  assert.match(html, /L\.area==="library"&&L\.tab==="assets"/);
-  assert.match(html, /L\.area==="library"&&L\.tab==="assets"\?"asset-library"/);
-  assert.match(html, /if\(!D\.online\|\|!D\.isAdmin\)return/);
+  assert.match(read('admin/navigation.js'), /\['library','assets','자료 모아보기'\]/);
+  assert.match(read('admin/service-workspace.mjs'), /tab === 'assets'/);
   assert.match(read('admin/world-admin-loader.js'), /\/admin\/asset-library\.js\?v=/);
-  assert.match(read('admin/app.js'), /'assets'/);
+  assert.doesNotMatch(read('world.html'), /OjjudaAdminAssets|world-admin-asset-library/);
 });
 
 test('member daily welcome and per-entry guest benefits have separate paths', () => {

@@ -64,26 +64,7 @@ test('reloading never recalculates a reserved, settled, or zero estimate after n
   }
 });
 
-test('returning from admin demo verifies the original save and ignores late demo-time replies',t=>{
-  const x=game({admin:true,member:owner,saved:{stage:5,cur:{life:1},foodCollected:2}});
-  t.after(()=>x.dom.window.close());
-  const f=x.w.fixture;
-  const requests=()=>x.messages.filter(({data})=>data.type==='ojjuda-saetbyeol-legacy-food-check');
-  const reply=requestId=>x.receive({type:'ojjuda-saetbyeol-legacy-food',requestId,eligible:true});
-  const first=requests()[0].data.requestId;
-  assert.deepEqual(counters(f.state),[2,0,5]);
-  f.startDemo(9);
-  reply(first);
-  assert.deepEqual(counters(f.state),[0,0,0]);
-  f.endDemo();
-  assert.equal(requests().length,2);
-  const second=requests()[1].data.requestId;
-  assert.notEqual(first,second);
-  reply(first);
-  assert.deepEqual(counters(f.state),[2,0,5]);
-  reply(second);
-  assert.deepEqual(counters(f.state),[2,5,0]);
-});
+
 
 test('entry applies the reserved estimate once, even after offline play or a repeated reply',t=>{
   const saved={stage:5,ended:true,intro:true,tut:true,cur:{life:1},foodCollected:2};
@@ -110,24 +91,16 @@ test('entry applies the reserved estimate once, even after offline play or a rep
   assert.deepEqual(counters(reopened.w.fixture.state),[3,5,0]);
 });
 
-test('ineligible history, reset, and demo never receive a stale award',t=>{
+test('ineligible history and reset never receive a stale award',t=>{
   const saved={stage:5,intro:true,tut:true,ended:true,cur:{life:1},foodCollected:1};
-  for(const scenario of ['ineligible','reset','demo']){
-    const x=game({saved,member:'10000000-0000-0000-0000-000000000001',admin:scenario==='demo'});
+  for(const scenario of ['ineligible','reset']){
+    const x=game({saved,member:'10000000-0000-0000-0000-000000000001'});
     t.after(()=>x.dom.window.close());
     const history=()=>x.messages.filter(m=>m.data.type==='ojjuda-saetbyeol-legacy-food-check').at(-1).data.requestId;
     const requestId=history();
     if(scenario==='reset')x.w.fixture.resetGame();
-    if(scenario==='demo')x.w.fixture.startDemo(8);
     x.receive({type:'ojjuda-saetbyeol-legacy-food',requestId,eligible:scenario!=='ineligible'});
     assert.equal(x.w.fixture.state.legacyFoodCredit,0);
-    if(scenario==='demo'){
-      x.w.fixture.endDemo();
-      assert.notEqual(history(),requestId);
-      x.receive({type:'ojjuda-saetbyeol-legacy-food',requestId:history(),eligible:true});
-      assert.equal(x.w.fixture.state.legacyFoodCredit,6);
-    } else {
-      assert.equal(x.w.fixture.state.pendingLegacyFoodCredit,0);
-    }
+    assert.equal(x.w.fixture.state.pendingLegacyFoodCredit,0);
   }
 });

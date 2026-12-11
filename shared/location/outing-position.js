@@ -65,7 +65,7 @@
       const target=authHost();
       if(!target.OjjudaGetClient){
         if(!surface.supabase?.createClient)await loadScript('/shared/vendor/supabase-js/2.117.2/supabase.js');
-        await loadScript('/config.js?v=20261205-agit-junior1');
+        await loadScript('/config.js?v=20261211-member-settings1');
       }
       return target.OjjudaGetClient();
     })().catch(error=>{ready=null;throw error;});

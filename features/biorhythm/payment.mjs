@@ -55,7 +55,7 @@ function loadConfig() {
     const script = document.createElement('script');
     const fail = () => { clearTimeout(timer); script.remove(); reject(problem()); };
     const timer = setTimeout(fail, 15000);
-    script.src = '/config.js?v=20261113-biorhythm-paid1';
+    script.src = '/config.js?v=20261211-member-settings1';
     script.onload = () => { clearTimeout(timer); resolve(); };
     script.onerror = fail;
     document.head.append(script);

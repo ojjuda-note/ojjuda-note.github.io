@@ -222,5 +222,33 @@
         ]
       }
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kr.ojjuda.admin",
+      "sha256_cert_fingerprints": [
+        "DE:B6:D4:17:62:49:80:AA:9B:BB:B0:74:A7:DA:88:0F:D5:4A:3F:5A:BB:7B:C1:3C:17:66:76:3A:67:E3:20:9B"
+      ]
+    },
+    "relation_extensions": {
+      "delegate_permission/common.handle_all_urls": {
+        "dynamic_app_link_components": [
+          {
+            "/": "/admin"
+          },
+          {
+            "/": "/admin/*"
+          },
+          {
+            "/": "*",
+            "exclude": true
+          }
+        ]
+      }
+    }
   }
 ]

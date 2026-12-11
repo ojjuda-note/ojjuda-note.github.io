@@ -130,24 +130,6 @@ test('all Janggi levels submit separate results, including confirmed hard', asyn
  }
 });
 
-test('administrator preview never submits a practice result',async()=>{
- const start=source.indexOf('async function savePracticeStreak(');
- const end=source.indexOf('\n}\n',start)+2;
- let calls=0,guestFinishes=0;
- const ctx=vm.createContext({
-  adminGamePreviewActive:()=>true,
-  window:{OjjudaGuestAccess:{finished(){guestFinishes++;}}},
-  D:{online:true,user:{id:'member'}},
-  S:{rpc:async()=>{calls++;return {data:{ok:true}};}}
- });
- vm.runInContext(source.slice(start,end),ctx);
- const round={id:'preview',owner:'member',saved:false,pending:false};
- await ctx.savePracticeStreak({kind:'janggi',mode:'ai',level:'pro',owner:'member',streakRound:round},'c');
- await ctx.savePracticeStreak({kind:'janggi',mode:'ai'},'c');
- assert.equal(calls,0);assert.equal(guestFinishes,0);
- assert.equal(round.saved,false);assert.equal(round.pending,false);
-});
-
 test('Janggi menu and result card show separate records, including old mixed rounds', async t => {
  const {JSDOM}=require('jsdom');
  const dom=new JSDOM('<div id="bd-menu"></div>',{runScripts:'outside-only'});

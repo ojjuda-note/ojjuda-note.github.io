@@ -12,7 +12,7 @@ export function mountWorkspace({client, service, tab, owner, getAdminId}) {
   const item = items.find(([area, id]) => id === tab && area === requestedArea) || items.find(([, id]) => id === tab);
   const area = item?.[0] || 'account', navigation = {service, area, tab};
   const dialog = document.getElementById('member-dialog'), modal = document.getElementById('modal-root');
-  let alive = true, controller = null, saving = false;
+  let alive = true, controller = null, saving = false, approvedExit = false;
   const current = () => alive && getAdminId() === owner && container.isConnected;
   async function rpc(name, args) {
     if (!current()) throw Error('account_changed');
@@ -25,7 +25,7 @@ export function mountWorkspace({client, service, tab, owner, getAdminId}) {
       || window.OjjudaNoteAdmin?.canLeave?.() === false || window.OjjudaNoteAdmin?.hasDraft?.();
   }
   function warnBeforeUnload(event) {
-    if (current() && dirty()) { event.preventDefault(); event.returnValue = ''; }
+    if (!approvedExit && current() && dirty()) { event.preventDefault(); event.returnValue = ''; }
   }
   function showError(error) {
     if (!current()) return;
@@ -53,13 +53,22 @@ export function mountWorkspace({client, service, tab, owner, getAdminId}) {
     dialog.close(); modal.replaceChildren();
   }
   function choose(target, targetArea, filter) {
-    if (!scope.allows(service, target)) return;
+    if (!scope.allows(service, target) || saving || controller?.canLeave?.() === false) return;
+    if (dirty() && !window.confirm('작성 중인 내용이 있어요. 저장하지 않고 이동할까요?')) return;
+    approvedExit = true;
     const url = new URL('/admin/', location.origin);
     url.searchParams.set('from', service);
     url.searchParams.set('admin', target);
     if (targetArea) url.searchParams.set('area', targetArea);
     if (target==='users' && filter==='today') url.searchParams.set('filter', filter);
     location.assign(url.pathname + url.search);
+  }
+  async function ban(userId, days) {
+    if (service !== 'agit') return rpc('admin_ban', {target_user:userId, days});
+    if (!current()) throw Error('account_changed');
+    const {data, error} = await client.functions.invoke('admin-ban', {body:{target_user:userId, days}});
+    if (error || !data?.ok) throw error || Error(data?.error || 'ban_failed');
+    return data.banned_until;
   }
   function click(event) {
     const button = event.target.closest('[data-act]');
@@ -71,7 +80,7 @@ export function mountWorkspace({client, service, tab, owner, getAdminId}) {
     if (act === 'adm-pin' && nav.togglePin(area, v)) nav.replaceNav(navigation, area + ':' + v);
     if (act === 'close' && dialog.open) closeDialog();
     if (act === 'adm-ban' && window.confirm(name + '님의 이용 제한을 변경할까요?')) {
-      void mutate(() => rpc('admin_ban', {target_user:uid, days:Number(days)}));
+      void mutate(() => ban(uid, Number(days)));
     }
   }
   const options = {client, container, isCurrent:current, getAdminId, onChanged:() => {}};
@@ -93,7 +102,7 @@ export function mountWorkspace({client, service, tab, owner, getAdminId}) {
       return window.OjjudaOperations[method]({...options,
         worldActions:{setReport:(id, state) => rpc('admin_set_report', {report_id:id, st:state}),
           deleteContent:(kind, id, user) => rpc('admin_delete_content', {kind, target_id:id, target_user:user}),
-          ban:(id, days) => rpc('admin_ban', {target_user:id, days})},
+          ban},
         openNoteCard:(_id, report) => window.OjjudaNoteAdmin.openReportedCard({client, report, onChanged:refresh})});
     }
     if (tab === 'pajang-assessments' && service === 'pajang') {
@@ -105,6 +114,11 @@ export function mountWorkspace({client, service, tab, owner, getAdminId}) {
     if (tab === 'pajang-characters' && service === 'pajang') {
       return window.OjjudaAdminAssets.mountCharacterGallery(container, current);
     }
+    if (tab === 'messages') return window.OjjudaAdminFriendMessages.mount(options);
+    if (tab === 'groups') return window.OjjudaAdminGroups.mount(options);
+    if (tab === 'photo-stages') return window.OjjudaPhotoStageAdmin.mount(options);
+    if (tab === 'drinking-prompts') return window.OjjudaAdminDrinkingPrompts.mount(options);
+    if (tab === 'fortune-purchases') return window.OjjudaAdminFortunePurchases.mount(options);
     if (tab === 'pajang-answers' || tab === 'pajang-chats') return window.OjjudaAdminPajang.mount({...options, view:tab === 'pajang-chats' ? 'chats' : 'answers'});
     if (tab.startsWith('trash-')) return window.OjjudaAdminTrash.mount({...options, category:tab.slice(6)});
     if (['users','suspended','referrals'].includes(tab)) return window.OjjudaAdminAccounts.mount({...options, service,

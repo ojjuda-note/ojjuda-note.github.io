@@ -5,32 +5,15 @@ const {chromium}=require('playwright');
 const {createQuestionFixture}=require('./fixtures/admin-pajang-question-suggestions.cjs');
 const root=path.resolve(__dirname,'..'),read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const origin='https://fixture.test',proof=path.join(__dirname,'artifacts/admin-pajang/questions');
-let world=read('world.html').replace(/<script\b[^>]*\bsrc=[^>]*>\s*<\/script>/g,'')
-  .replace('import { screw3d as screwGame } from "./games/screw/screw3d.js";','const screwGame={};');
-world=world.replace('</head>','<link rel="stylesheet" href="/note/operations.css"></head>');
-world=world.replace('<script type="module">',`<script>${['admin/service-scope.js','admin/navigation.js','app/world/world-navigation.js','note/operations.js'].map(read).join('\n')}
-window.createQuestionFixture=${createQuestionFixture.toString()};</script><script type="module">`);
-const boot=world.indexOf('j1(()=>H());gm(');assert.ok(boot>0,'replace only live boot, retaining actual World navigation and module mounting');
-
-function fixtureBoot() {
-  const fixture=window.questionFixture=window.createQuestionFixture();
-  S=fixture.client;
-  window.OjjudaAdminPajang={mount({container}) {
-    const message=document.createElement('p');message.dataset.questionFixtureHome='';message.textContent='합성 파장 답변 관리';
-    container.replaceChildren(message);return {canLeave:()=>true,hasDraft:()=>false,destroy(){}};
-  }};
-  U.overview=async()=>({users:1,reports_open:0,feedback_open:0,errors_24h:0});
-  U.logList=async()=>[];
-  window.worldQuestionTest={
-    state:()=>({service:worldAdminService,area:L.area,tab:L.tab}),canLeave:()=>adminCanLeave(),
-    open:(tab,service)=>openWorldAdmin(tab,service)
-  };
-  gm(()=>{g.tab='friends';H();});H();
-  D.online=true;D.user={id:fixture.owner};D.isAdmin=true;
-  restoreWorldAdminView(new URL(location.href).searchParams.get('admin'));H();
+function fixtureBoot(createFixture) {
+  const fixture=window.questionFixture=createFixture();
+  const client=fixture.client;
+  Object.assign(client.auth,{async getUser(){return {data:{user:fixture.owner?{id:fixture.owner}:null}};}});
+  client.from=()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{user_id:fixture.owner}})})})});
+  client.rpc=async name=>({data:name==='admin_pajang_answers_with_choices'?{items:[],total_count:0}:[]});
+  window.OJJUDA_CONFIG={supabaseUrl:location.origin,supabaseKey:'fixture'};
+  window.supabase={createClient:()=>client};
 }
-world=world.slice(0,boot)+`(${fixtureBoot.toString()})();\n`+world.slice(world.indexOf('</script>',boot));
-
 (async()=>{
   fs.mkdirSync(proof,{recursive:true});
   const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,
@@ -39,8 +22,12 @@ world=world.slice(0,boot)+`(${fixtureBoot.toString()})();\n`+world.slice(world.i
   try {
     const context=await browser.newContext({viewport:{width:390,height:844},locale:'ko-KR'});
     await context.route('**/*',route=>{
-      const url=new URL(route.request().url());if(url.origin!==origin)return route.abort();
-      if(url.pathname==='/world.html')return route.fulfill({contentType:'text/html; charset=utf-8',body:world});
+      const url=new URL(route.request().url());
+      if(url.pathname.includes('@supabase/supabase-js'))return route.fulfill({
+        contentType:'text/javascript',body:'('+fixtureBoot.toString()+')('+createQuestionFixture.toString()+')'
+      });
+      if(url.origin!==origin)return route.abort();
+      if(url.pathname==='/admin/')return route.fulfill({path:path.join(root,'admin/index.html')});
       const file=path.join(root,url.pathname);
       return file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.abort();
     });
@@ -53,13 +40,13 @@ world=world.slice(0,boot)+`(${fixtureBoot.toString()})();\n`+world.slice(world.i
     };
     for(const width of [320,390,1280]) {
       await page.setViewportSize({width,height:844});
-      await page.goto(origin+'/world.html?admin=pajang-answers&from=pajang');
-      await page.locator('[data-question-fixture-home]').waitFor();
+      await page.goto(origin+'/admin/?admin=pajang-answers&from=pajang');
+      await page.locator('.apm-panel').waitFor();
       assert.equal(await menu('pajang-questions').count(),1,'the real Pajang content menu exposes question suggestions');
       const directory=page.locator('[data-admin-directory]');
       if(await directory.isVisible())await directory.click();
       await menu('pajang-questions').click();await ready(30);
-      assert.deepEqual(await page.evaluate(()=>worldQuestionTest.state()),{service:'pajang',area:'content',tab:'pajang-questions'});
+      assert.deepEqual(await page.locator('#service-menu .adm-navigation').evaluate(el=>({service:el.dataset.service,area:el.dataset.area,tab:el.dataset.tab})),{service:'pajang',area:'content',tab:'pajang-questions'});
       assert.equal(await view.locator('h3').textContent(),'파장 질문 제안');
       assert.equal(await view.getByRole('button',{name:'전체',exact:true}).getAttribute('aria-pressed'),'true');
       assert.deepEqual(await page.evaluate(()=>questionFixture.calls[0]),
@@ -100,20 +87,19 @@ world=world.slice(0,boot)+`(${fixtureBoot.toString()})();\n`+world.slice(world.i
     await page.evaluate(()=>{questionFixture.hold=true;});
     await view.getByRole('button',{name:'새로고침',exact:true}).click();
     await page.waitForFunction(()=>typeof questionFixture.release==='function');
-    assert.equal(await page.evaluate(()=>worldQuestionTest.canLeave()),true,'a read-only pending request does not trap navigation');
-    await menu('pajang-answers').click();await page.locator('[data-question-fixture-home]').waitFor();
-    await page.evaluate(()=>questionFixture.release());
-    await page.evaluate(()=>new Promise(requestAnimationFrame));
+    const directory=page.locator('[data-admin-directory]');
+    if(await directory.isVisible())await directory.click();
+    await menu('pajang-answers').click();await page.locator('.apm-panel').waitFor();
     assert.equal(await view.count(),0,'a late response cannot overwrite the newly selected administrator page');
-    assert.equal((await page.evaluate(()=>worldQuestionTest.state())).tab,'pajang-answers');
+    assert.equal((await page.locator('#service-menu .adm-navigation').evaluate(el=>({service:el.dataset.service,area:el.dataset.area,tab:el.dataset.tab}))).tab,'pajang-answers');
 
-    await page.goto(origin+'/world.html?admin=pajang-questions&from=pajang');await ready(30);
-    assert.equal((await page.evaluate(()=>worldQuestionTest.state())).tab,'pajang-questions','a direct link mounts the same actual operations renderer');
-    await page.goto(origin+'/world.html?admin=pajang-questions&from=agit');
+    await page.goto(origin+'/admin/?admin=pajang-questions&from=pajang');await ready(30);
+    assert.equal((await page.locator('#service-menu .adm-navigation').evaluate(el=>({service:el.dataset.service,area:el.dataset.area,tab:el.dataset.tab}))).tab,'pajang-questions','a direct link mounts the same actual operations renderer');
+    await page.goto(origin+'/admin/?admin=pajang-questions&from=agit');
     await page.locator('.adm-shell[data-admin-service="agit"]').waitFor();
     assert.equal(await menu('pajang-questions').count(),0,'another service cannot expose the dedicated Pajang menu');
-    assert.equal(await page.evaluate(()=>questionFixture.calls.length),0,'a foreign service link never requests Pajang submissions');
-    assert.deepEqual(errors,[],'actual World and operations modules have no browser runtime errors');
+    assert.equal(await page.evaluate(()=>questionFixture.calls.filter(call=>call.name==='admin_pajang_question_suggestions').length),0,'a foreign service link never requests Pajang submissions');
+    assert.deepEqual(errors,[],'dedicated workspace and operations modules have no browser runtime errors');
     console.log('PASS: Pajang question menu and direct entry, all-status default, author/date/question display, server pages/filters, empty/error/retry, read-only route exit and 320/390/1280px layouts. Synthetic data only.');
   } catch(error) {
     if(page&&!page.isClosed())await page.screenshot({path:path.join(proof,'failure.png'),fullPage:true}).catch(()=>{});

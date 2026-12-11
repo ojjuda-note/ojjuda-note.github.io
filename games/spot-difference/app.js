@@ -17,9 +17,8 @@
     if(previous?.pending)state.rounds[p.id]={...core.freshRound(),status:'payment',pending:previous.pending,rankOwner:previous.rankOwner||previous.pending.userId};
     else if(previous?.deferredHelp)state.rounds[p.id]={...previous,status:'ready',deadline:null};
   }
-  const adminPreview=()=>wallet.getState().canViewAnswers===true;
-  let previewSession=false,standaloneClears=null,clearOwner=null;
-  const canPlay=index=>Number.isInteger(index)&&index>=0&&index<puzzles.length&&(adminPreview()||core.canSelectPuzzle(state,puzzles,index));
+  let standaloneClears=null,clearOwner=null;
+  const canPlay=index=>Number.isInteger(index)&&index>=0&&index<puzzles.length&&(core.canSelectPuzzle(state,puzzles,index));
   const canOpen=index=>canPlay(index)||!!state.rounds[puzzles[index]?.id]?.pending;
   const classicOrder=state.order.filter(i=>!puzzles[i].motionScene),motionOrder=state.order.filter(i=>puzzles[i].motionScene);
   const collectionOf=index=>puzzles[index].motionScene?'motion':'classic';
@@ -45,7 +44,7 @@
   const motionBoard=window.OjjudaMotionBoard?.createBoard(surfaces,zoomDialog,[$('motion-pause'),$('zoom-motion-pause')].filter(Boolean));
   let autoStartToken=null;
   const celebration=$('celebration'),failure=$('spot-failure');
-  let loadToken=0,imagesReady=false,paymentBusy=false,keyboardPoint={x:50,y:50},answerReview=null;
+  let loadToken=0,imagesReady=false,paymentBusy=false,keyboardPoint={x:50,y:50};
   const puzzle=()=>puzzles[state.current];
   const targetCount=()=>puzzle().spots.length;
   const difficultyLabels={normal:'보통','slightly-hard':'조금 어려움',hard:'어려움','very-hard':'매우 어려움'};
@@ -57,9 +56,8 @@
   const position=()=>collectionOrder().indexOf(state.current);
   const clearedRound=()=>round().status==='won'&&isSolved(puzzle());
   function save(){
-    if(adminPreview())previewSession=true;
-    if(!previewSession)try{progressStorage().setItem(storageKey,JSON.stringify({version:2,...state,collectionLast:lastStage}));storageWorks=true;}catch{storageWorks=false;}
-    $('storage-note').textContent=previewSession?'관리자 체험 중에는 실제 완료 기록이 바뀌지 않아요.':storageWorks?'한 그림을 완료하면 다음 그림이 열려요. 완료한 그림은 다시 고를 수 있어요.':'완료하면 다음 그림이 열려요. 진행을 기억하고 ZU를 쓰려면 브라우저 저장을 허용해 주세요.';
+    try{progressStorage().setItem(storageKey,JSON.stringify({version:2,...state,collectionLast:lastStage}));storageWorks=true;}catch{storageWorks=false;}
+    $('storage-note').textContent=storageWorks?'한 그림을 완료하면 다음 그림이 열려요. 완료한 그림은 다시 고를 수 있어요.':'완료하면 다음 그림이 열려요. 진행을 기억하고 ZU를 쓰려면 브라우저 저장을 허용해 주세요.';
     return storageWorks;
   }
   function speak(message,good=false){
@@ -67,30 +65,23 @@
     $('zoom-status').scrollTop=0;
     if(failure.open)$('retry-status').textContent=message;
   }
-  function makeMark(spot,isHint=false,isAnswer=false){
+  function makeMark(spot,isHint=false){
     const mark=document.createElement('div');mark.className='mark'+(isHint?' hint-mark':'');
     // Convert vertical percent to picture-width units, preserving a round marker.
-    const sizeScale=isHint||isAnswer?1:0.7;
+    const sizeScale=isHint?1:0.7;
     Object.assign(mark.style,{left:`${spot.x}%`,top:`${spot.y}%`,width:`${Math.max(spot.rx,spot.ry/pictureRatio())*2*sizeScale}%`,height:'auto'});
     return mark;
   }
-  function answerOrder(){return [...found(),...puzzle().spots.map((_,i)=>i).filter(i=>!found().includes(i))];}
   function renderMarks(){
-    const order=answerReview?answerOrder():found();
     for(const surface of surfaces){
       const layer=surface.querySelector('.marks');
       for(const mark of [...layer.children])if(!mark.classList.contains('hint-mark'))mark.remove();
-      layer.append(...order.map(spotIndex=>{
-        const isAnswer=!!answerReview&&!found().includes(spotIndex);
-        const mark=makeMark(puzzle().spots[spotIndex],false,isAnswer);
-        if(isAnswer)mark.classList.add('answer-mark');
-        return mark;
-      }));
+      layer.append(...found().map(spotIndex=>makeMark(puzzle().spots[spotIndex])));
     }
     renderHintMarks();
   }
   function renderHintMarks(){
-    const r=round(),active=!answerReview&&['playing','payment'].includes(r.status);
+    const r=round(),active=['playing','payment'].includes(r.status);
     const remaining=active?r.paid.filter(i=>!found().includes(i)):[];
     const keys=new Set(remaining.map(i=>`${puzzle().id}:${i}`));
     for(const surface of surfaces){
@@ -110,7 +101,7 @@
     document.querySelectorAll('.picture-timer').forEach(el=>{el.classList.toggle('urgent',urgent);el.classList.toggle('expired',expired);el.style.setProperty('--time-ratio',String(ratio));});
     document.querySelectorAll('.time-progress').forEach(el=>{el.setAttribute('aria-valuenow',seconds);el.setAttribute('aria-valuemax',Math.ceil(r.totalMs/1000));el.setAttribute('aria-valuetext',`남은 시간 ${seconds}초`);});
     document.querySelectorAll('.time-fill').forEach(el=>el.style.width=`${ratio*100}%`);
-    const showExtension=!answerReview&&r.hearts>0&&(urgent||expired||(r.status==='payment'&&ms<=10000));
+    const showExtension=r.hearts>0&&(urgent||expired||(r.status==='payment'&&ms<=10000));
     for(const id of ['extend','zoom-extend'])$(id).hidden=!showExtension;
   }
   function renderHearts(){
@@ -121,35 +112,35 @@
   }
   function refreshControls(){
     const r=round(),playing=r.status==='playing',won=r.status==='won',lost=r.status==='lost',pending=r.status==='payment';
-    $('board-shell').classList.toggle('covered',!playing&&!won&&!lost&&!answerReview);$('board-curtain').hidden=playing||won||lost||!!answerReview||failure.open;
-    $('board-shell').classList.toggle('round-ended',lost&&!answerReview);
-    $('board-shell').classList.toggle('reviewing',!!answerReview);$('board-curtain').dataset.entry=!playing&&!won&&!lost&&!pending&&!answerReview?'menu':'round';
+    $('board-shell').classList.toggle('covered',!playing&&!won&&!lost);$('board-curtain').hidden=playing||won||lost||failure.open;
+    $('board-shell').classList.toggle('round-ended',lost);
+    $('board-curtain').dataset.entry=!playing&&!won&&!lost&&!pending?'menu':'round';
     $('gate-eyebrow').textContent=pending?'ZU 사용 확인':lost?'이번 도전 종료':'오쭈다 오락실';
     $('gate-title').textContent=pending?(paymentBusy?'잠깐만 기다려 주세요':'구매 결과를 확인해 주세요'):lost?(r.hearts===0?'하트를 모두 썼어요':'시간이 다 됐어요'):puzzle().motionScene?'움직이는 틀린그림찾기':'틀린그림찾기';
     $('gate-copy').textContent=pending?'확인하는 동안 시간은 멈춰요. 같은 구매는 한 번만 차감돼요.':lost?'이전 그림이나 지금 그림에서 다시 도전하세요. 이번 그림을 완료하면 다음 그림으로 갈 수 있어요.':puzzle().motionScene?'그림 차이 5곳과 움직임 차이 5곳을 찾으세요. 똑같이 움직이는 곳도 10곳 있어요.':`두 그림에서 다른 곳 ${targetCount()}개를 찾아보세요. 난이도순으로 진행하며, 다시 열면 마지막 그림에서 새 판을 시작해요.`;
-    $('retry-level-choice').hidden=(!lost&&!pending)||!!answerReview;
+    $('retry-level-choice').hidden=(!lost&&!pending);
     if(lost||failure.open)updateEndChoices('retry');
     if(!lost&&!pending&&failure.open)failure.close();
     $('gate-entry-hint').hidden=pending||lost;$('gate-entry-hint').textContent=`하트 ${r.hearts}개 · ${Math.ceil(r.remainingMs/1000)}초 도전`;
     $('start').hidden=lost;
     $('start').textContent=!imagesReady?'그림 불러오는 중':pending?(paymentBusy?'확인 중…':'구매 다시 확인'):'시작하기';
-    $('start').disabled=!imagesReady||paymentBusy||!!answerReview;
+    $('start').disabled=!imagesReady||paymentBusy;
     const showPreviousHint=r.hintIndex!==null&&!found().includes(r.hintIndex)&&$('hint-panel').hidden;
     const unpaidHint=puzzle().spots.some((_,i)=>!found().includes(i)&&!r.paid.includes(i));
     const hintLabel=showPreviousHint||!unpaidHint?'힌트 다시 보기':r.paid.length?'다음 힌트 · 1 ZU':'힌트 · 1 ZU';
     for(const id of ['hint','zoom-hint']){
       const label=pending?(paymentBusy?'확인 중…':'구매 다시 확인'):hintLabel;
-      $(id).disabled=(!playing&&!pending)||paymentBusy||!!answerReview;
+      $(id).disabled=(!playing&&!pending)||paymentBusy;
       // Keep the narrow zoom control within two lines; aria-label retains the full purchase action.
       $(id).textContent=pending?(id==='zoom-hint'&&!paymentBusy?'다시 확인':label):showPreviousHint||!unpaidHint?'힌트 보기':'힌트 · 1 ZU';
       $(id).setAttribute('aria-label',label);$(id).classList.toggle('ju-paid-action',!pending&&!showPreviousHint&&unpaidHint);
     }
-    const extendable=!r.timeBought&&(playing||(lost&&r.hearts>0))&&!paymentBusy&&!answerReview;
+    const extendable=!r.timeBought&&(playing||(lost&&r.hearts>0))&&!paymentBusy;
     for(const id of ['extend','zoom-extend'])$(id).disabled=!extendable;
     $('retry-extend').hidden=!(r.pending?.kind==='time'||!r.timeBought&&r.hearts>0&&lost);
     $('retry-extend').disabled=paymentBusy;
     $('retry-extend').textContent=pending?(paymentBusy?'확인 중…':'구매 다시 확인'):'30초 연장 · 1 ZU';
-    $('zoom').disabled=(!playing&&!won&&!answerReview)||paymentBusy||!imagesReady;
+    $('zoom').disabled=(!playing&&!won)||paymentBusy||!imagesReady;
     const order=collectionOrder(),previousIndex=order[position()-1],nextIndex=order[position()+1];
     const switcher=$('motion-entry');
     if(switcher){
@@ -157,21 +148,11 @@
       switcher.disabled=paymentBusy||!!r.pending;
       switcher.textContent=puzzle().motionScene?'일반 그림으로':'움직이는 그림 30장';
     }
-    motionBoard?.sync(playing||!!answerReview);
-    $('prev').disabled=previousIndex===undefined||!canOpen(previousIndex)||paymentBusy||(!adminPreview()&&pending);$('next').disabled=nextIndex===undefined||!canPlay(nextIndex)||paymentBusy||(!adminPreview()&&pending)||(!adminPreview()&&!clearedRound());
-    $('stage-picker').disabled=paymentBusy||(!adminPreview()&&pending);$('reset').disabled=paymentBusy||pending||!!answerReview;$('wallet-logout').disabled=paymentBusy;
-    $('continue').disabled=paymentBusy||(!adminPreview()&&pending)||!!answerReview||(!adminPreview()&&!clearedRound())||(nextIndex!==undefined&&!canPlay(nextIndex));
+    motionBoard?.sync(playing);
+    $('prev').disabled=previousIndex===undefined||!canOpen(previousIndex)||paymentBusy||pending;$('next').disabled=nextIndex===undefined||!canPlay(nextIndex)||paymentBusy||pending||!clearedRound();
+    $('stage-picker').disabled=paymentBusy||pending;$('reset').disabled=paymentBusy||pending;$('wallet-logout').disabled=paymentBusy;
+    $('continue').disabled=paymentBusy||pending||!clearedRound()||(nextIndex!==undefined&&!canPlay(nextIndex));
     for(const id of ['game-home','zoom-home','celebration-exit','retry-exit'])$(id).setAttribute('aria-disabled',String(paymentBusy));
-    const canViewAnswers=wallet.getState().canViewAnswers===true;
-    for(const id of ['reveal-answers','zoom-reveal-answers']){
-      $(id).hidden=!canViewAnswers;$(id).disabled=!imagesReady||paymentBusy||pending;
-      $(id).textContent=answerReview?'정답 닫기':'정답 보기';$(id).setAttribute('aria-pressed',String(!!answerReview));
-    }
-    $('answer-review').hidden=!answerReview;
-    if(answerReview){
-      $('review-answers').replaceChildren(...answerOrder().map((i,index)=>{const li=document.createElement('li');li.value=index+1;li.textContent=puzzle().spots[i].text;return li;}));
-      $('found-details').hidden=true;
-    }
     renderHearts();renderTime();
   }
   function refresh(){
@@ -187,7 +168,7 @@
     $('found-details').hidden=ids.length===0;$('found-summary').textContent=`${ids.length} / ${total}`;
     $('answers').replaceChildren(...ids.map((i,order)=>{const li=document.createElement('li');li.value=order+1;li.textContent=puzzle().spots[i].text;return li;}));
     $('continue').textContent=position()===order.length-1?'아직 안 푼 문제':'다음 문제';$('continue').hidden=solved===order.length;
-    $('zoom-status').textContent=answerReview?'정답 확인 중 · 시간 정지 · ZU 차감 없음':`${ids.length} / ${total} 찾았어요`;
+    $('zoom-status').textContent=`${ids.length} / ${total} 찾았어요`;
     refreshControls();save();
   }
   function hideHint(clear=false){
@@ -201,21 +182,6 @@
     $('hint-text').textContent=puzzle().spots[i].text;$('hint-panel').hidden=false;
     renderHintMarks();speak(`힌트: ${puzzle().spots[i].text} · 점선 원 안을 찾아보세요.`);refreshControls();
   }
-  function closeAnswers(announce=false){
-    if(!answerReview)return;
-    const wasPlaying=answerReview.wasPlaying;answerReview=null;
-    if(wasPlaying&&round().status==='ready'){
-      round().status='playing';round().deadline=Date.now()+round().remainingMs;
-    }
-    refresh();if(announce)speak(wasPlaying?'정답을 닫았어요. 이어서 찾아보세요.':'정답을 닫았어요.');
-  }
-  function toggleAnswers(){
-    if(wallet.getState().canViewAnswers!==true||!imagesReady||paymentBusy||(!adminPreview()&&round().pending))return;
-    if(answerReview){closeAnswers(true);return;}
-    tick();const r=round();answerReview={wasPlaying:r.status==='playing'};
-    if(answerReview.wasPlaying){r.remainingMs=core.timeLeft(r);r.deadline=null;r.status='ready';}
-    hideHint();refresh();speak(`정답 ${targetCount()}곳을 표시했어요. 확인하는 동안 시간은 멈춰요.`);
-  }
   function clearCelebration(){
     if(celebration.open)celebration.close();
     if(failure.open)failure.close();
@@ -228,7 +194,7 @@
     for(const [i,name] of ['previous','current','next'].entries()){
       const button=$(prefix+'-'+name),pos=position()+i-1;
       const crossCollection=prefix==='celebration'&&i===2&&lastClassicCleared();
-      const outside=pos<0||pos>=order.length,needsClear=i===2&&!adminPreview()&&!clearedRound(),locked=!outside&&!canOpen(order[pos]);
+      const outside=pos<0||pos>=order.length,needsClear=i===2&&!clearedRound(),locked=!outside&&!canOpen(order[pos]);
       button.querySelector('span').textContent=crossCollection?'움직이는 그림':['이전 그림','지금 그림','다음 그림'][i];
       button.disabled=(outside&&!crossCollection)||needsClear||locked||paymentBusy||!!round().pending;
       button.querySelector('small').textContent=crossCollection?'새 컬렉션 열기':outside?'없음':needsClear?'이번 그림 완료 후':locked?'앞선 그림 완료 후':`${pos+1} / ${order.length} · ${difficultyLabels[core.puzzleDifficulty(puzzles[order[pos]])]}`;
@@ -241,7 +207,7 @@
     if(paymentBusy||round().pending||!['won','lost'].includes(round().status))return;
     if(window.OjjudaGameResults?.canPlay?.()===false)return;
     if(![-1,0,1].includes(offset))return;
-    if(offset===1&&!adminPreview()&&!clearedRound())return;
+    if(offset===1&&!clearedRound())return;
     if(offset===1&&lastClassicCleared()){show(collectionTarget(true));return;}
     const index=collectionOrder()[position()+offset];
     if(index===undefined||!canOpen(index))return;
@@ -284,8 +250,8 @@
     if(reason==='time')r.remainingMs=0;
     if(zoomDialog.open)zoomDialog.close();hideHint();refresh();
     speak(reason==='won'?`${targetCount()}곳을 모두 찾았어요!`:reason==='time'?'시간이 다 됐어요. 1 ZU로 30초를 연장할 수 있어요.':'하트를 모두 썼어요. 다시 도전해 보세요.',reason==='won');
-    if(!previewSession&&window.parent!==window)window.parent.postMessage({type:'ojjuda:spot-finished'},window.location.origin);
-    if(!previewSession&&reason==='won'&&found().length===targetCount()&&(r.rankOwner||window.parent!==window)){
+    if(window.parent!==window)window.parent.postMessage({type:'ojjuda:spot-finished'},window.location.origin);
+    if(reason==='won'&&found().length===targetCount()&&(r.rankOwner||window.parent!==window)){
       const stage=puzzle().id,owner=r.rankOwner,completedAt=new Date(Date.now()).toISOString();
       if(window.parent!==window)window.parent.postMessage({type:'ojjuda:spot-clear',stage,owner,completedAt},window.location.origin);
       else if(owner===clearOwner)standaloneClears?.add(stage,completedAt);
@@ -299,7 +265,7 @@
   }
   function tick(){if(round().status==='playing'&&core.timeLeft(round())<=0)finish('time');else renderTime();}
   function start(){
-    if(!imagesReady||paymentBusy||answerReview)return;
+    if(!imagesReady||paymentBusy)return;
     if(!round().pending&&window.OjjudaGameResults?.canPlay?.()===false)return;
     const r=round();if(r.status==='payment'){purchase();return;}
     if(!canPlay(state.current))return;
@@ -327,15 +293,15 @@
   }
   function show(index,{autoStart=false,navigation='select'}={}){
     if(!Number.isInteger(index)||index<0||index>=puzzles.length)throw new Error('문제 번호를 확인해 주세요.');
-    if(paymentBusy||(!adminPreview()&&index!==state.current&&round().pending)){$('stage-picker').value=state.current;return false;}
+    if(paymentBusy||(index!==state.current&&round().pending)){$('stage-picker').value=state.current;return false;}
     if(!canOpen(index)){
       $('stage-picker').value=state.current;speak('앞선 그림을 완료하면 이 그림이 열려요.');return false;
     }
-    if(navigation==='next'&&((!adminPreview()&&!clearedRound())||collectionOrder().indexOf(index)!==position()+1)){
+    if(navigation==='next'&&(!clearedRound()||collectionOrder().indexOf(index)!==position()+1)){
       $('stage-picker').value=state.current;speak('이번 그림을 모두 찾으면 다음 그림으로 갈 수 있어요.');return false;
     }
     clearCelebration();autoStartToken=null;
-    closeAnswers();if(zoomDialog.open)zoomDialog.close();hideHint();
+    if(zoomDialog.open)zoomDialog.close();hideHint();
     const oldCollection=collectionOf(state.current);
     motionBoard?.clear();state.current=index;imagesReady=false;keyboardPoint={x:50,y:50};
     const collection=collectionOf(index);lastStage[collection]=puzzles[index].id;
@@ -347,7 +313,7 @@
     $('found-details').open=false;$('hint-panel').hidden=true;
     const p=puzzle(),difficulty=difficultyLabels[core.puzzleDifficulty(p)];$('scene-title').textContent=p.title;$('stage-label').textContent=`${p.motionScene?'움직이는 그림':'그림'} ${String(position()+1).padStart(2,'0')} / ${collectionOrder().length} · ${p.motionScene?'': '난이도순 · '}${difficulty}`;
     $('scene-instructions').textContent=p.motionScene?'그림 차이 5곳과 움직임 차이 5곳을 찾아보세요.':`1분 안에 ${targetCount()}곳을 찾아보세요. 찾은 곳은 붉은 원으로 표시돼요.`;
-    $('difference-status').textContent=`${targetCount()}곳이 달라요`;$('answer-count').textContent=`다른 곳 ${targetCount()}개`;
+    $('difference-status').textContent=`${targetCount()}곳이 달라요`;
     const brightness=Number.isFinite(p.displayBrightness)?Math.max(1,Math.min(1.15,p.displayBrightness)):1;
     for(const surface of surfaces){
       surface.style.setProperty('--picture-ratio',String(pictureRatio()));
@@ -365,7 +331,7 @@
           motionBoard.load($('original'),p.motionScene);
         }catch(error){$('load-error').hidden=false;refreshControls();return;}
       }
-      imagesReady=true;$('load-error').hidden=true;refreshControls();if(adminPreview()&&!answerReview)toggleAnswers();startNextWhenReady();}}
+      imagesReady=true;$('load-error').hidden=true;refreshControls();startNextWhenReady();}}
     for(const side of ['original','difference']){
       const im=$(side);im.parentElement.classList.add('loading');im.onload=()=>loadedSide(side);
       im.onerror=()=>{if(token!==loadToken)return;imagesReady=false;$('load-error').hidden=false;im.parentElement.classList.add('loading');refreshControls();};
@@ -419,13 +385,13 @@
     return true;
   }
   function reset(){
-    if(paymentBusy||round().pending||answerReview)return;
+    if(paymentBusy||round().pending)return;
     if(round().status==='playing'&&found().length&&!confirm('찾은 표시를 지우고 하트 3개, 1분으로 다시 풀까요?'))return;
     const id=puzzle().id;
     state.found[id]=[];state.rounds[id]=core.freshRound();show(state.current);
   }
   function guess(x,y,surface,padding){
-    tick();const r=round();if(!canPlay(state.current)||r.status!=='playing'||paymentBusy||!imagesReady||answerReview)return;
+    tick();const r=round();if(!canPlay(state.current)||r.status!=='playing'||paymentBusy||!imagesReady)return;
     if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>100||y<0||y>100)return;
     const result=core.hitTest(puzzle(),x,y,found(),padding);
     if(!result){
@@ -439,8 +405,7 @@
   }
   function openAuth(){if(zoomDialog.open)zoomDialog.close();$('auth-error').textContent='';authDialog.showModal();}
   async function purchase(kind,spot=-1){
-    if(adminPreview()||window.OjjudaAdminPreview?.isEnabled?.()===true){speak('관리자 체험에서는 ZU를 쓰지 않아요. 정답을 무료로 볼 수 있어요.');if(!answerReview)toggleAnswers();return;}
-    if(paymentBusy||answerReview)return;tick();
+    if(paymentBusy)return;tick();
     const r=round(),p=puzzle(),w=wallet.getState();
     if(!w.userId){openAuth();return;}
     if(r.pending&&r.pending.userId!==w.userId){speak('구매를 시작한 계정으로 다시 로그인해 주세요.');return;}
@@ -584,7 +549,6 @@
   $('retry-extend').onclick=()=>purchase('time');
   failure.addEventListener('cancel',event=>event.preventDefault());
   for(const prefix of ['celebration','retry'])for(const [i,name] of ['previous','current','next'].entries())$(prefix+'-'+name).onclick=()=>playChosenLevel(i-1);
-  $('reveal-answers').onclick=toggleAnswers;$('zoom-reveal-answers').onclick=()=>{toggleAnswers();closeZoomSettings();};$('close-answers').onclick=()=>closeAnswers(true);
   $('continue').onclick=()=>{if(!clearedRound())return;const order=collectionOrder(),pos=position(),index=pos<order.length-1?order[pos+1]:order.find(i=>!isCompleted(puzzles[i]));if(index!==undefined)show(index,{navigation:pos<order.length-1?'next':'select'});window.scrollTo({top:0,behavior:'smooth'});};
   const scrollA=$('zoom-scroll-a'),scrollB=$('zoom-scroll-b'),zoomPanes=[scrollA,scrollB];let zoomScale=1;
   const picturePointers=new Map();let pictureDrag=false,picturePinch=null,picturePane=null,ignorePictureClickUntil=0;
@@ -685,14 +649,12 @@
     if(window.parent===window&&w.userId!==clearOwner){
       standaloneClears?.dispose();clearOwner=w.userId;
       standaloneClears=w.userId?window.OjjudaPuzzleRecords.pictures({game:'spot',owner:w.userId,
-        active:()=>wallet.getState().userId===w.userId&&!adminPreview(),
+        active:()=>wallet.getState().userId===w.userId,
         submit:item=>wallet.recordClear(w.userId,item.stage,item.completedAt),
         status:(state,result)=>{if(state==='failed')speak('완료 기록을 보관했어요. 연결되면 다시 등록해요.');else if(result?.previous_period)speak('이전 달 완료 기록을 저장했어요.');}
       }):null;
       void standaloneClears?.flush();
     }
-    if(w.canViewAnswers!==true&&answerReview)closeAnswers();
-    if(w.canViewAnswers===true){previewSession=true;if(imagesReady&&!answerReview)toggleAnswers();}
     $('wallet-balance').textContent=w.userId?(w.coins===null?'잔액 확인 중':`${w.coins.toLocaleString()} ZU`):'로그인 필요';
     $('wallet-login').hidden=!!w.userId;$('wallet-refresh').hidden=!w.userId;$('wallet-logout').hidden=!w.userId;
     $('wallet-note').textContent=w.error||`힌트 1개 1 ZU · 30초 연장 1 ZU${w.userId?'':' · 로그인 후 이용할 수 있어요.'}`;

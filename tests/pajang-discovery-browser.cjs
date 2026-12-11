@@ -687,7 +687,7 @@ async function checkNavigation(page){
       if(pathname==='/features/home/agit-hub.js')return route.fulfill({contentType:'text/javascript',body:await fs.readFile(path.join(feature,'../home/agit-hub.js'))});
       if(/^\/features\/home\/theme-illustrations\/[a-z0-9-]+\.webp$/.test(pathname)||['/features/home/park-community-3d-20261119.webp','/features/home/pajang-signal-3d-20261119.webp'].includes(pathname))return route.fulfill({contentType:'image/webp',body:await fs.readFile(path.join(feature,'../..',pathname))});
       if(pathname==='/features/home/location-warmup.mjs')return route.fulfill({contentType:'text/javascript',body:await fs.readFile(path.join(feature,'../home/location-warmup.mjs'))});
-      if(pathname==='/admin/')return route.fulfill({contentType:'text/html',body:'<title>파장 관리자모드</title>'});
+      if(pathname==='/admin/app/')return route.fulfill({contentType:'text/html',body:await fs.readFile(path.join(feature,'../../admin/app/index.html'))});
       if(pathname==='/world.html')return route.fulfill({contentType:'text/html',body:`<!doctype html>
         <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="stylesheet" href="/features/home/agit-hub.css"><link rel="stylesheet" href="/features/account/settings-list.css"><link rel="stylesheet" href="/shared/brand/service-banners.css"><title>아지트</title>
@@ -1210,7 +1210,7 @@ async function checkNavigation(page){
     assert.equal(await accountHome.getAttribute('target'),'_top');
     const settings=page.getByRole('region',{name:'파장 설정',exact:true});
     assert.deepEqual(await settings.getByRole('heading',{level:2}).allTextContents(),['내 활동','이용 안내','계정 관리']);
-    assert.equal(await settings.getByRole('link',{name:'파장 관리자모드',exact:true}).count(),0);
+    assert.equal(await settings.getByRole('link',{name:'오쭈다 관리자 앱 다운로드',exact:true}).count(),0);
     await settings.getByRole('button',{name:'내가 남긴 답변',exact:true}).click();
     const ownAnswers=page.getByRole('dialog',{name:'내가 남긴 답변',exact:true});
     await ownAnswers.getByText('내 책방 답변').waitFor();
@@ -1327,20 +1327,21 @@ async function checkNavigation(page){
     assert.equal(await dialog.getByRole('link',{name:'아지트로',exact:true}).count(),0);
     await page.evaluate(()=>{sessionStorage.fixtureMode='admin';});
     await page.goto(origin+project+'station.html?tab=profile');
-    const adminEntry=settings.getByRole('link',{name:'파장 관리자모드',exact:true});
+    const adminEntry=settings.getByRole('link',{name:'오쭈다 관리자 앱 다운로드',exact:true});
     await adminEntry.waitFor();
-    assert.equal(await adminEntry.getAttribute('href'),'/admin/?from=pajang&admin=pajang-answers');
+    assert.equal(await adminEntry.getAttribute('href'),'/admin/app/');
     assert.equal(await adminEntry.getAttribute('target'),'_top');
     assert.ok(await adminEntry.evaluate(el=>el.getBoundingClientRect().height>=44));
     await accountPage.screenshot({path:path.join(dir,'account-admin-settings-390.png'),animations:'disabled'});
     await adminEntry.click();
-    await page.waitForURL('**/admin/?from=pajang&admin=pajang-answers');
+    await page.waitForURL('**/admin/app/');
+    assert.equal(await page.getByRole('link',{name:'Android APK 다운로드'}).getAttribute('href'),'/admin/app/ojjuda-admin.apk');
     await page.evaluate(()=>{sessionStorage.fixtureMode='not-admin';});
     await page.goto(origin+project+'station.html?tab=profile');await settings.waitFor();
     await page.waitForFunction(()=>window.adminChecks>0);
     assert.equal(await adminEntry.count(),0,'a verified ordinary member has no administrator entry');
     await page.evaluate(()=>{sessionStorage.fixtureMode='member';});await goHome();
-    console.log('PASS server-authorized Pajang administrator entry, top-level service route and ordinary-member concealment');
+    console.log('PASS server-authorized Pajang administrator app download, top-level installation guide and ordinary-member concealment');
     await page.goto(origin+project+'station.html?view=radar');
     await page.getByRole('heading',{name:'주변 레이더'}).waitFor();
     await checkCompass(page,'.radar-scope','.radar-bearings text',friendAnchor,fixedPeople);

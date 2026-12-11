@@ -67,18 +67,18 @@ test('restricted storage still retries in memory, and permanent rejections stop 
  f.send(async()=>({ok:false,reason:'banned'}));await f.advance(3000);await f.advance(60000);
  assert.equal(f.sent.length,2);assert.equal(f.saved.length,0);
 });
-test('World routes restored guest and member receipts through their own clients, and suppresses preview writes',async()=>{
+test('World routes restored guest and member receipts through their own clients',async()=>{
  const {JSDOM}=require('jsdom');
  const html=readFileSync(join(__dirname,'../world.html'),'utf8');
  const guest=readFileSync(join(__dirname,'../shared/games/guest-game-scores.js'),'utf8');
  const adapter=html.slice(html.indexOf('var arcadeRoundQueue;'),html.indexOf('let chachaRushPortalPromise'));
  const w=new JSDOM('',{url:'https://arcade.test',runScripts:'outside-only'}).window;
  try{
-  let member=null,preview=false;
+  let member=null;
   const calls=[],events=[];
   function client(kind){return {rpc(name,args){calls.push({kind,name,args});
    const response=Promise.resolve({data:{ok:true,reward:0}});response.abortSignal=()=>response;return response;}};}
-  w.OjjudaAdminPreview={isEnabled:()=>preview};w.OJJUDA_CONFIG={supabaseUrl:'https://score.test',supabaseKey:'fixture'};
+  w.OJJUDA_CONFIG={supabaseUrl:'https://score.test',supabaseKey:'fixture'};
   w.supabase={createClient:()=>client('guest')};w.S=client('member');w.D={parkGuest:true};
   w.worldRewardOwner=()=>member;w.AbortSignal=AbortSignal;
   w.addEventListener('ojjuda:game-record-saved',e=>events.push(e.detail));
@@ -93,7 +93,6 @@ test('World routes restored guest and member receipts through their own clients,
   assert.equal(calls[1].kind,'member');assert.equal(calls[1].args.p_expected_owner,member);assert.equal(calls[1].args.p_guest_token,null);
   assert.equal(events.length,2);assert.equal(events[0].guest,true);assert.equal(events[1].owner,member);
   assert.equal((await w.worldArcadeRound('stacker',1,{owner:null,id:randomUUID()})).reason,'owner_changed');
-  preview=true;assert.equal((await w.worldArcadeRound('stacker',1,{owner:member,id:randomUUID()})).preview,true);
   assert.equal(calls.length,2);
  }finally{w.close();}
 });

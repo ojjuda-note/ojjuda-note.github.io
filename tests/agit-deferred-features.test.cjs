@@ -81,22 +81,6 @@ test('the first support click opens once after its assets are ready', async () =
   f.ready();assert.equal(await first,false);assert.equal(await last,true);
   assert.deepEqual(f.calls,['install','close','last']);
 });
-test('administrator inquiries wait for the shared support panel and render once it is ready', async () => {
-  const world=read('world.html'),start=world.indexOf('var worldAdminLoading=null;'),end=world.indexOf('var mountedOperationsContainer=',start);
-  let resolveSupport,ready=false,renders=0,loads=0;
-  const loading=new Promise(resolve=>{resolveSupport=resolve;});
-  const context={L:{tab:'feedback'},D:{user:{id:'admin'},isAdmin:true},g:{tab:'admin'},
-    window:{OjjudaAdminAssets:{loadTab:()=>null},OjjudaWorldDeferred:{ready:()=>ready,load(){loads++;return loading;}}},
-    H:()=>{renders++;},document:{querySelector:()=>null}};
-  vm.runInNewContext(world.slice(start,end),context);
-  context.ensureWorldAdminAssets();context.ensureWorldAdminAssets();
-  assert.equal(loads,1);assert.equal(renders,0);
-  ready=true;resolveSupport();await loading;await new Promise(setImmediate);
-  assert.equal(renders,1);
-  context.ensureWorldAdminAssets();
-  assert.equal(loads,1,'a rendered administrator panel does not enter a reload loop');
-  assert.equal(context.worldAdminLoading,null);
-});
 test('photo editing ignores a closed modal, detached opener, navigation and account changes while loading', async () => {
   const world=read('world.html'),start=world.indexOf('async function openWorldProfilePhoto('),end=world.indexOf('function worldProfileOwner()',start);
   for(const change of [f=>{f.context.D.user.id='second';},f=>{f.root.firstElementChild=null;},f=>{f.button.isConnected=false;},f=>{f.context.location.href+='&left=1';}]) {

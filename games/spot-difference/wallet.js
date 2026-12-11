@@ -1,36 +1,19 @@
 (() => {
   'use strict';
   const listeners=new Set();
-  const state={ready:false,userId:null,coins:null,error:null,canViewAnswers:false};
+  const state={ready:false,userId:null,coins:null,error:null};
   // This is the public browser key already used by Ojjuda Agit, never a secret.
   const client=window.supabase?.createClient('https://ziezbdjofcugznowiuda.supabase.co','sb_publishable_iUpPUBr2HlJr9LhDRVtB0Q_toJUMazo',{
     auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
   });
-  window.OjjudaAdminPreview?.configure(client);
   const emit=()=>listeners.forEach(fn=>fn({...state}));
-  let revision=0,adminVerified=false;
-  function syncAnswerAccess(){
-    const allowed=adminVerified&&window.OjjudaAdminPreview?.isEnabled()===true;
-    if(state.canViewAnswers!==allowed){state.canViewAnswers=allowed;emit();}
-  }
-  window.addEventListener('ojjuda:admin-preview',syncAnswerAccess);
-  async function checkAnswerAccess(userId){
-    if(!userId)return false;
-    const {data:identity,error:identityError}=await client.auth.getUser();
-    if(identityError||identity.user?.id!==userId)return false;
-    const {data,error}=await client.rpc('is_admin').abortSignal(AbortSignal.timeout(10000));
-    return !error&&data===true;
-  }
+  let revision=0;
   async function sync(session){
     const rev=++revision;
-    state.userId=session?.user?.id||null;state.coins=null;state.error=null;adminVerified=false;state.canViewAnswers=false;state.ready=true;emit();
+    state.userId=session?.user?.id||null;state.coins=null;state.error=null;state.ready=true;emit();
     if(!state.userId)return;
-    const [balance,canViewAnswers]=await Promise.all([
-      client.from('user_private').select('coins').eq('user_id',state.userId).maybeSingle(),
-      checkAnswerAccess(state.userId).catch(()=>false)
-    ]);
+    const {data,error}=await client.from('user_private').select('coins').eq('user_id',state.userId).maybeSingle();
     if(rev!==revision)return;
-    const {data,error}=balance;adminVerified=canViewAnswers;syncAnswerAccess();
     if(error||!data||!Number.isInteger(data.coins))state.error='잔액을 불러오지 못했어요. 다시 확인해 주세요.';
     else state.coins=data.coins;
     emit();
@@ -47,11 +30,9 @@
     refresh,
     async recordClear(owner,stage,completedAt){
       if(completedAt===undefined)completedAt=new Date(Date.now()).toISOString();
-      if(window.OjjudaAdminPreview?.isEnabled?.()===true)return {ok:true,preview:true};
       if(!Number.isInteger(stage)||stage<1||stage>182)throw new Error('잘못된 그림 번호예요.');
       for(let attempt=0;attempt<2;attempt++){
-        if(window.OjjudaAdminPreview?.isEnabled?.()===true)return {ok:true,preview:true};
-        if(!client||!owner||state.userId!==owner)throw new Error('게임을 시작한 계정으로 로그인해 주세요.');
+          if(!client||!owner||state.userId!==owner)throw new Error('게임을 시작한 계정으로 로그인해 주세요.');
         const {data,error}=await client.rpc('record_spot_clear_at',{p_stage:stage,p_finished_at:completedAt,p_expected_owner:owner}).abortSignal(AbortSignal.timeout(12000));
         if(error)throw error;
         if(data?.ok)return data;
@@ -71,7 +52,6 @@
       await sync(null);
     },
     async buy(request,stage){
-      if(window.OjjudaAdminPreview?.isEnabled?.()===true)return {ok:false,reason:'admin_preview',preview:true};
       if(!client||!state.userId||state.userId!==request.userId)throw new Error('구매를 시작한 계정으로 로그인해 주세요.');
       const buyer=state.userId;
       const {data,error}=await client.rpc('spot_game_buy_v2',{
