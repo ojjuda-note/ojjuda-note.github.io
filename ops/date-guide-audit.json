@@ -7506,6 +7506,62 @@
         "events": 916
       },
       "nextRegion": "대구"
+    },
+    {
+      "date": "2026-12-11",
+      "kind": "regional-review-partial",
+      "region": "대구",
+      "scope": "12월 10일 조사 인계에 따라 공식 운영 안내 재확인",
+      "addedPlaceIds": [],
+      "updatedPlaceIds": [
+        "date-unique-595d6406",
+        "kto:walk-825154bb-8664-4228-bde8-4a8e9b1f5239"
+      ],
+      "excludedPlaceIds": [],
+      "findings": [
+        {
+          "id": "date-unique-595d6406",
+          "sources": [
+            "https://science.kma.go.kr/daegu/exhibit/info",
+            "https://science.kma.go.kr/daegu/board/faq"
+          ],
+          "result": "개인 무예약, 20인 이상 단체 사전예약, 무료 주차 09~18시 확인. 기존 좌표 확인일 유지."
+        },
+        {
+          "id": "kto:walk-825154bb-8664-4228-bde8-4a8e9b1f5239",
+          "sources": [
+            "https://www.nam.daegu.kr/tour/index.do?menu_id=00203950"
+          ],
+          "result": "남구 공식 운영시간 09~21시 및 기후·상황별 제한 확인. 기존 좌표 확인일 유지."
+        },
+        {
+          "name": "대구광역시교육청교육역사관(구 대구교육박물관)",
+          "sources": [
+            "https://www.dge.go.kr/pr/na/ntt/selectNttInfo.do?mi=9870&nttSn=2201798",
+            "https://www.dge.go.kr/dme/cm/cntnts/cntntsView.do?cntntsId=4242&mi=8649",
+            "https://www.much.go.kr/cooperation/net/dgm.do"
+          ],
+          "result": "2026년 7월 명칭 변경과 10명 이상 단체·전시해설 예약 확인. 공식 지도 좌표 미확인으로 신규 보류."
+        },
+        {
+          "id": "date-daegu-aquarium",
+          "sources": [
+            "https://www.daeguaqua.com/aliveaqua/hour",
+            "https://daeguaqua.com/aliveaqua/way"
+          ],
+          "result": "이번 회차 공식 페이지 열기 실패. 기존 검증일 유지."
+        }
+      ],
+      "crossCheck": {
+        "places": 876,
+        "drives": 35,
+        "walks": 261,
+        "restaurants": 3119,
+        "events": 923,
+        "method": "최신 main의 이름·주소 직접 대조 및 기존 중복 모델에서 비교에 사용하지 않는 운영·예약 정보만 수정. 생성 파일은 검증 러너에서 재생성·대조."
+      },
+      "nextRegion": "대구",
+      "remaining": "카페·드라이브·신규 좌표 확인은 12월 10일 인계 기록 참고. 다음 지역으로 이동하지 않음."
     }
   ],
   "priorityRechecks": []

@@ -54,6 +54,14 @@
         ['측정 밝기', item.luma == null ? '—' : item.luma+' / 255']
       ];
   }
+  function detailFields(item){
+    return Object.entries(item.settings)
+      .filter(([key,value])=>value&&Object.hasOwn(labels,key))
+      .map(([key,value])=>[labels[key],value>0?'+'+value:value]);
+  }
+  const gallery=window.OjjudaFocusGallery?.create({
+    rpc, referenceFields, detailFields, kinds, scenes
+  });
   function appendFields(entries){
     for(const [key,value] of entries){
       const dt=document.createElement('dt'), dd=document.createElement('dd');
@@ -71,9 +79,7 @@
       const ref=row.kind==='reference';
       el('comparison').hidden=ref;el('reference').hidden=!ref;
       el('fields').textContent=ref?'구도·색감':'직접 바꾼 조절값';
-      appendFields(ref?referenceFields(item):Object.entries(item.settings)
-        .filter(([key,value])=>value&&Object.hasOwn(labels,key))
-        .map(([key,value])=>[labels[key],value>0?'+'+value:value]));
+      appendFields(ref?referenceFields(item):detailFields(item));
       const photos=ref?[['ref-photo',item.photo]]:[['before',item.before],['after',item.photo]];
       selected=row;
       await Promise.all(photos.map(([id,jpeg])=>{
@@ -107,6 +113,7 @@
     }
   }
   function lockInbox(){
+    gallery?.lock();
     clear();authorized=false;inbox=[];el('queue').replaceChildren();el('inbox').hidden=true;
   }
   async function check(){
@@ -116,7 +123,7 @@
       if(version!==generation)return;
       if(error)throw error;
       if(data!==true){el('login').hidden=false;say('관리자 계정으로 로그인해 주세요.');return;}
-      authorized=true;el('inbox').hidden=false;await load();
+      authorized=true;el('inbox').hidden=false;gallery?.unlock();await load();
     }catch{
       if(version!==generation)return;
       el('retry').hidden=false;say('관리자 권한을 확인할 수 없어요.');
@@ -130,6 +137,7 @@
       const result=await rpc(row.kind,'decide',{p_request:row.id,p_action:action});
       if(version!==generation)return;
       if(result.id!==row.id||result.status!==(action==='approve'?'approved':'rejected'))throw new Error();
+      if(action==='approve')gallery?.invalidateApproved();
       await load(action==='approve'?'AI 학습에 추가했어요.':'반려했어요.');
     }catch{
       if(version===generation)await load('처리 결과를 확인할 수 없어 목록을 다시 불러왔어요.');
