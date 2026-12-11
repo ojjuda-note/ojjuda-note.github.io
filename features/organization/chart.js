@@ -12,6 +12,24 @@
   const button = (text, className) => { const node = el('button', className, text); node.type = 'button'; return node; };
   const list = value => Array.isArray(value) ? value.filter(item => typeof item === 'string' && item.trim()) : [];
   const level = value => value === '本部長' ? '총괄' : String(value || '조직');
+  // 공동 목표 칩은 payload.company_goal(chips·goals·targets·target)에서 읽고,
+  // 데이터가 없을 때만 아래 기본값을 쓴다. 문구는 코드에 고정하지 않는다.
+  const GOAL_FALLBACK = ['테스터 12명·14일', '6개 앱 프로덕션 출시'];
+  function companyGoalChips(goal) {
+    const chips = [];
+    const take = value => {
+      if (Array.isArray(value)) { value.forEach(take); return; }
+      if (typeof value === 'string' || typeof value === 'number') {
+        const text = String(value).trim();
+        if (text && !chips.includes(text) && chips.length < 4) chips.push(text);
+        return;
+      }
+      if (value && typeof value === 'object') take(value.label ?? value.text ?? value.title ?? value.name ?? value.value);
+    };
+    take(goal?.chips); take(goal?.goals); take(goal?.targets); take(goal?.target);
+    return chips.length ? chips : GOAL_FALLBACK.slice();
+  }
+  const goalPhase = goal => { const phase = goal?.phase ?? goal?.phases; return typeof phase === 'string' ? phase.trim() : ''; };
   const cleanQuery = value => value.normalize('NFKC').replace(/\s+/g, '').toLocaleLowerCase('ko-KR');
   const hasParallelDivisions = record => record.node.level === '부' && record.node.name === '오락실사업부' && record.children.length === 3;
   const departmentWidth = record => hasParallelDivisions(record) ? DEPT_WIDTH * 3 + DEPT_GAP * 2 : DEPT_WIDTH;
@@ -47,14 +65,17 @@
     chief.children = [...hqs, ...(tf ? [tf] : [])];
     const root = el('div', 'org-app');
     const goalStrip = el('div', 'goal-strip'), goals = el('div', 'goals');
-    goals.append(el('span', 'goals-label', '공동 목표'));
-    const memberTarget = Number(payload.company_goal?.members);
-    if (Number.isFinite(memberTarget) && memberTarget > 0) goals.append(el('span', 'goal', '회원가입 ' + memberTarget.toLocaleString('ko-KR') + '명'));
-    if (payload.company_goal?.play_store) goals.append(el('span', 'goal', 'Play 스토어 등록'));
+    const goalChips = companyGoalChips(payload.company_goal);
+    if (goalChips.length) {
+      const phase = goalPhase(payload.company_goal);
+      if (phase) goals.title = phase + ' 목표';
+      goals.append(el('span', 'goals-label', '공동 목표'));
+      goalChips.forEach(text => goals.append(el('span', 'goal', text)));
+    }
     const updated = el('span', 'updated');
     const updateDate = new Date(payload.updated_at);
     if (payload.updated_at && !Number.isNaN(updateDate.getTime())) updated.textContent = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric' }).format(updateDate) + ' 기준';
-    if (!publicMode) goalStrip.append(goals);
+    if (goalChips.length) goalStrip.append(goals);
     else goalStrip.classList.add('public-summary');
     goalStrip.append(updated);
     const workspace = el('section', 'workspace'); workspace.setAttribute('aria-label', '오쭈다 전체 조직도');

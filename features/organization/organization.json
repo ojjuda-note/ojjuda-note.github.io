@@ -1,4 +1,11 @@
 {
+  "company_goal": {
+    "chips": [
+      "테스터 12명·14일",
+      "6개 앱 프로덕션 출시"
+    ],
+    "phase": "2026년 12월"
+  },
   "organization": {
     "representative": [
       {

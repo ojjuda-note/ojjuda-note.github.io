@@ -23,6 +23,18 @@ test('Agit and Park omit internal organization while Pajang and administration r
  assert.ok(read('admin/app.js').includes('/admin/operations.html'));
 });
 
+test('organization goal chips come from company_goal data with the current December target as fallback',()=>{
+ const chart=read('features/organization/chart.js');
+ assert.ok(chart.includes('companyGoalChips(payload.company_goal)'));
+ assert.ok(chart.includes('GOAL_FALLBACK'));
+ assert.ok(chart.includes('테스터 12명·14일'));
+ assert.ok(chart.includes('6개 앱 프로덕션 출시'));
+ assert.ok(!chart.includes("'회원가입 '"));
+ assert.ok(!chart.includes("'Play 스토어 등록'"));
+ const publicData=JSON.parse(read('features/organization/organization.json'));
+ assert.deepEqual(publicData.company_goal.chips,['테스터 12명·14일','6개 앱 프로덕션 출시']);
+});
+
 test('organization chart has no department AI assignment connection',()=>{
  const chart=read('features/organization/chart.js');
  const publicData=JSON.parse(read('features/organization/organization.json'));
