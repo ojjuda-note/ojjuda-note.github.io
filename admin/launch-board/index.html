@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="launch-board.css?v=20261211">
   <script defer src="/shared/vendor/supabase-js/2.117.2/supabase.js"></script>
   <script defer src="/config.js"></script>
-  <script defer src="launch-board.js?v=20261211"></script>
+  <script defer src="launch-board.js?v=20261211-db1"></script>
 </head>
 <body>
   <main>
@@ -106,9 +106,9 @@
             <header><h3>포커스</h3><span class="badge">비공개 테스트</span></header>
             <p class="package">kr.framenote.camera.studio</p>
             <ul class="chips" aria-label="버전 및 주요 정보">
-              <li>소스 0.16.53</li><li>새 키 12-12 19:04</li>
+              <li>소스 0.16.53</li><li>관리자 0.9.1</li><li>새 키 12-12 19:04</li>
             </ul>
-            <p>0.16.53 인물 명암 학습값까지 반영됐고, 관리자 학습 사진 갤러리·방침(90일 보관) 수정이 진행 중입니다.</p>
+            <p>0.16.53 인물 명암 학습값 반영. 관리자 학습 사진 추가·삭제와 90일 보관 정책까지 넣었습니다.</p>
             <h4>지금 할 일</h4>
             <ul class="tasks">
               <li data-action><strong class="action-label">조치</strong> 12-12 19:04 새 키 유효 후 .aab 업로드</li>
@@ -149,9 +149,9 @@
             </button>
           </li>
           <li>
-            <button type="button" role="checkbox" aria-checked="false" data-check="focus-sql" aria-labelledby="focus-sql-title" aria-describedby="focus-sql-detail">
+            <button type="button" role="checkbox" aria-checked="true" data-check="focus-sql" aria-labelledby="focus-sql-title" aria-describedby="focus-sql-detail">
               <span id="focus-sql-title">포커스 학습 사진 90일 보관 DB SQL 실행</span>
-              <small id="focus-sql-detail">방침·동의 문구 배포 완료 후 Supabase SQL Editor에서 실행</small>
+              <small id="focus-sql-detail">12-11 적용 완료 · 승인 사진은 90일 뒤 사진만 지우고 학습값은 유지</small>
             </button>
           </li>
           <li>

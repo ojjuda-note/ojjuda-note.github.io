@@ -61,3 +61,40 @@ dd{font-variant-numeric:tabular-nums;margin:0}
   .gallery-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:420px){.study-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 학습 사진 추가 · 삭제 (2026-12-11) */
+.add-section{margin:0 0 1.6rem;padding:1rem;border:1px solid var(--line);border-radius:.75rem;background:var(--surface)}
+.add-section h2{margin-top:0}
+.add-section .meta{margin:.2rem 0 .8rem}
+.add-section h2{font-size:1.15rem}
+#add-open{background:var(--soft);color:var(--ink);border:1px solid var(--line);font-weight:650}
+#add-form{display:grid;gap:.8rem;margin-top:.8rem}
+.add-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.6rem}
+.add-grid label{display:grid;gap:.3rem;font-size:.875rem}
+.add-grid input[type=file],.add-grid input[type=text],.add-grid select{
+  width:100%;min-width:0;min-height:44px;padding:.45rem;font:inherit;
+  border:1px solid var(--line);border-radius:.5rem;background:var(--surface);color:var(--ink)
+}
+.add-grid input[type=file]{padding:.35rem;font-size:.875rem}
+.add-preview{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:.8rem;align-items:start}
+.add-preview figure{margin:0}
+.add-preview figure img{display:block;width:100%;max-height:14rem;object-fit:contain;border-radius:.5rem;background:var(--soft)}
+.add-preview dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.25rem .9rem;margin:0;font-size:.875rem}
+.add-preview dd{margin:0;font-variant-numeric:tabular-nums}
+.approved-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.35rem;align-items:stretch}
+.approved-item .approved-open{width:100%}
+.approved-remove{
+  min-height:auto;padding:.2rem .7rem;border:1px solid var(--line);border-radius:.5rem;
+  background:var(--surface);color:#a1463c;font-size:.8125rem;font-weight:650
+}
+.approved-remove:disabled{opacity:.5}
+.study-card.excluded{opacity:.75;border-style:dashed}
+.gallery-filters label.check{display:flex;align-items:center;gap:.4rem;font-size:.875rem;min-height:44px}
+.gallery-filters label.check input{width:auto;min-height:auto}
+#study-actions{margin-top:1rem}
+.study-dialog-actions button{min-height:44px;padding:.5rem .9rem;border:1px solid var(--line);border-radius:.5rem;background:var(--soft);color:var(--ink);font-weight:650}
+.study-dialog-actions .meta{margin:.4rem 0 0}
+@media(max-width:520px){
+  .add-preview{grid-template-columns:minmax(0,1fr)}
+  .add-preview figure img{max-height:12rem}
+}

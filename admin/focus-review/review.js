@@ -62,6 +62,7 @@
   const gallery=window.OjjudaFocusGallery?.create({
     rpc, referenceFields, detailFields, kinds, scenes
   });
+  window.OjjudaFocusAdd?.create({rpc, onAdded: () => gallery?.invalidateApproved()});
   function appendFields(entries){
     for(const [key,value] of entries){
       const dt=document.createElement('dt'), dd=document.createElement('dd');

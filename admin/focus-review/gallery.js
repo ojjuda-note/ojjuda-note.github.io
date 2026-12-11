@@ -73,6 +73,8 @@
     const source = el('study-source');
     const approvedGrid = el('approved-grid');
     const approvedStatus = el('approved-status');
+    const actions = el('study-actions');
+    const showExcluded = el('study-show-excluded');
     let unlocked = false;
     let officialLoad;
     let rows = [];
@@ -80,12 +82,17 @@
     let approvedLoad;
     let approvedVersion = 0;
     let modalVersion = 0;
+    const excluded = new Map();
+    let exclusionError = false;
+    const studyKey = row => row.type + '\n' + row.title;
 
     function open(title, fields, href = '') {
       el('study-title').textContent = title;
       details.replaceChildren(...detailList(fields));
       large.replaceChildren();
       source.hidden = !href;
+      actions.hidden = true;
+      actions.replaceChildren();
       if (href) source.href = href;
       else source.removeAttribute('href');
       dialog.showModal();
@@ -96,15 +103,37 @@
       open(row.title, [['작가', row.author], ['라이선스', row.license],
         ['구분', row.split], ['장르', row.genre]], row.source);
       large.append(media(row.image, row.title));
+      const off = excluded.has(studyKey(row));
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.textContent = off ? '목록에 다시 표시' : '목록에서 제외';
+      const hint = document.createElement('p');
+      hint.className = 'meta';
+      hint.textContent = '제외한 공식 사진은 관리자 목록에서 숨겨지고, 다음 앱 재학습·빌드에 반영 대상으로 기록돼요.';
+      toggle.addEventListener('click', async () => {
+        toggle.disabled = true;
+        try {
+          if (off) await rpc('study', 'admin_include', {p_type: row.type, p_name: row.title});
+          else await rpc('study', 'admin_exclude', {p_type: row.type, p_name: row.title, p_author: row.author});
+          await loadExclusions();
+          dialog.close();
+        } catch {
+          toggle.disabled = false;
+          hint.textContent = '제외 목록을 저장하지 못했어요. DB 업데이트를 확인해 주세요.';
+        }
+      });
+      actions.replaceChildren(toggle, hint);
+      actions.hidden = false;
     }
 
     function studyCard(row) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'study-card';
+      if (excluded.has(studyKey(row))) button.classList.add('excluded');
       const caption = document.createElement('span');
       caption.className = 'study-caption';
-      caption.textContent = row.title;
+      caption.textContent = row.title + (excluded.has(studyKey(row)) ? ' · 제외됨' : '');
       button.append(media(row.image, '', true), caption);
       button.addEventListener('click', () => showOfficial(row));
       return button;
@@ -113,6 +142,7 @@
     function renderStudies() {
       const query = search.value.trim().toLocaleLowerCase('ko-KR');
       const filtered = rows.filter(row =>
+        (showExcluded.checked || !excluded.has(studyKey(row))) &&
         (!type.value || row.type === type.value) && (!genre.value || row.genre === genre.value) &&
         (!split.value || row.split === split.value) &&
         (!query || [row.title, row.author].some(value => value.toLocaleLowerCase('ko-KR').includes(query)))
@@ -121,18 +151,33 @@
       const shown = filtered.slice(start, start + pageSize);
       const pages = Math.ceil(filtered.length / pageSize);
       grid.replaceChildren(...shown.map(studyCard));
+      const hidden = excluded.size && !showExcluded.checked ? ` · 제외 ${excluded.size}장` : '';
       count.textContent = shown.length
-        ? `${filtered.length}장 중 ${start + 1}–${start + shown.length}번 · ${shown.length}장 표시`
-        : '조건에 맞는 사진이 없어요. 0장 표시';
+        ? `${filtered.length}장 중 ${start + 1}–${start + shown.length}번 · ${shown.length}장 표시${hidden}`
+        : (exclusionError ? '제외 목록을 불러오지 못했어요. DB 업데이트를 확인해 주세요.'
+          : `조건에 맞는 사진이 없어요.${hidden}`);
       el('study-pages').hidden = pages <= 1;
       el('study-page').textContent = `${page + 1} / ${pages}`;
       el('study-prev').disabled = page === 0;
       el('study-next').disabled = page + 1 >= pages;
     }
 
+    async function loadExclusions() {
+      try {
+        const list = await rpc('study', 'admin_list');
+        excluded.clear();
+        for (const row of Array.isArray(list) ? list : []) excluded.set(row.type + '\n' + row.name, row);
+        exclusionError = false;
+      } catch {
+        exclusionError = true;
+      }
+      if (rows.length) renderStudies();
+    }
+
     async function loadStudies() {
       count.textContent = '공식 학습 사진을 불러오고 있어요.';
       try {
+        await loadExclusions();
         rows = (await Promise.all(types.map(async type => {
           const response = await fetch(licensePath + type + '-study.tsv');
           if (!response.ok) throw new Error('Study TSV unavailable');
@@ -150,8 +195,10 @@
     function approvedFields(row) {
       const fields = [
         ['승인 일시', dates.format(new Date(row.decided_at))],
-        ['접수 일시', dates.format(new Date(row.created_at))]
+        ['접수 일시', dates.format(new Date(row.created_at))],
+        ['등록 경로', row.source === 'admin' ? '관리자 등록' : '앱 승인']
       ];
+      if (row.note) fields.push(['메모', row.note]);
       if (row.kind === 'reference') return fields.concat(referenceFields(row));
       return fields.concat([['장면', scenes[row.scene] || row.scene]], detailFields(row));
     }
@@ -188,12 +235,35 @@
       const category = row.kind === 'reference' ? '참고 사진' : '수동 보정';
       const scene = (row.kind === 'reference' ? kinds : scenes)[row.scene] || row.scene;
       const label = category + ' · ' + scene;
+      const item = document.createElement('div');
+      item.className = 'approved-item';
       const button = document.createElement('button');
       button.className = 'approved-open';
       button.type = 'button';
       button.textContent = label + ' · ' + dates.format(new Date(row.decided_at));
       button.addEventListener('click', () => showApproved(row, label));
-      return button;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'approved-remove';
+      remove.textContent = '삭제';
+      remove.addEventListener('click', () => deleteApproved(row, label, remove));
+      item.append(button, remove);
+      return item;
+    }
+
+    async function deleteApproved(row, label, remove) {
+      const note = row.kind === 'reference' && row.source === 'admin' ? ' 관리자가 등록한 학습 사진이에요.' : '';
+      if (!window.confirm(label + '을(를) AI 학습에서 삭제할까요?\n삭제하면 학습 레시피에서 바로 빠지고 되돌릴 수 없어요.' + note)) return;
+      remove.disabled = true;
+      try {
+        const result = await rpc(row.kind, 'admin_delete', {p_id: row.id});
+        if (result?.deleted !== true) throw new Error('unexpected result');
+        approvedStatus.textContent = label + '을(를) 삭제했어요. AI 학습에서도 빠졌어요.';
+        invalidateApproved();
+      } catch {
+        remove.disabled = false;
+        approvedStatus.textContent = '삭제하지 못했어요. 잠시 후 다시 시도해 주세요.';
+      }
     }
 
     async function loadApproved() {
@@ -258,6 +328,7 @@
     }
     for (const filter of [type, genre, split]) filter.addEventListener('change', changeFilter);
     search.addEventListener('input', changeFilter);
+    showExcluded.addEventListener('change', changeFilter);
     for (const [id, step] of [['study-prev', -1], ['study-next', 1]]) {
       el(id).addEventListener('click', () => {
         page += step;
@@ -275,6 +346,8 @@
       modalVersion++;
       large.replaceChildren();
       details.replaceChildren();
+      actions.replaceChildren();
+      actions.hidden = true;
     });
 
     function invalidateApproved() {
@@ -283,7 +356,6 @@
       approvedGrid.replaceChildren();
       if (!panels[1].hidden) approvedLoad = loadApproved();
     }
-
     return {
       unlock() {
         unlocked = true;

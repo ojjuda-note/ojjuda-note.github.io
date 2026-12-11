@@ -35,3 +35,35 @@
 
 .admin-entry .topbar, #service-links { flex-wrap:wrap; }
 #service-links a[aria-current="page"] { font-weight:700; color:var(--ink); }
+
+/* 금칙어: 검색·분류·탭과 한 줄 목록 (2026-12-11) */
+.word-forms{display:grid;gap:0;margin:8px 0 14px;padding:2px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.word-form{margin:0;padding:9px 0;border-bottom:1px solid var(--line)}
+.word-form:last-child{border-bottom:0}
+.word-form-row{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.word-form-row label{display:grid;gap:3px;flex:1 1 8rem;min-width:0;font-size:12px;color:var(--ink-2)}
+.word-form-row label.word-form-cat{flex:0 1 7rem}
+.word-form-row input,.word-form-row select,.word-filters input,.word-filters select{
+  width:100%;min-width:0;min-height:42px;padding:7px 10px;font:inherit;font-size:14px;
+  border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)
+}
+.word-form-row button{flex:none;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:650}
+.word-preview{display:block;margin-top:6px;font-size:14px;min-height:1.2em;overflow-wrap:anywhere}
+.word-preview:empty{display:none}
+.word-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,8.5rem);gap:8px;margin:2px 0 10px}
+.word-filters label{display:grid;gap:3px;font-size:12px;color:var(--ink-2)}
+.word-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+.word-tabs button{min-height:42px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:650}
+.word-tabs button[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:750}
+.word-status{margin:0 0 4px;font-size:12px;color:var(--ink-2)}
+.word-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.word-row{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 2px;border-bottom:1px solid var(--line)}
+.word-main{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.word-main strong{min-width:0;font-size:15px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.word-badge{flex:none;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);font-size:12px}
+.word-badge.on{background:#e4efe6;color:#2f6440}
+.word-badge.off{background:#f0e6e2;color:#8a5245}
+.word-badge.allow{background:#e8ecf5;color:#3f5478}
+.word-action{flex:none;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink-2);font-size:13px;font-weight:650}
+.word-empty{padding:22px 4px;color:var(--ink-2);font-size:14px}
+@media(max-width:340px){.word-filters{grid-template-columns:minmax(0,1fr)}}
