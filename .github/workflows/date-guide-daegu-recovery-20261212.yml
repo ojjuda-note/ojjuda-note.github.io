@@ -1,0 +1,63 @@
+name: One-time Daegu data recovery 2026-12-12
+on:
+  push:
+    branches: ['recovery/date-guide-daegu-20261212']
+    paths: ['.github/workflows/date-guide-daegu-recovery-20261212.yml']
+permissions:
+  contents: write
+jobs:
+  recover:
+    if: github.ref == 'refs/heads/recovery/date-guide-daegu-20261212'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install locked test dependencies
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm ci --prefix tests --ignore-scripts --no-audit --no-fund
+      - name: Reproduce and verify exact blobs, then push only recovery branch
+        env:
+          DOORI_TEST_NODE_MODULES: ${{ github.workspace }}/tests/node_modules
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^)" = "4b50f907b192fbdabbbb7b6e84ef2f90862f761d"
+          test "$(TZ=Asia/Seoul date +%F)" = 2026-12-12
+          test "$(git hash-object features/date-guide/places.json)" = "ae27d8749a40df8cd3e5946199b5e3e1e9405e8e"
+          test "$(git hash-object ops/date-guide-audit.json)" = "eecb12dc0e63abab804a2e029c8258ba67ecf9e2"
+          test "$(git hash-object features/date-guide/exclusions.json)" = "70aae5da95d70bc6229ddae1afe0cfcd79cd8b35"
+          test "$(git hash-object features/date-guide/drives.json)" = "f75f65b193ff145202c0a13a89055736436041fe"
+          test "$(git hash-object features/doori/walks.json)" = "b07cfbc885a0b2f714ebff581d56f4895c0da85b"
+          test "$(git hash-object games/certified-restaurants/restaurants.json)" = "c170ade43696ff74c5f2f1e17885a0a99232fcb0"
+          test "$(git hash-object games/festival-schedule/events.json)" = "bc2ec074885400a087b058cae439719bf204f5fb"
+          test "$(git hash-object features/date-guide/model.js)" = "237768bc3c4f0f8d2a7826a05735067c74b4a281"
+          test "$(git hash-object features/date-guide/validate.mjs)" = "5e20001b75341b40a995ddec7f69c99ccfc6b915"
+          node <<'NODE'
+          const fs=require('node:fs'), assert=require('node:assert/strict');
+          const day='2026-12-12', read=p=>JSON.parse(fs.readFileSync(p,'utf8')), write=(p,j)=>fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n');
+          const p='features/date-guide/places.json', a='ops/date-guide-audit.json';
+          const places=read(p), row=places.places.find(x=>x.id==='date-heima-daegu');
+          assert.equal(row.scheduleNote,'10:00~22:00, 주문 마감 21:30. 연중무휴.');
+          Object.assign(row,{scheduleNote:"10:00~22:00, 연중무휴. 주문 마감은 매장에 확인해 주세요.",website:"https://cafeheima.co.kr/",sourceUrl:"https://cafeheima.co.kr/",sourceName:"카페 헤이마 공식 홈페이지",sourceCheckedAt:day,verificationSources:[...new Set([...row.verificationSources,"https://cafeheima.co.kr/"])]});
+          places.updatedAt=day; write(p,places);
+          const audit=read(a); assert.equal(audit.nextRegionIndex,2);
+          audit.history.push({"date":"2026-12-12","kind":"regional-review-partial","region":"대구","scope":"12월 11일 대구 잔여 카페·드라이브·교육역사관 재확인","addedPlaceIds":[],"updatedPlaceIds":["date-heima-daegu"],"excludedPlaceIds":[],"findings":[{"id":"date-heima-daegu","sources":["https://cafeheima.co.kr/","https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4a78ddfa-f0be-40b2-ab03-f7391a93f14d"],"result":"운영자 공식 홈페이지에서 파계로 583, 연중무휴 10~22시 확인. 다른 지점 HEIMA Point와 구분. 주문 마감은 운영자 안내에서 확인되지 않아 문의 안내로 변경. 기존 좌표·주차 확인일 유지."},{"id":"date-billyworks-daegu","sources":["https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e7bf052d-5b0f-4a6f-9bd0-31c4b6c46f12"],"result":"공식 관광 안내에서 베이커리·카페·문화공간 확인. 운영시간·좌표 원자료 미확인으로 검증일 유지."},{"id":"date-rully-coffee-gomo","sources":["https://rullycoffee.com/Aboutus"],"result":"운영자 소개에서 고모역 첫 직영점 확인. 해당 지점 영업시간·예약 미확인으로 기존 확인일 유지."},{"id":"drive-daegu-palgong","sources":["https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f28f669d-fcb2-440b-b59d-de93bb38ca80"],"result":"공식 자료는 부인사에서 동화사집단시설지구로 돌아가는 도보 순환코스이며 사찰 간 실제 차량 경로는 확인하지 못함. 방문 순서·좌표·검증일 유지."},{"name":"대구광역시교육청교육역사관","sources":["https://www.dge.go.kr/dme/cm/cntnts/cntntsView.do?cntntsId=3660&mi=7603","https://www.law.go.kr/ordinScNw.do?eventGubun=060103&menuId=3&query=대구광역시교육청교육역사관+관리ㆍ운영+조례","https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3e314c17-76ff-4d97-942e-b9d2239ddcf9"],"result":"대동로1길 40, 09:30~18:00, 무료 일반 관람, 월요일(공휴일이면 다음 첫 평일) 및 1월 1일·설·추석 당일 휴관 확인. 공식 지도 숫자 좌표 미확인으로 신규 보류."},{"id":"date-daegu-aquarium","sources":["https://www.daeguaqua.com/aliveaqua/hour"],"result":"운영자 페이지 열기 실패. 기존 확인일 유지."}],"crossCheck":{"places":876,"drives":35,"walks":261,"restaurants":3119,"events":929,"method":"최신 main의 후보 명칭·주소 및 별칭 검색 결과 중복 없음. 기존 ID와 주소·좌표 보존. 제외 파일은 러너에서 재생성 및 검증."},"nextRegion":"대구","remaining":"교육역사관 공식 지도 숫자 좌표, 아쿠아리움 운영 안내 및 이전 상세 화면 렌더링 확인. 지역 인덱스 유지."}); write(a,audit);
+          NODE
+          node features/date-guide/validate.mjs --write-exclusions
+          test "$(git hash-object features/date-guide/places.json)" = "9e8fb8e21ae6e805604fd06cbc7da85c50cfb548"
+          test "$(git hash-object ops/date-guide-audit.json)" = "2bfe2065428e8cc28454d9be786d88606194c460"
+          test "$(git hash-object features/date-guide/exclusions.json)" = "e93bc6117a8b5f3a49b073e3a68c001222117126"
+          node features/date-guide/validate.mjs
+          node --test tests/date-guide/*.cjs tests/doori/date-model.cjs tests/doori/date-planner.cjs tests/doori/date-storage.cjs tests/doori/date-transport.cjs tests/doori/date-map.cjs
+          node scripts/check-source-layout.mjs
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add features/date-guide/places.json ops/date-guide-audit.json features/date-guide/exclusions.json
+          git commit -m 'Reproduce verified Daegu guide data blobs'
+          git push origin HEAD:refs/heads/recovery/date-guide-daegu-20261212
