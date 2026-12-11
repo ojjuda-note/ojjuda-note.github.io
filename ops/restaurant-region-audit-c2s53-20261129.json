@@ -7,7 +7,7 @@
   "cycle": 2,
   "slot": 53,
   "checkedAtKST": "2026-12-09",
-  "status": "merged_pages_success_public_data_verified_live_screen_pending",
+  "status": "merged_pages_success_live_screens_verified",
   "baseMain": "d293e7100816a869acd6087a564d82674803b01a",
   "lastMergedCycle": 2,
   "lastMergedSlot": 53,
@@ -15,7 +15,7 @@
   "lastMergedCommit": "e8df4291d43a466f018f4fdad293588cad67c527",
   "lastPagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/47919158771",
   "lastPagesStatus": "success",
-  "lastLivePageVerified": false,
+  "lastLivePageVerified": true,
   "priorCheonanDataVerifiedInMain": [
     "broadcast-chungnam-c2s52-cheonan-gc-bread",
     "broadcast-chungnam-c2s52-cheonan-hakhwa-hodugwaja",
@@ -37,7 +37,7 @@
   "pagesPublishedAdditions": 2,
   "pagesPublishedModifications": 0,
   "locationCoordinatesAdded": 0,
-  "livePageVerified": false,
+  "livePageVerified": true,
   "coverageBefore": {
     "uniqueRestaurants": 3800,
     "jeonbuk": 223
@@ -47,10 +47,9 @@
     "jeonbuk": 225,
     "coordinatesMissing": 2665
   },
-  "deploymentVerified": false,
+  "deploymentVerified": true,
   "blockers": [
-    "단독 및 임베드 운영 화면의 실제 검색 확인 미완료",
-    "광주 #1501 기존 병합 충돌 및 공통 회귀 검사 실패"
+    "광주 #1501 기존 병합 충돌 및 공통 회귀 검사 실패: 최신 main 기준 재개"
   ],
   "carryOver": [
     {
@@ -65,8 +64,8 @@
       "region": "경북"
     }
   ],
-  "nextSlot": 53,
-  "nextRegion": "전북 군산 단독·임베드 운영 화면 확인 후 광주 2/54 기존 PR 해결",
+  "nextSlot": 54,
+  "nextRegion": "광주 서구 2/54 PR #1501",
   "note": "후보 2곳의 로더·출처 집계·인증맛집 캐시/버전을 기존 PR #1638에서 연결. 운영 배포가 확인될 때까지 신규 배포 0, 마지막 병합 2/52 유지.",
   "runReviews": [
     {
@@ -261,6 +260,23 @@
       "nextRegion": "전북 군산 단독·임베드 운영 화면 확인 후 광주 2/54 기존 PR 해결",
       "deploymentVerified": false,
       "extraAutomatedChecksRun": false
+    },
+    {
+      "checkedAtKST": "2026-12-11",
+      "main": "b4f445f347ae66ab1da36417ed2c5a3dab5d34e0",
+      "cycle": 2,
+      "slot": 53,
+      "lastMergedSlot": 53,
+      "lastMergedPR": 1638,
+      "pagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/48634609056",
+      "pagesStatus": "success",
+      "liveDataVerified": true,
+      "livePageVerified": true,
+      "livePageReview": "단독 및 아지트 iframe 실제 검색에서 군산아나고/이레식당 각각 1곳 및 군산시 모범음식점 지정 표시 확인, 검색 전 전국 3802곳. 좌표 미확인 유지.",
+      "newAdditionsThisRun": 0,
+      "newModificationsThisRun": 0,
+      "nextSlot": 54,
+      "deploymentVerified": true
     }
   ],
   "liveDataVerified": true
