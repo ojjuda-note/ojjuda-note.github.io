@@ -59,6 +59,13 @@
     toolbar.append(field('게임 선택',select),add);
     frame.append(head,tabs,toolbar,form,status,newSlot,list,more);container.replaceChildren(frame);
 
+    function hasDraft() {
+      return [...frame.querySelectorAll('.drink-admin-edit [data-saved-value]')]
+        .some(control=>control.value!==control.dataset.savedValue);
+    }
+    function canDiscardDraft() {
+      return !writing && (!hasDraft() || window.confirm('작성 중인 내용이 있어요. 저장하지 않고 이동할까요?'));
+    }
     function controls() {
       for(const node of frame.querySelectorAll('button,input,select,textarea'))node.disabled=busy||denied;
       refresh.disabled=busy;
@@ -90,6 +97,7 @@
     }
     async function load(append=false) {
       if(!current()||busy||(append&&cursor===null))return;
+      if(!canDiscardDraft())return;
       busy=true;controls();status.textContent='불러오는 중이에요.';
       try {
         const options=append?{before:cursor}:{};
@@ -116,14 +124,18 @@
     }
     function switchPage(next) {
       if(!current()||busy||page===next)return;
+      if(!canDiscardDraft())return;
       page=next;clear();void load(false);
     }
     select.onchange=()=>{
-      if(!current()||busy||!Object.hasOwn(games,select.value))return;
+      if(!current()||busy||!Object.hasOwn(games,select.value)||!canDiscardDraft()){
+        select.value=kind;return;
+      }
       kind=select.value;search=input.value='';tag=filter.value='';clear();void load(false);
     };
     function applyFilters(){
       if(!current()||busy||page!=='catalog')return;
+      if(!canDiscardDraft()){input.value=search;filter.value=tag;return;}
       search=input.value.trim();tag=kind==='truth'?filter.value:'';clear();void load(false);
     }
     form.onsubmit=e=>{e.preventDefault();applyFilters();};
@@ -131,6 +143,7 @@
 
     async function change(action,opts) {
       if(!current()||busy||denied)return;
+      if(action==='delete'&&!canDiscardDraft())return;
       writing=busy=true;controls();
       let notice='';
       try {
@@ -140,7 +153,7 @@
         notice={approve:'기본 문구에 등록했어요.',reject:'제안을 반려했어요.',add:'새 항목을 추가했어요.',edit:'항목을 수정했어요.',delete:'항목을 삭제했어요.'}[action];
       }catch(error){
         if(!current())return;
-        if(['review_closed','stale_revision','card_removed'].includes(error?.message))notice='다른 관리자가 먼저 처리했어요. 최신 목록을 확인해 주세요.';
+        if(['review_closed','stale_revision','card_removed'].includes(error?.message))status.textContent='다른 관리자가 먼저 처리했어요. 작성한 내용을 확인한 뒤 새로고침해 주세요.';
         else status.textContent=issue(error);
       }finally{busy=writing=false;if(current())controls();}
       if(notice&&current()){
@@ -150,6 +163,8 @@
     }
     function openEditor(id){
       if(!current()||busy||denied)return;
+      if(editing===id){frame.querySelector('.drink-admin-edit [name=text]')?.focus();return;}
+      if(!canDiscardDraft())return;
       editing=id;draw();
       frame.querySelector('.drink-admin-edit [name=text]')?.focus();
     }
@@ -168,9 +183,11 @@
       if(flavor){
         flavor.name='flavor';flavor.value=row?.flavor||tag||'mild';edit.append(field('질문 맛',flavor));
       }
+      for(const control of [body,second,flavor].filter(Boolean))control.dataset.savedValue=control.value;
       const save=el('button','btn sm pri','저장');save.type='submit';
       const actions=el('div','ap-actions');
       actions.append(save,button('취소',()=>{
+        if(!canDiscardDraft())return;
         editing=null;draw();
         (row?list.querySelector('[data-id="'+row.id+'"] button'):add)?.focus();
       }));
@@ -227,7 +244,7 @@
       if(session?.user?.id!==owner){closed=true;clear();frame.remove();}
     }).data.subscription;
     controls();void load(false);
-    return {refresh:()=>load(false),canLeave:()=>!writing,destroy(){closed=true;sub.unsubscribe();frame.remove();}};
+    return {refresh:()=>load(false),canLeave:()=>!writing,hasDraft,destroy(){closed=true;sub.unsubscribe();frame.remove();}};
   }
   window.OjjudaAdminDrinkingPrompts=Object.freeze({mount});
 })();

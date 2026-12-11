@@ -171,7 +171,18 @@
     return {
       getState: () => ({ category, query }),
       refresh: render,
+      handleBack() {
+        if (root.OjjudaAgitWelcome?.isOpen?.()) {
+          root.OjjudaAgitWelcome.close();
+          return true;
+        }
+        const dialog = host.querySelector('dialog.asset-lib-image-dialog');
+        if (!dialog?.open) return false;
+        dialog.close();
+        return true;
+      },
       destroy() {
+        root.OjjudaAgitWelcome?.close?.();
         host.removeEventListener('click', onClick);
         host.removeEventListener('input', onInput);
         host.removeEventListener('click', onDialogClick);

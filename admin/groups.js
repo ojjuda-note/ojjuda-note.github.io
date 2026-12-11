@@ -210,7 +210,7 @@
         render();
         say(`그룹 글 ${items.length}개 표시 중${more ? ' · 더 보기 가능' : ''}`);
       } catch (error) {
-        if (valid()) {
+        if (valid() && current === request) {
           if (!append) list.innerHTML = '<p class="agroups-empty">목록을 불러오지 못했어요.</p>';
           say(error.message || '조회 실패', true);
         }
