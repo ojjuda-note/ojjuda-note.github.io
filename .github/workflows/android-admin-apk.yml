@@ -1,0 +1,106 @@
+name: Build unsigned Ojjuda Admin APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-admin-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unsigned-admin-apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: ops/android-apps
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      HOMEBREW_NO_ANALYTICS: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ops/android-apps/
+            /brand/app-icons/seasonal/
+            /shared/app-icons/calendar.json
+            /admin/manifest.webmanifest
+            /admin/app/
+
+      - name: Require the runner's existing JDK, Android SDK and license records
+        run: |
+          set -euo pipefail
+          build_jdk="${JAVA_HOME_17_X64:?The runner must already provide JDK 17}"
+          sdk_path="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -x "$build_jdk/bin/java"
+          test -x "$build_jdk/bin/javac"
+          test -n "$sdk_path"
+          test -s "$sdk_path/licenses/android-sdk-license"
+          test -s "$sdk_path/platforms/android-36/android.jar"
+          test -s "$sdk_path/platforms/android-36/package.xml"
+          test -x "$sdk_path/build-tools/36.0.0/aapt2"
+          test -x "$sdk_path/build-tools/36.0.0/d8"
+          test -s "$sdk_path/build-tools/36.0.0/package.xml"
+          printf 'JAVA_HOME=%s\nANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' \
+            "$build_jdk" "$sdk_path" "$sdk_path" >> "$GITHUB_ENV"
+          printf '%s/bin\n' "$build_jdk" >> "$GITHUB_PATH"
+          "$build_jdk/bin/java" -version
+          "$sdk_path/build-tools/36.0.0/aapt2" version
+
+      - name: Use ImageMagick 7 from the runner or official Homebrew formula
+        run: |
+          set -euo pipefail
+          image_tool="$(command -v magick || true)"
+          if [[ -z "$image_tool" ]] || [[ "$("$image_tool" -version)" != Version:\ ImageMagick\ 7.* ]]; then
+            brew_tool=/home/linuxbrew/.linuxbrew/bin/brew
+            test -x "$brew_tool"
+            "$brew_tool" install --force-bottle imagemagick
+            image_tool="$("$brew_tool" --prefix imagemagick)/bin/magick"
+          fi
+          image_version="$("$image_tool" -version)"
+          [[ "$image_version" == Version:\ ImageMagick\ 7.* ]]
+          printf '%s\n' "$image_version"
+          printf '%s\n' "$(dirname "$image_tool")" >> "$GITHUB_PATH"
+
+      - name: Prepare the approved native images and generated manifests
+        run: python3 scripts/prepare_resources.py
+
+      - name: Verify app launcher URLs and generated TWA manifests
+        run: python3 -m unittest discover -s scripts -p 'test_launch_routes.py' -v
+
+      - name: Build the unsigned administrator release APK
+        run: |
+          bash ./gradlew :app:assembleAdminRelease \
+            --no-daemon --console=plain -Pandroid.builder.sdkDownload=false
+
+      - name: Verify the administrator APK
+        run: |
+          set -euo pipefail
+          apk='app/build/outputs/apk/admin/release/app-admin-release-unsigned.apk'
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          unzip -tq "$apk"
+          badging="$("$tools/aapt2" dump badging "$apk")"
+          grep -F "package: name='kr.ojjuda.admin' versionCode='1' versionName='1.0.0'" <<< "$badging"
+          grep -F "application-label:'오쭈다 관리자'" <<< "$badging"
+          if "$tools/apksigner" verify "$apk"; then
+            echo 'Expected an unsigned APK.'
+            exit 1
+          fi
+          apk_sha="$(sha256sum "$apk" | cut -d ' ' -f 1)"
+          printf 'Unsigned APK: `%s`\n\nSHA-256: `%s`\n' \
+            "$apk" "$apk_sha" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the unsigned APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ojjuda-admin-unsigned-apk-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ops/android-apps/app/build/outputs/apk/admin/release/app-admin-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 14

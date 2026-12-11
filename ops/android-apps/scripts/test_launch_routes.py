@@ -14,12 +14,13 @@ BASELINE_APPS = ("agit", "park", "pajang")
 
 class TestNativeLaunchRoutes(unittest.TestCase):
     def test_every_app_opens_its_service_instead_of_a_second_splash(self):
-        self.assertEqual(set(LAUNCH_ROUTES), {"agit", "park", "pajang", "lifetime", "star"})
+        self.assertEqual(set(LAUNCH_ROUTES), {"agit", "park", "pajang", "lifetime", "star", "admin"})
         self.assertEqual(LAUNCH_ROUTES["agit"]["start"], "/world.html?tab=hub&play_store=1")
         self.assertEqual(LAUNCH_ROUTES["park"]["start"], "/park/")
         self.assertEqual(LAUNCH_ROUTES["pajang"]["start"], "/features/pajang/")
         self.assertEqual(LAUNCH_ROUTES["lifetime"]["start"], "/lifetime/")
         self.assertEqual(LAUNCH_ROUTES["star"]["start"], "/star/")
+        self.assertEqual(LAUNCH_ROUTES["admin"]["start"], "/admin/")
         for app, route in LAUNCH_ROUTES.items():
             with self.subTest(app=app):
                 baseline_path = PROJECT / "baselines" / (app + ".json")
@@ -41,7 +42,22 @@ class TestNativeLaunchRoutes(unittest.TestCase):
                 self.assertEqual(manifest_json["id"], route["id"])
                 self.assertEqual(manifest_json["scope"], route["scope"])
                 self.assertTrue(all(icon["src"].startswith(route["icons"]) for icon in manifest_json["icons"]))
-                self.assertEqual([icon["sizes"] for icon in manifest_json["icons"]], ["192x192", "512x512", "512x512"])
+                sizes = ["192x192", "512x512"] if app == "admin" else ["192x192", "512x512", "512x512"]
+                self.assertEqual([icon["sizes"] for icon in manifest_json["icons"]], sizes)
+
+    @unittest.skipUnless((PROJECT.parents[1] / "admin/manifest.webmanifest").is_file(),
+                         "the public site is outside the sparse Android checkout")
+    def test_admin_public_manifest_matches_native_manifest(self):
+        _, manifest = direct_entry("admin", None)
+        repo = PROJECT.parents[1]
+        published = json.loads((repo / "admin/manifest.webmanifest").read_text(encoding="utf-8"))
+        self.assertEqual(published, manifest)
+        for icon in published["icons"]:
+            data = (repo / icon["src"].lstrip("/")).read_bytes()
+            edge = int(icon["sizes"].split("x")[0])
+            self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(int.from_bytes(data[16:20], "big"), edge)
+            self.assertEqual(int.from_bytes(data[20:24], "big"), edge)
 
     def test_wrong_package_and_unlisted_apps_are_rejected(self):
         original = json.loads((PROJECT / "baselines/agit.json").read_text(encoding="utf-8"))
@@ -59,7 +75,8 @@ class TestNativeLaunchRoutes(unittest.TestCase):
                 ("/note/index.html", "park"), ("/pajang", "pajang"), ("/pajang/", "pajang"),
                 ("/features/pajang/station.html", "pajang"), ("/agit/", "agit"),
                 ("/lifetime/", "lifetime"), ("/star/", "star"), ("/star/stories.html", "star"),
-                ("/parked/", None), ("/pajang-story/", None), ("/world.html", None),
+                ("/admin", "admin"), ("/admin/", "admin"), ("/admin/focus-review/", "admin"),
+                ("/administrator/", None), ("/parked/", None), ("/pajang-story/", None), ("/world.html", None),
                 ("/", "park" if host == "ojjuda.com" else None),
             ):
                 with self.subTest(host=host, path=path):
@@ -78,7 +95,7 @@ class TestNativeLaunchRoutes(unittest.TestCase):
                                 owners.append(app)
                     # New products are published on ojjuda.kr only; the legacy .com
                     # domain keeps its original three apps.
-                    if host == "ojjuda.com" and expected in ("lifetime", "star"):
+                    if host == "ojjuda.com" and expected in ("lifetime", "star", "admin"):
                         expected = None
                     self.assertEqual(owners, [expected] if expected else [])
 
@@ -100,7 +117,7 @@ class TestNativeLaunchRoutes(unittest.TestCase):
                         self.assertEqual(a.get(ANDROID + "targetActivity"), "${applicationId}.LauncherActivity")
                     bridge = [a for a in all_aliases if a not in launchers]
                     self.assertEqual([a.get(ANDROID + "name") for a in bridge],
-                                     [] if app in BASELINE_APPS else ["${applicationId}.icon.default"])
+                                     ["${applicationId}.icon.default"] if app in ("lifetime", "star") else [])
                     for a in bridge:
                         self.assertIsNone(a.find("intent-filter"))
                     self.assertIsNotNone(xml.find(".//receiver[@" + ANDROID + "name='kr.ojjuda.shell.SeasonalIconReceiver']"))

@@ -17,10 +17,10 @@ val prepareSeasonalResources by tasks.registering(Exec::class) {
     outputs.dir(layout.buildDirectory.dir("generated/seasonal"))
 }
 
-// All five share the launcher. Keep the two existing version tracks.
+// All apps share the launcher. The administrator APK has its own version line.
 val originalApps = listOf("agit", "park", "pajang")
 val newerApps = listOf("lifetime", "star")
-val appFlavors = originalApps + newerApps
+val appFlavors = originalApps + newerApps + "admin"
 
 android {
     namespace = "kr.ojjuda.shell"
@@ -38,7 +38,10 @@ android {
             create(app) {
                 dimension = "app"
                 applicationId = "kr.ojjuda.$app"
-                if (app in newerApps) {
+                if (app == "admin") {
+                    versionCode = 1
+                    versionName = "1.0.0"
+                } else if (app in newerApps) {
                     // New products start their own version line at 1.0.0.
                     versionCode = providers.gradleProperty("newAppVersionCode").orElse("4").get().toInt()
                     versionName = providers.gradleProperty("newAppVersionName").orElse("1.0.2").get()
