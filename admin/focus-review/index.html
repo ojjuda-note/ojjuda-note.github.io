@@ -2,13 +2,18 @@
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ziezbdjofcugznowiuda.supabase.co wss://ziezbdjofcugznowiuda.supabase.co; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://thumb.wikimedia.org https://upload.wikimedia.org; connect-src 'self' https://ziezbdjofcugznowiuda.supabase.co wss://ziezbdjofcugznowiuda.supabase.co; object-src 'none'; base-uri 'none'">
 <title>포커스 검토 | 오쭈다 관리자</title>
-<link rel="stylesheet" href="/policies/policy.css"><link rel="stylesheet" href="review.css?v=20261210-learning4">
-<script defer src="/shared/vendor/supabase-js/2.117.2/supabase.js"></script><script defer src="/config.js"></script><script defer src="review.js?v=20261210-learning4"></script>
+<link rel="stylesheet" href="/policies/policy.css"><link rel="stylesheet" href="review.css?v=20261211-gallery1">
+<script defer src="/shared/vendor/supabase-js/2.117.2/supabase.js"></script><script defer src="/config.js"></script><script defer src="gallery.js?v=20261211-gallery1"></script><script defer src="review.js?v=20261211-gallery1"></script>
 </head><body><main>
 <nav class="top-links"><a class="top" href="/admin/">관리자 홈</a><a class="top" href="/world.html?tab=hub">오쭈다 홈</a></nav>
 <article class="card"><h1>포커스 검토</h1>
+<div class="review-tabs" id="review-tabs" role="tablist" aria-label="포커스 사진" hidden>
+<button type="button" id="tab-review" role="tab" aria-selected="true" aria-controls="review-panel">검토 대기</button>
+<button type="button" id="tab-learned" role="tab" aria-selected="false" aria-controls="learned-panel" tabindex="-1">학습된 사진</button>
+</div>
+<section id="review-panel" role="tabpanel" aria-labelledby="tab-review">
 <p>참고 사진과 수동 보정 전후 사진을 확인하고, 학습에 사용할 사진을 골라 주세요.</p>
 <p id="status" role="status" aria-live="polite">관리자 권한을 확인하고 있어요.</p>
 <a id="login" href="/?auth=login&amp;next=world" hidden>관리자로 로그인하기</a>
@@ -25,4 +30,32 @@
 <h2 id="fields"></h2><dl id="settings"></dl>
 <div class="actions"><button id="approve" type="button" disabled>AI 학습에 추가</button><button id="reject" type="button" disabled>반려</button></div>
 </section></section>
+</section>
+<section id="learned-panel" role="tabpanel" aria-labelledby="tab-learned" hidden>
+<h2>공식 학습 사진</h2>
+<div class="gallery-filters">
+<label>자료<select id="study-type"><option value="">전체</option><option value="photo">사진</option><option value="venue">장소</option><option value="campaign">캠페인</option></select></label>
+<label>장르<select id="study-genre"><option value="">전체</option></select></label>
+<label>구분<select id="study-split"><option value="">전체</option><option value="train">train</option><option value="holdout">holdout</option></select></label>
+<label>작가·제목 검색<input id="study-search" type="search"></label>
+</div>
+<p id="study-count" class="meta" role="status"></p>
+<div id="study-grid" class="study-grid"></div>
+<nav class="gallery-pages" aria-label="공식 학습 사진 페이지" id="study-pages" hidden>
+<button type="button" id="study-prev">이전</button><span id="study-page"></span><button type="button" id="study-next">다음</button>
+</nav>
+<section aria-labelledby="approved-heading">
+<h2 id="approved-heading">관리자 승인 사진</h2>
+<p class="meta" id="approved-status" role="status"></p>
+<div id="approved-grid" class="approved-grid"></div>
+</section>
+<dialog id="study-dialog" aria-labelledby="study-title">
+<div class="study-dialog-body">
+<header><h2 id="study-title"></h2><button type="button" id="study-close" autofocus>닫기</button></header>
+<div id="study-large"></div>
+<dl id="study-details"></dl>
+<a id="study-source" target="_blank" rel="noopener noreferrer" hidden>위키미디어 원본 출처</a>
+</div>
+</dialog>
+</section>
 </article></main></body></html>
