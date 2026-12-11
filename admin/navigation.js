@@ -70,13 +70,16 @@
     const folder=query?'all':folderSelection||selected;
     const favorites=pins.map(id=>allItems.find(item=>key(item.area,item.tab)===id)).filter(item=>item&&allowed(item));
     const favoriteHtml=favorites.map(item=>itemHtml(item,area,tab,summary,GROUPS.find(group=>group.id===item.group)?.label,service)).join('');
-    const focusSearch='포커스 사진 검토 보정 참고 학습'.toLocaleLowerCase('ko-KR');
-    const focusMatch=service==='agit'&&(!query||focusSearch.includes(query));
+    const focusLinks=service==='agit'?[
+      ['포커스 사진 검토','포커스 사진 검토 보정 참고 학습','/admin/focus-review/'],
+      ['포커스 학습 사진','포커스 학습 사진 갤러리 콘텐츠 관리','/admin/focus-review/#learned']
+    ]:[];
+    const focusMatch=focusLinks.some(([,search])=>search.includes(query));
     const groupsHtml=groups.map(group=>{
       const extra=group.id==='members'
         ? `<div class="adm-menu-item" data-admin-nav-item data-search="상품권 등록 회원·zu"${query&&!('상품권 등록 회원·zu').includes(query)?' hidden':''}><a class="adm-menu-link" href="/admin/rewards.html?v=20261201-one-am-rankings4${service==='agit'?'':'&from='+service}">상품권 등록</a></div>` : '';
-      const focusLink=group.id==='content'&&service==='agit'
-        ? `<div class="adm-menu-item" data-admin-nav-item data-search="${focusSearch}"${focusMatch?'':' hidden'}><a class="adm-menu-link" href="/admin/focus-review/">포커스 사진 검토</a></div>` : '';
+      const focusLink=group.id==='content'?focusLinks.map(([label,search,url])=>
+        `<div class="adm-menu-item" data-admin-nav-item data-search="${search}"${search.includes(query)?'':' hidden'}><a class="adm-menu-link" href="${url}">${label}</a></div>`).join(''):'';
       const matched=(group.id==='content'&&focusMatch)||group.items.some(([, ,label])=>!query||(label+' '+group.label).toLocaleLowerCase('ko-KR').includes(query))
         ||(group.id==='members'&&(!query||('상품권 등록 회원·zu').includes(query)));
       const items=group.items.map(([targetArea,targetTab,label])=>itemHtml({area:targetArea,tab:targetTab,label},area,tab,summary,group.label,service)).join('')+extra+focusLink;
