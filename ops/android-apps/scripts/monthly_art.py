@@ -12,7 +12,7 @@ BRANDS = {
     'focus': ('포커스', '#A25BFF', '#6B2CCB', '#3B146D'),
     'star': ('별보기', '#4158A8', '#1D2C70', '#101737'),
     'lifetime': ('수명시계', '#FFDD50', '#F0B817', '#8C5915'),
-    'admin': ('관리자', '#586C89', '#253650', '#101B2E'),
+    'admin': ('관리자', '#FFAE52', '#EF751F', '#8F390F'),
 }
 PASTELS = {
     'agit': ('#FFE8EE', '#F3CAD5', '#8D2947'),
@@ -21,7 +21,7 @@ PASTELS = {
     'focus': ('#F0E6FF', '#DDC7F5', '#633792'),
     'star': ('#E7EAFB', '#C4CCE8', '#333D77'),
     'lifetime': ('#FFF7D8', '#F5E4A5', '#74521D'),
-    'admin': ('#E7EEF8', '#BDCADF', '#253650'),
+    'admin': ('#FFF0DF', '#F7D4B4', '#914119'),
 }
 HIGHLIGHTS = {
     'm01': ('pajang', 'star'),
@@ -31,15 +31,15 @@ HIGHLIGHTS = {
     'm05': ('park',),
     'm06': ('pajang', 'park'),
     'm07': ('pajang', 'star'),
-    'm08': ('lifetime',),
-    'm09': ('lifetime',),
-    'm10': ('agit', 'lifetime'),
-    'm11': ('lifetime',),
+    'm08': ('lifetime', 'admin'),
+    'm09': ('lifetime', 'admin'),
+    'm10': ('agit', 'lifetime', 'admin'),
+    'm11': ('lifetime', 'admin'),
     'christmas': ('agit',),
     # Existing holiday overrides retain the same vivid/pastel treatment.
     'newyear': ('pajang', 'star'),
     'seollal': ('agit', 'focus'),
-    'chuseok': ('lifetime',),
+    'chuseok': ('lifetime', 'admin'),
 }
 MONTHS = tuple('m%02d' % i for i in range(1, 12)) + ('christmas',)
 THEMES = MONTHS + ('newyear', 'seollal', 'chuseok')

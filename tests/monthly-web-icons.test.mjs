@@ -5,7 +5,7 @@ import {selectMonthlyTheme, monthlyIconURL, updateMonthlyIcons, mountMonthlyIcon
 
 const calendar = JSON.parse(readFileSync(new URL('../shared/app-icons/calendar.json', import.meta.url), 'utf8'));
 const addDays = (date, days) => new Date(Date.parse(date + 'T00:00:00Z') + days * 86400000).toISOString().slice(0, 10);
-const apps = ['agit', 'pajang', 'park', 'focus', 'star', 'lifetime'];
+const apps = ['agit', 'pajang', 'park', 'focus', 'star', 'lifetime', 'admin'];
 
 test('all twelve monthly designs and the new-year interval follow the native launcher dates', () => {
   for (let month = 1; month <= 12; month++) {
@@ -49,7 +49,7 @@ function images() {
   }));
 }
 
-test('all six image targets update together without replacing their surrounding cards', () => {
+test('all seven image targets update together without replacing their surrounding cards', () => {
   const targets = images();
   const root = {querySelectorAll: () => targets};
   updateMonthlyIcons(root, '2026-12-10', calendar);
@@ -57,6 +57,8 @@ test('all six image targets update together without replacing their surrounding 
   for (const img of targets) {
     assert.match(img.attrs.src, new RegExp('/monthly/' + img.dataset.monthlyAppIcon + '/christmas\\.svg\\?v='));
   }
+  assert.equal(monthlyIconURL('admin', '2026-12-10', calendar), '/shared/app-icons/monthly/admin/christmas.svg?v=20261211-admin-icons1');
+  assert.equal(monthlyIconURL('agit', '2026-12-10', calendar), '/shared/app-icons/monthly/agit/christmas.svg?v=20261210-monthly1');
   updateMonthlyIcons(root, '2027-01-01', calendar);
   assert.deepEqual(targets.map(img => img.dataset.iconTheme), apps.map(() => 'newyear'));
 });
