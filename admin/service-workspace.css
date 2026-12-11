@@ -41,13 +41,13 @@
 .word-form{margin:0;padding:9px 0;border-bottom:1px solid var(--line)}
 .word-form:last-child{border-bottom:0}
 .word-form-row{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
-.word-form-row label{display:grid;gap:3px;flex:1 1 8rem;min-width:0;font-size:12px;color:var(--ink-2)}
-.word-form-row label.word-form-cat{flex:0 1 7rem}
+.word-form-row label{display:grid;gap:3px;flex:1 1 6rem;min-width:0;font-size:12px;color:var(--ink-2)}
+.word-form-row label.word-form-cat{flex:0 1 6.5rem}
 .word-form-row input,.word-form-row select,.word-filters input,.word-filters select{
   width:100%;min-width:0;min-height:42px;padding:7px 10px;font:inherit;font-size:14px;
   border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)
 }
-.word-form-row button{flex:none;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:650}
+.word-form-row button{flex:none;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:650}
 .word-preview{display:block;margin-top:6px;font-size:14px;min-height:1.2em;overflow-wrap:anywhere}
 .word-preview:empty{display:none}
 .word-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,8.5rem);gap:8px;margin:2px 0 10px}
