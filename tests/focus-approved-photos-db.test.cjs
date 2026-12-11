@@ -20,7 +20,10 @@ test('Focus approval preserves photos, protects admin reads and still updates de
   await db.exec(`
     create role anon; create role authenticated; create role service_role;
     create schema cron;
-    create function cron.schedule(text,text,text) returns int language sql as 'select 1';
+    create table cron.job(jobname text primary key, schedule text, command text);
+    create function cron.schedule(name text, schedule text, command text) returns int language sql as $$
+      insert into cron.job values (name, schedule, command) returning 1
+    $$;
     create function public.is_admin() returns boolean language sql stable
         as $$select current_setting('test.admin', true)::boolean$$;
   `);
@@ -38,7 +41,22 @@ test('Focus approval preserves photos, protects admin reads and still updates de
 
   await addReference(1, 'approved', null);
   await addDetail(2, 'approved', null, null);
+  const purgeDefinitions = () => value(`
+    select jsonb_agg(pg_get_functiondef(proc) order by proc::text) as value
+    from (values ('focus_detail.purge()'::regprocedure), ('focus_reference.purge()'::regprocedure)) as functions(proc)
+  `);
+  const priorPurge = await purgeDefinitions();
   await db.exec(migration('20261211050447_focus_keep_approved_photos'));
+  const freshPurge = await purgeDefinitions();
+  assert.notDeepEqual(freshPurge, priorPurge);
+  // Simulate a database that ran the first migration before photo expiry was added.
+  for (const definition of priorPurge) await db.exec(definition);
+  await db.exec(migration('20261211052329_focus_expire_approved_photo_bytes'));
+  assert.deepEqual(await purgeDefinitions(), freshPurge, 'fresh and already-migrated databases use the same purge');
+  assert.deepEqual((await db.query("select schedule, command from cron.job order by jobname")).rows, [
+    {schedule: '27 18 * * *', command: 'select focus_detail.purge()'},
+    {schedule: '33 18 * * *', command: 'select focus_reference.purge()'}
+  ]);
 
   const jpeg = Buffer.from([1, 2, 3]);
   const before = Buffer.from([4, 5, 6]);
@@ -47,9 +65,13 @@ test('Focus approval preserves photos, protects admin reads and still updates de
   await addReference(5, 'pending', jpeg);
   await addDetail(6, 'pending', jpeg, before);
   await assert.rejects(addReference(7, 'pending', null), {code: '23514'});
-  await assert.rejects(addReference(7, 'withdrawn', jpeg), {code: '23514'});
   await assert.rejects(addDetail(8, 'pending', jpeg, null), {code: '23514'});
-  await assert.rejects(addDetail(8, 'rejected', null, before), {code: '23514'});
+  await assert.rejects(addDetail(8, 'pending', null, before), {code: '23514'});
+  for (const status of ['rejected', 'withdrawn']) {
+    await assert.rejects(addReference(7, status, jpeg), {code: '23514'});
+    await assert.rejects(addDetail(8, status, jpeg, null), {code: '23514'});
+    await assert.rejects(addDetail(8, status, null, before), {code: '23514'});
+  }
 
   const aggregate = () => value("select observations->>'eye_size' as value from focus_detail.totals where scene='face' and band='all'");
   const initialTotal = await aggregate();
@@ -87,4 +109,56 @@ test('Focus approval preserves photos, protects admin reads and still updates de
   assert.deepEqual(await value("select jsonb_build_array(photo,look) as value from focus_reference.submissions where id=$1", [id(3)]), [null, {}]);
   assert.deepEqual(await value("select jsonb_build_array(photo,before_photo,settings) as value from focus_detail.submissions where id=$1", [id(4)]), [null, null, {}]);
   await assert.rejects(as('authenticated', true, () => call('detail', 'approved_photo', [id(4)])), {code: 'PT404'});
+
+  await t.test('daily purge expires photo bytes at 90 days and approved rows at 365 days', async () => {
+    for (const n of [10, 11, 12, 13]) {
+      await addReference(n, 'approved', jpeg);
+      await addDetail(n, 'approved', jpeg, before);
+    }
+    for (const [n, status] of [[14, 'pending'], [15, 'rejected'], [16, 'withdrawn'],
+      [17, 'pending'], [18, 'rejected'], [19, 'withdrawn']]) {
+      const photo = status === 'pending' ? jpeg : null;
+      await addReference(n, status, photo);
+      await addDetail(n, status, photo, photo && before);
+    }
+    const beforePurgeTotal = Number(await aggregate());
+    const remaining = [10, 11, 12, 17, 18, 19].map(id);
+    const approved = [10, 11, 12].map(id);
+    for (const kind of ['reference', 'detail']) {
+      const table = `focus_${kind}.submissions`;
+      await db.exec(`
+        begin;
+        update ${table} s set decided_at=now()-age.days*interval '1 day'
+        from (values ('${id(10)}'::uuid,89), ('${id(11)}',90), ('${id(12)}',364),
+          ('${id(13)}',365), ('${id(15)}',30), ('${id(16)}',30), ('${id(18)}',29), ('${id(19)}',29)) as age(id,days)
+        where s.id=age.id;
+        update ${table} set created_at=now()-interval '30 days' where id='${id(14)}';
+        update ${table} set created_at=now()-interval '29 days' where id='${id(17)}';
+        select focus_${kind}.purge();
+        select focus_${kind}.purge();
+        commit;
+      `);
+      const {rows} = await db.query(`select id,status from ${table} where id >= $1 order by id`, [id(10)]);
+      assert.deepEqual(rows.map(row => row.id), remaining);
+      assert.deepEqual(rows.slice(3).map(row => row.status), ['pending', 'rejected', 'withdrawn']);
+      await as('authenticated', true, async () => {
+        const archived = (await call(kind, 'approved')).filter(row => approved.includes(row.id))
+          .sort((a, b) => a.id.localeCompare(b.id));
+        assert.deepEqual(archived.map(row => row.has_photo), [true, false, false]);
+        if (kind === 'detail') {
+          assert.deepEqual(archived.map(row => row.has_before), [true, false, false]);
+          assert.ok(archived.every(row => row.settings.eye_size === 2 && row.lighting === 'normal'));
+        } else {
+          assert.ok(archived.every(row => row.look.light === 0.4 && row.luma === 100));
+        }
+        for (const n of [11, 12]) {
+          assert.deepEqual(await call(kind, 'approved_photo', [id(n)]),
+            kind === 'detail' ? {photo: null, before: null} : {photo: null});
+        }
+        assert.equal((await call(kind, 'approved_photo', [id(10)])).photo, jpeg.toString('base64'));
+        await assert.rejects(call(kind, 'approved_photo', [id(13)]), {code: 'PT404'});
+      });
+    }
+    assert.equal(Number(await aggregate()), beforePurgeTotal - 1, 'only the 365-day deletion changes totals');
+  });
 });

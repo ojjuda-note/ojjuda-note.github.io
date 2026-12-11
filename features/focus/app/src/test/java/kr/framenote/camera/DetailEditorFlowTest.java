@@ -67,6 +67,8 @@ public class DetailEditorFlowTest {
             prompt.beforeSave(saves::incrementAndGet);
             AlertDialog dialog=ShadowAlertDialog.getLatestAlertDialog();
             assertNotNull(text(dialog.getWindow().getDecorView(),PhotoLearning.MESSAGE));
+            assertTrue(PhotoLearning.MESSAGE.contains("반려되거나 철회하면 서버에서 사진을 즉시 삭제해요."));
+            assertTrue(PhotoLearning.MESSAGE.contains("승인일로부터 최대 90일 동안 보관한 뒤 자동으로 삭제해요."));
             dialog.cancel();shadowOf(Looper.getMainLooper()).idle();
             assertFalse(DetailReviewClient.hasChoice(host));assertEquals(0,saves.get());
             prompt.beforeSave(saves::incrementAndGet);

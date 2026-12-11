@@ -158,7 +158,10 @@
 
     async function showApproved(row, label) {
       const version = open(label, approvedFields(row));
-      if (!row.has_photo && !row.has_before) return;
+      if (!row.has_photo && !row.has_before) {
+        large.textContent = '사진 없음';
+        return;
+      }
       large.textContent = '승인 사진을 불러오고 있어요.';
       try {
         const item = await rpc(row.kind, 'approved_photo', {p_request: row.id});
@@ -174,7 +177,8 @@
           figure.append(title, media('data:image/jpeg;base64,' + jpeg, caption));
           gallery.append(figure);
         }
-        large.replaceChildren(gallery);
+        if (gallery.childElementCount) large.replaceChildren(gallery);
+        else large.textContent = '사진 없음';
       } catch {
         if (dialog.open && modalVersion === version) large.textContent = '승인 사진을 불러오지 못했어요.';
       }
