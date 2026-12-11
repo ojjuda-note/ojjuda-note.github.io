@@ -358,9 +358,9 @@ test('a directly opened chat replaces itself with its list and legal pages stay 
   assert.deepEqual(f.errors,[]);
 });
 
-test('administrator access stays tied to the current account through popup and tab history',async t=>{
+test('the administrator app download stays tied to the current account through popup and tab history',async t=>{
   const f=fixture(t,undefined,{admin:true}),{w}=f;
-  const adminEntry=()=>w.document.querySelector('.account-settings a[href="/admin/?from=pajang&admin=pajang-answers"]');
+  const adminEntry=()=>w.document.querySelector('.account-settings a[href="/admin/app/"]');
   await f.until(()=>f.byText('nav a','오늘')&&w.document.querySelector('.balance-hero'));
   // Likes watch the member for the lifetime of the app. Settings must add and
   // dispose its own permission watcher without replacing or leaking that one.
@@ -369,6 +369,7 @@ test('administrator access stays tied to the current account through popup and t
   const permissionListeners=()=>[...f.authListeners].filter(listener=>!memberListeners.has(listener));
   await f.menu('내 정보');await f.until(adminEntry);
   assert.equal(adminEntry().target,'_top');
+  assert.equal(adminEntry().querySelector('.ojjuda-settings-label').textContent,'오쭈다 관리자 앱 다운로드');
   assert.equal(permissionListeners().length,1,'settings adds exactly one administrator watcher');
   const firstPermissionListener=permissionListeners()[0];
   assert.deepEqual(f.authListeners,new Set([...memberListeners,firstPermissionListener]));
@@ -393,6 +394,17 @@ test('administrator access stays tied to the current account through popup and t
   f.signOut();await f.until(()=>!adminEntry());
   assert.deepEqual(f.authListeners,new Set([restoredPermissionListener]),'sign-out invalidates and disposes the likes account watcher');
   await f.menu('오늘');await f.until(()=>f.authListeners.size===0);
+  assert.deepEqual(f.errors,[]);
+});
+
+test('ordinary Pajang members do not see an administrator app download',async t=>{
+  const f=fixture(t),{w}=f;
+  await f.until(()=>f.byText('nav a','내 정보'));
+  await f.menu('내 정보');
+  await f.until(()=>f.calls.some(call=>call.name==='is_admin'));
+  assert.ok(w.document.querySelector('.account-settings'));
+  assert.equal(w.document.querySelector('.account-settings a[href="/admin/app/"]'),null);
+  assert.equal(f.byText('.account-settings .ojjuda-settings-label','오쭈다 관리자 앱 다운로드'),undefined);
   assert.deepEqual(f.errors,[]);
 });
 
