@@ -46,7 +46,7 @@ const read = file => fs.readFileSync(path.join(__dirname,'..',file),'utf8');
   admin=null;authChanged('SIGNED_OUT',null);resolve({data});await tick();assert.equal(host.querySelectorAll('.visitor-card').length,0,'late responses cannot restore data after logout');control.destroy();
   admin='admin';response=null;
   const world=read('world.html');
-  assert.match(world,/\["visitors","방문 통계"\]/);assert.match(world,/OjjudaGuestVisits\?\.record\(\)/);assert.match(read('admin/world-admin-loader.js'),/admin\/visitors.js\?v=/);
+  assert.match(read('admin/navigation.js'), /\['account','visitors','방문·이용 통계'\]/);assert.match(world,/OjjudaGuestVisits\?\.record\(\)/);assert.match(read('admin/world-admin-loader.js'),/admin\/visitors.js\?v=/);
   ui.window.close();
   console.log('PASS: reload/midnight/member/privacy handling, retry backoff, administrator summary/history/error states and logout/late-response clearing');
 })().catch(e=>{console.error(e);process.exitCode=1});

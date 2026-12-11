@@ -29,14 +29,14 @@ function fixture({ initial = 'A', delayedSession = false, query = '' } = {}) {
   const context = {
     URL, URLSearchParams, Object, resumeArcadeRounds() {},
     location: { href: 'https://fixture.test/world.html' + query, reload() { screens.push('reload'); }, assign(url) { screens.push('route:' + url); } },
-    document: { getElementById: () => ({ disabled: false }) },
+    document: { querySelector:()=>null, getElementById: () => ({ disabled: false }) },
     worldParkNotes: null, ui: false, ga: false, Tr: false, bm: false, em: null, $c: null,
     D: { online: false, user: null }, $: { me: { nick: 'local' } }, hc() {}, ua: null, fi: null,
     setTimeout(fn) { const task = { fn }; tasks.push(task); return task; },
     clearTimeout(task) { if (task) task.cancelled = true; },
     console: { error(error) { errors.push(error.message); } },
     xd() {}, yc() { screens.push('loading'); }, $d(callback) { context.saveCallback = callback; },
-    clearWorldAdminView() {}, worldResumePresence() { screens.push('resume-presence'); },
+    worldResumePresence() { screens.push('resume-presence'); },
     refreshWorldMatgoAccess() {},
     // The full page defines this separately from the extracted auth functions.
     // Hub local-storage merging is outside this account-race fixture.

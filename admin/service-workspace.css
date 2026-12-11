@@ -32,3 +32,6 @@
   .admin-entry .adm-shell[data-admin-service="park"] { --accent-ink:#b2d9f1; --accent-soft:#213949; }
   .admin-entry .adm-shell[data-admin-service="pajang"] { --accent-ink:#efbfcd; --accent-soft:#412f36; }
 }
+
+.admin-entry .topbar, #service-links { flex-wrap:wrap; }
+#service-links a[aria-current="page"] { font-weight:700; color:var(--ink); }

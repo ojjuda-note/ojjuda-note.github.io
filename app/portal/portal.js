@@ -728,7 +728,6 @@
       const label = String(user.user_metadata?.nickname || '').trim();
       $('account-badge').textContent = label ? `${label}님` : '내 계정';
     } else {
-      adminLink.hidden = true;
       $('account-badge').textContent = '내 계정';
     }
   }
@@ -742,18 +741,14 @@
     return request;
   }
 
-  async function checkAdmin(expectedId, version) {
-    adminLink.hidden = true;
+  async function checkAdminDownload(expectedId, version) {
+    const current = () => identityVersion === version && session?.user?.id === expectedId;
     try {
-      // A stored session is only UI state. Verify identity with Auth before checking roles.
-      const { data: identity, error: identityError } = await verifyCurrentUser();
-      if (identityError || identity?.user?.id !== expectedId || version !== identityVersion) return;
-      const role = await client.from('app_admins').select('user_id').eq('user_id', expectedId).maybeSingle();
-      if (version !== identityVersion || session?.user?.id !== expectedId) return;
-      adminLink.hidden = Boolean(role.error) || !role.data;
-    } catch (error) {
-      console.warn('관리자 권한 확인 실패:', error);
-    }
+      const {data:identity,error:identityError} = await verifyCurrentUser();
+      if (!current() || identityError || identity?.user?.id !== expectedId) return;
+      const {data,error} = await client.rpc('is_admin');
+      if (current() && adminLink) adminLink.hidden = error != null || data !== true;
+    } catch { /* Keep the link hidden if authorization cannot be confirmed. */ }
   }
 
   function applySession(next) {
@@ -764,8 +759,8 @@
     if (oldId !== newId) {
       identityVersion++;
       pendingIdentity = null;
-      adminLink.hidden = true;
-      if (newId && next.user.role !== 'agit_junior' && next.user.app_metadata?.agit_guardian_account !== true) void checkAdmin(newId, identityVersion);
+      if (adminLink) adminLink.hidden = true;
+      if (newId && !next.user.is_anonymous) void checkAdminDownload(newId, identityVersion);
     }
     renderAccount();
     if (window.OjjudaIdentity?.fields) {

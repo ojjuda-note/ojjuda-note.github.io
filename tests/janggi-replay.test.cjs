@@ -91,11 +91,3 @@ test('the defender may repeat an escape from check without being declared checkm
   assert.notEqual(engine.status(state).over,true);
  }
 });
-
-test('administrator preview never archives a Janggi result',()=>{
- const {context,stored}=fixture();
- context.adminGamePreviewActive=()=>true;
- context.jgArchiveCurrent();
- assert.equal(stored.size,0);
- assert.equal(context.E.replayArchived,undefined);
-});

@@ -22,7 +22,7 @@ let feedCursor = null, replyCursor = null, feedRun = 0, feedDistanceRun = 0, det
 let stageAuth = null;
 let worldCoins = null, balanceRun = 0;
 let accountNickname = null, accountProfileRun = 0;
-let editingId = null, composerUserId = null, moderator = false, moderatorRun = 0;
+let editingId = null, composerUserId = null;
 let feedMode = 'all', feedSort = 'latest', feedTerm = '';
 let nearbyPosition = null, nearbyOffset = 0, writingPosition = null, eventPosition = null;
 let distanceRefreshController = null, distanceStatusError = '';
@@ -4603,16 +4603,6 @@ async function showBlocks() {
     managementFooter.append(managementButton('다시 시도', showBlocks));
   }
 }
-async function loadModerator(userId) {
-  const run = ++moderatorRun;
-  moderator = false; updateAuth();
-  if (!userId) return;
-  try {
-    const data = await noteRpc('is_note_moderator');
-    if (run !== moderatorRun || session?.user?.id !== userId) return;
-    moderator = data === true; updateAuth();
-  } catch (error) { console.warn('Note moderation role:', error); }
-}
 function installManagement() {
   managementClose.addEventListener('click', () => { if (!window.OjjudaParkHistory?.closeOverlay?.()) closeManagement(); });
   management.addEventListener('click', event => { if (event.target === management && !window.OjjudaParkHistory?.closeOverlay?.()) closeManagement(); });
@@ -4826,7 +4816,7 @@ function receiveAuth(current) {
     cardPhotoTimer = null; cardPhotoRefreshTimer = null;
     photoLightboxFocus = null; closePhotoLightbox();
     photoEntitlements = new Map(); photoEntitlementRun++;
-    worldCoins = null; balanceRun++; moderator = false; moderatorRun++;
+    worldCoins = null; balanceRun++;
     nearbyPosition = null; writingPosition = null; eventPosition = null;
     noteState = null; noteStateRun++; reactionPending.clear(); message('');
     composerRun++; busy = false; draftLoading = false; draftController?.setUser(current?.user?.id); setComposerInputs();
@@ -4851,7 +4841,7 @@ function receiveAuth(current) {
       if (!feedDeferred) void loadFeed();
     }
     draftController?.setUser(current?.user?.id);
-    loadWorldBalance(current?.user?.id); loadModerator(current?.user?.id); loadNoteState();
+    loadWorldBalance(current?.user?.id); loadNoteState();
     if (changed || accountNickname === null) void loadAccountProfile(current?.user?.id);
     if (current?.user?.id && !myIdentityReady) void loadMyGender(current.user.id).catch(() => {});
     notificationController?.refresh?.();

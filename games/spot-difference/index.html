@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://ojjuda.kr/brand/og-agit-20261022.png">
 <meta name="twitter:image:alt" content="오쭈다 로고">
   <link rel="icon" href="/favicon.svg?v=20261022-agit-logo2" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=20261112-spot-motion30">
+  <link rel="stylesheet" href="style.css?v=20261211-member-settings1">
   <link rel="stylesheet" href="/shared/games/game-results.css?v=20261204-arcade-retirement1">
   <script src="/shared/games/game-results.js?v=20261204-arcade-retirement1" defer></script>
   <script src="puzzles.js?v=20261003-hint1" defer></script>
@@ -36,10 +36,9 @@
   <script src="motion/native.js?v=20261112-spot-motion30" defer></script>
   <script src="game-core.js?v=20261112-spot-motion30" defer></script>
   <script src="vendor/supabase.js" defer></script>
-  <script src="/shared/games/admin-preview.js?v=20261110-admin-preview1" defer></script>
-  <script src="wallet.js?v=20261117-arcade-score-repair1" defer></script>
+  <script src="wallet.js?v=20261211-member-settings1" defer></script>
 <script src="/shared/games/puzzle-record-queue.js?v=20261201-one-am-rankings1" defer></script>
-  <script src="app.js?v=20261208-hangeul-zu1" defer></script>
+  <script src="app.js?v=20261211-member-settings1" defer></script>
 <link rel="stylesheet" href="/shared/viewport/mobile-viewport.css?v=20261106-source-folders1">
 <script src="/shared/viewport/mobile-viewport.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/ju-coins/ju-coins.css?v=20261106-source-folders1">
@@ -65,7 +64,6 @@
       <div class="score" aria-label="찾은 정답"><strong id="found-count">0</strong><span>/ <span id="found-total">—</span> <small>찾았어요</small></span><div class="dots" id="dots" aria-hidden="true"></div></div>
     </section>
     <section class="round-status" aria-label="게임 상태"><div class="hearts" id="hearts" role="img" aria-label="남은 하트 3개">♥ ♥ ♥</div><span class="rule-copy">오답이면 하트 −1</span><div class="wallet"><span id="wallet-balance">계정 연결 중</span><button id="hint" class="soft-button ju-paid-action">힌트 · 1 ZU</button><details id="wallet-menu" class="wallet-menu"><summary aria-label="게임 메뉴" title="게임 메뉴">⋯</summary><div class="wallet-menu-panel"><button type="button" class="soft-button" data-practice-replay>튜토리얼</button><button type="button" data-arcade-music-toggle class="soft-button" aria-label="배경음악 켜기·끄기">배경음악</button>
-      <button id="reveal-answers" class="text-button admin-button" aria-pressed="false" hidden>정답 보기</button>
       <button id="reset" class="text-button" aria-label="이 문제 다시 풀기">다시 풀기</button><button id="continue" class="text-button">다음 문제</button>
       <nav class="stage-nav" aria-label="문제 이동"><div class="stage-select"><button id="prev" class="icon-button" aria-label="이전 문제">‹</button><label for="stage-picker" class="sr-only">문제 선택</label><select id="stage-picker"></select><button id="next" class="icon-button" aria-label="다음 문제">›</button></div></nav>
       <details class="found-list" id="found-details" hidden><summary>찾은 곳 확인하기 <span id="found-summary"></span></summary><ol id="answers"></ol></details>
@@ -88,7 +86,6 @@
     </section>
     <p id="artwork-credit" class="artwork-credit" hidden></p>
     <section class="hint-panel" id="hint-panel" hidden aria-label="힌트"><div><span class="eyebrow">찾기 도움</span><p id="hint-text"></p></div><button id="hide-hint" class="icon-button" aria-label="힌트 닫기">×</button></section>
-    <section id="answer-review" class="found-list answer-review" hidden aria-label="전체 정답"><div class="answer-review-heading"><div><span class="eyebrow">관리자 정답 보기</span><h2 id="answer-count">이 그림의 정답</h2><p>확인 중에는 시간이 멈추고 ZU가 차감되지 않아요.</p></div><button id="close-answers" class="soft-button">정답 닫기</button></div><ol id="review-answers"></ol></section>
   </main>
   <dialog id="zoom-dialog" aria-labelledby="zoom-title">
     <div class="zoom-header"><div><h2 id="zoom-title">크게 비교하기</h2><p>두 손가락으로 확대하면 두 사진이 함께 커져요. 밀어서 같은 위치를 비교하세요.</p></div></div>
@@ -104,7 +101,7 @@
         <button id="close-zoom" class="icon-button" aria-label="확대 닫기">×</button>
       </div>
     </div>
-    <div id="zoom-settings" class="zoom-controls"><button type="button" id="zoom-motion-pause" class="soft-button" hidden>움직임 멈춤</button><label for="zoom-level">확대 배율</label><select id="zoom-level"><option value="1">1단계</option><option value="1.5">2단계</option><option value="2">3단계</option></select><button id="zoom-reveal-answers" class="soft-button admin-button" aria-pressed="false" hidden>정답 보기</button></div>
+    <div id="zoom-settings" class="zoom-controls"><button type="button" id="zoom-motion-pause" class="soft-button" hidden>움직임 멈춤</button><label for="zoom-level">확대 배율</label><select id="zoom-level"><option value="1">1단계</option><option value="1.5">2단계</option><option value="2">3단계</option></select></div>
   </dialog>
   <dialog id="celebration" class="spot-celebration" aria-labelledby="celebration-title" aria-describedby="celebration-copy">
     <div id="celebration-confetti" class="celebration-confetti" aria-hidden="true"></div>

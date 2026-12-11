@@ -17,11 +17,11 @@ async function open(query = '', options = {}) {
   location.reload = () => calls.push('reload');
   const state = { online: false, user: null };
   const context = {
-    location, URL, URLSearchParams, D: state,
+    location, URL, URLSearchParams, D: state, document:{querySelector:()=>null},
     ui: /type=recovery/.test(location.hash) || location.searchParams.get('reset') === '1',
     ga: false, Tr: false, em: null, $c: null, ua: null, fi: null,
     worldParkNotes: { requested: location.searchParams.get('place') === 'park' },
-    xd() {}, yc() {}, $d() {}, clearTimeout() {}, clearWorldAdminView() {},
+    xd() {}, yc() {}, $d() {}, clearTimeout() {},
     nr(mode) { calls.push('auth:' + mode); },
     enterWorldGuest(start) { state.online = false; state.parkGuest = true; state.user = null; calls.push('guest'); start(); },
     async Un(member) { state.user = member; state.online = true; state.parkGuest = false; context.Tr = true; calls.push('member'); },
@@ -70,7 +70,7 @@ async function open(query = '', options = {}) {
     assert.equal(member.state.user.id, 'fixture-member');
     assert.equal(member.state.parkGuest, false);
   }
-  for (const query of ['?auth=login', '?auth=signup', '?admin=trash', '?notice=message', '?code=callback', '#access_token=fixture&type=signup']) {
+  for (const query of ['?auth=login', '?auth=signup', '?notice=message', '?code=callback', '#access_token=fixture&type=signup']) {
     assert.deepEqual((await open(query)).calls, ['auth:login'], query + ': explicit account entry must keep the account flow');
   }
   for (const query of ['?reset=1', '#type=recovery&access_token=fixture']) {
@@ -79,7 +79,7 @@ async function open(query = '', options = {}) {
   }
   for (const options of [{ noClient: true }, { error: true }, { reject: true }]) {
     assert.deepEqual((await open('', options)).calls, ['guest', 'start'], 'public browsing remains available on an unavailable auth client');
-    assert.deepEqual((await open('?admin=trash', options)).calls, ['auth:login'], 'an admin route never turns into anonymous admin access');
+    assert.deepEqual((await open('?admin=trash', options)).calls, ['guest', 'start'], 'an old admin route enters only the guest settings flow');
   }
   assert.deepEqual((await open('?place=park&guest=1', { stalled: true })).calls, ['guest', 'start'], 'the explicit browse escape still bypasses a stalled account check');
   for (const error of [false, true]) {

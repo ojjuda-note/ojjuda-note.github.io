@@ -179,7 +179,7 @@ test('both published Pajang pages load the updated optional measurement module a
     const shell=html.match(/src="(\.\/shell\.mjs\?v=[\w.-]+)"/);
     assert.ok(shell,'the optional shell must have a cache version');
     shells.push(shell[1]);
-    assert.match(html, /\/config\.js\?v=20261121-pajang-visits1/);
+    assert.match(html, /\/config\.js\?v=20261211-member-settings1/);
   }
   assert.equal(shells[0],shells[1],'both entrances must load the same shell release');
   assert.match(read('features/pajang/shell.mjs'), /import\('\.\/usage\.mjs\?v=[\w-]+'\)/);

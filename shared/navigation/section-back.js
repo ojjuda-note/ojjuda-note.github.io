@@ -11,13 +11,15 @@
     arcade: '/world.html?tab=arcade',
     park: '/park/',
     my: '/world.html?tab=my',
-    pajang: '/features/pajang/station.html?tab=profile',
-    admin: ['park','pajang'].includes(from) ? '/admin/?from=' + from : '/world.html?admin=overview'
+    pajang: '/features/pajang/station.html?tab=profile'
   };
-  const section = script?.dataset.returnTo === 'admin' ? 'admin' : Object.hasOwn(destinations, from) ? from : script?.dataset.returnTo;
-  const rawDestination = destinations[section] || destinations.hub;
+  const adminDocument = script?.dataset.returnTo === 'admin' && location.pathname.startsWith('/admin/');
+  const section = Object.hasOwn(destinations, from) ? from : script?.dataset.returnTo;
+  const rawDestination = adminDocument
+    ? '/admin/' + (['park', 'pajang'].includes(from) ? '?from=' + from : '')
+    : destinations[section] || destinations.hub;
   const destination = window.OjjudaPlayScope?.urlFor(rawDestination) || rawDestination;
-  const labels = { hub: '아지트로', arcade: '오락실로', park: '공원으로', my: '설정으로', pajang: '내 파장으로', admin: '관리자 모드로' };
+  const labels = { hub: '아지트로', arcade: '오락실로', park: '공원으로', my: '설정으로', pajang: '내 파장으로' };
   const serviceDocument = from === 'park' || from === 'pajang';
   const sharedPage = /^\/(?:terms\.html|privacy\.html|delete-account\.html|child-safety\.html|guide\.html|features\/guide\/creator\.html|policies\/(?:pajang-revision|2026-09-29\/(?:terms|privacy))\.html)$/;
   if (serviceDocument) {
@@ -29,7 +31,7 @@
       if (sharedPage.test(target.pathname)) {
         target.searchParams.set('from', from);
         link.href = target.pathname + target.search + target.hash;
-      } else if (link.matches('.brand') || target.pathname === '/world.html') {
+      } else if (!adminDocument && (link.matches('.brand') || target.pathname === '/world.html')) {
         link.href = destination;
         if (link.matches('.brand')) {
           const name = link.querySelector('.brand-sub, strong');
@@ -46,7 +48,7 @@
     if (previous.origin !== new URL(location.href).origin) return false;
     if (!serviceDocument) return true;
     if (previous.searchParams.get('from') === from && (sharedPage.test(previous.pathname) ||
-        previous.pathname.startsWith('/admin/') || previous.pathname.startsWith('/features/organization/'))) return true;
+        (adminDocument && previous.pathname.startsWith('/admin/')) || previous.pathname.startsWith('/features/organization/'))) return true;
     if (previous.pathname === '/') return previous.searchParams.get('next') === (from === 'park' ? 'note' : 'pajang');
     if (from === 'park') return /^\/(park|note)\//.test(previous.pathname);
     return /^\/pajang(?:\/index\.html|\/)?$/.test(previous.pathname) || previous.pathname.startsWith('/features/pajang/');
@@ -68,7 +70,7 @@
   for (const returnLink of document.querySelectorAll('[data-section-return]')) {
     returnLink.href = destination;
     const label = returnLink.querySelector('[data-section-return-label]');
-    if (label) label.textContent = previousPage ? '이전 화면으로 돌아가기' : `${labels[section] || labels.hub} 돌아가기`;
+    if (label && (previousPage || !adminDocument)) label.textContent = previousPage ? '이전 화면으로 돌아가기' : `${labels[section] || labels.hub} 돌아가기`;
   }
   const marker = 'ojjudaSectionBack';
   const exitMarker = 'ojjudaSectionExit';

@@ -8,13 +8,6 @@
   let pendingAction = null, previousOverlay = null, previousComposer = null, previousDetail = null, previousNavigation = null, previousBalance = null, reporting = false, hostVisible = true;
   let settingsContext = false;
   let stopLocationRow = () => {};   // one settings list keeps one Park switch listener
-  let adminAccess = null, syncAdminSettings = () => {};
-  const canOpenAdmin = () => hosted && !!session?.user?.id && adminAccess?.allowed === true && adminAccess.userId === session.user.id;
-  function setAdminAccess(access) {
-    adminAccess = access?.allowed === true && typeof access.userId === 'string'
-      ? {userId: access.userId, allowed: true} : null;
-    syncAdminSettings();
-  }
   const visible = selector => !!document.querySelector(selector);
   const overlayOpen = () => visible('.dialog-backdrop:not([hidden]), .nn-backdrop:not([hidden]), .note-photo-lightbox:not([hidden]), dialog[open]');
   const composerOpen = () => visible('#composer-backdrop:not([hidden])');
@@ -184,23 +177,19 @@
       }));
       versions.replaceChildren(...lines);
     });
-    let adminGroup = null;
-    syncAdminSettings = () => {
-      if (!settings.isConnected) return;
-      const standaloneModerator = !hosted && !!owner && moderator === true;
-      if ((!canOpenAdmin() && !standaloneModerator) || owner !== session?.user?.id) { adminGroup?.remove(); adminGroup = null; return; }
-      if (adminGroup) return;
-      const admin = group('관리자');
-      adminGroup = admin.parentElement;
-      const entry = link(admin, 'admin', '공원 관리자 모드', '/admin/?from=park&admin=cards');
-      entry.addEventListener('click', event => {
-        if (owner !== session?.user?.id || !(canOpenAdmin() || (!hosted && moderator === true)) || !canLeave()) event.preventDefault();
-      });
-    };
     settings.append(serviceBanners);
     managementBody.append(settings);
-    syncAdminSettings();
-    if (owner) send({type:'ojjuda:park-admin-refresh', userId:owner});
+    if (owner && client) {
+      const epoch = identityEpoch;
+      void Promise.resolve().then(() => client.rpc('is_admin')).then(({data,error}) => {
+        if (error || data !== true || !settings.isConnected || epoch !== identityEpoch || owner !== session?.user?.id) return;
+        const row = link(settings, 'admin-app-download', '오쭈다 관리자 앱 다운로드', '/admin/app/');
+        row.addEventListener('click', event => {
+          if (epoch !== identityEpoch || owner !== session?.user?.id || !canLeave()) event.preventDefault();
+        });
+        serviceBanners.before(row);
+      }).catch(() => {});
+    }
     syncSettingsBack();
   }
 
@@ -497,20 +486,15 @@
     } else history.replaceState(historyState(next),'',location.href);
   }
 
-  const actions = new Set(['feed', 'saved', 'mine', 'events', 'event-new', 'blocked', 'settings', 'friends', 'member-info', 'compose', 'notifications', 'support', 'world', 'menu', 'board', 'library', 'glasses', 'admin']);
+  const actions = new Set(['feed', 'saved', 'mine', 'events', 'event-new', 'blocked', 'settings', 'friends', 'member-info', 'compose', 'notifications', 'support', 'world', 'menu', 'board', 'library', 'glasses']);
   function navigate(action) { return historyTransition(() => performNavigate(action)); }
   function performNavigate(action) {
     if (!actions.has(action) || window.OjjudaParkAccount?.closeDialog() === false) return false;
-    if (action === 'admin') {
-      if (!(canOpenAdmin() || (!hosted && session?.user && moderator === true)) || !canLeave()) return false;
-      (hosted ? parent : window).location.assign('/admin/?from=park&admin=cards');
-      return true;
-    }
     if (['menu','board','library'].includes(action) && !hosted) action = 'feed';
     if (!authKnown && client && !['world', 'menu', 'board', 'library', 'glasses'].includes(action)) { pendingAction = action; return true; }
     if (!canLeave()) return false;
     // The host records the screen being left. Keep the child route intact until
-    // the host hides it, so Back from Agit/admin restores these same settings.
+    // the host hides it, so Back from Agit restores these same settings.
     if (['world','menu','board','library'].includes(action)) {
       pendingAction=null;
       if (hosted) send({type:'ojjuda:park-navigate',action});
@@ -560,7 +544,6 @@
     const cardOpen = !detail.hidden;
     const navigation = navigationAction();
     syncGuestEntry();
-    syncAdminSettings();
     syncSettingsBack();
     const compose = document.querySelector('.write-fab');if(compose&&compose.hidden!==cardOpen)compose.hidden=cardOpen;
     if (open !== previousOverlay || writing !== previousComposer || cardOpen !== previousDetail || navigation !== previousNavigation) {
@@ -667,7 +650,7 @@
     send({ type: 'ojjuda:park-card-published', userId: detail.userId, cardId: detail.cardId });
   });
 
-  window.OjjudaParkFull = Object.freeze({ embedded: hosted, navigate, navigationAction, returnHome, setAdminAccess, compose: () => navigate('compose'), back, canLeave, overlayOpen, composerOpen, cardOpen:()=>!detail.hidden,
+  window.OjjudaParkFull = Object.freeze({ embedded: hosted, navigate, navigationAction, returnHome, compose: () => navigate('compose'), back, canLeave, overlayOpen, composerOpen, cardOpen:()=>!detail.hidden,
     refresh, navigationSnapshot:historyRoute, restoreNavigation,
     refreshBalance: () => loadWorldBalance(session?.user?.id) });
   // Keep saved settings links working after retiring the separate My dashboard.

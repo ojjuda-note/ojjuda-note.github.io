@@ -15,25 +15,25 @@ function fixture(t) {
   for(const file of ['version.json','features/arcade/version.json','park/version.json'])
     writeFileSync(join(root,file),JSON.stringify({version:'1.2.3'}));
   writeFileSync(join(root,'world.html'),`<script>var Go="1.2.3";const releases={arcade:{name:'오락실',version:'1.2.3'},park:{name:'공원',version:'1.2.3'}};</script>
-<script src="/admin/world-admin-loader.js?v=old-embedded" defer></script>
 <script src="/other.js?v=keep" defer></script>`);
   writeFileSync(join(root,'admin/index.html'),'<script src="world-admin-loader.js?v=old-standalone" defer></script>');
   writeFileSync(join(root,'admin/world-admin-loader.js'),'// First administrator release\n');
   return root;
 }
 
-test('both administrator entrances use the exact loader digest and update together',t=>{
+test('the dedicated administrator entrance uses the exact loader digest',t=>{
   const root=fixture(t),loader=join(root,'admin/world-admin-loader.js');
   const build=()=>execFileSync(process.execPath,[script,root]);
   const digest=()=>createHash('sha256').update(readFileSync(loader)).digest('hex').slice(0,12);
-  const keys=()=>['world.html','admin/index.html'].map(file=>readFileSync(join(root,file),'utf8').match(/world-admin-loader\.js\?v=([^"']+)/)[1]);
+  const key=()=>readFileSync(join(root,'admin/index.html'),'utf8').match(/world-admin-loader\.js\?v=([^"']+)/)[1];
   build();
   const first=digest();
-  assert.deepEqual(keys(),[first,first]);
+  assert.equal(key(),first);
+  assert.doesNotMatch(readFileSync(join(root,'world.html'),'utf8'),/world-admin-loader/);
   assert.match(readFileSync(join(root,'world.html'),'utf8'),/other\.js\?v=keep/);
-  build();assert.deepEqual(keys(),[first,first]);
+  build();assert.equal(key(),first);
   writeFileSync(loader,'// Updated question management dependencies\n');
-  build();assert.notEqual(digest(),first);assert.deepEqual(keys(),[digest(),digest()]);
+  build();assert.notEqual(digest(),first);assert.equal(key(),digest());
 });
 
 test('a missing or duplicated administrator loader fails the publication build',t=>{

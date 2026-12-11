@@ -4,7 +4,7 @@
  const stageKey=/^(?:[0-9]|[1-3][0-9]|c[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
  window.OjjudaPhotoRanking={bind({frame,client,owner,authorized,status}){
   let disposed=false;
-  const active=()=>!disposed&&authorized()&&window.OjjudaAdminPreview?.isEnabled?.()!==true;
+  const active=()=>!disposed&&authorized();
   const show=(text,retry=false)=>{if(disposed||!status)return;status.textContent=text;status.disabled=!retry;};
   const clears=window.OjjudaPuzzleRecords.pictures({game:'photo_ttang',owner,active,
    async submit(item){
@@ -25,7 +25,6 @@
   });
   const receive=e=>{
    if(disposed||e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.type!=='ojjuda:photottang:clear'||!authorized())return;
-   if(window.OjjudaAdminPreview?.isEnabled?.()===true){show('관리자 체험 · 완료 기록은 저장하지 않아요');return;}
    if(typeof e.data.stage==='string'&&stageKey.test(e.data.stage))clears.add(e.data.stage,e.data.completedAt);
   };
   status?.addEventListener('click',clears.flush);addEventListener('message',receive);void clears.flush();

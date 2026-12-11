@@ -4,18 +4,6 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const root=path.join(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
-const world=read('world.html');
-const renderStart=world.indexOf('function y0()');
-const render=world.slice(renderStart,world.indexOf('function ',renderStart+10));
-const nav=world.slice(world.indexOf('adminAreas='),world.indexOf('function h0('));
-const segment=world.slice(world.indexOf('wr='),world.indexOf(';function noteAdminActive()',world.indexOf('wr=')));
-// The production admin menu also depends on scope helpers introduced after h0.
-const adminHelpers=world.slice(world.indexOf('var worldAdminService='),world.indexOf('var worldAdminViewKey='));
-assert.ok(adminHelpers.includes('function adminScopeAllows('));
-const mountStart=world.indexOf('var connectionsController=');
-const mount=world.slice(mountStart,world.indexOf('document.addEventListener("DOMContentLoaded",mountConnections',mountStart));
-assert.ok(mountStart>0);
-
 (async()=>{
   const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
   try {
@@ -24,7 +12,7 @@ assert.ok(mountStart>0);
     const page=await context.newPage();const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><main style="max-width:1100px;margin:20px auto;padding:16px"><div id="admin-root"></div></main>');
-    for(const style of [...world.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]) await page.addStyleTag({content:style[1]});
+    await page.addStyleTag({content:read('admin/style.css')});
     await page.addStyleTag({content:read('admin/connections.css')});
     await page.evaluate(()=>{
       window.calls=[];window.mode='success';window.adminAllowed=true;window.adminId='fixture-admin';window.unsubscribed=0;
@@ -41,34 +29,22 @@ assert.ok(mountStart>0);
       window.S={auth:{async getUser(){return{data:{user:adminId?{id:adminId}:null}}},
         onAuthStateChange(cb){window.authChanged=cb;return{data:{subscription:{unsubscribe(){unsubscribed++}}}}}},
         from(table){if(table!=='app_admins')throw new Error('Unexpected private data query');return{select(){return this},eq(_,id){if(id!==adminId)throw new Error('Wrong admin');return this},async maybeSingle(){return{data:adminAllowed?{user_id:adminId}:null}}}}};
-      window.D={online:true,isAdmin:true,user:{id:adminId}};window.g={tab:'admin'};
-      window.U={cleanupMedia(){throw new Error('Read-only inventory triggered media deletion')}};
-      window.noteAdminActive=()=>false;window.z=s=>document.querySelector(s);
-      window.w=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
     });
     await page.addScriptTag({content:read('admin/connections.js')});
-    await page.addScriptTag({content:`var ${nav} var ${segment};
-      ${adminHelpers}
-      var adminMenuSummary={data:null};
-      function adminIsHome(){return g.tab==='admin'&&L.area==='account'&&L.tab==='overview'}
-      function ensureAdminMenuSummary(){}
-      ${render} ${mount}
-      function showConnections(){L.tab='connections';L.area=adminAreaForTab(L.tab);document.querySelector('#admin-root').innerHTML=y0();mountConnections();}
-      showConnections();`});
-    await page.getByText('백업 성공 확인',{exact:true}).waitFor({timeout:10000}).catch(async error=>{
-      console.error('Admin connections fixture:',JSON.stringify(await page.evaluate(()=>({
-        status:document.querySelector('#admin-root')?.innerText?.slice(0,750),
-        backup:document.querySelector('.oc-backup-status')?.innerText,
-        host:!!document.querySelector('#world-connections'),calls:window.calls,
-        state:typeof L==='undefined'?null:{area:L.area,tab:L.tab},
-        controller:typeof connectionsController,api:typeof window.OjjudaConnections?.mount
-      }))));console.error('Browser errors:',errors);throw error;
+    await page.evaluate(()=>{
+      window.showConnections=()=>{
+        window.connectionsController?.destroy();
+        window.connectionsController=OjjudaConnections.mount({
+          container:document.querySelector('#admin-root'),client:S,getAdminId:()=>adminId,isCurrent:()=>true
+        });
+      };
+      showConnections();
     });
+    await page.getByText('백업 성공 확인',{exact:true}).waitFor({timeout:10000});
     assert.ok(await page.locator('.oc-row').count()>=24);
     assert.equal(await page.getByRole('link',{name:'미리보기',exact:true}).count(),0);
     assert.match(await page.locator('.oc-directory').innerText(),/매주 일요일 오전 3시/);
     assert.match(await page.locator('.oc-directory').innerText(),/친구 쪽지/);
-    assert.equal(await page.getByRole('button',{name:'운영 연결',exact:true}).getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('.oc-summary').innerText(),'도메인\n가비아\n운영 DB·원본 사진\nSupabase\n외부 백업\n네이버클라우드');
     assert.ok(await page.locator('.oc-critical').count()>8);
     assert.equal(await page.locator('.oc-backup-status a').getAttribute('href'),'https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/123','push-only success cannot stand in for a backup');
@@ -91,12 +67,11 @@ assert.ok(mountStart>0);
     assert.equal(await page.locator('.oc-table').count(),0);
     await page.evaluate(()=>{adminAllowed=true;mode='success';showConnections()});
     await page.getByText('백업 성공 확인',{exact:true}).waitFor();
-    await page.evaluate(()=>{adminId=null;D.isAdmin=false;authChanged('SIGNED_OUT',null)});
+    await page.evaluate(()=>{adminId=null;authChanged('SIGNED_OUT',null)});
     assert.equal(await page.locator('.oc-table').count(),0);
-    await page.evaluate(()=>{document.querySelector('#admin-root').innerHTML=y0();mountConnections()});
-    await page.getByText('관리자 계정으로 로그인해야 볼 수 있어요.',{exact:true}).waitFor();
+    await page.evaluate(()=>connectionsController.destroy());
     assert.ok(await page.evaluate(()=>unsubscribed)>=2);
     assert.deepEqual(errors,[]);
-    console.log('PASS: real admin route/mount, 24-service inventory, auth/logout, no read-only cleanup, backup step/age/failure checks, mobile overflow and keyboard scrolling.');
+    console.log('PASS: dedicated connections controller, 24-service inventory, auth/logout, no read-only cleanup, backup step/age/failure checks, mobile overflow and keyboard scrolling.');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

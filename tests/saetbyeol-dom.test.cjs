@@ -8,13 +8,8 @@ try {
   const {w,$,messages,receive,tick} = x;
   assert.equal(w.fixture.mode, 'entry');
   assert.equal($('#starStart').disabled, false);
-  assert.equal($('#demoBtn').hidden, true);
-  assert.equal($('#demoBtn').disabled, true);
-  w.fixture.startDemo(); assert.equal(w.fixture.demo, null);
-  $('#demoBtn').hidden = false; $('#demoBtn').disabled = false; $('#demoBtn').click();
-  assert.equal(w.fixture.demo, null, 'unhiding the button does not enable demo');
-  receive({type:'ojjuda-saetbyeol-init',owner,admin:true}, 'https://other.test');
-  w.fixture.startDemo(); assert.equal(w.fixture.demo, null);
+  assert.equal($('#demoBtn'),null);
+  receive({type:'ojjuda-saetbyeol-init',owner,admin:true},'https://other.test');
   $('#starStart').click(); assert.equal($('#starEntry').hidden, true);
   assert.equal(w.fixture.mode,'run');assert.ok(w.fixture.run);assert.equal($('#overlay').classList.contains('on'),false,'entry starts play without a story or second start screen');
   const state = w.fixture.state;
@@ -40,33 +35,20 @@ try {
   assert.ok(messages.some(m => m.data.type === 'ojjuda-game-exit'));
 } finally { x.dom.window.close(); }
 
-// Admin-only demo never overwrites the normal game or produces a ranked score.
-const a = game({admin:true, member:owner, saved:{stage:2,cur:{light:100},lv:{h0a:2},mem:[3,2,0,0,0],intro:true}});
+// Older role flags do not unlock the normal game or add preview controls.
+const a=game({admin:true,member:owner,saved:{stage:2,cur:{light:100},lv:{h0a:2},mem:[3,2,0,0,0],intro:true}});
 try {
-  const {w,$,messages,tick} = a;
-  assert.equal($('#demoBtn').hidden, false); assert.equal($('#demoBtn').disabled, false);
+  const {w,$}=a;
+  assert.equal($('#demoBtn'),null);
+  assert.equal($('#demoStageSelect'),null);
   $('#starGrowth').click();
-  assert.ok(w.fixture.demo, 'administrator entry now opens the full-growth preview');
-  assert.equal(w.fixture.state.stage, 9, 'the preview opens on the final life chapter');
-  w.fixture.save(); tick(600);
-  const before = w.localStorage.getItem('ojjuda.saetbyeol.save.v1:' + owner);
-  const count = messages.filter(m => m.data.type === 'ojjuda-game-result').length;
-  $('#demoStageSelect').value = '4';
-  $('#demoStageSelect').dispatchEvent(new w.Event('change'));
-  assert.ok(w.fixture.demo); assert.equal(w.fixture.state.stage, 4);
-  w.fixture.save(); tick(600);
-  assert.equal(messages.filter(m => m.data.type === 'ojjuda-game-result').length, count);
-  assert.equal(w.localStorage.getItem('ojjuda.saetbyeol.save.v1:' + owner), before);
-  $('#demoBtn').click(); assert.equal(w.fixture.demo, null); assert.equal(w.fixture.state.stage, 2);
-  $('#demoBtn').click(); assert.ok(w.fixture.demo);
-  w.fixture.resetGame(); assert.equal(w.fixture.demo, null); assert.equal(w.fixture.state.stage, 2);
-  assert.equal(w.localStorage.getItem('ojjuda.saetbyeol.save.v1:guest'), null);
-} finally { a.dom.window.close(); }
+  assert.equal(w.fixture.mode,'hub');
+  assert.equal(w.fixture.state.stage,2);
+} finally {a.dom.window.close();}
 
 const forgedGuest = game({admin:true, member:'guest', saved:{stage:2}});
 try {
   const {w}=forgedGuest;
-  w.fixture.startDemo(); assert.equal(w.fixture.demo, null);
   assert.equal(w.fixture.state.stage, 0, 'a returning guest starts in the first chapter');
   w.fixture.state.stage = 1; w.fixture.save();
   assert.equal(JSON.parse(w.localStorage.getItem('ojjuda.saetbyeol.save.v1:guest')).stage, 2, 'guest progress never modifies the old slot');
@@ -205,7 +187,7 @@ assert.ok(world.includes('saetbyeol:_r.saetbyeol'), 'Saetbyeol remains in the ra
 assert.match(world, /OjjudaSaetbyeolGame\.open\(\{owner,client:S,authorized/);
 assert.match(read('shared/games/world-game-assets.js'), /saetbyeol:\[/);
 assert.match(read('shared/games/guest-game-scores.js'), /'saetbyeol'/);
-console.log('PASS: Saetbyeol entry, growth scoring, retries, account isolation, admin-only demo and menu/ranking wiring');
+console.log('PASS: Saetbyeol entry, growth scoring, retries, account isolation and menu/ranking wiring');
 
 (async () => {
   const dom = new JSDOM('<body></body>', {url:'https://fixture.test/world.html', runScripts:'outside-only'});
@@ -213,11 +195,8 @@ console.log('PASS: Saetbyeol entry, growth scoring, retries, account isolation, 
   w.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open',''); };
   w.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
   let authorized = true;
-  const client = {from(table) {
-    assert.equal(table, 'app_admins');
-    return {select(column) { assert.equal(column,'user_id'); return this; }, eq(column,id) { assert.equal(id,owner); return this; },
-      maybeSingle() { return {abortSignal:async () => ({data:{user_id:owner},error:null})}; }};
-  }};
+  let roleReads=0;
+  const client={from(){roleReads++;throw Error('unexpected role query');}};
   const settle = () => new Promise(resolve => setImmediate(resolve));
   try {
     w.OjjudaAdminPreview = {isEnabled:() => true};
@@ -227,7 +206,9 @@ console.log('PASS: Saetbyeol entry, growth scoring, retries, account isolation, 
     frame.contentWindow.postMessage = data => sent.push(data);
     const receive = (data, origin = w.location.origin, sender = frame.contentWindow) => w.dispatchEvent(new w.MessageEvent('message',{origin,source:sender,data:{source:'ojjuda-saetbyeol',...data}}));
     receive({type:'ojjuda-game-ready'}); await settle();
-    assert.equal(sent[0].admin, true, 'admin preview requires the protected server role and preview mode');
+    assert.equal(sent[0].owner,owner);
+    assert.equal(Object.hasOwn(sent[0],'admin'),false);
+    assert.equal(roleReads,0);
     const result = {type:'ojjuda-game-result',runId:'11111111-1111-4111-8111-111111111111',score:60001,demo:false};
     receive(result,'https://evil.test'); receive(result,w.location.origin,w);
     receive({...result,demo:true}); receive({...result,score:-1}); receive({...result,score:1.5});
@@ -239,6 +220,6 @@ console.log('PASS: Saetbyeol entry, growth scoring, retries, account isolation, 
     assert.equal(scores.length, 1, 'account change blocks further records');
     w.OjjudaSaetbyeolGame.close(); assert.equal(w.document.querySelector('dialog'), null);
     assert.equal(w.document.body.classList.contains('gaming'), false);
-    console.log('PASS: Saetbyeol host admin lookup, message origin/source checks, duplicate suppression and account-change cleanup');
+    console.log('PASS: Saetbyeol host message origin/source checks, duplicate suppression and account-change cleanup');
   } finally { w.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

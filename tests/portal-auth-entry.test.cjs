@@ -156,6 +156,17 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
 }
 
 (async () => {
+  for (const role of [true,false,'true']) {
+    const user={id:'fixture-admin',user_metadata:{is_admin:true}};
+    const app=setup('?auth=login',{user});
+    const fallback=app.client.rpc;
+    app.client.rpc=(name,args)=>name==='is_admin'?Promise.resolve({data:role}):fallback(name,args);
+    await app.flush();
+    assert.equal(app.element('admin-link').hidden,role!==true);
+    await app.emit('SIGNED_OUT',null);
+    assert.equal(app.element('admin-link').hidden,true);
+  }
+  assert.match(entrance,/id="admin-link" href="\/admin\/app\/" hidden/);
   const loginRoutes = [
     ['world', '/world.html', '/world.html'],
     ['pajang', '/features/pajang/', '/pajang/'],

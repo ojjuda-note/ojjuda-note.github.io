@@ -5,7 +5,7 @@ const test = require('node:test');
 const {JSDOM} = require('jsdom');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-async function fixture(member = true, {hosted = false, submitInquiry, mutationLimit = Infinity, standaloneNavigation = false, account = {}, feedResponse, guestDraft, url = 'https://fixture.test/park/?embedded=1'} = {}) {
+async function fixture(member = true, {hosted = false, submitInquiry, adminRole, mutationLimit = Infinity, standaloneNavigation = false, account = {}, feedResponse, guestDraft, url = 'https://fixture.test/park/?embedded=1'} = {}) {
   const dom = new JSDOM(read('park/index.html'), {
     url, runScripts: 'outside-only', pretendToBeVisual: true
   });
@@ -47,6 +47,7 @@ async function fixture(member = true, {hosted = false, submitInquiry, mutationLi
     },
     async rpc(name) {
       calls.push(name);
+      if (name === 'is_admin') return adminRole ? adminRole(session?.user?.id) : {data:false};
       if (name === 'get_my_member_identity') return {data:{birth_date:'1990-01-01',age:36,age_at_signup:35,gender:'male',phone_number:'010-1234-5678'}};
       return {data:{}};
     },
@@ -483,68 +484,45 @@ test('a fresh Park frame restores a saved route without replaying actions or ret
   } finally {await first.close();await second.close();}
 });
 
-test('Park settings shows its administrator mode only for the matching verified host account', async () => {
-  const f = await fixture(true, {hosted:true});
-  const destinations = [];
-  function clickAdmin() {
-    const entry = f.setting('admin');
-    entry.addEventListener('click', event => {
-      if (!event.defaultPrevented) destinations.push(entry.getAttribute('href'));
-      event.preventDefault();
-    }, {once:true});
-    entry.click();
+test('only the verified Park administrator sees the download row in either settings host', async () => {
+  for (const hosted of [true,false]) {
+    const f=await fixture(true,{hosted,adminRole:owner=>({data:owner==='park-member-a'})});
+    try {
+      f.api.navigate('settings');
+      await f.settle();
+      const row=f.setting('admin-app-download');
+      assert.equal(row?.textContent,'오쭈다 관리자 앱 다운로드›');
+      assert.equal(row?.getAttribute('href'),'/admin/app/');
+      assert.equal(row?.target,'_top');
+      assert.equal(f.root().lastElementChild.localName,'ojjuda-service-banners');
+      f.w.parkFixture.setBusy(true);
+      assert.equal(row.dispatchEvent(new f.w.MouseEvent('click',{cancelable:true})),false);
+      f.w.parkFixture.setBusy(false);
+      await f.changeUser({user:{id:'park-member-b',user_metadata:{is_admin:true}}});
+      f.api.navigate('settings');
+      await f.settle();
+      assert.equal(f.setting('admin-app-download'),null);
+      assert.equal(f.api.navigate('admin'),false);
+      assert.equal(f.messages.some(({data})=>data.type==='ojjuda:park-admin-refresh'),false);
+    } finally { await f.close(); }
   }
+});
+
+test('a late Park role response cannot add a download to another member settings', async () => {
+  let resolveRole;
+  const f=await fixture(true,{adminRole:owner=>owner==='park-member-a'
+    ? new Promise(resolve=>{resolveRole=resolve;}) : {data:false}});
   try {
     f.api.navigate('settings');
-    assert.equal(f.setting('admin'),null,'ordinary members have no administrator entry');
-    assert.equal(f.api.navigate('admin'),false);
-    assert.ok(f.messages.some(({data}) => data.type === 'ojjuda:park-admin-refresh'),'opening settings refreshes the host role');
-    f.api.setAdminAccess({userId:'another-member',allowed:true});
-    assert.equal(f.setting('admin'),null,'a role for another account cannot appear');
-    f.api.setAdminAccess({userId:'park-member-a',allowed:true});
-    assert.equal(f.setting('admin').textContent,'공원 관리자 모드›');
-    assert.equal(f.setting('admin').classList.contains('park-settings-row'),true,'administrator entry shares the existing settings layout');
-    assert.equal(f.root().lastElementChild.localName,'ojjuda-service-banners','asynchronous administrator access keeps the service banners last');
-    f.w.parkFixture.setBusy(true); clickAdmin();
-    assert.equal(destinations.length,0,'an unfinished account save blocks leaving settings');
-    assert.ok(f.root());
-    f.w.parkFixture.setBusy(false);
-    f.api.setAdminAccess({userId:'park-member-a',allowed:false});
-    assert.equal(f.setting('admin'),null,'revoked access disappears immediately');
-    assert.equal(f.root().lastElementChild.localName,'ojjuda-service-banners','revoking access keeps the service banners last');
-    assert.equal(f.api.navigate('admin'),false);
-    await f.changeUser({user:{id:'park-member-a',user_metadata:{is_admin:true,role:'admin'}}});
-    f.api.navigate('settings');
-    assert.equal(f.setting('admin'),null,'editable user metadata cannot grant access');
-    f.api.setAdminAccess({userId:'park-member-a',allowed:true});
-    assert.equal(f.setting('admin').target,'_top');
-    clickAdmin();
-    assert.deepEqual(destinations,['/admin/?from=park&admin=cards']);
-    assert.equal(f.messages.some(({data}) => data.type === 'ojjuda:park-navigate' && data.action === 'admin'),false);
-    assert.equal(f.api.navigationSnapshot().view,'settings','Park retains settings as the return screen');
-    f.api.navigate('settings');
+    await f.settle();
+    assert.equal(f.setting('admin-app-download'),null);
     await f.changeUser({user:{id:'park-member-b'}});
     f.api.navigate('settings');
-    assert.equal(f.setting('admin'),null,'another member never inherits the earlier host grant');
-    assert.equal(f.api.navigate('admin'),false);
-    assert.equal(destinations.length,1);
-    assert.equal(f.calls.includes('updateUser'),false);
-    assert.equal(f.calls.includes('deleteAccount'),false);
-  } finally {await f.close();}
+    resolveRole({data:true});
+    await f.settle();
+    assert.equal(f.setting('admin-app-download'),null);
+  } finally { await f.close(); }
 });
-
-test('guest and standalone Park settings never expose the host administrator shortcut', async () => {
-  for (const [member, hosted] of [[false,true],[true,false]]) {
-    const f = await fixture(member, {hosted});
-    try {
-      f.api.setAdminAccess({userId:'park-member-a',allowed:true});
-      f.api.navigate('settings');
-      assert.equal(f.setting('admin'),null);
-      assert.equal(f.api.navigate('admin'),false);
-    } finally {await f.close();}
-  }
-});
-
 
 test('Park teardown cannot navigate Back and BFCache restores its displayed route', async () => {
   const f=await fixture();

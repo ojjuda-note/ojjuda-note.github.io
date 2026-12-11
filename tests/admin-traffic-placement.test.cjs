@@ -4,14 +4,13 @@ const root = path.join(__dirname,'..');
 const world = fs.readFileSync(path.join(root,'world.html'),'utf8');
 const visitors = fs.readFileSync(path.join(root,'admin/visitors.js'),'utf8');
 
-assert.equal((world.match(/id="world-admin-visitors"/g)||[]).length,1,
-  'visitor analytics is mounted in one admin screen only');
-assert.match(world,/L\.area==="account"&&L\.tab==="visitors"\?"visitors"/,
-  'only the dedicated visitor tab loads the analytics module');
-assert.doesNotMatch(world,/compact:L\.tab==="overview"/,
-  'the admin overview no longer requests a duplicate compact report');
-assert.doesNotMatch(visitors,/compact\s*=\s*false|if\s*\(compact\)/,
-  'obsolete duplicate report code is removed');
-assert.match(world,/if\(adminDataTab\(\)==="overview"\)/,
-  'the account summary and recent administrator history remain available');
-console.log('PASS: administrator overview keeps account widgets without duplicate visitor cards or RPC');
+const workspace = fs.readFileSync(path.join(root,'admin/service-workspace.mjs'),'utf8');
+const common = fs.readFileSync(path.join(root,'admin/service-workspace-common.mjs'),'utf8');
+
+assert.doesNotMatch(world,/world-admin-visitors|OjjudaAdminVisitors/);
+assert.equal((workspace.match(/OjjudaAdminVisitors\.mount/g)||[]).length,1);
+assert.match(workspace,/if \(tab === 'visitors'\) return window\.OjjudaAdminVisitors\.mount/);
+assert.doesNotMatch(visitors,/compact\s*=\s*false|if\s*\(compact\)/);
+assert.match(common,/admin_overview/);
+assert.match(common,/admin_log_list/);
+console.log('PASS: the dedicated visitor screen and separate overview');

@@ -458,8 +458,8 @@ test('the real settings component checks Auth UID while keeping a distinct Pajan
       reactRoot.render(createElement(AccountSettings,{profileId,onOpen:action=>opened.push(action)}));
       await settleAdmin();
     });
-    const entry=host.querySelector('a[href="/admin/?from=pajang&admin=pajang-answers"]');
-    assert.equal(entry?.textContent,'파장 관리자 모드›');
+    const entry=host.querySelector('a[href="/admin/app/"]');
+    assert.equal(entry?.textContent,'오쭈다 관리자 앱 다운로드›');
     assert.equal(entry?.target,'_top');
     assert.equal(f.state.calls.includes('is_admin'),true);
     assert.equal(host.querySelector('a[href*="organization"]'),null);
@@ -471,13 +471,13 @@ test('the real settings component checks Auth UID while keeping a distinct Pajan
       f.emit(null,'SIGNED_OUT');
       await settleAdmin();
     });
-    assert.equal(host.querySelector('a[href*="admin="]'),null,'auth logout removes the live administrator entry');
+    assert.equal(host.querySelector('a[href="/admin/app/"]'),null,'auth logout removes the live administrator entry');
     f.state.session=ownSession();f.state.role=false;
     await act(async()=>{
       reactRoot.render(createElement(AccountSettings,{profileId:'another-pajang-person',onOpen(){}}));
       await settleAdmin();
     });
-    assert.equal(host.querySelector('a[href*="admin="]'),null,'a different profile does not inherit previous visibility');
+    assert.equal(host.querySelector('a[href="/admin/app/"]'),null,'a different profile does not inherit previous visibility');
   }finally{
     await act(async()=>reactRoot.unmount());
     dom.window.close();

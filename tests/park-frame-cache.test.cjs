@@ -283,56 +283,17 @@ test('World history restores a cached Park view and delivers its snapshot to a r
   } finally {f.dom.window.close();}
 });
 
-test('Park administrator entry uses the current host role, owner and visible frame', () => {
-  const f = fixture();
-  const send = (frame, data, origin = 'https://fixture.test') => f.window.dispatchEvent(new f.window.MessageEvent('message', {
-    origin, source: frame.contentWindow, data
-  }));
-  const enter = (frame, userId = 'member-a', origin) => send(frame, {type:'ojjuda:park-navigate', action:'admin', userId}, origin);
+test('a Park frame cannot switch the World shell to a retired administrator route', () => {
+  const f=fixture();
   try {
-    f.render('park');
-    const frame = f.frame(), access = [], navigations = [];
-    frame.contentWindow.OjjudaParkFull = {
-      setAdminAccess(value) {access.push(JSON.parse(JSON.stringify(value)));},
-      returnHome: () => true,
-      navigate: action => navigations.push(action)
-    };
-    f.app.refreshAdmin();
-    assert.deepEqual(access.at(-1), {userId:'member-a', allowed:false});
-    enter(frame);
-    assert.equal(f.adminEntries(),0,'a member cannot request administrator entry');
-    f.setAdmin('true'); f.app.refreshAdmin(); enter(frame);
-    assert.equal(access.at(-1).allowed,false,'only the verified boolean host role enables the shortcut');
+    f.render('park');f.setAdmin(true);
+    const frame=f.frame();
+    frame.contentWindow.OjjudaParkFull={returnHome:()=>true};
+    for (const data of [{type:'ojjuda:park-admin-refresh'},{type:'ojjuda:park-navigate',action:'admin',userId:'member-a'}]) {
+      f.window.dispatchEvent(new f.window.MessageEvent('message',{origin:'https://fixture.test',source:frame.contentWindow,data}));
+    }
     assert.equal(f.adminEntries(),0);
-    f.setAdmin(true);
-    send(frame,{type:'ojjuda:park-admin-refresh'});
-    assert.deepEqual(access.at(-1), {userId:'member-a', allowed:true},'a late host role result updates the open settings');
-    enter(frame,'member-a','https://foreign.invalid');
-    enter(frame,'member-b');
-    assert.equal(f.adminEntries(),0,'foreign origins and another member cannot enter');
-    frame.contentWindow.canCloseParkNote = () => false;
-    enter(frame);
-    assert.equal(f.adminEntries(),0,'pending Park writes still block administrator entry');
-    frame.contentWindow.canCloseParkNote = () => true;
-    f.setOwner('member-b'); f.app.refreshAdmin(); enter(frame);
-    assert.equal(access.at(-1).allowed,false,'an old frame loses its shortcut when the host account changes');
-    assert.equal(f.adminEntries(),0);
-    f.setOwner('member-a'); f.app.refreshAdmin();
-    enter(frame);
-    assert.equal(f.adminEntries(),1);
-    assert.equal(f.window.document.querySelector('.topbar').textContent,'admin');
-    assert.equal(access.at(-1).allowed,false,'the inactive cached frame loses the active administrator shortcut');
-    enter(frame);
-    assert.equal(f.adminEntries(),1,'hidden cached Park cannot reopen administrator mode');
-    f.app.open('settings');
-    assert.equal(f.frame(),frame,'returning to Park settings reuses the same frame');
-    assert.equal(navigations.at(-1),'settings');
-    assert.equal(access.at(-1).allowed,true);
-    f.setAdmin(false); f.app.refreshAdmin(); enter(frame);
-    assert.equal(access.at(-1).allowed,false,'revoking the host role removes access without reopening Park');
-    assert.equal(f.adminEntries(),1);
-    f.setOwner(null); f.setAdmin(true); f.app.refreshAdmin(); enter(frame,null);
-    assert.equal(access.at(-1).allowed,false,'a guest cannot inherit the previous administrator role');
-    assert.equal(f.adminEntries(),1);
+    assert.equal(f.app.refreshAdmin,undefined);
+    assert.equal(f.frame(),frame);
   } finally {f.dom.window.close();}
 });

@@ -39,22 +39,17 @@ test('for ordinary members only the first picture is selectable; a native select
   }
   for(const id of ['next','continue','celebration-next','retry-next'])f.$(id).onclick();
   assert.equal(f.current(),first);assert.deepEqual(f.records,[]);assert.deepEqual(f.charges,[]);
-  assert.equal(f.$('reveal-answers').hidden,true,'ordinary members cannot view administrator answers');
+  assert.equal(f.$('reveal-answers'),null);
 });
 
-test('administrator preview can select every picture without changing real progress or charging',async t=>{
-  const stored={version:2,current:order[0],completed:[]};
-  const f=fixture(t,stored,{admin:true});
-  assert.deepEqual(Array.from(f.$('stage-picker').options,o=>o.disabled),order.map(()=>false));
-  assert.equal(f.$('reveal-answers').hidden,false);
-  for(const index of order){f.select(index);assert.equal(f.current(),index);}
-  await f.$('hint').onclick();await f.$('extend').onclick();
-  f.$('close-answers').click();f.$('start').click();
-  for(const spot of spots)f.tap(spot.x,spot.y);await flush();
-  assert.equal(f.$('celebration').open,true,'the preview can complete a previously locked picture');
-  assert.deepEqual(f.state(),stored,'preview does not write real progression');
-  assert.deepEqual(f.records,[],'preview does not submit rankings');
-  assert.deepEqual(f.charges,[],'preview does not spend ZU');
+test('a stale preview role cannot unlock pictures or restore the answer controls', t=>{
+  const f=fixture(t,null,{admin:true});
+  assert.equal(f.$('reveal-answers'),null);
+  assert.equal(f.$('zoom-reveal-answers'),null);
+  assert.equal(f.$('answer-review'),null);
+  assert.deepEqual(Array.from(f.$('stage-picker').options,o=>o.disabled),order.map((_,i)=>i!==0));
+  f.select(order.at(-1));
+  assert.equal(f.current(),order[0]);
 });
 
 test('partial answers, time expiry and failed retry keep the next picture locked',t=>{
