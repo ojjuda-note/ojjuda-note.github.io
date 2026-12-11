@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ziezbdjofcugznowiuda.supabase.co wss://ziezbdjofcugznowiuda.supabase.co; object-src 'none'; base-uri 'none'">
+  <title>출시·테스터 현황 | 오쭈다 관리자</title>
+  <link rel="stylesheet" href="launch-board.css?v=20261211">
+  <script defer src="/shared/vendor/supabase-js/2.117.2/supabase.js"></script>
+  <script defer src="/config.js"></script>
+  <script defer src="launch-board.js?v=20261211"></script>
+</head>
+<body>
+  <main>
+    <nav class="top-links" aria-label="바로가기">
+      <a href="/admin/">관리자 홈</a>
+      <a href="/tester/">테스터 페이지</a>
+    </nav>
+    <h1>출시·테스터 현황</h1>
+
+    <section id="access" class="card" aria-label="관리자 권한">
+      <p id="access-status" role="status">관리자 권한을 확인하고 있어요.</p>
+      <a id="login" href="/?auth=login&amp;next=world" hidden>관리자로 로그인하기</a>
+      <button type="button" id="retry" hidden>다시 시도</button>
+    </section>
+
+    <div id="launch-board" hidden>
+      <p class="snapshot"><time datetime="2026-12-11T14:18:00+09:00">2026-12-11 14:18 KST</time> 기준</p>
+      <dl class="metrics" aria-label="출시 요약">
+        <div class="card">
+          <dt>공통 테스터 풀</dt>
+          <dd class="metric-value">35명</dd>
+          <dd class="muted">목록 20명 + 3개 목록 15명 · <a href="/tester/">/tester/</a> 5분 자동 감시</dd>
+        </div>
+        <div class="card">
+          <dt>앱별 목표</dt>
+          <dd class="metric-value">12명 · 14일</dd>
+          <dd class="muted">프로덕션 신청 조건</dd>
+        </div>
+        <div class="card">
+          <dt>업로드 키 재설정</dt>
+          <dd class="metric-value">4건 접수</dd>
+          <dd class="muted">포커스·별보기·수명시계·아지트 · 12-12 19:04~19:26 유효</dd>
+        </div>
+      </dl>
+
+      <section aria-labelledby="apps-title">
+        <h2 id="apps-title">앱별 출시 현황</h2>
+        <div class="tabs" role="tablist" aria-label="앱 상태 필터">
+          <button type="button" id="tab-all" role="tab" aria-selected="true" aria-controls="apps" data-filter="all">전체(6)</button>
+          <button type="button" id="tab-progress" role="tab" aria-selected="false" aria-controls="apps" tabindex="-1" data-filter="progress">진행 중(5)</button>
+          <button type="button" id="tab-action" role="tab" aria-selected="false" aria-controls="apps" tabindex="-1" data-filter="action">조치 필요(4)</button>
+        </div>
+        <div id="apps" class="app-grid" role="tabpanel" aria-labelledby="tab-all" tabindex="0">
+          <article class="card app">
+            <header><h3>파장</h3><span class="badge">비공개 테스트</span></header>
+            <p class="package">kr.ojjuda.pajang</p>
+            <ul class="chips" aria-label="버전 및 주요 정보">
+              <li>웹 v178+</li><li>Play 4 (1.1.2)</li><li>테스터 풀 35명</li>
+            </ul>
+            <p>웹 v178+ 반영과 옛 사진(81MB)·질문 890개 정리를 마쳤습니다. Play 4 (1.1.2)는 서명·업로드가 남았습니다.</p>
+            <h4>지금 할 일</h4>
+            <ul class="tasks">
+              <li data-action><strong class="action-label">조치</strong> 업로드 키스토어 확인 또는 키 재설정 필요</li>
+              <li>옵트인 테스터 12명·14일 채우기</li>
+              <li>네이버 색인 미확인</li>
+            </ul>
+          </article>
+          <article class="card app">
+            <header><h3>공원</h3><span class="badge">비공개 테스트</span></header>
+            <p class="package">kr.ojjuda.park</p>
+            <ul class="chips" aria-label="버전 및 주요 정보">
+              <li>웹 1.19.35</li><li>글라스 v1.4.6</li><li>Play 4 (1.1.2)</li>
+            </ul>
+            <p>웹 1.19.35(위치 분리·자동 태그·320px 겹침 수정)까지 배포했습니다. Play 빌드는 서명·업로드 대기입니다.</p>
+            <h4>지금 할 일</h4>
+            <ul class="tasks">
+              <li data-action><strong class="action-label">조치</strong> 업로드 키스토어 확인 또는 키 재설정 필요</li>
+              <li>옵트인 테스터 12명·14일 채우기</li>
+              <li>네이버 색인 미확인</li>
+            </ul>
+          </article>
+          <article class="card app">
+            <header><h3>수명시계</h3><span class="badge published">게시 완료</span></header>
+            <p class="package">kr.ojjuda.lifetime</p>
+            <ul class="chips" aria-label="버전 및 주요 정보">
+              <li>Play 3 (1.0.1)</li><li>이의제기 승인 종결</li><li>새 키 12-12 19:15</li>
+            </ul>
+            <p>3 (1.0.1) 비공개 테스트 게시와 이의제기 승인이 모두 끝났습니다. 새 업로드 키는 12-12 19:15부터 유효합니다.</p>
+            <h4>할 일</h4>
+            <ul class="tasks"><li>옵트인 링크로 들어온 테스터가 14일을 채워야 합니다</li></ul>
+          </article>
+          <article class="card app">
+            <header><h3>별보기</h3><span class="badge published">게시 완료</span></header>
+            <p class="package">kr.ojjuda.star</p>
+            <ul class="chips" aria-label="버전 및 주요 정보">
+              <li>Play 3 (1.0.1)</li><li>테스터 풀 35명</li><li>새 키 12-12 19:12</li>
+            </ul>
+            <p>3 (1.0.1) 비공개 테스트 게시와 35명 풀 옵트인 링크가 열려 있습니다. 새 업로드 키는 12-12 19:12부터 유효합니다.</p>
+            <h4>할 일</h4>
+            <ul class="tasks"><li>옵트인 링크로 들어온 테스터가 14일을 채워야 합니다</li></ul>
+          </article>
+          <article class="card app">
+            <header><h3>포커스</h3><span class="badge">비공개 테스트</span></header>
+            <p class="package">kr.framenote.camera.studio</p>
+            <ul class="chips" aria-label="버전 및 주요 정보">
+              <li>소스 0.16.53</li><li>새 키 12-12 19:04</li>
+            </ul>
+            <p>0.16.53 인물 명암 학습값까지 반영됐고, 관리자 학습 사진 갤러리·방침(90일 보관) 수정이 진행 중입니다.</p>
+            <h4>지금 할 일</h4>
+            <ul class="tasks">
+              <li data-action><strong class="action-label">조치</strong> 12-12 19:04 새 키 유효 후 .aab 업로드</li>
+            </ul>
+          </article>
+          <article class="card app" data-blocked>
+            <header><h3>아지트</h3><span class="badge warning">한국 반영 대기</span></header>
+            <p class="package">kr.ojjuda.agit</p>
+            <ul class="chips" aria-label="버전 및 주요 정보">
+              <li>웹 0.80.23-beta</li><li class="warning">스토어 404 · 12-10 회신</li><li>새 키 12-12 19:26</li>
+            </ul>
+            <p>한국 복구 메일 후 콘솔 제한됨·스토어 404가 남아 어젯밤 Play팀에 회신했습니다. 옛페이지 정리·단축주소 연결은 완료됐습니다.</p>
+            <h4>지금 할 일</h4>
+            <ul class="tasks">
+              <li data-action><strong class="action-label">조치</strong> Google Play팀(5-7668000041447) 회신 답장 대기</li>
+              <li data-action><strong class="action-label">조치</strong> 12-12 19:26 새 키 유효 후 4 (1.1.2) 업로드</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="card checklist" aria-labelledby="checklist-title">
+        <header>
+          <h2 id="checklist-title">운영 체크리스트</h2>
+          <span id="check-progress" role="status">0/4 완료</span>
+        </header>
+        <ul>
+          <li>
+            <button type="button" role="checkbox" aria-checked="false" data-check="keystore" aria-labelledby="keystore-title" aria-describedby="keystore-detail">
+              <span id="keystore-title">새 업로드 키 유효 전환 후 .aab 업로드</span>
+              <small id="keystore-detail">포커스·별보기·수명시계·아지트 · 12-12 19:04~19:26 이후 (파장·공원 키 확인 필요)</small>
+            </button>
+          </li>
+          <li>
+            <button type="button" role="checkbox" aria-checked="false" data-check="agit-appeal" aria-labelledby="agit-appeal-title" aria-describedby="agit-appeal-detail">
+              <span id="agit-appeal-title">아지트 한국 제한 해제 Google Play팀 답장 확인</span>
+              <small id="agit-appeal-detail">12-10 22:19 회신 발송 완료 · 스토어 404 해제 대기</small>
+            </button>
+          </li>
+          <li>
+            <button type="button" role="checkbox" aria-checked="false" data-check="focus-sql" aria-labelledby="focus-sql-title" aria-describedby="focus-sql-detail">
+              <span id="focus-sql-title">포커스 학습 사진 90일 보관 DB SQL 실행</span>
+              <small id="focus-sql-detail">방침·동의 문구 배포 완료 후 Supabase SQL Editor에서 실행</small>
+            </button>
+          </li>
+          <li>
+            <button type="button" role="checkbox" aria-checked="false" data-check="naver-index" aria-labelledby="naver-index-title" aria-describedby="naver-index-detail">
+              <span id="naver-index-title">네이버 서치어드바이저 색인 확인</span>
+              <small id="naver-index-detail">네이버 로그인 복구 후 <code>/park/</code> · <code>/pajang/</code></small>
+            </button>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

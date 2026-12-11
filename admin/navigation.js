@@ -70,19 +70,22 @@
     const folder=query?'all':folderSelection||selected;
     const favorites=pins.map(id=>allItems.find(item=>key(item.area,item.tab)===id)).filter(item=>item&&allowed(item));
     const favoriteHtml=favorites.map(item=>itemHtml(item,area,tab,summary,GROUPS.find(group=>group.id===item.group)?.label,service)).join('');
-    const focusLinks=service==='agit'?[
-      ['포커스 사진 검토','포커스 사진 검토 보정 참고 학습','/admin/focus-review/'],
-      ['포커스 학습 사진','포커스 학습 사진 갤러리 콘텐츠 관리','/admin/focus-review/#learned']
-    ]:[];
-    const focusMatch=focusLinks.some(([,search])=>search.includes(query));
+    const pageLinks=[
+      ['출시·테스터 현황','출시·테스터 현황 현황판 launch board 운영 현황','/admin/launch-board/','status']
+    ];
+    if(service==='agit') pageLinks.push(
+      ['포커스 사진 검토','포커스 사진 검토 보정 참고 학습','/admin/focus-review/','content'],
+      ['포커스 학습 사진','포커스 학습 사진 갤러리 콘텐츠 관리','/admin/focus-review/#learned','content']
+    );
     const groupsHtml=groups.map(group=>{
       const extra=group.id==='members'
         ? `<div class="adm-menu-item" data-admin-nav-item data-search="상품권 등록 회원·zu"${query&&!('상품권 등록 회원·zu').includes(query)?' hidden':''}><a class="adm-menu-link" href="/admin/rewards.html?v=20261201-one-am-rankings4${service==='agit'?'':'&from='+service}">상품권 등록</a></div>` : '';
-      const focusLink=group.id==='content'?focusLinks.map(([label,search,url])=>
-        `<div class="adm-menu-item" data-admin-nav-item data-search="${search}"${search.includes(query)?'':' hidden'}><a class="adm-menu-link" href="${url}">${label}</a></div>`).join(''):'';
-      const matched=(group.id==='content'&&focusMatch)||group.items.some(([, ,label])=>!query||(label+' '+group.label).toLocaleLowerCase('ko-KR').includes(query))
+      const links=pageLinks.filter(([, , ,targetGroup])=>targetGroup===group.id);
+      const linkHtml=links.map(([label,search,url])=>
+        `<div class="adm-menu-item" data-admin-nav-item data-search="${escape(search)}"${search.includes(query)?'':' hidden'}><a class="adm-menu-link" href="${escape(url)}">${escape(label)}</a></div>`).join('');
+      const matched=links.some(([,search])=>search.includes(query))||group.items.some(([, ,label])=>!query||(label+' '+group.label).toLocaleLowerCase('ko-KR').includes(query))
         ||(group.id==='members'&&(!query||('상품권 등록 회원·zu').includes(query)));
-      const items=group.items.map(([targetArea,targetTab,label])=>itemHtml({area:targetArea,tab:targetTab,label},area,tab,summary,group.label,service)).join('')+extra+focusLink;
+      const items=group.items.map(([targetArea,targetTab,label])=>itemHtml({area:targetArea,tab:targetTab,label},area,tab,summary,group.label,service)).join('')+extra+linkHtml;
       return `<section class="adm-menu-group" data-group="${group.id}"${(query&&!matched)||(!query&&folder!=='all'&&folder!==group.id)?' hidden':''}><h3>${escape(group.label)}</h3><div class="adm-menu-group-items">${items}</div></section>`;
     }).join('');
     const foldersHtml=[...groups,{id:'all',label:'전체 보기',items:[]}].map(group=>{
@@ -91,7 +94,7 @@
     }).join('');
     const currentLabel=allItems.find(item=>item.area===area && item.tab===tab)?.label || '관리 메뉴';
     const hasResults=groups.some(group=>group.items.some(([, ,label])=>(label+' '+group.label).toLocaleLowerCase('ko-KR').includes(query))) ||
-      '상품권 등록 회원·zu'.includes(query) || focusMatch;
+      '상품권 등록 회원·zu'.includes(query) || pageLinks.some(([,search])=>search.includes(query));
     return `<aside class="adm-navigation" aria-label="관리자 메뉴" data-area="${escape(area)}" data-tab="${escape(tab)}" data-service="${service}">
       <button type="button" class="adm-directory-toggle" data-admin-directory aria-controls="adm-directory-body" aria-expanded="${directoryOpen}">
         <span>업무 메뉴</span><strong>${escape(currentLabel)}</strong><i aria-hidden="true"></i>
