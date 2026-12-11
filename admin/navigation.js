@@ -41,7 +41,7 @@
     return allItems.find(item=>item.area===area&&item.tab===tab)?.group || 'status';
   }
   function badgeNumber(summary,area,tab) {
-    const field = ({'support:reports':'reports_open','support:feedback':'feedback_open','operations:errors':'errors_24h'})[key(area,tab)];
+    const field = ({'support:reports':'reports_open','support:feedback':'support_open','operations:errors':'errors_24h'})[key(area,tab)];
     const value = field ? Number(summary?.[field]) : 0;
     return Number.isSafeInteger(value)&&value>0 ? value : 0;
   }
@@ -118,7 +118,7 @@
     };
     const queue=[
       ['reports_open','미처리 신고','support','reports'],
-      ['feedback_open','미처리 문의·의견','support','feedback'],
+      ['support_open','미처리 문의·의견','support','feedback'],
       ['errors_24h','최근 24시간 오류','operations','errors']
     ];
     const queueRows=queue.map(([field,label,area,tab])=>`<button type="button" class="adm-queue-row" data-act="adm-open" data-area="${area}" data-v="${tab}"><span>${label}</span><strong>${value(field)}</strong><i aria-hidden="true"></i></button>`).join('');

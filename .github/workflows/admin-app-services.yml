@@ -4,14 +4,36 @@ on:
   pull_request:
     paths:
       - 'supabase/migrations/*admin_app_current_services.sql'
+      - 'supabase/migrations/*admin_support_counts_and_audit.sql'
       - 'tests/admin-app-current-services-db.test.cjs'
+      - 'tests/admin-support-audit-db.test.cjs'
+      - 'tests/fixtures/admin-audit-before.sql'
+      - 'tests/admin-support-counts.test.cjs'
+      - 'tests/admin-view-recovery.test.cjs'
+      - 'admin/navigation.js'
+      - 'admin/groups.js'
+      - 'admin/drinking-prompts.js'
+      - 'admin/asset-library.js'
+      - 'admin/index.html'
+      - 'admin/world-admin-loader.js'
       - 'tests/package*.json'
       - '.github/workflows/admin-app-services.yml'
   push:
     branches: [main]
     paths:
       - 'supabase/migrations/*admin_app_current_services.sql'
+      - 'supabase/migrations/*admin_support_counts_and_audit.sql'
       - 'tests/admin-app-current-services-db.test.cjs'
+      - 'tests/admin-support-audit-db.test.cjs'
+      - 'tests/fixtures/admin-audit-before.sql'
+      - 'tests/admin-support-counts.test.cjs'
+      - 'tests/admin-view-recovery.test.cjs'
+      - 'admin/navigation.js'
+      - 'admin/groups.js'
+      - 'admin/drinking-prompts.js'
+      - 'admin/asset-library.js'
+      - 'admin/index.html'
+      - 'admin/world-admin-loader.js'
       - 'tests/package*.json'
       - '.github/workflows/admin-app-services.yml'
   workflow_dispatch:
@@ -25,7 +47,7 @@ concurrency:
 
 jobs:
   database:
-    name: App scopes, purchase compatibility and combined history
+    name: App scopes, support counts, audit records and view recovery
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -39,5 +61,9 @@ jobs:
           cache-dependency-path: tests/package-lock.json
       - name: Install pinned test dependencies
         run: npm --prefix tests ci --ignore-scripts --no-audit --no-fund
-      - name: Verify service separation and administrator permissions
-        run: node --test tests/admin-app-current-services-db.test.cjs
+      - name: Verify service separation, audit records and administrator recovery
+        run: >-
+          node --test tests/admin-app-current-services-db.test.cjs
+          tests/admin-support-audit-db.test.cjs
+          tests/admin-support-counts.test.cjs
+          tests/admin-view-recovery.test.cjs
