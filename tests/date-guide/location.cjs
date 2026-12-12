@@ -44,15 +44,15 @@ test('the module exports the same small CommonJS and browser API',() => {
   const node = require('../../features/date-guide/location.js'),f = fixture();
   assert.deepEqual(Object.keys(node).sort(),['MAX_AGE_MS','isRecent','readPosition']);
   assert.deepEqual(Object.keys(f.api).sort(),Object.keys(node).sort());
-  assert.equal(node.MAX_AGE_MS,120000);assert.equal(f.counts.queries,0);assert.equal(f.requests.length,0);
+  assert.equal(node.MAX_AGE_MS,300000);assert.equal(f.counts.queries,0);assert.equal(f.requests.length,0);
 });
 
 test('recent positions require numeric global coordinates, finite accuracy and a current timestamp',() => {
   const {api} = fixture(),position = {lat:0,lng:0,accuracy:0,checkedAt:NOW};
   assert.equal(api.isRecent(position),true);
-  assert.equal(api.isRecent({...position,lat:-90,lng:180,checkedAt:NOW-120000}),true);
+  assert.equal(api.isRecent({...position,lat:-90,lng:180,checkedAt:NOW-300000}),true);
   for (const change of [{lat:null},{lat:'0'},{lat:NaN},{lat:91},{lat:-91},{lng:'0'},{lng:Infinity},{lng:181},{lng:-181},
-    {accuracy:null},{accuracy:-1},{accuracy:NaN},{checkedAt:null},{checkedAt:'2026-12-03'},{checkedAt:NOW+1},{checkedAt:NOW-120001}]) {
+    {accuracy:null},{accuracy:-1},{accuracy:NaN},{checkedAt:null},{checkedAt:'2026-12-03'},{checkedAt:NOW+1},{checkedAt:NOW-300001}]) {
     assert.equal(api.isRecent({...position,...change}),false,JSON.stringify(change));
   }
   for (const value of [undefined,null,{},[]]) assert.equal(api.isRecent(value),false);
@@ -138,7 +138,7 @@ test('native failures and unusable position payloads return the documented error
     const f = fixture({deviceThrow:Object.assign(new Error('blocked'),{name})});
     await assert.rejects(f.read(),{code:name === 'Error' ? 'unavailable' : 'denied'});assert.equal(f.timers.size,0);
   }
-  for (const change of [{timestamp:undefined},{timestamp:NOW+1},{timestamp:NOW-120001},{timestamp:'now'},
+  for (const change of [{timestamp:undefined},{timestamp:NOW+1},{timestamp:NOW-300001},{timestamp:'now'},
     {coords:{latitude:null,longitude:127,accuracy:0}},{coords:{latitude:37,longitude:'127',accuracy:0}},
     {coords:{latitude:91,longitude:127,accuracy:0}},{coords:{latitude:37,longitude:-181,accuracy:0}},
     {coords:{latitude:37,longitude:127,accuracy:-1}},{coords:{latitude:37,longitude:127,accuracy:Infinity}}]) {
