@@ -60,10 +60,10 @@ async function display(url,initial=false){
     if(name==='map'){
       document.getElementById('page')?.replaceChildren();
       document.title='오쭈다 별보기';
-      const [{showMap}]=await Promise.all([import('./app.js?v=20261210-star-tap1'),import('./share.js')]);
+      const [{showMap}]=await Promise.all([import('./app.js?v=20261212-star-gps2'),import('./share.js')]);
       if(!signal.aborted)await showMap(url.searchParams,signal);
     }else{
-      const {showStories}=await import('./story-hub.js?v=20261210-star-tap1');
+      const {showStories}=await import('./story-hub.js?v=20261212-star-gps2');
       if(!signal.aborted)await showStories(url,signal);
     }
     if(signal.aborted)return;

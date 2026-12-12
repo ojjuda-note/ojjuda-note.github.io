@@ -35,7 +35,7 @@ function positionFrom(position,maxAccuracy=2000) {
   return {latitude,longitude,accuracy,capturedAt:Number.isFinite(position.timestamp)?position.timestamp:Date.now(),
     ...(Number.isFinite(position.coords.speed)&&position.coords.speed>=0?{speed:position.coords.speed}:{})};
 }
-function locate(geo,{signal,precise,timeout,maximumAge}) {
+function locate(geo,{signal,precise,timeout,maximumAge,automatic}) {
   return new Promise((resolve,reject)=>{
     let done=false,watchId=null,timer;
     let lastError=failure('timeout');
@@ -61,9 +61,11 @@ function locate(geo,{signal,precise,timeout,maximumAge}) {
     }
     const options={enableHighAccuracy:precise,timeout,maximumAge};
     try {
+      // Bound already-authorized automatic reads even if the provider never responds.
+      // Manual requests may still be waiting for a permission prompt.
+      if(precise||automatic)timer=setTimeout(()=>finish(lastError),timeout);
       if(precise) {
         // A first coarse fix can improve. Stop as soon as one usable fix arrives.
-        timer=setTimeout(()=>finish(lastError),timeout);
         watchId=geo.watchPosition(success,error,options);
         if(done)geo.clearWatch(watchId);
       }else geo.getCurrentPosition(success,error,options);
@@ -88,7 +90,7 @@ async function measurePosition({signal,onProgress,fresh=false,cache=true,precise
   await beforeGPS();
   onProgress?.('위치를 확인하고 있어요.');
   try {
-    return await locate(navigator.geolocation,{signal,precise:false,timeout:isOuting?1800:4000,maximumAge});
+    return await locate(navigator.geolocation,{signal,precise:false,automatic,timeout:isOuting?1800:4000,maximumAge});
   }catch(error){
     if(lowPowerOnly||error.name==='AbortError'||error.code==='denied'||error.code==='disabled'||error.code==='account'||signal?.aborted)throw error;
   }

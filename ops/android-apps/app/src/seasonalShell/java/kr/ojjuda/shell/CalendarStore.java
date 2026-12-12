@@ -20,7 +20,18 @@ final class CalendarStore {
     private static final String CACHE_NAME = "seasonal-icon-calendar-v1.json";
     private CalendarStore() {}
 
+    // Never share the network refresh monitor with callers on the UI thread.
+    private static final Object LOCAL = new Object();
+    private static CalendarConfig current;
+
     static CalendarConfig load(Context context) {
+        synchronized (LOCAL) {
+            if (current == null) current = readLocal(context);
+            return current;
+        }
+    }
+
+    private static CalendarConfig readLocal(Context context) {
         try (InputStream in = cache(context).openRead()) {
             return CalendarConfig.parse(read(in, Long.MAX_VALUE));
         } catch (Exception ignored) { /* First launch, incomplete cache, or invalid update. */ }
@@ -53,7 +64,7 @@ final class CalendarStore {
             try (InputStream in = connection.getInputStream()) {
                 body = read(in, SystemClock.elapsedRealtime() + 10000);
             }
-            CalendarConfig.parse(body); // Validate all structural data before replacing the last good cache.
+            CalendarConfig updated = CalendarConfig.parse(body); // Validate all structural data before replacing the last good cache.
             if (Thread.currentThread().isInterrupted()) return false;
             AtomicFile file = cache(context);
             FileOutputStream out = null;
@@ -65,6 +76,7 @@ final class CalendarStore {
                 if (out != null) file.failWrite(out);
                 return false;
             }
+            synchronized (LOCAL) { current = updated; }
             return true;
         } catch (Exception ignored) {
             return false; // Offline mode retains a valid cache or the bundled calendar.

@@ -3,6 +3,7 @@ package kr.ojjuda.shell;
 import android.app.job.JobParameters;
 import android.app.job.JobService;
 import android.os.Handler;
+import kr.ojjuda.icons.ClockPolicy;
 import android.os.Looper;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -18,15 +19,23 @@ public final class SeasonalIconJobService extends JobService {
         Work work = new Work();
         running.put(params.getJobId(), work);
         work.future = worker.submit(() -> {
-            SeasonalIconController.applyLocal(this); // Runs even without internet.
-            CalendarStore.refreshIfDue(this);
-            if (!work.cancelled.get()) SeasonalIconController.applyLocal(this);
-            main.post(() -> {
+            try {
+                long before = System.currentTimeMillis();
+                SeasonalIconController.applyLocal(this); // Runs even without internet.
                 if (work.cancelled.get()) return;
-                running.remove(params.getJobId(), work);
-                jobFinished(params, false);
-                SeasonalIconScheduler.schedule(this);
-            });
+                boolean updated = CalendarStore.refreshIfDue(this);
+                if (!work.cancelled.get() && ClockPolicy.needsRecheck(updated, before, System.currentTimeMillis())) {
+                    SeasonalIconController.applyLocal(this);
+                }
+            } catch (RuntimeException ignored) {
+                android.util.Log.w("OjjudaIcons", "Icon update deferred until the next check");
+            } finally {
+                main.post(() -> {
+                    if (!running.remove(params.getJobId(), work) || work.cancelled.get()) return;
+                    jobFinished(params, false);
+                    SeasonalIconScheduler.schedule(this);
+                });
+            }
         });
         return true;
     }
