@@ -35,8 +35,8 @@ assert.match(entry, /<section class="ant-ladder" id="ant-ladder"/);
 assert.match(entry, /<ol class="ant-ladder-list" id="ant-ladder-list">/);
 assert.match(entry, /href="\/features\/arcade\/monthly-ranking\.html\?game=ant"/);
 assert.match(entry, /<p class="result-rank" id="result-rank"/);
-assert.match(entry, /style\.css\?v=20261212-helperart1/);
-assert.match(entry, /main\.mjs\?v=20261212-helperart1/);
+assert.match(entry, /style\.css\?v=20261212-helperart2/);
+assert.match(entry, /main\.mjs\?v=20261212-helperart2/);
 
 // 4. 게임: 한 판 포인트를 점수로 보내고, 순위 응답으로 대문을 채운다.
 assert.match(main, /function submitRun\(run\)/);
@@ -55,7 +55,7 @@ assert.match(bridge, /const MAX_SCORE = 200000;/);
 assert.match(bridge, /score < 0 \|\| score > MAX_SCORE/);
 assert.match(bridge, /onScore\(score, runId, finished\)/);
 assert.match(bridge, /onRanking\(\)/);
-assert.match(bridge, /index\.html\?v=20261212-helperart1/);
+assert.match(bridge, /index\.html\?v=20261212-helperart2/);
 
 // 6. '신규' 배지: 출시 30일 동안만, 인기 배지와 겹치지 않는다.
 const release = Date.parse(promotions.match(/ant:'([^']+)'/)[1]);
