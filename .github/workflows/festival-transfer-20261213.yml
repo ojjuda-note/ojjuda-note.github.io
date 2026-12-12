@@ -1,0 +1,52 @@
+name: Transfer reviewed festival data 20261213
+on:
+  push:
+    branches: [transfer/festival-20261213-data]
+    paths:
+      - '.github/workflows/festival-transfer-20261213.yml'
+permissions:
+  contents: write
+jobs:
+  transfer:
+    if: github.ref == 'refs/heads/transfer/festival-20261213-data'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TZ: Asia/Seoul
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          sparse-checkout: |
+            games/festival-schedule
+            features/date-guide
+            features/doori
+            games/certified-restaurants
+            ops/festival-transfer-20261213.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Reproduce and transfer only independently matched data blobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '085e03e5813f1d2682190b6b25c3ec99f0e44984'
+          test "$(git hash-object features/date-guide/model.js)" = '237768bc3c4f0f8d2a7826a05735067c74b4a281'
+          test "$(git hash-object features/date-guide/validate.mjs)" = '5e20001b75341b40a995ddec7f69c99ccfc6b915'
+          test "$(git hash-object features/date-guide/places.json)" = '9e8fb8e21ae6e805604fd06cbc7da85c50cfb548'
+          test "$(git hash-object features/date-guide/drives.json)" = 'f75f65b193ff145202c0a13a89055736436041fe'
+          test "$(git hash-object features/doori/walks.json)" = 'b07cfbc885a0b2f714ebff581d56f4895c0da85b'
+          test "$(git hash-object games/certified-restaurants/restaurants.json)" = 'c170ade43696ff74c5f2f1e17885a0a99232fcb0'
+          test "$(git hash-object games/festival-schedule/events.json)" = 'd333fbc59d212218755f1e1fa8816947be25e4fc'
+          test "$(git hash-object features/date-guide/exclusions.json)" = 'e93bc6117a8b5f3a49b073e3a68c001222117126'
+          node ops/festival-transfer-20261213.cjs
+          node features/date-guide/validate.mjs --write-exclusions
+          test "$(git hash-object games/festival-schedule/events.json)" = '20b9876631dd42dc460d6a9cd2d1b6a238c00772'
+          test "$(git hash-object features/date-guide/exclusions.json)" = '6bd2f52a867e31cf2384cf9c9e43eb68e26f94e1'
+          git add -- games/festival-schedule/events.json features/date-guide/exclusions.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Transfer reviewed December 13 festival data blobs'
+          git push origin HEAD:refs/heads/transfer/festival-20261213-data
