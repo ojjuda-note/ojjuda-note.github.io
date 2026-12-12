@@ -886,7 +886,14 @@ function drawHelperTool(ctx, helper, s, dir, strike, swing, bob) {
   ctx.rotate(dir - Math.PI * 1.25);
   /* 내려치는 순간에는 도구가 사냥감 쪽으로 나간 것처럼 손에서 사라진다. */
   ctx.globalAlpha = 0.97 * Math.max(0, 1 - strike * 1.25);
-  if (ctx.globalAlpha > 0.02) ctx.drawImage(img, -w, -h, w, h);
+  if (ctx.globalAlpha > 0.02) {
+    /* 밝은 바닥에서도 도구 윤곽이 보이게 얇은 그림자를 깔아 준다. */
+    ctx.shadowColor = 'rgba(58,38,18,.42)';
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetX = 1;
+    ctx.shadowOffsetY = 1.5;
+    ctx.drawImage(img, -w, -h, w, h);
+  }
   ctx.restore();
 }
 
