@@ -76,7 +76,7 @@
   return {destroy:mountCharacterGallery(container)};
  },async loadGallery(){
   await Promise.all([
-    resource('/app/world/world-themes.js?v=20261130-partyroom1',false),
+    resource('/app/world/world-themes.js?v=20261208-hangeul-zu1',false),
     resource('/features/home/agit-welcome.js?v=20261211-rank-confirm1',false),
     resource('/features/home/agit-welcome.css?v=20261119-auto-theme1',true)
   ]);
