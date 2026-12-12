@@ -1064,7 +1064,7 @@
     finishLocationRequest(); render(true);
     if (message) setLocationStatus(message);
   }
-  let directLocationRequest = false;
+  let directLocationRequest = false, locationExpired = false;
   function watchLocationPermission(permission) {
     if (!permission || permission === locationPermission) return;
     locationPermission = permission;
@@ -1102,6 +1102,7 @@
       return;
     }
     directLocationRequest = interactive;
+    const force = interactive && locationExpired;
     const shared = window.OjjudaOutingPosition;
     if (!navigator.geolocation && !shared?.hasContext()) { nearbyListPending = false; if (interactive) setLocationStatus('위치를 사용할 수 없어요.'); return; }
     if (!locationPermission && navigator.permissions?.query) {
@@ -1120,7 +1121,7 @@
       if (error?.code === 1 || error?.code === 'denied') {
         saveLocationChoice('denied'); clearPosition();
       }
-      else if (error?.code === 'disabled' || (state.position && !hasRecentPosition(state.position))) clearPosition();
+      else if (['disabled','account'].includes(error?.code) || (state.position && !hasRecentPosition(state.position))) clearPosition();
       finishLocationRequest(); render(true);
       if (!reportFailure) { setLocationStatus(''); return; }
       setLocationStatus(state.position ? '최근 위치 기준이에요.' : shared?.message(error) || (error?.code === 1 ? '위치 권한이 꺼져 있어요.' : '위치를 확인하지 못했어요. 다시 시도해 주세요.'));
@@ -1131,9 +1132,13 @@
         const point = { lat: position.coords?.latitude, lng: position.coords?.longitude, checkedAt: Number.isFinite(position.timestamp) ? position.timestamp : Date.now() };
         if (!Number.isFinite(point.lat) || Math.abs(point.lat) > 90 || !Number.isFinite(point.lng) || Math.abs(point.lng) > 180 || !hasRecentPosition(point)) { failed({ code: 2 }); return; }
         settled = true; directLocationRequest = false;
+        locationExpired = false;
         state.position = point; saveLocationChoice('enabled'); setLocationStatus(''); finishLocationRequest();
         clearTimeout(locationExpiryTimer);
-        locationExpiryTimer = setTimeout(() => clearPosition('위치를 확인한 지 5분이 지났어요. 내 위치를 눌러 다시 확인해 주세요.'), Math.max(1, LOCATION_MAX_AGE_MS - (Date.now() - point.checkedAt)));
+        locationExpiryTimer = setTimeout(() => {
+          locationExpired = true;
+          clearPosition('위치를 확인한 지 5분이 지났어요. 내 위치를 눌러 다시 확인해 주세요.');
+        }, Math.max(1, LOCATION_MAX_AGE_MS - (Date.now() - point.checkedAt)));
         if (nearbyListPending) { showNearbyResults(); return; }
         render(!centerMap);
         if (centerMap && map && mapIsVisible()) requestAnimationFrame(() => { if (request === locationRequest && mapIsVisible()) map.setView([point.lat, point.lng], 14, { animate: !reducedMotion.matches }); });
@@ -1141,11 +1146,11 @@
     const requestDevicePosition = () => {
       if (settled || request !== locationRequest) return;
       if (locationPermission?.state === 'denied') { failed({ code: 1 }); return; }
-      try { navigator.geolocation.getCurrentPosition(applyPosition, failed, { enableHighAccuracy: false, timeout: 12000, maximumAge: 0 }); }
+      try { navigator.geolocation.getCurrentPosition(applyPosition, failed, { enableHighAccuracy: false, timeout: 12000, maximumAge: force ? 0 : 60000 }); }
       catch { failed({ code: 2 }); }
     };
     if (shared?.hasContext()) {
-      shared.read({interactive}).then(position => {
+      shared.read({interactive,force}).then(position => {
         if (position) applyPosition(position);
         else if (interactive || locationPermission?.state === 'granted') requestDevicePosition();
         else failed({code:'prompt'});

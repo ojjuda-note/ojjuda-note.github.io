@@ -829,6 +829,7 @@ async function locateOnEntry() {
   }
   locateUser('passive');
 }
+let locationExpired = false;
 function locateUser(kind = 'map') {
   if (document.hidden) return;
   if (pendingLocationIntent) {
@@ -837,6 +838,7 @@ function locateUser(kind = 'map') {
     return;
   }
   const intent = {kind};
+  const force = kind !== 'passive' && locationExpired;
   void readLocationPermission();
   function fail(message) {
     // Do not present an expired or unconfirmed location as the current one.
@@ -855,7 +857,11 @@ function locateUser(kind = 'map') {
     try { region = regionAtPosition(lat, lng); } catch { /* Region lookup is optional for distance sorting. */ }
     state.position = { lat, lng, checkedAt, region, accuracy };
     clearTimeout(locationExpiryTimer);
-    locationExpiryTimer = setTimeout(() => clearPosition('위치 정보를 확인한 지 5분이 지났어요. 내 주변 찾기로 다시 확인해 주세요.'), Math.max(1, LOCATION_MAX_AGE_MS - (Date.now() - checkedAt)));
+    locationExpired = false;
+    locationExpiryTimer = setTimeout(() => {
+      locationExpired = true;
+      clearPosition('위치 정보를 확인한 지 5분이 지났어요. 내 주변 찾기로 다시 확인해 주세요.');
+    }, Math.max(1, LOCATION_MAX_AGE_MS - (Date.now() - checkedAt)));
     if (intent.kind !== 'map') state.sort = 'distance';
     if (intent.kind === 'nearby') {
       nearbyListOnly = true;
@@ -927,21 +933,21 @@ function locateUser(kind = 'map') {
           if (error?.code === 1) clearPosition();
           finish(null, error?.code === 1 ? '위치 권한이 꺼져 있어요.' : error?.code === 3 ? '위치 확인 시간이 초과됐어요. 다시 시도해 주세요.' : '현재 위치를 받지 못했어요. 다시 시도해 주세요.');
         },
-        { enableHighAccuracy: false, timeout: LOCATION_TIMEOUT_MS, maximumAge: 0 }
+        { enableHighAccuracy: false, timeout: LOCATION_TIMEOUT_MS, maximumAge: force ? 0 : 60000 }
       );
     } catch {
       finish(null, '현재 위치를 사용할 수 없어요. 브라우저에서 열거나 지역을 선택해 주세요.');
     }
   }
   if (managed) {
-    shared.read({interactive: intent.kind !== 'passive', signal: controller.signal}).then(position => {
+    shared.read({interactive: intent.kind !== 'passive', signal: controller.signal, force}).then(position => {
       if (settled) return;
       if (position) finish(position);
       else if (intent.kind !== 'passive' || locationPermission?.state === 'granted') requestDevicePosition();
       else finish(null, shared.message({code:'prompt'}));
     }, error => {
       if (settled) return;
-      if (state.position && ['disabled','denied'].includes(error?.code)) clearPosition();
+      if (state.position && ['disabled','denied','account'].includes(error?.code)) clearPosition();
       finish(null, shared.message(error));
     });
   } else requestDevicePosition();

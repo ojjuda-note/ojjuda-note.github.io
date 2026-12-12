@@ -440,7 +440,8 @@ test('nearby from the map opens 25 distance-ranked results from the entire selec
   ]);
   data[FILES[1]].drives=[];data[FILES[2]].walks=[];data[FILES[3]].exclusions=[];
   const h=await harness(t,{data,url:'https://ojjuda.kr/date/?region='+encodeURIComponent('서울')});
-  // Passive discovery may confirm a fix while the visitor remains on the map.
+  // Signed-in discovery may confirm a fix while the visitor remains on the map.
+  h.w.OjjudaOutingPosition={hasContext:()=>true};
   await h.success();assert.equal(h.$('#results-layout').dataset.view,'map');
   assert.equal(h.$('#nearby-label').textContent,'내 주변');
   h.click('#nearby-search');await h.settle();
@@ -563,9 +564,9 @@ test('retry after an expired position requests a fresh position and opens the ne
 
 test('permission revocation clears existing location and invalidates an in-flight refresh',async t=>{
   const h=await harness(t);await h.locate();
-  h.w.OjjudaOutingPosition={hasContext:()=>true};h.click('#map-view');h.click('#nearby-search');
+  await h.advance(h.w.OjjudaDateLocation.MAX_AGE_MS+11);
   assert.equal(h.$('#nearby-search').getAttribute('aria-pressed'),'false');
-  h.click('#nearby-search');const pending=h.geoRequests.at(-1);assert.equal(h.geoRequests.length,2);
+  h.click('#location-retry');const pending=h.geoRequests.at(-1);assert.equal(h.geoRequests.length,2);
   await h.changePermission('denied');
   assert.equal(pending.signal.aborted,true);assert.equal(h.$('#sort').value,'balanced');assert.equal(h.userMarkers().length,0);assert.equal(h.all('.card-distance').length,0);
   await h.success({lat:35.16,lng:129.16},pending);assert.equal(h.$('#sort').value,'balanced');assert.equal(h.userMarkers().length,0);
