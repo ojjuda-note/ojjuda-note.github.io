@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
 const test = require('node:test');
 const { chromium } = require('playwright');
 
@@ -593,4 +594,123 @@ test('Park draws every digit with the brush in numbers, dates and mixed Hangul',
       }, width);
       assert.deepEqual(result, { distinct: 10, sameSpelling: true, mixedSamples: 6 }, width + 'px');
     }
+  }));
+
+
+test('Park paints ink above its aligned backing and keeps the quote if the raster is blank', () =>
+  withBrushPage(async page => {
+    const root = path.resolve(__dirname, '..');
+    const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+    const origin = 'https://park-ink.test';
+    const errors = [];
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route('**/*', route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== origin) return route.fulfill({ status: 204 });
+      if (url.pathname === '/park/') {
+        const html = read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+        return route.fulfill({ contentType: 'text/html', body: html });
+      }
+      const file = path.resolve(root, '.' + url.pathname);
+      if (file.startsWith(root + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) {
+        return route.fulfill({ path: file });
+      }
+      return route.fulfill({ status: 204 });
+    });
+    await page.goto(origin + '/park/');
+    await page.addScriptTag({ path: path.join(root, 'note/calligraphy.js') });
+    const preview = read('note/preview.js');
+    const authBoot = preview.lastIndexOf('\nif (client) {\n  client.auth.onAuthStateChange');
+    assert.ok(authBoot > 0);
+    await page.addScriptTag({ content: preview.slice(0, authBoot) });
+    await page.evaluate(() => {
+      window.inkTestCard = {
+        id: crypto.randomUUID(), kind: 'memo', body: '오늘도 수고했어', tags: ['오늘', '일상'],
+        background_key: '37', style: { font: 'calligraphy', boxTransparency: 55 },
+        created_at: new Date().toISOString()
+      };
+      list.replaceChildren(cardElement(inkTestCard));
+      feed.hidden = false;
+    });
+
+    const face = page.locator('#feed-list .park-ink-overlay');
+    const art = face.locator('canvas.park-ink-art');
+    const checkLayers = async canvas => {
+      const layers = await canvas.evaluate(ink => {
+        const photo = ink.parentElement, frame = photo.querySelector('.park-ink-box-frame');
+        const a = ink.getBoundingClientRect(), b = frame.querySelector('.park-ink-sheet').getBoundingClientRect();
+        const layer = node => Number(getComputedStyle(node).zIndex);
+        const controls = photo.querySelectorAll('.card-tags,#compose-tags,#compose-tag-display,#card-photo-attach,#card-photo-remove');
+        return {
+          frame: layer(frame), ink: layer(ink), controls: Array.from(controls, layer),
+          containment: getComputedStyle(frame).containerType, ratio: a.width / a.height,
+          differences: ['left', 'top', 'width', 'height'].map(key => Math.abs(a[key] - b[key]))
+        };
+      });
+      assert.equal(layers.frame, 0);
+      assert.equal(layers.ink, 1);
+      assert.ok(layers.controls.length && layers.controls.every(z => z >= 2));
+      assert.equal(layers.containment, 'normal');
+      assert.ok(Math.abs(layers.ratio - 1080 / 790) < .001);
+      assert.ok(layers.differences.every(px => px <= .5), 'box and canvas share the same sheet');
+    };
+
+    const proof = process.env.PARK_FONT_PROOF_DIR;
+    if (proof) fs.mkdirSync(proof, { recursive: true });
+    for (const [width, height] of [[390, 844], [673, 841], [768, 1024]]) {
+      await page.setViewportSize({ width, height });
+      await art.waitFor();
+      assert.equal(await art.getAttribute('data-ink-ready'), 'true');
+      assert.equal(await art.evaluate(canvas => {
+        const ctx = canvas.getContext('2d');
+        return ctx.getImageData(0, 0, canvas.width, canvas.height).data
+          .some((value, i) => i % 4 === 3 && value > 127);
+      }), true);
+      await face.locator('.park-ink-box').waitFor();
+      await checkLayers(art);
+      await page.evaluate(async () => {
+        const background = new Image();
+        background.src = '/note/assets/37.jpg';
+        await background.decode();
+        await document.fonts.ready;
+      });
+      if (proof) await page.screenshot({ path: path.join(proof, `park-calligraphy-${width}x${height}.png`) });
+    }
+
+    await page.evaluate(() => {
+      backdrop.hidden = false;
+      text.value = inkTestCard.body;
+      syncComposeInk(true, inkTestCard.style, inkTestCard.tags);
+    });
+    const composeArt = page.locator('#compose-ink-art');
+    await composeArt.waitFor();
+    await checkLayers(composeArt);
+    await page.locator('#compose-text').focus();
+    await composeArt.waitFor({ state: 'hidden' });
+    await page.locator('#compose-text').blur();
+    await composeArt.waitFor();
+
+    await page.evaluate(() => {
+      const original = CanvasRenderingContext2D.prototype.getImageData;
+      CanvasRenderingContext2D.prototype.getImageData = function(x, y, width, height) {
+        if (this.canvas.classList.contains('park-ink-art')) return this.createImageData(width, height);
+        return original.call(this, x, y, width, height);
+      };
+      list.replaceChildren(cardElement(inkTestCard));
+      text.value = '그리기 실패 시 원문을 표시해요';
+      syncComposeInk(true, inkTestCard.style, []);
+    });
+    await page.waitForFunction(() => document.querySelector('.compose-photo').classList.contains('park-ink-writing'));
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(await composeArt.getAttribute('data-ink-ready'), null);
+    assert.equal(await page.locator('#compose-text').evaluate(text => getComputedStyle(text).opacity), '1');
+    assert.equal(await art.getAttribute('data-ink-ready'), null);
+    assert.equal(await art.isVisible(), false);
+    assert.equal(await face.locator('.park-ink-box-frame:not([hidden])').count(), 0);
+    const quote = face.locator('.card-quote');
+    assert.equal(await quote.textContent(), '오늘도 수고했어');
+    assert.equal(await quote.evaluate(node => getComputedStyle(node).clipPath), 'none');
+    assert.ok((await quote.boundingBox()).width > 1);
+    assert.deepEqual(errors, []);
   }));

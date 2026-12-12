@@ -1,4 +1,4 @@
-import {bindSkyLocation} from './sky-location.js?v=20261210-star-tap1';
+import {bindSkyLocation} from './sky-location.js?v=20261213-reading';
 
 // Only show guidance if the device itself rejects a direct request.
 function guidance(){

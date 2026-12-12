@@ -9,9 +9,10 @@ let usedHere=false;
 // Navigation reuses the map module. Only the visible route owns a request.
 // getCurrentPosition cannot be cancelled, so retire callbacks with their route.
 export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=()=>{},article=false}){
- let permission,revision=0,pending=false,live=false,away=false;
+ let permission,deadline,revision=0,pending=false,live=false,away=false;
  const active=()=>!signal.aborted&&!away&&!document.hidden;
  function reset(){
+  clearTimeout(deadline);
   revision++;
   if(pending){pending=false;busy(false);}
   if(live){live=false;change(observerPlace());}
@@ -49,6 +50,8 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=(
   }
   if(!navigator.geolocation){fail();return;}
   pending=true;busy(true);
+  // Only automatic reads have already passed the permission check.
+  if(!manual)deadline=setTimeout(fail,10000);
   async function accept({coords,timestamp}){
    if(ticket!==revision||!active())return;
    const status=await check();
@@ -58,6 +61,7 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=(
    const {latitude:lat,longitude:lon}=coords||{};
    if(!Number.isFinite(lat)||Math.abs(lat)>90||!Number.isFinite(lon)||Math.abs(lon)>180||
       (Number.isFinite(timestamp)&&Date.now()-timestamp>30000)){fail();return;}
+   clearTimeout(deadline);
    revision++;pending=false;busy(false);live=true;usedHere=true;
    change({lat,lon,live:true},manual);
   }

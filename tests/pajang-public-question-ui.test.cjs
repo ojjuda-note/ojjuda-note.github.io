@@ -275,3 +275,12 @@ test('an access notice never starts or restores a public question preview',async
   assert.equal(await f.start(),false);
   assert.equal(f.calls.length,0);
 });
+
+test('evening preview links to the remaining morning question only once',async t=>{
+  const f=fixture(t,{at:'2026-12-10T17:00:00+09:00',rpc:()=>({data:{...published('2026-12-10','pm','오후에 올라온 질문'),am:question('오전에 올라온 질문')}})});
+  await f.start();f.button().click();
+  const next=[...f.doc.querySelectorAll('button')].find(b=>b.textContent.includes('안 본 질문 보기'));
+  assert.equal(next.hidden,false);next.click();
+  assert.equal(f.doc.querySelector('[data-pajang-taste-question]').textContent,'오전에 올라온 질문');
+  assert.equal(next.hidden,true);
+});

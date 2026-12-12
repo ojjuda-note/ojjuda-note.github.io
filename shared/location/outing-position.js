@@ -31,7 +31,8 @@
   }
   function failure(code='disabled'){return Object.assign(Error(code),{code});}
   function invalidate(reason){
-    for(const controller of pending)controller.abort(failure(reason==='hidden'?'cancelled':reason==='denied'?'denied':'disabled'));
+    for(const controller of pending)controller.abort(failure(reason==='hidden'?'cancelled':reason));
+    if(identity&&identity!=='restricted')surface.OjjudaLocation?.clearPosition?.(identity);
     for(const listener of listeners)listener(null,reason);
   }
   function permissionChanged(){
@@ -71,39 +72,45 @@
     })().catch(error=>{ready=null;throw error;});
     return ready;
   }
-  async function measure(controller,interactive){
+  async function measure(controller,interactive,force){
     const signal=controller.signal;
     function check(){
       if(signal.aborted)throw signal.reason;
       if(away||surface.document.hidden)throw failure('cancelled');
     }
     check();
-    const db=await client(),service=surface.OjjudaLocation;
+    const session=client().then(async db=>{
+      check();
+      if(!subscription)subscription=db.auth.onAuthStateChange((_event,session)=>changeAccount(account(session))).data.subscription;
+      const service=surface.OjjudaLocation;
+      const result=service?.readOutingSession?await service.readOutingSession(db):await db.auth.getSession();
+      return {db,result};
+    });
+    const [{db,result},status]=await Promise.all([session,watchPermission()]);
+    const service=surface.OjjudaLocation;
     check();
     if(!service)throw failure('unavailable');
-    if(!subscription)subscription=db.auth.onAuthStateChange((_event,session)=>changeAccount(account(session))).data.subscription;
-    async function current(){
-      const {data,error}=await db.auth.getSession();
+    const reuse=['restaurants','date','festival'].includes(service.app);
+    function current({data,error}){
       check();
-      if(error)throw failure();
+      if(error)throw failure('account');
       changeAccount(account(data.session));
       check();
       if(identity==='restricted')throw failure();
       return identity;
     }
-    const owner=await current();
-    const status=await watchPermission();
-    check();
+    const owner=current(result);
     if(!interactive&&status?.state!=='granted')throw failure('prompt');
-    const options={signal,fresh:true,cache:false,coarseCache:false,notifyWeatherOnRead:false,automatic:!interactive,
-      lowPowerOnly:!interactive,preciseTimeout:12000};
+    const cache=reuse&&!force;
+    const options={signal,fresh:!cache,cache,coarseCache:cache,notifyWeatherOnRead:false,automatic:!interactive,
+      lowPowerOnly:!interactive,preciseTimeout:12000,permissionStatus:reuse?status??null:undefined};
     let choice;
     if(owner){
-      choice=await service.preference(db,owner,{refresh:true,signal});
+      choice=await service.preference(db,owner,{refresh:true,signal,sessionCheck:result});
       check();
       if(!choice.enabled){
         if(!interactive||!surface.confirm('이 앱에서만 위치 사용을 켤까요?'))throw failure();
-        await current();
+        current(await db.auth.getSession());
         choice=await service.setPreference(db,owner,true,choice.version);
         check();
         if(!choice.enabled)throw failure();
@@ -111,19 +118,21 @@
       if(!unsubscribe)unsubscribe=service.subscribe(owner,next=>{if(!next.enabled)invalidate('disabled');});
     }
     check();
-    const fix=owner?await service.readPosition({...options,db,accountId:owner}):await service.readGuestPosition(options);
-    await current();
+    const fix=owner?await service.readPosition({...options,db,accountId:owner,sessionCheck:result}):await service.readGuestPosition(options);
+    const latestSession=service.readOutingSession?await service.readOutingSession(db,result):await db.auth.getSession();
+    current(latestSession);
     if(owner){
-      const latest=await service.preference(db,owner,{refresh:true,signal});
+      const latest=await service.preference(db,owner,{refresh:!reuse,signal,sessionCheck:latestSession});
       check();
       if(!latest.enabled||latest.version!==choice.version)throw failure();
     }
-    const latestPermission=await watchPermission();
+    const latestPermission=reuse?status:await watchPermission();
     check();
+    if(latestPermission?.state==='denied')throw failure('denied');
     if(!interactive&&latestPermission?.state!=='granted')throw failure('prompt');
     return {coords:{latitude:fix.latitude,longitude:fix.longitude,accuracy:fix.accuracy},timestamp:fix.capturedAt};
   }
-  async function read({signal,interactive=false}={}){
+  async function read({signal,interactive=false,force=false}={}){
     if(signal?.aborted||away||surface.document.hidden)throw failure('cancelled');
     if(!hasContext())throw failure('account');
     const controller=new AbortController();
@@ -132,10 +141,14 @@
     const timer=setTimeout(()=>controller.abort(failure('timeout')),interactive?20000:10000);
     signal?.addEventListener?.('abort',cancel,{once:true});
     try{
-      return await Promise.race([measure(controller,interactive),new Promise((_,reject)=>{
+      return await Promise.race([measure(controller,interactive,force),new Promise((_,reject)=>{
         controller.signal.addEventListener('abort',()=>reject(controller.signal.reason),{once:true});
       })]);
+    }catch(error){
+      if(!controller.signal.aborted&&['account','disabled','denied'].includes(error?.code))invalidate(error.code);
+      throw error;
     }finally{
+      controller.abort();
       clearTimeout(timer);signal?.removeEventListener?.('abort',cancel);pending.delete(controller);
     }
   }
@@ -149,7 +162,7 @@
   surface.addEventListener('pageshow',()=>{away=false;});
   function message(error){
     const code=error?.code;
-    return code==='denied'||code===1?'위치 권한이 꺼져 있어요.':code==='disabled'||code==='guardian'?'이 앱의 위치 사용이 꺼져 있어요.':
+    return code==='account'?'로그인 상태를 확인한 뒤 다시 시도해 주세요.':code==='denied'||code===1?'위치 권한이 꺼져 있어요.':code==='disabled'||code==='guardian'?'이 앱의 위치 사용이 꺼져 있어요.':
       code==='prompt'?'내 주변을 눌러 위치를 허용해 주세요.':code==='timeout'||code===3?'위치 확인 시간이 초과됐어요. 다시 시도해 주세요.':
       code==='cancelled'?'위치 확인을 취소했어요.':'위치를 확인하지 못했어요. 다시 시도해 주세요.';
   }

@@ -486,6 +486,22 @@ test('an asynchronous generation from space A is discarded after switching to sp
   } finally {gate.resolve();h.close();}
 });
 
+test('nearby automatic recommendations accept a device position up to 60 seconds old', async () => {
+  const h = await harness();
+  try {
+    await h.open();
+    let geolocationOptions;
+    h.w.navigator.geolocation.getCurrentPosition = (resolve, reject, options) => {
+      geolocationOptions = options;
+      resolve({coords:{latitude:37.5665,longitude:126.978}});
+    };
+    h.click('[data-date-action="nearby"]');
+    assert.equal(geolocationOptions?.maximumAge, 60_000);
+    await flush();
+    h.assertNoErrors();
+  } finally {h.close();}
+});
+
 test('a late location result does not overwrite a region chosen while location permission was pending', async () => {
   const h = await harness();
   try {
@@ -580,6 +596,22 @@ test('direct planner entry returns to a reloadable home URL and keeps unrelated 
     try{assert.equal(reopen.run('current'),'home');}finally{reopen.close();}
     assert.equal(h.w.location.search,'?other=keep');assert.equal(h.w.location.hash,'');h.assertNoErrors();
   }finally{h.close();}
+});
+
+test('activity preferences are opt-in and isolated by space',async()=>{
+  const h=await harness();
+  try{
+    await h.open(); assert.equal(h.$('[data-pref-save]'),null);
+    await h.signed(0); await h.open();
+    h.set('activity-cafe','like');h.set('activity-hiking','avoid');
+    h.click('[data-pref-save]');h.set('activity-cafe','any');h.set('activity-hiking','any');
+    h.click('[data-pref-load]');assert.match(h.$('[data-activity-hint]').textContent,/카페/);
+    assert.equal(h.$('[name="activity-hiking"]').value,'avoid');
+    await h.signed(1);await h.open();h.click('[data-pref-load]');
+    assert.match(h.$('[data-pref-status]').textContent,/없어요/);
+    await h.signed(0);await h.open();h.click('[data-pref-clear]');
+    assert.match(h.$('[data-pref-status]').textContent,/삭제/);h.assertNoErrors();
+  } finally {h.close();}
 });
 
 test('member plans save only in their selected room, while archived-room deep links cannot write', async () => {

@@ -1,0 +1,10 @@
+scene	split	before_s	after_s	light_before	chroma_before	light_after	chroma_after
+tea	train	0.6	1.4	119.01	16.68	160.26	22.26
+slice	train	2.2	3.0	118.18	19.67	151.82	22.44
+rolls	train	3.8	4.6	122.77	18.17	173.54	23.01
+salad	train	5.4	6.2	138.41	14.39	158.02	17.08
+rice	train	7.0	7.8	125.43	13.94	161.70	18.49
+house_cake	validation	8.6	9.4	142.23	17.85	164.41	14.66
+lunch_boxes	train	10.2	11.0	126.67	27.19	159.04	34.50
+egg	train	11.8	12.6	136.54	11.10	184.89	13.62
+strawberries	validation	13.4	14.2	119.83	20.90	160.41	26.24

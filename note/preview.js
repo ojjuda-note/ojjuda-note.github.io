@@ -1148,11 +1148,20 @@ function inkOptions(style, width, cardTags, photo) {
 }
 function renderParkInk(canvas, body, options) {
   const renderer = window.ParkCalligraphy;
-  if (!renderer?.render?.(canvas, body, options)) return false;
-  const bounds = renderer.inkBounds?.(canvas);
   let frame = canvas.previousElementSibling;
-  if (!frame?.classList.contains('park-ink-box-frame')) {
-    if (!bounds) return true;
+  if (!frame?.classList.contains('park-ink-box-frame')) frame = null;
+  let bounds;
+  try {
+    // The renderer derives inkBounds from alpha pixels read with getImageData.
+    if (renderer?.render?.(canvas, body, options)) bounds = renderer.inkBounds(canvas);
+  } catch {
+    // Canvas readback can fail on some devices. Keep the native text visible.
+  }
+  if (!bounds) {
+    if (frame) frame.hidden = true;
+    return false;
+  }
+  if (!frame) {
     frame = node('span', 'park-ink-box-frame');
     frame.setAttribute('aria-hidden', 'true');
     const sheet = node('span', 'park-ink-sheet');
@@ -1160,16 +1169,14 @@ function renderParkInk(canvas, body, options) {
     frame.append(sheet);
     canvas.before(frame);
   }
-  frame.hidden = !bounds;
-  if (bounds) {
-    const left = Math.max(0, bounds.x - .026), top = Math.max(0, bounds.y - .032);
-    const right = Math.min(1, bounds.x + bounds.width + .026);
-    const bottom = Math.min(1, bounds.y + bounds.height + .032);
-    Object.assign(frame.querySelector('.park-ink-box').style, {
-      left: `${left * 100}%`, top: `${top * 100}%`,
-      width: `${(right - left) * 100}%`, height: `${(bottom - top) * 100}%`
-    });
-  }
+  frame.hidden = false;
+  const left = Math.max(0, bounds.x - .026), top = Math.max(0, bounds.y - .032);
+  const right = Math.min(1, bounds.x + bounds.width + .026);
+  const bottom = Math.min(1, bounds.y + bounds.height + .032);
+  Object.assign(frame.querySelector('.park-ink-box').style, {
+    left: `${left * 100}%`, top: `${top * 100}%`,
+    width: `${(right - left) * 100}%`, height: `${(bottom - top) * 100}%`
+  });
   return true;
 }
 function drawInkCard(photo) {
@@ -2655,6 +2662,44 @@ function installFeatures() {
   tagForm.append(tagInput, tagGo);
   const tagChips = node('div', 'note-tag-chips'); tagChips.setAttribute('aria-label', '요즘 많이 쓰는 태그');
   tagPanel.append(tagForm, tagChips); sorts.after(tagPanel);
+  const pins = node('div', 'note-tag-chips');
+  tagForm.after(pins);
+  function renderPins() {
+    pins.replaceChildren();
+    if (!parkMember()) return;
+    const key = 'park:pinned-tags:' + session.user.id;
+    const epoch = identityEpoch;
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(key) || '[]'); } catch { return; }
+    const allowed = t => typeof t === 'string' && tagList(t)[0] === t && (!parkJunior() || !isParkMemberTag(t));
+    const tags = Array.isArray(saved) ? [...new Set(saved.filter(allowed))].slice(0, 6) : [];
+    function update(next) {
+      if (epoch !== identityEpoch || !parkMember()) return;
+      try { localStorage.setItem(key, JSON.stringify(next)); }
+      catch { message('이 기기에 태그를 저장하지 못했어요.'); return; }
+      renderPins();
+    }
+    function action(label, fn) {
+      const button = node('button','note-tag-chip',label);
+      button.type = 'button'; button.style.minHeight = '44px';
+      button.addEventListener('click',fn);
+      return button;
+    }
+    pins.append(node('span','note-tag-chips-title','내 관심 태그 · 이 기기에 최대 6개'));
+    for (const tag of tags) {
+      const pair = node('span'); pair.style.cssText='display:flex;max-width:100%;overflow-wrap:anywhere';
+      const remove = action('×',()=>update(tags.filter(t=>t!==tag)));
+      remove.style.minWidth='44px'; remove.setAttribute('aria-label',tag+' 관심 태그 삭제');
+      pair.append(action('#'+tag,()=>searchTag(tag)),remove);
+      pins.append(pair);
+    }
+    if (tags.length < 6) pins.append(action('＋ 관심 태그 저장',()=>{
+      const next = [...new Set(tagList(tagInput.value))].filter(allowed).filter(t=>!tags.includes(t));
+      if (!next.length) { message('검색창에 새 관심 태그를 입력해 주세요.'); tagInput.focus(); return; }
+      if (tags.length+next.length>6) return message('관심 태그는 6개까지 저장할 수 있어요.');
+      update([...tags,...next]);
+    }));
+  }
   let popularTagsAt = 0, pendingTagEpoch = null;
   const loadPopularTags = async () => {
     if (!parkMember()) return;
@@ -2685,12 +2730,13 @@ function installFeatures() {
   };
   resetPopularTags = () => {
     popularTagsAt = 0;
+    renderPins();
     tagChips.replaceChildren();
     if (!tagPanel.hidden) setTimeout(() => {
       if (!tagPanel.hidden && !feed.hidden && feedMode === 'all') void loadPopularTags();
     }, 0);
   };
-  const openTagTab = () => { tagTabOn = true; tagPanel.hidden = false; syncSortButtons(); void loadPopularTags(); };
+  const openTagTab = () => { renderPins(); tagTabOn = true; tagPanel.hidden = false; syncSortButtons(); void loadPopularTags(); };
   const closeTagTab = () => { tagTabOn = false; tagPanel.hidden = true; tagInput.value = ''; };
   const searchTag = tag => {
     if (!parkMember()) { openParkLogin(); return; }
@@ -4855,7 +4901,7 @@ installComposerSheet();
 async function loadComposerSheet(run) {
   try {
     await Promise.all([parkToolStyle('park-composer-tools-style'),
-      window.OjjudaComposerTools || parkToolAsset('/note/composer-tools.js?v=20261130-keywords1')]);
+      window.OjjudaComposerTools || parkToolAsset('/note/composer-tools.js?v=20261213-caret')]);
     // The basic form is usable while loading. Leave an open panel or focused
     // setting in place if the user has already started interacting with it.
     if (run !== composerRun || backdrop.hidden || composerTools || $('#compose-more').open) return;

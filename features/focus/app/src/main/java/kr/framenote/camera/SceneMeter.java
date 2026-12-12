@@ -22,7 +22,7 @@ final class SceneMeter {
             if(!ordinaryLight)return this;
             EditorialTone bounds=EditorialTone.forScene(light,pose);
             if(bounds==null)return this;
-            int shift=bounds.lightAdjustment(meanLight);
+            int shift=bounds.lightAdjustment(meanLight,meanChroma);
             int chroma=bounds.chromaAdjustment(meanChroma);
             // Metering already reduces channel clipping. A learned style must not reverse that.
             int sat=saturation<0?Math.min(saturation,chroma):chroma<0?chroma:Math.max(saturation,chroma);
