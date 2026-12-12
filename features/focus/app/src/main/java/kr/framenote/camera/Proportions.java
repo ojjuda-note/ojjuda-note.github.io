@@ -16,6 +16,17 @@ final class Proportions {
     private int profile; // Zero preserves older saved edits exactly.
     private float confidence=1;
     private boolean partial,shouldersOnly;
+    private Proportions partner;
+    private static final int PAIR=4;
+
+    boolean isPair(){return partner!=null;}
+
+    Proportions withPartner(Proportions other){
+        if(!partial||!other.partial||partner!=null||other.partner!=null||this==other)
+            throw new IllegalArgumentException("Only two independent torso plans");
+        partner=other;
+        return this;
+    }
 
     Proportions style(int selected,float certainty){
         profile=selected>=BALANCED&&selected<=SHOULDERS?selected:BALANCED;
@@ -76,13 +87,20 @@ final class Proportions {
     }
 
     Proportions(java.io.DataInput in,boolean poseAware)throws java.io.IOException{
+        this(in,poseAware,true);
+    }
+
+    private Proportions(java.io.DataInput in,boolean poseAware,boolean allowPair)throws java.io.IOException{
+        boolean paired=false;
         face=new RectF(in.readFloat(),in.readFloat(),in.readFloat(),in.readFloat());
         shoulderY=in.readFloat();hipY=in.readFloat();ankleY=in.readFloat();
         waistX=in.readFloat();float encodedWidth=in.readFloat();
         if(encodedWidth==Float.NEGATIVE_INFINITY){
             profile=in.readUnsignedByte();confidence=in.readFloat();int flags=in.readUnsignedByte();
-            if(profile<BALANCED||profile>SHOULDERS||!Float.isFinite(confidence)||confidence<0||confidence>1||flags>3)
+            if(profile<BALANCED||profile>SHOULDERS||!Float.isFinite(confidence)||confidence<0||confidence>1||
+                    (flags>3 && !(allowPair && poseAware && flags==(PAIR|1))))
                 throw new java.io.IOException("Unsupported portrait geometry");
+            paired=(flags&PAIR)!=0;
             partial=(flags&1)!=0;shouldersOnly=(flags&2)!=0;encodedWidth=in.readFloat();
         }
         torsoInterior=encodedWidth<0;shoulderWidth=Math.abs(encodedWidth);
@@ -92,6 +110,12 @@ final class Proportions {
         matte=new int[GRID*GRID];
         byte[] data=new byte[matte.length];in.readFully(data);
         for(int i=0;i<matte.length;i++)matte[i]=data[i]&255;
+        if(paired){
+            partner=new Proportions(in,true,false);
+            if(!upperOnly||!torsoInterior||!partner.partial||!partner.upperOnly||!partner.torsoInterior
+                    ||partner.shouldersOnly||face.right>=partner.face.left)
+                throw new java.io.IOException("Invalid portrait pair");
+        }
     }
     void write(java.io.DataOutput out)throws java.io.IOException{
         out.writeFloat(face.left);out.writeFloat(face.top);out.writeFloat(face.right);out.writeFloat(face.bottom);
@@ -99,7 +123,7 @@ final class Proportions {
         out.writeFloat(waistX);
         if(profile!=0){
             out.writeFloat(Float.NEGATIVE_INFINITY);out.writeByte(profile);out.writeFloat(confidence);
-            out.writeByte((partial?1:0)|(shouldersOnly?2:0));
+            out.writeByte((partial?1:0)|(shouldersOnly?2:0)|(partner!=null?PAIR:0));
         }
         out.writeFloat(torsoInterior?-shoulderWidth:shoulderWidth);
         out.writeBoolean(upperOnly);
@@ -107,6 +131,7 @@ final class Proportions {
         byte[] data=new byte[matte.length];
         for(int i=0;i<data.length;i++)data[i]=(byte)matte[i];
         out.write(data);
+        if(partner!=null)partner.write(out);
     }
 
     static boolean standing(Guide.Pose p) {
@@ -477,8 +502,15 @@ final class Proportions {
     /** Upper-body photos can support shoulders and chest even when the legs or waist are outside the frame. */
     static Proportions partialTorsoPlan(Bitmap sample,Guide.Pose original,List<GroupSelfie.Face> faces,Bitmap mask,int profile){
         if(original==null||mask==null||faces==null||faces.size()!=1)return null;
+        return torso(sample,original,faces.get(0).bounds,mask,profile,false);
+    }
+
+    static Proportions pairTorso(Bitmap sample,Guide.Pose original,RectF b,Bitmap mask,int profile){
+        return torso(sample,original,b,mask,profile,true);
+    }
+
+    private static Proportions torso(Bitmap sample,Guide.Pose original,RectF b,Bitmap mask,int profile,boolean pair){
         if(!original.has(5)||!original.has(6))return null;
-        RectF b=faces.get(0).bounds;
         // A partial torso can lack a nose landmark, but a measured nose must agree with the face.
         if(original.has(0)&&!b.contains(original.p[0][1],original.p[0][0]))return null;
         float aspect=sample.getWidth()/(float)sample.getHeight();
@@ -490,6 +522,11 @@ final class Proportions {
         if(!isolate(alpha,index(b.centerX(),b.centerY()))
                 ||!jointOnPerson(alpha,original.p[5][1],original.p[5][0])
                 ||!jointOnPerson(alpha,original.p[6][1],original.p[6][0]))return null;
+        if(pair){
+            // Every arm and hip must be in the same connected component as this face.
+            for(int j=7;j<=12;j++)if(!original.has(j)||!jointOnPerson(alpha,original.p[j][1],original.p[j][0]))return null;
+            if(!jointOnPerson(alpha,original.p[0][1],original.p[0][0]))return null;
+        }
         boolean hips=original.has(11)&&original.has(12);
         float[][] pts=new float[17][3];for(int i=0;i<pts.length;i++)pts[i]=original.p[i].clone();
         if(!hips){
@@ -510,7 +547,9 @@ final class Proportions {
             float center=sx+(hx-sx)*Guide.clamp(along,0,1);
             float keep=smooth((along+.19f)/.18f)*smooth(((hips?1.02f:.59f)-along)/.18f);
             keep*=smooth((.77f-Math.abs((x-center)*aspect)/span)/.25f);
-            if(b.contains(x,y))keep=0;
+            // Leave room for both matte interpolation and the final mesh cell below the chin.
+            if(pair)keep*=smooth((y-b.bottom-3f/GRID)/.025f);
+            else if(b.contains(x,y))keep=0;
             for(int arm=0;arm<2&&keep>0;arm++){
                 if(original.has(9+arm)||original.has(7+arm)){
                     float[] wrist=pts[original.has(9+arm)?9+arm:7+arm];
@@ -518,6 +557,12 @@ final class Proportions {
                     if(original.has(7+arm)){
                         float[] elbow=pts[7+arm];
                         dist=Math.min(dist,segmentDistance(x*aspect,y,elbow[1]*aspect,elbow[0],wrist[1]*aspect,wrist[0]));
+                    }
+                    if(pair){
+                        float[] shoulder=pts[5+arm],elbow=pts[7+arm];
+                        dist=Math.min(dist,segmentDistance(x*aspect,y,shoulder[1]*aspect,shoulder[0],elbow[1]*aspect,elbow[0]));
+                        float hand=(float)Math.hypot((x-wrist[1])*aspect,y-wrist[0]);
+                        keep*=smooth((hand-span*.30f)/Math.max(.015f,span*.12f));
                     }
                     keep*=smooth((dist-span*.15f)/Math.max(.012f,span*.12f));
                 }
@@ -575,6 +620,10 @@ final class Proportions {
 
     void displacement(float x, float y, float[] delta) {
         float w = weight(x, y);
+        if(partner!=null && w==0){
+            partner.displacement(x,y,delta);
+            return;
+        }
         float cx = face.centerX(), cy = face.centerY();
         float hx = (x-cx) / (face.width() * .61f), hy = (y-cy) / (face.height() * .68f);
         float head = 1 - smooth(((float)Math.sqrt(hx*hx + hy*hy) - .93f) / .55f);
@@ -617,7 +666,7 @@ final class Proportions {
         strength=Math.min(1,strength);
         int width = out.getWidth(), height = out.getHeight();
         int left = GRID, right = 0, top = GRID, bottom = 0;
-        for (int i = 0; i < matte.length; i++) if (matte[i] > 0) {
+        for (int i = 0; i < matte.length; i++) if (matte[i] > 0 || partner!=null && partner.matte[i]>0) {
             int x = i % GRID, y = i / GRID;
             left = Math.min(left,x); right = Math.max(right,x);
             top = Math.min(top,y); bottom = Math.max(bottom,y);

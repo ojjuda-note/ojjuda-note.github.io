@@ -1054,7 +1054,7 @@ final class Vision implements AutoCloseable {
             return second;
         }finally{if(input!=view)input.recycle();view.recycle();}
     }
-    Proportions portraitProportionPlan(Bitmap image, Mask mask) throws Exception {
+    Proportions portraitProportionPlan(Bitmap image, Mask mask, boolean requirePair) throws Exception {
         float scale = Math.min(1f, 480f / Math.max(image.getWidth(), image.getHeight()));
         Bitmap small = Bitmap.createScaledBitmap(image, Math.max(1,Math.round(image.getWidth()*scale)),
                 Math.max(1,Math.round(image.getHeight()*scale)), true);
@@ -1062,7 +1062,13 @@ final class Vision implements AutoCloseable {
         try {
             StillSubject subject=stillSubject(small,true);
             Guide.Pose measured=subject.pose;
-            if(measured==null||subject.faces.size()>1)return null;
+            if(measured==null||subject.faces.size()>2||(requirePair&&subject.faces.size()!=2))return null;
+            int profile=CommunityLearning.preferences(context).getInt(Proportions.STYLE_KEY,Proportions.BALANCED);
+            if(subject.faces.size()==2){
+                // The whole-frame single pose may mix both subjects. Re-measure each crop.
+                alpha=alignedMask(mask,small,subject.maskTurn);
+                return PairPortrait.plan(small,alpha,subject.faces,profile,this::joints);
+            }
             float aspect=small.getWidth()/(float)small.getHeight();
             List<GroupSelfie.Face> faces=subject.faces;
             if(faces.isEmpty()){
@@ -1075,7 +1081,6 @@ final class Vision implements AutoCloseable {
                         Math.min(1,x+1.25f*span),Math.min(1,y+2.05f*span*aspect));
                 faces=Collections.singletonList(new GroupSelfie.Face(box,.52f));
             }
-            int profile=CommunityLearning.preferences(context).getInt(Proportions.STYLE_KEY,Proportions.BALANCED);
             alpha=alignedMask(mask,small,subject.maskTurn);
             if(alpha==null)return null;
             PoseCompletion estimated=PoseCompletion.estimate(measured,aspect);

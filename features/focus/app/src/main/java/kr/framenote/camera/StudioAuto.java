@@ -72,6 +72,20 @@ final class StudioAuto {
                     changed|=PortraitComplexion.apply(result,box,null,null,0,1,strength/255f,skinTone,skinWarmth);
                 }
             }
+            if(faces.size()==2 && prefs.getBoolean("naturalProportions",true)){
+                StudioEffects.check();
+                // A missed detection on the smaller preview must never trigger a single-body warp.
+                try(Vision vision=new Vision(context);Vision.Mask mask=new Vision.Mask(context)){
+                    Proportions pair=vision.portraitProportionPlan(result,mask,true);
+                    StudioEffects.check();
+                    if(pair!=null)changed|=pair.apply(result,strength/255f);
+                }catch(java.util.concurrent.CancellationException cancelled){
+                    throw cancelled;
+                }catch(Exception|LinkageError|OutOfMemoryError unavailable){
+                    StudioEffects.check();
+                    // Preserve the completed tone and complexion passes without a geometry edit.
+                }
+            }
             if(!changed)throw new NoChange("현재 강도에서 밝기와 색감이 그대로예요");
             return result;
         }catch(RuntimeException|NoChange|OutOfMemoryError e){if(result!=photo)result.recycle();throw e;}

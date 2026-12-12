@@ -1710,9 +1710,12 @@ if(flipKey!=null){
             RectF f=frame.target;
             s.reviewFace=lens.front&&!s.mirror?new RectF(1-f.right,f.top,1-f.left,f.bottom):new RectF(f);
         }
-        s.proportions=!filterCapture()&&naturalProportions&&!targetMode&&!Food.mode(s.id)&&!Selfie.groupPose(locked)
+        boolean stablePair=frame!=null&&frame.group!=null&&frame.group.stable
+                &&frame.group.faces.size()==2&&Selfie.groupPose(s.id);
+        boolean singleCandidate=!Selfie.groupPose(locked)
                 &&(frame==null||frame.group==null&&(frame.p.person||frame.referencePeople==1||frame.portraitMode>=0
                         ||!frame.scenic&&frame.target==null&&frame.food==null));
+        s.proportions=!filterCapture()&&naturalProportions&&!targetMode&&!Food.mode(s.id)&&(stablePair||singleCandidate);
         boolean treePortrait=s.id==Holiday.MODE&&frame!=null&&frame.p.person&&!frame.p.full
                 &&frame.group==null&&now-frame.frameTime<900;
         boolean busyPortrait=frame!=null&&frame.p.person&&frame.light.busyBackdrop

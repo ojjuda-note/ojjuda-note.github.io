@@ -312,7 +312,7 @@ final class Photo {
         if(style==0 && naturalFace && id!=14 && !Food.mode(id) && sceneFilter!=SceneFilter.NIGHT)
             learnedValues=PortraitLightBalance.apply(original,facePlan,samples,learnedValues);
         learnedValues=PersonalRetouch.forScene(learnedValues,personalRetouch,style,id,samples);
-        ApprovedDetailModel learned=ApprovedDetailModel.forPhoto(learnedValues,facePlan,original,stillVision);
+        ApprovedDetailModel learned=ApprovedDetailModel.forPhoto(learnedValues,facePlan,original,Selfie.groupPose(id)?null:stillVision);
         // A colour-only edit can keep the camera's EXIF and JPEG dimensions in its original coordinates.
         boolean nativeNoise=noise>0&&geometry==null&&!(blur&&v!=null)
                 &&(stillVision==null||v==null||Food.mode(id));
@@ -548,8 +548,11 @@ final class Photo {
             boolean proportions=false;
             Proportions body=null;
             if(stillVision!=null&&mask!=null&&!Food.mode(id)){
-                try{body=stillVision.portraitProportionPlan(out,mask);proportions=body!=null&&body.apply(out);}
-                catch(Exception|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Portrait proportions unavailable",e);}
+                try{
+                    int knownFaces=facePlan==null?0:facePlan.faces.size();
+                    if(knownFaces<=2)body=stillVision.portraitProportionPlan(out,mask,Selfie.groupPose(id)||knownFaces==2);
+                    proportions=body!=null&&body.apply(out);
+                }catch(Exception|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Portrait proportions unavailable",e);}
             }
             boolean faceChange=false;
             if(facePlan!=null){
@@ -560,7 +563,7 @@ final class Photo {
                 try {
                     // Cropping or a previous warp changes which coordinates correspond to this person.
                     if(geometry!=null || proportions)
-                        learned=ApprovedDetailModel.forPhoto(learned.values,facePlan,out,stillVision);
+                        learned=ApprovedDetailModel.forPhoto(learned.values,facePlan,out,Selfie.groupPose(id)||proportions&&body.isPair()?null:stillVision);
                     if(learned!=null){
                         Bitmap adjusted=DetailedRetouch.render(out,learned.target,learned.values);
                         if(adjusted!=out){
