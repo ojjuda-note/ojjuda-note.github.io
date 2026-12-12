@@ -1,13 +1,13 @@
-import {bindLocationButton} from './location-access.js?v=20261212-star-gps2';
+import {bindLocationButton} from './location-access.js?v=20261213-visibility';
 import {rad,clamp,wrap,bearing,eq,altaz,angles,observer,transform,camera,project,devicePose} from './astro.js';
 import {MAX_ZOOM,faintLimit,starId,deepSky,transposeVector,unproject,constellationOf} from './deep-sky.js';
 import {satelliteLayer} from './satellites.js';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
-import {photoViewer} from './photos.js?v=20261212-star-gps2';
-import {observerPlace,positionOf} from './sky-location.js?v=20261212-star-gps2';
-import {readStar,starLink} from './star-entry.js?v=20261212-star-gps2';
+import {photoViewer} from './photos.js?v=20261213-visibility';
+import {observerPlace,positionOf} from './sky-location.js?v=20261213-visibility';
+import {readStar,starLink} from './star-entry.js?v=20261213-visibility';
 import {makeBackdrop} from './backdrop.js';
 import {nightLighting,pointVisibility} from './sky-light.js';
 import {moonInView,lunarRenderer} from './moon.js';
@@ -662,7 +662,15 @@ const formatTime=new Intl.DateTimeFormat('ko-KR',{month:'2-digit',day:'2-digit',
 function tick(){if(!mapActive||document.hidden||mapScreen.hidden)return;const now=new Date();$('clock').textContent=formatTime.format(now);$('clock').dateTime=now.toISOString();
  if(initialized&&now-lastSky>=20000){updateSky();drawSoon();}
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();satellites.resume();drawSoon();}else satellites.pause();});setInterval(tick,10000);tick();
+let tickTimer;
+function syncMapActivity(){
+ clearInterval(tickTimer);
+ if(!mapActive||document.hidden||mapScreen.hidden){satellites.pause();return;}
+ tick();satellites.resume();drawSoon();
+ tickTimer=setInterval(tick,10000);
+}
+document.addEventListener('visibilitychange',syncMapActivity);
+
 try{
  const [data,ridge,galaxy,horizon,photos]=await Promise.all([read('catalog.json'),read('horizon.json'),image('./assets/milkyway.webp'),image('./assets/horizon.webp'),read('photos/index.json')]);photoIndex=photos;
  catalog=data;terrain=ridge.map(alt=>alt/1.7-8.7);groundCeiling=Math.sin((Math.min(...terrain)-.55)*rad);stars=catalog.stars.map(([ra,dec,mag,bv,hip,name,con,ly])=>({vec:eq(ra,dec),mag,hip,name,con,ly,color:colorIndex(bv===''?.4:Number(bv))}));
@@ -673,7 +681,7 @@ try{
 }catch(e){console.error(e);toast('별지도를 불러오지 못했어요. 새로고침해 주세요.',60000);}
 
 function suspendMap(){
- mapActive=false;satellites.pause();
+ mapActive=false;syncMapActivity();
  showers.setActive(false);
  backdrop?.suspend();
  detailLoaded=false;
@@ -684,7 +692,7 @@ let firstMapVisit=true,lastMapSearch='';
 export async function showMap(params,signal){
  if(!initialized||signal.aborted)return;
  mapActive=true;
- resize();tick();satellites.resume();loadSkyDetail();drawSoon();showers.setActive(true);
+ resize();syncMapActivity();loadSkyDetail();showers.setActive(true);
  signal.addEventListener('abort',suspendMap,{once:true});
  $('locate').onclick=bindLocationButton({signal,button:$('locate'),change:applyPlace,busy:setLocationBusy,
   error:()=>toast('위치 신호를 받지 못했어요. 휴대폰의 위치 기능을 확인해 주세요.')});

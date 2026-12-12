@@ -137,7 +137,10 @@ public final class FocusGalleryActivity extends Activity {
                 }
                 int tile=grid.getColumnWidth()>0?grid.getColumnWidth():dp(110);
                 frame.setLayoutParams(new android.widget.AbsListView.LayoutParams(-1,tile));
-                String key=item.uri.toString();photo.setTag(key);Bitmap found=cache.get(key);
+                String key=item.uri.toString();Bitmap found=cache.get(key);
+                if(photo.getTag() instanceof android.os.CancellationSignal)
+                    ((android.os.CancellationSignal)photo.getTag()).cancel();
+                photo.setTag(null);
                 photo.setImageBitmap(found);if(found==null)thumbnail(item.uri,key,photo);
                 boolean active=selected.contains(key);boolean starred=favorite(item);check.setVisibility(selecting||starred?View.VISIBLE:View.GONE);
                 check.setBackground(Skin.box(FocusGalleryActivity.this,active?Skin.STUDIO_ACCENT:0xc0202720,selecting&&!active?Skin.LIGHT:0,14));
@@ -416,21 +419,24 @@ public final class FocusGalleryActivity extends Activity {
         if(closed)return;
         int tile=grid.getColumnWidth();
         int edge=Math.min(384,tile>0?tile:dp(120));
+        android.os.CancellationSignal request=new android.os.CancellationSignal();
+        view.setTag(request);
         thumbs.execute(()->{
+            if(request.isCanceled())return;
             Bitmap result=null;
             try{
-                try{result=getContentResolver().loadThumbnail(uri,new Size(edge,edge),null);}
+                try{result=getContentResolver().loadThumbnail(uri,new Size(edge,edge),request);}
                 catch(java.io.IOException|RuntimeException ignored){/* Some providers expose only the original. */}
-                if(result==null&&!Thread.currentThread().isInterrupted()){
+                if(result==null&&!request.isCanceled()&&!Thread.currentThread().isInterrupted()){
                     result=AiPhotoFiles.decode(getApplicationContext(),uri,edge);
                 }
             }catch(java.io.IOException|RuntimeException|OutOfMemoryError ignored){/* This photo is unavailable. */}
             if(result==null)return;
             Bitmap preview=result;
             main.post(()->{
-                if(closed){preview.recycle();return;}
+                if(closed||request.isCanceled()){preview.recycle();return;}
                 cache.put(key,preview);
-                if(key.equals(view.getTag()))view.setImageBitmap(preview);
+                if(view.getTag()==request){view.setTag(null);view.setImageBitmap(preview);}
             });
         });
     }

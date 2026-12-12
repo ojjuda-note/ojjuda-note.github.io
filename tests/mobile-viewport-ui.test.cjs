@@ -164,6 +164,7 @@ async function checkCompactColors(page, viewport, area, keyboard = false) {
         if (source === 'world') await page.waitForFunction(() => window.worldTest);
         else {
           await page.addScriptTag({content:read('note/calligraphy.js')});
+          await page.addStyleTag({content:read('note/composer-tools.css')});
           await page.addScriptTag({content:read('note/composer-tools.js')});
           await page.addScriptTag({content:read('note/preview.js')});
           await page.addScriptTag({content:read('note/navigation.js')});

@@ -349,8 +349,8 @@ window.OjjudaMoleRound ??= (() => {
 <script src="/app/world/world-navigation.js?v=20261204-makgo-name1" defer></script>
 <script src="/app/world/world-pull-refresh.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/shared/brand/destination-banners.css?v=20261204-outing-banners1">
-<link rel="stylesheet" href="/features/home/agit-hub.css?v=20261208-fortune4">
-<script src="/features/home/agit-hub.js?v=20261210-cleanup1" defer></script>
+<link rel="stylesheet" href="/features/home/agit-hub.css?v=20261213-replay">
+<script src="/features/home/agit-hub.js?v=20261213-replay" defer></script>
 <script type="module" src="/features/home/location-warmup.mjs?v=20261210-app-gps1"></script>
 <link rel="stylesheet" href="/features/home/agit-welcome.css?v=20261204-agit-design1">
 <link rel="stylesheet" href="/features/home/entry-design.css?v=20261204-agit-design1">
@@ -487,7 +487,7 @@ window.OjjudaMoleRound ??= (() => {
 <link rel="stylesheet" href="/features/arcade/arcade-rooms.css?v=20261120-service-actions2">
 <script src="/features/arcade/arcade-rooms.js?v=20261205-adult-year1" defer></script>
 <link rel="stylesheet" href="/shared/viewport/mobile-viewport.css?v=20261106-source-folders1">
-<script src="/shared/viewport/mobile-viewport.js?v=20261106-source-folders1" defer></script>
+<script src="/shared/viewport/mobile-viewport.js?v=20261213-nav" defer></script>
 <link rel="stylesheet" href="/shared/brand/brand-copy.css?v=20261106-source-folders1">
 <link rel="stylesheet" href="/features/wallet/paid-ui.css?v=20261106-source-folders1">
 <link rel="stylesheet" href="/shared/games/game-entry.css?v=20261109-unified-multiplayer-ui2">
@@ -541,6 +541,7 @@ window.OjjudaMoleRound ??= (() => {
 <link rel="stylesheet" href="/shared/brand/service-header.css?v=20261119-main-invite1">
 <script src="/shared/auth/invite-referral.js?v=20261119-invite-referral1" defer></script>
 <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
+<script defer src="/shared/viewport/connection-status.js?v=20261213"></script>
 </head>
 <body class="world-redesign">
 <div id="app"><main class="world-boot-screen" role="status" aria-live="polite" aria-busy="true"><div class="world-boot-card"><span class="world-boot-mark" aria-hidden="true">✦</span><strong>오쭈다 아지트</strong><p>잠시만요, 아지트를 준비하고 있어요.</p><span class="world-boot-spinner" aria-hidden="true"></span><a class="world-boot-retry" href="">오래 걸리면 다시 불러오기</a></div></main></div>
@@ -595,7 +596,7 @@ function showAgitHomeGreeting(owner,greeting,day){
  copy.textContent=agitHomeGreeting.text;
  return true;
 }
-function AgitHub(){return window.OjjudaAgitHub?.markup($.settings,_r,undefined,{guest:!isAgitMember(),greeting:agitHomeGreeting?.owner===D.user?.id && agitHomeGreeting?.day===window.OjjudaAgitHub.kstDate()?agitHomeGreeting.text:null,communityOnly:document.documentElement.dataset.playStoreAgit==='true'})||'<section class="agit-panel">아지트를 불러오는 중이에요.</section>';}
+function AgitHub(){return window.OjjudaAgitHub?.markup($.settings,_r,undefined,{owner:D.user?.id,guest:!isAgitMember(),greeting:agitHomeGreeting?.owner===D.user?.id && agitHomeGreeting?.day===window.OjjudaAgitHub.kstDate()?agitHomeGreeting.text:null,communityOnly:document.documentElement.dataset.playStoreAgit==='true'})||'<section class="agit-panel">아지트를 불러오는 중이에요.</section>';}
 function worldGroupFallback(){
  if(window.OjjudaGroupTab)return '';
  return '<section class="panel" data-group-unavailable aria-label="그룹"><h2 class="h2">그룹</h2><p role="status">그룹 화면을 불러오지 못했어요. 다시 불러와 주세요.</p><button type="button" class="btn pri" data-act="group-retry">다시 불러오기</button></section>';
@@ -1977,6 +1978,7 @@ function Al(t,options={}){
   });
   return;
  }
+ if(isAgitMember()&&_r[t]&&!(_r[t].age>=19))window.OjjudaAgitHub?.recentGames?.(D.user?.id,t);
  if(!['festival','restaurants'].includes(t))window.OjjudaGuestAccess?.beginVisit?.();
  if(t==="festival"){
   if(!window.OjjudaFestivalSchedule){M("축제일정을 불러오지 못했어요. 다시 눌러 주세요.");return;}
@@ -4111,6 +4113,13 @@ sr['agit-stamp']=function(){
  const changed=window.OjjudaAgitHub?.stamp($.settings);
  updateAgitProgress(changed);
  if(changed)M('오늘의 방문 도장을 찍었어요!');
+};
+sr['agit-replay']=function(action){
+ if(!isAgitMember()||document.documentElement.dataset.playStoreAgit==='true')return;
+ const hub=window.OjjudaAgitHub;
+ if(!hub?.personalPicks(_r,hub.kstDate(),D.user?.id).some(game=>game.id===action.v))return refreshAgitHub();
+ sr.tab({tab:'arcade'});
+ Al(action.v);
 };
 sr['agit-play']=function(action){
  if(!isAgitMember())return;
