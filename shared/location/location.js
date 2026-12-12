@@ -11,6 +11,7 @@ const app=/^\/(?:park|note)\/glasses(?:\.html|\/|$)/.test(path)?'glasses':
   /^\/games\/festival-schedule(?:\/|$)/.test(path)?'festival':
   /^\/games\/certified-restaurants(?:\/|$)/.test(path)?'restaurants':'agit';
 const isPark=app==='park';
+const isOuting=['restaurants','date','festival'].includes(app);
 const scope='ojjuda:gps:v1:'+app+':';
 const notices = {
   disabled:'이 앱에서 위치 사용을 켜 주세요.',
@@ -34,7 +35,7 @@ function positionFrom(position,maxAccuracy=2000) {
   return {latitude,longitude,accuracy,capturedAt:Number.isFinite(position.timestamp)?position.timestamp:Date.now(),
     ...(Number.isFinite(position.coords.speed)&&position.coords.speed>=0?{speed:position.coords.speed}:{})};
 }
-function locate(geo,{signal,precise,timeout,fresh}) {
+function locate(geo,{signal,precise,timeout,maximumAge}) {
   return new Promise((resolve,reject)=>{
     let done=false,watchId=null,timer;
     let lastError=failure('timeout');
@@ -58,7 +59,7 @@ function locate(geo,{signal,precise,timeout,fresh}) {
       lastError=locationError(reason);
       if(!precise||lastError.code==='denied')finish(lastError);
     }
-    const options={enableHighAccuracy:precise,timeout,maximumAge:0};
+    const options={enableHighAccuracy:precise,timeout,maximumAge};
     try {
       if(precise) {
         // A first coarse fix can improve. Stop as soon as one usable fix arrives.
@@ -70,13 +71,16 @@ function locate(geo,{signal,precise,timeout,fresh}) {
   });
 }
 
-async function measurePosition({signal,onProgress,fresh=false,preciseTimeout=20000,automatic=false,lowPowerOnly=false},authorize) {
+async function measurePosition({signal,onProgress,fresh=false,cache=true,preciseTimeout=20000,automatic=false,lowPowerOnly=false,permissionStatus},authorize) {
   if(!navigator.geolocation||globalThis.isSecureContext===false)throw failure('unsupported');
-  async function beforeGPS(){
-    await authorize();
+  const maximumAge=isOuting&&cache&&!fresh?60000:0;
+  async function beforeGPS(retry=false){
+    await authorize(retry);
     if(automatic){
-      let permission;
-      try { permission=await navigator.permissions?.query({name:'geolocation'}); } catch {}
+      let permission=permissionStatus;
+      if(permissionStatus===undefined){
+        try { permission=await navigator.permissions?.query({name:'geolocation'}); } catch {}
+      }
       if(permission?.state!=='granted')throw failure(permission?.state==='denied'?'denied':'prompt');
     }
     if(signal?.aborted)throw signal.reason;
@@ -84,13 +88,13 @@ async function measurePosition({signal,onProgress,fresh=false,preciseTimeout=200
   await beforeGPS();
   onProgress?.('위치를 확인하고 있어요.');
   try {
-    return await locate(navigator.geolocation,{signal,precise:false,timeout:4000,fresh});
+    return await locate(navigator.geolocation,{signal,precise:false,timeout:isOuting?1800:4000,maximumAge});
   }catch(error){
-    if(lowPowerOnly||error.name==='AbortError'||error.code==='denied'||error.code==='disabled')throw error;
+    if(lowPowerOnly||error.name==='AbortError'||error.code==='denied'||error.code==='disabled'||error.code==='account'||signal?.aborted)throw error;
   }
-  await beforeGPS();
+  await beforeGPS(true);
   onProgress?.('더 정확한 위치를 확인하고 있어요.');
-  return locate(navigator.geolocation,{signal,precise:true,timeout:preciseTimeout,fresh:true});
+  return locate(navigator.geolocation,{signal,precise:true,timeout:preciseTimeout,maximumAge});
 }
 
 const preferences=new Map(),listeners=new Map(),active=new Map();
@@ -256,21 +260,32 @@ function received(value){
 }
 if(channel)channel.onmessage=event=>received(event.data);
 root.addEventListener?.('storage',event=>{if(event.key===signalKey){try{received(JSON.parse(event.newValue));}catch{}}});
-async function verifyAccount(db,accountId){
-  const {data,error}=await db.auth.getSession();
+// Reuse the session for one outing read, bound to its own client and account.
+const outingSessions=new WeakMap();
+async function readOutingSession(db,previous){
+  const checked=outingSessions.get(previous);
+  if(checked?.db===db&&checked)return checked.recheck??=readOutingSession(db);
+  const result=await db.auth.getSession();
+  if(isOuting)outingSessions.set(result,{db});
+  return result;
+}
+async function verifyAccount(db,accountId,sessionCheck){
+  const {data,error}=outingSessions.get(sessionCheck)?.db===db&&sessionCheck
+    ?sessionCheck:await db.auth.getSession();
   if(error||data.session?.user?.id!==accountId||data.session?.user?.is_anonymous){
+    if(isOuting)throw failure('account');
     throw Error('회원 정보를 다시 확인해 주세요.');
   }
   return data.session.user;
 }
 const parkSurface=()=>isPark;
-async function authorizePosition(db,accountId,{park=parkSurface(),weather=false,signal}={}){
+async function authorizePosition(db,accountId,{park=parkSurface(),weather=false,signal,sessionCheck}={}){
   if(signal?.aborted)throw signal.reason;
   if(!db||!accountId){
     if(park)throw failure('account');
     return;
   }
-  const user=await verifyAccount(db,accountId);
+  const user=await verifyAccount(db,accountId,!park&&!weather?sessionCheck:undefined);
   if(user.app_metadata?.agit_guardian_account===true||user.role==='agit_junior')throw failure('disabled');
   const junior=user.app_metadata?.park_guardian_account===true||user.role==='park_junior';
   if(junior&&(weather||!park))throw failure('disabled');
@@ -286,9 +301,10 @@ async function authorizePosition(db,accountId,{park=parkSurface(),weather=false,
   if(signal?.aborted)throw signal.reason;
   return {junior};
 }
-async function preference(db,accountId,{refresh=false,legacyDisabled=false,signal}={}){
+async function preference(db,accountId,{refresh=false,legacyDisabled=false,signal,sessionCheck}={}){
   if(!accountId)return {enabled:true,version:0};
-  await verifyAccount(db,accountId);
+  await verifyAccount(db,accountId,sessionCheck);
+  if(sessionCheck&&signal?.aborted)throw signal.reason;
   if(isPark)return root.OjjudaLocation.parkChoice(accountId);
   const cached=preferences.get(accountId);
   if(!refresh&&!legacyDisabled&&cached&&Date.now()-cached.checkedAt<5000)return cached;
@@ -298,7 +314,8 @@ async function preference(db,accountId,{refresh=false,legacyDisabled=false,signa
   const {data,error}=await (signal&&query.abortSignal?query.abortSignal(signal):query);
   if(signal?.aborted)throw signal.reason;
   if(error)throw Object.assign(Error(error.message||'위치 설정을 확인하지 못했어요.'),{code:error.code});
-  await verifyAccount(db,accountId);
+  await verifyAccount(db,accountId,sessionCheck);
+  if(sessionCheck&&signal?.aborted)throw signal.reason;
   const next=acceptPreference(accountId,data,true);
   if(!next)throw Error('위치 설정을 확인하지 못했어요. 다시 시도해 주세요.');
   return next;
@@ -361,31 +378,34 @@ function rememberPosition(accountId,position){
     accuracy:position.accuracy+800,capturedAt:position.capturedAt
   }));}catch{}
 }
-async function cachedPosition(accountId,coarseCache){
+async function cachedPosition(accountId,coarseCache,permissionStatus){
   if(!accountId)return null;
-  try{if((await navigator.permissions?.query({name:'geolocation'}))?.state!=='granted'){clearPosition(accountId);notifyWeather(null,accountId);return null;}}catch{return null;}
+  try{
+    const permission=permissionStatus===undefined?await navigator.permissions?.query({name:'geolocation'}):permissionStatus;
+    if(permission?.state!=='granted'){clearPosition(accountId);notifyWeather(null,accountId);return null;}
+  }catch{return null;}
   let value=memory.get(accountId);
   if(!freshPosition(value)&&coarseCache){try{value=JSON.parse(sessionStorage.getItem(cachePrefix+accountId));}catch{}}
   if(freshPosition(value))return {...value};
   clearPosition(accountId);return null;
 }
-async function readPosition({db,accountId,allowDisabled=false,coarseCache=false,cache=true,notifyWeatherOnRead=true,park=parkSurface(),...options}={}){
-  const authorize=signal=>authorizePosition(db,accountId,{park,signal});
+async function readPosition({db,accountId,allowDisabled=false,coarseCache=false,cache=true,notifyWeatherOnRead=true,park=parkSurface(),sessionCheck,...options}={}){
+  const authorize=(signal,checkedSession)=>authorizePosition(db,accountId,{park,signal,sessionCheck:checkedSession});
   if(park&&!accountId)throw failure('account');
   if(accountId){
     if(park){
       // Park's own switch decides; the Pajang radar choice must not stop it.
       if(!allowDisabled&&parkChoice(accountId).enabled===false)throw failure('disabled');
     }else if(db){
-      const choice=await preference(db,accountId);
+      const choice=await preference(db,accountId,{sessionCheck,signal:options.signal});
       if(!choice.enabled&&!allowDisabled)throw failure('disabled');
     }
   }
   if(options.signal?.aborted)throw options.signal.reason;
   if(cache&&!options.fresh){
-    const cached=await cachedPosition(accountId,coarseCache);
+    const cached=await cachedPosition(accountId,coarseCache,options.permissionStatus);
     if(cached){
-      const permission=await authorize(options.signal);
+      const permission=await authorize(options.signal,sessionCheck);
       if(options.signal?.aborted)throw options.signal.reason;
       if(!allowDisabled&&locationOff(accountId,park))throw failure('disabled');
       if(notifyWeatherOnRead&&!permission?.junior&&!locationOff(accountId,park))notifyWeather(cached);
@@ -401,10 +421,12 @@ async function readPosition({db,accountId,allowDisabled=false,coarseCache=false,
   let measured;
   try{
     if(options.signal?.aborted)cancel();
-    measured=measurePosition({...options,signal:controller.signal},()=>authorize(controller.signal));
+    measured=measurePosition({...options,cache,signal:controller.signal},retry=>authorize(controller.signal,retry?undefined:sessionCheck));
     if(accountId)featureReads.set(accountId,measured);
     const position=await measured;
-    const permission=await authorize(controller.signal);
+    const confirmed=!park&&outingSessions.get(sessionCheck)?.db===db&&sessionCheck
+      ?await readOutingSession(db,sessionCheck):undefined;
+    const permission=await authorize(controller.signal,confirmed);
     if(controller.signal.aborted)throw controller.signal.reason;
     if(cache){
       rememberPosition(accountId,position);
@@ -488,7 +510,7 @@ function forget(accountId){
   for(const controller of parkActive.get(accountId)||[])controller.abort();
 }
 root.OjjudaLocation={app,readPosition,readWeatherPosition,weatherCell,weatherGrid,
-  measurePosition,
+  measurePosition,readOutingSession,clearPosition,
   readGuestPosition:options=>measurePosition(options,()=>{}),
   authorizePosition,preference,setPreference,acceptPreference,subscribe,observe,forget,
   parkChoice,setParkChoice,observePark,lastParkFix:storedParkFix,clearParkFix,

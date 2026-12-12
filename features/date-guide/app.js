@@ -125,7 +125,7 @@
     setLocationFeedback('');
     watchLocationPermission();
     try {
-      const position = !window.OjjudaOutingPosition?.hasContext() && !force && Geo.isRecent(state.position) && locationPermission?.state === 'granted' ? state.position :
+      const position = !force && Geo.isRecent(state.position) && locationPermission?.state === 'granted' ? state.position :
         await Geo.readPosition({signal:controller.signal,force,interactive});
       if (token !== locationRequest || controller.signal.aborted) return;
       if (!Geo.isRecent(position)) throw Object.assign(new Error('invalid position'),{code:'invalid'});
@@ -145,7 +145,7 @@
       setLocationFeedback(position.accuracy > 1000 ? '대략적인 위치 기준이에요.' : '');
     } catch (error) {
       if (token !== locationRequest || controller.signal.aborted || error?.code === 'cancelled') return;
-      if (['denied','disabled'].includes(error?.code) || !Geo.isRecent(state.position)) forgetPosition();
+      if (['denied','disabled','account'].includes(error?.code) || !Geo.isRecent(state.position)) forgetPosition();
       syncControls(); render();
       const messages = {
         denied:'위치 권한이 꺼져 있어요. 휴대폰의 앱 또는 브라우저 위치 권한을 허용하거나 지역을 선택해 주세요.',
