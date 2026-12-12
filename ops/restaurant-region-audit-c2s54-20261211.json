@@ -6,11 +6,11 @@
   "baseMain": "085e03e5813f1d2682190b6b25c3ec99f0e44984",
   "priorPrHead": "aeb10876e61efa49ebf6d9b6fc7d38f02997c5c5",
   "pr": 1501,
-  "status": "candidate_verified_rebased_pending_current_head_ci",
-  "lastCompletedSlot": 53,
-  "lastCompletedRegion": "전북 군산시",
-  "lastCompletedPR": 1638,
-  "lastCompletedPagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/47919158771",
+  "status": "merged_pages_success_live_screens_verified",
+  "lastCompletedSlot": 54,
+  "lastCompletedRegion": "광주 서구",
+  "lastCompletedPR": 1501,
+  "lastCompletedPagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/49026348301",
   "priorLiveScreenVerified": true,
   "candidateCount": 1,
   "candidateIds": [
@@ -25,9 +25,9 @@
   "duplicateMatches": 0,
   "proposedAdditions": 1,
   "proposedCorrections": 0,
-  "deployedAdditions": 0,
+  "deployedAdditions": 1,
   "deployedCorrections": 0,
-  "pendingAdditions": 1,
+  "pendingAdditions": 0,
   "projectedCoverage": {
     "uniqueRestaurants": 3803,
     "providerCounts": {
@@ -71,10 +71,10 @@
   },
   "coordinatesAdded": 0,
   "currentOperatingStatusVerified": false,
-  "livePageVerified": false,
-  "deploymentVerified": false,
-  "nextSlot": 54,
-  "nextRegion": "광주 서구 PR #1501 최종 head 자동 Guide publication checks 확인 후 병합 및 실제 화면 확인; 완료 후 경북 2/55",
+  "livePageVerified": true,
+  "deploymentVerified": true,
+  "nextSlot": 55,
+  "nextRegion": "경상북도 광역 공식 명단 대조",
   "extraAutomatedChecksRun": false,
   "runReviews": [
     {
@@ -108,6 +108,32 @@
       "pendingAdditions": 1,
       "nextSlot": 54,
       "extraAutomatedChecksRun": false
+    },
+    {
+      "reviewedAtKST": "2026-12-13",
+      "mergeCommit": "677bbe11dfbb6675398651223da2cab9345d301d",
+      "finalPrHead": "b69394a8a111b14f237b2e4b8e4c2c504d38c2ed",
+      "guideCheck": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/49026023672",
+      "guideCheckStatus": "success",
+      "pagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/49026348301",
+      "pagesStatus": "success",
+      "publicDataCount": 3803,
+      "liveDataVerified": true,
+      "standaloneVerified": true,
+      "embeddedVerified": true,
+      "livePageReview": "공개 directory-catalog 3803개, 신규 ID와 주소 일치. 단독 및 world.html?game=restaurants 실제 iframe 검색 각각 1곳, 광주관광 2024년 맛집 선정 이력 표시. 군산 2곳 양쪽 화면 정상 재확인. 영업·좌표 미확정 유지.",
+      "newDeployedAdditions": 1,
+      "newDeployedCorrections": 0,
+      "pendingAdditions": 0,
+      "nextSlot": 55,
+      "extraAutomatedChecksRun": false
     }
-  ]
+  ],
+  "lastMergedCommit": "677bbe11dfbb6675398651223da2cab9345d301d",
+  "finalPrHead": "b69394a8a111b14f237b2e4b8e4c2c504d38c2ed",
+  "guideCheckRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/49026023672",
+  "guideCheckStatus": "success",
+  "pagesStatus": "success",
+  "liveDataVerified": true,
+  "liveVerifiedAtKST": "2026-12-13"
 }
