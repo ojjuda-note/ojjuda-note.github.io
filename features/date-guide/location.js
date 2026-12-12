@@ -6,7 +6,7 @@
   else root.OjjudaDateLocation = api;
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
   'use strict';
-  const MAX_AGE_MS = 120000, REQUEST_LIMIT_MS = 60000;
+  const MAX_AGE_MS = 300000, REQUEST_LIMIT_MS = 60000;
   const messages = {
     denied:'위치 권한이 꺼져 있어요. 브라우저나 기기 설정에서 허용해 주세요.',
     unavailable:'현재 위치를 확인하지 못했어요. 기기의 위치 설정을 확인해 주세요.',
