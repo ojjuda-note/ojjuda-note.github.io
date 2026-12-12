@@ -248,7 +248,7 @@
         if (event.button === 0 && event.isPrimary !== false && writingField()) event.preventDefault();
       });
       button.addEventListener('click', event => {
-        const keepWriting = event.detail > 0 && !!writingField();
+        const keepWriting = (event.detail > 0 || event.pointerType === "touch" || event.sourceCapabilities?.firesTouchEvents) && !!writingField();
         if (active === key && more.open) close(!keepWriting);
         else open(key, !keepWriting);
       });

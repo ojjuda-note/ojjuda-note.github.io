@@ -409,3 +409,23 @@ test('a guest can discover the Arcade from the main Agit entrance before creatin
   assert.match(guest,/href="\/\?auth=login&next=world&from=agit">로그인/);
   assert.doesNotMatch(hub.markup({}, {}, date),/class="agit-entry-primary"/,'keep the member entrance unchanged');
 });
+
+test('daily personal games stay on device, separated by account and Play scope', t=>{
+  const values=new Map();
+  const old=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)}});
+  t.after(()=>{if(old)Object.defineProperty(globalThis,'localStorage',old);else delete globalThis.localStorage;});
+  const games=Object.fromEntries(['spot','mines','screw','solitaire','sacheonseong','mole'].map(id=>[id,{name:id}]));
+  const day='2026-12-13';
+  hub.recentGames('a','spot');
+  assert.deepEqual(hub.personalPicks(games,day,'b'),[]);
+  const picks=hub.personalPicks(games,day,'a');
+  assert.equal(picks[0].id,'spot');
+  assert.ok(['screw','mines','solitaire','sacheonseong'].includes(picks[1].id));
+  assert.notEqual(picks[1].id,hub.recommended(games,day).id);
+  assert.match(hub.markup({},games,day,{owner:'a'}),/다시 한 판/);
+  for(const extra of [{communityOnly:true},{guest:true}])
+    assert.doesNotMatch(hub.markup({},games,day,{owner:'a',...extra}),/agit-replay/);
+  games.spot.age=19;
+  assert.deepEqual(hub.personalPicks(games,day,'a'),[]);
+});

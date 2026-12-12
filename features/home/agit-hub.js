@@ -68,6 +68,39 @@
     const id = list[((dayNumber(date) % list.length) + list.length) % list.length];
     return {id, ...games[id]};
   }
+  // Keep only game IDs on this device, separated by member.
+  function recentGames(owner, add) {
+    if (!owner) return [];
+    try {
+      const key = 'ojjuda:agit:recent:' + owner;
+      const saved = JSON.parse(root.localStorage.getItem(key) || '[]');
+      const ids = Array.isArray(saved) ? saved.filter(id => gameIds.includes(id)) : [];
+      if (gameIds.includes(add)) {
+        ids.unshift(add);
+        root.localStorage.setItem(key, JSON.stringify(ids.slice(0, 8)));
+      }
+      return ids.slice(0, 8);
+    } catch { return []; }
+  }
+  function personalPicks(games, date, owner) {
+    const eligible = id => games?.[id] && !(games[id].age >= 19);
+    const recent = recentGames(owner).filter(eligible);
+    if (!recent.length) return [];
+    const last = recent[0], daily = recommended(games,date)?.id;
+    const groups = [['spot','sacheonseong','mines','solitaire','screw'],['archery','breakout','stacker','mole','saetbyeol','runner']];
+    const similar = groups.find(group => group.includes(last));
+    const choices = similar.filter(id => eligible(id) && id !== daily && !recent.includes(id));
+    const pick = choices.length ? choices[Math.abs(dayNumber(date)) % choices.length] : null;
+    return [last, pick].filter(Boolean).map(id => ({id, name:games[id].name}));
+  }
+  function replayMarkup(games, date, options) {
+    if (options.guest || options.communityOnly) return '';
+    const picks = personalPicks(games,date,options.owner);
+    if (!picks.length) return '';
+    return '<section class="agit-replay" aria-label="내 게임 추천">' + picks.map(({id,name},i) =>
+      `<button type="button" data-act="agit-replay" data-v="${id}"><img src="/assets/design/games/${id}.svg" alt="" width="32" height="32"><span>${i ? '비슷한 게임' : '다시 한 판'}<strong>${escapeHtml(name)}</strong></span></button>`
+    ).join('') + '</section>';
+  }
   function themeFor(date = kstDate()) {
     const month = Number(date.slice(5, 7));
     const calendar = root.OjjudaThemes;
@@ -241,6 +274,7 @@
           </section>
         <div class="agit-hero-visual" aria-hidden="true"><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" loading="eager" fetchpriority="high"></div>
       </header>`}
+      ${replayMarkup(games,date,options)}
       <section class="agit-checkin" id="agit-stamp" aria-label="방문 도장">
         <div class="agit-checkin-label"><div><h2>방문 도장</h2><small>${streak?streak+'일 연속 방문 중!':'오늘부터 시작해요'} <span aria-hidden="true">·</span> 이번 주 ${stampedCount}/7</small></div></div>
         <div class="agit-stamp-days">${weekDays.map(d => {
@@ -300,7 +334,7 @@
     }
     return '';
   }
-  const api = {kstDate, missions, visitTarget, quizMode, recommended, themeFor, safeState, mergeProgress, visitStreak, isComplete, complete, stamp, trivia, chosung, initials, baseballAnswer, appendBaseballDigit, baseballResultMarkup, guessBaseball, markup, puzzleMarkup};
+  const api = {recentGames, personalPicks, kstDate, missions, visitTarget, quizMode, recommended, themeFor, safeState, mergeProgress, visitStreak, isComplete, complete, stamp, trivia, chosung, initials, baseballAnswer, appendBaseballDigit, baseballResultMarkup, guessBaseball, markup, puzzleMarkup};
   root.OjjudaAgitHub = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

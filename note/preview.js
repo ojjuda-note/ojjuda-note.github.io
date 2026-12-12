@@ -4862,7 +4862,7 @@ installComposerSheet();
 async function loadComposerSheet(run) {
   try {
     await Promise.all([parkToolStyle('park-composer-tools-style'),
-      window.OjjudaComposerTools || parkToolAsset('/note/composer-tools.js?v=20261130-keywords1')]);
+      window.OjjudaComposerTools || parkToolAsset('/note/composer-tools.js?v=20261213-caret')]);
     // The basic form is usable while loading. Leave an open panel or focused
     // setting in place if the user has already started interacting with it.
     if (run !== composerRun || backdrop.hidden || composerTools || $('#compose-more').open) return;
