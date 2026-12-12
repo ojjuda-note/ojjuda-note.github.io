@@ -1148,11 +1148,20 @@ function inkOptions(style, width, cardTags, photo) {
 }
 function renderParkInk(canvas, body, options) {
   const renderer = window.ParkCalligraphy;
-  if (!renderer?.render?.(canvas, body, options)) return false;
-  const bounds = renderer.inkBounds?.(canvas);
   let frame = canvas.previousElementSibling;
-  if (!frame?.classList.contains('park-ink-box-frame')) {
-    if (!bounds) return true;
+  if (!frame?.classList.contains('park-ink-box-frame')) frame = null;
+  let bounds;
+  try {
+    // The renderer derives inkBounds from alpha pixels read with getImageData.
+    if (renderer?.render?.(canvas, body, options)) bounds = renderer.inkBounds(canvas);
+  } catch {
+    // Canvas readback can fail on some devices. Keep the native text visible.
+  }
+  if (!bounds) {
+    if (frame) frame.hidden = true;
+    return false;
+  }
+  if (!frame) {
     frame = node('span', 'park-ink-box-frame');
     frame.setAttribute('aria-hidden', 'true');
     const sheet = node('span', 'park-ink-sheet');
@@ -1160,16 +1169,14 @@ function renderParkInk(canvas, body, options) {
     frame.append(sheet);
     canvas.before(frame);
   }
-  frame.hidden = !bounds;
-  if (bounds) {
-    const left = Math.max(0, bounds.x - .026), top = Math.max(0, bounds.y - .032);
-    const right = Math.min(1, bounds.x + bounds.width + .026);
-    const bottom = Math.min(1, bounds.y + bounds.height + .032);
-    Object.assign(frame.querySelector('.park-ink-box').style, {
-      left: `${left * 100}%`, top: `${top * 100}%`,
-      width: `${(right - left) * 100}%`, height: `${(bottom - top) * 100}%`
-    });
-  }
+  frame.hidden = false;
+  const left = Math.max(0, bounds.x - .026), top = Math.max(0, bounds.y - .032);
+  const right = Math.min(1, bounds.x + bounds.width + .026);
+  const bottom = Math.min(1, bounds.y + bounds.height + .032);
+  Object.assign(frame.querySelector('.park-ink-box').style, {
+    left: `${left * 100}%`, top: `${top * 100}%`,
+    width: `${(right - left) * 100}%`, height: `${(bottom - top) * 100}%`
+  });
   return true;
 }
 function drawInkCard(photo) {

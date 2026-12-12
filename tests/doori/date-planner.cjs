@@ -486,6 +486,22 @@ test('an asynchronous generation from space A is discarded after switching to sp
   } finally {gate.resolve();h.close();}
 });
 
+test('nearby automatic recommendations accept a device position up to 60 seconds old', async () => {
+  const h = await harness();
+  try {
+    await h.open();
+    let geolocationOptions;
+    h.w.navigator.geolocation.getCurrentPosition = (resolve, reject, options) => {
+      geolocationOptions = options;
+      resolve({coords:{latitude:37.5665,longitude:126.978}});
+    };
+    h.click('[data-date-action="nearby"]');
+    assert.equal(geolocationOptions?.maximumAge, 60_000);
+    await flush();
+    h.assertNoErrors();
+  } finally {h.close();}
+});
+
 test('a late location result does not overwrite a region chosen while location permission was pending', async () => {
   const h = await harness();
   try {
