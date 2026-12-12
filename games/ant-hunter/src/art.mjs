@@ -12,7 +12,7 @@
 import { SEASONS, OBSTACLES, WEAPONS, seasonById } from './balance.mjs';
 
 const BASE = '/games/ant-hunter/art';
-const VER = '20261209-antatk2x1';
+const VER = '20261212-helperart1';
 const url = name => `${BASE}/${name}.png?v=${VER}`;
 
 const OBSTACLE_FILES = { rock: 'o-rock', leaf: 'o-leaf', crate: 'o-crate', crumb: 'o-crumb', hole: 'o-hole', counter: 'o-counter', slab: 'o-slab' };
@@ -867,56 +867,154 @@ export function drawWeapon(ctx, anim, time) {
 }
 
 /*
- * 조수는 world.mjs가 움직인 자리에 그린다. 걷는 동안에는 걸음마다 몸이 살짝
- * 튀고 기우뚱하며, 진행 방향으로 몸을 기울이고 좌우로 뒤집힌다. 도구를
- * 내려칠 때는 몸을 낮췄다가 앞으로 내민다(맞는 자리의 도구 그림과 이어진다).
+ * 조수가 든 도구는 지금 무기 등급 그대로다. 도구 그림은 손잡이가 오른쪽 아래,
+ * 날이 왼쪽 위로 그려져 있으므로 그 대각선(135°)을 진행 방향에 맞춘다.
+ * 손 자리에서만 그리므로 얼굴이나 몸 위를 지나가지 않고, 내려칠 때는
+ * 앞으로 짧게 뻗었다가 제자리로 돌아온다.
+ */
+function drawHelperTool(ctx, helper, s, dir, strike, swing, bob) {
+  const tier = helper.attack?.tier || 1;
+  const def = WEAPONS[tier - 1];
+  const img = def && art.weapons[def.id];
+  if (!img) return;
+  const len = s * 0.52;
+  const ratio = img.naturalHeight / Math.max(1, img.naturalWidth);
+  const w = len, h = len * (Number.isFinite(ratio) && ratio > 0 ? ratio : 0.75);
+  const reach = s * 0.34 + swing * 5;
+  ctx.save();
+  ctx.translate(helper.x + Math.cos(dir) * reach, helper.y + Math.sin(dir) * reach - bob);
+  ctx.rotate(dir - Math.PI * 1.25);
+  /* 내려치는 순간에는 도구가 사냥감 쪽으로 나간 것처럼 손에서 사라진다. */
+  ctx.globalAlpha = 0.97 * Math.max(0, 1 - strike * 1.25);
+  if (ctx.globalAlpha > 0.02) ctx.drawImage(img, -w, -h, w, h);
+  ctx.restore();
+}
+
+/*
+ * 조수는 world.mjs가 움직인 자리에 탑뷰로 그린다.
+ *  - 스프라이트는 위에서 내려다본 정사각 그림이다. 원본의 가로/세로 비율을
+ *    그대로 써서(가로 = 크기 × naturalWidth/naturalHeight) 찌그러지지 않는다.
+ *  - 좌우 반전 대신 몸을 진행·공격 방향으로 돌린다. 방향이 바뀌면 한 프레임에
+ *    튀지 않고 짧게 미끄러지듯 돌아간다(화면에서만, 시뮬레이션 값은 그대로).
+ *  - 걷는 동안은 걸음마다 살짝 튀고 좌우로 흔들리고, 내려칠 때는 사냥감 쪽으로
+ *    몸이 반동한다. 그림자는 빛 방향(위 왼쪽)에 맞춰 오른쪽 아래로 깔린다.
+ *  - 도구는 조수 몸 바깥, 사냥감 방향 앞쪽에서만 그린다(얼굴·몸을 덮지 않는다).
  */
 export function drawHelper(ctx, helper, time, index) {
   const img = art.helper[index];
-  const s = 54;
+  const s = 68;
+  const dir = Number.isFinite(helper.dir) ? helper.dir : -Math.PI / 2;
+
+  /* 방향을 화면에서만 부드럽게 돌린다. */
+  const dt = Math.min(0.06, Math.max(0, time - (helper.artT ?? time)));
+  helper.artT = time;
+  const prev = Number.isFinite(helper.viewDir) ? helper.viewDir : dir;
+  const delta = ((dir - prev + Math.PI * 3) % TAU) - Math.PI;
+  helper.viewDir = prev + delta * Math.min(1, dt * 15);
+
   const speed = helper.speedNow || 0;
-  const move = Math.min(1, speed / 70);
-  const step = (helper.walk || 0) / 15;
-  const idle = Math.sin(time * 1.9 + index * 1.7);
-  const bob = Math.sin(step) * 2.3 * move + idle * 0.9 * (1 - move);
-  const lean = Math.max(-0.1, Math.min(0.1, (helper.vx || 0) / 900));
-  /* world.mjs가 정한 휘두르는 시간(HELPER_AI.strike)에 맞춰 줄어든다. */
+  const move = Math.min(1, speed / 80);
+  const step = (helper.walk || 0) / 12;
+  const idle = Math.sin(time * 1.7 + index * 2.1);
+  const bob = Math.abs(Math.sin(step)) * 1.6 * move + (idle * 0.5 + 0.5) * 0.5;
+  const waddle = Math.sin(step) * 0.055 * move;
+  /* world.mjs가 정한 휘두르는 시간(HELPER_AI.strike)에 맞춰 1 → 0으로 줄어든다. */
   const strike = Math.min(1, Math.max(0, (helper.strikeT || 0) / 0.12));
   const swing = 1 - strike;
+  const lunge = Math.sin(swing * Math.PI) * 3.2;
 
   ctx.save();
   ctx.translate(helper.x, helper.y);
-  drawShadow(ctx, 0, 2, 18 + move * 1.5, 0.3);
-  ctx.translate(0, bob);
-  ctx.rotate(lean);
-  ctx.scale(helper.flip < 0 ? -1 : 1, 1);
-  const squash = 1 + Math.sin(step * 2) * 0.022 * move - swing * 0.05;
-  ctx.scale(1 / squash, squash);
-  if (helper.strikeT > 0) ctx.translate(2.5 * Math.sin(swing * Math.PI), 1.5 * swing);
+  drawShadow(ctx, 1.5, 3 - bob * 0.4, s * 0.31 + move * 1.2, 0.32 + move * 0.05);
+
+  ctx.save();
+  ctx.translate(Math.cos(dir) * lunge, Math.sin(dir) * lunge);
+  ctx.translate(0, -bob);
+  ctx.rotate(helper.viewDir + Math.PI / 2 + waddle);
+  const squash = 1 + Math.sin(step * 2) * 0.02 * move + swing * 0.03;
+  ctx.scale(squash, 1 / squash);
   if (img) {
-    ctx.globalAlpha = 1;
-    ctx.drawImage(img, -s / 2, -s + 2, s, s);
+    const ratio = img.naturalWidth / Math.max(1, img.naturalHeight);
+    const w = s * (Number.isFinite(ratio) && ratio > 0 ? ratio : 1);
+    ctx.drawImage(img, -w / 2, -s / 2, w, s);
+  } else {
+    ctx.fillStyle = index ? '#d9a13c' : '#4d7a52';
+    ctx.beginPath(); ctx.arc(0, 0, s * 0.3, 0, TAU); ctx.fill();
   }
   ctx.restore();
+  ctx.restore();
 
-  /* 부딪히는 순간의 짧은 호 — 도구가 지나간 자리 */
-  if (helper.strikeT > 0) {
-    ctx.save();
-    ctx.translate(helper.x, helper.y - 20 + bob);
-    ctx.globalAlpha = strike * 0.6;
-    ctx.strokeStyle = 'rgba(255,246,220,.95)';
-    ctx.lineCap = 'round';
-    ctx.lineWidth = 3;
+  /* 조수 손에 든 도구: 몸 앞쪽 손 자리에서 사냥감 방향으로만 뻗는다(얼굴·몸을 덮지 않는다). */
+  drawHelperTool(ctx, helper, s, dir, strike, swing, bob);
+
+  /* 도구가 지나간 자리 — 손에서 사냥감까지, 도구 종류에 맞는 모양으로 */
+  if (helper.strikeT > 0) drawHelperSwing(ctx, helper, s, dir, strike, swing, bob);
+}
+
+/*
+ * 조수가 휘두른 자리를 손에서 사냥감까지 그린다. 찌르는 도구는 곧은 선,
+ * 내려치는 도구는 짧은 호, 뿌리는 도구는 앞으로 퍼지는 부채꼴이다.
+ * 조수 몸 밖에서 시작하므로 얼굴·몸을 가리지 않는다.
+ */
+function drawHelperSwing(ctx, helper, s, dir, strike, swing, bob) {
+  const def = WEAPONS[(helper.attack?.tier || 1) - 1];
+  const cfg = def ? TOOL_ANIM[def.id] : null;
+  const kind = cfg ? cfg.kind : 'slam';
+  const aim = helper.aim;
+  const gap = aim ? Math.hypot(aim.x - helper.x, aim.y - helper.y) : s * 0.7;
+  const reach = Math.max(s * 0.52, Math.min(92, gap));
+  const inner = s * 0.42;
+  /* 내려치는 순간(swing 0)이 가장 길게 뻗은 상태이고, 끝나면서 손으로 돌아온다. */
+  const r = inner + (reach - inner) * (1 - swing * 0.5);
+  const fade = strike;
+
+  ctx.save();
+  ctx.translate(helper.x, helper.y - bob);
+  ctx.rotate(dir);
+  ctx.lineCap = 'round';
+  if (kind === 'spray') {
+    ctx.globalAlpha = fade * 0.22;
+    ctx.fillStyle = 'rgba(255,244,214,1)';
     ctx.beginPath();
-    ctx.arc(0, 0, 31 + swing * 7, (helper.dir || 0) - 0.62, (helper.dir || 0) + 0.62);
-    ctx.stroke();
-    ctx.globalAlpha = strike * 0.35;
+    ctx.moveTo(inner * 0.7, 0);
+    ctx.arc(0, 0, r, -0.34, 0.34);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = fade * 0.5;
+    ctx.strokeStyle = 'rgba(255,250,232,.9)';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.arc(0, 0, 23 + swing * 5, (helper.dir || 0) - 0.45, (helper.dir || 0) + 0.45);
+    ctx.moveTo(inner * 0.8, 0);
+    ctx.arc(0, 0, r, -0.3, 0.3);
     ctx.stroke();
-    ctx.restore();
+  } else if (kind === 'stab' || kind === 'hover') {
+    ctx.globalAlpha = fade * 0.9;
+    ctx.strokeStyle = 'rgba(255,252,240,.95)';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(inner * 0.9, 0);
+    ctx.lineTo(r, 0);
+    ctx.stroke();
+    ctx.globalAlpha = fade * 0.45;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(inner * 1.1, 2.5);
+    ctx.lineTo(r * 0.94, 2.5);
+    ctx.stroke();
+  } else {
+    ctx.globalAlpha = fade * 0.85;
+    ctx.strokeStyle = 'rgba(255,250,232,.96)';
+    ctx.lineWidth = 3.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.82, -0.66 + swing * 0.3, 0.26 + swing * 0.24);
+    ctx.stroke();
+    ctx.globalAlpha = fade * 0.45;
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.6, -0.46 + swing * 0.22, 0.16 + swing * 0.2);
+    ctx.stroke();
   }
+  ctx.restore();
 }
 
 export function drawAim(ctx, aim, radius, time) {

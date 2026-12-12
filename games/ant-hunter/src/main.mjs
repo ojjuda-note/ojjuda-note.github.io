@@ -583,9 +583,12 @@ function render() {
     for (const ob of world.obstacles) if (ob.born < ob.warn) drawObstacle(ctx, ob, state.clock);
     for (const ant of list) if (ant.hidden && ant.state !== 'burrowed') drawAnt(ctx, ant, state.clock, world.season.id);
     for (const ob of world.obstacles) if (ob.born >= ob.warn) drawObstacle(ctx, ob, state.clock);
+    /* 조수가 내려치는 도구는 조수 몸 아래층에 그린다. 사냥감이 코앞이어도
+       도구가 조수 얼굴·몸을 덮지 않고 앞쪽 사냥감 위로만 내려온다. */
+    for (const anim of state.anims) if (anim.helper) drawWeapon(ctx, anim, state.clock);
     for (const [i, helper] of world.helpers.entries()) drawHelper(ctx, helper, state.clock, i);
     if (state.aim && state.running) drawAim(ctx, state.aim, world.player.attack.radius, state.clock);
-    for (const anim of state.anims) drawWeapon(ctx, anim, state.clock);
+    for (const anim of state.anims) if (!anim.helper) drawWeapon(ctx, anim, state.clock);
   }
   drawFx(ctx, fx, true);
   ctx.restore();
@@ -1004,7 +1007,7 @@ function renderUpgradeSheet(p) {
     });
     for (let i = p.helpers.length; i < 2; i += 1) {
       html.push(upRow({
-        thumb: `/games/ant-hunter/art/helper${i + 1}.png?v=20261209-antatk2x1`,
+        thumb: `/games/ant-hunter/art/helper${i + 1}.png?v=20261212-helperart1`,
         title: `${i + 1}번 조수 고용`,
         value: '미고용',
         note: i === 0 ? '내 공격 속도의 절반으로 시작해요' : '두 번째 조수는 조금 더 빨라요',
