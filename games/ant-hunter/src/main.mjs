@@ -7,7 +7,7 @@ import {
   concurrentTarget, stageIndexFor, queenHp, HELPER, newProfile, combatStats,
   seasonById, seasonUnlocked, nextSeason, seasonIndex,
 } from './balance.mjs';
-import { createWorld, update as stepWorld, finishRun, rngFrom, addHelper } from './world.mjs';
+import { createWorld, update as stepWorld, finishRun, rngFrom } from './world.mjs';
 import {
   loadArt, art, buildFloor, drawFloor, drawAnt, drawObstacle, drawWeapon, drawHelper, drawAim, drawCloud,
   drawCracks, previewFor, bossPreviewFor, weaponSrc,
@@ -1117,8 +1117,13 @@ function buy(action) {
     });
     if (p.helpers.length > world.helpers.length) {
       for (let i = world.helpers.length; i < p.helpers.length; i += 1) {
-        const helper = addHelper(world, p.helpers[i], i);
-        helper.attack = attackFor(p.helpers[i].tier, p.helpers[i], p.huntLevel, HELPER.cdFactor[i]);
+        /* 사냥 중에 고용한 조수도 바로 합류해 같은 방식으로 걷는다. */
+        world.helpers.push({
+          kind: 'helper', index: i, x: state.width * (i ? 0.86 : 0.14), y: state.height * 0.94,
+          vx: 0, vy: 0, dir: -Math.PI / 2, flip: 1, walk: 0, speedNow: 0, strikeT: 0, swings: 0,
+          attack: attackFor(p.helpers[i].tier, p.helpers[i], p.huntLevel, HELPER.cdFactor[i]),
+          next: 0.6, aim: null, retarget: 0, target: null, patrol: null, patrolWait: 0,
+        });
       }
     }
   }

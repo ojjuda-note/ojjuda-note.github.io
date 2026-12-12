@@ -119,6 +119,22 @@ test('사냥감이 없으면 마당을 서성이고 공격하지 않는다', () 
   assert.equal(world.helperDamage, 0);
 });
 
+test('예전 방식으로 합류한 조수(이동 값 없음)도 NaN 없이 걷는다', () => {
+  const world = quietWorld(61);
+  world.helpers.push({
+    kind: 'helper', index: 1, x: 300, y: 600,
+    attack: world.helpers[0].attack, next: 0.6, aim: null, retarget: 0,
+  });
+  const added = world.helpers[1];
+  const ant = spawnAnt(world, 0, { x: 300, y: 420 });
+  ant.speed = 0;
+  ant.pause = 1e6;
+  run(world, 2);
+  assert.ok(Number.isFinite(added.x) && Number.isFinite(added.y), '좌표가 NaN이 되면 안 된다');
+  assert.ok(Number.isFinite(added.walk) && Number.isFinite(added.speedNow), '걸음 값도 채워져야 한다');
+  assert.ok(Math.hypot(added.x - ant.x, added.y - ant.y) < 250, '새 조수도 사냥감 쪽으로 움직여야 한다');
+});
+
 test('조수 두 명은 서로 겹치지 않고 각자 사냥감을 찾는다', () => {
   const profile = {
     season: 'ants', huntLevel: 8, weaponTier: 3,

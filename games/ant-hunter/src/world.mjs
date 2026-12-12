@@ -110,14 +110,6 @@ function createHelper(world, picked, index) {
   };
 }
 
-/* 조수를 하나 더 고용했을 때(사냥 중) 바로 합류시킨다. */
-export function addHelper(world, picked, index = world.helpers.length) {
-  const helper = createHelper(world, picked, index);
-  helper.next = 0.6;
-  world.helpers.push(helper);
-  return helper;
-}
-
 function helperAttack(helper, index, profile) {
   const syn = 1 / (1 + (profile?.tracks?.synergy || 0) * TRACKS.synergy.step * 0.5);
   return attackOf(helper.tier || 1, {
@@ -1012,7 +1004,21 @@ function helperPatrolPoint(world) {
   };
 }
 
+/* A helper handed in by an older build (or hired mid-run) may miss the newer
+   motion fields; fill them in instead of moving to NaN. */
+function ensureHelperState(helper) {
+  if (helper.vx === undefined) helper.vx = 0;
+  if (helper.vy === undefined) helper.vy = 0;
+  if (helper.walk === undefined) helper.walk = 0;
+  if (helper.swings === undefined) helper.swings = 0;
+  if (helper.flip === undefined) helper.flip = 1;
+  if (helper.strikeT === undefined) helper.strikeT = 0;
+  if (helper.dir === undefined) helper.dir = -Math.PI / 2;
+  if (helper.speedNow === undefined) helper.speedNow = 0;
+}
+
 function stepHelper(world, helper, dt, input = {}) {
+  ensureHelperState(helper);
   helper.retarget -= dt;
   helper.next -= dt;
   helper.strikeT = Math.max(0, helper.strikeT - dt);
