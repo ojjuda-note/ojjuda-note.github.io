@@ -7,7 +7,7 @@ import {
   concurrentTarget, stageIndexFor, queenHp, HELPER, newProfile, combatStats,
   seasonById, seasonUnlocked, nextSeason, seasonIndex,
 } from './balance.mjs';
-import { createWorld, update as stepWorld, finishRun, bestAim, rngFrom } from './world.mjs';
+import { createWorld, update as stepWorld, finishRun, rngFrom, addHelper } from './world.mjs';
 import {
   loadArt, art, buildFloor, drawFloor, drawAnt, drawObstacle, drawWeapon, drawHelper, drawAim, drawCloud,
   drawCracks, previewFor, bossPreviewFor, weaponSrc,
@@ -971,7 +971,7 @@ function renderUpgradeSheet(p) {
     }
   } else {
     html.push('<section class="sheet-section"><h3>조수</h3>');
-    if (!p.helpers.length) html.push('<p class="sheet-note">조수는 스스로 몰린 곳을 찾아 공격하고, 사냥 중에 고용해도 바로 합류해요.</p>');
+    if (!p.helpers.length) html.push('<p class="sheet-note">조수는 마당을 걸어 다니며 몰린 곳을 찾아 공격하고, 사냥 중에 고용해도 바로 합류해요.</p>');
     p.helpers.forEach((helper, i) => {
       const w = WEAPONS[helper.tier - 1];
       const nextW = helper.tier < WEAPONS.length ? WEAPONS[helper.tier] : null;
@@ -1117,8 +1117,8 @@ function buy(action) {
     });
     if (p.helpers.length > world.helpers.length) {
       for (let i = world.helpers.length; i < p.helpers.length; i += 1) {
-        world.helpers.push({ kind: 'helper', index: i, x: state.width * (i ? 0.86 : 0.14), y: state.height * 0.94,
-          attack: attackFor(p.helpers[i].tier, p.helpers[i], p.huntLevel, HELPER.cdFactor[i]), next: 0.6, aim: null, retarget: 0 });
+        const helper = addHelper(world, p.helpers[i], i);
+        helper.attack = attackFor(p.helpers[i].tier, p.helpers[i], p.huntLevel, HELPER.cdFactor[i]);
       }
     }
   }

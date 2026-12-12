@@ -866,26 +866,57 @@ export function drawWeapon(ctx, anim, time) {
   ctx.restore();
 }
 
+/*
+ * 조수는 world.mjs가 움직인 자리에 그린다. 걷는 동안에는 걸음마다 몸이 살짝
+ * 튀고 기우뚱하며, 진행 방향으로 몸을 기울이고 좌우로 뒤집힌다. 도구를
+ * 내려칠 때는 몸을 낮췄다가 앞으로 내민다(맞는 자리의 도구 그림과 이어진다).
+ */
 export function drawHelper(ctx, helper, time, index) {
   const img = art.helper[index];
   const s = 54;
+  const speed = helper.speedNow || 0;
+  const move = Math.min(1, speed / 70);
+  const step = (helper.walk || 0) / 15;
+  const idle = Math.sin(time * 1.9 + index * 1.7);
+  const bob = Math.sin(step) * 2.3 * move + idle * 0.9 * (1 - move);
+  const lean = Math.max(-0.1, Math.min(0.1, (helper.vx || 0) / 900));
+  /* world.mjs가 정한 휘두르는 시간(HELPER_AI.strike)에 맞춰 줄어든다. */
+  const strike = Math.min(1, Math.max(0, (helper.strikeT || 0) / 0.12));
+  const swing = 1 - strike;
+
   ctx.save();
   ctx.translate(helper.x, helper.y);
-  drawShadow(ctx, 0, 2, 18, 0.3);
-  const bob = Math.sin(time * 2.4 + index) * 1.6;
-  if (img) ctx.drawImage(img, -s / 2, -s + bob, s, s);
-  const target = helper.aim;
-  if (target) {
-    ctx.strokeStyle = 'rgba(255,226,168,.22)';
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([3, 6]);
-    ctx.beginPath();
-    ctx.moveTo(0, -s * 0.7);
-    ctx.lineTo(target.x - helper.x, target.y - helper.y);
-    ctx.stroke();
-    ctx.setLineDash([]);
+  drawShadow(ctx, 0, 2, 18 + move * 1.5, 0.3);
+  ctx.translate(0, bob);
+  ctx.rotate(lean);
+  ctx.scale(helper.flip < 0 ? -1 : 1, 1);
+  const squash = 1 + Math.sin(step * 2) * 0.022 * move - swing * 0.05;
+  ctx.scale(1 / squash, squash);
+  if (helper.strikeT > 0) ctx.translate(2.5 * Math.sin(swing * Math.PI), 1.5 * swing);
+  if (img) {
+    ctx.globalAlpha = 1;
+    ctx.drawImage(img, -s / 2, -s + 2, s, s);
   }
   ctx.restore();
+
+  /* 부딪히는 순간의 짧은 호 — 도구가 지나간 자리 */
+  if (helper.strikeT > 0) {
+    ctx.save();
+    ctx.translate(helper.x, helper.y - 20 + bob);
+    ctx.globalAlpha = strike * 0.6;
+    ctx.strokeStyle = 'rgba(255,246,220,.95)';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 31 + swing * 7, (helper.dir || 0) - 0.62, (helper.dir || 0) + 0.62);
+    ctx.stroke();
+    ctx.globalAlpha = strike * 0.35;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, 23 + swing * 5, (helper.dir || 0) - 0.45, (helper.dir || 0) + 0.45);
+    ctx.stroke();
+    ctx.restore();
+  }
 }
 
 export function drawAim(ctx, aim, radius, time) {

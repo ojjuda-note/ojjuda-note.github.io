@@ -66,11 +66,7 @@ export function createWorld({ profile, arena = { width: 390, height: 780 }, seed
     attack: attackOf(gear.tier, { powerLev: gear.tracks.power, speedLev: gear.tracks.speed, rangeLev: gear.tracks.range, huntLevel: gear.huntLevel }),
     next: 0.25,
   };
-  world.helpers = (profile?.helpers || []).slice(0, 2).map((h, i) => ({
-    kind: 'helper', index: i, x: arena.width * (i ? 0.86 : 0.14), y: arena.height * 0.94,
-    attack: helperAttack(h, i, profile),
-    next: 0.9 + i * 0.35, aim: null, retarget: 0,
-  }));
+  world.helpers = (profile?.helpers || []).slice(0, 2).map((h, i) => createHelper(world, h, i));
   if (mode === 'boss') {
     const q = spawnQueen(world);
     world.boss = q;
@@ -78,6 +74,48 @@ export function createWorld({ profile, arena = { width: 390, height: 780 }, seed
     world.queenUnlocked = (profile?.killsSeason || 0) >= season.queenUnlock;
   }
   return world;
+}
+
+/*
+ * 조수는 바닥을 걸어 다니며 사냥감을 쫓는다. 제자리에 서서 화면 어디든
+ * 때리던 예전 방식은 조수가 허공에 대고 휘두르는 것처럼 보였다.
+ * 움직임은 여기(world)서 계산하므로 화면 없이 도는 시뮬레이션도 같게 움직이고,
+ * art.mjs는 자세와 걸음만 그린다.
+ *
+ * 밸런스: 공격력·공격 간격·사거리는 그대로 쓰고, 사거리(공격 반경) 안에
+ * 들어온 사냥감을 그 자리에서 친다. 이동 시간만큼 초당 피해가 조금 줄지만
+ * (걸음이 사냥감보다 빨라 오래 걸리지 않는다) 도구·시즌 성장 곡선은 건드리지 않는다.
+ */
+const HELPER_AI = Object.freeze({
+  speed: 168,            // px/s — most creatures walk at 36~72, so the helper catches up
+  accel: 9,              // speed approach per second (smooth start and stop)
+  retarget: 0.3,         // s between picking a new prey
+  engage: 0.75,          // stop this far inside the attack radius, then swing
+  reachPad: 12,
+  reach: [26, 72],       // never swing from further than this (keeps the tool next to the helper)
+  strike: 0.12,           // s of standing still while the tool comes down
+  personal: 36,          // keep the two helpers from overlapping
+  patrol: [0.35, 1.25],  // s to wait at a patrol spot
+});
+
+function createHelper(world, picked, index) {
+  const arena = world.arena;
+  return {
+    kind: 'helper', index,
+    x: arena.width * (index ? 0.86 : 0.14), y: arena.height * 0.94,
+    vx: 0, vy: 0, dir: -Math.PI / 2, flip: 1, walk: 0, speedNow: 0,
+    attack: helperAttack(picked, index, world.profile),
+    next: 0.9 + index * 0.35, aim: null, retarget: 0,
+    target: null, patrol: null, patrolWait: 0, strikeT: 0, swings: 0,
+  };
+}
+
+/* 조수를 하나 더 고용했을 때(사냥 중) 바로 합류시킨다. */
+export function addHelper(world, picked, index = world.helpers.length) {
+  const helper = createHelper(world, picked, index);
+  helper.next = 0.6;
+  world.helpers.push(helper);
+  return helper;
 }
 
 function helperAttack(helper, index, profile) {
@@ -917,6 +955,162 @@ function stepCracks(world, dt) {
   if (world.cracks.length > 8) world.cracks = world.cracks.filter(c => !c.dead);
 }
 
+/* --------------------------------------------------------------- helpers -- */
+
+/*
+ * Which creature a helper goes after: the one whose neighbours fill its tool's
+ * reach most, with distance and the boss weighing in. It leans away from the
+ * player's aim point and the other helper's prey, but only a little — a helper
+ * that refuses to join the fight looks broken. The prey it is already walking
+ * to stays chosen unless something clearly better appears, so it does not
+ * zigzag between two crowds every half second.
+ */
+function helperTargetScore(world, helper, ant, dist, reach, avoid) {
+  let crowd = 0;
+  for (const other of world.ants) {
+    if (other === ant || !antTargetable(world, other)) continue;
+    if (Math.hypot(other.x - ant.x, other.y - ant.y) <= reach) crowd += 1;
+  }
+  let score = crowd * 16 - dist * 0.1 + (ant.boss ? 40 : 0);
+  if (avoid.some(p => Math.hypot(p.x - ant.x, p.y - ant.y) < reach * 0.8)) score -= 20;
+  return score;
+}
+
+function chooseHelperTarget(world, helper, input = {}) {
+  const reach = helper.attack.radius * 0.9;
+  const near = [];
+  for (const ant of world.ants) {
+    if (!antTargetable(world, ant)) continue;
+    near.push({ ant, d: Math.hypot(ant.x - helper.x, ant.y - helper.y) });
+  }
+  if (!near.length) return null;
+  near.sort((a, b) => a.d - b.d);
+  const avoid = [];
+  if (world.aim && input.active !== false) avoid.push(world.aim);
+  for (const other of world.helpers) if (other !== helper && other.target) avoid.push(other.target);
+  let best = near[0].ant, bestScore = -Infinity;
+  for (const { ant, d } of near.slice(0, 40)) {
+    const score = helperTargetScore(world, helper, ant, d, reach, avoid);
+    if (score > bestScore) { bestScore = score; best = ant; }
+  }
+  const kept = helper.target;
+  if (kept && kept !== best && antTargetable(world, kept)) {
+    const dist = Math.hypot(kept.x - helper.x, kept.y - helper.y);
+    if (helperTargetScore(world, helper, kept, dist, reach, avoid) >= bestScore - 22) return kept;
+  }
+  return best;
+}
+
+/* No prey left: stroll to a spot in the yard, look around, then pick another. */
+function helperPatrolPoint(world) {
+  const arena = world.arena;
+  const top = arena.height * 0.22;
+  const bottom = arena.height - 34;
+  return {
+    x: 26 + world.rng() * Math.max(1, arena.width - 52),
+    y: top + world.rng() * Math.max(1, bottom - top),
+  };
+}
+
+function stepHelper(world, helper, dt, input = {}) {
+  helper.retarget -= dt;
+  helper.next -= dt;
+  helper.strikeT = Math.max(0, helper.strikeT - dt);
+
+  if (helper.target && !antTargetable(world, helper.target)) helper.target = null;
+  if (helper.retarget <= 0 || !helper.target) {
+    helper.retarget = HELPER_AI.retarget;
+    helper.target = chooseHelperTarget(world, helper, input);
+  }
+
+  const reach = clamp(helper.attack.radius * HELPER_AI.engage + HELPER_AI.reachPad, HELPER_AI.reach[0], HELPER_AI.reach[1]);
+  const target = helper.target;
+  let goalX = helper.x, goalY = helper.y, dist = 0, walking = true;
+  if (target) {
+    goalX = target.x;
+    goalY = target.y;
+    dist = Math.hypot(goalX - helper.x, goalY - helper.y);
+    if (dist <= reach) walking = false;
+    helper.patrol = null;
+    helper.patrolWait = 0;
+  } else {
+    if (!helper.patrol) helper.patrol = helperPatrolPoint(world);
+    goalX = helper.patrol.x;
+    goalY = helper.patrol.y;
+    dist = Math.hypot(goalX - helper.x, goalY - helper.y);
+    if (helper.patrolWait > 0) {
+      helper.patrolWait -= dt;
+      walking = false;
+      if (helper.patrolWait <= 0) helper.patrol = helperPatrolPoint(world);
+    } else if (dist <= 14) {
+      helper.patrolWait = lerp(HELPER_AI.patrol[0], HELPER_AI.patrol[1], world.rng());
+      walking = false;
+    }
+  }
+  if (helper.strikeT > 0) walking = false;
+
+  /* Steer toward the goal with a little inertia, so it never snaps or teleports. */
+  let wishX = 0, wishY = 0;
+  if (walking) {
+    const nx = (goalX - helper.x) / (dist || 1);
+    const ny = (goalY - helper.y) / (dist || 1);
+    const ease = Math.min(1, Math.max(0.35, dist / 30));
+    wishX = nx * HELPER_AI.speed * ease;
+    wishY = ny * HELPER_AI.speed * ease;
+  }
+  for (const other of world.helpers) {
+    if (other === helper) continue;
+    const dx = helper.x - other.x, dy = helper.y - other.y;
+    const d = Math.hypot(dx, dy);
+    if (d < HELPER_AI.personal && d > 0.01) {
+      const push = (HELPER_AI.personal - d) * 6;
+      wishX += (dx / d) * push;
+      wishY += (dy / d) * push;
+    }
+  }
+  const blend = Math.min(1, dt * HELPER_AI.accel);
+  helper.vx += (wishX - helper.vx) * blend;
+  helper.vy += (wishY - helper.vy) * blend;
+  helper.x += helper.vx * dt;
+  helper.y += helper.vy * dt;
+
+  /* Do not stand inside a crate or the cupboard. */
+  for (const ob of world.obstacles) {
+    if (ob.dead) continue;
+    const dx = helper.x - ob.x, dy = helper.y - ob.y;
+    const d = Math.hypot(dx, dy);
+    const min = ob.def.size * 0.34 + 12;
+    if (d < min && d > 0.01) {
+      helper.x += (dx / d) * (min - d) * 0.35;
+      helper.y += (dy / d) * (min - d) * 0.35;
+    }
+  }
+  const pad = 16;
+  helper.x = clamp(helper.x, pad, world.arena.width - pad);
+  helper.y = clamp(helper.y, 30, world.arena.height - pad);
+
+  const speed = Math.hypot(helper.vx, helper.vy);
+  helper.speedNow = speed;
+  helper.walk += speed * dt;
+  if (speed > 10) {
+    helper.dir = Math.atan2(helper.vy, helper.vx);
+    if (helper.vx > 20) helper.flip = 1;
+    else if (helper.vx < -20) helper.flip = -1;
+  }
+
+  /* Hit the prey it reached; the tool lands where the creature is. */
+  if (target && dist <= reach && helper.next <= 0) {
+    helper.next = Math.max(0.1 * ATTACK.intervalScale, helper.attack.cd);
+    helper.aim = { x: target.x, y: target.y };
+    helper.strikeT = HELPER_AI.strike;
+    helper.dir = Math.atan2(target.y - helper.y, target.x - helper.x);
+    if (target.x > helper.x + 4) helper.flip = 1;
+    else if (target.x < helper.x - 4) helper.flip = -1;
+    helper.swings += 1;
+    fireAttack(world, helper, helper.aim);
+  }
+}
+
 /* ---------------------------------------------------------------- update -- */
 
 export function update(world, dt, input = {}) {
@@ -959,22 +1153,7 @@ export function update(world, dt, input = {}) {
     }
   }
 
-  // helpers choose fresh, non-overlapping clusters and strike on their own cadence
-  for (const helper of world.helpers) {
-    helper.retarget -= dt;
-    helper.next -= dt;
-    if (helper.retarget <= 0) {
-      helper.retarget = 0.28;
-      const avoid = [];
-      if (world.aim && input.active !== false) avoid.push(world.aim);
-      for (const other of world.helpers) if (other !== helper && other.aim) avoid.push(other.aim);
-      helper.aim = bestAim(world, helper.attack.radius, avoid);
-    }
-    if (helper.aim && helper.next <= 0) {
-      helper.next = Math.max(0.1 * ATTACK.intervalScale, helper.attack.cd);
-      fireAttack(world, helper, helper.aim);
-    }
-  }
+  for (const helper of world.helpers) stepHelper(world, helper, dt, input);
 
   for (const cloud of world.clouds) {
     cloud.life -= dt;
