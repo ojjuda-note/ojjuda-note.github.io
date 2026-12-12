@@ -18,6 +18,17 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=30) @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class EditorialToneTest {
+    @Test public void mutedFoodStudyRespectsExposureAndSceneGuards(){
+        Guide.Light light = new Guide.Light();
+        SceneMeter.Reading meal = new SceneMeter.Reading(0,0,0,0,0,120,21,true);
+        assertEquals(6, meal.forScene(light, Food.SIDE).lift);
+        assertEquals(3, EditorialTone.FOOD.lightAdjustment(142,18));
+        assertEquals(0, EditorialTone.FOOD.lightAdjustment(160,18));
+        assertEquals(0, EditorialTone.FOOD.lightAdjustment(120,45));
+        assertEquals(0, meal.forScene(light, 4).lift);
+        SceneMeter.Reading clipped = new SceneMeter.Reading(.12f,0,0,0,0,120,21,false);
+        assertSame(clipped, clipped.forScene(light, Food.SIDE));
+    }
     @Test public void portraitMeterCarriesTheWindowToneThroughJpegSaving() throws Exception {
         int w=240,h=160;
         int[] bands={0xff393531,0xff393531,0xff96765e,0xff77624e,0xff7c7e7e};

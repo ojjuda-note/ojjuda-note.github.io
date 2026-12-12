@@ -24,6 +24,15 @@ enum EditorialTone {
     int lightAdjustment(int mean){
         return Math.max(-6,Math.min(6,Math.round(distance(mean,lightLow,lightHigh)*.32f)));
     }
+    int lightAdjustment(int mean, int chroma){
+        int base = lightAdjustment(mean);
+        if (this != FOOD || mean >= 160 || chroma >= chromaLow) return base;
+        // December video: median output 160, median lift 36, maximum input chroma 27.
+        // Fade into the regular food profile and keep the meter's six-step limit.
+        float weight = Math.min(1f, (chromaLow - chroma) / (float)(chromaLow - 27));
+        int lift = Math.round(weight * Math.min(36, 160 - mean) / 6f);
+        return Math.max(base, lift);
+    }
     int chromaAdjustment(int mean){
         if(mean<12)return 0;
         int max=this==OUTFIT?0:3;
