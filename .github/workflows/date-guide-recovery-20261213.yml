@@ -1,0 +1,45 @@
+name: One-time date guide file recovery 20261213
+on:
+  push:
+    branches: ['recovery/date-guide-daegu-20261213']
+    paths: ['.github/workflows/date-guide-recovery-20261213.yml']
+permissions:
+  contents: write
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Reproduce and verify exact blobs, then push helper branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = 'recovery/date-guide-daegu-20261213'
+          git merge-base --is-ancestor be3b465b07c6da9d997e4803fafca8c39c348c17 HEAD
+          check() { test "$(git hash-object "$1")" = "$2" || { echo "Hash mismatch: $1"; exit 1; }; }
+          check features/date-guide/places.json 9e8fb8e21ae6e805604fd06cbc7da85c50cfb548
+          check features/date-guide/exclusions.json e93bc6117a8b5f3a49b073e3a68c001222117126
+          check ops/date-guide-audit.json 2bfe2065428e8cc28454d9be786d88606194c460
+          check features/date-guide/drives.json f75f65b193ff145202c0a13a89055736436041fe
+          check features/doori/walks.json b07cfbc885a0b2f714ebff581d56f4895c0da85b
+          check games/certified-restaurants/restaurants.json c170ade43696ff74c5f2f1e17885a0a99232fcb0
+          check games/festival-schedule/events.json bc2ec074885400a087b058cae439719bf204f5fb
+          check features/date-guide/model.js 237768bc3c4f0f8d2a7826a05735067c74b4a281
+          node ops/recover-date-20261213.mjs
+          node features/date-guide/validate.mjs --write-exclusions
+          node features/date-guide/validate.mjs
+          check features/date-guide/places.json bc122947e11562eef36623ed8c10202e9d7dad3c
+          check features/date-guide/exclusions.json 7be1e591a15af1bebdf8aad77111ae55bd2bdbc7
+          check ops/date-guide-audit.json fda45d46ff0b24defc3e0b56840b871fcba041f2
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- features/date-guide/places.json features/date-guide/exclusions.json ops/date-guide-audit.json
+          git commit -m 'Reproduce independently verified date guide data blobs'
+          git push origin HEAD:refs/heads/recovery/date-guide-daegu-20261213
