@@ -12,7 +12,7 @@
 import { SEASONS, OBSTACLES, WEAPONS, seasonById } from './balance.mjs';
 
 const BASE = '/games/ant-hunter/art';
-const VER = '20261212-helperart3';
+const VER = '20261212-helperart4';
 const url = name => `${BASE}/${name}.png?v=${VER}`;
 
 const OBSTACLE_FILES = { rock: 'o-rock', leaf: 'o-leaf', crate: 'o-crate', crumb: 'o-crumb', hole: 'o-hole', counter: 'o-counter', slab: 'o-slab' };
@@ -834,7 +834,8 @@ export function drawWeapon(ctx, anim, time) {
   const ease = 1 - (1 - p) * (1 - p);
   const dir = anim.dir || { x: 0, y: -1 };
   const base = Math.atan2(dir.y, dir.x) + Math.PI / 2;
-  const s = cfg.size * (anim.helper ? 0.72 : 1);
+  /* 조수가 내려치는 도구는 손에 든 도구와 같은 정도 크기로 — 둘이 한 화면에 보여도 어색하지 않게. */
+  const s = cfg.size * (anim.helper ? 0.58 : 1);
   const back = cfg.kind === 'spray' ? 0.5 : 0.22;
   ctx.save();
   ctx.translate(anim.x - dir.x * s * back, anim.y - dir.y * s * back);
