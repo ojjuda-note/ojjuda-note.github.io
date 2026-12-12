@@ -568,7 +568,10 @@ test('a late brush renderer repaints the first card without repeating the feed q
     }
     assert.ok(canvas, 'first ink card has its canvas before the large brush engine loads');
     assert.notEqual(canvas.dataset.inkReady, 'true');
-    w.ParkCalligraphy = { render: () => ({}), inkBounds: () => null };
+    w.ParkCalligraphy = {
+      render: canvas => canvas,
+      inkBounds: () => ({ x: .1, y: .2, width: .8, height: .6 })
+    };
     w.dispatchEvent(new w.Event('ojjuda:park-calligraphy-ready'));
     assert.equal(canvas.dataset.inkReady, 'true', 'late renderer restores the displayed original card');
     assert.equal(reads, 1, 'repainting does not re-request private or public card data');
