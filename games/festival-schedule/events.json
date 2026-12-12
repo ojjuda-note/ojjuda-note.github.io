@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-13",
   "events": [
     {
       "id": "gongju-gunbam-2026",
@@ -28354,6 +28354,65 @@
       "tags": [
         "배드민턴",
         "생활체육"
+      ]
+    },
+    {
+      "id": "sac-home-alone-in-concert-20261213",
+      "title": "나 홀로 집에 인 콘서트",
+      "category": "local",
+      "section": "performance",
+      "start": "2026-12-13",
+      "end": "2026-12-13",
+      "region": "서울",
+      "city": "서초구",
+      "venue": "예술의전당 콘서트홀",
+      "address": "서울특별시 서초구 남부순환로 2406",
+      "lat": 37.47942,
+      "lng": 127.01318,
+      "geoApprox": true,
+      "summary": "영화 나 홀로 집에와 오케스트라·합창단의 실황 연주를 함께 감상하는 필름 콘서트입니다.",
+      "scheduleNote": "17:00 시작, 관람시간 120분.",
+      "priceNote": "R석 110,000원, S석 90,000원, A석 70,000원, B석 50,000원.",
+      "accessNote": "초등학생 이상 관람. 예매 및 잔여 좌석은 공식 안내 확인.",
+      "sourceUrl": "https://www.sac.or.kr/site/main/show/show_view?SN=80000",
+      "sourceName": "예술의전당 공식 공연 일정",
+      "sourceCheckedAt": "2026-12-13",
+      "verificationSources": [
+        "https://www.sac.or.kr/site/main/welcome/welcome"
+      ],
+      "status": "scheduled",
+      "tags": [
+        "필름 콘서트",
+        "공연"
+      ]
+    },
+    {
+      "id": "gwangmyeong-wssa-korea-open-20261219",
+      "title": "2026 WSSA 코리아 오픈 전국대회 스태킹리그 (제14회 대한스포츠스태킹협회장배)",
+      "category": "sport",
+      "section": "sports",
+      "sportType": "스포츠스태킹",
+      "start": "2026-12-19",
+      "end": "2026-12-20",
+      "region": "경기",
+      "city": "광명시",
+      "venue": "광명시민체육관",
+      "address": "",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "대한스포츠스태킹협회 공식 일정에 등록된 전국 공인대회입니다.",
+      "scheduleNote": "세부 경기시간 공식 안내 확인.",
+      "priceNote": "공식 안내 확인.",
+      "accessNote": "참가 신청 및 일반 관람 조건은 공식 대회 상세 안내 확인.",
+      "sourceUrl": "https://wssakorea.or.kr/wssa/tournament_schedule.php?month=2026-12",
+      "sourceName": "대한스포츠스태킹협회 대회 일정",
+      "sourceCheckedAt": "2026-12-13",
+      "status": "scheduled",
+      "tags": [
+        "스포츠스태킹",
+        "공인대회"
       ]
     }
   ]
