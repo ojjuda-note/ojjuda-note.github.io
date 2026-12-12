@@ -1007,7 +1007,7 @@ function renderUpgradeSheet(p) {
     });
     for (let i = p.helpers.length; i < 2; i += 1) {
       html.push(upRow({
-        thumb: `/games/ant-hunter/art/helper${i + 1}.png?v=20261212-helperart2`,
+        thumb: `/games/ant-hunter/art/helper${i + 1}.png?v=20261212-helperart3`,
         title: `${i + 1}번 조수 고용`,
         value: '미고용',
         note: i === 0 ? '내 공격 속도의 절반으로 시작해요' : '두 번째 조수는 조금 더 빨라요',

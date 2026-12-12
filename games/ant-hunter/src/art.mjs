@@ -12,7 +12,7 @@
 import { SEASONS, OBSTACLES, WEAPONS, seasonById } from './balance.mjs';
 
 const BASE = '/games/ant-hunter/art';
-const VER = '20261212-helperart2';
+const VER = '20261212-helperart3';
 const url = name => `${BASE}/${name}.png?v=${VER}`;
 
 const OBSTACLE_FILES = { rock: 'o-rock', leaf: 'o-leaf', crate: 'o-crate', crumb: 'o-crumb', hole: 'o-hole', counter: 'o-counter', slab: 'o-slab' };
@@ -961,6 +961,7 @@ export function drawHelper(ctx, helper, time, index) {
 /*
  * 조수가 휘두른 자리를 손에서 사냥감까지 그린다. 찌르는 도구는 곧은 선,
  * 내려치는 도구는 짧은 호, 뿌리는 도구는 앞으로 퍼지는 부채꼴이다.
+ * 꼬리는 옅고 사냥감 쪽 끝이 밝아, 한 번 지나간 자리처럼 보인다.
  * 조수 몸 밖에서 시작하므로 얼굴·몸을 가리지 않는다.
  */
 function drawHelperSwing(ctx, helper, s, dir, strike, swing, bob) {
@@ -974,51 +975,77 @@ function drawHelperSwing(ctx, helper, s, dir, strike, swing, bob) {
   /* 내려치는 순간(swing 0)이 가장 길게 뻗은 상태이고, 끝나면서 손으로 돌아온다. */
   const r = inner + (reach - inner) * (1 - swing * 0.5);
   const fade = strike;
+  const SEGS = 16;
 
   ctx.save();
   ctx.translate(helper.x, helper.y - bob);
   ctx.rotate(dir);
   ctx.lineCap = 'round';
+  /* 바닥이 밝아서 흰 선만으로는 묻힌다 — 따뜻한 주황 밑선 위에 흰 심을 그린다. */
+  const WARM = 'rgba(255,166,74,1)';
   if (kind === 'spray') {
-    ctx.globalAlpha = fade * 0.22;
-    ctx.fillStyle = 'rgba(255,244,214,1)';
+    ctx.globalAlpha = fade * 0.2;
+    ctx.fillStyle = WARM;
     ctx.beginPath();
     ctx.moveTo(inner * 0.7, 0);
     ctx.arc(0, 0, r, -0.34, 0.34);
     ctx.closePath();
     ctx.fill();
-    ctx.globalAlpha = fade * 0.5;
-    ctx.strokeStyle = 'rgba(255,250,232,.9)';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(inner * 0.8, 0);
-    ctx.arc(0, 0, r, -0.3, 0.3);
-    ctx.stroke();
+    for (let i = 0; i < SEGS; i += 1) {
+      const t0 = -0.3 + (0.6 * i) / SEGS;
+      const t1 = -0.3 + (0.6 * (i + 1)) / SEGS;
+      const k = 0.5 + 0.5 * ((i + 1) / SEGS);
+      ctx.globalAlpha = fade * 0.5 * k;
+      ctx.strokeStyle = WARM;
+      ctx.lineWidth = 2.6 + 1.6 * k;
+      ctx.beginPath(); ctx.arc(0, 0, r, t0, t1); ctx.stroke();
+      ctx.globalAlpha = fade * 0.55 * k;
+      ctx.strokeStyle = 'rgba(255,250,232,1)';
+      ctx.lineWidth = 1 + 1.2 * k;
+      ctx.beginPath(); ctx.arc(0, 0, r, t0, t1); ctx.stroke();
+    }
   } else if (kind === 'stab' || kind === 'hover') {
-    ctx.globalAlpha = fade * 0.9;
-    ctx.strokeStyle = 'rgba(255,252,240,.95)';
-    ctx.lineWidth = 3.2;
+    const grad = ctx.createLinearGradient(inner * 0.9, 0, r, 0);
+    grad.addColorStop(0, 'rgba(255,166,74,0)');
+    grad.addColorStop(0.5, `rgba(255,166,74,${(fade * 0.55).toFixed(3)})`);
+    grad.addColorStop(1, `rgba(255,150,60,${(fade * 0.95).toFixed(3)})`);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 5.4;
     ctx.beginPath();
     ctx.moveTo(inner * 0.9, 0);
     ctx.lineTo(r, 0);
     ctx.stroke();
-    ctx.globalAlpha = fade * 0.45;
-    ctx.lineWidth = 1.6;
+    const core = ctx.createLinearGradient(inner * 0.9, 0, r, 0);
+    core.addColorStop(0, 'rgba(255,252,240,0)');
+    core.addColorStop(1, `rgba(255,254,246,${(fade * 0.95).toFixed(3)})`);
+    ctx.strokeStyle = core;
+    ctx.globalAlpha = fade * 0.9;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(inner * 1.1, 2.5);
-    ctx.lineTo(r * 0.94, 2.5);
+    ctx.moveTo(inner * 0.95, 0);
+    ctx.lineTo(r, 0);
     ctx.stroke();
   } else {
-    ctx.globalAlpha = fade * 0.85;
-    ctx.strokeStyle = 'rgba(255,250,232,.96)';
-    ctx.lineWidth = 3.6;
+    const a0 = -0.66 + swing * 0.3;
+    const a1 = 0.26 + swing * 0.24;
+    for (let i = 0; i < SEGS; i += 1) {
+      const t0 = a0 + ((a1 - a0) * i) / SEGS;
+      const t1 = a0 + ((a1 - a0) * (i + 1)) / SEGS;
+      const k = 0.5 + 0.5 * ((i + 1) / SEGS);
+      ctx.globalAlpha = fade * 0.62 * k;
+      ctx.strokeStyle = WARM;
+      ctx.lineWidth = 3 + 3.6 * k;
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.82, t0, t1); ctx.stroke();
+      ctx.globalAlpha = fade * 0.95 * k;
+      ctx.strokeStyle = 'rgba(255,252,238,1)';
+      ctx.lineWidth = 1.4 + 2 * k;
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.82, t0, t1); ctx.stroke();
+    }
+    ctx.globalAlpha = fade * 0.32;
+    ctx.strokeStyle = WARM;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.arc(0, 0, r * 0.82, -0.66 + swing * 0.3, 0.26 + swing * 0.24);
-    ctx.stroke();
-    ctx.globalAlpha = fade * 0.45;
-    ctx.lineWidth = 1.7;
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.6, -0.46 + swing * 0.22, 0.16 + swing * 0.2);
+    ctx.arc(0, 0, r * 0.58, a0 * 0.72, a1 * 0.78);
     ctx.stroke();
   }
   ctx.restore();
