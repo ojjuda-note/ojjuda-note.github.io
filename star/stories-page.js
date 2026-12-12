@@ -1,8 +1,8 @@
 import {asset,el,fail,link,sourceLink} from './reading-ui.js';
-import {equatorialText,observerPlace,positionOf,bindSkyLocation} from './sky-location.js?v=20261213-visibility';
-import {readStar,starLink} from './star-entry.js?v=20261213-visibility';
+import {equatorialText,observerPlace,positionOf,bindSkyLocation} from './sky-location.js?v=20261213-reading';
+import {readStar,starLink} from './star-entry.js?v=20261213-reading';
 import {starId} from './deep-sky.js';
-import {surveyUrls} from './photos.js?v=20261213-visibility';
+import {surveyUrls} from './photos.js?v=20261213-reading';
 import {stories} from './stories.js';
 
 const conLink=id=>'./stories.html?con='+encodeURIComponent(id);
@@ -13,6 +13,13 @@ const sections=(parent,title,lines)=>{
  for(const line of lines.filter(Boolean))section.append(el('p',line));
  parent.append(section);
 };
+const readKey='ojjuda:star:read';
+function readFigures(figures){
+ try{
+  const ids=JSON.parse(localStorage.getItem(readKey));
+  return new Set(Array.isArray(ids)?ids.filter(id=>figures.has(id)):[]);
+ }catch{return new Set();}
+}
 function index(root,params,figures,catalog,photos,extras){
  const starMode=params.get('type')==='stars',all=Array.from(figures.values());
  const filters=el('div',undefined,'filters'),grid=el('div',undefined,'cards');
@@ -25,6 +32,16 @@ function index(root,params,figures,catalog,photos,extras){
  root.append(filters,status,grid,more);
  const popular=['Ori','UMa','Cas','Cyg','Lyr','Sco','And','Aur','Tau','Leo','Aql','Sgr'];
  all.sort((a,b)=>(popular.includes(a.id)?popular.indexOf(a.id):99)-(popular.includes(b.id)?popular.indexOf(b.id):99)||byName(a,b));
+ const read=readFigures(figures);
+ if(!starMode&&all.length){
+  const day=Math.floor((Date.now()+32400000)/86400000);
+  const rotated=all.slice(day%all.length).concat(all.slice(0,day%all.length));
+  const pick=rotated.find(f=>!read.has(f.id))||rotated[0];
+  const daily=link((read.size===all.length?'다시 읽기':'오늘의 별자리 이야기')+' · '+pick.name,conLink(pick.id));
+  daily.style.cssText='display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px;margin:12px 0;border-radius:14px;background:#203451;color:#fff';
+  daily.append(el('small','이 기기에서 읽은 이야기 '+read.size+' / '+all.length));
+  status.before(daily);
+ }
  const starRows=starMode?catalog.stars.map((row,i)=>{
   const [,,mag,,hip,name,con]=row;
   return {hip,name:name||starId(hip),named:Boolean(name),con,mag,order:i,article:extras[hip]};
@@ -37,6 +54,7 @@ function index(root,params,figures,catalog,photos,extras){
    if(!starMode&&photos[row.id]?.file){const im=new Image();im.alt='';im.loading='lazy';im.decoding='async';im.src=photos[row.id].file;a.append(im);}
    const copy=el('div',undefined,'copy');
    copy.append(el('small',starMode?(figures.get(row.con)?.name||starId(row.hip)):row.latin),el('strong',row.name));
+   if(!starMode&&read.has(row.id))copy.append(el('small','✓ 읽음'));
    a.append(copy);grid.append(a);
   }
   more.hidden=grid.children.length>=matches.length;
@@ -123,7 +141,11 @@ export async function renderStories(root,params,signal){
   if(params.has('con')){
    const f=figures.get(params.get('con')),extra=await asset('constellation-extra.json');
    if(signal.aborted)return;
-   if(f&&extra[f.id])conArticle(root,f,extra[f.id],catalog,photos,stellar,signal);else fail('별자리를 찾을 수 없어요','./stories.html');
+   if(f&&extra[f.id]){
+    conArticle(root,f,extra[f.id],catalog,photos,stellar,signal);
+    const read=readFigures(figures);read.add(f.id);
+    try{localStorage.setItem(readKey,JSON.stringify([...read]));}catch{}
+   }else fail('별자리를 찾을 수 없어요','./stories.html');
   }else if(params.has('star')){
    const star=await readStar(params,catalog);
    if(signal.aborted)return;

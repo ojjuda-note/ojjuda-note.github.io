@@ -68,6 +68,15 @@
   </section>
   <button class="open-conditions" id="open-conditions" type="button" aria-haspopup="dialog" aria-controls="condition-dialog">조건 넣기</button>
   <p id="save-feedback" class="save-feedback" role="status"></p>
+  <section id="daily-goal" aria-label="오늘의 작은 목표" style="margin:16px 0;padding:16px;border:1px solid #9285bb70;border-radius:18px">
+    <label for="daily-choice">오늘의 작은 목표</label>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">
+      <select id="daily-choice" style="min-width:0;max-width:100%;flex:auto;min-height:44px;border-radius:12px;background:#fff;color:#27223c"></select>
+      <button type="button" style="min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#ffe19c;color:#31254b"></button>
+    </div>
+    <output aria-live="polite"></output> <small>· 이 기기에서만 기록</small>
+  </section>
+  <script defer src="/features/lifetime/daily.js?v=20261213"></script>
   <dialog id="condition-dialog" aria-labelledby="dialog-title">
     <form id="condition-form">
       <header class="form-head"><h2 id="dialog-title" tabindex="-1">조건 넣기</h2><button id="cancel-x" type="button" aria-label="닫기">×</button></header>

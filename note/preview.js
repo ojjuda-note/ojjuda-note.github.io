@@ -2662,6 +2662,44 @@ function installFeatures() {
   tagForm.append(tagInput, tagGo);
   const tagChips = node('div', 'note-tag-chips'); tagChips.setAttribute('aria-label', '요즘 많이 쓰는 태그');
   tagPanel.append(tagForm, tagChips); sorts.after(tagPanel);
+  const pins = node('div', 'note-tag-chips');
+  tagForm.after(pins);
+  function renderPins() {
+    pins.replaceChildren();
+    if (!parkMember()) return;
+    const key = 'park:pinned-tags:' + session.user.id;
+    const epoch = identityEpoch;
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(key) || '[]'); } catch { return; }
+    const allowed = t => typeof t === 'string' && tagList(t)[0] === t && (!parkJunior() || !isParkMemberTag(t));
+    const tags = Array.isArray(saved) ? [...new Set(saved.filter(allowed))].slice(0, 6) : [];
+    function update(next) {
+      if (epoch !== identityEpoch || !parkMember()) return;
+      try { localStorage.setItem(key, JSON.stringify(next)); }
+      catch { message('이 기기에 태그를 저장하지 못했어요.'); return; }
+      renderPins();
+    }
+    function action(label, fn) {
+      const button = node('button','note-tag-chip',label);
+      button.type = 'button'; button.style.minHeight = '44px';
+      button.addEventListener('click',fn);
+      return button;
+    }
+    pins.append(node('span','note-tag-chips-title','내 관심 태그 · 이 기기에 최대 6개'));
+    for (const tag of tags) {
+      const pair = node('span'); pair.style.cssText='display:flex;max-width:100%;overflow-wrap:anywhere';
+      const remove = action('×',()=>update(tags.filter(t=>t!==tag)));
+      remove.style.minWidth='44px'; remove.setAttribute('aria-label',tag+' 관심 태그 삭제');
+      pair.append(action('#'+tag,()=>searchTag(tag)),remove);
+      pins.append(pair);
+    }
+    if (tags.length < 6) pins.append(action('＋ 관심 태그 저장',()=>{
+      const next = [...new Set(tagList(tagInput.value))].filter(allowed).filter(t=>!tags.includes(t));
+      if (!next.length) { message('검색창에 새 관심 태그를 입력해 주세요.'); tagInput.focus(); return; }
+      if (tags.length+next.length>6) return message('관심 태그는 6개까지 저장할 수 있어요.');
+      update([...tags,...next]);
+    }));
+  }
   let popularTagsAt = 0, pendingTagEpoch = null;
   const loadPopularTags = async () => {
     if (!parkMember()) return;
@@ -2692,12 +2730,13 @@ function installFeatures() {
   };
   resetPopularTags = () => {
     popularTagsAt = 0;
+    renderPins();
     tagChips.replaceChildren();
     if (!tagPanel.hidden) setTimeout(() => {
       if (!tagPanel.hidden && !feed.hidden && feedMode === 'all') void loadPopularTags();
     }, 0);
   };
-  const openTagTab = () => { tagTabOn = true; tagPanel.hidden = false; syncSortButtons(); void loadPopularTags(); };
+  const openTagTab = () => { renderPins(); tagTabOn = true; tagPanel.hidden = false; syncSortButtons(); void loadPopularTags(); };
   const closeTagTab = () => { tagTabOn = false; tagPanel.hidden = true; tagInput.value = ''; };
   const searchTag = tag => {
     if (!parkMember()) { openParkLogin(); return; }
