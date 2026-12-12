@@ -26,8 +26,8 @@ final class Proportions {
     Proportions protectForearms(Guide.Pose measured,float frameAspect) {
         for(int side=0;side<2;side++){
             int wrist=9+side,elbow=7+side;
-            if(!measured.has(wrist))continue;
-            float[] hand=measured.p[wrist];
+            if(!measured.has(wrist)&&!measured.has(elbow))continue;
+            float[] hand=measured.p[measured.has(wrist)?wrist:elbow];
             float[] arm=measured.has(elbow)?measured.p[elbow]:hand;
             float radius=Math.max(.015f,.32f*face.height());
             for(int i=0;i<matte.length;i++){
@@ -479,6 +479,8 @@ final class Proportions {
         if(original==null||mask==null||faces==null||faces.size()!=1)return null;
         if(!original.has(5)||!original.has(6))return null;
         RectF b=faces.get(0).bounds;
+        // A partial torso can lack a nose landmark, but a measured nose must agree with the face.
+        if(original.has(0)&&!b.contains(original.p[0][1],original.p[0][0]))return null;
         float aspect=sample.getWidth()/(float)sample.getHeight();
         float span=length(original,5,6,aspect);
         float sx=original.mean(1,5,6),sy=original.mean(0,5,6);
@@ -510,8 +512,9 @@ final class Proportions {
             keep*=smooth((.77f-Math.abs((x-center)*aspect)/span)/.25f);
             if(b.contains(x,y))keep=0;
             for(int arm=0;arm<2&&keep>0;arm++){
-                if(original.has(9+arm)){
-                    float[] wrist=pts[9+arm];float dist=(float)Math.hypot((x-wrist[1])*aspect,y-wrist[0]);
+                if(original.has(9+arm)||original.has(7+arm)){
+                    float[] wrist=pts[original.has(9+arm)?9+arm:7+arm];
+                    float dist=(float)Math.hypot((x-wrist[1])*aspect,y-wrist[0]);
                     if(original.has(7+arm)){
                         float[] elbow=pts[7+arm];
                         dist=Math.min(dist,segmentDistance(x*aspect,y,elbow[1]*aspect,elbow[0],wrist[1]*aspect,wrist[0]));
