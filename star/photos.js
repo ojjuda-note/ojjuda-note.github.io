@@ -1,5 +1,5 @@
 // Sky survey exposures use ICRS coordinates. Moving planets use their own dated mission photographs.
-import {drawLocator,equatorialText} from './sky-location.js?v=20261213-visibility';
+import {drawLocator,equatorialText} from './sky-location.js?v=20261213-reading';
 
 export function surveyUrls(t,field){
  const angle=n=>n.toFixed(5);

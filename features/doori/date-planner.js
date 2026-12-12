@@ -212,9 +212,20 @@
     if(options.avoids.length)counts.push('피하고 싶어요 '+options.avoids.length);
     return counts.join(' · ')||'선택 사항';
   }
+  function activityKey() {
+    return scope?.userId && scope.pairId ? 'doori:activities:'+JSON.stringify([scope.userId,scope.pairId]) : '';
+  }
+  function activityHint(settings) {
+    const possible=model.ACTIVITY_OPTIONS.filter(a=>!settings.avoids.includes(a.id));
+    const liked=possible.filter(a=>settings.likes.includes(a.id));
+    if(!liked.length)return '';
+    const day=Math.floor(Date.parse(koreaToday())/86400000);
+    return '오늘의 취향 제안 · '+liked[day%liked.length].title;
+  }
   function activitiesMarkup() {
     const fields=model.ACTIVITY_OPTIONS.map(({id,title})=>'<label>'+h(title)+'<select name="activity-'+h(id)+'"><option value="any">상관없어요</option><option value="like"'+(options.likes.includes(id)?' selected':'')+'>좋아요</option><option value="avoid"'+(options.avoids.includes(id)?' selected':'')+'>피하고 싶어요</option></select></label>');
-    return '<details class="dc-details dc-activities" id="date-activities"><summary>좋아하거나 피하고 싶은 활동 <small id="dooriDateActivitySummary">'+h(activitySummary())+'</small></summary><div class="dc-form-grid">'+fields.join('')+'</div></details>';
+    return '<details class="dc-details dc-activities" id="date-activities"><summary>좋아하거나 피하고 싶은 활동 <small id="dooriDateActivitySummary">'+h(activitySummary())+'</small></summary><div class="dc-form-grid">'+fields.join('')+'</div>'+
+      (activityKey()?'<p>이 기기에 이 공간의 활동 취향만 저장해요.</p><button type="button" class="dc-secondary" data-pref-save>취향 저장</button> <button type="button" class="dc-secondary" data-pref-load>불러오기</button> <button type="button" class="dc-secondary" data-pref-clear>삭제</button><p role="status" data-pref-status></p>':'')+'</details>';
   }
   function readForm() {
     const form = page.querySelector('#dooriDateForm');
@@ -240,7 +251,7 @@
       '<div class="dc-form-grid dc-range-row"><label>이동 범위<select name="range">'+[['auto','추천에 맡기기'],['short','단거리 · 가까운 곳'],['long','장거리 · 여행지로']].map(([value,label])=>'<option value="'+value+'"'+(options.range===value?' selected':'')+'>'+label+'</option>').join('')+'</select></label><div class="dc-location-row">'+buttonMarkup('nearby',icon('location')+' 내 주변에서','', 'dc-text-button')+(options.origin?'<span>'+h(options.originLabel?options.originLabel+' 출발':'현재 위치 기준')+'</span>':'<span>위치 없이도 지역으로 만들 수 있어요.</span>')+'</div></div>'+
       '<div id="dooriDateArrivalField">'+arrivalFieldMarkup()+'</div>'+
       '<details class="dc-details"><summary>마치는 시간 · 일정 여유</summary><div class="dc-form-grid"><label>마치는 시간<input type="time" name="endTime" value="'+h(options.endTime)+'" required></label><label>일정 여유<select name="pace"><option value="normal">골고루 둘러보기</option><option value="slow"'+(options.pace==='slow'?' selected':'')+'>여유롭게 머물기</option></select></label></div>'+
-      '</details>'+activitiesMarkup()+
+      '</details>'+activitiesMarkup()+'<small data-activity-hint>'+h(activityHint(options))+'</small>'+
       '<div id="dooriDateStayField"'+(options.days<2?' hidden':'')+'>'+stayFieldMarkup()+'</div>'+
       '<button class="dc-primary dc-create" type="submit"'+(busy?' disabled':'')+'>'+icon('date')+' '+(busy?'코스를 만들고 있어요…':courses.length?'조건에 맞춰 다시 만들기':'데이트 코스 만들기')+'</button>'+
       '<p class="dc-form-status" id="dooriDateStatus" role="status">'+h(lastError||(outdated?'조건이 바뀌었어요. 다시 만들기를 눌러 코스에 반영해 주세요.':''))+'</p></form>';
@@ -532,12 +543,43 @@
   }
   function bindForm() {
     const form=page.querySelector('#dooriDateForm');
+    const savedKey=activityKey();
+    if(savedKey){
+      const status=form.querySelector('[data-pref-status]');
+      function usePrefs(action){
+        if(savedKey!==activityKey()||!storage.isCurrent(scope))return;
+        try{
+          if(action==='save'){
+            const {likes,avoids}=readForm();
+            localStorage.setItem(savedKey,JSON.stringify({likes,avoids}));
+            status.textContent='취향을 저장했어요.';
+          }else if(action==='clear'){
+            localStorage.removeItem(savedKey);
+            status.textContent='저장한 취향을 삭제했어요.';
+          }else{
+            const saved=JSON.parse(localStorage.getItem(savedKey));
+            if(!Array.isArray(saved?.likes)||!Array.isArray(saved?.avoids)){status.textContent='저장된 취향이 없어요.';return;}
+            let field;
+            for(const {id} of model.ACTIVITY_OPTIONS){
+              field=form.elements.namedItem('activity-'+id);
+              field.value=saved.avoids.includes(id)?'avoid':saved.likes.includes(id)?'like':'any';
+            }
+            field?.dispatchEvent(new Event('change',{bubbles:true}));
+            status.textContent='저장한 취향을 불러왔어요.';
+          }
+        }catch{status.textContent='이 기기의 저장 공간을 확인해 주세요.';}
+      }
+      for(const action of ['save','load','clear'])form.querySelector('[data-pref-'+action+']').onclick=()=>usePrefs(action);
+    }
     form.elements.startTime.oninvalid=()=>setStatus('몇 시에 만날지 골라 주세요.');
     form.elements.endTime.oninvalid=()=>{form.elements.endTime.closest('details').open=true;setStatus('마치는 시간을 골라 주세요.');};
     form.onsubmit=event=>{event.preventDefault();void generate();};
     form.oninput=form.onchange=event=>{
       const previous=options; options=readForm();
-      if(event.target.name?.startsWith('activity-'))page.querySelector('#dooriDateActivitySummary').textContent=activitySummary();
+      if(event.target.name?.startsWith('activity-')){
+        page.querySelector('#dooriDateActivitySummary').textContent=activitySummary();
+        form.querySelector('[data-activity-hint]').textContent=activityHint(options);
+      }
       if(['transport','range'].includes(event.target.name))page.querySelector('#dooriDateTransportHint').textContent=transportHint();
       if(event.target.name==='region') {
         options.city=''; options.origin=null; options.stay=null;

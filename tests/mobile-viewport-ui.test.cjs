@@ -237,6 +237,23 @@ async function checkCompactColors(page, viewport, area, keyboard = false) {
         }
 
         if (source === 'note') {
+          if(viewport.width===320){
+            const pins=await page.evaluate(()=>{
+              document.querySelector('[data-sort="tag"]').click();
+              const panel=document.querySelector('#note-tag-panel');
+              panel.querySelector('input').value='#산책 #산책 #책';
+              const saved=panel.querySelector('.note-tag-chips');
+              saved.querySelector('button').click();
+              const result=[saved.querySelectorAll('button[aria-label]').length];
+              saved.querySelector('[aria-label="산책 관심 태그 삭제"]').click();
+              result.push(saved.textContent.includes('#책'),saved.textContent.includes('#산책'));
+              session.user.id='another';resetPopularTags();
+              result.push(saved.textContent.includes('#책'));
+              session.user.id='viewport-test';resetPopularTags();tagTabReset();
+              return result;
+            });
+            assert.deepEqual(pins,[2,true,false,false]);
+          }
           await page.evaluate(async () => {await openComposer('memo');document.querySelector('#publish-card').disabled=false;});
           assert.equal(await page.locator('#compose-text').evaluate(input=>document.activeElement===input),true,
             'the initial writer focuses the native text field at every viewport size');
