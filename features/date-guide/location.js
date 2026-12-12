@@ -61,7 +61,7 @@
             finish(position,position ? null : 'invalid');
           },failure => {
             finish(null,failure?.code === 1 ? 'denied' : failure?.code === 3 ? 'timeout' : 'unavailable');
-          },{enableHighAccuracy:false,timeout:12000,maximumAge:0});
+          },{enableHighAccuracy:false,timeout:12000,maximumAge:force?0:60000});
         } catch (failure) {
           finish(null,['NotAllowedError','SecurityError'].includes(failure?.name) ? 'denied' : 'unavailable');
         }
@@ -82,6 +82,7 @@
         if (!interactive && permission?.state !== 'granted') { finish(null,'prompt'); return; }
         requestDevice();
       }
+      if (surface?.OjjudaOutingPosition?.hasContext()) { requestLocal(); return; }
       let query;
       try { query = surface?.navigator?.permissions?.query?.({name:'geolocation'}); }
       catch (_) {}

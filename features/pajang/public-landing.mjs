@@ -111,6 +111,16 @@ export async function startPublicLanding() {
 
   let rows = [];
   let opened = -1;
+  const seen = new Set();
+  const nextQuestion = document.createElement('button');
+  nextQuestion.type = 'button';
+  nextQuestion.className = 'pajang-entry-choice';
+  nextQuestion.hidden = true;
+  nextQuestion.addEventListener('click', () => {
+    const index = rows.findIndex((_,i) => !seen.has(i));
+    if (index >= 0) openTaste(index);
+  });
+  panel.append(nextQuestion);
   let renderedWindow = '', fingerprint = '';
   let revision = 0, pending, timer, away = false, closed = false;
   const gate = invitation.parentElement;
@@ -119,6 +129,7 @@ export async function startPublicLanding() {
   if (note) { note.setAttribute('role', 'status'); note.setAttribute('aria-live', 'polite'); }
 
   function resetContent() {
+    seen.clear(); nextQuestion.hidden = true;
     rows = []; opened = -1; renderedWindow = ''; fingerprint = '';
     list.replaceChildren(); choices.replaceChildren(); panel.hidden = true;
     if (questionText) questionText.textContent = '';
@@ -170,6 +181,9 @@ export async function startPublicLanding() {
     const row = rows[index];
     if (!row) return false;
     opened = index;
+    seen.add(index);
+    nextQuestion.hidden = seen.size >= rows.length;
+    nextQuestion.textContent = '안 본 질문 보기 · ' + (rows.length - seen.size) + '개 남음';
     panel.hidden = false;
     if (tag) {
       tag.textContent = row.label;

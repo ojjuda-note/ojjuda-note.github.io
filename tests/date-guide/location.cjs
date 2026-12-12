@@ -64,10 +64,10 @@ test('denied permission rejects before either the prepared bridge or the device 
   assert.equal(f.counts.bridge,0);assert.equal(f.requests.length,0);assert.equal(f.timers.size,0);
 });
 
-test('device reads use low accuracy and a fresh measurement without persisting location',async () => {
+test('normal device reads allow a recent native fix without persisting location',async () => {
   const f = fixture({permission:'prompt'}),request = f.read();await settle();
   assert.equal(f.requests.length,1);
-  assert.deepEqual({...f.requests[0].options},{enableHighAccuracy:false,timeout:12000,maximumAge:0});
+  assert.deepEqual({...f.requests[0].options},{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
   const value = f.native({coords:{latitude:-40.7,longitude:-74,accuracy:2500}}),before = JSON.stringify(value);
   f.success(value);const result = await request;
   assert.deepEqual({...result},{lat:-40.7,lng:-74,accuracy:2500,checkedAt:NOW});
@@ -96,7 +96,7 @@ test('a nearby search never requests a prepared parent position, even within the
   for (const origin of ['https://ojjuda.kr','https://elsewhere.example','null','']) {
     const f = fixture({bridge:() => prepared(),parentOrigin:origin}),request = f.read();await settle();
     assert.equal(f.counts.bridge,0);assert.equal(f.requests.length,1);
-    assert.equal(f.requests[0].options.maximumAge,0);
+    assert.equal(f.requests[0].options.maximumAge,60000);
     f.success();assert.equal((await request).lat,37.5665);assert.equal(f.timers.size,0);
   }
 });

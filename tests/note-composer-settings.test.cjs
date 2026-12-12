@@ -214,7 +214,10 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
     assert.equal(document.getElementById('compose-ink-editor'), null, 'calligraphy has no separate source field');
     const originalRenderer = window.ParkCalligraphy;
     // Canvas pixels are covered by guest-access-ui; this fixture checks native editing state.
-    window.ParkCalligraphy = { render: () => true };
+    window.ParkCalligraphy = {
+      render: canvas => canvas,
+      inkBounds: () => ({ x: .1, y: .2, width: .8, height: .6 })
+    };
     const inkFrame = () => new Promise(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
     originalInput.value = '첫째\n둘째\n셋째';
     originalInput.focus(); originalInput.setSelectionRange(1, 4, 'backward');
@@ -233,12 +236,11 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
     assert.equal(photo.classList.contains('park-ink-writing'), true, 'focusing the same field resumes native editing');
     assert.equal(photo.classList.contains('park-ink-preview'), false);
     originalInput.blur();
-    window.ParkCalligraphy.render = () => false;
+    window.ParkCalligraphy.inkBounds = () => null;
     run('updateComposer()'); await inkFrame();
     assert.equal(photo.classList.contains('park-ink-writing'), true, 'a renderer failure leaves the native text available');
     assert.equal(photo.classList.contains('park-ink-preview'), false);
     assert.equal(originalInput.value, '첫째\n둘째\n셋째');
-    window.ParkCalligraphy.render = () => true;
     originalInput.value = ''; originalInput.dispatchEvent(new window.Event('input', { bubbles: true }));
     await inkFrame();
     assert.equal(photo.classList.contains('park-ink-writing'), true, 'an empty card keeps its native placeholder available');

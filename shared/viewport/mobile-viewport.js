@@ -65,8 +65,16 @@
   function start() {
     update();
     // World replaces its navigation when changing screens.
-    new MutationObserver(() => {
-      if (navigation !== document.querySelector('.bottomnav')) schedule();
+    new MutationObserver(records => {
+      if (frame) return;
+      if (navigation && !navigation.isConnected) return schedule();
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node.nodeType === 1 && (node.matches('.bottomnav') || node.querySelector('.bottomnav'))) {
+            return schedule();
+          }
+        }
+      }
     }).observe(document.body, { childList: true, subtree: true });
   }
   window.addEventListener('resize', schedule, { passive: true });

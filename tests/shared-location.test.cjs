@@ -65,3 +65,24 @@ test('Two Pajang views reuse their own app’s recent fix and off/on choice with
   const old=JSON.parse(sessions.get('ojjuda:gps:v1:pajang:cell:member'));old.capturedAt=Date.now()-120001;sessions.set('ojjuda:gps:v1:pajang:cell:member',JSON.stringify(old));
   const expired=page('member',{location:{origin:'https://ojjuda.test'}});await expired.read({coarseCache:true});assert.equal(expired.state.calls,1,'expired cells require a fresh fix');
 });
+
+test('Automatic GPS settles even when the device never calls either callback',async()=>{
+  let late,expire,delay,cleared=false;
+  const context=vm.createContext({
+    location:{pathname:'/park/'},addEventListener(){},document:new EventTarget(),
+    navigator:{geolocation:{getCurrentPosition(ok){late=ok;}}},
+    setTimeout(fn,ms){expire=fn;delay=ms;return 7;},
+    clearTimeout(id){if(id===7)cleared=true;}
+  });
+  vm.runInContext(source,context);
+  const pending=context.OjjudaLocation.readGuestPosition({
+    automatic:true,permissionStatus:{state:'granted'},lowPowerOnly:true
+  });
+  await settle();
+  assert.equal(typeof late,'function');
+  assert.equal(delay,4000);
+  expire();
+  await assert.rejects(pending,{code:'timeout'});
+  assert.equal(cleared,true);
+  late({coords:{latitude:37.5,longitude:127,accuracy:20},timestamp:Date.now()});
+});

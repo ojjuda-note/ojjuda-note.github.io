@@ -1,4 +1,4 @@
-import '../../shared/analytics/site-usage.js?v=20261121-pajang-visits1';
+import '../../shared/analytics/site-usage.js?v=20261210-cleanup1';
 import {client} from './member.mjs?v=20261208-hangeul-zu1';
 
 export function installPajangUsage() {

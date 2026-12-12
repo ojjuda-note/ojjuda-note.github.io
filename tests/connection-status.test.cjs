@@ -1,0 +1,33 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+
+test('offline and recovery keep drafts, focus and navigation intact', async t => {
+  const browser = await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined});
+  t.after(() => browser.close());
+  const page = await browser.newPage({viewport:{width:320,height:480}});
+  await page.setContent('<input><iframe></iframe>');
+  const script = {path:path.join(root,'shared/viewport/connection-status.js')};
+  await page.addScriptTag(script);
+  await page.addScriptTag(script);
+  await page.frames()[1].addScriptTag(script);
+  assert.equal(await page.frames()[1].locator('[role=status]').count(),0);
+  await page.fill('input','임시 글');
+  const status = page.locator('[role=status]');
+  assert.equal(await status.textContent(),'');
+  await page.context().setOffline(true);
+  await page.waitForFunction(()=>document.querySelector('[role=status]').textContent.includes('끊겼어요'));
+  assert.equal(await status.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+  assert.ok((await status.boundingBox()).width <= 288);
+  await page.context().setOffline(false);
+  await page.waitForFunction(()=>document.querySelector('[role=status]').textContent.includes('다시 연결'));
+  assert.equal(await page.inputValue('input:focus'),'임시 글');
+  await page.addScriptTag({path:path.join(root,'shared/viewport/mobile-viewport.js')});
+  await page.evaluate(()=>document.body.insertAdjacentHTML('beforeend','<section><div class="bottomnav" style="height:48px"></div></section>'));
+  await page.waitForFunction(()=>getComputedStyle(document.documentElement).getPropertyValue('--app-nav-height').trim()==='48px');
+  await page.evaluate(()=>document.querySelector('section').remove());
+  await page.waitForFunction(()=>getComputedStyle(document.documentElement).getPropertyValue('--app-nav-height').trim()==='0px');
+});

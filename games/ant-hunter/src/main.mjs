@@ -7,7 +7,7 @@ import {
   concurrentTarget, stageIndexFor, queenHp, HELPER, newProfile, combatStats,
   seasonById, seasonUnlocked, nextSeason, seasonIndex,
 } from './balance.mjs';
-import { createWorld, update as stepWorld, finishRun, bestAim, rngFrom } from './world.mjs';
+import { createWorld, update as stepWorld, finishRun, rngFrom } from './world.mjs';
 import {
   loadArt, art, buildFloor, drawFloor, drawAnt, drawObstacle, drawWeapon, drawHelper, drawAim, drawCloud,
   drawCracks, previewFor, bossPreviewFor, weaponSrc,
@@ -583,9 +583,12 @@ function render() {
     for (const ob of world.obstacles) if (ob.born < ob.warn) drawObstacle(ctx, ob, state.clock);
     for (const ant of list) if (ant.hidden && ant.state !== 'burrowed') drawAnt(ctx, ant, state.clock, world.season.id);
     for (const ob of world.obstacles) if (ob.born >= ob.warn) drawObstacle(ctx, ob, state.clock);
+    /* 조수가 내려치는 도구는 조수 몸 아래층에 그린다. 사냥감이 코앞이어도
+       도구가 조수 얼굴·몸을 덮지 않고 앞쪽 사냥감 위로만 내려온다. */
+    for (const anim of state.anims) if (anim.helper) drawWeapon(ctx, anim, state.clock);
     for (const [i, helper] of world.helpers.entries()) drawHelper(ctx, helper, state.clock, i);
     if (state.aim && state.running) drawAim(ctx, state.aim, world.player.attack.radius, state.clock);
-    for (const anim of state.anims) drawWeapon(ctx, anim, state.clock);
+    for (const anim of state.anims) if (!anim.helper) drawWeapon(ctx, anim, state.clock);
   }
   drawFx(ctx, fx, true);
   ctx.restore();
@@ -971,7 +974,7 @@ function renderUpgradeSheet(p) {
     }
   } else {
     html.push('<section class="sheet-section"><h3>조수</h3>');
-    if (!p.helpers.length) html.push('<p class="sheet-note">조수는 스스로 몰린 곳을 찾아 공격하고, 사냥 중에 고용해도 바로 합류해요.</p>');
+    if (!p.helpers.length) html.push('<p class="sheet-note">조수는 마당을 걸어 다니며 몰린 곳을 찾아 공격하고, 사냥 중에 고용해도 바로 합류해요.</p>');
     p.helpers.forEach((helper, i) => {
       const w = WEAPONS[helper.tier - 1];
       const nextW = helper.tier < WEAPONS.length ? WEAPONS[helper.tier] : null;
@@ -1004,7 +1007,7 @@ function renderUpgradeSheet(p) {
     });
     for (let i = p.helpers.length; i < 2; i += 1) {
       html.push(upRow({
-        thumb: `/games/ant-hunter/art/helper${i + 1}.png?v=20261209-antatk2x1`,
+        thumb: `/games/ant-hunter/art/helper${i + 1}.png?v=20261212-helperart4`,
         title: `${i + 1}번 조수 고용`,
         value: '미고용',
         note: i === 0 ? '내 공격 속도의 절반으로 시작해요' : '두 번째 조수는 조금 더 빨라요',
@@ -1117,8 +1120,13 @@ function buy(action) {
     });
     if (p.helpers.length > world.helpers.length) {
       for (let i = world.helpers.length; i < p.helpers.length; i += 1) {
-        world.helpers.push({ kind: 'helper', index: i, x: state.width * (i ? 0.86 : 0.14), y: state.height * 0.94,
-          attack: attackFor(p.helpers[i].tier, p.helpers[i], p.huntLevel, HELPER.cdFactor[i]), next: 0.6, aim: null, retarget: 0 });
+        /* 사냥 중에 고용한 조수도 바로 합류해 같은 방식으로 걷는다. */
+        world.helpers.push({
+          kind: 'helper', index: i, x: state.width * (i ? 0.86 : 0.14), y: state.height * 0.94,
+          vx: 0, vy: 0, dir: -Math.PI / 2, flip: 1, walk: 0, speedNow: 0, strikeT: 0, swings: 0,
+          attack: attackFor(p.helpers[i].tier, p.helpers[i], p.huntLevel, HELPER.cdFactor[i]),
+          next: 0.6, aim: null, retarget: 0, target: null, patrol: null, patrolWait: 0,
+        });
       }
     }
   }

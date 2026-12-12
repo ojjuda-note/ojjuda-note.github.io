@@ -188,3 +188,17 @@ test('previously granted location applies on entry without tapping the control',
  assert.equal(s.changes.at(-1).live,true);
  s.leave();
 });
+
+test('a silent automatic Star fix releases the button and ignores late coordinates',async t=>{
+ const s=await fixture(t);
+ t.mock.timers.enable({apis:['setTimeout']});
+ const route=await s.bind();
+ t.mock.timers.tick(10000);
+ assert.deepEqual(s.busy,[true,false]);
+ assert.deepEqual(s.errors,[]);
+ route.request();
+ await s.calls[0].ok(fix);
+ assert.equal(s.changes.length,0);
+ await s.calls[1].ok(fix);
+ assert.equal(s.changes.at(-1).live,true);
+});

@@ -236,7 +236,7 @@ test('festival events require a new fix even when the parent has a recent positi
     preparedPosition: { latitude: 37.5665, longitude: 126.978, accuracy: 30, capturedAt: Date.parse('2026-11-03T03:00:00Z') }
   });
   assert.equal(f.locationCalls.length, 1);
-  assert.equal(f.locationCalls[0].settings.maximumAge, 0);
+  assert.equal(f.locationCalls[0].settings.maximumAge, 60000);
   f.locationCalls[0].success({coords:{latitude:35.1796,longitude:129.0756,accuracy:20}});
   assert.equal(f.$('#nearby-search-label').textContent, '내 주변');
   assert.equal(f.$('#view-map').getAttribute('aria-pressed'), 'true');
