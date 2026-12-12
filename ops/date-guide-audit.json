@@ -22,8 +22,8 @@
     "경남",
     "제주"
   ],
-  "nextRegionIndex": 2,
-  "lastReviewDate": "2026-12-09",
+  "nextRegionIndex": 3,
+  "lastReviewDate": "2026-12-13",
   "schedule": {
     "title": "오쭈다 데이트 갱신",
     "timezone": "Asia/Seoul",
@@ -7630,6 +7630,67 @@
       },
       "nextRegion": "대구",
       "remaining": "교육역사관 공식 지도 숫자 좌표, 아쿠아리움 운영 안내 및 이전 상세 화면 렌더링 확인. 지역 인덱스 유지."
+    },
+    {
+      "id": "daegu-education-history-aquarium-20261213",
+      "date": "2026-12-13",
+      "kind": "regional-review",
+      "region": "대구",
+      "scope": "12월 11~12일 잔여 확인: 교육역사관 좌표 및 아쿠아리움 운영 재확인",
+      "addedPlaceIds": [
+        "date-daegu-education-history"
+      ],
+      "updatedPlaceIds": [
+        "date-daegu-aquarium"
+      ],
+      "excludedPlaceIds": [],
+      "findings": [
+        {
+          "id": "date-daegu-education-history",
+          "sources": [
+            "https://www.dge.go.kr/dme/cm/cntnts/cntntsView.do?cntntsId=3659&mi=7599",
+            "https://www.dge.go.kr/dme/cm/cntnts/cntntsView.do?cntntsId=3660&mi=7603",
+            "https://www.dge.go.kr/dme/cm/cntnts/cntntsView.do?cntntsId=4242&mi=8649",
+            "https://www.data.go.kr/data/15017323/standard.do",
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3e314c17-76ff-4d97-942e-b9d2239ddcf9",
+            "https://www.much.go.kr/cooperation/net/dgm.do"
+          ],
+          "result": "현재 공식 명칭·대동로1길 40·09:30~18:00·무료·월요일/1월1일/설·추석 당일 휴관 및 단체 10명 이상/전시해설 예약 조건 확인. 공공데이터포털 표준데이터에서 교육청 제공 구 명칭 행(2026-04-17) 주소·전화 일치 및 위도 35.89736822, 경도 128.6118404 확인. 주차·개별 예약 확정 및 사진 재이용 권리 미확인, 추정하지 않음."
+        },
+        {
+          "id": "date-daegu-aquarium",
+          "sources": [
+            "https://www.daeguaqua.com/aliveaqua/hour",
+            "https://www.daeguaqua.com/aliveaqua/way",
+            "https://www.daeguaqua.com/aliveaqua/price"
+          ],
+          "result": "동부로 149 신세계백화점 9층, 월~목 10:30~20:00/금~일·공휴일 10:30~20:30, 19:00 매표·입장 마감, 월 1회 월요일 휴관, 입장 고객 2시간 무료주차 및 현장 매표 확인. 요금 숫자는 현행 자료에서 확인하지 못해 공식 요금 안내로 연결. 기존 좌표 및 사진 확인일 유지."
+        },
+        {
+          "id": "date-rully-coffee-gomo",
+          "sources": [
+            "https://www.rullycoffee.com/logout.cm?back_url=L1JlY3J1aXQ%3D"
+          ],
+          "result": "공식 채용 정보의 직원 근무시간은 고객 영업시간으로 사용하지 않음. 기존 확인일 유지."
+        },
+        {
+          "id": "date-billyworks-daegu",
+          "sources": [
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e7bf052d-5b0f-4a6f-9bd0-31c4b6c46f12"
+          ],
+          "result": "이번 검색의 제3자 재게시 영업정보는 공식 확인으로 인정하지 않음. 기존 확인일 유지."
+        }
+      ],
+      "crossCheck": {
+        "places": 876,
+        "walks": 261,
+        "drives": 35,
+        "restaurants": 3119,
+        "events": 929,
+        "method": "최신 main의 전체 다섯 목록에서 교육역사관·구 명칭·주소·공식 관광 ID와 아쿠아리움·주소를 대조. 기존 아쿠아리움 1건 외 일치 없음. 자동 제외 목록 재생성 및 검증."
+      },
+      "nextRegion": "인천",
+      "remaining": "카페 운영시간·드라이브 공식 경유 순서 미확인 항목은 기존 확인일을 유지하고 다음 대구 순환에서 재검토. 사진은 재이용 확인 후 보충."
     }
   ],
   "priorityRechecks": []
