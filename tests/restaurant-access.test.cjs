@@ -25,30 +25,55 @@ const parentPage = `<!doctype html><meta charset="utf-8"><meta name="viewport" c
   OjjudaRestaurantGuide.open({owner:user.id,fromTogether:true});
 </script>`;
 
-async function setup(t, width) {
+async function setup(t, width, {android=false, noControl=false}={}) {
+  // Intercept all network requests, including the production hostname used by the Android intent.
+  const fixtureOrigin = android ? 'https://ojjuda.kr' : origin;
   const browser = await chromium.launch({headless:true});
   t.after(() => browser.close());
   const context = await browser.newContext({viewport:{width,height:760},isMobile:true,hasTouch:true,
+    ...(android ? {userAgent:'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/158.0.0.0 Mobile Safari/537.36'} : {}),
     geolocation:{latitude:36.35,longitude:127.43,accuracy:20}});
-  await context.grantPermissions([], {origin});
+  await context.grantPermissions([], {origin:fixtureOrigin});
+  if(noControl)await context.addInitScript(()=>{delete window.HTMLGeolocationElement;});
   const page = await context.newPage();
   page.setDefaultTimeout(7000);
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
-    if (url.origin !== origin) return route.abort();
+    if (url.origin !== fixtureOrigin) return route.abort();
     if (url.pathname === '/') return route.fulfill({contentType:'text/html',body:parentPage});
-    const local = path.resolve(root, '.' + decodeURIComponent(url.pathname));
+    const local = path.resolve(root, '.' + decodeURIComponent(url.pathname) + (url.pathname.endsWith('/') ? 'index.html' : ''));
     if (!local.startsWith(root + path.sep) || !fs.existsSync(local) || !fs.statSync(local).isFile()) return route.abort();
     return route.fulfill({path:local});
   });
-  await page.goto(origin);
+  await page.goto(fixtureOrigin);
   const frame = page.frameLocator('.restaurant-guide-dialog iframe');
   await frame.locator('#cards .card-main').first().waitFor({state:'attached'});
   t.after(() => assert.deepEqual(errors, []));
   return {frame,page,context,dialog:frame.locator('.restaurant-location-access')};
 }
+
+for (const noControl of [false,true]) test('Android location fallback stays visible with '+(noControl?'no':'an unresponsive')+' native control', async t=>{
+  const {page,frame,dialog}=await setup(t,313,{android:true,noControl});
+  await frame.locator('#map-expand').tap();
+  await frame.locator('#map-locate-direct').tap();
+  const link=dialog.getByText('Chrome에서 맛집 열기');
+  await link.waitFor({state:'visible'});
+  if(noControl) assert.equal(await dialog.locator('geolocation').count(),0);
+  assert.doesNotMatch(await dialog.innerText(),/아래에서/);
+  const box=await link.boundingBox();
+  assert.ok(box.height>=44 && box.x>=0 && box.x+box.width<=313 && box.y+box.height<=760);
+  const dest=await link.getAttribute('href');
+  assert.match(dest,/^intent:\/\/ojjuda\.kr\/games\/certified-restaurants\/\?location-help=1#Intent;scheme=https;package=com\.android\.chrome;/);
+  const fallback=decodeURIComponent(dest.split('S.browser_fallback_url=')[1].split(';')[0]);
+  assert.equal(fallback,'https://ojjuda.kr/games/certified-restaurants/?location-help=1');
+  await page.goto(fallback);
+  await page.locator('.restaurant-location-hint').waitFor({state:'visible'});
+  await page.locator('#nearby').tap();
+  assert.equal(await page.locator('.restaurant-location-hint').count(),0);
+  assert.equal(await page.locator('.restaurant-open-browser').count(),0);
+});
 
 for(const [width, control] of [[313,'#map-locate-direct'],[690,'#nearby']]){
   test('Blocked restaurant location can be granted in the Agit frame at '+width+'px', async t => {
