@@ -440,6 +440,9 @@
       previousListFilters = listFilters;
     }
     state.visible = filteredRestaurants();
+    const first = state.visible[0];
+    const km = first ? distanceKm(first) : null;
+    window.OjjudaOutingPosition?.nearest?.(nearbyOnly && !!state.position,first?.name,Number.isFinite(km) ? '약 ' + distanceLabel(km) : '');
     const request = ++sortRequest;
     state.sortBusy = state.sort === 'popular' && memberRatings && state.visible.some(item => !ratingCache.has(item.id));
     state.sortError = false;
@@ -1127,7 +1130,7 @@
     let settled = false;
     saveLocationChoice('asked');
     $('nearby').disabled = interactive; $('nearby').setAttribute('aria-busy', 'true'); $('nearby-label').textContent = interactive ? '확인 중' : '내 주변';
-    setLocationStatus('내 위치를 확인하고 있어요.', false, true);
+    setLocationStatus('내 위치를 확인하고 있어요.', false, !interactive);
     const failed = error => {
       if (settled || request !== locationRequest) return;
       const reportFailure = interactive || nearbyListPending;
@@ -1167,7 +1170,9 @@
     if (shared?.hasContext()) {
       managedLocationController?.abort();
       managedLocationController = new AbortController();
-      shared.read({interactive,force,signal:managedLocationController.signal}).then(position => {
+      shared.read({interactive,force,signal:managedLocationController.signal,onProgress:message=>{
+        if (!settled && request === locationRequest) setLocationStatus(message,false);
+      }}).then(position => {
         if (position) applyPosition(position);
         else if (interactive || locationPermission?.state === 'granted') requestDevicePosition();
         else failed({code:'prompt'});
@@ -1193,8 +1198,10 @@
   }
 
   window.OjjudaOutingPosition?.subscribe((_, reason) => {
+    const interrupted = reason === 'account' && directLocationRequest && $('nearby').hasAttribute('aria-busy');
     if (reason === 'account') { locationRequest++; finishLocationRequest(); }
     if (state.position) clearPosition();
+    if (interrupted) setLocationStatus(window.OjjudaOutingPosition.message({code:reason}));
   });
   readSaved(); setView(readView()); syncSortControls(); finishLocationRequest();
   $('guide-recommended').hidden = !memberRecommendations;

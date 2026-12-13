@@ -264,6 +264,9 @@ function render() {
   }
   today = todayKST();
   filteredEvents = getVisibleEvents();
+  const first = filteredEvents[0];
+  const km = first ? distanceKm(first) : Infinity;
+  window.OjjudaOutingPosition?.nearest?.(nearbyListOnly && !!state.position,first?.title,Number.isFinite(km) ? '약 ' + formatDistance(km) : '');
   const heading = nearbyListOnly ? '내 주변 축제일정' : state.period === 'undecided' ? '일정 미정' : state.savedOnly ? '저장한 행사' : (state.region === 'all' ? '전국' : state.region) + ' 축제일정';
   $('results-heading').firstChild.textContent = `${heading} `;
   $('result-count').textContent = filteredEvents.length.toLocaleString('ko-KR');
@@ -700,8 +703,10 @@ function bindInteractions() {
     if (!loading && (!hasLoadedData || Date.now() - lastLoadedAt >= DATA_REFRESH_MS)) void loadEvents();
   });
   window.OjjudaOutingPosition?.subscribe((_, reason) => {
+    const interrupted = reason === 'account' && pendingLocationIntent && pendingLocationIntent.kind !== 'passive';
     if (reason === 'account') { locationEntryRequest++; cancelLocationRequest?.(false); }
     if (state.position) clearPosition();
+    if (interrupted) setLocationFeedback(window.OjjudaOutingPosition.message({code:reason}),{fallback:true});
   });
   window.addEventListener('pagehide', () => { locationEntryRequest++; if (cancelLocationRequest) cancelLocationRequest(false); if (state.position) clearPosition(); clearTimeout(locationExpiryTimer); });
   window.addEventListener('pageshow', event => {
@@ -900,7 +905,7 @@ function locateUser(kind = 'map') {
   if (!managed && !navigator.geolocation) { fail('이 앱에서는 위치를 사용할 수 없어요. 브라우저에서 열거나 지역을 선택해 주세요.'); return; }
   const controller = new AbortController();
   locating = true; pendingLocationIntent = intent;
-  setLocationFeedback('');
+  setLocationFeedback(kind === 'passive' ? '' : '내 위치를 확인하고 있어요.');
   syncControls();
   let settled = false;
   let feedbackTimer, permissionTimer;
@@ -947,7 +952,7 @@ function locateUser(kind = 'map') {
     }
   }
   if (managed) {
-    shared.read({interactive: intent.kind !== 'passive', signal: controller.signal, force}).then(position => {
+    shared.read({interactive: intent.kind !== 'passive', signal: controller.signal, force, onProgress:message=>{if(!settled)setLocationFeedback(message);}}).then(position => {
       if (settled) return;
       if (position) finish(position);
       else if (intent.kind !== 'passive' || locationPermission?.state === 'granted') requestDevicePosition();

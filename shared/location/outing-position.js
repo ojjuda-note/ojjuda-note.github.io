@@ -72,7 +72,7 @@
     })().catch(error=>{ready=null;throw error;});
     return ready;
   }
-  async function measure(controller,interactive,force){
+  async function measure(controller,interactive,force,onProgress){
     const signal=controller.signal;
     function check(){
       if(signal.aborted)throw signal.reason;
@@ -83,7 +83,13 @@
       check();
       if(!subscription)subscription=db.auth.onAuthStateChange((_event,session)=>changeAccount(account(session))).data.subscription;
       const service=surface.OjjudaLocation;
-      const result=service?.readOutingSession?await service.readOutingSession(db):await db.auth.getSession();
+      const getSession=()=>service?.readOutingSession?service.readOutingSession(db):db.auth.getSession();
+      let result=await getSession();
+      if(result?.error && interactive && !result.data?.session){
+        check();
+        onProgress?.('로그인 상태를 다시 확인하고 있어요.');
+        result=await getSession();
+      }
       return {db,result};
     });
     const [{db,result},status]=await Promise.all([session,watchPermission()]);
@@ -102,7 +108,7 @@
     const owner=current(result);
     if(!interactive&&status?.state!=='granted')throw failure('prompt');
     const cache=reuse&&!force;
-    const options={signal,fresh:!cache,cache,coarseCache:cache,notifyWeatherOnRead:false,automatic:!interactive,
+    const options={signal,onProgress,fresh:!cache,cache,coarseCache:cache,notifyWeatherOnRead:false,automatic:!interactive,
       lowPowerOnly:!interactive,preciseTimeout:12000,permissionStatus:reuse?status??null:undefined};
     let choice;
     if(owner){
@@ -161,7 +167,7 @@
     if(!interactive&&latestPermission?.state!=='granted')throw failure('prompt');
     return {coords:{latitude:fix.latitude,longitude:fix.longitude,accuracy:fix.accuracy},timestamp:fix.capturedAt};
   }
-  async function read({signal,interactive=false,force=false}={}){
+  async function read({signal,interactive=false,force=false,onProgress}={}){
     if(signal?.aborted||away||surface.document.hidden)throw failure('cancelled');
     if(!hasContext())throw failure('account');
     const controller=new AbortController();
@@ -170,7 +176,7 @@
     const timer=setTimeout(()=>controller.abort(failure('timeout')),interactive?20000:12000);
     signal?.addEventListener?.('abort',cancel,{once:true});
     try{
-      return await Promise.race([measure(controller,interactive,force),new Promise((_,reject)=>{
+      return await Promise.race([measure(controller,interactive,force,interactive?onProgress:undefined),new Promise((_,reject)=>{
         controller.signal.addEventListener('abort',()=>reject(controller.signal.reason),{once:true});
       })]);
     }catch(error){
@@ -191,7 +197,7 @@
   surface.addEventListener('pageshow',()=>{away=false;});
   function message(error){
     const code=error?.code;
-    return code==='account'?'로그인 상태를 확인한 뒤 다시 시도해 주세요.':code==='denied'||code===1?'위치 권한이 꺼져 있어요.':code==='disabled'||code==='guardian'?'이 앱의 위치 사용이 꺼져 있어요.':
+    return code==='account'?'로그인 확인에 실패했어요. 아지트에서 로그인 상태를 확인한 뒤 다시 눌러 주세요.':code==='denied'||code===1?'위치 권한이 꺼져 있어요.':code==='disabled'||code==='guardian'?'이 앱의 위치 사용이 꺼져 있어요.':
       code==='prompt'?'내 주변을 눌러 위치를 허용해 주세요.':code==='timeout'||code===3?'위치 확인 시간이 초과됐어요. 다시 시도해 주세요.':
       code==='inaccurate'?'위치 오차가 커요. 휴대폰에서 정확한 위치를 허용한 뒤 다시 시도해 주세요.':
       code==='unavailable'||code===2?'위치 신호를 받지 못했어요. 휴대폰 위치 기능을 켜고 다시 시도해 주세요.':
@@ -222,5 +228,11 @@
       attempt();
     }};
   }
-  surface.OjjudaOutingPosition=Object.freeze({device,read,hasContext,subscribe,message});
+  function nearest(active,name,distance){
+    const line=surface.document.getElementById('nearby-distance');
+    if(!line)return;
+    line.hidden=!active;
+    line.textContent=!active?'':distance?'내 위치에서 '+distance+' · '+name:'내 위치 확인 완료 · 이 조건에 거리 표시 가능한 곳이 없어요.';
+  }
+  surface.OjjudaOutingPosition=Object.freeze({nearest,device,read,hasContext,subscribe,message});
 })(typeof window==='undefined'?globalThis:window);

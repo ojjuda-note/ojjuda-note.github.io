@@ -286,3 +286,26 @@ test('automatic timeout retries once at low power with the same permission',asyn
     assert.deepEqual(f.requests,['coarse','coarse']);
   }finally{f.close();}
 });
+
+test('manual nearby retries a transient session error and never reads GPS on a persistent error',async()=>{
+  for(const persistent of [false,true]){
+    const f=await pendingLocationFixture({hold:false});
+    try{
+      const db=await f.surface.OjjudaGetClient();
+      const original=db.auth.getSession;
+      let attempts=0;
+      db.auth.getSession=async()=>++attempts===1||persistent?{data:{session:null},error:Error('offline')}:original();
+      const progress=[];
+      const read=f.surface.OjjudaOutingPosition.read({interactive:true,onProgress:message=>progress.push(message)});
+      if(persistent){
+        await assert.rejects(read,{code:'account'});
+        assert.equal(attempts,2);
+        assert.equal(f.requests.length,0);
+      }else{
+        assert.equal((await read).coords.latitude,f.fix.coords.latitude);
+        assert.equal(f.requests.length,1);
+      }
+      assert.match(progress[0],/로그인/);
+    }finally{f.close();}
+  }
+});
