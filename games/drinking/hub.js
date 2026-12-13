@@ -1,11 +1,11 @@
 'use strict';
 (() => {
-  const games=window.DrinkingTableView.games.map(game=>({...game,name:game.title}));
+  const games=window.DrinkingTableView.games.map(game=>({...game,name:game.title,min:game.id==='king'?3:game.min}));
   const byId = id => document.getElementById(id);
   const gameById = id => games.find(game => game.id === id);
   // An existing round can finish after its game leaves the catalog.
   const canResume = id => !!gameById(id) || id === 'partyroulette';
-  const gameMin = kind => ['liar','king','minority','mission'].includes(kind) ? 3 : 2;
+  const gameMin = kind => gameById(kind)?.min ?? 2;
   const codePattern = /^[A-Z0-9]{6}$/;
   const params = new URL(location.href).searchParams;
   const entryRevision = '20261205-adult-year1';
@@ -124,6 +124,9 @@
     if (byId('invite').disabled) closeInvites();
     tiles.forEach(tile=>{
       const chosen=tile.dataset.game===room.kind;
+      const min=gameMin(tile.dataset.game);
+      const max=Number(room.capacity)||12;
+      tile.querySelector('.card-players').textContent=min>max?min+'명 필요 · 정원 초과':min===max?min+'명':min+'~'+max+'명';
       tile.setAttribute('aria-pressed', String(chosen));
       tile.disabled=busy || !host;
     });

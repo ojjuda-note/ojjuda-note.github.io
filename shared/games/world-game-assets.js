@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261213-party1'
+ const revision='20261213-party2'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -21,7 +21,7 @@
   secretcount:'1.7.2',
   updown:'1.10.2',
   partyroulette:'1.11.2',
-  drinking:'1.32.1',
+  drinking:'1.32.2',
   shapematch:'1.8.1',
   group:'1.2.4',
   chacha_rush:'1.5.3',

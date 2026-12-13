@@ -1,6 +1,8 @@
 (() => {
   'use strict';
-  const limits = {onecard:5, bang:7, tank:12, yut:8, tour:8, ttang:2, janggi:2, chess:2, carom4:2, matgo:2, drinking:12};
+  // Count people, excluding computer seats. Bang has separate solo and online modes.
+  const players = {onecard:'1~5명', bang:'1명 / 4~7명', tank:'1~12명', yut:'1~8명', tour:'1~8명',
+    ttang:'1~2명', janggi:'1~2명', chess:'1~2명', carom4:'1~2명', matgo:'1~2명', drinking:'2~12명'};
   const idOf = card => card.dataset.basicGame || (card.dataset.act === 'matgo-open' ? 'matgo' : card.dataset.v);
   const memory = new Map();
   let current;
@@ -118,8 +120,8 @@
       const id=idOf(card),label=card.lastElementChild;
       const name=label.firstChild.textContent.trim();
       const count=label.querySelector('small:not([class]),small.arcade-players')||document.createElement('small');
-      const limit=limits[id];
-      count.textContent=card.dataset.basicGame?(id==='drinking'?'2인 이상':'1인'):limit?'최대 '+limit+'인':'1인';
+      count.textContent=card.dataset.basicGame?(id==='drinking'?'2명 이상':'1명'):(players[id]||'1명');
+      card.setAttribute('aria-label', [name,label.querySelector('.game-maintenance-badge')?.textContent,count.textContent].filter(Boolean).join(' · '));
       count.className='arcade-players';
       count.removeAttribute('style');
       label.append(count);

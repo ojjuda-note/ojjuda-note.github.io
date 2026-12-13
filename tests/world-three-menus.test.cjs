@@ -114,7 +114,7 @@ function fixture(url='https://ojjuda.kr/world.html'){
   const gameButtons=[...w.document.querySelectorAll('[data-arcade-games] .gbtn')];
   assert.equal(new Set(gameButtons.map(gameId)).size,gameButtons.length,'every game appears in exactly one arcade category');
   assert.equal(w.document.querySelectorAll('[data-arcade-games] [data-v=bang]').length,1,'BANG has a single arcade entry');
-  assert.match(w.document.querySelector('[data-arcade-games=all] [data-v=bang]').textContent,/최대 7명/,'BANG is available for up to seven members');
+  assert.match(w.document.querySelector('[data-arcade-games=all] [data-v=bang]').textContent,/4~7명/,'BANG is available for up to seven members');
   assert.ok(w.document.querySelector('[data-arcade-games=all] [data-v=sacheonseong]'),'Sacheonseong is available in solo games');
   for(const button of gameButtons){
    const id=gameId(button);

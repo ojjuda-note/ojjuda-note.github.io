@@ -233,9 +233,9 @@ test('Play mission display keeps trivia/baseball and saved completion from ordin
   assert.equal(ordinary.querySelector('[role="progressbar"]').getAttribute('aria-valuemax'), '5');
 });
 
-test('Play permits practice and stock photo only, with no duplicate-mode escape',()=>{
+test('Play permits practice, party missions and stock photos, with no duplicate-mode escape',()=>{
   const f=fixture();
-  for(const path of ['/features/arcade/basic.html?game=matgo','/features/arcade/basic.html?game=photo_ttang','/games/photo-ttang.html?demo=1']){
+  for(const path of ['/features/arcade/basic.html?game=party','/features/arcade/basic.html?game=matgo','/features/arcade/basic.html?game=photo_ttang','/games/photo-ttang.html?demo=1']){
     assert.equal(f.scope.isBlockedUrl(path),false);
     assert.equal(new URL(f.scope.urlFor(path)).searchParams.get('play_store'),'1');
   }
@@ -243,4 +243,18 @@ test('Play permits practice and stock photo only, with no duplicate-mode escape'
     assert.equal(f.scope.isBlockedUrl(path),true,path);
   }
   f.close();
+});
+
+test('Play shows a usable local party card while the full room stays blocked',async t=>{
+  const f=fixture();
+  t.after(()=>f.close());
+  const html=read('world.html');
+  const source=html.slice(html.indexOf('function worldArcadeAdultAllowed()'),html.indexOf('function syncWorldArcadeAdultGames()'));
+  f.document.body.innerHTML=vm.runInNewContext(source+';worldArcadeAdultMarkup()',f.context);
+  await tick();
+  const party=f.document.querySelector('[data-basic-game="drinking"]');
+  assert.ok(party && !party.hidden && !party.hasAttribute('data-play-scope-blocked'));
+  assert.equal(new URL(party.href).searchParams.get('game'),'party');
+  assert.equal(f.scope.isBlockedUrl(party.href),false);
+  assert.equal(f.scope.isBlockedUrl('/games/drinking/'),true);
 });

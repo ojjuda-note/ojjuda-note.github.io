@@ -123,8 +123,8 @@ async function cards() {
   if(pending)await game.declareChongtong(pending.p,'win');
   draw();
 }
-if(document.documentElement.dataset.playStoreAgit!=='true'||['matgo','photo_ttang'].includes(mode)){
-  if(mode==='drinking')party();
+if(document.documentElement.dataset.playStoreAgit!=='true'||['matgo','photo_ttang','party'].includes(mode)){
+  if(mode==='party'||mode==='drinking')party();
   else if(mode==='photo_ttang')photo();
   else if(mode==='matgo')await cards();
   else location.replace('/world.html?tab=arcade');

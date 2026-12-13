@@ -43,6 +43,7 @@ test('random start draws from every multiplayer game the joined players can play
     await until(()=>!f.find('#lobby').hidden);
     assert.deepEqual([...f.find('.room-actions').querySelectorAll('button')].map(button=>button.id), ['leave','start'], 'room exit stays before host start');
     const all=Array.from(f.find('#games').children,tile=>tile.dataset.game);
+    for(const id of all) assert.equal(f.find('[data-game='+id+'] .card-players').textContent,threeRequired.includes(id)?'3~12명':'2~12명');
     assert.ok(all.includes('partyroulette'));
     const pool=size<2?[]:all.filter(kind=>size>=3||!threeRequired.includes(kind));
     const button=f.find('#random-start');

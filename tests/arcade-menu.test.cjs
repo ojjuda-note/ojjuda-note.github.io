@@ -18,7 +18,7 @@ test('arcade keeps four unique recent games, pins favorites and restores per-use
   sync('A');
   const order=()=>[...grid.children].map(c=>c.dataset.v);
   const recent=()=>[...d.querySelectorAll('.as-recent button')].map(n=>n.textContent);
-  assert.deepEqual([...grid.querySelectorAll('.arcade-players')].map(c=>c.textContent),['1인','최대 12인','최대 5인','1인','최대 8인']);
+  assert.deepEqual([...grid.querySelectorAll('.arcade-players')].map(c=>c.textContent),['1명','1~12명','1~5명','1명','1~8명']);
   for(const id of [...ids,'tank'])grid.querySelector('[data-v='+id+']').click();
   assert.deepEqual(recent(),['tank','tour','runner','onecard']);
   d.querySelector('.as-recent button:nth-child(3)').click();

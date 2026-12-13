@@ -52,7 +52,10 @@
     title.className='card-title';title.textContent=game.title;
     const subtitle=document.createElement('span');
     subtitle.className='card-sub';subtitle.textContent=game.short;
-    copy.append(title,subtitle);tile.append(art,copy);
+    const seats=document.createElement('span');
+    seats.className='card-sub card-players';
+    seats.textContent=game.min+'~12명';
+    copy.append(title,subtitle,seats);tile.append(art,copy);
     return tile;
   }
   function heading(kind, title, count) {
