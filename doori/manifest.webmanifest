@@ -1,6 +1,6 @@
 {
   "id": "/doori/",
-  "name": "오쭈다 같이 · 소중한 사람과 둘만의 공간",
+  "name": "오쭈다 같이 · 맛집 · 축제 · 데이트 지도",
   "short_name": "오쭈다 같이",
   "lang": "ko",
   "start_url": "/doori/",
@@ -20,7 +20,7 @@
       "type": "image/png"
     },
     {
-      "src": "./icon.svg?v=20261204-editorial2",
+      "src": "./icon.svg?v=20261214-map1",
       "sizes": "any",
       "type": "image/svg+xml"
     }

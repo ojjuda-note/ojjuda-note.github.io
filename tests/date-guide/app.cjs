@@ -341,11 +341,12 @@ test('detail Back and Forward keep the map and filters and a shared detail can r
 test('footer and top navigation use identical restaurant and festival destinations',async t=>{
   for (const origin of ['', '?from=together', '?source=doori']) {
     const h=await harness(t,{url:'https://ojjuda.kr/date/'+origin});
-    for(const [id,label] of [['restaurants','인증맛집'],['festivals','축제일정']]){
+    for(const [id,label] of [['restaurants','맛집'],['festivals','축제']]){
       const top=h.all('.doori-outing-link').find(link=>link.textContent===label);
       const footer=h.$('footer a[data-outing-destination="'+id+'"]');
       assert.equal(footer.href,top.href);
-      assert.equal(new URL(footer.href).searchParams.get('from'),origin?'together':null);
+      assert.equal(new URL(footer.href).pathname,'/doori/');
+      assert.equal(new URL(footer.href).searchParams.get('kind'),id==='restaurants'?'food':'event');
     }
   }
 });

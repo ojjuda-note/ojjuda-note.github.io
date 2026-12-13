@@ -301,7 +301,7 @@
           <a class="agit-life-tile agit-life-tile--1" href="/doori/" aria-label="오쭈다 같이">
             <span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span>
             <span class="agit-life-art agit-life-art--scene"><img src="/features/home/theme-illustrations/classic.webp" alt="" width="960" height="640" loading="lazy"></span>
-            <span class="agit-life-title"><strong>오쭈다 같이</strong><small>일기 · 사진 · 일정</small></span>
+            <span class="agit-life-title"><strong>오쭈다 같이</strong><small>맛집 · 축제 · 데이트</small></span>
           </a>
 
         </div>
